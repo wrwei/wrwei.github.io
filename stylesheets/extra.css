@@ -309,6 +309,25 @@ ul.rw-pub-list li:last-child {
   background: var(--md-code-bg-color);
 }
 
+/* ---- Award badge (publications) ---- */
+.rw-award {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.3rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  color: #7A5200;
+  background: #FDF3D7;
+  border: 1px solid #E8C766;
+}
+
+[data-md-color-scheme="slate"] .rw-award {
+  color: #F3D27A;
+  background: rgba(232, 199, 102, 0.12);
+  border-color: rgba(232, 199, 102, 0.45);
+}
+
 /* ---- Visitor counter ---- */
 .rw-visitor-counter {
   text-align: center;
