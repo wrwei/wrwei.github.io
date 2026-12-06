@@ -24,13 +24,13 @@ Module 9 found the area under a curve by slicing the region into thin strips, ap
 Suppose a metal rod 2 metres long is thicker towards one end, so that its \textbf{density}, its mass per unit length, is
 
 \[
-\rho(x) = 1 + x^2 \text{ kg/m}
+\fitmath{\rho(x) = 1 + x^2 \text{ kg/m}}
 \]
 
-at the point $x$ metres from the thin end. (The rod is hypothetical; $\rho$ is the Greek letter “rho”.) What is its mass? If the density were constant, the mass would be density times length. It is not constant, but along a short piece of the rod it hardly changes. So slice the rod into $n$ pieces of length $\Delta x = 2/n\mathclose{\text{,}}$ with ends $x_0 = 0, x_1, \dots, x_n = 2\mathclose{\text{.}}$ The \mbox{$i$th} piece has a density close to $\rho(x_{i-1})\mathclose{\text{,}}$ its value at the piece’s left end, so its mass is about $\rho(x_{i-1})\,\Delta x\mathclose{\text{.}}$ Adding the pieces gives an estimate $L_n$ of the mass of the rod; using the right ends instead gives another, $R_n\mathclose{\text{:}}$
+at the point $x$ metres from the thin end. (The rod is hypothetical; $\rho$ is the Greek letter “rho”.) What is its mass? If the density were constant, the mass would be density times length. It is not constant, but along a short piece of the rod it hardly changes. So slice the rod into $n$ pieces of length $\Delta x = 2/n\mathclose{\text{,}}$ with ends $x_0 = 0,\allowbreak x_1,\allowbreak \dots,\allowbreak x_n = 2\mathclose{\text{.}}$ The \mbox{$i$th} piece has a density close to $\rho(x_{i-1})\mathclose{\text{,}}$ its value at the piece’s left end, so its mass is about $\rho(x_{i-1})\,\Delta x\mathclose{\text{.}}$ Adding the pieces gives an estimate $L_n$ of the mass of the rod; using the right ends instead gives another, $R_n\mathclose{\text{:}}$
 
 \[
-\begin{aligned} L_n &= \sum_{i=1}^{n} \rho(x_{i-1})\,\Delta x, \\ R_n &= \sum_{i=1}^{n} \rho(x_i)\,\Delta x. \end{aligned}
+\fitmath{\begin{aligned} L_n &= \sum_{i=1}^{n} \rho(x_{i-1})\,\Delta x, \\ R_n &= \sum_{i=1}^{n} \rho(x_i)\,\Delta x. \end{aligned}}
 \]
 
 \begin{center}
@@ -48,19 +48,19 @@ $1000$ & $4.66267$ & $4.67067$ \\
 \end{adjustbox}
 \end{center}
 
-The density increases along the rod, so each piece is heavier than its left-end estimate and lighter than its right-end estimate: the true mass $M$ satisfies $L_n \le M \le R_n$ for every $n\mathclose{\text{.}}$ Both sums are Riemann sums of $\rho$ on $[0, 2]\mathclose{\text{,}}$ so both approach $\int_0^2 \rho(x)\,dx$ as $n \to \infty$ (Module 9), and $M\mathclose{\text{,}}$ squeezed between them, must equal that integral:
+The density increases along the rod, so each piece is heavier than its left-end estimate and lighter than its right-end estimate: the true mass $M$ satisfies $L_n \le M \le R_n$ for every $n\mathclose{\text{.}}$ Both sums are Riemann sums of $\rho$ on $[0,\allowbreak 2]\mathclose{\text{,}}$ so both approach $\int_0^2 \rho(x)\,dx$ as $n \to \infty$ (Module 9), and $M\mathclose{\text{,}}$ squeezed between them, must equal that integral:
 
 \[
-\begin{aligned} M &= \int_0^2 (1 + x^2)\,dx = \Big[x + \frac{x^3}{3}\Big]_0^2 \\ &= 2 + \frac83 = \frac{14}{3} \approx 4.667 \text{ kg}. \end{aligned}
+\fitmath{\begin{aligned} M &= \int_0^2 (1 + x^2)\,dx = \Big[x + \frac{x^3}{3}\Big]_0^2 \\ &= 2 + \frac83 = \frac{14}{3} \approx 4.667 \text{ kg}. \end{aligned}}
 \]
 
 The table agrees: for $n = 1000$ the two sums pin the mass between 4.66267 and 4.67067 kg.
 
 \begin{keyideabox}{Key idea}
-\textbf{Slice, approximate, add, take the limit.} To compute a quantity $Q$ spread over an interval $[a, b]\mathclose{\text{:}}$
+\textbf{Slice, approximate, add, take the limit.} To compute a quantity $Q$ spread over an interval $[a,\allowbreak b]\mathclose{\text{:}}$
 
 \begin{enumerate}
-\item \textbf{Slice} $[a, b]$ into $n$ thin pieces of width $\Delta x\mathclose{\text{.}}$
+\item \textbf{Slice} $[a,\allowbreak b]$ into $n$ thin pieces of width $\Delta x\mathclose{\text{.}}$
 \item \textbf{Approximate} the part of $Q$ in the piece near $x$ by $q(x)\,\Delta x\mathclose{\text{,}}$ for a continuous function $q\mathclose{\text{:}}$ density times length, height times width, force times distance.
 \item \textbf{Add} the pieces: $Q \approx \sum_{i=1}^{n} q(x_i^*)\,\Delta x\mathclose{\text{,}}$ a Riemann sum.
 \item \textbf{Take the limit} as $n \to \infty\mathclose{\text{:}}$ $Q = \int_a^b q(x)\,dx\mathclose{\text{.}}$
@@ -84,10 +84,10 @@ Each term of the sum is the amount in a slice, $q(x_i)\,\Delta x\mathclose{\text
 When a region lies between two curves, $y = f(x)$ above and $y = g(x)$ below, for $a \le x \le b\mathclose{\text{,}}$ slice it by vertical lines. The strip at $x\mathclose{\text{,}}$ of width $\Delta x\mathclose{\text{,}}$ is nearly a rectangle of height $f(x) - g(x)\mathclose{\text{,}}$ top minus bottom. Adding the strips and taking the limit gives the area.
 
 \begin{definitionbox}{Definition 12.1\enspace\textperiodcentered\enspace Area between curves}
-Let $f$ and $g$ be continuous on $[a, b]\mathclose{\text{,}}$ with $g(x) \le f(x)$ for $a \le x \le b\mathclose{\text{.}}$ The \textbf{area} of the region between their graphs, the set of points $(x, y)$ with $a \le x \le b$ and $g(x) \le y \le f(x)\mathclose{\text{,}}$ is
+Let $f$ and $g$ be continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ with $g(x) \le f(x)$ for $a \le x \le b\mathclose{\text{.}}$ The \textbf{area} of the region between their graphs, the set of points $(x,\allowbreak y)$ with $a \le x \le b$ and $g(x) \le y \le f(x)\mathclose{\text{,}}$ is
 
 \[
-A = \int_a^b \big(f(x) - g(x)\big)\,dx.
+\fitmath{A = \int_a^b \big(f(x) - g(x)\big)\,dx.}
 \]
 \end{definitionbox}
 
@@ -99,7 +99,7 @@ Find the area of the region enclosed by the parabolas $y = 4 - x^2$ and $y = x^2
 The curves meet where $4 - x^2 = x^2 - 2x\mathclose{\text{,}}$ that is, $2x^2 - 2x - 4 = 0\mathclose{\text{,}}$ or $x^2 - x - 2 = 0\mathclose{\text{.}}$ This factors as $(x - 2)(x + 1) = 0\mathclose{\text{,}}$ so the curves meet at $x = -1$ and $x = 2\mathclose{\text{.}}$ Between the two meeting points the same curve stays on top (otherwise the continuous function $f - g$ would be 0 somewhere in between, by the Intermediate Value Theorem of Module 3), so test one point: at $x = 0\mathclose{\text{,}}$ $4 - x^2 = 4$ and $x^2 - 2x = 0\mathclose{\text{,}}$ so $y = 4 - x^2$ is the top. Top minus bottom is $(4 - x^2) - (x^2 - 2x) = 4 + 2x - 2x^2\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} A &= \int_{-1}^{2} \big(4 + 2x - 2x^2\big)\,dx \\ &= \Big[4x + x^2 - \frac{2x^3}{3}\Big]_{-1}^{2} \\ &= \frac{20}{3} - \Big(-\frac{7}{3}\Big) = 9. \end{aligned}
+\fitmath{\begin{aligned} A &= \int_{-1}^{2} \big(4 + 2x - 2x^2\big)\,dx \\ &= \Big[4x + x^2 - \frac{2x^3}{3}\Big]_{-1}^{2} \\ &= \frac{20}{3} - \Big(-\frac{7}{3}\Big) = 9. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -108,10 +108,10 @@ When the curves cross, the top and the bottom swap at each crossing. An area cou
 \begin{examplebox}{Example 12.2\enspace\textperiodcentered\enspace Curves that cross}
 Find the area of the region between $y = \sin x$ and $y = \cos x$ for $0 \le x \le \pi\mathclose{\text{.}}$
 
-The curves cross where $\sin x = \cos x\mathclose{\text{,}}$ that is, $\tan x = 1\mathclose{\text{;}}$ in $[0, \pi]$ that happens only at $x = \pi/4\mathclose{\text{.}}$ At $x = 0\mathclose{\text{,}}$ $\cos x = 1$ and $\sin x = 0\mathclose{\text{,}}$ so $\cos x$ is on top on $[0, \pi/4]\mathclose{\text{;}}$ at $x = \pi/2\mathclose{\text{,}}$ $\sin x = 1$ and $\cos x = 0\mathclose{\text{,}}$ so $\sin x$ is on top on $[\pi/4, \pi]\mathclose{\text{.}}$ Hence
+The curves cross where $\sin x = \cos x\mathclose{\text{,}}$ that is, $\tan x = 1\mathclose{\text{;}}$ in $[0,\allowbreak \pi]$ that happens only at $x = \pi/4\mathclose{\text{.}}$ At $x = 0\mathclose{\text{,}}$ $\cos x = 1$ and $\sin x = 0\mathclose{\text{,}}$ so $\cos x$ is on top on $[0,\allowbreak \pi/4]\mathclose{\text{;}}$ at $x = \pi/2\mathclose{\text{,}}$ $\sin x = 1$ and $\cos x = 0\mathclose{\text{,}}$ so $\sin x$ is on top on $[\pi/4,\allowbreak \pi]\mathclose{\text{.}}$ Hence
 
 \[
-\begin{aligned} A &= \int_0^{\pi/4} (\cos x - \sin x)\,dx \\ &\qquad + \int_{\pi/4}^{\pi} (\sin x - \cos x)\,dx \\ &= \big[\sin x + \cos x\big]_0^{\pi/4} \\ &\qquad + \big[-\cos x - \sin x\big]_{\pi/4}^{\pi} \\ &= \big(\sqrt2 - 1\big) + \big(1 + \sqrt2\big) \\ &= 2\sqrt2 \approx 2.828. \end{aligned}
+\fitmath{\begin{aligned} A &= \int_0^{\pi/4} (\cos x - \sin x)\,dx \\ &\qquad + \int_{\pi/4}^{\pi} (\sin x - \cos x)\,dx \\ &= \big[\sin x + \cos x\big]_0^{\pi/4} \\ &\qquad + \big[-\cos x - \sin x\big]_{\pi/4}^{\pi} \\ &= \big(\sqrt2 - 1\big) + \big(1 + \sqrt2\big) \\ &= 2\sqrt2 \approx 2.828. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -124,28 +124,28 @@ Without the split, the integral is not the area: $\int_0^\pi (\cos x - \sin x)\,
 Some regions are easier to slice the other way: choose the direction in which every strip runs between the same two curves. Figure 12.1 shows the region between the parabola $x = y^2$ and the line $y = x - 2\mathclose{\text{.}}$ A vertical strip runs from the lower half of the parabola, $y = -\sqrt x\mathclose{\text{,}}$ to its upper half when $0 \le x \le 1\mathclose{\text{,}}$ but from the line to the upper half when $1 \le x \le 4\mathclose{\text{:}}$ two formulas, so two integrals. Every horizontal strip runs from the parabola on the left to the line on the right. For a region between a left boundary $x = x_L(y)$ and a right boundary $x = x_R(y)\mathclose{\text{,}}$ for $c \le y \le d\mathclose{\text{,}}$ a horizontal strip of height $\Delta y$ has length $x_R(y) - x_L(y)\mathclose{\text{,}}$ right minus left, and
 
 \[
-A = \int_c^d \big(x_R(y) - x_L(y)\big)\,dy.
+\fitmath{A = \int_c^d \big(x_R(y) - x_L(y)\big)\,dy.}
 \]
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-12-1.pdf}
-\captionof{figure}{The region between the parabola $x = y^2$ and the line $y = x - 2\mathclose{\text{,}}$ which meet at $(1, -1)$ and $(4, 2)\mathclose{\text{.}}$ Left: a vertical strip runs from $y = -\sqrt x$ to $y = \sqrt x$ when $x < 1\mathclose{\text{,}}$ but from $y = x - 2$ to $y = \sqrt x$ when $x > 1\mathclose{\text{,}}$ so vertical strips need two integrals. Right: every horizontal strip runs from $x = y^2$ to $x = y + 2\mathclose{\text{,}}$ so one integral is enough (Example 12.3).}\label{m12:fig-12-1}
+\captionof{figure}{The region between the parabola $x = y^2$ and the line $y = x - 2\mathclose{\text{,}}$ which meet at $(1,\allowbreak -1)$ and $(4,\allowbreak 2)\mathclose{\text{.}}$ Left: a vertical strip runs from $y = -\sqrt x$ to $y = \sqrt x$ when $x < 1\mathclose{\text{,}}$ but from $y = x - 2$ to $y = \sqrt x$ when $x > 1\mathclose{\text{,}}$ so vertical strips need two integrals. Right: every horizontal strip runs from $x = y^2$ to $x = y + 2\mathclose{\text{,}}$ so one integral is enough (Example 12.3).}\label{m12:fig-12-1}
 \end{figurebox}
 
 \begin{examplebox}{Example 12.3\enspace\textperiodcentered\enspace Horizontal strips}
 Find the area of the region between $x = y^2$ and $y = x - 2\mathclose{\text{,}}$ with horizontal strips and with vertical strips.
 
-\textbf{Horizontal strips.} Write the line as $x = y + 2\mathclose{\text{.}}$ The curves meet where $y^2 = y + 2\mathclose{\text{,}}$ that is, $(y - 2)(y + 1) = 0\mathclose{\text{:}}$ at $y = -1$ and $y = 2\mathclose{\text{,}}$ the points $(1, -1)$ and $(4, 2)\mathclose{\text{.}}$ At $y = 0$ the line is at $x = 2$ and the parabola at $x = 0\mathclose{\text{,}}$ so the line is on the right:
+\textbf{Horizontal strips.} Write the line as $x = y + 2\mathclose{\text{.}}$ The curves meet where $y^2 = y + 2\mathclose{\text{,}}$ that is, $(y - 2)(y + 1) = 0\mathclose{\text{:}}$ at $y = -1$ and $y = 2\mathclose{\text{,}}$ the points $(1,\allowbreak -1)$ and $(4,\allowbreak 2)\mathclose{\text{.}}$ At $y = 0$ the line is at $x = 2$ and the parabola at $x = 0\mathclose{\text{,}}$ so the line is on the right:
 
 \[
-\begin{aligned} A &= \int_{-1}^{2} \big((y + 2) - y^2\big)\,dy \\ &= \Big[\frac{y^2}{2} + 2y - \frac{y^3}{3}\Big]_{-1}^{2} \\ &= \frac{10}{3} - \Big(-\frac{7}{6}\Big) = \frac{9}{2}. \end{aligned}
+\fitmath{\begin{aligned} A &= \int_{-1}^{2} \big((y + 2) - y^2\big)\,dy \\ &= \Big[\frac{y^2}{2} + 2y - \frac{y^3}{3}\Big]_{-1}^{2} \\ &= \frac{10}{3} - \Big(-\frac{7}{6}\Big) = \frac{9}{2}. \end{aligned}}
 \]
 
 \textbf{Vertical strips.} From $x = 0$ to $x = 1$ a strip runs from $-\sqrt x$ to $\sqrt x\mathclose{\text{;}}$ from $x = 1$ to $x = 4\mathclose{\text{,}}$ from $x - 2$ to $\sqrt x\mathclose{\text{.}}$ With the antiderivatives $\tfrac43 x^{3/2}$ and $\tfrac23 x^{3/2} - \tfrac12 x^2 + 2x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} A &= \int_0^1 2\sqrt x\,dx \\ &\qquad + \int_1^4 \big(\sqrt x - x + 2\big)\,dx \\ &= \frac43 + \frac{19}{6} = \frac{9}{2}. \end{aligned}
+\fitmath{\begin{aligned} A &= \int_0^1 2\sqrt x\,dx \\ &\qquad + \int_1^4 \big(\sqrt x - x + 2\big)\,dx \\ &= \frac43 + \frac{19}{6} = \frac{9}{2}. \end{aligned}}
 \]
 
 The same area, as it must be, with more work.
@@ -162,10 +162,10 @@ In an integral with respect to $y\mathclose{\text{,}}$ everything is written in 
 Slice a loaf of bread: each slice is nearly a flat slab, whose volume is the area of its face times its thickness. The same idea gives the volume of any solid whose cross-sections you know. Put an \mbox{$x$-axis} through the solid, and let $A(x)$ be the area of its cross-section by the plane perpendicular to the axis at $x\mathclose{\text{.}}$ A slab of thickness $\Delta x$ at $x$ has volume about $A(x)\,\Delta x\mathclose{\text{.}}$ Adding and taking the limit:
 
 \begin{definitionbox}{Definition 12.2\enspace\textperiodcentered\enspace Volume by slicing}
-Let a solid lie between the planes perpendicular to the \mbox{$x$-axis} at $x = a$ and $x = b\mathclose{\text{,}}$ and let its cross-section at $x$ have area $A(x)\mathclose{\text{,}}$ where $A$ is continuous on $[a, b]\mathclose{\text{.}}$ The \textbf{volume} of the solid is
+Let a solid lie between the planes perpendicular to the \mbox{$x$-axis} at $x = a$ and $x = b\mathclose{\text{,}}$ and let its cross-section at $x$ have area $A(x)\mathclose{\text{,}}$ where $A$ is continuous on $[a,\allowbreak b]\mathclose{\text{.}}$ The \textbf{volume} of the solid is
 
 \[
-V = \int_a^b A(x)\,dx.
+\fitmath{V = \int_a^b A(x)\,dx.}
 \]
 \end{definitionbox}
 
@@ -177,7 +177,7 @@ A pyramid has a square base of side $s$ and height $h\mathclose{\text{.}}$ Find 
 Put the apex at the origin and the \mbox{$x$-axis} down through the centre of the base, so that $x$ is the depth below the apex and the base is at $x = h\mathclose{\text{.}}$ The cross-section at depth $x$ is a square. By similar triangles, its side grows in proportion to the depth, from 0 at the apex to $s$ at the base, so it is $sx/h\mathclose{\text{.}}$ So $A(x) = (sx/h)^2 = s^2x^2/h^2\mathclose{\text{,}}$ and
 
 \[
-V = \int_0^h \frac{s^2}{h^2}x^2\,dx = \frac{s^2}{h^2}\cdot\frac{h^3}{3} = \frac{1}{3}s^2h.
+\fitmath{V = \int_0^h \frac{s^2}{h^2}x^2\,dx = \frac{s^2}{h^2}\cdot\frac{h^3}{3} = \frac{1}{3}s^2h.}
 \]
 
 A pyramid fills one third of the box with the same base and height. The argument works for a base of any shape: the cross-section at depth $x$ is the base scaled by the factor $x/h\mathclose{\text{,}}$ so its area is $B\,x^2/h^2\mathclose{\text{,}}$ where $B$ is the area of the base (areas scale by the square of the factor), and $V = \int_0^h Bx^2/h^2\,dx = \tfrac13 Bh\mathclose{\text{.}}$ A cone of radius $r$ is the case $B = \pi r^2\mathclose{\text{:}}$ $V = \tfrac13\pi r^2h\mathclose{\text{.}}$
@@ -188,7 +188,7 @@ A pyramid fills one third of the box with the same base and height. The argument
 Rotate the region under the graph of a continuous function $f \ge 0\mathclose{\text{,}}$ for $a \le x \le b\mathclose{\text{,}}$ about the \mbox{$x$-axis}. It sweeps out a \textbf{solid of revolution}. Each point of the region moves on a circle about the axis, so the cross-section at $x$ is a disc of radius $f(x)$ and area $\pi f(x)^2\mathclose{\text{,}}$ and
 
 \[
-V = \pi\int_a^b f(x)^2\,dx \qquad\text{(discs)}.
+\fitmath{V = \pi\int_a^b f(x)^2\,dx \qquad\text{(discs)}.}
 \]
 
 \begin{examplebox}{Example 12.5\enspace\textperiodcentered\enspace The volume of a ball}
@@ -197,14 +197,14 @@ Find the volume of a ball of radius $a\mathclose{\text{.}}$
 The ball is swept out by the half disc under $y = \sqrt{a^2 - x^2}\mathclose{\text{,}}$ $-a \le x \le a\mathclose{\text{.}}$ Here $f(x)^2 = a^2 - x^2\mathclose{\text{,}}$ so the square root disappears:
 
 \[
-\begin{aligned} V &= \pi\int_{-a}^{a} \big(a^2 - x^2\big)\,dx \\ &= \pi\Big[a^2x - \frac{x^3}{3}\Big]_{-a}^{a} \\ &= \pi\Big(\frac{2a^3}{3} + \frac{2a^3}{3}\Big) = \frac43\pi a^3. \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_{-a}^{a} \big(a^2 - x^2\big)\,dx \\ &= \pi\Big[a^2x - \frac{x^3}{3}\Big]_{-a}^{a} \\ &= \pi\Big(\frac{2a^3}{3} + \frac{2a^3}{3}\Big) = \frac43\pi a^3. \end{aligned}}
 \]
 \end{examplebox}
 
 If the region does not reach the axis, the solid has a hole. Let the region lie between $y = R(x)$ and $y = r(x)\mathclose{\text{,}}$ with $0 \le r(x) \le R(x)\mathclose{\text{.}}$ The cross-section at $x$ is then a \textbf{washer}, a disc of radius $R(x)$ with a hole of radius $r(x)$ (Figure 12.2), of area $\pi R(x)^2 - \pi r(x)^2\mathclose{\text{,}}$ and
 
 \[
-V = \pi\int_a^b \big(R(x)^2 - r(x)^2\big)\,dx \quad\text{(washers)}.
+\fitmath{V = \pi\int_a^b \big(R(x)^2 - r(x)^2\big)\,dx \quad\text{(washers)}.}
 \]
 
 The \textbf{outer radius} $R(x)$ is the distance from the axis to the farther boundary, and the \textbf{inner radius} $r(x)$ the distance to the nearer one.
@@ -221,7 +221,7 @@ Find the volume of the solid swept out when the region between $y = \sqrt x$ and
 The curves meet where $\sqrt x = x^2\mathclose{\text{;}}$ squaring, $x = x^4\mathclose{\text{,}}$ that is, $x(x^3 - 1) = 0\mathclose{\text{,}}$ so at $x = 0$ and $x = 1\mathclose{\text{.}}$ For $0 < x < 1\mathclose{\text{,}}$ $\sqrt x > x^2$ (at $x = \tfrac14\mathclose{\text{,}}$ $\tfrac12 > \tfrac{1}{16}\mathclose{\text{),}}$ so $R(x) = \sqrt x$ and $r(x) = x^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} V &= \pi\int_0^1 \big(x - x^4\big)\,dx = \pi\Big(\frac12 - \frac15\Big) \\ &= \frac{3\pi}{10} \approx 0.942. \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_0^1 \big(x - x^4\big)\,dx = \pi\Big(\frac12 - \frac15\Big) \\ &= \frac{3\pi}{10} \approx 0.942. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -241,7 +241,7 @@ The same reasoning works for any axis: slice perpendicular to the axis, and meas
 \textbf{(a)} The water is the solid swept out by the region between the \mbox{$y$-axis} and the parabola, for $0 \le y \le h\mathclose{\text{.}}$ Its slice at height $y$ is a disc whose radius is the $x \ge 0$ with $x^2 = y\mathclose{\text{,}}$ that is, $\sqrt y\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} V &= \pi\int_0^h \big(\sqrt y\big)^2\,dy \\ &= \pi\int_0^h y\,dy = \frac{\pi h^2}{2}. \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_0^h \big(\sqrt y\big)^2\,dy \\ &= \pi\int_0^h y\,dy = \frac{\pi h^2}{2}. \end{aligned}}
 \]
 
 The cylinder with the same height $h$ and the same top radius $\sqrt h$ holds $\pi\big(\sqrt h\big)^2 h = \pi h^2\mathclose{\text{:}}$ the bowl holds exactly half as much.
@@ -249,7 +249,7 @@ The cylinder with the same height $h$ and the same top radius $\sqrt h$ holds $\
 \textbf{(b)} The slices perpendicular to the axis $y = -1$ are vertical, so integrate in $x\mathclose{\text{.}}$ Both curves lie above the axis, and for $0 < x < 1$ the line $y = x$ is farther from it, since $x > x^2\mathclose{\text{.}}$ The radii are the distances from the axis: $R(x) = x - (-1) = x + 1$ and $r(x) = x^2 + 1\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} V &= \pi\int_0^1 \big((x + 1)^2 - (x^2 + 1)^2\big)\,dx \\ &= \pi\int_0^1 \big(2x - x^2 - x^4\big)\,dx \\ &= \pi\Big(1 - \frac13 - \frac15\Big) = \frac{7\pi}{15} \approx 1.466. \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_0^1 \big((x + 1)^2 - (x^2 + 1)^2\big)\,dx \\ &= \pi\int_0^1 \big(2x - x^2 - x^4\big)\,dx \\ &= \pi\Big(1 - \frac13 - \frac15\Big) = \frac{7\pi}{15} \approx 1.466. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -264,13 +264,13 @@ Rotate the region under $y = 4x - x^3\mathclose{\text{,}}$ $0 \le x \le 2\mathcl
 That approximation is good enough. A tube of constant height $h$ between radii $x$ and $x + \Delta x$ has volume
 
 \[
-\pi(x + \Delta x)^2h - \pi x^2h = 2\pi\Big(x + \frac{\Delta x}{2}\Big)h\,\Delta x,
+\fitmath{\pi(x + \Delta x)^2h - \pi x^2h = 2\pi\Big(x + \frac{\Delta x}{2}\Big)h\,\Delta x,}
 \]
 
 the circumference at the middle of the tube times its height and thickness. Using $x$ for the radius changes this by $\pi h(\Delta x)^2\mathclose{\text{,}}$ at most $\pi H(\Delta x)^2$ if $H$ is the greatest height of the region; over all $n$ shells that adds up to at most $\pi H(b - a)\,\Delta x\mathclose{\text{,}}$ which approaches 0. The height varies a little across the strip, but, as in Section 12.1, the solid that the strip sweeps out lies between the tubes with the least and the greatest heights on the strip. Adding the shells and taking the limit gives the \textbf{shell method}: when the region under the graph of a continuous function $f \ge 0\mathclose{\text{,}}$ for $0 \le a \le x \le b\mathclose{\text{,}}$ rotates about the \mbox{$y$-axis},
 
 \[
-V = 2\pi\int_a^b x\,f(x)\,dx.
+\fitmath{V = 2\pi\int_a^b x\,f(x)\,dx.}
 \]
 
 For other regions and vertical axes, $V = 2\pi\int (\text{radius})(\text{height})\,dx\mathclose{\text{,}}$ with the radius measured from the axis and the height top minus bottom. Shells and washers always give the same volume when both apply; Exercise 12.11 proves it for the region under a decreasing curve.
@@ -287,7 +287,7 @@ Find the volume of the solid swept out when the region under $y = 4x - x^3\mathc
 The region lies above the \mbox{$x$-axis}: $4x - x^3 = x(2 - x)(2 + x) \ge 0$ for $0 \le x \le 2\mathclose{\text{.}}$ By shells, with radius $x$ and height $4x - x^3\mathclose{\text{,}}$
 
 \[
-\begin{aligned} V &= 2\pi\int_0^2 x\big(4x - x^3\big)\,dx \\ &= 2\pi\int_0^2 \big(4x^2 - x^4\big)\,dx \\ &= 2\pi\Big(\frac{32}{3} - \frac{32}{5}\Big) = \frac{128\pi}{15} \approx 26.81. \end{aligned}
+\fitmath{\begin{aligned} V &= 2\pi\int_0^2 x\big(4x - x^3\big)\,dx \\ &= 2\pi\int_0^2 \big(4x^2 - x^4\big)\,dx \\ &= 2\pi\Big(\frac{32}{3} - \frac{32}{5}\Big) = \frac{128\pi}{15} \approx 26.81. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -337,7 +337,7 @@ The two methods agree, as they must: they slice the same solid in different ways
 
 \section{Arc length}\label{m12:arc-length}
 
-How long is one arch of the curve $y = \sin x\mathclose{\text{,}}$ from $x = 0$ to $x = \pi\mathclose{\text{?}}$ A ruler measures straight segments, so approximate the curve by a polygon. Choose $n + 1$ equally spaced points $x_0 = 0, x_1, \dots, x_n = \pi\mathclose{\text{,}}$ and join the neighbouring points of the curve by straight chords. By Pythagoras’ theorem, the chord from $\big(x_{i-1}, f(x_{i-1})\big)$ to $\big(x_i, f(x_i)\big)$ has length $\sqrt{(\Delta x)^2 + (\Delta y_i)^2}\mathclose{\text{,}}$ where $\Delta y_i = f(x_i) - f(x_{i-1})\mathclose{\text{.}}$ As $n$ grows, the polygons hug the curve more closely:
+How long is one arch of the curve $y = \sin x\mathclose{\text{,}}$ from $x = 0$ to $x = \pi\mathclose{\text{?}}$ A ruler measures straight segments, so approximate the curve by a polygon. Choose $n + 1$ equally spaced points $x_0 = 0,\allowbreak x_1,\allowbreak \dots,\allowbreak x_n = \pi\mathclose{\text{,}}$ and join the neighbouring points of the curve by straight chords. By Pythagoras’ theorem, the chord from $\big(x_{i-1},\allowbreak f(x_{i-1})\big)$ to $\big(x_i,\allowbreak f(x_i)\big)$ has length $\sqrt{(\Delta x)^2 + (\Delta y_i)^2}\mathclose{\text{,}}$ where $\Delta y_i = f(x_i) - f(x_{i-1})\mathclose{\text{.}}$ As $n$ grows, the polygons hug the curve more closely:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -363,21 +363,21 @@ The \textbf{length} (or \textbf{arc length}) of the graph of $f$ from $x = a$ to
 \end{definitionbox}
 
 \begin{theorembox}{Theorem 12.1\enspace\textperiodcentered\enspace The arc length formula}
-If $f'$ is continuous on $[a, b]\mathclose{\text{,}}$ the length of the graph of $f$ from $x = a$ to $x = b$ is
+If $f'$ is continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ the length of the graph of $f$ from $x = a$ to $x = b$ is
 
 \[
-L = \int_a^b \sqrt{1 + f'(x)^2}\,dx.
+\fitmath{L = \int_a^b \sqrt{1 + f'(x)^2}\,dx.}
 \]
 \end{theorembox}
 
 \begin{proof}
-By the Mean Value Theorem (Module 8), applied to $f$ on $[x_{i-1}, x_i]\mathclose{\text{,}}$ there is a point $x_i^*$ in that interval with $\Delta y_i = f'(x_i^*)\,\Delta x\mathclose{\text{.}}$ So the \mbox{$i$th} chord has length
+By the Mean Value Theorem (Module 8), applied to $f$ on $[x_{i-1},\allowbreak x_i]\mathclose{\text{,}}$ there is a point $x_i^*$ in that interval with $\Delta y_i = f'(x_i^*)\,\Delta x\mathclose{\text{.}}$ So the \mbox{$i$th} chord has length
 
 \[
-\begin{aligned} &\sqrt{(\Delta x)^2 + f'(x_i^*)^2(\Delta x)^2} \\ &\qquad= \sqrt{1 + f'(x_i^*)^2}\,\Delta x, \end{aligned}
+\fitmath{\begin{aligned} &\sqrt{(\Delta x)^2 + f'(x_i^*)^2(\Delta x)^2} \\ &\qquad= \sqrt{1 + f'(x_i^*)^2}\,\Delta x, \end{aligned}}
 \]
 
-and the polygon has length $\sum_{i=1}^{n} \sqrt{1 + f'(x_i^*)^2}\,\Delta x\mathclose{\text{.}}$ This is a Riemann sum of the function $\sqrt{1 + f'(x)^2}\mathclose{\text{,}}$ which is continuous on $[a, b]$ because $f'$ is. So, as $n \to \infty\mathclose{\text{,}}$ the polygon lengths approach $\int_a^b \sqrt{1 + f'(x)^2}\,dx$ (Module 9).
+and the polygon has length $\sum_{i=1}^{n} \sqrt{1 + f'(x_i^*)^2}\,\Delta x\mathclose{\text{.}}$ This is a Riemann sum of the function $\sqrt{1 + f'(x)^2}\mathclose{\text{,}}$ which is continuous on $[a,\allowbreak b]$ because $f'$ is. So, as $n \to \infty\mathclose{\text{,}}$ the polygon lengths approach $\int_a^b \sqrt{1 + f'(x)^2}\,dx$ (Module 9).
 \end{proof}
 
 In Leibniz’s notation, a tiny piece of the curve is the hypotenuse of a tiny right triangle with sides $dx$ and $dy\mathclose{\text{:}}$ $dL = \sqrt{(dx)^2 + (dy)^2} = \sqrt{1 + (dy/dx)^2}\,dx\mathclose{\text{.}}$ Module 16 extends the formula to curves given by parametric equations.
@@ -388,7 +388,7 @@ A cable or chain hanging under its own weight takes the shape of a catenary (Mod
 Here $f'(x) = \sinh x\mathclose{\text{,}}$ and the identity $\cosh^2 x - \sinh^2 x = 1$ (Module 6) gives $1 + \sinh^2 x = \cosh^2 x\mathclose{\text{.}}$ Since $\cosh x > 0\mathclose{\text{,}}$ $\sqrt{1 + f'(x)^2} = \cosh x\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} L &= \int_{-1}^{1} \cosh x\,dx = \big[\sinh x\big]_{-1}^{1} \\ &= 2\sinh 1 = e - e^{-1} \approx 2.350. \end{aligned}
+\fitmath{\begin{aligned} L &= \int_{-1}^{1} \cosh x\,dx = \big[\sinh x\big]_{-1}^{1} \\ &= 2\sinh 1 = e - e^{-1} \approx 2.350. \end{aligned}}
 \]
 
 In metres: a cable 2.350 m long, hung from two hooks 2 m apart at a height of $\cosh 1 \approx 1.543$ m, sags to a lowest point 1 m above the ground.
@@ -402,7 +402,7 @@ Find the length of $y = \sin x\mathclose{\text{,}}$ $0 \le x \le \pi\mathclose{\
 Here $f'(x) = \cos x\mathclose{\text{,}}$ so $L = \int_0^\pi \sqrt{1 + \cos^2 x}\,dx\mathclose{\text{.}}$ This is an elliptic integral. Its integrand has no elementary antiderivative, a fact we use without proof. \hyperref[m11:nonelementary]{Module 11} explains what this means. Use Simpson’s rule to approximate the length. With $n = 4$ and $\Delta x = \pi/4$ you need $g(x) = \sqrt{1 + \cos^2 x}$ at five points: $g(0) = g(\pi) = \sqrt2\mathclose{\text{,}}$ $g(\pi/4) = g(3\pi/4) = \sqrt{3/2}$ and $g(\pi/2) = 1\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} S_4 &= \frac{\pi/4}{3}\Big[\sqrt2 + 4\sqrt{\tfrac32} + 2 \cdot 1 \\ &\qquad + 4\sqrt{\tfrac32} + \sqrt2\Big] \\ &= \frac{\pi}{12}\Big(2\sqrt2 + 8\sqrt{\tfrac32} + 2\Big) \\ &\approx 3.8292. \end{aligned}
+\fitmath{\begin{aligned} S_4 &= \frac{\pi/4}{3}\Big[\sqrt2 + 4\sqrt{\tfrac32} + 2 \cdot 1 \\ &\qquad + 4\sqrt{\tfrac32} + \sqrt2\Big] \\ &= \frac{\pi}{12}\Big(2\sqrt2 + 8\sqrt{\tfrac32} + 2\Big) \\ &\approx 3.8292. \end{aligned}}
 \]
 
 With more points, Simpson’s rule gives $S_8 \approx 3.82028$ and $S_{16} \approx 3.8201978$ (the Compute it box below), so the arch has length $L \approx 3.8202\mathclose{\text{,}}$ as the polygons suggested. That is about 21.6\% longer than its base, $\pi\mathclose{\text{:}}$ a corrugated metal sheet whose profile is a sine wave needs that much more flat sheet than its width.
@@ -413,7 +413,7 @@ An approximation must follow the direction of the curve. A staircase of $n$ hori
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Arc length by computer}
-The polygons and Simpson’s rule are a few lines of Python each. \code{math.hypot(dx, dy)} is $\sqrt{dx^2 + dy^2}\mathclose{\text{,}}$ Pythagoras’ theorem:
+The polygons and Simpson’s rule are a few lines of Python each. \code{math.\allowbreak{}hypot(dx, dy)} is $\sqrt{dx^2 + dy^2}\mathclose{\text{,}}$ Pythagoras’ theorem:
 
 \codetitle{Python}
 \begin{codepython}
@@ -472,7 +472,7 @@ Lift a 2 kg bag of flour steadily by 1.5 m. You exert a force equal to its weigh
 If a continuous force $F(x)\mathclose{\text{,}}$ acting along a line, moves an object from $x = a$ to $x = b\mathclose{\text{,}}$ the \textbf{work} done is
 
 \[
-W = \int_a^b F(x)\,dx.
+\fitmath{W = \int_a^b F(x)\,dx.}
 \]
 \end{definitionbox}
 
@@ -500,7 +500,7 @@ A rope 20 m long, with a mass of 0.4 kg per metre, hangs from the top of a build
 Measure the depth $y$ downwards from the top. The piece of rope between depths $y$ and $y + \Delta y$ has mass $0.4\,\Delta y$ kg and weight $0.4 \times 9.8\,\Delta y = 3.92\,\Delta y$ N, and it is lifted about $y$ metres. So its work is about $3.92\,y\,\Delta y$ J, and
 
 \[
-\begin{aligned} W &= \int_0^{20} 3.92\,y\,dy \\ &= 3.92 \times \frac{20^2}{2} = 784 \text{ J}. \end{aligned}
+\fitmath{\begin{aligned} W &= \int_0^{20} 3.92\,y\,dy \\ &= 3.92 \times \frac{20^2}{2} = 784 \text{ J}. \end{aligned}}
 \]
 
 Slicing the motion instead gives the same answer: when $x$ metres have been pulled up, the hanging part weighs $3.92(20 - x)$ N, and $\int_0^{20} 3.92(20 - x)\,dx = 784$ J.
@@ -532,7 +532,7 @@ Let $y$ be the height above the vertex (Figure 12.4, right). As in Example 7.2, 
 and it is lifted $4 - y$ metres, to the top. So
 
 \[
-\begin{aligned} W &= \int_0^4 2450\pi y^2(4 - y)\,dy \\ &= 2450\pi\Big[\frac{4y^3}{3} - \frac{y^4}{4}\Big]_0^4 \\ &= 2450\pi\Big(\frac{256}{3} - 64\Big) \\ &= \frac{156\,800\pi}{3} \approx 1.64 \times 10^5 \text{ J}, \end{aligned}
+\fitmath{\begin{aligned} W &= \int_0^4 2450\pi y^2(4 - y)\,dy \\ &= 2450\pi\Big[\frac{4y^3}{3} - \frac{y^4}{4}\Big]_0^4 \\ &= 2450\pi\Big(\frac{256}{3} - 64\Big) \\ &= \frac{156\,800\pi}{3} \approx 1.64 \times 10^5 \text{ J}, \end{aligned}}
 \]
 
 about 164 kJ. A pump of 500 watts, that is, 500 joules per second, would need about 5.5 minutes, if it wasted no energy.
@@ -544,21 +544,21 @@ Use weight, not mass: a layer of mass $m$ kilograms needs a force of $mg$ newton
 
 \section{Centre of mass}\label{m12:centre-of-mass}
 
-A seesaw balances when the law of the lever holds: mass times distance from the pivot is the same on both sides. Masses $m_1, \dots, m_n$ at positions $x_1, \dots, x_n$ on a line balance at their \textbf{centre of mass}
+A seesaw balances when the law of the lever holds: mass times distance from the pivot is the same on both sides. Masses $m_1,\allowbreak \dots,\allowbreak m_n$ at positions $x_1,\allowbreak \dots,\allowbreak x_n$ on a line balance at their \textbf{centre of mass}
 
 \[
-\bar x = \frac{m_1x_1 + \dots + m_nx_n}{m_1 + \dots + m_n} = \frac{\sum m_ix_i}{\sum m_i},
+\fitmath{\bar x = \frac{m_1x_1 + \dots + m_nx_n}{m_1 + \dots + m_n} = \frac{\sum m_ix_i}{\sum m_i},}
 \]
 
 read “x bar”. The sum $\sum m_ix_i$ is the \textbf{moment} of the masses about the origin. Measured from $\bar x$ instead, the moments cancel: $\sum m_i(x_i - \bar x) = \sum m_ix_i - \bar x\sum m_i = 0\mathclose{\text{.}}$ For example, children of 30 kg and 20 kg sitting at $x = 0$ and $x = 3$ m balance at $\bar x = (30 \cdot 0 + 20 \cdot 3)/50 = 1.2$ m, nearer the heavier child.
 
-\textbf{A rod.} For a rod along $[a, b]$ with density $\rho(x)\mathclose{\text{,}}$ slice: the piece at $x$ has mass about $\rho(x)\,\Delta x$ and moment about $x\,\rho(x)\,\Delta x\mathclose{\text{.}}$ Adding and taking limits:
+\textbf{A rod.} For a rod along $[a,\allowbreak b]$ with density $\rho(x)\mathclose{\text{,}}$ slice: the piece at $x$ has mass about $\rho(x)\,\Delta x$ and moment about $x\,\rho(x)\,\Delta x\mathclose{\text{.}}$ Adding and taking limits:
 
 \begin{definitionbox}{Definition 12.5\enspace\textperiodcentered\enspace Centre of mass of a rod}
-A rod along $[a, b]$ with continuous density $\rho(x) > 0$ has mass $M = \int_a^b \rho(x)\,dx$ and \textbf{centre of mass}
+A rod along $[a,\allowbreak b]$ with continuous density $\rho(x) > 0$ has mass $M = \int_a^b \rho(x)\,dx$ and \textbf{centre of mass}
 
 \[
-\bar x = \frac{1}{M}\int_a^b x\,\rho(x)\,dx.
+\fitmath{\bar x = \frac{1}{M}\int_a^b x\,\rho(x)\,dx.}
 \]
 \end{definitionbox}
 
@@ -568,19 +568,19 @@ Find the centre of mass of the rod of Section 12.1, whose density is $\rho(x) = 
 Its mass is $M = \tfrac{14}{3}$ kg. Its moment is
 
 \[
-\begin{aligned} \int_0^2 x\big(1 + x^2\big)\,dx &= \Big[\frac{x^2}{2} + \frac{x^4}{4}\Big]_0^2 \\ &= 2 + 4 = 6 \text{ kg m}, \end{aligned}
+\fitmath{\begin{aligned} \int_0^2 x\big(1 + x^2\big)\,dx &= \Big[\frac{x^2}{2} + \frac{x^4}{4}\Big]_0^2 \\ &= 2 + 4 = 6 \text{ kg m}, \end{aligned}}
 \]
 
 so $\bar x = 6 \big/ \tfrac{14}{3} = \tfrac{9}{7} \approx 1.29$ m from the thin end: beyond the middle of the rod, towards its denser end, as it should be.
 \end{examplebox}
 
-\textbf{A thin plate.} A thin flat plate is called a \textbf{lamina}. Here its density (mass per unit area) is uniform, the same at every point; Module 19 lets it vary. The centre of mass of a plate is a point $(\bar x, \bar y)$ in its plane. Let the plate occupy the region between $y = g(x)$ and $y = f(x)\mathclose{\text{,}}$ $a \le x \le b\mathclose{\text{,}}$ and slice it into vertical strips. The strip at $x$ is nearly a rectangle of width $\Delta x$ and height $f(x) - g(x)\mathclose{\text{,}}$ which balances at its centre, $\big(x, \tfrac12(f(x) + g(x))\big)\mathclose{\text{,}}$ by symmetry; its mass is the density times its area. Weighting each strip’s coordinates by its mass and taking limits gives the formulas below. The density cancels, so the centre of mass depends only on the shape. For $\bar y\mathclose{\text{,}}$ the height of a strip’s centre times its area is $\tfrac12(f + g)(f - g)\,\Delta x = \tfrac12\big(f^2 - g^2\big)\,\Delta x\mathclose{\text{.}}$
+\textbf{A thin plate.} A thin flat plate is called a \textbf{lamina}. Here its density (mass per unit area) is uniform, the same at every point; Module 19 lets it vary. The centre of mass of a plate is a point $(\bar x,\allowbreak \bar y)$ in its plane. Let the plate occupy the region between $y = g(x)$ and $y = f(x)\mathclose{\text{,}}$ $a \le x \le b\mathclose{\text{,}}$ and slice it into vertical strips. The strip at $x$ is nearly a rectangle of width $\Delta x$ and height $f(x) - g(x)\mathclose{\text{,}}$ which balances at its centre, $\big(x,\allowbreak \tfrac12(f(x) + g(x))\big)\mathclose{\text{,}}$ by symmetry; its mass is the density times its area. Weighting each strip’s coordinates by its mass and taking limits gives the formulas below. The density cancels, so the centre of mass depends only on the shape. For $\bar y\mathclose{\text{,}}$ the height of a strip’s centre times its area is $\tfrac12(f + g)(f - g)\,\Delta x = \tfrac12\big(f^2 - g^2\big)\,\Delta x\mathclose{\text{.}}$
 
 \begin{definitionbox}{Definition 12.6\enspace\textperiodcentered\enspace Centroid of a plate}
-Let $f$ and $g$ be continuous on $[a, b]$ with $g \le f\mathclose{\text{.}}$ Suppose the region between their graphs has area $A > 0\mathclose{\text{.}}$ Its \textbf{centroid} is the point $(\bar x, \bar y)$ with
+Let $f$ and $g$ be continuous on $[a,\allowbreak b]$ with $g \le f\mathclose{\text{.}}$ Suppose the region between their graphs has area $A > 0\mathclose{\text{.}}$ Its \textbf{centroid} is the point $(\bar x,\allowbreak \bar y)$ with
 
 \[
-\begin{aligned} \bar x &= \frac1A\int_a^b x\big(f(x) - g(x)\big)\,dx, \\ \bar y &= \frac1A\int_a^b \frac12\big(f(x)^2 - g(x)^2\big)\,dx. \end{aligned}
+\fitmath{\begin{aligned} \bar x &= \frac1A\int_a^b x\big(f(x) - g(x)\big)\,dx, \\ \bar y &= \frac1A\int_a^b \frac12\big(f(x)^2 - g(x)^2\big)\,dx. \end{aligned}}
 \]
 
 A plate of uniform density occupying the region balances at its centroid.
@@ -594,7 +594,7 @@ Find the centroid of the half disc $x^2 + y^2 \le a^2\mathclose{\text{,}}$ $y \g
 The half disc is symmetric about the \mbox{$y$-axis}, so $\bar x = 0\mathclose{\text{.}}$ Its area is $A = \tfrac12\pi a^2\mathclose{\text{,}}$ and with $f(x) = \sqrt{a^2 - x^2}$ and $g(x) = 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \bar y &= \frac{2}{\pi a^2}\int_{-a}^{a} \frac12\big(a^2 - x^2\big)\,dx \\ &= \frac{2}{\pi a^2}\cdot\frac12\cdot\frac{4a^3}{3} = \frac{4a}{3\pi} \approx 0.424a. \end{aligned}
+\fitmath{\begin{aligned} \bar y &= \frac{2}{\pi a^2}\int_{-a}^{a} \frac12\big(a^2 - x^2\big)\,dx \\ &= \frac{2}{\pi a^2}\cdot\frac12\cdot\frac{4a^3}{3} = \frac{4a}{3\pi} \approx 0.424a. \end{aligned}}
 \]
 
 A half-disc plate balances on a point 42\% of the way up its radius, below the halfway mark, because more of its area lies near the straight edge.
@@ -630,16 +630,16 @@ $10^{6}$ & $0.999999$ & $13.8155$ \\
 As $t \to \infty\mathclose{\text{,}}$ the first approaches 1, while the second grows without bound, slowly. The region under $1/x^2\mathclose{\text{,}}$ infinitely long, has a finite area, 1; the region under $1/x$ does not. The two curves look alike, but $1/x^2$ falls to 0 much faster.
 
 \begin{definitionbox}{Definition 12.7\enspace\textperiodcentered\enspace Improper integral over an infinite interval}
-Let $f$ be continuous on $[a, \infty)\mathclose{\text{.}}$ Then
+Let $f$ be continuous on $[a,\allowbreak \infty)\mathclose{\text{.}}$ Then
 
 \[
-\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx.
+\fitmath{\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx.}
 \]
 
-The improper integral \textbf{converges} if this limit exists (as a finite number), and \textbf{diverges} otherwise. In the same way, for $f$ continuous on $(-\infty, b]\mathclose{\text{,}}$ $\int_{-\infty}^b f(x)\,dx = \lim_{t\to-\infty}\int_t^b f(x)\,dx\mathclose{\text{.}}$ For $f$ continuous on $\R\mathclose{\text{,}}$
+The improper integral \textbf{converges} if this limit exists (as a finite number), and \textbf{diverges} otherwise. In the same way, for $f$ continuous on $(-\infty,\allowbreak b]\mathclose{\text{,}}$ $\int_{-\infty}^b f(x)\,dx = \lim_{t\to-\infty}\int_t^b f(x)\,dx\mathclose{\text{.}}$ For $f$ continuous on $\R\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \int_{-\infty}^{\infty} f(x)\,dx &= \int_{-\infty}^{c} f(x)\,dx \\ &\qquad + \int_{c}^{\infty} f(x)\,dx, \end{aligned}
+\fitmath{\begin{aligned} \int_{-\infty}^{\infty} f(x)\,dx &= \int_{-\infty}^{c} f(x)\,dx \\ &\qquad + \int_{c}^{\infty} f(x)\,dx, \end{aligned}}
 \]
 
 for any number $c\mathclose{\text{,}}$ provided both integrals on the right converge; if either diverges, so does the integral on the left.
@@ -664,13 +664,13 @@ $\int_{-\infty}^{\infty} x\,dx$ is not 0. It is true that $\int_{-t}^{t} x\,dx =
 \subsection*{Unbounded integrands}\label{m12:unbounded}
 
 \begin{definitionbox}{Definition 12.8\enspace\textperiodcentered\enspace Improper integral of an unbounded function}
-Let $f$ be continuous on $[a, b)$ and unbounded near $b\mathclose{\text{.}}$ Then
+Let $f$ be continuous on $[a,\allowbreak b)$ and unbounded near $b\mathclose{\text{.}}$ Then
 
 \[
-\int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx,
+\fitmath{\int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx,}
 \]
 
-and the integral \textbf{converges} if the limit exists and \textbf{diverges} otherwise. Similarly, if $f$ is continuous on $(a, b]$ and unbounded near $a\mathclose{\text{,}}$ $\int_a^b f(x)\,dx = \lim_{t\to a^+}\int_t^b f(x)\,dx\mathclose{\text{.}}$ If $f$ is continuous on $[a, b]$ except at a point $c$ inside it, near which it is unbounded, then $\int_a^b f(x)\,dx = \int_a^c f(x)\,dx + \int_c^b f(x)\,dx\mathclose{\text{,}}$ which converges only if both integrals on the right do.
+and the integral \textbf{converges} if the limit exists and \textbf{diverges} otherwise. Similarly, if $f$ is continuous on $(a,\allowbreak b]$ and unbounded near $a\mathclose{\text{,}}$ $\int_a^b f(x)\,dx = \lim_{t\to a^+}\int_t^b f(x)\,dx\mathclose{\text{.}}$ If $f$ is continuous on $[a,\allowbreak b]$ except at a point $c$ inside it, near which it is unbounded, then $\int_a^b f(x)\,dx = \int_a^c f(x)\,dx + \int_c^b f(x)\,dx\mathclose{\text{,}}$ which converges only if both integrals on the right do.
 \end{definitionbox}
 
 \begin{examplebox}{Example 12.17\enspace\textperiodcentered\enspace Unbounded integrands}
@@ -681,7 +681,7 @@ Evaluate (a) $\displaystyle\int_0^1 \frac{dx}{\sqrt x}$ and (b) $\displaystyle\i
 \textbf{(b)} $\ln x \to -\infty$ as $x \to 0^+\mathclose{\text{.}}$ An antiderivative of $\ln x$ is $x\ln x - x$ (by parts, Module 11), so
 
 \[
-\begin{aligned} \int_t^1 \ln x\,dx &= (0 - 1) - (t\ln t - t) \\ &= -1 - t\ln t + t. \end{aligned}
+\fitmath{\begin{aligned} \int_t^1 \ln x\,dx &= (0 - 1) - (t\ln t - t) \\ &= -1 - t\ln t + t. \end{aligned}}
 \]
 
 As $t \to 0^+\mathclose{\text{,}}$ $t\ln t \to 0$ (\hyperref[m07:products-differences]{Example 7.15}), so the integral converges, to $-1\mathclose{\text{.}}$ The region between the graph and the \mbox{$x$-axis} is infinitely deep, yet its area is 1; the integral is negative because the region lies below the axis.
@@ -691,10 +691,10 @@ As $t \to 0^+\mathclose{\text{,}}$ $t\ln t \to 0$ (\hyperref[m07:products-differ
 An unbounded integrand can hide inside the interval. Applying the Fundamental Theorem blindly,
 
 \[
-\int_{-1}^{1}\frac{dx}{x^2} \overset{?}{=} \Big[-\frac1x\Big]_{-1}^{1} = -1 - 1 = -2,
+\fitmath{\int_{-1}^{1}\frac{dx}{x^2} \overset{?}{=} \Big[-\frac1x\Big]_{-1}^{1} = -1 - 1 = -2,}
 \]
 
-which cannot be right: the integrand is positive. The Fundamental Theorem needs the integrand to be continuous on $[-1, 1]\mathclose{\text{,}}$ and $1/x^2$ is not even defined at 0. The integral is improper at 0, and its right half diverges: $\int_t^1 x^{-2}\,dx = \tfrac1t - 1 \to \infty$ as $t \to 0^+\mathclose{\text{.}}$ So the integral diverges. Before integrating, look for points where the integrand blows up.
+which cannot be right: the integrand is positive. The Fundamental Theorem needs the integrand to be continuous on $[-1,\allowbreak 1]\mathclose{\text{,}}$ and $1/x^2$ is not even defined at 0. The integral is improper at 0, and its right half diverges: $\int_t^1 x^{-2}\,dx = \tfrac1t - 1 \to \infty$ as $t \to 0^+\mathclose{\text{.}}$ So the integral diverges. Before integrating, look for points where the integrand blows up.
 \end{pitfallbox}
 
 \subsection*[\texorpdfstring{The \mbox{$p$-integrals}}{The ppp-integrals}]{The \mbox{$p$-integrals}}\label{m12:p-integrals}
@@ -717,7 +717,7 @@ For $p \ne 1\mathclose{\text{,}}$ an antiderivative of $x^{-p}$ is $\dfrac{x^{1-
 (b) For $0 < t < 1\mathclose{\text{,}}$ $\int_t^1 x^{-p}\,dx = \dfrac{1 - t^{1-p}}{1 - p}\mathclose{\text{.}}$ If $p < 1\mathclose{\text{,}}$ $t^{1-p} \to 0$ as $t \to 0^+\mathclose{\text{,}}$ and the integral approaches $\dfrac{1}{1 - p}\mathclose{\text{.}}$ If $p > 1\mathclose{\text{,}}$ $t^{1-p} = 1/t^{p-1} \to \infty\mathclose{\text{,}}$ and it diverges. If $p = 1\mathclose{\text{,}}$ $\int_t^1 dx/x = -\ln t \to \infty\mathclose{\text{.}}$
 \end{proof}
 
-For $p \le 0$ the integral in (b) is an ordinary integral, since $x^{-p}$ is continuous on $[0, 1]\mathclose{\text{,}}$ and the formula $1/(1 - p)$ still gives its value.
+For $p \le 0$ the integral in (b) is an ordinary integral, since $x^{-p}$ is continuous on $[0,\allowbreak 1]\mathclose{\text{,}}$ and the formula $1/(1 - p)$ still gives its value.
 
 \begin{keyideabox}{Key idea}
 Near infinity, $1/x^p$ must fall faster than $1/x$ for the area to be finite; near 0, it must grow more slowly than $1/x\mathclose{\text{.}}$ The borderline function $1/x$ fails at both ends, so $\int_0^\infty dx/x^p$ diverges for every $p\mathclose{\text{:}}$ one of its two halves always does.
@@ -728,7 +728,7 @@ Near infinity, $1/x^p$ must fall faster than $1/x$ for the area to be finite; ne
 Most improper integrals cannot be evaluated exactly, but you can often decide whether they converge by comparing them with one you know.
 
 \begin{theorembox}{Theorem 12.3\enspace\textperiodcentered\enspace The comparison test}
-Let $f$ and $g$ be continuous on $[a, \infty)\mathclose{\text{,}}$ with $0 \le f(x) \le g(x)$ for all $x \ge a\mathclose{\text{.}}$
+Let $f$ and $g$ be continuous on $[a,\allowbreak \infty)\mathclose{\text{,}}$ with $0 \le f(x) \le g(x)$ for all $x \ge a\mathclose{\text{.}}$
 
 (a) If $\int_a^\infty g(x)\,dx$ converges, so does $\int_a^\infty f(x)\,dx\mathclose{\text{,}}$ and $\int_a^\infty f(x)\,dx \le \int_a^\infty g(x)\,dx\mathclose{\text{.}}$
 
@@ -737,13 +737,13 @@ Let $f$ and $g$ be continuous on $[a, \infty)\mathclose{\text{,}}$ with $0 \le f
 The same holds for integrals that are improper because the integrands are unbounded near an endpoint.
 \end{theorembox}
 
-The condition $f \ge 0$ matters: $f(x) = -1$ and $g(x) = 1/x^2$ satisfy $f \le g$ on $[1, \infty)\mathclose{\text{,}}$ and $\int_1^\infty g$ converges, but $\int_1^\infty f$ diverges.
+The condition $f \ge 0$ matters: $f(x) = -1$ and $g(x) = 1/x^2$ satisfy $f \le g$ on $[1,\allowbreak \infty)\mathclose{\text{,}}$ and $\int_1^\infty g$ converges, but $\int_1^\infty f$ diverges.
 
 \begin{proof}
 (a) Let $F(t) = \int_a^t f(x)\,dx$ for $t \ge a\mathclose{\text{,}}$ and let $G = \int_a^\infty g(x)\,dx\mathclose{\text{.}}$ Since $f \ge 0\mathclose{\text{,}}$ $F$ is increasing: making $t$ larger adds the integral of a non-negative function. In the same way $\int_a^t g(x)\,dx$ increases with $t\mathclose{\text{,}}$ towards its limit $G\mathclose{\text{,}}$ so it is at most $G\mathclose{\text{.}}$ Since $f \le g\mathclose{\text{,}}$ the comparison theorem for integrals (Module 9) gives
 
 \[
-F(t) \le \int_a^t g(x)\,dx \le G
+\fitmath{F(t) \le \int_a^t g(x)\,dx \le G}
 \]
 
 for every $t \ge a\mathclose{\text{.}}$ So $F(t)$ rises as $t$ grows but never passes $G\mathclose{\text{.}}$ A function that increases and is bounded above has a limit as $t \to \infty\mathclose{\text{,}}$ no larger than the bound. This is a form of the completeness of the real numbers, the property that the number line has no gaps, which the proof of the Intermediate Value Theorem used in \hyperref[m03:ivt]{Module 3}; Module 14 states it for sequences, as the Monotone Convergence Theorem. So $\int_a^\infty f(x)\,dx = \lim_{t\to\infty} F(t)$ exists and is at most $G\mathclose{\text{.}}$
@@ -759,7 +759,7 @@ Decide whether (a) $\displaystyle\int_1^\infty e^{-x^2}\,dx$ and (b) $\displayst
 \textbf{(b)} The function $x - \ln x$ has derivative $1 - 1/x > 0$ for $x > 1$ and value 1 at $x = 1\mathclose{\text{,}}$ so it is positive for $x \ge 1\mathclose{\text{:}}$ $\ln x < x\mathclose{\text{.}}$ For $x \ge 2\mathclose{\text{,}}$ then, $0 < \ln x < x$ and $\frac{1}{\ln x} > \frac1x > 0\mathclose{\text{.}}$ Since $\int_2^\infty dx/x = \lim_{t\to\infty}(\ln t - \ln 2)$ diverges, so does $\int_2^\infty dx/\ln x\mathclose{\text{,}}$ by the comparison test (b).
 \end{examplebox}
 
-Part (a) settles a question that matters below: $\int_{-\infty}^{\infty} e^{-x^2}\,dx$ converges. The interval $[1, \infty)$ is part (a), $[0, 1]$ gives an ordinary integral, and $e^{-x^2}$ is even, so the negative half behaves like the positive half.
+Part (a) settles a question that matters below: $\int_{-\infty}^{\infty} e^{-x^2}\,dx$ converges. The interval $[1,\allowbreak \infty)$ is part (a), $[0,\allowbreak 1]$ gives an ordinary integral, and $e^{-x^2}$ is even, so the negative half behaves like the positive half.
 
 \begin{pitfallbox}{Watch out}
 A comparison must go the right way. To show that $\int_1^\infty \frac{dx}{\sqrt x + 1}$ diverges, comparing with $\frac{1}{\sqrt x}$ proves nothing: $\frac{1}{\sqrt x + 1} \le \frac{1}{\sqrt x}\mathclose{\text{,}}$ and a function below one whose integral diverges may have an integral that converges or diverges. Compare from below instead: for $x \ge 1\mathclose{\text{,}}$ $\sqrt x + 1 \le 2\sqrt x\mathclose{\text{,}}$ so $\frac{1}{\sqrt x + 1} \ge \frac{1}{2\sqrt x}\mathclose{\text{,}}$ whose integral diverges ($p = \tfrac12\mathclose{\text{).}}$
@@ -768,7 +768,7 @@ A comparison must go the right way. To show that $\int_1^\infty \frac{dx}{\sqrt 
 Finding the right inequality takes some care. Often it is easier to compare the behaviour for large $x\mathclose{\text{:}}$
 
 \begin{theorembox}{Theorem 12.4\enspace\textperiodcentered\enspace Limit comparison}
-Let $f$ and $g$ be continuous and positive on $[a, \infty)\mathclose{\text{,}}$ with $f(x)/g(x) \to L$ as $x \to \infty\mathclose{\text{,}}$ where $0 < L < \infty\mathclose{\text{.}}$ Then $\int_a^\infty f(x)\,dx$ and $\int_a^\infty g(x)\,dx$ either both converge or both diverge.
+Let $f$ and $g$ be continuous and positive on $[a,\allowbreak \infty)\mathclose{\text{,}}$ with $f(x)/g(x) \to L$ as $x \to \infty\mathclose{\text{,}}$ where $0 < L < \infty\mathclose{\text{.}}$ Then $\int_a^\infty f(x)\,dx$ and $\int_a^\infty g(x)\,dx$ either both converge or both diverge.
 \end{theorembox}
 
 \begin{proof}
@@ -785,17 +785,17 @@ Rotate the region under $y = 1/x\mathclose{\text{,}}$ $x \ge 1\mathclose{\text{,
 By discs, with an improper integral,
 
 \[
-\begin{aligned} V &= \pi\int_1^\infty \Big(\frac1x\Big)^2\,dx = \pi\int_1^\infty \frac{dx}{x^2} \\ &= \pi \cdot 1 = \pi, \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_1^\infty \Big(\frac1x\Big)^2\,dx = \pi\int_1^\infty \frac{dx}{x^2} \\ &= \pi \cdot 1 = \pi, \end{aligned}}
 \]
 
 by Theorem 12.2 with $p = 2\mathclose{\text{.}}$ The horn has a finite volume, $\pi$ cubic units, although the region that sweeps it out has infinite area: $\int_1^\infty dx/x$ diverges.
 \end{examplebox}
 
 \begin{deeperbox}{Going deeper: The horn’s surface area}
-When the graph of $f \ge 0\mathclose{\text{,}}$ with $f'$ continuous on $[a, b]\mathclose{\text{,}}$ rotates about the \mbox{$x$-axis}, it sweeps out a surface of area
+When the graph of $f \ge 0\mathclose{\text{,}}$ with $f'$ continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ rotates about the \mbox{$x$-axis}, it sweeps out a surface of area
 
 \[
-S = 2\pi\int_a^b f(x)\sqrt{1 + f'(x)^2}\,dx.
+\fitmath{S = 2\pi\int_a^b f(x)\sqrt{1 + f'(x)^2}\,dx.}
 \]
 
 The idea of the proof: each chord of the polygon of Section 12.5 sweeps out a band, the curved side of a cone with its tip cut off. Cutting the band open and flattening it shows that its area is $\pi(r_1 + r_2)\ell\mathclose{\text{,}}$ where $r_1$ and $r_2$ are the radii of its two ends and $\ell$ is its slant length, here the length of the chord, $\sqrt{1 + f'(x_i^*)^2}\,\Delta x\mathclose{\text{.}}$ With $r_1 + r_2 \approx 2f(x_i^*)\mathclose{\text{,}}$ the bands add up to approximately a Riemann sum of $2\pi f(x)\sqrt{1 + f'(x)^2}\mathclose{\text{.}}$ (Module 20 treats the area of surfaces in general.) A check: for a ball of radius $a\mathclose{\text{,}}$ $f(x) = \sqrt{a^2 - x^2}$ gives $f(x)\sqrt{1 + f'(x)^2} = a$ for $-a < x < a\mathclose{\text{.}}$ The formula needs $f'$ continuous, and $f'$ is unbounded near $\pm a\mathclose{\text{,}}$ so take the band of the sphere between $x = -b$ and $x = b\mathclose{\text{,}}$ for $0 < b < a\mathclose{\text{:}}$ its area is $2\pi \cdot a \cdot 2b = 4\pi ab\mathclose{\text{,}}$ which approaches $4\pi a^2\mathclose{\text{,}}$ the familiar area of a sphere, as $b \to a\mathclose{\text{.}}$
@@ -803,14 +803,14 @@ The idea of the proof: each chord of the polygon of Section 12.5 sweeps out a ba
 For the horn, $f(x) = 1/x$ and $f'(x) = -1/x^2\mathclose{\text{,}}$ so the integrand is
 
 \[
-\frac{2\pi}{x}\sqrt{1 + \frac{1}{x^4}} \ge \frac{2\pi}{x},
+\fitmath{\frac{2\pi}{x}\sqrt{1 + \frac{1}{x^4}} \ge \frac{2\pi}{x},}
 \]
 
 and $\int_1^\infty 2\pi\,dx/x$ diverges, so by the comparison test the horn’s surface area is infinite. The horn holds $\pi$ cubic units of paint, yet no finite amount of paint could cover its outside with a coat of a fixed thickness $d\mathclose{\text{,}}$ which would need about $S\,d$ of paint. There is no contradiction: far along the horn, the paint that fills it forms a layer thinner than any fixed $d\mathclose{\text{.}}$
 \end{deeperbox}
 
 \begin{computebox}{Compute it: Improper integrals with SymPy}
-SymPy’s \code{integrate} accepts \code{sp.oo}, infinity, as a limit, and answers \code{oo} when an integral diverges to infinity:
+SymPy’s \code{integrate} accepts \code{sp.\allowbreak{}oo}, infinity, as a limit, and answers \code{oo} when an integral diverges to infinity:
 
 \codetitle{Python}
 \begin{codepython}
@@ -871,13 +871,13 @@ Measure such an $X$ many times and draw a histogram in which the area of each ba
 A \textbf{probability density function} is a function $f$ with $f(x) \ge 0$ for every $x$ and
 
 \[
-\int_{-\infty}^{\infty} f(x)\,dx = 1.
+\fitmath{\int_{-\infty}^{\infty} f(x)\,dx = 1.}
 \]
 
 A random variable $X$ has density $f$ if, for all numbers $a \le b\mathclose{\text{,}}$
 
 \[
-P(a \le X \le b) = \int_a^b f(x)\,dx.
+\fitmath{P(a \le X \le b) = \int_a^b f(x)\,dx.}
 \]
 
 A random variable with a density is called \textbf{continuous}.
@@ -885,21 +885,21 @@ A random variable with a density is called \textbf{continuous}.
 
 The total area 1 says that $X$ is certain to take some value. A density may jump, as the exponential density below does at 0; split the integrals at the jumps. Two consequences: a single value has probability $P(X = a) = \int_a^a f(x)\,dx = 0\mathclose{\text{,}}$ so it does not matter whether the inequalities are strict ($<\mathclose{\text{)}}$ or not ($\le\mathclose{\text{);}}$ and $f(x)$ is not a probability but a probability per unit length, $P(x \le X \le x + \Delta x) \approx f(x)\,\Delta x$ for a small $\Delta x\mathclose{\text{,}}$ so $f(x)$ can be larger than 1.
 
-The simplest density is the \textbf{uniform} density on $[0, 1]\mathclose{\text{,}}$ equal to 1 there and 0 elsewhere: for $0 \le a \le b \le 1\mathclose{\text{,}}$ $P(a \le X \le b) = b - a\mathclose{\text{,}}$ the length of the interval. A computer’s random-number generator, such as Python’s \code{random.random()}, imitates it.
+The simplest density is the \textbf{uniform} density on $[0,\allowbreak 1]\mathclose{\text{,}}$ equal to 1 there and 0 elsewhere: for $0 \le a \le b \le 1\mathclose{\text{,}}$ $P(a \le X \le b) = b - a\mathclose{\text{,}}$ the length of the interval. A computer’s random-number generator, such as Python’s \code{random.\allowbreak{}random()}, imitates it.
 
 \begin{examplebox}{Example 12.20\enspace\textperiodcentered\enspace A density on an interval}
 Find the constant $c$ for which $f(x) = cx(2 - x)$ for $0 \le x \le 2\mathclose{\text{,}}$ and $f(x) = 0$ otherwise, is a probability density function. Then find $P\big(X \le \tfrac12\big)$ for a random variable $X$ with this density.
 
-For $c \ge 0\mathclose{\text{,}}$ $f \ge 0\mathclose{\text{,}}$ since $x(2 - x) \ge 0$ on $[0, 2]\mathclose{\text{.}}$ The total area must be 1:
+For $c \ge 0\mathclose{\text{,}}$ $f \ge 0\mathclose{\text{,}}$ since $x(2 - x) \ge 0$ on $[0,\allowbreak 2]\mathclose{\text{.}}$ The total area must be 1:
 
 \[
-\begin{aligned} &\int_0^2 cx(2 - x)\,dx = c\Big[x^2 - \frac{x^3}{3}\Big]_0^2 \\ &\qquad= c\Big(4 - \frac83\Big) = \frac{4c}{3} = 1, \end{aligned}
+\fitmath{\begin{aligned} &\int_0^2 cx(2 - x)\,dx = c\Big[x^2 - \frac{x^3}{3}\Big]_0^2 \\ &\qquad= c\Big(4 - \frac83\Big) = \frac{4c}{3} = 1, \end{aligned}}
 \]
 
 so $c = \tfrac34\mathclose{\text{.}}$ Then, since $f = 0$ to the left of 0,
 
 \[
-\begin{aligned} P\Big(X \le \frac12\Big) &= \frac34\int_0^{1/2} \big(2x - x^2\big)\,dx \\ &= \frac34\Big(\frac14 - \frac{1}{24}\Big) \\ &= \frac{5}{32} \approx 0.156. \end{aligned}
+\fitmath{\begin{aligned} P\Big(X \le \frac12\Big) &= \frac34\int_0^{1/2} \big(2x - x^2\big)\,dx \\ &= \frac34\Big(\frac14 - \frac{1}{24}\Big) \\ &= \frac{5}{32} \approx 0.156. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -911,7 +911,7 @@ Average many values of $X\mathclose{\text{.}}$ About the fraction $f(x)\,\Delta 
 The \textbf{expected value}, or \textbf{mean}, of a random variable $X$ with density $f$ is
 
 \[
-\mu = E(X) = \int_{-\infty}^{\infty} x\,f(x)\,dx,
+\fitmath{\mu = E(X) = \int_{-\infty}^{\infty} x\,f(x)\,dx,}
 \]
 
 provided the integral converges. ($\mu$ is the Greek letter “mu”.)
@@ -923,7 +923,7 @@ This is the centre of mass of a rod (Definition 12.5) with density $f$ and total
 Not every density has a mean. The function $f(x) = \dfrac{1}{\pi(1 + x^2)}$ is a density (Example 12.16(c) shows that its total area is 1), and its graph is symmetric about 0. But, with the substitution $u = 1 + x^2\mathclose{\text{,}}$
 
 \[
-\int_0^t \frac{x}{\pi(1 + x^2)}\,dx = \frac{\ln(1 + t^2)}{2\pi} \to \infty,
+\fitmath{\int_0^t \frac{x}{\pi(1 + x^2)}\,dx = \frac{\ln(1 + t^2)}{2\pi} \to \infty,}
 \]
 
 so the integral for the mean diverges, and this random variable (it follows the Cauchy distribution) has no expected value. Symmetry gives the mean only when the integral converges.
@@ -934,19 +934,19 @@ so the integral for the mean diverges, and this random variable (it follows the 
 Some events happen at random times, independently of one another, at a steady average rate of $\lambda$ per unit of time ($\lambda$ is the Greek letter “lambda”): the decays of the atoms in a radioactive sample, or requests arriving at a busy server. The waiting time $X$ for the next such event is modelled by the \textbf{exponential density} with \textbf{rate} $\lambda > 0\mathclose{\text{,}}$
 
 \[
-f(x) = \begin{cases} \lambda e^{-\lambda x} & \text{if } x \ge 0, \\ 0 & \text{if } x < 0. \end{cases}
+\fitmath{f(x) = \begin{cases} \lambda e^{-\lambda x} & \text{if } x \ge 0, \\ 0 & \text{if } x < 0. \end{cases}}
 \]
 
 It is a density: $f \ge 0\mathclose{\text{,}}$ and $\int_0^\infty \lambda e^{-\lambda x}\,dx = \lim_{t\to\infty}\big(1 - e^{-\lambda t}\big) = 1\mathclose{\text{.}}$ In the same way, for $t \ge 0\mathclose{\text{,}}$
 
 \[
-P(X > t) = \int_t^\infty \lambda e^{-\lambda x}\,dx = e^{-\lambda t}:
+\fitmath{P(X > t) = \int_t^\infty \lambda e^{-\lambda x}\,dx = e^{-\lambda t}:}
 \]
 
 the chance of waiting longer than $t$ decays exponentially (Module 6). For the mean, substitute $u = \lambda x$ and use Example 12.16(b):
 
 \[
-\begin{aligned} E(X) &= \int_0^\infty x\,\lambda e^{-\lambda x}\,dx \\ &= \frac{1}{\lambda}\int_0^\infty ue^{-u}\,du = \frac1\lambda. \end{aligned}
+\fitmath{\begin{aligned} E(X) &= \int_0^\infty x\,\lambda e^{-\lambda x}\,dx \\ &= \frac{1}{\lambda}\int_0^\infty ue^{-u}\,du = \frac1\lambda. \end{aligned}}
 \]
 
 At an average of $\lambda$ events per second, the average wait is $1/\lambda$ seconds.
@@ -972,14 +972,14 @@ Suppose requests reach a server at random at an average rate of 2 per second (a 
 The exponential distribution has a striking property. The \textbf{conditional probability} $P(A \mid B)\mathclose{\text{,}}$ read “the probability of A given B”, is the probability that $A$ happens among the occasions on which $B$ happens:
 
 \[
-P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}, \quad\text{for } P(B) > 0.
+\fitmath{P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}, \quad\text{for } P(B) > 0.}
 \]
 
 \begin{theorembox}{Theorem 12.5\enspace\textperiodcentered\enspace The exponential distribution has no memory}
 If $X$ has the exponential density with rate $\lambda\mathclose{\text{,}}$ then for all $s \ge 0$ and $t \ge 0\mathclose{\text{,}}$
 
 \[
-P(X > s + t \mid X > s) = P(X > t).
+\fitmath{P(X > s + t \mid X > s) = P(X > t).}
 \]
 \end{theorembox}
 
@@ -987,7 +987,7 @@ P(X > s + t \mid X > s) = P(X > t).
 If $X > s + t$ then $X > s\mathclose{\text{,}}$ so the event “$X > s + t$ and $X > s$” is the event $X > s + t\mathclose{\text{.}}$ Therefore
 
 \[
-\begin{aligned} &P(X > s + t \mid X > s) \\ &\quad= \frac{P(X > s + t)}{P(X > s)} = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} \\ &\quad= e^{-\lambda t} = P(X > t). \end{aligned}
+\fitmath{\begin{aligned} &P(X > s + t \mid X > s) \\ &\quad= \frac{P(X > s + t)}{P(X > s)} = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} \\ &\quad= e^{-\lambda t} = P(X > t). \end{aligned}}
 \]
 \end{proof}
 
@@ -1002,7 +1002,7 @@ The condition changes the answer. With $\lambda = 2\mathclose{\text{,}}$ the pro
 The most important density in statistics is the bell-shaped \textbf{standard normal density}
 
 \[
-\varphi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2},
+\fitmath{\varphi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2},}
 \]
 
 where $\varphi$ is the Greek letter “phi” (Figure 12.5, right). Measurement errors, and many quantities that are the sum of many small independent effects, are distributed approximately like this, shifted and scaled; the reason, the central limit theorem of probability theory, is beyond this series.
@@ -1010,13 +1010,13 @@ where $\varphi$ is the Greek letter “phi” (Figure 12.5, right). Measurement 
 Why the factor $1/\sqrt{2\pi}\mathclose{\text{?}}$ The total area must be 1. Section 12.8 showed, after Example 12.18, that $\int_{-\infty}^{\infty} e^{-x^2}\,dx$ converges. Its value is the \textbf{Gaussian integral}
 
 \[
-\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}.
+\fitmath{\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}.}
 \]
 
 No antiderivative helps here, since $e^{-x^2}$ has no elementary one (Module 11). This module quotes the value; \hyperref[m19:gaussian]{Module 19} proves it, by squaring the integral, which turns it into a double integral, and evaluating that in polar coordinates. The substitution $z = \sqrt2\,x\mathclose{\text{,}}$ with $dz = \sqrt2\,dx$ (Module 10; the infinite limits stay infinite), gives
 
 \[
-\int_{-\infty}^{\infty} e^{-z^2/2}\,dz = \sqrt2\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{2\pi},
+\fitmath{\int_{-\infty}^{\infty} e^{-z^2/2}\,dz = \sqrt2\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{2\pi},}
 \]
 
 so $\varphi$ has total area 1. Its mean is 0: the integral $\int_0^\infty z e^{-z^2/2}\,dz$ converges, to 1 (substitute $u = z^2/2\mathclose{\text{),}}$ and $z\varphi(z)$ is odd, so the two halves of the integral for the mean cancel.
@@ -1024,19 +1024,19 @@ so $\varphi$ has total area 1. Its mean is 0: the integral $\int_0^\infty z e^{-
 More generally, the \textbf{normal distribution} with mean $\mu$ and \textbf{standard deviation} $\sigma > 0$ (the Greek “sigma”) has the density
 
 \[
-f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-(x - \mu)^2/(2\sigma^2)},
+\fitmath{f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-(x - \mu)^2/(2\sigma^2)},}
 \]
 
 a bell centred at $\mu$ whose width is proportional to $\sigma\mathclose{\text{.}}$ Exercise 12.12 shows that $\sigma^2$ is the mean squared distance from the mean, and that the bell’s points of inflection are at $\mu \pm \sigma\mathclose{\text{.}}$ The substitution $z = (x - \mu)/\sigma$ turns $f$ into $\varphi\mathclose{\text{:}}$ if $X$ has this density and $Z$ has the standard normal density, then
 
 \[
-P(a \le X \le b) = P\Big(\frac{a - \mu}{\sigma} \le Z \le \frac{b - \mu}{\sigma}\Big).
+\fitmath{P(a \le X \le b) = P\Big(\frac{a - \mu}{\sigma} \le Z \le \frac{b - \mu}{\sigma}\Big).}
 \]
 
 The same substitution, $x = \mu + \sigma z$ with $dx = \sigma\,dz\mathclose{\text{,}}$ shows that the mean of $X$ is $\mu\mathclose{\text{,}}$ as its name says, because $\varphi$ has total area 1 and mean 0:
 
 \[
-\begin{aligned} \int_{-\infty}^{\infty} x f(x)\,dx &= \int_{-\infty}^{\infty} (\mu + \sigma z)\varphi(z)\,dz \\ &= \mu \cdot 1 + \sigma \cdot 0 = \mu. \end{aligned}
+\fitmath{\begin{aligned} \int_{-\infty}^{\infty} x f(x)\,dx &= \int_{-\infty}^{\infty} (\mu + \sigma z)\varphi(z)\,dz \\ &= \mu \cdot 1 + \sigma \cdot 0 = \mu. \end{aligned}}
 \]
 
 One function, $\varphi\mathclose{\text{,}}$ serves every normal distribution.
@@ -1044,13 +1044,13 @@ One function, $\varphi\mathclose{\text{,}}$ serves every normal distribution.
 \textbf{Computing normal probabilities.} Since $\varphi$ has no elementary antiderivative, normal probabilities are computed numerically, for example with Simpson’s rule (Module 11), or with the \textbf{error function} of Module 11,
 
 \[
-\operatorname{erf}(x) = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt,
+\fitmath{\operatorname{erf}(x) = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt,}
 \]
 
-which calculators and programming languages provide (in Python, \code{math.erf}). Since $\varphi$ is even, $P(-c \le Z \le c) = 2\int_0^c \varphi(z)\,dz$ for $c > 0\mathclose{\text{,}}$ and the substitution $z = \sqrt2\,t$ turns this into an error function:
+which calculators and programming languages provide (in Python, \code{math.\allowbreak{}erf}). Since $\varphi$ is even, $P(-c \le Z \le c) = 2\int_0^c \varphi(z)\,dz$ for $c > 0\mathclose{\text{,}}$ and the substitution $z = \sqrt2\,t$ turns this into an error function:
 
 \[
-\begin{aligned} P(-c \le Z \le c) &= \frac{2}{\sqrt{2\pi}}\int_0^{c} e^{-z^2/2}\,dz \\ &= \frac{2}{\sqrt\pi}\int_0^{c/\sqrt2} e^{-t^2}\,dt \\ &= \operatorname{erf}\Big(\frac{c}{\sqrt2}\Big). \end{aligned}
+\fitmath{\begin{aligned} P(-c \le Z \le c) &= \frac{2}{\sqrt{2\pi}}\int_0^{c} e^{-z^2/2}\,dz \\ &= \frac{2}{\sqrt\pi}\int_0^{c/\sqrt2} e^{-t^2}\,dt \\ &= \operatorname{erf}\Big(\frac{c}{\sqrt2}\Big). \end{aligned}}
 \]
 
 \begin{center}
@@ -1078,13 +1078,13 @@ Suppose a thermometer’s error, its reading minus the true temperature, is norm
 \textbf{(a)} Standardise with $z = x/0.4\mathclose{\text{:}}$ $0.5$ °C becomes $z = 1.25\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &P(-0.5 \le X \le 0.5) \\ &\qquad= P(-1.25 \le Z \le 1.25) \\ &\qquad= \operatorname{erf}\Big(\frac{1.25}{\sqrt2}\Big) \approx 0.789. \end{aligned}
+\fitmath{\begin{aligned} &P(-0.5 \le X \le 0.5) \\ &\qquad= P(-1.25 \le Z \le 1.25) \\ &\qquad= \operatorname{erf}\Big(\frac{1.25}{\sqrt2}\Big) \approx 0.789. \end{aligned}}
 \]
 
 \textbf{(b)} Now 1 °C becomes $z = 2.5\mathclose{\text{,}}$ and the error is more than 1 °C either way exactly when it is not within 1 °C:
 
 \[
-\begin{aligned} P(\abs{X} > 1) &= 1 - P(-2.5 \le Z \le 2.5) \\ &= 1 - \operatorname{erf}\Big(\frac{2.5}{\sqrt2}\Big) \approx 0.0124, \end{aligned}
+\fitmath{\begin{aligned} P(\abs{X} > 1) &= 1 - P(-2.5 \le Z \le 2.5) \\ &= 1 - \operatorname{erf}\Big(\frac{2.5}{\sqrt2}\Big) \approx 0.0124, \end{aligned}}
 \]
 
 so about 1.2\% of the readings are that far off.
@@ -1115,7 +1115,7 @@ median wait      = 0.34657359027997264
 P(|Z| <= 1.25)   = 0.7887004526662894
 \end{codeoutput}
 
-You can also watch probabilities emerge from simulated data. If $U$ is uniform on $[0, 1)\mathclose{\text{,}}$ then $X = -\ln(1 - U)/\lambda$ has the exponential density, because $P(X > t) = P\big(1 - U < e^{-\lambda t}\big) = e^{-\lambda t}\mathclose{\text{.}}$ Simulate 100,000 waits (the seed fixes the random numbers, so you see the same output as here):
+You can also watch probabilities emerge from simulated data. If $U$ is uniform on $[0,\allowbreak 1)\mathclose{\text{,}}$ then $X = -\ln(1 - U)/\lambda$ has the exponential density, because $P(X > t) = P\big(1 - U < e^{-\lambda t}\big) = e^{-\lambda t}\mathclose{\text{.}}$ Simulate 100,000 waits (the seed fixes the random numbers, so you see the same output as here):
 
 \codetitle{Python}
 \begin{codepython}
@@ -1142,7 +1142,7 @@ The simulated mean is close to $1/\lambda = 0.5\mathclose{\text{,}}$ the fractio
 \section{What you learned}\label{m12:summary}
 
 \begin{itemize}
-\item \textbf{Slice, approximate, add, take the limit.} A quantity spread over $[a, b]$ whose slice near $x$ holds about $q(x)\,\Delta x$ is $\int_a^b q(x)\,dx\mathclose{\text{.}}$ The true amount in each slice must lie between $\Delta x$ times the least and the greatest values of $q$ there; check the units of $q(x)\,dx\mathclose{\text{.}}$
+\item \textbf{Slice, approximate, add, take the limit.} A quantity spread over $[a,\allowbreak b]$ whose slice near $x$ holds about $q(x)\,\Delta x$ is $\int_a^b q(x)\,dx\mathclose{\text{.}}$ The true amount in each slice must lie between $\Delta x$ times the least and the greatest values of $q$ there; check the units of $q(x)\,dx\mathclose{\text{.}}$
 \item \textbf{Areas}: $\int_a^b (\text{top} - \text{bottom})\,dx$ with vertical strips, $\int_c^d (\text{right} - \text{left})\,dy$ with horizontal strips. Find where the curves meet, and split where they cross.
 \item \textbf{Volumes}: $\int_a^b A(x)\,dx$ for known cross-sections (a pyramid or cone is $\tfrac13$ base times height). For solids of revolution: discs $\pi\int f^2\mathclose{\text{,}}$ washers $\pi\int (R^2 - r^2)\mathclose{\text{,}}$ shells $2\pi\int (\text{radius})(\text{height})\mathclose{\text{,}}$ with radii measured from the axis.
 \item \textbf{Arc length}: $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx\mathclose{\text{,}}$ the limit of the lengths of inscribed polygons (Pythagoras and the Mean Value Theorem). Most arc length integrals need numerical evaluation.
@@ -1237,12 +1237,12 @@ The lifetime, in hours, of a type of electronic component has the exponential de
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 12.11\enspace\textperiodcentered\enspace Shells and washers agree\hfill \stars{3}}\label{m12:ex-12-11}
-Let $f$ be strictly decreasing on $[0, b]\mathclose{\text{,}}$ with $f'$ continuous, $f(0) = h$ and $f(b) = 0\mathclose{\text{,}}$ and let $g$ be its inverse function (Module 1). The region under $y = f(x)\mathclose{\text{,}}$ $0 \le x \le b\mathclose{\text{,}}$ rotates about the \mbox{$y$-axis}.
+Let $f$ be strictly decreasing on $[0,\allowbreak b]\mathclose{\text{,}}$ with $f'$ continuous, $f(0) = h$ and $f(b) = 0\mathclose{\text{,}}$ and let $g$ be its inverse function (Module 1). The region under $y = f(x)\mathclose{\text{,}}$ $0 \le x \le b\mathclose{\text{,}}$ rotates about the \mbox{$y$-axis}.
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Explain why slicing perpendicular to the axis gives $V = \pi\int_0^h g(y)^2\,dy\mathclose{\text{.}}$
 \item (b) Substitute $y = f(x)\mathclose{\text{,}}$ then integrate by parts, to show that this equals $2\pi\int_0^b x\,f(x)\,dx\mathclose{\text{,}}$ the shell formula.
-\item (c) Check both formulas with $f(x) = 1 - x^2$ on $[0, 1]\mathclose{\text{.}}$
+\item (c) Check both formulas with $f(x) = 1 - x^2$ on $[0,\allowbreak 1]\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m12:ex-12-11}
@@ -1328,26 +1328,26 @@ Let $\varphi(z) = \dfrac{1}{\sqrt{2\pi}}e^{-z^2/2}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 12.1\enspace\textperiodcentered\enspace Curves that cross}\hfill\hyperref[m12:ex-12-1]{\small\textit{back to the exercise}}\label{sol-m12:ex-12-1}
 
-The curves meet where $x^3 = x\mathclose{\text{,}}$ that is, $x(x - 1)(x + 1) = 0\mathclose{\text{:}}$ at $x = -1\mathclose{\text{,}}$ 0 and 1. On $[0, 1]\mathclose{\text{,}}$ at $x = \tfrac12\mathclose{\text{,}}$ the line gives $\tfrac12$ and the cubic $\tfrac18\mathclose{\text{,}}$ so the line is on top. On $[-1, 0]\mathclose{\text{,}}$ at $x = -\tfrac12\mathclose{\text{,}}$ the cubic gives $-\tfrac18$ and the line $-\tfrac12\mathclose{\text{,}}$ so the cubic is on top. Split at the crossing:
+The curves meet where $x^3 = x\mathclose{\text{,}}$ that is, $x(x - 1)(x + 1) = 0\mathclose{\text{:}}$ at $x = -1\mathclose{\text{,}}$ 0 and 1. On $[0,\allowbreak 1]\mathclose{\text{,}}$ at $x = \tfrac12\mathclose{\text{,}}$ the line gives $\tfrac12$ and the cubic $\tfrac18\mathclose{\text{,}}$ so the line is on top. On $[-1,\allowbreak 0]\mathclose{\text{,}}$ at $x = -\tfrac12\mathclose{\text{,}}$ the cubic gives $-\tfrac18$ and the line $-\tfrac12\mathclose{\text{,}}$ so the cubic is on top. Split at the crossing:
 
 \[
-\begin{aligned} A &= \int_{-1}^{0} \big(x^3 - x\big)\,dx \\ &\qquad + \int_0^1 \big(x - x^3\big)\,dx \\ &= \Big[\frac{x^4}{4} - \frac{x^2}{2}\Big]_{-1}^{0} \\ &\qquad + \Big[\frac{x^2}{2} - \frac{x^4}{4}\Big]_0^1 \\ &= \frac14 + \frac14 = \frac12. \end{aligned}
+\fitmath{\begin{aligned} A &= \int_{-1}^{0} \big(x^3 - x\big)\,dx \\ &\qquad + \int_0^1 \big(x - x^3\big)\,dx \\ &= \Big[\frac{x^4}{4} - \frac{x^2}{2}\Big]_{-1}^{0} \\ &\qquad + \Big[\frac{x^2}{2} - \frac{x^4}{4}\Big]_0^1 \\ &= \frac14 + \frac14 = \frac12. \end{aligned}}
 \]
 
-$\int_{-1}^{1}(x - x^3)\,dx = 0\mathclose{\text{,}}$ because on $[-1, 0]$ the line is below the cubic and that part counts as $-\tfrac14\mathclose{\text{:}}$ the integral is a net (signed) area, not the area. The region consists of two pieces, mirror images of each other through the origin, each of area $\tfrac14\mathclose{\text{.}}$
+$\int_{-1}^{1}(x - x^3)\,dx = 0\mathclose{\text{,}}$ because on $[-1,\allowbreak 0]$ the line is below the cubic and that part counts as $-\tfrac14\mathclose{\text{:}}$ the integral is a net (signed) area, not the area. The region consists of two pieces, mirror images of each other through the origin, each of area $\tfrac14\mathclose{\text{.}}$
 
 \solutionhead{Exercise 12.2\enspace\textperiodcentered\enspace Discs and shells}\hfill\hyperref[m12:ex-12-2]{\small\textit{back to the exercise}}\label{sol-m12:ex-12-2}
 
 \textbf{(a)} Discs of radius $\sqrt x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} V &= \pi\int_0^4 \big(\sqrt x\big)^2\,dx \\ &= \pi\int_0^4 x\,dx \\ &= \pi\cdot\frac{16}{2} = 8\pi \approx 25.13. \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_0^4 \big(\sqrt x\big)^2\,dx \\ &= \pi\int_0^4 x\,dx \\ &= \pi\cdot\frac{16}{2} = 8\pi \approx 25.13. \end{aligned}}
 \]
 
 \textbf{(b)} A strip at $x$ has radius $x$ and height $\sqrt x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} V &= 2\pi\int_0^4 x\sqrt x\,dx \\ &= 2\pi\int_0^4 x^{3/2}\,dx \\ &= 2\pi\cdot\frac25\cdot 4^{5/2} = 2\pi\cdot\frac25\cdot 32 \\ &= \frac{128\pi}{5} \approx 80.42. \end{aligned}
+\fitmath{\begin{aligned} V &= 2\pi\int_0^4 x\sqrt x\,dx \\ &= 2\pi\int_0^4 x^{3/2}\,dx \\ &= 2\pi\cdot\frac25\cdot 4^{5/2} = 2\pi\cdot\frac25\cdot 32 \\ &= \frac{128\pi}{5} \approx 80.42. \end{aligned}}
 \]
 
 A check with washers: at height $y\mathclose{\text{,}}$ for $0 \le y \le 2\mathclose{\text{,}}$ the region runs from $x = y^2$ to $x = 4\mathclose{\text{,}}$ so $R = 4\mathclose{\text{,}}$ $r = y^2\mathclose{\text{,}}$ and $\pi\int_0^2 \big(16 - y^4\big)\,dy = \pi\big(32 - \tfrac{32}{5}\big) = \tfrac{128\pi}{5}\mathclose{\text{.}}$
@@ -1357,7 +1357,7 @@ A check with washers: at height $y\mathclose{\text{,}}$ for $0 \le y \le 2\mathc
 Work in metres. At 25 cm the spring is stretched $0.05$ m, so Hooke’s law gives $12 = k \times 0.05$ and $k = 240$ N/m. Stretching from 25 cm to 35 cm takes the stretch from 0.05 m to 0.15 m:
 
 \[
-\begin{aligned} W &= \int_{0.05}^{0.15} 240x\,dx \\ &= \big[120x^2\big]_{0.05}^{0.15} \\ &= 120\,(0.0225 - 0.0025) \\ &= 2.4 \text{ J}. \end{aligned}
+\fitmath{\begin{aligned} W &= \int_{0.05}^{0.15} 240x\,dx \\ &= \big[120x^2\big]_{0.05}^{0.15} \\ &= 120\,(0.0225 - 0.0025) \\ &= 2.4 \text{ J}. \end{aligned}}
 \]
 
 The common wrong answer integrates over the lengths, from 0.25 to 0.35, and gets $120(0.1225 - 0.0625) = 7.2$ J; but Hooke’s law is about the stretch beyond the natural length, not the length itself.
@@ -1373,7 +1373,7 @@ The common wrong answer integrates over the lengths, from 0.25 to 0.35, and gets
 \textbf{(d)} The integrand is unbounded near $x = 4\mathclose{\text{.}}$ An antiderivative of $(4 - x)^{-1/2}$ is $-2\sqrt{4 - x}$ (substitute $u = 4 - x\mathclose{\text{),}}$ so for $0 < t < 4$
 
 \[
-\int_0^t \frac{dx}{\sqrt{4 - x}} = 4 - 2\sqrt{4 - t},
+\fitmath{\int_0^t \frac{dx}{\sqrt{4 - x}} = 4 - 2\sqrt{4 - t},}
 \]
 
 which approaches 4 as $t \to 4^-\mathclose{\text{.}}$ It converges, to 4.
@@ -1381,7 +1381,7 @@ which approaches 4 as $t \to 4^-\mathclose{\text{.}}$ It converges, to 4.
 \textbf{(e)} For every $x\mathclose{\text{,}}$ $0 \le \cos^2 x \le 1\mathclose{\text{,}}$ so for $x \ge 1$
 
 \[
-0 \le \frac{\cos^2 x}{x^2} \le \frac{1}{x^2}.
+\fitmath{0 \le \frac{\cos^2 x}{x^2} \le \frac{1}{x^2}.}
 \]
 
 The \mbox{$p$-integral} $\int_1^\infty dx/x^2$ converges ($p = 2\mathclose{\text{),}}$ so by the comparison test the integral converges, to a number at most 1. (Its value, found numerically, is about 0.327.)
@@ -1389,23 +1389,23 @@ The \mbox{$p$-integral} $\int_1^\infty dx/x^2$ converges ($p = 2\mathclose{\text
 \textbf{(f)} For large $x$ the integrand behaves like $x/x^{3/2} = 1/\sqrt x\mathclose{\text{,}}$ whose integral diverges, so look for a bound from below. For $x \ge 1\mathclose{\text{,}}$ $x^3 \ge 1\mathclose{\text{,}}$ so $x^3 + 1 \le 2x^3$ and $\sqrt{x^3 + 1} \le \sqrt2\,x^{3/2}\mathclose{\text{.}}$ Hence
 
 \[
-\begin{aligned} \frac{x}{\sqrt{x^3 + 1}} &\ge \frac{x}{\sqrt2\,x^{3/2}} \\ &= \frac{1}{\sqrt2\,\sqrt x} > 0. \end{aligned}
+\fitmath{\begin{aligned} \frac{x}{\sqrt{x^3 + 1}} &\ge \frac{x}{\sqrt2\,x^{3/2}} \\ &= \frac{1}{\sqrt2\,\sqrt x} > 0. \end{aligned}}
 \]
 
 $\int_1^t \frac{dx}{\sqrt2\,\sqrt x} = \sqrt2\big(\sqrt t - 1\big) \to \infty\mathclose{\text{,}}$ so by the comparison test (b) the integral diverges. The limit comparison test gives the same in one line, as $x \to \infty\mathclose{\text{:}}$
 
 \[
-\frac{x/\sqrt{x^3 + 1}}{1/\sqrt x} = \frac{x^{3/2}}{\sqrt{x^3 + 1}} \to 1.
+\fitmath{\frac{x/\sqrt{x^3 + 1}}{1/\sqrt x} = \frac{x^{3/2}}{\sqrt{x^3 + 1}} \to 1.}
 \]
 
 The bound $x/\sqrt{x^3 + 1} \le 1/\sqrt x$ is true, but it proves nothing: it puts the integrand below a function whose integral diverges.
 
 \solutionhead{Exercise 12.5\enspace\textperiodcentered\enspace Horizontal strips}\hfill\hyperref[m12:ex-12-5]{\small\textit{back to the exercise}}\label{sol-m12:ex-12-5}
 
-Write the line as $x = 2 - y\mathclose{\text{.}}$ The curves meet where $y^2 - 4 = 2 - y\mathclose{\text{,}}$ that is, $y^2 + y - 6 = 0\mathclose{\text{,}}$ or $(y + 3)(y - 2) = 0\mathclose{\text{:}}$ at $y = -3$ and $y = 2\mathclose{\text{,}}$ the points $(5, -3)$ and $(0, 2)\mathclose{\text{.}}$ At $y = 0$ the line is at $x = 2$ and the parabola at $x = -4\mathclose{\text{,}}$ so the line is on the right. Right minus left is $(2 - y) - (y^2 - 4) = 6 - y - y^2\mathclose{\text{,}}$ and
+Write the line as $x = 2 - y\mathclose{\text{.}}$ The curves meet where $y^2 - 4 = 2 - y\mathclose{\text{,}}$ that is, $y^2 + y - 6 = 0\mathclose{\text{,}}$ or $(y + 3)(y - 2) = 0\mathclose{\text{:}}$ at $y = -3$ and $y = 2\mathclose{\text{,}}$ the points $(5,\allowbreak -3)$ and $(0,\allowbreak 2)\mathclose{\text{.}}$ At $y = 0$ the line is at $x = 2$ and the parabola at $x = -4\mathclose{\text{,}}$ so the line is on the right. Right minus left is $(2 - y) - (y^2 - 4) = 6 - y - y^2\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} A &= \int_{-3}^{2} \big(6 - y - y^2\big)\,dy \\ &= \Big[6y - \frac{y^2}{2} - \frac{y^3}{3}\Big]_{-3}^{2} \\ &= \frac{22}{3} - \Big(-\frac{27}{2}\Big) \\ &= \frac{125}{6} \approx 20.83. \end{aligned}
+\fitmath{\begin{aligned} A &= \int_{-3}^{2} \big(6 - y - y^2\big)\,dy \\ &= \Big[6y - \frac{y^2}{2} - \frac{y^3}{3}\Big]_{-3}^{2} \\ &= \frac{22}{3} - \Big(-\frac{27}{2}\Big) \\ &= \frac{125}{6} \approx 20.83. \end{aligned}}
 \]
 
 With vertical strips, the lower boundary is the lower half of the parabola, $y = -\sqrt{x + 4}\mathclose{\text{,}}$ all the way, but the upper boundary changes at $x = 0\mathclose{\text{:}}$ for $-4 \le x \le 0$ it is the upper half of the parabola, $y = \sqrt{x + 4}\mathclose{\text{,}}$ and for $0 \le x \le 5$ it is the line $y = 2 - x\mathclose{\text{.}}$ That means two integrals, both with square roots.
@@ -1415,19 +1415,19 @@ With vertical strips, the lower boundary is the lower half of the parabola, $y =
 \textbf{(a)} $f'(x) = \dfrac{x}{2} - \dfrac{1}{2x}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} 1 + f'(x)^2 &= 1 + \frac{x^2}{4} - \frac12 + \frac{1}{4x^2} \\ &= \frac{x^2}{4} + \frac12 + \frac{1}{4x^2} \\ &= \Big(\frac{x}{2} + \frac{1}{2x}\Big)^2. \end{aligned}
+\fitmath{\begin{aligned} 1 + f'(x)^2 &= 1 + \frac{x^2}{4} - \frac12 + \frac{1}{4x^2} \\ &= \frac{x^2}{4} + \frac12 + \frac{1}{4x^2} \\ &= \Big(\frac{x}{2} + \frac{1}{2x}\Big)^2. \end{aligned}}
 \]
 
 For $x > 0$ the bracket is positive, so the square root is $\dfrac{x}{2} + \dfrac{1}{2x}\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} L &= \int_1^e \Big(\frac{x}{2} + \frac{1}{2x}\Big)\,dx \\ &= \Big[\frac{x^2}{4} + \frac{\ln x}{2}\Big]_1^e \\ &= \frac{e^2}{4} + \frac12 - \frac14 \\ &= \frac{e^2 + 1}{4} \approx 2.097. \end{aligned}
+\fitmath{\begin{aligned} L &= \int_1^e \Big(\frac{x}{2} + \frac{1}{2x}\Big)\,dx \\ &= \Big[\frac{x^2}{4} + \frac{\ln x}{2}\Big]_1^e \\ &= \frac{e^2}{4} + \frac12 - \frac14 \\ &= \frac{e^2 + 1}{4} \approx 2.097. \end{aligned}}
 \]
 
 \textbf{(b)} $f'(x) = 3x^2\mathclose{\text{,}}$ so $L = \int_0^1 \sqrt{1 + 9x^4}\,dx\mathclose{\text{.}}$ Use Simpson’s rule with $n = 4$ and $\Delta x = 0.25\mathclose{\text{.}}$ For $g(x) = \sqrt{1 + 9x^4}\mathclose{\text{,}}$ the values are $g(0) = 1\mathclose{\text{,}}$ $g(0.25) \approx 1.01743\mathclose{\text{,}}$ $g(0.5) = 1.25\mathclose{\text{,}}$ $g(0.75) \approx 1.96154$ and $g(1) = \sqrt{10} \approx 3.16228\mathclose{\text{.}}$ Simpson’s rule gives
 
 \[
-\begin{aligned} S_4 &= \frac{0.25}{3}\big[1 + 4(1.01743) \\ &\qquad + 2(1.25) + 4(1.96154) \\ &\qquad + 3.16228\big] \approx 1.5482. \end{aligned}
+\fitmath{\begin{aligned} S_4 &= \frac{0.25}{3}\big[1 + 4(1.01743) \\ &\qquad + 2(1.25) + 4(1.96154) \\ &\qquad + 3.16228\big] \approx 1.5482. \end{aligned}}
 \]
 
 A more accurate value is $L \approx 1.5479\mathclose{\text{.}}$
@@ -1437,7 +1437,7 @@ A more accurate value is $L \approx 1.5479\mathclose{\text{.}}$
 Let $y$ be the height above the bottom. The layer of water between heights $y$ and $y + \Delta y\mathclose{\text{,}}$ for $0 \le y \le 2\mathclose{\text{,}}$ is a disc of radius 1 m and thickness $\Delta y\mathclose{\text{:}}$ volume $\pi\,\Delta y$ m³, mass $1000\pi\,\Delta y$ kg, weight $9800\pi\,\Delta y$ N. It is lifted $3 - y$ metres, to the top of the tank. So
 
 \[
-\begin{aligned} W &= \int_0^2 9800\pi(3 - y)\,dy \\ &= 9800\pi\Big[3y - \frac{y^2}{2}\Big]_0^2 \\ &= 9800\pi(6 - 2) = 39\,200\pi \\ &\approx 1.23 \times 10^5 \text{ J}. \end{aligned}
+\fitmath{\begin{aligned} W &= \int_0^2 9800\pi(3 - y)\,dy \\ &= 9800\pi\Big[3y - \frac{y^2}{2}\Big]_0^2 \\ &= 9800\pi(6 - 2) = 39\,200\pi \\ &\approx 1.23 \times 10^5 \text{ J}. \end{aligned}}
 \]
 
 A check with the centre of mass: the water has mass $2000\pi$ kg, and its centre of mass is 1 m above the bottom. Every layer ends up at the top, 3 m up, so on average the water rises 2 m, and $2000\pi \times 9.8 \times 2 = 39\,200\pi$ J. Two slips to avoid: the distance is $3 - y\mathclose{\text{,}}$ to the top of the tank, not $2 - y\mathclose{\text{,}}$ to the surface of the water; and the limits are 0 and 2, where the water is, not 0 and 3.
@@ -1447,10 +1447,10 @@ A check with the centre of mass: the water has mass $2000\pi$ kg, and its centre
 For $0 \le x \le 1\mathclose{\text{,}}$ $x \ge x^2\mathclose{\text{,}}$ so $f(x) = x$ and $g(x) = x^2\mathclose{\text{.}}$ The area is $A = \int_0^1 (x - x^2)\,dx = \tfrac12 - \tfrac13 = \tfrac16\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} \bar x &= 6\int_0^1 x\big(x - x^2\big)\,dx \\ &= 6\Big(\frac13 - \frac14\Big) = \frac12, \\ \bar y &= 6\int_0^1 \frac12\big(x^2 - x^4\big)\,dx \\ &= 3\Big(\frac13 - \frac15\Big) = \frac25. \end{aligned}
+\fitmath{\begin{aligned} \bar x &= 6\int_0^1 x\big(x - x^2\big)\,dx \\ &= 6\Big(\frac13 - \frac14\Big) = \frac12, \\ \bar y &= 6\int_0^1 \frac12\big(x^2 - x^4\big)\,dx \\ &= 3\Big(\frac13 - \frac15\Big) = \frac25. \end{aligned}}
 \]
 
-The centroid is $\big(\tfrac12, \tfrac25\big)\mathclose{\text{.}}$ At $x = \tfrac12$ the region runs from $y = \tfrac14$ to $y = \tfrac12\mathclose{\text{,}}$ and $\tfrac25 = 0.4$ lies between them, so the centroid is inside the region.
+The centroid is $\big(\tfrac12,\allowbreak \tfrac25\big)\mathclose{\text{.}}$ At $x = \tfrac12$ the region runs from $y = \tfrac14$ to $y = \tfrac12\mathclose{\text{,}}$ and $\tfrac25 = 0.4$ lies between them, so the centroid is inside the region.
 
 \solutionhead{Exercise 12.9\enspace\textperiodcentered\enspace How long does a component last?}\hfill\hyperref[m12:ex-12-9]{\small\textit{back to the exercise}}\label{sol-m12:ex-12-9}
 
@@ -1459,7 +1459,7 @@ The centroid is $\big(\tfrac12, \tfrac25\big)\mathclose{\text{.}}$ At $x = \tfra
 \textbf{(b)} By the memoryless property (Theorem 12.5) with $s = 1000$ and $t = 3000\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &P(X > 4000 \mid X > 1000) \\ &\qquad= P(X > 3000) \approx 0.223. \end{aligned}
+\fitmath{\begin{aligned} &P(X > 4000 \mid X > 1000) \\ &\qquad= P(X > 3000) \approx 0.223. \end{aligned}}
 \]
 
 Directly: $\dfrac{P(X > 4000)}{P(X > 1000)} = \dfrac{e^{-2}}{e^{-0.5}} = e^{-1.5}\mathclose{\text{.}}$ The component’s past 1000 hours make no difference.
@@ -1471,23 +1471,23 @@ Directly: $\dfrac{P(X > 4000)}{P(X > 1000)} = \dfrac{e^{-2}}{e^{-0.5}} = e^{-1.5
 \textbf{(a)} By washers, with outer radius $f(x)$ and inner radius $g(x)\mathclose{\text{,}}$ $V = \pi\int_a^b \big(f(x)^2 - g(x)^2\big)\,dx\mathclose{\text{.}}$ By the definition of the centroid (Definition 12.6),
 
 \[
-\begin{aligned} \bar yA &= \int_a^b \frac12\big(f(x)^2 - g(x)^2\big)\,dx \\ &= \frac{V}{2\pi}, \end{aligned}
+\fitmath{\begin{aligned} \bar yA &= \int_a^b \frac12\big(f(x)^2 - g(x)^2\big)\,dx \\ &= \frac{V}{2\pi}, \end{aligned}}
 \]
 
 so $V = 2\pi\bar yA\mathclose{\text{.}}$ The centroid travels round a circle of radius $\bar y\mathclose{\text{,}}$ of length $2\pi\bar y\mathclose{\text{.}}$
 
 \textbf{(b)} $A = \tfrac16$ and $\bar y = \tfrac25\mathclose{\text{,}}$ so $2\pi\bar yA = 2\pi \cdot \tfrac25 \cdot \tfrac16 = \tfrac{2\pi}{15}\mathclose{\text{.}}$ By washers, $\pi\int_0^1 \big(x^2 - x^4\big)\,dx = \pi\big(\tfrac13 - \tfrac15\big) = \tfrac{2\pi}{15}\mathclose{\text{.}}$
 
-\textbf{(c)} Put the axis along the \mbox{$x$-axis} and the centre of the disc at $(0, R)\mathclose{\text{.}}$ The disc is symmetric about its centre, so its centroid is the centre, $\bar y = R\mathclose{\text{,}}$ and $A = \pi a^2\mathclose{\text{.}}$ So
+\textbf{(c)} Put the axis along the \mbox{$x$-axis} and the centre of the disc at $(0,\allowbreak R)\mathclose{\text{.}}$ The disc is symmetric about its centre, so its centroid is the centre, $\bar y = R\mathclose{\text{,}}$ and $A = \pi a^2\mathclose{\text{.}}$ So
 
 \[
-V = 2\pi R \cdot \pi a^2 = 2\pi^2Ra^2.
+\fitmath{V = 2\pi R \cdot \pi a^2 = 2\pi^2Ra^2.}
 \]
 
 With washers: the disc is $x^2 + (y - R)^2 \le a^2\mathclose{\text{,}}$ so at $x$ it runs from $y = R - \sqrt{a^2 - x^2}$ to $y = R + \sqrt{a^2 - x^2}\mathclose{\text{,}}$ and both are at least $R - a > 0\mathclose{\text{.}}$ The difference of the squared radii is $\big(R + \sqrt{a^2 - x^2}\big)^2 - \big(R - \sqrt{a^2 - x^2}\big)^2 = 4R\sqrt{a^2 - x^2}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} V &= \pi\int_{-a}^{a} 4R\sqrt{a^2 - x^2}\,dx \\ &= 4\pi R \cdot \frac{\pi a^2}{2} = 2\pi^2Ra^2, \end{aligned}
+\fitmath{\begin{aligned} V &= \pi\int_{-a}^{a} 4R\sqrt{a^2 - x^2}\,dx \\ &= 4\pi R \cdot \frac{\pi a^2}{2} = 2\pi^2Ra^2, \end{aligned}}
 \]
 
 because $\int_{-a}^{a} \sqrt{a^2 - x^2}\,dx$ is the area of a half disc of radius $a\mathclose{\text{.}}$
@@ -1499,13 +1499,13 @@ because $\int_{-a}^{a} \sqrt{a^2 - x^2}\,dx$ is the area of a half disc of radiu
 \textbf{(b)} Substitute $y = f(x)\mathclose{\text{,}}$ $dy = f'(x)\,dx$ (Module 10). When $x = 0\mathclose{\text{,}}$ $y = h\mathclose{\text{;}}$ when $x = b\mathclose{\text{,}}$ $y = 0\mathclose{\text{;}}$ and $g(y) = g\big(f(x)\big) = x\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\pi\int_0^h g(y)^2\,dy \\ &\quad= -\pi\int_h^0 g(y)^2\,dy \\ &\quad= -\pi\int_0^b x^2f'(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\pi\int_0^h g(y)^2\,dy \\ &\quad= -\pi\int_h^0 g(y)^2\,dy \\ &\quad= -\pi\int_0^b x^2f'(x)\,dx. \end{aligned}}
 \]
 
 Integrate by parts (Module 11) with $u = x^2$ and $dv = f'(x)\,dx\mathclose{\text{,}}$ so $du = 2x\,dx$ and $v = f(x)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int_0^b x^2f'(x)\,dx \\ &\quad= \big[x^2f(x)\big]_0^b - \int_0^b 2x\,f(x)\,dx \\ &\quad= -2\int_0^b x\,f(x)\,dx, \end{aligned}
+\fitmath{\begin{aligned} &\int_0^b x^2f'(x)\,dx \\ &\quad= \big[x^2f(x)\big]_0^b - \int_0^b 2x\,f(x)\,dx \\ &\quad= -2\int_0^b x\,f(x)\,dx, \end{aligned}}
 \]
 
 because $b^2f(b) = 0$ and $0^2f(0) = 0\mathclose{\text{.}}$ Therefore $\pi\int_0^h g(y)^2\,dy = 2\pi\int_0^b x\,f(x)\,dx\mathclose{\text{.}}$
@@ -1517,7 +1517,7 @@ because $b^2f(b) = 0$ and $0^2f(0) = 0\mathclose{\text{.}}$ Therefore $\pi\int_0
 \textbf{(a)} By the chain rule, $\varphi'(z) = -z\varphi(z)\mathclose{\text{.}}$ By the product rule,
 
 \[
-\begin{aligned} \varphi''(z) &= -\varphi(z) - z\varphi'(z) \\ &= -\varphi(z) + z^2\varphi(z) \\ &= \big(z^2 - 1\big)\varphi(z). \end{aligned}
+\fitmath{\begin{aligned} \varphi''(z) &= -\varphi(z) - z\varphi'(z) \\ &= -\varphi(z) + z^2\varphi(z) \\ &= \big(z^2 - 1\big)\varphi(z). \end{aligned}}
 \]
 
 Since $\varphi(z) > 0\mathclose{\text{,}}$ $\varphi''$ has the sign of $z^2 - 1\mathclose{\text{:}}$ negative for $\abs{z} < 1$ (concave down) and positive for $\abs{z} > 1$ (concave up). So the concavity changes at $z = \pm1\mathclose{\text{,}}$ the points of inflection. The normal density is $f(x) = \tfrac1\sigma\varphi\big(\tfrac{x - \mu}{\sigma}\big)\mathclose{\text{,}}$ so by the chain rule $f''(x) = \tfrac{1}{\sigma^3}\varphi''\big(\tfrac{x - \mu}{\sigma}\big)\mathclose{\text{,}}$ which changes sign where $\tfrac{x - \mu}{\sigma} = \pm1\mathclose{\text{:}}$ at $x = \mu \pm \sigma\mathclose{\text{.}}$
@@ -1525,7 +1525,7 @@ Since $\varphi(z) > 0\mathclose{\text{,}}$ $\varphi''$ has the sign of $z^2 - 1\
 \textbf{(b)} With $u = z$ and $dv = z\varphi(z)\,dz\mathclose{\text{,}}$ $du = dz$ and $v = -\varphi(z)$ (by (a), $\varphi' = -z\varphi\mathclose{\text{).}}$ For $t > 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int_0^t z^2\varphi(z)\,dz \\ &\quad= \big[-z\varphi(z)\big]_0^t + \int_0^t \varphi(z)\,dz \\ &\quad= -t\varphi(t) + \int_0^t \varphi(z)\,dz. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^t z^2\varphi(z)\,dz \\ &\quad= \big[-z\varphi(z)\big]_0^t + \int_0^t \varphi(z)\,dz \\ &\quad= -t\varphi(t) + \int_0^t \varphi(z)\,dz. \end{aligned}}
 \]
 
 As $t \to \infty\mathclose{\text{,}}$ $t\varphi(t) \to 0\mathclose{\text{:}}$ for $t \ge 2\mathclose{\text{,}}$ $t^2/2 \ge t\mathclose{\text{,}}$ so $0 < te^{-t^2/2} \le te^{-t}\mathclose{\text{,}}$ which approaches 0 (Theorem 7.7). And $\int_0^t \varphi \to \tfrac12\mathclose{\text{,}}$ half the total area 1, since $\varphi$ is even. So $\int_0^\infty z^2\varphi(z)\,dz = \tfrac12\mathclose{\text{,}}$ and since $z^2\varphi(z)$ is even, $\int_{-\infty}^{\infty} z^2\varphi(z)\,dz = 1\mathclose{\text{.}}$
@@ -1533,7 +1533,7 @@ As $t \to \infty\mathclose{\text{,}}$ $t\varphi(t) \to 0\mathclose{\text{:}}$ fo
 \textbf{(c)} Substitute $z = (x - \mu)/\sigma\mathclose{\text{,}}$ so $x - \mu = \sigma z$ and $dx = \sigma\,dz\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int_{-\infty}^{\infty} (x - \mu)^2\,\frac1\sigma\varphi\Big(\frac{x - \mu}{\sigma}\Big)\,dx \\ &\qquad= \int_{-\infty}^{\infty} \sigma^2z^2\varphi(z)\,dz = \sigma^2. \end{aligned}
+\fitmath{\begin{aligned} &\int_{-\infty}^{\infty} (x - \mu)^2\,\frac1\sigma\varphi\Big(\frac{x - \mu}{\sigma}\Big)\,dx \\ &\qquad= \int_{-\infty}^{\infty} \sigma^2z^2\varphi(z)\,dz = \sigma^2. \end{aligned}}
 \]
 
 \section*{Answers: Check yourself}\label{m12:answers}
@@ -1542,7 +1542,7 @@ As $t \to \infty\mathclose{\text{,}}$ $t\varphi(t) \to 0\mathclose{\text{:}}$ fo
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(B)} Top minus bottom: $\int_0^1 (x - x^2)\,dx = \tfrac12 - \tfrac13 = \tfrac16\mathclose{\text{.}}$ $\tfrac12$ is the area under the line alone and $\tfrac13$ the area under the parabola alone; $-\tfrac16$ subtracts the wrong way round, bottom minus top, and an area is never negative.
 \item \textbf{(C)} Each slice is a washer with outer radius 2 and inner radius $x^2\mathclose{\text{,}}$ of area $\pi\big(2^2 - (x^2)^2\big) = \pi\big(4 - x^4\big)\mathclose{\text{.}}$ $\pi(2 - x^2)^2$ is $\pi(R - r)^2\mathclose{\text{,}}$ the wrong area; $\pi(2 - x^2)$ forgets to square the radii; and the last integral is the shell formula for rotation about the \mbox{$y$-axis}, a different solid.
-\item \textbf{(A)} A strip at $x$ is $2 - x$ from the axis $x = 2$ and has height $x - x^2\mathclose{\text{.}}$ Radius $x$ belongs to rotation about the \mbox{$y$-axis}; $x - 2$ is negative on $[0, 1]\mathclose{\text{,}}$ so it gives a negative “volume”; and the last integral is the washer formula for rotation about the \mbox{$x$-axis}.
+\item \textbf{(A)} A strip at $x$ is $2 - x$ from the axis $x = 2$ and has height $x - x^2\mathclose{\text{.}}$ Radius $x$ belongs to rotation about the \mbox{$y$-axis}; $x - 2$ is negative on $[0,\allowbreak 1]\mathclose{\text{,}}$ so it gives a negative “volume”; and the last integral is the washer formula for rotation about the \mbox{$x$-axis}.
 \item \textbf{(D)} The formula uses the derivative, $f'(x) = 3x^2\mathclose{\text{,}}$ squared: $1 + (3x^2)^2 = 1 + 9x^4\mathclose{\text{.}}$ $\sqrt{1 + x^6}$ squares $f$ instead of $f'\mathclose{\text{;}}$ $1 + 3x^2$ adds the lengths of the steps of a staircase, which do not follow the curve; and $\sqrt{1 + 3x^2}$ forgets to square $f'\mathclose{\text{.}}$
 \item \textbf{(B)} The piece at depth $y$ weighs $2 \times 9.8\,\Delta y$ N and rises $y$ metres: $W = \int_0^{10} 19.6\,y\,dy = 19.6 \times 50 = 980$ J. 1960 J lifts the whole weight, 196 N, through 10 m, but only the bottom end rises that far; 100 J forgets $g$ (it is in kg m, not joules); and 196 N is the chain’s weight, a force, not a work.
 \item \textbf{(C)} At infinity a \mbox{$p$-integral} converges exactly when $p > 1\mathclose{\text{,}}$ so $p = 1.1$ converges (to 10) and $p = 0.9$ diverges. $\int_{-1}^{1} dx/x^2$ is improper at 0, where its right half diverges; the value $-2$ from the antiderivative is wrong. $\int_0^1 dx/x$ diverges: near 0 the integral needs $p < 1\mathclose{\text{.}}$

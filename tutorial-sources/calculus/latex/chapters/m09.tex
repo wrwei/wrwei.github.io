@@ -11,7 +11,7 @@
 
 \textbf{In this module you will:}
 \begin{itemize}
-\item Write sums in sigma notation, and prove and use the formulas for $1 + 2 + \dots + n$ and for the sums of the squares and of the cubes of $1, 2, \dots, n$
+\item Write sums in sigma notation, and prove and use the formulas for $1 + 2 + \dots + n$ and for the sums of the squares and of the cubes of $1,\allowbreak 2,\allowbreak \dots,\allowbreak n$
 \item Compute left, right and midpoint Riemann sums, and estimate a distance from speed readings
 \item Define the definite integral, and find integrals exactly as limits of Riemann sums
 \item Interpret an integral as a signed area, and evaluate integrals with geometry and symmetry
@@ -28,30 +28,30 @@ Module 1 posed two problems (\hyperref[m01:two-problems]{Section 1.1}). The tang
 
 You know the area of a rectangle (width times height) and of a triangle (half the base times the height), and every polygon can be cut into triangles. A region with a curved side is different: no cutting turns it into triangles. Take the simplest example, the region under the parabola $y = x^2$ from $x = 0$ to $x = 1\mathclose{\text{,}}$ enclosed by the curve, the \mbox{$x$-axis} and the line $x = 1\mathclose{\text{.}}$ Call its area $A\mathclose{\text{.}}$
 
-You cannot compute $A$ yet, but you can trap it. The idea is old: Archimedes, in the 3rd century BC, found areas with the method of exhaustion, filling a region more and more completely with simpler shapes, an ancestor of the sums in this module. Cut $[0, 1]$ into four strips of width $\tfrac14\mathclose{\text{.}}$ The curve rises across each strip, so a rectangle as tall as the curve at the strip’s left end fits under the curve, and a rectangle as tall as the curve at its right end covers the strip’s part of the region (Figure 9.1, left).
+You cannot compute $A$ yet, but you can trap it. The idea is old: Archimedes, in the 3rd century BC, found areas with the method of exhaustion, filling a region more and more completely with simpler shapes, an ancestor of the sums in this module. Cut $[0,\allowbreak 1]$ into four strips of width $\tfrac14\mathclose{\text{.}}$ The curve rises across each strip, so a rectangle as tall as the curve at the strip’s left end fits under the curve, and a rectangle as tall as the curve at its right end covers the strip’s part of the region (Figure 9.1, left).
 
 \begin{examplebox}{Example 9.1\enspace\textperiodcentered\enspace Trapping an area between two sums}
 Find a lower and an upper estimate of the area $A$ under $y = x^2$ from 0 to 1, with four strips.
 
-The strips are $\big[0, \tfrac14\big]\mathclose{\text{,}}$ $\big[\tfrac14, \tfrac12\big]\mathclose{\text{,}}$ $\big[\tfrac12, \tfrac34\big]$ and $\big[\tfrac34, 1\big]\mathclose{\text{,}}$ each of width $\tfrac14\mathclose{\text{.}}$ At their left ends the curve has the heights $0^2\mathclose{\text{,}}$ $\big(\tfrac14\big)^2\mathclose{\text{,}}$ $\big(\tfrac12\big)^2$ and $\big(\tfrac34\big)^2\mathclose{\text{,}}$ that is, $0\mathclose{\text{,}}$ $\tfrac{1}{16}\mathclose{\text{,}}$ $\tfrac{4}{16}$ and $\tfrac{9}{16}\mathclose{\text{.}}$ So the rectangles under the curve have the total area
+The strips are $\big[0,\allowbreak \tfrac14\big]\mathclose{\text{,}}$ $\big[\tfrac14,\allowbreak \tfrac12\big]\mathclose{\text{,}}$ $\big[\tfrac12,\allowbreak \tfrac34\big]$ and $\big[\tfrac34,\allowbreak 1\big]\mathclose{\text{,}}$ each of width $\tfrac14\mathclose{\text{.}}$ At their left ends the curve has the heights $0^2\mathclose{\text{,}}$ $\big(\tfrac14\big)^2\mathclose{\text{,}}$ $\big(\tfrac12\big)^2$ and $\big(\tfrac34\big)^2\mathclose{\text{,}}$ that is, $0\mathclose{\text{,}}$ $\tfrac{1}{16}\mathclose{\text{,}}$ $\tfrac{4}{16}$ and $\tfrac{9}{16}\mathclose{\text{.}}$ So the rectangles under the curve have the total area
 
 \[
-\begin{aligned} &\frac14\Big(0 + \frac{1}{16} + \frac{4}{16} + \frac{9}{16}\Big) \\ &\quad= \frac{14}{64} = 0.21875. \end{aligned}
+\fitmath{\begin{aligned} &\frac14\Big(0 + \frac{1}{16} + \frac{4}{16} + \frac{9}{16}\Big) \\ &\quad= \frac{14}{64} = 0.21875. \end{aligned}}
 \]
 
 At the right ends the heights are $\tfrac{1}{16}\mathclose{\text{,}}$ $\tfrac{4}{16}\mathclose{\text{,}}$ $\tfrac{9}{16}$ and $1\mathclose{\text{,}}$ so the covering rectangles have the total area
 
 \[
-\begin{aligned} &\frac14\Big(\frac{1}{16} + \frac{4}{16} + \frac{9}{16} + \frac{16}{16}\Big) \\ &\quad= \frac{30}{64} = 0.46875. \end{aligned}
+\fitmath{\begin{aligned} &\frac14\Big(\frac{1}{16} + \frac{4}{16} + \frac{9}{16} + \frac{16}{16}\Big) \\ &\quad= \frac{30}{64} = 0.46875. \end{aligned}}
 \]
 
 The region contains the first four rectangles and lies inside the second four, so
 
 \[
-0.21875 < A < 0.46875.
+\fitmath{0.21875 < A < 0.46875.}
 \]
 
-The two totals differ by $0.25\mathclose{\text{.}}$ Each height except the first and the last appears in both totals, so the difference is $\tfrac14\big(1 - 0\big)\mathclose{\text{:}}$ the strip width times the difference between the heights at the two ends of $[0, 1]\mathclose{\text{.}}$
+The two totals differ by $0.25\mathclose{\text{.}}$ Each height except the first and the last appears in both totals, so the difference is $\tfrac14\big(1 - 0\big)\mathclose{\text{:}}$ the strip width times the difference between the heights at the two ends of $[0,\allowbreak 1]\mathclose{\text{.}}$
 \end{examplebox}
 
 Four strips leave a wide gap, but thinner strips close it. With 100 strips the two totals are 0.32835 and 0.33835 (Section 9.3 computes them), and the gap is only $\tfrac{1}{100}\mathclose{\text{.}}$ They close in on $\tfrac13\mathclose{\text{,}}$ and Section 9.3 proves that $A = \tfrac13\mathclose{\text{.}}$
@@ -63,7 +63,7 @@ A car that drives at a constant 20 m/s for 10 seconds covers $20 \times 10 = 200
 When the speed changes, the area under the speed graph is still the distance. The falling ball of Module 1 has the speed $v(t) = 9.8t$ m/s after $t$ seconds (\hyperref[m04:tangents]{Section 4.1}). Its speed graph is a straight line through the origin, so the region under it from time 0 to time $t$ is a triangle with base $t$ and height $9.8t\mathclose{\text{,}}$ of area
 
 \[
-\frac12 \cdot t \cdot 9.8t = 4.9t^2.
+\fitmath{\frac12 \cdot t \cdot 9.8t = 4.9t^2.}
 \]
 
 That is exactly the distance $s(t) = 4.9t^2$ that the ball has fallen (\hyperref[m01:functions]{Section 1.3}). This is no coincidence: Section 9.4 explains why, and Module 10 proves it.
@@ -95,13 +95,13 @@ Estimate the distance the car covers in these 10 seconds.
 The car speeds up throughout, so during each 2-second interval its speed lies between the reading at the start of the interval and the reading at the end. At speeds between $m$ and $M$ for $\Delta t$ seconds, a car covers between $m\,\Delta t$ and $M\,\Delta t$ metres. (The \hyperref[m08:mvt]{Mean Value Theorem} of Module 8 makes this precise: the distance covered from $t_1$ to $t_2$ is $v(c)(t_2 - t_1)$ for some time $c$ in between.) Adding up over the five intervals, the distance is at least
 
 \[
-\begin{aligned} &2(0 + 6 + 11 + 15 + 18) \\ &\quad= 2 \times 50 = 100 \text{ m} \end{aligned}
+\fitmath{\begin{aligned} &2(0 + 6 + 11 + 15 + 18) \\ &\quad= 2 \times 50 = 100 \text{ m} \end{aligned}}
 \]
 
 and at most
 
 \[
-\begin{aligned} &2(6 + 11 + 15 + 18 + 20) \\ &\quad= 2 \times 70 = 140 \text{ m}. \end{aligned}
+\fitmath{\begin{aligned} &2(6 + 11 + 15 + 18 + 20) \\ &\quad= 2 \times 70 = 140 \text{ m}. \end{aligned}}
 \]
 
 So the car covers between 100 and 140 metres. The average of the two, 120 m, is a reasonable single estimate; Module 11 studies it under the name of the trapezoidal rule.
@@ -128,25 +128,25 @@ The readings at the left ends give the lower estimate only because the speed inc
 The sums of Section 9.1 had four or five terms. Thinner strips give longer sums, of a thousand terms, or of $n$ terms for an unknown $n\mathclose{\text{.}}$ They need a compact notation.
 
 \begin{definitionbox}{Definition 9.1\enspace\textperiodcentered\enspace Sigma notation}
-For whole numbers $m \le n$ and numbers $a_m, a_{m+1}, \dots, a_n\mathclose{\text{,}}$
+For whole numbers $m \le n$ and numbers $a_m,\allowbreak a_{m+1},\allowbreak \dots,\allowbreak a_n\mathclose{\text{,}}$
 
 \[
-\sum_{i=m}^{n} a_i = a_m + a_{m+1} + \dots + a_n.
+\fitmath{\sum_{i=m}^{n} a_i = a_m + a_{m+1} + \dots + a_n.}
 \]
 
 The symbol $\sum$ is the Greek capital sigma, for “sum”, and the left side reads “the sum of $a_i$ for $i$ from $m$ to $n$”. The letter $i$ is the \textbf{index of summation}, and $m$ and $n$ are the \textbf{lower and upper limits} of the sum.
 \end{definitionbox}
 
-The index runs through the whole numbers $m, m + 1, \dots, n\mathclose{\text{,}}$ and each value gives one term, so there are $n - m + 1$ terms. (The word “limit” here means an end of the range, not a limit in the sense of Module 2.) For example,
+The index runs through the whole numbers $m,\allowbreak m + 1,\allowbreak \dots,\allowbreak n\mathclose{\text{,}}$ and each value gives one term, so there are $n - m + 1$ terms. (The word “limit” here means an end of the range, not a limit in the sense of Module 2.) For example,
 
 \[
-\begin{aligned} \sum_{i=1}^{5} i^2 &= 1 + 4 + 9 + 16 + 25 = 55, \\[5pt] \sum_{k=0}^{3} 2^k &= 1 + 2 + 4 + 8 = 15, \\[5pt] \sum_{i=1}^{4} \frac{1}{i} &= 1 + \frac12 + \frac13 + \frac14 = \frac{25}{12}. \end{aligned}
+\fitmath{\begin{aligned} \sum_{i=1}^{5} i^2 &= 1 + 4 + 9 + 16 + 25 = 55, \\[5pt] \sum_{k=0}^{3} 2^k &= 1 + 2 + 4 + 8 = 15, \\[5pt] \sum_{i=1}^{4} \frac{1}{i} &= 1 + \frac12 + \frac13 + \frac14 = \frac{25}{12}. \end{aligned}}
 \]
 
-The index is a \textbf{dummy variable}: its name does not matter, so $\sum_{i=1}^{5} i^2$ and $\sum_{k=1}^{5} k^2$ are the same number, 55, and neither depends on $i$ or $k\mathclose{\text{.}}$ To go the other way, from a sum to sigma notation, find a formula for the term with index $i\mathclose{\text{.}}$ The odd numbers $1, 3, 5, \dots$ are $2i - 1$ for $i = 1, 2, 3, \dots\mathclose{\text{,}}$ and $2i - 1 = 99$ at $i = 50\mathclose{\text{,}}$ so
+The index is a \textbf{dummy variable}: its name does not matter, so $\sum_{i=1}^{5} i^2$ and $\sum_{k=1}^{5} k^2$ are the same number, 55, and neither depends on $i$ or $k\mathclose{\text{.}}$ To go the other way, from a sum to sigma notation, find a formula for the term with index $i\mathclose{\text{.}}$ The odd numbers $1,\allowbreak 3,\allowbreak 5,\allowbreak \dots$ are $2i - 1$ for $i = 1,\allowbreak 2,\allowbreak 3,\allowbreak \dots\mathclose{\text{,}}$ and $2i - 1 = 99$ at $i = 50\mathclose{\text{,}}$ so
 
 \[
-1 + 3 + 5 + \dots + 99 = \sum_{i=1}^{50} (2i - 1).
+\fitmath{1 + 3 + 5 + \dots + 99 = \sum_{i=1}^{50} (2i - 1).}
 \]
 
 If $v_i$ is the speed reading of Example 9.2 at time $t = 2i\mathclose{\text{,}}$ the two estimates there are $\sum_{i=0}^{4} 2v_i = 100$ and $\sum_{i=1}^{5} 2v_i = 140\mathclose{\text{.}}$
@@ -155,7 +155,7 @@ If $v_i$ is the speed reading of Example 9.2 at time $t = 2i\mathclose{\text{,}}
 For numbers $a_i$ and $b_i\mathclose{\text{,}}$ a constant $c$ and whole numbers $m \le n$ (with $n \ge 1$ in the third rule),
 
 \[
-\begin{aligned} \sum_{i=m}^{n} c\,a_i &= c\sum_{i=m}^{n} a_i, \\[5pt] \sum_{i=m}^{n} \big(a_i + b_i\big) &= \sum_{i=m}^{n} a_i + \sum_{i=m}^{n} b_i, \\[5pt] \sum_{i=1}^{n} c &= nc. \end{aligned}
+\fitmath{\begin{aligned} \sum_{i=m}^{n} c\,a_i &= c\sum_{i=m}^{n} a_i, \\[5pt] \sum_{i=m}^{n} \big(a_i + b_i\big) &= \sum_{i=m}^{n} a_i + \sum_{i=m}^{n} b_i, \\[5pt] \sum_{i=1}^{n} c &= nc. \end{aligned}}
 \]
 
 The second rule also holds with $-$ in place of $+\mathclose{\text{.}}$
@@ -177,7 +177,7 @@ The Riemann sums of $x\mathclose{\text{,}}$ $x^2$ and $x^3$ (Sections 9.3 and 9.
 For every whole number $n \ge 1\mathclose{\text{,}}$ the sums of the whole numbers from 1 to $n\mathclose{\text{,}}$ of their squares and of their cubes are
 
 \[
-\begin{aligned} \sum_{i=1}^{n} i &= \frac{n(n + 1)}{2}, \\[5pt] \sum_{i=1}^{n} i^2 &= \frac{n(n + 1)(2n + 1)}{6}, \\[5pt] \sum_{i=1}^{n} i^3 &= \left(\frac{n(n + 1)}{2}\right)^2. \end{aligned}
+\fitmath{\begin{aligned} \sum_{i=1}^{n} i &= \frac{n(n + 1)}{2}, \\[5pt] \sum_{i=1}^{n} i^2 &= \frac{n(n + 1)(2n + 1)}{6}, \\[5pt] \sum_{i=1}^{n} i^3 &= \left(\frac{n(n + 1)}{2}\right)^2. \end{aligned}}
 \]
 \end{theorembox}
 
@@ -187,7 +187,7 @@ The three proofs below use three different ideas, each worth knowing.
 This is the pairing argument usually named after Gauss. Write the sum $S = 1 + 2 + \dots + n$ forwards and backwards, and add the two lines column by column:
 
 \[
-\begin{aligned} S &= 1 + 2 + \dots + n, \\ S &= n + (n - 1) + \dots + 1, \\ 2S &= (n + 1) + \dots + (n + 1). \end{aligned}
+\fitmath{\begin{aligned} S &= 1 + 2 + \dots + n, \\ S &= n + (n - 1) + \dots + 1, \\ 2S &= (n + 1) + \dots + (n + 1). \end{aligned}}
 \]
 
 In each column the two numbers add up to $n + 1\mathclose{\text{,}}$ because as one goes up by 1 the other goes down by 1; and there are $n$ columns. So $2S = n(n + 1)\mathclose{\text{,}}$ and $S = \dfrac{n(n + 1)}{2}\mathclose{\text{.}}$
@@ -197,25 +197,25 @@ In each column the two numbers add up to $n + 1\mathclose{\text{,}}$ because as 
 Expanding $(i + 1)^3 = i^3 + 3i^2 + 3i + 1$ gives, for every $i\mathclose{\text{,}}$
 
 \[
-(i + 1)^3 - i^3 = 3i^2 + 3i + 1.
+\fitmath{(i + 1)^3 - i^3 = 3i^2 + 3i + 1.}
 \]
 
-Add these equations for $i = 1, 2, \dots, n\mathclose{\text{.}}$ On the left almost everything cancels:
+Add these equations for $i = 1,\allowbreak 2,\allowbreak \dots,\allowbreak n\mathclose{\text{.}}$ On the left almost everything cancels:
 
 \[
-\begin{aligned} &\sum_{i=1}^{n}\big[(i + 1)^3 - i^3\big] \\[5pt] &\quad= (2^3 - 1^3) + (3^3 - 2^3) + \dots \\[5pt] &\qquad + \big((n + 1)^3 - n^3\big) \\[5pt] &\quad= (n + 1)^3 - 1, \end{aligned}
+\fitmath{\begin{aligned} &\sum_{i=1}^{n}\big[(i + 1)^3 - i^3\big] \\[5pt] &\quad= (2^3 - 1^3) + (3^3 - 2^3) + \dots \\[5pt] &\qquad + \big((n + 1)^3 - n^3\big) \\[5pt] &\quad= (n + 1)^3 - 1, \end{aligned}}
 \]
 
 because every cube except $(n + 1)^3$ and $1^3$ appears once with a plus sign and once with a minus sign. A sum that collapses like this, like a folding telescope, is called \textbf{telescoping}. On the right, with $S = \sum_{i=1}^{n} i^2\mathclose{\text{,}}$ the rules for sums and the first formula give
 
 \[
-\begin{aligned} &\sum_{i=1}^{n}\big(3i^2 + 3i + 1\big) \\[5pt] &\quad= 3S + \frac{3n(n + 1)}{2} + n. \end{aligned}
+\fitmath{\begin{aligned} &\sum_{i=1}^{n}\big(3i^2 + 3i + 1\big) \\[5pt] &\quad= 3S + \frac{3n(n + 1)}{2} + n. \end{aligned}}
 \]
 
 So $3S = (n + 1)^3 - 1 - n - \tfrac{3n(n + 1)}{2}\mathclose{\text{.}}$ Since $-1 - n = -(n + 1)\mathclose{\text{,}}$ every term on the right contains the factor $n + 1\mathclose{\text{;}}$ take it out and simplify:
 
 \[
-\begin{aligned} 3S &= (n + 1)\Big[(n + 1)^2 - 1 - \frac{3n}{2}\Big] \\ &= (n + 1)\Big(n^2 + \frac{n}{2}\Big) \\ &= \frac{n(n + 1)(2n + 1)}{2}. \end{aligned}
+\fitmath{\begin{aligned} 3S &= (n + 1)\Big[(n + 1)^2 - 1 - \frac{3n}{2}\Big] \\ &= (n + 1)\Big(n^2 + \frac{n}{2}\Big) \\ &= \frac{n(n + 1)(2n + 1)}{2}. \end{aligned}}
 \]
 
 Dividing by 3 gives the second formula.
@@ -234,7 +234,7 @@ Then $P(1)$ is true; so is $P(2)\mathclose{\text{,}}$ by the inductive step with
 Let $P(n)$ be the statement $\sum_{i=1}^{n} i^3 = \dfrac{n^2(n + 1)^2}{4}\mathclose{\text{.}}$ For the base case, both sides are 1 when $n = 1\mathclose{\text{.}}$ For the inductive step, suppose that $P(k)$ is true for some $k \ge 1\mathclose{\text{.}}$ The sum up to $k + 1$ is the sum up to $k$ plus one more term, so, taking out the common factor $(k + 1)^2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \sum_{i=1}^{k+1} i^3 &= \frac{k^2(k + 1)^2}{4} + (k + 1)^3 \\[5pt] &= \frac{(k + 1)^2\big(k^2 + 4k + 4\big)}{4} \\[5pt] &= \frac{(k + 1)^2(k + 2)^2}{4}. \end{aligned}
+\fitmath{\begin{aligned} \sum_{i=1}^{k+1} i^3 &= \frac{k^2(k + 1)^2}{4} + (k + 1)^3 \\[5pt] &= \frac{(k + 1)^2\big(k^2 + 4k + 4\big)}{4} \\[5pt] &= \frac{(k + 1)^2(k + 2)^2}{4}. \end{aligned}}
 \]
 
 That is $P(k + 1)\mathclose{\text{:}}$ the formula with $k + 1$ in place of $n\mathclose{\text{.}}$ By induction, $P(n)$ is true for every $n \ge 1\mathclose{\text{.}}$
@@ -257,7 +257,7 @@ Find:
 \textbf{(b)} By the rules for sums and the first formula,
 
 \[
-\begin{aligned} \sum_{i=1}^{n} (2i - 1) &= 2\sum_{i=1}^{n} i - \sum_{i=1}^{n} 1 \\[5pt] &= n(n + 1) - n = n^2. \end{aligned}
+\fitmath{\begin{aligned} \sum_{i=1}^{n} (2i - 1) &= 2\sum_{i=1}^{n} i - \sum_{i=1}^{n} 1 \\[5pt] &= n(n + 1) - n = n^2. \end{aligned}}
 \]
 
 The sum of the first $n$ odd numbers is $n^2\mathclose{\text{:}}$ $1 + 3 = 4\mathclose{\text{,}}$ $1 + 3 + 5 = 9\mathclose{\text{,}}$ and so on. With $n = 50\mathclose{\text{,}}$ $1 + 3 + \dots + 99 = 2500\mathclose{\text{.}}$
@@ -310,55 +310,55 @@ SymPy returns the sum of the squares expanded; \code{factor} turns it into the f
 
 \section{Riemann sums}\label{m09:riemann-sums}
 
-Here are the sums of Section 9.1 in general. Let $f$ be defined on $[a, b]\mathclose{\text{,}}$ and cut $[a, b]$ into $n$ subintervals of equal width
+Here are the sums of Section 9.1 in general. Let $f$ be defined on $[a,\allowbreak b]\mathclose{\text{,}}$ and cut $[a,\allowbreak b]$ into $n$ subintervals of equal width
 
 \[
-\Delta x = \frac{b - a}{n},
+\fitmath{\Delta x = \frac{b - a}{n},}
 \]
 
-read “delta x”. The cut points are $x_i = a + i\,\Delta x$ for $i = 0, 1, \dots, n\mathclose{\text{,}}$ so that $x_0 = a$ and $x_n = b\mathclose{\text{,}}$ and the \mbox{$i$th} subinterval is $[x_{i-1}, x_i]\mathclose{\text{.}}$ On each subinterval, take a height: the value of $f$ at its left end $x_{i-1}\mathclose{\text{,}}$ at its right end $x_i\mathclose{\text{,}}$ or at its midpoint
+read “delta x”. The cut points are $x_i = a + i\,\Delta x$ for $i = 0,\allowbreak 1,\allowbreak \dots,\allowbreak n\mathclose{\text{,}}$ so that $x_0 = a$ and $x_n = b\mathclose{\text{,}}$ and the \mbox{$i$th} subinterval is $[x_{i-1},\allowbreak x_i]\mathclose{\text{.}}$ On each subinterval, take a height: the value of $f$ at its left end $x_{i-1}\mathclose{\text{,}}$ at its right end $x_i\mathclose{\text{,}}$ or at its midpoint
 
 \[
-m_i = \frac{x_{i-1} + x_i}{2} = a + \Big(i - \frac12\Big)\Delta x.
+\fitmath{m_i = \frac{x_{i-1} + x_i}{2} = a + \Big(i - \frac12\Big)\Delta x.}
 \]
 
 \begin{definitionbox}{Definition 9.2\enspace\textperiodcentered\enspace Left, right and midpoint sums}
-With this notation, the \textbf{left sum}, the \textbf{right sum} and the \textbf{midpoint sum} of $f$ on $[a, b]$ with $n$ subintervals are
+With this notation, the \textbf{left sum}, the \textbf{right sum} and the \textbf{midpoint sum} of $f$ on $[a,\allowbreak b]$ with $n$ subintervals are
 
 \[
-\begin{aligned} L_n &= \sum_{i=1}^{n} f(x_{i-1})\,\Delta x, \\[5pt] R_n &= \sum_{i=1}^{n} f(x_i)\,\Delta x, \\[5pt] M_n &= \sum_{i=1}^{n} f(m_i)\,\Delta x. \end{aligned}
+\fitmath{\begin{aligned} L_n &= \sum_{i=1}^{n} f(x_{i-1})\,\Delta x, \\[5pt] R_n &= \sum_{i=1}^{n} f(x_i)\,\Delta x, \\[5pt] M_n &= \sum_{i=1}^{n} f(m_i)\,\Delta x. \end{aligned}}
 \]
 
 They are examples of \textbf{Riemann sums}, named after Riemann, who defined the integral of Section 9.4 in 1854 (it was published in 1868).
 \end{definitionbox}
 
-Where $f$ is positive, each term is the area of a rectangle of width $\Delta x\mathclose{\text{;}}$ where $f$ is negative, the term is negative, and Section 9.4 explains what such terms count. In Example 9.1 the two totals were $L_4 = 0.21875$ and $R_4 = 0.46875$ for $f(x) = x^2$ on $[0, 1]\mathclose{\text{.}}$ For a positive increasing function, $L_n$ is always a lower estimate of the area and $R_n$ an upper one; for a positive decreasing function it is the other way round.
+Where $f$ is positive, each term is the area of a rectangle of width $\Delta x\mathclose{\text{;}}$ where $f$ is negative, the term is negative, and Section 9.4 explains what such terms count. In Example 9.1 the two totals were $L_4 = 0.21875$ and $R_4 = 0.46875$ for $f(x) = x^2$ on $[0,\allowbreak 1]\mathclose{\text{.}}$ For a positive increasing function, $L_n$ is always a lower estimate of the area and $R_n$ an upper one; for a positive decreasing function it is the other way round.
 
 \begin{examplebox}{Example 9.4\enspace\textperiodcentered\enspace Three sums for $1/x$}
-Find $L_4\mathclose{\text{,}}$ $R_4$ and $M_4$ for $f(x) = 1/x$ on $[1, 2]\mathclose{\text{,}}$ to four decimal places, and say what they tell you about the area under the graph.
+Find $L_4\mathclose{\text{,}}$ $R_4$ and $M_4$ for $f(x) = 1/x$ on $[1,\allowbreak 2]\mathclose{\text{,}}$ to four decimal places, and say what they tell you about the area under the graph.
 
 Here $\Delta x = \tfrac{2 - 1}{4} = \tfrac14\mathclose{\text{.}}$ The cut points are $1\mathclose{\text{,}}$ $\tfrac54\mathclose{\text{,}}$ $\tfrac32\mathclose{\text{,}}$ $\tfrac74$ and $2\mathclose{\text{,}}$ where $f$ takes the values $1\mathclose{\text{,}}$ $\tfrac45\mathclose{\text{,}}$ $\tfrac23\mathclose{\text{,}}$ $\tfrac47$ and $\tfrac12\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} L_4 &= \frac14\Big(1 + \frac45 + \frac23 + \frac47\Big) \\ &= \frac{319}{420} \approx 0.7595, \\ R_4 &= \frac14\Big(\frac45 + \frac23 + \frac47 + \frac12\Big) \\ &= \frac{533}{840} \approx 0.6345. \end{aligned}
+\fitmath{\begin{aligned} L_4 &= \frac14\Big(1 + \frac45 + \frac23 + \frac47\Big) \\ &= \frac{319}{420} \approx 0.7595, \\ R_4 &= \frac14\Big(\frac45 + \frac23 + \frac47 + \frac12\Big) \\ &= \frac{533}{840} \approx 0.6345. \end{aligned}}
 \]
 
 The midpoints are $\tfrac98\mathclose{\text{,}}$ $\tfrac{11}{8}\mathclose{\text{,}}$ $\tfrac{13}{8}$ and $\tfrac{15}{8}\mathclose{\text{,}}$ where $f$ takes the values $\tfrac89\mathclose{\text{,}}$ $\tfrac{8}{11}\mathclose{\text{,}}$ $\tfrac{8}{13}$ and $\tfrac{8}{15}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} M_4 &= \frac14\Big(\frac89 + \frac{8}{11} + \frac{8}{13} + \frac{8}{15}\Big) \\ &\approx 0.6912. \end{aligned}
+\fitmath{\begin{aligned} M_4 &= \frac14\Big(\frac89 + \frac{8}{11} + \frac{8}{13} + \frac{8}{15}\Big) \\ &\approx 0.6912. \end{aligned}}
 \]
 
-Since $1/x$ decreases on $[1, 2]\mathclose{\text{,}}$ on each subinterval its value at the left end is its largest and its value at the right end its smallest. So the left rectangles cover the region and the right rectangles fit inside it (Figure 9.2): the area $A$ lies between $R_4 \approx 0.6345$ and $L_4 \approx 0.7595\mathclose{\text{.}}$ The midpoint sum lies between the two, since each midpoint height lies between the heights at the ends of its subinterval. It is also much closer to $A\mathclose{\text{:}}$ each midpoint rectangle falls short of the graph over the left half of its subinterval and sticks out above it over the right half, and the two errors nearly cancel. Module 10 shows that $A = \ln 2 \approx 0.693147\mathclose{\text{,}}$ so $M_4$ is already within 0.002 of it.
+Since $1/x$ decreases on $[1,\allowbreak 2]\mathclose{\text{,}}$ on each subinterval its value at the left end is its largest and its value at the right end its smallest. So the left rectangles cover the region and the right rectangles fit inside it (Figure 9.2): the area $A$ lies between $R_4 \approx 0.6345$ and $L_4 \approx 0.7595\mathclose{\text{.}}$ The midpoint sum lies between the two, since each midpoint height lies between the heights at the ends of its subinterval. It is also much closer to $A\mathclose{\text{:}}$ each midpoint rectangle falls short of the graph over the left half of its subinterval and sticks out above it over the right half, and the two errors nearly cancel. Module 10 shows that $A = \ln 2 \approx 0.693147\mathclose{\text{,}}$ so $M_4$ is already within 0.002 of it.
 \end{examplebox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-09-2.pdf}
-\captionof{figure}{Left, right and midpoint sums for $f(x) = 1/x$ on $[1, 2]$ with $n = 4$ (Example 9.4); the dots mark the points where the heights are taken. Since $1/x$ decreases, the left rectangles stick out above the graph and the right ones stay below it; the midpoint rectangles fall short of the graph over the left half of each subinterval and stick out above it over the right half.}\label{m09:fig-09-2}
+\captionof{figure}{Left, right and midpoint sums for $f(x) = 1/x$ on $[1,\allowbreak 2]$ with $n = 4$ (Example 9.4); the dots mark the points where the heights are taken. Since $1/x$ decreases, the left rectangles stick out above the graph and the right ones stay below it; the midpoint rectangles fall short of the graph over the left half of each subinterval and stick out above it over the right half.}\label{m09:fig-09-2}
 \end{figurebox}
 
-How do the sums approach the area as $n$ grows? Here are the three sums for $f(x) = x^2$ on $[0, 1]\mathclose{\text{:}}$
+How do the sums approach the area as $n$ grows? Here are the three sums for $f(x) = x^2$ on $[0,\allowbreak 1]\mathclose{\text{:}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -394,7 +394,7 @@ $80$ & $-0.00627604$ & $0.00001302$ \\
 Each time $n$ doubles, the error of $R_n$ is roughly halved, and so is that of $L_n\mathclose{\text{,}}$ which is almost the same size with the opposite sign; the error of $M_n$ is divided by exactly 4. The exact formulas found below explain this: the error of $R_n$ is about $-\tfrac{1}{2n}\mathclose{\text{,}}$ and that of $M_n$ is exactly $\tfrac{1}{12n^2}\mathclose{\text{.}}$ So a thousand times more rectangles make the left and right sums about a thousand times more accurate, but the midpoint sum a million times. Module 11 explains why, and builds the midpoint sum, the trapezoidal rule and Simpson’s rule into practical methods of numerical integration.
 
 \begin{computebox}{Compute it: Riemann sums in Python}
-A short function computes all three sums. It takes the heights at $a + (i + \text{shift})\,\Delta x$ for $i = 0, 1, \dots, n - 1\mathclose{\text{,}}$ with the shift 0 for the left ends, 1 for the right ends and $\tfrac12$ for the midpoints:
+A short function computes all three sums. It takes the heights at $a + (i + \text{shift})\,\Delta x$ for $i = 0,\allowbreak 1,\allowbreak \dots,\allowbreak n - 1\mathclose{\text{,}}$ with the shift 0 for the left ends, 1 for the right ends and $\tfrac12$ for the midpoints:
 
 \codetitle{Python}
 \begin{codepython}
@@ -446,7 +446,7 @@ The web edition has an interactive demonstration here (\code{riemann-sums}): \ur
 \end{widgetbox}
 
 \begin{pitfallbox}{Watch out}
-Three slips with Riemann sums. First, $\Delta x$ is $\tfrac{b - a}{n}\mathclose{\text{,}}$ not $\tfrac1n\mathclose{\text{:}}$ on $[1, 3]$ with $n = 4\mathclose{\text{,}}$ $\Delta x = 0.5\mathclose{\text{.}}$ Second, $n$ subintervals have $n + 1$ cut points $x_0, \dots, x_n\mathclose{\text{;}}$ the left sum uses the first $n$ of them and the right sum the last $n\mathclose{\text{,}}$ so each sum has $n$ terms, not $n + 1\mathclose{\text{.}}$ Third, the midpoints are the middles of the subintervals, not of $[a, b]\mathclose{\text{:}}$ $M_4$ on $[1, 2]$ takes its heights at $\tfrac98\mathclose{\text{,}}$ $\tfrac{11}{8}\mathclose{\text{,}}$ $\tfrac{13}{8}$ and $\tfrac{15}{8}\mathclose{\text{.}}$
+Three slips with Riemann sums. First, $\Delta x$ is $\tfrac{b - a}{n}\mathclose{\text{,}}$ not $\tfrac1n\mathclose{\text{:}}$ on $[1,\allowbreak 3]$ with $n = 4\mathclose{\text{,}}$ $\Delta x = 0.5\mathclose{\text{.}}$ Second, $n$ subintervals have $n + 1$ cut points $x_0,\allowbreak \dots,\allowbreak x_n\mathclose{\text{;}}$ the left sum uses the first $n$ of them and the right sum the last $n\mathclose{\text{,}}$ so each sum has $n$ terms, not $n + 1\mathclose{\text{.}}$ Third, the midpoints are the middles of the subintervals, not of $[a,\allowbreak b]\mathclose{\text{:}}$ $M_4$ on $[1,\allowbreak 2]$ takes its heights at $\tfrac98\mathclose{\text{,}}$ $\tfrac{11}{8}\mathclose{\text{,}}$ $\tfrac{13}{8}$ and $\tfrac{15}{8}\mathclose{\text{.}}$
 \end{pitfallbox}
 
 \subsection*{Exact areas as limits}\label{m09:exact-limits}
@@ -459,42 +459,42 @@ Show that the area $A$ under $y = x^2$ from 0 to 1 is exactly $\tfrac13\mathclos
 Here $\Delta x = \tfrac1n$ and $x_i = \tfrac{i}{n}\mathclose{\text{,}}$ so $f(x_i) = \tfrac{i^2}{n^2}\mathclose{\text{.}}$ The factor $\tfrac{1}{n^3}$ does not depend on $i\mathclose{\text{,}}$ so it comes out of the sum (the first rule for sums), and Theorem 9.2 adds up the rest:
 
 \[
-\begin{aligned} R_n &= \sum_{i=1}^{n} \frac{i^2}{n^2}\cdot\frac1n = \frac{1}{n^3}\sum_{i=1}^{n} i^2 \\[5pt] &= \frac{1}{n^3}\cdot\frac{n(n + 1)(2n + 1)}{6} \\[5pt] &= \frac{(n + 1)(2n + 1)}{6n^2}. \end{aligned}
+\fitmath{\begin{aligned} R_n &= \sum_{i=1}^{n} \frac{i^2}{n^2}\cdot\frac1n = \frac{1}{n^3}\sum_{i=1}^{n} i^2 \\[5pt] &= \frac{1}{n^3}\cdot\frac{n(n + 1)(2n + 1)}{6} \\[5pt] &= \frac{(n + 1)(2n + 1)}{6n^2}. \end{aligned}}
 \]
 
 Expanding the top, $(n + 1)(2n + 1) = 2n^2 + 3n + 1\mathclose{\text{,}}$ and dividing each term by $6n^2\mathclose{\text{,}}$
 
 \[
-R_n = \frac13 + \frac{1}{2n} + \frac{1}{6n^2}.
+\fitmath{R_n = \frac13 + \frac{1}{2n} + \frac{1}{6n^2}.}
 \]
 
 The left sum has the same heights except that $f(x_0) = 0$ replaces $f(x_n) = 1\mathclose{\text{,}}$ so $L_n = R_n - \tfrac1n\mathclose{\text{:}}$
 
 \[
-L_n = \frac13 - \frac{1}{2n} + \frac{1}{6n^2}.
+\fitmath{L_n = \frac13 - \frac{1}{2n} + \frac{1}{6n^2}.}
 \]
 
 As $n \to \infty\mathclose{\text{,}}$ $\tfrac1n$ and $\tfrac{1}{n^2}$ approach 0 (limits at infinity, Module 3, with $n$ running through the whole numbers), so
 
 \[
-\lim_{n\to\infty} L_n = \lim_{n\to\infty} R_n = \frac13.
+\fitmath{\lim_{n\to\infty} L_n = \lim_{n\to\infty} R_n = \frac13.}
 \]
 
-Since $x^2$ increases on $[0, 1]\mathclose{\text{,}}$ $L_n \le A \le R_n$ for every $n\mathclose{\text{,}}$ as in Example 9.1. So $A$ is a fixed number squeezed between two quantities that both approach $\tfrac13\mathclose{\text{,}}$ and by the squeeze theorem of Module 2, which holds for limits at infinity too (Module 3), $A = \tfrac13\mathclose{\text{.}}$
+Since $x^2$ increases on $[0,\allowbreak 1]\mathclose{\text{,}}$ $L_n \le A \le R_n$ for every $n\mathclose{\text{,}}$ as in Example 9.1. So $A$ is a fixed number squeezed between two quantities that both approach $\tfrac13\mathclose{\text{,}}$ and by the squeeze theorem of Module 2, which holds for limits at infinity too (Module 3), $A = \tfrac13\mathclose{\text{.}}$
 \end{examplebox}
 
 The midpoint sum yields to the same method. The midpoints are $m_i = \big(i - \tfrac12\big)\tfrac1n\mathclose{\text{,}}$ so $f(m_i)\,\Delta x = \tfrac{1}{n^3}\big(i - \tfrac12\big)^2\mathclose{\text{.}}$ Expand $\big(i - \tfrac12\big)^2 = i^2 - i + \tfrac14\mathclose{\text{,}}$ use all three rules for sums and the first two formulas of Theorem 9.2, then expand the bracket and collect terms:
 
 \[
-\begin{aligned} M_n &= \frac{1}{n^3}\sum_{i=1}^{n}\Big(i^2 - i + \frac14\Big) \\[5pt] &= \frac{1}{n^3}\Big(\frac{n(n + 1)(2n + 1)}{6} \\[5pt] &\qquad - \frac{n(n + 1)}{2} + \frac{n}{4}\Big) \\[5pt] &= \frac{1}{n^3}\Big(\frac{n^3}{3} - \frac{n}{12}\Big) \\[5pt] &= \frac13 - \frac{1}{12n^2}. \end{aligned}
+\fitmath{\begin{aligned} M_n &= \frac{1}{n^3}\sum_{i=1}^{n}\Big(i^2 - i + \frac14\Big) \\[5pt] &= \frac{1}{n^3}\Big(\frac{n(n + 1)(2n + 1)}{6} \\[5pt] &\qquad - \frac{n(n + 1)}{2} + \frac{n}{4}\Big) \\[5pt] &= \frac{1}{n^3}\Big(\frac{n^3}{3} - \frac{n}{12}\Big) \\[5pt] &= \frac13 - \frac{1}{12n^2}. \end{aligned}}
 \]
 
 That is why the midpoint errors in the table are divided by exactly 4 when $n$ doubles.
 
-The same steps work on $[0, b]$ for any $b > 0\mathclose{\text{.}}$ Now $\Delta x = \tfrac{b}{n}$ and $x_i = \tfrac{ib}{n}\mathclose{\text{,}}$ so
+The same steps work on $[0,\allowbreak b]$ for any $b > 0\mathclose{\text{.}}$ Now $\Delta x = \tfrac{b}{n}$ and $x_i = \tfrac{ib}{n}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} R_n &= \sum_{i=1}^{n}\frac{i^2b^2}{n^2}\cdot\frac{b}{n} = \frac{b^3}{n^3}\sum_{i=1}^{n} i^2 \\[5pt] &= b^3\cdot\frac{(n + 1)(2n + 1)}{6n^2}, \end{aligned}
+\fitmath{\begin{aligned} R_n &= \sum_{i=1}^{n}\frac{i^2b^2}{n^2}\cdot\frac{b}{n} = \frac{b^3}{n^3}\sum_{i=1}^{n} i^2 \\[5pt] &= b^3\cdot\frac{(n + 1)(2n + 1)}{6n^2}, \end{aligned}}
 \]
 
 which approaches $\tfrac{b^3}{3}\mathclose{\text{,}}$ while $L_n = R_n - \tfrac{b^3}{n}$ approaches the same number. The area under $y = x^2$ from 0 to $b$ is $\tfrac{b^3}{3}\mathclose{\text{:}}$ $\tfrac83$ for $b = 2$ and $9$ for $b = 3\mathclose{\text{.}}$
@@ -504,26 +504,26 @@ which approaches $\tfrac{b^3}{3}\mathclose{\text{,}}$ while $L_n = R_n - \tfrac{
 Left, right and midpoint sums take their heights in three particular ways, over subintervals of equal width. Nothing forces these choices. Any point of a subinterval gives a reasonable height, and the subintervals may have different widths: narrow where the graph changes fast, for example. The definite integral is defined so that these choices do not matter.
 
 \begin{definitionbox}{Definition 9.3\enspace\textperiodcentered\enspace Partitions and Riemann sums}
-Let $a < b\mathclose{\text{.}}$ A \textbf{partition} $P$ of $[a, b]$ is a list of points $a = x_0 < x_1 < \dots < x_n = b\mathclose{\text{.}}$ It cuts $[a, b]$ into $n$ subintervals $[x_{i-1}, x_i]$ of widths $\Delta x_i = x_i - x_{i-1}\mathclose{\text{;}}$ the largest width is the \textbf{norm} of $P\mathclose{\text{,}}$ written $\norm{P}\mathclose{\text{.}}$ Choose a \textbf{sample point} $x_i^*\mathclose{\text{,}}$ read “x i star”, in each subinterval $[x_{i-1}, x_i]\mathclose{\text{.}}$ The \textbf{Riemann sum} of $f$ for $P$ and these sample points is
+Let $a < b\mathclose{\text{.}}$ A \textbf{partition} $P$ of $[a,\allowbreak b]$ is a list of points $a = x_0 < x_1 < \dots < x_n = b\mathclose{\text{.}}$ It cuts $[a,\allowbreak b]$ into $n$ subintervals $[x_{i-1},\allowbreak x_i]$ of widths $\Delta x_i = x_i - x_{i-1}\mathclose{\text{;}}$ the largest width is the \textbf{norm} of $P\mathclose{\text{,}}$ written $\norm{P}\mathclose{\text{.}}$ Choose a \textbf{sample point} $x_i^*\mathclose{\text{,}}$ read “x i star”, in each subinterval $[x_{i-1},\allowbreak x_i]\mathclose{\text{.}}$ The \textbf{Riemann sum} of $f$ for $P$ and these sample points is
 
 \[
-\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i.
+\fitmath{\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i.}
 \]
 \end{definitionbox}
 
 Figure 9.3 (left) shows one. The left, right and midpoint sums are the Riemann sums for the partition into $n$ equal parts, whose norm is $\tfrac{b - a}{n}\mathclose{\text{,}}$ with the sample points at the left ends, the right ends or the midpoints.
 
 \begin{definitionbox}{Definition 9.4\enspace\textperiodcentered\enspace The definite integral}
-A function $f$ defined on $[a, b]$ is \textbf{integrable} on $[a, b]$ if there is a number $I$ that its Riemann sums approach as the partitions get finer: for every $\varepsilon > 0$ there is a $\delta > 0$ such that
+A function $f$ defined on $[a,\allowbreak b]$ is \textbf{integrable} on $[a,\allowbreak b]$ if there is a number $I$ that its Riemann sums approach as the partitions get finer: for every $\varepsilon > 0$ there is a $\delta > 0$ such that
 
 \[
-\Big|\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i - I\Big| < \varepsilon
+\fitmath{\Big|\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i - I\Big| < \varepsilon}
 \]
 
-for every partition $P$ of $[a, b]$ with $\norm{P} < \delta$ and every choice of the sample points $x_i^*\mathclose{\text{.}}$ Then $I$ is the \textbf{definite integral} of $f$ from $a$ to $b\mathclose{\text{,}}$ written
+for every partition $P$ of $[a,\allowbreak b]$ with $\norm{P} < \delta$ and every choice of the sample points $x_i^*\mathclose{\text{.}}$ Then $I$ is the \textbf{definite integral} of $f$ from $a$ to $b\mathclose{\text{,}}$ written
 
 \[
-\int_a^b f(x)\,dx = \lim_{\norm{P}\to0}\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i.
+\fitmath{\int_a^b f(x)\,dx = \lim_{\norm{P}\to0}\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i.}
 \]
 \end{definitionbox}
 
@@ -532,24 +532,24 @@ The condition has the shape of the ε–δ definition of a limit in Module 2, wi
 \textbf{Reading the notation.} $\int_a^b f(x)\,dx$ reads “the integral from $a$ to $b$ of $f$ of $x\mathclose{\text{,}}$ $dx$”. The sign $\int\mathclose{\text{,}}$ Leibniz’s notation (Module 1), is an elongated S, a reminder that an integral is a limit of sums. The function $f(x)$ is the \textbf{integrand}, and $a$ and $b$ are the \textbf{lower and upper limits of integration} (ends of the interval again, not limits in the sense of Module 2). The $dx$ recalls the widths $\Delta x_i\mathclose{\text{,}}$ so that $f(x)\,dx$ echoes $f(x_i^*)\,\Delta x_i\mathclose{\text{,}}$ and it names the variable. The integral is a number, not a function of $x\mathclose{\text{:}}$ like the index of a sum, $x$ is a dummy variable, and
 
 \[
-\int_a^b f(x)\,dx = \int_a^b f(t)\,dt = \int_a^b f(u)\,du.
+\fitmath{\int_a^b f(x)\,dx = \int_a^b f(t)\,dt = \int_a^b f(u)\,du.}
 \]
 
-When $f$ is integrable and $f(x) \ge 0$ on $[a, b]\mathclose{\text{,}}$ the integral is the area under the graph of $f$ from $a$ to $b\mathclose{\text{.}}$ In fact the integral is now the definition of that area, and it gives the areas you already knew, as you will see below.
+When $f$ is integrable and $f(x) \ge 0$ on $[a,\allowbreak b]\mathclose{\text{,}}$ the integral is the area under the graph of $f$ from $a$ to $b\mathclose{\text{.}}$ In fact the integral is now the definition of that area, and it gives the areas you already knew, as you will see below.
 
 Which functions are integrable? Almost every function that you will meet.
 
 \begin{theorembox}{Theorem 9.3\enspace\textperiodcentered\enspace Integrable functions}
-If $f$ is continuous on $[a, b]\mathclose{\text{,}}$ then $f$ is integrable on $[a, b]\mathclose{\text{.}}$ More generally, $f$ is integrable on $[a, b]$ if it is bounded there (there is a number $K$ with $\abs{f(x)} \le K$ for every $x$ in $[a, b]\mathclose{\text{)}}$ and has only finitely many discontinuities in $[a, b]\mathclose{\text{,}}$ such as jumps.
+If $f$ is continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ then $f$ is integrable on $[a,\allowbreak b]\mathclose{\text{.}}$ More generally, $f$ is integrable on $[a,\allowbreak b]$ if it is bounded there (there is a number $K$ with $\abs{f(x)} \le K$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{)}}$ and has only finitely many discontinuities in $[a,\allowbreak b]\mathclose{\text{,}}$ such as jumps.
 \end{theorembox}
 
-The proof, like that of the Extreme Value Theorem, needs the completeness of the real numbers, and belongs to a course in real analysis; this series uses the theorem without proof. It covers polynomials, $\sin x\mathclose{\text{,}}$ $\cos x$ and $e^x$ on every interval $[a, b]\mathclose{\text{,}}$ $1/x$ on every interval $[a, b]$ that does not contain 0, and piecewise functions with finitely many jumps. Once you know that $f$ is integrable, you may compute its integral with whichever Riemann sums are convenient:
+The proof, like that of the Extreme Value Theorem, needs the completeness of the real numbers, and belongs to a course in real analysis; this series uses the theorem without proof. It covers polynomials, $\sin x\mathclose{\text{,}}$ $\cos x$ and $e^x$ on every interval $[a,\allowbreak b]\mathclose{\text{,}}$ $1/x$ on every interval $[a,\allowbreak b]$ that does not contain 0, and piecewise functions with finitely many jumps. Once you know that $f$ is integrable, you may compute its integral with whichever Riemann sums are convenient:
 
 \begin{theorembox}{Theorem 9.4\enspace\textperiodcentered\enspace Integrals from equal subintervals}
-If $f$ is integrable on $[a, b]\mathclose{\text{,}}$ then
+If $f$ is integrable on $[a,\allowbreak b]\mathclose{\text{,}}$ then
 
 \[
-\begin{aligned} \int_a^b f(x)\,dx &= \lim_{n\to\infty} L_n = \lim_{n\to\infty} R_n \\[5pt] &= \lim_{n\to\infty} M_n, \end{aligned}
+\fitmath{\begin{aligned} \int_a^b f(x)\,dx &= \lim_{n\to\infty} L_n = \lim_{n\to\infty} R_n \\[5pt] &= \lim_{n\to\infty} M_n, \end{aligned}}
 \]
 
 and the same holds for every other choice of sample points in the $n$ equal subintervals.
@@ -559,16 +559,16 @@ and the same holds for every other choice of sample points in the $n$ equal subi
 Let $I = \int_a^b f(x)\,dx$ and $\varepsilon > 0\mathclose{\text{,}}$ and take a $\delta$ as in Definition 9.4. The partition into $n$ equal parts has norm $\tfrac{b - a}{n}\mathclose{\text{,}}$ which is less than $\delta$ as soon as $n > \tfrac{b - a}{\delta}\mathclose{\text{.}}$ For all such $n\mathclose{\text{,}}$ every Riemann sum of that partition, $L_n\mathclose{\text{,}}$ $R_n$ and $M_n$ among them, is within $\varepsilon$ of $I\mathclose{\text{.}}$ That is what $\lim_{n\to\infty} L_n = I$ means, and the same for $R_n$ and $M_n\mathclose{\text{.}}$
 \end{proof}
 
-So the area of Example 9.5 is an integral: $x^2$ is continuous, so it is integrable (Theorem 9.3), and by Theorem 9.4 its integral is the limit of the right sums. With the computation for $[0, b]\mathclose{\text{,}}$
+So the area of Example 9.5 is an integral: $x^2$ is continuous, so it is integrable (Theorem 9.3), and by Theorem 9.4 its integral is the limit of the right sums. With the computation for $[0,\allowbreak b]\mathclose{\text{,}}$
 
 \[
-\int_0^1 x^2\,dx = \frac13, \qquad \int_0^b x^2\,dx = \frac{b^3}{3} \quad (b > 0).
+\fitmath{\int_0^1 x^2\,dx = \frac13, \qquad \int_0^b x^2\,dx = \frac{b^3}{3} \quad (b > 0).}
 \]
 
-The integral also gives the areas you already knew. The function $x$ is continuous, and its right sums on $[0, b]$ are
+The integral also gives the areas you already knew. The function $x$ is continuous, and its right sums on $[0,\allowbreak b]$ are
 
 \[
-\sum_{i=1}^{n} \frac{ib}{n}\cdot\frac{b}{n} = \frac{b^2}{n^2}\cdot\frac{n(n + 1)}{2} = \frac{b^2}{2}\Big(1 + \frac1n\Big),
+\fitmath{\sum_{i=1}^{n} \frac{ib}{n}\cdot\frac{b}{n} = \frac{b^2}{n^2}\cdot\frac{n(n + 1)}{2} = \frac{b^2}{2}\Big(1 + \frac1n\Big),}
 \]
 
 which approach $\tfrac{b^2}{2}\mathclose{\text{:}}$ the integral of $x$ from 0 to $b$ is the area of the triangle under its graph, with base $b$ and height $b\mathclose{\text{.}}$ Every Riemann sum of a constant function $c \ge 0$ is $c(b - a)\mathclose{\text{,}}$ because the widths add up to $b - a\mathclose{\text{:}}$ the area of a rectangle. And Module 11 shows that the integral gives the area $\pi r^2$ of a disc.
@@ -581,19 +581,19 @@ Find $\displaystyle\int_1^3 x^2\,dx$ as the limit of right sums.
 The integrand is continuous, so Theorem 9.4 lets you use $R_n\mathclose{\text{.}}$ Here $\Delta x = \tfrac2n$ and $x_i = 1 + \tfrac{2i}{n}\mathclose{\text{,}}$ so
 
 \[
-f(x_i) = \Big(1 + \frac{2i}{n}\Big)^2 = 1 + \frac{4i}{n} + \frac{4i^2}{n^2}.
+\fitmath{f(x_i) = \Big(1 + \frac{2i}{n}\Big)^2 = 1 + \frac{4i}{n} + \frac{4i^2}{n^2}.}
 \]
 
 By the rules for sums, with the factors that do not depend on $i$ taken outside each sum,
 
 \[
-\begin{aligned} R_n &= \sum_{i=1}^{n}\Big(1 + \frac{4i}{n} + \frac{4i^2}{n^2}\Big)\frac2n \\[5pt] &= \frac2n\sum_{i=1}^{n} 1 + \frac{8}{n^2}\sum_{i=1}^{n} i \\[5pt] &\qquad + \frac{8}{n^3}\sum_{i=1}^{n} i^2 \\[5pt] &= 2 + \frac{8}{n^2}\cdot\frac{n(n + 1)}{2} \\[5pt] &\qquad + \frac{8}{n^3}\cdot\frac{n(n + 1)(2n + 1)}{6} \\[5pt] &= 2 + \frac{4(n + 1)}{n} \\[5pt] &\qquad + \frac{4(n + 1)(2n + 1)}{3n^2}. \end{aligned}
+\fitmath{\begin{aligned} R_n &= \sum_{i=1}^{n}\Big(1 + \frac{4i}{n} + \frac{4i^2}{n^2}\Big)\frac2n \\[5pt] &= \frac2n\sum_{i=1}^{n} 1 + \frac{8}{n^2}\sum_{i=1}^{n} i \\[5pt] &\qquad + \frac{8}{n^3}\sum_{i=1}^{n} i^2 \\[5pt] &= 2 + \frac{8}{n^2}\cdot\frac{n(n + 1)}{2} \\[5pt] &\qquad + \frac{8}{n^3}\cdot\frac{n(n + 1)(2n + 1)}{6} \\[5pt] &= 2 + \frac{4(n + 1)}{n} \\[5pt] &\qquad + \frac{4(n + 1)(2n + 1)}{3n^2}. \end{aligned}}
 \]
 
 As $n \to \infty\mathclose{\text{,}}$ $\tfrac{n + 1}{n} = 1 + \tfrac1n$ approaches 1 and $\tfrac{(n + 1)(2n + 1)}{n^2} = 2 + \tfrac3n + \tfrac{1}{n^2}$ approaches 2, so
 
 \[
-\int_1^3 x^2\,dx = 2 + 4 + \frac83 = \frac{26}{3} \approx 8.667.
+\fitmath{\int_1^3 x^2\,dx = 2 + 4 + \frac83 = \frac{26}{3} \approx 8.667.}
 \]
 
 Compare with the areas from 0: $\int_0^3 x^2\,dx = 9$ and $\int_0^1 x^2\,dx = \tfrac13\mathclose{\text{,}}$ and $9 - \tfrac13 = \tfrac{26}{3}\mathclose{\text{,}}$ as it should be, since the region from 1 to 3 is the region from 0 to 3 without the region from 0 to 1. Section 9.5 turns this subtraction into a rule.
@@ -620,15 +620,15 @@ print(sp.limit(Rn, n, sp.oo))
 26/3
 \end{codeoutput}
 
-The factored right sum is the formula of Example 9.6 over a common denominator. Change the function or the interval and run it again: for $x^3$ on $[0, 2]\mathclose{\text{,}}$ the limit is 4 (Exercise 9.5).
+The factored right sum is the formula of Example 9.6 over a common denominator. Change the function or the interval and run it again: for $x^3$ on $[0,\allowbreak 2]\mathclose{\text{,}}$ the limit is 4 (Exercise 9.5).
 \end{computebox}
 
 \begin{deeperbox}{Going deeper: Functions that are not integrable}
 A first reading may skip this box. Theorem 9.3 asks for boundedness and for only finitely many discontinuities, and Theorem 9.4 asks for integrability. Two examples show why.
 
-\textbf{Too many discontinuities.} On $[0, 1]\mathclose{\text{,}}$ let $D(x) = 1$ when $x$ is rational and $D(x) = 0$ when $x$ is irrational. Every subinterval of every partition, however narrow, contains both rational and irrational numbers. Choose all the sample points rational, and every term is $1 \cdot \Delta x_i\mathclose{\text{,}}$ so the Riemann sum is the total width of the subintervals, 1; choose them all irrational, and it is 0. However small $\norm{P}$ is, some Riemann sums are 1 and others are 0, so no number $I$ is within $\varepsilon = \tfrac12$ of all of them: $D$ is not integrable on $[0, 1]\mathclose{\text{.}}$ Yet its right sums are all 1, because the right ends $\tfrac{i}{n}$ are rational, so $\lim_{n\to\infty} R_n = 1$ exists. A limit of equal-width sums alone does not make a function integrable. ($D$ is discontinuous at every point of $[0, 1]\mathclose{\text{.)}}$
+\textbf{Too many discontinuities.} On $[0,\allowbreak 1]\mathclose{\text{,}}$ let $D(x) = 1$ when $x$ is rational and $D(x) = 0$ when $x$ is irrational. Every subinterval of every partition, however narrow, contains both rational and irrational numbers. Choose all the sample points rational, and every term is $1 \cdot \Delta x_i\mathclose{\text{,}}$ so the Riemann sum is the total width of the subintervals, 1; choose them all irrational, and it is 0. However small $\norm{P}$ is, some Riemann sums are 1 and others are 0, so no number $I$ is within $\varepsilon = \tfrac12$ of all of them: $D$ is not integrable on $[0,\allowbreak 1]\mathclose{\text{.}}$ Yet its right sums are all 1, because the right ends $\tfrac{i}{n}$ are rational, so $\lim_{n\to\infty} R_n = 1$ exists. A limit of equal-width sums alone does not make a function integrable. ($D$ is discontinuous at every point of $[0,\allowbreak 1]\mathclose{\text{.)}}$
 
-\textbf{Unbounded.} Let $f(x) = 1/\sqrt{x}$ for $0 < x \le 1$ and $f(0) = 0\mathclose{\text{.}}$ In every partition of $[0, 1]\mathclose{\text{,}}$ the first subinterval $[0, x_1]$ contains points as close to 0 as you like, where $1/\sqrt{x}$ is as large as you like. Choosing $x_1^*$ close enough to 0 makes the single term $f(x_1^*)\,\Delta x_1\mathclose{\text{,}}$ and with it the whole Riemann sum (the other terms are positive), larger than any number you name. The Riemann sums approach no number, and $f$ is not integrable on $[0, 1]\mathclose{\text{.}}$ The same argument shows that every integrable function is bounded. Module 12 gives some integrals of unbounded functions a meaning, as improper integrals; this one will turn out to be 2.
+\textbf{Unbounded.} Let $f(x) = 1/\sqrt{x}$ for $0 < x \le 1$ and $f(0) = 0\mathclose{\text{.}}$ In every partition of $[0,\allowbreak 1]\mathclose{\text{,}}$ the first subinterval $[0,\allowbreak x_1]$ contains points as close to 0 as you like, where $1/\sqrt{x}$ is as large as you like. Choosing $x_1^*$ close enough to 0 makes the single term $f(x_1^*)\,\Delta x_1\mathclose{\text{,}}$ and with it the whole Riemann sum (the other terms are positive), larger than any number you name. The Riemann sums approach no number, and $f$ is not integrable on $[0,\allowbreak 1]\mathclose{\text{.}}$ The same argument shows that every integrable function is bounded. Module 12 gives some integrals of unbounded functions a meaning, as improper integrals; this one will turn out to be 2.
 \end{deeperbox}
 
 \subsection*{Signed area}\label{m09:signed-area}
@@ -636,7 +636,7 @@ A first reading may skip this box. Theorem 9.3 asks for boundedness and for only
 Where $f$ is negative, the terms $f(x_i^*)\,\Delta x_i$ of a Riemann sum are negative: they are areas of rectangles with a minus sign. So the integral counts area above the \mbox{$x$-axis} as positive and area below it as negative:
 
 \[
-\begin{aligned} \int_a^b f(x)\,dx &= (\text{area above the axis}) \\[5pt] &\quad - (\text{area below the axis}). \end{aligned}
+\fitmath{\begin{aligned} \int_a^b f(x)\,dx &= (\text{area above the axis}) \\[5pt] &\quad - (\text{area below the axis}). \end{aligned}}
 \]
 
 This is the \textbf{net area}, or \textbf{signed area}, between the graph of $f$ and the \mbox{$x$-axis}. The \textbf{total area} between the graph and the axis counts every part as positive: it is the area above the axis plus the area below it. Since the graph of $\abs{f}$ turns the parts below the axis over, the total area is $\int_a^b \abs{f(x)}\,dx\mathclose{\text{.}}$ In Figure 9.3 (right) the two parts cancel exactly: the net area is 0, but the total area is not.
@@ -644,7 +644,7 @@ This is the \textbf{net area}, or \textbf{signed area}, between the graph of $f$
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-09-3.pdf}
-\captionof{figure}{Left: a Riemann sum for a partition $x_0 < x_1 < \dots < x_5$ with unequal widths $\Delta x_i$ and a sample point $x_i^*$ (dot) anywhere in each subinterval. Right: the signed area of Example 9.7. The graph of $x^2 - 2x$ encloses an area of $\tfrac43$ below the axis, on $[0, 2]\mathclose{\text{,}}$ and an area of $\tfrac43$ above it, on $[2, 3]\mathclose{\text{,}}$ so the integral from 0 to 3 is 0.}\label{m09:fig-09-3}
+\captionof{figure}{Left: a Riemann sum for a partition $x_0 < x_1 < \dots < x_5$ with unequal widths $\Delta x_i$ and a sample point $x_i^*$ (dot) anywhere in each subinterval. Right: the signed area of Example 9.7. The graph of $x^2 - 2x$ encloses an area of $\tfrac43$ below the axis, on $[0,\allowbreak 2]\mathclose{\text{,}}$ and an area of $\tfrac43$ above it, on $[2,\allowbreak 3]\mathclose{\text{,}}$ so the integral from 0 to 3 is 0.}\label{m09:fig-09-3}
 \end{figurebox}
 
 \begin{examplebox}{Example 9.7\enspace\textperiodcentered\enspace A signed area}
@@ -653,24 +653,24 @@ Find $\displaystyle\int_0^3 \big(x^2 - 2x\big)\,dx$ as the limit of right sums.
 The integrand is continuous, so Theorem 9.4 applies. Here $\Delta x = \tfrac3n$ and $x_i = \tfrac{3i}{n}\mathclose{\text{,}}$ so $f(x_i) = \tfrac{9i^2}{n^2} - \tfrac{6i}{n}$ and
 
 \[
-\begin{aligned} R_n &= \sum_{i=1}^{n}\Big(\frac{9i^2}{n^2} - \frac{6i}{n}\Big)\frac3n \\[5pt] &= \frac{27}{n^3}\sum_{i=1}^{n} i^2 - \frac{18}{n^2}\sum_{i=1}^{n} i \\[5pt] &= \frac{9(n + 1)(2n + 1)}{2n^2} - \frac{9(n + 1)}{n}. \end{aligned}
+\fitmath{\begin{aligned} R_n &= \sum_{i=1}^{n}\Big(\frac{9i^2}{n^2} - \frac{6i}{n}\Big)\frac3n \\[5pt] &= \frac{27}{n^3}\sum_{i=1}^{n} i^2 - \frac{18}{n^2}\sum_{i=1}^{n} i \\[5pt] &= \frac{9(n + 1)(2n + 1)}{2n^2} - \frac{9(n + 1)}{n}. \end{aligned}}
 \]
 
 Over the common denominator $2n^2\mathclose{\text{,}}$ the top is $9(n + 1)\big[(2n + 1) - 2n\big] = 9(n + 1)\mathclose{\text{,}}$ so
 
 \[
-R_n = \frac{9(n + 1)}{2n^2} = \frac{9}{2n} + \frac{9}{2n^2},
+\fitmath{R_n = \frac{9(n + 1)}{2n^2} = \frac{9}{2n} + \frac{9}{2n^2},}
 \]
 
 which approaches 0. So $\int_0^3 (x^2 - 2x)\,dx = 0\mathclose{\text{.}}$
 
-The integral is 0, but the graph is not the \mbox{$x$-axis}. Since $x^2 - 2x = x(x - 2)\mathclose{\text{,}}$ the integrand is negative on $(0, 2)$ and positive on $(2, 3)\mathclose{\text{:}}$ the area below the axis equals the area above it. Example 9.8 finds them, $\tfrac43$ each.
+The integral is 0, but the graph is not the \mbox{$x$-axis}. Since $x^2 - 2x = x(x - 2)\mathclose{\text{,}}$ the integrand is negative on $(0,\allowbreak 2)$ and positive on $(2,\allowbreak 3)\mathclose{\text{:}}$ the area below the axis equals the area above it. Example 9.8 finds them, $\tfrac43$ each.
 \end{examplebox}
 
-\textbf{Displacement and distance.} For an object moving along a line, the velocity $v(t)$ is negative while the object moves backwards. Over a short time $\Delta t$ its position changes by about $v(t_i^*)\,\Delta t\mathclose{\text{:}}$ forwards when $v > 0\mathclose{\text{,}}$ backwards when $v < 0\mathclose{\text{.}}$ These changes add up to a Riemann sum of $v\mathclose{\text{,}}$ so $\int_a^b v(t)\,dt$ is the \textbf{displacement}, the net change in position $s(b) - s(a)\mathclose{\text{,}}$ while the \textbf{distance travelled}, which counts every movement as positive, is $\int_a^b \abs{v(t)}\,dt\mathclose{\text{.}}$ Module 10 proves the first statement, as the net change theorem. For example, an object with velocity $v(t) = 2 - t$ m/s, for $0 \le t \le 4\mathclose{\text{,}}$ moves forwards for 2 seconds and then backwards for 2 seconds. The graph of $v$ forms a triangle of area 2 above the axis, on $[0, 2]\mathclose{\text{,}}$ and one of area 2 below it, on $[2, 4]\mathclose{\text{.}}$ So the displacement is $\int_0^4 (2 - t)\,dt = 2 - 2 = 0$ m, since the object ends where it started, but the distance travelled is $2 + 2 = 4$ m.
+\textbf{Displacement and distance.} For an object moving along a line, the velocity $v(t)$ is negative while the object moves backwards. Over a short time $\Delta t$ its position changes by about $v(t_i^*)\,\Delta t\mathclose{\text{:}}$ forwards when $v > 0\mathclose{\text{,}}$ backwards when $v < 0\mathclose{\text{.}}$ These changes add up to a Riemann sum of $v\mathclose{\text{,}}$ so $\int_a^b v(t)\,dt$ is the \textbf{displacement}, the net change in position $s(b) - s(a)\mathclose{\text{,}}$ while the \textbf{distance travelled}, which counts every movement as positive, is $\int_a^b \abs{v(t)}\,dt\mathclose{\text{.}}$ Module 10 proves the first statement, as the net change theorem. For example, an object with velocity $v(t) = 2 - t$ m/s, for $0 \le t \le 4\mathclose{\text{,}}$ moves forwards for 2 seconds and then backwards for 2 seconds. The graph of $v$ forms a triangle of area 2 above the axis, on $[0,\allowbreak 2]\mathclose{\text{,}}$ and one of area 2 below it, on $[2,\allowbreak 4]\mathclose{\text{.}}$ So the displacement is $\int_0^4 (2 - t)\,dt = 2 - 2 = 0$ m, since the object ends where it started, but the distance travelled is $2 + 2 = 4$ m.
 
 \begin{pitfallbox}{Watch out}
-$\int_a^b f(x)\,dx$ is the area between the graph and the axis when $f \ge 0$ on $[a, b]\mathclose{\text{.}}$ Where $f$ is negative, the integral subtracts area: it is a net area, which can be 0, or negative, even when the region is large. To find the total area, split $[a, b]$ where $f$ changes sign and add up the sizes of the pieces: for $x^2 - 2x$ on $[0, 3]$ the total area is $\tfrac43 + \tfrac43 = \tfrac83\mathclose{\text{,}}$ not 0.
+$\int_a^b f(x)\,dx$ is the area between the graph and the axis when $f \ge 0$ on $[a,\allowbreak b]\mathclose{\text{.}}$ Where $f$ is negative, the integral subtracts area: it is a net area, which can be 0, or negative, even when the region is large. To find the total area, split $[a,\allowbreak b]$ where $f$ changes sign and add up the sizes of the pieces: for $x^2 - 2x$ on $[0,\allowbreak 3]$ the total area is $\tfrac43 + \tfrac43 = \tfrac83\mathclose{\text{,}}$ not 0.
 \end{pitfallbox}
 
 \section{Properties of the integral}\label{m09:properties}
@@ -678,10 +678,10 @@ $\int_a^b f(x)\,dx$ is the area between the graph and the axis when $f \ge 0$ on
 Riemann sums obey the rules for sums of Section 9.2. Letting the partitions shrink turns those rules into rules for integrals. First, two conventions make the rules work for every order of the limits of integration.
 
 \begin{definitionbox}{Definition 9.5\enspace\textperiodcentered\enspace Reversed and equal limits}
-For $a < b$ and $f$ integrable on $[a, b]\mathclose{\text{,}}$
+For $a < b$ and $f$ integrable on $[a,\allowbreak b]\mathclose{\text{,}}$
 
 \[
-\int_b^a f(x)\,dx = -\int_a^b f(x)\,dx.
+\fitmath{\int_b^a f(x)\,dx = -\int_a^b f(x)\,dx.}
 \]
 
 For every number $c$ at which $f$ is defined, $\displaystyle\int_c^c f(x)\,dx = 0\mathclose{\text{.}}$
@@ -690,10 +690,10 @@ For every number $c$ at which $f$ is defined, $\displaystyle\int_c^c f(x)\,dx = 
 Going from $b$ back to $a\mathclose{\text{,}}$ the widths $\Delta x = \tfrac{a - b}{n}$ are negative, so every Riemann sum changes sign: that makes the first convention the natural one. The second says that a single point has no area.
 
 \begin{theorembox}{Theorem 9.5\enspace\textperiodcentered\enspace Linearity}
-If $f$ and $g$ are integrable on $[a, b]$ and $c$ is a constant, then $f + g\mathclose{\text{,}}$ $f - g$ and $cf$ are integrable on $[a, b]\mathclose{\text{,}}$ and
+If $f$ and $g$ are integrable on $[a,\allowbreak b]$ and $c$ is a constant, then $f + g\mathclose{\text{,}}$ $f - g$ and $cf$ are integrable on $[a,\allowbreak b]\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} \int_a^b \big(f(x) + g(x)\big)\,dx &= \int_a^b f(x)\,dx \\[5pt] &\quad + \int_a^b g(x)\,dx, \\[5pt] \int_a^b c\,f(x)\,dx &= c\int_a^b f(x)\,dx, \end{aligned}
+\fitmath{\begin{aligned} \int_a^b \big(f(x) + g(x)\big)\,dx &= \int_a^b f(x)\,dx \\[5pt] &\quad + \int_a^b g(x)\,dx, \\[5pt] \int_a^b c\,f(x)\,dx &= c\int_a^b f(x)\,dx, \end{aligned}}
 \]
 
 and the same holds with $f - g$ in place of $f + g\mathclose{\text{.}}$ For a constant function, $\displaystyle\int_a^b c\,dx = c(b - a)\mathclose{\text{.}}$
@@ -709,15 +709,15 @@ These are the arguments that proved the limit laws in Module 2. Additivity over 
 Let $f$ be continuous, or bounded with finitely many discontinuities, on an interval that contains $a\mathclose{\text{,}}$ $b$ and $c\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} &\int_a^b f(x)\,dx + \int_b^c f(x)\,dx \\[5pt] &\quad= \int_a^c f(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_a^b f(x)\,dx + \int_b^c f(x)\,dx \\[5pt] &\quad= \int_a^c f(x)\,dx. \end{aligned}}
 \]
 \end{theorembox}
 
 \begin{proof}
-By Theorem 9.3, $f$ is integrable on every closed interval with ends among $a\mathclose{\text{,}}$ $b$ and $c\mathclose{\text{.}}$ Suppose first that $a < b < c\mathclose{\text{,}}$ and let $\varepsilon > 0\mathclose{\text{.}}$ Definition 9.4 gives a $\delta$ for each of the intervals $[a, b]\mathclose{\text{,}}$ $[b, c]$ and $[a, c]\mathclose{\text{;}}$ let $\delta$ be the smallest of the three. Then, for partitions of norm less than $\delta\mathclose{\text{,}}$ the Riemann sums for each of the three intervals are within $\varepsilon$ of its integral. Take a partition of $[a, b]$ and one of $[b, c]\mathclose{\text{,}}$ both of norm less than $\delta\mathclose{\text{,}}$ with any sample points, and let $S_1$ and $S_2$ be their Riemann sums. Together the two partitions form a partition of $[a, c]\mathclose{\text{,}}$ also of norm less than $\delta\mathclose{\text{,}}$ and its Riemann sum is $S_1 + S_2\mathclose{\text{.}}$ So
+By Theorem 9.3, $f$ is integrable on every closed interval with ends among $a\mathclose{\text{,}}$ $b$ and $c\mathclose{\text{.}}$ Suppose first that $a < b < c\mathclose{\text{,}}$ and let $\varepsilon > 0\mathclose{\text{.}}$ Definition 9.4 gives a $\delta$ for each of the intervals $[a,\allowbreak b]\mathclose{\text{,}}$ $[b,\allowbreak c]$ and $[a,\allowbreak c]\mathclose{\text{;}}$ let $\delta$ be the smallest of the three. Then, for partitions of norm less than $\delta\mathclose{\text{,}}$ the Riemann sums for each of the three intervals are within $\varepsilon$ of its integral. Take a partition of $[a,\allowbreak b]$ and one of $[b,\allowbreak c]\mathclose{\text{,}}$ both of norm less than $\delta\mathclose{\text{,}}$ with any sample points, and let $S_1$ and $S_2$ be their Riemann sums. Together the two partitions form a partition of $[a,\allowbreak c]\mathclose{\text{,}}$ also of norm less than $\delta\mathclose{\text{,}}$ and its Riemann sum is $S_1 + S_2\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\Big|\int_a^c f - \int_a^b f - \int_b^c f\Big| \\[5pt] &\quad\le \Big|\int_a^c f - (S_1 + S_2)\Big| \\[5pt] &\qquad + \Big|S_1 - \int_a^b f\Big| + \Big|S_2 - \int_b^c f\Big| \\[5pt] &\quad< 3\varepsilon. \end{aligned}
+\fitmath{\begin{aligned} &\Big|\int_a^c f - \int_a^b f - \int_b^c f\Big| \\[5pt] &\quad\le \Big|\int_a^c f - (S_1 + S_2)\Big| \\[5pt] &\qquad + \Big|S_1 - \int_a^b f\Big| + \Big|S_2 - \int_b^c f\Big| \\[5pt] &\quad< 3\varepsilon. \end{aligned}}
 \]
 
 The left side is a fixed number, less than $3\varepsilon$ for every $\varepsilon > 0\mathclose{\text{,}}$ so it is 0. Every other order of $a\mathclose{\text{,}}$ $b$ and $c$ follows from this case with Definition 9.5. For instance, if $a < c < b\mathclose{\text{,}}$ the case already proved gives $\int_a^c f + \int_c^b f = \int_a^b f\mathclose{\text{,}}$ so $\int_a^c f = \int_a^b f - \int_c^b f = \int_a^b f + \int_b^c f\mathclose{\text{.}}$ If two of the three numbers are equal, the formula follows at once from Definition 9.5.
@@ -731,34 +731,34 @@ Find $\displaystyle\int_0^2 \big(x^2 - 2x\big)\,dx$ and $\displaystyle\int_2^3 \
 By linearity,
 
 \[
-\begin{aligned} \int_0^2 \big(x^2 - 2x\big)\,dx &= \int_0^2 x^2\,dx \\[5pt] &\quad - 2\int_0^2 x\,dx. \end{aligned}
+\fitmath{\begin{aligned} \int_0^2 \big(x^2 - 2x\big)\,dx &= \int_0^2 x^2\,dx \\[5pt] &\quad - 2\int_0^2 x\,dx. \end{aligned}}
 \]
 
-The first integral is $\tfrac{2^3}{3} = \tfrac83$ (Section 9.4). The second is the area of a triangle: the graph of $y = x$ from 0 to 2 runs from $(0, 0)$ to $(2, 2)\mathclose{\text{,}}$ so $\int_0^2 x\,dx = \tfrac12 \cdot 2 \cdot 2 = 2\mathclose{\text{.}}$ So
+The first integral is $\tfrac{2^3}{3} = \tfrac83$ (Section 9.4). The second is the area of a triangle: the graph of $y = x$ from 0 to 2 runs from $(0,\allowbreak 0)$ to $(2,\allowbreak 2)\mathclose{\text{,}}$ so $\int_0^2 x\,dx = \tfrac12 \cdot 2 \cdot 2 = 2\mathclose{\text{.}}$ So
 
 \[
-\int_0^2 \big(x^2 - 2x\big)\,dx = \frac83 - 4 = -\frac43.
+\fitmath{\int_0^2 \big(x^2 - 2x\big)\,dx = \frac83 - 4 = -\frac43.}
 \]
 
-By additivity, the integrals over $[0, 2]$ and $[2, 3]$ add up to the integral over $[0, 3]\mathclose{\text{,}}$ which is 0 by Example 9.7, so
+By additivity, the integrals over $[0,\allowbreak 2]$ and $[2,\allowbreak 3]$ add up to the integral over $[0,\allowbreak 3]\mathclose{\text{,}}$ which is 0 by Example 9.7, so
 
 \[
-\int_2^3 \big(x^2 - 2x\big)\,dx = 0 - \Big(-\frac43\Big) = \frac43.
+\fitmath{\int_2^3 \big(x^2 - 2x\big)\,dx = 0 - \Big(-\frac43\Big) = \frac43.}
 \]
 
 The region below the axis has area $\tfrac43$ and the region above has area $\tfrac43\mathclose{\text{:}}$ the total area is $\tfrac83\mathclose{\text{,}}$ while the integral from 0 to 3 is 0 (Figure 9.3).
 \end{examplebox}
 
 \begin{theorembox}{Theorem 9.7\enspace\textperiodcentered\enspace Comparison}
-Let $f$ and $g$ be integrable on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{.}}$
+Let $f$ and $g$ be integrable on $[a,\allowbreak b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) If $f(x) \ge 0$ for every $x$ in $[a, b]\mathclose{\text{,}}$ then $\displaystyle\int_a^b f(x)\,dx \ge 0\mathclose{\text{.}}$
-\item (b) If $f(x) \le g(x)$ for every $x$ in $[a, b]\mathclose{\text{,}}$ then $\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx\mathclose{\text{.}}$
-\item (c) If $m \le f(x) \le M$ for every $x$ in $[a, b]\mathclose{\text{,}}$ then
+\item (a) If $f(x) \ge 0$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{,}}$ then $\displaystyle\int_a^b f(x)\,dx \ge 0\mathclose{\text{.}}$
+\item (b) If $f(x) \le g(x)$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{,}}$ then $\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx\mathclose{\text{.}}$
+\item (c) If $m \le f(x) \le M$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{,}}$ then
 
 \[
-\begin{aligned} m(b - a) &\le \int_a^b f(x)\,dx \\[5pt] &\le M(b - a). \end{aligned}
+\fitmath{\begin{aligned} m(b - a) &\le \int_a^b f(x)\,dx \\[5pt] &\le M(b - a). \end{aligned}}
 \]
 \end{itemize}
 \end{theorembox}
@@ -771,31 +771,31 @@ Let $f$ and $g$ be integrable on $[a, b]\mathclose{\text{,}}$ where $a < b\mathc
 \textbf{(c)} Apply (b) to the constant function $m$ and $f\mathclose{\text{,}}$ and to $f$ and the constant function $M\mathclose{\text{,}}$ and use $\int_a^b m\,dx = m(b - a)$ (Theorem 9.5).
 \end{proof}
 
-When $f \ge 0$ is continuous, take for $m$ and $M$ its smallest and largest values on $[a, b]\mathclose{\text{,}}$ which exist by the Extreme Value Theorem (Module 3). Then part (c) says that the area under the graph lies between the areas of two rectangles on $[a, b]\mathclose{\text{,}}$ one as high as the lowest point of the graph and one as high as the highest.
+When $f \ge 0$ is continuous, take for $m$ and $M$ its smallest and largest values on $[a,\allowbreak b]\mathclose{\text{,}}$ which exist by the Extreme Value Theorem (Module 3). Then part (c) says that the area under the graph lies between the areas of two rectangles on $[a,\allowbreak b]\mathclose{\text{,}}$ one as high as the lowest point of the graph and one as high as the highest.
 
 Part (b) also compares the net area with the total area of Section 9.4. Let $f$ be continuous, or bounded with finitely many discontinuities, so that $\abs{f}$ is too, and both are integrable. Since $-\abs{f(x)} \le f(x) \le \abs{f(x)}\mathclose{\text{,}}$ part (b) and linearity give $-\int_a^b \abs{f(x)}\,dx \le \int_a^b f(x)\,dx \le \int_a^b \abs{f(x)}\,dx\mathclose{\text{,}}$ that is,
 
 \[
-\Big|\int_a^b f(x)\,dx\Big| \le \int_a^b \abs{f(x)}\,dx.
+\fitmath{\Big|\int_a^b f(x)\,dx\Big| \le \int_a^b \abs{f(x)}\,dx.}
 \]
 
-In size, the net area is never more than the total area: for $x^2 - 2x$ on $[0, 3]\mathclose{\text{,}}$ 0 against $\tfrac83\mathclose{\text{.}}$
+In size, the net area is never more than the total area: for $x^2 - 2x$ on $[0,\allowbreak 3]\mathclose{\text{,}}$ 0 against $\tfrac83\mathclose{\text{.}}$
 
 \begin{examplebox}{Example 9.9\enspace\textperiodcentered\enspace Bounding an integral with no formula}
 Show that $\displaystyle\int_0^1 e^{-x^2}\,dx$ lies between 0.36 and 1, and then that it lies between 0.57 and 0.89.
 
-The integrand is continuous, so the integral exists (Theorem 9.3). The shortcut of Module 10 cannot evaluate it, because no formula built from the familiar functions has the derivative $e^{-x^2}$ (Module 11), but the comparison theorem bounds it. On $[0, 1]\mathclose{\text{,}}$ $x^2$ increases from 0 to 1, so $-x^2$ decreases from 0 to $-1\mathclose{\text{,}}$ and $e^{-x^2}$ decreases from $e^0 = 1$ to $e^{-1}\mathclose{\text{.}}$ So $e^{-1} \le e^{-x^2} \le 1$ on $[0, 1]\mathclose{\text{,}}$ and Theorem 9.7(c), with $b - a = 1\mathclose{\text{,}}$ gives
+The integrand is continuous, so the integral exists (Theorem 9.3). The shortcut of Module 10 cannot evaluate it, because no formula built from the familiar functions has the derivative $e^{-x^2}$ (Module 11), but the comparison theorem bounds it. On $[0,\allowbreak 1]\mathclose{\text{,}}$ $x^2$ increases from 0 to 1, so $-x^2$ decreases from 0 to $-1\mathclose{\text{,}}$ and $e^{-x^2}$ decreases from $e^0 = 1$ to $e^{-1}\mathclose{\text{.}}$ So $e^{-1} \le e^{-x^2} \le 1$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ and Theorem 9.7(c), with $b - a = 1\mathclose{\text{,}}$ gives
 
 \[
-e^{-1} \le \int_0^1 e^{-x^2}\,dx \le 1.
+\fitmath{e^{-1} \le \int_0^1 e^{-x^2}\,dx \le 1.}
 \]
 
 Since $e^{-1} \approx 0.3679\mathclose{\text{,}}$ the integral lies between 0.36 and 1.
 
-To do better, split $[0, 1]$ at $\tfrac12$ (additivity) and bound each half. On $\big[0, \tfrac12\big]\mathclose{\text{,}}$ $e^{-1/4} \le e^{-x^2} \le 1\mathclose{\text{;}}$ on $\big[\tfrac12, 1\big]\mathclose{\text{,}}$ $e^{-1} \le e^{-x^2} \le e^{-1/4}\mathclose{\text{.}}$ Each half has width $\tfrac12\mathclose{\text{,}}$ so
+To do better, split $[0,\allowbreak 1]$ at $\tfrac12$ (additivity) and bound each half. On $\big[0,\allowbreak \tfrac12\big]\mathclose{\text{,}}$ $e^{-1/4} \le e^{-x^2} \le 1\mathclose{\text{;}}$ on $\big[\tfrac12,\allowbreak 1\big]\mathclose{\text{,}}$ $e^{-1} \le e^{-x^2} \le e^{-1/4}\mathclose{\text{.}}$ Each half has width $\tfrac12\mathclose{\text{,}}$ so
 
 \[
-\frac{e^{-1/4} + e^{-1}}{2} \le \int_0^1 e^{-x^2}\,dx \le \frac{1 + e^{-1/4}}{2},
+\fitmath{\frac{e^{-1/4} + e^{-1}}{2} \le \int_0^1 e^{-x^2}\,dx \le \frac{1 + e^{-1/4}}{2},}
 \]
 
 where the bounds are about $0.5733$ and $0.8894\mathclose{\text{:}}$ the integral lies between 0.57 and 0.89. These two bounds are $R_2$ and $L_2\mathclose{\text{.}}$ The same argument works for any continuous decreasing $f$ and any $n\mathclose{\text{:}}$ on each subinterval, $f$ lies between its values at the right end and at the left end, so Theorem 9.7(c) bounds the integral over each subinterval, and adding the $n$ results (additivity) gives $R_n \le \int_a^b f(x)\,dx \le L_n\mathclose{\text{.}}$ For a continuous increasing $f\mathclose{\text{,}}$ $L_n \le \int_a^b f(x)\,dx \le R_n\mathclose{\text{.}}$ The gap between the bounds, $\abs{L_n - R_n} = \Delta x\,\abs{f(a) - f(b)}\mathclose{\text{,}}$ shrinks as $n$ grows.
@@ -854,21 +854,21 @@ Evaluate:
 \item (d) $\displaystyle\int_0^3 (x - 1)\,dx$
 \end{itemize}
 
-\textbf{(a)} The graph is a line, above the axis on $[0, 3]\mathclose{\text{,}}$ and the region under it is a trapezoid with parallel sides $f(0) = 1$ and $f(3) = 7\mathclose{\text{,}}$ a distance 3 apart. The integral is $\tfrac{(1 + 7) \cdot 3}{2} = 12\mathclose{\text{.}}$
+\textbf{(a)} The graph is a line, above the axis on $[0,\allowbreak 3]\mathclose{\text{,}}$ and the region under it is a trapezoid with parallel sides $f(0) = 1$ and $f(3) = 7\mathclose{\text{,}}$ a distance 3 apart. The integral is $\tfrac{(1 + 7) \cdot 3}{2} = 12\mathclose{\text{.}}$
 
-\textbf{(b)} The graph of $\abs{x}$ is a V. The region consists of two triangles: one over $[-1, 0]$ with base 1 and height 1, of area $\tfrac12\mathclose{\text{,}}$ and one over $[0, 2]$ with base 2 and height 2, of area 2. The integral is $\tfrac12 + 2 = \tfrac52\mathclose{\text{.}}$
+\textbf{(b)} The graph of $\abs{x}$ is a V. The region consists of two triangles: one over $[-1,\allowbreak 0]$ with base 1 and height 1, of area $\tfrac12\mathclose{\text{,}}$ and one over $[0,\allowbreak 2]$ with base 2 and height 2, of area 2. The integral is $\tfrac12 + 2 = \tfrac52\mathclose{\text{.}}$
 
-\textbf{(c)} Complete the square: $4x - x^2 = 4 - (x - 2)^2\mathclose{\text{.}}$ So $y = \sqrt{4x - x^2}$ means that $y \ge 0$ and $(x - 2)^2 + y^2 = 4\mathclose{\text{:}}$ the graph is the upper half of the circle of radius 2 centred at $(2, 0)\mathclose{\text{,}}$ which runs from $x = 0$ to $x = 4\mathclose{\text{.}}$ The region is a half disc, of area $\tfrac12\pi \cdot 2^2 = 2\pi$ (Figure 9.4, left).
+\textbf{(c)} Complete the square: $4x - x^2 = 4 - (x - 2)^2\mathclose{\text{.}}$ So $y = \sqrt{4x - x^2}$ means that $y \ge 0$ and $(x - 2)^2 + y^2 = 4\mathclose{\text{:}}$ the graph is the upper half of the circle of radius 2 centred at $(2,\allowbreak 0)\mathclose{\text{,}}$ which runs from $x = 0$ to $x = 4\mathclose{\text{.}}$ The region is a half disc, of area $\tfrac12\pi \cdot 2^2 = 2\pi$ (Figure 9.4, left).
 
-\textbf{(d)} The line $y = x - 1$ is below the axis on $[0, 1]\mathclose{\text{,}}$ forming a triangle of area $\tfrac12\mathclose{\text{,}}$ and above it on $[1, 3]\mathclose{\text{,}}$ forming a triangle with base 2 and height 2, of area 2. The integral is the signed area $2 - \tfrac12 = \tfrac32\mathclose{\text{.}}$
+\textbf{(d)} The line $y = x - 1$ is below the axis on $[0,\allowbreak 1]\mathclose{\text{,}}$ forming a triangle of area $\tfrac12\mathclose{\text{,}}$ and above it on $[1,\allowbreak 3]\mathclose{\text{,}}$ forming a triangle with base 2 and height 2, of area 2. The integral is the signed area $2 - \tfrac12 = \tfrac32\mathclose{\text{.}}$
 \end{examplebox}
 
 \subsection*{Symmetry}\label{m09:symmetry}
 
-Recall from \hyperref[m01:polynomials]{Section 1.4} that $f$ is \textbf{even} if $f(-x) = f(x)\mathclose{\text{,}}$ and \textbf{odd} if $f(-x) = -f(x)\mathclose{\text{,}}$ for every $x$ in its domain. For example, $x^2\mathclose{\text{,}}$ $\cos x$ and $\abs{x}$ are even, and $x^3\mathclose{\text{,}}$ $\sin x$ and $\tfrac1x$ are odd. Over an interval $[-a, a]\mathclose{\text{,}}$ symmetric about 0, the graph of an even function has two halves that are mirror images, and the graph of an odd function has two halves that are mirror images turned upside down (Figure 9.4).
+Recall from \hyperref[m01:polynomials]{Section 1.4} that $f$ is \textbf{even} if $f(-x) = f(x)\mathclose{\text{,}}$ and \textbf{odd} if $f(-x) = -f(x)\mathclose{\text{,}}$ for every $x$ in its domain. For example, $x^2\mathclose{\text{,}}$ $\cos x$ and $\abs{x}$ are even, and $x^3\mathclose{\text{,}}$ $\sin x$ and $\tfrac1x$ are odd. Over an interval $[-a,\allowbreak a]\mathclose{\text{,}}$ symmetric about 0, the graph of an even function has two halves that are mirror images, and the graph of an odd function has two halves that are mirror images turned upside down (Figure 9.4).
 
 \begin{theorembox}{Theorem 9.8\enspace\textperiodcentered\enspace Integrals of even and odd functions}
-Let $a > 0\mathclose{\text{,}}$ and let $f$ be continuous, or bounded with finitely many discontinuities, on $[-a, a]\mathclose{\text{.}}$
+Let $a > 0\mathclose{\text{,}}$ and let $f$ be continuous, or bounded with finitely many discontinuities, on $[-a,\allowbreak a]\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) If $f$ is even, then $\displaystyle\int_{-a}^{a} f(x)\,dx = 2\int_0^a f(x)\,dx\mathclose{\text{.}}$
@@ -877,19 +877,19 @@ Let $a > 0\mathclose{\text{,}}$ and let $f$ be continuous, or bounded with finit
 \end{theorembox}
 
 \begin{proof}
-By additivity, $\int_{-a}^{a} f = \int_{-a}^{0} f + \int_0^a f\mathclose{\text{,}}$ and both integrals exist by Theorem 9.3. Compare the two pieces through their Riemann sums. Take a partition $0 = x_0 < x_1 < \dots < x_n = a$ of $[0, a]$ with sample points $x_i^*\mathclose{\text{.}}$ Its mirror image, $-a = -x_n < \dots < -x_1 < -x_0 = 0\mathclose{\text{,}}$ is a partition of $[-a, 0]$ with the same widths, and so the same norm; take the points $-x_i^*$ as its sample points. Its Riemann sum is
+By additivity, $\int_{-a}^{a} f = \int_{-a}^{0} f + \int_0^a f\mathclose{\text{,}}$ and both integrals exist by Theorem 9.3. Compare the two pieces through their Riemann sums. Take a partition $0 = x_0 < x_1 < \dots < x_n = a$ of $[0,\allowbreak a]$ with sample points $x_i^*\mathclose{\text{.}}$ Its mirror image, $-a = -x_n < \dots < -x_1 < -x_0 = 0\mathclose{\text{,}}$ is a partition of $[-a,\allowbreak 0]$ with the same widths, and so the same norm; take the points $-x_i^*$ as its sample points. Its Riemann sum is
 
 \[
-\sum_{i=1}^{n} f(-x_i^*)\,\Delta x_i.
+\fitmath{\sum_{i=1}^{n} f(-x_i^*)\,\Delta x_i.}
 \]
 
-If $f$ is even, this equals $\sum f(x_i^*)\,\Delta x_i\mathclose{\text{,}}$ the Riemann sum of the partition of $[0, a]\mathclose{\text{;}}$ if $f$ is odd, it equals $-\sum f(x_i^*)\,\Delta x_i\mathclose{\text{.}}$ As the norm shrinks to 0, the sum for $[-a, 0]$ approaches $\int_{-a}^{0} f$ and the sum for $[0, a]$ approaches $\int_0^a f$ (Definition 9.4). So $\int_{-a}^{0} f = \int_0^a f$ if $f$ is even, and $\int_{-a}^{0} f = -\int_0^a f$ if $f$ is odd. Adding $\int_0^a f$ gives (a) and (b).
+If $f$ is even, this equals $\sum f(x_i^*)\,\Delta x_i\mathclose{\text{,}}$ the Riemann sum of the partition of $[0,\allowbreak a]\mathclose{\text{;}}$ if $f$ is odd, it equals $-\sum f(x_i^*)\,\Delta x_i\mathclose{\text{.}}$ As the norm shrinks to 0, the sum for $[-a,\allowbreak 0]$ approaches $\int_{-a}^{0} f$ and the sum for $[0,\allowbreak a]$ approaches $\int_0^a f$ (Definition 9.4). So $\int_{-a}^{0} f = \int_0^a f$ if $f$ is even, and $\int_{-a}^{0} f = -\int_0^a f$ if $f$ is odd. Adding $\int_0^a f$ gives (a) and (b).
 \end{proof}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-09-4.pdf}
-\captionof{figure}{Left: $\int_0^4 \sqrt{4x - x^2}\,dx$ is the area of a half disc of radius 2, that is, $2\pi$ (Example 9.10). Centre: the odd function $x^3 - 3x$ on $[-2, 2]\mathclose{\text{;}}$ each region has a mirror image on the other side of the origin with the opposite sign, so the integral is 0. Right: an even function; its two halves have the same area $A\mathclose{\text{,}}$ so its integral over $[-a, a]$ is twice its integral over $[0, a]\mathclose{\text{.}}$}\label{m09:fig-09-4}
+\captionof{figure}{Left: $\int_0^4 \sqrt{4x - x^2}\,dx$ is the area of a half disc of radius 2, that is, $2\pi$ (Example 9.10). Centre: the odd function $x^3 - 3x$ on $[-2,\allowbreak 2]\mathclose{\text{;}}$ each region has a mirror image on the other side of the origin with the opposite sign, so the integral is 0. Right: an even function; its two halves have the same area $A\mathclose{\text{,}}$ so its integral over $[-a,\allowbreak a]$ is twice its integral over $[0,\allowbreak a]\mathclose{\text{.}}$}\label{m09:fig-09-4}
 \end{figurebox}
 
 \begin{examplebox}{Example 9.11\enspace\textperiodcentered\enspace Using symmetry}
@@ -907,7 +907,7 @@ Evaluate:
 \textbf{(b)} Split the integrand into an even part and an odd part, by linearity:
 
 \[
-\begin{aligned} &\int_{-1}^{1} \big(3x^2 + 5x^3 - 2\big)\,dx \\[5pt] &\quad= \int_{-1}^{1} \big(3x^2 - 2\big)\,dx + 5\int_{-1}^{1} x^3\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_{-1}^{1} \big(3x^2 + 5x^3 - 2\big)\,dx \\[5pt] &\quad= \int_{-1}^{1} \big(3x^2 - 2\big)\,dx + 5\int_{-1}^{1} x^3\,dx. \end{aligned}}
 \]
 
 The second integral is 0, since $x^3$ is odd. The first integrand is even, so the first integral is $2\int_0^1 \big(3x^2 - 2\big)\,dx = 2\big(3 \cdot \tfrac13 - 2 \cdot 1\big) = 2(1 - 2) = -2\mathclose{\text{.}}$ The integral is $-2\mathclose{\text{.}}$
@@ -918,85 +918,85 @@ The second integral is 0, since $x^3$ is odd. The first integrand is even, so th
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Symmetry needs an interval symmetric about 0: $\int_0^1 x^3\,dx$ is not 0 but $\tfrac14$ (Exercise 9.5), because on $[0, 1]$ the odd function $x^3$ is positive. And an integral of 0 over $[-a, a]$ does not make a function odd: $\int_{-1}^{1} \big(x^2 - \tfrac13\big)\,dx = \tfrac23 - \tfrac23 = 0\mathclose{\text{,}}$ but $x^2 - \tfrac13$ is even.
+Symmetry needs an interval symmetric about 0: $\int_0^1 x^3\,dx$ is not 0 but $\tfrac14$ (Exercise 9.5), because on $[0,\allowbreak 1]$ the odd function $x^3$ is positive. And an integral of 0 over $[-a,\allowbreak a]$ does not make a function odd: $\int_{-1}^{1} \big(x^2 - \tfrac13\big)\,dx = \tfrac23 - \tfrac23 = 0\mathclose{\text{,}}$ but $x^2 - \tfrac13$ is even.
 \end{pitfallbox}
 
 \section{The average value of a function}\label{m09:average}
 
-The average of $n$ numbers $y_1, \dots, y_n$ is $\tfrac{y_1 + \dots + y_n}{n}\mathclose{\text{.}}$ But what is the average temperature over a day, when the temperature takes infinitely many values? Sample it. Take the right ends $x_1, \dots, x_n$ of the $n$ equal subintervals of $[a, b]$ and average the values of $f$ there. Multiplying and dividing by $b - a\mathclose{\text{,}}$ and using $\Delta x = \tfrac{b - a}{n}\mathclose{\text{,}}$
+The average of $n$ numbers $y_1,\allowbreak \dots,\allowbreak y_n$ is $\tfrac{y_1 + \dots + y_n}{n}\mathclose{\text{.}}$ But what is the average temperature over a day, when the temperature takes infinitely many values? Sample it. Take the right ends $x_1,\allowbreak \dots,\allowbreak x_n$ of the $n$ equal subintervals of $[a,\allowbreak b]$ and average the values of $f$ there. Multiplying and dividing by $b - a\mathclose{\text{,}}$ and using $\Delta x = \tfrac{b - a}{n}\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\frac{f(x_1) + \dots + f(x_n)}{n} \\[5pt] &\quad= \frac{1}{b - a}\sum_{i=1}^{n} f(x_i)\,\frac{b - a}{n} = \frac{R_n}{b - a}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{f(x_1) + \dots + f(x_n)}{n} \\[5pt] &\quad= \frac{1}{b - a}\sum_{i=1}^{n} f(x_i)\,\frac{b - a}{n} = \frac{R_n}{b - a}. \end{aligned}}
 \]
 
 As $n$ grows, these sample averages approach $\tfrac{1}{b - a}\int_a^b f(x)\,dx\mathclose{\text{,}}$ by Theorem 9.4.
 
 \begin{definitionbox}{Definition 9.6\enspace\textperiodcentered\enspace Average value}
-The \textbf{average value} of a function $f$ integrable on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{,}}$ is
+The \textbf{average value} of a function $f$ integrable on $[a,\allowbreak b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{,}}$ is
 
 \[
-f_{\text{avg}} = \frac{1}{b - a}\int_a^b f(x)\,dx,
+\fitmath{f_{\text{avg}} = \frac{1}{b - a}\int_a^b f(x)\,dx,}
 \]
 
 read “f average”.
 \end{definitionbox}
 
-Rearranged, $f_{\text{avg}}(b - a) = \int_a^b f(x)\,dx\mathclose{\text{:}}$ when $f \ge 0\mathclose{\text{,}}$ the rectangle of height $f_{\text{avg}}$ on $[a, b]$ has the same area as the region under the graph (Figure 9.5). For example, the average value of $x^2$ on $[0, 1]$ is $\tfrac13\mathclose{\text{,}}$ and on $[0, 2]$ it is $\tfrac12 \cdot \tfrac83 = \tfrac43\mathclose{\text{.}}$
+Rearranged, $f_{\text{avg}}(b - a) = \int_a^b f(x)\,dx\mathclose{\text{:}}$ when $f \ge 0\mathclose{\text{,}}$ the rectangle of height $f_{\text{avg}}$ on $[a,\allowbreak b]$ has the same area as the region under the graph (Figure 9.5). For example, the average value of $x^2$ on $[0,\allowbreak 1]$ is $\tfrac13\mathclose{\text{,}}$ and on $[0,\allowbreak 2]$ it is $\tfrac12 \cdot \tfrac83 = \tfrac43\mathclose{\text{.}}$
 
 \begin{examplebox}{Example 9.12\enspace\textperiodcentered\enspace The average velocity of a falling ball}
-Find the average value of the velocity $v(t) = 9.8t$ of the falling ball over $[0, 3]$ and over $[1, 3]\mathclose{\text{,}}$ and compare with Module 1.
+Find the average value of the velocity $v(t) = 9.8t$ of the falling ball over $[0,\allowbreak 3]$ and over $[1,\allowbreak 3]\mathclose{\text{,}}$ and compare with Module 1.
 
-On $[0, 3]$ the region under the graph of $v$ is a triangle with base 3 and height $v(3) = 29.4\mathclose{\text{,}}$ of area $\tfrac12 \cdot 3 \cdot 29.4 = 44.1\mathclose{\text{,}}$ so
+On $[0,\allowbreak 3]$ the region under the graph of $v$ is a triangle with base 3 and height $v(3) = 29.4\mathclose{\text{,}}$ of area $\tfrac12 \cdot 3 \cdot 29.4 = 44.1\mathclose{\text{,}}$ so
 
 \[
-v_{\text{avg}} = \frac13 \cdot 44.1 = 14.7 \text{ m/s}.
+\fitmath{v_{\text{avg}} = \frac13 \cdot 44.1 = 14.7 \text{ m/s}.}
 \]
 
-On $[1, 3]$ the region is a trapezoid with parallel sides $v(1) = 9.8$ and $v(3) = 29.4\mathclose{\text{,}}$ a distance 2 apart, of area $\tfrac{(9.8 + 29.4) \cdot 2}{2} = 39.2\mathclose{\text{,}}$ so $v_{\text{avg}} = \tfrac{39.2}{2} = 19.6$ m/s.
+On $[1,\allowbreak 3]$ the region is a trapezoid with parallel sides $v(1) = 9.8$ and $v(3) = 29.4\mathclose{\text{,}}$ a distance 2 apart, of area $\tfrac{(9.8 + 29.4) \cdot 2}{2} = 39.2\mathclose{\text{,}}$ so $v_{\text{avg}} = \tfrac{39.2}{2} = 19.6$ m/s.
 
 \hyperref[m01:rates]{Section 1.6} found that the ball falls $s(3) - s(1) = 39.2$ m between $t = 1$ and $t = 3\mathclose{\text{,}}$ an average speed of 19.6 m/s: the same number. The average value of the velocity over an interval is the average velocity, displacement divided by time, as it should be.
 \end{examplebox}
 
-The ball’s velocity takes the value 19.6 m/s at $t = 2\mathclose{\text{,}}$ in the middle of $[1, 3]\mathclose{\text{:}}$ the velocity reaches its average value. A continuous function always does.
+The ball’s velocity takes the value 19.6 m/s at $t = 2\mathclose{\text{,}}$ in the middle of $[1,\allowbreak 3]\mathclose{\text{:}}$ the velocity reaches its average value. A continuous function always does.
 
 \begin{theorembox}{Theorem 9.9\enspace\textperiodcentered\enspace The Mean Value Theorem for integrals}
-If $f$ is continuous on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{,}}$ then there is a number $c$ in $[a, b]$ such that
+If $f$ is continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{,}}$ then there is a number $c$ in $[a,\allowbreak b]$ such that
 
 \[
-f(c) = \frac{1}{b - a}\int_a^b f(x)\,dx,
+\fitmath{f(c) = \frac{1}{b - a}\int_a^b f(x)\,dx,}
 \]
 
 that is, $\int_a^b f(x)\,dx = f(c)(b - a)\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-Since $f$ is continuous, it is integrable (Theorem 9.3), and by the Extreme Value Theorem (Module 3) it has a minimum value $m = f(d)$ and a maximum value $M = f(e)$ on $[a, b]\mathclose{\text{,}}$ for some numbers $d$ and $e$ in $[a, b]\mathclose{\text{.}}$ Since $m \le f(x) \le M$ on $[a, b]\mathclose{\text{,}}$ the comparison theorem gives $m(b - a) \le \int_a^b f(x)\,dx \le M(b - a)\mathclose{\text{,}}$ and dividing by $b - a > 0\mathclose{\text{,}}$
+Since $f$ is continuous, it is integrable (Theorem 9.3), and by the Extreme Value Theorem (Module 3) it has a minimum value $m = f(d)$ and a maximum value $M = f(e)$ on $[a,\allowbreak b]\mathclose{\text{,}}$ for some numbers $d$ and $e$ in $[a,\allowbreak b]\mathclose{\text{.}}$ Since $m \le f(x) \le M$ on $[a,\allowbreak b]\mathclose{\text{,}}$ the comparison theorem gives $m(b - a) \le \int_a^b f(x)\,dx \le M(b - a)\mathclose{\text{,}}$ and dividing by $b - a > 0\mathclose{\text{,}}$
 
 \[
-m \le f_{\text{avg}} \le M.
+\fitmath{m \le f_{\text{avg}} \le M.}
 \]
 
-If $f_{\text{avg}} = m\mathclose{\text{,}}$ take $c = d\mathclose{\text{;}}$ if $f_{\text{avg}} = M\mathclose{\text{,}}$ take $c = e\mathclose{\text{.}}$ Otherwise $f_{\text{avg}}$ lies strictly between $f(d)$ and $f(e)\mathclose{\text{,}}$ and $f$ is continuous on the closed interval with ends $d$ and $e\mathclose{\text{,}}$ so the Intermediate Value Theorem (Module 3) gives a number $c$ strictly between $d$ and $e\mathclose{\text{,}}$ and so in $[a, b]\mathclose{\text{,}}$ with $f(c) = f_{\text{avg}}\mathclose{\text{.}}$
+If $f_{\text{avg}} = m\mathclose{\text{,}}$ take $c = d\mathclose{\text{;}}$ if $f_{\text{avg}} = M\mathclose{\text{,}}$ take $c = e\mathclose{\text{.}}$ Otherwise $f_{\text{avg}}$ lies strictly between $f(d)$ and $f(e)\mathclose{\text{,}}$ and $f$ is continuous on the closed interval with ends $d$ and $e\mathclose{\text{,}}$ so the Intermediate Value Theorem (Module 3) gives a number $c$ strictly between $d$ and $e\mathclose{\text{,}}$ and so in $[a,\allowbreak b]\mathclose{\text{,}}$ with $f(c) = f_{\text{avg}}\mathclose{\text{.}}$
 \end{proof}
 
-Continuity is needed, for both theorems of Module 3 that the proof uses. Without it the conclusion can fail: the function equal to 0 on $[0, 1)$ and to 1 on $[1, 2]$ is integrable, with one jump, and its integral over $[0, 2]$ is the area of a square of side 1. So its average value on $[0, 2]$ is $\tfrac12\mathclose{\text{,}}$ a value it never takes.
+Continuity is needed, for both theorems of Module 3 that the proof uses. Without it the conclusion can fail: the function equal to 0 on $[0,\allowbreak 1)$ and to 1 on $[1,\allowbreak 2]$ is integrable, with one jump, and its integral over $[0,\allowbreak 2]$ is the area of a square of side 1. So its average value on $[0,\allowbreak 2]$ is $\tfrac12\mathclose{\text{,}}$ a value it never takes.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-09-5.pdf}
-\captionof{figure}{The average value of $f(x) = x^2$ on $[-2, 2]$ is $\tfrac43$ (Example 9.13). The dashed rectangle of height $\tfrac43$ on $[-2, 2]$ has the same area, $\tfrac{16}{3}\mathclose{\text{,}}$ as the shaded region under the graph: the parts of the region that rise above the rectangle have the same area as the parts of the rectangle that the region leaves empty. The graph reaches the height $\tfrac43$ at two points, $c = \pm\tfrac{2}{\sqrt3}\mathclose{\text{.}}$}\label{m09:fig-09-5}
+\captionof{figure}{The average value of $f(x) = x^2$ on $[-2,\allowbreak 2]$ is $\tfrac43$ (Example 9.13). The dashed rectangle of height $\tfrac43$ on $[-2,\allowbreak 2]$ has the same area, $\tfrac{16}{3}\mathclose{\text{,}}$ as the shaded region under the graph: the parts of the region that rise above the rectangle have the same area as the parts of the rectangle that the region leaves empty. The graph reaches the height $\tfrac43$ at two points, $c = \pm\tfrac{2}{\sqrt3}\mathclose{\text{.}}$}\label{m09:fig-09-5}
 \end{figurebox}
 
 \begin{examplebox}{Example 9.13\enspace\textperiodcentered\enspace Where the average is reached}
-Find the average value of $f(x) = x^2$ on $[-2, 2]\mathclose{\text{,}}$ and every number $c$ in $[-2, 2]$ with $f(c) = f_{\text{avg}}\mathclose{\text{.}}$ Then do the same on $[0, 1]\mathclose{\text{.}}$
+Find the average value of $f(x) = x^2$ on $[-2,\allowbreak 2]\mathclose{\text{,}}$ and every number $c$ in $[-2,\allowbreak 2]$ with $f(c) = f_{\text{avg}}\mathclose{\text{.}}$ Then do the same on $[0,\allowbreak 1]\mathclose{\text{.}}$
 
-The function $x^2$ is even, so by Theorem 9.8 and Section 9.4, $\int_{-2}^{2} x^2\,dx = 2\int_0^2 x^2\,dx = 2 \cdot \tfrac83 = \tfrac{16}{3}\mathclose{\text{.}}$ The interval has length 4, so $f_{\text{avg}} = \tfrac14 \cdot \tfrac{16}{3} = \tfrac43\mathclose{\text{.}}$ Solving $c^2 = \tfrac43$ gives $c = \pm\tfrac{2}{\sqrt3} \approx \pm1.155\mathclose{\text{,}}$ and both are in $[-2, 2]\mathclose{\text{.}}$ The theorem promises at least one $c\mathclose{\text{;}}$ here there are two.
+The function $x^2$ is even, so by Theorem 9.8 and Section 9.4, $\int_{-2}^{2} x^2\,dx = 2\int_0^2 x^2\,dx = 2 \cdot \tfrac83 = \tfrac{16}{3}\mathclose{\text{.}}$ The interval has length 4, so $f_{\text{avg}} = \tfrac14 \cdot \tfrac{16}{3} = \tfrac43\mathclose{\text{.}}$ Solving $c^2 = \tfrac43$ gives $c = \pm\tfrac{2}{\sqrt3} \approx \pm1.155\mathclose{\text{,}}$ and both are in $[-2,\allowbreak 2]\mathclose{\text{.}}$ The theorem promises at least one $c\mathclose{\text{;}}$ here there are two.
 
-On $[0, 1]\mathclose{\text{,}}$ $f_{\text{avg}} = \int_0^1 x^2\,dx = \tfrac13\mathclose{\text{,}}$ and $c^2 = \tfrac13$ with $c$ in $[0, 1]$ gives $c = \tfrac{1}{\sqrt3} \approx 0.577\mathclose{\text{.}}$ Notice that $c$ is not the midpoint $\tfrac12$ of the interval: the average value of $x^2$ on $[0, 1]$ is not its value at the midpoint, which is $\tfrac14\mathclose{\text{.}}$
+On $[0,\allowbreak 1]\mathclose{\text{,}}$ $f_{\text{avg}} = \int_0^1 x^2\,dx = \tfrac13\mathclose{\text{,}}$ and $c^2 = \tfrac13$ with $c$ in $[0,\allowbreak 1]$ gives $c = \tfrac{1}{\sqrt3} \approx 0.577\mathclose{\text{.}}$ Notice that $c$ is not the midpoint $\tfrac12$ of the interval: the average value of $x^2$ on $[0,\allowbreak 1]$ is not its value at the midpoint, which is $\tfrac14\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-The average value of $f$ is not the average of its values at the ends of the interval. For $x^2$ on $[0, 1]\mathclose{\text{,}}$ $\tfrac{f(0) + f(1)}{2} = \tfrac12\mathclose{\text{,}}$ while $f_{\text{avg}} = \tfrac13\mathclose{\text{.}}$ The two agree for linear functions, such as the velocity $9.8t$ of Example 9.12, but not in general: the average value takes every value of $f$ into account.
+The average value of $f$ is not the average of its values at the ends of the interval. For $x^2$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ $\tfrac{f(0) + f(1)}{2} = \tfrac12\mathclose{\text{,}}$ while $f_{\text{avg}} = \tfrac13\mathclose{\text{.}}$ The two agree for linear functions, such as the velocity $9.8t$ of Example 9.12, but not in general: the average value takes every value of $f$ into account.
 \end{pitfallbox}
 
 \section{A faster way is coming}\label{m09:faster-way}
@@ -1020,10 +1020,10 @@ $9.8x$ & $4.9b^2$ & a triangle, Section 9.1 \\
 
 Treat each answer as a function of the upper limit $b\mathclose{\text{,}}$ and differentiate it with the \hyperref[m04:power-rule]{power rule} of Module 4: $\big(\tfrac{b^2}{2}\big)' = b\mathclose{\text{,}}$ $\big(\tfrac{b^3}{3}\big)' = b^2\mathclose{\text{,}}$ $\big(\tfrac{b^4}{4}\big)' = b^3$ and $\big(4.9b^2\big)' = 9.8b\mathclose{\text{.}}$ Each time the integrand comes back, with $b$ in place of $x\mathclose{\text{.}}$ For the falling ball this is no surprise: the area under the velocity graph up to time $b$ is the distance fallen, $s(b) = 4.9b^2\mathclose{\text{,}}$ and the derivative of the distance is the velocity.
 
-The pattern is the \textbf{Fundamental Theorem of Calculus}, the subject of Module 10: integration and differentiation undo each other, as the speedometer and odometer of \hyperref[m01:about]{Section 1.1} suggested. In its most used form it says that if $f$ is continuous on $[a, b]$ and $F$ is a function with $F' = f$ there, then
+The pattern is the \textbf{Fundamental Theorem of Calculus}, the subject of Module 10: integration and differentiation undo each other, as the speedometer and odometer of \hyperref[m01:about]{Section 1.1} suggested. In its most used form it says that if $f$ is continuous on $[a,\allowbreak b]$ and $F$ is a function with $F' = f$ there, then
 
 \[
-\int_a^b f(x)\,dx = F(b) - F(a).
+\fitmath{\int_a^b f(x)\,dx = F(b) - F(a).}
 \]
 
 With it, $\int_0^1 x^2\,dx = \tfrac{1^3}{3} - \tfrac{0^3}{3} = \tfrac13$ takes one line, with no sums and no limits. It also reaches integrals that this module could only estimate. Since $(\ln x)' = \tfrac1x$ for $x > 0$ (Module 6), $\int_1^2 \tfrac{dx}{x} = \ln 2 - \ln 1 = \ln 2 \approx 0.693147\mathclose{\text{,}}$ the number that the sums of Example 9.4 approached; and since $(-\cos x)' = \sin x$ (\hyperref[m05:trig]{Module 5}), $\int_0^\pi \sin x\,dx = -\cos\pi + \cos 0 = 2\mathclose{\text{.}}$
@@ -1035,12 +1035,12 @@ Riemann sums remain essential all the same. They define the integral; they turn 
 \begin{itemize}
 \item The area under a curve and the distance travelled at a changing speed are the same problem: cut the interval into short pieces, approximate each piece by a rectangle, add up, and let the pieces shrink.
 \item Sigma notation writes $a_m + \dots + a_n$ as $\sum_{i=m}^{n} a_i\mathclose{\text{;}}$ sums split over $+$ and $-\mathclose{\text{,}}$ and constants come out. $\sum i = \tfrac{n(n+1)}{2}\mathclose{\text{,}}$ $\sum i^2 = \tfrac{n(n+1)(2n+1)}{6}$ and $\sum i^3 = \big(\tfrac{n(n+1)}{2}\big)^2\mathclose{\text{,}}$ proved by pairing, by a telescoping sum and by induction.
-\item The left, right and midpoint sums $L_n\mathclose{\text{,}}$ $R_n$ and $M_n$ take heights at the left ends, right ends or midpoints of $n$ equal subintervals of width $\Delta x = \tfrac{b - a}{n}\mathclose{\text{.}}$ For a continuous increasing $f\mathclose{\text{,}}$ $L_n \le \int_a^b f \le R_n\mathclose{\text{;}}$ for a continuous decreasing $f\mathclose{\text{,}}$ the other way round. For $x^2$ on $[0, 1]\mathclose{\text{,}}$ the errors of $L_n$ and $R_n$ shrink like $\tfrac1n$ and that of $M_n$ like $\tfrac{1}{n^2}\mathclose{\text{.}}$
+\item The left, right and midpoint sums $L_n\mathclose{\text{,}}$ $R_n$ and $M_n$ take heights at the left ends, right ends or midpoints of $n$ equal subintervals of width $\Delta x = \tfrac{b - a}{n}\mathclose{\text{.}}$ For a continuous increasing $f\mathclose{\text{,}}$ $L_n \le \int_a^b f \le R_n\mathclose{\text{;}}$ for a continuous decreasing $f\mathclose{\text{,}}$ the other way round. For $x^2$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ the errors of $L_n$ and $R_n$ shrink like $\tfrac1n$ and that of $M_n$ like $\tfrac{1}{n^2}\mathclose{\text{.}}$
 \item The definite integral $\int_a^b f(x)\,dx$ is the limit of Riemann sums $\sum f(x_i^*)\,\Delta x_i$ as the norm of the partition shrinks to 0, for every choice of sample points. Continuous functions, and bounded functions with finitely many discontinuities, are integrable, and then $\int_a^b f = \lim L_n = \lim R_n = \lim M_n\mathclose{\text{.}}$ Exact limits gave $\int_0^b x^2\,dx = \tfrac{b^3}{3}\mathclose{\text{.}}$
 \item The integral is a signed area: area above the axis counts as positive, area below as negative. The total area is $\int_a^b \abs{f}\mathclose{\text{.}}$ The integral of a velocity is a displacement; the distance travelled is the integral of the speed $\abs{v}\mathclose{\text{.}}$
-\item The integral is linear, additive over intervals ($\int_a^b f + \int_b^c f = \int_a^c f\mathclose{\text{,}}$ with $\int_b^a f = -\int_a^b f\mathclose{\text{),}}$ and respects inequalities: $m(b - a) \le \int_a^b f \le M(b - a)$ when $m \le f \le M$ on $[a, b]\mathclose{\text{,}}$ $a < b\mathclose{\text{.}}$
-\item Areas of triangles, trapezoids and discs give integrals directly; over $[-a, a]\mathclose{\text{,}}$ odd functions integrate to 0 and even functions to twice their integral over $[0, a]\mathclose{\text{.}}$
-\item The average value of $f$ on $[a, b]$ is $\tfrac{1}{b - a}\int_a^b f(x)\,dx\mathclose{\text{,}}$ and a continuous function takes its average value somewhere in $[a, b]$ (the Mean Value Theorem for integrals).
+\item The integral is linear, additive over intervals ($\int_a^b f + \int_b^c f = \int_a^c f\mathclose{\text{,}}$ with $\int_b^a f = -\int_a^b f\mathclose{\text{),}}$ and respects inequalities: $m(b - a) \le \int_a^b f \le M(b - a)$ when $m \le f \le M$ on $[a,\allowbreak b]\mathclose{\text{,}}$ $a < b\mathclose{\text{.}}$
+\item Areas of triangles, trapezoids and discs give integrals directly; over $[-a,\allowbreak a]\mathclose{\text{,}}$ odd functions integrate to 0 and even functions to twice their integral over $[0,\allowbreak a]\mathclose{\text{.}}$
+\item The average value of $f$ on $[a,\allowbreak b]$ is $\tfrac{1}{b - a}\int_a^b f(x)\,dx\mathclose{\text{,}}$ and a continuous function takes its average value somewhere in $[a,\allowbreak b]$ (the Mean Value Theorem for integrals).
 \item Differentiating $\int_0^b x^2\,dx = \tfrac{b^3}{3}$ with respect to $b$ gives back $b^2\mathclose{\text{:}}$ a first sight of the Fundamental Theorem of Calculus, Module 10.
 \end{itemize}
 
@@ -1057,7 +1057,7 @@ Riemann sums remain essential all the same. They define the integral; they turn 
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 9.2\enspace\textperiodcentered\enspace Riemann sums by hand\hfill \stars{1}}\label{m09:ex-9-2}
-Let $f(x) = 4 - x^2$ on $[0, 2]\mathclose{\text{.}}$
+Let $f(x) = 4 - x^2$ on $[0,\allowbreak 2]\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Compute $L_4\mathclose{\text{,}}$ $R_4$ and $M_4\mathclose{\text{.}}$
@@ -1111,7 +1111,7 @@ Evaluate each integral by interpreting it as a signed area, or with symmetry.
 
 \begin{exercisebox}{Exercise 9.5\enspace\textperiodcentered\enspace The integral of $x^3$\hfill \stars{2}}\label{m09:ex-9-5}
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Show that the right sum of $f(x) = x^3$ on $[0, 2]$ with $n$ subintervals is $R_n = 4\big(1 + \tfrac1n\big)^2\mathclose{\text{.}}$
+\item (a) Show that the right sum of $f(x) = x^3$ on $[0,\allowbreak 2]$ with $n$ subintervals is $R_n = 4\big(1 + \tfrac1n\big)^2\mathclose{\text{.}}$
 \item (b) Deduce that $\displaystyle\int_0^2 x^3\,dx = 4\mathclose{\text{.}}$
 \item (c) Show in the same way that $\displaystyle\int_0^b x^3\,dx = \frac{b^4}{4}$ for every $b > 0\mathclose{\text{,}}$ and find $\displaystyle\int_0^1 x^3\,dx$ and $\displaystyle\int_1^2 x^3\,dx\mathclose{\text{.}}$
 \end{itemize}
@@ -1142,8 +1142,8 @@ The particle of \hyperref[m04:motion]{Example 4.10} has position $s(t) = t^3 - 6
 \begin{exercisebox}{Exercise 9.8\enspace\textperiodcentered\enspace Bounds and average values\hfill \stars{2}}\label{m09:ex-9-8}
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Show that $1 \le \displaystyle\int_0^1 \sqrt{1 + x^2}\,dx \le \sqrt2\mathclose{\text{.}}$
-\item (b) Find the average value of $f(x) = 3x^2$ on $[0, 2]\mathclose{\text{,}}$ and the number $c$ in $[0, 2]$ with $f(c) = f_{\text{avg}}\mathclose{\text{.}}$
-\item (c) Find the average value of $g(x) = \sqrt{4 - x^2}$ on $[-2, 2]\mathclose{\text{,}}$ and every $c$ in $[-2, 2]$ with $g(c) = g_{\text{avg}}\mathclose{\text{.}}$
+\item (b) Find the average value of $f(x) = 3x^2$ on $[0,\allowbreak 2]\mathclose{\text{,}}$ and the number $c$ in $[0,\allowbreak 2]$ with $f(c) = f_{\text{avg}}\mathclose{\text{.}}$
+\item (c) Find the average value of $g(x) = \sqrt{4 - x^2}$ on $[-2,\allowbreak 2]\mathclose{\text{,}}$ and every $c$ in $[-2,\allowbreak 2]$ with $g(c) = g_{\text{avg}}\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m09:ex-9-8}
@@ -1187,7 +1187,7 @@ Energy is power accumulated over time: one watt for one second is one joule (J),
 \item (b) Show that $i(i + 1)(i + 2) - (i - 1)i(i + 1) = 3i(i + 1)\mathclose{\text{,}}$ and use it to prove that
 
 \[
-\sum_{i=1}^{n} i(i + 1) = \frac{n(n + 1)(n + 2)}{3}.
+\fitmath{\sum_{i=1}^{n} i(i + 1) = \frac{n(n + 1)(n + 2)}{3}.}
 \]
 \item (c) Use (b) and the formula for $\sum i$ to give a third proof of the formula for $\sum i^2\mathclose{\text{.}}$
 \end{itemize}
@@ -1200,14 +1200,14 @@ Energy is power accumulated over time: one watt for one second is one joule (J),
 \item (a) Show that, for every number $r \ne 1$ and whole number $n \ge 1\mathclose{\text{,}}$
 
 \[
-\sum_{i=0}^{n-1} r^i = \frac{r^n - 1}{r - 1}.
+\fitmath{\sum_{i=0}^{n-1} r^i = \frac{r^n - 1}{r - 1}.}
 \]
 
 (Multiply the sum by $r - 1\mathclose{\text{.)}}$
-\item (b) Show that the left sum of $e^x$ on $[0, 1]$ with $n$ subintervals is
+\item (b) Show that the left sum of $e^x$ on $[0,\allowbreak 1]$ with $n$ subintervals is
 
 \[
-L_n = (e - 1)\,\frac{1/n}{e^{1/n} - 1}.
+\fitmath{L_n = (e - 1)\,\frac{1/n}{e^{1/n} - 1}.}
 \]
 \item (c) Use $\lim_{h\to0} \dfrac{e^h - 1}{h} = 1$ to show that $\displaystyle\int_0^1 e^x\,dx = e - 1 \approx 1.718\mathclose{\text{.}}$ Why is that limit 1?
 \end{itemize}
@@ -1216,12 +1216,12 @@ L_n = (e - 1)\,\frac{1/n}{e^{1/n} - 1}.
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 9.12\enspace\textperiodcentered\enspace A zero integral\hfill \stars{3}}\label{m09:ex-9-12}
-Let $f$ be continuous on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{,}}$ with $f(x) \ge 0$ for every $x$ in $[a, b]\mathclose{\text{.}}$
+Let $f$ be continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ where $a < b\mathclose{\text{,}}$ with $f(x) \ge 0$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Prove that if $f(c) > 0$ for some $c$ in $[a, b]\mathclose{\text{,}}$ then $\int_a^b f(x)\,dx > 0\mathclose{\text{.}}$ (Hint: by continuity, $f(x) > \tfrac{f(c)}{2}$ for every $x$ in $[a, b]$ close enough to $c\mathclose{\text{.)}}$
-\item (b) Deduce that if $\int_a^b f(x)\,dx = 0\mathclose{\text{,}}$ then $f(x) = 0$ for every $x$ in $[a, b]\mathclose{\text{.}}$
-\item (c) Show that (b) fails without continuity: find a function $g \ge 0$ on $[0, 1]\mathclose{\text{,}}$ integrable, with $\int_0^1 g(x)\,dx = 0\mathclose{\text{,}}$ that is not 0 everywhere.
+\item (a) Prove that if $f(c) > 0$ for some $c$ in $[a,\allowbreak b]\mathclose{\text{,}}$ then $\int_a^b f(x)\,dx > 0\mathclose{\text{.}}$ (Hint: by continuity, $f(x) > \tfrac{f(c)}{2}$ for every $x$ in $[a,\allowbreak b]$ close enough to $c\mathclose{\text{.)}}$
+\item (b) Deduce that if $\int_a^b f(x)\,dx = 0\mathclose{\text{,}}$ then $f(x) = 0$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{.}}$
+\item (c) Show that (b) fails without continuity: find a function $g \ge 0$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ integrable, with $\int_0^1 g(x)\,dx = 0\mathclose{\text{,}}$ that is not 0 everywhere.
 \end{itemize}
 
 \solref{sol-m09:ex-9-12}
@@ -1237,14 +1237,14 @@ Let $f$ be continuous on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\te
 \item $16$
 \item $10$
 \end{enumerate}
-\item The right sum $R_3$ of $f(x) = x$ on $[0, 3]$ is
+\item The right sum $R_3$ of $f(x) = x$ on $[0,\allowbreak 3]$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $6$
 \item $4.5$
 \item $3$
 \item $9$
 \end{enumerate}
-\item If $f$ is continuous and decreasing on $[a, b]\mathclose{\text{,}}$ then for every $n$
+\item If $f$ is continuous and decreasing on $[a,\allowbreak b]\mathclose{\text{,}}$ then for every $n$
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $L_n \le \int_a^b f(x)\,dx \le R_n$
 \item $L_n = R_n$
@@ -1272,14 +1272,14 @@ Let $f$ be continuous on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\te
 \item $\dfrac{21}{4}$
 \item $5$
 \end{enumerate}
-\item The average value of $f(x) = 2x$ on $[0, 3]$ is
+\item The average value of $f(x) = 2x$ on $[0,\allowbreak 3]$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $9$
 \item $3$
 \item $6$
 \item $\dfrac32$
 \end{enumerate}
-\item Which of these functions is integrable on $[0, 2]\mathclose{\text{?}}$
+\item Which of these functions is integrable on $[0,\allowbreak 2]\mathclose{\text{?}}$
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $f(x) = \dfrac{1}{x}$ for $0 < x \le 2\mathclose{\text{,}}$ with $f(0) = 0$
 \item $f(x) = 1$ for rational $x$ and $f(x) = 0$ for irrational $x$
@@ -1300,33 +1300,33 @@ Let $f$ be continuous on $[a, b]\mathclose{\text{,}}$ where $a < b\mathclose{\te
 \textbf{(b)} The even number with index $i$ is $2i\mathclose{\text{,}}$ and $2i = 100$ at $i = 50\mathclose{\text{,}}$ so the sum is $\sum_{i=1}^{50} 2i\mathclose{\text{.}}$ By the first rule for sums and Theorem 9.2,
 
 \[
-\begin{aligned} \sum_{i=1}^{50} 2i &= 2\sum_{i=1}^{50} i \\[5pt] &= 2 \cdot \frac{50 \cdot 51}{2} = 2550. \end{aligned}
+\fitmath{\begin{aligned} \sum_{i=1}^{50} 2i &= 2\sum_{i=1}^{50} i \\[5pt] &= 2 \cdot \frac{50 \cdot 51}{2} = 2550. \end{aligned}}
 \]
 
 \textbf{(c)} Split the sum and use Theorem 9.2 with $n = 10\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\sum_{i=1}^{10} \big(i^2 - 3i + 2\big) \\[5pt] &\quad= \sum_{i=1}^{10} i^2 - 3\sum_{i=1}^{10} i + \sum_{i=1}^{10} 2 \\[5pt] &\quad= 385 - 3 \cdot 55 + 2 \cdot 10 = 240. \end{aligned}
+\fitmath{\begin{aligned} &\sum_{i=1}^{10} \big(i^2 - 3i + 2\big) \\[5pt] &\quad= \sum_{i=1}^{10} i^2 - 3\sum_{i=1}^{10} i + \sum_{i=1}^{10} 2 \\[5pt] &\quad= 385 - 3 \cdot 55 + 2 \cdot 10 = 240. \end{aligned}}
 \]
 
-A common slip is to write $\sum_{i=1}^{10} 2 = 2\mathclose{\text{;}}$ it is $2 + 2 + \dots + 2 = 20\mathclose{\text{.}}$ Check by another route: $i^2 - 3i + 2 = (i - 1)(i - 2)\mathclose{\text{,}}$ whose values for $i = 1, \dots, 10$ are $0, 0, 2, 6, 12, 20, 30, 42, 56, 72\mathclose{\text{,}}$ with sum 240.
+A common slip is to write $\sum_{i=1}^{10} 2 = 2\mathclose{\text{;}}$ it is $2 + 2 + \dots + 2 = 20\mathclose{\text{.}}$ Check by another route: $i^2 - 3i + 2 = (i - 1)(i - 2)\mathclose{\text{,}}$ whose values for $i = 1,\allowbreak \dots,\allowbreak 10$ are $0,\allowbreak 0,\allowbreak 2,\allowbreak 6,\allowbreak 12,\allowbreak 20,\allowbreak 30,\allowbreak 42,\allowbreak 56,\allowbreak 72\mathclose{\text{,}}$ with sum 240.
 
 \solutionhead{Exercise 9.2\enspace\textperiodcentered\enspace Riemann sums by hand}\hfill\hyperref[m09:ex-9-2]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-2}
 
-\textbf{(a)} $\Delta x = \tfrac{2 - 0}{4} = 0.5\mathclose{\text{.}}$ The cut points $0, 0.5, 1, 1.5, 2$ give the values $4, 3.75, 3, 1.75, 0\mathclose{\text{,}}$ so
+\textbf{(a)} $\Delta x = \tfrac{2 - 0}{4} = 0.5\mathclose{\text{.}}$ The cut points $0,\allowbreak 0.5,\allowbreak 1,\allowbreak 1.5,\allowbreak 2$ give the values $4,\allowbreak 3.75,\allowbreak 3,\allowbreak 1.75,\allowbreak 0\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} L_4 &= 0.5(4 + 3.75 + 3 + 1.75) \\ &= 0.5 \cdot 12.5 = 6.25, \\ R_4 &= 0.5(3.75 + 3 + 1.75 + 0) \\ &= 0.5 \cdot 8.5 = 4.25. \end{aligned}
+\fitmath{\begin{aligned} L_4 &= 0.5(4 + 3.75 + 3 + 1.75) \\ &= 0.5 \cdot 12.5 = 6.25, \\ R_4 &= 0.5(3.75 + 3 + 1.75 + 0) \\ &= 0.5 \cdot 8.5 = 4.25. \end{aligned}}
 \]
 
-The midpoints $0.25, 0.75, 1.25, 1.75$ give the values $3.9375, 3.4375, 2.4375, 0.9375\mathclose{\text{,}}$ with sum $10.75\mathclose{\text{,}}$ so $M_4 = 0.5 \cdot 10.75 = 5.375\mathclose{\text{.}}$
+The midpoints $0.25,\allowbreak 0.75,\allowbreak 1.25,\allowbreak 1.75$ give the values $3.9375,\allowbreak 3.4375,\allowbreak 2.4375,\allowbreak 0.9375\mathclose{\text{,}}$ with sum $10.75\mathclose{\text{,}}$ so $M_4 = 0.5 \cdot 10.75 = 5.375\mathclose{\text{.}}$
 
-\textbf{(b)} On $[0, 2]\mathclose{\text{,}}$ $x^2$ increases, so $4 - x^2$ decreases. On each subinterval its value at the left end is its largest, so $L_4 = 6.25$ is larger than the area, and its value at the right end is its smallest, so $R_4 = 4.25$ is smaller. This argument says nothing about $M_4\mathclose{\text{.}}$
+\textbf{(b)} On $[0,\allowbreak 2]\mathclose{\text{,}}$ $x^2$ increases, so $4 - x^2$ decreases. On each subinterval its value at the left end is its largest, so $L_4 = 6.25$ is larger than the area, and its value at the right end is its smallest, so $R_4 = 4.25$ is smaller. This argument says nothing about $M_4\mathclose{\text{.}}$
 
 \textbf{(c)} By linearity,
 
 \[
-\begin{aligned} &\int_0^2 \big(4 - x^2\big)\,dx \\[5pt] &\quad= \int_0^2 4\,dx - \int_0^2 x^2\,dx \\[5pt] &\quad= 8 - \frac83 = \frac{16}{3} \approx 5.333. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^2 \big(4 - x^2\big)\,dx \\[5pt] &\quad= \int_0^2 4\,dx - \int_0^2 x^2\,dx \\[5pt] &\quad= 8 - \frac83 = \frac{16}{3} \approx 5.333. \end{aligned}}
 \]
 
 $M_4 = 5.375$ is the closest, too large by $\tfrac{43}{8} - \tfrac{16}{3} = \tfrac{1}{24} \approx 0.042\mathclose{\text{;}}$ $L_4$ is too large by $\tfrac{11}{12} \approx 0.917\mathclose{\text{,}}$ and $R_4$ too small by $\tfrac{13}{12} \approx 1.083\mathclose{\text{.}}$ The midpoint sum overestimates here because the graph bends downwards; Module 11 explains the connection.
@@ -1336,7 +1336,7 @@ $M_4 = 5.375$ is the closest, too large by $\tfrac{43}{8} - \tfrac{16}{3} = \tfr
 \textbf{(a)} With $\Delta t = 5$ s,
 
 \[
-\begin{aligned} L &= 5(20 + 18 + 15 + 11 + 6) \\ &= 5 \cdot 70 = 350 \text{ m}, \\ R &= 5(18 + 15 + 11 + 6 + 0) \\ &= 5 \cdot 50 = 250 \text{ m}. \end{aligned}
+\fitmath{\begin{aligned} L &= 5(20 + 18 + 15 + 11 + 6) \\ &= 5 \cdot 70 = 350 \text{ m}, \\ R &= 5(18 + 15 + 11 + 6 + 0) \\ &= 5 \cdot 50 = 250 \text{ m}. \end{aligned}}
 \]
 
 The car slows down throughout, so during each interval its speed is at most the reading at the start of the interval and at least the reading at the end. So the left sum, 350 m, is the upper estimate, and the right sum, 250 m, the lower one: the braking distance is between 250 m and 350 m. This is the opposite of Example 9.2, where the car sped up.
@@ -1344,35 +1344,35 @@ The car slows down throughout, so during each interval its speed is at most the 
 \textbf{(b)} As in Example 9.2, every reading except the first and the last appears in both sums, so with readings every $\Delta t$ seconds
 
 \[
-\begin{aligned} L - R &= \Delta t\,\big(v(0) - v(25)\big) \\ &= 20\,\Delta t. \end{aligned}
+\fitmath{\begin{aligned} L - R &= \Delta t\,\big(v(0) - v(25)\big) \\ &= 20\,\Delta t. \end{aligned}}
 \]
 
 This is at most 20 m when $\Delta t \le 1\mathclose{\text{:}}$ the speedometer must be read at least every second.
 
 \solutionhead{Exercise 9.4\enspace\textperiodcentered\enspace Integrals from areas}\hfill\hyperref[m09:ex-9-4]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-4}
 
-\textbf{(a)} The line $y = 3 - x$ is above the axis on $[1, 3)$ and below it on $(3, 4]\mathclose{\text{.}}$ Above: a triangle with base 2 and height $f(1) = 2\mathclose{\text{,}}$ of area 2. Below: a triangle with base 1 and height $\abs{f(4)} = 1\mathclose{\text{,}}$ of area $\tfrac12\mathclose{\text{.}}$ The integral is $2 - \tfrac12 = \tfrac32\mathclose{\text{.}}$
+\textbf{(a)} The line $y = 3 - x$ is above the axis on $[1,\allowbreak 3)$ and below it on $(3,\allowbreak 4]\mathclose{\text{.}}$ Above: a triangle with base 2 and height $f(1) = 2\mathclose{\text{,}}$ of area 2. Below: a triangle with base 1 and height $\abs{f(4)} = 1\mathclose{\text{,}}$ of area $\tfrac12\mathclose{\text{.}}$ The integral is $2 - \tfrac12 = \tfrac32\mathclose{\text{.}}$
 
-\textbf{(b)} Two triangles: over $[-2, 0]\mathclose{\text{,}}$ base 2 and height 2, area 2; over $[0, 4]\mathclose{\text{,}}$ base 4 and height 4, area 8. The integral is $2 + 8 = 10\mathclose{\text{.}}$
+\textbf{(b)} Two triangles: over $[-2,\allowbreak 0]\mathclose{\text{,}}$ base 2 and height 2, area 2; over $[0,\allowbreak 4]\mathclose{\text{,}}$ base 4 and height 4, area 8. The integral is $2 + 8 = 10\mathclose{\text{.}}$
 
 \textbf{(c)} $y = \sqrt{9 - x^2}$ is the upper half of the circle $x^2 + y^2 = 9\mathclose{\text{,}}$ of radius 3. From $x = 0$ to $x = 3$ it bounds a quarter disc, of area $\tfrac14\pi \cdot 3^2 = \tfrac{9\pi}{4} \approx 7.069\mathclose{\text{.}}$
 
-\textbf{(d)} By linearity the integral is $\int_{-2}^{2} x\cos x\,dx + \int_{-2}^{2} 3\,dx\mathclose{\text{.}}$ The function $x\cos x$ is odd, since $(-x)\cos(-x) = -x\cos x$ (cosine is even), so its integral over $[-2, 2]$ is 0. The second integral is $3 \cdot 4 = 12\mathclose{\text{.}}$ The answer is 12.
+\textbf{(d)} By linearity the integral is $\int_{-2}^{2} x\cos x\,dx + \int_{-2}^{2} 3\,dx\mathclose{\text{.}}$ The function $x\cos x$ is odd, since $(-x)\cos(-x) = -x\cos x$ (cosine is even), so its integral over $[-2,\allowbreak 2]$ is 0. The second integral is $3 \cdot 4 = 12\mathclose{\text{.}}$ The answer is 12.
 
 \solutionhead{Exercise 9.5\enspace\textperiodcentered\enspace The integral of $x^3$}\hfill\hyperref[m09:ex-9-5]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-5}
 
 \textbf{(a)} $\Delta x = \tfrac2n$ and $x_i = \tfrac{2i}{n}\mathclose{\text{,}}$ so $f(x_i) = \tfrac{8i^3}{n^3}\mathclose{\text{.}}$ By the first rule for sums and the formula for $\sum i^3\mathclose{\text{,}}$
 
 \[
-\begin{aligned} R_n &= \sum_{i=1}^{n}\frac{8i^3}{n^3}\cdot\frac2n = \frac{16}{n^4}\sum_{i=1}^{n} i^3 \\[5pt] &= \frac{16}{n^4}\cdot\frac{n^2(n + 1)^2}{4} \\[5pt] &= \frac{4(n + 1)^2}{n^2} = 4\Big(1 + \frac1n\Big)^2. \end{aligned}
+\fitmath{\begin{aligned} R_n &= \sum_{i=1}^{n}\frac{8i^3}{n^3}\cdot\frac2n = \frac{16}{n^4}\sum_{i=1}^{n} i^3 \\[5pt] &= \frac{16}{n^4}\cdot\frac{n^2(n + 1)^2}{4} \\[5pt] &= \frac{4(n + 1)^2}{n^2} = 4\Big(1 + \frac1n\Big)^2. \end{aligned}}
 \]
 
-\textbf{(b)} $x^3$ is continuous, so it is integrable on $[0, 2]$ (Theorem 9.3), and by Theorem 9.4 its integral is $\lim_{n\to\infty} R_n = 4 \cdot (1 + 0)^2 = 4\mathclose{\text{.}}$
+\textbf{(b)} $x^3$ is continuous, so it is integrable on $[0,\allowbreak 2]$ (Theorem 9.3), and by Theorem 9.4 its integral is $\lim_{n\to\infty} R_n = 4 \cdot (1 + 0)^2 = 4\mathclose{\text{.}}$
 
 \textbf{(c)} Now $\Delta x = \tfrac{b}{n}$ and $x_i = \tfrac{ib}{n}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} R_n &= \frac{b^4}{n^4}\sum_{i=1}^{n} i^3 \\[5pt] &= \frac{b^4}{n^4}\cdot\frac{n^2(n + 1)^2}{4} \\[5pt] &= \frac{b^4}{4}\Big(1 + \frac1n\Big)^2, \end{aligned}
+\fitmath{\begin{aligned} R_n &= \frac{b^4}{n^4}\sum_{i=1}^{n} i^3 \\[5pt] &= \frac{b^4}{n^4}\cdot\frac{n^2(n + 1)^2}{4} \\[5pt] &= \frac{b^4}{4}\Big(1 + \frac1n\Big)^2, \end{aligned}}
 \]
 
 which approaches $\tfrac{b^4}{4}\mathclose{\text{.}}$ With $b = 1\mathclose{\text{,}}$ $\int_0^1 x^3\,dx = \tfrac14\mathclose{\text{.}}$ By additivity, $\int_1^2 x^3\,dx = \int_0^2 x^3\,dx - \int_0^1 x^3\,dx = 4 - \tfrac14 = \tfrac{15}{4}\mathclose{\text{.}}$
@@ -1382,19 +1382,19 @@ which approaches $\tfrac{b^4}{4}\mathclose{\text{.}}$ With $b = 1\mathclose{\tex
 \textbf{(a)} $\Delta x = \tfrac3n$ and $x_i = 1 + \tfrac{3i}{n}\mathclose{\text{,}}$ so $f(x_i) = 2 + \tfrac{6i}{n} - 3 = \tfrac{6i}{n} - 1\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} R_n &= \sum_{i=1}^{n}\Big(\frac{6i}{n} - 1\Big)\frac3n \\[5pt] &= \frac{18}{n^2}\sum_{i=1}^{n} i - \frac3n\sum_{i=1}^{n} 1 \\[5pt] &= \frac{18}{n^2}\cdot\frac{n(n + 1)}{2} - 3 \\[5pt] &= \frac{9(n + 1)}{n} - 3. \end{aligned}
+\fitmath{\begin{aligned} R_n &= \sum_{i=1}^{n}\Big(\frac{6i}{n} - 1\Big)\frac3n \\[5pt] &= \frac{18}{n^2}\sum_{i=1}^{n} i - \frac3n\sum_{i=1}^{n} 1 \\[5pt] &= \frac{18}{n^2}\cdot\frac{n(n + 1)}{2} - 3 \\[5pt] &= \frac{9(n + 1)}{n} - 3. \end{aligned}}
 \]
 
 As $n \to \infty\mathclose{\text{,}}$ $\tfrac{n + 1}{n} \to 1\mathclose{\text{,}}$ so $\int_1^4 (2x - 3)\,dx = 9 - 3 = 6\mathclose{\text{.}}$
 
-\textbf{(b)} The line $y = 2x - 3$ crosses the axis at $x = \tfrac32\mathclose{\text{.}}$ On $\big[1, \tfrac32\big]$ it is below the axis, forming a triangle with base $\tfrac12$ and height $\abs{f(1)} = 1\mathclose{\text{,}}$ of area $\tfrac14\mathclose{\text{.}}$ On $\big[\tfrac32, 4\big]$ it is above, forming a triangle with base $\tfrac52$ and height $f(4) = 5\mathclose{\text{,}}$ of area $\tfrac{25}{4}\mathclose{\text{.}}$ The signed area is $\tfrac{25}{4} - \tfrac14 = 6\mathclose{\text{,}}$ as in (a). The total area is $\tfrac{25}{4} + \tfrac14 = \tfrac{13}{2}\mathclose{\text{.}}$
+\textbf{(b)} The line $y = 2x - 3$ crosses the axis at $x = \tfrac32\mathclose{\text{.}}$ On $\big[1,\allowbreak \tfrac32\big]$ it is below the axis, forming a triangle with base $\tfrac12$ and height $\abs{f(1)} = 1\mathclose{\text{,}}$ of area $\tfrac14\mathclose{\text{.}}$ On $\big[\tfrac32,\allowbreak 4\big]$ it is above, forming a triangle with base $\tfrac52$ and height $f(4) = 5\mathclose{\text{,}}$ of area $\tfrac{25}{4}\mathclose{\text{.}}$ The signed area is $\tfrac{25}{4} - \tfrac14 = 6\mathclose{\text{,}}$ as in (a). The total area is $\tfrac{25}{4} + \tfrac14 = \tfrac{13}{2}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 9.7\enspace\textperiodcentered\enspace There and back again}\hfill\hyperref[m09:ex-9-7]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-7}
 
 \textbf{(a)} By linearity, with $\int_0^b 9\,dt = 9b\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int_0^b v(t)\,dt \\[5pt] &\quad= 3\int_0^b t^2\,dt - 12\int_0^b t\,dt \\[5pt] &\qquad + \int_0^b 9\,dt \\[5pt] &\quad= 3\cdot\frac{b^3}{3} - 12\cdot\frac{b^2}{2} + 9b \\[5pt] &\quad= b^3 - 6b^2 + 9b. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^b v(t)\,dt \\[5pt] &\quad= 3\int_0^b t^2\,dt - 12\int_0^b t\,dt \\[5pt] &\qquad + \int_0^b 9\,dt \\[5pt] &\quad= 3\cdot\frac{b^3}{3} - 12\cdot\frac{b^2}{2} + 9b \\[5pt] &\quad= b^3 - 6b^2 + 9b. \end{aligned}}
 \]
 
 That is $s(b)\mathclose{\text{,}}$ and $s(0) = 0\mathclose{\text{:}}$ the integral of the velocity from 0 to $b$ is the displacement $s(b) - s(0)\mathclose{\text{,}}$ as Section 9.4 said.
@@ -1402,25 +1402,25 @@ That is $s(b)\mathclose{\text{,}}$ and $s(0) = 0\mathclose{\text{:}}$ the integr
 \textbf{(b)} Write $F(b) = \int_0^b v(t)\,dt = b^3 - 6b^2 + 9b\mathclose{\text{,}}$ so that $F(1) = 4\mathclose{\text{,}}$ $F(3) = 0$ and $F(4) = 4\mathclose{\text{.}}$ By additivity, $\int_p^q v = F(q) - F(p)$ for $0 \le p < q\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \int_0^1 v\,dt &= 4, \\[5pt] \int_1^3 v\,dt &= 0 - 4 = -4, \\[5pt] \int_3^4 v\,dt &= 4 - 0 = 4. \end{aligned}
+\fitmath{\begin{aligned} \int_0^1 v\,dt &= 4, \\[5pt] \int_1^3 v\,dt &= 0 - 4 = -4, \\[5pt] \int_3^4 v\,dt &= 4 - 0 = 4. \end{aligned}}
 \]
 
-The displacement over $[0, 4]$ is $4 - 4 + 4 = 4$ m. The velocity is negative only on $(1, 3)\mathclose{\text{,}}$ so the distance travelled is $\int_0^4 \abs{v}\,dt = 4 + 4 + 4 = 12$ m. These are the numbers of Example 4.10: the particle goes forwards 4 m, back 4 m and forwards 4 m again, covering 12 m of ground and ending 4 m from where it started.
+The displacement over $[0,\allowbreak 4]$ is $4 - 4 + 4 = 4$ m. The velocity is negative only on $(1,\allowbreak 3)\mathclose{\text{,}}$ so the distance travelled is $\int_0^4 \abs{v}\,dt = 4 + 4 + 4 = 12$ m. These are the numbers of Example 4.10: the particle goes forwards 4 m, back 4 m and forwards 4 m again, covering 12 m of ground and ending 4 m from where it started.
 
 \solutionhead{Exercise 9.8\enspace\textperiodcentered\enspace Bounds and average values}\hfill\hyperref[m09:ex-9-8]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-8}
 
-\textbf{(a)} For $x$ in $[0, 1]\mathclose{\text{,}}$ $0 \le x^2 \le 1\mathclose{\text{,}}$ so $1 \le 1 + x^2 \le 2\mathclose{\text{,}}$ and since the square root is increasing, $1 \le \sqrt{1 + x^2} \le \sqrt2\mathclose{\text{.}}$ Theorem 9.7(c) with $b - a = 1$ gives $1 \le \int_0^1 \sqrt{1 + x^2}\,dx \le \sqrt2 \approx 1.414\mathclose{\text{.}}$
+\textbf{(a)} For $x$ in $[0,\allowbreak 1]\mathclose{\text{,}}$ $0 \le x^2 \le 1\mathclose{\text{,}}$ so $1 \le 1 + x^2 \le 2\mathclose{\text{,}}$ and since the square root is increasing, $1 \le \sqrt{1 + x^2} \le \sqrt2\mathclose{\text{.}}$ Theorem 9.7(c) with $b - a = 1$ gives $1 \le \int_0^1 \sqrt{1 + x^2}\,dx \le \sqrt2 \approx 1.414\mathclose{\text{.}}$
 
-\textbf{(b)} $\int_0^2 3x^2\,dx = 3 \cdot \tfrac83 = 8\mathclose{\text{,}}$ so $f_{\text{avg}} = \tfrac82 = 4\mathclose{\text{.}}$ Then $3c^2 = 4$ gives $c^2 = \tfrac43\mathclose{\text{;}}$ the root in $[0, 2]$ is $c = \tfrac{2}{\sqrt3} \approx 1.155\mathclose{\text{.}}$
+\textbf{(b)} $\int_0^2 3x^2\,dx = 3 \cdot \tfrac83 = 8\mathclose{\text{,}}$ so $f_{\text{avg}} = \tfrac82 = 4\mathclose{\text{.}}$ Then $3c^2 = 4$ gives $c^2 = \tfrac43\mathclose{\text{;}}$ the root in $[0,\allowbreak 2]$ is $c = \tfrac{2}{\sqrt3} \approx 1.155\mathclose{\text{.}}$
 
-\textbf{(c)} $\int_{-2}^{2} \sqrt{4 - x^2}\,dx$ is the area of a half disc of radius 2, which is $2\pi\mathclose{\text{.}}$ The interval has length 4, so $g_{\text{avg}} = \tfrac{2\pi}{4} = \tfrac{\pi}{2} \approx 1.571\mathclose{\text{.}}$ Solve $\sqrt{4 - c^2} = \tfrac{\pi}{2}\mathclose{\text{:}}$ squaring, $4 - c^2 = \tfrac{\pi^2}{4}\mathclose{\text{,}}$ so $c = \pm\sqrt{4 - \tfrac{\pi^2}{4}} \approx \pm1.238\mathclose{\text{.}}$ Both are in $[-2, 2]\mathclose{\text{,}}$ and both satisfy the equation, since the square root of $\tfrac{\pi^2}{4}$ is $\tfrac{\pi}{2}\mathclose{\text{.}}$
+\textbf{(c)} $\int_{-2}^{2} \sqrt{4 - x^2}\,dx$ is the area of a half disc of radius 2, which is $2\pi\mathclose{\text{.}}$ The interval has length 4, so $g_{\text{avg}} = \tfrac{2\pi}{4} = \tfrac{\pi}{2} \approx 1.571\mathclose{\text{.}}$ Solve $\sqrt{4 - c^2} = \tfrac{\pi}{2}\mathclose{\text{:}}$ squaring, $4 - c^2 = \tfrac{\pi^2}{4}\mathclose{\text{,}}$ so $c = \pm\sqrt{4 - \tfrac{\pi^2}{4}} \approx \pm1.238\mathclose{\text{.}}$ Both are in $[-2,\allowbreak 2]\mathclose{\text{,}}$ and both satisfy the equation, since the square root of $\tfrac{\pi^2}{4}$ is $\tfrac{\pi}{2}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 9.9\enspace\textperiodcentered\enspace Energy from a power log}\hfill\hyperref[m09:ex-9-9]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-9}
 
 \textbf{(a)} With $\Delta t = 10$ s,
 
 \[
-\begin{aligned} L &= 10(120 + 180 + 250 \\ &\qquad + 260 + 240 + 200) \\ &= 10 \cdot 1250 = 12{,}500 \text{ J}, \\ R &= 10(180 + 250 + 260 \\ &\qquad + 240 + 200 + 150) \\ &= 10 \cdot 1280 = 12{,}800 \text{ J}. \end{aligned}
+\fitmath{\begin{aligned} L &= 10(120 + 180 + 250 \\ &\qquad + 260 + 240 + 200) \\ &= 10 \cdot 1250 = 12{,}500 \text{ J}, \\ R &= 10(180 + 250 + 260 \\ &\qquad + 240 + 200 + 150) \\ &= 10 \cdot 1280 = 12{,}800 \text{ J}. \end{aligned}}
 \]
 
 \textbf{(b)} No. The power rises during the first 30 seconds and falls afterwards. Where it rises, the left reading of an interval is the lower one; where it falls, the left reading is the higher one. So the left sum mixes underestimates with overestimates, and so does the right sum, and neither is guaranteed to be below or above $E\mathclose{\text{.}}$ Worse, ten-second readings say nothing about short spikes between them. Without knowing more about $P$ between the readings (for example, that it rises or falls steadily within each interval), the readings do not bound the energy.
@@ -1434,7 +1434,7 @@ The displacement over $[0, 4]$ is $4 - 4 + 4 = 4$ m. The velocity is negative on
 \emph{Inductive step.} Suppose the formula holds for some $k \ge 1\mathclose{\text{.}}$ Adding the next term and taking out the common factor $k + 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\sum_{i=1}^{k+1} i^2 \\[5pt] &= \frac{k(k + 1)(2k + 1)}{6} + (k + 1)^2 \\[5pt] &= \frac{k + 1}{6}\big[k(2k + 1) + 6(k + 1)\big] \\[5pt] &= \frac{k + 1}{6}\big(2k^2 + 7k + 6\big) \\[5pt] &= \frac{(k + 1)(k + 2)(2k + 3)}{6}. \end{aligned}
+\fitmath{\begin{aligned} &\sum_{i=1}^{k+1} i^2 \\[5pt] &= \frac{k(k + 1)(2k + 1)}{6} + (k + 1)^2 \\[5pt] &= \frac{k + 1}{6}\big[k(2k + 1) + 6(k + 1)\big] \\[5pt] &= \frac{k + 1}{6}\big(2k^2 + 7k + 6\big) \\[5pt] &= \frac{(k + 1)(k + 2)(2k + 3)}{6}. \end{aligned}}
 \]
 
 This is the formula with $n = k + 1\mathclose{\text{,}}$ since $2(k + 1) + 1 = 2k + 3\mathclose{\text{.}}$ By induction it holds for every $n \ge 1\mathclose{\text{.}}$
@@ -1442,13 +1442,13 @@ This is the formula with $n = k + 1\mathclose{\text{,}}$ since $2(k + 1) + 1 = 2
 \textbf{(b)} Both products on the left contain the factor $i(i + 1)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &i(i + 1)(i + 2) - (i - 1)i(i + 1) \\ &\quad= i(i + 1)\big[(i + 2) - (i - 1)\big] \\ &\quad= 3i(i + 1). \end{aligned}
+\fitmath{\begin{aligned} &i(i + 1)(i + 2) - (i - 1)i(i + 1) \\ &\quad= i(i + 1)\big[(i + 2) - (i - 1)\big] \\ &\quad= 3i(i + 1). \end{aligned}}
 \]
 
-Add this for $i = 1, \dots, n\mathclose{\text{.}}$ The left side telescopes: the term $i(i + 1)(i + 2)$ of each $i$ cancels the term $-(i' - 1)i'(i' + 1)$ of $i' = i + 1\mathclose{\text{,}}$ which is the same product, so only the last positive term and the first negative term remain:
+Add this for $i = 1,\allowbreak \dots,\allowbreak n\mathclose{\text{.}}$ The left side telescopes: the term $i(i + 1)(i + 2)$ of each $i$ cancels the term $-(i' - 1)i'(i' + 1)$ of $i' = i + 1\mathclose{\text{,}}$ which is the same product, so only the last positive term and the first negative term remain:
 
 \[
-\begin{aligned} &\sum_{i=1}^{n}\big[i(i + 1)(i + 2) \\[5pt] &\qquad - (i - 1)i(i + 1)\big] \\[5pt] &\quad= n(n + 1)(n + 2) - 0 \cdot 1 \cdot 2. \end{aligned}
+\fitmath{\begin{aligned} &\sum_{i=1}^{n}\big[i(i + 1)(i + 2) \\[5pt] &\qquad - (i - 1)i(i + 1)\big] \\[5pt] &\quad= n(n + 1)(n + 2) - 0 \cdot 1 \cdot 2. \end{aligned}}
 \]
 
 So $3\sum_{i=1}^{n} i(i + 1) = n(n + 1)(n + 2)\mathclose{\text{,}}$ which is the formula.
@@ -1456,17 +1456,17 @@ So $3\sum_{i=1}^{n} i(i + 1) = n(n + 1)(n + 2)\mathclose{\text{,}}$ which is the
 \textbf{(c)} Since $i^2 = i(i + 1) - i\mathclose{\text{,}}$ the rules for sums make the sum of the squares equal to the sum in (b) minus $\sum_{i=1}^{n} i\mathclose{\text{.}}$ So, by (b) and Theorem 9.2,
 
 \[
-\begin{aligned} &\sum_{i=1}^{n} i^2 \\[5pt] &\quad= \frac{n(n + 1)(n + 2)}{3} \\[5pt] &\qquad - \frac{n(n + 1)}{2} \\[5pt] &\quad= \frac{n(n + 1)\big[2(n + 2) - 3\big]}{6} \\[5pt] &\quad= \frac{n(n + 1)(2n + 1)}{6}. \end{aligned}
+\fitmath{\begin{aligned} &\sum_{i=1}^{n} i^2 \\[5pt] &\quad= \frac{n(n + 1)(n + 2)}{3} \\[5pt] &\qquad - \frac{n(n + 1)}{2} \\[5pt] &\quad= \frac{n(n + 1)\big[2(n + 2) - 3\big]}{6} \\[5pt] &\quad= \frac{n(n + 1)(2n + 1)}{6}. \end{aligned}}
 \]
 
 \solutionhead{Exercise 9.11\enspace\textperiodcentered\enspace The integral of $e^x$}\hfill\hyperref[m09:ex-9-11]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-11}
 
 \textbf{(a)} Multiply out: $(r - 1)\big(1 + r + \dots + r^{n-1}\big) = \big(r + r^2 + \dots + r^n\big) - \big(1 + r + \dots + r^{n-1}\big)\mathclose{\text{.}}$ Every power from $r$ to $r^{n-1}$ appears once with each sign and cancels: the difference telescopes to $r^n - 1\mathclose{\text{.}}$ Since $r \ne 1\mathclose{\text{,}}$ divide by $r - 1\mathclose{\text{.}}$
 
-\textbf{(b)} Here $\Delta x = \tfrac1n\mathclose{\text{,}}$ and the left ends are $x_i = \tfrac{i}{n}$ for $i = 0, \dots, n - 1\mathclose{\text{,}}$ so
+\textbf{(b)} Here $\Delta x = \tfrac1n\mathclose{\text{,}}$ and the left ends are $x_i = \tfrac{i}{n}$ for $i = 0,\allowbreak \dots,\allowbreak n - 1\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} L_n &= \sum_{i=0}^{n-1} e^{i/n}\cdot\frac1n \\[5pt] &= \frac1n\sum_{i=0}^{n-1}\big(e^{1/n}\big)^i. \end{aligned}
+\fitmath{\begin{aligned} L_n &= \sum_{i=0}^{n-1} e^{i/n}\cdot\frac1n \\[5pt] &= \frac1n\sum_{i=0}^{n-1}\big(e^{1/n}\big)^i. \end{aligned}}
 \]
 
 This is the sum of (a) with $r = e^{1/n}\mathclose{\text{,}}$ which is not 1 because $\tfrac1n \ne 0\mathclose{\text{,}}$ and $r^n = e\mathclose{\text{.}}$ So $L_n = \tfrac1n \cdot \tfrac{e - 1}{e^{1/n} - 1}\mathclose{\text{,}}$ which is the formula.
@@ -1474,28 +1474,28 @@ This is the sum of (a) with $r = e^{1/n}\mathclose{\text{,}}$ which is not 1 bec
 \textbf{(c)} Put $h = \tfrac1n\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} \frac{1/n}{e^{1/n} - 1} &= \frac{h}{e^h - 1} \\[5pt] &= \frac{1}{(e^h - 1)/h}. \end{aligned}
+\fitmath{\begin{aligned} \frac{1/n}{e^{1/n} - 1} &= \frac{h}{e^h - 1} \\[5pt] &= \frac{1}{(e^h - 1)/h}. \end{aligned}}
 \]
 
 As $n \to \infty\mathclose{\text{,}}$ $h \to 0^+\mathclose{\text{,}}$ and $\tfrac{e^h - 1}{h} = \tfrac{e^{0+h} - e^0}{h}$ is the difference quotient of $e^x$ at 0. Its limit is the derivative of $e^x$ at 0, which is $e^0 = 1$ (Module 6). So $L_n \to (e - 1) \cdot \tfrac11 = e - 1\mathclose{\text{.}}$ Since $e^x$ is continuous, it is integrable, and by Theorem 9.4
 
 \[
-\begin{aligned} \int_0^1 e^x\,dx &= \lim_{n\to\infty} L_n \\[5pt] &= e - 1 \approx 1.718. \end{aligned}
+\fitmath{\begin{aligned} \int_0^1 e^x\,dx &= \lim_{n\to\infty} L_n \\[5pt] &= e - 1 \approx 1.718. \end{aligned}}
 \]
 
 \solutionhead{Exercise 9.12\enspace\textperiodcentered\enspace A zero integral}\hfill\hyperref[m09:ex-9-12]{\small\textit{back to the exercise}}\label{sol-m09:ex-9-12}
 
-\textbf{(a)} Let $\varepsilon = \tfrac{f(c)}{2} > 0\mathclose{\text{.}}$ Since $f$ is continuous at $c\mathclose{\text{,}}$ there is a $\delta > 0$ such that $\abs{f(x) - f(c)} < \tfrac{f(c)}{2}\mathclose{\text{,}}$ and so $f(x) > \tfrac{f(c)}{2}\mathclose{\text{,}}$ for every $x$ in $[a, b]$ with $\abs{x - c} < \delta\mathclose{\text{.}}$ Let $p = \max\big(a, c - \tfrac{\delta}{2}\big)$ and $q = \min\big(b, c + \tfrac{\delta}{2}\big)\mathclose{\text{.}}$ Then $p < q$ (because $a < b$ and $\delta > 0\mathclose{\text{),}}$ $[p, q]$ lies in $[a, b]\mathclose{\text{,}}$ and $f(x) > \tfrac{f(c)}{2}$ on $[p, q]\mathclose{\text{.}}$ By additivity,
+\textbf{(a)} Let $\varepsilon = \tfrac{f(c)}{2} > 0\mathclose{\text{.}}$ Since $f$ is continuous at $c\mathclose{\text{,}}$ there is a $\delta > 0$ such that $\abs{f(x) - f(c)} < \tfrac{f(c)}{2}\mathclose{\text{,}}$ and so $f(x) > \tfrac{f(c)}{2}\mathclose{\text{,}}$ for every $x$ in $[a,\allowbreak b]$ with $\abs{x - c} < \delta\mathclose{\text{.}}$ Let $p = \max\big(a,\allowbreak c - \tfrac{\delta}{2}\big)$ and $q = \min\big(b,\allowbreak c + \tfrac{\delta}{2}\big)\mathclose{\text{.}}$ Then $p < q$ (because $a < b$ and $\delta > 0\mathclose{\text{),}}$ $[p,\allowbreak q]$ lies in $[a,\allowbreak b]\mathclose{\text{,}}$ and $f(x) > \tfrac{f(c)}{2}$ on $[p,\allowbreak q]\mathclose{\text{.}}$ By additivity,
 
 \[
-\int_a^b f = \int_a^p f + \int_p^q f + \int_q^b f.
+\fitmath{\int_a^b f = \int_a^p f + \int_p^q f + \int_q^b f.}
 \]
 
 The first and last integrals are at least 0 by Theorem 9.7(a), since $f \ge 0$ (or are 0, if $p = a$ or $q = b\mathclose{\text{).}}$ The middle one is at least $\tfrac{f(c)}{2}(q - p) > 0$ by Theorem 9.7(c). So $\int_a^b f > 0\mathclose{\text{.}}$
 
-\textbf{(b)} Suppose $\int_a^b f = 0\mathclose{\text{.}}$ If $f$ were not 0 everywhere on $[a, b]\mathclose{\text{,}}$ there would be a $c$ with $f(c) > 0\mathclose{\text{,}}$ since $f \ge 0\mathclose{\text{,}}$ and (a) would give $\int_a^b f > 0\mathclose{\text{,}}$ not 0. So $f(x) = 0$ for every $x$ in $[a, b]\mathclose{\text{.}}$
+\textbf{(b)} Suppose $\int_a^b f = 0\mathclose{\text{.}}$ If $f$ were not 0 everywhere on $[a,\allowbreak b]\mathclose{\text{,}}$ there would be a $c$ with $f(c) > 0\mathclose{\text{,}}$ since $f \ge 0\mathclose{\text{,}}$ and (a) would give $\int_a^b f > 0\mathclose{\text{,}}$ not 0. So $f(x) = 0$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{.}}$
 
-\textbf{(c)} Let $g(\tfrac12) = 1$ and $g(x) = 0$ for every other $x$ in $[0, 1]\mathclose{\text{.}}$ It is bounded and has one discontinuity, so it is integrable (Theorem 9.3). In a Riemann sum, only the subintervals that contain $\tfrac12$ (at most two of them) can have a sample point where $g$ is not 0, and each has width at most $\norm{P}\mathclose{\text{.}}$ So every Riemann sum lies between 0 and $2\norm{P}\mathclose{\text{,}}$ and the sums approach 0: $\int_0^1 g(x)\,dx = 0\mathclose{\text{,}}$ although $g(\tfrac12) = 1\mathclose{\text{.}}$
+\textbf{(c)} Let $g(\tfrac12) = 1$ and $g(x) = 0$ for every other $x$ in $[0,\allowbreak 1]\mathclose{\text{.}}$ It is bounded and has one discontinuity, so it is integrable (Theorem 9.3). In a Riemann sum, only the subintervals that contain $\tfrac12$ (at most two of them) can have a sample point where $g$ is not 0, and each has width at most $\norm{P}\mathclose{\text{.}}$ So every Riemann sum lies between 0 and $2\norm{P}\mathclose{\text{,}}$ and the sums approach 0: $\int_0^1 g(x)\,dx = 0\mathclose{\text{,}}$ although $g(\tfrac12) = 1\mathclose{\text{.}}$
 
 \section*{Answers: Check yourself}\label{m09:answers}
 \addcontentsline{toc}{section}{Answers: Check yourself}
@@ -1504,8 +1504,8 @@ The first and last integrals are at least 0 by Theorem 9.7(a), since $f \ge 0$ (
 \item \textbf{(B)} $1 + 4 + 9 + 16 = 30\mathclose{\text{.}}$ 100 is $(1 + 2 + 3 + 4)^2\mathclose{\text{,}}$ the square of the sum rather than the sum of the squares; 16 is the last term alone; 10 is $\sum i\mathclose{\text{,}}$ without the squares.
 \item \textbf{(A)} $\Delta x = 1\mathclose{\text{,}}$ and the right ends are 1, 2 and 3, so $R_3 = 1 + 2 + 3 = 6\mathclose{\text{.}}$ 4.5 is the exact integral, the area of a triangle with base 3 and height 3: $R_3$ overestimates it because $x$ increases. 3 is the left sum $0 + 1 + 2\mathclose{\text{.}}$ 9 is the area of one rectangle of height $f(3)$ over the whole interval.
 \item \textbf{(D)} On each subinterval a decreasing function is largest at the left end and smallest at the right end, so the left rectangles stick out above the graph and the right ones stay below it. $L_n \le \int \le R_n$ holds for increasing functions. $L_n = R_n$ only when $f(a) = f(b)\mathclose{\text{,}}$ since $L_n - R_n = \big(f(a) - f(b)\big)\Delta x\mathclose{\text{,}}$ which is positive here. For the same reason $L_n > R_n\mathclose{\text{,}}$ so $M_n \le L_n \le R_n$ is false.
-\item \textbf{(C)} $x^3$ is odd and $[-2, 2]$ is symmetric about 0, so the area below the axis on $[-2, 0]$ cancels the area above it on $[0, 2]\mathclose{\text{.}}$ 8 is $2\int_0^2 x^3\,dx\mathclose{\text{,}}$ the rule for even functions; 4 is $\int_0^2 x^3\,dx\mathclose{\text{,}}$ only the right half; 16 is $2^4\mathclose{\text{.}}$
-\item \textbf{(A)} The line is below the axis on $[0, 1]\mathclose{\text{,}}$ a triangle of area $\tfrac12\mathclose{\text{,}}$ and above it on $[1, 3]\mathclose{\text{,}}$ a triangle of area 2; the integral is the signed area $2 - \tfrac12 = \tfrac32\mathclose{\text{.}}$ $\tfrac52$ adds the two areas, which gives the total area, not the integral; 2 counts only the part above the axis, and $-\tfrac12$ only the part below.
+\item \textbf{(C)} $x^3$ is odd and $[-2,\allowbreak 2]$ is symmetric about 0, so the area below the axis on $[-2,\allowbreak 0]$ cancels the area above it on $[0,\allowbreak 2]\mathclose{\text{.}}$ 8 is $2\int_0^2 x^3\,dx\mathclose{\text{,}}$ the rule for even functions; 4 is $\int_0^2 x^3\,dx\mathclose{\text{,}}$ only the right half; 16 is $2^4\mathclose{\text{.}}$
+\item \textbf{(A)} The line is below the axis on $[0,\allowbreak 1]\mathclose{\text{,}}$ a triangle of area $\tfrac12\mathclose{\text{,}}$ and above it on $[1,\allowbreak 3]\mathclose{\text{,}}$ a triangle of area 2; the integral is the signed area $2 - \tfrac12 = \tfrac32\mathclose{\text{.}}$ $\tfrac52$ adds the two areas, which gives the total area, not the integral; 2 counts only the part above the axis, and $-\tfrac12$ only the part below.
 \item \textbf{(D)} By additivity, $\int_0^1 f + \int_1^4 f = \int_0^4 f\mathclose{\text{,}}$ so $\int_1^4 f = 7 - 2 = 5\mathclose{\text{.}}$ 9 adds instead of subtracting; $-5$ is $\int_4^1 f\mathclose{\text{,}}$ with the limits reversed; $\tfrac{21}{4}$ assumes that the integral is proportional to the length of the interval, which is true for a constant $f$ but not in general.
 \item \textbf{(B)} $\int_0^3 2x\,dx$ is the area of a triangle with base 3 and height 6, which is 9, and $f_{\text{avg}} = \tfrac93 = 3\mathclose{\text{.}}$ 9 is the integral, not yet divided by the length of the interval; 6 is the largest value, $f(3)\mathclose{\text{;}}$ $\tfrac32$ is the middle of the interval, the point where $f$ takes its average value, not the value itself.
 \item \textbf{(C)} The third function is bounded and has one jump, at 1, so it is integrable (Theorem 9.3); its integral is $1 + 3 = 4\mathclose{\text{.}}$ The first and the last are unbounded near 0 and near 1, and an integrable function must be bounded. The second is discontinuous everywhere: its Riemann sums can be 2 or 0 however fine the partition (Going deeper, Section 9.4).

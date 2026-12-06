@@ -19,48 +19,48 @@
 
 \section{Local extrema and critical points}\label{m18:critical-points}
 
-Picture a function of two variables as a landscape: above the point $(x, y)$ of a map the ground is at height $z = f(x, y)\mathclose{\text{,}}$ and the level curves $f(x, y) = c$ are the contour lines of the map (Module 17). Three kinds of place have level ground underfoot: the top of a hill, the bottom of a hollow, and a mountain pass, the lowest point of a ridge and the highest point of the path across it. This module finds such places and tells them apart. Then it finds the extreme values of a function on a region, optimises under constraints, fits lines to data, and studies how gradient descent, a method used to train machine-learning models, searches for the bottom of a valley. Unless a passage says otherwise, $f$ is a function of two variables; most of the ideas extend to more.
+Picture a function of two variables as a landscape: above the point $(x,\allowbreak y)$ of a map the ground is at height $z = f(x,\allowbreak y)\mathclose{\text{,}}$ and the level curves $f(x,\allowbreak y) = c$ are the contour lines of the map (Module 17). Three kinds of place have level ground underfoot: the top of a hill, the bottom of a hollow, and a mountain pass, the lowest point of a ridge and the highest point of the path across it. This module finds such places and tells them apart. Then it finds the extreme values of a function on a region, optimises under constraints, fits lines to data, and studies how gradient descent, a method used to train machine-learning models, searches for the bottom of a valley. Unless a passage says otherwise, $f$ is a function of two variables; most of the ideas extend to more.
 
 \begin{definitionbox}{Definition 18.1\enspace\textperiodcentered\enspace Local and absolute extrema}
-Let $f$ be a function of two variables with domain $D\mathclose{\text{,}}$ and let $(a, b)$ be a point of $D\mathclose{\text{.}}$
+Let $f$ be a function of two variables with domain $D\mathclose{\text{,}}$ and let $(a,\allowbreak b)$ be a point of $D\mathclose{\text{.}}$
 
 \begin{itemize}
-\item $f(a, b)$ is the \textbf{absolute maximum} value of $f$ if $f(a, b) \ge f(x, y)$ for every point $(x, y)$ of $D\mathclose{\text{,}}$ and the \textbf{absolute minimum} value if $f(a, b) \le f(x, y)$ for every $(x, y)$ in $D\mathclose{\text{.}}$
-\item $f(a, b)$ is a \textbf{local maximum} value of $f$ if $f(a, b) \ge f(x, y)$ for every $(x, y)$ in some open disc centred at $(a, b)$ that lies in $D\mathclose{\text{,}}$ and a \textbf{local minimum} value if $f(a, b) \le f(x, y)$ for every $(x, y)$ in such a disc.
+\item $f(a,\allowbreak b)$ is the \textbf{absolute maximum} value of $f$ if $f(a,\allowbreak b) \ge f(x,\allowbreak y)$ for every point $(x,\allowbreak y)$ of $D\mathclose{\text{,}}$ and the \textbf{absolute minimum} value if $f(a,\allowbreak b) \le f(x,\allowbreak y)$ for every $(x,\allowbreak y)$ in $D\mathclose{\text{.}}$
+\item $f(a,\allowbreak b)$ is a \textbf{local maximum} value of $f$ if $f(a,\allowbreak b) \ge f(x,\allowbreak y)$ for every $(x,\allowbreak y)$ in some open disc centred at $(a,\allowbreak b)$ that lies in $D\mathclose{\text{,}}$ and a \textbf{local minimum} value if $f(a,\allowbreak b) \le f(x,\allowbreak y)$ for every $(x,\allowbreak y)$ in such a disc.
 \end{itemize}
 
-The \textbf{open disc} of radius $r > 0$ centred at $(a, b)$ is the set of points $(x, y)$ with $(x - a)^2 + (y - b)^2 < r^2\mathclose{\text{:}}$ the points whose distance from $(a, b)$ is less than $r\mathclose{\text{.}}$
+The \textbf{open disc} of radius $r > 0$ centred at $(a,\allowbreak b)$ is the set of points $(x,\allowbreak y)$ with $(x - a)^2 + (y - b)^2 < r^2\mathclose{\text{:}}$ the points whose distance from $(a,\allowbreak b)$ is less than $r\mathclose{\text{.}}$
 \end{definitionbox}
 
 These are the \textbf{extreme values}, or \textbf{extrema}. “Local” means “compared with every nearby point, in every direction”, so a point on the edge of the domain is never a local extremum, as in Module 8.
 
 \begin{theorembox}{Theorem 18.1\enspace\textperiodcentered\enspace Fermat’s theorem in two variables}
-If $f$ has a local maximum or a local minimum at $(a, b)\mathclose{\text{,}}$ and the first partial derivatives of $f$ exist at $(a, b)\mathclose{\text{,}}$ then
+If $f$ has a local maximum or a local minimum at $(a,\allowbreak b)\mathclose{\text{,}}$ and the first partial derivatives of $f$ exist at $(a,\allowbreak b)\mathclose{\text{,}}$ then
 
 \[
-f_x(a, b) = 0 \quad\text{and}\quad f_y(a, b) = 0,
+\fitmath{f_x(a, b) = 0 \quad\text{and}\quad f_y(a, b) = 0,}
 \]
 
-that is, $\nabla f(a, b) = \vb{0}\mathclose{\text{.}}$
+that is, $\nabla f(a,\allowbreak b) = \vb{0}\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-Suppose that $f(a, b)$ is a local maximum value: $f(x, y) \le f(a, b)$ on an open disc of radius $r$ centred at $(a, b)$ that lies in the domain. Walk along the horizontal line through $(a, b)\mathclose{\text{:}}$ the function $g(x) = f(x, b)$ is defined for $\abs{x - a} < r\mathclose{\text{,}}$ since those points $(x, b)$ lie in the disc, and $g(x) \le g(a)$ there. So $g$ has a local maximum at $a\mathclose{\text{.}}$ Its derivative there is $g'(a) = f_x(a, b)\mathclose{\text{,}}$ which exists, because a partial derivative is the ordinary derivative along such a line (Module 17). By Fermat’s theorem in one variable (\hyperref[m08:extrema]{Theorem 8.1}), $g'(a) = 0\mathclose{\text{,}}$ that is, $f_x(a, b) = 0\mathclose{\text{.}}$ The vertical line through $(a, b)\mathclose{\text{,}}$ with $h(y) = f(a, y)\mathclose{\text{,}}$ gives $f_y(a, b) = 0$ in the same way. Finally, a local minimum of $f$ is a local maximum of $-f\mathclose{\text{.}}$
+Suppose that $f(a,\allowbreak b)$ is a local maximum value: $f(x,\allowbreak y) \le f(a,\allowbreak b)$ on an open disc of radius $r$ centred at $(a,\allowbreak b)$ that lies in the domain. Walk along the horizontal line through $(a,\allowbreak b)\mathclose{\text{:}}$ the function $g(x) = f(x,\allowbreak b)$ is defined for $\abs{x - a} < r\mathclose{\text{,}}$ since those points $(x,\allowbreak b)$ lie in the disc, and $g(x) \le g(a)$ there. So $g$ has a local maximum at $a\mathclose{\text{.}}$ Its derivative there is $g'(a) = f_x(a,\allowbreak b)\mathclose{\text{,}}$ which exists, because a partial derivative is the ordinary derivative along such a line (Module 17). By Fermat’s theorem in one variable (\hyperref[m08:extrema]{Theorem 8.1}), $g'(a) = 0\mathclose{\text{,}}$ that is, $f_x(a,\allowbreak b) = 0\mathclose{\text{.}}$ The vertical line through $(a,\allowbreak b)\mathclose{\text{,}}$ with $h(y) = f(a,\allowbreak y)\mathclose{\text{,}}$ gives $f_y(a,\allowbreak b) = 0$ in the same way. Finally, a local minimum of $f$ is a local maximum of $-f\mathclose{\text{.}}$
 \end{proof}
 
-Geometrically: where a local extremum has a tangent plane $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$ (Module 17), the plane is horizontal, $z = f(a, b)\mathclose{\text{.}}$
+Geometrically: where a local extremum has a tangent plane $z = f(a,\allowbreak b) + f_x(a,\allowbreak b)(x - a) + f_y(a,\allowbreak b)(y - b)$ (Module 17), the plane is horizontal, $z = f(a,\allowbreak b)\mathclose{\text{.}}$
 
 \begin{definitionbox}{Definition 18.2\enspace\textperiodcentered\enspace Critical point}
-A \textbf{critical point} of $f$ is a point $(a, b)$ of its domain where $\nabla f(a, b) = \vb{0}\mathclose{\text{,}}$ that is, $f_x(a, b) = f_y(a, b) = 0\mathclose{\text{,}}$ or where $f_x$ or $f_y$ does not exist.
+A \textbf{critical point} of $f$ is a point $(a,\allowbreak b)$ of its domain where $\nabla f(a,\allowbreak b) = \vb{0}\mathclose{\text{,}}$ that is, $f_x(a,\allowbreak b) = f_y(a,\allowbreak b) = 0\mathclose{\text{,}}$ or where $f_x$ or $f_y$ does not exist.
 \end{definitionbox}
 
-In these words, Theorem 18.1 says: \textbf{every local extremum is at a critical point.} As in one variable, the converse fails. The simplest example is $f(x, y) = x^2 - y^2\mathclose{\text{.}}$ Its gradient $\nabla f = \langle 2x, -2y\rangle$ is $\vb{0}$ only at the origin, where $f(0, 0) = 0\mathclose{\text{.}}$ Walk through the origin along the two axes:
+In these words, Theorem 18.1 says: \textbf{every local extremum is at a critical point.} As in one variable, the converse fails. The simplest example is $f(x,\allowbreak y) = x^2 - y^2\mathclose{\text{.}}$ Its gradient $\nabla f = \langle 2x,\allowbreak -2y\rangle$ is $\vb{0}$ only at the origin, where $f(0,\allowbreak 0) = 0\mathclose{\text{.}}$ Walk through the origin along the two axes:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{ccc}
 \toprule
-$t$ & $f(t, 0) = t^2$ & $f(0, t) = -t^2$ \\
+$t$ & $f(t,\allowbreak 0) = t^2$ & $f(0,\allowbreak t) = -t^2$ \\
 \midrule
 $-1$ & $1$ & $-1$ \\
 $-0.5$ & $0.25$ & $-0.25$ \\
@@ -74,91 +74,91 @@ $1$ & $1$ & $-1$ \\
 \end{adjustbox}
 \end{center}
 
-Along the \mbox{$x$-axis} the origin is the lowest point; along the \mbox{$y$-axis} it is the highest. So every disc around the origin contains points where $f > 0$ and points where $f < 0\mathclose{\text{,}}$ and $f(0, 0) = 0$ is neither a local maximum nor a local minimum. The surface is shaped like a saddle, or a mountain pass (Figure 18.1).
+Along the \mbox{$x$-axis} the origin is the lowest point; along the \mbox{$y$-axis} it is the highest. So every disc around the origin contains points where $f > 0$ and points where $f < 0\mathclose{\text{,}}$ and $f(0,\allowbreak 0) = 0$ is neither a local maximum nor a local minimum. The surface is shaped like a saddle, or a mountain pass (Figure 18.1).
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-18-1.pdf}
-\captionof{figure}{Left: the surface $z = x^2 - y^2\mathclose{\text{.}}$ Along the \mbox{$x$-axis} it follows the parabola $z = x^2$ (green), lowest at the origin; along the \mbox{$y$-axis} it follows $z = -y^2$ (orange), highest at the origin. Right: its level curves $x^2 - y^2 = c$ are hyperbolas, green for $c = 1, 2, 3$ and orange for $c = -1, -2, -3\mathclose{\text{;}}$ the level curve $c = 0$ is the pair of dashed lines $y = \pm x\mathclose{\text{,}}$ which cross at the saddle point.}\label{m18:fig-18-1}
+\captionof{figure}{Left: the surface $z = x^2 - y^2\mathclose{\text{.}}$ Along the \mbox{$x$-axis} it follows the parabola $z = x^2$ (green), lowest at the origin; along the \mbox{$y$-axis} it follows $z = -y^2$ (orange), highest at the origin. Right: its level curves $x^2 - y^2 = c$ are hyperbolas, green for $c = 1,\allowbreak 2,\allowbreak 3$ and orange for $c = -1,\allowbreak -2,\allowbreak -3\mathclose{\text{;}}$ the level curve $c = 0$ is the pair of dashed lines $y = \pm x\mathclose{\text{,}}$ which cross at the saddle point.}\label{m18:fig-18-1}
 \end{figurebox}
 
 \begin{definitionbox}{Definition 18.3\enspace\textperiodcentered\enspace Saddle point}
-A critical point $(a, b)$ in the interior of the domain of $f$ (so some open disc centred there lies in the domain) is a \textbf{saddle point} if $f$ has neither a local maximum nor a local minimum there: every open disc centred at $(a, b)$ contains domain points where $f(x, y) > f(a, b)$ and points where $f(x, y) < f(a, b)\mathclose{\text{.}}$
+A critical point $(a,\allowbreak b)$ in the interior of the domain of $f$ (so some open disc centred there lies in the domain) is a \textbf{saddle point} if $f$ has neither a local maximum nor a local minimum there: every open disc centred at $(a,\allowbreak b)$ contains domain points where $f(x,\allowbreak y) > f(a,\allowbreak b)$ and points where $f(x,\allowbreak y) < f(a,\allowbreak b)\mathclose{\text{.}}$
 \end{definitionbox}
 
 Common contour pictures are small closed loops around a hilltop or a hollow, and a level curve crossing itself at a saddle point, like the lines $y = \pm x$ in Figure 18.1. These pictures are guides, not definitions: a saddle’s level curve need not cross itself, as $x^2 + y^3 = 0$ in Example 18.3 will show.
 
 \begin{examplebox}{Example 18.1\enspace\textperiodcentered\enspace Critical points of a cubic}
-Find the critical points of $f(x, y) = x^3 + y^3 - 3xy\mathclose{\text{.}}$
+Find the critical points of $f(x,\allowbreak y) = x^3 + y^3 - 3xy\mathclose{\text{.}}$
 
 $f$ is a polynomial, so its partial derivatives exist everywhere, and the critical points are the solutions of $\nabla f = \vb{0}\mathclose{\text{:}}$
 
 \[
-f_x = 3x^2 - 3y = 0, \qquad f_y = 3y^2 - 3x = 0.
+\fitmath{f_x = 3x^2 - 3y = 0, \qquad f_y = 3y^2 - 3x = 0.}
 \]
 
 The first equation says $y = x^2\mathclose{\text{,}}$ the second $x = y^2\mathclose{\text{.}}$ Substitute the first into the second: $x = (x^2)^2 = x^4\mathclose{\text{,}}$ that is,
 
 \[
-x^4 - x = x(x^3 - 1) = x(x - 1)(x^2 + x + 1) = 0.
+\fitmath{x^4 - x = x(x^3 - 1) = x(x - 1)(x^2 + x + 1) = 0.}
 \]
 
-The quadratic factor has no real zeros, since its discriminant is $1 - 4 = -3 < 0\mathclose{\text{.}}$ So $x = 0$ or $x = 1\mathclose{\text{,}}$ and $y = x^2$ gives the two critical points $(0, 0)$ and $(1, 1)\mathclose{\text{.}}$ Check the second: $f_x(1, 1) = 3 - 3 = 0$ and $f_y(1, 1) = 3 - 3 = 0\mathclose{\text{.}}$
+The quadratic factor has no real zeros, since its discriminant is $1 - 4 = -3 < 0\mathclose{\text{.}}$ So $x = 0$ or $x = 1\mathclose{\text{,}}$ and $y = x^2$ gives the two critical points $(0,\allowbreak 0)$ and $(1,\allowbreak 1)\mathclose{\text{.}}$ Check the second: $f_x(1,\allowbreak 1) = 3 - 3 = 0$ and $f_y(1,\allowbreak 1) = 3 - 3 = 0\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Three slips with critical points. \textbf{Calling every critical point an extremum}: the origin is a critical point of $x^2 - y^2$ but a saddle point. \textbf{Forgetting the points where a partial derivative does not exist}: the cone $f(x, y) = \sqrt{x^2 + y^2}$ has its absolute minimum 0 at the origin, where $f_x$ does not exist, since $\big(f(h, 0) - f(0, 0)\big)/h = \abs{h}/h$ is 1 for $h > 0$ and $-1$ for $h < 0\mathclose{\text{.}}$ \textbf{Losing solutions by dividing}: dividing $x = x^4$ by $x$ gives $x^3 = 1$ and loses $x = 0\mathclose{\text{,}}$ the critical point $(0, 0)\mathclose{\text{.}}$ Factor instead.
+Three slips with critical points. \textbf{Calling every critical point an extremum}: the origin is a critical point of $x^2 - y^2$ but a saddle point. \textbf{Forgetting the points where a partial derivative does not exist}: the cone $f(x,\allowbreak y) = \sqrt{x^2 + y^2}$ has its absolute minimum 0 at the origin, where $f_x$ does not exist, since $\big(f(h,\allowbreak 0) - f(0,\allowbreak 0)\big)/h = \abs{h}/h$ is 1 for $h > 0$ and $-1$ for $h < 0\mathclose{\text{.}}$ \textbf{Losing solutions by dividing}: dividing $x = x^4$ by $x$ gives $x^3 = 1$ and loses $x = 0\mathclose{\text{,}}$ the critical point $(0,\allowbreak 0)\mathclose{\text{.}}$ Factor instead.
 \end{pitfallbox}
 
 \section{The second derivative test}\label{m18:second-derivative-test}
 
 Module 8 told a peak from a valley by the sign of $f''(c)\mathclose{\text{.}}$ In two variables the test uses all three second partial derivatives, and the reason is a quadratic approximation.
 
-\textbf{The quadratic approximation.} Let $f$ have continuous second partial derivatives near $(a, b)\mathclose{\text{,}}$ and look at $f$ along the line from $(a, b)$ towards $(a + h, b + k)\mathclose{\text{:}}$ $g(t) = f(a + th, b + tk)\mathclose{\text{.}}$ By the chain rule of Module 17, $g'(t) = f_x h + f_y k\mathclose{\text{,}}$ and differentiating again, with Clairaut’s theorem $f_{yx} = f_{xy}\mathclose{\text{,}}$
+\textbf{The quadratic approximation.} Let $f$ have continuous second partial derivatives near $(a,\allowbreak b)\mathclose{\text{,}}$ and look at $f$ along the line from $(a,\allowbreak b)$ towards $(a + h,\allowbreak b + k)\mathclose{\text{:}}$ $g(t) = f(a + th,\allowbreak b + tk)\mathclose{\text{.}}$ By the chain rule of Module 17, $g'(t) = f_x h + f_y k\mathclose{\text{,}}$ and differentiating again, with Clairaut’s theorem $f_{yx} = f_{xy}\mathclose{\text{,}}$
 
 \[
-g''(t) = f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2,
+\fitmath{g''(t) = f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2,}
 \]
 
-where the partial derivatives are taken at $(a + th, b + tk)\mathclose{\text{.}}$ The Taylor polynomial of degree 2 of $g$ at 0 (Module 15), evaluated at $t = 1\mathclose{\text{,}}$ gives
+where the partial derivatives are taken at $(a + th,\allowbreak b + tk)\mathclose{\text{.}}$ The Taylor polynomial of degree 2 of $g$ at 0 (Module 15), evaluated at $t = 1\mathclose{\text{,}}$ gives
 
 \[
-\begin{aligned} &f(a + h, b + k) \\ &\quad\approx f(a, b) + f_x h + f_y k \\ &\qquad + \tfrac12\big(f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2\big), \end{aligned}
+\fitmath{\begin{aligned} &f(a + h, b + k) \\ &\quad\approx f(a, b) + f_x h + f_y k \\ &\qquad + \tfrac12\big(f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2\big), \end{aligned}}
 \]
 
-with every partial derivative now taken at $(a, b)\mathclose{\text{.}}$ The first three terms are the linear approximation of Module 17. At a critical point $f_x = f_y = 0\mathclose{\text{,}}$ so near $(a, b)$
+with every partial derivative now taken at $(a,\allowbreak b)\mathclose{\text{.}}$ The first three terms are the linear approximation of Module 17. At a critical point $f_x = f_y = 0\mathclose{\text{,}}$ so near $(a,\allowbreak b)$
 
 \[
-\begin{gathered} f(a + h, b + k) - f(a, b) \approx \tfrac12\,Q(h, k), \\ Q(h, k) = Ah^2 + 2Bhk + Ck^2, \end{gathered}
+\fitmath{\begin{gathered} f(a + h, b + k) - f(a, b) \approx \tfrac12\,Q(h, k), \\ Q(h, k) = Ah^2 + 2Bhk + Ck^2, \end{gathered}}
 \]
 
-where $A = f_{xx}(a, b)\mathclose{\text{,}}$ $B = f_{xy}(a, b)$ and $C = f_{yy}(a, b)\mathclose{\text{.}}$ Near a critical point the graph looks like the graph of the quadratic $Q\mathclose{\text{,}}$ so the question becomes: when is $Q(h, k)$ positive, when negative, and when both?
+where $A = f_{xx}(a,\allowbreak b)\mathclose{\text{,}}$ $B = f_{xy}(a,\allowbreak b)$ and $C = f_{yy}(a,\allowbreak b)\mathclose{\text{.}}$ Near a critical point the graph looks like the graph of the quadratic $Q\mathclose{\text{,}}$ so the question becomes: when is $Q(h,\allowbreak k)$ positive, when negative, and when both?
 
 \textbf{The sign of a quadratic.} If $A \ne 0\mathclose{\text{,}}$ complete the square:
 
 \[
-\begin{aligned} &Ah^2 + 2Bhk + Ck^2 \\ &\quad= A\Big(h + \frac{B}{A}k\Big)^2 + \frac{AC - B^2}{A}\,k^2. \end{aligned}
+\fitmath{\begin{aligned} &Ah^2 + 2Bhk + Ck^2 \\ &\quad= A\Big(h + \frac{B}{A}k\Big)^2 + \frac{AC - B^2}{A}\,k^2. \end{aligned}}
 \]
 
 \begin{itemize}
-\item If $AC - B^2 > 0\mathclose{\text{,}}$ both terms have the sign of $A\mathclose{\text{,}}$ and both are 0 only when $k = 0$ and then $h = 0\mathclose{\text{.}}$ So $Q(h, k)$ has the sign of $A$ for every $(h, k) \ne (0, 0)\mathclose{\text{:}}$ a bowl if $A > 0\mathclose{\text{,}}$ a dome if $A < 0\mathclose{\text{.}}$
-\item If $AC - B^2 < 0\mathclose{\text{,}}$ then $Q(1, 0) = A\mathclose{\text{,}}$ while along the line $h = -\tfrac{B}{A}k$ the first term vanishes and $Q$ has the opposite sign: $Q$ takes both signs, as on a saddle. (If $A = 0$ and $B \ne 0\mathclose{\text{,}}$ $Q = k(2Bh + Ck)$ takes both signs too.)
+\item If $AC - B^2 > 0\mathclose{\text{,}}$ both terms have the sign of $A\mathclose{\text{,}}$ and both are 0 only when $k = 0$ and then $h = 0\mathclose{\text{.}}$ So $Q(h,\allowbreak k)$ has the sign of $A$ for every $(h,\allowbreak k) \ne (0,\allowbreak 0)\mathclose{\text{:}}$ a bowl if $A > 0\mathclose{\text{,}}$ a dome if $A < 0\mathclose{\text{.}}$
+\item If $AC - B^2 < 0\mathclose{\text{,}}$ then $Q(1,\allowbreak 0) = A\mathclose{\text{,}}$ while along the line $h = -\tfrac{B}{A}k$ the first term vanishes and $Q$ has the opposite sign: $Q$ takes both signs, as on a saddle. (If $A = 0$ and $B \ne 0\mathclose{\text{,}}$ $Q = k(2Bh + Ck)$ takes both signs too.)
 \item If $AC - B^2 = 0\mathclose{\text{,}}$ $Q$ is 0 along a whole line through the origin, and the quadratic cannot decide.
 \end{itemize}
 
 The three models are $h^2 + k^2$ (a bowl), $-h^2 - k^2$ (a dome) and $h^2 - k^2$ (the saddle of Figure 18.1). The quadratic $2hk\mathclose{\text{,}}$ with $A = C = 0$ and $B = 1\mathclose{\text{,}}$ is the same saddle turned through $45^\circ\mathclose{\text{:}}$ with $h = (u - v)/\sqrt2$ and $k = (u + v)/\sqrt2\mathclose{\text{,}}$ it becomes $u^2 - v^2\mathclose{\text{.}}$
 
 \begin{definitionbox}{Definition 18.4\enspace\textperiodcentered\enspace The Hessian and its determinant}
-The \textbf{Hessian matrix} of $f$ at $(a, b)$ is the square array of its second partial derivatives there,
+The \textbf{Hessian matrix} of $f$ at $(a,\allowbreak b)$ is the square array of its second partial derivatives there,
 
 \[
-H = \begin{pmatrix} f_{xx} & f_{xy} \\ f_{yx} & f_{yy} \end{pmatrix},
+\fitmath{H = \begin{pmatrix} f_{xx} & f_{xy} \\ f_{yx} & f_{yy} \end{pmatrix},}
 \]
 
 and, when $f_{yx} = f_{xy}\mathclose{\text{,}}$ its \textbf{determinant} is the number
 
 \[
-D = f_{xx}f_{yy} - f_{xy}^2.
+\fitmath{D = f_{xx}f_{yy} - f_{xy}^2.}
 \]
 
 (A rectangular array of numbers is a \textbf{matrix}; the determinant of a two-by-two matrix $\begin{pmatrix} p & q \\ r & s \end{pmatrix}$ is $ps - qr\mathclose{\text{.)}}$
@@ -167,73 +167,73 @@ D = f_{xx}f_{yy} - f_{xy}^2.
 $D$ is the $AC - B^2$ of the completed square. Mathematical Foundations studies matrices in its \href{https://wrwei.github.io/tutorials/math/module_10_EN.html}{linear algebra modules}, and in \href{https://wrwei.github.io/tutorials/math/module_13_EN.html}{its Module 13} the quadratic forms behind this test in any number of variables.
 
 \begin{theorembox}{Theorem 18.2\enspace\textperiodcentered\enspace The second derivative test}
-Suppose that the second partial derivatives of $f$ are continuous on an open disc centred at $(a, b)\mathclose{\text{,}}$ and that $f_x(a, b) = 0$ and $f_y(a, b) = 0\mathclose{\text{.}}$ Let $D = f_{xx}(a, b)f_{yy}(a, b) - f_{xy}(a, b)^2\mathclose{\text{.}}$
+Suppose that the second partial derivatives of $f$ are continuous on an open disc centred at $(a,\allowbreak b)\mathclose{\text{,}}$ and that $f_x(a,\allowbreak b) = 0$ and $f_y(a,\allowbreak b) = 0\mathclose{\text{.}}$ Let $D = f_{xx}(a,\allowbreak b)f_{yy}(a,\allowbreak b) - f_{xy}(a,\allowbreak b)^2\mathclose{\text{.}}$
 
 \begin{itemize}
-\item If $D > 0$ and $f_{xx}(a, b) > 0\mathclose{\text{,}}$ then $f(a, b)$ is a local minimum value.
-\item If $D > 0$ and $f_{xx}(a, b) < 0\mathclose{\text{,}}$ then $f(a, b)$ is a local maximum value.
-\item If $D < 0\mathclose{\text{,}}$ then $(a, b)$ is a saddle point.
+\item If $D > 0$ and $f_{xx}(a,\allowbreak b) > 0\mathclose{\text{,}}$ then $f(a,\allowbreak b)$ is a local minimum value.
+\item If $D > 0$ and $f_{xx}(a,\allowbreak b) < 0\mathclose{\text{,}}$ then $f(a,\allowbreak b)$ is a local maximum value.
+\item If $D < 0\mathclose{\text{,}}$ then $(a,\allowbreak b)$ is a saddle point.
 \item If $D = 0\mathclose{\text{,}}$ the test is inconclusive.
 \end{itemize}
 \end{theorembox}
 
-When $D > 0\mathclose{\text{,}}$ $f_{xx}f_{yy} > f_{xy}^2 \ge 0\mathclose{\text{,}}$ so $f_{xx}$ and $f_{yy}$ have the same sign, and either one decides. The continuity of the second partial derivatives is what makes the quadratic $Q$ describe $f$ near $(a, b)\mathclose{\text{;}}$ the proof below shows where it is used.
+When $D > 0\mathclose{\text{,}}$ $f_{xx}f_{yy} > f_{xy}^2 \ge 0\mathclose{\text{,}}$ so $f_{xx}$ and $f_{yy}$ have the same sign, and either one decides. The continuity of the second partial derivatives is what makes the quadratic $Q$ describe $f$ near $(a,\allowbreak b)\mathclose{\text{;}}$ the proof below shows where it is used.
 
 \begin{deeperbox}{Going deeper: Why the second derivative test works}
-A first reading may skip this proof. Take $(h, k) \ne (0, 0)$ so small that the segment from $(a, b)$ to $(a + h, b + k)$ lies in the disc, and let $g(t) = f(a + th, b + tk)$ for $0 \le t \le 1\mathclose{\text{,}}$ as above. Since the second partial derivatives are continuous, $f_x$ and $f_y$ are differentiable, so the chain rule applies twice, and $g''(t) = f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2\mathclose{\text{,}}$ with the partial derivatives at $(a + th, b + tk)\mathclose{\text{.}}$ Taylor’s theorem with $n = 1$ (Module 15) gives $g(1) = g(0) + g'(0) + \tfrac12g''(c)$ for some $c$ between 0 and 1. Since $g'(0) = f_x(a, b)h + f_y(a, b)k = 0\mathclose{\text{,}}$
+A first reading may skip this proof. Take $(h,\allowbreak k) \ne (0,\allowbreak 0)$ so small that the segment from $(a,\allowbreak b)$ to $(a + h,\allowbreak b + k)$ lies in the disc, and let $g(t) = f(a + th,\allowbreak b + tk)$ for $0 \le t \le 1\mathclose{\text{,}}$ as above. Since the second partial derivatives are continuous, $f_x$ and $f_y$ are differentiable, so the chain rule applies twice, and $g''(t) = f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2\mathclose{\text{,}}$ with the partial derivatives at $(a + th,\allowbreak b + tk)\mathclose{\text{.}}$ Taylor’s theorem with $n = 1$ (Module 15) gives $g(1) = g(0) + g'(0) + \tfrac12g''(c)$ for some $c$ between 0 and 1. Since $g'(0) = f_x(a,\allowbreak b)h + f_y(a,\allowbreak b)k = 0\mathclose{\text{,}}$
 
 \[
 \begin{aligned} &f(a + h, b + k) - f(a, b) \\ &\quad= \tfrac12\big(f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2\big), \end{aligned} \tag{$*$}
 \]
 
-with the partial derivatives at $(a + ch, b + ck)\mathclose{\text{.}}$
+with the partial derivatives at $(a + ch,\allowbreak b + ck)\mathclose{\text{.}}$
 
-\textbf{Minimum.} Suppose $D > 0$ and $f_{xx} > 0$ at $(a, b)\mathclose{\text{.}}$ The functions $f_{xx}$ and $f_{xx}f_{yy} - f_{xy}^2$ are continuous and positive at $(a, b)\mathclose{\text{,}}$ so they stay positive on some smaller disc centred at $(a, b)\mathclose{\text{.}}$ If $(a + h, b + k)$ lies in that disc, so does $(a + ch, b + ck)\mathclose{\text{,}}$ and at that point the completed square shows that the bracket in $(*)$ is positive. So $f(a + h, b + k) > f(a, b)$ for every such $(h, k) \ne (0, 0)\mathclose{\text{:}}$ a local minimum. \textbf{Maximum.} Apply this to $-f\mathclose{\text{.}}$
+\textbf{Minimum.} Suppose $D > 0$ and $f_{xx} > 0$ at $(a,\allowbreak b)\mathclose{\text{.}}$ The functions $f_{xx}$ and $f_{xx}f_{yy} - f_{xy}^2$ are continuous and positive at $(a,\allowbreak b)\mathclose{\text{,}}$ so they stay positive on some smaller disc centred at $(a,\allowbreak b)\mathclose{\text{.}}$ If $(a + h,\allowbreak b + k)$ lies in that disc, so does $(a + ch,\allowbreak b + ck)\mathclose{\text{,}}$ and at that point the completed square shows that the bracket in $(*)$ is positive. So $f(a + h,\allowbreak b + k) > f(a,\allowbreak b)$ for every such $(h,\allowbreak k) \ne (0,\allowbreak 0)\mathclose{\text{:}}$ a local minimum. \textbf{Maximum.} Apply this to $-f\mathclose{\text{.}}$
 
-\textbf{Saddle.} Suppose $D < 0$ at $(a, b)\mathclose{\text{.}}$ The completed square gives directions $(h_1, k_1)$ and $(h_2, k_2)$ with $Q(h_1, k_1) > 0$ and $Q(h_2, k_2) < 0$ for the second partial derivatives at $(a, b)\mathclose{\text{.}}$ Put $(h, k) = (sh_1, sk_1)$ in $(*)\mathclose{\text{:}}$ then $f(a + sh_1, b + sk_1) - f(a, b) = \tfrac12s^2\big(f_{xx}h_1^2 + 2f_{xy}h_1k_1 + f_{yy}k_1^2\big)$ at a point between $(a, b)$ and $(a + sh_1, b + sk_1)\mathclose{\text{.}}$ As $s \to 0$ that point tends to $(a, b)\mathclose{\text{,}}$ and by continuity the bracket tends to $Q(h_1, k_1) > 0\mathclose{\text{;}}$ so $f > f(a, b)$ at points $(a + sh_1, b + sk_1)$ with small $s \ne 0\mathclose{\text{.}}$ In the same way $f < f(a, b)$ at points $(a + sh_2, b + sk_2)$ with small $s \ne 0\mathclose{\text{.}}$ Every disc centred at $(a, b)$ contains both kinds of point: a saddle point. \textbf{Inconclusive.} Example 18.3 shows three functions with $D = 0\mathclose{\text{:}}$ a minimum, and two saddle points.
+\textbf{Saddle.} Suppose $D < 0$ at $(a,\allowbreak b)\mathclose{\text{.}}$ The completed square gives directions $(h_1,\allowbreak k_1)$ and $(h_2,\allowbreak k_2)$ with $Q(h_1,\allowbreak k_1) > 0$ and $Q(h_2,\allowbreak k_2) < 0$ for the second partial derivatives at $(a,\allowbreak b)\mathclose{\text{.}}$ Put $(h,\allowbreak k) = (sh_1,\allowbreak sk_1)$ in $(*)\mathclose{\text{:}}$ then $f(a + sh_1,\allowbreak b + sk_1) - f(a,\allowbreak b) = \tfrac12s^2\big(f_{xx}h_1^2 + 2f_{xy}h_1k_1 + f_{yy}k_1^2\big)$ at a point between $(a,\allowbreak b)$ and $(a + sh_1,\allowbreak b + sk_1)\mathclose{\text{.}}$ As $s \to 0$ that point tends to $(a,\allowbreak b)\mathclose{\text{,}}$ and by continuity the bracket tends to $Q(h_1,\allowbreak k_1) > 0\mathclose{\text{;}}$ so $f > f(a,\allowbreak b)$ at points $(a + sh_1,\allowbreak b + sk_1)$ with small $s \ne 0\mathclose{\text{.}}$ In the same way $f < f(a,\allowbreak b)$ at points $(a + sh_2,\allowbreak b + sk_2)$ with small $s \ne 0\mathclose{\text{.}}$ Every disc centred at $(a,\allowbreak b)$ contains both kinds of point: a saddle point. \textbf{Inconclusive.} Example 18.3 shows three functions with $D = 0\mathclose{\text{:}}$ a minimum, and two saddle points.
 \end{deeperbox}
 
 \begin{examplebox}{Example 18.2\enspace\textperiodcentered\enspace Classifying the critical points of the cubic}
-Classify the critical points $(0, 0)$ and $(1, 1)$ of $f(x, y) = x^3 + y^3 - 3xy$ (Example 18.1), and decide whether $f$ has absolute extreme values.
+Classify the critical points $(0,\allowbreak 0)$ and $(1,\allowbreak 1)$ of $f(x,\allowbreak y) = x^3 + y^3 - 3xy$ (Example 18.1), and decide whether $f$ has absolute extreme values.
 
 The second partial derivatives are $f_{xx} = 6x\mathclose{\text{,}}$ $f_{xy} = -3$ and $f_{yy} = 6y\mathclose{\text{,}}$ all continuous, so
 
 \[
-D = (6x)(6y) - (-3)^2 = 36xy - 9.
+\fitmath{D = (6x)(6y) - (-3)^2 = 36xy - 9.}
 \]
 
 \begin{itemize}
-\item At $(0, 0)\mathclose{\text{:}}$ $D = -9 < 0\mathclose{\text{,}}$ a saddle point. You can see it directly: along the line $y = x\mathclose{\text{,}}$ $f(t, t) = 2t^3 - 3t^2 = t^2(2t - 3) < 0$ for $t \ne 0$ near 0, while along $y = -x\mathclose{\text{,}}$ $f(t, -t) = 3t^2 > 0\mathclose{\text{.}}$
-\item At $(1, 1)\mathclose{\text{:}}$ $D = 36 - 9 = 27 > 0$ and $f_{xx} = 6 > 0\mathclose{\text{,}}$ so $f(1, 1) = 1 + 1 - 3 = -1$ is a local minimum value.
+\item At $(0,\allowbreak 0)\mathclose{\text{:}}$ $D = -9 < 0\mathclose{\text{,}}$ a saddle point. You can see it directly: along the line $y = x\mathclose{\text{,}}$ $f(t,\allowbreak t) = 2t^3 - 3t^2 = t^2(2t - 3) < 0$ for $t \ne 0$ near 0, while along $y = -x\mathclose{\text{,}}$ $f(t,\allowbreak -t) = 3t^2 > 0\mathclose{\text{.}}$
+\item At $(1,\allowbreak 1)\mathclose{\text{:}}$ $D = 36 - 9 = 27 > 0$ and $f_{xx} = 6 > 0\mathclose{\text{,}}$ so $f(1,\allowbreak 1) = 1 + 1 - 3 = -1$ is a local minimum value.
 \end{itemize}
 
-The local minimum is not absolute: along the \mbox{$x$-axis} $f(x, 0) = x^3\mathclose{\text{,}}$ which tends to $-\infty$ as $x \to -\infty$ and to $\infty$ as $x \to \infty\mathclose{\text{.}}$ So $f$ has no absolute minimum and no absolute maximum. Figure 18.2 shows the level curves: small closed loops around $(1, 1)\mathclose{\text{,}}$ and the level curve $f = 0$ crossing itself at the saddle point.
+The local minimum is not absolute: along the \mbox{$x$-axis} $f(x,\allowbreak 0) = x^3\mathclose{\text{,}}$ which tends to $-\infty$ as $x \to -\infty$ and to $\infty$ as $x \to \infty\mathclose{\text{.}}$ So $f$ has no absolute minimum and no absolute maximum. Figure 18.2 shows the level curves: small closed loops around $(1,\allowbreak 1)\mathclose{\text{,}}$ and the level curve $f = 0$ crossing itself at the saddle point.
 \end{examplebox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-18-2.pdf}
-\captionof{figure}{Level curves of $f(x, y) = x^3 + y^3 - 3xy\mathclose{\text{.}}$ Around the local minimum at $(1, 1)$ the level curves $f = -0.8$ and $f = -0.4$ (blue) are closed loops; through the saddle point at the origin passes the level curve $f = 0$ (purple), which crosses itself there. The dashed square and the dots belong to Example 18.4: they mark the candidates for the absolute extreme values of $f$ on the square.}\label{m18:fig-18-2}
+\captionof{figure}{Level curves of $f(x,\allowbreak y) = x^3 + y^3 - 3xy\mathclose{\text{.}}$ Around the local minimum at $(1,\allowbreak 1)$ the level curves $f = -0.8$ and $f = -0.4$ (blue) are closed loops; through the saddle point at the origin passes the level curve $f = 0$ (purple), which crosses itself there. The dashed square and the dots belong to Example 18.4: they mark the candidates for the absolute extreme values of $f$ on the square.}\label{m18:fig-18-2}
 \end{figurebox}
 
 \begin{examplebox}{Example 18.3\enspace\textperiodcentered\enspace When $D = 0$}
 Show that $f_1 = x^2 + y^4\mathclose{\text{,}}$ $f_2 = x^2 - y^4$ and $f_3 = x^2 + y^3$ each have exactly one critical point, the origin, with $D = 0$ there, and decide what each has at the origin.
 
-The gradients are $\langle 2x, 4y^3\rangle\mathclose{\text{,}}$ $\langle 2x, -4y^3\rangle$ and $\langle 2x, 3y^2\rangle\mathclose{\text{,}}$ which are $\vb{0}$ only at $(0, 0)\mathclose{\text{.}}$ At the origin all three have $f_{xx} = 2\mathclose{\text{,}}$ $f_{xy} = 0$ and $f_{yy} = 0$ (it is $12y^2\mathclose{\text{,}}$ $-12y^2$ and $6y\mathclose{\text{),}}$ so $D = 2 \cdot 0 - 0^2 = 0\mathclose{\text{:}}$ the test is inconclusive, and you must look at $f$ itself.
+The gradients are $\langle 2x,\allowbreak 4y^3\rangle\mathclose{\text{,}}$ $\langle 2x,\allowbreak -4y^3\rangle$ and $\langle 2x,\allowbreak 3y^2\rangle\mathclose{\text{,}}$ which are $\vb{0}$ only at $(0,\allowbreak 0)\mathclose{\text{.}}$ At the origin all three have $f_{xx} = 2\mathclose{\text{,}}$ $f_{xy} = 0$ and $f_{yy} = 0$ (it is $12y^2\mathclose{\text{,}}$ $-12y^2$ and $6y\mathclose{\text{),}}$ so $D = 2 \cdot 0 - 0^2 = 0\mathclose{\text{:}}$ the test is inconclusive, and you must look at $f$ itself.
 
 \begin{itemize}
-\item $f_1(x, y) = x^2 + y^4 \ge 0 = f_1(0, 0)\mathclose{\text{:}}$ an absolute minimum.
-\item $f_2(x, 0) = x^2 > 0$ for $x \ne 0\mathclose{\text{,}}$ but $f_2(0, y) = -y^4 < 0$ for $y \ne 0\mathclose{\text{:}}$ a saddle point.
-\item $f_3(0, y) = y^3$ is positive for $y > 0$ and negative for $y < 0\mathclose{\text{:}}$ a saddle point, although $f_{xx} > 0$ and no direction makes $Q = 2h^2$ negative. Its zero level curve $x^2 = -y^3$ has a cusp at the origin, not a crossing.
+\item $f_1(x,\allowbreak y) = x^2 + y^4 \ge 0 = f_1(0,\allowbreak 0)\mathclose{\text{:}}$ an absolute minimum.
+\item $f_2(x,\allowbreak 0) = x^2 > 0$ for $x \ne 0\mathclose{\text{,}}$ but $f_2(0,\allowbreak y) = -y^4 < 0$ for $y \ne 0\mathclose{\text{:}}$ a saddle point.
+\item $f_3(0,\allowbreak y) = y^3$ is positive for $y > 0$ and negative for $y < 0\mathclose{\text{:}}$ a saddle point, although $f_{xx} > 0$ and no direction makes $Q = 2h^2$ negative. Its zero level curve $x^2 = -y^3$ has a cusp at the origin, not a crossing.
 \end{itemize}
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Three slips with the test. \textbf{Reading $f_{xx}$ when $D < 0$}: then the point is a saddle point, whatever the sign of $f_{xx}\mathclose{\text{.}}$ \textbf{Checking only $f_{xx}$ and $f_{yy}$}: $f(x, y) = x^2 + 3xy + y^2$ has $f_{xx} = f_{yy} = 2 > 0$ at its critical point $(0, 0)\mathclose{\text{,}}$ but $D = 4 - 9 = -5 < 0\mathclose{\text{,}}$ and indeed $f(t, -t) = -t^2 < 0\mathclose{\text{:}}$ the mixed term $3xy$ wins along the line $y = -x\mathclose{\text{.}}$ \textbf{Treating $D = 0$ as a saddle point}: it means only that the test is inconclusive (Example 18.3).
+Three slips with the test. \textbf{Reading $f_{xx}$ when $D < 0$}: then the point is a saddle point, whatever the sign of $f_{xx}\mathclose{\text{.}}$ \textbf{Checking only $f_{xx}$ and $f_{yy}$}: $f(x,\allowbreak y) = x^2 + 3xy + y^2$ has $f_{xx} = f_{yy} = 2 > 0$ at its critical point $(0,\allowbreak 0)\mathclose{\text{,}}$ but $D = 4 - 9 = -5 < 0\mathclose{\text{,}}$ and indeed $f(t,\allowbreak -t) = -t^2 < 0\mathclose{\text{:}}$ the mixed term $3xy$ wins along the line $y = -x\mathclose{\text{.}}$ \textbf{Treating $D = 0$ as a saddle point}: it means only that the test is inconclusive (Example 18.3).
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Classifying critical points with SymPy}
-\code{sp.hessian} builds the Hessian matrix, and \code{solve} with a list of equations solves the system $\nabla f = \vb{0}\mathclose{\text{.}}$ Declare the symbols real, so that only real solutions come back:
+\code{sp.\allowbreak{}hessian} builds the Hessian matrix, and \code{solve} with a list of equations solves the system $\nabla f = \vb{0}\mathclose{\text{.}}$ Declare the symbols real, so that only real solutions come back:
 
 \codetitle{Python}
 \begin{codepython}
@@ -291,7 +291,7 @@ print(len(sp.solve([sp.diff(g, u), sp.diff(g, v)], [u, v], dict=True)), 'solutio
 
 \section{Absolute extrema on closed bounded regions}\label{m18:absolute-extrema}
 
-Module 8 found the absolute extreme values of a continuous function on a closed interval $[a, b]$ by comparing its values at the critical numbers and at the two endpoints. In two variables the interval becomes a region, and we must check its whole boundary, usually made of curves.
+Module 8 found the absolute extreme values of a continuous function on a closed interval $[a,\allowbreak b]$ by comparing its values at the critical numbers and at the two endpoints. In two variables the interval becomes a region, and we must check its whole boundary, usually made of curves.
 
 \begin{definitionbox}{Definition 18.5\enspace\textperiodcentered\enspace Interior, boundary, closed and bounded}
 Let $R$ be a set of points of the plane. A point $P$ is an \textbf{interior point} of $R$ if some open disc centred at $P$ lies in $R\mathclose{\text{,}}$ and a \textbf{boundary point} of $R$ if every open disc centred at $P$ contains points of $R$ and points not in $R\mathclose{\text{.}}$ The set $R$ is \textbf{closed} if it contains all its boundary points, and \textbf{bounded} if it lies inside some disc.
@@ -300,10 +300,10 @@ Let $R$ be a set of points of the plane. A point $P$ is an \textbf{interior poin
 The disc $x^2 + y^2 \le 1$ is closed and bounded; its boundary is the circle $x^2 + y^2 = 1\mathclose{\text{.}}$ The open disc $x^2 + y^2 < 1$ is bounded but not closed, since it leaves out the whole circle. A rectangle with its sides, the set of points with $a \le x \le b$ and $c \le y \le d\mathclose{\text{,}}$ is closed and bounded, and so is a triangle with its sides. The half-plane $y \ge 0$ is closed but not bounded.
 
 \begin{theorembox}{Theorem 18.3\enspace\textperiodcentered\enspace The Extreme Value Theorem in two variables}
-If $f$ is continuous on a nonempty, closed, bounded set $R$ in the plane, then $f$ has an absolute maximum value $f(x_1, y_1)$ and an absolute minimum value $f(x_2, y_2)$ on $R\mathclose{\text{,}}$ at some points $(x_1, y_1)$ and $(x_2, y_2)$ of $R\mathclose{\text{.}}$
+If $f$ is continuous on a nonempty, closed, bounded set $R$ in the plane, then $f$ has an absolute maximum value $f(x_1,\allowbreak y_1)$ and an absolute minimum value $f(x_2,\allowbreak y_2)$ on $R\mathclose{\text{,}}$ at some points $(x_1,\allowbreak y_1)$ and $(x_2,\allowbreak y_2)$ of $R\mathclose{\text{.}}$
 \end{theorembox}
 
-As for the one-variable theorem of \hyperref[m03:evt]{Module 3}, the proof belongs to real analysis, and this series uses the theorem without proof; it holds in three or more variables too. Each hypothesis is needed. On the open disc $x^2 + y^2 < 1\mathclose{\text{,}}$ $f(x, y) = x + y$ has no maximum: its values come as close to $\sqrt2$ as you like near $\big(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\big)\mathclose{\text{,}}$ a point of the missing circle, but never reach it. On the half-plane $y \ge 0$ the same $f$ is not bounded. And on the closed disc, the function equal to $x + y$ except at $\big(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\big)\mathclose{\text{,}}$ where it is 0, is not continuous and has no maximum.
+As for the one-variable theorem of \hyperref[m03:evt]{Module 3}, the proof belongs to real analysis, and this series uses the theorem without proof; it holds in three or more variables too. Each hypothesis is needed. On the open disc $x^2 + y^2 < 1\mathclose{\text{,}}$ $f(x,\allowbreak y) = x + y$ has no maximum: its values come as close to $\sqrt2$ as you like near $\big(\tfrac{1}{\sqrt2},\allowbreak \tfrac{1}{\sqrt2}\big)\mathclose{\text{,}}$ a point of the missing circle, but never reach it. On the half-plane $y \ge 0$ the same $f$ is not bounded. And on the closed disc, the function equal to $x + y$ except at $\big(\tfrac{1}{\sqrt2},\allowbreak \tfrac{1}{\sqrt2}\big)\mathclose{\text{,}}$ where it is 0, is not continuous and has no maximum.
 
 \begin{theorembox}{Theorem 18.4\enspace\textperiodcentered\enspace Where the absolute extreme values are}
 Let $f$ be continuous on a nonempty, closed, bounded set $R\mathclose{\text{.}}$ Then $f$ has an absolute maximum value and an absolute minimum value on $R\mathclose{\text{,}}$ and each of them is taken at a boundary point of $R$ or at a critical point of $f$ that is an interior point of $R\mathclose{\text{.}}$
@@ -318,7 +318,7 @@ By Theorem 18.3, the absolute maximum value on $R$ is $f(P)$ for some point $P$ 
 
 \begin{enumerate}
 \item Find the critical points of $f$ inside $R\mathclose{\text{,}}$ and the values of $f$ there.
-\item Find the largest and the smallest values of $f$ on the boundary of $R\mathclose{\text{.}}$ Usually the boundary consists of pieces (the sides of a polygon, arcs of curves) on each of which $f$ becomes a function of one variable: substitute the equation of a side, such as $y = 2\mathclose{\text{,}}$ or a parametrisation, such as $(\cos t, \sin t)$ on a circle, and use the closed interval method of \hyperref[m08:closed-interval]{Module 8}, with the ends of each piece.
+\item Find the largest and the smallest values of $f$ on the boundary of $R\mathclose{\text{.}}$ Usually the boundary consists of pieces (the sides of a polygon, arcs of curves) on each of which $f$ becomes a function of one variable: substitute the equation of a side, such as $y = 2\mathclose{\text{,}}$ or a parametrisation, such as $(\cos t,\allowbreak \sin t)$ on a circle, and use the closed interval method of \hyperref[m08:closed-interval]{Module 8}, with the ends of each piece.
 \item The largest of all these values is the absolute maximum value; the smallest is the absolute minimum value.
 \end{enumerate}
 \end{keyideabox}
@@ -326,47 +326,47 @@ By Theorem 18.3, the absolute maximum value on $R$ is $f(P)$ for some point $P$ 
 As in one variable, no test of the critical points is needed: you compare a list of numbers.
 
 \begin{examplebox}{Example 18.4\enspace\textperiodcentered\enspace The extreme values on a square}
-Find the absolute maximum and minimum values of $f(x, y) = x^3 + y^3 - 3xy$ on the square $R$ of points with $-1 \le x \le 2$ and $-1 \le y \le 2\mathclose{\text{.}}$
+Find the absolute maximum and minimum values of $f(x,\allowbreak y) = x^3 + y^3 - 3xy$ on the square $R$ of points with $-1 \le x \le 2$ and $-1 \le y \le 2\mathclose{\text{.}}$
 
 $f$ is a polynomial, so continuous, and the square is closed and bounded: the extreme values exist (Theorem 18.3).
 
-\textbf{Step 1: inside.} The critical points are $(0, 0)$ and $(1, 1)$ (Example 18.1), both inside the square, with $f(0, 0) = 0$ and $f(1, 1) = -1\mathclose{\text{.}}$ The saddle point is a candidate like any other: the method compares values, it does not classify.
+\textbf{Step 1: inside.} The critical points are $(0,\allowbreak 0)$ and $(1,\allowbreak 1)$ (Example 18.1), both inside the square, with $f(0,\allowbreak 0) = 0$ and $f(1,\allowbreak 1) = -1\mathclose{\text{.}}$ The saddle point is a candidate like any other: the method compares values, it does not classify.
 
-\textbf{Step 2: the boundary.} The square has four sides. Since $f(x, y) = f(y, x)\mathclose{\text{,}}$ the bottom side $y = -1$ behaves like the left side $x = -1\mathclose{\text{,}}$ and the top side $y = 2$ like the right side $x = 2\mathclose{\text{,}}$ with $x$ and $y$ swapped.
+\textbf{Step 2: the boundary.} The square has four sides. Since $f(x,\allowbreak y) = f(y,\allowbreak x)\mathclose{\text{,}}$ the bottom side $y = -1$ behaves like the left side $x = -1\mathclose{\text{,}}$ and the top side $y = 2$ like the right side $x = 2\mathclose{\text{,}}$ with $x$ and $y$ swapped.
 
 \begin{itemize}
-\item Left side, $x = -1$ and $-1 \le y \le 2\mathclose{\text{:}}$ $f(-1, y) = y^3 + 3y - 1\mathclose{\text{.}}$ Its derivative $3y^2 + 3$ is positive, so it is increasing, and its extreme values are at the ends: $f(-1, -1) = -5$ and $f(-1, 2) = 13\mathclose{\text{.}}$
-\item Right side, $x = 2$ and $-1 \le y \le 2\mathclose{\text{:}}$ $f(2, y) = y^3 - 6y + 8\mathclose{\text{.}}$ Its derivative $3y^2 - 6$ is 0 at $y = \pm\sqrt2\mathclose{\text{,}}$ and only $\sqrt2$ lies in $[-1, 2]\mathclose{\text{.}}$ The values are $f(2, \sqrt2) = 2\sqrt2 - 6\sqrt2 + 8 = 8 - 4\sqrt2 \approx 2.343$ and, at the ends, $f(2, -1) = -1 + 6 + 8 = 13$ and $f(2, 2) = 8 - 12 + 8 = 4\mathclose{\text{.}}$
-\item Bottom and top sides, by the symmetry: $-5$ at $(-1, -1)$ and $13$ at $(2, -1)\mathclose{\text{;}}$ $8 - 4\sqrt2$ at $(\sqrt2, 2)\mathclose{\text{,}}$ $13$ at $(-1, 2)$ and $4$ at $(2, 2)\mathclose{\text{.}}$
+\item Left side, $x = -1$ and $-1 \le y \le 2\mathclose{\text{:}}$ $f(-1,\allowbreak y) = y^3 + 3y - 1\mathclose{\text{.}}$ Its derivative $3y^2 + 3$ is positive, so it is increasing, and its extreme values are at the ends: $f(-1,\allowbreak -1) = -5$ and $f(-1,\allowbreak 2) = 13\mathclose{\text{.}}$
+\item Right side, $x = 2$ and $-1 \le y \le 2\mathclose{\text{:}}$ $f(2,\allowbreak y) = y^3 - 6y + 8\mathclose{\text{.}}$ Its derivative $3y^2 - 6$ is 0 at $y = \pm\sqrt2\mathclose{\text{,}}$ and only $\sqrt2$ lies in $[-1,\allowbreak 2]\mathclose{\text{.}}$ The values are $f(2,\allowbreak \sqrt2) = 2\sqrt2 - 6\sqrt2 + 8 = 8 - 4\sqrt2 \approx 2.343$ and, at the ends, $f(2,\allowbreak -1) = -1 + 6 + 8 = 13$ and $f(2,\allowbreak 2) = 8 - 12 + 8 = 4\mathclose{\text{.}}$
+\item Bottom and top sides, by the symmetry: $-5$ at $(-1,\allowbreak -1)$ and $13$ at $(2,\allowbreak -1)\mathclose{\text{;}}$ $8 - 4\sqrt2$ at $(\sqrt2,\allowbreak 2)\mathclose{\text{,}}$ $13$ at $(-1,\allowbreak 2)$ and $4$ at $(2,\allowbreak 2)\mathclose{\text{.}}$
 \end{itemize}
 
 \textbf{Step 3: compare.}
 
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.98\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.20\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.82\hsize\linewidth=\hsize}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.06\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.15\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.78\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{Point} & \textbf{Where it comes from} & \textbf{\adjustbox{max width=\linewidth}{$f$}} \\
 \midrule
-\adjustbox{max width=\linewidth}{$(0, 0)$} & critical point, saddle & \adjustbox{max width=\linewidth}{$0$} \\
-\adjustbox{max width=\linewidth}{$(1, 1)$} & critical point, local minimum & \adjustbox{max width=\linewidth}{$-1$} \\
-\adjustbox{max width=\linewidth}{$(2, \sqrt2)\mathclose{\text{,}}$} \adjustbox{max width=\linewidth}{$(\sqrt2, 2)$} & critical points of \adjustbox{max width=\linewidth}{$f$} on a side & \adjustbox{max width=\linewidth}{$8 - 4\sqrt2 \approx 2.343$} \\
-\adjustbox{max width=\linewidth}{$(-1, -1)$} & corner & \adjustbox{max width=\linewidth}{$-5$} \\
-\adjustbox{max width=\linewidth}{$(2, -1)\mathclose{\text{,}}$} \adjustbox{max width=\linewidth}{$(-1, 2)$} & corners & \adjustbox{max width=\linewidth}{$13$} \\
-\adjustbox{max width=\linewidth}{$(2, 2)$} & corner & \adjustbox{max width=\linewidth}{$4$} \\
+\adjustbox{max width=\linewidth}{$(0,\allowbreak 0)$} & critical point, saddle & \adjustbox{max width=\linewidth}{$0$} \\
+\adjustbox{max width=\linewidth}{$(1,\allowbreak 1)$} & critical point, local minimum & \adjustbox{max width=\linewidth}{$-1$} \\
+\adjustbox{max width=\linewidth}{$(2,\allowbreak \sqrt2)\mathclose{\text{,}}$} \adjustbox{max width=\linewidth}{$(\sqrt2,\allowbreak 2)$} & critical points of \adjustbox{max width=\linewidth}{$f$} on a side & \adjustbox{max width=\linewidth}{$8 - 4\sqrt2 \approx 2.343$} \\
+\adjustbox{max width=\linewidth}{$(-1,\allowbreak -1)$} & corner & \adjustbox{max width=\linewidth}{$-5$} \\
+\adjustbox{max width=\linewidth}{$(2,\allowbreak -1)\mathclose{\text{,}}$} \adjustbox{max width=\linewidth}{$(-1,\allowbreak 2)$} & corners & \adjustbox{max width=\linewidth}{$13$} \\
+\adjustbox{max width=\linewidth}{$(2,\allowbreak 2)$} & corner & \adjustbox{max width=\linewidth}{$4$} \\
 \bottomrule
 \end{tabularx}
 
-The absolute maximum value is 13, at $(2, -1)$ and at $(-1, 2)\mathclose{\text{;}}$ the absolute minimum value is $-5\mathclose{\text{,}}$ at the corner $(-1, -1)\mathclose{\text{.}}$ All three are corners, and the local minimum at $(1, 1)$ is not the absolute minimum on the square (Figure 18.2).
+The absolute maximum value is 13, at $(2,\allowbreak -1)$ and at $(-1,\allowbreak 2)\mathclose{\text{;}}$ the absolute minimum value is $-5\mathclose{\text{,}}$ at the corner $(-1,\allowbreak -1)\mathclose{\text{.}}$ All three are corners, and the local minimum at $(1,\allowbreak 1)$ is not the absolute minimum on the square (Figure 18.2).
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Three slips. \textbf{Forgetting the ends of the boundary pieces}: in Example 18.4 both extreme values are at corners, which no derivative finds. \textbf{Classifying instead of comparing}: the local minimum $-1$ is not the smallest value on the square, and a saddle point can be a candidate too. \textbf{Keeping points outside the region}: $y = -\sqrt2$ solves $3y^2 - 6 = 0\mathclose{\text{,}}$ but $(2, -\sqrt2)$ is not on the square.
+Three slips. \textbf{Forgetting the ends of the boundary pieces}: in Example 18.4 both extreme values are at corners, which no derivative finds. \textbf{Classifying instead of comparing}: the local minimum $-1$ is not the smallest value on the square, and a saddle point can be a candidate too. \textbf{Keeping points outside the region}: $y = -\sqrt2$ solves $3y^2 - 6 = 0\mathclose{\text{,}}$ but $(2,\allowbreak -\sqrt2)$ is not on the square.
 \end{pitfallbox}
 
 \section{Lagrange multipliers}\label{m18:lagrange}
 
-Many problems ask for the best point of a curve or a surface: the largest rectangle that fits in an ellipse, the point of a curve closest to a given point, the box with the most volume for a given amount of cardboard. Their variables are tied by an equation $g(x, y) = c\mathclose{\text{,}}$ a \textbf{constraint}. Section 18.3 parametrised the boundary; that works when a parametrisation is easy to find. The method of this section works with the equation itself, and its picture explains every answer.
+Many problems ask for the best point of a curve or a surface: the largest rectangle that fits in an ellipse, the point of a curve closest to a given point, the box with the most volume for a given amount of cardboard. Their variables are tied by an equation $g(x,\allowbreak y) = c\mathclose{\text{,}}$ a \textbf{constraint}. Section 18.3 parametrised the boundary; that works when a parametrisation is easy to find. The method of this section works with the equation itself, and its picture explains every answer.
 
-Take the largest rectangle, with sides parallel to the axes, inside the ellipse $\tfrac{x^2}{4} + y^2 = 1\mathclose{\text{.}}$ We can centre it at the origin: moving any such rectangle there decreases or preserves the largest absolute \mbox{$x$-coordinate} and the largest absolute \mbox{$y$-coordinate} of its corners, so it still fits and has the same area. Then enlarge it until its corners reach the ellipse. Thus we can take the corners to be $(\pm x, \pm y)$ with $(x, y)$ on the ellipse, $x \ge 0$ and $y \ge 0\mathclose{\text{,}}$ and its area is $A = (2x)(2y) = 4xy\mathclose{\text{.}}$ Numbers first. The points $(2\cos t, \sin t)$ lie on the ellipse, since $\tfrac{4\cos^2 t}{4} + \sin^2 t = 1\mathclose{\text{,}}$ and $0 \le t \le \tfrac{\pi}{2}$ gives the quarter in the first quadrant:
+Take the largest rectangle, with sides parallel to the axes, inside the ellipse $\tfrac{x^2}{4} + y^2 = 1\mathclose{\text{.}}$ We can centre it at the origin: moving any such rectangle there decreases or preserves the largest absolute \mbox{$x$-coordinate} and the largest absolute \mbox{$y$-coordinate} of its corners, so it still fits and has the same area. Then enlarge it until its corners reach the ellipse. Thus we can take the corners to be $(\pm x,\allowbreak \pm y)$ with $(x,\allowbreak y)$ on the ellipse, $x \ge 0$ and $y \ge 0\mathclose{\text{,}}$ and its area is $A = (2x)(2y) = 4xy\mathclose{\text{.}}$ Numbers first. The points $(2\cos t,\allowbreak \sin t)$ lie on the ellipse, since $\tfrac{4\cos^2 t}{4} + \sin^2 t = 1\mathclose{\text{,}}$ and $0 \le t \le \tfrac{\pi}{2}$ gives the quarter in the first quadrant:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -386,42 +386,42 @@ $\frac{\pi}{2}$ & $0$ & $1$ & $0$ \\
 \end{adjustbox}
 \end{center}
 
-The largest area in the table is 4, at $t = \tfrac{\pi}{4}\mathclose{\text{,}}$ the point $\big(\sqrt2, \tfrac{\sqrt2}{2}\big) \approx (1.414, 0.7071)\mathclose{\text{.}}$ In fact $A = 8\cos t\sin t = 4\sin 2t\mathclose{\text{,}}$ whose largest value is 4.
+The largest area in the table is 4, at $t = \tfrac{\pi}{4}\mathclose{\text{,}}$ the point $\big(\sqrt2,\allowbreak \tfrac{\sqrt2}{2}\big) \approx (1.414,\allowbreak 0.7071)\mathclose{\text{.}}$ In fact $A = 8\cos t\sin t = 4\sin 2t\mathclose{\text{,}}$ whose largest value is 4.
 
-Now the picture (Figure 18.3). For $k > 0\mathclose{\text{,}}$ the level curves of the area, $4xy = k\mathclose{\text{,}}$ are hyperbolas. When $0 < k < 4$ the level curve crosses the quarter of the ellipse twice: two rectangles in the ellipse have that area. As $k$ grows towards 4, the two crossing points move together, and at $k = 4$ they merge: the level curve \textbf{touches} the ellipse. For $k > 4$ it misses the ellipse altogether. Where the two curves touch they have the same tangent line, so the vectors perpendicular to them are parallel. The gradient of a differentiable function is perpendicular to its level curves where it is nonzero (Module 17), and the ellipse is the level curve $g = 1$ of $g(x, y) = \tfrac{x^2}{4} + y^2\mathclose{\text{.}}$ Both gradients are nonzero at the best point, so $\nabla A$ is parallel to $\nabla g\mathclose{\text{:}}$ $\nabla A = \lambda\nabla g$ for some number $\lambda\mathclose{\text{,}}$ read “lambda”.
+Now the picture (Figure 18.3). For $k > 0\mathclose{\text{,}}$ the level curves of the area, $4xy = k\mathclose{\text{,}}$ are hyperbolas. When $0 < k < 4$ the level curve crosses the quarter of the ellipse twice: two rectangles in the ellipse have that area. As $k$ grows towards 4, the two crossing points move together, and at $k = 4$ they merge: the level curve \textbf{touches} the ellipse. For $k > 4$ it misses the ellipse altogether. Where the two curves touch they have the same tangent line, so the vectors perpendicular to them are parallel. The gradient of a differentiable function is perpendicular to its level curves where it is nonzero (Module 17), and the ellipse is the level curve $g = 1$ of $g(x,\allowbreak y) = \tfrac{x^2}{4} + y^2\mathclose{\text{.}}$ Both gradients are nonzero at the best point, so $\nabla A$ is parallel to $\nabla g\mathclose{\text{:}}$ $\nabla A = \lambda\nabla g$ for some number $\lambda\mathclose{\text{,}}$ read “lambda”.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-18-3.pdf}
-\captionof{figure}{The ellipse $\tfrac{x^2}{4} + y^2 = 1$ (green) and the level curves $A = 2\mathclose{\text{,}}$ $4$ and $6$ of the area $A = 4xy\mathclose{\text{.}}$ The level curve $A = 4$ (orange) touches the ellipse at $\big(\sqrt2, \tfrac{\sqrt2}{2}\big)\mathclose{\text{,}}$ a corner of the largest rectangle (shaded); there $\nabla A$ and $\nabla g$ point the same way, and $\nabla A$ is 4 times as long (both arrows are drawn at a quarter of their length). Where $A = 2$ crosses the ellipse, at $(2\cos 75^\circ, \sin 75^\circ)\mathclose{\text{,}}$ the gradients are not parallel, and moving along the ellipse towards the touching point increases $A\mathclose{\text{.}}$ $A = 6$ misses the ellipse.}\label{m18:fig-18-3}
+\captionof{figure}{The ellipse $\tfrac{x^2}{4} + y^2 = 1$ (green) and the level curves $A = 2\mathclose{\text{,}}$ $4$ and $6$ of the area $A = 4xy\mathclose{\text{.}}$ The level curve $A = 4$ (orange) touches the ellipse at $\big(\sqrt2,\allowbreak \tfrac{\sqrt2}{2}\big)\mathclose{\text{,}}$ a corner of the largest rectangle (shaded); there $\nabla A$ and $\nabla g$ point the same way, and $\nabla A$ is 4 times as long (both arrows are drawn at a quarter of their length). Where $A = 2$ crosses the ellipse, at $(2\cos 75^\circ,\allowbreak \sin 75^\circ)\mathclose{\text{,}}$ the gradients are not parallel, and moving along the ellipse towards the touching point increases $A\mathclose{\text{.}}$ $A = 6$ misses the ellipse.}\label{m18:fig-18-3}
 \end{figurebox}
 
 \begin{theorembox}{Theorem 18.5\enspace\textperiodcentered\enspace Lagrange multipliers}
-Let $f$ and $g$ have continuous first partial derivatives near a point $(a, b)$ of the curve $g(x, y) = c\mathclose{\text{,}}$ and suppose that $\nabla g(a, b) \ne \vb{0}\mathclose{\text{.}}$ If $f\mathclose{\text{,}}$ restricted to the curve, has a local maximum or a local minimum at $(a, b)$ (that is, $f(a, b) \ge f(x, y)\mathclose{\text{,}}$ or $f(a, b) \le f(x, y)\mathclose{\text{,}}$ for every point $(x, y)$ of the curve in some disc centred at $(a, b)\mathclose{\text{),}}$ then there is a number $\lambda$ with
+Let $f$ and $g$ have continuous first partial derivatives near a point $(a,\allowbreak b)$ of the curve $g(x,\allowbreak y) = c\mathclose{\text{,}}$ and suppose that $\nabla g(a,\allowbreak b) \ne \vb{0}\mathclose{\text{.}}$ If $f\mathclose{\text{,}}$ restricted to the curve, has a local maximum or a local minimum at $(a,\allowbreak b)$ (that is, $f(a,\allowbreak b) \ge f(x,\allowbreak y)\mathclose{\text{,}}$ or $f(a,\allowbreak b) \le f(x,\allowbreak y)\mathclose{\text{,}}$ for every point $(x,\allowbreak y)$ of the curve in some disc centred at $(a,\allowbreak b)\mathclose{\text{),}}$ then there is a number $\lambda$ with
 
 \[
-\nabla f(a, b) = \lambda\,\nabla g(a, b).
+\fitmath{\nabla f(a, b) = \lambda\,\nabla g(a, b).}
 \]
 \end{theorembox}
 
 \begin{proof}
-Since $\nabla g(a, b) \ne \vb{0}\mathclose{\text{,}}$ $g_x(a, b)$ or $g_y(a, b)$ is not 0; say $g_y(a, b) \ne 0$ (otherwise exchange the roles of $x$ and $y\mathclose{\text{).}}$ By the implicit function theorem of Module 17, applied to $g(x, y) - c\mathclose{\text{,}}$ near $(a, b)$ the points of the curve form the graph of a differentiable function $y = \varphi(x)$ with $\varphi(a) = b\mathclose{\text{.}}$ So for small $t$ the curve is traced by $\vb{r}(t) = \langle a + t, \varphi(a + t)\rangle\mathclose{\text{,}}$ with $\vb{r}(0) = \langle a, b\rangle$ and $\vb{r}'(0) = \langle 1, \varphi'(a)\rangle\mathclose{\text{.}}$
+Since $\nabla g(a,\allowbreak b) \ne \vb{0}\mathclose{\text{,}}$ $g_x(a,\allowbreak b)$ or $g_y(a,\allowbreak b)$ is not 0; say $g_y(a,\allowbreak b) \ne 0$ (otherwise exchange the roles of $x$ and $y\mathclose{\text{).}}$ By the implicit function theorem of Module 17, applied to $g(x,\allowbreak y) - c\mathclose{\text{,}}$ near $(a,\allowbreak b)$ the points of the curve form the graph of a differentiable function $y = \varphi(x)$ with $\varphi(a) = b\mathclose{\text{.}}$ So for small $t$ the curve is traced by $\vb{r}(t) = \langle a + t,\allowbreak \varphi(a + t)\rangle\mathclose{\text{,}}$ with $\vb{r}(0) = \langle a,\allowbreak b\rangle$ and $\vb{r}'(0) = \langle 1,\allowbreak \varphi'(a)\rangle\mathclose{\text{.}}$
 
-The function $k(t) = f\big(\vb{r}(t)\big)$ has a local extremum at $t = 0\mathclose{\text{,}}$ so $k'(0) = 0$ by Fermat’s theorem (Theorem 8.1), and by the chain rule (Module 17) $k'(0) = \nabla f(a, b) \cdot \vb{r}'(0)\mathclose{\text{.}}$ Also $g\big(\vb{r}(t)\big) = c$ for every $t\mathclose{\text{,}}$ and differentiating gives $\nabla g(a, b) \cdot \vb{r}'(0) = 0\mathclose{\text{.}}$ So both gradients are perpendicular to $\vb{r}'(0) = \langle 1, \varphi'(a)\rangle\mathclose{\text{.}}$ A vector $\langle u, v\rangle$ perpendicular to it has $u + \varphi'(a)v = 0\mathclose{\text{,}}$ so it is $v\langle -\varphi'(a), 1\rangle\mathclose{\text{:}}$ both gradients are multiples of $\langle -\varphi'(a), 1\rangle\mathclose{\text{,}}$ namely $\nabla f(a, b) = f_y(a, b)\langle -\varphi'(a), 1\rangle$ and $\nabla g(a, b) = g_y(a, b)\langle -\varphi'(a), 1\rangle\mathclose{\text{.}}$ Since $g_y(a, b) \ne 0\mathclose{\text{,}}$ $\nabla f(a, b) = \lambda\nabla g(a, b)$ with $\lambda = f_y(a, b)/g_y(a, b)\mathclose{\text{.}}$
+The function $k(t) = f\big(\vb{r}(t)\big)$ has a local extremum at $t = 0\mathclose{\text{,}}$ so $k'(0) = 0$ by Fermat’s theorem (Theorem 8.1), and by the chain rule (Module 17) $k'(0) = \nabla f(a,\allowbreak b) \cdot \vb{r}'(0)\mathclose{\text{.}}$ Also $g\big(\vb{r}(t)\big) = c$ for every $t\mathclose{\text{,}}$ and differentiating gives $\nabla g(a,\allowbreak b) \cdot \vb{r}'(0) = 0\mathclose{\text{.}}$ So both gradients are perpendicular to $\vb{r}'(0) = \langle 1,\allowbreak \varphi'(a)\rangle\mathclose{\text{.}}$ A vector $\langle u,\allowbreak v\rangle$ perpendicular to it has $u + \varphi'(a)v = 0\mathclose{\text{,}}$ so it is $v\langle -\varphi'(a),\allowbreak 1\rangle\mathclose{\text{:}}$ both gradients are multiples of $\langle -\varphi'(a),\allowbreak 1\rangle\mathclose{\text{,}}$ namely $\nabla f(a,\allowbreak b) = f_y(a,\allowbreak b)\langle -\varphi'(a),\allowbreak 1\rangle$ and $\nabla g(a,\allowbreak b) = g_y(a,\allowbreak b)\langle -\varphi'(a),\allowbreak 1\rangle\mathclose{\text{.}}$ Since $g_y(a,\allowbreak b) \ne 0\mathclose{\text{,}}$ $\nabla f(a,\allowbreak b) = \lambda\nabla g(a,\allowbreak b)$ with $\lambda = f_y(a,\allowbreak b)/g_y(a,\allowbreak b)\mathclose{\text{.}}$
 \end{proof}
 
-The number $\lambda$ is a \textbf{Lagrange multiplier}. The same holds in three variables, with $f$ and $g$ again having continuous first partial derivatives near the point: if $f(x, y, z)\mathclose{\text{,}}$ restricted to the surface $g(x, y, z) = c\mathclose{\text{,}}$ has a local extremum at a point where $\nabla g \ne \vb{0}\mathclose{\text{,}}$ then $\nabla f = \lambda\nabla g$ there. The proof is the same, with the three-variable implicit function theorem, applied to every curve in the surface through the point: $\nabla f$ is perpendicular to all their tangent vectors, which fill the plane perpendicular to $\nabla g\mathclose{\text{,}}$ so $\nabla f$ is a multiple of $\nabla g\mathclose{\text{.}}$ The multiple can be 0: the theorem allows $\nabla f = \vb{0}\mathclose{\text{.}}$
+The number $\lambda$ is a \textbf{Lagrange multiplier}. The same holds in three variables, with $f$ and $g$ again having continuous first partial derivatives near the point: if $f(x,\allowbreak y,\allowbreak z)\mathclose{\text{,}}$ restricted to the surface $g(x,\allowbreak y,\allowbreak z) = c\mathclose{\text{,}}$ has a local extremum at a point where $\nabla g \ne \vb{0}\mathclose{\text{,}}$ then $\nabla f = \lambda\nabla g$ there. The proof is the same, with the three-variable implicit function theorem, applied to every curve in the surface through the point: $\nabla f$ is perpendicular to all their tangent vectors, which fill the plane perpendicular to $\nabla g\mathclose{\text{,}}$ so $\nabla f$ is a multiple of $\nabla g\mathclose{\text{.}}$ The multiple can be 0: the theorem allows $\nabla f = \vb{0}\mathclose{\text{.}}$
 
 \begin{keyideabox}{Key idea}
-\textbf{The method of Lagrange multipliers.} Suppose $f$ and $g$ have continuous first partial derivatives near the constraint curve. To find the extreme values of $f(x, y)$ subject to $g(x, y) = c\mathclose{\text{:}}$
+\textbf{The method of Lagrange multipliers.} Suppose $f$ and $g$ have continuous first partial derivatives near the constraint curve. To find the extreme values of $f(x,\allowbreak y)$ subject to $g(x,\allowbreak y) = c\mathclose{\text{:}}$
 
 \begin{enumerate}
-\item Solve the equations $f_x = \lambda g_x\mathclose{\text{,}}$ $f_y = \lambda g_y$ and $g(x, y) = c$ for $x\mathclose{\text{,}}$ $y$ and $\lambda\mathclose{\text{.}}$
+\item Solve the equations $f_x = \lambda g_x\mathclose{\text{,}}$ $f_y = \lambda g_y$ and $g(x,\allowbreak y) = c$ for $x\mathclose{\text{,}}$ $y$ and $\lambda\mathclose{\text{.}}$
 \item Add the points of the curve where $\nabla g = \vb{0}\mathclose{\text{,}}$ and the ends of the curve if it has ends.
 \item Evaluate $f$ at all these points. If the curve is nonempty, closed and bounded, like a circle or an ellipse, the largest value is the maximum and the smallest the minimum (Theorem 18.3). Otherwise an extra argument must show that an extremum exists.
 \end{enumerate}
 
-In three variables, solve $\nabla f = \lambda\nabla g$ and $g(x, y, z) = c\mathclose{\text{:}}$ four equations for $x\mathclose{\text{,}}$ $y\mathclose{\text{,}}$ $z$ and $\lambda\mathclose{\text{.}}$
+In three variables, solve $\nabla f = \lambda\nabla g$ and $g(x,\allowbreak y,\allowbreak z) = c\mathclose{\text{:}}$ four equations for $x\mathclose{\text{,}}$ $y\mathclose{\text{,}}$ $z$ and $\lambda\mathclose{\text{.}}$
 \end{keyideabox}
 
 \begin{widgetbox}
@@ -431,48 +431,48 @@ The web edition has an interactive demonstration here (\code{lagrange}): \url{ht
 \begin{examplebox}{Example 18.5\enspace\textperiodcentered\enspace The largest rectangle in an ellipse}
 Find the largest rectangle, with sides parallel to the axes, inside the ellipse $\tfrac{x^2}{4} + y^2 = 1\mathclose{\text{.}}$
 
-Maximise $A = 4xy$ subject to $g(x, y) = \tfrac{x^2}{4} + y^2 = 1\mathclose{\text{,}}$ where $(x, y)$ is the corner with $x \ge 0$ and $y \ge 0\mathclose{\text{.}}$ \textbf{A maximum exists.} The quarter of the ellipse in the first quadrant is closed and bounded, and $A$ is continuous, so $A$ has a largest value on it (Theorem 18.3). At the ends of the arc, $(2, 0)$ and $(0, 1)\mathclose{\text{,}}$ the rectangle is flat and $A = 0\mathclose{\text{,}}$ so the largest value is at a point with $x > 0$ and $y > 0\mathclose{\text{,}}$ where Theorem 18.5 applies: $\nabla g = \big\langle \tfrac{x}{2}, 2y\big\rangle$ is never $\vb{0}$ on the ellipse.
+Maximise $A = 4xy$ subject to $g(x,\allowbreak y) = \tfrac{x^2}{4} + y^2 = 1\mathclose{\text{,}}$ where $(x,\allowbreak y)$ is the corner with $x \ge 0$ and $y \ge 0\mathclose{\text{.}}$ \textbf{A maximum exists.} The quarter of the ellipse in the first quadrant is closed and bounded, and $A$ is continuous, so $A$ has a largest value on it (Theorem 18.3). At the ends of the arc, $(2,\allowbreak 0)$ and $(0,\allowbreak 1)\mathclose{\text{,}}$ the rectangle is flat and $A = 0\mathclose{\text{,}}$ so the largest value is at a point with $x > 0$ and $y > 0\mathclose{\text{,}}$ where Theorem 18.5 applies: $\nabla g = \big\langle \tfrac{x}{2},\allowbreak 2y\big\rangle$ is never $\vb{0}$ on the ellipse.
 
-\textbf{The equations.} $\nabla A = \langle 4y, 4x\rangle\mathclose{\text{,}}$ so
+\textbf{The equations.} $\nabla A = \langle 4y,\allowbreak 4x\rangle\mathclose{\text{,}}$ so
 
 \[
-4y = \lambda\frac{x}{2}, \quad 4x = 2\lambda y, \quad \frac{x^2}{4} + y^2 = 1.
+\fitmath{4y = \lambda\frac{x}{2}, \quad 4x = 2\lambda y, \quad \frac{x^2}{4} + y^2 = 1.}
 \]
 
-With $x, y > 0\mathclose{\text{,}}$ the first two give $\lambda = \dfrac{8y}{x}$ and $\lambda = \dfrac{2x}{y}\mathclose{\text{.}}$ So $\dfrac{8y}{x} = \dfrac{2x}{y}\mathclose{\text{,}}$ that is, $8y^2 = 2x^2\mathclose{\text{,}}$ and $x = 2y\mathclose{\text{,}}$ since both are positive. The constraint becomes $\tfrac{4y^2}{4} + y^2 = 2y^2 = 1\mathclose{\text{,}}$ so $y = \tfrac{1}{\sqrt2} = \tfrac{\sqrt2}{2}\mathclose{\text{,}}$ $x = \sqrt2$ and $\lambda = \tfrac{2x}{y} = 4\mathclose{\text{.}}$
+With $x,\allowbreak y > 0\mathclose{\text{,}}$ the first two give $\lambda = \dfrac{8y}{x}$ and $\lambda = \dfrac{2x}{y}\mathclose{\text{.}}$ So $\dfrac{8y}{x} = \dfrac{2x}{y}\mathclose{\text{,}}$ that is, $8y^2 = 2x^2\mathclose{\text{,}}$ and $x = 2y\mathclose{\text{,}}$ since both are positive. The constraint becomes $\tfrac{4y^2}{4} + y^2 = 2y^2 = 1\mathclose{\text{,}}$ so $y = \tfrac{1}{\sqrt2} = \tfrac{\sqrt2}{2}\mathclose{\text{,}}$ $x = \sqrt2$ and $\lambda = \tfrac{2x}{y} = 4\mathclose{\text{.}}$
 
 \textbf{The answer.} The largest rectangle is $2\sqrt2$ by $\sqrt2\mathclose{\text{,}}$ with area $4 \cdot \sqrt2 \cdot \tfrac{\sqrt2}{2} = 4\mathclose{\text{,}}$ as the row $t = \tfrac{\pi}{4}$ of the table above suggested. The corner lies on the line $y = \tfrac{x}{2}\mathclose{\text{,}}$ the diagonal of the 4 by 2 rectangle around the ellipse, and the best rectangle has exactly half its area.
 \end{examplebox}
 
 \begin{examplebox}{Example 18.6\enspace\textperiodcentered\enspace The closest point on a parabola, again}
-Find the point of the parabola $y = x^2$ closest to $(3, 0)\mathclose{\text{,}}$ the problem of \hyperref[m08:optimisation]{Example 8.15}, with Lagrange multipliers.
+Find the point of the parabola $y = x^2$ closest to $(3,\allowbreak 0)\mathclose{\text{,}}$ the problem of \hyperref[m08:optimisation]{Example 8.15}, with Lagrange multipliers.
 
-Minimise the square of the distance, $D(x, y) = (x - 3)^2 + y^2\mathclose{\text{,}}$ subject to $g(x, y) = y - x^2 = 0\mathclose{\text{.}}$ Here $\nabla D = \langle 2(x - 3), 2y\rangle$ and $\nabla g = \langle -2x, 1\rangle\mathclose{\text{,}}$ which is never $\vb{0}\mathclose{\text{.}}$ The equations are
+Minimise the square of the distance, $D(x,\allowbreak y) = (x - 3)^2 + y^2\mathclose{\text{,}}$ subject to $g(x,\allowbreak y) = y - x^2 = 0\mathclose{\text{.}}$ Here $\nabla D = \langle 2(x - 3),\allowbreak 2y\rangle$ and $\nabla g = \langle -2x,\allowbreak 1\rangle\mathclose{\text{,}}$ which is never $\vb{0}\mathclose{\text{.}}$ The equations are
 
 \[
-2(x - 3) = -2\lambda x, \quad 2y = \lambda, \quad y = x^2.
+\fitmath{2(x - 3) = -2\lambda x, \quad 2y = \lambda, \quad y = x^2.}
 \]
 
-The last two give $\lambda = 2y = 2x^2\mathclose{\text{,}}$ and then the first becomes $2(x - 3) = -4x^3\mathclose{\text{,}}$ that is, $4x^3 + 2x - 6 = 2(2x^3 + x - 3) = 0\mathclose{\text{.}}$ As in Example 8.15, $2x^3 + x - 3 = (x - 1)(2x^2 + 2x + 3)\mathclose{\text{,}}$ and the quadratic factor has no real zero, so $x = 1\mathclose{\text{,}}$ $y = 1$ and $\lambda = 2\mathclose{\text{:}}$ one candidate, $(1, 1)\mathclose{\text{,}}$ at distance $\sqrt{D(1, 1)} = \sqrt{4 + 1} = \sqrt5 \approx 2.236\mathclose{\text{.}}$
+The last two give $\lambda = 2y = 2x^2\mathclose{\text{,}}$ and then the first becomes $2(x - 3) = -4x^3\mathclose{\text{,}}$ that is, $4x^3 + 2x - 6 = 2(2x^3 + x - 3) = 0\mathclose{\text{.}}$ As in Example 8.15, $2x^3 + x - 3 = (x - 1)(2x^2 + 2x + 3)\mathclose{\text{,}}$ and the quadratic factor has no real zero, so $x = 1\mathclose{\text{,}}$ $y = 1$ and $\lambda = 2\mathclose{\text{:}}$ one candidate, $(1,\allowbreak 1)\mathclose{\text{,}}$ at distance $\sqrt{D(1, 1)} = \sqrt{4 + 1} = \sqrt5 \approx 2.236\mathclose{\text{.}}$
 
-\textbf{It is the minimum.} The parabola is not bounded, so Theorem 18.3 needs help. Where $\abs{x} \ge 3\mathclose{\text{,}}$ $D \ge y^2 = x^4 \ge 81\mathclose{\text{,}}$ far more than $D(1, 1) = 5\mathclose{\text{.}}$ On the arc with $\abs{x} \le 3\mathclose{\text{,}}$ which is closed and bounded, $D$ has a smallest value, at most 5, so not at the ends of the arc, where $D \ge 81\mathclose{\text{.}}$ That point is a local minimum of $D$ on the parabola, so it solves the equations: it is $(1, 1)\mathclose{\text{,}}$ and $D(1, 1) = 5$ is the smallest value on the whole parabola.
+\textbf{It is the minimum.} The parabola is not bounded, so Theorem 18.3 needs help. Where $\abs{x} \ge 3\mathclose{\text{,}}$ $D \ge y^2 = x^4 \ge 81\mathclose{\text{,}}$ far more than $D(1,\allowbreak 1) = 5\mathclose{\text{.}}$ On the arc with $\abs{x} \le 3\mathclose{\text{,}}$ which is closed and bounded, $D$ has a smallest value, at most 5, so not at the ends of the arc, where $D \ge 81\mathclose{\text{.}}$ That point is a local minimum of $D$ on the parabola, so it solves the equations: it is $(1,\allowbreak 1)\mathclose{\text{,}}$ and $D(1,\allowbreak 1) = 5$ is the smallest value on the whole parabola.
 
-\textbf{The picture.} $\nabla D = 2\langle x - 3, y\rangle$ is twice the vector from $(3, 0)$ to the point $(x, y)\mathclose{\text{,}}$ and $\nabla g$ is perpendicular to the parabola. So $\nabla D = \lambda\nabla g$ says that the segment from $(3, 0)$ to the closest point is perpendicular to the curve: the check at the end of Example 8.15, which the method now explains.
+\textbf{The picture.} $\nabla D = 2\langle x - 3,\allowbreak y\rangle$ is twice the vector from $(3,\allowbreak 0)$ to the point $(x,\allowbreak y)\mathclose{\text{,}}$ and $\nabla g$ is perpendicular to the parabola. So $\nabla D = \lambda\nabla g$ says that the segment from $(3,\allowbreak 0)$ to the closest point is perpendicular to the curve: the check at the end of Example 8.15, which the method now explains.
 \end{examplebox}
 
 \begin{examplebox}{Example 18.7\enspace\textperiodcentered\enspace A box from a sheet of cardboard}
 An open box (with no lid) is to be made from 300 cm² of cardboard. Ignoring joins and waste, which dimensions give the largest volume?
 
-Let the base be $x$ by $y$ and the height $z\mathclose{\text{,}}$ in centimetres. Maximise $V = xyz$ subject to $g(x, y, z) = xy + 2xz + 2yz = 300$ (the base and the four sides), with $x, y, z > 0\mathclose{\text{.}}$ Here $\nabla V = \langle yz, xz, xy\rangle$ and $\nabla g = \langle y + 2z,\ x + 2z,\ 2x + 2y\rangle\mathclose{\text{,}}$ which is nonzero for positive dimensions, so
+Let the base be $x$ by $y$ and the height $z\mathclose{\text{,}}$ in centimetres. Maximise $V = xyz$ subject to $g(x,\allowbreak y,\allowbreak z) = xy + 2xz + 2yz = 300$ (the base and the four sides), with $x,\allowbreak y,\allowbreak z > 0\mathclose{\text{.}}$ Here $\nabla V = \langle yz,\allowbreak xz,\allowbreak xy\rangle$ and $\nabla g = \langle y + 2z,\ x + 2z,\ 2x + 2y\rangle\mathclose{\text{,}}$ which is nonzero for positive dimensions, so
 
 \[
-\begin{aligned} yz &= \lambda(y + 2z), \\ xz &= \lambda(x + 2z), \\ xy &= \lambda(2x + 2y). \end{aligned}
+\fitmath{\begin{aligned} yz &= \lambda(y + 2z), \\ xz &= \lambda(x + 2z), \\ xy &= \lambda(2x + 2y). \end{aligned}}
 \]
 
 Multiply the first equation by $x\mathclose{\text{,}}$ the second by $y$ and the third by $z\mathclose{\text{:}}$ all three left sides become $xyz\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \lambda(xy + 2xz) &= \lambda(xy + 2yz) \\ &= \lambda(2xz + 2yz). \end{aligned}
+\fitmath{\begin{aligned} \lambda(xy + 2xz) &= \lambda(xy + 2yz) \\ &= \lambda(2xz + 2yz). \end{aligned}}
 \]
 
 $\lambda \ne 0\mathclose{\text{,}}$ since $xyz > 0\mathclose{\text{;}}$ divide by it. The first equality gives $xz = yz\mathclose{\text{,}}$ so $x = y\mathclose{\text{;}}$ the second gives $xy = 2xz\mathclose{\text{,}}$ so $y = 2z\mathclose{\text{.}}$ So $x = y = 2z\mathclose{\text{,}}$ and the constraint becomes $4z^2 + 4z^2 + 4z^2 = 12z^2 = 300\mathclose{\text{:}}$ $z = 5\mathclose{\text{,}}$ $x = y = 10\mathclose{\text{,}}$ and $\lambda = \dfrac{yz}{y + 2z} = \dfrac{50}{20} = \dfrac52\mathclose{\text{.}}$ The volume is $10 \cdot 10 \cdot 5 = 500$ cm³.
@@ -480,40 +480,40 @@ $\lambda \ne 0\mathclose{\text{,}}$ since $xyz > 0\mathclose{\text{;}}$ divide b
 \textbf{It is the maximum.} The surface $g = 300$ is not bounded, and Theorem 18.5 says only that a largest box, if there is one, has these dimensions. An inequality settles it: for positive numbers $p\mathclose{\text{,}}$ $q$ and $r\mathclose{\text{,}}$
 
 \[
-\frac{p + q + r}{3} \ge \sqrt[3]{pqr}, \quad\text{with equality only when } p = q = r,
+\fitmath{\frac{p + q + r}{3} \ge \sqrt[3]{pqr}, \quad\text{with equality only when } p = q = r,}
 \]
 
 the inequality of the arithmetic and geometric means, which Exercise 18.11 proves. With $p = xy\mathclose{\text{,}}$ $q = 2xz$ and $r = 2yz\mathclose{\text{,}}$ the sum is $p + q + r = 300$ and the product is $pqr = 4(xyz)^2 = 4V^2\mathclose{\text{.}}$ So $100 \ge \sqrt[3]{4V^2}\mathclose{\text{,}}$ that is, $4V^2 \le 100^3\mathclose{\text{,}}$ and $V \le 500\mathclose{\text{,}}$ with equality only when $xy = 2xz = 2yz\mathclose{\text{,}}$ which is the box found. The largest box is 10 cm by 10 cm, and 5 cm deep.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Three slips with Lagrange multipliers. \textbf{Dividing by a variable that can be 0}: in $2x = 2\lambda x\mathclose{\text{,}}$ cancelling $x$ to get $\lambda = 1$ loses every candidate with $x = 0$ (Exercise 18.3); write $x(1 - \lambda) = 0$ instead. \textbf{Forgetting the points where $\nabla g = \vb{0}$}: on the curve $y^2 = x^3\mathclose{\text{,}}$ the function $f = x$ is smallest at the origin, since $x = \sqrt[3]{y^2} \ge 0$ on the curve; but there $\nabla g = \langle -3x^2, 2y\rangle$ is $\vb{0}\mathclose{\text{,}}$ and the equations $1 = -3\lambda x^2\mathclose{\text{,}}$ $0 = 2\lambda y\mathclose{\text{,}}$ $y^2 = x^3$ have no solution at all. \textbf{Taking a candidate for an extremum without an argument}: on the branch of the hyperbola $xy = 1$ with $x > 0\mathclose{\text{,}}$ $f = x + y$ has the single candidate $(1, 1)\mathclose{\text{,}}$ where $f = 2\mathclose{\text{.}}$ It is the minimum, since $x + \tfrac1x - 2 = \tfrac{(x - 1)^2}{x} \ge 0\mathclose{\text{,}}$ but there is no maximum: $f \to \infty$ as $x \to \infty\mathclose{\text{.}}$
+Three slips with Lagrange multipliers. \textbf{Dividing by a variable that can be 0}: in $2x = 2\lambda x\mathclose{\text{,}}$ cancelling $x$ to get $\lambda = 1$ loses every candidate with $x = 0$ (Exercise 18.3); write $x(1 - \lambda) = 0$ instead. \textbf{Forgetting the points where $\nabla g = \vb{0}$}: on the curve $y^2 = x^3\mathclose{\text{,}}$ the function $f = x$ is smallest at the origin, since $x = \sqrt[3]{y^2} \ge 0$ on the curve; but there $\nabla g = \langle -3x^2,\allowbreak 2y\rangle$ is $\vb{0}\mathclose{\text{,}}$ and the equations $1 = -3\lambda x^2\mathclose{\text{,}}$ $0 = 2\lambda y\mathclose{\text{,}}$ $y^2 = x^3$ have no solution at all. \textbf{Taking a candidate for an extremum without an argument}: on the branch of the hyperbola $xy = 1$ with $x > 0\mathclose{\text{,}}$ $f = x + y$ has the single candidate $(1,\allowbreak 1)\mathclose{\text{,}}$ where $f = 2\mathclose{\text{.}}$ It is the minimum, since $x + \tfrac1x - 2 = \tfrac{(x - 1)^2}{x} \ge 0\mathclose{\text{,}}$ but there is no maximum: $f \to \infty$ as $x \to \infty\mathclose{\text{.}}$
 \end{pitfallbox}
 
 \begin{deeperbox}{Going deeper: What the multiplier measures}
-In the examples, $\lambda$ was found and then forgotten. It has a meaning. Let $M(c)$ be the largest value of $f$ on the curve $g = c\mathclose{\text{,}}$ taken at a point $\big(x(c), y(c)\big)$ with multiplier $\lambda(c)\mathclose{\text{.}}$ Suppose that this family is defined for $c$ in an open interval, that $x(c)$ and $y(c)$ are differentiable there, and that $f$ and $g$ have continuous first partial derivatives near these points. Then
+In the examples, $\lambda$ was found and then forgotten. It has a meaning. Let $M(c)$ be the largest value of $f$ on the curve $g = c\mathclose{\text{,}}$ taken at a point $\big(x(c),\allowbreak y(c)\big)$ with multiplier $\lambda(c)\mathclose{\text{.}}$ Suppose that this family is defined for $c$ in an open interval, that $x(c)$ and $y(c)$ are differentiable there, and that $f$ and $g$ have continuous first partial derivatives near these points. Then
 
 \[
-M'(c) = \lambda(c).
+\fitmath{M'(c) = \lambda(c).}
 \]
 
-Indeed $M(c) = f\big(x(c), y(c)\big)\mathclose{\text{,}}$ and by the chain rule and the Lagrange equations
+Indeed $M(c) = f\big(x(c),\allowbreak y(c)\big)\mathclose{\text{,}}$ and by the chain rule and the Lagrange equations
 
 \[
-\begin{aligned} M'(c) &= f_x x' + f_y y' = \lambda\,(g_x x' + g_y y') \\ &= \lambda\,\frac{d}{dc}\,g\big(x(c), y(c)\big) = \lambda\,\frac{d}{dc}\,c = \lambda. \end{aligned}
+\fitmath{\begin{aligned} M'(c) &= f_x x' + f_y y' = \lambda\,(g_x x' + g_y y') \\ &= \lambda\,\frac{d}{dc}\,g\big(x(c), y(c)\big) = \lambda\,\frac{d}{dc}\,c = \lambda. \end{aligned}}
 \]
 
 The same argument works for the smallest value. So $\lambda$ is the rate at which the best value changes as the constraint level changes: if $c$ is a budget, $\lambda$ is about what one more unit of budget is worth at the optimum, provided that unit is small enough for the linear approximation. Economists call it a \textbf{shadow price}.
 
-For the rectangle in the ellipse $\tfrac{x^2}{4} + y^2 = c$ with $c > 0\mathclose{\text{,}}$ the steps of Example 18.5 give the corner $\big(\sqrt{2c}, \sqrt{c/2}\big)$ and the largest area $M(c) = 4c\mathclose{\text{,}}$ so $M'(c) = 4\mathclose{\text{:}}$ the $\lambda = 4$ found there. For the box with $A$ cm² of cardboard, where $A > 0\mathclose{\text{,}}$ they give $x = y = 2z$ with $12z^2 = A\mathclose{\text{,}}$ so the largest volume is $V(A) = 4z^3 = 4\big(\tfrac{A}{12}\big)^{3/2}\mathclose{\text{,}}$ and $V'(A) = \tfrac12\big(\tfrac{A}{12}\big)^{1/2} = \tfrac{z}{2}\mathclose{\text{,}}$ which at $A = 300$ is $\tfrac52\mathclose{\text{:}}$ the multiplier of Example 18.7. Each extra cm² of cardboard adds about 2.5 cm³ of volume, near this size.
+For the rectangle in the ellipse $\tfrac{x^2}{4} + y^2 = c$ with $c > 0\mathclose{\text{,}}$ the steps of Example 18.5 give the corner $\big(\sqrt{2c},\allowbreak \sqrt{c/2}\big)$ and the largest area $M(c) = 4c\mathclose{\text{,}}$ so $M'(c) = 4\mathclose{\text{:}}$ the $\lambda = 4$ found there. For the box with $A$ cm² of cardboard, where $A > 0\mathclose{\text{,}}$ they give $x = y = 2z$ with $12z^2 = A\mathclose{\text{,}}$ so the largest volume is $V(A) = 4z^3 = 4\big(\tfrac{A}{12}\big)^{3/2}\mathclose{\text{,}}$ and $V'(A) = \tfrac12\big(\tfrac{A}{12}\big)^{1/2} = \tfrac{z}{2}\mathclose{\text{,}}$ which at $A = 300$ is $\tfrac52\mathclose{\text{:}}$ the multiplier of Example 18.7. Each extra cm² of cardboard adds about 2.5 cm³ of volume, near this size.
 \end{deeperbox}
 
 \subsection*{Two constraints}\label{m18:two-constraints}
 
-Suppose that $f\mathclose{\text{,}}$ $g$ and $h$ have continuous first partial derivatives near a point where $g(x, y, z) = c$ and $h(x, y, z) = d\mathclose{\text{.}}$ To find extreme values of $f$ on their intersection, add a second multiplier $\mu\mathclose{\text{,}}$ read “mu”: at a constrained local extremum,
+Suppose that $f\mathclose{\text{,}}$ $g$ and $h$ have continuous first partial derivatives near a point where $g(x,\allowbreak y,\allowbreak z) = c$ and $h(x,\allowbreak y,\allowbreak z) = d\mathclose{\text{.}}$ To find extreme values of $f$ on their intersection, add a second multiplier $\mu\mathclose{\text{,}}$ read “mu”: at a constrained local extremum,
 
 \[
-\nabla f = \lambda\,\nabla g + \mu\,\nabla h,
+\fitmath{\nabla f = \lambda\,\nabla g + \mu\,\nabla h,}
 \]
 
 provided $\nabla g$ and $\nabla h$ are not parallel there (and neither is $\vb{0}\mathclose{\text{).}}$ These hypotheses ensure that the intersection is locally a differentiable curve with a nonzero tangent vector, by a version of the implicit function theorem of Module 17. The reason for the multiplier equation is the same as before. The curve lies in both surfaces, so its tangent vector $\vb{T}$ is perpendicular to $\nabla g$ and to $\nabla h\mathclose{\text{;}}$ and at an extremum $\nabla f$ is perpendicular to $\vb{T}$ too. The vectors perpendicular to $\vb{T}$ form a plane, and two non-parallel vectors in it, $\nabla g$ and $\nabla h\mathclose{\text{,}}$ combine to give every vector of the plane, $\nabla f$ included. With the two constraints, that makes five equations for $x\mathclose{\text{,}}$ $y\mathclose{\text{,}}$ $z\mathclose{\text{,}}$ $\lambda$ and $\mu\mathclose{\text{.}}$
@@ -521,13 +521,13 @@ provided $\nabla g$ and $\nabla h$ are not parallel there (and neither is $\vb{0
 \begin{examplebox}{Example 18.8\enspace\textperiodcentered\enspace The highest point of a tilted circle}
 The plane $x + y + z = 0$ meets the sphere $x^2 + y^2 + z^2 = 6$ in a circle. Find its highest and lowest points.
 
-Maximise and minimise $f = z$ subject to $g = x + y + z = 0$ and $h = x^2 + y^2 + z^2 = 6\mathclose{\text{.}}$ The equations $\langle 0, 0, 1\rangle = \lambda\langle 1, 1, 1\rangle + \mu\langle 2x, 2y, 2z\rangle$ are
+Maximise and minimise $f = z$ subject to $g = x + y + z = 0$ and $h = x^2 + y^2 + z^2 = 6\mathclose{\text{.}}$ The equations $\langle 0,\allowbreak 0,\allowbreak 1\rangle = \lambda\langle 1,\allowbreak 1,\allowbreak 1\rangle + \mu\langle 2x,\allowbreak 2y,\allowbreak 2z\rangle$ are
 
 \[
-\begin{aligned} 0 &= \lambda + 2\mu x, \\ 0 &= \lambda + 2\mu y, \\ 1 &= \lambda + 2\mu z, \end{aligned}
+\fitmath{\begin{aligned} 0 &= \lambda + 2\mu x, \\ 0 &= \lambda + 2\mu y, \\ 1 &= \lambda + 2\mu z, \end{aligned}}
 \]
 
-with the two constraints. Subtracting the first two gives $2\mu(x - y) = 0\mathclose{\text{.}}$ If $\mu = 0\mathclose{\text{,}}$ the first gives $\lambda = 0\mathclose{\text{,}}$ and then the third says $1 = 0\mathclose{\text{,}}$ which is impossible; so $x = y\mathclose{\text{.}}$ The plane then gives $z = -2x\mathclose{\text{,}}$ and the sphere $x^2 + x^2 + 4x^2 = 6\mathclose{\text{,}}$ so $x = \pm1\mathclose{\text{.}}$ The candidates are $(1, 1, -2)$ and $(-1, -1, 2)\mathclose{\text{,}}$ with $\lambda = \tfrac13$ and $\mu = \mp\tfrac16\mathclose{\text{.}}$ The gradients $\langle 1, 1, 1\rangle$ and $\langle 2x, 2y, 2z\rangle$ are parallel only where $x = y = z\mathclose{\text{,}}$ which on the plane means the origin, not on the sphere; so the method applies everywhere on the circle. The circle is closed and bounded, so $f$ has a largest and a smallest value on it (the Extreme Value Theorem in three variables), and they are among the candidates: the highest point is $(-1, -1, 2)$ and the lowest is $(1, 1, -2)\mathclose{\text{.}}$
+with the two constraints. Subtracting the first two gives $2\mu(x - y) = 0\mathclose{\text{.}}$ If $\mu = 0\mathclose{\text{,}}$ the first gives $\lambda = 0\mathclose{\text{,}}$ and then the third says $1 = 0\mathclose{\text{,}}$ which is impossible; so $x = y\mathclose{\text{.}}$ The plane then gives $z = -2x\mathclose{\text{,}}$ and the sphere $x^2 + x^2 + 4x^2 = 6\mathclose{\text{,}}$ so $x = \pm1\mathclose{\text{.}}$ The candidates are $(1,\allowbreak 1,\allowbreak -2)$ and $(-1,\allowbreak -1,\allowbreak 2)\mathclose{\text{,}}$ with $\lambda = \tfrac13$ and $\mu = \mp\tfrac16\mathclose{\text{.}}$ The gradients $\langle 1,\allowbreak 1,\allowbreak 1\rangle$ and $\langle 2x,\allowbreak 2y,\allowbreak 2z\rangle$ are parallel only where $x = y = z\mathclose{\text{,}}$ which on the plane means the origin, not on the sphere; so the method applies everywhere on the circle. The circle is closed and bounded, so $f$ has a largest and a smallest value on it (the Extreme Value Theorem in three variables), and they are among the candidates: the highest point is $(-1,\allowbreak -1,\allowbreak 2)$ and the lowest is $(1,\allowbreak 1,\allowbreak -2)\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{computebox}{Compute it: Lagrange systems with SymPy}
@@ -572,85 +572,85 @@ for sol in sp.solve(eqs, [x, y, z, lam, mu], dict=True):
 
 \section{Least squares}\label{m18:least-squares}
 
-Data from an experiment or a log file often lie roughly along a line, and you want the line that fits them best. Suppose, hypothetically, that five measurements give the points $(0, 1)\mathclose{\text{,}}$ $(1, 4)\mathclose{\text{,}}$ $(2, 3)\mathclose{\text{,}}$ $(3, 6)$ and $(4, 6)$ (made-up numbers). No line passes through all five. For a line $y = mx + b\mathclose{\text{,}}$ the \textbf{residual}, or error, of the point $(x_i, y_i)$ is
+Data from an experiment or a log file often lie roughly along a line, and you want the line that fits them best. Suppose, hypothetically, that five measurements give the points $(0,\allowbreak 1)\mathclose{\text{,}}$ $(1,\allowbreak 4)\mathclose{\text{,}}$ $(2,\allowbreak 3)\mathclose{\text{,}}$ $(3,\allowbreak 6)$ and $(4,\allowbreak 6)$ (made-up numbers). No line passes through all five. For a line $y = mx + b\mathclose{\text{,}}$ the \textbf{residual}, or error, of the point $(x_i,\allowbreak y_i)$ is
 
 \[
-e_i = y_i - (mx_i + b),
+\fitmath{e_i = y_i - (mx_i + b),}
 \]
 
 the vertical distance, with a sign, from the line up to the point. One number measures how badly the line misses all the points at once: the \textbf{sum of squared errors}
 
 \[
-E(m, b) = \sum_{i=1}^{n}\big(y_i - mx_i - b\big)^2.
+\fitmath{E(m, b) = \sum_{i=1}^{n}\big(y_i - mx_i - b\big)^2.}
 \]
 
 Here the data are fixed numbers, and the unknowns are the slope $m$ and the intercept $b\mathclose{\text{:}}$ $E$ is a function of two variables.
 
 \begin{definitionbox}{Definition 18.6\enspace\textperiodcentered\enspace Least-squares line}
-A \textbf{least-squares line}, or \textbf{regression line}, of a nonempty finite collection of data points $(x_1, y_1), \dots, (x_n, y_n)$ is a line $y = mx + b$ whose slope and intercept minimise the sum of squared errors $E(m, b)\mathclose{\text{.}}$ The next theorem gives the condition for this line to be unique.
+A \textbf{least-squares line}, or \textbf{regression line}, of a nonempty finite collection of data points $(x_1,\allowbreak y_1),\allowbreak \dots,\allowbreak (x_n,\allowbreak y_n)$ is a line $y = mx + b$ whose slope and intercept minimise the sum of squared errors $E(m,\allowbreak b)\mathclose{\text{.}}$ The next theorem gives the condition for this line to be unique.
 \end{definitionbox}
 
 Squares, rather than absolute values of the errors, make $E$ a smooth function of $m$ and $b\mathclose{\text{,}}$ so that calculus applies; a large error can outweigh several smaller ones, which matters when the data contain a wild value. Mathematical Foundations’ \href{https://wrwei.github.io/tutorials/math/module_12_EN.html}{least squares module} treats the same problem with vectors and projections; here partial derivatives find the answer.
 
 \begin{theorembox}{Theorem 18.6\enspace\textperiodcentered\enspace The normal equations}
-Let $(x_1, y_1), \dots, (x_n, y_n)$ be data points with at least two different $x_i\mathclose{\text{.}}$ Then $E(m, b)$ has exactly one critical point, the solution of the \textbf{normal equations}
+Let $(x_1,\allowbreak y_1),\allowbreak \dots,\allowbreak (x_n,\allowbreak y_n)$ be data points with at least two different $x_i\mathclose{\text{.}}$ Then $E(m,\allowbreak b)$ has exactly one critical point, the solution of the \textbf{normal equations}
 
 \[
-\begin{aligned} \Big(\sum x_i^2\Big)m + \Big(\sum x_i\Big)b &= \sum x_iy_i, \\ \Big(\sum x_i\Big)m + nb &= \sum y_i, \end{aligned}
+\fitmath{\begin{aligned} \Big(\sum x_i^2\Big)m + \Big(\sum x_i\Big)b &= \sum x_iy_i, \\ \Big(\sum x_i\Big)m + nb &= \sum y_i, \end{aligned}}
 \]
 
-and $E$ takes its absolute minimum value there, and nowhere else. (Each sum runs over $i = 1, \dots, n\mathclose{\text{.)}}$
+and $E$ takes its absolute minimum value there, and nowhere else. (Each sum runs over $i = 1,\allowbreak \dots,\allowbreak n\mathclose{\text{.)}}$
 \end{theorembox}
 
 \begin{proof}
 \textbf{The critical point.} $E$ is a polynomial in $m$ and $b\mathclose{\text{.}}$ By the chain rule,
 
 \[
-\begin{aligned} \frac{\partial E}{\partial m} &= -2\sum x_i\big(y_i - mx_i - b\big), \\ \frac{\partial E}{\partial b} &= -2\sum\big(y_i - mx_i - b\big). \end{aligned}
+\fitmath{\begin{aligned} \frac{\partial E}{\partial m} &= -2\sum x_i\big(y_i - mx_i - b\big), \\ \frac{\partial E}{\partial b} &= -2\sum\big(y_i - mx_i - b\big). \end{aligned}}
 \]
 
 Setting both to 0 and moving the terms with $m$ and $b$ to the left gives the normal equations. To solve them, let $\bar x = \tfrac1n\sum x_i$ and $\bar y = \tfrac1n\sum y_i$ be the means, read “x bar” and “y bar”. The second equation divided by $n$ says $b = \bar y - m\bar x\mathclose{\text{.}}$ Substituting this into the first gives
 
 \[
-\Big(\sum x_i^2 - n\bar x^2\Big)m = \sum x_iy_i - n\bar x\bar y.
+\fitmath{\Big(\sum x_i^2 - n\bar x^2\Big)m = \sum x_iy_i - n\bar x\bar y.}
 \]
 
-Expanding the square shows that $\sum (x_i - \bar x)^2 = \sum x_i^2 - 2\bar x\sum x_i + n\bar x^2 = \sum x_i^2 - n\bar x^2\mathclose{\text{,}}$ and this is positive, because not every $x_i$ equals $\bar x\mathclose{\text{.}}$ So $m$ is determined, then $b\mathclose{\text{:}}$ exactly one solution $(m^*, b^*)\mathclose{\text{.}}$
+Expanding the square shows that $\sum (x_i - \bar x)^2 = \sum x_i^2 - 2\bar x\sum x_i + n\bar x^2 = \sum x_i^2 - n\bar x^2\mathclose{\text{,}}$ and this is positive, because not every $x_i$ equals $\bar x\mathclose{\text{.}}$ So $m$ is determined, then $b\mathclose{\text{:}}$ exactly one solution $(m^*,\allowbreak b^*)\mathclose{\text{.}}$
 
 \textbf{The minimum.} Let $e_i = y_i - m^*x_i - b^*$ be the residuals of this line. The normal equations say exactly that $\sum e_i = 0$ and $\sum x_ie_i = 0\mathclose{\text{.}}$ For any other line, with $m = m^* + p$ and $b = b^* + q\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &E(m^* + p, b^* + q) \\ &\quad= \sum\big(e_i - px_i - q\big)^2 \\ &\quad= \sum e_i^2 - 2p\sum x_ie_i - 2q\sum e_i \\ &\qquad + \sum\big(px_i + q\big)^2 \\ &\quad= E(m^*, b^*) + \sum\big(px_i + q\big)^2. \end{aligned}
+\fitmath{\begin{aligned} &E(m^* + p, b^* + q) \\ &\quad= \sum\big(e_i - px_i - q\big)^2 \\ &\quad= \sum e_i^2 - 2p\sum x_ie_i - 2q\sum e_i \\ &\qquad + \sum\big(px_i + q\big)^2 \\ &\quad= E(m^*, b^*) + \sum\big(px_i + q\big)^2. \end{aligned}}
 \]
 
 The last sum is never negative, and it is 0 only when $px_i + q = 0$ for every $i\mathclose{\text{;}}$ for two different $x_i$ that forces $p = q = 0\mathclose{\text{.}}$
 \end{proof}
 
-So the least-squares line passes through the \textbf{mean point} $(\bar x, \bar y)\mathclose{\text{,}}$ and its slope is
+So the least-squares line passes through the \textbf{mean point} $(\bar x,\allowbreak \bar y)\mathclose{\text{,}}$ and its slope is
 
 \[
-m = \frac{\sum x_iy_i - n\bar x\bar y}{\sum x_i^2 - n\bar x^2}.
+\fitmath{m = \frac{\sum x_iy_i - n\bar x\bar y}{\sum x_i^2 - n\bar x^2}.}
 \]
 
 \begin{examplebox}{Example 18.9\enspace\textperiodcentered\enspace Fitting a line to five points}
-Find the least-squares line of the points $(0, 1)\mathclose{\text{,}}$ $(1, 4)\mathclose{\text{,}}$ $(2, 3)\mathclose{\text{,}}$ $(3, 6)$ and $(4, 6)\mathclose{\text{,}}$ its residuals and $E\mathclose{\text{.}}$
+Find the least-squares line of the points $(0,\allowbreak 1)\mathclose{\text{,}}$ $(1,\allowbreak 4)\mathclose{\text{,}}$ $(2,\allowbreak 3)\mathclose{\text{,}}$ $(3,\allowbreak 6)$ and $(4,\allowbreak 6)\mathclose{\text{,}}$ its residuals and $E\mathclose{\text{.}}$
 
 The sums: $n = 5\mathclose{\text{,}}$ $\sum x_i = 10\mathclose{\text{,}}$ $\sum x_i^2 = 0 + 1 + 4 + 9 + 16 = 30\mathclose{\text{,}}$ $\sum y_i = 20$ and $\sum x_iy_i = 0 + 4 + 6 + 18 + 24 = 52\mathclose{\text{.}}$ The normal equations are
 
 \[
-30m + 10b = 52, \qquad 10m + 5b = 20.
+\fitmath{30m + 10b = 52, \qquad 10m + 5b = 20.}
 \]
 
 Subtract twice the second from the first: $10m = 12\mathclose{\text{,}}$ so $m = 1.2\mathclose{\text{,}}$ and then $5b = 20 - 12$ gives $b = 1.6\mathclose{\text{.}}$ The least-squares line is
 
 \[
-y = 1.2x + 1.6.
+\fitmath{y = 1.2x + 1.6.}
 \]
 
-It passes through the mean point $(\bar x, \bar y) = (2, 4)\mathclose{\text{.}}$ At $x = 0, 1, 2, 3, 4$ the line gives $1.6\mathclose{\text{,}}$ $2.8\mathclose{\text{,}}$ $4.0\mathclose{\text{,}}$ $5.2$ and $6.4\mathclose{\text{,}}$ so the residuals are $-0.6\mathclose{\text{,}}$ $1.2\mathclose{\text{,}}$ $-1.0\mathclose{\text{,}}$ $0.8$ and $-0.4\mathclose{\text{.}}$ They add up to 0, and so do their products with the $x_i\mathclose{\text{,}}$ $0 + 1.2 - 2.0 + 2.4 - 1.6 = 0\mathclose{\text{,}}$ as the normal equations promise. Finally
+It passes through the mean point $(\bar x,\allowbreak \bar y) = (2,\allowbreak 4)\mathclose{\text{.}}$ At $x = 0,\allowbreak 1,\allowbreak 2,\allowbreak 3,\allowbreak 4$ the line gives $1.6\mathclose{\text{,}}$ $2.8\mathclose{\text{,}}$ $4.0\mathclose{\text{,}}$ $5.2$ and $6.4\mathclose{\text{,}}$ so the residuals are $-0.6\mathclose{\text{,}}$ $1.2\mathclose{\text{,}}$ $-1.0\mathclose{\text{,}}$ $0.8$ and $-0.4\mathclose{\text{.}}$ They add up to 0, and so do their products with the $x_i\mathclose{\text{,}}$ $0 + 1.2 - 2.0 + 2.4 - 1.6 = 0\mathclose{\text{,}}$ as the normal equations promise. Finally
 
 \[
-E(1.2, 1.6) = 0.36 + 1.44 + 1.00 + 0.64 + 0.16 = 3.6,
+\fitmath{E(1.2, 1.6) = 0.36 + 1.44 + 1.00 + 0.64 + 0.16 = 3.6,}
 \]
 
 and every other line has a larger sum of squared errors. Figure 18.4 shows the line and its residuals.
@@ -663,7 +663,7 @@ and every other line has a larger sum of squared errors. Figure 18.4 shows the l
 \end{figurebox}
 
 \begin{computebox}{Compute it: Least squares with NumPy}
-The normal equations are two linear equations for $m$ and $b\mathclose{\text{,}}$ and \code{np.linalg.solve} solves them. NumPy also has a ready-made fit, \code{np.polyfit}:
+The normal equations are two linear equations for $m$ and $b\mathclose{\text{,}}$ and \code{np.\allowbreak{}linalg.\allowbreak{}solve} solves them. NumPy also has a ready-made fit, \code{np.\allowbreak{}polyfit}:
 
 \codetitle{Python}
 \begin{codepython}
@@ -688,7 +688,7 @@ np.polyfit: [1.2 1.6]
 residuals: [-0.6  1.2 -1.   0.8 -0.4]  E = 3.6
 \end{codeoutput}
 
-\code{np.polyfit(xs, ys, 1)} fits a polynomial of degree 1 and returns its coefficients highest power first, $[m, b]\mathclose{\text{,}}$ here as floating-point numbers. With degree 2 it fits $y = ax^2 + bx + c$ by least squares; the minimiser satisfies three normal equations and is unique when there are at least three distinct input values. The fitted coefficient $a$ can be 0, so the result need not be a parabola. The numerical routine solves a scaled least-squares system rather than forming these normal equations. NumPy recommends \code{numpy.polynomial.Polynomial.fit} for new code because it is more stable numerically.
+\code{np.\allowbreak{}polyfit(xs, ys, 1)} fits a polynomial of degree 1 and returns its coefficients highest power first, $[m,\allowbreak b]\mathclose{\text{,}}$ here as floating-point numbers. With degree 2 it fits $y = ax^2 + bx + c$ by least squares; the minimiser satisfies three normal equations and is unique when there are at least three distinct input values. The fitted coefficient $a$ can be 0, so the result need not be a parabola. The numerical routine solves a scaled least-squares system rather than forming these normal equations. NumPy recommends \code{numpy.\allowbreak{}polynomial.\allowbreak{}Polynomial.\allowbreak{}fit} for new code because it is more stable numerically.
 \end{computebox}
 
 \begin{pitfallbox}{Watch out}
@@ -700,18 +700,18 @@ Three slips with least squares. \textbf{Expecting the line to treat $x$ and $y$ 
 Solving $\nabla f = \vb{0}$ by algebra works only for simple functions. A machine-learning model may have millions of parameters, and training often seeks smaller loss by gradient descent, met in one variable in \hyperref[m08:gradient-descent]{Module 8} and in two in \hyperref[m17:gradient-descent]{Module 17}. For a differentiable function $f\mathclose{\text{,}}$ from a starting point $\vb{x}_0\mathclose{\text{,}}$ with a step size $\eta > 0$ (“eta”),
 
 \[
-\vb{x}_{k+1} = \vb{x}_k - \eta\,\nabla f(\vb{x}_k), \qquad k = 0, 1, 2, \dots,
+\fitmath{\vb{x}_{k+1} = \vb{x}_k - \eta\,\nabla f(\vb{x}_k), \qquad k = 0, 1, 2, \dots,}
 \]
 
-where $\vb{x}_k = \langle x_k, y_k\rangle\mathclose{\text{,}}$ and each new point must stay in the domain. A nonzero gradient gives the direction of fastest decrease through $-\nabla f\mathclose{\text{,}}$ but a finite step can still increase $f$ if it is too large. \hyperref[m08:gradient-descent]{Example 8.18} showed that on the parabola $\tfrac q2x^2\mathclose{\text{,}}$ with $q > 0\mathclose{\text{,}}$ convergence to the minimum from every starting point holds exactly when $0 < \eta < 2/q\mathclose{\text{.}}$ In two variables a bowl can curve more steeply in one direction than in another, and that affects the choice of step size.
+where $\vb{x}_k = \langle x_k,\allowbreak y_k\rangle\mathclose{\text{,}}$ and each new point must stay in the domain. A nonzero gradient gives the direction of fastest decrease through $-\nabla f\mathclose{\text{,}}$ but a finite step can still increase $f$ if it is too large. \hyperref[m08:gradient-descent]{Example 8.18} showed that on the parabola $\tfrac q2x^2\mathclose{\text{,}}$ with $q > 0\mathclose{\text{,}}$ convergence to the minimum from every starting point holds exactly when $0 < \eta < 2/q\mathclose{\text{.}}$ In two variables a bowl can curve more steeply in one direction than in another, and that affects the choice of step size.
 
 \begin{examplebox}{Example 18.10\enspace\textperiodcentered\enspace Gradient descent in a long valley}
-Run gradient descent on $f(x, y) = \tfrac12(x^2 + 10y^2)$ from $(-6, 2.5)$ with step size $\eta = 0.18\mathclose{\text{.}}$
+Run gradient descent on $f(x,\allowbreak y) = \tfrac12(x^2 + 10y^2)$ from $(-6,\allowbreak 2.5)$ with step size $\eta = 0.18\mathclose{\text{.}}$
 
-$\nabla f = \langle x, 10y\rangle\mathclose{\text{,}}$ so one step is
+$\nabla f = \langle x,\allowbreak 10y\rangle\mathclose{\text{,}}$ so one step is
 
 \[
-\begin{aligned} x_{k+1} &= x_k - 0.18x_k = 0.82\,x_k, \\ y_{k+1} &= y_k - 1.8\,y_k = -0.8\,y_k. \end{aligned}
+\fitmath{\begin{aligned} x_{k+1} &= x_k - 0.18x_k = 0.82\,x_k, \\ y_{k+1} &= y_k - 1.8\,y_k = -0.8\,y_k. \end{aligned}}
 \]
 
 The two coordinates evolve separately: $x_k = -6(0.82)^k$ and $y_k = 2.5(-0.8)^k\mathclose{\text{.}}$ The table shows the points and the values of $f$ there:
@@ -741,15 +741,15 @@ The \mbox{$x$-coordinate} creeps towards 0, losing 18\% of its magnitude each st
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-18-5.pdf}
-\captionof{figure}{Left: gradient descent on $f(x, y) = \tfrac12(x^2 + 10y^2)$ from $(-6, 2.5)$ with $\eta = 0.18\mathclose{\text{,}}$ over the level curves of $f\mathclose{\text{.}}$ Each step is perpendicular to the level curve it leaves, so on these long ellipses it points mostly across the valley: the path zigzags. Right: the same function in the coordinates $x$ and $v = \sqrt{10}\,y\mathclose{\text{,}}$ where it is $\tfrac12(x^2 + v^2)$ and its level curves are circles. Now every step points straight at the minimum; with $\eta = 0.5$ each step halves the distance, and $\eta = 1$ would reach the minimum in one step.}\label{m18:fig-18-5}
+\captionof{figure}{Left: gradient descent on $f(x,\allowbreak y) = \tfrac12(x^2 + 10y^2)$ from $(-6,\allowbreak 2.5)$ with $\eta = 0.18\mathclose{\text{,}}$ over the level curves of $f\mathclose{\text{.}}$ Each step is perpendicular to the level curve it leaves, so on these long ellipses it points mostly across the valley: the path zigzags. Right: the same function in the coordinates $x$ and $v = \sqrt{10}\,y\mathclose{\text{,}}$ where it is $\tfrac12(x^2 + v^2)$ and its level curves are circles. Now every step points straight at the minimum; with $\eta = 0.5$ each step halves the distance, and $\eta = 1$ would reach the minimum in one step.}\label{m18:fig-18-5}
 \end{figurebox}
 
 \begin{theorembox}{Theorem 18.7\enspace\textperiodcentered\enspace Gradient descent on a quadratic bowl}
-Let $f(x, y) = \tfrac12(ax^2 + cy^2)$ with $0 < a \le c\mathclose{\text{.}}$ Gradient descent with step size $\eta > 0$ converges to the minimum $(0, 0)$ from every starting point exactly when $\eta < \dfrac{2}{c}\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = \tfrac12(ax^2 + cy^2)$ with $0 < a \le c\mathclose{\text{.}}$ Gradient descent with step size $\eta > 0$ converges to the minimum $(0,\allowbreak 0)$ from every starting point exactly when $\eta < \dfrac{2}{c}\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-$\nabla f = \langle ax, cy\rangle\mathclose{\text{,}}$ so $x_{k+1} = (1 - \eta a)x_k$ and $y_{k+1} = (1 - \eta c)y_k\mathclose{\text{,}}$ and therefore $x_k = (1 - \eta a)^kx_0$ and $y_k = (1 - \eta c)^ky_0\mathclose{\text{.}}$ As in Example 8.18, the powers $r^k$ of a number $r$ tend to 0 exactly when $\abs{r} < 1\mathclose{\text{.}}$ To converge from every start, including starts with $x_0 \ne 0$ and $y_0 \ne 0\mathclose{\text{,}}$ gradient descent needs $\abs{1 - \eta a} < 1$ and $\abs{1 - \eta c} < 1\mathclose{\text{,}}$ that is, $0 < \eta < 2/a$ and $0 < \eta < 2/c\mathclose{\text{.}}$ Since $a \le c\mathclose{\text{,}}$ $2/c \le 2/a\mathclose{\text{,}}$ and the two conditions together say $0 < \eta < 2/c\mathclose{\text{.}}$
+$\nabla f = \langle ax,\allowbreak cy\rangle\mathclose{\text{,}}$ so $x_{k+1} = (1 - \eta a)x_k$ and $y_{k+1} = (1 - \eta c)y_k\mathclose{\text{,}}$ and therefore $x_k = (1 - \eta a)^kx_0$ and $y_k = (1 - \eta c)^ky_0\mathclose{\text{.}}$ As in Example 8.18, the powers $r^k$ of a number $r$ tend to 0 exactly when $\abs{r} < 1\mathclose{\text{.}}$ To converge from every start, including starts with $x_0 \ne 0$ and $y_0 \ne 0\mathclose{\text{,}}$ gradient descent needs $\abs{1 - \eta a} < 1$ and $\abs{1 - \eta c} < 1\mathclose{\text{,}}$ that is, $0 < \eta < 2/a$ and $0 < \eta < 2/c\mathclose{\text{.}}$ Since $a \le c\mathclose{\text{,}}$ $2/c \le 2/a\mathclose{\text{,}}$ and the two conditions together say $0 < \eta < 2/c\mathclose{\text{.}}$
 \end{proof}
 
 \subsection*{Ill-conditioning}\label{m18:ill-conditioning}
@@ -757,13 +757,13 @@ $\nabla f = \langle ax, cy\rangle\mathclose{\text{,}}$ so $x_{k+1} = (1 - \eta a
 Theorem 18.7 says that convergence from every starting point requires $\eta < 2/c\mathclose{\text{,}}$ where $c$ is the larger curvature. In the flatter direction, with curvature $a\mathclose{\text{,}}$ the factor $1 - \eta a$ is then more than $1 - 2a/c\mathclose{\text{,}}$ which is close to 1 when $c$ is much larger than $a\mathclose{\text{:}}$ a nonzero coordinate in that direction creeps towards 0. To minimise the larger of the two coordinate factors in magnitude, the best fixed step is $\eta^* = \dfrac{2}{a + c}\mathclose{\text{,}}$ which makes the two factors equal in size:
 
 \[
-1 - \eta^*a = \frac{c - a}{c + a}, \qquad 1 - \eta^*c = -\frac{c - a}{c + a}.
+\fitmath{1 - \eta^*a = \frac{c - a}{c + a}, \qquad 1 - \eta^*c = -\frac{c - a}{c + a}.}
 \]
 
 Exercise 18.10 shows that no other fixed step size makes that larger factor smaller. With $\kappa = c/a\mathclose{\text{,}}$ read “kappa”, the \textbf{condition number} of the bowl, the factor is
 
 \[
-\frac{c - a}{c + a} = \frac{\kappa - 1}{\kappa + 1}.
+\fitmath{\frac{c - a}{c + a} = \frac{\kappa - 1}{\kappa + 1}.}
 \]
 
 For the valley of Example 18.10, $\kappa = 10\mathclose{\text{:}}$ this best fixed step is $\eta^* = \tfrac{2}{11} \approx 0.18\mathclose{\text{,}}$ and with it each step shrinks both coordinates, in size, by the factor $\tfrac{9}{11} \approx 0.82\mathclose{\text{.}}$ When $\kappa$ is large the factor is close to 1, and gradient descent is slow: to reduce the distance from the minimum by a fixed factor, the number of steps with $\eta^*$ grows asymptotically in proportion to $\kappa$ (the Compute it box below counts them, and Exercise 18.10 explains why).
@@ -772,14 +772,14 @@ The picture explains it. For $C > 0\mathclose{\text{,}}$ the level curves $\tfra
 
 \subsection*{Rescaling}\label{m18:rescaling}
 
-The shape of the level curves depends on the variables you choose. Put $v = \sqrt{10}\,y$ in Example 18.10: then $f = \tfrac12(x^2 + v^2)\mathclose{\text{,}}$ whose level curves in the $(x, v)$ plane are circles, with $\kappa = 1\mathclose{\text{.}}$ Its gradient is $\langle x, v\rangle\mathclose{\text{,}}$ which points straight away from the minimum, and gradient descent in $x$ and $v$ with $\eta = 1$ gives $(x, v) - \langle x, v\rangle = (0, 0)\mathclose{\text{:}}$ the minimum in one step (Figure 18.5, right). In terms of the original variables, the new method divides each partial derivative by the curvature in its direction before stepping.
+The shape of the level curves depends on the variables you choose. Put $v = \sqrt{10}\,y$ in Example 18.10: then $f = \tfrac12(x^2 + v^2)\mathclose{\text{,}}$ whose level curves in the $(x,\allowbreak v)$ plane are circles, with $\kappa = 1\mathclose{\text{.}}$ Its gradient is $\langle x,\allowbreak v\rangle\mathclose{\text{,}}$ which points straight away from the minimum, and gradient descent in $x$ and $v$ with $\eta = 1$ gives $(x,\allowbreak v) - \langle x,\allowbreak v\rangle = (0,\allowbreak 0)\mathclose{\text{:}}$ the minimum in one step (Figure 18.5, right). In terms of the original variables, the new method divides each partial derivative by the curvature in its direction before stepping.
 
-A common cause of ill-conditioning is variables measured on very different scales. One common preprocessing step is to \textbf{standardise} nonconstant input features: subtract each feature’s training-data mean and divide by its \textbf{standard deviation}, the square root of the mean squared distance from that mean. The transformed training values then have mean 0 and standard deviation 1. This can help conditioning, though it does not remove every cause, such as strongly related features. Even centring alone can help. For the data of Example 18.9, the second partial derivatives of $E(m, b)$ are $E_{mm} = 2\sum x_i^2 = 60\mathclose{\text{,}}$ $E_{mb} = 2\sum x_i = 20$ and $E_{bb} = 2n = 10\mathclose{\text{;}}$ the mixed term tilts the elliptical level curves, and they are long and thin. Centre the inputs, using $x_i - 2$ in place of $x_i\mathclose{\text{,}}$ where 2 is their mean: then $\sum (x_i - 2) = 0\mathclose{\text{,}}$ the mixed term disappears, and $E_{mm} = 20\mathclose{\text{,}}$ $E_{mb} = 0\mathclose{\text{,}}$ $E_{bb} = 10\mathclose{\text{,}}$ a condition number of 2. The fitted line is the same, $y = 1.2(x - 2) + 4 = 1.2x + 1.6$ (Exercise 18.12), but gradient descent finds it far faster in the computation below.
+A common cause of ill-conditioning is variables measured on very different scales. One common preprocessing step is to \textbf{standardise} nonconstant input features: subtract each feature’s training-data mean and divide by its \textbf{standard deviation}, the square root of the mean squared distance from that mean. The transformed training values then have mean 0 and standard deviation 1. This can help conditioning, though it does not remove every cause, such as strongly related features. Even centring alone can help. For the data of Example 18.9, the second partial derivatives of $E(m,\allowbreak b)$ are $E_{mm} = 2\sum x_i^2 = 60\mathclose{\text{,}}$ $E_{mb} = 2\sum x_i = 20$ and $E_{bb} = 2n = 10\mathclose{\text{;}}$ the mixed term tilts the elliptical level curves, and they are long and thin. Centre the inputs, using $x_i - 2$ in place of $x_i\mathclose{\text{,}}$ where 2 is their mean: then $\sum (x_i - 2) = 0\mathclose{\text{,}}$ the mixed term disappears, and $E_{mm} = 20\mathclose{\text{,}}$ $E_{mb} = 0\mathclose{\text{,}}$ $E_{bb} = 10\mathclose{\text{,}}$ a condition number of 2. The fitted line is the same, $y = 1.2(x - 2) + 4 = 1.2x + 1.6$ (Exercise 18.12), but gradient descent finds it far faster in the computation below.
 
 For a quadratic bowl whose elliptical level curves are tilted, the same analysis holds along the axes of the ellipses; their curvatures are the positive \textbf{eigenvalues} of the Hessian matrix, which Mathematical Foundations’ \href{https://wrwei.github.io/tutorials/math/module_13_EN.html}{Module 13} studies. For a function with continuous second partial derivatives near a minimum, this gives a local guide when both Hessian eigenvalues there are positive: the quadratic approximation is a bowl. It is not a global convergence guarantee. A minimum with a zero eigenvalue, such as the origin for $x^4 + y^4\mathclose{\text{,}}$ needs a different analysis. Mathematical Foundations’ \href{https://wrwei.github.io/tutorials/math/module_19_EN.html}{Module 19} treats gradient methods and conditioning from the computing side, and the \href{https://wrwei.github.io/tutorials/ai/index.html}{AI series} shows them training real models.
 
 \begin{computebox}{Compute it: Condition number and steps}
-How many steps does gradient descent with the best fixed step need on $f = \tfrac12(x^2 + \kappa y^2)\mathclose{\text{,}}$ from $(1, 1)\mathclose{\text{,}}$ to bring the point a million times closer to the minimum?
+How many steps does gradient descent with the best fixed step need on $f = \tfrac12(x^2 + \kappa y^2)\mathclose{\text{,}}$ from $(1,\allowbreak 1)\mathclose{\text{,}}$ to bring the point a million times closer to the minimum?
 
 \codetitle{Python}
 \begin{codepython}
@@ -812,7 +812,7 @@ kappa = 1000   steps needed: 6908
 
 From $\kappa = 10$ onwards, each tenfold increase in this table multiplies the work by about ten. The step limit prevents an endless loop if the requested reduction takes too long or floating-point arithmetic stops making progress.
 
-Now least squares: fit the line of Example 18.9 by gradient descent on $E(m, b)\mathclose{\text{,}}$ with the raw inputs and with the inputs centred, using the same step size $\eta = 0.025$ for both, and stop when both partial derivatives have magnitude below $10^{-6}\mathclose{\text{:}}$
+Now least squares: fit the line of Example 18.9 by gradient descent on $E(m,\allowbreak b)\mathclose{\text{,}}$ with the raw inputs and with the inputs centred, using the same step size $\eta = 0.025$ for both, and stop when both partial derivatives have magnitude below $10^{-6}\mathclose{\text{:}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -855,11 +855,11 @@ Three slips with gradient descent. \textbf{“A larger step is always faster”}
 \section{What you learned}\label{m18:summary}
 
 \begin{itemize}
-\item A local extremum of $f(x, y)$ is at a \textbf{critical point}, where $\nabla f = \vb{0}$ or a partial derivative does not exist. An interior critical point that is neither a local maximum nor a local minimum is a \textbf{saddle point}, like the origin for $x^2 - y^2\mathclose{\text{.}}$
+\item A local extremum of $f(x,\allowbreak y)$ is at a \textbf{critical point}, where $\nabla f = \vb{0}$ or a partial derivative does not exist. An interior critical point that is neither a local maximum nor a local minimum is a \textbf{saddle point}, like the origin for $x^2 - y^2\mathclose{\text{.}}$
 \item \textbf{The second derivative test} applies at an interior point where $\nabla f = \vb{0}\mathclose{\text{,}}$ when the second partial derivatives are continuous nearby. With $D = f_{xx}f_{yy} - f_{xy}^2\mathclose{\text{,}}$ the determinant of the \textbf{Hessian matrix}: $D > 0$ and $f_{xx} > 0\mathclose{\text{,}}$ local minimum; $D > 0$ and $f_{xx} < 0\mathclose{\text{,}}$ local maximum; $D < 0\mathclose{\text{,}}$ saddle point; $D = 0\mathclose{\text{,}}$ inconclusive. It reads the sign of the quadratic approximation.
 \item A continuous function on a \textbf{nonempty, closed, bounded} region has absolute extreme values (the Extreme Value Theorem): compare its values at the critical points inside with its extreme values on the boundary, found piece by piece with one-variable methods.
 \item \textbf{Lagrange multipliers}: for $f$ and $g$ with continuous first partial derivatives nearby, an extremum of $f$ on $g = c$ where $\nabla g \ne \vb{0}$ satisfies $\nabla f = \lambda\nabla g\mathclose{\text{.}}$ Add singular points and any ends of the constraint, compare, and make sure an extremum exists. With two such constraints and independent gradients, $\nabla f = \lambda\nabla g + \mu\nabla h\mathclose{\text{.}}$ Along a differentiable family of optimal points, the multiplier is the rate at which the best value changes with $c\mathclose{\text{.}}$
-\item \textbf{Least squares}: the line $y = mx + b$ that minimises $E(m, b) = \sum(y_i - mx_i - b)^2$ solves the normal equations, $\partial E/\partial m = \partial E/\partial b = 0\mathclose{\text{.}}$ It passes through the mean point and is unique when at least two inputs differ.
+\item \textbf{Least squares}: the line $y = mx + b$ that minimises $E(m,\allowbreak b) = \sum(y_i - mx_i - b)^2$ solves the normal equations, $\partial E/\partial m = \partial E/\partial b = 0\mathclose{\text{.}}$ It passes through the mean point and is unique when at least two inputs differ.
 \item \textbf{Gradient descent} on a bowl $\tfrac12(ax^2 + cy^2)\mathclose{\text{,}}$ with $0 < a \le c\mathclose{\text{,}}$ converges from every starting point exactly when $0 < \eta < 2/c\mathclose{\text{.}}$ The best fixed step shrinks the distance to the minimum by $\tfrac{\kappa - 1}{\kappa + 1}$ per step, where $\kappa = c/a$ is the \textbf{condition number}. Long, thin level curves can lead to slow, zigzagging paths; rescaling or centring can help.
 \end{itemize}
 
@@ -869,8 +869,8 @@ Three slips with gradient descent. \textbf{“A larger step is always faster”}
 Find and classify the critical points of
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) $f(x, y) = x^2 + xy + y^2 - 3x$
-\item (b) $g(x, y) = x^3 - 12x + y^2 + 4y$
+\item (a) $f(x,\allowbreak y) = x^2 + xy + y^2 - 3x$
+\item (b) $g(x,\allowbreak y) = x^3 - 12x + y^2 + 4y$
 \end{itemize}
 
 \solref{sol-m18:ex-18-1}
@@ -897,47 +897,47 @@ $P_5$ & $0$ & $1$ & $0$ \\
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Classify each point, as far as the second derivative test allows.
-\item (b) At $P_2\mathclose{\text{,}}$ both $f_{xx}$ and $f_{yy}$ are negative. Use the quadratic $Q(h, k)$ of Section 18.2 to find a direction in which $f$ increases away from $P_2\mathclose{\text{.}}$
+\item (b) At $P_2\mathclose{\text{,}}$ both $f_{xx}$ and $f_{yy}$ are negative. Use the quadratic $Q(h,\allowbreak k)$ of Section 18.2 to find a direction in which $f$ increases away from $P_2\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m18:ex-18-2}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.3\enspace\textperiodcentered\enspace A constrained extremum on a circle\hfill \stars{1}}\label{m18:ex-18-3}
-Use Lagrange multipliers to find the largest and smallest values of $f(x, y) = x^2 + 2y^2$ on the circle $x^2 + y^2 = 1\mathclose{\text{,}}$ and the multiplier at each candidate. Check your answer with the widget of Section 18.4, and explain with level curves why the extremes are where they are.
+Use Lagrange multipliers to find the largest and smallest values of $f(x,\allowbreak y) = x^2 + 2y^2$ on the circle $x^2 + y^2 = 1\mathclose{\text{,}}$ and the multiplier at each candidate. Check your answer with the widget of Section 18.4, and explain with level curves why the extremes are where they are.
 
 \solref{sol-m18:ex-18-3}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.4\enspace\textperiodcentered\enspace A line through three points\hfill \stars{1}}\label{m18:ex-18-4}
-Find the least-squares line of the points $(1, 2)\mathclose{\text{,}}$ $(2, 3)$ and $(3, 5)\mathclose{\text{,}}$ its residuals and the sum of squared errors. Check that it passes through the mean point.
+Find the least-squares line of the points $(1,\allowbreak 2)\mathclose{\text{,}}$ $(2,\allowbreak 3)$ and $(3,\allowbreak 5)\mathclose{\text{,}}$ its residuals and the sum of squared errors. Check that it passes through the mean point.
 
 \solref{sol-m18:ex-18-4}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.5\enspace\textperiodcentered\enspace Four critical points\hfill \stars{2}}\label{m18:ex-18-5}
-Find the critical points of $f(x, y) = 2x^3 + xy^2 + 5x^2 + y^2$ and classify them. Does $f$ have an absolute maximum?
+Find the critical points of $f(x,\allowbreak y) = 2x^3 + xy^2 + 5x^2 + y^2$ and classify them. Does $f$ have an absolute maximum?
 
 \solref{sol-m18:ex-18-5}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.6\enspace\textperiodcentered\enspace Extreme values on a disc\hfill \stars{2}}\label{m18:ex-18-6}
-Find the absolute maximum and minimum values of $f(x, y) = x^2 + 2y^2 - 2x$ on the disc $x^2 + y^2 \le 4\mathclose{\text{.}}$
+Find the absolute maximum and minimum values of $f(x,\allowbreak y) = x^2 + 2y^2 - 2x$ on the disc $x^2 + y^2 \le 4\mathclose{\text{.}}$
 
 \solref{sol-m18:ex-18-6}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.7\enspace\textperiodcentered\enspace The closest point of a plane\hfill \stars{2}}\label{m18:ex-18-7}
-Use Lagrange multipliers to find the point of the plane $x + 2y + 2z = 14$ closest to the point $(1, 1, 1)\mathclose{\text{,}}$ and the distance. Explain why a closest point exists, and check the answer geometrically.
+Use Lagrange multipliers to find the point of the plane $x + 2y + 2z = 14$ closest to the point $(1,\allowbreak 1,\allowbreak 1)\mathclose{\text{,}}$ and the distance. Explain why a closest point exists, and check the answer geometrically.
 
 \solref{sol-m18:ex-18-7}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.8\enspace\textperiodcentered\enspace Gradient descent by hand\hfill \stars{2}}\label{m18:ex-18-8}
-Let $f(x, y) = x^2 + 4y^2\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = x^2 + 4y^2\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Starting from $(4, 2)\mathclose{\text{,}}$ take three steps of gradient descent with $\eta = 0.2\mathclose{\text{.}}$
+\item (a) Starting from $(4,\allowbreak 2)\mathclose{\text{,}}$ take three steps of gradient descent with $\eta = 0.2\mathclose{\text{.}}$
 \item (b) For which step sizes does gradient descent converge from every starting point? What happens with $\eta = 0.3\mathclose{\text{?}}$
 \item (c) Which step size is best in the sense of Section 18.6, and what is the condition number?
 \item (d) Rescale $y$ so that the level curves become circles, and find a step size that reaches the minimum in one step.
@@ -947,16 +947,16 @@ Let $f(x, y) = x^2 + 4y^2\mathclose{\text{.}}$
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.9\enspace\textperiodcentered\enspace The cheapest can, with a multiplier\hfill \stars{2}}\label{m18:ex-18-9}
-\hyperref[m08:optimisation]{Example 8.14} found the closed cylindrical can of volume 330 cm³ with the least surface area by eliminating $h\mathclose{\text{.}}$ Solve the same problem with Lagrange multipliers: minimise $A(r, h) = 2\pi r^2 + 2\pi rh$ subject to $\pi r^2h = 330\mathclose{\text{,}}$ with $r, h > 0\mathclose{\text{.}}$ Then use the meaning of $\lambda$ (Section 18.4) to estimate how much more metal a can of 331 cm³ needs.
+\hyperref[m08:optimisation]{Example 8.14} found the closed cylindrical can of volume 330 cm³ with the least surface area by eliminating $h\mathclose{\text{.}}$ Solve the same problem with Lagrange multipliers: minimise $A(r,\allowbreak h) = 2\pi r^2 + 2\pi rh$ subject to $\pi r^2h = 330\mathclose{\text{,}}$ with $r,\allowbreak h > 0\mathclose{\text{.}}$ Then use the meaning of $\lambda$ (Section 18.4) to estimate how much more metal a can of 331 cm³ needs.
 
 \solref{sol-m18:ex-18-9}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.10\enspace\textperiodcentered\enspace The best fixed step\hfill \stars{3}}\label{m18:ex-18-10}
-Let $f(x, y) = \tfrac12(ax^2 + cy^2)$ with $0 < a < c\mathclose{\text{,}}$ and $\kappa = c/a\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = \tfrac12(ax^2 + cy^2)$ with $0 < a < c\mathclose{\text{,}}$ and $\kappa = c/a\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Show that one step of gradient descent multiplies the distance from the minimum by at most $\rho(\eta) = \max\big(\abs{1 - \eta a}, \abs{1 - \eta c}\big)\mathclose{\text{,}}$ and exactly by $\rho(\eta)$ for a suitable starting point.
+\item (a) Show that one step of gradient descent multiplies the distance from the minimum by at most $\rho(\eta) = \max\big(\abs{1 - \eta a},\allowbreak \abs{1 - \eta c}\big)\mathclose{\text{,}}$ and exactly by $\rho(\eta)$ for a suitable starting point.
 \item (b) Show that $\rho(\eta)$ is smallest at $\eta^* = \dfrac{2}{a + c}\mathclose{\text{,}}$ where it equals $\dfrac{\kappa - 1}{\kappa + 1}\mathclose{\text{.}}$
 \item (c) With $\eta^*\mathclose{\text{,}}$ about how many steps does it take to bring the point $10^6$ times closer to the minimum when $\kappa$ is large? Use $\ln(1 + u) \approx u$ for small $u\mathclose{\text{,}}$ and compare with the Compute it box of Section 18.6.
 \end{itemize}
@@ -975,7 +975,7 @@ Let $f(x, y) = \tfrac12(ax^2 + cy^2)$ with $0 < a < c\mathclose{\text{,}}$ and $
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 18.12\enspace\textperiodcentered\enspace Centring the data\hfill \stars{3}}\label{m18:ex-18-12}
-Let $(x_1, y_1), \dots, (x_n, y_n)$ be data with at least two different $x_i\mathclose{\text{,}}$ and means $\bar x\mathclose{\text{,}}$ $\bar y\mathclose{\text{.}}$
+Let $(x_1,\allowbreak y_1),\allowbreak \dots,\allowbreak (x_n,\allowbreak y_n)$ be data with at least two different $x_i\mathclose{\text{,}}$ and means $\bar x\mathclose{\text{,}}$ $\bar y\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Show that the slope of the least-squares line is $m = \dfrac{\sum(x_i - \bar x)(y_i - \bar y)}{\sum(x_i - \bar x)^2}\mathclose{\text{.}}$
@@ -996,49 +996,49 @@ Let $(x_1, y_1), \dots, (x_n, y_n)$ be data with at least two different $x_i\mat
 \item a saddle point
 \item impossible to classify with the second derivative test
 \end{enumerate}
-\item At an interior point of the domain, $\nabla f(a, b) = \vb{0}\mathclose{\text{.}}$ Which statement must be true?
+\item At an interior point of the domain, $\nabla f(a,\allowbreak b) = \vb{0}\mathclose{\text{.}}$ Which statement must be true?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $(a, b)$ is a critical point, which may be a local maximum, a local minimum or a saddle point
-\item $f$ has a local extremum at $(a, b)$
-\item $f$ has an absolute extremum at $(a, b)$
-\item $f$ is constant near $(a, b)$
+\item $(a,\allowbreak b)$ is a critical point, which may be a local maximum, a local minimum or a saddle point
+\item $f$ has a local extremum at $(a,\allowbreak b)$
+\item $f$ has an absolute extremum at $(a,\allowbreak b)$
+\item $f$ is constant near $(a,\allowbreak b)$
 \end{enumerate}
-\item At an interior point $(a, b)$ where $f_x = f_y = 0\mathclose{\text{,}}$ the second partial derivatives are continuous nearby, $D = 0$ and $f_{xx} = 2\mathclose{\text{.}}$ Then
+\item At an interior point $(a,\allowbreak b)$ where $f_x = f_y = 0\mathclose{\text{,}}$ the second partial derivatives are continuous nearby, $D = 0$ and $f_{xx} = 2\mathclose{\text{.}}$ Then
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $(a, b)$ is a saddle point
+\item $(a,\allowbreak b)$ is a saddle point
 \item $f$ has a local minimum there, since $f_{xx} > 0$
 \item $f$ has no extremum there
 \item the test does not decide between a local minimum and a saddle point
 \end{enumerate}
-\item On which of these sets does every continuous function $f(x, y)$ have an absolute maximum and an absolute minimum?
+\item On which of these sets does every continuous function $f(x,\allowbreak y)$ have an absolute maximum and an absolute minimum?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item the open disc $x^2 + y^2 < 1$
-\item the triangle with vertices $(0, 0)\mathclose{\text{,}}$ $(1, 0)$ and $(0, 1)\mathclose{\text{,}}$ with its sides
+\item the triangle with vertices $(0,\allowbreak 0)\mathclose{\text{,}}$ $(1,\allowbreak 0)$ and $(0,\allowbreak 1)\mathclose{\text{,}}$ with its sides
 \item the half-plane $y \ge 0$
 \item the whole plane
 \end{enumerate}
-\item $f$ and $g$ have continuous first partial derivatives near $(a, b)\mathclose{\text{.}}$ There $f$ has a maximum on the curve $g(x, y) = c\mathclose{\text{,}}$ and $\nabla g(a, b) \ne \vb{0}\mathclose{\text{.}}$ Then at $(a, b)$
+\item $f$ and $g$ have continuous first partial derivatives near $(a,\allowbreak b)\mathclose{\text{.}}$ There $f$ has a maximum on the curve $g(x,\allowbreak y) = c\mathclose{\text{,}}$ and $\nabla g(a,\allowbreak b) \ne \vb{0}\mathclose{\text{.}}$ Then at $(a,\allowbreak b)$
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $\nabla f(a, b) = \vb{0}$
+\item $\nabla f(a,\allowbreak b) = \vb{0}$
 \item $\nabla f$ is perpendicular to $\nabla g$
 \item $\nabla f = \lambda\nabla g$ for some real $\lambda\mathclose{\text{,}}$ possibly 0
 \item the level curve of $f$ crosses the constraint curve
 \end{enumerate}
-\item The largest value of $f(x, y) = x + y$ on the circle $x^2 + y^2 = 2$ is
+\item The largest value of $f(x,\allowbreak y) = x + y$ on the circle $x^2 + y^2 = 2$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $\sqrt2$
 \item $2$
 \item $2\sqrt2$
 \item $4$
 \end{enumerate}
-\item The least-squares line $y = mx + b$ of data $(x_1, y_1), \dots, (x_n, y_n)$ always
+\item The least-squares line $y = mx + b$ of data $(x_1,\allowbreak y_1),\allowbreak \dots,\allowbreak (x_n,\allowbreak y_n)$ always
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item passes through at least two of the data points
 \item passes through the origin
 \item makes the sum of the residuals as small as possible
-\item passes through the mean point $(\bar x, \bar y)$
+\item passes through the mean point $(\bar x,\allowbreak \bar y)$
 \end{enumerate}
-\item Gradient descent on $f(x, y) = \tfrac12(x^2 + 25y^2)$ converges to the minimum from every starting point exactly when
+\item Gradient descent on $f(x,\allowbreak y) = \tfrac12(x^2 + 25y^2)$ converges to the minimum from every starting point exactly when
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $0 < \eta < 0.08$
 \item $0 < \eta < 0.04$
@@ -1054,13 +1054,13 @@ Let $(x_1, y_1), \dots, (x_n, y_n)$ be data with at least two different $x_i\mat
 
 \solutionhead{Exercise 18.1\enspace\textperiodcentered\enspace Critical points and the test}\hfill\hyperref[m18:ex-18-1]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-1}
 
-\textbf{(a)} $f_x = 2x + y - 3$ and $f_y = x + 2y\mathclose{\text{.}}$ The second equation gives $x = -2y\mathclose{\text{;}}$ then the first becomes $-4y + y - 3 = 0\mathclose{\text{,}}$ so $y = -1$ and $x = 2\mathclose{\text{.}}$ The only critical point is $(2, -1)\mathclose{\text{.}}$ The second partial derivatives are constants, $f_{xx} = 2\mathclose{\text{,}}$ $f_{xy} = 1$ and $f_{yy} = 2\mathclose{\text{,}}$ so $D = 4 - 1 = 3 > 0$ with $f_{xx} > 0\mathclose{\text{:}}$ $f(2, -1) = 4 - 2 + 1 - 6 = -3$ is a local minimum value. In fact it is the absolute minimum: for a polynomial of degree 2 the quadratic approximation is exact, $f(2 + h, -1 + k) = -3 + h^2 + hk + k^2\mathclose{\text{,}}$ and $h^2 + hk + k^2 = \big(h + \tfrac{k}{2}\big)^2 + \tfrac34k^2 > 0$ for $(h, k) \ne (0, 0)\mathclose{\text{.}}$
+\textbf{(a)} $f_x = 2x + y - 3$ and $f_y = x + 2y\mathclose{\text{.}}$ The second equation gives $x = -2y\mathclose{\text{;}}$ then the first becomes $-4y + y - 3 = 0\mathclose{\text{,}}$ so $y = -1$ and $x = 2\mathclose{\text{.}}$ The only critical point is $(2,\allowbreak -1)\mathclose{\text{.}}$ The second partial derivatives are constants, $f_{xx} = 2\mathclose{\text{,}}$ $f_{xy} = 1$ and $f_{yy} = 2\mathclose{\text{,}}$ so $D = 4 - 1 = 3 > 0$ with $f_{xx} > 0\mathclose{\text{:}}$ $f(2,\allowbreak -1) = 4 - 2 + 1 - 6 = -3$ is a local minimum value. In fact it is the absolute minimum: for a polynomial of degree 2 the quadratic approximation is exact, $f(2 + h,\allowbreak -1 + k) = -3 + h^2 + hk + k^2\mathclose{\text{,}}$ and $h^2 + hk + k^2 = \big(h + \tfrac{k}{2}\big)^2 + \tfrac34k^2 > 0$ for $(h,\allowbreak k) \ne (0,\allowbreak 0)\mathclose{\text{.}}$
 
-\textbf{(b)} $g_x = 3x^2 - 12 = 0$ gives $x = \pm2\mathclose{\text{,}}$ and $g_y = 2y + 4 = 0$ gives $y = -2\mathclose{\text{:}}$ the critical points are $(2, -2)$ and $(-2, -2)\mathclose{\text{.}}$ With $g_{xx} = 6x\mathclose{\text{,}}$ $g_{xy} = 0$ and $g_{yy} = 2\mathclose{\text{,}}$ $D = 12x\mathclose{\text{.}}$
+\textbf{(b)} $g_x = 3x^2 - 12 = 0$ gives $x = \pm2\mathclose{\text{,}}$ and $g_y = 2y + 4 = 0$ gives $y = -2\mathclose{\text{:}}$ the critical points are $(2,\allowbreak -2)$ and $(-2,\allowbreak -2)\mathclose{\text{.}}$ With $g_{xx} = 6x\mathclose{\text{,}}$ $g_{xy} = 0$ and $g_{yy} = 2\mathclose{\text{,}}$ $D = 12x\mathclose{\text{.}}$
 
 \begin{itemize}
-\item At $(2, -2)\mathclose{\text{:}}$ $D = 24 > 0$ and $g_{xx} = 12 > 0\mathclose{\text{,}}$ so $g(2, -2) = 8 - 24 + 4 - 8 = -20$ is a local minimum value.
-\item At $(-2, -2)\mathclose{\text{:}}$ $D = -24 < 0\mathclose{\text{,}}$ a saddle point, with $g(-2, -2) = -8 + 24 + 4 - 8 = 12\mathclose{\text{.}}$
+\item At $(2,\allowbreak -2)\mathclose{\text{:}}$ $D = 24 > 0$ and $g_{xx} = 12 > 0\mathclose{\text{,}}$ so $g(2,\allowbreak -2) = 8 - 24 + 4 - 8 = -20$ is a local minimum value.
+\item At $(-2,\allowbreak -2)\mathclose{\text{:}}$ $D = -24 < 0\mathclose{\text{,}}$ a saddle point, with $g(-2,\allowbreak -2) = -8 + 24 + 4 - 8 = 12\mathclose{\text{.}}$
 \end{itemize}
 
 \solutionhead{Exercise 18.2\enspace\textperiodcentered\enspace Reading the test}\hfill\hyperref[m18:ex-18-2]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-2}
@@ -1075,35 +1075,35 @@ Let $(x_1, y_1), \dots, (x_n, y_n)$ be data with at least two different $x_i\mat
 \item $P_5\mathclose{\text{:}}$ $D = 0 - 1 = -1 < 0\mathclose{\text{:}}$ a saddle point.
 \end{itemize}
 
-\textbf{(b)} At $P_2\mathclose{\text{,}}$ $Q(h, k) = -h^2 + 4hk - 3k^2 = -(h - k)(h - 3k)\mathclose{\text{.}}$ It is positive when $h - k$ and $h - 3k$ have opposite signs, for example at $(h, k) = (2, 1)\mathclose{\text{,}}$ where $Q = -4 + 8 - 3 = 1\mathclose{\text{.}}$ For displacements $(h, k) = (2t, t)\mathclose{\text{,}}$ $Q = t^2\mathclose{\text{,}}$ so the quadratic approximation and its smaller remainder give $f(P_2 + (2t, t)) > f(P_2)$ for sufficiently small nonzero $t\mathclose{\text{.}}$ Along $(t, 0)\mathclose{\text{,}}$ $Q = -t^2\mathclose{\text{,}}$ and the values are smaller. A saddle point can hide behind two negative pure second derivatives; the mixed one decides.
+\textbf{(b)} At $P_2\mathclose{\text{,}}$ $Q(h,\allowbreak k) = -h^2 + 4hk - 3k^2 = -(h - k)(h - 3k)\mathclose{\text{.}}$ It is positive when $h - k$ and $h - 3k$ have opposite signs, for example at $(h,\allowbreak k) = (2,\allowbreak 1)\mathclose{\text{,}}$ where $Q = -4 + 8 - 3 = 1\mathclose{\text{.}}$ For displacements $(h,\allowbreak k) = (2t,\allowbreak t)\mathclose{\text{,}}$ $Q = t^2\mathclose{\text{,}}$ so the quadratic approximation and its smaller remainder give $f(P_2 + (2t,\allowbreak t)) > f(P_2)$ for sufficiently small nonzero $t\mathclose{\text{.}}$ Along $(t,\allowbreak 0)\mathclose{\text{,}}$ $Q = -t^2\mathclose{\text{,}}$ and the values are smaller. A saddle point can hide behind two negative pure second derivatives; the mixed one decides.
 
 \solutionhead{Exercise 18.3\enspace\textperiodcentered\enspace A constrained extremum on a circle}\hfill\hyperref[m18:ex-18-3]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-3}
 
-With $g = x^2 + y^2\mathclose{\text{,}}$ $\nabla f = \langle 2x, 4y\rangle$ and $\nabla g = \langle 2x, 2y\rangle\mathclose{\text{,}}$ never $\vb{0}$ on the circle. The equations are
+With $g = x^2 + y^2\mathclose{\text{,}}$ $\nabla f = \langle 2x,\allowbreak 4y\rangle$ and $\nabla g = \langle 2x,\allowbreak 2y\rangle\mathclose{\text{,}}$ never $\vb{0}$ on the circle. The equations are
 
 \[
-2x = 2\lambda x, \quad 4y = 2\lambda y, \quad x^2 + y^2 = 1,
+\fitmath{2x = 2\lambda x, \quad 4y = 2\lambda y, \quad x^2 + y^2 = 1,}
 \]
 
-that is, $x(1 - \lambda) = 0$ and $y(2 - \lambda) = 0\mathclose{\text{.}}$ If $x \ne 0\mathclose{\text{,}}$ then $\lambda = 1\mathclose{\text{,}}$ so $y(2 - 1) = 0$ gives $y = 0$ and $x = \pm1\mathclose{\text{.}}$ If $x = 0\mathclose{\text{,}}$ the circle gives $y = \pm1\mathclose{\text{,}}$ and then $\lambda = 2\mathclose{\text{.}}$ The candidates are $(\pm1, 0)\mathclose{\text{,}}$ with $f = 1$ and $\lambda = 1\mathclose{\text{,}}$ and $(0, \pm1)\mathclose{\text{,}}$ with $f = 2$ and $\lambda = 2\mathclose{\text{.}}$ The circle is closed and bounded, so the largest value of $f$ on it is 2, at $(0, \pm1)\mathclose{\text{,}}$ and the smallest is 1, at $(\pm1, 0)\mathclose{\text{.}}$
+that is, $x(1 - \lambda) = 0$ and $y(2 - \lambda) = 0\mathclose{\text{.}}$ If $x \ne 0\mathclose{\text{,}}$ then $\lambda = 1\mathclose{\text{,}}$ so $y(2 - 1) = 0$ gives $y = 0$ and $x = \pm1\mathclose{\text{.}}$ If $x = 0\mathclose{\text{,}}$ the circle gives $y = \pm1\mathclose{\text{,}}$ and then $\lambda = 2\mathclose{\text{.}}$ The candidates are $(\pm1,\allowbreak 0)\mathclose{\text{,}}$ with $f = 1$ and $\lambda = 1\mathclose{\text{,}}$ and $(0,\allowbreak \pm1)\mathclose{\text{,}}$ with $f = 2$ and $\lambda = 2\mathclose{\text{.}}$ The circle is closed and bounded, so the largest value of $f$ on it is 2, at $(0,\allowbreak \pm1)\mathclose{\text{,}}$ and the smallest is 1, at $(\pm1,\allowbreak 0)\mathclose{\text{.}}$
 
-Cancelling $x$ in the first equation to get $\lambda = 1$ would have lost the two maximum points. In the widget, choose $x^2 + 2y^2$ and the circle: at $t = 0^\circ$ and $180^\circ$ it reports $\lambda = 1\mathclose{\text{,}}$ at $90^\circ$ and $270^\circ$ $\lambda = 2\mathclose{\text{.}}$ For $k > 0\mathclose{\text{,}}$ the level curves $x^2 + 2y^2 = k$ are ellipses, $\sqrt2$ times as wide as they are high. The ellipse $k = 1\mathclose{\text{,}}$ with semi-axes 1 and $\tfrac{1}{\sqrt2}\mathclose{\text{,}}$ lies inside the circle and touches it at $(\pm1, 0)\mathclose{\text{;}}$ the ellipse $k = 2\mathclose{\text{,}}$ with semi-axes $\sqrt2$ and 1, lies outside it and touches it at $(0, \pm1)\mathclose{\text{.}}$
+Cancelling $x$ in the first equation to get $\lambda = 1$ would have lost the two maximum points. In the widget, choose $x^2 + 2y^2$ and the circle: at $t = 0^\circ$ and $180^\circ$ it reports $\lambda = 1\mathclose{\text{,}}$ at $90^\circ$ and $270^\circ$ $\lambda = 2\mathclose{\text{.}}$ For $k > 0\mathclose{\text{,}}$ the level curves $x^2 + 2y^2 = k$ are ellipses, $\sqrt2$ times as wide as they are high. The ellipse $k = 1\mathclose{\text{,}}$ with semi-axes 1 and $\tfrac{1}{\sqrt2}\mathclose{\text{,}}$ lies inside the circle and touches it at $(\pm1,\allowbreak 0)\mathclose{\text{;}}$ the ellipse $k = 2\mathclose{\text{,}}$ with semi-axes $\sqrt2$ and 1, lies outside it and touches it at $(0,\allowbreak \pm1)\mathclose{\text{.}}$
 
 \solutionhead{Exercise 18.4\enspace\textperiodcentered\enspace A line through three points}\hfill\hyperref[m18:ex-18-4]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-4}
 
 The sums: $n = 3\mathclose{\text{,}}$ $\sum x_i = 6\mathclose{\text{,}}$ $\sum x_i^2 = 1 + 4 + 9 = 14\mathclose{\text{,}}$ $\sum y_i = 10$ and $\sum x_iy_i = 2 + 6 + 15 = 23\mathclose{\text{.}}$ The normal equations are
 
 \[
-14m + 6b = 23, \qquad 6m + 3b = 10.
+\fitmath{14m + 6b = 23, \qquad 6m + 3b = 10.}
 \]
 
-Subtract twice the second from the first: $2m = 3\mathclose{\text{,}}$ so $m = \tfrac32\mathclose{\text{,}}$ and then $3b = 10 - 9 = 1\mathclose{\text{,}}$ so $b = \tfrac13\mathclose{\text{.}}$ The line is $y = \tfrac32x + \tfrac13\mathclose{\text{.}}$ At $x = 1, 2, 3$ it gives $\tfrac{11}{6}\mathclose{\text{,}}$ $\tfrac{10}{3}$ and $\tfrac{29}{6}\mathclose{\text{,}}$ so the residuals are $\tfrac16\mathclose{\text{,}}$ $-\tfrac13$ and $\tfrac16$ (they add up to 0), and
+Subtract twice the second from the first: $2m = 3\mathclose{\text{,}}$ so $m = \tfrac32\mathclose{\text{,}}$ and then $3b = 10 - 9 = 1\mathclose{\text{,}}$ so $b = \tfrac13\mathclose{\text{.}}$ The line is $y = \tfrac32x + \tfrac13\mathclose{\text{.}}$ At $x = 1,\allowbreak 2,\allowbreak 3$ it gives $\tfrac{11}{6}\mathclose{\text{,}}$ $\tfrac{10}{3}$ and $\tfrac{29}{6}\mathclose{\text{,}}$ so the residuals are $\tfrac16\mathclose{\text{,}}$ $-\tfrac13$ and $\tfrac16$ (they add up to 0), and
 
 \[
-E = \frac{1}{36} + \frac{1}{9} + \frac{1}{36} = \frac{1}{6}.
+\fitmath{E = \frac{1}{36} + \frac{1}{9} + \frac{1}{36} = \frac{1}{6}.}
 \]
 
-The mean point is $\big(2, \tfrac{10}{3}\big)\mathclose{\text{,}}$ and indeed $\tfrac32 \cdot 2 + \tfrac13 = \tfrac{10}{3}\mathclose{\text{.}}$
+The mean point is $\big(2,\allowbreak \tfrac{10}{3}\big)\mathclose{\text{,}}$ and indeed $\tfrac32 \cdot 2 + \tfrac13 = \tfrac{10}{3}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 18.5\enspace\textperiodcentered\enspace Four critical points}\hfill\hyperref[m18:ex-18-5]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-5}
 
@@ -1114,76 +1114,76 @@ $f_x = 6x^2 + y^2 + 10x$ and $f_y = 2xy + 2y = 2y(x + 1)\mathclose{\text{.}}$ Th
 \item If $x = -1\mathclose{\text{:}}$ $6 + y^2 - 10 = 0\mathclose{\text{,}}$ so $y^2 = 4$ and $y = \pm2\mathclose{\text{.}}$
 \end{itemize}
 
-The critical points are $(0, 0)\mathclose{\text{,}}$ $\big(-\tfrac53, 0\big)\mathclose{\text{,}}$ $(-1, 2)$ and $(-1, -2)\mathclose{\text{.}}$ The second partial derivatives are $f_{xx} = 12x + 10\mathclose{\text{,}}$ $f_{xy} = 2y$ and $f_{yy} = 2x + 2\mathclose{\text{,}}$ so:
+The critical points are $(0,\allowbreak 0)\mathclose{\text{,}}$ $\big(-\tfrac53,\allowbreak 0\big)\mathclose{\text{,}}$ $(-1,\allowbreak 2)$ and $(-1,\allowbreak -2)\mathclose{\text{.}}$ The second partial derivatives are $f_{xx} = 12x + 10\mathclose{\text{,}}$ $f_{xy} = 2y$ and $f_{yy} = 2x + 2\mathclose{\text{,}}$ so:
 
 \begin{itemize}
-\item At $(0, 0)\mathclose{\text{:}}$ $f_{xx} = 10\mathclose{\text{,}}$ $f_{xy} = 0\mathclose{\text{,}}$ $f_{yy} = 2\mathclose{\text{,}}$ so $D = 20 > 0$ with $f_{xx} > 0\mathclose{\text{:}}$ a local minimum, $f(0, 0) = 0\mathclose{\text{.}}$
-\item At $\big(-\tfrac53, 0\big)\mathclose{\text{:}}$ $f_{xx} = -10\mathclose{\text{,}}$ $f_{xy} = 0\mathclose{\text{,}}$ $f_{yy} = -\tfrac43\mathclose{\text{,}}$ so $D = \tfrac{40}{3} > 0$ with $f_{xx} < 0\mathclose{\text{:}}$ a local maximum, $f = \tfrac{125}{27}\mathclose{\text{.}}$
-\item At $(-1, \pm2)\mathclose{\text{:}}$ $f_{xx} = -2\mathclose{\text{,}}$ $f_{xy} = \pm4\mathclose{\text{,}}$ $f_{yy} = 0\mathclose{\text{,}}$ so $D = -16 < 0\mathclose{\text{:}}$ two saddle points, where $f = 3\mathclose{\text{.}}$
+\item At $(0,\allowbreak 0)\mathclose{\text{:}}$ $f_{xx} = 10\mathclose{\text{,}}$ $f_{xy} = 0\mathclose{\text{,}}$ $f_{yy} = 2\mathclose{\text{,}}$ so $D = 20 > 0$ with $f_{xx} > 0\mathclose{\text{:}}$ a local minimum, $f(0,\allowbreak 0) = 0\mathclose{\text{.}}$
+\item At $\big(-\tfrac53,\allowbreak 0\big)\mathclose{\text{:}}$ $f_{xx} = -10\mathclose{\text{,}}$ $f_{xy} = 0\mathclose{\text{,}}$ $f_{yy} = -\tfrac43\mathclose{\text{,}}$ so $D = \tfrac{40}{3} > 0$ with $f_{xx} < 0\mathclose{\text{:}}$ a local maximum, $f = \tfrac{125}{27}\mathclose{\text{.}}$
+\item At $(-1,\allowbreak \pm2)\mathclose{\text{:}}$ $f_{xx} = -2\mathclose{\text{,}}$ $f_{xy} = \pm4\mathclose{\text{,}}$ $f_{yy} = 0\mathclose{\text{,}}$ so $D = -16 < 0\mathclose{\text{:}}$ two saddle points, where $f = 3\mathclose{\text{.}}$
 \end{itemize}
 
 For instance
 
 \[
-f\big(-\tfrac53, 0\big) = 2\Big(-\frac{125}{27}\Big) + 5 \cdot \frac{25}{9} = \frac{-250 + 375}{27} = \frac{125}{27} \approx 4.630.
+\fitmath{f\big(-\tfrac53, 0\big) = 2\Big(-\frac{125}{27}\Big) + 5 \cdot \frac{25}{9} = \frac{-250 + 375}{27} = \frac{125}{27} \approx 4.630.}
 \]
 
-The local maximum is not an absolute maximum, and there is none: $f(x, 0) = 2x^3 + 5x^2 \to \infty$ as $x \to \infty\mathclose{\text{.}}$
+The local maximum is not an absolute maximum, and there is none: $f(x,\allowbreak 0) = 2x^3 + 5x^2 \to \infty$ as $x \to \infty\mathclose{\text{.}}$
 
 \solutionhead{Exercise 18.6\enspace\textperiodcentered\enspace Extreme values on a disc}\hfill\hyperref[m18:ex-18-6]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-6}
 
 $f$ is continuous and the disc is closed and bounded, so both values exist.
 
-\textbf{Inside.} $f_x = 2x - 2$ and $f_y = 4y$ are 0 only at $(1, 0)\mathclose{\text{,}}$ which is inside the disc since $1 < 4\mathclose{\text{.}}$ There $f(1, 0) = 1 - 2 = -1\mathclose{\text{.}}$
+\textbf{Inside.} $f_x = 2x - 2$ and $f_y = 4y$ are 0 only at $(1,\allowbreak 0)\mathclose{\text{,}}$ which is inside the disc since $1 < 4\mathclose{\text{.}}$ There $f(1,\allowbreak 0) = 1 - 2 = -1\mathclose{\text{.}}$
 
 \textbf{On the boundary.} Parametrise the circle by $x = 2\cos t\mathclose{\text{,}}$ $y = 2\sin t\mathclose{\text{,}}$ $0 \le t \le 2\pi\mathclose{\text{.}}$ With $\sin^2 t = 1 - \cos^2 t\mathclose{\text{,}}$
 
 \[
-f = 4\cos^2 t + 8\sin^2 t - 4\cos t = 8 - 4\cos^2 t - 4\cos t.
+\fitmath{f = 4\cos^2 t + 8\sin^2 t - 4\cos t = 8 - 4\cos^2 t - 4\cos t.}
 \]
 
-As $t$ runs round the circle, $u = \cos t$ runs through $[-1, 1]\mathclose{\text{,}}$ so find the extreme values of $\varphi(u) = 8 - 4u^2 - 4u$ on $[-1, 1]\mathclose{\text{.}}$ $\varphi'(u) = -8u - 4 = 0$ at $u = -\tfrac12\mathclose{\text{,}}$ with $\varphi\big(-\tfrac12\big) = 8 - 1 + 2 = 9\mathclose{\text{;}}$ at the ends, $\varphi(1) = 0$ and $\varphi(-1) = 8\mathclose{\text{.}}$ The value 9 is taken where $\cos t = -\tfrac12\mathclose{\text{,}}$ at the points $(-1, \pm\sqrt3)\mathclose{\text{;}}$ the value 0 at $(2, 0)\mathclose{\text{,}}$ and 8 at $(-2, 0)\mathclose{\text{.}}$
+As $t$ runs round the circle, $u = \cos t$ runs through $[-1,\allowbreak 1]\mathclose{\text{,}}$ so find the extreme values of $\varphi(u) = 8 - 4u^2 - 4u$ on $[-1,\allowbreak 1]\mathclose{\text{.}}$ $\varphi'(u) = -8u - 4 = 0$ at $u = -\tfrac12\mathclose{\text{,}}$ with $\varphi\big(-\tfrac12\big) = 8 - 1 + 2 = 9\mathclose{\text{;}}$ at the ends, $\varphi(1) = 0$ and $\varphi(-1) = 8\mathclose{\text{.}}$ The value 9 is taken where $\cos t = -\tfrac12\mathclose{\text{,}}$ at the points $(-1,\allowbreak \pm\sqrt3)\mathclose{\text{;}}$ the value 0 at $(2,\allowbreak 0)\mathclose{\text{,}}$ and 8 at $(-2,\allowbreak 0)\mathclose{\text{.}}$
 
-\textbf{Compare} $-1\mathclose{\text{,}}$ $9\mathclose{\text{,}}$ $0$ and $8\mathclose{\text{:}}$ the absolute maximum value is 9, at $(-1, \sqrt3)$ and $(-1, -\sqrt3)\mathclose{\text{,}}$ and the absolute minimum value is $-1\mathclose{\text{,}}$ at $(1, 0)\mathclose{\text{,}}$ inside the disc.
+\textbf{Compare} $-1\mathclose{\text{,}}$ $9\mathclose{\text{,}}$ $0$ and $8\mathclose{\text{:}}$ the absolute maximum value is 9, at $(-1,\allowbreak \sqrt3)$ and $(-1,\allowbreak -\sqrt3)\mathclose{\text{,}}$ and the absolute minimum value is $-1\mathclose{\text{,}}$ at $(1,\allowbreak 0)\mathclose{\text{,}}$ inside the disc.
 
 \solutionhead{Exercise 18.7\enspace\textperiodcentered\enspace The closest point of a plane}\hfill\hyperref[m18:ex-18-7]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-7}
 
-Minimise the square of the distance, $f = (x - 1)^2 + (y - 1)^2 + (z - 1)^2\mathclose{\text{,}}$ subject to $g = x + 2y + 2z = 14\mathclose{\text{,}}$ with $\nabla g = \langle 1, 2, 2\rangle \ne \vb{0}\mathclose{\text{.}}$ The equations $\nabla f = \lambda\nabla g$ are
+Minimise the square of the distance, $f = (x - 1)^2 + (y - 1)^2 + (z - 1)^2\mathclose{\text{,}}$ subject to $g = x + 2y + 2z = 14\mathclose{\text{,}}$ with $\nabla g = \langle 1,\allowbreak 2,\allowbreak 2\rangle \ne \vb{0}\mathclose{\text{.}}$ The equations $\nabla f = \lambda\nabla g$ are
 
 \[
-2(x - 1) = \lambda, \quad 2(y - 1) = 2\lambda, \quad 2(z - 1) = 2\lambda,
+\fitmath{2(x - 1) = \lambda, \quad 2(y - 1) = 2\lambda, \quad 2(z - 1) = 2\lambda,}
 \]
 
-so $x = 1 + \tfrac{\lambda}{2}$ and $y = z = 1 + \lambda\mathclose{\text{.}}$ The plane gives $\big(1 + \tfrac{\lambda}{2}\big) + 2(1 + \lambda) + 2(1 + \lambda) = 5 + \tfrac92\lambda = 14\mathclose{\text{,}}$ so $\lambda = 2$ and the point is $(2, 3, 3)\mathclose{\text{.}}$ Its distance from $(1, 1, 1)$ is $\sqrt{1 + 4 + 4} = 3\mathclose{\text{.}}$
+so $x = 1 + \tfrac{\lambda}{2}$ and $y = z = 1 + \lambda\mathclose{\text{.}}$ The plane gives $\big(1 + \tfrac{\lambda}{2}\big) + 2(1 + \lambda) + 2(1 + \lambda) = 5 + \tfrac92\lambda = 14\mathclose{\text{,}}$ so $\lambda = 2$ and the point is $(2,\allowbreak 3,\allowbreak 3)\mathclose{\text{.}}$ Its distance from $(1,\allowbreak 1,\allowbreak 1)$ is $\sqrt{1 + 4 + 4} = 3\mathclose{\text{.}}$
 
-\textbf{A closest point exists.} The points of the plane with $f \le 9$ form a closed, bounded set, nonempty because it contains $(2, 3, 3)\mathclose{\text{.}}$ On it $f$ has a smallest value (the Extreme Value Theorem in three variables), at most 9, and outside it $f > 9\mathclose{\text{.}}$ So that smallest value is the minimum over the whole plane, at a point where the method applies: it is the only candidate, $(2, 3, 3)\mathclose{\text{.}}$ The set with $f \le 9$ therefore consists of that point.
+\textbf{A closest point exists.} The points of the plane with $f \le 9$ form a closed, bounded set, nonempty because it contains $(2,\allowbreak 3,\allowbreak 3)\mathclose{\text{.}}$ On it $f$ has a smallest value (the Extreme Value Theorem in three variables), at most 9, and outside it $f > 9\mathclose{\text{.}}$ So that smallest value is the minimum over the whole plane, at a point where the method applies: it is the only candidate, $(2,\allowbreak 3,\allowbreak 3)\mathclose{\text{.}}$ The set with $f \le 9$ therefore consists of that point.
 
-\textbf{Geometrically}, $(2, 3, 3) - (1, 1, 1) = \langle 1, 2, 2\rangle\mathclose{\text{,}}$ the normal vector of the plane (Module 16): the shortest segment from a point to a plane is perpendicular to the plane. Module 16’s formula for the distance from a point to a plane gives the same answer:
+\textbf{Geometrically}, $(2,\allowbreak 3,\allowbreak 3) - (1,\allowbreak 1,\allowbreak 1) = \langle 1,\allowbreak 2,\allowbreak 2\rangle\mathclose{\text{,}}$ the normal vector of the plane (Module 16): the shortest segment from a point to a plane is perpendicular to the plane. Module 16’s formula for the distance from a point to a plane gives the same answer:
 
 \[
-\frac{\abs{1 + 2 \cdot 1 + 2 \cdot 1 - 14}}{\sqrt{1^2 + 2^2 + 2^2}} = \frac{9}{3} = 3.
+\fitmath{\frac{\abs{1 + 2 \cdot 1 + 2 \cdot 1 - 14}}{\sqrt{1^2 + 2^2 + 2^2}} = \frac{9}{3} = 3.}
 \]
 
 \solutionhead{Exercise 18.8\enspace\textperiodcentered\enspace Gradient descent by hand}\hfill\hyperref[m18:ex-18-8]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-8}
 
-\textbf{(a)} $\nabla f = \langle 2x, 8y\rangle\mathclose{\text{,}}$ so with $\eta = 0.2\mathclose{\text{,}}$ $x_{k+1} = x_k - 0.4x_k = 0.6x_k$ and $y_{k+1} = y_k - 1.6y_k = -0.6y_k\mathclose{\text{:}}$
+\textbf{(a)} $\nabla f = \langle 2x,\allowbreak 8y\rangle\mathclose{\text{,}}$ so with $\eta = 0.2\mathclose{\text{,}}$ $x_{k+1} = x_k - 0.4x_k = 0.6x_k$ and $y_{k+1} = y_k - 1.6y_k = -0.6y_k\mathclose{\text{:}}$
 
 \[
-(4, 2) \to (2.4, -1.2) \to (1.44, 0.72) \to (0.864, -0.432).
+\fitmath{(4, 2) \to (2.4, -1.2) \to (1.44, 0.72) \to (0.864, -0.432).}
 \]
 
 \textbf{(b)} $f = \tfrac12(2x^2 + 8y^2)\mathclose{\text{,}}$ so $a = 2$ and $c = 8$ in Theorem 18.7: gradient descent converges from every start exactly when $0 < \eta < \tfrac28 = 0.25\mathclose{\text{.}}$ With $\eta = 0.3\mathclose{\text{,}}$ $y_{k+1} = (1 - 2.4)y_k = -1.4y_k\mathclose{\text{:}}$ from any start with $y_0 \ne 0$ the \mbox{$y$-coordinate} zigzags with growing size, and the method diverges.
 
 \textbf{(c)} The best fixed step is $\eta^* = \tfrac{2}{a + c} = \tfrac{2}{10} = 0.2\mathclose{\text{,}}$ the step of (a), where both coordinates shrink by the factor $0.6 = \tfrac{8 - 2}{8 + 2}\mathclose{\text{.}}$ The condition number is $\kappa = \tfrac82 = 4\mathclose{\text{,}}$ and indeed $\tfrac{\kappa - 1}{\kappa + 1} = \tfrac35\mathclose{\text{.}}$
 
-\textbf{(d)} Put $v = 2y\mathclose{\text{:}}$ then $f = x^2 + v^2\mathclose{\text{,}}$ whose level curves are circles. Its gradient in $x$ and $v$ is $\langle 2x, 2v\rangle\mathclose{\text{,}}$ and the step $\eta = 0.5$ gives $(x, v) - 0.5\langle 2x, 2v\rangle = (0, 0)\mathclose{\text{:}}$ the minimum in one step, from any start.
+\textbf{(d)} Put $v = 2y\mathclose{\text{:}}$ then $f = x^2 + v^2\mathclose{\text{,}}$ whose level curves are circles. Its gradient in $x$ and $v$ is $\langle 2x,\allowbreak 2v\rangle\mathclose{\text{,}}$ and the step $\eta = 0.5$ gives $(x,\allowbreak v) - 0.5\langle 2x,\allowbreak 2v\rangle = (0,\allowbreak 0)\mathclose{\text{:}}$ the minimum in one step, from any start.
 
 \solutionhead{Exercise 18.9\enspace\textperiodcentered\enspace The cheapest can, with a multiplier}\hfill\hyperref[m18:ex-18-9]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-9}
 
 $\nabla A = \langle 4\pi r + 2\pi h,\ 2\pi r\rangle$ and, with $V = \pi r^2h\mathclose{\text{,}}$ $\nabla V = \langle 2\pi rh,\ \pi r^2\rangle\mathclose{\text{.}}$ The equations are
 
 \[
-\begin{aligned} 4\pi r + 2\pi h &= \lambda\,2\pi rh, \\ 2\pi r &= \lambda\,\pi r^2, \\ \pi r^2h &= 330. \end{aligned}
+\fitmath{\begin{aligned} 4\pi r + 2\pi h &= \lambda\,2\pi rh, \\ 2\pi r &= \lambda\,\pi r^2, \\ \pi r^2h &= 330. \end{aligned}}
 \]
 
 The second, divided by $\pi r > 0\mathclose{\text{,}}$ gives $\lambda = \tfrac{2}{r}\mathclose{\text{.}}$ Then the first becomes $4\pi r + 2\pi h = \tfrac2r \cdot 2\pi rh = 4\pi h\mathclose{\text{,}}$ so $4\pi r = 2\pi h$ and $h = 2r\mathclose{\text{:}}$ the best can is as tall as it is wide, as in Example 8.14. The volume gives $2\pi r^3 = 330\mathclose{\text{,}}$ so $r = \sqrt[3]{165/\pi} \approx 3.745$ cm, $h \approx 7.49$ cm and $\lambda = \tfrac2r \approx 0.534\mathclose{\text{.}}$ That this candidate gives the minimum was shown in Example 8.14.
@@ -1192,10 +1192,10 @@ By the Going deeper box of Section 18.4, $\lambda$ is the rate at which the leas
 
 \solutionhead{Exercise 18.10\enspace\textperiodcentered\enspace The best fixed step}\hfill\hyperref[m18:ex-18-10]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-10}
 
-\textbf{(a)} A step takes $(x, y)$ to $\big((1 - \eta a)x,\ (1 - \eta c)y\big)\mathclose{\text{,}}$ whose distance from the origin is
+\textbf{(a)} A step takes $(x,\allowbreak y)$ to $\big((1 - \eta a)x,\ (1 - \eta c)y\big)\mathclose{\text{,}}$ whose distance from the origin is
 
 \[
-\sqrt{(1 - \eta a)^2x^2 + (1 - \eta c)^2y^2} \le \sqrt{\rho^2x^2 + \rho^2y^2} = \rho\sqrt{x^2 + y^2}.
+\fitmath{\sqrt{(1 - \eta a)^2x^2 + (1 - \eta c)^2y^2} \le \sqrt{\rho^2x^2 + \rho^2y^2} = \rho\sqrt{x^2 + y^2}.}
 \]
 
 If $\rho = \abs{1 - \eta a}\mathclose{\text{,}}$ a start on the \mbox{$x$-axis} is multiplied by exactly $\rho\mathclose{\text{;}}$ if $\rho = \abs{1 - \eta c}\mathclose{\text{,}}$ a start on the \mbox{$y$-axis} is.
@@ -1205,10 +1205,10 @@ If $\rho = \abs{1 - \eta a}\mathclose{\text{,}}$ a start on the \mbox{$x$-axis} 
 \textbf{(c)} After $k$ steps the distance is at most $\rho^k$ times the first one, so it is enough that $\rho^k \le 10^{-6}\mathclose{\text{,}}$ that is,
 
 \[
-k \ge \frac{\ln 10^6}{\ln\frac{\kappa + 1}{\kappa - 1}}.
+\fitmath{k \ge \frac{\ln 10^6}{\ln\frac{\kappa + 1}{\kappa - 1}}.}
 \]
 
-With $u = \tfrac1\kappa\mathclose{\text{,}}$ $\ln\tfrac{\kappa + 1}{\kappa - 1} = \ln(1 + u) - \ln(1 - u) \approx u - (-u) = \tfrac{2}{\kappa}\mathclose{\text{,}}$ so $k \approx \tfrac{\ln 10^6}{2}\,\kappa \approx 6.91\kappa\mathclose{\text{:}}$ about 69 steps for $\kappa = 10\mathclose{\text{,}}$ 691 for $\kappa = 100$ and 6908 for $\kappa = 1000\mathclose{\text{.}}$ The Compute it box counted 69, 691 and 6908 steps (from $(1, 1)\mathclose{\text{,}}$ where both coordinates shrink by exactly $\rho\mathclose{\text{).}}$ The work grows in proportion to the condition number.
+With $u = \tfrac1\kappa\mathclose{\text{,}}$ $\ln\tfrac{\kappa + 1}{\kappa - 1} = \ln(1 + u) - \ln(1 - u) \approx u - (-u) = \tfrac{2}{\kappa}\mathclose{\text{,}}$ so $k \approx \tfrac{\ln 10^6}{2}\,\kappa \approx 6.91\kappa\mathclose{\text{:}}$ about 69 steps for $\kappa = 10\mathclose{\text{,}}$ 691 for $\kappa = 100$ and 6908 for $\kappa = 1000\mathclose{\text{.}}$ The Compute it box counted 69, 691 and 6908 steps (from $(1,\allowbreak 1)\mathclose{\text{,}}$ where both coordinates shrink by exactly $\rho\mathclose{\text{).}}$ The work grows in proportion to the condition number.
 
 \solutionhead{Exercise 18.11\enspace\textperiodcentered\enspace Means and boxes}\hfill\hyperref[m18:ex-18-11]{\small\textit{back to the exercise}}\label{sol-m18:ex-18-11}
 
@@ -1223,25 +1223,25 @@ With $u = \tfrac1\kappa\mathclose{\text{,}}$ $\ln\tfrac{\kappa + 1}{\kappa - 1} 
 \textbf{(a)} The proof of Theorem 18.6 found $m = \dfrac{\sum x_iy_i - n\bar x\bar y}{\sum x_i^2 - n\bar x^2}$ and showed that the denominator is $\sum(x_i - \bar x)^2\mathclose{\text{.}}$ For the numerator, expand:
 
 \[
-\sum(x_i - \bar x)(y_i - \bar y) = \sum x_iy_i - \bar y\sum x_i - \bar x\sum y_i + n\bar x\bar y = \sum x_iy_i - n\bar x\bar y,
+\fitmath{\sum(x_i - \bar x)(y_i - \bar y) = \sum x_iy_i - \bar y\sum x_i - \bar x\sum y_i + n\bar x\bar y = \sum x_iy_i - n\bar x\bar y,}
 \]
 
 since $\sum x_i = n\bar x$ and $\sum y_i = n\bar y\mathclose{\text{.}}$
 
 \textbf{(b)} If $\bar x = 0\mathclose{\text{,}}$ then $\sum x_i = 0\mathclose{\text{,}}$ and the normal equations lose their mixed terms: $\big(\sum x_i^2\big)m = \sum x_iy_i$ and $nb = \sum y_i\mathclose{\text{,}}$ that is, $b = \bar y\mathclose{\text{.}}$ The mixed partial derivative is $E_{mb} = 2\sum x_i = 0\mathclose{\text{:}}$ above the minimum value, the level curves of $E$ are ellipses with axes along the $m$ and $b$ directions (circles if $\sum x_i^2 = n\mathclose{\text{),}}$ and the two unknowns can be found separately. At the minimum value the level set is a single point.
 
-\textbf{(c)} The centred inputs are $-2, -1, 0, 1, 2\mathclose{\text{,}}$ with the same $y$ values $1, 4, 3, 6, 6\mathclose{\text{.}}$ Then $\sum x_i^2 = 10$ and $\sum x_iy_i = -2 - 4 + 0 + 6 + 12 = 12\mathclose{\text{,}}$ so $m = \tfrac{12}{10} = 1.2\mathclose{\text{,}}$ and $b = \bar y = 4\mathclose{\text{.}}$ The line is $y = 1.2(x - 2) + 4 = 1.2x + 1.6\mathclose{\text{,}}$ as in Example 18.9.
+\textbf{(c)} The centred inputs are $-2,\allowbreak -1,\allowbreak 0,\allowbreak 1,\allowbreak 2\mathclose{\text{,}}$ with the same $y$ values $1,\allowbreak 4,\allowbreak 3,\allowbreak 6,\allowbreak 6\mathclose{\text{.}}$ Then $\sum x_i^2 = 10$ and $\sum x_iy_i = -2 - 4 + 0 + 6 + 12 = 12\mathclose{\text{,}}$ so $m = \tfrac{12}{10} = 1.2\mathclose{\text{,}}$ and $b = \bar y = 4\mathclose{\text{.}}$ The line is $y = 1.2(x - 2) + 4 = 1.2x + 1.6\mathclose{\text{,}}$ as in Example 18.9.
 
 \section*{Answers: Check yourself}\label{m18:answers}
 \addcontentsline{toc}{section}{Answers: Check yourself}
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(C)} $D = 3 \cdot 2 - 4^2 = -10 < 0\mathclose{\text{,}}$ so it is a saddle point. The signs of $f_{xx}$ and $f_{yy}$ decide the classification when $D > 0\mathclose{\text{;}}$ here the mixed term wins, as for $x^2 + 3xy + y^2\mathclose{\text{.}}$ When $D = 0$ the test is inconclusive.
-\item \textbf{(A)} Fermat’s theorem does not work backwards: $x^2 - y^2$ has $\nabla f = \vb{0}$ at the origin, a saddle point. Even a local minimum need not be absolute, like $(1, 1)$ for $x^3 + y^3 - 3xy\mathclose{\text{.}}$ And a zero gradient at one point says nothing about nearby points.
+\item \textbf{(A)} Fermat’s theorem does not work backwards: $x^2 - y^2$ has $\nabla f = \vb{0}$ at the origin, a saddle point. Even a local minimum need not be absolute, like $(1,\allowbreak 1)$ for $x^3 + y^3 - 3xy\mathclose{\text{.}}$ And a zero gradient at one point says nothing about nearby points.
 \item \textbf{(D)} $x^2 + y^4\mathclose{\text{,}}$ $x^2 - y^4$ and $x^2 + y^3$ all have $D = 0$ and $f_{xx} = 2$ at the origin, and they have a minimum, a saddle point and a saddle point. A local maximum is ruled out: along $y = b\mathclose{\text{,}}$ the one-variable second derivative test gives a strict minimum at $x = a$ because $f_{xx} = 2 > 0\mathclose{\text{.}}$
 \item \textbf{(B)} The Extreme Value Theorem needs a closed, bounded set, and the triangle with its sides is both. The open disc is not closed ($x + y$ comes as close to $\sqrt2$ as you like there without reaching it); the half-plane and the plane are not bounded ($x$ has no largest value on them).
-\item \textbf{(C)} By Lagrange’s theorem $\nabla f = \lambda\nabla g\mathclose{\text{.}}$ $\nabla f$ need not be $\vb{0}\mathclose{\text{:}}$ $x + y$ has gradient $\langle 1, 1\rangle$ at its maximum on a circle. When $\nabla f \ne \vb{0}\mathclose{\text{,}}$ its level curve is tangent to the constraint. But a zero gradient is possible too: $f = -x^2 - y^2$ is largest on $g = y = 0$ at the origin, where $\lambda = 0$ and the level set $f = 0$ is a single point.
-\item \textbf{(B)} $1 = 2\lambda x$ and $1 = 2\lambda y$ give $x = y\mathclose{\text{,}}$ and $2x^2 = 2$ gives $x = \pm1\mathclose{\text{:}}$ the candidates $(1, 1)$ and $(-1, -1)\mathclose{\text{,}}$ with $f = 2$ and $f = -2\mathclose{\text{.}}$ $\sqrt2$ is the largest value on the unit circle, of radius 1; $2\sqrt2$ is the diameter of this circle, and 4 is $(x + y)^2$ at the maximum.
-\item \textbf{(D)} The second normal equation says $b = \bar y - m\bar x\mathclose{\text{.}}$ The line of Example 18.9 passes through none of the data points, and through $(0, 1.6)\mathclose{\text{,}}$ not the origin. The residuals add up to 0, but that sum is not what is minimised: a line high above the data makes it as negative as you like.
+\item \textbf{(C)} By Lagrange’s theorem $\nabla f = \lambda\nabla g\mathclose{\text{.}}$ $\nabla f$ need not be $\vb{0}\mathclose{\text{:}}$ $x + y$ has gradient $\langle 1,\allowbreak 1\rangle$ at its maximum on a circle. When $\nabla f \ne \vb{0}\mathclose{\text{,}}$ its level curve is tangent to the constraint. But a zero gradient is possible too: $f = -x^2 - y^2$ is largest on $g = y = 0$ at the origin, where $\lambda = 0$ and the level set $f = 0$ is a single point.
+\item \textbf{(B)} $1 = 2\lambda x$ and $1 = 2\lambda y$ give $x = y\mathclose{\text{,}}$ and $2x^2 = 2$ gives $x = \pm1\mathclose{\text{:}}$ the candidates $(1,\allowbreak 1)$ and $(-1,\allowbreak -1)\mathclose{\text{,}}$ with $f = 2$ and $f = -2\mathclose{\text{.}}$ $\sqrt2$ is the largest value on the unit circle, of radius 1; $2\sqrt2$ is the diameter of this circle, and 4 is $(x + y)^2$ at the maximum.
+\item \textbf{(D)} The second normal equation says $b = \bar y - m\bar x\mathclose{\text{.}}$ The line of Example 18.9 passes through none of the data points, and through $(0,\allowbreak 1.6)\mathclose{\text{,}}$ not the origin. The residuals add up to 0, but that sum is not what is minimised: a line high above the data makes it as negative as you like.
 \item \textbf{(A)} By Theorem 18.7, $0 < \eta < 2/c = \tfrac{2}{25} = 0.08\mathclose{\text{,}}$ set by the steeper direction. $0.04 = \tfrac{1}{25}$ is the step that removes the \mbox{$y$-error} in a single step, but larger steps strictly below 0.08 still converge, with a zigzag when $y_0 \ne 0\mathclose{\text{.}}$ At $\eta = 0.08\mathclose{\text{,}}$ the \mbox{$y$-factor} is $-1\mathclose{\text{,}}$ so nonzero \mbox{$y$-coordinates} alternate without shrinking. $0 < \eta < 2$ is the condition for the \mbox{$x$-direction} alone: with $\eta = 1$ the factor in $y$ is $1 - 25 = -24\mathclose{\text{.}}$
 \end{enumerate}

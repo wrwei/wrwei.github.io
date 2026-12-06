@@ -23,7 +23,7 @@
 \hyperref[m01:functions]{Section 1.3} dropped a ball and gave the distance it falls in $t$ seconds: $s(t) = 4.9t^2$ metres. Physics does not hand you that formula. What it gives is a statement about rates: near the Earth’s surface, if air resistance is negligible, a falling body has the constant acceleration $g \approx 9.8$ m/s². In symbols,
 
 \[
-s''(t) = 9.8.
+\fitmath{s''(t) = 9.8.}
 \]
 
 This is an equation for an unknown function, $s\mathclose{\text{,}}$ and it involves a derivative of $s\mathclose{\text{.}}$ Integrating twice (Module 10) gives $s'(t) = 9.8t + C_1$ and $s(t) = 4.9t^2 + C_1t + C_2\mathclose{\text{.}}$ A ball dropped from rest has $s(0) = 0$ and $s'(0) = 0\mathclose{\text{,}}$ so $C_2 = 0$ and $C_1 = 0\mathclose{\text{:}}$ $s(t) = 4.9t^2\mathclose{\text{,}}$ the formula of Module 1.
@@ -48,13 +48,13 @@ Show that $y = t - 1 + Ce^{-t}$ is a solution of $y' = t - y$ for every constant
 Differentiate: $y' = 1 - Ce^{-t}\mathclose{\text{.}}$ The right side of the equation is
 
 \[
-\begin{aligned} t - y &= t - \big(t - 1 + Ce^{-t}\big) \\ &= 1 - Ce^{-t}. \end{aligned}
+\fitmath{\begin{aligned} t - y &= t - \big(t - 1 + Ce^{-t}\big) \\ &= 1 - Ce^{-t}. \end{aligned}}
 \]
 
-The two sides agree for every $t\mathclose{\text{,}}$ so every function of the family is a solution on $(-\infty, \infty)\mathclose{\text{.}}$ For the initial condition, $y(0) = 0 - 1 + C = C - 1\mathclose{\text{,}}$ which is 1 when $C = 2\mathclose{\text{.}}$ The solution is
+The two sides agree for every $t\mathclose{\text{,}}$ so every function of the family is a solution on $(-\infty,\allowbreak \infty)\mathclose{\text{.}}$ For the initial condition, $y(0) = 0 - 1 + C = C - 1\mathclose{\text{,}}$ which is 1 when $C = 2\mathclose{\text{.}}$ The solution is
 
 \[
-y = t - 1 + 2e^{-t}.
+\fitmath{y = t - 1 + 2e^{-t}.}
 \]
 
 Section 13.7 shows that the family contains every solution: it is the general solution.
@@ -66,7 +66,7 @@ Show that $x = \cos 3t$ and $x = \sin 3t$ are solutions of $x'' + 9x = 0\mathclo
 For $x = \cos 3t\mathclose{\text{,}}$ the chain rule gives $x' = -3\sin 3t$ and $x'' = -9\cos 3t\mathclose{\text{,}}$ so $x'' + 9x = -9\cos 3t + 9\cos 3t = 0\mathclose{\text{.}}$ For $x = \sin 3t\mathclose{\text{,}}$ $x'' = -9\sin 3t\mathclose{\text{,}}$ and again $x'' + 9x = 0\mathclose{\text{.}}$ The same holds for $x = C_1\cos 3t + C_2\sin 3t\mathclose{\text{,}}$ whatever the constants $C_1$ and $C_2\mathclose{\text{:}}$ its second derivative is $-9x\mathclose{\text{.}}$ Now fit the two conditions. $x(0) = C_1\mathclose{\text{,}}$ so $C_1 = 2\mathclose{\text{.}}$ And
 
 \[
-x'(t) = -3C_1\sin 3t + 3C_2\cos 3t,
+\fitmath{x'(t) = -3C_1\sin 3t + 3C_2\cos 3t,}
 \]
 
 so $x'(0) = 3C_2 = 3$ and $C_2 = 1\mathclose{\text{.}}$ The solution is $x = 2\cos 3t + \sin 3t\mathclose{\text{.}}$ A second-order equation takes two conditions, and its solutions here have two constants; Section 13.8 shows that this is no accident.
@@ -78,13 +78,13 @@ A solution must satisfy the equation at every $t$ of an interval, not at a few p
 
 \subsection*{When there is exactly one solution}\label{m13:existence}
 
-In Example 13.1 exactly one function of the family has $y(0) = 1\mathclose{\text{.}}$ For first-order equations written as $y' = F(t, y)\mathclose{\text{,}}$ exactly one solution through a given point is the usual situation, and a theorem says when it is guaranteed. It needs one new piece of notation: $F_y\mathclose{\text{,}}$ read “F sub y”, denotes the derivative of $F(t, y)$ with respect to $y\mathclose{\text{,}}$ with $t$ held fixed as if it were a constant. For $F(t, y) = t - y^2\mathclose{\text{,}}$ $F_y = -2y\mathclose{\text{.}}$ (This is a \textbf{partial derivative}, the subject of Module 17.)
+In Example 13.1 exactly one function of the family has $y(0) = 1\mathclose{\text{.}}$ For first-order equations written as $y' = F(t,\allowbreak y)\mathclose{\text{,}}$ exactly one solution through a given point is the usual situation, and a theorem says when it is guaranteed. It needs one new piece of notation: $F_y\mathclose{\text{,}}$ read “F sub y”, denotes the derivative of $F(t,\allowbreak y)$ with respect to $y\mathclose{\text{,}}$ with $t$ held fixed as if it were a constant. For $F(t,\allowbreak y) = t - y^2\mathclose{\text{,}}$ $F_y = -2y\mathclose{\text{.}}$ (This is a \textbf{partial derivative}, the subject of Module 17.)
 
 \begin{theorembox}{Theorem 13.1\enspace\textperiodcentered\enspace Existence and uniqueness}
-Suppose that $F$ and $F_y$ are continuous on an open rectangle $R\mathclose{\text{,}}$ the set of points $(t, y)$ with $a < t < b$ and $c < y < d\mathclose{\text{,}}$ that contains the point $(t_0, y_0)\mathclose{\text{.}}$ The ends $a\mathclose{\text{,}}$ $b\mathclose{\text{,}}$ $c$ and $d$ may be infinite, so $R$ may be the whole plane. Then the initial value problem
+Suppose that $F$ and $F_y$ are continuous on an open rectangle $R\mathclose{\text{,}}$ the set of points $(t,\allowbreak y)$ with $a < t < b$ and $c < y < d\mathclose{\text{,}}$ that contains the point $(t_0,\allowbreak y_0)\mathclose{\text{.}}$ The ends $a\mathclose{\text{,}}$ $b\mathclose{\text{,}}$ $c$ and $d$ may be infinite, so $R$ may be the whole plane. Then the initial value problem
 
 \[
-y' = F(t, y), \qquad y(t_0) = y_0
+\fitmath{y' = F(t, y), \qquad y(t_0) = y_0}
 \]
 
 has a solution on some open interval containing $t_0\mathclose{\text{,}}$ and only one: two solutions of the problem whose graphs lie in $R$ agree on every open interval containing $t_0$ on which both are defined.
@@ -93,11 +93,11 @@ has a solution on some open interval containing $t_0\mathclose{\text{,}}$ and on
 The proof, by a sequence of better and better approximations, belongs to a course on differential equations; this series uses the theorem without proof. Outside $R$ it promises nothing, which is why the graphs must stay in $R\mathclose{\text{.}}$ Two examples show what it promises and what it does not.
 
 \begin{itemize}
-\item \textbf{The interval can be short.} $F(t, y) = y^2$ and $F_y = 2y$ are continuous everywhere, yet the solution of $y' = y^2\mathclose{\text{,}}$ $y(0) = 1\mathclose{\text{,}}$ is $y = \dfrac{1}{1 - t}$ (check: $y' = \dfrac{1}{(1 - t)^2} = y^2\mathclose{\text{),}}$ which exists only for $t < 1\mathclose{\text{:}}$ it \textbf{blows up}, growing without bound as $t$ approaches 1. Nothing in the equation warns you.
+\item \textbf{The interval can be short.} $F(t,\allowbreak y) = y^2$ and $F_y = 2y$ are continuous everywhere, yet the solution of $y' = y^2\mathclose{\text{,}}$ $y(0) = 1\mathclose{\text{,}}$ is $y = \dfrac{1}{1 - t}$ (check: $y' = \dfrac{1}{(1 - t)^2} = y^2\mathclose{\text{),}}$ which exists only for $t < 1\mathclose{\text{:}}$ it \textbf{blows up}, growing without bound as $t$ approaches 1. Nothing in the equation warns you.
 \item \textbf{Without the hypothesis on $F_y\mathclose{\text{,}}$ uniqueness can fail.} The problem $y' = 3y^{2/3}\mathclose{\text{,}}$ $y(0) = 0\mathclose{\text{,}}$ has two solutions, $y = 0$ and $y = t^3\mathclose{\text{:}}$ for $y = t^3\mathclose{\text{,}}$ $y' = 3t^2$ and $3y^{2/3} = 3(t^3)^{2/3} = 3t^2$ (with $y^{2/3}$ the square of the real cube root). Here $F_y = 2y^{-1/3}$ is not defined at $y = 0\mathclose{\text{.}}$
 \end{itemize}
 
-Uniqueness has a picture. Where $F$ and $F_y$ are continuous, the graphs of two different solutions of $y' = F(t, y)$ never cross or touch: at a common point both would solve the same initial value problem, and so they would be the same solution.
+Uniqueness has a picture. Where $F$ and $F_y$ are continuous, the graphs of two different solutions of $y' = F(t,\allowbreak y)$ never cross or touch: at a common point both would solve the same initial value problem, and so they would be the same solution.
 
 \section{Models}\label{m13:models}
 
@@ -108,7 +108,7 @@ Most differential equations in science come from one principle: a quantity chang
 \textbf{Newton’s law of cooling.} A hot drink cools quickly when it is much hotter than the room, and slowly as it approaches room temperature. Newton’s law of cooling makes the rate proportional to the difference: if $T(t)$ is the temperature of an object in surroundings at a constant temperature $T_s\mathclose{\text{,}}$ then
 
 \[
-\frac{dT}{dt} = -k(T - T_s),
+\fitmath{\frac{dT}{dt} = -k(T - T_s),}
 \]
 
 with a constant $k > 0$ that depends on the object and its surroundings, measured per unit of time (per minute, say). The sign is right: when $T > T_s$ the right side is negative and $T$ falls; when $T < T_s\mathclose{\text{,}}$ $T$ rises. Like every model, this one is an approximation; it ignores, for example, that the outside of a cup cools faster than the inside.
@@ -116,7 +116,7 @@ with a constant $k > 0$ that depends on the object and its surroundings, measure
 \textbf{A falling body with air resistance.} Take downwards as positive. A body of mass $m$ falling at speed $v$ feels its weight $mg$ pulling down and air resistance pushing up. For small, slow bodies the resistance is roughly proportional to the speed, $cv$ with a constant $c > 0$ in kilograms per second (so that $cv$ is a force in newtons), and Newton’s second law (mass times acceleration equals the total force) gives
 
 \[
-m\frac{dv}{dt} = mg - cv.
+\fitmath{m\frac{dv}{dt} = mg - cv.}
 \]
 
 The speed stops changing when $mg - cv = 0\mathclose{\text{,}}$ at the \textbf{terminal velocity} $v_T = mg/c\mathclose{\text{.}}$ Suppose $c/m = 0.2$ per second: dividing by $m\mathclose{\text{,}}$ $v' = 9.8 - 0.2v\mathclose{\text{,}}$ and $v_T = 49$ m/s. For large, fast bodies such as a skydiver, a resistance proportional to $v^2$ fits better (Exercise 13.11).
@@ -129,7 +129,7 @@ A tank holds 100 litres of salt water containing 5 kg of dissolved salt. Salt wa
 The volume stays at 100 litres, since 3 litres per minute flow in and 3 flow out. Salt flows in at $0.2 \times 3 = 0.6$ kg per minute. At time $t$ the concentration in the tank is $y/100$ kg per litre, so salt flows out at $\tfrac{y}{100} \times 3 = 0.03y$ kg per minute. Rate of change equals rate in minus rate out:
 
 \[
-y' = 0.6 - 0.03y, \qquad y(0) = 5.
+\fitmath{y' = 0.6 - 0.03y, \qquad y(0) = 5.}
 \]
 
 Every term is in kg per minute, as it should be. The amount stops changing when $0.6 - 0.03y = 0\mathclose{\text{,}}$ at $y = 20$ kg; the tank then has the inflow’s concentration, $20/100 = 0.2$ kg per litre. The constant function $y = 20$ is a solution, an equilibrium (Section 13.3). Exercise 13.6 finds how $y$ gets there.
@@ -145,26 +145,26 @@ A wrong sign gives a model that runs away. $T' = k(T - T_s)$ with $k > 0$ makes 
 
 \section{Direction fields and equilibria}\label{m13:direction-fields}
 
-You can draw the solutions of $y' = F(t, y)$ before you solve it. At every point $(t, y)$ the equation tells you the slope that a solution through that point must have. For $y' = t - y\mathclose{\text{,}}$ the slope at $(0, 1)$ is $0 - 1 = -1\mathclose{\text{;}}$ at $(1, 1)$ it is 0; at $(2, 1)$ it is 1. Draw a short segment with that slope at each point of a grid, and the solutions appear as curves that follow the segments (Figure 13.1).
+You can draw the solutions of $y' = F(t,\allowbreak y)$ before you solve it. At every point $(t,\allowbreak y)$ the equation tells you the slope that a solution through that point must have. For $y' = t - y\mathclose{\text{,}}$ the slope at $(0,\allowbreak 1)$ is $0 - 1 = -1\mathclose{\text{;}}$ at $(1,\allowbreak 1)$ it is 0; at $(2,\allowbreak 1)$ it is 1. Draw a short segment with that slope at each point of a grid, and the solutions appear as curves that follow the segments (Figure 13.1).
 
 \begin{definitionbox}{Definition 13.3\enspace\textperiodcentered\enspace Direction field}
-The \textbf{direction field}, or slope field, of $y' = F(t, y)$ is the picture with a short line segment of slope $F(t, y)$ drawn at each point $(t, y)$ of a grid. The graph of a solution is tangent, at each of its points, to the direction field there.
+The \textbf{direction field}, or slope field, of $y' = F(t,\allowbreak y)$ is the picture with a short line segment of slope $F(t,\allowbreak y)$ drawn at each point $(t,\allowbreak y)$ of a grid. The graph of a solution is tangent, at each of its points, to the direction field there.
 \end{definitionbox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-13-1.pdf}
-\captionof{figure}{Two direction fields, with solutions drawn through them. Left: $y' = t - y\mathclose{\text{.}}$ Every solution approaches the line $y = t - 1$ (orange), which is itself a solution; the blue curve is the solution through $(0, 1)$ from Example 13.1. Right: $y' = (y - 1)(y - 3)\mathclose{\text{.}}$ The slope depends only on $y\mathclose{\text{.}}$ The constant solutions are $y = 1$ (stable, green) and $y = 3$ (unstable, red): the solutions that start below 3 approach 1, and those that start above 3 grow without bound.}\label{m13:fig-13-1}
+\captionof{figure}{Two direction fields, with solutions drawn through them. Left: $y' = t - y\mathclose{\text{.}}$ Every solution approaches the line $y = t - 1$ (orange), which is itself a solution; the blue curve is the solution through $(0,\allowbreak 1)$ from Example 13.1. Right: $y' = (y - 1)(y - 3)\mathclose{\text{.}}$ The slope depends only on $y\mathclose{\text{.}}$ The constant solutions are $y = 1$ (stable, green) and $y = 3$ (unstable, red): the solutions that start below 3 approach 1, and those that start above 3 grow without bound.}\label{m13:fig-13-1}
 \end{figurebox}
 
 On the left of Figure 13.1 the segments are horizontal along the line $t - y = 0\mathclose{\text{,}}$ that is, $y = t\mathclose{\text{;}}$ more generally the slope is the same number $m$ all along the line $t - y = m\mathclose{\text{.}}$ Curves along which the slope is constant are \textbf{isoclines}, and they make direction fields easy to sketch by hand: draw an isocline, and put segments of its slope along it. The isocline for $m = 1\mathclose{\text{,}}$ the line $y = t - 1\mathclose{\text{,}}$ is special: its own slope is 1, the slope that the field asks for along it, so it is a solution, the one with $C = 0$ in Example 13.1. The picture shows every other solution approaching it as $t$ grows, which agrees with the formula $y = t - 1 + Ce^{-t}\mathclose{\text{:}}$ the term $Ce^{-t}$ dies away.
 
 \begin{examplebox}{Example 13.4\enspace\textperiodcentered\enspace Reading a direction field}
-For $y' = t - y\mathclose{\text{:}}$ (a) where do solutions increase, and where do they decrease? (b) Where does the solution through $(0, 1)$ have its lowest point?
+For $y' = t - y\mathclose{\text{:}}$ (a) where do solutions increase, and where do they decrease? (b) Where does the solution through $(0,\allowbreak 1)$ have its lowest point?
 
 \textbf{(a)} A solution increases where $y' > 0\mathclose{\text{,}}$ that is, where $t - y > 0\mathclose{\text{:}}$ below the line $y = t\mathclose{\text{.}}$ Above that line, solutions decrease. In Figure 13.1 the segments slope upwards below the line $y = t$ and downwards above it.
 
-\textbf{(b)} The solution through $(0, 1)$ starts above the line $y = t\mathclose{\text{,}}$ so it decreases at first; its lowest point is where $y' = 0\mathclose{\text{,}}$ on the isocline $y = t\mathclose{\text{.}}$ With the formula $y = t - 1 + 2e^{-t}$ of Example 13.1, that is where $t - 1 + 2e^{-t} = t\mathclose{\text{,}}$ that is, $e^{-t} = \tfrac12\mathclose{\text{,}}$ so $t = \ln 2\mathclose{\text{,}}$ and there $y = t = \ln 2\mathclose{\text{.}}$ The lowest point is $(\ln 2, \ln 2) \approx (0.693, 0.693)\mathclose{\text{:}}$ the bottom of the blue curve in Figure 13.1.
+\textbf{(b)} The solution through $(0,\allowbreak 1)$ starts above the line $y = t\mathclose{\text{,}}$ so it decreases at first; its lowest point is where $y' = 0\mathclose{\text{,}}$ on the isocline $y = t\mathclose{\text{.}}$ With the formula $y = t - 1 + 2e^{-t}$ of Example 13.1, that is where $t - 1 + 2e^{-t} = t\mathclose{\text{,}}$ that is, $e^{-t} = \tfrac12\mathclose{\text{,}}$ so $t = \ln 2\mathclose{\text{,}}$ and there $y = t = \ln 2\mathclose{\text{.}}$ The lowest point is $(\ln 2,\allowbreak \ln 2) \approx (0.693,\allowbreak 0.693)\mathclose{\text{:}}$ the bottom of the blue curve in Figure 13.1.
 \end{examplebox}
 
 \subsection*{Equilibria and stability}\label{m13:equilibria}
@@ -201,19 +201,19 @@ The widget at the end of Section 13.4 draws the direction field of five equation
 
 Most differential equations have no solution formula, and for those that have one, a numerical solution is often all that an application needs. The simplest numerical method turns the direction field into an algorithm.
 
-Start at the point $(t_0, y_0)\mathclose{\text{.}}$ The equation gives the slope of the solution there, $F(t_0, y_0)\mathclose{\text{,}}$ so you know the solution’s tangent line at that point. Follow the tangent line for a short time $h\mathclose{\text{,}}$ the \textbf{step size}. By the linear approximation of \hyperref[m07:linear-approximation]{Section 7.2},
+Start at the point $(t_0,\allowbreak y_0)\mathclose{\text{.}}$ The equation gives the slope of the solution there, $F(t_0,\allowbreak y_0)\mathclose{\text{,}}$ so you know the solution’s tangent line at that point. Follow the tangent line for a short time $h\mathclose{\text{,}}$ the \textbf{step size}. By the linear approximation of \hyperref[m07:linear-approximation]{Section 7.2},
 
 \[
-y(t_0 + h) \approx y_0 + h\,F(t_0, y_0).
+\fitmath{y(t_0 + h) \approx y_0 + h\,F(t_0, y_0).}
 \]
 
-Call this value $y_1\mathclose{\text{,}}$ and the new time $t_1 = t_0 + h\mathclose{\text{.}}$ At $(t_1, y_1)$ the equation gives a new slope, $F(t_1, y_1)\mathclose{\text{;}}$ follow it for another step of length $h\mathclose{\text{,}}$ and so on.
+Call this value $y_1\mathclose{\text{,}}$ and the new time $t_1 = t_0 + h\mathclose{\text{.}}$ At $(t_1,\allowbreak y_1)$ the equation gives a new slope, $F(t_1,\allowbreak y_1)\mathclose{\text{;}}$ follow it for another step of length $h\mathclose{\text{,}}$ and so on.
 
 \begin{definitionbox}{Definition 13.5\enspace\textperiodcentered\enspace Euler’s method}
-To approximate the solution of $y' = F(t, y)\mathclose{\text{,}}$ $y(t_0) = y_0\mathclose{\text{,}}$ choose a step size $h > 0$ and compute, for $n = 0, 1, 2, \dots\mathclose{\text{,}}$
+To approximate the solution of $y' = F(t,\allowbreak y)\mathclose{\text{,}}$ $y(t_0) = y_0\mathclose{\text{,}}$ choose a step size $h > 0$ and compute, for $n = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots\mathclose{\text{,}}$
 
 \[
-\begin{aligned} t_{n+1} &= t_n + h, \\ y_{n+1} &= y_n + h\,F(t_n, y_n). \end{aligned}
+\fitmath{\begin{aligned} t_{n+1} &= t_n + h, \\ y_{n+1} &= y_n + h\,F(t_n, y_n). \end{aligned}}
 \]
 
 The number $y_n$ is the approximation to $y(t_n)\mathclose{\text{.}}$
@@ -222,7 +222,7 @@ The number $y_n$ is the approximation to $y(t_n)\mathclose{\text{.}}$
 \begin{examplebox}{Example 13.6\enspace\textperiodcentered\enspace Euler’s method by hand}
 Use Euler’s method with $h = 0.5$ to approximate $y(2)$ for $y' = t - y\mathclose{\text{,}}$ $y(0) = 1\mathclose{\text{,}}$ and compare with the exact solution of Example 13.1.
 
-Here $F(t, y) = t - y\mathclose{\text{,}}$ and four steps of 0.5 lead from $t = 0$ to $t = 2\mathclose{\text{.}}$ Each row computes the slope at $(t_n, y_n)$ and takes a step along it, $y_{n+1} = y_n + 0.5 \times \text{slope}\mathclose{\text{:}}$
+Here $F(t,\allowbreak y) = t - y\mathclose{\text{,}}$ and four steps of 0.5 lead from $t = 0$ to $t = 2\mathclose{\text{.}}$ Each row computes the slope at $(t_n,\allowbreak y_n)$ and takes a step along it, $y_{n+1} = y_n + 0.5 \times \text{slope}\mathclose{\text{:}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -272,35 +272,35 @@ $0.001$ & $2.717$ & $0.001358$ & $1.358$ \\
 
 Each halving of $h$ roughly halves the error, and the error divided by $h$ settles down, towards $e/2 \approx 1.359\mathclose{\text{:}}$ for small $h$ the error is about $\tfrac{e}{2}h\mathclose{\text{.}}$
 
-Why proportional to $h\mathclose{\text{?}}$ Each step follows a tangent line, and \hyperref[m07:how-good]{Section 7.2} stated (Module 15 proves it) that over a step of length $h$ the tangent line misses the curve by about $\tfrac{h^2}{2}y''\mathclose{\text{.}}$ So each step makes a new error of order $h^2\mathclose{\text{.}}$ Reaching a fixed time $T$ takes $(T - t_0)/h$ steps, and $(T - t_0)/h$ errors of size about $\text{constant} \times h^2$ add up to about a constant times $h\mathclose{\text{.}}$ Errors made early on are also carried along by the later steps, which can magnify or shrink them; that changes the constant but not the power of $h\mathclose{\text{.}}$ For $y' = y$ on $[0, 1]\mathclose{\text{,}}$ the step at time $t$ makes an error of about $\tfrac{h^2}{2}e^t\mathclose{\text{,}}$ which the equation magnifies by the factor $e^{1-t}$ by the time $t = 1$ (solutions of $y' = y$ spread apart like $e^t\mathclose{\text{).}}$ So each step contributes about $\tfrac{h^2}{2}e\mathclose{\text{,}}$ and the $1/h$ steps add up to $\tfrac{e}{2}h\mathclose{\text{:}}$ the constant in the table.
+Why proportional to $h\mathclose{\text{?}}$ Each step follows a tangent line, and \hyperref[m07:how-good]{Section 7.2} stated (Module 15 proves it) that over a step of length $h$ the tangent line misses the curve by about $\tfrac{h^2}{2}y''\mathclose{\text{.}}$ So each step makes a new error of order $h^2\mathclose{\text{.}}$ Reaching a fixed time $T$ takes $(T - t_0)/h$ steps, and $(T - t_0)/h$ errors of size about $\text{constant} \times h^2$ add up to about a constant times $h\mathclose{\text{.}}$ Errors made early on are also carried along by the later steps, which can magnify or shrink them; that changes the constant but not the power of $h\mathclose{\text{.}}$ For $y' = y$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ the step at time $t$ makes an error of about $\tfrac{h^2}{2}e^t\mathclose{\text{,}}$ which the equation magnifies by the factor $e^{1-t}$ by the time $t = 1$ (solutions of $y' = y$ spread apart like $e^t\mathclose{\text{).}}$ So each step contributes about $\tfrac{h^2}{2}e\mathclose{\text{,}}$ and the $1/h$ steps add up to $\tfrac{e}{2}h\mathclose{\text{:}}$ the constant in the table.
 
 \begin{keyideabox}{Key idea}
 Euler’s method has \textbf{order 1}: at a fixed time, its error is about a constant times $h\mathclose{\text{,}}$ that is, $O(h)$ in the notation of \hyperref[m04:truncation]{Section 4.7}. Halving $h$ roughly halves the error and doubles the work; one more correct decimal costs about ten times as many steps.
 \end{keyideabox}
 
 \begin{deeperbox}{Going deeper: A bound for the error of Euler’s method}
-Suppose the solution $y$ of $y' = F(t, y)\mathclose{\text{,}}$ $y(t_0) = y_0\mathclose{\text{,}}$ satisfies $\abs{y''} \le M$ on $[t_0, T]\mathclose{\text{,}}$ and that $\abs{F_y(t, y)} \le L$ for $t_0 \le t \le T$ and every $y\mathclose{\text{,}}$ with $L > 0\mathclose{\text{.}}$ Then the errors $e_n = y(t_n) - y_n$ of Euler’s method satisfy, whenever $t_n \le T\mathclose{\text{,}}$
+Suppose the solution $y$ of $y' = F(t,\allowbreak y)\mathclose{\text{,}}$ $y(t_0) = y_0\mathclose{\text{,}}$ satisfies $\abs{y''} \le M$ on $[t_0,\allowbreak T]\mathclose{\text{,}}$ and that $\abs{F_y(t, y)} \le L$ for $t_0 \le t \le T$ and every $y\mathclose{\text{,}}$ with $L > 0\mathclose{\text{.}}$ Then the errors $e_n = y(t_n) - y_n$ of Euler’s method satisfy, whenever $t_n \le T\mathclose{\text{,}}$
 
 \[
-\abs{e_n} \le \frac{Mh}{2L}\Big(e^{L(t_n - t_0)} - 1\Big).
+\fitmath{\abs{e_n} \le \frac{Mh}{2L}\Big(e^{L(t_n - t_0)} - 1\Big).}
 \]
 
-The bound is proportional to $h\mathclose{\text{.}}$ Here is why. By the error bound for linear approximation (\hyperref[m07:how-good]{Section 7.2}; Module 15 proves it), $y(t_{n+1}) = y(t_n) + h\,y'(t_n) + \tau_n$ with $\abs{\tau_n} \le \tfrac{M}{2}h^2\mathclose{\text{,}}$ and $y'(t_n) = F\big(t_n, y(t_n)\big)\mathclose{\text{.}}$ Subtract $y_{n+1} = y_n + h\,F(t_n, y_n)\mathclose{\text{:}}$
+The bound is proportional to $h\mathclose{\text{.}}$ Here is why. By the error bound for linear approximation (\hyperref[m07:how-good]{Section 7.2}; Module 15 proves it), $y(t_{n+1}) = y(t_n) + h\,y'(t_n) + \tau_n$ with $\abs{\tau_n} \le \tfrac{M}{2}h^2\mathclose{\text{,}}$ and $y'(t_n) = F\big(t_n,\allowbreak y(t_n)\big)\mathclose{\text{.}}$ Subtract $y_{n+1} = y_n + h\,F(t_n,\allowbreak y_n)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} e_{n+1} &= e_n + \tau_n \\ &\quad + h\Big[F\big(t_n, y(t_n)\big) - F(t_n, y_n)\Big]. \end{aligned}
+\fitmath{\begin{aligned} e_{n+1} &= e_n + \tau_n \\ &\quad + h\Big[F\big(t_n, y(t_n)\big) - F(t_n, y_n)\Big]. \end{aligned}}
 \]
 
-By the Mean Value Theorem (Module 8), applied to $F(t_n, y)$ as a function of $y\mathclose{\text{,}}$ the bracket is $F_y$ at some point between $y_n$ and $y(t_n)\mathclose{\text{,}}$ times $e_n\mathclose{\text{;}}$ so it is at most $L\abs{e_n}$ in size, and
+By the Mean Value Theorem (Module 8), applied to $F(t_n,\allowbreak y)$ as a function of $y\mathclose{\text{,}}$ the bracket is $F_y$ at some point between $y_n$ and $y(t_n)\mathclose{\text{,}}$ times $e_n\mathclose{\text{;}}$ so it is at most $L\abs{e_n}$ in size, and
 
 \[
-\abs{e_{n+1}} \le (1 + hL)\abs{e_n} + \tfrac{M}{2}h^2.
+\fitmath{\abs{e_{n+1}} \le (1 + hL)\abs{e_n} + \tfrac{M}{2}h^2.}
 \]
 
 Start from $e_0 = 0$ and apply this $n$ times. With $q = 1 + hL\mathclose{\text{,}}$ and the sum $1 + q + \dots + q^{n-1} = \dfrac{q^n - 1}{q - 1}$ (multiply out $(q - 1)(1 + q + \dots + q^{n-1})$ to see it),
 
 \[
-\begin{aligned} \abs{e_n} &\le \frac{M}{2}h^2\,\frac{(1 + hL)^n - 1}{hL} \\ &= \frac{Mh}{2L}\Big((1 + hL)^n - 1\Big). \end{aligned}
+\fitmath{\begin{aligned} \abs{e_n} &\le \frac{M}{2}h^2\,\frac{(1 + hL)^n - 1}{hL} \\ &= \frac{Mh}{2L}\Big((1 + hL)^n - 1\Big). \end{aligned}}
 \]
 
 Finally, $1 + hL \le e^{hL}\mathclose{\text{,}}$ because the graph of $e^x$ lies above its tangent line $y = 1 + x$ at 0 (it is concave up, Module 8). So $(1 + hL)^n \le e^{nhL} = e^{L(t_n - t_0)}\mathclose{\text{.}}$
@@ -313,10 +313,10 @@ The bound is often pessimistic. For Example 13.6, $F_y = -1$ gives $L = 1\mathcl
 Euler’s method uses one slope per step, the slope at the start. Better methods sample the direction field at several points of each step and average. The most famous is the classical \textbf{fourth-order Runge–Kutta method}, called RK4:
 
 \[
-\begin{aligned} k_1 &= F(t_n, y_n), \\ k_2 &= F\big(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_1\big), \\ k_3 &= F\big(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_2\big), \\ k_4 &= F(t_n + h,\ y_n + h\,k_3), \\ y_{n+1} &= y_n + \tfrac{h}{6}\big(k_1 + 2k_2 + 2k_3 + k_4\big). \end{aligned}
+\fitmath{\begin{aligned} k_1 &= F(t_n, y_n), \\ k_2 &= F\big(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_1\big), \\ k_3 &= F\big(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_2\big), \\ k_4 &= F(t_n + h,\ y_n + h\,k_3), \\ y_{n+1} &= y_n + \tfrac{h}{6}\big(k_1 + 2k_2 + 2k_3 + k_4\big). \end{aligned}}
 \]
 
-$k_1$ is Euler’s slope at the start of the step; $k_2$ and $k_3$ are slopes at the middle of the step, at points reached with $k_1$ and then with $k_2\mathclose{\text{;}}$ $k_4$ is a slope at the end. When $F$ depends on $t$ only, so that the equation is $y' = F(t)$ and the answer is an integral, $k_2 = k_3$ and the step is Simpson’s rule (Module 11) for $\int F(t)\,dt$ over the step. When $F$ is smooth, RK4’s error at a fixed time is $O(h^4)\mathclose{\text{:}}$ halving $h$ divides it by about 16. Methods of this family, with a step size that the program adjusts as it goes, are standard in numerical software. The \code{solve\_ivp} function of SciPy, a Python library that this series does not install, uses one unless told otherwise: RK45, a Runge–Kutta method of order 5(4). Each of its steps makes two estimates, of orders 5 and 4, and their difference serves to adapt the step size to an error tolerance.
+$k_1$ is Euler’s slope at the start of the step; $k_2$ and $k_3$ are slopes at the middle of the step, at points reached with $k_1$ and then with $k_2\mathclose{\text{;}}$ $k_4$ is a slope at the end. When $F$ depends on $t$ only, so that the equation is $y' = F(t)$ and the answer is an integral, $k_2 = k_3$ and the step is Simpson’s rule (Module 11) for $\int F(t)\,dt$ over the step. When $F$ is smooth, RK4’s error at a fixed time is $O(h^4)\mathclose{\text{:}}$ halving $h$ divides it by about 16. Methods of this family, with a step size that the program adjusts as it goes, are standard in numerical software. The \code{solve\_\allowbreak{}ivp} function of SciPy, a Python library that this series does not install, uses one unless told otherwise: RK45, a Runge–Kutta method of order 5(4). Each of its steps makes two estimates, of orders 5 and 4, and their difference serves to adapt the step size to an error tolerance.
 
 \begin{computebox}{Compute it: Euler’s method and RK4 in Python}
 A function for Euler’s method, and its errors for $y' = t - y\mathclose{\text{,}}$ $y(0) = 1$ at $t = 2$ as $h$ halves:
@@ -378,7 +378,7 @@ RK4’s errors are negative because it overshoots slightly, and each halving of 
 \end{computebox}
 
 \begin{pitfallbox}{Watch out}
-A step that is too large can make Euler’s method useless, not merely inaccurate. For $y' = -20y\mathclose{\text{,}}$ $y(0) = 1\mathclose{\text{,}}$ the solution $e^{-20t}$ decays fast. Euler’s method computes $y_{n+1} = y_n - 20h\,y_n = (1 - 20h)\,y_n\mathclose{\text{,}}$ so $y_n = (1 - 20h)^n\mathclose{\text{.}}$ With $h = 0.15$ the factor is $-2\mathclose{\text{,}}$ and the approximations $1, -2, 4, -8, \dots$ swing ever more wildly. They decay, as the solution does, only if $\abs{1 - 20h} < 1\mathclose{\text{,}}$ that is, for $h < 0.1\mathclose{\text{.}}$ Equations with such fast-decaying parts are called \textbf{stiff}, and numerical software has special methods for them.
+A step that is too large can make Euler’s method useless, not merely inaccurate. For $y' = -20y\mathclose{\text{,}}$ $y(0) = 1\mathclose{\text{,}}$ the solution $e^{-20t}$ decays fast. Euler’s method computes $y_{n+1} = y_n - 20h\,y_n = (1 - 20h)\,y_n\mathclose{\text{,}}$ so $y_n = (1 - 20h)^n\mathclose{\text{.}}$ With $h = 0.15$ the factor is $-2\mathclose{\text{,}}$ and the approximations $1,\allowbreak -2,\allowbreak 4,\allowbreak -8,\allowbreak \dots$ swing ever more wildly. They decay, as the solution does, only if $\abs{1 - 20h} < 1\mathclose{\text{,}}$ that is, for $h < 0.1\mathclose{\text{.}}$ Equations with such fast-decaying parts are called \textbf{stiff}, and numerical software has special methods for them.
 \end{pitfallbox}
 
 \begin{widgetbox}
@@ -393,7 +393,7 @@ Euler’s method gives numbers. Some equations can be solved exactly, with a for
 A first-order differential equation is \textbf{separable} if it can be written as
 
 \[
-y' = g(t)\,h(y),
+\fitmath{y' = g(t)\,h(y),}
 \]
 
 a function of $t$ times a function of $y\mathclose{\text{.}}$
@@ -404,7 +404,7 @@ $y' = ky\mathclose{\text{,}}$ $y' = 2ty^2\mathclose{\text{,}}$ the cooling equat
 The method is quickest in Leibniz notation. Write $y'$ as $\dfrac{dy}{dt}\mathclose{\text{,}}$ move everything that contains $y$ to one side and everything that contains $t$ to the other, as if $dy$ and $dt$ were numbers, and integrate both sides:
 
 \[
-\begin{aligned} \frac{dy}{dt} &= g(t)h(y), \\ \frac{dy}{h(y)} &= g(t)\,dt, \\ \int\frac{dy}{h(y)} &= \int g(t)\,dt. \end{aligned}
+\fitmath{\begin{aligned} \frac{dy}{dt} &= g(t)h(y), \\ \frac{dy}{h(y)} &= g(t)\,dt, \\ \int\frac{dy}{h(y)} &= \int g(t)\,dt. \end{aligned}}
 \]
 
 Nothing so far allows you to split $\dfrac{dy}{dt}$ like a fraction: it is a single symbol for a limit (\hyperref[m04:derivative]{Section 4.2}). The chain rule is what makes the result right.
@@ -413,7 +413,7 @@ Nothing so far allows you to split $\dfrac{dy}{dt}$ like a fraction: it is a sin
 Let $g$ be continuous on an open interval $I\mathclose{\text{,}}$ and let $h$ be continuous and never 0 on an open interval $J\mathclose{\text{.}}$ Let $G$ be an antiderivative of $g$ on $I\mathclose{\text{,}}$ and $H$ an antiderivative of $1/h$ on $J\mathclose{\text{.}}$ A differentiable function $y$ on $I$ with values in $J$ is a solution of $y' = g(t)h(y)$ exactly when, for some constant $C\mathclose{\text{,}}$
 
 \[
-H\big(y(t)\big) = G(t) + C \quad\text{for every } t \text{ in } I.
+\fitmath{H\big(y(t)\big) = G(t) + C \quad\text{for every } t \text{ in } I.}
 \]
 \end{theorembox}
 
@@ -421,7 +421,7 @@ H\big(y(t)\big) = G(t) + C \quad\text{for every } t \text{ in } I.
 By the \hyperref[m05:chain]{chain rule}, the derivative of $H\big(y(t)\big)$ is $H'\big(y(t)\big)\,y'(t) = \dfrac{y'(t)}{h\big(y(t)\big)}\mathclose{\text{.}}$ Since $h\big(y(t)\big) \ne 0\mathclose{\text{,}}$ the equation $y' = g(t)h(y)$ holds at $t$ exactly when $\dfrac{y'(t)}{h(y(t))} = g(t)\mathclose{\text{,}}$ that is, when
 
 \[
-\frac{d}{dt}\Big[H\big(y(t)\big) - G(t)\Big] = 0.
+\fitmath{\frac{d}{dt}\Big[H\big(y(t)\big) - G(t)\Big] = 0.}
 \]
 
 A function whose derivative is 0 at every point of an interval is constant there (a consequence of the Mean Value Theorem, Module 8), and a constant has derivative 0. So $y$ is a solution on $I$ exactly when $H\big(y(t)\big) - G(t)$ is a constant $C\mathclose{\text{.}}$
@@ -446,10 +446,10 @@ Solve $y' = 2ty^2$ with (a) $y(0) = 1\mathclose{\text{,}}$ (b) $y(0) = -1\mathcl
 Here $g(t) = 2t$ and $h(y) = y^2\mathclose{\text{,}}$ which has a continuous derivative, so, by the paragraph above, the only solution that is ever 0 is the constant solution $y = 0\mathclose{\text{.}}$ The solutions of (a) and (b) are never 0, so you may divide by $y^2\mathclose{\text{.}}$ Separate and integrate:
 
 \[
-\begin{aligned} \int \frac{dy}{y^2} &= \int 2t\,dt, \\ -\frac1y &= t^2 + C, \\ y &= -\frac{1}{t^2 + C}. \end{aligned}
+\fitmath{\begin{aligned} \int \frac{dy}{y^2} &= \int 2t\,dt, \\ -\frac1y &= t^2 + C, \\ y &= -\frac{1}{t^2 + C}. \end{aligned}}
 \]
 
-\textbf{(a)} $y(0) = -\dfrac1C = 1$ gives $C = -1\mathclose{\text{,}}$ so $y = \dfrac{1}{1 - t^2}\mathclose{\text{.}}$ The formula makes sense for every $t \ne \pm1\mathclose{\text{,}}$ but a solution lives on an interval, and the one containing $t = 0$ is $(-1, 1)\mathclose{\text{.}}$ As $t$ approaches 1 or $-1\mathclose{\text{,}}$ $y$ grows without bound: the solution blows up (Figure 13.3). The parts of the graph with $\abs{t} > 1$ belong to other solutions of the equation, not to this one: nothing connects them to $y(0) = 1\mathclose{\text{.}}$
+\textbf{(a)} $y(0) = -\dfrac1C = 1$ gives $C = -1\mathclose{\text{,}}$ so $y = \dfrac{1}{1 - t^2}\mathclose{\text{.}}$ The formula makes sense for every $t \ne \pm1\mathclose{\text{,}}$ but a solution lives on an interval, and the one containing $t = 0$ is $(-1,\allowbreak 1)\mathclose{\text{.}}$ As $t$ approaches 1 or $-1\mathclose{\text{,}}$ $y$ grows without bound: the solution blows up (Figure 13.3). The parts of the graph with $\abs{t} > 1$ belong to other solutions of the equation, not to this one: nothing connects them to $y(0) = 1\mathclose{\text{.}}$
 
 \textbf{(b)} $y(0) = -\dfrac1C = -1$ gives $C = 1\mathclose{\text{,}}$ so $y = -\dfrac{1}{1 + t^2}\mathclose{\text{,}}$ defined for every $t\mathclose{\text{.}}$
 
@@ -474,7 +474,7 @@ Module 6 checked that $Ce^{kt}$ solves $y' = ky\mathclose{\text{,}}$ and promise
 Let $k$ be a constant and $I$ an open interval containing $t_0\mathclose{\text{.}}$ A differentiable function $y$ satisfies $y' = ky$ on $I$ exactly when
 
 \[
-y(t) = y(t_0)\,e^{k(t - t_0)} \quad\text{for every } t \text{ in } I.
+\fitmath{y(t) = y(t_0)\,e^{k(t - t_0)} \quad\text{for every } t \text{ in } I.}
 \]
 \end{theorembox}
 
@@ -482,7 +482,7 @@ y(t) = y(t_0)\,e^{k(t - t_0)} \quad\text{for every } t \text{ in } I.
 If $y(t) = y(t_0)e^{k(t - t_0)}\mathclose{\text{,}}$ then $y' = ky$ by the chain rule. Conversely, suppose that $y' = ky$ on $I\mathclose{\text{,}}$ and let $w(t) = y(t)e^{-kt}\mathclose{\text{.}}$ By the product rule,
 
 \[
-\begin{aligned} w' &= y'e^{-kt} - k\,y\,e^{-kt} \\ &= (y' - ky)\,e^{-kt} = 0 \end{aligned}
+\fitmath{\begin{aligned} w' &= y'e^{-kt} - k\,y\,e^{-kt} \\ &= (y' - ky)\,e^{-kt} = 0 \end{aligned}}
 \]
 
 on $I\mathclose{\text{,}}$ so $w$ is constant on $I$ (Module 8): $w(t) = w(t_0)\mathclose{\text{,}}$ that is, $y(t)e^{-kt} = y(t_0)e^{-kt_0}\mathclose{\text{.}}$ Multiply both sides by $e^{kt}\mathclose{\text{.}}$
@@ -495,7 +495,7 @@ So a quantity whose rate of change is $k$ times its size is $y(t_0)e^{k(t - t_0)
 The cooling equation $T' = -k(T - T_s)$ becomes the decay equation if you measure temperature from $T_s\mathclose{\text{.}}$ Put $u = T - T_s\mathclose{\text{;}}$ since $T_s$ is constant, $u' = T' = -ku\mathclose{\text{.}}$ By Theorem 13.4, $u = u(0)e^{-kt}\mathclose{\text{,}}$ that is,
 
 \[
-T(t) = T_s + \big(T(0) - T_s\big)e^{-kt}.
+\fitmath{T(t) = T_s + \big(T(0) - T_s\big)e^{-kt}.}
 \]
 
 The difference from the surroundings decays exponentially: the temperature approaches $T_s\mathclose{\text{,}}$ a stable equilibrium, and never quite reaches it. The same shift solves every equation of the form $y' = -k(y - A)\mathclose{\text{,}}$ with constants $k$ and $A\mathclose{\text{:}}$ the falling body, $v' = 9.8 - 0.2v = -0.2(v - 49)\mathclose{\text{,}}$ and the mixing tank, $y' = 0.6 - 0.03y = -0.03(y - 20)\mathclose{\text{,}}$ are two more (Exercise 13.6).
@@ -510,13 +510,13 @@ Suppose a cup of tea at 90 °C is left in a room at 20 °C, and after 5 minutes 
 By the formula, $T(t) = 20 + 70e^{-kt}\mathclose{\text{.}}$ At $t = 5\mathclose{\text{:}}$ $70 = 20 + 70e^{-5k}\mathclose{\text{,}}$ so $e^{-5k} = \tfrac{50}{70} = \tfrac57$ and
 
 \[
-k = \frac{1}{5}\ln\frac75 \approx 0.0673 \text{ per minute}.
+\fitmath{k = \frac{1}{5}\ln\frac75 \approx 0.0673 \text{ per minute}.}
 \]
 
 After 15 minutes, $e^{-15k} = \big(e^{-5k}\big)^3 = \big(\tfrac57\big)^3\mathclose{\text{,}}$ so $T(15) = 20 + 70 \cdot \tfrac{125}{343} \approx 45.5$ °C. For 40 °C, solve $20 + 70e^{-kt} = 40\mathclose{\text{:}}$ $e^{-kt} = \tfrac27\mathclose{\text{,}}$ so
 
 \[
-t = \frac{\ln(7/2)}{k} = \frac{5\ln 3.5}{\ln 1.4} \approx 18.6 \text{ minutes}.
+\fitmath{t = \frac{\ln(7/2)}{k} = \frac{5\ln 3.5}{\ln 1.4} \approx 18.6 \text{ minutes}.}
 \]
 
 The first 20 degrees took 5 minutes; the next 30 take about 13.6 more. The closer the tea is to room temperature, the more slowly it cools.
@@ -527,7 +527,7 @@ The first 20 degrees took 5 minutes; the next 30 take about 13.6 more. The close
 Exponential growth cannot last. A population that grows at the continuous rate $k = 0.05$ per year, 5\% a year, multiplies by $e^{0.05 \cdot 200} = e^{10} \approx 22{,}000$ in two centuries; long before that, food and space run short and growth slows. The simplest model of the slowdown starts from the per-capita growth rate $y'/y\mathclose{\text{,}}$ which is the constant $k$ in exponential growth, and lets it fall in a straight line as the population grows: from a value $r$ when $y$ is small, to 0 when $y$ reaches a level $K\mathclose{\text{,}}$ the \textbf{carrying capacity}. So $y'/y = r(1 - y/K)\mathclose{\text{,}}$ that is,
 
 \[
-y' = r\,y\Big(1 - \frac{y}{K}\Big),
+\fitmath{y' = r\,y\Big(1 - \frac{y}{K}\Big),}
 \]
 
 with constants $r > 0\mathclose{\text{,}}$ measured per unit of time like $k\mathclose{\text{,}}$ and $K > 0\mathclose{\text{,}}$ in the units of $y$ (a number of animals, say). This is the \textbf{logistic equation}.
@@ -537,25 +537,25 @@ It is autonomous. Its right side $f(y) = ry(1 - y/K)$ is 0 at $y = 0$ and $y = K
 To solve it, take $0 < y_0 < K\mathclose{\text{,}}$ where $y_0 = y(0)\mathclose{\text{;}}$ then $0 < y < K$ for all $t$ (the solution cannot cross the equilibria). Separate:
 
 \[
-\int\frac{dy}{y(1 - y/K)} = \int r\,dt.
+\fitmath{\int\frac{dy}{y(1 - y/K)} = \int r\,dt.}
 \]
 
 By partial fractions (Module 11),
 
 \[
-\frac{1}{y(1 - y/K)} = \frac{K}{y(K - y)} = \frac{1}{y} + \frac{1}{K - y},
+\fitmath{\frac{1}{y(1 - y/K)} = \frac{K}{y(K - y)} = \frac{1}{y} + \frac{1}{K - y},}
 \]
 
 and since $\displaystyle\int\frac{dy}{K - y} = -\ln\abs{K - y}\mathclose{\text{,}}$ the left side is $\ln y - \ln(K - y) = \ln\dfrac{y}{K - y}$ (both $y$ and $K - y$ are positive). So $\ln\dfrac{y}{K - y} = rt + C\mathclose{\text{,}}$ and
 
 \[
-\frac{y}{K - y} = Ae^{rt}, \qquad A = e^C = \frac{y_0}{K - y_0},
+\fitmath{\frac{y}{K - y} = Ae^{rt}, \qquad A = e^C = \frac{y_0}{K - y_0},}
 \]
 
 the value of $A$ coming from $t = 0\mathclose{\text{.}}$ Solve for $y\mathclose{\text{:}}$ $y = Ae^{rt}(K - y)\mathclose{\text{,}}$ so $y\big(1 + Ae^{rt}\big) = KAe^{rt}\mathclose{\text{;}}$ divide by $1 + Ae^{rt}\mathclose{\text{,}}$ and then divide the top and the bottom by $Ae^{rt}\mathclose{\text{:}}$
 
 \[
-y(t) = \frac{K}{1 + \dfrac{K - y_0}{y_0}\,e^{-rt}}.
+\fitmath{y(t) = \frac{K}{1 + \dfrac{K - y_0}{y_0}\,e^{-rt}}.}
 \]
 
 Substituting into the equation confirms it, and shows that the same formula is the solution for every $y_0 > 0\mathclose{\text{,}}$ also above $K\mathclose{\text{;}}$ it is defined for all $t \ge 0\mathclose{\text{.}}$ Its graph, from a small $y_0\mathclose{\text{,}}$ is the S-shaped \textbf{logistic curve} (Figure 13.4).
@@ -563,7 +563,7 @@ Substituting into the equation confirms it, and shows that the same formula is t
 \textbf{The fastest growth.} The rate $y' = ry(1 - y/K)$ is a downward parabola in $y\mathclose{\text{,}}$ largest at $y = K/2\mathclose{\text{,}}$ where it is $rK/4\mathclose{\text{.}}$ By the chain rule $y'' = f'(y)\,y' = r\big(1 - \tfrac{2y}{K}\big)y'\mathclose{\text{,}}$ which changes sign as $y$ passes $K/2\mathclose{\text{:}}$ a logistic curve that starts below $K/2$ has its inflection point at half the carrying capacity, at the time $t^*$ with $y(t^*) = K/2\mathclose{\text{,}}$ that is, $\dfrac{K - y_0}{y_0}e^{-rt^*} = 1\mathclose{\text{,}}$ or
 
 \[
-t^* = \frac1r\ln\frac{K - y_0}{y_0}.
+\fitmath{t^* = \frac1r\ln\frac{K - y_0}{y_0}.}
 \]
 
 \begin{examplebox}{Example 13.9\enspace\textperiodcentered\enspace Fish in a lake}
@@ -572,7 +572,7 @@ Suppose a lake can support $K = 10{,}000$ fish of some species, 1000 are introdu
 Here $\dfrac{K - y_0}{y_0} = \dfrac{9000}{1000} = 9\mathclose{\text{,}}$ so
 
 \[
-y(t) = \frac{10{,}000}{1 + 9e^{-0.5t}}.
+\fitmath{y(t) = \frac{10{,}000}{1 + 9e^{-0.5t}}.}
 \]
 
 After 10 years, $y(10) = \dfrac{10{,}000}{1 + 9e^{-5}} \approx 9428$ fish. Half the capacity is reached when $9e^{-0.5t} = 1\mathclose{\text{,}}$ at $t = 2\ln 9 \approx 4.39$ years, and then the population grows fastest, at $rK/4 = 0.5 \cdot 10{,}000/4 = 1250$ fish per year.
@@ -598,7 +598,7 @@ Example 13.1 checked that $y = t - 1 + Ce^{-t}$ solves $y' = t - y\mathclose{\te
 A first-order differential equation is \textbf{linear} if it can be written in the \textbf{standard form}
 
 \[
-y' + p(t)\,y = q(t),
+\fitmath{y' + p(t)\,y = q(t),}
 \]
 
 where $p$ and $q$ are functions of $t$ alone.
@@ -612,7 +612,7 @@ The left side $y' + py$ looks almost like the result of the product rule. Multip
 Let $p$ and $q$ be continuous on an open interval $I\mathclose{\text{.}}$ Let $P$ be an antiderivative of $p$ on $I\mathclose{\text{,}}$ let $\mu = e^{P}\mathclose{\text{,}}$ the \textbf{integrating factor}, and let $R$ be an antiderivative of $\mu q$ on $I\mathclose{\text{.}}$ Then the solutions of $y' + p(t)y = q(t)$ on $I$ are exactly the functions
 
 \[
-y = \frac{R(t) + C}{\mu(t)}, \qquad C \text{ a constant}.
+\fitmath{y = \frac{R(t) + C}{\mu(t)}, \qquad C \text{ a constant}.}
 \]
 
 For every $t_0$ in $I$ and every number $y_0\mathclose{\text{,}}$ exactly one of them satisfies $y(t_0) = y_0\mathclose{\text{,}}$ and it is defined on the whole of $I\mathclose{\text{.}}$
@@ -641,13 +641,13 @@ Find the general solution of $y' = t - y\mathclose{\text{.}}$
 In standard form, $y' + y = t\mathclose{\text{,}}$ so $p = 1$ and $\mu = e^{t}\mathclose{\text{.}}$ Multiply by $e^t\mathclose{\text{,}}$ and the left side becomes the derivative of a product:
 
 \[
-\begin{aligned} e^t y' + e^t y &= te^t, \\ \big(e^t y\big)' &= te^t. \end{aligned}
+\fitmath{\begin{aligned} e^t y' + e^t y &= te^t, \\ \big(e^t y\big)' &= te^t. \end{aligned}}
 \]
 
 Integrate by parts (Module 11), with $u = t$ and $dv = e^t\,dt\mathclose{\text{:}}$ $\displaystyle\int te^t\,dt = te^t - \int e^t\,dt = (t - 1)e^t + C\mathclose{\text{.}}$ So $e^t y = (t - 1)e^t + C\mathclose{\text{,}}$ and
 
 \[
-y = t - 1 + Ce^{-t}.
+\fitmath{y = t - 1 + Ce^{-t}.}
 \]
 
 This is the family of Example 13.1, found rather than guessed, and by Theorem 13.5 there are no other solutions.
@@ -659,19 +659,19 @@ The tank of Example 13.3 starts again, now with 100 litres of pure water and roo
 The volume grows by 1 litre per minute, so after $t$ minutes it is $100 + t$ litres, and the tank is full at $t = 100\mathclose{\text{.}}$ The concentration is $\dfrac{y}{100 + t}\mathclose{\text{,}}$ so salt leaves at $\dfrac{2y}{100 + t}$ kg per minute, and
 
 \[
-y' = 0.6 - \frac{2y}{100 + t}, \qquad y(0) = 0.
+\fitmath{y' = 0.6 - \frac{2y}{100 + t}, \qquad y(0) = 0.}
 \]
 
 This equation is linear but not autonomous. In standard form, $y' + \dfrac{2}{100 + t}\,y = 0.6\mathclose{\text{.}}$ For $t > -100\mathclose{\text{,}}$ an antiderivative of $p$ is $2\ln(100 + t)\mathclose{\text{,}}$ so
 
 \[
-\mu = e^{2\ln(100 + t)} = (100 + t)^2.
+\fitmath{\mu = e^{2\ln(100 + t)} = (100 + t)^2.}
 \]
 
 Then $\big((100 + t)^2y\big)' = 0.6(100 + t)^2\mathclose{\text{,}}$ and integrating, $(100 + t)^2y = 0.2(100 + t)^3 + C\mathclose{\text{.}}$ At $t = 0\mathclose{\text{:}}$ $0 = 0.2 \cdot 10^6 + C\mathclose{\text{,}}$ so $C = -200{,}000$ and
 
 \[
-y = 0.2(100 + t) - \frac{200{,}000}{(100 + t)^2}.
+\fitmath{y = 0.2(100 + t) - \frac{200{,}000}{(100 + t)^2}.}
 \]
 
 When the tank is full, $y(100) = 40 - \dfrac{200{,}000}{40{,}000} = 35$ kg of salt, a concentration of $35/200 = 0.175$ kg per litre, still below the inflow’s 0.2.
@@ -681,7 +681,7 @@ When the tank is full, $y(100) = 40 - \dfrac{200{,}000}{40{,}000} = 35$ kg of sa
 In an electric circuit, a resistor of $R$ ohms and a capacitor of $C$ farads are connected in series to a battery of constant voltage $E$ volts. The voltages across the resistor, $Ri$ with current $i = q'\mathclose{\text{,}}$ and across the capacitor, $q/C$ with charge $q$ on the capacitor, add up to the battery’s voltage:
 
 \[
-Rq' + \frac{q}{C} = E.
+\fitmath{Rq' + \frac{q}{C} = E.}
 \]
 
 Suppose $R = 10{,}000$ ohms, $C = 100$ microfarads $= 10^{-4}$ farads, $E = 5$ volts, and the capacitor starts uncharged. Find $q(t)$ and the voltage across the capacitor.
@@ -689,7 +689,7 @@ Suppose $R = 10{,}000$ ohms, $C = 100$ microfarads $= 10^{-4}$ farads, $E = 5$ v
 Divide by $R\mathclose{\text{:}}$ $q' + \dfrac{q}{RC} = \dfrac{E}{R}\mathclose{\text{.}}$ Here $RC = 10^4 \cdot 10^{-4} = 1$ second and $E/R = 5 \times 10^{-4}$ amperes, so, with $t$ in seconds, $q' + q = 5 \times 10^{-4}\mathclose{\text{,}}$ and $\mu = e^t\mathclose{\text{.}}$ Then $(e^tq)' = 5 \times 10^{-4}e^t\mathclose{\text{,}}$ and $e^tq = 5 \times 10^{-4}e^t + A\mathclose{\text{,}}$ where the constant is called $A$ because $C$ is taken. So $q = 5 \times 10^{-4} + Ae^{-t}\mathclose{\text{,}}$ and $q(0) = 0$ gives $A = -5 \times 10^{-4}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} q(t) &= 5 \times 10^{-4}\big(1 - e^{-t}\big) \text{ coulombs}, \\ \frac{q}{C} &= 5\big(1 - e^{-t}\big) \text{ volts}. \end{aligned}
+\fitmath{\begin{aligned} q(t) &= 5 \times 10^{-4}\big(1 - e^{-t}\big) \text{ coulombs}, \\ \frac{q}{C} &= 5\big(1 - e^{-t}\big) \text{ volts}. \end{aligned}}
 \]
 
 After 1 second the capacitor is at $5(1 - e^{-1}) \approx 3.16$ volts, 63\% of the way to 5 volts; after 5 seconds, at about 4.97 volts.
@@ -706,7 +706,7 @@ Two slips with integrating factors. Compute $\mu$ from the standard form: for $2
 Pull a mass on a spring and let go: it moves back and forth, less and less, and comes to rest. Think of a mass of $m$ kilograms on a smooth horizontal table, attached to a spring, and let $x(t)$ be its displacement in metres from the rest position after $t$ seconds, positive when the spring is stretched and negative when it is compressed. Two forces act on it. The spring pulls back with a force $-kx$ proportional to the displacement (\textbf{Hooke’s law}; the constant $k > 0\mathclose{\text{,}}$ in newtons per metre, is the spring’s stiffness). A damper, such as a car’s shock absorber, resists the motion with a force $-cx'$ proportional to the velocity, with a \textbf{damping constant} $c \ge 0$ in newton-seconds per metre. Mass times acceleration is the total force, so $mx'' = -kx - cx'\mathclose{\text{,}}$ that is,
 
 \[
-mx'' + cx' + kx = 0.
+\fitmath{mx'' + cx' + kx = 0.}
 \]
 
 The same equation, with charge in place of displacement, describes an electric circuit with an inductor, a resistor and a capacitor: $Lq'' + Rq' + q/C = 0\mathclose{\text{.}}$
@@ -718,7 +718,7 @@ A pendulum of length $\ell$ obeys $\theta'' = -\tfrac{g}{\ell}\sin\theta\mathclo
 \textbf{The general equation.} The spring equation is an instance of
 
 \[
-ay'' + by' + cy = 0,
+\fitmath{ay'' + by' + cy = 0,}
 \]
 
 with constants $a \ne 0\mathclose{\text{,}}$ $b$ and $c\mathclose{\text{:}}$ a second-order \textbf{linear homogeneous equation with constant coefficients} (“homogeneous” because the right side is 0). Two facts make it manageable.
@@ -731,7 +731,7 @@ If $y_1$ and $y_2$ are solutions of $ay'' + by' + cy = 0\mathclose{\text{,}}$ th
 Let $Y = C_1y_1 + C_2y_2\mathclose{\text{.}}$ Derivatives of sums and constant multiples are the sums and constant multiples of the derivatives (Module 4), so $Y' = C_1y_1' + C_2y_2'$ and $Y'' = C_1y_1'' + C_2y_2''\mathclose{\text{.}}$ Collect the terms with $C_1$ and those with $C_2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &aY'' + bY' + cY \\ &\quad= C_1\big(ay_1'' + by_1' + cy_1\big) \\ &\qquad + C_2\big(ay_2'' + by_2' + cy_2\big) \\ &\quad= C_1 \cdot 0 + C_2 \cdot 0 = 0. \end{aligned}
+\fitmath{\begin{aligned} &aY'' + bY' + cY \\ &\quad= C_1\big(ay_1'' + by_1' + cy_1\big) \\ &\qquad + C_2\big(ay_2'' + by_2' + cy_2\big) \\ &\quad= C_1 \cdot 0 + C_2 \cdot 0 = 0. \end{aligned}}
 \]
 \end{proof}
 
@@ -744,13 +744,13 @@ As with Theorem 13.1, this series uses the theorem without proof, although the f
 \textbf{Trying exponentials.} Exponentials keep their shape when differentiated, so try $y = e^{rt}\mathclose{\text{.}}$ Then $y' = re^{rt}$ and $y'' = r^2e^{rt}\mathclose{\text{,}}$ and
 
 \[
-ay'' + by' + cy = \big(ar^2 + br + c\big)e^{rt}.
+\fitmath{ay'' + by' + cy = \big(ar^2 + br + c\big)e^{rt}.}
 \]
 
 Since $e^{rt}$ is never 0, $y = e^{rt}$ is a solution exactly when
 
 \[
-ar^2 + br + c = 0,
+\fitmath{ar^2 + br + c = 0,}
 \]
 
 the \textbf{characteristic equation} of the differential equation. Its roots are $r = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}\mathclose{\text{,}}$ and the sign of the discriminant $b^2 - 4ac$ decides what the solutions look like.
@@ -769,25 +769,25 @@ Let $a \ne 0\mathclose{\text{,}}$ $b$ and $c$ be constants. Every solution of $a
 \textbf{Each formula is a solution.} By Theorem 13.6 it is enough to check the two functions that each formula combines. In case 1, $e^{r_1t}$ and $e^{r_2t}$ are solutions, as shown above. In case 2, so is $e^{rt}\mathclose{\text{;}}$ for $y = te^{rt}\mathclose{\text{,}}$ the product rule gives $y' = (1 + rt)e^{rt}$ and $y'' = (2r + r^2t)e^{rt}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &ay'' + by' + cy \\ &\quad= \Big[\big(ar^2 + br + c\big)t + (2ar + b)\Big]e^{rt} \\ &\quad= 0, \end{aligned}
+\fitmath{\begin{aligned} &ay'' + by' + cy \\ &\quad= \Big[\big(ar^2 + br + c\big)t + (2ar + b)\Big]e^{rt} \\ &\quad= 0, \end{aligned}}
 \]
 
 because $ar^2 + br + c = 0$ and $2ar + b = 0$ when $r = -b/(2a)\mathclose{\text{.}}$ In case 3, for $y = e^{\alpha t}\cos\beta t\mathclose{\text{,}}$
 
 \[
-\begin{aligned} y' &= e^{\alpha t}\big(\alpha\cos\beta t - \beta\sin\beta t\big), \\ y'' &= e^{\alpha t}\big((\alpha^2 - \beta^2)\cos\beta t \\ &\qquad - 2\alpha\beta\sin\beta t\big), \end{aligned}
+\fitmath{\begin{aligned} y' &= e^{\alpha t}\big(\alpha\cos\beta t - \beta\sin\beta t\big), \\ y'' &= e^{\alpha t}\big((\alpha^2 - \beta^2)\cos\beta t \\ &\qquad - 2\alpha\beta\sin\beta t\big), \end{aligned}}
 \]
 
 so $ay'' + by' + cy = e^{\alpha t}\big(P\cos\beta t - Q\sin\beta t\big)\mathclose{\text{,}}$ where
 
 \[
-\begin{aligned} P &= a(\alpha^2 - \beta^2) + b\alpha + c, \\ Q &= (2a\alpha + b)\beta. \end{aligned}
+\fitmath{\begin{aligned} P &= a(\alpha^2 - \beta^2) + b\alpha + c, \\ Q &= (2a\alpha + b)\beta. \end{aligned}}
 \]
 
 Here $2a\alpha + b = 0\mathclose{\text{,}}$ so $Q = 0\mathclose{\text{;}}$ and since $a\alpha^2 = \dfrac{b^2}{4a}\mathclose{\text{,}}$ $a\beta^2 = \dfrac{4ac - b^2}{4a}$ and $b\alpha = -\dfrac{b^2}{2a}\mathclose{\text{,}}$
 
 \[
-P = \frac{b^2}{4a} - \frac{4ac - b^2}{4a} - \frac{b^2}{2a} + c = 0.
+\fitmath{P = \frac{b^2}{4a} - \frac{4ac - b^2}{4a} - \frac{b^2}{2a} + c = 0.}
 \]
 
 The same calculation works for $e^{\alpha t}\sin\beta t\mathclose{\text{.}}$
@@ -811,13 +811,13 @@ A mass of 1 kg is attached to a spring with $k = 5$ N/m and damping constant $c 
 The equation is $x'' + 2x' + 5x = 0\mathclose{\text{,}}$ with characteristic equation $r^2 + 2r + 5 = 0\mathclose{\text{.}}$ Its discriminant is $4 - 20 = -16 < 0\mathclose{\text{,}}$ so the motion is underdamped, with $\alpha = -\tfrac22 = -1$ and $\beta = \tfrac{\sqrt{16}}{2} = 2\mathclose{\text{:}}$
 
 \[
-x = e^{-t}\big(C_1\cos 2t + C_2\sin 2t\big).
+\fitmath{x = e^{-t}\big(C_1\cos 2t + C_2\sin 2t\big).}
 \]
 
 $x(0) = C_1 = 1\mathclose{\text{.}}$ By the product rule, $x' = e^{-t}\big((2C_2 - C_1)\cos 2t - (C_2 + 2C_1)\sin 2t\big)\mathclose{\text{,}}$ so $x'(0) = 2C_2 - C_1 = 0\mathclose{\text{,}}$ and $C_2 = \tfrac12\mathclose{\text{:}}$
 
 \[
-x = e^{-t}\Big(\cos 2t + \tfrac12\sin 2t\Big).
+\fitmath{x = e^{-t}\Big(\cos 2t + \tfrac12\sin 2t\Big).}
 \]
 
 The mass swings through its rest position every $\pi/2$ seconds, a full oscillation every $\pi$ seconds, and the size of the swings shrinks like $e^{-t}\mathclose{\text{.}}$
@@ -829,7 +829,7 @@ A mass of 1 kg is attached to a spring with $k = 4$ N/m. Which damping constant 
 Critical damping needs $c^2 = 4mk = 16\mathclose{\text{,}}$ so $c = 4\mathclose{\text{.}}$ Then $r^2 + 4r + 4 = (r + 2)^2 = 0\mathclose{\text{,}}$ with the single root $r = -2\mathclose{\text{,}}$ and $x = (C_1 + C_2t)e^{-2t}\mathclose{\text{.}}$ $x(0) = C_1 = 1\mathclose{\text{,}}$ and $x'(0) = -2C_1 + C_2 = 0$ gives $C_2 = 2\mathclose{\text{:}}$
 
 \[
-x = (1 + 2t)\,e^{-2t}.
+\fitmath{x = (1 + 2t)\,e^{-2t}.}
 \]
 
 With $c = 10$ the characteristic equation $r^2 + 10r + 4 = 0$ has the roots $r = -5 \pm \sqrt{21}\mathclose{\text{,}}$ about $-0.417$ and $-9.58\mathclose{\text{:}}$ overdamped. The same initial conditions give $C_1 + C_2 = 1$ and $r_1C_1 + r_2C_2 = 0\mathclose{\text{,}}$ so $C_1 \approx 1.046$ and $C_2 \approx -0.046\mathclose{\text{.}}$ The slowly decaying term $1.046e^{-0.417t}$ dominates: at $t = 3$ the overdamped mass is still at about 0.30 m, while the critically damped one is at $7e^{-6} \approx 0.017$ m. More damping does not mean a faster return. Critical damping is the least damping that prevents oscillation, and in the long run it brings the mass to rest at the fastest exponential rate: here $e^{-2t}\mathclose{\text{,}}$ against $e^{-0.417t}$ for $c = 10$ and $e^{-t/2}$ for $c = 1$ (Figure 13.5).
@@ -847,7 +847,7 @@ With a repeated root $r\mathclose{\text{,}}$ the formula $C_1e^{rt} + C_2e^{rt}$
 
 \section{Solving with a computer}\label{m13:computer}
 
-SymPy solves many differential equations exactly with \code{dsolve}, and \code{checkodesol} checks a proposed solution by substituting it, as you did by hand in Example 13.1. The unknown must be a SymPy \textbf{function}, made with \code{sp.Function}, not a symbol; derivatives are written with \code{.diff}, and the equation with \code{sp.Eq}.
+SymPy solves many differential equations exactly with \code{dsolve}, and \code{checkodesol} checks a proposed solution by substituting it, as you did by hand in Example 13.1. The unknown must be a SymPy \textbf{function}, made with \code{sp.\allowbreak{}Function}, not a symbol; derivatives are written with \code{.\allowbreak{}diff}, and the equation with \code{sp.\allowbreak{}Eq}.
 
 \begin{computebox}{Compute it: Exact solutions with dsolve}
 The equation of Examples 13.1 and 13.10, without and with an initial condition:
@@ -871,7 +871,7 @@ Eq(y(t), t - 1 + 2*exp(-t))
 (True, 0)
 \end{codeoutput}
 
-The first line is the general solution, with SymPy’s name \code{C1} for the constant; the second is the solution of Example 13.1. \code{checkodesol} substitutes the solution into the equation: \code{(True, 0)} means that the two sides differ by 0. Next, a logistic equation and the spring of Example 13.13; a condition on a derivative is written with \code{.diff(t).subs(t, 0)}:
+The first line is the general solution, with SymPy’s name \code{C1} for the constant; the second is the solution of Example 13.1. \code{checkodesol} substitutes the solution into the equation: \code{(True, 0)} means that the two sides differ by 0. Next, a logistic equation and the spring of Example 13.13; a condition on a derivative is written with \code{.\allowbreak{}diff(t).\allowbreak{}subs(t, 0)}:
 
 \codetitle{Python}
 \begin{codepython}
@@ -935,7 +935,7 @@ h = 0.05   y(2) = 1.1935758583
 h = 0.025  y(2) = 1.1935759682
 \end{codeoutput}
 
-From $h = 0.05$ on, the values agree to six decimal places: $y(2) \approx 1.193576\mathclose{\text{.}}$ A second-order equation becomes a pair of first-order ones. For the spring of Example 13.13, $x'' = -2x' - 5x\mathclose{\text{,}}$ call the velocity $v = x'\mathclose{\text{;}}$ then $x' = v$ and $v' = -2v - 5x\mathclose{\text{.}}$ The same \code{rk4} works with a NumPy array $u = (x, v)$ in place of a number, because it only adds and multiplies:
+From $h = 0.05$ on, the values agree to six decimal places: $y(2) \approx 1.193576\mathclose{\text{.}}$ A second-order equation becomes a pair of first-order ones. For the spring of Example 13.13, $x'' = -2x' - 5x\mathclose{\text{,}}$ call the velocity $v = x'\mathclose{\text{;}}$ then $x' = v$ and $v' = -2v - 5x\mathclose{\text{.}}$ The same \code{rk4} works with a NumPy array $u = (x,\allowbreak v)$ in place of a number, because it only adds and multiplies:
 
 \codetitle{Python}
 \begin{codepython}
@@ -958,15 +958,15 @@ The two differ by less than $10^{-9}\mathclose{\text{.}}$ Libraries such as SciP
 
 \begin{itemize}
 \item A differential equation relates an unknown function to its derivatives; its order is that of the highest derivative. A solution makes the equation true on an interval, and you check one by substituting it. An initial value problem adds $y(t_0) = y_0\mathclose{\text{,}}$ and $y'(t_0) = v_0$ for a second-order equation.
-\item If $F$ and $F_y$ are continuous, $y' = F(t, y)\mathclose{\text{,}}$ $y(t_0) = y_0$ has exactly one solution near $t_0$ (Theorem 13.1), although it may blow up after a finite time; without the condition on $F_y\mathclose{\text{,}}$ uniqueness can fail.
+\item If $F$ and $F_y$ are continuous, $y' = F(t,\allowbreak y)\mathclose{\text{,}}$ $y(t_0) = y_0$ has exactly one solution near $t_0$ (Theorem 13.1), although it may blow up after a finite time; without the condition on $F_y\mathclose{\text{,}}$ uniqueness can fail.
 \item Models come from “rate of change = rate in − rate out”: growth and decay $y' = ky\mathclose{\text{,}}$ cooling $T' = -k(T - T_s)\mathclose{\text{,}}$ a falling body $mv' = mg - cv\mathclose{\text{,}}$ and mixing tanks.
 \item A direction field shows the solutions before you solve anything. For $y' = f(y)\mathclose{\text{,}}$ the equilibria are the zeros of $f\mathclose{\text{;}}$ an equilibrium is stable if $f'(y^*) < 0$ and unstable if $f'(y^*) > 0\mathclose{\text{,}}$ and the signs of $f$ on the phase line tell where every solution goes.
-\item Euler’s method, $y_{n+1} = y_n + h\,F(t_n, y_n)\mathclose{\text{,}}$ follows tangent lines. Its error at a fixed time is $O(h)\mathclose{\text{,}}$ so halving $h$ roughly halves it; for a smooth $F\mathclose{\text{,}}$ RK4’s is $O(h^4)\mathclose{\text{.}}$ Too large a step can make Euler’s method swing out of control.
+\item Euler’s method, $y_{n+1} = y_n + h\,F(t_n,\allowbreak y_n)\mathclose{\text{,}}$ follows tangent lines. Its error at a fixed time is $O(h)\mathclose{\text{,}}$ so halving $h$ roughly halves it; for a smooth $F\mathclose{\text{,}}$ RK4’s is $O(h^4)\mathclose{\text{.}}$ Too large a step can make Euler’s method swing out of control.
 \item Separable equations $y' = g(t)h(y)\mathclose{\text{:}}$ $\int\frac{dy}{h(y)} = \int g(t)\,dt\mathclose{\text{,}}$ justified by the chain rule; constant solutions with $h(y^*) = 0$ get lost and must be added back. The solutions of $y' = ky$ are exactly $y(t_0)e^{k(t - t_0)}\mathclose{\text{,}}$ and those of $y' = -k(y - A)$ are $A + \big(y(0) - A\big)e^{-kt}\mathclose{\text{:}}$ cooling, falling bodies, tanks and RC circuits.
 \item The logistic equation $y' = ry(1 - y/K)$ has the S-shaped solution $y = K\big/\big(1 + \frac{K - y_0}{y_0}e^{-rt}\big)\mathclose{\text{,}}$ with carrying capacity $K$ and the fastest growth at $y = K/2\mathclose{\text{.}}$
 \item Linear equations $y' + p(t)y = q(t)\mathclose{\text{:}}$ multiply by $\mu = e^{\int p\,dt}\mathclose{\text{,}}$ so that the left side is $(\mu y)'\mathclose{\text{,}}$ and integrate; the solution exists wherever $p$ and $q$ are continuous.
 \item $ay'' + by' + cy = 0\mathclose{\text{:}}$ the roots of $ar^2 + br + c = 0$ give $C_1e^{r_1t} + C_2e^{r_2t}\mathclose{\text{,}}$ $(C_1 + C_2t)e^{rt}$ or $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)\mathclose{\text{;}}$ for springs these are overdamped, critically damped and underdamped motion.
-\item SymPy: \code{sp.Function}, \code{sp.dsolve(ode, ics=...)} and \code{sp.checkodesol}; numerically, RK4, with a second-order equation turned into a first-order system.
+\item SymPy: \code{sp.\allowbreak{}Function}, \code{sp.\allowbreak{}dsolve(ode, ics=.\allowbreak{}.\allowbreak{}.\allowbreak{})} and \code{sp.\allowbreak{}checkodesol}; numerically, RK4, with a second-order equation turned into a first-order system.
 \end{itemize}
 
 \section{Exercises}\label{m13:exercises}
@@ -1064,7 +1064,7 @@ Solve:
 Run Euler’s method with step $h\mathclose{\text{,}}$ where $0 < h < 1\mathclose{\text{,}}$ on $y' = t - y\mathclose{\text{,}}$ $y(0) = 1\mathclose{\text{,}}$ so that $t_n = nh\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Prove by induction that $y_n = t_n - 1 + 2(1 - h)^n$ for $n = 0, 1, 2, \dots$
+\item (a) Prove by induction that $y_n = t_n - 1 + 2(1 - h)^n$ for $n = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots$
 \item (b) Deduce that with $n$ steps to $t = 2$ (so $h = 2/n\mathclose{\text{),}}$ Euler’s approximation to $y(2)$ is $1 + 2\big(1 - \tfrac2n\big)^n\mathclose{\text{,}}$ and prove that it tends to the exact value $1 + 2e^{-2}$ as $n \to \infty\mathclose{\text{.}}$
 \item (c) Check the formula against Example 13.6 and Figure 13.2, and show that every approximation $y_n$ with $n \ge 1$ lies below the exact value $y(t_n)\mathclose{\text{.}}$
 \end{itemize}
@@ -1112,7 +1112,7 @@ An RC circuit with $R = 1$ ohm and $C = 1$ farad, so that its time constant is $
 \item $2e^{3t}$
 \item $3e^{t/2}$
 \end{enumerate}
-\item In the direction field of $y' = t - y\mathclose{\text{,}}$ the segment at the point $(2, -1)$ has slope
+\item In the direction field of $y' = t - y\mathclose{\text{,}}$ the segment at the point $(2,\allowbreak -1)$ has slope
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $1$
 \item $-3$
@@ -1168,7 +1168,7 @@ An RC circuit with $R = 1$ ohm and $C = 1$ farad, so that its time constant is $
 \textbf{(b)} Differentiate: $y' = -2Ce^{-2t}\mathclose{\text{.}}$ The right side is $6 - 2y = 6 - 2\big(3 + Ce^{-2t}\big) = -2Ce^{-2t}\mathclose{\text{.}}$ The two sides agree for every $t\mathclose{\text{,}}$ so every function of the family is a solution. Then $y(0) = 3 + C = 1$ gives $C = -2\mathclose{\text{:}}$
 
 \[
-y = 3 - 2e^{-2t}.
+\fitmath{y = 3 - 2e^{-2t}.}
 \]
 
 \textbf{(c)} $C = 0$ gives the constant solution $y = 3\mathclose{\text{,}}$ the equilibrium: $6 - 2 \cdot 3 = 0\mathclose{\text{.}}$ For every other $C\mathclose{\text{,}}$ $Ce^{-2t} \to 0\mathclose{\text{,}}$ so every solution approaches 3: the equilibrium is stable, as Theorem 13.2 confirms, since $f(y) = 6 - 2y$ has $f'(3) = -2 < 0\mathclose{\text{.}}$
@@ -1187,7 +1187,7 @@ y = 3 - 2e^{-2t}.
 
 \solutionhead{Exercise 13.3\enspace\textperiodcentered\enspace Euler’s method by hand}\hfill\hyperref[m13:ex-13-3]{\small\textit{back to the exercise}}\label{sol-m13:ex-13-3}
 
-\textbf{(a)} Here $F(t, y) = y + t\mathclose{\text{,}}$ and four steps of 0.25 reach $t = 1\mathclose{\text{.}}$ Each step adds 0.25 times the slope: $y_{n+1} = y_n + 0.25\,(y_n + t_n)\mathclose{\text{.}}$
+\textbf{(a)} Here $F(t,\allowbreak y) = y + t\mathclose{\text{,}}$ and four steps of 0.25 reach $t = 1\mathclose{\text{.}}$ Each step adds 0.25 times the slope: $y_{n+1} = y_n + 0.25\,(y_n + t_n)\mathclose{\text{.}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -1216,7 +1216,7 @@ So $y(1) \approx 2.8828\mathclose{\text{.}}$
 \textbf{(a)} The solution cannot touch the equilibrium $y = 0$ (by Theorem 13.1, since $F = 3t^2y$ and $F_y = 3t^2$ are continuous), so it stays positive and you may divide by $y\mathclose{\text{.}}$ Separate and integrate:
 
 \[
-\begin{aligned} \int\frac{dy}{y} &= \int 3t^2\,dt, \\ \ln y &= t^3 + C, \\ y &= e^{C}e^{t^3}. \end{aligned}
+\fitmath{\begin{aligned} \int\frac{dy}{y} &= \int 3t^2\,dt, \\ \ln y &= t^3 + C, \\ y &= e^{C}e^{t^3}. \end{aligned}}
 \]
 
 $y(0) = e^C = 5\mathclose{\text{,}}$ so $y = 5e^{t^3}\mathclose{\text{.}}$ Check: $y' = 5e^{t^3} \cdot 3t^2 = 3t^2y\mathclose{\text{.}}$
@@ -1224,7 +1224,7 @@ $y(0) = e^C = 5\mathclose{\text{,}}$ so $y = 5e^{t^3}\mathclose{\text{.}}$ Check
 \textbf{(b)} Multiply by $y$ and integrate: $\displaystyle\int y\,dy = \int t\,dt\mathclose{\text{,}}$ so $\tfrac12y^2 = \tfrac12t^2 + C\mathclose{\text{,}}$ that is, $y^2 = t^2 + 2C\mathclose{\text{.}}$ At $t = 0\mathclose{\text{:}}$ $4 = 2C\mathclose{\text{,}}$ so
 
 \[
-y^2 = t^2 + 4.
+\fitmath{y^2 = t^2 + 4.}
 \]
 
 So $y = \sqrt{t^2 + 4}$ or $y = -\sqrt{t^2 + 4}\mathclose{\text{.}}$ Only the second has $y(0) = -2\mathclose{\text{,}}$ and since $t^2 + 4$ is never 0, the solution cannot switch from one branch to the other: $y = -\sqrt{t^2 + 4}$ for every $t\mathclose{\text{.}}$ The common wrong answer, $\sqrt{t^2 + 4}\mathclose{\text{,}}$ has $y(0) = 2\mathclose{\text{.}}$ Check: $y' = -\dfrac{t}{\sqrt{t^2 + 4}} = \dfrac{t}{y}\mathclose{\text{.}}$
@@ -1234,13 +1234,13 @@ So $y = \sqrt{t^2 + 4}$ or $y = -\sqrt{t^2 + 4}\mathclose{\text{.}}$ Only the se
 Newton’s law covers warming too: when $T < T_s\mathclose{\text{,}}$ $T' = -k(T - T_s) > 0\mathclose{\text{.}}$ By Section 13.5, $T(t) = 22 + (5 - 22)e^{-kt} = 22 - 17e^{-kt}\mathclose{\text{,}}$ with $t$ in minutes and $k$ per minute. At $t = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} 12 &= 22 - 17e^{-k}, \\ e^{-k} &= \frac{10}{17}, \\ k &= \ln 1.7 \approx 0.531. \end{aligned}
+\fitmath{\begin{aligned} 12 &= 22 - 17e^{-k}, \\ e^{-k} &= \frac{10}{17}, \\ k &= \ln 1.7 \approx 0.531. \end{aligned}}
 \]
 
 For 21 °C: $22 - 17e^{-kt} = 21$ gives $e^{-kt} = \tfrac{1}{17}\mathclose{\text{,}}$ so $t = \dfrac{\ln 17}{k}\mathclose{\text{,}}$ that is,
 
 \[
-t = \frac{\ln 17}{\ln 1.7} \approx 5.34 \text{ minutes}.
+\fitmath{t = \frac{\ln 17}{\ln 1.7} \approx 5.34 \text{ minutes}.}
 \]
 
 \solutionhead{Exercise 13.6\enspace\textperiodcentered\enspace The tank and the falling body}\hfill\hyperref[m13:ex-13-6]{\small\textit{back to the exercise}}\label{sol-m13:ex-13-6}
@@ -1250,7 +1250,7 @@ Both equations have the form $y' = -k(y - A)$ of the key idea in Section 13.5, w
 \textbf{(a)} $y' = -0.03(y - 20)\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} y &= 20 + (5 - 20)e^{-0.03t} \\ &= 20 - 15e^{-0.03t}. \end{aligned}
+\fitmath{\begin{aligned} y &= 20 + (5 - 20)e^{-0.03t} \\ &= 20 - 15e^{-0.03t}. \end{aligned}}
 \]
 
 The tank holds 15 kg when $15e^{-0.03t} = 5\mathclose{\text{,}}$ that is, $e^{-0.03t} = \tfrac13\mathclose{\text{,}}$ at $t = \dfrac{\ln 3}{0.03} \approx 36.6$ minutes.
@@ -1258,7 +1258,7 @@ The tank holds 15 kg when $15e^{-0.03t} = 5\mathclose{\text{,}}$ that is, $e^{-0
 \textbf{(b)} $v' = -0.2(v - 49)\mathclose{\text{,}}$ so $v = 49 + (0 - 49)e^{-0.2t} = 49\big(1 - e^{-0.2t}\big)\mathclose{\text{.}}$ It reaches 95\% of 49 m/s when $1 - e^{-0.2t} = 0.95\mathclose{\text{,}}$ that is, $e^{-0.2t} = 0.05\mathclose{\text{,}}$ at $t = \dfrac{\ln 20}{0.2}\mathclose{\text{:}}$
 
 \[
-t = 5\ln 20 \approx 15.0 \text{ seconds}.
+\fitmath{t = 5\ln 20 \approx 15.0 \text{ seconds}.}
 \]
 
 \solutionhead{Exercise 13.7\enspace\textperiodcentered\enspace An integrating factor}\hfill\hyperref[m13:ex-13-7]{\small\textit{back to the exercise}}\label{sol-m13:ex-13-7}
@@ -1266,16 +1266,16 @@ t = 5\ln 20 \approx 15.0 \text{ seconds}.
 For $t > 0$ you may divide by $t\mathclose{\text{,}}$ which gives the standard form
 
 \[
-y' + \frac{2}{t}\,y = 4t.
+\fitmath{y' + \frac{2}{t}\,y = 4t.}
 \]
 
-Here $p(t) = 2/t$ is continuous on $(0, \infty)\mathclose{\text{,}}$ with antiderivative $2\ln t\mathclose{\text{,}}$ so $\mu = e^{2\ln t} = t^2\mathclose{\text{.}}$ Multiply: $t^2y' + 2ty = 4t^3\mathclose{\text{,}}$ that is, $(t^2y)' = 4t^3\mathclose{\text{.}}$ Integrate: $t^2y = t^4 + C\mathclose{\text{,}}$ so
+Here $p(t) = 2/t$ is continuous on $(0,\allowbreak \infty)\mathclose{\text{,}}$ with antiderivative $2\ln t\mathclose{\text{,}}$ so $\mu = e^{2\ln t} = t^2\mathclose{\text{.}}$ Multiply: $t^2y' + 2ty = 4t^3\mathclose{\text{,}}$ that is, $(t^2y)' = 4t^3\mathclose{\text{.}}$ Integrate: $t^2y = t^4 + C\mathclose{\text{,}}$ so
 
 \[
-y = t^2 + \frac{C}{t^2}.
+\fitmath{y = t^2 + \frac{C}{t^2}.}
 \]
 
-$y(1) = 1 + C = 2$ gives $C = 1\mathclose{\text{:}}$ $y = t^2 + \dfrac{1}{t^2}$ for $t > 0\mathclose{\text{.}}$ By Theorem 13.5 it is the only solution with $y(1) = 2$ on $(0, \infty)\mathclose{\text{.}}$ As $t \to 0^+$ (a \hyperref[m02:one-sided]{one-sided limit}), $C/t^2$ is unbounded unless $C = 0$ (it tends to $\infty$ if $C > 0$ and to $-\infty$ if $C < 0\mathclose{\text{),}}$ so the only solution that stays finite is $y = t^2\mathclose{\text{;}}$ indeed it solves the original equation for every $t\mathclose{\text{,}}$ since $t \cdot 2t + 2t^2 = 4t^2\mathclose{\text{.}}$
+$y(1) = 1 + C = 2$ gives $C = 1\mathclose{\text{:}}$ $y = t^2 + \dfrac{1}{t^2}$ for $t > 0\mathclose{\text{.}}$ By Theorem 13.5 it is the only solution with $y(1) = 2$ on $(0,\allowbreak \infty)\mathclose{\text{.}}$ As $t \to 0^+$ (a \hyperref[m02:one-sided]{one-sided limit}), $C/t^2$ is unbounded unless $C = 0$ (it tends to $\infty$ if $C > 0$ and to $-\infty$ if $C < 0\mathclose{\text{),}}$ so the only solution that stays finite is $y = t^2\mathclose{\text{;}}$ indeed it solves the original equation for every $t\mathclose{\text{,}}$ since $t \cdot 2t + 2t^2 = 4t^2\mathclose{\text{.}}$
 
 \solutionhead{Exercise 13.8\enspace\textperiodcentered\enspace A rumour}\hfill\hyperref[m13:ex-13-8]{\small\textit{back to the exercise}}\label{sol-m13:ex-13-8}
 
@@ -1284,13 +1284,13 @@ $y(1) = 1 + C = 2$ gives $C = 1\mathclose{\text{:}}$ $y = t^2 + \dfrac{1}{t^2}$ 
 \textbf{(b)} With $y_0 = 100\mathclose{\text{,}}$ $\dfrac{K - y_0}{y_0} = 9\mathclose{\text{,}}$ so $y = \dfrac{1000}{1 + 9e^{-rt}}\mathclose{\text{.}}$ Then $y(1) = 200$ means $1 + 9e^{-r} = 5\mathclose{\text{,}}$ so $e^{-r} = \tfrac49$ and
 
 \[
-r = \ln\frac94 \approx 0.811 \text{ per day}.
+\fitmath{r = \ln\frac94 \approx 0.811 \text{ per day}.}
 \]
 
 \textbf{(c)} $y = 900$ means $1 + 9e^{-rt} = \tfrac{10}{9}\mathclose{\text{,}}$ so $e^{-rt} = \tfrac{1}{81}$ and
 
 \[
-\begin{aligned} t &= \frac{\ln 81}{r} = \frac{\ln 81}{\ln(9/4)} \\ &= \frac{2\ln 3}{\ln 1.5} \approx 5.42 \text{ days}. \end{aligned}
+\fitmath{\begin{aligned} t &= \frac{\ln 81}{r} = \frac{\ln 81}{\ln(9/4)} \\ &= \frac{2\ln 3}{\ln 1.5} \approx 5.42 \text{ days}. \end{aligned}}
 \]
 
 This is exactly twice the time $\dfrac{\ln 9}{r} \approx 2.71$ days at which half the students have heard it: the logistic curve climbs from 100 to 500 as fast as from 500 to 900.
@@ -1300,19 +1300,19 @@ This is exactly twice the time $\dfrac{\ln 9}{r} \approx 2.71$ days at which hal
 \textbf{(a)} $r^2 - r - 6 = (r - 3)(r + 2) = 0$ gives $r = 3$ and $r = -2\mathclose{\text{,}}$ so $y = C_1e^{3t} + C_2e^{-2t}\mathclose{\text{.}}$ The conditions: $C_1 + C_2 = 1$ and $3C_1 - 2C_2 = 8\mathclose{\text{.}}$ Adding twice the first to the second gives $5C_1 = 10\mathclose{\text{,}}$ so $C_1 = 2$ and $C_2 = -1\mathclose{\text{:}}$
 
 \[
-y = 2e^{3t} - e^{-2t}.
+\fitmath{y = 2e^{3t} - e^{-2t}.}
 \]
 
 \textbf{(b)} $r^2 + 6r + 9 = (r + 3)^2 = 0$ has the single root $r = -3\mathclose{\text{,}}$ so $y = (C_1 + C_2t)e^{-3t}\mathclose{\text{.}}$ $y(0) = C_1 = 2\mathclose{\text{;}}$ $y' = \big(C_2 - 3C_1 - 3C_2t\big)e^{-3t}\mathclose{\text{,}}$ so $y'(0) = C_2 - 3C_1 = -1$ and $C_2 = 5\mathclose{\text{:}}$
 
 \[
-y = (2 + 5t)\,e^{-3t}.
+\fitmath{y = (2 + 5t)\,e^{-3t}.}
 \]
 
 \textbf{(c)} $r^2 + 4r + 13 = 0$ has discriminant $16 - 52 = -36 < 0\mathclose{\text{,}}$ so $\alpha = -\tfrac42 = -2$ and $\beta = \tfrac{\sqrt{36}}{2} = 3\mathclose{\text{:}}$ $y = e^{-2t}\big(C_1\cos 3t + C_2\sin 3t\big)\mathclose{\text{.}}$ $y(0) = C_1 = 0\mathclose{\text{,}}$ so $y = C_2e^{-2t}\sin 3t\mathclose{\text{,}}$ with $y' = C_2e^{-2t}\big(3\cos 3t - 2\sin 3t\big)\mathclose{\text{;}}$ $y'(0) = 3C_2 = 6$ gives $C_2 = 2\mathclose{\text{:}}$
 
 \[
-y = 2e^{-2t}\sin 3t.
+\fitmath{y = 2e^{-2t}\sin 3t.}
 \]
 
 \solutionhead{Exercise 13.10\enspace\textperiodcentered\enspace Euler’s method, exactly}\hfill\hyperref[m13:ex-13-10]{\small\textit{back to the exercise}}\label{sol-m13:ex-13-10}
@@ -1320,7 +1320,7 @@ y = 2e^{-2t}\sin 3t.
 \textbf{(a)} For $n = 0\mathclose{\text{:}}$ $t_0 - 1 + 2(1 - h)^0 = 0 - 1 + 2 = 1 = y_0\mathclose{\text{.}}$ Now suppose that $y_n = t_n - 1 + 2(1 - h)^n$ for some $n\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} y_{n+1} &= y_n + h(t_n - y_n) \\ &= (1 - h)y_n + ht_n \\ &= (1 - h)(t_n - 1) + ht_n \\ &\qquad + 2(1 - h)^{n+1} \\ &= t_n - 1 + h + 2(1 - h)^{n+1} \\ &= t_{n+1} - 1 + 2(1 - h)^{n+1}, \end{aligned}
+\fitmath{\begin{aligned} y_{n+1} &= y_n + h(t_n - y_n) \\ &= (1 - h)y_n + ht_n \\ &= (1 - h)(t_n - 1) + ht_n \\ &\qquad + 2(1 - h)^{n+1} \\ &= t_n - 1 + h + 2(1 - h)^{n+1} \\ &= t_{n+1} - 1 + 2(1 - h)^{n+1}, \end{aligned}}
 \]
 
 where the third step substitutes the formula for $y_n$ and multiplies out, the fourth expands $(1 - h)(t_n - 1) + ht_n = t_n - 1 - ht_n + h + ht_n = t_n - 1 + h\mathclose{\text{,}}$ and the last uses $t_{n+1} = t_n + h\mathclose{\text{.}}$ So the formula holds for $n + 1\mathclose{\text{,}}$ and by induction for every $n\mathclose{\text{.}}$
@@ -1338,19 +1338,19 @@ For the comparison, the exact solution of Example 13.1 gives $y(t_n) = t_n - 1 +
 \textbf{(b)} Write $v' = \dfrac{2401 - v^2}{245}\mathclose{\text{.}}$ The solution starts at 0, below the equilibrium 49, so $0 \le v < 49$ for $t \ge 0$ (it rises, since $v' > 0$ there, and cannot cross the equilibrium), and you may separate:
 
 \[
-\int\frac{dv}{2401 - v^2} = \int\frac{dt}{245}.
+\fitmath{\int\frac{dv}{2401 - v^2} = \int\frac{dt}{245}.}
 \]
 
 By partial fractions, $\dfrac{1}{2401 - v^2} = \dfrac{1}{(49 - v)(49 + v)} = \dfrac{1}{98}\Big(\dfrac{1}{49 - v} + \dfrac{1}{49 + v}\Big)\mathclose{\text{,}}$ so the left side is
 
 \[
-\begin{aligned} &\frac{1}{98}\Big(-\ln(49 - v) + \ln(49 + v)\Big) \\ &\quad= \frac{1}{98}\ln\frac{49 + v}{49 - v}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{1}{98}\Big(-\ln(49 - v) + \ln(49 + v)\Big) \\ &\quad= \frac{1}{98}\ln\frac{49 + v}{49 - v}. \end{aligned}}
 \]
 
 At $t = 0\mathclose{\text{,}}$ $v = 0$ and both sides are 0, so the constant is 0, and $\ln\dfrac{49 + v}{49 - v} = \dfrac{98t}{245} = \dfrac{2t}{5}\mathclose{\text{.}}$ Hence $\dfrac{49 + v}{49 - v} = e^{2t/5}\mathclose{\text{,}}$ so $49 + v = e^{2t/5}(49 - v)\mathclose{\text{,}}$ $v\big(1 + e^{2t/5}\big) = 49\big(e^{2t/5} - 1\big)\mathclose{\text{,}}$ and, multiplying the top and the bottom by $e^{-t/5}\mathclose{\text{,}}$
 
 \[
-\begin{aligned} v &= 49\,\frac{e^{2t/5} - 1}{e^{2t/5} + 1} \\ &= 49\,\frac{e^{t/5} - e^{-t/5}}{e^{t/5} + e^{-t/5}} \\ &= 49\tanh\frac{t}{5}, \end{aligned}
+\fitmath{\begin{aligned} v &= 49\,\frac{e^{2t/5} - 1}{e^{2t/5} + 1} \\ &= 49\,\frac{e^{t/5} - e^{-t/5}}{e^{t/5} + e^{-t/5}} \\ &= 49\tanh\frac{t}{5}, \end{aligned}}
 \]
 
 since $\tanh x = \dfrac{\sinh x}{\cosh x} = \dfrac{e^x - e^{-x}}{e^x + e^{-x}}$ (Module 6).
@@ -1358,7 +1358,7 @@ since $\tanh x = \dfrac{\sinh x}{\cosh x} = \dfrac{e^x - e^{-x}}{e^x + e^{-x}}$ 
 \textbf{(c)} $\tanh\dfrac t5 = 0.95$ means $\dfrac{e^{2t/5} - 1}{e^{2t/5} + 1} = 0.95\mathclose{\text{,}}$ so $e^{2t/5} = \dfrac{1.95}{0.05} = 39$ and
 
 \[
-t = \frac52\ln 39 \approx 9.16 \text{ seconds},
+\fitmath{t = \frac52\ln 39 \approx 9.16 \text{ seconds},}
 \]
 
 against 15.0 seconds in Exercise 13.6. For $0 < v < 49\mathclose{\text{,}}$ $\dfrac{v^2}{245} < \dfrac{49v}{245} = 0.2v\mathclose{\text{:}}$ at every speed below the terminal velocity the quadratic resistance is the weaker of the two, so this body speeds up faster.
@@ -1368,19 +1368,19 @@ against 15.0 seconds in Exercise 13.6. For $0 < v < 49\mathclose{\text{,}}$ $\df
 \textbf{(a)} The equation is in standard form with $p = 1\mathclose{\text{,}}$ so $\mu = e^t$ and $(e^tq)' = e^t\sin t\mathclose{\text{.}}$ Integrate by parts twice (Module 11). Let $J = \int e^t\sin t\,dt\mathclose{\text{.}}$ With $u = \sin t$ and $dv = e^t\,dt\mathclose{\text{,}}$ $J = e^t\sin t - \int e^t\cos t\,dt\mathclose{\text{;}}$ and with $u = \cos t\mathclose{\text{,}}$ $\int e^t\cos t\,dt = e^t\cos t + \int e^t\sin t\,dt = e^t\cos t + J\mathclose{\text{.}}$ So $J = e^t\sin t - e^t\cos t - J\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} &\int e^t\sin t\,dt \\ &\quad= \frac{e^t(\sin t - \cos t)}{2} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int e^t\sin t\,dt \\ &\quad= \frac{e^t(\sin t - \cos t)}{2} + C. \end{aligned}}
 \]
 
 Then $e^tq = \tfrac12 e^t(\sin t - \cos t) + C\mathclose{\text{,}}$ so $q = \tfrac12(\sin t - \cos t) + Ce^{-t}\mathclose{\text{,}}$ and $q(0) = -\tfrac12 + C = 0$ gives $C = \tfrac12\mathclose{\text{:}}$
 
 \[
-q(t) = \frac{\sin t - \cos t + e^{-t}}{2}.
+\fitmath{q(t) = \frac{\sin t - \cos t + e^{-t}}{2}.}
 \]
 
 \textbf{(b)} After a few seconds $e^{-t}$ is negligible, and $q \approx \tfrac12(\sin t - \cos t)\mathclose{\text{.}}$ By the addition formula of \hyperref[m01:trig]{Section 1.4}, $\sin\big(t - \tfrac\pi4\big) = \sin t\cos\tfrac\pi4 - \cos t\sin\tfrac\pi4\mathclose{\text{,}}$ and $\cos\tfrac\pi4 = \sin\tfrac\pi4 = \tfrac{1}{\sqrt2}\mathclose{\text{,}}$ so
 
 \[
-\sin\Big(t - \frac\pi4\Big) = \frac{\sin t - \cos t}{\sqrt2},
+\fitmath{\sin\Big(t - \frac\pi4\Big) = \frac{\sin t - \cos t}{\sqrt2},}
 \]
 
 so $\tfrac12(\sin t - \cos t) = \tfrac{1}{\sqrt2}\sin\big(t - \tfrac\pi4\big)\mathclose{\text{.}}$ The input has amplitude 1; the response has amplitude $\tfrac{1}{\sqrt2} \approx 0.707$ and lags an eighth of a period behind. With the input $\sin\omega t$ the same steps give the amplitude $1/\sqrt{1 + \omega^2}\mathclose{\text{:}}$ the faster the input oscillates, the smaller the response. That is what a low-pass filter does.
@@ -1391,7 +1391,7 @@ so $\tfrac12(\sin t - \cos t) = \tfrac{1}{\sqrt2}\sin\big(t - \tfrac\pi4\big)\ma
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(B)} The order is the order of the highest derivative in the equation, here $y''\mathclose{\text{,}}$ so it is 2. The exponent in $(y')^3$ is a power of the first derivative, not a third derivative: 3 and 6 mix up powers and orders, and 1 overlooks $y''\mathclose{\text{.}}$
 \item \textbf{(A)} By Theorem 13.4 the solutions of $y' = 2y$ are $y(0)e^{2t}\mathclose{\text{,}}$ here $3e^{2t}\mathclose{\text{.}}$ $e^{2t} + 2$ has the right value at 0, but its derivative $2e^{2t}$ is not $2y = 2e^{2t} + 4\mathclose{\text{.}}$ $2e^{3t}$ swaps the two constants, and $3e^{t/2}$ grows at the rate $\tfrac12y\mathclose{\text{.}}$
-\item \textbf{(D)} The slope at $(t, y)$ is $t - y = 2 - (-1) = 3\mathclose{\text{.}}$ The answer 1 adds $t$ and $y$ instead; $-3$ computes $y - t\mathclose{\text{;}}$ $-\tfrac12$ is the slope of the line from the origin to the point, which has nothing to do with the field.
+\item \textbf{(D)} The slope at $(t,\allowbreak y)$ is $t - y = 2 - (-1) = 3\mathclose{\text{.}}$ The answer 1 adds $t$ and $y$ instead; $-3$ computes $y - t\mathclose{\text{;}}$ $-\tfrac12$ is the slope of the line from the origin to the point, which has nothing to do with the field.
 \item \textbf{(C)} $f(y) = y(2 - y)$ is 0 at $y = 0$ and $y = 2\mathclose{\text{,}}$ and $f'(y) = 2 - 2y$ gives $f'(0) = 2 > 0$ (unstable) and $f'(2) = -2 < 0$ (stable): between 0 and 2, $f > 0\mathclose{\text{,}}$ so solutions rise away from 0 towards 2. The constant solution $y = 0$ is an equilibrium too, so “2 only” misses it.
 \item \textbf{(B)} Each step multiplies by $1 + h = 1.5\mathclose{\text{,}}$ and two steps reach $t = 1\mathclose{\text{:}}$ $1.5^2 = 2.25\mathclose{\text{.}}$ 1.5 is the value after one step, at $t = 0.5\mathclose{\text{;}}$ 2 is what one step with $h = 1$ gives, or two steps that keep the starting slope 1; 2.718 is the exact value $e\mathclose{\text{,}}$ which no finite number of Euler steps reaches.
 \item \textbf{(D)} Euler’s method has order 1: its error is about a constant times $h\mathclose{\text{,}}$ so halving $h$ roughly halves the error. 0.01 would be the behaviour of a method of order 2, and 0.0025 of one of order 4, such as RK4. The error does not stay at 0.04: shorter steps follow the solution more closely.

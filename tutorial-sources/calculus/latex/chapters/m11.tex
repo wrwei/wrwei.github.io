@@ -25,13 +25,13 @@ Module 10 turned the chain rule round and got the substitution rule. This sectio
 Start from the \hyperref[m05:product]{product rule} of Module 5, $(fg)' = f'g + fg'\mathclose{\text{.}}$ Read backwards, it says that $fg$ is an antiderivative of $f'g + fg'\mathclose{\text{.}}$ So if you can integrate one of the two terms, you can integrate the other. Try it on $x\cos x\mathclose{\text{,}}$ with $f(x) = x$ and $g(x) = \sin x\mathclose{\text{,}}$ so that $fg' = x\cos x$ is the integrand and $f'g = \sin x$ is easy:
 
 \[
-\frac{d}{dx}(x\sin x) = \sin x + x\cos x.
+\fitmath{\frac{d}{dx}(x\sin x) = \sin x + x\cos x.}
 \]
 
 So $x\cos x = (x\sin x)' - \sin x\mathclose{\text{,}}$ and an antiderivative of the right side is $x\sin x - (-\cos x)\mathclose{\text{:}}$
 
 \[
-\int x\cos x\,dx = x\sin x + \cos x + C.
+\fitmath{\int x\cos x\,dx = x\sin x + \cos x + C.}
 \]
 
 Check: $\dfrac{d}{dx}(x\sin x + \cos x) = \sin x + x\cos x - \sin x = x\cos x\mathclose{\text{.}}$
@@ -40,7 +40,7 @@ Check: $\dfrac{d}{dx}(x\sin x + \cos x) = \sin x + x\cos x - \sin x = x\cos x\ma
 Let $f$ and $g$ have continuous derivatives on an interval $I\mathclose{\text{.}}$ Then, on $I\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int f(x)\,g'(x)\,dx \\ &\quad= f(x)\,g(x) - \int f'(x)\,g(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int f(x)\,g'(x)\,dx \\ &\quad= f(x)\,g(x) - \int f'(x)\,g(x)\,dx. \end{aligned}}
 \]
 
 That is: if $G$ is an antiderivative of $f'g$ on $I\mathclose{\text{,}}$ then $fg - G$ is an antiderivative of $fg'\mathclose{\text{.}}$
@@ -50,7 +50,7 @@ That is: if $G$ is an antiderivative of $f'g$ on $I\mathclose{\text{,}}$ then $f
 The function $f'g$ is continuous on $I\mathclose{\text{,}}$ so it has an antiderivative $G$ there, by Part 1 of the Fundamental Theorem (\hyperref[m10:ftc1]{Section 10.4}). By the product rule,
 
 \[
-(fg - G)' = f'g + fg' - f'g = fg'
+\fitmath{(fg - G)' = f'g + fg' - f'g = fg'}
 \]
 
 on $I\mathclose{\text{.}}$ So $fg - G$ is an antiderivative of $fg'\mathclose{\text{.}}$
@@ -59,7 +59,7 @@ on $I\mathclose{\text{.}}$ So $fg - G$ is an antiderivative of $fg'\mathclose{\t
 In Leibniz’s notation, put $u = f(x)$ and $v = g(x)\mathclose{\text{,}}$ so that $du = f'(x)\,dx$ and $dv = g'(x)\,dx$ are their \hyperref[m07:differentials]{differentials}. The formula becomes
 
 \[
-\int u\,dv = uv - \int v\,du,
+\fitmath{\int u\,dv = uv - \int v\,du,}
 \]
 
 read “the integral of u d v is u v minus the integral of v d u”. To use it, split the integrand into two factors: $u\mathclose{\text{,}}$ which you will differentiate, and $dv\mathclose{\text{,}}$ which includes $dx$ and which you must be able to integrate. The formula trades $\int u\,dv$ for $\int v\,du\mathclose{\text{,}}$ and it helps when the new integral is simpler than the old.
@@ -70,7 +70,7 @@ Find (a) $\displaystyle\int xe^{-x}\,dx\mathclose{\text{,}}$ (b) $\displaystyle\
 \textbf{(a)} Let $u = x$ and $dv = e^{-x}\,dx\mathclose{\text{.}}$ Then $du = dx$ and $v = -e^{-x}\mathclose{\text{;}}$ any antiderivative of $e^{-x}$ will do, so take the simplest. So
 
 \[
-\begin{aligned} &\int xe^{-x}\,dx \\ &\quad= x\big(-e^{-x}\big) - \int \big(-e^{-x}\big)\,dx \\ &\quad= -xe^{-x} + \int e^{-x}\,dx \\ &\quad= -xe^{-x} - e^{-x} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int xe^{-x}\,dx \\ &\quad= x\big(-e^{-x}\big) - \int \big(-e^{-x}\big)\,dx \\ &\quad= -xe^{-x} + \int e^{-x}\,dx \\ &\quad= -xe^{-x} - e^{-x} + C. \end{aligned}}
 \]
 
 Check: $\dfrac{d}{dx}\big(-xe^{-x} - e^{-x}\big) = -e^{-x} + xe^{-x} + e^{-x} = xe^{-x}\mathclose{\text{.}}$
@@ -78,13 +78,13 @@ Check: $\dfrac{d}{dx}\big(-xe^{-x} - e^{-x}\big) = -e^{-x} + xe^{-x} + e^{-x} = 
 \textbf{(b)} There seems to be only one factor, but $\ln x\,dx$ is $u\,dv$ with $u = \ln x$ and $dv = dx\mathclose{\text{.}}$ Then $du = \dfrac{dx}{x}$ and $v = x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \int \ln x\,dx &= x\ln x - \int x\cdot\frac1x\,dx \\ &= x\ln x - x + C. \end{aligned}
+\fitmath{\begin{aligned} \int \ln x\,dx &= x\ln x - \int x\cdot\frac1x\,dx \\ &= x\ln x - x + C. \end{aligned}}
 \]
 
 \textbf{(c)} The same trick: $u = \arctan x$ and $dv = dx\mathclose{\text{,}}$ so $du = \dfrac{dx}{1 + x^2}$ and $v = x\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} &\int \arctan x\,dx \\ &\quad= x\arctan x - \int \frac{x}{1 + x^2}\,dx \\ &\quad= x\arctan x - \tfrac12\ln\big(1 + x^2\big) + C, \end{aligned}
+\fitmath{\begin{aligned} &\int \arctan x\,dx \\ &\quad= x\arctan x - \int \frac{x}{1 + x^2}\,dx \\ &\quad= x\arctan x - \tfrac12\ln\big(1 + x^2\big) + C, \end{aligned}}
 \]
 
 the last integral by the substitution $w = 1 + x^2\mathclose{\text{,}}$ $dw = 2x\,dx$ (Module 10), with no absolute value bars because $1 + x^2 > 0\mathclose{\text{.}}$
@@ -95,7 +95,7 @@ the last integral by the substitution $w = 1 + x^2\mathclose{\text{,}}$ $dw = 2x
 The choice matters. In $\int x\cos x\,dx\mathclose{\text{,}}$ take the opposite roles, $u = \cos x$ and $dv = x\,dx\mathclose{\text{.}}$ Then $du = -\sin x\,dx$ and $v = \tfrac12x^2\mathclose{\text{,}}$ and
 
 \[
-\int x\cos x\,dx = \tfrac12x^2\cos x + \tfrac12\int x^2\sin x\,dx.
+\fitmath{\int x\cos x\,dx = \tfrac12x^2\cos x + \tfrac12\int x^2\sin x\,dx.}
 \]
 
 That is true, but the new integral is harder than the old one: the power of $x$ went up instead of down. Integration by parts pays off when differentiating $u$ makes it simpler, and integrating $dv$ does not make it much worse.
@@ -122,13 +122,13 @@ Find $\displaystyle\int x^3e^{x^2}\,dx\mathclose{\text{.}}$
 LIATE suggests $u = x^3$ and $dv = e^{x^2}\,dx\mathclose{\text{.}}$ But then $v$ would be an antiderivative of $e^{x^2}\mathclose{\text{,}}$ and no formula built from the functions of Module 1’s catalogue is one (Section 11.6). Split the integrand differently. The factor $e^{x^2}$ can be integrated only together with a factor $x\mathclose{\text{,}}$ by the substitution $w = x^2\mathclose{\text{,}}$ $dw = 2x\,dx\mathclose{\text{:}}$ $\int xe^{x^2}\,dx = \tfrac12e^{x^2} + C\mathclose{\text{.}}$ So take
 
 \[
-\begin{aligned} u &= x^2, & dv &= xe^{x^2}\,dx, \\ du &= 2x\,dx, & v &= \tfrac12e^{x^2}. \end{aligned}
+\fitmath{\begin{aligned} u &= x^2, & dv &= xe^{x^2}\,dx, \\ du &= 2x\,dx, & v &= \tfrac12e^{x^2}. \end{aligned}}
 \]
 
 Then
 
 \[
-\begin{aligned} \int x^3e^{x^2}\,dx &= \tfrac12x^2e^{x^2} - \int \tfrac12e^{x^2}\cdot 2x\,dx \\ &= \tfrac12x^2e^{x^2} - \tfrac12e^{x^2} + C \\ &= \tfrac12\big(x^2 - 1\big)e^{x^2} + C, \end{aligned}
+\fitmath{\begin{aligned} \int x^3e^{x^2}\,dx &= \tfrac12x^2e^{x^2} - \int \tfrac12e^{x^2}\cdot 2x\,dx \\ &= \tfrac12x^2e^{x^2} - \tfrac12e^{x^2} + C \\ &= \tfrac12\big(x^2 - 1\big)e^{x^2} + C, \end{aligned}}
 \]
 
 the middle integral by the same substitution. Check: $\dfrac{d}{dx}\Big(\tfrac12\big(x^2 - 1\big)e^{x^2}\Big) = xe^{x^2} + \tfrac12\big(x^2 - 1\big)2xe^{x^2} = x^3e^{x^2}\mathclose{\text{.}}$
@@ -148,19 +148,19 @@ Find $\displaystyle\int x^2\sin x\,dx\mathclose{\text{.}}$
 By LIATE, $u = x^2$ and $dv = \sin x\,dx\mathclose{\text{,}}$ so $du = 2x\,dx$ and $v = -\cos x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int x^2\sin x\,dx \\ &\quad= -x^2\cos x + \int 2x\cos x\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int x^2\sin x\,dx \\ &\quad= -x^2\cos x + \int 2x\cos x\,dx. \end{aligned}}
 \]
 
 The new integrand is again a product, with a lower power of $x\mathclose{\text{.}}$ It is twice the integral found at the start of this section (by parts with $u = x$ and $dv = \cos x\,dx\mathclose{\text{),}}$ that is, $2(x\sin x + \cos x) + C\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\int x^2\sin x\,dx \\ &\quad= -x^2\cos x + 2x\sin x \\ &\qquad + 2\cos x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int x^2\sin x\,dx \\ &\quad= -x^2\cos x + 2x\sin x \\ &\qquad + 2\cos x + C. \end{aligned}}
 \]
 
 Each round lowers the power of $x$ by one, so $x^n$ needs $n$ rounds.
 \end{examplebox}
 
-When $u$ is a polynomial, the rounds follow a pattern that a table organises: the \textbf{tabular method}. Write $u$ and its successive derivatives in one column, down to 0, and the function in $dv$ and its successive antiderivatives in the other. Multiply each entry of the left column by the entry one row lower in the right column, give the products the signs $+, -, +, -, \dots$ in turn, and add them up.
+When $u$ is a polynomial, the rounds follow a pattern that a table organises: the \textbf{tabular method}. Write $u$ and its successive derivatives in one column, down to 0, and the function in $dv$ and its successive antiderivatives in the other. Multiply each entry of the left column by the entry one row lower in the right column, give the products the signs $+,\allowbreak -,\allowbreak +,\allowbreak -,\allowbreak \dots$ in turn, and add them up.
 
 \begin{examplebox}{Example 11.4\enspace\textperiodcentered\enspace The tabular method}
 Find $\displaystyle\int x^3e^{2x}\,dx\mathclose{\text{.}}$
@@ -186,7 +186,7 @@ $-$ & $6$ & $\tfrac18e^{2x}$ \\
 Multiplying along the diagonals, with the signs of the first column,
 
 \[
-\begin{aligned} &\int x^3e^{2x}\,dx \\ &\quad= \tfrac12x^3e^{2x} - \tfrac34x^2e^{2x} \\ &\qquad + \tfrac34xe^{2x} - \tfrac38e^{2x} + C \\ &\quad= \tfrac18e^{2x}\big(4x^3 - 6x^2 + 6x - 3\big) + C. \end{aligned}
+\fitmath{\begin{aligned} &\int x^3e^{2x}\,dx \\ &\quad= \tfrac12x^3e^{2x} - \tfrac34x^2e^{2x} \\ &\qquad + \tfrac34xe^{2x} - \tfrac38e^{2x} + C \\ &\quad= \tfrac18e^{2x}\big(4x^3 - 6x^2 + 6x - 3\big) + C. \end{aligned}}
 \]
 
 Each diagonal is one round of parts. The first round gives $x^3\cdot\tfrac12e^{2x} - \int 3x^2\cdot\tfrac12e^{2x}\,dx\mathclose{\text{:}}$ the first product, minus the integral of the next row’s two entries. That integral is treated the same way, with every sign reversed, and so on. The process stops when the left column reaches 0, because then the leftover integral is 0.
@@ -197,21 +197,21 @@ Each diagonal is one round of parts. The first round gives $x^3\cdot\tfrac12e^{2
 For a definite integral, evaluate $uv$ between the limits.
 
 \begin{theorembox}{Theorem 11.2\enspace\textperiodcentered\enspace Integration by parts in definite integrals}
-If $f$ and $g$ have continuous derivatives on $[a, b]\mathclose{\text{,}}$ then
+If $f$ and $g$ have continuous derivatives on $[a,\allowbreak b]\mathclose{\text{,}}$ then
 
 \[
-\begin{aligned} &\int_a^b f(x)\,g'(x)\,dx \\ &\quad= \big[f(x)\,g(x)\big]_a^b - \int_a^b f'(x)\,g(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_a^b f(x)\,g'(x)\,dx \\ &\quad= \big[f(x)\,g(x)\big]_a^b - \int_a^b f'(x)\,g(x)\,dx. \end{aligned}}
 \]
 \end{theorembox}
 
 \begin{proof}
-The functions $fg'$ and $f'g$ are continuous on $[a, b]\mathclose{\text{,}}$ so both integrals exist. Let $G$ be an antiderivative of $f'g$ on $[a, b]\mathclose{\text{.}}$ By Theorem 11.1, $fg - G$ is an antiderivative of $fg'\mathclose{\text{,}}$ so by Part 2 of the Fundamental Theorem (\hyperref[m10:ftc2]{Section 10.5}) the left side is $\big[fg - G\big]_a^b = \big[fg\big]_a^b - \big[G\big]_a^b\mathclose{\text{,}}$ and $\big[G\big]_a^b = \int_a^b f'g\,dx\mathclose{\text{,}}$ by Part 2 again.
+The functions $fg'$ and $f'g$ are continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ so both integrals exist. Let $G$ be an antiderivative of $f'g$ on $[a,\allowbreak b]\mathclose{\text{.}}$ By Theorem 11.1, $fg - G$ is an antiderivative of $fg'\mathclose{\text{,}}$ so by Part 2 of the Fundamental Theorem (\hyperref[m10:ftc2]{Section 10.5}) the left side is $\big[fg - G\big]_a^b = \big[fg\big]_a^b - \big[G\big]_a^b\mathclose{\text{,}}$ and $\big[G\big]_a^b = \int_a^b f'g\,dx\mathclose{\text{,}}$ by Part 2 again.
 \end{proof}
 
-When $u = f(x)$ and $v = g(x)$ are never negative and both increase with $x\mathclose{\text{,}}$ the theorem has a picture (Figure 11.1). As $x$ runs from $a$ to $b\mathclose{\text{,}}$ the point $(u, v)$ traces a curve from $(u_1, v_1)$ to $(u_2, v_2)\mathclose{\text{,}}$ where $u_1 = f(a)\mathclose{\text{,}}$ $v_1 = g(a)\mathclose{\text{,}}$ $u_2 = f(b)$ and $v_2 = g(b)\mathclose{\text{.}}$ The integral $\int v\,du = \int_a^b g(x)f'(x)\,dx$ is the area between this curve and the \mbox{$u$-axis}, and $\int u\,dv = \int_a^b f(x)g'(x)\,dx$ is the area between the curve and the \mbox{$v$-axis}. Together the two regions fill the rectangle $u_2v_2$ except for the rectangle $u_1v_1\mathclose{\text{:}}$
+When $u = f(x)$ and $v = g(x)$ are never negative and both increase with $x\mathclose{\text{,}}$ the theorem has a picture (Figure 11.1). As $x$ runs from $a$ to $b\mathclose{\text{,}}$ the point $(u,\allowbreak v)$ traces a curve from $(u_1,\allowbreak v_1)$ to $(u_2,\allowbreak v_2)\mathclose{\text{,}}$ where $u_1 = f(a)\mathclose{\text{,}}$ $v_1 = g(a)\mathclose{\text{,}}$ $u_2 = f(b)$ and $v_2 = g(b)\mathclose{\text{.}}$ The integral $\int v\,du = \int_a^b g(x)f'(x)\,dx$ is the area between this curve and the \mbox{$u$-axis}, and $\int u\,dv = \int_a^b f(x)g'(x)\,dx$ is the area between the curve and the \mbox{$v$-axis}. Together the two regions fill the rectangle $u_2v_2$ except for the rectangle $u_1v_1\mathclose{\text{:}}$
 
 \[
-\int u\,dv + \int v\,du = u_2v_2 - u_1v_1 = \big[uv\big]_a^b,
+\fitmath{\int u\,dv + \int v\,du = u_2v_2 - u_1v_1 = \big[uv\big]_a^b,}
 \]
 
 which is Theorem 11.2.
@@ -219,7 +219,7 @@ which is Theorem 11.2.
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-11-1.pdf}
-\captionof{figure}{Integration by parts as areas. Left: the curve traced by $(u, v)$ from $(u_1, v_1)$ to $(u_2, v_2)\mathclose{\text{.}}$ The blue region, between the curve and the \mbox{$u$-axis}, has area $\int v\,du\mathclose{\text{;}}$ the orange region, between the curve and the \mbox{$v$-axis}, has area $\int u\,dv\mathclose{\text{.}}$ Together they make the large rectangle $u_2v_2$ minus the small rectangle $u_1v_1\mathclose{\text{.}}$ Right: the case $u = x\mathclose{\text{,}}$ $v = \ln x$ for $1 \le x \le e$ (Example 11.5(a)). The blue area $\int_1^e \ln x\,dx$ and the orange area $\int_0^1 e^v\,dv = e - 1$ add up to the rectangle $e \times 1\mathclose{\text{,}}$ so the blue area is 1.}\label{m11:fig-11-1}
+\captionof{figure}{Integration by parts as areas. Left: the curve traced by $(u,\allowbreak v)$ from $(u_1,\allowbreak v_1)$ to $(u_2,\allowbreak v_2)\mathclose{\text{.}}$ The blue region, between the curve and the \mbox{$u$-axis}, has area $\int v\,du\mathclose{\text{;}}$ the orange region, between the curve and the \mbox{$v$-axis}, has area $\int u\,dv\mathclose{\text{.}}$ Together they make the large rectangle $u_2v_2$ minus the small rectangle $u_1v_1\mathclose{\text{.}}$ Right: the case $u = x\mathclose{\text{,}}$ $v = \ln x$ for $1 \le x \le e$ (Example 11.5(a)). The blue area $\int_1^e \ln x\,dx$ and the orange area $\int_0^1 e^v\,dv = e - 1$ add up to the rectangle $e \times 1\mathclose{\text{,}}$ so the blue area is 1.}\label{m11:fig-11-1}
 \end{figurebox}
 
 \begin{examplebox}{Example 11.5\enspace\textperiodcentered\enspace Definite integrals by parts}
@@ -228,7 +228,7 @@ Evaluate (a) $\displaystyle\int_1^e \ln x\,dx$ and (b) $\displaystyle\int_0^\pi 
 \textbf{(a)} With $u = \ln x$ and $dv = dx\mathclose{\text{,}}$ as in Example 11.1(b),
 
 \[
-\begin{aligned} &\int_1^e \ln x\,dx \\ &\quad= \big[x\ln x\big]_1^e - \int_1^e x\cdot\frac1x\,dx \\ &\quad= (e\ln e - 1\cdot\ln 1) - (e - 1) \\ &\quad= e - (e - 1) = 1. \end{aligned}
+\fitmath{\begin{aligned} &\int_1^e \ln x\,dx \\ &\quad= \big[x\ln x\big]_1^e - \int_1^e x\cdot\frac1x\,dx \\ &\quad= (e\ln e - 1\cdot\ln 1) - (e - 1) \\ &\quad= e - (e - 1) = 1. \end{aligned}}
 \]
 
 Figure 11.1 (right) shows this area as the rectangle of area $e$ minus the region of area $e - 1$ to the left of the curve.
@@ -236,7 +236,7 @@ Figure 11.1 (right) shows this area as the rectangle of area $e$ minus the regio
 \textbf{(b)} With $u = x$ and $dv = \sin x\,dx\mathclose{\text{,}}$ so $du = dx$ and $v = -\cos x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int_0^\pi x\sin x\,dx \\ &\quad= \big[-x\cos x\big]_0^\pi + \int_0^\pi \cos x\,dx \\ &\quad= (-\pi\cos\pi + 0) + \big[\sin x\big]_0^\pi \\ &\quad= \pi + 0 = \pi. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^\pi x\sin x\,dx \\ &\quad= \big[-x\cos x\big]_0^\pi + \int_0^\pi \cos x\,dx \\ &\quad= (-\pi\cos\pi + 0) + \big[\sin x\big]_0^\pi \\ &\quad= \pi + 0 = \pi. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -250,25 +250,25 @@ Find $\displaystyle\int e^x\sin x\,dx\mathclose{\text{.}}$
 Call the integral $I\mathclose{\text{.}}$ Take $u = \sin x$ and $dv = e^x\,dx\mathclose{\text{,}}$ so $du = \cos x\,dx$ and $v = e^x\mathclose{\text{:}}$
 
 \[
-I = e^x\sin x - \int e^x\cos x\,dx.
+\fitmath{I = e^x\sin x - \int e^x\cos x\,dx.}
 \]
 
 The new integral is of the same kind. Integrate by parts again, with the factors in the same roles, $u = \cos x$ and $dv = e^x\,dx\mathclose{\text{,}}$ so $du = -\sin x\,dx\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int e^x\cos x\,dx \\ &\quad= e^x\cos x + \int e^x\sin x\,dx \\ &\quad= e^x\cos x + I. \end{aligned}
+\fitmath{\begin{aligned} &\int e^x\cos x\,dx \\ &\quad= e^x\cos x + \int e^x\sin x\,dx \\ &\quad= e^x\cos x + I. \end{aligned}}
 \]
 
 Put this into the first equation:
 
 \[
-I = e^x\sin x - e^x\cos x - I.
+\fitmath{I = e^x\sin x - e^x\cos x - I.}
 \]
 
 The unknown integral appears on both sides, so solve for it as in an equation: $2I = e^x(\sin x - \cos x)\mathclose{\text{,}}$ and
 
 \[
-\int e^x\sin x\,dx = \tfrac12e^x(\sin x - \cos x) + C.
+\fitmath{\int e^x\sin x\,dx = \tfrac12e^x(\sin x - \cos x) + C.}
 \]
 
 Each indefinite integral stands for a family of functions that differ by constants, so these equations hold up to constants; the $+\,C$ at the end collects them. Check: $\dfrac{d}{dx}\Big(\tfrac12e^x(\sin x - \cos x)\Big) = \tfrac12e^x(\sin x - \cos x) + \tfrac12e^x(\cos x + \sin x) = e^x\sin x\mathclose{\text{.}}$
@@ -286,7 +286,7 @@ Some integrals depend on a whole number $n\mathclose{\text{,}}$ such as $\int \s
 For every whole number $n \ge 2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \int \sin^n x\,dx &= -\frac{\sin^{n-1}x\cos x}{n} \\ &\quad + \frac{n - 1}{n}\int \sin^{n-2}x\,dx. \end{aligned}
+\fitmath{\begin{aligned} \int \sin^n x\,dx &= -\frac{\sin^{n-1}x\cos x}{n} \\ &\quad + \frac{n - 1}{n}\int \sin^{n-2}x\,dx. \end{aligned}}
 \]
 \end{theorembox}
 
@@ -294,13 +294,13 @@ For every whole number $n \ge 2\mathclose{\text{,}}$
 Write $\sin^n x = \sin^{n-1}x\cdot\sin x$ and integrate by parts with $u = \sin^{n-1}x$ and $dv = \sin x\,dx\mathclose{\text{.}}$ By the chain rule $du = (n - 1)\sin^{n-2}x\cos x\,dx\mathclose{\text{,}}$ and $v = -\cos x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int \sin^n x\,dx \\ &\quad= -\sin^{n-1}x\cos x \\ &\qquad + (n - 1)\int \sin^{n-2}x\cos^2 x\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int \sin^n x\,dx \\ &\quad= -\sin^{n-1}x\cos x \\ &\qquad + (n - 1)\int \sin^{n-2}x\cos^2 x\,dx. \end{aligned}}
 \]
 
 Replace $\cos^2 x$ by $1 - \sin^2 x$ and split the integral:
 
 \[
-\begin{aligned} &\int \sin^n x\,dx \\ &\quad= -\sin^{n-1}x\cos x \\ &\qquad + (n - 1)\int \sin^{n-2}x\,dx \\ &\qquad - (n - 1)\int \sin^n x\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int \sin^n x\,dx \\ &\quad= -\sin^{n-1}x\cos x \\ &\qquad + (n - 1)\int \sin^{n-2}x\,dx \\ &\qquad - (n - 1)\int \sin^n x\,dx. \end{aligned}}
 \]
 
 The integral of $\sin^n x$ has come back, as in Example 11.6. Add $(n - 1)\int \sin^n x\,dx$ to both sides and divide by $n\mathclose{\text{.}}$
@@ -312,19 +312,19 @@ Find (a) $\displaystyle\int \sin^2 x\,dx\mathclose{\text{,}}$ (b) $\displaystyle
 \textbf{(a)} With $n = 2\mathclose{\text{,}}$ and $\sin^0 x = 1\mathclose{\text{,}}$
 
 \[
-\int \sin^2 x\,dx = -\tfrac12\sin x\cos x + \tfrac12x + C.
+\fitmath{\int \sin^2 x\,dx = -\tfrac12\sin x\cos x + \tfrac12x + C.}
 \]
 
 \textbf{(b)} With $n = 4\mathclose{\text{,}}$ and then (a),
 
 \[
-\begin{aligned} &\int \sin^4 x\,dx \\ &\quad= -\tfrac14\sin^3 x\cos x + \tfrac34\int \sin^2 x\,dx \\ &\quad= -\tfrac14\sin^3 x\cos x - \tfrac38\sin x\cos x \\ &\qquad + \tfrac38x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \sin^4 x\,dx \\ &\quad= -\tfrac14\sin^3 x\cos x + \tfrac34\int \sin^2 x\,dx \\ &\quad= -\tfrac14\sin^3 x\cos x - \tfrac38\sin x\cos x \\ &\qquad + \tfrac38x + C. \end{aligned}}
 \]
 
-\textbf{(c)} In a definite integral, the reduction formula holds with its first term evaluated between the limits (use Theorem 11.2 in the proof). On $[0, \pi/2]$ that term vanishes at both ends, since $\sin 0 = 0\mathclose{\text{,}}$ $\cos\tfrac{\pi}{2} = 0$ and the power $n - 1$ is at least 1. So, applying the formula twice,
+\textbf{(c)} In a definite integral, the reduction formula holds with its first term evaluated between the limits (use Theorem 11.2 in the proof). On $[0,\allowbreak \pi/2]$ that term vanishes at both ends, since $\sin 0 = 0\mathclose{\text{,}}$ $\cos\tfrac{\pi}{2} = 0$ and the power $n - 1$ is at least 1. So, applying the formula twice,
 
 \[
-\begin{aligned} \int_0^{\pi/2} \sin^4 x\,dx &= \frac34\int_0^{\pi/2} \sin^2 x\,dx \\ &= \frac34\cdot\frac12\int_0^{\pi/2} 1\,dx \\ &= \frac34\cdot\frac12\cdot\frac{\pi}{2} \\ &= \frac{3\pi}{16} \approx 0.5890. \end{aligned}
+\fitmath{\begin{aligned} \int_0^{\pi/2} \sin^4 x\,dx &= \frac34\int_0^{\pi/2} \sin^2 x\,dx \\ &= \frac34\cdot\frac12\int_0^{\pi/2} 1\,dx \\ &= \frac34\cdot\frac12\cdot\frac{\pi}{2} \\ &= \frac{3\pi}{16} \approx 0.5890. \end{aligned}}
 \]
 
 The second line says that $\int_0^{\pi/2} \sin^2 x\,dx = \tfrac12\cdot\tfrac{\pi}{2} = \tfrac{\pi}{4}\mathclose{\text{,}}$ as \hyperref[m10:ex-10-12]{Exercise 10.12} found by symmetry.
@@ -335,13 +335,13 @@ The second line says that $\int_0^{\pi/2} \sin^2 x\,dx = \tfrac12\cdot\tfrac{\pi
 Example 11.7 integrated powers of the sine with a reduction formula. Most products of powers of sines and cosines give way faster, to an identity and a substitution. Three identities do the work. The first is the Pythagorean identity $\sin^2 x + \cos^2 x = 1$ of \hyperref[m01:trig]{Module 1}; dividing it by $\cos^2 x$ gives the second, $\tan^2 x + 1 = \sec^2 x\mathclose{\text{.}}$ The third comes from the addition formula $\cos(x + y) = \cos x\cos y - \sin x\sin y$ of Module 1, with $y = x\mathclose{\text{:}}$
 
 \[
-\cos 2x = \cos^2 x - \sin^2 x.
+\fitmath{\cos 2x = \cos^2 x - \sin^2 x.}
 \]
 
 Replacing $\cos^2 x$ by $1 - \sin^2 x\mathclose{\text{,}}$ or $\sin^2 x$ by $1 - \cos^2 x\mathclose{\text{,}}$ and solving gives the \textbf{half-angle identities}
 
 \[
-\begin{aligned} \sin^2 x &= \frac{1 - \cos 2x}{2}, \\ \cos^2 x &= \frac{1 + \cos 2x}{2}. \end{aligned}
+\fitmath{\begin{aligned} \sin^2 x &= \frac{1 - \cos 2x}{2}, \\ \cos^2 x &= \frac{1 + \cos 2x}{2}. \end{aligned}}
 \]
 
 They trade a square for a cosine of twice the angle, which is easy to integrate. In the same way the addition formula for the sine gives $\sin 2x = 2\sin x\cos x\mathclose{\text{.}}$
@@ -364,13 +364,13 @@ Find (a) $\displaystyle\int \sin^3 x\,dx$ and (b) $\displaystyle\int \sin^2 x\co
 \textbf{(a)} The power of the sine is odd. Save one $\sin x\mathclose{\text{:}}$ $\sin^3 x = \sin^2 x\cdot\sin x = \big(1 - \cos^2 x\big)\sin x\mathclose{\text{.}}$ With $u = \cos x$ and $du = -\sin x\,dx\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \int \sin^3 x\,dx &= -\int \big(1 - u^2\big)\,du \\ &= -u + \frac{u^3}{3} + C \\ &= -\cos x + \tfrac13\cos^3 x + C. \end{aligned}
+\fitmath{\begin{aligned} \int \sin^3 x\,dx &= -\int \big(1 - u^2\big)\,du \\ &= -u + \frac{u^3}{3} + C \\ &= -\cos x + \tfrac13\cos^3 x + C. \end{aligned}}
 \]
 
 \textbf{(b)} The power of the cosine is odd. Save one $\cos x\mathclose{\text{:}}$ $\sin^2 x\cos^3 x = \sin^2 x\big(1 - \sin^2 x\big)\cos x\mathclose{\text{.}}$ With $u = \sin x$ and $du = \cos x\,dx\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \sin^2 x\cos^3 x\,dx \\ &\quad= \int \big(u^2 - u^4\big)\,du \\ &\quad= \tfrac13\sin^3 x - \tfrac15\sin^5 x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \sin^2 x\cos^3 x\,dx \\ &\quad= \int \big(u^2 - u^4\big)\,du \\ &\quad= \tfrac13\sin^3 x - \tfrac15\sin^5 x + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -380,22 +380,22 @@ Find (a) $\displaystyle\int \cos^2 x\,dx$ and (b) $\displaystyle\int_0^\pi \sin^
 \textbf{(a)} By the half-angle identity, and with $\int \cos 2x\,dx = \tfrac12\sin 2x + C$ from Module 10’s table,
 
 \[
-\begin{aligned} \int \cos^2 x\,dx &= \frac12\int (1 + \cos 2x)\,dx \\ &= \frac{x}{2} + \frac{\sin 2x}{4} + C. \end{aligned}
+\fitmath{\begin{aligned} \int \cos^2 x\,dx &= \frac12\int (1 + \cos 2x)\,dx \\ &= \frac{x}{2} + \frac{\sin 2x}{4} + C. \end{aligned}}
 \]
 
 \textbf{(b)} Square the half-angle identity for $\sin^2 x\mathclose{\text{,}}$ then use the one for $\cos^2$ again, with $2x$ in place of $x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \sin^4 x &= \Big(\frac{1 - \cos 2x}{2}\Big)^2 \\ &= \frac14\big(1 - 2\cos 2x + \cos^2 2x\big) \\ &= \frac14\Big(1 - 2\cos 2x + \frac{1 + \cos 4x}{2}\Big) \\ &= \frac38 - \frac12\cos 2x + \frac18\cos 4x. \end{aligned}
+\fitmath{\begin{aligned} \sin^4 x &= \Big(\frac{1 - \cos 2x}{2}\Big)^2 \\ &= \frac14\big(1 - 2\cos 2x + \cos^2 2x\big) \\ &= \frac14\Big(1 - 2\cos 2x + \frac{1 + \cos 4x}{2}\Big) \\ &= \frac38 - \frac12\cos 2x + \frac18\cos 4x. \end{aligned}}
 \]
 
 So
 
 \[
-\begin{aligned} &\int_0^\pi \sin^4 x\,dx \\ &\quad= \Big[\frac{3x}{8} - \frac{\sin 2x}{4} + \frac{\sin 4x}{32}\Big]_0^\pi \\ &\quad= \frac{3\pi}{8} \approx 1.178, \end{aligned}
+\fitmath{\begin{aligned} &\int_0^\pi \sin^4 x\,dx \\ &\quad= \Big[\frac{3x}{8} - \frac{\sin 2x}{4} + \frac{\sin 4x}{32}\Big]_0^\pi \\ &\quad= \frac{3\pi}{8} \approx 1.178, \end{aligned}}
 \]
 
-since all the sines vanish at 0 and at $\pi\mathclose{\text{.}}$ This is twice the value $\tfrac{3\pi}{16}$ found on $[0, \pi/2]$ in Example 11.7, as it should be: the graph of $\sin^4 x$ is symmetric about $x = \pi/2\mathclose{\text{,}}$ because $\sin(\pi - x) = \sin x\mathclose{\text{.}}$
+since all the sines vanish at 0 and at $\pi\mathclose{\text{.}}$ This is twice the value $\tfrac{3\pi}{16}$ found on $[0,\allowbreak \pi/2]$ in Example 11.7, as it should be: the graph of $\sin^4 x$ is symmetric about $x = \pi/2\mathclose{\text{,}}$ because $\sin(\pi - x) = \sin x\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -422,19 +422,19 @@ Find (a) $\displaystyle\int \tan^2 x\sec^4 x\,dx\mathclose{\text{,}}$ (b) $\disp
 \textbf{(a)} The power of the secant is even: $\tan^2 x\sec^4 x = \tan^2 x\big(1 + \tan^2 x\big)\sec^2 x\mathclose{\text{.}}$ With $u = \tan x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \big(u^2 + u^4\big)\,du \\ &\quad= \tfrac13\tan^3 x + \tfrac15\tan^5 x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \big(u^2 + u^4\big)\,du \\ &\quad= \tfrac13\tan^3 x + \tfrac15\tan^5 x + C. \end{aligned}}
 \]
 
 \textbf{(b)} The power of the tangent is odd: $\tan^3 x\sec x = \big(\sec^2 x - 1\big)\sec x\tan x\mathclose{\text{.}}$ With $u = \sec x\mathclose{\text{,}}$
 
 \[
-\int \big(u^2 - 1\big)\,du = \tfrac13\sec^3 x - \sec x + C.
+\fitmath{\int \big(u^2 - 1\big)\,du = \tfrac13\sec^3 x - \sec x + C.}
 \]
 
 \textbf{(c)} There is no secant, but the identity still helps:
 
 \[
-\begin{aligned} \int \tan^2 x\,dx &= \int \big(\sec^2 x - 1\big)\,dx \\ &= \tan x - x + C. \end{aligned}
+\fitmath{\begin{aligned} \int \tan^2 x\,dx &= \int \big(\sec^2 x - 1\big)\,dx \\ &= \tan x - x + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -444,7 +444,7 @@ The integral of $\sec x$ itself needs a trick.
 On every interval on which $\cos x \ne 0\mathclose{\text{,}}$
 
 \[
-\int \sec x\,dx = \ln\abs{\sec x + \tan x} + C.
+\fitmath{\int \sec x\,dx = \ln\abs{\sec x + \tan x} + C.}
 \]
 \end{theorembox}
 
@@ -452,14 +452,14 @@ On every interval on which $\cos x \ne 0\mathclose{\text{,}}$
 Where $\cos x \ne 0\mathclose{\text{,}}$ $\sec x + \tan x = \dfrac{1 + \sin x}{\cos x}$ is never 0: $1 + \sin x = 0$ would mean $\sin x = -1\mathclose{\text{,}}$ and then $\cos x = 0\mathclose{\text{.}}$ So $\ln\abs{\sec x + \tan x}$ is differentiable there, and by the chain rule, with $\dfrac{d}{dx}\ln\abs{w} = \dfrac{w'}{w}$ (\hyperref[m06:derivative-ln]{Module 6}),
 
 \[
-\begin{aligned} &\frac{d}{dx}\ln\abs{\sec x + \tan x} \\ &\quad= \frac{\sec x\tan x + \sec^2 x}{\sec x + \tan x} \\ &\quad= \frac{\sec x(\tan x + \sec x)}{\sec x + \tan x} = \sec x. \end{aligned}
+\fitmath{\begin{aligned} &\frac{d}{dx}\ln\abs{\sec x + \tan x} \\ &\quad= \frac{\sec x\tan x + \sec^2 x}{\sec x + \tan x} \\ &\quad= \frac{\sec x(\tan x + \sec x)}{\sec x + \tan x} = \sec x. \end{aligned}}
 \]
 \end{proof}
 
 The proof checks the formula; it does not show how anyone could find it. Here is one way, with a trick: multiply the integrand by 1, in the form $\dfrac{\sec x + \tan x}{\sec x + \tan x}\mathclose{\text{.}}$ Then
 
 \[
-\int \sec x\,dx = \int \frac{\sec^2 x + \sec x\tan x}{\sec x + \tan x}\,dx,
+\fitmath{\int \sec x\,dx = \int \frac{\sec^2 x + \sec x\tan x}{\sec x + \tan x}\,dx,}
 \]
 
 and the numerator is the derivative of the denominator, so the substitution $w = \sec x + \tan x$ gives $\int \dfrac{dw}{w} = \ln\abs{w} + C\mathclose{\text{.}}$ Tricks like this one come from experience, which is one reason to check every antiderivative by differentiating it. The same trick with $\csc x - \cot x\mathclose{\text{,}}$ whose derivative is $\csc^2 x - \csc x\cot x\mathclose{\text{,}}$ gives $\int \csc x\,dx = \ln\abs{\csc x - \cot x} + C$ on every interval on which $\sin x \ne 0\mathclose{\text{.}}$
@@ -470,13 +470,13 @@ Find $\displaystyle\int \sec^3 x\,dx$ on an interval where $\cos x \ne 0\mathclo
 The power of the secant is odd and there is no tangent, so neither substitution applies. Integrate by parts with $u = \sec x$ and $dv = \sec^2 x\,dx\mathclose{\text{,}}$ so $du = \sec x\tan x\,dx$ and $v = \tan x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int \sec^3 x\,dx \\ &\quad= \sec x\tan x - \int \sec x\tan^2 x\,dx \\ &\quad= \sec x\tan x \\ &\qquad - \int \sec x\big(\sec^2 x - 1\big)\,dx \\ &\quad= \sec x\tan x - \int \sec^3 x\,dx \\ &\qquad + \int \sec x\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int \sec^3 x\,dx \\ &\quad= \sec x\tan x - \int \sec x\tan^2 x\,dx \\ &\quad= \sec x\tan x \\ &\qquad - \int \sec x\big(\sec^2 x - 1\big)\,dx \\ &\quad= \sec x\tan x - \int \sec^3 x\,dx \\ &\qquad + \int \sec x\,dx. \end{aligned}}
 \]
 
 The integral has come back, as in Example 11.6. Solve for it, and use Theorem 11.4:
 
 \[
-\begin{aligned} &\int \sec^3 x\,dx \\ &\quad= \tfrac12\sec x\tan x \\ &\qquad + \tfrac12\ln\abs{\sec x + \tan x} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \sec^3 x\,dx \\ &\quad= \tfrac12\sec x\tan x \\ &\qquad + \tfrac12\ln\abs{\sec x + \tan x} + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -493,7 +493,7 @@ Let $g$ have a continuous derivative on an interval $J\mathclose{\text{.}}$
 \item (a) If $f$ is continuous on an interval that contains every value of $g$ on $J\mathclose{\text{,}}$ then for all $\alpha$ and $\beta$ in $J$
 
 \[
-\begin{aligned} &\int_{g(\alpha)}^{g(\beta)} f(x)\,dx \\ &\quad= \int_\alpha^\beta f\big(g(\theta)\big)\,g'(\theta)\,d\theta. \end{aligned}
+\fitmath{\begin{aligned} &\int_{g(\alpha)}^{g(\beta)} f(x)\,dx \\ &\quad= \int_\alpha^\beta f\big(g(\theta)\big)\,g'(\theta)\,d\theta. \end{aligned}}
 \]
 \item (b) Suppose that $J$ is open, that $g$ is one-to-one on $J\mathclose{\text{,}}$ that $f$ is continuous on the interval $I$ of the values of $g$ on $J\mathclose{\text{,}}$ and that $G$ is an antiderivative of $f\big(g(\theta)\big)\,g'(\theta)$ on $J\mathclose{\text{.}}$ Then $G\big(g^{-1}(x)\big)$ is an antiderivative of $f$ on $I\mathclose{\text{.}}$
 \end{itemize}
@@ -526,13 +526,13 @@ Find the area enclosed by the circle $x^2 + y^2 = r^2\mathclose{\text{,}}$ and b
 \textbf{The circle.} The upper half of the disc is the region under the graph of $y = \sqrt{r^2 - x^2}\mathclose{\text{,}}$ for $-r \le x \le r\mathclose{\text{,}}$ and the lower half is its mirror image in the \mbox{$x$-axis}. So the area of the disc is $\int_{-r}^{r} 2\sqrt{r^2 - x^2}\,dx\mathclose{\text{.}}$ Substitute $x = r\sin\theta$ with $-\tfrac{\pi}{2} \le \theta \le \tfrac{\pi}{2}\mathclose{\text{.}}$ Then $dx = r\cos\theta\,d\theta\mathclose{\text{,}}$ and $\sqrt{r^2 - r^2\sin^2\theta} = \sqrt{r^2\cos^2\theta} = r\cos\theta\mathclose{\text{,}}$ because $\cos\theta \ge 0$ on this range. The limits $x = -r$ and $x = r$ correspond to $\theta = -\tfrac{\pi}{2}$ and $\theta = \tfrac{\pi}{2}\mathclose{\text{.}}$ By Theorem 11.5(a) and Example 11.9(a),
 
 \[
-\begin{aligned} &\int_{-r}^{r} 2\sqrt{r^2 - x^2}\,dx \\ &\quad= \int_{-\pi/2}^{\pi/2} 2r\cos\theta\cdot r\cos\theta\,d\theta \\ &\quad= 2r^2\int_{-\pi/2}^{\pi/2} \cos^2\theta\,d\theta \\ &\quad= 2r^2\Big[\frac{\theta}{2} + \frac{\sin 2\theta}{4}\Big]_{-\pi/2}^{\pi/2} \\ &\quad= 2r^2\cdot\frac{\pi}{2} = \pi r^2. \end{aligned}
+\fitmath{\begin{aligned} &\int_{-r}^{r} 2\sqrt{r^2 - x^2}\,dx \\ &\quad= \int_{-\pi/2}^{\pi/2} 2r\cos\theta\cdot r\cos\theta\,d\theta \\ &\quad= 2r^2\int_{-\pi/2}^{\pi/2} \cos^2\theta\,d\theta \\ &\quad= 2r^2\Big[\frac{\theta}{2} + \frac{\sin 2\theta}{4}\Big]_{-\pi/2}^{\pi/2} \\ &\quad= 2r^2\cdot\frac{\pi}{2} = \pi r^2. \end{aligned}}
 \]
 
 \textbf{The ellipse.} Solving its equation for $y$ gives $y = \pm\tfrac{b}{a}\sqrt{a^2 - x^2}\mathclose{\text{,}}$ for $-a \le x \le a\mathclose{\text{.}}$ In the same way, the upper half of the region inside the ellipse lies under the graph of $y = \tfrac{b}{a}\sqrt{a^2 - x^2}\mathclose{\text{,}}$ and the lower half is its mirror image. So the area is $\tfrac{b}{a}$ times that of the disc of radius $a\mathclose{\text{:}}$
 
 \[
-\frac{b}{a}\int_{-a}^{a} 2\sqrt{a^2 - x^2}\,dx = \frac{b}{a}\cdot\pi a^2 = \pi ab.
+\fitmath{\frac{b}{a}\int_{-a}^{a} 2\sqrt{a^2 - x^2}\,dx = \frac{b}{a}\cdot\pi a^2 = \pi ab.}
 \]
 
 For $a = b = r$ the ellipse is the circle, and $\pi ab = \pi r^2\mathclose{\text{,}}$ as it should be.
@@ -555,19 +555,19 @@ In an indefinite integral the answer comes out in terms of $\theta$ and must be 
 \begin{examplebox}{Example 11.13\enspace\textperiodcentered\enspace Back to x}
 Find $\displaystyle\int \frac{\sqrt{9 - x^2}}{x^2}\,dx$ for $0 < x < 3\mathclose{\text{.}}$
 
-Substitute $x = 3\sin\theta$ with $0 < \theta < \tfrac{\pi}{2}\mathclose{\text{,}}$ one-to-one onto $(0, 3)\mathclose{\text{.}}$ Then $dx = 3\cos\theta\,d\theta$ and $\sqrt{9 - x^2} = 3\cos\theta\mathclose{\text{,}}$ so
+Substitute $x = 3\sin\theta$ with $0 < \theta < \tfrac{\pi}{2}\mathclose{\text{,}}$ one-to-one onto $(0,\allowbreak 3)\mathclose{\text{.}}$ Then $dx = 3\cos\theta\,d\theta$ and $\sqrt{9 - x^2} = 3\cos\theta\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &\int \frac{\sqrt{9 - x^2}}{x^2}\,dx \\ &\quad= \int \frac{3\cos\theta}{9\sin^2\theta}\,3\cos\theta\,d\theta \\ &\quad= \int \cot^2\theta\,d\theta \\ &\quad= \int \big(\csc^2\theta - 1\big)\,d\theta \\ &\quad= -\cot\theta - \theta + C, \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{\sqrt{9 - x^2}}{x^2}\,dx \\ &\quad= \int \frac{3\cos\theta}{9\sin^2\theta}\,3\cos\theta\,d\theta \\ &\quad= \int \cot^2\theta\,d\theta \\ &\quad= \int \big(\csc^2\theta - 1\big)\,d\theta \\ &\quad= -\cot\theta - \theta + C, \end{aligned}}
 \]
 
 where $\cot^2\theta = \csc^2\theta - 1$ comes from dividing $\cos^2\theta + \sin^2\theta = 1$ by $\sin^2\theta\mathclose{\text{,}}$ and $-\cot\theta$ is an antiderivative of $\csc^2\theta$ (Module 10’s table). Now back to $x\mathclose{\text{,}}$ with the left triangle of Figure 11.2 and $a = 3\mathclose{\text{:}}$ $\cot\theta = \dfrac{\sqrt{9 - x^2}}{x}$ and $\theta = \arcsin\dfrac{x}{3}\mathclose{\text{.}}$ By Theorem 11.5(b),
 
 \[
-\begin{aligned} &\int \frac{\sqrt{9 - x^2}}{x^2}\,dx \\ &\quad= -\frac{\sqrt{9 - x^2}}{x} - \arcsin\frac{x}{3} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{\sqrt{9 - x^2}}{x^2}\,dx \\ &\quad= -\frac{\sqrt{9 - x^2}}{x} - \arcsin\frac{x}{3} + C. \end{aligned}}
 \]
 
-The same steps, with $-\tfrac{\pi}{2} < \theta < 0\mathclose{\text{,}}$ give the same formula on $(-3, 0)\mathclose{\text{.}}$ Check by differentiating: the derivative of $-\sqrt{9 - x^2}/x$ is $\dfrac{9}{x^2\sqrt{9 - x^2}}$ (quotient rule, then a common denominator), that of $-\arcsin\dfrac{x}{3}$ is $-\dfrac{1}{\sqrt{9 - x^2}}\mathclose{\text{,}}$ and their sum is $\dfrac{9 - x^2}{x^2\sqrt{9 - x^2}} = \dfrac{\sqrt{9 - x^2}}{x^2}\mathclose{\text{.}}$
+The same steps, with $-\tfrac{\pi}{2} < \theta < 0\mathclose{\text{,}}$ give the same formula on $(-3,\allowbreak 0)\mathclose{\text{.}}$ Check by differentiating: the derivative of $-\sqrt{9 - x^2}/x$ is $\dfrac{9}{x^2\sqrt{9 - x^2}}$ (quotient rule, then a common denominator), that of $-\arcsin\dfrac{x}{3}$ is $-\dfrac{1}{\sqrt{9 - x^2}}\mathclose{\text{,}}$ and their sum is $\dfrac{9 - x^2}{x^2\sqrt{9 - x^2}} = \dfrac{\sqrt{9 - x^2}}{x^2}\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{examplebox}{Example 11.14\enspace\textperiodcentered\enspace Tangent and secant substitutions}
@@ -576,33 +576,33 @@ Find (a) $\displaystyle\int \frac{dx}{\sqrt{x^2 + 4}}$ and (b) $\displaystyle\in
 \textbf{(a)} Substitute $x = 2\tan\theta$ with $-\tfrac{\pi}{2} < \theta < \tfrac{\pi}{2}\mathclose{\text{.}}$ Then $dx = 2\sec^2\theta\,d\theta$ and $\sqrt{x^2 + 4} = \sqrt{4\tan^2\theta + 4} = 2\sec\theta\mathclose{\text{,}}$ so, by Theorem 11.4,
 
 \[
-\begin{aligned} \int \frac{dx}{\sqrt{x^2 + 4}} &= \int \frac{2\sec^2\theta}{2\sec\theta}\,d\theta \\ &= \int \sec\theta\,d\theta \\ &= \ln\abs{\sec\theta + \tan\theta} + C_1. \end{aligned}
+\fitmath{\begin{aligned} \int \frac{dx}{\sqrt{x^2 + 4}} &= \int \frac{2\sec^2\theta}{2\sec\theta}\,d\theta \\ &= \int \sec\theta\,d\theta \\ &= \ln\abs{\sec\theta + \tan\theta} + C_1. \end{aligned}}
 \]
 
 The middle triangle of Figure 11.2, with $a = 2\mathclose{\text{,}}$ gives $\tan\theta = \dfrac{x}{2}$ and $\sec\theta = \dfrac{\sqrt{x^2 + 4}}{2}\mathclose{\text{.}}$ So the integral is
 
 \[
-\begin{aligned} &\ln\Big|\frac{x + \sqrt{x^2 + 4}}{2}\Big| + C_1 \\ &\quad= \ln\big(x + \sqrt{x^2 + 4}\big) + C, \end{aligned}
+\fitmath{\begin{aligned} &\ln\Big|\frac{x + \sqrt{x^2 + 4}}{2}\Big| + C_1 \\ &\quad= \ln\big(x + \sqrt{x^2 + 4}\big) + C, \end{aligned}}
 \]
 
 where $C = C_1 - \ln 2\mathclose{\text{,}}$ and the absolute value bars can go because $x + \sqrt{x^2 + 4} > x + \abs{x} \ge 0\mathclose{\text{.}}$ In the same way, for every constant $a \ne 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \frac{dx}{\sqrt{x^2 + a^2}} \\ &\quad= \ln\big(x + \sqrt{x^2 + a^2}\big) + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{dx}{\sqrt{x^2 + a^2}} \\ &\quad= \ln\big(x + \sqrt{x^2 + a^2}\big) + C. \end{aligned}}
 \]
 
 For $a = 1$ this antiderivative is the inverse hyperbolic sine, $\operatorname{arsinh} x\mathclose{\text{,}}$ of \hyperref[m06:ex-6-10]{Exercise 6.10}.
 
-\textbf{(b)} Substitute $x = 2\sec\theta$ with $0 < \theta < \tfrac{\pi}{2}\mathclose{\text{,}}$ one-to-one onto $(2, \infty)\mathclose{\text{.}}$ Then $dx = 2\sec\theta\tan\theta\,d\theta$ and $\sqrt{x^2 - 4} = 2\tan\theta\mathclose{\text{,}}$ so, with Example 11.10(c),
+\textbf{(b)} Substitute $x = 2\sec\theta$ with $0 < \theta < \tfrac{\pi}{2}\mathclose{\text{,}}$ one-to-one onto $(2,\allowbreak \infty)\mathclose{\text{.}}$ Then $dx = 2\sec\theta\tan\theta\,d\theta$ and $\sqrt{x^2 - 4} = 2\tan\theta\mathclose{\text{,}}$ so, with Example 11.10(c),
 
 \[
-\begin{aligned} &\int \frac{\sqrt{x^2 - 4}}{x}\,dx \\ &\quad= \int \frac{2\tan\theta}{2\sec\theta}\,2\sec\theta\tan\theta\,d\theta \\ &\quad= 2\int \tan^2\theta\,d\theta \\ &\quad= 2\tan\theta - 2\theta + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{\sqrt{x^2 - 4}}{x}\,dx \\ &\quad= \int \frac{2\tan\theta}{2\sec\theta}\,2\sec\theta\tan\theta\,d\theta \\ &\quad= 2\int \tan^2\theta\,d\theta \\ &\quad= 2\tan\theta - 2\theta + C. \end{aligned}}
 \]
 
 The right triangle of Figure 11.2 gives $\tan\theta = \dfrac{\sqrt{x^2 - 4}}{2}\mathclose{\text{,}}$ and $\cos\theta = \dfrac{2}{x}$ gives $\theta = \arccos\dfrac{2}{x}\mathclose{\text{.}}$ So, for $x > 2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \frac{\sqrt{x^2 - 4}}{x}\,dx \\ &\quad= \sqrt{x^2 - 4} - 2\arccos\frac{2}{x} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{\sqrt{x^2 - 4}}{x}\,dx \\ &\quad= \sqrt{x^2 - 4} - 2\arccos\frac{2}{x} + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -615,7 +615,7 @@ Four slips with trigonometric substitution. \textbf{(1)} Forgetting that $dx$ ch
 Adding fractions is school algebra:
 
 \[
-\begin{aligned} \frac{2}{x - 2} + \frac{3}{x + 1} &= \frac{2(x + 1) + 3(x - 2)}{(x - 2)(x + 1)} \\ &= \frac{5x - 4}{x^2 - x - 2}. \end{aligned}
+\fitmath{\begin{aligned} \frac{2}{x - 2} + \frac{3}{x + 1} &= \frac{2(x + 1) + 3(x - 2)}{(x - 2)(x + 1)} \\ &= \frac{5x - 4}{x^2 - x - 2}. \end{aligned}}
 \]
 
 The left side is easy to integrate, to $2\ln\abs{x - 2} + 3\ln\abs{x + 1} + C\mathclose{\text{.}}$ So the right side is easy to integrate too, once you can run the addition backwards. Writing a rational function as a sum of simpler fractions of this kind is called decomposing it into \textbf{partial fractions}. Every rational function can be decomposed, with a polynomial added in front when it is improper (below).
@@ -627,7 +627,7 @@ A rational function $\dfrac{P(x)}{Q(x)}$ (\hyperref[m01:rational]{Module 1}) is 
 Long division of polynomials turns an improper rational function into a polynomial plus a proper one: dividing $P$ by $Q$ gives a quotient $S$ and a remainder $R\mathclose{\text{,}}$ polynomials with $P = SQ + R$ and $\deg R < \deg Q\mathclose{\text{,}}$ so that
 
 \[
-\frac{P(x)}{Q(x)} = S(x) + \frac{R(x)}{Q(x)}.
+\fitmath{\frac{P(x)}{Q(x)} = S(x) + \frac{R(x)}{Q(x)}.}
 \]
 
 The polynomial $S$ is integrated term by term; partial fractions are for the proper part.
@@ -637,13 +637,13 @@ The polynomial $S$ is integrated term by term; partial fractions are for the pro
 Start with a denominator that is a product of different linear factors, such as $x^2 - x - 2 = (x - 2)(x + 1)\mathclose{\text{,}}$ and suppose you did not know the answer above. Look for constants $A$ and $B$ with
 
 \[
-\frac{5x - 4}{(x - 2)(x + 1)} = \frac{A}{x - 2} + \frac{B}{x + 1}.
+\fitmath{\frac{5x - 4}{(x - 2)(x + 1)} = \frac{A}{x - 2} + \frac{B}{x + 1}.}
 \]
 
 Multiply both sides by $(x - 2)(x + 1)\mathclose{\text{:}}$
 
 \[
-5x - 4 = A(x + 1) + B(x - 2).
+\fitmath{5x - 4 = A(x + 1) + B(x - 2).}
 \]
 
 This must hold for every $x$ except 2 and $-1\mathclose{\text{,}}$ and so for every $x\mathclose{\text{,}}$ since both sides are straight lines and two lines that share more than one point are the same line. Put $x = 2\mathclose{\text{:}}$ $6 = 3A\mathclose{\text{,}}$ so $A = 2\mathclose{\text{.}}$ Put $x = -1\mathclose{\text{:}}$ $-9 = -3B\mathclose{\text{,}}$ so $B = 3\mathclose{\text{.}}$ (Comparing coefficients works too: $A + B = 5$ and $A - 2B = -4\mathclose{\text{.)}}$
@@ -651,7 +651,7 @@ This must hold for every $x$ except 2 and $-1\mathclose{\text{,}}$ and so for ev
 There is a shortcut. To find $A\mathclose{\text{,}}$ the coefficient of $\dfrac{1}{x - 2}\mathclose{\text{,}}$ cover up the factor $x - 2$ in the denominator of the left side and put $x = 2$ in what is left: $\dfrac{5\cdot 2 - 4}{2 + 1} = 2\mathclose{\text{.}}$ For $B\mathclose{\text{,}}$ cover up $x + 1$ and put $x = -1\mathclose{\text{:}}$ $\dfrac{5(-1) - 4}{-1 - 2} = 3\mathclose{\text{.}}$ This is the \textbf{cover-up method}. It works because multiplying the decomposition by $x - 2$ gives
 
 \[
-\frac{5x - 4}{x + 1} = A + B\,\frac{x - 2}{x + 1}
+\fitmath{\frac{5x - 4}{x + 1} = A + B\,\frac{x - 2}{x + 1}}
 \]
 
 for $x$ near 2; as $x \to 2\mathclose{\text{,}}$ the left side tends to its value at 2 and the last term tends to 0, which leaves $A\mathclose{\text{.}}$
@@ -666,35 +666,35 @@ Find (a) $\displaystyle\int \frac{5x - 4}{x^2 - x - 2}\,dx$ and (b) $\displaysty
 \textbf{(a)} By the decomposition above, on each interval that avoids 2 and $-1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \frac{5x - 4}{x^2 - x - 2}\,dx \\ &\quad= 2\ln\abs{x - 2} + 3\ln\abs{x + 1} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{5x - 4}{x^2 - x - 2}\,dx \\ &\quad= 2\ln\abs{x - 2} + 3\ln\abs{x + 1} + C. \end{aligned}}
 \]
 
 \textbf{(b)} $x^2 - a^2 = (x - a)(x + a)\mathclose{\text{,}}$ two different factors since $a \ne 0\mathclose{\text{.}}$ Cover up $x - a$ and put $x = a\mathclose{\text{:}}$ the coefficient of $\dfrac{1}{x - a}$ is $\dfrac{1}{a + a} = \dfrac{1}{2a}\mathclose{\text{.}}$ Cover up $x + a$ and put $x = -a\mathclose{\text{:}}$ the coefficient of $\dfrac{1}{x + a}$ is $\dfrac{1}{-a - a} = -\dfrac{1}{2a}\mathclose{\text{.}}$ So
 
 \[
-\frac{1}{x^2 - a^2} = \frac{1}{2a}\Big(\frac{1}{x - a} - \frac{1}{x + a}\Big),
+\fitmath{\frac{1}{x^2 - a^2} = \frac{1}{2a}\Big(\frac{1}{x - a} - \frac{1}{x + a}\Big),}
 \]
 
 and, for $x \ne \pm a\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \frac{dx}{x^2 - a^2} \\ &\quad= \frac{1}{2a}\big(\ln\abs{x - a} - \ln\abs{x + a}\big) + C \\ &\quad= \frac{1}{2a}\ln\Big|\frac{x - a}{x + a}\Big| + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{dx}{x^2 - a^2} \\ &\quad= \frac{1}{2a}\big(\ln\abs{x - a} - \ln\abs{x + a}\big) + C \\ &\quad= \frac{1}{2a}\ln\Big|\frac{x - a}{x + a}\Big| + C. \end{aligned}}
 \]
 \end{examplebox}
 
 The method works whenever the denominator is a product of different linear factors.
 
 \begin{theorembox}{Theorem 11.6\enspace\textperiodcentered\enspace Partial fractions with distinct linear factors}
-Let $Q(x) = (x - r_1)(x - r_2)\cdots(x - r_n)\mathclose{\text{,}}$ where the numbers $r_1, \dots, r_n$ are all different, and let $P$ be a polynomial of degree less than $n\mathclose{\text{.}}$ Then there are unique constants $A_1, \dots, A_n$ with
+Let $Q(x) = (x - r_1)(x - r_2)\cdots(x - r_n)\mathclose{\text{,}}$ where the numbers $r_1,\allowbreak \dots,\allowbreak r_n$ are all different, and let $P$ be a polynomial of degree less than $n\mathclose{\text{.}}$ Then there are unique constants $A_1,\allowbreak \dots,\allowbreak A_n$ with
 
 \[
-\begin{aligned} \frac{P(x)}{Q(x)} &= \frac{A_1}{x - r_1} + \frac{A_2}{x - r_2} \\ &\quad + \dots + \frac{A_n}{x - r_n} \end{aligned}
+\fitmath{\begin{aligned} \frac{P(x)}{Q(x)} &= \frac{A_1}{x - r_1} + \frac{A_2}{x - r_2} \\ &\quad + \dots + \frac{A_n}{x - r_n} \end{aligned}}
 \]
 
-for every $x$ other than $r_1, \dots, r_n\mathclose{\text{.}}$ Each $A_k$ is given by the cover-up method:
+for every $x$ other than $r_1,\allowbreak \dots,\allowbreak r_n\mathclose{\text{.}}$ Each $A_k$ is given by the cover-up method:
 
 \[
-\begin{aligned} A_k &= \frac{P(r_k)}{Q_k(r_k)}, \quad\text{where} \\ Q_k(x) &= \frac{Q(x)}{x - r_k}. \end{aligned}
+\fitmath{\begin{aligned} A_k &= \frac{P(r_k)}{Q_k(r_k)}, \quad\text{where} \\ Q_k(x) &= \frac{Q(x)}{x - r_k}. \end{aligned}}
 \]
 \end{theorembox}
 
@@ -702,15 +702,15 @@ for every $x$ other than $r_1, \dots, r_n\mathclose{\text{.}}$ Each $A_k$ is giv
 \emph{Existence.} $Q_k$ is the product of the $n - 1$ factors other than $x - r_k\mathclose{\text{,}}$ a polynomial of degree $n - 1\mathclose{\text{,}}$ and $Q_k(r_k) \ne 0$ because the numbers $r_j$ are all different. Define $A_k$ by the formula, and consider the polynomial
 
 \[
-\begin{aligned} D(x) &= P(x) - A_1Q_1(x) - A_2Q_2(x) \\ &\quad - \dots - A_nQ_n(x). \end{aligned}
+\fitmath{\begin{aligned} D(x) &= P(x) - A_1Q_1(x) - A_2Q_2(x) \\ &\quad - \dots - A_nQ_n(x). \end{aligned}}
 \]
 
-Its degree is less than $n\mathclose{\text{.}}$ At $x = r_k\mathclose{\text{,}}$ every $Q_j$ with $j \ne k$ contains the factor $x - r_k$ and so vanishes, and $D(r_k) = P(r_k) - A_kQ_k(r_k) = 0$ by the choice of $A_k\mathclose{\text{.}}$ So $D$ has the $n$ different zeros $r_1, \dots, r_n\mathclose{\text{.}}$ But a polynomial of degree less than $n$ that is not the zero polynomial has fewer than $n$ zeros (by school algebra, each zero $r$ gives a factor $x - r\mathclose{\text{,}}$ and $n$ such factors would make the degree at least $n\mathclose{\text{).}}$ So $D$ is the zero polynomial: $P = A_1Q_1 + \dots + A_nQ_n\mathclose{\text{.}}$ Divide by $Q\mathclose{\text{,}}$ using $\dfrac{Q_k(x)}{Q(x)} = \dfrac{1}{x - r_k}\mathclose{\text{.}}$
+Its degree is less than $n\mathclose{\text{.}}$ At $x = r_k\mathclose{\text{,}}$ every $Q_j$ with $j \ne k$ contains the factor $x - r_k$ and so vanishes, and $D(r_k) = P(r_k) - A_kQ_k(r_k) = 0$ by the choice of $A_k\mathclose{\text{.}}$ So $D$ has the $n$ different zeros $r_1,\allowbreak \dots,\allowbreak r_n\mathclose{\text{.}}$ But a polynomial of degree less than $n$ that is not the zero polynomial has fewer than $n$ zeros (by school algebra, each zero $r$ gives a factor $x - r\mathclose{\text{,}}$ and $n$ such factors would make the degree at least $n\mathclose{\text{).}}$ So $D$ is the zero polynomial: $P = A_1Q_1 + \dots + A_nQ_n\mathclose{\text{.}}$ Divide by $Q\mathclose{\text{,}}$ using $\dfrac{Q_k(x)}{Q(x)} = \dfrac{1}{x - r_k}\mathclose{\text{.}}$
 
 \emph{Uniqueness.} Suppose the constants $A_k$ satisfy the equation. Multiply it by $x - r_k\mathclose{\text{:}}$ for $x$ near $r_k\mathclose{\text{,}}$ $x \ne r_k\mathclose{\text{,}}$
 
 \[
-\frac{P(x)}{Q_k(x)} = A_k + (x - r_k)\sum_{j \ne k} \frac{A_j}{x - r_j}.
+\fitmath{\frac{P(x)}{Q_k(x)} = A_k + (x - r_k)\sum_{j \ne k} \frac{A_j}{x - r_j}.}
 \]
 
 Let $x \to r_k\mathclose{\text{.}}$ Both sides are continuous at $r_k\mathclose{\text{,}}$ and the right side tends to $A_k\mathclose{\text{,}}$ so $A_k = P(r_k)/Q_k(r_k)\mathclose{\text{:}}$ the constants can only be those of the formula.
@@ -722,19 +722,19 @@ Find $\displaystyle\int \frac{x^3 + 2x^2 + 2x - 2}{x^2 + x - 2}\,dx\mathclose{\t
 The fraction is improper, degree 3 over degree 2, so divide first. $x^3$ divided by $x^2$ is $x\mathclose{\text{;}}$ subtract $x\big(x^2 + x - 2\big) = x^3 + x^2 - 2x$ from the numerator, which leaves $x^2 + 4x - 2\mathclose{\text{.}}$ Then $x^2$ divided by $x^2$ is 1; subtract $x^2 + x - 2\mathclose{\text{,}}$ which leaves $3x\mathclose{\text{.}}$ The remainder $3x$ has degree less than 2, so stop: the quotient is $x + 1$ and the remainder $3x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\frac{x^3 + 2x^2 + 2x - 2}{x^2 + x - 2} \\ &\quad= x + 1 + \frac{3x}{x^2 + x - 2}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{x^3 + 2x^2 + 2x - 2}{x^2 + x - 2} \\ &\quad= x + 1 + \frac{3x}{x^2 + x - 2}. \end{aligned}}
 \]
 
 Now $x^2 + x - 2 = (x - 1)(x + 2)\mathclose{\text{,}}$ and the cover-up method gives the coefficients $\dfrac{3\cdot 1}{1 + 2} = 1$ and $\dfrac{3(-2)}{-2 - 1} = 2\mathclose{\text{:}}$
 
 \[
-\frac{3x}{(x - 1)(x + 2)} = \frac{1}{x - 1} + \frac{2}{x + 2}.
+\fitmath{\frac{3x}{(x - 1)(x + 2)} = \frac{1}{x - 1} + \frac{2}{x + 2}.}
 \]
 
 So
 
 \[
-\begin{aligned} &\int \frac{x^3 + 2x^2 + 2x - 2}{x^2 + x - 2}\,dx \\ &\quad= \frac{x^2}{2} + x + \ln\abs{x - 1} \\ &\qquad + 2\ln\abs{x + 2} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{x^3 + 2x^2 + 2x - 2}{x^2 + x - 2}\,dx \\ &\quad= \frac{x^2}{2} + x + \ln\abs{x - 1} \\ &\qquad + 2\ln\abs{x + 2} + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -759,37 +759,37 @@ Find (a) $\displaystyle\int \frac{4x}{(x - 1)^2(x + 1)}\,dx$ and (b) $\displayst
 \textbf{(a)} By Theorem 11.7, with constants $A\mathclose{\text{,}}$ $B$ and $D\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{4x}{(x - 1)^2(x + 1)} &= \frac{A}{x - 1} + \frac{B}{(x - 1)^2} \\ &\quad + \frac{D}{x + 1}. \end{aligned}
+\fitmath{\begin{aligned} \frac{4x}{(x - 1)^2(x + 1)} &= \frac{A}{x - 1} + \frac{B}{(x - 1)^2} \\ &\quad + \frac{D}{x + 1}. \end{aligned}}
 \]
 
 The cover-up method gives the coefficient of the highest power of $x - 1\mathclose{\text{,}}$ $B = \dfrac{4\cdot 1}{1 + 1} = 2\mathclose{\text{,}}$ and $D = \dfrac{4(-1)}{(-1 - 1)^2} = -1\mathclose{\text{.}}$ For $A\mathclose{\text{,}}$ multiply by the denominator,
 
 \[
-\begin{aligned} 4x &= A(x - 1)(x + 1) \\ &\quad + B(x + 1) + D(x - 1)^2, \end{aligned}
+\fitmath{\begin{aligned} 4x &= A(x - 1)(x + 1) \\ &\quad + B(x + 1) + D(x - 1)^2, \end{aligned}}
 \]
 
 and compare the coefficients of $x^2\mathclose{\text{:}}$ $0 = A + D\mathclose{\text{,}}$ so $A = 1\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} &\int \frac{4x}{(x - 1)^2(x + 1)}\,dx \\ &\quad= \int \Big(\frac{1}{x - 1} + \frac{2}{(x - 1)^2} \\ &\qquad - \frac{1}{x + 1}\Big)\,dx \\ &\quad= \ln\abs{x - 1} - \frac{2}{x - 1} \\ &\qquad - \ln\abs{x + 1} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{4x}{(x - 1)^2(x + 1)}\,dx \\ &\quad= \int \Big(\frac{1}{x - 1} + \frac{2}{(x - 1)^2} \\ &\qquad - \frac{1}{x + 1}\Big)\,dx \\ &\quad= \ln\abs{x - 1} - \frac{2}{x - 1} \\ &\qquad - \ln\abs{x + 1} + C. \end{aligned}}
 \]
 
 \textbf{(b)} $x^2 + 1$ is irreducible ($0^2 < 4\cdot 1\mathclose{\text{),}}$ so
 
 \[
-\frac{2x^2 + 4x + 4}{(x + 1)\big(x^2 + 1\big)} = \frac{A}{x + 1} + \frac{Bx + D}{x^2 + 1}.
+\fitmath{\frac{2x^2 + 4x + 4}{(x + 1)\big(x^2 + 1\big)} = \frac{A}{x + 1} + \frac{Bx + D}{x^2 + 1}.}
 \]
 
 The cover-up method gives $A = \dfrac{2 - 4 + 4}{(-1)^2 + 1} = 1\mathclose{\text{.}}$ Multiply by the denominator: $2x^2 + 4x + 4 = \big(x^2 + 1\big) + (Bx + D)(x + 1)\mathclose{\text{.}}$ Comparing the coefficients of $x^2$ gives $2 = 1 + B\mathclose{\text{,}}$ so $B = 1\mathclose{\text{,}}$ and the constant terms give $4 = 1 + D\mathclose{\text{,}}$ so $D = 3\mathclose{\text{;}}$ the coefficients of $x$ agree, $4 = B + D\mathclose{\text{.}}$ So the integrand is
 
 \[
-\frac{1}{x + 1} + \frac{x}{x^2 + 1} + \frac{3}{x^2 + 1},
+\fitmath{\frac{1}{x + 1} + \frac{x}{x^2 + 1} + \frac{3}{x^2 + 1},}
 \]
 
 and, with the substitution $w = x^2 + 1$ for the middle term,
 
 \[
-\begin{aligned} &\int \frac{2x^2 + 4x + 4}{(x + 1)\big(x^2 + 1\big)}\,dx \\ &\quad= \ln\abs{x + 1} + \tfrac12\ln\big(x^2 + 1\big) \\ &\qquad + 3\arctan x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{2x^2 + 4x + 4}{(x + 1)\big(x^2 + 1\big)}\,dx \\ &\quad= \ln\abs{x + 1} + \tfrac12\ln\big(x^2 + 1\big) \\ &\qquad + 3\arctan x + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -873,25 +873,25 @@ Choose a method for each integral, and evaluate it.
 \textbf{(a)} A rational function, but step 2 comes first: the numerator is half the derivative of the denominator. With $u = x^2 + 4\mathclose{\text{,}}$ $du = 2x\,dx\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \int \frac{x}{x^2 + 4}\,dx &= \frac12\int \frac{du}{u} \\ &= \frac12\ln\big(x^2 + 4\big) + C. \end{aligned}
+\fitmath{\begin{aligned} \int \frac{x}{x^2 + 4}\,dx &= \frac12\int \frac{du}{u} \\ &= \frac12\ln\big(x^2 + 4\big) + C. \end{aligned}}
 \]
 
 \textbf{(b)} A root: let $w = \sqrt x\mathclose{\text{,}}$ so that $x = w^2$ and $dx = 2w\,dw$ (Theorem 11.5(b), with the one-to-one substitution $x = w^2\mathclose{\text{,}}$ $w > 0\mathclose{\text{).}}$ The integral becomes $2\int we^w\,dw\mathclose{\text{,}}$ a product for parts: with $u = w$ and $dv = e^w\,dw\mathclose{\text{,}}$
 
 \[
-\begin{aligned} 2\int we^w\,dw &= 2\big(we^w - e^w\big) + C \\ &= 2\big(\sqrt x - 1\big)e^{\sqrt x} + C. \end{aligned}
+\fitmath{\begin{aligned} 2\int we^w\,dw &= 2\big(we^w - e^w\big) + C \\ &= 2\big(\sqrt x - 1\big)e^{\sqrt x} + C. \end{aligned}}
 \]
 
 \textbf{(c)} A rational function whose denominator has no real zeros, since $(-4)^2 - 4\cdot 13 = -36 < 0\mathclose{\text{.}}$ Complete the square, $x^2 - 4x + 13 = (x - 2)^2 + 9\mathclose{\text{,}}$ and use $\int \frac{du}{u^2 + a^2} = \frac1a\arctan\frac{u}{a} + C$ (\hyperref[m10:substitution]{Example 10.11}) with $u = x - 2$ and $a = 3\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int \frac{dx}{x^2 - 4x + 13} \\ &\quad= \frac13\arctan\frac{x - 2}{3} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{dx}{x^2 - 4x + 13} \\ &\quad= \frac13\arctan\frac{x - 2}{3} + C. \end{aligned}}
 \]
 
 \textbf{(d)} A root again: $w = \sqrt x\mathclose{\text{,}}$ $dx = 2w\,dw\mathclose{\text{,}}$ gives $2\int \dfrac{w^2}{1 + w^2}\,dw\mathclose{\text{,}}$ an improper rational function. Divide, or write $w^2 = (1 + w^2) - 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &2\int \frac{w^2}{1 + w^2}\,dw \\ &\quad= 2\int \Big(1 - \frac{1}{1 + w^2}\Big)\,dw \\ &\quad= 2w - 2\arctan w + C \\ &\quad= 2\sqrt x - 2\arctan\sqrt x + C. \end{aligned}
+\fitmath{\begin{aligned} &2\int \frac{w^2}{1 + w^2}\,dw \\ &\quad= 2\int \Big(1 - \frac{1}{1 + w^2}\Big)\,dw \\ &\quad= 2w - 2\arctan w + C \\ &\quad= 2\sqrt x - 2\arctan\sqrt x + C. \end{aligned}}
 \]
 \end{examplebox}
 
@@ -901,7 +901,7 @@ Reaching for a heavy method when a light one works. $\int \dfrac{x}{x^2 + 4}\,dx
 
 \section{Integration by computer}\label{m11:by-computer}
 
-Computer algebra systems such as SymPy integrate with the methods of this module and with algorithms that handle whole families of integrands at once. Module 10 introduced \code{sp.integrate} (\hyperref[m10:sympy]{Section 10.8}); here it is on integrals of this module, with the lesson of Module 10 in mind: an answer that looks different is not necessarily wrong.
+Computer algebra systems such as SymPy integrate with the methods of this module and with algorithms that handle whole families of integrands at once. Module 10 introduced \code{sp.\allowbreak{}integrate} (\hyperref[m10:sympy]{Section 10.8}); here it is on integrals of this module, with the lesson of Module 10 in mind: an answer that looks different is not necessarily wrong.
 
 \begin{computebox}{Compute it: Integrals of this module by computer}
 \codetitle{Python}
@@ -927,7 +927,7 @@ asinh(x/2)
 The first two are the answers of Examples 11.3 and 11.6, in SymPy’s order of terms. The third writes $\ln(x - 2)$ for $\ln\abs{x - 2}\mathclose{\text{,}}$ as Module 10 explained: SymPy’s \code{log} works with complex numbers, and its answer is right where $x > 2\mathclose{\text{.}}$ The fourth is $\operatorname{arsinh}\dfrac{x}{2} = \ln\Big(\dfrac{x}{2} + \sqrt{\dfrac{x^2}{4} + 1}\Big) = \ln\big(x + \sqrt{x^2 + 4}\big) - \ln 2\mathclose{\text{,}}$ by \hyperref[m06:ex-6-10]{Exercise 6.10}: Example 11.14’s answer minus the constant $\ln 2\mathclose{\text{.}}$ The fifth looks nothing like $\ln\abs{\sec x + \tan x}\mathclose{\text{.}}$ Where $\cos x \ne 0\mathclose{\text{,}}$ $\sin x - 1 < 0\mathclose{\text{,}}$ so SymPy’s $\ln(\sin x - 1)$ is a complex number, $\ln(1 - \sin x)$ plus the constant $\pi i\mathclose{\text{.}}$ Up to a constant, then, SymPy’s answer is
 
 \[
-\begin{aligned} \frac12\ln\frac{1 + \sin x}{1 - \sin x} &= \frac12\ln\frac{(1 + \sin x)^2}{\cos^2 x} \\ &= \ln\abs{\sec x + \tan x}, \end{aligned}
+\fitmath{\begin{aligned} \frac12\ln\frac{1 + \sin x}{1 - \sin x} &= \frac12\ln\frac{(1 + \sin x)^2}{\cos^2 x} \\ &= \ln\abs{\sec x + \tan x}, \end{aligned}}
 \]
 
 where the middle step multiplies the top and the bottom by $1 + \sin x\mathclose{\text{.}}$ Two right answers, again. To check an answer, differentiate it:
@@ -963,7 +963,7 @@ SymPy returns the integral unevaluated: it has found no antiderivative.
 \end{computebox}
 
 \begin{pitfallbox}{Watch out}
-Three things to remember about a computer’s antiderivative. \textbf{(1)} It leaves out “$+\,C$” and usually the absolute value bars, and it may use complex logarithms. \textbf{(2)} A different-looking answer may well be right: differentiate it, or compare it with yours at a few points of one interval, where the difference must be the same constant. \textbf{(3)} An unevaluated \code{Integral(...)} means that SymPy found no antiderivative, not that none exists; and a correct answer can be so long that a numerical value (Section 11.7) is more useful.
+Three things to remember about a computer’s antiderivative. \textbf{(1)} It leaves out “$+\,C$” and usually the absolute value bars, and it may use complex logarithms. \textbf{(2)} A different-looking answer may well be right: differentiate it, or compare it with yours at a few points of one interval, where the difference must be the same constant. \textbf{(3)} An unevaluated \code{Integral(.\allowbreak{}.\allowbreak{}.\allowbreak{})} means that SymPy found no antiderivative, not that none exists; and a correct answer can be so long that a numerical value (Section 11.7) is more useful.
 \end{pitfallbox}
 
 \subsection*{Functions with no elementary antiderivative}\label{m11:nonelementary}
@@ -977,7 +977,7 @@ An \textbf{elementary function} is a function that can be built from constants a
 Every function of Module 1’s catalogue is elementary, and so are combinations such as $e^{-x^2}\mathclose{\text{,}}$ $\sqrt{1 + \cos^2 x}\mathclose{\text{,}}$ $\sinh x = \tfrac12\big(e^x - e^{-x}\big)$ and $\ln\big(x + \sqrt{x^2 + 1}\big)\mathclose{\text{.}}$ The derivative of an elementary function is elementary: the rules of Modules 4 to 6 produce it. The antiderivative of an elementary function need not be. \textbf{Liouville’s theorem} describes what an elementary antiderivative must look like, if there is one; from it one can prove that none of
 
 \[
-e^{-x^2}, \quad \frac{\sin x}{x}, \quad \frac{1}{\ln x}, \quad \frac{e^x}{x}, \quad \sin\big(x^2\big)
+\fitmath{e^{-x^2}, \quad \frac{\sin x}{x}, \quad \frac{1}{\ln x}, \quad \frac{e^x}{x}, \quad \sin\big(x^2\big)}
 \]
 
 has an elementary antiderivative; nor has $e^{x^2}\mathclose{\text{,}}$ which Example 11.2 met. This series proves neither Liouville’s theorem nor these consequences of it: the proofs need algebra beyond the series. What they mean is not beyond it: no cleverness with the methods of this module will find such an antiderivative, because none exists.
@@ -1064,7 +1064,7 @@ There are 78,498 primes below a million, and $\operatorname{Li} 10^6 \approx 78{
 Two kinds of integral call for numbers rather than formulas: integrals of functions with no elementary antiderivative, such as $\int_0^1 e^{-x^2}\,dx\mathclose{\text{,}}$ and integrals of functions known only through measurements, such as a speed or a power read every few seconds. A \textbf{numerical integration rule} computes an integral from values of the integrand. The midpoint sum of Module 9 is one, the \textbf{midpoint rule}
 
 \[
-M_n = \Delta x\,\big[f(\bar x_1) + f(\bar x_2) + \dots + f(\bar x_n)\big],
+\fitmath{M_n = \Delta x\,\big[f(\bar x_1) + f(\bar x_2) + \dots + f(\bar x_n)\big],}
 \]
 
 where $\Delta x = \tfrac{b - a}{n}\mathclose{\text{,}}$ $x_i = a + i\,\Delta x\mathclose{\text{,}}$ and $\bar x_i = \tfrac12(x_{i-1} + x_i)$ is the midpoint of the \mbox{$i$th} subinterval (read “x bar i”; Module 9 wrote $m_i\mathclose{\text{).}}$ Its error shrank like $\tfrac{1}{n^2}$ (\hyperref[m09:riemann-sums]{Section 9.3}). This section adds two rules, explains why the errors behave as they do, and bounds them.
@@ -1074,16 +1074,16 @@ where $\Delta x = \tfrac{b - a}{n}\mathclose{\text{,}}$ $x_i = a + i\,\Delta x\m
 In Example 9.2 a car’s speed was read every 2 seconds. The left and right sums gave 100 m and 140 m, and their average, 120 m, was a better single estimate. Averaging $L_n$ and $R_n$ term by term gives
 
 \[
-\frac{L_n + R_n}{2} = \sum_{i=1}^{n} \frac{f(x_{i-1}) + f(x_i)}{2}\,\Delta x,
+\fitmath{\frac{L_n + R_n}{2} = \sum_{i=1}^{n} \frac{f(x_{i-1}) + f(x_i)}{2}\,\Delta x,}
 \]
 
-and each term is the area of a trapezoid: when $f$ is positive, the region under the chord that joins the points $(x_{i-1}, f(x_{i-1}))$ and $(x_i, f(x_i))$ of the graph (Figure 11.4, left). Every value of $f$ except the first and the last belongs to two neighbouring trapezoids, so collecting terms gives the following rule.
+and each term is the area of a trapezoid: when $f$ is positive, the region under the chord that joins the points $(x_{i-1},\allowbreak f(x_{i-1}))$ and $(x_i,\allowbreak f(x_i))$ of the graph (Figure 11.4, left). Every value of $f$ except the first and the last belongs to two neighbouring trapezoids, so collecting terms gives the following rule.
 
 \begin{definitionbox}{Definition 11.4\enspace\textperiodcentered\enspace The trapezoidal rule}
-Let $f$ be defined on $[a, b]\mathclose{\text{,}}$ let $n \ge 1$ be a whole number, $\Delta x = \tfrac{b - a}{n}$ and $x_i = a + i\,\Delta x\mathclose{\text{.}}$ The \textbf{trapezoidal rule} with $n$ subintervals is
+Let $f$ be defined on $[a,\allowbreak b]\mathclose{\text{,}}$ let $n \ge 1$ be a whole number, $\Delta x = \tfrac{b - a}{n}$ and $x_i = a + i\,\Delta x\mathclose{\text{.}}$ The \textbf{trapezoidal rule} with $n$ subintervals is
 
 \[
-\begin{aligned} T_n = \frac{\Delta x}{2}\big[&f(x_0) + 2f(x_1) \\ &+ 2f(x_2) + \dots \\ &+ 2f(x_{n-1}) + f(x_n)\big]. \end{aligned}
+\fitmath{\begin{aligned} T_n = \frac{\Delta x}{2}\big[&f(x_0) + 2f(x_1) \\ &+ 2f(x_2) + \dots \\ &+ 2f(x_{n-1}) + f(x_n)\big]. \end{aligned}}
 \]
 
 It is the average $\tfrac12(L_n + R_n)$ of the left and right sums.
@@ -1097,13 +1097,13 @@ Compute $T_4$ for $\displaystyle\int_1^2 \frac{dx}{x} = \ln 2\mathclose{\text{,}
 Here $\Delta x = 0.25\mathclose{\text{,}}$ and $\dfrac1x$ takes the values $1\mathclose{\text{,}}$ $\tfrac45\mathclose{\text{,}}$ $\tfrac23\mathclose{\text{,}}$ $\tfrac47$ and $\tfrac12$ at $x = 1\mathclose{\text{,}}$ 1.25, 1.5, 1.75 and 2 (\hyperref[m09:riemann-sums]{Example 9.4}). So
 
 \[
-\begin{aligned} T_4 &= \frac{0.25}{2}\Big[1 + 2\cdot\frac45 + 2\cdot\frac23 \\ &\qquad + 2\cdot\frac47 + \frac12\Big] \\ &= \frac{1171}{1680} \approx 0.69702, \end{aligned}
+\fitmath{\begin{aligned} T_4 &= \frac{0.25}{2}\Big[1 + 2\cdot\frac45 + 2\cdot\frac23 \\ &\qquad + 2\cdot\frac47 + \frac12\Big] \\ &= \frac{1171}{1680} \approx 0.69702, \end{aligned}}
 \]
 
 which is the average of $L_4 = \tfrac{319}{420}$ and $R_4 = \tfrac{533}{840}$ from Example 9.4. That example also found $M_4 \approx 0.6912\mathclose{\text{,}}$ or $0.69122$ to five decimal places. With $\ln 2 \approx 0.693147\mathclose{\text{,}}$
 
 \[
-\begin{aligned} E_T &= \ln 2 - T_4 \approx -0.00388, \\ E_M &= \ln 2 - M_4 \approx 0.00193. \end{aligned}
+\fitmath{\begin{aligned} E_T &= \ln 2 - T_4 \approx -0.00388, \\ E_M &= \ln 2 - M_4 \approx 0.00193. \end{aligned}}
 \]
 
 The trapezoidal rule overestimates, the midpoint rule underestimates, and the midpoint error is about half the size of the trapezoidal one.
@@ -1128,7 +1128,7 @@ $32$ & $-0.0000610$ & $0.0000305$ \\
 
 Two patterns stand out. Each time $n$ doubles, both errors are divided by about 4, as Module 9 found for midpoint sums. And at every $n\mathclose{\text{,}}$ $E_T \approx -2E_M\mathclose{\text{.}}$
 
-The signs come from the shape of the graph. The second derivative of $\tfrac1x$ is $\tfrac{2}{x^3}\mathclose{\text{,}}$ positive for every $x > 0\mathclose{\text{,}}$ so the graph is concave up on $(0, \infty)\mathclose{\text{,}}$ an open interval that contains $[1, 2]$ (\hyperref[m08:concavity]{Section 8.4}). It sags below each chord, and each trapezoid covers more than the region under the graph. So $T_n$ overestimates (Figure 11.4, left). For the midpoint rule, draw the tangent line at the midpoint of a subinterval. It passes through the middle of the top of the midpoint rectangle and cuts off two triangles of equal area, one above the top on one side and one below it on the other. So the rectangle has the same area as the trapezoid under the tangent line (Figure 11.4, right). A concave-up graph lies above its tangent lines (\hyperref[m08:concavity]{Theorem 8.11}), so that trapezoid lies below the graph, and $M_n$ underestimates. For a graph that is concave down, both conclusions turn round, as Module 9 saw in \hyperref[m09:ex-9-2]{Exercise 9.2}, where $M_4$ overestimated $\int_0^2 (4 - x^2)\,dx\mathclose{\text{.}}$
+The signs come from the shape of the graph. The second derivative of $\tfrac1x$ is $\tfrac{2}{x^3}\mathclose{\text{,}}$ positive for every $x > 0\mathclose{\text{,}}$ so the graph is concave up on $(0,\allowbreak \infty)\mathclose{\text{,}}$ an open interval that contains $[1,\allowbreak 2]$ (\hyperref[m08:concavity]{Section 8.4}). It sags below each chord, and each trapezoid covers more than the region under the graph. So $T_n$ overestimates (Figure 11.4, left). For the midpoint rule, draw the tangent line at the midpoint of a subinterval. It passes through the middle of the top of the midpoint rectangle and cuts off two triangles of equal area, one above the top on one side and one below it on the other. So the rectangle has the same area as the trapezoid under the tangent line (Figure 11.4, right). A concave-up graph lies above its tangent lines (\hyperref[m08:concavity]{Theorem 8.11}), so that trapezoid lies below the graph, and $M_n$ underestimates. For a graph that is concave down, both conclusions turn round, as Module 9 saw in \hyperref[m09:ex-9-2]{Exercise 9.2}, where $M_4$ overestimated $\int_0^2 (4 - x^2)\,dx\mathclose{\text{.}}$
 
 \begin{figurebox}
 \centering
@@ -1139,42 +1139,42 @@ The signs come from the shape of the graph. The second derivative of $\tfrac1x$ 
 \subsection*{Error bounds}\label{m11:error-bounds}
 
 \begin{theorembox}{Theorem 11.8\enspace\textperiodcentered\enspace Error bounds for the midpoint and trapezoidal rules}
-Let $f''$ be continuous on $[a, b]\mathclose{\text{,}}$ and let $K$ be a number with $\abs{f''(x)} \le K$ for every $x$ in $[a, b]\mathclose{\text{.}}$ Then, for every $n \ge 1\mathclose{\text{,}}$
+Let $f''$ be continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ and let $K$ be a number with $\abs{f''(x)} \le K$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{.}}$ Then, for every $n \ge 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \abs{E_T} &\le \frac{K(b - a)^3}{12n^2} \quad\text{and} \\ \abs{E_M} &\le \frac{K(b - a)^3}{24n^2}. \end{aligned}
+\fitmath{\begin{aligned} \abs{E_T} &\le \frac{K(b - a)^3}{12n^2} \quad\text{and} \\ \abs{E_M} &\le \frac{K(b - a)^3}{24n^2}. \end{aligned}}
 \]
 
-If $f''(x) \ge 0$ for every $x$ in $[a, b]\mathclose{\text{,}}$ then $M_n \le \int_a^b f(x)\,dx \le T_n\mathclose{\text{;}}$ if $f''(x) \le 0$ for every $x$ in $[a, b]\mathclose{\text{,}}$ then $T_n \le \int_a^b f(x)\,dx \le M_n\mathclose{\text{.}}$
+If $f''(x) \ge 0$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{,}}$ then $M_n \le \int_a^b f(x)\,dx \le T_n\mathclose{\text{;}}$ if $f''(x) \le 0$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{,}}$ then $T_n \le \int_a^b f(x)\,dx \le M_n\mathclose{\text{.}}$
 \end{theorembox}
 
-Such a $K$ exists: $\abs{f''}$ is continuous on the closed interval $[a, b]\mathclose{\text{,}}$ so it has a largest value there, by the Extreme Value Theorem (\hyperref[m03:evt]{Module 3}). The bounds shrink like $\tfrac{1}{n^2}\mathclose{\text{,}}$ and the bound for $M_n$ is half the bound for $T_n\mathclose{\text{.}}$ A bound only limits the size of an error, but the errors themselves usually follow the same pattern: the Going deeper box shows why doubling $n$ divides them by about 4, and why $E_T \approx -2E_M\mathclose{\text{.}}$ It also proves the trapezoidal half of the theorem; Exercise 11.12 proves the midpoint half in the same way.
+Such a $K$ exists: $\abs{f''}$ is continuous on the closed interval $[a,\allowbreak b]\mathclose{\text{,}}$ so it has a largest value there, by the Extreme Value Theorem (\hyperref[m03:evt]{Module 3}). The bounds shrink like $\tfrac{1}{n^2}\mathclose{\text{,}}$ and the bound for $M_n$ is half the bound for $T_n\mathclose{\text{.}}$ A bound only limits the size of an error, but the errors themselves usually follow the same pattern: the Going deeper box shows why doubling $n$ divides them by about 4, and why $E_T \approx -2E_M\mathclose{\text{.}}$ It also proves the trapezoidal half of the theorem; Exercise 11.12 proves the midpoint half in the same way.
 
 \begin{deeperbox}{Going deeper: Why the theorem is true, and the factors 4 and −2}
-Take one subinterval $[p, q]\mathclose{\text{,}}$ of width $w = q - p\mathclose{\text{,}}$ and the function $k(x) = \tfrac12(x - p)(q - x)\mathclose{\text{.}}$ It is at least 0 on $[p, q]$ and 0 at both ends; $k'(x) = \tfrac{p + q}{2} - x\mathclose{\text{,}}$ so $k'(p) = \tfrac{w}{2}$ and $k'(q) = -\tfrac{w}{2}\mathclose{\text{;}}$ and $k''(x) = -1\mathclose{\text{.}}$ Integrate $\int_p^q k f''\,dx$ by parts twice (Theorem 11.2), first with $u = k$ and $dv = f''(x)\,dx\mathclose{\text{,}}$ then with $u = k'$ and $dv = f'(x)\,dx\mathclose{\text{:}}$
+Take one subinterval $[p,\allowbreak q]\mathclose{\text{,}}$ of width $w = q - p\mathclose{\text{,}}$ and the function $k(x) = \tfrac12(x - p)(q - x)\mathclose{\text{.}}$ It is at least 0 on $[p,\allowbreak q]$ and 0 at both ends; $k'(x) = \tfrac{p + q}{2} - x\mathclose{\text{,}}$ so $k'(p) = \tfrac{w}{2}$ and $k'(q) = -\tfrac{w}{2}\mathclose{\text{;}}$ and $k''(x) = -1\mathclose{\text{.}}$ Integrate $\int_p^q k f''\,dx$ by parts twice (Theorem 11.2), first with $u = k$ and $dv = f''(x)\,dx\mathclose{\text{,}}$ then with $u = k'$ and $dv = f'(x)\,dx\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int_p^q k f''\,dx \\ &\quad= \big[kf'\big]_p^q - \int_p^q k'f'\,dx \\ &\quad= 0 - \big[k'f\big]_p^q + \int_p^q k''f\,dx \\ &\quad= \frac{w}{2}\big(f(p) + f(q)\big) - \int_p^q f\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_p^q k f''\,dx \\ &\quad= \big[kf'\big]_p^q - \int_p^q k'f'\,dx \\ &\quad= 0 - \big[k'f\big]_p^q + \int_p^q k''f\,dx \\ &\quad= \frac{w}{2}\big(f(p) + f(q)\big) - \int_p^q f\,dx. \end{aligned}}
 \]
 
 So the error of a single trapezoid is
 
 \[
-\begin{aligned} &\int_p^q f(x)\,dx - \frac{w}{2}\big(f(p) + f(q)\big) \\ &\quad= -\int_p^q k(x)\,f''(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_p^q f(x)\,dx - \frac{w}{2}\big(f(p) + f(q)\big) \\ &\quad= -\int_p^q k(x)\,f''(x)\,dx. \end{aligned}}
 \]
 
 \textbf{The bound.} Since $k \ge 0$ and $-K \le f'' \le K\mathclose{\text{,}}$ the comparison theorem (\hyperref[m09:properties]{Theorem 9.7}) puts the right side between $-K\int_p^q k\,dx$ and $K\int_p^q k\,dx\mathclose{\text{,}}$ and $\int_p^q k(x)\,dx = \tfrac{w^3}{12}\mathclose{\text{.}}$ So each trapezoid is in error by at most $\tfrac{Kw^3}{12}\mathclose{\text{.}}$ There are $n$ trapezoids, each of width $w = \tfrac{b - a}{n}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \abs{E_T} &\le n\cdot\frac{K}{12}\Big(\frac{b - a}{n}\Big)^3 \\ &= \frac{K(b - a)^3}{12n^2}. \end{aligned}
+\fitmath{\begin{aligned} \abs{E_T} &\le n\cdot\frac{K}{12}\Big(\frac{b - a}{n}\Big)^3 \\ &= \frac{K(b - a)^3}{12n^2}. \end{aligned}}
 \]
 
 \textbf{The sign.} If $f'' \ge 0\mathclose{\text{,}}$ each $-\int_p^q kf''\,dx$ is at most 0, so $E_T \le 0\mathclose{\text{:}}$ $T_n$ overestimates.
 
-\textbf{The factors 4 and $-2\mathclose{\text{.}}$} If $f''$ hardly changes across $[p, q]\mathclose{\text{,}}$ the error of one trapezoid is close to $-f''(p)\int_p^q k\,dx = -f''(p)\tfrac{w^3}{12}\mathclose{\text{.}}$ Adding up over the subintervals, with $w = \Delta x\mathclose{\text{,}}$
+\textbf{The factors 4 and $-2\mathclose{\text{.}}$} If $f''$ hardly changes across $[p,\allowbreak q]\mathclose{\text{,}}$ the error of one trapezoid is close to $-f''(p)\int_p^q k\,dx = -f''(p)\tfrac{w^3}{12}\mathclose{\text{.}}$ Adding up over the subintervals, with $w = \Delta x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} E_T &\approx -\frac{\Delta x^2}{12}\sum_{i=1}^{n} f''(x_{i-1})\,\Delta x \\ &\approx -\frac{\Delta x^2}{12}\int_a^b f''(x)\,dx \\ &= -\frac{\Delta x^2}{12}\big(f'(b) - f'(a)\big), \end{aligned}
+\fitmath{\begin{aligned} E_T &\approx -\frac{\Delta x^2}{12}\sum_{i=1}^{n} f''(x_{i-1})\,\Delta x \\ &\approx -\frac{\Delta x^2}{12}\int_a^b f''(x)\,dx \\ &= -\frac{\Delta x^2}{12}\big(f'(b) - f'(a)\big), \end{aligned}}
 \]
 
 because the sum is a Riemann sum of $f''\mathclose{\text{.}}$ In the same way, the formula of Exercise 11.12(b) gives $E_M \approx \tfrac{\Delta x^2}{24}\big(f'(b) - f'(a)\big)\mathclose{\text{.}}$ Halving $\Delta x$ divides both by 4, and $E_T \approx -2E_M\mathclose{\text{.}}$ For $\ln 2$ with $n = 4\mathclose{\text{,}}$ $f'(x) = -\tfrac{1}{x^2}$ gives $f'(2) - f'(1) = \tfrac34\mathclose{\text{,}}$ and the two formulas predict $E_T \approx -0.00391$ and $E_M \approx 0.00195\mathclose{\text{,}}$ close to the true $-0.00388$ and $0.00193$ of Example 11.19.
@@ -1183,44 +1183,44 @@ because the sum is a Riemann sum of $f''\mathclose{\text{.}}$ In the same way, t
 \begin{examplebox}{Example 11.20\enspace\textperiodcentered\enspace How many subintervals?}
 How large must $n$ be for $T_n\mathclose{\text{,}}$ and for $M_n\mathclose{\text{,}}$ to approximate $\ln 2 = \int_1^2 \frac{dx}{x}$ with an error of at most $10^{-6}\mathclose{\text{?}}$
 
-$f(x) = \tfrac1x$ has $f''(x) = \tfrac{2}{x^3}\mathclose{\text{,}}$ which on $[1, 2]$ is positive and largest at $x = 1\mathclose{\text{,}}$ so take $K = 2\mathclose{\text{.}}$ With $b - a = 1\mathclose{\text{,}}$ Theorem 11.8 guarantees
+$f(x) = \tfrac1x$ has $f''(x) = \tfrac{2}{x^3}\mathclose{\text{,}}$ which on $[1,\allowbreak 2]$ is positive and largest at $x = 1\mathclose{\text{,}}$ so take $K = 2\mathclose{\text{.}}$ With $b - a = 1\mathclose{\text{,}}$ Theorem 11.8 guarantees
 
 \[
-\abs{E_T} \le \frac{2}{12n^2} = \frac{1}{6n^2}.
+\fitmath{\abs{E_T} \le \frac{2}{12n^2} = \frac{1}{6n^2}.}
 \]
 
-This is at most $10^{-6}$ when $n^2 \ge \tfrac{10^6}{6} \approx 166{,}667\mathclose{\text{.}}$ Since $408^2 = 166{,}464$ is too small and $409^2 = 167{,}281$ is enough, $n = 409$ subintervals suffice. For the midpoint rule, $\tfrac{1}{12n^2} \le 10^{-6}$ needs $n^2 \ge 83{,}334\mathclose{\text{,}}$ and $n = 289$ suffices ($288^2 = 82{,}944\mathclose{\text{,}}$ $289^2 = 83{,}521\mathclose{\text{).}}$ These values of $n$ are guaranteed to be enough; they may be more than necessary, because over most of $[1, 2]$ the second derivative is much smaller than $K\mathclose{\text{.}}$
+This is at most $10^{-6}$ when $n^2 \ge \tfrac{10^6}{6} \approx 166{,}667\mathclose{\text{.}}$ Since $408^2 = 166{,}464$ is too small and $409^2 = 167{,}281$ is enough, $n = 409$ subintervals suffice. For the midpoint rule, $\tfrac{1}{12n^2} \le 10^{-6}$ needs $n^2 \ge 83{,}334\mathclose{\text{,}}$ and $n = 289$ suffices ($288^2 = 82{,}944\mathclose{\text{,}}$ $289^2 = 83{,}521\mathclose{\text{).}}$ These values of $n$ are guaranteed to be enough; they may be more than necessary, because over most of $[1,\allowbreak 2]$ the second derivative is much smaller than $K\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-$K$ must bound $\abs{f''}$ on the whole interval: take its largest value, not its value at a convenient point. With $K = f''(2) = \tfrac14$ for $\tfrac1x$ on $[1, 2]\mathclose{\text{,}}$ the “bound” for $T_4$ would be $\tfrac{1}{768} \approx 0.0013\mathclose{\text{,}}$ less than the actual error, 0.0039. And a bound is a guarantee, not an estimate: the true error may be much smaller.
+$K$ must bound $\abs{f''}$ on the whole interval: take its largest value, not its value at a convenient point. With $K = f''(2) = \tfrac14$ for $\tfrac1x$ on $[1,\allowbreak 2]\mathclose{\text{,}}$ the “bound” for $T_4$ would be $\tfrac{1}{768} \approx 0.0013\mathclose{\text{,}}$ less than the actual error, 0.0039. And a bound is a guarantee, not an estimate: the true error may be much smaller.
 \end{pitfallbox}
 
 \subsection*{Simpson’s rule}\label{m11:simpson}
 
-The trapezoidal rule replaces the graph by chords, straight lines through two points. A parabola through three points can follow a curve much more closely, and the area under one is easy to find. Let $y = Ax^2 + Bx + C$ pass through the points $(-h, y_0)\mathclose{\text{,}}$ $(0, y_1)$ and $(h, y_2)\mathclose{\text{,}}$ where $h > 0\mathclose{\text{.}}$ Then, since the odd term $Bx$ contributes 0,
+The trapezoidal rule replaces the graph by chords, straight lines through two points. A parabola through three points can follow a curve much more closely, and the area under one is easy to find. Let $y = Ax^2 + Bx + C$ pass through the points $(-h,\allowbreak y_0)\mathclose{\text{,}}$ $(0,\allowbreak y_1)$ and $(h,\allowbreak y_2)\mathclose{\text{,}}$ where $h > 0\mathclose{\text{.}}$ Then, since the odd term $Bx$ contributes 0,
 
 \[
-\begin{aligned} \int_{-h}^{h} \big(Ax^2 + Bx + C\big)\,dx &= \frac23Ah^3 + 2Ch \\ &= \frac{h}{3}\big(2Ah^2 + 6C\big). \end{aligned}
+\fitmath{\begin{aligned} \int_{-h}^{h} \big(Ax^2 + Bx + C\big)\,dx &= \frac23Ah^3 + 2Ch \\ &= \frac{h}{3}\big(2Ah^2 + 6C\big). \end{aligned}}
 \]
 
 The three points give $y_0 = Ah^2 - Bh + C\mathclose{\text{,}}$ $y_1 = C$ and $y_2 = Ah^2 + Bh + C\mathclose{\text{,}}$ so $y_0 + 4y_1 + y_2 = 2Ah^2 + 6C\mathclose{\text{,}}$ and the area is
 
 \[
-\frac{h}{3}\big(y_0 + 4y_1 + y_2\big).
+\fitmath{\frac{h}{3}\big(y_0 + 4y_1 + y_2\big).}
 \]
 
-Such a parabola always exists: $C = y_1\mathclose{\text{,}}$ $B = \tfrac{y_2 - y_0}{2h}$ and $A = \tfrac{y_0 - 2y_1 + y_2}{2h^2}$ (a straight line if $A = 0\mathclose{\text{).}}$ The area depends only on the three heights and the spacing $h\mathclose{\text{,}}$ so it is the same for any three equally spaced points, wherever they are on the \mbox{$x$-axis}: sliding the picture sideways does not change it. Now cut $[a, b]$ into an even number $n$ of subintervals, pass a parabola through the points of the graph above $x_0\mathclose{\text{,}}$ $x_1$ and $x_2\mathclose{\text{,}}$ another through those above $x_2\mathclose{\text{,}}$ $x_3$ and $x_4\mathclose{\text{,}}$ and so on, and add up the areas under them (Figure 11.5, left).
+Such a parabola always exists: $C = y_1\mathclose{\text{,}}$ $B = \tfrac{y_2 - y_0}{2h}$ and $A = \tfrac{y_0 - 2y_1 + y_2}{2h^2}$ (a straight line if $A = 0\mathclose{\text{).}}$ The area depends only on the three heights and the spacing $h\mathclose{\text{,}}$ so it is the same for any three equally spaced points, wherever they are on the \mbox{$x$-axis}: sliding the picture sideways does not change it. Now cut $[a,\allowbreak b]$ into an even number $n$ of subintervals, pass a parabola through the points of the graph above $x_0\mathclose{\text{,}}$ $x_1$ and $x_2\mathclose{\text{,}}$ another through those above $x_2\mathclose{\text{,}}$ $x_3$ and $x_4\mathclose{\text{,}}$ and so on, and add up the areas under them (Figure 11.5, left).
 
 \begin{definitionbox}{Definition 11.5\enspace\textperiodcentered\enspace Simpson’s rule}
 Let $n$ be even, $\Delta x = \tfrac{b - a}{n}$ and $x_i = a + i\,\Delta x\mathclose{\text{.}}$ \textbf{Simpson’s rule} with $n$ subintervals is
 
 \[
-\begin{aligned} S_n = \frac{\Delta x}{3}\big[&f(x_0) + 4f(x_1) + 2f(x_2) \\ &+ 4f(x_3) + \dots + 2f(x_{n-2}) \\ &+ 4f(x_{n-1}) + f(x_n)\big]. \end{aligned}
+\fitmath{\begin{aligned} S_n = \frac{\Delta x}{3}\big[&f(x_0) + 4f(x_1) + 2f(x_2) \\ &+ 4f(x_3) + \dots + 2f(x_{n-2}) \\ &+ 4f(x_{n-1}) + f(x_n)\big]. \end{aligned}}
 \]
 \end{definitionbox}
 
-The coefficients follow the pattern $1, 4, 2, 4, 2, \dots, 4, 1\mathclose{\text{:}}$ each point with an odd index is the middle of a pair of subintervals, with weight 4, and each interior point with an even index is shared by two pairs, with weight $1 + 1 = 2\mathclose{\text{.}}$ The error is $E_S = \int_a^b f(x)\,dx - S_n\mathclose{\text{.}}$
+The coefficients follow the pattern $1,\allowbreak 4,\allowbreak 2,\allowbreak 4,\allowbreak 2,\allowbreak \dots,\allowbreak 4,\allowbreak 1\mathclose{\text{:}}$ each point with an odd index is the middle of a pair of subintervals, with weight 4, and each interior point with an even index is shared by two pairs, with weight $1 + 1 = 2\mathclose{\text{.}}$ The error is $E_S = \int_a^b f(x)\,dx - S_n\mathclose{\text{.}}$
 
 \begin{examplebox}{Example 11.21\enspace\textperiodcentered\enspace Simpson’s rule for ln 2}
 Compute $S_4$ for $\displaystyle\int_1^2 \frac{dx}{x}\mathclose{\text{.}}$
@@ -1228,7 +1228,7 @@ Compute $S_4$ for $\displaystyle\int_1^2 \frac{dx}{x}\mathclose{\text{.}}$
 With $\Delta x = 0.25$ and the values of $\tfrac1x$ used in Example 11.19,
 
 \[
-\begin{aligned} S_4 &= \frac{0.25}{3}\Big[1 + 4\cdot\frac45 + 2\cdot\frac23 \\ &\qquad + 4\cdot\frac47 + \frac12\Big] \\ &= \frac{1747}{2520} \approx 0.693254. \end{aligned}
+\fitmath{\begin{aligned} S_4 &= \frac{0.25}{3}\Big[1 + 4\cdot\frac45 + 2\cdot\frac23 \\ &\qquad + 4\cdot\frac47 + \frac12\Big] \\ &= \frac{1747}{2520} \approx 0.693254. \end{aligned}}
 \]
 
 Its error is $E_S = \ln 2 - S_4 \approx -0.000107\mathclose{\text{,}}$ about 36 times smaller than the error of $T_4\mathclose{\text{,}}$ from the same five values of $f\mathclose{\text{.}}$
@@ -1236,7 +1236,7 @@ Its error is $E_S = \ln 2 - S_4 \approx -0.000107\mathclose{\text{,}}$ about 36 
 Simpson’s rule is in fact a weighted average of the other two. The points of $S_{2n}$ are those of $T_n$ together with the midpoints used by $M_n\mathclose{\text{,}}$ and grouping the terms shows that
 
 \[
-S_{2n} = \frac{T_n + 2M_n}{3}.
+\fitmath{S_{2n} = \frac{T_n + 2M_n}{3}.}
 \]
 
 Here, with $T_2 = \tfrac{17}{24}$ and $M_2 = \tfrac{24}{35}\mathclose{\text{,}}$ $\tfrac13\big(\tfrac{17}{24} + \tfrac{48}{35}\big) = \tfrac{1747}{2520} = S_4\mathclose{\text{.}}$ Since $E_T \approx -2E_M\mathclose{\text{,}}$ the weights 1 and 2 make the two errors nearly cancel.
@@ -1249,23 +1249,23 @@ If $f$ is a polynomial of degree at most 3, then $S_n = \int_a^b f(x)\,dx$ for e
 \end{theorembox}
 
 \begin{proof}
-$S_n$ adds up the rule over pairs of subintervals, and the integral adds up over them too, so it is enough to show that the rule is exact on one pair, $[m - h, m + h]\mathclose{\text{.}}$ Substituting $x = m + s$ and expanding the powers $(m + s)^k$ writes $f$ as $c_0 + c_1(x - m) + c_2(x - m)^2 + c_3(x - m)^3\mathclose{\text{,}}$ with constants $c_j\mathclose{\text{.}}$ The part $c_0 + c_1(x - m) + c_2(x - m)^2$ is a parabola or a line, so the rule gives its integral exactly, by construction. For $(x - m)^3\mathclose{\text{,}}$ the integral over $[m - h, m + h]$ is 0, because the function is odd about $m\mathclose{\text{;}}$ and the rule gives $\tfrac{h}{3}\big((-h)^3 + 4\cdot 0 + h^3\big) = 0$ too. Both the integral and the rule are linear (the value for a sum of functions is the sum of the values, and constant factors come out), so the rule is exact for $f\mathclose{\text{.}}$
+$S_n$ adds up the rule over pairs of subintervals, and the integral adds up over them too, so it is enough to show that the rule is exact on one pair, $[m - h,\allowbreak m + h]\mathclose{\text{.}}$ Substituting $x = m + s$ and expanding the powers $(m + s)^k$ writes $f$ as $c_0 + c_1(x - m) + c_2(x - m)^2 + c_3(x - m)^3\mathclose{\text{,}}$ with constants $c_j\mathclose{\text{.}}$ The part $c_0 + c_1(x - m) + c_2(x - m)^2$ is a parabola or a line, so the rule gives its integral exactly, by construction. For $(x - m)^3\mathclose{\text{,}}$ the integral over $[m - h,\allowbreak m + h]$ is 0, because the function is odd about $m\mathclose{\text{;}}$ and the rule gives $\tfrac{h}{3}\big((-h)^3 + 4\cdot 0 + h^3\big) = 0$ too. Both the integral and the rule are linear (the value for a sum of functions is the sum of the values, and constant factors come out), so the rule is exact for $f\mathclose{\text{.}}$
 \end{proof}
 
 The error bound for Simpson’s rule involves the fourth derivative $f^{(4)}\mathclose{\text{.}}$
 
 \begin{theorembox}{Theorem 11.10\enspace\textperiodcentered\enspace Error bound for Simpson’s rule}
-Let $f^{(4)}$ be continuous on $[a, b]\mathclose{\text{,}}$ and let $K$ be a number with $\abs{f^{(4)}(x)} \le K$ for every $x$ in $[a, b]\mathclose{\text{.}}$ Then, for every even $n\mathclose{\text{,}}$
+Let $f^{(4)}$ be continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ and let $K$ be a number with $\abs{f^{(4)}(x)} \le K$ for every $x$ in $[a,\allowbreak b]\mathclose{\text{.}}$ Then, for every even $n\mathclose{\text{,}}$
 
 \[
-\abs{E_S} \le \frac{K(b - a)^5}{180n^4}.
+\fitmath{\abs{E_S} \le \frac{K(b - a)^5}{180n^4}.}
 \]
 \end{theorembox}
 
-The proof uses the idea of the Going deeper box with a longer calculation, and this series omits it. The bound agrees with Theorem 11.9: for a cubic, $f^{(4)} = 0\mathclose{\text{,}}$ so $K = 0$ and the error is 0. It shrinks like $\tfrac{1}{n^4}\mathclose{\text{:}}$ doubling $n$ divides it by $2^4 = 16\mathclose{\text{,}}$ and for a smooth $f$ the error itself usually falls by about the same factor, as the Compute it box below shows. For $\ln 2\mathclose{\text{,}}$ $f^{(4)}(x) = \tfrac{24}{x^5} \le 24$ on $[1, 2]\mathclose{\text{,}}$ and $\tfrac{24}{180n^4} \le 10^{-6}$ needs $n^4 \ge 133{,}334\mathclose{\text{,}}$ that is, $n \ge 19.11\mathclose{\text{.}}$ With $n$ even, $n = 20$ suffices: twenty subintervals, where the trapezoidal rule needed 409.
+The proof uses the idea of the Going deeper box with a longer calculation, and this series omits it. The bound agrees with Theorem 11.9: for a cubic, $f^{(4)} = 0\mathclose{\text{,}}$ so $K = 0$ and the error is 0. It shrinks like $\tfrac{1}{n^4}\mathclose{\text{:}}$ doubling $n$ divides it by $2^4 = 16\mathclose{\text{,}}$ and for a smooth $f$ the error itself usually falls by about the same factor, as the Compute it box below shows. For $\ln 2\mathclose{\text{,}}$ $f^{(4)}(x) = \tfrac{24}{x^5} \le 24$ on $[1,\allowbreak 2]\mathclose{\text{,}}$ and $\tfrac{24}{180n^4} \le 10^{-6}$ needs $n^4 \ge 133{,}334\mathclose{\text{,}}$ that is, $n \ge 19.11\mathclose{\text{.}}$ With $n$ even, $n = 20$ suffices: twenty subintervals, where the trapezoidal rule needed 409.
 
 \begin{computebox}{Compute it: The three rules side by side}
-Each rule is a few lines of Python. The test integral $\int_0^1 e^{-x^2}\,dx$ has no elementary antiderivative, but Python’s \code{math.erf} gives its value, $\tfrac{\sqrt\pi}{2}\operatorname{erf} 1\mathclose{\text{,}}$ to about 16 significant digits:
+Each rule is a few lines of Python. The test integral $\int_0^1 e^{-x^2}\,dx$ has no elementary antiderivative, but Python’s \code{math.\allowbreak{}erf} gives its value, $\tfrac{\sqrt\pi}{2}\operatorname{erf} 1\mathclose{\text{,}}$ to about 16 significant digits:
 
 \codetitle{Python}
 \begin{codepython}
@@ -1314,13 +1314,13 @@ T [4.01, 4.0, 4.0, 4.0]
 S [15.72, 15.95, 15.99, 16.0]
 \end{codeoutput}
 
-The midpoint and trapezoidal errors fall by a factor of 4 at each doubling, and Simpson’s by a factor close to 16, as their bounds in Theorems 11.8 and 11.10 do. With 16 subintervals Simpson’s rule is already within $2 \times 10^{-7}$ of the integral, closer than the trapezoidal rule with 64. The midpoint rule overestimates here, because the graph of $e^{-x^2}$ is concave down on $\big(-\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\big)\mathclose{\text{,}}$ an interval that covers most of $[0, 1]$ (more precisely, because $f'(1) - f'(0) = -\tfrac{2}{e}$ is negative, in the estimate of the Going deeper box); and $E_T \approx -2E_M$ once more.
+The midpoint and trapezoidal errors fall by a factor of 4 at each doubling, and Simpson’s by a factor close to 16, as their bounds in Theorems 11.8 and 11.10 do. With 16 subintervals Simpson’s rule is already within $2 \times 10^{-7}$ of the integral, closer than the trapezoidal rule with 64. The midpoint rule overestimates here, because the graph of $e^{-x^2}$ is concave down on $\big(-\tfrac{1}{\sqrt2},\allowbreak \tfrac{1}{\sqrt2}\big)\mathclose{\text{,}}$ an interval that covers most of $[0,\allowbreak 1]$ (more precisely, because $f'(1) - f'(0) = -\tfrac{2}{e}$ is negative, in the estimate of the Going deeper box); and $E_T \approx -2E_M$ once more.
 \end{computebox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-11-5.pdf}
-\captionof{figure}{Simpson’s rule. Left: with $n = 4\mathclose{\text{,}}$ two parabolas (purple, dashed), each through three points of the graph of $f(x) = 1 + \tfrac12\sin 2x + \tfrac{x}{4}$ (blue), replace the graph on $[0, 4]\mathclose{\text{;}}$ the shaded areas under them add up to $S_4\mathclose{\text{.}}$ Right: the size of the errors of the three rules for $\int_0^1 e^{-x^2}\,dx$ against $n\mathclose{\text{,}}$ on logarithmic scales, on which a power $C/n^p$ is a straight line of slope $-p\mathclose{\text{.}}$ The midpoint and trapezoidal errors fall along lines of slope $-2\mathclose{\text{,}}$ the errors of Simpson’s rule along a line of slope $-4\mathclose{\text{.}}$}\label{m11:fig-11-5}
+\captionof{figure}{Simpson’s rule. Left: with $n = 4\mathclose{\text{,}}$ two parabolas (purple, dashed), each through three points of the graph of $f(x) = 1 + \tfrac12\sin 2x + \tfrac{x}{4}$ (blue), replace the graph on $[0,\allowbreak 4]\mathclose{\text{;}}$ the shaded areas under them add up to $S_4\mathclose{\text{.}}$ Right: the size of the errors of the three rules for $\int_0^1 e^{-x^2}\,dx$ against $n\mathclose{\text{,}}$ on logarithmic scales, on which a power $C/n^p$ is a straight line of slope $-p\mathclose{\text{.}}$ The midpoint and trapezoidal errors fall along lines of slope $-2\mathclose{\text{,}}$ the errors of Simpson’s rule along a line of slope $-4\mathclose{\text{.}}$}\label{m11:fig-11-5}
 \end{figurebox}
 
 \begin{widgetbox}
@@ -1332,12 +1332,12 @@ The web edition has an interactive demonstration here (\code{riemann-sums}): \ur
 \begin{itemize}
 \item \textbf{A smooth function given by a formula.} Simpson’s rule, or a library routine. Doubling $n$ is a practical check: for Simpson’s rule the error of $S_{2n}$ is about $\tfrac{1}{15}(S_{2n} - S_n)\mathclose{\text{,}}$ since $S_{2n} - S_n = E_S(n) - E_S(2n) \approx 16E_S(2n) - E_S(2n)\mathclose{\text{.}}$ Library routines go further: they use \textbf{adaptive} rules, which keep halving the subintervals only where the integrand changes fast. The widget computes its accurate value of the integral that way, with Simpson’s rule.
 \item \textbf{Measurements.} Readings at equally spaced times suit the trapezoidal rule, or Simpson’s rule when the number of intervals is even; the midpoint rule needs values at the midpoints, which you usually do not have. Readings at unequal spacing are added up as trapezoids, one interval at a time.
-\item \textbf{A kink or an infinite slope.} The error bounds need a bounded $f''$ or $f^{(4)}\mathclose{\text{.}}$ For $\sqrt x$ on $[0, 1]\mathclose{\text{,}}$ $\big(\sqrt x\big)'' = -\tfrac14x^{-3/2}$ is unbounded near 0, and doubling $n$ divides the error of Simpson’s rule by only about 2.8, not 16. Split the interval at a kink, or remove the trouble with a substitution: $x = t^2$ turns $\int_0^1 \sqrt x\,dx$ into $\int_0^1 2t^2\,dt\mathclose{\text{,}}$ which Simpson’s rule integrates exactly.
+\item \textbf{A kink or an infinite slope.} The error bounds need a bounded $f''$ or $f^{(4)}\mathclose{\text{.}}$ For $\sqrt x$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ $\big(\sqrt x\big)'' = -\tfrac14x^{-3/2}$ is unbounded near 0, and doubling $n$ divides the error of Simpson’s rule by only about 2.8, not 16. Split the interval at a kink, or remove the trouble with a substitution: $x = t^2$ turns $\int_0^1 \sqrt x\,dx$ into $\int_0^1 2t^2\,dt\mathclose{\text{,}}$ which Simpson’s rule integrates exactly.
 \item \textbf{Very many subintervals.} Every value of $f$ carries a rounding error of about $10^{-16}$ of its size (Module 2), and adding up millions of them can add those errors up. A good rule with a moderate $n$ is both faster and more accurate.
 \end{itemize}
 
 \begin{pitfallbox}{Watch out}
-Three slips with Simpson’s rule. \textbf{(1)} It needs an even number of subintervals: five readings give four intervals and can be used, six readings give five intervals and cannot (use the trapezoidal rule, or Simpson’s rule on four of the intervals and a trapezoid for the last). \textbf{(2)} The weights are $1, 4, 2, 4, \dots, 2, 4, 1\mathclose{\text{,}}$ starting and ending with 1 and with 4 next to each end. \textbf{(3)} The factor in front is $\tfrac{\Delta x}{3}\mathclose{\text{,}}$ not $\tfrac{\Delta x}{2}$ as in the trapezoidal rule.
+Three slips with Simpson’s rule. \textbf{(1)} It needs an even number of subintervals: five readings give four intervals and can be used, six readings give five intervals and cannot (use the trapezoidal rule, or Simpson’s rule on four of the intervals and a trapezoid for the last). \textbf{(2)} The weights are $1,\allowbreak 4,\allowbreak 2,\allowbreak 4,\allowbreak \dots,\allowbreak 2,\allowbreak 4,\allowbreak 1\mathclose{\text{,}}$ starting and ending with 1 and with 4 next to each end. \textbf{(3)} The factor in front is $\tfrac{\Delta x}{3}\mathclose{\text{,}}$ not $\tfrac{\Delta x}{2}$ as in the trapezoidal rule.
 \end{pitfallbox}
 
 \section{What you learned}\label{m11:summary}
@@ -1349,7 +1349,7 @@ Three slips with Simpson’s rule. \textbf{(1)} It needs an even number of subin
 \item \textbf{Partial fractions}: divide first if the rational function is improper; then write it as a sum of terms $\dfrac{A}{(x - r)^j}$ and $\dfrac{Bx + C}{(x^2 + px + q)^j}\mathclose{\text{.}}$ The cover-up method finds the coefficients of distinct linear factors, because multiplying by $x - r$ and letting $x \to r$ isolates them.
 \item \textbf{Strategy}: simplify, substitute, classify (parts, trigonometric, substitution, partial fractions, roots), try again. Check every antiderivative by differentiating it.
 \item \textbf{By computer}: SymPy’s antiderivatives may differ from yours by a constant, drop absolute values or use complex logarithms; differentiate to check. \textbf{Elementary} functions need not have elementary antiderivatives: by Liouville’s theorem (quoted here, not proved) $e^{-x^2}\mathclose{\text{,}}$ $\tfrac{\sin x}{x}$ and $\tfrac{1}{\ln x}$ have none, and their antiderivatives are named by integrals: $\operatorname{erf}\mathclose{\text{,}}$ $\operatorname{Si}\mathclose{\text{,}}$ $\operatorname{Li}\mathclose{\text{.}}$
-\item \textbf{Numerical integration}: the midpoint rule $M_n\mathclose{\text{,}}$ the trapezoidal rule $T_n = \tfrac12(L_n + R_n)$ and Simpson’s rule $S_n$ ($n$ even, weights $1, 4, 2, \dots, 4, 1\mathclose{\text{).}}$ With $\abs{f''} \le K\mathclose{\text{,}}$ $\abs{E_T} \le \tfrac{K(b - a)^3}{12n^2}$ and $\abs{E_M} \le \tfrac{K(b - a)^3}{24n^2}\mathclose{\text{;}}$ with $\abs{f^{(4)}} \le K\mathclose{\text{,}}$ $\abs{E_S} \le \tfrac{K(b - a)^5}{180n^4}\mathclose{\text{.}}$ Doubling $n$ divides the errors by about 4, 4 and 16; Simpson’s rule is exact for cubics; concavity gives the signs of $E_T$ and $E_M\mathclose{\text{.}}$
+\item \textbf{Numerical integration}: the midpoint rule $M_n\mathclose{\text{,}}$ the trapezoidal rule $T_n = \tfrac12(L_n + R_n)$ and Simpson’s rule $S_n$ ($n$ even, weights $1,\allowbreak 4,\allowbreak 2,\allowbreak \dots,\allowbreak 4,\allowbreak 1\mathclose{\text{).}}$ With $\abs{f''} \le K\mathclose{\text{,}}$ $\abs{E_T} \le \tfrac{K(b - a)^3}{12n^2}$ and $\abs{E_M} \le \tfrac{K(b - a)^3}{24n^2}\mathclose{\text{;}}$ with $\abs{f^{(4)}} \le K\mathclose{\text{,}}$ $\abs{E_S} \le \tfrac{K(b - a)^5}{180n^4}\mathclose{\text{.}}$ Doubling $n$ divides the errors by about 4, 4 and 16; Simpson’s rule is exact for cubics; concavity gives the signs of $E_T$ and $E_M\mathclose{\text{.}}$
 \end{itemize}
 
 \section{Exercises}\label{m11:exercises}
@@ -1389,7 +1389,7 @@ Find:
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 11.4\enspace\textperiodcentered\enspace A power log, revisited\hfill \stars{1}}\label{m11:ex-11-4}
-In \hyperref[m09:ex-9-9]{Exercise 9.9}, a program logged a GPU’s power draw every 10 seconds during a one-minute job. The made-up readings were 120, 180, 250, 260, 240, 200 and 150 W at $t = 0, 10, \dots, 60$ s.
+In \hyperref[m09:ex-9-9]{Exercise 9.9}, a program logged a GPU’s power draw every 10 seconds during a one-minute job. The made-up readings were 120, 180, 250, 260, 240, 200 and 150 W at $t = 0,\allowbreak 10,\allowbreak \dots,\allowbreak 60$ s.
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Estimate the energy $E = \int_0^{60} P(t)\,dt$ with the trapezoidal rule and with Simpson’s rule.
@@ -1459,7 +1459,7 @@ Let $f(x) = e^{-x^2}\mathclose{\text{.}}$
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 11.10\enspace\textperiodcentered\enspace Wallis’s integrals\hfill \stars{3}}\label{m11:ex-11-10}
-Let $I_n = \displaystyle\int_0^{\pi/2} \sin^n x\,dx$ for $n = 0, 1, 2, \dots$
+Let $I_n = \displaystyle\int_0^{\pi/2} \sin^n x\,dx$ for $n = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Show that $I_0 = \tfrac{\pi}{2}\mathclose{\text{,}}$ $I_1 = 1\mathclose{\text{,}}$ and $I_n = \dfrac{n - 1}{n}I_{n-2}$ for $n \ge 2\mathclose{\text{.}}$
@@ -1481,20 +1481,20 @@ Let $I_n = \displaystyle\int_0^{\pi/2} \sin^n x\,dx$ for $n = 0, 1, 2, \dots$
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 11.12\enspace\textperiodcentered\enspace The midpoint error\hfill \stars{3}}\label{m11:ex-11-12}
-This exercise proves the midpoint half of Theorem 11.8. Centre a subinterval at 0: for a subinterval $[m - h, m + h]\mathclose{\text{,}}$ apply what follows to $g(t) = f(m + t)\mathclose{\text{,}}$ whose integral over $[-h, h]$ is the integral of $f$ over $[m - h, m + h]\mathclose{\text{.}}$ So let $f''$ be continuous on $[-h, h]\mathclose{\text{,}}$ where $h > 0\mathclose{\text{.}}$
+This exercise proves the midpoint half of Theorem 11.8. Centre a subinterval at 0: for a subinterval $[m - h,\allowbreak m + h]\mathclose{\text{,}}$ apply what follows to $g(t) = f(m + t)\mathclose{\text{,}}$ whose integral over $[-h,\allowbreak h]$ is the integral of $f$ over $[m - h,\allowbreak m + h]\mathclose{\text{.}}$ So let $f''$ be continuous on $[-h,\allowbreak h]\mathclose{\text{,}}$ where $h > 0\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Integrate by parts twice to show that
 
 \[
-\begin{aligned} &\int_0^h f(x)\,dx \\ &\quad= hf(0) + \frac{h^2}{2}f'(0) \\ &\qquad + \frac12\int_0^h (h - x)^2 f''(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^h f(x)\,dx \\ &\quad= hf(0) + \frac{h^2}{2}f'(0) \\ &\qquad + \frac12\int_0^h (h - x)^2 f''(x)\,dx. \end{aligned}}
 \]
 
 (Start with $u = f(x)$ and $dv = dx\mathclose{\text{,}}$ taking $v = x - h\mathclose{\text{.)}}$
 \item (b) Find the corresponding formula for $\int_{-h}^0 f(x)\,dx\mathclose{\text{,}}$ and deduce that
 
 \[
-\begin{aligned} &\int_{-h}^{h} f(x)\,dx - 2hf(0) \\ &\quad= \frac12\int_{-h}^{h} \big(h - \abs{x}\big)^2 f''(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_{-h}^{h} f(x)\,dx - 2hf(0) \\ &\quad= \frac12\int_{-h}^{h} \big(h - \abs{x}\big)^2 f''(x)\,dx. \end{aligned}}
 \]
 \item (c) Deduce the bound for $\abs{E_M}$ in Theorem 11.8, and that $M_n \le \int_a^b f(x)\,dx$ when $f'' \ge 0\mathclose{\text{.}}$
 \end{itemize}
@@ -1533,7 +1533,7 @@ This exercise proves the midpoint half of Theorem 11.8. Centre a subinterval at 
 \item $\dfrac{A}{x^2(x - 1)}$
 \item $\dfrac{A}{x} + \dfrac{B}{x^2} + \dfrac{C}{x - 1}$
 \end{enumerate}
-\item You find $\displaystyle\int \frac{dx}{\sqrt{x^2 + 4}} = \ln\big(x + \sqrt{x^2 + 4}\big) + C\mathclose{\text{,}}$ and SymPy prints \code{asinh(x/2)}. Which is true?
+\item You find $\displaystyle\int \frac{dx}{\sqrt{x^2 + 4}} = \ln\big(x + \sqrt{x^2 + 4}\big) + C\mathclose{\text{,}}$ and SymPy prints \code{asinh(x/\allowbreak{}2)}. Which is true?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item Your answer is wrong
 \item Both are right: they differ by the constant $\ln 2$
@@ -1547,14 +1547,14 @@ This exercise proves the midpoint half of Theorem 11.8. Centre a subinterval at 
 \item $e^{-x^2}$
 \item $e^{-2x}$
 \end{enumerate}
-\item If $\abs{f''(x)} \le 3$ on $[0, 2]\mathclose{\text{,}}$ the error bound of Theorem 11.8 for $T_{10}$ is
+\item If $\abs{f''(x)} \le 3$ on $[0,\allowbreak 2]\mathclose{\text{,}}$ the error bound of Theorem 11.8 for $T_{10}$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $0.02$
 \item $0.01$
 \item $0.2$
 \item $0.002$
 \end{enumerate}
-\item For a smooth function such as $e^x$ on $[0, 1]\mathclose{\text{,}}$ doubling $n$ in Simpson’s rule divides the error by about
+\item For a smooth function such as $e^x$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ doubling $n$ in Simpson’s rule divides the error by about
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item 2
 \item 4
@@ -1573,13 +1573,13 @@ This exercise proves the midpoint half of Theorem 11.8. Centre a subinterval at 
 \textbf{(a)} $u = x\mathclose{\text{,}}$ $dv = \sin 2x\,dx\mathclose{\text{,}}$ so $du = dx$ and $v = -\tfrac12\cos 2x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int x\sin 2x\,dx \\ &\quad= -\tfrac12x\cos 2x \\ &\qquad + \tfrac12\int \cos 2x\,dx \\ &\quad= -\tfrac12x\cos 2x + \tfrac14\sin 2x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int x\sin 2x\,dx \\ &\quad= -\tfrac12x\cos 2x \\ &\qquad + \tfrac12\int \cos 2x\,dx \\ &\quad= -\tfrac12x\cos 2x + \tfrac14\sin 2x + C. \end{aligned}}
 \]
 
 \textbf{(b)} By LIATE, $u = \ln x$ and $dv = x^2\,dx\mathclose{\text{,}}$ so $du = \dfrac{dx}{x}$ and $v = \dfrac{x^3}{3}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int x^2\ln x\,dx \\ &\quad= \frac{x^3}{3}\ln x - \int \frac{x^3}{3}\cdot\frac{1}{x}\,dx \\ &\quad= \frac{x^3}{3}\ln x - \frac{x^3}{9} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int x^2\ln x\,dx \\ &\quad= \frac{x^3}{3}\ln x - \int \frac{x^3}{3}\cdot\frac{1}{x}\,dx \\ &\quad= \frac{x^3}{3}\ln x - \frac{x^3}{9} + C. \end{aligned}}
 \]
 
 The other choice, $u = x^2$ and $dv = \ln x\,dx\mathclose{\text{,}}$ needs $v = x\ln x - x$ (Example 11.1(b)), and the new integral, $\int 2x(x\ln x - x)\,dx = 2\int x^2\ln x\,dx - 2\int x^2\,dx\mathclose{\text{,}}$ contains the original one again. Solving for it, as in Example 11.6, gives the same answer, with more work.
@@ -1587,7 +1587,7 @@ The other choice, $u = x^2$ and $dv = \ln x\,dx\mathclose{\text{,}}$ needs $v = 
 \textbf{(c)} Example 11.1(a) gives the antiderivative $-xe^{-x} - e^{-x} = -(x + 1)e^{-x}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \int_0^1 xe^{-x}\,dx &= \big[-(x + 1)e^{-x}\big]_0^1 \\ &= -2e^{-1} + 1 \\ &= 1 - \frac{2}{e} \approx 0.2642. \end{aligned}
+\fitmath{\begin{aligned} \int_0^1 xe^{-x}\,dx &= \big[-(x + 1)e^{-x}\big]_0^1 \\ &= -2e^{-1} + 1 \\ &= 1 - \frac{2}{e} \approx 0.2642. \end{aligned}}
 \]
 
 \solutionhead{Exercise 11.2\enspace\textperiodcentered\enspace Trigonometric integrals}\hfill\hyperref[m11:ex-11-2]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-2}
@@ -1595,25 +1595,25 @@ The other choice, $u = x^2$ and $dv = \ln x\,dx\mathclose{\text{,}}$ needs $v = 
 \textbf{(a)} The power of the cosine is odd: $\cos^3 x = \big(1 - \sin^2 x\big)\cos x\mathclose{\text{.}}$ With $u = \sin x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \big(1 - u^2\big)\,du \\ &\quad= \sin x - \tfrac13\sin^3 x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \big(1 - u^2\big)\,du \\ &\quad= \sin x - \tfrac13\sin^3 x + C. \end{aligned}}
 \]
 
 \textbf{(b)} Both powers are even. Use $\sin x\cos x = \tfrac12\sin 2x\mathclose{\text{,}}$ then the half-angle identity with $2x$ in place of $x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \sin^2 x\cos^2 x &= \tfrac14\sin^2 2x \\ &= \tfrac18\big(1 - \cos 4x\big), \end{aligned}
+\fitmath{\begin{aligned} \sin^2 x\cos^2 x &= \tfrac14\sin^2 2x \\ &= \tfrac18\big(1 - \cos 4x\big), \end{aligned}}
 \]
 
 so
 
 \[
-\begin{aligned} &\int \sin^2 x\cos^2 x\,dx \\ &\quad= \frac{x}{8} - \frac{\sin 4x}{32} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \sin^2 x\cos^2 x\,dx \\ &\quad= \frac{x}{8} - \frac{\sin 4x}{32} + C. \end{aligned}}
 \]
 
 \textbf{(c)} The power of the secant is even: $\sec^4 x = \big(1 + \tan^2 x\big)\sec^2 x\mathclose{\text{.}}$ With $u = \tan x\mathclose{\text{,}}$ the limits become $\tan 0 = 0$ and $\tan\tfrac{\pi}{4} = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int_0^{\pi/4} \sec^4 x\,dx \\ &\quad= \int_0^1 \big(1 + u^2\big)\,du \\ &\quad= 1 + \frac13 = \frac43. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^{\pi/4} \sec^4 x\,dx \\ &\quad= \int_0^1 \big(1 + u^2\big)\,du \\ &\quad= 1 + \frac13 = \frac43. \end{aligned}}
 \]
 
 \solutionhead{Exercise 11.3\enspace\textperiodcentered\enspace Partial fractions}\hfill\hyperref[m11:ex-11-3]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-3}
@@ -1621,19 +1621,19 @@ so
 \textbf{(a)} $x^2 - x - 6 = (x - 3)(x + 2)\mathclose{\text{.}}$ Cover-up: the coefficient of $\dfrac{1}{x - 3}$ is $\dfrac{3 + 7}{3 + 2} = 2\mathclose{\text{,}}$ and that of $\dfrac{1}{x + 2}$ is $\dfrac{-2 + 7}{-2 - 3} = -1\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\int \frac{x + 7}{x^2 - x - 6}\,dx \\ &\quad= 2\ln\abs{x - 3} \\ &\qquad - \ln\abs{x + 2} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{x + 7}{x^2 - x - 6}\,dx \\ &\quad= 2\ln\abs{x - 3} \\ &\qquad - \ln\abs{x + 2} + C. \end{aligned}}
 \]
 
-\textbf{(b)} Cover-up: $\dfrac{1}{(x + 1)(x + 2)} = \dfrac{1}{x + 1} - \dfrac{1}{x + 2}\mathclose{\text{.}}$ On $[0, 1]$ both factors are positive, so
+\textbf{(b)} Cover-up: $\dfrac{1}{(x + 1)(x + 2)} = \dfrac{1}{x + 1} - \dfrac{1}{x + 2}\mathclose{\text{.}}$ On $[0,\allowbreak 1]$ both factors are positive, so
 
 \[
-\begin{aligned} &\int_0^1 \frac{dx}{(x + 1)(x + 2)} \\ &\quad= \big[\ln(x + 1) - \ln(x + 2)\big]_0^1 \\ &\quad= (\ln 2 - \ln 3) - (0 - \ln 2) \\ &\quad= 2\ln 2 - \ln 3 \\ &\quad= \ln\frac43 \approx 0.2877. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^1 \frac{dx}{(x + 1)(x + 2)} \\ &\quad= \big[\ln(x + 1) - \ln(x + 2)\big]_0^1 \\ &\quad= (\ln 2 - \ln 3) - (0 - \ln 2) \\ &\quad= 2\ln 2 - \ln 3 \\ &\quad= \ln\frac43 \approx 0.2877. \end{aligned}}
 \]
 
 \textbf{(c)} The numerator and the denominator have the same degree, 2, so the fraction is improper, and Theorem 11.7 does not apply to it. Divide: $x^2 + 1 = 1\cdot\big(x^2 - 1\big) + 2\mathclose{\text{,}}$ so the integrand is $1 + \dfrac{2}{x^2 - 1}\mathclose{\text{,}}$ and by Example 11.15(b) with $a = 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \frac{x^2 + 1}{x^2 - 1}\,dx \\ &\quad= x + \ln\Big|\frac{x - 1}{x + 1}\Big| + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{x^2 + 1}{x^2 - 1}\,dx \\ &\quad= x + \ln\Big|\frac{x - 1}{x + 1}\Big| + C. \end{aligned}}
 \]
 
 Trying $\dfrac{A}{x - 1} + \dfrac{B}{x + 1}$ directly fails: that sum is always a proper fraction.
@@ -1643,7 +1643,7 @@ Trying $\dfrac{A}{x - 1} + \dfrac{B}{x + 1}$ directly fails: that sum is always 
 \textbf{(a)} There are $n = 6$ intervals of $\Delta t = 10$ s, an even number, so both rules apply:
 
 \[
-\begin{aligned} T_6 &= \frac{10}{2}\big[120 + 2(180 \\ &\qquad + 250 + 260 + 240 \\ &\qquad + 200) + 150\big] \\ &= 5\cdot 2530 = 12{,}650 \text{ J}, \\ S_6 &= \frac{10}{3}\big[120 + 4\cdot 180 \\ &\qquad + 2\cdot 250 + 4\cdot 260 \\ &\qquad + 2\cdot 240 + 4\cdot 200 \\ &\qquad + 150\big] \\ &= \frac{10}{3}\cdot 3810 \\ &= 12{,}700 \text{ J}. \end{aligned}
+\fitmath{\begin{aligned} T_6 &= \frac{10}{2}\big[120 + 2(180 \\ &\qquad + 250 + 260 + 240 \\ &\qquad + 200) + 150\big] \\ &= 5\cdot 2530 = 12{,}650 \text{ J}, \\ S_6 &= \frac{10}{3}\big[120 + 4\cdot 180 \\ &\qquad + 2\cdot 250 + 4\cdot 260 \\ &\qquad + 2\cdot 240 + 4\cdot 200 \\ &\qquad + 150\big] \\ &= \frac{10}{3}\cdot 3810 \\ &= 12{,}700 \text{ J}. \end{aligned}}
 \]
 
 \textbf{(b)} $T_6 = 12{,}650$ J is the average of 12,500 J and 12,800 J, as Definition 11.4 says it must be.
@@ -1673,31 +1673,31 @@ $-$ & $6$ & $-e^{-x}$ \\
 Multiplying along the diagonals with the signs,
 
 \[
-\begin{aligned} &\int x^3e^{-x}\,dx \\ &\quad= -x^3e^{-x} - 3x^2e^{-x} \\ &\qquad - 6xe^{-x} - 6e^{-x} + C \\ &\quad= -e^{-x}\big(x^3 + 3x^2 \\ &\qquad + 6x + 6\big) + C. \end{aligned}
+\fitmath{\begin{aligned} &\int x^3e^{-x}\,dx \\ &\quad= -x^3e^{-x} - 3x^2e^{-x} \\ &\qquad - 6xe^{-x} - 6e^{-x} + C \\ &\quad= -e^{-x}\big(x^3 + 3x^2 \\ &\qquad + 6x + 6\big) + C. \end{aligned}}
 \]
 
 \textbf{(b)} Call it $I\mathclose{\text{.}}$ With $u = \cos x$ and $dv = e^{2x}\,dx\mathclose{\text{,}}$ so $v = \tfrac12e^{2x}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} I &= \tfrac12e^{2x}\cos x \\ &\quad + \tfrac12\int e^{2x}\sin x\,dx. \end{aligned}
+\fitmath{\begin{aligned} I &= \tfrac12e^{2x}\cos x \\ &\quad + \tfrac12\int e^{2x}\sin x\,dx. \end{aligned}}
 \]
 
 Again, keeping the roles, with $u = \sin x\mathclose{\text{:}}$ $\int e^{2x}\sin x\,dx = \tfrac12e^{2x}\sin x - \tfrac12I\mathclose{\text{.}}$ So
 
 \[
-I = \tfrac12e^{2x}\cos x + \tfrac14e^{2x}\sin x - \tfrac14I,
+\fitmath{I = \tfrac12e^{2x}\cos x + \tfrac14e^{2x}\sin x - \tfrac14I,}
 \]
 
 and solving, $\tfrac54I = \tfrac14e^{2x}(2\cos x + \sin x)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int e^{2x}\cos x\,dx \\ &\quad= \tfrac15e^{2x}(2\cos x + \sin x) + C. \end{aligned}
+\fitmath{\begin{aligned} &\int e^{2x}\cos x\,dx \\ &\quad= \tfrac15e^{2x}(2\cos x + \sin x) + C. \end{aligned}}
 \]
 
 \textbf{(c)} $u = (\ln x)^2$ and $dv = dx\mathclose{\text{,}}$ so $du = \dfrac{2\ln x}{x}\,dx$ and $v = x\mathclose{\text{.}}$ Then, with Example 11.1(b),
 
 \[
-\begin{aligned} &\int (\ln x)^2\,dx \\ &\quad= x(\ln x)^2 - 2\int \ln x\,dx \\ &\quad= x(\ln x)^2 - 2x\ln x \\ &\qquad + 2x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int (\ln x)^2\,dx \\ &\quad= x(\ln x)^2 - 2\int \ln x\,dx \\ &\quad= x(\ln x)^2 - 2x\ln x \\ &\qquad + 2x + C. \end{aligned}}
 \]
 
 \solutionhead{Exercise 11.6\enspace\textperiodcentered\enspace Trigonometric substitutions}\hfill\hyperref[m11:ex-11-6]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-6}
@@ -1705,19 +1705,19 @@ and solving, $\tfrac54I = \tfrac14e^{2x}(2\cos x + \sin x)\mathclose{\text{:}}$
 \textbf{(a)} $x = 3\sin\theta$ with $-\tfrac{\pi}{2} < \theta < \tfrac{\pi}{2}\mathclose{\text{,}}$ so $dx = 3\cos\theta\,d\theta$ and $\sqrt{9 - x^2} = 3\cos\theta\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int \frac{9\sin^2\theta}{3\cos\theta}\,3\cos\theta\,d\theta \\ &\quad= 9\int \sin^2\theta\,d\theta \\ &\quad= \frac92(\theta - \sin\theta\cos\theta) + C, \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{9\sin^2\theta}{3\cos\theta}\,3\cos\theta\,d\theta \\ &\quad= 9\int \sin^2\theta\,d\theta \\ &\quad= \frac92(\theta - \sin\theta\cos\theta) + C, \end{aligned}}
 \]
 
 by Example 11.7(a). The left triangle of Figure 11.2, with $a = 3\mathclose{\text{,}}$ gives $\sin\theta = \tfrac{x}{3}$ and $\cos\theta = \tfrac{\sqrt{9 - x^2}}{3}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &\int \frac{x^2}{\sqrt{9 - x^2}}\,dx \\ &\quad= \frac92\arcsin\frac{x}{3} \\ &\qquad - \frac{x}{2}\sqrt{9 - x^2} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{x^2}{\sqrt{9 - x^2}}\,dx \\ &\quad= \frac92\arcsin\frac{x}{3} \\ &\qquad - \frac{x}{2}\sqrt{9 - x^2} + C. \end{aligned}}
 \]
 
 \textbf{(b)} $x = 3\tan\theta$ with $-\tfrac{\pi}{2} < \theta < \tfrac{\pi}{2}\mathclose{\text{,}}$ so $dx = 3\sec^2\theta\,d\theta$ and $\big(x^2 + 9\big)^{3/2} = \big(9\sec^2\theta\big)^{3/2} = 27\sec^3\theta\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int \frac{3\sec^2\theta}{27\sec^3\theta}\,d\theta \\ &\quad= \frac19\int \cos\theta\,d\theta \\ &\quad= \frac19\sin\theta + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{3\sec^2\theta}{27\sec^3\theta}\,d\theta \\ &\quad= \frac19\int \cos\theta\,d\theta \\ &\quad= \frac19\sin\theta + C. \end{aligned}}
 \]
 
 The middle triangle gives $\sin\theta = \dfrac{x}{\sqrt{x^2 + 9}}\mathclose{\text{,}}$ so the integral is $\dfrac{x}{9\sqrt{x^2 + 9}} + C\mathclose{\text{.}}$
@@ -1725,7 +1725,7 @@ The middle triangle gives $\sin\theta = \dfrac{x}{\sqrt{x^2 + 9}}\mathclose{\tex
 \textbf{(c)} $x = \tan\theta\mathclose{\text{,}}$ so $dx = \sec^2\theta\,d\theta$ and $\sqrt{1 + x^2} = \sec\theta\mathclose{\text{;}}$ $x = 0$ and $x = 1$ give $\theta = 0$ and $\theta = \tfrac{\pi}{4}\mathclose{\text{.}}$ By Example 11.11,
 
 \[
-\begin{aligned} &\int_0^1 \sqrt{1 + x^2}\,dx \\ &\quad= \int_0^{\pi/4} \sec^3\theta\,d\theta \\ &\quad= \Big[\tfrac12\sec\theta\tan\theta \\ &\qquad + \tfrac12\ln\abs{\sec\theta + \tan\theta}\Big]_0^{\pi/4} \\ &\quad= \tfrac12\sqrt2 + \tfrac12\ln\big(\sqrt2 + 1\big) \\ &\quad\approx 1.1478, \end{aligned}
+\fitmath{\begin{aligned} &\int_0^1 \sqrt{1 + x^2}\,dx \\ &\quad= \int_0^{\pi/4} \sec^3\theta\,d\theta \\ &\quad= \Big[\tfrac12\sec\theta\tan\theta \\ &\qquad + \tfrac12\ln\abs{\sec\theta + \tan\theta}\Big]_0^{\pi/4} \\ &\quad= \tfrac12\sqrt2 + \tfrac12\ln\big(\sqrt2 + 1\big) \\ &\quad\approx 1.1478, \end{aligned}}
 \]
 
 since $\sec\tfrac{\pi}{4} = \sqrt2\mathclose{\text{,}}$ $\tan\tfrac{\pi}{4} = 1\mathclose{\text{,}}$ and the bracket is 0 at $\theta = 0\mathclose{\text{.}}$
@@ -1735,71 +1735,71 @@ since $\sec\tfrac{\pi}{4} = \sqrt2\mathclose{\text{,}}$ $\tan\tfrac{\pi}{4} = 1\
 \textbf{(a)} By Theorem 11.7, $\dfrac{x^2 + 2}{x(x + 1)^2} = \dfrac{A}{x} + \dfrac{B}{x + 1} + \dfrac{D}{(x + 1)^2}\mathclose{\text{.}}$ Cover-up: $A = \dfrac{0 + 2}{(0 + 1)^2} = 2\mathclose{\text{,}}$ and for the highest power of $x + 1\mathclose{\text{,}}$ $D = \dfrac{1 + 2}{-1} = -3\mathclose{\text{.}}$ Multiplying by the denominator, $x^2 + 2 = A(x + 1)^2 + Bx(x + 1) + Dx\mathclose{\text{,}}$ and the coefficients of $x^2$ give $1 = A + B\mathclose{\text{,}}$ so $B = -1\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\int \frac{x^2 + 2}{x(x + 1)^2}\,dx \\ &\quad= \int \Big(\frac2x - \frac{1}{x + 1} \\ &\qquad - \frac{3}{(x + 1)^2}\Big)\,dx \\ &\quad= 2\ln\abs{x} - \ln\abs{x + 1} \\ &\qquad + \frac{3}{x + 1} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{x^2 + 2}{x(x + 1)^2}\,dx \\ &\quad= \int \Big(\frac2x - \frac{1}{x + 1} \\ &\qquad - \frac{3}{(x + 1)^2}\Big)\,dx \\ &\quad= 2\ln\abs{x} - \ln\abs{x + 1} \\ &\qquad + \frac{3}{x + 1} + C. \end{aligned}}
 \]
 
 \textbf{(b)} $x^3 + x = x\big(x^2 + 1\big)\mathclose{\text{,}}$ with $x^2 + 1$ irreducible: $\dfrac{3x + 1}{x(x^2 + 1)} = \dfrac{A}{x} + \dfrac{Bx + D}{x^2 + 1}\mathclose{\text{.}}$ Cover-up: $A = \dfrac{1}{1} = 1\mathclose{\text{.}}$ Then $3x + 1 = \big(x^2 + 1\big) + (Bx + D)x\mathclose{\text{;}}$ the coefficients of $x^2$ give $0 = 1 + B\mathclose{\text{,}}$ so $B = -1\mathclose{\text{,}}$ and those of $x$ give $D = 3\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\int \frac{3x + 1}{x^3 + x}\,dx \\ &\quad= \int \Big(\frac1x - \frac{x}{x^2 + 1} \\ &\qquad + \frac{3}{x^2 + 1}\Big)\,dx \\ &\quad= \ln\abs{x} - \tfrac12\ln\big(x^2 + 1\big) \\ &\qquad + 3\arctan x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{3x + 1}{x^3 + x}\,dx \\ &\quad= \int \Big(\frac1x - \frac{x}{x^2 + 1} \\ &\qquad + \frac{3}{x^2 + 1}\Big)\,dx \\ &\quad= \ln\abs{x} - \tfrac12\ln\big(x^2 + 1\big) \\ &\qquad + 3\arctan x + C. \end{aligned}}
 \]
 
 \textbf{(c)} The two factors $y$ and $K - y = -(y - K)$ are distinct linear factors. Cover-up: at $y = 0$ the coefficient of $\dfrac1y$ is $\dfrac{1}{K}\mathclose{\text{,}}$ and covering up $K - y$ and putting $y = K$ gives the coefficient $\dfrac1K$ of $\dfrac{1}{K - y}\mathclose{\text{.}}$ So
 
 \[
-\frac{1}{y(K - y)} = \frac1K\Big(\frac1y + \frac{1}{K - y}\Big),
+\fitmath{\frac{1}{y(K - y)} = \frac1K\Big(\frac1y + \frac{1}{K - y}\Big),}
 \]
 
 and, since $y > 0$ and $K - y > 0\mathclose{\text{,}}$ and $\int \frac{dy}{K - y} = -\ln(K - y) + C$ (substitute $w = K - y\mathclose{\text{),}}$
 
 \[
-\begin{aligned} &\int \frac{dy}{y(K - y)} \\ &\quad= \frac{\ln y - \ln(K - y)}{K} + C \\ &\quad= \frac1K\ln\frac{y}{K - y} + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{dy}{y(K - y)} \\ &\quad= \frac{\ln y - \ln(K - y)}{K} + C \\ &\quad= \frac1K\ln\frac{y}{K - y} + C. \end{aligned}}
 \]
 
 \solutionhead{Exercise 11.8\enspace\textperiodcentered\enspace Choosing a method}\hfill\hyperref[m11:ex-11-8]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-8}
 
 \textbf{(a)} A function of $x^2$ times $x\mathclose{\text{,}}$ half the derivative of $x^2\mathclose{\text{:}}$ substitute $u = x^2\mathclose{\text{,}}$ $du = 2x\,dx\mathclose{\text{,}}$ to get $\tfrac12\int \cos u\,du = \tfrac12\sin\big(x^2\big) + C\mathclose{\text{.}}$ Parts would only make it worse.
 
-\textbf{(b)} A power times a cosine: parts, twice (tabular). With the signs $+, -, +$ and the antiderivatives $\sin x\mathclose{\text{,}}$ $-\cos x\mathclose{\text{,}}$ $-\sin x$ of $\cos x\mathclose{\text{,}}$
+\textbf{(b)} A power times a cosine: parts, twice (tabular). With the signs $+,\allowbreak -,\allowbreak +$ and the antiderivatives $\sin x\mathclose{\text{,}}$ $-\cos x\mathclose{\text{,}}$ $-\sin x$ of $\cos x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int x^2\cos x\,dx \\ &\quad= x^2\sin x + 2x\cos x \\ &\qquad - 2\sin x + C. \end{aligned}
+\fitmath{\begin{aligned} &\int x^2\cos x\,dx \\ &\quad= x^2\sin x + 2x\cos x \\ &\qquad - 2\sin x + C. \end{aligned}}
 \]
 
 \textbf{(c)} A rational function with an irreducible denominator: $2^2 - 4\cdot 2 = -4 < 0\mathclose{\text{.}}$ Complete the square, $x^2 + 2x + 2 = (x + 1)^2 + 1\mathclose{\text{,}}$ and substitute $u = x + 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int \frac{dx}{x^2 + 2x + 2} \\ &\quad= \int \frac{du}{u^2 + 1} \\ &\quad= \arctan(x + 1) + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{dx}{x^2 + 2x + 2} \\ &\quad= \int \frac{du}{u^2 + 1} \\ &\quad= \arctan(x + 1) + C. \end{aligned}}
 \]
 
 \textbf{(d)} It looks like a trigonometric substitution, but a substitution comes first: $x^4 = \big(x^2\big)^2\mathclose{\text{,}}$ and $x$ is half the derivative of $x^2\mathclose{\text{.}}$ With $u = x^2\mathclose{\text{,}}$ $du = 2x\,dx\mathclose{\text{,}}$ and $0 \le u < 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int \frac{x}{\sqrt{1 - x^4}}\,dx \\ &\quad= \frac12\int \frac{du}{\sqrt{1 - u^2}} \\ &\quad= \frac12\arcsin\big(x^2\big) + C. \end{aligned}
+\fitmath{\begin{aligned} &\int \frac{x}{\sqrt{1 - x^4}}\,dx \\ &\quad= \frac12\int \frac{du}{\sqrt{1 - u^2}} \\ &\quad= \frac12\arcsin\big(x^2\big) + C. \end{aligned}}
 \]
 
 \textbf{(e)} By the product and chain rules, $\dfrac{d}{dx}\big(\tfrac12xe^{x^2}\big) = \tfrac12e^{x^2} + x^2e^{x^2}\mathclose{\text{,}}$ and $\dfrac{d}{dx}\big(\tfrac{\sqrt\pi}{4}\operatorname{erfi} x\big) = \tfrac{\sqrt\pi}{4}\cdot\tfrac{2}{\sqrt\pi}e^{x^2} = \tfrac12e^{x^2}\mathclose{\text{.}}$ The difference is $x^2e^{x^2}\mathclose{\text{,}}$ so SymPy’s answer is right. By parts, with $u = x$ and $dv = xe^{x^2}\,dx\mathclose{\text{,}}$ so that $du = dx$ and $v = \tfrac12e^{x^2}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int x^2e^{x^2}\,dx \\ &\quad= \tfrac12xe^{x^2} - \tfrac12\int e^{x^2}\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int x^2e^{x^2}\,dx \\ &\quad= \tfrac12xe^{x^2} - \tfrac12\int e^{x^2}\,dx. \end{aligned}}
 \]
 
 If $x^2e^{x^2}$ had an elementary antiderivative $F\mathclose{\text{,}}$ then $xe^{x^2} - 2F$ would be an elementary antiderivative of $e^{x^2}\mathclose{\text{:}}$ its derivative is $e^{x^2} + 2x^2e^{x^2} - 2x^2e^{x^2} = e^{x^2}\mathclose{\text{.}}$ Section 11.6 says that there is none. So the answer needs a function such as $\operatorname{erfi}\mathclose{\text{,}}$ as SymPy’s does. The odd powers are different: $\int xe^{x^2}\,dx = \tfrac12e^{x^2} + C\mathclose{\text{,}}$ and Example 11.2 found $\int x^3e^{x^2}\,dx\mathclose{\text{.}}$
 
 \solutionhead{Exercise 11.9\enspace\textperiodcentered\enspace How many subintervals?}\hfill\hyperref[m11:ex-11-9]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-9}
 
-\textbf{(a)} By the chain and product rules, $f'(x) = -2xe^{-x^2}$ and $f''(x) = \big(4x^2 - 2\big)e^{-x^2}\mathclose{\text{;}}$ differentiating twice more, $f'''(x) = \big(12x - 8x^3\big)e^{-x^2}$ and $f^{(4)}(x) = \big(16x^4 - 48x^2 + 12\big)e^{-x^2}\mathclose{\text{.}}$ For $0 \le x \le 1\mathclose{\text{,}}$ $0 < e^{-x^2} \le 1\mathclose{\text{.}}$ And $4x^2 - 2$ lies between $-2$ and 2, so $\abs{f''(x)} \le 2\mathclose{\text{.}}$ With $s = x^2\mathclose{\text{,}}$ which lies in $[0, 1]\mathclose{\text{,}}$ the polynomial $16s^2 - 48s + 12$ has derivative $32s - 48 < 0\mathclose{\text{,}}$ so it decreases from 12 at $s = 0$ to $-20$ at $s = 1\mathclose{\text{;}}$ so $\abs{16x^4 - 48x^2 + 12} \le 20\mathclose{\text{,}}$ and $\abs{f^{(4)}(x)} \le 20\mathclose{\text{.}}$
+\textbf{(a)} By the chain and product rules, $f'(x) = -2xe^{-x^2}$ and $f''(x) = \big(4x^2 - 2\big)e^{-x^2}\mathclose{\text{;}}$ differentiating twice more, $f'''(x) = \big(12x - 8x^3\big)e^{-x^2}$ and $f^{(4)}(x) = \big(16x^4 - 48x^2 + 12\big)e^{-x^2}\mathclose{\text{.}}$ For $0 \le x \le 1\mathclose{\text{,}}$ $0 < e^{-x^2} \le 1\mathclose{\text{.}}$ And $4x^2 - 2$ lies between $-2$ and 2, so $\abs{f''(x)} \le 2\mathclose{\text{.}}$ With $s = x^2\mathclose{\text{,}}$ which lies in $[0,\allowbreak 1]\mathclose{\text{,}}$ the polynomial $16s^2 - 48s + 12$ has derivative $32s - 48 < 0\mathclose{\text{,}}$ so it decreases from 12 at $s = 0$ to $-20$ at $s = 1\mathclose{\text{;}}$ so $\abs{16x^4 - 48x^2 + 12} \le 20\mathclose{\text{,}}$ and $\abs{f^{(4)}(x)} \le 20\mathclose{\text{.}}$
 
 \textbf{(b)} Trapezoidal rule, with $K = 2$ and $b - a = 1\mathclose{\text{:}}$ $\dfrac{2}{12n^2} \le 10^{-6}$ needs $n^2 \ge 166{,}667\mathclose{\text{,}}$ so $n = 409$ suffices, as in Example 11.20. Simpson’s rule, with $K = 20\mathclose{\text{:}}$ $\dfrac{20}{180n^4} \le 10^{-6}$ needs $n^4 \ge 111{,}112\mathclose{\text{,}}$ that is, $n \ge 18.26\mathclose{\text{;}}$ with $n$ even, $n = 20$ suffices.
 
-\textbf{(c)} The box shows $\abs{E_T} \approx 1.5 \times 10^{-5}$ at $n = 64\mathclose{\text{,}}$ still too big; since the errors fall like $\tfrac{1}{n^2}\mathclose{\text{,}}$ the trapezoidal rule reaches $10^{-6}$ near $n = 250\mathclose{\text{,}}$ before the guaranteed 409. Simpson’s rule has $\abs{E_S} \approx 2 \times 10^{-6}$ at $n = 8\mathclose{\text{,}}$ still too big, and $1.25 \times 10^{-7}$ at $n = 16\mathclose{\text{.}}$ Since its errors fall like $\tfrac{1}{n^4}\mathclose{\text{,}}$ $n = 10$ should give about $2 \times 10^{-6}\cdot 0.8^4 \approx 8 \times 10^{-7}\mathclose{\text{,}}$ and the box’s \code{simpson} function confirms it: $\abs{E_S} \approx 8.2 \times 10^{-7}$ at $n = 10\mathclose{\text{.}}$ That is half the guaranteed 20. The bounds are guarantees, and cautious ones: $\abs{f^{(4)}}$ is in fact at most 12 on $[0, 1]\mathclose{\text{,}}$ which would give $n = 18\mathclose{\text{.}}$
+\textbf{(c)} The box shows $\abs{E_T} \approx 1.5 \times 10^{-5}$ at $n = 64\mathclose{\text{,}}$ still too big; since the errors fall like $\tfrac{1}{n^2}\mathclose{\text{,}}$ the trapezoidal rule reaches $10^{-6}$ near $n = 250\mathclose{\text{,}}$ before the guaranteed 409. Simpson’s rule has $\abs{E_S} \approx 2 \times 10^{-6}$ at $n = 8\mathclose{\text{,}}$ still too big, and $1.25 \times 10^{-7}$ at $n = 16\mathclose{\text{.}}$ Since its errors fall like $\tfrac{1}{n^4}\mathclose{\text{,}}$ $n = 10$ should give about $2 \times 10^{-6}\cdot 0.8^4 \approx 8 \times 10^{-7}\mathclose{\text{,}}$ and the box’s \code{simpson} function confirms it: $\abs{E_S} \approx 8.2 \times 10^{-7}$ at $n = 10\mathclose{\text{.}}$ That is half the guaranteed 20. The bounds are guarantees, and cautious ones: $\abs{f^{(4)}}$ is in fact at most 12 on $[0,\allowbreak 1]\mathclose{\text{,}}$ which would give $n = 18\mathclose{\text{.}}$
 
 \solutionhead{Exercise 11.10\enspace\textperiodcentered\enspace Wallis’s integrals}\hfill\hyperref[m11:ex-11-10]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-10}
 
 \textbf{(a)} $I_0 = \int_0^{\pi/2} 1\,dx = \tfrac{\pi}{2}$ and $I_1 = \big[-\cos x\big]_0^{\pi/2} = 0 + 1 = 1\mathclose{\text{.}}$ For $n \ge 2\mathclose{\text{,}}$ Theorem 11.3 in its definite form (Example 11.7(c)) gives
 
 \[
-\begin{aligned} I_n &= \Big[-\frac{\sin^{n-1}x\cos x}{n}\Big]_0^{\pi/2} \\ &\quad + \frac{n - 1}{n}I_{n-2}, \end{aligned}
+\fitmath{\begin{aligned} I_n &= \Big[-\frac{\sin^{n-1}x\cos x}{n}\Big]_0^{\pi/2} \\ &\quad + \frac{n - 1}{n}I_{n-2}, \end{aligned}}
 \]
 
 and the bracket is 0: at $x = \tfrac{\pi}{2}$ because $\cos\tfrac{\pi}{2} = 0\mathclose{\text{,}}$ and at $x = 0$ because $\sin 0 = 0$ and $n - 1 \ge 1\mathclose{\text{.}}$
@@ -1809,27 +1809,27 @@ and the bracket is 0: at $x = \tfrac{\pi}{2}$ because $\cos\tfrac{\pi}{2} = 0\ma
 \textbf{(c)} By induction on $n\mathclose{\text{.}}$ For $n = 1\mathclose{\text{:}}$ $1\cdot I_1I_0 = \tfrac{\pi}{2}\mathclose{\text{.}}$ Suppose $nI_nI_{n-1} = \tfrac{\pi}{2}$ for some $n \ge 1\mathclose{\text{.}}$ By (a), $I_{n+1} = \tfrac{n}{n + 1}I_{n-1}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &(n + 1)I_{n+1}I_n \\ &\quad= (n + 1)\cdot\frac{n}{n + 1}I_{n-1}\cdot I_n \\ &\quad= nI_nI_{n-1} = \frac{\pi}{2}. \end{aligned}
+\fitmath{\begin{aligned} &(n + 1)I_{n+1}I_n \\ &\quad= (n + 1)\cdot\frac{n}{n + 1}I_{n-1}\cdot I_n \\ &\quad= nI_nI_{n-1} = \frac{\pi}{2}. \end{aligned}}
 \]
 
 So the statement holds for every $n \ge 1\mathclose{\text{.}}$
 
 \solutionhead{Exercise 11.11\enspace\textperiodcentered\enspace Simpson’s rule and x⁴}\hfill\hyperref[m11:ex-11-11]{\small\textit{back to the exercise}}\label{sol-m11:ex-11-11}
 
-\textbf{(a)} With $n = 2$ on $[-1, 1]\mathclose{\text{,}}$ $\Delta x = 1$ and $S_2 = \tfrac13\big[f(-1) + 4f(0) + f(1)\big]\mathclose{\text{.}}$ For $x^3\mathclose{\text{:}}$ $\tfrac13(-1 + 0 + 1) = 0 = \int_{-1}^{1} x^3\,dx\mathclose{\text{.}}$ On $[0, 2]\mathclose{\text{:}}$ $\tfrac13(0 + 4\cdot 1 + 8) = 4 = \int_0^2 x^3\,dx\mathclose{\text{.}}$ For $x^4\mathclose{\text{:}}$ $S_2 = \tfrac13(1 + 0 + 1) = \tfrac23\mathclose{\text{,}}$ but $\int_{-1}^{1} x^4\,dx = \tfrac25\mathclose{\text{.}}$
+\textbf{(a)} With $n = 2$ on $[-1,\allowbreak 1]\mathclose{\text{,}}$ $\Delta x = 1$ and $S_2 = \tfrac13\big[f(-1) + 4f(0) + f(1)\big]\mathclose{\text{.}}$ For $x^3\mathclose{\text{:}}$ $\tfrac13(-1 + 0 + 1) = 0 = \int_{-1}^{1} x^3\,dx\mathclose{\text{.}}$ On $[0,\allowbreak 2]\mathclose{\text{:}}$ $\tfrac13(0 + 4\cdot 1 + 8) = 4 = \int_0^2 x^3\,dx\mathclose{\text{.}}$ For $x^4\mathclose{\text{:}}$ $S_2 = \tfrac13(1 + 0 + 1) = \tfrac23\mathclose{\text{,}}$ but $\int_{-1}^{1} x^4\,dx = \tfrac25\mathclose{\text{.}}$
 
 \textbf{(b)} $E_S = \tfrac25 - \tfrac23 = -\tfrac{4}{15}\mathclose{\text{.}}$ The fourth derivative of $x^4$ is the constant 24, so $K = 24\mathclose{\text{,}}$ and the bound is
 
 \[
-\frac{24\cdot 2^5}{180\cdot 2^4} = \frac{768}{2880} = \frac{4}{15}.
+\fitmath{\frac{24\cdot 2^5}{180\cdot 2^4} = \frac{768}{2880} = \frac{4}{15}.}
 \]
 
 The size of the error, $\abs{E_S} = \tfrac{4}{15}\mathclose{\text{,}}$ equals the bound.
 
-\textbf{(c)} With $n = 4\mathclose{\text{,}}$ $\Delta x = \tfrac12$ and the points $-1, -\tfrac12, 0, \tfrac12, 1\mathclose{\text{:}}$
+\textbf{(c)} With $n = 4\mathclose{\text{,}}$ $\Delta x = \tfrac12$ and the points $-1,\allowbreak -\tfrac12,\allowbreak 0,\allowbreak \tfrac12,\allowbreak 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} S_4 &= \frac{1}{6}\Big[1 + 4\cdot\frac{1}{16} + 0 \\ &\qquad + 4\cdot\frac{1}{16} + 1\Big] \\ &= \frac16\cdot\frac52 = \frac{5}{12}, \end{aligned}
+\fitmath{\begin{aligned} S_4 &= \frac{1}{6}\Big[1 + 4\cdot\frac{1}{16} + 0 \\ &\qquad + 4\cdot\frac{1}{16} + 1\Big] \\ &= \frac16\cdot\frac52 = \frac{5}{12}, \end{aligned}}
 \]
 
 so $E_S = \tfrac25 - \tfrac{5}{12} = -\tfrac{1}{60}\mathclose{\text{,}}$ exactly 16 times smaller than with $n = 2\mathclose{\text{.}}$ The bound is $\dfrac{24\cdot 2^5}{180\cdot 4^4} = \dfrac{1}{60}\mathclose{\text{:}}$ equal to $\abs{E_S}$ again. So the constant 180 in Theorem 11.10 cannot be replaced by a larger number: for $x^4$ the bound is attained. (The same happens for $x^2$ with the bounds of Theorem 11.8.)
@@ -1839,13 +1839,13 @@ so $E_S = \tfrac25 - \tfrac{5}{12} = -\tfrac{1}{60}\mathclose{\text{,}}$ exactly
 \textbf{(a)} With $u = f(x)\mathclose{\text{,}}$ $dv = dx$ and $v = x - h\mathclose{\text{,}}$ which is 0 at $x = h\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int_0^h f\,dx \\ &\quad= \big[f(x)(x - h)\big]_0^h \\ &\qquad - \int_0^h f'(x)(x - h)\,dx \\ &\quad= hf(0) \\ &\qquad + \int_0^h (h - x)f'(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^h f\,dx \\ &\quad= \big[f(x)(x - h)\big]_0^h \\ &\qquad - \int_0^h f'(x)(x - h)\,dx \\ &\quad= hf(0) \\ &\qquad + \int_0^h (h - x)f'(x)\,dx. \end{aligned}}
 \]
 
 Again, with $u = f'(x)$ and $dv = (h - x)\,dx\mathclose{\text{,}}$ so that $v = -\tfrac12(h - x)^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\int_0^h (h - x)f'(x)\,dx \\ &\quad= \Big[-\tfrac12(h - x)^2f'(x)\Big]_0^h \\ &\qquad + \frac12\int_0^h (h - x)^2f''(x)\,dx \\ &\quad= \frac{h^2}{2}f'(0) \\ &\qquad + \frac12\int_0^h (h - x)^2f''(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_0^h (h - x)f'(x)\,dx \\ &\quad= \Big[-\tfrac12(h - x)^2f'(x)\Big]_0^h \\ &\qquad + \frac12\int_0^h (h - x)^2f''(x)\,dx \\ &\quad= \frac{h^2}{2}f'(0) \\ &\qquad + \frac12\int_0^h (h - x)^2f''(x)\,dx. \end{aligned}}
 \]
 
 Putting this into the first result gives the formula.
@@ -1853,15 +1853,15 @@ Putting this into the first result gives the formula.
 \textbf{(b)} In the same way, with $v = x + h$ and then $v = \tfrac12(x + h)^2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\int_{-h}^0 f\,dx \\ &\quad= hf(0) - \frac{h^2}{2}f'(0) \\ &\qquad + \frac12\int_{-h}^0 (x + h)^2f''(x)\,dx. \end{aligned}
+\fitmath{\begin{aligned} &\int_{-h}^0 f\,dx \\ &\quad= hf(0) - \frac{h^2}{2}f'(0) \\ &\qquad + \frac12\int_{-h}^0 (x + h)^2f''(x)\,dx. \end{aligned}}
 \]
 
-Add the two formulas: the terms in $f'(0)$ cancel. On $[0, h]\mathclose{\text{,}}$ $h - x = h - \abs{x}\mathclose{\text{,}}$ and on $[-h, 0]\mathclose{\text{,}}$ $x + h = h - \abs{x}\mathclose{\text{,}}$ so the two integrals combine into the one stated.
+Add the two formulas: the terms in $f'(0)$ cancel. On $[0,\allowbreak h]\mathclose{\text{,}}$ $h - x = h - \abs{x}\mathclose{\text{,}}$ and on $[-h,\allowbreak 0]\mathclose{\text{,}}$ $x + h = h - \abs{x}\mathclose{\text{,}}$ so the two integrals combine into the one stated.
 
-\textbf{(c)} $2hf(0)$ is the midpoint rule on $[-h, h]\mathclose{\text{,}}$ a subinterval of width $w = 2h\mathclose{\text{,}}$ so the left side of (b) is the error of the midpoint rule on one subinterval. The weight $\tfrac12(h - \abs{x})^2$ is at least 0, and
+\textbf{(c)} $2hf(0)$ is the midpoint rule on $[-h,\allowbreak h]\mathclose{\text{,}}$ a subinterval of width $w = 2h\mathclose{\text{,}}$ so the left side of (b) is the error of the midpoint rule on one subinterval. The weight $\tfrac12(h - \abs{x})^2$ is at least 0, and
 
 \[
-\begin{aligned} &\frac12\int_{-h}^{h} \big(h - \abs{x}\big)^2\,dx \\ &\quad= \int_0^h (h - x)^2\,dx \\ &\quad= \frac{h^3}{3} = \frac{w^3}{24}. \end{aligned}
+\fitmath{\begin{aligned} &\frac12\int_{-h}^{h} \big(h - \abs{x}\big)^2\,dx \\ &\quad= \int_0^h (h - x)^2\,dx \\ &\quad= \frac{h^3}{3} = \frac{w^3}{24}. \end{aligned}}
 \]
 
 So, if $\abs{f''} \le K\mathclose{\text{,}}$ the comparison theorem bounds the error of one subinterval by $\tfrac{Kw^3}{24}\mathclose{\text{,}}$ and adding up $n$ subintervals of width $\tfrac{b - a}{n}$ gives $\abs{E_M} \le \tfrac{K(b - a)^3}{24n^2}\mathclose{\text{.}}$ If $f'' \ge 0\mathclose{\text{,}}$ each error is at least 0, so $E_M \ge 0\mathclose{\text{,}}$ that is, $M_n \le \int_a^b f(x)\,dx\mathclose{\text{.}}$

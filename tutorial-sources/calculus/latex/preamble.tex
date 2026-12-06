@@ -31,6 +31,7 @@
 \setlist{itemsep=2pt,topsep=3pt}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \emergencystretch=3em
+\hyphenation{Ar-chi-me-dean Py-thag-o-rean}
 \raggedbottom
 
 % ---- the maths macros of the web edition (tools/md.mjs, KATEX_MACROS)
@@ -43,6 +44,8 @@
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
 \newcommand{\vb}[1]{\mathbf{#1}}
 \newcommand{\dd}{\mathop{}\!d}
+% a display formula wider than the line shrinks to fit it (on small pages); narrower ones are unchanged
+\newcommand{\fitmath}[1]{\adjustbox{max width=\displaywidth}{$\displaystyle #1$}}
 \DeclareMathOperator{\sech}{sech}
 \DeclareMathOperator{\csch}{csch}
 \DeclareMathOperator{\arcsec}{arcsec}

@@ -23,22 +23,22 @@
 So far this series has concentrated on functions of one independent variable. Most quantities depend on several. The volume of a cylindrical can depends on its radius $r$ and its height $h\mathclose{\text{:}}$ $V = \pi r^2 h\mathclose{\text{.}}$ The temperature on a weather map depends on two coordinates, the temperature in a room on three, and the error of a machine-learning model on all of its parameters, often millions of them. This module extends the derivative to such functions. Two variables already show the main new ideas, and most of what follows carries over to three variables, or to a million, unchanged.
 
 \begin{definitionbox}{Definition 17.1\enspace\textperiodcentered\enspace Function of two variables}
-A \textbf{function of two variables} $f$ is a rule that assigns to each ordered pair of real numbers $(x, y)$ in a set $D$ exactly one real number $f(x, y)\mathclose{\text{,}}$ read “f of x, y”. The set $D\mathclose{\text{,}}$ a set of points of the plane, is the \textbf{domain} of $f\mathclose{\text{,}}$ and the set of all values $f(x, y)$ for $(x, y)$ in $D$ is its \textbf{range}. A \textbf{function of three variables} assigns a number $f(x, y, z)$ to each point $(x, y, z)$ of a set $D$ in space.
+A \textbf{function of two variables} $f$ is a rule that assigns to each ordered pair of real numbers $(x,\allowbreak y)$ in a set $D$ exactly one real number $f(x,\allowbreak y)\mathclose{\text{,}}$ read “f of x, y”. The set $D\mathclose{\text{,}}$ a set of points of the plane, is the \textbf{domain} of $f\mathclose{\text{,}}$ and the set of all values $f(x,\allowbreak y)$ for $(x,\allowbreak y)$ in $D$ is its \textbf{range}. A \textbf{function of three variables} assigns a number $f(x,\allowbreak y,\allowbreak z)$ to each point $(x,\allowbreak y,\allowbreak z)$ of a set $D$ in space.
 \end{definitionbox}
 
-As in Module 1, when a function is given by a formula and nothing is said about its domain, the domain is the set of all points at which the formula gives a real number. One often writes $z = f(x, y)$ and calls $x$ and $y$ the \textbf{independent variables} and $z$ the \textbf{dependent variable}.
+As in Module 1, when a function is given by a formula and nothing is said about its domain, the domain is the set of all points at which the formula gives a real number. One often writes $z = f(x,\allowbreak y)$ and calls $x$ and $y$ the \textbf{independent variables} and $z$ the \textbf{dependent variable}.
 
 \begin{examplebox}{Example 17.1\enspace\textperiodcentered\enspace Domains and ranges}
-Find the domain and the range of (a) $f(x, y) = \sqrt{9 - x^2 - y^2}$ and (b) $g(x, y) = \ln(y - x^2)\mathclose{\text{.}}$
+Find the domain and the range of (a) $f(x,\allowbreak y) = \sqrt{9 - x^2 - y^2}$ and (b) $g(x,\allowbreak y) = \ln(y - x^2)\mathclose{\text{.}}$
 
-\textbf{(a)} The square root needs $9 - x^2 - y^2 \ge 0\mathclose{\text{,}}$ that is, $x^2 + y^2 \le 9\mathclose{\text{.}}$ Since $x^2 + y^2$ is the square of the distance from $(x, y)$ to the origin (Module 16), the domain is the disc of radius 3 centred at the origin, together with its edge, the circle $x^2 + y^2 = 9\mathclose{\text{.}}$ On the domain, $9 - x^2 - y^2$ lies between 0 and 9, so $f(x, y)$ lies between 0 and 3. Every number in $[0, 3]$ is a value: along the \mbox{$x$-axis}, $f(x, 0) = \sqrt{9 - x^2}$ runs through all of $[0, 3]$ as $x$ runs from 3 down to 0. The range is $[0, 3]\mathclose{\text{.}}$
+\textbf{(a)} The square root needs $9 - x^2 - y^2 \ge 0\mathclose{\text{,}}$ that is, $x^2 + y^2 \le 9\mathclose{\text{.}}$ Since $x^2 + y^2$ is the square of the distance from $(x,\allowbreak y)$ to the origin (Module 16), the domain is the disc of radius 3 centred at the origin, together with its edge, the circle $x^2 + y^2 = 9\mathclose{\text{.}}$ On the domain, $9 - x^2 - y^2$ lies between 0 and 9, so $f(x,\allowbreak y)$ lies between 0 and 3. Every number in $[0,\allowbreak 3]$ is a value: along the \mbox{$x$-axis}, $f(x,\allowbreak 0) = \sqrt{9 - x^2}$ runs through all of $[0,\allowbreak 3]$ as $x$ runs from 3 down to 0. The range is $[0,\allowbreak 3]\mathclose{\text{.}}$
 
-\textbf{(b)} The logarithm needs $y - x^2 > 0\mathclose{\text{,}}$ that is, $y > x^2\mathclose{\text{:}}$ the domain is the region above the parabola $y = x^2\mathclose{\text{,}}$ without the parabola itself. Along the \mbox{$y$-axis}, $g(0, y) = \ln y$ takes every real value as $y$ runs through $(0, \infty)\mathclose{\text{,}}$ so the range is $\R\mathclose{\text{.}}$
+\textbf{(b)} The logarithm needs $y - x^2 > 0\mathclose{\text{,}}$ that is, $y > x^2\mathclose{\text{:}}$ the domain is the region above the parabola $y = x^2\mathclose{\text{,}}$ without the parabola itself. Along the \mbox{$y$-axis}, $g(0,\allowbreak y) = \ln y$ takes every real value as $y$ runs through $(0,\allowbreak \infty)\mathclose{\text{,}}$ so the range is $\R\mathclose{\text{.}}$
 \end{examplebox}
 
 \subsection*{Graphs}\label{m17:graphs}
 
-The \textbf{graph} of a function $f$ of two variables is the set of points $(x, y, z)$ in space with $z = f(x, y)$ and $(x, y)$ in the domain. Above each point $(x, y)$ of the domain it has exactly one point, at height $f(x, y)\mathclose{\text{.}}$ For a continuous function on a region of the plane, picture the graph as a \textbf{surface} (Figure 17.1, left). The graph of $f(x, y) = \sqrt{9 - x^2 - y^2}$ from Example 17.1 is a dome: squaring $z = \sqrt{9 - x^2 - y^2}$ gives $x^2 + y^2 + z^2 = 9$ with $z \ge 0\mathclose{\text{,}}$ the upper half of the sphere of radius 3 centred at the origin. The graph of a linear function $f(x, y) = ax + by + c$ is a plane (Module 16).
+The \textbf{graph} of a function $f$ of two variables is the set of points $(x,\allowbreak y,\allowbreak z)$ in space with $z = f(x,\allowbreak y)$ and $(x,\allowbreak y)$ in the domain. Above each point $(x,\allowbreak y)$ of the domain it has exactly one point, at height $f(x,\allowbreak y)\mathclose{\text{.}}$ For a continuous function on a region of the plane, picture the graph as a \textbf{surface} (Figure 17.1, left). The graph of $f(x,\allowbreak y) = \sqrt{9 - x^2 - y^2}$ from Example 17.1 is a dome: squaring $z = \sqrt{9 - x^2 - y^2}$ gives $x^2 + y^2 + z^2 = 9$ with $z \ge 0\mathclose{\text{,}}$ the upper half of the sphere of radius 3 centred at the origin. The graph of a linear function $f(x,\allowbreak y) = ax + by + c$ is a plane (Module 16).
 
 Drawing a surface by hand is hard, and even a computer’s picture of one hides some parts behind others. Mapmakers met this problem long ago.
 
@@ -47,15 +47,15 @@ Drawing a surface by hand is hard, and even a computer’s picture of one hides 
 A hiking map does not show a mountain in three dimensions. It draws \textbf{contour lines}, each joining the points at one height above sea level, and labels them with their heights. Weather maps do the same with \textbf{isotherms}, curves of equal temperature, and \textbf{isobars}, curves of equal air pressure.
 
 \begin{definitionbox}{Definition 17.2\enspace\textperiodcentered\enspace Level curves}
-The \textbf{level sets} of a function $f$ of two variables are the sets of points satisfying $f(x, y) = k\mathclose{\text{,}}$ for constants $k$ in the range of $f\mathclose{\text{.}}$ They are usually curves, called \textbf{level curves}, but a level set can also be a single point or a whole region. A drawing of level curves for equally spaced values of $k\mathclose{\text{,}}$ labelled with the values, is a \textbf{contour map} of $f\mathclose{\text{.}}$
+The \textbf{level sets} of a function $f$ of two variables are the sets of points satisfying $f(x,\allowbreak y) = k\mathclose{\text{,}}$ for constants $k$ in the range of $f\mathclose{\text{.}}$ They are usually curves, called \textbf{level curves}, but a level set can also be a single point or a whole region. A drawing of level curves for equally spaced values of $k\mathclose{\text{,}}$ labelled with the values, is a \textbf{contour map} of $f\mathclose{\text{.}}$
 \end{definitionbox}
 
-The level curve $f(x, y) = k$ is the set of points of the domain above which the surface has height $k\mathclose{\text{:}}$ cut the surface with the horizontal plane $z = k\mathclose{\text{,}}$ and look at the cut from above. Figure 17.1 shows a surface with two peaks, with its level curves drawn on it at their heights, and the contour map that they make.
+The level curve $f(x,\allowbreak y) = k$ is the set of points of the domain above which the surface has height $k\mathclose{\text{:}}$ cut the surface with the horizontal plane $z = k\mathclose{\text{,}}$ and look at the cut from above. Figure 17.1 shows a surface with two peaks, with its level curves drawn on it at their heights, and the contour map that they make.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-17-1.pdf}
-\captionof{figure}{Left: the graph of $f(x, y) = (x^2 + 3y^2)e^{1 - x^2 - y^2}\mathclose{\text{,}}$ a landscape with two peaks of height 3 at $(0, \pm1)\mathclose{\text{,}}$ a pit at the origin and two passes at $(\pm1, 0)\mathclose{\text{.}}$ Its level curves $f = 0.5, 1, 1.5, 2, 2.5$ are drawn on the surface at their heights. Right: the same level curves seen from above, the contour map. The level curve $f = 1$ crosses itself at the passes.}\label{m17:fig-17-1}
+\captionof{figure}{Left: the graph of $f(x,\allowbreak y) = (x^2 + 3y^2)e^{1 - x^2 - y^2}\mathclose{\text{,}}$ a landscape with two peaks of height 3 at $(0,\allowbreak \pm1)\mathclose{\text{,}}$ a pit at the origin and two passes at $(\pm1,\allowbreak 0)\mathclose{\text{.}}$ Its level curves $f = 0.5,\allowbreak 1,\allowbreak 1.5,\allowbreak 2,\allowbreak 2.5$ are drawn on the surface at their heights. Right: the same level curves seen from above, the contour map. The level curve $f = 1$ crosses itself at the passes.}\label{m17:fig-17-1}
 \end{figurebox}
 
 A contour map is read like this:
@@ -67,53 +67,53 @@ A contour map is read like this:
 \end{itemize}
 
 \begin{examplebox}{Example 17.2\enspace\textperiodcentered\enspace Level curves of a dome}
-Describe the level sets $f(x, y) = k$ of $f(x, y) = \sqrt{9 - x^2 - y^2}$ for $k = 0, 1, 2, 3\mathclose{\text{,}}$ and explain how they show the shape of the dome.
+Describe the level sets $f(x,\allowbreak y) = k$ of $f(x,\allowbreak y) = \sqrt{9 - x^2 - y^2}$ for $k = 0,\allowbreak 1,\allowbreak 2,\allowbreak 3\mathclose{\text{,}}$ and explain how they show the shape of the dome.
 
 For $0 \le k \le 3\mathclose{\text{,}}$ $\sqrt{9 - x^2 - y^2} = k$ means $9 - x^2 - y^2 = k^2$ (both sides are non-negative, so squaring loses nothing), that is,
 
 \[
-x^2 + y^2 = 9 - k^2,
+\fitmath{x^2 + y^2 = 9 - k^2,}
 \]
 
-the circle centred at the origin with radius $\sqrt{9 - k^2}\mathclose{\text{.}}$ The radii are 3, $\sqrt8 \approx 2.83\mathclose{\text{,}}$ $\sqrt5 \approx 2.24$ and 0: for $k = 3$ the “circle” is the single point $(0, 0)\mathclose{\text{,}}$ the top of the dome. The gaps between consecutive circles are about 0.17, 0.59 and 2.24. The circles crowd together near the edge, where the dome is steep (its sides are vertical there), and spread out near the top, where it is nearly flat.
+the circle centred at the origin with radius $\sqrt{9 - k^2}\mathclose{\text{.}}$ The radii are 3, $\sqrt8 \approx 2.83\mathclose{\text{,}}$ $\sqrt5 \approx 2.24$ and 0: for $k = 3$ the “circle” is the single point $(0,\allowbreak 0)\mathclose{\text{,}}$ the top of the dome. The gaps between consecutive circles are about 0.17, 0.59 and 2.24. The circles crowd together near the edge, where the dome is steep (its sides are vertical there), and spread out near the top, where it is nearly flat.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-A contour map without labels cannot tell a peak from a pit: both can have nested closed curves. Read the labels. And do not confuse level curves with the graph: the positive level curves of $f(x, y) = x^2 + y^2$ are circles, while its level set at 0 is a point. Its graph is a bowl, the surface $z = x^2 + y^2\mathclose{\text{,}}$ whose horizontal cuts at positive heights are those circles.
+A contour map without labels cannot tell a peak from a pit: both can have nested closed curves. Read the labels. And do not confuse level curves with the graph: the positive level curves of $f(x,\allowbreak y) = x^2 + y^2$ are circles, while its level set at 0 is a point. Its graph is a bowl, the surface $z = x^2 + y^2\mathclose{\text{,}}$ whose horizontal cuts at positive heights are those circles.
 \end{pitfallbox}
 
 \subsection*{Three variables and level surfaces}\label{m17:level-surfaces}
 
-The graph of a function of three variables would need four dimensions. Instead, one studies its \textbf{level surfaces} $f(x, y, z) = k\mathclose{\text{.}}$ For the temperature in a room, they are the surfaces of equal temperature. For $f(x, y, z) = x^2 + y^2 + z^2\mathclose{\text{,}}$ the square of the distance from the origin, the level surface $f = k$ is the sphere of radius $\sqrt k$ centred at the origin when $k > 0\mathclose{\text{,}}$ the single point $(0, 0, 0)$ when $k = 0\mathclose{\text{,}}$ and empty when $k < 0\mathclose{\text{.}}$ Section 17.6 finds tangent planes to level surfaces.
+The graph of a function of three variables would need four dimensions. Instead, one studies its \textbf{level surfaces} $f(x,\allowbreak y,\allowbreak z) = k\mathclose{\text{.}}$ For the temperature in a room, they are the surfaces of equal temperature. For $f(x,\allowbreak y,\allowbreak z) = x^2 + y^2 + z^2\mathclose{\text{,}}$ the square of the distance from the origin, the level surface $f = k$ is the sphere of radius $\sqrt k$ centred at the origin when $k > 0\mathclose{\text{,}}$ the single point $(0,\allowbreak 0,\allowbreak 0)$ when $k = 0\mathclose{\text{,}}$ and empty when $k < 0\mathclose{\text{.}}$ Section 17.6 finds tangent planes to level surfaces.
 
 \section{Limits and continuity}\label{m17:limits}
 
-On the number line, $x$ can approach $a$ from two sides only. In the plane, $(x, y)$ can approach $(a, b)$ from every direction, along straight lines, spirals or any other path, and a limit must not depend on the path.
+On the number line, $x$ can approach $a$ from two sides only. In the plane, $(x,\allowbreak y)$ can approach $(a,\allowbreak b)$ from every direction, along straight lines, spirals or any other path, and a limit must not depend on the path.
 
 \begin{definitionbox}{Definition 17.3\enspace\textperiodcentered\enspace Limit}
-Let $f$ be defined at every point of a disc centred at $(a, b)\mathclose{\text{,}}$ except perhaps at $(a, b)$ itself. Then
+Let $f$ be defined at every point of a disc centred at $(a,\allowbreak b)\mathclose{\text{,}}$ except perhaps at $(a,\allowbreak b)$ itself. Then
 
 \[
-\lim_{(x, y)\to(a, b)} f(x, y) = L,
+\fitmath{\lim_{(x, y)\to(a, b)} f(x, y) = L,}
 \]
 
-read “the limit of f of x, y as (x, y) approaches (a, b) is L”, if for every number $\varepsilon > 0$ there is a number $\delta > 0$ such that $\abs{f(x, y) - L} < \varepsilon$ for every point $(x, y)$ with
+read “the limit of f of x, y as (x, y) approaches (a, b) is L”, if for every number $\varepsilon > 0$ there is a number $\delta > 0$ such that $\abs{f(x, y) - L} < \varepsilon$ for every point $(x,\allowbreak y)$ with
 
 \[
-0 < \sqrt{(x - a)^2 + (y - b)^2} < \delta.
+\fitmath{0 < \sqrt{(x - a)^2 + (y - b)^2} < \delta.}
 \]
 \end{definitionbox}
 
-This is the ε–δ definition of \hyperref[m02:precise]{Section 2.7}, with the distance $\abs{x - a}$ on the line replaced by the distance in the plane: the values $f(x, y)$ are as close to $L$ as you like at all points close enough to $(a, b)\mathclose{\text{,}}$ in whatever direction they lie. (A disc centred at $(a, b)$ is the set of points at a distance less than some radius $\rho > 0$ from it. When $(a, b)$ is on the edge of the domain, as $(3, 0)$ is for the dome of Example 17.1, the same definition is used with $(x, y)$ restricted to the domain, as one-sided limits restrict $x$ to one side.)
+This is the ε–δ definition of \hyperref[m02:precise]{Section 2.7}, with the distance $\abs{x - a}$ on the line replaced by the distance in the plane: the values $f(x,\allowbreak y)$ are as close to $L$ as you like at all points close enough to $(a,\allowbreak b)\mathclose{\text{,}}$ in whatever direction they lie. (A disc centred at $(a,\allowbreak b)$ is the set of points at a distance less than some radius $\rho > 0$ from it. When $(a,\allowbreak b)$ is on the edge of the domain, as $(3,\allowbreak 0)$ is for the dome of Example 17.1, the same definition is used with $(x,\allowbreak y)$ restricted to the domain, as one-sided limits restrict $x$ to one side.)
 
-The limit laws of Module 2 hold, with the same proofs: limits of sums, products and quotients are the sums, products and quotients of the limits (for quotients, when the limit of the denominator is not 0). In particular, for a polynomial in $x$ and $y\mathclose{\text{,}}$ or a rational function whose denominator is not 0 at $(a, b)\mathclose{\text{,}}$ the limit is the value. For example, $\lim_{(x,y)\to(1,2)} \dfrac{x^2 y + 1}{x + y} = \dfrac{2 + 1}{3} = 1\mathclose{\text{.}}$
+The limit laws of Module 2 hold, with the same proofs: limits of sums, products and quotients are the sums, products and quotients of the limits (for quotients, when the limit of the denominator is not 0). In particular, for a polynomial in $x$ and $y\mathclose{\text{,}}$ or a rational function whose denominator is not 0 at $(a,\allowbreak b)\mathclose{\text{,}}$ the limit is the value. For example, $\lim_{(x,y)\to(1,2)} \dfrac{x^2 y + 1}{x + y} = \dfrac{2 + 1}{3} = 1\mathclose{\text{.}}$
 
 \subsection*{Paths}\label{m17:paths}
 
 Here is a function with no limit at the origin:
 
 \[
-f(x, y) = \frac{xy}{x^2 + y^2}, \qquad (x, y) \ne (0, 0).
+\fitmath{f(x, y) = \frac{xy}{x^2 + y^2}, \qquad (x, y) \ne (0, 0).}
 \]
 
 Approach the origin along four lines, with $x = t$ shrinking towards 0:
@@ -122,7 +122,7 @@ Approach the origin along four lines, with $x = t$ shrinking towards 0:
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{ccccc}
 \toprule
-$t$ & $f(t, 0)$ & $f(t, t)$ & $f(t, 2t)$ & $f(t, -t)$ \\
+$t$ & $f(t,\allowbreak 0)$ & $f(t,\allowbreak t)$ & $f(t,\allowbreak 2t)$ & $f(t,\allowbreak -t)$ \\
 \midrule
 $0.1$ & $0$ & $0.5$ & $0.4$ & $-0.5$ \\
 $0.01$ & $0$ & $0.5$ & $0.4$ & $-0.5$ \\
@@ -136,17 +136,17 @@ $-0.001$ & $0$ & $0.5$ & $0.4$ & $-0.5$ \\
 Along each line the values do not change at all, but they differ from line to line: 0 along the \mbox{$x$-axis}, 0.5 along $y = x\mathclose{\text{,}}$ 0.4 along $y = 2x$ and $-0.5$ along $y = -x\mathclose{\text{.}}$ However close to the origin you look, there are values near 0.5 and values near $-0.5\mathclose{\text{,}}$ so no single number $L$ satisfies Definition 17.3.
 
 \begin{theorembox}{Theorem 17.1\enspace\textperiodcentered\enspace Limits along paths}
-Suppose that $\lim_{(x, y)\to(a, b)} f(x, y) = L\mathclose{\text{,}}$ and let $x(t)$ and $y(t)$ be functions with $x(t) \to a$ and $y(t) \to b$ as $t \to t_0\mathclose{\text{.}}$ Suppose also that $\big(x(t), y(t)\big)$ lies in the domain of $f$ and differs from $(a, b)$ for $t \ne t_0$ near $t_0\mathclose{\text{.}}$ Then
+Suppose that $\lim_{(x, y)\to(a, b)} f(x,\allowbreak y) = L\mathclose{\text{,}}$ and let $x(t)$ and $y(t)$ be functions with $x(t) \to a$ and $y(t) \to b$ as $t \to t_0\mathclose{\text{.}}$ Suppose also that $\big(x(t),\allowbreak y(t)\big)$ lies in the domain of $f$ and differs from $(a,\allowbreak b)$ for $t \ne t_0$ near $t_0\mathclose{\text{.}}$ Then
 
 \[
-\lim_{t\to t_0} f\big(x(t), y(t)\big) = L.
+\fitmath{\lim_{t\to t_0} f\big(x(t), y(t)\big) = L.}
 \]
 
-So if $f$ approaches different numbers along two such paths, or no number along one of them, then $\lim_{(x, y)\to(a, b)} f(x, y)$ does not exist.
+So if $f$ approaches different numbers along two such paths, or no number along one of them, then $\lim_{(x, y)\to(a, b)} f(x,\allowbreak y)$ does not exist.
 \end{theorembox}
 
 \begin{proof}
-Let $\varepsilon > 0\mathclose{\text{,}}$ and take $\delta$ as in Definition 17.3. As $t \to t_0\mathclose{\text{,}}$ the distance $\sqrt{(x(t) - a)^2 + (y(t) - b)^2}$ tends to 0, so it is less than $\delta$ for every $t \ne t_0$ close enough to $t_0\mathclose{\text{;}}$ and it is not 0 there, since the point is not $(a, b)\mathclose{\text{.}}$ For those $t\mathclose{\text{,}}$ $\abs{f(x(t), y(t)) - L} < \varepsilon\mathclose{\text{,}}$ which is what $\lim_{t\to t_0} f(x(t), y(t)) = L$ means. If the limit existed, it would therefore be the limit along every path, which is impossible when two paths give different numbers.
+Let $\varepsilon > 0\mathclose{\text{,}}$ and take $\delta$ as in Definition 17.3. As $t \to t_0\mathclose{\text{,}}$ the distance $\sqrt{(x(t) - a)^2 + (y(t) - b)^2}$ tends to 0, so it is less than $\delta$ for every $t \ne t_0$ close enough to $t_0\mathclose{\text{;}}$ and it is not 0 there, since the point is not $(a,\allowbreak b)\mathclose{\text{.}}$ For those $t\mathclose{\text{,}}$ $\abs{f(x(t), y(t)) - L} < \varepsilon\mathclose{\text{,}}$ which is what $\lim_{t\to t_0} f(x(t),\allowbreak y(t)) = L$ means. If the limit existed, it would therefore be the limit along every path, which is impossible when two paths give different numbers.
 \end{proof}
 
 \begin{examplebox}{Example 17.3\enspace\textperiodcentered\enspace A limit that depends on the path}
@@ -155,14 +155,14 @@ Show that $\lim_{(x, y)\to(0, 0)} \dfrac{xy}{x^2 + y^2}$ does not exist.
 Along the line $y = mx\mathclose{\text{,}}$ with $x \ne 0\mathclose{\text{,}}$
 
 \[
-f(x, mx) = \frac{x \cdot mx}{x^2 + m^2x^2} = \frac{m x^2}{(1 + m^2)x^2} = \frac{m}{1 + m^2}.
+\fitmath{f(x, mx) = \frac{x \cdot mx}{x^2 + m^2x^2} = \frac{m x^2}{(1 + m^2)x^2} = \frac{m}{1 + m^2}.}
 \]
 
 So $f$ is constant along each line through the origin: 0 along the \mbox{$x$-axis} ($m = 0\mathclose{\text{)}}$ and $\tfrac12$ along $y = x$ ($m = 1\mathclose{\text{).}}$ Two paths give two different limits, so by Theorem 17.1 the limit does not exist. Near the origin the graph is a twisted surface: every value from $-\tfrac12$ to $\tfrac12$ (the range of $m/(1 + m^2)\mathclose{\text{)}}$ is taken on a whole line through the origin, arbitrarily close to it.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Agreement along every straight line does not prove that a limit exists. For $g(x, y) = \dfrac{x^2 y}{x^4 + y^2}\mathclose{\text{,}}$ every line through the origin gives the limit 0: along $y = mx\mathclose{\text{,}}$ $g = \dfrac{mx}{x^2 + m^2}\mathclose{\text{,}}$ which tends to 0 (for $m = 0$ it is 0), and along the \mbox{$y$-axis} $g = 0\mathclose{\text{.}}$ But along the parabola $y = x^2\mathclose{\text{,}}$ $g = \dfrac{x^4}{2x^4} = \dfrac12\mathclose{\text{.}}$ The limit does not exist. To prove that a limit exists, you need an argument that covers all points near $(a, b)$ at once.
+Agreement along every straight line does not prove that a limit exists. For $g(x,\allowbreak y) = \dfrac{x^2 y}{x^4 + y^2}\mathclose{\text{,}}$ every line through the origin gives the limit 0: along $y = mx\mathclose{\text{,}}$ $g = \dfrac{mx}{x^2 + m^2}\mathclose{\text{,}}$ which tends to 0 (for $m = 0$ it is 0), and along the \mbox{$y$-axis} $g = 0\mathclose{\text{.}}$ But along the parabola $y = x^2\mathclose{\text{,}}$ $g = \dfrac{x^4}{2x^4} = \dfrac12\mathclose{\text{.}}$ The limit does not exist. To prove that a limit exists, you need an argument that covers all points near $(a,\allowbreak b)$ at once.
 \end{pitfallbox}
 
 \subsection*{Squeezing}\label{m17:squeeze}
@@ -170,44 +170,44 @@ Agreement along every straight line does not prove that a limit exists. For $g(x
 The squeeze theorem of \hyperref[m02:squeeze]{Section 2.6} gives such an argument.
 
 \begin{theorembox}{Theorem 17.2\enspace\textperiodcentered\enspace The squeeze theorem in two variables}
-Suppose that $\abs{f(x, y) - L} \le g(x, y)$ for every point $(x, y) \ne (a, b)$ of a disc centred at $(a, b)\mathclose{\text{,}}$ and that $\lim_{(x, y)\to(a, b)} g(x, y) = 0\mathclose{\text{.}}$ Then $\lim_{(x, y)\to(a, b)} f(x, y) = L\mathclose{\text{.}}$
+Suppose that $\abs{f(x, y) - L} \le g(x,\allowbreak y)$ for every point $(x,\allowbreak y) \ne (a,\allowbreak b)$ of a disc centred at $(a,\allowbreak b)\mathclose{\text{,}}$ and that $\lim_{(x, y)\to(a, b)} g(x,\allowbreak y) = 0\mathclose{\text{.}}$ Then $\lim_{(x, y)\to(a, b)} f(x,\allowbreak y) = L\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-Let $\varepsilon > 0\mathclose{\text{.}}$ Since $g \to 0\mathclose{\text{,}}$ there is a $\delta > 0\mathclose{\text{,}}$ which may be taken no larger than the radius of the disc, such that $g(x, y) < \varepsilon$ whenever $0 < \sqrt{(x - a)^2 + (y - b)^2} < \delta\mathclose{\text{.}}$ For those points, $\abs{f(x, y) - L} \le g(x, y) < \varepsilon\mathclose{\text{.}}$
+Let $\varepsilon > 0\mathclose{\text{.}}$ Since $g \to 0\mathclose{\text{,}}$ there is a $\delta > 0\mathclose{\text{,}}$ which may be taken no larger than the radius of the disc, such that $g(x,\allowbreak y) < \varepsilon$ whenever $0 < \sqrt{(x - a)^2 + (y - b)^2} < \delta\mathclose{\text{.}}$ For those points, $\abs{f(x, y) - L} \le g(x,\allowbreak y) < \varepsilon\mathclose{\text{.}}$
 \end{proof}
 
 \begin{examplebox}{Example 17.4\enspace\textperiodcentered\enspace A limit by squeezing}
 Find $\lim_{(x, y)\to(0, 0)} \dfrac{3x^2 y}{x^2 + y^2}\mathclose{\text{.}}$
 
-Along the line $y = mx$ the function is $\dfrac{3m x^3}{(1 + m^2)x^2} = \dfrac{3m x}{1 + m^2}\mathclose{\text{,}}$ which tends to 0, and along the \mbox{$y$-axis} it is 0. So if the limit exists, it is 0 (Theorem 17.1). To prove that it exists, squeeze. For $(x, y) \ne (0, 0)\mathclose{\text{,}}$ $x^2 \le x^2 + y^2\mathclose{\text{,}}$ so $\dfrac{x^2}{x^2 + y^2} \le 1$ and
+Along the line $y = mx$ the function is $\dfrac{3m x^3}{(1 + m^2)x^2} = \dfrac{3m x}{1 + m^2}\mathclose{\text{,}}$ which tends to 0, and along the \mbox{$y$-axis} it is 0. So if the limit exists, it is 0 (Theorem 17.1). To prove that it exists, squeeze. For $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{,}}$ $x^2 \le x^2 + y^2\mathclose{\text{,}}$ so $\dfrac{x^2}{x^2 + y^2} \le 1$ and
 
 \[
-\abs{\frac{3x^2 y}{x^2 + y^2} - 0} = 3\abs{y}\,\frac{x^2}{x^2 + y^2} \le 3\abs{y}.
+\fitmath{\abs{\frac{3x^2 y}{x^2 + y^2} - 0} = 3\abs{y}\,\frac{x^2}{x^2 + y^2} \le 3\abs{y}.}
 \]
 
-As $(x, y) \to (0, 0)\mathclose{\text{,}}$ $3\abs{y} \to 0\mathclose{\text{,}}$ because $\abs{y} \le \sqrt{x^2 + y^2}\mathclose{\text{.}}$ By Theorem 17.2 the limit is 0. In ε–δ terms, $\delta = \varepsilon/3$ works: $\sqrt{x^2 + y^2} < \varepsilon/3$ gives $3\abs{y} < \varepsilon\mathclose{\text{.}}$
+As $(x,\allowbreak y) \to (0,\allowbreak 0)\mathclose{\text{,}}$ $3\abs{y} \to 0\mathclose{\text{,}}$ because $\abs{y} \le \sqrt{x^2 + y^2}\mathclose{\text{.}}$ By Theorem 17.2 the limit is 0. In ε–δ terms, $\delta = \varepsilon/3$ works: $\sqrt{x^2 + y^2} < \varepsilon/3$ gives $3\abs{y} < \varepsilon\mathclose{\text{.}}$
 \end{examplebox}
 
 \subsection*{Continuity}\label{m17:continuity}
 
 \begin{definitionbox}{Definition 17.4\enspace\textperiodcentered\enspace Continuity}
-Let $f$ be defined on a disc centred at $(a, b)\mathclose{\text{.}}$ Then $f$ is \textbf{continuous at $(a, b)$} if
+Let $f$ be defined on a disc centred at $(a,\allowbreak b)\mathclose{\text{.}}$ Then $f$ is \textbf{continuous at $(a,\allowbreak b)$} if
 
 \[
-\lim_{(x, y)\to(a, b)} f(x, y) = f(a, b).
+\fitmath{\lim_{(x, y)\to(a, b)} f(x, y) = f(a, b).}
 \]
 
 It is \textbf{continuous on a set} if it is continuous at every point of the set (at points on the edge of the domain, with the limit taken over points of the domain).
 \end{definitionbox}
 
-As in \hyperref[m03:continuous-functions]{Module 3}, sums, products and quotients of continuous functions are continuous (quotients where the denominator is not 0), and so are compositions: if $g(x, y)$ is continuous at $(a, b)$ and a function $h$ of one variable is continuous at $g(a, b)\mathclose{\text{,}}$ then $h\big(g(x, y)\big)$ is continuous at $(a, b)\mathclose{\text{.}}$ Since $x$ and $y$ themselves are continuous, every polynomial in $x$ and $y$ is continuous everywhere, every rational function wherever its denominator is not 0, and functions such as $e^{xy}\sin y$ and $\ln(x^2 + y^2)$ wherever they are defined.
+As in \hyperref[m03:continuous-functions]{Module 3}, sums, products and quotients of continuous functions are continuous (quotients where the denominator is not 0), and so are compositions: if $g(x,\allowbreak y)$ is continuous at $(a,\allowbreak b)$ and a function $h$ of one variable is continuous at $g(a,\allowbreak b)\mathclose{\text{,}}$ then $h\big(g(x,\allowbreak y)\big)$ is continuous at $(a,\allowbreak b)\mathclose{\text{.}}$ Since $x$ and $y$ themselves are continuous, every polynomial in $x$ and $y$ is continuous everywhere, every rational function wherever its denominator is not 0, and functions such as $e^{xy}\sin y$ and $\ln(x^2 + y^2)$ wherever they are defined.
 
 At a point where a formula breaks down, look closer. The functions of Examples 17.3 and 17.4 are both undefined at the origin. Give each the value 0 there: the function of Example 17.4 becomes continuous everywhere, since its limit at the origin is 0, but the function of Example 17.3 is not continuous at the origin, since it has no limit there. It returns in Section 17.4, as a warning.
 
 \section{Partial derivatives}\label{m17:partial-derivatives}
 
-Take a can of radius $r = 3$ cm and height $h = 10$ cm, with volume $V(3, 10) = 90\pi \approx 282.7$ cm³. How fast does the volume change when the radius changes and the height does not? Widen the can by $\Delta$ cm, or make it $\Delta$ cm taller, and divide each change of volume by $\Delta\mathclose{\text{:}}$
+Take a can of radius $r = 3$ cm and height $h = 10$ cm, with volume $V(3,\allowbreak 10) = 90\pi \approx 282.7$ cm³. How fast does the volume change when the radius changes and the height does not? Widen the can by $\Delta$ cm, or make it $\Delta$ cm taller, and divide each change of volume by $\Delta\mathclose{\text{:}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -225,72 +225,72 @@ $-0.001$ & $188.464$ & $28.2743$ \\
 \end{adjustbox}
 \end{center}
 
-With the height held at 10, $V = 10\pi r^2$ is a function of $r$ alone, and the first column approaches its derivative at $r = 3\mathclose{\text{,}}$ $20\pi r = 60\pi \approx 188.5\mathclose{\text{.}}$ With the radius held at 3, $V = 9\pi h$ is a linear function of $h\mathclose{\text{,}}$ and the second column is its slope, $9\pi \approx 28.27\mathclose{\text{,}}$ whatever $\Delta$ is. These two numbers are the \textbf{partial derivatives} of $V$ at $(3, 10)\mathclose{\text{:}}$ near this size the volume grows by about 188.5 cm³ per centimetre of radius and by about 28.3 cm³ per centimetre of height. Widening the can adds volume more than six times as fast as lengthening it.
+With the height held at 10, $V = 10\pi r^2$ is a function of $r$ alone, and the first column approaches its derivative at $r = 3\mathclose{\text{,}}$ $20\pi r = 60\pi \approx 188.5\mathclose{\text{.}}$ With the radius held at 3, $V = 9\pi h$ is a linear function of $h\mathclose{\text{,}}$ and the second column is its slope, $9\pi \approx 28.27\mathclose{\text{,}}$ whatever $\Delta$ is. These two numbers are the \textbf{partial derivatives} of $V$ at $(3,\allowbreak 10)\mathclose{\text{:}}$ near this size the volume grows by about 188.5 cm³ per centimetre of radius and by about 28.3 cm³ per centimetre of height. Widening the can adds volume more than six times as fast as lengthening it.
 
 \begin{definitionbox}{Definition 17.5\enspace\textperiodcentered\enspace Partial derivatives}
-Let $f$ be a function of two variables defined on a disc centred at $(a, b)\mathclose{\text{.}}$ The \textbf{partial derivative of $f$ with respect to $x$} at $(a, b)$ is
+Let $f$ be a function of two variables defined on a disc centred at $(a,\allowbreak b)\mathclose{\text{.}}$ The \textbf{partial derivative of $f$ with respect to $x$} at $(a,\allowbreak b)$ is
 
 \[
-f_x(a, b) = \lim_{h\to0}\frac{f(a + h, b) - f(a, b)}{h},
+\fitmath{f_x(a, b) = \lim_{h\to0}\frac{f(a + h, b) - f(a, b)}{h},}
 \]
 
 and the \textbf{partial derivative with respect to $y$} is
 
 \[
-f_y(a, b) = \lim_{h\to0}\frac{f(a, b + h) - f(a, b)}{h},
+\fitmath{f_y(a, b) = \lim_{h\to0}\frac{f(a, b + h) - f(a, b)}{h},}
 \]
 
 provided that the limits exist.
 \end{definitionbox}
 
-$f_x$ reads “f sub x”. Other notations are $\dfrac{\partial f}{\partial x}\mathclose{\text{,}}$ read “partial f by partial x” (the rounded $\partial\mathclose{\text{,}}$ read “partial”, warns that $f$ has other variables, held fixed), and $\dfrac{\partial z}{\partial x}$ when $z = f(x, y)\mathclose{\text{.}}$ Letting the point vary gives two new functions of two variables, $f_x(x, y)$ and $f_y(x, y)\mathclose{\text{.}}$
+$f_x$ reads “f sub x”. Other notations are $\dfrac{\partial f}{\partial x}\mathclose{\text{,}}$ read “partial f by partial x” (the rounded $\partial\mathclose{\text{,}}$ read “partial”, warns that $f$ has other variables, held fixed), and $\dfrac{\partial z}{\partial x}$ when $z = f(x,\allowbreak y)\mathclose{\text{.}}$ Letting the point vary gives two new functions of two variables, $f_x(x,\allowbreak y)$ and $f_y(x,\allowbreak y)\mathclose{\text{.}}$
 
-The definition says that $f_x(a, b)$ is the ordinary derivative at $a$ of the function of one variable $x \mapsto f(x, b)\mathclose{\text{,}}$ in which $y$ is frozen at $b\mathclose{\text{.}}$ That gives the rule for computing partial derivatives.
+The definition says that $f_x(a,\allowbreak b)$ is the ordinary derivative at $a$ of the function of one variable $x \mapsto f(x,\allowbreak b)\mathclose{\text{,}}$ in which $y$ is frozen at $b\mathclose{\text{.}}$ That gives the rule for computing partial derivatives.
 
 \begin{keyideabox}{Key idea}
 To find $f_x\mathclose{\text{,}}$ treat $y$ as a constant and differentiate with respect to $x$ by the rules of Modules 4 to 6. To find $f_y\mathclose{\text{,}}$ treat $x$ as a constant and differentiate with respect to $y\mathclose{\text{.}}$
 \end{keyideabox}
 
-Geometrically, the vertical plane $y = b$ cuts the surface $z = f(x, y)$ along the curve $z = f(x, b)\mathclose{\text{,}}$ and $f_x(a, b)$ is the slope of that curve at the point $P(a, b, f(a, b))\mathclose{\text{:}}$ the rate at which the surface rises as you move from $P$ in the direction of the positive \mbox{$x$-axis}. Likewise $f_y(a, b)$ is the slope of the curve cut by the plane $x = a$ (Figure 17.2, left). For $f(x, y) = 6 - x^2 - 2y^2$ at $P(1, 1, 3)\mathclose{\text{,}}$ the plane $y = 1$ cuts out the curve $z = 4 - x^2\mathclose{\text{,}}$ of slope $-2x = -2$ at $x = 1\mathclose{\text{,}}$ and the plane $x = 1$ cuts out $z = 5 - 2y^2\mathclose{\text{,}}$ of slope $-4y = -4$ at $y = 1\mathclose{\text{.}}$ So $f_x(1, 1) = -2$ and $f_y(1, 1) = -4\mathclose{\text{;}}$ by the rule, $f_x = -2x$ and $f_y = -4y$ everywhere.
+Geometrically, the vertical plane $y = b$ cuts the surface $z = f(x,\allowbreak y)$ along the curve $z = f(x,\allowbreak b)\mathclose{\text{,}}$ and $f_x(a,\allowbreak b)$ is the slope of that curve at the point $P(a,\allowbreak b,\allowbreak f(a,\allowbreak b))\mathclose{\text{:}}$ the rate at which the surface rises as you move from $P$ in the direction of the positive \mbox{$x$-axis}. Likewise $f_y(a,\allowbreak b)$ is the slope of the curve cut by the plane $x = a$ (Figure 17.2, left). For $f(x,\allowbreak y) = 6 - x^2 - 2y^2$ at $P(1,\allowbreak 1,\allowbreak 3)\mathclose{\text{,}}$ the plane $y = 1$ cuts out the curve $z = 4 - x^2\mathclose{\text{,}}$ of slope $-2x = -2$ at $x = 1\mathclose{\text{,}}$ and the plane $x = 1$ cuts out $z = 5 - 2y^2\mathclose{\text{,}}$ of slope $-4y = -4$ at $y = 1\mathclose{\text{.}}$ So $f_x(1,\allowbreak 1) = -2$ and $f_y(1,\allowbreak 1) = -4\mathclose{\text{;}}$ by the rule, $f_x = -2x$ and $f_y = -4y$ everywhere.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-17-2.pdf}
-\captionof{figure}{Left: the surface $z = 6 - x^2 - 2y^2$ and the point $P(1, 1, 3)\mathclose{\text{.}}$ The plane $y = 1$ cuts out the blue curve $z = 4 - x^2\mathclose{\text{,}}$ whose tangent line at $P$ (dark) has slope $f_x(1, 1) = -2\mathclose{\text{;}}$ the plane $x = 1$ cuts out the orange curve $z = 5 - 2y^2\mathclose{\text{,}}$ whose tangent line (red) has slope $f_y(1, 1) = -4\mathclose{\text{.}}$ Right: the tangent plane $z = 9 - 2x - 4y$ at $P$ (Section 17.4) contains both tangent lines.}\label{m17:fig-17-2}
+\captionof{figure}{Left: the surface $z = 6 - x^2 - 2y^2$ and the point $P(1,\allowbreak 1,\allowbreak 3)\mathclose{\text{.}}$ The plane $y = 1$ cuts out the blue curve $z = 4 - x^2\mathclose{\text{,}}$ whose tangent line at $P$ (dark) has slope $f_x(1,\allowbreak 1) = -2\mathclose{\text{;}}$ the plane $x = 1$ cuts out the orange curve $z = 5 - 2y^2\mathclose{\text{,}}$ whose tangent line (red) has slope $f_y(1,\allowbreak 1) = -4\mathclose{\text{.}}$ Right: the tangent plane $z = 9 - 2x - 4y$ at $P$ (Section 17.4) contains both tangent lines.}\label{m17:fig-17-2}
 \end{figurebox}
 
 \subsection*{Computing partial derivatives}\label{m17:computing}
 
 \begin{examplebox}{Example 17.5\enspace\textperiodcentered\enspace Partial derivatives by the rules}
-Find the partial derivatives of (a) $f(x, y) = x^3y^2 - 5xy + 2y^3\mathclose{\text{,}}$ with their values at $(1, 2)\mathclose{\text{,}}$ (b) $g(x, y) = \sin(xy^2)$ and (c) $q(x, y) = \dfrac{x}{x^2 + y^2}\mathclose{\text{.}}$
+Find the partial derivatives of (a) $f(x,\allowbreak y) = x^3y^2 - 5xy + 2y^3\mathclose{\text{,}}$ with their values at $(1,\allowbreak 2)\mathclose{\text{,}}$ (b) $g(x,\allowbreak y) = \sin(xy^2)$ and (c) $q(x,\allowbreak y) = \dfrac{x}{x^2 + y^2}\mathclose{\text{.}}$
 
 \textbf{(a)} With $y$ held constant, $y^2$ is a constant factor of $x^3y^2\mathclose{\text{,}}$ $-5y$ a constant factor of $x\mathclose{\text{,}}$ and $2y^3$ a constant:
 
 \[
-f_x = 3x^2y^2 - 5y, \qquad f_y = 2x^3y - 5x + 6y^2.
+\fitmath{f_x = 3x^2y^2 - 5y, \qquad f_y = 2x^3y - 5x + 6y^2.}
 \]
 
-At $(1, 2)\mathclose{\text{:}}$ $f_x(1, 2) = 12 - 10 = 2$ and $f_y(1, 2) = 4 - 5 + 24 = 23\mathclose{\text{.}}$
+At $(1,\allowbreak 2)\mathclose{\text{:}}$ $f_x(1,\allowbreak 2) = 12 - 10 = 2$ and $f_y(1,\allowbreak 2) = 4 - 5 + 24 = 23\mathclose{\text{.}}$
 
 \textbf{(b)} By the chain rule, with the inner function $xy^2\mathclose{\text{,}}$ whose partial derivatives are $y^2$ and $2xy\mathclose{\text{:}}$
 
 \[
-g_x = y^2\cos(xy^2), \qquad g_y = 2xy\cos(xy^2).
+\fitmath{g_x = y^2\cos(xy^2), \qquad g_y = 2xy\cos(xy^2).}
 \]
 
 \textbf{(c)} By the quotient rule. With $y$ constant, the derivative of the denominator is $2x\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} q_x &= \frac{(x^2 + y^2) - x \cdot 2x}{(x^2 + y^2)^2} \\ &= \frac{y^2 - x^2}{(x^2 + y^2)^2}. \end{aligned}
+\fitmath{\begin{aligned} q_x &= \frac{(x^2 + y^2) - x \cdot 2x}{(x^2 + y^2)^2} \\ &= \frac{y^2 - x^2}{(x^2 + y^2)^2}. \end{aligned}}
 \]
 
 With $x$ constant, the numerator is a constant, so
 
 \[
-q_y = -\frac{x \cdot 2y}{(x^2 + y^2)^2} = -\frac{2xy}{(x^2 + y^2)^2},
+\fitmath{q_y = -\frac{x \cdot 2y}{(x^2 + y^2)^2} = -\frac{2xy}{(x^2 + y^2)^2},}
 \]
 
-both for $(x, y) \ne (0, 0)\mathclose{\text{.}}$
+both for $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -304,24 +304,24 @@ For a function of three variables, $f_x\mathclose{\text{,}}$ $f_y$ and $f_z$ are
 The partial derivatives $f_x$ and $f_y$ are again functions of $x$ and $y\mathclose{\text{.}}$ Where their partial derivatives exist, these are the four \textbf{second partial derivatives} of $f\mathclose{\text{:}}$
 
 \[
-\begin{aligned} f_{xx} &= (f_x)_x = \frac{\partial^2 f}{\partial x^2}, & f_{xy} &= (f_x)_y = \frac{\partial^2 f}{\partial y\,\partial x}, \\ f_{yx} &= (f_y)_x = \frac{\partial^2 f}{\partial x\,\partial y}, & f_{yy} &= (f_y)_y = \frac{\partial^2 f}{\partial y^2}. \end{aligned}
+\fitmath{\begin{aligned} f_{xx} &= (f_x)_x = \frac{\partial^2 f}{\partial x^2}, & f_{xy} &= (f_x)_y = \frac{\partial^2 f}{\partial y\,\partial x}, \\ f_{yx} &= (f_y)_x = \frac{\partial^2 f}{\partial x\,\partial y}, & f_{yy} &= (f_y)_y = \frac{\partial^2 f}{\partial y^2}. \end{aligned}}
 \]
 
 $f_{xy}$ reads “f sub x y”. Mind the order: in $f_{xy}$ you differentiate first with respect to $x\mathclose{\text{,}}$ then $y\mathclose{\text{,}}$ reading from left to right; in $\dfrac{\partial^2 f}{\partial y\,\partial x}\mathclose{\text{,}}$ the same derivative, you read from right to left. $f_{xy}$ and $f_{yx}$ are the \textbf{mixed partial derivatives}.
 
 \begin{examplebox}{Example 17.6\enspace\textperiodcentered\enspace Second partial derivatives}
-Find the four second partial derivatives of $f(x, y) = x^3y^2 - 5xy + 2y^3$ from Example 17.5, and the mixed partial derivatives of $g(x, y) = \sin(xy^2)\mathclose{\text{.}}$
+Find the four second partial derivatives of $f(x,\allowbreak y) = x^3y^2 - 5xy + 2y^3$ from Example 17.5, and the mixed partial derivatives of $g(x,\allowbreak y) = \sin(xy^2)\mathclose{\text{.}}$
 
 From $f_x = 3x^2y^2 - 5y$ and $f_y = 2x^3y - 5x + 6y^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} f_{xx} &= 6xy^2, & f_{xy} &= 6x^2y - 5, \\ f_{yx} &= 6x^2y - 5, & f_{yy} &= 2x^3 + 12y. \end{aligned}
+\fitmath{\begin{aligned} f_{xx} &= 6xy^2, & f_{xy} &= 6x^2y - 5, \\ f_{yx} &= 6x^2y - 5, & f_{yy} &= 2x^3 + 12y. \end{aligned}}
 \]
 
 For $g\mathclose{\text{,}}$ differentiate $g_x = y^2\cos(xy^2)$ with respect to $y\mathclose{\text{,}}$ and $g_y = 2xy\cos(xy^2)$ with respect to $x\mathclose{\text{,}}$ each by the product rule and the chain rule:
 
 \[
-\begin{aligned} g_{xy} &= 2y\cos(xy^2) - y^2\sin(xy^2)\cdot 2xy \\ &= 2y\cos(xy^2) - 2xy^3\sin(xy^2), \\ g_{yx} &= 2y\cos(xy^2) - 2xy\sin(xy^2)\cdot y^2 \\ &= 2y\cos(xy^2) - 2xy^3\sin(xy^2). \end{aligned}
+\fitmath{\begin{aligned} g_{xy} &= 2y\cos(xy^2) - y^2\sin(xy^2)\cdot 2xy \\ &= 2y\cos(xy^2) - 2xy^3\sin(xy^2), \\ g_{yx} &= 2y\cos(xy^2) - 2xy\sin(xy^2)\cdot y^2 \\ &= 2y\cos(xy^2) - 2xy^3\sin(xy^2). \end{aligned}}
 \]
 
 Both times the mixed partial derivatives agree, though they were computed in different ways.
@@ -330,35 +330,35 @@ Both times the mixed partial derivatives agree, though they were computed in dif
 The agreement is no accident.
 
 \begin{theorembox}{Theorem 17.3\enspace\textperiodcentered\enspace Clairaut’s theorem}
-Suppose that $f$ is defined on a disc $D$ that contains the point $(a, b)\mathclose{\text{.}}$ If the functions $f_{xy}$ and $f_{yx}$ are both continuous on $D\mathclose{\text{,}}$ then $f_{xy}(a, b) = f_{yx}(a, b)\mathclose{\text{.}}$
+Suppose that $f$ is defined on a disc $D$ that contains the point $(a,\allowbreak b)\mathclose{\text{.}}$ If the functions $f_{xy}$ and $f_{yx}$ are both continuous on $D\mathclose{\text{,}}$ then $f_{xy}(a,\allowbreak b) = f_{yx}(a,\allowbreak b)\mathclose{\text{.}}$
 \end{theorembox}
 
-The mixed partial derivatives in Examples 17.5 and 17.6 are continuous wherever the functions are defined, so there the order of differentiation does not matter. The hypothesis cannot be dropped: Exercise 17.10 gives a function with $f_{xy}(0, 0) = -1$ but $f_{yx}(0, 0) = 1\mathclose{\text{.}}$ The theorem extends to higher derivatives: for example, $f_{xyy} = f_{yxy} = f_{yyx}$ on a disc where all partial derivatives through order 3 exist and are continuous.
+The mixed partial derivatives in Examples 17.5 and 17.6 are continuous wherever the functions are defined, so there the order of differentiation does not matter. The hypothesis cannot be dropped: Exercise 17.10 gives a function with $f_{xy}(0,\allowbreak 0) = -1$ but $f_{yx}(0,\allowbreak 0) = 1\mathclose{\text{.}}$ The theorem extends to higher derivatives: for example, $f_{xyy} = f_{yxy} = f_{yyx}$ on a disc where all partial derivatives through order 3 exist and are continuous.
 
 \begin{deeperbox}{Going deeper: The proof of Clairaut’s theorem}
-A first reading may skip this proof. It uses the Mean Value Theorem (\hyperref[m08:mvt]{Theorem 8.4}) four times. For a small $h \ne 0\mathclose{\text{,}}$ so small that the square with corners $(a, b)$ and $(a + h, b + h)$ lies in $D\mathclose{\text{,}}$ consider the combination of four values
+A first reading may skip this proof. It uses the Mean Value Theorem (\hyperref[m08:mvt]{Theorem 8.4}) four times. For a small $h \ne 0\mathclose{\text{,}}$ so small that the square with corners $(a,\allowbreak b)$ and $(a + h,\allowbreak b + h)$ lies in $D\mathclose{\text{,}}$ consider the combination of four values
 
 \[
-\begin{aligned} \Delta(h) &= f(a + h, b + h) - f(a + h, b) \\ &\quad - f(a, b + h) + f(a, b). \end{aligned}
+\fitmath{\begin{aligned} \Delta(h) &= f(a + h, b + h) - f(a + h, b) \\ &\quad - f(a, b + h) + f(a, b). \end{aligned}}
 \]
 
-\textbf{First grouping.} Let $G(x) = f(x, b + h) - f(x, b)\mathclose{\text{,}}$ so that $\Delta(h) = G(a + h) - G(a)\mathclose{\text{.}}$ The partial derivative $f_x$ exists on $D$ (it must, for $f_{xy}$ to exist there), so $G$ is differentiable, with $G'(x) = f_x(x, b + h) - f_x(x, b)\mathclose{\text{.}}$ By the Mean Value Theorem there is a number $c$ between $a$ and $a + h$ with
+\textbf{First grouping.} Let $G(x) = f(x,\allowbreak b + h) - f(x,\allowbreak b)\mathclose{\text{,}}$ so that $\Delta(h) = G(a + h) - G(a)\mathclose{\text{.}}$ The partial derivative $f_x$ exists on $D$ (it must, for $f_{xy}$ to exist there), so $G$ is differentiable, with $G'(x) = f_x(x,\allowbreak b + h) - f_x(x,\allowbreak b)\mathclose{\text{.}}$ By the Mean Value Theorem there is a number $c$ between $a$ and $a + h$ with
 
 \[
-\begin{aligned} \Delta(h) &= h\,G'(c) \\ &= h\big(f_x(c, b + h) - f_x(c, b)\big). \end{aligned}
+\fitmath{\begin{aligned} \Delta(h) &= h\,G'(c) \\ &= h\big(f_x(c, b + h) - f_x(c, b)\big). \end{aligned}}
 \]
 
-The function $y \mapsto f_x(c, y)$ has the derivative $f_{xy}(c, y)\mathclose{\text{,}}$ so by the Mean Value Theorem again there is a number $d$ between $b$ and $b + h$ with $f_x(c, b + h) - f_x(c, b) = h\,f_{xy}(c, d)\mathclose{\text{.}}$ So $\Delta(h) = h^2 f_{xy}(c, d)\mathclose{\text{.}}$
+The function $y \mapsto f_x(c,\allowbreak y)$ has the derivative $f_{xy}(c,\allowbreak y)\mathclose{\text{,}}$ so by the Mean Value Theorem again there is a number $d$ between $b$ and $b + h$ with $f_x(c,\allowbreak b + h) - f_x(c,\allowbreak b) = h\,f_{xy}(c,\allowbreak d)\mathclose{\text{.}}$ So $\Delta(h) = h^2 f_{xy}(c,\allowbreak d)\mathclose{\text{.}}$
 
-\textbf{Second grouping.} Let $H(y) = f(a + h, y) - f(a, y)\mathclose{\text{,}}$ so that $\Delta(h) = H(b + h) - H(b)\mathclose{\text{.}}$ The same two steps, first in $y$ and then in $x\mathclose{\text{,}}$ give numbers $c'$ and $d'\mathclose{\text{,}}$ within $\abs{h}$ of $a$ and $b\mathclose{\text{,}}$ with $\Delta(h) = h^2 f_{yx}(c', d')\mathclose{\text{.}}$
+\textbf{Second grouping.} Let $H(y) = f(a + h,\allowbreak y) - f(a,\allowbreak y)\mathclose{\text{,}}$ so that $\Delta(h) = H(b + h) - H(b)\mathclose{\text{.}}$ The same two steps, first in $y$ and then in $x\mathclose{\text{,}}$ give numbers $c'$ and $d'\mathclose{\text{,}}$ within $\abs{h}$ of $a$ and $b\mathclose{\text{,}}$ with $\Delta(h) = h^2 f_{yx}(c',\allowbreak d')\mathclose{\text{.}}$
 
-So $f_{xy}(c, d) = f_{yx}(c', d')$ for every small $h \ne 0\mathclose{\text{.}}$ As $h \to 0\mathclose{\text{,}}$ both points $(c, d)$ and $(c', d')$ approach $(a, b)\mathclose{\text{,}}$ and since $f_{xy}$ and $f_{yx}$ are continuous there, the two sides approach $f_{xy}(a, b)$ and $f_{yx}(a, b)\mathclose{\text{.}}$ Equal quantities have equal limits.
+So $f_{xy}(c,\allowbreak d) = f_{yx}(c',\allowbreak d')$ for every small $h \ne 0\mathclose{\text{.}}$ As $h \to 0\mathclose{\text{,}}$ both points $(c,\allowbreak d)$ and $(c',\allowbreak d')$ approach $(a,\allowbreak b)\mathclose{\text{,}}$ and since $f_{xy}$ and $f_{yx}$ are continuous there, the two sides approach $f_{xy}(a,\allowbreak b)$ and $f_{yx}(a,\allowbreak b)\mathclose{\text{.}}$ Equal quantities have equal limits.
 \end{deeperbox}
 
-Many laws of physics are equations between partial derivatives, called \textbf{partial differential equations}. For a thin, uniform rod insulated along its sides, with no internal heat sources, the temperature $u(x, t)$ is modelled by the \textbf{heat equation} $u_t = k\,u_{xx}\mathclose{\text{,}}$ with constant $k > 0$ determined by the material. For a thin, uniform flat plate insulated on its faces, with no internal heat sources, steady temperatures satisfy \textbf{Laplace’s equation} $u_{xx} + u_{yy} = 0$ (Exercise 17.9). Solving such equations is beyond this course, but checking a solution needs only partial derivatives: $u = e^{-t}\sin x$ satisfies the heat equation with $k = 1\mathclose{\text{,}}$ since $u_t = -e^{-t}\sin x$ and $u_{xx} = -e^{-t}\sin x\mathclose{\text{.}}$
+Many laws of physics are equations between partial derivatives, called \textbf{partial differential equations}. For a thin, uniform rod insulated along its sides, with no internal heat sources, the temperature $u(x,\allowbreak t)$ is modelled by the \textbf{heat equation} $u_t = k\,u_{xx}\mathclose{\text{,}}$ with constant $k > 0$ determined by the material. For a thin, uniform flat plate insulated on its faces, with no internal heat sources, steady temperatures satisfy \textbf{Laplace’s equation} $u_{xx} + u_{yy} = 0$ (Exercise 17.9). Solving such equations is beyond this course, but checking a solution needs only partial derivatives: $u = e^{-t}\sin x$ satisfies the heat equation with $k = 1\mathclose{\text{,}}$ since $u_t = -e^{-t}\sin x$ and $u_{xx} = -e^{-t}\sin x\mathclose{\text{.}}$
 
 \begin{computebox}{Compute it: Partial derivatives with SymPy}
-\code{sp.diff} takes partial derivatives: name the variable, and SymPy holds the others fixed. Several variables in a row give higher derivatives, taken in the order written:
+\code{sp.\allowbreak{}diff} takes partial derivatives: name the variable, and SymPy holds the others fixed. Several variables in a row give higher derivatives, taken in the order written:
 
 \codetitle{Python}
 \begin{codepython}
@@ -377,7 +377,7 @@ print(sp.diff(f, x).subs({x: 1, y: 2}))         # f_x(1, 2)
 2
 \end{codeoutput}
 
-\code{sp.diff(f, x, y)} differentiates first with respect to $x\mathclose{\text{,}}$ then $y\mathclose{\text{:}}$ it is $f_{xy}\mathclose{\text{.}}$ A repeated variable can be given with a count: \code{sp.diff(f, x, 2)} is $f_{xx}\mathclose{\text{.}}$ The can from the start of this section:
+\code{sp.\allowbreak{}diff(f, x, y)} differentiates first with respect to $x\mathclose{\text{,}}$ then $y\mathclose{\text{:}}$ it is $f_{xy}\mathclose{\text{.}}$ A repeated variable can be given with a count: \code{sp.\allowbreak{}diff(f, x, 2)} is $f_{xx}\mathclose{\text{.}}$ The can from the start of this section:
 
 \codetitle{Python}
 \begin{codepython}
@@ -394,76 +394,76 @@ print(Vr, '=', sp.N(Vr))
 60*pi = 188.495559215388
 \end{codeoutput}
 
-SymPy writes $2\pi rh$ as \code{2*pi*h*r}, with the factors in its own order. At $(3, 10)$ it is $60\pi \approx 188.5\mathclose{\text{,}}$ the number that the first column of the table at the start of this section approaches.
+SymPy writes $2\pi rh$ as \code{2*pi*h*r}, with the factors in its own order. At $(3,\allowbreak 10)$ it is $60\pi \approx 188.5\mathclose{\text{,}}$ the number that the first column of the table at the start of this section approaches.
 \end{computebox}
 
 \section{Tangent planes and linear approximation}\label{m17:tangent-planes}
 
 Zoom in on the graph of a differentiable function of one variable and it looks more and more like a straight line, its tangent line; \hyperref[m07:linear-approximation]{Section 7.2} turned that into linear approximation. Zoom in on a smooth surface, and it looks more and more like a plane, its \textbf{tangent plane}.
 
-Which plane? A plane through the point $P(a, b, c)$ that is not vertical has an equation $z - c = A(x - a) + B(y - b)$ (Module 16). The vertical plane $y = b$ cuts it along the line $z - c = A(x - a)\mathclose{\text{,}}$ of slope $A\mathclose{\text{.}}$ If the plane is to touch the surface at $P\mathclose{\text{,}}$ this line should be the tangent line of the curve that the same vertical plane cuts out of the surface, whose slope is $f_x(a, b)\mathclose{\text{.}}$ So $A = f_x(a, b)\mathclose{\text{,}}$ and in the same way $B = f_y(a, b)\mathclose{\text{:}}$ the tangent plane is the plane through the two tangent lines of Figure 17.2.
+Which plane? A plane through the point $P(a,\allowbreak b,\allowbreak c)$ that is not vertical has an equation $z - c = A(x - a) + B(y - b)$ (Module 16). The vertical plane $y = b$ cuts it along the line $z - c = A(x - a)\mathclose{\text{,}}$ of slope $A\mathclose{\text{.}}$ If the plane is to touch the surface at $P\mathclose{\text{,}}$ this line should be the tangent line of the curve that the same vertical plane cuts out of the surface, whose slope is $f_x(a,\allowbreak b)\mathclose{\text{.}}$ So $A = f_x(a,\allowbreak b)\mathclose{\text{,}}$ and in the same way $B = f_y(a,\allowbreak b)\mathclose{\text{:}}$ the tangent plane is the plane through the two tangent lines of Figure 17.2.
 
 \begin{definitionbox}{Definition 17.6\enspace\textperiodcentered\enspace Tangent plane}
-Suppose that the partial derivatives of $f$ exist on a disc centred at $(a, b)$ and are continuous at $(a, b)\mathclose{\text{.}}$ The \textbf{tangent plane} to the surface $z = f(x, y)$ at the point $P(a, b, f(a, b))$ is the plane
+Suppose that the partial derivatives of $f$ exist on a disc centred at $(a,\allowbreak b)$ and are continuous at $(a,\allowbreak b)\mathclose{\text{.}}$ The \textbf{tangent plane} to the surface $z = f(x,\allowbreak y)$ at the point $P(a,\allowbreak b,\allowbreak f(a,\allowbreak b))$ is the plane
 
 \[
-\begin{aligned} z = f(a, b) &+ f_x(a, b)(x - a) \\ &+ f_y(a, b)(y - b). \end{aligned}
+\fitmath{\begin{aligned} z = f(a, b) &+ f_x(a, b)(x - a) \\ &+ f_y(a, b)(y - b). \end{aligned}}
 \]
 \end{definitionbox}
 
 This continuity condition guarantees that the plane fits the surface in every direction, not only in the two directions of the slices. The subsection on differentiability below explains why having partial derivatives alone is not enough.
 
 \begin{examplebox}{Example 17.7\enspace\textperiodcentered\enspace A tangent plane}
-Find the tangent plane to the surface $z = 6 - x^2 - 2y^2$ at $P(1, 1, 3)\mathclose{\text{.}}$
+Find the tangent plane to the surface $z = 6 - x^2 - 2y^2$ at $P(1,\allowbreak 1,\allowbreak 3)\mathclose{\text{.}}$
 
-The partial derivatives $f_x = -2x$ and $f_y = -4y$ are polynomials, continuous everywhere, and at $(1, 1)$ they are $-2$ and $-4$ (Section 17.3). The tangent plane is
+The partial derivatives $f_x = -2x$ and $f_y = -4y$ are polynomials, continuous everywhere, and at $(1,\allowbreak 1)$ they are $-2$ and $-4$ (Section 17.3). The tangent plane is
 
 \[
-\begin{aligned} z &= 3 - 2(x - 1) - 4(y - 1), \\ \text{that is,}\quad z &= 9 - 2x - 4y. \end{aligned}
+\fitmath{\begin{aligned} z &= 3 - 2(x - 1) - 4(y - 1), \\ \text{that is,}\quad z &= 9 - 2x - 4y. \end{aligned}}
 \]
 
 It passes through $P\mathclose{\text{:}}$ $9 - 2 - 4 = 3\mathclose{\text{.}}$ The surface lies below it, because the difference is
 
 \[
-\begin{aligned} &(6 - x^2 - 2y^2) - (9 - 2x - 4y) \\ &\quad= -(x - 1)^2 - 2(y - 1)^2, \end{aligned}
+\fitmath{\begin{aligned} &(6 - x^2 - 2y^2) - (9 - 2x - 4y) \\ &\quad= -(x - 1)^2 - 2(y - 1)^2, \end{aligned}}
 \]
 
-which is negative except at $(1, 1)\mathclose{\text{.}}$ Like the graph of a concave down function and its tangent lines (Module 8), the surface bends away below its tangent plane (Figure 17.2, right).
+which is negative except at $(1,\allowbreak 1)\mathclose{\text{.}}$ Like the graph of a concave down function and its tangent lines (Module 8), the surface bends away below its tangent plane (Figure 17.2, right).
 \end{examplebox}
 
 The function whose graph is the tangent plane,
 
 \[
-\begin{aligned} L(x, y) = f(a, b) &+ f_x(a, b)(x - a) \\ &+ f_y(a, b)(y - b), \end{aligned}
+\fitmath{\begin{aligned} L(x, y) = f(a, b) &+ f_x(a, b)(x - a) \\ &+ f_y(a, b)(y - b), \end{aligned}}
 \]
 
-is the \textbf{linearisation} of $f$ at $(a, b)\mathclose{\text{,}}$ and $f(x, y) \approx L(x, y)$ for $(x, y)$ near $(a, b)$ is the \textbf{linear approximation} of $f$ at $(a, b)\mathclose{\text{.}}$ With $\Delta x = x - a$ and $\Delta y = y - b$ it reads
+is the \textbf{linearisation} of $f$ at $(a,\allowbreak b)\mathclose{\text{,}}$ and $f(x,\allowbreak y) \approx L(x,\allowbreak y)$ for $(x,\allowbreak y)$ near $(a,\allowbreak b)$ is the \textbf{linear approximation} of $f$ at $(a,\allowbreak b)\mathclose{\text{.}}$ With $\Delta x = x - a$ and $\Delta y = y - b$ it reads
 
 \[
-\begin{aligned} f(a + \Delta x, b + \Delta y) &\approx f(a, b) \\ &\quad + f_x(a, b)\,\Delta x \\ &\quad + f_y(a, b)\,\Delta y: \end{aligned}
+\fitmath{\begin{aligned} f(a + \Delta x, b + \Delta y) &\approx f(a, b) \\ &\quad + f_x(a, b)\,\Delta x \\ &\quad + f_y(a, b)\,\Delta y: \end{aligned}}
 \]
 
 each variable contributes its own rate times its own change.
 
 \begin{examplebox}{Example 17.8\enspace\textperiodcentered\enspace Linear approximation of a hypotenuse}
-A right triangle with legs 3 and 4 has hypotenuse 5. Use the linearisation of $f(x, y) = \sqrt{x^2 + y^2}$ at $(3, 4)$ to estimate the hypotenuse when the legs are 3.02 and 3.97.
+A right triangle with legs 3 and 4 has hypotenuse 5. Use the linearisation of $f(x,\allowbreak y) = \sqrt{x^2 + y^2}$ at $(3,\allowbreak 4)$ to estimate the hypotenuse when the legs are 3.02 and 3.97.
 
-By the chain rule, $f_x = \dfrac{x}{\sqrt{x^2 + y^2}}$ and $f_y = \dfrac{y}{\sqrt{x^2 + y^2}}\mathclose{\text{,}}$ which are continuous wherever $(x, y) \ne (0, 0)\mathclose{\text{.}}$ At $(3, 4)$ they are $\tfrac35$ and $\tfrac45\mathclose{\text{,}}$ so
+By the chain rule, $f_x = \dfrac{x}{\sqrt{x^2 + y^2}}$ and $f_y = \dfrac{y}{\sqrt{x^2 + y^2}}\mathclose{\text{,}}$ which are continuous wherever $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{.}}$ At $(3,\allowbreak 4)$ they are $\tfrac35$ and $\tfrac45\mathclose{\text{,}}$ so
 
 \[
-L(x, y) = 5 + \tfrac35(x - 3) + \tfrac45(y - 4).
+\fitmath{L(x, y) = 5 + \tfrac35(x - 3) + \tfrac45(y - 4).}
 \]
 
 With $\Delta x = 0.02$ and $\Delta y = -0.03\mathclose{\text{,}}$
 
 \[
-\begin{aligned} L(3.02, 3.97) &= 5 + 0.6(0.02) + 0.8(-0.03) \\ &= 5 + 0.012 - 0.024 = 4.988. \end{aligned}
+\fitmath{\begin{aligned} L(3.02, 3.97) &= 5 + 0.6(0.02) + 0.8(-0.03) \\ &= 5 + 0.012 - 0.024 = 4.988. \end{aligned}}
 \]
 
 A calculator gives $\sqrt{3.02^2 + 3.97^2} = \sqrt{24.8813} \approx 4.98812\mathclose{\text{:}}$ the estimate is off by about 0.00012.
 \end{examplebox}
 
-How good is the approximation in general? Move from $(3, 4)$ to $(3 + t, 4 - t)\mathclose{\text{,}}$ a distance $\sqrt2\,\abs{t}$ away, and compare $f$ with $L\mathclose{\text{:}}$
+How good is the approximation in general? Move from $(3,\allowbreak 4)$ to $(3 + t,\allowbreak 4 - t)\mathclose{\text{,}}$ a distance $\sqrt2\,\abs{t}$ away, and compare $f$ with $L\mathclose{\text{:}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -479,15 +479,15 @@ $0.001$ & $4.99980$ & $4.9998$ & $1.96008\times10^{-7}$ & $0.000138598$ \\
 \end{adjustbox}
 \end{center}
 
-As in Module 7, the error $f - L$ shrinks about a hundredfold each time the distance shrinks tenfold, so the error divided by the distance, in the last column, tends to 0: near $(3, 4)$ the error is small even compared with the distance from $(3, 4)\mathclose{\text{.}}$ That property is what makes a plane tangent.
+As in Module 7, the error $f - L$ shrinks about a hundredfold each time the distance shrinks tenfold, so the error divided by the distance, in the last column, tends to 0: near $(3,\allowbreak 4)$ the error is small even compared with the distance from $(3,\allowbreak 4)\mathclose{\text{.}}$ That property is what makes a plane tangent.
 
 \subsection*{Differentiability}\label{m17:differentiability}
 
 \begin{definitionbox}{Definition 17.7\enspace\textperiodcentered\enspace Differentiability}
-A function $f$ defined on a disc centred at $(a, b)$ is \textbf{differentiable at $(a, b)$} if $f_x(a, b)$ and $f_y(a, b)$ exist and the error of its linearisation, $E(x, y) = f(x, y) - L(x, y)\mathclose{\text{,}}$ satisfies
+A function $f$ defined on a disc centred at $(a,\allowbreak b)$ is \textbf{differentiable at $(a,\allowbreak b)$} if $f_x(a,\allowbreak b)$ and $f_y(a,\allowbreak b)$ exist and the error of its linearisation, $E(x,\allowbreak y) = f(x,\allowbreak y) - L(x,\allowbreak y)\mathclose{\text{,}}$ satisfies
 
 \[
-\lim_{(x, y)\to(a, b)}\frac{E(x, y)}{\sqrt{(x - a)^2 + (y - b)^2}} = 0.
+\fitmath{\lim_{(x, y)\to(a, b)}\frac{E(x, y)}{\sqrt{(x - a)^2 + (y - b)^2}} = 0.}
 \]
 
 It is \textbf{differentiable on a set} if it is differentiable at every point of the set.
@@ -496,53 +496,53 @@ It is \textbf{differentiable on a set} if it is differentiable at every point of
 For one variable, \hyperref[m07:how-good]{Theorem 7.1} showed that $E(x)/(x - a) \to 0$ whenever $f'(a)$ exists. For two variables the two partial derivatives are not enough, as the Going deeper box below shows: differentiability asks the plane to fit in every direction at once. Two theorems make the definition usable. The first is the analogue of \hyperref[m04:continuity]{Theorem 4.1}.
 
 \begin{theorembox}{Theorem 17.4\enspace\textperiodcentered\enspace Differentiable functions are continuous}
-If $f$ is differentiable at $(a, b)\mathclose{\text{,}}$ then $f$ is continuous at $(a, b)\mathclose{\text{.}}$
+If $f$ is differentiable at $(a,\allowbreak b)\mathclose{\text{,}}$ then $f$ is continuous at $(a,\allowbreak b)\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-Write $\rho = \sqrt{(x - a)^2 + (y - b)^2}\mathclose{\text{.}}$ For $(x, y) \ne (a, b)\mathclose{\text{,}}$
+Write $\rho = \sqrt{(x - a)^2 + (y - b)^2}\mathclose{\text{.}}$ For $(x,\allowbreak y) \ne (a,\allowbreak b)\mathclose{\text{,}}$
 
 \[
-f(x, y) = L(x, y) + \frac{E(x, y)}{\rho}\,\rho.
+\fitmath{f(x, y) = L(x, y) + \frac{E(x, y)}{\rho}\,\rho.}
 \]
 
-As $(x, y) \to (a, b)\mathclose{\text{:}}$ $L(x, y) \to L(a, b) = f(a, b)\mathclose{\text{,}}$ because $L$ is a polynomial; $E/\rho \to 0\mathclose{\text{,}}$ by differentiability; and $\rho \to 0\mathclose{\text{.}}$ So $f(x, y) \to f(a, b) + 0 \cdot 0 = f(a, b)\mathclose{\text{.}}$
+As $(x,\allowbreak y) \to (a,\allowbreak b)\mathclose{\text{:}}$ $L(x,\allowbreak y) \to L(a,\allowbreak b) = f(a,\allowbreak b)\mathclose{\text{,}}$ because $L$ is a polynomial; $E/\rho \to 0\mathclose{\text{,}}$ by differentiability; and $\rho \to 0\mathclose{\text{.}}$ So $f(x,\allowbreak y) \to f(a,\allowbreak b) + 0 \cdot 0 = f(a,\allowbreak b)\mathclose{\text{.}}$
 \end{proof}
 
 \begin{theorembox}{Theorem 17.5\enspace\textperiodcentered\enspace Continuous partial derivatives give differentiability}
-If $f_x$ and $f_y$ exist on a disc centred at $(a, b)$ and are continuous at $(a, b)\mathclose{\text{,}}$ then $f$ is differentiable at $(a, b)\mathclose{\text{.}}$
+If $f_x$ and $f_y$ exist on a disc centred at $(a,\allowbreak b)$ and are continuous at $(a,\allowbreak b)\mathclose{\text{,}}$ then $f$ is differentiable at $(a,\allowbreak b)\mathclose{\text{.}}$
 \end{theorembox}
 
 The proof is in the Going deeper box below. Theorem 17.5 is how differentiability is checked in practice. Polynomials are differentiable everywhere, and functions such as $e^{xy}\sin y$ or $\ln(x^2 + y^2)$ wherever they are defined: the rules give partial derivatives that are again formulas of the same kind, continuous there. The definition of the tangent plane (Definition 17.6) uses this sufficient condition. More generally, differentiability itself gives the tangent plane by the same formula, even if the partial derivatives are not continuous.
 
 \begin{deeperbox}{Going deeper: Partial derivatives are not enough}
-A first reading may skip this box. Let $f(x, y) = \dfrac{xy}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$ and $f(0, 0) = 0\mathclose{\text{,}}$ the function of Example 17.3. On both axes $f$ is 0, so
+A first reading may skip this box. Let $f(x,\allowbreak y) = \dfrac{xy}{x^2 + y^2}$ for $(x,\allowbreak y) \ne (0,\allowbreak 0)$ and $f(0,\allowbreak 0) = 0\mathclose{\text{,}}$ the function of Example 17.3. On both axes $f$ is 0, so
 
 \[
-\begin{aligned} f_x(0, 0) &= \lim_{h\to0}\frac{f(h, 0) - f(0, 0)}{h} \\ &= \lim_{h\to0}\frac{0 - 0}{h} = 0, \end{aligned}
+\fitmath{\begin{aligned} f_x(0, 0) &= \lim_{h\to0}\frac{f(h, 0) - f(0, 0)}{h} \\ &= \lim_{h\to0}\frac{0 - 0}{h} = 0, \end{aligned}}
 \]
 
-and $f_y(0, 0) = 0$ in the same way. Both partial derivatives exist, and the linearisation at the origin is $L(x, y) = 0\mathclose{\text{.}}$ But $f$ is not continuous at the origin (Section 17.2), so by Theorem 17.4 it is not differentiable there, and the plane $z = 0$ is no tangent plane: along the line $y = x$ the surface stays at height $\tfrac12\mathclose{\text{,}}$ however close to the origin. The partial derivatives see only the slices along the two axes, where this surface has height 0; along the other lines through the origin it has other heights.
+and $f_y(0,\allowbreak 0) = 0$ in the same way. Both partial derivatives exist, and the linearisation at the origin is $L(x,\allowbreak y) = 0\mathclose{\text{.}}$ But $f$ is not continuous at the origin (Section 17.2), so by Theorem 17.4 it is not differentiable there, and the plane $z = 0$ is no tangent plane: along the line $y = x$ the surface stays at height $\tfrac12\mathclose{\text{,}}$ however close to the origin. The partial derivatives see only the slices along the two axes, where this surface has height 0; along the other lines through the origin it has other heights.
 
-\textbf{Proof of Theorem 17.5.} Let $(x, y) \ne (a, b)$ be in the disc, and write $\Delta x = x - a\mathclose{\text{,}}$ $\Delta y = y - b$ and $\rho = \sqrt{\Delta x^2 + \Delta y^2} > 0\mathclose{\text{.}}$ Go from $(a, b)$ to $(x, y)$ in two legs, first changing $y\mathclose{\text{,}}$ then $x\mathclose{\text{:}}$
+\textbf{Proof of Theorem 17.5.} Let $(x,\allowbreak y) \ne (a,\allowbreak b)$ be in the disc, and write $\Delta x = x - a\mathclose{\text{,}}$ $\Delta y = y - b$ and $\rho = \sqrt{\Delta x^2 + \Delta y^2} > 0\mathclose{\text{.}}$ Go from $(a,\allowbreak b)$ to $(x,\allowbreak y)$ in two legs, first changing $y\mathclose{\text{,}}$ then $x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} f(x, y) - f(a, b) &= \big[f(x, y) - f(a, y)\big] \\ &\quad + \big[f(a, y) - f(a, b)\big]. \end{aligned}
+\fitmath{\begin{aligned} f(x, y) - f(a, b) &= \big[f(x, y) - f(a, y)\big] \\ &\quad + \big[f(a, y) - f(a, b)\big]. \end{aligned}}
 \]
 
-For each nonzero leg, the Mean Value Theorem applies to $f$ as a function of that variable alone. The brackets are $f_x(c, y)\,\Delta x$ and $f_y(a, d)\,\Delta y\mathclose{\text{,}}$ with $c$ between $a$ and $x$ and $d$ between $b$ and $y\mathclose{\text{.}}$ If $\Delta x = 0\mathclose{\text{,}}$ the first bracket is 0 and we take $c = a\mathclose{\text{;}}$ if $\Delta y = 0\mathclose{\text{,}}$ take $d = b$ for the same reason. Subtract $f_x(a, b)\,\Delta x + f_y(a, b)\,\Delta y$ from both sides:
+For each nonzero leg, the Mean Value Theorem applies to $f$ as a function of that variable alone. The brackets are $f_x(c,\allowbreak y)\,\Delta x$ and $f_y(a,\allowbreak d)\,\Delta y\mathclose{\text{,}}$ with $c$ between $a$ and $x$ and $d$ between $b$ and $y\mathclose{\text{.}}$ If $\Delta x = 0\mathclose{\text{,}}$ the first bracket is 0 and we take $c = a\mathclose{\text{;}}$ if $\Delta y = 0\mathclose{\text{,}}$ take $d = b$ for the same reason. Subtract $f_x(a,\allowbreak b)\,\Delta x + f_y(a,\allowbreak b)\,\Delta y$ from both sides:
 
 \[
-\begin{aligned} E(x, y) &= \big[f_x(c, y) - f_x(a, b)\big]\Delta x \\ &\quad + \big[f_y(a, d) - f_y(a, b)\big]\Delta y. \end{aligned}
+\fitmath{\begin{aligned} E(x, y) &= \big[f_x(c, y) - f_x(a, b)\big]\Delta x \\ &\quad + \big[f_y(a, d) - f_y(a, b)\big]\Delta y. \end{aligned}}
 \]
 
 Since $\abs{\Delta x} \le \rho$ and $\abs{\Delta y} \le \rho\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{\abs{E(x, y)}}{\rho} &\le \abs{f_x(c, y) - f_x(a, b)} \\ &\quad + \abs{f_y(a, d) - f_y(a, b)}. \end{aligned}
+\fitmath{\begin{aligned} \frac{\abs{E(x, y)}}{\rho} &\le \abs{f_x(c, y) - f_x(a, b)} \\ &\quad + \abs{f_y(a, d) - f_y(a, b)}. \end{aligned}}
 \]
 
-As $(x, y) \to (a, b)\mathclose{\text{,}}$ the points $(c, y)$ and $(a, d)$ approach $(a, b)$ too, so by the continuity of $f_x$ and $f_y$ at $(a, b)$ the right side tends to 0. So does $\abs{E}/\rho\mathclose{\text{:}}$ $f$ is differentiable at $(a, b)\mathclose{\text{.}}$
+As $(x,\allowbreak y) \to (a,\allowbreak b)\mathclose{\text{,}}$ the points $(c,\allowbreak y)$ and $(a,\allowbreak d)$ approach $(a,\allowbreak b)$ too, so by the continuity of $f_x$ and $f_y$ at $(a,\allowbreak b)$ the right side tends to 0. So does $\abs{E}/\rho\mathclose{\text{:}}$ $f$ is differentiable at $(a,\allowbreak b)\mathclose{\text{.}}$
 \end{deeperbox}
 
 \subsection*{The total differential}\label{m17:differential}
@@ -550,28 +550,28 @@ As $(x, y) \to (a, b)\mathclose{\text{,}}$ the points $(c, y)$ and $(a, d)$ appr
 The differentials of \hyperref[m07:differentials]{Section 7.2} have a version for several variables.
 
 \begin{definitionbox}{Definition 17.8\enspace\textperiodcentered\enspace Total differential}
-For a differentiable function $z = f(x, y)\mathclose{\text{,}}$ let the \textbf{differentials} $dx$ and $dy$ be independent variables. The \textbf{total differential} of $z$ is
+For a differentiable function $z = f(x,\allowbreak y)\mathclose{\text{,}}$ let the \textbf{differentials} $dx$ and $dy$ be independent variables. The \textbf{total differential} of $z$ is
 
 \[
-dz = f_x(x, y)\,dx + f_y(x, y)\,dy = \frac{\partial z}{\partial x}\,dx + \frac{\partial z}{\partial y}\,dy.
+\fitmath{dz = f_x(x, y)\,dx + f_y(x, y)\,dy = \frac{\partial z}{\partial x}\,dx + \frac{\partial z}{\partial y}\,dy.}
 \]
 \end{definitionbox}
 
-When $x$ and $y$ change by $dx$ and $dy\mathclose{\text{,}}$ the actual change of $z$ is $\Delta z = f(x + dx, y + dy) - f(x, y)\mathclose{\text{,}}$ while $dz$ is the change of the linearisation; $\Delta z \approx dz$ when $dx$ and $dy$ are small. As in \hyperref[m07:errors]{Section 7.3}, this propagates measurement errors, now from several measurements at once.
+When $x$ and $y$ change by $dx$ and $dy\mathclose{\text{,}}$ the actual change of $z$ is $\Delta z = f(x + dx,\allowbreak y + dy) - f(x,\allowbreak y)\mathclose{\text{,}}$ while $dz$ is the change of the linearisation; $\Delta z \approx dz$ when $dx$ and $dy$ are small. As in \hyperref[m07:errors]{Section 7.3}, this propagates measurement errors, now from several measurements at once.
 
 \begin{examplebox}{Example 17.9\enspace\textperiodcentered\enspace Measurement errors in a can}
 The radius and the height of a can are measured as $r = 3$ cm and $h = 10$ cm, with absolute errors of at most 0.02 cm in $r$ and 0.05 cm in $h\mathclose{\text{.}}$ Estimate the largest possible absolute error in the computed volume $V = \pi r^2 h\mathclose{\text{,}}$ and the relative error.
 
-$dV = V_r\,dr + V_h\,dh = 2\pi rh\,dr + \pi r^2\,dh\mathclose{\text{,}}$ and at $(3, 10)\mathclose{\text{,}}$ $V_r = 60\pi$ and $V_h = 9\pi\mathclose{\text{.}}$ Take $dr$ and $dh$ to be the true values minus the measured values, so $dV$ estimates the error with the sign convention of Module 7. The magnitude $\abs{dV}$ is largest when both terms have the same sign and each measurement error has its largest allowed magnitude:
+$dV = V_r\,dr + V_h\,dh = 2\pi rh\,dr + \pi r^2\,dh\mathclose{\text{,}}$ and at $(3,\allowbreak 10)\mathclose{\text{,}}$ $V_r = 60\pi$ and $V_h = 9\pi\mathclose{\text{.}}$ Take $dr$ and $dh$ to be the true values minus the measured values, so $dV$ estimates the error with the sign convention of Module 7. The magnitude $\abs{dV}$ is largest when both terms have the same sign and each measurement error has its largest allowed magnitude:
 
 \[
-\begin{aligned} \abs{dV} &\le 60\pi(0.02) + 9\pi(0.05) \\ &= 1.2\pi + 0.45\pi = 1.65\pi \approx 5.18 \text{ cm}^3. \end{aligned}
+\fitmath{\begin{aligned} \abs{dV} &\le 60\pi(0.02) + 9\pi(0.05) \\ &= 1.2\pi + 0.45\pi = 1.65\pi \approx 5.18 \text{ cm}^3. \end{aligned}}
 \]
 
 So the computed volume, $90\pi \approx 282.7$ cm³, may be off by about 5.2 cm³. This is an estimate from the tangent plane, not a bound on the exact volume error. Dividing $dV$ by the measured volume $V = \pi r^2 h$ gives
 
 \[
-\begin{aligned} \frac{dV}{V} &= \frac{2\pi rh\,dr + \pi r^2\,dh}{\pi r^2 h} \\ &= 2\,\frac{dr}{r} + \frac{dh}{h}, \end{aligned}
+\fitmath{\begin{aligned} \frac{dV}{V} &= \frac{2\pi rh\,dr + \pi r^2\,dh}{\pi r^2 h} \\ &= 2\,\frac{dr}{r} + \frac{dh}{h}, \end{aligned}}
 \]
 
 The relative error is estimated by $\abs{dV}/V\mathclose{\text{.}}$ Here this estimate is at most $2 \cdot \tfrac{0.02}{3} + \tfrac{0.05}{10} \approx 0.0133 + 0.005 = 0.0183\mathclose{\text{,}}$ about 1.8\%. In this estimate the relative error in the radius counts twice, because the radius appears squared.
@@ -586,26 +586,26 @@ $dz$ is not $\Delta z\mathclose{\text{:}}$ $dz$ is the change along the tangent 
 In one variable, rates multiply (\hyperref[m05:chain]{Section 5.5}). When $z$ depends on $x$ and $y\mathclose{\text{,}}$ and both depend on time $t\mathclose{\text{,}}$ a change in $t$ reaches $z$ by two routes, through $x$ and through $y\mathclose{\text{,}}$ and the two contributions add.
 
 \begin{theorembox}{Theorem 17.6\enspace\textperiodcentered\enspace The chain rule}
-Suppose that $x = x(t)$ and $y = y(t)$ are differentiable at $t_0\mathclose{\text{,}}$ and that $z = f(x, y)$ is differentiable at $\big(x(t_0), y(t_0)\big)\mathclose{\text{.}}$ Then $z = f\big(x(t), y(t)\big)$ is differentiable at $t_0\mathclose{\text{,}}$ and
+Suppose that $x = x(t)$ and $y = y(t)$ are differentiable at $t_0\mathclose{\text{,}}$ and that $z = f(x,\allowbreak y)$ is differentiable at $\big(x(t_0),\allowbreak y(t_0)\big)\mathclose{\text{.}}$ Then $z = f\big(x(t),\allowbreak y(t)\big)$ is differentiable at $t_0\mathclose{\text{,}}$ and
 
 \[
-\frac{dz}{dt} = \frac{\partial z}{\partial x}\,\frac{dx}{dt} + \frac{\partial z}{\partial y}\,\frac{dy}{dt},
+\fitmath{\frac{dz}{dt} = \frac{\partial z}{\partial x}\,\frac{dx}{dt} + \frac{\partial z}{\partial y}\,\frac{dy}{dt},}
 \]
 
-with the partial derivatives taken at $\big(x(t_0), y(t_0)\big)$ and the other derivatives at $t_0\mathclose{\text{.}}$
+with the partial derivatives taken at $\big(x(t_0),\allowbreak y(t_0)\big)$ and the other derivatives at $t_0\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
 Let $\Delta t \ne 0\mathclose{\text{,}}$ and let $\Delta x\mathclose{\text{,}}$ $\Delta y$ and $\Delta z$ be the changes of $x\mathclose{\text{,}}$ $y$ and $z$ when $t$ changes from $t_0$ to $t_0 + \Delta t\mathclose{\text{.}}$ Write $\rho = \sqrt{\Delta x^2 + \Delta y^2}\mathclose{\text{.}}$ By the definition of differentiability,
 
 \[
-\Delta z = f_x\,\Delta x + f_y\,\Delta y + E,
+\fitmath{\Delta z = f_x\,\Delta x + f_y\,\Delta y + E,}
 \]
 
-where $E/\rho \to 0$ as $(\Delta x, \Delta y) \to (0, 0)\mathclose{\text{.}}$ Let $\varepsilon = E/\rho$ when $\rho \ne 0$ and $\varepsilon = 0$ when $\rho = 0\mathclose{\text{.}}$ Then $E = \varepsilon\rho$ in both cases: if $\rho = 0\mathclose{\text{,}}$ then $x$ and $y$ do not change, so neither does $z\mathclose{\text{,}}$ and $E = 0\mathclose{\text{.}}$ Divide by $\Delta t\mathclose{\text{:}}$
+where $E/\rho \to 0$ as $(\Delta x,\allowbreak \Delta y) \to (0,\allowbreak 0)\mathclose{\text{.}}$ Let $\varepsilon = E/\rho$ when $\rho \ne 0$ and $\varepsilon = 0$ when $\rho = 0\mathclose{\text{.}}$ Then $E = \varepsilon\rho$ in both cases: if $\rho = 0\mathclose{\text{,}}$ then $x$ and $y$ do not change, so neither does $z\mathclose{\text{,}}$ and $E = 0\mathclose{\text{.}}$ Divide by $\Delta t\mathclose{\text{:}}$
 
 \[
-\frac{\Delta z}{\Delta t} = f_x\,\frac{\Delta x}{\Delta t} + f_y\,\frac{\Delta y}{\Delta t} + \varepsilon\,\frac{\rho}{\Delta t}.
+\fitmath{\frac{\Delta z}{\Delta t} = f_x\,\frac{\Delta x}{\Delta t} + f_y\,\frac{\Delta y}{\Delta t} + \varepsilon\,\frac{\rho}{\Delta t}.}
 \]
 
 Let $\Delta t \to 0\mathclose{\text{.}}$ The quotients $\Delta x/\Delta t$ and $\Delta y/\Delta t$ tend to $dx/dt$ and $dy/dt\mathclose{\text{.}}$ The changes $\Delta x$ and $\Delta y$ tend to 0, because differentiable functions are continuous, so $\varepsilon \to 0\mathclose{\text{;}}$ and $\abs{\rho/\Delta t} = \sqrt{(\Delta x/\Delta t)^2 + (\Delta y/\Delta t)^2}$ stays bounded, since it tends to $\sqrt{(dx/dt)^2 + (dy/dt)^2}\mathclose{\text{.}}$ So the last term tends to 0, and $\Delta z/\Delta t$ tends to $f_x\,\dfrac{dx}{dt} + f_y\,\dfrac{dy}{dt}\mathclose{\text{.}}$
@@ -617,13 +617,13 @@ The radius of a cylinder grows at 0.1 cm/s while its height shrinks at 0.3 cm/s.
 By Theorem 17.6,
 
 \[
-\begin{aligned} \frac{dV}{dt} &= \frac{\partial V}{\partial r}\,\frac{dr}{dt} + \frac{\partial V}{\partial h}\,\frac{dh}{dt} \\ &= 2\pi rh\,\frac{dr}{dt} + \pi r^2\,\frac{dh}{dt}. \end{aligned}
+\fitmath{\begin{aligned} \frac{dV}{dt} &= \frac{\partial V}{\partial r}\,\frac{dr}{dt} + \frac{\partial V}{\partial h}\,\frac{dh}{dt} \\ &= 2\pi rh\,\frac{dr}{dt} + \pi r^2\,\frac{dh}{dt}. \end{aligned}}
 \]
 
 At this moment $\partial V/\partial r = 60\pi\mathclose{\text{,}}$ $\partial V/\partial h = 9\pi\mathclose{\text{,}}$ $dr/dt = 0.1$ and $dh/dt = -0.3\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \frac{dV}{dt} &= 60\pi(0.1) + 9\pi(-0.3) = 6\pi - 2.7\pi \\ &= 3.3\pi \approx 10.37 \text{ cm}^3/\text{s}. \end{aligned}
+\fitmath{\begin{aligned} \frac{dV}{dt} &= 60\pi(0.1) + 9\pi(-0.3) = 6\pi - 2.7\pi \\ &= 3.3\pi \approx 10.37 \text{ cm}^3/\text{s}. \end{aligned}}
 \]
 
 The volume is growing. The height shrinks three times as fast as the radius grows, but the volume is more than six times as sensitive to the radius.
@@ -640,23 +640,23 @@ The derivative of the top variable with respect to a bottom variable is the sum,
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-17-3.pdf}
-\captionof{figure}{Tree diagrams for the chain rule. Left: $z = f(x, y)\mathclose{\text{,}}$ with $x$ and $y$ functions of $t\mathclose{\text{;}}$ the two paths from $z$ down to $t$ give the two terms of Theorem 17.6. Right: $x$ and $y$ functions of $s$ and $t\mathclose{\text{;}}$ the two coloured paths from $z$ to $s$ give $\partial z/\partial s\mathclose{\text{,}}$ and the two paths to $t$ give $\partial z/\partial t$ in the same way.}\label{m17:fig-17-3}
+\captionof{figure}{Tree diagrams for the chain rule. Left: $z = f(x,\allowbreak y)\mathclose{\text{,}}$ with $x$ and $y$ functions of $t\mathclose{\text{;}}$ the two paths from $z$ down to $t$ give the two terms of Theorem 17.6. Right: $x$ and $y$ functions of $s$ and $t\mathclose{\text{;}}$ the two coloured paths from $z$ to $s$ give $\partial z/\partial s\mathclose{\text{,}}$ and the two paths to $t$ give $\partial z/\partial t$ in the same way.}\label{m17:fig-17-3}
 \end{figurebox}
 
 When $x$ and $y$ depend on two variables $s$ and $t\mathclose{\text{,}}$ hold $t$ fixed: then $x$ and $y$ are functions of $s$ alone, and Theorem 17.6 applies with $s$ in place of $t\mathclose{\text{.}}$ Derivatives with respect to $s$ with $t$ held fixed are partial derivatives, so:
 
 \begin{theorembox}{Theorem 17.7\enspace\textperiodcentered\enspace The chain rule with two parameters}
-Suppose that $x = x(s, t)$ and $y = y(s, t)$ have partial derivatives at $(s, t)\mathclose{\text{,}}$ and that $z = f(x, y)$ is differentiable at $\big(x(s, t), y(s, t)\big)\mathclose{\text{.}}$ Then
+Suppose that $x = x(s,\allowbreak t)$ and $y = y(s,\allowbreak t)$ have partial derivatives at $(s,\allowbreak t)\mathclose{\text{,}}$ and that $z = f(x,\allowbreak y)$ is differentiable at $\big(x(s,\allowbreak t),\allowbreak y(s,\allowbreak t)\big)\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} \frac{\partial z}{\partial s} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial s} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial s}, \\ \frac{\partial z}{\partial t} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial t} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial t}. \end{aligned}
+\fitmath{\begin{aligned} \frac{\partial z}{\partial s} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial s} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial s}, \\ \frac{\partial z}{\partial t} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial t} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial t}. \end{aligned}}
 \]
 \end{theorembox}
 
-The same proof, with more terms, gives the general rule of the key idea. Differentiability is defined for $n$ variables as for two, with the distance in $n$ dimensions; if $u$ is a differentiable function of $x_1, \dots, x_n\mathclose{\text{,}}$ each of which has partial derivatives with respect to $t_1, \dots, t_m\mathclose{\text{,}}$ then for each $i$
+The same proof, with more terms, gives the general rule of the key idea. Differentiability is defined for $n$ variables as for two, with the distance in $n$ dimensions; if $u$ is a differentiable function of $x_1,\allowbreak \dots,\allowbreak x_n\mathclose{\text{,}}$ each of which has partial derivatives with respect to $t_1,\allowbreak \dots,\allowbreak t_m\mathclose{\text{,}}$ then for each $i$
 
 \[
-\frac{\partial u}{\partial t_i} = \frac{\partial u}{\partial x_1}\frac{\partial x_1}{\partial t_i} + \frac{\partial u}{\partial x_2}\frac{\partial x_2}{\partial t_i} + \dots + \frac{\partial u}{\partial x_n}\frac{\partial x_n}{\partial t_i}.
+\fitmath{\frac{\partial u}{\partial t_i} = \frac{\partial u}{\partial x_1}\frac{\partial x_1}{\partial t_i} + \frac{\partial u}{\partial x_2}\frac{\partial x_2}{\partial t_i} + \dots + \frac{\partial u}{\partial x_n}\frac{\partial x_n}{\partial t_i}.}
 \]
 
 \begin{examplebox}{Example 17.11\enspace\textperiodcentered\enspace Polar coordinates}
@@ -665,13 +665,13 @@ Let $z = x^2y\mathclose{\text{,}}$ where $x = r\cos\theta$ and $y = r\sin\theta$
 The tree is the right-hand one of Figure 17.3, with $r$ and $\theta$ in place of $s$ and $t\mathclose{\text{.}}$ The labels are $z_x = 2xy\mathclose{\text{,}}$ $z_y = x^2\mathclose{\text{,}}$ $x_r = \cos\theta\mathclose{\text{,}}$ $y_r = \sin\theta\mathclose{\text{,}}$ $x_\theta = -r\sin\theta$ and $y_\theta = r\cos\theta\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \frac{\partial z}{\partial r} &= 2xy\cos\theta + x^2\sin\theta, \\ \frac{\partial z}{\partial \theta} &= -2xy\,r\sin\theta + x^2\,r\cos\theta. \end{aligned}
+\fitmath{\begin{aligned} \frac{\partial z}{\partial r} &= 2xy\cos\theta + x^2\sin\theta, \\ \frac{\partial z}{\partial \theta} &= -2xy\,r\sin\theta + x^2\,r\cos\theta. \end{aligned}}
 \]
 
 At $r = 2$ and $\theta = \pi/6\mathclose{\text{,}}$ $x = 2\cos\frac{\pi}{6} = \sqrt3$ and $y = 2\sin\frac{\pi}{6} = 1\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \frac{\partial z}{\partial r} &= 2\sqrt3\cdot\frac{\sqrt3}{2} + 3\cdot\frac12 = 3 + \frac32 = \frac92, \\ \frac{\partial z}{\partial \theta} &= -2\sqrt3\cdot 2\cdot\frac12 + 3\cdot 2\cdot\frac{\sqrt3}{2} \\ &= -2\sqrt3 + 3\sqrt3 = \sqrt3. \end{aligned}
+\fitmath{\begin{aligned} \frac{\partial z}{\partial r} &= 2\sqrt3\cdot\frac{\sqrt3}{2} + 3\cdot\frac12 = 3 + \frac32 = \frac92, \\ \frac{\partial z}{\partial \theta} &= -2\sqrt3\cdot 2\cdot\frac12 + 3\cdot 2\cdot\frac{\sqrt3}{2} \\ &= -2\sqrt3 + 3\sqrt3 = \sqrt3. \end{aligned}}
 \]
 
 Check: substituting first, $z = r^3\cos^2\theta\sin\theta\mathclose{\text{,}}$ so $\partial z/\partial r = 3r^2\cos^2\theta\sin\theta = 3 \cdot 4 \cdot \tfrac34 \cdot \tfrac12 = \tfrac92\mathclose{\text{.}}$ Also $\partial z/\partial\theta = r^3\cos\theta(\cos^2\theta - 2\sin^2\theta)\mathclose{\text{,}}$ which at the given point is $8\cdot\tfrac{\sqrt3}{2}(\tfrac34 - \tfrac12) = \sqrt3\mathclose{\text{.}}$ The chain rule needs no such substitution, which for a complicated $f$ may be impractical.
@@ -683,40 +683,40 @@ Every path contributes. A common slip is to write $\dfrac{\partial z}{\partial s
 
 \subsection*{Implicit differentiation}\label{m17:implicit}
 
-\hyperref[m06:implicit]{Section 6.4} found slopes of curves such as the circle $x^2 + y^2 = 25$ by differentiating their equations. The chain rule explains the method and turns it into a formula. Write the curve as $F(x, y) = 0\mathclose{\text{,}}$ with $F$ differentiable near the point in question, and suppose that near that point the curve is the graph of a differentiable function $y = y(x)\mathclose{\text{.}}$ Then $F\big(x, y(x)\big) = 0$ for all $x$ near the point. Differentiate with respect to $x$ by Theorem 17.6, with $x$ itself as the first intermediate variable ($dx/dx = 1\mathclose{\text{):}}$
+\hyperref[m06:implicit]{Section 6.4} found slopes of curves such as the circle $x^2 + y^2 = 25$ by differentiating their equations. The chain rule explains the method and turns it into a formula. Write the curve as $F(x,\allowbreak y) = 0\mathclose{\text{,}}$ with $F$ differentiable near the point in question, and suppose that near that point the curve is the graph of a differentiable function $y = y(x)\mathclose{\text{.}}$ Then $F\big(x,\allowbreak y(x)\big) = 0$ for all $x$ near the point. Differentiate with respect to $x$ by Theorem 17.6, with $x$ itself as the first intermediate variable ($dx/dx = 1\mathclose{\text{):}}$
 
 \[
-F_x + F_y\,\frac{dy}{dx} = 0, \quad\text{so}\quad \frac{dy}{dx} = -\frac{F_x}{F_y} \quad (F_y \ne 0).
+\fitmath{F_x + F_y\,\frac{dy}{dx} = 0, \quad\text{so}\quad \frac{dy}{dx} = -\frac{F_x}{F_y} \quad (F_y \ne 0).}
 \]
 
 Module 6 promised a theorem that guarantees the function $y(x)$ whenever the coefficient of $dy/dx\mathclose{\text{,}}$ here $F_y\mathclose{\text{,}}$ is not 0:
 
 \begin{theorembox}{Theorem 17.8\enspace\textperiodcentered\enspace The implicit function theorem}
-Suppose that $F$ has continuous partial derivatives on a disc centred at $(a, b)\mathclose{\text{,}}$ that $F(a, b) = 0\mathclose{\text{,}}$ and that $F_y(a, b) \ne 0\mathclose{\text{.}}$ Then near $(a, b)$ the points of the curve $F(x, y) = 0$ form the graph of a differentiable function $y = y(x)\mathclose{\text{,}}$ defined on an open interval containing $a\mathclose{\text{,}}$ with $y(a) = b$ and
+Suppose that $F$ has continuous partial derivatives on a disc centred at $(a,\allowbreak b)\mathclose{\text{,}}$ that $F(a,\allowbreak b) = 0\mathclose{\text{,}}$ and that $F_y(a,\allowbreak b) \ne 0\mathclose{\text{.}}$ Then near $(a,\allowbreak b)$ the points of the curve $F(x,\allowbreak y) = 0$ form the graph of a differentiable function $y = y(x)\mathclose{\text{,}}$ defined on an open interval containing $a\mathclose{\text{,}}$ with $y(a) = b$ and
 
 \[
-\frac{dy}{dx} = -\frac{F_x(x, y)}{F_y(x, y)}.
+\fitmath{\frac{dy}{dx} = -\frac{F_x(x, y)}{F_y(x, y)}.}
 \]
 \end{theorembox}
 
 Its proof belongs to a course in analysis; this series uses the theorem without proof.
 
 \begin{examplebox}{Example 17.12\enspace\textperiodcentered\enspace The folium of Descartes again}
-Find $dy/dx$ on the folium $x^3 + y^3 = 6xy$ of \hyperref[m06:implicit]{Example 6.5} with the formula, and the slope at $(3, 3)\mathclose{\text{.}}$
+Find $dy/dx$ on the folium $x^3 + y^3 = 6xy$ of \hyperref[m06:implicit]{Example 6.5} with the formula, and the slope at $(3,\allowbreak 3)\mathclose{\text{.}}$
 
-Write the curve as $F(x, y) = x^3 + y^3 - 6xy = 0\mathclose{\text{.}}$ Then $F_x = 3x^2 - 6y$ and $F_y = 3y^2 - 6x\mathclose{\text{,}}$ so where $y^2 \ne 2x\mathclose{\text{,}}$
+Write the curve as $F(x,\allowbreak y) = x^3 + y^3 - 6xy = 0\mathclose{\text{.}}$ Then $F_x = 3x^2 - 6y$ and $F_y = 3y^2 - 6x\mathclose{\text{,}}$ so where $y^2 \ne 2x\mathclose{\text{,}}$
 
 \[
-\frac{dy}{dx} = -\frac{3x^2 - 6y}{3y^2 - 6x} = \frac{2y - x^2}{y^2 - 2x},
+\fitmath{\frac{dy}{dx} = -\frac{3x^2 - 6y}{3y^2 - 6x} = \frac{2y - x^2}{y^2 - 2x},}
 \]
 
-the answer of Example 6.5. At $(3, 3)\mathclose{\text{,}}$ $F_y = 27 - 18 = 9 \ne 0\mathclose{\text{,}}$ and the slope is $\dfrac{6 - 9}{9 - 6} = -1\mathclose{\text{.}}$ At the origin $F_x = F_y = 0\mathclose{\text{:}}$ the implicit function theorem says nothing there, and indeed the curve crosses itself.
+the answer of Example 6.5. At $(3,\allowbreak 3)\mathclose{\text{,}}$ $F_y = 27 - 18 = 9 \ne 0\mathclose{\text{,}}$ and the slope is $\dfrac{6 - 9}{9 - 6} = -1\mathclose{\text{.}}$ At the origin $F_x = F_y = 0\mathclose{\text{:}}$ the implicit function theorem says nothing there, and indeed the curve crosses itself.
 \end{examplebox}
 
-In the same way, if $F$ has continuous partial derivatives near a point on $F(x, y, z) = 0$ and $F_z \ne 0$ there, the equation defines $z$ as a differentiable function of $x$ and $y$ near that point (the theorem has a version for three variables). Holding $y$ fixed and differentiating $F\big(x, y, z(x, y)\big) = 0$ with respect to $x$ gives $F_x + F_z\,\dfrac{\partial z}{\partial x} = 0\mathclose{\text{,}}$ and similarly for $y\mathclose{\text{:}}$
+In the same way, if $F$ has continuous partial derivatives near a point on $F(x,\allowbreak y,\allowbreak z) = 0$ and $F_z \ne 0$ there, the equation defines $z$ as a differentiable function of $x$ and $y$ near that point (the theorem has a version for three variables). Holding $y$ fixed and differentiating $F\big(x,\allowbreak y,\allowbreak z(x,\allowbreak y)\big) = 0$ with respect to $x$ gives $F_x + F_z\,\dfrac{\partial z}{\partial x} = 0\mathclose{\text{,}}$ and similarly for $y\mathclose{\text{:}}$
 
 \[
-\frac{\partial z}{\partial x} = -\frac{F_x}{F_z}, \qquad \frac{\partial z}{\partial y} = -\frac{F_y}{F_z}.
+\fitmath{\frac{\partial z}{\partial x} = -\frac{F_x}{F_z}, \qquad \frac{\partial z}{\partial y} = -\frac{F_y}{F_z}.}
 \]
 
 Example 17.14 uses these formulas.
@@ -726,105 +726,105 @@ Example 17.14 uses these formulas.
 Stand on a hillside. How steep the ground is depends on which way you face: straight up the slope it is steep, along the slope it is level. The partial derivatives $f_x$ and $f_y$ give the slopes in two directions only, east and north on a map. This section finds the slope in every direction, and the direction in which it is steepest.
 
 \begin{definitionbox}{Definition 17.9\enspace\textperiodcentered\enspace Directional derivative}
-Let $\vb{u} = \langle u_1, u_2\rangle$ be a unit vector. The \textbf{directional derivative} of $f$ at $(a, b)$ in the direction of $\vb{u}$ is
+Let $\vb{u} = \langle u_1,\allowbreak u_2\rangle$ be a unit vector. The \textbf{directional derivative} of $f$ at $(a,\allowbreak b)$ in the direction of $\vb{u}$ is
 
 \[
-D_{\vb{u}} f(a, b) = \lim_{h\to0}\frac{f(a + hu_1, b + hu_2) - f(a, b)}{h},
+\fitmath{D_{\vb{u}} f(a, b) = \lim_{h\to0}\frac{f(a + hu_1, b + hu_2) - f(a, b)}{h},}
 \]
 
 provided that the limit exists.
 \end{definitionbox}
 
-$D_{\vb{u}} f$ reads “D sub u of f”. The point $(a + hu_1, b + hu_2)$ lies on the line through $(a, b)$ in the direction of $\vb{u}\mathclose{\text{,}}$ at a distance $\abs{h}$ from $(a, b)\mathclose{\text{,}}$ because $\norm{\vb{u}} = 1\mathclose{\text{;}}$ so $D_{\vb{u}} f(a, b)$ is the rate of change of $f$ per unit of distance as you move from $(a, b)$ in that direction. For $\vb{u} = \vb{i} = \langle 1, 0\rangle$ it is $f_x(a, b)\mathclose{\text{,}}$ and for $\vb{u} = \vb{j} = \langle 0, 1\rangle$ it is $f_y(a, b)\mathclose{\text{.}}$
+$D_{\vb{u}} f$ reads “D sub u of f”. The point $(a + hu_1,\allowbreak b + hu_2)$ lies on the line through $(a,\allowbreak b)$ in the direction of $\vb{u}\mathclose{\text{,}}$ at a distance $\abs{h}$ from $(a,\allowbreak b)\mathclose{\text{,}}$ because $\norm{\vb{u}} = 1\mathclose{\text{;}}$ so $D_{\vb{u}} f(a,\allowbreak b)$ is the rate of change of $f$ per unit of distance as you move from $(a,\allowbreak b)$ in that direction. For $\vb{u} = \vb{i} = \langle 1,\allowbreak 0\rangle$ it is $f_x(a,\allowbreak b)\mathclose{\text{,}}$ and for $\vb{u} = \vb{j} = \langle 0,\allowbreak 1\rangle$ it is $f_y(a,\allowbreak b)\mathclose{\text{.}}$
 
 \begin{definitionbox}{Definition 17.10\enspace\textperiodcentered\enspace Gradient}
-Provided that its partial derivatives exist, the \textbf{gradient} of $f$ at $(a, b)$ is the vector
+Provided that its partial derivatives exist, the \textbf{gradient} of $f$ at $(a,\allowbreak b)$ is the vector
 
 \[
-\nabla f(a, b) = \big\langle f_x(a, b), f_y(a, b)\big\rangle.
+\fitmath{\nabla f(a, b) = \big\langle f_x(a, b), f_y(a, b)\big\rangle.}
 \]
 
-For a function of three variables, $\nabla f = \langle f_x, f_y, f_z\rangle\mathclose{\text{.}}$
+For a function of three variables, $\nabla f = \langle f_x,\allowbreak f_y,\allowbreak f_z\rangle\mathclose{\text{.}}$
 \end{definitionbox}
 
-The symbol $\nabla$ is called “nabla”, and $\nabla f$ reads “del f” or “grad f”. The gradient of a function of two variables is a vector in the plane of its domain; when nonzero, it gives a direction on the contour map. If $f$ is differentiable at $(a, b)\mathclose{\text{,}}$ the linear approximation of Section 17.4 reads $f(a + \Delta x, b + \Delta y) \approx f(a, b) + \nabla f(a, b)\cdot\langle\Delta x, \Delta y\rangle\mathclose{\text{,}}$ with the dot product of Module 16. Directional derivatives come from the gradient in the same way.
+The symbol $\nabla$ is called “nabla”, and $\nabla f$ reads “del f” or “grad f”. The gradient of a function of two variables is a vector in the plane of its domain; when nonzero, it gives a direction on the contour map. If $f$ is differentiable at $(a,\allowbreak b)\mathclose{\text{,}}$ the linear approximation of Section 17.4 reads $f(a + \Delta x,\allowbreak b + \Delta y) \approx f(a,\allowbreak b) + \nabla f(a,\allowbreak b)\cdot\langle\Delta x,\allowbreak \Delta y\rangle\mathclose{\text{,}}$ with the dot product of Module 16. Directional derivatives come from the gradient in the same way.
 
 \begin{theorembox}{Theorem 17.9\enspace\textperiodcentered\enspace Directional derivatives from the gradient}
-If $f$ is differentiable at $(a, b)\mathclose{\text{,}}$ then $f$ has a directional derivative at $(a, b)$ in the direction of every unit vector $\vb{u} = \langle u_1, u_2\rangle\mathclose{\text{,}}$ and
+If $f$ is differentiable at $(a,\allowbreak b)\mathclose{\text{,}}$ then $f$ has a directional derivative at $(a,\allowbreak b)$ in the direction of every unit vector $\vb{u} = \langle u_1,\allowbreak u_2\rangle\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} D_{\vb{u}} f(a, b) &= \nabla f(a, b)\cdot\vb{u} \\ &= f_x(a, b)\,u_1 + f_y(a, b)\,u_2. \end{aligned}
+\fitmath{\begin{aligned} D_{\vb{u}} f(a, b) &= \nabla f(a, b)\cdot\vb{u} \\ &= f_x(a, b)\,u_1 + f_y(a, b)\,u_2. \end{aligned}}
 \]
 \end{theorembox}
 
 \begin{proof}
-Let $g(h) = f(a + hu_1, b + hu_2)\mathclose{\text{.}}$ The limit that defines $D_{\vb{u}} f(a, b)$ is $\lim_{h\to0}\dfrac{g(h) - g(0)}{h} = g'(0)\mathclose{\text{.}}$ Here $g$ is $f$ composed with $x(h) = a + hu_1$ and $y(h) = b + hu_2\mathclose{\text{,}}$ whose derivatives are $u_1$ and $u_2\mathclose{\text{.}}$ By the chain rule (Theorem 17.6), $g'(0)$ exists and
+Let $g(h) = f(a + hu_1,\allowbreak b + hu_2)\mathclose{\text{.}}$ The limit that defines $D_{\vb{u}} f(a,\allowbreak b)$ is $\lim_{h\to0}\dfrac{g(h) - g(0)}{h} = g'(0)\mathclose{\text{.}}$ Here $g$ is $f$ composed with $x(h) = a + hu_1$ and $y(h) = b + hu_2\mathclose{\text{,}}$ whose derivatives are $u_1$ and $u_2\mathclose{\text{.}}$ By the chain rule (Theorem 17.6), $g'(0)$ exists and
 
 \[
-\begin{aligned} g'(0) &= f_x(a, b)\,u_1 + f_y(a, b)\,u_2 \\ &= \nabla f(a, b)\cdot\vb{u}. \end{aligned}
+\fitmath{\begin{aligned} g'(0) &= f_x(a, b)\,u_1 + f_y(a, b)\,u_2 \\ &= \nabla f(a, b)\cdot\vb{u}. \end{aligned}}
 \]
 \end{proof}
 
 \begin{examplebox}{Example 17.13\enspace\textperiodcentered\enspace A directional derivative}
-Let $f(x, y) = xe^y\mathclose{\text{.}}$ Find the rate of change of $f$ at $(2, 0)$ in the direction of the point $(5, 4)\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = xe^y\mathclose{\text{.}}$ Find the rate of change of $f$ at $(2,\allowbreak 0)$ in the direction of the point $(5,\allowbreak 4)\mathclose{\text{.}}$
 
-$f_x = e^y$ and $f_y = xe^y$ are continuous, so $f$ is differentiable (Theorem 17.5), and $\nabla f(2, 0) = \langle e^0, 2e^0\rangle = \langle 1, 2\rangle\mathclose{\text{.}}$ The direction from $(2, 0)$ to $(5, 4)$ is $\vb{v} = \langle 3, 4\rangle\mathclose{\text{,}}$ of length 5, so the unit vector in that direction is $\vb{u} = \vb{v}/\norm{\vb{v}} = \big\langle \tfrac35, \tfrac45\big\rangle\mathclose{\text{.}}$ By Theorem 17.9,
+$f_x = e^y$ and $f_y = xe^y$ are continuous, so $f$ is differentiable (Theorem 17.5), and $\nabla f(2,\allowbreak 0) = \langle e^0,\allowbreak 2e^0\rangle = \langle 1,\allowbreak 2\rangle\mathclose{\text{.}}$ The direction from $(2,\allowbreak 0)$ to $(5,\allowbreak 4)$ is $\vb{v} = \langle 3,\allowbreak 4\rangle\mathclose{\text{,}}$ of length 5, so the unit vector in that direction is $\vb{u} = \vb{v}/\norm{\vb{v}} = \big\langle \tfrac35,\allowbreak \tfrac45\big\rangle\mathclose{\text{.}}$ By Theorem 17.9,
 
 \[
-\begin{aligned} D_{\vb{u}} f(2, 0) &= \langle 1, 2\rangle\cdot\big\langle \tfrac35, \tfrac45\big\rangle \\ &= \frac35 + \frac85 = \frac{11}{5} = 2.2. \end{aligned}
+\fitmath{\begin{aligned} D_{\vb{u}} f(2, 0) &= \langle 1, 2\rangle\cdot\big\langle \tfrac35, \tfrac45\big\rangle \\ &= \frac35 + \frac85 = \frac{11}{5} = 2.2. \end{aligned}}
 \]
 
-Moving from $(2, 0)$ towards $(5, 4)\mathclose{\text{,}}$ $f$ increases at 2.2 units per unit of distance, faster than along either axis ($f_x = 1\mathclose{\text{,}}$ $f_y = 2\mathclose{\text{).}}$
+Moving from $(2,\allowbreak 0)$ towards $(5,\allowbreak 4)\mathclose{\text{,}}$ $f$ increases at 2.2 units per unit of distance, faster than along either axis ($f_x = 1\mathclose{\text{,}}$ $f_y = 2\mathclose{\text{).}}$
 \end{examplebox}
 
 \subsection*{Steepest ascent}\label{m17:steepest-ascent}
 
 \begin{theorembox}{Theorem 17.10\enspace\textperiodcentered\enspace The direction of steepest ascent}
-Let $f$ be differentiable at $(a, b)\mathclose{\text{,}}$ with $\nabla f(a, b) \ne \vb{0}\mathclose{\text{.}}$ Among all unit vectors $\vb{u}\mathclose{\text{,}}$ the directional derivative $D_{\vb{u}} f(a, b)$
+Let $f$ be differentiable at $(a,\allowbreak b)\mathclose{\text{,}}$ with $\nabla f(a,\allowbreak b) \ne \vb{0}\mathclose{\text{.}}$ Among all unit vectors $\vb{u}\mathclose{\text{,}}$ the directional derivative $D_{\vb{u}} f(a,\allowbreak b)$
 
 \begin{itemize}
-\item is largest, equal to $\norm{\nabla f(a, b)}\mathclose{\text{,}}$ when $\vb{u}$ points in the direction of $\nabla f(a, b)\mathclose{\text{;}}$
+\item is largest, equal to $\norm{\nabla f(a, b)}\mathclose{\text{,}}$ when $\vb{u}$ points in the direction of $\nabla f(a,\allowbreak b)\mathclose{\text{;}}$
 \item is smallest, equal to $-\norm{\nabla f(a, b)}\mathclose{\text{,}}$ when $\vb{u}$ points in the opposite direction;
-\item is 0 when $\vb{u}$ is perpendicular to $\nabla f(a, b)\mathclose{\text{.}}$
+\item is 0 when $\vb{u}$ is perpendicular to $\nabla f(a,\allowbreak b)\mathclose{\text{.}}$
 \end{itemize}
 \end{theorembox}
 
 \begin{proof}
-Let $\theta$ be the angle between $\nabla f(a, b)$ and $\vb{u}\mathclose{\text{.}}$ By Theorem 17.9 and the angle form of the dot product (Module 16),
+Let $\theta$ be the angle between $\nabla f(a,\allowbreak b)$ and $\vb{u}\mathclose{\text{.}}$ By Theorem 17.9 and the angle form of the dot product (Module 16),
 
 \[
-\begin{aligned} D_{\vb{u}} f(a, b) &= \nabla f(a, b)\cdot\vb{u} \\ &= \norm{\nabla f(a, b)}\,\norm{\vb{u}}\cos\theta \\ &= \norm{\nabla f(a, b)}\cos\theta, \end{aligned}
+\fitmath{\begin{aligned} D_{\vb{u}} f(a, b) &= \nabla f(a, b)\cdot\vb{u} \\ &= \norm{\nabla f(a, b)}\,\norm{\vb{u}}\cos\theta \\ &= \norm{\nabla f(a, b)}\cos\theta, \end{aligned}}
 \]
 
 since $\norm{\vb{u}} = 1\mathclose{\text{.}}$ As $\vb{u}$ turns, only $\cos\theta$ changes. It is largest, 1, exactly when $\theta = 0\mathclose{\text{;}}$ smallest, $-1\mathclose{\text{,}}$ exactly when $\theta = \pi\mathclose{\text{;}}$ and 0 when $\theta = \pi/2\mathclose{\text{.}}$
 \end{proof}
 
-So a nonzero gradient points uphill, in the steepest direction, and its length is the slope in that direction. For $f(x, y) = xe^y$ at $(2, 0)$ (Example 17.13), the steepest rate is $\norm{\langle 1, 2\rangle} = \sqrt5 \approx 2.236\mathclose{\text{,}}$ in the direction $\langle 1, 2\rangle/\sqrt5\mathclose{\text{.}}$ The rate 2.2 towards $(5, 4)$ comes close to it because $\langle 3, 4\rangle$ points within about $10.3^\circ$ of $\langle 1, 2\rangle$ ($\cos\theta = 2.2/\sqrt5\mathclose{\text{).}}$ The fastest decrease, at the rate $-\sqrt5\mathclose{\text{,}}$ is in the direction $\langle -1, -2\rangle/\sqrt5\mathclose{\text{,}}$ and the rate of change is 0 in the directions $\pm\langle 2, -1\rangle/\sqrt5\mathclose{\text{.}}$ Section 17.7 uses steps along $-\nabla f$ to seek smaller values of $f\mathclose{\text{.}}$ If the gradient is $\vb{0}\mathclose{\text{,}}$ every directional derivative is 0 and there is no unique steepest direction.
+So a nonzero gradient points uphill, in the steepest direction, and its length is the slope in that direction. For $f(x,\allowbreak y) = xe^y$ at $(2,\allowbreak 0)$ (Example 17.13), the steepest rate is $\norm{\langle 1, 2\rangle} = \sqrt5 \approx 2.236\mathclose{\text{,}}$ in the direction $\langle 1,\allowbreak 2\rangle/\sqrt5\mathclose{\text{.}}$ The rate 2.2 towards $(5,\allowbreak 4)$ comes close to it because $\langle 3,\allowbreak 4\rangle$ points within about $10.3^\circ$ of $\langle 1,\allowbreak 2\rangle$ ($\cos\theta = 2.2/\sqrt5\mathclose{\text{).}}$ The fastest decrease, at the rate $-\sqrt5\mathclose{\text{,}}$ is in the direction $\langle -1,\allowbreak -2\rangle/\sqrt5\mathclose{\text{,}}$ and the rate of change is 0 in the directions $\pm\langle 2,\allowbreak -1\rangle/\sqrt5\mathclose{\text{.}}$ Section 17.7 uses steps along $-\nabla f$ to seek smaller values of $f\mathclose{\text{.}}$ If the gradient is $\vb{0}\mathclose{\text{,}}$ every directional derivative is 0 and there is no unique steepest direction.
 
 \subsection*{Gradients and level curves}\label{m17:perpendicular}
 
-Along the level curve through $(a, b)\mathclose{\text{,}}$ $f$ does not change at all, so its rate of change along the curve should be 0. By Theorem 17.10, that happens in the directions perpendicular to the gradient.
+Along the level curve through $(a,\allowbreak b)\mathclose{\text{,}}$ $f$ does not change at all, so its rate of change along the curve should be 0. By Theorem 17.10, that happens in the directions perpendicular to the gradient.
 
 \begin{theorembox}{Theorem 17.11\enspace\textperiodcentered\enspace The gradient is perpendicular to level curves}
-Let $f$ be differentiable at $(a, b)\mathclose{\text{,}}$ and let $\vb{r}(t) = \langle x(t), y(t)\rangle$ be a curve that lies on the level curve $f(x, y) = k$ through $(a, b)\mathclose{\text{,}}$ with $\vb{r}(t_0) = \langle a, b\rangle\mathclose{\text{,}}$ differentiable at $t_0$ with $\vb{r}'(t_0) \ne \vb{0}\mathclose{\text{.}}$ Then
+Let $f$ be differentiable at $(a,\allowbreak b)\mathclose{\text{,}}$ and let $\vb{r}(t) = \langle x(t),\allowbreak y(t)\rangle$ be a curve that lies on the level curve $f(x,\allowbreak y) = k$ through $(a,\allowbreak b)\mathclose{\text{,}}$ with $\vb{r}(t_0) = \langle a,\allowbreak b\rangle\mathclose{\text{,}}$ differentiable at $t_0$ with $\vb{r}'(t_0) \ne \vb{0}\mathclose{\text{.}}$ Then
 
 \[
-\nabla f(a, b)\cdot\vb{r}'(t_0) = 0:
+\fitmath{\nabla f(a, b)\cdot\vb{r}'(t_0) = 0:}
 \]
 
 when the gradient is nonzero, it is perpendicular to the tangent vector of the level curve. A zero gradient satisfies the same dot-product identity but supplies no normal direction.
 \end{theorembox}
 
 \begin{proof}
-For every $t\mathclose{\text{,}}$ $f\big(x(t), y(t)\big) = k\mathclose{\text{.}}$ Differentiate both sides at $t_0\mathclose{\text{,}}$ with the chain rule on the left: $f_x(a, b)\,x'(t_0) + f_y(a, b)\,y'(t_0) = 0\mathclose{\text{,}}$ that is, $\nabla f(a, b)\cdot\vb{r}'(t_0) = 0\mathclose{\text{.}}$
+For every $t\mathclose{\text{,}}$ $f\big(x(t),\allowbreak y(t)\big) = k\mathclose{\text{.}}$ Differentiate both sides at $t_0\mathclose{\text{,}}$ with the chain rule on the left: $f_x(a,\allowbreak b)\,x'(t_0) + f_y(a,\allowbreak b)\,y'(t_0) = 0\mathclose{\text{,}}$ that is, $\nabla f(a,\allowbreak b)\cdot\vb{r}'(t_0) = 0\mathclose{\text{.}}$
 \end{proof}
 
-So on a contour map the gradient at each point, where it is not $\vb{0}\mathclose{\text{,}}$ is perpendicular to the contour through the point and points towards higher values. When contours represent equally spaced values, closely spaced contours indicate a large gradient, and widely spaced contours a small one (Figure 17.4, left). For $f(x, y) = x^2 + y^2\mathclose{\text{,}}$ $\nabla f = \langle 2x, 2y\rangle$ points straight away from the origin, across the circles $x^2 + y^2 = k$ at right angles, and its length $2\sqrt{x^2 + y^2}$ grows with the distance from the origin, where circles for equally spaced positive values of $k$ crowd together.
+So on a contour map the gradient at each point, where it is not $\vb{0}\mathclose{\text{,}}$ is perpendicular to the contour through the point and points towards higher values. When contours represent equally spaced values, closely spaced contours indicate a large gradient, and widely spaced contours a small one (Figure 17.4, left). For $f(x,\allowbreak y) = x^2 + y^2\mathclose{\text{,}}$ $\nabla f = \langle 2x,\allowbreak 2y\rangle$ points straight away from the origin, across the circles $x^2 + y^2 = k$ at right angles, and its length $2\sqrt{x^2 + y^2}$ grows with the distance from the origin, where circles for equally spaced positive values of $k$ crowd together.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-17-4.pdf}
-\captionof{figure}{Left: the contour map of Figure 17.1, with the gradient at points of three level curves, drawn at 0.13 of its length. Each arrow crosses its level curve at a right angle and points uphill; the arrows are longest where the contours crowd together. Right: gradient descent (Section 17.7) on $f(x, y) = x^2 + 3y^2$ from $(3, 1)\mathclose{\text{.}}$ With the step size $\eta = 0.1$ (blue) the points slide smoothly into the valley; with $\eta = 0.3$ (orange) they zigzag across it, overshooting in the steep \mbox{$y$-direction}.}\label{m17:fig-17-4}
+\captionof{figure}{Left: the contour map of Figure 17.1, with the gradient at points of three level curves, drawn at 0.13 of its length. Each arrow crosses its level curve at a right angle and points uphill; the arrows are longest where the contours crowd together. Right: gradient descent (Section 17.7) on $f(x,\allowbreak y) = x^2 + 3y^2$ from $(3,\allowbreak 1)\mathclose{\text{.}}$ With the step size $\eta = 0.1$ (blue) the points slide smoothly into the valley; with $\eta = 0.3$ (orange) they zigzag across it, overshooting in the steep \mbox{$y$-direction}.}\label{m17:fig-17-4}
 \end{figurebox}
 
 \begin{widgetbox}
@@ -833,36 +833,36 @@ The web edition has an interactive demonstration here (\code{contour-gradient}):
 
 \subsection*{Level surfaces and tangent planes}\label{m17:tangent-planes-3d}
 
-The same results hold for differentiable functions of three variables, with $\nabla f = \langle f_x, f_y, f_z\rangle$ and unit vectors $\vb{u}$ in space: $D_{\vb{u}} f = \nabla f\cdot\vb{u}\mathclose{\text{,}}$ a nonzero gradient points in the direction of steepest ascent, and, by the proof of Theorem 17.11 with three variables, it is perpendicular to the tangent vector of every differentiable curve through the point that lies on the level surface. A plane is fixed by a point and a nonzero normal vector (Module 16), so the gradient gives tangent planes to regular level surfaces.
+The same results hold for differentiable functions of three variables, with $\nabla f = \langle f_x,\allowbreak f_y,\allowbreak f_z\rangle$ and unit vectors $\vb{u}$ in space: $D_{\vb{u}} f = \nabla f\cdot\vb{u}\mathclose{\text{,}}$ a nonzero gradient points in the direction of steepest ascent, and, by the proof of Theorem 17.11 with three variables, it is perpendicular to the tangent vector of every differentiable curve through the point that lies on the level surface. A plane is fixed by a point and a nonzero normal vector (Module 16), so the gradient gives tangent planes to regular level surfaces.
 
 \begin{definitionbox}{Definition 17.11\enspace\textperiodcentered\enspace Tangent plane to a level surface}
-Let $F$ have continuous partial derivatives in a neighbourhood of a point $P(x_0, y_0, z_0)$ of the level set $F(x, y, z) = k\mathclose{\text{,}}$ with $\nabla F(P) \ne \vb{0}\mathclose{\text{.}}$ The implicit function theorem ensures that this level set is locally a surface. Its \textbf{tangent plane} at $P$ is the plane through $P$ with normal vector $\nabla F(P)\mathclose{\text{:}}$
+Let $F$ have continuous partial derivatives in a neighbourhood of a point $P(x_0,\allowbreak y_0,\allowbreak z_0)$ of the level set $F(x,\allowbreak y,\allowbreak z) = k\mathclose{\text{,}}$ with $\nabla F(P) \ne \vb{0}\mathclose{\text{.}}$ The implicit function theorem ensures that this level set is locally a surface. Its \textbf{tangent plane} at $P$ is the plane through $P$ with normal vector $\nabla F(P)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &F_x(P)(x - x_0) + F_y(P)(y - y_0) \\ &\quad + F_z(P)(z - z_0) = 0. \end{aligned}
+\fitmath{\begin{aligned} &F_x(P)(x - x_0) + F_y(P)(y - y_0) \\ &\quad + F_z(P)(z - z_0) = 0. \end{aligned}}
 \]
 \end{definitionbox}
 
-For $f$ with continuous partial derivatives, the graph $z = f(x, y)$ is the level surface $F(x, y, z) = f(x, y) - z = 0\mathclose{\text{,}}$ with $\nabla F = \langle f_x, f_y, -1\rangle\mathclose{\text{;}}$ at $P(a, b, c)$ Definition 17.11 gives $f_x(a, b)(x - a) + f_y(a, b)(y - b) - (z - c) = 0\mathclose{\text{,}}$ the tangent plane of Definition 17.6 again.
+For $f$ with continuous partial derivatives, the graph $z = f(x,\allowbreak y)$ is the level surface $F(x,\allowbreak y,\allowbreak z) = f(x,\allowbreak y) - z = 0\mathclose{\text{,}}$ with $\nabla F = \langle f_x,\allowbreak f_y,\allowbreak -1\rangle\mathclose{\text{;}}$ at $P(a,\allowbreak b,\allowbreak c)$ Definition 17.11 gives $f_x(a,\allowbreak b)(x - a) + f_y(a,\allowbreak b)(y - b) - (z - c) = 0\mathclose{\text{,}}$ the tangent plane of Definition 17.6 again.
 
 \begin{examplebox}{Example 17.14\enspace\textperiodcentered\enspace A tangent plane to a level surface}
-Find the tangent plane to the surface $x^2 + 2y^2 + 3z^2 = 6$ at $P(1, 1, 1)\mathclose{\text{,}}$ and the partial derivatives $\partial z/\partial x$ and $\partial z/\partial y$ there.
+Find the tangent plane to the surface $x^2 + 2y^2 + 3z^2 = 6$ at $P(1,\allowbreak 1,\allowbreak 1)\mathclose{\text{,}}$ and the partial derivatives $\partial z/\partial x$ and $\partial z/\partial y$ there.
 
-The point is on the surface, since $1 + 2 + 3 = 6\mathclose{\text{.}}$ With $F(x, y, z) = x^2 + 2y^2 + 3z^2\mathclose{\text{,}}$ $\nabla F = \langle 2x, 4y, 6z\rangle\mathclose{\text{,}}$ so $\nabla F(1, 1, 1) = \langle 2, 4, 6\rangle\mathclose{\text{,}}$ and the tangent plane is
+The point is on the surface, since $1 + 2 + 3 = 6\mathclose{\text{.}}$ With $F(x,\allowbreak y,\allowbreak z) = x^2 + 2y^2 + 3z^2\mathclose{\text{,}}$ $\nabla F = \langle 2x,\allowbreak 4y,\allowbreak 6z\rangle\mathclose{\text{,}}$ so $\nabla F(1,\allowbreak 1,\allowbreak 1) = \langle 2,\allowbreak 4,\allowbreak 6\rangle\mathclose{\text{,}}$ and the tangent plane is
 
 \[
-\begin{aligned} 2(x - 1) + 4(y - 1) + 6(z - 1) &= 0, \\ \text{that is,}\quad x + 2y + 3z &= 6. \end{aligned}
+\fitmath{\begin{aligned} 2(x - 1) + 4(y - 1) + 6(z - 1) &= 0, \\ \text{that is,}\quad x + 2y + 3z &= 6. \end{aligned}}
 \]
 
 By implicit differentiation (Section 17.5), $\dfrac{\partial z}{\partial x} = -\dfrac{F_x}{F_z} = -\dfrac{2}{6} = -\dfrac13$ and $\dfrac{\partial z}{\partial y} = -\dfrac{F_y}{F_z} = -\dfrac46 = -\dfrac23\mathclose{\text{.}}$ The two answers agree: solved for $z\mathclose{\text{,}}$ the tangent plane is $z = 2 - \tfrac13 x - \tfrac23 y\mathclose{\text{,}}$ with exactly these slopes.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-A directional derivative needs a unit vector. With $\vb{v} = \langle 3, 4\rangle$ in place of $\vb{u}$ in Example 17.13, $\nabla f\cdot\vb{v} = 11\mathclose{\text{,}}$ five times too large, because $\vb{v}$ has length 5: divide by the length first. And $\nabla f$ is a vector, not a number; its length $\norm{\nabla f}$ is the steepest slope.
+A directional derivative needs a unit vector. With $\vb{v} = \langle 3,\allowbreak 4\rangle$ in place of $\vb{u}$ in Example 17.13, $\nabla f\cdot\vb{v} = 11\mathclose{\text{,}}$ five times too large, because $\vb{v}$ has length 5: divide by the length first. And $\nabla f$ is a vector, not a number; its length $\norm{\nabla f}$ is the steepest slope.
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Gradients with SymPy and NumPy}
-A SymPy \code{Matrix} holds a gradient; \code{.dot} takes dot products and \code{.norm()} lengths. Example 17.13 again:
+A SymPy \code{Matrix} holds a gradient; \code{.\allowbreak{}dot} takes dot products and \code{.\allowbreak{}norm()} lengths. Example 17.13 again:
 
 \codetitle{Python}
 \begin{codepython}
@@ -880,7 +880,7 @@ print(grad.T, '|', g.T, '|', g.dot(u), '|', g.norm())
 Matrix([[exp(y), x*exp(y)]]) | Matrix([[1, 2]]) | 11/5 | sqrt(5)
 \end{codeoutput}
 
-\code{.T} turns the column of the gradient into a row for printing: $\nabla f = \langle e^y, xe^y\rangle\mathclose{\text{,}}$ then $\langle 1, 2\rangle$ at $(2, 0)\mathclose{\text{,}}$ $D_{\vb{u}} f = \tfrac{11}{5}$ and $\norm{\nabla f} = \sqrt5\mathclose{\text{.}}$
+\code{.\allowbreak{}T} turns the column of the gradient into a row for printing: $\nabla f = \langle e^y,\allowbreak xe^y\rangle\mathclose{\text{,}}$ then $\langle 1,\allowbreak 2\rangle$ at $(2,\allowbreak 0)\mathclose{\text{,}}$ $D_{\vb{u}} f = \tfrac{11}{5}$ and $\norm{\nabla f} = \sqrt5\mathclose{\text{.}}$
 
 Theorem 17.10 says that no direction beats $\norm{\nabla f} = \sqrt5\mathclose{\text{.}}$ Try 720 directions, every half degree, with NumPy:
 
@@ -913,33 +913,33 @@ The best of the 720 directions, at $63.5^\circ\mathclose{\text{,}}$ is the one n
 To minimise a differentiable function $f$ of two (or more) variables, choose a starting point $\vb{x}_0$ and a \textbf{step size} $\eta > 0$ (the learning rate), and compute
 
 \[
-\vb{x}_{k+1} = \vb{x}_k - \eta\,\nabla f(\vb{x}_k), \qquad k = 0, 1, 2, \dots
+\fitmath{\vb{x}_{k+1} = \vb{x}_k - \eta\,\nabla f(\vb{x}_k), \qquad k = 0, 1, 2, \dots}
 \]
 
-Here $\vb{x}_k = \langle x_k, y_k\rangle$ is the \mbox{$k$th} point, written as a vector, and $f(\vb{x}_k)$ means $f(x_k, y_k)\mathclose{\text{.}}$ The iteration requires each new point to remain in the domain of $f\mathclose{\text{.}}$
+Here $\vb{x}_k = \langle x_k,\allowbreak y_k\rangle$ is the \mbox{$k$th} point, written as a vector, and $f(\vb{x}_k)$ means $f(x_k,\allowbreak y_k)\mathclose{\text{.}}$ The iteration requires each new point to remain in the domain of $f\mathclose{\text{.}}$
 \end{definitionbox}
 
 When the gradient is nonzero, each step moves in the direction of steepest descent, a distance $\eta\norm{\nabla f(\vb{x}_k)}\mathclose{\text{:}}$ long steps where the surface is steep, short ones where it is flat. By the linear approximation in its gradient form (Section 17.6),
 
 \[
-\begin{aligned} f(\vb{x}_{k+1}) &\approx f(\vb{x}_k) + \nabla f(\vb{x}_k)\cdot(\vb{x}_{k+1} - \vb{x}_k) \\ &= f(\vb{x}_k) - \eta\norm{\nabla f(\vb{x}_k)}^2, \end{aligned}
+\fitmath{\begin{aligned} f(\vb{x}_{k+1}) &\approx f(\vb{x}_k) + \nabla f(\vb{x}_k)\cdot(\vb{x}_{k+1} - \vb{x}_k) \\ &= f(\vb{x}_k) - \eta\norm{\nabla f(\vb{x}_k)}^2, \end{aligned}}
 \]
 
 The predicted change is negative when $\nabla f(\vb{x}_k) \ne \vb{0}\mathclose{\text{.}}$ Differentiability makes the error divided by the step length tend to 0; at a fixed such point, for sufficiently small $\eta > 0$ the error is smaller in magnitude than $\tfrac12\eta\norm{\nabla f(\vb{x}_k)}^2\mathclose{\text{,}}$ so the actual change is negative too. How small $\eta$ must be can depend on the point. The points stop moving only where $\nabla f = \vb{0}\mathclose{\text{;}}$ Module 18 studies these critical points.
 
 \begin{examplebox}{Example 17.15\enspace\textperiodcentered\enspace Gradient descent on a bowl}
-Apply gradient descent to $f(x, y) = x^2 + 3y^2\mathclose{\text{,}}$ from $(3, 1)$ with $\eta = 0.1\mathclose{\text{.}}$ Find a formula for the \mbox{$k$th} point, and the step sizes for which the points approach the minimum at $(0, 0)\mathclose{\text{.}}$
+Apply gradient descent to $f(x,\allowbreak y) = x^2 + 3y^2\mathclose{\text{,}}$ from $(3,\allowbreak 1)$ with $\eta = 0.1\mathclose{\text{.}}$ Find a formula for the \mbox{$k$th} point, and the step sizes for which the points approach the minimum at $(0,\allowbreak 0)\mathclose{\text{.}}$
 
-Here $\nabla f = \langle 2x, 6y\rangle\mathclose{\text{.}}$ First step: $\nabla f(3, 1) = \langle 6, 6\rangle\mathclose{\text{,}}$ so
+Here $\nabla f = \langle 2x,\allowbreak 6y\rangle\mathclose{\text{.}}$ First step: $\nabla f(3,\allowbreak 1) = \langle 6,\allowbreak 6\rangle\mathclose{\text{,}}$ so
 
 \[
-\vb{x}_1 = \langle 3, 1\rangle - 0.1\,\langle 6, 6\rangle = \langle 2.4, 0.4\rangle,
+\fitmath{\vb{x}_1 = \langle 3, 1\rangle - 0.1\,\langle 6, 6\rangle = \langle 2.4, 0.4\rangle,}
 \]
 
-and $f$ drops from 12 to $5.76 + 0.48 = 6.24\mathclose{\text{.}}$ Second step: $\nabla f(2.4, 0.4) = \langle 4.8, 2.4\rangle\mathclose{\text{,}}$ so $\vb{x}_2 = \langle 1.92, 0.16\rangle\mathclose{\text{,}}$ where $f = 3.7632\mathclose{\text{.}}$ Each step multiplies each coordinate by a fixed factor,
+and $f$ drops from 12 to $5.76 + 0.48 = 6.24\mathclose{\text{.}}$ Second step: $\nabla f(2.4,\allowbreak 0.4) = \langle 4.8,\allowbreak 2.4\rangle\mathclose{\text{,}}$ so $\vb{x}_2 = \langle 1.92,\allowbreak 0.16\rangle\mathclose{\text{,}}$ where $f = 3.7632\mathclose{\text{.}}$ Each step multiplies each coordinate by a fixed factor,
 
 \[
-\begin{aligned} x_{k+1} &= x_k - 2\eta x_k = (1 - 2\eta)x_k, \\ y_{k+1} &= y_k - 6\eta y_k = (1 - 6\eta)y_k, \end{aligned}
+\fitmath{\begin{aligned} x_{k+1} &= x_k - 2\eta x_k = (1 - 2\eta)x_k, \\ y_{k+1} &= y_k - 6\eta y_k = (1 - 6\eta)y_k, \end{aligned}}
 \]
 
 so with $\eta = 0.1\mathclose{\text{,}}$ $x_k = 3(0.8)^k$ and $y_k = (0.4)^k\mathclose{\text{:}}$
@@ -948,7 +948,7 @@ so with $\eta = 0.1\mathclose{\text{,}}$ $x_k = 3(0.8)^k$ and $y_k = (0.4)^k\mat
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{cccc}
 \toprule
-$k$ & $x_k$ & $y_k$ & $f(x_k, y_k)$ \\
+$k$ & $x_k$ & $y_k$ & $f(x_k,\allowbreak y_k)$ \\
 \midrule
 $0$ & $3$ & $1$ & $12$ \\
 $1$ & $2.4$ & $0.4$ & $6.24$ \\
@@ -962,7 +962,7 @@ $6$ & $0.786432$ & $0.004096$ & $0.618526$ \\
 \end{adjustbox}
 \end{center}
 
-From $(3, 1)$ the points approach $(0, 0)$ exactly when both factors lie strictly between $-1$ and 1, as for the parabola of Section 8.7, once for each coordinate. $\abs{1 - 2\eta} < 1$ needs $0 < \eta < 1\mathclose{\text{,}}$ and $\abs{1 - 6\eta} < 1$ needs $0 < \eta < \tfrac13\mathclose{\text{;}}$ so gradient descent converges exactly when $0 < \eta < \tfrac13\mathclose{\text{.}}$ With $\eta = 0.3$ the factors are 0.4 and $-0.8\mathclose{\text{:}}$ $y_k$ changes sign at every step, and the points zigzag across the valley while closing in slowly (Figure 17.4, right).
+From $(3,\allowbreak 1)$ the points approach $(0,\allowbreak 0)$ exactly when both factors lie strictly between $-1$ and 1, as for the parabola of Section 8.7, once for each coordinate. $\abs{1 - 2\eta} < 1$ needs $0 < \eta < 1\mathclose{\text{,}}$ and $\abs{1 - 6\eta} < 1$ needs $0 < \eta < \tfrac13\mathclose{\text{;}}$ so gradient descent converges exactly when $0 < \eta < \tfrac13\mathclose{\text{.}}$ With $\eta = 0.3$ the factors are 0.4 and $-0.8\mathclose{\text{:}}$ $y_k$ changes sign at every step, and the points zigzag across the valley while closing in slowly (Figure 17.4, right).
 \end{examplebox}
 
 \begin{computebox}{Compute it: Gradient descent with NumPy}
@@ -1054,7 +1054,7 @@ The graph is evaluated in two passes.
 \end{enumerate}
 
 \[
-\bar v = \sum_{v\to c}\,\bar c\,\frac{\partial c}{\partial v},
+\fitmath{\bar v = \sum_{v\to c}\,\bar c\,\frac{\partial c}{\partial v},}
 \]
 
 where each $\partial c/\partial v$ is the local derivative on that arrow.
@@ -1064,18 +1064,18 @@ Why is this right? $L$ depends on $v$ only through the children of $v\mathclose{
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-17-5.pdf}
-\captionof{figure}{The computational graph of the loss $L(w, b) = (1 - w - b)^2 + (3 - 2w - b)^2$ of Example 17.16, at $w = b = 0\mathclose{\text{.}}$ Each arrow carries its local derivative. The forward pass gives the values (blue); the backward pass, from $\bar L = 1$ back to the inputs, gives the adjoints (orange), and $\bar w = -14$ and $\bar b = -8$ are the two partial derivatives of $L\mathclose{\text{.}}$}\label{m17:fig-17-5}
+\captionof{figure}{The computational graph of the loss $L(w,\allowbreak b) = (1 - w - b)^2 + (3 - 2w - b)^2$ of Example 17.16, at $w = b = 0\mathclose{\text{.}}$ Each arrow carries its local derivative. The forward pass gives the values (blue); the backward pass, from $\bar L = 1$ back to the inputs, gives the adjoints (orange), and $\bar w = -14$ and $\bar b = -8$ are the two partial derivatives of $L\mathclose{\text{.}}$}\label{m17:fig-17-5}
 \end{figurebox}
 
 \begin{examplebox}{Example 17.16\enspace\textperiodcentered\enspace A forward and a backward pass}
-A model predicts the value $wx + b$ from an input $x\mathclose{\text{,}}$ with two parameters $w$ and $b\mathclose{\text{.}}$ On the two data points $(x, t) = (1, 1)$ and $(2, 3)\mathclose{\text{,}}$ where $t$ is the true value, its errors (true value minus prediction) are $e_1 = 1 - w \cdot 1 - b$ and $e_2 = 3 - w \cdot 2 - b\mathclose{\text{,}}$ and its loss is $L = e_1^2 + e_2^2\mathclose{\text{.}}$ Starting from $w = b = 0\mathclose{\text{,}}$ find $\partial L/\partial w$ and $\partial L/\partial b$ by a forward and a backward pass (Figure 17.5), and take one step of gradient descent with $\eta = 0.05\mathclose{\text{.}}$
+A model predicts the value $wx + b$ from an input $x\mathclose{\text{,}}$ with two parameters $w$ and $b\mathclose{\text{.}}$ On the two data points $(x,\allowbreak t) = (1,\allowbreak 1)$ and $(2,\allowbreak 3)\mathclose{\text{,}}$ where $t$ is the true value, its errors (true value minus prediction) are $e_1 = 1 - w \cdot 1 - b$ and $e_2 = 3 - w \cdot 2 - b\mathclose{\text{,}}$ and its loss is $L = e_1^2 + e_2^2\mathclose{\text{.}}$ Starting from $w = b = 0\mathclose{\text{,}}$ find $\partial L/\partial w$ and $\partial L/\partial b$ by a forward and a backward pass (Figure 17.5), and take one step of gradient descent with $\eta = 0.05\mathclose{\text{.}}$
 
 \textbf{Forward pass.} $e_1 = 1\mathclose{\text{,}}$ $e_2 = 3$ and $L = 1 + 9 = 10\mathclose{\text{.}}$
 
 \textbf{Backward pass.} Start with $\bar L = 1\mathclose{\text{.}}$ The local derivatives of $L = e_1^2 + e_2^2$ are $2e_1$ and $2e_2\mathclose{\text{,}}$ so $\bar e_1 = \bar L \cdot 2e_1 = 2$ and $\bar e_2 = \bar L \cdot 2e_2 = 6\mathclose{\text{.}}$ The node $w$ has two children, $e_1$ and $e_2\mathclose{\text{,}}$ with local derivatives $-1$ and $-2\mathclose{\text{,}}$ the negatives of the inputs $x$ of the two points; $b$ has the same children, with local derivatives $-1$ and $-1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \bar w &= \bar e_1 \cdot (-1) + \bar e_2 \cdot (-2) = -2 - 12 = -14, \\ \bar b &= \bar e_1 \cdot (-1) + \bar e_2 \cdot (-1) = -2 - 6 = -8. \end{aligned}
+\fitmath{\begin{aligned} \bar w &= \bar e_1 \cdot (-1) + \bar e_2 \cdot (-2) = -2 - 12 = -14, \\ \bar b &= \bar e_1 \cdot (-1) + \bar e_2 \cdot (-1) = -2 - 6 = -8. \end{aligned}}
 \]
 
 \begin{center}
@@ -1093,9 +1093,9 @@ $L = e_1^2 + e_2^2$ & $10$ & $\bar L = 1$ \\
 \end{adjustbox}
 \end{center}
 
-So $\nabla L(0, 0) = \langle -14, -8\rangle\mathclose{\text{.}}$ Check by differentiating $L(w, b) = (1 - w - b)^2 + (3 - 2w - b)^2$ directly: $L_w = -2(1 - w - b) - 4(3 - 2w - b)$ and $L_b = -2(1 - w - b) - 2(3 - 2w - b)\mathclose{\text{,}}$ which are $-2 - 12 = -14$ and $-2 - 6 = -8$ at $(0, 0)\mathclose{\text{.}}$
+So $\nabla L(0,\allowbreak 0) = \langle -14,\allowbreak -8\rangle\mathclose{\text{.}}$ Check by differentiating $L(w,\allowbreak b) = (1 - w - b)^2 + (3 - 2w - b)^2$ directly: $L_w = -2(1 - w - b) - 4(3 - 2w - b)$ and $L_b = -2(1 - w - b) - 2(3 - 2w - b)\mathclose{\text{,}}$ which are $-2 - 12 = -14$ and $-2 - 6 = -8$ at $(0,\allowbreak 0)\mathclose{\text{.}}$
 
-One step of gradient descent gives $\langle w, b\rangle = \langle 0, 0\rangle - 0.05\,\langle -14, -8\rangle = \langle 0.7, 0.4\rangle\mathclose{\text{,}}$ where $e_1 = -0.1\mathclose{\text{,}}$ $e_2 = 1.2$ and $L = 0.01 + 1.44 = 1.45\mathclose{\text{,}}$ down from 10. Further steps approach $w = 2\mathclose{\text{,}}$ $b = -1\mathclose{\text{,}}$ the line $t = 2x - 1$ through both points, where $L = 0\mathclose{\text{;}}$ Module 18 finds such best-fitting lines directly, by least squares.
+One step of gradient descent gives $\langle w,\allowbreak b\rangle = \langle 0,\allowbreak 0\rangle - 0.05\,\langle -14,\allowbreak -8\rangle = \langle 0.7,\allowbreak 0.4\rangle\mathclose{\text{,}}$ where $e_1 = -0.1\mathclose{\text{,}}$ $e_2 = 1.2$ and $L = 0.01 + 1.44 = 1.45\mathclose{\text{,}}$ down from 10. Further steps approach $w = 2\mathclose{\text{,}}$ $b = -1\mathclose{\text{,}}$ the line $t = 2x - 1$ through both points, where $L = 0\mathclose{\text{;}}$ Module 18 finds such best-fitting lines directly, by least squares.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -1185,7 +1185,7 @@ print(sp.expand(Ls), '|', [sp.diff(Ls, v).subs({ws: 0, bs: 0}) for v in (ws, bs)
 2*b**2 + 6*b*w - 8*b + 5*w**2 - 14*w + 10 | [-14, -8]
 \end{codeoutput}
 
-SymPy expands the loss to $L = 5w^2 + 6wb + 2b^2 - 14w - 8b + 10\mathclose{\text{,}}$ with the terms in its own order, and its partial derivatives at $(0, 0)$ are those of the backward pass.
+SymPy expands the loss to $L = 5w^2 + 6wb + 2b^2 - 14w - 8b + 10\mathclose{\text{,}}$ with the terms in its own order, and its partial derivatives at $(0,\allowbreak 0)$ are those of the backward pass.
 
 Training is a loop of forward pass, backward pass and gradient descent step:
 
@@ -1220,23 +1220,23 @@ Neural networks use the same forward and backward organisation, with arrays of n
 \section{What you learned}\label{m17:summary}
 
 \begin{itemize}
-\item A function of two or three variables has a domain in the plane or in space. Surface plots show graphs $z = f(x, y)\mathclose{\text{;}}$ contour maps show level sets $f(x, y) = k\mathclose{\text{,}}$ usually curves, though some levels can be points or larger sets. With equally spaced levels, crowded contours indicate steep ground. In three variables, level sets $f(x, y, z) = k$ are often surfaces.
-\item $\lim_{(x,y)\to(a,b)} f(x, y) = L$ needs the values to approach $L$ along every path in the domain. Two paths with different limits prove that no limit exists; agreement along every line does not establish a limit; a squeeze $\abs{f - L} \le g \to 0$ proves that the limit exists.
+\item A function of two or three variables has a domain in the plane or in space. Surface plots show graphs $z = f(x,\allowbreak y)\mathclose{\text{;}}$ contour maps show level sets $f(x,\allowbreak y) = k\mathclose{\text{,}}$ usually curves, though some levels can be points or larger sets. With equally spaced levels, crowded contours indicate steep ground. In three variables, level sets $f(x,\allowbreak y,\allowbreak z) = k$ are often surfaces.
+\item $\lim_{(x,y)\to(a,b)} f(x,\allowbreak y) = L$ needs the values to approach $L$ along every path in the domain. Two paths with different limits prove that no limit exists; agreement along every line does not establish a limit; a squeeze $\abs{f - L} \le g \to 0$ proves that the limit exists.
 \item The partial derivatives $f_x = \partial f/\partial x$ and $f_y$ are found by holding the other variable fixed; they are the slopes of slices of the surface. Clairaut’s theorem gives $f_{xy} = f_{yx}$ when both mixed partial derivatives are continuous on a neighbourhood of the point.
-\item For a differentiable function, the tangent plane $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$ gives the linear approximation. Differentiability means that the error divided by the distance tends to 0; continuous partial derivatives guarantee it, partial derivatives alone do not. The total differential $dz = f_x\,dx + f_y\,dy$ estimates the change in $z$ and gives a first-order estimate of propagated measurement errors.
+\item For a differentiable function, the tangent plane $z = f(a,\allowbreak b) + f_x(a,\allowbreak b)(x - a) + f_y(a,\allowbreak b)(y - b)$ gives the linear approximation. Differentiability means that the error divided by the distance tends to 0; continuous partial derivatives guarantee it, partial derivatives alone do not. The total differential $dz = f_x\,dx + f_y\,dy$ estimates the change in $z$ and gives a first-order estimate of propagated measurement errors.
 \item For differentiable functions, the chain rule adds one product for each path in the tree diagram, as in $\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}\mathclose{\text{.}}$ With continuous partial derivatives near a point on $F = 0$ and $F_y \ne 0$ there, implicit differentiation gives $dy/dx = -F_x/F_y$ for the local graph.
-\item For differentiable $f$ and a unit vector $\vb{u}\mathclose{\text{,}}$ the gradient $\nabla f = \langle f_x, f_y\rangle$ gives $D_{\vb{u}} f = \nabla f\cdot\vb{u}\mathclose{\text{.}}$ A nonzero gradient points in the direction of steepest ascent, with rate $\norm{\nabla f}\mathclose{\text{;}}$ if it is zero, every directional derivative is zero. With continuous partial derivatives near the point and a nonzero gradient, the level set is locally a curve (in two variables) or a surface (in three), with that gradient as its normal.
+\item For differentiable $f$ and a unit vector $\vb{u}\mathclose{\text{,}}$ the gradient $\nabla f = \langle f_x,\allowbreak f_y\rangle$ gives $D_{\vb{u}} f = \nabla f\cdot\vb{u}\mathclose{\text{.}}$ A nonzero gradient points in the direction of steepest ascent, with rate $\norm{\nabla f}\mathclose{\text{;}}$ if it is zero, every directional derivative is zero. With continuous partial derivatives near the point and a nonzero gradient, the level set is locally a curve (in two variables) or a surface (in three), with that gradient as its normal.
 \item Gradient descent $\vb{x}_{k+1} = \vb{x}_k - \eta\nabla f(\vb{x}_k)$ lowers a differentiable function when the gradient is nonzero and the positive step size is sufficiently small. Larger steps can zigzag or diverge. Backpropagation finds every input partial derivative of a loss in one backward pass over a differentiable computational graph, adding over the children of each node: the chain rule, organised for many inputs.
 \end{itemize}
 
 \section{Exercises}\label{m17:exercises}
 
 \begin{exercisebox}{Exercise 17.1\enspace\textperiodcentered\enspace Domain, range and level curves\hfill \stars{1}}\label{m17:ex-17-1}
-Let $f(x, y) = \sqrt{16 - x^2 - 4y^2}\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = \sqrt{16 - x^2 - 4y^2}\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Find and describe the domain and the range of $f\mathclose{\text{.}}$
-\item (b) Describe the level sets $f(x, y) = k$ for $k = 0, 1, 2, 3, 4\mathclose{\text{.}}$ Where are the curves closest together, and what does that say about the surface?
+\item (b) Describe the level sets $f(x,\allowbreak y) = k$ for $k = 0,\allowbreak 1,\allowbreak 2,\allowbreak 3,\allowbreak 4\mathclose{\text{.}}$ Where are the curves closest together, and what does that say about the surface?
 \end{itemize}
 
 \solref{sol-m17:ex-17-1}
@@ -1246,9 +1246,9 @@ Let $f(x, y) = \sqrt{16 - x^2 - 4y^2}\mathclose{\text{.}}$
 Find all the first partial derivatives:
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) $f(x, y) = x^4y - 3x^2y^3 + 7\mathclose{\text{,}}$ and their values at $(1, -1)$
-\item (b) $g(x, y) = \ln(x^2 + y^2)$
-\item (c) $h(x, y, z) = \dfrac{xy^2}{z}$
+\item (a) $f(x,\allowbreak y) = x^4y - 3x^2y^3 + 7\mathclose{\text{,}}$ and their values at $(1,\allowbreak -1)$
+\item (b) $g(x,\allowbreak y) = \ln(x^2 + y^2)$
+\item (c) $h(x,\allowbreak y,\allowbreak z) = \dfrac{xy^2}{z}$
 \end{itemize}
 
 \solref{sol-m17:ex-17-2}
@@ -1264,12 +1264,12 @@ Find all the first partial derivatives:
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 17.4\enspace\textperiodcentered\enspace A gradient and its directions\hfill \stars{1}}\label{m17:ex-17-4}
-Let $f(x, y) = x^2y - y^3\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = x^2y - y^3\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Find $\nabla f(2, 1)\mathclose{\text{.}}$
-\item (b) Find the directional derivative of $f$ at $(2, 1)$ in the direction of $\langle 1, -1\rangle\mathclose{\text{.}}$
-\item (c) In which direction does $f$ increase fastest at $(2, 1)\mathclose{\text{,}}$ and at what rate? In which directions is the rate of change 0?
+\item (a) Find $\nabla f(2,\allowbreak 1)\mathclose{\text{.}}$
+\item (b) Find the directional derivative of $f$ at $(2,\allowbreak 1)$ in the direction of $\langle 1,\allowbreak -1\rangle\mathclose{\text{.}}$
+\item (c) In which direction does $f$ increase fastest at $(2,\allowbreak 1)\mathclose{\text{,}}$ and at what rate? In which directions is the rate of change 0?
 \end{itemize}
 
 \solref{sol-m17:ex-17-4}
@@ -1282,11 +1282,11 @@ Show that $\lim_{(x, y)\to(0, 0)} \dfrac{x^3 + y^3}{x^2 + y^2} = 0\mathclose{\te
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 17.6\enspace\textperiodcentered\enspace A tangent plane and an estimate\hfill \stars{2}}\label{m17:ex-17-6}
-Let $f(x, y) = xe^{xy}\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = xe^{xy}\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Find the tangent plane to the surface $z = f(x, y)$ at $(1, 0, 1)\mathclose{\text{.}}$
-\item (b) Use the linear approximation to estimate $f(1.1, -0.1)\mathclose{\text{,}}$ and compare with the value from a calculator.
+\item (a) Find the tangent plane to the surface $z = f(x,\allowbreak y)$ at $(1,\allowbreak 0,\allowbreak 1)\mathclose{\text{.}}$
+\item (b) Use the linear approximation to estimate $f(1.1,\allowbreak -0.1)\mathclose{\text{,}}$ and compare with the value from a calculator.
 \end{itemize}
 
 \solref{sol-m17:ex-17-6}
@@ -1305,11 +1305,11 @@ Let $w = x^2 + yz\mathclose{\text{,}}$ where $x = t^2\mathclose{\text{,}}$ $y = 
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 17.8\enspace\textperiodcentered\enspace A level surface\hfill \stars{2}}\label{m17:ex-17-8}
-The point $(1, 2, 3)$ lies on the surface $xyz = 6\mathclose{\text{.}}$
+The point $(1,\allowbreak 2,\allowbreak 3)$ lies on the surface $xyz = 6\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Find the tangent plane to the surface there.
-\item (b) Near $(1, 2, 3)$ the surface is the graph of a function $z(x, y)\mathclose{\text{.}}$ Find $\partial z/\partial x$ and $\partial z/\partial y$ at $(1, 2)$ by implicit differentiation.
+\item (b) Near $(1,\allowbreak 2,\allowbreak 3)$ the surface is the graph of a function $z(x,\allowbreak y)\mathclose{\text{.}}$ Find $\partial z/\partial x$ and $\partial z/\partial y$ at $(1,\allowbreak 2)$ by implicit differentiation.
 \item (c) Check (b) in two ways: with the tangent plane of (a), and by solving for $z\mathclose{\text{.}}$
 \end{itemize}
 
@@ -1317,17 +1317,17 @@ The point $(1, 2, 3)$ lies on the surface $xyz = 6\mathclose{\text{.}}$
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 17.9\enspace\textperiodcentered\enspace Laplace’s equation\hfill \stars{2}}\label{m17:ex-17-9}
-Show that $u(x, y) = \ln(x^2 + y^2)$ satisfies Laplace’s equation $u_{xx} + u_{yy} = 0$ for $(x, y) \ne (0, 0)\mathclose{\text{,}}$ and check that $u_{xy} = u_{yx}\mathclose{\text{.}}$
+Show that $u(x,\allowbreak y) = \ln(x^2 + y^2)$ satisfies Laplace’s equation $u_{xx} + u_{yy} = 0$ for $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{,}}$ and check that $u_{xy} = u_{yx}\mathclose{\text{.}}$
 
 \solref{sol-m17:ex-17-9}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 17.10\enspace\textperiodcentered\enspace When Clairaut’s theorem does not apply\hfill \stars{3}}\label{m17:ex-17-10}
-Let $f(x, y) = \dfrac{xy(x^2 - y^2)}{x^2 + y^2}$ for $(x, y) \ne (0, 0)\mathclose{\text{,}}$ and $f(0, 0) = 0\mathclose{\text{.}}$
+Let $f(x,\allowbreak y) = \dfrac{xy(x^2 - y^2)}{x^2 + y^2}$ for $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{,}}$ and $f(0,\allowbreak 0) = 0\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Show that $f_x(0, y) = -y$ for every $y\mathclose{\text{,}}$ and that $f_y(x, 0) = x$ for every $x\mathclose{\text{.}}$
-\item (b) Deduce that $f_{xy}(0, 0) = -1$ and $f_{yx}(0, 0) = 1\mathclose{\text{.}}$
+\item (a) Show that $f_x(0,\allowbreak y) = -y$ for every $y\mathclose{\text{,}}$ and that $f_y(x,\allowbreak 0) = x$ for every $x\mathclose{\text{.}}$
+\item (b) Deduce that $f_{xy}(0,\allowbreak 0) = -1$ and $f_{yx}(0,\allowbreak 0) = 1\mathclose{\text{.}}$
 \item (c) Which hypothesis of Clairaut’s theorem fails?
 \end{itemize}
 
@@ -1350,14 +1350,14 @@ A recurrent network applies the same step twice, with the same parameters $w$ an
 \section{Check yourself}\label{m17:quiz}
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=6pt]
-\item The level sets of $f(x, y) = x^2 + 4y^2\mathclose{\text{,}}$ for values in its range, are
+\item The level sets of $f(x,\allowbreak y) = x^2 + 4y^2\mathclose{\text{,}}$ for values in its range, are
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item circles centred at the origin
 \item parabolas
-\item ellipses centred at the origin, and the single point $(0, 0)$
+\item ellipses centred at the origin, and the single point $(0,\allowbreak 0)$
 \item straight lines through the origin
 \end{enumerate}
-\item For $f(x, y) = x^2y^3\mathclose{\text{,}}$ $f_x$ is
+\item For $f(x,\allowbreak y) = x^2y^3\mathclose{\text{,}}$ $f_x$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $2xy^3$
 \item $3x^2y^2$
@@ -1371,33 +1371,33 @@ A recurrent network applies the same step twice, with the same parameters $w$ an
 \item $0$
 \item $2$
 \end{enumerate}
-\item The tangent plane to $z = x^2 + y^2$ at $(1, 2, 5)$ is
+\item The tangent plane to $z = x^2 + y^2$ at $(1,\allowbreak 2,\allowbreak 5)$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $z = 2x + 4y$
 \item $z = 5 + 2x + 4y$
 \item $z = 5 + 2x(x - 1) + 2y(y - 2)$
 \item $z = 5 + 2(x - 1) + 4(y - 2)$
 \end{enumerate}
-\item $f$ is differentiable at a point where $\nabla f = \langle 3, -4\rangle\mathclose{\text{.}}$ Which statement is true?
+\item $f$ is differentiable at a point where $\nabla f = \langle 3,\allowbreak -4\rangle\mathclose{\text{.}}$ Which statement is true?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item The largest directional derivative there is 7.
-\item $f$ increases fastest in the direction $\langle -3, 4\rangle/5\mathclose{\text{.}}$
-\item The largest directional derivative there is 5, in the direction $\langle 3, -4\rangle/5\mathclose{\text{.}}$
-\item $D_{\vb{u}} f = 0$ for $\vb{u} = \langle 3, -4\rangle/5\mathclose{\text{.}}$
+\item $f$ increases fastest in the direction $\langle -3,\allowbreak 4\rangle/5\mathclose{\text{.}}$
+\item The largest directional derivative there is 5, in the direction $\langle 3,\allowbreak -4\rangle/5\mathclose{\text{.}}$
+\item $D_{\vb{u}} f = 0$ for $\vb{u} = \langle 3,\allowbreak -4\rangle/5\mathclose{\text{.}}$
 \end{enumerate}
-\item Clairaut’s theorem says that $f_{xy}(a, b) = f_{yx}(a, b)$ if
+\item Clairaut’s theorem says that $f_{xy}(a,\allowbreak b) = f_{yx}(a,\allowbreak b)$ if
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $f_{xy}$ and $f_{yx}$ are continuous on an open disc centred at $(a, b)$
-\item $f_x$ and $f_y$ exist at $(a, b)$
-\item $f$ is continuous at $(a, b)$
+\item $f_{xy}$ and $f_{yx}$ are continuous on an open disc centred at $(a,\allowbreak b)$
+\item $f_x$ and $f_y$ exist at $(a,\allowbreak b)$
+\item $f$ is continuous at $(a,\allowbreak b)$
 \item nothing more: it holds for every function
 \end{enumerate}
-\item One step of gradient descent on $f(x, y) = x^2 + y^2$ from $(1, 2)$ with $\eta = 0.25$ leads to
+\item One step of gradient descent on $f(x,\allowbreak y) = x^2 + y^2$ from $(1,\allowbreak 2)$ with $\eta = 0.25$ leads to
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $(1.5, 3)$
-\item $(0.5, 1)$
-\item $(0.75, 1.75)$
-\item $(0, 0)$
+\item $(1.5,\allowbreak 3)$
+\item $(0.5,\allowbreak 1)$
+\item $(0.75,\allowbreak 1.75)$
+\item $(0,\allowbreak 0)$
 \end{enumerate}
 \item In a backward pass, a node $v$ whose value is used by two later nodes $c_1$ and $c_2$ gets the adjoint
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
@@ -1415,15 +1415,15 @@ A recurrent network applies the same step twice, with the same parameters $w$ an
 
 \solutionhead{Exercise 17.1\enspace\textperiodcentered\enspace Domain, range and level curves}\hfill\hyperref[m17:ex-17-1]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-1}
 
-\textbf{(a)} The square root needs $16 - x^2 - 4y^2 \ge 0\mathclose{\text{,}}$ that is, $x^2 + 4y^2 \le 16\mathclose{\text{,}}$ or $\dfrac{x^2}{16} + \dfrac{y^2}{4} \le 1\mathclose{\text{:}}$ the ellipse with semi-axes 4 along the \mbox{$x$-axis} and 2 along the \mbox{$y$-axis}, together with its inside. On the domain, $16 - x^2 - 4y^2$ lies between 0 and 16, so $f$ takes values in $[0, 4]\mathclose{\text{;}}$ along the \mbox{$x$-axis}, $f(x, 0) = \sqrt{16 - x^2}$ takes every value from 0 to 4 as $x$ goes from 4 down to 0. The range is $[0, 4]\mathclose{\text{.}}$
+\textbf{(a)} The square root needs $16 - x^2 - 4y^2 \ge 0\mathclose{\text{,}}$ that is, $x^2 + 4y^2 \le 16\mathclose{\text{,}}$ or $\dfrac{x^2}{16} + \dfrac{y^2}{4} \le 1\mathclose{\text{:}}$ the ellipse with semi-axes 4 along the \mbox{$x$-axis} and 2 along the \mbox{$y$-axis}, together with its inside. On the domain, $16 - x^2 - 4y^2$ lies between 0 and 16, so $f$ takes values in $[0,\allowbreak 4]\mathclose{\text{;}}$ along the \mbox{$x$-axis}, $f(x,\allowbreak 0) = \sqrt{16 - x^2}$ takes every value from 0 to 4 as $x$ goes from 4 down to 0. The range is $[0,\allowbreak 4]\mathclose{\text{.}}$
 
-\textbf{(b)} For $0 \le k \le 4\mathclose{\text{,}}$ $f(x, y) = k$ means $x^2 + 4y^2 = 16 - k^2$ (square both sides, which are non-negative). For $k < 4$ this is an ellipse centred at the origin with semi-axes $\sqrt{16 - k^2}$ and $\tfrac12\sqrt{16 - k^2}\mathclose{\text{,}}$ always of the same shape. For $k = 0$ it is the edge of the domain. It crosses the positive \mbox{$x$-axis} at 4, $\sqrt{15} \approx 3.87\mathclose{\text{,}}$ $\sqrt{12} \approx 3.46$ and $\sqrt7 \approx 2.65$ for $k = 0, 1, 2, 3\mathclose{\text{;}}$ for $k = 4$ the level set is the single point $(0, 0)\mathclose{\text{,}}$ the top. The gaps grow, from about 0.13 to 0.41, 0.82 and 2.65: the level curves are closest together near the edge, where the surface, the top half of an ellipsoid, is steepest.
+\textbf{(b)} For $0 \le k \le 4\mathclose{\text{,}}$ $f(x,\allowbreak y) = k$ means $x^2 + 4y^2 = 16 - k^2$ (square both sides, which are non-negative). For $k < 4$ this is an ellipse centred at the origin with semi-axes $\sqrt{16 - k^2}$ and $\tfrac12\sqrt{16 - k^2}\mathclose{\text{,}}$ always of the same shape. For $k = 0$ it is the edge of the domain. It crosses the positive \mbox{$x$-axis} at 4, $\sqrt{15} \approx 3.87\mathclose{\text{,}}$ $\sqrt{12} \approx 3.46$ and $\sqrt7 \approx 2.65$ for $k = 0,\allowbreak 1,\allowbreak 2,\allowbreak 3\mathclose{\text{;}}$ for $k = 4$ the level set is the single point $(0,\allowbreak 0)\mathclose{\text{,}}$ the top. The gaps grow, from about 0.13 to 0.41, 0.82 and 2.65: the level curves are closest together near the edge, where the surface, the top half of an ellipsoid, is steepest.
 
 \solutionhead{Exercise 17.2\enspace\textperiodcentered\enspace Partial derivatives}\hfill\hyperref[m17:ex-17-2]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-2}
 
-\textbf{(a)} Holding $y$ fixed, $f_x = 4x^3y - 6xy^3\mathclose{\text{;}}$ holding $x$ fixed, $f_y = x^4 - 9x^2y^2\mathclose{\text{.}}$ At $(1, -1)\mathclose{\text{:}}$ $f_x = -4 + 6 = 2$ and $f_y = 1 - 9 = -8\mathclose{\text{.}}$
+\textbf{(a)} Holding $y$ fixed, $f_x = 4x^3y - 6xy^3\mathclose{\text{;}}$ holding $x$ fixed, $f_y = x^4 - 9x^2y^2\mathclose{\text{.}}$ At $(1,\allowbreak -1)\mathclose{\text{:}}$ $f_x = -4 + 6 = 2$ and $f_y = 1 - 9 = -8\mathclose{\text{.}}$
 
-\textbf{(b)} By the chain rule, with the inner function $x^2 + y^2$ and the derivative $1/u$ of $\ln u\mathclose{\text{:}}$ $g_x = \dfrac{2x}{x^2 + y^2}$ and $g_y = \dfrac{2y}{x^2 + y^2}\mathclose{\text{,}}$ for $(x, y) \ne (0, 0)\mathclose{\text{.}}$
+\textbf{(b)} By the chain rule, with the inner function $x^2 + y^2$ and the derivative $1/u$ of $\ln u\mathclose{\text{:}}$ $g_x = \dfrac{2x}{x^2 + y^2}$ and $g_y = \dfrac{2y}{x^2 + y^2}\mathclose{\text{,}}$ for $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{.}}$
 
 \textbf{(c)} For $z \ne 0\mathclose{\text{:}}$ $h_x = \dfrac{y^2}{z}$ and $h_y = \dfrac{2xy}{z}\mathclose{\text{,}}$ since $\dfrac{1}{z}$ is a constant factor when $z$ is held fixed; and $h_z = -\dfrac{xy^2}{z^2}\mathclose{\text{,}}$ the constant $xy^2$ times the derivative of $\dfrac1z\mathclose{\text{.}}$ The quotient rule would give the same answers with more work.
 
@@ -1434,47 +1434,47 @@ A recurrent network applies the same step twice, with the same parameters $w$ an
 \textbf{(b)} Direct substitution gives $\tfrac00\mathclose{\text{.}}$ The function depends on $x$ and $y$ only through $s = x^2 + y^2\mathclose{\text{,}}$ so rationalise as in \hyperref[m02:rationalise]{Section 2.5}: for $s > 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{s}{\sqrt{s + 1} - 1} &= \frac{s\big(\sqrt{s + 1} + 1\big)}{(s + 1) - 1} \\ &= \sqrt{s + 1} + 1. \end{aligned}
+\fitmath{\begin{aligned} \frac{s}{\sqrt{s + 1} - 1} &= \frac{s\big(\sqrt{s + 1} + 1\big)}{(s + 1) - 1} \\ &= \sqrt{s + 1} + 1. \end{aligned}}
 \]
 
-As $(x, y) \to (0, 0)\mathclose{\text{,}}$ $s \to 0\mathclose{\text{,}}$ and $\sqrt{x^2 + y^2 + 1} + 1$ is continuous with the value 2 at the origin. The limit is 2.
+As $(x,\allowbreak y) \to (0,\allowbreak 0)\mathclose{\text{,}}$ $s \to 0\mathclose{\text{,}}$ and $\sqrt{x^2 + y^2 + 1} + 1$ is continuous with the value 2 at the origin. The limit is 2.
 
 \solutionhead{Exercise 17.4\enspace\textperiodcentered\enspace A gradient and its directions}\hfill\hyperref[m17:ex-17-4]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-4}
 
-\textbf{(a)} $f_x = 2xy$ and $f_y = x^2 - 3y^2\mathclose{\text{,}}$ so $\nabla f(2, 1) = \langle 4, 4 - 3\rangle = \langle 4, 1\rangle\mathclose{\text{.}}$
+\textbf{(a)} $f_x = 2xy$ and $f_y = x^2 - 3y^2\mathclose{\text{,}}$ so $\nabla f(2,\allowbreak 1) = \langle 4,\allowbreak 4 - 3\rangle = \langle 4,\allowbreak 1\rangle\mathclose{\text{.}}$
 
-\textbf{(b)} $\langle 1, -1\rangle$ has length $\sqrt2\mathclose{\text{,}}$ so $\vb{u} = \langle 1, -1\rangle/\sqrt2\mathclose{\text{,}}$ and by Theorem 17.9
+\textbf{(b)} $\langle 1,\allowbreak -1\rangle$ has length $\sqrt2\mathclose{\text{,}}$ so $\vb{u} = \langle 1,\allowbreak -1\rangle/\sqrt2\mathclose{\text{,}}$ and by Theorem 17.9
 
 \[
-D_{\vb{u}} f(2, 1) = \frac{4 \cdot 1 + 1 \cdot (-1)}{\sqrt2} = \frac{3}{\sqrt2} \approx 2.121.
+\fitmath{D_{\vb{u}} f(2, 1) = \frac{4 \cdot 1 + 1 \cdot (-1)}{\sqrt2} = \frac{3}{\sqrt2} \approx 2.121.}
 \]
 
-Using $\langle 1, -1\rangle$ itself would give 3, which is wrong: it is not a unit vector.
+Using $\langle 1,\allowbreak -1\rangle$ itself would give 3, which is wrong: it is not a unit vector.
 
-\textbf{(c)} Fastest in the direction of $\nabla f(2, 1)\mathclose{\text{,}}$ that is, $\vb{u} = \langle 4, 1\rangle/\sqrt{17}\mathclose{\text{,}}$ at the rate $\norm{\langle 4, 1\rangle} = \sqrt{17} \approx 4.123$ (Theorem 17.10). The rate is 0 in the two directions perpendicular to the gradient, $\pm\langle 1, -4\rangle/\sqrt{17}\mathclose{\text{,}}$ tangent to the level curve through $(2, 1)\mathclose{\text{:}}$ indeed $\langle 4, 1\rangle\cdot\langle 1, -4\rangle = 4 - 4 = 0\mathclose{\text{.}}$
+\textbf{(c)} Fastest in the direction of $\nabla f(2,\allowbreak 1)\mathclose{\text{,}}$ that is, $\vb{u} = \langle 4,\allowbreak 1\rangle/\sqrt{17}\mathclose{\text{,}}$ at the rate $\norm{\langle 4, 1\rangle} = \sqrt{17} \approx 4.123$ (Theorem 17.10). The rate is 0 in the two directions perpendicular to the gradient, $\pm\langle 1,\allowbreak -4\rangle/\sqrt{17}\mathclose{\text{,}}$ tangent to the level curve through $(2,\allowbreak 1)\mathclose{\text{:}}$ indeed $\langle 4,\allowbreak 1\rangle\cdot\langle 1,\allowbreak -4\rangle = 4 - 4 = 0\mathclose{\text{.}}$
 
 \solutionhead{Exercise 17.5\enspace\textperiodcentered\enspace A limit by squeezing}\hfill\hyperref[m17:ex-17-5]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-5}
 
-Let $(x, y) \ne (0, 0)\mathclose{\text{,}}$ and let $\rho = \sqrt{x^2 + y^2}$ be its distance from the origin. Since $\abs{x} \le \rho\mathclose{\text{,}}$ $\abs{x^3} = \abs{x}\,x^2 \le \rho\,x^2\mathclose{\text{;}}$ in the same way $\abs{y^3} \le \rho\,y^2\mathclose{\text{.}}$ So
+Let $(x,\allowbreak y) \ne (0,\allowbreak 0)\mathclose{\text{,}}$ and let $\rho = \sqrt{x^2 + y^2}$ be its distance from the origin. Since $\abs{x} \le \rho\mathclose{\text{,}}$ $\abs{x^3} = \abs{x}\,x^2 \le \rho\,x^2\mathclose{\text{;}}$ in the same way $\abs{y^3} \le \rho\,y^2\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} \abs{\frac{x^3 + y^3}{x^2 + y^2}} &\le \frac{\abs{x^3} + \abs{y^3}}{x^2 + y^2} \\ &\le \frac{\rho\,(x^2 + y^2)}{x^2 + y^2} = \rho. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{x^3 + y^3}{x^2 + y^2}} &\le \frac{\abs{x^3} + \abs{y^3}}{x^2 + y^2} \\ &\le \frac{\rho\,(x^2 + y^2)}{x^2 + y^2} = \rho. \end{aligned}}
 \]
 
-As $(x, y) \to (0, 0)\mathclose{\text{,}}$ $\rho \to 0\mathclose{\text{,}}$ so by the squeeze theorem (Theorem 17.2, with $g = \rho$ and $L = 0\mathclose{\text{)}}$ the limit is 0. Checking paths would only have suggested the answer: along $y = mx$ the function is $\dfrac{(1 + m^3)x}{1 + m^2}\mathclose{\text{,}}$ which tends to 0, but the pitfall after Example 17.3 shows that lines alone prove nothing.
+As $(x,\allowbreak y) \to (0,\allowbreak 0)\mathclose{\text{,}}$ $\rho \to 0\mathclose{\text{,}}$ so by the squeeze theorem (Theorem 17.2, with $g = \rho$ and $L = 0\mathclose{\text{)}}$ the limit is 0. Checking paths would only have suggested the answer: along $y = mx$ the function is $\dfrac{(1 + m^3)x}{1 + m^2}\mathclose{\text{,}}$ which tends to 0, but the pitfall after Example 17.3 shows that lines alone prove nothing.
 
 \solutionhead{Exercise 17.6\enspace\textperiodcentered\enspace A tangent plane and an estimate}\hfill\hyperref[m17:ex-17-6]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-6}
 
-\textbf{(a)} By the product and chain rules, $f_x = e^{xy} + xye^{xy} = (1 + xy)e^{xy}$ and $f_y = x \cdot xe^{xy} = x^2e^{xy}\mathclose{\text{,}}$ both continuous everywhere. At $(1, 0)\mathclose{\text{:}}$ $f(1, 0) = 1\mathclose{\text{,}}$ $f_x(1, 0) = 1$ and $f_y(1, 0) = 1\mathclose{\text{.}}$ The tangent plane is $z = 1 + (x - 1) + (y - 0)\mathclose{\text{,}}$ that is, $z = x + y\mathclose{\text{.}}$
+\textbf{(a)} By the product and chain rules, $f_x = e^{xy} + xye^{xy} = (1 + xy)e^{xy}$ and $f_y = x \cdot xe^{xy} = x^2e^{xy}\mathclose{\text{,}}$ both continuous everywhere. At $(1,\allowbreak 0)\mathclose{\text{:}}$ $f(1,\allowbreak 0) = 1\mathclose{\text{,}}$ $f_x(1,\allowbreak 0) = 1$ and $f_y(1,\allowbreak 0) = 1\mathclose{\text{.}}$ The tangent plane is $z = 1 + (x - 1) + (y - 0)\mathclose{\text{,}}$ that is, $z = x + y\mathclose{\text{.}}$
 
-\textbf{(b)} $f(1.1, -0.1) \approx 1.1 + (-0.1) = 1\mathclose{\text{.}}$ A calculator gives $1.1e^{-0.11} \approx 0.98542\mathclose{\text{,}}$ so the signed error, exact value minus approximation, is $1.1e^{-0.11} - 1 \approx -0.015\mathclose{\text{:}}$ the estimate is too high. The distance from $(1, 0)$ is $\sqrt{0.1^2 + 0.1^2} \approx 0.14\mathclose{\text{.}}$ Distance alone does not say how accurate a linear approximation will be; here the comparison with the calculated value shows its accuracy.
+\textbf{(b)} $f(1.1,\allowbreak -0.1) \approx 1.1 + (-0.1) = 1\mathclose{\text{.}}$ A calculator gives $1.1e^{-0.11} \approx 0.98542\mathclose{\text{,}}$ so the signed error, exact value minus approximation, is $1.1e^{-0.11} - 1 \approx -0.015\mathclose{\text{:}}$ the estimate is too high. The distance from $(1,\allowbreak 0)$ is $\sqrt{0.1^2 + 0.1^2} \approx 0.14\mathclose{\text{.}}$ Distance alone does not say how accurate a linear approximation will be; here the comparison with the calculated value shows its accuracy.
 
 \solutionhead{Exercise 17.7\enspace\textperiodcentered\enspace A chain rule with three routes}\hfill\hyperref[m17:ex-17-7]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-7}
 
 \textbf{(a)} The tree has $w$ at the top, three branches down to $x\mathclose{\text{,}}$ $y$ and $z\mathclose{\text{,}}$ labelled $w_x = 2x\mathclose{\text{,}}$ $w_y = z$ and $w_z = y\mathclose{\text{,}}$ and from each of these a branch down to $t\mathclose{\text{,}}$ labelled $dx/dt = 2t\mathclose{\text{,}}$ $dy/dt = -\sin t$ and $dz/dt = \cos t\mathclose{\text{.}}$ Three paths give three products:
 
 \[
-\begin{aligned} \frac{dw}{dt} &= 2x\cdot 2t + z\cdot(-\sin t) + y\cos t \\ &= 4t^3 - \sin^2 t + \cos^2 t = 4t^3 + \cos 2t, \end{aligned}
+\fitmath{\begin{aligned} \frac{dw}{dt} &= 2x\cdot 2t + z\cdot(-\sin t) + y\cos t \\ &= 4t^3 - \sin^2 t + \cos^2 t = 4t^3 + \cos 2t, \end{aligned}}
 \]
 
 using $x = t^2\mathclose{\text{,}}$ $y = \cos t\mathclose{\text{,}}$ $z = \sin t$ and $\cos^2 t - \sin^2 t = \cos 2t$ (the addition formula of Module 1 with both angles $t\mathclose{\text{).}}$
@@ -1485,22 +1485,22 @@ using $x = t^2\mathclose{\text{,}}$ $y = \cos t\mathclose{\text{,}}$ $z = \sin t
 
 \solutionhead{Exercise 17.8\enspace\textperiodcentered\enspace A level surface}\hfill\hyperref[m17:ex-17-8]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-8}
 
-\textbf{(a)} With $F(x, y, z) = xyz\mathclose{\text{,}}$ $\nabla F = \langle yz, xz, xy\rangle\mathclose{\text{,}}$ so $\nabla F(1, 2, 3) = \langle 6, 3, 2\rangle\mathclose{\text{.}}$ The tangent plane is
+\textbf{(a)} With $F(x,\allowbreak y,\allowbreak z) = xyz\mathclose{\text{,}}$ $\nabla F = \langle yz,\allowbreak xz,\allowbreak xy\rangle\mathclose{\text{,}}$ so $\nabla F(1,\allowbreak 2,\allowbreak 3) = \langle 6,\allowbreak 3,\allowbreak 2\rangle\mathclose{\text{.}}$ The tangent plane is
 
 \[
-\begin{aligned} 6(x - 1) + 3(y - 2) + 2(z - 3) &= 0, \\ \text{that is,}\quad 6x + 3y + 2z &= 18. \end{aligned}
+\fitmath{\begin{aligned} 6(x - 1) + 3(y - 2) + 2(z - 3) &= 0, \\ \text{that is,}\quad 6x + 3y + 2z &= 18. \end{aligned}}
 \]
 
-\textbf{(b)} $F_z(1, 2, 3) = 2 \ne 0\mathclose{\text{,}}$ so $\dfrac{\partial z}{\partial x} = -\dfrac{F_x}{F_z} = -\dfrac62 = -3$ and $\dfrac{\partial z}{\partial y} = -\dfrac{F_y}{F_z} = -\dfrac32\mathclose{\text{.}}$
+\textbf{(b)} $F_z(1,\allowbreak 2,\allowbreak 3) = 2 \ne 0\mathclose{\text{,}}$ so $\dfrac{\partial z}{\partial x} = -\dfrac{F_x}{F_z} = -\dfrac62 = -3$ and $\dfrac{\partial z}{\partial y} = -\dfrac{F_y}{F_z} = -\dfrac32\mathclose{\text{.}}$
 
-\textbf{(c)} Solved for $z\mathclose{\text{,}}$ the tangent plane is $z = 9 - 3x - \tfrac32 y\mathclose{\text{,}}$ whose slopes are $-3$ and $-\tfrac32\mathclose{\text{.}}$ And $z = \dfrac{6}{xy}\mathclose{\text{,}}$ so at $(1, 2)\mathclose{\text{,}}$ $z_x = -\dfrac{6}{x^2y} = -\dfrac62 = -3$ and $z_y = -\dfrac{6}{xy^2} = -\dfrac64 = -\dfrac32\mathclose{\text{.}}$
+\textbf{(c)} Solved for $z\mathclose{\text{,}}$ the tangent plane is $z = 9 - 3x - \tfrac32 y\mathclose{\text{,}}$ whose slopes are $-3$ and $-\tfrac32\mathclose{\text{.}}$ And $z = \dfrac{6}{xy}\mathclose{\text{,}}$ so at $(1,\allowbreak 2)\mathclose{\text{,}}$ $z_x = -\dfrac{6}{x^2y} = -\dfrac62 = -3$ and $z_y = -\dfrac{6}{xy^2} = -\dfrac64 = -\dfrac32\mathclose{\text{.}}$
 
 \solutionhead{Exercise 17.9\enspace\textperiodcentered\enspace Laplace’s equation}\hfill\hyperref[m17:ex-17-9]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-9}
 
 From Exercise 17.2(b), $u_x = \dfrac{2x}{x^2 + y^2}$ and $u_y = \dfrac{2y}{x^2 + y^2}\mathclose{\text{.}}$ By the quotient rule, holding $y$ fixed,
 
 \[
-\begin{aligned} u_{xx} &= \frac{2(x^2 + y^2) - 2x\cdot 2x}{(x^2 + y^2)^2} \\ &= \frac{2(y^2 - x^2)}{(x^2 + y^2)^2}, \end{aligned}
+\fitmath{\begin{aligned} u_{xx} &= \frac{2(x^2 + y^2) - 2x\cdot 2x}{(x^2 + y^2)^2} \\ &= \frac{2(y^2 - x^2)}{(x^2 + y^2)^2}, \end{aligned}}
 \]
 
 and in the same way, holding $x$ fixed, $u_{yy} = \dfrac{2(x^2 - y^2)}{(x^2 + y^2)^2}\mathclose{\text{.}}$ The two cancel: $u_{xx} + u_{yy} = 0\mathclose{\text{.}}$
@@ -1508,33 +1508,33 @@ and in the same way, holding $x$ fixed, $u_{yy} = \dfrac{2(x^2 - y^2)}{(x^2 + y^
 For the mixed partial derivatives, the numerator $2x$ of $u_x$ is a constant when $x$ is held fixed, so
 
 \[
-u_{xy} = 2x\cdot\frac{-2y}{(x^2 + y^2)^2} = -\frac{4xy}{(x^2 + y^2)^2},
+\fitmath{u_{xy} = 2x\cdot\frac{-2y}{(x^2 + y^2)^2} = -\frac{4xy}{(x^2 + y^2)^2},}
 \]
 
 and in the same way $u_{yx} = 2y\cdot\dfrac{-2x}{(x^2 + y^2)^2} = -\dfrac{4xy}{(x^2 + y^2)^2}\mathclose{\text{.}}$ They are equal, as Clairaut’s theorem predicts: both are continuous away from the origin.
 
 \solutionhead{Exercise 17.10\enspace\textperiodcentered\enspace When Clairaut’s theorem does not apply}\hfill\hyperref[m17:ex-17-10]{\small\textit{back to the exercise}}\label{sol-m17:ex-17-10}
 
-\textbf{(a)} Fix $y \ne 0\mathclose{\text{.}}$ Since $f(0, y) = 0\mathclose{\text{,}}$ the definition gives
+\textbf{(a)} Fix $y \ne 0\mathclose{\text{.}}$ Since $f(0,\allowbreak y) = 0\mathclose{\text{,}}$ the definition gives
 
 \[
-\begin{aligned} f_x(0, y) &= \lim_{h\to0}\frac{f(h, y) - 0}{h} = \lim_{h\to0}\frac{y(h^2 - y^2)}{h^2 + y^2} \\ &= \frac{y(-y^2)}{y^2} = -y, \end{aligned}
+\fitmath{\begin{aligned} f_x(0, y) &= \lim_{h\to0}\frac{f(h, y) - 0}{h} = \lim_{h\to0}\frac{y(h^2 - y^2)}{h^2 + y^2} \\ &= \frac{y(-y^2)}{y^2} = -y, \end{aligned}}
 \]
 
-by direct substitution, since the denominator tends to $y^2 \ne 0\mathclose{\text{.}}$ For $y = 0\mathclose{\text{:}}$ $f(h, 0) = 0$ for every $h\mathclose{\text{,}}$ so $f_x(0, 0) = 0 = -0\mathclose{\text{.}}$ So $f_x(0, y) = -y$ for every $y\mathclose{\text{.}}$ In the same way, for $x \ne 0\mathclose{\text{,}}$ since $f(x, 0) = 0\mathclose{\text{,}}$
+by direct substitution, since the denominator tends to $y^2 \ne 0\mathclose{\text{.}}$ For $y = 0\mathclose{\text{:}}$ $f(h,\allowbreak 0) = 0$ for every $h\mathclose{\text{,}}$ so $f_x(0,\allowbreak 0) = 0 = -0\mathclose{\text{.}}$ So $f_x(0,\allowbreak y) = -y$ for every $y\mathclose{\text{.}}$ In the same way, for $x \ne 0\mathclose{\text{,}}$ since $f(x,\allowbreak 0) = 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} f_y(x, 0) &= \lim_{h\to0}\frac{f(x, h)}{h} \\ &= \lim_{h\to0}\frac{x(x^2 - h^2)}{x^2 + h^2} = x, \end{aligned}
+\fitmath{\begin{aligned} f_y(x, 0) &= \lim_{h\to0}\frac{f(x, h)}{h} \\ &= \lim_{h\to0}\frac{x(x^2 - h^2)}{x^2 + h^2} = x, \end{aligned}}
 \]
 
-and $f_y(0, 0) = 0$ because $f(0, h) = 0\mathclose{\text{.}}$ So $f_y(x, 0) = x$ for every $x\mathclose{\text{.}}$
+and $f_y(0,\allowbreak 0) = 0$ because $f(0,\allowbreak h) = 0\mathclose{\text{.}}$ So $f_y(x,\allowbreak 0) = x$ for every $x\mathclose{\text{.}}$
 
-\textbf{(b)} $f_{xy}(0, 0)$ is the derivative of $y \mapsto f_x(0, y) = -y$ at $y = 0\mathclose{\text{,}}$ which is $-1\mathclose{\text{.}}$ $f_{yx}(0, 0)$ is the derivative of $x \mapsto f_y(x, 0) = x$ at $x = 0\mathclose{\text{,}}$ which is $1\mathclose{\text{.}}$
+\textbf{(b)} $f_{xy}(0,\allowbreak 0)$ is the derivative of $y \mapsto f_x(0,\allowbreak y) = -y$ at $y = 0\mathclose{\text{,}}$ which is $-1\mathclose{\text{.}}$ $f_{yx}(0,\allowbreak 0)$ is the derivative of $x \mapsto f_y(x,\allowbreak 0) = x$ at $x = 0\mathclose{\text{,}}$ which is $1\mathclose{\text{.}}$
 
-\textbf{(c)} Clairaut’s theorem needs $f_{xy}$ and $f_{yx}$ to be continuous on a disc around the origin. They cannot both be, or the theorem would make them equal there. Indeed, for $(x, y) \ne (0, 0)$ the rules give
+\textbf{(c)} Clairaut’s theorem needs $f_{xy}$ and $f_{yx}$ to be continuous on a disc around the origin. They cannot both be, or the theorem would make them equal there. Indeed, for $(x,\allowbreak y) \ne (0,\allowbreak 0)$ the rules give
 
 \[
-f_{xy} = \frac{x^6 + 9x^4y^2 - 9x^2y^4 - y^6}{(x^2 + y^2)^3},
+\fitmath{f_{xy} = \frac{x^6 + 9x^4y^2 - 9x^2y^4 - y^6}{(x^2 + y^2)^3},}
 \]
 
 which is 1 on the \mbox{$x$-axis} and $-1$ on the \mbox{$y$-axis} away from the origin, so it has no limit there. The function itself is continuous: since $\abs{x^2 - y^2} \le x^2 + y^2\mathclose{\text{,}}$ it is squeezed by $\abs{f} \le \abs{xy} \to 0$ at the origin. It has both first partial derivatives everywhere; the continuity of the mixed partial derivatives is the hypothesis that fails.
@@ -1546,7 +1546,7 @@ which is 1 on the \mbox{$x$-axis} and $-1$ on the \mbox{$y$-axis} away from the 
 \textbf{(b)} Forward: $h_1 = 2 \cdot 1 + 1 = 3\mathclose{\text{,}}$ $h_2 = 2 \cdot 3 + 1 = 7$ and $L = (7 - 5)^2 = 4\mathclose{\text{.}}$ Backward: $\bar L = 1\mathclose{\text{;}}$ $\bar h_2 = \bar L \cdot 2(h_2 - t) = 4\mathclose{\text{;}}$ $\bar h_1 = \bar h_2 \cdot w = 8\mathclose{\text{.}}$ Each parameter adds the contributions of its two children:
 
 \[
-\begin{aligned} \bar w &= \bar h_2 \cdot h_1 + \bar h_1 \cdot x = 4 \cdot 3 + 8 \cdot 1 = 20, \\ \bar b &= \bar h_2 \cdot 1 + \bar h_1 \cdot 1 = 4 + 8 = 12. \end{aligned}
+\fitmath{\begin{aligned} \bar w &= \bar h_2 \cdot h_1 + \bar h_1 \cdot x = 4 \cdot 3 + 8 \cdot 1 = 20, \\ \bar b &= \bar h_2 \cdot 1 + \bar h_1 \cdot 1 = 4 + 8 = 12. \end{aligned}}
 \]
 
 So $\partial L/\partial w = 20$ and $\partial L/\partial b = 12\mathclose{\text{.}}$
@@ -1554,10 +1554,10 @@ So $\partial L/\partial w = 20$ and $\partial L/\partial b = 12\mathclose{\text{
 \textbf{(c)} $h_2 = w(wx + b) + b = w^2x + wb + b\mathclose{\text{,}}$ so $L = (w^2x + wb + b - t)^2\mathclose{\text{,}}$ and by the chain rule
 
 \[
-\begin{aligned} L_w &= 2(h_2 - t)(2wx + b) = 2 \cdot 2 \cdot 5 = 20, \\ L_b &= 2(h_2 - t)(w + 1) = 2 \cdot 2 \cdot 3 = 12. \end{aligned}
+\fitmath{\begin{aligned} L_w &= 2(h_2 - t)(2wx + b) = 2 \cdot 2 \cdot 5 = 20, \\ L_b &= 2(h_2 - t)(w + 1) = 2 \cdot 2 \cdot 3 = 12. \end{aligned}}
 \]
 
-\textbf{(d)} $\langle w, b\rangle = \langle 2, 1\rangle - 0.01\,\langle 20, 12\rangle = \langle 1.8, 0.88\rangle\mathclose{\text{.}}$ Then $h_1 = 1.8 + 0.88 = 2.68\mathclose{\text{,}}$ $h_2 = 1.8 \cdot 2.68 + 0.88 = 5.704\mathclose{\text{,}}$ and $L = 0.704^2 \approx 0.496\mathclose{\text{:}}$ the loss has dropped from 4.
+\textbf{(d)} $\langle w,\allowbreak b\rangle = \langle 2,\allowbreak 1\rangle - 0.01\,\langle 20,\allowbreak 12\rangle = \langle 1.8,\allowbreak 0.88\rangle\mathclose{\text{.}}$ Then $h_1 = 1.8 + 0.88 = 2.68\mathclose{\text{,}}$ $h_2 = 1.8 \cdot 2.68 + 0.88 = 5.704\mathclose{\text{,}}$ and $L = 0.704^2 \approx 0.496\mathclose{\text{:}}$ the loss has dropped from 4.
 
 \section*{Answers: Check yourself}\label{m17:answers}
 \addcontentsline{toc}{section}{Answers: Check yourself}
@@ -1566,9 +1566,9 @@ So $\partial L/\partial w = 20$ and $\partial L/\partial b = 12\mathclose{\text{
 \item \textbf{(C)} For $k > 0\mathclose{\text{,}}$ $x^2 + 4y^2 = k$ is an ellipse that reaches $\sqrt k$ along the \mbox{$x$-axis} but only $\sqrt k/2$ along the \mbox{$y$-axis}; for $k = 0$ it is the origin alone. They are not circles, because the two semi-axes differ. Both squared terms have positive coefficients, giving these ellipses rather than parabolas or lines.
 \item \textbf{(A)} Hold $y$ fixed: $y^3$ is a constant factor, and the derivative of $x^2$ is $2x\mathclose{\text{.}}$ $3x^2y^2$ is $f_y\mathclose{\text{;}}$ $2xy^3 + 3x^2y^2$ differentiates with respect to both variables at once; $6xy^2$ is the mixed partial derivative $f_{xy}\mathclose{\text{.}}$
 \item \textbf{(B)} $\dfrac{x \cdot 2x}{x^2 + 4x^2} = \dfrac{2x^2}{5x^2} = \dfrac25\mathclose{\text{.}}$ $\tfrac12$ is the value along $y = x\mathclose{\text{,}}$ and 0 the value along the axes; since different lines give different values, the function has no limit at the origin. 2 is the slope of the line, not a value of the function.
-\item \textbf{(D)} $f_x = 2x$ and $f_y = 2y$ are 2 and 4 at $(1, 2)\mathclose{\text{,}}$ so the plane is $z = f(1, 2) + 2(x - 1) + 4(y - 2)\mathclose{\text{.}}$ $z = 2x + 4y$ has the right slopes but the height 10 at $(1, 2)\mathclose{\text{,}}$ not 5; $z = 5 + 2x + 4y$ forgets to subtract $a$ and $b\mathclose{\text{;}}$ the third keeps $f_x = 2x$ and $f_y = 2y$ without evaluating them at the point, and is not a plane.
-\item \textbf{(C)} The largest rate is $\norm{\nabla f} = \sqrt{9 + 16} = 5\mathclose{\text{,}}$ in the direction of $\nabla f$ (Theorem 17.10). 7 adds the sizes of the components instead of taking the length; $\langle -3, 4\rangle/5$ is the direction of fastest decrease; and the rate is 0 in the directions $\pm\langle 4, 3\rangle/5\mathclose{\text{,}}$ perpendicular to $\nabla f\mathclose{\text{,}}$ not along it.
-\item \textbf{(A)} The hypothesis is the continuity of the mixed partial derivatives near the point. The existence of $f_x$ and $f_y\mathclose{\text{,}}$ and the continuity of $f\mathclose{\text{,}}$ are not enough: the function of Exercise 17.10 is continuous, has both first partial derivatives everywhere, and has $f_{xy}(0, 0) = -1$ but $f_{yx}(0, 0) = 1\mathclose{\text{.}}$
-\item \textbf{(B)} $\nabla f(1, 2) = \langle 2, 4\rangle\mathclose{\text{,}}$ so the new point is $(1, 2) - 0.25\,\langle 2, 4\rangle = (0.5, 1)\mathclose{\text{.}}$ $(1.5, 3)$ adds $\eta\nabla f$ and climbs uphill; $(0.75, 1.75)$ subtracts $\eta$ itself instead of $\eta\nabla f\mathclose{\text{;}}$ $(0, 0)\mathclose{\text{,}}$ the minimum, is where one step with $\eta = 0.5$ would land.
+\item \textbf{(D)} $f_x = 2x$ and $f_y = 2y$ are 2 and 4 at $(1,\allowbreak 2)\mathclose{\text{,}}$ so the plane is $z = f(1,\allowbreak 2) + 2(x - 1) + 4(y - 2)\mathclose{\text{.}}$ $z = 2x + 4y$ has the right slopes but the height 10 at $(1,\allowbreak 2)\mathclose{\text{,}}$ not 5; $z = 5 + 2x + 4y$ forgets to subtract $a$ and $b\mathclose{\text{;}}$ the third keeps $f_x = 2x$ and $f_y = 2y$ without evaluating them at the point, and is not a plane.
+\item \textbf{(C)} The largest rate is $\norm{\nabla f} = \sqrt{9 + 16} = 5\mathclose{\text{,}}$ in the direction of $\nabla f$ (Theorem 17.10). 7 adds the sizes of the components instead of taking the length; $\langle -3,\allowbreak 4\rangle/5$ is the direction of fastest decrease; and the rate is 0 in the directions $\pm\langle 4,\allowbreak 3\rangle/5\mathclose{\text{,}}$ perpendicular to $\nabla f\mathclose{\text{,}}$ not along it.
+\item \textbf{(A)} The hypothesis is the continuity of the mixed partial derivatives near the point. The existence of $f_x$ and $f_y\mathclose{\text{,}}$ and the continuity of $f\mathclose{\text{,}}$ are not enough: the function of Exercise 17.10 is continuous, has both first partial derivatives everywhere, and has $f_{xy}(0,\allowbreak 0) = -1$ but $f_{yx}(0,\allowbreak 0) = 1\mathclose{\text{.}}$
+\item \textbf{(B)} $\nabla f(1,\allowbreak 2) = \langle 2,\allowbreak 4\rangle\mathclose{\text{,}}$ so the new point is $(1,\allowbreak 2) - 0.25\,\langle 2,\allowbreak 4\rangle = (0.5,\allowbreak 1)\mathclose{\text{.}}$ $(1.5,\allowbreak 3)$ adds $\eta\nabla f$ and climbs uphill; $(0.75,\allowbreak 1.75)$ subtracts $\eta$ itself instead of $\eta\nabla f\mathclose{\text{;}}$ $(0,\allowbreak 0)\mathclose{\text{,}}$ the minimum, is where one step with $\eta = 0.5$ would land.
 \item \textbf{(D)} $L$ depends on $v$ through both $c_1$ and $c_2\mathclose{\text{,}}$ and the chain rule adds one term for each route, as in a tree diagram. Multiplying the two terms, taking the larger adjoint, or keeping only one term all lose part of the dependence.
 \end{enumerate}

@@ -22,12 +22,12 @@
 
 Many questions ask for a best value. What shape of can holds a given volume with the least metal? Which path does light take between two points? How many units should a factory make to keep the cost of each unit as low as possible? Which setting of a machine-learning model makes its error smallest? Each question asks for the largest or the smallest value of a function, and derivatives answer it. \hyperref[m04:polynomials]{Example 4.8} found the horizontal tangents of a graph by solving $f'(x) = 0\mathclose{\text{.}}$ This module shows why that finds the peaks and the valleys, and what the signs of $f'$ and $f''$ say about the whole shape of a graph.
 
-Figure 8.1 shows a function on the interval $[-1, 5.5]\mathclose{\text{.}}$ Its highest point is at the left end; its lowest point is at $x = 5\mathclose{\text{,}}$ where the tangent is horizontal. In between, the peak at $x = 2$ and the valley at $x = 0$ are the highest and lowest points near them, but not of the whole graph; there too the tangent is horizontal.
+Figure 8.1 shows a function on the interval $[-1,\allowbreak 5.5]\mathclose{\text{.}}$ Its highest point is at the left end; its lowest point is at $x = 5\mathclose{\text{,}}$ where the tangent is horizontal. In between, the peak at $x = 2$ and the valley at $x = 0$ are the highest and lowest points near them, but not of the whole graph; there too the tangent is horizontal.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-08-1.pdf}
-\captionof{figure}{The graph of $f(x) = \tfrac14x^4 - \tfrac73x^3 + 5x^2$ on $[-1, 5.5]\mathclose{\text{.}}$ The largest value is at the endpoint $x = -1\mathclose{\text{,}}$ the smallest at $x = 5\mathclose{\text{;}}$ the peak at $x = 2$ and the valley at $x = 0$ are only local. At the three points inside the interval the tangent (dashed) is horizontal; at the endpoints it need not be.}\label{m08:fig-08-1}
+\captionof{figure}{The graph of $f(x) = \tfrac14x^4 - \tfrac73x^3 + 5x^2$ on $[-1,\allowbreak 5.5]\mathclose{\text{.}}$ The largest value is at the endpoint $x = -1\mathclose{\text{,}}$ the smallest at $x = 5\mathclose{\text{;}}$ the peak at $x = 2$ and the valley at $x = 0$ are only local. At the three points inside the interval the tangent (dashed) is horizontal; at the endpoints it need not be.}\label{m08:fig-08-1}
 \end{figurebox}
 
 \begin{definitionbox}{Definition 8.1\enspace\textperiodcentered\enspace Absolute and local extrema}
@@ -43,7 +43,7 @@ Maximum and minimum values are \textbf{extreme values}, or \textbf{extrema} (sin
 
 Absolute extrema are also called \textbf{global}. The maximum value on an interval of Module 3 is the absolute maximum on that interval. “Local” means “compared with the points on both sides”, so in this series an endpoint of the domain is never a local extremum; some books allow it, so check the convention when you read elsewhere.
 
-Some examples. $x^2$ has the absolute minimum value 0, at 0, which is also a local minimum; it has no maximum value. $x^3$ has no extremum at all: every interval around a number $c$ contains points where $x^3$ is larger than $c^3$ and points where it is smaller. $\cos x$ has the absolute maximum value 1, at $x = 0, \pm2\pi, \pm4\pi, \dots\mathclose{\text{,}}$ and the absolute minimum value $-1\mathclose{\text{,}}$ at $x = \pm\pi, \pm3\pi, \dots\mathclose{\text{;}}$ these are local extrema too. In Figure 8.1, the absolute maximum value is $f(-1) = \tfrac{91}{12} \approx 7.58\mathclose{\text{,}}$ which is not a local maximum, since $-1$ is an endpoint; $f(5) = -\tfrac{125}{12} \approx -10.42$ is the absolute minimum and a local minimum; $f(2) = \tfrac{16}{3}$ is a local maximum and $f(0) = 0$ a local minimum.
+Some examples. $x^2$ has the absolute minimum value 0, at 0, which is also a local minimum; it has no maximum value. $x^3$ has no extremum at all: every interval around a number $c$ contains points where $x^3$ is larger than $c^3$ and points where it is smaller. $\cos x$ has the absolute maximum value 1, at $x = 0,\allowbreak \pm2\pi,\allowbreak \pm4\pi,\allowbreak \dots\mathclose{\text{,}}$ and the absolute minimum value $-1\mathclose{\text{,}}$ at $x = \pm\pi,\allowbreak \pm3\pi,\allowbreak \dots\mathclose{\text{;}}$ these are local extrema too. In Figure 8.1, the absolute maximum value is $f(-1) = \tfrac{91}{12} \approx 7.58\mathclose{\text{,}}$ which is not a local maximum, since $-1$ is an endpoint; $f(5) = -\tfrac{125}{12} \approx -10.42$ is the absolute minimum and a local minimum; $f(2) = \tfrac{16}{3}$ is a local maximum and $f(0) = 0$ a local minimum.
 
 Every local extremum in Figure 8.1 sits where the tangent is horizontal. That is no accident.
 
@@ -55,7 +55,7 @@ If $f$ has a local maximum or a local minimum at $c\mathclose{\text{,}}$ and $f'
 Suppose first that $f(c)$ is a local maximum value: $f(x) \le f(c)$ for every $x$ in an open interval around $c\mathclose{\text{.}}$ For every $h \ne 0$ small enough that $c + h$ lies in that interval, $f(c + h) - f(c) \le 0\mathclose{\text{,}}$ so the difference quotient
 
 \[
-\frac{f(c + h) - f(c)}{h}
+\fitmath{\frac{f(c + h) - f(c)}{h}}
 \]
 
 is $\le 0$ when $h > 0$ and $\ge 0$ when $h < 0\mathclose{\text{.}}$ As $h \to 0$ it tends to $f'(c)\mathclose{\text{.}}$ If $f'(c)$ were positive, then for all small enough $h$ the quotients would lie within $f'(c)/2$ of $f'(c)\mathclose{\text{,}}$ so they would be positive; but they are not, for $h > 0\mathclose{\text{.}}$ If $f'(c)$ were negative, the quotients with small $h < 0$ would be negative, which they are not either. So $f'(c) = 0\mathclose{\text{.}}$ If $f(c)$ is a local minimum value, $-f$ has a local maximum at $c\mathclose{\text{,}}$ and the first part gives $-f'(c) = 0\mathclose{\text{.}}$
@@ -67,7 +67,7 @@ Fermat’s theorem says only this: at a local extremum where $f'$ exists, $f' = 
 \begin{itemize}
 \item \textbf{A horizontal tangent without an extremum.} For $f(x) = x^3\mathclose{\text{,}}$ $f'(0) = 0\mathclose{\text{,}}$ but there is no extremum at 0, as above.
 \item \textbf{An extremum without a derivative.} $\abs{x}$ has its absolute minimum at 0, where it has no derivative (Module 4).
-\item \textbf{An extremum at an endpoint.} On $[0, 1]\mathclose{\text{,}}$ $f(x) = x$ has its absolute maximum at 1, where the slope is 1. An endpoint is not a local extremum, so the theorem does not apply there.
+\item \textbf{An extremum at an endpoint.} On $[0,\allowbreak 1]\mathclose{\text{,}}$ $f(x) = x$ has its absolute maximum at 1, where the slope is 1. An endpoint is not a local extremum, so the theorem does not apply there.
 \end{itemize}
 \end{pitfallbox}
 
@@ -85,7 +85,7 @@ Find the critical numbers of (a) $f(x) = 2x^3 - 3x^2 - 12x + 1$ and (b) $g(x) = 
 \textbf{(a)} $f$ is a polynomial, differentiable everywhere, so its critical numbers are the solutions of $f'(x) = 0\mathclose{\text{:}}$
 
 \[
-\begin{aligned} f'(x) &= 6x^2 - 6x - 12 \\ &= 6(x^2 - x - 2) = 6(x - 2)(x + 1). \end{aligned}
+\fitmath{\begin{aligned} f'(x) &= 6x^2 - 6x - 12 \\ &= 6(x^2 - x - 2) = 6(x - 2)(x + 1). \end{aligned}}
 \]
 
 The critical numbers are $-1$ and $2\mathclose{\text{.}}$
@@ -93,13 +93,13 @@ The critical numbers are $-1$ and $2\mathclose{\text{.}}$
 \textbf{(b)} Multiply out, $g(x) = x^{5/3} - 5x^{2/3}\mathclose{\text{,}}$ and use the power rule for real exponents (Module 6), which holds for powers of the real cube root at every $x \ne 0\mathclose{\text{:}}$
 
 \[
-\begin{aligned} g'(x) &= \tfrac53 x^{2/3} - \tfrac{10}{3}x^{-1/3} \\ &= \tfrac53 x^{-1/3}(x - 2) = \frac{5(x - 2)}{3\sqrt[3]{x}}, \quad x \ne 0. \end{aligned}
+\fitmath{\begin{aligned} g'(x) &= \tfrac53 x^{2/3} - \tfrac{10}{3}x^{-1/3} \\ &= \tfrac53 x^{-1/3}(x - 2) = \frac{5(x - 2)}{3\sqrt[3]{x}}, \quad x \ne 0. \end{aligned}}
 \]
 
 (To factor, write $x^{2/3} = x^{-1/3}\cdot x\mathclose{\text{.)}}$ So $g'(x) = 0$ at $x = 2\mathclose{\text{.}}$ At 0, $g$ is defined, $g(0) = 0\mathclose{\text{,}}$ but $g'(0)$ does not exist: the difference quotient
 
 \[
-\frac{g(h) - g(0)}{h} = \frac{h^{2/3}(h - 5)}{h} = \frac{h - 5}{\sqrt[3]{h}}
+\fitmath{\frac{g(h) - g(0)}{h} = \frac{h^{2/3}(h - 5)}{h} = \frac{h - 5}{\sqrt[3]{h}}}
 \]
 
 tends to $-\infty$ as $h \to 0^+$ and to $\infty$ as $h \to 0^-\mathclose{\text{:}}$ a cusp like that of $x^{2/3}$ in Module 4, but pointing upwards. The critical numbers of $g$ are 0 and 2.
@@ -107,21 +107,21 @@ tends to $-\infty$ as $h \to 0^+$ and to $\infty$ as $h \to 0^-\mathclose{\text{
 
 \subsection*{The closed interval method}\label{m08:closed-interval}
 
-The Extreme Value Theorem of Module 3 promised that a function continuous on a closed interval $[a, b]$ has an absolute maximum value and an absolute minimum value there. Fermat’s theorem says where to look for them.
+The Extreme Value Theorem of Module 3 promised that a function continuous on a closed interval $[a,\allowbreak b]$ has an absolute maximum value and an absolute minimum value there. Fermat’s theorem says where to look for them.
 
 \begin{theorembox}{Theorem 8.2\enspace\textperiodcentered\enspace The closed interval method}
-Let $f$ be continuous on a closed interval $[a, b]\mathclose{\text{.}}$ Then $f$ has an absolute maximum value and an absolute minimum value on $[a, b]\mathclose{\text{,}}$ and each of them is a value of $f$ at an endpoint, $a$ or $b\mathclose{\text{,}}$ or at a critical number of $f$ in $(a, b)\mathclose{\text{.}}$
+Let $f$ be continuous on a closed interval $[a,\allowbreak b]\mathclose{\text{.}}$ Then $f$ has an absolute maximum value and an absolute minimum value on $[a,\allowbreak b]\mathclose{\text{,}}$ and each of them is a value of $f$ at an endpoint, $a$ or $b\mathclose{\text{,}}$ or at a critical number of $f$ in $(a,\allowbreak b)\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-By the Extreme Value Theorem, $f$ takes its absolute maximum value on $[a, b]$ at some $c$ in $[a, b]\mathclose{\text{.}}$ If $c$ is $a$ or $b\mathclose{\text{,}}$ there is nothing more to prove. Otherwise $a < c < b\mathclose{\text{,}}$ and $f(c) \ge f(x)$ for every $x$ in the open interval $(a, b)\mathclose{\text{,}}$ which contains $c\mathclose{\text{,}}$ so $f(c)$ is a local maximum value. If $f'(c)$ does not exist, $c$ is a critical number; if it exists, it is 0 by Fermat’s theorem, and $c$ is a critical number again. The same argument works for the minimum.
+By the Extreme Value Theorem, $f$ takes its absolute maximum value on $[a,\allowbreak b]$ at some $c$ in $[a,\allowbreak b]\mathclose{\text{.}}$ If $c$ is $a$ or $b\mathclose{\text{,}}$ there is nothing more to prove. Otherwise $a < c < b\mathclose{\text{,}}$ and $f(c) \ge f(x)$ for every $x$ in the open interval $(a,\allowbreak b)\mathclose{\text{,}}$ which contains $c\mathclose{\text{,}}$ so $f(c)$ is a local maximum value. If $f'(c)$ does not exist, $c$ is a critical number; if it exists, it is 0 by Fermat’s theorem, and $c$ is a critical number again. The same argument works for the minimum.
 \end{proof}
 
 \begin{keyideabox}{Key idea}
-\textbf{The closed interval method.} To find the absolute maximum and minimum values of a continuous function $f$ on $[a, b]\mathclose{\text{:}}$
+\textbf{The closed interval method.} To find the absolute maximum and minimum values of a continuous function $f$ on $[a,\allowbreak b]\mathclose{\text{:}}$
 
 \begin{enumerate}
-\item Find the critical numbers of $f$ in $(a, b)\mathclose{\text{.}}$
+\item Find the critical numbers of $f$ in $(a,\allowbreak b)\mathclose{\text{.}}$
 \item Evaluate $f$ at each of them, and at $a$ and $b\mathclose{\text{.}}$
 \item The largest of these values is the absolute maximum value; the smallest is the absolute minimum value.
 \end{enumerate}
@@ -130,9 +130,9 @@ By the Extreme Value Theorem, $f$ takes its absolute maximum value on $[a, b]$ a
 No test of the critical numbers is needed: you compare a short list of numbers.
 
 \begin{examplebox}{Example 8.2\enspace\textperiodcentered\enspace The closed interval method}
-Find the absolute maximum and minimum values of (a) $f(x) = 2x^3 - 3x^2 - 12x + 1$ on $[-2, 3]$ and (b) $g(x) = x^{2/3}(x - 5)$ on $[-1, 4]\mathclose{\text{,}}$ the functions of Example 8.1.
+Find the absolute maximum and minimum values of (a) $f(x) = 2x^3 - 3x^2 - 12x + 1$ on $[-2,\allowbreak 3]$ and (b) $g(x) = x^{2/3}(x - 5)$ on $[-1,\allowbreak 4]\mathclose{\text{,}}$ the functions of Example 8.1.
 
-\textbf{(a)} $f$ is a polynomial, so it is continuous, and both of its critical numbers, $-1$ and 2, lie in $(-2, 3)\mathclose{\text{.}}$ The values at them and at the endpoints:
+\textbf{(a)} $f$ is a polynomial, so it is continuous, and both of its critical numbers, $-1$ and 2, lie in $(-2,\allowbreak 3)\mathclose{\text{.}}$ The values at them and at the endpoints:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -148,7 +148,7 @@ $f(x)$ & $-3$ & $8$ & $-19$ & $-8$ \\
 
 For instance $f(-1) = -2 - 3 + 12 + 1 = 8\mathclose{\text{.}}$ The absolute maximum value is 8, at $x = -1\mathclose{\text{,}}$ and the absolute minimum value is $-19\mathclose{\text{,}}$ at $x = 2\mathclose{\text{;}}$ here both are inside the interval.
 
-\textbf{(b)} The real cube root is continuous everywhere (Module 3), so $g$ is continuous on $[-1, 4]\mathclose{\text{,}}$ and both of its critical numbers, 0 and 2, lie in $(-1, 4)\mathclose{\text{.}}$ Since $(-1)^{2/3} = \big(\sqrt[3]{-1}\big)^2 = (-1)^2 = 1\mathclose{\text{,}}$ $4^{2/3} = \sqrt[3]{16}$ and $2^{2/3} = \sqrt[3]{4}\mathclose{\text{:}}$
+\textbf{(b)} The real cube root is continuous everywhere (Module 3), so $g$ is continuous on $[-1,\allowbreak 4]\mathclose{\text{,}}$ and both of its critical numbers, 0 and 2, lie in $(-1,\allowbreak 4)\mathclose{\text{.}}$ Since $(-1)^{2/3} = \big(\sqrt[3]{-1}\big)^2 = (-1)^2 = 1\mathclose{\text{,}}$ $4^{2/3} = \sqrt[3]{16}$ and $2^{2/3} = \sqrt[3]{4}\mathclose{\text{:}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -166,11 +166,11 @@ The absolute maximum value is 0, at the cusp $x = 0\mathclose{\text{,}}$ where $
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Three slips with the closed interval method. Forgetting the endpoints: the minimum in Example 8.2(b) is at one. Forgetting the points where $f'$ does not exist: the maximum there is at one. And using critical numbers outside the interval: on $[0, 3]$ the function of part (a) has only the critical number 2, its values $f(0) = 1\mathclose{\text{,}}$ $f(2) = -19$ and $f(3) = -8$ give the maximum value 1, and the number $f(-1) = 8$ is not a value of $f$ on $[0, 3]$ at all. Finally, the method needs a function continuous on a closed interval. $1/x$ is not even defined at 0, which lies in $[-1, 1]\mathclose{\text{,}}$ and it has no maximum value there: $1/x \to \infty$ as $x \to 0^+\mathclose{\text{.}}$
+Three slips with the closed interval method. Forgetting the endpoints: the minimum in Example 8.2(b) is at one. Forgetting the points where $f'$ does not exist: the maximum there is at one. And using critical numbers outside the interval: on $[0,\allowbreak 3]$ the function of part (a) has only the critical number 2, its values $f(0) = 1\mathclose{\text{,}}$ $f(2) = -19$ and $f(3) = -8$ give the maximum value 1, and the number $f(-1) = 8$ is not a value of $f$ on $[0,\allowbreak 3]$ at all. Finally, the method needs a function continuous on a closed interval. $1/x$ is not even defined at 0, which lies in $[-1,\allowbreak 1]\mathclose{\text{,}}$ and it has no maximum value there: $1/x \to \infty$ as $x \to 0^+\mathclose{\text{.}}$
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: The closed interval method with SymPy}
-\code{sp.solve(expr, x)} returns a list of the solutions of the equation $\text{expr} = 0\mathclose{\text{.}}$ With it, the closed interval method for Example 8.2(a) takes a few lines:
+\code{sp.\allowbreak{}solve(expr, x)} returns a list of the solutions of the equation $\text{expr} = 0\mathclose{\text{.}}$ With it, the closed interval method for Example 8.2(a) takes a few lines:
 
 \codetitle{Python}
 \begin{codepython}
@@ -192,7 +192,7 @@ for c in [-2] + crit + [3]:             # the critical numbers and the endpoints
 3 -8
 \end{codeoutput}
 
-Both critical numbers lie in $(-2, 3)\mathclose{\text{;}}$ in general, keep only those in the interval. Now part (b). Python, and SymPy too, take $x^{2/3}$ of a negative number to be complex, as \hyperref[m01:first-session]{Section 1.7} showed for $(-8)^{1/3}\mathclose{\text{,}}$ so write $x^{2/3}$ as \code{sp.cbrt(x**2)}, the cube root of $x^2 \ge 0\mathclose{\text{,}}$ which is real for every $x\mathclose{\text{:}}$
+Both critical numbers lie in $(-2,\allowbreak 3)\mathclose{\text{;}}$ in general, keep only those in the interval. Now part (b). Python, and SymPy too, take $x^{2/3}$ of a negative number to be complex, as \hyperref[m01:first-session]{Section 1.7} showed for $(-8)^{1/3}\mathclose{\text{,}}$ so write $x^{2/3}$ as \code{sp.\allowbreak{}cbrt(x**2)}, the cube root of $x^2 \ge 0\mathclose{\text{,}}$ which is real for every $x\mathclose{\text{:}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -210,7 +210,7 @@ print(sp.N((x**sp.Rational(2, 3)*(x - 5)).subs(x, -1)), g.subs(x, -1))
 3.0 - 5.19615242270663*I -6
 \end{codeoutput}
 
-SymPy’s derivative looks different from Example 8.1, but for $x \ne 0\mathclose{\text{,}}$ $(x^2)^{1/3}/x = 1/\sqrt[3]{x}\mathclose{\text{,}}$ so it is $\dfrac{5(x - 2)}{3\sqrt[3]{x}}\mathclose{\text{.}}$ \code{solve} finds the zero 2 of $g'$ but not the critical number 0, where $g'$ does not exist; substituting 0 gives \code{nan}. Look for the points where $f'$ is undefined yourself. The last line shows the trap: \code{x**sp.Rational(2, 3)} at $-1$ is the complex number $3 - 5.196i\mathclose{\text{,}}$ not $g(-1) = -6\mathclose{\text{.}}$
+SymPy’s derivative looks different from Example 8.1, but for $x \ne 0\mathclose{\text{,}}$ $(x^2)^{1/3}/x = 1/\sqrt[3]{x}\mathclose{\text{,}}$ so it is $\dfrac{5(x - 2)}{3\sqrt[3]{x}}\mathclose{\text{.}}$ \code{solve} finds the zero 2 of $g'$ but not the critical number 0, where $g'$ does not exist; substituting 0 gives \code{nan}. Look for the points where $f'$ is undefined yourself. The last line shows the trap: \code{x**sp.\allowbreak{}Rational(2, 3)} at $-1$ is the complex number $3 - 5.196i\mathclose{\text{,}}$ not $g(-1) = -6\mathclose{\text{.}}$
 \end{computebox}
 
 \section{The Mean Value Theorem}\label{m08:mvt}
@@ -218,17 +218,17 @@ SymPy’s derivative looks different from Example 8.1, but for $x \ne 0\mathclos
 On some roads, speed is checked by \textbf{average speed cameras}. One camera records the time at which a car passes it, a second camera a known distance further on does the same, and the car’s average speed is the distance divided by the time. Suppose, hypothetically, that the cameras are 5 km apart, the limit is 80 km/h, and a car passes the second camera 3 minutes after the first. Its average speed is
 
 \[
-\frac{5 \text{ km}}{\tfrac{1}{20} \text{ h}} = 100 \text{ km/h}.
+\fitmath{\frac{5 \text{ km}}{\tfrac{1}{20} \text{ h}} = 100 \text{ km/h}.}
 \]
 
 Its driver may protest that no camera saw them at 100 km/h. But at some instant between the cameras the speedometer did show exactly 100 km/h. The theorem that guarantees it, the Mean Value Theorem, connects an average rate of change with an instantaneous one, and it is the key to the rest of this module. Its special case comes first.
 
 \begin{theorembox}{Theorem 8.3\enspace\textperiodcentered\enspace Rolle’s theorem}
-Let $f$ be continuous on $[a, b]$ and differentiable on $(a, b)\mathclose{\text{,}}$ with $f(a) = f(b)\mathclose{\text{.}}$ Then there is a number $c$ in $(a, b)$ with $f'(c) = 0\mathclose{\text{.}}$
+Let $f$ be continuous on $[a,\allowbreak b]$ and differentiable on $(a,\allowbreak b)\mathclose{\text{,}}$ with $f(a) = f(b)\mathclose{\text{.}}$ Then there is a number $c$ in $(a,\allowbreak b)$ with $f'(c) = 0\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-By the Extreme Value Theorem, $f$ has an absolute maximum value and an absolute minimum value on $[a, b]\mathclose{\text{.}}$ If both are taken at the endpoints, they are equal, since $f(a) = f(b)\mathclose{\text{;}}$ then the largest and the smallest values of $f$ on $[a, b]$ are the same number, $f$ is constant, and $f'(c) = 0$ for every $c$ in $(a, b)\mathclose{\text{.}}$ Otherwise one of them is taken at a point $c$ inside the interval. As in the proof of Theorem 8.2, $f(c)$ is then a local extremum; $f'(c)$ exists, because $f$ is differentiable on $(a, b)\mathclose{\text{;}}$ so $f'(c) = 0$ by Fermat’s theorem.
+By the Extreme Value Theorem, $f$ has an absolute maximum value and an absolute minimum value on $[a,\allowbreak b]\mathclose{\text{.}}$ If both are taken at the endpoints, they are equal, since $f(a) = f(b)\mathclose{\text{;}}$ then the largest and the smallest values of $f$ on $[a,\allowbreak b]$ are the same number, $f$ is constant, and $f'(c) = 0$ for every $c$ in $(a,\allowbreak b)\mathclose{\text{.}}$ Otherwise one of them is taken at a point $c$ inside the interval. As in the proof of Theorem 8.2, $f(c)$ is then a local extremum; $f'(c)$ exists, because $f$ is differentiable on $(a,\allowbreak b)\mathclose{\text{;}}$ so $f'(c) = 0$ by Fermat’s theorem.
 \end{proof}
 
 In pictures (Figure 8.2, left): a smooth graph that starts and ends at the same height must turn round somewhere in between, and where it turns, its tangent is horizontal.
@@ -236,10 +236,10 @@ In pictures (Figure 8.2, left): a smooth graph that starts and ends at the same 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-08-2.pdf}
-\captionof{figure}{Left: Rolle’s theorem for $f(x) = x^3 - 3x$ on $[a, b] = [-2, 1]\mathclose{\text{,}}$ where $f(a) = f(b) = -2\mathclose{\text{:}}$ the tangent at $c = -1$ is horizontal. Right: the Mean Value Theorem for the same function on $[-2, 2]\mathclose{\text{:}}$ the secant from $(-2, -2)$ to $(2, 2)$ has slope 1, and so have the tangents at $c_1 = -2/\sqrt3$ and $c_2 = 2/\sqrt3\mathclose{\text{.}}$ The Mean Value Theorem is Rolle’s theorem tilted: the secant takes the place of the horizontal segment, and the tangents parallel to it the place of the horizontal tangent.}\label{m08:fig-08-2}
+\captionof{figure}{Left: Rolle’s theorem for $f(x) = x^3 - 3x$ on $[a,\allowbreak b] = [-2,\allowbreak 1]\mathclose{\text{,}}$ where $f(a) = f(b) = -2\mathclose{\text{:}}$ the tangent at $c = -1$ is horizontal. Right: the Mean Value Theorem for the same function on $[-2,\allowbreak 2]\mathclose{\text{:}}$ the secant from $(-2,\allowbreak -2)$ to $(2,\allowbreak 2)$ has slope 1, and so have the tangents at $c_1 = -2/\sqrt3$ and $c_2 = 2/\sqrt3\mathclose{\text{.}}$ The Mean Value Theorem is Rolle’s theorem tilted: the secant takes the place of the horizontal segment, and the tangents parallel to it the place of the horizontal tangent.}\label{m08:fig-08-2}
 \end{figurebox}
 
-Each hypothesis is needed. Without continuity on the closed interval: $f(x) = x$ for $0 \le x < 1$ with $f(1) = 0$ has $f(0) = f(1)\mathclose{\text{,}}$ but $f'(x) = 1$ on $(0, 1)\mathclose{\text{.}}$ Without differentiability: $\abs{x}$ on $[-1, 1]$ has equal values at the ends, but its derivative is $-1$ or 1 wherever it exists. Without $f(a) = f(b)\mathclose{\text{:}}$ $x$ on $[0, 1]$ has slope 1 everywhere.
+Each hypothesis is needed. Without continuity on the closed interval: $f(x) = x$ for $0 \le x < 1$ with $f(1) = 0$ has $f(0) = f(1)\mathclose{\text{,}}$ but $f'(x) = 1$ on $(0,\allowbreak 1)\mathclose{\text{.}}$ Without differentiability: $\abs{x}$ on $[-1,\allowbreak 1]$ has equal values at the ends, but its derivative is $-1$ or 1 wherever it exists. Without $f(a) = f(b)\mathclose{\text{:}}$ $x$ on $[0,\allowbreak 1]$ has slope 1 everywhere.
 
 \begin{examplebox}{Example 8.3\enspace\textperiodcentered\enspace Exactly one root}
 Show that the equation $x^5 + 3x - 1 = 0$ has exactly one real solution.
@@ -248,16 +248,16 @@ Let $f(x) = x^5 + 3x - 1\mathclose{\text{,}}$ a polynomial, so continuous and di
 
 \textbf{At least one.} $f(0) = -1 < 0$ and $f(1) = 3 > 0\mathclose{\text{,}}$ so by the Intermediate Value Theorem (Module 3) there is a solution between 0 and 1.
 
-\textbf{At most one.} Suppose there were two, $r < s\mathclose{\text{,}}$ with $f(r) = f(s) = 0\mathclose{\text{.}}$ By Rolle’s theorem on $[r, s]$ there would be a $c$ between them with $f'(c) = 0\mathclose{\text{.}}$ But $f'(x) = 5x^4 + 3 \ge 3$ for every $x\mathclose{\text{,}}$ so $f'$ is never 0. So there is exactly one solution; Newton’s method (Module 7) gives $x \approx 0.33199\mathclose{\text{.}}$
+\textbf{At most one.} Suppose there were two, $r < s\mathclose{\text{,}}$ with $f(r) = f(s) = 0\mathclose{\text{.}}$ By Rolle’s theorem on $[r,\allowbreak s]$ there would be a $c$ between them with $f'(c) = 0\mathclose{\text{.}}$ But $f'(x) = 5x^4 + 3 \ge 3$ for every $x\mathclose{\text{,}}$ so $f'$ is never 0. So there is exactly one solution; Newton’s method (Module 7) gives $x \approx 0.33199\mathclose{\text{.}}$
 \end{examplebox}
 
 Now tilt the picture. In Figure 8.2, right, the ends of the graph are at different heights, and the secant line joining them has slope 1. Somewhere in between, at $c_1$ and at $c_2\mathclose{\text{,}}$ the tangent is parallel to the secant.
 
 \begin{theorembox}{Theorem 8.4\enspace\textperiodcentered\enspace The Mean Value Theorem}
-Let $f$ be continuous on $[a, b]$ and differentiable on $(a, b)\mathclose{\text{.}}$ Then there is a number $c$ in $(a, b)$ with
+Let $f$ be continuous on $[a,\allowbreak b]$ and differentiable on $(a,\allowbreak b)\mathclose{\text{.}}$ Then there is a number $c$ in $(a,\allowbreak b)$ with
 
 \[
-f'(c) = \frac{f(b) - f(a)}{b - a},
+\fitmath{f'(c) = \frac{f(b) - f(a)}{b - a},}
 \]
 
 that is, $f(b) - f(a) = f'(c)(b - a)\mathclose{\text{.}}$
@@ -267,28 +267,28 @@ that is, $f(b) - f(a) = f'(c)(b - a)\mathclose{\text{.}}$
 Let $m = \dfrac{f(b) - f(a)}{b - a}\mathclose{\text{,}}$ the slope of the secant line, and let
 
 \[
-h(x) = f(x) - \big(f(a) + m(x - a)\big),
+\fitmath{h(x) = f(x) - \big(f(a) + m(x - a)\big),}
 \]
 
-the height of the graph above the secant line. Like $f\mathclose{\text{,}}$ $h$ is continuous on $[a, b]$ and differentiable on $(a, b)\mathclose{\text{,}}$ because it is $f$ minus a linear function. At the ends, $h(a) = 0$ and $h(b) = f(b) - f(a) - m(b - a) = 0\mathclose{\text{.}}$ By Rolle’s theorem there is a $c$ in $(a, b)$ with $h'(c) = 0\mathclose{\text{.}}$ Since $h'(c) = f'(c) - m\mathclose{\text{,}}$ this says $f'(c) = m\mathclose{\text{.}}$
+the height of the graph above the secant line. Like $f\mathclose{\text{,}}$ $h$ is continuous on $[a,\allowbreak b]$ and differentiable on $(a,\allowbreak b)\mathclose{\text{,}}$ because it is $f$ minus a linear function. At the ends, $h(a) = 0$ and $h(b) = f(b) - f(a) - m(b - a) = 0\mathclose{\text{.}}$ By Rolle’s theorem there is a $c$ in $(a,\allowbreak b)$ with $h'(c) = 0\mathclose{\text{.}}$ Since $h'(c) = f'(c) - m\mathclose{\text{,}}$ this says $f'(c) = m\mathclose{\text{.}}$
 \end{proof}
 
-The \textbf{mean} in the name is the average: the average rate of change of $f$ over $[a, b]$ equals its instantaneous rate of change at some point inside.
+The \textbf{mean} in the name is the average: the average rate of change of $f$ over $[a,\allowbreak b]$ equals its instantaneous rate of change at some point inside.
 
 \begin{examplebox}{Example 8.4\enspace\textperiodcentered\enspace Average speed cameras}
 Prove the claim about the car that passed the two cameras, 5 km apart, 3 minutes apart.
 
-Measure time $t$ in hours from the moment the car passes the first camera, and let $s(t)$ be the distance in kilometres that it has travelled by then. So $s(0) = 0$ and $s\big(\tfrac{1}{20}\big) = 5\mathclose{\text{.}}$ A car does not jump, and its velocity $s'(t)$ exists at every instant (it is what the speedometer shows), so $s$ is continuous on $\big[0, \tfrac{1}{20}\big]$ and differentiable on $\big(0, \tfrac{1}{20}\big)\mathclose{\text{.}}$ By the Mean Value Theorem there is a time $c$ between 0 and $\tfrac{1}{20}$ with
+Measure time $t$ in hours from the moment the car passes the first camera, and let $s(t)$ be the distance in kilometres that it has travelled by then. So $s(0) = 0$ and $s\big(\tfrac{1}{20}\big) = 5\mathclose{\text{.}}$ A car does not jump, and its velocity $s'(t)$ exists at every instant (it is what the speedometer shows), so $s$ is continuous on $\big[0,\allowbreak \tfrac{1}{20}\big]$ and differentiable on $\big(0,\allowbreak \tfrac{1}{20}\big)\mathclose{\text{.}}$ By the Mean Value Theorem there is a time $c$ between 0 and $\tfrac{1}{20}$ with
 
 \[
-s'(c) = \frac{s\big(\tfrac{1}{20}\big) - s(0)}{\tfrac{1}{20} - 0} = \frac{5}{1/20} = 100 \text{ km/h}.
+\fitmath{s'(c) = \frac{s\big(\tfrac{1}{20}\big) - s(0)}{\tfrac{1}{20} - 0} = \frac{5}{1/20} = 100 \text{ km/h}.}
 \]
 
 At that instant the car was travelling at 100 km/h, 20 km/h over the limit. The theorem does not say when; it says that the instant exists.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-The Mean Value Theorem says that a suitable $c$ exists, not where it is, and there may be several: two in Figure 8.2. And it needs its hypotheses. On $[-1, 2]\mathclose{\text{,}}$ $\abs{x}$ has secant slope $\dfrac{2 - 1}{2 - (-1)} = \dfrac13\mathclose{\text{,}}$ but its derivative is $-1$ or 1 wherever it exists, never $\tfrac13\mathclose{\text{:}}$ $\abs{x}$ is not differentiable at 0, inside the interval.
+The Mean Value Theorem says that a suitable $c$ exists, not where it is, and there may be several: two in Figure 8.2. And it needs its hypotheses. On $[-1,\allowbreak 2]\mathclose{\text{,}}$ $\abs{x}$ has secant slope $\dfrac{2 - 1}{2 - (-1)} = \dfrac13\mathclose{\text{,}}$ but its derivative is $-1$ or 1 wherever it exists, never $\tfrac13\mathclose{\text{:}}$ $\abs{x}$ is not differentiable at 0, inside the interval.
 \end{pitfallbox}
 
 \subsection*{Consequences}\label{m08:consequences}
@@ -300,7 +300,7 @@ If $f'(x) = 0$ for every $x$ in an open interval $I\mathclose{\text{,}}$ then $f
 \end{theorembox}
 
 \begin{proof}
-Let $x_1 < x_2$ be two numbers in $I\mathclose{\text{.}}$ Since $f$ is differentiable on $I\mathclose{\text{,}}$ it is continuous on $[x_1, x_2]$ (\hyperref[m04:continuity]{Theorem 4.1}) and differentiable on $(x_1, x_2)\mathclose{\text{.}}$ By the Mean Value Theorem, $f(x_2) - f(x_1) = f'(c)(x_2 - x_1)$ for some $c$ between them, and $f'(c) = 0\mathclose{\text{.}}$ So $f(x_1) = f(x_2)\mathclose{\text{:}}$ any two values of $f$ on $I$ are equal.
+Let $x_1 < x_2$ be two numbers in $I\mathclose{\text{.}}$ Since $f$ is differentiable on $I\mathclose{\text{,}}$ it is continuous on $[x_1,\allowbreak x_2]$ (\hyperref[m04:continuity]{Theorem 4.1}) and differentiable on $(x_1,\allowbreak x_2)\mathclose{\text{.}}$ By the Mean Value Theorem, $f(x_2) - f(x_1) = f'(c)(x_2 - x_1)$ for some $c$ between them, and $f'(c) = 0\mathclose{\text{.}}$ So $f(x_1) = f(x_2)\mathclose{\text{:}}$ any two values of $f$ on $I$ are equal.
 \end{proof}
 
 \begin{theorembox}{Theorem 8.6\enspace\textperiodcentered\enspace Functions with equal derivatives}
@@ -314,68 +314,68 @@ $(f - g)' = f' - g' = 0$ on $I\mathclose{\text{,}}$ so $f - g$ is constant on $I
 So two functions with the same derivative on an interval differ by a constant: their graphs are vertical shifts of each other. Module 10 builds on this; it is why every antiderivative ends in “$+\,C$”.
 
 \begin{examplebox}{Example 8.5\enspace\textperiodcentered\enspace An identity from derivatives}
-Show that $\arcsin x + \arccos x = \dfrac{\pi}{2}$ for every $x$ in $[-1, 1]\mathclose{\text{.}}$
+Show that $\arcsin x + \arccos x = \dfrac{\pi}{2}$ for every $x$ in $[-1,\allowbreak 1]\mathclose{\text{.}}$
 
 Let $F(x) = \arcsin x + \arccos x\mathclose{\text{.}}$ For $-1 < x < 1\mathclose{\text{,}}$ the derivatives of Module 6 give
 
 \[
-F'(x) = \frac{1}{\sqrt{1 - x^2}} - \frac{1}{\sqrt{1 - x^2}} = 0,
+\fitmath{F'(x) = \frac{1}{\sqrt{1 - x^2}} - \frac{1}{\sqrt{1 - x^2}} = 0,}
 \]
 
-so by Theorem 8.5, $F$ is constant on $(-1, 1)\mathclose{\text{.}}$ Its value at 0 is $0 + \dfrac{\pi}{2}\mathclose{\text{,}}$ so $F(x) = \dfrac{\pi}{2}$ for $-1 < x < 1\mathclose{\text{.}}$ At the ends, $F(1) = \dfrac{\pi}{2} + 0$ and $F(-1) = -\dfrac{\pi}{2} + \pi = \dfrac{\pi}{2}\mathclose{\text{.}}$ So $F(x) = \dfrac{\pi}{2}$ on all of $[-1, 1]\mathclose{\text{.}}$ Module 6 proved the same identity from the addition formula; here a derivative of 0 proves it.
+so by Theorem 8.5, $F$ is constant on $(-1,\allowbreak 1)\mathclose{\text{.}}$ Its value at 0 is $0 + \dfrac{\pi}{2}\mathclose{\text{,}}$ so $F(x) = \dfrac{\pi}{2}$ for $-1 < x < 1\mathclose{\text{.}}$ At the ends, $F(1) = \dfrac{\pi}{2} + 0$ and $F(-1) = -\dfrac{\pi}{2} + \pi = \dfrac{\pi}{2}\mathclose{\text{.}}$ So $F(x) = \dfrac{\pi}{2}$ on all of $[-1,\allowbreak 1]\mathclose{\text{.}}$ Module 6 proved the same identity from the addition formula; here a derivative of 0 proves it.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-The interval matters. Module 6 found that $\arctan x + \arctan\dfrac1x$ has derivative 0 at every $x \ne 0\mathclose{\text{,}}$ yet it equals $\dfrac{\pi}{2}$ for $x > 0$ and $-\dfrac{\pi}{2}$ for $x < 0\mathclose{\text{.}}$ Its domain, $(-\infty, 0) \cup (0, \infty)\mathclose{\text{,}}$ is two intervals, and Theorem 8.5 applies to each one separately, with a constant of its own.
+The interval matters. Module 6 found that $\arctan x + \arctan\dfrac1x$ has derivative 0 at every $x \ne 0\mathclose{\text{,}}$ yet it equals $\dfrac{\pi}{2}$ for $x > 0$ and $-\dfrac{\pi}{2}$ for $x < 0\mathclose{\text{.}}$ Its domain, $(-\infty,\allowbreak 0) \cup (0,\allowbreak \infty)\mathclose{\text{,}}$ is two intervals, and Theorem 8.5 applies to each one separately, with a constant of its own.
 \end{pitfallbox}
 
 \begin{deeperbox}{Going deeper: Cauchy’s mean value theorem and the proof of L’Hôpital’s rule}
 Module 7 stated L’Hôpital’s rule in general, proved it only in its simple form, and promised the general proof here. It rests on a mean value theorem for two functions at once.
 
 \begin{theorembox}{Theorem 8.7\enspace\textperiodcentered\enspace Cauchy’s mean value theorem}
-Let $f$ and $g$ be continuous on $[a, b]$ and differentiable on $(a, b)\mathclose{\text{.}}$ Then there is a number $c$ in $(a, b)$ with
+Let $f$ and $g$ be continuous on $[a,\allowbreak b]$ and differentiable on $(a,\allowbreak b)\mathclose{\text{.}}$ Then there is a number $c$ in $(a,\allowbreak b)$ with
 
 \[
-\big(f(b) - f(a)\big)g'(c) = \big(g(b) - g(a)\big)f'(c).
+\fitmath{\big(f(b) - f(a)\big)g'(c) = \big(g(b) - g(a)\big)f'(c).}
 \]
 
-If also $g'(x) \ne 0$ for every $x$ in $(a, b)\mathclose{\text{,}}$ then $g(b) \ne g(a)\mathclose{\text{,}}$ and
+If also $g'(x) \ne 0$ for every $x$ in $(a,\allowbreak b)\mathclose{\text{,}}$ then $g(b) \ne g(a)\mathclose{\text{,}}$ and
 
 \[
-\frac{f(b) - f(a)}{g(b) - g(a)} = \frac{f'(c)}{g'(c)}.
+\fitmath{\frac{f(b) - f(a)}{g(b) - g(a)} = \frac{f'(c)}{g'(c)}.}
 \]
 \end{theorembox}
 
 \begin{proof}
-Let $h(x) = \big(f(b) - f(a)\big)g(x) - \big(g(b) - g(a)\big)f(x)\mathclose{\text{.}}$ It is continuous on $[a, b]$ and differentiable on $(a, b)\mathclose{\text{,}}$ and multiplying out shows that $h(a) = f(b)g(a) - f(a)g(b) = h(b)\mathclose{\text{.}}$ By Rolle’s theorem, $h'(c) = 0$ for some $c$ in $(a, b)\mathclose{\text{,}}$ which is the first equation. If $g' \ne 0$ on $(a, b)\mathclose{\text{,}}$ then $g(b) \ne g(a)\mathclose{\text{,}}$ since otherwise Rolle’s theorem would give a zero of $g'\mathclose{\text{;}}$ so you may divide by $\big(g(b) - g(a)\big)g'(c)\mathclose{\text{.}}$
+Let $h(x) = \big(f(b) - f(a)\big)g(x) - \big(g(b) - g(a)\big)f(x)\mathclose{\text{.}}$ It is continuous on $[a,\allowbreak b]$ and differentiable on $(a,\allowbreak b)\mathclose{\text{,}}$ and multiplying out shows that $h(a) = f(b)g(a) - f(a)g(b) = h(b)\mathclose{\text{.}}$ By Rolle’s theorem, $h'(c) = 0$ for some $c$ in $(a,\allowbreak b)\mathclose{\text{,}}$ which is the first equation. If $g' \ne 0$ on $(a,\allowbreak b)\mathclose{\text{,}}$ then $g(b) \ne g(a)\mathclose{\text{,}}$ since otherwise Rolle’s theorem would give a zero of $g'\mathclose{\text{;}}$ so you may divide by $\big(g(b) - g(a)\big)g'(c)\mathclose{\text{.}}$
 \end{proof}
 
 With $g(x) = x$ it is the Mean Value Theorem. Recall the general rule, as \hyperref[m07:the-rule]{Theorem 7.5} states it: let $f$ and $g$ be differentiable on an open interval $I$ containing $a\mathclose{\text{,}}$ except possibly at $a\mathclose{\text{,}}$ with $g'(x) \ne 0$ for $x \ne a$ in $I\mathclose{\text{;}}$ if $f(x)/g(x)$ has the form $0/0$ or $\infty/\infty$ as $x \to a\mathclose{\text{,}}$ and $f'(x)/g'(x) \to L\mathclose{\text{,}}$ a real number or $\pm\infty\mathclose{\text{,}}$ then $f(x)/g(x) \to L\mathclose{\text{;}}$ and the same holds for one-sided limits and for $x \to \pm\infty\mathclose{\text{.}}$
 
 \begin{proof}[Proof of L’Hôpital’s rule]
-\textbf{The form $0/0\mathclose{\text{,}}$ from the right.} Suppose that $f$ and $g$ are differentiable on $(a, b)\mathclose{\text{,}}$ $g' \ne 0$ there, $f(x) \to 0$ and $g(x) \to 0$ as $x \to a^+\mathclose{\text{,}}$ and $f'(x)/g'(x) \to L\mathclose{\text{.}}$ Give $f$ and $g$ the values $f(a) = g(a) = 0\mathclose{\text{;}}$ this changes no limit as $x \to a^+\mathclose{\text{,}}$ and makes $f$ and $g$ continuous on $[a, y]$ for every $y$ in $(a, b)\mathclose{\text{.}}$ By Cauchy’s theorem on $[a, y]\mathclose{\text{,}}$ there is a $c_y$ with $a < c_y < y$ and
+\textbf{The form $0/0\mathclose{\text{,}}$ from the right.} Suppose that $f$ and $g$ are differentiable on $(a,\allowbreak b)\mathclose{\text{,}}$ $g' \ne 0$ there, $f(x) \to 0$ and $g(x) \to 0$ as $x \to a^+\mathclose{\text{,}}$ and $f'(x)/g'(x) \to L\mathclose{\text{.}}$ Give $f$ and $g$ the values $f(a) = g(a) = 0\mathclose{\text{;}}$ this changes no limit as $x \to a^+\mathclose{\text{,}}$ and makes $f$ and $g$ continuous on $[a,\allowbreak y]$ for every $y$ in $(a,\allowbreak b)\mathclose{\text{.}}$ By Cauchy’s theorem on $[a,\allowbreak y]\mathclose{\text{,}}$ there is a $c_y$ with $a < c_y < y$ and
 
 \[
-\frac{f(y)}{g(y)} = \frac{f(y) - f(a)}{g(y) - g(a)} = \frac{f'(c_y)}{g'(c_y)}.
+\fitmath{\frac{f(y)}{g(y)} = \frac{f(y) - f(a)}{g(y) - g(a)} = \frac{f'(c_y)}{g'(c_y)}.}
 \]
 
-Let $L$ be a real number and $\varepsilon > 0\mathclose{\text{.}}$ There is a $\delta > 0\mathclose{\text{,}}$ with $a + \delta \le b\mathclose{\text{,}}$ such that $\abs{f'(t)/g'(t) - L} < \varepsilon$ whenever $a < t < a + \delta\mathclose{\text{.}}$ For $a < y < a + \delta\mathclose{\text{,}}$ the number $c_y$ lies in $(a, a + \delta)$ too, so $\abs{f(y)/g(y) - L} < \varepsilon\mathclose{\text{;}}$ that is, $f(y)/g(y) \to L$ as $y \to a^+\mathclose{\text{.}}$ If $L = \infty\mathclose{\text{,}}$ the same argument with “$f'(t)/g'(t) > M$” in place of “$\abs{f'(t)/g'(t) - L} < \varepsilon$”, for an arbitrary $M\mathclose{\text{,}}$ shows $f(y)/g(y) > M$ for $a < y < a + \delta\mathclose{\text{;}}$ $L = -\infty$ is the same.
+Let $L$ be a real number and $\varepsilon > 0\mathclose{\text{.}}$ There is a $\delta > 0\mathclose{\text{,}}$ with $a + \delta \le b\mathclose{\text{,}}$ such that $\abs{f'(t)/g'(t) - L} < \varepsilon$ whenever $a < t < a + \delta\mathclose{\text{.}}$ For $a < y < a + \delta\mathclose{\text{,}}$ the number $c_y$ lies in $(a,\allowbreak a + \delta)$ too, so $\abs{f(y)/g(y) - L} < \varepsilon\mathclose{\text{;}}$ that is, $f(y)/g(y) \to L$ as $y \to a^+\mathclose{\text{.}}$ If $L = \infty\mathclose{\text{,}}$ the same argument with “$f'(t)/g'(t) > M$” in place of “$\abs{f'(t)/g'(t) - L} < \varepsilon$”, for an arbitrary $M\mathclose{\text{,}}$ shows $f(y)/g(y) > M$ for $a < y < a + \delta\mathclose{\text{;}}$ $L = -\infty$ is the same.
 
-\textbf{Other directions.} From the left, use $[y, a]$ in the same way. A two-sided limit is a pair of one-sided limits. For $x \to \infty\mathclose{\text{,}}$ with $I = (b, \infty)\mathclose{\text{,}}$ where you may take $b > 0$ by shrinking $I\mathclose{\text{,}}$ put $F(t) = f(1/t)$ and $G(t) = g(1/t)$ for $0 < t < 1/b\mathclose{\text{.}}$ By the chain rule $F'(t) = -f'(1/t)/t^2$ and $G'(t) = -g'(1/t)/t^2 \ne 0\mathclose{\text{,}}$ so $F'(t)/G'(t) = f'(1/t)/g'(1/t) \to L$ as $t \to 0^+\mathclose{\text{,}}$ and the case above gives $F(t)/G(t) \to L\mathclose{\text{,}}$ which says that $f(x)/g(x) \to L$ as $x \to \infty\mathclose{\text{.}}$ For $x \to -\infty$ use $t = -1/x\mathclose{\text{.}}$
+\textbf{Other directions.} From the left, use $[y,\allowbreak a]$ in the same way. A two-sided limit is a pair of one-sided limits. For $x \to \infty\mathclose{\text{,}}$ with $I = (b,\allowbreak \infty)\mathclose{\text{,}}$ where you may take $b > 0$ by shrinking $I\mathclose{\text{,}}$ put $F(t) = f(1/t)$ and $G(t) = g(1/t)$ for $0 < t < 1/b\mathclose{\text{.}}$ By the chain rule $F'(t) = -f'(1/t)/t^2$ and $G'(t) = -g'(1/t)/t^2 \ne 0\mathclose{\text{,}}$ so $F'(t)/G'(t) = f'(1/t)/g'(1/t) \to L$ as $t \to 0^+\mathclose{\text{,}}$ and the case above gives $F(t)/G(t) \to L\mathclose{\text{,}}$ which says that $f(x)/g(x) \to L$ as $x \to \infty\mathclose{\text{.}}$ For $x \to -\infty$ use $t = -1/x\mathclose{\text{.}}$
 
-\textbf{The form $\infty/\infty\mathclose{\text{,}}$ from the right, with $L$ real.} Now $\abs{g(x)} \to \infty$ as $x \to a^+\mathclose{\text{.}}$ Let $0 < \varepsilon < 1\mathclose{\text{,}}$ choose $\delta$ as before, and fix $y = a + \delta$ (shrinking $\delta$ first if necessary, so that $y < b\mathclose{\text{).}}$ For $a < x < y\mathclose{\text{,}}$ Cauchy’s theorem on $[x, y]$ gives a $c$ between $x$ and $y$ with
+\textbf{The form $\infty/\infty\mathclose{\text{,}}$ from the right, with $L$ real.} Now $\abs{g(x)} \to \infty$ as $x \to a^+\mathclose{\text{.}}$ Let $0 < \varepsilon < 1\mathclose{\text{,}}$ choose $\delta$ as before, and fix $y = a + \delta$ (shrinking $\delta$ first if necessary, so that $y < b\mathclose{\text{).}}$ For $a < x < y\mathclose{\text{,}}$ Cauchy’s theorem on $[x,\allowbreak y]$ gives a $c$ between $x$ and $y$ with
 
 \[
-Q = \frac{f(x) - f(y)}{g(x) - g(y)} = \frac{f'(c)}{g'(c)},
+\fitmath{Q = \frac{f(x) - f(y)}{g(x) - g(y)} = \frac{f'(c)}{g'(c)},}
 \]
 
 so $\abs{Q - L} < \varepsilon$ and $\abs{Q} < \abs{L} + 1\mathclose{\text{.}}$ For $x$ so close to $a$ that $g(x) \ne 0\mathclose{\text{,}}$ solving $f(x) = Q\big(g(x) - g(y)\big) + f(y)$ for the ratio gives
 
 \[
-\frac{f(x)}{g(x)} - L = (Q - L) - Q\,\frac{g(y)}{g(x)} + \frac{f(y)}{g(x)}.
+\fitmath{\frac{f(x)}{g(x)} - L = (Q - L) - Q\,\frac{g(y)}{g(x)} + \frac{f(y)}{g(x)}.}
 \]
 
-Since $y$ is fixed and $\abs{g(x)} \to \infty\mathclose{\text{,}}$ the last two fractions tend to 0 as $x \to a^+\mathclose{\text{;}}$ for $x$ close enough to $a$ each is smaller than $\varepsilon$ in size, and then $\abs{f(x)/g(x) - L} < \varepsilon + (\abs{L} + 1)\varepsilon + \varepsilon = (\abs{L} + 3)\varepsilon\mathclose{\text{.}}$ As $\varepsilon$ is arbitrary, $f(x)/g(x) \to L\mathclose{\text{.}}$ If $L = \infty\mathclose{\text{,}}$ take an arbitrary $M > 0$ and choose $y$ in $(a, b)$ so that $f'(t)/g'(t) > 2M$ for $a < t < y\mathclose{\text{;}}$ then $Q > 2M$ for every $x$ in $(a, y)\mathclose{\text{.}}$ For $x$ close enough to $a\mathclose{\text{,}}$ also $1 - g(y)/g(x) > \tfrac12$ and $\abs{f(y)/g(x)} < 1\mathclose{\text{,}}$ so $f(x)/g(x) = Q\big(1 - g(y)/g(x)\big) + f(y)/g(x) > M - 1\mathclose{\text{;}}$ as $M$ is arbitrary, $f(x)/g(x) \to \infty\mathclose{\text{.}}$ If $L = -\infty\mathclose{\text{,}}$ apply this to $-f\mathclose{\text{.}}$ The other directions follow as for $0/0\mathclose{\text{.}}$
+Since $y$ is fixed and $\abs{g(x)} \to \infty\mathclose{\text{,}}$ the last two fractions tend to 0 as $x \to a^+\mathclose{\text{;}}$ for $x$ close enough to $a$ each is smaller than $\varepsilon$ in size, and then $\abs{f(x)/g(x) - L} < \varepsilon + (\abs{L} + 1)\varepsilon + \varepsilon = (\abs{L} + 3)\varepsilon\mathclose{\text{.}}$ As $\varepsilon$ is arbitrary, $f(x)/g(x) \to L\mathclose{\text{.}}$ If $L = \infty\mathclose{\text{,}}$ take an arbitrary $M > 0$ and choose $y$ in $(a,\allowbreak b)$ so that $f'(t)/g'(t) > 2M$ for $a < t < y\mathclose{\text{;}}$ then $Q > 2M$ for every $x$ in $(a,\allowbreak y)\mathclose{\text{.}}$ For $x$ close enough to $a\mathclose{\text{,}}$ also $1 - g(y)/g(x) > \tfrac12$ and $\abs{f(y)/g(x)} < 1\mathclose{\text{,}}$ so $f(x)/g(x) = Q\big(1 - g(y)/g(x)\big) + f(y)/g(x) > M - 1\mathclose{\text{;}}$ as $M$ is arbitrary, $f(x)/g(x) \to \infty\mathclose{\text{.}}$ If $L = -\infty\mathclose{\text{,}}$ apply this to $-f\mathclose{\text{.}}$ The other directions follow as for $0/0\mathclose{\text{.}}$
 \end{proof}
 
 The proof of the form $\infty/\infty$ used only $\abs{g(x)} \to \infty\mathclose{\text{,}}$ not $f(x) \to \pm\infty\mathclose{\text{:}}$ the rule holds whenever $\abs{g(x)} \to \infty$ and $f'/g'$ has a limit.
@@ -401,10 +401,10 @@ Let $f$ be continuous on an interval $I$ and differentiable at every point of $I
 \end{theorembox}
 
 \begin{proof}
-Let $x_1 < x_2$ be in $I\mathclose{\text{.}}$ Then $f$ is continuous on $[x_1, x_2]$ and differentiable on $(x_1, x_2)\mathclose{\text{,}}$ whose points are not endpoints of $I\mathclose{\text{.}}$ By the Mean Value Theorem, $f(x_2) - f(x_1) = f'(c)(x_2 - x_1)$ for some $c$ between $x_1$ and $x_2\mathclose{\text{.}}$ If $f' > 0\mathclose{\text{,}}$ both factors are positive, so $f(x_2) > f(x_1)\mathclose{\text{.}}$ If $f' < 0\mathclose{\text{,}}$ the product is negative, so $f(x_2) < f(x_1)\mathclose{\text{.}}$
+Let $x_1 < x_2$ be in $I\mathclose{\text{.}}$ Then $f$ is continuous on $[x_1,\allowbreak x_2]$ and differentiable on $(x_1,\allowbreak x_2)\mathclose{\text{,}}$ whose points are not endpoints of $I\mathclose{\text{.}}$ By the Mean Value Theorem, $f(x_2) - f(x_1) = f'(c)(x_2 - x_1)$ for some $c$ between $x_1$ and $x_2\mathclose{\text{.}}$ If $f' > 0\mathclose{\text{,}}$ both factors are positive, so $f(x_2) > f(x_1)\mathclose{\text{.}}$ If $f' < 0\mathclose{\text{,}}$ the product is negative, so $f(x_2) < f(x_1)\mathclose{\text{.}}$
 \end{proof}
 
-The endpoints may belong to $I\mathclose{\text{:}}$ $x^2$ is increasing on $[0, \infty)\mathclose{\text{,}}$ since its derivative $2x$ is positive for $x > 0\mathclose{\text{,}}$ although it is 0 at the endpoint 0. A single zero of $f'$ inside an interval does not spoil the conclusion either: $x^3$ is increasing on $(-\infty, 0]$ and on $[0, \infty)\mathclose{\text{,}}$ so for $x_1 < 0 < x_2\mathclose{\text{,}}$ $x_1^3 < 0 < x_2^3\mathclose{\text{,}}$ and $x^3$ is increasing on all of $\R\mathclose{\text{,}}$ although its derivative is 0 at 0. The same argument covers any finite number of zeros.
+The endpoints may belong to $I\mathclose{\text{:}}$ $x^2$ is increasing on $[0,\allowbreak \infty)\mathclose{\text{,}}$ since its derivative $2x$ is positive for $x > 0\mathclose{\text{,}}$ although it is 0 at the endpoint 0. A single zero of $f'$ inside an interval does not spoil the conclusion either: $x^3$ is increasing on $(-\infty,\allowbreak 0]$ and on $[0,\allowbreak \infty)\mathclose{\text{,}}$ so for $x_1 < 0 < x_2\mathclose{\text{,}}$ $x_1^3 < 0 < x_2^3\mathclose{\text{,}}$ and $x^3$ is increasing on all of $\R\mathclose{\text{,}}$ although its derivative is 0 at 0. The same argument covers any finite number of zeros.
 
 To use the test you need the intervals on which $f'$ has one sign. If $f'$ is continuous on an interval and never 0 there, it cannot change sign there, because by the Intermediate Value Theorem a change of sign would need a zero in between. Every derivative in this module is continuous wherever it exists, so it can change sign only at critical numbers and at points outside the domain of $f\mathclose{\text{.}}$ Mark those points on the number line; they cut it into intervals, and the sign of $f'$ at one test point of each interval is its sign on the whole interval. A table of these signs is a \textbf{sign chart}.
 
@@ -431,7 +431,7 @@ $x > 2$ & $+$ & $+$ & $+$ & increasing \\
 \end{adjustbox}
 \end{center}
 
-Since $g$ is continuous, Theorem 8.8 lets you include the endpoints: $g$ is increasing on $(-\infty, 1]$ and on $[2, \infty)\mathclose{\text{,}}$ and decreasing on $[1, 2]\mathclose{\text{.}}$ In particular the graph falls all the way from $(1, 1)$ to $(2, 0)\mathclose{\text{,}}$ as Module 4 promised.
+Since $g$ is continuous, Theorem 8.8 lets you include the endpoints: $g$ is increasing on $(-\infty,\allowbreak 1]$ and on $[2,\allowbreak \infty)\mathclose{\text{,}}$ and decreasing on $[1,\allowbreak 2]\mathclose{\text{.}}$ In particular the graph falls all the way from $(1,\allowbreak 1)$ to $(2,\allowbreak 0)\mathclose{\text{,}}$ as Module 4 promised.
 \end{examplebox}
 
 \subsection*{The first derivative test}\label{m08:first-derivative-test}
@@ -449,7 +449,7 @@ Let $c$ be a critical number of $f\mathclose{\text{,}}$ let $f$ be continuous at
 \end{theorembox}
 
 \begin{proof}
-Let the interval be $(p, q)\mathclose{\text{.}}$ Suppose $f' > 0$ on $(p, c)$ and $f' < 0$ on $(c, q)\mathclose{\text{.}}$ On $(p, c]\mathclose{\text{,}}$ $f$ is continuous (it is differentiable on $(p, c)$ and continuous at $c\mathclose{\text{),}}$ so by Theorem 8.8 it is increasing there: $f(x) < f(c)$ for $p < x < c\mathclose{\text{.}}$ In the same way $f$ is decreasing on $[c, q)\mathclose{\text{:}}$ $f(x) < f(c)$ for $c < x < q\mathclose{\text{.}}$ So $f(c) \ge f(x)$ on all of $(p, q)\mathclose{\text{,}}$ a local maximum. The second case is the same with the inequalities reversed. In the third, if $f' > 0$ on both sides, $f$ is increasing on $(p, c]$ and on $[c, q)\mathclose{\text{,}}$ so for $p < x < c < y < q\mathclose{\text{,}}$ $f(x) < f(c) < f(y)\mathclose{\text{:}}$ every open interval around $c$ contains points where $f$ is smaller than $f(c)$ and points where it is larger, and $f(c)$ is not an extremum. The case $f' < 0$ is the same.
+Let the interval be $(p,\allowbreak q)\mathclose{\text{.}}$ Suppose $f' > 0$ on $(p,\allowbreak c)$ and $f' < 0$ on $(c,\allowbreak q)\mathclose{\text{.}}$ On $(p,\allowbreak c]\mathclose{\text{,}}$ $f$ is continuous (it is differentiable on $(p,\allowbreak c)$ and continuous at $c\mathclose{\text{),}}$ so by Theorem 8.8 it is increasing there: $f(x) < f(c)$ for $p < x < c\mathclose{\text{.}}$ In the same way $f$ is decreasing on $[c,\allowbreak q)\mathclose{\text{:}}$ $f(x) < f(c)$ for $c < x < q\mathclose{\text{.}}$ So $f(c) \ge f(x)$ on all of $(p,\allowbreak q)\mathclose{\text{,}}$ a local maximum. The second case is the same with the inequalities reversed. In the third, if $f' > 0$ on both sides, $f$ is increasing on $(p,\allowbreak c]$ and on $[c,\allowbreak q)\mathclose{\text{,}}$ so for $p < x < c < y < q\mathclose{\text{,}}$ $f(x) < f(c) < f(y)\mathclose{\text{:}}$ every open interval around $c$ contains points where $f$ is smaller than $f(c)$ and points where it is larger, and $f(c)$ is not an extremum. The case $f' < 0$ is the same.
 \end{proof}
 
 \begin{examplebox}{Example 8.7\enspace\textperiodcentered\enspace A local maximum at a cusp}
@@ -479,11 +479,11 @@ The same reasoning proves inequalities that are hard to prove by algebra.
 \begin{examplebox}{Example 8.8\enspace\textperiodcentered\enspace An inequality for $e^x$}
 Show that $e^x \ge 1 + x$ for every real $x\mathclose{\text{,}}$ with equality only at $x = 0\mathclose{\text{.}}$
 
-Let $f(x) = e^x - 1 - x\mathclose{\text{.}}$ Then $f'(x) = e^x - 1\mathclose{\text{.}}$ Since $e^x$ is increasing and $e^0 = 1\mathclose{\text{,}}$ $f'(x) < 0$ for $x < 0$ and $f'(x) > 0$ for $x > 0\mathclose{\text{.}}$ By Theorem 8.8, $f$ is decreasing on $(-\infty, 0]$ and increasing on $[0, \infty)\mathclose{\text{,}}$ so $f(x) > f(0) = 0$ for every $x \ne 0\mathclose{\text{.}}$ That is, $e^x > 1 + x$ for $x \ne 0\mathclose{\text{,}}$ and $e^0 = 1 + 0\mathclose{\text{.}}$ Geometrically, the graph of $e^x$ lies above its tangent line $y = 1 + x$ at 0, the linearisation of Module 7; Section 8.4 explains why.
+Let $f(x) = e^x - 1 - x\mathclose{\text{.}}$ Then $f'(x) = e^x - 1\mathclose{\text{.}}$ Since $e^x$ is increasing and $e^0 = 1\mathclose{\text{,}}$ $f'(x) < 0$ for $x < 0$ and $f'(x) > 0$ for $x > 0\mathclose{\text{.}}$ By Theorem 8.8, $f$ is decreasing on $(-\infty,\allowbreak 0]$ and increasing on $[0,\allowbreak \infty)\mathclose{\text{,}}$ so $f(x) > f(0) = 0$ for every $x \ne 0\mathclose{\text{.}}$ That is, $e^x > 1 + x$ for $x \ne 0\mathclose{\text{,}}$ and $e^0 = 1 + 0\mathclose{\text{.}}$ Geometrically, the graph of $e^x$ lies above its tangent line $y = 1 + x$ at 0, the linearisation of Module 7; Section 8.4 explains why.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Two slips with sign charts. First, $f'$ can also change sign at a point outside the domain, such as a vertical asymptote, and there is no extremum there: $f(x) = 1/x^2$ has $f'(x) = -2/x^3\mathclose{\text{,}}$ positive for $x < 0$ and negative for $x > 0\mathclose{\text{,}}$ but $f$ has no maximum, since 0 is not in its domain and $f(x) \to \infty$ as $x \to 0\mathclose{\text{.}}$ Put such points on the chart, but never call them extrema. Second, “increasing on $(-\infty, 0)$ and on $(0, \infty)$” is not “increasing on $(-\infty, 0) \cup (0, \infty)$”: $-1/x$ is increasing on each interval, yet $-1/(-1) = 1$ is larger than $-1/1 = -1\mathclose{\text{.}}$
+Two slips with sign charts. First, $f'$ can also change sign at a point outside the domain, such as a vertical asymptote, and there is no extremum there: $f(x) = 1/x^2$ has $f'(x) = -2/x^3\mathclose{\text{,}}$ positive for $x < 0$ and negative for $x > 0\mathclose{\text{,}}$ but $f$ has no maximum, since 0 is not in its domain and $f(x) \to \infty$ as $x \to 0\mathclose{\text{.}}$ Put such points on the chart, but never call them extrema. Second, “increasing on $(-\infty,\allowbreak 0)$ and on $(0,\allowbreak \infty)$” is not “increasing on $(-\infty,\allowbreak 0) \cup (0,\allowbreak \infty)$”: $-1/x$ is increasing on each interval, yet $-1/(-1) = 1$ is larger than $-1/1 = -1\mathclose{\text{.}}$
 \end{pitfallbox}
 
 \section{Concavity}\label{m08:concavity}
@@ -491,7 +491,7 @@ Two slips with sign charts. First, $f'$ can also change sign at a point outside 
 The sign of $f'$ says whether a graph rises or falls; it does not say how it bends. Both halves of the graph in Figure 8.3 rise, but the left half bends upwards, like the inside of a bowl, and the right half bends downwards, like a dome. The curve is the \textbf{sigmoid function} of machine learning,
 
 \[
-\sigma(x) = \frac{1}{1 + e^{-x}},
+\fitmath{\sigma(x) = \frac{1}{1 + e^{-x}},}
 \]
 
 read “sigma of x”, which turns any real number into a number between 0 and 1. By the chain rule, $\sigma'(x) = \dfrac{e^{-x}}{(1 + e^{-x})^2}\mathclose{\text{.}}$ Here are its slopes:
@@ -512,7 +512,7 @@ From left to right the slopes increase up to $x = 0$ and then decrease. Where th
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-08-3.pdf}
-\captionof{figure}{Top: the sigmoid $y = \sigma(x)$ with tangent lines at four points. For $x < 0$ (green) the graph is concave up and lies above its tangents; for $x > 0$ (purple) it is concave down and lies below them. The concavity changes at the inflection point $(0, \tfrac12)\mathclose{\text{.}}$ Bottom: the slopes $\sigma'(x)$ increase for $x < 0$ and decrease for $x > 0\mathclose{\text{;}}$ they are largest, $\tfrac14\mathclose{\text{,}}$ at the inflection point.}\label{m08:fig-08-3}
+\captionof{figure}{Top: the sigmoid $y = \sigma(x)$ with tangent lines at four points. For $x < 0$ (green) the graph is concave up and lies above its tangents; for $x > 0$ (purple) it is concave down and lies below them. The concavity changes at the inflection point $(0,\allowbreak \tfrac12)\mathclose{\text{.}}$ Bottom: the slopes $\sigma'(x)$ increase for $x < 0$ and decrease for $x > 0\mathclose{\text{;}}$ they are largest, $\tfrac14\mathclose{\text{,}}$ at the inflection point.}\label{m08:fig-08-3}
 \end{figurebox}
 
 \begin{definitionbox}{Definition 8.4\enspace\textperiodcentered\enspace Concavity}
@@ -535,28 +535,28 @@ The tangent lines of Figure 8.3 behave as they do for every function.
 If the graph of $f$ is concave up on an open interval $I\mathclose{\text{,}}$ then for every $c$ in $I$ it lies above its tangent line at $c\mathclose{\text{:}}$
 
 \[
-f(x) > f(c) + f'(c)(x - c)
+\fitmath{f(x) > f(c) + f'(c)(x - c)}
 \]
 
 for every $x \ne c$ in $I\mathclose{\text{.}}$ If it is concave down on $I\mathclose{\text{,}}$ it lies below its tangent lines. In particular, if the graph is concave up on $I$ and $f'(c) = 0\mathclose{\text{,}}$ then $f(c)$ is the absolute minimum value of $f$ on $I\mathclose{\text{,}}$ taken only at $c\mathclose{\text{;}}$ if it is concave down and $f'(c) = 0\mathclose{\text{,}}$ $f(c)$ is the absolute maximum value.
 \end{theorembox}
 
 \begin{proof}
-Let $x > c$ be in $I\mathclose{\text{.}}$ By the Mean Value Theorem, $f(x) - f(c) = f'(t)(x - c)$ for some $t$ in $(c, x)\mathclose{\text{.}}$ Since $f'$ is increasing and $t > c\mathclose{\text{,}}$ $f'(t) > f'(c)\mathclose{\text{;}}$ multiplying by $x - c > 0$ gives $f(x) - f(c) > f'(c)(x - c)\mathclose{\text{.}}$ If $x < c\mathclose{\text{,}}$ the Mean Value Theorem on $[x, c]$ gives $f(c) - f(x) = f'(t)(c - x)$ with $x < t < c\mathclose{\text{,}}$ so $f'(t) < f'(c)\mathclose{\text{,}}$ and $f(c) - f(x) < f'(c)(c - x)\mathclose{\text{,}}$ which rearranges to the same inequality. When $f'(c) = 0$ the tangent line is $y = f(c)\mathclose{\text{,}}$ so $f(x) > f(c)$ for every other $x$ in $I\mathclose{\text{.}}$ The concave-down case is the same with the inequalities reversed.
+Let $x > c$ be in $I\mathclose{\text{.}}$ By the Mean Value Theorem, $f(x) - f(c) = f'(t)(x - c)$ for some $t$ in $(c,\allowbreak x)\mathclose{\text{.}}$ Since $f'$ is increasing and $t > c\mathclose{\text{,}}$ $f'(t) > f'(c)\mathclose{\text{;}}$ multiplying by $x - c > 0$ gives $f(x) - f(c) > f'(c)(x - c)\mathclose{\text{.}}$ If $x < c\mathclose{\text{,}}$ the Mean Value Theorem on $[x,\allowbreak c]$ gives $f(c) - f(x) = f'(t)(c - x)$ with $x < t < c\mathclose{\text{,}}$ so $f'(t) < f'(c)\mathclose{\text{,}}$ and $f(c) - f(x) < f'(c)(c - x)\mathclose{\text{,}}$ which rearranges to the same inequality. When $f'(c) = 0$ the tangent line is $y = f(c)\mathclose{\text{,}}$ so $f(x) > f(c)$ for every other $x$ in $I\mathclose{\text{.}}$ The concave-down case is the same with the inequalities reversed.
 \end{proof}
 
 The points where the concavity changes have a name.
 
 \begin{definitionbox}{Definition 8.5\enspace\textperiodcentered\enspace Inflection point}
-A point $(c, f(c))$ of the graph of $f$ is an \textbf{inflection point} if $f$ is continuous at $c$ and the graph changes concavity at $c\mathclose{\text{:}}$ for some $\delta > 0$ it is concave up on $(c - \delta, c)$ and concave down on $(c, c + \delta)\mathclose{\text{,}}$ or concave down and then concave up.
+A point $(c,\allowbreak f(c))$ of the graph of $f$ is an \textbf{inflection point} if $f$ is continuous at $c$ and the graph changes concavity at $c\mathclose{\text{:}}$ for some $\delta > 0$ it is concave up on $(c - \delta,\allowbreak c)$ and concave down on $(c,\allowbreak c + \delta)\mathclose{\text{,}}$ or concave down and then concave up.
 \end{definitionbox}
 
 \begin{theorembox}{Theorem 8.12\enspace\textperiodcentered\enspace The second derivative at an inflection point}
-If $(c, f(c))$ is an inflection point and $f''(c)$ exists, then $f''(c) = 0\mathclose{\text{.}}$
+If $(c,\allowbreak f(c))$ is an inflection point and $f''(c)$ exists, then $f''(c) = 0\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-Say the graph is concave up on $(c - \delta, c)$ and concave down on $(c, c + \delta)\mathclose{\text{,}}$ so that $f'$ is increasing on the first interval and decreasing on the second. Since $f''(c)$ exists, $f'$ is differentiable at $c\mathclose{\text{,}}$ hence continuous there. For $c - \delta < x < y < c\mathclose{\text{,}}$ $f'(x) < f'(y)\mathclose{\text{,}}$ and letting $y \to c$ gives $f'(x) \le f'(c)\mathclose{\text{;}}$ in the same way $f'(x) \le f'(c)$ for $c < x < c + \delta\mathclose{\text{.}}$ So $f'$ has a local maximum at $c\mathclose{\text{,}}$ and by Fermat’s theorem, applied to $f'\mathclose{\text{,}}$ its derivative there is 0: $f''(c) = 0\mathclose{\text{.}}$ The other case gives a local minimum of $f'\mathclose{\text{,}}$ with the same conclusion.
+Say the graph is concave up on $(c - \delta,\allowbreak c)$ and concave down on $(c,\allowbreak c + \delta)\mathclose{\text{,}}$ so that $f'$ is increasing on the first interval and decreasing on the second. Since $f''(c)$ exists, $f'$ is differentiable at $c\mathclose{\text{,}}$ hence continuous there. For $c - \delta < x < y < c\mathclose{\text{,}}$ $f'(x) < f'(y)\mathclose{\text{,}}$ and letting $y \to c$ gives $f'(x) \le f'(c)\mathclose{\text{;}}$ in the same way $f'(x) \le f'(c)$ for $c < x < c + \delta\mathclose{\text{.}}$ So $f'$ has a local maximum at $c\mathclose{\text{,}}$ and by Fermat’s theorem, applied to $f'\mathclose{\text{,}}$ its derivative there is 0: $f''(c) = 0\mathclose{\text{.}}$ The other case gives a local minimum of $f'\mathclose{\text{,}}$ with the same conclusion.
 \end{proof}
 
 So the candidates for inflection points are the points where $f'' = 0$ and the points where $f''$ does not exist, and a sign chart of $f''$ decides. The proof also shows that the slope $f'$ has a local maximum or minimum at an inflection point where $f''$ exists: compared with its neighbourhood, the graph is steepest there, or least steep.
@@ -567,16 +567,16 @@ For $\sigma(x) = \dfrac{1}{1 + e^{-x}}\mathclose{\text{,}}$ show that $\sigma' =
 Since $1 - \sigma(x) = \dfrac{1 + e^{-x} - 1}{1 + e^{-x}} = \dfrac{e^{-x}}{1 + e^{-x}}\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \sigma(x)\big(1 - \sigma(x)\big) &= \frac{1}{1 + e^{-x}}\cdot\frac{e^{-x}}{1 + e^{-x}} \\ &= \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma'(x). \end{aligned}
+\fitmath{\begin{aligned} \sigma(x)\big(1 - \sigma(x)\big) &= \frac{1}{1 + e^{-x}}\cdot\frac{e^{-x}}{1 + e^{-x}} \\ &= \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma'(x). \end{aligned}}
 \]
 
 Differentiate $\sigma' = \sigma - \sigma^2\mathclose{\text{,}}$ using the chain rule on $\sigma^2\mathclose{\text{:}}$
 
 \[
-\sigma'' = \sigma' - 2\sigma\sigma' = \sigma'(1 - 2\sigma).
+\fitmath{\sigma'' = \sigma' - 2\sigma\sigma' = \sigma'(1 - 2\sigma).}
 \]
 
-Since $\sigma' > 0\mathclose{\text{,}}$ $\sigma''$ has the sign of $1 - 2\sigma\mathclose{\text{.}}$ Now $1 - 2\sigma(x) > 0$ exactly when $\sigma(x) < \tfrac12\mathclose{\text{,}}$ that is, when $1 + e^{-x} > 2\mathclose{\text{,}}$ that is, when $e^{-x} > 1\mathclose{\text{,}}$ that is, when $x < 0\mathclose{\text{.}}$ So $\sigma'' > 0$ for $x < 0$ and $\sigma'' < 0$ for $x > 0\mathclose{\text{:}}$ the graph is concave up on $(-\infty, 0)$ and concave down on $(0, \infty)\mathclose{\text{,}}$ and $\big(0, \sigma(0)\big) = \big(0, \tfrac12\big)$ is an inflection point. Finally, $\sigma'$ is increasing on $(-\infty, 0]$ and decreasing on $[0, \infty)$ (Theorem 8.8 applied to $\sigma'\mathclose{\text{,}}$ whose derivative is $\sigma''\mathclose{\text{),}}$ so its absolute maximum value is $\sigma'(0) = \tfrac14\mathclose{\text{:}}$ the sigmoid is steepest at its inflection point, as the table above showed.
+Since $\sigma' > 0\mathclose{\text{,}}$ $\sigma''$ has the sign of $1 - 2\sigma\mathclose{\text{.}}$ Now $1 - 2\sigma(x) > 0$ exactly when $\sigma(x) < \tfrac12\mathclose{\text{,}}$ that is, when $1 + e^{-x} > 2\mathclose{\text{,}}$ that is, when $e^{-x} > 1\mathclose{\text{,}}$ that is, when $x < 0\mathclose{\text{.}}$ So $\sigma'' > 0$ for $x < 0$ and $\sigma'' < 0$ for $x > 0\mathclose{\text{:}}$ the graph is concave up on $(-\infty,\allowbreak 0)$ and concave down on $(0,\allowbreak \infty)\mathclose{\text{,}}$ and $\big(0,\allowbreak \sigma(0)\big) = \big(0,\allowbreak \tfrac12\big)$ is an inflection point. Finally, $\sigma'$ is increasing on $(-\infty,\allowbreak 0]$ and decreasing on $[0,\allowbreak \infty)$ (Theorem 8.8 applied to $\sigma'\mathclose{\text{,}}$ whose derivative is $\sigma''\mathclose{\text{),}}$ so its absolute maximum value is $\sigma'(0) = \tfrac14\mathclose{\text{:}}$ the sigmoid is steepest at its inflection point, as the table above showed.
 \end{examplebox}
 
 In machine learning, $\sigma(x)$ turns a score $x$ into a probability. Its slope is at most $\tfrac14$ and very small when $\abs{x}$ is large, which matters when a model is trained by following slopes, as in Section 8.7.
@@ -603,7 +603,7 @@ Suppose that $f'(c) = 0$ and $f''(c)$ exists.
 Suppose $f''(c) > 0\mathclose{\text{.}}$ Since $f'(c) = 0\mathclose{\text{,}}$
 
 \[
-f''(c) = \lim_{x\to c}\frac{f'(x) - f'(c)}{x - c} = \lim_{x\to c}\frac{f'(x)}{x - c} > 0.
+\fitmath{f''(c) = \lim_{x\to c}\frac{f'(x) - f'(c)}{x - c} = \lim_{x\to c}\frac{f'(x)}{x - c} > 0.}
 \]
 
 So, as in the proof of Fermat’s theorem, there is a $\delta > 0$ such that $\dfrac{f'(x)}{x - c} > 0$ whenever $0 < \abs{x - c} < \delta\mathclose{\text{:}}$ then $f'(x) < 0$ for $c - \delta < x < c$ and $f'(x) > 0$ for $c < x < c + \delta\mathclose{\text{.}}$ $f$ is differentiable near $c$ (as $f''(c)$ exists), so the first derivative test gives a local minimum. If $f''(c) < 0\mathclose{\text{,}}$ the signs reverse and give a local maximum. For the third case, the three functions $x^4\mathclose{\text{,}}$ $-x^4$ and $x^3$ all have $f'(0) = f''(0) = 0\mathclose{\text{,}}$ and they have a minimum, a maximum and neither at 0.
@@ -615,12 +615,12 @@ Find the local extrema and the inflection points of $f(x) = x^4 - 4x^3\mathclose
 The derivatives are
 
 \[
-\begin{aligned} f'(x) &= 4x^3 - 12x^2 = 4x^2(x - 3), \\ f''(x) &= 12x^2 - 24x = 12x(x - 2). \end{aligned}
+\fitmath{\begin{aligned} f'(x) &= 4x^3 - 12x^2 = 4x^2(x - 3), \\ f''(x) &= 12x^2 - 24x = 12x(x - 2). \end{aligned}}
 \]
 
-\textbf{Extrema.} The critical numbers are 0 and 3. At 3, $f''(3) = 108 - 72 = 36 > 0\mathclose{\text{,}}$ so $f(3) = 81 - 108 = -27$ is a local minimum value. At 0, $f''(0) = 0\mathclose{\text{,}}$ and the test says nothing. Use the first derivative test instead: for $x < 0$ and for $0 < x < 3\mathclose{\text{,}}$ $4x^2 > 0$ and $x - 3 < 0\mathclose{\text{,}}$ so $f'(x) < 0$ on both sides of 0. There is no extremum at 0: the graph flattens out for a moment as it falls. In fact $f$ is decreasing on $(-\infty, 3]$ and increasing on $[3, \infty)\mathclose{\text{,}}$ so $-27$ is the absolute minimum value.
+\textbf{Extrema.} The critical numbers are 0 and 3. At 3, $f''(3) = 108 - 72 = 36 > 0\mathclose{\text{,}}$ so $f(3) = 81 - 108 = -27$ is a local minimum value. At 0, $f''(0) = 0\mathclose{\text{,}}$ and the test says nothing. Use the first derivative test instead: for $x < 0$ and for $0 < x < 3\mathclose{\text{,}}$ $4x^2 > 0$ and $x - 3 < 0\mathclose{\text{,}}$ so $f'(x) < 0$ on both sides of 0. There is no extremum at 0: the graph flattens out for a moment as it falls. In fact $f$ is decreasing on $(-\infty,\allowbreak 3]$ and increasing on $[3,\allowbreak \infty)\mathclose{\text{,}}$ so $-27$ is the absolute minimum value.
 
-\textbf{Concavity.} $f''(x) = 12x(x - 2)$ is positive for $x < 0\mathclose{\text{,}}$ negative for $0 < x < 2$ and positive for $x > 2\mathclose{\text{.}}$ The graph is concave up on $(-\infty, 0)\mathclose{\text{,}}$ concave down on $(0, 2)$ and concave up on $(2, \infty)\mathclose{\text{,}}$ with inflection points $(0, 0)$ and $(2, f(2)) = (2, -16)\mathclose{\text{.}}$ At the origin the graph has a horizontal tangent and an inflection point at once.
+\textbf{Concavity.} $f''(x) = 12x(x - 2)$ is positive for $x < 0\mathclose{\text{,}}$ negative for $0 < x < 2$ and positive for $x > 2\mathclose{\text{.}}$ The graph is concave up on $(-\infty,\allowbreak 0)\mathclose{\text{,}}$ concave down on $(0,\allowbreak 2)$ and concave up on $(2,\allowbreak \infty)\mathclose{\text{,}}$ with inflection points $(0,\allowbreak 0)$ and $(2,\allowbreak f(2)) = (2,\allowbreak -16)\mathclose{\text{.}}$ At the origin the graph has a horizontal tangent and an inflection point at once.
 \end{examplebox}
 
 \begin{tipbox}{Tip}
@@ -657,18 +657,18 @@ Sketch the graph of $f(x) = \dfrac{x^2}{x^2 - 4}\mathclose{\text{.}}$
 \item \textbf{Increase and decrease.} By the quotient rule (Module 5),
 
 \[
-f'(x) = \frac{2x(x^2 - 4) - x^2\cdot 2x}{(x^2 - 4)^2} = \frac{-8x}{(x^2 - 4)^2}.
+\fitmath{f'(x) = \frac{2x(x^2 - 4) - x^2\cdot 2x}{(x^2 - 4)^2} = \frac{-8x}{(x^2 - 4)^2}.}
 \]
 
-The denominator is positive, so $f'(x) > 0$ for $x < 0$ and $f'(x) < 0$ for $x > 0$ ($x \ne \pm2\mathclose{\text{).}}$ So $f$ is increasing on $(-\infty, -2)$ and on $(-2, 0]\mathclose{\text{,}}$ and decreasing on $[0, 2)$ and on $(2, \infty)\mathclose{\text{.}}$
+The denominator is positive, so $f'(x) > 0$ for $x < 0$ and $f'(x) < 0$ for $x > 0$ ($x \ne \pm2\mathclose{\text{).}}$ So $f$ is increasing on $(-\infty,\allowbreak -2)$ and on $(-2,\allowbreak 0]\mathclose{\text{,}}$ and decreasing on $[0,\allowbreak 2)$ and on $(2,\allowbreak \infty)\mathclose{\text{.}}$
 \item \textbf{Local extrema.} The only critical number is 0, where $f'$ changes from positive to negative: $f(0) = 0$ is a local maximum value. It is not an absolute maximum, since $f(x) \to \infty$ as $x \to 2^+\mathclose{\text{.}}$
 \item \textbf{Concavity.} Write $f'(x) = -8x(x^2 - 4)^{-2}$ and use the product and chain rules:
 
 \[
-\begin{aligned} f''(x) &= -8(x^2 - 4)^{-2} + 32x^2(x^2 - 4)^{-3} \\ &= \frac{-8(x^2 - 4) + 32x^2}{(x^2 - 4)^3} = \frac{8(3x^2 + 4)}{(x^2 - 4)^3}. \end{aligned}
+\fitmath{\begin{aligned} f''(x) &= -8(x^2 - 4)^{-2} + 32x^2(x^2 - 4)^{-3} \\ &= \frac{-8(x^2 - 4) + 32x^2}{(x^2 - 4)^3} = \frac{8(3x^2 + 4)}{(x^2 - 4)^3}. \end{aligned}}
 \]
 
-The top is always positive, so $f''$ has the sign of $x^2 - 4\mathclose{\text{:}}$ the graph is concave up on $(-\infty, -2)$ and $(2, \infty)\mathclose{\text{,}}$ and concave down on $(-2, 2)\mathclose{\text{.}}$ The concavity changes only at $\pm2\mathclose{\text{,}}$ which are not in the domain: no inflection points.
+The top is always positive, so $f''$ has the sign of $x^2 - 4\mathclose{\text{:}}$ the graph is concave up on $(-\infty,\allowbreak -2)$ and $(2,\allowbreak \infty)\mathclose{\text{,}}$ and concave down on $(-2,\allowbreak 2)\mathclose{\text{.}}$ The concavity changes only at $\pm2\mathclose{\text{,}}$ which are not in the domain: no inflection points.
 \item \textbf{Sketch.} Figure 8.4, left: two outer branches above $y = 1\mathclose{\text{,}}$ concave up, falling from the vertical asymptotes towards $y = 1\mathclose{\text{;}}$ a middle branch, concave down, with its peak at the origin and plunging to $-\infty$ at both asymptotes. Two more points help: $f(\pm1) = -\tfrac13$ and $f(\pm3) = \tfrac95\mathclose{\text{.}}$
 \end{enumerate}
 \end{examplebox}
@@ -681,17 +681,17 @@ Sketch the graph of $f(x) = xe^{-x}\mathclose{\text{.}}$
 \item \textbf{Intercepts.} $e^{-x} > 0\mathclose{\text{,}}$ so $f(x) = 0$ only at $x = 0\mathclose{\text{:}}$ the origin.
 \item \textbf{Symmetry.} $f(-1) = -e$ and $f(1) = e^{-1}\mathclose{\text{,}}$ so $f$ is neither even nor odd.
 \item \textbf{Asymptotes.} $f$ is continuous, so there are no vertical asymptotes. As $x \to \infty\mathclose{\text{,}}$ $xe^{-x} = \dfrac{x}{e^x} \to 0\mathclose{\text{,}}$ because exponentials grow faster than powers (Module 7, by L’Hôpital’s rule): the \mbox{$x$-axis} is a horizontal asymptote on the right. As $x \to -\infty\mathclose{\text{,}}$ $x \to -\infty$ and $e^{-x} \to \infty\mathclose{\text{,}}$ so $f(x) \to -\infty\mathclose{\text{.}}$
-\item \textbf{Increase and decrease.} By the product rule, $f'(x) = e^{-x} - xe^{-x} = (1 - x)e^{-x}\mathclose{\text{.}}$ Since $e^{-x} > 0\mathclose{\text{,}}$ $f'$ has the sign of $1 - x\mathclose{\text{:}}$ $f$ is increasing on $(-\infty, 1]$ and decreasing on $[1, \infty)\mathclose{\text{.}}$
+\item \textbf{Increase and decrease.} By the product rule, $f'(x) = e^{-x} - xe^{-x} = (1 - x)e^{-x}\mathclose{\text{.}}$ Since $e^{-x} > 0\mathclose{\text{,}}$ $f'$ has the sign of $1 - x\mathclose{\text{:}}$ $f$ is increasing on $(-\infty,\allowbreak 1]$ and decreasing on $[1,\allowbreak \infty)\mathclose{\text{.}}$
 \item \textbf{Extrema.} So $f(1) = e^{-1} = \tfrac1e \approx 0.368$ is not only a local maximum value but the absolute maximum value: $f$ rises to it and falls after it.
-\item \textbf{Concavity.} $f''(x) = -e^{-x} - (1 - x)e^{-x} = (x - 2)e^{-x}\mathclose{\text{,}}$ negative for $x < 2$ and positive for $x > 2\mathclose{\text{.}}$ The graph is concave down on $(-\infty, 2)$ and concave up on $(2, \infty)\mathclose{\text{,}}$ with an inflection point at $\big(2, 2e^{-2}\big) \approx (2, 0.271)\mathclose{\text{.}}$
-\item \textbf{Sketch.} Figure 8.4, right: rising steeply from $-\infty$ through the origin, peaking at $\big(1, \tfrac1e\big)\mathclose{\text{,}}$ and decaying towards the \mbox{$x$-axis}, the bend reversing at $x = 2\mathclose{\text{.}}$
+\item \textbf{Concavity.} $f''(x) = -e^{-x} - (1 - x)e^{-x} = (x - 2)e^{-x}\mathclose{\text{,}}$ negative for $x < 2$ and positive for $x > 2\mathclose{\text{.}}$ The graph is concave down on $(-\infty,\allowbreak 2)$ and concave up on $(2,\allowbreak \infty)\mathclose{\text{,}}$ with an inflection point at $\big(2,\allowbreak 2e^{-2}\big) \approx (2,\allowbreak 0.271)\mathclose{\text{.}}$
+\item \textbf{Sketch.} Figure 8.4, right: rising steeply from $-\infty$ through the origin, peaking at $\big(1,\allowbreak \tfrac1e\big)\mathclose{\text{,}}$ and decaying towards the \mbox{$x$-axis}, the bend reversing at $x = 2\mathclose{\text{.}}$
 \end{enumerate}
 \end{examplebox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-08-4.pdf}
-\captionof{figure}{The two sketches. Left: $y = \dfrac{x^2}{x^2 - 4}\mathclose{\text{,}}$ with vertical asymptotes $x = \pm2\mathclose{\text{,}}$ horizontal asymptote $y = 1$ (dashed), and a local maximum at the origin; it is concave up outside $[-2, 2]$ and concave down inside, without inflection points. Right: $y = xe^{-x}\mathclose{\text{,}}$ with its maximum $\tfrac1e$ at $x = 1$ and its inflection point at $x = 2\mathclose{\text{.}}$}\label{m08:fig-08-4}
+\captionof{figure}{The two sketches. Left: $y = \dfrac{x^2}{x^2 - 4}\mathclose{\text{,}}$ with vertical asymptotes $x = \pm2\mathclose{\text{,}}$ horizontal asymptote $y = 1$ (dashed), and a local maximum at the origin; it is concave up outside $[-2,\allowbreak 2]$ and concave down inside, without inflection points. Right: $y = xe^{-x}\mathclose{\text{,}}$ with its maximum $\tfrac1e$ at $x = 1$ and its inflection point at $x = 2\mathclose{\text{.}}$}\label{m08:fig-08-4}
 \end{figurebox}
 
 The widget below does the sign charts for you, numerically. Use it to check a sketch, not to replace one: it looks only at its window and at the points of its grid.
@@ -741,7 +741,7 @@ print(sp.solve(3*z**2 + 4, z))
 [-2*sqrt(3)*I/3, 2*sqrt(3)*I/3]
 \end{codeoutput}
 
-Read \code{\&} as “and” and \code{Ne(x, -2)} as $x \ne -2\mathclose{\text{:}}$ $f' > 0$ for $x < 0\mathclose{\text{,}}$ $x \ne -2\mathclose{\text{,}}$ and $f'' < 0$ on $(-2, 2)\mathclose{\text{,}}$ as in the example. Without \code{real=True}, \code{solve} returns complex solutions too: $3z^2 + 4 = 0$ has the solutions $\pm\tfrac{2}{\sqrt3}i\mathclose{\text{,}}$ where $i^2 = -1\mathclose{\text{,}}$ which are of no use on a graph.
+Read \code{\&} as “and” and \code{Ne(x, -2)} as $x \ne -2\mathclose{\text{:}}$ $f' > 0$ for $x < 0\mathclose{\text{,}}$ $x \ne -2\mathclose{\text{,}}$ and $f'' < 0$ on $(-2,\allowbreak 2)\mathclose{\text{,}}$ as in the example. Without \code{real=True}, \code{solve} returns complex solutions too: $3z^2 + 4 = 0$ has the solutions $\pm\tfrac{2}{\sqrt3}i\mathclose{\text{,}}$ where $i^2 = -1\mathclose{\text{,}}$ which are of no use on a graph.
 \end{computebox}
 
 \section{Optimisation problems}\label{m08:optimisation}
@@ -775,7 +775,7 @@ Suppose a rectangular sheet of cardboard is 24 cm by 45 cm. Cut a square of side
 The base of the box is $(45 - 2x)$ by $(24 - 2x)$ cm and its height is $x$ cm, so its volume is
 
 \[
-V(x) = x(24 - 2x)(45 - 2x) \text{ cm}^3.
+\fitmath{V(x) = x(24 - 2x)(45 - 2x) \text{ cm}^3.}
 \]
 
 The cuts need $x \ge 0$ and $24 - 2x \ge 0\mathclose{\text{,}}$ so $0 \le x \le 12$ (at the ends the box is flat, with volume 0). Numbers first:
@@ -794,10 +794,10 @@ $V(x)$ & $946$ & $1640$ & $2106$ & $2368$ & $2450$ & $2376$ & $2170$ & $1856$ & 
 The best cut seems to be near 5 cm. Now calculus. Expand: $V(x) = 4x^3 - 138x^2 + 1080x\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} V'(x) &= 12x^2 - 276x + 1080 \\ &= 12(x^2 - 23x + 90) = 12(x - 5)(x - 18). \end{aligned}
+\fitmath{\begin{aligned} V'(x) &= 12x^2 - 276x + 1080 \\ &= 12(x^2 - 23x + 90) = 12(x - 5)(x - 18). \end{aligned}}
 \]
 
-The critical numbers are 5 and 18, and only 5 lies in $[0, 12]\mathclose{\text{.}}$ By the closed interval method, compare $V(0) = 0\mathclose{\text{,}}$ $V(5) = 5 \cdot 14 \cdot 35 = 2450$ and $V(12) = 0\mathclose{\text{:}}$ the largest volume is 2450 cm³, about 2.45 litres, with cuts of 5 cm, for a box 35 cm by 14 cm by 5 cm deep. The critical number 18 is a value of $x$ for which no box exists.
+The critical numbers are 5 and 18, and only 5 lies in $[0,\allowbreak 12]\mathclose{\text{.}}$ By the closed interval method, compare $V(0) = 0\mathclose{\text{,}}$ $V(5) = 5 \cdot 14 \cdot 35 = 2450$ and $V(12) = 0\mathclose{\text{:}}$ the largest volume is 2450 cm³, about 2.45 litres, with cuts of 5 cm, for a box 35 cm by 14 cm by 5 cm deep. The critical number 18 is a value of $x$ for which no box exists.
 \end{examplebox}
 
 \begin{examplebox}{Example 8.14\enspace\textperiodcentered\enspace A can with the least metal}
@@ -806,85 +806,85 @@ A cylindrical can must hold 330 cm³ (330 ml, a common size for drinks). Which r
 The area is $A = 2\pi r^2 + 2\pi rh\mathclose{\text{:}}$ two discs and the side, which unrolls into a rectangle of width $2\pi r$ and height $h\mathclose{\text{.}}$ The volume condition $\pi r^2h = 330$ gives $h = \dfrac{330}{\pi r^2}\mathclose{\text{,}}$ so
 
 \[
-A(r) = 2\pi r^2 + 2\pi r\cdot\frac{330}{\pi r^2} = 2\pi r^2 + \frac{660}{r}, \qquad r > 0.
+\fitmath{A(r) = 2\pi r^2 + 2\pi r\cdot\frac{330}{\pi r^2} = 2\pi r^2 + \frac{660}{r}, \qquad r > 0.}
 \]
 
-The interval $(0, \infty)$ is not closed: no closed interval method. Differentiate:
+The interval $(0,\allowbreak \infty)$ is not closed: no closed interval method. Differentiate:
 
 \[
-A'(r) = 4\pi r - \frac{660}{r^2} = \frac{4\pi r^3 - 660}{r^2},
+\fitmath{A'(r) = 4\pi r - \frac{660}{r^2} = \frac{4\pi r^3 - 660}{r^2},}
 \]
 
 which is 0 when $r^3 = \dfrac{660}{4\pi} = \dfrac{165}{\pi}\mathclose{\text{,}}$ at $r^* = \sqrt[3]{165/\pi} \approx 3.745$ cm. For $r < r^*$ the top $4\pi r^3 - 660$ is negative, and for $r > r^*$ it is positive, so by Theorem 8.14, $A(r^*)$ is the absolute minimum. The height is then
 
 \[
-h = \frac{330}{\pi r^{*2}} = \frac{330}{\pi r^{*3}}\,r^* = \frac{330}{165}\,r^* = 2r^* \approx 7.49 \text{ cm},
+\fitmath{h = \frac{330}{\pi r^{*2}} = \frac{330}{\pi r^{*3}}\,r^* = \frac{330}{165}\,r^* = 2r^* \approx 7.49 \text{ cm},}
 \]
 
 using $\pi r^{*3} = 165\mathclose{\text{,}}$ and the area is $A(r^*) \approx 264.4$ cm². The best can is exactly as tall as it is wide: its height equals its diameter. The same steps with any volume $V$ in place of 330 give $r^{*3} = V/(2\pi)$ and again $h = 2r^*\mathclose{\text{.}}$ Real drinks cans are much taller than they are wide, so their makers weigh other things than the area of the metal.
 \end{examplebox}
 
 \begin{examplebox}{Example 8.15\enspace\textperiodcentered\enspace The closest point on a parabola}
-Find the point of the parabola $y = x^2$ closest to the point $(3, 0)\mathclose{\text{.}}$
+Find the point of the parabola $y = x^2$ closest to the point $(3,\allowbreak 0)\mathclose{\text{.}}$
 
-The distance from $(x, x^2)$ to $(3, 0)$ is $\sqrt{(x - 3)^2 + x^4}\mathclose{\text{.}}$ The square root is increasing, so the distance is smallest where its square is smallest, and the square, free of the root, is easier to differentiate:
+The distance from $(x,\allowbreak x^2)$ to $(3,\allowbreak 0)$ is $\sqrt{(x - 3)^2 + x^4}\mathclose{\text{.}}$ The square root is increasing, so the distance is smallest where its square is smallest, and the square, free of the root, is easier to differentiate:
 
 \[
-D(x) = (x - 3)^2 + x^4, \qquad x \text{ real}.
+\fitmath{D(x) = (x - 3)^2 + x^4, \qquad x \text{ real}.}
 \]
 
 $D'(x) = 2(x - 3) + 4x^3 = 2(2x^3 + x - 3)\mathclose{\text{.}}$ Trying small integers, $x = 1$ is a root of $2x^3 + x - 3\mathclose{\text{,}}$ and dividing by $x - 1$ gives
 
 \[
-D'(x) = 2(x - 1)(2x^2 + 2x + 3).
+\fitmath{D'(x) = 2(x - 1)(2x^2 + 2x + 3).}
 \]
 
-The quadratic factor has no real root, since its discriminant is $4 - 24 < 0\mathclose{\text{,}}$ so the only critical number is 1. And $D''(x) = 12x^2 + 2 > 0$ everywhere: $D$ is concave up on $\R\mathclose{\text{,}}$ so by Theorem 8.11 its critical number gives the absolute minimum. The closest point is $(1, 1)\mathclose{\text{,}}$ at distance $\sqrt{D(1)} = \sqrt{4 + 1} = \sqrt5 \approx 2.236\mathclose{\text{.}}$ A check: the segment from $(3, 0)$ to $(1, 1)$ has slope $-\tfrac12\mathclose{\text{,}}$ and the tangent to the parabola at $(1, 1)$ has slope 2; since $2 \cdot \big(-\tfrac12\big) = -1\mathclose{\text{,}}$ they are perpendicular, as the shortest path to a curve should be.
+The quadratic factor has no real root, since its discriminant is $4 - 24 < 0\mathclose{\text{,}}$ so the only critical number is 1. And $D''(x) = 12x^2 + 2 > 0$ everywhere: $D$ is concave up on $\R\mathclose{\text{,}}$ so by Theorem 8.11 its critical number gives the absolute minimum. The closest point is $(1,\allowbreak 1)\mathclose{\text{,}}$ at distance $\sqrt{D(1)} = \sqrt{4 + 1} = \sqrt5 \approx 2.236\mathclose{\text{.}}$ A check: the segment from $(3,\allowbreak 0)$ to $(1,\allowbreak 1)$ has slope $-\tfrac12\mathclose{\text{,}}$ and the tangent to the parabola at $(1,\allowbreak 1)$ has slope 2; since $2 \cdot \big(-\tfrac12\big) = -1\mathclose{\text{,}}$ they are perpendicular, as the shortest path to a curve should be.
 \end{examplebox}
 
 \begin{examplebox}{Example 8.16\enspace\textperiodcentered\enspace Snell’s law from the principle of least time}
 A lifeguard on a beach runs faster than she swims. To reach a swimmer in the sea as fast as possible she should not head straight for him: running a little further along the beach shortens the slow swim. Light faces the same problem when it passes from air into water, where it travels more slowly, and \textbf{Fermat’s principle} says that light takes the path of least time. Find the path.
 
-Put the boundary on the \mbox{$x$-axis}, the start $A = (0, a)$ above it and the end $B = (d, -b)$ below it, with $a, b, d > 0\mathclose{\text{.}}$ Light crosses the boundary at $P = (x, 0)\mathclose{\text{,}}$ travelling at speed $v_1$ from $A$ to $P$ and $v_2$ from $P$ to $B\mathclose{\text{.}}$ Distance over speed gives the time:
+Put the boundary on the \mbox{$x$-axis}, the start $A = (0,\allowbreak a)$ above it and the end $B = (d,\allowbreak -b)$ below it, with $a,\allowbreak b,\allowbreak d > 0\mathclose{\text{.}}$ Light crosses the boundary at $P = (x,\allowbreak 0)\mathclose{\text{,}}$ travelling at speed $v_1$ from $A$ to $P$ and $v_2$ from $P$ to $B\mathclose{\text{.}}$ Distance over speed gives the time:
 
 \[
-T(x) = \frac{\sqrt{a^2 + x^2}}{v_1} + \frac{\sqrt{b^2 + (d - x)^2}}{v_2}.
+\fitmath{T(x) = \frac{\sqrt{a^2 + x^2}}{v_1} + \frac{\sqrt{b^2 + (d - x)^2}}{v_2}.}
 \]
 
 By the chain rule,
 
 \[
-T'(x) = \frac{x}{v_1\sqrt{a^2 + x^2}} - \frac{d - x}{v_2\sqrt{b^2 + (d - x)^2}}.
+\fitmath{T'(x) = \frac{x}{v_1\sqrt{a^2 + x^2}} - \frac{d - x}{v_2\sqrt{b^2 + (d - x)^2}}.}
 \]
 
 Let $\theta_1$ be the angle between $AP$ and the vertical, and $\theta_2$ the angle between $PB$ and the vertical. For $0 < x < d$ the right triangles give $\sin\theta_1 = \dfrac{x}{\sqrt{a^2 + x^2}}$ and $\sin\theta_2 = \dfrac{d - x}{\sqrt{b^2 + (d - x)^2}}\mathclose{\text{,}}$ so
 
 \[
-T'(x) = 0 \quad\iff\quad \frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}.
+\fitmath{T'(x) = 0 \quad\iff\quad \frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}.}
 \]
 
 This is \textbf{Snell’s law of refraction}. Is it a minimum? Differentiating again,
 
 \[
-T''(x) = \frac{a^2}{v_1(a^2 + x^2)^{3/2}} + \frac{b^2}{v_2\big(b^2 + (d - x)^2\big)^{3/2}} > 0,
+\fitmath{T''(x) = \frac{a^2}{v_1(a^2 + x^2)^{3/2}} + \frac{b^2}{v_2\big(b^2 + (d - x)^2\big)^{3/2}} > 0,}
 \]
 
-so $T$ is concave up on $\R\mathclose{\text{.}}$ Also $T'(0) < 0 < T'(d)\mathclose{\text{,}}$ so by the Intermediate Value Theorem $T'$ has a zero between 0 and $d\mathclose{\text{,}}$ and only one, since $T'$ is increasing. By Theorem 8.11 that zero gives the absolute minimum of $T\mathclose{\text{:}}$ the path of least time obeys Snell’s law. With numbers: light travels about 1.33 times as fast in air as in water (the refractive index of water is about 1.33), so take $v_1/v_2 = \tfrac43\mathclose{\text{,}}$ $a = 3\mathclose{\text{,}}$ $b = 4$ and $d = 7\mathclose{\text{.}}$ At $x = 4\mathclose{\text{,}}$ $\sin\theta_1 = \tfrac{4}{5}$ and $\sin\theta_2 = \tfrac{3}{5}\mathclose{\text{,}}$ and $\dfrac{4/5}{3/5} = \tfrac43 = \dfrac{v_1}{v_2}\mathclose{\text{:}}$ the light enters the water at $(4, 0)\mathclose{\text{.}}$
+so $T$ is concave up on $\R\mathclose{\text{.}}$ Also $T'(0) < 0 < T'(d)\mathclose{\text{,}}$ so by the Intermediate Value Theorem $T'$ has a zero between 0 and $d\mathclose{\text{,}}$ and only one, since $T'$ is increasing. By Theorem 8.11 that zero gives the absolute minimum of $T\mathclose{\text{:}}$ the path of least time obeys Snell’s law. With numbers: light travels about 1.33 times as fast in air as in water (the refractive index of water is about 1.33), so take $v_1/v_2 = \tfrac43\mathclose{\text{,}}$ $a = 3\mathclose{\text{,}}$ $b = 4$ and $d = 7\mathclose{\text{.}}$ At $x = 4\mathclose{\text{,}}$ $\sin\theta_1 = \tfrac{4}{5}$ and $\sin\theta_2 = \tfrac{3}{5}\mathclose{\text{,}}$ and $\dfrac{4/5}{3/5} = \tfrac43 = \dfrac{v_1}{v_2}\mathclose{\text{:}}$ the light enters the water at $(4,\allowbreak 0)\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{examplebox}{Example 8.17\enspace\textperiodcentered\enspace The cheapest cost per unit}
 Suppose that making $q$ units of a product per week costs $C(q) = 1800 + 6q + 0.02q^2$ pounds (a made-up cost: a fixed £1800, plus costs that grow faster than the output). How many units minimise the \textbf{average cost} $A(q) = C(q)/q\mathclose{\text{,}}$ the cost per unit?
 
 \[
-A(q) = \frac{1800}{q} + 6 + 0.02q, \qquad q > 0.
+\fitmath{A(q) = \frac{1800}{q} + 6 + 0.02q, \qquad q > 0.}
 \]
 
-$A'(q) = -\dfrac{1800}{q^2} + 0.02\mathclose{\text{,}}$ which is 0 when $q^2 = 90\,000\mathclose{\text{,}}$ at $q = 300\mathclose{\text{.}}$ And $A''(q) = \dfrac{3600}{q^3} > 0$ for $q > 0\mathclose{\text{:}}$ $A$ is concave up on $(0, \infty)\mathclose{\text{,}}$ so by Theorem 8.11, $A(300)$ is the absolute minimum. The cheapest cost per unit is $A(300) = 6 + 6 + 6 = 18\mathclose{\text{,}}$ that is, £18, at 300 units a week.
+$A'(q) = -\dfrac{1800}{q^2} + 0.02\mathclose{\text{,}}$ which is 0 when $q^2 = 90\,000\mathclose{\text{,}}$ at $q = 300\mathclose{\text{.}}$ And $A''(q) = \dfrac{3600}{q^3} > 0$ for $q > 0\mathclose{\text{:}}$ $A$ is concave up on $(0,\allowbreak \infty)\mathclose{\text{,}}$ so by Theorem 8.11, $A(300)$ is the absolute minimum. The cheapest cost per unit is $A(300) = 6 + 6 + 6 = 18\mathclose{\text{,}}$ that is, £18, at 300 units a week.
 
 Economists call the derivative $C'(q)$ the \textbf{marginal cost}: by linear approximation (Module 7), $C(q + 1) - C(q) \approx C'(q)\mathclose{\text{,}}$ the cost of one more unit. Here $C'(q) = 6 + 0.04q\mathclose{\text{,}}$ and $C'(300) = 18\mathclose{\text{:}}$ at the best output, the marginal cost equals the average cost. That is no coincidence. By the quotient rule,
 
 \[
-A'(q) = \frac{qC'(q) - C(q)}{q^2},
+\fitmath{A'(q) = \frac{qC'(q) - C(q)}{q^2},}
 \]
 
 which is 0 exactly when $C'(q) = C(q)/q\mathclose{\text{.}}$ While making one more unit costs less than the average, it pulls the average down; once it costs more, it pushes the average up.
@@ -902,7 +902,7 @@ Every example so far solved $f'(x) = 0$ by algebra. Often that is impossible: th
 To minimise a differentiable function $f\mathclose{\text{,}}$ choose a starting point $x_0$ and a \textbf{step size} $\eta > 0\mathclose{\text{,}}$ and compute
 
 \[
-x_{k+1} = x_k - \eta f'(x_k), \qquad k = 0, 1, 2, \dots
+\fitmath{x_{k+1} = x_k - \eta f'(x_k), \qquad k = 0, 1, 2, \dots}
 \]
 
 The Greek letter $\eta$ is read “eta”. In machine learning the step size is called the \textbf{learning rate}.
@@ -911,7 +911,7 @@ The Greek letter $\eta$ is read “eta”. In machine learning the step size is 
 Why does this go downhill? If $f'(x_k) > 0\mathclose{\text{,}}$ the graph slopes upwards at $x_k\mathclose{\text{,}}$ and the step moves left; if $f'(x_k) < 0\mathclose{\text{,}}$ it slopes downwards, and the step moves right. By the linearisation of Module 7,
 
 \[
-\begin{aligned} f(x_{k+1}) &\approx f(x_k) + f'(x_k)(x_{k+1} - x_k) \\ &= f(x_k) - \eta f'(x_k)^2, \end{aligned}
+\fitmath{\begin{aligned} f(x_{k+1}) &\approx f(x_k) + f'(x_k)(x_{k+1} - x_k) \\ &= f(x_k) - \eta f'(x_k)^2, \end{aligned}}
 \]
 
 which is less than $f(x_k)$ when $f'(x_k) \ne 0\mathclose{\text{,}}$ at least when the step is small enough for the approximation to be good. And the steps stop moving exactly at critical numbers: $x_{k+1} = x_k$ means $f'(x_k) = 0\mathclose{\text{.}}$ How large should $\eta$ be? A parabola answers that completely.
@@ -942,7 +942,7 @@ Near a minimum $c$ where $f''(c) > 0\mathclose{\text{,}}$ a function behaves muc
 \textbf{A rule of thumb for the step size.} Near a minimum $c$ with $f''(c) > 0\mathclose{\text{,}}$ the linearisation of $f'$ at $c$ (Module 7) gives $f'(x) \approx f''(c)(x - c)\mathclose{\text{,}}$ since $f'(c) = 0\mathclose{\text{.}}$ So one step of gradient descent gives
 
 \[
-x_{k+1} - c \approx \big(1 - \eta f''(c)\big)(x_k - c),
+\fitmath{x_{k+1} - c \approx \big(1 - \eta f''(c)\big)(x_k - c),}
 \]
 
 the parabola of Example 8.18 with $q = f''(c)\mathclose{\text{.}}$ Started close to $c\mathclose{\text{,}}$ gradient descent settles at $c$ when $0 < \eta < 2/f''(c)\mathclose{\text{,}}$ and fastest when $\eta$ is near $1/f''(c)\mathclose{\text{.}}$ This argument is a rule of thumb, not a proof: the approximation holds only close to $c\mathclose{\text{.}}$ (When $f''$ is continuous near $c\mathclose{\text{,}}$ the Mean Value Theorem applied to $f'$ turns it into a proof that the steps converge for $0 < \eta < 2/f''(c)\mathclose{\text{.)}}$
@@ -953,7 +953,7 @@ Choosing $\eta = 1/f''(x_k)$ afresh at every step turns gradient descent into $x
 Figure 8.5 tries three step sizes on
 
 \[
-f(x) = \tfrac12x^2 + e^{-x}.
+\fitmath{f(x) = \tfrac12x^2 + e^{-x}.}
 \]
 
 Here $f'(x) = x - e^{-x}$ and $f''(x) = 1 + e^{-x} > 0\mathclose{\text{,}}$ so the graph is concave up and its one critical number, the solution $x^* \approx 0.567143$ of $x = e^{-x}$ found by Newton’s method in Module 7, gives the absolute minimum (Theorem 8.11). Since $e^{-x^*} = x^*\mathclose{\text{,}}$ $f''(x^*) = 1 + x^* \approx 1.567\mathclose{\text{:}}$ the rule of thumb predicts convergence for $\eta < 2/1.567 \approx 1.28\mathclose{\text{,}}$ fastest near $\eta \approx 0.64\mathclose{\text{.}}$
@@ -993,7 +993,7 @@ eta = 0.6: 3 1.23 0.6673 0.5748 0.5676 0.5672 0.5671 0.5671
 eta = 1.4: 3 -1.13 4.787 -1.903 10.15 -4.061 82.85 -33.14
 \end{codeoutput}
 
-With $\eta = 1.4$ the next step lands near $3.5 \times 10^{14}\mathclose{\text{,}}$ and two steps later \code{math.exp} fails with an overflow error: the number $e^{x}$ it is asked for is too large for a float. A program needs a rule for when to stop, usually when $\abs{f'(x_k)}$ is tiny. How many steps does each step size need until $\abs{f'(x_k)} < 10^{-10}\mathclose{\text{?}}$
+With $\eta = 1.4$ the next step lands near $3.5 \times 10^{14}\mathclose{\text{,}}$ and two steps later \code{math.\allowbreak{}exp} fails with an overflow error: the number $e^{x}$ it is asked for is too large for a float. A program needs a rule for when to stop, usually when $\abs{f'(x_k)}$ is tiny. How many steps does each step size need until $\abs{f'(x_k)} < 10^{-10}\mathclose{\text{?}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -1029,8 +1029,8 @@ Gradient descent finds a critical number, not necessarily the absolute minimum. 
 
 \begin{itemize}
 \item An absolute maximum or minimum is the largest or smallest value of $f$ on its whole domain (or on an interval); a local one is the largest or smallest among nearby values. By Fermat’s theorem, local extrema occur at critical numbers, where $f' = 0$ or $f'$ does not exist; not every critical number gives an extremum.
-\item The closed interval method: a continuous function on $[a, b]$ takes its absolute extreme values at critical numbers inside the interval or at the endpoints; compare the values there.
-\item Rolle’s theorem and the Mean Value Theorem: if $f$ is continuous on $[a, b]$ and differentiable on $(a, b)\mathclose{\text{,}}$ then $f'(c) = \dfrac{f(b) - f(a)}{b - a}$ for some $c$ in $(a, b)\mathclose{\text{.}}$ An average rate of change is an instantaneous rate somewhere. Cauchy’s version proves L’Hôpital’s rule.
+\item The closed interval method: a continuous function on $[a,\allowbreak b]$ takes its absolute extreme values at critical numbers inside the interval or at the endpoints; compare the values there.
+\item Rolle’s theorem and the Mean Value Theorem: if $f$ is continuous on $[a,\allowbreak b]$ and differentiable on $(a,\allowbreak b)\mathclose{\text{,}}$ then $f'(c) = \dfrac{f(b) - f(a)}{b - a}$ for some $c$ in $(a,\allowbreak b)\mathclose{\text{.}}$ An average rate of change is an instantaneous rate somewhere. Cauchy’s version proves L’Hôpital’s rule.
 \item Consequences: $f' = 0$ on an interval makes $f$ constant there; equal derivatives on an interval mean that the functions differ by a constant; $f' > 0$ makes $f$ increasing and $f' < 0$ decreasing.
 \item The first derivative test classifies a critical number by the change of sign of $f'\mathclose{\text{;}}$ the second derivative test by the sign of $f''(c)$ when $f'(c) = 0\mathclose{\text{,}}$ and it says nothing when $f''(c) = 0\mathclose{\text{.}}$
 \item $f'' > 0$ makes the graph concave up (convex), lying above its tangents; $f'' < 0$ concave down. Inflection points are where the concavity changes; $f''(c) = 0$ there if $f''(c)$ exists, but $f''(c) = 0$ alone does not make one.
@@ -1045,8 +1045,8 @@ Gradient descent finds a critical number, not necessarily the absolute minimum. 
 Find the absolute maximum and minimum values of each function on the given interval.
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) $f(x) = x^3 - 12x + 1$ on $[-3, 5]$
-\item (b) $g(x) = x - 2\sin x$ on $[0, 2\pi]$
+\item (a) $f(x) = x^3 - 12x + 1$ on $[-3,\allowbreak 5]$
+\item (b) $g(x) = x - 2\sin x$ on $[0,\allowbreak 2\pi]$
 \end{itemize}
 
 \solref{sol-m08:ex-8-1}
@@ -1054,10 +1054,10 @@ Find the absolute maximum and minimum values of each function on the given inter
 
 \begin{exercisebox}{Exercise 8.2\enspace\textperiodcentered\enspace The number c of the Mean Value Theorem\hfill \stars{1}}\label{m08:ex-8-2}
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Check that $f(x) = x^2 - 4x$ satisfies the hypotheses of the Mean Value Theorem on $[1, 5]\mathclose{\text{,}}$ and find every $c$ that the theorem promises.
-\item (b) The same for $f(x) = \dfrac1x$ on $[1, 3]\mathclose{\text{.}}$
-\item (c) Why does the theorem not apply to $f(x) = \abs{x - 1}$ on $[0, 3]\mathclose{\text{?}}$ Is there a $c$ anyway?
-\item (d) Show that for every quadratic $f(x) = px^2 + qx + r\mathclose{\text{,}}$ $p \ne 0\mathclose{\text{,}}$ and every interval $[a, b]\mathclose{\text{,}}$ the number $c$ is the midpoint $\tfrac{a + b}{2}\mathclose{\text{.}}$
+\item (a) Check that $f(x) = x^2 - 4x$ satisfies the hypotheses of the Mean Value Theorem on $[1,\allowbreak 5]\mathclose{\text{,}}$ and find every $c$ that the theorem promises.
+\item (b) The same for $f(x) = \dfrac1x$ on $[1,\allowbreak 3]\mathclose{\text{.}}$
+\item (c) Why does the theorem not apply to $f(x) = \abs{x - 1}$ on $[0,\allowbreak 3]\mathclose{\text{?}}$ Is there a $c$ anyway?
+\item (d) Show that for every quadratic $f(x) = px^2 + qx + r\mathclose{\text{,}}$ $p \ne 0\mathclose{\text{,}}$ and every interval $[a,\allowbreak b]\mathclose{\text{,}}$ the number $c$ is the midpoint $\tfrac{a + b}{2}\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m08:ex-8-2}
@@ -1096,7 +1096,7 @@ Sketch the graph of $f(x) = \dfrac{x^2}{x - 1}\mathclose{\text{,}}$ following th
 \begin{exercisebox}{Exercise 8.6\enspace\textperiodcentered\enspace Bounds from the Mean Value Theorem\hfill \stars{2}}\label{m08:ex-8-6}
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Show that $\abs{\sin b - \sin a} \le \abs{b - a}$ for all real $a$ and $b\mathclose{\text{.}}$
-\item (b) Show that $\dfrac{x}{1 + x} < \ln(1 + x) < x$ for every $x > 0\mathclose{\text{.}}$ (Apply the Mean Value Theorem to $\ln$ on $[1, 1 + x]\mathclose{\text{.)}}$
+\item (b) Show that $\dfrac{x}{1 + x} < \ln(1 + x) < x$ for every $x > 0\mathclose{\text{.}}$ (Apply the Mean Value Theorem to $\ln$ on $[1,\allowbreak 1 + x]\mathclose{\text{.)}}$
 \item (c) Use (b) to bound $\ln 1.1\mathclose{\text{,}}$ and compare with its value.
 \end{itemize}
 
@@ -1118,7 +1118,7 @@ A battery with voltage $V$ and internal resistance $r > 0$ drives a device of re
 Section 4.7 bounded the size of the error of the central difference of $x^3$ at 1, in floating point, by about $E(h) = h^2 + \dfrac{\varepsilon}{h}\mathclose{\text{,}}$ where $\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16}\mathclose{\text{,}}$ and stated that this bound is smallest at $h = (\varepsilon/2)^{1/3}\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Prove it: show that $E$ has its absolute minimum on $(0, \infty)$ at $h^* = (\varepsilon/2)^{1/3}\mathclose{\text{,}}$ and that $E(h^*) = 3h^{*2}\mathclose{\text{.}}$
+\item (a) Prove it: show that $E$ has its absolute minimum on $(0,\allowbreak \infty)$ at $h^* = (\varepsilon/2)^{1/3}\mathclose{\text{,}}$ and that $E(h^*) = 3h^{*2}\mathclose{\text{.}}$
 \item (b) Compute $h^*$ and $E(h^*)\mathclose{\text{,}}$ and compare with \hyperref[m04:rounding]{Section 4.7}.
 \end{itemize}
 
@@ -1126,10 +1126,10 @@ Section 4.7 bounded the size of the error of the central difference of $x^3$ at 
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 8.9\enspace\textperiodcentered\enspace Gradient descent by hand\hfill \stars{2}}\label{m08:ex-8-9}
-A machine-learning model predicts $y = wx$ from $x\mathclose{\text{,}}$ with one parameter $w\mathclose{\text{.}}$ On three (made-up) measurements $(x, y) = (1, 2)\mathclose{\text{,}}$ $(2, 3)$ and $(3, 7)\mathclose{\text{,}}$ its \textbf{mean squared error} is
+A machine-learning model predicts $y = wx$ from $x\mathclose{\text{,}}$ with one parameter $w\mathclose{\text{.}}$ On three (made-up) measurements $(x,\allowbreak y) = (1,\allowbreak 2)\mathclose{\text{,}}$ $(2,\allowbreak 3)$ and $(3,\allowbreak 7)\mathclose{\text{,}}$ its \textbf{mean squared error} is
 
 \[
-L(w) = \frac{(w - 2)^2 + (2w - 3)^2 + (3w - 7)^2}{3}.
+\fitmath{L(w) = \frac{(w - 2)^2 + (2w - 3)^2 + (3w - 7)^2}{3}.}
 \]
 
 \begin{itemize}[label={},leftmargin=1.2em]
@@ -1143,9 +1143,9 @@ L(w) = \frac{(w - 2)^2 + (2w - 3)^2 + (3w - 7)^2}{3}.
 
 \begin{exercisebox}{Exercise 8.10\enspace\textperiodcentered\enspace $e^\pi$ or $\pi^e\mathclose{\text{?}}$\hfill \stars{3}}\label{m08:ex-8-10}
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Find the absolute maximum value of $f(x) = \dfrac{\ln x}{x}$ on $(0, \infty)\mathclose{\text{.}}$
+\item (a) Find the absolute maximum value of $f(x) = \dfrac{\ln x}{x}$ on $(0,\allowbreak \infty)\mathclose{\text{.}}$
 \item (b) Without a calculator, decide which is larger, $e^\pi$ or $\pi^e\mathclose{\text{.}}$
-\item (c) Module 6 found that $y = x^{1/x}$ has a horizontal tangent at $x = e\mathclose{\text{.}}$ Show that $e^{1/e}$ is its absolute maximum value on $(0, \infty)\mathclose{\text{.}}$
+\item (c) Module 6 found that $y = x^{1/x}$ has a horizontal tangent at $x = e\mathclose{\text{.}}$ Show that $e^{1/e}$ is its absolute maximum value on $(0,\allowbreak \infty)\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m08:ex-8-10}
@@ -1179,25 +1179,25 @@ Hint: a segment that touches the inner corner and makes the angle $\theta$ with 
 \item 3 is not a critical number of $f$
 \item $f$ is constant near 3
 \end{enumerate}
-\item The absolute maximum value of $f(x) = x^2 - 2x$ on $[0, 3]$ is
+\item The absolute maximum value of $f(x) = x^2 - 2x$ on $[0,\allowbreak 3]$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $3$
 \item $1$
 \item $0$
 \item $-1$
 \end{enumerate}
-\item $f$ is differentiable on $\R\mathclose{\text{,}}$ $f(1) = 2$ and $f(4) = 11\mathclose{\text{.}}$ The Mean Value Theorem guarantees a number $c$ in $(1, 4)$ with
+\item $f$ is differentiable on $\R\mathclose{\text{,}}$ $f(1) = 2$ and $f(4) = 11\mathclose{\text{.}}$ The Mean Value Theorem guarantees a number $c$ in $(1,\allowbreak 4)$ with
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $f(c) = 3$
 \item $f'(c) = 9$
 \item $f'(c) = 0$
 \item $f'(c) = 3$
 \end{enumerate}
-\item $f'(x) = 0$ for every $x$ in the domain $(-\infty, 0) \cup (0, \infty)$ of $f\mathclose{\text{.}}$ What follows?
+\item $f'(x) = 0$ for every $x$ in the domain $(-\infty,\allowbreak 0) \cup (0,\allowbreak \infty)$ of $f\mathclose{\text{.}}$ What follows?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $f$ is constant
 \item $f(x) = 0$ for every $x \ne 0$
-\item $f$ is constant on $(-\infty, 0)$ and constant on $(0, \infty)\mathclose{\text{,}}$ possibly with different constants
+\item $f$ is constant on $(-\infty,\allowbreak 0)$ and constant on $(0,\allowbreak \infty)\mathclose{\text{,}}$ possibly with different constants
 \item Nothing: Theorem 8.5 needs $f'(0) = 0$
 \end{enumerate}
 \item $f'(2) = 0$ and $f''(2) = -3\mathclose{\text{.}}$ Then
@@ -1237,7 +1237,7 @@ Hint: a segment that touches the inner corner and makes the angle $\theta$ with 
 
 \solutionhead{Exercise 8.1\enspace\textperiodcentered\enspace The closed interval method}\hfill\hyperref[m08:ex-8-1]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-1}
 
-\textbf{(a)} $f'(x) = 3x^2 - 12 = 3(x - 2)(x + 2)\mathclose{\text{,}}$ so the critical numbers are $\pm2\mathclose{\text{,}}$ both in $(-3, 5)\mathclose{\text{.}}$ The values:
+\textbf{(a)} $f'(x) = 3x^2 - 12 = 3(x - 2)(x + 2)\mathclose{\text{,}}$ so the critical numbers are $\pm2\mathclose{\text{,}}$ both in $(-3,\allowbreak 5)\mathclose{\text{.}}$ The values:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -1253,7 +1253,7 @@ $f(x)$ & $10$ & $17$ & $-15$ & $66$ \\
 
 The absolute maximum value is 66, at the endpoint 5, and the absolute minimum value is $-15\mathclose{\text{,}}$ at 2. The local maximum at $-2$ is not the absolute maximum.
 
-\textbf{(b)} $g'(x) = 1 - 2\cos x = 0$ when $\cos x = \tfrac12\mathclose{\text{,}}$ which in $(0, 2\pi)$ happens at $x = \tfrac{\pi}{3}$ and $x = \tfrac{5\pi}{3}\mathclose{\text{.}}$ With $\sin\tfrac{\pi}{3} = \tfrac{\sqrt3}{2}$ and $\sin\tfrac{5\pi}{3} = -\tfrac{\sqrt3}{2}\mathclose{\text{:}}$
+\textbf{(b)} $g'(x) = 1 - 2\cos x = 0$ when $\cos x = \tfrac12\mathclose{\text{,}}$ which in $(0,\allowbreak 2\pi)$ happens at $x = \tfrac{\pi}{3}$ and $x = \tfrac{5\pi}{3}\mathclose{\text{.}}$ With $\sin\tfrac{\pi}{3} = \tfrac{\sqrt3}{2}$ and $\sin\tfrac{5\pi}{3} = -\tfrac{\sqrt3}{2}\mathclose{\text{:}}$
 
 \begin{xltabular}{\linewidth}{@{}ll>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.97\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.03\hsize\linewidth=\hsize}Xl@{}}
 \toprule
@@ -1268,35 +1268,35 @@ The absolute maximum value is $\tfrac{5\pi}{3} + \sqrt3 \approx 6.968\mathclose{
 
 \solutionhead{Exercise 8.2\enspace\textperiodcentered\enspace The number c of the Mean Value Theorem}\hfill\hyperref[m08:ex-8-2]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-2}
 
-\textbf{(a)} A polynomial is continuous and differentiable everywhere. $f(1) = -3$ and $f(5) = 5\mathclose{\text{,}}$ so the secant slope is $\dfrac{5 - (-3)}{5 - 1} = 2\mathclose{\text{,}}$ and $f'(c) = 2c - 4 = 2$ gives $c = 3\mathclose{\text{,}}$ which lies in $(1, 5)\mathclose{\text{.}}$
+\textbf{(a)} A polynomial is continuous and differentiable everywhere. $f(1) = -3$ and $f(5) = 5\mathclose{\text{,}}$ so the secant slope is $\dfrac{5 - (-3)}{5 - 1} = 2\mathclose{\text{,}}$ and $f'(c) = 2c - 4 = 2$ gives $c = 3\mathclose{\text{,}}$ which lies in $(1,\allowbreak 5)\mathclose{\text{.}}$
 
-\textbf{(b)} $\dfrac1x$ is continuous and differentiable for $x \ne 0\mathclose{\text{,}}$ so on $[1, 3]\mathclose{\text{.}}$ The secant slope is $\dfrac{\tfrac13 - 1}{3 - 1} = -\dfrac13\mathclose{\text{,}}$ and $f'(c) = -\dfrac{1}{c^2} = -\dfrac13$ gives $c^2 = 3\mathclose{\text{,}}$ so $c = \sqrt3 \approx 1.732$ (the solution $-\sqrt3$ is not in the interval).
+\textbf{(b)} $\dfrac1x$ is continuous and differentiable for $x \ne 0\mathclose{\text{,}}$ so on $[1,\allowbreak 3]\mathclose{\text{.}}$ The secant slope is $\dfrac{\tfrac13 - 1}{3 - 1} = -\dfrac13\mathclose{\text{,}}$ and $f'(c) = -\dfrac{1}{c^2} = -\dfrac13$ gives $c^2 = 3\mathclose{\text{,}}$ so $c = \sqrt3 \approx 1.732$ (the solution $-\sqrt3$ is not in the interval).
 
-\textbf{(c)} $\abs{x - 1}$ has a corner at $x = 1\mathclose{\text{,}}$ inside $(0, 3)\mathclose{\text{,}}$ so it is not differentiable on $(0, 3)\mathclose{\text{.}}$ And no $c$ exists: the secant slope is $\dfrac{2 - 1}{3 - 0} = \dfrac13\mathclose{\text{,}}$ while $f'(x)$ is $-1$ for $x < 1$ and 1 for $x > 1\mathclose{\text{.}}$
+\textbf{(c)} $\abs{x - 1}$ has a corner at $x = 1\mathclose{\text{,}}$ inside $(0,\allowbreak 3)\mathclose{\text{,}}$ so it is not differentiable on $(0,\allowbreak 3)\mathclose{\text{.}}$ And no $c$ exists: the secant slope is $\dfrac{2 - 1}{3 - 0} = \dfrac13\mathclose{\text{,}}$ while $f'(x)$ is $-1$ for $x < 1$ and 1 for $x > 1\mathclose{\text{.}}$
 
 \textbf{(d)} The secant slope is
 
 \[
-\begin{aligned} \frac{f(b) - f(a)}{b - a} &= \frac{p(b^2 - a^2) + q(b - a)}{b - a} \\ &= p(b + a) + q, \end{aligned}
+\fitmath{\begin{aligned} \frac{f(b) - f(a)}{b - a} &= \frac{p(b^2 - a^2) + q(b - a)}{b - a} \\ &= p(b + a) + q, \end{aligned}}
 \]
 
-dividing by $b - a$ after factoring $b^2 - a^2 = (b - a)(b + a)\mathclose{\text{.}}$ And $f'(c) = 2pc + q$ equals it exactly when $c = \tfrac{a + b}{2}\mathclose{\text{.}}$ This is \hyperref[m01:ex-1-11]{Exercise 1.11} read backwards: the secant over $[a, b]$ is parallel to the tangent at the midpoint.
+dividing by $b - a$ after factoring $b^2 - a^2 = (b - a)(b + a)\mathclose{\text{.}}$ And $f'(c) = 2pc + q$ equals it exactly when $c = \tfrac{a + b}{2}\mathclose{\text{.}}$ This is \hyperref[m01:ex-1-11]{Exercise 1.11} read backwards: the secant over $[a,\allowbreak b]$ is parallel to the tangent at the midpoint.
 
 \solutionhead{Exercise 8.3\enspace\textperiodcentered\enspace Rise, fall and bend of a cubic}\hfill\hyperref[m08:ex-8-3]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-3}
 
-\textbf{(a)} $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)\mathclose{\text{.}}$ As in Example 8.6, $f' > 0$ for $x < 1\mathclose{\text{,}}$ $f' < 0$ for $1 < x < 3\mathclose{\text{,}}$ and $f' > 0$ for $x > 3\mathclose{\text{.}}$ So $f$ is increasing on $(-\infty, 1]$ and $[3, \infty)$ and decreasing on $[1, 3]\mathclose{\text{.}}$ By the first derivative test, $f(1) = 1 - 6 + 9 + 2 = 6$ is a local maximum value and $f(3) = 27 - 54 + 27 + 2 = 2$ a local minimum value.
+\textbf{(a)} $f'(x) = 3x^2 - 12x + 9 = 3(x - 1)(x - 3)\mathclose{\text{.}}$ As in Example 8.6, $f' > 0$ for $x < 1\mathclose{\text{,}}$ $f' < 0$ for $1 < x < 3\mathclose{\text{,}}$ and $f' > 0$ for $x > 3\mathclose{\text{.}}$ So $f$ is increasing on $(-\infty,\allowbreak 1]$ and $[3,\allowbreak \infty)$ and decreasing on $[1,\allowbreak 3]\mathclose{\text{.}}$ By the first derivative test, $f(1) = 1 - 6 + 9 + 2 = 6$ is a local maximum value and $f(3) = 27 - 54 + 27 + 2 = 2$ a local minimum value.
 
-\textbf{(b)} $f''(x) = 6x - 12$ is negative for $x < 2$ and positive for $x > 2\mathclose{\text{:}}$ concave down on $(-\infty, 2)\mathclose{\text{,}}$ concave up on $(2, \infty)\mathclose{\text{,}}$ with the inflection point $(2, f(2)) = (2, 4)\mathclose{\text{.}}$
+\textbf{(b)} $f''(x) = 6x - 12$ is negative for $x < 2$ and positive for $x > 2\mathclose{\text{:}}$ concave down on $(-\infty,\allowbreak 2)\mathclose{\text{,}}$ concave up on $(2,\allowbreak \infty)\mathclose{\text{,}}$ with the inflection point $(2,\allowbreak f(2)) = (2,\allowbreak 4)\mathclose{\text{.}}$
 
-\textbf{(c)} The midpoint of $(1, 6)$ and $(3, 2)$ is $\big(\tfrac{1 + 3}{2}, \tfrac{6 + 2}{2}\big) = (2, 4)\mathclose{\text{,}}$ the inflection point. (Every cubic with two critical numbers behaves like this: its graph is symmetric under a half turn about its inflection point.)
+\textbf{(c)} The midpoint of $(1,\allowbreak 6)$ and $(3,\allowbreak 2)$ is $\big(\tfrac{1 + 3}{2},\allowbreak \tfrac{6 + 2}{2}\big) = (2,\allowbreak 4)\mathclose{\text{,}}$ the inflection point. (Every cubic with two critical numbers behaves like this: its graph is symmetric under a half turn about its inflection point.)
 
 \solutionhead{Exercise 8.4\enspace\textperiodcentered\enspace When the second derivative test fails}\hfill\hyperref[m08:ex-8-4]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-4}
 
 \textbf{(a)} $g'(x) = 15x^4 - 15x^2 = 15x^2(x - 1)(x + 1)\mathclose{\text{,}}$ so the critical numbers are $-1\mathclose{\text{,}}$ 0 and 1. $g''(x) = 60x^3 - 30x = 30x(2x^2 - 1)\mathclose{\text{.}}$ At 1, $g''(1) = 30 > 0\mathclose{\text{:}}$ $g(1) = 3 - 5 = -2$ is a local minimum value. At $-1\mathclose{\text{,}}$ $g''(-1) = -30 < 0\mathclose{\text{:}}$ $g(-1) = -3 + 5 = 2$ is a local maximum value.
 
-\textbf{(b)} At 0, $g''(0) = 0\mathclose{\text{,}}$ and the test says nothing. For $0 < \abs{x} < 1\mathclose{\text{,}}$ $15x^2 > 0$ and $x^2 - 1 < 0\mathclose{\text{,}}$ so $g'(x) < 0$ on both sides of 0: by the first derivative test, no extremum at 0. ($g$ is decreasing on $[-1, 1]\mathclose{\text{.)}}$
+\textbf{(b)} At 0, $g''(0) = 0\mathclose{\text{,}}$ and the test says nothing. For $0 < \abs{x} < 1\mathclose{\text{,}}$ $15x^2 > 0$ and $x^2 - 1 < 0\mathclose{\text{,}}$ so $g'(x) < 0$ on both sides of 0: by the first derivative test, no extremum at 0. ($g$ is decreasing on $[-1,\allowbreak 1]\mathclose{\text{.)}}$
 
-\textbf{(c)} $g''(x) = 30x(2x^2 - 1) = 0$ at $x = 0$ and $x = \pm\tfrac{1}{\sqrt2}\mathclose{\text{,}}$ and $g''$ changes sign at each, since these are three simple zeros of a polynomial. With $g\big(\tfrac{1}{\sqrt2}\big) = \tfrac{3}{4\sqrt2} - \tfrac{5}{2\sqrt2} = -\tfrac{7}{4\sqrt2} = -\tfrac{7\sqrt2}{8} \approx -1.237\mathclose{\text{,}}$ and $g$ odd, the inflection points are $(0, 0)$ and $\big(\pm\tfrac{1}{\sqrt2}, \mp\tfrac{7\sqrt2}{8}\big)\mathclose{\text{.}}$
+\textbf{(c)} $g''(x) = 30x(2x^2 - 1) = 0$ at $x = 0$ and $x = \pm\tfrac{1}{\sqrt2}\mathclose{\text{,}}$ and $g''$ changes sign at each, since these are three simple zeros of a polynomial. With $g\big(\tfrac{1}{\sqrt2}\big) = \tfrac{3}{4\sqrt2} - \tfrac{5}{2\sqrt2} = -\tfrac{7}{4\sqrt2} = -\tfrac{7\sqrt2}{8} \approx -1.237\mathclose{\text{,}}$ and $g$ odd, the inflection points are $(0,\allowbreak 0)$ and $\big(\pm\tfrac{1}{\sqrt2},\allowbreak \mp\tfrac{7\sqrt2}{8}\big)\mathclose{\text{.}}$
 
 \solutionhead{Exercise 8.5\enspace\textperiodcentered\enspace A graph with an oblique asymptote}\hfill\hyperref[m08:ex-8-5]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-5}
 
@@ -1305,20 +1305,20 @@ dividing by $b - a$ after factoring $b^2 - a^2 = (b - a)(b + a)\mathclose{\text{
 \item \textbf{Intercepts.} $f(0) = 0\mathclose{\text{,}}$ and $f(x) = 0$ only at $x = 0\mathclose{\text{.}}$
 \item \textbf{Symmetry.} None: $f(-1) = -\tfrac12\mathclose{\text{,}}$ while $f(1)$ is not even defined.
 \item \textbf{Asymptotes.} By the hint, $f(x) = x + 1 + \dfrac{1}{x - 1}\mathclose{\text{.}}$ As $x \to \pm\infty\mathclose{\text{,}}$ $\dfrac{1}{x - 1} \to 0\mathclose{\text{,}}$ so $y = x + 1$ is an oblique asymptote; the graph is above it for $x > 1$ and below it for $x < 1\mathclose{\text{.}}$ As $x \to 1^+\mathclose{\text{,}}$ $f(x) \to \infty\mathclose{\text{;}}$ as $x \to 1^-\mathclose{\text{,}}$ $f(x) \to -\infty\mathclose{\text{:}}$ $x = 1$ is a vertical asymptote.
-\item \textbf{Increase and decrease.} $f'(x) = 1 - \dfrac{1}{(x - 1)^2} = \dfrac{(x - 1)^2 - 1}{(x - 1)^2} = \dfrac{x(x - 2)}{(x - 1)^2}\mathclose{\text{.}}$ The denominator is positive, so $f'$ has the sign of $x(x - 2)\mathclose{\text{:}}$ positive for $x < 0$ and $x > 2\mathclose{\text{,}}$ negative for $0 < x < 1$ and $1 < x < 2\mathclose{\text{.}}$ So $f$ is increasing on $(-\infty, 0]$ and $[2, \infty)\mathclose{\text{,}}$ and decreasing on $[0, 1)$ and $(1, 2]\mathclose{\text{.}}$
+\item \textbf{Increase and decrease.} $f'(x) = 1 - \dfrac{1}{(x - 1)^2} = \dfrac{(x - 1)^2 - 1}{(x - 1)^2} = \dfrac{x(x - 2)}{(x - 1)^2}\mathclose{\text{.}}$ The denominator is positive, so $f'$ has the sign of $x(x - 2)\mathclose{\text{:}}$ positive for $x < 0$ and $x > 2\mathclose{\text{,}}$ negative for $0 < x < 1$ and $1 < x < 2\mathclose{\text{.}}$ So $f$ is increasing on $(-\infty,\allowbreak 0]$ and $[2,\allowbreak \infty)\mathclose{\text{,}}$ and decreasing on $[0,\allowbreak 1)$ and $(1,\allowbreak 2]\mathclose{\text{.}}$
 \item \textbf{Extrema.} $f(0) = 0$ is a local maximum value and $f(2) = 4$ a local minimum value. Notice that the local minimum is larger than the local maximum: they are on different branches.
-\item \textbf{Concavity.} $f''(x) = \dfrac{2}{(x - 1)^3}\mathclose{\text{,}}$ negative for $x < 1$ and positive for $x > 1\mathclose{\text{:}}$ concave down on $(-\infty, 1)\mathclose{\text{,}}$ concave up on $(1, \infty)\mathclose{\text{,}}$ and no inflection point, since 1 is not in the domain.
-\item \textbf{Sketch.} Two branches hugging the line $y = x + 1\mathclose{\text{:}}$ on the left, rising to the peak $(0, 0)$ and plunging down the asymptote $x = 1\mathclose{\text{;}}$ on the right, coming down from $+\infty$ to the valley $(2, 4)$ and rising along $y = x + 1\mathclose{\text{.}}$
+\item \textbf{Concavity.} $f''(x) = \dfrac{2}{(x - 1)^3}\mathclose{\text{,}}$ negative for $x < 1$ and positive for $x > 1\mathclose{\text{:}}$ concave down on $(-\infty,\allowbreak 1)\mathclose{\text{,}}$ concave up on $(1,\allowbreak \infty)\mathclose{\text{,}}$ and no inflection point, since 1 is not in the domain.
+\item \textbf{Sketch.} Two branches hugging the line $y = x + 1\mathclose{\text{:}}$ on the left, rising to the peak $(0,\allowbreak 0)$ and plunging down the asymptote $x = 1\mathclose{\text{;}}$ on the right, coming down from $+\infty$ to the valley $(2,\allowbreak 4)$ and rising along $y = x + 1\mathclose{\text{.}}$
 \end{enumerate}
 
 \solutionhead{Exercise 8.6\enspace\textperiodcentered\enspace Bounds from the Mean Value Theorem}\hfill\hyperref[m08:ex-8-6]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-6}
 
 \textbf{(a)} If $a = b$ both sides are 0. Otherwise, the Mean Value Theorem for $\sin$ on the interval between $a$ and $b$ gives $\sin b - \sin a = \cos c\,(b - a)$ for some $c$ between them, and $\abs{\cos c} \le 1\mathclose{\text{,}}$ so $\abs{\sin b - \sin a} = \abs{\cos c}\,\abs{b - a} \le \abs{b - a}\mathclose{\text{.}}$ In words: the sine never changes faster than its input, because its slope is never steeper than 1.
 
-\textbf{(b)} $\ln$ is continuous and differentiable on $(0, \infty)\mathclose{\text{,}}$ with derivative $\dfrac1t$ (Module 6). On $[1, 1 + x]$ the Mean Value Theorem gives a $c$ with $1 < c < 1 + x$ and
+\textbf{(b)} $\ln$ is continuous and differentiable on $(0,\allowbreak \infty)\mathclose{\text{,}}$ with derivative $\dfrac1t$ (Module 6). On $[1,\allowbreak 1 + x]$ the Mean Value Theorem gives a $c$ with $1 < c < 1 + x$ and
 
 \[
-\ln(1 + x) - \ln 1 = \frac1c\cdot x,
+\fitmath{\ln(1 + x) - \ln 1 = \frac1c\cdot x,}
 \]
 
 As $\ln 1 = 0\mathclose{\text{,}}$ this says $\ln(1 + x) = \dfrac{x}{c}\mathclose{\text{.}}$ From $1 < c < 1 + x\mathclose{\text{,}}$ $\dfrac{1}{1 + x} < \dfrac1c < 1\mathclose{\text{;}}$ multiplying by $x > 0$ gives $\dfrac{x}{1 + x} < \ln(1 + x) < x\mathclose{\text{.}}$
@@ -1330,13 +1330,13 @@ As $\ln 1 = 0\mathclose{\text{,}}$ this says $\ln(1 + x) = \dfrac{x}{c}\mathclos
 \textbf{(a)} By the quotient rule,
 
 \[
-\begin{aligned} P'(R) &= V^2\,\frac{(R + r)^2 - R\cdot2(R + r)}{(R + r)^4} \\ &= V^2\,\frac{(R + r) - 2R}{(R + r)^3} = \frac{V^2(r - R)}{(R + r)^3}, \end{aligned}
+\fitmath{\begin{aligned} P'(R) &= V^2\,\frac{(R + r)^2 - R\cdot2(R + r)}{(R + r)^4} \\ &= V^2\,\frac{(R + r) - 2R}{(R + r)^3} = \frac{V^2(r - R)}{(R + r)^3}, \end{aligned}}
 \]
 
-cancelling one factor $R + r\mathclose{\text{.}}$ For $R > 0$ the denominator is positive, so $P'(R) > 0$ for $R < r$ and $P'(R) < 0$ for $R > r\mathclose{\text{.}}$ By Theorem 8.14 (with $I = (0, \infty)\mathclose{\text{),}}$ $P(r)$ is the absolute maximum:
+cancelling one factor $R + r\mathclose{\text{.}}$ For $R > 0$ the denominator is positive, so $P'(R) > 0$ for $R < r$ and $P'(R) < 0$ for $R > r\mathclose{\text{.}}$ By Theorem 8.14 (with $I = (0,\allowbreak \infty)\mathclose{\text{),}}$ $P(r)$ is the absolute maximum:
 
 \[
-P(r) = \frac{V^2r}{(2r)^2} = \frac{V^2}{4r}.
+\fitmath{P(r) = \frac{V^2r}{(2r)^2} = \frac{V^2}{4r}.}
 \]
 
 This is the \textbf{maximum power transfer theorem} of electrical engineering: a source delivers the most power to a load whose resistance matches its own.
@@ -1345,7 +1345,7 @@ This is the \textbf{maximum power transfer theorem} of electrical engineering: a
 
 \solutionhead{Exercise 8.8\enspace\textperiodcentered\enspace The best step for a central difference}\hfill\hyperref[m08:ex-8-8]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-8}
 
-\textbf{(a)} $E'(h) = 2h - \dfrac{\varepsilon}{h^2}\mathclose{\text{,}}$ which is 0 when $2h^3 = \varepsilon\mathclose{\text{,}}$ that is, at $h^* = (\varepsilon/2)^{1/3}\mathclose{\text{,}}$ its only critical number in $(0, \infty)\mathclose{\text{.}}$ And $E''(h) = 2 + \dfrac{2\varepsilon}{h^3} > 0$ for $h > 0\mathclose{\text{,}}$ so $E$ is concave up on $(0, \infty)\mathclose{\text{,}}$ and by Theorem 8.11 $E(h^*)$ is the absolute minimum. Since $h^{*3} = \varepsilon/2\mathclose{\text{,}}$ $\dfrac{\varepsilon}{h^*} = \dfrac{\varepsilon h^{*2}}{h^{*3}} = 2h^{*2}\mathclose{\text{,}}$ so $E(h^*) = h^{*2} + 2h^{*2} = 3h^{*2}\mathclose{\text{:}}$ at the best step, the rounding part of the bound, $\varepsilon/h^*\mathclose{\text{,}}$ is twice the truncation part, $h^{*2}\mathclose{\text{.}}$
+\textbf{(a)} $E'(h) = 2h - \dfrac{\varepsilon}{h^2}\mathclose{\text{,}}$ which is 0 when $2h^3 = \varepsilon\mathclose{\text{,}}$ that is, at $h^* = (\varepsilon/2)^{1/3}\mathclose{\text{,}}$ its only critical number in $(0,\allowbreak \infty)\mathclose{\text{.}}$ And $E''(h) = 2 + \dfrac{2\varepsilon}{h^3} > 0$ for $h > 0\mathclose{\text{,}}$ so $E$ is concave up on $(0,\allowbreak \infty)\mathclose{\text{,}}$ and by Theorem 8.11 $E(h^*)$ is the absolute minimum. Since $h^{*3} = \varepsilon/2\mathclose{\text{,}}$ $\dfrac{\varepsilon}{h^*} = \dfrac{\varepsilon h^{*2}}{h^{*3}} = 2h^{*2}\mathclose{\text{,}}$ so $E(h^*) = h^{*2} + 2h^{*2} = 3h^{*2}\mathclose{\text{:}}$ at the best step, the rounding part of the bound, $\varepsilon/h^*\mathclose{\text{,}}$ is twice the truncation part, $h^{*2}\mathclose{\text{.}}$
 
 \textbf{(b)} $h^* = \big(2^{-53}\big)^{1/3} \approx 4.8 \times 10^{-6}$ and $E(h^*) = 3h^{*2} \approx 6.9 \times 10^{-11}\mathclose{\text{.}}$ Section 4.7 gave “about $5 \times 10^{-6}$” and “about $7 \times 10^{-11}$”, the same numbers rounded, and its table had its smallest central errors in size, about $10^{-10}\mathclose{\text{,}}$ near these steps.
 
@@ -1354,7 +1354,7 @@ This is the \textbf{maximum power transfer theorem} of electrical engineering: a
 \textbf{(a)} Expanding the squares, $(w^2 - 4w + 4) + (4w^2 - 12w + 9) + (9w^2 - 42w + 49) = 14w^2 - 58w + 62\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} L(w) &= \frac{14w^2 - 58w + 62}{3}, \\ L'(w) &= \frac{28w - 58}{3}. \end{aligned}
+\fitmath{\begin{aligned} L(w) &= \frac{14w^2 - 58w + 62}{3}, \\ L'(w) &= \frac{28w - 58}{3}. \end{aligned}}
 \]
 
 $L'(w) = 0$ at $w^* = \tfrac{58}{28} = \tfrac{29}{14} \approx 2.071\mathclose{\text{,}}$ and $L''(w) = \tfrac{28}{3} > 0\mathclose{\text{,}}$ so by Theorem 8.11 this is the absolute minimum.
@@ -1362,7 +1362,7 @@ $L'(w) = 0$ at $w^* = \tfrac{58}{28} = \tfrac{29}{14} \approx 2.071\mathclose{\t
 \textbf{(b)} Since $58 = 28w^*\mathclose{\text{,}}$ $L'(w) = \tfrac{28}{3}(w - w^*)\mathclose{\text{,}}$ and one step gives
 
 \[
-\begin{aligned} w_{k+1} - w^* &= (w_k - w^*) - \eta\cdot\tfrac{28}{3}(w_k - w^*) \\ &= \big(1 - \tfrac{28}{3}\eta\big)(w_k - w^*). \end{aligned}
+\fitmath{\begin{aligned} w_{k+1} - w^* &= (w_k - w^*) - \eta\cdot\tfrac{28}{3}(w_k - w^*) \\ &= \big(1 - \tfrac{28}{3}\eta\big)(w_k - w^*). \end{aligned}}
 \]
 
 This is Example 8.18 with $q = L'' = \tfrac{28}{3}\mathclose{\text{:}}$ it converges exactly when $0 < \eta < \tfrac{2}{28/3} = \tfrac{3}{14} \approx 0.214\mathclose{\text{,}}$ and $\eta = \tfrac{3}{28} \approx 0.107$ lands on $w^*$ in one step.
@@ -1370,13 +1370,13 @@ This is Example 8.18 with $q = L'' = \tfrac{28}{3}\mathclose{\text{:}}$ it conve
 \textbf{(c)} By (b), $w_k = w^* - \big(1 - \tfrac{28}{3}\eta\big)^k w^*\mathclose{\text{.}}$ With $\eta = 0.05$ the factor is $1 - \tfrac{1.4}{3} = \tfrac{8}{15}\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} w_1 &= \tfrac{29}{30} \approx 0.967, \\ w_2 &= \tfrac{667}{450} \approx 1.482, \\ w_3 &= \tfrac{11861}{6750} \approx 1.757, \end{aligned}
+\fitmath{\begin{aligned} w_1 &= \tfrac{29}{30} \approx 0.967, \\ w_2 &= \tfrac{667}{450} \approx 1.482, \\ w_3 &= \tfrac{11861}{6750} \approx 1.757, \end{aligned}}
 \]
 
 closing in on 2.071, each step removing the same fraction $\tfrac{7}{15}$ of the remaining distance. With $\eta = 0.25\mathclose{\text{,}}$ above $\tfrac{3}{14}\mathclose{\text{,}}$ the factor is $1 - \tfrac73 = -\tfrac43\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} w_1 &= \tfrac{29}{6} \approx 4.833, \\ w_2 &= -\tfrac{29}{18} \approx -1.611, \\ w_3 &= \tfrac{377}{54} \approx 6.981: \end{aligned}
+\fitmath{\begin{aligned} w_1 &= \tfrac{29}{6} \approx 4.833, \\ w_2 &= -\tfrac{29}{18} \approx -1.611, \\ w_3 &= \tfrac{377}{54} \approx 6.981: \end{aligned}}
 \]
 
 each step overshoots further than the last.
@@ -1391,16 +1391,16 @@ each step overshoots further than the last.
 
 \solutionhead{Exercise 8.11\enspace\textperiodcentered\enspace The longest pipe round a corner}\hfill\hyperref[m08:ex-8-11]{\small\textit{back to the exercise}}\label{sol-m08:ex-8-11}
 
-The pipe passes exactly when its length is at most the smallest value of $L$ on $\big(0, \tfrac{\pi}{2}\big)\mathclose{\text{;}}$ at the angle where $L$ is smallest, a longer pipe would jam. So minimise $L\mathclose{\text{.}}$ By the chain rule,
+The pipe passes exactly when its length is at most the smallest value of $L$ on $\big(0,\allowbreak \tfrac{\pi}{2}\big)\mathclose{\text{;}}$ at the angle where $L$ is smallest, a longer pipe would jam. So minimise $L\mathclose{\text{.}}$ By the chain rule,
 
 \[
-\begin{aligned} L'(\theta) &= -\frac{2.7\cos\theta}{\sin^2\theta} + \frac{0.8\sin\theta}{\cos^2\theta} \\ &= \frac{0.8\sin^3\theta - 2.7\cos^3\theta}{\sin^2\theta\cos^2\theta}. \end{aligned}
+\fitmath{\begin{aligned} L'(\theta) &= -\frac{2.7\cos\theta}{\sin^2\theta} + \frac{0.8\sin\theta}{\cos^2\theta} \\ &= \frac{0.8\sin^3\theta - 2.7\cos^3\theta}{\sin^2\theta\cos^2\theta}. \end{aligned}}
 \]
 
-The top equals $\cos^3\theta\,(0.8\tan^3\theta - 2.7)\mathclose{\text{,}}$ so $L'(\theta) = 0$ when $\tan^3\theta = \dfrac{2.7}{0.8} = 3.375 = 1.5^3\mathclose{\text{,}}$ that is, at $\tan\theta^* = 1.5\mathclose{\text{.}}$ Since $\tan$ is increasing on $\big(0, \tfrac{\pi}{2}\big)\mathclose{\text{,}}$ $L' < 0$ for $\theta < \theta^*$ and $L' > 0$ for $\theta > \theta^*\mathclose{\text{,}}$ so by Theorem 8.14 $L(\theta^*)$ is the absolute minimum. A right triangle with legs 1 and 1.5 has hypotenuse $\sqrt{1 + 2.25} = \sqrt{3.25} = \tfrac{\sqrt{13}}{2}\mathclose{\text{,}}$ so $\sin\theta^* = \dfrac{3}{\sqrt{13}}$ and $\cos\theta^* = \dfrac{2}{\sqrt{13}}\mathclose{\text{,}}$ and
+The top equals $\cos^3\theta\,(0.8\tan^3\theta - 2.7)\mathclose{\text{,}}$ so $L'(\theta) = 0$ when $\tan^3\theta = \dfrac{2.7}{0.8} = 3.375 = 1.5^3\mathclose{\text{,}}$ that is, at $\tan\theta^* = 1.5\mathclose{\text{.}}$ Since $\tan$ is increasing on $\big(0,\allowbreak \tfrac{\pi}{2}\big)\mathclose{\text{,}}$ $L' < 0$ for $\theta < \theta^*$ and $L' > 0$ for $\theta > \theta^*\mathclose{\text{,}}$ so by Theorem 8.14 $L(\theta^*)$ is the absolute minimum. A right triangle with legs 1 and 1.5 has hypotenuse $\sqrt{1 + 2.25} = \sqrt{3.25} = \tfrac{\sqrt{13}}{2}\mathclose{\text{,}}$ so $\sin\theta^* = \dfrac{3}{\sqrt{13}}$ and $\cos\theta^* = \dfrac{2}{\sqrt{13}}\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} L(\theta^*) &= \frac{2.7\sqrt{13}}{3} + \frac{0.8\sqrt{13}}{2} \\ &= (0.9 + 0.4)\sqrt{13} = 1.3\sqrt{13} \\ &\approx 4.687 \text{ m}. \end{aligned}
+\fitmath{\begin{aligned} L(\theta^*) &= \frac{2.7\sqrt{13}}{3} + \frac{0.8\sqrt{13}}{2} \\ &= (0.9 + 0.4)\sqrt{13} = 1.3\sqrt{13} \\ &\approx 4.687 \text{ m}. \end{aligned}}
 \]
 
 The longest pipe that fits is about 4.69 m. In general, for corridors of widths $p$ and $q$ the same steps give $(p^{2/3} + q^{2/3})^{3/2}\mathclose{\text{;}}$ check that it gives 4.687 here.
@@ -1410,7 +1410,7 @@ The longest pipe that fits is about 4.69 m. In general, for corridors of widths 
 \textbf{(a)} By the product rule and the chain rule,
 
 \[
-\begin{aligned} g'(x) &= f'(x)e^{-kx} + f(x)\cdot\big(-ke^{-kx}\big) \\ &= \big(f'(x) - kf(x)\big)e^{-kx} = 0 \end{aligned}
+\fitmath{\begin{aligned} g'(x) &= f'(x)e^{-kx} + f(x)\cdot\big(-ke^{-kx}\big) \\ &= \big(f'(x) - kf(x)\big)e^{-kx} = 0 \end{aligned}}
 \]
 
 for every $x\mathclose{\text{,}}$ since $f' = kf\mathclose{\text{.}}$ By Theorem 8.5, applied on the interval $\R\mathclose{\text{,}}$ $g$ is constant: $g(x) = g(0) = f(0)e^0 = f(0)\mathclose{\text{.}}$ So $f(x)e^{-kx} = f(0)\mathclose{\text{,}}$ and multiplying by $e^{kx}$ gives $f(x) = f(0)e^{kx}\mathclose{\text{.}}$
@@ -1420,7 +1420,7 @@ for every $x\mathclose{\text{,}}$ since $f' = kf\mathclose{\text{.}}$ By Theorem
 \textbf{(c)} Let $g(x) = f(x)e^{-x^2}\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} g'(x) &= f'(x)e^{-x^2} - 2xf(x)e^{-x^2} \\ &= \big(f'(x) - 2xf(x)\big)e^{-x^2} = 0, \end{aligned}
+\fitmath{\begin{aligned} g'(x) &= f'(x)e^{-x^2} - 2xf(x)e^{-x^2} \\ &= \big(f'(x) - 2xf(x)\big)e^{-x^2} = 0, \end{aligned}}
 \]
 
 so $g(x) = g(0) = f(0)$ for every $x\mathclose{\text{,}}$ and $f(x) = f(0)e^{x^2}\mathclose{\text{.}}$
@@ -1431,10 +1431,10 @@ so $g(x) = g(0) = f(0)$ for every $x\mathclose{\text{,}}$ and $f(x) = f(0)e^{x^2
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(B)} $f'(3) = 0$ says that the slope at 3 is 0, so 3 is a critical number with a horizontal tangent. Fermat’s theorem does not work backwards: $(x - 3)^3$ has derivative 0 at 3 and no extremum there. A derivative that is 0 at one point says nothing about nearby points, so $f$ need not be constant.
 \item \textbf{(A)} The only critical number is 1, where $f'(x) = 2x - 2 = 0\mathclose{\text{.}}$ The values are $f(0) = 0\mathclose{\text{,}}$ $f(1) = -1$ and $f(3) = 3\mathclose{\text{,}}$ so the maximum is 3, at the endpoint 3. $-1$ is the minimum value; 1 is the critical number itself, not a value; 0 is the value at the other endpoint.
-\item \textbf{(D)} The average rate of change is $\dfrac{11 - 2}{4 - 1} = 3\mathclose{\text{,}}$ and the theorem says that $f'(c)$ equals it for some $c$ in $(1, 4)\mathclose{\text{.}}$ 9 is the change in $f$ without dividing by the change in $x\mathclose{\text{;}}$ $f'(c) = 0$ is Rolle’s theorem, which needs $f(1) = f(4)\mathclose{\text{;}}$ and the theorem is about the derivative, not the value $f(c)\mathclose{\text{.}}$
+\item \textbf{(D)} The average rate of change is $\dfrac{11 - 2}{4 - 1} = 3\mathclose{\text{,}}$ and the theorem says that $f'(c)$ equals it for some $c$ in $(1,\allowbreak 4)\mathclose{\text{.}}$ 9 is the change in $f$ without dividing by the change in $x\mathclose{\text{;}}$ $f'(c) = 0$ is Rolle’s theorem, which needs $f(1) = f(4)\mathclose{\text{;}}$ and the theorem is about the derivative, not the value $f(c)\mathclose{\text{.}}$
 \item \textbf{(C)} Theorem 8.5 applies on each interval separately, since the domain is two intervals. $\arctan x + \arctan(1/x)$ is $\tfrac{\pi}{2}$ on one and $-\tfrac{\pi}{2}$ on the other, so $f$ need not be one constant, and need not be 0. The theorem needs $f' = 0$ only on the interval where it is applied.
 \item \textbf{(A)} By the second derivative test, $f''(2) < 0$ at a critical number with a horizontal tangent means concave down there: a peak, a local maximum. A local minimum needs $f''(2) > 0\mathclose{\text{.}}$ At an inflection point where $f''$ exists it is 0 (Theorem 8.12), and $f''(2) = -3$ is not. The test is silent only when $f''(2) = 0\mathclose{\text{.}}$
 \item \textbf{(B)} For $x^3 + x\mathclose{\text{,}}$ $f''(x) = 6x$ changes sign at 0: concave down on the left, concave up on the right. For $x^4\mathclose{\text{,}}$ $f''(0) = 0$ but $f''(x) = 12x^2 \ge 0\mathclose{\text{,}}$ so the graph is concave up on both sides: no change, no inflection point. $x^2$ and $e^x$ have $f'' > 0$ everywhere.
-\item \textbf{(C)} With sides $x$ and $10 - x\mathclose{\text{,}}$ the area is $A(x) = x(10 - x)$ on $[0, 10]\mathclose{\text{.}}$ $A'(x) = 10 - 2x = 0$ at $x = 5\mathclose{\text{,}}$ and $A(5) = 25\mathclose{\text{,}}$ larger than $A(0) = A(10) = 0\mathclose{\text{:}}$ the best rectangle is a square. 24 cm² is a 4 by 6 rectangle, which is not the best; 100 cm² would need a 10 by 10 square, whose perimeter is 40 cm; 20 is the perimeter, not an area.
+\item \textbf{(C)} With sides $x$ and $10 - x\mathclose{\text{,}}$ the area is $A(x) = x(10 - x)$ on $[0,\allowbreak 10]\mathclose{\text{.}}$ $A'(x) = 10 - 2x = 0$ at $x = 5\mathclose{\text{,}}$ and $A(5) = 25\mathclose{\text{,}}$ larger than $A(0) = A(10) = 0\mathclose{\text{:}}$ the best rectangle is a square. 24 cm² is a 4 by 6 rectangle, which is not the best; 100 cm² would need a 10 by 10 square, whose perimeter is 40 cm; 20 is the perimeter, not an area.
 \item \textbf{(C)} $f'(x) = 4x\mathclose{\text{,}}$ so $x_{k+1} = (1 - 4\eta)x_k\mathclose{\text{,}}$ which shrinks to 0 exactly when $\abs{1 - 4\eta} < 1\mathclose{\text{,}}$ that is, $0 < \eta < \tfrac12 = 2/f''\mathclose{\text{.}}$ For $\tfrac14 < \eta < \tfrac12$ it still converges, zigzagging; $\eta = \tfrac14$ lands in one step. $0 < \eta < 2$ ignores the curvature $f'' = 4\mathclose{\text{:}}$ with $\eta = 1$ the factor is $-3$ and the steps blow up.
 \end{enumerate}

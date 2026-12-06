@@ -23,7 +23,7 @@
 Module 1 ended with a falling ball. After $t$ seconds it has fallen $s(t) = 4.9t^2$ metres, and its average speed between the times $t = 1$ and $t = 1 + h$ is the difference quotient
 
 \[
-\frac{s(1 + h) - s(1)}{h} = 9.8 + 4.9h \qquad (h \ne 0).
+\fitmath{\frac{s(1 + h) - s(1)}{h} = 9.8 + 4.9h \qquad (h \ne 0).}
 \]
 
 As $h$ shrinks towards 0, from either side, these average speeds settle down to 9.8 m/s, the speed of the ball at the instant $t = 1$ (\hyperref[m01:shrinking]{Section 1.6}). Two things are worth noticing. You cannot put $h = 0\mathclose{\text{:}}$ the quotient would be $0/0\mathclose{\text{,}}$ which means nothing. And 9.8 is not one of the average speeds, since $9.8 + 4.9h = 9.8$ only when $h = 0\mathclose{\text{.}}$ It is the number that the average speeds approach. Such a number is a \textbf{limit}, and the whole of calculus rests on the idea.
@@ -31,7 +31,7 @@ As $h$ shrinks towards 0, from either side, these average speeds settle down to 
 Here is the same situation without the physics. The function
 
 \[
-f(x) = \frac{x^2 - 1}{x - 1}
+\fitmath{f(x) = \frac{x^2 - 1}{x - 1}}
 \]
 
 is not defined at $x = 1\mathclose{\text{,}}$ where it gives $0/0\mathclose{\text{.}}$ Near 1 it is defined, and a table of its values shows what it does there:
@@ -58,23 +58,23 @@ $1.1$ & $2.1$ \\
 The closer $x$ is to 1, from either side, the closer $f(x)$ is to 2. Algebra explains why. Factor the numerator, $x^2 - 1 = (x - 1)(x + 1)\mathclose{\text{,}}$ and cancel the factor $x - 1\mathclose{\text{,}}$ which is not 0 when $x \ne 1\mathclose{\text{:}}$
 
 \[
-f(x) = \frac{(x - 1)(x + 1)}{x - 1} = x + 1 \qquad (x \ne 1).
+\fitmath{f(x) = \frac{(x - 1)(x + 1)}{x - 1} = x + 1 \qquad (x \ne 1).}
 \]
 
-So the graph of $f$ is the line $y = x + 1$ with one point missing, a hole at $(1, 2)\mathclose{\text{,}}$ like the rational function of \hyperref[m01:rational]{Example 1.5} (Figure 2.1, left). As $x$ approaches 1, $f(x) = x + 1$ approaches 2.
+So the graph of $f$ is the line $y = x + 1$ with one point missing, a hole at $(1,\allowbreak 2)\mathclose{\text{,}}$ like the rational function of \hyperref[m01:rational]{Example 1.5} (Figure 2.1, left). As $x$ approaches 1, $f(x) = x + 1$ approaches 2.
 
 \begin{definitionbox}{Definition 2.1\enspace\textperiodcentered\enspace Limit}
 Let $f$ be a function defined at every $x$ in an open interval containing the number $a\mathclose{\text{,}}$ except possibly at $a$ itself. If $f(x)$ can be made as close to a number $L$ as you like by taking $x$ close enough to $a\mathclose{\text{,}}$ but not equal to $a\mathclose{\text{,}}$ then $L$ is the \textbf{limit} of $f(x)$ as $x$ approaches $a\mathclose{\text{,}}$ and you write
 
 \[
-\lim_{x\to a} f(x) = L.
+\fitmath{\lim_{x\to a} f(x) = L.}
 \]
 \end{definitionbox}
 
 Read $\lim_{x\to a} f(x) = L$ as “the limit of f of x as x approaches a is L”. Another way to write it is $f(x) \to L$ as $x \to a\mathclose{\text{,}}$ read “f of x tends to L as x tends to a”. If there is no such number $L\mathclose{\text{,}}$ the limit \textbf{does not exist}. So far:
 
 \[
-\begin{aligned} \lim_{x\to 1}\frac{x^2 - 1}{x - 1} &= 2, \\ \lim_{h\to 0}\frac{s(1 + h) - s(1)}{h} &= 9.8. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to 1}\frac{x^2 - 1}{x - 1} &= 2, \\ \lim_{h\to 0}\frac{s(1 + h) - s(1)}{h} &= 9.8. \end{aligned}}
 \]
 
 The name of the variable does not matter: in the second limit $h$ plays the part of $x\mathclose{\text{,}}$ and 0 that of $a\mathclose{\text{.}}$
@@ -115,13 +115,13 @@ $0.001$ & $0.99999983$ \\
 Negative values of $x$ give the same numbers: sine is odd (\hyperref[m01:trig]{Section 1.4}), so
 
 \[
-\frac{\sin(-x)}{-x} = \frac{-\sin x}{-x} = \frac{\sin x}{x}.
+\fitmath{\frac{\sin(-x)}{-x} = \frac{-\sin x}{-x} = \frac{\sin x}{x}.}
 \]
 
 The values approach 1, and it is natural to guess that
 
 \[
-\lim_{x\to 0}\frac{\sin x}{x} = 1.
+\fitmath{\lim_{x\to 0}\frac{\sin x}{x} = 1.}
 \]
 
 A table suggests a limit but does not prove it. Section 2.6 proves this one, which is among the most important limits in calculus.
@@ -136,7 +136,7 @@ A table shows finitely many values, and they can mislead. Try $f(x) = \sin(\pi/x
 Module 1 drew the piecewise function
 
 \[
-f(x) = \begin{cases} x^2 & \text{if } x < 1, \\ 3 - x & \text{if } x \ge 1, \end{cases}
+\fitmath{f(x) = \begin{cases} x^2 & \text{if } x < 1, \\ 3 - x & \text{if } x \ge 1, \end{cases}}
 \]
 
 whose graph jumps at $x = 1$ (\hyperref[m01:piecewise]{Example 1.3}). Near 1 its values are
@@ -161,19 +161,19 @@ $1.1$ & $1.9$ \\
 To the left of 1, $f(x) = x^2$ approaches 1; to the right, $f(x) = 3 - x$ approaches 2. No single number is approached from both sides, so $\lim_{x\to1} f(x)$ does not exist. But each side, taken alone, has a limit.
 
 \begin{definitionbox}{Definition 2.2\enspace\textperiodcentered\enspace One-sided limits}
-Let $f$ be defined on an open interval $(c, a)$ that ends at $a\mathclose{\text{.}}$ If $f(x)$ can be made as close to a number $L$ as you like by taking $x$ close enough to $a$ with $x < a\mathclose{\text{,}}$ then $L$ is the \textbf{limit from the left} (or \textbf{left-hand limit}) of $f$ at $a\mathclose{\text{,}}$ written
+Let $f$ be defined on an open interval $(c,\allowbreak a)$ that ends at $a\mathclose{\text{.}}$ If $f(x)$ can be made as close to a number $L$ as you like by taking $x$ close enough to $a$ with $x < a\mathclose{\text{,}}$ then $L$ is the \textbf{limit from the left} (or \textbf{left-hand limit}) of $f$ at $a\mathclose{\text{,}}$ written
 
 \[
-\lim_{x\to a^-} f(x) = L.
+\fitmath{\lim_{x\to a^-} f(x) = L.}
 \]
 
-The \textbf{limit from the right} (or \textbf{right-hand limit}), $\lim_{x\to a^+} f(x) = L\mathclose{\text{,}}$ is defined in the same way, with $f$ defined on an interval $(a, d)$ and $x > a\mathclose{\text{.}}$
+The \textbf{limit from the right} (or \textbf{right-hand limit}), $\lim_{x\to a^+} f(x) = L\mathclose{\text{,}}$ is defined in the same way, with $f$ defined on an interval $(a,\allowbreak d)$ and $x > a\mathclose{\text{.}}$
 \end{definitionbox}
 
 Read $x \to a^-$ as “x approaches a from the left”, through values below $a\mathclose{\text{,}}$ and $x \to a^+$ as “x approaches a from the right”. For the piecewise function above,
 
 \[
-\lim_{x\to 1^-} f(x) = 1, \quad \lim_{x\to 1^+} f(x) = 2, \quad f(1) = 2.
+\fitmath{\lim_{x\to 1^-} f(x) = 1, \quad \lim_{x\to 1^+} f(x) = 2, \quad f(1) = 2.}
 \]
 
 The two-sided limit of Definition 2.1 asks for closeness on both sides at once, so it exists exactly when the one-sided limits exist and agree:
@@ -188,7 +188,7 @@ Find the one-sided limits of $f(x) = \dfrac{\abs{x}}{x}$ at 0. Does $\lim_{x\to0
 $f$ is defined for every $x \ne 0\mathclose{\text{.}}$ For $x > 0\mathclose{\text{,}}$ $\abs{x} = x\mathclose{\text{,}}$ so $f(x) = x/x = 1\mathclose{\text{;}}$ for $x < 0\mathclose{\text{,}}$ $\abs{x} = -x\mathclose{\text{,}}$ so $f(x) = -x/x = -1\mathclose{\text{.}}$ Each piece is constant, so
 
 \[
-\lim_{x\to0^-}\frac{\abs{x}}{x} = -1 \quad\text{and}\quad \lim_{x\to0^+}\frac{\abs{x}}{x} = 1.
+\fitmath{\lim_{x\to0^-}\frac{\abs{x}}{x} = -1 \quad\text{and}\quad \lim_{x\to0^+}\frac{\abs{x}}{x} = 1.}
 \]
 
 The one-sided limits differ, so $\lim_{x\to0} \abs{x}/x$ does not exist. The graph (Figure 2.2, left) consists of two horizontal half-lines, with a jump of 2 at $x = 0\mathclose{\text{.}}$
@@ -236,7 +236,7 @@ and $-x$ gives the same values as $x\mathclose{\text{.}}$ Whatever number $L$ yo
 \begin{examplebox}{Example 2.3\enspace\textperiodcentered\enspace An oscillation}
 Show that $\lim_{x\to0}\sin(1/x)$ does not exist.
 
-$\sin u = 1$ when $u = \tfrac{\pi}{2}, \tfrac{5\pi}{2}, \tfrac{9\pi}{2}, \dots\mathclose{\text{,}}$ and $\sin u = -1$ when $u = \tfrac{3\pi}{2}, \tfrac{7\pi}{2}, \tfrac{11\pi}{2}, \dots\mathclose{\text{.}}$ Taking $u = 1/x\mathclose{\text{,}}$ that is, $x = 1/u\mathclose{\text{,}}$ gives points closer and closer to 0 where $\sin(1/x)$ is 1 and $-1$ in turn:
+$\sin u = 1$ when $u = \tfrac{\pi}{2},\allowbreak \tfrac{5\pi}{2},\allowbreak \tfrac{9\pi}{2},\allowbreak \dots\mathclose{\text{,}}$ and $\sin u = -1$ when $u = \tfrac{3\pi}{2},\allowbreak \tfrac{7\pi}{2},\allowbreak \tfrac{11\pi}{2},\allowbreak \dots\mathclose{\text{.}}$ Taking $u = 1/x\mathclose{\text{,}}$ that is, $x = 1/u\mathclose{\text{,}}$ gives points closer and closer to 0 where $\sin(1/x)$ is 1 and $-1$ in turn:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -255,7 +255,7 @@ $\frac{2}{11 \pi}$ & $0.05787$ & $-1$ \\
 \end{adjustbox}
 \end{center}
 
-In general $x = \dfrac{2}{(4k + 1)\pi}$ gives $\sin(1/x) = 1$ and $x = \dfrac{2}{(4k + 3)\pi}$ gives $\sin(1/x) = -1\mathclose{\text{,}}$ for $k = 0, 1, 2, \dots\mathclose{\text{,}}$ and as $k$ grows these points come as close to 0 as you like. So every open interval around 0, however small, contains points where $\sin(1/x) = 1$ and points where $\sin(1/x) = -1\mathclose{\text{.}}$ If the values near 0 stayed within $\tfrac12$ of one number $L\mathclose{\text{,}}$ then 1 and $-1$ would both be within $\tfrac12$ of $L\mathclose{\text{,}}$ and so within 1 of each other; but they are 2 apart. No number $L$ is the limit.
+In general $x = \dfrac{2}{(4k + 1)\pi}$ gives $\sin(1/x) = 1$ and $x = \dfrac{2}{(4k + 3)\pi}$ gives $\sin(1/x) = -1\mathclose{\text{,}}$ for $k = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots\mathclose{\text{,}}$ and as $k$ grows these points come as close to 0 as you like. So every open interval around 0, however small, contains points where $\sin(1/x) = 1$ and points where $\sin(1/x) = -1\mathclose{\text{.}}$ If the values near 0 stayed within $\tfrac12$ of one number $L\mathclose{\text{,}}$ then 1 and $-1$ would both be within $\tfrac12$ of $L\mathclose{\text{,}}$ and so within 1 of each other; but they are 2 apart. No number $L$ is the limit.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -267,7 +267,7 @@ In general $x = \dfrac{2}{(4k + 1)\pi}$ gives $\sin(1/x) = 1$ and $x = \dfrac{2}
 Tables and graphs suggest limits; the limit laws compute them, by building complicated limits from simple ones. The two simplest are
 
 \[
-\lim_{x\to a} c = c \qquad\text{and}\qquad \lim_{x\to a} x = a
+\fitmath{\lim_{x\to a} c = c \qquad\text{and}\qquad \lim_{x\to a} x = a}
 \]
 
 for every constant $c$ and every number $a\mathclose{\text{.}}$ The first says that a constant function stays at its constant; the second, that as $x$ approaches $a\mathclose{\text{,}}$ the values of the function $x$ approach $a\mathclose{\text{.}}$ Section 2.7 proves both from the precise definition.
@@ -284,8 +284,8 @@ Difference & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a}\big(f(x) - g
 Constant multiple & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} c\,f(x) = cL$} \\
 Product & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} f(x)\,g(x) = LM$} \\
 Quotient & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} \dfrac{f(x)}{g(x)} = \dfrac{L}{M}\mathclose{\text{,}}$} if \adjustbox{max width=\linewidth}{$M \ne 0$} \\
-Power & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} \big(f(x)\big)^n = L^n\mathclose{\text{,}}$} for \adjustbox{max width=\linewidth}{$n = 1, 2, 3, \dots$} \\
-Root & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} \sqrt[n]{f(x)} = \sqrt[n]{L}\mathclose{\text{,}}$} for \adjustbox{max width=\linewidth}{$n = 2, 3, \dots\mathclose{\text{,}}$} if \adjustbox{max width=\linewidth}{$L > 0$} when \adjustbox{max width=\linewidth}{$n$} is even \\
+Power & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} \big(f(x)\big)^n = L^n\mathclose{\text{,}}$} for \adjustbox{max width=\linewidth}{$n = 1,\allowbreak 2,\allowbreak 3,\allowbreak \dots$} \\
+Root & \adjustbox{max width=\linewidth}{$\lim\limits_{x\to a} \sqrt[n]{f(x)} = \sqrt[n]{L}\mathclose{\text{,}}$} for \adjustbox{max width=\linewidth}{$n = 2,\allowbreak 3,\allowbreak \dots\mathclose{\text{,}}$} if \adjustbox{max width=\linewidth}{$L > 0$} when \adjustbox{max width=\linewidth}{$n$} is even \\
 \bottomrule
 \end{tabularx}
 
@@ -298,7 +298,7 @@ In words: the limit of a sum is the sum of the limits, the limit of a product is
 Find
 
 \[
-\lim_{x\to2}\frac{2x^2 - 3x + 1}{x + 3},
+\fitmath{\lim_{x\to2}\frac{2x^2 - 3x + 1}{x + 3},}
 \]
 
 naming the law used at each step.
@@ -306,13 +306,13 @@ naming the law used at each step.
 Start with the numerator. By the sum and difference laws, then the constant multiple law,
 
 \[
-\begin{aligned} &\lim_{x\to2}\big(2x^2 - 3x + 1\big) \\ &\quad= 2\lim_{x\to2} x^2 - 3\lim_{x\to2} x + \lim_{x\to2} 1. \end{aligned}
+\fitmath{\begin{aligned} &\lim_{x\to2}\big(2x^2 - 3x + 1\big) \\ &\quad= 2\lim_{x\to2} x^2 - 3\lim_{x\to2} x + \lim_{x\to2} 1. \end{aligned}}
 \]
 
 By the power law and the two basic limits, $\lim_{x\to2} x^2 = 2^2 = 4\mathclose{\text{,}}$ $\lim_{x\to2} x = 2$ and $\lim_{x\to2} 1 = 1\mathclose{\text{,}}$ so the numerator approaches $2 \cdot 4 - 3 \cdot 2 + 1 = 3\mathclose{\text{.}}$ In the same way the denominator approaches $2 + 3 = 5\mathclose{\text{.}}$ That is not 0, so the quotient law applies:
 
 \[
-\lim_{x\to2}\frac{2x^2 - 3x + 1}{x + 3} = \frac{3}{5}.
+\fitmath{\lim_{x\to2}\frac{2x^2 - 3x + 1}{x + 3} = \frac{3}{5}.}
 \]
 \end{examplebox}
 
@@ -328,7 +328,7 @@ If $p$ is a polynomial, then $\lim_{x\to a} p(x) = p(a)$ for every number $a\mat
 Write $p(x) = c_n x^n + \dots + c_1 x + c_0\mathclose{\text{.}}$ By the power law and the basic limit $\lim_{x\to a} x = a\mathclose{\text{,}}$ $\lim_{x\to a} x^k = a^k$ for each $k \ge 1\mathclose{\text{;}}$ by the constant multiple law, $\lim_{x\to a} c_k x^k = c_k a^k\mathclose{\text{;}}$ and by the sum law, used once for each plus sign, together with $\lim_{x\to a} c_0 = c_0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \lim_{x\to a} p(x) &= c_n a^n + \dots + c_1 a + c_0 \\ &= p(a). \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to a} p(x) &= c_n a^n + \dots + c_1 a + c_0 \\ &= p(a). \end{aligned}}
 \]
 
 If $r = p/q\mathclose{\text{,}}$ then $\lim_{x\to a} p(x) = p(a)$ and $\lim_{x\to a} q(x) = q(a)\mathclose{\text{,}}$ which is not 0, so the quotient law gives $\lim_{x\to a} r(x) = p(a)/q(a) = r(a)\mathclose{\text{.}}$
@@ -368,7 +368,7 @@ If $f(x) = g(x)$ for every $x \ne a$ in an open interval containing $a\mathclose
 \end{theorembox}
 
 \begin{proof}
-The limit of $f$ at $a$ depends only on the values $f(x)$ for $x$ close to $a$ with $x \ne a\mathclose{\text{.}}$ Close enough to $a\mathclose{\text{,}}$ every such $x$ lies in the interval, where $f(x) = g(x)\mathclose{\text{.}}$ So $f(x)$ can be made as close to $L$ as you like exactly when $g(x)$ can. (In the language of Section 2.7: a $\delta$ that works for $g\mathclose{\text{,}}$ made smaller if necessary so that $(a - \delta, a + \delta)$ lies inside the interval, works for $f\mathclose{\text{.)}}$ For a one-sided limit, the same argument looks at one side of $a$ only.
+The limit of $f$ at $a$ depends only on the values $f(x)$ for $x$ close to $a$ with $x \ne a\mathclose{\text{.}}$ Close enough to $a\mathclose{\text{,}}$ every such $x$ lies in the interval, where $f(x) = g(x)\mathclose{\text{.}}$ So $f(x)$ can be made as close to $L$ as you like exactly when $g(x)$ can. (In the language of Section 2.7: a $\delta$ that works for $g\mathclose{\text{,}}$ made smaller if necessary so that $(a - \delta,\allowbreak a + \delta)$ lies inside the interval, works for $f\mathclose{\text{.)}}$ For a one-sided limit, the same argument looks at one side of $a$ only.
 \end{proof}
 
 \subsection*{Factor and cancel}\label{m02:factor}
@@ -376,7 +376,7 @@ The limit of $f$ at $a$ depends only on the values $f(x)$ for $x$ close to $a$ w
 If substitution gives $0/0$ in a quotient of polynomials, then $x - a$ is a factor of both the numerator and the denominator. The reason: if $p(a) = 0\mathclose{\text{,}}$ then $p(x) = p(x) - p(a) = c_n(x^n - a^n) + \dots + c_1(x - a)\mathclose{\text{,}}$ and each $x^k - a^k$ has the factor $x - a\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &x^k - a^k \\ &\quad= (x - a)\big(x^{k-1} + x^{k-2}a + \dots + a^{k-1}\big). \end{aligned}
+\fitmath{\begin{aligned} &x^k - a^k \\ &\quad= (x - a)\big(x^{k-1} + x^{k-2}a + \dots + a^{k-1}\big). \end{aligned}}
 \]
 
 So factor the numerator and the denominator, cancel $x - a$ (allowed, since $x \ne a\mathclose{\text{),}}$ and substitute; if $0/0$ appears again, repeat.
@@ -385,25 +385,25 @@ So factor the numerator and the denominator, cancel $x - a$ (allowed, since $x \
 Find the speed of the falling ball, $s(t) = 4.9t^2\mathclose{\text{,}}$ at the time $t = a\mathclose{\text{:}}$
 
 \[
-\lim_{h\to0}\frac{s(a + h) - s(a)}{h}.
+\fitmath{\lim_{h\to0}\frac{s(a + h) - s(a)}{h}.}
 \]
 
 Substituting $h = 0$ gives $0/0\mathclose{\text{.}}$ Expand $s(a + h)$ and subtract $s(a)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &s(a + h) - s(a) \\ &\quad= 4.9(a^2 + 2ah + h^2) - 4.9a^2 \\ &\quad= 9.8ah + 4.9h^2 = h(9.8a + 4.9h). \end{aligned}
+\fitmath{\begin{aligned} &s(a + h) - s(a) \\ &\quad= 4.9(a^2 + 2ah + h^2) - 4.9a^2 \\ &\quad= 9.8ah + 4.9h^2 = h(9.8a + 4.9h). \end{aligned}}
 \]
 
 For $h \ne 0$ the factor $h$ cancels:
 
 \[
-\frac{s(a + h) - s(a)}{h} = 9.8a + 4.9h.
+\fitmath{\frac{s(a + h) - s(a)}{h} = 9.8a + 4.9h.}
 \]
 
 By Theorem 2.3 and direct substitution (in the variable $h\mathclose{\text{),}}$
 
 \[
-\lim_{h\to0}\frac{s(a + h) - s(a)}{h} = 9.8a.
+\fitmath{\lim_{h\to0}\frac{s(a + h) - s(a)}{h} = 9.8a.}
 \]
 
 At time $a$ the ball falls at $9.8a$ m/s: 9.8 m/s after one second, as in Module 1, and 19.6 m/s after two. Its speed grows by 9.8 m/s every second, the acceleration due to gravity of Module 1. Limits of this kind are the derivatives of Module 4.
@@ -413,19 +413,19 @@ At time $a$ the ball falls at $9.8a$ m/s: 9.8 m/s after one second, as in Module
 Find
 
 \[
-\lim_{x\to3}\frac{x^2 - x - 6}{x^2 - 9}.
+\fitmath{\lim_{x\to3}\frac{x^2 - x - 6}{x^2 - 9}.}
 \]
 
 At $x = 3$ the numerator is $9 - 3 - 6 = 0$ and the denominator is $9 - 9 = 0\mathclose{\text{,}}$ so both have the factor $x - 3\mathclose{\text{:}}$ $x^2 - x - 6 = (x - 3)(x + 2)$ and $x^2 - 9 = (x - 3)(x + 3)\mathclose{\text{.}}$ For $x \ne 3$ (and $x \ne -3\mathclose{\text{),}}$
 
 \[
-\frac{x^2 - x - 6}{x^2 - 9} = \frac{(x - 3)(x + 2)}{(x - 3)(x + 3)} = \frac{x + 2}{x + 3}.
+\fitmath{\frac{x^2 - x - 6}{x^2 - 9} = \frac{(x - 3)(x + 2)}{(x - 3)(x + 3)} = \frac{x + 2}{x + 3}.}
 \]
 
 The new denominator is 6 at $x = 3\mathclose{\text{,}}$ not 0, so by Theorem 2.3 and direct substitution
 
 \[
-\lim_{x\to3}\frac{x^2 - x - 6}{x^2 - 9} = \frac{3 + 2}{3 + 3} = \frac56.
+\fitmath{\lim_{x\to3}\frac{x^2 - x - 6}{x^2 - 9} = \frac{3 + 2}{3 + 3} = \frac56.}
 \]
 \end{examplebox}
 
@@ -434,7 +434,7 @@ The new denominator is 6 at $x = 3\mathclose{\text{,}}$ not 0, so by Theorem 2.3
 When the $0/0$ comes from a difference that contains a square root, multiply the numerator and the denominator by the \textbf{conjugate}, the same two terms with the opposite sign between them. The conjugate of $\sqrt{A} - B$ is $\sqrt{A} + B\mathclose{\text{,}}$ and their product,
 
 \[
-\big(\sqrt{A} - B\big)\big(\sqrt{A} + B\big) = A - B^2 \quad (A \ge 0),
+\fitmath{\big(\sqrt{A} - B\big)\big(\sqrt{A} + B\big) = A - B^2 \quad (A \ge 0),}
 \]
 
 has no square root left.
@@ -443,19 +443,19 @@ has no square root left.
 Find
 
 \[
-\lim_{x\to0}\frac{\sqrt{x + 9} - 3}{x}.
+\fitmath{\lim_{x\to0}\frac{\sqrt{x + 9} - 3}{x}.}
 \]
 
 Substitution gives $(\sqrt9 - 3)/0 = 0/0\mathclose{\text{.}}$ Multiply the numerator and the denominator by the conjugate $\sqrt{x + 9} + 3\mathclose{\text{,}}$ which is positive. For $x \ne 0$ (and $x \ge -9\mathclose{\text{),}}$
 
 \[
-\begin{aligned} \frac{\sqrt{x + 9} - 3}{x} &= \frac{\big(\sqrt{x + 9} - 3\big)\big(\sqrt{x + 9} + 3\big)}{x\big(\sqrt{x + 9} + 3\big)} \\ &= \frac{(x + 9) - 9}{x\big(\sqrt{x + 9} + 3\big)} \\ &= \frac{1}{\sqrt{x + 9} + 3}. \end{aligned}
+\fitmath{\begin{aligned} \frac{\sqrt{x + 9} - 3}{x} &= \frac{\big(\sqrt{x + 9} - 3\big)\big(\sqrt{x + 9} + 3\big)}{x\big(\sqrt{x + 9} + 3\big)} \\ &= \frac{(x + 9) - 9}{x\big(\sqrt{x + 9} + 3\big)} \\ &= \frac{1}{\sqrt{x + 9} + 3}. \end{aligned}}
 \]
 
 By the root law, $\sqrt{x + 9} \to \sqrt9 = 3$ as $x \to 0\mathclose{\text{;}}$ then the sum and quotient laws give
 
 \[
-\lim_{x\to0}\frac{\sqrt{x + 9} - 3}{x} = \frac{1}{3 + 3} = \frac16.
+\fitmath{\lim_{x\to0}\frac{\sqrt{x + 9} - 3}{x} = \frac{1}{3 + 3} = \frac16.}
 \]
 \end{examplebox}
 
@@ -467,19 +467,19 @@ When the quotient contains fractions of its own, put them over a common denomina
 Find
 
 \[
-\lim_{x\to3}\frac{\dfrac1x - \dfrac13}{x - 3}.
+\fitmath{\lim_{x\to3}\frac{\dfrac1x - \dfrac13}{x - 3}.}
 \]
 
 Substitution gives $\big(\tfrac13 - \tfrac13\big)/0 = 0/0\mathclose{\text{.}}$ Over the common denominator $3x\mathclose{\text{,}}$ the numerator is
 
 \[
-\frac1x - \frac13 = \frac{3 - x}{3x} = -\frac{x - 3}{3x}.
+\fitmath{\frac1x - \frac13 = \frac{3 - x}{3x} = -\frac{x - 3}{3x}.}
 \]
 
 So, for $x \ne 3$ (and $x \ne 0\mathclose{\text{),}}$
 
 \[
-\frac{\dfrac1x - \dfrac13}{x - 3} = -\frac{x - 3}{3x(x - 3)} = -\frac{1}{3x},
+\fitmath{\frac{\dfrac1x - \dfrac13}{x - 3} = -\frac{x - 3}{3x(x - 3)} = -\frac{1}{3x},}
 \]
 
 and by Theorem 2.3 and direct substitution the limit is $-\dfrac{1}{3 \cdot 3} = -\dfrac19\mathclose{\text{.}}$ This is the rate of change of $1/x$ at $x = 3\mathclose{\text{.}}$ \hyperref[m01:ex-1-9]{Exercise 1.9} found that the difference quotients of $1/x$ at $a$ approach $-1/a^2\mathclose{\text{,}}$ and $-1/3^2 = -\tfrac19\mathclose{\text{.}}$
@@ -494,11 +494,11 @@ Two slips with $0/0\mathclose{\text{.}}$ “Substitution gives $0/0\mathclose{\t
 Some limits are found by trapping. Multiply the oscillating $\sin(1/x)$ of Example 2.3 by $x\mathclose{\text{.}}$ Since $\abs{\sin(1/x)} \le 1\mathclose{\text{,}}$
 
 \[
-\abs{x\sin\frac1x} = \abs{x}\,\abs{\sin\frac1x} \le \abs{x}, \quad\text{that is,}
+\fitmath{\abs{x\sin\frac1x} = \abs{x}\,\abs{\sin\frac1x} \le \abs{x}, \quad\text{that is,}}
 \]
 
 \[
--\abs{x} \le x\sin\frac1x \le \abs{x} \qquad (x \ne 0).
+\fitmath{-\abs{x} \le x\sin\frac1x \le \abs{x} \qquad (x \ne 0).}
 \]
 
 The graph still oscillates infinitely often near 0, but between the lines $y = \abs{x}$ and $y = -\abs{x}\mathclose{\text{,}}$ which pinch together at the origin (Figure 2.3, left). The values have nowhere to go but 0.
@@ -513,7 +513,7 @@ The graph still oscillates infinitely often near 0, but between the lines $y = \
 Suppose that $g(x) \le f(x) \le h(x)$ for every $x \ne a$ in an open interval containing $a\mathclose{\text{,}}$ and that
 
 \[
-\lim_{x\to a} g(x) = \lim_{x\to a} h(x) = L.
+\fitmath{\lim_{x\to a} g(x) = \lim_{x\to a} h(x) = L.}
 \]
 
 Then $\lim_{x\to a} f(x) = L\mathclose{\text{.}}$ The same holds for one-sided limits, with the inequalities on that side of $a\mathclose{\text{.}}$
@@ -529,10 +529,10 @@ The function is defined for every $x \ne 0\mathclose{\text{,}}$ and for those $x
 
 \subsection*{Two trigonometric limits}\label{m02:trig-limits}
 
-The most important use of the squeeze theorem is the limit guessed in Example 2.1. It needs one inequality from the geometry of the unit circle. Let $0 < \theta < \pi/2\mathclose{\text{.}}$ In Figure 2.4, $O$ is the origin, $A = (1, 0)\mathclose{\text{,}}$ $P = (\cos\theta, \sin\theta)$ is the point of the unit circle at angle $\theta\mathclose{\text{,}}$ and $Q = (1, \tan\theta)$ is where the line $OP$ meets the vertical line $x = 1\mathclose{\text{.}}$ Three regions sit one inside the next: the triangle $OAP\mathclose{\text{,}}$ the sector $OAP$ (the slice of the disc between the radii $OA$ and $OP\mathclose{\text{)}}$ and the triangle $OAQ\mathclose{\text{.}}$ So their areas increase in that order. The triangle $OAP$ has base $OA = 1$ and height $\sin\theta\mathclose{\text{.}}$ The sector is the fraction $\theta/(2\pi)$ of the whole disc, whose area is $\pi\mathclose{\text{,}}$ so its area is $\theta/2\mathclose{\text{.}}$ The triangle $OAQ$ has base 1 and height $\tan\theta\mathclose{\text{.}}$ Therefore
+The most important use of the squeeze theorem is the limit guessed in Example 2.1. It needs one inequality from the geometry of the unit circle. Let $0 < \theta < \pi/2\mathclose{\text{.}}$ In Figure 2.4, $O$ is the origin, $A = (1,\allowbreak 0)\mathclose{\text{,}}$ $P = (\cos\theta,\allowbreak \sin\theta)$ is the point of the unit circle at angle $\theta\mathclose{\text{,}}$ and $Q = (1,\allowbreak \tan\theta)$ is where the line $OP$ meets the vertical line $x = 1\mathclose{\text{.}}$ Three regions sit one inside the next: the triangle $OAP\mathclose{\text{,}}$ the sector $OAP$ (the slice of the disc between the radii $OA$ and $OP\mathclose{\text{)}}$ and the triangle $OAQ\mathclose{\text{.}}$ So their areas increase in that order. The triangle $OAP$ has base $OA = 1$ and height $\sin\theta\mathclose{\text{.}}$ The sector is the fraction $\theta/(2\pi)$ of the whole disc, whose area is $\pi\mathclose{\text{,}}$ so its area is $\theta/2\mathclose{\text{.}}$ The triangle $OAQ$ has base 1 and height $\tan\theta\mathclose{\text{.}}$ Therefore
 
 \[
-\begin{aligned} \frac12\sin\theta &< \frac12\theta < \frac12\tan\theta, \quad\text{so} \\ \sin\theta &< \theta < \tan\theta \qquad \Big(0 < \theta < \frac{\pi}{2}\Big). \end{aligned}
+\fitmath{\begin{aligned} \frac12\sin\theta &< \frac12\theta < \frac12\tan\theta, \quad\text{so} \\ \sin\theta &< \theta < \tan\theta \qquad \Big(0 < \theta < \frac{\pi}{2}\Big). \end{aligned}}
 \]
 
 \begin{figurebox}
@@ -547,7 +547,7 @@ Show that $\lim_{\theta\to0}\sin\theta = 0$ and $\lim_{\theta\to0}\cos\theta = 1
 For $0 < \theta < \pi/2\mathclose{\text{,}}$ $\sin\theta > 0$ (the point $P$ lies above the \mbox{$x$-axis}), and the inequality above gives $\sin\theta < \theta\mathclose{\text{;}}$ so $0 < \sin\theta < \theta\mathclose{\text{.}}$ Sine is odd, so for $-\pi/2 < \theta < 0$ this becomes $\theta < \sin\theta < 0\mathclose{\text{.}}$ In both cases
 
 \[
--\abs{\theta} \le \sin\theta \le \abs{\theta} \qquad \Big(0 < \abs{\theta} < \frac{\pi}{2}\Big),
+\fitmath{-\abs{\theta} \le \sin\theta \le \abs{\theta} \qquad \Big(0 < \abs{\theta} < \frac{\pi}{2}\Big),}
 \]
 
 and both bounds approach 0 (Example 2.9), so $\lim_{\theta\to0}\sin\theta = 0$ by the squeeze theorem.
@@ -555,7 +555,7 @@ and both bounds approach 0 (Example 2.9), so $\lim_{\theta\to0}\sin\theta = 0$ b
 For the cosine, use $\sin^2\theta + \cos^2\theta = 1\mathclose{\text{.}}$ For $0 < \abs{\theta} < \pi/2$ the point $P$ lies to the right of the \mbox{$y$-axis}, so $\cos\theta > 0$ and $1 + \cos\theta > 1\mathclose{\text{.}}$ Multiply and divide by $1 + \cos\theta\mathclose{\text{:}}$
 
 \[
-\begin{aligned} 1 - \cos\theta &= \frac{(1 - \cos\theta)(1 + \cos\theta)}{1 + \cos\theta} \\ &= \frac{\sin^2\theta}{1 + \cos\theta}. \end{aligned}
+\fitmath{\begin{aligned} 1 - \cos\theta &= \frac{(1 - \cos\theta)(1 + \cos\theta)}{1 + \cos\theta} \\ &= \frac{\sin^2\theta}{1 + \cos\theta}. \end{aligned}}
 \]
 
 This lies between 0 and $\sin^2\theta\mathclose{\text{,}}$ because the denominator is greater than 1, and $\sin^2\theta \le \theta^2$ by the first part. So $0 \le 1 - \cos\theta \le \theta^2\mathclose{\text{.}}$ Since $\theta^2 \to 0\mathclose{\text{,}}$ the squeeze theorem gives $1 - \cos\theta \to 0\mathclose{\text{,}}$ and the difference law gives $\cos\theta = 1 - (1 - \cos\theta) \to 1 - 0 = 1\mathclose{\text{.}}$
@@ -565,7 +565,7 @@ This lies between 0 and $\sin^2\theta\mathclose{\text{,}}$ because the denominat
 With $\theta$ in radians,
 
 \[
-\lim_{\theta\to0}\frac{\sin\theta}{\theta} = 1.
+\fitmath{\lim_{\theta\to0}\frac{\sin\theta}{\theta} = 1.}
 \]
 \end{theorembox}
 
@@ -573,7 +573,7 @@ With $\theta$ in radians,
 Let $0 < \theta < \pi/2\mathclose{\text{.}}$ Dividing $\sin\theta < \theta$ by $\theta > 0$ gives $\dfrac{\sin\theta}{\theta} < 1\mathclose{\text{.}}$ Multiplying $\theta < \tan\theta = \dfrac{\sin\theta}{\cos\theta}$ by $\dfrac{\cos\theta}{\theta} > 0$ gives $\cos\theta < \dfrac{\sin\theta}{\theta}\mathclose{\text{.}}$ So
 
 \[
-\cos\theta < \frac{\sin\theta}{\theta} < 1.
+\fitmath{\cos\theta < \frac{\sin\theta}{\theta} < 1.}
 \]
 
 Cosine is even (\hyperref[m01:trig]{Section 1.4}), and so is $\dfrac{\sin\theta}{\theta}$ (Example 2.1), so the same inequality holds for $-\pi/2 < \theta < 0$ (Figure 2.3, right). As $\theta \to 0\mathclose{\text{,}}$ $\cos\theta \to 1$ (Example 2.10), and the constant 1 stays at 1. By the squeeze theorem, $\dfrac{\sin\theta}{\theta} \to 1\mathclose{\text{.}}$
@@ -583,7 +583,7 @@ Cosine is even (\hyperref[m01:trig]{Section 1.4}), and so is $\dfrac{\sin\theta}
 With $\theta$ in radians,
 
 \[
-\lim_{\theta\to0}\frac{1 - \cos\theta}{\theta} = 0.
+\fitmath{\lim_{\theta\to0}\frac{1 - \cos\theta}{\theta} = 0.}
 \]
 \end{theorembox}
 
@@ -591,7 +591,7 @@ With $\theta$ in radians,
 For $0 < \abs{\theta} < \pi/2\mathclose{\text{,}}$ $1 + \cos\theta > 0\mathclose{\text{.}}$ Multiply the numerator and the denominator by $1 + \cos\theta\mathclose{\text{,}}$ and use $1 - \cos^2\theta = \sin^2\theta\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \frac{1 - \cos\theta}{\theta} &= \frac{1 - \cos^2\theta}{\theta(1 + \cos\theta)} \\ &= \frac{\sin\theta}{\theta}\cdot\frac{\sin\theta}{1 + \cos\theta}. \end{aligned}
+\fitmath{\begin{aligned} \frac{1 - \cos\theta}{\theta} &= \frac{1 - \cos^2\theta}{\theta(1 + \cos\theta)} \\ &= \frac{\sin\theta}{\theta}\cdot\frac{\sin\theta}{1 + \cos\theta}. \end{aligned}}
 \]
 
 As $\theta \to 0\mathclose{\text{,}}$ $\dfrac{\sin\theta}{\theta} \to 1$ (Theorem 2.5), $\sin\theta \to 0$ and $1 + \cos\theta \to 2$ (Example 2.10). By the product and quotient laws, the limit is $1 \cdot \dfrac02 = 0\mathclose{\text{.}}$
@@ -605,25 +605,25 @@ Find the limits as $x \to 0$ of (a) $\dfrac{\sin 3x}{x}$ and (b) $\dfrac{\tan x}
 \textbf{(a)} Theorem 2.5 needs the same angle above and below. So put $\theta = 3x$ and write
 
 \[
-\frac{\sin 3x}{x} = 3\cdot\frac{\sin 3x}{3x} = 3\cdot\frac{\sin\theta}{\theta}.
+\fitmath{\frac{\sin 3x}{x} = 3\cdot\frac{\sin 3x}{3x} = 3\cdot\frac{\sin\theta}{\theta}.}
 \]
 
 As $x \to 0$ with $x \ne 0\mathclose{\text{,}}$ $\theta \to 0$ with $\theta \ne 0\mathclose{\text{,}}$ so $\sin\theta/\theta \to 1\mathclose{\text{.}}$ (Section 2.7 makes this step precise: if $\sin\theta/\theta$ is within $\varepsilon$ of 1 whenever $0 < \abs{\theta} < \delta\mathclose{\text{,}}$ then $\sin 3x/(3x)$ is within $\varepsilon$ of 1 whenever $0 < \abs{x} < \delta/3\mathclose{\text{,}}$ because then $0 < \abs{3x} < \delta\mathclose{\text{.)}}$ By the constant multiple law,
 
 \[
-\lim_{x\to0}\frac{\sin 3x}{x} = 3 \cdot 1 = 3.
+\fitmath{\lim_{x\to0}\frac{\sin 3x}{x} = 3 \cdot 1 = 3.}
 \]
 
 \textbf{(b)} Write
 
 \[
-\frac{\tan x}{x} = \frac{\sin x}{x}\cdot\frac{1}{\cos x}.
+\fitmath{\frac{\tan x}{x} = \frac{\sin x}{x}\cdot\frac{1}{\cos x}.}
 \]
 
 The first factor approaches 1 (Theorem 2.5) and $\cos x \to 1$ (Example 2.10), so by the product and quotient laws
 
 \[
-\lim_{x\to0}\frac{\tan x}{x} = 1 \cdot \frac11 = 1.
+\fitmath{\lim_{x\to0}\frac{\tan x}{x} = 1 \cdot \frac11 = 1.}
 \]
 \end{examplebox}
 
@@ -631,7 +631,7 @@ The first factor approaches 1 (Theorem 2.5) and $\cos x \to 1$ (Example 2.10), s
 Theorem 2.5 needs radians. An angle of $x$ degrees is $\pi x/180$ radians, so in degrees the argument of Example 2.11 gives
 
 \[
-\begin{aligned} \lim_{x\to0}\frac{\sin(x^\circ)}{x} &= \lim_{x\to0}\frac{\pi}{180}\cdot\frac{\sin(\pi x/180)}{\pi x/180} \\ &= \frac{\pi}{180} \approx 0.01745, \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to0}\frac{\sin(x^\circ)}{x} &= \lim_{x\to0}\frac{\pi}{180}\cdot\frac{\sin(\pi x/180)}{\pi x/180} \\ &= \frac{\pi}{180} \approx 0.01745, \end{aligned}}
 \]
 
 not 1: one reason why calculus works in radians. And only $\sin\theta/\theta\mathclose{\text{,}}$ with the same $\theta$ above and below, approaches 1: $\dfrac{\sin 3x}{x}$ approaches 3.
@@ -642,7 +642,7 @@ not 1: one reason why calculus works in radians. And only $\sin\theta/\theta\mat
 Definition 2.1 rests on two phrases, “as close as you like” and “close enough”. To prove that a limit is $L\mathclose{\text{,}}$ or that a function has no limit, you must say exactly what they mean. The answer is the foundation that Cauchy, in the 1820s, and Weierstrass, in the 1860s and 1870s, gave to calculus. It measures closeness by distances: $\abs{f(x) - L}$ is the distance between $f(x)$ and $L\mathclose{\text{,}}$ and $\abs{x - a}$ is the distance between $x$ and $a$ (\hyperref[m01:piecewise]{Section 1.3}). For a positive number $\delta\mathclose{\text{,}}$
 
 \[
-\abs{x - a} < \delta \quad\text{means}\quad a - \delta < x < a + \delta,
+\fitmath{\abs{x - a} < \delta \quad\text{means}\quad a - \delta < x < a + \delta,}
 \]
 
 and $0 < \abs{x - a} < \delta$ says, in addition, that $x \ne a\mathclose{\text{.}}$ In the same way, $\abs{f(x) - L} < \varepsilon$ means $L - \varepsilon < f(x) < L + \varepsilon\mathclose{\text{.}}$ The Greek letters $\varepsilon$ (“epsilon”) and $\delta$ (“delta”) are the traditional names of these two distances.
@@ -651,7 +651,7 @@ and $0 < \abs{x - a} < \delta$ says, in addition, that $x \ne a\mathclose{\text{
 Let $f$ be defined on an open interval containing $a\mathclose{\text{,}}$ except possibly at $a$ itself. Then $\lim_{x\to a} f(x) = L$ means: for every number $\varepsilon > 0$ there is a number $\delta > 0$ such that, for every $x$ with $0 < \abs{x - a} < \delta\mathclose{\text{,}}$
 
 \[
-\abs{f(x) - L} < \varepsilon.
+\fitmath{\abs{f(x) - L} < \varepsilon.}
 \]
 \end{definitionbox}
 
@@ -707,7 +707,7 @@ Prove that $\lim_{x\to2}(3x - 1) = 5\mathclose{\text{.}}$
 \emph{Proof.} Let $\varepsilon > 0\mathclose{\text{,}}$ and choose $\delta = \varepsilon/3\mathclose{\text{.}}$ If $0 < \abs{x - 2} < \delta\mathclose{\text{,}}$ then
 
 \[
-\abs{(3x - 1) - 5} = 3\abs{x - 2} < 3\delta = \varepsilon.
+\fitmath{\abs{(3x - 1) - 5} = 3\abs{x - 2} < 3\delta = \varepsilon.}
 \]
 
 So every challenge is met, and $\lim_{x\to2}(3x - 1) = 5\mathclose{\text{.}}$ For example, the challenge $\varepsilon = 0.3$ is met by $\delta = 0.1\mathclose{\text{:}}$ if $x$ is within 0.1 of 2, then $3x - 1$ is within 0.3 of 5.
@@ -718,15 +718,15 @@ The same argument proves that $\lim_{x\to a}(mx + b) = ma + b$ for every line wi
 \begin{examplebox}{Example 2.13\enspace\textperiodcentered\enspace An ε–δ proof for a parabola}
 Prove that $\lim_{x\to3} x^2 = 9\mathclose{\text{.}}$
 
-\emph{Scratch work.} $\abs{x^2 - 9} = \abs{x - 3}\,\abs{x + 3}\mathclose{\text{.}}$ The factor $\abs{x - 3}$ can be made as small as you like; the factor $\abs{x + 3}$ is not constant, but it is not large when $x$ is near 3. So agree in advance to take $\delta \le 1\mathclose{\text{.}}$ Then $\abs{x - 3} < 1$ means $2 < x < 4\mathclose{\text{,}}$ so $5 < x + 3 < 7$ and $\abs{x + 3} < 7\mathclose{\text{.}}$ With that, $\abs{x^2 - 9} < 7\abs{x - 3}\mathclose{\text{,}}$ which is less than $\varepsilon$ when $\abs{x - 3} < \varepsilon/7\mathclose{\text{.}}$ Both requirements hold if $\delta$ is the smaller of 1 and $\varepsilon/7\mathclose{\text{,}}$ written $\delta = \min(1, \varepsilon/7)\mathclose{\text{.}}$
+\emph{Scratch work.} $\abs{x^2 - 9} = \abs{x - 3}\,\abs{x + 3}\mathclose{\text{.}}$ The factor $\abs{x - 3}$ can be made as small as you like; the factor $\abs{x + 3}$ is not constant, but it is not large when $x$ is near 3. So agree in advance to take $\delta \le 1\mathclose{\text{.}}$ Then $\abs{x - 3} < 1$ means $2 < x < 4\mathclose{\text{,}}$ so $5 < x + 3 < 7$ and $\abs{x + 3} < 7\mathclose{\text{.}}$ With that, $\abs{x^2 - 9} < 7\abs{x - 3}\mathclose{\text{,}}$ which is less than $\varepsilon$ when $\abs{x - 3} < \varepsilon/7\mathclose{\text{.}}$ Both requirements hold if $\delta$ is the smaller of 1 and $\varepsilon/7\mathclose{\text{,}}$ written $\delta = \min(1,\allowbreak \varepsilon/7)\mathclose{\text{.}}$
 
-\emph{Proof.} Let $\varepsilon > 0$ and $\delta = \min(1, \varepsilon/7)\mathclose{\text{.}}$ Suppose that $0 < \abs{x - 3} < \delta\mathclose{\text{.}}$ Since $\delta \le 1\mathclose{\text{,}}$ $2 < x < 4\mathclose{\text{,}}$ and so $\abs{x + 3} < 7\mathclose{\text{.}}$ Since $\delta \le \varepsilon/7\mathclose{\text{,}}$ $\abs{x - 3} < \varepsilon/7\mathclose{\text{.}}$ Therefore
+\emph{Proof.} Let $\varepsilon > 0$ and $\delta = \min(1,\allowbreak \varepsilon/7)\mathclose{\text{.}}$ Suppose that $0 < \abs{x - 3} < \delta\mathclose{\text{.}}$ Since $\delta \le 1\mathclose{\text{,}}$ $2 < x < 4\mathclose{\text{,}}$ and so $\abs{x + 3} < 7\mathclose{\text{.}}$ Since $\delta \le \varepsilon/7\mathclose{\text{,}}$ $\abs{x - 3} < \varepsilon/7\mathclose{\text{.}}$ Therefore
 
 \[
-\abs{x^2 - 9} = \abs{x + 3}\,\abs{x - 3} < 7 \cdot \frac{\varepsilon}{7} = \varepsilon.
+\fitmath{\abs{x^2 - 9} = \abs{x + 3}\,\abs{x - 3} < 7 \cdot \frac{\varepsilon}{7} = \varepsilon.}
 \]
 
-For the challenge $\varepsilon = 0.5$ the proof gives $\delta = \min(1, \tfrac{0.5}{7}) = \tfrac{1}{14} \approx 0.0714\mathclose{\text{.}}$ That is not the largest $\delta$ that wins: $x^2 < 9.5$ when $x < \sqrt{9.5} \approx 3.0822\mathclose{\text{,}}$ and $x^2 > 8.5$ when $x > \sqrt{8.5} \approx 2.9155\mathclose{\text{,}}$ so every $\delta$ up to $\sqrt{9.5} - 3 \approx 0.0822$ wins. A proof does not need the best $\delta\mathclose{\text{,}}$ only one that wins.
+For the challenge $\varepsilon = 0.5$ the proof gives $\delta = \min(1,\allowbreak \tfrac{0.5}{7}) = \tfrac{1}{14} \approx 0.0714\mathclose{\text{.}}$ That is not the largest $\delta$ that wins: $x^2 < 9.5$ when $x < \sqrt{9.5} \approx 3.0822\mathclose{\text{,}}$ and $x^2 > 8.5$ when $x > \sqrt{8.5} \approx 2.9155\mathclose{\text{,}}$ so every $\delta$ up to $\sqrt{9.5} - 3 \approx 0.0822$ wins. A proof does not need the best $\delta\mathclose{\text{,}}$ only one that wins.
 \end{examplebox}
 
 \subsection*{Proving that a limit does not exist}\label{m02:no-limit-proof}
@@ -734,7 +734,7 @@ For the challenge $\varepsilon = 0.5$ the proof gives $\delta = \min(1, \tfrac{0
 $\lim_{x\to a} f(x) = L$ is false when the challenger has a winning move: some $\varepsilon > 0$ such that, for every $\delta > 0\mathclose{\text{,}}$ some $x$ with $0 < \abs{x - a} < \delta$ has $\abs{f(x) - L} \ge \varepsilon\mathclose{\text{.}}$ To show that a limit does not exist, show this for every number $L\mathclose{\text{.}}$ The main tool is the \textbf{triangle inequality}:
 
 \[
-\abs{p + q} \le \abs{p} + \abs{q},
+\fitmath{\abs{p + q} \le \abs{p} + \abs{q},}
 \]
 
 for all real numbers $p$ and $q\mathclose{\text{.}}$ It holds because $-\abs{p} \le p \le \abs{p}$ and $-\abs{q} \le q \le \abs{q}\mathclose{\text{;}}$ adding gives $-\big(\abs{p} + \abs{q}\big) \le p + q \le \abs{p} + \abs{q}\mathclose{\text{,}}$ which says that $\abs{p + q} \le \abs{p} + \abs{q}\mathclose{\text{.}}$
@@ -745,7 +745,7 @@ Prove that $\dfrac{\abs{x}}{x}$ has no limit at 0.
 Let $L$ be any number. The challenger names $\varepsilon = 1\mathclose{\text{;}}$ let $\delta > 0$ be any response. The points $x = \delta/2$ and $x = -\delta/2$ both satisfy $0 < \abs{x} < \delta\mathclose{\text{,}}$ and $f(\delta/2) = 1$ while $f(-\delta/2) = -1$ (Example 2.2). If both values were within 1 of $L\mathclose{\text{,}}$ the triangle inequality would give
 
 \[
-\begin{aligned} 2 &= \abs{1 - (-1)} = \abs{(1 - L) + (L + 1)} \\ &\le \abs{1 - L} + \abs{L + 1} < 1 + 1 = 2, \end{aligned}
+\fitmath{\begin{aligned} 2 &= \abs{1 - (-1)} = \abs{(1 - L) + (L + 1)} \\ &\le \abs{1 - L} + \abs{L + 1} < 1 + 1 = 2, \end{aligned}}
 \]
 
 which is impossible. So at least one of the two points lies outside the band $L - 1 < y < L + 1\mathclose{\text{,}}$ and $\delta$ loses. Since $\delta$ was any response and $L$ any number, no number is the limit of $\abs{x}/x$ at 0.
@@ -754,7 +754,7 @@ which is impossible. So at least one of the two points lies outside the band $L 
 The same strategy, with the points of Example 2.3, proves that $\sin(1/x)$ has no limit at 0 (Exercise 2.10). It also shows that a limit, when it exists, is a single number. Suppose $f(x)$ tended to $L$ and to $M \ne L\mathclose{\text{,}}$ and challenge both limits with $\varepsilon = \abs{L - M}/2\mathclose{\text{.}}$ For $x \ne a$ close enough to $a\mathclose{\text{,}}$ both $\abs{f(x) - L} < \varepsilon$ and $\abs{f(x) - M} < \varepsilon\mathclose{\text{,}}$ and then, by the triangle inequality,
 
 \[
-\begin{aligned} \abs{L - M} &= \abs{\big(L - f(x)\big) + \big(f(x) - M\big)} \\ &\le \abs{L - f(x)} + \abs{f(x) - M} \\ &< \varepsilon + \varepsilon = \abs{L - M}, \end{aligned}
+\fitmath{\begin{aligned} \abs{L - M} &= \abs{\big(L - f(x)\big) + \big(f(x) - M\big)} \\ &\le \abs{L - f(x)} + \abs{f(x) - M} \\ &< \varepsilon + \varepsilon = \abs{L - M}, \end{aligned}}
 \]
 
 which is impossible. The precise definitions also prove the key idea of Section 2.2:
@@ -764,7 +764,7 @@ $\lim_{x\to a} f(x) = L$ exactly when $\lim_{x\to a^-} f(x) = L$ and $\lim_{x\to
 \end{theorembox}
 
 \begin{proof}
-Suppose that $\lim_{x\to a} f(x) = L\mathclose{\text{,}}$ and let $\varepsilon > 0\mathclose{\text{.}}$ A $\delta$ that wins for the two-sided limit wins for each one-sided limit, since $a - \delta < x < a$ and $a < x < a + \delta$ both imply $0 < \abs{x - a} < \delta\mathclose{\text{.}}$ Conversely, suppose that both one-sided limits are $L\mathclose{\text{,}}$ and let $\varepsilon > 0\mathclose{\text{.}}$ There is a $\delta_1 > 0$ that wins for the $x$ with $a - \delta_1 < x < a\mathclose{\text{,}}$ and a $\delta_2 > 0$ that wins for the $x$ with $a < x < a + \delta_2\mathclose{\text{.}}$ Let $\delta = \min(\delta_1, \delta_2)\mathclose{\text{.}}$ Every $x$ with $0 < \abs{x - a} < \delta$ satisfies $a - \delta_1 < x < a$ or $a < x < a + \delta_2\mathclose{\text{,}}$ so $\abs{f(x) - L} < \varepsilon\mathclose{\text{.}}$
+Suppose that $\lim_{x\to a} f(x) = L\mathclose{\text{,}}$ and let $\varepsilon > 0\mathclose{\text{.}}$ A $\delta$ that wins for the two-sided limit wins for each one-sided limit, since $a - \delta < x < a$ and $a < x < a + \delta$ both imply $0 < \abs{x - a} < \delta\mathclose{\text{.}}$ Conversely, suppose that both one-sided limits are $L\mathclose{\text{,}}$ and let $\varepsilon > 0\mathclose{\text{.}}$ There is a $\delta_1 > 0$ that wins for the $x$ with $a - \delta_1 < x < a\mathclose{\text{,}}$ and a $\delta_2 > 0$ that wins for the $x$ with $a < x < a + \delta_2\mathclose{\text{.}}$ Let $\delta = \min(\delta_1,\allowbreak \delta_2)\mathclose{\text{.}}$ Every $x$ with $0 < \abs{x - a} < \delta$ satisfies $a - \delta_1 < x < a$ or $a < x < a + \delta_2\mathclose{\text{,}}$ so $\abs{f(x) - L} < \varepsilon\mathclose{\text{.}}$
 \end{proof}
 
 \begin{pitfallbox}{Watch out}
@@ -774,44 +774,44 @@ The order of the words matters. “For every $\varepsilon$ there is a $\delta$�
 \begin{deeperbox}{Going deeper: Proofs of the squeeze theorem and the limit laws}
 A first reading may skip this box. In each proof, $\varepsilon > 0$ is a challenge, and the task is to find a winning $\delta\mathclose{\text{.}}$
 
-\textbf{Squeeze theorem.} Suppose that $g(x) \le f(x) \le h(x)$ for $x \ne a$ in an open interval containing $a\mathclose{\text{,}}$ and that $g(x) \to L$ and $h(x) \to L\mathclose{\text{.}}$ Choose $\delta > 0$ so small that $(a - \delta, a + \delta)$ lies in that interval and that $\abs{g(x) - L} < \varepsilon$ and $\abs{h(x) - L} < \varepsilon$ for $0 < \abs{x - a} < \delta$ (the smallest of three $\delta$s will do). For such $x\mathclose{\text{,}}$
+\textbf{Squeeze theorem.} Suppose that $g(x) \le f(x) \le h(x)$ for $x \ne a$ in an open interval containing $a\mathclose{\text{,}}$ and that $g(x) \to L$ and $h(x) \to L\mathclose{\text{.}}$ Choose $\delta > 0$ so small that $(a - \delta,\allowbreak a + \delta)$ lies in that interval and that $\abs{g(x) - L} < \varepsilon$ and $\abs{h(x) - L} < \varepsilon$ for $0 < \abs{x - a} < \delta$ (the smallest of three $\delta$s will do). For such $x\mathclose{\text{,}}$
 
 \[
-L - \varepsilon < g(x) \le f(x) \le h(x) < L + \varepsilon,
+\fitmath{L - \varepsilon < g(x) \le f(x) \le h(x) < L + \varepsilon,}
 \]
 
 so $\abs{f(x) - L} < \varepsilon\mathclose{\text{.}}$
 
 From here on, $\lim_{x\to a} f(x) = L$ and $\lim_{x\to a} g(x) = M\mathclose{\text{.}}$
 
-\textbf{Sum law.} Challenge $f$ with $\varepsilon/2\mathclose{\text{:}}$ there is a $\delta_1 > 0$ such that $\abs{f(x) - L} < \varepsilon/2$ whenever $0 < \abs{x - a} < \delta_1\mathclose{\text{.}}$ In the same way there is a $\delta_2 > 0$ for $g\mathclose{\text{.}}$ Let $\delta = \min(\delta_1, \delta_2)\mathclose{\text{.}}$ If $0 < \abs{x - a} < \delta\mathclose{\text{,}}$ both inequalities hold, and by the triangle inequality
+\textbf{Sum law.} Challenge $f$ with $\varepsilon/2\mathclose{\text{:}}$ there is a $\delta_1 > 0$ such that $\abs{f(x) - L} < \varepsilon/2$ whenever $0 < \abs{x - a} < \delta_1\mathclose{\text{.}}$ In the same way there is a $\delta_2 > 0$ for $g\mathclose{\text{.}}$ Let $\delta = \min(\delta_1,\allowbreak \delta_2)\mathclose{\text{.}}$ If $0 < \abs{x - a} < \delta\mathclose{\text{,}}$ both inequalities hold, and by the triangle inequality
 
 \[
-\begin{aligned} &\abs{\big(f(x) + g(x)\big) - (L + M)} \\ &\quad\le \abs{f(x) - L} + \abs{g(x) - M} \\ &\quad< \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\big(f(x) + g(x)\big) - (L + M)} \\ &\quad\le \abs{f(x) - L} + \abs{g(x) - M} \\ &\quad< \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon. \end{aligned}}
 \]
 
 \textbf{Product law.} First, $g$ stays bounded near $a\mathclose{\text{:}}$ the challenge 1 gives a $\delta_0 > 0$ with $\abs{g(x) - M} < 1\mathclose{\text{,}}$ and so $\abs{g(x)} < \abs{M} + 1\mathclose{\text{,}}$ for $0 < \abs{x - a} < \delta_0\mathclose{\text{.}}$ Next,
 
 \[
-\begin{aligned} &f(x)g(x) - LM \\ &\quad= \big(f(x) - L\big)g(x) + L\big(g(x) - M\big), \end{aligned}
+\fitmath{\begin{aligned} &f(x)g(x) - LM \\ &\quad= \big(f(x) - L\big)g(x) + L\big(g(x) - M\big), \end{aligned}}
 \]
 
 so, by the triangle inequality, for those $x$
 
 \[
-\begin{aligned} &\abs{f(x)g(x) - LM} \\ &\quad\le \abs{f(x) - L}\big(\abs{M} + 1\big) \\ &\qquad + \abs{L}\,\abs{g(x) - M}. \end{aligned}
+\fitmath{\begin{aligned} &\abs{f(x)g(x) - LM} \\ &\quad\le \abs{f(x) - L}\big(\abs{M} + 1\big) \\ &\qquad + \abs{L}\,\abs{g(x) - M}. \end{aligned}}
 \]
 
 Now choose $\delta \le \delta_0$ so small that $\abs{f(x) - L} < \dfrac{\varepsilon}{2(\abs{M} + 1)}$ and $\abs{g(x) - M} < \dfrac{\varepsilon}{2(\abs{L} + 1)}$ for $0 < \abs{x - a} < \delta\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} \abs{f(x)g(x) - LM} &< \frac{\varepsilon}{2} + \frac{\abs{L}}{\abs{L} + 1}\cdot\frac{\varepsilon}{2} \\ &< \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon. \end{aligned}
+\fitmath{\begin{aligned} \abs{f(x)g(x) - LM} &< \frac{\varepsilon}{2} + \frac{\abs{L}}{\abs{L} + 1}\cdot\frac{\varepsilon}{2} \\ &< \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon. \end{aligned}}
 \]
 
 \textbf{Quotient law.} Since $f/g = f \cdot (1/g)\mathclose{\text{,}}$ the product law reduces this to $\lim_{x\to a} 1/g(x) = 1/M\mathclose{\text{,}}$ for $M \ne 0\mathclose{\text{.}}$ The challenge $\abs{M}/2$ gives a $\delta_0 > 0$ with $\abs{g(x) - M} < \abs{M}/2$ for $0 < \abs{x - a} < \delta_0\mathclose{\text{.}}$ For those $x\mathclose{\text{,}}$ the triangle inequality $\abs{M} \le \abs{M - g(x)} + \abs{g(x)}$ gives $\abs{g(x)} > \abs{M}/2\mathclose{\text{;}}$ in particular $g(x) \ne 0\mathclose{\text{,}}$ so $1/g(x)$ is defined, and
 
 \[
-\begin{aligned} \abs{\frac{1}{g(x)} - \frac1M} &= \frac{\abs{M - g(x)}}{\abs{g(x)}\,\abs{M}} \\ &\le \frac{2}{\abs{M}^2}\,\abs{g(x) - M}. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{1}{g(x)} - \frac1M} &= \frac{\abs{M - g(x)}}{\abs{g(x)}\,\abs{M}} \\ &\le \frac{2}{\abs{M}^2}\,\abs{g(x) - M}. \end{aligned}}
 \]
 
 Choose $\delta \le \delta_0$ so small that $\abs{g(x) - M} < \tfrac12\varepsilon\abs{M}^2$ for $0 < \abs{x - a} < \delta\mathclose{\text{;}}$ then $\abs{1/g(x) - 1/M} < \varepsilon\mathclose{\text{.}}$
@@ -853,7 +853,7 @@ The test agrees with Example 2.13: the proof’s $\delta = \tfrac{1}{14} \approx
 
 \subsection*{Cancellation}\label{m02:cancellation}
 
-At the end of Module 1, Python computed the falling ball’s average speed over $[1, 1.001]$ as 9.804899999998895, where the exact value is 9.8049, and the series promised an explanation. A computer stores a real number in \textbf{floating point}: in binary, rounded to about 16 significant decimal digits. So almost every number is stored slightly wrong, typically in its 16th digit (even 4.9 has no exact binary form). That is harmless until two nearly equal numbers are subtracted. Here $s(1.001) = 4.9098049$ and $s(1) = 4.9$ agree in their first three digits; in the difference, 0.0098049, those digits cancel, and the rounding errors, which were in the 16th digit of $s(1.001)\mathclose{\text{,}}$ are now in the 13th digit of the result. Dividing by $h = 0.001$ does not repair them. This loss of accuracy when nearly equal numbers are subtracted is called \textbf{cancellation error}. The closer the two numbers, the more digits cancel: subtracting numbers that agree in their first $k$ digits loses about $k$ of the 16.
+At the end of Module 1, Python computed the falling ball’s average speed over $[1,\allowbreak 1.001]$ as 9.804899999998895, where the exact value is 9.8049, and the series promised an explanation. A computer stores a real number in \textbf{floating point}: in binary, rounded to about 16 significant decimal digits. So almost every number is stored slightly wrong, typically in its 16th digit (even 4.9 has no exact binary form). That is harmless until two nearly equal numbers are subtracted. Here $s(1.001) = 4.9098049$ and $s(1) = 4.9$ agree in their first three digits; in the difference, 0.0098049, those digits cancel, and the rounding errors, which were in the 16th digit of $s(1.001)\mathclose{\text{,}}$ are now in the 13th digit of the result. Dividing by $h = 0.001$ does not repair them. This loss of accuracy when nearly equal numbers are subtracted is called \textbf{cancellation error}. The closer the two numbers, the more digits cancel: subtracting numbers that agree in their first $k$ digits loses about $k$ of the 16.
 
 \begin{computebox}{Compute it: Cancellation in floating point}
 First the falling ball, with $h$ shrinking further than in Module 1:
@@ -918,7 +918,7 @@ print(math.cos(1e-8), math.cos(1e-8) == 1)
 $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ is closer to 1 than to any other floating-point number, so the computer stores exactly 1, and $1 - \cos x$ comes out as 0: every digit has cancelled. The rearranged formula comes from the proof of Theorem 2.6. Multiply the numerator and the denominator by $1 + \cos x\mathclose{\text{,}}$ which is positive for $\abs{x} < \pi\mathclose{\text{.}}$ For $0 < \abs{x} < \pi\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{1 - \cos x}{x^2} &= \frac{1 - \cos^2 x}{x^2(1 + \cos x)} \\ &= \Big(\frac{\sin x}{x}\Big)^2\cdot\frac{1}{1 + \cos x}. \end{aligned}
+\fitmath{\begin{aligned} \frac{1 - \cos x}{x^2} &= \frac{1 - \cos^2 x}{x^2(1 + \cos x)} \\ &= \Big(\frac{\sin x}{x}\Big)^2\cdot\frac{1}{1 + \cos x}. \end{aligned}}
 \]
 
 This formula subtracts nothing, and every digit that it prints above is correct. It also gives the limit: by Theorem 2.5 and Example 2.10, it approaches $1^2 \cdot \tfrac12 = \tfrac12\mathclose{\text{.}}$
@@ -929,7 +929,7 @@ Exercise 2.11 gives another formula that fools the computer, and its cure.
 \subsection*{Limits with SymPy}\label{m02:sympy}
 
 \begin{computebox}{Compute it: Limits with SymPy}
-SymPy computes limits exactly with \code{sp.limit(f, x, a, '+-')}. Its arguments are the expression, the variable, the point and the side: \code{'+-'} asks for the two-sided limit of Definition 2.1, with $x$ approaching $a$ from both sides.
+SymPy computes limits exactly with \code{sp.\allowbreak{}limit(f, x, a, '+-')}. Its arguments are the expression, the variable, the point and the side: \code{'+-'} asks for the two-sided limit of Definition 2.1, with $x$ approaching $a$ from both sides.
 
 \codetitle{Python}
 \begin{codepython}
@@ -949,7 +949,7 @@ print(sp.limit((1 - sp.cos(x))/x**2, x, 0, '+-'))
 1/2
 \end{codeoutput}
 
-These are the limits of Section 2.1, Example 2.7, Theorem 2.5 and the box above, and they are exact: \code{1/6}, not 0.1666…. For a one-sided limit, write \code{'-'} (from the left) or \code{'+'} (from the right) instead. Leave the side out, and something surprising happens:
+These are the limits of Section 2.1, Example 2.7, Theorem 2.5 and the box above, and they are exact: \code{1/\allowbreak{}6}, not 0.1666…. For a one-sided limit, write \code{'-'} (from the left) or \code{'+'} (from the right) instead. Leave the side out, and something surprising happens:
 
 \codetitle{Python}
 \begin{codepython}
@@ -990,11 +990,11 @@ oo
 AccumBounds(-1, 1)
 \end{codeoutput}
 
-\code{oo}, two letters o, is SymPy’s $\infty$ (\code{sp.oo} in a program): the values of $1/x^2$ grow beyond every bound, the blow-up that Module 3 writes as $\lim_{x\to0} 1/x^2 = \infty\mathclose{\text{.}}$ \code{AccumBounds(-1, 1)}, short for “accumulation bounds”, says that near 0 the values of $\sin(1/x)$ keep swinging between $-1$ and 1 without settling: the oscillation of Example 2.3. Neither is a limit in the sense of Definition 2.1.
+\code{oo}, two letters o, is SymPy’s $\infty$ (\code{sp.\allowbreak{}oo} in a program): the values of $1/x^2$ grow beyond every bound, the blow-up that Module 3 writes as $\lim_{x\to0} 1/x^2 = \infty\mathclose{\text{.}}$ \code{AccumBounds(-1, 1)}, short for “accumulation bounds”, says that near 0 the values of $\sin(1/x)$ keep swinging between $-1$ and 1 without settling: the oscillation of Example 2.3. Neither is a limit in the sense of Definition 2.1.
 \end{computebox}
 
 \begin{pitfallbox}{Watch out}
-\code{sp.limit(f, x, a)} on its own is a one-sided limit: without a fourth argument, SymPy goes from the right. So \code{sp.limit(sp.Abs(x)/x, x, 0)} gives 1 and \code{sp.limit(1/x, x, 0)} gives \code{oo}, although neither function has a limit at 0: $\abs{x}/x$ jumps there, and $1/x$ is hugely positive to the right of 0 but hugely negative to the left. Write \code{'+-'} whenever you mean the limit of Definition 2.1; for $1/x\mathclose{\text{,}}$ SymPy then answers \code{zoo}, its symbol for an infinite value without a definite sign.
+\code{sp.\allowbreak{}limit(f, x, a)} on its own is a one-sided limit: without a fourth argument, SymPy goes from the right. So \code{sp.\allowbreak{}limit(sp.\allowbreak{}Abs(x)/\allowbreak{}x, x, 0)} gives 1 and \code{sp.\allowbreak{}limit(1/\allowbreak{}x, x, 0)} gives \code{oo}, although neither function has a limit at 0: $\abs{x}/x$ jumps there, and $1/x$ is hugely positive to the right of 0 but hugely negative to the left. Write \code{'+-'} whenever you mean the limit of Definition 2.1; for $1/x\mathclose{\text{,}}$ SymPy then answers \code{zoo}, its symbol for an infinite value without a definite sign.
 \end{pitfallbox}
 
 \section{What you learned}\label{m02:summary}
@@ -1008,7 +1008,7 @@ AccumBounds(-1, 1)
 \item $0/0$ is an indeterminate form, a signal to do more work: factor and cancel, rationalise with the conjugate, or combine fractions, then substitute.
 \item The squeeze theorem traps a function between two functions with the same limit. With areas in the unit circle it proves $\lim_{\theta\to0}\dfrac{\sin\theta}{\theta} = 1$ and $\lim_{\theta\to0}\dfrac{1 - \cos\theta}{\theta} = 0\mathclose{\text{,}}$ with $\theta$ in radians.
 \item Precisely, $\lim_{x\to a} f(x) = L$ means that for every $\varepsilon > 0$ there is a $\delta > 0$ such that $0 < \abs{x - a} < \delta$ implies $\abs{f(x) - L} < \varepsilon\mathclose{\text{.}}$ A proof is a rule that turns any $\varepsilon$ into a winning $\delta\mathclose{\text{;}}$ to disprove a limit, find one $\varepsilon$ that no $\delta$ answers.
-\item Floating-point numbers keep about 16 significant digits, and subtracting nearly equal numbers loses them: cancellation error. Rearranging the formula can avoid it. SymPy’s \code{sp.limit} computes limits exactly; without a fourth argument it computes the limit from the right, so write \code{'+-'} for the two-sided limit.
+\item Floating-point numbers keep about 16 significant digits, and subtracting nearly equal numbers loses them: cancellation error. Rearranging the formula can avoid it. SymPy’s \code{sp.\allowbreak{}limit} computes limits exactly; without a fourth argument it computes the limit from the right, so write \code{'+-'} for the two-sided limit.
 \end{itemize}
 
 \section{Exercises}\label{m02:exercises}
@@ -1017,7 +1017,7 @@ AccumBounds(-1, 1)
 Let
 
 \[
-f(x) = \begin{cases} 2x + 1 & \text{if } x < 1, \\ 5 & \text{if } x = 1, \\ 4 - x^2 & \text{if } x > 1. \end{cases}
+\fitmath{f(x) = \begin{cases} 2x + 1 & \text{if } x < 1, \\ 5 & \text{if } x = 1, \\ 4 - x^2 & \text{if } x > 1. \end{cases}}
 \]
 
 \begin{itemize}[label={},leftmargin=1.2em]
@@ -1085,7 +1085,7 @@ With $x$ in radians, find
 Let
 
 \[
-f(x) = \begin{cases} x^2 + c & \text{if } x < 2, \\ 3x - 1 & \text{if } x \ge 2, \end{cases}
+\fitmath{f(x) = \begin{cases} x^2 + c & \text{if } x < 2, \\ 3x - 1 & \text{if } x \ge 2, \end{cases}}
 \]
 
 where $c$ is a constant.
@@ -1143,7 +1143,7 @@ Let $f(x) = \dfrac{\sqrt{x^2 + 1} - 1}{x^2}$ for $x \ne 0\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Find $\lim_{x\to0} f(x)$ by rationalising.
-\item (b) In Python, \code{(math.sqrt(x**2 + 1) - 1)/x**2} gives \code{0.0} for \code{x = 1e-8}. Explain why.
+\item (b) In Python, \code{(math.\allowbreak{}sqrt(x**2 + 1) - 1)/\allowbreak{}x**2} gives \code{0.\allowbreak{}0} for \code{x = 1e-8}. Explain why.
 \item (c) Find a formula for $f(x)$ that a computer evaluates accurately for small $x\mathclose{\text{,}}$ and compare the two formulas in Python.
 \end{itemize}
 
@@ -1202,12 +1202,12 @@ Let $f(x) = \dfrac{\sqrt{x^2 + 1} - 1}{x^2}$ for $x \ne 0\mathclose{\text{.}}$
 \item $\delta = 4\varepsilon$
 \item $\delta = 0.1\mathclose{\text{,}}$ whatever $\varepsilon$ is
 \end{enumerate}
-\item In floating-point arithmetic, \code{(1 - math.cos(x))/x**2} gives \code{0.0} at \code{x = 1e-8}, although the limit at 0 is $\tfrac12\mathclose{\text{.}}$ Why?
+\item In floating-point arithmetic, \code{(1 - math.\allowbreak{}cos(x))/\allowbreak{}x**2} gives \code{0.\allowbreak{}0} at \code{x = 1e-8}, although the limit at 0 is $\tfrac12\mathclose{\text{.}}$ Why?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item The limit is 0 after all.
 \item $x^2 = 10^{-16}$ is too small for the computer, so it becomes 0.
 \item $\cos(10^{-8})$ is so close to 1 that it is stored as exactly 1, so the numerator is 0.
-\item Python’s \code{math.cos} works in degrees.
+\item Python’s \code{math.\allowbreak{}cos} works in degrees.
 \end{enumerate}
 \end{enumerate}
 
@@ -1220,9 +1220,9 @@ Let $f(x) = \dfrac{\sqrt{x^2 + 1} - 1}{x^2}$ for $x \ne 0\mathclose{\text{.}}$
 
 \textbf{(a)} To the left of 1, $f(x) = 2x + 1\mathclose{\text{,}}$ which approaches $2 \cdot 1 + 1 = 3$ (Theorem 2.3 for one side, and direct substitution in the linear formula). To the right, $f(x) = 4 - x^2\mathclose{\text{,}}$ which approaches $4 - 1 = 3\mathclose{\text{.}}$ Both one-sided limits are 3, so $\lim_{x\to1} f(x) = 3\mathclose{\text{.}}$
 
-\textbf{(b)} No: $f(1) = 5\mathclose{\text{,}}$ while the limit is 3. The graph is the line $y = 2x + 1$ on the left and the parabola $y = 4 - x^2$ on the right. They meet at $(1, 3)\mathclose{\text{,}}$ which is not on the graph (a hollow dot), and the graph has a single filled dot at $(1, 5)\mathclose{\text{,}}$ above the hole. The limit ignores that dot.
+\textbf{(b)} No: $f(1) = 5\mathclose{\text{,}}$ while the limit is 3. The graph is the line $y = 2x + 1$ on the left and the parabola $y = 4 - x^2$ on the right. They meet at $(1,\allowbreak 3)\mathclose{\text{,}}$ which is not on the graph (a hollow dot), and the graph has a single filled dot at $(1,\allowbreak 5)\mathclose{\text{,}}$ above the hole. The limit ignores that dot.
 
-\textbf{(c)} On the open interval $(-\infty, 1)\mathclose{\text{,}}$ which contains $-2\mathclose{\text{,}}$ $f(x) = 2x + 1\mathclose{\text{;}}$ so by Theorem 2.3 and direct substitution, $\lim_{x\to-2} f(x) = 2(-2) + 1 = -3\mathclose{\text{.}}$ On $(1, \infty)\mathclose{\text{,}}$ which contains 2, $f(x) = 4 - x^2\mathclose{\text{,}}$ so $\lim_{x\to2} f(x) = 4 - 4 = 0\mathclose{\text{.}}$
+\textbf{(c)} On the open interval $(-\infty,\allowbreak 1)\mathclose{\text{,}}$ which contains $-2\mathclose{\text{,}}$ $f(x) = 2x + 1\mathclose{\text{;}}$ so by Theorem 2.3 and direct substitution, $\lim_{x\to-2} f(x) = 2(-2) + 1 = -3\mathclose{\text{.}}$ On $(1,\allowbreak \infty)\mathclose{\text{,}}$ which contains 2, $f(x) = 4 - x^2\mathclose{\text{,}}$ so $\lim_{x\to2} f(x) = 4 - 4 = 0\mathclose{\text{.}}$
 
 \solutionhead{Exercise 2.2\enspace\textperiodcentered\enspace The limit laws in action}\hfill\hyperref[m02:ex-2-2]{\small\textit{back to the exercise}}\label{sol-m02:ex-2-2}
 
@@ -1240,7 +1240,7 @@ Let $f(x) = \dfrac{\sqrt{x^2 + 1} - 1}{x^2}$ for $x \ne 0\mathclose{\text{.}}$
 
 \textbf{(b)} It does not exist: a blow-up. To the right of 0, $1/x$ is huge and positive ($1/0.001 = 1000\mathclose{\text{);}}$ to the left, it is huge and negative ($1/(-0.001) = -1000\mathclose{\text{).}}$ As for $1/x^2$ in Section 2.3, whatever number $L$ you name, $1/x > \abs{L} + 1$ for $0 < x < 1/(\abs{L} + 1)\mathclose{\text{,}}$ so close to 0 there are values more than 1 away from $L\mathclose{\text{:}}$ no number is the limit.
 
-\textbf{(c)} It does not exist: an oscillation. $\cos(1/x) = 1$ at $x = 1/(2k\pi)$ and $\cos(1/x) = -1$ at $x = 1/\big((2k + 1)\pi\big)\mathclose{\text{,}}$ for $k = 1, 2, 3, \dots\mathclose{\text{,}}$ and these points come as close to 0 as you like. As in Example 2.3, the values 1 and $-1\mathclose{\text{,}}$ which are 2 apart, cannot both stay within $\tfrac12$ of one number.
+\textbf{(c)} It does not exist: an oscillation. $\cos(1/x) = 1$ at $x = 1/(2k\pi)$ and $\cos(1/x) = -1$ at $x = 1/\big((2k + 1)\pi\big)\mathclose{\text{,}}$ for $k = 1,\allowbreak 2,\allowbreak 3,\allowbreak \dots\mathclose{\text{,}}$ and these points come as close to 0 as you like. As in Example 2.3, the values 1 and $-1\mathclose{\text{,}}$ which are 2 apart, cannot both stay within $\tfrac12$ of one number.
 
 \textbf{(d)} It is 0, by the squeeze theorem: $\abs{\cos(1/x)} \le 1\mathclose{\text{,}}$ so $-x^2 \le x^2\cos(1/x) \le x^2$ for $x \ne 0\mathclose{\text{,}}$ and both bounds approach 0.
 
@@ -1269,13 +1269,13 @@ The values climb towards 1, and a good guess is $\lim_{x\to0^+} x^x = 1\mathclos
 \textbf{(a)} At $x = -2$ the numerator is $4 - 10 + 6 = 0$ and the denominator is $4 - 4 = 0\mathclose{\text{.}}$ Factor: $x^2 + 5x + 6 = (x + 2)(x + 3)$ and $x^2 - 4 = (x + 2)(x - 2)\mathclose{\text{.}}$ For $x \ne -2$ (and $x \ne 2\mathclose{\text{),}}$
 
 \[
-\begin{aligned} \frac{x^2 + 5x + 6}{x^2 - 4} &= \frac{x + 3}{x - 2} \\ &\to \frac{-2 + 3}{-2 - 2} = -\frac14. \end{aligned}
+\fitmath{\begin{aligned} \frac{x^2 + 5x + 6}{x^2 - 4} &= \frac{x + 3}{x - 2} \\ &\to \frac{-2 + 3}{-2 - 2} = -\frac14. \end{aligned}}
 \]
 
 \textbf{(b)} Substitution gives $0/0\mathclose{\text{.}}$ Multiply the numerator and the denominator by the conjugate $\sqrt x + 3\mathclose{\text{,}}$ or notice that for $x \ge 0\mathclose{\text{,}}$ $x - 9 = \big(\sqrt x - 3\big)\big(\sqrt x + 3\big)\mathclose{\text{.}}$ Either way, for $x \ge 0$ with $x \ne 9\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{x - 9}{\sqrt x - 3} &= \sqrt x + 3 \\ &\to \sqrt9 + 3 = 6 \end{aligned}
+\fitmath{\begin{aligned} \frac{x - 9}{\sqrt x - 3} &= \sqrt x + 3 \\ &\to \sqrt9 + 3 = 6 \end{aligned}}
 \]
 
 by the root and sum laws.
@@ -1283,13 +1283,13 @@ by the root and sum laws.
 \textbf{(c)} Substitution gives $0/0\mathclose{\text{.}}$ Put the bracket over the common denominator $(1 + h)^2$ and expand:
 
 \[
-\begin{aligned} \frac{1}{(1 + h)^2} - 1 &= \frac{1 - (1 + h)^2}{(1 + h)^2} \\ &= \frac{-2h - h^2}{(1 + h)^2} \\ &= \frac{-h(2 + h)}{(1 + h)^2}. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{(1 + h)^2} - 1 &= \frac{1 - (1 + h)^2}{(1 + h)^2} \\ &= \frac{-2h - h^2}{(1 + h)^2} \\ &= \frac{-h(2 + h)}{(1 + h)^2}. \end{aligned}}
 \]
 
 So, for $h \ne 0$ (and $h \ne -1\mathclose{\text{),}}$
 
 \[
-\begin{aligned} \frac{1}{h}\Big(\frac{1}{(1 + h)^2} - 1\Big) &= -\frac{2 + h}{(1 + h)^2} \\ &\to -\frac{2}{1} = -2. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{h}\Big(\frac{1}{(1 + h)^2} - 1\Big) &= -\frac{2 + h}{(1 + h)^2} \\ &\to -\frac{2}{1} = -2. \end{aligned}}
 \]
 
 This is the rate of change of $1/x^2$ at $x = 1\mathclose{\text{.}}$
@@ -1301,7 +1301,7 @@ This is the rate of change of $1/x^2$ at $x = 1\mathclose{\text{.}}$
 \textbf{(b)} Divide the numerator and the denominator by $x\mathclose{\text{,}}$ and arrange both as in (a):
 
 \[
-\begin{aligned} \frac{\sin 3x}{\sin 2x} &= \frac{\dfrac{\sin 3x}{x}}{\dfrac{\sin 2x}{x}} = \frac{3\cdot\dfrac{\sin 3x}{3x}}{2\cdot\dfrac{\sin 2x}{2x}} \\ &\to \frac{3 \cdot 1}{2 \cdot 1} = \frac32, \end{aligned}
+\fitmath{\begin{aligned} \frac{\sin 3x}{\sin 2x} &= \frac{\dfrac{\sin 3x}{x}}{\dfrac{\sin 2x}{x}} = \frac{3\cdot\dfrac{\sin 3x}{3x}}{2\cdot\dfrac{\sin 2x}{2x}} \\ &\to \frac{3 \cdot 1}{2 \cdot 1} = \frac32, \end{aligned}}
 \]
 
 by the quotient law, since the limit of the denominator, 2, is not 0. A common wrong answer is 1, from the idea that a quotient of two quantities that both approach 0 approaches 1: that is the $0/0$ slip of Section 2.5.
@@ -1309,7 +1309,7 @@ by the quotient law, since the limit of the denominator, 2, is not 0. A common w
 \textbf{(c)} Multiply the numerator and the denominator by $1 + \cos x\mathclose{\text{,}}$ as in the proof of Theorem 2.6. For $0 < \abs{x} < \pi/2\mathclose{\text{,}}$ where $\sin x \ne 0$ and $1 + \cos x > 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{1 - \cos x}{x\sin x} &= \frac{\sin^2 x}{x\sin x\,(1 + \cos x)} \\ &= \frac{\sin x}{x}\cdot\frac{1}{1 + \cos x} \\ &\to 1 \cdot \frac12 = \frac12. \end{aligned}
+\fitmath{\begin{aligned} \frac{1 - \cos x}{x\sin x} &= \frac{\sin^2 x}{x\sin x\,(1 + \cos x)} \\ &= \frac{\sin x}{x}\cdot\frac{1}{1 + \cos x} \\ &\to 1 \cdot \frac12 = \frac12. \end{aligned}}
 \]
 
 \solutionhead{Exercise 2.6\enspace\textperiodcentered\enspace Choosing a constant}\hfill\hyperref[m02:ex-2-6]{\small\textit{back to the exercise}}\label{sol-m02:ex-2-6}
@@ -1318,7 +1318,7 @@ by the quotient law, since the limit of the denominator, 2, is not 0. A common w
 
 \textbf{(b)} The limit exists exactly when the one-sided limits are equal: $4 + c = 5\mathclose{\text{,}}$ so $c = 1\mathclose{\text{.}}$ Then $\lim_{x\to2} f(x) = 5\mathclose{\text{,}}$ which is also $f(2)\mathclose{\text{:}}$ the two pieces join without a gap.
 
-\textbf{(c)} With $c = 3$ the limit from the left is 7 and the limit from the right is 5. The graph jumps down by 2 at $x = 2\mathclose{\text{:}}$ the parabola ends at a hollow dot at $(2, 7)\mathclose{\text{,}}$ and the line starts at the filled dot $(2, 5)\mathclose{\text{.}}$
+\textbf{(c)} With $c = 3$ the limit from the left is 7 and the limit from the right is 5. The graph jumps down by 2 at $x = 2\mathclose{\text{:}}$ the parabola ends at a hollow dot at $(2,\allowbreak 7)\mathclose{\text{,}}$ and the line starts at the filled dot $(2,\allowbreak 5)\mathclose{\text{.}}$
 
 \solutionhead{Exercise 2.7\enspace\textperiodcentered\enspace An ε–δ proof for a line}\hfill\hyperref[m02:ex-2-7]{\small\textit{back to the exercise}}\label{sol-m02:ex-2-7}
 
@@ -1327,21 +1327,21 @@ by the quotient law, since the limit of the denominator, 2, is not 0. A common w
 \emph{Proof.} Let $\varepsilon > 0$ and $\delta = \varepsilon/2\mathclose{\text{.}}$ If $0 < \abs{x - (-1)} < \delta\mathclose{\text{,}}$ that is, $0 < \abs{x + 1} < \delta\mathclose{\text{,}}$ then
 
 \[
-\begin{aligned} \abs{(5 - 2x) - 7} &= 2\abs{x + 1} \\ &< 2\delta = \varepsilon. \end{aligned}
+\fitmath{\begin{aligned} \abs{(5 - 2x) - 7} &= 2\abs{x + 1} \\ &< 2\delta = \varepsilon. \end{aligned}}
 \]
 
 \textbf{(b)} $\delta = 0.01/2 = 0.005\mathclose{\text{.}}$ No larger $\delta$ wins: if $\delta > 0.005\mathclose{\text{,}}$ the point $x = -1.005$ satisfies $0 < \abs{x + 1} = 0.005 < \delta\mathclose{\text{,}}$ but $\abs{(5 - 2x) - 7} = \abs{7.01 - 7} = 0.01\mathclose{\text{,}}$ which is not less than $\varepsilon\mathclose{\text{.}}$ For a line, the “exactly when” of the scratch work makes the proof’s $\delta$ the best possible; for the parabola of Example 2.13 it was not.
 
 \solutionhead{Exercise 2.8\enspace\textperiodcentered\enspace How accurately must a tile be cut?}\hfill\hyperref[m02:ex-2-8]{\small\textit{back to the exercise}}\label{sol-m02:ex-2-8}
 
-\textbf{(a)} $\abs{s^2 - 400} = \abs{s - 20}\,\abs{s + 20}\mathclose{\text{.}}$ If $\abs{s - 20} < 1\mathclose{\text{,}}$ then $19 < s < 21\mathclose{\text{,}}$ so $39 < s + 20 < 41$ and $\abs{s + 20} < 41\mathclose{\text{.}}$ Then $\abs{s^2 - 400} < 41\abs{s - 20}\mathclose{\text{,}}$ which is less than 1 when $\abs{s - 20} < \tfrac{1}{41}\mathclose{\text{.}}$ So $\delta = \min\big(1, \tfrac{1}{41}\big) = \tfrac{1}{41} \approx 0.0244$ cm works.
+\textbf{(a)} $\abs{s^2 - 400} = \abs{s - 20}\,\abs{s + 20}\mathclose{\text{.}}$ If $\abs{s - 20} < 1\mathclose{\text{,}}$ then $19 < s < 21\mathclose{\text{,}}$ so $39 < s + 20 < 41$ and $\abs{s + 20} < 41\mathclose{\text{.}}$ Then $\abs{s^2 - 400} < 41\abs{s - 20}\mathclose{\text{,}}$ which is less than 1 when $\abs{s - 20} < \tfrac{1}{41}\mathclose{\text{.}}$ So $\delta = \min\big(1,\allowbreak \tfrac{1}{41}\big) = \tfrac{1}{41} \approx 0.0244$ cm works.
 
 \textbf{(b)} For $s > 0\mathclose{\text{,}}$ the tolerance $399 < s^2 < 401$ holds exactly when $\sqrt{399} < s < \sqrt{401}\mathclose{\text{,}}$ that is, approximately $19.97498 < s < 20.02498\mathclose{\text{.}}$ The interval around 20 must fit on both sides, and the two sides are not equal: $20 - \sqrt{399} \approx 0.025016$ and $\sqrt{401} - 20 \approx 0.024984\mathclose{\text{.}}$ The largest $\delta$ is the smaller, $\sqrt{401} - 20 \approx 0.0250$ cm: the side must be cut to within about a quarter of a millimetre. The $\delta$ of (a) is a little smaller, as Example 2.13 led you to expect.
 
-\textbf{(c)} Replace the tolerance 1 by any $\varepsilon > 0$ in (a). \emph{Proof.} Let $\varepsilon > 0$ and $\delta = \min(1, \varepsilon/41)\mathclose{\text{.}}$ Suppose that $0 < \abs{s - 20} < \delta\mathclose{\text{.}}$ Since $\delta \le 1\mathclose{\text{,}}$ $19 < s < 21\mathclose{\text{,}}$ and so $\abs{s + 20} < 41\mathclose{\text{.}}$ Since $\delta \le \varepsilon/41\mathclose{\text{,}}$ $\abs{s - 20} < \varepsilon/41\mathclose{\text{.}}$ Therefore
+\textbf{(c)} Replace the tolerance 1 by any $\varepsilon > 0$ in (a). \emph{Proof.} Let $\varepsilon > 0$ and $\delta = \min(1,\allowbreak \varepsilon/41)\mathclose{\text{.}}$ Suppose that $0 < \abs{s - 20} < \delta\mathclose{\text{.}}$ Since $\delta \le 1\mathclose{\text{,}}$ $19 < s < 21\mathclose{\text{,}}$ and so $\abs{s + 20} < 41\mathclose{\text{.}}$ Since $\delta \le \varepsilon/41\mathclose{\text{,}}$ $\abs{s - 20} < \varepsilon/41\mathclose{\text{.}}$ Therefore
 
 \[
-\begin{aligned} \abs{s^2 - 400} &= \abs{s + 20}\,\abs{s - 20} \\ &< 41 \cdot \frac{\varepsilon}{41} = \varepsilon. \end{aligned}
+\fitmath{\begin{aligned} \abs{s^2 - 400} &= \abs{s + 20}\,\abs{s - 20} \\ &< 41 \cdot \frac{\varepsilon}{41} = \varepsilon. \end{aligned}}
 \]
 
 So every challenge is met, and $\lim_{s\to20} s^2 = 400\mathclose{\text{.}}$ For $\varepsilon = 1$ the proof gives the $\delta = \tfrac{1}{41}$ of (a).
@@ -1353,19 +1353,19 @@ So every challenge is met, and $\lim_{s\to20} s^2 = 400\mathclose{\text{.}}$ For
 \textbf{(b)} For such $x\mathclose{\text{,}}$ both $\sqrt{f(x)}$ and $\sqrt L$ are defined, and their sum is at least $\sqrt L > 0\mathclose{\text{.}}$ Multiply and divide by the conjugate $\sqrt{f(x)} + \sqrt L\mathclose{\text{;}}$ since $\big(\sqrt{f(x)} - \sqrt L\big)\big(\sqrt{f(x)} + \sqrt L\big) = f(x) - L\mathclose{\text{,}}$
 
 \[
-\sqrt{f(x)} - \sqrt L = \frac{f(x) - L}{\sqrt{f(x)} + \sqrt L}.
+\fitmath{\sqrt{f(x)} - \sqrt L = \frac{f(x) - L}{\sqrt{f(x)} + \sqrt L}.}
 \]
 
 Take absolute values, and use $\sqrt{f(x)} + \sqrt L \ge \sqrt L\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \big\lvert\sqrt{f(x)} - \sqrt L\big\rvert &= \frac{\abs{f(x) - L}}{\sqrt{f(x)} + \sqrt L} \\ &\le \frac{\abs{f(x) - L}}{\sqrt L}. \end{aligned}
+\fitmath{\begin{aligned} \big\lvert\sqrt{f(x)} - \sqrt L\big\rvert &= \frac{\abs{f(x) - L}}{\sqrt{f(x)} + \sqrt L} \\ &\le \frac{\abs{f(x) - L}}{\sqrt L}. \end{aligned}}
 \]
 
-\textbf{(c)} Let $\varepsilon > 0\mathclose{\text{.}}$ Challenge $f$ with $\varepsilon\sqrt L\mathclose{\text{:}}$ there is a $\delta_1 > 0$ with $\abs{f(x) - L} < \varepsilon\sqrt L$ whenever $0 < \abs{x - a} < \delta_1\mathclose{\text{.}}$ Let $\delta = \min(\delta_0, \delta_1)\mathclose{\text{.}}$ If $0 < \abs{x - a} < \delta\mathclose{\text{,}}$ then by (b)
+\textbf{(c)} Let $\varepsilon > 0\mathclose{\text{.}}$ Challenge $f$ with $\varepsilon\sqrt L\mathclose{\text{:}}$ there is a $\delta_1 > 0$ with $\abs{f(x) - L} < \varepsilon\sqrt L$ whenever $0 < \abs{x - a} < \delta_1\mathclose{\text{.}}$ Let $\delta = \min(\delta_0,\allowbreak \delta_1)\mathclose{\text{.}}$ If $0 < \abs{x - a} < \delta\mathclose{\text{,}}$ then by (b)
 
 \[
-\begin{aligned} \big\lvert\sqrt{f(x)} - \sqrt L\big\rvert &\le \frac{\abs{f(x) - L}}{\sqrt L} \\ &< \frac{\varepsilon\sqrt L}{\sqrt L} = \varepsilon. \end{aligned}
+\fitmath{\begin{aligned} \big\lvert\sqrt{f(x)} - \sqrt L\big\rvert &\le \frac{\abs{f(x) - L}}{\sqrt L} \\ &< \frac{\varepsilon\sqrt L}{\sqrt L} = \varepsilon. \end{aligned}}
 \]
 
 So $\lim_{x\to a}\sqrt{f(x)} = \sqrt L\mathclose{\text{.}}$ For $f(x) = x\mathclose{\text{,}}$ whose limit at $a$ is $a$ (Section 2.7), this gives $\lim_{x\to a}\sqrt x = \sqrt a$ for every $a > 0\mathclose{\text{.}}$
@@ -1375,19 +1375,19 @@ So $\lim_{x\to a}\sqrt{f(x)} = \sqrt L\mathclose{\text{.}}$ For $f(x) = x\mathcl
 Let $L$ be any number; the challenge $\varepsilon = 1$ will defeat it. Let $\delta > 0$ be any response, and choose a whole number $k \ge 1$ with $k \ge 1/\delta\mathclose{\text{.}}$ The points
 
 \[
-\begin{aligned} x_1 &= \frac{2}{(4k + 1)\pi}, \\ x_2 &= \frac{2}{(4k + 3)\pi} \end{aligned}
+\fitmath{\begin{aligned} x_1 &= \frac{2}{(4k + 1)\pi}, \\ x_2 &= \frac{2}{(4k + 3)\pi} \end{aligned}}
 \]
 
 are positive, and
 
 \[
-\begin{aligned} x_2 < x_1 &< \frac{2}{4k\pi} = \frac{1}{2k\pi} \\ &\le \frac{\delta}{2\pi} < \delta, \end{aligned}
+\fitmath{\begin{aligned} x_2 < x_1 &< \frac{2}{4k\pi} = \frac{1}{2k\pi} \\ &\le \frac{\delta}{2\pi} < \delta, \end{aligned}}
 \]
 
 so both satisfy $0 < \abs{x} < \delta\mathclose{\text{.}}$ At these points $\sin(1/x_1) = \sin\dfrac{(4k + 1)\pi}{2} = 1$ and $\sin(1/x_2) = \sin\dfrac{(4k + 3)\pi}{2} = -1\mathclose{\text{.}}$ If both values were within 1 of $L\mathclose{\text{,}}$ the triangle inequality would give
 
 \[
-\begin{aligned} 2 &= \abs{(1 - L) + (L + 1)} \\ &\le \abs{1 - L} + \abs{L + 1} \\ &< 1 + 1 = 2, \end{aligned}
+\fitmath{\begin{aligned} 2 &= \abs{(1 - L) + (L + 1)} \\ &\le \abs{1 - L} + \abs{L + 1} \\ &< 1 + 1 = 2, \end{aligned}}
 \]
 
 which is impossible. So at least one of $x_1$ and $x_2$ gives $\abs{\sin(1/x) - L} \ge 1\mathclose{\text{,}}$ and $\delta$ loses. Since $\delta$ and $L$ were arbitrary, $\sin(1/x)$ has no limit at 0.
@@ -1397,7 +1397,7 @@ which is impossible. So at least one of $x_1$ and $x_2$ gives $\abs{\sin(1/x) - 
 \textbf{(a)} Multiply the numerator and the denominator by the conjugate $\sqrt{x^2 + 1} + 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} f(x) &= \frac{(x^2 + 1) - 1}{x^2\big(\sqrt{x^2 + 1} + 1\big)} \\ &= \frac{1}{\sqrt{x^2 + 1} + 1} \qquad (x \ne 0). \end{aligned}
+\fitmath{\begin{aligned} f(x) &= \frac{(x^2 + 1) - 1}{x^2\big(\sqrt{x^2 + 1} + 1\big)} \\ &= \frac{1}{\sqrt{x^2 + 1} + 1} \qquad (x \ne 0). \end{aligned}}
 \]
 
 By the root law, $\sqrt{x^2 + 1} \to 1\mathclose{\text{,}}$ so $f(x) \to \dfrac{1}{1 + 1} = \dfrac12\mathclose{\text{.}}$
@@ -1430,12 +1430,12 @@ The direct formula loses digits as $x$ shrinks and gives 0 at $x = 10^{-8}\mathc
 \addcontentsline{toc}{section}{Answers: Check yourself}
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
-\item \textbf{(B)} Near 1, $f(x) = x + 1\mathclose{\text{,}}$ which approaches 2 from both sides; the limit ignores the value at 1 itself. 5 is $f(1)\mathclose{\text{,}}$ not the limit. The separate dot at $(1, 5)$ does not stop the two one-sided limits from being equal, so the limit exists. And 1 is the value of $x\mathclose{\text{,}}$ not of $f(x)\mathclose{\text{.}}$
+\item \textbf{(B)} Near 1, $f(x) = x + 1\mathclose{\text{,}}$ which approaches 2 from both sides; the limit ignores the value at 1 itself. 5 is $f(1)\mathclose{\text{,}}$ not the limit. The separate dot at $(1,\allowbreak 5)$ does not stop the two one-sided limits from being equal, so the limit exists. And 1 is the value of $x\mathclose{\text{,}}$ not of $f(x)\mathclose{\text{.}}$
 \item \textbf{(C)} For $x < 2\mathclose{\text{,}}$ $x - 2$ is negative, so $\abs{x - 2} = -(x - 2)$ and the quotient is $-1$ for every such $x\mathclose{\text{.}}$ The limit from the right is 1, which is why the two-sided limit does not exist; but the question asks for the limit from the left, and that one exists. 0 comes from substituting $x = 2$ in the numerator alone.
 \item \textbf{(D)} $0/0$ is an indeterminate form, a signal to do more work: for $x \ne 2\mathclose{\text{,}}$ $\dfrac{x^2 - 4}{x - 2} = x + 2\mathclose{\text{,}}$ which approaches 4. The other three answers treat $0/0$ as if it were a value.
 \item \textbf{(A)} Rationalise: $\dfrac{\sqrt{1 + x} - 1}{x} = \dfrac{1}{\sqrt{1 + x} + 1} \to \dfrac{1}{1 + 1} = \dfrac12\mathclose{\text{.}}$ 0 comes from substituting in the numerator only; 2 is the limit of $\sqrt{1 + x} + 1\mathclose{\text{,}}$ with the reciprocal forgotten; 1 comes from dropping the square root.
 \item \textbf{(B)} $\dfrac{\sin 4x}{x} = 4\cdot\dfrac{\sin 4x}{4x} \to 4 \cdot 1 = 4\mathclose{\text{.}}$ Theorem 2.5 gives 1 only when the angle above is the same as the denominator below. $\tfrac14$ turns the factor upside down, and 0 comes from $\sin 0 = 0$ in the numerator alone.
 \item \textbf{(D)} Both bounds approach 1 as $x \to 0\mathclose{\text{,}}$ so by the squeeze theorem $f(x) \to 1\mathclose{\text{,}}$ whatever the formula. The value $f(0)$ plays no part in the limit (here the inequalities happen to force $f(0) = 1$ anyway). 0 is the limit of $x^2\mathclose{\text{,}}$ not of the bounds.
 \item \textbf{(A)} $\abs{(4x + 3) - 7} = 4\abs{x - 1} < 4\delta\mathclose{\text{,}}$ and with $\delta = \varepsilon/4$ that is $\varepsilon\mathclose{\text{.}}$ $\delta = \varepsilon$ is too large: $x = 1 + \varepsilon/2$ is within $\delta$ of 1 but gives $4 \cdot \varepsilon/2 = 2\varepsilon\mathclose{\text{;}}$ $4\varepsilon$ is worse still. A fixed $\delta$ such as 0.1 loses against small challenges: $\delta$ must depend on $\varepsilon\mathclose{\text{.}}$
-\item \textbf{(C)} $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ is closer to 1 than to any other floating-point number, so $1 - \cos x$ comes out as 0: cancellation. Python handles numbers far smaller than $10^{-16}$ (down to about $10^{-308}\mathclose{\text{),}}$ and $0/10^{-16}$ is 0, not an error; \code{math.cos} works in radians; and the limit really is $\tfrac12\mathclose{\text{,}}$ as the rearranged formula of Section 2.8 and SymPy confirm.
+\item \textbf{(C)} $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ is closer to 1 than to any other floating-point number, so $1 - \cos x$ comes out as 0: cancellation. Python handles numbers far smaller than $10^{-16}$ (down to about $10^{-308}\mathclose{\text{),}}$ and $0/10^{-16}$ is 0, not an error; \code{math.\allowbreak{}cos} works in radians; and the limit really is $\tfrac12\mathclose{\text{,}}$ as the rearranged formula of Section 2.8 and SymPy confirm.
 \end{enumerate}

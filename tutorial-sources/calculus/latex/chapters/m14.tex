@@ -22,13 +22,13 @@
 
 \section{Sequences}\label{m14:sequences}
 
-Calculus keeps producing lists of numbers that are meant to close in on something. Newton’s method for $\sqrt2$ gave $1, \tfrac32, \tfrac{17}{12}, \tfrac{577}{408}, \dots$ (\hyperref[m07:newton]{Module 7}); interest at 100\% a year, added $n$ times a year, turned £1 into $(1 + \tfrac1n)^n$ pounds, for $n = 1, 2, 3, \dots$ (\hyperref[m06:compound-interest]{Module 6}); the bisection method gave intervals half as long at every step (\hyperref[m03:bisection]{Module 3}). Each is a sequence, and the question about each is the same: does it settle down to a limit? This module, which opens Part IV of the course, answers that question first. Then it turns to the one that gives Part IV its name: what does it mean to add up infinitely many numbers?
+Calculus keeps producing lists of numbers that are meant to close in on something. Newton’s method for $\sqrt2$ gave $1,\allowbreak \tfrac32,\allowbreak \tfrac{17}{12},\allowbreak \tfrac{577}{408},\allowbreak \dots$ (\hyperref[m07:newton]{Module 7}); interest at 100\% a year, added $n$ times a year, turned £1 into $(1 + \tfrac1n)^n$ pounds, for $n = 1,\allowbreak 2,\allowbreak 3,\allowbreak \dots$ (\hyperref[m06:compound-interest]{Module 6}); the bisection method gave intervals half as long at every step (\hyperref[m03:bisection]{Module 3}). Each is a sequence, and the question about each is the same: does it settle down to a limit? This module, which opens Part IV of the course, answers that question first. Then it turns to the one that gives Part IV its name: what does it mean to add up infinitely many numbers?
 
 \begin{definitionbox}{Definition 14.1\enspace\textperiodcentered\enspace Sequence}
 A \textbf{sequence} is an infinite list of numbers in a definite order,
 
 \[
-a_1, a_2, a_3, \dots, a_n, \dots
+\fitmath{a_1, a_2, a_3, \dots, a_n, \dots}
 \]
 
 The number $a_n\mathclose{\text{,}}$ read “a sub n”, is the \mbox{$n$th} \textbf{term} of the sequence, and $n$ is its \textbf{index}. The whole sequence is written $(a_n)\mathclose{\text{.}}$ Precisely, a sequence is a function whose domain is the set of whole numbers from some first index on, usually $n \ge 1$ and sometimes $n \ge 0\mathclose{\text{;}}$ $a_n$ is its value at $n\mathclose{\text{.}}$
@@ -37,15 +37,15 @@ The number $a_n\mathclose{\text{,}}$ read “a sub n”, is the \mbox{$n$th} \te
 A sequence can be given in three ways:
 
 \begin{itemize}
-\item by a formula for the \mbox{$n$th} term: $a_n = \dfrac1n$ gives $1, \tfrac12, \tfrac13, \tfrac14, \dots\mathclose{\text{;}}$
+\item by a formula for the \mbox{$n$th} term: $a_n = \dfrac1n$ gives $1,\allowbreak \tfrac12,\allowbreak \tfrac13,\allowbreak \tfrac14,\allowbreak \dots\mathclose{\text{;}}$
 \item by a rule that computes each term from the one before, as Newton’s method does (Section 14.2);
-\item by a description: “$\sqrt2$ rounded down to $n$ decimal places” gives $1.4, 1.41, 1.414, 1.4142, \dots$
+\item by a description: “$\sqrt2$ rounded down to $n$ decimal places” gives $1.4,\allowbreak 1.41,\allowbreak 1.414,\allowbreak 1.4142,\allowbreak \dots$
 \end{itemize}
 
 The graph of a sequence is not a curve but a row of dots, one above each whole number $n\mathclose{\text{,}}$ at height $a_n\mathclose{\text{.}}$ Figure 14.1 shows the sequence
 
 \[
-a_n = 1 + \frac{(-1)^n}{n}: \qquad 0, \ \frac32, \ \frac23, \ \frac54, \ \frac45, \ \frac76, \ \dots
+\fitmath{a_n = 1 + \frac{(-1)^n}{n}: \qquad 0, \ \frac32, \ \frac23, \ \frac54, \ \frac45, \ \frac76, \ \dots}
 \]
 
 Its terms hop from one side of 1 to the other, and each lands closer to 1 than the one before.
@@ -58,7 +58,7 @@ A sequence $(a_n)$ has the limit $L$ if $a_n$ is as close to $L$ as you like for
 $\displaystyle\lim_{n\to\infty} a_n = L\mathclose{\text{,}}$ read “the limit of a sub n as n tends to infinity is L”, means: for every number $\varepsilon > 0$ there is a number $N$ such that, for every index $n > N\mathclose{\text{,}}$
 
 \[
-\abs{a_n - L} < \varepsilon.
+\fitmath{\abs{a_n - L} < \varepsilon.}
 \]
 
 Then the sequence \textbf{converges} to $L\mathclose{\text{,}}$ also written $a_n \to L\mathclose{\text{.}}$ A sequence that does not converge \textbf{diverges}. If for every number $M$ there is an $N$ with $a_n > M$ for every $n > N\mathclose{\text{,}}$ the sequence \textbf{diverges to infinity}, written $a_n \to \infty\mathclose{\text{;}}$ $a_n \to -\infty$ is defined in the same way.
@@ -80,7 +80,7 @@ Prove that $\displaystyle\lim_{n\to\infty}\frac{3n + 1}{n + 2} = 3\mathclose{\te
 \emph{Scratch work.} Put the difference over one denominator. Its numerator is $3n + 1 - 3(n + 2) = -5\mathclose{\text{,}}$ and $n + 2 > 0\mathclose{\text{,}}$ so
 
 \[
-\abs{\frac{3n + 1}{n + 2} - 3} = \abs{\frac{-5}{n + 2}} = \frac{5}{n + 2}.
+\fitmath{\abs{\frac{3n + 1}{n + 2} - 3} = \abs{\frac{-5}{n + 2}} = \frac{5}{n + 2}.}
 \]
 
 This is less than $\varepsilon$ when $n + 2 > 5/\varepsilon\mathclose{\text{,}}$ which certainly holds when $n > 5/\varepsilon\mathclose{\text{.}}$ So try $N = 5/\varepsilon\mathclose{\text{.}}$
@@ -88,7 +88,7 @@ This is less than $\varepsilon$ when $n + 2 > 5/\varepsilon\mathclose{\text{,}}$
 \emph{Proof.} Let $\varepsilon > 0\mathclose{\text{,}}$ and choose $N = 5/\varepsilon\mathclose{\text{.}}$ If $n > N\mathclose{\text{,}}$ then $n + 2 > 5/\varepsilon\mathclose{\text{,}}$ so
 
 \[
-\abs{\frac{3n + 1}{n + 2} - 3} = \frac{5}{n + 2} < \varepsilon.
+\fitmath{\abs{\frac{3n + 1}{n + 2} - 3} = \frac{5}{n + 2} < \varepsilon.}
 \]
 
 Every challenge is met, so the limit is 3. For $\varepsilon = 0.01$ the proof gives $N = 500\mathclose{\text{:}}$ every term after the 500th is within 0.01 of 3, for instance $a_{501} = \tfrac{1504}{503} \approx 2.99006\mathclose{\text{.}}$ The smallest $N$ that wins is 498, since $\dfrac{5}{n + 2} < 0.01$ exactly when $n + 2 > 500\mathclose{\text{;}}$ as in Module 2, a proof needs a winning response, not the best one.
@@ -108,7 +108,7 @@ Limits of sequences obey the same laws as limits of functions, with the same pro
 Suppose that $a_n \to L$ and $b_n \to M\mathclose{\text{,}}$ and let $c$ be a constant. Then
 
 \[
-\begin{aligned} a_n + b_n &\to L + M, & a_n - b_n &\to L - M, \\ c\,a_n &\to cL, & a_n b_n &\to LM, \end{aligned}
+\fitmath{\begin{aligned} a_n + b_n &\to L + M, & a_n - b_n &\to L - M, \\ c\,a_n &\to cL, & a_n b_n &\to LM, \end{aligned}}
 \]
 
 and $\dfrac{a_n}{b_n} \to \dfrac{L}{M}$ if $M \ne 0\mathclose{\text{.}}$ If $a_n \to L$ and the function $f$ is continuous at $L\mathclose{\text{,}}$ then $f(a_n) \to f(L)\mathclose{\text{.}}$
@@ -125,7 +125,7 @@ The second sentence follows from the first, since $-\abs{a_n} \le a_n \le \abs{a
 The most important sequences of this module are the powers $r^n$ of a fixed number $r\mathclose{\text{.}}$
 
 \begin{theorembox}{Theorem 14.3\enspace\textperiodcentered\enspace Geometric sequences}
-For a constant $r\mathclose{\text{,}}$ the sequence $r^n\mathclose{\text{,}}$ for $n = 0, 1, 2, \dots\mathclose{\text{:}}$
+For a constant $r\mathclose{\text{,}}$ the sequence $r^n\mathclose{\text{,}}$ for $n = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots\mathclose{\text{:}}$
 
 \begin{itemize}
 \item converges to 0 if $-1 < r < 1\mathclose{\text{;}}$
@@ -140,7 +140,7 @@ For $r > 1\mathclose{\text{,}}$ write $r = 1 + q$ with $q > 0\mathclose{\text{.}
 
 For $0 < \abs{r} < 1\mathclose{\text{,}}$ the number $1/\abs{r}$ is greater than 1, so $(1/\abs{r})^n \to \infty$ by the first case. The reciprocal of a sequence that diverges to infinity tends to 0 (if $b_n > 1/\varepsilon$ for every $n > N\mathclose{\text{,}}$ then $0 < 1/b_n < \varepsilon$ for those $n\mathclose{\text{),}}$ so $\abs{r^n} = 1/(1/\abs{r})^n \to 0\mathclose{\text{,}}$ and $r^n \to 0$ by the squeeze theorem. For $r = 0$ every term after $r^0 = 1$ is 0, and for $r = 1$ every term is 1.
 
-For $r = -1$ the terms are $1, -1, 1, -1, \dots\mathclose{\text{,}}$ which have no limit. For $r < -1\mathclose{\text{,}}$ $\abs{r^n} = \abs{r}^n \to \infty\mathclose{\text{,}}$ so the terms are not even bounded, and a convergent sequence is bounded: from some index on its terms are within 1 of its limit, and there are only finitely many terms before that.
+For $r = -1$ the terms are $1,\allowbreak -1,\allowbreak 1,\allowbreak -1,\allowbreak \dots\mathclose{\text{,}}$ which have no limit. For $r < -1\mathclose{\text{,}}$ $\abs{r^n} = \abs{r}^n \to \infty\mathclose{\text{,}}$ so the terms are not even bounded, and a convergent sequence is bounded: from some index on its terms are within 1 of its limit, and there are only finitely many terms before that.
 \end{proof}
 
 \begin{examplebox}{Example 14.2\enspace\textperiodcentered\enspace Limits of sequences}
@@ -156,7 +156,7 @@ Find the limits of
 \textbf{(a)} Divide the numerator and the denominator by $n^2\mathclose{\text{,}}$ the highest power in the denominator, as for rational functions at infinity (\hyperref[m03:rational-at-infinity]{Theorem 3.10}):
 
 \[
-\frac{2n^2 - 3n}{5n^2 + 4} = \frac{2 - 3/n}{5 + 4/n^2} \to \frac{2 - 0}{5 + 0} = \frac25,
+\fitmath{\frac{2n^2 - 3n}{5n^2 + 4} = \frac{2 - 3/n}{5 + 4/n^2} \to \frac{2 - 0}{5 + 0} = \frac25,}
 \]
 
 by the limit laws, since $1/n \to 0$ and $1/n^2 \to 0\mathclose{\text{.}}$
@@ -166,7 +166,7 @@ by the limit laws, since $1/n \to 0$ and $1/n^2 \to 0\mathclose{\text{.}}$
 \textbf{(c)} Since $-1 \le \cos n \le 1\mathclose{\text{,}}$
 
 \[
--\frac{1}{\sqrt n} \le \frac{\cos n}{\sqrt n} \le \frac{1}{\sqrt n},
+\fitmath{-\frac{1}{\sqrt n} \le \frac{\cos n}{\sqrt n} \le \frac{1}{\sqrt n},}
 \]
 
 and both bounds tend to 0, because $1/\sqrt n = 1/n^{1/2}$ (\hyperref[m03:limits-at-infinity]{Section 3.7}). By the squeeze theorem, $\cos n/\sqrt n \to 0\mathclose{\text{.}}$
@@ -210,7 +210,7 @@ The converse of Theorem 14.4 is false. The sequence $a_n = \sin(\pi n)$ is 0 for
 
 To prove that $a_n \to L$ from Definition 14.2 you need to know $L\mathclose{\text{.}}$ Often you do not: the limit is exactly what you want to find. For one important kind of sequence there is a way to know that the limit exists before you know what it is.
 
-Look again at $\sqrt2$ rounded down to $n$ decimal places: $1, 1.4, 1.41, 1.414, 1.4142, \dots$ (starting with $n = 0\mathclose{\text{).}}$ Each term is at least as large as the one before, and every term is below 1.5. The terms creep upwards, but they can never pass 1.5, so they must pile up somewhere at or below it. They close in on $\sqrt2\mathclose{\text{.}}$
+Look again at $\sqrt2$ rounded down to $n$ decimal places: $1,\allowbreak 1.4,\allowbreak 1.41,\allowbreak 1.414,\allowbreak 1.4142,\allowbreak \dots$ (starting with $n = 0\mathclose{\text{).}}$ Each term is at least as large as the one before, and every term is below 1.5. The terms creep upwards, but they can never pass 1.5, so they must pile up somewhere at or below it. They close in on $\sqrt2\mathclose{\text{.}}$
 
 \begin{definitionbox}{Definition 14.3\enspace\textperiodcentered\enspace Monotone and bounded sequences}
 A sequence $(a_n)$ is \textbf{increasing} if $a_n \le a_{n+1}$ for every $n\mathclose{\text{,}}$ and \textbf{decreasing} if $a_n \ge a_{n+1}$ for every $n\mathclose{\text{;}}$ it is \textbf{monotone} if it is one or the other. It is \textbf{bounded above} if there is a number $M\mathclose{\text{,}}$ an \textbf{upper bound}, with $a_n \le M$ for every $n\mathclose{\text{;}}$ \textbf{bounded below} if there is a number $m\mathclose{\text{,}}$ a \textbf{lower bound}, with $a_n \ge m$ for every $n\mathclose{\text{;}}$ and \textbf{bounded} if it is both.
@@ -226,9 +226,9 @@ An increasing sequence that is bounded above converges, and its limit is at leas
 
 This theorem is not proved from anything earlier in the course. It is a form of the \textbf{completeness} of the real numbers, the property that the number line has no gaps. Courses in real analysis either construct the real numbers and prove completeness, or take it as an axiom, a basic property from which the rest is proved. This course takes it as an axiom, and the Monotone Convergence Theorem is the form in which the course states it. The decimal approximations of $\sqrt2$ show why it is a property of the real numbers and not of numbers in general. Every term is a fraction, and the sequence is increasing and bounded above, yet no fraction is its limit, because $\sqrt2$ is irrational. Among the fractions alone, the sequence closes in on a gap, and has no limit.
 
-The second half of each statement can be proved. Limits keep non-strict inequalities: if $a_n \le M$ for every $n$ and $a_n \to L\mathclose{\text{,}}$ then $L \le M\mathclose{\text{.}}$ Indeed, if $L$ were greater than $M\mathclose{\text{,}}$ the challenge $\varepsilon = L - M$ would give terms with $a_n > L - \varepsilon = M\mathclose{\text{.}}$ In the same way, if $a_n \ge c$ for every $n$ from some index on, then $L \ge c\mathclose{\text{.}}$ Applied to an upper bound $M\mathclose{\text{,}}$ the first statement says that the limit is at most $M\mathclose{\text{.}}$ When the sequence increases, the terms $a_m, a_{m+1}, \dots$ are all at least $a_m\mathclose{\text{,}}$ so the second statement, with $c = a_m\mathclose{\text{,}}$ says that the limit is at least $a_m\mathclose{\text{.}}$
+The second half of each statement can be proved. Limits keep non-strict inequalities: if $a_n \le M$ for every $n$ and $a_n \to L\mathclose{\text{,}}$ then $L \le M\mathclose{\text{.}}$ Indeed, if $L$ were greater than $M\mathclose{\text{,}}$ the challenge $\varepsilon = L - M$ would give terms with $a_n > L - \varepsilon = M\mathclose{\text{.}}$ In the same way, if $a_n \ge c$ for every $n$ from some index on, then $L \ge c\mathclose{\text{.}}$ Applied to an upper bound $M\mathclose{\text{,}}$ the first statement says that the limit is at most $M\mathclose{\text{.}}$ When the sequence increases, the terms $a_m,\allowbreak a_{m+1},\allowbreak \dots$ are all at least $a_m\mathclose{\text{,}}$ so the second statement, with $c = a_m\mathclose{\text{,}}$ says that the limit is at least $a_m\mathclose{\text{.}}$
 
-Module 3’s proof of the Intermediate Value Theorem (\hyperref[m03:ivt]{Section 3.3}) used completeness in another form: if each of the intervals $[a_0, b_0], [a_1, b_1], [a_2, b_2], \dots$ lies inside the one before, then some number $c$ lies in all of them. The Monotone Convergence Theorem proves it. The left ends increase, $a_0 \le a_1 \le a_2 \le \cdots\mathclose{\text{,}}$ and every right end $b_m$ is an upper bound for them: $a_n \le b_n \le b_m$ when $n \ge m\mathclose{\text{,}}$ and $a_n \le a_m \le b_m$ when $n < m\mathclose{\text{.}}$ So the $a_n$ converge to a number $c$ that is at least every $a_n$ and at most every $b_m\mathclose{\text{,}}$ and $c$ lies in every interval, as Module 3 needed.
+Module 3’s proof of the Intermediate Value Theorem (\hyperref[m03:ivt]{Section 3.3}) used completeness in another form: if each of the intervals $[a_0,\allowbreak b_0],\allowbreak [a_1,\allowbreak b_1],\allowbreak [a_2,\allowbreak b_2],\allowbreak \dots$ lies inside the one before, then some number $c$ lies in all of them. The Monotone Convergence Theorem proves it. The left ends increase, $a_0 \le a_1 \le a_2 \le \cdots\mathclose{\text{,}}$ and every right end $b_m$ is an upper bound for them: $a_n \le b_n \le b_m$ when $n \ge m\mathclose{\text{,}}$ and $a_n \le a_m \le b_m$ when $n < m\mathclose{\text{.}}$ So the $a_n$ converge to a number $c$ that is at least every $a_n$ and at most every $b_m\mathclose{\text{,}}$ and $c$ lies in every interval, as Module 3 needed.
 
 \begin{keyideabox}{Key idea}
 The Monotone Convergence Theorem proves that a limit exists without saying what it is. That is its role. Module 3 used it to prove the Intermediate Value Theorem. Modules 6, 12 and 13 used the same property for functions (one that increases and is bounded above has a limit), to sketch why the slope of $2^x$ at 0 exists (\hyperref[m06:base-e]{Section 6.1}), to compare improper integrals (\hyperref[m12:comparison]{Section 12.8}) and to explain why solutions approach a stable equilibrium (\hyperref[m13:equilibria]{Section 13.3}). Above all, the partial sums of a series with positive terms increase, so such a series converges exactly when its partial sums are bounded: every convergence test for positive terms in Sections 14.5 and 14.6 rests on this.
@@ -238,7 +238,7 @@ The Monotone Convergence Theorem proves that a limit exists without saying what 
 A first reading may skip this box. Courses in analysis usually state completeness as the \textbf{least upper bound property}: every non-empty set of real numbers that is bounded above has a least upper bound, an upper bound that is smaller than every other upper bound. The Monotone Convergence Theorem follows in a few lines. Let $(a_n)$ be increasing and bounded above, and let $s$ be the least upper bound of its terms. Let $\varepsilon > 0\mathclose{\text{.}}$ The number $s - \varepsilon$ is smaller than $s\mathclose{\text{,}}$ so it is not an upper bound: some term $a_N$ is greater than $s - \varepsilon\mathclose{\text{.}}$ For every $n > N\mathclose{\text{,}}$ then,
 
 \[
-s - \varepsilon < a_N \le a_n \le s,
+\fitmath{s - \varepsilon < a_N \le a_n \le s,}
 \]
 
 so $\abs{a_n - s} < \varepsilon\mathclose{\text{:}}$ the sequence converges to $s\mathclose{\text{.}}$ Conversely, the least upper bound property can be proved from the Monotone Convergence Theorem, so either statement can serve as the axiom.
@@ -256,7 +256,7 @@ Newton’s method for $\sqrt2$ is the recursion $x_0 = 1\mathclose{\text{,}}$ $x
 To find $L\mathclose{\text{,}}$ take limits on both sides of the recursion. The left side, $x_{n+1}\mathclose{\text{,}}$ is the same sequence shifted by one place, so it also tends to $L\mathclose{\text{.}}$ On the right, $L \ne 0\mathclose{\text{,}}$ so the limit laws give $\tfrac12\big(x_n + 2/x_n\big) \to \tfrac12\big(L + 2/L\big)\mathclose{\text{.}}$ Therefore
 
 \[
-\begin{aligned} L &= \frac12\Big(L + \frac2L\Big), \quad\text{so} \\ 2L &= L + \frac2L, \quad L = \frac2L, \quad L^2 = 2. \end{aligned}
+\fitmath{\begin{aligned} L &= \frac12\Big(L + \frac2L\Big), \quad\text{so} \\ 2L &= L + \frac2L, \quad L = \frac2L, \quad L^2 = 2. \end{aligned}}
 \]
 
 Since $L \ge \sqrt2 > 0\mathclose{\text{,}}$ $L = \sqrt2\mathclose{\text{.}}$ Module 7 proved more: its formula $x_{n+1} - \sqrt2 = \dfrac{(x_n - \sqrt2)^2}{2x_n}$ shows how fast the iterates approach $\sqrt2\mathclose{\text{.}}$ This argument needs no such formula, and the same three steps work for many recursions that have none.
@@ -292,7 +292,7 @@ They seem to increase towards 2, and Figure 14.2 pictures how. Prove it in three
 \emph{Increasing.} Compare the squares. For $0 < a_n < 2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} a_{n+1}^2 - a_n^2 &= 2 + a_n - a_n^2 \\ &= (2 - a_n)(1 + a_n) > 0, \end{aligned}
+\fitmath{\begin{aligned} a_{n+1}^2 - a_n^2 &= 2 + a_n - a_n^2 \\ &= (2 - a_n)(1 + a_n) > 0, \end{aligned}}
 \]
 
 because both factors are positive. So $a_{n+1}^2 > a_n^2\mathclose{\text{,}}$ and since both terms are positive, $a_{n+1} > a_n\mathclose{\text{.}}$
@@ -305,11 +305,11 @@ The table shows how fast: after the first step, each step divides the distance t
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-14-2.pdf}
-\captionof{figure}{The recursion $a_{n+1} = \sqrt{2 + a_n}$ from $a_1 = 1\mathclose{\text{.}}$ Left: the cobweb diagram. From the point $(a_n, a_n)$ on the line $y = x\mathclose{\text{,}}$ go up to the curve $y = \sqrt{2 + x}\mathclose{\text{,}}$ which is at height $a_{n+1}\mathclose{\text{;}}$ then across to the line, at $(a_{n+1}, a_{n+1})\mathclose{\text{,}}$ and repeat. The steps climb towards the crossing point $(2, 2)\mathclose{\text{,}}$ where $L = \sqrt{2 + L}\mathclose{\text{.}}$ Right: the terms themselves increase towards the limit 2 (dashed) and never reach it.}\label{m14:fig-14-2}
+\captionof{figure}{The recursion $a_{n+1} = \sqrt{2 + a_n}$ from $a_1 = 1\mathclose{\text{.}}$ Left: the cobweb diagram. From the point $(a_n,\allowbreak a_n)$ on the line $y = x\mathclose{\text{,}}$ go up to the curve $y = \sqrt{2 + x}\mathclose{\text{,}}$ which is at height $a_{n+1}\mathclose{\text{;}}$ then across to the line, at $(a_{n+1},\allowbreak a_{n+1})\mathclose{\text{,}}$ and repeat. The steps climb towards the crossing point $(2,\allowbreak 2)\mathclose{\text{,}}$ where $L = \sqrt{2 + L}\mathclose{\text{.}}$ Right: the terms themselves increase towards the limit 2 (dashed) and never reach it.}\label{m14:fig-14-2}
 \end{figurebox}
 
 \begin{pitfallbox}{Watch out}
-Solving $L = g(L)$ is the last step, not the first. The equation says what the limit must be if there is one; it does not say that there is one. With $a_1 = 1$ and $a_{n+1} = 2a_n\mathclose{\text{,}}$ it gives $L = 2L\mathclose{\text{,}}$ so $L = 0\mathclose{\text{,}}$ yet the terms $1, 2, 4, 8, \dots$ diverge to infinity. With $a_1 = 0$ and $a_{n+1} = 1 - a_n\mathclose{\text{,}}$ it gives $L = \tfrac12\mathclose{\text{,}}$ yet the terms $0, 1, 0, 1, \dots$ have no limit. First show that the sequence converges, for instance with the Monotone Convergence Theorem.
+Solving $L = g(L)$ is the last step, not the first. The equation says what the limit must be if there is one; it does not say that there is one. With $a_1 = 1$ and $a_{n+1} = 2a_n\mathclose{\text{,}}$ it gives $L = 2L\mathclose{\text{,}}$ so $L = 0\mathclose{\text{,}}$ yet the terms $1,\allowbreak 2,\allowbreak 4,\allowbreak 8,\allowbreak \dots$ diverge to infinity. With $a_1 = 0$ and $a_{n+1} = 1 - a_n\mathclose{\text{,}}$ it gives $L = \tfrac12\mathclose{\text{,}}$ yet the terms $0,\allowbreak 1,\allowbreak 0,\allowbreak 1,\allowbreak \dots$ have no limit. First show that the sequence converges, for instance with the Monotone Convergence Theorem.
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Sequences in Python and SymPy}
@@ -336,7 +336,7 @@ a_7 = 1.9997322758   2 - a_7 = 2.677e-04
 a_8 = 1.9999330678   2 - a_8 = 6.693e-05
 \end{codeoutput}
 
-SymPy’s \code{limit} finds limits of sequences given by a formula, with \code{sp.oo} for $\infty\mathclose{\text{:}}$
+SymPy’s \code{limit} finds limits of sequences given by a formula, with \code{sp.\allowbreak{}oo} for $\infty\mathclose{\text{:}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -370,12 +370,12 @@ print(sp.sin(sp.pi*k))
 
 \section{Series}\label{m14:series}
 
-To walk to a door, you must first cover half the distance, then half of what is left, then half of that, and so on for ever. One of the paradoxes of motion posed by the Greek philosopher Zeno of Elea, in the 5th century BC, asks how anyone can complete infinitely many stages. As fractions of the whole distance, the stages measure $\tfrac12, \tfrac14, \tfrac18, \dots\mathclose{\text{,}}$ and the paradox dissolves once you can say what their total is.
+To walk to a door, you must first cover half the distance, then half of what is left, then half of that, and so on for ever. One of the paradoxes of motion posed by the Greek philosopher Zeno of Elea, in the 5th century BC, asks how anyone can complete infinitely many stages. As fractions of the whole distance, the stages measure $\tfrac12,\allowbreak \tfrac14,\allowbreak \tfrac18,\allowbreak \dots\mathclose{\text{,}}$ and the paradox dissolves once you can say what their total is.
 
 Figure 14.3 shows the same total as areas. Cut a square of area 1 in half; cut the remaining half in half; cut the remaining quarter in half, and so on. After $N$ cuts the pieces have total area
 
 \[
-S_N = \frac12 + \frac14 + \cdots + \frac{1}{2^N} = 1 - \frac{1}{2^N},
+\fitmath{S_N = \frac12 + \frac14 + \cdots + \frac{1}{2^N} = 1 - \frac{1}{2^N},}
 \]
 
 since the part not yet covered is the last piece cut off, of area $1/2^N\mathclose{\text{.}}$ As $N$ grows, the uncovered part shrinks to 0 and $S_N \to 1\mathclose{\text{:}}$ infinitely many pieces fill the square exactly.
@@ -383,7 +383,7 @@ since the part not yet covered is the last piece cut off, of area $1/2^N\mathclo
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-14-3.pdf}
-\captionof{figure}{Halving a square. Left: a square of area 1 cut into pieces of area $\tfrac12, \tfrac14, \tfrac18, \dots\mathclose{\text{;}}$ each piece is half of what remains, and the pieces fill the square. Right: the partial sums $S_N = \tfrac12 + \tfrac14 + \cdots + \tfrac{1}{2^N} = 1 - \tfrac{1}{2^N}$ climb towards 1 (dashed); the gap to 1 halves at every step.}\label{m14:fig-14-3}
+\captionof{figure}{Halving a square. Left: a square of area 1 cut into pieces of area $\tfrac12,\allowbreak \tfrac14,\allowbreak \tfrac18,\allowbreak \dots\mathclose{\text{;}}$ each piece is half of what remains, and the pieces fill the square. Right: the partial sums $S_N = \tfrac12 + \tfrac14 + \cdots + \tfrac{1}{2^N} = 1 - \tfrac{1}{2^N}$ climb towards 1 (dashed); the gap to 1 halves at every step.}\label{m14:fig-14-3}
 \end{figurebox}
 
 \subsection*{Partial sums}\label{m14:partial-sums}
@@ -392,13 +392,13 @@ since the part not yet covered is the last piece cut off, of area $1/2^N\mathclo
 Let $(a_n)$ be a sequence. The \textbf{series}
 
 \[
-\sum_{n=1}^{\infty} a_n = a_1 + a_2 + a_3 + \cdots,
+\fitmath{\sum_{n=1}^{\infty} a_n = a_1 + a_2 + a_3 + \cdots,}
 \]
 
 read “the sum of a sub n from n equals 1 to infinity”, has the \textbf{partial sums} $S_N = a_1 + a_2 + \cdots + a_N\mathclose{\text{,}}$ the sums of its first $N$ terms. If the sequence of partial sums converges to a number $S\mathclose{\text{,}}$ the series \textbf{converges}, and $S$ is its \textbf{sum}:
 
 \[
-\sum_{n=1}^{\infty} a_n = S \quad\text{means}\quad \lim_{N\to\infty} S_N = S.
+\fitmath{\sum_{n=1}^{\infty} a_n = S \quad\text{means}\quad \lim_{N\to\infty} S_N = S.}
 \]
 
 Otherwise the series \textbf{diverges}.
@@ -430,13 +430,13 @@ Zeno’s series is the most important kind of series: each term is a fixed multi
 Let $a \ne 0\mathclose{\text{.}}$ The \textbf{geometric series} with first term $a$ and \textbf{ratio} $r\mathclose{\text{,}}$
 
 \[
-\sum_{n=0}^{\infty} ar^n = a + ar + ar^2 + ar^3 + \cdots,
+\fitmath{\sum_{n=0}^{\infty} ar^n = a + ar + ar^2 + ar^3 + \cdots,}
 \]
 
 converges if $\abs{r} < 1\mathclose{\text{,}}$ with sum
 
 \[
-\sum_{n=0}^{\infty} ar^n = \frac{a}{1 - r},
+\fitmath{\sum_{n=0}^{\infty} ar^n = \frac{a}{1 - r},}
 \]
 
 and diverges if $\abs{r} \ge 1\mathclose{\text{.}}$
@@ -446,13 +446,13 @@ and diverges if $\abs{r} \ge 1\mathclose{\text{.}}$
 For $r \ne 1\mathclose{\text{,}}$ multiply the partial sum $S_N = a + ar + \cdots + ar^{N-1}$ by $r\mathclose{\text{:}}$
 
 \[
-rS_N = ar + ar^2 + \cdots + ar^N.
+\fitmath{rS_N = ar + ar^2 + \cdots + ar^N.}
 \]
 
 Subtract: every term but the first of $S_N$ and the last of $rS_N$ cancels, so $S_N - rS_N = a - ar^N\mathclose{\text{,}}$ and
 
 \[
-S_N = \frac{a(1 - r^N)}{1 - r} \qquad (r \ne 1).
+\fitmath{S_N = \frac{a(1 - r^N)}{1 - r} \qquad (r \ne 1).}
 \]
 
 If $\abs{r} < 1\mathclose{\text{,}}$ then $r^N \to 0$ (Theorem 14.3), so $S_N \to \dfrac{a}{1 - r}\mathclose{\text{.}}$ If $r = 1\mathclose{\text{,}}$ then $S_N = Na\mathclose{\text{,}}$ which diverges to $\infty$ or $-\infty\mathclose{\text{.}}$ If $\abs{r} \ge 1$ and $r \ne 1\mathclose{\text{,}}$ the formula gives $r^N = 1 - (1 - r)S_N/a\mathclose{\text{;}}$ if $S_N$ converged, so would $r^N\mathclose{\text{,}}$ by the limit laws, and Theorem 14.3 says that it does not. So the series diverges.
@@ -471,7 +471,7 @@ Find the sum of each series, or show that it diverges:
 \textbf{(a)} The first term, at $n = 1\mathclose{\text{,}}$ is $3 \cdot \big(-\tfrac23\big) = -2\mathclose{\text{,}}$ and each term is $-\tfrac23$ times the one before. So the series is geometric with $a = -2$ and $r = -\tfrac23\mathclose{\text{,}}$ and $\abs{r} < 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \sum_{n=1}^{\infty} 3\Big(-\frac23\Big)^n &= \frac{-2}{1 - (-2/3)} \\ &= \frac{-2}{5/3} = -\frac65. \end{aligned}
+\fitmath{\begin{aligned} \sum_{n=1}^{\infty} 3\Big(-\frac23\Big)^n &= \frac{-2}{1 - (-2/3)} \\ &= \frac{-2}{5/3} = -\frac65. \end{aligned}}
 \]
 
 The common slip is to take $a = 3\mathclose{\text{,}}$ the coefficient, which gives $\tfrac95\mathclose{\text{:}}$ the formula needs the first term of the series, here the term with $n = 1\mathclose{\text{.}}$
@@ -485,16 +485,16 @@ Write $0.272727\ldots$ and $2.3454545\ldots$ as fractions.
 A decimal is a sum: $0.272727\ldots = \dfrac{27}{100} + \dfrac{27}{100^2} + \dfrac{27}{100^3} + \cdots\mathclose{\text{,}}$ a geometric series with $a = \tfrac{27}{100}$ and $r = \tfrac{1}{100}\mathclose{\text{.}}$ Its sum is
 
 \[
-\frac{27/100}{1 - 1/100} = \frac{27/100}{99/100} = \frac{27}{99} = \frac{3}{11}.
+\fitmath{\frac{27/100}{1 - 1/100} = \frac{27/100}{99/100} = \frac{27}{99} = \frac{3}{11}.}
 \]
 
 For the second number, only the digits 45 repeat, from the second decimal place on:
 
 \[
-\begin{aligned} 2.3454545\ldots &= 2.3 + \Big(\frac{45}{1000} + \frac{45}{100\,000} + \cdots\Big) \\ &= \frac{23}{10} + \frac{45/1000}{1 - 1/100} \\ &= \frac{23}{10} + \frac{1}{22} = \frac{129}{55}. \end{aligned}
+\fitmath{\begin{aligned} 2.3454545\ldots &= 2.3 + \Big(\frac{45}{1000} + \frac{45}{100\,000} + \cdots\Big) \\ &= \frac{23}{10} + \frac{45/1000}{1 - 1/100} \\ &= \frac{23}{10} + \frac{1}{22} = \frac{129}{55}. \end{aligned}}
 \]
 
-The same reasoning gives $0.999\ldots = \dfrac{9/10}{1 - 1/10} = 1\mathclose{\text{.}}$ An infinite decimal is the sum of a series, and the partial sums $0.9, 0.99, 0.999, \dots$ converge to 1: $0.999\ldots$ and 1 are the same number, written in two ways.
+The same reasoning gives $0.999\ldots = \dfrac{9/10}{1 - 1/10} = 1\mathclose{\text{.}}$ An infinite decimal is the sum of a series, and the partial sums $0.9,\allowbreak 0.99,\allowbreak 0.999,\allowbreak \dots$ converge to 1: $0.999\ldots$ and 1 are the same number, written in two ways.
 \end{examplebox}
 
 Geometric series appear wherever a quantity is multiplied by the same factor again and again. In reinforcement learning, for example, a program learns to act by collecting rewards, and a reward that arrives $n$ steps in the future is discounted by a factor $\gamma^n\mathclose{\text{,}}$ with $0 < \gamma < 1$ ($\gamma$ is the Greek letter gamma). A reward of 1 at every step is then worth $\sum_{n=0}^{\infty} \gamma^n = \dfrac{1}{1 - \gamma}$ in total, which is 100 for $\gamma = 0.99\mathclose{\text{.}}$
@@ -508,13 +508,13 @@ The formula $\dfrac{a}{1 - r}$ holds only for $\abs{r} < 1\mathclose{\text{.}}$ 
 For most series there is no formula for $S_N\mathclose{\text{.}}$ Geometric series are one exception; telescoping series are another. Their terms are differences, $a_n = b_n - b_{n+1}\mathclose{\text{,}}$ and in the partial sums everything cancels except the two ends, like the sections of a collapsing telescope:
 
 \[
-\begin{aligned} S_N &= (b_1 - b_2) + (b_2 - b_3) + \cdots \\ &\qquad + (b_N - b_{N+1}) \\ &= b_1 - b_{N+1}. \end{aligned}
+\fitmath{\begin{aligned} S_N &= (b_1 - b_2) + (b_2 - b_3) + \cdots \\ &\qquad + (b_N - b_{N+1}) \\ &= b_1 - b_{N+1}. \end{aligned}}
 \]
 
 So the series converges exactly when $b_n$ has a limit, and then its sum is $b_1 - \lim b_n\mathclose{\text{.}}$ The standard example is
 
 \[
-\sum_{n=1}^{\infty}\frac{1}{n(n + 1)}, \qquad \frac{1}{n(n + 1)} = \frac1n - \frac{1}{n + 1}
+\fitmath{\sum_{n=1}^{\infty}\frac{1}{n(n + 1)}, \qquad \frac{1}{n(n + 1)} = \frac1n - \frac{1}{n + 1}}
 \]
 
 (put the right side over the common denominator $n(n + 1)$ to check). Here $b_n = 1/n\mathclose{\text{,}}$ so $S_N = 1 - \dfrac{1}{N + 1} \to 1\mathclose{\text{.}}$
@@ -525,7 +525,7 @@ So the series converges exactly when $b_n$ has a limit, and then its sum is $b_1
 \textbf{(a)} By partial fractions (Module 11), $\dfrac{1}{n(n + 2)} = \dfrac12\Big(\dfrac1n - \dfrac{1}{n + 2}\Big)\mathclose{\text{;}}$ check by combining the right side, $\tfrac12\cdot\dfrac{(n + 2) - n}{n(n + 2)}\mathclose{\text{.}}$ Now each negative part cancels with a positive part two places later:
 
 \[
-\begin{aligned} S_N &= \frac12\Big[\Big(1 - \frac13\Big) + \Big(\frac12 - \frac14\Big) + \Big(\frac13 - \frac15\Big) \\ &\qquad + \cdots + \Big(\frac1N - \frac{1}{N + 2}\Big)\Big] \\ &= \frac12\Big(1 + \frac12 - \frac{1}{N + 1} - \frac{1}{N + 2}\Big). \end{aligned}
+\fitmath{\begin{aligned} S_N &= \frac12\Big[\Big(1 - \frac13\Big) + \Big(\frac12 - \frac14\Big) + \Big(\frac13 - \frac15\Big) \\ &\qquad + \cdots + \Big(\frac1N - \frac{1}{N + 2}\Big)\Big] \\ &= \frac12\Big(1 + \frac12 - \frac{1}{N + 1} - \frac{1}{N + 2}\Big). \end{aligned}}
 \]
 
 Only the first two positive parts and the last two negative ones survive. As $N \to \infty\mathclose{\text{,}}$ $S_N \to \tfrac12 \cdot \tfrac32 = \tfrac34\mathclose{\text{.}}$
@@ -533,7 +533,7 @@ Only the first two positive parts and the last two negative ones survive. As $N 
 \textbf{(b)} $\ln\big(1 + \tfrac1n\big) = \ln\dfrac{n + 1}{n} = \ln(n + 1) - \ln n\mathclose{\text{,}}$ by the laws of logarithms. So the series telescopes:
 
 \[
-\begin{aligned} S_N &= (\ln 2 - \ln 1) + (\ln 3 - \ln 2) + \cdots \\ &\qquad + \big(\ln(N + 1) - \ln N\big) \\ &= \ln(N + 1), \end{aligned}
+\fitmath{\begin{aligned} S_N &= (\ln 2 - \ln 1) + (\ln 3 - \ln 2) + \cdots \\ &\qquad + \big(\ln(N + 1) - \ln N\big) \\ &= \ln(N + 1), \end{aligned}}
 \]
 
 since $\ln 1 = 0\mathclose{\text{.}}$ As $N \to \infty\mathclose{\text{,}}$ $\ln(N + 1) \to \infty\mathclose{\text{:}}$ the series diverges, although its terms tend to $\ln 1 = 0\mathclose{\text{.}}$
@@ -546,7 +546,7 @@ The web edition has an interactive demonstration here (\code{series-explorer}): 
 \end{widgetbox}
 
 \begin{computebox}{Compute it: Sums with SymPy}
-\code{sp.summation} adds a series, finite or infinite, exactly when it can. Declaring \code{n} and \code{N} positive integers helps it:
+\code{sp.\allowbreak{}summation} adds a series, finite or infinite, exactly when it can. Declaring \code{n} and \code{N} positive integers helps it:
 
 \codetitle{Python}
 \begin{codepython}
@@ -620,7 +620,7 @@ Show that these series diverge: (a) $\displaystyle\sum_{n=1}^{\infty}\frac{n}{2n
 
 \textbf{(a)} $\dfrac{n}{2n + 1} = \dfrac{1}{2 + 1/n} \to \dfrac12 \ne 0\mathclose{\text{.}}$
 
-\textbf{(b)} The terms are $1, -1, 1, -1, \dots\mathclose{\text{,}}$ which have no limit (Theorem 14.3 with $r = -1\mathclose{\text{).}}$ The partial sums are $1, 0, 1, 0, \dots\mathclose{\text{:}}$ they never settle.
+\textbf{(b)} The terms are $1,\allowbreak -1,\allowbreak 1,\allowbreak -1,\allowbreak \dots\mathclose{\text{,}}$ which have no limit (Theorem 14.3 with $r = -1\mathclose{\text{).}}$ The partial sums are $1,\allowbreak 0,\allowbreak 1,\allowbreak 0,\allowbreak \dots\mathclose{\text{:}}$ they never settle.
 
 \textbf{(c)} $1/n \to 0$ and the cosine is continuous at 0, so $\cos(1/n) \to \cos 0 = 1 \ne 0\mathclose{\text{.}}$
 
@@ -632,7 +632,7 @@ In each case the terms do not tend to 0, so the series diverges.
 Does the converse hold: if $a_n \to 0\mathclose{\text{,}}$ does $\sum a_n$ converge? The most famous series of all says no. The \textbf{harmonic series} is
 
 \[
-\sum_{n=1}^{\infty}\frac1n = 1 + \frac12 + \frac13 + \frac14 + \cdots
+\fitmath{\sum_{n=1}^{\infty}\frac1n = 1 + \frac12 + \frac13 + \frac14 + \cdots}
 \]
 
 Its terms tend to 0, and its partial sums grow very slowly:
@@ -664,13 +664,13 @@ The partial sums of $\sum 1/n$ tend to infinity.
 The terms are positive, so the partial sums increase. Group the terms after the first two into blocks that end at the powers of 2:
 
 \[
-\begin{aligned} S_{2^k} &= 1 + \frac12 + \Big(\frac13 + \frac14\Big) + \Big(\frac15 + \cdots + \frac18\Big) \\ &\qquad + \cdots + \Big(\frac{1}{2^{k-1} + 1} + \cdots + \frac{1}{2^k}\Big). \end{aligned}
+\fitmath{\begin{aligned} S_{2^k} &= 1 + \frac12 + \Big(\frac13 + \frac14\Big) + \Big(\frac15 + \cdots + \frac18\Big) \\ &\qquad + \cdots + \Big(\frac{1}{2^{k-1} + 1} + \cdots + \frac{1}{2^k}\Big). \end{aligned}}
 \]
 
 The block that ends at $2^j$ has $2^{j-1}$ terms, and each is at least the last one, $1/2^j\mathclose{\text{.}}$ So each block is at least $2^{j-1}/2^j = \tfrac12\mathclose{\text{:}}$ for instance $\tfrac13 + \tfrac14 \ge \tfrac14 + \tfrac14 = \tfrac12\mathclose{\text{,}}$ and $\tfrac15 + \tfrac16 + \tfrac17 + \tfrac18 \ge 4 \cdot \tfrac18 = \tfrac12\mathclose{\text{.}}$ There are $k - 1$ blocks, so
 
 \[
-S_{2^k} \ge 1 + \frac12 + (k - 1)\cdot\frac12 = 1 + \frac{k}{2}.
+\fitmath{S_{2^k} \ge 1 + \frac12 + (k - 1)\cdot\frac12 = 1 + \frac{k}{2}.}
 \]
 
 Given any number $M\mathclose{\text{,}}$ choose $k$ with $1 + k/2 > M\mathclose{\text{.}}$ For every $N \ge 2^k\mathclose{\text{,}}$ $S_N \ge S_{2^k} > M\mathclose{\text{,}}$ because the partial sums increase. So $S_N \to \infty\mathclose{\text{.}}$
@@ -686,7 +686,7 @@ The most common mistake with series is “the terms tend to 0, so the series con
 The harmonic series holds up a famous stack of blocks. Stack $n$ identical blocks of length 1 at the edge of a table, each block sticking out beyond the one below it: the top one by $\tfrac12\mathclose{\text{,}}$ the next by $\tfrac14\mathclose{\text{,}}$ the next by $\tfrac16\mathclose{\text{,}}$ and the bottom one by $\tfrac{1}{2n}$ beyond the edge. A computation with centres of mass (Module 12) shows that the stack balances, and the top block then reaches
 
 \[
-\frac12 + \frac14 + \cdots + \frac{1}{2n} = \frac12\Big(1 + \frac12 + \cdots + \frac1n\Big)
+\fitmath{\frac12 + \frac14 + \cdots + \frac{1}{2n} = \frac12\Big(1 + \frac12 + \cdots + \frac1n\Big)}
 \]
 
 beyond the edge of the table. Because the harmonic series diverges, the overhang can be as large as you like. Four blocks already put the top one wholly beyond the edge, since $\tfrac12\big(1 + \tfrac12 + \tfrac13 + \tfrac14\big) = \tfrac{25}{24} > 1\mathclose{\text{;}}$ stacked this way, an overhang of 10 lengths needs 272,400,600 blocks.
@@ -696,16 +696,16 @@ beyond the edge of the table. Because the harmonic series diverges, the overhang
 
 The harmonic series diverges; what about $\sum 1/n^2\mathclose{\text{?}}$ Its partial sums increase too, so by the Monotone Convergence Theorem the question is whether they stay bounded. Comparing the sum with an integral answers it.
 
-In Figure 14.4 (left), the rectangle on $[n - 1, n]$ has width 1 and height $1/n^2\mathclose{\text{,}}$ the value of $1/x^2$ at its right end. The curve decreases, so the rectangle lies under it. Adding the rectangles from $n = 2$ to $N\mathclose{\text{,}}$
+In Figure 14.4 (left), the rectangle on $[n - 1,\allowbreak n]$ has width 1 and height $1/n^2\mathclose{\text{,}}$ the value of $1/x^2$ at its right end. The curve decreases, so the rectangle lies under it. Adding the rectangles from $n = 2$ to $N\mathclose{\text{,}}$
 
 \[
-\frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{N^2} \le \int_1^N \frac{dx}{x^2} = 1 - \frac1N < 1.
+\fitmath{\frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{N^2} \le \int_1^N \frac{dx}{x^2} = 1 - \frac1N < 1.}
 \]
 
-So $S_N < 2$ for every $N\mathclose{\text{:}}$ the partial sums increase and are bounded above, and $\sum 1/n^2$ converges. On the right of Figure 14.4, the rectangle on $[n, n + 1]$ has height $1/n\mathclose{\text{,}}$ the value of $1/x$ at its left end, so it lies above the curve, and
+So $S_N < 2$ for every $N\mathclose{\text{:}}$ the partial sums increase and are bounded above, and $\sum 1/n^2$ converges. On the right of Figure 14.4, the rectangle on $[n,\allowbreak n + 1]$ has height $1/n\mathclose{\text{,}}$ the value of $1/x$ at its left end, so it lies above the curve, and
 
 \[
-\begin{aligned} S_N &= 1 + \frac12 + \cdots + \frac1N \\ &\ge \int_1^{N+1}\frac{dx}{x} = \ln(N + 1) \to \infty: \end{aligned}
+\fitmath{\begin{aligned} S_N &= 1 + \frac12 + \cdots + \frac1N \\ &\ge \int_1^{N+1}\frac{dx}{x} = \ln(N + 1) \to \infty: \end{aligned}}
 \]
 
 a second proof that the harmonic series diverges.
@@ -713,32 +713,32 @@ a second proof that the harmonic series diverges.
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-14-4.pdf}
-\captionof{figure}{Series and integrals. Left: the rectangles under $y = 1/x^2$ have heights $\tfrac{1}{2^2}, \tfrac{1}{3^2}, \dots, \tfrac{1}{6^2}\mathclose{\text{,}}$ so $\tfrac{1}{2^2} + \cdots + \tfrac{1}{6^2}$ is less than the area under the curve from 1 to 6, which is less than 1. Right: the rectangles above $y = 1/x$ have heights $1, \tfrac12, \dots, \tfrac15\mathclose{\text{,}}$ so $1 + \tfrac12 + \cdots + \tfrac15$ is more than the area under the curve from 1 to 6, which is $\ln 6\mathclose{\text{.}}$}\label{m14:fig-14-4}
+\captionof{figure}{Series and integrals. Left: the rectangles under $y = 1/x^2$ have heights $\tfrac{1}{2^2},\allowbreak \tfrac{1}{3^2},\allowbreak \dots,\allowbreak \tfrac{1}{6^2}\mathclose{\text{,}}$ so $\tfrac{1}{2^2} + \cdots + \tfrac{1}{6^2}$ is less than the area under the curve from 1 to 6, which is less than 1. Right: the rectangles above $y = 1/x$ have heights $1,\allowbreak \tfrac12,\allowbreak \dots,\allowbreak \tfrac15\mathclose{\text{,}}$ so $1 + \tfrac12 + \cdots + \tfrac15$ is more than the area under the curve from 1 to 6, which is $\ln 6\mathclose{\text{.}}$}\label{m14:fig-14-4}
 \end{figurebox}
 
 \begin{theorembox}{Theorem 14.10\enspace\textperiodcentered\enspace The integral test}
-Let $f$ be continuous, positive and decreasing on $[1, \infty)\mathclose{\text{,}}$ and let $a_n = f(n)\mathclose{\text{.}}$ Then $\sum_{n=1}^{\infty} a_n$ and $\displaystyle\int_1^{\infty} f(x)\,dx$ both converge or both diverge. More precisely, for every $N \ge 1\mathclose{\text{,}}$
+Let $f$ be continuous, positive and decreasing on $[1,\allowbreak \infty)\mathclose{\text{,}}$ and let $a_n = f(n)\mathclose{\text{.}}$ Then $\sum_{n=1}^{\infty} a_n$ and $\displaystyle\int_1^{\infty} f(x)\,dx$ both converge or both diverge. More precisely, for every $N \ge 1\mathclose{\text{,}}$
 
 \[
-\int_1^{N+1} f(x)\,dx \le S_N \le f(1) + \int_1^N f(x)\,dx.
+\fitmath{\int_1^{N+1} f(x)\,dx \le S_N \le f(1) + \int_1^N f(x)\,dx.}
 \]
 
-The same holds with $[k, \infty)$ in place of $[1, \infty)$ and the series started at $n = k\mathclose{\text{.}}$
+The same holds with $[k,\allowbreak \infty)$ in place of $[1,\allowbreak \infty)$ and the series started at $n = k\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-Let $n \ge 1\mathclose{\text{.}}$ Since $f$ decreases, $f(n + 1) \le f(x) \le f(n)$ for every $x$ in $[n, n + 1]\mathclose{\text{,}}$ so, by the bounds for integrals of Module 9,
+Let $n \ge 1\mathclose{\text{.}}$ Since $f$ decreases, $f(n + 1) \le f(x) \le f(n)$ for every $x$ in $[n,\allowbreak n + 1]\mathclose{\text{,}}$ so, by the bounds for integrals of Module 9,
 
 \[
-f(n + 1) \le \int_n^{n+1} f(x)\,dx \le f(n).
+\fitmath{f(n + 1) \le \int_n^{n+1} f(x)\,dx \le f(n).}
 \]
 
-Adding the right-hand inequalities for $n = 1, \dots, N$ gives $\int_1^{N+1} f(x)\,dx \le a_1 + \cdots + a_N = S_N\mathclose{\text{.}}$ Adding the left-hand ones for $n = 1, \dots, N - 1$ gives $a_2 + \cdots + a_N \le \int_1^N f(x)\,dx\mathclose{\text{,}}$ which is the right-hand inequality of the theorem.
+Adding the right-hand inequalities for $n = 1,\allowbreak \dots,\allowbreak N$ gives $\int_1^{N+1} f(x)\,dx \le a_1 + \cdots + a_N = S_N\mathclose{\text{.}}$ Adding the left-hand ones for $n = 1,\allowbreak \dots,\allowbreak N - 1$ gives $a_2 + \cdots + a_N \le \int_1^N f(x)\,dx\mathclose{\text{,}}$ which is the right-hand inequality of the theorem.
 
 The terms are positive, so $(S_N)$ increases. If $\int_1^{\infty} f(x)\,dx$ converges, to $I$ say, then $\int_1^N f(x)\,dx \le I\mathclose{\text{,}}$ because $f$ is positive; so $S_N \le f(1) + I$ for every $N\mathclose{\text{,}}$ and the series converges by the Monotone Convergence Theorem. If the integral diverges, then $\int_1^t f(x)\,dx\mathclose{\text{,}}$ which increases with $t\mathclose{\text{,}}$ is not bounded above (an increasing function that is bounded above has a limit, \hyperref[m12:comparison]{Section 12.8}), so it grows without bound; then $S_N \ge \int_1^{N+1} f(x)\,dx \to \infty$ and the series diverges.
 \end{proof}
 
-Each hypothesis has a job. Continuity makes the integrals exist (Module 9), and positivity makes the partial sums increase. Decreasing is what puts the rectangles on the right sides of the curve, and without it the test can give the wrong answer. For $f(x) = \sin^2(\pi x) + 1/x^2\mathclose{\text{,}}$ which is continuous and positive but not decreasing, $f(n) = 1/n^2$ for every whole number $n\mathclose{\text{,}}$ so the series converges; but each interval $[n, n + 1]$ contributes more than $\tfrac12$ to the integral, which diverges.
+Each hypothesis has a job. Continuity makes the integrals exist (Module 9), and positivity makes the partial sums increase. Decreasing is what puts the rectangles on the right sides of the curve, and without it the test can give the wrong answer. For $f(x) = \sin^2(\pi x) + 1/x^2\mathclose{\text{,}}$ which is continuous and positive but not decreasing, $f(n) = 1/n^2$ for every whole number $n\mathclose{\text{,}}$ so the series converges; but each interval $[n,\allowbreak n + 1]$ contributes more than $\tfrac12$ to the integral, which diverges.
 
 \subsection*{p-series}\label{m14:p-series}
 
@@ -747,10 +747,10 @@ The \textbf{\mbox{$p$-series}} $\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^p}$ c
 \end{theorembox}
 
 \begin{proof}
-If $p \le 0\mathclose{\text{,}}$ then $1/n^p = n^{-p} \ge 1$ for every $n \ge 1\mathclose{\text{,}}$ so the terms do not tend to 0, and the series diverges by the divergence test. If $p > 0\mathclose{\text{,}}$ the function $f(x) = 1/x^p$ is continuous, positive and decreasing on $[1, \infty)\mathclose{\text{.}}$ \hyperref[m12:p-integrals]{Theorem 12.2} showed that the \mbox{$p$-integral} $\int_1^{\infty} dx/x^p$ converges exactly when $p > 1\mathclose{\text{:}}$ for $p \ne 1\mathclose{\text{,}}$
+If $p \le 0\mathclose{\text{,}}$ then $1/n^p = n^{-p} \ge 1$ for every $n \ge 1\mathclose{\text{,}}$ so the terms do not tend to 0, and the series diverges by the divergence test. If $p > 0\mathclose{\text{,}}$ the function $f(x) = 1/x^p$ is continuous, positive and decreasing on $[1,\allowbreak \infty)\mathclose{\text{.}}$ \hyperref[m12:p-integrals]{Theorem 12.2} showed that the \mbox{$p$-integral} $\int_1^{\infty} dx/x^p$ converges exactly when $p > 1\mathclose{\text{:}}$ for $p \ne 1\mathclose{\text{,}}$
 
 \[
-\int_1^t \frac{dx}{x^p} = \frac{t^{1-p} - 1}{1 - p},
+\fitmath{\int_1^t \frac{dx}{x^p} = \frac{t^{1-p} - 1}{1 - p},}
 \]
 
 which tends to $\dfrac{1}{p - 1}$ if $p > 1$ and to $\infty$ if $p < 1\mathclose{\text{,}}$ while for $p = 1$ the integral is $\ln t \to \infty\mathclose{\text{.}}$ The integral test does the rest.
@@ -759,7 +759,7 @@ which tends to $\dfrac{1}{p - 1}$ if $p > 1$ and to $\infty$ if $p < 1\mathclose
 The \mbox{$p$-series} are the yardsticks of the next section. For $p = 2$ the sum is known exactly,
 
 \[
-\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6} \approx 1.644934,
+\fitmath{\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6} \approx 1.644934,}
 \]
 
 but its proof is beyond the scope of this module. There are such formulas for every even $p\mathclose{\text{,}}$ for instance $\sum 1/n^4 = \pi^4/90\mathclose{\text{,}}$ but for $p = 3$ no formula is known; the next subsection shows how to estimate the sum.
@@ -767,12 +767,12 @@ but its proof is beyond the scope of this module. There are such formulas for ev
 \begin{examplebox}{Example 14.10\enspace\textperiodcentered\enspace The integral test on the edge}
 Decide whether (a) $\displaystyle\sum_{n=2}^{\infty}\frac{1}{n\ln n}$ and (b) $\displaystyle\sum_{n=2}^{\infty}\frac{1}{n(\ln n)^2}$ converge.
 
-Both start at $n = 2\mathclose{\text{,}}$ since $\ln 1 = 0\mathclose{\text{.}}$ On $[2, \infty)\mathclose{\text{,}}$ $x\ln x$ and $x(\ln x)^2$ are positive and increasing (products of positive increasing functions), so $f(x) = \dfrac{1}{x\ln x}$ and $g(x) = \dfrac{1}{x(\ln x)^2}$ are continuous, positive and decreasing there: the integral test applies. Substitute $u = \ln x\mathclose{\text{,}}$ $du = dx/x$ (Module 10).
+Both start at $n = 2\mathclose{\text{,}}$ since $\ln 1 = 0\mathclose{\text{.}}$ On $[2,\allowbreak \infty)\mathclose{\text{,}}$ $x\ln x$ and $x(\ln x)^2$ are positive and increasing (products of positive increasing functions), so $f(x) = \dfrac{1}{x\ln x}$ and $g(x) = \dfrac{1}{x(\ln x)^2}$ are continuous, positive and decreasing there: the integral test applies. Substitute $u = \ln x\mathclose{\text{,}}$ $du = dx/x$ (Module 10).
 
 \textbf{(a)} For $t > 2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \int_2^t \frac{dx}{x\ln x} &= \int_{\ln 2}^{\ln t}\frac{du}{u} \\ &= \ln(\ln t) - \ln(\ln 2) \to \infty \quad (t \to \infty). \end{aligned}
+\fitmath{\begin{aligned} \int_2^t \frac{dx}{x\ln x} &= \int_{\ln 2}^{\ln t}\frac{du}{u} \\ &= \ln(\ln t) - \ln(\ln 2) \to \infty \quad (t \to \infty). \end{aligned}}
 \]
 
 The integral diverges, so the series diverges.
@@ -780,7 +780,7 @@ The integral diverges, so the series diverges.
 \textbf{(b)} For $t > 2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \int_2^t \frac{dx}{x(\ln x)^2} &= \int_{\ln 2}^{\ln t}\frac{du}{u^2} \\ &= \frac{1}{\ln 2} - \frac{1}{\ln t} \to \frac{1}{\ln 2} \quad (t \to \infty). \end{aligned}
+\fitmath{\begin{aligned} \int_2^t \frac{dx}{x(\ln x)^2} &= \int_{\ln 2}^{\ln t}\frac{du}{u^2} \\ &= \frac{1}{\ln 2} - \frac{1}{\ln t} \to \frac{1}{\ln 2} \quad (t \to \infty). \end{aligned}}
 \]
 
 The integral converges, so the series converges.
@@ -793,7 +793,7 @@ The series in (a) diverges even more slowly than the harmonic series. By the int
 The same rectangles do more than decide. They bound the error of a partial sum. When $\sum a_n$ converges to $S\mathclose{\text{,}}$ the \textbf{remainder} after $N$ terms is
 
 \[
-R_N = S - S_N = a_{N+1} + a_{N+2} + \cdots,
+\fitmath{R_N = S - S_N = a_{N+1} + a_{N+2} + \cdots,}
 \]
 
 the sum of the terms left out. It is the error of the approximation $S \approx S_N\mathclose{\text{:}}$ the exact value minus the approximation, as everywhere in this course.
@@ -802,18 +802,18 @@ the sum of the terms left out. It is the error of the approximation $S \approx S
 Under the hypotheses of the integral test, if $\sum a_n$ converges, then
 
 \[
-\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^{\infty} f(x)\,dx,
+\fitmath{\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^{\infty} f(x)\,dx,}
 \]
 
 so the sum $S$ satisfies
 
 \[
-S_N + \int_{N+1}^{\infty} f(x)\,dx \le S \le S_N + \int_N^{\infty} f(x)\,dx.
+\fitmath{S_N + \int_{N+1}^{\infty} f(x)\,dx \le S \le S_N + \int_N^{\infty} f(x)\,dx.}
 \]
 \end{theorembox}
 
 \begin{proof}
-Use the inequalities $f(n + 1) \le \int_n^{n+1} f(x)\,dx \le f(n)$ of the last proof on the tail. Adding the right-hand ones for $n = N + 1, \dots, M$ gives $\int_{N+1}^{M+1} f(x)\,dx \le a_{N+1} + \cdots + a_M\mathclose{\text{;}}$ adding the left-hand ones for $n = N, \dots, M - 1$ gives $a_{N+1} + \cdots + a_M \le \int_N^M f(x)\,dx\mathclose{\text{.}}$ Now let $M \to \infty\mathclose{\text{.}}$ The middle is $S_M - S_N\mathclose{\text{,}}$ which tends to $R_N\mathclose{\text{,}}$ and limits keep non-strict inequalities (Section 14.2).
+Use the inequalities $f(n + 1) \le \int_n^{n+1} f(x)\,dx \le f(n)$ of the last proof on the tail. Adding the right-hand ones for $n = N + 1,\allowbreak \dots,\allowbreak M$ gives $\int_{N+1}^{M+1} f(x)\,dx \le a_{N+1} + \cdots + a_M\mathclose{\text{;}}$ adding the left-hand ones for $n = N,\allowbreak \dots,\allowbreak M - 1$ gives $a_{N+1} + \cdots + a_M \le \int_N^M f(x)\,dx\mathclose{\text{.}}$ Now let $M \to \infty\mathclose{\text{.}}$ The middle is $S_M - S_N\mathclose{\text{,}}$ which tends to $R_N\mathclose{\text{,}}$ and limits keep non-strict inequalities (Section 14.2).
 \end{proof}
 
 \begin{examplebox}{Example 14.11\enspace\textperiodcentered\enspace Estimating $\sum 1/n^2$}
@@ -822,7 +822,7 @@ Estimate $\sum_{n=1}^{\infty} 1/n^2$ from its first 10 terms, with a guaranteed 
 The partial sum is $S_{10} = 1 + \tfrac14 + \cdots + \tfrac{1}{100} \approx 1.549768\mathclose{\text{.}}$ With $f(x) = 1/x^2\mathclose{\text{,}}$ $\int_N^{\infty} dx/x^2 = 1/N\mathclose{\text{,}}$ so the theorem gives
 
 \[
-\begin{aligned} \frac{1}{11} &\le R_{10} \le \frac{1}{10}, \quad\text{so} \\ 1.640677 &\le S \le 1.649768. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{11} &\le R_{10} \le \frac{1}{10}, \quad\text{so} \\ 1.640677 &\le S \le 1.649768. \end{aligned}}
 \]
 
 The partial sum alone is off by almost 0.1, but the interval pins $S$ down to within 0.01. Its midpoint, $S \approx 1.645222\mathclose{\text{,}}$ has an error of size at most half the width of the interval, about 0.0045. In fact $S = \pi^2/6 \approx 1.644934\mathclose{\text{,}}$ so the true error of the midpoint, $\pi^2/6$ minus the midpoint, is about $-0.000288\mathclose{\text{:}}$ the midpoint is slightly too large.
@@ -835,7 +835,7 @@ The difference is dramatic for high accuracy. For an error of size at most $10^{
 For the harmonic series, $f(x) = 1/x\mathclose{\text{,}}$ the inequalities of the integral test say that
 
 \[
-\ln(N + 1) \le H_N \le 1 + \ln N,
+\fitmath{\ln(N + 1) \le H_N \le 1 + \ln N,}
 \]
 
 where $H_N = 1 + \tfrac12 + \cdots + \tfrac1N$ is the \mbox{$N$th} \textbf{harmonic number}. So $H_N$ grows like $\ln N\mathclose{\text{,}}$ and each tenfold increase of $N$ adds about $\ln 10 \approx 2.303\mathclose{\text{,}}$ as the table of Section 14.4 showed. To pass 100, $H_N$ needs $1 + \ln N \ge 100\mathclose{\text{,}}$ that is, $N \ge e^{99} \approx 9.9 \times 10^{42}\mathclose{\text{.}}$ More precisely, $H_N - \ln N$ decreases towards a number $\gamma \approx 0.5772$ called \textbf{Euler’s constant}; Exercise 14.11 proves that the limit exists.
@@ -911,7 +911,7 @@ Decide whether (a) $\displaystyle\sum_{n=1}^{\infty}\frac{5}{2n^2 + 4n + 3}$ and
 \textbf{(a)} For $n \ge 1\mathclose{\text{,}}$ $2n^2 + 4n + 3 > 2n^2\mathclose{\text{,}}$ so
 
 \[
-0 < \frac{5}{2n^2 + 4n + 3} < \frac{5}{2n^2} = \frac52\cdot\frac{1}{n^2}.
+\fitmath{0 < \frac{5}{2n^2 + 4n + 3} < \frac{5}{2n^2} = \frac52\cdot\frac{1}{n^2}.}
 \]
 
 $\sum \tfrac52\cdot\tfrac{1}{n^2}$ converges ($p = 2\mathclose{\text{,}}$ and the sum law), so the series converges by the comparison test.
@@ -931,7 +931,7 @@ The second series of the pitfall does converge. Its terms are a little larger th
 Suppose that $a_n > 0$ and $b_n > 0$ for every $n\mathclose{\text{,}}$ and that
 
 \[
-\lim_{n\to\infty}\frac{a_n}{b_n} = L, \qquad\text{with } 0 < L < \infty.
+\fitmath{\lim_{n\to\infty}\frac{a_n}{b_n} = L, \qquad\text{with } 0 < L < \infty.}
 \]
 
 Then $\sum a_n$ and $\sum b_n$ both converge or both diverge.
@@ -941,7 +941,7 @@ Then $\sum a_n$ and $\sum b_n$ both converge or both diverge.
 Challenge the limit with $\varepsilon = L/2\mathclose{\text{:}}$ there is an $N$ such that, for every $n > N\mathclose{\text{,}}$ $\abs{a_n/b_n - L} < L/2\mathclose{\text{,}}$ that is, $\tfrac{L}{2} < \tfrac{a_n}{b_n} < \tfrac{3L}{2}\mathclose{\text{,}}$ and so
 
 \[
-\frac{L}{2}\,b_n < a_n < \frac{3L}{2}\,b_n.
+\fitmath{\frac{L}{2}\,b_n < a_n < \frac{3L}{2}\,b_n.}
 \]
 
 If $\sum b_n$ converges, so does $\sum \tfrac{3L}{2}b_n\mathclose{\text{,}}$ and the right-hand inequality and the comparison test show that $\sum a_n$ converges. If $\sum b_n$ diverges, so does $\sum \tfrac{L}{2}b_n\mathclose{\text{,}}$ and the left-hand inequality shows that $\sum a_n$ diverges.
@@ -955,7 +955,7 @@ Decide whether these converge: (a) $\displaystyle\sum_{n=1}^{\infty}\frac{1}{2^n
 \textbf{(a)} Compare with $b_n = 1/2^n\mathclose{\text{:}}$
 
 \[
-\frac{a_n}{b_n} = \frac{2^n}{2^n - 1} = \frac{1}{1 - 2^{-n}} \to 1.
+\fitmath{\frac{a_n}{b_n} = \frac{2^n}{2^n - 1} = \frac{1}{1 - 2^{-n}} \to 1.}
 \]
 
 $\sum 1/2^n$ converges (geometric, $r = \tfrac12\mathclose{\text{),}}$ so the series converges.
@@ -963,7 +963,7 @@ $\sum 1/2^n$ converges (geometric, $r = \tfrac12\mathclose{\text{),}}$ so the se
 \textbf{(b)} The leading terms give $\dfrac{2n^2}{\sqrt{n^5}} = \dfrac{2}{n^{1/2}}\mathclose{\text{,}}$ so compare with $b_n = 1/\sqrt n\mathclose{\text{.}}$ Divide the top and the bottom by $n^{5/2} = n^2\sqrt n\mathclose{\text{:}}$
 
 \[
-\frac{a_n}{b_n} = \frac{(2n^2 + 3n)\sqrt n}{\sqrt{n^5 + 1}} = \frac{2 + 3/n}{\sqrt{1 + 1/n^5}} \to 2.
+\fitmath{\frac{a_n}{b_n} = \frac{(2n^2 + 3n)\sqrt n}{\sqrt{n^5 + 1}} = \frac{2 + 3/n}{\sqrt{1 + 1/n^5}} \to 2.}
 \]
 
 $\sum 1/\sqrt n$ diverges ($p = \tfrac12\mathclose{\text{),}}$ so the series diverges.
@@ -980,7 +980,7 @@ The test needs $0 < L < \infty\mathclose{\text{.}}$ With $L = 0$ or $L = \infty$
 A series whose terms alternate in sign can converge even when the sizes of its terms add up to infinity. The standard example is the \textbf{alternating harmonic series}
 
 \[
-\sum_{n=1}^{\infty}\frac{(-1)^{n-1}}{n} = 1 - \frac12 + \frac13 - \frac14 + \frac15 - \cdots
+\fitmath{\sum_{n=1}^{\infty}\frac{(-1)^{n-1}}{n} = 1 - \frac12 + \frac13 - \frac14 + \frac15 - \cdots}
 \]
 
 Its partial sums go up and down: $S_1 = 1\mathclose{\text{,}}$ $S_2 = 0.5\mathclose{\text{,}}$ $S_3 \approx 0.833\mathclose{\text{,}}$ $S_4 \approx 0.583\mathclose{\text{,}}$ and so on. Each step goes the other way and is shorter than the one before, so the partial sums zigzag in an ever narrower band (Figure 14.5). The table compares them with the sum, which is $\ln 2 \approx 0.693147\mathclose{\text{:}}$
@@ -1007,20 +1007,20 @@ The error $\ln 2 - S_N$ changes sign with every step, and its size is always sma
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-14-5.pdf}
-\captionof{figure}{The partial sums of the alternating harmonic series $1 - \tfrac12 + \tfrac13 - \cdots\mathclose{\text{.}}$ The odd ones ($S_1, S_3, S_5, \dots\mathclose{\text{,}}$ blue) decrease, the even ones ($S_2, S_4, S_6, \dots\mathclose{\text{,}}$ orange) increase, and every odd one lies above every even one. Both close in on the sum $\ln 2$ (dashed), which lies between any two consecutive partial sums.}\label{m14:fig-14-5}
+\captionof{figure}{The partial sums of the alternating harmonic series $1 - \tfrac12 + \tfrac13 - \cdots\mathclose{\text{.}}$ The odd ones ($S_1,\allowbreak S_3,\allowbreak S_5,\allowbreak \dots\mathclose{\text{,}}$ blue) decrease, the even ones ($S_2,\allowbreak S_4,\allowbreak S_6,\allowbreak \dots\mathclose{\text{,}}$ orange) increase, and every odd one lies above every even one. Both close in on the sum $\ln 2$ (dashed), which lies between any two consecutive partial sums.}\label{m14:fig-14-5}
 \end{figurebox}
 
 \begin{theorembox}{Theorem 14.15\enspace\textperiodcentered\enspace The alternating series test}
 Let $b_n > 0\mathclose{\text{,}}$ with $b_{n+1} \le b_n$ for every $n$ and $b_n \to 0\mathclose{\text{.}}$ Then the \textbf{alternating series}
 
 \[
-\sum_{n=1}^{\infty}(-1)^{n-1}b_n = b_1 - b_2 + b_3 - b_4 + \cdots
+\fitmath{\sum_{n=1}^{\infty}(-1)^{n-1}b_n = b_1 - b_2 + b_3 - b_4 + \cdots}
 \]
 
 converges. Its sum $S$ lies between any two consecutive partial sums, so
 
 \[
-\abs{S - S_N} \le b_{N+1}:
+\fitmath{\abs{S - S_N} \le b_{N+1}:}
 \]
 
 the error $S - S_N$ of the partial sum $S_N$ is no larger in size than the first term left out, and it lies between 0 and that term, $(-1)^N b_{N+1}\mathclose{\text{.}}$ The same holds with every sign reversed, or with the series starting at another index. If the $b_n$ decrease only from some index on, the series still converges (Theorem 14.6), and the error bound holds for the partial sums from that index on.
@@ -1030,7 +1030,7 @@ the error $S - S_N$ of the partial sum $S_N$ is no larger in size than the first
 \emph{The even partial sums increase and are bounded above.} $S_{2m+2} = S_{2m} + (b_{2m+1} - b_{2m+2}) \ge S_{2m}\mathclose{\text{,}}$ because $b_{2m+2} \le b_{2m+1}\mathclose{\text{.}}$ Grouping the terms differently,
 
 \[
-\begin{aligned} S_{2m} &= b_1 - (b_2 - b_3) - (b_4 - b_5) - \cdots \\ &\qquad - (b_{2m-2} - b_{2m-1}) - b_{2m} \le b_1, \end{aligned}
+\fitmath{\begin{aligned} S_{2m} &= b_1 - (b_2 - b_3) - (b_4 - b_5) - \cdots \\ &\qquad - (b_{2m-2} - b_{2m-1}) - b_{2m} \le b_1, \end{aligned}}
 \]
 
 because every bracket, and $b_{2m}\mathclose{\text{,}}$ is at least 0. By the Monotone Convergence Theorem, $S_{2m} \to S$ for some number $S\mathclose{\text{,}}$ with $S_{2m} \le S$ for every $m\mathclose{\text{.}}$
@@ -1050,13 +1050,13 @@ Here $b_n = 1/n!$ for $n \ge 0\mathclose{\text{.}}$ These numbers are positive; 
 The first term left out must be at most 0.001 in size. Since $\tfrac{1}{6!} = \tfrac{1}{720} \approx 0.00139$ is too big and $\tfrac{1}{7!} = \tfrac{1}{5040} \approx 0.000198$ is small enough, add the terms up to $n = 6\mathclose{\text{:}}$
 
 \[
-\begin{aligned} S_7 &= 1 - 1 + \frac12 - \frac16 + \frac{1}{24} \\ &\qquad - \frac{1}{120} + \frac{1}{720} \\ &= \frac{53}{144} \approx 0.368056. \end{aligned}
+\fitmath{\begin{aligned} S_7 &= 1 - 1 + \frac12 - \frac16 + \frac{1}{24} \\ &\qquad - \frac{1}{120} + \frac{1}{720} \\ &= \frac{53}{144} \approx 0.368056. \end{aligned}}
 \]
 
 The error $S - S_7$ is at most $\tfrac{1}{5040} \approx 0.000198$ in size, and it lies between 0 and the first term left out, $-\tfrac{1}{5040}\mathclose{\text{,}}$ so the sum lies a little below $S_7\mathclose{\text{:}}$
 
 \[
-0.367857 \le S \le 0.368056.
+\fitmath{0.367857 \le S \le 0.368056.}
 \]
 
 Module 15 shows that the sum is $1/e \approx 0.367879\mathclose{\text{,}}$ inside the interval.
@@ -1066,7 +1066,7 @@ Module 15 shows that the sum is $1/e \approx 0.367879\mathclose{\text{,}}$ insid
 All three hypotheses matter, and “decreasing” is the one that gets forgotten. The series
 
 \[
-1 - 1 + \frac12 - \frac14 + \frac13 - \frac19 + \frac14 - \frac{1}{16} + \cdots,
+\fitmath{1 - 1 + \frac12 - \frac14 + \frac13 - \frac19 + \frac14 - \frac{1}{16} + \cdots,}
 \]
 
 whose terms are $\tfrac1k$ and $-\tfrac{1}{k^2}$ in turn, alternates in sign, and its terms tend to 0, but their sizes do not decrease. Its partial sum after $2K$ terms is $\big(1 + \tfrac12 + \cdots + \tfrac1K\big) - \big(1 + \tfrac14 + \cdots + \tfrac{1}{K^2}\big)\mathclose{\text{,}}$ which is more than $H_K - 2$ and so tends to infinity: the series diverges.
@@ -1077,7 +1077,7 @@ whose terms are $\tfrac1k$ and $-\tfrac{1}{k^2}$ in turn, alternates in sign, an
 Some series have terms of both signs that do not alternate, such as
 
 \[
-\sum_{n=1}^{\infty}\frac{\sin n}{n^2} = \frac{\sin 1}{1} + \frac{\sin 2}{4} + \frac{\sin 3}{9} + \cdots,
+\fitmath{\sum_{n=1}^{\infty}\frac{\sin n}{n^2} = \frac{\sin 1}{1} + \frac{\sin 2}{4} + \frac{\sin 3}{9} + \cdots,}
 \]
 
 whose terms start with three positive ones (since $1\mathclose{\text{,}}$ $2$ and $3$ lie between 0 and $\pi\mathclose{\text{)}}$ and then three negative ones (since $4\mathclose{\text{,}}$ $5$ and $6$ lie between $\pi$ and $2\pi\mathclose{\text{).}}$ The alternating series test does not apply. But the sizes of the terms are at most $1/n^2\mathclose{\text{,}}$ and that settles it.
@@ -1109,13 +1109,13 @@ Decide how these converge: (a) $\displaystyle\sum_{n=1}^{\infty}\frac{\sin n}{n^
 A finite sum gives the same total in any order. So does an absolutely convergent series: every \textbf{rearrangement}, the same terms taken in another order, converges to the same sum (a proof is in courses on analysis). A conditionally convergent series is different. Take the terms of the alternating harmonic series in this order: one positive term, then two negative ones,
 
 \[
-1 - \frac12 - \frac14 + \frac13 - \frac16 - \frac18 + \frac15 - \frac{1}{10} - \frac{1}{12} + \cdots
+\fitmath{1 - \frac12 - \frac14 + \frac13 - \frac16 - \frac18 + \frac15 - \frac{1}{10} - \frac{1}{12} + \cdots}
 \]
 
 Every term appears exactly once: the \mbox{$k$th} group is $\tfrac{1}{2k - 1} - \tfrac{1}{4k - 2} - \tfrac{1}{4k}\mathclose{\text{,}}$ and between them the groups use each odd denominator once and each even one once. In each group, the first two terms combine, $\tfrac{1}{2k - 1} - \tfrac{1}{4k - 2} = \tfrac{1}{4k - 2}\mathclose{\text{,}}$ so the sum of the first $3K$ terms is
 
 \[
-\begin{aligned} &\sum_{k=1}^{K}\Big(\frac{1}{4k - 2} - \frac{1}{4k}\Big) \\ &\quad= \frac12\sum_{k=1}^{K}\Big(\frac{1}{2k - 1} - \frac{1}{2k}\Big) = \frac12 S_{2K}, \end{aligned}
+\fitmath{\begin{aligned} &\sum_{k=1}^{K}\Big(\frac{1}{4k - 2} - \frac{1}{4k}\Big) \\ &\quad= \frac12\sum_{k=1}^{K}\Big(\frac{1}{2k - 1} - \frac{1}{2k}\Big) = \frac12 S_{2K}, \end{aligned}}
 \]
 
 half of a partial sum of the alternating harmonic series. It tends to $\tfrac12\ln 2\mathclose{\text{.}}$ The sums of $3K + 1$ and $3K + 2$ terms differ from it by at most $\tfrac{1}{2K + 1}\mathclose{\text{,}}$ which tends to 0, so the rearranged series converges to $\tfrac12 \ln 2\mathclose{\text{:}}$ the same terms, half the sum.
@@ -1123,9 +1123,9 @@ half of a partial sum of the alternating harmonic series. It tends to $\tfrac12\
 \begin{deeperbox}{Going deeper: Riemann’s rearrangement theorem}
 A first reading may skip this box. The example is no accident. \textbf{Riemann’s rearrangement theorem} says that if $\sum a_n$ converges conditionally, then for every number $T$ some rearrangement converges to $T\mathclose{\text{,}}$ and other rearrangements diverge to $\infty$ or to $-\infty\mathclose{\text{.}}$
 
-Here is the idea of the proof. Let $p_1, p_2, \dots$ be the positive terms, in their original order, and $q_1, q_2, \dots$ the sizes of the negative ones. Both $\sum p_k$ and $\sum q_k$ diverge. If both converged, $\sum \abs{a_n}$ would converge; if one converged and the other diverged, the partial sums of $\sum a_n$ would tend to $\infty$ or $-\infty\mathclose{\text{.}}$ And $p_k \to 0$ and $q_k \to 0\mathclose{\text{,}}$ because $a_n \to 0\mathclose{\text{.}}$ Now take positive terms until the total first exceeds $T\mathclose{\text{,}}$ then negative terms until it first drops below $T\mathclose{\text{,}}$ then positive terms until it exceeds $T$ again, and so on. Each stage ends after finitely many terms, because the unused $p$s, or $q$s, still add up to infinity, and every term is used sooner or later. Each time the total crosses $T\mathclose{\text{,}}$ it overshoots by at most the term added last, and these terms tend to 0, so the partial sums close in on $T\mathclose{\text{.}}$ For a sum of $\infty\mathclose{\text{,}}$ take positive terms until the total exceeds 1, then one negative term, then positive terms until it exceeds 2, one negative term, and so on.
+Here is the idea of the proof. Let $p_1,\allowbreak p_2,\allowbreak \dots$ be the positive terms, in their original order, and $q_1,\allowbreak q_2,\allowbreak \dots$ the sizes of the negative ones. Both $\sum p_k$ and $\sum q_k$ diverge. If both converged, $\sum \abs{a_n}$ would converge; if one converged and the other diverged, the partial sums of $\sum a_n$ would tend to $\infty$ or $-\infty\mathclose{\text{.}}$ And $p_k \to 0$ and $q_k \to 0\mathclose{\text{,}}$ because $a_n \to 0\mathclose{\text{.}}$ Now take positive terms until the total first exceeds $T\mathclose{\text{,}}$ then negative terms until it first drops below $T\mathclose{\text{,}}$ then positive terms until it exceeds $T$ again, and so on. Each stage ends after finitely many terms, because the unused $p$s, or $q$s, still add up to infinity, and every term is used sooner or later. Each time the total crosses $T\mathclose{\text{,}}$ it overshoots by at most the term added last, and these terms tend to 0, so the partial sums close in on $T\mathclose{\text{.}}$ For a sum of $\infty\mathclose{\text{,}}$ take positive terms until the total exceeds 1, then one negative term, then positive terms until it exceeds 2, one negative term, and so on.
 
-Computers meet a cousin of this effect even in finite sums. Floating-point addition rounds every result, so adding the same numbers in another order can give another answer: in Python, \code{0.1 + 0.2 + 0.3} gives \code{0.6000000000000001}, while \code{0.3 + 0.2 + 0.1} gives \code{0.6}.
+Computers meet a cousin of this effect even in finite sums. Floating-point addition rounds every result, so adding the same numbers in another order can give another answer: in Python, \code{0.\allowbreak{}1 + 0.\allowbreak{}2 + 0.\allowbreak{}3} gives \code{0.\allowbreak{}6000000000000001}, while \code{0.\allowbreak{}3 + 0.\allowbreak{}2 + 0.\allowbreak{}1} gives \code{0.\allowbreak{}6}.
 \end{deeperbox}
 
 \subsection*{The ratio test}\label{m14:ratio}
@@ -1136,7 +1136,7 @@ Comparison needs a series to compare with. For terms built from factorials and p
 Suppose that $a_n \ne 0$ for every $n\mathclose{\text{,}}$ and that
 
 \[
-\lim_{n\to\infty}\abs{\frac{a_{n+1}}{a_n}} = \rho,
+\fitmath{\lim_{n\to\infty}\abs{\frac{a_{n+1}}{a_n}} = \rho,}
 \]
 
 where $\rho\mathclose{\text{,}}$ the Greek letter rho, is a number or $\infty\mathclose{\text{.}}$
@@ -1164,7 +1164,7 @@ Decide whether these converge: (a) $\displaystyle\sum_{n=1}^{\infty}\frac{n}{2^n
 \textbf{(a)} The ratio of consecutive terms is
 
 \[
-\begin{aligned} \abs{\frac{a_{n+1}}{a_n}} &= \frac{n + 1}{2^{n+1}}\cdot\frac{2^n}{n} = \frac{n + 1}{2n} \\ &= \frac12\Big(1 + \frac1n\Big) \to \frac12 < 1. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{a_{n+1}}{a_n}} &= \frac{n + 1}{2^{n+1}}\cdot\frac{2^n}{n} = \frac{n + 1}{2n} \\ &= \frac12\Big(1 + \frac1n\Big) \to \frac12 < 1. \end{aligned}}
 \]
 
 The series converges (SymPy finds that its sum is 2).
@@ -1172,7 +1172,7 @@ The series converges (SymPy finds that its sum is 2).
 \textbf{(b)} Use $(n + 1)! = (n + 1)\,n!\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \abs{\frac{a_{n+1}}{a_n}} &= \frac{(n + 1)!}{(n + 1)^{n+1}}\cdot\frac{n^n}{n!} = \frac{(n + 1)\,n^n}{(n + 1)^{n+1}} \\ &= \Big(\frac{n}{n + 1}\Big)^n = \frac{1}{(1 + 1/n)^n} \to \frac1e. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{a_{n+1}}{a_n}} &= \frac{(n + 1)!}{(n + 1)^{n+1}}\cdot\frac{n^n}{n!} = \frac{(n + 1)\,n^n}{(n + 1)^{n+1}} \\ &= \Big(\frac{n}{n + 1}\Big)^n = \frac{1}{(1 + 1/n)^n} \to \frac1e. \end{aligned}}
 \]
 
 Since $\tfrac1e < 1\mathclose{\text{,}}$ the series converges.
@@ -1180,7 +1180,7 @@ Since $\tfrac1e < 1\mathclose{\text{,}}$ the series converges.
 \textbf{(c)} The ratio of consecutive terms is
 
 \[
-\abs{\frac{a_{n+1}}{a_n}} = \frac{3^{n+1}}{(n + 1)^2}\cdot\frac{n^2}{3^n} = \frac{3}{(1 + 1/n)^2} \to 3 > 1.
+\fitmath{\abs{\frac{a_{n+1}}{a_n}} = \frac{3^{n+1}}{(n + 1)^2}\cdot\frac{n^2}{3^n} = \frac{3}{(1 + 1/n)^2} \to 3 > 1.}
 \]
 
 The series diverges; indeed its terms grow without bound.
@@ -1242,10 +1242,10 @@ Decide whether each series converges, and say which test shows it.
 
 \textbf{(e)} Step 4, an \mbox{$n$th} power: $\abs{a_n}^{1/n} = \dfrac{2n}{3n + 1} \to \dfrac23 < 1\mathclose{\text{.}}$ It converges by the root test.
 
-\textbf{(f)} Step 5. $f(x) = \dfrac{1}{x\sqrt{\ln x}}$ is continuous, positive and decreasing on $[2, \infty)\mathclose{\text{,}}$ because $x\sqrt{\ln x}$ is positive and increasing there. With $u = \ln x\mathclose{\text{,}}$
+\textbf{(f)} Step 5. $f(x) = \dfrac{1}{x\sqrt{\ln x}}$ is continuous, positive and decreasing on $[2,\allowbreak \infty)\mathclose{\text{,}}$ because $x\sqrt{\ln x}$ is positive and increasing there. With $u = \ln x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \int_2^t\frac{dx}{x\sqrt{\ln x}} &= \int_{\ln 2}^{\ln t}\frac{du}{\sqrt u} \\ &= 2\sqrt{\ln t} - 2\sqrt{\ln 2} \to \infty, \end{aligned}
+\fitmath{\begin{aligned} \int_2^t\frac{dx}{x\sqrt{\ln x}} &= \int_{\ln 2}^{\ln t}\frac{du}{\sqrt u} \\ &= 2\sqrt{\ln t} - 2\sqrt{\ln 2} \to \infty, \end{aligned}}
 \]
 
 so the series diverges by the integral test.
@@ -1479,7 +1479,7 @@ Let $H_N = 1 + \tfrac12 + \cdots + \tfrac1N$ and $d_N = H_N - \ln N\mathclose{\t
 \textbf{(b)} The size of the terms, $\dfrac{n}{n + 1} = \dfrac{1}{1 + 1/n}\mathclose{\text{,}}$ tends to 1, while the sign alternates. For $n \ge 2\mathclose{\text{,}}$ $\dfrac{n}{n + 1} \ge \dfrac23\mathclose{\text{,}}$ so every term with an even index is at least $\tfrac23\mathclose{\text{,}}$ and every term with an odd index from $n = 3$ on is at most $-\tfrac23\mathclose{\text{.}}$ Suppose the sequence had a limit $L\mathclose{\text{,}}$ and challenge it with $\varepsilon = \tfrac23\mathclose{\text{.}}$ Beyond any $N$ there is an even index $p$ and an odd index $q\mathclose{\text{,}}$ and then, by the triangle inequality,
 
 \[
-\frac43 \le \abs{a_p - a_q} \le \abs{a_p - L} + \abs{L - a_q},
+\fitmath{\frac43 \le \abs{a_p - a_q} \le \abs{a_p - L} + \abs{L - a_q},}
 \]
 
 so $a_p$ and $a_q$ cannot both lie within $\tfrac23$ of $L\mathclose{\text{.}}$ No $N$ answers the challenge, so no number is the limit: the sequence diverges.
@@ -1489,7 +1489,7 @@ so $a_p$ and $a_q$ cannot both lie within $\tfrac23$ of $L\mathclose{\text{.}}$ 
 \textbf{(d)} The form is $\infty - \infty\mathclose{\text{,}}$ which decides nothing; rationalise, as in Module 2. Multiply and divide by $\sqrt{n + 1} + \sqrt n\mathclose{\text{:}}$
 
 \[
-a_n = \frac{(n + 1) - n}{\sqrt{n + 1} + \sqrt n} = \frac{1}{\sqrt{n + 1} + \sqrt n}.
+\fitmath{a_n = \frac{(n + 1) - n}{\sqrt{n + 1} + \sqrt n} = \frac{1}{\sqrt{n + 1} + \sqrt n}.}
 \]
 
 The denominator is more than $2\sqrt n\mathclose{\text{,}}$ so $0 < a_n < \dfrac{1}{2\sqrt n}\mathclose{\text{,}}$ and $\dfrac{1}{2\sqrt n} \to 0\mathclose{\text{.}}$ By the squeeze theorem, $a_n \to 0\mathclose{\text{.}}$
@@ -1503,13 +1503,13 @@ The denominator is more than $2\sqrt n\mathclose{\text{,}}$ so $0 < a_n < \dfrac
 \textbf{(c)} $0.181818\ldots = \dfrac{18}{100} + \dfrac{18}{100^2} + \cdots = \dfrac{18/100}{1 - 1/100} = \dfrac{18}{99} = \dfrac{2}{11}\mathclose{\text{.}}$ And
 
 \[
-\begin{aligned} 0.4999\ldots &= \frac{4}{10} + \Big(\frac{9}{100} + \frac{9}{1000} + \cdots\Big) \\ &= \frac{4}{10} + \frac{9/100}{1 - 1/10} = \frac{4}{10} + \frac{1}{10} = \frac12. \end{aligned}
+\fitmath{\begin{aligned} 0.4999\ldots &= \frac{4}{10} + \Big(\frac{9}{100} + \frac{9}{1000} + \cdots\Big) \\ &= \frac{4}{10} + \frac{9/100}{1 - 1/10} = \frac{4}{10} + \frac{1}{10} = \frac12. \end{aligned}}
 \]
 
-\textbf{(d)} The ball falls 2 m. Then it rises 1.5 m and falls 1.5 m, rises 1.125 m and falls 1.125 m, and so on: each height after the first is travelled twice. The heights $1.5, 1.125, \dots$ form a geometric series with $a = 1.5$ and $r = \tfrac34\mathclose{\text{,}}$ so the total distance is
+\textbf{(d)} The ball falls 2 m. Then it rises 1.5 m and falls 1.5 m, rises 1.125 m and falls 1.125 m, and so on: each height after the first is travelled twice. The heights $1.5,\allowbreak 1.125,\allowbreak \dots$ form a geometric series with $a = 1.5$ and $r = \tfrac34\mathclose{\text{,}}$ so the total distance is
 
 \[
-2 + 2\cdot\frac{1.5}{1 - 3/4} = 2 + 2 \cdot 6 = 14 \text{ metres}.
+\fitmath{2 + 2\cdot\frac{1.5}{1 - 3/4} = 2 + 2 \cdot 6 = 14 \text{ metres}.}
 \]
 
 The tempting $\dfrac{2}{1 - 3/4} = 8$ m counts each height only once.
@@ -1524,14 +1524,14 @@ The tempting $\dfrac{2}{1 - 3/4} = 8$ m counts each height only once.
 
 \textbf{(d)} A geometric series with ratio $r = e/\pi \approx 0.865\mathclose{\text{,}}$ and $\abs{r} < 1\mathclose{\text{:}}$ it converges, to $\dfrac{1}{1 - e/\pi} = \dfrac{\pi}{\pi - e} \approx 7.42\mathclose{\text{.}}$
 
-\textbf{(e)} The terms $-1, 1, -1, \dots$ do not tend to 0 (they have no limit): it diverges.
+\textbf{(e)} The terms $-1,\allowbreak 1,\allowbreak -1,\allowbreak \dots$ do not tend to 0 (they have no limit): it diverges.
 
 \solutionhead{Exercise 14.4\enspace\textperiodcentered\enspace Telescoping series}\hfill\hyperref[m14:ex-14-4]{\small\textit{back to the exercise}}\label{sol-m14:ex-14-4}
 
 \textbf{(a)} Over the common denominator $(n - 1)(n + 1) = n^2 - 1\mathclose{\text{,}}$ the right side is $\dfrac{(n + 1) - (n - 1)}{n^2 - 1} = \dfrac{2}{n^2 - 1}\mathclose{\text{.}}$ Each negative part cancels with a positive part two places later, so the sum of the terms from $n = 2$ to $n = N$ is
 
 \[
-\begin{aligned} &\Big(1 - \frac13\Big) + \Big(\frac12 - \frac14\Big) + \Big(\frac13 - \frac15\Big) + \cdots \\ &\qquad + \Big(\frac{1}{N - 1} - \frac{1}{N + 1}\Big) \\ &\quad= 1 + \frac12 - \frac1N - \frac{1}{N + 1}, \end{aligned}
+\fitmath{\begin{aligned} &\Big(1 - \frac13\Big) + \Big(\frac12 - \frac14\Big) + \Big(\frac13 - \frac15\Big) + \cdots \\ &\qquad + \Big(\frac{1}{N - 1} - \frac{1}{N + 1}\Big) \\ &\quad= 1 + \frac12 - \frac1N - \frac{1}{N + 1}, \end{aligned}}
 \]
 
 which tends to $\tfrac32\mathclose{\text{.}}$ The sum is $\tfrac32\mathclose{\text{.}}$ Do not split the series into $\sum \tfrac{1}{n - 1} - \sum \tfrac{1}{n + 1}\mathclose{\text{:}}$ both of those diverge, and the sum laws apply only to convergent series.
@@ -1553,7 +1553,7 @@ which tends to $\tfrac32\mathclose{\text{.}}$ The sum is $\tfrac32\mathclose{\te
 \textbf{(b)} By induction. $a_1 = 1.5$ lies between 1 and 2. If $1 < a_n < 2\mathclose{\text{,}}$ then $1 < a_n^2 < 4\mathclose{\text{,}}$ so $3 < a_n^2 + 2 < 6$ and $1 < a_{n+1} < 2\mathclose{\text{.}}$ So $1 < a_n < 2$ for every $n\mathclose{\text{.}}$ Next,
 
 \[
-\begin{aligned} a_{n+1} - a_n &= \frac{a_n^2 - 3a_n + 2}{3} \\ &= \frac{(a_n - 1)(a_n - 2)}{3} < 0, \end{aligned}
+\fitmath{\begin{aligned} a_{n+1} - a_n &= \frac{a_n^2 - 3a_n + 2}{3} \\ &= \frac{(a_n - 1)(a_n - 2)}{3} < 0, \end{aligned}}
 \]
 
 because $a_n - 1 > 0$ and $a_n - 2 < 0\mathclose{\text{.}}$ So the sequence decreases.
@@ -1564,12 +1564,12 @@ because $a_n - 1 > 0$ and $a_n - 2 < 0\mathclose{\text{.}}$ So the sequence decr
 
 \solutionhead{Exercise 14.7\enspace\textperiodcentered\enspace Estimating $\sum 1/n^3$}\hfill\hyperref[m14:ex-14-7]{\small\textit{back to the exercise}}\label{sol-m14:ex-14-7}
 
-\textbf{(a)} $f(x) = 1/x^3$ is continuous, positive and decreasing on $[1, \infty)\mathclose{\text{,}}$ and $\displaystyle\int_1^{\infty}\frac{dx}{x^3} = \lim_{t\to\infty}\Big[-\frac{1}{2x^2}\Big]_1^t = \frac12$ converges (a \mbox{$p$-integral} with $p = 3\mathclose{\text{).}}$ So the series converges.
+\textbf{(a)} $f(x) = 1/x^3$ is continuous, positive and decreasing on $[1,\allowbreak \infty)\mathclose{\text{,}}$ and $\displaystyle\int_1^{\infty}\frac{dx}{x^3} = \lim_{t\to\infty}\Big[-\frac{1}{2x^2}\Big]_1^t = \frac12$ converges (a \mbox{$p$-integral} with $p = 3\mathclose{\text{).}}$ So the series converges.
 
 \textbf{(b)} $S_5 = 1 + \tfrac18 + \tfrac{1}{27} + \tfrac{1}{64} + \tfrac{1}{125} \approx 1.185662\mathclose{\text{.}}$ In general $\displaystyle\int_N^{\infty}\frac{dx}{x^3} = \frac{1}{2N^2}\mathclose{\text{,}}$ so $\int_6^{\infty} = \tfrac{1}{72} \approx 0.013889$ and $\int_5^{\infty} = \tfrac{1}{50} = 0.02\mathclose{\text{.}}$ The remainder estimate gives
 
 \[
-1.199551 \le S \le 1.205662.
+\fitmath{1.199551 \le S \le 1.205662.}
 \]
 
 (The sum is about 1.202057, and no formula for it is known.)
@@ -1593,13 +1593,13 @@ because $a_n - 1 > 0$ and $a_n - 2 < 0\mathclose{\text{.}}$ So the sequence decr
 \textbf{(b)} The first term left out must be less than 0.001 in size, that is, $(N + 1)2^{N+1} > 1000\mathclose{\text{.}}$ For $N + 1 = 7\mathclose{\text{,}}$ $7 \cdot 128 = 896$ is too small; for $N + 1 = 8\mathclose{\text{,}}$ $8 \cdot 256 = 2048$ is enough. So 7 terms:
 
 \[
-\begin{aligned} S_7 &= \frac12 - \frac18 + \frac{1}{24} - \frac{1}{64} \\ &\qquad + \frac{1}{160} - \frac{1}{384} + \frac{1}{896} \\ &= \frac{909}{2240} \approx 0.405804. \end{aligned}
+\fitmath{\begin{aligned} S_7 &= \frac12 - \frac18 + \frac{1}{24} - \frac{1}{64} \\ &\qquad + \frac{1}{160} - \frac{1}{384} + \frac{1}{896} \\ &= \frac{909}{2240} \approx 0.405804. \end{aligned}}
 \]
 
 The error $S - S_7$ is at most $b_8 = \tfrac{1}{2048} \approx 0.000488$ in size, and it lies between 0 and the first term left out, $-\tfrac{1}{2048}\mathclose{\text{.}}$ So
 
 \[
-0.405315 \le S \le 0.405804.
+\fitmath{0.405315 \le S \le 0.405804.}
 \]
 
 \textbf{(c)} $\ln 1.5 \approx 0.405465$ lies in the interval. The error of $S_7$ is $\ln 1.5 - S_7 \approx -0.000338\mathclose{\text{:}}$ negative, like the first term left out, and smaller in size than the bound.
@@ -1615,7 +1615,7 @@ The error $S - S_7$ is at most $b_8 = \tfrac{1}{2048} \approx 0.000488$ in size,
 \textbf{(d)} $\dfrac{a_{n+1}}{a_n} = \dfrac{n + 1}{2n} = \dfrac12 + \dfrac{1}{2n}\mathclose{\text{,}}$ which decreases as $n$ grows, so for $n \ge 11$ it is at most $\dfrac12 + \dfrac{1}{22} = \dfrac{6}{11}\mathclose{\text{.}}$ Then $a_{12} \le \tfrac{6}{11}a_{11}\mathclose{\text{,}}$ $a_{13} \le \big(\tfrac{6}{11}\big)^2 a_{11}\mathclose{\text{,}}$ and so on, so the remainder is at most a geometric series:
 
 \[
-\begin{aligned} R_{10} &= a_{11} + a_{12} + \cdots \\ &\le a_{11}\Big(1 + \frac{6}{11} + \Big(\frac{6}{11}\Big)^2 + \cdots\Big) \\ &= \frac{a_{11}}{1 - 6/11} = \frac{11}{2048}\cdot\frac{11}{5} \\ &= \frac{121}{10\,240} \approx 0.01182. \end{aligned}
+\fitmath{\begin{aligned} R_{10} &= a_{11} + a_{12} + \cdots \\ &\le a_{11}\Big(1 + \frac{6}{11} + \Big(\frac{6}{11}\Big)^2 + \cdots\Big) \\ &= \frac{a_{11}}{1 - 6/11} = \frac{11}{2048}\cdot\frac{11}{5} \\ &= \frac{121}{10\,240} \approx 0.01182. \end{aligned}}
 \]
 
 The true remainder is $\tfrac{3}{256} \approx 0.01172\mathclose{\text{:}}$ the bound is less than 1\% too large.
@@ -1629,7 +1629,7 @@ The true remainder is $\tfrac{3}{256} \approx 0.01172\mathclose{\text{:}}$ the b
 \textbf{(c)} The odd terms of $H_{2N}$ are those of $S_{2N}$ with a plus sign, and the even terms those with a minus sign, so $S_{2N} = H_{2N} - 2\big(\tfrac12 + \tfrac14 + \cdots + \tfrac{1}{2N}\big)\mathclose{\text{.}}$ And $2\big(\tfrac12 + \tfrac14 + \cdots + \tfrac{1}{2N}\big) = 1 + \tfrac12 + \cdots + \tfrac1N = H_N\mathclose{\text{.}}$ So $S_{2N} = H_{2N} - H_N\mathclose{\text{.}}$ Now write each harmonic number as $d$ plus a logarithm:
 
 \[
-\begin{aligned} S_{2N} &= \big(d_{2N} + \ln(2N)\big) - \big(d_N + \ln N\big) \\ &= d_{2N} - d_N + \ln 2, \end{aligned}
+\fitmath{\begin{aligned} S_{2N} &= \big(d_{2N} + \ln(2N)\big) - \big(d_N + \ln N\big) \\ &= d_{2N} - d_N + \ln 2, \end{aligned}}
 \]
 
 because $\ln(2N) - \ln N = \ln 2\mathclose{\text{.}}$ As $N \to \infty\mathclose{\text{,}}$ $d_N \to \gamma$ and $d_{2N} \to \gamma$ (every $d_n$ with $n$ beyond some index is within $\varepsilon$ of $\gamma\mathclose{\text{,}}$ and $2N$ passes that index too), so $S_{2N} \to \gamma - \gamma + \ln 2 = \ln 2\mathclose{\text{.}}$ Also $S_{2N+1} = S_{2N} + \tfrac{1}{2N + 1} \to \ln 2\mathclose{\text{.}}$ The even and the odd partial sums both tend to $\ln 2\mathclose{\text{,}}$ so the whole sequence of partial sums does: $\sum (-1)^{n-1}/n = \ln 2\mathclose{\text{.}}$ Module 15 reaches the same value with power series.
@@ -1639,7 +1639,7 @@ because $\ln(2N) - \ln N = \ln 2\mathclose{\text{.}}$ As $N \to \infty\mathclose
 \textbf{(a)} Since $\sum \abs{a_n}$ converges, its terms tend to 0 (Theorem 14.8). So there is an index $k$ with $\abs{a_n} < 1$ for every $n \ge k\mathclose{\text{,}}$ and for those $n$
 
 \[
-0 \le a_n^2 = \abs{a_n}\cdot\abs{a_n} \le \abs{a_n}.
+\fitmath{0 \le a_n^2 = \abs{a_n}\cdot\abs{a_n} \le \abs{a_n}.}
 \]
 
 By the comparison test, $\sum a_n^2$ converges.

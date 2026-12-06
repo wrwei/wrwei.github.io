@@ -27,7 +27,7 @@ Module 1 introduced Euler’s number $e \approx 2.71828\mathclose{\text{,}}$ and
 Suppose a bank pays interest at 100\% a year (an absurd rate, chosen to keep the numbers simple), and you deposit £1. If the interest is added once, at the end of the year, you then have £2. If instead the bank adds half the yearly rate, 50\%, every six months, the interest earned in the first half-year earns interest itself in the second, and after a year you have $(1 + \tfrac12)^2 = 2.25$ pounds. With interest added $n$ times a year, at the rate $\tfrac1n$ each time, every addition multiplies the balance by $1 + \tfrac1n\mathclose{\text{,}}$ so after a year you have
 
 \[
-\Big(1 + \frac1n\Big)^n \text{ pounds.}
+\fitmath{\Big(1 + \frac1n\Big)^n \text{ pounds.}}
 \]
 
 Here it is with interest added yearly, every six months, every quarter, monthly, weekly, daily ($n = 365\mathclose{\text{),}}$ hourly ($n = 8760\mathclose{\text{)}}$ and every minute ($n = 525{,}600\mathclose{\text{):}}$
@@ -55,10 +55,10 @@ More frequent compounding helps, but less and less: going from daily to every mi
 
 \subsection*[\texorpdfstring{The slope of $a^x$ at 0}{The slope of axaxax at 0}]{The slope of $a^x$ at 0}\label{m06:slope-at-zero}
 
-Every exponential function $a^x$ passes through $(0, 1)\mathclose{\text{,}}$ since $a^0 = 1\mathclose{\text{.}}$ How steep is its graph there? By Module 4, the slope of the tangent line at $x = 0$ is the limit, as $h \to 0\mathclose{\text{,}}$ of the difference quotients
+Every exponential function $a^x$ passes through $(0,\allowbreak 1)\mathclose{\text{,}}$ since $a^0 = 1\mathclose{\text{.}}$ How steep is its graph there? By Module 4, the slope of the tangent line at $x = 0$ is the limit, as $h \to 0\mathclose{\text{,}}$ of the difference quotients
 
 \[
-\frac{a^{0+h} - a^0}{h} = \frac{a^h - 1}{h}.
+\fitmath{\frac{a^{0+h} - a^0}{h} = \frac{a^h - 1}{h}.}
 \]
 
 For $a = 2$ and $a = 3\mathclose{\text{:}}$
@@ -85,7 +85,7 @@ $-0.1$ & $0.669670$ & $1.04042$ \\
 From both sides the quotients settle down: the slope of $2^x$ at 0 is about 0.6931, and that of $3^x$ about 1.0986. Write
 
 \[
-m(a) = \lim_{h\to0}\frac{a^h - 1}{h},
+\fitmath{m(a) = \lim_{h\to0}\frac{a^h - 1}{h},}
 \]
 
 read “m of a”, for the slope of $a^x$ at $x = 0$ ($m$ for slope, as in Module 1). The table suggests that $m(2) \approx 0.6931$ and $m(3) \approx 1.0986\mathclose{\text{.}}$ The slope at 0 decides the slope everywhere:
@@ -94,7 +94,7 @@ read “m of a”, for the slope of $a^x$ at $x = 0$ ($m$ for slope, as in Modul
 Let $a > 0\mathclose{\text{,}}$ and suppose that the limit $m(a)$ exists, that is, that $a^x$ is differentiable at $x = 0\mathclose{\text{.}}$ Then $a^x$ is differentiable at every $x\mathclose{\text{,}}$ and
 
 \[
-\frac{d}{dx}\big(a^x\big) = m(a)\,a^x.
+\fitmath{\frac{d}{dx}\big(a^x\big) = m(a)\,a^x.}
 \]
 \end{theorembox}
 
@@ -102,7 +102,7 @@ Let $a > 0\mathclose{\text{,}}$ and suppose that the limit $m(a)$ exists, that i
 Fix $x\mathclose{\text{.}}$ By the law of exponents $a^{x+h} = a^x a^h\mathclose{\text{,}}$
 
 \[
-\frac{a^{x+h} - a^x}{h} = \frac{a^x a^h - a^x}{h} = a^x\cdot\frac{a^h - 1}{h}.
+\fitmath{\frac{a^{x+h} - a^x}{h} = \frac{a^x a^h - a^x}{h} = a^x\cdot\frac{a^h - 1}{h}.}
 \]
 
 As $h \to 0\mathclose{\text{,}}$ the factor $a^x$ does not change and the second factor approaches $m(a)\mathclose{\text{,}}$ so by the limit law for products the difference quotient approaches $a^x\,m(a)\mathclose{\text{.}}$
@@ -120,7 +120,7 @@ Since $m(2) < 1 < m(3)\mathclose{\text{,}}$ somewhere between 2 and 3 there shou
 Let $a > 0\mathclose{\text{,}}$ and suppose that $m(a)$ exists. Then for every real number $c\mathclose{\text{,}}$ $m(a^c)$ exists and
 
 \[
-m\big(a^c\big) = c\,m(a).
+\fitmath{m\big(a^c\big) = c\,m(a).}
 \]
 \end{theorembox}
 
@@ -128,7 +128,7 @@ m\big(a^c\big) = c\,m(a).
 For $c = 0\mathclose{\text{,}}$ $a^0 = 1$ and $1^h = 1\mathclose{\text{,}}$ so every quotient is 0, and $m(1) = 0 = 0 \cdot m(a)\mathclose{\text{.}}$ For $c \ne 0\mathclose{\text{,}}$ $(a^c)^h = a^{ch}$ by the laws of exponents, so for $h \ne 0$
 
 \[
-\frac{(a^c)^h - 1}{h} = c\cdot\frac{a^{ch} - 1}{ch}.
+\fitmath{\frac{(a^c)^h - 1}{h} = c\cdot\frac{a^{ch} - 1}{ch}.}
 \]
 
 Write $k = ch\mathclose{\text{.}}$ As $h \to 0\mathclose{\text{,}}$ $k \to 0\mathclose{\text{,}}$ and $k \ne 0$ when $h \ne 0\mathclose{\text{;}}$ so the fraction $\dfrac{a^k - 1}{k}$ approaches $m(a)\mathclose{\text{,}}$ and the whole expression approaches $c\,m(a)\mathclose{\text{.}}$
@@ -140,7 +140,7 @@ Now choose $c = 1/m(2)\mathclose{\text{,}}$ which is allowed because $m(2)\mathc
 \textbf{Euler’s number} $e$ is the base whose exponential has slope 1 at $x = 0\mathclose{\text{:}}$
 
 \[
-\lim_{h\to0}\frac{e^h - 1}{h} = 1.
+\fitmath{\lim_{h\to0}\frac{e^h - 1}{h} = 1.}
 \]
 
 The \textbf{natural logarithm} is, as in Module 1, the inverse of $e^x\mathclose{\text{:}}$ for $x > 0\mathclose{\text{,}}$ $\ln x = y$ means $e^y = x\mathclose{\text{.}}$
@@ -154,13 +154,13 @@ The \textbf{natural logarithm} is, as in Module 1, the inverse of $e^x\mathclose
 For every real $x\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}\big(e^x\big) = e^x.
+\fitmath{\frac{d}{dx}\big(e^x\big) = e^x.}
 \]
 
 For every base $a > 0\mathclose{\text{:}}$ $a^x = e^{x\ln a}\mathclose{\text{,}}$ the slope of $a^x$ at 0 is $m(a) = \ln a\mathclose{\text{,}}$ and
 
 \[
-\frac{d}{dx}\big(a^x\big) = a^x\ln a.
+\fitmath{\frac{d}{dx}\big(a^x\big) = a^x\ln a.}
 \]
 \end{theorembox}
 
@@ -173,7 +173,7 @@ So $m(2) = \ln 2$ and $m(3) = \ln 3\mathclose{\text{,}}$ the limits in the table
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-06-1.pdf}
-\captionof{figure}{Left: $2^x\mathclose{\text{,}}$ $e^x$ and $3^x$ all pass through $(0, 1)\mathclose{\text{,}}$ where their tangent lines (dashed) have slopes $\ln 2 \approx 0.69\mathclose{\text{,}}$ exactly 1, and $\ln 3 \approx 1.10\mathclose{\text{.}}$ Right: the tangent lines to $y = e^x$ at $x = -1\mathclose{\text{,}}$ 0 and 1. Each meets the \mbox{$x$-axis} 1 unit to the left of its point of contact, so its slope, rise over run, equals the height $e^x$ there: the function is its own derivative.}\label{m06:fig-06-1}
+\captionof{figure}{Left: $2^x\mathclose{\text{,}}$ $e^x$ and $3^x$ all pass through $(0,\allowbreak 1)\mathclose{\text{,}}$ where their tangent lines (dashed) have slopes $\ln 2 \approx 0.69\mathclose{\text{,}}$ exactly 1, and $\ln 3 \approx 1.10\mathclose{\text{.}}$ Right: the tangent lines to $y = e^x$ at $x = -1\mathclose{\text{,}}$ 0 and 1. Each meets the \mbox{$x$-axis} 1 unit to the left of its point of contact, so its slope, rise over run, equals the height $e^x$ there: the function is its own derivative.}\label{m06:fig-06-1}
 \end{figurebox}
 
 \begin{widgetbox}
@@ -188,7 +188,7 @@ Differentiate (a) $e^{3x}\mathclose{\text{,}}$ (b) $x^2e^{-x}$ and (c) $10^x\mat
 \textbf{(b)} By the product rule, and (a) with $k = -1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \frac{d}{dx}\big(x^2e^{-x}\big) &= 2x\,e^{-x} + x^2\big(-e^{-x}\big) \\ &= \big(2x - x^2\big)e^{-x}. \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\big(x^2e^{-x}\big) &= 2x\,e^{-x} + x^2\big(-e^{-x}\big) \\ &= \big(2x - x^2\big)e^{-x}. \end{aligned}}
 \]
 
 \textbf{(c)} By Theorem 6.3 with $a = 10\mathclose{\text{,}}$ $\dfrac{d}{dx}10^x = 10^x\ln 10 \approx 2.303 \cdot 10^x\mathclose{\text{.}}$
@@ -201,12 +201,12 @@ The power rule is for powers $x^n\mathclose{\text{,}}$ with the variable in the 
 \end{pitfallbox}
 
 \begin{deeperbox}{Going deeper: Why the limit exists, and another road to e}
-\textbf{The limit $m(2)\mathclose{\text{.}}$} For $h \ne 0$ let $q(h) = \dfrac{2^h - 1}{h}\mathclose{\text{,}}$ the slope of the chord of the graph of $2^x$ from $(0, 1)$ to $(h, 2^h)\mathclose{\text{.}}$ The graph of $2^x$ bends upwards (it is \textbf{convex}), so this slope grows as $h$ moves to the right: $q$ increases on each side of 0, and every value with $h < 0$ is below every value with $h > 0\mathclose{\text{.}}$ So as $h$ decreases to 0, $q(h)$ decreases but stays above $q(-1) = \tfrac12\mathclose{\text{,}}$ and a quantity that decreases but stays above a fixed number approaches a limit: this is a basic property of the real numbers, made precise for sequences in Module 14. In the same way $q(h)$ increases to a limit as $h$ increases to 0, staying below $q(1) = 1\mathclose{\text{.}}$ The two one-sided limits are equal, because $q(-h) = 2^{-h}q(h)$ and $2^{-h} \to 1\mathclose{\text{.}}$ So $m(2)$ exists, and it lies between $\tfrac12$ and 1; in particular it is positive. The step left out here is the proof that $2^x$ is convex, which takes more work with real exponents.
+\textbf{The limit $m(2)\mathclose{\text{.}}$} For $h \ne 0$ let $q(h) = \dfrac{2^h - 1}{h}\mathclose{\text{,}}$ the slope of the chord of the graph of $2^x$ from $(0,\allowbreak 1)$ to $(h,\allowbreak 2^h)\mathclose{\text{.}}$ The graph of $2^x$ bends upwards (it is \textbf{convex}), so this slope grows as $h$ moves to the right: $q$ increases on each side of 0, and every value with $h < 0$ is below every value with $h > 0\mathclose{\text{.}}$ So as $h$ decreases to 0, $q(h)$ decreases but stays above $q(-1) = \tfrac12\mathclose{\text{,}}$ and a quantity that decreases but stays above a fixed number approaches a limit: this is a basic property of the real numbers, made precise for sequences in Module 14. In the same way $q(h)$ increases to a limit as $h$ increases to 0, staying below $q(1) = 1\mathclose{\text{.}}$ The two one-sided limits are equal, because $q(-h) = 2^{-h}q(h)$ and $2^{-h} \to 1\mathclose{\text{.}}$ So $m(2)$ exists, and it lies between $\tfrac12$ and 1; in particular it is positive. The step left out here is the proof that $2^x$ is convex, which takes more work with real exponents.
 
 \textbf{Another road: start from the logarithm.} Module 10 makes possible a route that takes nothing about powers on trust; it rests instead on a theorem that Module 9 uses without proof, that a continuous function has an integral. Define, for $x > 0\mathclose{\text{,}}$
 
 \[
-\ln x = \int_1^x \frac{dt}{t},
+\fitmath{\ln x = \int_1^x \frac{dt}{t},}
 \]
 
 the area under the curve $y = 1/t$ from 1 to $x$ (counted as negative when $x < 1\mathclose{\text{).}}$ The Fundamental Theorem of Calculus gives $(\ln x)' = 1/x$ at once; the laws of logarithms follow from it, with a theorem of Module 8; $\ln$ increases and takes every real value, so it has an inverse function, $\exp\mathclose{\text{;}}$ $e$ is $\exp(1)\mathclose{\text{,}}$ the number for which the area from 1 to $e$ is exactly 1; and for $a > 0$ and every real $x$ one \emph{defines} $a^x = \exp(x\ln a)\mathclose{\text{,}}$ which also settles what irrational powers mean. Theorem 6.4 below then gives $\exp' = {\exp}\mathclose{\text{.}}$ The functions are the same as in this section; only the order of the proofs changes.
@@ -278,12 +278,12 @@ Up to $n = 10^8$ the values approach $e\mathclose{\text{,}}$ but then they go wr
 
 \section{Derivatives of inverse functions}\label{m06:inverse-functions}
 
-By Module 1, the graph of an inverse function $f^{-1}$ is the mirror image of the graph of $f$ in the line $y = x\mathclose{\text{.}}$ Reflection carries tangent lines to tangent lines, so it should also tell you the slopes of $f^{-1}\mathclose{\text{.}}$ Reflection in $y = x$ swaps the two coordinates, so it swaps rise and run: a line with slope $\dfrac{\text{rise}}{\text{run}} = m$ becomes a line with slope $\dfrac{\text{run}}{\text{rise}} = \dfrac1m$ (Figure 6.2). So if the graph of $f$ has slope $m$ at $(a, b)\mathclose{\text{,}}$ the graph of $f^{-1}$ should have slope $1/m$ at the mirror point $(b, a)\mathclose{\text{.}}$
+By Module 1, the graph of an inverse function $f^{-1}$ is the mirror image of the graph of $f$ in the line $y = x\mathclose{\text{.}}$ Reflection carries tangent lines to tangent lines, so it should also tell you the slopes of $f^{-1}\mathclose{\text{.}}$ Reflection in $y = x$ swaps the two coordinates, so it swaps rise and run: a line with slope $\dfrac{\text{rise}}{\text{run}} = m$ becomes a line with slope $\dfrac{\text{run}}{\text{rise}} = \dfrac1m$ (Figure 6.2). So if the graph of $f$ has slope $m$ at $(a,\allowbreak b)\mathclose{\text{,}}$ the graph of $f^{-1}$ should have slope $1/m$ at the mirror point $(b,\allowbreak a)\mathclose{\text{.}}$
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-06-2.pdf}
-\captionof{figure}{$y = e^x$ and its inverse $y = \ln x$ are mirror images in the line $y = x$ (dashed). The tangent line to $e^x$ at $\big(\tfrac12, e^{1/2}\big)$ has slope $e^{1/2} \approx 1.65\mathclose{\text{:}}$ run 1, rise 1.65. Its mirror image is the tangent line to $\ln x$ at $\big(e^{1/2}, \tfrac12\big)\mathclose{\text{,}}$ with run 1.65 and rise 1: slope $1/e^{1/2} \approx 0.61\mathclose{\text{.}}$}\label{m06:fig-06-2}
+\captionof{figure}{$y = e^x$ and its inverse $y = \ln x$ are mirror images in the line $y = x$ (dashed). The tangent line to $e^x$ at $\big(\tfrac12,\allowbreak e^{1/2}\big)$ has slope $e^{1/2} \approx 1.65\mathclose{\text{:}}$ run 1, rise 1.65. Its mirror image is the tangent line to $\ln x$ at $\big(e^{1/2},\allowbreak \tfrac12\big)\mathclose{\text{,}}$ with run 1.65 and rise 1: slope $1/e^{1/2} \approx 0.61\mathclose{\text{.}}$}\label{m06:fig-06-2}
 \end{figurebox}
 
 To turn the picture into a theorem you need one fact about continuity, which this series uses without proof.
@@ -296,7 +296,7 @@ To turn the picture into a theorem you need one fact about continuity, which thi
 Let $f$ be continuous and one-to-one on an open interval $I\mathclose{\text{,}}$ and let $a$ be a point of $I$ where $f$ is differentiable with $f'(a) \ne 0\mathclose{\text{.}}$ Then $f^{-1}$ is differentiable at $b = f(a)\mathclose{\text{,}}$ and
 
 \[
-(f^{-1})'(b) = \frac{1}{f'(a)} = \frac{1}{f'\big(f^{-1}(b)\big)}.
+\fitmath{(f^{-1})'(b) = \frac{1}{f'(a)} = \frac{1}{f'\big(f^{-1}(b)\big)}.}
 \]
 \end{theorembox}
 
@@ -304,7 +304,7 @@ Let $f$ be continuous and one-to-one on an open interval $I\mathclose{\text{,}}$
 Let $J$ be the interval of values of $f\mathclose{\text{,}}$ as in the fact above. For $y \ne b$ in $J\mathclose{\text{,}}$ let $x = f^{-1}(y)\mathclose{\text{.}}$ Then $f(x) = y\mathclose{\text{,}}$ and $x \ne a\mathclose{\text{,}}$ because $f^{-1}$ is one-to-one. So
 
 \[
-\begin{aligned} \frac{f^{-1}(y) - f^{-1}(b)}{y - b} &= \frac{x - a}{f(x) - f(a)} \\ &= \frac{1}{\dfrac{f(x) - f(a)}{x - a}}. \end{aligned}
+\fitmath{\begin{aligned} \frac{f^{-1}(y) - f^{-1}(b)}{y - b} &= \frac{x - a}{f(x) - f(a)} \\ &= \frac{1}{\dfrac{f(x) - f(a)}{x - a}}. \end{aligned}}
 \]
 
 As $y \to b\mathclose{\text{,}}$ $x = f^{-1}(y)$ approaches $f^{-1}(b) = a\mathclose{\text{,}}$ because $f^{-1}$ is continuous, and $x \ne a\mathclose{\text{.}}$ So the difference quotient in the denominator approaches $f'(a)\mathclose{\text{,}}$ which is not 0, and by the limit law for quotients the whole expression approaches $1/f'(a)\mathclose{\text{.}}$
@@ -317,15 +317,15 @@ To remember the formula, suppose that $f^{-1}$ is differentiable, and differenti
 \end{tipbox}
 
 \begin{examplebox}{Example 6.2\enspace\textperiodcentered\enspace An inverse without a formula}
-In Module 1’s \hyperref[m01:ex-1-10]{Exercise 1.10} you showed that $f(x) = x^3 + x$ is strictly increasing on $\R\mathclose{\text{,}}$ so it has an inverse, although solving $x^3 + x = y$ for $x$ is hard. Find $(f^{-1})'(2)$ and $(f^{-1})'(10)\mathclose{\text{,}}$ and the tangent line to the graph of $f^{-1}$ at $(2, 1)\mathclose{\text{.}}$
+In Module 1’s \hyperref[m01:ex-1-10]{Exercise 1.10} you showed that $f(x) = x^3 + x$ is strictly increasing on $\R\mathclose{\text{,}}$ so it has an inverse, although solving $x^3 + x = y$ for $x$ is hard. Find $(f^{-1})'(2)$ and $(f^{-1})'(10)\mathclose{\text{,}}$ and the tangent line to the graph of $f^{-1}$ at $(2,\allowbreak 1)\mathclose{\text{.}}$
 
 $f$ is a polynomial, so it is differentiable, hence continuous, on $\R\mathclose{\text{,}}$ with $f'(x) = 3x^2 + 1 \ge 1\mathclose{\text{:}}$ never 0. To use Theorem 6.4 at $b = 2\mathclose{\text{,}}$ you need $a = f^{-1}(2)\mathclose{\text{,}}$ the solution of $x^3 + x = 2\mathclose{\text{.}}$ Try small whole numbers: $x = 1$ works. So
 
 \[
-(f^{-1})'(2) = \frac{1}{f'(1)} = \frac{1}{3 + 1} = \frac14.
+\fitmath{(f^{-1})'(2) = \frac{1}{f'(1)} = \frac{1}{3 + 1} = \frac14.}
 \]
 
-In the same way $f(2) = 8 + 2 = 10\mathclose{\text{,}}$ so $(f^{-1})'(10) = \dfrac{1}{f'(2)} = \dfrac{1}{13}\mathclose{\text{.}}$ The tangent line to the graph of $f^{-1}$ at $(2, 1)$ has slope $\tfrac14\mathclose{\text{:}}$ it is $y = 1 + \tfrac14(x - 2)\mathclose{\text{,}}$ that is, $y = \tfrac14 x + \tfrac12\mathclose{\text{.}}$
+In the same way $f(2) = 8 + 2 = 10\mathclose{\text{,}}$ so $(f^{-1})'(10) = \dfrac{1}{f'(2)} = \dfrac{1}{13}\mathclose{\text{.}}$ The tangent line to the graph of $f^{-1}$ at $(2,\allowbreak 1)$ has slope $\tfrac14\mathclose{\text{:}}$ it is $y = 1 + \tfrac14(x - 2)\mathclose{\text{,}}$ that is, $y = \tfrac14 x + \tfrac12\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -340,21 +340,21 @@ The slope of $f^{-1}$ at $b$ is the reciprocal of the slope of $f$ at the \emph{
 For every $x > 0\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}\ln x = \frac1x,
+\fitmath{\frac{d}{dx}\ln x = \frac1x,}
 \]
 
 and for every $x \ne 0\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}\ln\abs{x} = \frac1x.
+\fitmath{\frac{d}{dx}\ln\abs{x} = \frac1x.}
 \]
 \end{theorembox}
 
 \begin{proof}
-Apply Theorem 6.4 to $f(x) = e^x$ on the open interval $I = \R\mathclose{\text{.}}$ It is differentiable, hence continuous, and one-to-one (Module 1); its derivative $e^x$ is never 0; its values form $J = (0, \infty)\mathclose{\text{;}}$ and its inverse is $\ln\mathclose{\text{.}}$ For $b > 0$ let $a = \ln b\mathclose{\text{.}}$ Then
+Apply Theorem 6.4 to $f(x) = e^x$ on the open interval $I = \R\mathclose{\text{.}}$ It is differentiable, hence continuous, and one-to-one (Module 1); its derivative $e^x$ is never 0; its values form $J = (0,\allowbreak \infty)\mathclose{\text{;}}$ and its inverse is $\ln\mathclose{\text{.}}$ For $b > 0$ let $a = \ln b\mathclose{\text{.}}$ Then
 
 \[
-(\ln)'(b) = \frac{1}{f'(a)} = \frac{1}{e^{\ln b}} = \frac1b.
+\fitmath{(\ln)'(b) = \frac{1}{f'(a)} = \frac{1}{e^{\ln b}} = \frac1b.}
 \]
 
 For $x > 0\mathclose{\text{,}}$ $\ln\abs{x} = \ln x\mathclose{\text{,}}$ with derivative $\tfrac1x\mathclose{\text{.}}$ For $x < 0\mathclose{\text{,}}$ $\ln\abs{x} = \ln(-x)\mathclose{\text{,}}$ and by the chain rule its derivative is $\dfrac{1}{-x}\cdot(-1) = \dfrac1x\mathclose{\text{.}}$
@@ -363,7 +363,7 @@ For $x > 0\mathclose{\text{,}}$ $\ln\abs{x} = \ln x\mathclose{\text{,}}$ with de
 The graph of $\ln x$ (Figure 6.2) climbs steeply near 0, where $1/x$ is large, and flattens out as $x$ grows; but its slope $1/x$ stays positive, so $\ln x$ keeps increasing, more and more slowly. At $x = 1$ its slope is 1, the mirror image of the slope 1 of $e^x$ at 0. With the chain rule, for a differentiable function $u$ of $x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{d}{dx}\ln u &= \frac{u'}{u} \quad \text{where } u > 0, \\ \frac{d}{dx}\ln\abs{u} &= \frac{u'}{u} \quad \text{where } u \ne 0. \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\ln u &= \frac{u'}{u} \quad \text{where } u > 0, \\ \frac{d}{dx}\ln\abs{u} &= \frac{u'}{u} \quad \text{where } u \ne 0. \end{aligned}}
 \]
 
 \begin{examplebox}{Example 6.3\enspace\textperiodcentered\enspace Derivatives with logarithms}
@@ -376,13 +376,13 @@ Differentiate (a) $\ln(x^2 + 1)\mathclose{\text{,}}$ (b) $\ln{\abs{\cos x}}\math
 \textbf{(c)} Use the laws of logarithms first: they turn the quotient and the powers into a sum. For $x > 0\mathclose{\text{,}}$
 
 \[
-\ln\frac{x^3}{\sqrt{x^2 + 1}} = 3\ln x - \tfrac12\ln(x^2 + 1),
+\fitmath{\ln\frac{x^3}{\sqrt{x^2 + 1}} = 3\ln x - \tfrac12\ln(x^2 + 1),}
 \]
 
 so the derivative is
 
 \[
-\frac3x - \frac12\cdot\frac{2x}{x^2 + 1} = \frac3x - \frac{x}{x^2 + 1}.
+\fitmath{\frac3x - \frac12\cdot\frac{2x}{x^2 + 1} = \frac3x - \frac{x}{x^2 + 1}.}
 \]
 \end{examplebox}
 
@@ -395,7 +395,7 @@ The derivative of $\ln u$ is $\dfrac{u'}{u}\mathclose{\text{,}}$ not $\dfrac1u\m
 For a base $a > 0$ with $a \ne 1\mathclose{\text{,}}$ $\log_a x = \dfrac{\ln x}{\ln a}$ (Module 1), and $\ln a$ is a constant, so for $x > 0$
 
 \[
-\frac{d}{dx}\log_a x = \frac{1}{x\ln a}.
+\fitmath{\frac{d}{dx}\log_a x = \frac{1}{x\ln a}.}
 \]
 
 For example $\dfrac{d}{dx}\log_{10} x = \dfrac{1}{x\ln 10} \approx \dfrac{0.4343}{x}$ and $\dfrac{d}{dx}\log_2 x = \dfrac{1}{x\ln 2} \approx \dfrac{1.4427}{x}\mathclose{\text{.}}$ Only the natural logarithm has the factor 1. That is why calculus uses $\ln\mathclose{\text{,}}$ as it uses $e^x\mathclose{\text{:}}$ the formulas $\dfrac{d}{dx}a^x = a^x\ln a$ and $\dfrac{d}{dx}\log_a x = \dfrac{1}{x\ln a}$ both lose their factor $\ln a$ exactly when $a = e\mathclose{\text{.}}$
@@ -405,20 +405,20 @@ For example $\dfrac{d}{dx}\log_{10} x = \dfrac{1}{x\ln 10} \approx \dfrac{0.4343
 Now the compound interest table can be explained. The derivative of $\ln$ at 1 is $\tfrac11 = 1\mathclose{\text{,}}$ and $\ln 1 = 0\mathclose{\text{,}}$ so
 
 \[
-\lim_{h\to0}\frac{\ln(1 + h)}{h} = \lim_{h\to0}\frac{\ln(1 + h) - \ln 1}{h} = 1.
+\fitmath{\lim_{h\to0}\frac{\ln(1 + h)}{h} = \lim_{h\to0}\frac{\ln(1 + h) - \ln 1}{h} = 1.}
 \]
 
 \begin{theorembox}{Theorem 6.6\enspace\textperiodcentered\enspace $e$ as a limit}
 For every real number $x\mathclose{\text{,}}$
 
 \[
-\lim_{n\to\infty}\Big(1 + \frac{x}{n}\Big)^n = e^x,
+\fitmath{\lim_{n\to\infty}\Big(1 + \frac{x}{n}\Big)^n = e^x,}
 \]
 
 and in particular
 
 \[
-\lim_{n\to\infty}\Big(1 + \frac1n\Big)^n = e.
+\fitmath{\lim_{n\to\infty}\Big(1 + \frac1n\Big)^n = e.}
 \]
 \end{theorembox}
 
@@ -426,13 +426,13 @@ and in particular
 For $x = 0$ both sides are 1. Let $x \ne 0\mathclose{\text{,}}$ and take $n > {\abs{x}}\mathclose{\text{,}}$ so that $1 + x/n > 0\mathclose{\text{.}}$ Every positive number $p$ is $e^{\ln p}\mathclose{\text{,}}$ so $p^n = e^{n\ln p}\mathclose{\text{,}}$ and
 
 \[
-\Big(1 + \frac{x}{n}\Big)^n = e^{\,n\ln(1 + x/n)}.
+\fitmath{\Big(1 + \frac{x}{n}\Big)^n = e^{\,n\ln(1 + x/n)}.}
 \]
 
 Write $h = x/n\mathclose{\text{,}}$ so that $n = x/h\mathclose{\text{.}}$ Then
 
 \[
-n\ln\Big(1 + \frac{x}{n}\Big) = x\cdot\frac{\ln(1 + h)}{h}.
+\fitmath{n\ln\Big(1 + \frac{x}{n}\Big) = x\cdot\frac{\ln(1 + h)}{h}.}
 \]
 
 As $n \to \infty\mathclose{\text{,}}$ $h \to 0$ with $h \ne 0\mathclose{\text{,}}$ so this approaches $x \cdot 1 = x\mathclose{\text{.}}$ Finally, $e^u$ is continuous (it is differentiable, and Module 4 showed that differentiable functions are continuous), so $e^{\,n\ln(1 + x/n)}$ approaches $e^x\mathclose{\text{.}}$
@@ -463,38 +463,38 @@ $365$ & $1051.27$ \\
 By Theorem 6.6 with $x = 0.05\mathclose{\text{,}}$ continuous compounding gives $1000e^{0.05} \approx 1051.27$ pounds after a year: the same as daily compounding, to the penny. After $t$ years with interest added $n$ times a year, the balance is
 
 \[
-\begin{aligned} &1000\Big(1 + \frac{0.05}{n}\Big)^{nt} \\ &\quad= 1000\Big[\Big(1 + \frac{0.05}{n}\Big)^n\Big]^t, \end{aligned}
+\fitmath{\begin{aligned} &1000\Big(1 + \frac{0.05}{n}\Big)^{nt} \\ &\quad= 1000\Big[\Big(1 + \frac{0.05}{n}\Big)^n\Big]^t, \end{aligned}}
 \]
 
 which approaches $1000\big(e^{0.05}\big)^t = 1000e^{0.05t}$ as $n \to \infty\mathclose{\text{.}}$ It doubles when $e^{0.05t} = 2\mathclose{\text{,}}$ that is, when $0.05t = \ln 2\mathclose{\text{:}}$
 
 \[
-t = \frac{\ln 2}{0.05} \approx 13.86 \text{ years}.
+\fitmath{t = \frac{\ln 2}{0.05} \approx 13.86 \text{ years}.}
 \]
 \end{examplebox}
 
 \section{Implicit differentiation}\label{m06:implicit}
 
-The circle $x^2 + y^2 = 25\mathclose{\text{,}}$ of radius 5 centred at the origin, is not the graph of a function: it fails the vertical line test of Module 1. But near the point $(3, 4)$ it is one: the upper half of the circle is the graph of $y = \sqrt{25 - x^2}\mathclose{\text{,}}$ and the chain rule gives its slope,
+The circle $x^2 + y^2 = 25\mathclose{\text{,}}$ of radius 5 centred at the origin, is not the graph of a function: it fails the vertical line test of Module 1. But near the point $(3,\allowbreak 4)$ it is one: the upper half of the circle is the graph of $y = \sqrt{25 - x^2}\mathclose{\text{,}}$ and the chain rule gives its slope,
 
 \[
-\frac{dy}{dx} = \frac{-2x}{2\sqrt{25 - x^2}} = -\frac{x}{\sqrt{25 - x^2}},
+\fitmath{\frac{dy}{dx} = \frac{-2x}{2\sqrt{25 - x^2}} = -\frac{x}{\sqrt{25 - x^2}},}
 \]
 
 which at $x = 3$ is $-\tfrac{3}{\sqrt{16}} = -\tfrac34\mathclose{\text{.}}$
 
-You can find this slope without solving for $y\mathclose{\text{.}}$ Near $(3, 4)\mathclose{\text{,}}$ think of $y$ as a function of $x\mathclose{\text{,}}$ $y = y(x)\mathclose{\text{,}}$ whose graph is that part of the circle. Then $x^2 + y(x)^2 = 25$ for every $x$ near 3: the two sides are the same function of $x\mathclose{\text{,}}$ so they have the same derivative. Differentiate both sides with respect to $x\mathclose{\text{,}}$ with the chain rule on $y^2\mathclose{\text{:}}$
+You can find this slope without solving for $y\mathclose{\text{.}}$ Near $(3,\allowbreak 4)\mathclose{\text{,}}$ think of $y$ as a function of $x\mathclose{\text{,}}$ $y = y(x)\mathclose{\text{,}}$ whose graph is that part of the circle. Then $x^2 + y(x)^2 = 25$ for every $x$ near 3: the two sides are the same function of $x\mathclose{\text{,}}$ so they have the same derivative. Differentiate both sides with respect to $x\mathclose{\text{,}}$ with the chain rule on $y^2\mathclose{\text{:}}$
 
 \[
-2x + 2y\,\frac{dy}{dx} = 0, \quad\text{so}\quad \frac{dy}{dx} = -\frac{x}{y} \quad (y \ne 0).
+\fitmath{2x + 2y\,\frac{dy}{dx} = 0, \quad\text{so}\quad \frac{dy}{dx} = -\frac{x}{y} \quad (y \ne 0).}
 \]
 
-At $(3, 4)$ this gives $-\tfrac34$ again. The same formula works at every point of the circle with $y \ne 0\mathclose{\text{:}}$ at $(3, -4)\mathclose{\text{,}}$ on the lower half, the slope is $+\tfrac34\mathclose{\text{.}}$ This is \textbf{implicit differentiation}: the equation defines $y$ as a function of $x$ only \emph{implicitly}, and you differentiate the equation as it stands. The answer has a geometric meaning (Figure 6.3, left): the radius from the origin to $(x, y)$ has slope $y/x$ (when $x \ne 0\mathclose{\text{),}}$ and the product of the two slopes is $(y/x)(-x/y) = -1\mathclose{\text{,}}$ so the tangent line is perpendicular to the radius, as school geometry says it must be.
+At $(3,\allowbreak 4)$ this gives $-\tfrac34$ again. The same formula works at every point of the circle with $y \ne 0\mathclose{\text{:}}$ at $(3,\allowbreak -4)\mathclose{\text{,}}$ on the lower half, the slope is $+\tfrac34\mathclose{\text{.}}$ This is \textbf{implicit differentiation}: the equation defines $y$ as a function of $x$ only \emph{implicitly}, and you differentiate the equation as it stands. The answer has a geometric meaning (Figure 6.3, left): the radius from the origin to $(x,\allowbreak y)$ has slope $y/x$ (when $x \ne 0\mathclose{\text{),}}$ and the product of the two slopes is $(y/x)(-x/y) = -1\mathclose{\text{,}}$ so the tangent line is perpendicular to the radius, as school geometry says it must be.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-06-3.pdf}
-\captionof{figure}{Left: the circle $x^2 + y^2 = 25$ and its tangent line at $(3, 4)\mathclose{\text{,}}$ perpendicular to the radius. Right: the folium of Descartes, $x^3 + y^3 = 6xy\mathclose{\text{,}}$ with its tangent line at $(3, 3)\mathclose{\text{,}}$ of slope $-1\mathclose{\text{,}}$ and the horizontal tangent line at the top of the loop, $\big(2^{4/3}, 2^{5/3}\big) \approx (2.52, 3.17)\mathclose{\text{.}}$ At the origin the curve crosses itself, and has no single tangent line. Its two arms approach the dashed line $x + y = -2\mathclose{\text{.}}$}\label{m06:fig-06-3}
+\captionof{figure}{Left: the circle $x^2 + y^2 = 25$ and its tangent line at $(3,\allowbreak 4)\mathclose{\text{,}}$ perpendicular to the radius. Right: the folium of Descartes, $x^3 + y^3 = 6xy\mathclose{\text{,}}$ with its tangent line at $(3,\allowbreak 3)\mathclose{\text{,}}$ of slope $-1\mathclose{\text{,}}$ and the horizontal tangent line at the top of the loop, $\big(2^{4/3},\allowbreak 2^{5/3}\big) \approx (2.52,\allowbreak 3.17)\mathclose{\text{.}}$ At the origin the curve crosses itself, and has no single tangent line. Its two arms approach the dashed line $x + y = -2\mathclose{\text{.}}$}\label{m06:fig-06-3}
 \end{figurebox}
 
 \begin{keyideabox}{Key idea}
@@ -507,32 +507,32 @@ At $(3, 4)$ this gives $-\tfrac34$ again. The same formula works at every point 
 \end{enumerate}
 \end{keyideabox}
 
-The method assumes that near the point the equation does define $y$ as a differentiable function of $x\mathclose{\text{.}}$ A theorem of several-variable calculus, the implicit function theorem, guarantees this at a point of the curve where the coefficient of $dy/dx$ in step 3 is not 0, provided that the equation is built from functions with continuous derivatives near the point, as the equations of this module are near the points where they are used. This series uses the theorem without proof; Module 17 states it precisely. Where the coefficient is 0, look more closely: the circle has vertical tangent lines at $(\pm5, 0)\mathclose{\text{,}}$ where $y = 0\mathclose{\text{.}}$
+The method assumes that near the point the equation does define $y$ as a differentiable function of $x\mathclose{\text{.}}$ A theorem of several-variable calculus, the implicit function theorem, guarantees this at a point of the curve where the coefficient of $dy/dx$ in step 3 is not 0, provided that the equation is built from functions with continuous derivatives near the point, as the equations of this module are near the points where they are used. This series uses the theorem without proof; Module 17 states it precisely. Where the coefficient is 0, look more closely: the circle has vertical tangent lines at $(\pm5,\allowbreak 0)\mathclose{\text{,}}$ where $y = 0\mathclose{\text{.}}$
 
 \begin{examplebox}{Example 6.5\enspace\textperiodcentered\enspace The folium of Descartes}
-The curve $x^3 + y^3 = 6xy$ (Figure 6.3, right) is called the folium (Latin for “leaf”) of Descartes. Show that $(3, 3)$ lies on it, find the tangent line there, and find the points where the tangent line is horizontal.
+The curve $x^3 + y^3 = 6xy$ (Figure 6.3, right) is called the folium (Latin for “leaf”) of Descartes. Show that $(3,\allowbreak 3)$ lies on it, find the tangent line there, and find the points where the tangent line is horizontal.
 
-At $(3, 3)\mathclose{\text{,}}$ $x^3 + y^3 = 27 + 27 = 54$ and $6xy = 6 \cdot 3 \cdot 3 = 54\mathclose{\text{,}}$ so the point is on the curve. Differentiate both sides, with the chain rule on $y^3$ and the product rule on $6xy\mathclose{\text{:}}$
+At $(3,\allowbreak 3)\mathclose{\text{,}}$ $x^3 + y^3 = 27 + 27 = 54$ and $6xy = 6 \cdot 3 \cdot 3 = 54\mathclose{\text{,}}$ so the point is on the curve. Differentiate both sides, with the chain rule on $y^3$ and the product rule on $6xy\mathclose{\text{:}}$
 
 \[
-3x^2 + 3y^2\,y' = 6y + 6x\,y'.
+\fitmath{3x^2 + 3y^2\,y' = 6y + 6x\,y'.}
 \]
 
 Collect the terms with $y'$ on the left and factor, then divide by $3y^2 - 6x = 3\big(y^2 - 2x\big)$ where it is not 0:
 
 \[
-\begin{aligned} \big(3y^2 - 6x\big)\,y' &= 6y - 3x^2, \\ y' &= \frac{2y - x^2}{y^2 - 2x} \quad \big(y^2 \ne 2x\big). \end{aligned}
+\fitmath{\begin{aligned} \big(3y^2 - 6x\big)\,y' &= 6y - 3x^2, \\ y' &= \frac{2y - x^2}{y^2 - 2x} \quad \big(y^2 \ne 2x\big). \end{aligned}}
 \]
 
-At $(3, 3)\mathclose{\text{,}}$ $y' = \dfrac{6 - 9}{9 - 6} = -1\mathclose{\text{,}}$ and the tangent line is $y - 3 = -(x - 3)\mathclose{\text{,}}$ that is, $y = 6 - x\mathclose{\text{.}}$
+At $(3,\allowbreak 3)\mathclose{\text{,}}$ $y' = \dfrac{6 - 9}{9 - 6} = -1\mathclose{\text{,}}$ and the tangent line is $y - 3 = -(x - 3)\mathclose{\text{,}}$ that is, $y = 6 - x\mathclose{\text{.}}$
 
 The tangent line is horizontal where $y' = 0\mathclose{\text{:}}$ where the numerator $2y - x^2$ is 0 and the denominator is not. Substitute $y = x^2/2$ into the equation of the curve, subtract $x^3$ from both sides, and multiply by 8:
 
 \[
-\begin{aligned} x^3 + \frac{x^6}{8} &= 6x\cdot\frac{x^2}{2} = 3x^3, \\ x^6 &= 16x^3, \\ x^3\big(x^3 - 16\big) &= 0. \end{aligned}
+\fitmath{\begin{aligned} x^3 + \frac{x^6}{8} &= 6x\cdot\frac{x^2}{2} = 3x^3, \\ x^6 &= 16x^3, \\ x^3\big(x^3 - 16\big) &= 0. \end{aligned}}
 \]
 
-The root $x = 0$ gives the origin, where the denominator $y^2 - 2x$ is 0 too, so the formula says nothing there: the curve crosses itself. The other root, $x^3 = 16\mathclose{\text{,}}$ gives $x = 16^{1/3} = 2^{4/3} \approx 2.520$ and $y = \tfrac12 x^2 = \tfrac12 \cdot 2^{8/3} = 2^{5/3} \approx 3.175\mathclose{\text{.}}$ There the denominator is $2^{10/3} - 2 \cdot 2^{4/3} = 2^{10/3} - 2^{7/3} = 2^{7/3}\mathclose{\text{,}}$ which is not 0. So the tangent line is horizontal at exactly one point, $\big(2^{4/3}, 2^{5/3}\big)\mathclose{\text{,}}$ the top of the loop. Swapping $x$ and $y$ leaves the equation unchanged, so the mirror point $\big(2^{5/3}, 2^{4/3}\big)$ has a vertical tangent line.
+The root $x = 0$ gives the origin, where the denominator $y^2 - 2x$ is 0 too, so the formula says nothing there: the curve crosses itself. The other root, $x^3 = 16\mathclose{\text{,}}$ gives $x = 16^{1/3} = 2^{4/3} \approx 2.520$ and $y = \tfrac12 x^2 = \tfrac12 \cdot 2^{8/3} = 2^{5/3} \approx 3.175\mathclose{\text{.}}$ There the denominator is $2^{10/3} - 2 \cdot 2^{4/3} = 2^{10/3} - 2^{7/3} = 2^{7/3}\mathclose{\text{,}}$ which is not 0. So the tangent line is horizontal at exactly one point, $\big(2^{4/3},\allowbreak 2^{5/3}\big)\mathclose{\text{,}}$ the top of the loop. Swapping $x$ and $y$ leaves the equation unchanged, so the mirror point $\big(2^{5/3},\allowbreak 2^{4/3}\big)$ has a vertical tangent line.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -541,24 +541,24 @@ When you differentiate an equation implicitly, $y$ is a function of $x\mathclose
 
 \section{Inverse trigonometric functions}\label{m06:inverse-trig}
 
-To solve $\sin\theta = \tfrac12$ for an angle you need an inverse of the sine. But the sine is not one-to-one: $\sin\theta = \tfrac12$ for $\theta = \pi/6\mathclose{\text{,}}$ $5\pi/6\mathclose{\text{,}}$ $13\pi/6$ and infinitely many other angles. As with $x^2$ in Module 1, restrict the domain to an interval on which the function is one-to-one and takes each of its values once. For the sine the standard choice is $[-\pi/2, \pi/2]\mathclose{\text{,}}$ where it increases from $-1$ to 1; for the cosine, $[0, \pi]\mathclose{\text{,}}$ where it decreases from 1 to $-1\mathclose{\text{;}}$ and for the tangent, $(-\pi/2, \pi/2)\mathclose{\text{,}}$ where it increases through every real value (Figure 6.4).
+To solve $\sin\theta = \tfrac12$ for an angle you need an inverse of the sine. But the sine is not one-to-one: $\sin\theta = \tfrac12$ for $\theta = \pi/6\mathclose{\text{,}}$ $5\pi/6\mathclose{\text{,}}$ $13\pi/6$ and infinitely many other angles. As with $x^2$ in Module 1, restrict the domain to an interval on which the function is one-to-one and takes each of its values once. For the sine the standard choice is $[-\pi/2,\allowbreak \pi/2]\mathclose{\text{,}}$ where it increases from $-1$ to 1; for the cosine, $[0,\allowbreak \pi]\mathclose{\text{,}}$ where it decreases from 1 to $-1\mathclose{\text{;}}$ and for the tangent, $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{,}}$ where it increases through every real value (Figure 6.4).
 
 \begin{definitionbox}{Definition 6.2\enspace\textperiodcentered\enspace Inverse trigonometric functions}
 \begin{itemize}
-\item For $-1 \le x \le 1\mathclose{\text{,}}$ $\arcsin x$ is the number $y$ in $[-\pi/2, \pi/2]$ with $\sin y = x\mathclose{\text{.}}$
-\item For $-1 \le x \le 1\mathclose{\text{,}}$ $\arccos x$ is the number $y$ in $[0, \pi]$ with $\cos y = x\mathclose{\text{.}}$
-\item For every real $x\mathclose{\text{,}}$ $\arctan x$ is the number $y$ in $(-\pi/2, \pi/2)$ with $\tan y = x\mathclose{\text{.}}$
+\item For $-1 \le x \le 1\mathclose{\text{,}}$ $\arcsin x$ is the number $y$ in $[-\pi/2,\allowbreak \pi/2]$ with $\sin y = x\mathclose{\text{.}}$
+\item For $-1 \le x \le 1\mathclose{\text{,}}$ $\arccos x$ is the number $y$ in $[0,\allowbreak \pi]$ with $\cos y = x\mathclose{\text{.}}$
+\item For every real $x\mathclose{\text{,}}$ $\arctan x$ is the number $y$ in $(-\pi/2,\allowbreak \pi/2)$ with $\tan y = x\mathclose{\text{.}}$
 \end{itemize}
 
-They are read “arc sine of x”, “arc cosine of x” and “arc tangent of x”. Their domains are $[-1, 1]\mathclose{\text{,}}$ $[-1, 1]$ and $\R\mathclose{\text{,}}$ and their ranges $[-\pi/2, \pi/2]\mathclose{\text{,}}$ $[0, \pi]$ and $(-\pi/2, \pi/2)\mathclose{\text{.}}$
+They are read “arc sine of x”, “arc cosine of x” and “arc tangent of x”. Their domains are $[-1,\allowbreak 1]\mathclose{\text{,}}$ $[-1,\allowbreak 1]$ and $\R\mathclose{\text{,}}$ and their ranges $[-\pi/2,\allowbreak \pi/2]\mathclose{\text{,}}$ $[0,\allowbreak \pi]$ and $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{.}}$
 \end{definitionbox}
 
-The name says what $\arcsin x$ is: the arc, that is, the angle in radians, whose sine is $x\mathclose{\text{.}}$ Since $\arcsin$ undoes the restricted sine, $\sin(\arcsin x) = x$ for every $x$ in $[-1, 1]\mathclose{\text{;}}$ but $\arcsin(\sin\theta) = \theta$ only for $\theta$ in $[-\pi/2, \pi/2]$ (Example 6.6). The same holds for the other two, with their own intervals.
+The name says what $\arcsin x$ is: the arc, that is, the angle in radians, whose sine is $x\mathclose{\text{.}}$ Since $\arcsin$ undoes the restricted sine, $\sin(\arcsin x) = x$ for every $x$ in $[-1,\allowbreak 1]\mathclose{\text{;}}$ but $\arcsin(\sin\theta) = \theta$ only for $\theta$ in $[-\pi/2,\allowbreak \pi/2]$ (Example 6.6). The same holds for the other two, with their own intervals.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-06-4.pdf}
-\captionof{figure}{The inverse trigonometric functions. In each panel the part of the trigonometric function that is inverted (orange) and its inverse (blue) are mirror images in the line $y = x$ (dashed). Left: $\sin x$ on $[-\pi/2, \pi/2]$ and $\arcsin x\mathclose{\text{.}}$ Middle: $\cos x$ on $[0, \pi]$ and $\arccos x\mathclose{\text{.}}$ Right: $\tan x$ on $(-\pi/2, \pi/2)$ and $\arctan x\mathclose{\text{,}}$ whose graph has the horizontal asymptotes $y = \pm\pi/2\mathclose{\text{.}}$}\label{m06:fig-06-4}
+\captionof{figure}{The inverse trigonometric functions. In each panel the part of the trigonometric function that is inverted (orange) and its inverse (blue) are mirror images in the line $y = x$ (dashed). Left: $\sin x$ on $[-\pi/2,\allowbreak \pi/2]$ and $\arcsin x\mathclose{\text{.}}$ Middle: $\cos x$ on $[0,\allowbreak \pi]$ and $\arccos x\mathclose{\text{.}}$ Right: $\tan x$ on $(-\pi/2,\allowbreak \pi/2)$ and $\arctan x\mathclose{\text{,}}$ whose graph has the horizontal asymptotes $y = \pm\pi/2\mathclose{\text{.}}$}\label{m06:fig-06-4}
 \end{figurebox}
 
 \begin{pitfallbox}{Watch out}
@@ -568,36 +568,36 @@ Many books and calculators write $\sin^{-1}x$ for $\arcsin x$ (and $\cos^{-1}x\m
 \begin{examplebox}{Example 6.6\enspace\textperiodcentered\enspace Values of the inverse trigonometric functions}
 Find (a) $\arcsin\tfrac12\mathclose{\text{,}}$ (b) $\arccos\big(-\tfrac12\big)\mathclose{\text{,}}$ (c) $\arctan(-1)$ and (d) $\arcsin\big(\sin\tfrac{3\pi}{4}\big)\mathclose{\text{.}}$
 
-\textbf{(a)} The angle in $[-\pi/2, \pi/2]$ whose sine is $\tfrac12$ is $\pi/6$ (Module 1’s table): $\arcsin\tfrac12 = \tfrac{\pi}{6}\mathclose{\text{.}}$
+\textbf{(a)} The angle in $[-\pi/2,\allowbreak \pi/2]$ whose sine is $\tfrac12$ is $\pi/6$ (Module 1’s table): $\arcsin\tfrac12 = \tfrac{\pi}{6}\mathclose{\text{.}}$
 
-\textbf{(b)} $\cos\tfrac{\pi}{3} = \tfrac12$ and $\cos(\pi - \theta) = -\cos\theta\mathclose{\text{,}}$ so $\cos\tfrac{2\pi}{3} = -\tfrac12\mathclose{\text{;}}$ and $\tfrac{2\pi}{3}$ is in $[0, \pi]\mathclose{\text{.}}$ So $\arccos\big(-\tfrac12\big) = \tfrac{2\pi}{3}\mathclose{\text{.}}$
+\textbf{(b)} $\cos\tfrac{\pi}{3} = \tfrac12$ and $\cos(\pi - \theta) = -\cos\theta\mathclose{\text{,}}$ so $\cos\tfrac{2\pi}{3} = -\tfrac12\mathclose{\text{;}}$ and $\tfrac{2\pi}{3}$ is in $[0,\allowbreak \pi]\mathclose{\text{.}}$ So $\arccos\big(-\tfrac12\big) = \tfrac{2\pi}{3}\mathclose{\text{.}}$
 
-\textbf{(c)} $\tan\big(-\tfrac{\pi}{4}\big) = -\tan\tfrac{\pi}{4} = -1\mathclose{\text{,}}$ and $-\tfrac{\pi}{4}$ is in $(-\pi/2, \pi/2)\mathclose{\text{:}}$ $\arctan(-1) = -\tfrac{\pi}{4}\mathclose{\text{.}}$
+\textbf{(c)} $\tan\big(-\tfrac{\pi}{4}\big) = -\tan\tfrac{\pi}{4} = -1\mathclose{\text{,}}$ and $-\tfrac{\pi}{4}$ is in $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{:}}$ $\arctan(-1) = -\tfrac{\pi}{4}\mathclose{\text{.}}$
 
-\textbf{(d)} $\sin\tfrac{3\pi}{4} = \tfrac{\sqrt2}{2}\mathclose{\text{,}}$ so $\arcsin\big(\sin\tfrac{3\pi}{4}\big) = \arcsin\tfrac{\sqrt2}{2} = \tfrac{\pi}{4}\mathclose{\text{,}}$ not $\tfrac{3\pi}{4}\mathclose{\text{:}}$ $\arcsin$ always returns an angle in $[-\pi/2, \pi/2]\mathclose{\text{,}}$ and $\tfrac{3\pi}{4}$ is not one.
+\textbf{(d)} $\sin\tfrac{3\pi}{4} = \tfrac{\sqrt2}{2}\mathclose{\text{,}}$ so $\arcsin\big(\sin\tfrac{3\pi}{4}\big) = \arcsin\tfrac{\sqrt2}{2} = \tfrac{\pi}{4}\mathclose{\text{,}}$ not $\tfrac{3\pi}{4}\mathclose{\text{:}}$ $\arcsin$ always returns an angle in $[-\pi/2,\allowbreak \pi/2]\mathclose{\text{,}}$ and $\tfrac{3\pi}{4}$ is not one.
 \end{examplebox}
 
 \begin{theorembox}{Theorem 6.7\enspace\textperiodcentered\enspace Derivatives of the inverse trigonometric functions}
 \[
-\begin{aligned} \frac{d}{dx}\arcsin x &= \frac{1}{\sqrt{1 - x^2}}, \\ \frac{d}{dx}\arccos x &= -\frac{1}{\sqrt{1 - x^2}}, \\ \frac{d}{dx}\arctan x &= \frac{1}{1 + x^2}, \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\arcsin x &= \frac{1}{\sqrt{1 - x^2}}, \\ \frac{d}{dx}\arccos x &= -\frac{1}{\sqrt{1 - x^2}}, \\ \frac{d}{dx}\arctan x &= \frac{1}{1 + x^2}, \end{aligned}}
 \]
 
 the first two for $-1 < x < 1\mathclose{\text{,}}$ the third for every real $x\mathclose{\text{.}}$
 \end{theorembox}
 
 \begin{proof}
-The sine is differentiable, hence continuous, and one-to-one on the open interval $(-\pi/2, \pi/2)\mathclose{\text{,}}$ with derivative $\cos y > 0$ there, and its values there form $(-1, 1)\mathclose{\text{.}}$ By Theorem 6.4, $\arcsin$ is differentiable at every $x$ in $(-1, 1)\mathclose{\text{,}}$ and with $y = \arcsin x\mathclose{\text{,}}$
+The sine is differentiable, hence continuous, and one-to-one on the open interval $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{,}}$ with derivative $\cos y > 0$ there, and its values there form $(-1,\allowbreak 1)\mathclose{\text{.}}$ By Theorem 6.4, $\arcsin$ is differentiable at every $x$ in $(-1,\allowbreak 1)\mathclose{\text{,}}$ and with $y = \arcsin x\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}\arcsin x = \frac{1}{\cos y}.
+\fitmath{\frac{d}{dx}\arcsin x = \frac{1}{\cos y}.}
 \]
 
-To write this in terms of $x\mathclose{\text{:}}$ $\cos^2 y = 1 - \sin^2 y = 1 - x^2\mathclose{\text{,}}$ and $\cos y > 0$ because $y$ is in $(-\pi/2, \pi/2)\mathclose{\text{,}}$ so $\cos y$ is the positive square root, $\sqrt{1 - x^2}\mathclose{\text{.}}$
+To write this in terms of $x\mathclose{\text{:}}$ $\cos^2 y = 1 - \sin^2 y = 1 - x^2\mathclose{\text{,}}$ and $\cos y > 0$ because $y$ is in $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{,}}$ so $\cos y$ is the positive square root, $\sqrt{1 - x^2}\mathclose{\text{.}}$
 
-For $\arccos\mathclose{\text{,}}$ use the cosine on $(0, \pi)\mathclose{\text{,}}$ with derivative $-\sin y < 0\mathclose{\text{;}}$ there $\sin y > 0\mathclose{\text{,}}$ so $\sin y = \sqrt{1 - \cos^2 y} = \sqrt{1 - x^2}$ and $(\arccos x)' = -1/\sqrt{1 - x^2}\mathclose{\text{.}}$ For $\arctan\mathclose{\text{,}}$ use the tangent on $(-\pi/2, \pi/2)\mathclose{\text{,}}$ with derivative $\sec^2 y$ (Module 5). Dividing $\cos^2 y + \sin^2 y = 1$ by $\cos^2 y$ gives $\sec^2 y = 1 + \tan^2 y = 1 + x^2\mathclose{\text{,}}$ so $(\arctan x)' = 1/(1 + x^2)\mathclose{\text{.}}$
+For $\arccos\mathclose{\text{,}}$ use the cosine on $(0,\allowbreak \pi)\mathclose{\text{,}}$ with derivative $-\sin y < 0\mathclose{\text{;}}$ there $\sin y > 0\mathclose{\text{,}}$ so $\sin y = \sqrt{1 - \cos^2 y} = \sqrt{1 - x^2}$ and $(\arccos x)' = -1/\sqrt{1 - x^2}\mathclose{\text{.}}$ For $\arctan\mathclose{\text{,}}$ use the tangent on $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{,}}$ with derivative $\sec^2 y$ (Module 5). Dividing $\cos^2 y + \sin^2 y = 1$ by $\cos^2 y$ gives $\sec^2 y = 1 + \tan^2 y = 1 + x^2\mathclose{\text{,}}$ so $(\arctan x)' = 1/(1 + x^2)\mathclose{\text{.}}$
 \end{proof}
 
-At $x = \pm1$ Theorem 6.4 does not apply: the derivative of the sine at $\pm\pi/2\mathclose{\text{,}}$ $\cos(\pm\pi/2)\mathclose{\text{,}}$ is 0, and so is the derivative of the cosine at 0 and at $\pi\mathclose{\text{.}}$ The graphs of $\arcsin$ and $\arccos$ have vertical tangent lines there (Figure 6.4), and $1/\sqrt{1 - x^2}$ grows without bound as $x$ approaches $\pm1\mathclose{\text{.}}$ The derivatives of $\arcsin$ and $\arccos$ add up to 0 because $\arcsin x + \arccos x = \pi/2$ for every $x$ in $[-1, 1]\mathclose{\text{:}}$ if $y = \arcsin x\mathclose{\text{,}}$ then $\pi/2 - y$ lies in $[0, \pi]$ and $\cos(\pi/2 - y) = \sin y = x$ by the addition formula, so $\arccos x = \pi/2 - y\mathclose{\text{.}}$
+At $x = \pm1$ Theorem 6.4 does not apply: the derivative of the sine at $\pm\pi/2\mathclose{\text{,}}$ $\cos(\pm\pi/2)\mathclose{\text{,}}$ is 0, and so is the derivative of the cosine at 0 and at $\pi\mathclose{\text{.}}$ The graphs of $\arcsin$ and $\arccos$ have vertical tangent lines there (Figure 6.4), and $1/\sqrt{1 - x^2}$ grows without bound as $x$ approaches $\pm1\mathclose{\text{.}}$ The derivatives of $\arcsin$ and $\arccos$ add up to 0 because $\arcsin x + \arccos x = \pi/2$ for every $x$ in $[-1,\allowbreak 1]\mathclose{\text{:}}$ if $y = \arcsin x\mathclose{\text{,}}$ then $\pi/2 - y$ lies in $[0,\allowbreak \pi]$ and $\cos(\pi/2 - y) = \sin y = x$ by the addition formula, so $\arccos x = \pi/2 - y\mathclose{\text{.}}$
 
 \begin{examplebox}{Example 6.7\enspace\textperiodcentered\enspace The angle of a rising balloon}
 A balloon rises vertically from a point on level ground 100 metres from you. When it is $h$ metres up, you see it at the angle of elevation $\theta = \arctan\dfrac{h}{100}$ radians. How fast does $\theta$ change with $h\mathclose{\text{,}}$ at $h = 0$ and at $h = 100\mathclose{\text{?}}$
@@ -605,20 +605,20 @@ A balloon rises vertically from a point on level ground 100 metres from you. Whe
 By the chain rule, with the inner function $h/100\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{d\theta}{dh} &= \frac{1}{1 + (h/100)^2}\cdot\frac{1}{100} \\ &= \frac{100}{100^2 + h^2}, \end{aligned}
+\fitmath{\begin{aligned} \frac{d\theta}{dh} &= \frac{1}{1 + (h/100)^2}\cdot\frac{1}{100} \\ &= \frac{100}{100^2 + h^2}, \end{aligned}}
 \]
 
 after multiplying the top and the bottom by $100^2\mathclose{\text{.}}$ At $h = 0$ this is $\dfrac{100}{10{,}000} = 0.01$ radians per metre. At $h = 100\mathclose{\text{,}}$ where $\theta = \arctan 1 = \pi/4\mathclose{\text{,}}$ it is $\dfrac{100}{20{,}000} = 0.005$ radians per metre, about $0.29^\circ$ per metre. Each metre of height changes the angle less as the balloon climbs. Module 7 brings in time, and asks how fast the angle changes per second.
 \end{examplebox}
 
 \begin{notebox}{Good to know}
-Three more inverse functions, $\arccot\mathclose{\text{,}}$ $\arcsec$ and $\arccsc\mathclose{\text{,}}$ are used less, and books disagree about their ranges. The values of the secant are the numbers $x$ with $\abs{x} \ge 1\mathclose{\text{.}}$ For such $x\mathclose{\text{,}}$ this series takes $\arcsec x\mathclose{\text{,}}$ read “arc secant of x”, to be the angle $y$ in $[0, \pi/2) \cup (\pi/2, \pi]$ with $\sec y = x\mathclose{\text{,}}$ that is, $\arcsec x = \arccos(1/x)\mathclose{\text{.}}$ For $\abs{x} > 1$ the chain rule then gives
+Three more inverse functions, $\arccot\mathclose{\text{,}}$ $\arcsec$ and $\arccsc\mathclose{\text{,}}$ are used less, and books disagree about their ranges. The values of the secant are the numbers $x$ with $\abs{x} \ge 1\mathclose{\text{.}}$ For such $x\mathclose{\text{,}}$ this series takes $\arcsec x\mathclose{\text{,}}$ read “arc secant of x”, to be the angle $y$ in $[0,\allowbreak \pi/2) \cup (\pi/2,\allowbreak \pi]$ with $\sec y = x\mathclose{\text{,}}$ that is, $\arcsec x = \arccos(1/x)\mathclose{\text{.}}$ For $\abs{x} > 1$ the chain rule then gives
 
 \[
-\begin{aligned} &\frac{d}{dx}\arcsec x \\ &\quad= -\frac{1}{\sqrt{1 - 1/x^2}}\cdot\Big(-\frac{1}{x^2}\Big) \\ &\quad= \frac{1}{x^2\sqrt{1 - 1/x^2}} = \frac{1}{\abs{x}\sqrt{x^2 - 1}}, \end{aligned}
+\fitmath{\begin{aligned} &\frac{d}{dx}\arcsec x \\ &\quad= -\frac{1}{\sqrt{1 - 1/x^2}}\cdot\Big(-\frac{1}{x^2}\Big) \\ &\quad= \frac{1}{x^2\sqrt{1 - 1/x^2}} = \frac{1}{\abs{x}\sqrt{x^2 - 1}}, \end{aligned}}
 \]
 
-because $x^2 = \abs{x}\sqrt{x^2}$ (Module 1) and $\sqrt{x^2}\sqrt{1 - 1/x^2} = \sqrt{x^2 - 1}\mathclose{\text{.}}$ The absolute value matters: $\arcsec$ increases on both pieces of its domain, so its slope is positive for $x < -1$ too. Other books choose the range $[0, \pi/2) \cup [\pi, 3\pi/2)\mathclose{\text{,}}$ and then the derivative is $\dfrac{1}{x\sqrt{x^2 - 1}}\mathclose{\text{,}}$ negative for $x < -1\mathclose{\text{.}}$ When you meet one of these functions elsewhere, check which range the book uses.
+because $x^2 = \abs{x}\sqrt{x^2}$ (Module 1) and $\sqrt{x^2}\sqrt{1 - 1/x^2} = \sqrt{x^2 - 1}\mathclose{\text{.}}$ The absolute value matters: $\arcsec$ increases on both pieces of its domain, so its slope is positive for $x < -1$ too. Other books choose the range $[0,\allowbreak \pi/2) \cup [\pi,\allowbreak 3\pi/2)\mathclose{\text{,}}$ and then the derivative is $\dfrac{1}{x\sqrt{x^2 - 1}}\mathclose{\text{,}}$ negative for $x < -1\mathclose{\text{.}}$ When you meet one of these functions elsewhere, check which range the book uses.
 \end{notebox}
 
 \section{Logarithmic differentiation}\label{m06:log-differentiation}
@@ -631,7 +631,7 @@ Modules 4 and 5 proved that $\dfrac{d}{dx}x^n = nx^{n-1}$ for every integer $n\m
 For every real number $r$ and every $x > 0\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}x^r = r\,x^{r-1}.
+\fitmath{\frac{d}{dx}x^r = r\,x^{r-1}.}
 \]
 \end{theorembox}
 
@@ -639,7 +639,7 @@ For every real number $r$ and every $x > 0\mathclose{\text{,}}$
 For $x > 0\mathclose{\text{,}}$ $x = e^{\ln x}\mathclose{\text{,}}$ so by the law $(a^u)^v = a^{uv}\mathclose{\text{,}}$ $x^r = e^{r\ln x}\mathclose{\text{.}}$ By the chain rule and Theorem 6.5,
 
 \[
-\frac{d}{dx}x^r = e^{r\ln x}\cdot\frac{r}{x} = x^r\cdot\frac{r}{x} = r\,x^{r-1}.
+\fitmath{\frac{d}{dx}x^r = e^{r\ln x}\cdot\frac{r}{x} = x^r\cdot\frac{r}{x} = r\,x^{r-1}.}
 \]
 \end{proof}
 
@@ -670,13 +670,13 @@ Differentiate $y = x^x$ for $x > 0\mathclose{\text{,}}$ and find where its tange
 Since $y > 0\mathclose{\text{,}}$ you may take $\ln$ of both sides: $\ln y = \ln\big(x^x\big) = x\ln x\mathclose{\text{.}}$ The function $y$ is differentiable, because $x^x = e^{x\ln x}\mathclose{\text{,}}$ as in the proof of Theorem 6.8. So you may differentiate both sides with respect to $x\mathclose{\text{:}}$ on the left with the chain rule and Theorem 6.5, as in implicit differentiation, and on the right with the product rule:
 
 \[
-\frac{y'}{y} = 1\cdot\ln x + x\cdot\frac1x = \ln x + 1.
+\fitmath{\frac{y'}{y} = 1\cdot\ln x + x\cdot\frac1x = \ln x + 1.}
 \]
 
 Multiply by $y = x^x\mathclose{\text{:}}$
 
 \[
-\frac{d}{dx}x^x = x^x(\ln x + 1).
+\fitmath{\frac{d}{dx}x^x = x^x(\ln x + 1).}
 \]
 
 The factor $x^x$ is never 0, so the tangent line is horizontal exactly where $\ln x = -1\mathclose{\text{:}}$ at $x = e^{-1} = 1/e \approx 0.368\mathclose{\text{,}}$ where $y = (1/e)^{1/e} = e^{-1/e} \approx 0.692\mathclose{\text{.}}$
@@ -690,19 +690,19 @@ The factor $x^x$ is never 0, so the tangent line is horizontal exactly where $\l
 Find $y'(1)$ for
 
 \[
-y = \frac{x^2(x + 1)^3}{\sqrt{x^2 + 3}}, \quad x > 0.
+\fitmath{y = \frac{x^2(x + 1)^3}{\sqrt{x^2 + 3}}, \quad x > 0.}
 \]
 
 For $x > 0$ every factor is positive, so $y > 0\mathclose{\text{,}}$ and by the laws of logarithms
 
 \[
-\begin{aligned} \ln y = {} & 2\ln x + 3\ln(x + 1) \\ & - \tfrac12\ln\big(x^2 + 3\big). \end{aligned}
+\fitmath{\begin{aligned} \ln y = {} & 2\ln x + 3\ln(x + 1) \\ & - \tfrac12\ln\big(x^2 + 3\big). \end{aligned}}
 \]
 
 Differentiate both sides:
 
 \[
-\frac{y'}{y} = \frac2x + \frac{3}{x + 1} - \frac{x}{x^2 + 3}.
+\fitmath{\frac{y'}{y} = \frac2x + \frac{3}{x + 1} - \frac{x}{x^2 + 3}.}
 \]
 
 At $x = 1\mathclose{\text{,}}$ $y(1) = \dfrac{1 \cdot 8}{\sqrt4} = 4$ and $\dfrac{y'}{y} = 2 + \dfrac32 - \dfrac14 = \dfrac{13}{4}\mathclose{\text{,}}$ so $y'(1) = 4 \cdot \dfrac{13}{4} = 13\mathclose{\text{.}}$ The product and quotient rules give the same answer, with much more algebra.
@@ -733,7 +733,7 @@ asin(x)   ->   1/sqrt(1 - x**2)
 tanh(x)   ->   1 - tanh(x)**2
 \end{codeoutput}
 
-SymPy writes \code{log} for $\ln\mathclose{\text{,}}$ \code{E} for $e$ and \code{asin} for $\arcsin\mathclose{\text{,}}$ and its forms can differ from the page’s. It turns \code{log(x, 10)} into \code{log(x)/log(10)} before differentiating; \code{E*x**E/x} is $e\,x^{e-1}\mathclose{\text{;}}$ and \code{1 - tanh(x)**2} equals $1/\cosh^2 x$ (Section 6.7). \code{idiff} does implicit differentiation:
+SymPy writes \code{log} for $\ln\mathclose{\text{,}}$ \code{E} for $e$ and \code{asin} for $\arcsin\mathclose{\text{,}}$ and its forms can differ from the page’s. It turns \code{log(x, 10)} into \code{log(x)/\allowbreak{}log(10)} before differentiating; \code{E*x**E/\allowbreak{}x} is $e\,x^{e-1}\mathclose{\text{;}}$ and \code{1 - tanh(x)**2} equals $1/\cosh^2 x$ (Section 6.7). \code{idiff} does implicit differentiation:
 
 \codetitle{Python}
 \begin{codepython}
@@ -760,7 +760,7 @@ A chain hanging between two posts (Figure 6.5, right) looks like a parabola, but
 For every real $x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \sinh x &= \frac{e^x - e^{-x}}{2}, \\ \cosh x &= \frac{e^x + e^{-x}}{2}, \\ \tanh x &= \frac{\sinh x}{\cosh x} = \frac{e^x - e^{-x}}{e^x + e^{-x}}. \end{aligned}
+\fitmath{\begin{aligned} \sinh x &= \frac{e^x - e^{-x}}{2}, \\ \cosh x &= \frac{e^x + e^{-x}}{2}, \\ \tanh x &= \frac{\sinh x}{\cosh x} = \frac{e^x - e^{-x}}{e^x + e^{-x}}. \end{aligned}}
 \]
 
 They are the \textbf{hyperbolic sine}, \textbf{hyperbolic cosine} and \textbf{hyperbolic tangent}, read “hyperbolic sine of x” and so on.
@@ -772,13 +772,13 @@ Their graphs are in Figure 6.5 (left). $\cosh x$ is even, with lowest value $\co
 For every real $x\mathclose{\text{,}}$
 
 \[
-\cosh^2 x - \sinh^2 x = 1,
+\fitmath{\cosh^2 x - \sinh^2 x = 1,}
 \]
 
 and
 
 \[
-\begin{aligned} \frac{d}{dx}\sinh x &= \cosh x, \\ \frac{d}{dx}\cosh x &= \sinh x, \\ \frac{d}{dx}\tanh x &= \frac{1}{\cosh^2 x} = 1 - \tanh^2 x. \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\sinh x &= \cosh x, \\ \frac{d}{dx}\cosh x &= \sinh x, \\ \frac{d}{dx}\tanh x &= \frac{1}{\cosh^2 x} = 1 - \tanh^2 x. \end{aligned}}
 \]
 \end{theorembox}
 
@@ -786,7 +786,7 @@ and
 Expand the squares, using $e^x e^{-x} = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \cosh^2 x &= \frac{e^{2x} + 2 + e^{-2x}}{4}, \\ \sinh^2 x &= \frac{e^{2x} - 2 + e^{-2x}}{4}. \end{aligned}
+\fitmath{\begin{aligned} \cosh^2 x &= \frac{e^{2x} + 2 + e^{-2x}}{4}, \\ \sinh^2 x &= \frac{e^{2x} - 2 + e^{-2x}}{4}. \end{aligned}}
 \]
 
 In the difference $\cosh^2 x - \sinh^2 x$ everything cancels except $\tfrac24 - \big(-\tfrac24\big) = 1\mathclose{\text{.}}$
@@ -794,20 +794,20 @@ In the difference $\cosh^2 x - \sinh^2 x$ everything cancels except $\tfrac24 - 
 Since $\dfrac{d}{dx}e^{-x} = -e^{-x}\mathclose{\text{,}}$ the derivative of $\sinh x$ is $\dfrac{e^x + e^{-x}}{2} = \cosh x\mathclose{\text{,}}$ and that of $\cosh x$ is $\dfrac{e^x - e^{-x}}{2} = \sinh x\mathclose{\text{.}}$ By the quotient rule and the identity,
 
 \[
-\begin{aligned} \frac{d}{dx}\tanh x &= \frac{\cosh^2 x - \sinh^2 x}{\cosh^2 x} \\ &= \frac{1}{\cosh^2 x}, \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\tanh x &= \frac{\cosh^2 x - \sinh^2 x}{\cosh^2 x} \\ &= \frac{1}{\cosh^2 x}, \end{aligned}}
 \]
 
 and dividing the identity by $\cosh^2 x$ gives $1 - \tanh^2 x = \dfrac{1}{\cosh^2 x}\mathclose{\text{.}}$
 \end{proof}
 
-The identity explains the name. The point $(\cos t, \sin t)$ lies on the circle $x^2 + y^2 = 1\mathclose{\text{;}}$ the point $(\cosh t, \sinh t)$ lies on the \textbf{hyperbola} $x^2 - y^2 = 1\mathclose{\text{,}}$ on its right-hand branch, since $\cosh t \ge 1\mathclose{\text{.}}$ The formulas mirror those of trigonometry with changes of sign: $\cos' = -\sin$ but $\cosh' = {\sinh}\mathclose{\text{,}}$ and $\cos^2 + \sin^2 = 1$ but $\cosh^2 - \sinh^2 = 1\mathclose{\text{.}}$ The other three hyperbolic functions, $\sech x = 1/\cosh x\mathclose{\text{,}}$ $\csch x = 1/\sinh x$ and $\coth x = \cosh x/\sinh x$ (the last two for $x \ne 0\mathclose{\text{),}}$ are used less. With them, $(\tanh x)' = \sech^2 x\mathclose{\text{,}}$ and the quotient rule gives, in the same way, $(\coth x)' = -\csch^2 x\mathclose{\text{,}}$ $(\sech x)' = -\sech x\tanh x$ and $(\csch x)' = -\csch x\coth x\mathclose{\text{.}}$
+The identity explains the name. The point $(\cos t,\allowbreak \sin t)$ lies on the circle $x^2 + y^2 = 1\mathclose{\text{;}}$ the point $(\cosh t,\allowbreak \sinh t)$ lies on the \textbf{hyperbola} $x^2 - y^2 = 1\mathclose{\text{,}}$ on its right-hand branch, since $\cosh t \ge 1\mathclose{\text{.}}$ The formulas mirror those of trigonometry with changes of sign: $\cos' = -\sin$ but $\cosh' = {\sinh}\mathclose{\text{,}}$ and $\cos^2 + \sin^2 = 1$ but $\cosh^2 - \sinh^2 = 1\mathclose{\text{.}}$ The other three hyperbolic functions, $\sech x = 1/\cosh x\mathclose{\text{,}}$ $\csch x = 1/\sinh x$ and $\coth x = \cosh x/\sinh x$ (the last two for $x \ne 0\mathclose{\text{),}}$ are used less. With them, $(\tanh x)' = \sech^2 x\mathclose{\text{,}}$ and the quotient rule gives, in the same way, $(\coth x)' = -\csch^2 x\mathclose{\text{,}}$ $(\sech x)' = -\sech x\tanh x$ and $(\csch x)' = -\csch x\coth x\mathclose{\text{.}}$
 
 \subsection*{The hanging chain}\label{m06:hanging-chain}
 
-A chain or cable hanging freely between two supports, under its own weight, takes the shape of a \textbf{catenary} (from the Latin for “chain”): with its lowest point at $(0, a)\mathclose{\text{,}}$ its equation is
+A chain or cable hanging freely between two supports, under its own weight, takes the shape of a \textbf{catenary} (from the Latin for “chain”): with its lowest point at $(0,\allowbreak a)\mathclose{\text{,}}$ its equation is
 
 \[
-y = a\cosh\frac{x}{a},
+\fitmath{y = a\cosh\frac{x}{a},}
 \]
 
 where the constant $a > 0$ is the horizontal tension in the chain divided by its weight per unit length. Deriving it needs arc length (Module 12) and a differential equation (Module 13), and this series does not do it. Figure 6.5 (right) compares a catenary with a parabola: they look alike, but they are different curves.
@@ -824,7 +824,7 @@ What you can check now is the differential equation that the catenary satisfies.
 Show that $y = a\cosh(x/a)\mathclose{\text{,}}$ with $a > 0\mathclose{\text{,}}$ satisfies
 
 \[
-y'' = \frac1a\sqrt{1 + (y')^2},
+\fitmath{y'' = \frac1a\sqrt{1 + (y')^2},}
 \]
 
 the equation that a hanging chain obeys.
@@ -841,7 +841,7 @@ Two sign slips. $\dfrac{d}{dx}\cosh x = +\sinh x\mathclose{\text{,}}$ unlike $\d
 By Theorem 6.1, an exponential changes at a rate proportional to its size. Many quantities behave like that: a population with plenty of food and space grows at a rate proportional to its size, money earning continuous interest grows at a rate proportional to the balance, and a radioactive substance decays at a rate proportional to the amount left. Each is described by the equation
 
 \[
-\frac{dy}{dt} = ky,
+\fitmath{\frac{dy}{dt} = ky,}
 \]
 
 where $k$ is a constant. This is a \textbf{differential equation}: an equation for an unknown function $y(t)$ that involves its derivative. A \textbf{solution} is a function that makes the equation true for every $t\mathclose{\text{.}}$
@@ -850,7 +850,7 @@ where $k$ is a constant. This is a \textbf{differential equation}: an equation f
 For any constants $C$ and $k\mathclose{\text{,}}$ the function $y(t) = Ce^{kt}$ satisfies
 
 \[
-\begin{aligned} \frac{dy}{dt} &= ky \quad \text{for every } t, \\ y(0) &= C. \end{aligned}
+\fitmath{\begin{aligned} \frac{dy}{dt} &= ky \quad \text{for every } t, \\ y(0) &= C. \end{aligned}}
 \]
 \end{theorembox}
 
@@ -865,13 +865,13 @@ This checks that a formula is a solution; it is not a method for finding solutio
 If $k > 0$ and $C > 0\mathclose{\text{,}}$ $y = Ce^{kt}$ grows. It doubles in the time $T$ with $e^{kT} = 2\mathclose{\text{,}}$ that is,
 
 \[
-T = \frac{\ln 2}{k},
+\fitmath{T = \frac{\ln 2}{k},}
 \]
 
 the \textbf{doubling time}, whatever the starting value and whenever you start the clock: $y(t + T) = Ce^{kt}e^{kT} = 2y(t)\mathclose{\text{.}}$ If $k < 0\mathclose{\text{,}}$ $y$ decays, and it halves in the \textbf{half-life}
 
 \[
-T_{1/2} = \frac{\ln 2}{\abs{k}}.
+\fitmath{T_{1/2} = \frac{\ln 2}{\abs{k}}.}
 \]
 
 Since $\ln 2 \approx 0.693\mathclose{\text{,}}$ a quantity that grows continuously at $p$\% per unit of time, so that $k = p/100\mathclose{\text{,}}$ doubles in about $69.3/p$ units of time. This is the “rule of 70” of finance: at 5\% a year, money doubles in about $70/5 = 14$ years (Example 6.4 found 13.86).
@@ -882,7 +882,7 @@ Module 1’s \hyperref[m01:exponential]{Example 1.6} modelled a colony of bacter
 Since $2 = e^{\ln 2}\mathclose{\text{,}}$ $2^{t/3} = e^{(\ln 2/3)t}\mathclose{\text{,}}$ and $N(t) = 1000e^{kt}$ with
 
 \[
-k = \frac{\ln 2}{3} \approx 0.2310 \text{ per hour}.
+\fitmath{k = \frac{\ln 2}{3} \approx 0.2310 \text{ per hour}.}
 \]
 
 The doubling time is $\dfrac{\ln 2}{k} = 3$ hours, as before. By Theorem 6.10, $N'(t) = kN(t)\mathclose{\text{.}}$ At $t = 0$ the colony grows at $1000k \approx 231.0$ cells per hour; at $t = 6\mathclose{\text{,}}$ when $N = 1000 \cdot 2^2 = 4000\mathclose{\text{,}}$ it grows at $4000k \approx 924.2$ cells per hour, four times as fast.
@@ -898,7 +898,7 @@ Suppose a radioactive isotope has a half-life of 8 days. (a) Find the constant $
 \textbf{(c)} Solve $2^{-t/8} = 0.01\mathclose{\text{.}}$ Take $\ln$ of both sides: $-\dfrac{t}{8}\ln 2 = \ln 0.01 = -\ln 100\mathclose{\text{,}}$ so
 
 \[
-t = \frac{8\ln 100}{\ln 2} \approx 53.15 \text{ days}.
+\fitmath{t = \frac{8\ln 100}{\ln 2} \approx 53.15 \text{ days}.}
 \]
 \end{examplebox}
 
@@ -927,7 +927,7 @@ C*exp(k*t)
 [log(2)/k]
 \end{codeoutput}
 
-The call \code{sp.solve(equation, t)} returns a list of solutions for \code{t} here. To find the doubling time, \code{sp.Eq} builds the equation $e^{kt} = 2\mathclose{\text{.}}$
+The call \code{sp.\allowbreak{}solve(equation, t)} returns a list of solutions for \code{t} here. To find the doubling time, \code{sp.\allowbreak{}Eq} builds the equation $e^{kt} = 2\mathclose{\text{.}}$
 
 Then the numbers of Example 6.12:
 
@@ -953,7 +953,7 @@ They are $k \approx -0.08664\mathclose{\text{,}}$ the fraction 0.0743 left after
 \item If $f$ is continuous and one-to-one on an open interval and $f'(a) \ne 0\mathclose{\text{,}}$ then $(f^{-1})'\big(f(a)\big) = 1/f'(a)\mathclose{\text{:}}$ reflection in $y = x$ turns slope $m$ into slope $1/m\mathclose{\text{.}}$
 \item $(\ln x)' = 1/x$ for $x > 0\mathclose{\text{,}}$ $(\ln\abs{x})' = 1/x$ for $x \ne 0\mathclose{\text{,}}$ $(\ln\abs{u})' = u'/u$ where $u \ne 0\mathclose{\text{,}}$ and $(\log_a x)' = 1/(x\ln a)\mathclose{\text{.}}$
 \item Implicit differentiation: differentiate the equation of a curve with $y = y(x)\mathclose{\text{,}}$ using the chain rule on every term with $y\mathclose{\text{,}}$ then solve for $y'\mathclose{\text{.}}$ Where the coefficient of $y'$ is not 0, the implicit function theorem guarantees that $y$ is a differentiable function of $x\mathclose{\text{.}}$
-\item $\arcsin\mathclose{\text{,}}$ $\arccos$ and $\arctan$ invert $\sin$ on $[-\pi/2, \pi/2]\mathclose{\text{,}}$ $\cos$ on $[0, \pi]$ and $\tan$ on $(-\pi/2, \pi/2)\mathclose{\text{.}}$ Their derivatives are $1/\sqrt{1 - x^2}\mathclose{\text{,}}$ $-1/\sqrt{1 - x^2}$ and $1/(1 + x^2)\mathclose{\text{.}}$ $\sin^{-1}x$ means $\arcsin x\mathclose{\text{,}}$ not $1/\sin x\mathclose{\text{.}}$
+\item $\arcsin\mathclose{\text{,}}$ $\arccos$ and $\arctan$ invert $\sin$ on $[-\pi/2,\allowbreak \pi/2]\mathclose{\text{,}}$ $\cos$ on $[0,\allowbreak \pi]$ and $\tan$ on $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{.}}$ Their derivatives are $1/\sqrt{1 - x^2}\mathclose{\text{,}}$ $-1/\sqrt{1 - x^2}$ and $1/(1 + x^2)\mathclose{\text{.}}$ $\sin^{-1}x$ means $\arcsin x\mathclose{\text{,}}$ not $1/\sin x\mathclose{\text{.}}$
 \item Logarithmic differentiation handles products, quotients and variable exponents, as in $(x^x)' = x^x(\ln x + 1)\mathclose{\text{;}}$ the power rule $(x^r)' = rx^{r-1}$ holds for every real $r$ and $x > 0\mathclose{\text{.}}$
 \item $\cosh^2 x - \sinh^2 x = 1\mathclose{\text{,}}$ $\sinh' = {\cosh}\mathclose{\text{,}}$ $\cosh' = {\sinh}\mathclose{\text{,}}$ $\tanh' = 1/\cosh^2\mathclose{\text{;}}$ a hanging chain is a catenary, $y = a\cosh(x/a)\mathclose{\text{.}}$
 \item $y = Ce^{kt}$ solves $y' = ky$ with $y(0) = C\mathclose{\text{;}}$ the doubling time is $\ln 2/k$ and the half-life $\ln 2/{\abs{k}}\mathclose{\text{.}}$ Module 13 solves such equations.
@@ -987,7 +987,7 @@ Differentiate:
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 6.3\enspace\textperiodcentered\enspace A tangent line by implicit differentiation\hfill \stars{1}}\label{m06:ex-6-3}
-Show that $(1, 2)$ lies on the curve $x^2 + xy + y^2 = 7\mathclose{\text{.}}$ Find $\dfrac{dy}{dx}$ by implicit differentiation, and the equation of the tangent line at $(1, 2)\mathclose{\text{.}}$
+Show that $(1,\allowbreak 2)$ lies on the curve $x^2 + xy + y^2 = 7\mathclose{\text{.}}$ Find $\dfrac{dy}{dx}$ by implicit differentiation, and the equation of the tangent line at $(1,\allowbreak 2)\mathclose{\text{.}}$
 
 \solref{sol-m06:ex-6-3}
 \end{exercisebox}
@@ -998,7 +998,7 @@ Let $f(x) = x + e^x\mathclose{\text{.}}$
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Show that $f$ is one-to-one on $\R\mathclose{\text{.}}$
 \item (b) Find $(f^{-1})'(1)$ and $(f^{-1})'(1 + e)\mathclose{\text{.}}$
-\item (c) Find the equation of the tangent line to the graph of $f^{-1}$ at the point $(1, 0)\mathclose{\text{.}}$
+\item (c) Find the equation of the tangent line to the graph of $f^{-1}$ at the point $(1,\allowbreak 0)\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m06:ex-6-4}
@@ -1042,7 +1042,7 @@ For the circle $x^2 + y^2 = 25\mathclose{\text{,}}$ Section 6.4 found $y' = -x/y
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Differentiate again, implicitly, to show that $y'' = -\dfrac{25}{y^3}$ wherever $y \ne 0\mathclose{\text{.}}$
-\item (b) Check the value at $(3, 4)$ by differentiating $y = \sqrt{25 - x^2}$ twice.
+\item (b) Check the value at $(3,\allowbreak 4)$ by differentiating $y = \sqrt{25 - x^2}$ twice.
 \item (c) What does the sign of $y''$ say about the upper and lower halves of the circle?
 \end{itemize}
 
@@ -1050,7 +1050,7 @@ For the circle $x^2 + y^2 = 25\mathclose{\text{,}}$ Section 6.4 found $y' = -x/y
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 6.9\enspace\textperiodcentered\enspace A hanging cable\hfill \stars{3}}\label{m06:ex-6-9}
-A cable hangs between two poles 20 metres apart, with its ends at the same height. Take the lowest point of the cable as $(0, 10)\mathclose{\text{,}}$ in metres, and suppose that its shape is the catenary $y = 10\cosh\dfrac{x}{10}$ for $-10 \le x \le 10\mathclose{\text{.}}$
+A cable hangs between two poles 20 metres apart, with its ends at the same height. Take the lowest point of the cable as $(0,\allowbreak 10)\mathclose{\text{,}}$ in metres, and suppose that its shape is the catenary $y = 10\cosh\dfrac{x}{10}$ for $-10 \le x \le 10\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) How far below its ends does the cable sag?
@@ -1067,7 +1067,7 @@ A cable hangs between two poles 20 metres apart, with its ends at the same heigh
 \end{itemize}
 
 \[
-\operatorname{arsinh} x = \ln\big(x + \sqrt{x^2 + 1}\big).
+\fitmath{\operatorname{arsinh} x = \ln\big(x + \sqrt{x^2 + 1}\big).}
 \]
 
 \begin{itemize}[label={},leftmargin=1.2em]
@@ -1083,7 +1083,7 @@ The \textbf{astroid} is the curve $x^{2/3} + y^{2/3} = 1\mathclose{\text{.}}$ Co
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Find $\dfrac{dy}{dx}$ by implicit differentiation.
-\item (b) Show that the tangent line at a point $(x_0, y_0)$ of this part meets the axes at $\big(x_0^{1/3}, 0\big)$ and $\big(0, y_0^{1/3}\big)\mathclose{\text{.}}$
+\item (b) Show that the tangent line at a point $(x_0,\allowbreak y_0)$ of this part meets the axes at $\big(x_0^{1/3},\allowbreak 0\big)$ and $\big(0,\allowbreak y_0^{1/3}\big)\mathclose{\text{.}}$
 \item (c) Show that the piece of every such tangent line between the axes has length 1.
 \end{itemize}
 
@@ -1140,7 +1140,7 @@ Section 6.1 wrote $m(a)$ for the slope of $a^x$ at $x = 0\mathclose{\text{,}}$ a
 \item $\dfrac12$
 \item $-\dfrac{\pi}{6}$
 \end{enumerate}
-\item On the circle $x^2 + y^2 = 25\mathclose{\text{,}}$ the slope $\dfrac{dy}{dx}$ at $(-3, 4)$ is
+\item On the circle $x^2 + y^2 = 25\mathclose{\text{,}}$ the slope $\dfrac{dy}{dx}$ at $(-3,\allowbreak 4)$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $\dfrac34$
 \item $-\dfrac34$
@@ -1177,7 +1177,7 @@ Section 6.1 wrote $m(a)$ for the slope of $a^x$ at $x = 0\mathclose{\text{,}}$ a
 \textbf{(c)} By the product rule:
 
 \[
-\begin{aligned} &3x^2e^{2x} + x^3\cdot 2e^{2x} \\ &\quad= x^2e^{2x}(3 + 2x). \end{aligned}
+\fitmath{\begin{aligned} &3x^2e^{2x} + x^3\cdot 2e^{2x} \\ &\quad= x^2e^{2x}(3 + 2x). \end{aligned}}
 \]
 
 \textbf{(d)} With $u = 3x^2 + 1 > 0\mathclose{\text{:}}$ $\dfrac{u'}{u} = \dfrac{6x}{3x^2 + 1}\mathclose{\text{.}}$ The answer is not $\dfrac{1}{3x^2 + 1}\mathclose{\text{:}}$ that leaves out the factor $u' = 6x\mathclose{\text{.}}$
@@ -1187,7 +1187,7 @@ Section 6.1 wrote $m(a)$ for the slope of $a^x$ at $x = 0\mathclose{\text{,}}$ a
 \textbf{(f)} By the chain rule with the inner function $x^2\mathclose{\text{,}}$ and $\cosh' = {\sinh}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \frac{d}{dx}\cosh\big(x^2\big) &= \sinh\big(x^2\big)\cdot 2x \\ &= 2x\sinh\big(x^2\big). \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\cosh\big(x^2\big) &= \sinh\big(x^2\big)\cdot 2x \\ &= 2x\sinh\big(x^2\big). \end{aligned}}
 \]
 
 \solutionhead{Exercise 6.2\enspace\textperiodcentered\enspace Values of the inverse trigonometric functions}\hfill\hyperref[m06:ex-6-2]{\small\textit{back to the exercise}}\label{sol-m06:ex-6-2}
@@ -1195,33 +1195,33 @@ Section 6.1 wrote $m(a)$ for the slope of $a^x$ at $x = 0\mathclose{\text{,}}$ a
 \textbf{(a)} In each case, find an angle with the right sine, cosine or tangent, and check that it lies in the range of the inverse function.
 
 \begin{itemize}
-\item $\sin\tfrac{\pi}{3} = \tfrac{\sqrt3}{2}\mathclose{\text{,}}$ and $\tfrac{\pi}{3}$ lies in $[-\pi/2, \pi/2]\mathclose{\text{:}}$ $\arcsin\tfrac{\sqrt3}{2} = \tfrac{\pi}{3}\mathclose{\text{.}}$
-\item $\cos\tfrac{3\pi}{4} = \cos\big(\pi - \tfrac{\pi}{4}\big) = -\cos\tfrac{\pi}{4} = -\tfrac{\sqrt2}{2}\mathclose{\text{,}}$ and $\tfrac{3\pi}{4}$ lies in $[0, \pi]\mathclose{\text{:}}$ $\arccos\big({-\tfrac{\sqrt2}{2}}\big) = \tfrac{3\pi}{4}\mathclose{\text{.}}$
-\item The tangent is odd, so $\tan\big({-\tfrac{\pi}{3}}\big) = -\tan\tfrac{\pi}{3} = -\sqrt3\mathclose{\text{,}}$ and $-\tfrac{\pi}{3}$ lies in $(-\pi/2, \pi/2)\mathclose{\text{:}}$ $\arctan\big({-\sqrt3}\big) = -\tfrac{\pi}{3}\mathclose{\text{.}}$
+\item $\sin\tfrac{\pi}{3} = \tfrac{\sqrt3}{2}\mathclose{\text{,}}$ and $\tfrac{\pi}{3}$ lies in $[-\pi/2,\allowbreak \pi/2]\mathclose{\text{:}}$ $\arcsin\tfrac{\sqrt3}{2} = \tfrac{\pi}{3}\mathclose{\text{.}}$
+\item $\cos\tfrac{3\pi}{4} = \cos\big(\pi - \tfrac{\pi}{4}\big) = -\cos\tfrac{\pi}{4} = -\tfrac{\sqrt2}{2}\mathclose{\text{,}}$ and $\tfrac{3\pi}{4}$ lies in $[0,\allowbreak \pi]\mathclose{\text{:}}$ $\arccos\big({-\tfrac{\sqrt2}{2}}\big) = \tfrac{3\pi}{4}\mathclose{\text{.}}$
+\item The tangent is odd, so $\tan\big({-\tfrac{\pi}{3}}\big) = -\tan\tfrac{\pi}{3} = -\sqrt3\mathclose{\text{,}}$ and $-\tfrac{\pi}{3}$ lies in $(-\pi/2,\allowbreak \pi/2)\mathclose{\text{:}}$ $\arctan\big({-\sqrt3}\big) = -\tfrac{\pi}{3}\mathclose{\text{.}}$
 \end{itemize}
 
-\textbf{(b)} $\cos\Big(-\dfrac{\pi}{4}\Big) = \cos\dfrac{\pi}{4} = \dfrac{\sqrt2}{2}\mathclose{\text{,}}$ and $\arccos\dfrac{\sqrt2}{2} = \dfrac{\pi}{4}\mathclose{\text{.}}$ The answer is $\dfrac{\pi}{4}\mathclose{\text{,}}$ not $-\dfrac{\pi}{4}\mathclose{\text{:}}$ $\arccos$ returns angles in $[0, \pi]$ only.
+\textbf{(b)} $\cos\Big(-\dfrac{\pi}{4}\Big) = \cos\dfrac{\pi}{4} = \dfrac{\sqrt2}{2}\mathclose{\text{,}}$ and $\arccos\dfrac{\sqrt2}{2} = \dfrac{\pi}{4}\mathclose{\text{.}}$ The answer is $\dfrac{\pi}{4}\mathclose{\text{,}}$ not $-\dfrac{\pi}{4}\mathclose{\text{:}}$ $\arccos$ returns angles in $[0,\allowbreak \pi]$ only.
 
 \textbf{(c)} $\sin^{-1}$ on the calculator is $\arcsin\mathclose{\text{:}}$ $\arcsin 0.5 = \dfrac{\pi}{6} \approx 0.5236\mathclose{\text{,}}$ the angle (in radians) whose sine is 0.5. The number $\dfrac{1}{\sin 0.5}$ is the reciprocal of the sine of the angle 0.5, that is, $\csc 0.5\mathclose{\text{:}}$ the $-1$ in $\sin^{-1}$ is not an exponent.
 
 \solutionhead{Exercise 6.3\enspace\textperiodcentered\enspace A tangent line by implicit differentiation}\hfill\hyperref[m06:ex-6-3]{\small\textit{back to the exercise}}\label{sol-m06:ex-6-3}
 
-At $(1, 2)\mathclose{\text{,}}$ $x^2 + xy + y^2 = 1 + 2 + 4 = 7\mathclose{\text{,}}$ so the point is on the curve. Differentiate both sides with respect to $x\mathclose{\text{,}}$ using the product rule on $xy$ and the chain rule on $y^2\mathclose{\text{:}}$
+At $(1,\allowbreak 2)\mathclose{\text{,}}$ $x^2 + xy + y^2 = 1 + 2 + 4 = 7\mathclose{\text{,}}$ so the point is on the curve. Differentiate both sides with respect to $x\mathclose{\text{,}}$ using the product rule on $xy$ and the chain rule on $y^2\mathclose{\text{:}}$
 
 \[
-2x + \big(y + x\,y'\big) + 2y\,y' = 0.
+\fitmath{2x + \big(y + x\,y'\big) + 2y\,y' = 0.}
 \]
 
 Collect the terms with $y'\mathclose{\text{:}}$ $(x + 2y)\,y' = -(2x + y)\mathclose{\text{,}}$ so
 
 \[
-y' = -\frac{2x + y}{x + 2y} \quad (x + 2y \ne 0).
+\fitmath{y' = -\frac{2x + y}{x + 2y} \quad (x + 2y \ne 0).}
 \]
 
-At $(1, 2)\mathclose{\text{:}}$ $y' = -\dfrac{2 + 2}{1 + 4} = -\dfrac45\mathclose{\text{.}}$ The tangent line is
+At $(1,\allowbreak 2)\mathclose{\text{:}}$ $y' = -\dfrac{2 + 2}{1 + 4} = -\dfrac45\mathclose{\text{.}}$ The tangent line is
 
 \[
-y - 2 = -\frac45(x - 1),
+\fitmath{y - 2 = -\frac45(x - 1),}
 \]
 
 that is, $y = -\tfrac45x + \tfrac{14}{5}\mathclose{\text{.}}$
@@ -1233,39 +1233,39 @@ that is, $y = -\tfrac45x + \tfrac{14}{5}\mathclose{\text{.}}$
 \textbf{(b)} $f(0) = 0 + 1 = 1$ and $f(1) = 1 + e\mathclose{\text{,}}$ while $f'(0) = 1 + 1 = 2$ and $f'(1) = 1 + e\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} (f^{-1})'(1) &= \frac{1}{f'(0)} = \frac12, \\ (f^{-1})'(1 + e) &= \frac{1}{f'(1)} = \frac{1}{1 + e}, \end{aligned}
+\fitmath{\begin{aligned} (f^{-1})'(1) &= \frac{1}{f'(0)} = \frac12, \\ (f^{-1})'(1 + e) &= \frac{1}{f'(1)} = \frac{1}{1 + e}, \end{aligned}}
 \]
 
 and $1/(1 + e) \approx 0.2689\mathclose{\text{.}}$
 
 The common slip is to write $(f^{-1})'(1) = \dfrac{1}{f'(1)}\mathclose{\text{:}}$ the slope of $f$ must be taken at the mirror point $f^{-1}(1) = 0\mathclose{\text{.}}$
 
-\textbf{(c)} The point $(1, 0)$ is on the graph of $f^{-1}$ because $f(0) = 1\mathclose{\text{,}}$ and the slope there is $\tfrac12$ by (b). The tangent line is $y - 0 = \tfrac12(x - 1)\mathclose{\text{,}}$ that is, $y = \dfrac{x - 1}{2}\mathclose{\text{.}}$
+\textbf{(c)} The point $(1,\allowbreak 0)$ is on the graph of $f^{-1}$ because $f(0) = 1\mathclose{\text{,}}$ and the slope there is $\tfrac12$ by (b). The tangent line is $y - 0 = \tfrac12(x - 1)\mathclose{\text{,}}$ that is, $y = \dfrac{x - 1}{2}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 6.5\enspace\textperiodcentered\enspace Logarithmic differentiation}\hfill\hyperref[m06:ex-6-5]{\small\textit{back to the exercise}}\label{sol-m06:ex-6-5}
 
 \textbf{(a)} $y > 0\mathclose{\text{,}}$ and $\ln y = \sin x\,\ln x\mathclose{\text{.}}$ By the product rule,
 
 \[
-\begin{aligned} \frac{y'}{y} &= \cos x\,\ln x + \frac{\sin x}{x}, \\ y' &= x^{\sin x}\Big(\cos x\,\ln x + \frac{\sin x}{x}\Big). \end{aligned}
+\fitmath{\begin{aligned} \frac{y'}{y} &= \cos x\,\ln x + \frac{\sin x}{x}, \\ y' &= x^{\sin x}\Big(\cos x\,\ln x + \frac{\sin x}{x}\Big). \end{aligned}}
 \]
 
 \textbf{(b)} $\ln y = \dfrac{\ln x}{x}\mathclose{\text{.}}$ By the quotient rule,
 
 \[
-\begin{aligned} \frac{y'}{y} &= \frac{\tfrac1x\cdot x - \ln x\cdot 1}{x^2} = \frac{1 - \ln x}{x^2}, \\ y' &= x^{1/x}\,\frac{1 - \ln x}{x^2}. \end{aligned}
+\fitmath{\begin{aligned} \frac{y'}{y} &= \frac{\tfrac1x\cdot x - \ln x\cdot 1}{x^2} = \frac{1 - \ln x}{x^2}, \\ y' &= x^{1/x}\,\frac{1 - \ln x}{x^2}. \end{aligned}}
 \]
 
-Since $x^{1/x} > 0$ and $x^2 > 0\mathclose{\text{,}}$ $y' = 0$ exactly when $\ln x = 1\mathclose{\text{,}}$ that is, at $x = e\mathclose{\text{,}}$ where $y = e^{1/e} \approx 1.4447\mathclose{\text{.}}$ The horizontal tangent line is at $\big(e, e^{1/e}\big)\mathclose{\text{.}}$ (With the methods of Module 8 you can show that this is the highest point of the graph: no number $x^{1/x}$ exceeds $e^{1/e}\mathclose{\text{.)}}$
+Since $x^{1/x} > 0$ and $x^2 > 0\mathclose{\text{,}}$ $y' = 0$ exactly when $\ln x = 1\mathclose{\text{,}}$ that is, at $x = e\mathclose{\text{,}}$ where $y = e^{1/e} \approx 1.4447\mathclose{\text{.}}$ The horizontal tangent line is at $\big(e,\allowbreak e^{1/e}\big)\mathclose{\text{.}}$ (With the methods of Module 8 you can show that this is the highest point of the graph: no number $x^{1/x}$ exceeds $e^{1/e}\mathclose{\text{.)}}$
 
 \textbf{(c)} Near $x = 0$ every factor is positive, so
 
 \[
-\begin{aligned} \ln y = {} & 2\ln(x + 1) + 3\ln(x + 2) \\ & + 4\ln(x + 3), \end{aligned}
+\fitmath{\begin{aligned} \ln y = {} & 2\ln(x + 1) + 3\ln(x + 2) \\ & + 4\ln(x + 3), \end{aligned}}
 \]
 
 \[
-\frac{y'}{y} = \frac{2}{x + 1} + \frac{3}{x + 2} + \frac{4}{x + 3}.
+\fitmath{\frac{y'}{y} = \frac{2}{x + 1} + \frac{3}{x + 2} + \frac{4}{x + 3}.}
 \]
 
 At $x = 0\mathclose{\text{:}}$ $y(0) = 1 \cdot 8 \cdot 81 = 648$ and $\dfrac{y'}{y} = 2 + \dfrac32 + \dfrac43 = \dfrac{29}{6}\mathclose{\text{,}}$ so $y'(0) = 648 \cdot \dfrac{29}{6} = 3132\mathclose{\text{.}}$
@@ -1277,7 +1277,7 @@ Where a factor is negative, for example at $x = -2.5\mathclose{\text{,}}$ where 
 \textbf{(a)} By the chain rule, for $-3 < x < 3$ (so that $-1 < x/3 < 1\mathclose{\text{),}}$
 
 \[
-\begin{aligned} \frac{d}{dx}\arcsin\frac{x}{3} &= \frac{1}{\sqrt{1 - x^2/9}}\cdot\frac13 \\ &= \frac{1}{\sqrt{9 - x^2}}, \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\arcsin\frac{x}{3} &= \frac{1}{\sqrt{1 - x^2/9}}\cdot\frac13 \\ &= \frac{1}{\sqrt{9 - x^2}}, \end{aligned}}
 \]
 
 since $3\sqrt{1 - x^2/9} = \sqrt{9(1 - x^2/9)} = \sqrt{9 - x^2}\mathclose{\text{.}}$
@@ -1287,17 +1287,17 @@ since $3\sqrt{1 - x^2/9} = \sqrt{9(1 - x^2/9)} = \sqrt{9 - x^2}\mathclose{\text{
 \textbf{(c)} By the chain rule,
 
 \[
-\begin{aligned} \frac{d}{dx}\arctan\frac1x &= \frac{1}{1 + 1/x^2}\cdot\frac{-1}{x^2} \\ &= -\frac{1}{x^2 + 1}, \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dx}\arctan\frac1x &= \frac{1}{1 + 1/x^2}\cdot\frac{-1}{x^2} \\ &= -\frac{1}{x^2 + 1}, \end{aligned}}
 \]
 
-which cancels the derivative $\dfrac{1}{1 + x^2}$ of $\arctan x\mathclose{\text{:}}$ the sum has derivative 0. At $x = 1$ the sum is $\tfrac{\pi}{4} + \tfrac{\pi}{4} = \tfrac{\pi}{2}\mathclose{\text{;}}$ at $x = -1$ it is $-\tfrac{\pi}{4} - \tfrac{\pi}{4} = -\tfrac{\pi}{2}\mathclose{\text{.}}$ A function with derivative 0 on an interval is constant there (Module 8 proves this), so $\arctan x + \arctan(1/x)$ equals $\pi/2$ for every $x > 0\mathclose{\text{,}}$ and $-\pi/2$ for every $x < 0\mathclose{\text{.}}$ The two constants differ because the domain, $(-\infty, 0) \cup (0, \infty)\mathclose{\text{,}}$ is not one interval.
+which cancels the derivative $\dfrac{1}{1 + x^2}$ of $\arctan x\mathclose{\text{:}}$ the sum has derivative 0. At $x = 1$ the sum is $\tfrac{\pi}{4} + \tfrac{\pi}{4} = \tfrac{\pi}{2}\mathclose{\text{;}}$ at $x = -1$ it is $-\tfrac{\pi}{4} - \tfrac{\pi}{4} = -\tfrac{\pi}{2}\mathclose{\text{.}}$ A function with derivative 0 on an interval is constant there (Module 8 proves this), so $\arctan x + \arctan(1/x)$ equals $\pi/2$ for every $x > 0\mathclose{\text{,}}$ and $-\pi/2$ for every $x < 0\mathclose{\text{.}}$ The two constants differ because the domain, $(-\infty,\allowbreak 0) \cup (0,\allowbreak \infty)\mathclose{\text{,}}$ is not one interval.
 
 \solutionhead{Exercise 6.7\enspace\textperiodcentered\enspace A growing culture}\hfill\hyperref[m06:ex-6-7]{\small\textit{back to the exercise}}\label{sol-m06:ex-6-7}
 
 \textbf{(a)} $N_0 = N(0) = 2000$ and $N(5) = 2000e^{5k} = 3000\mathclose{\text{,}}$ so $e^{5k} = 1.5\mathclose{\text{,}}$ $5k = \ln 1.5$ and
 
 \[
-k = \frac{\ln 1.5}{5} \approx 0.08109 \text{ per hour}.
+\fitmath{k = \frac{\ln 1.5}{5} \approx 0.08109 \text{ per hour}.}
 \]
 
 \textbf{(b)} $T = \dfrac{\ln 2}{k} = \dfrac{5\ln 2}{\ln 1.5} \approx 8.548$ hours.
@@ -1311,7 +1311,7 @@ k = \frac{\ln 1.5}{5} \approx 0.08109 \text{ per hour}.
 \textbf{(a)} Differentiate $y' = -\dfrac{x}{y}$ with the quotient rule, remembering that $y$ is a function of $x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} y'' &= -\frac{1\cdot y - x\,y'}{y^2} \\ &= -\frac{y - x(-x/y)}{y^2} \\ &= -\frac{y^2 + x^2}{y^3} \\ &= -\frac{25}{y^3}, \end{aligned}
+\fitmath{\begin{aligned} y'' &= -\frac{1\cdot y - x\,y'}{y^2} \\ &= -\frac{y - x(-x/y)}{y^2} \\ &= -\frac{y^2 + x^2}{y^3} \\ &= -\frac{25}{y^3}, \end{aligned}}
 \]
 
 where the second step substitutes $y' = -x/y\mathclose{\text{,}}$ the third multiplies the top and the bottom by $y\mathclose{\text{,}}$ and the last uses $x^2 + y^2 = 25$ on the curve.
@@ -1319,7 +1319,7 @@ where the second step substitutes $y' = -x/y\mathclose{\text{,}}$ the third mult
 \textbf{(b)} On the upper half, $y = (25 - x^2)^{1/2}\mathclose{\text{,}}$ so $y' = -x(25 - x^2)^{-1/2}$ and, by the product and chain rules,
 
 \[
-\begin{aligned} y'' &= -(25 - x^2)^{-1/2} \\ &\qquad - x^2(25 - x^2)^{-3/2} \\ &= -\frac{(25 - x^2) + x^2}{(25 - x^2)^{3/2}} \\ &= -\frac{25}{(25 - x^2)^{3/2}}. \end{aligned}
+\fitmath{\begin{aligned} y'' &= -(25 - x^2)^{-1/2} \\ &\qquad - x^2(25 - x^2)^{-3/2} \\ &= -\frac{(25 - x^2) + x^2}{(25 - x^2)^{3/2}} \\ &= -\frac{25}{(25 - x^2)^{3/2}}. \end{aligned}}
 \]
 
 At $x = 3\mathclose{\text{,}}$ $(25 - 9)^{3/2} = 16^{3/2} = 64\mathclose{\text{,}}$ so $y'' = -\dfrac{25}{64}\mathclose{\text{;}}$ and (a) gives $-\dfrac{25}{4^3} = -\dfrac{25}{64}$ too.
@@ -1331,7 +1331,7 @@ At $x = 3\mathclose{\text{,}}$ $(25 - 9)^{3/2} = 16^{3/2} = 64\mathclose{\text{,
 \textbf{(a)} The ends are at height $y(\pm10) = 10\cosh 1$ and the lowest point at height 10, so the sag is
 
 \[
-\begin{aligned} s &= 10\cosh 1 - 10 \\ &= 10(\cosh 1 - 1) \approx 5.431 \text{ m}. \end{aligned}
+\fitmath{\begin{aligned} s &= 10\cosh 1 - 10 \\ &= 10(\cosh 1 - 1) \approx 5.431 \text{ m}. \end{aligned}}
 \]
 
 \textbf{(b)} $y' = 10\sinh\dfrac{x}{10}\cdot\dfrac{1}{10} = \sinh\dfrac{x}{10}\mathclose{\text{,}}$ so at $x = 10$ the slope is $\sinh 1 \approx 1.175$ (and $-1.175$ at $x = -10\mathclose{\text{).}}$ A line of slope $m$ makes the angle $\arctan m$ with the horizontal, since $\tan$ of that angle is rise over run. So the cable meets the poles at $\arctan(\sinh 1) \approx 0.8658$ radians, about $49.6^\circ\mathclose{\text{,}}$ to the horizontal.
@@ -1343,13 +1343,13 @@ At $x = 3\mathclose{\text{,}}$ $(25 - 9)^{3/2} = 16^{3/2} = 64\mathclose{\text{,
 \textbf{(a)} Let $x_1 < x_2\mathclose{\text{.}}$ Then $e^{x_1} < e^{x_2}$ and $e^{-x_1} > e^{-x_2}\mathclose{\text{,}}$ so $e^{x_1} - e^{-x_1} < e^{x_2} - e^{-x_2}\mathclose{\text{,}}$ that is, $\sinh x_1 < \sinh x_2\mathclose{\text{.}}$ Now let $x$ be any real number, and solve $\sinh y = x$ for $y\mathclose{\text{:}}$ multiply $\dfrac{e^y - e^{-y}}{2} = x$ by $2e^y$ to get
 
 \[
-e^{2y} - 1 = 2xe^y.
+\fitmath{e^{2y} - 1 = 2xe^y.}
 \]
 
 With $u = e^y$ this is the quadratic $u^2 - 2xu - 1 = 0\mathclose{\text{,}}$ whose roots are $u = x \pm \sqrt{x^2 + 1}\mathclose{\text{.}}$ Since $\sqrt{x^2 + 1} > \sqrt{x^2} = {\abs{x}}\mathclose{\text{,}}$ the root $x - \sqrt{x^2 + 1}$ is negative and cannot be $e^y\mathclose{\text{,}}$ while $x + \sqrt{x^2 + 1}$ is positive. So there is exactly one solution,
 
 \[
-y = \ln\big(x + \sqrt{x^2 + 1}\big).
+\fitmath{y = \ln\big(x + \sqrt{x^2 + 1}\big).}
 \]
 
 Every real $x$ is a value of $\sinh\mathclose{\text{,}}$ taken once, and this $y$ is $\operatorname{arsinh} x\mathclose{\text{.}}$
@@ -1357,7 +1357,7 @@ Every real $x$ is a value of $\sinh\mathclose{\text{,}}$ taken once, and this $y
 \textbf{(b)} $\sinh$ is differentiable, hence continuous, and one-to-one on the open interval $\R\mathclose{\text{,}}$ and its derivative $\cosh y \ge 1$ is never 0. By Theorem 6.4, with $y = \operatorname{arsinh} x\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}\operatorname{arsinh} x = \frac{1}{\cosh y}.
+\fitmath{\frac{d}{dx}\operatorname{arsinh} x = \frac{1}{\cosh y}.}
 \]
 
 By the identity, $\cosh^2 y = 1 + \sinh^2 y = 1 + x^2\mathclose{\text{,}}$ and $\cosh y > 0\mathclose{\text{,}}$ so $\cosh y = \sqrt{1 + x^2}\mathclose{\text{.}}$
@@ -1365,7 +1365,7 @@ By the identity, $\cosh^2 y = 1 + \sinh^2 y = 1 + x^2\mathclose{\text{,}}$ and $
 \textbf{(c)} By the chain rule, $\dfrac{d}{dx}\sqrt{x^2 + 1} = \dfrac{x}{\sqrt{x^2 + 1}}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &\frac{d}{dx}\ln\big(x + \sqrt{x^2 + 1}\big) \\ &\quad= \frac{1 + x/\sqrt{x^2 + 1}}{x + \sqrt{x^2 + 1}} \\ &\quad= \frac{\sqrt{x^2 + 1} + x}{\sqrt{x^2 + 1}\,\big(x + \sqrt{x^2 + 1}\big)} \\ &\quad= \frac{1}{\sqrt{x^2 + 1}}, \end{aligned}
+\fitmath{\begin{aligned} &\frac{d}{dx}\ln\big(x + \sqrt{x^2 + 1}\big) \\ &\quad= \frac{1 + x/\sqrt{x^2 + 1}}{x + \sqrt{x^2 + 1}} \\ &\quad= \frac{\sqrt{x^2 + 1} + x}{\sqrt{x^2 + 1}\,\big(x + \sqrt{x^2 + 1}\big)} \\ &\quad= \frac{1}{\sqrt{x^2 + 1}}, \end{aligned}}
 \]
 
 the same as (b). Python and SymPy call this function \code{asinh}; many books write $\sinh^{-1}x\mathclose{\text{.}}$
@@ -1375,47 +1375,47 @@ the same as (b). Python and SymPy call this function \code{asinh}; many books wr
 \textbf{(a)} Differentiate both sides, with the power rule for real exponents (Theorem 6.8) and the chain rule on $y^{2/3}\mathclose{\text{:}}$
 
 \[
-\frac23x^{-1/3} + \frac23y^{-1/3}\,y' = 0,
+\fitmath{\frac23x^{-1/3} + \frac23y^{-1/3}\,y' = 0,}
 \]
 
 so
 
 \[
-y' = -\frac{x^{-1/3}}{y^{-1/3}} = -\frac{y^{1/3}}{x^{1/3}}.
+\fitmath{y' = -\frac{x^{-1/3}}{y^{-1/3}} = -\frac{y^{1/3}}{x^{1/3}}.}
 \]
 
-\textbf{(b)} The tangent line at $(x_0, y_0)$ is
+\textbf{(b)} The tangent line at $(x_0,\allowbreak y_0)$ is
 
 \[
-y - y_0 = -\frac{y_0^{1/3}}{x_0^{1/3}}(x - x_0).
+\fitmath{y - y_0 = -\frac{y_0^{1/3}}{x_0^{1/3}}(x - x_0).}
 \]
 
 Put $y = 0\mathclose{\text{,}}$ and multiply both sides by $-x_0^{1/3}/y_0^{1/3}\mathclose{\text{:}}$ $x - x_0 = y_0 \cdot x_0^{1/3}/y_0^{1/3} = x_0^{1/3}y_0^{2/3}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} x &= x_0 + x_0^{1/3}y_0^{2/3} \\ &= x_0^{1/3}\big(x_0^{2/3} + y_0^{2/3}\big) = x_0^{1/3}, \end{aligned}
+\fitmath{\begin{aligned} x &= x_0 + x_0^{1/3}y_0^{2/3} \\ &= x_0^{1/3}\big(x_0^{2/3} + y_0^{2/3}\big) = x_0^{1/3}, \end{aligned}}
 \]
 
 because $x_0^{2/3} + y_0^{2/3} = 1$ on the curve. Put $x = 0$ instead:
 
 \[
-\begin{aligned} y &= y_0 + \frac{y_0^{1/3}}{x_0^{1/3}}\,x_0 = y_0 + y_0^{1/3}x_0^{2/3} \\ &= y_0^{1/3}\big(y_0^{2/3} + x_0^{2/3}\big) = y_0^{1/3}. \end{aligned}
+\fitmath{\begin{aligned} y &= y_0 + \frac{y_0^{1/3}}{x_0^{1/3}}\,x_0 = y_0 + y_0^{1/3}x_0^{2/3} \\ &= y_0^{1/3}\big(y_0^{2/3} + x_0^{2/3}\big) = y_0^{1/3}. \end{aligned}}
 \]
 
-\textbf{(c)} By Pythagoras, the distance between $\big(x_0^{1/3}, 0\big)$ and $\big(0, y_0^{1/3}\big)$ is
+\textbf{(c)} By Pythagoras, the distance between $\big(x_0^{1/3},\allowbreak 0\big)$ and $\big(0,\allowbreak y_0^{1/3}\big)$ is
 
 \[
-\begin{aligned} &\sqrt{\big(x_0^{1/3}\big)^2 + \big(y_0^{1/3}\big)^2} \\ &\quad= \sqrt{x_0^{2/3} + y_0^{2/3}} = \sqrt1 = 1. \end{aligned}
+\fitmath{\begin{aligned} &\sqrt{\big(x_0^{1/3}\big)^2 + \big(y_0^{1/3}\big)^2} \\ &\quad= \sqrt{x_0^{2/3} + y_0^{2/3}} = \sqrt1 = 1. \end{aligned}}
 \]
 
-Conversely, if $p > 0\mathclose{\text{,}}$ $q > 0$ and $p^2 + q^2 = 1\mathclose{\text{,}}$ the point $\big(p^3, q^3\big)$ is on the astroid, and by (b) its tangent line meets the axes at $(p, 0)$ and $(0, q)\mathclose{\text{.}}$ So a ladder of length 1 sliding down a wall, with its foot on the floor, touches the astroid in every position: the astroid is the edge of the region that the ladder sweeps across.
+Conversely, if $p > 0\mathclose{\text{,}}$ $q > 0$ and $p^2 + q^2 = 1\mathclose{\text{,}}$ the point $\big(p^3,\allowbreak q^3\big)$ is on the astroid, and by (b) its tangent line meets the axes at $(p,\allowbreak 0)$ and $(0,\allowbreak q)\mathclose{\text{.}}$ So a ladder of length 1 sliding down a wall, with its foot on the floor, touches the astroid in every position: the astroid is the edge of the region that the ladder sweeps across.
 
 \solutionhead{Exercise 6.12\enspace\textperiodcentered\enspace Two routes, one number}\hfill\hyperref[m06:ex-6-12]{\small\textit{back to the exercise}}\label{sol-m06:ex-6-12}
 
 \textbf{(a)} For $h \ne 0\mathclose{\text{,}}$ subtract and add $a^h$ in the numerator, and split the fraction:
 
 \[
-\begin{aligned} &\frac{(ab)^h - 1}{h} \\ &\quad= \frac{a^hb^h - a^h + a^h - 1}{h} \\ &\quad= a^h\cdot\frac{b^h - 1}{h} + \frac{a^h - 1}{h}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{(ab)^h - 1}{h} \\ &\quad= \frac{a^hb^h - a^h + a^h - 1}{h} \\ &\quad= a^h\cdot\frac{b^h - 1}{h} + \frac{a^h - 1}{h}. \end{aligned}}
 \]
 
 As $h \to 0\mathclose{\text{,}}$ the two fractions on the right approach $m(b)$ and $m(a)\mathclose{\text{.}}$ The factor $a^h$ approaches $a^0 = 1\mathclose{\text{:}}$ since $m(a)$ exists, $a^x$ is differentiable at 0, and so continuous there (Module 4). By the limit laws for sums and products, the right side approaches $1\cdot m(b) + m(a)\mathclose{\text{.}}$ So $m(ab)$ exists, and $m(ab) = m(a) + m(b)\mathclose{\text{.}}$
@@ -1423,7 +1423,7 @@ As $h \to 0\mathclose{\text{,}}$ the two fractions on the right approach $m(b)$ 
 \textbf{(b)} By (a), $m(6) = m(2 \cdot 3) = m(2) + m(3) \approx 0.6931 + 1.0986 = 1.7917\mathclose{\text{.}}$ By Theorem 6.2 with $c = -1\mathclose{\text{,}}$ $m\big(\tfrac12\big) = -m(2)\mathclose{\text{,}}$ so by (a) again
 
 \[
-\begin{aligned} m\big(\tfrac32\big) &= m(3) + m\big(\tfrac12\big) \\ &= m(3) - m(2) \approx 0.4055. \end{aligned}
+\fitmath{\begin{aligned} m\big(\tfrac32\big) &= m(3) + m\big(\tfrac12\big) \\ &= m(3) - m(2) \approx 0.4055. \end{aligned}}
 \]
 
 A calculator gives $\ln 6 \approx 1.7918$ and $\ln 1.5 \approx 0.4055\mathclose{\text{:}}$ the same, apart from the last digit of $m(6)\mathclose{\text{,}}$ where the rounding errors of the two estimates add up. Part (a) has the form of the first law of logarithms, $\ln(xy) = \ln x + \ln y\mathclose{\text{,}}$ and Theorem 6.2 that of the third, $\ln\big(x^r\big) = r\ln x\mathclose{\text{.}}$ That is no accident: by Theorem 6.3, $m(a) = \ln a$ for every base $a\mathclose{\text{.}}$
@@ -1437,9 +1437,9 @@ A calculator gives $\ln 6 \approx 1.7918$ and $\ln 1.5 \approx 0.4055\mathclose{
 \item \textbf{(A)} By Theorem 6.3, $(a^x)' = a^x\ln a\mathclose{\text{.}}$ $x\,2^{x-1}$ applies the power rule, which needs the variable in the base, not in the exponent. $2^x$ leaves out the factor $\ln 2\mathclose{\text{,}}$ which is 1 only for the base $e\mathclose{\text{.}}$ $\dfrac{2^x}{\ln 2}$ is a function whose derivative is $2^x$ (Module 10), not the derivative of $2^x\mathclose{\text{.}}$
 \item \textbf{(B)} $\cosh x = \tfrac12\big(e^x + e^{-x}\big)\mathclose{\text{,}}$ so its derivative is $\tfrac12\big(e^x - e^{-x}\big) = \sinh x\mathclose{\text{.}}$ The minus sign belongs to $(\cos x)' = -\sin x\mathclose{\text{,}}$ not to the hyperbolic functions; $\cosh x$ is the derivative of $\sinh x\mathclose{\text{;}}$ and $1/\cosh^2 x$ is the derivative of $\tanh x\mathclose{\text{.}}$
 \item \textbf{(D)} By the chain rule, $(\ln u)' = u'/u\mathclose{\text{,}}$ with $u = x^2 + 1$ and $u' = 2x\mathclose{\text{.}}$ $\dfrac{1}{x^2 + 1}$ leaves out the factor $u'\mathclose{\text{;}}$ $\dfrac{1}{2x}$ is $1/u'\mathclose{\text{;}}$ and $2x\ln\big(x^2 + 1\big)$ treats $\ln$ as if it were its own derivative.
-\item \textbf{(C)} The point $(1, 3)$ of the graph of $f$ mirrors to the point $(3, 1)$ of the graph of $f^{-1}\mathclose{\text{,}}$ and slopes become reciprocals: $(f^{-1})'(3) = 1/f'(1) = \tfrac14\mathclose{\text{.}}$ 4 is the slope of $f\mathclose{\text{,}}$ not of its inverse; $\tfrac13$ is $1/f(1)\mathclose{\text{;}}$ and $-\tfrac49 = -f'(1)/f(1)^2$ is the derivative of $1/f$ at 1, which confuses $f^{-1}$ with $1/f\mathclose{\text{.}}$
-\item \textbf{(B)} $\sin\dfrac{5\pi}{6} = \sin\Big(\pi - \dfrac{\pi}{6}\Big) = \dfrac12\mathclose{\text{,}}$ and $\arcsin\dfrac12 = \dfrac{\pi}{6}\mathclose{\text{,}}$ the angle in $[-\pi/2, \pi/2]$ whose sine is $\tfrac12\mathclose{\text{.}}$ $\dfrac{5\pi}{6}$ is not in that interval, so $\arcsin$ never returns it; $\tfrac12$ is the sine, not the angle; and $-\dfrac{\pi}{6}$ has sine $-\tfrac12\mathclose{\text{.}}$
-\item \textbf{(A)} Implicitly, $2x + 2y\,y' = 0\mathclose{\text{,}}$ so $y' = -x/y = -(-3)/4 = \tfrac34\mathclose{\text{:}}$ on the upper left of the circle the curve rises to the right. $-\tfrac34$ is the slope at $(3, 4)\mathclose{\text{;}}$ $-\tfrac43$ is the slope $y/x$ of the radius to $(-3, 4)\mathclose{\text{,}}$ which is perpendicular to the tangent line; and $\tfrac43$ is $-y/x\mathclose{\text{,}}$ the result of turning the fraction $-x/y$ upside down.
+\item \textbf{(C)} The point $(1,\allowbreak 3)$ of the graph of $f$ mirrors to the point $(3,\allowbreak 1)$ of the graph of $f^{-1}\mathclose{\text{,}}$ and slopes become reciprocals: $(f^{-1})'(3) = 1/f'(1) = \tfrac14\mathclose{\text{.}}$ 4 is the slope of $f\mathclose{\text{,}}$ not of its inverse; $\tfrac13$ is $1/f(1)\mathclose{\text{;}}$ and $-\tfrac49 = -f'(1)/f(1)^2$ is the derivative of $1/f$ at 1, which confuses $f^{-1}$ with $1/f\mathclose{\text{.}}$
+\item \textbf{(B)} $\sin\dfrac{5\pi}{6} = \sin\Big(\pi - \dfrac{\pi}{6}\Big) = \dfrac12\mathclose{\text{,}}$ and $\arcsin\dfrac12 = \dfrac{\pi}{6}\mathclose{\text{,}}$ the angle in $[-\pi/2,\allowbreak \pi/2]$ whose sine is $\tfrac12\mathclose{\text{.}}$ $\dfrac{5\pi}{6}$ is not in that interval, so $\arcsin$ never returns it; $\tfrac12$ is the sine, not the angle; and $-\dfrac{\pi}{6}$ has sine $-\tfrac12\mathclose{\text{.}}$
+\item \textbf{(A)} Implicitly, $2x + 2y\,y' = 0\mathclose{\text{,}}$ so $y' = -x/y = -(-3)/4 = \tfrac34\mathclose{\text{:}}$ on the upper left of the circle the curve rises to the right. $-\tfrac34$ is the slope at $(3,\allowbreak 4)\mathclose{\text{;}}$ $-\tfrac43$ is the slope $y/x$ of the radius to $(-3,\allowbreak 4)\mathclose{\text{,}}$ which is perpendicular to the tangent line; and $\tfrac43$ is $-y/x\mathclose{\text{,}}$ the result of turning the fraction $-x/y$ upside down.
 \item \textbf{(D)} With $\ln y = x\ln x\mathclose{\text{,}}$ $\dfrac{y'}{y} = \ln x + 1\mathclose{\text{.}}$ $x\cdot x^{x-1}$ uses the power rule as if the exponent were constant, and $x^x\ln x$ the rule for exponentials as if the base were constant: the right answer is their sum. $x^x$ is what $x\cdot x^{x-1}$ simplifies to.
 \item \textbf{(C)} Solve $e^{-0.2T} = \tfrac12\mathclose{\text{:}}$ $0.2T = \ln 2\mathclose{\text{,}}$ so $T = \ln 2/0.2 \approx 3.47\mathclose{\text{,}}$ whatever the starting amount. 5 years is $1/0.2\mathclose{\text{,}}$ the time to fall to $1/e$ of the start, not to half of it; 2.5 years is $0.5/0.2\mathclose{\text{,}}$ the time it would take if the quantity kept falling at its starting rate; and 25 is half the starting amount, not a time.
 \end{enumerate}

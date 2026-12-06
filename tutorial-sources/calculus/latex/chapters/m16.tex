@@ -46,22 +46,22 @@ $2$ & $4$ & $2$ \\
 \end{adjustbox}
 \end{center}
 
-Plot the points in order of $t$ and join them (Figure 16.1, left). The point comes in from the lower right, at $(4, -2)$ when $t = -2\mathclose{\text{,}}$ and climbs to $(1, 2)$ at $t = -1\mathclose{\text{.}}$ There it turns, sweeps down through the origin at $t = 0$ to $(1, -2)$ at $t = 1\mathclose{\text{,}}$ turns again and heads up to $(4, 2)\mathclose{\text{.}}$ On the way it passes through $(3, 0)$ twice, at $t = -\sqrt3$ and at $t = \sqrt3\mathclose{\text{,}}$ since then $x = 3$ and $y = t(t^2 - 3) = 0\mathclose{\text{.}}$ The curve is not the graph of a function of $x\mathclose{\text{:}}$ the vertical line $x = 1$ meets it at $(1, 2)$ and at $(1, -2)\mathclose{\text{.}}$
+Plot the points in order of $t$ and join them (Figure 16.1, left). The point comes in from the lower right, at $(4,\allowbreak -2)$ when $t = -2\mathclose{\text{,}}$ and climbs to $(1,\allowbreak 2)$ at $t = -1\mathclose{\text{.}}$ There it turns, sweeps down through the origin at $t = 0$ to $(1,\allowbreak -2)$ at $t = 1\mathclose{\text{,}}$ turns again and heads up to $(4,\allowbreak 2)\mathclose{\text{.}}$ On the way it passes through $(3,\allowbreak 0)$ twice, at $t = -\sqrt3$ and at $t = \sqrt3\mathclose{\text{,}}$ since then $x = 3$ and $y = t(t^2 - 3) = 0\mathclose{\text{.}}$ The curve is not the graph of a function of $x\mathclose{\text{:}}$ the vertical line $x = 1$ meets it at $(1,\allowbreak 2)$ and at $(1,\allowbreak -2)\mathclose{\text{.}}$
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-16-1.pdf}
-\captionof{figure}{Left: the curve $x = t^2\mathclose{\text{,}}$ $y = t^3 - 3t$ for $-2 \le t \le 2\mathclose{\text{,}}$ with the points of the table at whole-number $t\mathclose{\text{;}}$ arrows show the direction of increasing $t\mathclose{\text{.}}$ It crosses itself at $(3, 0)\mathclose{\text{,}}$ where it has two tangent lines (dashed; Example 16.3). Right: the graphs of $x(t) = t^2$ and $y(t) = t^3 - 3t$ against $t\mathclose{\text{,}}$ the two functions that the curve is built from.}\label{m16:fig-16-1}
+\captionof{figure}{Left: the curve $x = t^2\mathclose{\text{,}}$ $y = t^3 - 3t$ for $-2 \le t \le 2\mathclose{\text{,}}$ with the points of the table at whole-number $t\mathclose{\text{;}}$ arrows show the direction of increasing $t\mathclose{\text{.}}$ It crosses itself at $(3,\allowbreak 0)\mathclose{\text{,}}$ where it has two tangent lines (dashed; Example 16.3). Right: the graphs of $x(t) = t^2$ and $y(t) = t^3 - 3t$ against $t\mathclose{\text{,}}$ the two functions that the curve is built from.}\label{m16:fig-16-1}
 \end{figurebox}
 
 \begin{definitionbox}{Definition 16.1\enspace\textperiodcentered\enspace Parametric curve}
-Let $f$ and $g$ be continuous functions on an interval $I\mathclose{\text{.}}$ As $t$ runs through $I\mathclose{\text{,}}$ the point $\big(f(t), g(t)\big)$ traces a \textbf{parametric curve}, given by the \textbf{parametric equations}
+Let $f$ and $g$ be continuous functions on an interval $I\mathclose{\text{.}}$ As $t$ runs through $I\mathclose{\text{,}}$ the point $\big(f(t),\allowbreak g(t)\big)$ traces a \textbf{parametric curve}, given by the \textbf{parametric equations}
 
 \[
-x = f(t), \qquad y = g(t).
+\fitmath{x = f(t), \qquad y = g(t).}
 \]
 
-The variable $t$ is the \textbf{parameter}. If $I = [a, b]\mathclose{\text{,}}$ the curve starts at its \textbf{initial point} $\big(f(a), g(a)\big)$ and ends at its \textbf{terminal point} $\big(f(b), g(b)\big)\mathclose{\text{.}}$
+The variable $t$ is the \textbf{parameter}. If $I = [a,\allowbreak b]\mathclose{\text{,}}$ the curve starts at its \textbf{initial point} $\big(f(a),\allowbreak g(a)\big)$ and ends at its \textbf{terminal point} $\big(f(b),\allowbreak g(b)\big)\mathclose{\text{.}}$
 \end{definitionbox}
 
 The parameter is often time, but it need not be: in Section 16.3 it is an angle. Equations $x = f(t)\mathclose{\text{,}}$ $y = g(t)$ that trace a given curve are a \textbf{parametrisation} of it, and the direction in which the point moves as $t$ increases is the curve’s \textbf{orientation}, shown in figures by arrows.
@@ -69,19 +69,19 @@ The parameter is often time, but it need not be: in Section 16.3 it is an angle.
 \begin{examplebox}{Example 16.1\enspace\textperiodcentered\enspace Circles and ellipses}
 Describe the curves traced for $0 \le t \le 2\pi$ by (a) $x = \cos t\mathclose{\text{,}}$ $y = \sin t\mathclose{\text{;}}$ (b) $x = 3\cos t\mathclose{\text{,}}$ $y = 2\sin t\mathclose{\text{;}}$ (c) $x = \cos 2t\mathclose{\text{,}}$ $y = \sin 2t\mathclose{\text{;}}$ (d) $x = \sin t\mathclose{\text{,}}$ $y = \cos t\mathclose{\text{.}}$
 
-\textbf{(a)} By the definition of sine and cosine in \hyperref[m01:trig]{Section 1.4}, $(\cos t, \sin t)$ is the point of the unit circle at angle $t\mathclose{\text{.}}$ So as $t$ runs from 0 to $2\pi$ the point goes once round the unit circle, anticlockwise, from $(1, 0)$ back to $(1, 0)\mathclose{\text{.}}$ Every point satisfies $x^2 + y^2 = \cos^2 t + \sin^2 t = 1\mathclose{\text{.}}$
+\textbf{(a)} By the definition of sine and cosine in \hyperref[m01:trig]{Section 1.4}, $(\cos t,\allowbreak \sin t)$ is the point of the unit circle at angle $t\mathclose{\text{.}}$ So as $t$ runs from 0 to $2\pi$ the point goes once round the unit circle, anticlockwise, from $(1,\allowbreak 0)$ back to $(1,\allowbreak 0)\mathclose{\text{.}}$ Every point satisfies $x^2 + y^2 = \cos^2 t + \sin^2 t = 1\mathclose{\text{.}}$
 
 \textbf{(b)} Here $x/3 = \cos t$ and $y/2 = \sin t\mathclose{\text{,}}$ so
 
 \[
-\frac{x^2}{9} + \frac{y^2}{4} = \cos^2 t + \sin^2 t = 1.
+\fitmath{\frac{x^2}{9} + \frac{y^2}{4} = \cos^2 t + \sin^2 t = 1.}
 \]
 
-This is an \textbf{ellipse}: the unit circle stretched horizontally by the factor 3 and vertically by the factor 2 (\hyperref[m01:transformations]{Section 1.5}). It crosses the \mbox{$x$-axis} at $\pm3$ and the \mbox{$y$-axis} at $\pm2\mathclose{\text{,}}$ and the point goes round it once anticlockwise from $(3, 0)\mathclose{\text{.}}$ In general, for $a, b > 0\mathclose{\text{,}}$ $x = a\cos t\mathclose{\text{,}}$ $y = b\sin t$ traces the ellipse $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 1\mathclose{\text{;}}$ with $a = b = r$ it is the circle of radius $r$ centred at the origin.
+This is an \textbf{ellipse}: the unit circle stretched horizontally by the factor 3 and vertically by the factor 2 (\hyperref[m01:transformations]{Section 1.5}). It crosses the \mbox{$x$-axis} at $\pm3$ and the \mbox{$y$-axis} at $\pm2\mathclose{\text{,}}$ and the point goes round it once anticlockwise from $(3,\allowbreak 0)\mathclose{\text{.}}$ In general, for $a,\allowbreak b > 0\mathclose{\text{,}}$ $x = a\cos t\mathclose{\text{,}}$ $y = b\sin t$ traces the ellipse $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 1\mathclose{\text{;}}$ with $a = b = r$ it is the circle of radius $r$ centred at the origin.
 
 \textbf{(c)} Again $x^2 + y^2 = 1\mathclose{\text{,}}$ but the point is at angle $2t\mathclose{\text{:}}$ it goes round the unit circle twice as fast, and twice as $t$ runs from 0 to $2\pi\mathclose{\text{.}}$
 
-\textbf{(d)} Again $x^2 + y^2 = \sin^2 t + \cos^2 t = 1\mathclose{\text{.}}$ The point starts at $(0, 1)$ when $t = 0$ and is at $(1, 0)$ when $t = \pi/2\mathclose{\text{:}}$ it goes once round the circle \textbf{clockwise}, starting at the top.
+\textbf{(d)} Again $x^2 + y^2 = \sin^2 t + \cos^2 t = 1\mathclose{\text{.}}$ The point starts at $(0,\allowbreak 1)$ when $t = 0$ and is at $(1,\allowbreak 0)$ when $t = \pi/2\mathclose{\text{:}}$ it goes once round the circle \textbf{clockwise}, starting at the top.
 
 So one curve has many parametrisations, which differ in where they start, how fast they go and in which direction.
 \end{examplebox}
@@ -100,15 +100,15 @@ Eliminate the parameter, and describe each curve, for all real $t\mathclose{\tex
 \textbf{(a)} Solve the first equation for $t\mathclose{\text{:}}$ $t = (x - 1)/2\mathclose{\text{.}}$ Substitute into the second:
 
 \[
-y = 3 - \frac{x - 1}{2} = \frac{7 - x}{2}.
+\fitmath{y = 3 - \frac{x - 1}{2} = \frac{7 - x}{2}.}
 \]
 
-The curve is the line of slope $-\tfrac12$ through $(1, 3)\mathclose{\text{,}}$ the point at $t = 0\mathclose{\text{.}}$ As $t$ runs through $\R\mathclose{\text{,}}$ so does $x = 1 + 2t\mathclose{\text{,}}$ so the whole line is traced, from left to right.
+The curve is the line of slope $-\tfrac12$ through $(1,\allowbreak 3)\mathclose{\text{,}}$ the point at $t = 0\mathclose{\text{.}}$ As $t$ runs through $\R\mathclose{\text{,}}$ so does $x = 1 + 2t\mathclose{\text{,}}$ so the whole line is traced, from left to right.
 
 \textbf{(b)} Solving $x = t^2$ for $t$ gives two answers, $t = \pm\sqrt{x}\mathclose{\text{.}}$ Instead, square $y\mathclose{\text{:}}$
 
 \[
-y^2 = t^2\big(t^2 - 3\big)^2 = x(x - 3)^2.
+\fitmath{y^2 = t^2\big(t^2 - 3\big)^2 = x(x - 3)^2.}
 \]
 
 Conversely, every point with $y^2 = x(x - 3)^2$ is on the curve: such a point has $x \ge 0$ (for $x < 0$ the right side is negative), and its two possible values $y = \pm\sqrt{x}\,(x - 3)$ come from $t = \sqrt x$ and $t = -\sqrt x\mathclose{\text{.}}$ So the curve is exactly $y^2 = x(x - 3)^2\mathclose{\text{;}}$ Figure 16.1 shows its part with $-2 \le t \le 2\mathclose{\text{.}}$
@@ -117,36 +117,36 @@ Conversely, every point with $y^2 = x(x - 3)^2$ is on the curve: such a point ha
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Eliminating the parameter forgets which part of the curve is traced, and how. In Example 16.2(c) the equation $y = x^2$ describes a whole parabola, but the point reaches only its right half. The curve $x = \sin t\mathclose{\text{,}}$ $y = \sin^2 t$ also satisfies $y = x^2\mathclose{\text{,}}$ yet it moves back and forth for ever along the arc from $(-1, 1)$ to $(1, 1)\mathclose{\text{.}}$ After eliminating $t\mathclose{\text{,}}$ always check which values $x$ and $y$ can take.
+Eliminating the parameter forgets which part of the curve is traced, and how. In Example 16.2(c) the equation $y = x^2$ describes a whole parabola, but the point reaches only its right half. The curve $x = \sin t\mathclose{\text{,}}$ $y = \sin^2 t$ also satisfies $y = x^2\mathclose{\text{,}}$ yet it moves back and forth for ever along the arc from $(-1,\allowbreak 1)$ to $(1,\allowbreak 1)\mathclose{\text{.}}$ After eliminating $t\mathclose{\text{,}}$ always check which values $x$ and $y$ can take.
 \end{pitfallbox}
 
 \subsection*{The cycloid}\label{m16:cycloid}
 
 A \textbf{cycloid} is the curve traced by a point on the rim of a wheel that rolls along a straight line: a reflector on a bicycle wheel, seen from the side. It has no simple equation in $x$ and $y\mathclose{\text{,}}$ but its parametric equations follow from one fact about rolling.
 
-Let a circle of radius $r > 0$ roll to the right along the \mbox{$x$-axis}, without slipping, and let $P$ be the point of the circle that touches the ground at the origin at the start. As the parameter, take the angle $t$ (in radians) through which the circle has turned. Rolling without slipping means that the arc of the circle that has touched the ground is as long as the stretch of ground it touched. An arc of angle $t$ on a circle of radius $r$ has length $rt\mathclose{\text{,}}$ so the circle has rolled the distance $rt\mathclose{\text{:}}$ its centre is at $C = (rt, r)\mathclose{\text{,}}$ above the point of contact $T = (rt, 0)$ (Figure 16.2).
+Let a circle of radius $r > 0$ roll to the right along the \mbox{$x$-axis}, without slipping, and let $P$ be the point of the circle that touches the ground at the origin at the start. As the parameter, take the angle $t$ (in radians) through which the circle has turned. Rolling without slipping means that the arc of the circle that has touched the ground is as long as the stretch of ground it touched. An arc of angle $t$ on a circle of radius $r$ has length $rt\mathclose{\text{,}}$ so the circle has rolled the distance $rt\mathclose{\text{:}}$ its centre is at $C = (rt,\allowbreak r)\mathclose{\text{,}}$ above the point of contact $T = (rt,\allowbreak 0)$ (Figure 16.2).
 
 Where is $P\mathclose{\text{?}}$ Seen from $C\mathclose{\text{,}}$ it started straight down, at angle $-\pi/2\mathclose{\text{,}}$ and the circle rolls to the right by turning clockwise, so after turning through $t$ the point $P$ is at angle $-\pi/2 - t\mathclose{\text{.}}$ By the definition of sine and cosine, it is displaced from $C$ by
 
 \[
-\Big(r\cos\big(-\tfrac{\pi}{2} - t\big),\ r\sin\big(-\tfrac{\pi}{2} - t\big)\Big) = (-r\sin t,\ -r\cos t).
+\fitmath{\Big(r\cos\big(-\tfrac{\pi}{2} - t\big),\ r\sin\big(-\tfrac{\pi}{2} - t\big)\Big) = (-r\sin t,\ -r\cos t).}
 \]
 
-For $0 < t < \pi/2\mathclose{\text{,}}$ as in Figure 16.2, that is $r\sin t$ to the left of $C$ and $r\cos t$ below it. Adding $C = (rt, r)\mathclose{\text{:}}$
+For $0 < t < \pi/2\mathclose{\text{,}}$ as in Figure 16.2, that is $r\sin t$ to the left of $C$ and $r\cos t$ below it. Adding $C = (rt,\allowbreak r)\mathclose{\text{:}}$
 
 \[
-x = r(t - \sin t), \qquad y = r(1 - \cos t).
+\fitmath{x = r(t - \sin t), \qquad y = r(1 - \cos t).}
 \]
 
-As $t$ runs from 0 to $2\pi\mathclose{\text{,}}$ $P$ traces one \textbf{arch} of the cycloid: up from the origin to its highest point $(\pi r, 2r)$ at $t = \pi\mathclose{\text{,}}$ and down to $(2\pi r, 0)\mathclose{\text{,}}$ where it touches the ground again. The whole cycloid is a row of such arches, each $2\pi r$ wide and $2r$ high.
+As $t$ runs from 0 to $2\pi\mathclose{\text{,}}$ $P$ traces one \textbf{arch} of the cycloid: up from the origin to its highest point $(\pi r,\allowbreak 2r)$ at $t = \pi\mathclose{\text{,}}$ and down to $(2\pi r,\allowbreak 0)\mathclose{\text{,}}$ where it touches the ground again. The whole cycloid is a row of such arches, each $2\pi r$ wide and $2r$ high.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-16-2.pdf}
-\captionof{figure}{A circle of radius $r$ rolls to the right along the \mbox{$x$-axis}. When it has turned through the angle $t\mathclose{\text{,}}$ it has rolled the distance $rt$ (the green segment, as long as the green arc), so its centre is $C = (rt, r)\mathclose{\text{,}}$ and the point $P$ that started at the origin is $r\sin t$ to the left of $C$ and $r\cos t$ below it. The dashed part of the arch is still to come.}\label{m16:fig-16-2}
+\captionof{figure}{A circle of radius $r$ rolls to the right along the \mbox{$x$-axis}. When it has turned through the angle $t\mathclose{\text{,}}$ it has rolled the distance $rt$ (the green segment, as long as the green arc), so its centre is $C = (rt,\allowbreak r)\mathclose{\text{,}}$ and the point $P$ that started at the origin is $r\sin t$ to the left of $C$ and $r\cos t$ below it. The dashed part of the arch is still to come.}\label{m16:fig-16-2}
 \end{figurebox}
 
-\textbf{Lissajous curves.} Let $x$ and $y$ oscillate at different rates: $x = \sin 2t\mathclose{\text{,}}$ $y = \sin 3t\mathclose{\text{,}}$ $0 \le t \le 2\pi\mathclose{\text{.}}$ The point stays in the square $-1 \le x \le 1\mathclose{\text{,}}$ $-1 \le y \le 1\mathclose{\text{,}}$ swinging left and right twice while it swings up and down three times, and returns to its start at $t = 2\pi\mathclose{\text{.}}$ Such a \textbf{Lissajous curve} appears on an oscilloscope when two sine waves drive the horizontal and the vertical deflection of its beam, and the ratio of their frequencies can be read off the picture: this curve touches the top and the bottom of the square three times each (at $t = \pi/6, 5\pi/6, 3\pi/2$ and $t = \pi/2, 7\pi/6, 11\pi/6\mathclose{\text{)}}$ and each side twice. Trace it in the widget of Section 16.2.
+\textbf{Lissajous curves.} Let $x$ and $y$ oscillate at different rates: $x = \sin 2t\mathclose{\text{,}}$ $y = \sin 3t\mathclose{\text{,}}$ $0 \le t \le 2\pi\mathclose{\text{.}}$ The point stays in the square $-1 \le x \le 1\mathclose{\text{,}}$ $-1 \le y \le 1\mathclose{\text{,}}$ swinging left and right twice while it swings up and down three times, and returns to its start at $t = 2\pi\mathclose{\text{.}}$ Such a \textbf{Lissajous curve} appears on an oscilloscope when two sine waves drive the horizontal and the vertical deflection of its beam, and the ratio of their frequencies can be read off the picture: this curve touches the top and the bottom of the square three times each (at $t = \pi/6,\allowbreak 5\pi/6,\allowbreak 3\pi/2$ and $t = \pi/2,\allowbreak 7\pi/6,\allowbreak 11\pi/6\mathclose{\text{)}}$ and each side twice. Trace it in the widget of Section 16.2.
 
 \section{Calculus with parametric curves}\label{m16:parametric-calculus}
 
@@ -155,7 +155,7 @@ As $t$ runs from 0 to $2\pi\mathclose{\text{,}}$ $P$ traces one \textbf{arch} of
 Near most of its points, a parametric curve is the graph of a function and has a tangent line, whose slope comes from the chain rule. If near some $t$ the curve $x = f(t)\mathclose{\text{,}}$ $y = g(t)$ is the graph of a differentiable function $y = F(x)\mathclose{\text{,}}$ then $g(t) = F\big(f(t)\big)\mathclose{\text{,}}$ and the chain rule (\hyperref[m05:chain]{Section 5.5}) gives $g'(t) = F'\big(f(t)\big)\,f'(t)\mathclose{\text{,}}$ that is,
 
 \[
-\frac{dy}{dt} = \frac{dy}{dx}\cdot\frac{dx}{dt},
+\fitmath{\frac{dy}{dt} = \frac{dy}{dx}\cdot\frac{dx}{dt},}
 \]
 
 and where $dx/dt \ne 0$ you can divide by it. The theorem says when the assumption holds.
@@ -164,7 +164,7 @@ and where $dx/dt \ne 0$ you can divide by it. The theorem says when the assumpti
 Let $f$ and $g$ be differentiable on an open interval $I\mathclose{\text{,}}$ with $f'$ continuous on $I\mathclose{\text{,}}$ and let $t_0$ be a point of $I$ with $f'(t_0) \ne 0\mathclose{\text{.}}$ Then there is an open interval $J$ around $t_0$ on which $f$ is one-to-one; the part of the curve $x = f(t)\mathclose{\text{,}}$ $y = g(t)$ with $t$ in $J$ is the graph of a function $y = F(x)\mathclose{\text{;}}$ and $F$ is differentiable at $x_0 = f(t_0)\mathclose{\text{,}}$ with
 
 \[
-F'(x_0) = \frac{g'(t_0)}{f'(t_0)}, \quad\text{that is,}\quad \frac{dy}{dx} = \frac{dy/dt}{dx/dt}.
+\fitmath{F'(x_0) = \frac{g'(t_0)}{f'(t_0)}, \quad\text{that is,}\quad \frac{dy}{dx} = \frac{dy/dt}{dx/dt}.}
 \]
 \end{theorembox}
 
@@ -172,7 +172,7 @@ F'(x_0) = \frac{g'(t_0)}{f'(t_0)}, \quad\text{that is,}\quad \frac{dy}{dx} = \fr
 As $t \to t_0\mathclose{\text{,}}$ $f'(t) \to f'(t_0)\mathclose{\text{,}}$ because $f'$ is continuous; since $f'(t_0) \ne 0\mathclose{\text{,}}$ $f'(t)$ has the sign of $f'(t_0)$ for all $t$ in some open interval $J$ around $t_0\mathclose{\text{.}}$ A function whose derivative is positive on an interval is strictly increasing there, and one whose derivative is negative is strictly decreasing (Module 8, a consequence of the Mean Value Theorem). Either way $f$ is one-to-one on $J\mathclose{\text{,}}$ and continuous, being differentiable. So each value $x = f(t)$ with $t$ in $J$ comes from exactly one $t = f^{-1}(x)\mathclose{\text{,}}$ and the part of the curve with $t$ in $J$ is the graph of $F(x) = g\big(f^{-1}(x)\big)\mathclose{\text{.}}$ By the theorem on the derivative of an inverse function (\hyperref[m06:inverse-functions]{Section 6.2}), $f^{-1}$ is differentiable at $x_0\mathclose{\text{,}}$ with derivative $1/f'(t_0)\mathclose{\text{.}}$ By the chain rule, $F$ is differentiable at $x_0$ and
 
 \[
-F'(x_0) = g'\big(f^{-1}(x_0)\big)\,\big(f^{-1}\big)'(x_0) = \frac{g'(t_0)}{f'(t_0)}.
+\fitmath{F'(x_0) = g'\big(f^{-1}(x_0)\big)\,\big(f^{-1}\big)'(x_0) = \frac{g'(t_0)}{f'(t_0)}.}
 \]
 \end{proof}
 
@@ -189,22 +189,22 @@ On the curve $x = f(t)\mathclose{\text{,}}$ $y = g(t)\mathclose{\text{,}}$ with 
 \end{keyideabox}
 
 \begin{examplebox}{Example 16.3\enspace\textperiodcentered\enspace Tangents of a self-crossing curve}
-For the curve $x = t^2\mathclose{\text{,}}$ $y = t^3 - 3t$ of Figure 16.1, find $dy/dx\mathclose{\text{,}}$ the points where the tangent line is horizontal or vertical, and the tangent lines at $(3, 0)\mathclose{\text{.}}$
+For the curve $x = t^2\mathclose{\text{,}}$ $y = t^3 - 3t$ of Figure 16.1, find $dy/dx\mathclose{\text{,}}$ the points where the tangent line is horizontal or vertical, and the tangent lines at $(3,\allowbreak 0)\mathclose{\text{.}}$
 
 Here $\dfrac{dx}{dt} = 2t$ and $\dfrac{dy}{dt} = 3t^2 - 3 = 3(t - 1)(t + 1)\mathclose{\text{.}}$ For $t \ne 0\mathclose{\text{,}}$
 
 \[
-\frac{dy}{dx} = \frac{3t^2 - 3}{2t}.
+\fitmath{\frac{dy}{dx} = \frac{3t^2 - 3}{2t}.}
 \]
 
-\textbf{Horizontal:} $dy/dt = 0$ at $t = \pm1\mathclose{\text{,}}$ where $dx/dt = \pm2 \ne 0\mathclose{\text{.}}$ The tangent line is horizontal at $(1, -2)$ ($t = 1\mathclose{\text{)}}$ and at $(1, 2)$ ($t = -1\mathclose{\text{),}}$ where $y(t)$ turns.
+\textbf{Horizontal:} $dy/dt = 0$ at $t = \pm1\mathclose{\text{,}}$ where $dx/dt = \pm2 \ne 0\mathclose{\text{.}}$ The tangent line is horizontal at $(1,\allowbreak -2)$ ($t = 1\mathclose{\text{)}}$ and at $(1,\allowbreak 2)$ ($t = -1\mathclose{\text{),}}$ where $y(t)$ turns.
 
 \textbf{Vertical:} $dx/dt = 0$ only at $t = 0\mathclose{\text{,}}$ where $dy/dt = -3 \ne 0\mathclose{\text{.}}$ The tangent line is vertical at the origin, where $x(t)$ turns.
 
-\textbf{At $(3, 0)\mathclose{\text{:}}$} the point is reached twice, at $t = \sqrt3$ and at $t = -\sqrt3\mathclose{\text{.}}$ At $t = \sqrt3$ the slope is $\dfrac{9 - 3}{2\sqrt3} = \dfrac{3}{\sqrt3} = \sqrt3\mathclose{\text{;}}$ at $t = -\sqrt3$ it is $\dfrac{6}{-2\sqrt3} = -\sqrt3\mathclose{\text{.}}$ So the curve has two tangent lines there, one for each pass:
+\textbf{At $(3,\allowbreak 0)\mathclose{\text{:}}$} the point is reached twice, at $t = \sqrt3$ and at $t = -\sqrt3\mathclose{\text{.}}$ At $t = \sqrt3$ the slope is $\dfrac{9 - 3}{2\sqrt3} = \dfrac{3}{\sqrt3} = \sqrt3\mathclose{\text{;}}$ at $t = -\sqrt3$ it is $\dfrac{6}{-2\sqrt3} = -\sqrt3\mathclose{\text{.}}$ So the curve has two tangent lines there, one for each pass:
 
 \[
-y = \sqrt3\,(x - 3) \quad\text{and}\quad y = -\sqrt3\,(x - 3).
+\fitmath{y = \sqrt3\,(x - 3) \quad\text{and}\quad y = -\sqrt3\,(x - 3).}
 \]
 
 The slope is a function of $t\mathclose{\text{,}}$ not of the point: to find the slope at a point, first find the values of $t$ that give it.
@@ -213,22 +213,22 @@ The slope is a function of $t\mathclose{\text{,}}$ not of the point: to find the
 \begin{examplebox}{Example 16.4\enspace\textperiodcentered\enspace The slope of the cycloid}
 Find the slope of the cycloid $x = r(t - \sin t)\mathclose{\text{,}}$ $y = r(1 - \cos t)\mathclose{\text{,}}$ and describe the curve where it touches the ground.
 
-$\dfrac{dx}{dt} = r(1 - \cos t)$ and $\dfrac{dy}{dt} = r\sin t\mathclose{\text{.}}$ The first is 0 exactly when $\cos t = 1\mathclose{\text{,}}$ at $t = 0, \pm2\pi, \pm4\pi, \dots\mathclose{\text{:}}$ where $P$ touches the ground. Elsewhere
+$\dfrac{dx}{dt} = r(1 - \cos t)$ and $\dfrac{dy}{dt} = r\sin t\mathclose{\text{.}}$ The first is 0 exactly when $\cos t = 1\mathclose{\text{,}}$ at $t = 0,\allowbreak \pm2\pi,\allowbreak \pm4\pi,\allowbreak \dots\mathclose{\text{:}}$ where $P$ touches the ground. Elsewhere
 
 \[
-\frac{dy}{dx} = \frac{r\sin t}{r(1 - \cos t)} = \frac{\sin t}{1 - \cos t}.
+\fitmath{\frac{dy}{dx} = \frac{r\sin t}{r(1 - \cos t)} = \frac{\sin t}{1 - \cos t}.}
 \]
 
 This simplifies. The addition formulas of \hyperref[m01:trig]{Section 1.4}, with both angles equal to $t/2\mathclose{\text{,}}$ give the \textbf{double-angle formulas}
 
 \[
-\begin{aligned} \sin t &= 2\sin\tfrac{t}{2}\cos\tfrac{t}{2}, \\ \cos t &= \cos^2\tfrac{t}{2} - \sin^2\tfrac{t}{2} = 1 - 2\sin^2\tfrac{t}{2}, \end{aligned}
+\fitmath{\begin{aligned} \sin t &= 2\sin\tfrac{t}{2}\cos\tfrac{t}{2}, \\ \cos t &= \cos^2\tfrac{t}{2} - \sin^2\tfrac{t}{2} = 1 - 2\sin^2\tfrac{t}{2}, \end{aligned}}
 \]
 
 the last step by $\cos^2 + \sin^2 = 1\mathclose{\text{.}}$ So $1 - \cos t = 2\sin^2\tfrac{t}{2}\mathclose{\text{,}}$ and
 
 \[
-\frac{dy}{dx} = \frac{2\sin\frac{t}{2}\cos\frac{t}{2}}{2\sin^2\frac{t}{2}} = \frac{\cos\frac{t}{2}}{\sin\frac{t}{2}} = \cot\frac{t}{2}.
+\fitmath{\frac{dy}{dx} = \frac{2\sin\frac{t}{2}\cos\frac{t}{2}}{2\sin^2\frac{t}{2}} = \frac{\cos\frac{t}{2}}{\sin\frac{t}{2}} = \cot\frac{t}{2}.}
 \]
 
 At $t = \pi\mathclose{\text{,}}$ the top of the arch, the slope is $\cot\tfrac{\pi}{2} = 0\mathclose{\text{.}}$ As $t \to 0^+\mathclose{\text{,}}$ $\cos\tfrac{t}{2} \to 1$ and $\sin\tfrac{t}{2} \to 0^+\mathclose{\text{,}}$ so the slope tends to $+\infty\mathclose{\text{;}}$ as $t \to 2\pi^-$ it tends to $-\infty\mathclose{\text{.}}$ So each arch leaves the ground vertically and comes back down vertically, and neighbouring arches meet in a sharp point, a \textbf{cusp}. There both $dx/dt$ and $dy/dt$ are 0: $P$ is momentarily at rest, as the point of a rolling wheel that touches the ground always is.
@@ -238,7 +238,7 @@ At $t = \pi\mathclose{\text{,}}$ the top of the arch, the slope is $\cot\tfrac{\
 The slope is $\dfrac{dy/dt}{dx/dt}\mathclose{\text{,}}$ not $\dfrac{dx/dt}{dy/dt}\mathclose{\text{:}}$ the second is $dx/dy\mathclose{\text{,}}$ the slope with the axes swapped. And where $dx/dt$ and $dy/dt$ are both 0, no conclusion follows. The curve $x = t^3\mathclose{\text{,}}$ $y = t^2$ has a cusp at the origin (it is $y = x^{2/3}\mathclose{\text{),}}$ while $x = t^3\mathclose{\text{,}}$ $y = t^3$ is the smooth line $y = x\mathclose{\text{,}}$ traced with a pause at the origin; both have $dx/dt = dy/dt = 0$ at $t = 0\mathclose{\text{.}}$
 \end{pitfallbox}
 
-\textbf{Velocity.} If $t$ is time, draw an arrow from the point $(x, y)$ with horizontal part $dx/dt$ and vertical part $dy/dt\mathclose{\text{,}}$ the rates at which the point moves across and up. When $dx/dt \ne 0\mathclose{\text{,}}$ its slope is $\dfrac{dy/dt}{dx/dt} = \dfrac{dy}{dx}\mathclose{\text{;}}$ when $dx/dt = 0$ and $dy/dt \ne 0\mathclose{\text{,}}$ the arrow is vertical. In either case it lies along the tangent line, pointing the way the curve is traced. Its length $\sqrt{(dx/dt)^2 + (dy/dt)^2}$ is the \textbf{speed} of the point (integrating it gives the distance travelled, as the next subsection shows). If both derivatives are 0, the speed is 0 and the arrow has no direction. Section 16.4 calls such an arrow a vector, and Section 16.8 calls this one the \textbf{velocity}.
+\textbf{Velocity.} If $t$ is time, draw an arrow from the point $(x,\allowbreak y)$ with horizontal part $dx/dt$ and vertical part $dy/dt\mathclose{\text{,}}$ the rates at which the point moves across and up. When $dx/dt \ne 0\mathclose{\text{,}}$ its slope is $\dfrac{dy/dt}{dx/dt} = \dfrac{dy}{dx}\mathclose{\text{;}}$ when $dx/dt = 0$ and $dy/dt \ne 0\mathclose{\text{,}}$ the arrow is vertical. In either case it lies along the tangent line, pointing the way the curve is traced. Its length $\sqrt{(dx/dt)^2 + (dy/dt)^2}$ is the \textbf{speed} of the point (integrating it gives the distance travelled, as the next subsection shows). If both derivatives are 0, the speed is 0 and the arrow has no direction. Section 16.4 calls such an arrow a vector, and Section 16.8 calls this one the \textbf{velocity}.
 
 \begin{widgetbox}
 The web edition has an interactive demonstration here (\code{parametric-curve}): \url{https://wrwei.github.io/tutorials/calculus/module_16_EN.html\#parametric-calculus}
@@ -246,26 +246,26 @@ The web edition has an interactive demonstration here (\code{parametric-curve}):
 
 \subsection*{Arc length}\label{m16:arc-length}
 
-Module 12 defined the length of the graph of a function as the limit of the lengths of inscribed polygons, and found the formula $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx\mathclose{\text{.}}$ The same polygons measure a parametric curve. Cut $[a, b]$ into $n$ equal pieces, at $a = t_0 < t_1 < \dots < t_n = b\mathclose{\text{,}}$ with $\Delta t = (b - a)/n\mathclose{\text{,}}$ and join the points $P_i = \big(f(t_i), g(t_i)\big)$ in order. With $\Delta x_i = f(t_i) - f(t_{i-1})$ and $\Delta y_i = g(t_i) - g(t_{i-1})\mathclose{\text{,}}$ the chord from $P_{i-1}$ to $P_i$ has length
+Module 12 defined the length of the graph of a function as the limit of the lengths of inscribed polygons, and found the formula $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx\mathclose{\text{.}}$ The same polygons measure a parametric curve. Cut $[a,\allowbreak b]$ into $n$ equal pieces, at $a = t_0 < t_1 < \dots < t_n = b\mathclose{\text{,}}$ with $\Delta t = (b - a)/n\mathclose{\text{,}}$ and join the points $P_i = \big(f(t_i),\allowbreak g(t_i)\big)$ in order. With $\Delta x_i = f(t_i) - f(t_{i-1})$ and $\Delta y_i = g(t_i) - g(t_{i-1})\mathclose{\text{,}}$ the chord from $P_{i-1}$ to $P_i$ has length
 
 \[
-\sqrt{(\Delta x_i)^2 + (\Delta y_i)^2} = \sqrt{\Big(\frac{\Delta x_i}{\Delta t}\Big)^2 + \Big(\frac{\Delta y_i}{\Delta t}\Big)^2}\;\Delta t.
+\fitmath{\sqrt{(\Delta x_i)^2 + (\Delta y_i)^2} = \sqrt{\Big(\frac{\Delta x_i}{\Delta t}\Big)^2 + \Big(\frac{\Delta y_i}{\Delta t}\Big)^2}\;\Delta t.}
 \]
 
 As $\Delta t \to 0\mathclose{\text{,}}$ the two difference quotients approach $f'(t)$ and $g'(t)\mathclose{\text{,}}$ so the sum of the chords should approach an integral. The \textbf{length of the path} traced from $t = a$ to $t = b$ is the limit of the lengths of these polygons as $n \to \infty\mathclose{\text{,}}$ if the limit exists; when the path traces a curve once, it is the length of the curve.
 
 \begin{theorembox}{Theorem 16.2\enspace\textperiodcentered\enspace Arc length of a parametric curve}
-If $f'$ and $g'$ are continuous on $[a, b]\mathclose{\text{,}}$ the length of the path $x = f(t)\mathclose{\text{,}}$ $y = g(t)\mathclose{\text{,}}$ $a \le t \le b\mathclose{\text{,}}$ is
+If $f'$ and $g'$ are continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ the length of the path $x = f(t)\mathclose{\text{,}}$ $y = g(t)\mathclose{\text{,}}$ $a \le t \le b\mathclose{\text{,}}$ is
 
 \[
-L = \int_a^b \sqrt{\Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2}\,dt.
+\fitmath{L = \int_a^b \sqrt{\Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2}\,dt.}
 \]
 \end{theorembox}
 
-\textbf{The idea of the proof.} By the Mean Value Theorem (Module 8), $\Delta x_i = f'(t_i^*)\,\Delta t$ and $\Delta y_i = g'(t_i^{**})\,\Delta t$ for some points $t_i^*$ and $t_i^{**}$ in $[t_{i-1}, t_i]\mathclose{\text{.}}$ So the polygon has length
+\textbf{The idea of the proof.} By the Mean Value Theorem (Module 8), $\Delta x_i = f'(t_i^*)\,\Delta t$ and $\Delta y_i = g'(t_i^{**})\,\Delta t$ for some points $t_i^*$ and $t_i^{**}$ in $[t_{i-1},\allowbreak t_i]\mathclose{\text{.}}$ So the polygon has length
 
 \[
-\sum_{i=1}^{n} \sqrt{f'(t_i^*)^2 + g'(t_i^{**})^2}\;\Delta t.
+\fitmath{\sum_{i=1}^{n} \sqrt{f'(t_i^*)^2 + g'(t_i^{**})^2}\;\Delta t.}
 \]
 
 If $t_i^{**}$ were $t_i^*\mathclose{\text{,}}$ this would be a Riemann sum of the continuous function $\sqrt{f'(t)^2 + g'(t)^2}\mathclose{\text{,}}$ and it would approach the integral (Module 9), exactly as in Module 12. The two points may differ, but they are at most $\Delta t$ apart, so $g'(t_i^{**})$ is close to $g'(t_i^*)$ when $\Delta t$ is small. The Going deeper box makes “close” precise.
@@ -274,16 +274,16 @@ If $t_i^{**}$ were $t_i^*\mathclose{\text{,}}$ this would be a Riemann sum of th
 Let $P_n$ be the length of the polygon, and $Q_n = \sum \sqrt{f'(t_i^*)^2 + g'(t_i^*)^2}\,\Delta t\mathclose{\text{,}}$ a Riemann sum that tends to $L$ (Module 9). For any numbers $p\mathclose{\text{,}}$ $q$ and $q'\mathclose{\text{,}}$
 
 \[
-\Big|\sqrt{p^2 + q^2} - \sqrt{p^2 + q'^2}\Big| \le \abs{q - q'}:
+\fitmath{\Big|\sqrt{p^2 + q^2} - \sqrt{p^2 + q'^2}\Big| \le \abs{q - q'}:}
 \]
 
-the square roots are the distances from the origin to the points $(p, q)$ and $(p, q')\mathclose{\text{,}}$ which are $\abs{q - q'}$ apart, and by the triangle inequality two such distances differ by at most that much. So
+the square roots are the distances from the origin to the points $(p,\allowbreak q)$ and $(p,\allowbreak q')\mathclose{\text{,}}$ which are $\abs{q - q'}$ apart, and by the triangle inequality two such distances differ by at most that much. So
 
 \[
-\abs{P_n - Q_n} \le \sum_{i=1}^{n} \abs{g'(t_i^{**}) - g'(t_i^*)}\,\Delta t.
+\fitmath{\abs{P_n - Q_n} \le \sum_{i=1}^{n} \abs{g'(t_i^{**}) - g'(t_i^*)}\,\Delta t.}
 \]
 
-A function continuous on a closed interval is \textbf{uniformly continuous} there: for every $\varepsilon > 0$ there is a $\delta > 0$ such that $\abs{g'(s) - g'(s')} < \varepsilon$ whenever $s$ and $s'$ in $[a, b]$ are less than $\delta$ apart. (This theorem, like the integrability of continuous functions in Module 9, needs the completeness of the real numbers; the series uses it without proof.) Once $\Delta t < \delta\mathclose{\text{,}}$ every term of the sum is less than $\varepsilon\,\Delta t\mathclose{\text{,}}$ so $\abs{P_n - Q_n} < \varepsilon(b - a)\mathclose{\text{.}}$ Hence $P_n - Q_n \to 0\mathclose{\text{,}}$ and $P_n \to L\mathclose{\text{.}}$
+A function continuous on a closed interval is \textbf{uniformly continuous} there: for every $\varepsilon > 0$ there is a $\delta > 0$ such that $\abs{g'(s) - g'(s')} < \varepsilon$ whenever $s$ and $s'$ in $[a,\allowbreak b]$ are less than $\delta$ apart. (This theorem, like the integrability of continuous functions in Module 9, needs the completeness of the real numbers; the series uses it without proof.) Once $\Delta t < \delta\mathclose{\text{,}}$ every term of the sum is less than $\varepsilon\,\Delta t\mathclose{\text{,}}$ so $\abs{P_n - Q_n} < \varepsilon(b - a)\mathclose{\text{.}}$ Hence $P_n - Q_n \to 0\mathclose{\text{,}}$ and $P_n \to L\mathclose{\text{.}}$
 \end{deeperbox}
 
 If $t$ is time, the integrand is the speed, and Theorem 16.2 says that the distance travelled is the integral of the speed: like the car of \hyperref[m01:about]{Section 1.1}, whose odometer adds up its speedometer’s readings. For the graph of $y = f(x)\mathclose{\text{,}}$ take $x = t\mathclose{\text{,}}$ $y = f(t)\mathclose{\text{:}}$ the integrand becomes $\sqrt{1 + f'(t)^2}\mathclose{\text{,}}$ and Theorem 16.2 gives Module 12’s formula.
@@ -294,7 +294,7 @@ Let $r > 0\mathclose{\text{.}}$ Find the length of (a) the circle $x = r\cos t\m
 \textbf{(a)} $\dfrac{dx}{dt} = -r\sin t$ and $\dfrac{dy}{dt} = r\cos t\mathclose{\text{,}}$ so the integrand is $\sqrt{r^2\sin^2 t + r^2\cos^2 t} = r\mathclose{\text{,}}$ and
 
 \[
-L = \int_0^{2\pi} r\,dt = 2\pi r,
+\fitmath{L = \int_0^{2\pi} r\,dt = 2\pi r,}
 \]
 
 the circumference, as it should be.
@@ -302,13 +302,13 @@ the circumference, as it should be.
 \textbf{(b)} Square and add the derivatives of Example 16.4, and use $\cos^2 t + \sin^2 t = 1$ and then $1 - \cos t = 2\sin^2\tfrac{t}{2}\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2 &= r^2(1 - \cos t)^2 + r^2\sin^2 t \\ &= r^2\big(1 - 2\cos t + \cos^2 t + \sin^2 t\big) \\ &= r^2(2 - 2\cos t) = 4r^2\sin^2\tfrac{t}{2}. \end{aligned}
+\fitmath{\begin{aligned} \Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2 &= r^2(1 - \cos t)^2 + r^2\sin^2 t \\ &= r^2\big(1 - 2\cos t + \cos^2 t + \sin^2 t\big) \\ &= r^2(2 - 2\cos t) = 4r^2\sin^2\tfrac{t}{2}. \end{aligned}}
 \]
 
-For $0 \le t \le 2\pi\mathclose{\text{,}}$ the angle $t/2$ lies in $[0, \pi]\mathclose{\text{,}}$ where $\sin\tfrac{t}{2} \ge 0\mathclose{\text{;}}$ so the square root is $2r\sin\tfrac{t}{2}\mathclose{\text{.}}$ Substitute $u = t/2\mathclose{\text{,}}$ $du = \tfrac12\,dt$ (\hyperref[m10:definite-substitution]{Section 10.7}); the limits $t = 0$ and $t = 2\pi$ become $u = 0$ and $u = \pi\mathclose{\text{:}}$
+For $0 \le t \le 2\pi\mathclose{\text{,}}$ the angle $t/2$ lies in $[0,\allowbreak \pi]\mathclose{\text{,}}$ where $\sin\tfrac{t}{2} \ge 0\mathclose{\text{;}}$ so the square root is $2r\sin\tfrac{t}{2}\mathclose{\text{.}}$ Substitute $u = t/2\mathclose{\text{,}}$ $du = \tfrac12\,dt$ (\hyperref[m10:definite-substitution]{Section 10.7}); the limits $t = 0$ and $t = 2\pi$ become $u = 0$ and $u = \pi\mathclose{\text{:}}$
 
 \[
-\begin{aligned} L &= \int_0^{2\pi} 2r\sin\tfrac{t}{2}\,dt = 4r\int_0^{\pi} \sin u\,du \\ &= 4r\big[-\cos u\big]_0^{\pi} = 4r(1 + 1) = 8r. \end{aligned}
+\fitmath{\begin{aligned} L &= \int_0^{2\pi} 2r\sin\tfrac{t}{2}\,dt = 4r\int_0^{\pi} \sin u\,du \\ &= 4r\big[-\cos u\big]_0^{\pi} = 4r(1 + 1) = 8r. \end{aligned}}
 \]
 
 One arch of a cycloid is exactly $8r$ long, four times the diameter of the wheel, although its base is only $2\pi r \approx 6.28r\mathclose{\text{.}}$ In one turn of a bicycle wheel, the reflector travels $8/(2\pi) \approx 1.273$ times as far as the bicycle: about 27\% further.
@@ -323,42 +323,42 @@ $\sqrt{\sin^2(t/2)}$ is $\abs{\sin(t/2)}\mathclose{\text{,}}$ not $\sin(t/2)\mat
 A radar station does not report an aircraft as “40 km east and 30 km north”. It reports a distance, 50 km, and a direction. Describing points by a distance and an angle gives \textbf{polar coordinates}, in which circles centred at the origin, spirals and flower-like curves have short equations.
 
 \begin{definitionbox}{Definition 16.2\enspace\textperiodcentered\enspace Polar coordinates}
-Fix the origin $O\mathclose{\text{,}}$ called the \textbf{pole}, and the positive \mbox{$x$-axis}, called the \textbf{polar axis}. A point $P$ has \textbf{polar coordinates} $(r, \theta)$ if
+Fix the origin $O\mathclose{\text{,}}$ called the \textbf{pole}, and the positive \mbox{$x$-axis}, called the \textbf{polar axis}. A point $P$ has \textbf{polar coordinates} $(r,\allowbreak \theta)$ if
 
 \[
-x = r\cos\theta, \qquad y = r\sin\theta.
+\fitmath{x = r\cos\theta, \qquad y = r\sin\theta.}
 \]
 
-For $r > 0\mathclose{\text{,}}$ $r$ is the distance from $O$ to $P\mathclose{\text{,}}$ and $\theta$ is an angle (in radians) from the polar axis to the ray from $O$ through $P\mathclose{\text{,}}$ measured anticlockwise. For $r < 0\mathclose{\text{,}}$ the point $(r, \theta)$ lies on the opposite ray, at distance $\abs{r}$ from $O\mathclose{\text{.}}$ The pole is $(0, \theta)$ for every $\theta\mathclose{\text{.}}$
+For $r > 0\mathclose{\text{,}}$ $r$ is the distance from $O$ to $P\mathclose{\text{,}}$ and $\theta$ is an angle (in radians) from the polar axis to the ray from $O$ through $P\mathclose{\text{,}}$ measured anticlockwise. For $r < 0\mathclose{\text{,}}$ the point $(r,\allowbreak \theta)$ lies on the opposite ray, at distance $\abs{r}$ from $O\mathclose{\text{.}}$ The pole is $(0,\allowbreak \theta)$ for every $\theta\mathclose{\text{.}}$
 \end{definitionbox}
 
-Figure 16.3 (top left) shows a point with its polar coordinates. Unlike Cartesian coordinates, polar coordinates are not unique: $(r, \theta)\mathclose{\text{,}}$ $(r, \theta + 2\pi)$ and $(-r, \theta + \pi)$ are the same point, because sine and cosine have period $2\pi\mathclose{\text{,}}$ while $\cos(\theta + \pi) = -\cos\theta$ and $\sin(\theta + \pi) = -\sin\theta\mathclose{\text{.}}$ To go back, square and add, and divide:
+Figure 16.3 (top left) shows a point with its polar coordinates. Unlike Cartesian coordinates, polar coordinates are not unique: $(r,\allowbreak \theta)\mathclose{\text{,}}$ $(r,\allowbreak \theta + 2\pi)$ and $(-r,\allowbreak \theta + \pi)$ are the same point, because sine and cosine have period $2\pi\mathclose{\text{,}}$ while $\cos(\theta + \pi) = -\cos\theta$ and $\sin(\theta + \pi) = -\sin\theta\mathclose{\text{.}}$ To go back, square and add, and divide:
 
 \[
-r^2 = x^2 + y^2, \qquad \tan\theta = \frac{y}{x} \quad (x \ne 0).
+\fitmath{r^2 = x^2 + y^2, \qquad \tan\theta = \frac{y}{x} \quad (x \ne 0).}
 \]
 
 \begin{examplebox}{Example 16.6\enspace\textperiodcentered\enspace Converting coordinates}
-(a) Find the Cartesian coordinates of the points with polar coordinates $(4, 5\pi/6)$ and $(-2, \pi/4)\mathclose{\text{.}}$ (b) Find polar coordinates, with $r > 0$ and $0 \le \theta < 2\pi\mathclose{\text{,}}$ of the points $(-1, \sqrt3)$ and $(-3, -3)\mathclose{\text{.}}$
+(a) Find the Cartesian coordinates of the points with polar coordinates $(4,\allowbreak 5\pi/6)$ and $(-2,\allowbreak \pi/4)\mathclose{\text{.}}$ (b) Find polar coordinates, with $r > 0$ and $0 \le \theta < 2\pi\mathclose{\text{,}}$ of the points $(-1,\allowbreak \sqrt3)$ and $(-3,\allowbreak -3)\mathclose{\text{.}}$
 
-\textbf{(a)} For $(4, 5\pi/6)\mathclose{\text{:}}$ $x = 4\cos\tfrac{5\pi}{6} = 4\big(-\tfrac{\sqrt3}{2}\big) = -2\sqrt3$ and $y = 4\sin\tfrac{5\pi}{6} = 4\cdot\tfrac12 = 2\mathclose{\text{,}}$ so the point is $\big(-2\sqrt3, 2\big)\mathclose{\text{.}}$ For $(-2, \pi/4)\mathclose{\text{:}}$ $x = -2\cos\tfrac{\pi}{4} = -\sqrt2$ and $y = -2\sin\tfrac{\pi}{4} = -\sqrt2\mathclose{\text{.}}$ The point $\big(-\sqrt2, -\sqrt2\big)$ is in the third quadrant, opposite to the direction $\pi/4\mathclose{\text{,}}$ as a negative $r$ requires.
+\textbf{(a)} For $(4,\allowbreak 5\pi/6)\mathclose{\text{:}}$ $x = 4\cos\tfrac{5\pi}{6} = 4\big(-\tfrac{\sqrt3}{2}\big) = -2\sqrt3$ and $y = 4\sin\tfrac{5\pi}{6} = 4\cdot\tfrac12 = 2\mathclose{\text{,}}$ so the point is $\big(-2\sqrt3,\allowbreak 2\big)\mathclose{\text{.}}$ For $(-2,\allowbreak \pi/4)\mathclose{\text{:}}$ $x = -2\cos\tfrac{\pi}{4} = -\sqrt2$ and $y = -2\sin\tfrac{\pi}{4} = -\sqrt2\mathclose{\text{.}}$ The point $\big(-\sqrt2,\allowbreak -\sqrt2\big)$ is in the third quadrant, opposite to the direction $\pi/4\mathclose{\text{,}}$ as a negative $r$ requires.
 
-\textbf{(b)} For $(-1, \sqrt3)\mathclose{\text{:}}$ $r = \sqrt{1 + 3} = 2\mathclose{\text{,}}$ and $\theta$ must satisfy $\cos\theta = x/r = -\tfrac12$ and $\sin\theta = y/r = \tfrac{\sqrt3}{2}\mathclose{\text{,}}$ so $\theta = \tfrac{2\pi}{3}$ (Example 1.8). For $(-3, -3)\mathclose{\text{:}}$ $r = \sqrt{18} = 3\sqrt2\mathclose{\text{,}}$ and $\cos\theta = \sin\theta = -\tfrac{1}{\sqrt2}\mathclose{\text{,}}$ so $\theta = \tfrac{5\pi}{4}\mathclose{\text{.}}$
+\textbf{(b)} For $(-1,\allowbreak \sqrt3)\mathclose{\text{:}}$ $r = \sqrt{1 + 3} = 2\mathclose{\text{,}}$ and $\theta$ must satisfy $\cos\theta = x/r = -\tfrac12$ and $\sin\theta = y/r = \tfrac{\sqrt3}{2}\mathclose{\text{,}}$ so $\theta = \tfrac{2\pi}{3}$ (Example 1.8). For $(-3,\allowbreak -3)\mathclose{\text{:}}$ $r = \sqrt{18} = 3\sqrt2\mathclose{\text{,}}$ and $\cos\theta = \sin\theta = -\tfrac{1}{\sqrt2}\mathclose{\text{,}}$ so $\theta = \tfrac{5\pi}{4}\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-When choosing $r > 0\mathclose{\text{,}}$ $\theta = \arctan(y/x)$ is right only when $x > 0\mathclose{\text{:}}$ the arctangent gives angles between $-\pi/2$ and $\pi/2\mathclose{\text{,}}$ which point into the right half of the plane. For $(-3, -3)\mathclose{\text{,}}$ $\arctan\dfrac{-3}{-3} = \arctan 1 = \dfrac{\pi}{4}$ points into the first quadrant, exactly the wrong way; the right angle is $\dfrac{\pi}{4} + \pi = \dfrac{5\pi}{4}\mathclose{\text{.}}$ Decide the quadrant from the signs of $x$ and $y$ first. (Python’s \code{math.atan2(y, x)} does this, and returns an angle in $[-\pi, \pi]\mathclose{\text{.)}}$
+When choosing $r > 0\mathclose{\text{,}}$ $\theta = \arctan(y/x)$ is right only when $x > 0\mathclose{\text{:}}$ the arctangent gives angles between $-\pi/2$ and $\pi/2\mathclose{\text{,}}$ which point into the right half of the plane. For $(-3,\allowbreak -3)\mathclose{\text{,}}$ $\arctan\dfrac{-3}{-3} = \arctan 1 = \dfrac{\pi}{4}$ points into the first quadrant, exactly the wrong way; the right angle is $\dfrac{\pi}{4} + \pi = \dfrac{5\pi}{4}\mathclose{\text{.}}$ Decide the quadrant from the signs of $x$ and $y$ first. (Python’s \code{math.\allowbreak{}atan2(y, x)} does this, and returns an angle in $[-\pi,\allowbreak \pi]\mathclose{\text{.)}}$
 \end{pitfallbox}
 
 \subsection*{Polar curves}\label{m16:polar-curves}
 
-The graph of a polar equation $r = f(\theta)$ is the set of points with polar coordinates $\big(f(\theta), \theta\big)\mathclose{\text{.}}$ It is a parametric curve with the angle as the parameter:
+The graph of a polar equation $r = f(\theta)$ is the set of points with polar coordinates $\big(f(\theta),\allowbreak \theta\big)\mathclose{\text{.}}$ It is a parametric curve with the angle as the parameter:
 
 \[
-x = f(\theta)\cos\theta, \qquad y = f(\theta)\sin\theta.
+\fitmath{x = f(\theta)\cos\theta, \qquad y = f(\theta)\sin\theta.}
 \]
 
-The simplest are $r = a\mathclose{\text{,}}$ for a constant $a > 0\mathclose{\text{,}}$ the circle of radius $a$ centred at the pole, and $\theta = \alpha\mathclose{\text{,}}$ the line through the pole at angle $\alpha$ (with negative $r$ included, the whole line). Others need a calculation. Multiplying $r = 2\sin\theta$ by $r$ gives $r^2 = 2r\sin\theta\mathclose{\text{,}}$ that is, $x^2 + y^2 = 2y\mathclose{\text{;}}$ completing the square, $x^2 + (y - 1)^2 = 1\mathclose{\text{.}}$ So $r = 2\sin\theta$ is the circle of radius 1 centred at $(0, 1)\mathclose{\text{,}}$ traced once as $\theta$ runs from 0 to $\pi$ (Figure 16.3, top right). For $\pi \le \theta \le 2\pi\mathclose{\text{,}}$ $r = 2\sin\theta \le 0\mathclose{\text{,}}$ and the point goes round the same circle again.
+The simplest are $r = a\mathclose{\text{,}}$ for a constant $a > 0\mathclose{\text{,}}$ the circle of radius $a$ centred at the pole, and $\theta = \alpha\mathclose{\text{,}}$ the line through the pole at angle $\alpha$ (with negative $r$ included, the whole line). Others need a calculation. Multiplying $r = 2\sin\theta$ by $r$ gives $r^2 = 2r\sin\theta\mathclose{\text{,}}$ that is, $x^2 + y^2 = 2y\mathclose{\text{;}}$ completing the square, $x^2 + (y - 1)^2 = 1\mathclose{\text{.}}$ So $r = 2\sin\theta$ is the circle of radius 1 centred at $(0,\allowbreak 1)\mathclose{\text{,}}$ traced once as $\theta$ runs from 0 to $\pi$ (Figure 16.3, top right). For $\pi \le \theta \le 2\pi\mathclose{\text{,}}$ $r = 2\sin\theta \le 0\mathclose{\text{,}}$ and the point goes round the same circle again.
 
 A table shows how a less familiar curve, the \textbf{cardioid} $r = 1 + \cos\theta$ (Greek for “heart-shaped”), is traced:
 
@@ -380,15 +380,15 @@ $\pi$ & $0$ & $0$ & $0$ \\
 \end{adjustbox}
 \end{center}
 
-As $\theta$ increases from 0 to $\pi\mathclose{\text{,}}$ $r$ shrinks from 2 to 0: the point starts at $(2, 0)\mathclose{\text{,}}$ swings round through the upper half-plane and arrives at the pole. Since $\cos(-\theta) = \cos\theta\mathclose{\text{,}}$ the lower half is the mirror image of the upper half in the \mbox{$x$-axis}, traced as $\theta$ runs on from $\pi$ to $2\pi$ (Figure 16.3, bottom left).
+As $\theta$ increases from 0 to $\pi\mathclose{\text{,}}$ $r$ shrinks from 2 to 0: the point starts at $(2,\allowbreak 0)\mathclose{\text{,}}$ swings round through the upper half-plane and arrives at the pole. Since $\cos(-\theta) = \cos\theta\mathclose{\text{,}}$ the lower half is the mirror image of the upper half in the \mbox{$x$-axis}, traced as $\theta$ runs on from $\pi$ to $2\pi$ (Figure 16.3, bottom left).
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-16-3.pdf}
-\captionof{figure}{Polar coordinates and polar curves, on a grey polar grid. Top left: the point $(r, \theta) = (2, \pi/3)$ is $(r\cos\theta, r\sin\theta) = \big(1, \sqrt3\big)\mathclose{\text{.}}$ Top middle: a region bounded by a polar curve and two rays, sliced by rays from the pole; the shaded slice is nearly a sector of area $\tfrac12 r^2\,\Delta\theta$ (Theorem 16.3). Top right: the circle $r = 2\sin\theta\mathclose{\text{.}}$ Bottom: the cardioid $r = 1 + \cos\theta$ (area $3\pi/2\mathclose{\text{),}}$ the rose $r = \cos 3\theta$ with one petal (area $\pi/12\mathclose{\text{)}}$ shaded, and the spiral $r = \theta/2$ for $0 \le \theta \le 4\pi\mathclose{\text{.}}$}\label{m16:fig-16-3}
+\captionof{figure}{Polar coordinates and polar curves, on a grey polar grid. Top left: the point $(r,\allowbreak \theta) = (2,\allowbreak \pi/3)$ is $(r\cos\theta,\allowbreak r\sin\theta) = \big(1,\allowbreak \sqrt3\big)\mathclose{\text{.}}$ Top middle: a region bounded by a polar curve and two rays, sliced by rays from the pole; the shaded slice is nearly a sector of area $\tfrac12 r^2\,\Delta\theta$ (Theorem 16.3). Top right: the circle $r = 2\sin\theta\mathclose{\text{.}}$ Bottom: the cardioid $r = 1 + \cos\theta$ (area $3\pi/2\mathclose{\text{),}}$ the rose $r = \cos 3\theta$ with one petal (area $\pi/12\mathclose{\text{)}}$ shaded, and the spiral $r = \theta/2$ for $0 \le \theta \le 4\pi\mathclose{\text{.}}$}\label{m16:fig-16-3}
 \end{figurebox}
 
-Two more families. The \textbf{rose} $r = \cos 3\theta$ (Figure 16.3, bottom middle) has three petals. For $-\pi/6 \le \theta \le \pi/6\mathclose{\text{,}}$ $r \ge 0\mathclose{\text{,}}$ and the point draws the petal along the polar axis. For $\pi/6 \le \theta \le \pi/2\mathclose{\text{,}}$ $r \le 0\mathclose{\text{,}}$ so the point lies on the ray opposite to $\theta$ and draws the petal pointing in the direction $4\pi/3$ (its tip, $r = -1\mathclose{\text{,}}$ comes at $\theta = \pi/3\mathclose{\text{);}}$ the third petal points in the direction $2\pi/3\mathclose{\text{.}}$ After $\theta = \pi$ the curve repeats, because $\cos\big(3(\theta + \pi)\big) = -\cos 3\theta$ and $(-r, \theta + \pi)$ is the same point as $(r, \theta)\mathclose{\text{.}}$ In general, for a positive integer $n\mathclose{\text{,}}$ $r = \cos n\theta$ has $n$ petals when $n$ is odd and $2n$ when $n$ is even.
+Two more families. The \textbf{rose} $r = \cos 3\theta$ (Figure 16.3, bottom middle) has three petals. For $-\pi/6 \le \theta \le \pi/6\mathclose{\text{,}}$ $r \ge 0\mathclose{\text{,}}$ and the point draws the petal along the polar axis. For $\pi/6 \le \theta \le \pi/2\mathclose{\text{,}}$ $r \le 0\mathclose{\text{,}}$ so the point lies on the ray opposite to $\theta$ and draws the petal pointing in the direction $4\pi/3$ (its tip, $r = -1\mathclose{\text{,}}$ comes at $\theta = \pi/3\mathclose{\text{);}}$ the third petal points in the direction $2\pi/3\mathclose{\text{.}}$ After $\theta = \pi$ the curve repeats, because $\cos\big(3(\theta + \pi)\big) = -\cos 3\theta$ and $(-r,\allowbreak \theta + \pi)$ is the same point as $(r,\allowbreak \theta)\mathclose{\text{.}}$ In general, for a positive integer $n\mathclose{\text{,}}$ $r = \cos n\theta$ has $n$ petals when $n$ is odd and $2n$ when $n$ is even.
 
 The spiral $r = \theta/2\mathclose{\text{,}}$ $\theta \ge 0$ (Figure 16.3, bottom right), is an \textbf{Archimedean spiral}: each full turn adds $2\pi$ to $\theta$ and $\pi$ to $r\mathclose{\text{,}}$ so successive turns are the same distance $\pi$ apart, like the layers of a rolled carpet seen from the end.
 
@@ -397,13 +397,13 @@ The spiral $r = \theta/2\mathclose{\text{,}}$ $\theta \ge 0$ (Figure 16.3, botto
 For $f$ with a continuous derivative, the polar curve $r = f(\theta)$ is the parametric curve $x = f(\theta)\cos\theta\mathclose{\text{,}}$ $y = f(\theta)\sin\theta\mathclose{\text{,}}$ so Theorem 16.1 gives its slopes. By the product rule,
 
 \[
-\begin{aligned} \frac{dx}{d\theta} &= f'(\theta)\cos\theta - f(\theta)\sin\theta, \\ \frac{dy}{d\theta} &= f'(\theta)\sin\theta + f(\theta)\cos\theta, \end{aligned}
+\fitmath{\begin{aligned} \frac{dx}{d\theta} &= f'(\theta)\cos\theta - f(\theta)\sin\theta, \\ \frac{dy}{d\theta} &= f'(\theta)\sin\theta + f(\theta)\cos\theta, \end{aligned}}
 \]
 
 and, where $dx/d\theta \ne 0\mathclose{\text{,}}$
 
 \[
-\frac{dy}{dx} = \frac{f'(\theta)\sin\theta + f(\theta)\cos\theta}{f'(\theta)\cos\theta - f(\theta)\sin\theta}.
+\fitmath{\frac{dy}{dx} = \frac{f'(\theta)\sin\theta + f(\theta)\cos\theta}{f'(\theta)\cos\theta - f(\theta)\sin\theta}.}
 \]
 
 At the pole the formula is especially simple. If $f(\theta_0) = 0$ and $f'(\theta_0) \ne 0\mathclose{\text{,}}$ the terms with $f(\theta_0)$ drop out and the slope is $\tan\theta_0$ (when $\cos\theta_0 \ne 0\mathclose{\text{;}}$ if $\cos\theta_0 = 0$ the tangent line is vertical): the curve passes through the pole along the line $\theta = \theta_0\mathclose{\text{.}}$ The rose $r = \cos 3\theta$ is 0 at $\theta = \pi/6\mathclose{\text{,}}$ $\pi/2$ and $5\pi/6\mathclose{\text{,}}$ so its petals meet at the pole along the lines at those three angles.
@@ -414,17 +414,17 @@ Find the tangent line to the cardioid $r = 1 + \cos\theta$ at the point where $\
 Here $f(\theta) = 1 + \cos\theta$ and $f'(\theta) = -\sin\theta\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \frac{dx}{d\theta} &= -\sin\theta\cos\theta - (1 + \cos\theta)\sin\theta = -\sin\theta\,(1 + 2\cos\theta), \\ \frac{dy}{d\theta} &= -\sin^2\theta + (1 + \cos\theta)\cos\theta \\ &= 2\cos^2\theta + \cos\theta - 1, \end{aligned}
+\fitmath{\begin{aligned} \frac{dx}{d\theta} &= -\sin\theta\cos\theta - (1 + \cos\theta)\sin\theta = -\sin\theta\,(1 + 2\cos\theta), \\ \frac{dy}{d\theta} &= -\sin^2\theta + (1 + \cos\theta)\cos\theta \\ &= 2\cos^2\theta + \cos\theta - 1, \end{aligned}}
 \]
 
 where the last step replaced $\sin^2\theta$ by $1 - \cos^2\theta\mathclose{\text{.}}$ The quadratic in $\cos\theta$ factors: $\dfrac{dy}{d\theta} = (2\cos\theta - 1)(\cos\theta + 1)\mathclose{\text{.}}$
 
-\textbf{At $\theta = \pi/2\mathclose{\text{:}}$} $r = 1\mathclose{\text{,}}$ so the point is $(0, 1)\mathclose{\text{,}}$ and $\dfrac{dx}{d\theta} = -1\mathclose{\text{,}}$ $\dfrac{dy}{d\theta} = -1\mathclose{\text{.}}$ The slope is $\dfrac{-1}{-1} = 1\mathclose{\text{,}}$ and the tangent line is $y = x + 1\mathclose{\text{.}}$
+\textbf{At $\theta = \pi/2\mathclose{\text{:}}$} $r = 1\mathclose{\text{,}}$ so the point is $(0,\allowbreak 1)\mathclose{\text{,}}$ and $\dfrac{dx}{d\theta} = -1\mathclose{\text{,}}$ $\dfrac{dy}{d\theta} = -1\mathclose{\text{.}}$ The slope is $\dfrac{-1}{-1} = 1\mathclose{\text{,}}$ and the tangent line is $y = x + 1\mathclose{\text{.}}$
 
-\textbf{Horizontal tangents:} $dy/d\theta = 0$ when $\cos\theta = \tfrac12\mathclose{\text{,}}$ at $\theta = \pi/3$ and $5\pi/3\mathclose{\text{,}}$ or when $\cos\theta = -1\mathclose{\text{,}}$ at $\theta = \pi\mathclose{\text{.}}$ At $\theta = \pi/3\mathclose{\text{,}}$ $r = \tfrac32$ and the point is $\big(\tfrac34, \tfrac{3\sqrt3}{4}\big) \approx (0.75, 1.299)\mathclose{\text{;}}$ there $\dfrac{dx}{d\theta} = -\tfrac{\sqrt3}{2}\cdot 2 = -\sqrt3 \ne 0\mathclose{\text{,}}$ so the tangent line is horizontal: this is the top of the cardioid. By symmetry, $\theta = 5\pi/3$ gives the bottom, $\big(\tfrac34, -\tfrac{3\sqrt3}{4}\big)\mathclose{\text{.}}$ At $\theta = \pi$ the point is the pole, and $dx/d\theta = 0$ as well, so the derivative formula says nothing. Instead, consider a secant from the pole to a nearby point of the curve. Its slope is
+\textbf{Horizontal tangents:} $dy/d\theta = 0$ when $\cos\theta = \tfrac12\mathclose{\text{,}}$ at $\theta = \pi/3$ and $5\pi/3\mathclose{\text{,}}$ or when $\cos\theta = -1\mathclose{\text{,}}$ at $\theta = \pi\mathclose{\text{.}}$ At $\theta = \pi/3\mathclose{\text{,}}$ $r = \tfrac32$ and the point is $\big(\tfrac34,\allowbreak \tfrac{3\sqrt3}{4}\big) \approx (0.75,\allowbreak 1.299)\mathclose{\text{;}}$ there $\dfrac{dx}{d\theta} = -\tfrac{\sqrt3}{2}\cdot 2 = -\sqrt3 \ne 0\mathclose{\text{,}}$ so the tangent line is horizontal: this is the top of the cardioid. By symmetry, $\theta = 5\pi/3$ gives the bottom, $\big(\tfrac34,\allowbreak -\tfrac{3\sqrt3}{4}\big)\mathclose{\text{.}}$ At $\theta = \pi$ the point is the pole, and $dx/d\theta = 0$ as well, so the derivative formula says nothing. Instead, consider a secant from the pole to a nearby point of the curve. Its slope is
 
 \[
-\frac{y}{x} = \frac{(1 + \cos\theta)\sin\theta}{(1 + \cos\theta)\cos\theta} = \tan\theta \longrightarrow 0 \qquad (\theta \to \pi).
+\fitmath{\frac{y}{x} = \frac{(1 + \cos\theta)\sin\theta}{(1 + \cos\theta)\cos\theta} = \tan\theta \longrightarrow 0 \qquad (\theta \to \pi).}
 \]
 
 Thus the cusp at the pole also has a horizontal tangent, $y = 0\mathclose{\text{.}}$ The three points with horizontal tangent lines are the top, the bottom and the pole.
@@ -435,22 +435,22 @@ Thus the cusp at the pole also has a horizontal tangent, $y = 0\mathclose{\text{
 The natural building block for areas in polar coordinates is not a rectangle but a sector. A sector of a circle of radius $r$ with angle $\Delta\theta$ (in radians) is the fraction $\Delta\theta/(2\pi)$ of the disc, so its area is
 
 \[
-\frac{\Delta\theta}{2\pi}\cdot\pi r^2 = \frac12 r^2\,\Delta\theta.
+\fitmath{\frac{\Delta\theta}{2\pi}\cdot\pi r^2 = \frac12 r^2\,\Delta\theta.}
 \]
 
 \begin{theorembox}{Theorem 16.3\enspace\textperiodcentered\enspace Area in polar coordinates}
-Let $f$ be continuous and $f(\theta) \ge 0$ on $[\alpha, \beta]\mathclose{\text{,}}$ where $0 < \beta - \alpha \le 2\pi\mathclose{\text{.}}$ The region bounded by the polar curve $r = f(\theta)$ and the rays $\theta = \alpha$ and $\theta = \beta$ has area
+Let $f$ be continuous and $f(\theta) \ge 0$ on $[\alpha,\allowbreak \beta]\mathclose{\text{,}}$ where $0 < \beta - \alpha \le 2\pi\mathclose{\text{.}}$ The region bounded by the polar curve $r = f(\theta)$ and the rays $\theta = \alpha$ and $\theta = \beta$ has area
 
 \[
-A = \int_\alpha^\beta \frac12 f(\theta)^2\,d\theta = \frac12\int_\alpha^\beta r^2\,d\theta.
+\fitmath{A = \int_\alpha^\beta \frac12 f(\theta)^2\,d\theta = \frac12\int_\alpha^\beta r^2\,d\theta.}
 \]
 \end{theorembox}
 
 \begin{proof}
-Cut $[\alpha, \beta]$ into $n$ pieces of width $\Delta\theta = (\beta - \alpha)/n\mathclose{\text{;}}$ the rays at the cuts slice the region into $n$ thin pieces (Figure 16.3, top middle). The condition $\beta - \alpha \le 2\pi$ makes sure that the pieces do not overlap. On the \mbox{$i$th} piece of $[\alpha, \beta]\mathclose{\text{,}}$ let $m_i$ and $M_i$ be the least and the greatest value of $f\mathclose{\text{;}}$ they exist by the Extreme Value Theorem (Module 3). The \mbox{$i$th} slice contains the sector of radius $m_i$ and lies inside the sector of radius $M_i\mathclose{\text{,}}$ both with angle $\Delta\theta\mathclose{\text{,}}$ so its area is between $\tfrac12 m_i^2\,\Delta\theta$ and $\tfrac12 M_i^2\,\Delta\theta\mathclose{\text{.}}$ Adding over the slices,
+Cut $[\alpha,\allowbreak \beta]$ into $n$ pieces of width $\Delta\theta = (\beta - \alpha)/n\mathclose{\text{;}}$ the rays at the cuts slice the region into $n$ thin pieces (Figure 16.3, top middle). The condition $\beta - \alpha \le 2\pi$ makes sure that the pieces do not overlap. On the \mbox{$i$th} piece of $[\alpha,\allowbreak \beta]\mathclose{\text{,}}$ let $m_i$ and $M_i$ be the least and the greatest value of $f\mathclose{\text{;}}$ they exist by the Extreme Value Theorem (Module 3). The \mbox{$i$th} slice contains the sector of radius $m_i$ and lies inside the sector of radius $M_i\mathclose{\text{,}}$ both with angle $\Delta\theta\mathclose{\text{,}}$ so its area is between $\tfrac12 m_i^2\,\Delta\theta$ and $\tfrac12 M_i^2\,\Delta\theta\mathclose{\text{.}}$ Adding over the slices,
 
 \[
-\sum_{i=1}^{n} \frac12 m_i^2\,\Delta\theta \le A \le \sum_{i=1}^{n} \frac12 M_i^2\,\Delta\theta.
+\fitmath{\sum_{i=1}^{n} \frac12 m_i^2\,\Delta\theta \le A \le \sum_{i=1}^{n} \frac12 M_i^2\,\Delta\theta.}
 \]
 
 Since $f \ge 0\mathclose{\text{,}}$ $\tfrac12 m_i^2$ and $\tfrac12 M_i^2$ are the least and greatest values of $\tfrac12 f^2$ on the \mbox{$i$th} piece, so the two sides are Riemann sums of the continuous function $\tfrac12 f(\theta)^2\mathclose{\text{,}}$ with $n$ equal subintervals. As $n \to \infty$ both approach $\int_\alpha^\beta \tfrac12 f(\theta)^2\,d\theta$ (Module 9), and $A\mathclose{\text{,}}$ caught between them for every $n\mathclose{\text{,}}$ is that integral.
@@ -462,13 +462,13 @@ Find (a) the area inside the cardioid $r = 1 + \cos\theta\mathclose{\text{,}}$ a
 Both need the integral of a squared cosine. The addition formula for $\cos(u + u)$ gives $\cos 2u = \cos^2 u - \sin^2 u = 2\cos^2 u - 1\mathclose{\text{,}}$ so
 
 \[
-\cos^2 u = \frac{1 + \cos 2u}{2}.
+\fitmath{\cos^2 u = \frac{1 + \cos 2u}{2}.}
 \]
 
 \textbf{(a)} The cardioid is traced once as $\theta$ runs from 0 to $2\pi\mathclose{\text{,}}$ with $r \ge 0\mathclose{\text{.}}$ Expand the square and replace $\cos^2\theta\mathclose{\text{:}}$
 
 \[
-\begin{aligned} A &= \frac12\int_0^{2\pi} (1 + \cos\theta)^2\,d\theta = \frac12\int_0^{2\pi} \big(1 + 2\cos\theta + \cos^2\theta\big)\,d\theta \\ &= \frac12\int_0^{2\pi} \Big(\frac32 + 2\cos\theta + \frac12\cos 2\theta\Big)\,d\theta \\ &= \frac12\Big[\frac{3\theta}{2} + 2\sin\theta + \frac14\sin 2\theta\Big]_0^{2\pi} \\ &= \frac12\cdot 3\pi = \frac{3\pi}{2}. \end{aligned}
+\fitmath{\begin{aligned} A &= \frac12\int_0^{2\pi} (1 + \cos\theta)^2\,d\theta = \frac12\int_0^{2\pi} \big(1 + 2\cos\theta + \cos^2\theta\big)\,d\theta \\ &= \frac12\int_0^{2\pi} \Big(\frac32 + 2\cos\theta + \frac12\cos 2\theta\Big)\,d\theta \\ &= \frac12\Big[\frac{3\theta}{2} + 2\sin\theta + \frac14\sin 2\theta\Big]_0^{2\pi} \\ &= \frac12\cdot 3\pi = \frac{3\pi}{2}. \end{aligned}}
 \]
 
 The cardioid encloses $3\pi/2 \approx 4.712\mathclose{\text{,}}$ one and a half times the area of the unit circle.
@@ -476,14 +476,14 @@ The cardioid encloses $3\pi/2 \approx 4.712\mathclose{\text{,}}$ one and a half 
 \textbf{(b)} One petal is traced as $\theta$ runs from $-\pi/6$ to $\pi/6\mathclose{\text{,}}$ where $r = \cos 3\theta \ge 0\mathclose{\text{.}}$ With $u = 3\theta$ in the formula for $\cos^2 u\mathclose{\text{:}}$
 
 \[
-\begin{aligned} A &= \frac12\int_{-\pi/6}^{\pi/6} \cos^2 3\theta\,d\theta = \frac12\int_{-\pi/6}^{\pi/6} \frac{1 + \cos 6\theta}{2}\,d\theta \\ &= \frac14\Big[\theta + \frac{\sin 6\theta}{6}\Big]_{-\pi/6}^{\pi/6} \\ &= \frac14\cdot\frac{\pi}{3} = \frac{\pi}{12}, \end{aligned}
+\fitmath{\begin{aligned} A &= \frac12\int_{-\pi/6}^{\pi/6} \cos^2 3\theta\,d\theta = \frac12\int_{-\pi/6}^{\pi/6} \frac{1 + \cos 6\theta}{2}\,d\theta \\ &= \frac14\Big[\theta + \frac{\sin 6\theta}{6}\Big]_{-\pi/6}^{\pi/6} \\ &= \frac14\cdot\frac{\pi}{3} = \frac{\pi}{12}, \end{aligned}}
 \]
 
 since $\sin 6\theta = \sin(\pm\pi) = 0$ at both limits. One petal has area $\pi/12 \approx 0.2618\mathclose{\text{,}}$ and the three petals together $3\cdot\pi/12 = \pi/4\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Choose limits that trace the region exactly once. $\tfrac12\int_0^{2\pi} \cos^2 3\theta\,d\theta = \pi/2\mathclose{\text{,}}$ twice the area of the rose, because the rose is traced twice as $\theta$ runs from 0 to $2\pi\mathclose{\text{.}}$ For the region between two polar curves, suppose that $f$ and $g$ are continuous, $0 \le g(\theta) \le f(\theta)$ on $[\alpha, \beta]\mathclose{\text{,}}$ and $0 < \beta - \alpha \le 2\pi\mathclose{\text{.}}$ Subtract the inner sectors from the outer ones: the area is $\tfrac12\int_\alpha^\beta \big(f(\theta)^2 - g(\theta)^2\big)\,d\theta\mathclose{\text{,}}$ not $\tfrac12\int_\alpha^\beta \big(f(\theta) - g(\theta)\big)^2\,d\theta\mathclose{\text{.}}$ Negative radii point along the opposite ray, so translate them into nonnegative radii before using this rule.
+Choose limits that trace the region exactly once. $\tfrac12\int_0^{2\pi} \cos^2 3\theta\,d\theta = \pi/2\mathclose{\text{,}}$ twice the area of the rose, because the rose is traced twice as $\theta$ runs from 0 to $2\pi\mathclose{\text{.}}$ For the region between two polar curves, suppose that $f$ and $g$ are continuous, $0 \le g(\theta) \le f(\theta)$ on $[\alpha,\allowbreak \beta]\mathclose{\text{,}}$ and $0 < \beta - \alpha \le 2\pi\mathclose{\text{.}}$ Subtract the inner sectors from the outer ones: the area is $\tfrac12\int_\alpha^\beta \big(f(\theta)^2 - g(\theta)^2\big)\,d\theta\mathclose{\text{,}}$ not $\tfrac12\int_\alpha^\beta \big(f(\theta) - g(\theta)\big)^2\,d\theta\mathclose{\text{.}}$ Negative radii point along the opposite ray, so translate them into nonnegative radii before using this rule.
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Curves with SymPy}
@@ -507,7 +507,7 @@ print([slope.subs(t, v) for v in (sp.sqrt(3), -sp.sqrt(3))])
 [sqrt(3), -sqrt(3)]
 \end{codeoutput}
 
-The first list gives the horizontal tangents ($t = \pm1\mathclose{\text{),}}$ the second the vertical one ($t = 0\mathclose{\text{),}}$ and the last line the two slopes at the crossing point $(3, 0)\mathclose{\text{.}}$ Arc lengths are harder. Asked for the length of a cycloid arch, SymPy simplifies the speed but cannot integrate it:
+The first list gives the horizontal tangents ($t = \pm1\mathclose{\text{),}}$ the second the vertical one ($t = 0\mathclose{\text{),}}$ and the last line the two slopes at the crossing point $(3,\allowbreak 0)\mathclose{\text{.}}$ Arc lengths are harder. Asked for the length of a cycloid arch, SymPy simplifies the speed but cannot integrate it:
 
 \codetitle{Python}
 \begin{codepython}
@@ -561,42 +561,42 @@ Calculus in several variables needs a language for quantities that have a direct
 
 \subsection*{Points in space}\label{m16:space}
 
-To locate a point in space, take three number lines through one point $O\mathclose{\text{,}}$ the origin, each perpendicular to the other two: the $x$-, $y$- and \mbox{$z$-axes}. Think of a corner of a room, with the $x$- and \mbox{$y$-axes} along the edges of the floor and the \mbox{$z$-axis} up the vertical edge. The axes are arranged by the \textbf{right-hand rule}: when the fingers of your right hand curl from the positive \mbox{$x$-axis} towards the positive \mbox{$y$-axis}, your thumb points along the positive \mbox{$z$-axis}. A point $P$ has coordinates $(a, b, c)$ if you reach it from $O$ by moving $a$ along the \mbox{$x$-axis}, then $b$ parallel to the \mbox{$y$-axis}, then $c$ parallel to the \mbox{$z$-axis} (Figure 16.4, left). The plane $z = 0$ is the \textbf{\mbox{$xy$-plane}} (the floor); $x = 0$ and $y = 0$ are the $yz$- and \mbox{$xz$-planes}.
+To locate a point in space, take three number lines through one point $O\mathclose{\text{,}}$ the origin, each perpendicular to the other two: the $x$-, $y$- and \mbox{$z$-axes}. Think of a corner of a room, with the $x$- and \mbox{$y$-axes} along the edges of the floor and the \mbox{$z$-axis} up the vertical edge. The axes are arranged by the \textbf{right-hand rule}: when the fingers of your right hand curl from the positive \mbox{$x$-axis} towards the positive \mbox{$y$-axis}, your thumb points along the positive \mbox{$z$-axis}. A point $P$ has coordinates $(a,\allowbreak b,\allowbreak c)$ if you reach it from $O$ by moving $a$ along the \mbox{$x$-axis}, then $b$ parallel to the \mbox{$y$-axis}, then $c$ parallel to the \mbox{$z$-axis} (Figure 16.4, left). The plane $z = 0$ is the \textbf{\mbox{$xy$-plane}} (the floor); $x = 0$ and $y = 0$ are the $yz$- and \mbox{$xz$-planes}.
 
-The distance between $P_1(x_1, y_1, z_1)$ and $P_2(x_2, y_2, z_2)$ is
+The distance between $P_1(x_1,\allowbreak y_1,\allowbreak z_1)$ and $P_2(x_2,\allowbreak y_2,\allowbreak z_2)$ is
 
 \[
-\abs{P_1P_2} = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}.
+\fitmath{\abs{P_1P_2} = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}.}
 \]
 
-This is Pythagoras’ theorem twice: the point $Q(x_2, y_2, z_1)\mathclose{\text{,}}$ level with $P_1$ and directly above or below $P_2\mathclose{\text{,}}$ has $\abs{P_1Q}^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2\mathclose{\text{,}}$ and the triangle $P_1QP_2$ has a right angle at $Q\mathclose{\text{,}}$ so $\abs{P_1P_2}^2 = \abs{P_1Q}^2 + (z_2 - z_1)^2\mathclose{\text{.}}$ For example, the distance from $(1, 2, -1)$ to $(3, -1, 5)$ is $\sqrt{4 + 9 + 36} = \sqrt{49} = 7\mathclose{\text{.}}$ The points at distance $R$ from a point $(a, b, c)$ form the \textbf{sphere} $(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2\mathclose{\text{.}}$
+This is Pythagoras’ theorem twice: the point $Q(x_2,\allowbreak y_2,\allowbreak z_1)\mathclose{\text{,}}$ level with $P_1$ and directly above or below $P_2\mathclose{\text{,}}$ has $\abs{P_1Q}^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2\mathclose{\text{,}}$ and the triangle $P_1QP_2$ has a right angle at $Q\mathclose{\text{,}}$ so $\abs{P_1P_2}^2 = \abs{P_1Q}^2 + (z_2 - z_1)^2\mathclose{\text{.}}$ For example, the distance from $(1,\allowbreak 2,\allowbreak -1)$ to $(3,\allowbreak -1,\allowbreak 5)$ is $\sqrt{4 + 9 + 36} = \sqrt{49} = 7\mathclose{\text{.}}$ The points at distance $R$ from a point $(a,\allowbreak b,\allowbreak c)$ form the \textbf{sphere} $(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2\mathclose{\text{.}}$
 
 \subsection*{Vectors and their components}\label{m16:components}
 
 \begin{definitionbox}{Definition 16.3\enspace\textperiodcentered\enspace Vector}
-A \textbf{vector} is a quantity with a length and a direction. It is drawn as an arrow; arrows with the same length and the same direction represent the same vector, wherever they start. The vector from $A(x_1, y_1, z_1)$ to $B(x_2, y_2, z_2)$ is
+A \textbf{vector} is a quantity with a length and a direction. It is drawn as an arrow; arrows with the same length and the same direction represent the same vector, wherever they start. The vector from $A(x_1,\allowbreak y_1,\allowbreak z_1)$ to $B(x_2,\allowbreak y_2,\allowbreak z_2)$ is
 
 \[
-\overrightarrow{AB} = \langle x_2 - x_1,\ y_2 - y_1,\ z_2 - z_1\rangle,
+\fitmath{\overrightarrow{AB} = \langle x_2 - x_1,\ y_2 - y_1,\ z_2 - z_1\rangle,}
 \]
 
-and these three numbers are its \textbf{components}. The \textbf{length} (or \textbf{magnitude}) of $\vb{a} = \langle a_1, a_2, a_3\rangle$ is
+and these three numbers are its \textbf{components}. The \textbf{length} (or \textbf{magnitude}) of $\vb{a} = \langle a_1,\allowbreak a_2,\allowbreak a_3\rangle$ is
 
 \[
-\norm{\vb{a}} = \sqrt{a_1^2 + a_2^2 + a_3^2}.
+\fitmath{\norm{\vb{a}} = \sqrt{a_1^2 + a_2^2 + a_3^2}.}
 \]
 
-Vectors in the plane have two components, $\vb{a} = \langle a_1, a_2\rangle\mathclose{\text{,}}$ and $\norm{\vb{a}} = \sqrt{a_1^2 + a_2^2}\mathclose{\text{.}}$
+Vectors in the plane have two components, $\vb{a} = \langle a_1,\allowbreak a_2\rangle\mathclose{\text{,}}$ and $\norm{\vb{a}} = \sqrt{a_1^2 + a_2^2}\mathclose{\text{.}}$
 \end{definitionbox}
 
-Vectors are printed in bold, $\vb{a}\mathclose{\text{,}}$ and handwritten with an arrow, $\vec a\mathclose{\text{.}}$ The angle brackets keep the vector $\langle a_1, a_2, a_3\rangle$ apart from the point $(a_1, a_2, a_3)\mathclose{\text{;}}$ the arrow from $O$ to that point, which represents the vector, is the point’s \textbf{position vector}. $\norm{\vb{a}}$ reads “the length of a” (also called its norm). By the distance formula, the length of $\overrightarrow{AB}$ is the distance from $A$ to $B\mathclose{\text{.}}$ The \textbf{zero vector} $\vb{0} = \langle 0, 0, 0\rangle$ has length 0 and no direction, and ordinary numbers are called \textbf{scalars}.
+Vectors are printed in bold, $\vb{a}\mathclose{\text{,}}$ and handwritten with an arrow, $\vec a\mathclose{\text{.}}$ The angle brackets keep the vector $\langle a_1,\allowbreak a_2,\allowbreak a_3\rangle$ apart from the point $(a_1,\allowbreak a_2,\allowbreak a_3)\mathclose{\text{;}}$ the arrow from $O$ to that point, which represents the vector, is the point’s \textbf{position vector}. $\norm{\vb{a}}$ reads “the length of a” (also called its norm). By the distance formula, the length of $\overrightarrow{AB}$ is the distance from $A$ to $B\mathclose{\text{.}}$ The \textbf{zero vector} $\vb{0} = \langle 0,\allowbreak 0,\allowbreak 0\rangle$ has length 0 and no direction, and ordinary numbers are called \textbf{scalars}.
 
 \subsection*{Adding and scaling}\label{m16:arithmetic}
 
 Walk along the arrow $\vb{a}$ and then along $\vb{b}\mathclose{\text{,}}$ drawn from where $\vb{a}$ ends: the arrow from your start to your finish is the \textbf{sum} $\vb{a} + \vb{b}$ (Figure 16.4, middle). Walking along $\vb{b}$ first and then along $\vb{a}$ gets you to the same place: the two routes are the sides of a parallelogram, and $\vb{a} + \vb{b}$ is its diagonal. A \textbf{scalar multiple} $c\,\vb{a}$ is $\vb{a}$ stretched by the factor $\abs{c}\mathclose{\text{,}}$ and reversed if $c < 0$ (Figure 16.4, right). In components, both act one component at a time:
 
 \[
-\begin{aligned} \vb{a} + \vb{b} &= \langle a_1 + b_1,\ a_2 + b_2,\ a_3 + b_3\rangle, \\ c\,\vb{a} &= \langle c a_1,\ c a_2,\ c a_3\rangle. \end{aligned}
+\fitmath{\begin{aligned} \vb{a} + \vb{b} &= \langle a_1 + b_1,\ a_2 + b_2,\ a_3 + b_3\rangle, \\ c\,\vb{a} &= \langle c a_1,\ c a_2,\ c a_3\rangle. \end{aligned}}
 \]
 
 The length of $c\,\vb{a}$ is $\sqrt{c^2a_1^2 + c^2a_2^2 + c^2a_3^2} = \abs{c}\,\norm{\vb{a}}\mathclose{\text{.}}$ The \textbf{difference} is $\vb{a} - \vb{b} = \vb{a} + (-1)\vb{b}\mathclose{\text{;}}$ when $\vb{a}$ and $\vb{b}$ start at the same point, $\vb{a} - \vb{b}$ is the arrow from the tip of $\vb{b}$ to the tip of $\vb{a}\mathclose{\text{.}}$ Two nonzero vectors are \textbf{parallel} if one is a scalar multiple of the other. Because everything works component by component, the rules of ordinary algebra hold, such as $\vb{a} + \vb{b} = \vb{b} + \vb{a}\mathclose{\text{,}}$ $(\vb{a} + \vb{b}) + \vb{c} = \vb{a} + (\vb{b} + \vb{c})\mathclose{\text{,}}$ $c(\vb{a} + \vb{b}) = c\vb{a} + c\vb{b}$ and $(c + d)\vb{a} = c\vb{a} + d\vb{a}\mathclose{\text{.}}$
@@ -604,33 +604,33 @@ The length of $c\,\vb{a}$ is $\sqrt{c^2a_1^2 + c^2a_2^2 + c^2a_3^2} = \abs{c}\,\
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-16-4.pdf}
-\captionof{figure}{Left: the point $P(2, 4, 3)\mathclose{\text{,}}$ reached from the origin by moving 2 along the \mbox{$x$-axis}, 4 parallel to the \mbox{$y$-axis} and 3 up, with its position vector $\langle 2, 4, 3\rangle$ and the unit vectors $\vb{i}\mathclose{\text{,}}$ $\vb{j}\mathclose{\text{,}}$ $\vb{k}\mathclose{\text{.}}$ Middle: $\vb{a} = \langle 3, 1\rangle$ and $\vb{b} = \langle 1, 2\rangle$ add to $\vb{a} + \vb{b} = \langle 4, 3\rangle\mathclose{\text{,}}$ the diagonal of their parallelogram, whichever is drawn first. Right: multiples of $\vb{v} = \langle 2, 1\rangle\mathclose{\text{.}}$}\label{m16:fig-16-4}
+\captionof{figure}{Left: the point $P(2,\allowbreak 4,\allowbreak 3)\mathclose{\text{,}}$ reached from the origin by moving 2 along the \mbox{$x$-axis}, 4 parallel to the \mbox{$y$-axis} and 3 up, with its position vector $\langle 2,\allowbreak 4,\allowbreak 3\rangle$ and the unit vectors $\vb{i}\mathclose{\text{,}}$ $\vb{j}\mathclose{\text{,}}$ $\vb{k}\mathclose{\text{.}}$ Middle: $\vb{a} = \langle 3,\allowbreak 1\rangle$ and $\vb{b} = \langle 1,\allowbreak 2\rangle$ add to $\vb{a} + \vb{b} = \langle 4,\allowbreak 3\rangle\mathclose{\text{,}}$ the diagonal of their parallelogram, whichever is drawn first. Right: multiples of $\vb{v} = \langle 2,\allowbreak 1\rangle\mathclose{\text{.}}$}\label{m16:fig-16-4}
 \end{figurebox}
 
 A \textbf{unit vector} has length 1. The \textbf{standard unit vectors}
 
 \[
-\vb{i} = \langle 1, 0, 0\rangle, \qquad \vb{j} = \langle 0, 1, 0\rangle, \qquad \vb{k} = \langle 0, 0, 1\rangle
+\fitmath{\vb{i} = \langle 1, 0, 0\rangle, \qquad \vb{j} = \langle 0, 1, 0\rangle, \qquad \vb{k} = \langle 0, 0, 1\rangle}
 \]
 
-point along the axes, and every vector is made of them: $\langle a_1, a_2, a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}\mathclose{\text{.}}$ (In the plane, $\vb{i} = \langle 1, 0\rangle$ and $\vb{j} = \langle 0, 1\rangle\mathclose{\text{.)}}$ For a vector $\vb{a} \ne \vb{0}\mathclose{\text{,}}$ the unit vector in the same direction is
+point along the axes, and every vector is made of them: $\langle a_1,\allowbreak a_2,\allowbreak a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}\mathclose{\text{.}}$ (In the plane, $\vb{i} = \langle 1,\allowbreak 0\rangle$ and $\vb{j} = \langle 0,\allowbreak 1\rangle\mathclose{\text{.)}}$ For a vector $\vb{a} \ne \vb{0}\mathclose{\text{,}}$ the unit vector in the same direction is
 
 \[
-\vb{u} = \frac{\vb{a}}{\norm{\vb{a}}},
+\fitmath{\vb{u} = \frac{\vb{a}}{\norm{\vb{a}}},}
 \]
 
 since its length is $\norm{\vb{a}}/\norm{\vb{a}} = 1\mathclose{\text{.}}$ Dividing a vector by its length is called \textbf{normalising} it.
 
 \begin{examplebox}{Example 16.9\enspace\textperiodcentered\enspace Vector arithmetic}
-Let $\vb{a} = \langle 2, -1, 2\rangle$ and $\vb{b} = \langle 1, 3, 0\rangle\mathclose{\text{.}}$ Find $\vb{a} + \vb{b}\mathclose{\text{,}}$ $2\vb{a} - 3\vb{b}\mathclose{\text{,}}$ $\norm{\vb{a}}\mathclose{\text{,}}$ $\norm{\vb{b}}\mathclose{\text{,}}$ and the unit vector in the direction of $\vb{a}\mathclose{\text{.}}$ Write $\vb{a}$ with $\vb{i}\mathclose{\text{,}}$ $\vb{j}$ and $\vb{k}\mathclose{\text{.}}$
+Let $\vb{a} = \langle 2,\allowbreak -1,\allowbreak 2\rangle$ and $\vb{b} = \langle 1,\allowbreak 3,\allowbreak 0\rangle\mathclose{\text{.}}$ Find $\vb{a} + \vb{b}\mathclose{\text{,}}$ $2\vb{a} - 3\vb{b}\mathclose{\text{,}}$ $\norm{\vb{a}}\mathclose{\text{,}}$ $\norm{\vb{b}}\mathclose{\text{,}}$ and the unit vector in the direction of $\vb{a}\mathclose{\text{.}}$ Write $\vb{a}$ with $\vb{i}\mathclose{\text{,}}$ $\vb{j}$ and $\vb{k}\mathclose{\text{.}}$
 
 Work component by component:
 
 \[
-\begin{aligned} \vb{a} + \vb{b} &= \langle 2 + 1,\ -1 + 3,\ 2 + 0\rangle = \langle 3, 2, 2\rangle, \\ 2\vb{a} - 3\vb{b} &= \langle 4 - 3,\ -2 - 9,\ 4 - 0\rangle = \langle 1, -11, 4\rangle. \end{aligned}
+\fitmath{\begin{aligned} \vb{a} + \vb{b} &= \langle 2 + 1,\ -1 + 3,\ 2 + 0\rangle = \langle 3, 2, 2\rangle, \\ 2\vb{a} - 3\vb{b} &= \langle 4 - 3,\ -2 - 9,\ 4 - 0\rangle = \langle 1, -11, 4\rangle. \end{aligned}}
 \]
 
-The lengths are $\norm{\vb{a}} = \sqrt{4 + 1 + 4} = 3$ and $\norm{\vb{b}} = \sqrt{1 + 9 + 0} = \sqrt{10}\mathclose{\text{.}}$ The unit vector in the direction of $\vb{a}$ is $\tfrac13\vb{a} = \big\langle \tfrac23, -\tfrac13, \tfrac23\big\rangle\mathclose{\text{;}}$ check: $\tfrac49 + \tfrac19 + \tfrac49 = 1\mathclose{\text{.}}$ Finally, $\vb{a} = 2\vb{i} - \vb{j} + 2\vb{k}\mathclose{\text{.}}$
+The lengths are $\norm{\vb{a}} = \sqrt{4 + 1 + 4} = 3$ and $\norm{\vb{b}} = \sqrt{1 + 9 + 0} = \sqrt{10}\mathclose{\text{.}}$ The unit vector in the direction of $\vb{a}$ is $\tfrac13\vb{a} = \big\langle \tfrac23,\allowbreak -\tfrac13,\allowbreak \tfrac23\big\rangle\mathclose{\text{;}}$ check: $\tfrac49 + \tfrac19 + \tfrac49 = 1\mathclose{\text{.}}$ Finally, $\vb{a} = 2\vb{i} - \vb{j} + 2\vb{k}\mathclose{\text{.}}$
 
 These two vectors return in Sections 16.5 and 16.6.
 \end{examplebox}
@@ -640,18 +640,18 @@ In applications, a \textbf{displacement} is the vector from where something star
 \begin{examplebox}{Example 16.10\enspace\textperiodcentered\enspace Velocities and forces}
 (a) A boat heads due north across a river at 4 m/s relative to the water, while the current carries the water due east at 3 m/s. Find the boat’s velocity relative to the ground, and its speed. (b) A weight of 100 N hangs at rest from two ropes, which make angles of $30^\circ$ and $60^\circ$ with the horizontal, one on each side. Find the tension in each rope. (The numbers in both parts are made up.)
 
-\textbf{(a)} Take $x$ east and $y$ north. Relative to the water the boat moves with velocity $\langle 0, 4\rangle\mathclose{\text{,}}$ and the water moves with velocity $\langle 3, 0\rangle\mathclose{\text{,}}$ so relative to the ground the boat moves with
+\textbf{(a)} Take $x$ east and $y$ north. Relative to the water the boat moves with velocity $\langle 0,\allowbreak 4\rangle\mathclose{\text{,}}$ and the water moves with velocity $\langle 3,\allowbreak 0\rangle\mathclose{\text{,}}$ so relative to the ground the boat moves with
 
 \[
-\langle 0, 4\rangle + \langle 3, 0\rangle = \langle 3, 4\rangle,
+\fitmath{\langle 0, 4\rangle + \langle 3, 0\rangle = \langle 3, 4\rangle,}
 \]
 
 at speed $\sqrt{9 + 16} = 5$ m/s, in a direction east of north by the angle $\arctan\tfrac34 \approx 36.87^\circ\mathclose{\text{.}}$
 
-\textbf{(b)} Let the ropes pull with tensions $T_1$ (the $30^\circ$ rope, on the left) and $T_2$ (the $60^\circ$ rope, on the right), as vectors $T_1\langle -\cos 30^\circ, \sin 30^\circ\rangle$ and $T_2\langle \cos 60^\circ, \sin 60^\circ\rangle\mathclose{\text{.}}$ The weight is $\langle 0, -100\rangle\mathclose{\text{.}}$ At rest the three forces add to $\vb{0}\mathclose{\text{;}}$ comparing components,
+\textbf{(b)} Let the ropes pull with tensions $T_1$ (the $30^\circ$ rope, on the left) and $T_2$ (the $60^\circ$ rope, on the right), as vectors $T_1\langle -\cos 30^\circ,\allowbreak \sin 30^\circ\rangle$ and $T_2\langle \cos 60^\circ,\allowbreak \sin 60^\circ\rangle\mathclose{\text{.}}$ The weight is $\langle 0,\allowbreak -100\rangle\mathclose{\text{.}}$ At rest the three forces add to $\vb{0}\mathclose{\text{;}}$ comparing components,
 
 \[
--\frac{\sqrt3}{2}T_1 + \frac12 T_2 = 0, \qquad \frac12 T_1 + \frac{\sqrt3}{2}T_2 - 100 = 0.
+\fitmath{-\frac{\sqrt3}{2}T_1 + \frac12 T_2 = 0, \qquad \frac12 T_1 + \frac{\sqrt3}{2}T_2 - 100 = 0.}
 \]
 
 The first equation gives $T_2 = \sqrt3\,T_1\mathclose{\text{;}}$ then the second becomes $\tfrac12 T_1 + \tfrac32 T_1 = 100\mathclose{\text{,}}$ so $T_1 = 50$ N and $T_2 = 50\sqrt3 \approx 86.60$ N. The steeper rope carries more of the weight. The two tensions add up to more than 100 N, because their horizontal pulls cancel each other and do nothing to hold up the weight.
@@ -666,16 +666,16 @@ Lengths do not in general add: $\norm{\vb{a} + \vb{b}}$ need not equal $\norm{\v
 Pull a sled along level ground with a rope at an angle $\theta$ to the ground. Only the part of the pull along the ground, $\norm{\vb{F}}\cos\theta\mathclose{\text{,}}$ moves the sled forward. So physics defines the \textbf{work} done by a constant force $\vb{F}$ along a straight displacement $\vb{D}$ as that part of the force times the distance moved:
 
 \[
-W = \norm{\vb{F}}\,\norm{\vb{D}}\cos\theta.
+\fitmath{W = \norm{\vb{F}}\,\norm{\vb{D}}\cos\theta.}
 \]
 
 Such products of two lengths and the cosine of the angle between them have a simple formula in components.
 
 \begin{definitionbox}{Definition 16.4\enspace\textperiodcentered\enspace Dot product}
-The \textbf{dot product} of $\vb{a} = \langle a_1, a_2, a_3\rangle$ and $\vb{b} = \langle b_1, b_2, b_3\rangle$ is the number
+The \textbf{dot product} of $\vb{a} = \langle a_1,\allowbreak a_2,\allowbreak a_3\rangle$ and $\vb{b} = \langle b_1,\allowbreak b_2,\allowbreak b_3\rangle$ is the number
 
 \[
-\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3,
+\fitmath{\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3,}
 \]
 
 read “a dot b”. In the plane, $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2\mathclose{\text{.}}$
@@ -684,16 +684,16 @@ read “a dot b”. In the plane, $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2\mathclose
 The dot product of two vectors is a scalar, not a vector; it is also called the \textbf{scalar product}. From the definition, for all vectors $\vb{a}\mathclose{\text{,}}$ $\vb{b}\mathclose{\text{,}}$ $\vb{c}$ and scalars $k\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \vb{a}\cdot\vb{a} &= \norm{\vb{a}}^2, \qquad \vb{a}\cdot\vb{b} = \vb{b}\cdot\vb{a}, \\ \vb{a}\cdot(\vb{b} + \vb{c}) &= \vb{a}\cdot\vb{b} + \vb{a}\cdot\vb{c}, \\ (k\vb{a})\cdot\vb{b} &= k(\vb{a}\cdot\vb{b}) = \vb{a}\cdot(k\vb{b}). \end{aligned}
+\fitmath{\begin{aligned} \vb{a}\cdot\vb{a} &= \norm{\vb{a}}^2, \qquad \vb{a}\cdot\vb{b} = \vb{b}\cdot\vb{a}, \\ \vb{a}\cdot(\vb{b} + \vb{c}) &= \vb{a}\cdot\vb{b} + \vb{a}\cdot\vb{c}, \\ (k\vb{a})\cdot\vb{b} &= k(\vb{a}\cdot\vb{b}) = \vb{a}\cdot(k\vb{b}). \end{aligned}}
 \]
 
-For example, with $\vb{a} = \langle 2, -1, 2\rangle$ and $\vb{b} = \langle 1, 3, 0\rangle$ from Example 16.9, $\vb{a}\cdot\vb{b} = 2 - 3 + 0 = -1$ and $\vb{a}\cdot\vb{a} = 4 + 1 + 4 = 9 = \norm{\vb{a}}^2\mathclose{\text{.}}$
+For example, with $\vb{a} = \langle 2,\allowbreak -1,\allowbreak 2\rangle$ and $\vb{b} = \langle 1,\allowbreak 3,\allowbreak 0\rangle$ from Example 16.9, $\vb{a}\cdot\vb{b} = 2 - 3 + 0 = -1$ and $\vb{a}\cdot\vb{a} = 4 + 1 + 4 = 9 = \norm{\vb{a}}^2\mathclose{\text{.}}$
 
 \begin{theorembox}{Theorem 16.4\enspace\textperiodcentered\enspace The dot product and the angle}
 If $\theta$ is the angle between the nonzero vectors $\vb{a}$ and $\vb{b}\mathclose{\text{,}}$ drawn from the same point ($0 \le \theta \le \pi\mathclose{\text{),}}$ then
 
 \[
-\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta.
+\fitmath{\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta.}
 \]
 \end{theorembox}
 
@@ -701,25 +701,25 @@ If $\theta$ is the angle between the nonzero vectors $\vb{a}$ and $\vb{b}\mathcl
 The proof uses the \textbf{law of cosines}: in a triangle with sides $p\mathclose{\text{,}}$ $q$ and $s\mathclose{\text{,}}$ where $\gamma$ is the angle between the sides $p$ and $q\mathclose{\text{,}}$
 
 \[
-s^2 = p^2 + q^2 - 2pq\cos\gamma.
+\fitmath{s^2 = p^2 + q^2 - 2pq\cos\gamma.}
 \]
 
-To prove it, put the corner at $\gamma$ at the origin and the side $p$ along the positive \mbox{$x$-axis}, ending at $(p, 0)\mathclose{\text{.}}$ By the definition of sine and cosine the side $q$ ends at $(q\cos\gamma, q\sin\gamma)\mathclose{\text{,}}$ and the distance formula gives
+To prove it, put the corner at $\gamma$ at the origin and the side $p$ along the positive \mbox{$x$-axis}, ending at $(p,\allowbreak 0)\mathclose{\text{.}}$ By the definition of sine and cosine the side $q$ ends at $(q\cos\gamma,\allowbreak q\sin\gamma)\mathclose{\text{,}}$ and the distance formula gives
 
 \[
-\begin{aligned} s^2 &= (q\cos\gamma - p)^2 + q^2\sin^2\gamma \\ &= q^2\big(\cos^2\gamma + \sin^2\gamma\big) - 2pq\cos\gamma + p^2 \\ &= p^2 + q^2 - 2pq\cos\gamma. \end{aligned}
+\fitmath{\begin{aligned} s^2 &= (q\cos\gamma - p)^2 + q^2\sin^2\gamma \\ &= q^2\big(\cos^2\gamma + \sin^2\gamma\big) - 2pq\cos\gamma + p^2 \\ &= p^2 + q^2 - 2pq\cos\gamma. \end{aligned}}
 \]
 
 If $\vb{a}$ and $\vb{b}$ are not parallel, they are two sides of a triangle whose third side is $\vb{a} - \vb{b}\mathclose{\text{,}}$ from the tip of $\vb{b}$ to the tip of $\vb{a}\mathclose{\text{,}}$ and the angle between $\vb{a}$ and $\vb{b}$ is $\theta\mathclose{\text{.}}$ The law of cosines gives
 
 \[
-\norm{\vb{a} - \vb{b}}^2 = \norm{\vb{a}}^2 + \norm{\vb{b}}^2 - 2\norm{\vb{a}}\,\norm{\vb{b}}\cos\theta.
+\fitmath{\norm{\vb{a} - \vb{b}}^2 = \norm{\vb{a}}^2 + \norm{\vb{b}}^2 - 2\norm{\vb{a}}\,\norm{\vb{b}}\cos\theta.}
 \]
 
 The rules of the dot product give the same left side another way:
 
 \[
-\begin{aligned} \norm{\vb{a} - \vb{b}}^2 &= (\vb{a} - \vb{b})\cdot(\vb{a} - \vb{b}) \\ &= \vb{a}\cdot\vb{a} - 2\,\vb{a}\cdot\vb{b} + \vb{b}\cdot\vb{b} \\ &= \norm{\vb{a}}^2 - 2\,\vb{a}\cdot\vb{b} + \norm{\vb{b}}^2. \end{aligned}
+\fitmath{\begin{aligned} \norm{\vb{a} - \vb{b}}^2 &= (\vb{a} - \vb{b})\cdot(\vb{a} - \vb{b}) \\ &= \vb{a}\cdot\vb{a} - 2\,\vb{a}\cdot\vb{b} + \vb{b}\cdot\vb{b} \\ &= \norm{\vb{a}}^2 - 2\,\vb{a}\cdot\vb{b} + \norm{\vb{b}}^2. \end{aligned}}
 \]
 
 Comparing the two, $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta\mathclose{\text{.}}$ If $\vb{a}$ and $\vb{b}$ are parallel, $\vb{b} = k\vb{a}$ with $k \ne 0\mathclose{\text{;}}$ then $\vb{a}\cdot\vb{b} = k\norm{\vb{a}}^2\mathclose{\text{,}}$ while $\theta = 0$ (if $k > 0\mathclose{\text{)}}$ or $\pi$ (if $k < 0\mathclose{\text{),}}$ and $\norm{\vb{a}}\,\norm{\vb{b}}\cos\theta = \abs{k}\,\norm{\vb{a}}^2\cdot(\pm1) = k\norm{\vb{a}}^2$ as well.
@@ -728,7 +728,7 @@ Comparing the two, $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta\m
 So the dot product measures how far two vectors point the same way. Solving for the angle,
 
 \[
-\cos\theta = \frac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}.
+\fitmath{\cos\theta = \frac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}.}
 \]
 
 For nonzero vectors, the sign of $\vb{a}\cdot\vb{b}$ is the sign of $\cos\theta\mathclose{\text{:}}$ positive for $0 \le \theta < \pi/2\mathclose{\text{,}}$ negative for $\pi/2 < \theta \le \pi\mathclose{\text{,}}$ and 0 at a right angle. Two vectors are \textbf{orthogonal} (perpendicular) if $\vb{a}\cdot\vb{b} = 0\mathclose{\text{;}}$ the zero vector counts as orthogonal to every vector, although it has no direction or angle. For the vectors of Example 16.9, $\cos\theta = \dfrac{-1}{3\sqrt{10}} \approx -0.1054\mathclose{\text{,}}$ so $\theta \approx 96.05^\circ\mathclose{\text{,}}$ a little more than a right angle.
@@ -736,12 +736,12 @@ For nonzero vectors, the sign of $\vb{a}\cdot\vb{b}$ is the sign of $\cos\theta\
 \subsection*{Angles and orthogonality}\label{m16:angles}
 
 \begin{examplebox}{Example 16.11\enspace\textperiodcentered\enspace The angle in a methane molecule}
-In a molecule of methane, CH₄, the carbon atom sits at the centre of a regular tetrahedron and the four hydrogen atoms at its corners. Put the carbon at the origin and the hydrogens at $(1, 1, 1)\mathclose{\text{,}}$ $(1, -1, -1)\mathclose{\text{,}}$ $(-1, 1, -1)$ and $(-1, -1, 1)\mathclose{\text{,}}$ four corners of a cube, no two of them joined by an edge of the cube. Find the angle between two of the bonds.
+In a molecule of methane, CH₄, the carbon atom sits at the centre of a regular tetrahedron and the four hydrogen atoms at its corners. Put the carbon at the origin and the hydrogens at $(1,\allowbreak 1,\allowbreak 1)\mathclose{\text{,}}$ $(1,\allowbreak -1,\allowbreak -1)\mathclose{\text{,}}$ $(-1,\allowbreak 1,\allowbreak -1)$ and $(-1,\allowbreak -1,\allowbreak 1)\mathclose{\text{,}}$ four corners of a cube, no two of them joined by an edge of the cube. Find the angle between two of the bonds.
 
-The bonds from the carbon to the first two hydrogens are $\vb{a} = \langle 1, 1, 1\rangle$ and $\vb{b} = \langle 1, -1, -1\rangle\mathclose{\text{.}}$ Then $\vb{a}\cdot\vb{b} = 1 - 1 - 1 = -1$ and $\norm{\vb{a}} = \norm{\vb{b}} = \sqrt3\mathclose{\text{,}}$ so
+The bonds from the carbon to the first two hydrogens are $\vb{a} = \langle 1,\allowbreak 1,\allowbreak 1\rangle$ and $\vb{b} = \langle 1,\allowbreak -1,\allowbreak -1\rangle\mathclose{\text{.}}$ Then $\vb{a}\cdot\vb{b} = 1 - 1 - 1 = -1$ and $\norm{\vb{a}} = \norm{\vb{b}} = \sqrt3\mathclose{\text{,}}$ so
 
 \[
-\cos\theta = \frac{-1}{\sqrt3\cdot\sqrt3} = -\frac13, \qquad \theta = \arccos\Big(-\frac13\Big) \approx 1.9106 \approx 109.47^\circ.
+\fitmath{\cos\theta = \frac{-1}{\sqrt3\cdot\sqrt3} = -\frac13, \qquad \theta = \arccos\Big(-\frac13\Big) \approx 1.9106 \approx 109.47^\circ.}
 \]
 
 Every pair of the four bond vectors has dot product $-1\mathclose{\text{,}}$ so every angle between two bonds is the same: this is the \textbf{tetrahedral angle}, about $109.5^\circ\mathclose{\text{,}}$ the angle between the bonds of a methane molecule.
@@ -754,31 +754,31 @@ The formula $\cos\theta = \dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}
 Drop a perpendicular from the tip of $\vb{b}$ to the line of $\vb{a}$ (Figure 16.5, left). It cuts off the shadow of $\vb{b}$ on that line, the part of $\vb{b}$ that points along $\vb{a}\mathclose{\text{.}}$ Its signed length, $\norm{\vb{b}}\cos\theta\mathclose{\text{,}}$ is the \textbf{scalar projection} of $\vb{b}$ onto $\vb{a}\mathclose{\text{,}}$ and the shadow itself is the \textbf{vector projection}. By Theorem 16.4, for $\vb{a} \ne \vb{0}\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \operatorname{comp}_{\vb{a}}\vb{b} &= \norm{\vb{b}}\cos\theta = \frac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}, \\ \operatorname{proj}_{\vb{a}}\vb{b} &= \frac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}\cdot\frac{\vb{a}}{\norm{\vb{a}}} = \frac{\vb{a}\cdot\vb{b}}{\vb{a}\cdot\vb{a}}\,\vb{a}, \end{aligned}
+\fitmath{\begin{aligned} \operatorname{comp}_{\vb{a}}\vb{b} &= \norm{\vb{b}}\cos\theta = \frac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}, \\ \operatorname{proj}_{\vb{a}}\vb{b} &= \frac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}\cdot\frac{\vb{a}}{\norm{\vb{a}}} = \frac{\vb{a}\cdot\vb{b}}{\vb{a}\cdot\vb{a}}\,\vb{a}, \end{aligned}}
 \]
 
 read “the component of b along a” and “the projection of b onto a”. The angle form assumes $\vb{b} \ne \vb{0}$ too; the dot-product formulas also define the projection of $\vb{0}\mathclose{\text{,}}$ giving scalar projection 0 and vector projection $\vb{0}\mathclose{\text{.}}$ The rest of $\vb{b}$ is orthogonal to $\vb{a}\mathclose{\text{:}}$
 
 \[
-\vb{a}\cdot\big(\vb{b} - \operatorname{proj}_{\vb{a}}\vb{b}\big) = \vb{a}\cdot\vb{b} - \frac{\vb{a}\cdot\vb{b}}{\vb{a}\cdot\vb{a}}\,(\vb{a}\cdot\vb{a}) = 0.
+\fitmath{\vb{a}\cdot\big(\vb{b} - \operatorname{proj}_{\vb{a}}\vb{b}\big) = \vb{a}\cdot\vb{b} - \frac{\vb{a}\cdot\vb{b}}{\vb{a}\cdot\vb{a}}\,(\vb{a}\cdot\vb{a}) = 0.}
 \]
 
 So every vector $\vb{b}$ splits into a part along $\vb{a}$ and a part perpendicular to it, $\vb{b} = \operatorname{proj}_{\vb{a}}\vb{b} + \big(\vb{b} - \operatorname{proj}_{\vb{a}}\vb{b}\big)\mathclose{\text{;}}$ engineers split the weight of a box on a ramp this way, into a part along the ramp and a part pressing into it.
 
 \begin{examplebox}{Example 16.12\enspace\textperiodcentered\enspace A projection}
-Find the scalar and vector projections of $\vb{b} = \langle 3, 4\rangle$ onto $\vb{a} = \langle 2, 1\rangle\mathclose{\text{,}}$ and split $\vb{b}$ into a part along $\vb{a}$ and a part perpendicular to it.
+Find the scalar and vector projections of $\vb{b} = \langle 3,\allowbreak 4\rangle$ onto $\vb{a} = \langle 2,\allowbreak 1\rangle\mathclose{\text{,}}$ and split $\vb{b}$ into a part along $\vb{a}$ and a part perpendicular to it.
 
 $\vb{a}\cdot\vb{b} = 6 + 4 = 10$ and $\vb{a}\cdot\vb{a} = 5\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \operatorname{comp}_{\vb{a}}\vb{b} &= \frac{10}{\sqrt5} = 2\sqrt5 \approx 4.472, \\ \operatorname{proj}_{\vb{a}}\vb{b} &= \frac{10}{5}\,\vb{a} = \langle 4, 2\rangle. \end{aligned}
+\fitmath{\begin{aligned} \operatorname{comp}_{\vb{a}}\vb{b} &= \frac{10}{\sqrt5} = 2\sqrt5 \approx 4.472, \\ \operatorname{proj}_{\vb{a}}\vb{b} &= \frac{10}{5}\,\vb{a} = \langle 4, 2\rangle. \end{aligned}}
 \]
 
-The perpendicular part is $\vb{b} - \langle 4, 2\rangle = \langle -1, 2\rangle\mathclose{\text{;}}$ check: $\langle -1, 2\rangle\cdot\langle 2, 1\rangle = -2 + 2 = 0\mathclose{\text{.}}$ So $\langle 3, 4\rangle = \langle 4, 2\rangle + \langle -1, 2\rangle$ (Figure 16.5, left). The angle between $\vb{a}$ and $\vb{b}$ has $\cos\theta = 10/(\sqrt5\cdot5) = 2/\sqrt5\mathclose{\text{,}}$ about $26.57^\circ\mathclose{\text{.}}$
+The perpendicular part is $\vb{b} - \langle 4,\allowbreak 2\rangle = \langle -1,\allowbreak 2\rangle\mathclose{\text{;}}$ check: $\langle -1,\allowbreak 2\rangle\cdot\langle 2,\allowbreak 1\rangle = -2 + 2 = 0\mathclose{\text{.}}$ So $\langle 3,\allowbreak 4\rangle = \langle 4,\allowbreak 2\rangle + \langle -1,\allowbreak 2\rangle$ (Figure 16.5, left). The angle between $\vb{a}$ and $\vb{b}$ has $\cos\theta = 10/(\sqrt5\cdot5) = 2/\sqrt5\mathclose{\text{,}}$ about $26.57^\circ\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-The vector projection divides by $\vb{a}\cdot\vb{a} = \norm{\vb{a}}^2\mathclose{\text{,}}$ not by $\norm{\vb{a}}\mathclose{\text{:}}$ one factor $\norm{\vb{a}}$ turns $\vb{a}\cdot\vb{b}$ into a length, and the other turns $\vb{a}$ into a unit vector. In Example 16.12, $\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}\,\vb{a} = 2\sqrt5\,\langle 2, 1\rangle$ is $\sqrt5$ times too long. And the order matters: $\operatorname{proj}_{\vb{b}}\vb{a} = \tfrac{10}{25}\langle 3, 4\rangle = \big\langle \tfrac65, \tfrac85\big\rangle$ lies along $\vb{b}\mathclose{\text{,}}$ not along $\vb{a}\mathclose{\text{.}}$
+The vector projection divides by $\vb{a}\cdot\vb{a} = \norm{\vb{a}}^2\mathclose{\text{,}}$ not by $\norm{\vb{a}}\mathclose{\text{:}}$ one factor $\norm{\vb{a}}$ turns $\vb{a}\cdot\vb{b}$ into a length, and the other turns $\vb{a}$ into a unit vector. In Example 16.12, $\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}\,\vb{a} = 2\sqrt5\,\langle 2,\allowbreak 1\rangle$ is $\sqrt5$ times too long. And the order matters: $\operatorname{proj}_{\vb{b}}\vb{a} = \tfrac{10}{25}\langle 3,\allowbreak 4\rangle = \big\langle \tfrac65,\allowbreak \tfrac85\big\rangle$ lies along $\vb{b}\mathclose{\text{,}}$ not along $\vb{a}\mathclose{\text{.}}$
 \end{pitfallbox}
 
 \subsection*{Work}\label{m16:work}
@@ -786,40 +786,40 @@ The vector projection divides by $\vb{a}\cdot\vb{a} = \norm{\vb{a}}^2\mathclose{
 With the dot product, the work done by a constant force $\vb{F}$ along a straight displacement $\vb{D}$ is
 
 \[
-W = \vb{F}\cdot\vb{D} = \norm{\vb{F}}\,\norm{\vb{D}}\cos\theta.
+\fitmath{W = \vb{F}\cdot\vb{D} = \norm{\vb{F}}\,\norm{\vb{D}}\cos\theta.}
 \]
 
 The angle form assumes that both vectors are nonzero; if either is zero, the dot-product form gives $W = 0\mathclose{\text{.}}$ With $\vb{F}$ in newtons and $\vb{D}$ in metres, $W$ is in \textbf{joules} (J). A force at right angles to the motion does no work, and a force against it does negative work. Module 12 computes the work of a force that varies along a straight line, $W = \int_a^b F(x)\,dx\mathclose{\text{;}}$ Module 20 combines the two ideas, for a varying force along a curved path.
 
 \begin{examplebox}{Example 16.13\enspace\textperiodcentered\enspace Pulling a sled}
-(a) A sled is pulled 50 m along level ground by a rope at $30^\circ$ above the horizontal, with a constant tension of 40 N. How much work does the rope do? (b) A constant force $\vb{F} = \langle 3, 4, 5\rangle$ N moves an object in a straight line from $(2, 1, 0)$ to $(4, 6, 2)\mathclose{\text{,}}$ in metres. How much work does it do?
+(a) A sled is pulled 50 m along level ground by a rope at $30^\circ$ above the horizontal, with a constant tension of 40 N. How much work does the rope do? (b) A constant force $\vb{F} = \langle 3,\allowbreak 4,\allowbreak 5\rangle$ N moves an object in a straight line from $(2,\allowbreak 1,\allowbreak 0)$ to $(4,\allowbreak 6,\allowbreak 2)\mathclose{\text{,}}$ in metres. How much work does it do?
 
-\textbf{(a)} $W = \norm{\vb{F}}\,\norm{\vb{D}}\cos\theta = 40\cdot 50\cdot\cos 30^\circ = 2000\cdot\tfrac{\sqrt3}{2} = 1000\sqrt3 \approx 1732$ J. In components, $\vb{F} = \langle 40\cos 30^\circ, 40\sin 30^\circ\rangle = \big\langle 20\sqrt3, 20\big\rangle$ and $\vb{D} = \langle 50, 0\rangle\mathclose{\text{,}}$ and $\vb{F}\cdot\vb{D} = 1000\sqrt3$ again: the upward part of the pull does no work.
+\textbf{(a)} $W = \norm{\vb{F}}\,\norm{\vb{D}}\cos\theta = 40\cdot 50\cdot\cos 30^\circ = 2000\cdot\tfrac{\sqrt3}{2} = 1000\sqrt3 \approx 1732$ J. In components, $\vb{F} = \langle 40\cos 30^\circ,\allowbreak 40\sin 30^\circ\rangle = \big\langle 20\sqrt3,\allowbreak 20\big\rangle$ and $\vb{D} = \langle 50,\allowbreak 0\rangle\mathclose{\text{,}}$ and $\vb{F}\cdot\vb{D} = 1000\sqrt3$ again: the upward part of the pull does no work.
 
-\textbf{(b)} The displacement is $\vb{D} = \langle 4 - 2, 6 - 1, 2 - 0\rangle = \langle 2, 5, 2\rangle\mathclose{\text{,}}$ so $W = \vb{F}\cdot\vb{D} = 6 + 20 + 10 = 36$ J.
+\textbf{(b)} The displacement is $\vb{D} = \langle 4 - 2,\allowbreak 6 - 1,\allowbreak 2 - 0\rangle = \langle 2,\allowbreak 5,\allowbreak 2\rangle\mathclose{\text{,}}$ so $W = \vb{F}\cdot\vb{D} = 6 + 20 + 10 = 36$ J.
 \end{examplebox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-16-5.pdf}
-\captionof{figure}{Left: projecting $\vb{b} = \langle 3, 4\rangle$ onto $\vb{a} = \langle 2, 1\rangle$ (Example 16.12). The dashed segment meets the line of $\vb{a}$ at a right angle; $\operatorname{proj}_{\vb{a}}\vb{b} = \langle 4, 2\rangle$ is the shadow of $\vb{b}$ on that line, and $\vb{b} - \operatorname{proj}_{\vb{a}}\vb{b} = \langle -1, 2\rangle$ is perpendicular to $\vb{a}\mathclose{\text{.}}$ Right: the cross product $\vb{a} \times \vb{b}$ (Section 16.6) is perpendicular to $\vb{a}$ and $\vb{b}\mathclose{\text{,}}$ its length is the area of the shaded parallelogram they span, and it points the way your right thumb does when your fingers curl from $\vb{a}$ towards $\vb{b}\mathclose{\text{.}}$}\label{m16:fig-16-5}
+\captionof{figure}{Left: projecting $\vb{b} = \langle 3,\allowbreak 4\rangle$ onto $\vb{a} = \langle 2,\allowbreak 1\rangle$ (Example 16.12). The dashed segment meets the line of $\vb{a}$ at a right angle; $\operatorname{proj}_{\vb{a}}\vb{b} = \langle 4,\allowbreak 2\rangle$ is the shadow of $\vb{b}$ on that line, and $\vb{b} - \operatorname{proj}_{\vb{a}}\vb{b} = \langle -1,\allowbreak 2\rangle$ is perpendicular to $\vb{a}\mathclose{\text{.}}$ Right: the cross product $\vb{a} \times \vb{b}$ (Section 16.6) is perpendicular to $\vb{a}$ and $\vb{b}\mathclose{\text{,}}$ its length is the area of the shaded parallelogram they span, and it points the way your right thumb does when your fingers curl from $\vb{a}$ towards $\vb{b}\mathclose{\text{.}}$}\label{m16:fig-16-5}
 \end{figurebox}
 
 \section{The cross product}\label{m16:cross}
 
-Many questions in space need a vector perpendicular to two given vectors $\vb{a}$ and $\vb{b}\mathclose{\text{:}}$ the direction a plane faces, or the axis about which a force turns a spanner. Look for $\vb{n} = \langle n_1, n_2, n_3\rangle$ with $\vb{a}\cdot\vb{n} = 0$ and $\vb{b}\cdot\vb{n} = 0\mathclose{\text{:}}$
+Many questions in space need a vector perpendicular to two given vectors $\vb{a}$ and $\vb{b}\mathclose{\text{:}}$ the direction a plane faces, or the axis about which a force turns a spanner. Look for $\vb{n} = \langle n_1,\allowbreak n_2,\allowbreak n_3\rangle$ with $\vb{a}\cdot\vb{n} = 0$ and $\vb{b}\cdot\vb{n} = 0\mathclose{\text{:}}$
 
 \[
-a_1n_1 + a_2n_2 + a_3n_3 = 0, \qquad b_1n_1 + b_2n_2 + b_3n_3 = 0.
+\fitmath{a_1n_1 + a_2n_2 + a_3n_3 = 0, \qquad b_1n_1 + b_2n_2 + b_3n_3 = 0.}
 \]
 
 Multiply the first equation by $b_3$ and the second by $a_3\mathclose{\text{,}}$ and subtract: $n_3$ drops out, leaving $(a_1b_3 - a_3b_1)\,n_1 + (a_2b_3 - a_3b_2)\,n_2 = 0\mathclose{\text{.}}$ One solution is $n_1 = a_2b_3 - a_3b_2\mathclose{\text{,}}$ $n_2 = a_3b_1 - a_1b_3\mathclose{\text{,}}$ and then $n_3 = a_1b_2 - a_2b_1$ satisfies both equations (substitute and expand). This solution is the cross product.
 
 \begin{definitionbox}{Definition 16.5\enspace\textperiodcentered\enspace Cross product}
-The \textbf{cross product} of $\vb{a} = \langle a_1, a_2, a_3\rangle$ and $\vb{b} = \langle b_1, b_2, b_3\rangle$ is the vector
+The \textbf{cross product} of $\vb{a} = \langle a_1,\allowbreak a_2,\allowbreak a_3\rangle$ and $\vb{b} = \langle b_1,\allowbreak b_2,\allowbreak b_3\rangle$ is the vector
 
 \[
-\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1\rangle,
+\fitmath{\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1\rangle,}
 \]
 
 read “a cross b”. This is the usual three-dimensional cross product.
@@ -828,7 +828,7 @@ read “a cross b”. This is the usual three-dimensional cross product.
 The formula is easier to remember as a determinant. A $2 \times 2$ \textbf{determinant} is $\begin{vmatrix} p & q \\ r & s \end{vmatrix} = ps - qr\mathclose{\text{,}}$ and each component of $\vb{a}\times\vb{b}$ is one of them. Arrange $\vb{i}\mathclose{\text{,}}$ $\vb{j}\mathclose{\text{,}}$ $\vb{k}$ and the components of $\vb{a}$ and $\vb{b}$ in three rows, and expand along the first row, covering up the row and the column of each entry in turn:
 
 \[
-\begin{aligned} \vb{a}\times\vb{b} &= \begin{vmatrix} \vb{i} & \vb{j} & \vb{k} \\ a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{vmatrix} \\ &= \begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix}\vb{i} - \begin{vmatrix} a_1 & a_3 \\ b_1 & b_3 \end{vmatrix}\vb{j} + \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}\vb{k}. \end{aligned}
+\fitmath{\begin{aligned} \vb{a}\times\vb{b} &= \begin{vmatrix} \vb{i} & \vb{j} & \vb{k} \\ a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{vmatrix} \\ &= \begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix}\vb{i} - \begin{vmatrix} a_1 & a_3 \\ b_1 & b_3 \end{vmatrix}\vb{j} + \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}\vb{k}. \end{aligned}}
 \]
 
 Note the minus sign on the middle term. (The first row holds vectors, not numbers, so this is a memory aid rather than a true determinant.) For example, $\vb{i}\times\vb{j} = \langle 0\cdot0 - 0\cdot1,\ 0\cdot0 - 1\cdot0,\ 1\cdot1 - 0\cdot0\rangle = \vb{k}\mathclose{\text{.}}$
@@ -850,7 +850,7 @@ For vectors $\vb{a}\mathclose{\text{,}}$ $\vb{b}\mathclose{\text{,}}$ $\vb{c}$ i
 (2) Expanding both sides and collecting the same products proves \textbf{Lagrange’s identity},
 
 \[
-\norm{\vb{a}\times\vb{b}}^2 = \norm{\vb{a}}^2\norm{\vb{b}}^2 - (\vb{a}\cdot\vb{b})^2.
+\fitmath{\norm{\vb{a}\times\vb{b}}^2 = \norm{\vb{a}}^2\norm{\vb{b}}^2 - (\vb{a}\cdot\vb{b})^2.}
 \]
 
 By Theorem 16.4 the right side is $\norm{\vb{a}}^2\norm{\vb{b}}^2 - \norm{\vb{a}}^2\norm{\vb{b}}^2\cos^2\theta = \norm{\vb{a}}^2\norm{\vb{b}}^2\sin^2\theta\mathclose{\text{,}}$ and $\sin\theta \ge 0$ for $0 \le \theta \le \pi\mathclose{\text{,}}$ so taking square roots gives $\norm{\vb{a}\times\vb{b}} = \norm{\vb{a}}\,\norm{\vb{b}}\sin\theta\mathclose{\text{.}}$ The parallelogram has base $\norm{\vb{a}}$ and height $\norm{\vb{b}}\sin\theta$ (Figure 16.5, right), so this is its area.
@@ -863,7 +863,7 @@ By Theorem 16.4 the right side is $\norm{\vb{a}}^2\norm{\vb{b}}^2 - \norm{\vb{a}
 For two nonzero, nonparallel vectors, Theorem 16.5 fixes the line along which $\vb{a}\times\vb{b}$ points and its length, which leaves two opposite directions. Since $\vb{i}\times\vb{j} = \vb{k}\mathclose{\text{,}}$ the choice follows the right-hand rule that arranged the axes: if the fingers of your right hand curl from $\vb{a}$ towards $\vb{b}\mathclose{\text{,}}$ through the angle $\theta\mathclose{\text{,}}$ your thumb points along $\vb{a}\times\vb{b}$ (Figure 16.5, right). (The idea of a proof: turn $\vb{a}$ and $\vb{b}$ gradually into $\vb{i}$ and $\vb{j}\mathclose{\text{,}}$ never parallel; $\vb{a}\times\vb{b}$ changes gradually, is never $\vb{0}\mathclose{\text{,}}$ and so cannot jump to the opposite side.) If either vector is zero or they are parallel, their cross product is zero and has no direction. For the unit vectors,
 
 \[
-\begin{aligned} \vb{i}\times\vb{j} &= \vb{k}, & \vb{j}\times\vb{k} &= \vb{i}, & \vb{k}\times\vb{i} &= \vb{j}, \\ \vb{j}\times\vb{i} &= -\vb{k}, & \vb{k}\times\vb{j} &= -\vb{i}, & \vb{i}\times\vb{k} &= -\vb{j}, \end{aligned}
+\fitmath{\begin{aligned} \vb{i}\times\vb{j} &= \vb{k}, & \vb{j}\times\vb{k} &= \vb{i}, & \vb{k}\times\vb{i} &= \vb{j}, \\ \vb{j}\times\vb{i} &= -\vb{k}, & \vb{k}\times\vb{j} &= -\vb{i}, & \vb{i}\times\vb{k} &= -\vb{j}, \end{aligned}}
 \]
 
 and $\vb{i}\times\vb{i} = \vb{j}\times\vb{j} = \vb{k}\times\vb{k} = \vb{0}\mathclose{\text{.}}$
@@ -873,20 +873,20 @@ The cross product is not commutative, $\vb{b}\times\vb{a} = -(\vb{a}\times\vb{b}
 \end{pitfallbox}
 
 \begin{examplebox}{Example 16.14\enspace\textperiodcentered\enspace Cross products and areas}
-(a) For $\vb{a} = \langle 2, -1, 2\rangle$ and $\vb{b} = \langle 1, 3, 0\rangle$ (Example 16.9), find $\vb{a}\times\vb{b}\mathclose{\text{,}}$ check that it is orthogonal to both vectors, and find the area of the parallelogram they span. (b) Find the area of the triangle with vertices $P(1, 0, 1)\mathclose{\text{,}}$ $Q(2, 2, 0)$ and $R(0, 1, 3)\mathclose{\text{.}}$
+(a) For $\vb{a} = \langle 2,\allowbreak -1,\allowbreak 2\rangle$ and $\vb{b} = \langle 1,\allowbreak 3,\allowbreak 0\rangle$ (Example 16.9), find $\vb{a}\times\vb{b}\mathclose{\text{,}}$ check that it is orthogonal to both vectors, and find the area of the parallelogram they span. (b) Find the area of the triangle with vertices $P(1,\allowbreak 0,\allowbreak 1)\mathclose{\text{,}}$ $Q(2,\allowbreak 2,\allowbreak 0)$ and $R(0,\allowbreak 1,\allowbreak 3)\mathclose{\text{.}}$
 
 \textbf{(a)} Expand the determinant:
 
 \[
-\begin{aligned} \vb{a}\times\vb{b} &= \begin{vmatrix} \vb{i} & \vb{j} & \vb{k} \\ 2 & -1 & 2 \\ 1 & 3 & 0 \end{vmatrix} \\ &= \big((-1)\cdot0 - 2\cdot3\big)\vb{i} - \big(2\cdot0 - 2\cdot1\big)\vb{j} \\ &\qquad + \big(2\cdot3 - (-1)\cdot1\big)\vb{k} \\ &= -6\vb{i} + 2\vb{j} + 7\vb{k} = \langle -6, 2, 7\rangle. \end{aligned}
+\fitmath{\begin{aligned} \vb{a}\times\vb{b} &= \begin{vmatrix} \vb{i} & \vb{j} & \vb{k} \\ 2 & -1 & 2 \\ 1 & 3 & 0 \end{vmatrix} \\ &= \big((-1)\cdot0 - 2\cdot3\big)\vb{i} - \big(2\cdot0 - 2\cdot1\big)\vb{j} \\ &\qquad + \big(2\cdot3 - (-1)\cdot1\big)\vb{k} \\ &= -6\vb{i} + 2\vb{j} + 7\vb{k} = \langle -6, 2, 7\rangle. \end{aligned}}
 \]
 
-Check: $\langle 2, -1, 2\rangle\cdot\langle -6, 2, 7\rangle = -12 - 2 + 14 = 0$ and $\langle 1, 3, 0\rangle\cdot\langle -6, 2, 7\rangle = -6 + 6 + 0 = 0\mathclose{\text{.}}$ The area is $\norm{\vb{a}\times\vb{b}} = \sqrt{36 + 4 + 49} = \sqrt{89} \approx 9.434\mathclose{\text{.}}$ Lagrange’s identity agrees: $\norm{\vb{a}}^2\norm{\vb{b}}^2 - (\vb{a}\cdot\vb{b})^2 = 9\cdot10 - (-1)^2 = 89\mathclose{\text{.}}$
+Check: $\langle 2,\allowbreak -1,\allowbreak 2\rangle\cdot\langle -6,\allowbreak 2,\allowbreak 7\rangle = -12 - 2 + 14 = 0$ and $\langle 1,\allowbreak 3,\allowbreak 0\rangle\cdot\langle -6,\allowbreak 2,\allowbreak 7\rangle = -6 + 6 + 0 = 0\mathclose{\text{.}}$ The area is $\norm{\vb{a}\times\vb{b}} = \sqrt{36 + 4 + 49} = \sqrt{89} \approx 9.434\mathclose{\text{.}}$ Lagrange’s identity agrees: $\norm{\vb{a}}^2\norm{\vb{b}}^2 - (\vb{a}\cdot\vb{b})^2 = 9\cdot10 - (-1)^2 = 89\mathclose{\text{.}}$
 
-\textbf{(b)} The triangle is half of the parallelogram spanned by $\overrightarrow{PQ} = \langle 1, 2, -1\rangle$ and $\overrightarrow{PR} = \langle -1, 1, 2\rangle\mathclose{\text{.}}$ Their cross product is
+\textbf{(b)} The triangle is half of the parallelogram spanned by $\overrightarrow{PQ} = \langle 1,\allowbreak 2,\allowbreak -1\rangle$ and $\overrightarrow{PR} = \langle -1,\allowbreak 1,\allowbreak 2\rangle\mathclose{\text{.}}$ Their cross product is
 
 \[
-\begin{aligned} \overrightarrow{PQ}\times\overrightarrow{PR} &= \big\langle 2\cdot2 - (-1)\cdot1,\ (-1)(-1) - 1\cdot2,\ 1\cdot1 - 2\cdot(-1)\big\rangle \\ &= \langle 5, -1, 3\rangle, \end{aligned}
+\fitmath{\begin{aligned} \overrightarrow{PQ}\times\overrightarrow{PR} &= \big\langle 2\cdot2 - (-1)\cdot1,\ (-1)(-1) - 1\cdot2,\ 1\cdot1 - 2\cdot(-1)\big\rangle \\ &= \langle 5, -1, 3\rangle, \end{aligned}}
 \]
 
 of length $\sqrt{25 + 1 + 9} = \sqrt{35}\mathclose{\text{,}}$ so the triangle has area $\tfrac12\sqrt{35} \approx 2.958\mathclose{\text{.}}$
@@ -894,7 +894,7 @@ of length $\sqrt{25 + 1 + 9} = \sqrt{35}\mathclose{\text{,}}$ so the triangle ha
 
 \textbf{Torque.} A force $\vb{F}$ applied at the point with position vector $\vb{r}\mathclose{\text{,}}$ measured from a chosen point $O\mathclose{\text{,}}$ has \textbf{torque about $O$} $\boldsymbol{\tau} = \vb{r}\times\vb{F}$ ($\tau$ is the Greek letter tau). This measures its turning effect, as when a spanner turns a bolt. For nonzero, nonparallel $\vb{r}$ and $\vb{F}\mathclose{\text{,}}$ its length is $\norm{\vb{r}}\,\norm{\vb{F}}\sin\theta\mathclose{\text{,}}$ and its direction is perpendicular to their plane, by the right-hand rule; otherwise the torque is zero. For a fixed rotation axis through $O$ with unit direction $\vb{u}\mathclose{\text{,}}$ the signed torque about that axis is the component $\boldsymbol{\tau}\cdot\vb{u}\mathclose{\text{.}}$ For a spanner and force in the plane perpendicular to the bolt, the torque points along the bolt. A force of 40 N applied 0.25 m from the bolt at right angles to the spanner gives a torque of length $0.25\cdot40 = 10$ newton-metres (N·m); at $60^\circ$ to the spanner, $10\sin 60^\circ = 5\sqrt3 \approx 8.66$ N·m.
 
-\textbf{A three-dimensional operation.} For vectors of the plane, written as $\langle a_1, a_2, 0\rangle$ and $\langle b_1, b_2, 0\rangle\mathclose{\text{,}}$ the cross product $\langle 0, 0, a_1b_2 - a_2b_1\rangle$ is perpendicular to the plane, and its length $\abs{a_1b_2 - a_2b_1}$ is the area of their parallelogram. Two nonparallel vectors in three dimensions fix one perpendicular line. In four or more dimensions the vectors perpendicular to both fill at least a plane, with no line singled out by these conditions. So the construction used here does not extend to higher dimensions in the way the dot product does.
+\textbf{A three-dimensional operation.} For vectors of the plane, written as $\langle a_1,\allowbreak a_2,\allowbreak 0\rangle$ and $\langle b_1,\allowbreak b_2,\allowbreak 0\rangle\mathclose{\text{,}}$ the cross product $\langle 0,\allowbreak 0,\allowbreak a_1b_2 - a_2b_1\rangle$ is perpendicular to the plane, and its length $\abs{a_1b_2 - a_2b_1}$ is the area of their parallelogram. Two nonparallel vectors in three dimensions fix one perpendicular line. In four or more dimensions the vectors perpendicular to both fill at least a plane, with no line singled out by these conditions. So the construction used here does not extend to higher dimensions in the way the dot product does.
 
 \section{Lines and planes}\label{m16:lines-planes}
 
@@ -903,31 +903,31 @@ of length $\sqrt{25 + 1 + 9} = \sqrt{35}\mathclose{\text{,}}$ so the triangle ha
 A nonvertical line in the plane is fixed by a point and a slope. A direction vector also handles vertical lines and lines in space: choose $\vb{v} \ne \vb{0}$ parallel to the line. If $\vb{r}_0$ is the position vector of a point $P_0$ on the line, a point with position vector $\vb{r}$ lies on the line exactly when $\vb{r} - \vb{r}_0$ is a multiple of $\vb{v}\mathclose{\text{,}}$ that is, when
 
 \[
-\vb{r} = \vb{r}_0 + t\,\vb{v}
+\fitmath{\vb{r} = \vb{r}_0 + t\,\vb{v}}
 \]
 
-for some number $t\mathclose{\text{.}}$ This is a \textbf{vector equation} of the line. With $\vb{r} = \langle x, y, z\rangle\mathclose{\text{,}}$ $\vb{r}_0 = \langle x_0, y_0, z_0\rangle$ and $\vb{v} = \langle a, b, c\rangle\mathclose{\text{,}}$ comparing components gives \textbf{parametric equations},
+for some number $t\mathclose{\text{.}}$ This is a \textbf{vector equation} of the line. With $\vb{r} = \langle x,\allowbreak y,\allowbreak z\rangle\mathclose{\text{,}}$ $\vb{r}_0 = \langle x_0,\allowbreak y_0,\allowbreak z_0\rangle$ and $\vb{v} = \langle a,\allowbreak b,\allowbreak c\rangle\mathclose{\text{,}}$ comparing components gives \textbf{parametric equations},
 
 \[
-x = x_0 + at, \qquad y = y_0 + bt, \qquad z = z_0 + ct,
+\fitmath{x = x_0 + at, \qquad y = y_0 + bt, \qquad z = z_0 + ct,}
 \]
 
 a parametric curve in space with parameter $t\mathclose{\text{:}}$ a point moving along the line with constant velocity $\vb{v}\mathclose{\text{.}}$ If $a\mathclose{\text{,}}$ $b$ and $c$ are all nonzero, solve each equation for $t$ and equate the results to get \textbf{symmetric equations},
 
 \[
-\frac{x - x_0}{a} = \frac{y - y_0}{b} = \frac{z - z_0}{c}.
+\fitmath{\frac{x - x_0}{a} = \frac{y - y_0}{b} = \frac{z - z_0}{c}.}
 \]
 
 \begin{examplebox}{Example 16.15\enspace\textperiodcentered\enspace A line through two points}
-Find vector, parametric and symmetric equations of the line through $A(1, 2, 3)$ and $B(3, 3, 1)\mathclose{\text{.}}$ Where does it meet the \mbox{$xy$-plane}? Do $C(5, 4, -1)$ and $D(7, 5, -2)$ lie on it?
+Find vector, parametric and symmetric equations of the line through $A(1,\allowbreak 2,\allowbreak 3)$ and $B(3,\allowbreak 3,\allowbreak 1)\mathclose{\text{.}}$ Where does it meet the \mbox{$xy$-plane}? Do $C(5,\allowbreak 4,\allowbreak -1)$ and $D(7,\allowbreak 5,\allowbreak -2)$ lie on it?
 
-A direction is $\vb{v} = \overrightarrow{AB} = \langle 2, 1, -2\rangle\mathclose{\text{.}}$ With $P_0 = A\mathclose{\text{:}}$
+A direction is $\vb{v} = \overrightarrow{AB} = \langle 2,\allowbreak 1,\allowbreak -2\rangle\mathclose{\text{.}}$ With $P_0 = A\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\vb{r} = \langle 1, 2, 3\rangle + t\langle 2, 1, -2\rangle; \\ &x = 1 + 2t, \quad y = 2 + t, \quad z = 3 - 2t; \\ &\frac{x - 1}{2} = \frac{y - 2}{1} = \frac{z - 3}{-2}. \end{aligned}
+\fitmath{\begin{aligned} &\vb{r} = \langle 1, 2, 3\rangle + t\langle 2, 1, -2\rangle; \\ &x = 1 + 2t, \quad y = 2 + t, \quad z = 3 - 2t; \\ &\frac{x - 1}{2} = \frac{y - 2}{1} = \frac{z - 3}{-2}. \end{aligned}}
 \]
 
-The parameter is $t = 0$ at $A$ and $t = 1$ at $B\mathclose{\text{.}}$ The line meets the \mbox{$xy$-plane} where $z = 3 - 2t = 0\mathclose{\text{,}}$ at $t = \tfrac32\mathclose{\text{:}}$ the point $\big(4, \tfrac72, 0\big)\mathclose{\text{.}}$ For $C\mathclose{\text{,}}$ the \mbox{$x$-coordinate} needs $1 + 2t = 5\mathclose{\text{,}}$ so $t = 2\mathclose{\text{;}}$ then $y = 4$ and $z = -1\mathclose{\text{,}}$ which match: $C$ is on the line. For $D\mathclose{\text{,}}$ $1 + 2t = 7$ gives $t = 3\mathclose{\text{,}}$ and then $y = 5$ but $z = -3 \ne -2\mathclose{\text{:}}$ $D$ is not on the line.
+The parameter is $t = 0$ at $A$ and $t = 1$ at $B\mathclose{\text{.}}$ The line meets the \mbox{$xy$-plane} where $z = 3 - 2t = 0\mathclose{\text{,}}$ at $t = \tfrac32\mathclose{\text{:}}$ the point $\big(4,\allowbreak \tfrac72,\allowbreak 0\big)\mathclose{\text{.}}$ For $C\mathclose{\text{,}}$ the \mbox{$x$-coordinate} needs $1 + 2t = 5\mathclose{\text{,}}$ so $t = 2\mathclose{\text{;}}$ then $y = 4$ and $z = -1\mathclose{\text{,}}$ which match: $C$ is on the line. For $D\mathclose{\text{,}}$ $1 + 2t = 7$ gives $t = 3\mathclose{\text{,}}$ and then $y = 5$ but $z = -3 \ne -2\mathclose{\text{:}}$ $D$ is not on the line.
 \end{examplebox}
 
 Two lines in the plane either meet or are parallel. In space there is a third possibility: lines that are not parallel and never meet, like a road that crosses a railway on a bridge, are called \textbf{skew}.
@@ -937,26 +937,26 @@ Two lines in the plane either meet or are parallel. In space there is a third po
 A plane in space is fixed by a point $P_0$ on it and the direction it faces, given by a \textbf{normal vector} $\vb{n} \ne \vb{0}\mathclose{\text{,}}$ perpendicular to the plane. A point $P\mathclose{\text{,}}$ with position vector $\vb{r}\mathclose{\text{,}}$ lies on the plane exactly when the vector $\vb{r} - \vb{r}_0$ from $P_0$ to $P$ lies in the plane, that is, when it is orthogonal to $\vb{n}\mathclose{\text{:}}$
 
 \[
-\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0.
+\fitmath{\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0.}
 \]
 
-With $\vb{n} = \langle a, b, c\rangle$ this reads
+With $\vb{n} = \langle a,\allowbreak b,\allowbreak c\rangle$ this reads
 
 \[
-a(x - x_0) + b(y - y_0) + c(z - z_0) = 0,
+\fitmath{a(x - x_0) + b(y - y_0) + c(z - z_0) = 0,}
 \]
 
 or, multiplying out, $ax + by + cz = d\mathclose{\text{,}}$ where $d = ax_0 + by_0 + cz_0\mathclose{\text{.}}$
 
-Conversely, if $a\mathclose{\text{,}}$ $b$ and $c$ are not all 0, the solutions of $ax + by + cz = d$ form a plane with normal vector $\langle a, b, c\rangle\mathclose{\text{:}}$ pick one solution as $P_0\mathclose{\text{,}}$ and the equation says $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0\mathclose{\text{.}}$ So one linear equation in $x\mathclose{\text{,}}$ $y$ and $z$ describes a plane, not a line. A line can be described parametrically, or as the intersection of two planes with nonparallel normal vectors.
+Conversely, if $a\mathclose{\text{,}}$ $b$ and $c$ are not all 0, the solutions of $ax + by + cz = d$ form a plane with normal vector $\langle a,\allowbreak b,\allowbreak c\rangle\mathclose{\text{:}}$ pick one solution as $P_0\mathclose{\text{,}}$ and the equation says $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0\mathclose{\text{.}}$ So one linear equation in $x\mathclose{\text{,}}$ $y$ and $z$ describes a plane, not a line. A line can be described parametrically, or as the intersection of two planes with nonparallel normal vectors.
 
 \begin{examplebox}{Example 16.16\enspace\textperiodcentered\enspace The plane through three points}
-Find an equation of the plane through $P(1, 0, 1)\mathclose{\text{,}}$ $Q(2, 2, 0)$ and $R(0, 1, 3)\mathclose{\text{.}}$
+Find an equation of the plane through $P(1,\allowbreak 0,\allowbreak 1)\mathclose{\text{,}}$ $Q(2,\allowbreak 2,\allowbreak 0)$ and $R(0,\allowbreak 1,\allowbreak 3)\mathclose{\text{.}}$
 
-The vectors $\overrightarrow{PQ}$ and $\overrightarrow{PR}$ lie in the plane, so their cross product is a normal vector. Example 16.14(b) found it: $\vb{n} = \langle 5, -1, 3\rangle\mathclose{\text{.}}$ The plane through $P$ with this normal is
+The vectors $\overrightarrow{PQ}$ and $\overrightarrow{PR}$ lie in the plane, so their cross product is a normal vector. Example 16.14(b) found it: $\vb{n} = \langle 5,\allowbreak -1,\allowbreak 3\rangle\mathclose{\text{.}}$ The plane through $P$ with this normal is
 
 \[
-5(x - 1) - (y - 0) + 3(z - 1) = 0, \quad\text{that is,}\quad 5x - y + 3z = 8.
+\fitmath{5(x - 1) - (y - 0) + 3(z - 1) = 0, \quad\text{that is,}\quad 5x - y + 3z = 8.}
 \]
 
 Check with all three points: $5 - 0 + 3 = 8\mathclose{\text{,}}$ $10 - 2 + 0 = 8$ and $0 - 1 + 9 = 8\mathclose{\text{.}}$ Any nonzero multiple of $\vb{n}$ is also a normal vector: $10x - 2y + 6z = 16$ is the same plane.
@@ -965,30 +965,30 @@ Check with all three points: $5 - 0 + 3 = 8\mathclose{\text{,}}$ $10 - 2 + 0 = 8
 The angle between two planes is the angle between their normal vectors (or $\pi$ minus it, whichever is at most $\pi/2\mathclose{\text{).}}$ Parallel normals mean that the planes are parallel or are the same plane.
 
 \begin{theorembox}{Theorem 16.6\enspace\textperiodcentered\enspace Distance from a point to a plane}
-The distance from the point $P_1(x_1, y_1, z_1)$ to the plane $ax + by + cz = d\mathclose{\text{,}}$ where $a\mathclose{\text{,}}$ $b$ and $c$ are not all 0, is
+The distance from the point $P_1(x_1,\allowbreak y_1,\allowbreak z_1)$ to the plane $ax + by + cz = d\mathclose{\text{,}}$ where $a\mathclose{\text{,}}$ $b$ and $c$ are not all 0, is
 
 \[
-D = \frac{\abs{ax_1 + by_1 + cz_1 - d}}{\sqrt{a^2 + b^2 + c^2}}.
+\fitmath{D = \frac{\abs{ax_1 + by_1 + cz_1 - d}}{\sqrt{a^2 + b^2 + c^2}}.}
 \]
 \end{theorembox}
 
 \begin{proof}
-If $P_1$ lies in the plane, its distance is 0 and the numerator of the formula is 0. Otherwise, let $\vb{n} = \langle a, b, c\rangle\mathclose{\text{,}}$ let $P_0$ be any point of the plane, and let $F$ be the foot of the perpendicular from $P_1\mathclose{\text{,}}$ the point where the line through $P_1$ with direction $\vb{n}$ meets the plane. For any other point $X$ of the plane, the triangle $P_1FX$ has a right angle at $F\mathclose{\text{,}}$ so $\abs{P_1X}^2 = \abs{P_1F}^2 + \abs{FX}^2 \ge \abs{P_1F}^2\mathclose{\text{:}}$ $F$ is the point of the plane nearest to $P_1\mathclose{\text{,}}$ and $D = \abs{P_1F}\mathclose{\text{.}}$ Now $\overrightarrow{P_0P_1} = \overrightarrow{P_0F} + \overrightarrow{FP_1}\mathclose{\text{,}}$ where $\overrightarrow{P_0F}$ lies in the plane, orthogonal to $\vb{n}\mathclose{\text{,}}$ and $\overrightarrow{FP_1}$ is parallel to $\vb{n}\mathclose{\text{.}}$ So $\overrightarrow{FP_1}$ is the vector projection of $\overrightarrow{P_0P_1}$ onto $\vb{n}\mathclose{\text{,}}$ and its length is the absolute value of the scalar projection:
+If $P_1$ lies in the plane, its distance is 0 and the numerator of the formula is 0. Otherwise, let $\vb{n} = \langle a,\allowbreak b,\allowbreak c\rangle\mathclose{\text{,}}$ let $P_0$ be any point of the plane, and let $F$ be the foot of the perpendicular from $P_1\mathclose{\text{,}}$ the point where the line through $P_1$ with direction $\vb{n}$ meets the plane. For any other point $X$ of the plane, the triangle $P_1FX$ has a right angle at $F\mathclose{\text{,}}$ so $\abs{P_1X}^2 = \abs{P_1F}^2 + \abs{FX}^2 \ge \abs{P_1F}^2\mathclose{\text{:}}$ $F$ is the point of the plane nearest to $P_1\mathclose{\text{,}}$ and $D = \abs{P_1F}\mathclose{\text{.}}$ Now $\overrightarrow{P_0P_1} = \overrightarrow{P_0F} + \overrightarrow{FP_1}\mathclose{\text{,}}$ where $\overrightarrow{P_0F}$ lies in the plane, orthogonal to $\vb{n}\mathclose{\text{,}}$ and $\overrightarrow{FP_1}$ is parallel to $\vb{n}\mathclose{\text{.}}$ So $\overrightarrow{FP_1}$ is the vector projection of $\overrightarrow{P_0P_1}$ onto $\vb{n}\mathclose{\text{,}}$ and its length is the absolute value of the scalar projection:
 
 \[
-\begin{aligned} D &= \frac{\abs{\vb{n}\cdot\overrightarrow{P_0P_1}}}{\norm{\vb{n}}} = \frac{\abs{a(x_1 - x_0) + b(y_1 - y_0) + c(z_1 - z_0)}}{\sqrt{a^2 + b^2 + c^2}} \\ &= \frac{\abs{ax_1 + by_1 + cz_1 - d}}{\sqrt{a^2 + b^2 + c^2}}, \end{aligned}
+\fitmath{\begin{aligned} D &= \frac{\abs{\vb{n}\cdot\overrightarrow{P_0P_1}}}{\norm{\vb{n}}} = \frac{\abs{a(x_1 - x_0) + b(y_1 - y_0) + c(z_1 - z_0)}}{\sqrt{a^2 + b^2 + c^2}} \\ &= \frac{\abs{ax_1 + by_1 + cz_1 - d}}{\sqrt{a^2 + b^2 + c^2}}, \end{aligned}}
 \]
 
 because $ax_0 + by_0 + cz_0 = d\mathclose{\text{.}}$
 \end{proof}
 
 \begin{examplebox}{Example 16.17\enspace\textperiodcentered\enspace Distances to a plane}
-Find the distances from $S(2, 3, 4)$ and from the origin to the plane $5x - y + 3z = 8$ of Example 16.16.
+Find the distances from $S(2,\allowbreak 3,\allowbreak 4)$ and from the origin to the plane $5x - y + 3z = 8$ of Example 16.16.
 
 Here $\sqrt{a^2 + b^2 + c^2} = \sqrt{25 + 1 + 9} = \sqrt{35}\mathclose{\text{.}}$ For $S\mathclose{\text{,}}$
 
 \[
-D = \frac{\abs{5\cdot2 - 3 + 3\cdot4 - 8}}{\sqrt{35}} = \frac{11}{\sqrt{35}} \approx 1.859,
+\fitmath{D = \frac{\abs{5\cdot2 - 3 + 3\cdot4 - 8}}{\sqrt{35}} = \frac{11}{\sqrt{35}} \approx 1.859,}
 \]
 
 and for the origin, $D = \dfrac{\abs{0 - 8}}{\sqrt{35}} = \dfrac{8}{\sqrt{35}} \approx 1.352\mathclose{\text{.}}$
@@ -1015,7 +1015,7 @@ Matrix([[-6, 2, 7]]) sqrt(89)
 acos(-sqrt(10)/30) 96.0508
 \end{codeoutput}
 
-SymPy prints column vectors as matrices; \code{.T} (the transpose) prints one as a row. The angle comes out exact, with $-\tfrac{1}{3\sqrt{10}}$ written as $-\tfrac{\sqrt{10}}{30}$ (SymPy moves square roots out of denominators), and then in degrees. The plane through three points, and the distance from $S$ to it:
+SymPy prints column vectors as matrices; \code{.\allowbreak{}T} (the transpose) prints one as a row. The angle comes out exact, with $-\tfrac{1}{3\sqrt{10}}$ written as $-\tfrac{\sqrt{10}}{30}$ (SymPy moves square roots out of denominators), and then in degrees. The plane through three points, and the distance from $S$ to it:
 
 \codetitle{Python}
 \begin{codepython}
@@ -1059,13 +1059,13 @@ A point that moves through space has three coordinates, each a function of time.
 A \textbf{vector function} assigns a vector to each number $t$ of its domain:
 
 \[
-\vb{r}(t) = \langle f(t), g(t), h(t)\rangle = f(t)\,\vb{i} + g(t)\,\vb{j} + h(t)\,\vb{k}.
+\fitmath{\vb{r}(t) = \langle f(t), g(t), h(t)\rangle = f(t)\,\vb{i} + g(t)\,\vb{j} + h(t)\,\vb{k}.}
 \]
 
-The functions $f\mathclose{\text{,}}$ $g$ and $h$ are its \textbf{component functions}. Limits are taken component by component: $\lim_{t\to a}\vb{r}(t) = \big\langle \lim_{t\to a} f(t), \lim_{t\to a} g(t), \lim_{t\to a} h(t)\big\rangle$ if the three limits exist, and $\vb{r}$ is \textbf{continuous} at $a$ if $f\mathclose{\text{,}}$ $g$ and $h$ are. If the component functions are continuous on an interval, the tip of $\vb{r}(t)\mathclose{\text{,}}$ drawn from the origin, traces a \textbf{space curve} as $t$ varies over that interval.
+The functions $f\mathclose{\text{,}}$ $g$ and $h$ are its \textbf{component functions}. Limits are taken component by component: $\lim_{t\to a}\vb{r}(t) = \big\langle \lim_{t\to a} f(t),\allowbreak \lim_{t\to a} g(t),\allowbreak \lim_{t\to a} h(t)\big\rangle$ if the three limits exist, and $\vb{r}$ is \textbf{continuous} at $a$ if $f\mathclose{\text{,}}$ $g$ and $h$ are. If the component functions are continuous on an interval, the tip of $\vb{r}(t)\mathclose{\text{,}}$ drawn from the origin, traces a \textbf{space curve} as $t$ varies over that interval.
 \end{definitionbox}
 
-The parametric curves of Section 16.1 are vector functions in the plane, with two components, and the line $\vb{r} = \vb{r}_0 + t\vb{v}$ of Section 16.7 is one in space. A new example: $\vb{r}(t) = \langle \cos t, \sin t, t\rangle\mathclose{\text{.}}$ Its first two components go round the unit circle (Example 16.1), while its height $z = t$ rises steadily. So the curve winds round the cylinder $x^2 + y^2 = 1\mathclose{\text{,}}$ climbing $2\pi$ in each turn: it is a \textbf{helix}, the shape of a spring, of a spiral staircase, and of each strand of DNA.
+The parametric curves of Section 16.1 are vector functions in the plane, with two components, and the line $\vb{r} = \vb{r}_0 + t\vb{v}$ of Section 16.7 is one in space. A new example: $\vb{r}(t) = \langle \cos t,\allowbreak \sin t,\allowbreak t\rangle\mathclose{\text{.}}$ Its first two components go round the unit circle (Example 16.1), while its height $z = t$ rises steadily. So the curve winds round the cylinder $x^2 + y^2 = 1\mathclose{\text{,}}$ climbing $2\pi$ in each turn: it is a \textbf{helix}, the shape of a spring, of a spiral staircase, and of each strand of DNA.
 
 \subsection*{Velocity and acceleration}\label{m16:velocity}
 
@@ -1073,16 +1073,16 @@ The parametric curves of Section 16.1 are vector functions in the plane, with tw
 The \textbf{derivative} of $\vb{r}$ is
 
 \[
-\vb{r}'(t) = \lim_{h\to0} \frac{\vb{r}(t + h) - \vb{r}(t)}{h},
+\fitmath{\vb{r}'(t) = \lim_{h\to0} \frac{\vb{r}(t + h) - \vb{r}(t)}{h},}
 \]
 
-where the limit exists. The difference quotient is formed component by component, so $\vb{r}'(t) = \langle f'(t), g'(t), h'(t)\rangle\mathclose{\text{:}}$ differentiate each component.
+where the limit exists. The difference quotient is formed component by component, so $\vb{r}'(t) = \langle f'(t),\allowbreak g'(t),\allowbreak h'(t)\rangle\mathclose{\text{:}}$ differentiate each component.
 \end{definitionbox}
 
-Geometrically, $\vb{r}(t + h) - \vb{r}(t)$ is the vector from one point of the curve to a nearby one, a secant; dividing by $h$ rescales it, and as $h \to 0$ its direction turns into the direction of the tangent line. So where $\vb{r}'(t) \ne \vb{0}$ it is a \textbf{tangent vector}, pointing the way the curve is traced. If $t$ is time, the derivatives have the names of Module 4’s motion along a line (\hyperref[m04:motion]{Section 4.6}), now as vectors: the \textbf{velocity} is $\vb{v}(t) = \vb{r}'(t)\mathclose{\text{,}}$ the \textbf{speed} is its length $\norm{\vb{v}(t)}\mathclose{\text{,}}$ and the \textbf{acceleration} is $\vb{a}(t) = \vb{v}'(t) = \vb{r}''(t)\mathclose{\text{.}}$ For a parametric curve in the plane, the velocity is the arrow $\langle x'(t), y'(t)\rangle$ of Section 16.2. Working one component at a time, the rules of Modules 4 and 5 carry over: $(\vb{u} + \vb{w})' = \vb{u}' + \vb{w}'\mathclose{\text{,}}$ $(f\vb{u})' = f'\vb{u} + f\vb{u}'$ for a scalar function $f\mathclose{\text{,}}$ the chain rule $\big(\vb{u}(f(t))\big)' = f'(t)\,\vb{u}'\big(f(t)\big)\mathclose{\text{,}}$ and two product rules:
+Geometrically, $\vb{r}(t + h) - \vb{r}(t)$ is the vector from one point of the curve to a nearby one, a secant; dividing by $h$ rescales it, and as $h \to 0$ its direction turns into the direction of the tangent line. So where $\vb{r}'(t) \ne \vb{0}$ it is a \textbf{tangent vector}, pointing the way the curve is traced. If $t$ is time, the derivatives have the names of Module 4’s motion along a line (\hyperref[m04:motion]{Section 4.6}), now as vectors: the \textbf{velocity} is $\vb{v}(t) = \vb{r}'(t)\mathclose{\text{,}}$ the \textbf{speed} is its length $\norm{\vb{v}(t)}\mathclose{\text{,}}$ and the \textbf{acceleration} is $\vb{a}(t) = \vb{v}'(t) = \vb{r}''(t)\mathclose{\text{.}}$ For a parametric curve in the plane, the velocity is the arrow $\langle x'(t),\allowbreak y'(t)\rangle$ of Section 16.2. Working one component at a time, the rules of Modules 4 and 5 carry over: $(\vb{u} + \vb{w})' = \vb{u}' + \vb{w}'\mathclose{\text{,}}$ $(f\vb{u})' = f'\vb{u} + f\vb{u}'$ for a scalar function $f\mathclose{\text{,}}$ the chain rule $\big(\vb{u}(f(t))\big)' = f'(t)\,\vb{u}'\big(f(t)\big)\mathclose{\text{,}}$ and two product rules:
 
 \[
-(\vb{u}\cdot\vb{w})' = \vb{u}'\cdot\vb{w} + \vb{u}\cdot\vb{w}', \qquad (\vb{u}\times\vb{w})' = \vb{u}'\times\vb{w} + \vb{u}\times\vb{w}'.
+\fitmath{(\vb{u}\cdot\vb{w})' = \vb{u}'\cdot\vb{w} + \vb{u}\cdot\vb{w}', \qquad (\vb{u}\times\vb{w})' = \vb{u}'\times\vb{w} + \vb{u}\times\vb{w}'.}
 \]
 
 For the first, $\vb{u}\cdot\vb{w} = u_1w_1 + u_2w_2 + u_3w_3\mathclose{\text{;}}$ differentiate each term with the product rule and collect the terms with primes on $\vb{u}$ and those with primes on $\vb{w}\mathclose{\text{.}}$ The second is proved the same way, and the order of its factors must be kept.
@@ -1090,37 +1090,37 @@ For the first, $\vb{u}\cdot\vb{w} = u_1w_1 + u_2w_2 + u_3w_3\mathclose{\text{;}}
 One consequence is used again and again. \textbf{If $\norm{\vb{r}(t)}$ is constant, then $\vb{r}(t)\cdot\vb{r}'(t) = 0$}: differentiating $\vb{r}\cdot\vb{r} = c^2$ gives $2\,\vb{r}\cdot\vb{r}' = 0\mathclose{\text{.}}$ A point that moves on a sphere centred at the origin always moves at right angles to its position vector, as the tangent to a circle is perpendicular to the radius.
 
 \begin{examplebox}{Example 16.18\enspace\textperiodcentered\enspace Motion along a helix}
-A particle moves along the helix $\vb{r}(t) = \langle \cos t, \sin t, t\rangle\mathclose{\text{.}}$ Find its velocity, speed and acceleration, and show that the acceleration is perpendicular to the velocity.
+A particle moves along the helix $\vb{r}(t) = \langle \cos t,\allowbreak \sin t,\allowbreak t\rangle\mathclose{\text{.}}$ Find its velocity, speed and acceleration, and show that the acceleration is perpendicular to the velocity.
 
 Differentiate each component:
 
 \[
-\vb{v}(t) = \langle -\sin t, \cos t, 1\rangle, \qquad \vb{a}(t) = \langle -\cos t, -\sin t, 0\rangle.
+\fitmath{\vb{v}(t) = \langle -\sin t, \cos t, 1\rangle, \qquad \vb{a}(t) = \langle -\cos t, -\sin t, 0\rangle.}
 \]
 
-The speed is $\norm{\vb{v}(t)} = \sqrt{\sin^2 t + \cos^2 t + 1} = \sqrt2\mathclose{\text{,}}$ the same at every moment. The acceleration is horizontal, with length 1: it is $-\langle \cos t, \sin t, 0\rangle\mathclose{\text{,}}$ which points from the particle straight towards the axis of the helix. And $\vb{v}\cdot\vb{a} = \sin t\cos t - \sin t\cos t + 0 = 0\mathclose{\text{.}}$ That is no accident: the speed is constant, so $\vb{v}\cdot\vb{v}$ is constant, and its derivative $2\,\vb{v}\cdot\vb{a}$ is 0 (Exercise 16.10).
+The speed is $\norm{\vb{v}(t)} = \sqrt{\sin^2 t + \cos^2 t + 1} = \sqrt2\mathclose{\text{,}}$ the same at every moment. The acceleration is horizontal, with length 1: it is $-\langle \cos t,\allowbreak \sin t,\allowbreak 0\rangle\mathclose{\text{,}}$ which points from the particle straight towards the axis of the helix. And $\vb{v}\cdot\vb{a} = \sin t\cos t - \sin t\cos t + 0 = 0\mathclose{\text{.}}$ That is no accident: the speed is constant, so $\vb{v}\cdot\vb{v}$ is constant, and its derivative $2\,\vb{v}\cdot\vb{a}$ is 0 (Exercise 16.10).
 \end{examplebox}
 
 \subsection*{Integrals and arc length}\label{m16:integrals}
 
-Integrals are taken component by component too: $\int_a^b \vb{r}(t)\,dt = \Big\langle \int_a^b f(t)\,dt, \int_a^b g(t)\,dt, \int_a^b h(t)\,dt\Big\rangle\mathclose{\text{.}}$ Applying the Fundamental Theorem (\hyperref[m10:ftc2]{Section 10.5}) to each component: if $\vb{R}'(t) = \vb{r}(t)\mathclose{\text{,}}$ with $\vb{r}$ continuous, then
+Integrals are taken component by component too: $\int_a^b \vb{r}(t)\,dt = \Big\langle \int_a^b f(t)\,dt,\allowbreak \int_a^b g(t)\,dt,\allowbreak \int_a^b h(t)\,dt\Big\rangle\mathclose{\text{.}}$ Applying the Fundamental Theorem (\hyperref[m10:ftc2]{Section 10.5}) to each component: if $\vb{R}'(t) = \vb{r}(t)\mathclose{\text{,}}$ with $\vb{r}$ continuous, then
 
 \[
-\int_a^b \vb{r}(t)\,dt = \vb{R}(b) - \vb{R}(a),
+\fitmath{\int_a^b \vb{r}(t)\,dt = \vb{R}(b) - \vb{R}(a),}
 \]
 
 and every antiderivative of $\vb{r}$ is $\vb{R}(t) + \vb{C}$ for a constant vector $\vb{C}\mathclose{\text{.}}$ In particular, integrating the velocity gives the change of position: $\int_a^b \vb{v}(t)\,dt = \vb{r}(b) - \vb{r}(a)\mathclose{\text{.}}$
 
-The length of a space curve comes from the polygons of Section 16.2, with a third component in each chord. If $\vb{r}'$ is continuous on $[a, b]\mathclose{\text{,}}$ the length of the path $\vb{r}(t)\mathclose{\text{,}}$ $a \le t \le b\mathclose{\text{,}}$ is
+The length of a space curve comes from the polygons of Section 16.2, with a third component in each chord. If $\vb{r}'$ is continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ the length of the path $\vb{r}(t)\mathclose{\text{,}}$ $a \le t \le b\mathclose{\text{,}}$ is
 
 \[
-L = \int_a^b \norm{\vb{r}'(t)}\,dt = \int_a^b \sqrt{f'(t)^2 + g'(t)^2 + h'(t)^2}\,dt:
+\fitmath{L = \int_a^b \norm{\vb{r}'(t)}\,dt = \int_a^b \sqrt{f'(t)^2 + g'(t)^2 + h'(t)^2}\,dt:}
 \]
 
 the distance travelled is the integral of the speed. One turn of the helix has length
 
 \[
-L = \int_0^{2\pi} \sqrt2\,dt = 2\pi\sqrt2 \approx 8.886.
+\fitmath{L = \int_0^{2\pi} \sqrt2\,dt = 2\pi\sqrt2 \approx 8.886.}
 \]
 
 Geometry agrees. Cut the cylinder along a vertical line and unroll it flat: the unit circle becomes a segment of length $2\pi\mathclose{\text{,}}$ and one turn of the helix becomes the hypotenuse of a right triangle with sides $2\pi$ (once round) and $2\pi$ (the climb), of length $\sqrt{(2\pi)^2 + (2\pi)^2} = 2\pi\sqrt2\mathclose{\text{.}}$
@@ -1128,17 +1128,17 @@ Geometry agrees. Cut the cylinder along a vertical line and unroll it flat: the 
 Where $\vb{r}'(t) \ne \vb{0}\mathclose{\text{,}}$ dividing it by its length gives the \textbf{unit tangent vector}
 
 \[
-\vb{T}(t) = \frac{\vb{r}'(t)}{\norm{\vb{r}'(t)}}.
+\fitmath{\vb{T}(t) = \frac{\vb{r}'(t)}{\norm{\vb{r}'(t)}}.}
 \]
 
-For the helix, $\vb{T}(t) = \tfrac{1}{\sqrt2}\langle -\sin t, \cos t, 1\rangle\mathclose{\text{;}}$ since $\vb{T}\cdot\vb{k} = \tfrac{1}{\sqrt2} = \cos\tfrac{\pi}{4}\mathclose{\text{,}}$ the helix climbs at a constant angle of $\pi/4$ to the vertical. The \textbf{arc length function} $s(t) = \int_a^t \norm{\vb{r}'(u)}\,du$ measures the distance travelled since time $a\mathclose{\text{,}}$ and by Part 1 of the Fundamental Theorem (\hyperref[m10:ftc1]{Section 10.4}), $ds/dt = \norm{\vb{r}'(t)}\mathclose{\text{:}}$ distance grows at the rate given by the speed.
+For the helix, $\vb{T}(t) = \tfrac{1}{\sqrt2}\langle -\sin t,\allowbreak \cos t,\allowbreak 1\rangle\mathclose{\text{;}}$ since $\vb{T}\cdot\vb{k} = \tfrac{1}{\sqrt2} = \cos\tfrac{\pi}{4}\mathclose{\text{,}}$ the helix climbs at a constant angle of $\pi/4$ to the vertical. The \textbf{arc length function} $s(t) = \int_a^t \norm{\vb{r}'(u)}\,du$ measures the distance travelled since time $a\mathclose{\text{,}}$ and by Part 1 of the Fundamental Theorem (\hyperref[m10:ftc1]{Section 10.4}), $ds/dt = \norm{\vb{r}'(t)}\mathclose{\text{:}}$ distance grows at the rate given by the speed.
 
 \subsection*{Projectile motion}\label{m16:projectiles}
 
-Throw a ball or aim a jet of water. Near the Earth’s surface, neglect air resistance and model gravity as a constant downward acceleration of magnitude $g > 0\mathclose{\text{,}}$ about 9.8 m/s². With the launch point at the origin, $x$ horizontal and $y$ up, $\vb{a}(t) = \langle 0, -g\rangle\mathclose{\text{.}}$ Let the projectile leave with speed $v_0 > 0$ at the angle $\alpha$ (alpha) above the horizontal, with $0 < \alpha < \pi/2\mathclose{\text{,}}$ so that $\vb{v}(0) = \langle v_0\cos\alpha, v_0\sin\alpha\rangle$ and $\vb{r}(0) = \vb{0}\mathclose{\text{.}}$ For times $t \ge 0$ before landing, integrate each component as Module 13 did for $s'' = 9.8\mathclose{\text{,}}$ fixing the constants by $\vb{v}(0)$ and $\vb{r}(0)\mathclose{\text{:}}$
+Throw a ball or aim a jet of water. Near the Earth’s surface, neglect air resistance and model gravity as a constant downward acceleration of magnitude $g > 0\mathclose{\text{,}}$ about 9.8 m/s². With the launch point at the origin, $x$ horizontal and $y$ up, $\vb{a}(t) = \langle 0,\allowbreak -g\rangle\mathclose{\text{.}}$ Let the projectile leave with speed $v_0 > 0$ at the angle $\alpha$ (alpha) above the horizontal, with $0 < \alpha < \pi/2\mathclose{\text{,}}$ so that $\vb{v}(0) = \langle v_0\cos\alpha,\allowbreak v_0\sin\alpha\rangle$ and $\vb{r}(0) = \vb{0}\mathclose{\text{.}}$ For times $t \ge 0$ before landing, integrate each component as Module 13 did for $s'' = 9.8\mathclose{\text{,}}$ fixing the constants by $\vb{v}(0)$ and $\vb{r}(0)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \vb{v}(t) &= \langle v_0\cos\alpha,\ v_0\sin\alpha - gt\rangle, \\ \vb{r}(t) &= \big\langle (v_0\cos\alpha)\,t,\ (v_0\sin\alpha)\,t - \tfrac12 gt^2\big\rangle. \end{aligned}
+\fitmath{\begin{aligned} \vb{v}(t) &= \langle v_0\cos\alpha,\ v_0\sin\alpha - gt\rangle, \\ \vb{r}(t) &= \big\langle (v_0\cos\alpha)\,t,\ (v_0\sin\alpha)\,t - \tfrac12 gt^2\big\rangle. \end{aligned}}
 \]
 
 The horizontal velocity never changes; only the vertical velocity feels gravity. For $0 < \alpha < \pi/2\mathclose{\text{,}}$ eliminating $t = x/(v_0\cos\alpha)$ gives $y = (\tan\alpha)\,x - \dfrac{g}{2v_0^2\cos^2\alpha}\,x^2\mathclose{\text{:}}$ the path is a parabola.
@@ -1146,7 +1146,7 @@ The horizontal velocity never changes; only the vertical velocity feels gravity.
 \textbf{Flight time, range and height.} On level ground the projectile lands when $y = 0\mathclose{\text{,}}$ that is, when $t\big(v_0\sin\alpha - \tfrac12 gt\big) = 0\mathclose{\text{:}}$ at $t = 0\mathclose{\text{,}}$ when it is launched, and at the \textbf{flight time} $t_f = \dfrac{2v_0\sin\alpha}{g}\mathclose{\text{.}}$ It has then travelled the \textbf{range}
 
 \[
-R = (v_0\cos\alpha)\,t_f = \frac{2v_0^2\sin\alpha\cos\alpha}{g} = \frac{v_0^2\sin 2\alpha}{g},
+\fitmath{R = (v_0\cos\alpha)\,t_f = \frac{2v_0^2\sin\alpha\cos\alpha}{g} = \frac{v_0^2\sin 2\alpha}{g},}
 \]
 
 using the double-angle formula $\sin 2\alpha = 2\sin\alpha\cos\alpha$ of Example 16.4. It is highest when its vertical velocity is 0, at $t = v_0\sin\alpha/g\mathclose{\text{,}}$ half the flight time, at the height $H = \dfrac{v_0^2\sin^2\alpha}{2g}\mathclose{\text{.}}$ Here are the three for a launch speed of $v_0 = 20$ m/s and the angles $\pi/12\mathclose{\text{,}}$ $\pi/6\mathclose{\text{,}}$ $\pi/4\mathclose{\text{,}}$ $\pi/3$ and $5\pi/12\mathclose{\text{,}}$ that is, $15^\circ\mathclose{\text{,}}$ $30^\circ\mathclose{\text{,}}$ $45^\circ\mathclose{\text{,}}$ $60^\circ$ and $75^\circ\mathclose{\text{:}}$
@@ -1167,18 +1167,18 @@ $\frac{5 \pi}{12}$ & $3.943$ & $20.41$ & $19.04$ \\
 \end{adjustbox}
 \end{center}
 
-\textbf{The best angle.} Which angle gives the longest range? Extend the range formula to $[0, \pi/2]\mathclose{\text{:}}$ the limiting horizontal launch has no flight time above level ground, and the vertical launch has no horizontal displacement, so both have range 0. On this closed interval, $R(\alpha) = \dfrac{v_0^2}{g}\sin 2\alpha$ is continuous, so the closed interval method of Module 8 applies. $R'(\alpha) = \dfrac{2v_0^2}{g}\cos 2\alpha$ is 0 only at $2\alpha = \pi/2\mathclose{\text{,}}$ that is, $\alpha = \pi/4\mathclose{\text{;}}$ comparing $R(0) = R(\pi/2) = 0$ with $R(\pi/4) = v_0^2/g\mathclose{\text{,}}$ the greatest range, $v_0^2/g\mathclose{\text{,}}$ comes at $45^\circ\mathclose{\text{:}}$ about 40.82 m for $v_0 = 20$ m/s. The table also shows a symmetry: since $\sin(\pi - 2\alpha) = \sin 2\alpha\mathclose{\text{,}}$ $R(\pi/2 - \alpha) = R(\alpha)\mathclose{\text{,}}$ so complementary angles such as $30^\circ$ and $60^\circ$ give the same range. The steeper throw goes higher and stays up longer, but moves forwards more slowly.
+\textbf{The best angle.} Which angle gives the longest range? Extend the range formula to $[0,\allowbreak \pi/2]\mathclose{\text{:}}$ the limiting horizontal launch has no flight time above level ground, and the vertical launch has no horizontal displacement, so both have range 0. On this closed interval, $R(\alpha) = \dfrac{v_0^2}{g}\sin 2\alpha$ is continuous, so the closed interval method of Module 8 applies. $R'(\alpha) = \dfrac{2v_0^2}{g}\cos 2\alpha$ is 0 only at $2\alpha = \pi/2\mathclose{\text{,}}$ that is, $\alpha = \pi/4\mathclose{\text{;}}$ comparing $R(0) = R(\pi/2) = 0$ with $R(\pi/4) = v_0^2/g\mathclose{\text{,}}$ the greatest range, $v_0^2/g\mathclose{\text{,}}$ comes at $45^\circ\mathclose{\text{:}}$ about 40.82 m for $v_0 = 20$ m/s. The table also shows a symmetry: since $\sin(\pi - 2\alpha) = \sin 2\alpha\mathclose{\text{,}}$ $R(\pi/2 - \alpha) = R(\alpha)\mathclose{\text{,}}$ so complementary angles such as $30^\circ$ and $60^\circ$ give the same range. The steeper throw goes higher and stays up longer, but moves forwards more slowly.
 
 \begin{examplebox}{Example 16.19\enspace\textperiodcentered\enspace A kicked ball}
 A ball is kicked from level ground at 20 m/s, at $30^\circ$ above the horizontal (the numbers are made up). Ignoring air resistance, find its velocity after 1 s, its flight time, range and greatest height, and its velocity when it lands.
 
-With $v_0 = 20\mathclose{\text{,}}$ $\alpha = \pi/6$ and $g = 9.8\mathclose{\text{:}}$ $v_0\cos\alpha = 10\sqrt3$ and $v_0\sin\alpha = 10\mathclose{\text{,}}$ so $\vb{v}(t) = \big\langle 10\sqrt3, 10 - 9.8t\big\rangle\mathclose{\text{.}}$ After 1 s, $\vb{v}(1) = \big\langle 10\sqrt3, 0.2\big\rangle \approx \langle 17.32, 0.2\rangle$ m/s: the ball is still rising, but slowly. Then
+With $v_0 = 20\mathclose{\text{,}}$ $\alpha = \pi/6$ and $g = 9.8\mathclose{\text{:}}$ $v_0\cos\alpha = 10\sqrt3$ and $v_0\sin\alpha = 10\mathclose{\text{,}}$ so $\vb{v}(t) = \big\langle 10\sqrt3,\allowbreak 10 - 9.8t\big\rangle\mathclose{\text{.}}$ After 1 s, $\vb{v}(1) = \big\langle 10\sqrt3,\allowbreak 0.2\big\rangle \approx \langle 17.32,\allowbreak 0.2\rangle$ m/s: the ball is still rising, but slowly. Then
 
 \[
-\begin{aligned} t_f &= \frac{2\cdot10}{9.8} \approx 2.041\text{ s}, \\ R &= \frac{400\sin 60^\circ}{9.8} = \frac{200\sqrt3}{9.8} \approx 35.35\text{ m}, \\ H &= \frac{400\cdot\frac14}{2\cdot9.8} \approx 5.102\text{ m}. \end{aligned}
+\fitmath{\begin{aligned} t_f &= \frac{2\cdot10}{9.8} \approx 2.041\text{ s}, \\ R &= \frac{400\sin 60^\circ}{9.8} = \frac{200\sqrt3}{9.8} \approx 35.35\text{ m}, \\ H &= \frac{400\cdot\frac14}{2\cdot9.8} \approx 5.102\text{ m}. \end{aligned}}
 \]
 
-On landing, $\vb{v}(t_f) = \big\langle 10\sqrt3,\ 10 - 9.8\cdot\tfrac{20}{9.8}\big\rangle = \big\langle 10\sqrt3, -10\big\rangle\mathclose{\text{,}}$ with speed $\sqrt{300 + 100} = 20$ m/s, at $30^\circ$ below the horizontal: the flight is symmetric, and the ball lands as fast as it was kicked.
+On landing, $\vb{v}(t_f) = \big\langle 10\sqrt3,\ 10 - 9.8\cdot\tfrac{20}{9.8}\big\rangle = \big\langle 10\sqrt3,\allowbreak -10\big\rangle\mathclose{\text{,}}$ with speed $\sqrt{300 + 100} = 20$ m/s, at $30^\circ$ below the horizontal: the flight is symmetric, and the ball lands as fast as it was kicked.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -1189,18 +1189,18 @@ The $45^\circ$ rule assumes that the projectile lands at the height from which i
 How sharply does a curve bend? Measure how fast its direction turns per unit of distance travelled. Suppose $\vb{r}$ has continuous first and second derivatives and $\vb{r}'(t) \ne \vb{0}$ on the interval considered, so that its unit tangent $\vb{T}$ is differentiable. Its \textbf{curvature} is
 
 \[
-\kappa = \Big\|\frac{d\vb{T}}{ds}\Big\| = \frac{\norm{\vb{T}'(t)}}{\norm{\vb{r}'(t)}},
+\fitmath{\kappa = \Big\|\frac{d\vb{T}}{ds}\Big\| = \frac{\norm{\vb{T}'(t)}}{\norm{\vb{r}'(t)}},}
 \]
 
-where the second form uses the chain rule, $\vb{T}'(t) = \dfrac{d\vb{T}}{ds}\,\dfrac{ds}{dt}\mathclose{\text{,}}$ and $ds/dt = \norm{\vb{r}'(t)}$ ($\kappa$ is the Greek letter kappa). For a circle of radius $R\mathclose{\text{,}}$ $\vb{r}(t) = \langle R\cos t, R\sin t\rangle\mathclose{\text{:}}$ $\vb{r}'(t) = \langle -R\sin t, R\cos t\rangle$ has length $R\mathclose{\text{,}}$ so $\vb{T} = \langle -\sin t, \cos t\rangle\mathclose{\text{,}}$ $\vb{T}' = \langle -\cos t, -\sin t\rangle$ has length 1, and $\kappa = 1/R\mathclose{\text{.}}$ A small circle bends sharply and a large one gently; a straight line, whose $\vb{T}$ never changes, has curvature 0.
+where the second form uses the chain rule, $\vb{T}'(t) = \dfrac{d\vb{T}}{ds}\,\dfrac{ds}{dt}\mathclose{\text{,}}$ and $ds/dt = \norm{\vb{r}'(t)}$ ($\kappa$ is the Greek letter kappa). For a circle of radius $R\mathclose{\text{,}}$ $\vb{r}(t) = \langle R\cos t,\allowbreak R\sin t\rangle\mathclose{\text{:}}$ $\vb{r}'(t) = \langle -R\sin t,\allowbreak R\cos t\rangle$ has length $R\mathclose{\text{,}}$ so $\vb{T} = \langle -\sin t,\allowbreak \cos t\rangle\mathclose{\text{,}}$ $\vb{T}' = \langle -\cos t,\allowbreak -\sin t\rangle$ has length 1, and $\kappa = 1/R\mathclose{\text{.}}$ A small circle bends sharply and a large one gently; a straight line, whose $\vb{T}$ never changes, has curvature 0.
 
 A formula without $\vb{T}\mathclose{\text{:}}$ $\kappa = \dfrac{\norm{\vb{r}'(t)\times\vb{r}''(t)}}{\norm{\vb{r}'(t)}^3}\mathclose{\text{.}}$ To prove it, write $s' = \norm{\vb{r}'}\mathclose{\text{,}}$ so that $\vb{r}' = s'\vb{T}\mathclose{\text{.}}$ By the product rule, $\vb{r}'' = s''\vb{T} + s'\vb{T}'\mathclose{\text{,}}$ and since $\vb{T}\times\vb{T} = \vb{0}\mathclose{\text{,}}$
 
 \[
-\vb{r}'\times\vb{r}'' = s's''\,(\vb{T}\times\vb{T}) + (s')^2\,(\vb{T}\times\vb{T}') = (s')^2\,(\vb{T}\times\vb{T}').
+\fitmath{\vb{r}'\times\vb{r}'' = s's''\,(\vb{T}\times\vb{T}) + (s')^2\,(\vb{T}\times\vb{T}') = (s')^2\,(\vb{T}\times\vb{T}').}
 \]
 
-$\vb{T}$ has constant length 1, so $\vb{T}\cdot\vb{T}' = 0\mathclose{\text{,}}$ as shown above for every vector function of constant length. If $\vb{T}' \ne \vb{0}\mathclose{\text{,}}$ the vectors meet at a right angle and Theorem 16.5 gives $\norm{\vb{T}\times\vb{T}'} = 1\cdot\norm{\vb{T}'}\cdot\sin\tfrac{\pi}{2} = \norm{\vb{T}'}\mathclose{\text{;}}$ if $\vb{T}' = \vb{0}\mathclose{\text{,}}$ both sides are 0. So $\norm{\vb{r}'\times\vb{r}''} = (s')^2\,\norm{\vb{T}'} = (s')^3\kappa\mathclose{\text{.}}$ For the helix, $\vb{r}'\times\vb{r}'' = \langle -\sin t, \cos t, 1\rangle\times\langle -\cos t, -\sin t, 0\rangle = \langle \sin t, -\cos t, 1\rangle\mathclose{\text{,}}$ of length $\sqrt2\mathclose{\text{,}}$ and $\norm{\vb{r}'}^3 = 2\sqrt2\mathclose{\text{:}}$ $\kappa = \tfrac12\mathclose{\text{.}}$ The helix bends half as sharply as the unit circle it winds round; the climb straightens it.
+$\vb{T}$ has constant length 1, so $\vb{T}\cdot\vb{T}' = 0\mathclose{\text{,}}$ as shown above for every vector function of constant length. If $\vb{T}' \ne \vb{0}\mathclose{\text{,}}$ the vectors meet at a right angle and Theorem 16.5 gives $\norm{\vb{T}\times\vb{T}'} = 1\cdot\norm{\vb{T}'}\cdot\sin\tfrac{\pi}{2} = \norm{\vb{T}'}\mathclose{\text{;}}$ if $\vb{T}' = \vb{0}\mathclose{\text{,}}$ both sides are 0. So $\norm{\vb{r}'\times\vb{r}''} = (s')^2\,\norm{\vb{T}'} = (s')^3\kappa\mathclose{\text{.}}$ For the helix, $\vb{r}'\times\vb{r}'' = \langle -\sin t,\allowbreak \cos t,\allowbreak 1\rangle\times\langle -\cos t,\allowbreak -\sin t,\allowbreak 0\rangle = \langle \sin t,\allowbreak -\cos t,\allowbreak 1\rangle\mathclose{\text{,}}$ of length $\sqrt2\mathclose{\text{,}}$ and $\norm{\vb{r}'}^3 = 2\sqrt2\mathclose{\text{:}}$ $\kappa = \tfrac12\mathclose{\text{.}}$ The helix bends half as sharply as the unit circle it winds round; the climb straightens it.
 
 The same computation explains why fast bends are dangerous. If a car moves at constant speed $v\mathclose{\text{,}}$ then $s'' = 0$ and the acceleration is $\vb{r}'' = s'\vb{T}'\mathclose{\text{,}}$ of length $v\cdot\kappa v = \kappa v^2\mathclose{\text{:}}$ on a bend of radius $R$ the car needs a sideways acceleration $v^2/R\mathclose{\text{,}}$ supplied by the grip of its tyres. Double the speed and it needs four times as much.
 \end{deeperbox}
@@ -1235,7 +1235,7 @@ Matrix([[20*t*cos(alpha), -49*t**2/10 + 20*t*sin(alpha)]])
 {pi/4} pi/4 2000/49 40.8163
 \end{codeoutput}
 
-\code{integrate} with the limits 0 and $t$ gives the antiderivative that is 0 at $t = 0\mathclose{\text{,}}$ so adding the starting velocity fixes the constant. The landing time is $t_f = \tfrac{200}{49}\sin\alpha\mathclose{\text{,}}$ which is $\tfrac{2v_0\sin\alpha}{g}$ with $v_0 = 20$ and $g = \tfrac{49}{5}$ (the root $t = 0$ is missing because \code{t} was declared positive), and the range is $R = \tfrac{2000}{49}\sin 2\alpha\mathclose{\text{.}}$ \code{solveset} finds the critical angles within the stated interval $[0, \pi/2]\mathclose{\text{,}}$ giving only $\pi/4\mathclose{\text{.}}$ Comparing its range with those at both endpoints selects $\pi/4\mathclose{\text{,}}$ where $R = \tfrac{2000}{49} \approx 40.82$ m. This applies the same closed interval method as the calculation above. The same tools handle space curves. The length of one turn of the helix, and its curvature:
+\code{integrate} with the limits 0 and $t$ gives the antiderivative that is 0 at $t = 0\mathclose{\text{,}}$ so adding the starting velocity fixes the constant. The landing time is $t_f = \tfrac{200}{49}\sin\alpha\mathclose{\text{,}}$ which is $\tfrac{2v_0\sin\alpha}{g}$ with $v_0 = 20$ and $g = \tfrac{49}{5}$ (the root $t = 0$ is missing because \code{t} was declared positive), and the range is $R = \tfrac{2000}{49}\sin 2\alpha\mathclose{\text{.}}$ \code{solveset} finds the critical angles within the stated interval $[0,\allowbreak \pi/2]\mathclose{\text{,}}$ giving only $\pi/4\mathclose{\text{.}}$ Comparing its range with those at both endpoints selects $\pi/4\mathclose{\text{,}}$ where $R = \tfrac{2000}{49} \approx 40.82$ m. This applies the same closed interval method as the calculation above. The same tools handle space curves. The length of one turn of the helix, and its curvature:
 
 \codetitle{Python}
 \begin{codepython}
@@ -1259,12 +1259,12 @@ sqrt(2) 2*sqrt(2)*pi
 \item A parametric curve $x = f(t)\mathclose{\text{,}}$ $y = g(t)$ is traced by a moving point. Eliminating $t$ gives an equation in $x$ and $y\mathclose{\text{,}}$ but forgets the direction and which part is traced. Examples: ellipses $x = a\cos t\mathclose{\text{,}}$ $y = b\sin t\mathclose{\text{;}}$ the cycloid $x = r(t - \sin t)\mathclose{\text{,}}$ $y = r(1 - \cos t)\mathclose{\text{;}}$ Lissajous curves.
 \item The slope of a parametric curve is $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ where $dx/dt \ne 0\mathclose{\text{:}}$ horizontal tangents where $dy/dt = 0$ and $dx/dt \ne 0\mathclose{\text{,}}$ vertical ones where $dx/dt = 0$ and $dy/dt \ne 0\mathclose{\text{.}}$ If both derivatives vanish, examine the curve separately. The length of a path is $\int_a^b \sqrt{(dx/dt)^2 + (dy/dt)^2}\,dt\mathclose{\text{,}}$ the integral of the speed; a cycloid arch is $8r$ long.
 \item Polar coordinates: $x = r\cos\theta\mathclose{\text{,}}$ $y = r\sin\theta\mathclose{\text{,}}$ $r^2 = x^2 + y^2\mathclose{\text{,}}$ with $\theta$ in the right quadrant. Polar curves $r = f(\theta)$ (circles, cardioids, roses, spirals) are parametric curves with parameter $\theta\mathclose{\text{;}}$ the area they sweep out is $\tfrac12\int_\alpha^\beta r^2\,d\theta\mathclose{\text{,}}$ with limits that trace the region once.
-\item Vectors $\langle a_1, a_2, a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}$ have a length and, when nonzero, a direction. They add tip to tail and scale component by component, modelling displacements, velocities and forces.
+\item Vectors $\langle a_1,\allowbreak a_2,\allowbreak a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}$ have a length and, when nonzero, a direction. They add tip to tail and scale component by component, modelling displacements, velocities and forces.
 \item The dot product $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ gives angles, orthogonality ($\vb{a}\cdot\vb{b} = 0\mathclose{\text{),}}$ projections and work, $W = \vb{F}\cdot\vb{D}\mathclose{\text{.}}$ For nonzero vectors, $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta\mathclose{\text{.}}$
 \item In three dimensions, the cross product $\vb{a}\times\vb{b}$ is orthogonal to $\vb{a}$ and $\vb{b}\mathclose{\text{.}}$ Its length is the area of their parallelogram: $\norm{\vb{a}}\,\norm{\vb{b}}\sin\theta$ for nonzero inputs. When nonzero it follows the right-hand rule; $\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}\mathclose{\text{.}}$ Torque about a chosen point is $\vb{r}\times\vb{F}\mathclose{\text{,}}$ where $\vb{r}$ runs from that point to where the force acts.
 \item A line is $\vb{r} = \vb{r}_0 + t\vb{v}$ with $\vb{v} \ne \vb{0}\mathclose{\text{;}}$ a plane is $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0$ with $\vb{n} \ne \vb{0}\mathclose{\text{,}}$ that is, $ax + by + cz = d\mathclose{\text{.}}$ A cross product of two nonparallel directions gives a normal; the distance from a point to the plane is $\abs{ax_1 + by_1 + cz_1 - d}/\sqrt{a^2 + b^2 + c^2}\mathclose{\text{.}}$
 \item Vector functions are differentiated and integrated component by component: velocity $\vb{r}'\mathclose{\text{,}}$ speed $\norm{\vb{r}'}\mathclose{\text{,}}$ acceleration $\vb{r}''\mathclose{\text{,}}$ unit tangent $\vb{T}\mathclose{\text{,}}$ length $\int_a^b \norm{\vb{r}'(t)}\,dt\mathclose{\text{.}}$
-\item A projectile without air resistance follows $\vb{r}(t) = \big\langle (v_0\cos\alpha)t, (v_0\sin\alpha)t - \tfrac12gt^2\big\rangle\mathclose{\text{;}}$ on level ground its range $v_0^2\sin 2\alpha/g$ is greatest at $45^\circ\mathclose{\text{.}}$
+\item A projectile without air resistance follows $\vb{r}(t) = \big\langle (v_0\cos\alpha)t,\allowbreak (v_0\sin\alpha)t - \tfrac12gt^2\big\rangle\mathclose{\text{;}}$ on level ground its range $v_0^2\sin 2\alpha/g$ is greatest at $45^\circ\mathclose{\text{.}}$
 \end{itemize}
 
 \section{Exercises}\label{m16:exercises}
@@ -1284,8 +1284,8 @@ Eliminate the parameter, and describe the curve: which part of it is traced, fro
 
 \begin{exercisebox}{Exercise 16.2\enspace\textperiodcentered\enspace Polar coordinates\hfill \stars{1}}\label{m16:ex-16-2}
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Find the Cartesian coordinates of the points with polar coordinates $(6, -\pi/3)$ and $(-4, 7\pi/6)\mathclose{\text{.}}$
-\item (b) Find polar coordinates, with $r > 0$ and $0 \le \theta < 2\pi\mathclose{\text{,}}$ of $(0, -5)$ and $(\sqrt3, -1)\mathclose{\text{.}}$
+\item (a) Find the Cartesian coordinates of the points with polar coordinates $(6,\allowbreak -\pi/3)$ and $(-4,\allowbreak 7\pi/6)\mathclose{\text{.}}$
+\item (b) Find polar coordinates, with $r > 0$ and $0 \le \theta < 2\pi\mathclose{\text{,}}$ of $(0,\allowbreak -5)$ and $(\sqrt3,\allowbreak -1)\mathclose{\text{.}}$
 \item (c) Write $r = 4\cos\theta$ as an equation in $x$ and $y\mathclose{\text{,}}$ and describe the curve.
 \end{itemize}
 
@@ -1293,7 +1293,7 @@ Eliminate the parameter, and describe the curve: which part of it is traced, fro
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 16.3\enspace\textperiodcentered\enspace Vector arithmetic\hfill \stars{1}}\label{m16:ex-16-3}
-Let $\vb{u} = \langle 1, -2, 2\rangle$ and $\vb{w} = \langle 3, 0, -4\rangle\mathclose{\text{.}}$
+Let $\vb{u} = \langle 1,\allowbreak -2,\allowbreak 2\rangle$ and $\vb{w} = \langle 3,\allowbreak 0,\allowbreak -4\rangle\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Find $\vb{u} + \vb{w}$ and $3\vb{u} - 2\vb{w}\mathclose{\text{.}}$
@@ -1306,11 +1306,11 @@ Let $\vb{u} = \langle 1, -2, 2\rangle$ and $\vb{w} = \langle 3, 0, -4\rangle\mat
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 16.4\enspace\textperiodcentered\enspace A line in space\hfill \stars{1}}\label{m16:ex-16-4}
-Let $L$ be the line through $P(2, 0, -1)$ and $Q(5, 2, 3)\mathclose{\text{.}}$
+Let $L$ be the line through $P(2,\allowbreak 0,\allowbreak -1)$ and $Q(5,\allowbreak 2,\allowbreak 3)\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Give vector, parametric and symmetric equations of $L\mathclose{\text{.}}$
-\item (b) Does $(8, 4, 7)$ lie on $L\mathclose{\text{?}}$ Does $(-1, -2, -4)\mathclose{\text{?}}$
+\item (b) Does $(8,\allowbreak 4,\allowbreak 7)$ lie on $L\mathclose{\text{?}}$ Does $(-1,\allowbreak -2,\allowbreak -4)\mathclose{\text{?}}$
 \item (c) Where does $L$ cross the \mbox{$xy$-plane}?
 \item (d) Show that $L$ is parallel to the plane $2x + y - 2z = 7$ but does not lie in it.
 \end{itemize}
@@ -1322,7 +1322,7 @@ Let $L$ be the line through $P(2, 0, -1)$ and $Q(5, 2, 3)\mathclose{\text{.}}$
 The Lissajous curve $x = \sin t\mathclose{\text{,}}$ $y = \sin 2t\mathclose{\text{,}}$ $0 \le t \le 2\pi\mathclose{\text{,}}$ looks like a figure eight lying on its side.
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Find the two parameter values in $[0, 2\pi)$ at which it passes through the origin, and find its two tangent lines there. The endpoint $t = 2\pi$ repeats the starting point.
+\item (a) Find the two parameter values in $[0,\allowbreak 2\pi)$ at which it passes through the origin, and find its two tangent lines there. The endpoint $t = 2\pi$ repeats the starting point.
 \item (b) Find the points where the tangent line is horizontal, and where it is vertical.
 \item (c) Show that every point of the curve satisfies $y^2 = 4x^2\big(1 - x^2\big)\mathclose{\text{.}}$
 \end{itemize}
@@ -1349,7 +1349,7 @@ Find the area of the region inside the circle $r = 3\cos\theta$ and outside the 
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 16.8\enspace\textperiodcentered\enspace A plane, a triangle and a distance\hfill \stars{2}}\label{m16:ex-16-8}
-Let $A(1, 0, 0)\mathclose{\text{,}}$ $B(0, 2, 0)$ and $C(0, 0, 3)\mathclose{\text{.}}$
+Let $A(1,\allowbreak 0,\allowbreak 0)\mathclose{\text{,}}$ $B(0,\allowbreak 2,\allowbreak 0)$ and $C(0,\allowbreak 0,\allowbreak 3)\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Find an equation of the plane through $A\mathclose{\text{,}}$ $B$ and $C\mathclose{\text{.}}$
@@ -1372,7 +1372,7 @@ Assume that the position $\vb{r}(t)$ is twice differentiable on an interval of t
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Prove that if a particle moves with constant speed, its acceleration is always orthogonal to its velocity.
-\item (b) A particle moves round the circle of radius $R > 0$ centred at the origin with constant speed $v > 0\mathclose{\text{:}}$ $\vb{r}(t) = \big\langle R\cos\omega t, R\sin\omega t\big\rangle\mathclose{\text{,}}$ where $\omega = v/R\mathclose{\text{.}}$ Show that its acceleration is $-\omega^2\,\vb{r}(t)\mathclose{\text{:}}$ it points towards the centre and has length $v^2/R\mathclose{\text{.}}$
+\item (b) A particle moves round the circle of radius $R > 0$ centred at the origin with constant speed $v > 0\mathclose{\text{:}}$ $\vb{r}(t) = \big\langle R\cos\omega t,\allowbreak R\sin\omega t\big\rangle\mathclose{\text{,}}$ where $\omega = v/R\mathclose{\text{.}}$ Show that its acceleration is $-\omega^2\,\vb{r}(t)\mathclose{\text{:}}$ it points towards the centre and has length $v^2/R\mathclose{\text{.}}$
 \item (c) Is the converse of (a) true: if $\vb{a}(t)\cdot\vb{v}(t) = 0$ for all $t\mathclose{\text{,}}$ is the speed constant?
 \end{itemize}
 
@@ -1380,12 +1380,12 @@ Assume that the position $\vb{r}(t)$ is twice differentiable on an interval of t
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 16.11\enspace\textperiodcentered\enspace The Cauchy–Schwarz inequality\hfill \stars{3}}\label{m16:ex-16-11}
-For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle\mathclose{\text{,}}$ define $\vb{a}\cdot\vb{b} = a_1b_1 + \dots + a_nb_n$ and $\norm{\vb{a}} = \sqrt{\vb{a}\cdot\vb{a}}\mathclose{\text{;}}$ the rules of the dot product in Section 16.5 hold, with the same proofs.
+For vectors with $n$ real components, $\vb{a} = \langle a_1,\allowbreak \dots,\allowbreak a_n\rangle\mathclose{\text{,}}$ define $\vb{a}\cdot\vb{b} = a_1b_1 + \dots + a_nb_n$ and $\norm{\vb{a}} = \sqrt{\vb{a}\cdot\vb{a}}\mathclose{\text{;}}$ the rules of the dot product in Section 16.5 hold, with the same proofs.
 
 \begin{itemize}[label={},leftmargin=1.2em]
 \item (a) Prove the \textbf{Cauchy–Schwarz inequality} $\abs{\vb{a}\cdot\vb{b}} \le \norm{\vb{a}}\,\norm{\vb{b}}\mathclose{\text{.}}$ (Hint: for $\vb{a} \ne \vb{0}\mathclose{\text{,}}$ the quadratic $q(s) = \norm{s\vb{a} + \vb{b}}^2$ is never negative.)
 \item (b) Deduce the triangle inequality $\norm{\vb{a} + \vb{b}} \le \norm{\vb{a}} + \norm{\vb{b}}\mathclose{\text{.}}$
-\item (c) Explain why $\cos\theta = \dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}$ defines an angle $\theta$ for any two nonzero vectors with $n$ components, and find the angle between $\langle 1, 1, 0, 1\rangle$ and $\langle 1, 0, 1, 1\rangle\mathclose{\text{.}}$
+\item (c) Explain why $\cos\theta = \dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}$ defines an angle $\theta$ for any two nonzero vectors with $n$ components, and find the angle between $\langle 1,\allowbreak 1,\allowbreak 0,\allowbreak 1\rangle$ and $\langle 1,\allowbreak 0,\allowbreak 1,\allowbreak 1\rangle\mathclose{\text{.}}$
 \end{itemize}
 
 \solref{sol-m16:ex-16-11}
@@ -1403,17 +1403,17 @@ For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle\m
 \end{enumerate}
 \item The curve $x = \cos t\mathclose{\text{,}}$ $y = \sin t\mathclose{\text{,}}$ $0 \le t \le \pi\mathclose{\text{,}}$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item the upper half of the unit circle, traced anticlockwise from $(1, 0)$ to $(-1, 0)$
+\item the upper half of the unit circle, traced anticlockwise from $(1,\allowbreak 0)$ to $(-1,\allowbreak 0)$
 \item the whole unit circle, traced once
-\item the upper half of the unit circle, traced clockwise from $(-1, 0)$ to $(1, 0)$
+\item the upper half of the unit circle, traced clockwise from $(-1,\allowbreak 0)$ to $(1,\allowbreak 0)$
 \item the right half of the unit circle
 \end{enumerate}
-\item The point with polar coordinates $(-2, \pi/3)$ has Cartesian coordinates
+\item The point with polar coordinates $(-2,\allowbreak \pi/3)$ has Cartesian coordinates
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $\big(1, \sqrt3\big)$
-\item $\big(-1, -\sqrt3\big)$
-\item $\big(-1, \sqrt3\big)$
-\item $\big(\sqrt3, 1\big)$
+\item $\big(1,\allowbreak \sqrt3\big)$
+\item $\big(-1,\allowbreak -\sqrt3\big)$
+\item $\big(-1,\allowbreak \sqrt3\big)$
+\item $\big(\sqrt3,\allowbreak 1\big)$
 \end{enumerate}
 \item The area of the region inside the circle $r = 2\sin\theta$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
@@ -1422,12 +1422,12 @@ For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle\m
 \item $\pi/2$
 \item $\pi$
 \end{enumerate}
-\item Which vector is orthogonal to $\langle 2, -1, 3\rangle\mathclose{\text{?}}$
+\item Which vector is orthogonal to $\langle 2,\allowbreak -1,\allowbreak 3\rangle\mathclose{\text{?}}$
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $\langle 1, 2, 1\rangle$
-\item $\langle 1, 5, 1\rangle$
-\item $\langle -2, 1, -3\rangle$
-\item $\langle 3, -1, 2\rangle$
+\item $\langle 1,\allowbreak 2,\allowbreak 1\rangle$
+\item $\langle 1,\allowbreak 5,\allowbreak 1\rangle$
+\item $\langle -2,\allowbreak 1,\allowbreak -3\rangle$
+\item $\langle 3,\allowbreak -1,\allowbreak 2\rangle$
 \end{enumerate}
 \item $(\vb{i}\times\vb{j})\times\vb{j}$ equals
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
@@ -1436,14 +1436,14 @@ For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle\m
 \item $-\vb{i}$
 \item $\vb{k}$
 \end{enumerate}
-\item The plane through $(1, 3, 2)$ with normal vector $\langle 2, -1, 4\rangle$ has equation
+\item The plane through $(1,\allowbreak 3,\allowbreak 2)$ with normal vector $\langle 2,\allowbreak -1,\allowbreak 4\rangle$ has equation
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $2x - y + 4z = 7$
 \item $x + 3y + 2z = 7$
 \item $2x - y + 4z = 0$
 \item $\dfrac{x - 1}{2} = \dfrac{y - 3}{-1} = \dfrac{z - 2}{4}$
 \end{enumerate}
-\item The helix $\vb{r}(t) = \langle 3\cos t, 3\sin t, 4t\rangle\mathclose{\text{,}}$ from $t = 0$ to $t = 2\pi\mathclose{\text{,}}$ has length
+\item The helix $\vb{r}(t) = \langle 3\cos t,\allowbreak 3\sin t,\allowbreak 4t\rangle\mathclose{\text{,}}$ from $t = 0$ to $t = 2\pi\mathclose{\text{,}}$ has length
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $6\pi$
 \item $8\pi$
@@ -1459,47 +1459,47 @@ For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle\m
 
 \solutionhead{Exercise 16.1\enspace\textperiodcentered\enspace Eliminating the parameter}\hfill\hyperref[m16:ex-16-1]{\small\textit{back to the exercise}}\label{sol-m16:ex-16-1}
 
-\textbf{(a)} $t = \dfrac{x + 1}{2}\mathclose{\text{,}}$ so $y = 4 - \dfrac{x + 1}{2} = \dfrac{7 - x}{2}\mathclose{\text{:}}$ a line of slope $-\tfrac12\mathclose{\text{.}}$ Only $0 \le t \le 2$ is used, so the curve is the segment from $(-1, 4)$ (at $t = 0\mathclose{\text{)}}$ to $(3, 2)$ (at $t = 2\mathclose{\text{).}}$
+\textbf{(a)} $t = \dfrac{x + 1}{2}\mathclose{\text{,}}$ so $y = 4 - \dfrac{x + 1}{2} = \dfrac{7 - x}{2}\mathclose{\text{:}}$ a line of slope $-\tfrac12\mathclose{\text{.}}$ Only $0 \le t \le 2$ is used, so the curve is the segment from $(-1,\allowbreak 4)$ (at $t = 0\mathclose{\text{)}}$ to $(3,\allowbreak 2)$ (at $t = 2\mathclose{\text{).}}$
 
-\textbf{(b)} $\dfrac{x^2}{4} + \dfrac{y^2}{25} = \cos^2 t + \sin^2 t = 1\mathclose{\text{:}}$ an ellipse that crosses the \mbox{$x$-axis} at $\pm2$ and the \mbox{$y$-axis} at $\pm5\mathclose{\text{.}}$ For $0 \le t \le \pi\mathclose{\text{,}}$ $y = 5\sin t \ge 0\mathclose{\text{:}}$ the upper half, traced anticlockwise from $(2, 0)$ to $(-2, 0)\mathclose{\text{.}}$
+\textbf{(b)} $\dfrac{x^2}{4} + \dfrac{y^2}{25} = \cos^2 t + \sin^2 t = 1\mathclose{\text{:}}$ an ellipse that crosses the \mbox{$x$-axis} at $\pm2$ and the \mbox{$y$-axis} at $\pm5\mathclose{\text{.}}$ For $0 \le t \le \pi\mathclose{\text{,}}$ $y = 5\sin t \ge 0\mathclose{\text{:}}$ the upper half, traced anticlockwise from $(2,\allowbreak 0)$ to $(-2,\allowbreak 0)\mathclose{\text{.}}$
 
 \textbf{(c)} By the identity $\cosh^2 t - \sinh^2 t = 1$ of Module 6, $x^2 - y^2 = 1\mathclose{\text{:}}$ a hyperbola. But $x = \cosh t \ge 1\mathclose{\text{,}}$ so only its right branch is traced; as $t$ increases, $y = \sinh t$ increases through every real number, so the whole branch is traced from bottom to top (at the point with $\sinh t = y\mathclose{\text{,}}$ $x = \cosh t = \sqrt{1 + y^2}\mathclose{\text{).}}$
 
-\textbf{(d)} From $x = \sqrt t\mathclose{\text{,}}$ $x \ge 0$ and $t = x^2\mathclose{\text{,}}$ so $y = 1 - x^2$ with $x \ge 0\mathclose{\text{:}}$ the right half of a parabola opening downwards, traced from $(0, 1)$ downwards to the right. Forgetting $x \ge 0$ would give the whole parabola.
+\textbf{(d)} From $x = \sqrt t\mathclose{\text{,}}$ $x \ge 0$ and $t = x^2\mathclose{\text{,}}$ so $y = 1 - x^2$ with $x \ge 0\mathclose{\text{:}}$ the right half of a parabola opening downwards, traced from $(0,\allowbreak 1)$ downwards to the right. Forgetting $x \ge 0$ would give the whole parabola.
 
 \solutionhead{Exercise 16.2\enspace\textperiodcentered\enspace Polar coordinates}\hfill\hyperref[m16:ex-16-2]{\small\textit{back to the exercise}}\label{sol-m16:ex-16-2}
 
-\textbf{(a)} $\big(6\cos(-\tfrac{\pi}{3}), 6\sin(-\tfrac{\pi}{3})\big) = \big(3, -3\sqrt3\big)\mathclose{\text{.}}$ For $(-4, 7\pi/6)\mathclose{\text{:}}$ $x = -4\cos\tfrac{7\pi}{6} = -4\big(-\tfrac{\sqrt3}{2}\big) = 2\sqrt3$ and $y = -4\sin\tfrac{7\pi}{6} = -4\big(-\tfrac12\big) = 2\mathclose{\text{:}}$ the point $\big(2\sqrt3, 2\big)\mathclose{\text{,}}$ in the first quadrant, opposite to the direction $7\pi/6\mathclose{\text{.}}$
+\textbf{(a)} $\big(6\cos(-\tfrac{\pi}{3}),\allowbreak 6\sin(-\tfrac{\pi}{3})\big) = \big(3,\allowbreak -3\sqrt3\big)\mathclose{\text{.}}$ For $(-4,\allowbreak 7\pi/6)\mathclose{\text{:}}$ $x = -4\cos\tfrac{7\pi}{6} = -4\big(-\tfrac{\sqrt3}{2}\big) = 2\sqrt3$ and $y = -4\sin\tfrac{7\pi}{6} = -4\big(-\tfrac12\big) = 2\mathclose{\text{:}}$ the point $\big(2\sqrt3,\allowbreak 2\big)\mathclose{\text{,}}$ in the first quadrant, opposite to the direction $7\pi/6\mathclose{\text{.}}$
 
-\textbf{(b)} $(0, -5)$ is 5 units below the origin: $r = 5\mathclose{\text{,}}$ $\theta = \tfrac{3\pi}{2}\mathclose{\text{.}}$ (Here $\tan\theta = y/x$ is undefined, since $x = 0\mathclose{\text{:}}$ read the angle from the picture.) For $\big(\sqrt3, -1\big)\mathclose{\text{:}}$ $r = \sqrt{3 + 1} = 2\mathclose{\text{,}}$ $\cos\theta = \tfrac{\sqrt3}{2}$ and $\sin\theta = -\tfrac12\mathclose{\text{,}}$ so the point is in the fourth quadrant and $\theta = \tfrac{11\pi}{6}\mathclose{\text{.}}$ (The arctangent gives $-\tfrac{\pi}{6}\mathclose{\text{,}}$ the same direction, but outside $[0, 2\pi)\mathclose{\text{.)}}$
+\textbf{(b)} $(0,\allowbreak -5)$ is 5 units below the origin: $r = 5\mathclose{\text{,}}$ $\theta = \tfrac{3\pi}{2}\mathclose{\text{.}}$ (Here $\tan\theta = y/x$ is undefined, since $x = 0\mathclose{\text{:}}$ read the angle from the picture.) For $\big(\sqrt3,\allowbreak -1\big)\mathclose{\text{:}}$ $r = \sqrt{3 + 1} = 2\mathclose{\text{,}}$ $\cos\theta = \tfrac{\sqrt3}{2}$ and $\sin\theta = -\tfrac12\mathclose{\text{,}}$ so the point is in the fourth quadrant and $\theta = \tfrac{11\pi}{6}\mathclose{\text{.}}$ (The arctangent gives $-\tfrac{\pi}{6}\mathclose{\text{,}}$ the same direction, but outside $[0,\allowbreak 2\pi)\mathclose{\text{.)}}$
 
-\textbf{(c)} Multiply by $r\mathclose{\text{:}}$ $r^2 = 4r\cos\theta\mathclose{\text{,}}$ that is, $x^2 + y^2 = 4x\mathclose{\text{.}}$ Complete the square: $(x - 2)^2 + y^2 = 4\mathclose{\text{,}}$ the circle of radius 2 centred at $(2, 0)\mathclose{\text{,}}$ which passes through the pole. (Multiplying by $r$ could only add the pole, and the pole is already on the curve, at $\theta = \pi/2\mathclose{\text{.)}}$
+\textbf{(c)} Multiply by $r\mathclose{\text{:}}$ $r^2 = 4r\cos\theta\mathclose{\text{,}}$ that is, $x^2 + y^2 = 4x\mathclose{\text{.}}$ Complete the square: $(x - 2)^2 + y^2 = 4\mathclose{\text{,}}$ the circle of radius 2 centred at $(2,\allowbreak 0)\mathclose{\text{,}}$ which passes through the pole. (Multiplying by $r$ could only add the pole, and the pole is already on the curve, at $\theta = \pi/2\mathclose{\text{.)}}$
 
 \solutionhead{Exercise 16.3\enspace\textperiodcentered\enspace Vector arithmetic}\hfill\hyperref[m16:ex-16-3]{\small\textit{back to the exercise}}\label{sol-m16:ex-16-3}
 
-\textbf{(a)} $\vb{u} + \vb{w} = \langle 4, -2, -2\rangle$ and $3\vb{u} - 2\vb{w} = \langle 3 - 6, -6 - 0, 6 + 8\rangle = \langle -3, -6, 14\rangle\mathclose{\text{.}}$
+\textbf{(a)} $\vb{u} + \vb{w} = \langle 4,\allowbreak -2,\allowbreak -2\rangle$ and $3\vb{u} - 2\vb{w} = \langle 3 - 6,\allowbreak -6 - 0,\allowbreak 6 + 8\rangle = \langle -3,\allowbreak -6,\allowbreak 14\rangle\mathclose{\text{.}}$
 
-\textbf{(b)} $\norm{\vb{u}} = \sqrt{1 + 4 + 4} = 3$ and $\norm{\vb{w}} = \sqrt{9 + 0 + 16} = 5\mathclose{\text{,}}$ so the unit vector is $\tfrac15\vb{w} = \big\langle \tfrac35, 0, -\tfrac45\big\rangle\mathclose{\text{.}}$
+\textbf{(b)} $\norm{\vb{u}} = \sqrt{1 + 4 + 4} = 3$ and $\norm{\vb{w}} = \sqrt{9 + 0 + 16} = 5\mathclose{\text{,}}$ so the unit vector is $\tfrac15\vb{w} = \big\langle \tfrac35,\allowbreak 0,\allowbreak -\tfrac45\big\rangle\mathclose{\text{.}}$
 
 \textbf{(c)} $\vb{u}\cdot\vb{w} = 3 + 0 - 8 = -5\mathclose{\text{,}}$ so $\cos\theta = \dfrac{-5}{3\cdot5} = -\dfrac13$ and $\theta = \arccos\big(-\tfrac13\big) \approx 109.47^\circ\mathclose{\text{:}}$ the tetrahedral angle of Example 16.11 again.
 
 \textbf{(d)} Expanding the determinant,
 
 \[
-\begin{aligned} \vb{u}\times\vb{w} &= \big((-2)(-4) - 2\cdot0\big)\vb{i} - \big(1\cdot(-4) - 2\cdot3\big)\vb{j} \\ &\qquad + \big(1\cdot0 - (-2)\cdot3\big)\vb{k} = \langle 8, 10, 6\rangle. \end{aligned}
+\fitmath{\begin{aligned} \vb{u}\times\vb{w} &= \big((-2)(-4) - 2\cdot0\big)\vb{i} - \big(1\cdot(-4) - 2\cdot3\big)\vb{j} \\ &\qquad + \big(1\cdot0 - (-2)\cdot3\big)\vb{k} = \langle 8, 10, 6\rangle. \end{aligned}}
 \]
 
-Check: $\vb{u}\cdot\langle 8, 10, 6\rangle = 8 - 20 + 12 = 0$ and $\vb{w}\cdot\langle 8, 10, 6\rangle = 24 + 0 - 24 = 0\mathclose{\text{.}}$ The area is $\sqrt{64 + 100 + 36} = \sqrt{200} = 10\sqrt2 \approx 14.14\mathclose{\text{;}}$ by Lagrange’s identity it is also $\sqrt{9\cdot25 - (-5)^2} = \sqrt{200}\mathclose{\text{.}}$ The middle term is where slips happen: forgetting its minus sign gives $\langle 8, -10, 6\rangle\mathclose{\text{,}}$ which is not orthogonal to $\vb{u}\mathclose{\text{.}}$
+Check: $\vb{u}\cdot\langle 8,\allowbreak 10,\allowbreak 6\rangle = 8 - 20 + 12 = 0$ and $\vb{w}\cdot\langle 8,\allowbreak 10,\allowbreak 6\rangle = 24 + 0 - 24 = 0\mathclose{\text{.}}$ The area is $\sqrt{64 + 100 + 36} = \sqrt{200} = 10\sqrt2 \approx 14.14\mathclose{\text{;}}$ by Lagrange’s identity it is also $\sqrt{9\cdot25 - (-5)^2} = \sqrt{200}\mathclose{\text{.}}$ The middle term is where slips happen: forgetting its minus sign gives $\langle 8,\allowbreak -10,\allowbreak 6\rangle\mathclose{\text{,}}$ which is not orthogonal to $\vb{u}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 16.4\enspace\textperiodcentered\enspace A line in space}\hfill\hyperref[m16:ex-16-4]{\small\textit{back to the exercise}}\label{sol-m16:ex-16-4}
 
-\textbf{(a)} A direction is $\overrightarrow{PQ} = \langle 3, 2, 4\rangle\mathclose{\text{,}}$ so $\vb{r} = \langle 2, 0, -1\rangle + t\langle 3, 2, 4\rangle\mathclose{\text{;}}$ that is, $x = 2 + 3t\mathclose{\text{,}}$ $y = 2t\mathclose{\text{,}}$ $z = -1 + 4t\mathclose{\text{;}}$ and $\dfrac{x - 2}{3} = \dfrac{y}{2} = \dfrac{z + 1}{4}\mathclose{\text{.}}$
+\textbf{(a)} A direction is $\overrightarrow{PQ} = \langle 3,\allowbreak 2,\allowbreak 4\rangle\mathclose{\text{,}}$ so $\vb{r} = \langle 2,\allowbreak 0,\allowbreak -1\rangle + t\langle 3,\allowbreak 2,\allowbreak 4\rangle\mathclose{\text{;}}$ that is, $x = 2 + 3t\mathclose{\text{,}}$ $y = 2t\mathclose{\text{,}}$ $z = -1 + 4t\mathclose{\text{;}}$ and $\dfrac{x - 2}{3} = \dfrac{y}{2} = \dfrac{z + 1}{4}\mathclose{\text{.}}$
 
-\textbf{(b)} For $(8, 4, 7)\mathclose{\text{:}}$ $2 + 3t = 8$ gives $t = 2\mathclose{\text{,}}$ and then $y = 4$ and $z = 7\mathclose{\text{:}}$ yes. For $(-1, -2, -4)\mathclose{\text{:}}$ $2 + 3t = -1$ gives $t = -1\mathclose{\text{,}}$ and then $y = -2$ but $z = -5 \ne -4\mathclose{\text{:}}$ no.
+\textbf{(b)} For $(8,\allowbreak 4,\allowbreak 7)\mathclose{\text{:}}$ $2 + 3t = 8$ gives $t = 2\mathclose{\text{,}}$ and then $y = 4$ and $z = 7\mathclose{\text{:}}$ yes. For $(-1,\allowbreak -2,\allowbreak -4)\mathclose{\text{:}}$ $2 + 3t = -1$ gives $t = -1\mathclose{\text{,}}$ and then $y = -2$ but $z = -5 \ne -4\mathclose{\text{:}}$ no.
 
-\textbf{(c)} $z = -1 + 4t = 0$ at $t = \tfrac14\mathclose{\text{,}}$ the point $\big(\tfrac{11}{4}, \tfrac12, 0\big)\mathclose{\text{.}}$
+\textbf{(c)} $z = -1 + 4t = 0$ at $t = \tfrac14\mathclose{\text{,}}$ the point $\big(\tfrac{11}{4},\allowbreak \tfrac12,\allowbreak 0\big)\mathclose{\text{.}}$
 
-\textbf{(d)} The plane has normal $\vb{n} = \langle 2, 1, -2\rangle\mathclose{\text{,}}$ and $\vb{n}\cdot\langle 3, 2, 4\rangle = 6 + 2 - 8 = 0\mathclose{\text{:}}$ the direction of $L$ is orthogonal to the normal, so $L$ is parallel to the plane. But $P$ gives $2\cdot2 + 0 - 2\cdot(-1) = 6 \ne 7\mathclose{\text{,}}$ so $L$ is not in the plane: indeed $2(2 + 3t) + 2t - 2(-1 + 4t) = 6$ for every $t\mathclose{\text{,}}$ never 7, so $L$ never meets it.
+\textbf{(d)} The plane has normal $\vb{n} = \langle 2,\allowbreak 1,\allowbreak -2\rangle\mathclose{\text{,}}$ and $\vb{n}\cdot\langle 3,\allowbreak 2,\allowbreak 4\rangle = 6 + 2 - 8 = 0\mathclose{\text{:}}$ the direction of $L$ is orthogonal to the normal, so $L$ is parallel to the plane. But $P$ gives $2\cdot2 + 0 - 2\cdot(-1) = 6 \ne 7\mathclose{\text{,}}$ so $L$ is not in the plane: indeed $2(2 + 3t) + 2t - 2(-1 + 4t) = 6$ for every $t\mathclose{\text{,}}$ never 7, so $L$ never meets it.
 
 \solutionhead{Exercise 16.5\enspace\textperiodcentered\enspace A figure eight}\hfill\hyperref[m16:ex-16-5]{\small\textit{back to the exercise}}\label{sol-m16:ex-16-5}
 
@@ -1507,7 +1507,7 @@ Here $\dfrac{dx}{dt} = \cos t$ and $\dfrac{dy}{dt} = 2\cos 2t\mathclose{\text{.}
 
 \textbf{(a)} $x = \sin t = 0$ at $t = 0\mathclose{\text{,}}$ $\pi$ and $2\pi\mathclose{\text{,}}$ and there $y = \sin 2t = 0$ too; $t = 2\pi$ is the end of the loop, back at its start, so the curve passes through the origin at $t = 0$ and at $t = \pi\mathclose{\text{.}}$ At $t = 0$ the slope is $\dfrac{2\cos 0}{\cos 0} = 2\mathclose{\text{;}}$ at $t = \pi$ it is $\dfrac{2\cos 2\pi}{\cos\pi} = -2\mathclose{\text{.}}$ The tangent lines are $y = 2x$ and $y = -2x\mathclose{\text{.}}$
 
-\textbf{(b)} Horizontal: $\cos 2t = 0$ at $t = \tfrac{\pi}{4}, \tfrac{3\pi}{4}, \tfrac{5\pi}{4}, \tfrac{7\pi}{4}\mathclose{\text{,}}$ where $\cos t = \pm\tfrac{\sqrt2}{2} \ne 0\mathclose{\text{.}}$ The points are $\big(\tfrac{\sqrt2}{2}, 1\big)\mathclose{\text{,}}$ $\big(\tfrac{\sqrt2}{2}, -1\big)\mathclose{\text{,}}$ $\big(-\tfrac{\sqrt2}{2}, 1\big)$ and $\big(-\tfrac{\sqrt2}{2}, -1\big)\mathclose{\text{,}}$ the tops and bottoms of the two loops. Vertical: $\cos t = 0$ at $t = \tfrac{\pi}{2}$ and $\tfrac{3\pi}{2}\mathclose{\text{,}}$ where $\dfrac{dy}{dt} = 2\cos\pi = 2\cos 3\pi = -2 \ne 0\mathclose{\text{.}}$ The points are $(1, 0)$ and $(-1, 0)\mathclose{\text{,}}$ the two ends of the eight.
+\textbf{(b)} Horizontal: $\cos 2t = 0$ at $t = \tfrac{\pi}{4},\allowbreak \tfrac{3\pi}{4},\allowbreak \tfrac{5\pi}{4},\allowbreak \tfrac{7\pi}{4}\mathclose{\text{,}}$ where $\cos t = \pm\tfrac{\sqrt2}{2} \ne 0\mathclose{\text{.}}$ The points are $\big(\tfrac{\sqrt2}{2},\allowbreak 1\big)\mathclose{\text{,}}$ $\big(\tfrac{\sqrt2}{2},\allowbreak -1\big)\mathclose{\text{,}}$ $\big(-\tfrac{\sqrt2}{2},\allowbreak 1\big)$ and $\big(-\tfrac{\sqrt2}{2},\allowbreak -1\big)\mathclose{\text{,}}$ the tops and bottoms of the two loops. Vertical: $\cos t = 0$ at $t = \tfrac{\pi}{2}$ and $\tfrac{3\pi}{2}\mathclose{\text{,}}$ where $\dfrac{dy}{dt} = 2\cos\pi = 2\cos 3\pi = -2 \ne 0\mathclose{\text{.}}$ The points are $(1,\allowbreak 0)$ and $(-1,\allowbreak 0)\mathclose{\text{,}}$ the two ends of the eight.
 
 \textbf{(c)} By the double-angle formula, $y = \sin 2t = 2\sin t\cos t\mathclose{\text{,}}$ so $y^2 = 4\sin^2 t\cos^2 t = 4\sin^2 t\big(1 - \sin^2 t\big) = 4x^2\big(1 - x^2\big)\mathclose{\text{.}}$
 
@@ -1515,18 +1515,18 @@ Here $\dfrac{dx}{dt} = \cos t$ and $\dfrac{dy}{dt} = 2\cos 2t\mathclose{\text{.}
 
 \textbf{(a)} With real cube roots, $x^{1/3} = \cos t$ and $y^{1/3} = \sin t\mathclose{\text{,}}$ so $x^{2/3} + y^{2/3} = \cos^2 t + \sin^2 t = 1\mathclose{\text{.}}$
 
-\textbf{(b)} $\dfrac{dx}{dt} = -3\cos^2 t\,\sin t$ and $\dfrac{dy}{dt} = 3\sin^2 t\,\cos t$ are both 0 exactly when $\sin t\cos t = 0\mathclose{\text{,}}$ at $t = 0, \tfrac{\pi}{2}, \pi, \tfrac{3\pi}{2}, 2\pi\mathclose{\text{.}}$ These give the four points $(1, 0)\mathclose{\text{,}}$ $(0, 1)\mathclose{\text{,}}$ $(-1, 0)$ and $(0, -1)\mathclose{\text{,}}$ with $2\pi$ repeating the first. The astroid has a cusp at each of them.
+\textbf{(b)} $\dfrac{dx}{dt} = -3\cos^2 t\,\sin t$ and $\dfrac{dy}{dt} = 3\sin^2 t\,\cos t$ are both 0 exactly when $\sin t\cos t = 0\mathclose{\text{,}}$ at $t = 0,\allowbreak \tfrac{\pi}{2},\allowbreak \pi,\allowbreak \tfrac{3\pi}{2},\allowbreak 2\pi\mathclose{\text{.}}$ These give the four points $(1,\allowbreak 0)\mathclose{\text{,}}$ $(0,\allowbreak 1)\mathclose{\text{,}}$ $(-1,\allowbreak 0)$ and $(0,\allowbreak -1)\mathclose{\text{,}}$ with $2\pi$ repeating the first. The astroid has a cusp at each of them.
 
 \textbf{(c)} Square, add and factor:
 
 \[
-\begin{aligned} \Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2 &= 9\cos^4 t\sin^2 t + 9\sin^4 t\cos^2 t \\ &= 9\sin^2 t\cos^2 t\big(\cos^2 t + \sin^2 t\big) = 9\sin^2 t\cos^2 t. \end{aligned}
+\fitmath{\begin{aligned} \Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2 &= 9\cos^4 t\sin^2 t + 9\sin^4 t\cos^2 t \\ &= 9\sin^2 t\cos^2 t\big(\cos^2 t + \sin^2 t\big) = 9\sin^2 t\cos^2 t. \end{aligned}}
 \]
 
-The square root is $3\abs{\sin t\cos t}\mathclose{\text{.}}$ The four quarters of the astroid are mirror images of each other, and on $[0, \pi/2]$ both $\sin t$ and $\cos t$ are non-negative. So, with the substitution $u = \sin t\mathclose{\text{,}}$ $du = \cos t\,dt\mathclose{\text{,}}$
+The square root is $3\abs{\sin t\cos t}\mathclose{\text{.}}$ The four quarters of the astroid are mirror images of each other, and on $[0,\allowbreak \pi/2]$ both $\sin t$ and $\cos t$ are non-negative. So, with the substitution $u = \sin t\mathclose{\text{,}}$ $du = \cos t\,dt\mathclose{\text{,}}$
 
 \[
-L = 4\int_0^{\pi/2} 3\sin t\cos t\,dt = 12\int_0^1 u\,du = 12\cdot\frac12 = 6.
+\fitmath{L = 4\int_0^{\pi/2} 3\sin t\cos t\,dt = 12\int_0^1 u\,du = 12\cdot\frac12 = 6.}
 \]
 
 The common wrong answer is 0: $\int_0^{2\pi} 3\sin t\cos t\,dt = 0\mathclose{\text{,}}$ because without the absolute value the negative values cancel the positive ones.
@@ -1538,17 +1538,17 @@ Away from the pole, the curves meet where $3\cos\theta = 1 + \cos\theta\mathclos
 The circle lies in the right half-plane and has nonnegative radius for $-\pi/2 \le \theta \le \pi/2\mathclose{\text{.}}$ On those rays it extends beyond the cardioid exactly when $\cos\theta > \tfrac12\mathclose{\text{,}}$ so the region with positive area lies between the angles $-\pi/3$ and $\pi/3\mathclose{\text{.}}$ There $0 < 1 + \cos\theta \le 3\cos\theta\mathclose{\text{,}}$ and the region is $1 + \cos\theta \le r \le 3\cos\theta\mathclose{\text{.}}$ The relevant boundary arcs are traced once; the isolated common pole adds no area. Subtract the areas, by Theorem 16.3 and the pitfall that follows it, and use $\cos^2\theta = \tfrac12(1 + \cos 2\theta)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} A &= \frac12\int_{-\pi/3}^{\pi/3} \Big(9\cos^2\theta - (1 + \cos\theta)^2\Big)\,d\theta \\ &= \frac12\int_{-\pi/3}^{\pi/3} \big(8\cos^2\theta - 2\cos\theta - 1\big)\,d\theta \\ &= \frac12\int_{-\pi/3}^{\pi/3} \big(3 + 4\cos 2\theta - 2\cos\theta\big)\,d\theta \\ &= \frac12\Big[3\theta + 2\sin 2\theta - 2\sin\theta\Big]_{-\pi/3}^{\pi/3}. \end{aligned}
+\fitmath{\begin{aligned} A &= \frac12\int_{-\pi/3}^{\pi/3} \Big(9\cos^2\theta - (1 + \cos\theta)^2\Big)\,d\theta \\ &= \frac12\int_{-\pi/3}^{\pi/3} \big(8\cos^2\theta - 2\cos\theta - 1\big)\,d\theta \\ &= \frac12\int_{-\pi/3}^{\pi/3} \big(3 + 4\cos 2\theta - 2\cos\theta\big)\,d\theta \\ &= \frac12\Big[3\theta + 2\sin 2\theta - 2\sin\theta\Big]_{-\pi/3}^{\pi/3}. \end{aligned}}
 \]
 
 At $\theta = \tfrac{\pi}{3}$ the bracket is $\pi + \sqrt3 - \sqrt3 = \pi\mathclose{\text{,}}$ and at $-\tfrac{\pi}{3}$ it is $-\pi\mathclose{\text{.}}$ So $A = \tfrac12(\pi + \pi) = \pi\mathclose{\text{.}}$
 
 \solutionhead{Exercise 16.8\enspace\textperiodcentered\enspace A plane, a triangle and a distance}\hfill\hyperref[m16:ex-16-8]{\small\textit{back to the exercise}}\label{sol-m16:ex-16-8}
 
-\textbf{(a)} $\overrightarrow{AB} = \langle -1, 2, 0\rangle$ and $\overrightarrow{AC} = \langle -1, 0, 3\rangle\mathclose{\text{,}}$ so a normal is
+\textbf{(a)} $\overrightarrow{AB} = \langle -1,\allowbreak 2,\allowbreak 0\rangle$ and $\overrightarrow{AC} = \langle -1,\allowbreak 0,\allowbreak 3\rangle\mathclose{\text{,}}$ so a normal is
 
 \[
-\begin{aligned} \vb{n} = \overrightarrow{AB}\times\overrightarrow{AC} &= \big\langle 2\cdot3 - 0\cdot0,\ 0\cdot(-1) - (-1)\cdot3,\ (-1)\cdot0 - 2\cdot(-1)\big\rangle \\ &= \langle 6, 3, 2\rangle. \end{aligned}
+\fitmath{\begin{aligned} \vb{n} = \overrightarrow{AB}\times\overrightarrow{AC} &= \big\langle 2\cdot3 - 0\cdot0,\ 0\cdot(-1) - (-1)\cdot3,\ (-1)\cdot0 - 2\cdot(-1)\big\rangle \\ &= \langle 6, 3, 2\rangle. \end{aligned}}
 \]
 
 Through $A\mathclose{\text{:}}$ $6(x - 1) + 3y + 2z = 0\mathclose{\text{,}}$ that is, $6x + 3y + 2z = 6\mathclose{\text{.}}$ Check: $B$ gives $6$ and $C$ gives $6\mathclose{\text{.}}$
@@ -1564,7 +1564,7 @@ Through $A\mathclose{\text{:}}$ $6(x - 1) + 3y + 2z = 0\mathclose{\text{,}}$ tha
 The range must be $R = \dfrac{v_0^2\sin 2\alpha}{g} = 20\mathclose{\text{,}}$ so
 
 \[
-\sin 2\alpha = \frac{20\cdot9.8}{15^2} = \frac{196}{225} \approx 0.8711.
+\fitmath{\sin 2\alpha = \frac{20\cdot9.8}{15^2} = \frac{196}{225} \approx 0.8711.}
 \]
 
 With $0 < \alpha < \tfrac{\pi}{2}\mathclose{\text{,}}$ $2\alpha$ lies between 0 and $\pi\mathclose{\text{,}}$ where the sine takes this value twice: $2\alpha = \arcsin\tfrac{196}{225} \approx 60.59^\circ$ and $2\alpha \approx 180^\circ - 60.59^\circ = 119.41^\circ\mathclose{\text{.}}$ So $\alpha \approx 30.29^\circ$ or $\alpha \approx 59.71^\circ\mathclose{\text{,}}$ two complementary angles. The flight times $t_f = \dfrac{2v_0\sin\alpha}{g}$ are about $1.544$ s for the low throw and $2.643$ s for the high one. The furthest target is at the range for $45^\circ\mathclose{\text{,}}$ $\dfrac{v_0^2}{g} = \dfrac{225}{9.8} \approx 22.96$ m; beyond that, $\sin 2\alpha$ would have to exceed 1.
@@ -1576,7 +1576,7 @@ With $0 < \alpha < \tfrac{\pi}{2}\mathclose{\text{,}}$ $2\alpha$ lies between 0 
 \textbf{(b)} By the chain rule,
 
 \[
-\begin{aligned} \vb{v}(t) &= \langle -R\omega\sin\omega t,\ R\omega\cos\omega t\rangle, \\ \vb{a}(t) &= \langle -R\omega^2\cos\omega t,\ -R\omega^2\sin\omega t\rangle = -\omega^2\,\vb{r}(t). \end{aligned}
+\fitmath{\begin{aligned} \vb{v}(t) &= \langle -R\omega\sin\omega t,\ R\omega\cos\omega t\rangle, \\ \vb{a}(t) &= \langle -R\omega^2\cos\omega t,\ -R\omega^2\sin\omega t\rangle = -\omega^2\,\vb{r}(t). \end{aligned}}
 \]
 
 The speed is $\norm{\vb{v}} = R\omega = v\mathclose{\text{,}}$ constant, as required. The acceleration points opposite to the position vector, towards the centre, and has length $\omega^2\norm{\vb{r}} = \omega^2 R = \dfrac{v^2}{R^2}\,R = \dfrac{v^2}{R}\mathclose{\text{.}}$ This \textbf{centripetal acceleration} is the $\kappa v^2$ of the Going deeper box on curvature, with $\kappa = 1/R\mathclose{\text{;}}$ it also confirms (a), since $\vb{a}$ is along the radius and $\vb{v}$ along the tangent.
@@ -1588,13 +1588,13 @@ The speed is $\norm{\vb{v}} = R\omega = v\mathclose{\text{,}}$ constant, as requ
 \textbf{(a)} If $\vb{a} = \vb{0}\mathclose{\text{,}}$ both sides are 0. Otherwise expand, with the rules of the dot product:
 
 \[
-q(s) = (s\vb{a} + \vb{b})\cdot(s\vb{a} + \vb{b}) = \norm{\vb{a}}^2 s^2 + 2(\vb{a}\cdot\vb{b})\,s + \norm{\vb{b}}^2.
+\fitmath{q(s) = (s\vb{a} + \vb{b})\cdot(s\vb{a} + \vb{b}) = \norm{\vb{a}}^2 s^2 + 2(\vb{a}\cdot\vb{b})\,s + \norm{\vb{b}}^2.}
 \]
 
 This is a quadratic in $s$ with positive leading coefficient, and $q(s) \ge 0$ for every $s\mathclose{\text{,}}$ as a squared length. Two distinct real roots would make it negative between them, so it has at most one real root, and its discriminant is not positive:
 
 \[
-4(\vb{a}\cdot\vb{b})^2 - 4\norm{\vb{a}}^2\norm{\vb{b}}^2 \le 0.
+\fitmath{4(\vb{a}\cdot\vb{b})^2 - 4\norm{\vb{a}}^2\norm{\vb{b}}^2 \le 0.}
 \]
 
 So $(\vb{a}\cdot\vb{b})^2 \le \norm{\vb{a}}^2\norm{\vb{b}}^2\mathclose{\text{;}}$ take square roots.
@@ -1602,23 +1602,23 @@ So $(\vb{a}\cdot\vb{b})^2 \le \norm{\vb{a}}^2\norm{\vb{b}}^2\mathclose{\text{;}}
 \textbf{(b)} By (a), $\vb{a}\cdot\vb{b} \le \abs{\vb{a}\cdot\vb{b}} \le \norm{\vb{a}}\,\norm{\vb{b}}\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} \norm{\vb{a} + \vb{b}}^2 &= \norm{\vb{a}}^2 + 2\,\vb{a}\cdot\vb{b} + \norm{\vb{b}}^2 \\ &\le \norm{\vb{a}}^2 + 2\norm{\vb{a}}\,\norm{\vb{b}} + \norm{\vb{b}}^2 = \big(\norm{\vb{a}} + \norm{\vb{b}}\big)^2. \end{aligned}
+\fitmath{\begin{aligned} \norm{\vb{a} + \vb{b}}^2 &= \norm{\vb{a}}^2 + 2\,\vb{a}\cdot\vb{b} + \norm{\vb{b}}^2 \\ &\le \norm{\vb{a}}^2 + 2\norm{\vb{a}}\,\norm{\vb{b}} + \norm{\vb{b}}^2 = \big(\norm{\vb{a}} + \norm{\vb{b}}\big)^2. \end{aligned}}
 \]
 
 Both sides are non-negative, so taking square roots gives the triangle inequality.
 
-\textbf{(c)} By (a), the fraction lies in $[-1, 1]\mathclose{\text{,}}$ and on that interval the arccosine gives exactly one $\theta$ in $[0, \pi]\mathclose{\text{.}}$ In three dimensions this $\theta$ is the geometric angle (Theorem 16.4); in more dimensions it is the definition of the angle, which is how cosine similarity works. For the two vectors, $\vb{a}\cdot\vb{b} = 1 + 0 + 0 + 1 = 2$ and $\norm{\vb{a}} = \norm{\vb{b}} = \sqrt3\mathclose{\text{,}}$ so $\cos\theta = \tfrac23$ and $\theta \approx 48.19^\circ\mathclose{\text{.}}$
+\textbf{(c)} By (a), the fraction lies in $[-1,\allowbreak 1]\mathclose{\text{,}}$ and on that interval the arccosine gives exactly one $\theta$ in $[0,\allowbreak \pi]\mathclose{\text{.}}$ In three dimensions this $\theta$ is the geometric angle (Theorem 16.4); in more dimensions it is the definition of the angle, which is how cosine similarity works. For the two vectors, $\vb{a}\cdot\vb{b} = 1 + 0 + 0 + 1 = 2$ and $\norm{\vb{a}} = \norm{\vb{b}} = \sqrt3\mathclose{\text{,}}$ so $\cos\theta = \tfrac23$ and $\theta \approx 48.19^\circ\mathclose{\text{.}}$
 
 \section*{Answers: Check yourself}\label{m16:answers}
 \addcontentsline{toc}{section}{Answers: Check yourself}
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(C)} $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt} = \dfrac{3t^2}{2t} = \dfrac{3t}{2}\mathclose{\text{,}}$ which is 3 at $t = 2\mathclose{\text{.}}$ $\tfrac13$ is the ratio upside down, $dx/dy\mathclose{\text{;}}$ 12 is $dy/dt$ alone and 4 is $dx/dt$ alone.
-\item \textbf{(A)} The point is at angle $t$ on the unit circle, and $y = \sin t \ge 0$ for $0 \le t \le \pi\mathclose{\text{:}}$ it covers the upper half once, from $(\cos 0, \sin 0) = (1, 0)$ to $(\cos\pi, \sin\pi) = (-1, 0)\mathclose{\text{,}}$ anticlockwise. The whole circle needs $0 \le t \le 2\pi\mathclose{\text{,}}$ and the right half would need $-\pi/2 \le t \le \pi/2\mathclose{\text{.}}$
-\item \textbf{(B)} $x = r\cos\theta = -2\cdot\tfrac12 = -1$ and $y = r\sin\theta = -2\cdot\tfrac{\sqrt3}{2} = -\sqrt3\mathclose{\text{:}}$ with $r < 0$ the point lies on the ray opposite to the direction $\pi/3\mathclose{\text{.}}$ $\big(1, \sqrt3\big)$ ignores the sign of $r\mathclose{\text{,}}$ and $\big(\sqrt3, 1\big)$ swaps cosine and sine.
+\item \textbf{(A)} The point is at angle $t$ on the unit circle, and $y = \sin t \ge 0$ for $0 \le t \le \pi\mathclose{\text{:}}$ it covers the upper half once, from $(\cos 0,\allowbreak \sin 0) = (1,\allowbreak 0)$ to $(\cos\pi,\allowbreak \sin\pi) = (-1,\allowbreak 0)\mathclose{\text{,}}$ anticlockwise. The whole circle needs $0 \le t \le 2\pi\mathclose{\text{,}}$ and the right half would need $-\pi/2 \le t \le \pi/2\mathclose{\text{.}}$
+\item \textbf{(B)} $x = r\cos\theta = -2\cdot\tfrac12 = -1$ and $y = r\sin\theta = -2\cdot\tfrac{\sqrt3}{2} = -\sqrt3\mathclose{\text{:}}$ with $r < 0$ the point lies on the ray opposite to the direction $\pi/3\mathclose{\text{.}}$ $\big(1,\allowbreak \sqrt3\big)$ ignores the sign of $r\mathclose{\text{,}}$ and $\big(\sqrt3,\allowbreak 1\big)$ swaps cosine and sine.
 \item \textbf{(D)} $r = 2\sin\theta$ is a circle of radius 1, traced once for $0 \le \theta \le \pi\mathclose{\text{,}}$ and $\tfrac12\int_0^\pi 4\sin^2\theta\,d\theta = \pi\mathclose{\text{.}}$ Integrating from 0 to $2\pi$ gives $2\pi\mathclose{\text{,}}$ because the circle is traced twice. $4\pi$ would be the area of a circle of radius 2, but here 2 is the diameter.
-\item \textbf{(B)} Orthogonal means a dot product of 0: $\langle 2, -1, 3\rangle\cdot\langle 1, 5, 1\rangle = 2 - 5 + 3 = 0\mathclose{\text{.}}$ The others give $2 - 2 + 3 = 3\mathclose{\text{,}}$ $-4 - 1 - 9 = -14$ (it is parallel to the given vector, pointing the opposite way) and $6 + 1 + 6 = 13\mathclose{\text{.}}$
+\item \textbf{(B)} Orthogonal means a dot product of 0: $\langle 2,\allowbreak -1,\allowbreak 3\rangle\cdot\langle 1,\allowbreak 5,\allowbreak 1\rangle = 2 - 5 + 3 = 0\mathclose{\text{.}}$ The others give $2 - 2 + 3 = 3\mathclose{\text{,}}$ $-4 - 1 - 9 = -14$ (it is parallel to the given vector, pointing the opposite way) and $6 + 1 + 6 = 13\mathclose{\text{.}}$
 \item \textbf{(C)} $\vb{i}\times\vb{j} = \vb{k}\mathclose{\text{,}}$ and $\vb{k}\times\vb{j} = -(\vb{j}\times\vb{k}) = -\vb{i}\mathclose{\text{.}}$ The answer $\vb{0}$ comes from computing $\vb{i}\times(\vb{j}\times\vb{j})$ instead: the cross product is not associative, so the brackets matter. $\vb{k}$ is only the first step, and $\vb{i}$ has the wrong sign: $\vb{k}\times\vb{j}$ is $-\vb{i}$ by the right-hand rule.
 \item \textbf{(A)} $2(x - 1) - (y - 3) + 4(z - 2) = 0$ gives $2x - y + 4z = 2 - 3 + 8 = 7\mathclose{\text{.}}$ The second swaps the roles of the point and the normal; the third is the parallel plane through the origin; the fourth describes the line through the point in the direction of the normal, not a plane.
-\item \textbf{(D)} $\vb{r}'(t) = \langle -3\sin t, 3\cos t, 4\rangle$ has length $\sqrt{9 + 16} = 5$ for every $t\mathclose{\text{,}}$ so $L = \int_0^{2\pi} 5\,dt = 10\pi\mathclose{\text{.}}$ $6\pi$ is the length of the circle that the helix winds round and $8\pi$ the height it climbs; adding the speeds 3 and 4 instead of combining them by Pythagoras gives $14\pi\mathclose{\text{.}}$
+\item \textbf{(D)} $\vb{r}'(t) = \langle -3\sin t,\allowbreak 3\cos t,\allowbreak 4\rangle$ has length $\sqrt{9 + 16} = 5$ for every $t\mathclose{\text{,}}$ so $L = \int_0^{2\pi} 5\,dt = 10\pi\mathclose{\text{.}}$ $6\pi$ is the length of the circle that the helix winds round and $8\pi$ the height it climbs; adding the speeds 3 and 4 instead of combining them by Pythagoras gives $14\pi\mathclose{\text{.}}$
 \end{enumerate}

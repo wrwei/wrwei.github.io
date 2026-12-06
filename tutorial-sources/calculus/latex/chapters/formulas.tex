@@ -23,7 +23,7 @@ The series assumes school algebra; the \href{https://wrwei.github.io/tutorials/m
 \endhead
 Quadratic formula & \adjustbox{max width=\linewidth}{$ax^2 + bx + c = 0 \iff x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$} & real coefficients, \adjustbox{max width=\linewidth}{$a \ne 0$} and \adjustbox{max width=\linewidth}{$b^2 - 4ac \ge 0\mathclose{\text{.}}$} A negative discriminant gives no real roots \\
 Completing the square & \adjustbox{max width=\linewidth}{$ax^2 + bx + c = a\Big(x + \dfrac{b}{2a}\Big)^2 + c - \dfrac{b^2}{4a}$} & \adjustbox{max width=\linewidth}{$a \ne 0$} \\
-Difference of powers & \adjustbox{max width=\linewidth}{$x^n - a^n = (x - a)(x^{n-1} + x^{n-2}a + \cdots + a^{n-1})$} & \adjustbox{max width=\linewidth}{$n = 1, 2, 3, \ldots$} \\
+Difference of powers & \adjustbox{max width=\linewidth}{$x^n - a^n = (x - a)(x^{n-1} + x^{n-2}a + \cdots + a^{n-1})$} & \adjustbox{max width=\linewidth}{$n = 1,\allowbreak 2,\allowbreak 3,\allowbreak \ldots$} \\
 Distance on the line & \adjustbox{max width=\linewidth}{$\abs{x - a} < \delta \iff a - \delta < x < a + \delta$} & \adjustbox{max width=\linewidth}{$\delta > 0$} \\
 Triangle inequality & \adjustbox{max width=\linewidth}{$\abs{a + b} \le \abs{a} + \abs{b}$} & all real \adjustbox{max width=\linewidth}{$a,$} \adjustbox{max width=\linewidth}{$b$} \\
 \bottomrule
@@ -148,7 +148,7 @@ $\lim\limits_{x\to0^+} x\ln x$ & $0$ &  & \hyperref[m07]{7} \\
 \textbf{Growth rates.} Write $f \ll g$ when $f/g \to 0\mathclose{\text{.}}$ As $x \to \infty\mathclose{\text{,}}$ and for $p > 0$ and $a > 1\mathclose{\text{,}}$
 
 \[
-\ln x \ll x^p \ll a^x, \qquad\text{and for whole numbers } n\text{:}\quad a^n \ll n! \ll n^n.
+\fitmath{\ln x \ll x^p \ll a^x, \qquad\text{and for whole numbers } n\text{:}\quad a^n \ll n! \ll n^n.}
 \]
 
 \textbf{L’Hôpital’s rule} (\hyperref[m07]{Module 7}, proved in \hyperref[m08]{Module 8}). Let $f$ and $g$ be differentiable on an open interval containing $a\mathclose{\text{,}}$ except perhaps at $a\mathclose{\text{,}}$ with $g'(x) \ne 0$ there. Suppose $f$ and $g$ both tend to 0, or both grow without bound in magnitude. If $\dfrac{f'(x)}{g'(x)} \to L$ as $x \to a\mathclose{\text{,}}$ where $L$ may be real or $\pm\infty\mathclose{\text{,}}$ then $\dfrac{f(x)}{g(x)} \to L\mathclose{\text{.}}$ For a one-sided limit use the corresponding side of $a\mathclose{\text{.}}$ At $\pm\infty$ the differentiability and nonzero-derivative conditions need only hold far enough along the relevant tail.
@@ -190,7 +190,7 @@ Product & \adjustbox{max width=\linewidth}{$(fg)' = f'g + fg'$} & \hyperref[m05]
 Quotient & \adjustbox{max width=\linewidth}{$\Big(\dfrac{f}{g}\Big)' = \dfrac{f'g - fg'}{g^2},$} where \adjustbox{max width=\linewidth}{$g(x) \ne 0$} & \hyperref[m05]{5} \\
 Chain & \adjustbox{max width=\linewidth}{$\dfrac{d}{dx}f\big(g(x)\big) = f'\big(g(x)\big)\,g'(x),$} or \adjustbox{max width=\linewidth}{$\dfrac{dy}{dx} = \dfrac{dy}{du}\,\dfrac{du}{dx}$} & \hyperref[m05]{5} \\
 Inverse function & \adjustbox{max width=\linewidth}{$(f^{-1})'(x) = \dfrac{1}{f'\big(f^{-1}(x)\big)},$} where \adjustbox{max width=\linewidth}{$f'\big(f^{-1}(x)\big) \ne 0$} & \hyperref[m06]{6} \\
-Implicit & for a curve \adjustbox{max width=\linewidth}{$F(x, y) = 0\mathclose{\text{:}}$} \adjustbox{max width=\linewidth}{$\dfrac{dy}{dx} = -\dfrac{F_x}{F_y},$} where \adjustbox{max width=\linewidth}{$F_y \ne 0$} & \hyperref[m06]{6}, \hyperref[m17]{17} \\
+Implicit & for a curve \adjustbox{max width=\linewidth}{$F(x,\allowbreak y) = 0\mathclose{\text{:}}$} \adjustbox{max width=\linewidth}{$\dfrac{dy}{dx} = -\dfrac{F_x}{F_y},$} where \adjustbox{max width=\linewidth}{$F_y \ne 0$} & \hyperref[m06]{6}, \hyperref[m17]{17} \\
 Logarithmic & \adjustbox{max width=\linewidth}{$f'(x) = f(x)\,\dfrac{d}{dx}\ln\abs{f(x)},$} where \adjustbox{max width=\linewidth}{$f(x) \ne 0$} & \hyperref[m06]{6} \\
 \bottomrule
 \end{xltabular}
@@ -204,7 +204,7 @@ The inverse-function rule applies at $x$ in the range of $f\mathclose{\text{,}}$
 \textbf{$f(x)$} & \textbf{$f'(x)$} & \textbf{Holds for} & \textbf{Module} \\
 \midrule
 \endhead
-$x^n$ & $nx^{n-1}$ & \adjustbox{max width=\linewidth}{$n$} real and \adjustbox{max width=\linewidth}{$x > 0;$} every \adjustbox{max width=\linewidth}{$x \ne 0$} if \adjustbox{max width=\linewidth}{$n$} is an integer; every \adjustbox{max width=\linewidth}{$x$} if \adjustbox{max width=\linewidth}{$n = 1, 2, 3, \ldots$} & \hyperref[m04]{4}, \hyperref[m05]{5}, \hyperref[m06]{6} \\
+$x^n$ & $nx^{n-1}$ & \adjustbox{max width=\linewidth}{$n$} real and \adjustbox{max width=\linewidth}{$x > 0;$} every \adjustbox{max width=\linewidth}{$x \ne 0$} if \adjustbox{max width=\linewidth}{$n$} is an integer; every \adjustbox{max width=\linewidth}{$x$} if \adjustbox{max width=\linewidth}{$n = 1,\allowbreak 2,\allowbreak 3,\allowbreak \ldots$} & \hyperref[m04]{4}, \hyperref[m05]{5}, \hyperref[m06]{6} \\
 $e^x$ & $e^x$ & every \adjustbox{max width=\linewidth}{$x$} & \hyperref[m06]{6} \\
 $e^{kx}$ & $ke^{kx}$ & \adjustbox{max width=\linewidth}{$k$} constant & \hyperref[m06]{6} \\
 $a^x$ & $a^x\ln a$ & \adjustbox{max width=\linewidth}{$a > 0$} & \hyperref[m06]{6} \\
@@ -239,27 +239,24 @@ These need $x$ in radians: in degrees, $\dfrac{d}{dx}\sin x^\circ = \dfrac{\pi}{
 
 \textbf{Inverse trigonometric functions} (\hyperref[m06]{Module 6}):
 
-\begin{center}
-\begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{llll}
+\begin{xltabular}{\linewidth}{@{}lll>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.00\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{$f(x)$} & \textbf{$f'(x)$} & \textbf{Holds for} & \textbf{Values in} \\
 \midrule
-$\arcsin x$ & $\dfrac{1}{\sqrt{1 - x^2}}$ & $-1 < x < 1$ & $[-\pi/2, \pi/2]$ \\
-$\arccos x$ & $-\dfrac{1}{\sqrt{1 - x^2}}$ & $-1 < x < 1$ & $[0, \pi]$ \\
-$\arctan x$ & $\dfrac{1}{1 + x^2}$ & every $x$ & $(-\pi/2, \pi/2)$ \\
-$\arcsec x$ & $\dfrac{1}{\abs{x}\sqrt{x^2 - 1}}$ & $\abs{x} > 1$ & $[0, \pi/2) \cup (\pi/2, \pi]$ \\
+\endhead
+$\arcsin x$ & $\dfrac{1}{\sqrt{1 - x^2}}$ & $-1 < x < 1$ & \adjustbox{max width=\linewidth}{$[-\pi/2,\allowbreak \pi/2]$} \\
+$\arccos x$ & $-\dfrac{1}{\sqrt{1 - x^2}}$ & $-1 < x < 1$ & \adjustbox{max width=\linewidth}{$[0,\allowbreak \pi]$} \\
+$\arctan x$ & $\dfrac{1}{1 + x^2}$ & every $x$ & \adjustbox{max width=\linewidth}{$(-\pi/2,\allowbreak \pi/2)$} \\
+$\arcsec x$ & $\dfrac{1}{\abs{x}\sqrt{x^2 - 1}}$ & $\abs{x} > 1$ & \adjustbox{max width=\linewidth}{$[0,\allowbreak \pi/2) \cup (\pi/2,\allowbreak \pi]$} \\
 \bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{center}
+\end{xltabular}
 
 The series takes $\arcsec x = \arccos(1/x)$ for $\abs{x}\ge 1\mathclose{\text{.}}$ The derivative holds away from the endpoints. Some other branch choices reverse its sign for $x < -1\mathclose{\text{.}}$
 
 \textbf{Hyperbolic functions} (\hyperref[m06]{Module 6}):
 
 \[
-\sinh x = \frac{e^x - e^{-x}}{2}, \qquad \cosh x = \frac{e^x + e^{-x}}{2}, \qquad \cosh^2 x - \sinh^2 x = 1,
+\fitmath{\sinh x = \frac{e^x - e^{-x}}{2}, \qquad \cosh x = \frac{e^x + e^{-x}}{2}, \qquad \cosh^2 x - \sinh^2 x = 1,}
 \]
 
 with $\tanh x = \dfrac{\sinh x}{\cosh x}$ and $\sech x = \dfrac{1}{\cosh x}\mathclose{\text{;}}$ for $x \ne 0\mathclose{\text{,}}$ also $\coth x = \dfrac{\cosh x}{\sinh x}$ and $\csch x = \dfrac{1}{\sinh x}\mathclose{\text{.}}$
@@ -298,35 +295,35 @@ Sum & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b \big(f(x) + g(x)\b
 Constant multiple & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b k\,f(x)\,dx = k\int_a^b f(x)\,dx$} &  \\
 Reversed limits & \adjustbox{max width=\linewidth}{$\displaystyle\int_b^a f(x)\,dx = -\int_a^b f(x)\,dx,$} \adjustbox{max width=\linewidth}{$\ \displaystyle\int_a^a f(x)\,dx = 0$} &  \\
 Adjacent intervals & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx$} & \adjustbox{max width=\linewidth}{$a,$} \adjustbox{max width=\linewidth}{$b,$} \adjustbox{max width=\linewidth}{$c$} in any order \\
-Comparison & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx$} & \adjustbox{max width=\linewidth}{$f(x) \le g(x)$} on \adjustbox{max width=\linewidth}{$[a, b],$} and \adjustbox{max width=\linewidth}{$a \le b$} \\
-Bounds & \adjustbox{max width=\linewidth}{$m(b - a) \le \displaystyle\int_a^b f(x)\,dx \le M(b - a)$} & \adjustbox{max width=\linewidth}{$m \le f(x) \le M$} on \adjustbox{max width=\linewidth}{$[a, b],$} and \adjustbox{max width=\linewidth}{$a \le b$} \\
+Comparison & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx$} & \adjustbox{max width=\linewidth}{$f(x) \le g(x)$} on \adjustbox{max width=\linewidth}{$[a,\allowbreak b],$} and \adjustbox{max width=\linewidth}{$a \le b$} \\
+Bounds & \adjustbox{max width=\linewidth}{$m(b - a) \le \displaystyle\int_a^b f(x)\,dx \le M(b - a)$} & \adjustbox{max width=\linewidth}{$m \le f(x) \le M$} on \adjustbox{max width=\linewidth}{$[a,\allowbreak b],$} and \adjustbox{max width=\linewidth}{$a \le b$} \\
 Absolute value & \adjustbox{max width=\linewidth}{$\abs{\displaystyle\int_a^b f(x)\,dx} \le \displaystyle\int_a^b \abs{f(x)}\,dx$} & \adjustbox{max width=\linewidth}{$a \le b$} \\
 Even function & \adjustbox{max width=\linewidth}{$\displaystyle\int_{-a}^{a} f(x)\,dx = 2\int_0^a f(x)\,dx$} & \adjustbox{max width=\linewidth}{$f(-x) = f(x)$} \\
 Odd function & \adjustbox{max width=\linewidth}{$\displaystyle\int_{-a}^{a} f(x)\,dx = 0$} & \adjustbox{max width=\linewidth}{$f(-x) = -f(x)$} \\
-Mean value theorem & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx = f(c)\,(b - a)$} for some \adjustbox{max width=\linewidth}{$c$} in \adjustbox{max width=\linewidth}{$[a, b]$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a, b]$} \\
+Mean value theorem & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx = f(c)\,(b - a)$} for some \adjustbox{max width=\linewidth}{$c$} in \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} \\
 \bottomrule
 \end{xltabular}
 
-\textbf{Sums} (Module 9), for $n = 1, 2, 3, \ldots\mathclose{\text{:}}$
+\textbf{Sums} (Module 9), for $n = 1,\allowbreak 2,\allowbreak 3,\allowbreak \ldots\mathclose{\text{:}}$
 
 \[
-\sum_{i=1}^{n} i = \frac{n(n+1)}{2}, \qquad \sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}, \qquad \sum_{i=1}^{n} i^3 = \Big(\frac{n(n+1)}{2}\Big)^2.
+\fitmath{\sum_{i=1}^{n} i = \frac{n(n+1)}{2}, \qquad \sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}, \qquad \sum_{i=1}^{n} i^3 = \Big(\frac{n(n+1)}{2}\Big)^2.}
 \]
 
 \subsection*{The Fundamental Theorem of Calculus}\label{formulas:fundamental-theorem}
 
 \hyperref[m10]{Module 10} proves both parts.
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.63\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.14\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.23\hsize\linewidth=\hsize}X@{}}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.63\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.13\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.25\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{Statement} & \textbf{Formula} & \textbf{Holds for} \\
 \midrule
 \endhead
-Part 1 & \adjustbox{max width=\linewidth}{$\dfrac{d}{dx}\displaystyle\int_a^x f(t)\,dt = f(x)$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a, b],$} \adjustbox{max width=\linewidth}{$x$} in \adjustbox{max width=\linewidth}{$(a, b)$} \\
+Part 1 & \adjustbox{max width=\linewidth}{$\dfrac{d}{dx}\displaystyle\int_a^x f(t)\,dt = f(x)$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a,\allowbreak b],$} \adjustbox{max width=\linewidth}{$x$} in \adjustbox{max width=\linewidth}{$(a,\allowbreak b)$} \\
 Part 1 with the chain rule & \adjustbox{max width=\linewidth}{$\dfrac{d}{dx}\displaystyle\int_a^{u(x)} f(t)\,dt = f\big(u(x)\big)\,u'(x)$} & \adjustbox{max width=\linewidth}{$f$} continuous on an interval containing \adjustbox{max width=\linewidth}{$a$} and the values of the differentiable function \adjustbox{max width=\linewidth}{$u\mathclose{\text{,}}$} with \adjustbox{max width=\linewidth}{$u(x)$} in its interior \\
 Variable lower limit & \adjustbox{max width=\linewidth}{$\dfrac{d}{dx}\displaystyle\int_x^b f(t)\,dt = -f(x)$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a,b]\mathclose{\text{,}}$} \adjustbox{max width=\linewidth}{$x$} in \adjustbox{max width=\linewidth}{$(a,b)$} \\
-Part 2 & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx = F(b) - F(a) = \big[F(x)\big]_a^b$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a, b]$} and \adjustbox{max width=\linewidth}{$F' = f$} there \\
-Net change & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b F'(x)\,dx = F(b) - F(a)$} & \adjustbox{max width=\linewidth}{$F'$} continuous on \adjustbox{max width=\linewidth}{$[a, b]$} \\
+Part 2 & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b f(x)\,dx = F(b) - F(a) = \big[F(x)\big]_a^b$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} and \adjustbox{max width=\linewidth}{$F' = f$} there \\
+Net change & \adjustbox{max width=\linewidth}{$\displaystyle\int_a^b F'(x)\,dx = F(b) - F(a)$} & \adjustbox{max width=\linewidth}{$F'$} continuous on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} \\
 Indefinite integral & \adjustbox{max width=\linewidth}{$\displaystyle\int f(x)\,dx = F(x) + C$} & means \adjustbox{max width=\linewidth}{$F'(x) = f(x)$} on an interval \\
 \bottomrule
 \end{xltabular}
@@ -406,27 +403,27 @@ $\sqrt{x^2 - a^2}$ & \adjustbox{max width=\linewidth}{$x = a\sec\theta,$} \adjus
 \hyperref[m11]{Module 11} teaches these rules. For a continuous $f$ on $[a,b]$ with $a<b\mathclose{\text{,}}$ divide $[a,b]$ into $n\ge 1$ equal subintervals of width $\Delta x = (b - a)/n\mathclose{\text{,}}$ with endpoints $x_i = a + i\,\Delta x$ and midpoints $\bar{x}_i = \tfrac12(x_{i-1} + x_i)\mathclose{\text{.}}$
 
 \[
-M_n = \Delta x\,\big[f(\bar{x}_1) + f(\bar{x}_2) + \cdots + f(\bar{x}_n)\big]
+\fitmath{M_n = \Delta x\,\big[f(\bar{x}_1) + f(\bar{x}_2) + \cdots + f(\bar{x}_n)\big]}
 \]
 
 \[
-T_n = \frac{\Delta x}{2}\big[f(x_0) + 2f(x_1) + 2f(x_2) + \cdots + 2f(x_{n-1}) + f(x_n)\big]
+\fitmath{T_n = \frac{\Delta x}{2}\big[f(x_0) + 2f(x_1) + 2f(x_2) + \cdots + 2f(x_{n-1}) + f(x_n)\big]}
 \]
 
 \[
-S_n = \frac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\big], \quad n \text{ even}
+\fitmath{S_n = \frac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\big], \quad n \text{ even}}
 \]
 
 The error $E$ is the integral minus the approximation. For the bounds, assume the indicated derivative is continuous on $[a,b]\mathclose{\text{.}}$
 
-\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.40\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.60\hsize\linewidth=\hsize}X@{}}
+\begin{xltabular}{\linewidth}{@{}l>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.41\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.59\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{Rule} & \textbf{Error bound} & \textbf{Exact for} \\
 \midrule
 \endhead
-Midpoint $M_n$ & \adjustbox{max width=\linewidth}{$\abs{E_M} \le \dfrac{K(b - a)^3}{24n^2},$} where \adjustbox{max width=\linewidth}{$\abs{f''(x)} \le K$} on \adjustbox{max width=\linewidth}{$[a, b]$} & polynomials of degree \adjustbox{max width=\linewidth}{$\le 1$} \\
-Trapezoidal $T_n$ & \adjustbox{max width=\linewidth}{$\abs{E_T} \le \dfrac{K(b - a)^3}{12n^2},$} where \adjustbox{max width=\linewidth}{$\abs{f''(x)} \le K$} on \adjustbox{max width=\linewidth}{$[a, b]$} & polynomials of degree \adjustbox{max width=\linewidth}{$\le 1$} \\
-Simpson $S_n$ & \adjustbox{max width=\linewidth}{$\abs{E_S} \le \dfrac{K(b - a)^5}{180n^4},$} where \adjustbox{max width=\linewidth}{$\abs{f^{(4)}(x)} \le K$} on \adjustbox{max width=\linewidth}{$[a, b]$} & polynomials of degree \adjustbox{max width=\linewidth}{$\le 3$} \\
+Midpoint $M_n$ & \adjustbox{max width=\linewidth}{$\abs{E_M} \le \dfrac{K(b - a)^3}{24n^2},$} where \adjustbox{max width=\linewidth}{$\abs{f''(x)} \le K$} on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} & polynomials of degree \adjustbox{max width=\linewidth}{$\le 1$} \\
+Trapezoidal $T_n$ & \adjustbox{max width=\linewidth}{$\abs{E_T} \le \dfrac{K(b - a)^3}{12n^2},$} where \adjustbox{max width=\linewidth}{$\abs{f''(x)} \le K$} on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} & polynomials of degree \adjustbox{max width=\linewidth}{$\le 1$} \\
+Simpson $S_n$ & \adjustbox{max width=\linewidth}{$\abs{E_S} \le \dfrac{K(b - a)^5}{180n^4},$} where \adjustbox{max width=\linewidth}{$\abs{f^{(4)}(x)} \le K$} on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} & polynomials of degree \adjustbox{max width=\linewidth}{$\le 3$} \\
 \bottomrule
 \end{xltabular}
 
@@ -437,7 +434,7 @@ The bounds cannot be improved: for $f(x) = x^2$ the midpoint and trapezoidal err
 \hyperref[m12]{Module 12} teaches these. An improper integral \textbf{converges} when the limit that defines it exists and is finite:
 
 \[
-\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx, \qquad \int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx \ \text{ if } f \text{ is unbounded near } b,
+\fitmath{\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx, \qquad \int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx \ \text{ if } f \text{ is unbounded near } b,}
 \]
 
 provided each truncated integral is proper. Use the corresponding one-sided limit for a singularity at the left end. Split at any interior singularity and require convergence on both sides. Also, $\int_{-\infty}^{\infty} f(x)\,dx = \int_{-\infty}^{c} f(x)\,dx + \int_{c}^{\infty} f(x)\,dx$ when both integrals on the right converge. (Both are needed: $\int_{-t}^{t} x\,dx = 0$ for every $t\mathclose{\text{,}}$ yet $\int_{-\infty}^{\infty} x\,dx$ diverges.)
@@ -461,19 +458,19 @@ provided each truncated integral is proper. Use the corresponding one-sided limi
 
 \hyperref[m12]{Module 12} teaches these, except the average value (\hyperref[m09]{Module 9}) and the arc length of a parametric curve (\hyperref[m16]{Module 16}). For the area and volume rules use continuous boundary functions or slice areas on the stated intervals.
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.56\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.88\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.56\hsize\linewidth=\hsize}X@{}}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.56\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.88\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.57\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{Quantity} & \textbf{Formula} & \textbf{Use it when} \\
 \midrule
 \endhead
-Area between curves & \adjustbox{max width=\linewidth}{$A = \displaystyle\int_a^b \big(f(x) - g(x)\big)\,dx$} & \adjustbox{max width=\linewidth}{$f(x) \ge g(x)$} on \adjustbox{max width=\linewidth}{$[a, b]\mathclose{\text{:}}$} vertical strips, top minus bottom. If the curves cross, integrate \adjustbox{max width=\linewidth}{$\abs{f(x) - g(x)},$} or split where the order of the curves changes \\
+Area between curves & \adjustbox{max width=\linewidth}{$A = \displaystyle\int_a^b \big(f(x) - g(x)\big)\,dx$} & \adjustbox{max width=\linewidth}{$f(x) \ge g(x)$} on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]\mathclose{\text{:}}$} vertical strips, top minus bottom. If the curves cross, integrate \adjustbox{max width=\linewidth}{$\abs{f(x) - g(x)},$} or split where the order of the curves changes \\
 Area, horizontal strips & \adjustbox{max width=\linewidth}{$A = \displaystyle\int_c^d \big(x_R(y) - x_L(y)\big)\,dy$} & \adjustbox{max width=\linewidth}{$x_R(y)\ge x_L(y)$} on \adjustbox{max width=\linewidth}{$[c,d]\mathclose{\text{.}}$} Subtract the left boundary from the right \\
 Volume by slicing & \adjustbox{max width=\linewidth}{$V = \displaystyle\int_a^b A(x)\,dx$} & the slice perpendicular to the \mbox{\adjustbox{max width=\linewidth}{$x$}-axis} at \adjustbox{max width=\linewidth}{$x$} has a known area \adjustbox{max width=\linewidth}{$A(x)$} \\
 Discs & \adjustbox{max width=\linewidth}{$V = \pi\displaystyle\int_a^b f(x)^2\,dx$} & the region under \adjustbox{max width=\linewidth}{$y = f(x) \ge 0$} turns about the \mbox{\adjustbox{max width=\linewidth}{$x$}-axis}: each slice is a disc of radius \adjustbox{max width=\linewidth}{$f(x)$} \\
 Washers & \adjustbox{max width=\linewidth}{$V = \pi\displaystyle\int_a^b \big(R(x)^2 - r(x)^2\big)\,dx$} & each slice is a ring with outer radius \adjustbox{max width=\linewidth}{$R(x)$} and inner radius \adjustbox{max width=\linewidth}{$r(x),$} \adjustbox{max width=\linewidth}{$0 \le r(x) \le R(x)$} \\
 Shells & \adjustbox{max width=\linewidth}{$V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx$} & the region under \adjustbox{max width=\linewidth}{$y = f(x) \ge 0,$} \adjustbox{max width=\linewidth}{$0 \le a \le x \le b,$} turns about the \mbox{\adjustbox{max width=\linewidth}{$y$}-axis}; in general \adjustbox{max width=\linewidth}{$2\pi\int(\text{radius})(\text{height})$} \\
-Arc length & \adjustbox{max width=\linewidth}{$L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx$} & a curve \adjustbox{max width=\linewidth}{$y = f(x)$} with \adjustbox{max width=\linewidth}{$f'$} continuous on \adjustbox{max width=\linewidth}{$[a, b]$} \\
-Arc length, parametric & \adjustbox{max width=\linewidth}{$L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt$} & a curve \adjustbox{max width=\linewidth}{$\big(x(t), y(t)\big)$} traced once for \adjustbox{max width=\linewidth}{$\alpha \le t \le \beta,$} with \adjustbox{max width=\linewidth}{$x',$} \adjustbox{max width=\linewidth}{$y'$} continuous \\
+Arc length & \adjustbox{max width=\linewidth}{$L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx$} & a curve \adjustbox{max width=\linewidth}{$y = f(x)$} with \adjustbox{max width=\linewidth}{$f'$} continuous on \adjustbox{max width=\linewidth}{$[a,\allowbreak b]$} \\
+Arc length, parametric & \adjustbox{max width=\linewidth}{$L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt$} & a curve \adjustbox{max width=\linewidth}{$\big(x(t),\allowbreak y(t)\big)$} traced once for \adjustbox{max width=\linewidth}{$\alpha \le t \le \beta,$} with \adjustbox{max width=\linewidth}{$x',$} \adjustbox{max width=\linewidth}{$y'$} continuous \\
 Average value & \adjustbox{max width=\linewidth}{$f_{\text{avg}} = \dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx$} & \adjustbox{max width=\linewidth}{$f$} integrable on \adjustbox{max width=\linewidth}{$[a,b]\mathclose{\text{,}}$} with \adjustbox{max width=\linewidth}{$a<b$} \\
 Work & \adjustbox{max width=\linewidth}{$W = \displaystyle\int_a^b F(x)\,dx$} & \adjustbox{max width=\linewidth}{$F(x)$} is the signed force component along the line. The force required to stretch an ideal spring slowly is \adjustbox{max width=\linewidth}{$kx\mathclose{\text{,}}$} opposite the spring’s own force. For pumping, integrate each layer’s weight times its lift distance \\
 Centre of mass of a rod & \adjustbox{max width=\linewidth}{$\bar{x} = \dfrac{\int_a^b x\,\rho(x)\,dx}{\int_a^b \rho(x)\,dx}$} & a rod on \adjustbox{max width=\linewidth}{$[a,b]$} with integrable nonnegative density \adjustbox{max width=\linewidth}{$\rho(x)$} and positive total mass \\
@@ -519,7 +516,7 @@ complex roots \adjustbox{max width=\linewidth}{$\alpha \pm i\beta$} & \adjustbox
 \textbf{Euler’s method} for $y'=F(t,y)$ with $y(t_0)=y_0$ and step $h>0\mathclose{\text{:}}$
 
 \[
-t_{n+1}=t_n+h,\qquad y_{n+1}=y_n+h\,F(t_n,y_n).
+\fitmath{t_{n+1}=t_n+h,\qquad y_{n+1}=y_n+h\,F(t_n,y_n).}
 \]
 
 If the exact solution has bounded second derivative and $F$ is Lipschitz in $y$ (for instance, $F_y$ is bounded), the error at a fixed grid time is $O(h)\mathclose{\text{.}}$ For $y'=y$ with $y(0)=1$ the method gives $(1+h)^{1/h}$ at $t=1$ (when $1/h$ is a whole number), and the error $e - (1 + h)^{1/h}$ is about $\tfrac{e}{2}\,h$ for small $h\mathclose{\text{.}}$
@@ -553,7 +550,7 @@ Telescoping: \adjustbox{max width=\linewidth}{$\displaystyle\sum_{n=1}^{\infty} 
 \midrule
 \endhead
 Divergence & \adjustbox{max width=\linewidth}{$\lim\limits_{n\to\infty} a_n \ne 0,$} or the limit does not exist & \adjustbox{max width=\linewidth}{$\sum a_n$} diverges. If \adjustbox{max width=\linewidth}{$a_n \to 0,$} the test says nothing \\
-Integral & \adjustbox{max width=\linewidth}{$a_n = f(n),$} with \adjustbox{max width=\linewidth}{$f$} continuous, positive and decreasing on \adjustbox{max width=\linewidth}{$[1, \infty)$} & \adjustbox{max width=\linewidth}{$\sum a_n$} and \adjustbox{max width=\linewidth}{$\int_1^\infty f(x)\,dx$} both converge or both diverge; the remainder \adjustbox{max width=\linewidth}{$R_N = \sum_{n=N+1}^{\infty} a_n$} for a convergent series and \adjustbox{max width=\linewidth}{$N$} in the decreasing tail satisfies \adjustbox{max width=\linewidth}{$\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^\infty f(x)\,dx$} \\
+Integral & \adjustbox{max width=\linewidth}{$a_n = f(n),$} with \adjustbox{max width=\linewidth}{$f$} continuous, positive and decreasing on \adjustbox{max width=\linewidth}{$[1,\allowbreak \infty)$} & \adjustbox{max width=\linewidth}{$\sum a_n$} and \adjustbox{max width=\linewidth}{$\int_1^\infty f(x)\,dx$} both converge or both diverge; the remainder \adjustbox{max width=\linewidth}{$R_N = \sum_{n=N+1}^{\infty} a_n$} for a convergent series and \adjustbox{max width=\linewidth}{$N$} in the decreasing tail satisfies \adjustbox{max width=\linewidth}{$\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^\infty f(x)\,dx$} \\
 Comparison & \adjustbox{max width=\linewidth}{$0 \le a_n \le b_n$} & if \adjustbox{max width=\linewidth}{$\sum b_n$} converges, so does \adjustbox{max width=\linewidth}{$\sum a_n;$} if \adjustbox{max width=\linewidth}{$\sum a_n$} diverges, so does \adjustbox{max width=\linewidth}{$\sum b_n$} \\
 Limit comparison & \adjustbox{max width=\linewidth}{$a_n > 0,$} \adjustbox{max width=\linewidth}{$b_n > 0$} and \adjustbox{max width=\linewidth}{$\lim\limits_{n\to\infty} \dfrac{a_n}{b_n} = L$} with \adjustbox{max width=\linewidth}{$0 < L < \infty$} & \adjustbox{max width=\linewidth}{$\sum a_n$} and \adjustbox{max width=\linewidth}{$\sum b_n$} both converge or both diverge \\
 Alternating series & \adjustbox{max width=\linewidth}{$a_n = (-1)^{n-1}b_n$} with \adjustbox{max width=\linewidth}{$b_n > 0,$} \adjustbox{max width=\linewidth}{$b_{n+1} \le b_n$} and \adjustbox{max width=\linewidth}{$b_n \to 0$} & \adjustbox{max width=\linewidth}{$\sum a_n$} converges, and its sum \adjustbox{max width=\linewidth}{$S$} satisfies \adjustbox{max width=\linewidth}{$\abs{S - S_N} \le b_{N+1}$} \\
@@ -568,7 +565,7 @@ Root & \adjustbox{max width=\linewidth}{$\rho = \lim\limits_{n\to\infty} \abs{a_
 If $f$ has $n + 1$ derivatives on an open interval containing $a$ and $x$ (\hyperref[m15]{Module 15}), then
 
 \[
-f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}
+\fitmath{f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}}
 \]
 
 for some $c$ between $a$ and $x$ (the Lagrange form of the remainder). The sum is the Taylor polynomial $T_n(x)$ of degree at most $n$ about $a\mathclose{\text{.}}$ With $a=0$ it is a Maclaurin polynomial.
@@ -576,7 +573,7 @@ for some $c$ between $a$ and $x$ (the Lagrange form of the remainder). The sum i
 \textbf{Taylor’s inequality.} If $\abs{f^{(n+1)}(t)} \le M$ for every $t$ between $a$ and $x\mathclose{\text{,}}$ then
 
 \[
-\abs{R_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.
+\fitmath{\abs{R_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.}
 \]
 
 \textbf{Taylor series.} If $f$ has derivatives of every order near $a\mathclose{\text{,}}$ the series $\sum_{k=0}^{\infty} c_k(x - a)^k$ with $c_k = f^{(k)}(a)/k!$ equals $f(x)$ exactly when $R_n(x) \to 0$ as $n \to \infty\mathclose{\text{.}}$
@@ -600,7 +597,7 @@ $(1 + x)^k$ & \adjustbox{max width=\linewidth}{$\displaystyle\sum_{n=0}^{\infty}
 \bottomrule
 \end{xltabular}
 
-In the binomial series $\dbinom{k}{n} = \dfrac{k(k-1)\cdots(k-n+1)}{n!}$ and $\dbinom{k}{0} = 1\mathclose{\text{.}}$ When $k$ is a whole number the series stops at $n = k$ and holds for every $x$ (the binomial theorem). At the ends $x = \pm 1$ it depends on $k\mathclose{\text{:}}$ for $k > 0$ the series converges on $[-1, 1]\mathclose{\text{,}}$ for $-1 < k < 0$ on $(-1, 1]\mathclose{\text{,}}$ and for $k \le -1$ only on $(-1, 1)\mathclose{\text{.}}$
+In the binomial series $\dbinom{k}{n} = \dfrac{k(k-1)\cdots(k-n+1)}{n!}$ and $\dbinom{k}{0} = 1\mathclose{\text{.}}$ When $k$ is a whole number the series stops at $n = k$ and holds for every $x$ (the binomial theorem). At the ends $x = \pm 1$ it depends on $k\mathclose{\text{:}}$ for $k > 0$ the series converges on $[-1,\allowbreak 1]\mathclose{\text{,}}$ for $-1 < k < 0$ on $(-1,\allowbreak 1]\mathclose{\text{,}}$ and for $k \le -1$ only on $(-1,\allowbreak 1)\mathclose{\text{.}}$
 
 At $x = 1$ the series give $\ln 2 = 1 - \tfrac12 + \tfrac13 - \cdots$ and $\tfrac{\pi}{4} = 1 - \tfrac13 + \tfrac15 - \cdots\mathclose{\text{.}}$ \textbf{Euler’s formula} (Module 15): $e^{i\theta} = \cos\theta + i\sin\theta$ for every real $\theta\mathclose{\text{;}}$ in particular $e^{i\pi} = -1\mathclose{\text{.}}$
 
@@ -608,9 +605,9 @@ At $x = 1$ the series give $\ln 2 = 1 - \tfrac12 + \tfrac13 - \cdots$ and $\tfra
 
 \subsection*{Vectors, lines and planes}\label{formulas:vectors}
 
-\hyperref[m16]{Module 16} teaches these. Here $\vb{a} = \langle a_1, a_2, a_3\rangle\mathclose{\text{,}}$ $\vb{b} = \langle b_1, b_2, b_3\rangle\mathclose{\text{,}}$ $\vb{c} = \langle c_1, c_2, c_3\rangle\mathclose{\text{,}}$ and for nonzero $\vb{a}$ and $\vb{b}\mathclose{\text{,}}$ $\theta$ is the angle between them, $0\le\theta\le\pi\mathclose{\text{.}}$
+\hyperref[m16]{Module 16} teaches these. Here $\vb{a} = \langle a_1,\allowbreak a_2,\allowbreak a_3\rangle\mathclose{\text{,}}$ $\vb{b} = \langle b_1,\allowbreak b_2,\allowbreak b_3\rangle\mathclose{\text{,}}$ $\vb{c} = \langle c_1,\allowbreak c_2,\allowbreak c_3\rangle\mathclose{\text{,}}$ and for nonzero $\vb{a}$ and $\vb{b}\mathclose{\text{,}}$ $\theta$ is the angle between them, $0\le\theta\le\pi\mathclose{\text{.}}$
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.47\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.20\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.33\hsize\linewidth=\hsize}X@{}}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.47\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.19\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.34\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{Quantity} & \textbf{Formula} & \textbf{Notes} \\
 \midrule
@@ -621,9 +618,9 @@ Projection & \adjustbox{max width=\linewidth}{$\operatorname{proj}_{\vb{a}}\vb{b
 Cross product & \adjustbox{max width=\linewidth}{$\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1\rangle$} & perpendicular to \adjustbox{max width=\linewidth}{$\vb{a}$} and \adjustbox{max width=\linewidth}{$\vb{b}$} (right-hand rule: \adjustbox{max width=\linewidth}{$\vb{i}\times\vb{j} = \vb{k}\mathclose{\text{);}}$} \adjustbox{max width=\linewidth}{$\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}$} \\
 Length of \adjustbox{max width=\linewidth}{$\vb{a}\times\vb{b}$} & \adjustbox{max width=\linewidth}{$\norm{\vb{a}\times\vb{b}} = \norm{\vb{a}}\norm{\vb{b}}\sin\theta$} & the area of the parallelogram with sides \adjustbox{max width=\linewidth}{$\vb{a}$} and \adjustbox{max width=\linewidth}{$\vb{b}$} \\
 Triple product & \adjustbox{max width=\linewidth}{$\vb{a}\cdot(\vb{b}\times\vb{c}) = \det\begin{pmatrix} a_1 & a_2 & a_3\\ b_1 & b_2 & b_3\\ c_1 & c_2 & c_3\end{pmatrix}$} & its absolute value is the volume of the box (parallelepiped) on \adjustbox{max width=\linewidth}{$\vb{a},$} \adjustbox{max width=\linewidth}{$\vb{b},$} \adjustbox{max width=\linewidth}{$\vb{c}$} \\
-Line & \adjustbox{max width=\linewidth}{$\vb{r}(t) = \vb{r}_0 + t\,\vb{v},$} that is \adjustbox{max width=\linewidth}{$x = x_0 + v_1t,$} \adjustbox{max width=\linewidth}{$y = y_0 + v_2t,$} \adjustbox{max width=\linewidth}{$z = z_0 + v_3t$} & through \adjustbox{max width=\linewidth}{$(x_0, y_0, z_0)$} with direction \adjustbox{max width=\linewidth}{$\vb{v} = \langle v_1, v_2, v_3\rangle \ne \vb{0}$} \\
-Plane & \adjustbox{max width=\linewidth}{$a(x - x_0) + b(y - y_0) + c(z - z_0) = 0$} & through \adjustbox{max width=\linewidth}{$(x_0, y_0, z_0)$} with normal \adjustbox{max width=\linewidth}{$\vb{n} = \langle a, b, c\rangle \ne \vb{0}$} \\
-Distance from a point to a plane & \adjustbox{max width=\linewidth}{$D = \dfrac{\abs{ax_1 + by_1 + cz_1 + d}}{\sqrt{a^2 + b^2 + c^2}}$} & the point \adjustbox{max width=\linewidth}{$(x_1, y_1, z_1),$} the plane \adjustbox{max width=\linewidth}{$ax+by+cz+d=0$} with nonzero normal \adjustbox{max width=\linewidth}{$\langle a,b,c\rangle$} \\
+Line & \adjustbox{max width=\linewidth}{$\vb{r}(t) = \vb{r}_0 + t\,\vb{v},$} that is \adjustbox{max width=\linewidth}{$x = x_0 + v_1t,$} \adjustbox{max width=\linewidth}{$y = y_0 + v_2t,$} \adjustbox{max width=\linewidth}{$z = z_0 + v_3t$} & through \adjustbox{max width=\linewidth}{$(x_0,\allowbreak y_0,\allowbreak z_0)$} with direction \adjustbox{max width=\linewidth}{$\vb{v} = \langle v_1,\allowbreak v_2,\allowbreak v_3\rangle \ne \vb{0}$} \\
+Plane & \adjustbox{max width=\linewidth}{$a(x - x_0) + b(y - y_0) + c(z - z_0) = 0$} & through \adjustbox{max width=\linewidth}{$(x_0,\allowbreak y_0,\allowbreak z_0)$} with normal \adjustbox{max width=\linewidth}{$\vb{n} = \langle a,\allowbreak b,\allowbreak c\rangle \ne \vb{0}$} \\
+Distance from a point to a plane & \adjustbox{max width=\linewidth}{$D = \dfrac{\abs{ax_1 + by_1 + cz_1 + d}}{\sqrt{a^2 + b^2 + c^2}}$} & the point \adjustbox{max width=\linewidth}{$(x_1,\allowbreak y_1,\allowbreak z_1),$} the plane \adjustbox{max width=\linewidth}{$ax+by+cz+d=0$} with nonzero normal \adjustbox{max width=\linewidth}{$\langle a,b,c\rangle$} \\
 \bottomrule
 \end{xltabular}
 
@@ -631,7 +628,7 @@ Distance from a point to a plane & \adjustbox{max width=\linewidth}{$D = \dfrac{
 
 \hyperref[m17]{Module 17} teaches these. Partial derivatives may exist without full differentiability. The chain rule, directional derivative formula and linear approximation below use differentiability.
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.77\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.51\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.72\hsize\linewidth=\hsize}X@{}}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.76\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.51\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.73\hsize\linewidth=\hsize}X@{}}
 \toprule
 \textbf{Idea} & \textbf{Formula} & \textbf{Holds for} \\
 \midrule
@@ -639,32 +636,32 @@ Distance from a point to a plane & \adjustbox{max width=\linewidth}{$D = \dfrac{
 Partial derivatives & \adjustbox{max width=\linewidth}{$f_x = \dfrac{\partial f}{\partial x}\mathclose{\text{:}}$} differentiate in \adjustbox{max width=\linewidth}{$x$} with \adjustbox{max width=\linewidth}{$y$} held fixed; \adjustbox{max width=\linewidth}{$\ f_y = \dfrac{\partial f}{\partial y}$} &  \\
 Second partials & \adjustbox{max width=\linewidth}{$f_{xx} = \dfrac{\partial^2 f}{\partial x^2},$} \adjustbox{max width=\linewidth}{$\ f_{xy} = (f_x)_y = \dfrac{\partial^2 f}{\partial y\,\partial x}$} &  \\
 Clairaut’s theorem & \adjustbox{max width=\linewidth}{$f_{xy} = f_{yx}$} & \adjustbox{max width=\linewidth}{$f_{xy}$} and \adjustbox{max width=\linewidth}{$f_{yx}$} continuous near the point \\
-Gradient & \adjustbox{max width=\linewidth}{$\nabla f = \langle f_x, f_y, f_z\rangle$} &  \\
+Gradient & \adjustbox{max width=\linewidth}{$\nabla f = \langle f_x,\allowbreak f_y,\allowbreak f_z\rangle$} &  \\
 Directional derivative & \adjustbox{max width=\linewidth}{$D_{\vb{u}}f = \nabla f\cdot\vb{u}$} & \adjustbox{max width=\linewidth}{$\vb{u}$} a unit vector \\
 Steepest ascent & the largest \adjustbox{max width=\linewidth}{$D_{\vb{u}}f$} is \adjustbox{max width=\linewidth}{$\norm{\nabla f},$} in the direction of \adjustbox{max width=\linewidth}{$\nabla f;$} \adjustbox{max width=\linewidth}{$\nabla f$} is perpendicular to the level curves (or surfaces) & \adjustbox{max width=\linewidth}{$\nabla f \ne \vb{0}$} \\
-Chain rule & \adjustbox{max width=\linewidth}{$\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$} & \adjustbox{max width=\linewidth}{$z = f(x, y),$} \adjustbox{max width=\linewidth}{$x = x(t),$} \adjustbox{max width=\linewidth}{$y = y(t)$} \\
-Chain rule, two parameters & \adjustbox{max width=\linewidth}{$\dfrac{\partial z}{\partial s} = \dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s},$} and the same for \adjustbox{max width=\linewidth}{$t$} & \adjustbox{max width=\linewidth}{$x = x(s, t),$} \adjustbox{max width=\linewidth}{$y = y(s, t)$} \\
-Tangent plane & \adjustbox{max width=\linewidth}{$z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$} & the graph \adjustbox{max width=\linewidth}{$z = f(x, y)$} at \adjustbox{max width=\linewidth}{$(a, b)$} \\
-Linear approximation & \adjustbox{max width=\linewidth}{$f(x, y) \approx f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$} & \adjustbox{max width=\linewidth}{$(x, y)$} near \adjustbox{max width=\linewidth}{$(a, b)$} \\
+Chain rule & \adjustbox{max width=\linewidth}{$\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$} & \adjustbox{max width=\linewidth}{$z = f(x,\allowbreak y),$} \adjustbox{max width=\linewidth}{$x = x(t),$} \adjustbox{max width=\linewidth}{$y = y(t)$} \\
+Chain rule, two parameters & \adjustbox{max width=\linewidth}{$\dfrac{\partial z}{\partial s} = \dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s},$} and the same for \adjustbox{max width=\linewidth}{$t$} & \adjustbox{max width=\linewidth}{$x = x(s,\allowbreak t),$} \adjustbox{max width=\linewidth}{$y = y(s,\allowbreak t)$} \\
+Tangent plane & \adjustbox{max width=\linewidth}{$z = f(a,\allowbreak b) + f_x(a,\allowbreak b)(x - a) + f_y(a,\allowbreak b)(y - b)$} & the graph \adjustbox{max width=\linewidth}{$z = f(x,\allowbreak y)$} at \adjustbox{max width=\linewidth}{$(a,\allowbreak b)$} \\
+Linear approximation & \adjustbox{max width=\linewidth}{$f(x,\allowbreak y) \approx f(a,\allowbreak b) + f_x(a,\allowbreak b)(x - a) + f_y(a,\allowbreak b)(y - b)$} & \adjustbox{max width=\linewidth}{$(x,\allowbreak y)$} near \adjustbox{max width=\linewidth}{$(a,\allowbreak b)$} \\
 Tangent plane to a level surface & \adjustbox{max width=\linewidth}{$\nabla F(P)\cdot\langle x - x_0,\ y - y_0,\ z - z_0\rangle = 0$} & the level surface \adjustbox{max width=\linewidth}{$F(x,y,z)=k$} through \adjustbox{max width=\linewidth}{$P=(x_0,y_0,z_0)\mathclose{\text{,}}$} with \adjustbox{max width=\linewidth}{$F$} having continuous first partials nearby and \adjustbox{max width=\linewidth}{$\nabla F(P)\ne\vb{0}$} \\
 \bottomrule
 \end{xltabular}
 
-Without continuity Clairaut’s theorem can fail: for $f(x, y) = \dfrac{xy(x^2 - y^2)}{x^2 + y^2}\mathclose{\text{,}}$ with $f(0, 0) = 0\mathclose{\text{,}}$ the mixed partials at the origin are $f_{xy}(0, 0) = -1$ and $f_{yx}(0, 0) = 1\mathclose{\text{.}}$
+Without continuity Clairaut’s theorem can fail: for $f(x,\allowbreak y) = \dfrac{xy(x^2 - y^2)}{x^2 + y^2}\mathclose{\text{,}}$ with $f(0,\allowbreak 0) = 0\mathclose{\text{,}}$ the mixed partials at the origin are $f_{xy}(0,\allowbreak 0) = -1$ and $f_{yx}(0,\allowbreak 0) = 1\mathclose{\text{.}}$
 
 \subsection*{Optimisation}\label{formulas:optimisation}
 
-\hyperref[m18]{Module 18} teaches these. A \textbf{critical point} of $f(x, y)$ is a point where $\nabla f = \vb{0}$ or a partial derivative does not exist; local maxima and minima inside the domain occur only at critical points. At an interior critical point $(a,b)$ with both first partials zero and the second partials continuous nearby, let
+\hyperref[m18]{Module 18} teaches these. A \textbf{critical point} of $f(x,\allowbreak y)$ is a point where $\nabla f = \vb{0}$ or a partial derivative does not exist; local maxima and minima inside the domain occur only at critical points. At an interior critical point $(a,b)$ with both first partials zero and the second partials continuous nearby, let
 
 \[
-H = \begin{pmatrix} f_{xx} & f_{xy}\\ f_{yx} & f_{yy}\end{pmatrix}, \qquad D = \det H = f_{xx}f_{yy} - f_{xy}^2 \quad\text{at } (a, b).
+\fitmath{H = \begin{pmatrix} f_{xx} & f_{xy}\\ f_{yx} & f_{yy}\end{pmatrix}, \qquad D = \det H = f_{xx}f_{yy} - f_{xy}^2 \quad\text{at } (a, b).}
 \]
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lll}
 \toprule
-\textbf{$D$} & \textbf{$f_{xx}(a, b)$} & \textbf{$(a, b)$ is} \\
+\textbf{$D$} & \textbf{$f_{xx}(a,\allowbreak b)$} & \textbf{$(a,\allowbreak b)$ is} \\
 \midrule
 $D > 0$ & $f_{xx} > 0$ & a local minimum \\
 $D > 0$ & $f_{xx} < 0$ & a local maximum \\
@@ -698,24 +695,24 @@ Here $r \ge 0\mathclose{\text{,}}$ $\rho \ge 0\mathclose{\text{,}}$ and $\varphi
 \item \textbf{Fubini’s theorem.} If $f$ is continuous on the rectangle $R = [a,b]\times[c,d]$ with $a<b$ and $c<d\mathclose{\text{,}}$ then
 
 \[
-\iint_R f(x, y)\,dA = \int_a^b\!\!\int_c^d f(x, y)\,dy\,dx = \int_c^d\!\!\int_a^b f(x, y)\,dx\,dy.
+\fitmath{\iint_R f(x, y)\,dA = \int_a^b\!\!\int_c^d f(x, y)\,dy\,dx = \int_c^d\!\!\int_a^b f(x, y)\,dx\,dy.}
 \]
 \item \textbf{Change of variables.} Let $S$ and $R$ be bounded closed regions of type I or II, and $f$ continuous on $R\mathclose{\text{.}}$ The map $x=g(u,v)\mathclose{\text{,}}$ $y=h(u,v)$ must send $S$ onto $R$ and have continuous first partials on a neighbourhood of $S\mathclose{\text{.}}$ It must be one-to-one with nonzero Jacobian in the interior of $S\mathclose{\text{.}}$ Then
 
 \[
-\iint_R f(x, y)\,dA = \iint_S f\big(g(u, v), h(u, v)\big)\,\abs{\frac{\partial(x, y)}{\partial(u, v)}}\,du\,dv, \qquad \frac{\partial(x, y)}{\partial(u, v)} = \det\begin{pmatrix} x_u & x_v\\ y_u & y_v\end{pmatrix}.
+\fitmath{\iint_R f(x, y)\,dA = \iint_S f\big(g(u, v), h(u, v)\big)\,\abs{\frac{\partial(x, y)}{\partial(u, v)}}\,du\,dv, \qquad \frac{\partial(x, y)}{\partial(u, v)} = \det\begin{pmatrix} x_u & x_v\\ y_u & y_v\end{pmatrix}.}
 \]
 \item \textbf{Mass and centre of mass} of a bounded plate $D$ with continuous density $\rho(x,y)\ge0$ and positive total mass $m\mathclose{\text{:}}$
 
 \[
-m = \iint_D \rho\,dA, \qquad \bar{x} = \frac{1}{m}\iint_D x\rho\,dA, \qquad \bar{y} = \frac{1}{m}\iint_D y\rho\,dA.
+\fitmath{m = \iint_D \rho\,dA, \qquad \bar{x} = \frac{1}{m}\iint_D x\rho\,dA, \qquad \bar{y} = \frac{1}{m}\iint_D y\rho\,dA.}
 \]
 \item \textbf{The Gaussian integral.} On a disc of radius $R\mathclose{\text{,}}$ the double integral of $e^{-(x^2+y^2)}$ is $\pi(1-e^{-R^2})$ by polar coordinates. Compare discs and squares as $R\to\infty$ to obtain $\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{\pi}$ (\hyperref[m19:gaussian]{Module 19}).
 \end{itemize}
 
 \subsection*{Vector calculus}\label{formulas:vector-calculus}
 
-\hyperref[m20]{Module 20} teaches these. $\vb{F} = \langle P, Q, R\rangle$ is a vector field and $C$ is an oriented smooth path traced by $\vb{r}(t)$ for $a\le t\le b\mathclose{\text{.}}$ For a piecewise smooth path, add the integrals over its pieces.
+\hyperref[m20]{Module 20} teaches these. $\vb{F} = \langle P,\allowbreak Q,\allowbreak R\rangle$ is a vector field and $C$ is an oriented smooth path traced by $\vb{r}(t)$ for $a\le t\le b\mathclose{\text{.}}$ For a piecewise smooth path, add the integrals over its pieces.
 
 \begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.58\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.30\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.12\hsize\linewidth=\hsize}X@{}}
 \toprule
@@ -725,12 +722,12 @@ m = \iint_D \rho\,dA, \qquad \bar{x} = \frac{1}{m}\iint_D x\rho\,dA, \qquad \bar
 Line integral of a function & \adjustbox{max width=\linewidth}{$\displaystyle\int_C f\,ds = \int_a^b f\big(\vb{r}(t)\big)\,\norm{\vb{r}'(t)}\,dt$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$C$} \\
 Line integral of a field (work) & \adjustbox{max width=\linewidth}{$\displaystyle\int_C \vb{F}\cdot d\vb{r} = \int_a^b \vb{F}\big(\vb{r}(t)\big)\cdot\vb{r}'(t)\,dt$} & \adjustbox{max width=\linewidth}{$\vb{F}$} continuous on \adjustbox{max width=\linewidth}{$C\mathclose{\text{.}}$} Reversing the path negates the integral \\
 Fundamental theorem for line integrals & \adjustbox{max width=\linewidth}{$\displaystyle\int_C \nabla f\cdot d\vb{r} = f\big(\vb{r}(b)\big) - f\big(\vb{r}(a)\big)$} & \adjustbox{max width=\linewidth}{$f$} differentiable with continuous gradient on a neighbourhood of \adjustbox{max width=\linewidth}{$C$} \\
-Conservative fields & \adjustbox{max width=\linewidth}{$\langle P, Q\rangle = \nabla f$} for some \adjustbox{max width=\linewidth}{$f$} exactly when \adjustbox{max width=\linewidth}{$P_y = Q_x;$} in space, \adjustbox{max width=\linewidth}{$\vb{F} = \nabla f$} exactly when \adjustbox{max width=\linewidth}{$\operatorname{curl}\vb{F} = \vb{0}$} & continuous first partials on an open, simply connected region (connected, with every closed path contractible to a point in the region) \\
+Conservative fields & \adjustbox{max width=\linewidth}{$\langle P,\allowbreak Q\rangle = \nabla f$} for some \adjustbox{max width=\linewidth}{$f$} exactly when \adjustbox{max width=\linewidth}{$P_y = Q_x;$} in space, \adjustbox{max width=\linewidth}{$\vb{F} = \nabla f$} exactly when \adjustbox{max width=\linewidth}{$\operatorname{curl}\vb{F} = \vb{0}$} & continuous first partials on an open, simply connected region (connected, with every closed path contractible to a point in the region) \\
 Curl & \adjustbox{max width=\linewidth}{$\operatorname{curl}\vb{F} = \nabla\times\vb{F} = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\rangle$} & subscripts are partial derivatives: \adjustbox{max width=\linewidth}{$R_y = \partial R/\partial y$} \\
 Divergence & \adjustbox{max width=\linewidth}{$\operatorname{div}\vb{F} = \nabla\cdot\vb{F} = P_x + Q_y + R_z$} &  \\
 Identities & \adjustbox{max width=\linewidth}{$\operatorname{curl}(\nabla f) = \vb{0},$} \adjustbox{max width=\linewidth}{$\ \operatorname{div}(\operatorname{curl}\vb{F}) = 0$} & continuous second partials \\
-Surface integral & \adjustbox{max width=\linewidth}{$\displaystyle\iint_S f\,dS = \iint_D f\big(\vb{r}(u, v)\big)\,\norm{\vb{r}_u\times\vb{r}_v}\,du\,dv$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$S\mathclose{\text{,}}$} with a smooth parametrisation that covers \adjustbox{max width=\linewidth}{$S$} once, apart from possible boundary repeats \\
-Flux & \adjustbox{max width=\linewidth}{$\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iint_D \vb{F}\big(\vb{r}(u, v)\big)\cdot(\vb{r}_u\times\vb{r}_v)\,du\,dv$} & the same parametrisation, with \adjustbox{max width=\linewidth}{$\vb{F}$} continuous and \adjustbox{max width=\linewidth}{$\vb{r}_u\times\vb{r}_v$} pointing to the chosen side of \adjustbox{max width=\linewidth}{$S$} \\
+Surface integral & \adjustbox{max width=\linewidth}{$\displaystyle\iint_S f\,dS = \iint_D f\big(\vb{r}(u,\allowbreak v)\big)\,\norm{\vb{r}_u\times\vb{r}_v}\,du\,dv$} & \adjustbox{max width=\linewidth}{$f$} continuous on \adjustbox{max width=\linewidth}{$S\mathclose{\text{,}}$} with a smooth parametrisation that covers \adjustbox{max width=\linewidth}{$S$} once, apart from possible boundary repeats \\
+Flux & \adjustbox{max width=\linewidth}{$\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iint_D \vb{F}\big(\vb{r}(u,\allowbreak v)\big)\cdot(\vb{r}_u\times\vb{r}_v)\,du\,dv$} & the same parametrisation, with \adjustbox{max width=\linewidth}{$\vb{F}$} continuous and \adjustbox{max width=\linewidth}{$\vb{r}_u\times\vb{r}_v$} pointing to the chosen side of \adjustbox{max width=\linewidth}{$S$} \\
 \bottomrule
 \end{xltabular}
 
@@ -754,28 +751,28 @@ All five fundamental theorems (of calculus, for line integrals, Green’s, Stoke
 
 The commands the series uses, written as in its “Compute it” boxes, after \code{import sympy as sp}. The module column points to explanations and examples.
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.80\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.20\hsize\linewidth=\hsize}Xl@{}}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash\hspace{0pt}\hsize=0.70\hsize\linewidth=\hsize}X>{\raggedright\arraybackslash\hspace{0pt}\hsize=1.30\hsize\linewidth=\hsize}Xl@{}}
 \toprule
 \textbf{Command} & \textbf{What it does} & \textbf{Module} \\
 \midrule
 \endhead
-\code{sp.symbols('x n')} & creates symbols: \code{x, n = sp.symbols('x n')}; \code{positive=True} adds an assumption & \hyperref[m01]{1}, \hyperref[m06]{6} \\
-\code{f.subs(x, 2)} & substitutes \adjustbox{max width=\linewidth}{$2$} for \adjustbox{max width=\linewidth}{$x$} in \code{f} & \hyperref[m01]{1} \\
-\code{sp.expand(f)} & expands products and powers & \hyperref[m01]{1} \\
-\code{sp.factor(f)} & factorises & \hyperref[m01]{1} \\
-\code{sp.simplify(f)} & simplifies & \hyperref[m01]{1} \\
-\code{sp.N(f, 10)} & a numerical approximation to \code{f} at 10 significant digits of precision & \hyperref[m01]{1} \\
-\code{sp.lambdify(x, f)} & turns \code{f} into a callable for numerical evaluation & \hyperref[m01]{1} \\
-\code{sp.log(x)} & \adjustbox{max width=\linewidth}{$\ln x,$} as is \code{math.log(x)}; \code{sp.log(x, 10)} is \adjustbox{max width=\linewidth}{$\log_{10} x$} & \hyperref[m01]{1} \\
-\code{sp.limit(f, x, a, '+-')} & the limit as \adjustbox{max width=\linewidth}{$x \to a;$} without \code{'+-'} SymPy gives the limit from the right (\code{'+'}, its default); \code{'-'} gives the limit from the left & \hyperref[m02]{2} \\
-\code{sp.oo} & \adjustbox{max width=\linewidth}{$\infty,$} as in \code{sp.limit(f, x, sp.oo)} & \hyperref[m02]{2}, \hyperref[m03]{3} \\
-\code{sp.diff(f, x)} & the derivative; \code{sp.diff(f, x, 2)} is the second derivative & \hyperref[m04]{4} \\
-\code{sp.solve(f, x)} & tries to solve \adjustbox{max width=\linewidth}{$f=0$} for \code{x}. It returns a list when it solves a single equation for one symbol & \hyperref[m08]{8} \\
-\code{sp.summation(a, (n, 1, N))} & the sum \adjustbox{max width=\linewidth}{$\sum_{n=1}^{N} a;$} \adjustbox{max width=\linewidth}{$N$} may be \code{sp.oo} & \hyperref[m09]{9}, \hyperref[m14]{14} \\
-\code{sp.integrate(f, x)} & tries to find an antiderivative, without \adjustbox{max width=\linewidth}{$+\,C$} & \hyperref[m10]{10} \\
-\code{sp.integrate(f, (x, a, b))} & tries to evaluate the definite integral \adjustbox{max width=\linewidth}{$\int_a^b f\,dx$} & \hyperref[m10]{10} \\
-\code{sp.dsolve(eq, y(x))} & tries to solve a differential equation; first \code{y = sp.Function('y')} & \hyperref[m13]{13} \\
-\code{sp.series(f, x, a, n)} & expands near \adjustbox{max width=\linewidth}{$a$} to order \adjustbox{max width=\linewidth}{$n\mathclose{\text{,}}$} usually with an \adjustbox{max width=\linewidth}{$O\big((x-a)^n\big)$} remainder. A Taylor expansion is the case with ordinary nonnegative integer powers & \hyperref[m15]{15} \\
+\code{sp.\allowbreak{}symbols('x n')} & creates symbols: \code{x, n = sp.\allowbreak{}symbols('x n')}; \code{positive=True} adds an assumption & \hyperref[m01]{1}, \hyperref[m06]{6} \\
+\code{f.\allowbreak{}subs(x, 2)} & substitutes \adjustbox{max width=\linewidth}{$2$} for \adjustbox{max width=\linewidth}{$x$} in \code{f} & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}expand(f)} & expands products and powers & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}factor(f)} & factorises & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}simplify(f)} & simplifies & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}N(f, 10)} & a numerical approximation to \code{f} at 10 significant digits of precision & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}lambdify(x, f)} & turns \code{f} into a callable for numerical evaluation & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}log(x)} & \adjustbox{max width=\linewidth}{$\ln x,$} as is \code{math.\allowbreak{}log(x)}; \code{sp.\allowbreak{}log(x, 10)} is \adjustbox{max width=\linewidth}{$\log_{10} x$} & \hyperref[m01]{1} \\
+\code{sp.\allowbreak{}limit(f, x, a, '+-')} & the limit as \adjustbox{max width=\linewidth}{$x \to a;$} without \code{'+-'} SymPy gives the limit from the right (\code{'+'}, its default); \code{'-'} gives the limit from the left & \hyperref[m02]{2} \\
+\code{sp.\allowbreak{}oo} & \adjustbox{max width=\linewidth}{$\infty,$} as in \code{sp.\allowbreak{}limit(f, x, sp.\allowbreak{}oo)} & \hyperref[m02]{2}, \hyperref[m03]{3} \\
+\code{sp.\allowbreak{}diff(f, x)} & the derivative; \code{sp.\allowbreak{}diff(f, x, 2)} is the second derivative & \hyperref[m04]{4} \\
+\code{sp.\allowbreak{}solve(f, x)} & tries to solve \adjustbox{max width=\linewidth}{$f=0$} for \code{x}. It returns a list when it solves a single equation for one symbol & \hyperref[m08]{8} \\
+\code{sp.\allowbreak{}summation(a, (n, 1, N))} & the sum \adjustbox{max width=\linewidth}{$\sum_{n=1}^{N} a;$} \adjustbox{max width=\linewidth}{$N$} may be \code{sp.\allowbreak{}oo} & \hyperref[m09]{9}, \hyperref[m14]{14} \\
+\code{sp.\allowbreak{}integrate(f, x)} & tries to find an antiderivative, without \adjustbox{max width=\linewidth}{$+\,C$} & \hyperref[m10]{10} \\
+\code{sp.\allowbreak{}integrate(f, (x, a, b))} & tries to evaluate the definite integral \adjustbox{max width=\linewidth}{$\int_a^b f\,dx$} & \hyperref[m10]{10} \\
+\code{sp.\allowbreak{}dsolve(eq, y(x))} & tries to solve a differential equation; first \code{y = sp.\allowbreak{}Function('y')} & \hyperref[m13]{13} \\
+\code{sp.\allowbreak{}series(f, x, a, n)} & expands near \adjustbox{max width=\linewidth}{$a$} to order \adjustbox{max width=\linewidth}{$n\mathclose{\text{,}}$} usually with an \adjustbox{max width=\linewidth}{$O\big((x-a)^n\big)$} remainder. A Taylor expansion is the case with ordinary nonnegative integer powers & \hyperref[m15]{15} \\
 \bottomrule
 \end{xltabular}
 
@@ -815,4 +812,4 @@ lambdify:  2.718281828459045
 \end{codeoutput}
 \end{computebox}
 
-SymPy writes \code{E} for $e$ and \code{exp(x)} for $e^x\mathclose{\text{,}}$ so the definite integral is $e - 2\mathclose{\text{.}}$ The antiderivative $(x^2 - 2x + 2)e^x$ comes without $+\,C\mathclose{\text{,}}$ while \code{dsolve} names its arbitrary constant \code{C1}. The series of $\cos x$ stops before $x^6$ and says so with \code{O(x**6)}. \code{sp.N} gives $\pi$ to 10 significant digits, and the function made by \code{sp.lambdify} returns an ordinary floating-point number: $e^1 \approx 2.718281828459045\mathclose{\text{.}}$
+SymPy writes \code{E} for $e$ and \code{exp(x)} for $e^x\mathclose{\text{,}}$ so the definite integral is $e - 2\mathclose{\text{.}}$ The antiderivative $(x^2 - 2x + 2)e^x$ comes without $+\,C\mathclose{\text{,}}$ while \code{dsolve} names its arbitrary constant \code{C1}. The series of $\cos x$ stops before $x^6$ and says so with \code{O(x**6)}. \code{sp.\allowbreak{}N} gives $\pi$ to 10 significant digits, and the function made by \code{sp.\allowbreak{}lambdify} returns an ordinary floating-point number: $e^1 \approx 2.718281828459045\mathclose{\text{.}}$

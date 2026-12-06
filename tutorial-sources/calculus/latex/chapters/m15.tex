@@ -23,16 +23,16 @@
 Module 14 summed the geometric series: for every $x$ with $\abs{x} < 1\mathclose{\text{,}}$
 
 \[
-1 + x + x^2 + x^3 + \cdots = \frac{1}{1 - x}.
+\fitmath{1 + x + x^2 + x^3 + \cdots = \frac{1}{1 - x}.}
 \]
 
 Read as a function of $x\mathclose{\text{,}}$ the left side is a polynomial that never ends. Its partial sums
 
 \[
-\begin{aligned} S_n(x) &= 1 + x + x^2 + \cdots + x^n \\ &= \frac{1 - x^{n+1}}{1 - x} \qquad (x \ne 1) \end{aligned}
+\fitmath{\begin{aligned} S_n(x) &= 1 + x + x^2 + \cdots + x^n \\ &= \frac{1 - x^{n+1}}{1 - x} \qquad (x \ne 1) \end{aligned}}
 \]
 
-are ordinary polynomials, and for each $x$ between $-1$ and 1 they approach $1/(1 - x)$ as $n$ grows. Figure 15.1 (left) shows them: inside the interval $(-1, 1)$ the polynomials hug the curve more and more closely; outside it they peel away. The table follows three values of $x\mathclose{\text{:}}$
+are ordinary polynomials, and for each $x$ between $-1$ and 1 they approach $1/(1 - x)$ as $n$ grows. Figure 15.1 (left) shows them: inside the interval $(-1,\allowbreak 1)$ the polynomials hug the curve more and more closely; outside it they peel away. The table follows three values of $x\mathclose{\text{:}}$
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -63,10 +63,10 @@ At $x = 0.5$ the partial sums close in on $1/(1 - 0.5) = 2$ quickly. At $x = -0.
 A \textbf{power series centred at $a$} (or \textbf{about $a$}) is a series of the form
 
 \[
-\begin{aligned} &\sum_{n=0}^{\infty} c_n (x - a)^n \\ &= c_0 + c_1(x - a) + c_2(x - a)^2 + \cdots, \end{aligned}
+\fitmath{\begin{aligned} &\sum_{n=0}^{\infty} c_n (x - a)^n \\ &= c_0 + c_1(x - a) + c_2(x - a)^2 + \cdots, \end{aligned}}
 \]
 
-where $x$ is a variable and the \textbf{coefficients} $c_0, c_1, c_2, \dots$ are constants. For each number $x$ it is a series of numbers, which converges or diverges; where it converges, its sum is a function of $x\mathclose{\text{.}}$
+where $x$ is a variable and the \textbf{coefficients} $c_0,\allowbreak c_1,\allowbreak c_2,\allowbreak \dots$ are constants. For each number $x$ it is a series of numbers, which converges or diverges; where it converges, its sum is a function of $x\mathclose{\text{.}}$
 \end{definitionbox}
 
 The sum reads “the sum from $n = 0$ to infinity of $c_n$ times $x$ minus $a\mathclose{\text{,}}$ to the $n$”. Its first term is $c_0(x - a)^0\mathclose{\text{,}}$ where $(x - a)^0$ means 1 even when $x = a\mathclose{\text{.}}$ So every power series converges at its centre, to $c_0\mathclose{\text{,}}$ because all its other terms are 0 there. The geometric series is the power series with centre 0 and every $c_n = 1\mathclose{\text{;}}$ a polynomial is a power series whose coefficients are 0 from some point on.
@@ -89,7 +89,7 @@ For a power series $\sum c_n(x - a)^n\mathclose{\text{,}}$ exactly one of the fo
 The heart of the proof is a comparison with a geometric series. Suppose the series converges at some $x_1 \ne a\mathclose{\text{,}}$ and let $x$ be closer to $a\mathclose{\text{:}}$ $\abs{x - a} < \abs{x_1 - a}\mathclose{\text{.}}$ The terms of a convergent series tend to 0 (otherwise the divergence test of Module 14 would make it diverge), so the terms $c_n(x_1 - a)^n$ tend to 0, and they are bounded: from some $n$ on they lie between $-1$ and 1, and the finitely many before are no larger in size than the largest of them. So there is a number $M$ with $\abs{c_n (x_1 - a)^n} \le M$ for every $n\mathclose{\text{.}}$ With $q = \abs{x - a}/\abs{x_1 - a}\mathclose{\text{,}}$ which is less than 1,
 
 \[
-\abs{c_n (x - a)^n} = \abs{c_n (x_1 - a)^n}\, q^n \le M q^n.
+\fitmath{\abs{c_n (x - a)^n} = \abs{c_n (x_1 - a)^n}\, q^n \le M q^n.}
 \]
 
 The geometric series $\sum Mq^n$ converges, so by the comparison test $\sum \abs{c_n (x - a)^n}$ converges: the series converges absolutely at $x\mathclose{\text{.}}$ Turned round, if the series diverges at some $x_2\mathclose{\text{,}}$ it diverges at every $x$ farther from $a$ than $x_2\mathclose{\text{,}}$ since convergence there would force convergence at $x_2\mathclose{\text{.}}$
@@ -101,14 +101,14 @@ Now consider the distances $\abs{x_1 - a}$ of all the points $x_1$ at which the 
 The number $R$ of Theorem 15.1 is the \textbf{radius of convergence} of the series. In case 1 the radius is $R = 0\mathclose{\text{,}}$ and in case 2 it is $R = \infty\mathclose{\text{.}}$ The set of all $x$ at which the series converges is its \textbf{interval of convergence}.
 \end{definitionbox}
 
-When $0 < R < \infty\mathclose{\text{,}}$ the interval of convergence runs from $a - R$ to $a + R\mathclose{\text{.}}$ Theorem 15.1 says nothing about the two \textbf{endpoints} $x = a - R$ and $x = a + R\mathclose{\text{:}}$ at each of them the series may converge or diverge. So the interval of convergence is one of $(a - R, a + R)\mathclose{\text{,}}$ $[a - R, a + R)\mathclose{\text{,}}$ $(a - R, a + R]$ and $[a - R, a + R]\mathclose{\text{,}}$ and the examples below meet all four.
+When $0 < R < \infty\mathclose{\text{,}}$ the interval of convergence runs from $a - R$ to $a + R\mathclose{\text{.}}$ Theorem 15.1 says nothing about the two \textbf{endpoints} $x = a - R$ and $x = a + R\mathclose{\text{:}}$ at each of them the series may converge or diverge. So the interval of convergence is one of $(a - R,\allowbreak a + R)\mathclose{\text{,}}$ $[a - R,\allowbreak a + R)\mathclose{\text{,}}$ $(a - R,\allowbreak a + R]$ and $[a - R,\allowbreak a + R]\mathclose{\text{,}}$ and the examples below meet all four.
 
 \subsection*{Finding the radius}\label{m15:radius}
 
 The ratio test of Module 14 usually finds $R\mathclose{\text{.}}$ For the terms $c_n(x - a)^n\mathclose{\text{,}}$ with every $c_n \ne 0$ and $x \ne a\mathclose{\text{,}}$ the ratio of consecutive terms is
 
 \[
-\abs{\frac{c_{n+1}(x - a)^{n+1}}{c_n (x - a)^n}} = \abs{\frac{c_{n+1}}{c_n}}\,\abs{x - a}.
+\fitmath{\abs{\frac{c_{n+1}(x - a)^{n+1}}{c_n (x - a)^n}} = \abs{\frac{c_{n+1}}{c_n}}\,\abs{x - a}.}
 \]
 
 If $\abs{c_{n+1}/c_n}$ approaches a limit $L\mathclose{\text{,}}$ this ratio approaches $L\abs{x - a}\mathclose{\text{,}}$ and the ratio test gives absolute convergence where $L\abs{x - a} < 1$ and divergence where $L\abs{x - a} > 1\mathclose{\text{.}}$ So $R = 1/L\mathclose{\text{,}}$ with $R = \infty$ if $L = 0\mathclose{\text{,}}$ and $R = 0$ if $\abs{c_{n+1}/c_n} \to \infty\mathclose{\text{.}}$ At the endpoints the limit of the ratio is exactly 1, where the ratio test says nothing: test them separately, with the other tests of Module 14.
@@ -119,14 +119,14 @@ Find the radius and the interval of convergence of (a) $\displaystyle\sum_{n=1}^
 \textbf{(a)} Here $c_n = 1/n\mathclose{\text{,}}$ so
 
 \[
-\abs{\frac{c_{n+1}}{c_n}} = \frac{n}{n + 1} \to 1,
+\fitmath{\abs{\frac{c_{n+1}}{c_n}} = \frac{n}{n + 1} \to 1,}
 \]
 
-and $R = 1\mathclose{\text{:}}$ the series converges absolutely for $\abs{x} < 1$ and diverges for $\abs{x} > 1\mathclose{\text{.}}$ At $x = 1$ it is the harmonic series $\sum 1/n\mathclose{\text{,}}$ which diverges. At $x = -1$ it is $\sum (-1)^n/n\mathclose{\text{,}}$ which converges by the alternating series test, since the sizes $1/n$ decrease to 0. The interval of convergence is $[-1, 1)\mathclose{\text{.}}$
+and $R = 1\mathclose{\text{:}}$ the series converges absolutely for $\abs{x} < 1$ and diverges for $\abs{x} > 1\mathclose{\text{.}}$ At $x = 1$ it is the harmonic series $\sum 1/n\mathclose{\text{,}}$ which diverges. At $x = -1$ it is $\sum (-1)^n/n\mathclose{\text{,}}$ which converges by the alternating series test, since the sizes $1/n$ decrease to 0. The interval of convergence is $[-1,\allowbreak 1)\mathclose{\text{.}}$
 
-\textbf{(b)} Now $\abs{c_{n+1}/c_n} = n^2/(n + 1)^2 \to 1\mathclose{\text{,}}$ so again $R = 1\mathclose{\text{.}}$ At $x = \pm 1$ the series of absolute values is $\sum 1/n^2\mathclose{\text{,}}$ a convergent \mbox{$p$-series}, so the series converges absolutely at both endpoints. The interval is $[-1, 1]\mathclose{\text{.}}$
+\textbf{(b)} Now $\abs{c_{n+1}/c_n} = n^2/(n + 1)^2 \to 1\mathclose{\text{,}}$ so again $R = 1\mathclose{\text{.}}$ At $x = \pm 1$ the series of absolute values is $\sum 1/n^2\mathclose{\text{,}}$ a convergent \mbox{$p$-series}, so the series converges absolutely at both endpoints. The interval is $[-1,\allowbreak 1]\mathclose{\text{.}}$
 
-The geometric series also has radius 1, and at $x = \pm 1$ its terms, 1 or $(-1)^n\mathclose{\text{,}}$ do not tend to 0, so its interval is $(-1, 1)\mathclose{\text{.}}$ Three series with the same radius have three different intervals: the endpoints must always be checked.
+The geometric series also has radius 1, and at $x = \pm 1$ its terms, 1 or $(-1)^n\mathclose{\text{,}}$ do not tend to 0, so its interval is $(-1,\allowbreak 1)\mathclose{\text{.}}$ Three series with the same radius have three different intervals: the endpoints must always be checked.
 \end{examplebox}
 
 \begin{examplebox}{Example 15.2\enspace\textperiodcentered\enspace Radius $\infty$ and radius 0}
@@ -135,7 +135,7 @@ Find the radius of convergence of $\displaystyle\sum_{n=0}^{\infty} \frac{x^n}{n
 For the first, $c_n = 1/n!\mathclose{\text{,}}$ and since $(n + 1)! = (n + 1)\,n!\mathclose{\text{,}}$
 
 \[
-\abs{\frac{c_{n+1}}{c_n}} = \frac{n!}{(n + 1)!} = \frac{1}{n + 1} \to 0.
+\fitmath{\abs{\frac{c_{n+1}}{c_n}} = \frac{n!}{(n + 1)!} = \frac{1}{n + 1} \to 0.}
 \]
 
 The ratio of the terms tends to $0 \cdot \abs{x} = 0 < 1$ for every $x\mathclose{\text{:}}$ the series converges absolutely for every $x\mathclose{\text{,}}$ and $R = \infty\mathclose{\text{.}}$ For the second, $\abs{c_{n+1}/c_n} = (n + 1)!/n! = n + 1 \to \infty\mathclose{\text{.}}$ For every $x \ne 0$ the ratio of the terms, $(n + 1)\abs{x}\mathclose{\text{,}}$ grows without bound, so the series diverges, and $R = 0\mathclose{\text{:}}$ it converges only at its centre. The first series returns in Section 15.4 as the series of $e^x\mathclose{\text{.}}$
@@ -147,10 +147,10 @@ Find the interval of convergence of $\displaystyle\sum_{n=1}^{\infty} \frac{(-1)
 Here $c_n = \dfrac{(-1)^n}{n\,2^n}\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} \abs{\frac{c_{n+1}}{c_n}} &= \frac{n\,2^n}{(n + 1)\,2^{n+1}} \\ &= \frac{n}{2(n + 1)} \to \frac12. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{c_{n+1}}{c_n}} &= \frac{n\,2^n}{(n + 1)\,2^{n+1}} \\ &= \frac{n}{2(n + 1)} \to \frac12. \end{aligned}}
 \]
 
-So $R = 2\mathclose{\text{:}}$ the series converges absolutely when $\abs{x - 3} < 2\mathclose{\text{,}}$ that is, $1 < x < 5\mathclose{\text{,}}$ and diverges when $\abs{x - 3} > 2\mathclose{\text{.}}$ At $x = 5\mathclose{\text{,}}$ $(x - 3)^n = 2^n\mathclose{\text{,}}$ and the series is $\sum (-1)^n/n\mathclose{\text{,}}$ which converges by the alternating series test. At $x = 1\mathclose{\text{,}}$ $(x - 3)^n = (-2)^n = (-1)^n 2^n\mathclose{\text{,}}$ and the terms are $\dfrac{(-1)^n(-1)^n 2^n}{n\,2^n} = \dfrac1n\mathclose{\text{:}}$ the harmonic series, which diverges. The interval of convergence is $(1, 5]\mathclose{\text{,}}$ centred at 3 with radius 2.
+So $R = 2\mathclose{\text{:}}$ the series converges absolutely when $\abs{x - 3} < 2\mathclose{\text{,}}$ that is, $1 < x < 5\mathclose{\text{,}}$ and diverges when $\abs{x - 3} > 2\mathclose{\text{.}}$ At $x = 5\mathclose{\text{,}}$ $(x - 3)^n = 2^n\mathclose{\text{,}}$ and the series is $\sum (-1)^n/n\mathclose{\text{,}}$ which converges by the alternating series test. At $x = 1\mathclose{\text{,}}$ $(x - 3)^n = (-2)^n = (-1)^n 2^n\mathclose{\text{,}}$ and the terms are $\dfrac{(-1)^n(-1)^n 2^n}{n\,2^n} = \dfrac1n\mathclose{\text{:}}$ the harmonic series, which diverges. The interval of convergence is $(1,\allowbreak 5]\mathclose{\text{,}}$ centred at 3 with radius 2.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -162,22 +162,22 @@ Two slips with the ratio test. It works with absolute values: the condition in E
 Section 15.1 started from a series and found its sum. Now turn the question round: given a function, find a power series whose sum it is. The geometric series is the source of many. For every number $u$ with $\abs{u} < 1\mathclose{\text{,}}$
 
 \[
-\frac{1}{1 - u} = \sum_{n=0}^{\infty} u^n = 1 + u + u^2 + \cdots,
+\fitmath{\frac{1}{1 - u} = \sum_{n=0}^{\infty} u^n = 1 + u + u^2 + \cdots,}
 \]
 
 and $u$ may be replaced by any expression in $x\mathclose{\text{,}}$ provided the condition $\abs{u} < 1$ is translated too. With $u = -x\mathclose{\text{,}}$ for $\abs{x} < 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{1}{1 + x} &= 1 - x + x^2 - x^3 + \cdots \\ &= \sum_{n=0}^\infty (-1)^n x^n. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{1 + x} &= 1 - x + x^2 - x^3 + \cdots \\ &= \sum_{n=0}^\infty (-1)^n x^n. \end{aligned}}
 \]
 
 With $u = -x^2\mathclose{\text{,}}$ which satisfies $\abs{u} < 1$ exactly when $\abs{x} < 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{1}{1 + x^2} &= 1 - x^2 + x^4 - x^6 + \cdots \\ &= \sum_{n=0}^\infty (-1)^n x^{2n}. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{1 + x^2} &= 1 - x^2 + x^4 - x^6 + \cdots \\ &= \sum_{n=0}^\infty (-1)^n x^{2n}. \end{aligned}}
 \]
 
-At $x = \pm 1$ the terms of both series have size 1 and do not tend to 0, so both intervals of convergence are $(-1, 1)\mathclose{\text{.}}$ The second is a surprise. The function $1/(1 + x^2)$ is defined and smooth on the whole real line, with nothing special at $\pm 1\mathclose{\text{,}}$ yet its series stops converging there (Figure 15.1, right). The reason lies off the real line, and Section 15.7 reveals it.
+At $x = \pm 1$ the terms of both series have size 1 and do not tend to 0, so both intervals of convergence are $(-1,\allowbreak 1)\mathclose{\text{.}}$ The second is a surprise. The function $1/(1 + x^2)$ is defined and smooth on the whole real line, with nothing special at $\pm 1\mathclose{\text{,}}$ yet its series stops converging there (Figure 15.1, right). The reason lies off the real line, and Section 15.7 reveals it.
 
 \begin{examplebox}{Example 15.4\enspace\textperiodcentered\enspace Series from the geometric series}
 Find a power series for each function, centred where stated, with its interval of convergence:
@@ -191,26 +191,26 @@ Find a power series for each function, centred where stated, with its interval o
 \textbf{(a)} Make the 1 of $1/(1 - u)$ appear by taking out the factor 2:
 
 \[
-\begin{aligned} \frac{1}{2 - x} &= \frac12\cdot\frac{1}{1 - x/2} = \frac12\sum_{n=0}^\infty \Big(\frac{x}{2}\Big)^n \\ &= \sum_{n=0}^\infty \frac{x^n}{2^{n+1}} \\ &= \frac12 + \frac{x}{4} + \frac{x^2}{8} + \cdots. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{2 - x} &= \frac12\cdot\frac{1}{1 - x/2} = \frac12\sum_{n=0}^\infty \Big(\frac{x}{2}\Big)^n \\ &= \sum_{n=0}^\infty \frac{x^n}{2^{n+1}} \\ &= \frac12 + \frac{x}{4} + \frac{x^2}{8} + \cdots. \end{aligned}}
 \]
 
-This needs $\abs{x/2} < 1\mathclose{\text{,}}$ that is, $\abs{x} < 2\mathclose{\text{.}}$ At $x = \pm 2$ the terms have size $\tfrac12$ and do not tend to 0, so the interval is $(-2, 2)\mathclose{\text{.}}$
+This needs $\abs{x/2} < 1\mathclose{\text{,}}$ that is, $\abs{x} < 2\mathclose{\text{.}}$ At $x = \pm 2$ the terms have size $\tfrac12$ and do not tend to 0, so the interval is $(-2,\allowbreak 2)\mathclose{\text{.}}$
 
 \textbf{(b)} With $u = x^2\mathclose{\text{,}}$ $\dfrac{1}{1 - x^2} = \sum x^{2n}$ for $\abs{x} < 1\mathclose{\text{.}}$ Multiplying every term by $x$ multiplies the sum by $x\mathclose{\text{,}}$ so for $\abs{x} < 1$
 
 \[
-\begin{aligned} \frac{x}{1 - x^2} &= \sum_{n=0}^\infty x^{2n+1} \\ &= x + x^3 + x^5 + \cdots. \end{aligned}
+\fitmath{\begin{aligned} \frac{x}{1 - x^2} &= \sum_{n=0}^\infty x^{2n+1} \\ &= x + x^3 + x^5 + \cdots. \end{aligned}}
 \]
 
-At $x = \pm 1$ every term is $\pm 1\mathclose{\text{,}}$ so the interval is $(-1, 1)\mathclose{\text{.}}$
+At $x = \pm 1$ every term is $\pm 1\mathclose{\text{,}}$ so the interval is $(-1,\allowbreak 1)\mathclose{\text{.}}$
 
 \textbf{(c)} A series centred at 1 is a series in powers of $x - 1\mathclose{\text{.}}$ Write $x = 1 + (x - 1)$ and use $u = -(x - 1)\mathclose{\text{:}}$
 
 \[
-\frac1x = \frac{1}{1 + (x - 1)} = \sum_{n=0}^\infty (-1)^n (x - 1)^n,
+\fitmath{\frac1x = \frac{1}{1 + (x - 1)} = \sum_{n=0}^\infty (-1)^n (x - 1)^n,}
 \]
 
-for $\abs{x - 1} < 1\mathclose{\text{,}}$ that is, $0 < x < 2\mathclose{\text{.}}$ At $x = 0$ and $x = 2$ the terms have size 1, so the interval is $(0, 2)\mathclose{\text{:}}$ centred at 1, with radius 1.
+for $\abs{x - 1} < 1\mathclose{\text{,}}$ that is, $0 < x < 2\mathclose{\text{.}}$ At $x = 0$ and $x = 2$ the terms have size 1, so the interval is $(0,\allowbreak 2)\mathclose{\text{:}}$ centred at 1, with radius 1.
 \end{examplebox}
 
 One function can have different series about different centres. About 0, $\dfrac{1}{2 - x} = \sum x^n/2^{n+1}\mathclose{\text{;}}$ about 1, $\dfrac{1}{2 - x} = \dfrac{1}{1 - (x - 1)} = \sum (x - 1)^n\mathclose{\text{,}}$ for $\abs{x - 1} < 1\mathclose{\text{.}}$ Each series describes the function on its own interval.
@@ -227,7 +227,7 @@ Inside its interval of convergence a power series can be treated like a polynomi
 Let $\sum c_n(x - a)^n$ have radius of convergence $R > 0$ (possibly $R = \infty\mathclose{\text{),}}$ and for $\abs{x - a} < R$ let
 
 \[
-f(x) = \sum_{n=0}^\infty c_n (x - a)^n.
+\fitmath{f(x) = \sum_{n=0}^\infty c_n (x - a)^n.}
 \]
 
 Then, for every $x$ with $\abs{x - a} < R\mathclose{\text{:}}$
@@ -254,7 +254,7 @@ Take $a = 0\mathclose{\text{;}}$ for another centre, write $x - a$ for $x$ throu
 \textbf{The derived series has the same radius.} Let $\abs{x} < R\mathclose{\text{,}}$ and choose $r$ with $\abs{x} < r < R\mathclose{\text{.}}$ The series converges at $r\mathclose{\text{,}}$ so its terms are bounded, as in the proof of Theorem 15.1: $\abs{c_n} r^n \le M$ for every $n\mathclose{\text{.}}$ Then, with $q = \abs{x}/r < 1\mathclose{\text{,}}$
 
 \[
-\abs{n c_n x^{n-1}} = \frac{n\,\abs{c_n} r^n\, q^{n-1}}{r} \le \frac{M}{r}\, n q^{n-1},
+\fitmath{\abs{n c_n x^{n-1}} = \frac{n\,\abs{c_n} r^n\, q^{n-1}}{r} \le \frac{M}{r}\, n q^{n-1},}
 \]
 
 and $\sum n q^{n-1}$ converges by the ratio test when $q > 0\mathclose{\text{:}}$ $(n + 1)q^n/(n q^{n-1}) \to q < 1\mathclose{\text{.}}$ When $q = 0\mathclose{\text{,}}$ only its first term is nonzero, so it converges too. Thus the derived series converges absolutely for $\abs{x} < R\mathclose{\text{.}}$ It diverges for $\abs{x} > R\mathclose{\text{:}}$ otherwise, by Theorem 15.1, it would converge absolutely at some $y$ with $R < \abs{y} < \abs{x}\mathclose{\text{,}}$ and since $\abs{c_n y^n} \le \abs{y}\,\abs{n c_n y^{n-1}}$ for $n \ge 1\mathclose{\text{,}}$ so would the original series, which is impossible beyond its radius. The same argument, applied to the derived series, shows that the twice-derived series $\sum n(n - 1)c_n x^{n-2}$ has radius $R$ too.
@@ -262,18 +262,18 @@ and $\sum n q^{n-1}$ converges by the ratio test when $q > 0\mathclose{\text{:}}
 \textbf{The derivative.} Let $g(x) = \sum n c_n x^{n-1}\mathclose{\text{,}}$ fix $x$ with $\abs{x} < r < R\mathclose{\text{,}}$ and let $h \ne 0$ be so small that $\abs{x + h} < r\mathclose{\text{.}}$ For $n \ge 2\mathclose{\text{,}}$ the Mean Value Theorem gives $(x + h)^n - x^n = n\xi^{n-1}h$ for some $\xi$ between $x$ and $x + h\mathclose{\text{,}}$ and, applied again, $n\xi^{n-1} - nx^{n-1} = n(n - 1)\eta^{n-2}(\xi - x)$ for some $\eta$ between $x$ and $\xi\mathclose{\text{.}}$ Since $\abs{\xi}$ and $\abs{\eta}$ are less than $r$ and $\abs{\xi - x} \le \abs{h}\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\abs{\frac{(x + h)^n - x^n}{h} - n x^{n-1}} \\ &\qquad\le n(n - 1)\, r^{n-2}\,\abs{h}, \end{aligned}
+\fitmath{\begin{aligned} &\abs{\frac{(x + h)^n - x^n}{h} - n x^{n-1}} \\ &\qquad\le n(n - 1)\, r^{n-2}\,\abs{h}, \end{aligned}}
 \]
 
 and for $n = 0$ and $n = 1$ the left side is 0. The three series for $f(x + h)\mathclose{\text{,}}$ $f(x)$ and $g(x)$ converge, so they may be combined term by term:
 
 \[
-\begin{aligned} &\abs{\frac{f(x + h) - f(x)}{h} - g(x)} \\ &\qquad\le \abs{h} \sum_{n=2}^\infty n(n - 1)\abs{c_n} r^{n-2}. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\frac{f(x + h) - f(x)}{h} - g(x)} \\ &\qquad\le \abs{h} \sum_{n=2}^\infty n(n - 1)\abs{c_n} r^{n-2}. \end{aligned}}
 \]
 
 The last series converges, because the twice-derived series converges absolutely at $r < R\mathclose{\text{.}}$ So the left side tends to 0 as $h \to 0\mathclose{\text{:}}$ $f'(x) = g(x)\mathclose{\text{.}}$
 
-\textbf{The integral.} The series $F(x) = \sum c_n x^{n+1}/(n + 1)$ has the original series as its derived series, so by the first step it has radius $R\mathclose{\text{,}}$ and by the second, $F' = f$ on $(-R, R)\mathclose{\text{.}}$ Since $F(0) = 0\mathclose{\text{,}}$ the Fundamental Theorem of Calculus (Module 10) gives $\displaystyle\int_0^x f(t)\,dt = F(x) - F(0) = F(x)\mathclose{\text{.}}$
+\textbf{The integral.} The series $F(x) = \sum c_n x^{n+1}/(n + 1)$ has the original series as its derived series, so by the first step it has radius $R\mathclose{\text{,}}$ and by the second, $F' = f$ on $(-R,\allowbreak R)\mathclose{\text{.}}$ Since $F(0) = 0\mathclose{\text{,}}$ the Fundamental Theorem of Calculus (Module 10) gives $\displaystyle\int_0^x f(t)\,dt = F(x) - F(0) = F(x)\mathclose{\text{.}}$
 \end{deeperbox}
 
 \subsection*{The logarithm and the arctangent}\label{m15:log-arctan}
@@ -286,19 +286,19 @@ Find power series about 0 for $\ln(1 + x)$ and $\arctan x\mathclose{\text{,}}$ a
 For $\abs{t} < 1\mathclose{\text{,}}$ $\dfrac{1}{1 + t} = \sum (-1)^n t^n\mathclose{\text{.}}$ Let $\abs{x} < 1\mathclose{\text{.}}$ The function $\ln(1 + t)$ is an antiderivative of $\dfrac{1}{1 + t}\mathclose{\text{,}}$ and $\ln 1 = 0\mathclose{\text{,}}$ so by the Fundamental Theorem of Calculus and Theorem 15.2,
 
 \[
-\begin{aligned} \ln(1 + x) &= \int_0^x \frac{dt}{1 + t} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{n+1}}{n + 1} \\ &= x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \cdots \end{aligned}
+\fitmath{\begin{aligned} \ln(1 + x) &= \int_0^x \frac{dt}{1 + t} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{n+1}}{n + 1} \\ &= x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \cdots \end{aligned}}
 \]
 
 In the same way, $\arctan x$ is an antiderivative of $\dfrac{1}{1 + x^2}$ (Module 6), with $\arctan 0 = 0\mathclose{\text{,}}$ so for $\abs{x} < 1$
 
 \[
-\begin{aligned} \arctan x &= \int_0^x \frac{dt}{1 + t^2} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{2n+1}}{2n + 1} \\ &= x - \frac{x^3}{3} + \frac{x^5}{5} - \cdots \end{aligned}
+\fitmath{\begin{aligned} \arctan x &= \int_0^x \frac{dt}{1 + t^2} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{2n+1}}{2n + 1} \\ &= x - \frac{x^3}{3} + \frac{x^5}{5} - \cdots \end{aligned}}
 \]
 
 Both series have radius 1, like the series that were integrated. At $x = 0.1\mathclose{\text{,}}$ four terms of the logarithm series give the partial sum
 
 \[
-\begin{aligned} S_4 &= 0.1 - 0.005 \\ &\quad + \frac{1}{3000} - 0.000025 \\ &= \frac{11437}{120000} \approx 0.0953083. \end{aligned}
+\fitmath{\begin{aligned} S_4 &= 0.1 - 0.005 \\ &\quad + \frac{1}{3000} - 0.000025 \\ &= \frac{11437}{120000} \approx 0.0953083. \end{aligned}}
 \]
 
 A calculator gives $\ln 1.1 \approx 0.0953102\mathclose{\text{:}}$ both $S_4$ and $\ln 1.1$ round to 0.09531. The terms alternate in sign and decrease in size, so by the alternating series bound of Module 14 the error $\ln 1.1 - S_4$ is positive and less than the first term left out, $0.1^5/5 = 0.000002\mathclose{\text{.}}$ This bound applies to the exact partial sum, before rounding it. At $x = \tfrac12$ the same series gives $\ln\tfrac32 = \tfrac12 - \tfrac18 + \tfrac{1}{24} - \cdots\mathclose{\text{,}}$ the sum of Exercise 14.9.
@@ -312,13 +312,13 @@ Find the sum of $\displaystyle\sum_{n=1}^{\infty} n x^n$ for $\abs{x} < 1\mathcl
 Differentiate the geometric series term by term (Theorem 15.2): for $\abs{x} < 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{1}{(1 - x)^2} &= \frac{d}{dx}\Big(\frac{1}{1 - x}\Big) \\ &= \sum_{n=1}^{\infty} n x^{n-1} \\ &= 1 + 2x + 3x^2 + \cdots. \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{(1 - x)^2} &= \frac{d}{dx}\Big(\frac{1}{1 - x}\Big) \\ &= \sum_{n=1}^{\infty} n x^{n-1} \\ &= 1 + 2x + 3x^2 + \cdots. \end{aligned}}
 \]
 
 Multiplying by $x$ gives $\displaystyle\sum_{n=1}^{\infty} n x^n = \frac{x}{(1 - x)^2}\mathclose{\text{.}}$ At $x = \tfrac12\mathclose{\text{,}}$
 
 \[
-\sum_{n=1}^{\infty} \frac{n}{2^n} = \frac{1/2}{(1/2)^2} = 2.
+\fitmath{\sum_{n=1}^{\infty} \frac{n}{2^n} = \frac{1/2}{(1/2)^2} = 2.}
 \]
 
 The sum has a meaning in probability. Toss a fair coin until it lands heads: the first head comes on toss $n$ with probability $1/2^n\mathclose{\text{,}}$ so the expected number of tosses, the sum of each possible number $n$ times its probability, is $\sum n/2^n = 2\mathclose{\text{.}}$
@@ -332,13 +332,13 @@ At $x = 1$ the series for $\ln(1 + x)$ becomes the alternating harmonic series $
 For every whole number $n \ge 1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\abs{\ln 2 - \Big(1 - \frac12 + \frac13 - \cdots + \frac{(-1)^{n-1}}{n}\Big)} \\ &\qquad\le \frac{1}{n + 1} \end{aligned}
+\fitmath{\begin{aligned} &\abs{\ln 2 - \Big(1 - \frac12 + \frac13 - \cdots + \frac{(-1)^{n-1}}{n}\Big)} \\ &\qquad\le \frac{1}{n + 1} \end{aligned}}
 \]
 
 and
 
 \[
-\begin{aligned} &\abs{\frac{\pi}{4} - \Big(1 - \frac13 + \frac15 - \cdots + \frac{(-1)^{n-1}}{2n - 1}\Big)} \\ &\qquad\le \frac{1}{2n + 1}. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\frac{\pi}{4} - \Big(1 - \frac13 + \frac15 - \cdots + \frac{(-1)^{n-1}}{2n - 1}\Big)} \\ &\qquad\le \frac{1}{2n + 1}. \end{aligned}}
 \]
 
 Consequently $\ln 2 = 1 - \dfrac12 + \dfrac13 - \dfrac14 + \cdots$ and $\dfrac{\pi}{4} = 1 - \dfrac13 + \dfrac15 - \dfrac17 + \cdots\mathclose{\text{.}}$
@@ -348,19 +348,19 @@ Consequently $\ln 2 = 1 - \dfrac12 + \dfrac13 - \dfrac14 + \cdots$ and $\dfrac{\
 The finite geometric sum of Module 14 gives, for $t \ne -1\mathclose{\text{,}}$ $1 - t + t^2 - \cdots + (-t)^{n-1} = \dfrac{1 - (-t)^n}{1 + t}\mathclose{\text{,}}$ that is,
 
 \[
-\frac{1}{1 + t} = \sum_{k=0}^{n-1} (-1)^k t^k + (-1)^n\frac{t^n}{1 + t}.
+\fitmath{\frac{1}{1 + t} = \sum_{k=0}^{n-1} (-1)^k t^k + (-1)^n\frac{t^n}{1 + t}.}
 \]
 
 Integrate from 0 to 1. The integral of a finite sum is the sum of the integrals, $\int_0^1 t^k\,dt = \dfrac{1}{k + 1}\mathclose{\text{,}}$ and $\int_0^1 \dfrac{dt}{1 + t} = \ln 2\mathclose{\text{,}}$ so
 
 \[
-\ln 2 = \sum_{k=0}^{n-1} \frac{(-1)^k}{k + 1} + (-1)^n \int_0^1 \frac{t^n}{1 + t}\,dt.
+\fitmath{\ln 2 = \sum_{k=0}^{n-1} \frac{(-1)^k}{k + 1} + (-1)^n \int_0^1 \frac{t^n}{1 + t}\,dt.}
 \]
 
 The sum is $1 - \tfrac12 + \cdots + \tfrac{(-1)^{n-1}}{n}\mathclose{\text{.}}$ For $0 \le t \le 1\mathclose{\text{,}}$ $0 \le \dfrac{t^n}{1 + t} \le t^n\mathclose{\text{,}}$ so the last integral lies between 0 and $\int_0^1 t^n\,dt = \dfrac{1}{n + 1}$ (the comparison theorem of Module 9). This is the first inequality, and since $\dfrac{1}{n + 1} \to 0\mathclose{\text{,}}$ the partial sums approach $\ln 2\mathclose{\text{.}}$ For $\dfrac{\pi}{4}\mathclose{\text{,}}$ put $t^2$ for $t$ in the identity:
 
 \[
-\frac{1}{1 + t^2} = \sum_{k=0}^{n-1} (-1)^k t^{2k} + (-1)^n\frac{t^{2n}}{1 + t^2}.
+\fitmath{\frac{1}{1 + t^2} = \sum_{k=0}^{n-1} (-1)^k t^{2k} + (-1)^n\frac{t^{2n}}{1 + t^2}.}
 \]
 
 Integrating from 0 to 1 gives $\arctan 1 = \dfrac{\pi}{4}$ on the left, and on the right the partial sum plus $\pm$ an integral that lies between 0 and $\int_0^1 t^{2n}\,dt = \dfrac{1}{2n + 1}\mathclose{\text{.}}$
@@ -374,16 +374,16 @@ The proof used special features of $\ln(1 + x)$ and $\arctan x\mathclose{\text{.
 Suppose that $\sum c_n (x - a)^n$ has radius of convergence $R\mathclose{\text{,}}$ with $0 < R < \infty\mathclose{\text{,}}$ and that it converges at the endpoint $x = a + R\mathclose{\text{.}}$ Then its sum there is the limit of its sums inside the interval:
 
 \[
-\sum_{n=0}^\infty c_n R^n = \lim_{x\to (a + R)^-}\, \sum_{n=0}^\infty c_n (x - a)^n.
+\fitmath{\sum_{n=0}^\infty c_n R^n = \lim_{x\to (a + R)^-}\, \sum_{n=0}^\infty c_n (x - a)^n.}
 \]
 
 The same holds at $x = a - R\mathclose{\text{,}}$ with the limit from the right.
 \end{theorembox}
 
-This course does not prove Abel’s theorem; books on real analysis do. Its use is this. Suppose $f(x)$ equals the sum of its series inside the interval, $f$ is continuous at an endpoint, and the series converges there. Then the series equals $f$ at that endpoint too, because both are the limit of $f(x)$ as $x$ approaches the endpoint from inside. So, with no new work, $\ln(1 + x) = x - \tfrac{x^2}{2} + \cdots$ on $(-1, 1]\mathclose{\text{,}}$ and $\arctan x = x - \tfrac{x^3}{3} + \cdots$ on $[-1, 1]\mathclose{\text{;}}$ at $x = -1$ the series of $\arctan$ is $-\big(1 - \tfrac13 + \tfrac15 - \cdots\big)\mathclose{\text{,}}$ which converges by the alternating series test.
+This course does not prove Abel’s theorem; books on real analysis do. Its use is this. Suppose $f(x)$ equals the sum of its series inside the interval, $f$ is continuous at an endpoint, and the series converges there. Then the series equals $f$ at that endpoint too, because both are the limit of $f(x)$ as $x$ approaches the endpoint from inside. So, with no new work, $\ln(1 + x) = x - \tfrac{x^2}{2} + \cdots$ on $(-1,\allowbreak 1]\mathclose{\text{,}}$ and $\arctan x = x - \tfrac{x^3}{3} + \cdots$ on $[-1,\allowbreak 1]\mathclose{\text{;}}$ at $x = -1$ the series of $\arctan$ is $-\big(1 - \tfrac13 + \tfrac15 - \cdots\big)\mathclose{\text{,}}$ which converges by the alternating series test.
 
 \begin{pitfallbox}{Watch out}
-The interval of convergence of a series for $f$ is not the domain of $f\mathclose{\text{.}}$ $\ln(1 + x)$ is defined for every $x > -1\mathclose{\text{,}}$ but its series converges only on $(-1, 1]\mathclose{\text{:}}$ at $x = 2$ its terms $\pm 2^n/n$ grow without bound, although $\ln 3$ exists. Outside its interval of convergence a series tells you nothing about the function.
+The interval of convergence of a series for $f$ is not the domain of $f\mathclose{\text{.}}$ $\ln(1 + x)$ is defined for every $x > -1\mathclose{\text{,}}$ but its series converges only on $(-1,\allowbreak 1]\mathclose{\text{:}}$ at $x = 2$ its terms $\pm 2^n/n$ grow without bound, although $\ln 3$ exists. Outside its interval of convergence a series tells you nothing about the function.
 \end{pitfallbox}
 
 \section{Taylor series}\label{m15:taylor-series}
@@ -391,7 +391,7 @@ The interval of convergence of a series for $f$ is not the domain of $f\mathclos
 So far every series has come from the geometric series. Most functions have nothing to do with it: $e^x\mathclose{\text{,}}$ for instance. Does $e^x$ have a power series, and how would you find it? If a function has a power series, its derivatives fix the coefficients. Take $f(x) = \sum c_n(x - a)^n\mathclose{\text{,}}$ with radius $R > 0\mathclose{\text{,}}$ and differentiate term by term, again and again (Theorem 15.2):
 
 \[
-\begin{aligned} f(x) &= c_0 + c_1(x - a) + c_2(x - a)^2 \\ &\qquad + c_3(x - a)^3 + \cdots \\ f'(x) &= c_1 + 2c_2(x - a) \\ &\qquad + 3c_3(x - a)^2 + \cdots \\ f''(x) &= 2c_2 + 3\cdot2\,c_3(x - a) + \cdots \\ f'''(x) &= 3\cdot2\cdot1\,c_3 + \cdots \end{aligned}
+\fitmath{\begin{aligned} f(x) &= c_0 + c_1(x - a) + c_2(x - a)^2 \\ &\qquad + c_3(x - a)^3 + \cdots \\ f'(x) &= c_1 + 2c_2(x - a) \\ &\qquad + 3c_3(x - a)^2 + \cdots \\ f''(x) &= 2c_2 + 3\cdot2\,c_3(x - a) + \cdots \\ f'''(x) &= 3\cdot2\cdot1\,c_3 + \cdots \end{aligned}}
 \]
 
 At $x = a$ every term that contains $x - a$ is 0, so $f(a) = c_0\mathclose{\text{,}}$ $f'(a) = c_1\mathclose{\text{,}}$ $f''(a) = 2c_2$ and $f'''(a) = 3!\,c_3\mathclose{\text{.}}$
@@ -400,7 +400,7 @@ At $x = a$ every term that contains $x - a$ is 0, so $f(a) = c_0\mathclose{\text
 If $f(x) = \sum c_n(x - a)^n$ for $\abs{x - a} < R\mathclose{\text{,}}$ with $R > 0\mathclose{\text{,}}$ then for every $n \ge 0$
 
 \[
-c_n = \frac{f^{(n)}(a)}{n!}.
+\fitmath{c_n = \frac{f^{(n)}(a)}{n!}.}
 \]
 
 In particular, $f$ has only one power series centred at $a\mathclose{\text{.}}$
@@ -410,7 +410,7 @@ In particular, $f$ has only one power series centred at $a\mathclose{\text{.}}$
 By Theorem 15.2, applied $n$ times, for $\abs{x - a} < R$
 
 \[
-\begin{aligned} f^{(n)}(x) &= \sum_{k=n}^\infty k(k - 1)\cdots(k - n + 1) \\ &\qquad\times c_k (x - a)^{k-n}. \end{aligned}
+\fitmath{\begin{aligned} f^{(n)}(x) &= \sum_{k=n}^\infty k(k - 1)\cdots(k - n + 1) \\ &\qquad\times c_k (x - a)^{k-n}. \end{aligned}}
 \]
 
 At $x = a$ every term with $k > n$ is 0, and the term with $k = n$ is $n(n - 1)\cdots1\cdot c_n = n!\,c_n\mathclose{\text{.}}$ Since the coefficients are fixed by $f\mathclose{\text{,}}$ two power series for $f$ about $a$ have the same coefficients: they are the same series.
@@ -422,13 +422,13 @@ Here $f^{(0)}$ means $f$ itself and $0! = 1\mathclose{\text{,}}$ so the formula 
 Let $f$ have derivatives of every order at $a\mathclose{\text{.}}$ The \textbf{Taylor series} of $f$ about $a$ (or centred at $a\mathclose{\text{)}}$ is
 
 \[
-\begin{aligned} &\sum_{n=0}^\infty \frac{f^{(n)}(a)}{n!}(x - a)^n \\ &\quad= f(a) + f'(a)(x - a) \\ &\qquad + \frac{f''(a)}{2!}(x - a)^2 + \cdots. \end{aligned}
+\fitmath{\begin{aligned} &\sum_{n=0}^\infty \frac{f^{(n)}(a)}{n!}(x - a)^n \\ &\quad= f(a) + f'(a)(x - a) \\ &\qquad + \frac{f''(a)}{2!}(x - a)^2 + \cdots. \end{aligned}}
 \]
 
 Its partial sum
 
 \[
-T_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k
+\fitmath{T_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k}
 \]
 
 is the \textbf{Taylor polynomial} of degree $n$ of $f$ about $a\mathclose{\text{.}}$ When $a = 0$ they are called the \textbf{Maclaurin series} and the \textbf{Maclaurin polynomials} of $f\mathclose{\text{.}}$
@@ -444,7 +444,7 @@ Find the Maclaurin series of $e^x$ and its radius of convergence.
 Every derivative of $e^x$ is $e^x$ (Module 6), so $f^{(n)}(0) = e^0 = 1$ for every $n\mathclose{\text{,}}$ and the Maclaurin series is
 
 \[
-\sum_{n=0}^\infty \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots.
+\fitmath{\sum_{n=0}^\infty \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots.}
 \]
 
 By Example 15.2 it converges for every $x\mathclose{\text{:}}$ $R = \infty\mathclose{\text{.}}$ Its Taylor polynomials $T_1(x) = 1 + x$ and $T_2(x) = 1 + x + \tfrac12 x^2$ are the approximations of Example 7.13 (\hyperref[m07:the-rule]{Section 7.5}), where L’Hôpital’s rule showed that $e^x - 1 - x \approx \tfrac12 x^2$ near 0. Section 15.5 proves that the series equals $e^x$ for every $x\mathclose{\text{.}}$ At $x = 1$ it gives $e = 1 + 1 + \tfrac{1}{2!} + \tfrac{1}{3!} + \cdots\mathclose{\text{,}}$ and at $x = -1$ it gives $1/e = 1 - 1 + \tfrac{1}{2!} - \tfrac{1}{3!} + \cdots \approx 0.367879\mathclose{\text{,}}$ the sum estimated in Example 14.14.
@@ -453,22 +453,22 @@ By Example 15.2 it converges for every $x\mathclose{\text{:}}$ $R = \infty\mathc
 \begin{examplebox}{Example 15.8\enspace\textperiodcentered\enspace The series of $\sin x$ and $\cos x$}
 Find the Maclaurin series of $\sin x$ and of $\cos x\mathclose{\text{,}}$ and their radii of convergence.
 
-The derivatives of $\sin x$ are $\cos x\mathclose{\text{,}}$ $-\sin x\mathclose{\text{,}}$ $-\cos x\mathclose{\text{,}}$ $\sin x\mathclose{\text{,}}$ and then the cycle of four repeats. At 0 the values of $\sin x$ and its derivatives are $0, 1, 0, -1, 0, 1, 0, -1, \dots\mathclose{\text{.}}$ So only odd powers appear, with alternating signs:
+The derivatives of $\sin x$ are $\cos x\mathclose{\text{,}}$ $-\sin x\mathclose{\text{,}}$ $-\cos x\mathclose{\text{,}}$ $\sin x\mathclose{\text{,}}$ and then the cycle of four repeats. At 0 the values of $\sin x$ and its derivatives are $0,\allowbreak 1,\allowbreak 0,\allowbreak -1,\allowbreak 0,\allowbreak 1,\allowbreak 0,\allowbreak -1,\allowbreak \dots\mathclose{\text{.}}$ So only odd powers appear, with alternating signs:
 
 \[
-\begin{aligned} \sin x &= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots \\ &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n+1}}{(2n + 1)!}. \end{aligned}
+\fitmath{\begin{aligned} \sin x &= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots \\ &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n+1}}{(2n + 1)!}. \end{aligned}}
 \]
 
-For $\cos x$ the values at 0 are $1, 0, -1, 0, 1, \dots\mathclose{\text{,}}$ and only even powers appear:
+For $\cos x$ the values at 0 are $1,\allowbreak 0,\allowbreak -1,\allowbreak 0,\allowbreak 1,\allowbreak \dots\mathclose{\text{,}}$ and only even powers appear:
 
 \[
-\begin{aligned} \cos x &= 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots \\ &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n}}{(2n)!}. \end{aligned}
+\fitmath{\begin{aligned} \cos x &= 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots \\ &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n}}{(2n)!}. \end{aligned}}
 \]
 
 (The equals signs anticipate Section 15.5, which proves them; so far these are the Maclaurin series.) For the sine series, the ratio of two consecutive nonzero terms is
 
 \[
-\begin{aligned} &\abs{\frac{x^{2n+3}/(2n + 3)!}{x^{2n+1}/(2n + 1)!}} \\ &\quad= \frac{x^2}{(2n + 2)(2n + 3)} \to 0, \end{aligned}
+\fitmath{\begin{aligned} &\abs{\frac{x^{2n+3}/(2n + 3)!}{x^{2n+1}/(2n + 1)!}} \\ &\quad= \frac{x^2}{(2n + 2)(2n + 3)} \to 0, \end{aligned}}
 \]
 
 so it converges for every $x\mathclose{\text{,}}$ and the cosine series likewise: $R = \infty$ for both. Each series is the term-by-term derivative of the other, up to a sign, as $(\sin x)' = \cos x$ and $(\cos x)' = -\sin x$ require. And the odd function $\sin$ has only odd powers, the even function $\cos$ only even ones.
@@ -480,19 +480,19 @@ Find the Taylor polynomial $T_3$ of $\sqrt x$ about 4, and use $T_1\mathclose{\t
 The derivatives of $f(x) = x^{1/2}$ come from the power rule:
 
 \[
-\begin{aligned} f'(x) &= \tfrac12 x^{-1/2}, & f''(x) &= -\tfrac14 x^{-3/2}, \\ f'''(x) &= \tfrac38 x^{-5/2}. & & \end{aligned}
+\fitmath{\begin{aligned} f'(x) &= \tfrac12 x^{-1/2}, & f''(x) &= -\tfrac14 x^{-3/2}, \\ f'''(x) &= \tfrac38 x^{-5/2}. & & \end{aligned}}
 \]
 
 At 4, since $4^{1/2} = 2\mathclose{\text{,}}$ $4^{3/2} = 8$ and $4^{5/2} = 32\mathclose{\text{,}}$ the values are $f(4) = 2\mathclose{\text{,}}$ $f'(4) = \tfrac14\mathclose{\text{,}}$ $f''(4) = -\tfrac{1}{32}$ and $f'''(4) = \tfrac{3}{256}\mathclose{\text{.}}$ Divide by $0!\mathclose{\text{,}}$ $1!\mathclose{\text{,}}$ $2!$ and $3!\mathclose{\text{:}}$
 
 \[
-\begin{aligned} T_3(x) = 2 &+ \frac{x - 4}{4} - \frac{(x - 4)^2}{64} \\ &+ \frac{(x - 4)^3}{512}, \end{aligned}
+\fitmath{\begin{aligned} T_3(x) = 2 &+ \frac{x - 4}{4} - \frac{(x - 4)^2}{64} \\ &+ \frac{(x - 4)^3}{512}, \end{aligned}}
 \]
 
 and $T_1$ and $T_2$ are its first two and three terms. At $x = 4.1\mathclose{\text{,}}$ where $x - 4 = 0.1\mathclose{\text{,}}$
 
 \[
-\begin{aligned} T_1(4.1) &= 2.025, \\ T_2(4.1) &= 2.025 - 0.00015625 \\ &= 2.02484375, \\ T_3(4.1) &= T_2(4.1) + 0.000001953125 \\ &\approx 2.0248457. \end{aligned}
+\fitmath{\begin{aligned} T_1(4.1) &= 2.025, \\ T_2(4.1) &= 2.025 - 0.00015625 \\ &= 2.02484375, \\ T_3(4.1) &= T_2(4.1) + 0.000001953125 \\ &\approx 2.0248457. \end{aligned}}
 \]
 
 A calculator gives $\sqrt{4.1} \approx 2.02484567\mathclose{\text{:}}$ the errors are about $-1.5 \times 10^{-4}\mathclose{\text{,}}$ $1.9 \times 10^{-6}$ and $-3.0 \times 10^{-8}\mathclose{\text{.}}$ Each new term gains about two correct digits here. $T_1$ is the linearisation of Example 7.5.
@@ -501,25 +501,25 @@ A calculator gives $\sqrt{4.1} \approx 2.02484567\mathclose{\text{:}}$ the error
 \textbf{The binomial series.} For any real number $k$ and $x > -1\mathclose{\text{,}}$ the derivatives of $f(x) = (1 + x)^k$ follow from the power rule of Module 6:
 
 \[
-\begin{aligned} f'(x) &= k(1 + x)^{k-1}, \\ f''(x) &= k(k - 1)(1 + x)^{k-2}, \end{aligned}
+\fitmath{\begin{aligned} f'(x) &= k(1 + x)^{k-1}, \\ f''(x) &= k(k - 1)(1 + x)^{k-2}, \end{aligned}}
 \]
 
 and in general $f^{(n)}(x) = k(k - 1)\cdots(k - n + 1)(1 + x)^{k-n}\mathclose{\text{.}}$ At 0, $f^{(n)}(0) = k(k - 1)\cdots(k - n + 1)\mathclose{\text{,}}$ so the Maclaurin coefficients are the \textbf{binomial coefficients}
 
 \[
-\begin{aligned} \binom{k}{n} &= \frac{k(k - 1)\cdots(k - n + 1)}{n!}, \\ \binom{k}{0} &= 1, \end{aligned}
+\fitmath{\begin{aligned} \binom{k}{n} &= \frac{k(k - 1)\cdots(k - n + 1)}{n!}, \\ \binom{k}{0} &= 1, \end{aligned}}
 \]
 
 read “k choose n”. The Maclaurin series of $(1 + x)^k$ is the \textbf{binomial series}
 
 \[
-\begin{aligned} \sum_{n=0}^\infty \binom{k}{n}x^n &= 1 + kx + \frac{k(k - 1)}{2!}x^2 \\ &\quad + \frac{k(k - 1)(k - 2)}{3!}x^3 + \cdots. \end{aligned}
+\fitmath{\begin{aligned} \sum_{n=0}^\infty \binom{k}{n}x^n &= 1 + kx + \frac{k(k - 1)}{2!}x^2 \\ &\quad + \frac{k(k - 1)(k - 2)}{3!}x^3 + \cdots. \end{aligned}}
 \]
 
 When $k$ is a whole number, $k \ge 0\mathclose{\text{,}}$ every coefficient with $n > k$ contains the factor $k - k = 0\mathclose{\text{,}}$ so the series stops: it is the binomial theorem of algebra, as in $(1 + x)^3 = 1 + 3x + 3x^2 + x^3\mathclose{\text{.}}$ For every other $k$ no coefficient is 0, and the ratio test gives
 
 \[
-\abs{\frac{\binom{k}{n+1}x^{n+1}}{\binom{k}{n}x^n}} = \frac{\abs{k - n}}{n + 1}\,\abs{x} \to \abs{x},
+\fitmath{\abs{\frac{\binom{k}{n+1}x^{n+1}}{\binom{k}{n}x^n}} = \frac{\abs{k - n}}{n + 1}\,\abs{x} \to \abs{x},}
 \]
 
 so the radius of convergence is 1.
@@ -528,7 +528,7 @@ so the radius of convergence is 1.
 For every real number $k$ and every $x$ with $\abs{x} < 1\mathclose{\text{,}}$
 
 \[
-(1 + x)^k = \sum_{n=0}^\infty \binom{k}{n}x^n.
+\fitmath{(1 + x)^k = \sum_{n=0}^\infty \binom{k}{n}x^n.}
 \]
 \end{theorembox}
 
@@ -536,19 +536,19 @@ For every real number $k$ and every $x$ with $\abs{x} < 1\mathclose{\text{,}}$
 Let $g(x)$ be the sum of the series for $\abs{x} < 1\mathclose{\text{.}}$ By Theorem 15.2, renaming $n - 1$ as $n\mathclose{\text{,}}$
 
 \[
-\begin{aligned} g'(x) &= \sum_{n=1}^\infty n\binom{k}{n}x^{n-1} \\ &= \sum_{n=0}^\infty (n + 1)\binom{k}{n+1}x^n. \end{aligned}
+\fitmath{\begin{aligned} g'(x) &= \sum_{n=1}^\infty n\binom{k}{n}x^{n-1} \\ &= \sum_{n=0}^\infty (n + 1)\binom{k}{n+1}x^n. \end{aligned}}
 \]
 
 From the definition, $\binom{k}{n+1} = \binom{k}{n}\dfrac{k - n}{n + 1}\mathclose{\text{,}}$ so $(n + 1)\binom{k}{n+1} = (k - n)\binom{k}{n}\mathclose{\text{.}}$ Also $x\,g'(x) = \sum n\binom{k}{n}x^n$ (the term with $n = 0$ is 0). Adding,
 
 \[
-\begin{aligned} &(1 + x)\,g'(x) \\ &\quad= \sum_{n=0}^\infty \big[(k - n) + n\big]\binom{k}{n}x^n \\ &\quad= k\,g(x). \end{aligned}
+\fitmath{\begin{aligned} &(1 + x)\,g'(x) \\ &\quad= \sum_{n=0}^\infty \big[(k - n) + n\big]\binom{k}{n}x^n \\ &\quad= k\,g(x). \end{aligned}}
 \]
 
 Now let $h(x) = g(x)(1 + x)^{-k}\mathclose{\text{.}}$ By the product rule,
 
 \[
-\begin{aligned} h'(x) &= \frac{g'(x)}{(1 + x)^k} - \frac{k\,g(x)}{(1 + x)^{k+1}} \\ &= \frac{(1 + x)g'(x) - k\,g(x)}{(1 + x)^{k+1}} = 0 \end{aligned}
+\fitmath{\begin{aligned} h'(x) &= \frac{g'(x)}{(1 + x)^k} - \frac{k\,g(x)}{(1 + x)^{k+1}} \\ &= \frac{(1 + x)g'(x) - k\,g(x)}{(1 + x)^{k+1}} = 0 \end{aligned}}
 \]
 
 for $\abs{x} < 1\mathclose{\text{.}}$ A function whose derivative is 0 on an interval is constant (Module 8), so $h(x) = h(0) = g(0) = 1\mathclose{\text{,}}$ that is, $g(x) = (1 + x)^k\mathclose{\text{.}}$
@@ -562,19 +562,19 @@ Find the first four terms of the binomial series of (a) $\sqrt{1 + x}$ and (b) $
 \textbf{(a)} Here $k = \tfrac12\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \binom{1/2}{1} &= \frac12, \\ \binom{1/2}{2} &= \frac{\tfrac12\cdot\big(-\tfrac12\big)}{2} = -\frac18, \\ \binom{1/2}{3} &= \frac{\tfrac12\cdot\big(-\tfrac12\big)\cdot\big(-\tfrac32\big)}{6} = \frac{1}{16}, \end{aligned}
+\fitmath{\begin{aligned} \binom{1/2}{1} &= \frac12, \\ \binom{1/2}{2} &= \frac{\tfrac12\cdot\big(-\tfrac12\big)}{2} = -\frac18, \\ \binom{1/2}{3} &= \frac{\tfrac12\cdot\big(-\tfrac12\big)\cdot\big(-\tfrac32\big)}{6} = \frac{1}{16}, \end{aligned}}
 \]
 
 so for $\abs{x} < 1$
 
 \[
-\sqrt{1 + x} = 1 + \frac{x}{2} - \frac{x^2}{8} + \frac{x^3}{16} - \cdots.
+\fitmath{\sqrt{1 + x} = 1 + \frac{x}{2} - \frac{x^2}{8} + \frac{x^3}{16} - \cdots.}
 \]
 
 \textbf{(b)} Now $k = -\tfrac12\mathclose{\text{,}}$ with $-x$ in place of $x\mathclose{\text{.}}$ The coefficients are $\binom{-1/2}{1} = -\tfrac12\mathclose{\text{,}}$ $\binom{-1/2}{2} = \tfrac{(-1/2)(-3/2)}{2} = \tfrac38$ and $\binom{-1/2}{3} = \tfrac{(-1/2)(-3/2)(-5/2)}{6} = -\tfrac{5}{16}\mathclose{\text{,}}$ and multiplying by $(-x)^n$ makes every sign positive:
 
 \[
-\frac{1}{\sqrt{1 - x}} = 1 + \frac{x}{2} + \frac{3x^2}{8} + \frac{5x^3}{16} + \cdots,
+\fitmath{\frac{1}{\sqrt{1 - x}} = 1 + \frac{x}{2} + \frac{3x^2}{8} + \frac{5x^3}{16} + \cdots,}
 \]
 
 for $\abs{x} < 1\mathclose{\text{.}}$
@@ -599,7 +599,7 @@ $(1 + x)^k$ & \adjustbox{max width=\linewidth}{$\displaystyle\sum_{n=0}^\infty \
 \bottomrule
 \end{xltabular}
 
-When $k$ is a nonnegative integer, the binomial series stops and equals $(1 + x)^k$ for every real $x\mathclose{\text{,}}$ not only inside $(-1, 1)\mathclose{\text{.}}$ For every other $k\mathclose{\text{,}}$ the radius is 1 and the endpoints need separate tests. The last column for $e^x\mathclose{\text{,}}$ $\sin x$ and $\cos x$ is proved in Section 15.5 (Theorem 15.9).
+When $k$ is a nonnegative integer, the binomial series stops and equals $(1 + x)^k$ for every real $x\mathclose{\text{,}}$ not only inside $(-1,\allowbreak 1)\mathclose{\text{.}}$ For every other $k\mathclose{\text{,}}$ the radius is 1 and the endpoints need separate tests. The last column for $e^x\mathclose{\text{,}}$ $\sin x$ and $\cos x$ is proved in Section 15.5 (Theorem 15.9).
 
 \begin{keyideabox}{Key idea}
 A handful of series generate almost all the others: the geometric series, the series of $e^x\mathclose{\text{,}}$ $\sin x$ and $\cos x\mathclose{\text{,}}$ and the binomial series. New series come from these by substituting, multiplying by a power of $x\mathclose{\text{,}}$ differentiating and integrating, which is usually far quicker than computing derivatives, and by uniqueness (Theorem 15.5) the result is the Taylor series.
@@ -617,13 +617,13 @@ Find $\displaystyle\int_0^1 e^{-x^2}\,dx$ to three decimal places.
 Substitute $u = -x^2$ in the series of $e^u\mathclose{\text{,}}$ which converges for every $u\mathclose{\text{:}}$
 
 \[
-\begin{aligned} e^{-x^2} &= \sum_{n=0}^\infty \frac{(-x^2)^n}{n!} \\ &= 1 - x^2 + \frac{x^4}{2!} - \frac{x^6}{3!} + \cdots. \end{aligned}
+\fitmath{\begin{aligned} e^{-x^2} &= \sum_{n=0}^\infty \frac{(-x^2)^n}{n!} \\ &= 1 - x^2 + \frac{x^4}{2!} - \frac{x^6}{3!} + \cdots. \end{aligned}}
 \]
 
 Integrate term by term from 0 to 1 (Theorem 15.2, with $R = \infty\mathclose{\text{):}}$
 
 \[
-\begin{aligned} \int_0^1 e^{-x^2}\,dx &= \sum_{n=0}^\infty \frac{(-1)^n}{(2n + 1)\,n!} \\ &= 1 - \frac13 + \frac{1}{10} - \frac{1}{42} + \frac{1}{216} \\ &\qquad - \frac{1}{1320} + \frac{1}{9360} - \cdots. \end{aligned}
+\fitmath{\begin{aligned} \int_0^1 e^{-x^2}\,dx &= \sum_{n=0}^\infty \frac{(-1)^n}{(2n + 1)\,n!} \\ &= 1 - \frac13 + \frac{1}{10} - \frac{1}{42} + \frac{1}{216} \\ &\qquad - \frac{1}{1320} + \frac{1}{9360} - \cdots. \end{aligned}}
 \]
 
 The terms alternate in sign and decrease in size to 0, so the alternating series bound applies: the sum of the first six terms, $0.746729$ to six places, differs from the integral by less than the seventh term, $1/9360 < 0.00011\mathclose{\text{.}}$ So the integral lies between 0.74672 and 0.74684, and to three decimal places it is 0.747. Up to scaling, $e^{-x^2}$ is the bell curve of the normal distribution (Module 12), so integrals like this one give the probabilities of that distribution, which have no formula in elementary functions.
@@ -648,7 +648,7 @@ print(sp.series(sp.sqrt(x), x, 4, 3))
 1 - (x - 4)**2/64 + x/4 + O((x - 4)**3, (x, 4))
 \end{codeoutput}
 
-\code{O(x**6)}, read “big O of x to the 6”, stands for the terms of degree 6 and higher that were left out, as in the big-O notation of Module 4. \code{.removeO()} drops it and leaves a Taylor polynomial, here $T_7$ of $\sin x\mathclose{\text{,}}$ which SymPy prints with the highest power first. The third line is $T_2$ of $\sqrt x$ about 4, from Example 15.9, with the polynomial rearranged: $2 + \tfrac{x - 4}{4}$ is $1 + \tfrac{x}{4}\mathclose{\text{.}}$ SymPy also handles a symbolic exponent, and functions whose coefficients you would not want to compute by hand:
+\code{O(x**6)}, read “big O of x to the 6”, stands for the terms of degree 6 and higher that were left out, as in the big-O notation of Module 4. \code{.\allowbreak{}removeO()} drops it and leaves a Taylor polynomial, here $T_7$ of $\sin x\mathclose{\text{,}}$ which SymPy prints with the highest power first. The third line is $T_2$ of $\sqrt x$ about 4, from Example 15.9, with the polynomial rearranged: $2 + \tfrac{x - 4}{4}$ is $1 + \tfrac{x}{4}\mathclose{\text{.}}$ SymPy also handles a symbolic exponent, and functions whose coefficients you would not want to compute by hand:
 
 \codetitle{Python}
 \begin{codepython}
@@ -683,7 +683,7 @@ With no fourth argument, SymPy expands about the centre 4 (with its default orde
 In practice nobody sums a whole series: you stop at some $T_n\mathclose{\text{.}}$ Figure 15.2 shows how the Maclaurin polynomials of $\sin x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} T_1(x) &= x, \\ T_3(x) &= x - \frac{x^3}{6}, \\ T_5(x) &= x - \frac{x^3}{6} + \frac{x^5}{120}, \end{aligned}
+\fitmath{\begin{aligned} T_1(x) &= x, \\ T_3(x) &= x - \frac{x^3}{6}, \\ T_5(x) &= x - \frac{x^3}{6} + \frac{x^5}{120}, \end{aligned}}
 \]
 
 approximate it. (Since every even coefficient is 0, $T_2 = T_1$ and $T_4 = T_3\mathclose{\text{.)}}$ Each hugs the curve around 0, and the higher the degree, the wider the stretch on which it does.
@@ -723,7 +723,7 @@ The web edition has an interactive demonstration here (\code{taylor-explorer}): 
 A Taylor polynomial is useful only when you know how far it is from the function. The difference
 
 \[
-R_n(x) = f(x) - T_n(x)
+\fitmath{R_n(x) = f(x) - T_n(x)}
 \]
 
 is the \textbf{remainder} of degree $n$ ($R_n(x)$ reads “R n of x”). Since $T_n(x)$ is a partial sum of the Taylor series, $f(x)$ equals the sum of its Taylor series exactly when $R_n(x) \to 0$ as $n \to \infty\mathclose{\text{.}}$ Taylor’s theorem gives a formula for the remainder.
@@ -732,7 +732,7 @@ is the \textbf{remainder} of degree $n$ ($R_n(x)$ reads “R n of x”). Since $
 Let $n \ge 0$ be a whole number, and let $f$ have derivatives up to order $n + 1$ on an open interval $I$ that contains $a\mathclose{\text{.}}$ Then for every $x$ in $I\mathclose{\text{,}}$
 
 \[
-\begin{aligned} f(x) &= T_n(x) + R_n(x), \\ R_n(x) &= \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}, \end{aligned}
+\fitmath{\begin{aligned} f(x) &= T_n(x) + R_n(x), \\ R_n(x) &= \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}, \end{aligned}}
 \]
 
 for some number $c$ between $a$ and $x$ (with $c = a$ if $x = a\mathclose{\text{).}}$
@@ -744,25 +744,25 @@ This form of $R_n$ is the \textbf{Lagrange form} of the remainder. For $n = 0$ t
 If $x = a\mathclose{\text{,}}$ both sides equal $f(a)\mathclose{\text{.}}$ So let $x \ne a\mathclose{\text{,}}$ and let $K$ be the number for which
 
 \[
-f(x) = T_n(x) + \frac{K}{(n + 1)!}(x - a)^{n+1};
+\fitmath{f(x) = T_n(x) + \frac{K}{(n + 1)!}(x - a)^{n+1};}
 \]
 
 it exists because $(x - a)^{n+1} \ne 0\mathclose{\text{.}}$ The task is to show that $K = f^{(n+1)}(c)$ for some $c$ between $a$ and $x\mathclose{\text{.}}$ Keep $x$ fixed, and define, for $t$ in the closed interval between $a$ and $x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} g(t) &= f(x) - \sum_{k=0}^{n} \frac{f^{(k)}(t)}{k!}(x - t)^k \\ &\qquad - \frac{K}{(n + 1)!}(x - t)^{n+1}. \end{aligned}
+\fitmath{\begin{aligned} g(t) &= f(x) - \sum_{k=0}^{n} \frac{f^{(k)}(t)}{k!}(x - t)^k \\ &\qquad - \frac{K}{(n + 1)!}(x - t)^{n+1}. \end{aligned}}
 \]
 
 At $t = x$ every term of the sum with $k \ge 1$ is 0, and the term with $k = 0$ is $f(x)\mathclose{\text{,}}$ so $g(x) = 0\mathclose{\text{;}}$ and $g(a) = 0$ by the choice of $K\mathclose{\text{.}}$ Now differentiate with respect to $t\mathclose{\text{.}}$ The term with $k = 0\mathclose{\text{,}}$ $f(t)\mathclose{\text{,}}$ has derivative $f'(t)\mathclose{\text{,}}$ and by the product rule the term with $k \ge 1$ has derivative
 
 \[
-\frac{f^{(k+1)}(t)}{k!}(x - t)^k - \frac{f^{(k)}(t)}{(k - 1)!}(x - t)^{k-1}.
+\fitmath{\frac{f^{(k+1)}(t)}{k!}(x - t)^k - \frac{f^{(k)}(t)}{(k - 1)!}(x - t)^{k-1}.}
 \]
 
 Added up, the second part of each of these cancels the first part of the one before: the sum \textbf{telescopes}, and only $\dfrac{f^{(n+1)}(t)}{n!}(x - t)^n$ survives. So
 
 \[
-\begin{aligned} g'(t) &= -\frac{f^{(n+1)}(t)}{n!}(x - t)^n \\ &\qquad + \frac{K}{n!}(x - t)^n \\ &= \frac{(x - t)^n}{n!}\big(K - f^{(n+1)}(t)\big). \end{aligned}
+\fitmath{\begin{aligned} g'(t) &= -\frac{f^{(n+1)}(t)}{n!}(x - t)^n \\ &\qquad + \frac{K}{n!}(x - t)^n \\ &= \frac{(x - t)^n}{n!}\big(K - f^{(n+1)}(t)\big). \end{aligned}}
 \]
 
 The function $g$ is differentiable, and $g(a) = g(x) = 0\mathclose{\text{,}}$ so by Rolle’s theorem (Module 8) $g'(c) = 0$ for some $c$ strictly between $a$ and $x\mathclose{\text{.}}$ There $(x - c)^n \ne 0\mathclose{\text{,}}$ so $K = f^{(n+1)}(c)\mathclose{\text{.}}$
@@ -774,14 +774,14 @@ For example, for $e^x$ with $a = 0\mathclose{\text{,}}$ $n = 3$ and $x = 1\mathc
 \textbf{Taylor’s inequality.} If $\abs{f^{(n+1)}(t)} \le M$ for every $t$ between $a$ and $x\mathclose{\text{,}}$ then
 
 \[
-\abs{f(x) - T_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.
+\fitmath{\abs{f(x) - T_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.}
 \]
 \end{keyideabox}
 
 Taylor’s theorem also says how good $T_n$ is near $a\mathclose{\text{.}}$ Suppose $f^{(n+1)}$ is continuous on $I\mathclose{\text{.}}$ On a closed interval around $a$ inside $I$ it is bounded, say by $M$ (the Extreme Value Theorem of Module 3), and for $x \ne a$ in that interval
 
 \[
-\abs{\frac{f(x) - T_n(x)}{(x - a)^n}} \le \frac{M}{(n + 1)!}\,\abs{x - a},
+\fitmath{\abs{\frac{f(x) - T_n(x)}{(x - a)^n}} \le \frac{M}{(n + 1)!}\,\abs{x - a},}
 \]
 
 which tends to 0 as $x \to a\mathclose{\text{.}}$ So the error of $T_n$ is small even compared with $(x - a)^n\mathclose{\text{;}}$ for $n = 1$ this is Theorem 7.1. In this sense $T_n$ is the best polynomial approximation of degree $n$ near $a\mathclose{\text{.}}$ No other polynomial $p$ of degree at most $n$ does as well: if $\big(f(x) - p(x)\big)/(x - a)^n$ also tended to 0, then so would $q(x)/(x - a)^n\mathclose{\text{,}}$ where $q = T_n - p\mathclose{\text{.}}$ Write $q(x) = d_0 + d_1(x - a) + \cdots + d_n(x - a)^n\mathclose{\text{.}}$ Then $q(x)\mathclose{\text{,}}$ $q(x)/(x - a)\mathclose{\text{,}}$ …, $q(x)/(x - a)^{n-1}$ tend to 0 as well, being $q(x)/(x - a)^n$ times a power of $x - a\mathclose{\text{.}}$ The first limit is $d_0\mathclose{\text{,}}$ so $d_0 = 0\mathclose{\text{;}}$ then the second is $d_1\mathclose{\text{,}}$ so $d_1 = 0\mathclose{\text{;}}$ and so on up to $d_n = 0\mathclose{\text{.}}$ So $p = T_n\mathclose{\text{.}}$
@@ -794,34 +794,34 @@ which tends to 0 as $x \to a\mathclose{\text{.}}$ So the error of $T_n$ is small
 \textbf{(a)} Every derivative of $\sin$ is $\pm\sin$ or $\pm\cos\mathclose{\text{,}}$ so $M = 1$ will do for every $n\mathclose{\text{.}}$ With $n = 5\mathclose{\text{,}}$ Taylor’s inequality gives $\abs{R_5(0.5)} \le 0.5^6/6! \approx 2.2 \times 10^{-5}\mathclose{\text{.}}$ You can do better. The coefficient of $x^6$ in the series of $\sin x$ is 0, so $T_5 = T_6\mathclose{\text{,}}$ and with $n = 6$
 
 \[
-\begin{aligned} &\abs{\sin 0.5 - T_5(0.5)} = \abs{R_6(0.5)} \\ &\quad\le \frac{0.5^7}{7!} = \frac{0.0078125}{5040} \\ &\quad\approx 1.55 \times 10^{-6}. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\sin 0.5 - T_5(0.5)} = \abs{R_6(0.5)} \\ &\quad\le \frac{0.5^7}{7!} = \frac{0.0078125}{5040} \\ &\quad\approx 1.55 \times 10^{-6}. \end{aligned}}
 \]
 
 Indeed $T_5(0.5) = \tfrac12 - \tfrac{1}{48} + \tfrac{1}{3840} \approx 0.4794271\mathclose{\text{,}}$ while $\sin 0.5 \approx 0.4794255\mathclose{\text{:}}$ the error is about $-1.54 \times 10^{-6}\mathclose{\text{,}}$ whose size is very close to the bound.
 
-\textbf{(b)} Here $n = 2$ and $f'''(t) = \tfrac38 t^{-5/2}\mathclose{\text{,}}$ which decreases as $t$ grows, so on $[4, 4.1]$ it is largest at $t = 4\mathclose{\text{:}}$ $M = \tfrac38\cdot 4^{-5/2} = \tfrac{3}{256}\mathclose{\text{.}}$ So
+\textbf{(b)} Here $n = 2$ and $f'''(t) = \tfrac38 t^{-5/2}\mathclose{\text{,}}$ which decreases as $t$ grows, so on $[4,\allowbreak 4.1]$ it is largest at $t = 4\mathclose{\text{:}}$ $M = \tfrac38\cdot 4^{-5/2} = \tfrac{3}{256}\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} &\abs{\sqrt{4.1} - T_2(4.1)} \le \frac{3/256}{3!}\,(0.1)^3 \\ &\quad= \frac{1}{512\,000} \approx 1.95 \times 10^{-6}. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\sqrt{4.1} - T_2(4.1)} \le \frac{3/256}{3!}\,(0.1)^3 \\ &\quad= \frac{1}{512\,000} \approx 1.95 \times 10^{-6}. \end{aligned}}
 \]
 
 The actual error is about $1.92 \times 10^{-6}\mathclose{\text{.}}$ The Lagrange form also gives the sign: $R_2(4.1) = \dfrac{f'''(c)}{3!}(0.1)^3$ with $f'''(c) > 0\mathclose{\text{,}}$ so the remainder is positive, and $T_2(4.1) = 2.02484375$ is slightly too small.
 \end{examplebox}
 
-\begin{examplebox}{Example 15.13\enspace\textperiodcentered\enspace A polynomial for $e^x$ on $[-1, 1]$}
-Find a degree $n$ for which the Maclaurin polynomial $T_n$ of $e^x$ satisfies $\abs{e^x - T_n(x)} < 10^{-6}$ for every $x$ in $[-1, 1]\mathclose{\text{.}}$
+\begin{examplebox}{Example 15.13\enspace\textperiodcentered\enspace A polynomial for $e^x$ on $[-1,\allowbreak 1]$}
+Find a degree $n$ for which the Maclaurin polynomial $T_n$ of $e^x$ satisfies $\abs{e^x - T_n(x)} < 10^{-6}$ for every $x$ in $[-1,\allowbreak 1]\mathclose{\text{.}}$
 
 Every derivative of $e^x$ is $e^x\mathclose{\text{,}}$ and for $t$ between 0 and $x\mathclose{\text{,}}$ with $\abs{x} \le 1\mathclose{\text{,}}$ $e^t \le e^1 < 3\mathclose{\text{.}}$ So $M = 3$ will do, and
 
 \[
-\begin{aligned} \abs{e^x - T_n(x)} &\le \frac{3}{(n + 1)!}\abs{x}^{n+1} \\ &\le \frac{3}{(n + 1)!}. \end{aligned}
+\fitmath{\begin{aligned} \abs{e^x - T_n(x)} &\le \frac{3}{(n + 1)!}\abs{x}^{n+1} \\ &\le \frac{3}{(n + 1)!}. \end{aligned}}
 \]
 
 This is less than $10^{-6}$ when $(n + 1)! > 3\,000\,000\mathclose{\text{.}}$ Since $9! = 362\,880$ and $10! = 3\,628\,800\mathclose{\text{,}}$ $n + 1 = 10$ is enough: $T_9$ is within $10^{-6}$ of $e^x$ on the whole interval. The bound is not wasteful here. At $x = 1$ the error of $T_8$ is about $3.1 \times 10^{-6}\mathclose{\text{,}}$ too large, while that of $T_9$ is about $3.0 \times 10^{-7}\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Taylor’s inequality needs $M$ to bound $\abs{f^{(n+1)}}$ on the whole interval between $a$ and $x\mathclose{\text{,}}$ not only at $a\mathclose{\text{.}}$ For $e^x$ on $[0, 1]\mathclose{\text{,}}$ the bound $M = f^{(n+1)}(0) = 1$ is too small: at $x = 1$ it would promise $\abs{e - T_9(1)} \le 1/10! \approx 2.8 \times 10^{-7}\mathclose{\text{,}}$ but the error is $3.0 \times 10^{-7}\mathclose{\text{.}}$ Take the largest value of $\abs{f^{(n+1)}}$ on the interval, or any number above it.
+Taylor’s inequality needs $M$ to bound $\abs{f^{(n+1)}}$ on the whole interval between $a$ and $x\mathclose{\text{,}}$ not only at $a\mathclose{\text{.}}$ For $e^x$ on $[0,\allowbreak 1]\mathclose{\text{,}}$ the bound $M = f^{(n+1)}(0) = 1$ is too small: at $x = 1$ it would promise $\abs{e - T_9(1)} \le 1/10! \approx 2.8 \times 10^{-7}\mathclose{\text{,}}$ but the error is $3.0 \times 10^{-7}\mathclose{\text{.}}$ Take the largest value of $\abs{f^{(n+1)}}$ on the interval, or any number above it.
 \end{pitfallbox}
 
 \subsection*{Errors of earlier approximations}\label{m15:earlier-errors}
@@ -834,14 +834,14 @@ Modules 4 and 7 stated how large the errors of three approximations are, and lef
 \item Let $h > 0\mathclose{\text{.}}$ If $f''$ exists on an open interval containing $a$ and $a + h\mathclose{\text{,}}$ the error of the forward difference is
 
 \[
-f'(a) - \frac{f(a + h) - f(a)}{h} = -\frac{h}{2}f''(c)
+\fitmath{f'(a) - \frac{f(a + h) - f(a)}{h} = -\frac{h}{2}f''(c)}
 \]
 
 for some $c$ between $a$ and $a + h\mathclose{\text{.}}$
 \item Let $h > 0\mathclose{\text{.}}$ If $f'''$ exists and is continuous on an open interval containing $a - h$ and $a + h\mathclose{\text{,}}$ the error of the central difference is
 
 \[
-\begin{aligned} &f'(a) - \frac{f(a + h) - f(a - h)}{2h} \\ &\quad= -\frac{h^2}{6}f'''(c) \end{aligned}
+\fitmath{\begin{aligned} &f'(a) - \frac{f(a + h) - f(a - h)}{2h} \\ &\quad= -\frac{h^2}{6}f'''(c) \end{aligned}}
 \]
 
 for some $c$ between $a - h$ and $a + h\mathclose{\text{.}}$
@@ -852,13 +852,13 @@ for some $c$ between $a - h$ and $a + h\mathclose{\text{.}}$
 Part 1 is Taylor’s theorem with $n = 1\mathclose{\text{,}}$ since $T_1 = L\mathclose{\text{.}}$ For part 2, apply part 1 with $x = a + h\mathclose{\text{:}}$ $f(a + h) = f(a) + f'(a)h + \tfrac12 f''(c)h^2\mathclose{\text{.}}$ Subtract $f(a)$ and divide by $h$ to get the forward difference, then subtract this quotient from $f'(a)\mathclose{\text{.}}$ For part 3, Taylor’s theorem with $n = 2$ at $x = a + h$ and at $x = a - h$ gives
 
 \[
-\begin{aligned} f(a \pm h) &= f(a) \pm f'(a)h + \frac{f''(a)}{2}h^2 \\ &\qquad \pm \frac{f'''(c_\pm)}{6}h^3, \end{aligned}
+\fitmath{\begin{aligned} f(a \pm h) &= f(a) \pm f'(a)h + \frac{f''(a)}{2}h^2 \\ &\qquad \pm \frac{f'''(c_\pm)}{6}h^3, \end{aligned}}
 \]
 
 with $c_+$ between $a$ and $a + h$ and $c_-$ between $a - h$ and $a\mathclose{\text{.}}$ Subtract: the terms $f(a)$ and $\tfrac12 f''(a)h^2$ cancel, and
 
 \[
-\begin{aligned} &f(a + h) - f(a - h) \\ &\quad= 2f'(a)h + \frac{f'''(c_+) + f'''(c_-)}{6}h^3. \end{aligned}
+\fitmath{\begin{aligned} &f(a + h) - f(a - h) \\ &\quad= 2f'(a)h + \frac{f'''(c_+) + f'''(c_-)}{6}h^3. \end{aligned}}
 \]
 
 Divide by $2h\mathclose{\text{,}}$ then subtract the quotient from $f'(a)\mathclose{\text{:}}$ the error is $-\dfrac{h^2}{6}$ times $\tfrac12\big(f'''(c_+) + f'''(c_-)\big)\mathclose{\text{,}}$ the average of two values of $f'''\mathclose{\text{.}}$ The average lies between the two values, so, $f'''$ being continuous, the Intermediate Value Theorem (Module 3) gives a $c$ between $c_-$ and $c_+$ at which $f'''(c)$ equals it.
@@ -869,13 +869,13 @@ As $h \to 0$ in part 2, $c$ is squeezed towards $a\mathclose{\text{,}}$ so if $f
 Newton’s method of Module 7 is a third beneficiary. Let $f(r) = 0\mathclose{\text{,}}$ suppose $f''$ exists on an open interval containing $x_n$ and $r\mathclose{\text{,}}$ and assume $f'(x_n) \ne 0\mathclose{\text{.}}$ Keep Module 7’s convention $e_n = x_n - r$ for the signed error of an iterate: it is the reverse of the approximation-error convention above. If $x_n \ne r\mathclose{\text{,}}$ Taylor’s theorem of degree 1 about $x_n\mathclose{\text{,}}$ evaluated at $r\mathclose{\text{,}}$ gives
 
 \[
-\begin{aligned} 0 = f(r) &= f(x_n) + f'(x_n)(r - x_n) \\ &\qquad + \frac{f''(c_n)}{2}(r - x_n)^2 \end{aligned}
+\fitmath{\begin{aligned} 0 = f(r) &= f(x_n) + f'(x_n)(r - x_n) \\ &\qquad + \frac{f''(c_n)}{2}(r - x_n)^2 \end{aligned}}
 \]
 
 for some $c_n$ between $x_n$ and $r\mathclose{\text{.}}$ Divide by $f'(x_n)\mathclose{\text{,}}$ and use $x_{n+1} = x_n - f(x_n)/f'(x_n)\mathclose{\text{,}}$ so that $f(x_n)/f'(x_n) = x_n - x_{n+1}\mathclose{\text{:}}$
 
 \[
-e_{n+1} = \frac{f''(c_n)}{2f'(x_n)}\,e_n^2.
+\fitmath{e_{n+1} = \frac{f''(c_n)}{2f'(x_n)}\,e_n^2.}
 \]
 
 If $x_n = r\mathclose{\text{,}}$ Newton’s next step stays at $r\mathclose{\text{,}}$ so both errors are 0 and the relation still holds with $c_n = r\mathclose{\text{.}}$ Module 7 found this relation approximately, with $x_n$ in place of $c_n\mathclose{\text{;}}$ here it is exact. Exercise 15.12 completes the proof of Theorem 7.3 from it.
@@ -886,7 +886,7 @@ If $x_n = r\mathclose{\text{,}}$ Newton’s next step stays at $r\mathclose{\tex
 For every real number $x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} e^x &= \sum_{n=0}^\infty \frac{x^n}{n!}, \\ \sin x &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n+1}}{(2n + 1)!}, \\ \cos x &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n}}{(2n)!}. \end{aligned}
+\fitmath{\begin{aligned} e^x &= \sum_{n=0}^\infty \frac{x^n}{n!}, \\ \sin x &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n+1}}{(2n + 1)!}, \\ \cos x &= \sum_{n=0}^\infty (-1)^n \frac{x^{2n}}{(2n)!}. \end{aligned}}
 \]
 \end{theorembox}
 
@@ -894,7 +894,7 @@ For every real number $x\mathclose{\text{,}}$
 Fix $x\mathclose{\text{;}}$ it is enough to show that $R_n(x) \to 0$ as $n \to \infty\mathclose{\text{.}}$ For $e^x\mathclose{\text{,}}$ every derivative is $e^t\mathclose{\text{,}}$ and for $t$ between 0 and $x\mathclose{\text{,}}$ $e^t \le e^{\abs{x}}\mathclose{\text{.}}$ So Taylor’s inequality gives
 
 \[
-\abs{R_n(x)} \le e^{\abs{x}}\,\frac{\abs{x}^{n+1}}{(n + 1)!}.
+\fitmath{\abs{R_n(x)} \le e^{\abs{x}}\,\frac{\abs{x}^{n+1}}{(n + 1)!}.}
 \]
 
 For $\sin x$ and $\cos x$ every derivative lies between $-1$ and 1, so $\abs{R_n(x)} \le \abs{x}^{n+1}/(n + 1)!\mathclose{\text{.}}$ Finally, $\abs{x}^{m}/m! \to 0$ as $m \to \infty\mathclose{\text{,}}$ for every $x\mathclose{\text{:}}$ these are the terms of the series $\sum \abs{x}^m/m!\mathclose{\text{,}}$ which converges (Example 15.2), and the terms of a convergent series tend to 0. So $R_n(x) \to 0$ in all three cases.
@@ -906,7 +906,7 @@ The same argument works about any centre $a\mathclose{\text{,}}$ so $e^x\mathclo
 Is the condition $R_n(x) \to 0$ really needed? If a Taylor series converges, must its sum be $f\mathclose{\text{?}}$ No. Let
 
 \[
-f(x) = \begin{cases} e^{-1/x^2} & \text{if } x \ne 0, \\ 0 & \text{if } x = 0. \end{cases}
+\fitmath{f(x) = \begin{cases} e^{-1/x^2} & \text{if } x \ne 0, \\ 0 & \text{if } x = 0. \end{cases}}
 \]
 
 Figure 15.3 shows how flat its graph is near 0. In fact every derivative of $f$ at 0 is 0, so its Maclaurin series is $0 + 0x + 0x^2 + \cdots\mathclose{\text{,}}$ which converges for every $x\mathclose{\text{,}}$ to 0. But $f(x) > 0$ for every $x \ne 0\mathclose{\text{:}}$ the series equals $f$ only at 0, and the remainder $R_n(x) = f(x)$ never tends to 0.
@@ -914,13 +914,13 @@ Figure 15.3 shows how flat its graph is near 0. In fact every derivative of $f$ 
 Why is every derivative at 0 equal to 0? First, for $x \ne 0\mathclose{\text{,}}$ $f^{(n)}(x) = p_n(1/x)\,e^{-1/x^2}$ for some polynomial $p_n\mathclose{\text{.}}$ This holds for $n = 0$ with $p_0 = 1\mathclose{\text{,}}$ and if it holds for $n\mathclose{\text{,}}$ the chain and product rules give
 
 \[
-\begin{aligned} &f^{(n+1)}(x) \\ &\quad= \Big[\frac{2}{x^3}\,p_n\Big(\frac1x\Big) - \frac{1}{x^2}\,p_n'\Big(\frac1x\Big)\Big]e^{-1/x^2}, \end{aligned}
+\fitmath{\begin{aligned} &f^{(n+1)}(x) \\ &\quad= \Big[\frac{2}{x^3}\,p_n\Big(\frac1x\Big) - \frac{1}{x^2}\,p_n'\Big(\frac1x\Big)\Big]e^{-1/x^2}, \end{aligned}}
 \]
 
 which has the same form, with $p_{n+1}(u) = 2u^3p_n(u) - u^2p_n'(u)\mathclose{\text{.}}$ Second, for every whole number $m \ge 0\mathclose{\text{,}}$ $u^me^{-u^2} \to 0$ as $u \to \infty$ and as $u \to -\infty\mathclose{\text{,}}$ because exponentials grow faster than powers (\hyperref[m07:growth]{Section 7.7}): for $\abs{u} \ge 1\mathclose{\text{,}}$ $u^2 \ge \abs{u}\mathclose{\text{,}}$ so $\abs{u}^me^{-u^2} \le \abs{u}^me^{-\abs{u}}\mathclose{\text{.}}$ Now suppose $f^{(n)}(0) = 0\mathclose{\text{,}}$ as is true for $n = 0\mathclose{\text{.}}$ By the definition of the derivative, with $u = 1/x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} f^{(n+1)}(0) &= \lim_{x\to0}\frac{f^{(n)}(x) - 0}{x} \\ &= \lim_{x\to0}\frac1x\,p_n\Big(\frac1x\Big)e^{-1/x^2} \\ &= \lim_{u\to\pm\infty} u\,p_n(u)\,e^{-u^2} = 0, \end{aligned}
+\fitmath{\begin{aligned} f^{(n+1)}(0) &= \lim_{x\to0}\frac{f^{(n)}(x) - 0}{x} \\ &= \lim_{x\to0}\frac1x\,p_n\Big(\frac1x\Big)e^{-1/x^2} \\ &= \lim_{u\to\pm\infty} u\,p_n(u)\,e^{-u^2} = 0, \end{aligned}}
 \]
 
 because $u\,p_n(u)$ is a sum of constant multiples of powers of $u\mathclose{\text{.}}$ By induction, $f^{(n)}(0) = 0$ for every $n\mathclose{\text{.}}$ So this $f$ has derivatives of every order everywhere, yet it is not analytic at 0: no power series centred at 0 equals it on any interval around 0, since by Theorem 15.5 that series would have to be its Maclaurin series, 0.
@@ -939,7 +939,7 @@ because $u\,p_n(u)$ is a sum of constant multiples of powers of $u\mathclose{\te
 By Theorem 15.9 at $x = 1\mathclose{\text{,}}$
 
 \[
-e = \sum_{n=0}^\infty \frac{1}{n!} = 1 + 1 + \frac{1}{2!} + \frac{1}{3!} + \cdots.
+\fitmath{e = \sum_{n=0}^\infty \frac{1}{n!} = 1 + 1 + \frac{1}{2!} + \frac{1}{3!} + \cdots.}
 \]
 
 Its partial sums $s_n = \sum_{k=0}^{n} 1/k!$ close in fast:
@@ -966,7 +966,7 @@ $12$ & $2.718281828$ & $1.728766714\times10^{-10}$ \\
 Taylor’s theorem says how fast. With $a = 0$ and $x = 1\mathclose{\text{,}}$ $e - s_n = R_n(1) = e^c/(n + 1)!$ for some $c$ between 0 and 1, and $1 < e^c < e < 3\mathclose{\text{,}}$ so
 
 \[
-0 < e - s_n < \frac{3}{(n + 1)!}.
+\fitmath{0 < e - s_n < \frac{3}{(n + 1)!}.}
 \]
 
 For $n = 10$ the bound is $3/11! \approx 7.5 \times 10^{-8}\mathclose{\text{;}}$ the table shows an error of $2.7 \times 10^{-8}\mathclose{\text{.}}$ Thirteen terms, up to $1/12!\mathclose{\text{,}}$ give $e$ to ten significant digits. Compare the compound-interest limit of \hyperref[m06:compound-interest]{Section 6.1}, $(1 + 1/n)^n\mathclose{\text{,}}$ which with $n = 525\,600$ still gives only 2.718279.
@@ -974,19 +974,19 @@ For $n = 10$ the bound is $3/11! \approx 7.5 \times 10^{-8}\mathclose{\text{;}}$
 The series of Theorem 15.3 for $\pi\mathclose{\text{,}}$ $\tfrac{\pi}{4} = 1 - \tfrac13 + \tfrac15 - \cdots\mathclose{\text{,}}$ is hopeless for computing: its error bound $1/(2n + 1)$ drops below $10^{-6}$ only after half a million terms. The cure is to use $\arctan$ at small numbers, where its series converges fast. \textbf{Machin’s formula},
 
 \[
-\frac{\pi}{4} = 4\arctan\frac15 - \arctan\frac{1}{239},
+\fitmath{\frac{\pi}{4} = 4\arctan\frac15 - \arctan\frac{1}{239},}
 \]
 
 which Exercise 15.11 proves, needs $\arctan$ only at $\tfrac15$ and $\tfrac{1}{239}\mathclose{\text{.}}$ Each term of the series of $\arctan\tfrac15$ is about 25 times smaller in size than the one before. The series alternate, with terms that decrease in size, so the absolute error of each partial sum is less than the size of the first term left out. Five terms of the first series and two of the second give
 
 \[
-\begin{aligned} \arctan\frac15 &\approx \frac15 - \frac{1}{3\cdot5^3} + \frac{1}{5\cdot5^5} \\ &\qquad - \frac{1}{7\cdot5^7} + \frac{1}{9\cdot5^9}, \\ \arctan\frac{1}{239} &\approx \frac{1}{239} - \frac{1}{3\cdot239^3}, \end{aligned}
+\fitmath{\begin{aligned} \arctan\frac15 &\approx \frac15 - \frac{1}{3\cdot5^3} + \frac{1}{5\cdot5^5} \\ &\qquad - \frac{1}{7\cdot5^7} + \frac{1}{9\cdot5^9}, \\ \arctan\frac{1}{239} &\approx \frac{1}{239} - \frac{1}{3\cdot239^3}, \end{aligned}}
 \]
 
 with absolute errors less than $\tfrac{1}{11\cdot5^{11}} \approx 1.9 \times 10^{-9}$ and $\tfrac{1}{5\cdot239^5} \approx 2.6 \times 10^{-13}\mathclose{\text{.}}$ The combined partial sums therefore have absolute error at most
 
 \[
-\frac{16}{11\cdot5^{11}} + \frac{4}{5\cdot239^5} \approx 2.98 \times 10^{-8} < 3 \times 10^{-8}.
+\fitmath{\frac{16}{11\cdot5^{11}} + \frac{4}{5\cdot239^5} \approx 2.98 \times 10^{-8} < 3 \times 10^{-8}.}
 \]
 
 They give $\pi \approx 3.14159268\mathclose{\text{.}}$ Keep the bounds exact until the last step: rounding them first can change whether their sum meets a target. Formulas of this kind computed $\pi$ to hundreds of digits by hand, and to millions by computer.
@@ -1032,7 +1032,7 @@ For $\ln 2$ the alternating harmonic series is equally slow. A faster series com
 Show that for $\abs{x} < 1$
 
 \[
-\ln\frac{1 + x}{1 - x} = 2\Big(x + \frac{x^3}{3} + \frac{x^5}{5} + \cdots\Big),
+\fitmath{\ln\frac{1 + x}{1 - x} = 2\Big(x + \frac{x^3}{3} + \frac{x^5}{5} + \cdots\Big),}
 \]
 
 and use it to find $\ln 2$ to six decimal places.
@@ -1040,19 +1040,19 @@ and use it to find $\ln 2$ to six decimal places.
 Subtract the two series, term by term (both converge for $\abs{x} < 1\mathclose{\text{).}}$ The even powers have the same coefficient in both and cancel; the odd powers have opposite coefficients and double:
 
 \[
-\begin{aligned} &\ln(1 + x) - \ln(1 - x) \\ &\quad= 2x + \frac{2x^3}{3} + \frac{2x^5}{5} + \cdots, \end{aligned}
+\fitmath{\begin{aligned} &\ln(1 + x) - \ln(1 - x) \\ &\quad= 2x + \frac{2x^3}{3} + \frac{2x^5}{5} + \cdots, \end{aligned}}
 \]
 
 and the left side is $\ln\dfrac{1 + x}{1 - x}\mathclose{\text{,}}$ by the laws of logarithms. Now $\dfrac{1 + x}{1 - x} = 2$ when $1 + x = 2 - 2x\mathclose{\text{,}}$ that is, $x = \tfrac13\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} \ln 2 = 2\Big(&\frac13 + \frac{1}{3\cdot3^3} + \frac{1}{5\cdot3^5} \\ &+ \frac{1}{7\cdot3^7} + \cdots\Big). \end{aligned}
+\fitmath{\begin{aligned} \ln 2 = 2\Big(&\frac13 + \frac{1}{3\cdot3^3} + \frac{1}{5\cdot3^5} \\ &+ \frac{1}{7\cdot3^7} + \cdots\Big). \end{aligned}}
 \]
 
-Each term is less than a ninth of the one before. If you stop after $n$ terms, the terms left out, $\dfrac{2x^{2k+1}}{2k + 1}$ for $k \ge n\mathclose{\text{,}}$ are at most $\dfrac{2x^{2n+1}}{2n + 1}$ times $1, x^2, x^4, \dots\mathclose{\text{,}}$ a geometric series, so the error is at most
+Each term is less than a ninth of the one before. If you stop after $n$ terms, the terms left out, $\dfrac{2x^{2k+1}}{2k + 1}$ for $k \ge n\mathclose{\text{,}}$ are at most $\dfrac{2x^{2n+1}}{2n + 1}$ times $1,\allowbreak x^2,\allowbreak x^4,\allowbreak \dots\mathclose{\text{,}}$ a geometric series, so the error is at most
 
 \[
-\frac{2x^{2n+1}}{2n + 1}\cdot\frac{1}{1 - x^2} = \frac{2}{(2n + 1)\,3^{2n+1}}\cdot\frac98.
+\fitmath{\frac{2x^{2n+1}}{2n + 1}\cdot\frac{1}{1 - x^2} = \frac{2}{(2n + 1)\,3^{2n+1}}\cdot\frac98.}
 \]
 
 For $n = 5$ this is about $1.2 \times 10^{-6}\mathclose{\text{,}}$ not quite enough; for $n = 6$ it is about $1.1 \times 10^{-7}\mathclose{\text{.}}$ Six terms give approximately $0.69314707\mathclose{\text{.}}$ Adding the exact error bound to the exact partial sum gives less than $0.69314719\mathclose{\text{,}}$ while the partial sum itself is greater than $0.69314707\mathclose{\text{.}}$ Thus $\ln 2$ lies between $0.69314707$ and $0.69314719\mathclose{\text{:}}$ both round to $0.693147$ to six decimal places, so $\ln 2 \approx 0.693147\mathclose{\text{.}}$ The alternating harmonic series would need about a million terms for the same accuracy.
@@ -1068,7 +1068,7 @@ Find (a) $\displaystyle\lim_{x\to0}\frac{\sin x - x}{x^3}$ and (b) $\displaystyl
 \textbf{(a)} Since $\sin x - x = -\tfrac{x^3}{6} + O(x^5)\mathclose{\text{,}}$
 
 \[
-\frac{\sin x - x}{x^3} = -\frac16 + O(x^2) \to -\frac16.
+\fitmath{\frac{\sin x - x}{x^3} = -\frac16 + O(x^2) \to -\frac16.}
 \]
 
 L’Hôpital’s rule reaches the same answer only after three applications.
@@ -1076,7 +1076,7 @@ L’Hôpital’s rule reaches the same answer only after three applications.
 \textbf{(b)} Multiply the series of $e^x$ and $\sin x\mathclose{\text{,}}$ keeping the terms up to $x^3\mathclose{\text{;}}$ every product of higher degree goes into $O(x^4)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &e^x\sin x \\ &\quad= \Big(1 + x + \frac{x^2}{2} + O(x^3)\Big) \\ &\qquad\times\Big(x - \frac{x^3}{6} + O(x^5)\Big) \\ &\quad= x + x^2 + \Big(\frac12 - \frac16\Big)x^3 + O(x^4) \\ &\quad= x + x^2 + \frac{x^3}{3} + O(x^4). \end{aligned}
+\fitmath{\begin{aligned} &e^x\sin x \\ &\quad= \Big(1 + x + \frac{x^2}{2} + O(x^3)\Big) \\ &\qquad\times\Big(x - \frac{x^3}{6} + O(x^5)\Big) \\ &\quad= x + x^2 + \Big(\frac12 - \frac16\Big)x^3 + O(x^4) \\ &\quad= x + x^2 + \frac{x^3}{3} + O(x^4). \end{aligned}}
 \]
 
 So $\dfrac{e^x\sin x - x - x^2}{x^3} = \dfrac13 + O(x) \to \dfrac13\mathclose{\text{.}}$
@@ -1094,7 +1094,7 @@ Physicists replace functions by their first few Taylor terms all the time, and T
 In special relativity, a body of rest mass $m > 0$ moving at speed $0 \le v < c$ has kinetic energy
 
 \[
-E_k = mc^2\Big(\frac{1}{\sqrt{1 - v^2/c^2}} - 1\Big),
+\fitmath{E_k = mc^2\Big(\frac{1}{\sqrt{1 - v^2/c^2}} - 1\Big),}
 \]
 
 where $c = 299\,792\,458$ m/s is the speed of light. Show that for small $v/c$ this is close to Newton’s $\tfrac12 mv^2\mathclose{\text{,}}$ and estimate the relative error of Newton’s formula.
@@ -1102,7 +1102,7 @@ where $c = 299\,792\,458$ m/s is the speed of light. Show that for small $v/c$ t
 Put $x = v^2/c^2$ in Example 15.10(b), $\dfrac{1}{\sqrt{1 - x}} = 1 + \dfrac{x}{2} + \dfrac{3x^2}{8} + \cdots\mathclose{\text{:}}$
 
 \[
-\begin{aligned} E_k &= mc^2\Big(\frac{v^2}{2c^2} + \frac{3v^4}{8c^4} + \cdots\Big) \\ &= \frac12 mv^2 + \frac{3mv^4}{8c^2} + \cdots. \end{aligned}
+\fitmath{\begin{aligned} E_k &= mc^2\Big(\frac{v^2}{2c^2} + \frac{3v^4}{8c^4} + \cdots\Big) \\ &= \frac12 mv^2 + \frac{3mv^4}{8c^2} + \cdots. \end{aligned}}
 \]
 
 Newton’s formula is the first term. The second, divided by the first, is $\tfrac34\,v^2/c^2\mathclose{\text{:}}$ that is roughly the relative error of $\tfrac12mv^2\mathclose{\text{.}}$ At $v = 0.1c$ it is 0.75\%; the exact values are $E_k \approx 0.0050378\,mc^2$ against $\tfrac12mv^2 = 0.005\,mc^2\mathclose{\text{,}}$ a relative error of 0.75\% indeed. For any speed up to 300 m/s, $v^2/c^2 < 1.1 \times 10^{-12}\mathclose{\text{,}}$ and Newton’s formula is right to about one part in a million million.
@@ -1111,13 +1111,13 @@ Newton’s formula is the first term. The second, divided by the first, is $\tfr
 The small-angle approximation $\sin\theta \approx \theta$ of Example 7.6 is the Taylor polynomial $T_1$ of the sine. Module 7 measured its relative error with a table; series explain the table. Since $\theta - \sin\theta = \tfrac{\theta^3}{6} + O(\theta^5)$ and $\sin\theta = \theta\big(1 + O(\theta^2)\big)\mathclose{\text{,}}$
 
 \[
-\frac{\theta - \sin\theta}{\sin\theta} = \frac{\theta^2}{6} + O(\theta^4).
+\fitmath{\frac{\theta - \sin\theta}{\sin\theta} = \frac{\theta^2}{6} + O(\theta^4).}
 \]
 
 At $\theta = 0.1$ this gives $0.001667\mathclose{\text{,}}$ against $0.001669$ in Module 7’s table, and it explains why the error grew about a hundredfold for each tenfold increase in $\theta\mathclose{\text{.}}$ For a pendulum of length $L\mathclose{\text{,}}$ the small-angle approximation gives the familiar period $2\pi\sqrt{L/g}\mathclose{\text{,}}$ the same for every small swing. Physics texts show, by a longer calculation in which the binomial series appears inside an integral, that a swing of amplitude $\theta_0$ (in radians) takes
 
 \[
-T = 2\pi\sqrt{\frac{L}{g}}\,\Big(1 + \frac{\theta_0^2}{16} + \cdots\Big).
+\fitmath{T = 2\pi\sqrt{\frac{L}{g}}\,\Big(1 + \frac{\theta_0^2}{16} + \cdots\Big).}
 \]
 
 So a swing of 0.1 radian (about $6^\circ\mathclose{\text{)}}$ takes about 0.06\% longer than the small-angle formula says, and a swing of 0.5 radian about 1.6\% longer.
@@ -1131,7 +1131,7 @@ Mathematics libraries often evaluate functions such as $\sin x$ and $e^x$ using 
 \textbf{A polynomial.} For $\abs{r} \le \pi/4$ Taylor polynomials converge fast. Since $T_{15} = T_{16}$ for $\sin\mathclose{\text{,}}$ Taylor’s inequality gives
 
 \[
-\abs{\sin r - T_{15}(r)} \le \frac{(\pi/4)^{17}}{17!} \approx 4.6 \times 10^{-17},
+\fitmath{\abs{\sin r - T_{15}(r)} \le \frac{(\pi/4)^{17}}{17!} \approx 4.6 \times 10^{-17},}
 \]
 
 and $T_{16}$ has an even smaller bound for $\cos r\mathclose{\text{.}}$ This bounds the polynomial’s approximation error; evaluating it in floating point adds rounding error. The even polynomial for $\cos r\mathclose{\text{,}}$ and the polynomial factor of $r$ in the approximation to $\sin r\mathclose{\text{,}}$ can be evaluated from the inside out as $c_0 + u\big(c_1 + u(c_2 + \cdots)\big)$ with $u = r^2\mathclose{\text{.}}$ This is \textbf{Horner’s rule}: starting from the highest coefficient, each remaining coefficient needs one multiplication and one addition.
@@ -1174,7 +1174,7 @@ x =    1000.0: my_sin = +0.8268795405320475, math.sin = +0.8268795405320025
 x = 1000000.0: my_sin = -0.3499935020939287, math.sin = -0.3499935021712929
 \end{codeoutput}
 
-For $x = 0.5$ and 2 the two agree in every digit printed, and for $x = 10$ in all but the last. In these examples the discrepancy grows with $x\mathclose{\text{:}}$ at $x = 10^6$ it is about $8 \times 10^{-11}\mathclose{\text{.}}$ The range reduction dominates the error. \code{math.pi/2} is $\pi/2$ rounded to about 16 digits, and $r = x - k\cdot\tfrac{\pi}{2}$ inherits $k$ times that rounding error, with $k$ about $x/1.57\mathclose{\text{,}}$ as well as the rounding of $k\cdot\tfrac{\pi}{2}\mathclose{\text{,}}$ a number almost as large as $x\mathclose{\text{.}}$ A library can avoid this loss by reducing with more digits of $\pi\mathclose{\text{;}}$ the exact algorithm and final printed digits depend on the platform.
+For $x = 0.5$ and 2 the two agree in every digit printed, and for $x = 10$ in all but the last. In these examples the discrepancy grows with $x\mathclose{\text{:}}$ at $x = 10^6$ it is about $8 \times 10^{-11}\mathclose{\text{.}}$ The range reduction dominates the error. \code{math.\allowbreak{}pi/\allowbreak{}2} is $\pi/2$ rounded to about 16 digits, and $r = x - k\cdot\tfrac{\pi}{2}$ inherits $k$ times that rounding error, with $k$ about $x/1.57\mathclose{\text{,}}$ as well as the rounding of $k\cdot\tfrac{\pi}{2}\mathclose{\text{,}}$ a number almost as large as $x\mathclose{\text{.}}$ A library can avoid this loss by reducing with more digits of $\pi\mathclose{\text{;}}$ the exact algorithm and final printed digits depend on the platform.
 \end{computebox}
 
 \section{Euler’s formula}\label{m15:euler}
@@ -1189,19 +1189,19 @@ The equation $x^2 + 1 = 0$ has no real solution, because $x^2 \ge 0$ for every r
 A \textbf{complex number} is a number $z = p + qi\mathclose{\text{,}}$ where $p$ and $q$ are real numbers and $i\mathclose{\text{,}}$ the \textbf{imaginary unit}, satisfies $i^2 = -1\mathclose{\text{.}}$ The real number $p$ is the \textbf{real part} of $z\mathclose{\text{,}}$ and $q$ its \textbf{imaginary part}. Complex numbers are added and multiplied like expressions in a letter $i\mathclose{\text{,}}$ with $i^2$ replaced by $-1\mathclose{\text{:}}$ for $z = p + qi$ and $w = r + si\mathclose{\text{,}}$
 
 \[
-\begin{aligned} z + w &= (p + r) + (q + s)i, \\ zw &= (pr - qs) + (ps + qr)i. \end{aligned}
+\fitmath{\begin{aligned} z + w &= (p + r) + (q + s)i, \\ zw &= (pr - qs) + (ps + qr)i. \end{aligned}}
 \]
 
 Two complex numbers are equal when their real parts are equal and their imaginary parts are equal. The \textbf{modulus} of $z = p + qi$ is $\abs{z} = \sqrt{p^2 + q^2}\mathclose{\text{.}}$
 \end{definitionbox}
 
-The real numbers are the complex numbers with imaginary part 0. Picture $z = p + qi$ as the point $(p, q)$ of a plane, the \textbf{complex plane}, with real parts along the horizontal axis and imaginary parts up the vertical one; then $\abs{z}$ is the distance from $z$ to 0, and multiplying out shows that $\abs{zw} = \abs{z}\,\abs{w}\mathclose{\text{.}}$ The powers of $i$ repeat in a cycle of four:
+The real numbers are the complex numbers with imaginary part 0. Picture $z = p + qi$ as the point $(p,\allowbreak q)$ of a plane, the \textbf{complex plane}, with real parts along the horizontal axis and imaginary parts up the vertical one; then $\abs{z}$ is the distance from $z$ to 0, and multiplying out shows that $\abs{zw} = \abs{z}\,\abs{w}\mathclose{\text{.}}$ The powers of $i$ repeat in a cycle of four:
 
 \[
-\begin{aligned} &i^0 = 1, \quad i^1 = i, \quad i^2 = -1, \\ &i^3 = -i, \quad i^4 = 1, \quad i^5 = i, \ \dots \end{aligned}
+\fitmath{\begin{aligned} &i^0 = 1, \quad i^1 = i, \quad i^2 = -1, \\ &i^3 = -i, \quad i^4 = 1, \quad i^5 = i, \ \dots \end{aligned}}
 \]
 
-Multiplying by $i$ turns the plane a quarter turn anticlockwise about 0: $i(p + qi) = -q + pi\mathclose{\text{,}}$ so the point $(p, q)$ moves to $(-q, p)\mathclose{\text{.}}$
+Multiplying by $i$ turns the plane a quarter turn anticlockwise about 0: $i(p + qi) = -q + pi\mathclose{\text{,}}$ so the point $(p,\allowbreak q)$ moves to $(-q,\allowbreak p)\mathclose{\text{.}}$
 
 A series of complex numbers converges when the series of their real parts and the series of their imaginary parts both converge; its sum is then the sum of the real parts plus $i$ times the sum of the imaginary parts. If $\sum \abs{z_n}$ converges, so does $\sum z_n\mathclose{\text{:}}$ the real and imaginary parts of $z_n$ are at most $\abs{z_n}$ in size, so both real series converge absolutely, by comparison.
 
@@ -1209,7 +1209,7 @@ A series of complex numbers converges when the series of their real parts and th
 For every complex number $z\mathclose{\text{,}}$
 
 \[
-e^z = \sum_{n=0}^\infty \frac{z^n}{n!} = 1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \cdots.
+\fitmath{e^z = \sum_{n=0}^\infty \frac{z^n}{n!} = 1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \cdots.}
 \]
 \end{definitionbox}
 
@@ -1221,27 +1221,27 @@ The series converges for every $z\mathclose{\text{,}}$ because $\abs{z^n/n!} = \
 For every real number $\theta\mathclose{\text{,}}$
 
 \[
-e^{i\theta} = \cos\theta + i\sin\theta.
+\fitmath{e^{i\theta} = \cos\theta + i\sin\theta.}
 \]
 \end{theorembox}
 
 \begin{proof}
-Put $z = i\theta$ in the series. Since $(i\theta)^n = i^n\theta^n$ and the powers of $i$ cycle through $1, i, -1, -i\mathclose{\text{,}}$
+Put $z = i\theta$ in the series. Since $(i\theta)^n = i^n\theta^n$ and the powers of $i$ cycle through $1,\allowbreak i,\allowbreak -1,\allowbreak -i\mathclose{\text{,}}$
 
 \[
-\begin{aligned} e^{i\theta} &= 1 + i\theta - \frac{\theta^2}{2!} - i\,\frac{\theta^3}{3!} \\ &\qquad + \frac{\theta^4}{4!} + i\,\frac{\theta^5}{5!} - \cdots. \end{aligned}
+\fitmath{\begin{aligned} e^{i\theta} &= 1 + i\theta - \frac{\theta^2}{2!} - i\,\frac{\theta^3}{3!} \\ &\qquad + \frac{\theta^4}{4!} + i\,\frac{\theta^5}{5!} - \cdots. \end{aligned}}
 \]
 
-The real parts of the terms are $1, 0, -\tfrac{\theta^2}{2!}, 0, \tfrac{\theta^4}{4!}, \dots\mathclose{\text{:}}$ the terms of the series of $\cos\theta\mathclose{\text{,}}$ with zeros in between, which change neither whether it converges nor its sum. The imaginary parts are $0, \theta, 0, -\tfrac{\theta^3}{3!}, 0, \tfrac{\theta^5}{5!}, \dots\mathclose{\text{:}}$ the series of $\sin\theta\mathclose{\text{,}}$ with zeros in between. By Theorem 15.9 these converge to $\cos\theta$ and $\sin\theta\mathclose{\text{,}}$ so $e^{i\theta} = \cos\theta + i\sin\theta\mathclose{\text{.}}$
+The real parts of the terms are $1,\allowbreak 0,\allowbreak -\tfrac{\theta^2}{2!},\allowbreak 0,\allowbreak \tfrac{\theta^4}{4!},\allowbreak \dots\mathclose{\text{:}}$ the terms of the series of $\cos\theta\mathclose{\text{,}}$ with zeros in between, which change neither whether it converges nor its sum. The imaginary parts are $0,\allowbreak \theta,\allowbreak 0,\allowbreak -\tfrac{\theta^3}{3!},\allowbreak 0,\allowbreak \tfrac{\theta^5}{5!},\allowbreak \dots\mathclose{\text{:}}$ the series of $\sin\theta\mathclose{\text{,}}$ with zeros in between. By Theorem 15.9 these converge to $\cos\theta$ and $\sin\theta\mathclose{\text{,}}$ so $e^{i\theta} = \cos\theta + i\sin\theta\mathclose{\text{.}}$
 \end{proof}
 
 At $\theta = \pi\mathclose{\text{,}}$ $\cos\pi = -1$ and $\sin\pi = 0\mathclose{\text{,}}$ so
 
 \[
-e^{i\pi} = -1, \qquad\text{that is,}\qquad e^{i\pi} + 1 = 0:
+\fitmath{e^{i\pi} = -1, \qquad\text{that is,}\qquad e^{i\pi} + 1 = 0:}
 \]
 
-one equation that links five of the most important numbers in mathematics, 0, 1, $e\mathclose{\text{,}}$ $i$ and $\pi\mathclose{\text{.}}$ Figure 15.4 shows what Euler’s formula means. The complex number $e^{i\theta}$ is the point $(\cos\theta, \sin\theta)\mathclose{\text{,}}$ the point at angle $\theta$ on the unit circle of \hyperref[m01:trig]{Section 1.4}, and its modulus is 1. As $\theta$ increases, $e^{i\theta}$ moves anticlockwise round the circle, once every $2\pi\mathclose{\text{.}}$
+one equation that links five of the most important numbers in mathematics, 0, 1, $e\mathclose{\text{,}}$ $i$ and $\pi\mathclose{\text{.}}$ Figure 15.4 shows what Euler’s formula means. The complex number $e^{i\theta}$ is the point $(\cos\theta,\allowbreak \sin\theta)\mathclose{\text{,}}$ the point at angle $\theta$ on the unit circle of \hyperref[m01:trig]{Section 1.4}, and its modulus is 1. As $\theta$ increases, $e^{i\theta}$ moves anticlockwise round the circle, once every $2\pi\mathclose{\text{.}}$
 
 \begin{figurebox}
 \centering
@@ -1252,13 +1252,13 @@ one equation that links five of the most important numbers in mathematics, 0, 1,
 Euler’s formula with $-\theta$ in place of $\theta$ gives $e^{-i\theta} = \cos\theta - i\sin\theta\mathclose{\text{,}}$ because $\cos$ is even and $\sin$ is odd. Adding and subtracting the two formulas,
 
 \[
-\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \qquad \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i},
+\fitmath{\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \qquad \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i},}
 \]
 
 close relatives of $\cosh x = \tfrac12(e^x + e^{-x})$ and $\sinh x = \tfrac12(e^x - e^{-x})$ of Module 6. The law of exponents turns into the addition formulas of Module 1. From $e^{i(x + y)} = e^{ix}e^{iy}\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\cos(x + y) + i\sin(x + y) \\ &\quad= (\cos x + i\sin x)(\cos y + i\sin y) \\ &\quad= (\cos x\cos y - \sin x\sin y) \\ &\qquad + i(\sin x\cos y + \cos x\sin y), \end{aligned}
+\fitmath{\begin{aligned} &\cos(x + y) + i\sin(x + y) \\ &\quad= (\cos x + i\sin x)(\cos y + i\sin y) \\ &\quad= (\cos x\cos y - \sin x\sin y) \\ &\qquad + i(\sin x\cos y + \cos x\sin y), \end{aligned}}
 \]
 
 and comparing the real parts, and then the imaginary parts, gives both formulas at once.
@@ -1278,7 +1278,7 @@ By the quadratic formula the roots are $r = -\tfrac{p}{2} \pm \tfrac12\sqrt{p^2 
 \textbf{Complex roots give complex solutions.} A function of a real variable $t$ with complex values, $u(t) + i\,v(t)\mathclose{\text{,}}$ is differentiated by differentiating its real and imaginary parts. For $r = a + bi\mathclose{\text{,}}$ Euler’s formula and the law of exponents give $e^{rt} = e^{at}e^{ibt} = e^{at}\cos bt + i\,e^{at}\sin bt\mathclose{\text{,}}$ and by the product rule
 
 \[
-\begin{aligned} \frac{d}{dt}e^{rt} &= e^{at}(a\cos bt - b\sin bt) \\ &\qquad + i\,e^{at}(a\sin bt + b\cos bt) \\ &= (a + bi)\,e^{at}(\cos bt + i\sin bt) \\ &= r\,e^{rt}, \end{aligned}
+\fitmath{\begin{aligned} \frac{d}{dt}e^{rt} &= e^{at}(a\cos bt - b\sin bt) \\ &\qquad + i\,e^{at}(a\sin bt + b\cos bt) \\ &= (a + bi)\,e^{at}(\cos bt + i\sin bt) \\ &= r\,e^{rt}, \end{aligned}}
 \]
 
 as multiplying out $(a + bi)(\cos bt + i\sin bt)$ confirms. So $(e^{rt})'' = r^2e^{rt}\mathclose{\text{,}}$ and $y = e^{rt}$ gives $y'' + py' + qy = (r^2 + pr + q)\,e^{rt} = 0\mathclose{\text{,}}$ exactly as for a real root.
@@ -1286,7 +1286,7 @@ as multiplying out $(a + bi)(\cos bt + i\sin bt)$ confirms. So $(e^{rt})'' = r^2
 \textbf{Their real and imaginary parts are real solutions.} If $y = u + iv$ solves the equation, with $u$ and $v$ real functions, then, since $p$ and $q$ are real,
 
 \[
-\begin{aligned} 0 &= y'' + py' + qy \\ &= (u'' + pu' + qu) + i\,(v'' + pv' + qv), \end{aligned}
+\fitmath{\begin{aligned} 0 &= y'' + py' + qy \\ &= (u'' + pu' + qu) + i\,(v'' + pv' + qv), \end{aligned}}
 \]
 
 and a complex number is 0 only when its real and imaginary parts are both 0. So $u$ and $v$ are solutions. The real and imaginary parts of $e^{(a+bi)t}$ are $e^{at}\cos bt$ and $e^{at}\sin bt\mathclose{\text{:}}$ Module 13’s solutions. The imaginary part $b$ of the root makes them oscillate, because $e^{ibt}$ goes round the unit circle; the real part $a$ decides whether the oscillation dies away ($a < 0\mathclose{\text{),}}$ grows ($a > 0\mathclose{\text{)}}$ or keeps its size ($a = 0\mathclose{\text{).}}$
@@ -1297,7 +1297,7 @@ A mass on a spring with damping moves according to $y'' + 2y' + 10y = 0\mathclos
 The characteristic equation $r^2 + 2r + 10 = 0$ has roots
 
 \[
-\begin{aligned} r &= \frac{-2 \pm \sqrt{4 - 40}}{2} \\ &= \frac{-2 \pm 6i}{2} = -1 \pm 3i, \end{aligned}
+\fitmath{\begin{aligned} r &= \frac{-2 \pm \sqrt{4 - 40}}{2} \\ &= \frac{-2 \pm 6i}{2} = -1 \pm 3i, \end{aligned}}
 \]
 
 since $\sqrt{-36} = 6i$ in the sense above: $(6i)^2 = -36\mathclose{\text{.}}$ So $e^{(-1+3i)t} = e^{-t}(\cos 3t + i\sin 3t)$ is a complex solution, and its real and imaginary parts give the real solutions $e^{-t}\cos 3t$ and $e^{-t}\sin 3t\mathclose{\text{;}}$ Module 13’s general solution is $y = e^{-t}(C_1\cos 3t + C_2\sin 3t)\mathclose{\text{.}}$ The trigonometric factor has period $2\pi/3 \approx 2.09$ seconds. The displacement itself is not periodic: its amplitude envelope shrinks by the factor $e^{-t}\mathclose{\text{,}}$ halving every $\ln 2 \approx 0.69$ seconds.
@@ -1325,7 +1325,7 @@ print(math.cos(theta), math.sin(theta))
 0.5403023058681398 0.8414709848078965
 \end{codeoutput}
 
-$e^{i\pi}$ comes out as $-1$ plus a tiny imaginary part. That part is $\sin$ of \code{math.pi}, which is $\pi$ rounded to about 16 digits: $\sin(\pi - \delta) \approx \delta$ for a small $\delta\mathclose{\text{,}}$ and here $\delta\mathclose{\text{,}}$ the difference between $\pi$ and \code{math.pi}, is about $1.22 \times 10^{-16}\mathclose{\text{.}}$ SymPy, which keeps $\pi$ exact, gets $-1$ exactly; with a real symbol it expands $e^{it}$ by Euler’s formula, and its differential equation solver produces the oscillations of Example 15.17:
+$e^{i\pi}$ comes out as $-1$ plus a tiny imaginary part. That part is $\sin$ of \code{math.\allowbreak{}pi}, which is $\pi$ rounded to about 16 digits: $\sin(\pi - \delta) \approx \delta$ for a small $\delta\mathclose{\text{,}}$ and here $\delta\mathclose{\text{,}}$ the difference between $\pi$ and \code{math.\allowbreak{}pi}, is about $1.22 \times 10^{-16}\mathclose{\text{.}}$ SymPy, which keeps $\pi$ exact, gets $-1$ exactly; with a real symbol it expands $e^{it}$ by Euler’s formula, and its differential equation solver produces the oscillations of Example 15.17:
 
 \codetitle{Python}
 \begin{codepython}
@@ -1356,7 +1356,7 @@ Eq(y(t), (C1*sin(3*t) + C2*cos(3*t))*exp(-t))
 \item A Taylor series equals $f$ exactly where the remainder tends to 0: for $e^x\mathclose{\text{,}}$ $\sin x$ and $\cos x\mathclose{\text{,}}$ at every $x\mathclose{\text{.}}$ A convergent Taylor series can have the wrong sum, as $e^{-1/x^2}$ shows.
 \item Series compute $e\mathclose{\text{,}}$ $\pi$ and $\ln 2\mathclose{\text{,}}$ turn limits into algebra, give the approximations of physics and, after range reduction, the polynomials of mathematics libraries.
 \item $e^{i\theta} = \cos\theta + i\sin\theta\mathclose{\text{,}}$ so $e^{i\pi} + 1 = 0\mathclose{\text{.}}$ Complex roots $a \pm bi$ of a characteristic equation give the oscillations $e^{at}\cos bt$ and $e^{at}\sin bt\mathclose{\text{,}}$ and the complex zeros $\pm i$ of $1 + z^2$ explain the radius 1 of the series of $1/(1 + x^2)\mathclose{\text{.}}$
-\item SymPy: \code{sp.series(f, x, a, n)} gives the terms up to $(x - a)^{n-1}\mathclose{\text{;}}$ \code{.removeO()} drops the $O$ term.
+\item SymPy: \code{sp.\allowbreak{}series(f, x, a, n)} gives the terms up to $(x - a)^{n-1}\mathclose{\text{;}}$ \code{.\allowbreak{}removeO()} drops the $O$ term.
 \end{itemize}
 
 \section{Exercises}\label{m15:exercises}
@@ -1489,7 +1489,7 @@ Let $\alpha = \arctan\tfrac15\mathclose{\text{.}}$ Use the formula $\tan(u + v) 
 Prove Theorem 7.3. Let $f(r) = 0\mathclose{\text{,}}$ let $f'$ and $f''$ be continuous on an open interval containing $r\mathclose{\text{,}}$ and let $f'(r) \ne 0\mathclose{\text{.}}$
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Show that there are numbers $\delta > 0$ and $K \ge 0$ with $K\delta \le \tfrac12$ such that $f'(x) \ne 0$ and $\abs{\dfrac{f''(c)}{2f'(x)}} \le K$ for all $x$ and $c$ in $[r - \delta, r + \delta]\mathclose{\text{.}}$
+\item (a) Show that there are numbers $\delta > 0$ and $K \ge 0$ with $K\delta \le \tfrac12$ such that $f'(x) \ne 0$ and $\abs{\dfrac{f''(c)}{2f'(x)}} \le K$ for all $x$ and $c$ in $[r - \delta,\allowbreak r + \delta]\mathclose{\text{.}}$
 \item (b) Using the identity $e_{n+1} = \dfrac{f''(c_n)}{2f'(x_n)}\,e_n^2$ of Section 15.5, show that if $\abs{x_0 - r} \le \delta\mathclose{\text{,}}$ then $\abs{e_{n+1}} \le \tfrac12\abs{e_n}$ for every $n\mathclose{\text{,}}$ so that $x_n \to r\mathclose{\text{.}}$
 \item (c) Deduce that $e_{n+1}/e_n^2 \to f''(r)/\big(2f'(r)\big)\mathclose{\text{,}}$ if no $x_n$ equals $r\mathclose{\text{.}}$
 \end{itemize}
@@ -1509,10 +1509,10 @@ Prove Theorem 7.3. Let $f(r) = 0\mathclose{\text{,}}$ let $f'$ and $f''$ be cont
 \end{enumerate}
 \item The interval of convergence of $\displaystyle\sum_{n=1}^\infty \frac{(x - 2)^n}{n}$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $(1, 3)$
-\item $[1, 3)$
-\item $(1, 3]$
-\item $[1, 3]$
+\item $(1,\allowbreak 3)$
+\item $[1,\allowbreak 3)$
+\item $(1,\allowbreak 3]$
+\item $[1,\allowbreak 3]$
 \end{enumerate}
 \item The coefficient of $x^4$ in the Maclaurin series of $e^{2x}$ is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
@@ -1565,25 +1565,25 @@ Prove Theorem 7.3. Let $f(r) = 0\mathclose{\text{,}}$ let $f'$ and $f''$ be cont
 
 \solutionhead{Exercise 15.1\enspace\textperiodcentered\enspace Intervals of convergence}\hfill\hyperref[m15:ex-15-1]{\small\textit{back to the exercise}}\label{sol-m15:ex-15-1}
 
-\textbf{(a)} Here $c_n = n/4^n\mathclose{\text{,}}$ and $\abs{\dfrac{c_{n+1}}{c_n}} = \dfrac{n + 1}{4n} \to \dfrac14\mathclose{\text{,}}$ so $R = 4\mathclose{\text{.}}$ At $x = 4$ the terms are $n\mathclose{\text{,}}$ and at $x = -4$ they are $(-1)^n n\mathclose{\text{:}}$ in both cases they do not tend to 0, so the series diverges. The interval is $(-4, 4)\mathclose{\text{.}}$
+\textbf{(a)} Here $c_n = n/4^n\mathclose{\text{,}}$ and $\abs{\dfrac{c_{n+1}}{c_n}} = \dfrac{n + 1}{4n} \to \dfrac14\mathclose{\text{,}}$ so $R = 4\mathclose{\text{.}}$ At $x = 4$ the terms are $n\mathclose{\text{,}}$ and at $x = -4$ they are $(-1)^n n\mathclose{\text{:}}$ in both cases they do not tend to 0, so the series diverges. The interval is $(-4,\allowbreak 4)\mathclose{\text{.}}$
 
-\textbf{(b)} The centre is $-1\mathclose{\text{.}}$ Here $c_n = 1/\sqrt n$ and $\abs{c_{n+1}/c_n} = \sqrt{n/(n + 1)} \to 1\mathclose{\text{,}}$ so $R = 1\mathclose{\text{:}}$ the series converges absolutely for $\abs{x + 1} < 1\mathclose{\text{,}}$ that is, $-2 < x < 0\mathclose{\text{.}}$ At $x = 0$ it is $\sum 1/\sqrt n\mathclose{\text{,}}$ a \mbox{$p$-series} with $p = \tfrac12 \le 1\mathclose{\text{,}}$ which diverges. At $x = -2$ it is $\sum (-1)^n/\sqrt n\mathclose{\text{,}}$ which converges by the alternating series test, since $1/\sqrt n$ decreases to 0. The interval is $[-2, 0)\mathclose{\text{.}}$
+\textbf{(b)} The centre is $-1\mathclose{\text{.}}$ Here $c_n = 1/\sqrt n$ and $\abs{c_{n+1}/c_n} = \sqrt{n/(n + 1)} \to 1\mathclose{\text{,}}$ so $R = 1\mathclose{\text{:}}$ the series converges absolutely for $\abs{x + 1} < 1\mathclose{\text{,}}$ that is, $-2 < x < 0\mathclose{\text{.}}$ At $x = 0$ it is $\sum 1/\sqrt n\mathclose{\text{,}}$ a \mbox{$p$-series} with $p = \tfrac12 \le 1\mathclose{\text{,}}$ which diverges. At $x = -2$ it is $\sum (-1)^n/\sqrt n\mathclose{\text{,}}$ which converges by the alternating series test, since $1/\sqrt n$ decreases to 0. The interval is $[-2,\allowbreak 0)\mathclose{\text{.}}$
 
 \textbf{(c)} Here $c_n = 2^n/n!$ and $\abs{c_{n+1}/c_n} = \dfrac{2}{n + 1} \to 0\mathclose{\text{,}}$ so $R = \infty\mathclose{\text{:}}$ the series converges for every $x\mathclose{\text{.}}$ It is the series of $e^{2x}\mathclose{\text{.}}$
 
 \solutionhead{Exercise 15.2\enspace\textperiodcentered\enspace Series from the geometric series}\hfill\hyperref[m15:ex-15-2]{\small\textit{back to the exercise}}\label{sol-m15:ex-15-2}
 
-\textbf{(a)} With $u = 3x\mathclose{\text{:}}$ $\dfrac{1}{1 - 3x} = \sum 3^n x^n = 1 + 3x + 9x^2 + \cdots\mathclose{\text{,}}$ for $\abs{3x} < 1\mathclose{\text{,}}$ that is, $\abs{x} < \tfrac13\mathclose{\text{.}}$ At $x = \pm\tfrac13$ the terms are $(\pm1)^n\mathclose{\text{,}}$ which do not tend to 0. The interval is $\big(-\tfrac13, \tfrac13\big)\mathclose{\text{.}}$
+\textbf{(a)} With $u = 3x\mathclose{\text{:}}$ $\dfrac{1}{1 - 3x} = \sum 3^n x^n = 1 + 3x + 9x^2 + \cdots\mathclose{\text{,}}$ for $\abs{3x} < 1\mathclose{\text{,}}$ that is, $\abs{x} < \tfrac13\mathclose{\text{.}}$ At $x = \pm\tfrac13$ the terms are $(\pm1)^n\mathclose{\text{,}}$ which do not tend to 0. The interval is $\big(-\tfrac13,\allowbreak \tfrac13\big)\mathclose{\text{.}}$
 
-\textbf{(b)} Multiply the series of $\dfrac{1}{1 + x}$ by $x^2\mathclose{\text{:}}$ $\dfrac{x^2}{1 + x} = \sum (-1)^n x^{n+2} = x^2 - x^3 + x^4 - \cdots\mathclose{\text{,}}$ for $\abs{x} < 1\mathclose{\text{.}}$ At $x = \pm1$ the terms have size 1, so the interval is $(-1, 1)\mathclose{\text{.}}$
+\textbf{(b)} Multiply the series of $\dfrac{1}{1 + x}$ by $x^2\mathclose{\text{:}}$ $\dfrac{x^2}{1 + x} = \sum (-1)^n x^{n+2} = x^2 - x^3 + x^4 - \cdots\mathclose{\text{,}}$ for $\abs{x} < 1\mathclose{\text{.}}$ At $x = \pm1$ the terms have size 1, so the interval is $(-1,\allowbreak 1)\mathclose{\text{.}}$
 
 \textbf{(c)} Take out the factor 4, to make the 1 appear:
 
 \[
-\begin{aligned} \frac{1}{4 + x^2} &= \frac14\cdot\frac{1}{1 + x^2/4} \\ &= \frac14\sum_{n=0}^\infty (-1)^n\Big(\frac{x^2}{4}\Big)^n \\ &= \sum_{n=0}^\infty \frac{(-1)^n x^{2n}}{4^{n+1}}, \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{4 + x^2} &= \frac14\cdot\frac{1}{1 + x^2/4} \\ &= \frac14\sum_{n=0}^\infty (-1)^n\Big(\frac{x^2}{4}\Big)^n \\ &= \sum_{n=0}^\infty \frac{(-1)^n x^{2n}}{4^{n+1}}, \end{aligned}}
 \]
 
-for $x^2/4 < 1\mathclose{\text{,}}$ that is, $\abs{x} < 2\mathclose{\text{.}}$ At $x = \pm2$ the terms are $(-1)^n/4\mathclose{\text{,}}$ which do not tend to 0, so the interval is $(-2, 2)\mathclose{\text{.}}$ A test at $x = 1\mathclose{\text{:}}$ the series is $\tfrac14 - \tfrac{1}{16} + \tfrac{1}{64} - \cdots = \dfrac{1/4}{1 + 1/4} = \tfrac15\mathclose{\text{,}}$ and $\dfrac{1}{4 + 1} = \tfrac15\mathclose{\text{.}}$
+for $x^2/4 < 1\mathclose{\text{,}}$ that is, $\abs{x} < 2\mathclose{\text{.}}$ At $x = \pm2$ the terms are $(-1)^n/4\mathclose{\text{,}}$ which do not tend to 0, so the interval is $(-2,\allowbreak 2)\mathclose{\text{.}}$ A test at $x = 1\mathclose{\text{:}}$ the series is $\tfrac14 - \tfrac{1}{16} + \tfrac{1}{64} - \cdots = \dfrac{1/4}{1 + 1/4} = \tfrac15\mathclose{\text{,}}$ and $\dfrac{1}{4 + 1} = \tfrac15\mathclose{\text{.}}$
 
 \solutionhead{Exercise 15.3\enspace\textperiodcentered\enspace Estimating cos 0.2}\hfill\hyperref[m15:ex-15-3]{\small\textit{back to the exercise}}\label{sol-m15:ex-15-3}
 
@@ -1594,7 +1594,7 @@ for $x^2/4 < 1\mathclose{\text{,}}$ that is, $\abs{x} < 2\mathclose{\text{.}}$ A
 \textbf{(c)} Every derivative of $\cos$ is $\pm\sin$ or $\pm\cos\mathclose{\text{,}}$ so $M = 1$ will do. The coefficient of $x^5$ is 0, so $T_4 = T_5\mathclose{\text{,}}$ and Taylor’s inequality with $n = 5$ gives
 
 \[
-\begin{aligned} &\abs{\cos 0.2 - T_4(0.2)} \le \frac{0.2^6}{6!} \\ &\quad= \frac{0.000064}{720} \approx 8.9 \times 10^{-8}. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\cos 0.2 - T_4(0.2)} \le \frac{0.2^6}{6!} \\ &\quad= \frac{0.000064}{720} \approx 8.9 \times 10^{-8}. \end{aligned}}
 \]
 
 A calculator gives $\cos 0.2 \approx 0.98006658\mathclose{\text{,}}$ so the error is about $-8.9 \times 10^{-8}\mathclose{\text{:}}$ the bound is almost exact, because the next term of the series, $-x^6/720\mathclose{\text{,}}$ makes up nearly all of the error. With $n = 4$ the inequality gives only $0.2^5/5! \approx 2.7 \times 10^{-6}\mathclose{\text{,}}$ true but thirty times larger.
@@ -1604,7 +1604,7 @@ A calculator gives $\cos 0.2 \approx 0.98006658\mathclose{\text{,}}$ so the erro
 \textbf{(a)} Put $-x$ for $x$ in the series of $e^x\mathclose{\text{,}}$ then multiply by $x^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} x^2e^{-x} &= x^2\sum_{n=0}^\infty \frac{(-x)^n}{n!} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{n+2}}{n!} \\ &= x^2 - x^3 + \frac{x^4}{2} - \cdots, \end{aligned}
+\fitmath{\begin{aligned} x^2e^{-x} &= x^2\sum_{n=0}^\infty \frac{(-x)^n}{n!} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{n+2}}{n!} \\ &= x^2 - x^3 + \frac{x^4}{2} - \cdots, \end{aligned}}
 \]
 
 for every $x\mathclose{\text{,}}$ since the series of $e^x$ equals $e^x$ for every $x\mathclose{\text{.}}$
@@ -1612,7 +1612,7 @@ for every $x\mathclose{\text{,}}$ since the series of $e^x$ equals $e^x$ for eve
 \textbf{(b)} Put $x^2$ for $x$ in the series of $\sin x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \sin(x^2) &= \sum_{n=0}^\infty (-1)^n\frac{x^{4n+2}}{(2n + 1)!} \\ &= x^2 - \frac{x^6}{6} + \frac{x^{10}}{120} - \cdots, \end{aligned}
+\fitmath{\begin{aligned} \sin(x^2) &= \sum_{n=0}^\infty (-1)^n\frac{x^{4n+2}}{(2n + 1)!} \\ &= x^2 - \frac{x^6}{6} + \frac{x^{10}}{120} - \cdots, \end{aligned}}
 \]
 
 for every $x\mathclose{\text{.}}$
@@ -1620,7 +1620,7 @@ for every $x\mathclose{\text{.}}$
 \textbf{(c)} Add the series of $e^x$ and $e^{-x}\mathclose{\text{:}}$ the term in $x^n$ is $\big(1 + (-1)^n\big)\dfrac{x^n}{n!}\mathclose{\text{,}}$ which is 0 for odd $n$ and $\dfrac{2x^n}{n!}$ for even $n\mathclose{\text{.}}$ Halving,
 
 \[
-\begin{aligned} \cosh x &= \sum_{n=0}^\infty \frac{x^{2n}}{(2n)!} \\ &= 1 + \frac{x^2}{2} + \frac{x^4}{24} + \cdots, \end{aligned}
+\fitmath{\begin{aligned} \cosh x &= \sum_{n=0}^\infty \frac{x^{2n}}{(2n)!} \\ &= 1 + \frac{x^2}{2} + \frac{x^4}{24} + \cdots, \end{aligned}}
 \]
 
 for every $x\mathclose{\text{:}}$ the series of $\cos x$ without its minus signs.
@@ -1632,7 +1632,7 @@ for every $x\mathclose{\text{:}}$ the series of $\cos x$ without its minus signs
 \textbf{(b)} Differentiate $\sum n x^n = \dfrac{x}{(1 - x)^2}$ term by term (Theorem 15.2, inside the radius 1). On the right, by the quotient rule, and then cancelling a factor $1 - x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\frac{d}{dx}\,\frac{x}{(1 - x)^2} \\ &\quad= \frac{(1 - x)^2 + 2x(1 - x)}{(1 - x)^4} \\ &\quad= \frac{(1 - x) + 2x}{(1 - x)^3} = \frac{1 + x}{(1 - x)^3}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{d}{dx}\,\frac{x}{(1 - x)^2} \\ &\quad= \frac{(1 - x)^2 + 2x(1 - x)}{(1 - x)^4} \\ &\quad= \frac{(1 - x) + 2x}{(1 - x)^3} = \frac{1 + x}{(1 - x)^3}. \end{aligned}}
 \]
 
 On the left the derivative is $\sum n^2 x^{n-1}\mathclose{\text{.}}$ Multiplying by $x$ gives $\sum n^2 x^n = \dfrac{x(1 + x)}{(1 - x)^3}\mathclose{\text{.}}$
@@ -1646,13 +1646,13 @@ On the left the derivative is $\sum n^2 x^{n-1}\mathclose{\text{.}}$ Multiplying
 \textbf{(b)} The ratio of consecutive coefficients is
 
 \[
-\binom{1/2}{n+1}\Big/\binom{1/2}{n} = \frac{\tfrac12 - n}{n + 1},
+\fitmath{\binom{1/2}{n+1}\Big/\binom{1/2}{n} = \frac{\tfrac12 - n}{n + 1},}
 \]
 
 which for $n \ge 1$ is negative and has size $\dfrac{n - \tfrac12}{n + 1} < 1\mathclose{\text{.}}$ So for $0 < x < 1\mathclose{\text{,}}$ from the term in $x$ on, each term has the opposite sign to the one before and is smaller in size (its size is multiplied by $\tfrac{n - 1/2}{n + 1}\,x < x < 1\mathclose{\text{).}}$ Comparing with a geometric sequence of ratio $x$ shows that the terms tend to 0. By the alternating series bound of Module 14, applied to the series from its second term on, the error is smaller in size than the first term left out. At $x = 0.1$ that size is
 
 \[
-\begin{aligned} \abs{\binom{1/2}{4}(0.1)^4} &= \frac{5}{128}(0.1)^4 \\ &= 0.00000390625. \end{aligned}
+\fitmath{\begin{aligned} \abs{\binom{1/2}{4}(0.1)^4} &= \frac{5}{128}(0.1)^4 \\ &= 0.00000390625. \end{aligned}}
 \]
 
 Indeed $\sqrt{1.1} \approx 1.0488088\mathclose{\text{,}}$ and the error of 1.0488125 is about $-3.7 \times 10^{-6}\mathclose{\text{.}}$
@@ -1664,7 +1664,7 @@ Indeed $\sqrt{1.1} \approx 1.0488088\mathclose{\text{,}}$ and the error of 1.048
 \textbf{(a)} $T_3(x) = x - \dfrac{x^2}{2} + \dfrac{x^3}{3}$ and $0.8 = 1 + x$ with $x = -0.2\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} &T_3(-0.2) = -0.2 - \frac{0.04}{2} - \frac{0.008}{3} \\ &\quad= -\frac15 - \frac1{50} - \frac1{375} \\ &\quad= -\frac{167}{750} \approx -0.2226667. \end{aligned}
+\fitmath{\begin{aligned} &T_3(-0.2) = -0.2 - \frac{0.04}{2} - \frac{0.008}{3} \\ &\quad= -\frac15 - \frac1{50} - \frac1{375} \\ &\quad= -\frac{167}{750} \approx -0.2226667. \end{aligned}}
 \]
 
 So $\ln 0.8 \approx -0.2226667\mathclose{\text{.}}$ The bound below applies to the exact polynomial value $-167/750$ before rounding.
@@ -1672,7 +1672,7 @@ So $\ln 0.8 \approx -0.2226667\mathclose{\text{.}}$ The bound below applies to t
 \textbf{(b)} The derivatives of $f(x) = \ln(1 + x)$ are $\dfrac{1}{1 + x}\mathclose{\text{,}}$ $-\dfrac{1}{(1 + x)^2}\mathclose{\text{,}}$ $\dfrac{2}{(1 + x)^3}$ and $f^{(4)}(x) = -\dfrac{6}{(1 + x)^4}\mathclose{\text{.}}$ For $t$ between $-0.2$ and 0, $1 + t \ge 0.8\mathclose{\text{,}}$ so $\abs{f^{(4)}(t)} \le \dfrac{6}{0.8^4} = 14.6484375\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} &\abs{\ln 0.8 - T_3(-0.2)} \\ &\quad\le \frac{14.6484375}{4!}\,(0.2)^4 \\ &\quad\approx 0.00098. \end{aligned}
+\fitmath{\begin{aligned} &\abs{\ln 0.8 - T_3(-0.2)} \\ &\quad\le \frac{14.6484375}{4!}\,(0.2)^4 \\ &\quad\approx 0.00098. \end{aligned}}
 \]
 
 \textbf{(c)} At $x = -0.2$ every term of the series, $-\tfrac15 - \tfrac1{50} - \tfrac1{375} - \tfrac1{2500} - \cdots\mathclose{\text{,}}$ is negative: the series does not alternate, so the alternating series bound does not apply. It would have claimed an error of size less than the next term’s size, 0.0004, which is false: $\ln 0.8 \approx -0.2231436\mathclose{\text{,}}$ and the error is about $-0.00048\mathclose{\text{.}}$ Taylor’s inequality, which needs no alternating signs, gives the safe bound 0.00098. The Lagrange form even gives the sign: $f^{(4)} < 0\mathclose{\text{,}}$ so $R_3 < 0$ and $T_3$ overestimates.
@@ -1694,7 +1694,7 @@ Write $c = \cos\theta$ and $s = \sin\theta\mathclose{\text{,}}$ so that $e^{i\th
 \textbf{(b)} Expand the cube, with $i^2 = -1$ and $i^3 = -i\mathclose{\text{:}}$
 
 \[
-\begin{aligned} (c + is)^3 &= c^3 + 3ic^2s \\ &\quad - 3cs^2 - is^3 \\ &= (c^3 - 3cs^2) \\ &\quad + i(3c^2s - s^3). \end{aligned}
+\fitmath{\begin{aligned} (c + is)^3 &= c^3 + 3ic^2s \\ &\quad - 3cs^2 - is^3 \\ &= (c^3 - 3cs^2) \\ &\quad + i(3c^2s - s^3). \end{aligned}}
 \]
 
 With $s^2 = 1 - c^2\mathclose{\text{,}}$ the real part is $c^3 - 3c(1 - c^2) = 4c^3 - 3c\mathclose{\text{;}}$ with $c^2 = 1 - s^2\mathclose{\text{,}}$ the imaginary part is $3(1 - s^2)s - s^3 = 3s - 4s^3\mathclose{\text{.}}$ Comparing with $e^{3i\theta} = \cos 3\theta + i\sin 3\theta$ gives both formulas.
@@ -1702,7 +1702,7 @@ With $s^2 = 1 - c^2\mathclose{\text{,}}$ the real part is $c^3 - 3c(1 - c^2) = 4
 \textbf{(c)} Square, using $e^{i\theta}e^{-i\theta} = e^0 = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \cos^2\theta &= \frac{e^{2i\theta} + 2 + e^{-2i\theta}}{4} \\ &= \frac12 + \frac12\cdot\frac{e^{2i\theta} + e^{-2i\theta}}{2} \\ &= \frac12(1 + \cos 2\theta). \end{aligned}
+\fitmath{\begin{aligned} \cos^2\theta &= \frac{e^{2i\theta} + 2 + e^{-2i\theta}}{4} \\ &= \frac12 + \frac12\cdot\frac{e^{2i\theta} + e^{-2i\theta}}{2} \\ &= \frac12(1 + \cos 2\theta). \end{aligned}}
 \]
 
 \solutionhead{Exercise 15.10\enspace\textperiodcentered\enspace The number e is irrational}\hfill\hyperref[m15:ex-15-10]{\small\textit{back to the exercise}}\label{sol-m15:ex-15-10}
@@ -1712,7 +1712,7 @@ With $s^2 = 1 - c^2\mathclose{\text{,}}$ the real part is $c^3 - 3c(1 - c^2) = 4
 \textbf{(b)} Multiply $0 < e - s_q < \dfrac{3}{(q + 1)!}$ by $q!\mathclose{\text{:}}$
 
 \[
-\begin{aligned} 0 < q!\,(e - s_q) &< \frac{3\,q!}{(q + 1)!} \\ &= \frac{3}{q + 1} \le 1, \end{aligned}
+\fitmath{\begin{aligned} 0 < q!\,(e - s_q) &< \frac{3\,q!}{(q + 1)!} \\ &= \frac{3}{q + 1} \le 1, \end{aligned}}
 \]
 
 since $q \ge 2\mathclose{\text{.}}$
@@ -1724,33 +1724,33 @@ since $q \ge 2\mathclose{\text{.}}$
 \textbf{(a)} With $u = v\mathclose{\text{,}}$ the formula gives $\tan 2u = \dfrac{2\tan u}{1 - \tan^2u}\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} \tan 2\alpha &= \frac{2/5}{1 - 1/25} = \frac{5}{12}, \\ \tan 4\alpha &= \frac{10/12}{1 - 25/144} = \frac{120}{119}. \end{aligned}
+\fitmath{\begin{aligned} \tan 2\alpha &= \frac{2/5}{1 - 1/25} = \frac{5}{12}, \\ \tan 4\alpha &= \frac{10/12}{1 - 25/144} = \frac{120}{119}. \end{aligned}}
 \]
 
 \textbf{(b)} With $-v$ in place of $v\mathclose{\text{,}}$ and $\tan(-v) = -\tan v\mathclose{\text{,}}$ the formula gives $\tan(u - v) = \dfrac{\tan u - \tan v}{1 + \tan u\tan v}\mathclose{\text{.}}$ With $u = 4\alpha$ and $v = \tfrac{\pi}{4}\mathclose{\text{,}}$ where $\tan\tfrac{\pi}{4} = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\tan\Big(4\alpha - \frac{\pi}{4}\Big) \\ &\quad= \frac{120/119 - 1}{1 + 120/119} \\ &\quad= \frac{1/119}{239/119} = \frac{1}{239}. \end{aligned}
+\fitmath{\begin{aligned} &\tan\Big(4\alpha - \frac{\pi}{4}\Big) \\ &\quad= \frac{120/119 - 1}{1 + 120/119} \\ &\quad= \frac{1/119}{239/119} = \frac{1}{239}. \end{aligned}}
 \]
 
-To conclude that $4\alpha - \tfrac{\pi}{4} = \arctan\tfrac{1}{239}\mathclose{\text{,}}$ the angle must lie in $\big(-\tfrac{\pi}{2}, \tfrac{\pi}{2}\big)\mathclose{\text{,}}$ the range of $\arctan$ (Module 6). For $x > 0\mathclose{\text{,}}$ $\arctan x = \int_0^x \dfrac{dt}{1 + t^2} < \int_0^x dt = x\mathclose{\text{,}}$ so $0 < \alpha < \tfrac15\mathclose{\text{,}}$ and $-\tfrac{\pi}{4} < 4\alpha - \tfrac{\pi}{4} < \tfrac45 - \tfrac{\pi}{4} < \tfrac{\pi}{2}\mathclose{\text{.}}$ So $4\alpha - \tfrac{\pi}{4} = \arctan\tfrac{1}{239}\mathclose{\text{,}}$ which rearranges to Machin’s formula.
+To conclude that $4\alpha - \tfrac{\pi}{4} = \arctan\tfrac{1}{239}\mathclose{\text{,}}$ the angle must lie in $\big(-\tfrac{\pi}{2},\allowbreak \tfrac{\pi}{2}\big)\mathclose{\text{,}}$ the range of $\arctan$ (Module 6). For $x > 0\mathclose{\text{,}}$ $\arctan x = \int_0^x \dfrac{dt}{1 + t^2} < \int_0^x dt = x\mathclose{\text{,}}$ so $0 < \alpha < \tfrac15\mathclose{\text{,}}$ and $-\tfrac{\pi}{4} < 4\alpha - \tfrac{\pi}{4} < \tfrac45 - \tfrac{\pi}{4} < \tfrac{\pi}{2}\mathclose{\text{.}}$ So $4\alpha - \tfrac{\pi}{4} = \arctan\tfrac{1}{239}\mathclose{\text{,}}$ which rearranges to Machin’s formula.
 
 \textbf{(c)} With $n$ terms the error in $\arctan\tfrac15$ is smaller in size than the first omitted term’s size, $\dfrac{(1/5)^{2n+1}}{2n + 1}\mathclose{\text{.}}$ Its contribution to the error in $\pi$ is smaller in size than 16 times that; the $\arctan(1/239)$ approximation has its own error. For $n = 8\mathclose{\text{,}}$ $16\cdot\dfrac{5^{-17}}{17} \approx 1.2 \times 10^{-12}\mathclose{\text{,}}$ so this bound does not suffice; for $n = 9\mathclose{\text{,}}$ $16\cdot\dfrac{5^{-19}}{19} \approx 4.4 \times 10^{-14}\mathclose{\text{.}}$ So 9 terms suffice.
 
 \solutionhead{Exercise 15.12\enspace\textperiodcentered\enspace Newton’s method converges quadratically}\hfill\hyperref[m15:ex-15-12]{\small\textit{back to the exercise}}\label{sol-m15:ex-15-12}
 
-\textbf{(a)} Since $f'$ is continuous at $r$ and $f'(r) \ne 0\mathclose{\text{,}}$ there is a $\delta_1 > 0$ such that $\abs{f'(x) - f'(r)} < \tfrac12\abs{f'(r)}\mathclose{\text{,}}$ and so $\abs{f'(x)} > \tfrac12\abs{f'(r)} > 0\mathclose{\text{,}}$ for $\abs{x - r} \le \delta_1$ (taking $\delta_1$ so small that this closed interval lies in the open interval of the hypothesis). On the closed interval $[r - \delta_1, r + \delta_1]$ the continuous function $\abs{f''}$ has a largest value $B\mathclose{\text{,}}$ by the Extreme Value Theorem (Module 3). So for $x$ and $c$ in that interval
+\textbf{(a)} Since $f'$ is continuous at $r$ and $f'(r) \ne 0\mathclose{\text{,}}$ there is a $\delta_1 > 0$ such that $\abs{f'(x) - f'(r)} < \tfrac12\abs{f'(r)}\mathclose{\text{,}}$ and so $\abs{f'(x)} > \tfrac12\abs{f'(r)} > 0\mathclose{\text{,}}$ for $\abs{x - r} \le \delta_1$ (taking $\delta_1$ so small that this closed interval lies in the open interval of the hypothesis). On the closed interval $[r - \delta_1,\allowbreak r + \delta_1]$ the continuous function $\abs{f''}$ has a largest value $B\mathclose{\text{,}}$ by the Extreme Value Theorem (Module 3). So for $x$ and $c$ in that interval
 
 \[
-\begin{aligned} \abs{\frac{f''(c)}{2f'(x)}} &\le \frac{B}{2\cdot\tfrac12\abs{f'(r)}} \\ &= \frac{B}{\abs{f'(r)}} = K. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{f''(c)}{2f'(x)}} &\le \frac{B}{2\cdot\tfrac12\abs{f'(r)}} \\ &= \frac{B}{\abs{f'(r)}} = K. \end{aligned}}
 \]
 
 If $K = 0\mathclose{\text{,}}$ take $\delta = \delta_1\mathclose{\text{;}}$ otherwise take $\delta$ the smaller of $\delta_1$ and $\dfrac{1}{2K}\mathclose{\text{.}}$ A smaller interval keeps both properties, and $K\delta \le \tfrac12\mathclose{\text{.}}$
 
-\textbf{(b)} Use Module 7’s convention $e_n = x_n - r\mathclose{\text{,}}$ the reverse of exact value minus approximation. By induction on $n\mathclose{\text{,}}$ show that $\abs{e_n} \le \delta$ and that $x_{n+1}$ is defined, with $\abs{e_{n+1}} \le \tfrac12\abs{e_n}\mathclose{\text{.}}$ Suppose $\abs{e_n} \le \delta\mathclose{\text{,}}$ as is true for $n = 0\mathclose{\text{.}}$ Then $x_n$ lies in $[r - \delta, r + \delta]\mathclose{\text{,}}$ so $f'(x_n) \ne 0$ and Newton’s step gives $x_{n+1}\mathclose{\text{.}}$ If $x_n = r\mathclose{\text{,}}$ every later iterate is $r\mathclose{\text{,}}$ and the bound holds with both sides 0. Otherwise the identity holds with $c_n$ between $x_n$ and $r\mathclose{\text{,}}$ hence also in the interval, so
+\textbf{(b)} Use Module 7’s convention $e_n = x_n - r\mathclose{\text{,}}$ the reverse of exact value minus approximation. By induction on $n\mathclose{\text{,}}$ show that $\abs{e_n} \le \delta$ and that $x_{n+1}$ is defined, with $\abs{e_{n+1}} \le \tfrac12\abs{e_n}\mathclose{\text{.}}$ Suppose $\abs{e_n} \le \delta\mathclose{\text{,}}$ as is true for $n = 0\mathclose{\text{.}}$ Then $x_n$ lies in $[r - \delta,\allowbreak r + \delta]\mathclose{\text{,}}$ so $f'(x_n) \ne 0$ and Newton’s step gives $x_{n+1}\mathclose{\text{.}}$ If $x_n = r\mathclose{\text{,}}$ every later iterate is $r\mathclose{\text{,}}$ and the bound holds with both sides 0. Otherwise the identity holds with $c_n$ between $x_n$ and $r\mathclose{\text{,}}$ hence also in the interval, so
 
 \[
-\begin{aligned} \abs{e_{n+1}} &\le K e_n^2 = (K\abs{e_n})\,\abs{e_n} \\ &\le K\delta\,\abs{e_n} \le \tfrac12\abs{e_n} \le \delta. \end{aligned}
+\fitmath{\begin{aligned} \abs{e_{n+1}} &\le K e_n^2 = (K\abs{e_n})\,\abs{e_n} \\ &\le K\delta\,\abs{e_n} \le \tfrac12\abs{e_n} \le \delta. \end{aligned}}
 \]
 
 So $\abs{e_n} \le \delta/2^n$ for every $n\mathclose{\text{,}}$ which tends to 0: $x_n \to r\mathclose{\text{.}}$
@@ -1762,7 +1762,7 @@ So $\abs{e_n} \le \delta/2^n$ for every $n\mathclose{\text{,}}$ which tends to 0
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(C)} $\abs{c_{n+1}/c_n} = \dfrac{n}{3(n + 1)} \to \dfrac13\mathclose{\text{,}}$ so $R = 3\mathclose{\text{.}}$ $\dfrac13$ is the limit $L$ itself, not $1/L\mathclose{\text{;}}$ 1 ignores the factor $3^n\mathclose{\text{;}}$ $R = \infty$ would need $L = 0\mathclose{\text{.}}$
-\item \textbf{(B)} The centre is 2 and $R = 1\mathclose{\text{.}}$ At $x = 3$ the series is the harmonic series $\sum 1/n\mathclose{\text{,}}$ which diverges; at $x = 1$ it is $\sum (-1)^n/n\mathclose{\text{,}}$ which converges by the alternating series test. $(1, 3)$ leaves out $x = 1\mathclose{\text{,}}$ and $(1, 3]$ and $[1, 3]$ wrongly include $x = 3\mathclose{\text{.}}$
+\item \textbf{(B)} The centre is 2 and $R = 1\mathclose{\text{.}}$ At $x = 3$ the series is the harmonic series $\sum 1/n\mathclose{\text{,}}$ which diverges; at $x = 1$ it is $\sum (-1)^n/n\mathclose{\text{,}}$ which converges by the alternating series test. $(1,\allowbreak 3)$ leaves out $x = 1\mathclose{\text{,}}$ and $(1,\allowbreak 3]$ and $[1,\allowbreak 3]$ wrongly include $x = 3\mathclose{\text{.}}$
 \item \textbf{(D)} $e^{2x} = \sum (2x)^n/n!\mathclose{\text{,}}$ so the coefficient of $x^4$ is $2^4/4! = 16/24 = \dfrac23\mathclose{\text{;}}$ equivalently $f^{(4)}(0)/4!$ with $f^{(4)}(x) = 16e^{2x}\mathclose{\text{.}}$ $\dfrac{1}{24}$ forgets the factor $2^4\mathclose{\text{,}}$ $\dfrac{1}{12}$ uses $2$ instead of $2^4\mathclose{\text{,}}$ and 16 forgets to divide by $4!\mathclose{\text{.}}$
 \item \textbf{(A)} Put $u = -x^2$ in $\dfrac{1}{1 - u} = \sum u^n\mathclose{\text{,}}$ valid for $\abs{u} < 1\mathclose{\text{,}}$ that is, $\abs{x} < 1\mathclose{\text{.}}$ The function is defined for every $x\mathclose{\text{,}}$ but its series diverges for $\abs{x} \ge 1\mathclose{\text{;}}$ the signs alternate because $u = -x^2\mathclose{\text{;}}$ and the last series is that of $\arctan x\mathclose{\text{,}}$ an antiderivative.
 \item \textbf{(C)} $T_2(x) = f(1) + f'(1)(x - 1) + \dfrac{f''(1)}{2!}(x - 1)^2\mathclose{\text{,}}$ and $4/2! = 2\mathclose{\text{.}}$ Forgetting to divide by $2!$ gives $4(x - 1)^2\mathclose{\text{,}}$ multiplying instead gives $8(x - 1)^2\mathclose{\text{,}}$ and powers of $x$ instead of $x - 1$ give a polynomial about 0.

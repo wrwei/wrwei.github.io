@@ -27,11 +27,11 @@ Module 2 met three ways for a limit to fail to exist: a jump, a blow-up and an o
 Here are two functions that agree to the left of 2 and differ from 2 on:
 
 \[
-h(x) = \begin{cases} x^2 & \text{if } x < 2, \\ 6 - x & \text{if } x \ge 2, \end{cases}
+\fitmath{h(x) = \begin{cases} x^2 & \text{if } x < 2, \\ 6 - x & \text{if } x \ge 2, \end{cases}}
 \]
 
 \[
-k(x) = \begin{cases} x^2 & \text{if } x < 2, \\ 5 - x & \text{if } x \ge 2. \end{cases}
+\fitmath{k(x) = \begin{cases} x^2 & \text{if } x < 2, \\ 5 - x & \text{if } x \ge 2. \end{cases}}
 \]
 
 \begin{center}
@@ -60,7 +60,7 @@ For a polynomial $p\mathclose{\text{,}}$ Module 2 found that $\lim_{x\to a} p(x)
 Let $f$ be defined on an open interval that contains $a\mathclose{\text{,}}$ except perhaps at $a$ itself. Then $f$ is \textbf{continuous at $a$} if
 
 \[
-\lim_{x\to a} f(x) = f(a).
+\fitmath{\lim_{x\to a} f(x) = f(a).}
 \]
 
 This asks for three things:
@@ -74,10 +74,10 @@ This asks for three things:
 If $f$ is not continuous at $a\mathclose{\text{,}}$ then $f$ is \textbf{discontinuous} at $a\mathclose{\text{,}}$ and $a$ is a \textbf{discontinuity} of $f\mathclose{\text{.}}$
 \end{definitionbox}
 
-In words: inputs close to $a$ give outputs close to $f(a)\mathclose{\text{,}}$ and the graph does not break at $(a, f(a))\mathclose{\text{.}}$ In the ε–δ language of Module 2: for every $\varepsilon > 0$ there is a $\delta > 0$ such that
+In words: inputs close to $a$ give outputs close to $f(a)\mathclose{\text{,}}$ and the graph does not break at $(a,\allowbreak f(a))\mathclose{\text{.}}$ In the ε–δ language of Module 2: for every $\varepsilon > 0$ there is a $\delta > 0$ such that
 
 \[
-\abs{f(x) - f(a)} < \varepsilon \quad\text{whenever}\quad \abs{x - a} < \delta.
+\fitmath{\abs{f(x) - f(a)} < \varepsilon \quad\text{whenever}\quad \abs{x - a} < \delta.}
 \]
 
 (The limit only looks at $x \ne a\mathclose{\text{,}}$ but $x = a$ does no harm here, since $\abs{f(a) - f(a)} = 0\mathclose{\text{.)}}$
@@ -107,10 +107,10 @@ Two opposite mistakes. Being defined at $a$ and having a limit at $a$ is not eno
 
 \subsection*{One-sided continuity}\label{m03:one-sided}
 
-Some functions jump, yet their value at the jump fits one of the two sides, like the floor function. The \textbf{floor} of $x\mathclose{\text{,}}$ written $\lfloor x\rfloor$ and read “floor $x$”, is the largest integer less than or equal to $x\mathclose{\text{:}}$ $\lfloor 2.7\rfloor = 2\mathclose{\text{,}}$ $\lfloor 3\rfloor = 3$ and $\lfloor -2.7\rfloor = -3\mathclose{\text{.}}$ In Python it is \code{math.floor}, and integer division \code{7 // 2} gives $\lfloor 7/2\rfloor = 3\mathclose{\text{.}}$ Its graph is a staircase. At $x = 3\mathclose{\text{:}}$ for $x$ slightly less than 3, $\lfloor x\rfloor = 2\mathclose{\text{,}}$ and for $3 \le x < 4\mathclose{\text{,}}$ $\lfloor x\rfloor = 3\mathclose{\text{.}}$ So
+Some functions jump, yet their value at the jump fits one of the two sides, like the floor function. The \textbf{floor} of $x\mathclose{\text{,}}$ written $\lfloor x\rfloor$ and read “floor $x$”, is the largest integer less than or equal to $x\mathclose{\text{:}}$ $\lfloor 2.7\rfloor = 2\mathclose{\text{,}}$ $\lfloor 3\rfloor = 3$ and $\lfloor -2.7\rfloor = -3\mathclose{\text{.}}$ In Python it is \code{math.\allowbreak{}floor}, and integer division \code{7 /\allowbreak{}/ 2} gives $\lfloor 7/2\rfloor = 3\mathclose{\text{.}}$ Its graph is a staircase. At $x = 3\mathclose{\text{:}}$ for $x$ slightly less than 3, $\lfloor x\rfloor = 2\mathclose{\text{,}}$ and for $3 \le x < 4\mathclose{\text{,}}$ $\lfloor x\rfloor = 3\mathclose{\text{.}}$ So
 
 \[
-\lim_{x\to3^-}\lfloor x\rfloor = 2, \qquad \lim_{x\to3^+}\lfloor x\rfloor = 3 = \lfloor 3\rfloor.
+\fitmath{\lim_{x\to3^-}\lfloor x\rfloor = 2, \qquad \lim_{x\to3^+}\lfloor x\rfloor = 3 = \lfloor 3\rfloor.}
 \]
 
 The limit at 3 does not exist, so the floor function is discontinuous at 3; but its value agrees with the limit from the right.
@@ -121,12 +121,12 @@ A function $f$ is \textbf{continuous from the right} at $a$ if $\lim_{x\to a^+} 
 $f$ is \textbf{continuous on an interval} $I$ if it is continuous at every number of $I\mathclose{\text{,}}$ except that at an endpoint that belongs to $I$ it need only be continuous from the side of $I\mathclose{\text{:}}$ from the right at a left endpoint, from the left at a right endpoint.
 \end{definitionbox}
 
-So $\lfloor x\rfloor$ is continuous from the right at every integer, and continuous on each interval $[n, n + 1)\mathclose{\text{,}}$ but not on $[n, n + 1]\mathclose{\text{:}}$ at $n + 1$ it is not continuous from the left. The square root is defined only for $x \ge 0\mathclose{\text{,}}$ so at 0 only one side counts: $\lim_{x\to0^+}\sqrt x = 0 = \sqrt0\mathclose{\text{,}}$ and $\sqrt x$ is continuous on $[0, \infty)$ (Section 3.2). Since a limit exists exactly when both one-sided limits exist and are equal (Module 2), $f$ is continuous at $a$ exactly when it is continuous from both sides there.
+So $\lfloor x\rfloor$ is continuous from the right at every integer, and continuous on each interval $[n,\allowbreak n + 1)\mathclose{\text{,}}$ but not on $[n,\allowbreak n + 1]\mathclose{\text{:}}$ at $n + 1$ it is not continuous from the left. The square root is defined only for $x \ge 0\mathclose{\text{,}}$ so at 0 only one side counts: $\lim_{x\to0^+}\sqrt x = 0 = \sqrt0\mathclose{\text{,}}$ and $\sqrt x$ is continuous on $[0,\allowbreak \infty)$ (Section 3.2). Since a limit exists exactly when both one-sided limits exist and are equal (Module 2), $f$ is continuous at $a$ exactly when it is continuous from both sides there.
 
 Staircases are everywhere in computing: a digital thermometer that shows whole degrees, rounding down, displays $\lfloor T\rfloor$ for a true temperature $T\mathclose{\text{,}}$ and its reading jumps at every whole degree.
 
 \begin{pitfallbox}{Watch out}
-Read one-sided continuity off the graph. Each step of $y = \lfloor x\rfloor$ has its filled dot at its left end, $(n, n)\mathclose{\text{,}}$ and runs to the right from there: so $\lfloor x\rfloor$ is continuous from the right. Calling it “continuous from the left” because the dot is on the left is the usual slip.
+Read one-sided continuity off the graph. Each step of $y = \lfloor x\rfloor$ has its filled dot at its left end, $(n,\allowbreak n)\mathclose{\text{,}}$ and runs to the right from there: so $\lfloor x\rfloor$ is continuous from the right. Calling it “continuous from the left” because the dot is on the left is the usual slip.
 \end{pitfallbox}
 
 \subsection*{Kinds of discontinuity}\label{m03:kinds}
@@ -136,7 +136,7 @@ Discontinuities come in a few kinds (Figure 3.1), named after what the graph doe
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-03-1.pdf}
-\captionof{figure}{Four kinds of discontinuity at $x = 2\mathclose{\text{.}}$ Removable: the graph of $g$ (Example 3.1) heads for $(2, 4)\mathclose{\text{,}}$ but $g(2) = 1\mathclose{\text{;}}$ moving one point fills the hole. Jump: $k$ arrives at different heights from the two sides. Infinite: $1/(x - 2)^2$ grows without bound near the dashed line. Oscillating: $\sin\big(1/(x - 2)\big)$ swings between $-1$ and 1 infinitely often near 2.}\label{m03:fig-03-1}
+\captionof{figure}{Four kinds of discontinuity at $x = 2\mathclose{\text{.}}$ Removable: the graph of $g$ (Example 3.1) heads for $(2,\allowbreak 4)\mathclose{\text{,}}$ but $g(2) = 1\mathclose{\text{;}}$ moving one point fills the hole. Jump: $k$ arrives at different heights from the two sides. Infinite: $1/(x - 2)^2$ grows without bound near the dashed line. Oscillating: $\sin\big(1/(x - 2)\big)$ swings between $-1$ and 1 infinitely often near 2.}\label{m03:fig-03-1}
 \end{figurebox}
 
 \begin{definitionbox}{Definition 3.3\enspace\textperiodcentered\enspace Kinds of discontinuity}
@@ -164,10 +164,10 @@ Find and classify the discontinuities of
 \textbf{(a)} Module 1 factored top and bottom: $r(x) = \dfrac{(x - 2)(x + 2)}{(x - 2)(x + 1)}\mathclose{\text{.}}$ So $r$ is not defined at 2 and at $-1\mathclose{\text{,}}$ and $r(x) = \dfrac{x + 2}{x + 1}$ for every other $x\mathclose{\text{;}}$ Section 3.2 shows that $r$ is continuous everywhere except at these two numbers. At 2, by direct substitution in the cancelled form,
 
 \[
-\lim_{x\to2} r(x) = \lim_{x\to2}\frac{x + 2}{x + 1} = \frac43,
+\fitmath{\lim_{x\to2} r(x) = \lim_{x\to2}\frac{x + 2}{x + 1} = \frac43,}
 \]
 
-so the discontinuity is removable: it is the hole at $\big(2, \tfrac43\big)$ that Module 1 found. At $-1\mathclose{\text{,}}$ the numerator $x + 2$ approaches 1 and the denominator $x + 1$ approaches 0, so the values of $r$ grow without bound: an infinite discontinuity (Section 3.6 finds the one-sided limits).
+so the discontinuity is removable: it is the hole at $\big(2,\allowbreak \tfrac43\big)$ that Module 1 found. At $-1\mathclose{\text{,}}$ the numerator $x + 2$ approaches 1 and the denominator $x + 1$ approaches 0, so the values of $r$ grow without bound: an infinite discontinuity (Section 3.6 finds the one-sided limits).
 
 \textbf{(b)} $s$ is not defined at 0. It is $-1$ for $x < 0$ and $1$ for $x > 0\mathclose{\text{,}}$ so, as Module 2 found, $\lim_{x\to0^-} s(x) = -1$ and $\lim_{x\to0^+} s(x) = 1\mathclose{\text{:}}$ 0 is a jump discontinuity.
 
@@ -188,7 +188,7 @@ Checking three conditions at every point would never end. A few theorems settle 
 If $f$ and $g$ are continuous at $a$ and $c$ is a constant, then the functions
 
 \[
-f + g, \qquad f - g, \qquad cf, \qquad fg
+\fitmath{f + g, \qquad f - g, \qquad cf, \qquad fg}
 \]
 
 are continuous at $a\mathclose{\text{,}}$ and so is $f/g$ if $g(a) \ne 0\mathclose{\text{.}}$ The same holds for continuity from one side, and so for continuity on an interval.
@@ -198,7 +198,7 @@ are continuous at $a\mathclose{\text{,}}$ and so is $f/g$ if $g(a) \ne 0\mathclo
 Each statement is a limit law of Module 2 in disguise. For the product: since $\lim_{x\to a} f(x) = f(a)$ and $\lim_{x\to a} g(x) = g(a)\mathclose{\text{,}}$ the product law gives
 
 \[
-\begin{aligned} \lim_{x\to a} f(x)\,g(x) &= \lim_{x\to a} f(x) \cdot \lim_{x\to a} g(x) \\ &= f(a)\,g(a), \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to a} f(x)\,g(x) &= \lim_{x\to a} f(x) \cdot \lim_{x\to a} g(x) \\ &= f(a)\,g(a), \end{aligned}}
 \]
 
 which says that $fg$ is continuous at $a\mathclose{\text{.}}$ Sums, differences and constant multiples work the same way. The quotient law needs the limit of the denominator to be non-zero, and it is: $\lim_{x\to a} g(x) = g(a) \ne 0\mathclose{\text{.}}$ (So $g(x) \ne 0$ for $x$ close to $a\mathclose{\text{,}}$ and $f/g$ is defined on an open interval around $a\mathclose{\text{.)}}$ One-sided limits obey the same laws, which gives the one-sided statements.
@@ -232,21 +232,21 @@ Here is why, family by family: proofs for sine, cosine and roots, and the idea o
 \textbf{Sine and cosine.} Module 2 proved that $\sin h \to 0 = \sin 0$ and $\cos h \to 1 = \cos 0$ as $h \to 0\mathclose{\text{:}}$ sine and cosine are continuous at 0. For any other number $a\mathclose{\text{,}}$ write $x = a + h\mathclose{\text{,}}$ so that $h \to 0$ as $x \to a\mathclose{\text{.}}$ The addition formula of \hyperref[m01:trig]{Section 1.4} and those two limits give
 
 \[
-\begin{aligned} \sin(a + h) &= \sin a\cos h + \cos a\sin h \\ &\to \sin a \cdot 1 + \cos a \cdot 0 = \sin a. \end{aligned}
+\fitmath{\begin{aligned} \sin(a + h) &= \sin a\cos h + \cos a\sin h \\ &\to \sin a \cdot 1 + \cos a \cdot 0 = \sin a. \end{aligned}}
 \]
 
 In the same way $\cos(a + h) = \cos a\cos h - \sin a\sin h \to \cos a\mathclose{\text{.}}$ So sine and cosine are continuous on $\R\mathclose{\text{,}}$ and the other four, quotients built from these two, are continuous wherever their denominators are not 0 (Theorem 3.1): on their domains.
 
 \textbf{Roots.} By the root law of Module 2, $\lim_{x\to a}\sqrt[n]{x} = \sqrt[n]{a}$ for every $a > 0\mathclose{\text{,}}$ and for every $a$ when $n$ is odd. At 0 an even root is continuous from the right: $\sqrt[n]{x} < \varepsilon$ whenever $0 \le x < \varepsilon^n\mathclose{\text{,}}$ which is the ε–δ condition with $\delta = \varepsilon^n\mathclose{\text{.}}$
 
-\textbf{Exponentials and logarithms.} For an irrational $x$ such as $\sqrt2\mathclose{\text{,}}$ Module 1 defined $a^x$ as the number that $a^{1.4}, a^{1.41}, a^{1.414}, \dots$ approach. Making that precise is what shows $a^x$ to be continuous; it belongs to a course in analysis, and this series takes it as known. The logarithm $\log_a$ is the inverse of $a^x\mathclose{\text{,}}$ so its graph is the mirror image of the graph of $a^x$ in the line $y = x$ (\hyperref[m01:inverse]{Theorem 1.2}), and the mirror image of an unbroken curve is unbroken. That is the idea behind a fact proved in analysis courses: the inverse of a continuous function that is strictly increasing or strictly decreasing on an interval (\hyperref[m01:ex-1-10]{Exercise 1.10}) is continuous.
+\textbf{Exponentials and logarithms.} For an irrational $x$ such as $\sqrt2\mathclose{\text{,}}$ Module 1 defined $a^x$ as the number that $a^{1.4},\allowbreak a^{1.41},\allowbreak a^{1.414},\allowbreak \dots$ approach. Making that precise is what shows $a^x$ to be continuous; it belongs to a course in analysis, and this series takes it as known. The logarithm $\log_a$ is the inverse of $a^x\mathclose{\text{,}}$ so its graph is the mirror image of the graph of $a^x$ in the line $y = x$ (\hyperref[m01:inverse]{Theorem 1.2}), and the mirror image of an unbroken curve is unbroken. That is the idea behind a fact proved in analysis courses: the inverse of a continuous function that is strictly increasing or strictly decreasing on an interval (\hyperref[m01:ex-1-10]{Exercise 1.10}) is continuous.
 
 \begin{keyideabox}{Key idea}
 Every function built from the catalogue of Module 1 with $+\mathclose{\text{,}}$ $-\mathclose{\text{,}}$ $\times\mathclose{\text{,}}$ $\div$ and composition (below) is continuous on every interval that lies in its domain. A discontinuity can only occur where a formula breaks down (a zero denominator, the logarithm of 0) or where a piecewise definition changes formula.
 \end{keyideabox}
 
 \begin{pitfallbox}{Watch out}
-“Continuous on its domain” is not “continuous everywhere”. $1/x$ and $\tan x$ are continuous at every number of their domains, and books call them continuous functions; yet they have infinite discontinuities at 0 and at $\pi/2\mathclose{\text{,}}$ outside their domains, where their graphs break. Asked where a function is continuous, give the intervals: $1/x$ is continuous on $(-\infty, 0)$ and on $(0, \infty)\mathclose{\text{,}}$ but not on $[-1, 1]\mathclose{\text{.}}$
+“Continuous on its domain” is not “continuous everywhere”. $1/x$ and $\tan x$ are continuous at every number of their domains, and books call them continuous functions; yet they have infinite discontinuities at 0 and at $\pi/2\mathclose{\text{,}}$ outside their domains, where their graphs break. Asked where a function is continuous, give the intervals: $1/x$ is continuous on $(-\infty,\allowbreak 0)$ and on $(0,\allowbreak \infty)\mathclose{\text{,}}$ but not on $[-1,\allowbreak 1]\mathclose{\text{.}}$
 \end{pitfallbox}
 
 \subsection*{Composition}\label{m03:composition}
@@ -257,7 +257,7 @@ Most formulas nest one function inside another: $\sqrt{9 - x^2}\mathclose{\text{
 If $\lim_{x\to a} g(x) = b$ and $f$ is continuous at $b\mathclose{\text{,}}$ then
 
 \[
-\lim_{x\to a} f\big(g(x)\big) = f(b) = f\Big(\lim_{x\to a} g(x)\Big).
+\fitmath{\lim_{x\to a} f\big(g(x)\big) = f(b) = f\Big(\lim_{x\to a} g(x)\Big).}
 \]
 
 The same holds for one-sided limits, and for limits as $x \to \infty$ or $x \to -\infty$ (Section 3.7).
@@ -273,7 +273,7 @@ If $g$ is continuous at $a$ and $f$ is continuous at $g(a)\mathclose{\text{,}}$ 
 Since $g$ is continuous at $a\mathclose{\text{,}}$ $\lim_{x\to a} g(x) = g(a)\mathclose{\text{.}}$ Since $f$ is continuous at $g(a)\mathclose{\text{,}}$ Theorem 3.4 with $b = g(a)$ gives
 
 \[
-\lim_{x\to a} f\big(g(x)\big) = f\big(g(a)\big),
+\fitmath{\lim_{x\to a} f\big(g(x)\big) = f\big(g(a)\big),}
 \]
 
 which says that $f \circ g$ is continuous at $a\mathclose{\text{.}}$
@@ -285,13 +285,13 @@ For example, $\abs{x} = \sqrt{x^2}\mathclose{\text{,}}$ the composition of $x^2$
 Here is the proof of Theorem 3.4, with the ε–δ definition of Module 2. Let $\varepsilon > 0\mathclose{\text{.}}$ Because $f$ is continuous at $b\mathclose{\text{,}}$ there is a number $\eta > 0$ ($\eta$ is the Greek letter eta) such that
 
 \[
-\abs{u - b} < \eta \ \text{implies}\ \abs{f(u) - f(b)} < \varepsilon.
+\fitmath{\abs{u - b} < \eta \ \text{implies}\ \abs{f(u) - f(b)} < \varepsilon.}
 \]
 
 Because $g(x) \to b$ as $x \to a\mathclose{\text{,}}$ the definition of that limit, applied with $\eta$ in the role of $\varepsilon\mathclose{\text{,}}$ gives a $\delta > 0$ such that
 
 \[
-0 < \abs{x - a} < \delta \ \text{implies}\ \abs{g(x) - b} < \eta.
+\fitmath{0 < \abs{x - a} < \delta \ \text{implies}\ \abs{g(x) - b} < \eta.}
 \]
 
 Chain the two: if $0 < \abs{x - a} < \delta\mathclose{\text{,}}$ then $u = g(x)$ satisfies $\abs{u - b} < \eta\mathclose{\text{,}}$ so $\abs{f(g(x)) - f(b)} < \varepsilon\mathclose{\text{.}}$ That is the definition of $\lim_{x\to a} f(g(x)) = f(b)\mathclose{\text{.}}$
@@ -310,9 +310,9 @@ Find the intervals on which each function is continuous.
 
 \textbf{(a)} $\sin x$ and $x^2 + 1$ are continuous on $\R\mathclose{\text{,}}$ and $x^2 + 1 \ge 1$ is never 0, so by the quotient law $f$ is continuous on $\R\mathclose{\text{.}}$
 
-\textbf{(b)} $g$ is the square root $\sqrt u$ composed with $u = 9 - x^2\mathclose{\text{,}}$ and its domain is where $9 - x^2 \ge 0\mathclose{\text{:}}$ $-3 \le x \le 3\mathclose{\text{.}}$ For $-3 < x < 3\mathclose{\text{,}}$ $u$ is positive, and $\sqrt u$ is continuous at every positive $u\mathclose{\text{,}}$ so $g$ is continuous at $x$ by Theorem 3.5. At the endpoint 3: as $x \to 3^-\mathclose{\text{,}}$ $u = 9 - x^2$ approaches 0 through positive values, and $\sqrt u \to 0$ as $u \to 0^+\mathclose{\text{,}}$ so $g(x) \to 0 = g(3)\mathclose{\text{.}}$ So $g$ is continuous from the left at 3, in the same way from the right at $-3\mathclose{\text{,}}$ and therefore continuous on $[-3, 3]\mathclose{\text{.}}$ Its graph is the upper half of the circle $x^2 + y^2 = 9$ (compare \hyperref[m01:domains]{Example 1.2}).
+\textbf{(b)} $g$ is the square root $\sqrt u$ composed with $u = 9 - x^2\mathclose{\text{,}}$ and its domain is where $9 - x^2 \ge 0\mathclose{\text{:}}$ $-3 \le x \le 3\mathclose{\text{.}}$ For $-3 < x < 3\mathclose{\text{,}}$ $u$ is positive, and $\sqrt u$ is continuous at every positive $u\mathclose{\text{,}}$ so $g$ is continuous at $x$ by Theorem 3.5. At the endpoint 3: as $x \to 3^-\mathclose{\text{,}}$ $u = 9 - x^2$ approaches 0 through positive values, and $\sqrt u \to 0$ as $u \to 0^+\mathclose{\text{,}}$ so $g(x) \to 0 = g(3)\mathclose{\text{.}}$ So $g$ is continuous from the left at 3, in the same way from the right at $-3\mathclose{\text{,}}$ and therefore continuous on $[-3,\allowbreak 3]\mathclose{\text{.}}$ Its graph is the upper half of the circle $x^2 + y^2 = 9$ (compare \hyperref[m01:domains]{Example 1.2}).
 
-\textbf{(c)} $\ln u$ is continuous for $u > 0$ and $1 + \cos x$ is continuous everywhere, so $h$ is continuous wherever $1 + \cos x > 0\mathclose{\text{.}}$ Since $\cos x \ge -1\mathclose{\text{,}}$ $1 + \cos x \ge 0\mathclose{\text{,}}$ with equality exactly where $\cos x = -1\mathclose{\text{:}}$ at the odd multiples of $\pi\mathclose{\text{,}}$ $x = \pm\pi, \pm3\pi, \dots\mathclose{\text{.}}$ So $h$ is continuous on every interval between consecutive odd multiples of $\pi\mathclose{\text{:}}$ on $(-\pi, \pi)\mathclose{\text{,}}$ on $(\pi, 3\pi)\mathclose{\text{,}}$ and so on. At the odd multiples of $\pi\mathclose{\text{,}}$ $h$ is not defined, and its values plunge without bound (Section 3.6).
+\textbf{(c)} $\ln u$ is continuous for $u > 0$ and $1 + \cos x$ is continuous everywhere, so $h$ is continuous wherever $1 + \cos x > 0\mathclose{\text{.}}$ Since $\cos x \ge -1\mathclose{\text{,}}$ $1 + \cos x \ge 0\mathclose{\text{,}}$ with equality exactly where $\cos x = -1\mathclose{\text{:}}$ at the odd multiples of $\pi\mathclose{\text{,}}$ $x = \pm\pi,\allowbreak \pm3\pi,\allowbreak \dots\mathclose{\text{.}}$ So $h$ is continuous on every interval between consecutive odd multiples of $\pi\mathclose{\text{:}}$ on $(-\pi,\allowbreak \pi)\mathclose{\text{,}}$ on $(\pi,\allowbreak 3\pi)\mathclose{\text{,}}$ and so on. At the odd multiples of $\pi\mathclose{\text{,}}$ $h$ is not defined, and its values plunge without bound (Section 3.6).
 \end{examplebox}
 
 \begin{examplebox}{Example 3.4\enspace\textperiodcentered\enspace Limits by continuity}
@@ -321,7 +321,7 @@ Find (a) $\displaystyle\lim_{x\to 1} \ln\frac{x^2 - 1}{x - 1}$ and (b) $\display
 \textbf{(a)} The inner function $g(x) = \dfrac{x^2 - 1}{x - 1}$ is not defined at 1, but for $x \ne 1$ it equals $\dfrac{(x - 1)(x + 1)}{x - 1} = x + 1\mathclose{\text{,}}$ so $\lim_{x\to1} g(x) = 2\mathclose{\text{.}}$ The logarithm is continuous at 2, so by Theorem 3.4
 
 \[
-\begin{aligned} \lim_{x\to 1} \ln\frac{x^2 - 1}{x - 1} &= \ln\Big(\lim_{x\to1}\frac{x^2 - 1}{x - 1}\Big) \\ &= \ln 2 \approx 0.6931. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to 1} \ln\frac{x^2 - 1}{x - 1} &= \ln\Big(\lim_{x\to1}\frac{x^2 - 1}{x - 1}\Big) \\ &= \ln 2 \approx 0.6931. \end{aligned}}
 \]
 
 The theorem needs the inner limit to exist, not the inner function to be continuous: here it has a removable discontinuity at 1.
@@ -329,7 +329,7 @@ The theorem needs the inner limit to exist, not the inner function to be continu
 \textbf{(b)} As $x \to 0\mathclose{\text{,}}$ the exponent $\dfrac{\sin x}{x}$ tends to 1 (Module 2), and $e^u$ is continuous at 1, so
 
 \[
-\lim_{x\to0} e^{(\sin x)/x} = e^1 = e \approx 2.718.
+\fitmath{\lim_{x\to0} e^{(\sin x)/x} = e^1 = e \approx 2.718.}
 \]
 \end{examplebox}
 
@@ -344,20 +344,20 @@ Walk up a mountain path from a hut at 1200 m to a summit at 2100 m. However the 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-03-2.pdf}
-\captionof{figure}{The Intermediate Value Theorem. Left: $f$ is continuous on $[a, b]$ and $N$ lies between $f(a)$ and $f(b)\mathclose{\text{,}}$ so the line $y = N$ meets the graph, here at three points $c_1\mathclose{\text{,}}$ $c_2$ and $c_3\mathclose{\text{.}}$ Right: a graph with a jump can skip over the height $N\mathclose{\text{,}}$ and then no $c$ has $f(c) = N\mathclose{\text{.}}$}\label{m03:fig-03-2}
+\captionof{figure}{The Intermediate Value Theorem. Left: $f$ is continuous on $[a,\allowbreak b]$ and $N$ lies between $f(a)$ and $f(b)\mathclose{\text{,}}$ so the line $y = N$ meets the graph, here at three points $c_1\mathclose{\text{,}}$ $c_2$ and $c_3\mathclose{\text{.}}$ Right: a graph with a jump can skip over the height $N\mathclose{\text{,}}$ and then no $c$ has $f(c) = N\mathclose{\text{.}}$}\label{m03:fig-03-2}
 \end{figurebox}
 
 \begin{theorembox}{Theorem 3.6\enspace\textperiodcentered\enspace The Intermediate Value Theorem}
-Suppose that $f$ is continuous on the closed interval $[a, b]\mathclose{\text{,}}$ and let $N$ be any number strictly between $f(a)$ and $f(b)\mathclose{\text{.}}$ Then there is at least one number $c$ in $(a, b)$ with $f(c) = N\mathclose{\text{.}}$
+Suppose that $f$ is continuous on the closed interval $[a,\allowbreak b]\mathclose{\text{,}}$ and let $N$ be any number strictly between $f(a)$ and $f(b)\mathclose{\text{.}}$ Then there is at least one number $c$ in $(a,\allowbreak b)$ with $f(c) = N\mathclose{\text{.}}$
 \end{theorembox}
 
-The form you will use most is about roots. If $f$ is continuous on $[a, b]$ and $f(a)$ and $f(b)$ have opposite signs, then 0 lies strictly between them, so the equation $f(x) = 0$ has a solution in $(a, b)\mathclose{\text{.}}$
+The form you will use most is about roots. If $f$ is continuous on $[a,\allowbreak b]$ and $f(a)$ and $f(b)$ have opposite signs, then 0 lies strictly between them, so the equation $f(x) = 0$ has a solution in $(a,\allowbreak b)\mathclose{\text{.}}$
 
 The hypothesis is continuity on the whole closed interval, endpoints included, and every part of it is needed:
 
 \begin{itemize}
-\item \emph{Without continuity.} Let $f(x) = -1$ for $x < 0$ and $f(x) = 1$ for $x \ge 0\mathclose{\text{.}}$ On $[-1, 1]\mathclose{\text{,}}$ $f(-1) = -1 < 0 < 1 = f(1)\mathclose{\text{,}}$ but $f$ is never 0: the jump at 0 skips every value strictly between $-1$ and 1.
-\item \emph{Without continuity at an endpoint.} Let $g(0) = -1$ and $g(x) = x$ for $0 < x \le 1\mathclose{\text{.}}$ Then $g$ is continuous on $(0, 1]\mathclose{\text{,}}$ and $g(0) = -1 < 0 < 1 = g(1)\mathclose{\text{,}}$ but $g(x) = x$ is positive for every $x$ in $(0, 1]\mathclose{\text{:}}$ $g$ has no root. The culprit is the endpoint 0, where $g$ is not continuous from the right, since $\lim_{x\to0^+} g(x) = 0 \ne g(0)\mathclose{\text{.}}$
+\item \emph{Without continuity.} Let $f(x) = -1$ for $x < 0$ and $f(x) = 1$ for $x \ge 0\mathclose{\text{.}}$ On $[-1,\allowbreak 1]\mathclose{\text{,}}$ $f(-1) = -1 < 0 < 1 = f(1)\mathclose{\text{,}}$ but $f$ is never 0: the jump at 0 skips every value strictly between $-1$ and 1.
+\item \emph{Without continuity at an endpoint.} Let $g(0) = -1$ and $g(x) = x$ for $0 < x \le 1\mathclose{\text{.}}$ Then $g$ is continuous on $(0,\allowbreak 1]\mathclose{\text{,}}$ and $g(0) = -1 < 0 < 1 = g(1)\mathclose{\text{,}}$ but $g(x) = x$ is positive for every $x$ in $(0,\allowbreak 1]\mathclose{\text{:}}$ $g$ has no root. The culprit is the endpoint 0, where $g$ is not continuous from the right, since $\lim_{x\to0^+} g(x) = 0 \ne g(0)\mathclose{\text{.}}$
 \end{itemize}
 
 Notice also what the theorem does not say. It promises at least one $c\mathclose{\text{,}}$ not exactly one: in Figure 3.2 there are three. And it does not say where $c$ is: it is an existence theorem. Section 3.4 turns it into a method for finding $c\mathclose{\text{.}}$
@@ -365,13 +365,13 @@ Notice also what the theorem does not say. It promises at least one $c\mathclose
 \begin{examplebox}{Example 3.5\enspace\textperiodcentered\enspace A root of a cubic}
 Show that the equation $x^3 - 2x - 5 = 0$ has a solution between 2 and 3.
 
-Let $f(x) = x^3 - 2x - 5\mathclose{\text{.}}$ It is a polynomial, so it is continuous on $[2, 3]$ (Theorem 3.2). At the ends of the interval,
+Let $f(x) = x^3 - 2x - 5\mathclose{\text{.}}$ It is a polynomial, so it is continuous on $[2,\allowbreak 3]$ (Theorem 3.2). At the ends of the interval,
 
 \[
-\begin{aligned} f(2) &= 8 - 4 - 5 = -1, \\ f(3) &= 27 - 6 - 5 = 16. \end{aligned}
+\fitmath{\begin{aligned} f(2) &= 8 - 4 - 5 = -1, \\ f(3) &= 27 - 6 - 5 = 16. \end{aligned}}
 \]
 
-Since $f(2) < 0 < f(3)\mathclose{\text{,}}$ the Intermediate Value Theorem with $N = 0$ gives a number $c$ in $(2, 3)$ with $f(c) = 0\mathclose{\text{.}}$ The theorem does not say where in $(2, 3)\mathclose{\text{;}}$ since $f(2) = -1$ is much closer to 0 than $f(3) = 16\mathclose{\text{,}}$ you may guess that $c$ is nearer 2. Section 3.4 finds $c \approx 2.0946\mathclose{\text{.}}$
+Since $f(2) < 0 < f(3)\mathclose{\text{,}}$ the Intermediate Value Theorem with $N = 0$ gives a number $c$ in $(2,\allowbreak 3)$ with $f(c) = 0\mathclose{\text{.}}$ The theorem does not say where in $(2,\allowbreak 3)\mathclose{\text{;}}$ since $f(2) = -1$ is much closer to 0 than $f(3) = 16\mathclose{\text{,}}$ you may guess that $c$ is nearer 2. Section 3.4 finds $c \approx 2.0946\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{examplebox}{Example 3.6\enspace\textperiodcentered\enspace Solving $\cos x = x$}
@@ -380,39 +380,39 @@ Show that the equation $\cos x = x$ has a solution, and find an interval of leng
 No algebra solves $\cos x = x\mathclose{\text{.}}$ Rewrite it as $f(x) = 0$ with $f(x) = \cos x - x\mathclose{\text{,}}$ which is continuous on $\R$ as a difference of continuous functions (Theorems 3.1 and 3.3). Try a few values, in radians as always:
 
 \[
-\begin{aligned} f(0) &= \cos 0 - 0 = 1 > 0, \\ f(1) &= \cos 1 - 1 \approx 0.5403 - 1 \\ &= -0.4597 < 0. \end{aligned}
+\fitmath{\begin{aligned} f(0) &= \cos 0 - 0 = 1 > 0, \\ f(1) &= \cos 1 - 1 \approx 0.5403 - 1 \\ &= -0.4597 < 0. \end{aligned}}
 \]
 
-By the Intermediate Value Theorem, $\cos x - x = 0$ has a solution in $(0, 1)\mathclose{\text{.}}$ Equations of this kind, mixing a trigonometric function with a polynomial, are common in physics and engineering, and no formula solves them; Section 3.4 finds this solution, about 0.739.
+By the Intermediate Value Theorem, $\cos x - x = 0$ has a solution in $(0,\allowbreak 1)\mathclose{\text{.}}$ Equations of this kind, mixing a trigonometric function with a polynomial, are common in physics and engineering, and no formula solves them; Section 3.4 finds this solution, about 0.739.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Check continuity on the whole interval before you use the theorem. $\tan x$ changes sign on $[\pi/4, 3\pi/4]\mathclose{\text{,}}$ from $\tan(\pi/4) = 1$ to $\tan(3\pi/4) = -1\mathclose{\text{,}}$ but it has no zero there (its zeros are the multiples of $\pi\mathclose{\text{).}}$ Its graph does not cross the axis; it jumps from $+\infty$ to $-\infty$ at the asymptote $x = \pi/2\mathclose{\text{,}}$ where $\tan x$ is not continuous.
+Check continuity on the whole interval before you use the theorem. $\tan x$ changes sign on $[\pi/4,\allowbreak 3\pi/4]\mathclose{\text{,}}$ from $\tan(\pi/4) = 1$ to $\tan(3\pi/4) = -1\mathclose{\text{,}}$ but it has no zero there (its zeros are the multiples of $\pi\mathclose{\text{).}}$ Its graph does not cross the axis; it jumps from $+\infty$ to $-\infty$ at the asymptote $x = \pi/2\mathclose{\text{,}}$ where $\tan x$ is not continuous.
 \end{pitfallbox}
 
 \begin{deeperbox}{Going deeper: Why the Intermediate Value Theorem is true}
 A first reading may skip this proof. It takes one property of the real numbers as an axiom, and proves the rest.
 
-Suppose that $f$ is continuous on $[a, b]$ and $f(a) < N < f(b)\mathclose{\text{.}}$ (If $f(a) > N > f(b)\mathclose{\text{,}}$ apply the argument to $-f$ and $-N\mathclose{\text{.)}}$ Halve $[a, b]\mathclose{\text{.}}$ If $f$ takes the value $N$ at the midpoint, that midpoint is the $c$ wanted; otherwise keep the half at whose left end $f$ is below $N$ and at whose right end it is above. Repeat. Either some midpoint gives the value $N\mathclose{\text{,}}$ or you get intervals $[a_n, b_n]\mathclose{\text{,}}$ each half the one before, with $f(a_n) < N < f(b_n)$ for every $n\mathclose{\text{:}}$ the bisection method of the next section, with $N$ in place of 0.
+Suppose that $f$ is continuous on $[a,\allowbreak b]$ and $f(a) < N < f(b)\mathclose{\text{.}}$ (If $f(a) > N > f(b)\mathclose{\text{,}}$ apply the argument to $-f$ and $-N\mathclose{\text{.)}}$ Halve $[a,\allowbreak b]\mathclose{\text{.}}$ If $f$ takes the value $N$ at the midpoint, that midpoint is the $c$ wanted; otherwise keep the half at whose left end $f$ is below $N$ and at whose right end it is above. Repeat. Either some midpoint gives the value $N\mathclose{\text{,}}$ or you get intervals $[a_n,\allowbreak b_n]\mathclose{\text{,}}$ each half the one before, with $f(a_n) < N < f(b_n)$ for every $n\mathclose{\text{:}}$ the bisection method of the next section, with $N$ in place of 0.
 
 The left ends $a_0 \le a_1 \le a_2 \le \cdots$ never decrease, the right ends $b_0 \ge b_1 \ge b_2 \ge \cdots$ never increase, and the width $b_n - a_n = (b - a)/2^n$ shrinks to 0. Here the proof needs the \textbf{completeness} of the real numbers: the number line has no gaps, so some number $c$ lies in every one of the intervals, $a_n \le c \le b_n$ for every $n\mathclose{\text{.}}$ This is the axiom. (Module 14 states it as the Monotone Convergence Theorem: a sequence that never decreases and stays below a fixed bound has a limit. Here $c$ is the limit of the $a_n\mathclose{\text{.)}}$
 
-It remains to show that $f(c) = N\mathclose{\text{.}}$ Suppose not, and challenge the continuity of $f$ at $c$ with $\varepsilon = \abs{f(c) - N}\mathclose{\text{.}}$ There is a $\delta > 0$ such that $\abs{f(x) - f(c)} < \varepsilon$ for every $x$ in $[a, b]$ with $\abs{x - c} < \delta\mathclose{\text{:}}$ all those $f(x)$ are closer to $f(c)$ than $N$ is, so they lie on the same side of $N$ as $f(c)\mathclose{\text{.}}$ Take $n$ so large that $b_n - a_n < \delta\mathclose{\text{.}}$ Since $c$ lies in $[a_n, b_n]\mathclose{\text{,}}$ both ends are within $\delta$ of $c\mathclose{\text{,}}$ so $f(a_n)$ and $f(b_n)$ lie on the same side of $N\mathclose{\text{.}}$ But $f(a_n) < N < f(b_n)\mathclose{\text{.}}$ So $f(c) = N\mathclose{\text{.}}$ Finally, $c$ is neither $a$ nor $b\mathclose{\text{,}}$ because $f(a) \ne N \ne f(b)\mathclose{\text{.}}$
+It remains to show that $f(c) = N\mathclose{\text{.}}$ Suppose not, and challenge the continuity of $f$ at $c$ with $\varepsilon = \abs{f(c) - N}\mathclose{\text{.}}$ There is a $\delta > 0$ such that $\abs{f(x) - f(c)} < \varepsilon$ for every $x$ in $[a,\allowbreak b]$ with $\abs{x - c} < \delta\mathclose{\text{:}}$ all those $f(x)$ are closer to $f(c)$ than $N$ is, so they lie on the same side of $N$ as $f(c)\mathclose{\text{.}}$ Take $n$ so large that $b_n - a_n < \delta\mathclose{\text{.}}$ Since $c$ lies in $[a_n,\allowbreak b_n]\mathclose{\text{,}}$ both ends are within $\delta$ of $c\mathclose{\text{,}}$ so $f(a_n)$ and $f(b_n)$ lie on the same side of $N\mathclose{\text{.}}$ But $f(a_n) < N < f(b_n)\mathclose{\text{.}}$ So $f(c) = N\mathclose{\text{.}}$ Finally, $c$ is neither $a$ nor $b\mathclose{\text{,}}$ because $f(a) \ne N \ne f(b)\mathclose{\text{.}}$
 
-Completeness is essential. Within the rational numbers alone the theorem is false: $x^2 - 2$ is negative at 1 and positive at 2, but no rational number $c$ has $c^2 = 2\mathclose{\text{,}}$ because $\sqrt2$ is irrational; the intervals $[a_n, b_n]$ close in on the gap where $\sqrt2$ would be. Courses in real analysis either build the real numbers and prove completeness, or take it as an axiom, as here.
+Completeness is essential. Within the rational numbers alone the theorem is false: $x^2 - 2$ is negative at 1 and positive at 2, but no rational number $c$ has $c^2 = 2\mathclose{\text{,}}$ because $\sqrt2$ is irrational; the intervals $[a_n,\allowbreak b_n]$ close in on the gap where $\sqrt2$ would be. Courses in real analysis either build the real numbers and prove completeness, or take it as an axiom, as here.
 \end{deeperbox}
 
 \section{The bisection method}\label{m03:bisection}
 
-The Intermediate Value Theorem says that $x^3 - 2x - 5$ has a root in $(2, 3)\mathclose{\text{,}}$ but not where. The \textbf{bisection method} finds it by applying the theorem again and again: halve the interval, and keep the half where the sign changes.
+The Intermediate Value Theorem says that $x^3 - 2x - 5$ has a root in $(2,\allowbreak 3)\mathclose{\text{,}}$ but not where. The \textbf{bisection method} finds it by applying the theorem again and again: halve the interval, and keep the half where the sign changes.
 
 \begin{definitionbox}{Definition 3.4\enspace\textperiodcentered\enspace The bisection method}
-Let $f$ be continuous on $[a, b]\mathclose{\text{,}}$ with $f(a)$ and $f(b)$ of opposite signs. Start with the \textbf{bracket} $[a_0, b_0] = [a, b]\mathclose{\text{.}}$ For $n = 0, 1, 2, \dots\mathclose{\text{:}}$
+Let $f$ be continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ with $f(a)$ and $f(b)$ of opposite signs. Start with the \textbf{bracket} $[a_0,\allowbreak b_0] = [a,\allowbreak b]\mathclose{\text{.}}$ For $n = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots\mathclose{\text{:}}$
 
 \begin{enumerate}
 \item Compute the midpoint $m_n = \dfrac{a_n + b_n}{2}$ and the value $f(m_n)\mathclose{\text{.}}$
 \item If $f(m_n) = 0\mathclose{\text{,}}$ stop: $m_n$ is a root.
-\item If $f(m_n)$ has the same sign as $f(a_n)\mathclose{\text{,}}$ the new bracket is $[a_{n+1}, b_{n+1}] = [m_n, b_n]\mathclose{\text{;}}$ otherwise it is $[a_{n+1}, b_{n+1}] = [a_n, m_n]\mathclose{\text{.}}$
+\item If $f(m_n)$ has the same sign as $f(a_n)\mathclose{\text{,}}$ the new bracket is $[a_{n+1},\allowbreak b_{n+1}] = [m_n,\allowbreak b_n]\mathclose{\text{;}}$ otherwise it is $[a_{n+1},\allowbreak b_{n+1}] = [a_n,\allowbreak m_n]\mathclose{\text{.}}$
 \end{enumerate}
 
 Stop when the bracket is as narrow as you need.
@@ -423,13 +423,13 @@ Read $a_n$ as “a sub n”. Step 3 always keeps a half at whose ends $f$ has op
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-03-3.pdf}
-\captionof{figure}{The bisection method for $f(x) = x^2 - 2\mathclose{\text{,}}$ starting from $[1, 2]\mathclose{\text{,}}$ where $f(1) = -1 < 0 < 2 = f(2)\mathclose{\text{.}}$ Each bracket $[a_n, b_n]$ is one half of the bracket above it: the half where $f$ changes sign. Every bracket contains the root $\sqrt2$ (dashed), and after six steps the bracket $[1.40625, 1.421875]$ has width $1/64\mathclose{\text{.}}$}\label{m03:fig-03-3}
+\captionof{figure}{The bisection method for $f(x) = x^2 - 2\mathclose{\text{,}}$ starting from $[1,\allowbreak 2]\mathclose{\text{,}}$ where $f(1) = -1 < 0 < 2 = f(2)\mathclose{\text{.}}$ Each bracket $[a_n,\allowbreak b_n]$ is one half of the bracket above it: the half where $f$ changes sign. Every bracket contains the root $\sqrt2$ (dashed), and after six steps the bracket $[1.40625,\allowbreak 1.421875]$ has width $1/64\mathclose{\text{.}}$}\label{m03:fig-03-3}
 \end{figurebox}
 
 \begin{examplebox}{Example 3.7\enspace\textperiodcentered\enspace $\sqrt2$ by bisection}
-Use the bisection method on $f(x) = x^2 - 2\mathclose{\text{,}}$ starting from $[1, 2]\mathclose{\text{,}}$ to locate $\sqrt2\mathclose{\text{,}}$ the positive root of $f\mathclose{\text{.}}$ Carry out six steps.
+Use the bisection method on $f(x) = x^2 - 2\mathclose{\text{,}}$ starting from $[1,\allowbreak 2]\mathclose{\text{,}}$ to locate $\sqrt2\mathclose{\text{,}}$ the positive root of $f\mathclose{\text{.}}$ Carry out six steps.
 
-$f$ is continuous and $f(1) = -1 < 0 < 2 = f(2)\mathclose{\text{,}}$ so the method can start. For $n = 0\mathclose{\text{,}}$ $m_0 = 1.5$ and $f(1.5) = 2.25 - 2 = 0.25\mathclose{\text{,}}$ positive like $f(b_0)\mathclose{\text{:}}$ the root is in the left half, $[a_1, b_1] = [1, 1.5]\mathclose{\text{.}}$ For $n = 1\mathclose{\text{,}}$ $m_1 = 1.25$ and $f(1.25) = 1.5625 - 2 = -0.4375\mathclose{\text{,}}$ negative like $f(a_1)\mathclose{\text{:}}$ the root is in the right half, $[a_2, b_2] = [1.25, 1.5]\mathclose{\text{.}}$ Continuing in the same way, with $f(m_n)$ rounded to 4 significant digits:
+$f$ is continuous and $f(1) = -1 < 0 < 2 = f(2)\mathclose{\text{,}}$ so the method can start. For $n = 0\mathclose{\text{,}}$ $m_0 = 1.5$ and $f(1.5) = 2.25 - 2 = 0.25\mathclose{\text{,}}$ positive like $f(b_0)\mathclose{\text{:}}$ the root is in the left half, $[a_1,\allowbreak b_1] = [1,\allowbreak 1.5]\mathclose{\text{.}}$ For $n = 1\mathclose{\text{,}}$ $m_1 = 1.25$ and $f(1.25) = 1.5625 - 2 = -0.4375\mathclose{\text{,}}$ negative like $f(a_1)\mathclose{\text{:}}$ the root is in the right half, $[a_2,\allowbreak b_2] = [1.25,\allowbreak 1.5]\mathclose{\text{.}}$ Continuing in the same way, with $f(m_n)$ rounded to 4 significant digits:
 
 \begin{center}
 \begin{adjustbox}{max width=\linewidth}
@@ -449,35 +449,35 @@ $f$ is continuous and $f(1) = -1 < 0 < 2 = f(2)\mathclose{\text{,}}$ so the meth
 \end{adjustbox}
 \end{center}
 
-After six steps the root lies in $[a_6, b_6] = [1.40625, 1.421875]\mathclose{\text{,}}$ a bracket of width $\tfrac{1}{64} = 0.015625\mathclose{\text{.}}$ Both ends begin 1.4, so $\sqrt2 = 1.4\ldots$ is certain; the second decimal is not yet, since the ends begin 1.40 and 1.42. The midpoint $m_6 = 1.4140625$ is within half the width, $\tfrac{1}{128} = 0.0078125\mathclose{\text{,}}$ of $\sqrt2\mathclose{\text{.}}$ In fact $\sqrt2 = 1.41421356\ldots\mathclose{\text{,}}$ so $m_6$ is off by only about 0.00015: the guarantee is a worst case.
+After six steps the root lies in $[a_6,\allowbreak b_6] = [1.40625,\allowbreak 1.421875]\mathclose{\text{,}}$ a bracket of width $\tfrac{1}{64} = 0.015625\mathclose{\text{.}}$ Both ends begin 1.4, so $\sqrt2 = 1.4\ldots$ is certain; the second decimal is not yet, since the ends begin 1.40 and 1.42. The midpoint $m_6 = 1.4140625$ is within half the width, $\tfrac{1}{128} = 0.0078125\mathclose{\text{,}}$ of $\sqrt2\mathclose{\text{.}}$ In fact $\sqrt2 = 1.41421356\ldots\mathclose{\text{,}}$ so $m_6$ is off by only about 0.00015: the guarantee is a worst case.
 \end{examplebox}
 
 The values $f(m_n)$ in the table are rounded, but the signs, which are all that the method uses, are exact.
 
 \begin{theorembox}{Theorem 3.7\enspace\textperiodcentered\enspace The error of the bisection method}
-Let $f$ be continuous on $[a, b]\mathclose{\text{,}}$ with $f(a)$ and $f(b)$ of opposite signs. If the bisection method has not stopped at an exact root, then after $n$ steps the bracket $[a_n, b_n]$ contains a root $r$ of $f\mathclose{\text{,}}$ and
+Let $f$ be continuous on $[a,\allowbreak b]\mathclose{\text{,}}$ with $f(a)$ and $f(b)$ of opposite signs. If the bisection method has not stopped at an exact root, then after $n$ steps the bracket $[a_n,\allowbreak b_n]$ contains a root $r$ of $f\mathclose{\text{,}}$ and
 
 \[
-b_n - a_n = \frac{b - a}{2^n}, \quad \abs{m_n - r} \le \frac{b - a}{2^{n+1}}.
+\fitmath{b_n - a_n = \frac{b - a}{2^n}, \quad \abs{m_n - r} \le \frac{b - a}{2^{n+1}}.}
 \]
 \end{theorembox}
 
 \begin{proof}
-Step 3 of the method keeps a half of the bracket at whose ends $f$ has opposite signs: if $f(m_n)$ has the sign of $f(a_n)\mathclose{\text{,}}$ it has the sign opposite to $f(b_n)\mathclose{\text{,}}$ and the new bracket is $[m_n, b_n]\mathclose{\text{;}}$ otherwise $f(m_n)\mathclose{\text{,}}$ which is not 0, has the sign opposite to $f(a_n)\mathclose{\text{,}}$ and the new bracket is $[a_n, m_n]\mathclose{\text{.}}$ So $f(a_n)$ and $f(b_n)$ have opposite signs for every $n\mathclose{\text{.}}$ Since $f$ is continuous on $[a_n, b_n]\mathclose{\text{,}}$ a part of $[a, b]\mathclose{\text{,}}$ the Intermediate Value Theorem gives a root $r$ in $(a_n, b_n)\mathclose{\text{.}}$ Each step halves the width of the bracket, so after $n$ steps the width is $(b - a)/2^n\mathclose{\text{.}}$ Finally, the midpoint of an interval is within half the interval’s width of every point of the interval, in particular of $r\mathclose{\text{:}}$
+Step 3 of the method keeps a half of the bracket at whose ends $f$ has opposite signs: if $f(m_n)$ has the sign of $f(a_n)\mathclose{\text{,}}$ it has the sign opposite to $f(b_n)\mathclose{\text{,}}$ and the new bracket is $[m_n,\allowbreak b_n]\mathclose{\text{;}}$ otherwise $f(m_n)\mathclose{\text{,}}$ which is not 0, has the sign opposite to $f(a_n)\mathclose{\text{,}}$ and the new bracket is $[a_n,\allowbreak m_n]\mathclose{\text{.}}$ So $f(a_n)$ and $f(b_n)$ have opposite signs for every $n\mathclose{\text{.}}$ Since $f$ is continuous on $[a_n,\allowbreak b_n]\mathclose{\text{,}}$ a part of $[a,\allowbreak b]\mathclose{\text{,}}$ the Intermediate Value Theorem gives a root $r$ in $(a_n,\allowbreak b_n)\mathclose{\text{.}}$ Each step halves the width of the bracket, so after $n$ steps the width is $(b - a)/2^n\mathclose{\text{.}}$ Finally, the midpoint of an interval is within half the interval’s width of every point of the interval, in particular of $r\mathclose{\text{:}}$
 
 \[
-\abs{m_n - r} \le \frac12\cdot\frac{b - a}{2^n} = \frac{b - a}{2^{n+1}}.
+\fitmath{\abs{m_n - r} \le \frac12\cdot\frac{b - a}{2^n} = \frac{b - a}{2^{n+1}}.}
 \]
 \end{proof}
 
 So the bisection method comes with a guarantee that most numerical methods lack: you know in advance how many steps give the accuracy you need. To make $\abs{m_n - r} \le \varepsilon\mathclose{\text{,}}$ it is enough that $(b - a)/2^{n+1} \le \varepsilon\mathclose{\text{,}}$ that is,
 
 \[
-2^{n+1} \ge \frac{b - a}{\varepsilon}.
+\fitmath{2^{n+1} \ge \frac{b - a}{\varepsilon}.}
 \]
 
 \begin{examplebox}{Example 3.8\enspace\textperiodcentered\enspace How many steps?}
-How many steps of bisection, starting from $[1, 2]\mathclose{\text{,}}$ guarantee that the midpoint $m_n$ is within $10^{-6}$ of $\sqrt2\mathclose{\text{?}}$
+How many steps of bisection, starting from $[1,\allowbreak 2]\mathclose{\text{,}}$ guarantee that the midpoint $m_n$ is within $10^{-6}$ of $\sqrt2\mathclose{\text{?}}$
 
 Here $b - a = 1\mathclose{\text{,}}$ so the condition is $2^{n+1} \ge 10^6\mathclose{\text{.}}$ Since $2^{19} = 524{,}288$ is too small and $2^{20} = 1{,}048{,}576$ is large enough, $n + 1 = 20\mathclose{\text{:}}$ after $n = 19$ steps, $m_{19}$ is within $2^{-20} \approx 9.5 \times 10^{-7}$ of $\sqrt2\mathclose{\text{.}}$ In terms of logarithms, $n + 1 \ge \log_2 10^6 \approx 19.93\mathclose{\text{.}}$
 
@@ -487,7 +487,7 @@ Each step gains one binary digit. Since $2^{10} = 1024 \approx 10^3\mathclose{\t
 \textbf{Strengths and weaknesses.} Bisection always works when its hypotheses hold, with a guaranteed error. But it is slow, one binary digit per step whatever the function; Newton’s method (Module 7) usually doubles the number of correct digits at every step, though it can fail. Bisection needs a sign change, so it cannot find a root where the graph touches the axis without crossing it, as $(x - 1)^2$ does at 1; and when a bracket contains several roots, it finds only one.
 
 \begin{pitfallbox}{Watch out}
-The bisection method needs continuity, as the theorem behind it does. On $[1, 2]\mathclose{\text{,}}$ $f(x) = \tan x$ has $f(1) \approx 1.557 > 0$ and $f(2) \approx -2.185 < 0\mathclose{\text{,}}$ and bisection closes in on $1.5708\ldots = \pi/2\mathclose{\text{,}}$ the asymptote, where $\tan x$ has no root at all. The warning sign is in the values $f(m_n)\mathclose{\text{:}}$ instead of shrinking towards 0, they grow in size, from $f(m_0) \approx 14.1$ to $f(m_3) \approx 120.5$ and $f(m_6) \approx 2067\mathclose{\text{.}}$ Try it in the widget below.
+The bisection method needs continuity, as the theorem behind it does. On $[1,\allowbreak 2]\mathclose{\text{,}}$ $f(x) = \tan x$ has $f(1) \approx 1.557 > 0$ and $f(2) \approx -2.185 < 0\mathclose{\text{,}}$ and bisection closes in on $1.5708\ldots = \pi/2\mathclose{\text{,}}$ the asymptote, where $\tan x$ has no root at all. The warning sign is in the values $f(m_n)\mathclose{\text{:}}$ instead of shrinking towards 0, they grow in size, from $f(m_0) \approx 14.1$ to $f(m_3) \approx 120.5$ and $f(m_6) \approx 2067\mathclose{\text{.}}$ Try it in the widget below.
 \end{pitfallbox}
 
 \begin{widgetbox}
@@ -521,7 +521,7 @@ print(bisection(lambda x: x**2 - 2, 1, 2, 6))
 (1.40625, 1.421875)
 \end{codeoutput}
 
-That is the bracket $[a_6, b_6]$ of Example 3.7. By Example 3.8, 19 steps give $\sqrt2$ to within $10^{-6}\mathclose{\text{;}}$ compare the midpoint’s real error with the guarantee $2^{-20}\mathclose{\text{:}}$
+That is the bracket $[a_6,\allowbreak b_6]$ of Example 3.7. By Example 3.8, 19 steps give $\sqrt2$ to within $10^{-6}\mathclose{\text{;}}$ compare the midpoint’s real error with the guarantee $2^{-20}\mathclose{\text{:}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -564,7 +564,7 @@ bisection(lambda x: (x - 1)**2, 0, 3, 10)
 ValueError: f(a) and f(b) must have opposite signs
 \end{codeoutput}
 
-Finally, floating-point numbers (Module 2) set a limit. Between 1 and 2 they are $2^{-52} \approx 2.2 \times 10^{-16}$ apart, so after 52 steps from $[1, 2]$ the ends of the bracket are neighbouring floating-point numbers, and further steps change nothing:
+Finally, floating-point numbers (Module 2) set a limit. Between 1 and 2 they are $2^{-52} \approx 2.2 \times 10^{-16}$ apart, so after 52 steps from $[1,\allowbreak 2]$ the ends of the bracket are neighbouring floating-point numbers, and further steps change nothing:
 
 \codetitle{Python}
 \begin{codepython}
@@ -589,25 +589,25 @@ Let $f$ be defined on an interval $I\mathclose{\text{.}}$ The number $f(c)\mathc
 A maximum value must be a value: a number $f(c)$ that $f$ actually takes, not merely a number that the values approach. Module 8 calls these the absolute maximum and minimum, and finds them with derivatives.
 
 \begin{theorembox}{Theorem 3.8\enspace\textperiodcentered\enspace The Extreme Value Theorem}
-If $f$ is continuous on a closed interval $[a, b]\mathclose{\text{,}}$ then $f$ has a maximum value and a minimum value on $[a, b]\mathclose{\text{:}}$ there are numbers $c$ and $d$ in $[a, b]$ such that, for every $x$ in $[a, b]\mathclose{\text{,}}$
+If $f$ is continuous on a closed interval $[a,\allowbreak b]\mathclose{\text{,}}$ then $f$ has a maximum value and a minimum value on $[a,\allowbreak b]\mathclose{\text{:}}$ there are numbers $c$ and $d$ in $[a,\allowbreak b]$ such that, for every $x$ in $[a,\allowbreak b]\mathclose{\text{,}}$
 
 \[
-f(d) \le f(x) \le f(c).
+\fitmath{f(d) \le f(x) \le f(c).}
 \]
 \end{theorembox}
 
 Its proof also rests on the completeness of the real numbers, but takes more work than the proof of the Intermediate Value Theorem; it belongs to a course in real analysis, and this series uses the theorem without proof. What you can see now is why each hypothesis is needed (Figure 3.4):
 
 \begin{itemize}
-\item \emph{A closed interval.} $f(x) = x$ is continuous on the open interval $(0, 1)$ but has no maximum value there: for any $x$ in $(0, 1)\mathclose{\text{,}}$ the number $\tfrac{x + 1}{2}$ is in $(0, 1)$ too, and larger. The values approach 1, but the end where they would reach it is missing. Likewise there is no minimum value.
-\item \emph{Continuity.} On $[0, 1]\mathclose{\text{,}}$ let $f(x) = x$ for $0 \le x < 1$ and $f(1) = 0\mathclose{\text{.}}$ Again the values approach 1 without reaching it: at 1, where $f$ is not continuous from the left, the value drops to 0. This $f$ has the minimum value 0, but no maximum value.
-\item \emph{A bounded interval.} $[0, \infty)$ contains its endpoint but has no right end, so it is not a closed interval $[a, b]\mathclose{\text{.}}$ On it, $f(x) = \dfrac{x}{x + 1} = 1 - \dfrac{1}{x + 1}$ is continuous, and it increases as $x$ increases, creeping up towards 1 (Section 3.7) without reaching it. Every value is beaten by a later one: no maximum value.
+\item \emph{A closed interval.} $f(x) = x$ is continuous on the open interval $(0,\allowbreak 1)$ but has no maximum value there: for any $x$ in $(0,\allowbreak 1)\mathclose{\text{,}}$ the number $\tfrac{x + 1}{2}$ is in $(0,\allowbreak 1)$ too, and larger. The values approach 1, but the end where they would reach it is missing. Likewise there is no minimum value.
+\item \emph{Continuity.} On $[0,\allowbreak 1]\mathclose{\text{,}}$ let $f(x) = x$ for $0 \le x < 1$ and $f(1) = 0\mathclose{\text{.}}$ Again the values approach 1 without reaching it: at 1, where $f$ is not continuous from the left, the value drops to 0. This $f$ has the minimum value 0, but no maximum value.
+\item \emph{A bounded interval.} $[0,\allowbreak \infty)$ contains its endpoint but has no right end, so it is not a closed interval $[a,\allowbreak b]\mathclose{\text{.}}$ On it, $f(x) = \dfrac{x}{x + 1} = 1 - \dfrac{1}{x + 1}$ is continuous, and it increases as $x$ increases, creeping up towards 1 (Section 3.7) without reaching it. Every value is beaten by a later one: no maximum value.
 \end{itemize}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-03-4.pdf}
-\captionof{figure}{The Extreme Value Theorem. Left: $f(x) = x^2 - 4x + 1$ is continuous on the closed interval $[0, 3]$ and reaches a maximum value 1 (at 0) and a minimum value $-3$ (at 2), as Example 3.9 shows. Centre: $x$ on the open interval $(0, 1)$ has neither; the hollow dots are the missing ends. Right: $f(x) = x$ for $0 \le x < 1$ and $f(1) = 0$ is not continuous at 1, and its values approach 1 without reaching it.}\label{m03:fig-03-4}
+\captionof{figure}{The Extreme Value Theorem. Left: $f(x) = x^2 - 4x + 1$ is continuous on the closed interval $[0,\allowbreak 3]$ and reaches a maximum value 1 (at 0) and a minimum value $-3$ (at 2), as Example 3.9 shows. Centre: $x$ on the open interval $(0,\allowbreak 1)$ has neither; the hollow dots are the missing ends. Right: $f(x) = x$ for $0 \le x < 1$ and $f(1) = 0$ is not continuous at 1, and its values approach 1 without reaching it.}\label{m03:fig-03-4}
 \end{figurebox}
 
 The theorem says that extreme values exist, not where: at an end of the interval, like the maximum in Figure 3.4, or inside it, like the minimum. In optimisation it guarantees that a best choice exists: a cost that depends continuously on a setting has a cheapest setting in every closed interval of settings. Module 8 shows how to find it.
@@ -616,20 +616,20 @@ The theorem says that extreme values exist, not where: at an end of the interval
 Decide whether the Extreme Value Theorem guarantees a maximum and a minimum value, and find them where you can.
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) $f(x) = x^2 - 4x + 1$ on $[0, 3]$
-\item (b) $g(x) = \dfrac{1}{x - 1}$ on $[2, 4]$
-\item (c) the same $g$ on $[0, 2]$
+\item (a) $f(x) = x^2 - 4x + 1$ on $[0,\allowbreak 3]$
+\item (b) $g(x) = \dfrac{1}{x - 1}$ on $[2,\allowbreak 4]$
+\item (c) the same $g$ on $[0,\allowbreak 2]$
 \end{itemize}
 
-\textbf{(a)} $f$ is a polynomial, continuous on the closed interval $[0, 3]\mathclose{\text{,}}$ so the theorem guarantees both. To find them, complete the square: $f(x) = (x - 2)^2 - 3\mathclose{\text{.}}$ Since $(x - 2)^2 \ge 0\mathclose{\text{,}}$ with equality only at $x = 2\mathclose{\text{,}}$ the minimum value is $f(2) = -3\mathclose{\text{.}}$ On $[0, 3]\mathclose{\text{,}}$ $(x - 2)^2$ is largest where $x$ is farthest from 2, at $x = 0\mathclose{\text{,}}$ so the maximum value is $f(0) = 1\mathclose{\text{.}}$ (At the other end, $f(3) = -2\mathclose{\text{.)}}$
+\textbf{(a)} $f$ is a polynomial, continuous on the closed interval $[0,\allowbreak 3]\mathclose{\text{,}}$ so the theorem guarantees both. To find them, complete the square: $f(x) = (x - 2)^2 - 3\mathclose{\text{.}}$ Since $(x - 2)^2 \ge 0\mathclose{\text{,}}$ with equality only at $x = 2\mathclose{\text{,}}$ the minimum value is $f(2) = -3\mathclose{\text{.}}$ On $[0,\allowbreak 3]\mathclose{\text{,}}$ $(x - 2)^2$ is largest where $x$ is farthest from 2, at $x = 0\mathclose{\text{,}}$ so the maximum value is $f(0) = 1\mathclose{\text{.}}$ (At the other end, $f(3) = -2\mathclose{\text{.)}}$
 
-\textbf{(b)} $g$ is continuous wherever $x \ne 1\mathclose{\text{,}}$ in particular on the closed interval $[2, 4]\mathclose{\text{,}}$ so the theorem applies. As $x$ increases, $x - 1$ increases and $\dfrac{1}{x - 1}$ decreases, so the maximum value is $g(2) = 1$ and the minimum value is $g(4) = \tfrac13\mathclose{\text{.}}$
+\textbf{(b)} $g$ is continuous wherever $x \ne 1\mathclose{\text{,}}$ in particular on the closed interval $[2,\allowbreak 4]\mathclose{\text{,}}$ so the theorem applies. As $x$ increases, $x - 1$ increases and $\dfrac{1}{x - 1}$ decreases, so the maximum value is $g(2) = 1$ and the minimum value is $g(4) = \tfrac13\mathclose{\text{.}}$
 
-\textbf{(c)} $g$ is not defined at 1, which lies in $[0, 2]\mathclose{\text{,}}$ so $g$ is not continuous on $[0, 2]\mathclose{\text{,}}$ and the theorem does not apply. Indeed $g$ has no extreme values there: as $x$ approaches 1 from the right, $\dfrac{1}{x - 1}$ grows beyond any number you might propose as a maximum, and from the left it falls below any proposed minimum.
+\textbf{(c)} $g$ is not defined at 1, which lies in $[0,\allowbreak 2]\mathclose{\text{,}}$ so $g$ is not continuous on $[0,\allowbreak 2]\mathclose{\text{,}}$ and the theorem does not apply. Indeed $g$ has no extreme values there: as $x$ approaches 1 from the right, $\dfrac{1}{x - 1}$ grows beyond any number you might propose as a maximum, and from the left it falls below any proposed minimum.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-Two slips. “$f$ is continuous on $(0, 1)\mathclose{\text{,}}$ so it has a maximum” is wrong, as $f(x) = x$ shows: the theorem needs a closed interval $[a, b]\mathclose{\text{.}}$ And when the hypotheses fail, the theorem says nothing either way: on the open interval $(-1, 2)\mathclose{\text{,}}$ $x^2$ has the minimum value 0, though no maximum value.
+Two slips. “$f$ is continuous on $(0,\allowbreak 1)\mathclose{\text{,}}$ so it has a maximum” is wrong, as $f(x) = x$ shows: the theorem needs a closed interval $[a,\allowbreak b]\mathclose{\text{.}}$ And when the hypotheses fail, the theorem says nothing either way: on the open interval $(-1,\allowbreak 2)\mathclose{\text{,}}$ $x^2$ has the minimum value 0, though no maximum value.
 \end{pitfallbox}
 
 \section{Infinite limits and vertical asymptotes}\label{m03:infinite-limits}
@@ -659,7 +659,7 @@ As $x$ approaches 0 from either side, $1/x^2$ passes 100, 10,000, a million, and
 Let $f$ be defined on an open interval containing $a\mathclose{\text{,}}$ except perhaps at $a$ itself. Then
 
 \[
-\lim_{x\to a} f(x) = \infty,
+\fitmath{\lim_{x\to a} f(x) = \infty,}
 \]
 
 read “the limit of $f$ of $x$ as $x$ approaches $a$ is infinity”, means that, whatever number $M$ you choose, $f(x) > M$ for every $x \ne a$ close enough to $a$ (how close depends on $M\mathclose{\text{).}}$ Likewise $\lim_{x\to a} f(x) = -\infty$ means that, whatever number $M$ you choose, $f(x) < M$ for every $x \ne a$ close enough to $a\mathclose{\text{.}}$ One-sided infinite limits, such as $\lim_{x\to a^+} f(x) = \infty\mathclose{\text{,}}$ look only at $x$ on one side of $a\mathclose{\text{.}}$
@@ -670,7 +670,7 @@ The line $x = a$ is a \textbf{vertical asymptote} of the graph of $f$ if at leas
 So $\lim_{x\to0} 1/x^2 = \infty\mathclose{\text{.}}$ For $1/x$ the two sides disagree,
 
 \[
-\lim_{x\to0^+}\frac1x = \infty, \qquad \lim_{x\to0^-}\frac1x = -\infty,
+\fitmath{\lim_{x\to0^+}\frac1x = \infty, \qquad \lim_{x\to0^-}\frac1x = -\infty,}
 \]
 
 and $1/x$ has no limit at 0, not even an infinite one. Both graphs have the vertical asymptote $x = 0\mathclose{\text{:}}$ near it the graph runs alongside the line, up or down without end. Writing $\lim f(x) = \infty$ does not make $\infty$ a number. The limit still does not exist; the notation records how it fails.
@@ -678,10 +678,10 @@ and $1/x$ has no limit at 0, not even an infinite one. Both graphs have the vert
 Most vertical asymptotes come from a fraction whose denominator tends to 0 while its numerator does not. A non-zero number divided by a tiny one is huge, and the signs decide whether it is huge and positive or huge and negative:
 
 \begin{theorembox}{Theorem 3.9\enspace\textperiodcentered\enspace Non-zero over zero}
-Suppose that $\lim_{x\to a^+} f(x) = L\mathclose{\text{,}}$ a number with $L \ne 0\mathclose{\text{,}}$ and $\lim_{x\to a^+} g(x) = 0\mathclose{\text{.}}$ If $g(x) > 0$ for every $x$ in some interval $(a, a + \delta)\mathclose{\text{,}}$ then
+Suppose that $\lim_{x\to a^+} f(x) = L\mathclose{\text{,}}$ a number with $L \ne 0\mathclose{\text{,}}$ and $\lim_{x\to a^+} g(x) = 0\mathclose{\text{.}}$ If $g(x) > 0$ for every $x$ in some interval $(a,\allowbreak a + \delta)\mathclose{\text{,}}$ then
 
 \[
-\begin{aligned} \lim_{x\to a^+}\frac{f(x)}{g(x)} &= \infty \quad \text{if } L > 0, \\ \lim_{x\to a^+}\frac{f(x)}{g(x)} &= -\infty \quad \text{if } L < 0. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to a^+}\frac{f(x)}{g(x)} &= \infty \quad \text{if } L > 0, \\ \lim_{x\to a^+}\frac{f(x)}{g(x)} &= -\infty \quad \text{if } L < 0. \end{aligned}}
 \]
 
 If instead $g(x) < 0$ on such an interval, the two signs swap. The same holds for limits from the left and for two-sided limits.
@@ -691,7 +691,7 @@ If instead $g(x) < 0$ on such an interval, the two signs swap. The same holds fo
 Take $L > 0$ and $g(x) > 0\mathclose{\text{;}}$ the other cases are alike. Since $f(x) \to L\mathclose{\text{,}}$ for $x$ close enough to $a$ (and greater than $a\mathclose{\text{)}}$ $f(x)$ is within $\tfrac{L}{2}$ of $L\mathclose{\text{,}}$ so $f(x) > \tfrac{L}{2}\mathclose{\text{.}}$ Now let $M > 0$ be any number. Since $g(x) \to 0$ through positive values, for $x$ close enough to $a$ also $0 < g(x) < \tfrac{L}{2M}\mathclose{\text{.}}$ For such $x\mathclose{\text{,}}$ both hold, and
 
 \[
-\frac{f(x)}{g(x)} > \frac{L/2}{L/(2M)} = M.
+\fitmath{\frac{f(x)}{g(x)} > \frac{L/2}{L/(2M)} = M.}
 \]
 
 So $f(x)/g(x)$ exceeds every $M$ once $x$ is close enough to $a\mathclose{\text{:}}$ its limit is $\infty\mathclose{\text{.}}$
@@ -703,7 +703,7 @@ Find the one-sided limits and the vertical asymptotes of (a) $r(x) = \dfrac{x^2 
 \textbf{(a)} For $x$ near $-1$ (and $x \ne -1\mathclose{\text{),}}$ $r(x) = \dfrac{x + 2}{x + 1}$ (Example 3.2). The numerator tends to 1, which is positive, and the denominator to 0. For $x$ slightly greater than $-1\mathclose{\text{,}}$ $x + 1 > 0\mathclose{\text{;}}$ for $x$ slightly less, $x + 1 < 0\mathclose{\text{.}}$ By Theorem 3.9,
 
 \[
-\begin{aligned} \lim_{x\to-1^+} r(x) &= \infty, \\ \lim_{x\to-1^-} r(x) &= -\infty, \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to-1^+} r(x) &= \infty, \\ \lim_{x\to-1^-} r(x) &= -\infty, \end{aligned}}
 \]
 
 and the line $x = -1$ is a vertical asymptote. The other zero of the denominator, 2, gives no asymptote: there the limit is $\tfrac43$ (Example 3.2), and the graph has a hole.
@@ -711,7 +711,7 @@ and the line $x = -1$ is a vertical asymptote. The other zero of the denominator
 \textbf{(b)} $\ln x$ is defined only for $x > 0\mathclose{\text{,}}$ so only the limit from the right makes sense. Since $\ln$ is increasing and $\ln e^{-M} = -M\mathclose{\text{,}}$ $\ln x$ is less than $-M$ exactly when $0 < x < e^{-M}\mathclose{\text{.}}$ So $\ln x$ falls below any number $-M$ once $x$ is close enough to 0:
 
 \[
-\lim_{x\to0^+}\ln x = -\infty,
+\fitmath{\lim_{x\to0^+}\ln x = -\infty,}
 \]
 
 and the \mbox{$y$-axis} is a vertical asymptote of $y = \ln x\mathclose{\text{,}}$ as in \hyperref[m01:fig-01-3]{Figure 1.3}.
@@ -719,7 +719,7 @@ and the \mbox{$y$-axis} is a vertical asymptote of $y = \ln x\mathclose{\text{,}
 \textbf{(c)} As $x \to \pi/2\mathclose{\text{,}}$ $\sin x \to 1$ and $\cos x \to 0\mathclose{\text{.}}$ On the unit circle, $\cos x$ is positive for $x$ slightly less than $\pi/2$ and negative for $x$ slightly greater. By Theorem 3.9,
 
 \[
-\begin{aligned} \lim_{x\to\pi/2^-}\tan x &= \infty, \\ \lim_{x\to\pi/2^+}\tan x &= -\infty, \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to\pi/2^-}\tan x &= \infty, \\ \lim_{x\to\pi/2^+}\tan x &= -\infty, \end{aligned}}
 \]
 
 so $x = \pi/2$ is a vertical asymptote of $y = \tan x\mathclose{\text{,}}$ and so is every line $x = \pi/2 + k\pi\mathclose{\text{,}}$ since $\tan$ has period $\pi\mathclose{\text{.}}$
@@ -753,19 +753,19 @@ $1000$ & $1.00100$ \\
 As $x$ grows, positive or negative, $r(x)$ settles down to 1: from above for large positive $x\mathclose{\text{,}}$ from below for large negative $x\mathclose{\text{.}}$ The cancelled form shows why: for $x \ne 2$ and $x \ne -1\mathclose{\text{,}}$
 
 \[
-r(x) = \frac{x + 2}{x + 1} = 1 + \frac{1}{x + 1},
+\fitmath{r(x) = \frac{x + 2}{x + 1} = 1 + \frac{1}{x + 1},}
 \]
 
 and $\dfrac{1}{x + 1}$ shrinks towards 0 as $x$ grows in size. It is positive when $x > -1$ and negative when $x < -1\mathclose{\text{,}}$ which is why $r(x)$ approaches 1 from above on the right and from below on the left.
 
 \begin{definitionbox}{Definition 3.7\enspace\textperiodcentered\enspace Limits at infinity and horizontal asymptotes}
-Let $f$ be defined on an interval $(c, \infty)\mathclose{\text{.}}$ Then
+Let $f$ be defined on an interval $(c,\allowbreak \infty)\mathclose{\text{.}}$ Then
 
 \[
-\lim_{x\to\infty} f(x) = L,
+\fitmath{\lim_{x\to\infty} f(x) = L,}
 \]
 
-read “the limit of $f$ of $x$ as $x$ tends to infinity is $L$”, means that $f(x)$ can be made as close to $L$ as you like by taking $x$ large enough. For $f$ defined on an interval $(-\infty, c)\mathclose{\text{,}}$ $\lim_{x\to-\infty} f(x) = L$ means the same, with $x$ negative and large enough in size. The line $y = L$ is a \textbf{horizontal asymptote} of the graph of $f$ if $\lim_{x\to\infty} f(x) = L$ or $\lim_{x\to-\infty} f(x) = L\mathclose{\text{.}}$
+read “the limit of $f$ of $x$ as $x$ tends to infinity is $L$”, means that $f(x)$ can be made as close to $L$ as you like by taking $x$ large enough. For $f$ defined on an interval $(-\infty,\allowbreak c)\mathclose{\text{,}}$ $\lim_{x\to-\infty} f(x) = L$ means the same, with $x$ negative and large enough in size. The line $y = L$ is a \textbf{horizontal asymptote} of the graph of $f$ if $\lim_{x\to\infty} f(x) = L$ or $\lim_{x\to-\infty} f(x) = L\mathclose{\text{.}}$
 
 Similarly, $\lim_{x\to\infty} f(x) = \infty$ means that, whatever number $M$ you choose, $f(x) > M$ for every large enough $x\mathclose{\text{;}}$ and so on for $-\infty\mathclose{\text{.}}$
 \end{definitionbox}
@@ -775,7 +775,7 @@ So the line $y = 1$ is a horizontal asymptote of $r\mathclose{\text{,}}$ at both
 Everything rests on one basic limit: for every $p > 0\mathclose{\text{,}}$
 
 \[
-\lim_{x\to\infty}\frac{1}{x^p} = 0.
+\fitmath{\lim_{x\to\infty}\frac{1}{x^p} = 0.}
 \]
 
 Indeed, for $x > 0\mathclose{\text{,}}$ $\dfrac{1}{x^p} < \varepsilon$ exactly when $x^p > \dfrac{1}{\varepsilon}\mathclose{\text{,}}$ that is, when $x > \varepsilon^{-1/p}\mathclose{\text{;}}$ so $1/x^p$ is within $\varepsilon$ of 0 for every large enough $x\mathclose{\text{.}}$ For whole numbers $k \ge 1$ also $1/x^k \to 0$ as $x \to -\infty\mathclose{\text{,}}$ since $\abs{1/x^k} = 1/\abs{x}^k\mathclose{\text{.}}$
@@ -788,7 +788,7 @@ To find the limit of a rational function at infinity, divide the numerator and t
 Let
 
 \[
-f(x) = \frac{a_m x^m + \dots + a_1x + a_0}{b_n x^n + \dots + b_1x + b_0},
+\fitmath{f(x) = \frac{a_m x^m + \dots + a_1x + a_0}{b_n x^n + \dots + b_1x + b_0},}
 \]
 
 with $a_m \ne 0$ and $b_n \ne 0\mathclose{\text{,}}$ so that the numerator has degree $m$ and the denominator degree $n\mathclose{\text{.}}$ As $x \to \infty\mathclose{\text{,}}$ and also as $x \to -\infty\mathclose{\text{,}}$ $f(x)$ behaves like the ratio of the leading terms, $\dfrac{a_m x^m}{b_n x^n}\mathclose{\text{:}}$
@@ -804,7 +804,7 @@ with $a_m \ne 0$ and $b_n \ne 0\mathclose{\text{,}}$ so that the numerator has d
 For $x \ne 0\mathclose{\text{,}}$ take the leading term out of the numerator and out of the denominator:
 
 \[
-\begin{aligned} f(x) &= \frac{a_m x^m}{b_n x^n} \cdot Q(x), \quad\text{where} \\ Q(x) &= \frac{1 + c_1/x + \dots + c_m/x^m}{1 + d_1/x + \dots + d_n/x^n} \end{aligned}
+\fitmath{\begin{aligned} f(x) &= \frac{a_m x^m}{b_n x^n} \cdot Q(x), \quad\text{where} \\ Q(x) &= \frac{1 + c_1/x + \dots + c_m/x^m}{1 + d_1/x + \dots + d_n/x^n} \end{aligned}}
 \]
 
 and $c_k = a_{m-k}/a_m$ and $d_k = b_{n-k}/b_n$ are constants. As $x \to \pm\infty\mathclose{\text{,}}$ every term $c_k/x^k$ and $d_k/x^k$ tends to 0, so $Q(x)$ tends to $\dfrac{1 + 0 + \dots + 0}{1 + 0 + \dots + 0} = 1\mathclose{\text{.}}$ The first fraction equals $\dfrac{a_m}{b_n}x^{m-n}\mathclose{\text{:}}$ it tends to 0 if $m < n\mathclose{\text{,}}$ it is the constant $\dfrac{a_m}{b_n}$ if $m = n\mathclose{\text{,}}$ and it tends to $\infty$ or $-\infty$ if $m > n\mathclose{\text{.}}$ In the last case the product of a factor that grows without bound and a factor that tends to 1 grows without bound, with the same sign.
@@ -822,7 +822,7 @@ Find
 \textbf{(a)} The degrees are equal, 3 and 3. Divide the numerator and the denominator by $x^3\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \frac{6x^3 - 5x + 1}{2x^3 + x^2} &= \frac{6 - 5/x^2 + 1/x^3}{2 + 1/x} \\ &\to \frac{6 - 0 + 0}{2 + 0} = 3. \end{aligned}
+\fitmath{\begin{aligned} \frac{6x^3 - 5x + 1}{2x^3 + x^2} &= \frac{6 - 5/x^2 + 1/x^3}{2 + 1/x} \\ &\to \frac{6 - 0 + 0}{2 + 0} = 3. \end{aligned}}
 \]
 
 The line $y = 3$ is a horizontal asymptote, as Theorem 3.10 predicts: $3 = 6/2\mathclose{\text{,}}$ the ratio of the leading coefficients.
@@ -830,7 +830,7 @@ The line $y = 3$ is a horizontal asymptote, as Theorem 3.10 predicts: $3 = 6/2\m
 \textbf{(b)} Degree 1 over degree 2: divide by $x^2\mathclose{\text{:}}$
 
 \[
-\frac{4x - 7}{x^2 + 1} = \frac{4/x - 7/x^2}{1 + 1/x^2} \to \frac{0 - 0}{1 + 0} = 0.
+\fitmath{\frac{4x - 7}{x^2 + 1} = \frac{4/x - 7/x^2}{1 + 1/x^2} \to \frac{0 - 0}{1 + 0} = 0.}
 \]
 
 The \mbox{$x$-axis} is a horizontal asymptote (at both ends, since the same computation works as $x \to \infty\mathclose{\text{).}}$
@@ -838,7 +838,7 @@ The \mbox{$x$-axis} is a horizontal asymptote (at both ends, since the same comp
 \textbf{(c)} Degree 3 over degree 2. The ratio of the leading terms is $\dfrac{x^3}{3x^2} = \dfrac{x}{3}\mathclose{\text{,}}$ which tends to $-\infty$ as $x \to -\infty\mathclose{\text{.}}$ So, by Theorem 3.10,
 
 \[
-\lim_{x\to-\infty}\frac{x^3 - 2}{3x^2 + 5} = -\infty,
+\fitmath{\lim_{x\to-\infty}\frac{x^3 - 2}{3x^2 + 5} = -\infty,}
 \]
 
 and there is no horizontal asymptote on the left (nor on the right, where the limit is $\infty\mathclose{\text{).}}$
@@ -852,19 +852,19 @@ Find the horizontal asymptotes of $f(x) = \dfrac{\sqrt{4x^2 + 1}}{x - 3}\mathclo
 The leading term under the root is $4x^2\mathclose{\text{,}}$ so take $x^2$ out of the root: for $x \ne 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \sqrt{4x^2 + 1} &= \sqrt{x^2\Big(4 + \frac{1}{x^2}\Big)} \\ &= \abs{x}\sqrt{4 + \frac{1}{x^2}}. \end{aligned}
+\fitmath{\begin{aligned} \sqrt{4x^2 + 1} &= \sqrt{x^2\Big(4 + \frac{1}{x^2}\Big)} \\ &= \abs{x}\sqrt{4 + \frac{1}{x^2}}. \end{aligned}}
 \]
 
 For $x > 3\mathclose{\text{,}}$ $\abs{x} = x\mathclose{\text{;}}$ divide the numerator and the denominator by $x\mathclose{\text{.}}$ As $x \to \infty\mathclose{\text{,}}$
 
 \[
-f(x) = \frac{\sqrt{4 + 1/x^2}}{1 - 3/x} \to \frac{\sqrt4}{1} = 2,
+\fitmath{f(x) = \frac{\sqrt{4 + 1/x^2}}{1 - 3/x} \to \frac{\sqrt4}{1} = 2,}
 \]
 
 using the continuity of the square root at 4 (Theorem 3.4). For $x < 0\mathclose{\text{,}}$ $\abs{x} = -x\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} f(x) &= \frac{-x\sqrt{4 + 1/x^2}}{x - 3} \\ &= -\frac{\sqrt{4 + 1/x^2}}{1 - 3/x}, \end{aligned}
+\fitmath{\begin{aligned} f(x) &= \frac{-x\sqrt{4 + 1/x^2}}{x - 3} \\ &= -\frac{\sqrt{4 + 1/x^2}}{1 - 3/x}, \end{aligned}}
 \]
 
 which tends to $-\sqrt4/1 = -2$ as $x \to -\infty\mathclose{\text{.}}$ So the graph has two horizontal asymptotes: $y = 2$ on the right and $y = -2$ on the left. Forgetting the sign of $\abs{x}$ gives the wrong answer 2 on the left. (There is also the vertical asymptote $x = 3\mathclose{\text{,}}$ by Theorem 3.9: the numerator tends to $\sqrt{37} \ne 0$ there.)
@@ -875,13 +875,13 @@ which tends to $-\sqrt4/1 = -2$ as $x \to -\infty\mathclose{\text{.}}$ So the gr
 \textbf{Exponentials.} Let $a > 1\mathclose{\text{,}}$ and write $a = 1 + q$ with $q > 0\mathclose{\text{.}}$ Then $a^n = (1 + q)^n \ge 1 + nq$ for every whole number $n \ge 1\mathclose{\text{.}}$ It is an equality for $n = 1\mathclose{\text{;}}$ and if it holds for some $n\mathclose{\text{,}}$ multiplying both sides by the positive number $1 + q$ shows that it holds for $n + 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} (1 + q)^{n+1} &\ge (1 + nq)(1 + q) \\ &= 1 + (n + 1)q + nq^2 \\ &\ge 1 + (n + 1)q. \end{aligned}
+\fitmath{\begin{aligned} (1 + q)^{n+1} &\ge (1 + nq)(1 + q) \\ &= 1 + (n + 1)q + nq^2 \\ &\ge 1 + (n + 1)q. \end{aligned}}
 \]
 
 So it holds for $n = 2\mathclose{\text{,}}$ then for $n = 3\mathclose{\text{,}}$ and so on for every $n\mathclose{\text{.}}$ Hence $a^n$ exceeds any number $M$ once $n > M/q\mathclose{\text{,}}$ and since $a^x$ increases with $x\mathclose{\text{,}}$ for every $a > 1$
 
 \[
-\begin{aligned} \lim_{x\to\infty} a^x &= \infty, \\ \lim_{x\to-\infty} a^x &= \lim_{x\to-\infty}\frac{1}{a^{-x}} = 0. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to\infty} a^x &= \infty, \\ \lim_{x\to-\infty} a^x &= \lim_{x\to-\infty}\frac{1}{a^{-x}} = 0. \end{aligned}}
 \]
 
 For $0 < a < 1$ the two limits are swapped. In particular $e^x \to \infty$ as $x \to \infty$ and $e^x \to 0$ as $x \to -\infty\mathclose{\text{:}}$ the \mbox{$x$-axis} is a horizontal asymptote of $y = e^x$ on the left, as \hyperref[m01:fig-01-3]{Figure 1.3} shows.
@@ -891,7 +891,7 @@ For $0 < a < 1$ the two limits are swapped. In particular $e^x \to \infty$ as $x
 \textbf{Oscillations.} $\sin x$ has no limit as $x \to \infty\mathclose{\text{:}}$ it keeps swinging between $-1$ and 1. But $\dfrac{\sin x}{x} \to 0\mathclose{\text{,}}$ by the squeeze theorem: for $x > 0\mathclose{\text{,}}$
 
 \[
--\frac1x \le \frac{\sin x}{x} \le \frac1x,
+\fitmath{-\frac1x \le \frac{\sin x}{x} \le \frac1x,}
 \]
 
 and both bounds tend to 0. In the same way $e^{-x}\sin x \to 0\mathclose{\text{,}}$ squeezed between $-e^{-x}$ and $e^{-x}\mathclose{\text{:}}$ a damped oscillation, like the vibration of a plucked string or the current in a circuit after a switch is opened, dies away to 0.
@@ -908,14 +908,14 @@ When the degree of the numerator is one more than that of the denominator, a rat
 The line $y = mx + c\mathclose{\text{,}}$ with $m \ne 0\mathclose{\text{,}}$ is an \textbf{oblique asymptote} (or slant asymptote) of the graph of $f$ if
 
 \[
-\begin{aligned} \lim_{x\to\infty}\big[f(x) - (mx + c)\big] &= 0 \quad\text{or} \\ \lim_{x\to-\infty}\big[f(x) - (mx + c)\big] &= 0. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to\infty}\big[f(x) - (mx + c)\big] &= 0 \quad\text{or} \\ \lim_{x\to-\infty}\big[f(x) - (mx + c)\big] &= 0. \end{aligned}}
 \]
 \end{definitionbox}
 
 The bracket is the vertical distance between the graph and the line, and it shrinks to 0. For a rational function $p/q$ whose numerator has degree one more than its denominator, divide: $p(x) = q(x)(mx + c) + s(x)\mathclose{\text{,}}$ with a remainder $s$ of lower degree than $q$ (polynomial long division from school algebra, or the trick in the next example). Then
 
 \[
-\frac{p(x)}{q(x)} = mx + c + \frac{s(x)}{q(x)},
+\fitmath{\frac{p(x)}{q(x)} = mx + c + \frac{s(x)}{q(x)},}
 \]
 
 and $\dfrac{s(x)}{q(x)} \to 0$ as $x \to \pm\infty$ by Theorem 3.10, so $y = mx + c$ is an oblique asymptote at both ends.
@@ -926,13 +926,13 @@ Find the asymptotes of $f(x) = \dfrac{x^2 + 1}{x - 1}\mathclose{\text{,}}$ and d
 Divide $x^2 + 1$ by $x - 1\mathclose{\text{.}}$ Here a trick avoids long division: $x^2 + 1 = (x^2 - 1) + 2 = (x - 1)(x + 1) + 2\mathclose{\text{.}}$ So, for $x \ne 1\mathclose{\text{,}}$
 
 \[
-f(x) = x + 1 + \frac{2}{x - 1}.
+\fitmath{f(x) = x + 1 + \frac{2}{x - 1}.}
 \]
 
 As $x \to \pm\infty\mathclose{\text{,}}$ $\dfrac{2}{x - 1} \to 0\mathclose{\text{,}}$ so $y = x + 1$ is an oblique asymptote at both ends. For $x > 1\mathclose{\text{,}}$ $\dfrac{2}{x - 1} > 0\mathclose{\text{,}}$ so the graph lies above the asymptote; for $x < 1\mathclose{\text{,}}$ it lies below. At $x = 1$ the numerator is $2 \ne 0$ and the denominator tends to 0, positive on the right and negative on the left, so by Theorem 3.9
 
 \[
-\lim_{x\to1^+} f(x) = \infty, \qquad \lim_{x\to1^-} f(x) = -\infty,
+\fitmath{\lim_{x\to1^+} f(x) = \infty, \qquad \lim_{x\to1^-} f(x) = -\infty,}
 \]
 
 and $x = 1$ is a vertical asymptote. There is no horizontal asymptote: $f(x) \to \infty$ as $x \to \infty$ and $f(x) \to -\infty$ as $x \to -\infty\mathclose{\text{.}}$ Figure 3.5 shows the graph and its asymptotes.
@@ -941,11 +941,11 @@ and $x = 1$ is a vertical asymptote. There is no horizontal asymptote: $f(x) \to
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-03-5.pdf}
-\captionof{figure}{Asymptotes. Left: $r(x) = \dfrac{x^2 - 4}{x^2 - x - 2}$ of Examples 3.2 and 3.10, with the vertical asymptote $x = -1\mathclose{\text{,}}$ the horizontal asymptote $y = 1$ and the hole at $\big(2, \tfrac43\big)\mathclose{\text{.}}$ Right: $f(x) = \dfrac{x^2 + 1}{x - 1}$ of Example 3.13, with the vertical asymptote $x = 1$ and the oblique asymptote $y = x + 1\mathclose{\text{;}}$ the graph lies above the oblique asymptote for $x > 1$ and below it for $x < 1\mathclose{\text{.}}$}\label{m03:fig-03-5}
+\captionof{figure}{Asymptotes. Left: $r(x) = \dfrac{x^2 - 4}{x^2 - x - 2}$ of Examples 3.2 and 3.10, with the vertical asymptote $x = -1\mathclose{\text{,}}$ the horizontal asymptote $y = 1$ and the hole at $\big(2,\allowbreak \tfrac43\big)\mathclose{\text{.}}$ Right: $f(x) = \dfrac{x^2 + 1}{x - 1}$ of Example 3.13, with the vertical asymptote $x = 1$ and the oblique asymptote $y = x + 1\mathclose{\text{;}}$ the graph lies above the oblique asymptote for $x > 1$ and below it for $x < 1\mathclose{\text{.}}$}\label{m03:fig-03-5}
 \end{figurebox}
 
 \begin{computebox}{Compute it: Asymptotes and continuity with SymPy}
-In SymPy, $\infty$ is \code{sp.oo}. Here are the limits of Example 3.12 at both ends, and on both sides of 3:
+In SymPy, $\infty$ is \code{sp.\allowbreak{}oo}. Here are the limits of Example 3.12 at both ends, and on both sides of 3:
 
 \codetitle{Python}
 \begin{codepython}
@@ -962,7 +962,7 @@ print(sp.limit(f, x, 3, '+'), sp.limit(f, x, 3, '-'))
 oo -oo
 \end{codeoutput}
 
-As Module 2 warned, a one-sided limit needs its direction: without one, \code{limit} approaches from the right. To see where a function is continuous, \code{continuous\_domain} lists the intervals; here is the function $r$ of Example 3.2:
+As Module 2 warned, a one-sided limit needs its direction: without one, \code{limit} approaches from the right. To see where a function is continuous, \code{continuous\_\allowbreak{}domain} lists the intervals; here is the function $r$ of Example 3.2:
 
 \codetitle{Python}
 \begin{codepython}
@@ -976,7 +976,7 @@ print(continuous_domain(r, x, sp.S.Reals))
 Union(Interval.open(-oo, -1), Interval.open(-1, 2), Interval.open(2, oo))
 \end{codeoutput}
 
-\code{Interval.open(-oo, -1)} is the open interval $(-\infty, -1)\mathclose{\text{:}}$ $r$ is continuous everywhere except at $-1$ and 2. The answer does not say what kind of discontinuity each point is, and for complicated formulas \code{continuous\_domain} can be wrong, so compare it with your own reasoning. For an oblique asymptote, \code{sp.div} divides one polynomial by another and returns the quotient and the remainder:
+\code{Interval.\allowbreak{}open(-oo, -1)} is the open interval $(-\infty,\allowbreak -1)\mathclose{\text{:}}$ $r$ is continuous everywhere except at $-1$ and 2. The answer does not say what kind of discontinuity each point is, and for complicated formulas \code{continuous\_\allowbreak{}domain} can be wrong, so compare it with your own reasoning. For an oblique asymptote, \code{sp.\allowbreak{}div} divides one polynomial by another and returns the quotient and the remainder:
 
 \codetitle{Python}
 \begin{codepython}
@@ -1030,10 +1030,10 @@ The logarithm barely moves, $n^2$ grows steadily, and $2^n$ and $n!$ explode: $1
 Let $f$ and $g$ be positive for all large $x\mathclose{\text{.}}$ Then $f$ \textbf{grows more slowly than} $g$ as $x \to \infty\mathclose{\text{,}}$ written $f \ll g$ and read “f is much smaller than g”, if
 
 \[
-\lim_{x\to\infty}\frac{f(x)}{g(x)} = 0.
+\fitmath{\lim_{x\to\infty}\frac{f(x)}{g(x)} = 0.}
 \]
 
-For functions defined at whole numbers $n\mathclose{\text{,}}$ such as $n!\mathclose{\text{,}}$ the limit as $n \to \infty$ means the same, with $n$ running through $1, 2, 3, \dots\mathclose{\text{;}}$ Module 14 studies such limits of sequences.
+For functions defined at whole numbers $n\mathclose{\text{,}}$ such as $n!\mathclose{\text{,}}$ the limit as $n \to \infty$ means the same, with $n$ running through $1,\allowbreak 2,\allowbreak 3,\allowbreak \dots\mathclose{\text{;}}$ Module 14 studies such limits of sequences.
 \end{definitionbox}
 
 So far out, $f$ is a negligible fraction of $g\mathclose{\text{:}}$ eventually below 1\%, or 0.0001\%, or any fraction you name. Among powers, the higher power wins: $x^p \ll x^q$ whenever $p < q\mathclose{\text{,}}$ since $\dfrac{x^p}{x^q} = \dfrac{1}{x^{q-p}} \to 0\mathclose{\text{.}}$
@@ -1042,13 +1042,13 @@ So far out, $f$ is a negligible fraction of $g\mathclose{\text{:}}$ eventually b
 For every $p > 0$ and every $a > 1\mathclose{\text{,}}$ as $x \to \infty\mathclose{\text{,}}$
 
 \[
-\ln x \ll x^p \ll a^x,
+\fitmath{\ln x \ll x^p \ll a^x,}
 \]
 
 and, as $n \to \infty$ through the whole numbers,
 
 \[
-a^n \ll n! \ll n^n.
+\fitmath{a^n \ll n! \ll n^n.}
 \]
 \end{theorembox}
 
@@ -1058,7 +1058,7 @@ Every logarithm loses to every positive power, every power to every exponential 
 For $\dfrac{n!}{n^n}\mathclose{\text{,}}$ write the top and the bottom as products of $n$ factors:
 
 \[
-\frac{n!}{n^n} = \frac{1}{n}\cdot\frac{2}{n}\cdots\frac{n}{n} \le \frac{1}{n},
+\fitmath{\frac{n!}{n^n} = \frac{1}{n}\cdot\frac{2}{n}\cdots\frac{n}{n} \le \frac{1}{n},}
 \]
 
 because every factor after the first is at most 1. Since $0 < \dfrac{n!}{n^n} \le \dfrac1n$ and $\dfrac1n \to 0\mathclose{\text{,}}$ the squeeze theorem gives $\dfrac{n!}{n^n} \to 0\mathclose{\text{.}}$
@@ -1066,7 +1066,7 @@ because every factor after the first is at most 1. Since $0 < \dfrac{n!}{n^n} \l
 For $\dfrac{a^n}{n!}\mathclose{\text{,}}$ choose a whole number $N \ge 2a\mathclose{\text{.}}$ For $n > N\mathclose{\text{,}}$ split off the first $N$ factors of the top and of the bottom:
 
 \[
-\begin{aligned} \frac{a^n}{n!} &= \frac{a^N}{N!}\cdot\frac{a}{N + 1}\cdot\frac{a}{N + 2}\cdots\frac{a}{n} \\ &\le \frac{a^N}{N!}\Big(\frac12\Big)^{n - N}, \end{aligned}
+\fitmath{\begin{aligned} \frac{a^n}{n!} &= \frac{a^N}{N!}\cdot\frac{a}{N + 1}\cdot\frac{a}{N + 2}\cdots\frac{a}{n} \\ &\le \frac{a^N}{N!}\Big(\frac12\Big)^{n - N}, \end{aligned}}
 \]
 
 because each of the last $n - N$ factors is at most $\dfrac{a}{N} \le \dfrac12\mathclose{\text{.}}$ The number $\dfrac{a^N}{N!}$ is fixed, and $\big(\tfrac12\big)^{n-N} \to 0$ (Section 3.7), so $\dfrac{a^n}{n!} \to 0$ by the squeeze theorem.
@@ -1095,19 +1095,19 @@ At $x = 10$ the logarithm is already smaller than $\sqrt x\mathclose{\text{,}}$ 
 To show that $\dfrac{x^p}{a^x} \to 0$ for $p > 0$ and $a > 1\mathclose{\text{,}}$ start with whole numbers $n$ and the terms $u_n = \dfrac{n^p}{a^n}\mathclose{\text{.}}$ The ratio of consecutive terms,
 
 \[
-\frac{u_{n+1}}{u_n} = \frac{(n + 1)^p}{a^{n+1}}\cdot\frac{a^n}{n^p} = \frac1a\Big(1 + \frac1n\Big)^p,
+\fitmath{\frac{u_{n+1}}{u_n} = \frac{(n + 1)^p}{a^{n+1}}\cdot\frac{a^n}{n^p} = \frac1a\Big(1 + \frac1n\Big)^p,}
 \]
 
 tends to $\frac1a < 1$ as $n \to \infty\mathclose{\text{,}}$ because $t^p = e^{p\ln t}$ is continuous at $t = 1$ (Theorems 3.3 and 3.5). So for a number $\rho$ between $\frac1a$ and 1 (the Greek letter rho), say $\rho = \frac12\big(1 + \frac1a\big)\mathclose{\text{,}}$ the ratio is less than $\rho$ for every $n$ from some $N$ on, and
 
 \[
-u_{N+k} \le u_N\,\rho^k \quad\text{for } k = 1, 2, 3, \dots
+\fitmath{u_{N+k} \le u_N\,\rho^k \quad\text{for } k = 1, 2, 3, \dots}
 \]
 
 Since $\rho^k = 1/(1/\rho)^k$ and $1/\rho > 1\mathclose{\text{,}}$ $\rho^k \to 0$ (Section 3.7), so $u_n \to 0\mathclose{\text{.}}$ For a real number $x \ge 1\mathclose{\text{,}}$ let $n = \lfloor x\rfloor\mathclose{\text{,}}$ so that $n \le x < n + 1\mathclose{\text{;}}$ then $x^p < (n + 1)^p$ and $a^x \ge a^n\mathclose{\text{,}}$ so
 
 \[
-0 < \frac{x^p}{a^x} < \frac{(n + 1)^p}{a^n} = a\,u_{n+1},
+\fitmath{0 < \frac{x^p}{a^x} < \frac{(n + 1)^p}{a^n} = a\,u_{n+1},}
 \]
 
 and the squeeze theorem gives $\dfrac{x^p}{a^x} \to 0\mathclose{\text{.}}$ For $\dfrac{\ln x}{x^p}\mathclose{\text{,}}$ substitute $x = e^t\mathclose{\text{:}}$ as $x \to \infty\mathclose{\text{,}}$ $t = \ln x \to \infty\mathclose{\text{,}}$ and $\dfrac{\ln x}{x^p} = \dfrac{t}{(e^p)^t}\mathclose{\text{,}}$ which tends to 0 by the first part, with the power 1 and the base $e^p > 1\mathclose{\text{.}}$ Comparing consecutive terms, as here and for $n!\mathclose{\text{,}}$ is the idea behind the ratio test for series in Module 14.
@@ -1143,7 +1143,7 @@ Computer scientists compare algorithms by how their running time grows with the 
 Let $f$ and $g$ be functions of a whole number $n\mathclose{\text{.}}$ Then $f(n) = O\big(g(n)\big)$ as $n \to \infty\mathclose{\text{,}}$ read “$f$ of $n$ is big-O of $g$ of $n$”, if there are constants $C$ and $N$ such that
 
 \[
-\abs{f(n)} \le C\,\abs{g(n)} \quad\text{for every } n \ge N.
+\fitmath{\abs{f(n)} \le C\,\abs{g(n)} \quad\text{for every } n \ge N.}
 \]
 \end{definitionbox}
 
@@ -1155,7 +1155,7 @@ Show that $3n^2 + 5n + 7 = O(n^2)\mathclose{\text{,}}$ and that $n^2$ is not $O(
 For $n \ge 1\mathclose{\text{,}}$ $n \le n^2$ and $1 \le n^2\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} 3n^2 + 5n + 7 &\le 3n^2 + 5n^2 + 7n^2 \\ &= 15n^2. \end{aligned}
+\fitmath{\begin{aligned} 3n^2 + 5n + 7 &\le 3n^2 + 5n^2 + 7n^2 \\ &= 15n^2. \end{aligned}}
 \]
 
 That is the definition, with $C = 15$ and $N = 1\mathclose{\text{.}}$ The limit test gives the same: $\dfrac{3n^2 + 5n + 7}{n^2} = 3 + \dfrac5n + \dfrac{7}{n^2} \to 3\mathclose{\text{.}}$ The lower-order terms $5n + 7$ and the factor 3 do not matter.
@@ -1182,7 +1182,7 @@ $O(n!)$ & factorial & trying every order of the items \\
 The base of a logarithm does not matter inside $O\mathclose{\text{:}}$ $\log_2 n = \dfrac{\ln n}{\ln 2}$ is a constant multiple of $\ln n\mathclose{\text{,}}$ so computer scientists often write $O(\log n)$ without a base. Theorem 3.11 puts the orders of the table in a chain,
 
 \[
-\log_2 n \ll n \ll n\log_2 n \ll n^2 \ll 2^n \ll n!,
+\fitmath{\log_2 n \ll n \ll n\log_2 n \ll n^2 \ll 2^n \ll n!,}
 \]
 
 since $\dfrac{n}{n\log_2 n} = \dfrac{1}{\log_2 n} \to 0$ and $\dfrac{n\log_2 n}{n^2} = \dfrac{\log_2 n}{n} \to 0\mathclose{\text{.}}$
@@ -1244,9 +1244,9 @@ The $n^2$ column stays below a thousandth of a second. The $2^n$ column passes f
 \item $f$ is continuous at $a$ when $\lim_{x\to a} f(x) = f(a)\mathclose{\text{:}}$ $f(a)$ is defined, the limit exists, and the two are equal. One-sided continuity handles jumps and the ends of intervals.
 \item A discontinuity is removable (the limit exists), a jump (the one-sided limits differ), infinite (the values grow without bound) or oscillating. Only a removable one can be repaired by changing one value.
 \item Sums, products, quotients (where the denominator is not 0) and compositions of continuous functions are continuous, and limits pass inside continuous functions: $\lim f\big(g(x)\big) = f\big(\lim g(x)\big)\mathclose{\text{.}}$ Polynomials, rational functions, roots, exponentials, logarithms and the trigonometric functions are continuous on their domains.
-\item The Intermediate Value Theorem: a function continuous on $[a, b]$ takes every value between $f(a)$ and $f(b)\mathclose{\text{,}}$ so a change of sign brackets a root.
+\item The Intermediate Value Theorem: a function continuous on $[a,\allowbreak b]$ takes every value between $f(a)$ and $f(b)\mathclose{\text{,}}$ so a change of sign brackets a root.
 \item The bisection method halves the bracket at every step: after $n$ steps its width is $(b - a)/2^n\mathclose{\text{,}}$ and its midpoint is within $(b - a)/2^{n+1}$ of a root.
-\item The Extreme Value Theorem: a function continuous on a closed interval $[a, b]$ has a maximum and a minimum value there; on an open or unbounded interval, or with a discontinuity, it may not.
+\item The Extreme Value Theorem: a function continuous on a closed interval $[a,\allowbreak b]$ has a maximum and a minimum value there; on an open or unbounded interval, or with a discontinuity, it may not.
 \item $\lim_{x\to a} f(x) = \pm\infty$ describes values that grow without bound; then $x = a$ is a vertical asymptote, typically where a non-zero numerator meets a zero denominator. $\infty$ is not a number: $\infty - \infty$ and $\infty/\infty$ have no fixed value.
 \item $\lim_{x\to\pm\infty} f(x) = L$ gives the horizontal asymptote $y = L\mathclose{\text{.}}$ Rational functions behave like the ratio of their leading terms; when the numerator’s degree exceeds the denominator’s by one, division gives an oblique asymptote.
 \item $\ln x \ll x^p \ll a^x$ for $p > 0$ and $a > 1\mathclose{\text{,}}$ and $a^n \ll n! \ll n^n\mathclose{\text{.}}$ Big-O notation, $f = O(g)\mathclose{\text{,}}$ bounds $f$ by a constant multiple of $g$ and ranks algorithms by how their cost grows.
@@ -1281,21 +1281,21 @@ Each formula has a zero denominator at one or two numbers. At each of them, deci
 
 \begin{exercisebox}{Exercise 3.3\enspace\textperiodcentered\enspace Roots by the Intermediate Value Theorem\hfill \stars{1}}\label{m03:ex-3-3}
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Show that $x^5 + x - 1 = 0$ has a solution in $(0, 1)\mathclose{\text{.}}$
-\item (b) Show that $e^{-x} = x$ has a solution in $(0, 1)\mathclose{\text{.}}$
-\item (c) $f(x) = \dfrac1x$ has $f(-1) = -1 < 0 < 1 = f(1)\mathclose{\text{.}}$ Why does the Intermediate Value Theorem not give a root in $(-1, 1)\mathclose{\text{?}}$ Does $f$ have one?
+\item (a) Show that $x^5 + x - 1 = 0$ has a solution in $(0,\allowbreak 1)\mathclose{\text{.}}$
+\item (b) Show that $e^{-x} = x$ has a solution in $(0,\allowbreak 1)\mathclose{\text{.}}$
+\item (c) $f(x) = \dfrac1x$ has $f(-1) = -1 < 0 < 1 = f(1)\mathclose{\text{.}}$ Why does the Intermediate Value Theorem not give a root in $(-1,\allowbreak 1)\mathclose{\text{?}}$ Does $f$ have one?
 \end{itemize}
 
 \solref{sol-m03:ex-3-3}
 \end{exercisebox}
 
 \begin{exercisebox}{Exercise 3.4\enspace\textperiodcentered\enspace Bisection by hand\hfill \stars{2}}\label{m03:ex-3-4}
-Use the bisection method on $f(x) = x^3 - 2x - 5\mathclose{\text{,}}$ starting from $[2, 3]$ (Example 3.5).
+Use the bisection method on $f(x) = x^3 - 2x - 5\mathclose{\text{,}}$ starting from $[2,\allowbreak 3]$ (Example 3.5).
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Carry out four steps, and give the bracket $[a_4, b_4]\mathclose{\text{.}}$
+\item (a) Carry out four steps, and give the bracket $[a_4,\allowbreak b_4]\mathclose{\text{.}}$
 \item (b) What does Theorem 3.7 guarantee about the midpoint $m_4\mathclose{\text{?}}$ Compare with the root $c \approx 2.0946\mathclose{\text{.}}$
-\item (c) How many steps from $[2, 3]$ guarantee that the midpoint $m_n$ is within $10^{-4}$ of the root?
+\item (c) How many steps from $[2,\allowbreak 3]$ guarantee that the midpoint $m_n$ is within $10^{-4}$ of the root?
 \end{itemize}
 
 \solref{sol-m03:ex-3-4}
@@ -1305,10 +1305,10 @@ Use the bisection method on $f(x) = x^3 - 2x - 5\mathclose{\text{,}}$ starting f
 For each function and interval, decide whether the Extreme Value Theorem applies. Then find the maximum and minimum values, or explain why there is none.
 
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) $f(x) = 4x - x^2$ on $[0, 3]$
-\item (b) $g(x) = \dfrac{1}{x^2}$ on $[-1, 1]\mathclose{\text{,}}$ where $g$ is not defined at 0
-\item (c) $h(x) = x^2$ on $(-1, 2)$
-\item (d) $\lfloor x\rfloor$ on $[0, 2]$
+\item (a) $f(x) = 4x - x^2$ on $[0,\allowbreak 3]$
+\item (b) $g(x) = \dfrac{1}{x^2}$ on $[-1,\allowbreak 1]\mathclose{\text{,}}$ where $g$ is not defined at 0
+\item (c) $h(x) = x^2$ on $(-1,\allowbreak 2)$
+\item (d) $\lfloor x\rfloor$ on $[0,\allowbreak 2]$
 \end{itemize}
 
 \solref{sol-m03:ex-3-5}
@@ -1384,19 +1384,19 @@ A hiker leaves the bottom of a mountain path at 7:00 on Saturday and reaches the
 \end{enumerate}
 \item The largest interval on which $f(x) = \sqrt{x - 1} + \ln(4 - x)$ is continuous is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $(1, 4)$
-\item $[1, 4)$
-\item $[1, 4]$
-\item $(-\infty, 4)$
+\item $(1,\allowbreak 4)$
+\item $[1,\allowbreak 4)$
+\item $[1,\allowbreak 4]$
+\item $(-\infty,\allowbreak 4)$
 \end{enumerate}
-\item A function $f$ is continuous on $[1, 4]\mathclose{\text{,}}$ with $f(1) = 5$ and $f(4) = -2\mathclose{\text{.}}$ Which statement must be true?
+\item A function $f$ is continuous on $[1,\allowbreak 4]\mathclose{\text{,}}$ with $f(1) = 5$ and $f(4) = -2\mathclose{\text{.}}$ Which statement must be true?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $f(c) = 0$ for at least one $c$ in $(1, 4)$
-\item $f(c) = 0$ for exactly one $c$ in $(1, 4)$
-\item $f$ is decreasing on $[1, 4]$
-\item $f(c) = 6$ for some $c$ in $(1, 4)$
+\item $f(c) = 0$ for at least one $c$ in $(1,\allowbreak 4)$
+\item $f(c) = 0$ for exactly one $c$ in $(1,\allowbreak 4)$
+\item $f$ is decreasing on $[1,\allowbreak 4]$
+\item $f(c) = 6$ for some $c$ in $(1,\allowbreak 4)$
 \end{enumerate}
-\item The bisection method starts from the bracket $[0, 3]\mathclose{\text{.}}$ After 8 steps the width of the bracket is
+\item The bisection method starts from the bracket $[0,\allowbreak 3]\mathclose{\text{.}}$ After 8 steps the width of the bracket is
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
 \item $3/8 = 0.375$
 \item $3/2^7 \approx 0.0234$
@@ -1405,10 +1405,10 @@ A hiker leaves the bottom of a mountain path at 7:00 on Saturday and reaches the
 \end{enumerate}
 \item For which function and interval does the Extreme Value Theorem guarantee a maximum value?
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $1/x$ on $(0, 1]$
-\item $\tan x$ on $[0, \pi]$
-\item $x^3 - 5x$ on $[-3, 3]$
-\item $x$ on $(0, 1)$
+\item $1/x$ on $(0,\allowbreak 1]$
+\item $\tan x$ on $[0,\allowbreak \pi]$
+\item $x^3 - 5x$ on $[-3,\allowbreak 3]$
+\item $x$ on $(0,\allowbreak 1)$
 \end{enumerate}
 \item The vertical asymptotes of $y = \dfrac{x^2 - 4}{x^2 - 3x + 2}$ are
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
@@ -1442,7 +1442,7 @@ A hiker leaves the bottom of a mountain path at 7:00 on Saturday and reaches the
 
 \textbf{(a)} $f(3) = 0/0$ is not defined: condition 1 fails. For $x \ne 3\mathclose{\text{,}}$ $f(x) = \dfrac{(x - 3)(x + 3)}{x - 3} = x + 3\mathclose{\text{,}}$ so $\lim_{x\to3} f(x) = 6\mathclose{\text{.}}$ The limit exists, so the discontinuity is removable: giving $f$ the value 6 at 3 makes it continuous.
 
-\textbf{(b)} $g(1) = 3 - 1 = 2\mathclose{\text{.}}$ From the left, $\lim_{x\to1^-}(x + 1) = 2\mathclose{\text{;}}$ from the right, $\lim_{x\to1^+}(3 - x) = 2\mathclose{\text{.}}$ The one-sided limits agree, so $\lim_{x\to1} g(x) = 2 = g(1)\mathclose{\text{:}}$ $g$ is continuous at 1. The two pieces meet at the point $(1, 2)\mathclose{\text{.}}$
+\textbf{(b)} $g(1) = 3 - 1 = 2\mathclose{\text{.}}$ From the left, $\lim_{x\to1^-}(x + 1) = 2\mathclose{\text{;}}$ from the right, $\lim_{x\to1^+}(3 - x) = 2\mathclose{\text{.}}$ The one-sided limits agree, so $\lim_{x\to1} g(x) = 2 = g(1)\mathclose{\text{:}}$ $g$ is continuous at 1. The two pieces meet at the point $(1,\allowbreak 2)\mathclose{\text{.}}$
 
 \textbf{(c)} $h(0) = 0^2 = 0\mathclose{\text{,}}$ and from the left $\lim_{x\to0^-} x^2 = 0 = h(0)\mathclose{\text{,}}$ so $h$ is continuous from the left at 0. From the right, $h(x) = 1/x$ grows without bound: $\lim_{x\to0^+} h(x) = \infty\mathclose{\text{.}}$ So $\lim_{x\to0} h(x)$ does not exist (condition 2 fails), and 0 is an infinite discontinuity.
 
@@ -1455,7 +1455,7 @@ A hiker leaves the bottom of a mountain path at 7:00 on Saturday and reaches the
 \textbf{(b)} $g$ is defined for $x \ge -4\mathclose{\text{,}}$ except at 0. Rationalise, as in Module 2: multiply the numerator and the denominator by $\sqrt{x + 4} + 2\mathclose{\text{.}}$ Since $\big(\sqrt{x + 4} - 2\big)\big(\sqrt{x + 4} + 2\big) = (x + 4) - 4 = x\mathclose{\text{,}}$ for $x \ne 0$
 
 \[
-\begin{aligned} g(x) &= \frac{x}{x\big(\sqrt{x + 4} + 2\big)} \\ &= \frac{1}{\sqrt{x + 4} + 2}. \end{aligned}
+\fitmath{\begin{aligned} g(x) &= \frac{x}{x\big(\sqrt{x + 4} + 2\big)} \\ &= \frac{1}{\sqrt{x + 4} + 2}. \end{aligned}}
 \]
 
 The square root is continuous at 4, so the limit at 0 is $1/(2 + 2) = \tfrac14\mathclose{\text{:}}$ removable, repaired by $g(0) = \tfrac14\mathclose{\text{.}}$
@@ -1464,11 +1464,11 @@ The square root is continuous at 4, so the limit at 0 is $1/(2 + 2) = \tfrac14\m
 
 \solutionhead{Exercise 3.3\enspace\textperiodcentered\enspace Roots by the Intermediate Value Theorem}\hfill\hyperref[m03:ex-3-3]{\small\textit{back to the exercise}}\label{sol-m03:ex-3-3}
 
-\textbf{(a)} $p(x) = x^5 + x - 1$ is a polynomial, continuous on $[0, 1]\mathclose{\text{,}}$ with $p(0) = -1 < 0$ and $p(1) = 1 > 0\mathclose{\text{.}}$ By the Intermediate Value Theorem, $p(c) = 0$ for some $c$ in $(0, 1)\mathclose{\text{.}}$ (Bisection or a computer gives $c \approx 0.7549\mathclose{\text{.)}}$
+\textbf{(a)} $p(x) = x^5 + x - 1$ is a polynomial, continuous on $[0,\allowbreak 1]\mathclose{\text{,}}$ with $p(0) = -1 < 0$ and $p(1) = 1 > 0\mathclose{\text{.}}$ By the Intermediate Value Theorem, $p(c) = 0$ for some $c$ in $(0,\allowbreak 1)\mathclose{\text{.}}$ (Bisection or a computer gives $c \approx 0.7549\mathclose{\text{.)}}$
 
-\textbf{(b)} Rewrite the equation as $g(x) = 0$ with $g(x) = e^{-x} - x\mathclose{\text{,}}$ continuous on $\R$ ($e^{-x}$ is the composition of $e^u$ with $u = -x\mathclose{\text{).}}$ Then $g(0) = 1 > 0$ and $g(1) = e^{-1} - 1 \approx 0.3679 - 1 = -0.6321 < 0\mathclose{\text{,}}$ so $g$ has a root in $(0, 1)\mathclose{\text{:}}$ $e^{-x} = x$ there. (It is $c \approx 0.5671\mathclose{\text{.)}}$
+\textbf{(b)} Rewrite the equation as $g(x) = 0$ with $g(x) = e^{-x} - x\mathclose{\text{,}}$ continuous on $\R$ ($e^{-x}$ is the composition of $e^u$ with $u = -x\mathclose{\text{).}}$ Then $g(0) = 1 > 0$ and $g(1) = e^{-1} - 1 \approx 0.3679 - 1 = -0.6321 < 0\mathclose{\text{,}}$ so $g$ has a root in $(0,\allowbreak 1)\mathclose{\text{:}}$ $e^{-x} = x$ there. (It is $c \approx 0.5671\mathclose{\text{.)}}$
 
-\textbf{(c)} The theorem needs $f$ to be continuous on the whole of $[-1, 1]\mathclose{\text{,}}$ and $1/x$ is not even defined at 0: it has an infinite discontinuity there. So the theorem says nothing. And $f$ has no root: $\dfrac1x = 0$ would need $1 = 0 \cdot x = 0\mathclose{\text{.}}$ The sign changes because the graph jumps from $-\infty$ to $\infty$ at the asymptote $x = 0\mathclose{\text{,}}$ not because it crosses the axis.
+\textbf{(c)} The theorem needs $f$ to be continuous on the whole of $[-1,\allowbreak 1]\mathclose{\text{,}}$ and $1/x$ is not even defined at 0: it has an infinite discontinuity there. So the theorem says nothing. And $f$ has no root: $\dfrac1x = 0$ would need $1 = 0 \cdot x = 0\mathclose{\text{.}}$ The sign changes because the graph jumps from $-\infty$ to $\infty$ at the asymptote $x = 0\mathclose{\text{,}}$ not because it crosses the axis.
 
 \solutionhead{Exercise 3.4\enspace\textperiodcentered\enspace Bisection by hand}\hfill\hyperref[m03:ex-3-4]{\small\textit{back to the exercise}}\label{sol-m03:ex-3-4}
 
@@ -1489,7 +1489,7 @@ The square root is continuous at 4, so the limit at 0 is $1/(2 + 2) = \tfrac14\m
 \end{adjustbox}
 \end{center}
 
-The first three midpoints give positive values, so each replaces $b\mathclose{\text{;}}$ the fourth gives a negative value and replaces $a\mathclose{\text{.}}$ So $[a_4, b_4] = [2.0625, 2.125]\mathclose{\text{,}}$ of width $\tfrac{1}{16} = 0.0625\mathclose{\text{.}}$
+The first three midpoints give positive values, so each replaces $b\mathclose{\text{;}}$ the fourth gives a negative value and replaces $a\mathclose{\text{.}}$ So $[a_4,\allowbreak b_4] = [2.0625,\allowbreak 2.125]\mathclose{\text{,}}$ of width $\tfrac{1}{16} = 0.0625\mathclose{\text{.}}$
 
 \textbf{(b)} The midpoint $m_4 = 2.09375$ is within $\dfrac{3 - 2}{2^5} = \dfrac{1}{32} = 0.03125$ of the root. In fact the root is about 2.0946, so the error is only about 0.0008.
 
@@ -1497,13 +1497,13 @@ The first three midpoints give positive values, so each replaces $b\mathclose{\t
 
 \solutionhead{Exercise 3.5\enspace\textperiodcentered\enspace Extreme values or not}\hfill\hyperref[m03:ex-3-5]{\small\textit{back to the exercise}}\label{sol-m03:ex-3-5}
 
-\textbf{(a)} $f$ is a polynomial, continuous on the closed interval $[0, 3]\mathclose{\text{:}}$ the theorem applies. Complete the square: $f(x) = 4 - (x - 2)^2\mathclose{\text{.}}$ The maximum value is $f(2) = 4\mathclose{\text{,}}$ where the square is 0. The square is largest where $x$ is farthest from 2, at $x = 0\mathclose{\text{,}}$ so the minimum value is $f(0) = 0$ (at the other end, $f(3) = 3\mathclose{\text{).}}$
+\textbf{(a)} $f$ is a polynomial, continuous on the closed interval $[0,\allowbreak 3]\mathclose{\text{:}}$ the theorem applies. Complete the square: $f(x) = 4 - (x - 2)^2\mathclose{\text{.}}$ The maximum value is $f(2) = 4\mathclose{\text{,}}$ where the square is 0. The square is largest where $x$ is farthest from 2, at $x = 0\mathclose{\text{,}}$ so the minimum value is $f(0) = 0$ (at the other end, $f(3) = 3\mathclose{\text{).}}$
 
-\textbf{(b)} $g$ is not defined at 0, which lies in $[-1, 1]\mathclose{\text{,}}$ so it is not continuous there: the theorem does not apply. There is no maximum value, since $g(x) \to \infty$ as $x \to 0\mathclose{\text{.}}$ But there is a minimum value: for $0 < \abs{x} \le 1\mathclose{\text{,}}$ $x^2 \le 1\mathclose{\text{,}}$ so $\dfrac{1}{x^2} \ge 1\mathclose{\text{,}}$ with equality at $x = \pm1\mathclose{\text{.}}$ The minimum value is 1.
+\textbf{(b)} $g$ is not defined at 0, which lies in $[-1,\allowbreak 1]\mathclose{\text{,}}$ so it is not continuous there: the theorem does not apply. There is no maximum value, since $g(x) \to \infty$ as $x \to 0\mathclose{\text{.}}$ But there is a minimum value: for $0 < \abs{x} \le 1\mathclose{\text{,}}$ $x^2 \le 1\mathclose{\text{,}}$ so $\dfrac{1}{x^2} \ge 1\mathclose{\text{,}}$ with equality at $x = \pm1\mathclose{\text{.}}$ The minimum value is 1.
 
-\textbf{(c)} $h$ is continuous, but $(-1, 2)$ is open: the theorem does not apply. The minimum value is $h(0) = 0\mathclose{\text{,}}$ since $x^2 \ge 0\mathclose{\text{.}}$ There is no maximum value: $x^2 < 4$ for every $x$ in $(-1, 2)\mathclose{\text{,}}$ and as $x \to 2^-$ the values approach 4, so any value $h(x_0)$ is beaten by $h$ at points closer to 2.
+\textbf{(c)} $h$ is continuous, but $(-1,\allowbreak 2)$ is open: the theorem does not apply. The minimum value is $h(0) = 0\mathclose{\text{,}}$ since $x^2 \ge 0\mathclose{\text{.}}$ There is no maximum value: $x^2 < 4$ for every $x$ in $(-1,\allowbreak 2)\mathclose{\text{,}}$ and as $x \to 2^-$ the values approach 4, so any value $h(x_0)$ is beaten by $h$ at points closer to 2.
 
-\textbf{(d)} $\lfloor x\rfloor$ jumps at 1, and at 2 it is not continuous from the left ($\lim_{x\to2^-}\lfloor x\rfloor = 1 \ne 2\mathclose{\text{),}}$ so it is not continuous on $[0, 2]\mathclose{\text{:}}$ the theorem does not apply. Yet extreme values exist: the values are 0 (on $[0, 1)\mathclose{\text{),}}$ 1 (on $[1, 2)\mathclose{\text{)}}$ and 2 (at $x = 2\mathclose{\text{),}}$ so the maximum value is 2 and the minimum value is 0.
+\textbf{(d)} $\lfloor x\rfloor$ jumps at 1, and at 2 it is not continuous from the left ($\lim_{x\to2^-}\lfloor x\rfloor = 1 \ne 2\mathclose{\text{),}}$ so it is not continuous on $[0,\allowbreak 2]\mathclose{\text{:}}$ the theorem does not apply. Yet extreme values exist: the values are 0 (on $[0,\allowbreak 1)\mathclose{\text{),}}$ 1 (on $[1,\allowbreak 2)\mathclose{\text{)}}$ and 2 (at $x = 2\mathclose{\text{),}}$ so the maximum value is 2 and the minimum value is 0.
 
 Parts (b), (c) and (d) show that the hypotheses are sufficient, not necessary: when they fail, extreme values may or may not exist.
 
@@ -1512,13 +1512,13 @@ Parts (b), (c) and (d) show that the hypotheses are sufficient, not necessary: w
 \textbf{(a)} Factor the denominator: $x^2 + x - 2 = (x + 2)(x - 1)\mathclose{\text{.}}$ So $f$ is not defined at $-2$ and at 1, and for every other $x$
 
 \[
-f(x) = \frac{x + 2}{(x + 2)(x - 1)} = \frac{1}{x - 1}.
+\fitmath{f(x) = \frac{x + 2}{(x + 2)(x - 1)} = \frac{1}{x - 1}.}
 \]
 
-At $-2$ the factor cancels, and $\lim_{x\to-2} f(x) = \dfrac{1}{-3} = -\dfrac13\mathclose{\text{:}}$ a hole at $\big(-2, -\tfrac13\big)\mathclose{\text{,}}$ not an asymptote. At 1 the numerator is 1 and the denominator $x - 1$ tends to 0, positive on the right and negative on the left, so by Theorem 3.9
+At $-2$ the factor cancels, and $\lim_{x\to-2} f(x) = \dfrac{1}{-3} = -\dfrac13\mathclose{\text{:}}$ a hole at $\big(-2,\allowbreak -\tfrac13\big)\mathclose{\text{,}}$ not an asymptote. At 1 the numerator is 1 and the denominator $x - 1$ tends to 0, positive on the right and negative on the left, so by Theorem 3.9
 
 \[
-\begin{aligned} \lim_{x\to1^+} f(x) &= \infty, \\ \lim_{x\to1^-} f(x) &= -\infty, \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to1^+} f(x) &= \infty, \\ \lim_{x\to1^-} f(x) &= -\infty, \end{aligned}}
 \]
 
 and $x = 1$ is the only vertical asymptote.
@@ -1530,13 +1530,13 @@ and $x = 1$ is the only vertical asymptote.
 \textbf{(a)} The degrees are equal, so divide the numerator and the denominator by $x^3\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\frac{2x^3 - x}{4x^3 + 5x^2 + 1} \\ &\quad= \frac{2 - 1/x^2}{4 + 5/x + 1/x^3} \to \frac{2}{4} = \frac12. \end{aligned}
+\fitmath{\begin{aligned} &\frac{2x^3 - x}{4x^3 + 5x^2 + 1} \\ &\quad= \frac{2 - 1/x^2}{4 + 5/x + 1/x^3} \to \frac{2}{4} = \frac12. \end{aligned}}
 \]
 
 \textbf{(b)} For $x < 0\mathclose{\text{,}}$ $\sqrt{x^2 + 4} = \abs{x}\sqrt{1 + 4/x^2} = -x\sqrt{1 + 4/x^2}\mathclose{\text{.}}$ Dividing the numerator and the denominator by $-x\mathclose{\text{,}}$ which is positive,
 
 \[
-\begin{aligned} \frac{3x + 1}{\sqrt{x^2 + 4}} &= \frac{3x + 1}{-x\sqrt{1 + 4/x^2}} \\ &= -\frac{3 + 1/x}{\sqrt{1 + 4/x^2}} \\ &\to -\frac{3}{1} = -3. \end{aligned}
+\fitmath{\begin{aligned} \frac{3x + 1}{\sqrt{x^2 + 4}} &= \frac{3x + 1}{-x\sqrt{1 + 4/x^2}} \\ &= -\frac{3 + 1/x}{\sqrt{1 + 4/x^2}} \\ &\to -\frac{3}{1} = -3. \end{aligned}}
 \]
 
 The common wrong answer 3 forgets that $\sqrt{x^2} = \abs{x} = -x$ for negative $x\mathclose{\text{.}}$ (As $x \to \infty$ the limit is 3.)
@@ -1544,13 +1544,13 @@ The common wrong answer 3 forgets that $\sqrt{x^2} = \abs{x} = -x$ for negative 
 \textbf{(c)} Both $\sqrt{x^2 + x}$ and $x$ tend to $\infty\mathclose{\text{,}}$ and “$\infty - \infty$” decides nothing, so rationalise, as in Module 2. For $x > 0\mathclose{\text{,}}$ write $s = \sqrt{x^2 + x}\mathclose{\text{,}}$ so that $s^2 = x^2 + x\mathclose{\text{.}}$ Multiply and divide by $s + x\mathclose{\text{,}}$ and multiply out the difference of squares on top:
 
 \[
-\begin{aligned} s - x &= \frac{(s - x)(s + x)}{s + x} \\ &= \frac{s^2 - x^2}{s + x} = \frac{x}{s + x}. \end{aligned}
+\fitmath{\begin{aligned} s - x &= \frac{(s - x)(s + x)}{s + x} \\ &= \frac{s^2 - x^2}{s + x} = \frac{x}{s + x}. \end{aligned}}
 \]
 
 Put $s = \sqrt{x^2 + x}$ back, and divide the numerator and the denominator by $x\mathclose{\text{,}}$ using $\sqrt{x^2 + x} = x\sqrt{1 + 1/x}$ for $x > 0\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \frac{x}{\sqrt{x^2 + x} + x} &= \frac{1}{\sqrt{1 + 1/x} + 1} \\ &\to \frac{1}{1 + 1} = \frac12. \end{aligned}
+\fitmath{\begin{aligned} \frac{x}{\sqrt{x^2 + x} + x} &= \frac{1}{\sqrt{1 + 1/x} + 1} \\ &\to \frac{1}{1 + 1} = \frac12. \end{aligned}}
 \]
 
 The answer is $\tfrac12\mathclose{\text{,}}$ not 0: the two terms grow together, and their difference settles at $\tfrac12\mathclose{\text{.}}$ On a computer the original form is also numerically dangerous. For large $x$ it subtracts two nearly equal numbers, and the cancellation of Module 2 destroys the digits; the rewritten form keeps them:
@@ -1576,7 +1576,7 @@ At $x = 10^{16}$ the original form gives 2.0, while the rewritten form gives the
 \textbf{(a)} Divide $2x^2 - 3x + 1$ by $x + 1$ by long division. First $2x^2 \div x = 2x\mathclose{\text{,}}$ and $2x(x + 1) = 2x^2 + 2x\mathclose{\text{;}}$ subtracting leaves $-5x + 1\mathclose{\text{.}}$ Then $-5x \div x = -5\mathclose{\text{,}}$ and $-5(x + 1) = -5x - 5\mathclose{\text{;}}$ subtracting leaves the remainder 6. So $2x^2 - 3x + 1 = (x + 1)(2x - 5) + 6\mathclose{\text{,}}$ and for $x \ne -1$
 
 \[
-f(x) = 2x - 5 + \frac{6}{x + 1}.
+\fitmath{f(x) = 2x - 5 + \frac{6}{x + 1}.}
 \]
 
 Check by expanding: $(x + 1)(2x - 5) + 6 = 2x^2 - 3x - 5 + 6 = 2x^2 - 3x + 1\mathclose{\text{.}}$
@@ -1590,7 +1590,7 @@ Check by expanding: $(x + 1)(2x - 5) + 6 = 2x^2 - 3x - 5 + 6 = 2x^2 - 3x + 1\mat
 \textbf{(a)} The order is
 
 \[
-\begin{aligned} (\ln n)^3 &\ll \sqrt n \ll n\log_2 n \\ &\ll n^{100} \ll 1.01^n \\ &\ll 2^n \ll n!. \end{aligned}
+\fitmath{\begin{aligned} (\ln n)^3 &\ll \sqrt n \ll n\log_2 n \\ &\ll n^{100} \ll 1.01^n \\ &\ll 2^n \ll n!. \end{aligned}}
 \]
 
 Each comparison is a ratio that tends to 0:
@@ -1609,7 +1609,7 @@ The fourth comparison holds only in the long run: $n^{100}$ stays ahead of $1.01
 \textbf{(b)} For $n \ge 2\mathclose{\text{,}}$ $\log_2 n \ge 1\mathclose{\text{,}}$ so $100n \le 100\,n\log_2 n\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} T(n) &\le 5n\log_2 n + 100\,n\log_2 n \\ &= 105\,n\log_2 n. \end{aligned}
+\fitmath{\begin{aligned} T(n) &\le 5n\log_2 n + 100\,n\log_2 n \\ &= 105\,n\log_2 n. \end{aligned}}
 \]
 
 That is the definition of $T(n) = O(n\log_2 n)\mathclose{\text{,}}$ with $C = 105$ and $N = 2\mathclose{\text{.}}$ With limits instead: $\dfrac{T(n)}{n\log_2 n} = 5 + \dfrac{100}{\log_2 n} \to 5\mathclose{\text{.}}$
@@ -1619,10 +1619,10 @@ That is the definition of $T(n) = O(n\log_2 n)\mathclose{\text{,}}$ with $C = 10
 \textbf{(a)} Let $p(x) = a_nx^n + \dots + a_1x + a_0$ with $n$ odd and $a_n \ne 0\mathclose{\text{.}}$ Dividing by $a_n$ does not change the roots, so take $a_n = 1\mathclose{\text{.}}$ A polynomial is a rational function with denominator 1, so by Theorem 3.10 $p(x)$ behaves like its leading term $x^n$ as $x \to \pm\infty\mathclose{\text{.}}$ Since $n$ is odd, $x^n \to \infty$ as $x \to \infty$ and $x^n \to -\infty$ as $x \to -\infty\mathclose{\text{;}}$ hence
 
 \[
-\begin{aligned} \lim_{x\to\infty} p(x) &= \infty, \\ \lim_{x\to-\infty} p(x) &= -\infty. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to\infty} p(x) &= \infty, \\ \lim_{x\to-\infty} p(x) &= -\infty. \end{aligned}}
 \]
 
-The first limit means that $p(x) > 0$ for every large enough $x\mathclose{\text{:}}$ pick such a number $B\mathclose{\text{,}}$ so $p(B) > 0\mathclose{\text{.}}$ The second gives a number $A < B$ with $p(A) < 0\mathclose{\text{.}}$ The polynomial $p$ is continuous on $[A, B]\mathclose{\text{,}}$ so by the Intermediate Value Theorem it has a root in $(A, B)\mathclose{\text{.}}$
+The first limit means that $p(x) > 0$ for every large enough $x\mathclose{\text{:}}$ pick such a number $B\mathclose{\text{,}}$ so $p(B) > 0\mathclose{\text{.}}$ The second gives a number $A < B$ with $p(A) < 0\mathclose{\text{.}}$ The polynomial $p$ is continuous on $[A,\allowbreak B]\mathclose{\text{,}}$ so by the Intermediate Value Theorem it has a root in $(A,\allowbreak B)\mathclose{\text{.}}$
 
 \textbf{(b)} $x^2 + 1 \ge 1 > 0$ for every real $x\mathclose{\text{,}}$ so it has no real root. For even $n\mathclose{\text{,}}$ $x^n \to \infty$ at both ends, and the argument of (a) breaks down.
 
@@ -1640,22 +1640,22 @@ $p(x)$ & $-1$ & $3$ & $1$ & $-1$ & $3$ \\
 \end{adjustbox}
 \end{center}
 
-$p$ changes sign on $[-2, -1]\mathclose{\text{,}}$ on $[0, 1]$ and on $[1, 2]\mathclose{\text{,}}$ so by the Intermediate Value Theorem it has a root in each of $(-2, -1)\mathclose{\text{,}}$ $(0, 1)$ and $(1, 2)\mathclose{\text{:}}$ at least three roots, $r_1 < r_2 < r_3\mathclose{\text{.}}$ It has no more. A root $r$ of a polynomial gives a factor $x - r$ (\hyperref[m02:factor]{Section 2.5}), so $p(x) = (x - r_1)\,q(x)$ with $q$ quadratic, leading coefficient 1. Since $p(r_2) = 0$ and $r_2 \ne r_1\mathclose{\text{,}}$ $q(r_2) = 0\mathclose{\text{,}}$ so $q(x) = (x - r_2)(x - s)$ for some number $s\mathclose{\text{;}}$ and $p(r_3) = 0$ forces $s = r_3\mathclose{\text{.}}$ So $p(x) = (x - r_1)(x - r_2)(x - r_3)\mathclose{\text{,}}$ which is not 0 at any other number: $p$ has exactly three real roots.
+$p$ changes sign on $[-2,\allowbreak -1]\mathclose{\text{,}}$ on $[0,\allowbreak 1]$ and on $[1,\allowbreak 2]\mathclose{\text{,}}$ so by the Intermediate Value Theorem it has a root in each of $(-2,\allowbreak -1)\mathclose{\text{,}}$ $(0,\allowbreak 1)$ and $(1,\allowbreak 2)\mathclose{\text{:}}$ at least three roots, $r_1 < r_2 < r_3\mathclose{\text{.}}$ It has no more. A root $r$ of a polynomial gives a factor $x - r$ (\hyperref[m02:factor]{Section 2.5}), so $p(x) = (x - r_1)\,q(x)$ with $q$ quadratic, leading coefficient 1. Since $p(r_2) = 0$ and $r_2 \ne r_1\mathclose{\text{,}}$ $q(r_2) = 0\mathclose{\text{,}}$ so $q(x) = (x - r_2)(x - s)$ for some number $s\mathclose{\text{;}}$ and $p(r_3) = 0$ forces $s = r_3\mathclose{\text{.}}$ So $p(x) = (x - r_1)(x - r_2)(x - r_3)\mathclose{\text{,}}$ which is not 0 at any other number: $p$ has exactly three real roots.
 
 \solutionhead{Exercise 3.11\enspace\textperiodcentered\enspace The hiker’s theorem}\hfill\hyperref[m03:ex-3-11]{\small\textit{back to the exercise}}\label{sol-m03:ex-3-11}
 
 Measure her position by the distance along the path from the bottom, and let $L$ be the length of the path. Let $u(t)$ be her position at time $t$ (in hours) on Saturday and $d(t)$ her position at the same time on Sunday, for $7 \le t \le 15\mathclose{\text{.}}$ Both are continuous functions of $t\mathclose{\text{:}}$ she cannot jump from one point of the path to another. So
 
 \[
-g(t) = u(t) - d(t)
+\fitmath{g(t) = u(t) - d(t)}
 \]
 
-is continuous on $[7, 15]$ (Theorem 3.1). At the start of the day $g(7) = u(7) - d(7) = 0 - L = -L < 0\mathclose{\text{,}}$ and at the end $g(15) = L - 0 = L > 0\mathclose{\text{.}}$ By the Intermediate Value Theorem there is a time $c$ in $(7, 15)$ with $g(c) = 0\mathclose{\text{,}}$ that is, $u(c) = d(c)\mathclose{\text{:}}$ at time $c$ she is at the same point on both days.
+is continuous on $[7,\allowbreak 15]$ (Theorem 3.1). At the start of the day $g(7) = u(7) - d(7) = 0 - L = -L < 0\mathclose{\text{,}}$ and at the end $g(15) = L - 0 = L > 0\mathclose{\text{.}}$ By the Intermediate Value Theorem there is a time $c$ in $(7,\allowbreak 15)$ with $g(c) = 0\mathclose{\text{,}}$ that is, $u(c) = d(c)\mathclose{\text{:}}$ at time $c$ she is at the same point on both days.
 
 The same argument as a picture: two hikers on one day, one walking up on Saturday’s schedule and one walking down on Sunday’s, must meet somewhere. The theorem promises at least one such time, but not when. For a hypothetical example, suppose that on Saturday she starts slowly, with $u(t) = Ls^2$ where $s = (t - 7)/8$ is the fraction of the day’s walk that has passed, and that on Sunday she walks down at a steady pace, $d(t) = L(1 - s)\mathclose{\text{.}}$ Then $u = d$ when $s^2 = 1 - s\mathclose{\text{,}}$ that is, $s^2 + s - 1 = 0\mathclose{\text{,}}$ whose solution between 0 and 1 is
 
 \[
-\begin{aligned} s &= \frac{\sqrt5 - 1}{2} \approx 0.618, \\ t &= 7 + 8s \approx 11.94. \end{aligned}
+\fitmath{\begin{aligned} s &= \frac{\sqrt5 - 1}{2} \approx 0.618, \\ t &= 7 + 8s \approx 11.94. \end{aligned}}
 \]
 
 So at about 11:57 on both days she is at the same point, about 38\% of the way up ($s^2 \approx 0.382\mathclose{\text{).}}$
@@ -1665,10 +1665,10 @@ So at about 11:57 on both days she is at the same point, about 38\% of the way u
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(C)} For $x \ne 1\mathclose{\text{,}}$ $f(x) = x + 1\mathclose{\text{,}}$ so the limit at 1 exists and is 2. It is not $f(1) = 3\mathclose{\text{,}}$ so condition 3 fails, and giving $f$ the value 2 at 1 repairs it: a removable discontinuity. Being defined is not enough for continuity. The limit does exist, which rules out the second answer, and a jump needs one-sided limits that differ.
-\item \textbf{(B)} The square root needs $x \ge 1\mathclose{\text{,}}$ and is continuous from the right at 1; the logarithm needs $4 - x > 0\mathclose{\text{,}}$ that is, $x < 4\mathclose{\text{.}}$ Each piece is continuous where it is defined, so $f$ is continuous on its domain $[1, 4)\mathclose{\text{.}}$ $[1, 4]$ includes 4, where $\ln 0$ is not defined; $(1, 4)$ leaves out 1, where $f$ is continuous from the right; $(-\infty, 4)$ forgets the square root.
+\item \textbf{(B)} The square root needs $x \ge 1\mathclose{\text{,}}$ and is continuous from the right at 1; the logarithm needs $4 - x > 0\mathclose{\text{,}}$ that is, $x < 4\mathclose{\text{.}}$ Each piece is continuous where it is defined, so $f$ is continuous on its domain $[1,\allowbreak 4)\mathclose{\text{.}}$ $[1,\allowbreak 4]$ includes 4, where $\ln 0$ is not defined; $(1,\allowbreak 4)$ leaves out 1, where $f$ is continuous from the right; $(-\infty,\allowbreak 4)$ forgets the square root.
 \item \textbf{(A)} 0 lies between $f(1) = 5$ and $f(4) = -2\mathclose{\text{,}}$ so the Intermediate Value Theorem gives at least one $c$ with $f(c) = 0\mathclose{\text{.}}$ It does not say exactly one: the graph may cross the axis three times. Nothing forces $f$ to decrease all the way. And 6 is not between 5 and $-2\mathclose{\text{,}}$ so the theorem says nothing about it.
 \item \textbf{(D)} Each step halves the width, so after 8 steps it is $(3 - 0)/2^8 = 3/256 \approx 0.0117\mathclose{\text{.}}$ Dividing by 8 instead of $2^8$ treats the method as cutting the interval into 8 equal parts; $3/2^7$ is the width after 7 steps; and $0.3/8$ has no meaning here.
-\item \textbf{(C)} $x^3 - 5x$ is a polynomial, continuous on the closed interval $[-3, 3]\mathclose{\text{,}}$ so the theorem applies. $(0, 1]$ is not closed, and $1/x$ grows without bound near 0; $\tan x$ is not defined at $\pi/2\mathclose{\text{,}}$ which is inside $[0, \pi]\mathclose{\text{;}}$ and on the open interval $(0, 1)\mathclose{\text{,}}$ $x$ has no largest value.
+\item \textbf{(C)} $x^3 - 5x$ is a polynomial, continuous on the closed interval $[-3,\allowbreak 3]\mathclose{\text{,}}$ so the theorem applies. $(0,\allowbreak 1]$ is not closed, and $1/x$ grows without bound near 0; $\tan x$ is not defined at $\pi/2\mathclose{\text{,}}$ which is inside $[0,\allowbreak \pi]\mathclose{\text{;}}$ and on the open interval $(0,\allowbreak 1)\mathclose{\text{,}}$ $x$ has no largest value.
 \item \textbf{(B)} Factor: $\dfrac{(x - 2)(x + 2)}{(x - 2)(x - 1)} = \dfrac{x + 2}{x - 1}$ for $x \ne 2\mathclose{\text{.}}$ At 2 the factor cancels and the limit is 4: a hole, not an asymptote. At 1 the numerator tends to 3 while the denominator tends to 0, so the values blow up. $x = -2$ is where the function is 0, not an asymptote.
 \item \textbf{(D)} The degrees are equal, so $y \to 6/2 = 3$ at both ends. The denominator $2(x - 2)(x + 2)$ is 0 at $\pm2\mathclose{\text{,}}$ where the numerator (26 and 22) is not, so both lines are vertical asymptotes. The asymptote $y = 0$ would need a numerator of lower degree than the denominator, and $x = 4$ comes from solving $2x - 8 = 0$ instead of $2x^2 - 8 = 0\mathclose{\text{.}}$
 \item \textbf{(A)} $n^{10} \ll 2^n$ (Theorem 3.11), so $2^n/n^{10}$ grows without bound, and no constant $C$ gives $2^n \le Cn^{10}$ for all large $n\mathclose{\text{:}}$ $2^n$ is not $O(n^{10})\mathclose{\text{,}}$ although $n^{10}$ is the larger for every $n$ from 2 to 58. The other three are true: $5n^2 + 100n \le 105n^2$ for $n \ge 1\mathclose{\text{;}}$ $n\log_2 n \le n^2$ because $\log_2 n \le n\mathclose{\text{;}}$ and $\ln n/\sqrt n \to 0\mathclose{\text{.}}$

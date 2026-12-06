@@ -62,6 +62,24 @@ def unbrace(tex):
     return tex[1:-1]
 
 
+def break_after_commas(tex):
+    """Allow a line break after each comma at the top level of an inline formula (a list of values)."""
+    out, depth, i = [], 0, 0
+    while i < len(tex):
+        ch = tex[i]
+        if ch == '\\' and i + 1 < len(tex):
+            out.append(tex[i:i + 2]); i += 2; continue
+        if ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+        out.append(ch)
+        if ch == ',' and depth == 0 and tex[i + 1:i + 2] == ' ':
+            out.append('\\allowbreak')
+        i += 1
+    return ''.join(out)
+
+
 def visible_len(tex):
     """About how many characters a piece of LaTeX shows: commands count one, labels and braces none."""
     t = re.sub(r'\\(hyperref|href|label)\[[^\]]*\]', '', tex)
@@ -130,8 +148,11 @@ class Converter:
             return ''
         tex = INVISIBLE.sub('', ann.get_text()).strip()
         if display:
-            return '\\[\n' + tex + '\n\\]'
-        return '$' + unbrace(tex) + '$'
+            if '\\tag' in tex:
+                return '\\[\n' + tex + '\n\\]'
+            # \fitmath shrinks a formula that is wider than the line (on small pages); others are unchanged.
+            return '\\[\n\\fitmath{' + tex + '}\n\\]'
+        return '$' + break_after_commas(unbrace(tex)) + '$'
 
     def link(self, el, text):
         href = el.get('href', '')
@@ -183,7 +204,9 @@ class Converter:
         if name in ('em', 'i'):
             return '\\emph{' + inner + '}'
         if name == 'code':
-            return '\\code{' + esc(node.get_text()) + '}'
+            code = esc(node.get_text())
+            code = re.sub(r'(\.|/|\\_|,|\\textbackslash\{\})(?=\S)', lambda m: m.group(1) + '\\allowbreak{}', code)
+            return '\\code{' + code + '}'
         if name == 'a':
             return self.link(node, inner)
         if name == 'br':
@@ -360,7 +383,8 @@ class Converter:
         rows = []
         for tr in t.find_all('tr'):
             cells = tr.find_all(['th', 'td'], recursive=False)
-            rows.append(([self.blocks(c.children).replace('\n\n', ' \\newline ') for c in cells],
+            rows.append(([self.blocks(c.children).replace('\n\n', ' \\newline ').replace('–', '–\\allowbreak{}')
+                          for c in cells],
                          tr.find_parent('thead') is not None or all(c.name == 'th' for c in cells)))
         if not rows:
             return ''

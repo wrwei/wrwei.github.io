@@ -25,13 +25,13 @@
 In Module 1 you dropped a ball. After $t$ seconds it has fallen $s(t) = 4.9t^2$ metres, and from $t = 1$ to $t = 1 + h$ its average speed is
 
 \[
-\frac{s(1 + h) - s(1)}{h} = 9.8 + 4.9h \qquad (h \ne 0),
+\fitmath{\frac{s(1 + h) - s(1)}{h} = 9.8 + 4.9h \qquad (h \ne 0),}
 \]
 
 as \hyperref[m01:difference-quotient]{Example 1.12} showed. As $h$ shrinks towards 0, from either side, these averages settle on 9.8 m/s. Module 2 gave that settling a precise meaning, a limit, and found the speed of the ball at every time $a\mathclose{\text{,}}$ not only at $t = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} \lim_{h\to0}\frac{s(a + h) - s(a)}{h} &= \lim_{h\to0}\,(9.8a + 4.9h) \\ &= 9.8a \text{ m/s}. \end{aligned}
+\fitmath{\begin{aligned} \lim_{h\to0}\frac{s(a + h) - s(a)}{h} &= \lim_{h\to0}\,(9.8a + 4.9h) \\ &= 9.8a \text{ m/s}. \end{aligned}}
 \]
 
 The quotient equals $9.8a + 4.9h$ for every $h \ne 0\mathclose{\text{,}}$ and a limit as $h \to 0$ never uses the value at $h = 0$ itself; then direct substitution gives $9.8a\mathclose{\text{.}}$ So the ball falls at 9.8 m/s after one second and at 19.6 m/s after two. This limit is what a speedometer on the ball would show.
@@ -40,7 +40,7 @@ The quotient equals $9.8a + 4.9h$ for every $h \ne 0\mathclose{\text{,}}$ and a 
 Suppose an object moves along a straight line, and $s(t)$ is its position at time $t\mathclose{\text{,}}$ measured from a fixed point. Its \textbf{instantaneous velocity}, or \textbf{velocity} for short, at time $a$ is
 
 \[
-v(a) = \lim_{h\to0}\frac{s(a + h) - s(a)}{h},
+\fitmath{v(a) = \lim_{h\to0}\frac{s(a + h) - s(a)}{h},}
 \]
 
 provided that this limit exists. Its \textbf{speed} at time $a$ is $\abs{v(a)}\mathclose{\text{.}}$
@@ -54,13 +54,13 @@ Suppose a driver brakes steadily, and $t$ seconds after braking begins the car h
 Substitute $a + h$ for $t\mathclose{\text{,}}$ keeping the brackets, and expand, with $(a + h)^2 = a^2 + 2ah + h^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &s(a + h) \\ &\quad= 20(a + h) - 2(a + h)^2 \\ &\quad= 20a + 20h - 2(a^2 + 2ah + h^2) \\ &\quad= 20a + 20h - 2a^2 - 4ah - 2h^2. \end{aligned}
+\fitmath{\begin{aligned} &s(a + h) \\ &\quad= 20(a + h) - 2(a + h)^2 \\ &\quad= 20a + 20h - 2(a^2 + 2ah + h^2) \\ &\quad= 20a + 20h - 2a^2 - 4ah - 2h^2. \end{aligned}}
 \]
 
 Subtract $s(a) = 20a - 2a^2\mathclose{\text{:}}$ the terms $20a$ and $-2a^2$ cancel, and $s(a + h) - s(a) = 20h - 4ah - 2h^2\mathclose{\text{.}}$ Every remaining term contains $h\mathclose{\text{,}}$ so divide by $h$ (allowed, since $h \ne 0\mathclose{\text{),}}$ then let $h \to 0\mathclose{\text{:}}$
 
 \[
-\begin{aligned} v(a) &= \lim_{h\to0}\frac{20h - 4ah - 2h^2}{h} \\ &= \lim_{h\to0}\,(20 - 4a - 2h) \\ &= 20 - 4a \text{ m/s}. \end{aligned}
+\fitmath{\begin{aligned} v(a) &= \lim_{h\to0}\frac{20h - 4ah - 2h^2}{h} \\ &= \lim_{h\to0}\,(20 - 4a - 2h) \\ &= 20 - 4a \text{ m/s}. \end{aligned}}
 \]
 
 At $t = 0$ the speedometer shows 20 m/s, which is 72 km/h (multiply m/s by 3.6 to get km/h); at $t = 2$ it shows $20 - 8 = 12$ m/s. The velocity falls by 4 m/s every second and reaches 0 when $20 - 4a = 0\mathclose{\text{,}}$ at $t = 5$ s. By then the car has travelled $s(5) = 100 - 50 = 50$ m. The formula describes the car only for $0 \le t \le 5\mathclose{\text{:}}$ after $t = 5$ it would have the car reversing, which brakes do not do.
@@ -68,31 +68,31 @@ At $t = 0$ the speedometer shows 20 m/s, which is 72 km/h (multiply m/s by 3.6 t
 
 \subsection*{The tangent line}\label{m04:tangent-line}
 
-Module 1 described the tangent line at a point $P$ of a curve as the line that the secant lines through $P$ settle on as a second point $Q$ slides towards $P$ (\hyperref[m01:fig-01-5]{Figure 1.5} shows it for the ball). The slope of the secant through $P = (a, f(a))$ and $Q = (a + h, f(a + h))$ is the difference quotient, so the slope of the tangent is the limit of the difference quotients: the same limit as the velocity.
+Module 1 described the tangent line at a point $P$ of a curve as the line that the secant lines through $P$ settle on as a second point $Q$ slides towards $P$ (\hyperref[m01:fig-01-5]{Figure 1.5} shows it for the ball). The slope of the secant through $P = (a,\allowbreak f(a))$ and $Q = (a + h,\allowbreak f(a + h))$ is the difference quotient, so the slope of the tangent is the limit of the difference quotients: the same limit as the velocity.
 
 \begin{definitionbox}{Definition 4.2\enspace\textperiodcentered\enspace Tangent line}
-Let $f$ be defined on an open interval that contains $a\mathclose{\text{,}}$ and let $P = (a, f(a))\mathclose{\text{.}}$ If the limit
+Let $f$ be defined on an open interval that contains $a\mathclose{\text{,}}$ and let $P = (a,\allowbreak f(a))\mathclose{\text{.}}$ If the limit
 
 \[
-m = \lim_{h\to0}\frac{f(a + h) - f(a)}{h}
+\fitmath{m = \lim_{h\to0}\frac{f(a + h) - f(a)}{h}}
 \]
 
 exists, the \textbf{tangent line} to the graph of $f$ at $P$ is the line through $P$ with slope $m\mathclose{\text{.}}$ By the point-slope form of \hyperref[m01:linear]{Section 1.4}, its equation is
 
 \[
-y = f(a) + m(x - a).
+\fitmath{y = f(a) + m(x - a).}
 \]
 \end{definitionbox}
 
 The open interval makes sure that $f(a + h)$ is defined for every small $h\mathclose{\text{,}}$ positive or negative, so that secants can approach from both sides.
 
-\begin{examplebox}{Example 4.2\enspace\textperiodcentered\enspace The tangent to $y = x^3$ at $(1, 1)$}
-Find the tangent line to $y = x^3$ at the point $(1, 1)\mathclose{\text{,}}$ and find where else it meets the curve.
+\begin{examplebox}{Example 4.2\enspace\textperiodcentered\enspace The tangent to $y = x^3$ at $(1,\allowbreak 1)$}
+Find the tangent line to $y = x^3$ at the point $(1,\allowbreak 1)\mathclose{\text{,}}$ and find where else it meets the curve.
 
 In \hyperref[m01:ex-1-8]{Exercise 1.8} you expanded $(1 + h)^3 = 1 + 3h + 3h^2 + h^3$ and found, for $h \ne 0\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{(1 + h)^3 - 1}{h} &= \frac{3h + 3h^2 + h^3}{h} \\ &= 3 + 3h + h^2. \end{aligned}
+\fitmath{\begin{aligned} \frac{(1 + h)^3 - 1}{h} &= \frac{3h + 3h^2 + h^3}{h} \\ &= 3 + 3h + h^2. \end{aligned}}
 \]
 
 The table shows these secant slopes on both sides of $P\mathclose{\text{:}}$
@@ -117,28 +117,28 @@ $-0.1$ & $2.71$ \\
 They approach 3, from above when $h > 0$ and from below when $h < 0\mathclose{\text{.}}$ By direct substitution, $m = \lim_{h\to0}(3 + 3h + h^2) = 3\mathclose{\text{,}}$ so the tangent line is $y = 1 + 3(x - 1)\mathclose{\text{,}}$ that is,
 
 \[
-y = 3x - 2.
+\fitmath{y = 3x - 2.}
 \]
 
 It meets the curve where $x^3 = 3x - 2\mathclose{\text{,}}$ that is, where $x^3 - 3x + 2 = 0\mathclose{\text{.}}$ Since $x = 1$ is a solution, $x - 1$ is a factor (\hyperref[m02:factor]{Module 2}). To find the other factor, write $-3x + 2$ as $-x - (2x - 2)$ and group the terms:
 
 \[
-\begin{aligned} &x^3 - 3x + 2 \\ &\quad= (x^3 - x) - (2x - 2) \\ &\quad= x(x - 1)(x + 1) - 2(x - 1) \\ &\quad= (x - 1)(x^2 + x - 2) \\ &\quad= (x - 1)^2(x + 2), \end{aligned}
+\fitmath{\begin{aligned} &x^3 - 3x + 2 \\ &\quad= (x^3 - x) - (2x - 2) \\ &\quad= x(x - 1)(x + 1) - 2(x - 1) \\ &\quad= (x - 1)(x^2 + x - 2) \\ &\quad= (x - 1)^2(x + 2), \end{aligned}}
 \]
 
-where the last step factors $x^2 + x - 2 = (x - 1)(x + 2)\mathclose{\text{.}}$ So the line meets the curve again at $x = -2\mathclose{\text{,}}$ at the point $(-2, -8)\mathclose{\text{.}}$ The repeated factor $(x - 1)^2$ is the algebraic mark of a tangent: the line meets the curve “twice” at $x = 1\mathclose{\text{.}}$
+where the last step factors $x^2 + x - 2 = (x - 1)(x + 2)\mathclose{\text{.}}$ So the line meets the curve again at $x = -2\mathclose{\text{,}}$ at the point $(-2,\allowbreak -8)\mathclose{\text{.}}$ The repeated factor $(x - 1)^2$ is the algebraic mark of a tangent: the line meets the curve “twice” at $x = 1\mathclose{\text{.}}$
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
-“A tangent line touches the curve at only one point.” That is true for a circle, not in general: the tangent of Example 4.2 crosses $y = x^3$ again at $(-2, -8)\mathclose{\text{.}}$ And a line that meets a curve only once need not be a tangent: the vertical line $x = 1$ meets $y = x^3$ only at $(1, 1)\mathclose{\text{.}}$ What makes a line the tangent at $P$ is its slope, the limit of the secant slopes.
+“A tangent line touches the curve at only one point.” That is true for a circle, not in general: the tangent of Example 4.2 crosses $y = x^3$ again at $(-2,\allowbreak -8)\mathclose{\text{.}}$ And a line that meets a curve only once need not be a tangent: the vertical line $x = 1$ meets $y = x^3$ only at $(1,\allowbreak 1)\mathclose{\text{.}}$ What makes a line the tangent at $P$ is its slope, the limit of the secant slopes.
 \end{pitfallbox}
 
-Zoom in on the point of tangency and you see why the tangent deserves its name. Figure 4.1 magnifies the graph of $y = x^3$ around $(1, 1)$ tenfold, and then tenfold again. In the first window the curve bends away from its tangent, in the second much less, and in the third the two cannot be told apart. Close to the point, the curve looks straight, and the straight line it looks like is the tangent.
+Zoom in on the point of tangency and you see why the tangent deserves its name. Figure 4.1 magnifies the graph of $y = x^3$ around $(1,\allowbreak 1)$ tenfold, and then tenfold again. In the first window the curve bends away from its tangent, in the second much less, and in the third the two cannot be told apart. Close to the point, the curve looks straight, and the straight line it looks like is the tangent.
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-04-1.pdf}
-\captionof{figure}{Zooming in on $y = x^3$ (blue) at the point $(1, 1)\mathclose{\text{,}}$ with its tangent line $y = 3x - 2$ (dashed). Each box marks the window of the next panel, ten times smaller in both directions. In the last window, 0.03 wide, the curve and the tangent look the same.}\label{m04:fig-04-1}
+\captionof{figure}{Zooming in on $y = x^3$ (blue) at the point $(1,\allowbreak 1)\mathclose{\text{,}}$ with its tangent line $y = 3x - 2$ (dashed). Each box marks the window of the next panel, ten times smaller in both directions. In the last window, 0.03 wide, the curve and the tangent look the same.}\label{m04:fig-04-1}
 \end{figurebox}
 
 \section{The derivative}\label{m04:derivative}
@@ -149,7 +149,7 @@ Velocity and the slope of a tangent are the same limit. So is every other instan
 Let $f$ be defined on an open interval that contains $a\mathclose{\text{.}}$ The \textbf{derivative of $f$ at $a$} is
 
 \[
-f'(a) = \lim_{h\to0}\frac{f(a + h) - f(a)}{h},
+\fitmath{f'(a) = \lim_{h\to0}\frac{f(a + h) - f(a)}{h},}
 \]
 
 provided that this limit exists (as a real number). Then $f$ is \textbf{differentiable at $a$}. The symbol $f'(a)$ reads “f prime of a”.
@@ -158,7 +158,7 @@ provided that this limit exists (as a real number). Then $f$ is \textbf{differen
 Putting $x = a + h$ gives a second form, often more convenient:
 
 \[
-f'(a) = \lim_{x\to a}\frac{f(x) - f(a)}{x - a}.
+\fitmath{f'(a) = \lim_{x\to a}\frac{f(x) - f(a)}{x - a}.}
 \]
 
 The two forms say the same thing. For every $x \ne a\mathclose{\text{,}}$ the quotient in the second form at $x$ equals the quotient in the definition at $h = x - a\mathclose{\text{;}}$ and $\abs{x - a} < \delta$ is the same condition as $\abs{h} < \delta\mathclose{\text{,}}$ so by the ε–δ definition of Module 2 one limit exists exactly when the other does, with the same value.
@@ -169,7 +169,7 @@ With this name, three ideas become one.
 The derivative $f'(a)$ is
 
 \begin{itemize}
-\item the \textbf{slope of the tangent line} to $y = f(x)$ at $(a, f(a))\mathclose{\text{,}}$ which is $y = f(a) + f'(a)(x - a)\mathclose{\text{;}}$
+\item the \textbf{slope of the tangent line} to $y = f(x)$ at $(a,\allowbreak f(a))\mathclose{\text{,}}$ which is $y = f(a) + f'(a)(x - a)\mathclose{\text{;}}$
 \item the \textbf{instantaneous rate of change} of $f$ at $a\mathclose{\text{,}}$ measured in units of $f$ per unit of $x\mathclose{\text{;}}$
 \item the \textbf{velocity} at time $a\mathclose{\text{,}}$ when $f(t)$ is the position of a moving object at time $t\mathclose{\text{.}}$
 \end{itemize}
@@ -181,13 +181,13 @@ Let $f(x) = 2x^2 - 5x + 1\mathclose{\text{.}}$ Find $f'(2)$ and the tangent line
 First, $f(2) = 8 - 10 + 1 = -1\mathclose{\text{.}}$ Next substitute $2 + h\mathclose{\text{,}}$ keeping the brackets, and expand, with $(2 + h)^2 = 4 + 4h + h^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &f(2 + h) \\ &\quad= 2(2 + h)^2 - 5(2 + h) + 1 \\ &\quad= 2(4 + 4h + h^2) - 10 - 5h + 1 \\ &\quad= 8 + 8h + 2h^2 - 10 - 5h + 1 \\ &\quad= -1 + 3h + 2h^2. \end{aligned}
+\fitmath{\begin{aligned} &f(2 + h) \\ &\quad= 2(2 + h)^2 - 5(2 + h) + 1 \\ &\quad= 2(4 + 4h + h^2) - 10 - 5h + 1 \\ &\quad= 8 + 8h + 2h^2 - 10 - 5h + 1 \\ &\quad= -1 + 3h + 2h^2. \end{aligned}}
 \]
 
 So $f(2 + h) - f(2) = 3h + 2h^2\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} f'(2) &= \lim_{h\to0}\frac{3h + 2h^2}{h} \\ &= \lim_{h\to0}\,(3 + 2h) = 3. \end{aligned}
+\fitmath{\begin{aligned} f'(2) &= \lim_{h\to0}\frac{3h + 2h^2}{h} \\ &= \lim_{h\to0}\,(3 + 2h) = 3. \end{aligned}}
 \]
 
 The tangent line is $y = -1 + 3(x - 2)\mathclose{\text{,}}$ that is, $y = 3x - 7\mathclose{\text{.}}$ Check that it passes through the point: at $x = 2$ it gives $6 - 7 = -1 = f(2)\mathclose{\text{.}}$
@@ -203,13 +203,13 @@ Find (a) $f'(2)$ for $f(x) = \dfrac1x\mathclose{\text{,}}$ using the second form
 \textbf{(a)} Combine the fractions over the common denominator $2x\mathclose{\text{:}}$
 
 \[
-\begin{aligned} f(x) - f(2) &= \frac1x - \frac12 = \frac{2 - x}{2x} \\ &= -\frac{x - 2}{2x}. \end{aligned}
+\fitmath{\begin{aligned} f(x) - f(2) &= \frac1x - \frac12 = \frac{2 - x}{2x} \\ &= -\frac{x - 2}{2x}. \end{aligned}}
 \]
 
 Divide by $x - 2$ (allowed, since $x \ne 2$ inside the limit) and let $x \to 2\mathclose{\text{:}}$
 
 \[
-f'(2) = \lim_{x\to2}\left(-\frac{1}{2x}\right) = -\frac14.
+\fitmath{f'(2) = \lim_{x\to2}\left(-\frac{1}{2x}\right) = -\frac14.}
 \]
 
 The tangent line is $y = \tfrac12 - \tfrac14(x - 2)\mathclose{\text{,}}$ that is, $y = 1 - \tfrac{x}{4}\mathclose{\text{.}}$ The slope is negative because $1/x$ decreases; \hyperref[m01:ex-1-9]{Exercise 1.9} found the same number, $-1/a^2$ at $a = 2\mathclose{\text{,}}$ with the first form.
@@ -217,7 +217,7 @@ The tangent line is $y = \tfrac12 - \tfrac14(x - 2)\mathclose{\text{,}}$ that is
 \textbf{(b)} Putting $h = 0$ in the quotient $\dfrac{\sqrt{4 + h} - 2}{h}$ gives $\tfrac00\mathclose{\text{,}}$ and the quotient contains a square root, so rationalise, as in Module 2: multiply the top and the bottom by $\sqrt{4 + h} + 2\mathclose{\text{,}}$ use $(p - q)(p + q) = p^2 - q^2$ on the top, and cancel the factor $h$ (allowed, since $h \ne 0\mathclose{\text{):}}$
 
 \[
-\begin{aligned} \frac{\sqrt{4 + h} - 2}{h} &= \frac{(4 + h) - 4}{h\big(\sqrt{4 + h} + 2\big)} \\ &= \frac{1}{\sqrt{4 + h} + 2}. \end{aligned}
+\fitmath{\begin{aligned} \frac{\sqrt{4 + h} - 2}{h} &= \frac{(4 + h) - 4}{h\big(\sqrt{4 + h} + 2\big)} \\ &= \frac{1}{\sqrt{4 + h} + 2}. \end{aligned}}
 \]
 
 The square root is continuous at 4 (Module 3), so $\sqrt{4 + h} \to 2$ as $h \to 0\mathclose{\text{,}}$ and $g'(4) = \dfrac{1}{2 + 2} = \dfrac14\mathclose{\text{.}}$ The tangent line is $y = 2 + \tfrac14(x - 4)\mathclose{\text{,}}$ that is, $y = 1 + \tfrac{x}{4}\mathclose{\text{.}}$ Near $x = 4$ it is a good stand-in for the curve: at $x = 4.1$ it gives 2.025, while $\sqrt{4.1} \approx 2.0248\mathclose{\text{.}}$ Module 7 turns this observation into a method, linear approximation.
@@ -235,7 +235,7 @@ Module 2 and Example 4.1 found velocities at every time at once: $9.8a$ for the 
 The \textbf{derivative} of $f$ is the function $f'$ given by
 
 \[
-f'(x) = \lim_{h\to0}\frac{f(x + h) - f(x)}{h}
+\fitmath{f'(x) = \lim_{h\to0}\frac{f(x + h) - f(x)}{h}}
 \]
 
 at every $x$ at which $f$ is differentiable, that is, at which this limit exists in the sense of Definition 4.3. Its domain is the set of those $x\mathclose{\text{,}}$ which may be smaller than the domain of $f\mathclose{\text{.}}$ Finding $f'$ is called \textbf{differentiating} $f\mathclose{\text{.}}$
@@ -251,10 +251,10 @@ For $f\mathclose{\text{:}}$ $(x + h)^2 - x^2 = (x^2 + 2xh + h^2) - x^2 = 2xh + h
 For $g\mathclose{\text{,}}$ rationalise as in Example 4.4: for $x > 0$ (and $h \ne 0$ small enough that $x + h > 0\mathclose{\text{),}}$
 
 \[
-\begin{aligned} \frac{\sqrt{x + h} - \sqrt x}{h} &= \frac{(x + h) - x}{h\big(\sqrt{x + h} + \sqrt x\big)} \\ &= \frac{1}{\sqrt{x + h} + \sqrt x}. \end{aligned}
+\fitmath{\begin{aligned} \frac{\sqrt{x + h} - \sqrt x}{h} &= \frac{(x + h) - x}{h\big(\sqrt{x + h} + \sqrt x\big)} \\ &= \frac{1}{\sqrt{x + h} + \sqrt x}. \end{aligned}}
 \]
 
-As $h \to 0\mathclose{\text{,}}$ $\sqrt{x + h} \to \sqrt x\mathclose{\text{,}}$ because the square root is continuous, so $g'(x) = \dfrac{1}{\sqrt x + \sqrt x} = \dfrac{1}{2\sqrt x}$ for $x > 0\mathclose{\text{.}}$ (At $x = 4$ this gives $\tfrac14\mathclose{\text{,}}$ as before.) At $x = 0$ the definition does not apply, because $\sqrt x$ is not defined to the left of 0; and even from the right, the quotient $\dfrac{\sqrt h - 0}{h} = \dfrac{1}{\sqrt h}$ grows without bound as $h \to 0^+\mathclose{\text{.}}$ So $g$ has domain $[0, \infty)\mathclose{\text{,}}$ but $g'$ has domain $(0, \infty)\mathclose{\text{:}}$ the graph of $\sqrt x$ starts out vertically at the origin.
+As $h \to 0\mathclose{\text{,}}$ $\sqrt{x + h} \to \sqrt x\mathclose{\text{,}}$ because the square root is continuous, so $g'(x) = \dfrac{1}{\sqrt x + \sqrt x} = \dfrac{1}{2\sqrt x}$ for $x > 0\mathclose{\text{.}}$ (At $x = 4$ this gives $\tfrac14\mathclose{\text{,}}$ as before.) At $x = 0$ the definition does not apply, because $\sqrt x$ is not defined to the left of 0; and even from the right, the quotient $\dfrac{\sqrt h - 0}{h} = \dfrac{1}{\sqrt h}$ grows without bound as $h \to 0^+\mathclose{\text{.}}$ So $g$ has domain $[0,\allowbreak \infty)\mathclose{\text{,}}$ but $g'$ has domain $(0,\allowbreak \infty)\mathclose{\text{:}}$ the graph of $\sqrt x$ starts out vertically at the origin.
 \end{examplebox}
 
 \subsection*[\texorpdfstring{Reading the graph of $f'$}{Reading the graph of f′f'f′}]{Reading the graph of $f'$}\label{m04:graph-of-derivative}
@@ -264,7 +264,7 @@ The height of the graph of $f'$ at $x$ is the slope of the graph of $f$ at $x\ma
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-04-2.pdf}
-\captionof{figure}{Top: $f(x) = x^3 - 3x$ with its tangent lines at $x = -2, -1, 0, 1, 2\mathclose{\text{.}}$ Bottom: its derivative $f'(x) = 3x^2 - 3\mathclose{\text{;}}$ the dots are the slopes of those five tangents (9, 0, $-3\mathclose{\text{,}}$ 0, 9). Where the tangent is horizontal, at $x = \pm1$ (dashed), $f'$ is zero; where $f$ rises, $f'$ is positive; where $f$ falls, $f'$ is negative.}\label{m04:fig-04-2}
+\captionof{figure}{Top: $f(x) = x^3 - 3x$ with its tangent lines at $x = -2,\allowbreak -1,\allowbreak 0,\allowbreak 1,\allowbreak 2\mathclose{\text{.}}$ Bottom: its derivative $f'(x) = 3x^2 - 3\mathclose{\text{;}}$ the dots are the slopes of those five tangents (9, 0, $-3\mathclose{\text{,}}$ 0, 9). Where the tangent is horizontal, at $x = \pm1$ (dashed), $f'$ is zero; where $f$ rises, $f'$ is positive; where $f$ falls, $f'$ is negative.}\label{m04:fig-04-2}
 \end{figurebox}
 
 \begin{examplebox}{Example 4.6\enspace\textperiodcentered\enspace Reading Figure 4.2}
@@ -273,19 +273,19 @@ For $f(x) = x^3 - 3x\mathclose{\text{,}}$ find $f'(x)$ from the definition, and 
 Expand $(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3$ (multiply $x^2 + 2xh + h^2$ by $x + h$ and collect terms). Then
 
 \[
-\begin{aligned} &f(x + h) - f(x) \\ &\quad= \big[(x + h)^3 - x^3\big] - 3\big[(x + h) - x\big] \\ &\quad= 3x^2h + 3xh^2 + h^3 - 3h, \end{aligned}
+\fitmath{\begin{aligned} &f(x + h) - f(x) \\ &\quad= \big[(x + h)^3 - x^3\big] - 3\big[(x + h) - x\big] \\ &\quad= 3x^2h + 3xh^2 + h^3 - 3h, \end{aligned}}
 \]
 
 so the difference quotient is $3x^2 + 3xh + h^2 - 3$ for $h \ne 0\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} f'(x) &= \lim_{h\to0}\big(3x^2 + 3xh + h^2 - 3\big) \\ &= 3x^2 - 3. \end{aligned}
+\fitmath{\begin{aligned} f'(x) &= \lim_{h\to0}\big(3x^2 + 3xh + h^2 - 3\big) \\ &= 3x^2 - 3. \end{aligned}}
 \]
 
 Now compare with the top graph.
 
 \begin{itemize}
-\item The graph of $f$ has horizontal tangents at its peak $(-1, 2)$ and at its trough $(1, -2)\mathclose{\text{.}}$ Indeed $f'(x) = 3x^2 - 3 = 0$ exactly when $x = \pm1\mathclose{\text{.}}$
+\item The graph of $f$ has horizontal tangents at its peak $(-1,\allowbreak 2)$ and at its trough $(1,\allowbreak -2)\mathclose{\text{.}}$ Indeed $f'(x) = 3x^2 - 3 = 0$ exactly when $x = \pm1\mathclose{\text{.}}$
 \item To the left of $-1$ and to the right of 1 the graph rises, and there $f'(x) = 3(x^2 - 1) > 0\mathclose{\text{,}}$ since $x^2 > 1\mathclose{\text{.}}$
 \item Between $-1$ and 1 the graph falls, and $f'(x) < 0\mathclose{\text{.}}$ It falls most steeply at $x = 0\mathclose{\text{,}}$ where $f'(0) = -3$ is the smallest value of $f'\mathclose{\text{.}}$
 \item A half turn about the origin leaves the graph of $f$ unchanged ($f$ is odd), so it takes the point at $x$ to the point at $-x\mathclose{\text{,}}$ and the tangent there to the tangent at $-x\mathclose{\text{.}}$ A half turn turns every line into a parallel one, so these two tangents have the same slope: $f'$ is even, $f'(-x) = f'(x)\mathclose{\text{.}}$
@@ -316,7 +316,7 @@ The graph of $f'$ records slopes, not heights. At the peak of $f\mathclose{\text
 Several notations for the derivative are in use, and you will meet them all. If $y = f(x)\mathclose{\text{,}}$ each of these means the derivative:
 
 \[
-f'(x) = y' = \frac{dy}{dx} = \frac{df}{dx} = \frac{d}{dx}f(x) = Df(x).
+\fitmath{f'(x) = y' = \frac{dy}{dx} = \frac{df}{dx} = \frac{d}{dx}f(x) = Df(x).}
 \]
 
 \begin{center}
@@ -337,7 +337,7 @@ $Df(x)$ & “D f of x” \\
 The prime is compact and names the function. Leibniz’s notation $\dfrac{dy}{dx}$ shows which variable changes, and recalls the quotient $\dfrac{\Delta y}{\Delta x}$ whose limit it is. The symbol $\dfrac{d}{dx}$ is an instruction, “differentiate with respect to $x$”: $\dfrac{d}{dx}\big(x^2\big) = 2x\mathclose{\text{.}}$ For the value at a point, write $f'(a)$ or, in Leibniz’s notation,
 
 \[
-\left.\frac{dy}{dx}\right|_{x=a},
+\fitmath{\left.\frac{dy}{dx}\right|_{x=a},}
 \]
 
 read “dee y by dee x at x equals a”. For the falling ball, $\dfrac{ds}{dt} = 9.8t$ and $\left.\dfrac{ds}{dt}\right|_{t=2} = 19.6$ m/s. Physicists also write a dot for a derivative with respect to time: $\dot s\mathclose{\text{,}}$ read “s dot”, means $\dfrac{ds}{dt}\mathclose{\text{.}}$
@@ -385,16 +385,16 @@ The three columns behave in three different ways. For $\abs{x}$ the quotients ar
 The \textbf{right-hand derivative} and the \textbf{left-hand derivative} of $f$ at $a$ are
 
 \[
-\begin{aligned} f'_+(a) &= \lim_{h\to0^+}\frac{f(a + h) - f(a)}{h}, \\ f'_-(a) &= \lim_{h\to0^-}\frac{f(a + h) - f(a)}{h}, \end{aligned}
+\fitmath{\begin{aligned} f'_+(a) &= \lim_{h\to0^+}\frac{f(a + h) - f(a)}{h}, \\ f'_-(a) &= \lim_{h\to0^-}\frac{f(a + h) - f(a)}{h}, \end{aligned}}
 \]
 
-when these limits exist (as real numbers). A function is \textbf{differentiable on an open interval} if it is differentiable at every point of the interval, and \textbf{differentiable on a closed interval} $[a, b]$ if it is differentiable on $(a, b)$ and has a right-hand derivative at $a$ and a left-hand derivative at $b\mathclose{\text{.}}$
+when these limits exist (as real numbers). A function is \textbf{differentiable on an open interval} if it is differentiable at every point of the interval, and \textbf{differentiable on a closed interval} $[a,\allowbreak b]$ if it is differentiable on $(a,\allowbreak b)$ and has a right-hand derivative at $a$ and a left-hand derivative at $b\mathclose{\text{.}}$
 \end{definitionbox}
 
 The symbols read “f prime plus of a” and “f prime minus of a”. A two-sided limit exists exactly when both one-sided limits exist and are equal (Module 2), so $f'(a)$ exists exactly when both one-sided derivatives exist and are equal, and then all three are the same number. Now the four functions, one by one.
 
 \begin{itemize}
-\item \textbf{Corner.} For $\abs{x}\mathclose{\text{,}}$ the quotient $\abs{h}/h$ is 1 for every $h > 0$ and $-1$ for every $h < 0\mathclose{\text{.}}$ So $f'_+(0) = 1$ and $f'_-(0) = -1\mathclose{\text{:}}$ both one-sided derivatives exist, but they differ, so $f'(0)$ does not. The graph has a \textbf{corner}, and no single line is its tangent there. Away from 0, $\abs{x}$ is differentiable, with derivative $-1$ for $x < 0$ and 1 for $x > 0\mathclose{\text{.}}$ The ReLU of neural networks, $\max(0, x)$ (\hyperref[m01:piecewise]{Section 1.3}), has a corner at 0 too, with one-sided derivatives 0 and 1; software that trains networks must still return some number there, and usually returns 0.
+\item \textbf{Corner.} For $\abs{x}\mathclose{\text{,}}$ the quotient $\abs{h}/h$ is 1 for every $h > 0$ and $-1$ for every $h < 0\mathclose{\text{.}}$ So $f'_+(0) = 1$ and $f'_-(0) = -1\mathclose{\text{:}}$ both one-sided derivatives exist, but they differ, so $f'(0)$ does not. The graph has a \textbf{corner}, and no single line is its tangent there. Away from 0, $\abs{x}$ is differentiable, with derivative $-1$ for $x < 0$ and 1 for $x > 0\mathclose{\text{.}}$ The ReLU of neural networks, $\max(0,\allowbreak x)$ (\hyperref[m01:piecewise]{Section 1.3}), has a corner at 0 too, with one-sided derivatives 0 and 1; software that trains networks must still return some number there, and usually returns 0.
 \item \textbf{Cusp.} For $x^{2/3}\mathclose{\text{,}}$ the quotient is $h^{2/3}/h = h^{-1/3} = 1/\sqrt[3]{h}\mathclose{\text{,}}$ which tends to $\infty$ as $h \to 0^+$ and to $-\infty$ as $h \to 0^-\mathclose{\text{.}}$ The graph plunges into the origin and leaves it as steeply: a \textbf{cusp}, where the quotients of a continuous function tend to $\infty$ on one side and $-\infty$ on the other.
 \item \textbf{Vertical tangent.} For $x^{1/3}\mathclose{\text{,}}$ the quotient is $h^{-2/3} = 1\big/\big(\sqrt[3]{h}\big)^2\mathclose{\text{,}}$ which tends to $\infty$ from both sides, so the secants become vertical. When $f$ is continuous at $a$ and its difference quotients tend to $\infty$ from both sides (or to $-\infty$ from both sides), the graph has a \textbf{vertical tangent} at $a\mathclose{\text{,}}$ the line $x = a\mathclose{\text{.}}$ Zoomed in, the graph looks like this line, as in Figure 4.1; but a vertical line has no slope, so $f'(0)$ still does not exist.
 \item \textbf{Jump.} For $H\mathclose{\text{,}}$ with $H(0) = 1\mathclose{\text{,}}$ the quotient for $h < 0$ is $\dfrac{H(h) - H(0)}{h} = \dfrac{0 - 1}{h} = -\dfrac1h\mathclose{\text{,}}$ which grows without bound as $h \to 0^-\mathclose{\text{.}}$ The next theorem shows that this is no accident: a function is never differentiable where it is not continuous.
@@ -410,13 +410,13 @@ If $f$ is differentiable at $a\mathclose{\text{,}}$ then $f$ is continuous at $a
 For $x \ne a$ in the open interval where $f$ is defined, write
 
 \[
-f(x) - f(a) = \frac{f(x) - f(a)}{x - a}\cdot(x - a).
+\fitmath{f(x) - f(a) = \frac{f(x) - f(a)}{x - a}\cdot(x - a).}
 \]
 
 As $x \to a\mathclose{\text{,}}$ the first factor tends to $f'(a)\mathclose{\text{,}}$ by the second form of the definition, and the second factor tends to 0. By the product law for limits (Module 2),
 
 \[
-\lim_{x\to a}\big(f(x) - f(a)\big) = f'(a)\cdot0 = 0,
+\fitmath{\lim_{x\to a}\big(f(x) - f(a)\big) = f'(a)\cdot0 = 0,}
 \]
 
 so $\lim_{x\to a}f(x) = f(a)\mathclose{\text{,}}$ which is what continuity at $a$ means (Module 3).
@@ -441,16 +441,16 @@ So differentiability is the stronger property. Continuity at $a$ says that the g
 Figure 4.1 suggests what differentiability means geometrically: near $a\mathclose{\text{,}}$ the graph is almost a straight line. Here is the precise statement. For a slope $m\mathclose{\text{,}}$ let
 
 \[
-E(h) = f(a + h) - \big(f(a) + mh\big)
+\fitmath{E(h) = f(a + h) - \big(f(a) + mh\big)}
 \]
 
 be the error of the line $y = f(a) + m(x - a)$ at $x = a + h\mathclose{\text{.}}$ Then \textbf{$f$ is differentiable at $a$ with $f'(a) = m$ exactly when $E(h)/h \to 0$ as $h \to 0\mathclose{\text{.}}$} Indeed,
 
 \[
-\frac{E(h)}{h} = \frac{f(a + h) - f(a)}{h} - m,
+\fitmath{\frac{E(h)}{h} = \frac{f(a + h) - f(a)}{h} - m,}
 \]
 
-which tends to 0 exactly when the difference quotient tends to $m\mathclose{\text{.}}$ For any other slope $m_1 \ne f'(a)\mathclose{\text{,}}$ the same computation gives $E_1(h)/h \to f'(a) - m_1 \ne 0\mathclose{\text{.}}$ So the tangent is the one line through $(a, f(a))$ whose error shrinks faster than $h$ itself. For $f(x) = x^3$ at $a = 1\mathclose{\text{,}}$ $E(h) = (1 + h)^3 - (1 + 3h) = 3h^2 + h^3\mathclose{\text{,}}$ so $E(h)/h = 3h + h^2 \to 0\mathclose{\text{;}}$ in the last window of Figure 4.1, where $\abs{h} \le 0.015\mathclose{\text{,}}$ the error is at most about 0.0007, too small to see. Module 7 builds linear approximation on this, and Module 17 uses the same idea to define differentiability for functions of several variables.
+which tends to 0 exactly when the difference quotient tends to $m\mathclose{\text{.}}$ For any other slope $m_1 \ne f'(a)\mathclose{\text{,}}$ the same computation gives $E_1(h)/h \to f'(a) - m_1 \ne 0\mathclose{\text{.}}$ So the tangent is the one line through $(a,\allowbreak f(a))$ whose error shrinks faster than $h$ itself. For $f(x) = x^3$ at $a = 1\mathclose{\text{,}}$ $E(h) = (1 + h)^3 - (1 + 3h) = 3h^2 + h^3\mathclose{\text{,}}$ so $E(h)/h = 3h + h^2 \to 0\mathclose{\text{;}}$ in the last window of Figure 4.1, where $\abs{h} \le 0.015\mathclose{\text{,}}$ the error is at most about 0.0007, too small to see. Module 7 builds linear approximation on this, and Module 17 uses the same idea to define differentiability for functions of several variables.
 \end{deeperbox}
 
 \section{The first rules}\label{m04:rules}
@@ -462,7 +462,7 @@ Computing every derivative from the definition is slow. A handful of rules, each
 Look at what the definition has given so far: $\big(x^2\big)' = 2x$ (Example 4.5), and the computation in Example 4.6 shows $\big(x^3\big)' = 3x^2\mathclose{\text{.}}$ The pattern: the exponent comes down in front, and the new exponent is one less. Example 4.6 also shows why. In
 
 \[
-(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3,
+\fitmath{(x + h)^3 = x^3 + 3x^2h + 3xh^2 + h^3,}
 \]
 
 the $x^3$ cancels against $-x^3\mathclose{\text{,}}$ the term $3x^2h$ becomes $3x^2$ after dividing by $h\mathclose{\text{,}}$ and every other term contains $h^2\mathclose{\text{,}}$ so it still contains $h$ after dividing and vanishes in the limit. That is the idea of the proof, and the proof below carries it out for every power.
@@ -471,7 +471,7 @@ the $x^3$ cancels against $-x^3\mathclose{\text{,}}$ the term $3x^2h$ becomes $3
 For every constant $c\mathclose{\text{,}}$ every positive integer $n$ and every real $x\mathclose{\text{,}}$
 
 \[
-\frac{d}{dx}(c) = 0 \quad\text{and}\quad \frac{d}{dx}\big(x^n\big) = nx^{n-1}.
+\fitmath{\frac{d}{dx}(c) = 0 \quad\text{and}\quad \frac{d}{dx}\big(x^n\big) = nx^{n-1}.}
 \]
 
 In particular, $\dfrac{d}{dx}(x) = 1$ (here $x^0$ means 1, also at $x = 0\mathclose{\text{).}}$
@@ -483,23 +483,23 @@ In particular, $\dfrac{d}{dx}(x) = 1$ (here $x^0$ means 1, also at $x = 0\mathcl
 \textbf{Power.} Write $(x + h)^n = (x + h)(x + h)\cdots(x + h)\mathclose{\text{,}}$ with $n$ factors. Multiplying out, each term of the result picks either $x$ or $h$ from each of the $n$ factors and multiplies the picks together. Picking $x$ every time gives $x^n\mathclose{\text{.}}$ Picking $h$ from exactly one factor and $x$ from the other $n - 1$ gives $x^{n-1}h\mathclose{\text{,}}$ and there are $n$ ways to choose that one factor, so these terms add up to $nx^{n-1}h\mathclose{\text{.}}$ Every other term picks $h$ at least twice, so it contains $h^2\mathclose{\text{.}}$ Collecting those terms,
 
 \[
-(x + h)^n = x^n + nx^{n-1}h + h^2\,Q(x, h),
+\fitmath{(x + h)^n = x^n + nx^{n-1}h + h^2\,Q(x, h),}
 \]
 
-where $Q(x, h)$ is a polynomial in $x$ and $h$ (and $Q = 0$ when $n = 1\mathclose{\text{).}}$ So, for $h \ne 0\mathclose{\text{,}}$
+where $Q(x,\allowbreak h)$ is a polynomial in $x$ and $h$ (and $Q = 0$ when $n = 1\mathclose{\text{).}}$ So, for $h \ne 0\mathclose{\text{,}}$
 
 \[
-\frac{(x + h)^n - x^n}{h} = nx^{n-1} + h\,Q(x, h).
+\fitmath{\frac{(x + h)^n - x^n}{h} = nx^{n-1} + h\,Q(x, h).}
 \]
 
-As $h \to 0\mathclose{\text{,}}$ $Q(x, h)$ tends to $Q(x, 0)$ by direct substitution, since it is a polynomial in $h\mathclose{\text{;}}$ so $h\,Q(x, h)$ tends to $0 \cdot Q(x, 0) = 0\mathclose{\text{,}}$ and the quotient tends to $nx^{n-1}\mathclose{\text{.}}$
+As $h \to 0\mathclose{\text{,}}$ $Q(x,\allowbreak h)$ tends to $Q(x,\allowbreak 0)$ by direct substitution, since it is a polynomial in $h\mathclose{\text{;}}$ so $h\,Q(x,\allowbreak h)$ tends to $0 \cdot Q(x,\allowbreak 0) = 0\mathclose{\text{,}}$ and the quotient tends to $nx^{n-1}\mathclose{\text{.}}$
 \end{proof}
 
 \begin{notebox}{Good to know}
 Counting the picks exactly gives the \textbf{binomial theorem}. The term $x^{n-k}h^k$ appears once for each way of choosing which $k$ of the $n$ factors supply an $h\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} (x + h)^n &= x^n + \binom{n}{1}x^{n-1}h \\ &\quad + \binom{n}{2}x^{n-2}h^2 + \dots + h^n, \end{aligned}
+\fitmath{\begin{aligned} (x + h)^n &= x^n + \binom{n}{1}x^{n-1}h \\ &\quad + \binom{n}{2}x^{n-2}h^2 + \dots + h^n, \end{aligned}}
 \]
 
 where $\binom{n}{k} = \dfrac{n!}{k!\,(n - k)!}\mathclose{\text{,}}$ read “n choose k”, counts the ways to choose $k$ things from $n$ (with $0! = 1\mathclose{\text{).}}$ For example, $(x + h)^4 = x^4 + 4x^3h + 6x^2h^2 + 4xh^3 + h^4\mathclose{\text{.}}$ The proof above needs only the first two terms.
@@ -513,7 +513,7 @@ The formula $nx^{n-1}$ seems to work beyond positive integers too: Example 4.4 f
 Let $f$ and $g$ be differentiable at $x\mathclose{\text{,}}$ and let $c$ be a constant. Then $cf\mathclose{\text{,}}$ $f + g$ and $f - g$ are differentiable at $x\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} (cf)'(x) &= c\,f'(x), \\ (f + g)'(x) &= f'(x) + g'(x), \\ (f - g)'(x) &= f'(x) - g'(x). \end{aligned}
+\fitmath{\begin{aligned} (cf)'(x) &= c\,f'(x), \\ (f + g)'(x) &= f'(x) + g'(x), \\ (f - g)'(x) &= f'(x) - g'(x). \end{aligned}}
 \]
 \end{theorembox}
 
@@ -521,13 +521,13 @@ Let $f$ and $g$ be differentiable at $x\mathclose{\text{,}}$ and let $c$ be a co
 Each rule follows from a limit law of Module 2. For the constant multiple, the difference quotient of $cf$ is
 
 \[
-\begin{aligned} &\frac{cf(x + h) - cf(x)}{h} \\ &\quad= c\cdot\frac{f(x + h) - f(x)}{h}, \end{aligned}
+\fitmath{\begin{aligned} &\frac{cf(x + h) - cf(x)}{h} \\ &\quad= c\cdot\frac{f(x + h) - f(x)}{h}, \end{aligned}}
 \]
 
 which tends to $c\,f'(x)$ by the constant multiple law. For the sum, write $\Delta f = f(x + h) - f(x)$ and $\Delta g = g(x + h) - g(x)$ for the changes in $f$ and $g\mathclose{\text{,}}$ with the $\Delta$ of Module 1. Regrouping the terms, the change in $f + g$ is
 
 \[
-\begin{aligned} &\big(f(x + h) + g(x + h)\big) \\ &\quad - \big(f(x) + g(x)\big) = \Delta f + \Delta g, \end{aligned}
+\fitmath{\begin{aligned} &\big(f(x + h) + g(x + h)\big) \\ &\quad - \big(f(x) + g(x)\big) = \Delta f + \Delta g, \end{aligned}}
 \]
 
 so the difference quotient of $f + g$ is $\dfrac{\Delta f + \Delta g}{h} = \dfrac{\Delta f}{h} + \dfrac{\Delta g}{h}\mathclose{\text{,}}$ which tends to $f'(x) + g'(x)$ by the sum law. Finally, $f - g = f + (-1)g\mathclose{\text{,}}$ so the first two rules give $(f - g)' = f' + (-1)g' = f' - g'\mathclose{\text{.}}$
@@ -542,7 +542,7 @@ Applied repeatedly, the sum rule covers sums of any number of terms. In words: t
 With these rules, a polynomial is differentiated term by term:
 
 \[
-\begin{aligned} &\frac{d}{dx}\big(a_nx^n + \dots + a_1x + a_0\big) \\ &\quad= na_nx^{n-1} + \dots + 2a_2x + a_1. \end{aligned}
+\fitmath{\begin{aligned} &\frac{d}{dx}\big(a_nx^n + \dots + a_1x + a_0\big) \\ &\quad= na_nx^{n-1} + \dots + 2a_2x + a_1. \end{aligned}}
 \]
 
 The constant term $a_0$ disappears. So every polynomial is differentiable on $\R\mathclose{\text{,}}$ and its derivative is again a polynomial, of degree one less when the degree is at least 1.
@@ -553,7 +553,7 @@ Differentiate $p(x) = 4x^5 - 3x^3 + 7x - 2\mathclose{\text{,}}$ and find the tan
 By the sum and difference rules, differentiate term by term; by the constant multiple rule, keep each coefficient; then use the power rule and the constant rule:
 
 \[
-\begin{aligned} p'(x) &= 4\frac{d}{dx}\big(x^5\big) - 3\frac{d}{dx}\big(x^3\big) \\ &\quad + 7\frac{d}{dx}(x) - \frac{d}{dx}(2) \\ &= 4 \cdot 5x^4 - 3 \cdot 3x^2 + 7 \cdot 1 - 0 \\ &= 20x^4 - 9x^2 + 7. \end{aligned}
+\fitmath{\begin{aligned} p'(x) &= 4\frac{d}{dx}\big(x^5\big) - 3\frac{d}{dx}\big(x^3\big) \\ &\quad + 7\frac{d}{dx}(x) - \frac{d}{dx}(2) \\ &= 4 \cdot 5x^4 - 3 \cdot 3x^2 + 7 \cdot 1 - 0 \\ &= 20x^4 - 9x^2 + 7. \end{aligned}}
 \]
 
 At $x = 1\mathclose{\text{:}}$ $p(1) = 4 - 3 + 7 - 2 = 6$ and $p'(1) = 20 - 9 + 7 = 18\mathclose{\text{,}}$ so the tangent line is $y = 6 + 18(x - 1)\mathclose{\text{,}}$ that is, $y = 18x - 12\mathclose{\text{.}}$
@@ -565,10 +565,10 @@ Find the points where the graph of $g(x) = 2x^3 - 9x^2 + 12x - 4$ has a horizont
 A horizontal tangent has slope 0, so solve $g'(x) = 0\mathclose{\text{.}}$ By the rules,
 
 \[
-\begin{aligned} g'(x) &= 6x^2 - 18x + 12 \\ &= 6(x^2 - 3x + 2) \\ &= 6(x - 1)(x - 2), \end{aligned}
+\fitmath{\begin{aligned} g'(x) &= 6x^2 - 18x + 12 \\ &= 6(x^2 - 3x + 2) \\ &= 6(x - 1)(x - 2), \end{aligned}}
 \]
 
-which is 0 exactly at $x = 1$ and $x = 2\mathclose{\text{.}}$ Since $g(1) = 2 - 9 + 12 - 4 = 1$ and $g(2) = 16 - 36 + 24 - 4 = 0\mathclose{\text{,}}$ the graph has horizontal tangents at $(1, 1)$ and $(2, 0)\mathclose{\text{.}}$ For $1 < x < 2$ one factor is positive and the other negative, so $g'(x) < 0\mathclose{\text{:}}$ the tangents there slope downwards. Module 8 proves that the graph then falls from $(1, 1)$ to $(2, 0)\mathclose{\text{,}}$ and turns this reasoning into a method for finding maxima and minima.
+which is 0 exactly at $x = 1$ and $x = 2\mathclose{\text{.}}$ Since $g(1) = 2 - 9 + 12 - 4 = 1$ and $g(2) = 16 - 36 + 24 - 4 = 0\mathclose{\text{,}}$ the graph has horizontal tangents at $(1,\allowbreak 1)$ and $(2,\allowbreak 0)\mathclose{\text{.}}$ For $1 < x < 2$ one factor is positive and the other negative, so $g'(x) < 0\mathclose{\text{:}}$ the tangents there slope downwards. Module 8 proves that the graph then falls from $(1,\allowbreak 1)$ to $(2,\allowbreak 0)\mathclose{\text{,}}$ and turns this reasoning into a method for finding maxima and minima.
 \end{examplebox}
 
 \begin{pitfallbox}{Watch out}
@@ -576,7 +576,7 @@ Three tempting rules that are false. \textbf{(1)} The derivative of a product is
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Derivatives with SymPy}
-SymPy differentiates with \code{sp.diff}, which knows the rules of this section and many more. Here is Example 4.7, the derivative at a point, and the definition itself as a limit:
+SymPy differentiates with \code{sp.\allowbreak{}diff}, which knows the rules of this section and many more. Here is Example 4.7, the derivative at a point, and the definition itself as a limit:
 
 \codetitle{Python}
 \begin{codepython}
@@ -597,7 +597,7 @@ print(sp.limit(q, h, 0, '+-'))     # its two-sided limit: the definition
 20*x**4 - 9*x**2 + 7
 \end{codeoutput}
 
-The fourth argument of \code{sp.limit}, \code{'+-'}, asks for the two-sided limit; without it, SymPy approaches from the right only. The answers can look different from yours, because SymPy may factor or reorder:
+The fourth argument of \code{sp.\allowbreak{}limit}, \code{'+-'}, asks for the two-sided limit; without it, SymPy approaches from the right only. The answers can look different from yours, because SymPy may factor or reorder:
 
 \codetitle{Python}
 \begin{codepython}
@@ -638,7 +638,7 @@ The derivative $f'$ is a function, so it can be differentiated in its turn.
 The \textbf{second derivative} of $f$ is the derivative of $f'\mathclose{\text{:}}$ $f'' = (f')'\mathclose{\text{.}}$ The \textbf{third derivative} is $f''' = (f'')'\mathclose{\text{,}}$ and in general the \textbf{\mbox{$n$th} derivative} $f^{(n)}$ is the derivative of $f^{(n-1)}\mathclose{\text{,}}$ wherever these derivatives exist. In Leibniz’s notation, for $y = f(x)\mathclose{\text{,}}$
 
 \[
-\begin{aligned} f''(x) &= \frac{d^2y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right), \\ f^{(n)}(x) &= \frac{d^ny}{dx^n}. \end{aligned}
+\fitmath{\begin{aligned} f''(x) &= \frac{d^2y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right), \\ f^{(n)}(x) &= \frac{d^ny}{dx^n}. \end{aligned}}
 \]
 \end{definitionbox}
 
@@ -650,7 +650,7 @@ Find every derivative of $p(x) = x^4 - 2x^3 + 5x\mathclose{\text{.}}$
 Apply the rules again and again:
 
 \[
-\begin{aligned} p'(x) &= 4x^3 - 6x^2 + 5, \\ p''(x) &= 12x^2 - 12x, \\ p'''(x) &= 24x - 12, \\ p^{(4)}(x) &= 24, \\ p^{(5)}(x) &= 0, \end{aligned}
+\fitmath{\begin{aligned} p'(x) &= 4x^3 - 6x^2 + 5, \\ p''(x) &= 12x^2 - 12x, \\ p'''(x) &= 24x - 12, \\ p^{(4)}(x) &= 24, \\ p^{(5)}(x) &= 0, \end{aligned}}
 \]
 
 and every later derivative is 0 as well. Each differentiation lowers the degree by 1, so a polynomial of degree $n$ has a constant \mbox{$n$th} derivative, and all its derivatives after the \mbox{$n$th} are 0. For $x^n$ itself the \mbox{$n$th} derivative is $n(n - 1)\cdots2 \cdot 1 = n!\mathclose{\text{;}}$ here $p^{(4)} = 24 = 4!\mathclose{\text{,}}$ because the leading coefficient of $p$ is 1.
@@ -684,7 +684,7 @@ Suppose a particle moves along a line so that its position after $t$ seconds is 
 Differentiate three times:
 
 \[
-\begin{aligned} v(t) &= 3t^2 - 12t + 9 = 3(t - 1)(t - 3), \\ a(t) &= 6t - 12 = 6(t - 2), \\ j(t) &= 6. \end{aligned}
+\fitmath{\begin{aligned} v(t) &= 3t^2 - 12t + 9 = 3(t - 1)(t - 3), \\ a(t) &= 6t - 12 = 6(t - 2), \\ j(t) &= 6. \end{aligned}}
 \]
 
 The particle is at rest when $v(t) = 0\mathclose{\text{:}}$ at $t = 1\mathclose{\text{,}}$ at the position $s(1) = 4$ m, and at $t = 3\mathclose{\text{,}}$ back at $s(3) = 0\mathclose{\text{.}}$ For $1 < t < 3$ the factors $t - 1$ and $t - 3$ have opposite signs, so $v < 0$ and the particle moves backwards; before $t = 1$ and after $t = 3\mathclose{\text{,}}$ $v > 0$ and it moves forwards. In the first 4 seconds it goes forwards from 0 to 4 m, back to 0, and forwards again to $s(4) = 4$ m: it covers $4 + 4 + 4 = 12$ m of ground, although it ends only 4 m from where it started.
@@ -729,7 +729,7 @@ Sometimes there is no formula to differentiate. A function may be known only as 
 For a step $h > 0\mathclose{\text{,}}$ the \textbf{forward difference} and the \textbf{central difference} of $f$ at $a$ are
 
 \[
-\begin{aligned} &\text{forward:} && \frac{f(a + h) - f(a)}{h}, \\ &\text{central:} && \frac{f(a + h) - f(a - h)}{2h}. \end{aligned}
+\fitmath{\begin{aligned} &\text{forward:} && \frac{f(a + h) - f(a)}{h}, \\ &\text{central:} && \frac{f(a + h) - f(a - h)}{2h}. \end{aligned}}
 \]
 
 The \textbf{error} of such an estimate is $f'(a)$ minus the estimate: the exact value minus the approximation, as for every approximation in this series. It is positive when the estimate is too small, and negative when it is too large.
@@ -743,7 +743,7 @@ For $f(x) = x^3\mathclose{\text{,}}$ find the forward and central differences at
 By the expansion in Example 4.6, $(a + h)^3 = a^3 + 3a^2h + 3ah^2 + h^3\mathclose{\text{,}}$ and with $-h$ in place of $h\mathclose{\text{,}}$ $(a - h)^3 = a^3 - 3a^2h + 3ah^2 - h^3\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} \frac{(a + h)^3 - a^3}{h} &= 3a^2 + 3ah + h^2, \\ \frac{(a + h)^3 - (a - h)^3}{2h} &= \frac{6a^2h + 2h^3}{2h} \\ &= 3a^2 + h^2. \end{aligned}
+\fitmath{\begin{aligned} \frac{(a + h)^3 - a^3}{h} &= 3a^2 + 3ah + h^2, \\ \frac{(a + h)^3 - (a - h)^3}{2h} &= \frac{6a^2h + 2h^3}{2h} \\ &= 3a^2 + h^2. \end{aligned}}
 \]
 
 Since $f'(a) = 3a^2\mathclose{\text{,}}$ the errors, $f'(a)$ minus the estimates, are exactly $-3ah - h^2$ and $-h^2\mathclose{\text{.}}$ At $a = 1$ with $h = 0.1$ the forward difference is 3.31 and the central difference 3.01; with $h = 0.01$ they are 3.0301 and 3.0001. Both estimates are too large, so both errors are negative. A tenfold cut in $h$ cuts the forward error about tenfold in size, but the central error a hundredfold. In the central difference the terms $3ah^2\mathclose{\text{,}}$ which do not change sign with $h\mathclose{\text{,}}$ cancel: that is why centring pays.
@@ -771,7 +771,7 @@ Each row divides $h$ by 10; the forward error shrinks by a factor of 10 and the 
 Central differences are also the natural choice for data measured at equally spaced times: the estimate at each inner time uses the measurements on both sides of it. And \hyperref[m01:ex-1-11]{Exercise 1.11} showed that for a quadratic, such as the falling ball’s $s(t) = 4.9t^2\mathclose{\text{,}}$ the central difference is exact for every $h\mathclose{\text{.}}$
 
 \begin{computebox}{Compute it: Velocities from measurements}
-Suppose you know the falling ball only from its table of positions in Section 1.3, measured every 0.5 s. Central differences estimate the velocity at the inner times; NumPy’s \code{np.gradient} computes the same central differences, with a forward and a backward difference at the two ends:
+Suppose you know the falling ball only from its table of positions in Section 1.3, measured every 0.5 s. Central differences estimate the velocity at the inner times; NumPy’s \code{np.\allowbreak{}gradient} computes the same central differences, with a forward and a backward difference at the two ends:
 
 \codetitle{Python}
 \begin{codepython}
@@ -818,7 +818,7 @@ For $x^3\mathclose{\text{,}}$ with $f''(a) = 6a$ and $f'''(a) = 6\mathclose{\tex
 On paper, the smaller $h\mathclose{\text{,}}$ the better. On a computer, not so. Floating-point numbers (\hyperref[m01:first-session]{Section 1.7}) carry about 16 significant digits: the gap between 1 and the next larger number that the computer can store is the \textbf{machine epsilon}
 
 \[
-\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16},
+\fitmath{\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16},}
 \]
 
 and a computed value of $f$ may be off by a few units of $\varepsilon\abs{f(a)}\mathclose{\text{.}}$ In the forward difference, $f(a + h)$ and $f(a)$ are nearly equal when $h$ is small, so their difference keeps only the few digits in which they differ: cancellation, as in Module 2. Dividing by the small $h$ then magnifies what is left of the rounding. The part of the error of the quotient that rounding causes, its \textbf{rounding error}, can have either sign; its size is about $\varepsilon\abs{f(a)}/h\mathclose{\text{,}}$ and it grows as $h$ shrinks.
@@ -826,7 +826,7 @@ and a computed value of $f$ may be off by a few units of $\varepsilon\abs{f(a)}\
 So the total error has two parts, which behave in opposite ways as $h$ shrinks. For the forward difference of $x^3$ at 1, where $\abs{f(1)} = 1\mathclose{\text{,}}$ its size is at most about
 
 \[
-3h + \frac{\varepsilon}{h}.
+\fitmath{3h + \frac{\varepsilon}{h}.}
 \]
 
 The first part, the size of the truncation error, is large when $h$ is large; the second, the size of the rounding error, is large when $h$ is small.
@@ -908,13 +908,13 @@ A rule of thumb for 16-digit floating point: a forward difference with $h \appro
 
 \begin{itemize}
 \item The velocity of a moving object and the slope of the tangent line to a graph are both limits of difference quotients. That limit is the derivative, $f'(a) = \lim_{h\to0}\dfrac{f(a + h) - f(a)}{h} = \lim_{x\to a}\dfrac{f(x) - f(a)}{x - a}\mathclose{\text{.}}$
-\item The tangent line at $(a, f(a))$ is $y = f(a) + f'(a)(x - a)\mathclose{\text{;}}$ zoomed in, the graph of a differentiable function looks like it. A derivative is measured in units of $f$ per unit of $x\mathclose{\text{.}}$
+\item The tangent line at $(a,\allowbreak f(a))$ is $y = f(a) + f'(a)(x - a)\mathclose{\text{;}}$ zoomed in, the graph of a differentiable function looks like it. A derivative is measured in units of $f$ per unit of $x\mathclose{\text{.}}$
 \item The derivative is a function, $f'\mathclose{\text{,}}$ whose height at $x$ is the slope of $f$ at $x\mathclose{\text{;}}$ it is written $f'(x)\mathclose{\text{,}}$ $y'\mathclose{\text{,}}$ $\dfrac{dy}{dx}\mathclose{\text{,}}$ $\dfrac{d}{dx}f(x)$ or $Df(x)\mathclose{\text{.}}$
 \item A function has no derivative at a corner, a cusp, a vertical tangent or a discontinuity, nor where its difference quotients keep oscillating. Differentiable implies continuous; continuous does not imply differentiable ($\abs{x}$ at 0).
 \item $\dfrac{d}{dx}(c) = 0\mathclose{\text{,}}$ $\dfrac{d}{dx}\big(x^n\big) = nx^{n-1}$ for positive integers $n\mathclose{\text{,}}$ $(cf)' = cf'$ and $(f \pm g)' = f' \pm g'\mathclose{\text{:}}$ polynomials are differentiated term by term.
 \item Higher derivatives $f''\mathclose{\text{,}}$ $f'''\mathclose{\text{,}}$ $f^{(n)}\mathclose{\text{.}}$ For motion along a line, velocity $v = s'\mathclose{\text{,}}$ acceleration $a = s''$ and jerk $j = s'''\mathclose{\text{;}}$ an object speeds up when $v$ and $a$ have the same sign.
 \item Numerically, the forward difference has truncation error $O(h)$ and the central difference $O(h^2)\mathclose{\text{.}}$ Rounding error grows like $\varepsilon/h\mathclose{\text{,}}$ so in floating point the best steps are about $10^{-8}$ and $10^{-5}\mathclose{\text{,}}$ and smaller steps make things worse.
-\item SymPy: \code{sp.diff(f, x)}, \code{sp.diff(f, x, 2)}, and \code{sp.limit(q, h, 0, '+-')} for the definition; a formula for $f'$ says nothing at a point where $f$ is not differentiable.
+\item SymPy: \code{sp.\allowbreak{}diff(f, x)}, \code{sp.\allowbreak{}diff(f, x, 2)}, and \code{sp.\allowbreak{}limit(q, h, 0, '+-')} for the definition; a formula for $f'$ says nothing at a point where $f$ is not differentiable.
 \end{itemize}
 
 \section{Exercises}\label{m04:exercises}
@@ -1004,7 +1004,7 @@ Suppose you throw a ball straight up at 14.7 m/s from 1.5 m above the ground. If
 Find the constants $b$ and $c$ for which
 
 \[
-f(x) = \begin{cases} x^2 & \text{if } x \le 1, \\ bx + c & \text{if } x > 1 \end{cases}
+\fitmath{f(x) = \begin{cases} x^2 & \text{if } x \le 1, \\ bx + c & \text{if } x > 1 \end{cases}}
 \]
 
 is differentiable at $x = 1\mathclose{\text{.}}$
@@ -1029,7 +1029,7 @@ Let $f(x) = \dfrac1x$ and $a = 1\mathclose{\text{,}}$ so that $f'(1) = -1$ (the 
 \item (a) Show that for every positive integer $n\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &x^n - a^n \\ &\quad= (x - a)\big(x^{n-1} + x^{n-2}a \\ &\qquad + \dots + xa^{n-2} + a^{n-1}\big). \end{aligned}
+\fitmath{\begin{aligned} &x^n - a^n \\ &\quad= (x - a)\big(x^{n-1} + x^{n-2}a \\ &\qquad + \dots + xa^{n-2} + a^{n-1}\big). \end{aligned}}
 \]
 \item (b) Use (a) and the second form of the definition, $f'(a) = \lim_{x\to a}\dfrac{f(x) - f(a)}{x - a}\mathclose{\text{,}}$ to give another proof of the power rule.
 \end{itemize}
@@ -1133,13 +1133,13 @@ Section 4.7 bounded the size of the error of the forward difference of $x^3$ at 
 \textbf{(a)} First $f(-1) = 3 + 1 = 4\mathclose{\text{.}}$ Substitute $-1 + h\mathclose{\text{,}}$ with brackets, and expand, with $(-1 + h)^2 = 1 - 2h + h^2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &f(-1 + h) \\ &\quad= 3(-1 + h)^2 - (-1 + h) \\ &\quad= 3(1 - 2h + h^2) + 1 - h \\ &\quad= 3 - 6h + 3h^2 + 1 - h \\ &\quad= 4 - 7h + 3h^2. \end{aligned}
+\fitmath{\begin{aligned} &f(-1 + h) \\ &\quad= 3(-1 + h)^2 - (-1 + h) \\ &\quad= 3(1 - 2h + h^2) + 1 - h \\ &\quad= 3 - 6h + 3h^2 + 1 - h \\ &\quad= 4 - 7h + 3h^2. \end{aligned}}
 \]
 
 Subtract $f(-1) = 4\mathclose{\text{:}}$ $f(-1 + h) - f(-1) = -7h + 3h^2\mathclose{\text{.}}$ So
 
 \[
-\begin{aligned} f'(-1) &= \lim_{h\to0}\frac{-7h + 3h^2}{h} \\ &= \lim_{h\to0}\,(-7 + 3h) = -7. \end{aligned}
+\fitmath{\begin{aligned} f'(-1) &= \lim_{h\to0}\frac{-7h + 3h^2}{h} \\ &= \lim_{h\to0}\,(-7 + 3h) = -7. \end{aligned}}
 \]
 
 The tangent line is $y = 4 - 7(x + 1)\mathclose{\text{,}}$ that is, $y = -7x - 3\mathclose{\text{;}}$ at $x = -1$ it gives $7 - 3 = 4\mathclose{\text{.}}$ The common slip is to drop the brackets around $-1 + h$ in the term $-x\mathclose{\text{,}}$ which gives $-1 + h$ instead of $+1 - h\mathclose{\text{.}}$
@@ -1147,7 +1147,7 @@ The tangent line is $y = 4 - 7(x + 1)\mathclose{\text{,}}$ that is, $y = -7x - 3
 \textbf{(b)} $g(3) = 9 - 12 = -3\mathclose{\text{,}}$ so $g(x) - g(3) = x^2 - 4x + 3 = (x - 1)(x - 3)\mathclose{\text{.}}$ Cancel the factor $x - 3$ (allowed, since $x \ne 3$ inside the limit):
 
 \[
-\begin{aligned} g'(3) &= \lim_{x\to3}\frac{(x - 1)(x - 3)}{x - 3} \\ &= \lim_{x\to3}\,(x - 1) = 2. \end{aligned}
+\fitmath{\begin{aligned} g'(3) &= \lim_{x\to3}\frac{(x - 1)(x - 3)}{x - 3} \\ &= \lim_{x\to3}\,(x - 1) = 2. \end{aligned}}
 \]
 
 \solutionhead{Exercise 4.2\enspace\textperiodcentered\enspace Polynomials by the rules}\hfill\hyperref[m04:ex-4-2]{\small\textit{back to the exercise}}\label{sol-m04:ex-4-2}
@@ -1177,7 +1177,7 @@ The tangent line is $y = 4 - 7(x + 1)\mathclose{\text{,}}$ that is, $y = -7x - 3
 \textbf{(c)} $k(1) = 2\mathclose{\text{,}}$ but as $x \to 1^-\mathclose{\text{,}}$ $k(x) = x^2 \to 1\mathclose{\text{:}}$ $k$ is not continuous at 1, so by Theorem 4.1 it is not differentiable there. A discontinuity (a jump). With $k(1) = 2\mathclose{\text{,}}$ the quotients for $h > 0$ and for $h < 0$ are
 
 \[
-\begin{aligned} \frac{2(1 + h) - 2}{h} &= 2, \\ \frac{(1 + h)^2 - 2}{h} &= \frac{-1 + 2h + h^2}{h}. \end{aligned}
+\fitmath{\begin{aligned} \frac{2(1 + h) - 2}{h} &= 2, \\ \frac{(1 + h)^2 - 2}{h} &= \frac{-1 + 2h + h^2}{h}. \end{aligned}}
 \]
 
 So $k'_+(1) = 2\mathclose{\text{,}}$ while the left-hand quotient grows without bound as $h \to 0^-$ (its numerator tends to $-1\mathclose{\text{),}}$ and there is no left-hand derivative. Away from 1, $k$ is a polynomial near each point, hence differentiable.
@@ -1187,10 +1187,10 @@ So $k'_+(1) = 2\mathclose{\text{,}}$ while the left-hand quotient grows without 
 \textbf{(a)} Parallel lines have equal slopes, so solve $f'(x) = 9\mathclose{\text{.}}$ By the rules $f'(x) = 3x^2 - 6x\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} &3x^2 - 6x = 9 \\ &\iff x^2 - 2x - 3 = 0 \\ &\iff (x - 3)(x + 1) = 0, \end{aligned}
+\fitmath{\begin{aligned} &3x^2 - 6x = 9 \\ &\iff x^2 - 2x - 3 = 0 \\ &\iff (x - 3)(x + 1) = 0, \end{aligned}}
 \]
 
-so $x = 3$ or $x = -1\mathclose{\text{.}}$ Since $f(3) = 27 - 27 = 0\mathclose{\text{,}}$ the tangent at $(3, 0)$ is $y = 9(x - 3)\mathclose{\text{,}}$ that is, $y = 9x - 27\mathclose{\text{.}}$ Since $f(-1) = -1 - 3 = -4\mathclose{\text{,}}$ the tangent at $(-1, -4)$ is $y = -4 + 9(x + 1)\mathclose{\text{,}}$ that is, $y = 9x + 5\mathclose{\text{.}}$
+so $x = 3$ or $x = -1\mathclose{\text{.}}$ Since $f(3) = 27 - 27 = 0\mathclose{\text{,}}$ the tangent at $(3,\allowbreak 0)$ is $y = 9(x - 3)\mathclose{\text{,}}$ that is, $y = 9x - 27\mathclose{\text{.}}$ Since $f(-1) = -1 - 3 = -4\mathclose{\text{,}}$ the tangent at $(-1,\allowbreak -4)$ is $y = -4 + 9(x + 1)\mathclose{\text{,}}$ that is, $y = 9x + 5\mathclose{\text{.}}$
 
 \textbf{(b)} Complete the square: $f'(x) = 3(x^2 - 2x) = 3(x - 1)^2 - 3 \ge -3$ for every $x\mathclose{\text{.}}$ Every tangent line has slope at least $-3\mathclose{\text{,}}$ so none has slope $-4\mathclose{\text{.}}$ (The equation $3x^2 - 6x + 4 = 0$ has no real solution: its discriminant is $36 - 48 < 0\mathclose{\text{.)}}$
 
@@ -1199,13 +1199,13 @@ so $x = 3$ or $x = -1\mathclose{\text{.}}$ Since $f(3) = 27 - 27 = 0\mathclose{\
 \textbf{(a)} Let $x \ne -1\mathclose{\text{.}}$ Combine the fractions over the common denominator $(x + h + 1)(x + 1)\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &f(x + h) - f(x) \\ &\quad= \frac{1}{x + h + 1} - \frac{1}{x + 1} \\ &\quad= \frac{(x + 1) - (x + h + 1)}{(x + h + 1)(x + 1)} \\ &\quad= \frac{-h}{(x + h + 1)(x + 1)}. \end{aligned}
+\fitmath{\begin{aligned} &f(x + h) - f(x) \\ &\quad= \frac{1}{x + h + 1} - \frac{1}{x + 1} \\ &\quad= \frac{(x + 1) - (x + h + 1)}{(x + h + 1)(x + 1)} \\ &\quad= \frac{-h}{(x + h + 1)(x + 1)}. \end{aligned}}
 \]
 
 Divide by $h \ne 0$ and let $h \to 0\mathclose{\text{;}}$ since $x + 1 \ne 0\mathclose{\text{,}}$ direct substitution applies:
 
 \[
-\begin{aligned} f'(x) &= \lim_{h\to0}\frac{-1}{(x + h + 1)(x + 1)} \\ &= -\frac{1}{(x + 1)^2}. \end{aligned}
+\fitmath{\begin{aligned} f'(x) &= \lim_{h\to0}\frac{-1}{(x + h + 1)(x + 1)} \\ &= -\frac{1}{(x + 1)^2}. \end{aligned}}
 \]
 
 At $x = -1\mathclose{\text{,}}$ $f$ is not defined, so neither is $f'\mathclose{\text{.}}$
@@ -1223,7 +1223,7 @@ At $x = -1\mathclose{\text{,}}$ $f$ is not defined, so neither is $f'\mathclose{
 \textbf{(c)} The ball lands when $y(t) = 0\mathclose{\text{,}}$ that is, $4.9t^2 - 14.7t - 1.5 = 0\mathclose{\text{.}}$ By the quadratic formula,
 
 \[
-\begin{aligned} t &= \frac{14.7 \pm \sqrt{14.7^2 + 4 \cdot 4.9 \cdot 1.5}}{2 \cdot 4.9} \\ &= \frac{14.7 \pm \sqrt{245.49}}{9.8}. \end{aligned}
+\fitmath{\begin{aligned} t &= \frac{14.7 \pm \sqrt{14.7^2 + 4 \cdot 4.9 \cdot 1.5}}{2 \cdot 4.9} \\ &= \frac{14.7 \pm \sqrt{245.49}}{9.8}. \end{aligned}}
 \]
 
 The minus sign gives a negative time, before the throw, so $t = \dfrac{14.7 + \sqrt{245.49}}{9.8} \approx 3.10$ s. Then $9.8t = 14.7 + \sqrt{245.49}\mathclose{\text{,}}$ so $v = 14.7 - 9.8t = -\sqrt{245.49} \approx -15.67$ m/s. The ball lands at about 15.67 m/s, faster than it was thrown, because it lands 1.5 m below the point where it left your hand: it falls 12.525 m from the top, further than the 11.025 m it rose.
@@ -1237,25 +1237,25 @@ Two conditions are needed.
 \textbf{Equal one-sided derivatives.} With $f(1) = 1\mathclose{\text{,}}$ the left-hand quotient is $\dfrac{(1 + h)^2 - 1}{h} = 2 + h\mathclose{\text{,}}$ so $f'_-(1) = 2\mathclose{\text{.}}$ For $h > 0$ the right-hand quotient is
 
 \[
-\begin{aligned} &\frac{b(1 + h) + c - 1}{h} \\ &\quad= \frac{(b + c - 1) + bh}{h} = b, \end{aligned}
+\fitmath{\begin{aligned} &\frac{b(1 + h) + c - 1}{h} \\ &\quad= \frac{(b + c - 1) + bh}{h} = b, \end{aligned}}
 \]
 
 using $b + c = 1\mathclose{\text{.}}$ So $f'_+(1) = b\mathclose{\text{,}}$ and the two agree exactly when $b = 2\mathclose{\text{.}}$ Then $c = 1 - b = -1\mathclose{\text{.}}$
 
-So $b = 2$ and $c = -1\mathclose{\text{.}}$ With these values both one-sided derivatives at 1 are 2, so $f'(1) = 2\mathclose{\text{.}}$ The line $y = 2x - 1$ is the tangent to $y = x^2$ at $(1, 1)\mathclose{\text{:}}$ the graph leaves the parabola along its own tangent line. If $b + c \ne 1\mathclose{\text{,}}$ the right-hand quotient contains the term $\dfrac{b + c - 1}{h}\mathclose{\text{,}}$ which grows without bound as $h \to 0^+\mathclose{\text{:}}$ there is no right-hand derivative, and $f$ is not differentiable at 1, as Theorem 4.1 predicts for a function that is not continuous there.
+So $b = 2$ and $c = -1\mathclose{\text{.}}$ With these values both one-sided derivatives at 1 are 2, so $f'(1) = 2\mathclose{\text{.}}$ The line $y = 2x - 1$ is the tangent to $y = x^2$ at $(1,\allowbreak 1)\mathclose{\text{:}}$ the graph leaves the parabola along its own tangent line. If $b + c \ne 1\mathclose{\text{,}}$ the right-hand quotient contains the term $\dfrac{b + c - 1}{h}\mathclose{\text{,}}$ which grows without bound as $h \to 0^+\mathclose{\text{:}}$ there is no right-hand derivative, and $f$ is not differentiable at 1, as Theorem 4.1 predicts for a function that is not continuous there.
 
 \solutionhead{Exercise 4.9\enspace\textperiodcentered\enspace Forward and central differences for 1/x}\hfill\hyperref[m04:ex-4-9]{\small\textit{back to the exercise}}\label{sol-m04:ex-4-9}
 
 \textbf{(a)} Forward: put the two terms over the common denominator $1 + h\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{1}{1 + h} - 1 &= \frac{1 - (1 + h)}{1 + h} \\ &= \frac{-h}{1 + h}, \end{aligned}
+\fitmath{\begin{aligned} \frac{1}{1 + h} - 1 &= \frac{1 - (1 + h)}{1 + h} \\ &= \frac{-h}{1 + h}, \end{aligned}}
 \]
 
 and dividing by $h$ gives $-\dfrac{1}{1 + h}\mathclose{\text{.}}$ Central: over the common denominator $(1 + h)(1 - h) = 1 - h^2\mathclose{\text{,}}$
 
 \[
-\begin{aligned} &\frac{1}{1 + h} - \frac{1}{1 - h} \\ &\quad= \frac{(1 - h) - (1 + h)}{1 - h^2} \\ &\quad= \frac{-2h}{1 - h^2}, \end{aligned}
+\fitmath{\begin{aligned} &\frac{1}{1 + h} - \frac{1}{1 - h} \\ &\quad= \frac{(1 - h) - (1 + h)}{1 - h^2} \\ &\quad= \frac{-2h}{1 - h^2}, \end{aligned}}
 \]
 
 and dividing by $2h$ gives $-\dfrac{1}{1 - h^2}\mathclose{\text{.}}$
@@ -1263,7 +1263,7 @@ and dividing by $2h$ gives $-\dfrac{1}{1 - h^2}\mathclose{\text{.}}$
 \textbf{(b)} The errors are $f'(1) = -1$ minus the estimates:
 
 \[
-\begin{aligned} -1 + \frac{1}{1 + h} &= -\frac{h}{1 + h}, \\[6pt] -1 + \frac{1}{1 - h^2} &= \frac{h^2}{1 - h^2}. \end{aligned}
+\fitmath{\begin{aligned} -1 + \frac{1}{1 + h} &= -\frac{h}{1 + h}, \\[6pt] -1 + \frac{1}{1 - h^2} &= \frac{h^2}{1 - h^2}. \end{aligned}}
 \]
 
 At the two steps:
@@ -1278,7 +1278,7 @@ The forward difference is too large and the central difference too small, so the
 \textbf{(c)} The sizes of the errors are
 
 \[
-\begin{aligned} \frac{h}{1 + h} &< h, \\[6pt] \frac{h^2}{1 - h^2} &> h^2. \end{aligned}
+\fitmath{\begin{aligned} \frac{h}{1 + h} &< h, \\[6pt] \frac{h^2}{1 - h^2} &> h^2. \end{aligned}}
 \]
 
 The forward error is a little less than $h$ in size, so its size falls below $10^{-6}$ when $h$ is about $10^{-6}\mathclose{\text{;}}$ at $h = 10^{-6}$ it is $10^{-6}/(1 + 10^{-6}) < 10^{-6}\mathclose{\text{.}}$ The central error is a little more than $h^2\mathclose{\text{,}}$ so $h$ about $10^{-3}$ suffices: $h = 0.000999$ gives about $9.98 \times 10^{-7}\mathclose{\text{.}}$ The central difference reaches the same accuracy with a step a thousand times larger; in floating point that matters, because larger steps suffer less rounding error.
@@ -1288,13 +1288,13 @@ The forward error is a little less than $h$ in size, so its size falls below $10
 \textbf{(a)} Multiply out the right-hand side. Multiplying the long bracket by $x$ gives
 
 \[
-\begin{aligned} &x^n + x^{n-1}a + x^{n-2}a^2 \\ &\quad + \dots + xa^{n-1}, \end{aligned}
+\fitmath{\begin{aligned} &x^n + x^{n-1}a + x^{n-2}a^2 \\ &\quad + \dots + xa^{n-1}, \end{aligned}}
 \]
 
 and multiplying it by $-a$ gives
 
 \[
-\begin{aligned} &-x^{n-1}a - x^{n-2}a^2 \\ &\quad - \dots - xa^{n-1} - a^n. \end{aligned}
+\fitmath{\begin{aligned} &-x^{n-1}a - x^{n-2}a^2 \\ &\quad - \dots - xa^{n-1} - a^n. \end{aligned}}
 \]
 
 Every term of the first line except $x^n$ cancels against a term of the second line, and every term of the second line except $-a^n$ cancels against a term of the first. What remains is $x^n - a^n\mathclose{\text{.}}$ (For $n = 1$ the bracket is the single term 1, and the identity reads $x - a = x - a\mathclose{\text{.)}}$
@@ -1302,7 +1302,7 @@ Every term of the first line except $x^n$ cancels against a term of the second l
 \textbf{(b)} For $x \ne a\mathclose{\text{,}}$ divide (a) by $x - a\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &\frac{x^n - a^n}{x - a} \\ &\quad= x^{n-1} + x^{n-2}a \\ &\qquad + \dots + xa^{n-2} + a^{n-1}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{x^n - a^n}{x - a} \\ &\quad= x^{n-1} + x^{n-2}a \\ &\qquad + \dots + xa^{n-2} + a^{n-1}. \end{aligned}}
 \]
 
 The right-hand side is a polynomial in $x$ with $n$ terms. As $x \to a\mathclose{\text{,}}$ direct substitution turns each term into $a^{n-1}\mathclose{\text{,}}$ so the limit is $na^{n-1}\mathclose{\text{.}}$ So $\big(x^n\big)' = nx^{n-1}$ at every point $a\mathclose{\text{:}}$ the power rule again, this time without the binomial expansion.
@@ -1312,7 +1312,7 @@ The right-hand side is a polynomial in $x$ with $n$ terms. As $x \to a\mathclose
 \textbf{(a)} For $x \ne 0\mathclose{\text{,}}$ $\abs{\sin(1/x)} \le 1\mathclose{\text{,}}$ so $-\abs{x} \le x\sin\dfrac1x \le \abs{x}\mathclose{\text{.}}$ Both bounds tend to 0, so by the squeeze theorem $\lim_{x\to0}f(x) = 0 = f(0)\mathclose{\text{:}}$ $f$ is continuous at 0. Its difference quotient at 0 is
 
 \[
-\begin{aligned} \frac{f(h) - f(0)}{h} &= \frac{h\sin(1/h)}{h} \\ &= \sin\frac1h, \end{aligned}
+\fitmath{\begin{aligned} \frac{f(h) - f(0)}{h} &= \frac{h\sin(1/h)}{h} \\ &= \sin\frac1h, \end{aligned}}
 \]
 
 which has no limit as $h \to 0\mathclose{\text{.}}$ At $h = \dfrac{1}{\pi/2 + 2k\pi}$ it equals 1, and at $h = \dfrac{1}{3\pi/2 + 2k\pi}$ it equals $-1\mathclose{\text{,}}$ for every positive integer $k\mathclose{\text{;}}$ both lists of $h$ tend to 0. A limit $L$ would have to be within $\tfrac12$ of both 1 and $-1$ for all small $h\mathclose{\text{,}}$ which is impossible. So $f'(0)$ does not exist: the secants from the origin swing between slopes $-1$ and 1 forever.
@@ -1320,7 +1320,7 @@ which has no limit as $h \to 0\mathclose{\text{.}}$ At $h = \dfrac{1}{\pi/2 + 2k
 \textbf{(b)} The difference quotient of $g$ at 0 is
 
 \[
-\begin{aligned} \frac{g(h) - g(0)}{h} &= \frac{h^2\sin(1/h)}{h} \\ &= h\sin\frac1h, \end{aligned}
+\fitmath{\begin{aligned} \frac{g(h) - g(0)}{h} &= \frac{h^2\sin(1/h)}{h} \\ &= h\sin\frac1h, \end{aligned}}
 \]
 
 and $-\abs{h} \le h\sin\dfrac1h \le \abs{h}\mathclose{\text{,}}$ so it tends to 0 by the squeeze theorem: $g'(0) = 0\mathclose{\text{.}}$ The graph of $g$ wiggles infinitely often near 0, but the wiggles are trapped between $y = x^2$ and $y = -x^2\mathclose{\text{,}}$ which both have the horizontal tangent $y = 0$ at the origin, and so does $g\mathclose{\text{.}}$
@@ -1330,7 +1330,7 @@ and $-\abs{h} \le h\sin\dfrac1h \le \abs{h}\mathclose{\text{,}}$ so it tends to 
 \textbf{(a)} For $h > 0$ both square roots are defined, and
 
 \[
-\begin{aligned} &\Big(\sqrt{Ch} - \sqrt{K/h}\Big)^2 \\ &\quad= Ch - 2\sqrt{Ch \cdot K/h} + \frac{K}{h} \\ &\quad= Ch - 2\sqrt{CK} + \frac{K}{h}. \end{aligned}
+\fitmath{\begin{aligned} &\Big(\sqrt{Ch} - \sqrt{K/h}\Big)^2 \\ &\quad= Ch - 2\sqrt{Ch \cdot K/h} + \frac{K}{h} \\ &\quad= Ch - 2\sqrt{CK} + \frac{K}{h}. \end{aligned}}
 \]
 
 A square is never negative, so $Ch + \dfrac{K}{h} \ge 2\sqrt{CK}\mathclose{\text{.}}$ Equality holds exactly when the square is 0, that is, when $\sqrt{Ch} = \sqrt{K/h}\mathclose{\text{,}}$ which means $Ch = K/h\mathclose{\text{,}}$ or $h^2 = K/C\mathclose{\text{,}}$ or (since $h > 0\mathclose{\text{)}}$ $h = \sqrt{K/C}\mathclose{\text{.}}$ At that $h$ the two parts $Ch$ and $K/h$ are equal.
@@ -1344,7 +1344,7 @@ A square is never negative, so $Ch + \dfrac{K}{h} \ge 2\sqrt{CK}\mathclose{\text
 
 \begin{enumerate}[label=\textbf{\arabic*.},itemsep=4pt]
 \item \textbf{(B)} The derivative is the limit of the difference quotient: $\lim_{h\to0}\dfrac{(3 + h)^2 - 9}{h} = \lim_{h\to0}(6 + h) = 6\mathclose{\text{.}}$ The quotient without the limit is the slope of one secant, not of the tangent. $(9 + h)$ replaces $f(3 + h)$ by $f(3) + h\mathclose{\text{,}}$ and that limit is 1, not 6. The last expression has $x + 3$ where $x - 3$ belongs; its limit is 0.
-\item \textbf{(C)} The tangent line is $y = f(2) + f'(2)(x - 2) = 5 - 3(x - 2) = -3x + 11\mathclose{\text{;}}$ at $x = 2$ it gives 5, as it must. $y = -3x + 5$ has the right slope but passes through $(0, 5)\mathclose{\text{,}}$ not $(2, 5)\mathclose{\text{;}}$ $y = -3x - 1$ comes from $5 - 3(x + 2)\mathclose{\text{,}}$ a sign slip; $y = 5x - 3$ swaps the slope and the value.
+\item \textbf{(C)} The tangent line is $y = f(2) + f'(2)(x - 2) = 5 - 3(x - 2) = -3x + 11\mathclose{\text{;}}$ at $x = 2$ it gives 5, as it must. $y = -3x + 5$ has the right slope but passes through $(0,\allowbreak 5)\mathclose{\text{,}}$ not $(2,\allowbreak 5)\mathclose{\text{;}}$ $y = -3x - 1$ comes from $5 - 3(x + 2)\mathclose{\text{,}}$ a sign slip; $y = 5x - 3$ swaps the slope and the value.
 \item \textbf{(D)} $\abs{x}$ is continuous at 0, but its one-sided derivatives there are $-1$ and 1, so it has a corner and no derivative. $x^2$ and $x^3$ are polynomials, differentiable everywhere (both have derivative 0 at 0). The step $H$ is not even continuous at 0, so by Theorem 4.1 it is not differentiable there either.
 \item \textbf{(A)} Term by term: $5 \cdot 4x^3 - 2 \cdot 1 + 0 = 20x^3 - 2\mathclose{\text{.}}$ $20x^4$ forgets to lower the exponent; keeping the $+7$ forgets that a constant has derivative 0; $5x^3$ lowers the exponent but forgets to bring the 4 down in front.
 \item \textbf{(B)} Differentiate first, then substitute: $\dfrac{dy}{dx} = 3x^2\mathclose{\text{,}}$ which is 12 at $x = 2\mathclose{\text{.}}$ 8 is the value of $y\mathclose{\text{,}}$ not of its derivative; 6 is $3x$ at $x = 2\mathclose{\text{,}}$ which forgets the square in $3x^2\mathclose{\text{;}}$ 0 is what you get by substituting first and differentiating the constant 8.

@@ -69,19 +69,19 @@ Find how fast the top of the ladder is falling when its foot is 3 metres from th
 Let $x$ be the distance from the wall to the foot and $y$ the height of the top, both in metres, at time $t$ in seconds (Figure 7.1, top left). You know $dx/dt = 0.5$ and want $dy/dt$ when $x = 3\mathclose{\text{.}}$ At every instant the ladder, the wall and the ground form a right triangle with hypotenuse 5, so
 
 \[
-x^2 + y^2 = 25.
+\fitmath{x^2 + y^2 = 25.}
 \]
 
 Differentiate both sides with respect to $t\mathclose{\text{.}}$ By the chain rule the derivative of $x^2$ is $2x\,dx/dt\mathclose{\text{,}}$ and the derivative of the constant 25 is 0:
 
 \[
-\begin{aligned} 2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} &= 0, \\ \text{so}\qquad \frac{dy}{dt} &= -\frac{x}{y}\,\frac{dx}{dt}. \end{aligned}
+\fitmath{\begin{aligned} 2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} &= 0, \\ \text{so}\qquad \frac{dy}{dt} &= -\frac{x}{y}\,\frac{dx}{dt}. \end{aligned}}
 \]
 
 Now substitute the values at the instant. When $x = 3\mathclose{\text{,}}$ $y = \sqrt{25 - 9} = 4\mathclose{\text{,}}$ and
 
 \[
-\frac{dy}{dt} = -\frac{3}{4} \cdot 0.5 = -0.375 \text{ m/s}.
+\fitmath{\frac{dy}{dt} = -\frac{3}{4} \cdot 0.5 = -0.375 \text{ m/s}.}
 \]
 
 The minus sign says that $y$ is decreasing: the top slides down at 0.375 m/s, between the two estimates from the table.
@@ -101,25 +101,25 @@ A tank has the shape of a cone with its vertex at the bottom. It is 4 m deep, an
 Let $h$ be the depth of the water and $r$ the radius of its surface, in metres, at time $t$ in minutes (Figure 7.1, top right). You know $dV/dt = 2$ and want $dh/dt$ when $h = 3\mathclose{\text{.}}$ The water forms a cone of volume
 
 \[
-V = \frac{1}{3}\pi r^2 h.
+\fitmath{V = \frac{1}{3}\pi r^2 h.}
 \]
 
 This links three changing quantities, so eliminate one first. A vertical cut through the axis shows two similar right triangles, the tank’s with legs 4 and 2 and the water’s with legs $h$ and $r\mathclose{\text{.}}$ So $r/h = 2/4$ at every instant, that is, $r = h/2\mathclose{\text{,}}$ and
 
 \[
-V = \frac{1}{3}\pi\Big(\frac{h}{2}\Big)^2 h = \frac{\pi}{12}h^3.
+\fitmath{V = \frac{1}{3}\pi\Big(\frac{h}{2}\Big)^2 h = \frac{\pi}{12}h^3.}
 \]
 
 Differentiate with respect to $t\mathclose{\text{,}}$ by the chain rule:
 
 \[
-\frac{dV}{dt} = \frac{\pi}{4}h^2\,\frac{dh}{dt}.
+\fitmath{\frac{dV}{dt} = \frac{\pi}{4}h^2\,\frac{dh}{dt}.}
 \]
 
 At $h = 3$ this reads $2 = \dfrac{9\pi}{4}\,\dfrac{dh}{dt}\mathclose{\text{,}}$ so
 
 \[
-\frac{dh}{dt} = \frac{8}{9\pi} \approx 0.283 \text{ m/min}.
+\fitmath{\frac{dh}{dt} = \frac{8}{9\pi} \approx 0.283 \text{ m/min}.}
 \]
 
 The level rises about 28 cm per minute at that moment. It rises more slowly as the water deepens, because the same 2 m³ spreads over a wider surface.
@@ -131,13 +131,13 @@ A street lamp is at the top of a 6 m pole. A person 1.8 m tall walks straight aw
 Let $x$ be the person’s distance from the pole and $s$ the length of the shadow, in metres (Figure 7.1, bottom left). The ray of light from the lamp to the tip of the shadow grazes the top of the person’s head, so the large triangle (pole, ground, ray) and the small one (person, shadow, ray) are similar. Height over base is the same in both:
 
 \[
-\frac{6}{x + s} = \frac{1.8}{s}.
+\fitmath{\frac{6}{x + s} = \frac{1.8}{s}.}
 \]
 
 Multiply both sides by $s(x + s)\mathclose{\text{:}}$ $6s = 1.8x + 1.8s\mathclose{\text{,}}$ so $4.2s = 1.8x$ and $s = \dfrac{3}{7}x\mathclose{\text{.}}$ Differentiating,
 
 \[
-\begin{aligned} \frac{ds}{dt} &= \frac{3}{7}\,\frac{dx}{dt} = \frac{3}{7} \cdot 1.5 \\ &= \frac{9}{14} \approx 0.643 \text{ m/s}. \end{aligned}
+\fitmath{\begin{aligned} \frac{ds}{dt} &= \frac{3}{7}\,\frac{dx}{dt} = \frac{3}{7} \cdot 1.5 \\ &= \frac{9}{14} \approx 0.643 \text{ m/s}. \end{aligned}}
 \]
 
 The tip is $x + s = \dfrac{10}{7}x$ from the pole, so it moves at $\dfrac{10}{7} \cdot 1.5 = \dfrac{15}{7} \approx 2.14$ m/s, faster than the person walks. Neither answer depends on where the person is: here the relation is linear, so the rates are constant.
@@ -149,19 +149,19 @@ A balloon rises straight up at a steady 2 m/s from a point on level ground 400 m
 Let $h$ be the balloon’s height in metres and $\theta$ the angle of elevation in radians, at time $t$ in seconds (Figure 7.1, bottom right). You know $dh/dt = 2$ and want $d\theta/dt$ when $h = 300\mathclose{\text{.}}$ In the right triangle formed by the observer, the launch point and the balloon,
 
 \[
-\tan\theta = \frac{h}{400}.
+\fitmath{\tan\theta = \frac{h}{400}.}
 \]
 
 Differentiate both sides with respect to $t\mathclose{\text{.}}$ The derivative of $\tan\theta$ is $\sec^2\theta$ (Module 5), so by the chain rule
 
 \[
-\sec^2\theta\,\frac{d\theta}{dt} = \frac{1}{400}\,\frac{dh}{dt}.
+\fitmath{\sec^2\theta\,\frac{d\theta}{dt} = \frac{1}{400}\,\frac{dh}{dt}.}
 \]
 
 When $h = 300\mathclose{\text{,}}$ the line of sight has length $\sqrt{400^2 + 300^2} = 500\mathclose{\text{,}}$ so $\cos\theta = 400/500 = 4/5$ and $\sec^2\theta = 25/16\mathclose{\text{.}}$ Then
 
 \[
-\frac{d\theta}{dt} = \frac{1}{400} \cdot 2 \cdot \frac{16}{25} = 0.0032 \text{ rad/s},
+\fitmath{\frac{d\theta}{dt} = \frac{1}{400} \cdot 2 \cdot \frac{16}{25} = 0.0032 \text{ rad/s},}
 \]
 
 about $0.18^\circ$ per second (multiply by $180/\pi\mathclose{\text{).}}$ Differentiating $\theta = \arctan(h/400)$ instead (Module 6) gives the same answer.
@@ -172,7 +172,7 @@ Two more slips are common. The first is a wrong sign: a quantity that decreases 
 \end{pitfallbox}
 
 \begin{computebox}{Compute it: Related rates with SymPy}
-SymPy can carry out step 4 of the strategy. Make $x$ and $y$ functions of $t$ with \code{sp.Function}, differentiate the equation of Example 7.1, and solve for $dy/dt\mathclose{\text{:}}$
+SymPy can carry out step 4 of the strategy. Make $x$ and $y$ functions of $t$ with \code{sp.\allowbreak{}Function}, differentiate the equation of Example 7.1, and solve for $dy/dt\mathclose{\text{:}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -193,7 +193,7 @@ print(dydt)
 -x(t)*Derivative(x(t), t)/y(t)
 \end{codeoutput}
 
-SymPy writes $dx/dt$ as \code{Derivative(x(t), t)}. The call \code{sp.solve} treats \code{dlink} as an expression equal to 0. Here it returns a list with one solution for $dy/dt\mathclose{\text{,}}$ and \code{[0]} takes that first entry. Now substitute the values at the instant, the rate first:
+SymPy writes $dx/dt$ as \code{Derivative(x(t), t)}. The call \code{sp.\allowbreak{}solve} treats \code{dlink} as an expression equal to 0. Here it returns a list with one solution for $dy/dt\mathclose{\text{,}}$ and \code{[0]} takes that first entry. Now substitute the values at the instant, the rate first:
 
 \codetitle{Python}
 \begin{codepython}
@@ -218,13 +218,13 @@ Zoom in on the graph of a differentiable function near a point, and it looks mor
 Let $f$ be differentiable at $a\mathclose{\text{.}}$ The \textbf{linearisation} of $f$ at $a$ is the function
 
 \[
-L(x) = f(a) + f'(a)(x - a),
+\fitmath{L(x) = f(a) + f'(a)(x - a),}
 \]
 
-whose graph is the tangent line to $y = f(x)$ at $\big(a, f(a)\big)\mathclose{\text{.}}$ Using $f(x) \approx L(x)$ for $x$ near $a$ is the \textbf{linear approximation}, or tangent line approximation, of $f$ at $a\mathclose{\text{.}}$
+whose graph is the tangent line to $y = f(x)$ at $\big(a,\allowbreak f(a)\big)\mathclose{\text{.}}$ Using $f(x) \approx L(x)$ for $x$ near $a$ is the \textbf{linear approximation}, or tangent line approximation, of $f$ at $a\mathclose{\text{.}}$
 \end{definitionbox}
 
-$L$ is the line through $\big(a, f(a)\big)$ with slope $f'(a)\mathclose{\text{,}}$ in the point-slope form of \hyperref[m01:linear]{Section 1.4}. It matches $f$ in value and in slope at $a\mathclose{\text{:}}$ $L(a) = f(a)$ and $L'(a) = f'(a)\mathclose{\text{.}}$
+$L$ is the line through $\big(a,\allowbreak f(a)\big)$ with slope $f'(a)\mathclose{\text{,}}$ in the point-slope form of \hyperref[m01:linear]{Section 1.4}. It matches $f$ in value and in slope at $a\mathclose{\text{:}}$ $L(a) = f(a)$ and $L'(a) = f'(a)\mathclose{\text{.}}$
 
 \begin{figurebox}
 \centering
@@ -238,7 +238,7 @@ Use the linearisation of $f(x) = \sqrt x$ at $a = 4$ to estimate $\sqrt{4.1}$ an
 Here $f(4) = 2$ and $f'(x) = \dfrac{1}{2\sqrt x}\mathclose{\text{,}}$ so $f'(4) = \dfrac14$ and
 
 \[
-L(x) = 2 + \frac{1}{4}(x - 4).
+\fitmath{L(x) = 2 + \frac{1}{4}(x - 4).}
 \]
 
 So $\sqrt{4.1} \approx L(4.1) = 2 + \tfrac14(0.1) = 2.025$ and $\sqrt{3.9} \approx L(3.9) = 2 - \tfrac14(0.1) = 1.975\mathclose{\text{.}}$ A calculator gives $\sqrt{4.1} \approx 2.024846$ and $\sqrt{3.9} \approx 1.974842\mathclose{\text{:}}$ both estimates are within 0.0002 of the true values, and both are a little too big, because the graph of $\sqrt x$ bends away below its tangent line (Figure 7.2, left).
@@ -271,7 +271,7 @@ Two things stand out. The error $\sqrt x - L(x)$ is always negative: the tangent
 Let $f$ be differentiable at $a\mathclose{\text{,}}$ with linearisation $L\mathclose{\text{,}}$ and let $E(x) = f(x) - L(x)$ be the error of the linear approximation. Then
 
 \[
-\lim_{x\to a}\frac{E(x)}{x - a} = 0.
+\fitmath{\lim_{x\to a}\frac{E(x)}{x - a} = 0.}
 \]
 
 That is, the error is small even compared with the distance $x - a\mathclose{\text{.}}$ Moreover, $L$ is the only linear function with this property: if $\ell(x) = c + m(x - a)$ and $\big(f(x) - \ell(x)\big)/(x - a) \to 0$ as $x \to a\mathclose{\text{,}}$ then $c = f(a)$ and $m = f'(a)\mathclose{\text{.}}$
@@ -281,7 +281,7 @@ That is, the error is small even compared with the distance $x - a\mathclose{\te
 For $x \ne a\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \frac{E(x)}{x - a} &= \frac{f(x) - f(a) - f'(a)(x - a)}{x - a} \\ &= \frac{f(x) - f(a)}{x - a} - f'(a). \end{aligned}
+\fitmath{\begin{aligned} \frac{E(x)}{x - a} &= \frac{f(x) - f(a) - f'(a)(x - a)}{x - a} \\ &= \frac{f(x) - f(a)}{x - a} - f'(a). \end{aligned}}
 \]
 
 As $x \to a$ the difference quotient approaches $f'(a)\mathclose{\text{,}}$ by the definition of the derivative (Module 4), so the whole expression approaches 0.
@@ -289,7 +289,7 @@ As $x \to a$ the difference quotient approaches $f'(a)\mathclose{\text{,}}$ by t
 Now suppose $\ell(x) = c + m(x - a)$ has the property. Then $f(x) - \ell(x) = \dfrac{f(x) - \ell(x)}{x - a}\,(x - a)$ approaches $0 \cdot 0 = 0\mathclose{\text{.}}$ But $f$ is continuous at $a\mathclose{\text{,}}$ because it is differentiable there (Module 4), so $f(x) - \ell(x)$ also approaches $f(a) - c\mathclose{\text{.}}$ Hence $c = f(a)\mathclose{\text{,}}$ and then
 
 \[
-\begin{aligned} \frac{f(x) - \ell(x)}{x - a} &= \frac{f(x) - f(a)}{x - a} - m \\ &\to f'(a) - m. \end{aligned}
+\fitmath{\begin{aligned} \frac{f(x) - \ell(x)}{x - a} &= \frac{f(x) - f(a)}{x - a} - m \\ &\to f'(a) - m. \end{aligned}}
 \]
 
 This limit is 0, so $m = f'(a)\mathclose{\text{.}}$
@@ -300,7 +300,7 @@ If you read the Going deeper box at the end of \hyperref[m04:differentiability]{
 Theorem 7.1 says that the error is small compared with $x - a\mathclose{\text{,}}$ but not how small. The table suggests a constant times $(x - a)^2\mathclose{\text{,}}$ and that is the usual case: if $f''$ is continuous near $a\mathclose{\text{,}}$ then, for $x$ near $a\mathclose{\text{,}}$
 
 \[
-f(x) - L(x) \approx \frac{f''(a)}{2}(x - a)^2,
+\fitmath{f(x) - L(x) \approx \frac{f''(a)}{2}(x - a)^2,}
 \]
 
 in the sense that $\big(f(x) - L(x)\big)/(x - a)^2$ approaches $f''(a)/2$ as $x \to a\mathclose{\text{.}}$ And if $\abs{f''} \le M$ between $a$ and $x\mathclose{\text{,}}$ then $\abs{f(x) - L(x)} \le \dfrac{M}{2}(x - a)^2\mathclose{\text{.}}$ Both follow from Taylor’s theorem, which Module 15 proves. For $\sqrt x$ at 4, $f''(x) = -\tfrac14 x^{-3/2}\mathclose{\text{,}}$ so $f''(4) = -\tfrac{1}{32}\mathclose{\text{,}}$ and the error at $x = 4.1$ should be about $-\tfrac{1}{64}(0.1)^2 \approx -0.000156\mathclose{\text{;}}$ the table gives $-0.000154\mathclose{\text{.}}$
@@ -315,7 +315,7 @@ Find the linearisation of $\sin\theta$ at 0, and the angles for which it is accu
 $\sin 0 = 0\mathclose{\text{,}}$ and the derivative of $\sin\theta$ is $\cos\theta$ (Module 5), with $\cos 0 = 1\mathclose{\text{.}}$ So $L(\theta) = 0 + 1\cdot(\theta - 0) = \theta\mathclose{\text{:}}$
 
 \[
-\sin\theta \approx \theta \quad\text{for } \theta \text{ near } 0,
+\fitmath{\sin\theta \approx \theta \quad\text{for } \theta \text{ near } 0,}
 \]
 
 with $\theta$ in radians. The table gives the relative error $(\theta - \sin\theta)/\sin\theta\mathclose{\text{,}}$ the error as a fraction of the true value (Section 7.3):
@@ -350,7 +350,7 @@ Leibniz’s notation $dy/dx$ looks like a fraction. Differentials give its two h
 Let $y = f(x)\mathclose{\text{,}}$ with $f$ differentiable. The \textbf{differential} $dx$ is an independent variable: it can be any real number. The \textbf{differential} $dy$ is then defined by
 
 \[
-dy = f'(x)\,dx.
+\fitmath{dy = f'(x)\,dx.}
 \]
 
 So $dy$ depends on two numbers, $x$ and $dx\mathclose{\text{.}}$
@@ -359,7 +359,7 @@ So $dy$ depends on two numbers, $x$ and $dx\mathclose{\text{.}}$
 For $dx \ne 0\mathclose{\text{,}}$ dividing by $dx$ gives $dy/dx = f'(x)\mathclose{\text{:}}$ the derivative is a quotient of differentials after all. Compare $dy$ with the actual change of $y$ when $x$ changes by $\Delta x = dx\mathclose{\text{,}}$
 
 \[
-\Delta y = f(x + dx) - f(x).
+\fitmath{\Delta y = f(x + dx) - f(x).}
 \]
 
 In Figure 7.2 (left), $\Delta y$ is the rise of the curve and $dy$ the rise of the tangent line between $a$ and $a + dx\mathclose{\text{:}}$ $dy = L(a + dx) - L(a)\mathclose{\text{.}}$ By Theorem 7.1, $\Delta y - dy$ is small compared with $dx$ when $dx$ is small, so $\Delta y \approx dy\mathclose{\text{.}}$
@@ -370,7 +370,7 @@ Let $y = x^3\mathclose{\text{.}}$ Find $dy$ and $\Delta y$ when $x = 2$ and $dx 
 $dy = 3x^2\,dx = 3 \cdot 4 \cdot 0.05 = 0.6\mathclose{\text{.}}$ The actual change is
 
 \[
-\begin{aligned} \Delta y &= 2.05^3 - 2^3 \\ &= 8.615125 - 8 = 0.615125. \end{aligned}
+\fitmath{\begin{aligned} \Delta y &= 2.05^3 - 2^3 \\ &= 8.615125 - 8 = 0.615125. \end{aligned}}
 \]
 
 The differential is off by $0.015125\mathclose{\text{,}}$ about 2.5\% of $\Delta y\mathclose{\text{.}}$ Expanding shows where the difference comes from: $(2 + dx)^3 - 8 = 12\,dx + 6\,(dx)^2 + (dx)^3\mathclose{\text{,}}$ and $dy = 12\,dx$ keeps only the first term.
@@ -385,7 +385,7 @@ $dy$ is not $\Delta y\mathclose{\text{.}}$ The differential is the change along 
 Every measurement has an error, and whatever you compute from a measured quantity inherits an error too. Differentials estimate it: if $x$ is measured with an error $\Delta x\mathclose{\text{,}}$ then $y = f(x)$ is computed with an error
 
 \[
-\Delta y \approx dy = f'(x)\,\Delta x.
+\fitmath{\Delta y \approx dy = f'(x)\,\Delta x.}
 \]
 
 \begin{definitionbox}{Definition 7.3\enspace\textperiodcentered\enspace Absolute and relative error}
@@ -405,13 +405,13 @@ Suppose the radius of a ball is measured as 10.0 cm, with an error of at most 0.
 \textbf{(a)} $V = \tfrac43\pi r^3\mathclose{\text{,}}$ so $dV = 4\pi r^2\,dr\mathclose{\text{.}}$ With $r = 10$ and $\abs{dr} \le 0.1\mathclose{\text{,}}$
 
 \[
-\abs{dV} \le 4\pi \cdot 10^2 \cdot 0.1 = 40\pi \approx 126 \text{ cm}^3.
+\fitmath{\abs{dV} \le 4\pi \cdot 10^2 \cdot 0.1 = 40\pi \approx 126 \text{ cm}^3.}
 \]
 
 The computed volume is $V = \tfrac{4000\pi}{3} \approx 4189$ cm³, so the relative error is at most about
 
 \[
-\frac{40\pi}{4000\pi/3} = \frac{3}{100} = 3\%.
+\fitmath{\frac{40\pi}{4000\pi/3} = \frac{3}{100} = 3\%.}
 \]
 
 The exact changes confirm the estimate: $V(10.1) - V(10) \approx 126.9$ cm³ and $V(9.9) - V(10) \approx -124.4$ cm³.
@@ -419,7 +419,7 @@ The exact changes confirm the estimate: $V(10.1) - V(10) \approx 126.9$ cm³ and
 \textbf{(b)} Divide $dV = 4\pi r^2\,dr$ by $V = \tfrac43\pi r^3\mathclose{\text{:}}$
 
 \[
-\frac{dV}{V} = 3\,\frac{dr}{r}.
+\fitmath{\frac{dV}{V} = 3\,\frac{dr}{r}.}
 \]
 
 The relative error of the volume is three times that of the radius. For a volume within 1\%, the radius must be within $\tfrac13\%\mathclose{\text{:}}$ for $r = 10$ cm, within $10 \times \tfrac{1}{300} \approx 0.033$ cm, a third of a millimetre.
@@ -428,7 +428,7 @@ The relative error of the volume is three times that of the radius. For a volume
 The same computation works for any power. If $y = c\,x^k\mathclose{\text{,}}$ with constants $c \ne 0$ and $k\mathclose{\text{,}}$ then $dy = ck\,x^{k-1}\,dx\mathclose{\text{,}}$ and dividing by $y\mathclose{\text{,}}$
 
 \[
-\frac{dy}{y} = k\,\frac{dx}{x}.
+\fitmath{\frac{dy}{y} = k\,\frac{dx}{x}.}
 \]
 
 So the relative error of a \mbox{$k$th} power is about $\abs{k}$ times the relative error of $x\mathclose{\text{.}}$ A square doubles it, a cube triples it and a square root halves it, whatever the constant $c\mathclose{\text{.}}$
@@ -447,22 +447,22 @@ Most equations cannot be solved exactly by algebra: no rearrangement of $\cos x 
 
 \textbf{The idea.} Near a root $r$ of $f\mathclose{\text{,}}$ replace the graph of $f$ by its tangent line at a point $x_0$ that you have, and solve the easy equation instead: where does the tangent line cross the \mbox{$x$-axis}? Call that point $x_1\mathclose{\text{.}}$ It is usually much closer to $r$ (Figure 7.3). Then repeat from $x_1\mathclose{\text{.}}$
 
-The tangent line at $\big(x_n, f(x_n)\big)\mathclose{\text{,}}$ where $x_n$ is read “x sub n”, is $y = f(x_n) + f'(x_n)(x - x_n)\mathclose{\text{,}}$ the linearisation of $f$ at $x_n\mathclose{\text{.}}$ It meets the \mbox{$x$-axis} where $y = 0\mathclose{\text{.}}$ If $f'(x_n) \ne 0\mathclose{\text{,}}$ solving $0 = f(x_n) + f'(x_n)(x - x_n)$ for $x$ gives $x = x_n - f(x_n)/f'(x_n)\mathclose{\text{.}}$
+The tangent line at $\big(x_n,\allowbreak f(x_n)\big)\mathclose{\text{,}}$ where $x_n$ is read “x sub n”, is $y = f(x_n) + f'(x_n)(x - x_n)\mathclose{\text{,}}$ the linearisation of $f$ at $x_n\mathclose{\text{.}}$ It meets the \mbox{$x$-axis} where $y = 0\mathclose{\text{.}}$ If $f'(x_n) \ne 0\mathclose{\text{,}}$ solving $0 = f(x_n) + f'(x_n)(x - x_n)$ for $x$ gives $x = x_n - f(x_n)/f'(x_n)\mathclose{\text{.}}$
 
 \begin{definitionbox}{Definition 7.4\enspace\textperiodcentered\enspace Newton’s method}
 To solve $f(x) = 0\mathclose{\text{,}}$ where $f$ is differentiable, choose a starting value $x_0$ and compute
 
 \[
-x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}, \quad n = 0, 1, 2, \dots,
+\fitmath{x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}, \quad n = 0, 1, 2, \dots,}
 \]
 
-as long as $f'(x_n) \ne 0\mathclose{\text{.}}$ The numbers $x_0, x_1, x_2, \dots$ are the \textbf{iterates}. Stop when they no longer change to the accuracy you need.
+as long as $f'(x_n) \ne 0\mathclose{\text{.}}$ The numbers $x_0,\allowbreak x_1,\allowbreak x_2,\allowbreak \dots$ are the \textbf{iterates}. Stop when they no longer change to the accuracy you need.
 \end{definitionbox}
 
 \begin{figurebox}
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-07-3.pdf}
-\captionof{figure}{Newton’s method for $f(x) = x^2 - 2\mathclose{\text{,}}$ starting from $x_0 = 3\mathclose{\text{.}}$ The tangent line at $\big(x_0, f(x_0)\big)$ meets the \mbox{$x$-axis} at $x_1 \approx 1.83\mathclose{\text{;}}$ the tangent line at $\big(x_1, f(x_1)\big)$ meets it at $x_2 \approx 1.46\mathclose{\text{.}}$ The next iterate, $x_3 \approx 1.415\mathclose{\text{,}}$ is too close to the root $\sqrt2$ to tell apart at this scale.}\label{m07:fig-07-3}
+\captionof{figure}{Newton’s method for $f(x) = x^2 - 2\mathclose{\text{,}}$ starting from $x_0 = 3\mathclose{\text{.}}$ The tangent line at $\big(x_0,\allowbreak f(x_0)\big)$ meets the \mbox{$x$-axis} at $x_1 \approx 1.83\mathclose{\text{;}}$ the tangent line at $\big(x_1,\allowbreak f(x_1)\big)$ meets it at $x_2 \approx 1.46\mathclose{\text{.}}$ The next iterate, $x_3 \approx 1.415\mathclose{\text{,}}$ is too close to the root $\sqrt2$ to tell apart at this scale.}\label{m07:fig-07-3}
 \end{figurebox}
 
 To say how good an iterate is, count its correct decimals. An approximation $\tilde x$ of a number $r$ is \textbf{correct to $d$ decimal places} if its absolute error is less than half a unit in the \mbox{$d$th} decimal place: $\abs{r - \tilde x} < 0.5 \times 10^{-d}\mathclose{\text{.}}$ Correct to 0 decimal places means within 0.5 of $r\mathclose{\text{;}}$ further away, $\tilde x$ has no correct decimals at all.
@@ -473,13 +473,13 @@ Use Newton’s method to compute $\sqrt2\mathclose{\text{,}}$ starting from $x_0
 $\sqrt2$ is the positive root of $f(x) = x^2 - 2\mathclose{\text{,}}$ with $f'(x) = 2x\mathclose{\text{.}}$ The step simplifies:
 
 \[
-\begin{aligned} x_{n+1} &= x_n - \frac{x_n^2 - 2}{2x_n} = \frac{2x_n^2 - x_n^2 + 2}{2x_n} \\ &= \frac12\Big(x_n + \frac{2}{x_n}\Big). \end{aligned}
+\fitmath{\begin{aligned} x_{n+1} &= x_n - \frac{x_n^2 - 2}{2x_n} = \frac{2x_n^2 - x_n^2 + 2}{2x_n} \\ &= \frac12\Big(x_n + \frac{2}{x_n}\Big). \end{aligned}}
 \]
 
 From $x_0 = 1\mathclose{\text{:}}$
 
 \[
-\begin{aligned} x_1 &= \tfrac12(1 + 2) = \tfrac32, \\ x_2 &= \tfrac12\Big(\tfrac32 + \tfrac43\Big) = \tfrac{17}{12}, \\ x_3 &= \tfrac12\Big(\tfrac{17}{12} + \tfrac{24}{17}\Big) = \tfrac{577}{408}. \end{aligned}
+\fitmath{\begin{aligned} x_1 &= \tfrac12(1 + 2) = \tfrac32, \\ x_2 &= \tfrac12\Big(\tfrac32 + \tfrac43\Big) = \tfrac{17}{12}, \\ x_3 &= \tfrac12\Big(\tfrac{17}{12} + \tfrac{24}{17}\Big) = \tfrac{577}{408}. \end{aligned}}
 \]
 
 Two more steps, done exactly by computer, give the table; compare $\sqrt2 = 1.414213562373095\ldots\mathclose{\text{:}}$
@@ -501,27 +501,27 @@ $\frac{886731088897}{627013566048}$ & $1.414213562373095$ & $0.000000000000000$ 
 \end{adjustbox}
 \end{center}
 
-The iterates $x_0, \dots, x_5$ are correct to 0, 0, 2, 5, 11 and 23 decimal places: from $x_2$ on, each step roughly doubles the number of correct decimals. (The table shows 15 decimals, so the last row looks exact; its error is about $9 \times 10^{-25}\mathclose{\text{.)}}$
+The iterates $x_0,\allowbreak \dots,\allowbreak x_5$ are correct to 0, 0, 2, 5, 11 and 23 decimal places: from $x_2$ on, each step roughly doubles the number of correct decimals. (The table shows 15 decimals, so the last row looks exact; its error is about $9 \times 10^{-25}\mathclose{\text{.)}}$
 \end{examplebox}
 
 \begin{examplebox}{Example 7.10\enspace\textperiodcentered\enspace Solving $\cos x = x$}
-Show that $\cos x = x$ has exactly one solution in $[0, 1]\mathclose{\text{,}}$ and find it with Newton’s method from $x_0 = 1\mathclose{\text{.}}$
+Show that $\cos x = x$ has exactly one solution in $[0,\allowbreak 1]\mathclose{\text{,}}$ and find it with Newton’s method from $x_0 = 1\mathclose{\text{.}}$
 
-Let $f(x) = \cos x - x\mathclose{\text{.}}$ Then $f(0) = 1 > 0$ and $f(1) = \cos 1 - 1 < 0\mathclose{\text{,}}$ so by the Intermediate Value Theorem (Module 3) $f$ has a root in $(0, 1)\mathclose{\text{.}}$ There is only one: on $[0, 1]\mathclose{\text{,}}$ $\cos x$ decreases (on the unit circle, the \mbox{$x$-coordinate} of the point at angle $x$ decreases as $x$ goes from 0 to $\pi\mathclose{\text{)}}$ and $-x$ decreases too, so $f$ is strictly decreasing and takes the value 0 only once.
+Let $f(x) = \cos x - x\mathclose{\text{.}}$ Then $f(0) = 1 > 0$ and $f(1) = \cos 1 - 1 < 0\mathclose{\text{,}}$ so by the Intermediate Value Theorem (Module 3) $f$ has a root in $(0,\allowbreak 1)\mathclose{\text{.}}$ There is only one: on $[0,\allowbreak 1]\mathclose{\text{,}}$ $\cos x$ decreases (on the unit circle, the \mbox{$x$-coordinate} of the point at angle $x$ decreases as $x$ goes from 0 to $\pi\mathclose{\text{)}}$ and $-x$ decreases too, so $f$ is strictly decreasing and takes the value 0 only once.
 
 With $f'(x) = -\sin x - 1\mathclose{\text{,}}$ Newton’s step is
 
 \[
-\begin{aligned} x_{n+1} &= x_n - \frac{\cos x_n - x_n}{-\sin x_n - 1} \\ &= x_n + \frac{\cos x_n - x_n}{\sin x_n + 1}. \end{aligned}
+\fitmath{\begin{aligned} x_{n+1} &= x_n - \frac{\cos x_n - x_n}{-\sin x_n - 1} \\ &= x_n + \frac{\cos x_n - x_n}{\sin x_n + 1}. \end{aligned}}
 \]
 
 From $x_0 = 1\mathclose{\text{:}}$ $x_1 = 1 + \dfrac{\cos 1 - 1}{\sin 1 + 1} \approx 1 + \dfrac{-0.45970}{1.84147} \approx 0.75036\mathclose{\text{.}}$ Further steps (the compute box below does them) give
 
 \[
-\begin{aligned} x_2 &\approx 0.7391129, \\ x_3 &\approx 0.739085133385, \\ x_4 &\approx 0.739085133215161, \end{aligned}
+\fitmath{\begin{aligned} x_2 &\approx 0.7391129, \\ x_3 &\approx 0.739085133385, \\ x_4 &\approx 0.739085133215161, \end{aligned}}
 \]
 
-correct to 1, 4, 9 and 19 decimal places for $x_1, \dots, x_4\mathclose{\text{.}}$ The solution is $x \approx 0.739085133215161\mathclose{\text{,}}$ to 15 decimal places.
+correct to 1, 4, 9 and 19 decimal places for $x_1,\allowbreak \dots,\allowbreak x_4\mathclose{\text{.}}$ The solution is $x \approx 0.739085133215161\mathclose{\text{,}}$ to 15 decimal places.
 \end{examplebox}
 
 \begin{computebox}{Compute it: Newton’s method in Python}
@@ -551,7 +551,7 @@ x4 = 0.7390851332151607   f(x4) = 0.0e+00
 x5 = 0.7390851332151607   f(x5) = 0.0e+00
 \end{codeoutput}
 
-After four steps $f(x_4)$ is exactly 0 in floating point, and the fifth step changes nothing: the iterates have reached the limit of double precision, about 16 significant digits. Bisection would need more than 50 halvings of $[0, 1]$ to get as close.
+After four steps $f(x_4)$ is exactly 0 in floating point, and the fifth step changes nothing: the iterates have reached the limit of double precision, about 16 significant digits. Bisection would need more than 50 halvings of $[0,\allowbreak 1]$ to get as close.
 
 Square roots work the same way. This function computes $\sqrt a$ with the step of Example 7.9, $x_{n+1} = \tfrac12(x_n + a/x_n)\mathclose{\text{.}}$ It starts above $\sqrt a\mathclose{\text{;}}$ Theorem 7.2 below shows that the iterates then decrease towards $\sqrt a\mathclose{\text{,}}$ so the function stops as soon as they stop decreasing:
 
@@ -578,7 +578,7 @@ for a in [2.0, 3.0, 1e6]:
 1000000.0 (1000.0, 16) 1000.0
 \end{codeoutput}
 
-For 3 and $10^6$ the answers agree with \code{math.sqrt} to the last digit. For 2 they differ in the last binary digit, by $2^{-52} \approx 2.2 \times 10^{-16}\mathclose{\text{:}}$ \code{math.sqrt} returns the floating-point number closest to $\sqrt2\mathclose{\text{,}}$ this function returns the next one down, and getting that last digit right takes more care than this short function does. The 16 steps for $10^6$ show the cost of a poor start: from $x_0 = 10^6\mathclose{\text{,}}$ each early step only halves $x\mathclose{\text{,}}$ because $a/x$ is tiny next to $x\mathclose{\text{;}}$ the digits start to double only near the root.
+For 3 and $10^6$ the answers agree with \code{math.\allowbreak{}sqrt} to the last digit. For 2 they differ in the last binary digit, by $2^{-52} \approx 2.2 \times 10^{-16}\mathclose{\text{:}}$ \code{math.\allowbreak{}sqrt} returns the floating-point number closest to $\sqrt2\mathclose{\text{,}}$ this function returns the next one down, and getting that last digit right takes more care than this short function does. The 16 steps for $10^6$ show the cost of a poor start: from $x_0 = 10^6\mathclose{\text{,}}$ each early step only halves $x\mathclose{\text{,}}$ because $a/x$ is tiny next to $x\mathclose{\text{;}}$ the digits start to double only near the root.
 \end{computebox}
 
 \subsection*{Why the digits double}\label{m07:quadratic}
@@ -586,10 +586,10 @@ For 3 and $10^6$ the answers agree with \code{math.sqrt} to the last digit. For 
 For square roots, the doubling can be proved in a few lines. For iterates it is convenient to subtract the other way round from an error: write $e_n = x_n - r\mathclose{\text{,}}$ where $r$ is the root. This is the error of $x_n$ (Definition 7.3) with its sign reversed: it is positive when $x_n$ is too big, and $\abs{e_n}$ is the absolute error.
 
 \begin{theorembox}{Theorem 7.2\enspace\textperiodcentered\enspace Newton’s method for square roots}
-Let $a > 0$ and $x_0 > 0\mathclose{\text{,}}$ and let $x_{n+1} = \tfrac12\big(x_n + a/x_n\big)$ for $n = 0, 1, 2, \dots\mathclose{\text{.}}$ Then
+Let $a > 0$ and $x_0 > 0\mathclose{\text{,}}$ and let $x_{n+1} = \tfrac12\big(x_n + a/x_n\big)$ for $n = 0,\allowbreak 1,\allowbreak 2,\allowbreak \dots\mathclose{\text{.}}$ Then
 
 \[
-x_{n+1} - \sqrt a = \frac{(x_n - \sqrt a)^2}{2x_n}.
+\fitmath{x_{n+1} - \sqrt a = \frac{(x_n - \sqrt a)^2}{2x_n}.}
 \]
 
 Consequently $x_n \ge \sqrt a$ for every $n \ge 1\mathclose{\text{,}}$ the iterates decrease from $x_1$ on, and they approach $\sqrt a\mathclose{\text{.}}$
@@ -599,13 +599,13 @@ Consequently $x_n \ge \sqrt a$ for every $n \ge 1\mathclose{\text{,}}$ the itera
 All the iterates are positive: $x_0 > 0\mathclose{\text{,}}$ and each step averages two positive numbers. Put the step over a common denominator and subtract $\sqrt a\mathclose{\text{:}}$
 
 \[
-\begin{aligned} x_{n+1} - \sqrt a &= \frac{x_n^2 + a}{2x_n} - \sqrt a \\ &= \frac{x_n^2 - 2\sqrt a\,x_n + a}{2x_n} \\ &= \frac{(x_n - \sqrt a)^2}{2x_n}. \end{aligned}
+\fitmath{\begin{aligned} x_{n+1} - \sqrt a &= \frac{x_n^2 + a}{2x_n} - \sqrt a \\ &= \frac{x_n^2 - 2\sqrt a\,x_n + a}{2x_n} \\ &= \frac{(x_n - \sqrt a)^2}{2x_n}. \end{aligned}}
 \]
 
 The right side is never negative, so $x_{n+1} \ge \sqrt a$ for every $n \ge 0\mathclose{\text{:}}$ all the iterates from $x_1$ on are at least $\sqrt a\mathclose{\text{.}}$ For such an $x_n\mathclose{\text{,}}$ $a/x_n \le \sqrt a \le x_n\mathclose{\text{,}}$ so $x_{n+1}\mathclose{\text{,}}$ the average of $a/x_n$ and $x_n\mathclose{\text{,}}$ is at most $x_n\mathclose{\text{:}}$ the iterates decrease. Finally, here the root is $\sqrt a\mathclose{\text{,}}$ so $e_n = x_n - \sqrt a\mathclose{\text{.}}$ For $n \ge 1\mathclose{\text{,}}$ $0 \le e_n < x_n\mathclose{\text{,}}$ so
 
 \[
-e_{n+1} = e_n \cdot \frac{e_n}{2x_n} \le \frac{e_n}{2},
+\fitmath{e_{n+1} = e_n \cdot \frac{e_n}{2x_n} \le \frac{e_n}{2},}
 \]
 
 and $e_n \le e_1/2^{n-1}\mathclose{\text{,}}$ which approaches 0.
@@ -619,7 +619,7 @@ The same happens for any function with a nonzero derivative at its root.
 Let $f(r) = 0\mathclose{\text{.}}$ Suppose that $f'$ and $f''$ are continuous on an open interval containing $r\mathclose{\text{,}}$ and that $f'(r) \ne 0\mathclose{\text{.}}$ Then there is a $\delta > 0$ such that, for every starting value $x_0$ with $\abs{x_0 - r} < \delta\mathclose{\text{,}}$ Newton’s method never meets $f'(x_n) = 0\mathclose{\text{,}}$ the iterates approach $r\mathclose{\text{,}}$ and $e_n = x_n - r$ satisfies
 
 \[
-\lim_{n\to\infty}\frac{e_{n+1}}{e_n^2} = \frac{f''(r)}{2f'(r)}
+\fitmath{\lim_{n\to\infty}\frac{e_{n+1}}{e_n^2} = \frac{f''(r)}{2f'(r)}}
 \]
 
 (if no iterate lands exactly on $r\mathclose{\text{).}}$ Each $e_{n+1}$ is roughly a fixed multiple of $e_n^2\mathclose{\text{,}}$ so each absolute error is roughly a fixed multiple of the square of the one before: Newton’s method \textbf{converges quadratically}.
@@ -628,7 +628,7 @@ Let $f(r) = 0\mathclose{\text{.}}$ Suppose that $f'$ and $f''$ are continuous on
 \textbf{The idea of the proof.} Newton’s step solves $L_n(x) = 0\mathclose{\text{,}}$ where $L_n$ is the linearisation of $f$ at $x_n\mathclose{\text{.}}$ The root solves $f(r) = 0$ instead, and by Section 7.2 the error of the linearisation at $r$ is $f(r) - L_n(r) \approx \tfrac12 f''(x_n)(r - x_n)^2\mathclose{\text{,}}$ so $L_n(r) \approx -\tfrac12 f''(x_n)\,e_n^2\mathclose{\text{.}}$ But $L_n$ is a line of slope $f'(x_n)$ that is 0 at $x_{n+1}\mathclose{\text{,}}$ so $L_n(r) = f'(x_n)(r - x_{n+1}) = -f'(x_n)\,e_{n+1}\mathclose{\text{.}}$ Equating the two expressions for $L_n(r)$ gives
 
 \[
-e_{n+1} \approx \frac{f''(x_n)}{2f'(x_n)}\,e_n^2.
+\fitmath{e_{n+1} \approx \frac{f''(x_n)}{2f'(x_n)}\,e_n^2.}
 \]
 
 Taylor’s theorem (Module 15) controls the error of the first $\approx$ and turns this idea into a proof. For $f(x) = x^2 - a$ the constant is $\dfrac{2}{2 \cdot 2\sqrt a} = \dfrac{1}{2\sqrt a}\mathclose{\text{,}}$ as in Theorem 7.2; for $\sqrt2$ it is $1/(2\sqrt2) \approx 0.354\mathclose{\text{,}}$ and the iterates of Example 7.9 indeed give $e_5/e_4^2 \approx 0.354\mathclose{\text{.}}$
@@ -642,7 +642,7 @@ Programs compute square roots constantly, in graphics, physics simulations and m
 \textbf{Few steps.} Write $x_n = \sqrt a\,(1 + \varepsilon_n)\mathclose{\text{,}}$ so that $\varepsilon_n = e_n/\sqrt a$ ($\varepsilon$ is the Greek “epsilon”) is positive when $x_n$ is too big, and $\abs{\varepsilon_n}$ is the relative error of $x_n\mathclose{\text{.}}$ Substituting this into the identity of Theorem 7.2 and dividing by $\sqrt a$ gives
 
 \[
-\varepsilon_{n+1} = \frac{\varepsilon_n^2}{2(1 + \varepsilon_n)}.
+\fitmath{\varepsilon_{n+1} = \frac{\varepsilon_n^2}{2(1 + \varepsilon_n)}.}
 \]
 
 From $\abs{\varepsilon_0} \le 0.01\mathclose{\text{:}}$ $\varepsilon_1 \le 0.0001/(2 \times 0.99) \approx 5.1 \times 10^{-5}\mathclose{\text{,}}$ and from then on $\varepsilon_n \ge 0\mathclose{\text{,}}$ so $\varepsilon_{n+1} \le \varepsilon_n^2/2\mathclose{\text{,}}$ which gives $\varepsilon_2 \le 1.3 \times 10^{-9}$ and $\varepsilon_3 \le 8.2 \times 10^{-19}\mathclose{\text{.}}$ That is far below the precision of double-precision numbers, a relative error of about $1.1 \times 10^{-16}\mathclose{\text{:}}$ three steps are enough.
@@ -667,10 +667,10 @@ Show that Newton’s method for $f(x) = \sqrt[3]{x}$ moves away from the root 0,
 For $x \ne 0\mathclose{\text{,}}$ $f'(x) = \dfrac{1}{3\sqrt[3]{x}^{\,2}}\mathclose{\text{:}}$ $\sqrt[3]{x}$ is the inverse of $x^3\mathclose{\text{,}}$ and the derivative of an inverse function (Module 6) is $1/\big(3u^2\big)$ at $u = \sqrt[3]{x}\mathclose{\text{.}}$ So, writing $u = \sqrt[3]{x_n}\mathclose{\text{,}}$ so that $x_n = u^3\mathclose{\text{,}}$
 
 \[
-\begin{aligned} x_{n+1} &= x_n - \frac{u}{1/(3u^2)} = x_n - 3u^3 \\ &= x_n - 3x_n = -2x_n. \end{aligned}
+\fitmath{\begin{aligned} x_{n+1} &= x_n - \frac{u}{1/(3u^2)} = x_n - 3u^3 \\ &= x_n - 3x_n = -2x_n. \end{aligned}}
 \]
 
-Each step doubles the distance from the root and switches sides: from $x_0 = 1$ the iterates are $-2, 4, -8, 16, \dots$ (Figure 7.4, right). Theorem 7.3 does not apply, because $f'(0)$ does not exist: the graph has a vertical tangent at its root. At any other point $(u^3, u)$ of the graph, the tangent has slope $1/(3u^2)\mathclose{\text{,}}$ a third of the slope $u/u^3 = 1/u^2$ of the line from that point to the root. So each tangent meets the axis three times as far from $x_n$ as the root is: at $-2x_n\mathclose{\text{,}}$ beyond the root.
+Each step doubles the distance from the root and switches sides: from $x_0 = 1$ the iterates are $-2,\allowbreak 4,\allowbreak -8,\allowbreak 16,\allowbreak \dots$ (Figure 7.4, right). Theorem 7.3 does not apply, because $f'(0)$ does not exist: the graph has a vertical tangent at its root. At any other point $(u^3,\allowbreak u)$ of the graph, the tangent has slope $1/(3u^2)\mathclose{\text{,}}$ a third of the slope $u/u^3 = 1/u^2$ of the line from that point to the root. So each tangent meets the axis three times as far from $x_n$ as the root is: at $-2x_n\mathclose{\text{,}}$ beyond the root.
 \end{examplebox}
 
 \begin{figurebox}
@@ -692,7 +692,7 @@ The web edition has an interactive demonstration here (\code{newton-method}): \u
 Module 2 evaluated limits of the form $0/0$ by algebra: factor and cancel, rationalise, or squeeze. Many such limits resist algebra. What is
 
 \[
-\lim_{x\to0}\frac{e^{2x} - 1}{\sin 3x}?
+\fitmath{\lim_{x\to0}\frac{e^{2x} - 1}{\sin 3x}?}
 \]
 
 The numerator and the denominator both approach 0, and there is nothing to cancel. The numbers suggest $2/3\mathclose{\text{:}}$
@@ -734,7 +734,7 @@ If $f(x) \to 0$ and $g(x) \to 0$ as $x \to a\mathclose{\text{,}}$ the limit of $
 Let $f$ and $g$ be defined on an open interval containing $a\mathclose{\text{,}}$ with $f(a) = g(a) = 0\mathclose{\text{.}}$ If $f'(a)$ and $g'(a)$ exist and $g'(a) \ne 0\mathclose{\text{,}}$ then
 
 \[
-\lim_{x\to a}\frac{f(x)}{g(x)} = \frac{f'(a)}{g'(a)}.
+\fitmath{\lim_{x\to a}\frac{f(x)}{g(x)} = \frac{f'(a)}{g'(a)}.}
 \]
 \end{theorembox}
 
@@ -742,7 +742,7 @@ Let $f$ and $g$ be defined on an open interval containing $a\mathclose{\text{,}}
 For $x \ne a$ in the interval, subtract $f(a) = 0$ and $g(a) = 0\mathclose{\text{,}}$ then divide the numerator and the denominator by $x - a \ne 0\mathclose{\text{:}}$
 
 \[
-\frac{f(x)}{g(x)} = \frac{f(x) - f(a)}{g(x) - g(a)} = \frac{\dfrac{f(x) - f(a)}{x - a}}{\dfrac{g(x) - g(a)}{x - a}}.
+\fitmath{\frac{f(x)}{g(x)} = \frac{f(x) - f(a)}{g(x) - g(a)} = \frac{\dfrac{f(x) - f(a)}{x - a}}{\dfrac{g(x) - g(a)}{x - a}}.}
 \]
 
 As $x \to a\mathclose{\text{,}}$ the numerator approaches $f'(a)$ and the denominator approaches $g'(a)\mathclose{\text{,}}$ by the definition of the derivative (Module 4). Since $g'(a) \ne 0\mathclose{\text{,}}$ the quotient law for limits (Module 2) gives the limit $f'(a)/g'(a)\mathclose{\text{.}}$
@@ -756,7 +756,7 @@ Find $\displaystyle\lim_{x\to0}\frac{e^{2x} - 1}{\sin 3x}\mathclose{\text{.}}$
 Let $f(x) = e^{2x} - 1$ and $g(x) = \sin 3x\mathclose{\text{.}}$ Both are differentiable everywhere, with $f(0) = e^0 - 1 = 0$ and $g(0) = \sin 0 = 0\mathclose{\text{.}}$ By the chain rule $f'(x) = 2e^{2x}$ and $g'(x) = 3\cos 3x\mathclose{\text{,}}$ so $f'(0) = 2$ and $g'(0) = 3 \ne 0\mathclose{\text{.}}$ By Theorem 7.4,
 
 \[
-\lim_{x\to0}\frac{e^{2x} - 1}{\sin 3x} = \frac{f'(0)}{g'(0)} = \frac{2}{3},
+\fitmath{\lim_{x\to0}\frac{e^{2x} - 1}{\sin 3x} = \frac{f'(0)}{g'(0)} = \frac{2}{3},}
 \]
 
 as the table and Figure 7.5 suggested.
@@ -768,16 +768,16 @@ The simple form needs $f(a) = g(a) = 0$ and $g'(a) \ne 0\mathclose{\text{,}}$ an
 Let $f$ and $g$ be differentiable on an open interval $I$ containing $a\mathclose{\text{,}}$ except possibly at $a$ itself, with $g'(x) \ne 0$ for every $x \ne a$ in $I\mathclose{\text{.}}$ Suppose that the limit of $f(x)/g(x)$ as $x \to a$ has one of the indeterminate forms $0/0$ or $\infty/\infty\mathclose{\text{.}}$ If
 
 \[
-\lim_{x\to a}\frac{f'(x)}{g'(x)} = L,
+\fitmath{\lim_{x\to a}\frac{f'(x)}{g'(x)} = L,}
 \]
 
 where $L$ is a real number, $\infty$ or $-\infty\mathclose{\text{,}}$ then
 
 \[
-\lim_{x\to a}\frac{f(x)}{g(x)} = L.
+\fitmath{\lim_{x\to a}\frac{f(x)}{g(x)} = L.}
 \]
 
-The same holds for one-sided limits, with $I$ an open interval that has $a$ as an endpoint, and for $x \to \infty$ or $x \to -\infty\mathclose{\text{,}}$ with $I$ an interval $(b, \infty)$ or $(-\infty, b)\mathclose{\text{.}}$
+The same holds for one-sided limits, with $I$ an open interval that has $a$ as an endpoint, and for $x \to \infty$ or $x \to -\infty\mathclose{\text{,}}$ with $I$ an interval $(b,\allowbreak \infty)$ or $(-\infty,\allowbreak b)\mathclose{\text{.}}$
 \end{theorembox}
 
 Module 8 proves this general form, in a Going deeper box, with Cauchy’s mean value theorem; the proof needs tools that you do not have yet. Each hypothesis is needed. The form must be indeterminate (the first pitfall below); $g'$ must not be 0 near $a\mathclose{\text{,}}$ so that $f'/g'$ is defined there; and the limit of $f'/g'$ must exist: if it does not, the rule says nothing (the third pitfall).
@@ -788,25 +788,25 @@ Find $\displaystyle\lim_{x\to0}\frac{e^x - 1 - x}{x^2}\mathclose{\text{.}}$
 At $x = 0$ the numerator is $1 - 1 - 0 = 0$ and the denominator is 0: the form is $0/0\mathclose{\text{.}}$ The simple form does not apply, because the derivative of $x^2\mathclose{\text{,}}$ $2x\mathclose{\text{,}}$ is 0 at 0. Theorem 7.5 applies (near 0, $2x \ne 0$ except at 0) and says that the limit equals
 
 \[
-\lim_{x\to0}\frac{e^x - 1}{2x},
+\fitmath{\lim_{x\to0}\frac{e^x - 1}{2x},}
 \]
 
 if this limit exists. It has the form $0/0$ again, and now the simple form applies: $f_1(x) = e^x - 1$ and $g_1(x) = 2x$ have $f_1(0) = g_1(0) = 0\mathclose{\text{,}}$ $f_1'(0) = e^0 = 1$ and $g_1'(0) = 2 \ne 0\mathclose{\text{,}}$ so this limit is $\tfrac12\mathclose{\text{.}}$ Therefore
 
 \[
-\lim_{x\to0}\frac{e^x - 1 - x}{x^2} = \frac12.
+\fitmath{\lim_{x\to0}\frac{e^x - 1 - x}{x^2} = \frac12.}
 \]
 
 The answer says something about $e^x\mathclose{\text{:}}$ near 0, $e^x - 1 - x \approx \tfrac12 x^2\mathclose{\text{,}}$ that is, $e^x \approx 1 + x + \tfrac12 x^2\mathclose{\text{,}}$ a better approximation than the linearisation $1 + x\mathclose{\text{.}}$ Module 15 takes this idea much further.
 \end{examplebox}
 
 \begin{examplebox}{Example 7.14\enspace\textperiodcentered\enspace A limit at infinity}
-In machine learning, the \textbf{softplus} function $s(x) = \ln(1 + e^x)$ is a smooth version of the function $\operatorname{ReLU}(x) = \max(0, x)$ of \hyperref[m01:piecewise]{Section 1.3}. Show that $s(x)/x \to 1$ as $x \to \infty\mathclose{\text{.}}$
+In machine learning, the \textbf{softplus} function $s(x) = \ln(1 + e^x)$ is a smooth version of the function $\operatorname{ReLU}(x) = \max(0,\allowbreak x)$ of \hyperref[m01:piecewise]{Section 1.3}. Show that $s(x)/x \to 1$ as $x \to \infty\mathclose{\text{.}}$
 
 As $x \to \infty\mathclose{\text{,}}$ $\ln(1 + e^x) \to \infty$ and $x \to \infty\mathclose{\text{:}}$ the form is $\infty/\infty\mathclose{\text{.}}$ The derivatives are $\dfrac{e^x}{1 + e^x}$ (chain rule) and 1, which is never 0, and dividing the numerator and the denominator by $e^x\mathclose{\text{,}}$
 
 \[
-\begin{aligned} \lim_{x\to\infty}\frac{e^x/(1 + e^x)}{1} &= \lim_{x\to\infty}\frac{1}{e^{-x} + 1} \\ &= \frac{1}{0 + 1} = 1. \end{aligned}
+\fitmath{\begin{aligned} \lim_{x\to\infty}\frac{e^x/(1 + e^x)}{1} &= \lim_{x\to\infty}\frac{1}{e^{-x} + 1} \\ &= \frac{1}{0 + 1} = 1. \end{aligned}}
 \]
 
 By Theorem 7.5, $s(x)/x \to 1\mathclose{\text{:}}$ for large $x\mathclose{\text{,}}$ softplus behaves like ReLU, which equals $x$ there.
@@ -835,7 +835,7 @@ L’Hôpital’s rule gives $\displaystyle\lim_{\theta\to0}\frac{\sin\theta}{\th
 Products, differences and powers have indeterminate forms too. As $x \to \infty\mathclose{\text{,}}$ $1/x \to 0$ and $x \to \infty\mathclose{\text{,}}$ yet
 
 \[
-\frac{1}{x}\cdot x \to 1, \quad \frac{1}{x^2}\cdot x \to 0, \quad \frac{1}{x}\cdot x^2 \to \infty.
+\fitmath{\frac{1}{x}\cdot x \to 1, \quad \frac{1}{x^2}\cdot x \to 0, \quad \frac{1}{x}\cdot x^2 \to \infty.}
 \]
 
 A product of the form $0\cdot\infty$ can approach anything. The same is true of differences of the form $\infty - \infty$ and of powers of the forms $1^\infty\mathclose{\text{,}}$ $0^0$ and $\infty^0\mathclose{\text{;}}$ these are \textbf{indeterminate forms} too. The strategy for each is to rewrite the expression as a quotient of the form $0/0$ or $\infty/\infty\mathclose{\text{,}}$ and use L’Hôpital’s rule.
@@ -850,13 +850,13 @@ Find $\displaystyle\lim_{x\to0^+} x\ln x\mathclose{\text{.}}$
 As $x \to 0^+\mathclose{\text{,}}$ $x \to 0$ and $\ln x \to -\infty\mathclose{\text{:}}$ the form is $0\cdot\infty\mathclose{\text{.}}$ Write the product as $\dfrac{\ln x}{1/x}\mathclose{\text{,}}$ of the form $\infty/\infty$ (the top approaches $-\infty\mathclose{\text{,}}$ the bottom $\infty\mathclose{\text{).}}$ The quotient of the derivatives is
 
 \[
-\frac{1/x}{-1/x^2} = -x \;\to\; 0,
+\fitmath{\frac{1/x}{-1/x^2} = -x \;\to\; 0,}
 \]
 
 and $-1/x^2 \ne 0\mathclose{\text{,}}$ so by Theorem 7.5
 
 \[
-\lim_{x\to0^+} x\ln x = 0.
+\fitmath{\lim_{x\to0^+} x\ln x = 0.}
 \]
 
 The factor $x$ wins against $\ln x\mathclose{\text{.}}$ The other choice, $\dfrac{x}{1/\ln x}\mathclose{\text{,}}$ leads to $\dfrac{1}{-1/\big(x(\ln x)^2\big)} = -x(\ln x)^2\mathclose{\text{,}}$ which is worse than where you started.
@@ -870,19 +870,19 @@ Find $\displaystyle\lim_{x\to1}\Big(\frac{x}{x - 1} - \frac{1}{\ln x}\Big)\mathc
 As $x \to 1^+$ both terms approach $\infty\mathclose{\text{,}}$ and as $x \to 1^-$ both approach $-\infty\mathclose{\text{.}}$ Over the common denominator $(x - 1)\ln x\mathclose{\text{,}}$
 
 \[
-\frac{x}{x - 1} - \frac{1}{\ln x} = \frac{x\ln x - (x - 1)}{(x - 1)\ln x},
+\fitmath{\frac{x}{x - 1} - \frac{1}{\ln x} = \frac{x\ln x - (x - 1)}{(x - 1)\ln x},}
 \]
 
 of the form $0/0$ at $x = 1\mathclose{\text{.}}$ Differentiate the top and the bottom, each with the product rule:
 
 \[
-\frac{\ln x + 1 - 1}{\ln x + (x - 1)/x} = \frac{\ln x}{\ln x + 1 - 1/x}.
+\fitmath{\frac{\ln x + 1 - 1}{\ln x + (x - 1)/x} = \frac{\ln x}{\ln x + 1 - 1/x}.}
 \]
 
 Theorem 7.5 needs the derivative of the bottom to be non-zero near 1, except at 1, and it is: for $x > 1\mathclose{\text{,}}$ $\ln x$ and $1 - 1/x$ are both positive, and for $0 < x < 1$ both are negative. The new quotient is $0/0$ again, and now the simple form applies with $f(x) = \ln x$ and $g(x) = \ln x + 1 - 1/x\mathclose{\text{:}}$ $f'(1) = 1$ and, since $g'(x) = 1/x + 1/x^2\mathclose{\text{,}}$ $g'(1) = 2\mathclose{\text{.}}$ So, by Theorems 7.4 and 7.5,
 
 \[
-\lim_{x\to1}\Big(\frac{x}{x - 1} - \frac{1}{\ln x}\Big) = \frac12.
+\fitmath{\lim_{x\to1}\Big(\frac{x}{x - 1} - \frac{1}{\ln x}\Big) = \frac12.}
 \]
 \end{examplebox}
 
@@ -891,7 +891,7 @@ Theorem 7.5 needs the derivative of the bottom to be non-zero near 1, except at 
 The forms $1^\infty\mathclose{\text{,}}$ $0^0$ and $\infty^0$ arise in limits of $f(x)^{g(x)}\mathclose{\text{,}}$ with $f(x) > 0\mathclose{\text{.}}$ Take logarithms: if $y = f(x)^{g(x)}\mathclose{\text{,}}$ then
 
 \[
-\ln y = g(x)\ln f(x),
+\fitmath{\ln y = g(x)\ln f(x),}
 \]
 
 which has the form $0\cdot\infty$ in all three cases. Find the limit $L$ of $\ln y\mathclose{\text{;}}$ then, because $e^x$ is continuous (Module 3), $y = e^{\ln y}$ approaches $e^L\mathclose{\text{.}}$
@@ -902,16 +902,16 @@ Show that $\displaystyle\lim_{x\to\infty}\Big(1 + \frac{a}{x}\Big)^x = e^a$ for 
 For $a = 0$ every value is $1^x = 1 = e^0\mathclose{\text{.}}$ For $a \ne 0$ the form is $1^\infty\mathclose{\text{.}}$ Let $y = (1 + a/x)^x\mathclose{\text{,}}$ for $x > \abs{a}\mathclose{\text{,}}$ so that $1 + a/x > 0\mathclose{\text{.}}$ Then
 
 \[
-\ln y = x\ln\Big(1 + \frac{a}{x}\Big) = \frac{\ln(1 + a/x)}{1/x},
+\fitmath{\ln y = x\ln\Big(1 + \frac{a}{x}\Big) = \frac{\ln(1 + a/x)}{1/x},}
 \]
 
 of the form $0/0\mathclose{\text{.}}$ The top and the bottom are differentiable for $x > \abs{a}\mathclose{\text{,}}$ and the derivative of the bottom, $-1/x^2\mathclose{\text{,}}$ is never 0. Differentiate the top (chain rule) and the bottom:
 
 \[
-\frac{\dfrac{1}{1 + a/x}\cdot\Big(-\dfrac{a}{x^2}\Big)}{-\dfrac{1}{x^2}} = \frac{a}{1 + a/x} \;\to\; a.
+\fitmath{\frac{\dfrac{1}{1 + a/x}\cdot\Big(-\dfrac{a}{x^2}\Big)}{-\dfrac{1}{x^2}} = \frac{a}{1 + a/x} \;\to\; a.}
 \]
 
-So $\ln y \to a$ by Theorem 7.5, and $y \to e^a\mathclose{\text{.}}$ With $a = 1\mathclose{\text{,}}$ $(1 + 1/x)^x \to e$ as $x \to \infty\mathclose{\text{,}}$ and therefore also as $x$ runs through the whole numbers $n = 1, 2, 3, \dots\mathclose{\text{.}}$
+So $\ln y \to a$ by Theorem 7.5, and $y \to e^a\mathclose{\text{.}}$ With $a = 1\mathclose{\text{,}}$ $(1 + 1/x)^x \to e$ as $x \to \infty\mathclose{\text{,}}$ and therefore also as $x$ runs through the whole numbers $n = 1,\allowbreak 2,\allowbreak 3,\allowbreak \dots\mathclose{\text{.}}$
 \end{examplebox}
 
 This is the compound interest of Module 6, whose \hyperref[m06:two-routes]{Theorem 6.6} proved the same limit for whole numbers $n\mathclose{\text{,}}$ from the derivative of $\ln$ at 1; L’Hôpital’s rule gives a second proof, for every real $x\mathclose{\text{.}}$ Interest at a rate $a$ a year, added $n$ times a year, multiplies money by $(1 + a/n)^n$ in a year, and as $n$ grows that approaches $e^a\mathclose{\text{,}}$ the factor for interest added continuously.
@@ -994,7 +994,7 @@ for n in [10, 10**6, 10**12, 10**15, 10**16]:
 10000000000000000 1.0
 \end{codeoutput}
 
-Up to $n = 10^6$ the values approach $e = 2.71828\ldots\mathclose{\text{;}}$ then they go wrong. For $n = 10^{16}\mathclose{\text{,}}$ $1 + 10^{-16}$ rounds to exactly 1, and $1^n = 1\mathclose{\text{.}}$ For $n = 10^{12}$ and $10^{15}\mathclose{\text{,}}$ $1 + 1/n$ is stored with a tiny relative error, and raising it to the power $n$ multiplies that error by about $n\mathclose{\text{:}}$ the condition number of $u^n$ is $n$ (the note in Section 7.3). The cure is to avoid forming $1 + 1/n$ at all: \code{math.log1p(u)} computes $\ln(1 + u)$ accurately for small $u\mathclose{\text{,}}$ and $(1 + 1/n)^n = e^{n\ln(1 + 1/n)}\mathclose{\text{.}}$
+Up to $n = 10^6$ the values approach $e = 2.71828\ldots\mathclose{\text{;}}$ then they go wrong. For $n = 10^{16}\mathclose{\text{,}}$ $1 + 10^{-16}$ rounds to exactly 1, and $1^n = 1\mathclose{\text{.}}$ For $n = 10^{12}$ and $10^{15}\mathclose{\text{,}}$ $1 + 1/n$ is stored with a tiny relative error, and raising it to the power $n$ multiplies that error by about $n\mathclose{\text{:}}$ the condition number of $u^n$ is $n$ (the note in Section 7.3). The cure is to avoid forming $1 + 1/n$ at all: \code{math.\allowbreak{}log1p(u)} computes $\ln(1 + u)$ accurately for small $u\mathclose{\text{,}}$ and $(1 + 1/n)^n = e^{n\ln(1 + 1/n)}\mathclose{\text{.}}$
 
 \codetitle{Python}
 \begin{codepython}
@@ -1016,7 +1016,7 @@ Module 3 ranked functions by how fast they grow as $x \to \infty$ (\hyperref[m03
 For every $p > 0\mathclose{\text{,}}$
 
 \[
-\lim_{x\to\infty}\frac{\ln x}{x^p} = 0.
+\fitmath{\lim_{x\to\infty}\frac{\ln x}{x^p} = 0.}
 \]
 \end{theorembox}
 
@@ -1024,7 +1024,7 @@ For every $p > 0\mathclose{\text{,}}$
 As $x \to \infty\mathclose{\text{,}}$ $\ln x \to \infty$ and $x^p \to \infty\mathclose{\text{,}}$ and the derivative of $x^p\mathclose{\text{,}}$ $px^{p-1}$ (Module 6), is not 0 for $x > 0\mathclose{\text{.}}$ The quotient of the derivatives is
 
 \[
-\frac{1/x}{px^{p-1}} = \frac{1}{px^p} \;\to\; 0,
+\fitmath{\frac{1/x}{px^{p-1}} = \frac{1}{px^p} \;\to\; 0,}
 \]
 
 so by L’Hôpital’s rule (Theorem 7.5) $\ln x/x^p \to 0\mathclose{\text{.}}$
@@ -1053,7 +1053,7 @@ $10^{100}$ & $2.303\times10^{-8}$ \\
 For every real number $p$ and every $a > 1\mathclose{\text{,}}$
 
 \[
-\lim_{x\to\infty}\frac{x^p}{a^x} = 0.
+\fitmath{\lim_{x\to\infty}\frac{x^p}{a^x} = 0.}
 \]
 \end{theorembox}
 
@@ -1061,7 +1061,7 @@ For every real number $p$ and every $a > 1\mathclose{\text{,}}$
 First let $a = e$ and let $p = n$ be a whole number, $n \ge 1\mathclose{\text{.}}$ The quotient $x^n/e^x$ has the form $\infty/\infty\mathclose{\text{,}}$ and the derivative of $e^x$ is never 0. L’Hôpital’s rule turns it into $nx^{n-1}/e^x\mathclose{\text{,}}$ which has the form $\infty/\infty$ again if $n \ge 2\mathclose{\text{.}}$ After $n$ applications,
 
 \[
-\frac{x^n}{e^x},\; \frac{nx^{n-1}}{e^x},\; \frac{n(n-1)x^{n-2}}{e^x},\; \dots,\; \frac{n!}{e^x},
+\fitmath{\frac{x^n}{e^x},\; \frac{nx^{n-1}}{e^x},\; \frac{n(n-1)x^{n-2}}{e^x},\; \dots,\; \frac{n!}{e^x},}
 \]
 
 where $n! = n(n-1)\cdots2\cdot1$ (Module 3). The last quotient approaches 0. By Theorem 7.5 each quotient in the list has the same limit as the next one, so, working backwards, all of them approach 0. (For $n = 0\mathclose{\text{,}}$ $1/e^x \to 0$ directly.)
@@ -1071,7 +1071,7 @@ Next, any real $p\mathclose{\text{:}}$ choose a whole number $n \ge p\mathclose{
 Finally, any $a > 1\mathclose{\text{:}}$ then $\ln a > 0$ and $a^x = e^{x\ln a}\mathclose{\text{.}}$ Put $u = x\ln a\mathclose{\text{,}}$ which approaches $\infty$ with $x\mathclose{\text{;}}$ then
 
 \[
-\frac{x^p}{a^x} = \frac{(u/\ln a)^p}{e^u} = \frac{1}{(\ln a)^p}\cdot\frac{u^p}{e^u} \;\to\; 0.
+\fitmath{\frac{x^p}{a^x} = \frac{(u/\ln a)^p}{e^u} = \frac{1}{(\ln a)^p}\cdot\frac{u^p}{e^u} \;\to\; 0.}
 \]
 \end{proof}
 
@@ -1209,7 +1209,7 @@ Find each limit.
 
 \begin{exercisebox}{Exercise 7.9\enspace\textperiodcentered\enspace Solving $e^{-x} = x$\hfill \stars{2}}\label{m07:ex-7-9}
 \begin{itemize}[label={},leftmargin=1.2em]
-\item (a) Show that the equation $e^{-x} = x$ has exactly one solution in $[0, 1]\mathclose{\text{.}}$
+\item (a) Show that the equation $e^{-x} = x$ has exactly one solution in $[0,\allowbreak 1]\mathclose{\text{.}}$
 \item (b) Show that Newton’s method for $f(x) = x - e^{-x}$ has the step $x_{n+1} = \dfrac{1 + x_n}{1 + e^{x_n}}\mathclose{\text{.}}$
 \item (c) Starting from $x_0 = 0.5\mathclose{\text{,}}$ compute $x_1$ and $x_2\mathclose{\text{.}}$ Given that the solution is $0.5671432904\ldots\mathclose{\text{,}}$ how many decimal places of each are correct?
 \end{itemize}
@@ -1284,7 +1284,7 @@ Suppose $x$ is known with a small relative error $\rho$ (Greek “rho”), and $
 \end{enumerate}
 \item Newton’s method for $f(x) = \sqrt[3]{x}$ from $x_0 = 1$ produces
 \begin{enumerate}[label=(\Alph*),itemsep=1pt,topsep=2pt]
-\item $-2, 4, -8, \dots\mathclose{\text{:}}$ the iterates run away from the root 0
+\item $-2,\allowbreak 4,\allowbreak -8,\allowbreak \dots\mathclose{\text{:}}$ the iterates run away from the root 0
 \item the root 0 after one step
 \item an error, because $f'(1) = 0$
 \item iterates that approach 0 slowly
@@ -1322,7 +1322,7 @@ Suppose $x$ is known with a small relative error $\rho$ (Greek “rho”), and $
 \textbf{(a)} The volume is $V = \tfrac43\pi r^3\mathclose{\text{.}}$ Differentiate with respect to $t$ (chain rule): $\dfrac{dV}{dt} = 4\pi r^2\,\dfrac{dr}{dt}\mathclose{\text{.}}$ With $dV/dt = 100$ and $r = 10\mathclose{\text{:}}$ $100 = 400\pi\,\dfrac{dr}{dt}\mathclose{\text{,}}$ so
 
 \[
-\frac{dr}{dt} = \frac{1}{4\pi} \approx 0.0796 \text{ cm/s}.
+\fitmath{\frac{dr}{dt} = \frac{1}{4\pi} \approx 0.0796 \text{ cm/s}.}
 \]
 
 \textbf{(b)} $\dfrac{dS}{dt} = 8\pi r\,\dfrac{dr}{dt} = 8\pi \cdot 10 \cdot \dfrac{1}{4\pi} = 20$ cm²/s.
@@ -1334,7 +1334,7 @@ Suppose $x$ is known with a small relative error $\rho$ (Greek “rho”), and $
 \textbf{(a)} $f(27) = 3$ and $f'(x) = \tfrac13 x^{-2/3}\mathclose{\text{,}}$ so $f'(27) = \dfrac{1}{3 \cdot 9} = \dfrac{1}{27}$ and
 
 \[
-L(x) = 3 + \frac{x - 27}{27}.
+\fitmath{L(x) = 3 + \frac{x - 27}{27}.}
 \]
 
 So $\sqrt[3]{26} \approx 3 - \tfrac{1}{27} = \tfrac{80}{27} \approx 2.96296$ and $\sqrt[3]{28} \approx 3 + \tfrac{1}{27} = \tfrac{82}{27} \approx 3.03704\mathclose{\text{.}}$
@@ -1358,7 +1358,7 @@ So $\sqrt[3]{26} \approx 3 - \tfrac{1}{27} = \tfrac{80}{27} \approx 2.96296$ and
 \textbf{(a)} $f'(x) = 3x^2 - 2\mathclose{\text{.}}$ Write $x$ for $x_n\mathclose{\text{,}}$ and put the step over the common denominator $3x^2 - 2\mathclose{\text{:}}$
 
 \[
-\begin{aligned} &x - \frac{x^3 - 2x - 5}{3x^2 - 2} \\ &\quad= \frac{3x^3 - 2x - x^3 + 2x + 5}{3x^2 - 2} \\ &\quad= \frac{2x^3 + 5}{3x^2 - 2}. \end{aligned}
+\fitmath{\begin{aligned} &x - \frac{x^3 - 2x - 5}{3x^2 - 2} \\ &\quad= \frac{3x^3 - 2x - x^3 + 2x + 5}{3x^2 - 2} \\ &\quad= \frac{2x^3 + 5}{3x^2 - 2}. \end{aligned}}
 \]
 
 So $x_{n+1} = \dfrac{2x_n^3 + 5}{3x_n^2 - 2}\mathclose{\text{.}}$
@@ -1366,7 +1366,7 @@ So $x_{n+1} = \dfrac{2x_n^3 + 5}{3x_n^2 - 2}\mathclose{\text{.}}$
 \textbf{(b)} $x_1 = \dfrac{2 \cdot 8 + 5}{3 \cdot 4 - 2} = \dfrac{21}{10} = 2.1\mathclose{\text{.}}$ Then, with $2.1^3 = 9.261$ and $2.1^2 = 4.41\mathclose{\text{,}}$
 
 \[
-\begin{aligned} x_2 &= \frac{2 \cdot 9.261 + 5}{3 \cdot 4.41 - 2} = \frac{23.522}{11.23} \\ &= \frac{11761}{5615} \approx 2.094568. \end{aligned}
+\fitmath{\begin{aligned} x_2 &= \frac{2 \cdot 9.261 + 5}{3 \cdot 4.41 - 2} = \frac{23.522}{11.23} \\ &= \frac{11761}{5615} \approx 2.094568. \end{aligned}}
 \]
 
 \textbf{(c)} The errors are $\abs{x_0 - r} \approx 0.095\mathclose{\text{,}}$ $\abs{x_1 - r} \approx 0.0054$ and $\abs{x_2 - r} \approx 0.000017\mathclose{\text{.}}$ Compare them with $0.5 \times 10^{-d}\mathclose{\text{:}}$ $x_0$ is correct to 0 decimal places ($0.095 < 0.5$ but not $< 0.05\mathclose{\text{),}}$ $x_1$ to 1 ($0.0054 < 0.05$ but not $< 0.005\mathclose{\text{)}}$ and $x_2$ to 4 ($0.000017 < 0.00005$ but not $< 0.000005\mathclose{\text{).}}$ The next iterate is correct to 9 decimal places.
@@ -1374,7 +1374,7 @@ So $x_{n+1} = \dfrac{2x_n^3 + 5}{3x_n^2 - 2}\mathclose{\text{.}}$
 \textbf{(d)} $f'(0.8) = 3 \cdot 0.64 - 2 = -0.08$ is nearly 0: $0.8$ is close to $\sqrt{2/3} \approx 0.816\mathclose{\text{,}}$ where $f'(x) = 0\mathclose{\text{,}}$ so the tangent line at $x_0$ is nearly horizontal and meets the \mbox{$x$-axis} far away. With $f(0.8) = 0.512 - 1.6 - 5 = -6.088\mathclose{\text{,}}$
 
 \[
-\begin{aligned} x_1 &= 0.8 - \frac{-6.088}{-0.08} \\ &= 0.8 - 76.1 = -75.3, \end{aligned}
+\fitmath{\begin{aligned} x_1 &= 0.8 - \frac{-6.088}{-0.08} \\ &= 0.8 - 76.1 = -75.3, \end{aligned}}
 \]
 
 about 77 units from the root. Here the method recovers, slowly: for large $\abs{x_n}$ the step $\dfrac{2x_n^3 + 5}{3x_n^2 - 2}$ is close to $\tfrac23 x_n\mathclose{\text{,}}$ so each step shrinks the iterate by only about a third, and $x_{12} \approx 1.97$ is the first iterate near the root again. From there the correct digits double as usual. The widget of Section 7.4 shows the whole journey.
@@ -1384,13 +1384,13 @@ about 77 units from the root. Here the method recovers, slowly: for large $\abs{
 Let $x$ be B’s distance east of the crossroads, $y$ A’s distance north of it, and $z$ the distance between the cars, in kilometres, at time $t$ in hours. Both cars approach the crossroads, so $x$ and $y$ decrease: $dx/dt = -60$ and $dy/dt = -90\mathclose{\text{.}}$ By Pythagoras’ theorem, at every instant
 
 \[
-z^2 = x^2 + y^2.
+\fitmath{z^2 = x^2 + y^2.}
 \]
 
 Differentiate with respect to $t\mathclose{\text{:}}$ $2z\,\dfrac{dz}{dt} = 2x\,\dfrac{dx}{dt} + 2y\,\dfrac{dy}{dt}\mathclose{\text{.}}$ At the instant, $x = 0.4$ and $y = 0.3\mathclose{\text{,}}$ so $z = \sqrt{0.16 + 0.09} = 0.5\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} \frac{dz}{dt} &= \frac{x\,dx/dt + y\,dy/dt}{z} \\ &= \frac{0.4(-60) + 0.3(-90)}{0.5} \\ &= \frac{-24 - 27}{0.5} = -102 \text{ km/h}. \end{aligned}
+\fitmath{\begin{aligned} \frac{dz}{dt} &= \frac{x\,dx/dt + y\,dy/dt}{z} \\ &= \frac{0.4(-60) + 0.3(-90)}{0.5} \\ &= \frac{-24 - 27}{0.5} = -102 \text{ km/h}. \end{aligned}}
 \]
 
 The distance is shrinking at 102 km/h. The common slip is to take both rates as positive, which gives $+102\mathclose{\text{:}}$ a distance that decreases has a negative rate.
@@ -1408,7 +1408,7 @@ The distance is shrinking at 102 km/h. The common slip is to take both rates as 
 \textbf{(a)} The form is $0/0\mathclose{\text{.}}$ Apply the rule three times, checking the form each time (the bottoms $x^3\mathclose{\text{,}}$ $3x^2$ and $6x$ have the derivatives $3x^2\mathclose{\text{,}}$ $6x$ and 6, which are not 0 near 0 except at 0):
 
 \[
-\begin{aligned} &\frac{x - \sin x}{x^3},\; \frac{1 - \cos x}{3x^2}, \\ &\frac{\sin x}{6x},\; \frac{\cos x}{6}. \end{aligned}
+\fitmath{\begin{aligned} &\frac{x - \sin x}{x^3},\; \frac{1 - \cos x}{3x^2}, \\ &\frac{\sin x}{6x},\; \frac{\cos x}{6}. \end{aligned}}
 \]
 
 The first three have the form $0/0\mathclose{\text{;}}$ the last approaches $\tfrac16\mathclose{\text{.}}$ Working backwards with Theorem 7.5, the limit is $\tfrac16\mathclose{\text{.}}$ (At the third stage the simple form also applies: $\dfrac{\cos 0}{6} = \dfrac16\mathclose{\text{.)}}$
@@ -1416,7 +1416,7 @@ The first three have the form $0/0\mathclose{\text{;}}$ the last approaches $\tf
 \textbf{(b)} The form is $0\cdot(-\infty)\mathclose{\text{.}}$ Write $x^2\ln x = \dfrac{\ln x}{x^{-2}}\mathclose{\text{,}}$ of the form $\infty/\infty$ (the top approaches $-\infty\mathclose{\text{,}}$ the bottom $\infty\mathclose{\text{).}}$ The derivative of the bottom, $-2x^{-3}\mathclose{\text{,}}$ is not 0 for $x > 0\mathclose{\text{,}}$ and the quotient of the derivatives is
 
 \[
-\frac{1/x}{-2x^{-3}} = -\frac{x^2}{2} \;\to\; 0,
+\fitmath{\frac{1/x}{-2x^{-3}} = -\frac{x^2}{2} \;\to\; 0,}
 \]
 
 so the limit is 0.
@@ -1424,7 +1424,7 @@ so the limit is 0.
 \textbf{(c)} The form is $\infty - \infty$ (from the right; $-\infty + \infty$ from the left). Over a common denominator,
 
 \[
-\frac1x - \frac{1}{e^x - 1} = \frac{e^x - 1 - x}{x(e^x - 1)},
+\fitmath{\frac1x - \frac{1}{e^x - 1} = \frac{e^x - 1 - x}{x(e^x - 1)},}
 \]
 
 of the form $0/0\mathclose{\text{.}}$ Differentiating the top, and the bottom with the product rule, gives $\dfrac{e^x - 1}{e^x - 1 + xe^x}\mathclose{\text{,}}$ again $0/0\mathclose{\text{,}}$ and once more gives $\dfrac{e^x}{2e^x + xe^x} = \dfrac{1}{2 + x} \to \dfrac12\mathclose{\text{.}}$ The limit is $\tfrac12\mathclose{\text{.}}$ (The derivatives of the bottoms, $e^x - 1 + xe^x$ and $2e^x + xe^x\mathclose{\text{,}}$ are not 0 near 0 except at 0: the first has the sign of $x\mathclose{\text{,}}$ and the second is positive near 0.)
@@ -1434,7 +1434,7 @@ of the form $0/0\mathclose{\text{.}}$ Differentiating the top, and the bottom wi
 \textbf{(a)} The form is $1^\infty\mathclose{\text{.}}$ By Example 7.17 with $a = -1\mathclose{\text{,}}$ $(1 - 1/x)^x \to e^{-1}$ as $x \to \infty\mathclose{\text{,}}$ so
 
 \[
-\Big(1 - \frac1n\Big)^n \to \frac1e \approx 0.368.
+\fitmath{\Big(1 - \frac1n\Big)^n \to \frac1e \approx 0.368.}
 \]
 
 For a large data set, about 36.8\% of the items are left out of any one bootstrap sample.
@@ -1442,7 +1442,7 @@ For a large data set, about 36.8\% of the items are left out of any one bootstra
 \textbf{(b)} The form is $0^0\mathclose{\text{.}}$ Let $y = (\sin x)^x\mathclose{\text{,}}$ for $0 < x < \pi\mathclose{\text{.}}$ Then $\ln y = x\ln\sin x = \dfrac{\ln\sin x}{1/x}\mathclose{\text{,}}$ of the form $\infty/\infty$ (the top approaches $-\infty\mathclose{\text{).}}$ The derivative of the bottom, $-1/x^2\mathclose{\text{,}}$ is never 0, and the quotient of the derivatives is
 
 \[
-\begin{aligned} \frac{\cos x/\sin x}{-1/x^2} &= -x \cdot \frac{x}{\sin x} \cdot \cos x \\ &\to 0 \cdot 1 \cdot 1 = 0, \end{aligned}
+\fitmath{\begin{aligned} \frac{\cos x/\sin x}{-1/x^2} &= -x \cdot \frac{x}{\sin x} \cdot \cos x \\ &\to 0 \cdot 1 \cdot 1 = 0, \end{aligned}}
 \]
 
 using $x/\sin x \to 1$ (Module 2). So $\ln y \to 0$ and $y \to e^0 = 1\mathclose{\text{.}}$
@@ -1451,12 +1451,12 @@ using $x/\sin x \to 1$ (Module 2). So $\ln y \to 0$ and $y \to e^0 = 1\mathclose
 
 \solutionhead{Exercise 7.9\enspace\textperiodcentered\enspace Solving $e^{-x} = x$}\hfill\hyperref[m07:ex-7-9]{\small\textit{back to the exercise}}\label{sol-m07:ex-7-9}
 
-\textbf{(a)} $f(x) = x - e^{-x}$ is continuous, with $f(0) = -1 < 0$ and $f(1) = 1 - 1/e > 0\mathclose{\text{,}}$ so it has a root in $(0, 1)$ by the Intermediate Value Theorem. It has only one: $x$ increases, and $e^{-x}$ decreases, so $-e^{-x}$ increases, and $f$ is the sum of two increasing functions, strictly increasing because $x$ is.
+\textbf{(a)} $f(x) = x - e^{-x}$ is continuous, with $f(0) = -1 < 0$ and $f(1) = 1 - 1/e > 0\mathclose{\text{,}}$ so it has a root in $(0,\allowbreak 1)$ by the Intermediate Value Theorem. It has only one: $x$ increases, and $e^{-x}$ decreases, so $-e^{-x}$ increases, and $f$ is the sum of two increasing functions, strictly increasing because $x$ is.
 
 \textbf{(b)} $f'(x) = 1 + e^{-x}\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} &x - \frac{x - e^{-x}}{1 + e^{-x}} \\ &\quad= \frac{x + xe^{-x} - x + e^{-x}}{1 + e^{-x}} \\ &\quad= \frac{(1 + x)e^{-x}}{1 + e^{-x}} = \frac{1 + x}{e^x + 1}, \end{aligned}
+\fitmath{\begin{aligned} &x - \frac{x - e^{-x}}{1 + e^{-x}} \\ &\quad= \frac{x + xe^{-x} - x + e^{-x}}{1 + e^{-x}} \\ &\quad= \frac{(1 + x)e^{-x}}{1 + e^{-x}} = \frac{1 + x}{e^x + 1}, \end{aligned}}
 \]
 
 multiplying the top and the bottom by $e^x$ in the last step.
@@ -1468,7 +1468,7 @@ multiplying the top and the bottom by $e^x$ in the last step.
 \textbf{(a)} $g(y) = y^{-2} - a\mathclose{\text{,}}$ so $g'(y) = -2y^{-3}\mathclose{\text{.}}$ Then
 
 \[
-\begin{aligned} y - \frac{g(y)}{g'(y)} &= y - \frac{y^{-2} - a}{-2y^{-3}} \\ &= y + \frac{y^3\big(y^{-2} - a\big)}{2} \\ &= y + \frac{y - ay^3}{2} \\ &= \frac{3y - ay^3}{2} \\ &= \frac12 y\big(3 - ay^2\big). \end{aligned}
+\fitmath{\begin{aligned} y - \frac{g(y)}{g'(y)} &= y - \frac{y^{-2} - a}{-2y^{-3}} \\ &= y + \frac{y^3\big(y^{-2} - a\big)}{2} \\ &= y + \frac{y - ay^3}{2} \\ &= \frac{3y - ay^3}{2} \\ &= \frac12 y\big(3 - ay^2\big). \end{aligned}}
 \]
 
 The step uses only multiplications, a subtraction and the halving, which in binary is exact and cheap.
@@ -1476,13 +1476,13 @@ The step uses only multiplications, a subtraction and the halving, which in bina
 \textbf{(b)} With $y_n = (1 + \varepsilon_n)/\sqrt a\mathclose{\text{,}}$ $ay_n^2 = (1 + \varepsilon_n)^2\mathclose{\text{,}}$ so
 
 \[
-\begin{aligned} y_{n+1} &= \frac{1 + \varepsilon_n}{2\sqrt a}\big(3 - (1 + \varepsilon_n)^2\big) \\ &= \frac{(1 + \varepsilon_n)\big(2 - 2\varepsilon_n - \varepsilon_n^2\big)}{2\sqrt a}. \end{aligned}
+\fitmath{\begin{aligned} y_{n+1} &= \frac{1 + \varepsilon_n}{2\sqrt a}\big(3 - (1 + \varepsilon_n)^2\big) \\ &= \frac{(1 + \varepsilon_n)\big(2 - 2\varepsilon_n - \varepsilon_n^2\big)}{2\sqrt a}. \end{aligned}}
 \]
 
 Expanding, $(1 + \varepsilon)(2 - 2\varepsilon - \varepsilon^2) = 2 - 3\varepsilon^2 - \varepsilon^3\mathclose{\text{,}}$ so
 
 \[
-y_{n+1} = \frac{1 - \tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3}{\sqrt a},
+\fitmath{y_{n+1} = \frac{1 - \tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3}{\sqrt a},}
 \]
 
 that is, $\varepsilon_{n+1} = -\tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3 = -\tfrac12\varepsilon_n^2(3 + \varepsilon_n)\mathclose{\text{:}}$ quadratic convergence again.
@@ -1494,7 +1494,7 @@ that is, $\varepsilon_{n+1} = -\tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3
 \textbf{(a)} Write the quotient as a tenth power:
 
 \[
-\frac{(\ln x)^{10}}{x^{0.1}} = \Big(\frac{\ln x}{x^{0.01}}\Big)^{10}.
+\fitmath{\frac{(\ln x)^{10}}{x^{0.1}} = \Big(\frac{\ln x}{x^{0.01}}\Big)^{10}.}
 \]
 
 By Theorem 7.6 with $p = 0.01\mathclose{\text{,}}$ the quotient in brackets approaches 0, and $t \mapsto t^{10}$ is continuous, so the tenth power approaches $0^{10} = 0\mathclose{\text{.}}$
@@ -1504,7 +1504,7 @@ By Theorem 7.6 with $p = 0.01\mathclose{\text{,}}$ the quotient in brackets appr
 \textbf{(c)} $g'(u) = 1 - 100/u\mathclose{\text{,}}$ so the step is $u_{n+1} = u_n - \dfrac{u_n - 100\ln u_n}{1 - 100/u_n}\mathclose{\text{.}}$ From $u_0 = 600\mathclose{\text{:}}$ $u_1 \approx 647.63156\mathclose{\text{,}}$ $u_2 \approx 647.27753\mathclose{\text{,}}$ $u_3 \approx 647.27751\mathclose{\text{,}}$ and $u_4$ agrees with $u_3$ to many more places. So $u \approx 647.27751\mathclose{\text{,}}$ and
 
 \[
-\begin{aligned} x = e^{647.27751} &= 10^{647.27751/\ln 10} \\ &\approx 10^{281.1}. \end{aligned}
+\fitmath{\begin{aligned} x = e^{647.27751} &= 10^{647.27751/\ln 10} \\ &\approx 10^{281.1}. \end{aligned}}
 \]
 
 So $(\ln x)^{10}$ stays ahead of $x^{0.1}$ until about $x = 10^{281}\mathclose{\text{.}}$ (Module 8’s tools show that $g$ increases for $u > 100\mathclose{\text{,}}$ so beyond this point $x^{0.1}$ stays ahead for good.)
@@ -1514,12 +1514,12 @@ So $(\ln x)^{10}$ stays ahead of $x^{0.1}$ until about $x = 10^{281}\mathclose{\
 \textbf{(a)} If $x$ is off by $dx\mathclose{\text{,}}$ then $y$ is off by about $dy = f'(x)\,dx\mathclose{\text{,}}$ so the relative error of $y$ is about
 
 \[
-\begin{aligned} \abs{\frac{dy}{y}} &= \abs{\frac{f'(x)\,dx}{f(x)}} \\ &= \abs{\frac{xf'(x)}{f(x)}}\cdot\abs{\frac{dx}{x}} \\ &= \kappa(x)\,\rho. \end{aligned}
+\fitmath{\begin{aligned} \abs{\frac{dy}{y}} &= \abs{\frac{f'(x)\,dx}{f(x)}} \\ &= \abs{\frac{xf'(x)}{f(x)}}\cdot\abs{\frac{dx}{x}} \\ &= \kappa(x)\,\rho. \end{aligned}}
 \]
 
 \textbf{(b)} For $x^k\mathclose{\text{:}}$ $\abs{\dfrac{x \cdot kx^{k-1}}{x^k}} = \abs{k}\mathclose{\text{,}}$ the rule of Section 7.3. For $e^x\mathclose{\text{:}}$ $\abs{\dfrac{xe^x}{e^x}} = \abs{x}\mathclose{\text{.}}$ For $\ln x\mathclose{\text{:}}$ $\abs{\dfrac{x \cdot (1/x)}{\ln x}} = \dfrac{1}{\abs{\ln x}}\mathclose{\text{.}}$ For $x - 1\mathclose{\text{:}}$ $\abs{\dfrac{x}{x - 1}}\mathclose{\text{.}}$
 
-\textbf{(c)} For $\ln x$ at $x = 1 + 10^{-8}\mathclose{\text{,}}$ $\ln x \approx 10^{-8}$ (the linear approximation $\ln x \approx x - 1$ of Exercise 7.2), so $\kappa \approx 10^8\mathclose{\text{,}}$ and the relative error of $\ln x$ is about $10^8 \times 10^{-16} = 10^{-8}\mathclose{\text{:}}$ about half of the 16 digits are lost. Both $\ln x$ and $x - 1$ are badly conditioned near 1, which is why \code{math.log1p(u)} takes the small number $u$ itself, not $1 + u\mathclose{\text{.}}$ In the compute box, $(1 + 1/n)^n = u^n$ with $u = 1 + 1/n\mathclose{\text{,}}$ and $u^n$ has condition number $n\mathclose{\text{:}}$ the relative error of about $10^{-16}$ in storing $u$ grows to about $n \times 10^{-16}\mathclose{\text{,}}$ which is about $10^{-4}$ for $n = 10^{12}$ (the computed value was off by about $9 \times 10^{-5}$ relative to $e\mathclose{\text{)}}$ and about $0.1$ for $n = 10^{15}$ (off by about 12\%).
+\textbf{(c)} For $\ln x$ at $x = 1 + 10^{-8}\mathclose{\text{,}}$ $\ln x \approx 10^{-8}$ (the linear approximation $\ln x \approx x - 1$ of Exercise 7.2), so $\kappa \approx 10^8\mathclose{\text{,}}$ and the relative error of $\ln x$ is about $10^8 \times 10^{-16} = 10^{-8}\mathclose{\text{:}}$ about half of the 16 digits are lost. Both $\ln x$ and $x - 1$ are badly conditioned near 1, which is why \code{math.\allowbreak{}log1p(u)} takes the small number $u$ itself, not $1 + u\mathclose{\text{.}}$ In the compute box, $(1 + 1/n)^n = u^n$ with $u = 1 + 1/n\mathclose{\text{,}}$ and $u^n$ has condition number $n\mathclose{\text{:}}$ the relative error of about $10^{-16}$ in storing $u$ grows to about $n \times 10^{-16}\mathclose{\text{,}}$ which is about $10^{-4}$ for $n = 10^{12}$ (the computed value was off by about $9 \times 10^{-5}$ relative to $e\mathclose{\text{)}}$ and about $0.1$ for $n = 10^{15}$ (off by about 12\%).
 
 \section*{Answers: Check yourself}\label{m07:answers}
 \addcontentsline{toc}{section}{Answers: Check yourself}
