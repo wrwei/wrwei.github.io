@@ -1,0 +1,14 @@
+# LaTeX build files; the compiled books are not kept in Git
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+/ai.pdf
+/ai-phone.pdf
+/build-phone/
+# the SVG copies of the figures are an intermediate step of tools/latex.py; the PDFs are what LaTeX reads
+figures/*.svg

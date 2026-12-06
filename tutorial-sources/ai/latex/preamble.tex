@@ -1,0 +1,153 @@
+% Shared preamble of the LaTeX edition of the AI series (XeLaTeX). Hand-written: tools/latex.py does not
+% overwrite it. The page size is set by the main file (ai.tex or ai-phone.tex).
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+% Dashes, curly quotes, the ellipsis and the middle dot belong to the English text, not to the Chinese font.
+\xeCJKDeclareCharClass{Default}{"2013, "2014, "2015, "2018, "2019, "201C, "201D, "2026, "00B7}
+% Chinese terms in the English text: the first of these fonts that is installed. Noto (Linux, Overleaf),
+% Songti SC and PingFang SC (macOS), Fandol (in every TeX Live).
+\IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont{Noto Serif CJK SC}[AutoFakeSlant]}{%
+  \IfFontExistsTF{Songti SC}{\setCJKmainfont{Songti SC}[AutoFakeSlant]}{%
+    \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,AutoFakeSlant]}}
+\IfFontExistsTF{Noto Sans CJK SC}{\setCJKsansfont{Noto Sans CJK SC}\setCJKmonofont{Noto Sans CJK SC}}{%
+  \IfFontExistsTF{PingFang SC}{\setCJKsansfont{PingFang SC}\setCJKmonofont{PingFang SC}}{%
+    \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]\setCJKmonofont{FandolHei-Regular.otf}}}
+% Code: DejaVu Sans Mono if installed (it has the Greek letters and symbols some programs print)
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}
+\IfFontExistsTF{DejaVu Sans}{\newfontfamily\symbolfont{DejaVu Sans}}{\newfontfamily\symbolfont{Latin Modern Roman}}
+
+\usepackage{microtype}
+\usepackage{cancel}
+\usepackage{graphicx}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fvextra}
+\usepackage{array,booktabs,tabularx,xltabular}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{newunicodechar}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue,citecolor=NavyBlue,
+            bookmarksnumbered=true,pdftitle={From Machine Learning to Large Language Models},
+            pdfauthor={Ran Wei}]{hyperref}
+\usepackage{bookmark}
+
+% ---- places a line may break, for the narrow phone page: after an en dash (bias–variance), a centred dot
+% (2·L·b) and an underscore in a name (n_kv). The bookmarks get the plain characters.
+\DeclareRobustCommand{\endashbreak}{\textendash\penalty\exhyphenpenalty\relax}
+\DeclareRobustCommand{\cdotbreak}{\ifmmode\cdot\else\textperiodcentered\penalty\exhyphenpenalty\relax\fi}
+\DeclareRobustCommand{\usbreak}{\textunderscore\penalty\exhyphenpenalty\relax}
+\pdfstringdefDisableCommands{\def\endashbreak{\textendash}\def\cdotbreak{\textperiodcentered}\def\usbreak{\textunderscore}}
+
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+\renewcommand\thesection{\arabic{section}}   % the web numbers sections 1, 2, ... within a module
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.3em}}
+\renewcommand\@pnumwidth{2.2em}   % page numbers above 1000
+% running heads: the chapter only (section titles such as the labs' are too long for a head)
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{\MakeUppercase{#1}}}
+\renewcommand{\sectionmark}[1]{}
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.2em}
+\setlist{itemsep=2pt,topsep=3pt}
+\emergencystretch=3em
+\raggedbottom
+
+% ---- the maths macros of the web edition (docs/tutorials/ai/assets/tutorial.js, MACROS)
+\providecommand{\R}{}\renewcommand{\R}{\mathbb{R}}
+\providecommand{\E}{}\renewcommand{\E}{\mathbb{E}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\KL}{\mathrm{KL}}
+\DeclareMathOperator{\softmax}{softmax}
+% a display formula wider than the line shrinks to fit it (on small pages); narrower ones are unchanged
+\newcommand{\fitmath}[1]{\adjustbox{max width=\displaywidth}{$\displaystyle #1$}}
+\newcommand{\fitmathtag}[1]{\adjustbox{max width=\dimexpr\displaywidth-4em\relax}{$\displaystyle #1$}}
+% tables of five or more columns: a smaller type and narrower gaps (the phone edition makes them smaller)
+\newcommand{\widetable}{\small\setlength{\tabcolsep}{4pt}}
+
+% ---- characters that Latin Modern does not have, and the two that may end a line
+\newunicodechar{–}{\endashbreak}
+\newunicodechar{·}{\cdotbreak}
+\newunicodechar{★}{\ding{72}}
+\newunicodechar{✓}{\checkmark}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{∝}{\ensuremath{\propto}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∂}{\ensuremath{\partial}}
+\newunicodechar{⊙}{\ensuremath{\odot}}
+\newunicodechar{𝓛}{\ensuremath{\mathcal{L}}}
+\newunicodechar{ᵀ}{\textsuperscript{T}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+\newunicodechar{χ}{\ensuremath{\chi}}
+\newunicodechar{⁰}{\textsuperscript{0}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁹}{\textsuperscript{9}}
+\newunicodechar{•}{\textbullet}
+\newunicodechar{▁}{{\symbolfont ▁}}
+\newunicodechar{�}{{\symbolfont �}}
+\newunicodechar{°}{\ifmmode^\circ\else\textdegree\fi}
+
+% ---- code
+\newcommand{\code}[1]{\texttt{#1}}
+\fvset{fontsize=\small,breaklines=true,breakanywhere=true}
+\DefineVerbatimEnvironment{codepython}{Verbatim}{frame=single,framesep=4pt,rulecolor=\color{gray!45}}
+\DefineVerbatimEnvironment{codeoutput}{Verbatim}{frame=leftline,framerule=2pt,framesep=5pt,rulecolor=\color{NavyBlue!55}}
+\DefineVerbatimEnvironment{codeplain}{Verbatim}{frame=single,framesep=4pt,rulecolor=\color{gray!30}}
+\newcommand{\codetitle}[1]{\par\smallskip\noindent{\small\sffamily\bfseries\color{gray!65!black}#1}\par\nobreak\vspace{-0.4em}}
+
+% ---- boxes
+\tcbset{calc/.style={enhanced,breakable,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily\small,before skip=8pt plus 2pt,after skip=8pt plus 2pt,parbox=false}}
+\newtcolorbox{workedbox}[1]{calc,colframe=ForestGreen!80!black,colback=ForestGreen!3,colbacktitle=ForestGreen!80!black,title={#1}}
+\newtcolorbox{paperbox}[1]{calc,colframe=Sepia!85!black,colback=Sepia!3,colbacktitle=Sepia!85!black,title={#1}}
+\newtcolorbox{exercisebox}[1]{calc,colframe=black!55,colback=white,colbacktitle=black!55,title={#1}}
+\newtcolorbox{planbox}[1]{calc,colframe=NavyBlue!70!black,colback=NavyBlue!3,colbacktitle=NavyBlue!70!black,title={#1}}
+\tcbset{callout/.style={enhanced,breakable,frame hidden,boxrule=0pt,arc=0pt,
+  borderline west={2.5pt}{0pt}{#1},colback=#1!6,left=8pt,right=6pt,top=3pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily\small,coltitle=#1!70!black,colbacktitle=#1!6,toptitle=3pt,bottomtitle=0pt,
+  titlerule=0pt,before skip=8pt plus 2pt,after skip=8pt plus 2pt,parbox=false}}
+\newtcolorbox{pitfallbox}[1]{callout=BrickRed,title={#1}}
+\newtcolorbox{keyideabox}[1]{callout=Dandelion,coltitle=Dandelion!45!black,title={#1}}
+\newtcolorbox{tipbox}[1]{callout=TealBlue,title={#1}}
+\newtcolorbox{notebox}[1]{callout=Gray,title={#1}}
+\newtcolorbox{analogybox}[1]{callout=CornflowerBlue,title={#1}}
+\newtcolorbox{checkbox}[1]{callout=Plum,title={#1}}
+\newtcolorbox{widgetbox}{callout=Cerulean,title={Try it online}}
+\newtcolorbox{chapterintro}{enhanced,breakable,frame hidden,colback=gray!6,arc=2pt,left=9pt,right=9pt,top=7pt,bottom=7pt,
+  before skip=6pt,after skip=10pt,parbox=false}
+
+% ---- headings' companions, figures, plots
+\newcommand{\secmeta}[1]{\par\vspace{-0.6em}{\small\itshape\color{gray!70!black}#1}\par}
+\newcommand{\labmeta}[1]{\par{\small\sffamily\color{gray!70!black}#1}\par}
+\newenvironment{figurebox}{\par\medskip\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\medskip}
+\newcommand{\figcaption}[2]{\par\smallskip{\small\textbf{#1.}\ #2}\par}
+\newcommand{\plotcaption}[1]{\par\smallskip{\small\itshape\centering #1\par}}
+
+% ---- the study plan: a time at the right end of a line, or right-aligned on a line of its own when it does not fit
+\newcommand{\plantime}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfill\mbox{\small #1}%
+  \finalhyphendemerits=0\relax}
+
+% ---- exercises, checks and their answers
+\newcommand{\stars}[1]{{\color{Dandelion!80!black}\ifcase#1\or\ding{72}\or\ding{72}\ding{72}\or\ding{72}\ding{72}\ding{72}\else\ding{72}\fi}}
+\newcommand{\solref}[1]{\par\smallskip{\small\hyperref[#1]{\itshape Solution on page~\pageref*{#1}}}}
+\newcommand{\answerref}[1]{\par\smallskip{\small\hyperref[#1]{\itshape Answer on page~\pageref*{#1}}}}
+\newcommand{\solutionhead}[1]{\par\medskip\noindent{\sffamily\bfseries #1}}
