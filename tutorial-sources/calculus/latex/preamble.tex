@@ -1,0 +1,112 @@
+% Shared preamble of the LaTeX edition of Calculus (pdfLaTeX). Hand-written: tools/latex.py does not
+% overwrite it. The page size is set by the main file (calculus.tex or calculus-phone.tex).
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{cancel}
+\usepackage{graphicx}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fvextra}
+\usepackage{array,booktabs,tabularx,xltabular}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{newunicodechar}
+\usepackage{caption}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue,citecolor=NavyBlue,
+            bookmarksnumbered=true,pdftitle={Calculus},pdfsubject={Calculus: from functions and limits to vector calculus}]{hyperref}
+\usepackage{bookmark}
+
+\setcounter{secnumdepth}{1}   % chapters and sections are numbered, as on the web
+\setcounter{tocdepth}{1}
+\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.9em}}\makeatother  % room for 14.12
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.2em}
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\emergencystretch=3em
+\raggedbottom
+
+% ---- the maths macros of the web edition (tools/md.mjs, KATEX_MACROS)
+\providecommand{\R}{}\renewcommand{\R}{\mathbb{R}}
+\providecommand{\N}{}\renewcommand{\N}{\mathbb{N}}
+\providecommand{\Z}{}\renewcommand{\Z}{\mathbb{Z}}
+\providecommand{\Q}{}\renewcommand{\Q}{\mathbb{Q}}
+\providecommand{\C}{}\renewcommand{\C}{\mathbb{C}}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\vb}[1]{\mathbf{#1}}
+\newcommand{\dd}{\mathop{}\!d}
+\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\csch}{csch}
+\DeclareMathOperator{\arcsec}{arcsec}
+\DeclareMathOperator{\arccsc}{arccsc}
+\DeclareMathOperator{\arccot}{arccot}
+
+% ---- characters of the text that pdfLaTeX does not know
+\newunicodechar{✓}{\checkmark}
+\newunicodechar{★}{\ding{72}}
+\newunicodechar{∎}{\ensuremath{\blacksquare}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{⇒}{\ensuremath{\Rightarrow}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{′}{\ensuremath{'}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{₄}{\textsubscript{4}}
+\newunicodechar{⏱}{}
+
+% ---- code
+\newcommand{\code}[1]{\texttt{#1}}
+\fvset{fontsize=\small,breaklines=true,breakanywhere=true}
+\DefineVerbatimEnvironment{codepython}{Verbatim}{frame=single,framesep=4pt,rulecolor=\color{gray!45}}
+\DefineVerbatimEnvironment{codeoutput}{Verbatim}{frame=leftline,framerule=2pt,framesep=5pt,rulecolor=\color{NavyBlue!55}}
+\DefineVerbatimEnvironment{codeterminal}{Verbatim}{frame=single,framesep=4pt,rulecolor=\color{gray!70}}
+\DefineVerbatimEnvironment{codeplain}{Verbatim}{}
+\newcommand{\codetitle}[1]{\par\smallskip\noindent{\small\sffamily\bfseries\color{gray!65!black}#1}\par\nobreak\vspace{-0.4em}}
+
+% ---- boxes: definitions, theorems, examples, Compute it, Going deeper, exercises
+\tcbset{calc/.style={enhanced,breakable,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily\small,before skip=8pt plus 2pt,after skip=8pt plus 2pt,
+  parbox=false}}
+\newtcolorbox{definitionbox}[1]{calc,colframe=NavyBlue!85!black,colback=NavyBlue!4,colbacktitle=NavyBlue!85!black,title={#1}}
+\newtcolorbox{theorembox}[1]{calc,colframe=Plum!85!black,colback=Plum!4,colbacktitle=Plum!85!black,title={#1}}
+\newtcolorbox{examplebox}[1]{calc,colframe=ForestGreen!80!black,colback=ForestGreen!3,colbacktitle=ForestGreen!80!black,title={#1}}
+\newtcolorbox{computebox}[1]{calc,colframe=gray!70!black,colback=gray!4,colbacktitle=gray!70!black,title={#1}}
+\newtcolorbox{deeperbox}[1]{calc,colframe=Sepia!85!black,colback=Sepia!3,colbacktitle=Sepia!85!black,title={#1}}
+\newtcolorbox{exercisebox}[1]{calc,colframe=black!55,colback=white,colbacktitle=black!55,title={#1}}
+
+% ---- callouts: a coloured rule on the left
+\tcbset{callout/.style={enhanced,breakable,frame hidden,boxrule=0pt,arc=0pt,
+  borderline west={2.5pt}{0pt}{#1},colback=#1!6,left=8pt,right=6pt,top=3pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily\small,coltitle=#1!70!black,colbacktitle=#1!6,toptitle=3pt,bottomtitle=0pt,
+  titlerule=0pt,before skip=8pt plus 2pt,after skip=8pt plus 2pt,parbox=false}}
+\newtcolorbox{pitfallbox}[1]{callout=BrickRed,title={#1}}
+\newtcolorbox{keyideabox}[1]{callout=Dandelion,coltitle=Dandelion!45!black,title={#1}}
+\newtcolorbox{tipbox}[1]{callout=TealBlue,title={#1}}
+\newtcolorbox{notebox}[1]{callout=Gray,title={#1}}
+\newtcolorbox{analogybox}[1]{callout=CornflowerBlue,title={#1}}
+\newtcolorbox{widgetbox}{callout=Cerulean,title={Try it online}}
+\newtcolorbox{chapterintro}{enhanced,breakable,frame hidden,colback=gray!6,arc=2pt,left=9pt,right=9pt,top=7pt,bottom=7pt,
+  before skip=6pt,after skip=12pt,parbox=false}
+
+% ---- figures stay where the text puts them
+\newenvironment{figurebox}{\par\medskip\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\medskip}
+
+% ---- exercises and their solutions
+\newcommand{\stars}[1]{{\color{Dandelion!80!black}\ifcase#1\or\ding{72}\or\ding{72}\ding{72}\or\ding{72}\ding{72}\ding{72}\else\ding{72}\fi}}
+\newcommand{\solref}[1]{\par\smallskip{\small\hyperref[#1]{\itshape Solution on page~\pageref*{#1}}}}
+\newcommand{\solutionhead}[1]{\par\medskip\noindent{\sffamily\bfseries #1}}

@@ -1,0 +1,11 @@
+# LaTeX build files; the compiled books are not kept in Git
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+/calculus.pdf
+/calculus-phone.pdf
+/build-phone/
