@@ -9,23 +9,28 @@ interactive demonstration of the web edition is a short note with its link.
 
 ## Compiling
 
-With XeLaTeX (TeX Live, MacTeX or MiKTeX with the packages that `preamble.tex` loads; all are in a full
-installation, and on Overleaf, where the compiler must be set to XeLaTeX). XeLaTeX, not pdfLaTeX,
-because the English text quotes Chinese terms (the key-terms tables):
+With XeLaTeX, not pdfLaTeX: the English text quotes Chinese terms (the key-terms tables). Any full TeX
+installation has everything `preamble.tex` loads: TeX Live, MacTeX (the full installer, not BasicTeX) or
+MiKTeX, and Overleaf with the compiler set to XeLaTeX.
 
 ```bash
-latexmk -xelatex ai.tex                                     # A4, about 1,240 pages
+latexmk ai.tex                                      # A4, about 1,240 pages
 mkdir -p build-phone/chapters
-latexmk -xelatex -outdir=build-phone ai-phone.tex           # 11.5 x 18 cm pages, for phones and small tablets
+latexmk -outdir=build-phone ai-phone.tex            # 11.5 x 18 cm pages, for phones and small tablets
 ```
 
-Without latexmk, run `xelatex ai.tex` three times (for the contents and the cross-references). Build
-the two editions in different output folders, as above: `\include` writes one `.aux` file per chapter,
-and the two editions would otherwise overwrite each other's; `build-phone/chapters` must exist first.
+`.latexmkrc` makes latexmk use XeLaTeX (the same as `latexmk -xelatex`); do not add `-pdf`, which means
+pdfLaTeX. Editors that read the `% !TEX program = xelatex` line at the top of `ai.tex` (TeXShop,
+TeXworks, VS Code with LaTeX Workshop) choose XeLaTeX themselves. Under pdfLaTeX the build stops at once
+with "This book needs XeLaTeX". Without latexmk, run `xelatex ai.tex` three times (for the contents and
+the cross-references). Build the two editions in different output folders, as above: `\include` writes
+one `.aux` file per chapter, and the two editions would otherwise overwrite each other's;
+`build-phone/chapters` must exist first.
 
-Fonts: Latin Modern for the text, DejaVu Sans Mono for the code when it is installed, and for the
-Chinese terms the first of Noto Serif CJK SC (Linux, Overleaf), Songti SC (macOS) and Fandol (in every
-TeX Live) that is installed.
+Fonts: Latin Modern for the text; DejaVu Sans Mono for the code when it is there (TeX Live's `dejavu`
+package), otherwise Latin Modern Mono; for the Chinese terms Noto Serif / Sans CJK SC when installed,
+otherwise Fandol, which TeX Live includes. They are loaded by file name, which is how XeLaTeX on macOS
+finds the fonts of the TeX distribution.
 
 ## Files
 

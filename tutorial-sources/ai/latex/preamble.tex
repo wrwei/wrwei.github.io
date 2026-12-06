@@ -1,22 +1,33 @@
 % Shared preamble of the LaTeX edition of the AI series (XeLaTeX). Hand-written: tools/latex.py does not
 % overwrite it. The page size is set by the main file (ai.tex or ai-phone.tex).
 
+% XeLaTeX only: say so plainly rather than with the errors that fontspec and xeCJK give under pdfLaTeX
+\usepackage{iftex}
+\ifXeTeX\else
+  \errmessage{This book needs XeLaTeX. Run: latexmk -xelatex ai.tex}
+  \csname @@end\endcsname
+\fi
+
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{fontspec}
 \usepackage{xeCJK}
 % Dashes, curly quotes, the ellipsis and the middle dot belong to the English text, not to the Chinese font.
 \xeCJKDeclareCharClass{Default}{"2013, "2014, "2015, "2018, "2019, "201C, "201D, "2026, "00B7}
-% Chinese terms in the English text: the first of these fonts that is installed. Noto (Linux, Overleaf),
-% Songti SC and PingFang SC (macOS), Fandol (in every TeX Live).
+% Fonts. On macOS, XeLaTeX finds the fonts of the TeX distribution only by file name, so they are loaded by
+% file name, with a fallback by font name where a system has them installed elsewhere.
+% Chinese terms in the English text: Noto Serif / Sans CJK SC when installed, otherwise Fandol (TeX Live).
 \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont{Noto Serif CJK SC}[AutoFakeSlant]}{%
-  \IfFontExistsTF{Songti SC}{\setCJKmainfont{Songti SC}[AutoFakeSlant]}{%
-    \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,AutoFakeSlant]}}
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,AutoFakeSlant]}
 \IfFontExistsTF{Noto Sans CJK SC}{\setCJKsansfont{Noto Sans CJK SC}\setCJKmonofont{Noto Sans CJK SC}}{%
-  \IfFontExistsTF{PingFang SC}{\setCJKsansfont{PingFang SC}\setCJKmonofont{PingFang SC}}{%
-    \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]\setCJKmonofont{FandolHei-Regular.otf}}}
-% Code: DejaVu Sans Mono if installed (it has the Greek letters and symbols some programs print)
-\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}
-\IfFontExistsTF{DejaVu Sans}{\newfontfamily\symbolfont{DejaVu Sans}}{\newfontfamily\symbolfont{Latin Modern Roman}}
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]\setCJKmonofont{FandolHei-Regular.otf}}
+% Code: DejaVu Sans Mono (it has the Greek letters and symbols some programs print), else Latin Modern Mono
+\IfFontExistsTF{DejaVuSansMono.ttf}{%
+  \setmonofont{DejaVuSansMono}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,
+    BoldItalicFont=*-BoldOblique,Scale=MatchLowercase]}{%
+  \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}}
+% The few symbols Latin Modern lacks (▁, �): DejaVu Sans, else Latin Modern itself
+\IfFontExistsTF{DejaVuSans.ttf}{\newfontfamily\symbolfont{DejaVuSans.ttf}}{%
+  \IfFontExistsTF{DejaVu Sans}{\newfontfamily\symbolfont{DejaVu Sans}}{\newfontfamily\symbolfont{lmroman10-regular.otf}}}
 
 \usepackage{microtype}
 \usepackage{cancel}
