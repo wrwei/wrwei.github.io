@@ -16,7 +16,7 @@ $m\times k$ 矩阵乘以 $k\times n$ 矩阵，要计算 $mn$ 个长度为 $k$ �
 $$
 C\approx6ND\ \text{次 FLOPs}.
 $$
-注意力还会增加一项随上下文长度增长的计算：对 $L$ 层、宽度 $d$、长度为 $T$ 的上下文，前向每个词元约 $2LdT$ 次 FLOPs。$6ND$ 这个简便公式不包含它。把计算量除以设备实际维持的 FLOP 速率（峰值的一部分，称为**模型 FLOPs 利用率**），就得到训练时间。
+注意力还会增加一项随上下文长度增长的计算：有 $L$ 层、宽度为 $d$ 时，一个能看到前面 $t$ 个词元的词元，其分数和加权和的前向计算约需 $4Ldt$ 次 FLOPs，在 $T$ 个词元的因果序列上平均为 $2LdT$。$6ND$ 这个简便公式不包含它。把 $C$ 除以持续速率，即设备数乘以峰值速率再乘以**模型 FLOPs 利用率**（实际达到的峰值比例），就得到训练时间。
 
 ::: example 一个小模型的预算
 一个 1.35 亿参数的模型在 $2\times10^{12}$ 个词元上训练，需要 $6\times1.35\times10^8\times2\times10^{12}=1.62\times10^{21}$ 次 FLOPs。一块峰值 989 TFLOP/s 的 GPU 以 40% 的利用率运行，大约需要 47 天。
@@ -29,7 +29,7 @@ rounds(C/(Rational(2,5)*989*10**12)/86400, "47")
 
 ## 字节与屋顶线 {#roofline}
 
-用 Adam 做混合精度训练时，每个参数约占 **16 个字节**：bf16 的权重和梯度（各 2 个字节），以及 fp32 的主权重和两个 fp32 矩（各 4 个字节）。服务时保存权重（bf16 下每个 2 个字节）和 **KV 缓存**。对每个词元，$L$ 层中的每一层都为它的 $n_{\rm kv}$ 个键值头各存储一个键向量和一个值向量，每个向量有 $d_{\rm head}$ 个元素，每个元素 $b$ 个字节：
+用 Adam 做混合精度训练时，模型状态每个参数约占 **16 个字节**，尚未计入任何激活：bf16 的权重和梯度（各 2 个字节），以及 fp32 的主权重和两个 fp32 矩（各 4 个字节）。服务时保存权重（bf16 下每个 2 个字节）和 **KV 缓存**。对每个词元，$L$ 层中的每一层都为它的 $n_{\rm kv}$ 个键值头各存储一个键向量和一个值向量，每个向量有 $d_{\rm head}$ 个元素，每个元素 $b$ 个字节：
 $$
 k=2\,L\,n_{\rm kv}\,d_{\rm head}\,b\ \text{字节/词元},\qquad M_{\rm KV}=k\,T\,B,
 $$
@@ -39,7 +39,7 @@ $$
 $$
 P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
 $$
-低于**脊点** $I^*$ 的运算是**带宽受限**的；高于它的是**计算受限**的。一个 bf16 的 $d\times d$ 权重矩阵作用于 $B$ 个向量，做 $2Bd^2$ 次 FLOPs，搬运 $2d^2$ 字节的权重和 $4Bd$ 字节的输入输出。因此它的强度为 $I=Bd/(d+2B)$ FLOP/字节：当 $B$ 远小于 $d$ 时约为 $B$，并且永远不超过 $d/2$。解码单个序列（$B=1$）是严重带宽受限的：每生成一个词元都要把每个权重读一遍，所以对 $W$ 字节的权重，每个词元至少需要 $W/\mathrm{BW}$ 秒。同时服务 $B$ 个序列，每个权重就被复用 $B$ 次。
+低于**脊点** $I^*$ 的运算是**带宽受限**的；高于它的是**计算受限**的。一个 bf16 的 $d\times d$ 权重矩阵作用于 $B$ 个向量，做 $2Bd^2$ 次 FLOPs，搬运 $2d^2$ 字节的权重和 $4Bd$ 字节的输入输出。因此它的强度为 $I=Bd/(d+2B)$ FLOP/字节：当 $B$ 远小于 $d$ 时约为 $B$，并且永远不超过 $d/2$。解码单个序列（$B=1$）是严重带宽受限的：每生成一个词元都要把每个权重读一遍，所以对 $W$ 字节的权重和一个含 $t$ 个词元、每个 $k$ 字节的缓存，每个词元至少需要 $(W+kt)/\mathrm{BW}$ 秒。同时服务 $B$ 个序列，每个权重就被复用 $B$ 次。
 
 ::: example KV 缓存与脊点
 Llama-3.1-8B 有 $L=32$、$n_{\rm kv}=8$、$d_{\rm head}=128$。在 bf16 下它的缓存为每个词元 $2\times32\times8\times128\times2=131{,}072$ 字节，所以 4,096 个词元每个序列占 $0.537$ GB。H100 SXM 的 $P_{\rm peak}=989$ TFLOP/s、$\mathrm{BW}=3.35$ TB/s，所以它的脊点为 $989/3.35\approx295$ FLOP/字节，远高于单序列解码约为 1 的强度。
@@ -64,7 +64,7 @@ def training_flops(params, tokens):
 def kv_bytes_per_token(layers, kv_heads, head_dim, bytes_per_value=2):
     return 2 * layers * kv_heads * head_dim * bytes_per_value
 
-devices = {"H100 SXM": (989e12, 3.35e12), "A100 80GB": (312e12, 2.039e12), "L4": (121e12, 0.300e12)}
+devices = {"H100 SXM": (989e12, 3.35e12), "A100 80GB SXM": (312e12, 2.039e12), "L4": (121e12, 0.300e12)}
 
 print(f"training compute: {training_flops(135e6, 2e12):.3g} FLOPs")
 print(f"model states for 8.03e9 parameters: {16 * 8.03e9 / 1e9:.1f} GB")
@@ -78,7 +78,7 @@ training compute: 1.62e+21 FLOPs
 model states for 8.03e9 parameters: 128.5 GB
 KV cache: 131,072 bytes per token, 0.537 GB at 4,096 tokens
 H100 SXM: ridge 295 FLOP/byte, at most 209 tokens/s for 16 GB of weights
-A100 80GB: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
+A100 80GB SXM: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
 L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
 ```
 :::
@@ -103,19 +103,19 @@ rounds(2*512*1024*256, "2.68e8")
 :::: exercise 更小的缓存 {#ex-20-2} ★★
 Qwen2.5-7B 有 $L=28$、$n_{\rm kv}=4$、$d_{\rm head}=128$。计算它在 bf16 下每个词元的 KV 缓存、4,096 个词元时的缓存，以及 32 个这样的序列的缓存。
 ::: solution
-每个词元 $2\times28\times4\times128\times2=57{,}344$ 字节，4,096 个词元时 $0.235$ GB，32 个序列时 $7.52$ GB。由于只有四个 KV 头，它每个词元所需的缓存不到 Llama-3.1-8B 的一半。
+每个词元 $2\times28\times4\times128\times2=57{,}344$ 字节，4,096 个词元时 $0.235$ GB，32 个序列时 $7.52$ GB。它只有一半的 KV 头，层数是 28 而不是 32，所以每个词元所需的缓存是 Llama-3.1-8B 的 $7/16$。
 ```check
 k = 2*28*4*128*2
 same(k, 57344)
 rounds(k*4096/Integer(10)**9, "0.235")
 rounds(32*k*4096/Integer(10)**9, "7.52")
-holds(k < Rational(131072, 2))
+same(Rational(k, 131072), Rational(7, 16))
 ```
 :::
 ::::
 
 :::: exercise 解码位于何处 {#ex-20-3} ★★★
-L4 的峰值为 121 TFLOP/s，带宽为 0.300 TB/s。在它上面，单序列解码是计算受限还是带宽受限？大约多大的批量能到达脊点？为什么即使那时注意力仍然是带宽受限的？
+L4 的峰值为 121 TFLOP/s，带宽为 0.300 TB/s。在它上面，单序列解码是计算受限还是带宽受限？大约多大的批量能让一个 $4096\times4096$ 的 bf16 权重乘积到达脊点？为什么即使那时注意力仍然是带宽受限的？
 ::: solution
 脊点为 $121/0.3\approx403$ FLOP/字节，而矩阵向量乘积的强度约为 1：严重带宽受限。权重乘积的强度为 $Bd/(d+2B)$，小批量时约为 $B$。取 $d=4096$，它在 $B=403d/(d-806)\approx502$ 时达到 403。注意力为每个序列读取不同的 KV 缓存，所以批处理不会复用这些字节，它的强度仍然很低。
 ```check
@@ -141,11 +141,11 @@ same(B_ridge*d/(d + 2*B_ridge), 403)
 - [ ] $d^3$
 > $d^2$ 次乘法和大致同样多次加法。
 
-? 哪个训练计算量的估算没有包含注意力对上下文长度的依赖？
-- [x] $6ND$
-- [ ] 每个词元 $2N$
-- [ ] $16N$ 字节
-> $6ND$ 对每个词元的每个权重计前向两次、反向四次 FLOPs。
+? 估算式 $6ND$ 没有包含什么？
+- [x] 注意力的分数和加权和，它们随上下文增长
+- [ ] 反向传播
+- [ ] 前馈网络的权重
+> $6ND$ 对每个词元的每个权重计前向两次、反向四次 FLOPs；注意力还会增加一项随上下文长度增长的计算。
 
 ? 为什么解码单个序列是带宽受限的？
 - [ ] softmax 很昂贵
