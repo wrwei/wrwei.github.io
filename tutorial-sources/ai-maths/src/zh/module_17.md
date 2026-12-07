@@ -12,13 +12,14 @@ goals:
 
 ## 多步中的增长与衰减 {#products}
 
-循环网络在每一步使用相同的权重。因此随时间的反向传播会让梯度每一步乘以一个雅可比矩阵：
+循环网络在每一步使用相同的权重。因此随时间的反向传播会让梯度每一步乘以一个雅可比矩阵 $J_s=\partial h_s/\partial h_{s-1}$。对最后一步的损失，有
 $$
-\frac{\partial\mathcal L}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L}{\partial h_T}.
+\frac{\partial\mathcal L_T}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L_T}{\partial h_T}.
 $$
-对线性递推 $h_{t+1}=Wh_t$，每个雅可比矩阵都是 $W$，乘积就是 $W^{\mathsf T}$ 的幂。若 $W=V\Lambda V^{-1}$ 可对角化，则 $W^k=V\Lambda^kV^{-1}$，每个特征方向按 $\lambda_i^k$ 缩放。$|\lambda_i|>1$ 的方向指数增长，$|\lambda_i|<1$ 的方向衰减。对几乎所有初始向量，最大的 $|\lambda_i|$，即**谱半径** $\rho(W)$，决定长期行为。
+若每一步都有损失，则每一步各加上一个这样的乘积。
+对线性递推 $h_{t+1}=Wh_t$，每个雅可比矩阵都是 $W$，乘积就是 $W^{\mathsf T}$ 的幂。若 $W=V\Lambda V^{-1}$ 可对角化，则 $W^k=V\Lambda^kV^{-1}$，每个特征方向按 $\lambda_i^k$ 缩放。$|\lambda_i|>1$ 的方向指数增长，$|\lambda_i|<1$ 的方向衰减。对几乎所有初始向量，最大的 $|\lambda_i|$，即**谱半径** $\rho(W)$，决定长期行为。无论是否可对角化，都有 $\lVert W^k\rVert^{1/k}\to\rho(W)$（Gelfand 公式）。$W^{\mathsf T}$ 与 $W$ 有相同的特征值和奇异值。
 
-特征值描述长期行为；奇异值约束每一步。由于 $\lVert Wx\rVert\le\sigma_{\max}(W)\lVert x\rVert$，$k$ 个因子之积的范数至多为 $\sigma_{\max}^k$。加上非线性 $\phi$ 后，一步的雅可比矩阵为 $\operatorname{diag}(\phi'(z))\,W$，其范数至多为 $\gamma\,\sigma_{\max}(W)$，其中 $\gamma=\sup|\phi'|$：tanh 和 ReLU 为 1，逻辑斯谛 sigmoid 为 $1/4$。所以 $\gamma\sigma_{\max}<1$ 保证**梯度消失**，而**梯度爆炸**需要 $\gamma\sigma_{\max}>1$。当梯度确实变得巨大时，**按范数裁剪**在 $\lVert g\rVert>c$ 时把 $g$ 换成 $c\,g/\lVert g\rVert$：方向不变，步长有界。
+特征值描述长期行为；奇异值约束每一步。由于 $\lVert Wx\rVert\le\sigma_{\max}(W)\lVert x\rVert$，$k$ 个因子之积的范数至多为 $\sigma_{\max}^k$。加上非线性后，$h_s=\phi(z_s)$，其中 $z_s=Wh_{s-1}+W_xx_s+b$。这时一步的雅可比矩阵为 $\operatorname{diag}(\phi'(z_s))\,W$，其范数至多为 $\gamma\,\sigma_{\max}(W)$，其中 $\gamma=\sup|\phi'|$：tanh 和 ReLU 为 1，逻辑斯谛 sigmoid 为 $1/4$。所以 $\gamma\sigma_{\max}<1$ 保证**梯度消失**，而**梯度爆炸**需要 $\gamma\sigma_{\max}>1$。当梯度确实变得巨大时，**按范数裁剪**在 $\lVert g\rVert>c$ 时把 $g$ 换成 $c\,g/\lVert g\rVert$：方向不变，步长有界。
 
 ::: example 五十步
 对 $W=\operatorname{diag}(0.9,1.1)$，五十步后两个方向分别缩放 $0.9^{50}\approx0.005$ 和 $1.1^{50}\approx117$。范数为 5 的梯度 $(3,4)$ 裁剪到范数 1 后变为 $(0.6,0.8)$。
@@ -37,10 +38,10 @@ same(g/g.norm(), Matrix([Rational(3,5), Rational(4,5)]))
 $$
 \hat A=\tilde D^{-1/2}\tilde A\tilde D^{-1/2},\qquad \hat A_{ij}=\frac{\tilde A_{ij}}{\sqrt{\tilde d_i\,\tilde d_j}}.
 $$
-图卷积层由节点特征 $H$（每个节点一行）计算 $H'=\phi(\hat AHW)$。去掉权重和非线性后，$k$ 层就是作用 $\hat A^k$。矩阵 $\hat A$ 是对称的，最大特征值为 1，特征向量与 $(\sqrt{\tilde d_1},\dots,\sqrt{\tilde d_n})$ 成比例；对连通图，其余每个特征值都满足 $|\lambda|<1$。所以 $\hat A^kX$ 收敛到 $X$ 在这个特征向量上的投影，每个节点的特征都趋向同一个分布，只按 $\sqrt{\tilde d_i}$ 缩放。这就是**过平滑**：叠加许多求平均的层会抹去节点之间的差别。
+图卷积层由节点特征 $H$（每个节点一行）计算 $H'=\phi(\hat AHW)$。去掉权重和非线性后，$k$ 层就是作用 $\hat A^k$。矩阵 $\hat A$ 是对称的，最大特征值为 1，特征向量与 $(\sqrt{\tilde d_1},\dots,\sqrt{\tilde d_n})$ 成比例；对连通图，其余每个特征值都满足 $|\lambda|<1$。原因是：$\hat A$ 的特征值就是 $\tilde D^{-1}\tilde A$ 的特征值，后者每一行的元素都非负且和为 1，因此没有哪个特征值的绝对值超过 1，而自环排除了 $-1$。所以 $\hat A^kX$ 收敛到 $X$ 在这个特征向量上的投影，每个节点的特征都趋向同一个分布，只按 $\sqrt{\tilde d_i}$ 缩放。这就是**过平滑**：叠加许多求平均的层会抹去节点之间的差别。
 
 ::: example 三个节点的路径
-对路径 $1-2-3$，$\tilde A$ 的各行为 $(1,1,0)$、$(1,1,1)$ 和 $(0,1,1)$，度为 $(2,3,2)$。特征向量 $(\sqrt2,\sqrt3,\sqrt2)$ 的特征值为 1，$(1,0,-1)$ 的特征值为 $1/2$。一步把特征 $x=(1,0,0)$ 变为 $(0.5,0.408,0)$；许多步后变为 $(2,\sqrt6,2)/7\approx(0.286,0.350,0.286)$。
+对路径 $1-2-3$，$\tilde A$ 的各行为 $(1,1,0)$、$(1,1,1)$ 和 $(0,1,1)$，度为 $(2,3,2)$。特征向量 $(\sqrt2,\sqrt3,\sqrt2)$ 的特征值为 1，$(1,0,-1)$ 的特征值为 $1/2$。第三个特征值为 $-1/6$。一步把特征 $x=(1,0,0)$ 变为 $(0.5,0.408,0)$；许多步后变为 $(2,\sqrt6,2)/7\approx(0.286,0.350,0.286)$。
 ```check
 Ahat = Matrix([[Rational(1,2), 1/sqrt(6), 0], [1/sqrt(6), Rational(1,3), 1/sqrt(6)], [0, 1/sqrt(6), Rational(1,2)]])
 At = Matrix([[1, 1, 0], [1, 1, 1], [0, 1, 1]])
@@ -48,6 +49,8 @@ Dm = diag(*[1/sqrt(sum(At.row(i))) for i in range(3)])
 same(Dm*At*Dm, Ahat)
 u1 = Matrix([sqrt(2), sqrt(3), sqrt(2)])
 same(Ahat*u1, u1)
+same(Ahat.trace(), 1 + Rational(1,2) - Rational(1,6))
+same(Ahat.det(), 1*Rational(1,2)*(-Rational(1,6)))
 same(Ahat*Matrix([1, 0, -1]), Rational(1,2)*Matrix([1, 0, -1]))
 step = Ahat*Matrix([1, 0, 0])
 rounds(step[1], "0.408")
@@ -94,7 +97,7 @@ limit: 0.2857 0.3499 0.2857
 ```
 :::
 
-第一个矩阵在一步内使向量长度加倍，并在第二步保持住，之后特征值 $0.5$ 才起主导作用：特征值决定长期行为，奇异值约束每一步。
+第一个矩阵在一步内使向量长度加倍，并在第二步保持住，之后特征值 $0.5$ 才起主导作用：特征值决定长期行为，奇异值约束每一步。这个 $W$ 不可对角化。若 $W$ 对称，则 $\sigma_{\max}=\rho$，不会先出现一段增长。
 
 ## 在 AI 系列中 {#ai}
 
@@ -130,7 +133,7 @@ same(clipped.norm(), 5)
 :::: exercise 看起来一样的两个图 {#ex-17-3} ★★★
 图 P 是六个节点的环；图 Q 是两个分开的三角形。给每个节点特征 1，在两个图中各做一步 $\hat A$。你发现了什么？这对消息传递意味着什么？
 ::: solution
-两个图中每个节点都有两个邻居，所以 $\tilde d_i=3$，$\hat A$ 的每一行有三个等于 $1/3$ 的元素。每个节点的新特征都是 $1$，在两个图中都如此，做多少步都一样。从相同的特征出发，当每个节点看到的邻域都一样时，消息传递无法区分连通图和不连通图。
+两个图中每个节点都有两个邻居，所以 $\tilde d_i=3$，$\hat A$ 的每一行有三个等于 $1/3$ 的元素。每个节点的新特征都是 $1$，在两个图中都如此，做多少步都一样。每个节点都收到两条相同的消息。所以无论权重和非线性是什么，十二个节点在每一层之后都保持相等，任何读出都无法把 P 和 Q 区分开。消息传递看到的是一个节点有多少个邻居、它们发来什么，而不是它们彼此是否相连。这就是 Weisfeiler–Lehman 极限。
 ```check
 def ahat(edges, n):
     At = eye(n)
