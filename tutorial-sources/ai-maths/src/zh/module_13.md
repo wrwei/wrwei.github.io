@@ -16,22 +16,22 @@ goals:
 $$
 \mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_y\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
 $$
-前提是凡是 $\pi_\theta$ 为正的地方 $\pi_{\rm old}$ 也为正。这就是**重要性采样**，$\rho$ 称为**重要性比率**。在 $\theta=\theta_{\rm old}$ 处每个比率都为 1，代理目标 $\mathbb E_{\pi_{\rm old}}[\rho A]$ 的梯度就是[模块 12](module_12_ZH.html#baseline) 的策略梯度。离 $\theta_{\rm old}$ 越远，比率越分散，基于它们的估计也越嘈杂。
+前提是凡是 $\pi_\theta$ 为正的地方 $\pi_{\rm old}$ 也为正。这就是**重要性采样**，$\rho$ 称为**重要性比率**。这里 $\pi_{\rm old}(y)$ 和 $A$ 是随这批数据记录下来的数；只有 $\rho$ 分子中的 $\pi_\theta(y)$ 带有梯度。在 $\theta=\theta_{\rm old}$ 处每个比率都为 1，代理目标 $\mathbb E_{\pi_{\rm old}}[\rho A]$ 的梯度就是[模块 12](module_12_ZH.html#baseline) 的策略梯度。离 $\theta_{\rm old}$ 越远，比率越分散，基于它们的估计也越嘈杂。
 
 PPO 通过裁剪比率让每次更新保持接近。对一个优势为 $A$ 的答案（或词元），它最大化
 $$
 L=\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big),
 $$
-通常取 $\epsilon=0.2$。当 $A>0$ 时，目标不再奖励 $\rho$ 超过 $1+\epsilon$ 的增长；当 $A<0$ 时，不再奖励 $\rho$ 低于 $1-\epsilon$ 的下降。取最小值使目标偏向悲观：裁剪只会去掉继续移动的激励，从不去掉惩罚。
+通常取 $\epsilon=0.2$。当 $A>0$ 时，目标不再奖励 $\rho$ 超过 $1+\epsilon$ 的增长；当 $A<0$ 时，不再奖励 $\rho$ 低于 $1-\epsilon$ 的下降。取最小值使目标偏向悲观：裁剪只会去掉继续移动的激励，从不去掉惩罚。裁剪也不是硬性限制：其他样本和共享的参数仍然可以移动一个已被裁剪的比率。
 
 ::: example 四种情形
-取 $\epsilon=0.2$：$\rho=1.5$ 且 $A=+1$ 给出 $\min(1.5,1.2)=1.2$，对 $\rho$ 是平的。$\rho=0.5$ 且 $A=-1$ 给出 $\min(-0.5,-0.8)=-0.8$，同样是平的。在区间内，$\rho=1.1$ 且 $A=+1$ 给出 $1.1$。而 $\rho=1.5$ 且 $A=-1$ 给出 $\min(-1.5,-1.2)=-1.5$：一个已被策略过度提升的答案仍要承担完整的、未被裁剪的惩罚。
+取 $\epsilon=0.2$：$\rho=1.5$ 且 $A=+1$ 给出 $\min(1.5,1.2)=1.2$，对 $\rho$ 是平的。$\rho=0.5$ 且 $A=-1$ 给出 $\min(-0.5,-0.8)=-0.8$，同样是平的。$\rho=0.5$ 且 $A=+1$ 给出 $\min(0.5,0.8)=0.5$，不是平的：一个优势为正、却被策略降低了概率的答案保持完整的斜率。而 $\rho=1.5$ 且 $A=-1$ 给出 $\min(-1.5,-1.2)=-1.5$：一个已被策略过度提升的答案仍要承担完整的、未被裁剪的惩罚。
 ```check
 def L(rho, A, e=Rational(1,5)):
     return Min(rho*A, Max(Min(rho, 1 + e), 1 - e)*A)
 same(L(Rational(3,2), 1), Rational(6,5))
 same(L(Rational(1,2), -1), -Rational(4,5))
-same(L(Rational(11,10), 1), Rational(11,10))
+same(L(Rational(1,2), 1), Rational(1,2))
 same(L(Rational(3,2), -1), -Rational(3,2))
 ```
 :::
@@ -46,12 +46,12 @@ same(L(Rational(3,2), -1), -Rational(3,2))
 $$
 k_1=-\ln u=\ln\frac{\pi_\theta(y)}{\pi_{\rm ref}(y)},\qquad k_3=u-\ln u-1.
 $$
-当两个策略在相同的答案上给出正概率时，两者都是无偏的。由定义 $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$；又 $\mathbb E[u]=\sum_y\pi_{\rm ref}(y)=1$，所以 $\mathbb E[k_3]=\mathbb E[k_1]$。单个 $k_1$ 可以为负，尽管散度从不为负。单个 $k_3$ 不会为负，因为对每个 $u>0$ 都有 $\ln u\le u-1$。
+假设两个策略在相同的答案上给出正概率。那么由定义 $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$；又 $\mathbb E[u]=\sum_{y:\,\pi_\theta(y)>0}\pi_{\rm ref}(y)=1$，所以 $\mathbb E[k_3]=\mathbb E[k_1]$：两者都是无偏的。单个 $k_1$ 可以为负，尽管散度从不为负。单个 $k_3$ 不会为负，因为对每个 $u>0$ 都有 $\ln u\le u-1$。实践中，两者都逐词元计算，用词元概率代替答案概率。
 
-这些平均假设样本来自当前策略。当 PPO 后面的步骤重复使用 $\pi_{\rm old}$ 的答案时，不加权的平均估计的是一个略有不同的量。对于小步更新，实现中接受这个近似。
+这些平均假设样本来自当前策略。从 $\pi_{\rm old}$ 重复使用的答案估计的则是 $\mathbb E_{\pi_{\rm old}}[k]$。用 $\rho$ 给每个答案加权可以恢复 $\mathbb E_{\pi_\theta}[k]$，但对于小步更新，实现中接受这个近似。此外，无偏的值并不给出无偏的梯度。在固定的样本上，$k_3$ 的梯度为 $(1-u)\nabla_\theta\ln\pi_\theta(y)$，它的平均是 $D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta)$ 的梯度，即方向相反的散度。只有当两个策略接近时，它才接近想要的梯度。
 
 ::: example 三个答案
-$\pi_\theta=(0.5,0.3,0.2)$ 与 $\pi_{\rm ref}=(0.4,0.4,0.2)$ 给出 $D_{\rm KL}\approx0.0253$。比率为 $u=(0.8,4/3,1)$，所以 $k_1$ 取值 $0.223$、$-0.288$ 和 $0$，$k_3$ 取值 $0.023$、$0.046$ 和 $0$。按 $\pi_\theta$ 加权后，两者的平均都是 $0.0253$。
+$\pi_\theta=(0.5,0.3,0.2)$ 与 $\pi_{\rm ref}=(0.4,0.4,0.2)$ 给出 $D_{\rm KL}\approx0.0253$。比率为 $u=(0.8,4/3,1)$，所以 $k_1$ 取值 $0.223$、$-0.288$ 和 $0$，$k_3$ 取值 $0.023$、$0.046$ 和 $0$。按 $\pi_\theta$ 加权后，两者的平均都是 $0.0253$。若 $\pi_\theta$ 是三个 logit 的 softmax，$k_3$ 的梯度平均为 $\pi_\theta-\pi_{\rm ref}=(0.1,-0.1,0)$，而散度本身的梯度在第 $a$ 个坐标上为 $\pi_\theta(a)\big(\ln\frac{\pi_\theta(a)}{\pi_{\rm ref}(a)}-D_{\rm KL}\big)$，约为 $(0.099,-0.094,-0.005)$。
 ```check
 pt = [Rational(1,2), Rational(3,10), Rational(1,5)]
 pr = [Rational(2,5), Rational(2,5), Rational(1,5)]
@@ -66,6 +66,18 @@ rounds(k3[0], "0.023")
 rounds(k3[1], "0.046")
 same(sum(p*k for p, k in zip(pt, k1)), kl)
 same(sum(p*k for p, k in zip(pt, k3)), kl)
+g3 = [sum(pt[j]*(1 - u[j])*((1 if i == j else 0) - pt[i]) for j in range(3)) for i in range(3)]
+same(g3, [Rational(1,10), -Rational(1,10), 0])
+same(g3, [p - q for p, q in zip(pt, pr)])
+g = [p*(log(p/q) - kl) for p, q in zip(pt, pr)]
+rounds(g[0], "0.099")
+rounds(g[1], "-0.094")
+rounds(g[2], "-0.005")
+t1, t2, t3 = symbols('t1 t2 t3')
+Zs = exp(t1) + exp(t2) + exp(t3)
+D = sum(exp(ti)/Zs*log(exp(ti)/Zs/q) for ti, q in zip((t1, t2, t3), pr))
+point = {t1: log(pt[0]), t2: log(pt[1]), t3: log(pt[2])}
+same([diff(D, ti).subs(point) for ti in (t1, t2, t3)], g)
 ```
 :::
 
@@ -155,7 +167,7 @@ same(diff(g, u_, 2), 1/u_**2)
 ? PPO 为什么需要重要性比率？
 - [ ] 为了裁剪奖励
 - [x] 它后面的梯度步骤重复使用旧策略采样的答案
-- [ ] 为了估计到参考模型的 KL 散度
+- [ ] 为了在组内归一化优势
 > $\mathbb E_{\pi_\theta}[f]=\mathbb E_{\pi_{\rm old}}[\rho f]$。
 
 ? 取 $\epsilon=0.2$、$A>0$、$\rho=1.5$ 时，裁剪目标会怎样？

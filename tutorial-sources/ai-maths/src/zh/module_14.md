@@ -16,7 +16,7 @@ goals:
 $$
 P(y_w\succ y_l)=\sigma(r_w-r_l),\qquad \sigma(z)=\frac1{1+e^{-z}}.
 $$
-奖励模型通过最大化观测到的选择的对数似然 $\sum\ln\sigma(r_w-r_l)$ 来拟合：这是对奖励差做逻辑斯谛回归。式中只出现差值，所以给一个提示的每个奖励加上同一个常数不会改变任何东西，奖励只能识别到相差这样一个平移。它也只是一个模型。任何单一分数都无法表达偏好的循环，例如 $a$ 优于 $b$、$b$ 优于 $c$、$c$ 又优于 $a$。
+奖励模型通过最大化观测到的选择的对数似然 $\sum\ln\sigma(r_w-r_l)$ 来拟合：这是对奖励差做逻辑斯谛回归。式中只出现差值，所以给一个提示的每个奖励加上同一个常数不会改变任何东西，奖励只能识别到相差这样一个平移。它也只是一个模型。任何单一分数都无法让 $a$ 胜过 $b$、$b$ 胜过 $c$、$c$ 又胜过 $a$，而且每一对的胜率都超过一半。
 
 ::: example 相差为一
 若 $r_a-r_b=1$，答案 $a$ 被偏好的概率为 $\sigma(1)\approx0.731$。相差 $\ln3\approx1.099$ 时恰好为 $3/4$：偏好 $a$ 的赔率为 $e^{r_a-r_b}$。
@@ -33,11 +33,15 @@ rounds(log(3), "1.099")
 $$
 J(\pi)=\sum_y\pi(y)\,r(y)-\beta\sum_y\pi(y)\ln\frac{\pi(y)}{\pi_{\rm ref}(y)}.
 $$
-对有限个答案，最优策略有闭式解。定义
+对一个提示、有限个答案和 $\beta>0$，最优策略有闭式解。定义
 $$
 Z=\sum_y\pi_{\rm ref}(y)\,e^{r(y)/\beta},\qquad \pi^*(y)=\frac{\pi_{\rm ref}(y)\,e^{r(y)/\beta}}{Z}.
 $$
-把 $\ln\pi_{\rm ref}=\ln\pi^*-r/\beta+\ln Z$ 代入 $J$，得到 $J(\pi)=\beta\ln Z-\beta D_{\rm KL}(\pi\|\pi^*)$。散度从不为负，并且只在 $\pi^*$ 处为零，所以 $\pi^*$ 是最大值点，$J(\pi^*)=\beta\ln Z$。最优策略用 $e^{r/\beta}$ 对参考策略重新加权。$\beta$ 大时它靠近 $\pi_{\rm ref}$，$\beta$ 小时它集中在奖励最高的答案上，而参考模型从不产生的答案概率保持为零。
+$Z$ 通过 $\pi_{\rm ref}$ 和 $r$ 依赖于提示。把 $\ln\pi_{\rm ref}=\ln\pi^*-r/\beta+\ln Z$ 代入 $J$，得到
+$$
+J(\pi)=\sum_y\pi r-\beta\sum_y\pi\ln\pi+\beta\sum_y\pi\Big(\ln\pi^*-\frac r\beta+\ln Z\Big)=\beta\ln Z-\beta D_{\rm KL}(\pi\|\pi^*).
+$$
+散度从不为负，并且只在 $\pi^*$ 处为零，所以 $\pi^*$ 是最大值点，$J(\pi^*)=\beta\ln Z$。最优策略用 $e^{r/\beta}$ 对参考策略重新加权。$\beta$ 大时它靠近 $\pi_{\rm ref}$，$\beta$ 小时它集中在奖励最高的答案上，而参考模型从不产生的答案概率保持为零。
 
 ::: example 三个答案
 对 $\pi_{\rm ref}=(0.5,0.3,0.2)$、奖励 $r=(1,0,0)$ 和 $\beta=1$，权重为 $(0.5e,0.3,0.2)$，$Z\approx1.859$，$\pi^*\approx(0.731,0.161,0.108)$。它的目标值 $\ln Z\approx0.620$ 高于参考策略自身的 $0.5$。
@@ -70,7 +74,7 @@ $$
 $$
 \nabla_\theta\mathcal L_{\rm DPO}=-\beta\,\sigma(-u_\theta)\big[\nabla_\theta\ln\pi_\theta(y_w)-\nabla_\theta\ln\pi_\theta(y_l)\big].
 $$
-梯度下降的一步会提高被选答案相对于被拒答案的对数概率；当模型当前把这一对排反时，作用最强。
+梯度下降的一步会提高被选答案相对于被拒答案的对数概率；当隐式奖励 $\beta\ln(\pi_\theta/\pi_{\rm ref})$ 把这一对排反（$u_\theta<0$）时，作用最强。
 
 ::: example 一个偏好对
 取 $\beta=0.1$，设被选答案的 $\ln(\pi_\theta/\pi_{\rm ref})$ 为 $0.5$，被拒答案为 $-0.5$。则 $u_\theta=0.1$，$\sigma(0.1)\approx0.525$，损失约为 $0.644$。训练开始时 $\pi_\theta=\pi_{\rm ref}$，所以 $u_\theta=0$，损失为 $\ln2\approx0.693$。
