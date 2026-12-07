@@ -160,6 +160,10 @@ $g_j$ 表示将权重移向值 $j$ 时损失的变化率，$\bar g$ 是当前混
 
 ### 为什么分数会被缩放
 
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#scale) 展示饱和如何使 softmax 的梯度变小。
+:::
+
 假设 $\mathbf{q}$ 和 $\mathbf{k}$ 的条目是独立的，均值为 0，方差为 1。得分 $\mathbf{q}\cdot\mathbf{k} = \sum_{i=1}^{d_k} q_i k_i$ 是 $d_k$ 项的总和。因为 $q_i$ 和 $k_i$ 是独立的，所以它的均值是
 
 $$

@@ -395,6 +395,10 @@ $\pm\delta_{\text{H}}$，是常用的折中：取 $\delta_{\text{H}} = 1$（PyTo
 
 ### 混合精度与方差
 
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#mixed) 把数值舍入到 fp16 和 bf16，展示损失缩放和更新丢失。
+:::
+
 混合精度计算用 bf16 或 fp16 做矩阵乘法，但把主权重、softmax、损失和归一化统计量保留在 fp32 中；`torch.autocast` 按算子选择精度。fp16 还需要**损失缩放**（loss scaling）：在 `backward` 之前把损失乘以 $S$（例如 $2^{16}$），再把梯度除以 $S$，使小的梯度不会下溢（Micikevicius 等 2018）。bf16 的范围与 fp32 相同，不需要这样做，这也是遇到 NaN 损失时的第一条建议是用 bf16 而不是 fp16 的原因。[第 8 模块](module_08_ZH.html#s7)讲述大规模下的混合精度。
 
 方差应按 $\operatorname{mean}\big((x - \mu)^2\big)$ 计算，绝不要按

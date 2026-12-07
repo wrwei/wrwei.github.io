@@ -1,3 +1,7 @@
+> **Superseded on 7 December 2026** by `tutorial-sources/ai-maths/PLAN.md`. Topics 1–8 below are now taught by the
+> maths series already published (Mathematical Foundations, Calculus, Linear Algebra and Modules 1–8 of Maths for AI
+> and LLMs); the maths still missing became Modules 9–20 of Maths for AI and LLMs. Kept for the record.
+
 # Mathematical Foundations for AI — agreed scope (confirmed by Will, 1 Oct 2026)
 
 Build AFTER the AI series ("From Machine Learning to Large Language Models", `tutorial-sources/ai`)

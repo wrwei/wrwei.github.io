@@ -353,6 +353,10 @@ which needs $p_\theta(\mathbf{x})$, the quantity we could not compute.
 
 ### The evidence lower bound, two ways
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 9](../ai-maths/module_09_EN.html#elbo) derives the bound on a two-state model and computes the gap exactly.
+:::
+
 Bring in an approximate posterior $q_\phi(\mathbf{z} \mid \mathbf{x})$, any density we can sample
 and evaluate, and use it as an importance distribution. Multiply and divide by it inside the
 integral, then apply Jensen's inequality ([Section 1](#s1)):
@@ -453,6 +457,10 @@ moving it.
 :::
 
 ### Getting a gradient through the sample
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 9](../ai-maths/module_09_EN.html#reparameterisation) checks the reparameterised gradient against an exact answer.
+:::
 
 The reconstruction term is an expectation under $q_\phi$, which depends on the encoder's
 parameters: the problem left open in [Section 1](#s1). There are two answers.

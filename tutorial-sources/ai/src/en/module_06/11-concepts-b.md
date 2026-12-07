@@ -315,6 +315,10 @@ Learned absolute positions cannot extrapolate ([Exercise 7](#e7)).
 
 ### Rotary position embedding
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 15](../ai-maths/module_15_EN.html#rope) proves the offset property and has an interactive view of the rotating pairs.
+:::
+
 **Rotary position embedding** (RoPE, Su et al. 2021) is what current models use. It adds nothing
 to the input. Inside every attention layer, after the projections, it pairs the dimensions of
 each query and key, $(q_{2i}, q_{2i+1})$, and rotates each pair by an angle proportional to the

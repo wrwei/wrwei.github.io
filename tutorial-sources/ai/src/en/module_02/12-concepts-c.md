@@ -571,6 +571,10 @@ is the mean; stay consistent when changing the batch size.
 
 ### Mixed precision, and variances
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 19](../ai-maths/module_19_EN.html#mixed) shows loss scaling and lost updates by rounding values to fp16 and bf16.
+:::
+
 Mixed precision computes matrix products in bf16 or fp16 but keeps the master weights, softmaxes,
 losses and normalisation statistics in fp32; `torch.autocast` chooses the precision per operation.
 fp16 also needs **loss scaling**: multiply the loss by $S$ (for example $2^{16}$) before

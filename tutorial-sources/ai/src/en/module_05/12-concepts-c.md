@@ -314,6 +314,10 @@ output is one matrix–vector product, `(10000, 64) @ (64,)`.
 
 ### The Fourier neural operator
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html#fourier) verifies the convolution theorem on four points.
+:::
+
 The Fourier neural operator (FNO; Li et al. 2021) works on a grid. It lifts the input pointwise
 to a width-$d_v$ field, $\mathbf{v}_0 = P(a)$, applies $L$ Fourier layers, and projects back,
 $u = Q(\mathbf{v}_L)$. Each layer is
@@ -418,6 +422,10 @@ a logistic regression fitted on a few labels to the frozen features. **Contrasti
 the pretext task of telling which of several candidates is another view of the same input.
 
 ### InfoNCE is a classification loss
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 11](../ai-maths/module_11_EN.html#infonce) computes the loss and its mutual-information bound for small batches.
+:::
 
 Take an anchor embedding $\mathbf{z}_i$, one positive $\mathbf{z}_i^+$ (another view of the same
 input) and $N - 1$ negatives (views of other inputs), $N$ candidates in all. Score each candidate

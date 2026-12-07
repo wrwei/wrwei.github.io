@@ -181,6 +181,10 @@ $$
 
 ### 傅里叶神经算子
 
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 16](../ai-maths/module_16_ZH.html#fourier) 在四个点上验证卷积定理。
+:::
+
 **傅里叶神经算子**（Fourier neural operator，FNO；Li 等人，2021）在网格上工作。它把输入逐点提升为宽度为 $d_v$ 的场，$\mathbf{v}_0 = P(a)$，再应用 $L$ 个傅里叶层，最后投影回去，$u = Q(\mathbf{v}_L)$。每一层为
 
 $$
@@ -259,6 +263,10 @@ class FourierLayer1d(nn.Module):
 标签很贵，结构却是免费的。一座工厂记录了几个月的振动数据，却只有少数几个标注过的故障。**自监督学习**（self-supervised learning）在一个由无标签数据自身定义的**前置任务**（pretext task）上训练编码器，再用**线性探测**（linear probe）评判所得的表示：在冻结的特征上用少量标签拟合一个逻辑回归。**对比学习**（contrastive learning）就是这样一种前置任务：在若干候选中分辨出哪一个是同一输入的另一个视图。
 
 ### InfoNCE 是一个分类损失
+
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 11](../ai-maths/module_11_ZH.html#infonce) 对小批量计算这个损失及其互信息下界。
+:::
 
 取一个锚点嵌入 $\mathbf{z}_i$、一个正样本 $\mathbf{z}_i^+$（同一输入的另一个视图）和 $N - 1$ 个负样本（其他输入的视图），共 $N$ 个候选。用 $\mathrm{sim}(\mathbf{z}_i, \mathbf{z}_j)/\tau$ 给每个候选打分，其中 $\mathrm{sim}$ 是经过 L2 归一化的嵌入之间的余弦相似度，$\tau$ 是温度。对这些得分做 softmax，就得到一个必须挑出正样本的分类器，它的交叉熵就是 **InfoNCE** 损失：
 

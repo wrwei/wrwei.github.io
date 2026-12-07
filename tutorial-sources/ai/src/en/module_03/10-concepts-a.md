@@ -331,6 +331,10 @@ holds exactly away from the borders and fails near them; [Lab 1](#lab1) measures
 
 ### The convolution as a matrix
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html#toeplitz) writes a small kernel as a matrix and its transpose as the backward pass.
+:::
+
 A convolution is linear in $X$, so it is a matrix product. In one dimension, a length-5 input and
 the kernel (1, 2, 3) give three outputs, and writing each window's weights as a row gives
 

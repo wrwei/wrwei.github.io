@@ -59,6 +59,10 @@ if adaptation fails; Module 10 serves the result.
 
 ### Use one FLOP convention
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#flops) counts matrix-product FLOPs and the $6ND$ estimate.
+:::
+
 [Module 06](module_06_EN.html#s11) derives the count. A matrix weight costs
 approximately two forward FLOPs per token; backward costs twice forward. The
 input embedding is a lookup, so the untied model has

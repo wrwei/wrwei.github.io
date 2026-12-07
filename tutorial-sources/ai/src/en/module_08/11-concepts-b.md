@@ -515,6 +515,10 @@ smallest subnormal; scaling by 65,536 moves it to $1.31\times10^{-3}$.
 
 ### Mixed precision as it is run
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 19](../ai-maths/module_19_EN.html#formats) reads each format's range and precision from its bits.
+:::
+
 The recipe: matrix-multiply inputs in bf16 with fp32 accumulation inside the tensor cores; fp32
 master weights and optimiser states; softmax, norms and the loss computed in fp32. The master
 weights exist because a small update added to a bf16 weight rounds away.

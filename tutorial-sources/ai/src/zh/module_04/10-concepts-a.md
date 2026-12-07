@@ -456,6 +456,10 @@ $$
 
 ### 由奇异值给出的界
 
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 17](../ai-maths/module_17_ZH.html#products) 在小矩阵上比较由特征值和由奇异值决定的增长。
+:::
+
 特征值描述长期行为；奇异值则约束每一步。由于 $\mathbf{J}_k^\top = \mathbf{W}_h^\top\operatorname{diag}(\phi'(\mathbf{z}_k))$，
 
 $$

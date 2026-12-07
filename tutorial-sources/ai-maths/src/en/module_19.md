@@ -1,0 +1,155 @@
+---
+title: Number formats and mixed precision
+part: 8
+minutes: 75
+needs: Module 7
+lead: Read a format's range and precision from its bits, and see why training mixes formats.
+goals:
+  - Read the largest value, the smallest normal value and the relative spacing of fp32, fp16, bf16 and the two fp8 formats from their exponent and mantissa bits
+  - Explain why fp16 training needs loss scaling and bf16 usually does not
+  - Explain why small updates vanish when added to large low-precision weights, and how fp32 master weights prevent it
+---
+
+## Bits for range, bits for precision {#formats}
+
+A floating-point number stores a sign, an exponent $e$ and a mantissa of $m$ bits, and represents $\pm(1.f)_2\times2^{e-\text{bias}}$. The exponent bits set the **range**; the mantissa bits set the **precision**. Between $2^E$ and $2^{E+1}$ neighbouring values are $2^{E-m}$ apart, so the relative spacing is about $2^{-m}$, the **machine epsilon** of [Module 7](module_07_EN.html#precision). With $e$ exponent bits the bias is $2^{e-1}-1$. The smallest normal value is $2^{1-\text{bias}}$, and below it **subnormal** numbers fill the gap to zero with less precision.
+
+| Format | Sign / exponent / mantissa | Largest | Smallest normal | Relative spacing |
+|---|---|---|---|---|
+| fp32 | 1 / 8 / 23 | $3.4\times10^{38}$ | $1.2\times10^{-38}$ | $2^{-23}\approx1.2\times10^{-7}$ |
+| fp16 | 1 / 5 / 10 | 65,504 | $6.1\times10^{-5}$ | $2^{-10}\approx9.8\times10^{-4}$ |
+| bf16 | 1 / 8 / 7 | $3.4\times10^{38}$ | $1.2\times10^{-38}$ | $2^{-7}\approx7.8\times10^{-3}$ |
+| fp8 E4M3 | 1 / 4 / 3 | 448 | $2^{-6}\approx1.6\times10^{-2}$ | $2^{-3}=0.125$ |
+| fp8 E5M2 | 1 / 5 / 2 | 57,344 | $6.1\times10^{-5}$ | $2^{-2}=0.25$ |
+
+bf16 keeps fp32's eight exponent bits, and so its range, but only seven mantissa bits. fp16 spends its bits the other way: three more mantissa bits than bf16, but a range that ends at 65,504. The fp8 format E4M3 reserves its top pattern for "not a number" and stops at 448 rather than following the general rule. Its partner E5M2 trades precision for range, and is often used for gradients.
+
+::: example The largest fp16 value
+fp16 has a bias of 15 and a largest exponent of $30-15=15$, so its largest value is $(2-2^{-10})\times2^{15}=65{,}504$. Its smallest normal value is $2^{-14}\approx6.1\times10^{-5}$ and its smallest subnormal $2^{-24}\approx6.0\times10^{-8}$. bf16's largest value is $(2-2^{-7})\times2^{127}\approx3.39\times10^{38}$.
+```check
+same((2 - Rational(1, 2**10))*2**15, 65504)
+rounds(Rational(1, 2**14), "6.1e-5")
+rounds(Rational(1, 2**24), "6.0e-8")
+rounds((2 - Rational(1, 2**7))*Integer(2)**127, "3.39e38")
+same((2 - Rational(1, 2**2))*2**15, 57344)
+```
+:::
+
+## Mixed precision as it is run {#mixed}
+
+Training in low precision runs into two problems. The first is **underflow**. Late in training many gradients are tiny, and fp16 rounds anything below half its smallest subnormal to zero. **Loss scaling** multiplies the loss by a factor $S$, often a power of two, before the backward pass. Every gradient is then $S$ times larger, safely inside the range, and the optimiser divides by $S$ before the update. Because bf16 shares fp32's exponent range, bf16 training usually needs no loss scaling.
+
+The second problem is **lost updates**. A weight near 1 has neighbours $2^{-7}\approx0.0078$ apart in bf16. An update of $0.001$ is less than half that spacing, so $1+0.001$ rounds back to $1$ on every step, and the weight never moves. Mixed precision therefore keeps **fp32 master weights** and optimiser states. Matrix products take bf16 inputs and accumulate their sums in fp32, and the update is applied to the fp32 copy, from which the next bf16 weights are rounded.
+
+::: example A gradient that disappears
+A gradient of $2\times10^{-8}$ is below half of fp16's smallest subnormal, $2^{-25}\approx3.0\times10^{-8}$, so it rounds to zero. With $S=2^{16}=65{,}536$ it becomes $1.31\times10^{-3}$, a normal fp16 number.
+```check
+holds(2*Rational(1, 10**8) < Rational(1, 2**25))
+rounds(Rational(1, 2**25), "3.0e-8")
+rounds(2*Rational(1, 10**8)*2**16, "1.31e-3")
+holds(2*Rational(1, 10**8)*2**16 > Rational(1, 2**14))
+```
+:::
+
+::: compute Round like the hardware
+Python's floats are fp64. Use `struct` to round a value to fp16, fp32 and bf16, then repeat the two problems above.
+```python
+import struct
+
+def fp16(x):
+    return struct.unpack("<e", struct.pack("<e", x))[0]
+
+def fp32(x):
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+def bf16(x):
+    bits = struct.unpack("<I", struct.pack("<f", x))[0]
+    bits = (bits + 0x7FFF + ((bits >> 16) & 1)) & 0xFFFF0000  # round to nearest, ties to even
+    return struct.unpack("<f", struct.pack("<I", bits))[0]
+
+print("fp16(2e-8) =", fp16(2e-8))
+print("scaled by 65536:", fp16(2e-8 * 65536))
+
+w_bf16, w_master = 1.0, 1.0
+for _ in range(1000):
+    w_bf16 = bf16(w_bf16 + 0.001)
+    w_master = fp32(w_master + 0.001)
+print("bf16 weight after 1000 updates:", w_bf16)
+print("fp32 master weight:", round(w_master, 4), "-> bf16 copy:", bf16(w_master))
+```
+```output
+fp16(2e-8) = 0.0
+scaled by 65536: 0.0013103485107421875
+bf16 weight after 1000 updates: 1.0
+fp32 master weight: 2.0 -> bf16 copy: 2.0
+```
+:::
+
+## In the AI series {#ai}
+
+[Module 2](../ai/module_02_EN.html#s12) of the AI series introduces the floating-point formats and mixed precision for small networks. [Module 8](../ai/module_08_EN.html#s7) gives the formats table for large-scale training and explains in "Mixed precision as it is run" why the master weights are kept in fp32.
+
+## Exercises {#exercises}
+
+:::: exercise A format from its bits {#ex-19-1} ★
+A format has 1 sign bit, 6 exponent bits and 9 mantissa bits, with the general rule for its largest value. Find its bias, its largest value and its relative spacing.
+::: solution
+The bias is $2^5-1=31$, the largest exponent is $62-31=31$, so the largest value is $(2-2^{-9})\times2^{31}\approx4.29\times10^9$. The relative spacing is $2^{-9}\approx1.95\times10^{-3}$.
+```check
+bias = 2**5 - 1
+same(bias, 31)
+largest = (2 - Rational(1, 2**9))*Integer(2)**(62 - bias)
+rounds(largest, "4.29e9")
+rounds(Rational(1, 2**9), "1.95e-3")
+```
+:::
+::::
+
+:::: exercise The smallest loss scale {#ex-19-2} ★★
+Which power of two is the smallest loss scale that turns a gradient of $10^{-8}$ into a normal fp16 number?
+::: solution
+We need $S\times10^{-8}\ge2^{-14}\approx6.10\times10^{-5}$, so $S\ge6{,}104$. The smallest power of two is $2^{13}=8{,}192$; $2^{12}=4{,}096$ falls short.
+```check
+need = Rational(1, 2**14)*10**8
+rounds(need, "6103.5")
+holds(2**13 >= need)
+holds(2**12 < need)
+```
+:::
+::::
+
+:::: exercise Updates that never land {#ex-19-3} ★★★
+A bf16 weight of $4$ receives updates of $+0.01$. Do they change it? What is the smallest update that does, under round-to-nearest?
+::: solution
+Between 4 and 8 the bf16 spacing is $4\times2^{-7}=2^{-5}=0.03125$. An update smaller than half of that, $0.015625$, rounds back to 4, so $+0.01$ never lands. An update just above $0.015625$ rounds up to $4.03125$; exactly half a spacing is a tie, which rounds to the even neighbour, 4.
+```check
+spacing = 4*Rational(1, 2**7)
+same(spacing, Rational(1, 32))
+same(spacing/2, Rational(1, 64))
+holds(Rational(1, 100) < spacing/2)
+rounds(spacing/2, "0.015625")
+```
+:::
+::::
+
+## Check yourself {#quiz}
+
+```quiz
+? Which part of a floating-point format sets its range?
+- [x] The exponent bits
+- [ ] The mantissa bits
+- [ ] The sign bit
+> The mantissa sets the precision, the relative spacing of neighbouring values.
+
+? Why does bf16 training usually need no loss scaling?
+- [ ] bf16 has more mantissa bits than fp16
+- [x] bf16 has fp32's exponent range, so small gradients do not underflow
+- [ ] bf16 rounds towards zero
+> bf16 keeps eight exponent bits; fp16 has five.
+
+? Why are master weights kept in fp32?
+- [ ] fp32 matrix products are faster
+- [x] Small updates added to a low-precision weight can round away completely
+- [ ] bf16 cannot store negative numbers
+> With bf16's spacing of $2^{-7}$ near 1, an update of $0.001$ rounds back to the old weight.
+```

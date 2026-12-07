@@ -33,3 +33,58 @@ lead: 按主题查找公式、适用条件与单位。
 |小批量梯度协方差|$\Sigma/b$|$b$ 独立均匀采样带放回，固定参数。|
 |对数 softmax|$(z_j-m)-\ln\sum_i e^{z_i-m}$|$m=\max_i z_i$，有限logits和非空输入。|
 |点积量化误差界|$\tfrac{s}{2}\lVert x\rVert_1$|输入不变 $x$，公共尺度 $s$，无裁剪，精确算术。|
+
+## 生成与表示学习 {#generative}
+
+|量|公式|条件|
+|---|---|---|
+|证据下界|$\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\|p(z))$|隐变量上的任意 $q$。$\ln p(x)-\mathrm{ELBO}(q)=D_{\rm KL}(q\|p(z\mid x))\ge0$。|
+|高斯分布的 KL 散度|$\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$|从 $\mathcal N(\mu_1,\sigma_1^2)$ 到 $\mathcal N(\mu_2,\sigma_2^2)$；独立坐标相加。|
+|重参数化样本|$z=\mu+\sigma\varepsilon$|$\varepsilon\sim\mathcal N(0,1)$，与参数无关。|
+|扩散前向过程|$x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon$|$\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$，$\varepsilon\sim\mathcal N(0,1)$。|
+|前向过程的分数|$\nabla_{x_t}\ln q(x_t\mid x_0)=-\varepsilon/\sqrt{1-\bar\alpha_t}$|产生 $x_t$ 的那个 $\varepsilon$。|
+|第 $i$ 行的 InfoNCE 损失|$-\ln\big(e^{s_{ii}/\tau}/\sum_j e^{s_{ij}/\tau}\big)$|余弦相似度 $s_{ij}$，温度 $\tau>0$。|
+|InfoNCE 下界|$I(X;Y)\ge\ln N-\mathcal L$|大小为 $N$ 的批量上的期望损失；永远不超过 $\ln N$。|
+
+## 从反馈中学习 {#feedback}
+
+|量|公式|条件|
+|---|---|---|
+|策略梯度|$\nabla J=\mathbb E\big[(R(y)-b)\,\nabla\ln\pi_\theta(y)\big]$|样本来自 $\pi_\theta$；$b$ 不依赖于所采样的 $y$。|
+|softmax 对数概率的梯度|$\nabla_\theta\ln\pi_\theta(a)=e_a-\pi_\theta$|logit 为 $\theta$。|
+|组内优势|$A_i=(r_i-\bar r)/s_r$|样本标准差 $s_r>0$；奖励全相同时优势为零。|
+|重要性采样|$\mathbb E_{\pi_\theta}[f]=\mathbb E_{\pi_{\rm old}}[\rho f]$|$\rho=\pi_\theta/\pi_{\rm old}$；凡 $\pi_\theta>0$ 处 $\pi_{\rm old}>0$。|
+|PPO 裁剪目标|$\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$|通常 $\epsilon=0.2$。|
+|KL 估计量 $k_3$|$u-\ln u-1$|$u=\pi_{\rm ref}/\pi_\theta$；样本来自 $\pi_\theta$；支撑集相同。|
+|Bradley–Terry 模型|$P(y_w\succ y_l)=\sigma(r_w-r_l)$|奖励只能识别到相差一个共同平移。|
+|KL 正则化最优策略|$\pi^*(y)\propto\pi_{\rm ref}(y)\,e^{r(y)/\beta}$|有限个答案，$\beta>0$。|
+|DPO 损失|$-\ln\sigma\big(\beta[\ln\tfrac{\pi_\theta(y_w)}{\pi_{\rm ref}(y_w)}-\ln\tfrac{\pi_\theta(y_l)}{\pi_{\rm ref}(y_l)}]\big)$|两个答案对应同一个提示。|
+
+## 网络内部的结构 {#structure}
+
+|量|公式|条件|
+|---|---|---|
+|点积方差|$\operatorname{Var}(q\cdot k)=d_k$|各分量独立，均值 0，方差 1。|
+|缩放点积注意力|$\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})V$|逐行对键做 softmax。|
+|RoPE 频率|$\theta_i=b^{-2i/d_k}$，波长 $2\pi/\theta_i$|$i=0,\dots,d_k/2-1$；底数 $b$，常取 10,000。|
+|第 $i$ 对的 RoPE 分数|$\operatorname{Re}\big(z_q\bar z_k\,e^{\mathrm i(t-s)\theta_i}\big)$|查询在位置 $t$，键在位置 $s$。|
+|$y=Mx$ 的反向传播|$\partial\mathcal L/\partial x=M^{\mathsf T}g$|$g=\partial\mathcal L/\partial y$。|
+|离散傅里叶变换|$X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi\mathrm i\,kn/N}$|$k=0,\dots,N-1$。|
+|卷积定理|$\mathcal F(w\circledast x)_k=W_kX_k$|长度为 $N$ 的循环卷积。|
+|乘积的界|$\lVert W^k\rVert\le\sigma_{\max}(W)^k$|谱范数；长期行为由特征值决定。|
+|按范数裁剪|$g\mapsto c\,g/\lVert g\rVert$|仅当 $\lVert g\rVert>c$。|
+|归一化邻接矩阵|$\hat A=\tilde D^{-1/2}(A+I)\tilde D^{-1/2}$|$\tilde D$ 为含自环的度。|
+
+## 模型的度量与成本 {#costing}
+
+|量|公式|条件|
+|---|---|---|
+|准确率的标准误|$\sqrt{p(1-p)/n}$|样例相互独立；正确和错误至少各约十个。|
+|测试集大小|$n=1.96^2\,p(1-p)/h^2$|95% 区间的半宽为 $h$。|
+|McNemar 精确 p 值|$\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$|$X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$。|
+|Holm 校正|$p_{(j)}\le\alpha/(m-j+1)$|p 值排序；在第一个不通过处停止。|
+|相对间距|$2^{-m}$|$m$ 个尾数位，正规数。|
+|矩阵乘积|$2mnk$ 次 FLOPs|$(m\times k)$ 乘以 $(k\times n)$。|
+|训练计算量|$C\approx6ND$|$N$ 为矩阵乘法中的权重数，$D$ 为词元数；不含注意力随上下文长度增长的项。|
+|KV 缓存|每个词元 $2\,L\,n_{\rm kv}\,d_{\rm head}\,b$ 字节|再乘以 $T$ 个词元和 $B$ 个序列。|
+|屋顶线|$P(I)=\min(P_{\rm peak},\,I\cdot\mathrm{BW})$|脊点 $I^*=P_{\rm peak}/\mathrm{BW}$。|

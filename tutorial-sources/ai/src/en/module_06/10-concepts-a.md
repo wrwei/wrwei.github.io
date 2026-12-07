@@ -273,6 +273,10 @@ $S_{ij} = \mathbf{q}_i\cdot\mathbf{k}_j/\sqrt{d_k}$; [Section 3](#s3) does this 
 
 ### Why the scores are scaled
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 15](../ai-maths/module_15_EN.html#scale) shows how saturation shrinks the softmax gradient.
+:::
+
 Suppose the entries of $\mathbf{q}$ and $\mathbf{k}$ are independent, with mean 0 and variance 1.
 The score $\mathbf{q}\cdot\mathbf{k} = \sum_{i=1}^{d_k} q_i k_i$ is a sum of $d_k$ terms. Because
 $q_i$ and $k_i$ are independent, its mean is

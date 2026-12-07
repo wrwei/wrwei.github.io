@@ -405,6 +405,10 @@ interval is too narrow. Use the exact test below.
 
 ### McNemar's test
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#paired) works the exact test and a paired bootstrap.
+:::
+
 Score classifiers A and B on the same $n$ cases. Cases both get right, or both get wrong, say
 nothing about which is better; only the **discordant** ones do: $n_{10}$ that A alone gets right,
 $n_{01}$ that B alone gets right. If the models are equally good, each discordant case is a fair

@@ -1,0 +1,155 @@
+---
+title: 计算 FLOPs、字节与时间
+part: 8
+minutes: 80
+needs: 矩阵乘法，以及模块19
+lead: 在运行任何东西之前，先估算训练和服务所需的计算量、内存和时间。
+goals:
+  - 计算矩阵乘积的 FLOPs $2mnk$，以及训练 Transformer 的 FLOPs，即对 $N$ 个参数每个词元约 $6N$
+  - 计算权重、优化器状态和 KV 缓存的字节数，并计算算术强度
+  - 用屋顶线模型判断一步是计算受限还是带宽受限，并用内存带宽给解码速度定界
+---
+
+## 运算量 {#flops}
+
+$m\times k$ 矩阵乘以 $k\times n$ 矩阵，要计算 $mn$ 个长度为 $k$ 的点积：$mnk$ 次乘法和大致同样多次加法，共 $2mnk$ 次 **FLOPs**（浮点运算）。一个 $d_{\rm out}\times d_{\rm in}$ 权重矩阵作用于一个词元，花费 $2d_{\rm in}d_{\rm out}$ 次 FLOPs，每个权重两次。所以 Transformer 的前向传播每个词元约需 $2N$ 次 FLOPs，其中 $N$ 统计矩阵乘法中的权重。反向传播要求出对激活和对权重两者的梯度，代价约为前向的两倍。因此在 $D$ 个词元上训练约需
+$$
+C\approx6ND\ \text{次 FLOPs}.
+$$
+注意力还会增加一项随上下文长度增长的计算：对 $L$ 层、宽度 $d$、长度为 $T$ 的上下文，前向每个词元约 $2LdT$ 次 FLOPs。$6ND$ 这个简便公式不包含它。把计算量除以设备实际维持的 FLOP 速率（峰值的一部分，称为**模型 FLOPs 利用率**），就得到训练时间。
+
+::: example 一个小模型的预算
+一个 1.35 亿参数的模型在 $2\times10^{12}$ 个词元上训练，需要 $6\times1.35\times10^8\times2\times10^{12}=1.62\times10^{21}$ 次 FLOPs。一块峰值 989 TFLOP/s 的 GPU 以 40% 的利用率运行，大约需要 47 天。
+```check
+C = 6*135*10**6*2*10**12
+rounds(C, "1.62e21")
+rounds(C/(Rational(2,5)*989*10**12)/86400, "47")
+```
+:::
+
+## 字节与屋顶线 {#roofline}
+
+用 Adam 做混合精度训练时，每个参数约占 **16 个字节**：bf16 的权重和梯度（各 2 个字节），以及 fp32 的主权重和两个 fp32 矩（各 4 个字节）。服务时保存权重（bf16 下每个 2 个字节）和 **KV 缓存**。对每个词元，$L$ 层中的每一层都为它的 $n_{\rm kv}$ 个键值头各存储一个键向量和一个值向量，每个向量有 $d_{\rm head}$ 个元素，每个元素 $b$ 个字节：
+$$
+k=2\,L\,n_{\rm kv}\,d_{\rm head}\,b\ \text{字节/词元},\qquad M_{\rm KV}=k\,T\,B,
+$$
+其中 $T$ 是每个序列的词元数，$B$ 是序列数。
+
+搬运字节也要花时间。一个运算的**算术强度** $I=F/M$ 是它在内存与计算单元之间每搬运一个字节所做的 FLOPs。峰值为 $P_{\rm peak}$ FLOP/s、内存带宽为 $\mathrm{BW}$ 字节/秒的设备至多达到
+$$
+P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
+$$
+低于**脊点** $I^*$ 的运算是**带宽受限**的；高于它的是**计算受限**的。一个 bf16 的 $d\times d$ 权重矩阵作用于 $B$ 个向量，做 $2Bd^2$ 次 FLOPs，搬运 $2d^2$ 字节的权重和 $4Bd$ 字节的输入输出。因此它的强度为 $I=Bd/(d+2B)$ FLOP/字节：当 $B$ 远小于 $d$ 时约为 $B$，并且永远不超过 $d/2$。解码单个序列（$B=1$）是严重带宽受限的：每生成一个词元都要把每个权重读一遍，所以对 $W$ 字节的权重，每个词元至少需要 $W/\mathrm{BW}$ 秒。同时服务 $B$ 个序列，每个权重就被复用 $B$ 次。
+
+::: example KV 缓存与脊点
+Llama-3.1-8B 有 $L=32$、$n_{\rm kv}=8$、$d_{\rm head}=128$。在 bf16 下它的缓存为每个词元 $2\times32\times8\times128\times2=131{,}072$ 字节，所以 4,096 个词元每个序列占 $0.537$ GB。H100 SXM 的 $P_{\rm peak}=989$ TFLOP/s、$\mathrm{BW}=3.35$ TB/s，所以它的脊点为 $989/3.35\approx295$ FLOP/字节，远高于单序列解码约为 1 的强度。
+```check
+k = 2*32*8*128*2
+same(k, 131072)
+rounds(k*4096/Integer(10)**9, "0.537")
+rounds(Rational(989, 1)/Rational(335, 100), "295")
+```
+:::
+
+::: widget name=roofline
+保持 H100 和 $B=1$：点位于屋顶倾斜部分、带宽受限的低处。增大批量，直到点到达拐角。然后切换到 L4，并把 $d$ 设为 1024。为什么到达脊点所需的批量变了？为什么点再也爬不过 $I=512$？
+:::
+
+::: compute 规划计算器
+估算一个训练预算、一个 80 亿参数模型的模型状态、一个 KV 缓存，以及每种设备的脊点和对 16 GB 权重的解码上限。
+```python
+def training_flops(params, tokens):
+    return 6 * params * tokens
+
+def kv_bytes_per_token(layers, kv_heads, head_dim, bytes_per_value=2):
+    return 2 * layers * kv_heads * head_dim * bytes_per_value
+
+devices = {"H100 SXM": (989e12, 3.35e12), "A100 80GB": (312e12, 2.039e12), "L4": (121e12, 0.300e12)}
+
+print(f"training compute: {training_flops(135e6, 2e12):.3g} FLOPs")
+print(f"model states for 8.03e9 parameters: {16 * 8.03e9 / 1e9:.1f} GB")
+k = kv_bytes_per_token(32, 8, 128)
+print(f"KV cache: {k:,} bytes per token, {k * 4096 / 1e9:.3f} GB at 4,096 tokens")
+for name, (peak, bw) in devices.items():
+    print(f"{name}: ridge {peak / bw:.0f} FLOP/byte, at most {bw / 16e9:.0f} tokens/s for 16 GB of weights")
+```
+```output
+training compute: 1.62e+21 FLOPs
+model states for 8.03e9 parameters: 128.5 GB
+KV cache: 131,072 bytes per token, 0.537 GB at 4,096 tokens
+H100 SXM: ridge 295 FLOP/byte, at most 209 tokens/s for 16 GB of weights
+A100 80GB: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
+L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
+```
+:::
+
+## 在 AI 系列中 {#ai}
+
+AI 系列的[模块 2](../ai/module_02_ZH.html#s2) 为一个小型网络统计参数、FLOPs 和内存，[模块 3](../ai/module_03_ZH.html#s4) 对卷积做同样的统计。[模块 8](../ai/module_08_ZH.html#s1) 统一了 FLOP 计数约定并把计算量换算为时间，随后以每个参数 16 个字节[核算内存](../ai/module_08_ZH.html#s8)。[模块 10](../ai/module_10_ZH.html#s2) 发展了屋顶线模型、[KV 缓存](../ai/module_10_ZH.html#s3)以及[规格表上的数字](../ai/module_10_ZH.html#s4)。
+
+## 练习 {#exercises}
+
+:::: exercise 一次乘积 {#ex-20-1} ★
+$512\times1024$ 矩阵乘以 $1024\times256$ 矩阵需要多少次 FLOPs？
+::: solution
+$2\times512\times1024\times256=268{,}435{,}456\approx2.68\times10^8$。
+```check
+same(2*512*1024*256, 268435456)
+rounds(2*512*1024*256, "2.68e8")
+```
+:::
+::::
+
+:::: exercise 更小的缓存 {#ex-20-2} ★★
+Qwen2.5-7B 有 $L=28$、$n_{\rm kv}=4$、$d_{\rm head}=128$。计算它在 bf16 下每个词元的 KV 缓存、4,096 个词元时的缓存，以及 32 个这样的序列的缓存。
+::: solution
+每个词元 $2\times28\times4\times128\times2=57{,}344$ 字节，4,096 个词元时 $0.235$ GB，32 个序列时 $7.52$ GB。由于只有四个 KV 头，它每个词元所需的缓存不到 Llama-3.1-8B 的一半。
+```check
+k = 2*28*4*128*2
+same(k, 57344)
+rounds(k*4096/Integer(10)**9, "0.235")
+rounds(32*k*4096/Integer(10)**9, "7.52")
+holds(k < Rational(131072, 2))
+```
+:::
+::::
+
+:::: exercise 解码位于何处 {#ex-20-3} ★★★
+L4 的峰值为 121 TFLOP/s，带宽为 0.300 TB/s。在它上面，单序列解码是计算受限还是带宽受限？大约多大的批量能到达脊点？为什么即使那时注意力仍然是带宽受限的？
+::: solution
+脊点为 $121/0.3\approx403$ FLOP/字节，而矩阵向量乘积的强度约为 1：严重带宽受限。权重乘积的强度为 $Bd/(d+2B)$，小批量时约为 $B$。取 $d=4096$，它在 $B=403d/(d-806)\approx502$ 时达到 403。注意力为每个序列读取不同的 KV 缓存，所以批处理不会复用这些字节，它的强度仍然很低。
+```check
+rounds(Rational(121, 1)/Rational(3, 10), "403")
+d = 4096
+I1 = Rational(2*d*d, 2*d*d + 4*d)
+holds(I1 < 1)
+rounds(I1, "0.9995")
+same(I1, Rational(d, d + 2))
+B_ridge = Rational(403*d, d - 806)
+rounds(B_ridge, "502")
+same(B_ridge*d/(d + 2*B_ridge), 403)
+```
+:::
+::::
+
+## 自测 {#quiz}
+
+```quiz
+? $d\times d$ 矩阵作用于一个向量需要多少次 FLOPs？
+- [ ] $d$
+- [x] $2d^2$
+- [ ] $d^3$
+> $d^2$ 次乘法和大致同样多次加法。
+
+? 哪个训练计算量的估算没有包含注意力对上下文长度的依赖？
+- [x] $6ND$
+- [ ] 每个词元 $2N$
+- [ ] $16N$ 字节
+> $6ND$ 对每个词元的每个权重计前向两次、反向四次 FLOPs。
+
+? 为什么解码单个序列是带宽受限的？
+- [ ] softmax 很昂贵
+- [x] 每个词元把每个权重读一遍，却只用它做大约两次 FLOPs，远低于脊点
+- [ ] KV 缓存以 fp8 存储
+> 它的算术强度约为 1 FLOP/字节；脊点在数百。
+```

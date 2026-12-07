@@ -1,6 +1,6 @@
 # Maths for AI and LLMs, lessons 9–20: plan
 
-Draft for review, 6 December 2026. Nothing has been written yet; the open decisions are at the end.
+Agreed 7 December 2026 and written as Modules 9–20, in English and Chinese, with the three demonstrations. The decisions taken are at the end.
 
 ## Why these lessons
 
@@ -418,11 +418,11 @@ in English and Chinese. Then rebuild the AI site and regenerate its LaTeX editio
 Part 6 first (the largest gap, used throughout Module 9), then Parts 5, 7 and 8. Each part can be
 reviewed and published on its own.
 
-## Open decisions
+## Decisions (7 December 2026)
 
-1. Lessons 9–20 of Maths for AI and LLMs, as recommended, or a separate series in the SCOPE.md format.
-2. Chinese with each part, as for lessons 1–8, or after the English is complete.
-3. The three optional demonstrations, or none.
-4. Anything to add or drop, for example MDPs and Bellman equations, or continuous-time diffusion.
+1. Lessons 9–20 of Maths for AI and LLMs, as recommended, rather than a separate series in the SCOPE.md format.
+2. Chinese alongside each part, as for lessons 1–8.
+3. The three demonstrations: PPO's clipped objective (`ppo-clip`), RoPE's rotating pairs (`rope`) and the roofline (`roofline`), added to the shared widget script `tutorial-sources/math/assets/widgets.js`.
+4. Nothing added or dropped for now; MDPs, Bellman equations and continuous-time diffusion stay out.
 
-Once this plan is agreed, SCOPE.md should point here.
+SCOPE.md now points here.

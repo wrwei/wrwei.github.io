@@ -664,6 +664,34 @@
     ropeRoot.querySelector('[data-rope-reset]').addEventListener('click',function(){ropeDim.value='16';ropeBase.value='10000';ropeScale.value='1';ropeOffset.value='3';ropeUpdate();});
     ropeUpdate();
   }
+  var roofRoot=document.querySelector('[data-widget="roofline"]');
+  if(roofRoot){
+    var roofDevices=[['H100 SXM',989,3.35],['A100 80 GB SXM',312,2.039],['L40S',362,0.864],['L4',121,0.300],['RTX 4090',165,1.0]];
+    roofRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'设备':'Device')+'<select data-roof-device></select></label><label>'+(zh?'批量 B':'Batch B')+'<input data-roof-batch type="range" min="0" max="12" step="0.25" value="0"></label><label>'+(zh?'矩阵宽度 d':'Matrix width d')+'<select data-roof-width><option value="1024">1024</option><option value="4096" selected>4096</option><option value="8192">8192</option></select></label><button type="button" data-roof-reset>'+(zh?'重置':'Reset')+'</button></div><p class="roof-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 420" role="img" aria-label="'+(zh?'屋顶线模型（双对数坐标）：斜线是带宽上限，水平线是算力上限，转折处是脊点；黑点是 bf16 矩阵乘以 B 个向量时的位置。':'Roofline on log–log axes: the sloping line is the bandwidth limit, the flat line the compute limit, and the corner the ridge point; the black point is a bf16 matrix applied to B vectors.')+'"></svg>';
+    var roofSelect=roofRoot.querySelector('[data-roof-device]'),roofBatch=roofRoot.querySelector('[data-roof-batch]'),roofWidth=roofRoot.querySelector('[data-roof-width]');
+    roofDevices.forEach(function(dev,i){var option=document.createElement('option');option.value=i;option.textContent=dev[0];roofSelect.appendChild(option);});
+    function roofUpdate(){
+      var dev=roofDevices[Number(roofSelect.value)],peak=dev[1]*1e12,bw=dev[2]*1e12,B=Math.round(Math.pow(2,Number(roofBatch.value))),d=Number(roofWidth.value),status=roofRoot.querySelector('.roof-status');
+      var flops=2*B*d*d,bytes=2*d*d+2*2*B*d,intensity=flops/bytes,ridge=peak/bw,attainable=Math.min(peak,intensity*bw),seconds=flops/attainable,bound=intensity<ridge?'bandwidth':'compute';
+      roofRoot.dataset.valid='true';roofRoot.dataset.batch=B;roofRoot.dataset.intensity=intensity;roofRoot.dataset.ridge=ridge;roofRoot.dataset.bound=bound;roofRoot.dataset.attainable=attainable;
+      status.textContent='B = '+B+', d = '+d+': '+(zh?'FLOPs ':'FLOPs ')+flops.toExponential(2)+(zh?'，字节 ':', bytes ')+bytes.toExponential(2)+(zh?'，强度 I = ':', intensity I = ')+intensity.toFixed(1)+' FLOP/byte; '+(zh?'脊点 I* = ':'ridge I* = ')+ridge.toFixed(0)+'. '+(bound==='bandwidth'?(zh?'带宽受限：':'Bandwidth-bound: '):(zh?'计算受限：':'Compute-bound: '))+(zh?'至多 ':'at most ')+(attainable/1e12).toFixed(1)+' TFLOP/s, '+(zh?'每次乘积至少 ':'at least ')+(seconds*1e6).toFixed(1)+(zh?' µs。':' µs per product.');
+      var left=80,right=650,topY=40,bottomY=360,xmin=Math.log10(0.5),xmax=Math.log10(4096),ymin=Math.log10(0.1),ymax=Math.log10(2000);
+      var px=function(v){return left+(right-left)*(Math.log10(v)-xmin)/(xmax-xmin);},py=function(v){return bottomY-(bottomY-topY)*(Math.log10(v)-ymin)/(ymax-ymin);};
+      var drawing='';
+      [1,4,16,64,256,1024,4096].forEach(function(t){drawing+='<path d="M'+px(t).toFixed(1)+','+topY+'V'+bottomY+'" stroke="#e2e8f0"/><text x="'+px(t).toFixed(1)+'" y="'+(bottomY+18)+'" text-anchor="middle" font-size="13">'+t+'</text>';});
+      [0.1,1,10,100,1000].forEach(function(t){drawing+='<path d="M'+left+','+py(t).toFixed(1)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-8)+'" y="'+(py(t)+5).toFixed(1)+'" text-anchor="end" font-size="13">'+t+'</text>';});
+      var tp=peak/1e12,tb=bw/1e12,start=Math.max(0.5,0.1/tb),points=[];
+      points.push(px(start).toFixed(1)+','+py(start*tb).toFixed(1));points.push(px(ridge).toFixed(1)+','+py(tp).toFixed(1));points.push(px(4096).toFixed(1)+','+py(tp).toFixed(1));
+      drawing+='<path d="M'+points.join('L')+'" stroke="#c2410c" stroke-width="3" fill="none"/><path d="M'+px(ridge).toFixed(1)+','+py(tp).toFixed(1)+'V'+bottomY+'" stroke="#c2410c" stroke-dasharray="4 4"/>';
+      drawing+='<text x="'+(px(ridge)+6).toFixed(1)+'" y="'+(py(tp)-8).toFixed(1)+'" font-size="13">'+(zh?'脊点 ':'ridge ')+ridge.toFixed(0)+'</text>';
+      drawing+='<circle cx="'+px(intensity).toFixed(1)+'" cy="'+py(attainable/1e12).toFixed(1)+'" r="7" fill="#1a2e4a"/>';
+      drawing+='<text x="365" y="402" text-anchor="middle" font-size="14">'+(zh?'算术强度 I（FLOP/字节，对数坐标）；纵轴：可达 TFLOP/s（对数坐标）':'Arithmetic intensity I (FLOP/byte, log scale); vertical: attainable TFLOP/s (log scale)')+'</text>';
+      roofRoot.querySelector('svg').innerHTML=drawing;
+    }
+    roofSelect.addEventListener('change',roofUpdate);roofWidth.addEventListener('change',roofUpdate);roofBatch.addEventListener('input',roofUpdate);
+    roofRoot.querySelector('[data-roof-reset]').addEventListener('click',function(){roofSelect.value='0';roofBatch.value='0';roofWidth.value='4096';roofUpdate();});
+    roofUpdate();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

@@ -154,6 +154,10 @@ $\mathbf{x}_0$.
 
 ### From the ELBO to predicting the noise
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 10](../ai-maths/module_10_EN.html#reverse) works the closed form and the one-step posterior in numbers.
+:::
+
 Treat $\mathbf{x}_1, \dots, \mathbf{x}_T$ as latent variables and the reverse model
 $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}\big(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\ \sigma_t^2 \mathbf{I}\big)$, with
 $\sigma_t^2$ fixed, as the decoder. The ELBO of [Section 3](#s3), with $q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)$
@@ -223,6 +227,10 @@ def diffusion_loss(eps_model, x0, alpha_bar):
 ```
 
 ### The same loss, seen as score estimation
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 10](../ai-maths/module_10_EN.html#score) computes the score of a Gaussian and links it to the noise.
+:::
 
 A second route to (5.6) explains what the network learns. The gradient of a log
 density with respect to its argument, $\nabla_{\mathbf{x}} \log p(\mathbf{x})$, is the **score function**:
@@ -611,6 +619,10 @@ feature value of $1.22 \times 10^4$ after 8 steps, from one-hot features. Featur
 saturate activations and wreck optimisation.
 
 ### From message passing to the GCN
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 17](../ai-maths/module_17_EN.html#graphs) builds the normalised adjacency of a small graph and shows over-smoothing.
+:::
 
 The **graph convolutional network** (Kipf and Welling 2017) makes three choices. Use one weight matrix,
 $\mathbf{W}_{\text{self}} = \mathbf{W}_{\text{nbr}} = \mathbf{W}$, so a node's own state is just one

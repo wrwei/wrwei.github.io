@@ -22,3 +22,19 @@ lead: Diagnose errors in probability, evaluation, optimisation and finite arithm
 - **Treat Adam's squared-gradient average as a variance.** It is a raw second moment and has no subtraction of a mean square.
 - **Exponentiate large logits and then take a logarithm.** Use the shifted expression from [Module 7](module_07_EN.html#stable) and keep the result on the log scale when you need a loss.
 - **Apply a half-step quantisation bound after clipping.** With scale $1/4$ and largest reconstruction $3/4$, a value of $1.20$ has error $0.45$, which exceeds half a step.
+
+## Generative models and feedback {#models}
+
+- **Read the ELBO as the log-likelihood.** It is a lower bound, and the gap is the KL divergence from $q$ to the posterior. See [Module 9](module_09_EN.html#elbo).
+- **Let the baseline depend on the sampled answer.** The proof that a baseline leaves the gradient unchanged needs $b$ fixed with respect to the sample. See [Module 12](module_12_EN.html#baseline).
+- **Report a negative KL from a few $k_1$ samples.** Single values of $k_1$ can be negative; $k_3=u-\ln u-1$ cannot. See [Module 13](module_13_EN.html#kl).
+- **Expect DPO to raise the chosen answer's probability.** The loss constrains only the difference of the two log-ratios, so both probabilities can fall. See [Module 14](module_14_EN.html#dpo).
+
+## Networks, evaluation and cost {#costing}
+
+- **Widen attention heads and keep unscaled scores.** The spread of $q\cdot k$ grows like $\sqrt{d_k}$ and saturates the softmax. See [Module 15](module_15_EN.html#scale).
+- **Apply the convolution theorem to a convolution that does not wrap round.** The theorem is for circular convolution; pad the signals first. See [Module 16](module_16_EN.html#fourier).
+- **Judge a single step by the eigenvalues.** A matrix with both eigenvalues $0.5$ can still double a vector in one step; singular values bound each step. See [Module 17](module_17_EN.html#products).
+- **Compare two models with two separate intervals.** Pair them on the same cases and test the discordant ones. See [Module 18](module_18_EN.html#paired).
+- **Add small updates straight to bf16 weights.** Near 1 an update below $2^{-8}$ rounds away; apply updates to fp32 master weights. See [Module 19](module_19_EN.html#mixed).
+- **Expect batching to make every operation compute-bound.** Each sequence reads its own KV cache, so attention stays bandwidth-bound. See [Module 20](module_20_EN.html#roofline).

@@ -98,6 +98,10 @@ $$
 
 ### 从证据下界到预测噪声
 
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 10](../ai-maths/module_10_ZH.html#reverse) 用数值计算闭式解和单步后验。
+:::
+
 把 $\mathbf{x}_1, \dots, \mathbf{x}_T$ 当作潜变量，把反向模型 $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}\big(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\ \sigma_t^2 \mathbf{I}\big)$（$\sigma_t^2$ 固定）当作解码器。以 $q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)$ 为编码器，[第 3 节](#s3)的证据下界可以重新整理为每步一个 KL 项（这需要一页记账式的推导，对每个前向步应用贝叶斯公式，见 Ho 等人的扩展推导）：
 
 $$
@@ -147,6 +151,10 @@ def diffusion_loss(eps_model, x0, alpha_bar):
 ```
 
 ### 同一个损失，从分数估计的角度看
+
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 10](../ai-maths/module_10_ZH.html#score) 计算高斯分布的分数，并把它与噪声联系起来。
+:::
 
 通往 (5.6) 的第二条路径能说明网络学到了什么。对数密度关于其自变量的梯度 $\nabla_{\mathbf{x}} \log p(\mathbf{x})$ 称为**分数函数**（score function）：一个指向密度更高处的向量场。对一步加噪，
 
@@ -394,6 +402,10 @@ $$
 如果直接求和，度为 50 的节点收到的消息是叶节点的五十倍，于是节点特征的尺度取决于它连接得有多紧密，而不是它是什么。堆叠多层会让情况更糟：$L$ 个未归一化的层把特征乘以 $\mathbf{A}^L$，而 $\mathbf{A}$ 的最大特征值至少等于平均度。在消息传递探索器（[第 8 节](#s8)）的 12 节点冷却系统故障树上，从独热特征出发，带自环的未归一化传播在 8 步之后，特征中的最大值达到 $1.22 \times 10^4$。这么大的特征会使激活函数饱和，破坏优化。
 
 ### 从消息传递到 GCN
+
+::: tip title="数学复习"
+[AI 与大语言模型的数学基础，模块 17](../ai-maths/module_17_ZH.html#graphs) 构造一个小图的归一化邻接矩阵，并展示过平滑。
+:::
 
 **图卷积网络**（graph convolutional network，GCN；Kipf 和 Welling，2017）做了三个选择。只用一个权重矩阵，$\mathbf{W}_{\text{self}} = \mathbf{W}_{\text{nbr}} = \mathbf{W}$，于是节点自身的状态只是又一条消息；加入自环，$\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}$，相应的度 $\tilde d_i = d_i + 1$ 放在 $\tilde{\mathbf{D}}$ 中；并做对称归一化。以节点特征为行，这一层为
 

@@ -157,6 +157,10 @@ and host overhead can still make their measured decode speeds different.
 
 ## The roofline model: compute-bound and bandwidth-bound {#s2}
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#roofline) has an interactive roofline with the devices of Section 4.
+:::
+
 Arithmetic intensity measures how much computation an operation gets from each
 byte transferred between off-chip memory and compute units. Define it as
 $I=F/M$, FLOPs divided by moved bytes. If the device can perform
@@ -332,6 +336,10 @@ independent of context length. It removes recomputation of old states, not the
 need for new queries to read them.
 
 ### Derive capacity from a configuration
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#roofline) counts KV-cache bytes for two models.
+:::
 
 At each token and layer there is one key and one value vector for each KV head.
 Each vector has $d_{\mathrm{head}}$ elements. With $b$ bytes per element,

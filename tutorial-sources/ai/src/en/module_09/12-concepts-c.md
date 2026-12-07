@@ -26,6 +26,10 @@ The small numerical stabiliser is not a substitute for this branch.
 
 ### A group baseline and its limits
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#groups) computes group advantages, including one success among eight.
+:::
+
 Let $\bar r_{-i}$ average the other $G-1$ rewards. Direct rearrangement gives
 
 $$
@@ -74,6 +78,10 @@ That qualification matters: it need not equal unnormalised sequence REINFORCE.
 Subsequent inner steps change the ratios and activate clipping.
 
 ### Estimate reference KL carefully
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 13](../ai-maths/module_13_EN.html#kl) compares $k_1$ and $k_3$ on three answers.
+:::
 
 For one conditional next-token distribution, set
 $u=\pi_{\mathrm{ref}}(a\mid s)/\pi_\theta(a\mid s)$ and use
@@ -401,6 +409,10 @@ honestly and strengthen the predicate when exact value compliance is the goal.
 Never turn a narrow predicate into a broader claim about useful task completion.
 
 ### Paired evidence on small suites
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#paired) covers paired differences, McNemar's exact test and corrections for several comparisons.
+:::
 
 [Module 01, Section 10](module_01_EN.html#s10) introduces sampling uncertainty:
 a pass rate has approximate standard error $\sqrt{\hat p(1-\hat p)/n}$,

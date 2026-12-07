@@ -361,6 +361,10 @@ favours the first position, and its verdicts need the swap.
 
 ### Baselines and uncertainty
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#standard-error) derives the standard error and the size of test set it implies.
+:::
+
 A number without the previous model's number, on the same set with the same harness, is
 advertising. Its uncertainty is recalled in one line from
 [Module 01, Section 10](module_01_EN.html#s10): an accuracy $p$ on $n$ items has standard error

@@ -35,9 +35,13 @@ interactive demonstrations and downloadable Python examples.
 
 ## Maths for AI and LLMs
 
-Eight modules in English and Chinese on probability and statistics, information theory, optimisation
-and numerical computing. Work through token probabilities, perplexity, gradient updates, stable
-softmax and quantisation with worked exercises and runnable Python examples.
+Twenty modules in English and Chinese. The first eight cover probability and statistics,
+information theory, optimisation and numerical computing: token probabilities, perplexity, gradient
+updates, stable softmax and quantisation. Modules 9 to 20 teach the maths behind the later modules
+of the AI series: the ELBO, diffusion and contrastive learning; policy gradients, PPO and DPO;
+attention scaling, rotary positions, convolutions and graphs; and comparing models, number formats
+and the cost of training and serving. Worked exercises, interactive demonstrations and runnable
+Python examples.
 
 [:octicons-arrow-right-24: Maths for AI and LLMs in English](ai-maths/index.html) · [AI 与大语言模型的数学基础（中文）](ai-maths/index_ZH.html)
 

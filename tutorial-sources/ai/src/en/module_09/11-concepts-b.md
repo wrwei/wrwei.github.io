@@ -25,6 +25,10 @@ comparison means and whether the trained model is likely to encounter it.
 
 ### From noisy choices to a scalar reward
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 14](../ai-maths/module_14_EN.html#bradley-terry) fits the model to preference counts.
+:::
+
 The **Bradley–Terry model** represents a response by a reward $r(x,y)$ and models
 the probability that one response wins as
 
@@ -197,6 +201,10 @@ individual sample with its expectation leads to misleading “negative KL” ala
 
 ### The gradient of a sampling policy
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#log-derivative) works this gradient for three answers, then adds baselines.
+:::
+
 For a fixed reward $R(y)$ and one prompt, differentiate the expectation itself:
 
 $$
@@ -241,6 +249,10 @@ variance-minimising constant for every policy parameterisation.
 :::
 
 ### PPO's clipped update
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 13](../ai-maths/module_13_EN.html#ratio) works the four clipping cases, with an interactive plot.
+:::
 
 In the token view, the state is the prompt and generated prefix, and the action
 is the next token. Apply KL-shaped reward along the sequence and the reward
@@ -359,6 +371,10 @@ We first derive the connection, then distinguish that population result from
 what finite preference data can establish.
 
 ### Solve the regularised objective
+
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 14](../ai-maths/module_14_EN.html#optimum) solves it for three answers and derives the DPO loss.
+:::
 
 Fix a prompt, a finite response set and a reference with positive probability
 on that set. Let $\beta>0$ and rewards be finite. Define

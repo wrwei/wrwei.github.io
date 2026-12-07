@@ -681,6 +681,10 @@ turned an exploding direction into a vanishing one.
 
 ### A bound from the singular values
 
+::: tip title="Maths refresher"
+[Maths for AI and LLMs, Module 17](../ai-maths/module_17_EN.html#products) compares growth set by eigenvalues and by singular values on small matrices.
+:::
+
 Eigenvalues describe the long run; singular values bound every step. Since
 $\mathbf{J}_k^\top = \mathbf{W}_h^\top\operatorname{diag}(\phi'(\mathbf{z}_k))$,
 
