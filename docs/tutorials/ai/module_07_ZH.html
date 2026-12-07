@@ -5096,6 +5096,9 @@ print(f&quot;{pass_at_k(10, 3, 1):.3f} {pass_at_k(10, 3, 5):.3f}&quot;)
 <p>随机顺序的 100 次成对比较中，评审 62 次偏好先显示的答案。无偏置时计数为二项分布，<span class="math-i">n = 100</span>、<span class="math-i">p = 0.5</span>，均值 50、标准差 <span class="math-i">\sqrt{100 \times 0.5 \times 0.5} = 5</span>，近似 95% 范围 <span class="math-i">50 \pm 1.96 \times 5 = 50 \pm 9.8</span>。62 在范围外：<span class="math-i">z = (62 - 50)/5 = 2.4</span>。评审可能偏好第一位置，需交换顺序核对。</p>
 </div>
 <h3>基线和不确定性</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_18_ZH.html#standard-error">AI 与大语言模型的数学基础，模块 18</a> 推导标准误及其所要求的测试集大小。</p>
+</div>
 <p>若没有相同测试集、相同评估程序下的旧模型基线，分数只是宣传。回顾 <a href="module_01_ZH.html#s10">第 01 模块，第 10 节</a>：<span class="math-i">n</span> 个样本、准确率 <span class="math-i">p</span>，标准误 <span class="math-i">\sqrt{p(1-p)/n}</span>，近似 95% 区间为正负 <span class="math-i">\pm 1.96</span> 个标准误。两模型回答同样题目，应用配对检验、配对自助法或 McNemar，在仅一个模型正确的 <span class="math-i">b + c</span> 个题目上统计 <span class="math-i">\chi^2 = (b-c)^2/(b+c)</span>。这比比较两个独立区间更有效（Miller，2024，将其用于语言模型评估）。下面计算真实基准规模下的数值。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">实际基准规模的区间宽度</div>
 <ul>

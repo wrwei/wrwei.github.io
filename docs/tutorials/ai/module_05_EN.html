@@ -947,6 +947,9 @@ hopeless: almost every code decodes to something unrelated to <span class="math-
 are those of the posterior <span class="math-i">p_\theta(\mathbf{z} \mid \mathbf{x}) = p_\theta(\mathbf{x} \mid \mathbf{z})p(\mathbf{z}) / p_\theta(\mathbf{x})</span>,
 which needs <span class="math-i">p_\theta(\mathbf{x})</span>, the quantity we could not compute.</p>
 <h3>The evidence lower bound, two ways</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_09_EN.html#elbo">Maths for AI and LLMs, Module 9</a> derives the bound on a two-state model and computes the gap exactly.</p>
+</div>
 <p>Bring in an approximate posterior <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span>, any density we can sample
 and evaluate, and use it as an importance distribution. Multiply and divide by it inside the
 integral, then apply Jensen’s inequality (<a href="#s1">Section 1</a>):</p>
@@ -3794,6 +3797,9 @@ not for its mean; the second pays only for its mean. Being sure about a code cos
 moving it.</p>
 </div>
 <h3>Getting a gradient through the sample</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_09_EN.html#reparameterisation">Maths for AI and LLMs, Module 9</a> checks the reparameterised gradient against an exact answer.</p>
+</div>
 <p>The reconstruction term is an expectation under <span class="math-i">q_\phi</span>, which depends on the encoder’s
 parameters: the problem left open in <a href="#s1">Section 1</a>. There are two answers.</p>
 <p>The <strong>score-function</strong> (REINFORCE) estimator uses
@@ -6636,6 +6642,9 @@ algebra is routine and is skipped) gives the precisions adding,
 <p>The mean blends where the point came from and where it is now; the model must supply the missing
 <span class="math-i">\mathbf{x}_0</span>.</p>
 <h3>From the ELBO to predicting the noise</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_10_EN.html#reverse">Maths for AI and LLMs, Module 10</a> works the closed form and the one-step posterior in numbers.</p>
+</div>
 <p>Treat <span class="math-i">\mathbf{x}_1, \dots, \mathbf{x}_T</span> as latent variables and the reverse model
 <span class="math-i">p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}\big(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\ \sigma_t^2 \mathbf{I}\big)</span>, with
 <span class="math-i">\sigma_t^2</span> fixed, as the decoder. The ELBO of <a href="#s3">Section 3</a>, with <span class="math-i">q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)</span>
@@ -6716,6 +6725,9 @@ through the network <span class="math-i">\boldsymbol{\epsilon}_\theta</span>; ta
     return ((eps - eps_model(xt, t)) ** 2).mean()
 </code></pre>
 <h3>The same loss, seen as score estimation</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_10_EN.html#score">Maths for AI and LLMs, Module 10</a> computes the score of a Gaussian and links it to the noise.</p>
+</div>
 <p>A second route to (5.6) explains what the network learns. The gradient of a log
 density with respect to its argument, <span class="math-i">\nabla_{\mathbf{x}} \log p(\mathbf{x})</span>, is the <strong>score function</strong>:
 a vector field pointing toward higher density. For one noising step,</p>
@@ -8069,6 +8081,9 @@ message-passing explorer (<a href="#s8">Section 8</a>), unnormalised propagation
 feature value of <span class="math-i">1.22 \times 10^4</span> after 8 steps, from one-hot features. Features of that size
 saturate activations and wreck optimisation.</p>
 <h3>From message passing to the GCN</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_17_EN.html#graphs">Maths for AI and LLMs, Module 17</a> builds the normalised adjacency of a small graph and shows over-smoothing.</p>
+</div>
 <p>The <strong>graph convolutional network</strong> (Kipf and Welling 2017) makes three choices. Use one weight matrix,
 <span class="math-i">\mathbf{W}_{\text{self}} = \mathbf{W}_{\text{nbr}} = \mathbf{W}</span>, so a node’s own state is just one
 more message; add self-loops, <span class="math-i">\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}</span>, with degrees <span class="math-i">\tilde d_i = d_i + 1</span>
@@ -8823,6 +8838,9 @@ the trunk runs 10,000 times (a batch of shape <code>(10000, 1)</code> giving <co
 output is one matrix–vector product, <code>(10000, 64) @ (64,)</code>.</p>
 </div>
 <h3>The Fourier neural operator</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_16_EN.html#fourier">Maths for AI and LLMs, Module 16</a> verifies the convolution theorem on four points.</p>
+</div>
 <p>The Fourier neural operator (FNO; Li et al. 2021) works on a grid. It lifts the input pointwise
 to a width-<span class="math-i">d_v</span> field, <span class="math-i">\mathbf{v}_0 = P(a)</span>, applies <span class="math-i">L</span> Fourier layers, and projects back,
 <span class="math-i">u = Q(\mathbf{v}_L)</span>. Each layer is</p>
@@ -8977,6 +8995,9 @@ the unlabelled data define by themselves, and the representation is judged by a 
 a logistic regression fitted on a few labels to the frozen features. <strong>Contrastive learning</strong> is
 the pretext task of telling which of several candidates is another view of the same input.</p>
 <h3>InfoNCE is a classification loss</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_11_EN.html#infonce">Maths for AI and LLMs, Module 11</a> computes the loss and its mutual-information bound for small batches.</p>
+</div>
 <p>Take an anchor embedding <span class="math-i">\mathbf{z}_i</span>, one positive <span class="math-i">\mathbf{z}_i^+</span> (another view of the same
 input) and <span class="math-i">N - 1</span> negatives (views of other inputs), <span class="math-i">N</span> candidates in all. Score each candidate
 by <span class="math-i">\mathrm{sim}(\mathbf{z}_i, \mathbf{z}_j)/\tau</span>, where <span class="math-i">\mathrm{sim}</span> is the cosine

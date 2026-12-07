@@ -10805,6 +10805,9 @@ to Laplace noise.</p>
 <span class="math-i">B</span>; a sum multiplies the gradient, and so the effective learning rate, by <span class="math-i">B</span>. PyTorch’s default
 is the mean; stay consistent when changing the batch size.</p>
 <h3>Mixed precision, and variances</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_19_EN.html#mixed">Maths for AI and LLMs, Module 19</a> shows loss scaling and lost updates by rounding values to fp16 and bf16.</p>
+</div>
 <p>Mixed precision computes matrix products in bf16 or fp16 but keeps the master weights, softmaxes,
 losses and normalisation statistics in fp32; <code>torch.autocast</code> chooses the precision per operation.
 fp16 also needs <strong>loss scaling</strong>: multiply the loss by <span class="math-i">S</span> (for example <span class="math-i">2^{16}</span>) before

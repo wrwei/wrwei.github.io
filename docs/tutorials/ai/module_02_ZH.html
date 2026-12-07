@@ -9911,6 +9911,9 @@ tensor([   0., -120.])
 <code>delta</code>），残差为 3 时代价是 2.5 而不是 4.5。绝对误差对应拉普拉斯噪声。</p>
 <p><strong>规约</strong>（reduction）方式同样重要。对 batch 取平均，使梯度的尺度与 <span class="math-i">B</span> 无关；取和则会把梯度乘以 <span class="math-i">B</span>，有效学习率也随之乘以 <span class="math-i">B</span>。PyTorch 默认取平均；改变 batch 大小时要保持一致。</p>
 <h3>混合精度与方差</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_19_ZH.html#mixed">AI 与大语言模型的数学基础，模块 19</a> 把数值舍入到 fp16 和 bf16，展示损失缩放和更新丢失。</p>
+</div>
 <p>混合精度计算用 bf16 或 fp16 做矩阵乘法，但把主权重、softmax、损失和归一化统计量保留在 fp32 中；<code>torch.autocast</code> 按算子选择精度。fp16 还需要<strong>损失缩放</strong>（loss scaling）：在 <code>backward</code> 之前把损失乘以 <span class="math-i">S</span>（例如 <span class="math-i">2^{16}</span>），再把梯度除以 <span class="math-i">S</span>，使小的梯度不会下溢（Micikevicius 等 2018）。bf16 的范围与 fp32 相同，不需要这样做，这也是遇到 NaN 损失时的第一条建议是用 bf16 而不是 fp16 的原因。<a href="module_08_ZH.html#s7">第 8 模块</a>讲述大规模下的混合精度。</p>
 <p>方差应按 <span class="math-i">\operatorname{mean}\big((x - \mu)^2\big)</span> 计算，绝不要按
 <span class="math-i">\operatorname{mean}(x^2) - \mu^2</span>，后者要把两个几乎相等的大数相减。在 fp32 中，对

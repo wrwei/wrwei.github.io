@@ -757,6 +757,9 @@ w = 0.99:\ n = \frac{-6.908}{-0.01005} = 687.</div>
 <p>0.5 分量已经消失（<span class="math-i">0.5^{20} = 9.5 \times 10^{-7}</span>），梯度指向 <span class="math-i">(1, 1)</span>。现在把单元换成 tanh，两者都处在 <span class="math-i">|h| \approx 0.6</span>，所以每一步 <span class="math-i">\tanh' = 1 - 0.6^2 = 0.64</span>。沿 <span class="math-i">(1, 1)</span> 的每步因子是 <span class="math-i">1.1 \times 0.64 = 0.704</span>：<span class="math-i">0.704^{20} = 8.9 \times 10^{-4}</span>，<span class="math-i">0.704^{50} = 2.4 \times 10^{-8}</span>。非线性把一个爆炸的方向变成了消失的方向。</p>
 </div>
 <h3>由奇异值给出的界</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_17_ZH.html#products">AI 与大语言模型的数学基础，模块 17</a> 在小矩阵上比较由特征值和由奇异值决定的增长。</p>
+</div>
 <p>特征值描述长期行为；奇异值则约束每一步。由于 <span class="math-i">\mathbf{J}_k^\top = \mathbf{W}_h^\top\operatorname{diag}(\phi'(\mathbf{z}_k))</span>，</p>
 <div class="math-d">\lVert\mathbf{J}_k^\top\rVert \le \gamma\,\sigma_{\max}(\mathbf{W}_h),
 \qquad

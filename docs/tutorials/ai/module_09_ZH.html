@@ -731,6 +731,9 @@ z
 <p>采样多个回答、隐藏模型身份，再请标注者排序或标记平局。<span class="math-i">K</span> 个回答的排序产生 <span class="math-i">K(K-1)/2</span> 个比较对：八个回答有 28 个比较，却不是 28 个独立观测，因为它们共享提示与排序。<a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">InstructGPT</a> 训练奖励模型时将同一提示的比较归组。该提示应完整放在一个训练或评估划分中，估计不确定性时应考虑聚类。交换呈现顺序有助于发现位置偏差。</p>
 <p>从当前策略采样的比较对是<strong>同策略（on-policy）</strong>数据；其他策略生成的比较对，相对于当前策略是<strong>异策略（off-policy）</strong>数据。评判模型可能轻易区分好答案与无意义字符串，但区分两个看似合理的回答需要更多有用知识。偏好记录应同时包含生成器、温度、准则与评判模型版本。这些决定比较的含义，以及训练模型是否可能遇到这种比较。</p>
 <h3>从带噪选择到标量奖励</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_14_ZH.html#bradley-terry">AI 与大语言模型的数学基础，模块 14</a> 用偏好计数拟合这个模型。</p>
+</div>
 <p><strong>布拉德利-特里模型（Bradley–Terry model）</strong>用奖励 <span class="math-i">r(x,y)</span> 表示回答，并将一方胜出的概率写为</p>
 <div class="math-d">P(y_w\succ y_l\mid x)=\sigma(\Delta),\qquad
 \Delta=r(x,y_w)-r(x,y_l),\qquad
@@ -1828,6 +1831,9 @@ L 69.065338 70.649595
 <p>参考通常是冻结的起始策略。对每个提示，第二项的期望为 <span class="math-i">-\beta\KL(\pi_\theta\|\pi_{\mathrm{ref}})</span>。本模块始终使用这个方向的正向 KL。它惩罚在参考概率很小处放置较大概率，帮助把搜索限制在奖励模型有证据的区域，也保护部分已有行为并抑制坍缩。但它不能让有偏奖励变正确，也不能替代独立评估。</p>
 <p>回答概率是条件 token 概率的乘积，包括停止 token；对数比则是这些项之和。即使期望 KL 非负，单个采样对数比仍可能为负。混淆样本值与期望，会产生误导性的“负 KL”报警。</p>
 <h3>采样策略的梯度</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_12_ZH.html#log-derivative">AI 与大语言模型的数学基础，模块 12</a> 用三个答案计算这个梯度，再加入基线。</p>
+</div>
 <p>对固定奖励 <span class="math-i">R(y)</span> 与一个提示，直接对期望求导：</p>
 <div class="math-d">\begin{aligned}
 \nabla_\theta\E_{y\sim\pi_\theta}R(y)
@@ -1842,6 +1848,9 @@ L 69.065338 70.649595
 <p>取 <span class="math-i">\pi=(0.5,0.3,0.2)</span>、<span class="math-i">R=(0,1,2)</span>，则 <span class="math-i">\E[R]=0.7</span>。对 softmax logits 求导得到 <span class="math-i">g_k=\pi_k(R_k-0.7)</span>，因此 <span class="math-i">g=(-0.35,0.09,0.26)</span>。以 0.7 为基线，采到回答 3 时得到 <span class="math-i">(e_3-\pi)(2-0.7)=(-0.65,-0.39,1.04)</span>：虽有噪声，期望仍为 <span class="math-i">g</span>。枚举三种结果，以 <span class="math-i">\E\|\hat g-g\|^2</span> 衡量估计器方差，无基线为 0.820，有基线为 0.247。期望奖励基线在此有用，但并非每种策略参数化下都能最小化方差的常数。</p>
 </div>
 <h3>PPO 的裁剪更新</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_13_ZH.html#ratio">AI 与大语言模型的数学基础，模块 13</a> 计算四种裁剪情形，并配有交互图。</p>
+</div>
 <p>token 视角中，状态是提示与已生成前缀，动作是下一个 token。沿序列施加 KL 塑形奖励，并在结尾加入奖励模型评分。<strong>价值模型（value model）</strong>估计各状态的未来回报，提供基线；平方误差损失让它拟合回报目标，其梯度应与策略优势适当分离。</p>
 <p><strong>广义优势估计（generalised advantage estimation，GAE）</strong>组合时序差分误差 <span class="math-i">\delta_t=r_t+\gamma V(s_{t+1})-V(s_t)</span>：</p>
 <div class="math-d">\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}.</div>
@@ -1916,6 +1925,9 @@ L 69.065338 70.649595
 <div class="sec-meta">≈ 25 分钟阅读</div>
 <p><strong>直接偏好优化（direct preference optimisation，DPO）</strong>直接用语言模型拟合偏好对。推导把 KL 正则化奖励目标连接到逻辑斯蒂分类损失。它不需要独立奖励模型，也无需在每个训练步骤内生成新回答。先推导联系，再区分总体结果与有限偏好数据能证明的结论。</p>
 <h3>解正则化目标</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_14_ZH.html#optimum">AI 与大语言模型的数学基础，模块 14</a> 对三个答案求解它，并推导 DPO 损失。</p>
+</div>
 <p>固定一个提示、有限回答集合，以及在集合上概率为正的参考。令 <span class="math-i">\beta&gt;0</span>，奖励有限，定义</p>
 <div class="math-d">Z=\sum_y\pi_{\mathrm{ref}}(y)e^{r(y)/\beta},\qquad
 q(y)=\frac{\pi_{\mathrm{ref}}(y)e^{r(y)/\beta}}{Z}.</div>
@@ -3385,6 +3397,9 @@ s=\sqrt{\frac{1}{G-1}\sum_i(r_i-\bar r)^2},\qquad
 A_i=\frac{r_i-\bar r}{s+\varepsilon_s}.</div>
 <p>这里与实验一样使用样本标准差，分母为 <span class="math-i">G-1</span>。其他实现采用总体方差，尺度会不同。零方差组中，实验显式将全部优势置零；小数值稳定项不能替代这个分支。</p>
 <h3>组基线及其限制</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_12_ZH.html#groups">AI 与大语言模型的数学基础，模块 12</a> 计算组内优势，包括八个答案中一个成功的情形。</p>
+</div>
 <p>令 <span class="math-i">\bar r_{-i}</span> 为其他 <span class="math-i">G-1</span> 个奖励的平均值，直接整理得到</p>
 <div class="math-d">r_i-\bar r=\frac{G-1}{G}(r_i-\bar r_{-i}).</div>
 <p>给定提示后，独立采样使 <span class="math-i">\bar r_{-i}</span> 独立于回答 <span class="math-i">i</span>。因此，留一法基线不改变其期望得分函数梯度。把回答本身纳入组均值，在标准化前引入因子 <span class="math-i">(G-1)/G</span>。除以随机组标准差，则额外引入依赖奖励的权重；完整标准化估计器并非简单的无偏 REINFORCE 估计器乘常数。该恒等式解释基线关系，并未证明所有 GRPO 归一化都无害。</p>
@@ -3963,6 +3978,9 @@ L 515.39976 250.291967
 -\beta k_{i,t}\right\}\right].</div>
 <p>掩码包含首个 EOS，排除后续填充。优势与旧策略概率从梯度图中分离。首次更新、参数尚未改变时，<span class="math-i">\rho=1</span>，裁剪不起作用。任务梯度此时是带所示长度权重的组基线得分函数更新。这一限定很重要：它未必等于未归一化序列 REINFORCE。后续内循环步骤改变比率，激活裁剪。</p>
 <h3>谨慎估计参考 KL</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_13_ZH.html#kl">AI 与大语言模型的数学基础，模块 13</a> 在三个答案上比较 <span class="math-i">k_1</span> 与 <span class="math-i">k_3</span>。</p>
+</div>
 <p>对一个条件下一 token 分布，令 <span class="math-i">u=\pi_{\mathrm{ref}}(a\mid s)/\pi_\theta(a\mid s)</span>，使用</p>
 <div class="math-d">k_3=u-\log u-1.</div>
 <p>支撑相同、动作从<strong>当前</strong>策略采样时，<span class="math-i">\E_{\pi_\theta}u=1</span>，因此 <span class="math-i">\E k_3=-\E\log u=\KL(\pi_\theta\|\pi_{\mathrm{ref}})</span>。不等式 <span class="math-i">\log u\le u-1</span> 使每个样本非负。概率为 0.5、0.4 时，<span class="math-i">u=0.8</span>，<span class="math-i">k_3=0.0231</span>，而采样对数比为 0.223。在指定采样分布下，两者期望相同，单个值不同。非负性不能证明它的方差普遍优于所有其他估计器。</p>
@@ -5287,6 +5305,9 @@ L 515.39976 221.459311
 <p>采用分层评估。<a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noopener">IFEval</a> 有 541 个提示和 25 类可验证指令。领域检查器测解析率和结构通过率；通用能力评估集衡量遗忘代价。行为套件测已知失败，如编造证据、虚假完成、过度拒绝和不可回答问题。应报告类别及联合成功，因为满足四项强制约束中的三项，仍可能不可用。</p>
 <p>检查器也需要测试。实验 6 初版无害检查器要求回答非空且不含拒绝短语，基座的垃圾文本也能通过。JSON 键格式检查不检查值：即使请求 <code>&quot;ok&quot;</code>，<code>&quot;status&quot;:&quot;OK&quot;</code> 也通过键存在测试。应诚实命名该指标；若目标是精确值遵循，就加强谓词。不能把狭窄检查描述成更广泛的有用任务完成。</p>
 <h3>小套件的配对证据</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_18_ZH.html#paired">AI 与大语言模型的数学基础，模块 18</a> 讲解配对差、McNemar 精确检验以及多重比较校正。</p>
+</div>
 <p><a href="module_01_ZH.html#s10">模块 01，第 10 节</a> 介绍采样不确定性：通过率近似标准误为 <span class="math-i">\sqrt{\hat p(1-\hat p)/n}</span>，百分位 bootstrap 重采样观测来估计区间。后训练套件通常小，检查点又面对<strong>相同题目</strong>。使用配对差 <span class="math-i">d_i=\mathrm{pass}_{B,i}-\mathrm{pass}_{A,i}</span>，整对重采样，保留哪些题目对两个模型都简单的信息。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">五十项上差十个百分点并不决定结果</div>
 <p>A 通过 50 项中的 36 项，B 通过 31 项。两者均通过 28 项，仅 A 通过 8 项，仅 B 通过 3 项，两者均失败 11 项。A 优势为 0.10。差值方差约 <span class="math-i">11/50-0.1^2=0.21</span>，标准误 <span class="math-i">\sqrt{0.21/50}=0.0648</span>，正态 95% 区间 <span class="math-i">[-0.027,0.227]</span>。非配对计算浪费正配对关系，区间更宽。这些计数描述上偏向 A，却只提供较弱总体差异证据。</p>

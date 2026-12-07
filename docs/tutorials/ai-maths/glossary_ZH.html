@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="ai-maths" data-lessons="8" class="reference">
+  <body data-series="ai-maths" data-lessons="20" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">AI 与大语言模型的数学基础</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>条件概率与词元序列<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>参数估计与留出集评估<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>熵、交叉熵与 KL 散度<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>下一个词元的损失、困惑度与采样<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>梯度和学习率<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>小批量、Adam 与正则化<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>浮点运算与数值稳定的 softmax<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>量化与数值误差测量<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#distributions"><span class="num">1</span><span class="side-t">分布与评估</span></a><a href="#generation"><span class="num">2</span><span class="side-t">损失与生成</span></a><a href="#precision"><span class="num">3</span><span class="side-t">优化与精度</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>条件概率与词元序列<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>参数估计与留出集评估<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>熵、交叉熵与 KL 散度<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>下一个词元的损失、困惑度与采样<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>梯度和学习率<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>小批量、Adam 与正则化<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>浮点运算与数值稳定的 softmax<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>量化与数值误差测量<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>证据下界与重参数化技巧<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>噪声、分数与扩散<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>对比学习与 InfoNCE<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>采样策略的梯度<span class="dd-done" data-lesson="12"></span></a><a href="module_13_ZH.html"><span class="dd-n">13</span>重要性比率：PPO 的裁剪更新与 KL 估计<span class="dd-done" data-lesson="13"></span></a><a href="module_14_ZH.html"><span class="dd-n">14</span>偏好与靠近参考模型的最优策略<span class="dd-done" data-lesson="14"></span></a><a href="module_15_ZH.html"><span class="dd-n">15</span>注意力的几何：缩放与旋转位置编码<span class="dd-done" data-lesson="15"></span></a><a href="module_16_ZH.html"><span class="dd-n">16</span>作为矩阵的卷积，以及它的傅里叶视角<span class="dd-done" data-lesson="16"></span></a><a href="module_17_ZH.html"><span class="dd-n">17</span>矩阵的幂：随时间传播的梯度与消息传递<span class="dd-done" data-lesson="17"></span></a><a href="module_18_ZH.html"><span class="dd-n">18</span>在同一个测试集上比较两个模型<span class="dd-done" data-lesson="18"></span></a><a href="module_19_ZH.html"><span class="dd-n">19</span>数值格式与混合精度<span class="dd-done" data-lesson="19"></span></a><a href="module_20_ZH.html"><span class="dd-n">20</span>计算 FLOPs、字节与时间<span class="dd-done" data-lesson="20"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#distributions"><span class="num">1</span><span class="side-t">分布与评估</span></a><a href="#generation"><span class="num">2</span><span class="side-t">损失与生成</span></a><a href="#precision"><span class="num">3</span><span class="side-t">优化与精度</span></a><a href="#generative"><span class="num">4</span><span class="side-t">生成与表示学习</span></a><a href="#feedback"><span class="num">5</span><span class="side-t">从反馈中学习</span></a><a href="#structure"><span class="num">6</span><span class="side-t">网络内部的结构</span></a><a href="#costing"><span class="num">7</span><span class="side-t">模型的度量与成本</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-maths-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">AI 与大语言模型的数学基础 · 参考</div>
   <h1 class="module-title">术语表</h1>
@@ -129,6 +129,174 @@
 <tr>
 <td>裁剪</td>
 <td>将超出范围的值替换为最近的允许端点。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="generative"></span>
+<div class="section-header"><span class="section-num">4</span><h2>生成与表示学习</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隐变量</td>
+<td>模型用来解释观测的一个观察不到的值。</td>
+</tr>
+<tr>
+<td>证据下界</td>
+<td>对数似然的一个下界；它与对数似然之差是到后验的 KL 散度。</td>
+</tr>
+<tr>
+<td>重参数化技巧</td>
+<td>把样本写成参数与一个与参数无关的噪声的可微函数。</td>
+</tr>
+<tr>
+<td>扩散模型</td>
+<td>一种生成器，训练它撤销许多小步加入的高斯噪声。</td>
+</tr>
+<tr>
+<td>分数</td>
+<td>对数密度的梯度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>ln</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla_x\ln p(x)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>指向密度更高的方向。</td>
+</tr>
+<tr>
+<td>对比学习</td>
+<td>通过区分匹配与不匹配的样本对来学习表示。</td>
+</tr>
+<tr>
+<td>互信息</td>
+<td>从联合分布到其边缘分布乘积的 KL 散度。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="feedback"></span>
+<div class="section-header"><span class="section-num">5</span><h2>从反馈中学习</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>策略</td>
+<td>模型从中采样答案或动作的分布。</td>
+</tr>
+<tr>
+<td>对数导数技巧</td>
+<td>恒等式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>π</mi><mo>=</mo><mi>π</mi><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla\pi=\pi\,\nabla\ln\pi\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它把期望的梯度变成一个期望。</td>
+</tr>
+<tr>
+<td>基线</td>
+<td>从奖励中减去的、不依赖于所采样答案的值。</td>
+</tr>
+<tr>
+<td>优势</td>
+<td>奖励减去其基线。</td>
+</tr>
+<tr>
+<td>重要性比率</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>θ</mi></msub><mi mathvariant="normal">/</mi><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\pi_\theta/\pi_{\rm old}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>用于对旧策略采样的答案重新加权。</td>
+</tr>
+<tr>
+<td>参考策略</td>
+<td>KL 惩罚使训练策略保持靠近的那个策略。</td>
+</tr>
+<tr>
+<td>Bradley–Terry 模型</td>
+<td>把成对偏好建模为奖励差的逻辑斯谛函数的模型。</td>
+</tr>
+<tr>
+<td>直接偏好优化</td>
+<td>把奖励用策略本身表示，以此拟合 Bradley–Terry 模型。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="structure"></span>
+<div class="section-header"><span class="section-num">6</span><h2>网络内部的结构</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旋转位置编码</td>
+<td>把查询和键的坐标对按与位置成比例的角度旋转。</td>
+</tr>
+<tr>
+<td>Toeplitz 矩阵</td>
+<td>沿每条对角线为常数的矩阵。</td>
+</tr>
+<tr>
+<td>转置卷积</td>
+<td>乘以卷积矩阵的转置，把值撒回去。</td>
+</tr>
+<tr>
+<td>循环卷积</td>
+<td>下标按长度取模、首尾相接的卷积。</td>
+</tr>
+<tr>
+<td>谱半径</td>
+<td>矩阵特征值绝对值的最大值。</td>
+</tr>
+<tr>
+<td>过平滑</td>
+<td>在邻域上反复求平均使所有节点的特征趋于相同。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="costing"></span>
+<div class="section-header"><span class="section-num">7</span><h2>模型的度量与成本</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不一致样例</td>
+<td>两个模型中恰好有一个答对的测试样例。</td>
+</tr>
+<tr>
+<td>配对自助法</td>
+<td>按整个测试样例重抽样，并使每个样例上两个模型的结果始终在一起。</td>
+</tr>
+<tr>
+<td>次正规数</td>
+<td>小于最小正规数的浮点数，精度较低。</td>
+</tr>
+<tr>
+<td>损失缩放</td>
+<td>把损失乘以一个因子，使小梯度不会下溢。</td>
+</tr>
+<tr>
+<td>主权重</td>
+<td>权重的一个高精度副本，更新作用在它上面。</td>
+</tr>
+<tr>
+<td>FLOP</td>
+<td>一次浮点加法或乘法。</td>
+</tr>
+<tr>
+<td>算术强度</td>
+<td>在内存与计算单元之间每搬运一个字节所做的 FLOPs。</td>
+</tr>
+<tr>
+<td>脊点</td>
+<td>设备的带宽上限与算力上限相交处的强度。</td>
+</tr>
+<tr>
+<td>KV 缓存</td>
+<td>已生成词元的键和值，在每一步解码时复用。</td>
 </tr>
 </tbody>
 </table></div>

@@ -1104,6 +1104,9 @@ answers requires much more useful knowledge. Record the generator, temperature,
 rubric and judge version alongside the preference. These determine what the
 comparison means and whether the trained model is likely to encounter it.</p>
 <h3>From noisy choices to a scalar reward</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_14_EN.html#bradley-terry">Maths for AI and LLMs, Module 14</a> fits the model to preference counts.</p>
+</div>
 <p>The <strong>Bradley–Terry model</strong> represents a response by a reward <span class="math-i">r(x,y)</span> and models
 the probability that one response wins as</p>
 <div class="math-d">P(y_w\succ y_l\mid x)=\sigma(\Delta),\qquad
@@ -2282,6 +2285,9 @@ including the stopping token. Its log-ratio is their sum. A sampled log-ratio
 may be negative even though the expected KL is nonnegative; confusing an
 individual sample with its expectation leads to misleading “negative KL” alarms.</p>
 <h3>The gradient of a sampling policy</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_12_EN.html#log-derivative">Maths for AI and LLMs, Module 12</a> works this gradient for three answers, then adds baselines.</p>
+</div>
 <p>For a fixed reward <span class="math-i">R(y)</span> and one prompt, differentiate the expectation itself:</p>
 <div class="math-d">\begin{aligned}
 \nabla_\theta\E_{y\sim\pi_\theta}R(y)
@@ -2318,6 +2324,9 @@ The expected-reward baseline is useful here, but is not generally the
 variance-minimising constant for every policy parameterisation.</p>
 </div>
 <h3>PPO’s clipped update</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_13_EN.html#ratio">Maths for AI and LLMs, Module 13</a> works the four clipping cases, with an interactive plot.</p>
+</div>
 <p>In the token view, the state is the prompt and generated prefix, and the action
 is the next token. Apply KL-shaped reward along the sequence and the reward
 model’s score at its end. A <strong>value model</strong> estimates future return from each
@@ -2446,6 +2455,9 @@ reward model or generating fresh responses inside each training step.
 We first derive the connection, then distinguish that population result from
 what finite preference data can establish.</p>
 <h3>Solve the regularised objective</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_14_EN.html#optimum">Maths for AI and LLMs, Module 14</a> solves it for three answers and derives the DPO loss.</p>
+</div>
 <p>Fix a prompt, a finite response set and a reference with positive probability
 on that set. Let <span class="math-i">\beta&gt;0</span> and rewards be finite. Define</p>
 <div class="math-d">Z=\sum_y\pi_{\mathrm{ref}}(y)e^{r(y)/\beta},\qquad
@@ -4057,6 +4069,9 @@ Other implementations use population variance; that changes the scale.
 For a zero-variance group the lab explicitly sets all advantages to zero.
 The small numerical stabiliser is not a substitute for this branch.</p>
 <h3>A group baseline and its limits</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_12_EN.html#groups">Maths for AI and LLMs, Module 12</a> computes group advantages, including one success among eight.</p>
+</div>
 <p>Let <span class="math-i">\bar r_{-i}</span> average the other <span class="math-i">G-1</span> rewards. Direct rearrangement gives</p>
 <div class="math-d">r_i-\bar r=\frac{G-1}{G}(r_i-\bar r_{-i}).</div>
 <p>Conditional on the prompt, independent samples make <span class="math-i">\bar r_{-i}</span> independent
@@ -4654,6 +4669,9 @@ group-baseline score-function update with the displayed length weighting.
 That qualification matters: it need not equal unnormalised sequence REINFORCE.
 Subsequent inner steps change the ratios and activate clipping.</p>
 <h3>Estimate reference KL carefully</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_13_EN.html#kl">Maths for AI and LLMs, Module 13</a> compares <span class="math-i">k_1</span> and <span class="math-i">k_3</span> on three answers.</p>
+</div>
 <p>For one conditional next-token distribution, set
 <span class="math-i">u=\pi_{\mathrm{ref}}(a\mid s)/\pi_\theta(a\mid s)</span> and use</p>
 <div class="math-d">k_3=u-\log u-1.</div>
@@ -6301,6 +6319,9 @@ key-presence test even when the request says <code>&quot;ok&quot;</code>. Label 
 honestly and strengthen the predicate when exact value compliance is the goal.
 Never turn a narrow predicate into a broader claim about useful task completion.</p>
 <h3>Paired evidence on small suites</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_18_EN.html#paired">Maths for AI and LLMs, Module 18</a> covers paired differences, McNemar’s exact test and corrections for several comparisons.</p>
+</div>
 <p><a href="module_01_EN.html#s10">Module 01, Section 10</a> introduces sampling uncertainty:
 a pass rate has approximate standard error <span class="math-i">\sqrt{\hat p(1-\hat p)/n}</span>,
 and a percentile bootstrap resamples observations to estimate an interval.
