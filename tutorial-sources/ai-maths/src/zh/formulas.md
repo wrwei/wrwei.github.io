@@ -38,13 +38,13 @@ lead: 按主题查找公式、适用条件与单位。
 
 |量|公式|条件|
 |---|---|---|
-|证据下界|$\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\|p(z))$|隐变量上的任意 $q$。$\ln p(x)-\mathrm{ELBO}(q)=D_{\rm KL}(q\|p(z\mid x))\ge0$。|
+|证据下界|$\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\|p(z))$|在 $p(z)\,p(x\mid z)$ 为正处都为正的任意 $q$。$\ln p(x)-\mathrm{ELBO}(q)=D_{\rm KL}(q\|p(z\mid x))\ge0$。|
 |高斯分布的 KL 散度|$\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$|从 $\mathcal N(\mu_1,\sigma_1^2)$ 到 $\mathcal N(\mu_2,\sigma_2^2)$；独立坐标相加。|
 |重参数化样本|$z=\mu+\sigma\varepsilon$|$\varepsilon\sim\mathcal N(0,1)$，与参数无关。|
 |扩散前向过程|$x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon$|$\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$，$\varepsilon\sim\mathcal N(0,1)$。|
 |前向过程的分数|$\nabla_{x_t}\ln q(x_t\mid x_0)=-\varepsilon/\sqrt{1-\bar\alpha_t}$|产生 $x_t$ 的那个 $\varepsilon$。|
 |第 $i$ 行的 InfoNCE 损失|$-\ln\big(e^{s_{ii}/\tau}/\sum_j e^{s_{ij}/\tau}\big)$|余弦相似度 $s_{ij}$，温度 $\tau>0$。|
-|InfoNCE 下界|$I(X;Y)\ge\ln N-\mathcal L$|大小为 $N$ 的批量上的期望损失；永远不超过 $\ln N$。|
+|InfoNCE 下界|$I(X;Y)\ge\ln N-\mathcal L$|由 $N$ 个样本对组成的批量上的期望损失，各对独立地从联合分布中抽取；永远不超过 $\ln N$。|
 
 ## 从反馈中学习 {#feedback}
 
@@ -82,7 +82,7 @@ lead: 按主题查找公式、适用条件与单位。
 |准确率的标准误|$\sqrt{p(1-p)/n}$|样例相互独立；正确和错误至少各约十个。|
 |测试集大小|$n=1.96^2\,p(1-p)/h^2$|95% 区间的半宽为 $h$。|
 |McNemar 精确 p 值|$\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$|$X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$。|
-|Holm 校正|$p_{(j)}\le\alpha/(m-j+1)$|p 值排序；在第一个不通过处停止。|
+|Holm 校正|$p_{(j)}\le\alpha/(m-j+1)$|p 值排序；拒绝第一个不通过者之前的每个假设，之后的都不拒绝。|
 |相对间距|$2^{-m}$|$m$ 个尾数位，正规数。|
 |矩阵乘积|$2mnk$ 次 FLOPs|$(m\times k)$ 乘以 $(k\times n)$。|
 |训练计算量|$C\approx6ND$|$N$ 为矩阵乘法中的权重数，$D$ 为词元数；不含注意力随上下文长度增长的项。|
