@@ -16,22 +16,22 @@ Generating answers is the expensive part of training on rewards. PPO therefore s
 $$
 \mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_y\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
 $$
-provided $\pi_{\rm old}$ is positive wherever $\pi_\theta$ is. This is **importance sampling**, and $\rho$ is the **importance ratio**. At $\theta=\theta_{\rm old}$ every ratio is 1, and the gradient of the surrogate $\mathbb E_{\pi_{\rm old}}[\rho A]$ is the policy gradient of [Module 12](module_12_EN.html#baseline). Far from $\theta_{\rm old}$ the ratios spread out, and estimates built on them become noisy.
+provided $\pi_{\rm old}$ is positive wherever $\pi_\theta$ is. This is **importance sampling**, and $\rho$ is the **importance ratio**. Here $\pi_{\rm old}(y)$ and $A$ are numbers recorded with the batch; only $\pi_\theta(y)$, in the numerator of $\rho$, carries a gradient. At $\theta=\theta_{\rm old}$ every ratio is 1, and the gradient of the surrogate $\mathbb E_{\pi_{\rm old}}[\rho A]$ is the policy gradient of [Module 12](module_12_EN.html#baseline). Far from $\theta_{\rm old}$ the ratios spread out, and estimates built on them become noisy.
 
 PPO keeps each update close by clipping the ratio. For an answer, or a token, with advantage $A$ it maximises
 $$
 L=\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big),
 $$
-usually with $\epsilon=0.2$. When $A>0$ the objective stops rewarding increases of $\rho$ beyond $1+\epsilon$; when $A<0$ it stops rewarding decreases below $1-\epsilon$. Taking the minimum makes the objective pessimistic: clipping can remove an incentive to move further, never a penalty.
+usually with $\epsilon=0.2$. When $A>0$ the objective stops rewarding increases of $\rho$ beyond $1+\epsilon$; when $A<0$ it stops rewarding decreases below $1-\epsilon$. Taking the minimum makes the objective pessimistic: clipping can remove an incentive to move further, never a penalty. Clipping is not a hard limit either: other samples and shared parameters can still move a clipped ratio.
 
 ::: example The four cases
-With $\epsilon=0.2$: $\rho=1.5$ and $A=+1$ give $\min(1.5,1.2)=1.2$, flat in $\rho$. $\rho=0.5$ and $A=-1$ give $\min(-0.5,-0.8)=-0.8$, also flat. Inside the range, $\rho=1.1$ and $A=+1$ give $1.1$. And $\rho=1.5$ with $A=-1$ gives $\min(-1.5,-1.2)=-1.5$: an answer the policy has already over-promoted still pays the full, unclipped penalty.
+With $\epsilon=0.2$: $\rho=1.5$ and $A=+1$ give $\min(1.5,1.2)=1.2$, flat in $\rho$. $\rho=0.5$ and $A=-1$ give $\min(-0.5,-0.8)=-0.8$, also flat. $\rho=0.5$ and $A=+1$ give $\min(0.5,0.8)=0.5$, not flat: an answer the policy has made less likely despite a positive advantage keeps the full slope. And $\rho=1.5$ with $A=-1$ gives $\min(-1.5,-1.2)=-1.5$: an answer the policy has already over-promoted still pays the full, unclipped penalty.
 ```check
 def L(rho, A, e=Rational(1,5)):
     return Min(rho*A, Max(Min(rho, 1 + e), 1 - e)*A)
 same(L(Rational(3,2), 1), Rational(6,5))
 same(L(Rational(1,2), -1), -Rational(4,5))
-same(L(Rational(11,10), 1), Rational(11,10))
+same(L(Rational(1,2), 1), Rational(1,2))
 same(L(Rational(3,2), -1), -Rational(3,2))
 ```
 :::
@@ -46,12 +46,12 @@ Post-training also keeps the policy near a reference model with a penalty $\beta
 $$
 k_1=-\ln u=\ln\frac{\pi_\theta(y)}{\pi_{\rm ref}(y)},\qquad k_3=u-\ln u-1.
 $$
-Both are unbiased when the two policies give positive probability to the same answers. $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ by definition, and $\mathbb E[u]=\sum_y\pi_{\rm ref}(y)=1$, so $\mathbb E[k_3]=\mathbb E[k_1]$. A single $k_1$ can be negative, although the divergence never is. A single $k_3$ cannot, because $\ln u\le u-1$ for every $u>0$.
+Suppose the two policies give positive probability to the same answers. Then $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ by definition, and $\mathbb E[u]=\sum_{y:\,\pi_\theta(y)>0}\pi_{\rm ref}(y)=1$, so $\mathbb E[k_3]=\mathbb E[k_1]$: both are unbiased. A single $k_1$ can be negative, although the divergence never is. A single $k_3$ cannot, because $\ln u\le u-1$ for every $u>0$. In practice both are computed for each token, with token probabilities in place of answer probabilities.
 
-These averages assume samples from the current policy. When PPO's later steps reuse answers from $\pi_{\rm old}$, the unweighted averages estimate a slightly different quantity. Implementations accept this approximation for small steps.
+These averages assume samples from the current policy. Answers reused from $\pi_{\rm old}$ estimate $\mathbb E_{\pi_{\rm old}}[k]$ instead. Weighting each answer by $\rho$ would restore $\mathbb E_{\pi_\theta}[k]$, but implementations accept the approximation for small steps. Also, an unbiased value does not give an unbiased gradient. On fixed samples, the gradient of $k_3$ is $(1-u)\nabla_\theta\ln\pi_\theta(y)$, whose average is the gradient of $D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta)$, the divergence the other way round. It is close to the intended gradient only when the policies are close.
 
 ::: example Three answers
-$\pi_\theta=(0.5,0.3,0.2)$ and $\pi_{\rm ref}=(0.4,0.4,0.2)$ give $D_{\rm KL}\approx0.0253$. The ratios are $u=(0.8,4/3,1)$, so $k_1$ takes the values $0.223$, $-0.288$ and $0$, and $k_3$ the values $0.023$, $0.046$ and $0$. Weighted by $\pi_\theta$, both average $0.0253$.
+$\pi_\theta=(0.5,0.3,0.2)$ and $\pi_{\rm ref}=(0.4,0.4,0.2)$ give $D_{\rm KL}\approx0.0253$. The ratios are $u=(0.8,4/3,1)$, so $k_1$ takes the values $0.223$, $-0.288$ and $0$, and $k_3$ the values $0.023$, $0.046$ and $0$. Weighted by $\pi_\theta$, both average $0.0253$. If $\pi_\theta$ is a softmax of three logits, the gradient of $k_3$ averages $\pi_\theta-\pi_{\rm ref}=(0.1,-0.1,0)$, while the gradient of the divergence itself, $\pi_\theta(a)\big(\ln\frac{\pi_\theta(a)}{\pi_{\rm ref}(a)}-D_{\rm KL}\big)$ in coordinate $a$, is about $(0.099,-0.094,-0.005)$.
 ```check
 pt = [Rational(1,2), Rational(3,10), Rational(1,5)]
 pr = [Rational(2,5), Rational(2,5), Rational(1,5)]
@@ -66,6 +66,18 @@ rounds(k3[0], "0.023")
 rounds(k3[1], "0.046")
 same(sum(p*k for p, k in zip(pt, k1)), kl)
 same(sum(p*k for p, k in zip(pt, k3)), kl)
+g3 = [sum(pt[j]*(1 - u[j])*((1 if i == j else 0) - pt[i]) for j in range(3)) for i in range(3)]
+same(g3, [Rational(1,10), -Rational(1,10), 0])
+same(g3, [p - q for p, q in zip(pt, pr)])
+g = [p*(log(p/q) - kl) for p, q in zip(pt, pr)]
+rounds(g[0], "0.099")
+rounds(g[1], "-0.094")
+rounds(g[2], "-0.005")
+t1, t2, t3 = symbols('t1 t2 t3')
+Zs = exp(t1) + exp(t2) + exp(t3)
+D = sum(exp(ti)/Zs*log(exp(ti)/Zs/q) for ti, q in zip((t1, t2, t3), pr))
+point = {t1: log(pt[0]), t2: log(pt[1]), t3: log(pt[2])}
+same([diff(D, ti).subs(point) for ti in (t1, t2, t3)], g)
 ```
 :::
 
@@ -155,7 +167,7 @@ same(diff(g, u_, 2), 1/u_**2)
 ? Why does PPO need importance ratios?
 - [ ] To clip the rewards
 - [x] Its later gradient steps reuse answers sampled from an older policy
-- [ ] To estimate the KL divergence to the reference
+- [ ] To normalise the advantages within a group
 > $\mathbb E_{\pi_\theta}[f]=\mathbb E_{\pi_{\rm old}}[\rho f]$.
 
 ? With $\epsilon=0.2$, $A>0$ and $\rho=1.5$, what does the clipped objective do?

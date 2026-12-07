@@ -28,6 +28,7 @@ lead: Diagnose errors in probability, evaluation, optimisation and finite arithm
 - **Read the ELBO as the log-likelihood.** It is a lower bound, and the gap is the KL divergence from $q$ to the posterior. See [Module 9](module_09_EN.html#elbo).
 - **Let the baseline depend on the sampled answer.** The proof that a baseline leaves the gradient unchanged needs $b$ fixed with respect to the sample. See [Module 12](module_12_EN.html#baseline).
 - **Report a negative KL from a few $k_1$ samples.** Single values of $k_1$ can be negative; $k_3=u-\ln u-1$ cannot. See [Module 13](module_13_EN.html#kl).
+- **Differentiate $k_3$ and expect the gradient of $D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$.** On fixed samples its gradient averages to that of $D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta)$, which is close only when the two policies are close. See [Module 13](module_13_EN.html#kl).
 - **Expect DPO to raise the chosen answer's probability.** The loss constrains only the difference of the two log-ratios, so both probabilities can fall. See [Module 14](module_14_EN.html#dpo).
 
 ## Networks, evaluation and cost {#costing}

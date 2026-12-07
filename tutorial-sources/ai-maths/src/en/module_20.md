@@ -16,7 +16,7 @@ Multiplying an $m\times k$ matrix by a $k\times n$ matrix computes $mn$ dot prod
 $$
 C\approx6ND\ \text{FLOPs}.
 $$
-Attention adds a term that grows with the context length, about $2LdT$ forward FLOPs per token for $L$ layers of width $d$ and contexts of $T$ tokens. The $6ND$ shortcut leaves it out. Dividing by the FLOP rate a device actually sustains, a fraction of its peak called the **model FLOPs utilisation**, gives the training time.
+Attention adds a term that grows with the context length: with $L$ layers of width $d$, a token that sees $t$ earlier tokens costs about $4Ldt$ forward FLOPs for its scores and weighted sums, which averages $2LdT$ over a causal sequence of $T$ tokens. The $6ND$ shortcut leaves it out. Dividing $C$ by the sustained rate, the number of devices times their peak rate times the **model FLOPs utilisation** (the fraction of peak achieved), gives the training time.
 
 ::: example A small model's budget
 A 135-million-parameter model trained on $2\times10^{12}$ tokens needs $6\times1.35\times10^8\times2\times10^{12}=1.62\times10^{21}$ FLOPs. A GPU with a 989 TFLOP/s peak, running at 40% utilisation, would take about 47 days.
@@ -29,7 +29,7 @@ rounds(C/(Rational(2,5)*989*10**12)/86400, "47")
 
 ## Bytes and the roofline {#roofline}
 
-Training with Adam in mixed precision keeps about **16 bytes per parameter**: bf16 weights and gradients (2 bytes each), and fp32 master weights and two fp32 moments (4 bytes each). Serving keeps the weights, 2 bytes each in bf16, and a **KV cache**. For each token, each of the $L$ layers stores a key vector and a value vector for each of its $n_{\rm kv}$ key–value heads, each with $d_{\rm head}$ entries of $b$ bytes:
+Training with Adam in mixed precision keeps about **16 bytes per parameter** of model states, before any activations: bf16 weights and gradients (2 bytes each), and fp32 master weights and two fp32 moments (4 bytes each). Serving keeps the weights, 2 bytes each in bf16, and a **KV cache**. For each token, each of the $L$ layers stores a key vector and a value vector for each of its $n_{\rm kv}$ key–value heads, each with $d_{\rm head}$ entries of $b$ bytes:
 $$
 k=2\,L\,n_{\rm kv}\,d_{\rm head}\,b\ \text{bytes per token},\qquad M_{\rm KV}=k\,T\,B
 $$
@@ -39,7 +39,7 @@ Moving bytes takes time too. The **arithmetic intensity** of an operation is $I=
 $$
 P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
 $$
-Operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Decoding one sequence ($B=1$) is deeply bandwidth-bound: every new token reads every weight once, so each token takes at least $W/\mathrm{BW}$ seconds for $W$ bytes of weights. Serving $B$ sequences together reuses each weight $B$ times.
+Operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Decoding one sequence ($B=1$) is deeply bandwidth-bound: every new token reads every weight once, so each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. Serving $B$ sequences together reuses each weight $B$ times.
 
 ::: example The KV cache and the ridge
 Llama-3.1-8B has $L=32$, $n_{\rm kv}=8$ and $d_{\rm head}=128$. In bf16 its cache is $2\times32\times8\times128\times2=131{,}072$ bytes per token, so 4,096 tokens take $0.537$ GB per sequence. An H100 SXM has $P_{\rm peak}=989$ TFLOP/s and $\mathrm{BW}=3.35$ TB/s, so its ridge point is $989/3.35\approx295$ FLOP/byte, far above the intensity of 1 of single-sequence decoding.
@@ -64,7 +64,7 @@ def training_flops(params, tokens):
 def kv_bytes_per_token(layers, kv_heads, head_dim, bytes_per_value=2):
     return 2 * layers * kv_heads * head_dim * bytes_per_value
 
-devices = {"H100 SXM": (989e12, 3.35e12), "A100 80GB": (312e12, 2.039e12), "L4": (121e12, 0.300e12)}
+devices = {"H100 SXM": (989e12, 3.35e12), "A100 80GB SXM": (312e12, 2.039e12), "L4": (121e12, 0.300e12)}
 
 print(f"training compute: {training_flops(135e6, 2e12):.3g} FLOPs")
 print(f"model states for 8.03e9 parameters: {16 * 8.03e9 / 1e9:.1f} GB")
@@ -78,7 +78,7 @@ training compute: 1.62e+21 FLOPs
 model states for 8.03e9 parameters: 128.5 GB
 KV cache: 131,072 bytes per token, 0.537 GB at 4,096 tokens
 H100 SXM: ridge 295 FLOP/byte, at most 209 tokens/s for 16 GB of weights
-A100 80GB: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
+A100 80GB SXM: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
 L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
 ```
 :::
@@ -103,19 +103,19 @@ rounds(2*512*1024*256, "2.68e8")
 :::: exercise A smaller cache {#ex-20-2} ★★
 Qwen2.5-7B has $L=28$, $n_{\rm kv}=4$ and $d_{\rm head}=128$. Compute its bf16 KV cache per token, at 4,096 tokens, and for 32 such sequences.
 ::: solution
-$2\times28\times4\times128\times2=57{,}344$ bytes per token, $0.235$ GB at 4,096 tokens, and $7.52$ GB for 32 sequences. With only four KV heads it needs less than half the cache per token of Llama-3.1-8B.
+$2\times28\times4\times128\times2=57{,}344$ bytes per token, $0.235$ GB at 4,096 tokens, and $7.52$ GB for 32 sequences. With half the KV heads and 28 layers instead of 32, it needs $7/16$ of Llama-3.1-8B's cache per token.
 ```check
 k = 2*28*4*128*2
 same(k, 57344)
 rounds(k*4096/Integer(10)**9, "0.235")
 rounds(32*k*4096/Integer(10)**9, "7.52")
-holds(k < Rational(131072, 2))
+same(Rational(k, 131072), Rational(7, 16))
 ```
 :::
 ::::
 
 :::: exercise Where decoding sits {#ex-20-3} ★★★
-An L4 has a peak of 121 TFLOP/s and a bandwidth of 0.300 TB/s. Is single-sequence decoding compute-bound or bandwidth-bound on it? About what batch would reach the ridge, and why does attention stay bandwidth-bound even then?
+An L4 has a peak of 121 TFLOP/s and a bandwidth of 0.300 TB/s. Is single-sequence decoding compute-bound or bandwidth-bound on it? About what batch would bring a $4096\times4096$ bf16 weight product to the ridge, and why does attention stay bandwidth-bound even then?
 ::: solution
 The ridge is $121/0.3\approx403$ FLOP/byte, while a matrix–vector product has intensity about 1: deeply bandwidth-bound. The weight products have intensity $Bd/(d+2B)$, about $B$ for small batches. With $d=4096$ it reaches 403 at $B=403d/(d-806)\approx502$. Attention reads a different KV cache for every sequence, so batching does not reuse those bytes, and its intensity stays low.
 ```check
@@ -141,11 +141,11 @@ same(B_ridge*d/(d + 2*B_ridge), 403)
 - [ ] $d^3$
 > $d^2$ multiplications and about as many additions.
 
-? Which estimate of training compute leaves out attention's dependence on the context length?
-- [x] $6ND$
-- [ ] $2N$ per token
-- [ ] $16N$ bytes
-> $6ND$ counts two FLOPs per weight forward and four backward, for every token.
+? What does the estimate $6ND$ leave out?
+- [x] Attention's scores and weighted sums, which grow with the context
+- [ ] The backward pass
+- [ ] The feed-forward weights
+> $6ND$ counts two FLOPs per weight forward and four backward, for every token; attention adds a term that grows with the context length.
 
 ? Why is decoding a single sequence bandwidth-bound?
 - [ ] The softmax is expensive

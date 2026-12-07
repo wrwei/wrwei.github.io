@@ -16,11 +16,11 @@ Attention compares a query $q$ with each key $k$ through the dot product $q\cdot
 $$
 \operatorname{Var}(q\cdot k)=d_k.
 $$
-The standard deviation is $\sqrt{d_k}$: 8 for a head of width 64, and 11.3 for width 128. Scores that far apart make the softmax nearly one-hot, and then its gradient nearly vanishes: for probabilities $p$ from logits $z$, $\partial p_i/\partial z_j=p_i(\delta_{ij}-p_j)$, which tends to zero as one $p_i$ tends to 1. Dividing by $\sqrt{d_k}$ restores unit variance whatever the head width:
+The standard deviation is $\sqrt{d_k}$: 8 for a head of width 64, and 11.3 for width 128. Scores that far apart make the softmax nearly one-hot, and then its gradient nearly vanishes. For probabilities $p$ computed from scores $\ell_1,\dots,\ell_n$, $\ln p_i=\ell_i-\ln\sum_me^{\ell_m}$, so $\partial p_i/\partial\ell_j=p_i(\delta_{ij}-p_j)$, where $\delta_{ij}$ is 1 if $i=j$ and 0 otherwise. Every entry tends to zero as one $p_i$ tends to 1. Attention weights the values by $p$, so gradients reach the scores only through this Jacobian. Dividing by $\sqrt{d_k}$ restores unit variance whatever the head width:
 $$
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)V.
 $$
-The same calculation sets the scale of initial weights. A unit that sums $n$ inputs of unit variance, with independent weights of variance $1/n$, keeps unit variance.
+The assumptions describe initialisation. Training can make the scores larger, so the factor sets the softmax's starting temperature, not a limit on it. The same calculation sets the scale of initial weights. A unit that sums $n$ inputs with mean 0 and variance 1, using weights drawn independently with mean 0 and variance $1/n$, keeps unit variance.
 
 ::: example Two keys
 Two scores 8 apart, one typical standard deviation at $d_k=64$, give softmax probabilities $0.9997$ and $0.0003$, and the derivative $p(1-p)$ of the larger one is about $0.0003$. Scaled by $1/8$ they are 1 apart: probabilities $0.731$ and $0.269$, and a derivative of $0.197$, about six hundred times larger.
@@ -40,7 +40,7 @@ rounds(sqrt(128), "11.3")
 
 ## Rotations encode offsets {#rope}
 
-Rotary position embedding (RoPE) adds nothing to the input. Inside each attention layer it splits the query and the key into coordinate pairs $(x_{2i},x_{2i+1})$ and rotates pair $i$ by an angle proportional to the token's position: by $t\theta_i$ for a query at position $t$, by $s\theta_i$ for a key at position $s$. Write a pair as the complex number $z=x_{2i}+\mathrm i\,x_{2i+1}$. Two facts do the work. Rotation by $\varphi$ is multiplication by $e^{\mathrm i\varphi}=\cos\varphi+\mathrm i\sin\varphi$, and the two-dimensional dot product of pairs $a$ and $b$ is $\operatorname{Re}(a\bar b)$. So pair $i$ contributes
+Rotary position embedding (RoPE) adds nothing to the input. Inside each attention layer it splits the query and the key into coordinate pairs $(x_{2i},x_{2i+1})$ and rotates pair $i$ by an angle proportional to the token's position: by $t\theta_i$ for a query at position $t$, by $s\theta_i$ for a key at position $s$. Write a pair as the complex number $z=x_{2i}+\mathrm i\,x_{2i+1}$. Two facts do the work. Rotation by $\varphi$ is multiplication by $e^{\mathrm i\varphi}=\cos\varphi+\mathrm i\sin\varphi$, and the two-dimensional dot product of pairs $a$ and $b$ is $\operatorname{Re}(a\bar b)$. The first holds because $(x+\mathrm iy)e^{\mathrm i\varphi}=(x\cos\varphi-y\sin\varphi)+\mathrm i(x\sin\varphi+y\cos\varphi)$, which is the rotation matrix applied to $(x,y)$. The second holds because $\operatorname{Re}\big((a_1+\mathrm ia_2)(b_1-\mathrm ib_2)\big)=a_1b_1+a_2b_2$. So pair $i$ contributes
 $$
 \operatorname{Re}\!\big(z_q e^{\mathrm it\theta_i}\,\overline{z_k e^{\mathrm is\theta_i}}\big)=\operatorname{Re}\!\big(z_q\bar z_k\,e^{\mathrm i(t-s)\theta_i}\big)
 $$
@@ -48,7 +48,7 @@ to the score, which depends on the positions only through the offset $t-s$. Rota
 
 The frequencies are $\theta_i=b^{-2i/d_k}$ for $i=0,\dots,d_k/2-1$, with base $b=10{,}000$ in many models. They fall geometrically from 1 to nearly $1/b$. Pair $i$ completes a turn every $2\pi/\theta_i$ tokens: the fast pairs tell neighbouring tokens apart, and the slow pairs vary over thousands of tokens.
 
-A model trained on contexts of length $L$ has only seen angles up to $L\theta_i$. At longer offsets the slow pairs reach angles it never saw. **Position interpolation** divides every position by a factor $\lambda=L_{\rm new}/L$, which keeps all angles in the trained range but shrinks the angle between neighbouring tokens by the same factor. Raising the base instead slows mainly the slow pairs.
+A model trained on contexts of length $L$ has only seen angles up to $L\theta_i$. At longer offsets the slow pairs reach angles it never saw. **Position interpolation** divides every position by a factor $\kappa=L_{\rm new}/L$, which keeps all angles in the trained range but shrinks the angle between neighbouring tokens by the same factor; a short fine-tuning run then adapts the model. Raising the base instead slows mainly the slow pairs.
 
 ::: example Four pairs
 For $d_k=8$ and $b=10{,}000$ the frequencies are $1$, $0.1$, $0.01$ and $0.001$, with wavelengths of $6.3$, $63$, $628$ and $6{,}283$ tokens. For one pair with $\theta=1$ and $q=k=(1,0)$, positions $(t,s)=(5,3)$ and $(12,10)$ both give the score $\cos2\approx-0.416$.
@@ -132,9 +132,9 @@ same((R(pi)*v).dot(R(0)*v), -1)
 ::::
 
 :::: exercise Which pairs turn {#ex-15-3} ★★★
-With $d_k=128$ and $b=10{,}000$, which pairs complete at least one full turn within 4,096 tokens? What changes with interpolation factor $\lambda=4$?
+With $d_k=128$ and $b=10{,}000$, which pairs complete at least one full turn within 4,096 tokens? What changes with interpolation factor $\kappa=4$?
 ::: solution
-Pair $i$ completes a turn within 4,096 tokens when $2\pi/\theta_i\le4096$, that is $10000^{2i/128}\le4096/(2\pi)\approx651.9$. This holds for $2i/128\le\ln651.9/\ln10000\approx0.704$, so for $i\le45$: 46 of the 64 pairs. With $\lambda=4$ every wavelength is four times longer. The condition becomes $10000^{2i/128}\le1024/(2\pi)\approx163.0$, which holds for $i\le35$, so 36 pairs.
+Pair $i$ completes a turn within 4,096 tokens when $2\pi/\theta_i\le4096$, that is $10000^{2i/128}\le4096/(2\pi)\approx651.9$. This holds for $2i/128\le\ln651.9/\ln10000\approx0.704$, so for $i\le45$: 46 of the 64 pairs. With $\kappa=4$ every wavelength is four times longer. The condition becomes $10000^{2i/128}\le1024/(2\pi)\approx163.0$, which holds for $i\le35$, so 36 pairs. What interpolation buys is the longer context: over 16,384 tokens the angles are exactly those of the 4,096 trained tokens, the same 46 pairs turn, and no pair meets an unseen angle. The price is that neighbouring tokens are four times closer in every pair.
 ```check
 limit1 = 4096/(2*pi)
 rounds(limit1, "651.9")
@@ -154,12 +154,12 @@ holds(Integer(10000)**(Rational(2*36, 128)) > limit4)
 ```quiz
 ? Why are attention scores divided by $\sqrt{d_k}$?
 - [ ] To make the keys unit vectors
-- [x] The dot product of two random vectors has variance proportional to $d_k$, and the division restores unit variance
+- [x] The dot product of two random vectors with independent unit-variance entries has variance $d_k$, and the division restores unit variance
 - [ ] To make the softmax probabilities sum to one
 > Without it, wide heads give scores spread so far apart that the softmax saturates.
 
 ? Why does RoPE make the score depend only on $t-s$?
-- [x] Rotating the query by $t\theta$ and the key by $s\theta$ multiplies their product by $e^{\mathrm i(t-s)\theta}$
+- [x] Rotating the query by $t\theta$ and the key by $s\theta$ multiplies $z_q\bar z_k$ by $e^{\mathrm i(t-s)\theta}$
 - [ ] It adds the offset to the input
 - [ ] It rotates the values as well
 > $z_qe^{\mathrm it\theta}\,\overline{z_ke^{\mathrm is\theta}}=z_q\bar z_k\,e^{\mathrm i(t-s)\theta}$.

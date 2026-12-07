@@ -12,13 +12,14 @@ goals:
 
 ## Growth and decay over many steps {#products}
 
-A recurrent network applies the same weights at every step. Backpropagation through time therefore multiplies the gradient by one Jacobian per step:
+A recurrent network applies the same weights at every step. Backpropagation through time therefore multiplies the gradient by one Jacobian $J_s=\partial h_s/\partial h_{s-1}$ per step. For the loss at the last step,
 $$
-\frac{\partial\mathcal L}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L}{\partial h_T}.
+\frac{\partial\mathcal L_T}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L_T}{\partial h_T}.
 $$
-For a linear recurrence $h_{t+1}=Wh_t$, every Jacobian is $W$ and the product is a power of $W^{\mathsf T}$. If $W=V\Lambda V^{-1}$ is diagonalisable, then $W^k=V\Lambda^kV^{-1}$, and each eigen-direction is scaled by $\lambda_i^k$. Directions with $|\lambda_i|>1$ grow exponentially and those with $|\lambda_i|<1$ decay. For almost every starting vector, the largest $|\lambda_i|$, the **spectral radius** $\rho(W)$, decides the long run.
+A loss at every step adds one such product per step.
+For a linear recurrence $h_{t+1}=Wh_t$, every Jacobian is $W$ and the product is a power of $W^{\mathsf T}$. If $W=V\Lambda V^{-1}$ is diagonalisable, then $W^k=V\Lambda^kV^{-1}$, and each eigen-direction is scaled by $\lambda_i^k$. Directions with $|\lambda_i|>1$ grow exponentially and those with $|\lambda_i|<1$ decay. For almost every starting vector, the largest $|\lambda_i|$, the **spectral radius** $\rho(W)$, decides the long run. Diagonalisable or not, $\lVert W^k\rVert^{1/k}\to\rho(W)$ (Gelfand's formula). $W^{\mathsf T}$ has the same eigenvalues and singular values as $W$.
 
-Eigenvalues describe the long run; singular values bound every single step. Since $\lVert Wx\rVert\le\sigma_{\max}(W)\lVert x\rVert$, a product of $k$ factors is at most $\sigma_{\max}^k$ in norm. With a nonlinearity $\phi$ the Jacobian of a step is $\operatorname{diag}(\phi'(z))\,W$, whose norm is at most $\gamma\,\sigma_{\max}(W)$ with $\gamma=\sup|\phi'|$: 1 for tanh and ReLU, $1/4$ for the logistic sigmoid. So $\gamma\sigma_{\max}<1$ guarantees **vanishing gradients**, and $\gamma\sigma_{\max}>1$ is needed for **exploding** ones. When a gradient does become huge, **clipping by norm** replaces $g$ by $c\,g/\lVert g\rVert$ whenever $\lVert g\rVert>c$. The direction is kept and the step bounded.
+Eigenvalues describe the long run; singular values bound every single step. Since $\lVert Wx\rVert\le\sigma_{\max}(W)\lVert x\rVert$, a product of $k$ factors is at most $\sigma_{\max}^k$ in norm. With a nonlinearity, $h_s=\phi(z_s)$ with $z_s=Wh_{s-1}+W_xx_s+b$, the Jacobian of a step is $\operatorname{diag}(\phi'(z_s))\,W$, whose norm is at most $\gamma\,\sigma_{\max}(W)$ with $\gamma=\sup|\phi'|$: 1 for tanh and ReLU, $1/4$ for the logistic sigmoid. So $\gamma\sigma_{\max}<1$ guarantees **vanishing gradients**, and $\gamma\sigma_{\max}>1$ is needed for **exploding** ones. When a gradient does become huge, **clipping by norm** replaces $g$ by $c\,g/\lVert g\rVert$ whenever $\lVert g\rVert>c$. The direction is kept and the step bounded.
 
 ::: example Fifty steps
 For $W=\operatorname{diag}(0.9,1.1)$, fifty steps scale the two directions by $0.9^{50}\approx0.005$ and $1.1^{50}\approx117$. A gradient $(3,4)$ of norm 5 clipped to norm 1 becomes $(0.6,0.8)$.
@@ -37,10 +38,10 @@ A graph neural network updates each node from its neighbours. Let $A$ be the adj
 $$
 \hat A=\tilde D^{-1/2}\tilde A\tilde D^{-1/2},\qquad \hat A_{ij}=\frac{\tilde A_{ij}}{\sqrt{\tilde d_i\,\tilde d_j}}.
 $$
-A graph convolutional layer computes $H'=\phi(\hat AHW)$ from the node features $H$, one row per node. Without the weights and the nonlinearity, $k$ layers apply $\hat A^k$. The matrix $\hat A$ is symmetric, its largest eigenvalue is 1 with an eigenvector proportional to $(\sqrt{\tilde d_1},\dots,\sqrt{\tilde d_n})$, and for a connected graph every other eigenvalue has $|\lambda|<1$. So $\hat A^kX$ converges to the projection of $X$ onto that eigenvector, and every node's features approach the same profile, scaled by $\sqrt{\tilde d_i}$. This is **over-smoothing**: stacking many averaging layers erases the differences between nodes.
+A graph convolutional layer computes $H'=\phi(\hat AHW)$ from the node features $H$, one row per node. Without the weights and the nonlinearity, $k$ layers apply $\hat A^k$. The matrix $\hat A$ is symmetric, its largest eigenvalue is 1 with an eigenvector proportional to $(\sqrt{\tilde d_1},\dots,\sqrt{\tilde d_n})$, and for a connected graph every other eigenvalue has $|\lambda|<1$. The reason: $\hat A$ has the eigenvalues of $\tilde D^{-1}\tilde A$, whose rows are non-negative and sum to 1, so none exceeds 1 in size, and the self-loops rule out $-1$. So $\hat A^kX$ converges to the projection of $X$ onto that eigenvector, and every node's features approach the same profile, scaled by $\sqrt{\tilde d_i}$. This is **over-smoothing**: stacking many averaging layers erases the differences between nodes.
 
 ::: example A path of three nodes
-For the path $1-2-3$, $\tilde A$ has rows $(1,1,0)$, $(1,1,1)$ and $(0,1,1)$, with degrees $(2,3,2)$. The eigenvector $(\sqrt2,\sqrt3,\sqrt2)$ has eigenvalue 1, and $(1,0,-1)$ has eigenvalue $1/2$. One step takes the feature $x=(1,0,0)$ to $(0.5,0.408,0)$; many steps take it to $(2,\sqrt6,2)/7\approx(0.286,0.350,0.286)$.
+For the path $1-2-3$, $\tilde A$ has rows $(1,1,0)$, $(1,1,1)$ and $(0,1,1)$, with degrees $(2,3,2)$. The eigenvector $(\sqrt2,\sqrt3,\sqrt2)$ has eigenvalue 1, and $(1,0,-1)$ has eigenvalue $1/2$. The third eigenvalue is $-1/6$. One step takes the feature $x=(1,0,0)$ to $(0.5,0.408,0)$; many steps take it to $(2,\sqrt6,2)/7\approx(0.286,0.350,0.286)$.
 ```check
 Ahat = Matrix([[Rational(1,2), 1/sqrt(6), 0], [1/sqrt(6), Rational(1,3), 1/sqrt(6)], [0, 1/sqrt(6), Rational(1,2)]])
 At = Matrix([[1, 1, 0], [1, 1, 1], [0, 1, 1]])
@@ -48,6 +49,8 @@ Dm = diag(*[1/sqrt(sum(At.row(i))) for i in range(3)])
 same(Dm*At*Dm, Ahat)
 u1 = Matrix([sqrt(2), sqrt(3), sqrt(2)])
 same(Ahat*u1, u1)
+same(Ahat.trace(), 1 + Rational(1,2) - Rational(1,6))
+same(Ahat.det(), 1*Rational(1,2)*(-Rational(1,6)))
 same(Ahat*Matrix([1, 0, -1]), Rational(1,2)*Matrix([1, 0, -1]))
 step = Ahat*Matrix([1, 0, 0])
 rounds(step[1], "0.408")
@@ -94,7 +97,7 @@ limit: 0.2857 0.3499 0.2857
 ```
 :::
 
-The first matrix doubles the length of the vector in one step and keeps it there for a second, before its eigenvalues of $0.5$ take over: eigenvalues decide the long run, singular values each step.
+The first matrix doubles the length of the vector in one step and keeps it there for a second, before its eigenvalues of $0.5$ take over: eigenvalues decide the long run, singular values each step. This $W$ is not diagonalisable. For a symmetric $W$, $\sigma_{\max}=\rho$, and nothing grows first.
 
 ## In the AI series {#ai}
 
@@ -130,7 +133,7 @@ same(clipped.norm(), 5)
 :::: exercise Two graphs that look alike {#ex-17-3} ★★★
 Graph P is a cycle of six nodes; graph Q is two separate triangles. Give every node the feature 1 and apply one step of $\hat A$ in each graph. What do you find, and what does it mean for message passing?
 ::: solution
-Every node in both graphs has two neighbours, so $\tilde d_i=3$ and each row of $\hat A$ has three entries equal to $1/3$. Every node's new feature is $1$, in both graphs and after any number of steps. Starting from identical features, message passing cannot tell a connected graph from a disconnected one when every node sees the same neighbourhood.
+Every node in both graphs has two neighbours, so $\tilde d_i=3$ and each row of $\hat A$ has three entries equal to $1/3$. Every node's new feature is $1$, in both graphs and after any number of steps. Each node receives two identical messages. So, with any weights and nonlinearity, all twelve nodes stay equal after every layer, and no readout separates P from Q. Message passing sees how many neighbours a node has and what they send, not whether they are joined to each other. This is the Weisfeiler–Lehman limit.
 ```check
 def ahat(edges, n):
     At = eye(n)

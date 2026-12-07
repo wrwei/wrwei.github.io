@@ -16,7 +16,7 @@ Contrastive learning has no labels, only pairs that belong together: two augment
 $$
 \mathcal L_i=-\ln\frac{e^{s_{ii}/\tau}}{\sum_{j=1}^{N}e^{s_{ij}/\tau}}.
 $$
-**InfoNCE** averages $\mathcal L_i$ over the rows. It is the next-token loss of [Module 4](module_04_EN.html#loss) with the batch as the vocabulary: the other $N-1$ examples are the negatives. Models that match images with captions also average the loss over the columns, so that each caption must find its image as well.
+**InfoNCE** averages $\mathcal L_i$ over the rows. It is the next-token loss of [Module 4](module_04_EN.html#loss) with the batch as the vocabulary. The pair $(u_i,v_i)$ is row $i$'s **positive**, and the other $N-1$ examples are its **negatives**. Models that match images with captions also average the loss over the columns, so that each caption must find its image as well.
 
 ::: example A batch of three
 If each positive pair has similarity 1, every other pair 0, and $\tau=1$, each row's loss is $-\ln\big(e/(e+2)\big)\approx0.551$ nats.
@@ -27,16 +27,16 @@ rounds(-log(E/(E + 2)), "0.551")
 
 ## Temperature and the bound {#bound}
 
-Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. A small temperature concentrates the gradient on the negatives that score highest; too small, and a few near-duplicates dominate the loss.
+Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. A small temperature concentrates the gradient on the negatives that score highest; too small, and a few negatives that are near-copies of $u_i$ dominate the loss.
 
-The expected loss also bounds how much information the two views share. The **mutual information** $I(X;Y)$ is the KL divergence from the joint distribution of the pair to the product of its marginals, so it is zero exactly when the views are independent. For the expected loss $\mathcal L$ over batches of $N$,
+The expected loss also bounds how much information the two views share. Write $X$ and $Y$ for the two sides of a pair. Their **mutual information** $I(X;Y)$ is the KL divergence from their joint distribution to the product of their marginals, so it is zero exactly when the views are independent. For the expected loss $\mathcal L$ over batches of $N$ pairs drawn independently from the joint distribution,
 $$
 I(X;Y)\ \ge\ \ln N-\mathcal L.
 $$
 Because $\mathcal L\ge0$, the right-hand side never exceeds $\ln N$: a batch of $N$ candidates can certify at most $\ln N$ nats. This is one reason contrastive methods use large batches or long queues of negatives.
 
 ::: example What a batch can certify
-With $N=3$ the bound is at most $\ln3\approx1.099$ nats, and with $N=256$ at most $\ln256\approx5.545$ nats. A loss of $2.0$ with $N=256$ certifies $I(X;Y)\ge3.545$ nats.
+With $N=3$ the bound is at most $\ln3\approx1.099$ nats, and with $N=256$ at most $\ln256\approx5.545$ nats. An expected loss of $2.0$ with $N=256$ certifies $I(X;Y)\ge3.545$ nats.
 ```check
 rounds(log(1 + 2*exp(-10)), "9.08e-5")
 rounds(log(3), "1.099")
@@ -46,7 +46,7 @@ rounds(log(256) - 2, "3.545")
 :::
 
 ::: compute InfoNCE for a similarity matrix
-Compute the mean row loss for a $3\times3$ matrix of cosine similarities at two temperatures. The log-sum-exp is shifted by the largest logit, as in [Module 7](module_07_EN.html#stable).
+Compute the mean row loss for a $3\times3$ matrix of cosine similarities at two temperatures. The bound it prints treats this matrix as typical of every batch, so that its loss stands in for the expected loss. The log-sum-exp is shifted by the largest logit, as in [Module 7](module_07_EN.html#stable).
 ```python
 from math import exp, log
 
@@ -92,7 +92,7 @@ same(-log(exp(2)/(exp(2) + 2)), log(1 + 2*exp(-2)))
 :::: exercise More negatives {#ex-11-2} ★★
 Positives score 1 and negatives 0, with $\tau=1$. Compute the loss and the bound $\ln N-\mathcal L$ for $N=3$ and for $N=101$.
 ::: solution
-The loss is $\ln\big(1+(N-1)/e\big)$: about $0.551$ for $N=3$ and $3.632$ for $N=101$. The bounds are $1.099-0.551\approx0.547$ and $4.615-3.632\approx0.983$ nats. The loss grows with more negatives, yet the certified information grows too.
+The loss is $\ln\big(1+(N-1)/e\big)$: about $0.551$ for $N=3$ and $3.632$ for $N=101$. The bounds are $1.0986-0.5514\approx0.547$ and $4.6151-3.6320\approx0.983$ nats. The loss grows with more negatives, yet the certified information grows too.
 ```check
 L3 = log(1 + 2/E)
 L101 = log(1 + 100/E)
@@ -105,9 +105,9 @@ rounds(log(101) - L101, "0.983")
 ::::
 
 :::: exercise A margin {#ex-11-3} ★★★
-Suppose every positive beats every negative in its row by at least a margin $\delta>0$. Show that each row's loss is at most $\ln\big(1+(N-1)e^{-\delta/\tau}\big)$, and evaluate it for $N=256$, $\delta=0.5$ and $\tau=0.1$.
+Suppose that in every batch, every positive beats every negative in its row by at least a margin $\delta>0$. Show that each row's loss is at most $\ln\big(1+(N-1)e^{-\delta/\tau}\big)$, and evaluate it for $N=256$, $\delta=0.5$ and $\tau=0.1$.
 ::: solution
-Divide the numerator and denominator by $e^{s_{ii}/\tau}$: $\mathcal L_i=\ln\big(1+\sum_{j\ne i}e^{(s_{ij}-s_{ii})/\tau}\big)$. Each of the $N-1$ exponents is at most $-\delta/\tau$. With the numbers given, $255e^{-5}\approx1.718$ and the bound is $\ln2.718\approx1.000$ nat, so the batch certifies at least $\ln256-1.000\approx4.545$ nats.
+Divide the numerator and denominator by $e^{s_{ii}/\tau}$: $\mathcal L_i=\ln\big(1+\sum_{j\ne i}e^{(s_{ij}-s_{ii})/\tau}\big)$. Each of the $N-1$ exponents is at most $-\delta/\tau$, so the sum is at most $(N-1)e^{-\delta/\tau}$, and the logarithm is increasing. With the numbers given, $255e^{-5}\approx1.718$ and the bound is $\ln2.718\approx1.000$ nat. The expected loss is then at most $1.000$ too, so the batches certify at least $\ln256-1.000\approx4.545$ nats.
 ```check
 bound = log(1 + 255*exp(-5))
 rounds(255*exp(-5), "1.718")

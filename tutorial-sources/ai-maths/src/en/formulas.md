@@ -38,13 +38,13 @@ lead: Keep the conditions and units beside each equation.
 
 | Quantity | Formula | Conditions |
 |---|---|---|
-| Evidence lower bound | $\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\|p(z))$ | Any $q$ over the latent values. $\ln p(x)-\mathrm{ELBO}(q)=D_{\rm KL}(q\|p(z\mid x))\ge0$. |
+| Evidence lower bound | $\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\|p(z))$ | Any $q$ that is positive wherever $p(z)\,p(x\mid z)$ is. $\ln p(x)-\mathrm{ELBO}(q)=D_{\rm KL}(q\|p(z\mid x))\ge0$. |
 | Gaussian KL divergence | $\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$ | From $\mathcal N(\mu_1,\sigma_1^2)$ to $\mathcal N(\mu_2,\sigma_2^2)$; independent coordinates add. |
 | Reparameterised sample | $z=\mu+\sigma\varepsilon$ | $\varepsilon\sim\mathcal N(0,1)$, independent of the parameters. |
 | Diffusion forward process | $x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon$ | $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, $\varepsilon\sim\mathcal N(0,1)$. |
 | Score of the forward process | $\nabla_{x_t}\ln q(x_t\mid x_0)=-\varepsilon/\sqrt{1-\bar\alpha_t}$ | The $\varepsilon$ that produced $x_t$. |
 | InfoNCE loss of row $i$ | $-\ln\big(e^{s_{ii}/\tau}/\sum_j e^{s_{ij}/\tau}\big)$ | Cosine similarities $s_{ij}$, temperature $\tau>0$. |
-| InfoNCE bound | $I(X;Y)\ge\ln N-\mathcal L$ | Expected loss over batches of $N$ candidates; never above $\ln N$. |
+| InfoNCE bound | $I(X;Y)\ge\ln N-\mathcal L$ | Expected loss over batches of $N$ pairs drawn independently from the joint distribution; never above $\ln N$. |
 
 ## Learning from feedback {#feedback}
 
@@ -82,7 +82,7 @@ lead: Keep the conditions and units beside each equation.
 | Standard error of an accuracy | $\sqrt{p(1-p)/n}$ | Independent cases; at least about ten successes and ten failures. |
 | Test-set size | $n=1.96^2\,p(1-p)/h^2$ | Half-width $h$ of a 95% interval. |
 | McNemar exact p-value | $\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$ | $X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$. |
-| Holm's procedure | $p_{(j)}\le\alpha/(m-j+1)$ | Sorted p-values; stop at the first that fails. |
+| Holm's procedure | $p_{(j)}\le\alpha/(m-j+1)$ | Sorted p-values; reject every hypothesis before the first that fails, and none after. |
 | Relative spacing | $2^{-m}$ | $m$ mantissa bits, normal numbers. |
 | Matrix product | $2mnk$ FLOPs | $(m\times k)$ times $(k\times n)$. |
 | Training compute | $C\approx6ND$ | $N$ weights in matrix products, $D$ tokens; excludes attention's context-length term. |

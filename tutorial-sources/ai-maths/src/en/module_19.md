@@ -12,7 +12,7 @@ goals:
 
 ## Bits for range, bits for precision {#formats}
 
-A floating-point number stores a sign, an exponent $e$ and a mantissa of $m$ bits, and represents $\pm(1.f)_2\times2^{e-\text{bias}}$. The exponent bits set the **range**; the mantissa bits set the **precision**. Between $2^E$ and $2^{E+1}$ neighbouring values are $2^{E-m}$ apart, so the relative spacing is about $2^{-m}$, the **machine epsilon** of [Module 7](module_07_EN.html#precision). With $e$ exponent bits the bias is $2^{e-1}-1$. The smallest normal value is $2^{1-\text{bias}}$, and below it **subnormal** numbers fill the gap to zero with less precision.
+A floating-point number stores a sign, an exponent field of $e$ bits holding an integer $q$, and a mantissa $f$ of $m$ bits; a normal number is $\pm(1.f)_2\times2^{q-\text{bias}}$. The exponent bits set the **range**; the mantissa bits set the **precision**. Between $2^E$ and $2^{E+1}$ neighbouring values are $2^{E-m}$ apart, so the relative spacing is about $2^{-m}$: the gap above 1, which [Module 7](module_07_EN.html#precision) shows is $2^{-52}$ in binary64. With $e$ exponent bits the bias is $2^{e-1}-1$. The all-zeros field is kept for zero and the **subnormal** numbers, and the all-ones field for infinity and NaN ("not a number"). Normal numbers use fields 1 to $2^e-2$, so the smallest is $2^{1-\text{bias}}$ and the largest $(2-2^{-m})\times2^{2^e-2-\text{bias}}$. Below the smallest normal value, subnormals keep the spacing $2^{1-\text{bias}-m}$ down to zero, with less relative precision.
 
 | Format | Sign / exponent / mantissa | Largest | Smallest normal | Relative spacing |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ A floating-point number stores a sign, an exponent $e$ and a mantissa of $m$ bit
 | fp8 E4M3 | 1 / 4 / 3 | 448 | $2^{-6}\approx1.6\times10^{-2}$ | $2^{-3}=0.125$ |
 | fp8 E5M2 | 1 / 5 / 2 | 57,344 | $6.1\times10^{-5}$ | $2^{-2}=0.25$ |
 
-bf16 keeps fp32's eight exponent bits, and so its range, but only seven mantissa bits. fp16 spends its bits the other way: three more mantissa bits than bf16, but a range that ends at 65,504. The fp8 format E4M3 reserves its top pattern for "not a number" and stops at 448 rather than following the general rule. Its partner E5M2 trades precision for range, and is often used for gradients.
+bf16 keeps fp32's eight exponent bits, and so its range, but only seven mantissa bits. fp16 spends its bits the other way: three more mantissa bits than bf16, but a range that ends at 65,504. The fp8 format E4M3, in the finite-only convention (E4M3FN) of AI Modules 8 and 10, has no infinities, and only the pattern with every bit set is NaN. Its top exponent field therefore holds ordinary numbers, up to $1.75\times2^{15-7}=448$; the general rule would stop at $1.875\times2^{7}=240$. Its partner E5M2 trades precision for range, and is often used for gradients. With so little range, every fp8 tensor carries its own scale factor.
 
 ::: example The largest fp16 value
 fp16 has a bias of 15 and a largest exponent of $30-15=15$, so its largest value is $(2-2^{-10})\times2^{15}=65{,}504$. Its smallest normal value is $2^{-14}\approx6.1\times10^{-5}$ and its smallest subnormal $2^{-24}\approx6.0\times10^{-8}$. bf16's largest value is $(2-2^{-7})\times2^{127}\approx3.39\times10^{38}$.
@@ -32,14 +32,17 @@ rounds(Rational(1, 2**14), "6.1e-5")
 rounds(Rational(1, 2**24), "6.0e-8")
 rounds((2 - Rational(1, 2**7))*Integer(2)**127, "3.39e38")
 same((2 - Rational(1, 2**2))*2**15, 57344)
+same(Rational(7, 4)*2**(15 - 7), 448)
+same(Rational(15, 8)*2**7, 240)
+same(Integer(2)**(1 - 15 - 10), Rational(1, 2**24))
 ```
 :::
 
 ## Mixed precision as it is run {#mixed}
 
-Training in low precision runs into two problems. The first is **underflow**. Late in training many gradients are tiny, and fp16 rounds anything below half its smallest subnormal to zero. **Loss scaling** multiplies the loss by a factor $S$, often a power of two, before the backward pass. Every gradient is then $S$ times larger, safely inside the range, and the optimiser divides by $S$ before the update. Because bf16 shares fp32's exponent range, bf16 training usually needs no loss scaling.
+Training in low precision runs into two problems. The first is **underflow**. Late in training many gradients are tiny, and fp16 rounds anything below half its smallest subnormal to zero. **Loss scaling** multiplies the loss by a factor $S$, often a power of two, before the backward pass. Every gradient is then $S$ times larger, which lifts the small ones clear of underflow, provided the largest stay below 65,504. The optimiser divides by $S$ before the update. **Dynamic loss scaling** halves $S$ and skips the step when a gradient overflows to inf or NaN, and doubles $S$ after a run of clean steps. Because bf16 shares fp32's exponent range, bf16 training usually needs no loss scaling.
 
-The second problem is **lost updates**. A weight near 1 has neighbours $2^{-7}\approx0.0078$ apart in bf16. An update of $0.001$ is less than half that spacing, so $1+0.001$ rounds back to $1$ on every step, and the weight never moves. Mixed precision therefore keeps **fp32 master weights** and optimiser states. Matrix products take bf16 inputs and accumulate their sums in fp32, and the update is applied to the fp32 copy, from which the next bf16 weights are rounded.
+The second problem is **lost updates**. Just above 1, bf16 values are $2^{-7}\approx0.0078$ apart. An update of $0.001$ is less than half that spacing, so $1+0.001$ rounds back to $1$ on every step, and the weight never moves. Mixed precision therefore keeps **fp32 master weights** and optimiser states. Matrix products take bf16 inputs and accumulate their sums in fp32, and the update is applied to the fp32 copy, from which the next bf16 weights are rounded.
 
 ::: example A gradient that disappears
 A gradient of $2\times10^{-8}$ is below half of fp16's smallest subnormal, $2^{-25}\approx3.0\times10^{-8}$, so it rounds to zero. With $S=2^{16}=65{,}536$ it becomes $1.31\times10^{-3}$, a normal fp16 number.
@@ -119,15 +122,21 @@ holds(2**12 < need)
 ::::
 
 :::: exercise Updates that never land {#ex-19-3} ★★★
-A bf16 weight of $4$ receives updates of $+0.01$. Do they change it? What is the smallest update that does, under round-to-nearest?
+A bf16 weight of $4$ receives updates of $+0.01$. Do they change it? Under round-to-nearest, how large must a positive update be to change it? What about an update of $-0.01$?
 ::: solution
-Between 4 and 8 the bf16 spacing is $4\times2^{-7}=2^{-5}=0.03125$. An update smaller than half of that, $0.015625$, rounds back to 4, so $+0.01$ never lands. An update just above $0.015625$ rounds up to $4.03125$; exactly half a spacing is a tie, which rounds to the even neighbour, 4.
+Between 4 and 8 the bf16 spacing is $4\times2^{-7}=2^{-5}=0.03125$. An update smaller than half of that, $0.015625$, rounds back to 4, so $+0.01$ never lands. An update must exceed $0.015625$; it then rounds up to $4.03125$. Exactly half a spacing is a tie, which rounds to the even neighbour, 4. Below 4 the spacing is $2^{-6}=0.015625$, so $-0.01$ is more than half a spacing and does land: $3.99$ rounds to $3.984375$.
 ```check
 spacing = 4*Rational(1, 2**7)
 same(spacing, Rational(1, 32))
 same(spacing/2, Rational(1, 64))
 holds(Rational(1, 100) < spacing/2)
 rounds(spacing/2, "0.015625")
+below = 2*Rational(1, 2**7)
+same(below, Rational(1, 64))
+holds(Rational(1, 100) > below/2)
+holds(abs(4 - Rational(1, 100) - (4 - below)) < abs(4 - Rational(1, 100) - 4))
+same(4 - below, Rational(255, 64))
+rounds(4 - below, "3.984375")
 ```
 :::
 ::::

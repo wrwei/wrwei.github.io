@@ -16,13 +16,13 @@ A convolution layer slides a kernel $w$ along its input and takes a dot product 
 $$
 M=\begin{bmatrix}1&0&-1&0&0\\0&1&0&-1&0\\0&0&1&0&-1\end{bmatrix}.
 $$
-Each row is the previous one shifted one place right, so $M$ is constant along its diagonals: a banded **Toeplitz** matrix. A dense layer from 5 inputs to 3 outputs has 15 weights; this one has 3, shared by every row. For an image of $n$ pixels and a $k\times k$ kernel the counts are $n^2$ against $k^2$. A stride of 2 keeps every second row.
+Each row is the previous one shifted one place right, so $M$ is constant along its diagonals: a banded **Toeplitz** matrix. A dense layer from 5 inputs to 3 outputs has 15 weights; this one has 3, shared by every row. For an image of $n$ pixels and a $k\times k$ kernel, a dense layer from $n$ pixels to $n$ outputs has $n^2$ weights against the kernel's $k^2$. A stride of 2 keeps every second row.
 
 The backward pass follows from the matrix. If $y=Mx$ and the gradient $g=\partial\mathcal L/\partial y$ arrives from the layer above, then
 $$
 \frac{\partial\mathcal L}{\partial x}=M^{\mathsf T}g.
 $$
-Column $m$ of $M$ holds the weights with which $x_m$ entered each output, so $M^{\mathsf T}$ scatters each $g_i$ back through the kernel onto the inputs that its window read. Applying $M^{\mathsf T}$ is a **transposed convolution**. Run forwards, from a short signal to a long one, it is the learned upsampling of segmentation networks.
+Column $m$ of $M$ holds the weights with which $x_m$ entered each output, so $M^{\mathsf T}$ scatters each $g_i$ back through the kernel onto the inputs that its window read. Applying $M^{\mathsf T}$ is a **transposed convolution**. Run forwards, it maps a short signal to a long one: the transpose of a stride-2 convolution roughly doubles the length. This is the learned upsampling of segmentation networks.
 
 ::: example An edge detector
 For $x=(1,2,4,7,11)$ the outputs are $y=Mx=(-3,-5,-7)$: each is the difference of the inputs two places apart. A gradient $g=(1,1,1)$ from above gives $M^{\mathsf T}g=(1,1,0,-1,-1)$. The middle input entered one output with weight $+1$ and another with weight $-1$, so its gradient is zero.
@@ -37,14 +37,15 @@ same(M.T*Matrix([1, 1, 1]), Matrix([1, 1, 0, -1, -1]))
 
 Wrap the signal round, so that index $N$ is index 0 again. The **circular convolution** $(w\circledast x)_n=\sum_{m=0}^{N-1}w_m\,x_{(n-m)\bmod N}$ is then turned into something simple by the **discrete Fourier transform**
 $$
-X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi\mathrm i\,kn/N},\qquad k=0,\dots,N-1.
+X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi\mathrm i\,kn/N},\qquad k=0,\dots,N-1,
 $$
-The **convolution theorem** says that the transform of $w\circledast x$ is $W_kX_k$, one product per frequency. To see why, transform the convolution and substitute $n'=n-m$. Because $e^{-2\pi\mathrm ik(m+n')/N}=e^{-2\pi\mathrm ikm/N}\,e^{-2\pi\mathrm ikn'/N}$, the double sum splits into $W_k$ times $X_k$. Each complex exponential $e^{2\pi\mathrm ikn/N}$ is an eigenvector of every circular convolution, with eigenvalue $W_k$.
+whose inverse is $x_n=\tfrac1N\sum_kX_k\,e^{2\pi\mathrm i\,kn/N}$.
+The **convolution theorem** says that the transform of $w\circledast x$ is $W_kX_k$, one product per frequency. To see why, transform the convolution and substitute $n'=(n-m)\bmod N$. The exponential has period $N$ in $n$, so $e^{-2\pi\mathrm ikn/N}=e^{-2\pi\mathrm ikm/N}\,e^{-2\pi\mathrm ikn'/N}$, and $n'$ runs over $0,\dots,N-1$ as $n$ does. The double sum therefore splits into $W_k$ times $X_k$. This is where the wrap-around is needed: for an ordinary convolution of signals of lengths $N_w$ and $N_x$, first pad both with zeros to a length of at least $N_w+N_x-1$. Here the kernel is flipped, as in signal processing; for the cross-correlation of the first section the transform is $\overline{W_k}X_k$ when $w$ is real. Each complex exponential $e^{2\pi\mathrm ikn/N}$ is an eigenvector of every circular convolution, with eigenvalue $W_k$.
 
-So a kernel as wide as the whole signal costs one multiplication per frequency once the signals are transformed. The fast Fourier transform computes a transform with about $\tfrac N2\log_2N$ complex multiplications instead of $N^2$. The **Fourier neural operator** builds its layers on this. Each layer transforms its input, multiplies the lowest $k_{\max}$ frequencies by learned weights, sets the rest to zero and transforms back: a filter that couples every point with every other, smooth because it keeps only low frequencies, and with weights that do not depend on the grid's size.
+So a kernel as wide as the whole signal costs one multiplication per frequency once the signals are transformed. The fast Fourier transform computes a transform with about $\tfrac N2\log_2N$ complex multiplications instead of $N^2$. The **Fourier neural operator** builds its layers on this: a layer computes $\sigma\big(Wv+\mathcal F^{-1}(R\,\mathcal Fv)\big)$. The spectral part transforms its input $v$, multiplies the lowest $k_{\max}$ frequencies by learned weights $R$, sets the rest to zero and transforms back. It couples every point with every other, and its output is smooth. A pointwise linear map $W$ is added and a nonlinearity $\sigma$ applied. No weight depends on the grid's size.
 
 ::: example Four points
-Take $N=4$, $x=(1,2,3,4)$ and $w=(1,1,0,0)$, so $(w\circledast x)_n=x_n+x_{n-1}$, which is $(5,3,5,7)$ with the wrap-around. With $e^{-2\pi\mathrm i/4}=-\mathrm i$, the transforms are $X=(10,-2+2\mathrm i,-2,-2-2\mathrm i)$ and $W=(2,1-\mathrm i,0,1+\mathrm i)$. Their products are $(20,4\mathrm i,0,-4\mathrm i)$, which is exactly the transform of $(5,3,5,7)$. The kernel has $W_2=0$: it removes the fastest oscillation $(1,-1,1,-1)$ completely, so it is a low-pass filter.
+Take $N=4$, $x=(1,2,3,4)$ and $w=(1,1,0,0)$, so $(w\circledast x)_n=x_n+x_{n-1}$, which is $(5,3,5,7)$ with the wrap-around. With $e^{-2\pi\mathrm i/4}=-\mathrm i$, the transforms are $X=(10,-2+2\mathrm i,-2,-2-2\mathrm i)$ and $W=(2,1-\mathrm i,0,1+\mathrm i)$. Their products are $(20,4\mathrm i,0,-4\mathrm i)$, which is exactly the transform of $(5,3,5,7)$. The kernel has $W_2=0$: it removes the fastest oscillation $(1,-1,1,-1)$ completely, so it is a low-pass filter. The transforms also show a symmetry: for a real signal $X_{N-k}=\overline{X_k}$, so $k$ and $N-k$ are one frequency. The slow ones sit at both ends of $0,\dots,N-1$, and the fastest is at $k=N/2$. Keeping the low frequencies keeps both ends.
 ```check
 def dft(v):
     N = len(v)
@@ -116,7 +117,7 @@ same(M1[::2, :], Matrix([[2, -1, 0, 0], [0, 0, 2, -1]]))
 :::: exercise Scatter a gradient {#ex-16-2} ★★
 For the matrix $M$ of the kernel $(1,0,-1)$ above, compute $M^{\mathsf T}g$ for $g=(1,0,2)$, and say which inputs receive gradient from which outputs.
 ::: solution
-$M^{\mathsf T}g=1\cdot(1,0,-1,0,0)+2\cdot(0,0,1,0,-1)=(1,0,1,0,-2)$. Output 1 sends its gradient to inputs 1 and 3, output 3 to inputs 3 and 5. Input 3 hears from both, with weights $-1$ and $+1$, giving $-1+2=1$.
+$M^{\mathsf T}g=1\cdot(1,0,-1,0,0)+2\cdot(0,0,1,0,-1)=(1,0,1,0,-2)$. Counting from 0, as the formulas do, output 0 sends its gradient to inputs 0 and 2, and output 2 to inputs 2 and 4; output 1 sends nothing, since $g_1=0$. Input 2 hears from both, with weights $-1$ and $+1$, giving $-1+2=1$.
 ```check
 M = Matrix([[1, 0, -1, 0, 0], [0, 1, 0, -1, 0], [0, 0, 1, 0, -1]])
 same(M.T*Matrix([1, 0, 2]), Matrix([1, 0, 1, 0, -2]))

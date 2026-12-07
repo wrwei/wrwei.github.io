@@ -16,7 +16,7 @@ People compare two answers to the same prompt more reliably than they score one 
 $$
 P(y_w\succ y_l)=\sigma(r_w-r_l),\qquad \sigma(z)=\frac1{1+e^{-z}}.
 $$
-A reward model is fitted by maximising the log-likelihood of the observed choices, $\sum\ln\sigma(r_w-r_l)$: logistic regression on differences of rewards. Only differences enter, so adding the same constant to every reward of a prompt changes nothing, and the rewards are identified only up to that shift. It is also only a model. No single score can express a cycle of preferences, such as $a$ over $b$, $b$ over $c$ and $c$ over $a$.
+A reward model is fitted by maximising the log-likelihood of the observed choices, $\sum\ln\sigma(r_w-r_l)$: logistic regression on differences of rewards. Only differences enter, so adding the same constant to every reward of a prompt changes nothing, and the rewards are identified only up to that shift. It is also only a model. No single score can make $a$ beat $b$, $b$ beat $c$ and $c$ beat $a$, each more than half the time.
 
 ::: example A difference of one
 If $r_a-r_b=1$, answer $a$ is preferred with probability $\sigma(1)\approx0.731$. A difference of $\ln3\approx1.099$ gives exactly $3/4$: the odds of preferring $a$ are $e^{r_a-r_b}$.
@@ -33,11 +33,15 @@ Maximising a learned reward alone drives a policy towards the reward model's mis
 $$
 J(\pi)=\sum_y\pi(y)\,r(y)-\beta\sum_y\pi(y)\ln\frac{\pi(y)}{\pi_{\rm ref}(y)}.
 $$
-For a finite set of answers the best policy has a closed form. Define
+For one prompt, a finite set of answers and $\beta>0$, the best policy has a closed form. Define
 $$
 Z=\sum_y\pi_{\rm ref}(y)\,e^{r(y)/\beta},\qquad \pi^*(y)=\frac{\pi_{\rm ref}(y)\,e^{r(y)/\beta}}{Z}.
 $$
-Substituting $\ln\pi_{\rm ref}=\ln\pi^*-r/\beta+\ln Z$ into $J$ gives $J(\pi)=\beta\ln Z-\beta D_{\rm KL}(\pi\|\pi^*)$. The divergence is never negative and is zero only at $\pi^*$, so $\pi^*$ is the maximiser and $J(\pi^*)=\beta\ln Z$. The optimum reweights the reference by $e^{r/\beta}$. A large $\beta$ keeps it close to $\pi_{\rm ref}$, a small $\beta$ concentrates it on the highest reward, and an answer the reference never produces keeps probability zero.
+$Z$ depends on the prompt, through $\pi_{\rm ref}$ and $r$. Substituting $\ln\pi_{\rm ref}=\ln\pi^*-r/\beta+\ln Z$ into $J$ gives
+$$
+J(\pi)=\sum_y\pi r-\beta\sum_y\pi\ln\pi+\beta\sum_y\pi\Big(\ln\pi^*-\frac r\beta+\ln Z\Big)=\beta\ln Z-\beta D_{\rm KL}(\pi\|\pi^*).
+$$
+The divergence is never negative and is zero only at $\pi^*$, so $\pi^*$ is the maximiser and $J(\pi^*)=\beta\ln Z$. The optimum reweights the reference by $e^{r/\beta}$. A large $\beta$ keeps it close to $\pi_{\rm ref}$, a small $\beta$ concentrates it on the highest reward, and an answer the reference never produces keeps probability zero.
 
 ::: example Three answers
 For $\pi_{\rm ref}=(0.5,0.3,0.2)$, rewards $r=(1,0,0)$ and $\beta=1$, the weights are $(0.5e,0.3,0.2)$, $Z\approx1.859$ and $\pi^*\approx(0.731,0.161,0.108)$. Its objective, $\ln Z\approx0.620$, beats the $0.5$ that the reference itself scores.
@@ -70,7 +74,7 @@ This is **direct preference optimisation**. Since $\tfrac{d}{du}\big(-\ln\sigma(
 $$
 \nabla_\theta\mathcal L_{\rm DPO}=-\beta\,\sigma(-u_\theta)\big[\nabla_\theta\ln\pi_\theta(y_w)-\nabla_\theta\ln\pi_\theta(y_l)\big].
 $$
-A descent step raises the chosen answer's log-probability relative to the rejected answer's, most strongly when the model currently ranks the pair the wrong way round.
+A descent step raises the chosen answer's log-probability relative to the rejected answer's, most strongly when the implicit rewards $\beta\ln(\pi_\theta/\pi_{\rm ref})$ rank the pair the wrong way round ($u_\theta<0$).
 
 ::: example One pair
 With $\beta=0.1$, suppose $\ln(\pi_\theta/\pi_{\rm ref})$ is $0.5$ for the chosen answer and $-0.5$ for the rejected one. Then $u_\theta=0.1$, $\sigma(0.1)\approx0.525$ and the loss is about $0.644$. At the start of training $\pi_\theta=\pi_{\rm ref}$, so $u_\theta=0$ and the loss is $\ln2\approx0.693$.

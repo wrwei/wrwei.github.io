@@ -12,22 +12,22 @@ goals:
 
 ## A bound on the log of a sum {#elbo}
 
-A latent-variable model explains an observation $x$ through an unobserved value $z$: $p(x)=\sum_z p(z)\,p(x\mid z)$. With many latent values, or a continuous $z$, this sum cannot be computed, so $\ln p(x)$ cannot be maximised directly. Choose any distribution $q(z)$ over the latent values and write the sum as an average under $q$:
+A latent-variable model explains an observation $x$ through an unobserved value $z$: $p(x)=\sum_z p(z)\,p(x\mid z)$. With many latent values, or a continuous $z$, this sum cannot be computed, so $\ln p(x)$ cannot be maximised directly. Choose any distribution $q(z)$ that is positive wherever $p(z)\,p(x\mid z)$ is, and write the sum (an integral, for continuous $z$) as an average under $q$:
 $$
 \ln p(x)=\ln\mathbb E_q\!\left[\frac{p(z)\,p(x\mid z)}{q(z)}\right]\ \ge\ \mathbb E_q\!\left[\ln\frac{p(z)\,p(x\mid z)}{q(z)}\right]=\mathrm{ELBO}(q).
 $$
-The inequality is Jensen's: the logarithm is concave, so the logarithm of an average is at least the average of the logarithms. This **evidence lower bound** splits into the form used in practice,
+The inequality is Jensen's: the logarithm is concave, so the logarithm of an average is at least the average of the logarithms. This is the **evidence lower bound**. Splitting the logarithm as $\ln p(x\mid z)-\ln\frac{q(z)}{p(z)}$ gives the form used in practice,
 $$
 \mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}\big(q\,\|\,p(z)\big),
 $$
-a reconstruction term minus a charge for moving away from the prior. Bayes' rule, $p(z)\,p(x\mid z)=p(x)\,p(z\mid x)$, turns the bound into an identity:
+a reconstruction term minus a charge for moving away from the prior. Bayes' rule, $p(z)\,p(x\mid z)=p(x)\,p(z\mid x)$, turns the bound into an identity. Substituting it, $\mathrm{ELBO}(q)=\ln p(x)-\mathbb E_q\big[\ln\frac{q(z)}{p(z\mid x)}\big]$, so
 $$
 \ln p(x)=\mathrm{ELBO}(q)+D_{\rm KL}\big(q\,\|\,p(z\mid x)\big).
 $$
 The gap is the KL divergence from $q$ to the posterior. It is never negative, and it is zero exactly when $q$ is the posterior.
 
 ::: example Two latent states
-Let $p(z=0)=p(z=1)=1/2$, $p(x\mid z=0)=0.2$ and $p(x\mid z=1)=0.6$. Then $p(x)=0.4$ and $\ln p(x)\approx-0.916$. With $q=(1/2,1/2)$ the bound is $\tfrac12\ln0.2+\tfrac12\ln0.6\approx-1.060$. The posterior is $p(z\mid x)=(0.25,0.75)$, and the KL divergence from $q$ to it, about $0.144$, is exactly the gap.
+Let $p(z=0)=p(z=1)=1/2$, $p(x\mid z=0)=0.2$ and $p(x\mid z=1)=0.6$. Then $p(x)=0.4$ and $\ln p(x)\approx-0.916$. With $q=(1/2,1/2)$, the prior itself, the KL term is zero and the bound is the reconstruction term: $\tfrac12\ln0.2+\tfrac12\ln0.6\approx-1.060$. The posterior is $p(z\mid x)=(0.25,0.75)$, and the KL divergence from $q$ to it, about $0.144$, is exactly the gap.
 ```check
 px = Rational(1,2)*Rational(1,5) + Rational(1,2)*Rational(3,5)
 same(px, Rational(2,5))
@@ -62,11 +62,11 @@ same(integrate(q*(log(2) - 2*(x - 1)**2 + x**2/2), (x, -oo, oo)), kl)
 
 ## A gradient through the sample {#reparameterisation}
 
-Training needs the gradient of $\mathbb E_{z\sim q}[f(z)]$ with respect to $\mu$ and $\sigma$, but a drawn number has no derivative with respect to the parameters that drew it. Write the draw as a fixed function of the parameters and of noise that does not depend on them:
+With a neural-network decoder the reconstruction term $\mathbb E_q[\ln p(x\mid z)]$ has no closed form, so training estimates it from samples. Write $f(z)=\ln p(x\mid z)$. Training needs the gradient of $\mathbb E_{z\sim q}[f(z)]$ with respect to $\mu$ and $\sigma$, but a drawn number has no derivative with respect to the parameters that drew it. Write the draw as a fixed function of the parameters and of noise that does not depend on them:
 $$
 z=\mu+\sigma\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1).
 $$
-Now $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$, and the derivative passes inside the average over $\varepsilon$: the gradient with respect to $\mu$ is $\mathbb E[f'(z)]$, and with respect to $\sigma$ it is $\mathbb E[f'(z)\,\varepsilon]$. Averages over sampled $\varepsilon$ estimate both. This is the **reparameterisation trick**. [Module 12](module_12_EN.html) meets the other route, which differentiates the probabilities instead of the sample and also works for discrete choices.
+Now $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$. The distribution of $\varepsilon$ does not involve $\mu$ or $\sigma$, so for a differentiable $f$ the derivative passes inside the average: the gradient with respect to $\mu$ is $\mathbb E[f'(z)]$, and with respect to $\sigma$ it is $\mathbb E[f'(z)\,\varepsilon]$. Averages over sampled $\varepsilon$ estimate both. This is the **reparameterisation trick**. It needs a continuous $z$ and a differentiable $f$. [Module 12](module_12_EN.html) meets the other route, which differentiates the probabilities instead of the sample and also works for discrete choices.
 
 ::: example A case with an exact answer
 For $f(z)=z^2$, $\mathbb E[z^2]=\mu^2+\sigma^2$, so the gradients are $2\mu$ and $2\sigma$. The reparameterised averages agree: $\mathbb E[2(\mu+\sigma\varepsilon)]=2\mu$ and $\mathbb E[2(\mu+\sigma\varepsilon)\varepsilon]=2\sigma$, because $\mathbb E[\varepsilon]=0$ and $\mathbb E[\varepsilon^2]=1$.
@@ -107,7 +107,7 @@ print(f"{2 * mu:.3f} {2 * sigma:.3f}")
 :::: exercise Another choice of $q$ {#ex-9-1} ★
 For the two-state model of Example 9.1, compute the bound and the gap for $q=(0.4,0.6)$.
 ::: solution
-The bound is $0.4\ln(0.1/0.4)+0.6\ln(0.3/0.6)=0.4\ln0.25+0.6\ln0.5\approx-0.970$. The gap is $\ln0.4+0.970\approx0.054$, which equals $0.4\ln(0.4/0.25)+0.6\ln(0.6/0.75)$, the KL divergence from $q$ to the posterior.
+The joint values $p(z)\,p(x\mid z)$ are $0.1$ and $0.3$, so the bound is $0.4\ln(0.1/0.4)+0.6\ln(0.3/0.6)=0.4\ln0.25+0.6\ln0.5\approx-0.970$. The gap is $\ln0.4+0.970\approx0.054$, which equals $0.4\ln(0.4/0.25)+0.6\ln(0.6/0.75)$, the KL divergence from $q$ to the posterior.
 ```check
 q0, q1 = Rational(2,5), Rational(3,5)
 elbo = q0*log(Rational(1,10)/q0) + q1*log(Rational(3,10)/q1)
