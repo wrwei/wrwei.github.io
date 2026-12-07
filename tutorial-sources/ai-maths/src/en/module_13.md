@@ -1,0 +1,172 @@
+---
+title: "Importance ratios: PPO's clipped update and estimating KL"
+part: 6
+minutes: 80
+needs: Modules 3 and 12
+lead: Reuse answers sampled from an older policy, and measure how far the new policy has moved.
+goals:
+  - Reweight samples from $\pi_{\rm old}$ with $\rho=\pi_\theta/\pi_{\rm old}$, and compute PPO's clipped objective in each of its four cases
+  - Estimate $D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ from samples with $k_1=-\ln u$ and $k_3=u-\ln u-1$, where $u=\pi_{\rm ref}/\pi_\theta$
+  - Explain why $k_3$ is never negative, and what changes when the samples come from an older policy
+---
+
+## Reuse samples from an older policy {#ratio}
+
+Generating answers is the expensive part of training on rewards. PPO therefore samples a batch, freezes the policy that produced it as $\pi_{\rm old}$, and takes several gradient steps on the same batch. After the first step the answers no longer come from the policy being trained, $\pi_\theta$. An expectation under one distribution can be computed from samples of another by reweighting:
+$$
+\mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_y\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
+$$
+provided $\pi_{\rm old}$ is positive wherever $\pi_\theta$ is. This is **importance sampling**, and $\rho$ is the **importance ratio**. At $\theta=\theta_{\rm old}$ every ratio is 1, and the gradient of the surrogate $\mathbb E_{\pi_{\rm old}}[\rho A]$ is the policy gradient of [Module 12](module_12_EN.html#baseline). Far from $\theta_{\rm old}$ the ratios spread out, and estimates built on them become noisy.
+
+PPO keeps each update close by clipping the ratio. For an answer, or a token, with advantage $A$ it maximises
+$$
+L=\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big),
+$$
+usually with $\epsilon=0.2$. When $A>0$ the objective stops rewarding increases of $\rho$ beyond $1+\epsilon$; when $A<0$ it stops rewarding decreases below $1-\epsilon$. Taking the minimum makes the objective pessimistic: clipping can remove an incentive to move further, never a penalty.
+
+::: example The four cases
+With $\epsilon=0.2$: $\rho=1.5$ and $A=+1$ give $\min(1.5,1.2)=1.2$, flat in $\rho$. $\rho=0.5$ and $A=-1$ give $\min(-0.5,-0.8)=-0.8$, also flat. Inside the range, $\rho=1.1$ and $A=+1$ give $1.1$. And $\rho=1.5$ with $A=-1$ gives $\min(-1.5,-1.2)=-1.5$: an answer the policy has already over-promoted still pays the full, unclipped penalty.
+```check
+def L(rho, A, e=Rational(1,5)):
+    return Min(rho*A, Max(Min(rho, 1 + e), 1 - e)*A)
+same(L(Rational(3,2), 1), Rational(6,5))
+same(L(Rational(1,2), -1), -Rational(4,5))
+same(L(Rational(11,10), 1), Rational(11,10))
+same(L(Rational(3,2), -1), -Rational(3,2))
+```
+:::
+
+::: widget name=ppo-clip
+Keep $A=1$ and move $\rho$ beyond $1+\epsilon$: the orange curve goes flat. Set $A=-1$ and move $\rho$ below $1-\epsilon$. Then, still with $A=-1$, move $\rho$ above $1+\epsilon$. Which side of the band keeps the full slope, and why?
+:::
+
+## Estimate KL from samples {#kl}
+
+Post-training also keeps the policy near a reference model with a penalty $\beta D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$. The sum over all possible answers is out of reach, so the divergence is estimated from the sampled answers. With $u=\pi_{\rm ref}(y)/\pi_\theta(y)$ for a sample $y\sim\pi_\theta$, two estimators are common:
+$$
+k_1=-\ln u=\ln\frac{\pi_\theta(y)}{\pi_{\rm ref}(y)},\qquad k_3=u-\ln u-1.
+$$
+Both are unbiased when the two policies give positive probability to the same answers. $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ by definition, and $\mathbb E[u]=\sum_y\pi_{\rm ref}(y)=1$, so $\mathbb E[k_3]=\mathbb E[k_1]$. A single $k_1$ can be negative, although the divergence never is. A single $k_3$ cannot, because $\ln u\le u-1$ for every $u>0$.
+
+These averages assume samples from the current policy. When PPO's later steps reuse answers from $\pi_{\rm old}$, the unweighted averages estimate a slightly different quantity. Implementations accept this approximation for small steps.
+
+::: example Three answers
+$\pi_\theta=(0.5,0.3,0.2)$ and $\pi_{\rm ref}=(0.4,0.4,0.2)$ give $D_{\rm KL}\approx0.0253$. The ratios are $u=(0.8,4/3,1)$, so $k_1$ takes the values $0.223$, $-0.288$ and $0$, and $k_3$ the values $0.023$, $0.046$ and $0$. Weighted by $\pi_\theta$, both average $0.0253$.
+```check
+pt = [Rational(1,2), Rational(3,10), Rational(1,5)]
+pr = [Rational(2,5), Rational(2,5), Rational(1,5)]
+kl = sum(p*log(p/q) for p, q in zip(pt, pr))
+rounds(kl, "0.0253")
+u = [q/p for p, q in zip(pt, pr)]
+k1 = [-log(v) for v in u]
+k3 = [v - log(v) - 1 for v in u]
+rounds(k1[0], "0.223")
+rounds(k1[1], "-0.288")
+rounds(k3[0], "0.023")
+rounds(k3[1], "0.046")
+same(sum(p*k for p, k in zip(pt, k1)), kl)
+same(sum(p*k for p, k in zip(pt, k3)), kl)
+```
+:::
+
+::: compute Clip, then compare the estimators
+Print the clipped objective at several ratios, then the mean and variance of $k_1$ and $k_3$ under $\pi_\theta$ for the example above.
+```python
+from math import log
+
+def clipped(rho, A, eps=0.2):
+    return min(rho * A, max(min(rho, 1 + eps), 1 - eps) * A)
+
+for rho in (0.5, 0.8, 1.0, 1.2, 1.5):
+    print(f"rho={rho}: A=+1 -> {clipped(rho, 1):+.2f}, A=-1 -> {clipped(rho, -1):+.2f}")
+
+p_theta, p_ref = (0.5, 0.3, 0.2), (0.4, 0.4, 0.2)
+estimators = (("k1", lambda u: -log(u)), ("k3", lambda u: u - log(u) - 1))
+for name, k in estimators:
+    values = [k(q / p) for p, q in zip(p_theta, p_ref)]
+    mean = sum(p * v for p, v in zip(p_theta, values))
+    var = sum(p * (v - mean) ** 2 for p, v in zip(p_theta, values))
+    print(f"{name}: mean {mean:.4f}, variance {var:.5f}")
+```
+```output
+rho=0.5: A=+1 -> +0.50, A=-1 -> -0.80
+rho=0.8: A=+1 -> +0.80, A=-1 -> -0.80
+rho=1.0: A=+1 -> +1.00, A=-1 -> -1.00
+rho=1.2: A=+1 -> +1.20, A=-1 -> -1.20
+rho=1.5: A=+1 -> +1.20, A=-1 -> -1.50
+k1: mean 0.0253, variance 0.04909
+k3: mean 0.0253, variance 0.00025
+```
+:::
+
+Here $k_3$ has about a two-hundredth of the variance of $k_1$. That is typical when the policies are close, but it is not guaranteed for every pair of distributions.
+
+## In the AI series {#ai}
+
+[Module 9](../ai/module_09_EN.html#s6) of the AI series applies the clipped update token by token in "PPO's clipped update" and runs it in "Four models and a generation loop". Its [GRPO section](../ai/module_09_EN.html#s9) uses $k_3$ in "Estimate reference KL carefully" and discusses the old-policy approximation.
+
+## Exercises {#exercises}
+
+:::: exercise Four clipped values {#ex-13-1} ★
+With $\epsilon=0.2$, compute $L$ for $(\rho,A)=(0.7,2)$, $(0.7,-2)$, $(1.3,0.5)$ and $(1.3,-0.5)$. Which are flat in $\rho$?
+::: solution
+$\min(1.4,1.6)=1.4$; $\min(-1.4,-1.6)=-1.6$; $\min(0.65,0.6)=0.6$; $\min(-0.65,-0.6)=-0.65$. The second and third use the clipped term outside the band, so they are flat.
+```check
+def L(rho, A, e=Rational(1,5)):
+    return Min(rho*A, Max(Min(rho, 1 + e), 1 - e)*A)
+same([L(Rational(7,10), 2), L(Rational(7,10), -2), L(Rational(13,10), Rational(1,2)), L(Rational(13,10), -Rational(1,2))],
+     [Rational(7,5), -Rational(8,5), Rational(3,5), -Rational(13,20)])
+```
+:::
+::::
+
+:::: exercise One sample {#ex-13-2} ★★
+A sampled answer has $\pi_\theta(y)=0.2$ and $\pi_{\rm ref}(y)=0.5$. Compute $k_1$ and $k_3$.
+::: solution
+$u=2.5$, so $k_1=-\ln2.5\approx-0.916$ and $k_3=2.5-\ln2.5-1\approx0.584$. The sample is one the reference prefers, and $k_1$ alone would lower the KL estimate.
+```check
+rounds(-log(Rational(5,2)), "-0.916")
+rounds(Rational(5,2) - log(Rational(5,2)) - 1, "0.584")
+```
+:::
+::::
+
+:::: exercise Why $k_3$ works {#ex-13-3} ★★★
+For two answers with $\pi_\theta=(p,1-p)$ and $\pi_{\rm ref}=(q,1-q)$, show that $\mathbb E_{\pi_\theta}[k_3]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$. Then show that $g(u)=u-\ln u-1$ is never negative.
+::: solution
+The terms $p\cdot q/p+(1-p)(1-q)/(1-p)=1$ cancel the two $-1$ terms weighted by $p$ and $1-p$, leaving $-p\ln(q/p)-(1-p)\ln\big((1-q)/(1-p)\big)$, which is the divergence. For $g$: $g(1)=0$, $g'(u)=1-1/u$ is zero only at $u=1$, and $g''(u)=1/u^2>0$, so $u=1$ is the minimum.
+```check
+p_, q_, u_ = symbols('p_ q_ u_', positive=True)
+Ek3 = p_*(q_/p_ - log(q_/p_) - 1) + (1 - p_)*((1 - q_)/(1 - p_) - log((1 - q_)/(1 - p_)) - 1)
+KL2 = p_*log(p_/q_) + (1 - p_)*log((1 - p_)/(1 - q_))
+same(Ek3.subs({p_: Rational(3,10), q_: Rational(1,2)}), KL2.subs({p_: Rational(3,10), q_: Rational(1,2)}))
+same(expand_log(Ek3 - KL2, force=True), 0)
+g = u_ - log(u_) - 1
+same(g.subs(u_, 1), 0)
+same(diff(g, u_), 1 - 1/u_)
+same(diff(g, u_, 2), 1/u_**2)
+```
+:::
+::::
+
+## Check yourself {#quiz}
+
+```quiz
+? Why does PPO need importance ratios?
+- [ ] To clip the rewards
+- [x] Its later gradient steps reuse answers sampled from an older policy
+- [ ] To estimate the KL divergence to the reference
+> $\mathbb E_{\pi_\theta}[f]=\mathbb E_{\pi_{\rm old}}[\rho f]$.
+
+? With $\epsilon=0.2$, $A>0$ and $\rho=1.5$, what does the clipped objective do?
+- [x] It stays at $1.2A$, so it gives no reason to raise $\rho$ further
+- [ ] It penalises the answer
+- [ ] It uses $1.5A$
+> Above $1+\epsilon$ the minimum is the clipped term, which does not depend on $\rho$.
+
+? Why is $k_3$ never negative?
+- [ ] Because $u\le1$
+- [x] Because $\ln u\le u-1$ for every $u>0$
+- [ ] Because the samples come from the reference policy
+> $k_3=u-\ln u-1\ge0$, with equality only at $u=1$.
+```

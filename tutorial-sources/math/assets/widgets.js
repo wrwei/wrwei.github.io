@@ -596,6 +596,74 @@
     }
     learningExplorerRoot.querySelectorAll('input').forEach(function(e){e.addEventListener('input',learningExplorerUpdate);});learningExplorerRoot.querySelectorAll('select').forEach(function(e){e.addEventListener('change',learningExplorerUpdate);});learningExplorerRoot.querySelector('[data-learning-reset]').addEventListener('click',function(){learningExplorerRoot.querySelector('[data-learning-n]').value=1000;learningExplorerRoot.querySelector('[data-learning-m]').value=20;learningExplorerRoot.querySelector('[data-learning-confidence]').value='95';learningExplorerRoot.querySelector('[data-learning-kernel]').value='feature';learningExplorerUpdate();});learningExplorerUpdate();
   }
+  var ppoRoot=document.querySelector('[data-widget="ppo-clip"]');
+  if(ppoRoot){
+    ppoRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'裁剪范围 ε':'Clip range ε')+'<input data-ppo-eps type="number" min="0.05" max="0.5" step="0.05" value="0.2"></label><label>'+(zh?'优势 A':'Advantage A')+'<input data-ppo-adv type="number" min="-2" max="2" step="0.1" value="1"></label><label>'+(zh?'比率 ρ':'Ratio ρ')+'<input data-ppo-rho type="range" min="0" max="2.5" step="0.01" value="1.5"></label><button type="button" data-ppo-reset>'+(zh?'重置':'Reset')+'</button></div><p class="ppo-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 400" role="img" aria-label="'+(zh?'PPO 裁剪目标随比率 ρ 的变化：灰色虚线为未裁剪的 ρA，橙线为裁剪后的目标，浅色带为 1−ε 到 1+ε。':'PPO clipped objective against the ratio ρ: dashed grey is the unclipped ρA, orange the clipped objective, the light band runs from 1−ε to 1+ε.')+'"></svg>';
+    function ppoClip(rho,eps){return Math.min(Math.max(rho,1-eps),1+eps);}
+    function ppoObjective(rho,A,eps){return Math.min(rho*A,ppoClip(rho,eps)*A);}
+    function ppoUpdate(){
+      var eps=Number(ppoRoot.querySelector('[data-ppo-eps]').value),A=Number(ppoRoot.querySelector('[data-ppo-adv]').value),rho=Number(ppoRoot.querySelector('[data-ppo-rho]').value),status=ppoRoot.querySelector('.ppo-status');
+      if(!Number.isFinite(eps)||eps<0.05||eps>0.5||!Number.isFinite(A)||A<-2||A>2||!Number.isFinite(rho)){ppoRoot.dataset.valid='false';status.textContent=zh?'ε 须在 0.05 到 0.5 之间，A 须在 −2 到 2 之间。':'ε must be from 0.05 to 0.5 and A from −2 to 2.';ppoRoot.querySelector('svg').innerHTML='';return;}
+      var L=ppoObjective(rho,A,eps),flat=A!==0&&((A>0&&rho>1+eps)||(A<0&&rho<1-eps)),slope=A===0?0:flat?0:A;
+      ppoRoot.dataset.valid='true';ppoRoot.dataset.objective=L;ppoRoot.dataset.slope=slope;ppoRoot.dataset.flat=flat;
+      status.textContent='L = min(ρA, clip(ρ, '+(1-eps).toFixed(2)+', '+(1+eps).toFixed(2)+')·A) = min('+(rho*A).toFixed(3)+', '+(ppoClip(rho,eps)*A).toFixed(3)+') = '+L.toFixed(3)+'. '+(A===0?(zh?'A=0：目标恒为零。':'A = 0: the objective is zero everywhere.'):flat?(zh?'这里是平的：dL/dρ = 0，梯度不再推动 ρ 继续远离 1。':'Flat here: dL/dρ = 0, so the gradient no longer pushes ρ further from 1.'):(zh?'未被裁剪：dL/dρ = A = ':'Not clipped: dL/dρ = A = ')+A.toFixed(2)+'.');
+      var top=Math.max(2.5*Math.abs(A),0.5),px=function(r){return 80+220*r;},py=function(v){return 200-150*v/top;},drawing='';
+      drawing+='<rect x="'+px(1-eps)+'" y="50" width="'+(px(1+eps)-px(1-eps))+'" height="300" fill="#f1f5f9"/>';
+      [0,0.5,1,1.5,2,2.5].forEach(function(t){drawing+='<path d="M'+px(t)+',50V350" stroke="#e2e8f0"/><text x="'+px(t)+'" y="372" text-anchor="middle" font-size="15">'+t+'</text>';});
+      drawing+='<path d="M'+px(0)+','+py(0)+'H'+px(2.5)+'" stroke="#94a3b8"/><path d="M'+px(1)+',50V350" stroke="#94a3b8" stroke-dasharray="4 4"/>';
+      drawing+='<path d="M'+px(0)+','+py(0)+'L'+px(2.5)+','+py(2.5*A)+'" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5" fill="none"/>';
+      var curve=[];for(var i=0;i<=250;i++){var r=i/100;curve.push(px(r).toFixed(1)+','+py(ppoObjective(r,A,eps)).toFixed(1));}
+      drawing+='<path d="M'+curve.join('L')+'" stroke="#c2410c" stroke-width="3" fill="none"/>';
+      drawing+='<circle cx="'+px(rho)+'" cy="'+py(L)+'" r="7" fill="#1a2e4a"/>';
+      drawing+='<text x="'+px(1-eps)+'" y="44" text-anchor="middle" font-size="14">1−ε</text><text x="'+px(1+eps)+'" y="44" text-anchor="middle" font-size="14">1+ε</text>';
+      drawing+='<text x="70" y="'+(py(top)+5)+'" text-anchor="end" font-size="14">'+top.toFixed(1)+'</text><text x="70" y="'+(py(0)+5)+'" text-anchor="end" font-size="14">0</text><text x="70" y="'+(py(-top)+5)+'" text-anchor="end" font-size="14">'+(-top).toFixed(1)+'</text>';
+      drawing+='<text x="350" y="396" text-anchor="middle" font-size="15">'+(zh?'比率 ρ = π<tspan baseline-shift="sub" font-size="11">θ</tspan>/π<tspan baseline-shift="sub" font-size="11">old</tspan>；橙线：裁剪目标；虚线：ρA；黑点：当前 ρ':'Ratio ρ = π<tspan baseline-shift="sub" font-size="11">θ</tspan>/π<tspan baseline-shift="sub" font-size="11">old</tspan>; orange: clipped objective; dashed: ρA; black: current ρ')+'</text>';
+      ppoRoot.querySelector('svg').innerHTML=drawing;
+    }
+    ppoRoot.querySelectorAll('input').forEach(function(e){e.addEventListener('input',ppoUpdate);});
+    ppoRoot.querySelector('[data-ppo-reset]').addEventListener('click',function(){ppoRoot.querySelector('[data-ppo-eps]').value='0.2';ppoRoot.querySelector('[data-ppo-adv]').value='1';ppoRoot.querySelector('[data-ppo-rho]').value='1.5';ppoUpdate();});
+    ppoUpdate();
+  }
+  var ropeRoot=document.querySelector('[data-widget="rope"]');
+  if(ropeRoot){
+    ropeRoot.innerHTML='<div class="widget-controls"><label><span>d<sub>k</sub></span><select data-rope-dim><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label><label>'+(zh?'底数 b':'Base b')+'<input data-rope-base type="number" min="10" max="1000000" step="1" value="10000"></label><label>'+(zh?'插值因子 λ':'Interpolation factor λ')+'<select data-rope-scale><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label><label>'+(zh?'偏移 Δ = t − s':'Offset Δ = t − s')+'<input data-rope-offset type="range" min="1" max="4096" step="1" value="3"></label><button type="button" data-rope-reset>'+(zh?'重置':'Reset')+'</button></div><p class="rope-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 450" role="img" aria-label="'+(zh?'上方每个圆盘是一对坐标在当前偏移下转过的角度；下方曲线是 q=k 时归一化分数随偏移（对数坐标）的变化范围。':'Top: each dial shows the angle one coordinate pair has turned at the current offset. Bottom: the range of the normalised score for q = k against the offset, on a log scale.')+'"></svg>';
+    var ropeDim=ropeRoot.querySelector('[data-rope-dim]'),ropeBase=ropeRoot.querySelector('[data-rope-base]'),ropeScale=ropeRoot.querySelector('[data-rope-scale]'),ropeOffset=ropeRoot.querySelector('[data-rope-offset]');
+    function ropeScore(delta,thetas,lambda){var total=0;for(var i=0;i<thetas.length;i++)total+=Math.cos(delta*thetas[i]/lambda);return total/thetas.length;}
+    function ropeWave(w){return w>=10000?(w/1000).toFixed(0)+'k':w>=1000?(w/1000).toFixed(1)+'k':w>=100?w.toFixed(0):w.toFixed(1);}
+    function ropeUpdate(){
+      var d=Number(ropeDim.value),b=Number(ropeBase.value),lambda=Number(ropeScale.value),delta=Math.round(Number(ropeOffset.value)),status=ropeRoot.querySelector('.rope-status');
+      if(!Number.isFinite(b)||b<10||b>1000000){ropeRoot.dataset.valid='false';status.textContent=zh?'底数须为 10 到 1,000,000 之间的数。':'The base must be a number from 10 to 1,000,000.';ropeRoot.querySelector('svg').innerHTML='';return;}
+      var pairs=d/2,thetas=[];for(var i=0;i<pairs;i++)thetas.push(Math.pow(b,-2*i/d));
+      var score=ropeScore(delta,thetas,lambda),turnsFast=delta*thetas[0]/lambda/(2*Math.PI),turnsSlow=delta*thetas[pairs-1]/lambda/(2*Math.PI),neighbour=ropeScore(1,thetas,lambda);
+      ropeRoot.dataset.valid='true';ropeRoot.dataset.score=score;ropeRoot.dataset.turnsFast=turnsFast;ropeRoot.dataset.turnsSlow=turnsSlow;ropeRoot.dataset.waveSlow=2*Math.PI*lambda/thetas[pairs-1];ropeRoot.dataset.neighbour=neighbour;
+      status.textContent='Δ = '+delta+(zh?'：最快的一对转了 ':': the fastest pair has turned ')+turnsFast.toFixed(2)+(zh?' 圈，最慢的一对转了 ':' times, the slowest ')+turnsSlow.toFixed(4)+(zh?' 圈。q=k 时归一化分数为 ':'. Normalised score for q = k: ')+score.toFixed(3)+(zh?'；相邻词元（Δ=1）的分数为 ':'; for neighbouring tokens (Δ = 1): ')+neighbour.toFixed(3)+'.';
+      var drawing='',gap=640/pairs,radius=Math.min(26,gap*0.36),cy=62;
+      for(var j=0;j<pairs;j++){
+        var cx=20+gap*(j+0.5),angle=delta*thetas[j]/lambda,wave=2*Math.PI*lambda/thetas[j];
+        drawing+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy+'" r="'+radius.toFixed(1)+'" fill="#f8fafc" stroke="#94a3b8"/><path d="M'+cx.toFixed(1)+','+cy+'L'+(cx+radius*Math.cos(angle)).toFixed(1)+','+(cy-radius*Math.sin(angle)).toFixed(1)+'" stroke="#c2410c" stroke-width="2.5"/>';
+        if(pairs<=16||j%2===0)drawing+='<text x="'+cx.toFixed(1)+'" y="'+(cy+radius+16)+'" text-anchor="middle" font-size="'+(pairs>8?11:13)+'">'+ropeWave(wave)+'</text>';
+      }
+      drawing+='<text x="20" y="20" font-size="14">'+(zh?'每一对的转角；圆盘下方为波长（词元数）':'Angle of each pair; wavelength in tokens under each dial')+'</text>';
+      var left=70,right=650,topY=190,bottomY=400,maxLog=Math.log(4096),px=function(v){return left+(right-left)*Math.log(v)/maxLog;},py=function(v){return topY+(bottomY-topY)*(1-v)/2;};
+      [1,10,100,1000,4096].forEach(function(t){drawing+='<path d="M'+px(t).toFixed(1)+','+topY+'V'+bottomY+'" stroke="#e2e8f0"/><text x="'+px(t).toFixed(1)+'" y="'+(bottomY+18)+'" text-anchor="middle" font-size="13">'+t+'</text>';});
+      [1,0,-1].forEach(function(v){drawing+='<path d="M'+left+','+py(v)+'H'+right+'" stroke="'+(v===0?'#94a3b8':'#e2e8f0')+'"/><text x="'+(left-8)+'" y="'+(py(v)+5)+'" text-anchor="end" font-size="13">'+v+'</text>';});
+      // Join the scores of offsets 1 to 100, which lie less than a pixel apart only at the end; beyond, draw the range of the score in each pixel column, starting from the last offset before it so that the bars join.
+      var joined=[],columns=Math.round(right-left),bars='',firstColumn=Math.ceil(columns*Math.log(100)/maxLog);
+      for(var n0=1;n0<=101;n0++)joined.push(px(n0).toFixed(1)+','+py(ropeScore(n0,thetas,lambda)).toFixed(1));
+      for(var c=firstColumn;c<columns;c++){
+        var lo=Math.ceil(Math.exp(maxLog*c/columns))-1,hi=Math.floor(Math.exp(maxLog*(c+1)/columns)),mn=Infinity,mx=-Infinity;
+        for(var n=lo;n<=hi;n++){var v=ropeScore(n,thetas,lambda);if(v<mn)mn=v;if(v>mx)mx=v;}
+        if(mn===Infinity)continue;
+        bars+='M'+(left+c+0.5)+','+py(mx).toFixed(1)+'V'+(py(mn)+0.8).toFixed(1);
+      }
+      drawing+='<path d="M'+joined.join('L')+'" stroke="#2563eb" stroke-width="1.5" fill="none"/><path d="'+bars+'" stroke="#2563eb" stroke-width="1"/><circle cx="'+px(delta).toFixed(1)+'" cy="'+py(score).toFixed(1)+'" r="6" fill="#1a2e4a"/>';
+      drawing+='<text x="360" y="444" text-anchor="middle" font-size="14">'+(zh?'偏移 Δ（对数坐标）；蓝色：q=k 时归一化分数的范围；黑点：当前 Δ':'Offset Δ (log scale); blue: range of the normalised score for q = k; black: current Δ')+'</text>';
+      ropeRoot.querySelector('svg').innerHTML=drawing;
+    }
+    [ropeDim,ropeScale].forEach(function(e){e.addEventListener('change',ropeUpdate);});[ropeBase,ropeOffset].forEach(function(e){e.addEventListener('input',ropeUpdate);});
+    ropeRoot.querySelector('[data-rope-reset]').addEventListener('click',function(){ropeDim.value='16';ropeBase.value='10000';ropeScale.value='1';ropeOffset.value='3';ropeUpdate();});
+    ropeUpdate();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

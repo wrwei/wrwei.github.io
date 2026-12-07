@@ -1,0 +1,172 @@
+---
+title: 注意力的几何：缩放与旋转位置编码
+part: 7
+minutes: 85
+needs: 模块4、点积，以及复数与欧拉公式
+lead: 看清注意力为什么要把分数除以头宽的平方根，以及旋转向量如何告诉注意力两个词元相距多远。
+goals:
+  - 证明两个各分量独立、方差为 1 的随机向量的点积方差为 $d_k$，并说明为什么除以 $\sqrt{d_k}$ 能让 softmax 远离饱和
+  - 把一对坐标的旋转写成乘以 $e^{\mathrm i\varphi}$，并证明按位置旋转查询和键后，它们的点积只依赖于偏移
+  - 计算 RoPE 的频率 $\theta_i=b^{-2i/d_k}$ 及其波长，并说明位置插值改变了什么
+---
+
+## 点积有多大？ {#scale}
+
+注意力用点积 $q\cdot k=\sum_{i=1}^{d_k}q_ik_i$ 比较查询 $q$ 和每个键 $k$，再对所有键做 softmax，把分数变成权重。设 $q$ 和 $k$ 的各分量相互独立，均值为 0，方差为 1。于是每个乘积 $q_ik_i$ 的均值为 0，方差为 $\mathbb E[q_i^2]\,\mathbb E[k_i^2]=1$；$d_k$ 个乘积相互独立，方差相加：
+$$
+\operatorname{Var}(q\cdot k)=d_k.
+$$
+标准差为 $\sqrt{d_k}$：头宽 64 时为 8，头宽 128 时为 11.3。分数相差这么大时，softmax 几乎是独热的，其梯度也几乎消失：对由 logit $z$ 得到的概率 $p$，有 $\partial p_i/\partial z_j=p_i(\delta_{ij}-p_j)$，当某个 $p_i$ 趋于 1 时它趋于零。除以 $\sqrt{d_k}$ 后，无论头宽多少，方差都恢复为 1：
+$$
+\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}}\right)V.
+$$
+同样的计算也决定了初始权重的尺度。一个对 $n$ 个单位方差输入求和的单元，若权重相互独立、方差为 $1/n$，输出就保持单位方差。
+
+::: example 两个键
+在 $d_k=64$ 时，两个分数相差 8，即一个典型的标准差，softmax 概率为 $0.9997$ 和 $0.0003$，较大者的导数 $p(1-p)$ 约为 $0.0003$。缩放 $1/8$ 后两者相差 1：概率为 $0.731$ 和 $0.269$，导数为 $0.197$，约大六百倍。
+```check
+p8 = 1/(1 + exp(-8))
+rounds(p8, "0.9997")
+rounds(1 - p8, "0.0003")
+rounds(p8*(1 - p8), "0.0003")
+p1 = 1/(1 + exp(-1))
+rounds(p1, "0.731")
+rounds(1 - p1, "0.269")
+rounds(p1*(1 - p1), "0.197")
+rounds(p1*(1 - p1)/(p8*(1 - p8)), "586")
+rounds(sqrt(128), "11.3")
+```
+:::
+
+## 旋转编码偏移 {#rope}
+
+旋转位置编码（RoPE）不向输入添加任何东西。在每个注意力层内部，它把查询和键分成坐标对 $(x_{2i},x_{2i+1})$，并按词元位置成比例地旋转第 $i$ 对：位置 $t$ 的查询旋转 $t\theta_i$，位置 $s$ 的键旋转 $s\theta_i$。把一对坐标写成复数 $z=x_{2i}+\mathrm i\,x_{2i+1}$。有两个事实起作用。旋转 $\varphi$ 就是乘以 $e^{\mathrm i\varphi}=\cos\varphi+\mathrm i\sin\varphi$；两对坐标 $a$ 和 $b$ 的二维点积为 $\operatorname{Re}(a\bar b)$。所以第 $i$ 对对分数的贡献为
+$$
+\operatorname{Re}\!\big(z_q e^{\mathrm it\theta_i}\,\overline{z_k e^{\mathrm is\theta_i}}\big)=\operatorname{Re}\!\big(z_q\bar z_k\,e^{\mathrm i(t-s)\theta_i}\big),
+$$
+它只通过偏移 $t-s$ 依赖于位置。旋转保持长度，所以分数的尺度不变。
+
+频率为 $\theta_i=b^{-2i/d_k}$，$i=0,\dots,d_k/2-1$，许多模型取底数 $b=10{,}000$。频率从 1 按几何级数下降到接近 $1/b$。第 $i$ 对每 $2\pi/\theta_i$ 个词元转一圈：快的对区分相邻词元，慢的对在数千个词元的范围内变化。
+
+在长度为 $L$ 的上下文上训练的模型，只见过不超过 $L\theta_i$ 的角度。偏移更长时，慢的对会转到从未见过的角度。**位置插值**把每个位置除以因子 $\lambda=L_{\rm new}/L$，使所有角度都保持在训练过的范围内，但相邻词元之间的角度也缩小了同样的倍数。改为增大底数，则主要减慢那些慢的对。
+
+::: example 四对坐标
+对 $d_k=8$、$b=10{,}000$，频率为 $1$、$0.1$、$0.01$ 和 $0.001$，波长为 $6.3$、$63$、$628$ 和 $6{,}283$ 个词元。对 $\theta=1$ 的一对坐标，取 $q=k=(1,0)$，位置 $(t,s)=(5,3)$ 和 $(12,10)$ 都给出分数 $\cos2\approx-0.416$。
+```check
+th = [Integer(10000)**(-Rational(2*i, 8)) for i in range(4)]
+same(th, [1, Rational(1,10), Rational(1,100), Rational(1,1000)])
+rounds(2*pi/th[0], "6.3")
+rounds(2*pi/th[1], "63")
+rounds(2*pi/th[2], "628")
+rounds(2*pi/th[3], "6283")
+a = symbols('a', real=True)
+same(expand_complex(exp(I*5*a)*conjugate(exp(I*3*a))), expand_complex(exp(I*12*a)*conjugate(exp(I*10*a))))
+rounds(cos(2), "-0.416")
+```
+:::
+
+::: widget name=rope
+从 $d_k=16$ 开始，移动偏移。第一个圆盘每六个词元转一圈，最后一个几乎不动。然后把插值因子设为 4。哪些波长变了？两个相邻词元的分数会怎样？
+:::
+
+::: compute 只有偏移起作用
+在 $d_k=8$ 下，把一个随机查询和一个随机键按位置旋转，打印三组偏移都为 2 的位置上的分数，再打印各波长。
+```python
+import cmath
+import random
+from math import pi
+
+random.seed(3)
+d_k, base = 8, 10_000
+theta = [base ** (-2 * i / d_k) for i in range(d_k // 2)]
+q = [complex(random.gauss(0, 1), random.gauss(0, 1)) for _ in theta]
+k = [complex(random.gauss(0, 1), random.gauss(0, 1)) for _ in theta]
+
+def score(t, s):
+    rotated_q = [z * cmath.exp(1j * t * th) for z, th in zip(q, theta)]
+    rotated_k = [z * cmath.exp(1j * s * th) for z, th in zip(k, theta)]
+    return sum((a * b.conjugate()).real for a, b in zip(rotated_q, rotated_k))
+
+for t, s in ((2, 0), (7, 5), (1002, 1000)):
+    print(f"t={t}, s={s}: {score(t, s):.6f}")
+print("wavelengths:", [round(2 * pi / th, 1) for th in theta])
+```
+```output
+t=2, s=0: -2.198249
+t=7, s=5: -2.198249
+t=1002, s=1000: -2.198249
+wavelengths: [6.3, 62.8, 628.3, 6283.2]
+```
+:::
+
+## 在 AI 系列中 {#ai}
+
+AI 系列的[模块 6](../ai/module_06_ZH.html#s2) 在“为什么分数会被缩放”中推导了这个缩放。[关于位置的一节](../ai/module_06_ZH.html#s6)证明了 RoPE 的偏移性质，在“频率有什么作用”中计算频率，并比较了扩展已训练上下文的方法；[实验 2](../ai/module_06_ZH.html#lab2) 用数值检验 RoPE。[模块 8](../ai/module_08_ZH.html#s7) 在“QK 归一化与注意力 logit 增长”中再次讨论不断增大的注意力 logit。
+
+## 练习 {#exercises}
+
+:::: exercise 更宽的头 {#ex-15-1} ★
+在第一节的假设下，$d_k=128$ 时 $q\cdot k$ 的标准差是多少？除以 $\sqrt{d_k}$ 后方差是多少？
+::: solution
+方差为 $128$，标准差为 $\sqrt{128}\approx11.3$。除以之后方差为 $128/128=1$。
+```check
+rounds(sqrt(128), "11.3")
+same(Integer(128)/sqrt(128)**2, 1)
+```
+:::
+::::
+
+:::: exercise 手工旋转 {#ex-15-2} ★★
+一对坐标的 $\theta=\pi/2$，$q=k=(1,0)$。把查询按位置 $t=3$ 旋转，把键按位置 $s=1$ 旋转，计算它们的点积。再与位置 $(t,s)=(2,0)$ 处的分数比较。
+::: solution
+查询转过 $3\pi/2$ 到 $(0,-1)$，键转过 $\pi/2$ 到 $(0,1)$，所以点积为 $-1$。在位置 $(2,0)$，查询转过 $\pi$ 到 $(-1,0)$，键保持 $(1,0)$：点积仍为 $-1$，因为两种情形的偏移都是 2。
+```check
+R = lambda ang: Matrix([[cos(ang), -sin(ang)], [sin(ang), cos(ang)]])
+v = Matrix([1, 0])
+same(R(3*pi/2)*v, Matrix([0, -1]))
+same(R(pi/2)*v, Matrix([0, 1]))
+same((R(3*pi/2)*v).dot(R(pi/2)*v), -1)
+same((R(pi)*v).dot(R(0)*v), -1)
+```
+:::
+::::
+
+:::: exercise 哪些对会转满一圈 {#ex-15-3} ★★★
+取 $d_k=128$、$b=10{,}000$，哪些坐标对在 4,096 个词元之内至少转满一圈？插值因子 $\lambda=4$ 时有什么变化？
+::: solution
+第 $i$ 对在 4,096 个词元内转满一圈的条件是 $2\pi/\theta_i\le4096$，即 $10000^{2i/128}\le4096/(2\pi)\approx651.9$。当 $2i/128\le\ln651.9/\ln10000\approx0.704$ 时成立，即 $i\le45$：64 对中有 46 对。取 $\lambda=4$ 时每个波长都变为四倍。条件变为 $10000^{2i/128}\le1024/(2\pi)\approx163.0$，当 $i\le35$ 时成立，即 36 对。
+```check
+limit1 = 4096/(2*pi)
+rounds(limit1, "651.9")
+rounds(log(limit1)/log(10000), "0.704")
+holds(Integer(10000)**(Rational(2*45, 128)) <= limit1)
+holds(Integer(10000)**(Rational(2*46, 128)) > limit1)
+limit4 = 1024/(2*pi)
+rounds(limit4, "163.0")
+holds(Integer(10000)**(Rational(2*35, 128)) <= limit4)
+holds(Integer(10000)**(Rational(2*36, 128)) > limit4)
+```
+:::
+::::
+
+## 自测 {#quiz}
+
+```quiz
+? 为什么要把注意力分数除以 $\sqrt{d_k}$？
+- [ ] 为了让键成为单位向量
+- [x] 两个随机向量的点积方差与 $d_k$ 成正比，除法使方差恢复为 1
+- [ ] 为了让 softmax 概率之和为一
+> 不做除法，宽的头会让分数相差很大，softmax 就会饱和。
+
+? 为什么 RoPE 使分数只依赖于 $t-s$？
+- [x] 把查询旋转 $t\theta$、把键旋转 $s\theta$，会使它们的乘积乘以 $e^{\mathrm i(t-s)\theta}$
+- [ ] 它把偏移加到输入上
+- [ ] 它也旋转值向量
+> $z_qe^{\mathrm it\theta}\,\overline{z_ke^{\mathrm is\theta}}=z_q\bar z_k\,e^{\mathrm i(t-s)\theta}$。
+
+? 哪些坐标对的波长最长？
+- [ ] 前面的对，即 $i$ 较小的
+- [x] 后面的对，即 $i$ 接近 $d_k/2$ 的
+- [ ] 所有对的波长相同
+> $\theta_i=b^{-2i/d_k}$ 随 $i$ 增大而减小，所以 $2\pi/\theta_i$ 增大。
+```

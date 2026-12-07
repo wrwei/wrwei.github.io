@@ -1,0 +1,140 @@
+---
+title: Contrastive learning and InfoNCE
+part: 5
+minutes: 70
+needs: Modules 3, 4 and 7, and cosine similarity
+lead: Learn a representation by picking each example's partner out of a batch.
+goals:
+  - Write InfoNCE as cross-entropy over $N$ candidates and compute it for a small batch
+  - Explain what the temperature and normalising to cosine similarity do to the loss
+  - State the bound $I(X;Y)\ge\ln N-\mathcal L$ and explain why it can never exceed $\ln N$
+---
+
+## Find the partner {#infonce}
+
+Contrastive learning has no labels, only pairs that belong together: two augmented copies of one image, an image and its caption, two windows of one signal. Encoders map each side to a vector, and the loss asks each example to recognise its partner among the other examples in the batch. With $N$ pairs $(u_i,v_i)$, each vector normalised to unit length, the similarity of $u_i$ and $v_j$ is the cosine $s_{ij}=u_i\cdot v_j$. The loss for row $i$ is a softmax cross-entropy whose correct class is $j=i$:
+$$
+\mathcal L_i=-\ln\frac{e^{s_{ii}/\tau}}{\sum_{j=1}^{N}e^{s_{ij}/\tau}}.
+$$
+**InfoNCE** averages $\mathcal L_i$ over the rows. It is the next-token loss of [Module 4](module_04_EN.html#loss) with the batch as the vocabulary: the other $N-1$ examples are the negatives. Models that match images with captions also average the loss over the columns, so that each caption must find its image as well.
+
+::: example A batch of three
+If each positive pair has similarity 1, every other pair 0, and $\tau=1$, each row's loss is $-\ln\big(e/(e+2)\big)\approx0.551$ nats.
+```check
+rounds(-log(E/(E + 2)), "0.551")
+```
+:::
+
+## Temperature and the bound {#bound}
+
+Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. A small temperature concentrates the gradient on the negatives that score highest; too small, and a few near-duplicates dominate the loss.
+
+The expected loss also bounds how much information the two views share. The **mutual information** $I(X;Y)$ is the KL divergence from the joint distribution of the pair to the product of its marginals, so it is zero exactly when the views are independent. For the expected loss $\mathcal L$ over batches of $N$,
+$$
+I(X;Y)\ \ge\ \ln N-\mathcal L.
+$$
+Because $\mathcal L\ge0$, the right-hand side never exceeds $\ln N$: a batch of $N$ candidates can certify at most $\ln N$ nats. This is one reason contrastive methods use large batches or long queues of negatives.
+
+::: example What a batch can certify
+With $N=3$ the bound is at most $\ln3\approx1.099$ nats, and with $N=256$ at most $\ln256\approx5.545$ nats. A loss of $2.0$ with $N=256$ certifies $I(X;Y)\ge3.545$ nats.
+```check
+rounds(log(1 + 2*exp(-10)), "9.08e-5")
+rounds(log(3), "1.099")
+rounds(log(256), "5.545")
+rounds(log(256) - 2, "3.545")
+```
+:::
+
+::: compute InfoNCE for a similarity matrix
+Compute the mean row loss for a $3\times3$ matrix of cosine similarities at two temperatures. The log-sum-exp is shifted by the largest logit, as in [Module 7](module_07_EN.html#stable).
+```python
+from math import exp, log
+
+S = [[0.9, 0.1, -0.2],
+     [0.0, 0.8, 0.3],
+     [0.2, 0.4, 0.7]]
+
+def info_nce(S, tau):
+    losses = []
+    for i, row in enumerate(S):
+        logits = [s / tau for s in row]
+        m = max(logits)
+        log_sum = m + log(sum(exp(z - m) for z in logits))
+        losses.append(log_sum - logits[i])
+    return sum(losses) / len(losses)
+
+for tau in (1.0, 0.1):
+    print(f"tau={tau}: loss {info_nce(S, tau):.4f}, bound {log(3) - info_nce(S, tau):.4f}")
+```
+```output
+tau=1.0: loss 0.7173, bound 0.3813
+tau=0.1: loss 0.0208, bound 1.0778
+```
+:::
+
+## In the AI series {#ai}
+
+[Module 5](../ai/module_05_EN.html#s11) of the AI series introduces contrastive and self-supervised learning, works InfoNCE with four candidates in "InfoNCE is a classification loss", and pretrains an encoder on unlabelled vibration signals in [Lab 5](../ai/module_05_EN.html#lab5), judged by a linear probe.
+
+## Exercises {#exercises}
+
+:::: exercise A warmer temperature {#ex-11-1} ★
+For the batch of three in Example 11.1, compute each row's loss at $\tau=0.5$.
+::: solution
+The logits are 2 and 0, so the loss is $-\ln\big(e^2/(e^2+2)\big)=\ln\big(1+2e^{-2}\big)\approx0.240$ nats.
+```check
+rounds(-log(exp(2)/(exp(2) + 2)), "0.240")
+same(-log(exp(2)/(exp(2) + 2)), log(1 + 2*exp(-2)))
+```
+:::
+::::
+
+:::: exercise More negatives {#ex-11-2} ★★
+Positives score 1 and negatives 0, with $\tau=1$. Compute the loss and the bound $\ln N-\mathcal L$ for $N=3$ and for $N=101$.
+::: solution
+The loss is $\ln\big(1+(N-1)/e\big)$: about $0.551$ for $N=3$ and $3.632$ for $N=101$. The bounds are $1.099-0.551\approx0.547$ and $4.615-3.632\approx0.983$ nats. The loss grows with more negatives, yet the certified information grows too.
+```check
+L3 = log(1 + 2/E)
+L101 = log(1 + 100/E)
+rounds(L3, "0.551")
+rounds(L101, "3.632")
+rounds(log(3) - L3, "0.547")
+rounds(log(101) - L101, "0.983")
+```
+:::
+::::
+
+:::: exercise A margin {#ex-11-3} ★★★
+Suppose every positive beats every negative in its row by at least a margin $\delta>0$. Show that each row's loss is at most $\ln\big(1+(N-1)e^{-\delta/\tau}\big)$, and evaluate it for $N=256$, $\delta=0.5$ and $\tau=0.1$.
+::: solution
+Divide the numerator and denominator by $e^{s_{ii}/\tau}$: $\mathcal L_i=\ln\big(1+\sum_{j\ne i}e^{(s_{ij}-s_{ii})/\tau}\big)$. Each of the $N-1$ exponents is at most $-\delta/\tau$. With the numbers given, $255e^{-5}\approx1.718$ and the bound is $\ln2.718\approx1.000$ nat, so the batch certifies at least $\ln256-1.000\approx4.545$ nats.
+```check
+bound = log(1 + 255*exp(-5))
+rounds(255*exp(-5), "1.718")
+rounds(bound, "1.000")
+rounds(log(256) - bound, "4.545")
+```
+:::
+::::
+
+## Check yourself {#quiz}
+
+```quiz
+? In InfoNCE, what plays the part of the wrong classes?
+- [ ] Random noise vectors
+- [x] The other examples in the batch
+- [ ] The tokens of a vocabulary
+> Each row is a classification over the batch, with its partner as the correct class.
+
+? What happens to the logits when $\tau$ decreases?
+- [x] They spread further apart, which sharpens the softmax
+- [ ] They move closer together
+- [ ] Nothing, because the vectors are normalised
+> The logits are $s_{ij}/\tau$ with $s_{ij}\in[-1,1]$.
+
+? With $N=64$ candidates, how much mutual information can the bound certify at most?
+- [ ] $64$ nats
+- [x] $\ln64\approx4.16$ nats
+- [ ] Any amount, if the loss is small enough
+> The loss is never negative, so $\ln N-\mathcal L\le\ln N$.
+```
