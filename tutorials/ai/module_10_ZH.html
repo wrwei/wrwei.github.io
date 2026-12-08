@@ -118,6 +118,9 @@ F_{\mathrm{prefill}}\approx 2N_{\mathrm{matmul}}T_p+2LdT_p^2.</div>
 <span class="section-anchor" id="s2"></span>
 <div class="section-header" data-sec="s2"><span class="section-num">2</span><h2>屋顶线模型：计算受限与带宽受限</h2></div>
 <div class="sec-meta">≈ 20 分钟阅读</div>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_20_ZH.html#roofline">AI 与大语言模型的数学基础，模块 20</a> 提供一个使用第 4 节设备的交互式屋顶线。</p>
+</div>
 <p>算术强度衡量每个在片外内存与计算单元之间传输的字节支持多少计算。定义 <span class="math-i">I=F/M</span>，即 FLOPs 除以搬运的字节数。若设备可执行 <span class="math-i">P_{\mathrm{peak}}</span> FLOP/s，并提供 <span class="math-i">\mathrm{BW}</span> 字节/s，则简单的性能上限为</p>
 <div class="math-d">P(I)=\min(P_{\mathrm{peak}},I\,\mathrm{BW}),\qquad
 I^*=\frac{P_{\mathrm{peak}}}{\mathrm{BW}}.</div>
@@ -1085,6 +1088,9 @@ L 407.286322 219.154076
 <p>因果依赖结构使缓存具有精确性。较早位置的隐藏状态、键和值，只依赖该位置的 token 和之前的 token，不依赖将来生成的 token。计算完成后，追加一个 token 不需要改变它们。新的查询可以读取保存的状态，而不必要求每个层重新计算整个前缀。这里的精确性表示相同的数学函数；浮点归约顺序仍可能改变结果的最后几位。</p>
 <p>没有缓存时，一个增长到 <span class="math-i">T</span> 个位置的序列，需要处理长度为 <span class="math-i">1,2,\ldots,T</span> 的前缀，共进行 <span class="math-i">T(T+1)/2</span> 次位置前向计算；有缓存时约为 <span class="math-i">T</span>。这节省的是投影计算。每一步仍要对增长的前缀执行注意力，因此缓存不会使总生成成本与上下文长度无关。它消除了旧状态的重复计算，却没有消除新查询读取旧状态的需要。</p>
 <h3>根据配置推导容量</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_20_ZH.html#roofline">AI 与大语言模型的数学基础，模块 20</a> 计算两个模型的 KV 缓存字节数。</p>
+</div>
 <p>每个 token、每个层、每个 KV 头，都有一个键向量和一个值向量。每个向量含 <span class="math-i">d_{\mathrm{head}}</span> 个元素。若每元素使用 <span class="math-i">b</span> 字节，则</p>
 <div class="math-d">k=2L n_{\mathrm{kv}}d_{\mathrm{head}}b,\qquad
 M_{\mathrm{KV}}=kTB.</div>

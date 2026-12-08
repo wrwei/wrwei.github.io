@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="ai-maths" data-lessons="8" class="reference">
+  <body data-series="ai-maths" data-lessons="20" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index.html">Maths for AI and LLMs</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
-  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Conditional probability and token sequences<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Estimation and held-out evaluation<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Entropy, cross-entropy and KL divergence<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Next-token loss, perplexity and sampling<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Gradients and learning rates<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Mini-batches, Adam and regularisation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Floating-point arithmetic and stable softmax<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Quantisation and measuring numerical error<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#distributions"><span class="num">1</span><span class="side-t">Distributions and evaluation</span></a><a href="#generation"><span class="num">2</span><span class="side-t">Loss and generation</span></a><a href="#precision"><span class="num">3</span><span class="side-t">Optimisation and precision</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Conditional probability and token sequences<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Estimation and held-out evaluation<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Entropy, cross-entropy and KL divergence<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Next-token loss, perplexity and sampling<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Gradients and learning rates<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Mini-batches, Adam and regularisation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Floating-point arithmetic and stable softmax<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Quantisation and measuring numerical error<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>The ELBO and the reparameterisation trick<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Noise, scores and diffusion<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Contrastive learning and InfoNCE<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>The gradient of a sampling policy<span class="dd-done" data-lesson="12"></span></a><a href="module_13_EN.html"><span class="dd-n">13</span>Importance ratios: PPO's clipped update and estimating KL<span class="dd-done" data-lesson="13"></span></a><a href="module_14_EN.html"><span class="dd-n">14</span>Preferences and the best policy near a reference<span class="dd-done" data-lesson="14"></span></a><a href="module_15_EN.html"><span class="dd-n">15</span>The geometry of attention: scaling and rotary positions<span class="dd-done" data-lesson="15"></span></a><a href="module_16_EN.html"><span class="dd-n">16</span>Convolution as a matrix, and its Fourier view<span class="dd-done" data-lesson="16"></span></a><a href="module_17_EN.html"><span class="dd-n">17</span>Powers of a matrix: gradients through time and message passing<span class="dd-done" data-lesson="17"></span></a><a href="module_18_EN.html"><span class="dd-n">18</span>Comparing two models on one test set<span class="dd-done" data-lesson="18"></span></a><a href="module_19_EN.html"><span class="dd-n">19</span>Number formats and mixed precision<span class="dd-done" data-lesson="19"></span></a><a href="module_20_EN.html"><span class="dd-n">20</span>Counting FLOPs, bytes and time<span class="dd-done" data-lesson="20"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#distributions"><span class="num">1</span><span class="side-t">Distributions and evaluation</span></a><a href="#generation"><span class="num">2</span><span class="side-t">Loss and generation</span></a><a href="#precision"><span class="num">3</span><span class="side-t">Optimisation and precision</span></a><a href="#generative"><span class="num">4</span><span class="side-t">Generative and representation learning</span></a><a href="#feedback"><span class="num">5</span><span class="side-t">Learning from feedback</span></a><a href="#structure"><span class="num">6</span><span class="side-t">Structure inside networks</span></a><a href="#costing"><span class="num">7</span><span class="side-t">Measuring and costing models</span></a></nav>
   <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="ai-maths-code.zip">All the Python (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Maths for AI and LLMs · Reference</div>
   <h1 class="module-title">Glossary</h1>
@@ -129,6 +129,174 @@
 <tr>
 <td>Clipping</td>
 <td>Replacing an out-of-range value by the nearest allowed endpoint.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="generative"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Generative and representation learning</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latent variable</td>
+<td>An unobserved value that a model uses to explain an observation.</td>
+</tr>
+<tr>
+<td>Evidence lower bound</td>
+<td>A lower bound on a log-likelihood; its gap is the KL divergence to the posterior.</td>
+</tr>
+<tr>
+<td>Reparameterisation trick</td>
+<td>Writing a sample as a differentiable function of the parameters and of noise that does not depend on them.</td>
+</tr>
+<tr>
+<td>Diffusion model</td>
+<td>A generator trained to undo many small steps of added Gaussian noise.</td>
+</tr>
+<tr>
+<td>Score</td>
+<td>The gradient of a log-density, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>ln</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla_x\ln p(x)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which points towards higher density.</td>
+</tr>
+<tr>
+<td>Contrastive learning</td>
+<td>Learning a representation by telling matching pairs from non-matching ones.</td>
+</tr>
+<tr>
+<td>Mutual information</td>
+<td>The KL divergence from a joint distribution to the product of its marginals.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="feedback"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Learning from feedback</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Policy</td>
+<td>A distribution over answers or actions that a model samples from.</td>
+</tr>
+<tr>
+<td>Log-derivative trick</td>
+<td>The identity <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>π</mi><mo>=</mo><mi>π</mi><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla\pi=\pi\,\nabla\ln\pi\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which turns the gradient of an expectation into an expectation.</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>A value subtracted from the reward that does not depend on the sampled answer.</td>
+</tr>
+<tr>
+<td>Advantage</td>
+<td>A reward minus its baseline.</td>
+</tr>
+<tr>
+<td>Importance ratio</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>θ</mi></msub><mi mathvariant="normal">/</mi><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\pi_\theta/\pi_{\rm old}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which reweights answers sampled from an older policy.</td>
+</tr>
+<tr>
+<td>Reference policy</td>
+<td>The policy that a KL penalty keeps the trained policy close to.</td>
+</tr>
+<tr>
+<td>Bradley–Terry model</td>
+<td>A model of pairwise preferences as a logistic function of a reward difference.</td>
+</tr>
+<tr>
+<td>Direct preference optimisation</td>
+<td>Fitting the Bradley–Terry model with rewards written through the policy itself.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="structure"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Structure inside networks</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rotary position embedding</td>
+<td>Rotating coordinate pairs of queries and keys by angles proportional to their positions.</td>
+</tr>
+<tr>
+<td>Toeplitz matrix</td>
+<td>A matrix that is constant along each diagonal.</td>
+</tr>
+<tr>
+<td>Transposed convolution</td>
+<td>Multiplication by the transpose of a convolution’s matrix, which scatters values back.</td>
+</tr>
+<tr>
+<td>Circular convolution</td>
+<td>A convolution in which indices wrap round modulo the length.</td>
+</tr>
+<tr>
+<td>Spectral radius</td>
+<td>The largest absolute value of a matrix’s eigenvalues.</td>
+</tr>
+<tr>
+<td>Over-smoothing</td>
+<td>Repeated averaging over neighbourhoods making all node features alike.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="costing"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Measuring and costing models</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discordant case</td>
+<td>A test case on which exactly one of two models is right.</td>
+</tr>
+<tr>
+<td>Paired bootstrap</td>
+<td>Resampling whole test cases while keeping both models’ results for each case together.</td>
+</tr>
+<tr>
+<td>Subnormal number</td>
+<td>A floating-point number below the smallest normal value, stored with less precision.</td>
+</tr>
+<tr>
+<td>Loss scaling</td>
+<td>Multiplying the loss by a factor so that small gradients do not underflow.</td>
+</tr>
+<tr>
+<td>Master weights</td>
+<td>A high-precision copy of the weights to which the updates are applied.</td>
+</tr>
+<tr>
+<td>FLOP</td>
+<td>One floating-point addition or multiplication.</td>
+</tr>
+<tr>
+<td>Arithmetic intensity</td>
+<td>FLOPs per byte moved between memory and the compute units.</td>
+</tr>
+<tr>
+<td>Ridge point</td>
+<td>The intensity at which a device’s bandwidth limit meets its compute limit.</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>The stored keys and values of earlier tokens, reused at each decoding step.</td>
 </tr>
 </tbody>
 </table></div>

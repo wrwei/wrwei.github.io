@@ -383,6 +383,9 @@ it otherwise, and moves it in proportion to <span class="math-i">p_j</span>, so 
 barely moves. The scores pass the gradient on to the queries and keys through
 <span class="math-i">S_{ij} = \mathbf{q}_i\cdot\mathbf{k}_j/\sqrt{d_k}</span>; <a href="#s3">Section 3</a> does this with numbers.</p>
 <h3>Why the scores are scaled</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_15_EN.html#scale">Maths for AI and LLMs, Module 15</a> shows how saturation shrinks the softmax gradient.</p>
+</div>
 <p>Suppose the entries of <span class="math-i">\mathbf{q}</span> and <span class="math-i">\mathbf{k}</span> are independent, with mean 0 and variance 1.
 The score <span class="math-i">\mathbf{q}\cdot\mathbf{k} = \sum_{i=1}^{d_k} q_i k_i</span> is a sum of <span class="math-i">d_k</span> terms. Because
 <span class="math-i">q_i</span> and <span class="math-i">k_i</span> are independent, its mean is</p>
@@ -107433,6 +107436,9 @@ the training length: in GPT-2 (smallest size) <span class="math-i">1{,}024 \time
 table, and a table made longer than the training sequences has rows that were never trained.
 Learned absolute positions cannot extrapolate (<a href="#e7">Exercise 7</a>).</p>
 <h3>Rotary position embedding</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_15_EN.html#rope">Maths for AI and LLMs, Module 15</a> proves the offset property and has an interactive view of the rotating pairs.</p>
+</div>
 <p><strong>Rotary position embedding</strong> (RoPE, Su et al. 2021) is what current models use. It adds nothing
 to the input. Inside every attention layer, after the projections, it pairs the dimensions of
 each query and key, <span class="math-i">(q_{2i}, q_{2i+1})</span>, and rotates each pair by an angle proportional to the

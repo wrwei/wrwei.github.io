@@ -173,6 +173,9 @@
 <p>模块 07 的假想工程团队采用中英双语模型，起草和检查反应堆容器泄压系统的安全案例论证。模型有 36 层，宽度 4,096，32 个查询头、8 个 KV 头，头维度 128，SwiGLU 中间宽度 15,360，词表大小 152,064，嵌入不共享，采用 RMSNorm，不含偏置。第 5 节精确算得 9,550,729,216 个参数；计算采用此值，速查表舍入为 9.5B，约低 0.5%。这是分析情景，不是已发布产品或真实训练计划。</p>
 <p>首先用它理解如何构建这样的基座模型：在 80 张 H100 上，以 8,192 上下文训练 2T token。团队实际采用已发布检查点，而非执行这项计划。团队可能自行进行的训练是在 1.8B 领域 token 加 0.2B 通用回放数据上<strong>继续预训练</strong>，且只有通过第 14 节的基线比较和验收门槛才接受结果。模块 09 对保留的检查点做后训练；适配失败则回到已发布的指令模型。模块 10 部署最终结果。</p>
 <h3>统一 FLOP 计数约定</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_20_ZH.html#flops">AI 与大语言模型的数学基础，模块 20</a> 计算矩阵乘积的 FLOPs 和 <span class="math-i">6ND</span> 估算。</p>
+</div>
 <p><a href="module_06_ZH.html#s11">第 06 模块</a> 推导了计数。每个 token、每个矩阵乘法权重的前向计算约需 2 FLOP；反向约为前向的两倍。输入嵌入只查表，因此嵌入不共享的模型有 <span class="math-i">N_{\text{matmul}}=N-Vd</span>。长度 <span class="math-i">T</span> 的序列中，因果注意力平均每 token 的前向计算量为 <span class="math-i">2LdT</span>。考虑架构的训练估算为</p>
 <div class="math-d">C=(6N_{\text{matmul}}+6LTd)D.</div>
 <p>内存计入全部 <span class="math-i">N</span> 参数。Chinchilla 的已发表拟合使用其预算约定 <span class="math-i">C_6=6ND</span>，没有单列注意力项。绘制等 FLOP 曲线及计算投资回收时应保持同一约定；其他地方应将 <span class="math-i">6ND</span> 明确标为简化公式。这些是模型运算量估计，不含通信和大部分逐元素操作。有些论文按完整方形注意力计数：PaLM 的利用率计算采用 <span class="math-i">6N+12LTd</span>。利用率数据必须说明计数约定。</p>
@@ -4775,6 +4778,9 @@ L 3.708099 3.708099
 </div><figcaption><span class="fig-num">图 8.11</span> <p>fp32、fp16、bf16、E4M3FN 和 E5M2 的位数分配与正数可表示范围，包括次正规值。左侧箭头表示低于图示下界的范围。<span class="math-i">2\times10^{-8}</span> 梯度小于 fp16 最小次正规值；乘以 65,536 后移到 <span class="math-i">1.31\times10^{-3}</span>。</p>
 </figcaption></figure>
 <h3>运行时的混合精度</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_19_ZH.html#formats">AI 与大语言模型的数学基础，模块 19</a> 从比特位读出每种格式的范围和精度。</p>
+</div>
 <p>典型方案：bf16 输入做矩阵乘法，张量核心内采用 fp32 累加；保留 fp32 主权重和优化器状态；softmax、归一化及损失用 fp32 计算。保留主权重，是因为直接给 bf16 权重加上微小更新会被舍入掉。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">为什么主权重是 fp32</div>
 <p><span class="math-i">[2^{-6}, 2^{-5})</span> 中一个权重为 0.02，bf16 的 7 位尾数给出间距 <span class="math-i">2^{-6} \times 2^{-7} = 2^{-13} = 1.22 \times 10^{-4}</span>。训练后期学习率 <span class="math-i">3 \times 10^{-5}</span>，归一化 Adam 更新约为 1，实际更新为 <span class="math-i">3 \times 10^{-5}</span>，小于半个间距，因此 <span class="math-i">6.1 \times 10^{-5}</span>。每步更新都被舍入成零，权重始终不动。fp32 在 0.02 附近间距为 <span class="math-i">2^{-6} \times 2^{-23} = 1.9 \times 10^{-9}</span>，可以保留该更新。</p>

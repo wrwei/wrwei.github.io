@@ -654,6 +654,9 @@ Y_{0,0} &amp;= (1)(1) + (0)(2) + (-1)(0) \\
 \end{aligned}</div>
 <p>第一行代入平移后的图像；第二行把同一个和式读作输出在 <span class="math-i">(i - \tau_1, j - \tau_2)</span> 处的值。偏置在各处相同，直接通过。证明假设每个 <span class="math-i">X_{i+u-\tau_1,\, j+v-\tau_2}</span> 都存在，这在无限网格上和循环填充下成立，循环填充时图像像环面一样首尾相接。对零填充，平移在一侧边界推入的像素是零，而不是从另一侧推出的像素，所以等变性在远离边界处严格成立，在边界附近不成立；<a href="#lab1">实验 1</a> 测量了这两种情形。</p>
 <h3>作为矩阵的卷积</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_16_ZH.html#toeplitz">AI 与大语言模型的数学基础，模块 16</a> 把一个小卷积核写成矩阵，并把它的转置作为反向传播。</p>
+</div>
 <p>卷积对 <span class="math-i">X</span> 是线性的，所以它是一个矩阵乘积。在一维情形，长度为 5 的输入和卷积核 (1, 2, 3) 给出三个输出，把每个窗口的权重写成一行，得到</p>
 <div class="math-d">\mathbf{y} = \mathbf{M}\mathbf{x}, \qquad
 \mathbf{M} = \begin{bmatrix} 1&amp;2&amp;3&amp;0&amp;0 \\ 0&amp;1&amp;2&amp;3&amp;0 \\ 0&amp;0&amp;1&amp;2&amp;3 \end{bmatrix}.</div>

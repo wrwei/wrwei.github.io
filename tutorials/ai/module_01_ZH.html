@@ -23592,6 +23592,9 @@ RMSE 2.33，处在噪声下限 2.0。前向滚动：4.09。森林在相邻小时
 <p>两点提醒。第一，在测试集上做自助只度量测试抽样的噪声，不度量重新训练带来的变化。第二，它无法凭空造出证据：
 当差异只建立在寥寥几个模型意见不一的样本上时，每个重复都由这几个样本构成，百分位区间会过窄。此时应使用下面的精确检验。</p>
 <h3>McNemar 检验</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_18_ZH.html#paired">AI 与大语言模型的数学基础，模块 18</a> 计算精确检验和配对自助法。</p>
+</div>
 <p>在同样的 <span class="math-i">n</span> 个样本上给分类器 A 和 B 评分。两者都答对或都答错的样本，对谁更好什么也说明不了；只有<strong>不一致</strong>样本才有信息：
 只有 A 答对的有 <span class="math-i">n_{10}</span> 个，只有 B 答对的有 <span class="math-i">n_{01}</span> 个。如果两个模型一样好，每个不一致样本就是一枚均匀硬币，
 所以 <span class="math-i">n_{10} \sim \operatorname{Binomial}(n_{10} + n_{01}, \tfrac12)</span>，精确的双侧 p 值为

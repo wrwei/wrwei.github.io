@@ -747,6 +747,9 @@ circular padding, where the image wraps around like a torus. With zero padding, 
 shift pushes in at one border are zeros rather than those pushed out at the other, so equivariance
 holds exactly away from the borders and fails near them; <a href="#lab1">Lab 1</a> measures both cases.</p>
 <h3>The convolution as a matrix</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_16_EN.html#toeplitz">Maths for AI and LLMs, Module 16</a> writes a small kernel as a matrix and its transpose as the backward pass.</p>
+</div>
 <p>A convolution is linear in <span class="math-i">X</span>, so it is a matrix product. In one dimension, a length-5 input and
 the kernel (1, 2, 3) give three outputs, and writing each window’s weights as a row gives</p>
 <div class="math-d">\mathbf{y} = \mathbf{M}\mathbf{x}, \qquad

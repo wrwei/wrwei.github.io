@@ -196,6 +196,9 @@ and host overhead can still make their measured decode speeds different.</p>
 <span class="section-anchor" id="s2"></span>
 <div class="section-header" data-sec="s2"><span class="section-num">2</span><h2>The roofline model: compute-bound and bandwidth-bound</h2></div>
 <div class="sec-meta">≈ 20 min read</div>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_20_EN.html#roofline">Maths for AI and LLMs, Module 20</a> has an interactive roofline with the devices of Section 4.</p>
+</div>
 <p>Arithmetic intensity measures how much computation an operation gets from each
 byte transferred between off-chip memory and compute units. Define it as
 <span class="math-i">I=F/M</span>, FLOPs divided by moved bytes. If the device can perform
@@ -1244,6 +1247,9 @@ still costs work at every step, so caching does not make total generation
 independent of context length. It removes recomputation of old states, not the
 need for new queries to read them.</p>
 <h3>Derive capacity from a configuration</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_20_EN.html#roofline">Maths for AI and LLMs, Module 20</a> counts KV-cache bytes for two models.</p>
+</div>
 <p>At each token and layer there is one key and one value vector for each KV head.
 Each vector has <span class="math-i">d_{\mathrm{head}}</span> elements. With <span class="math-i">b</span> bytes per element,</p>
 <div class="math-d">k=2L n_{\mathrm{kv}}d_{\mathrm{head}}b,\qquad

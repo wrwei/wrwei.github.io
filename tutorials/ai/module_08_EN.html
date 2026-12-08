@@ -196,6 +196,9 @@ tokens plus 0.2B general replay, accepted only after the baseline and gate in
 Section 14. Module 09 post-trains the kept checkpoint, or the instruct release
 if adaptation fails; Module 10 serves the result.</p>
 <h3>Use one FLOP convention</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_20_EN.html#flops">Maths for AI and LLMs, Module 20</a> counts matrix-product FLOPs and the <span class="math-i">6ND</span> estimate.</p>
+</div>
 <p><a href="module_06_EN.html#s11">Module 06</a> derives the count. A matrix weight costs
 approximately two forward FLOPs per token; backward costs twice forward. The
 input embedding is a lookup, so the untied model has
@@ -5254,6 +5257,9 @@ below the displayed lower limit. A <span class="math-i">2\times10^{-8}</span> gr
 smallest subnormal; scaling by 65,536 moves it to <span class="math-i">1.31\times10^{-3}</span>.</p>
 </figcaption></figure>
 <h3>Mixed precision as it is run</h3>
+<div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
+<p><a href="../ai-maths/module_19_EN.html#formats">Maths for AI and LLMs, Module 19</a> reads each format’s range and precision from its bits.</p>
+</div>
 <p>The recipe: matrix-multiply inputs in bf16 with fp32 accumulation inside the tensor cores; fp32
 master weights and optimiser states; softmax, norms and the loss computed in fp32. The master
 weights exist because a small update added to a bf16 weight rounds away.</p>

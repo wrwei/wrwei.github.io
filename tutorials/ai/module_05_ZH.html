@@ -822,6 +822,9 @@
 <div class="math-d">p_\theta(\mathbf{x}) = \int p_\theta(\mathbf{x} \mid \mathbf{z})\, p(\mathbf{z})\, d\mathbf{z}.</div>
 <p>极大似然（<a href="module_01_ZH.html#s5">模块 01 第 5 节</a>）需要每个训练点的 <span class="math-i">\log p_\theta(\mathbf{x}_i)</span>，而这个积分里面有一个神经网络，还要覆盖 <span class="math-i">d_z</span> 个维度。对从先验抽取的编码求 <span class="math-i">p_\theta(\mathbf{x} \mid \mathbf{z})</span> 的平均是无偏的，却毫无希望：几乎每个编码解码出来的都是与 <span class="math-i">\mathbf{x}</span> 无关的东西。要紧的编码是后验 <span class="math-i">p_\theta(\mathbf{z} \mid \mathbf{x}) = p_\theta(\mathbf{x} \mid \mathbf{z})p(\mathbf{z}) / p_\theta(\mathbf{x})</span> 中的编码，而后验需要 <span class="math-i">p_\theta(\mathbf{x})</span>，正是我们无法计算的那个量。</p>
 <h3>证据下界的两种推导</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_09_ZH.html#elbo">AI 与大语言模型的数学基础，模块 9</a> 在一个两状态模型上推导这个下界，并精确计算差距。</p>
+</div>
 <p>引入一个近似后验 <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span>，它可以是任何我们能采样、能求值的密度，并把它用作重要性分布。在积分内乘上再除以它，然后应用詹森不等式（<a href="#s1">第 1 节</a>）：</p>
 <div class="math-d">\begin{aligned}
 \log p_\theta(\mathbf{x})
@@ -3635,6 +3638,9 @@ L 108 36
 <p>合计：0.9431 奈特。第一维主要为它较窄的宽度付费（<span class="math-i">-\log\sigma_1^2 = 1.386</span>），而不是为它的均值；第二维只为它的均值付费。对一个编码确信，与移动它的代价一样高。</p>
 </div>
 <h3>让梯度穿过采样</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_09_ZH.html#reparameterisation">AI 与大语言模型的数学基础，模块 9</a> 把重参数化梯度与精确答案核对。</p>
+</div>
 <p>重构项是 <span class="math-i">q_\phi</span> 下的期望，而 <span class="math-i">q_\phi</span> 依赖于编码器的参数：这正是<a href="#s1">第 1 节</a>留下的问题。它有两种解法。</p>
 <p><strong>分数函数</strong>（score-function）估计量，即 REINFORCE，利用 <span class="math-i">\nabla_\phi q_\phi = q_\phi \nabla_\phi \log q_\phi</span>：</p>
 <div class="math-d">\nabla_\phi \E_{q_\phi}[f(\mathbf{z})] = \int f(\mathbf{z})\, q_\phi(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\, d\mathbf{z}
@@ -6287,6 +6293,9 @@ z
 \tag{5.5}</div>
 <p>均值把点的来处和它现在的位置混合在一起；缺失的 <span class="math-i">\mathbf{x}_0</span> 必须由模型提供。</p>
 <h3>从证据下界到预测噪声</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_10_ZH.html#reverse">AI 与大语言模型的数学基础，模块 10</a> 用数值计算闭式解和单步后验。</p>
+</div>
 <p>把 <span class="math-i">\mathbf{x}_1, \dots, \mathbf{x}_T</span> 当作潜变量，把反向模型 <span class="math-i">p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}\big(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\ \sigma_t^2 \mathbf{I}\big)</span>（<span class="math-i">\sigma_t^2</span> 固定）当作解码器。以 <span class="math-i">q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)</span> 为编码器，<a href="#s3">第 3 节</a>的证据下界可以重新整理为每步一个 KL 项（这需要一页记账式的推导，对每个前向步应用贝叶斯公式，见 Ho 等人的扩展推导）：</p>
 <div class="math-d">-\log p_\theta(\mathbf{x}_0) \le \E_q\Big[\underbrace{D_{\KL}\big(q(\mathbf{x}_T \mid \mathbf{x}_0)\,\|\,p(\mathbf{x}_T)\big)}_{L_T} +
 \sum_{t=2}^{T}\underbrace{D_{\KL}\big(q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)\,\|\,p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)\big)}_{L_{t-1}}
@@ -6347,6 +6356,9 @@ z
     return ((eps - eps_model(xt, t)) ** 2).mean()
 </code></pre>
 <h3>同一个损失，从分数估计的角度看</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_10_ZH.html#score">AI 与大语言模型的数学基础，模块 10</a> 计算高斯分布的分数，并把它与噪声联系起来。</p>
+</div>
 <p>通往 (5.6) 的第二条路径能说明网络学到了什么。对数密度关于其自变量的梯度 <span class="math-i">\nabla_{\mathbf{x}} \log p(\mathbf{x})</span> 称为<strong>分数函数</strong>（score function）：一个指向密度更高处的向量场。对一步加噪，</p>
 <div class="math-d">\nabla_{\mathbf{x}_t} \log q(\mathbf{x}_t \mid \mathbf{x}_0) = -\frac{\mathbf{x}_t - \sqrt{\bar\alpha_t}\,\mathbf{x}_0}{1-\bar\alpha_t} = -\frac{\boldsymbol{\epsilon}}{\sqrt{1-\bar\alpha_t}}.</div>
 <p>在加噪样本上把网络回归到这个条件分数，在最优处恢复的是加噪边缘分布 <span class="math-i">p_t(\mathbf{x}_t)</span> 的分数；这就是<strong>去噪分数匹配</strong>（denoising score matching，Vincent，2011），Song 和 Ermon（2019）把它变成了生成器。预测 <span class="math-i">\boldsymbol{\epsilon}</span> 是同一个回归，只差一个固定的比例，所以训练好的噪声预测器就是一个分数估计器：<span class="math-i">\mathbf{s}_\theta(\mathbf{x}_t, t) = -\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)/\sqrt{1-\bar\alpha_t}</span>。</p>
@@ -7559,6 +7571,9 @@ L 532.1 273.5
 <h3>为什么要归一化</h3>
 <p>如果直接求和，度为 50 的节点收到的消息是叶节点的五十倍，于是节点特征的尺度取决于它连接得有多紧密，而不是它是什么。堆叠多层会让情况更糟：<span class="math-i">L</span> 个未归一化的层把特征乘以 <span class="math-i">\mathbf{A}^L</span>，而 <span class="math-i">\mathbf{A}</span> 的最大特征值至少等于平均度。在消息传递探索器（<a href="#s8">第 8 节</a>）的 12 节点冷却系统故障树上，从独热特征出发，带自环的未归一化传播在 8 步之后，特征中的最大值达到 <span class="math-i">1.22 \times 10^4</span>。这么大的特征会使激活函数饱和，破坏优化。</p>
 <h3>从消息传递到 GCN</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_17_ZH.html#graphs">AI 与大语言模型的数学基础，模块 17</a> 构造一个小图的归一化邻接矩阵，并展示过平滑。</p>
+</div>
 <p><strong>图卷积网络</strong>（graph convolutional network，GCN；Kipf 和 Welling，2017）做了三个选择。只用一个权重矩阵，<span class="math-i">\mathbf{W}_{\text{self}} = \mathbf{W}_{\text{nbr}} = \mathbf{W}</span>，于是节点自身的状态只是又一条消息；加入自环，<span class="math-i">\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}</span>，相应的度 <span class="math-i">\tilde d_i = d_i + 1</span> 放在 <span class="math-i">\tilde{\mathbf{D}}</span> 中；并做对称归一化。以节点特征为行，这一层为</p>
 <div class="math-d">\mathbf{H}^{(l+1)} = \phi\big(\hat{\mathbf{A}}\,\mathbf{H}^{(l)}\,\mathbf{W}^{(l)}\big), \qquad
 \hat{\mathbf{A}} = \tilde{\mathbf{D}}^{-1/2}\,\tilde{\mathbf{A}}\,\tilde{\mathbf{D}}^{-1/2}, \qquad
@@ -8060,6 +8075,9 @@ loss_res = residual.pow(2).mean()        # then add the condition terms and back
 <p>对一个有 10,000 个查询点的场，分支网络运行一次（输入函数不变），主干网络运行 10,000 次（形状为 <code>(10000, 1)</code> 的一个 batch 给出 <code>(10000, 64)</code>），输出是一次矩阵-向量乘积，<code>(10000, 64) @ (64,)</code>。</p>
 </div>
 <h3>傅里叶神经算子</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_16_ZH.html#fourier">AI 与大语言模型的数学基础，模块 16</a> 在四个点上验证卷积定理。</p>
+</div>
 <p><strong>傅里叶神经算子</strong>（Fourier neural operator，FNO；Li 等人，2021）在网格上工作。它把输入逐点提升为宽度为 <span class="math-i">d_v</span> 的场，<span class="math-i">\mathbf{v}_0 = P(a)</span>，再应用 <span class="math-i">L</span> 个傅里叶层，最后投影回去，<span class="math-i">u = Q(\mathbf{v}_L)</span>。每一层为</p>
 <div class="math-d">\mathbf{v}_{l+1} = \sigma\Big(\mathbf{W}\mathbf{v}_l + \mathcal{F}^{-1}\big(R_l \cdot \mathcal{F}(\mathbf{v}_l)\big)\Big),</div>
 <p>其中 <span class="math-i">\mathcal{F}</span> 是沿空间方向的离散傅里叶变换，<span class="math-i">R_l</span> 把最低的 <span class="math-i">k_{\max}</span> 个模态各乘以一个学出来的 <span class="math-i">d_v \times d_v</span> 复数矩阵，其余模态置零，<span class="math-i">\mathbf{W}</span> 是一个逐点线性映射。谱乘积是一个卷积，其卷积核与整个区域一样宽，所以一层就把每个点与其他每个点耦合起来。</p>
@@ -8188,6 +8206,9 @@ class FourierLayer1d(nn.Module):
 <div class="sec-meta">≈ 14 分钟阅读</div>
 <p>标签很贵，结构却是免费的。一座工厂记录了几个月的振动数据，却只有少数几个标注过的故障。<strong>自监督学习</strong>（self-supervised learning）在一个由无标签数据自身定义的<strong>前置任务</strong>（pretext task）上训练编码器，再用<strong>线性探测</strong>（linear probe）评判所得的表示：在冻结的特征上用少量标签拟合一个逻辑回归。<strong>对比学习</strong>（contrastive learning）就是这样一种前置任务：在若干候选中分辨出哪一个是同一输入的另一个视图。</p>
 <h3>InfoNCE 是一个分类损失</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_11_ZH.html#infonce">AI 与大语言模型的数学基础，模块 11</a> 对小批量计算这个损失及其互信息下界。</p>
+</div>
 <p>取一个锚点嵌入 <span class="math-i">\mathbf{z}_i</span>、一个正样本 <span class="math-i">\mathbf{z}_i^+</span>（同一输入的另一个视图）和 <span class="math-i">N - 1</span> 个负样本（其他输入的视图），共 <span class="math-i">N</span> 个候选。用 <span class="math-i">\mathrm{sim}(\mathbf{z}_i, \mathbf{z}_j)/\tau</span> 给每个候选打分，其中 <span class="math-i">\mathrm{sim}</span> 是经过 L2 归一化的嵌入之间的余弦相似度，<span class="math-i">\tau</span> 是温度。对这些得分做 softmax，就得到一个必须挑出正样本的分类器，它的交叉熵就是 <strong>InfoNCE</strong> 损失：</p>
 <div class="math-d">\mathcal{L}_{\text{InfoNCE}} = -\log\frac{\exp\big(\mathrm{sim}(\mathbf{z}_i,\mathbf{z}_i^+)/\tau\big)}{\sum_{j=1}^{N}\exp\big(\mathrm{sim}(\mathbf{z}_i,\mathbf{z}_j)/\tau\big)},</div>
 <p>其中正样本也在求和的 <span class="math-i">N</span> 项之中。余弦得分位于 <span class="math-i">[-1, 1]</span> 内，所以正是小的 <span class="math-i">\tau</span> 让 softmax 能够变得自信。</p>

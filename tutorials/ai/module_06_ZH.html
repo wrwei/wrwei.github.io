@@ -270,6 +270,9 @@ print(np.round(w, 3), np.round(w @ V, 3))            # soft: a weighted average
 = p_j g_j - p_j\sum_i p_i g_i = p_j\,(g_j - \bar g), \qquad \bar g = \sum_k p_k g_k .</div>
 <p><span class="math-i">g_j</span> 表示将权重移向值 <span class="math-i">j</span> 时损失的变化率，<span class="math-i">\bar g</span> 是当前混合下的平均变化率。若某键的值比当前加权平均更有利于降低损失（<span class="math-i">g_j &lt; \bar g</span>），梯度下降就提高该键的分数；反之则降低分数。变化量与 <span class="math-i">p_j</span> 成比例，所以权重已经很小的键几乎不会移动。分数通过 <span class="math-i">S_{ij} = \mathbf{q}_i\cdot\mathbf{k}_j/\sqrt{d_k}</span> 将梯度传给查询和键；<a href="#s3">第 3 节</a> 用具体数字演示这一过程。</p>
 <h3>为什么分数会被缩放</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_15_ZH.html#scale">AI 与大语言模型的数学基础，模块 15</a> 展示饱和如何使 softmax 的梯度变小。</p>
+</div>
 <p>假设 <span class="math-i">\mathbf{q}</span> 和 <span class="math-i">\mathbf{k}</span> 的条目是独立的，均值为 0，方差为 1。得分 <span class="math-i">\mathbf{q}\cdot\mathbf{k} = \sum_{i=1}^{d_k} q_i k_i</span> 是 <span class="math-i">d_k</span> 项的总和。因为 <span class="math-i">q_i</span> 和 <span class="math-i">k_i</span> 是独立的，所以它的均值是</p>
 <div class="math-d">\E[\mathbf{q}\cdot\mathbf{k}] = \sum_i \E[q_i k_i] = \sum_i \E[q_i]\,\E[k_i] = 0.</div>
 <p>项 <span class="math-i">q_ik_i</span> 彼此独立，因此它们的方差相加，并且每一项的均值为 0，因此其方差是其二阶矩，通过独立性进行因式分解：</p>
@@ -106967,6 +106970,9 @@ z
 <h3>学习绝对位置</h3>
 <p>GPT-2 和 BERT 则为每个位置学习一个向量，构成一直覆盖到训练长度的表。GPT-2 最小模型的位置表有 <span class="math-i">1{,}024 \times 768 = 786{,}432</span> 个参数；BERT 有 512 行。训练长度之外没有对应条目：GPT-2 的第 1,025 个位置没有行；即使表更长，超出训练序列的行也未受训练。可学习绝对位置无法外推（<a href="#e7">练习 7</a>）。</p>
 <h3>旋转位置编码</h3>
+<div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
+<p><a href="../ai-maths/module_15_ZH.html#rope">AI 与大语言模型的数学基础，模块 15</a> 证明偏移性质，并提供旋转坐标对的交互视图。</p>
+</div>
 <p>当前模型常用<strong>旋转位置编码（rotary position embedding，RoPE）</strong>（Su 等，2021）。它不向输入添加向量，而是在每个注意力层投影之后，将查询和键的 <span class="math-i">(q_{2i}, q_{2i+1})</span> 个维度两两配对，并按与位置成比例的角度旋转各对：</p>
 <div class="math-d">\begin{pmatrix} q'_{2i}\\ q'_{2i+1}\end{pmatrix} =
 \begin{pmatrix}\cos t\theta_i &amp; -\sin t\theta_i\\ \sin t\theta_i &amp; \cos t\theta_i\end{pmatrix}
