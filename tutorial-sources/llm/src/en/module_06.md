@@ -14,7 +14,7 @@ goals:
 
 Pretraining needs a task whose answers come free with the text. Predicting the next token is one; Modules 4 and 5 used it. This is **causal language modelling**, and it suits a decoder whose attention looks only backwards. It is not the only choice, and for a few years it was not the favourite.
 
-BERT (Devlin and others, 2019) used **masked language modelling** with an encoder, whose attention looks both ways. It selects 15% of the tokens at random. Of those, 80% are replaced by a special [MASK] token, 10% by a random token, and 10% are left as they are, and the model must predict the original token at every selected position. Leaving some selected tokens unchanged, or replaced by random ones, matters because [MASK] never appears when the model is later fine-tuned. The model cannot tell which positions were selected, so it must keep a good representation of every token. BERT also predicted whether two sentences followed each other. RoBERTa (Liu and others, 2019) dropped that task, drew fresh masks every time a sequence was seen, and trained on ten times as much text, with clearly better results.
+BERT (Devlin and others, 2019) used **masked language modelling** with an encoder, whose attention looks both ways. It selects 15% of the tokens at random. Of those, 80% are replaced by a special [MASK] token, 10% by a random token, and 10% are left as they are, and the model must predict the original token at every selected position. Leaving some selected tokens unchanged, or replaced by random ones, matters because [MASK] never appears when the model is later fine-tuned. Since any token it sees, not only a [MASK], may be one it will be asked to predict, it must keep a good representation of every token. BERT also predicted whether two sentences followed each other. RoBERTa (Liu and others, 2019) dropped that task, drew fresh masks every time a sequence was seen, and trained for longer, in bigger batches, on ten times as much text, with clearly better results.
 
 Seeing both sides makes each prediction easier and the representations richer, which is why encoders did so well on understanding tasks. The price is that only the selected 15% of positions give a loss. A causal model learns from every position.
 
@@ -25,15 +25,15 @@ same(Rational(15, 100)*1000, 150)
 same(Rational(8, 10)*150, 120)
 same(Rational(1, 10)*150, 15)
 same(Rational(120, 1000), Rational(12, 100))
-same(Rational(15, 1000), Rational(15, 1000))
+same(Rational(1, 10)*Rational(15, 100), Rational(15, 1000))
 ```
 :::
 
 ## Spans and prefixes {#spans}
 
-T5 (Raffel and others, 2020) compared many objectives in one encoder–decoder model and settled on **span corruption**. It drops about 15% of the tokens in contiguous spans of mean length 3 and replaces each span with a **sentinel**, a special token such as <0> or <1>. The encoder reads the corrupted text, and the decoder writes out the missing spans, each after its sentinel, ending with one more sentinel. The targets are short, so training is cheap, and the decoder learns to generate text, not just to fill single slots.
+T5 (Raffel and others, 2020) compared many objectives in one encoder–decoder model and settled on **span corruption**. It drops about 15% of the tokens in contiguous spans of mean length 3 and replaces each span with a **sentinel**, a special token such as <0> or <1>. The encoder reads the corrupted text, and the decoder writes out the missing spans, each after its sentinel, ending with one more sentinel. The targets are short, so training is cheaper, and the decoder learns to generate text, not just to fill single slots.
 
-A **prefix LM** is halfway to a decoder: attention looks both ways over a prefix and only backwards after it, and the loss covers the part after the prefix. UL2 (Tay and others, 2022) trained one model on a mixture of such tasks, called denoisers. These were ordinary span corruption, prefix language modelling, and extreme corruption with long spans or high rates, with a token at the start telling the model which task it faces.
+A **prefix LM** is halfway between an encoder and a decoder: attention looks both ways over a prefix and only backwards after it, and the loss covers the part after the prefix. UL2 (Tay and others, 2022) trained one model on a mixture of such tasks, called denoisers. These were ordinary span corruption, prefix language modelling, and extreme corruption with long spans or high rates, with a token at the start telling the model which task it faces.
 
 ::: example Corrupting two spans
 Corrupt "small cat" and "a bird" in "the small cat near some dogs sees a bird .". The input becomes "the <0> near some dogs sees <1> .", 8 tokens instead of 10, and the target is "<0> small cat <1> a bird <2>", 7 tokens. The loss covers the 7 target tokens.
@@ -51,7 +51,7 @@ same((len(sentence_), len(inp), len(tgt)), (10, 8, 7))
 
 ELECTRA (Clark and others, 2020) turned masking around. A small masked language model, the generator, fills the masked positions with plausible tokens. A larger model, the discriminator, then reads the result and labels every token as original or replaced. The discriminator is the model that is kept. **Replaced-token detection** gives a loss at every position, as causal modelling does, though each is a yes-or-no question rather than a choice among the whole vocabulary. Its authors reported that ELECTRA-Small, trained on one GPU for four days, outperformed the original GPT, which had used about 30 times more compute, on the GLUE understanding benchmark.
 
-So why did decoders trained by causal language modelling win? They learn from every position, with the richest kind of answer. The same objective that trains them also lets them generate, so one model can do any task written as text, and from GPT-3 on, many tasks needed only a prompt (Module 2). The objective is simple, with no masking scheme to tune, and it scales. Encoders trained by masking remain useful where text must be turned into vectors or labels cheaply, as in search and classification.
+So why did decoders trained by causal language modelling win? They learn from every position, with the richest kind of answer. The same objective that trains them also lets them generate, so one model can do any task written as text, and from GPT-3 on, many tasks needed only a prompt (Module 2). The objective is simple, with no masking scheme to tune, and it scales. Encoders trained by masking remain useful where text must be turned into vectors or labels cheaply, as in search and classification. The victory is not uniform, though: in controlled comparisons an encoder–decoder trained by denoising did best on tasks fine-tuned after pretraining (Raffel and others, 2020), and a causal decoder did best when prompted straight after pretraining (Wang and others, 2022). Generality and simplicity decided it.
 
 ::: compute Five objectives, one text
 Build the training pair of each objective for one sentence of the synthetic language. Then, over chunks of 64 tokens, count how many positions carry a loss and how long each input is, per token of text.
@@ -127,9 +127,9 @@ def span_corruption(tokens, rng, rate=0.15, mean_span=3):
 
 
 def prefix_lm(tokens, rng):
-    """Read a prefix with attention both ways; predict the rest from left to right."""
+    """Attention both ways over <s> and the prefix, only backwards after it; predict the rest from left to right."""
     cut = rng.randrange(1, len(tokens))
-    return tokens, ["·"] * cut + tokens[cut:]
+    return ["<s>"] + tokens[:-1], ["·"] * cut + tokens[cut:]
 
 
 def replaced_token(tokens, rng, rate=0.15):
@@ -172,7 +172,7 @@ span corruption
   input : the cats near a fox see some small <0>
   target: <0> cats . <1>
 prefix LM
-  input : the cats near a fox see some small cats .
+  input : <s> the cats near a fox see some small cats
   target: · · · · fox see some small cats .
 replaced token
   input : the near near a fox see some small cats .
@@ -225,9 +225,9 @@ same((len(inp6), len(tgt6)), (6, 7))
 :::: exercise Why BERT cannot simply write {#ex-6-3} ★★★
 Explain why a masked language model such as BERT cannot generate text from left to right without changes, while a causal language model can.
 ::: solution
-A causal model is trained to give $p(x_t\mid x_{<t})$ at every position, and these conditionals multiply into the probability of a whole sequence by the chain rule. To generate, sample $x_1$, then $x_2$ given $x_1$, and so on: each step is exactly what the model was trained to do. A masked model is trained to predict a masked token from context on both sides, with only about 15% of the positions masked. At generation time there is no right-hand context, and its representations, built with attention in both directions, depend on tokens that do not exist yet. Its predictions for several masked positions are also made separately, so they need not fit together into a joint distribution. To generate with it you must change something: retrain with a causal mask, or fill masks one at a time over many rounds, which is slower and lacks the chain rule's guarantee.
+A causal model is trained to give $p(x_t\mid x_{<t})$ at every position, and these conditionals multiply into the probability of a whole sequence by the chain rule. To generate, sample $x_1$, then $x_2$ given $x_1$, and so on: each step is exactly what the model was trained to do. A masked model is trained to predict a masked token from context on both sides, with only about 15% of the positions masked. At generation time there is no right-hand context, and its representations, built with attention in both directions, depend on tokens that do not exist yet. Its predictions for several masked positions are also made separately, so they need not fit together into a joint distribution. In the synthetic language, "the [MASK] [MASK] a bird ." can only be filled by a noun and a verb of the same number; drawn separately, each number equally likely at each position, they disagree half the time. To generate with it you must change something: retrain with a causal mask, or fill masks one at a time over many rounds, which is slower and lacks the chain rule's guarantee.
 ```check
-same(1, 1)
+same(Rational(1, 2)*Rational(1, 2) + Rational(1, 2)*Rational(1, 2), Rational(1, 2))
 ```
 :::
 ::::

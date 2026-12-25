@@ -2,7 +2,7 @@
 title: Training a tiny language model
 part: 2
 minutes: 90
-needs: Module 4; gradients and Adam (Maths for AI and LLMs, Modules 5 and 6)
+needs: Module 4; the gradient of softmax cross-entropy (AI Module 2); gradients and Adam (Maths for AI and LLMs, Modules 5 and 6)
 lead: Train a small model on the synthetic language and watch its loss approach the floor.
 goals:
   - Write the training loop, with batches of sequences, shifted targets and AdamW
@@ -14,7 +14,7 @@ goals:
 
 The training data of a language model is plain text. Cut the stream of tokens into sequences of a fixed length $T$, the **context**. For each sequence the inputs are tokens 1 to $T$ and the **targets** are tokens 2 to $T+1$: the same text shifted by one. One forward pass gives logits at all $T$ positions (Module 4), and the loss is the cross-entropy averaged over the positions and over the $B$ sequences of a batch. Every position is a training example, so a batch gives $B\times T$ predictions.
 
-The gradient of the loss with respect to the logits at one position is simple: the predicted probabilities minus 1 at the target token, divided by the number of predictions in the batch (Maths for AI and LLMs, Module 5). Backpropagation carries it back through the output layer, the MLP, attention and the embeddings. The compute block below writes every step of it by hand, and checks the result against finite differences.
+The gradient of the loss with respect to the logits at one position is simple: the predicted probabilities minus 1 at the target token, divided by the number of predictions in the batch ([AI Module 2](../ai/module_02_EN.html#s3) derives it). Backpropagation carries it back through the output layer, the MLP, attention and the embeddings. The compute block below writes every step of it by hand, and checks the result against finite differences.
 
 ::: example Five targets
 The text "the cat sees a dog ." gives, with $T=5$, the inputs "the cat sees a dog" and the targets "cat sees a dog .". If the model gives the five targets probabilities 0.1, 0.3, 0.5, 0.5 and 0.9, their losses are 3.32, 1.74, 1, 1 and 0.15 bits, and the loss of the sequence is their average, 1.44 bits per token.
@@ -30,17 +30,19 @@ rounds(sum(losses_)/5, "1.44")
 
 ## AdamW {#adamw}
 
-Language models are trained with **AdamW**. For each parameter $\theta$ with gradient $g$, it keeps moving averages of the gradient and of its square, corrects them for starting at zero, and takes a step scaled by their ratio, with weight decay applied separately (Maths for AI and LLMs, Module 6):
+Most language models are trained with **AdamW**. For each parameter $\theta$ with gradient $g$, it keeps moving averages of the gradient and of its square, corrects them for starting at zero, and takes a step scaled by their ratio, with weight decay applied separately (Maths for AI and LLMs, Module 6):
 $$
 \begin{aligned}
-m&\leftarrow\beta_1m+(1-\beta_1)g,\qquad v\leftarrow\beta_2v+(1-\beta_2)g^2,\qquad \hat m=\frac{m}{1-\beta_1^t},\quad\hat v=\frac{v}{1-\beta_2^t},\\
+m&\leftarrow\beta_1m+(1-\beta_1)g,\\
+v&\leftarrow\beta_2v+(1-\beta_2)g^2,\\
+\hat m&=\frac{m}{1-\beta_1^t},\qquad\hat v=\frac{v}{1-\beta_2^t},\\
 \theta&\leftarrow\theta-\eta\Big(\frac{\hat m}{\sqrt{\hat v}+\epsilon}+\lambda\theta\Big),
 \end{aligned}
 $$
 at step $t$, with learning rate $\eta$ and decay $\lambda$. Pretraining runs commonly use $\beta_1=0.9$, $\beta_2=0.95$ and $\lambda=0.1$, with the decay on the weight matrices only (AI Module 8). Because the step divides by the gradient's typical size, every parameter moves at a similar rate, however large or small its gradients are.
 
 ::: example One AdamW step
-A weight $\theta=1$ has gradient 0.5 at the first step, with $\eta=0.01$, $\beta_1=0.9$, $\beta_2=0.95$ and $\lambda=0.1$. Then $m=0.05$ and $v=0.0125$, so $\hat m=0.05/0.1=0.5$ and $\hat v=0.0125/0.05=0.25$, and $\hat m/\sqrt{\hat v}=1$. The weight becomes $1-0.01\times(1+0.1\times1)=0.989$. At the first step the ratio is $\pm1$ whatever the gradient's size, so the step is the learning rate.
+A weight $\theta=1$ has gradient 0.5 at the first step, with $\eta=0.01$, $\beta_1=0.9$, $\beta_2=0.95$ and $\lambda=0.1$. Then $m=0.05$ and $v=0.0125$, so $\hat m=0.05/0.1=0.5$ and $\hat v=0.0125/0.05=0.25$, and $\hat m/\sqrt{\hat v}=1$. The weight becomes $1-0.01\times(1+0.1\times1)=0.989$. At the first step the ratio is $\pm1$ whatever the gradient's size, so the gradient's part of the step is the learning rate, 0.01, and decay adds 0.001.
 ```check
 eta_, b1_, b2_, lam_ = Rational(1, 100), Rational(9, 10), Rational(95, 100), Rational(1, 10)
 g1 = Rational(1, 2)
@@ -75,6 +77,10 @@ rounds(two[2], "0.186")
 rounds(two[2]/one[2], "2.07")
 ```
 :::
+
+## Training against the floor {#training}
+
+The model is Module 4's decoder trimmed so that its gradients fit on a page: no normalisation, an MLP twice as wide as the stream rather than four times, and an output layer with its own matrix and bias.
 
 ::: compute Training against the floor
 Train two small decoders on the synthetic language: one block, and two blocks. Each block has one attention head and an MLP, with width 32 and a context of 16 tokens. Check the hand-written gradients first. Score held-out positions that have at least 8 tokens of context, and ask whether each model gets the verb's number right when a "near" phrase stands between the verb and its subject. Then sample from the larger model at two temperatures.
@@ -241,15 +247,15 @@ def agreement(p):
 def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
     p, rs = init(layers), np.random.default_rng(1)
     m = {name: np.zeros_like(w) for name, w in p.items()}
-    s2 = {name: np.zeros_like(w) for name, w in p.items()}
+    v = {name: np.zeros_like(w) for name, w in p.items()}
     curve = [held_out_bits(p)]
     for step in range(1, steps + 1):
         _, g = loss_and_grads(p, *batch(train_ids, 32, rs))
         for name in p:                                # AdamW, with decay on the matrices only
             m[name] = beta1 * m[name] + (1 - beta1) * g[name]
-            s2[name] = beta2 * s2[name] + (1 - beta2) * g[name] ** 2
-            step_size = (m[name] / (1 - beta1 ** step)) / (np.sqrt(s2[name] / (1 - beta2 ** step)) + 1e-8)
-            p[name] -= lr * (step_size + (decay * p[name] if p[name].ndim == 2 else 0))
+            v[name] = beta2 * v[name] + (1 - beta2) * g[name] ** 2
+            direction = (m[name] / (1 - beta1 ** step)) / (np.sqrt(v[name] / (1 - beta2 ** step)) + 1e-8)
+            p[name] -= lr * (direction + (decay * p[name] if p[name].ndim == 2 else 0))
         if step in (100, 300, steps):
             curve.append(held_out_bits(p))
     return p, curve
@@ -260,12 +266,12 @@ for layers, label in ((1, "one block "), (2, "two blocks")):
     p, curve = train_model(layers)
     near_free, near = agreement(p)
     print(f"{label}: " + "  ".join(f"{c:.3f}" for c in curve)
-          + f"; verb number right {near_free:.3f} after the subject, {near:.3f} after a near phrase")
+          + f"; share on the right verb number {near_free:.3f} after the subject, {near:.3f} after a near phrase")
 
 rs = np.random.default_rng(2)
 
 
-def sample(temperature, length=24):
+def sample(p, temperature, length=24):
     out = [index["."]]
     for _ in range(length):
         logp, _ = forward(p, np.array([out[-T:]]))
@@ -276,25 +282,26 @@ def sample(temperature, length=24):
 
 
 for temperature in (1.0, 3.0):
-    print(f"two blocks, temperature {temperature}: {sample(temperature)}")
+    print(f"two blocks, temperature {temperature}: {sample(p, temperature)}")
 ```
 ```output
 gradients agree with finite differences: True
 held-out bits per token after 0, 100, 300 and 1000 steps (floor 2.4648):
-one block : 5.041  2.854  2.573  2.512; verb number right 0.994 after the subject, 0.500 after a near phrase
-two blocks: 5.070  2.807  2.520  2.479; verb number right 0.996 after the subject, 0.996 after a near phrase
+one block : 5.041  2.854  2.573  2.512; share on the right verb number 0.994 after the subject, 0.500 after a near phrase
+two blocks: 5.070  2.807  2.520  2.479; share on the right verb number 0.996 after the subject, 0.996 after a near phrase
 two blocks, temperature 1.0: a cat near a hen likes a bee . the frogs chase some mice . the small mice like a cat . the quiet
 two blocks, temperature 3.0: dog sees mouse like a big bird . some red hens fox like some red fox . some quiet foxes near dogs like bee
 ```
 :::
 
-Both models start at about 5 bits, the cost of guessing among 33 words ($\log_233\approx5.04$), and fall fast. After 100 steps they match a bigram model, and after 300 they beat every n-gram model of Module 1. After 1,000 steps the one-block model is 0.047 bits above the floor and the two-block model 0.014. The agreement test shows where the difference lies. Right after the subject, both models put more than 99% of the verb probability on the right number. After a near phrase, the one-block model is at chance, 0.500, while the two-block model stays at 0.996.
+Both models start at about 5 bits, the cost of guessing among 33 words ($\log_233\approx5.04$), and fall fast. After 100 steps the one-block model matches a bigram model and the two-block model is already better, and after 300 both beat every n-gram model of Module 1. After 1,000 steps the one-block model is 0.047 bits above the floor and the two-block model 0.014. These are estimates: each loss averages 7,848 held-out positions, so another held-out sample or random seed would move it by around a hundredth of a bit, while the difference between the two models would remain. The agreement test shows where the difference lies. Right after the subject, both models put more than 99% of the verb probability on the right number. After a near phrase, the one-block model is at chance, 0.500, while the two-block model stays at 0.996.
 
-To agree across a near phrase, the model must find the noun just before "near". A single attention layer cannot: a position's query can look for a kind of token, but not for the token next to some other token. Two layers can compose. The first can copy the subject's number onto the word "near", and the second, at the verb, can read it from there. This is one reason models are deep. At temperature 1 the two-block model writes grammatical sentences, agreement across a near phrase included. At temperature 3 the flattened distribution lets in errors: missing determiners, nouns where verbs belong, words of the wrong number.
+Right after the subject, the verb's number is that of the word just read, so no attention is needed. After a near phrase, the model must find the subject noun, the noun just before "near", from the last word of the phrase, where the verb is predicted. In a first layer each key holds only its own token and position. A query can look for a kind of token, such as "near" or any noun, but can tell the subject from the phrase's own noun and from older nouns only by where it stands, and that shifts with the length of the phrase. The one-block model did not learn this in 1,000 steps, so after a near phrase it guesses the verb's number. Two layers make the search easy, because they compose. The first can mark each noun with its role, for instance whether a full stop or a verb came before it, and the second can then look for the noun marked as the subject; the trained two-block model works roughly this way. One block is not strictly unable: with some other random seeds it learns the agreement, slowly. Depth makes such compositions easy to learn, one reason models are deep. At temperature 1 the two-block model writes grammatical sentences. At temperature 3 the flattened distribution lets in errors: missing determiners, nouns where verbs belong, words of the wrong number.
 
 ::: example What one block misses
 A quarter of the sentences have a near phrase. At each of their verbs, the one-block model splits its probability evenly between the two numbers, where the grammar puts all of it on one, which costs $\log_2(1/0.5)=1$ bit. A sentence averages 7.875 tokens, so the cost is about $\tfrac14\times1/7.875\approx0.032$ bits per token: most of the one-block model's 0.047 bits above the floor.
 ```check
+same(((15707 - 1)//16)*(16 - 8), 7848)
 same(log(1/Rational(1, 2), 2), 1)
 rounds(Rational(1, 4)/Rational(63, 8), "0.032")
 rounds(Rational(2512, 1000) - Rational(24648, 10000), "0.047")
@@ -325,7 +332,7 @@ same(32*16, 512)
 :::: exercise The second step {#ex-5-2} ★★
 Continue the worked AdamW example. At the second step the gradient is 0.3. Find $m$, $v$, $\hat m$, $\hat v$ and the new weight.
 ::: solution
-$m=0.9\times0.05+0.1\times0.3=0.075$ and $v=0.95\times0.0125+0.05\times0.09=0.016375$. The corrections divide by $1-0.9^2=0.19$ and $1-0.95^2=0.0975$, giving $\hat m\approx0.3947$ and $\hat v\approx0.1679$, so $\hat m/\sqrt{\hat v}\approx0.963$. The weight becomes $0.989-0.01\times(0.963+0.1\times0.989)\approx0.9784$. Now that the gradients differ, the step is a little smaller than the learning rate.
+$m=0.9\times0.05+0.1\times0.3=0.075$ and $v=0.95\times0.0125+0.05\times0.09=0.016375$. The corrections divide by $1-0.9^2=0.19$ and $1-0.95^2=0.0975$, giving $\hat m\approx0.3947$ and $\hat v\approx0.1679$, so $\hat m/\sqrt{\hat v}\approx0.963$. The weight becomes $0.989-0.01\times(0.963+0.1\times0.989)\approx0.9784$. Now that the gradients differ, the gradient's part of the step, 0.00963, is a little smaller than the learning rate.
 ```check
 g2 = Rational(3, 10)
 m2, v2 = b1_*m1 + (1 - b1_)*g2, b2_*v1 + (1 - b2_)*g2**2
@@ -336,6 +343,7 @@ rounds(mh2, "0.3947")
 rounds(vh2, "0.1679")
 rounds(mh2/sqrt(vh2), "0.963")
 rounds(Rational(989, 1000) - eta_*(mh2/sqrt(vh2) + lam_*Rational(989, 1000)), "0.9784")
+rounds(eta_*mh2/sqrt(vh2), "0.00963")
 ```
 :::
 ::::
@@ -348,6 +356,7 @@ Let $z^*$ be the largest logit. Then $p_i=e^{(z_i-z^*)/\tau}\big/\sum_je^{(z_j-z
 tau = symbols("tau", positive=True)
 same(limit(exp(-1/tau), tau, 0, "+"), 0)
 same(limit(exp(Rational(-1, 2)/tau)/(1 + exp(Rational(-1, 2)/tau)), tau, 0, "+"), 0)
+same(limit(1/(2 + exp(-1/tau)), tau, 0, "+"), Rational(1, 2))
 ```
 :::
 ::::

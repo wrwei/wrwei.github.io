@@ -46,7 +46,7 @@ same(out[0], out[1])
 
 ## Counting parameters {#params}
 
-Leave out the biases and normalisation gains, which are small. Attention holds four $d\times d$ matrices, $4d^2$ parameters, and the MLP a $d\times4d$ and a $4d\times d$ matrix, $8d^2$. A block therefore holds about $12d^2$, and the stack of $L$ blocks about $12Ld^2$. To this add the embedding, $Vd$, another $Vd$ if the output layer is not tied to it, and a vector per position if positions are learned. The modern block changes the split more than the total: its gated MLP has three matrices about $\tfrac83d$ wide, again $8d^2$, and grouped-query attention shrinks the key and value matrices.
+Leave out the biases and normalisation gains, which are small. Attention holds four $d\times d$ matrices, $4d^2$ parameters, and the MLP a $d\times4d$ and a $4d\times d$ matrix, $8d^2$. A block therefore holds about $12d^2$, and the stack of $L$ blocks about $12Ld^2$. To this add the embedding, $Vd$, another $Vd$ if the output layer is not tied to it, and a vector per position if positions are learned. The modern block changes the split more than the total: its gated MLP has three matrices about $\tfrac83d$ wide, again $8d^2$, and grouped-query attention, in which several query heads share each key and value head, shrinks the key and value matrices ([AI Module 6](../ai/module_06_EN.html#s9)).
 
 ::: example GPT-2 small
 GPT-2 small has $L=12$ blocks of width $d=768$ and a vocabulary of 50,257 tokens, tied. Its blocks hold about $12\times12\times768^2=84{,}934{,}656$ parameters, 84.9 million, and its embedding $50{,}257\times768=38{,}597{,}376$, 38.6 million: 123.5 million in all. The model's actual count, 124,439,808, adds 786,432 for 1,024 learned positions and 121,344 for its biases and gains.
@@ -62,14 +62,14 @@ same(12*(3*768 + 768 + 4*768 + 768 + 4*768) + 2*768, 121344)
 
 ## Counting compute {#compute}
 
-In the forward pass, each parameter takes part in one multiply-add per token, 2 FLOPs, so a token costs about $2N$ FLOPs for a model of $N$ parameters. The backward pass needs two products per weight, one for the gradient of its input and one for its own gradient, about $4N$. Training therefore costs about $6N$ FLOPs per token, and
+In the forward pass, each parameter takes part in one multiply-add per token, 2 floating-point operations (FLOPs), so a token costs about $2N$ FLOPs for a model of $N$ parameters. The backward pass needs two products per weight, one for the gradient of its input and one for its own gradient, about $4N$. Training therefore costs about $6N$ FLOPs per token, and
 $$
 C\approx6ND
 $$
-for $D$ training tokens: the rule used throughout this series. It leaves out attention's own scores and weighted sums, which add about $2LTd$ FLOPs per token to the forward pass at context length $T$ (Kaplan and others, 2020). For GPT-2 small at $T=1{,}024$ that is 18.9 million, against $2N\approx248$ million, about 8% more.
+for $D$ training tokens: the rule used throughout this series. It leaves out attention's own scores and weighted sums. A position that looks back over $t$ positions spends about $4Ldt$ FLOPs on them in the forward pass, $2td$ per block for the scores and as many for the sum; averaged over a causal sequence of length $T$ that is about $2LTd$ per token, the figure Kaplan and others (2020) use. For GPT-2 small at $T=1{,}024$ the average is 18.9 million, against $2N\approx248$ million, about 8% more; the last position pays twice that, about 15%.
 
 ::: example Training GPT-2 small
-A model of 124 million parameters trained on 10 billion tokens needs about $6\times124\times10^6\times10^{10}=7.44\times10^{18}$ FLOPs. An A100 GPU peaks at 312 TFLOP/s in bf16, and a training run might sustain 40% of that, $1.248\times10^{14}$ FLOP/s. The run would take about 59,600 seconds, or 16.6 hours on one GPU.
+A model of 124 million parameters trained on 10 billion tokens needs about $6\times124\times10^6\times10^{10}=7.44\times10^{18}$ FLOPs. An A100 GPU peaks at 312 TFLOP/s in bf16, a 16-bit number format ([Maths for AI and LLMs, Module 19](../ai-maths/module_19_EN.html#formats)), and a training run might sustain 40% of that, $1.248\times10^{14}$ FLOP/s. The run would take about 59,600 seconds, or 16.6 hours on one GPU.
 ```check
 C = 6*124*10**6*10**10
 same(C, Rational(744, 100)*10**18)
@@ -79,6 +79,7 @@ rounds(C/rate/100, "596")
 rounds(C/rate/3600, "16.6")
 rounds(Rational(2*12*1024*768, 10**6), "18.9")
 rounds(Rational(2*12*1024*768, 2*124*10**6), "0.076")
+rounds(Rational(4*12*1024*768, 2*124*10**6), "0.152")
 ```
 :::
 
@@ -146,7 +147,7 @@ print(f"masked and looped computations agree to 12 decimal places: {np.allclose(
 changed = tokens.copy()
 changed[-1] = (changed[-1] + 1) % V
 moved = np.abs(forward(changed) - fast).max(1) > 0
-print("positions whose logits change when the last token changes:", np.flatnonzero(moved).tolist())
+print("positions whose logits change when the last token changes:", (np.flatnonzero(moved) + 1).tolist())
 probs = np.exp(fast[-1] - fast[-1].max())
 probs /= probs.sum()
 print("untrained next-token probabilities at the last position:", " ".join(f"{q:.2f}" for q in probs))
@@ -155,7 +156,7 @@ print(f"parameters: blocks {params:,} = {L} x 12 x {d}^2; embedding {embed.size}
 ```
 ```output
 masked and looped computations agree to 12 decimal places: True
-positions whose logits change when the last token changes: [5]
+positions whose logits change when the last token changes: [6]
 untrained next-token probabilities at the last position: 0.03 0.01 0.00 0.03 0.03 0.00 0.01 0.18 0.00 0.02 0.69 0.00
 parameters: blocks 1,536 = 2 x 12 x 8^2; embedding 96; positions 48
 ```
@@ -183,13 +184,16 @@ same(12*4096**2, 201326592)
 :::: exercise A real run {#ex-4-2} ★★
 Llama 2 7B has about 7 billion parameters and was trained on 2 trillion tokens. Estimate its training FLOPs, and the A100 GPU-hours at 40% of 312 TFLOP/s. Meta reported 184,320 GPU-hours. How close is the estimate?
 ::: solution
-$6\times7\times10^9\times2\times10^{12}=8.4\times10^{22}$ FLOPs. At $1.248\times10^{14}$ FLOP/s that is $6.73\times10^8$ GPU-seconds, about 187,000 GPU-hours, within 1.5% of the reported figure. The rule of $6ND$ at 40% utilisation is a fair first estimate of a real run.
+$6\times7\times10^9\times2\times10^{12}=8.4\times10^{22}$ FLOPs. At $1.248\times10^{14}$ FLOP/s that is $6.73\times10^8$ GPU-seconds, about 187,000 GPU-hours, within 1.5% of the reported figure. With the exact count, 6.74 billion (AI Module 6), the estimate is about 180,000 GPU-hours, 2.4% below it. The rule of $6ND$ at 40% utilisation is a fair first estimate of a real run.
 ```check
 C = 6*7*10**9*2*10**12
 same(C, Rational(84, 10)*10**22)
 hours = C/(Rational(4, 10)*312*10**12)/3600
 rounds(hours/1000, "187")
 rounds(hours/184320 - 1, "0.014")
+hours_exact = 6*6738415616*2*10**12/(Rational(4, 10)*312*10**12)/3600
+rounds(hours_exact/1000, "180")
+rounds(1 - hours_exact/184320, "0.024")
 ```
 :::
 ::::

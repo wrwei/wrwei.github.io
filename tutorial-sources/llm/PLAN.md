@@ -479,8 +479,9 @@ These depart from the plan above; the lessons are right and the plan is kept as 
    symmetric matrices. Its vectors come from positive pointwise mutual information.
 3. Lesson 3's Python trains byte-level BPE on English alone and applies it to the same passage in
    English, German and Chinese, which shows fertility more clearly than a multilingual sample.
-4. Lesson 5 trains a one-block and a two-block model, because one block cannot carry the subject's
-   number past a "near" phrase, and the comparison shows what depth adds.
+4. Lesson 5 trains a one-block and a two-block model: in 1,000 steps one block rarely learns to carry
+   the subject's number past a "near" phrase, while two blocks always do, and the comparison shows what
+   depth adds.
 5. Lesson 10 does not fit a law to the toy model's own runs. At toy scale the losses were too noisy and
    too phase-like to fit: the fitted floor fell below the entropy, and the exponents ran to the edge of
    the grid. Its Python instead simulates isoFLOP runs from the published refit of the Chinchilla law

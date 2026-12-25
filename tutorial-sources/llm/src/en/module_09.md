@@ -16,12 +16,12 @@ A pretraining corpus is a mixture of sources: web pages, code, books, scientific
 
 Languages pose the sharpest version of the problem. Sampling in proportion to size gives a language with 1% of the text 1% of the training, and the model learns it poorly. Sampling uniformly gives every language equal weight, so the small ones are repeated many times and the large ones underused. **Temperature sampling** sits between: it samples source $i$ with probability
 $$
-p_i=\frac{q_i^{1/T}}{\sum_jq_j^{1/T}},
+p_i=\frac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}},
 $$
-where $q_i$ is its share of the text. $T=1$ keeps the natural shares, and larger $T$ moves towards uniform. Multilingual models from mBERT to XLM-R used versions of this rule. Weights can also be learned. DoReMi (Xie and others, 2023) trains a small proxy model to find which domains it does worst on relative to a reference model, and uses the resulting weights to train the large model, which then reached its baseline's accuracy in fewer steps.
+where $q_i$ is its share of the text and $\tau$ is the temperature. $\tau=1$ keeps the natural shares, and larger $\tau$ moves towards uniform. Multilingual models from mBERT to XLM-R used versions of this rule. Weights can also be learned. DoReMi (Xie and others, 2023) trains a small proxy model to find which domains it does worst on relative to a reference model, and uses the resulting weights to train the large model, which then reached its baseline's accuracy in fewer steps.
 
 ::: example Two languages at temperature 2
-Two languages have 90% and 10% of the text. At $T=2$, the weights are $\sqrt{0.9}$ and $\sqrt{0.1}$, about 0.949 and 0.316, normalised to 0.75 and 0.25. The smaller language now supplies a quarter of the training tokens, 2.5 times its natural share.
+Two languages have 90% and 10% of the text. At $\tau=2$, the weights are $\sqrt{0.9}$ and $\sqrt{0.1}$, about 0.949 and 0.316, normalised to 0.75 and 0.25. The smaller language now supplies a quarter of the training tokens, 2.5 times its natural share.
 ```check
 w1, w2 = sqrt(Rational(9, 10)), sqrt(Rational(1, 10))
 rounds(w1, "0.949")
@@ -211,7 +211,7 @@ share of B   bits on A   bits on B   (each dialect's floor is 2.4648)
 ```
 :::
 
-Trained on A alone, the model scores 5.23 bits per token on B, more than twice its loss on A, because every "wee", "hush" and "nigh" is a word it has never seen. Two per cent of B in training removes most of that gap, at almost no cost to A. Each further step helps B less and costs A more. At 10%, B's share in a crawl where it is a tenth of the text, B is still 0.32 bits worse than A. At 25%, the share that temperature sampling at $T=2$ gives it, the gap shrinks to 0.18 bits, for 0.006 bits more on A. At 50% the two dialects score the same, 2.589, so B gains another 0.11 bits while A loses 0.07.
+Trained on A alone, the model scores 5.23 bits per token on B, more than twice its loss on A, because every "wee", "hush" and "nigh" is a word it has never seen. Two per cent of B in training removes most of that gap, at almost no cost to A. Each further step helps B less and costs A more. At 10%, B's share in a crawl where it is a tenth of the text, B is still 0.32 bits worse than A. At 25%, the share that temperature sampling at $\tau=2$ gives it, the gap shrinks to 0.18 bits, for 0.006 bits more on A. At 50% the two dialects score the same, 2.589, so B gains another 0.11 bits while A loses 0.07.
 
 The cost to A comes from what the model cannot tell apart. Half of all sentences contain none of the three words that differ, so the model often cannot tell which dialect it is reading. It must then spread its probability between "small" and "wee", "quiet" and "hush", "near" and "nigh", and the more B it has seen, the more probability it gives the B form in A's text. Mixing sources is a trade, priced by how distinguishable they are.
 
@@ -240,7 +240,7 @@ rounds(Rational(2589 - 2521, 1000), "0.07")
 :::: exercise Three languages {#ex-9-1} ★
 Three languages have 70%, 20% and 10% of the text. What are their sampling weights at temperature 2? What would they be as the temperature grows without limit?
 ::: solution
-The square roots are 0.837, 0.447 and 0.316, which normalise to about 0.523, 0.279 and 0.198. As $T$ grows, every $q_i^{1/T}$ tends to 1, so the weights tend to a third each.
+The square roots are 0.837, 0.447 and 0.316, which normalise to about 0.523, 0.279 and 0.198. As $\tau$ grows, every $q_i^{1/\tau}$ tends to 1, so the weights tend to a third each.
 ```check
 qs = [Rational(7, 10), Rational(2, 10), Rational(1, 10)]
 ws9 = [sqrt(q9)/sum(sqrt(q8) for q8 in qs) for q9 in qs]
@@ -283,7 +283,7 @@ holds(150*sum(rq**k9 for k9 in range(12)) < 150 + 1100)
 ## Check yourself {#quiz}
 
 ```quiz
-? Two languages have 90% and 10% of the text. What weights does temperature sampling give them at $T=2$?
+? Two languages have 90% and 10% of the text. What weights does temperature sampling give them at $\tau=2$?
 - [ ] 0.9 and 0.1
 - [x] 0.75 and 0.25
 - [ ] 0.5 and 0.5

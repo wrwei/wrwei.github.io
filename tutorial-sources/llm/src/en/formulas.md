@@ -25,9 +25,9 @@ lead: Keep the conditions beside each equation.
 |---|---|---|
 | Causal attention | $\mathrm{softmax}\big(QK^\top/\sqrt d+M\big)V$ | $M_{tj}=-\infty$ for $j>t$ and 0 otherwise; one head of width $d$. |
 | Parameters of a block | $\approx12d^2$: $4d^2$ in attention, $8d^2$ in the MLP | Without biases and gains; an MLP four times wider than $d$. |
-| Parameters of a decoder | $\approx12Ld^2+Vd$, plus $Vd$ if the output layer is untied | $L$ blocks of width $d$, vocabulary $V$. |
+| Parameters of a decoder | $\approx12Ld^2+Vd$, plus $Vd$ if the output layer is untied, and $Td$ for learned positions | $L$ blocks of width $d$, vocabulary $V$, context $T$. |
 | Training compute | $C\approx6ND$ | $N$ parameters, $D$ tokens: $2N$ FLOPs forward and $4N$ backward per token. |
-| Attention's own FLOPs | $\approx2LTd$ per token, forward | Context length $T$; left out of $6ND$. |
+| Attention's own FLOPs | $\approx4Ldt$ forward at a position that sees $t$ tokens; $\approx2LTd$ per token averaged over a causal sequence | Context length $T$; left out of $6ND$. |
 | Gradient of the next-token loss | $\partial\mathcal L/\partial z=\mathrm{softmax}(z)-\mathrm{onehot}(y)$ | Logits $z$ and target $y$ at one position, before averaging. |
 | AdamW | $\theta\leftarrow\theta-\eta\Big(\dfrac{\hat m}{\sqrt{\hat v}+\epsilon}+\lambda\theta\Big)$, with $\hat m=\dfrac{m}{1-\beta_1^t}$, $\hat v=\dfrac{v}{1-\beta_2^t}$ | $m$, $v$ moving averages of $g$ and $g^2$; decay on weight matrices only. |
 | Temperature | $p_i\propto e^{z_i/\tau}$ | $\tau\to0$ gives greedy decoding; $\tau>1$ flattens. |
@@ -44,5 +44,5 @@ lead: Keep the conditions beside each equation.
 | MinHash estimate | Share of $k$ minima that agree, standard deviation $\sqrt{J(1-J)/k}$ | $k$ independent hash functions. |
 | LSH candidates | $P(s)=1-(1-s^r)^b$ | $b$ bands of $r$ rows; steepest near $(1/b)^{1/r}$. |
 | n-grams in an item | $L-n+1$ | An item of $L$ tokens. |
-| Temperature sampling | $p_i=\dfrac{q_i^{1/T}}{\sum_jq_j^{1/T}}$ | Shares $q_i$ of the text; $T=1$ natural, $T\to\infty$ uniform. |
+| Temperature sampling | $p_i=\dfrac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}}$ | Shares $q_i$ of the text; $\tau=1$ natural, $\tau\to\infty$ uniform. |
 | Epochs of a source | $\dfrac{\text{weight}\times\text{training tokens}}{\text{tokens in the source}}$ | Up to about 4 epochs costs little (Muennighoff and others, 2023). |

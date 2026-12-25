@@ -78,7 +78,7 @@ same(Rational(2 + 1, 4 + 5), Rational(1, 3))
 
 How good could a model be? Suppose the text comes from a source whose true next-token distribution is $p$, and a model predicts with its own distribution $q$. Its expected loss is
 $$
-H(p,q)=-\sum_xp(x)\log_2q(x)=H(p)+\mathrm{KL}(p\,\|\,q),
+\begin{aligned}H(p,q)&=-\sum_xp(x)\log_2q(x)\\&=H(p)+\mathrm{KL}(p\,\|\,q),\end{aligned}
 $$
 the **entropy** of the source plus the **KL divergence** of the model from it (Maths for AI and LLMs, Module 3). The divergence is never negative, and is zero only when $q=p$, so the entropy is a floor that no model can beat on average. Training can only shrink the divergence. For real text the entropy is unknown, so this series uses a synthetic language whose entropy is known exactly.
 
