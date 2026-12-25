@@ -46,3 +46,23 @@ lead: Keep the conditions beside each equation.
 | n-grams in an item | $L-n+1$ | An item of $L$ tokens. |
 | Temperature sampling | $p_i=\dfrac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}}$ | Shares $q_i$ of the text; $\tau=1$ natural, $\tau\to\infty$ uniform. |
 | Epochs of a source | $\dfrac{\text{weight}\times\text{training tokens}}{\text{tokens in the source}}$ | Up to about 4 epochs costs little (Muennighoff and others, 2023). |
+
+## Scale {#part4}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Power law | $y=cx^{-\alpha}$, a line of slope $-\alpha$ on log–log axes | Each tenfold rise in $x$ multiplies $y$ by $10^{-\alpha}$. |
+| Scaling law | $L(N,D)=E+\dfrac{A}{N^\alpha}+\dfrac{B}{D^\beta}$ | $N$ parameters, $D$ training tokens; constants fitted to one corpus and recipe. |
+| Refitted Chinchilla law | $L=1.8172+\dfrac{482.01}{N^{0.3478}}+\dfrac{2085.43}{D^{0.3658}}$ | Nats per token on Chinchilla's data (Besiroglu and others, 2024). |
+| Compute-optimal split | $N_{\text{opt}}=G(C/6)^a$, $D_{\text{opt}}=G^{-1}(C/6)^b$ | $a=\beta/(\alpha+\beta)$, $b=\alpha/(\alpha+\beta)$, $G=(\alpha A/(\beta B))^{1/(\alpha+\beta)}$; at the optimum the model term is $\beta/\alpha$ times the data term. |
+| Twenty tokens per parameter | $C=6N\cdot20N$, so $N=\sqrt{C/120}$ | A rule of thumb from Chinchilla's budgets. |
+| Inference cost | $\approx2N$ FLOPs per generated token | The forward pass only. |
+| Cosine schedule | $\eta(t)=\eta_{\min}+\tfrac12(\eta_{\max}-\eta_{\min})\Bigl(1+\cos\dfrac{\pi(t-W)}{S-W}\Bigr)$ | After $W$ warmup steps, over a run of $S$ steps. |
+| Noise floor of SGD | Excess loss $\tfrac12hV$, with $V=\dfrac{\eta\sigma^2}{h(2-\eta h)}$ | A quadratic of curvature $h$, gradient noise of variance $\sigma^2$. |
+| Gradient noise scale | $B_{\text{noise}}=\operatorname{tr}(\Sigma)/\lvert G\rvert^2$ | $\Sigma$ the covariance of one example's gradient, $G$ the true gradient. |
+| Steps and data against batch | $S=S_{\min}(1+B_{\text{noise}}/B)$, $E=E_{\min}(1+B/B_{\text{noise}})$ | $E_{\min}=S_{\min}B_{\text{noise}}$; at $B=B_{\text{noise}}$ each is twice its minimum. |
+| μP for Adam | Hidden matrices' learning rate and the output layer $\times\,n_0/n$ | Width $n$, base width $n_0$; input layer and biases unchanged. |
+| Gradient clipping | $g\leftarrow g\min(1,c/\lVert g\rVert)$ | Global norm over all parameters. |
+| z-loss | $\lambda(\log Z)^2$, $Z=\sum_je^{z_j}$ | PaLM used $\lambda=10^{-4}$; the cross-entropy is unchanged by shifting every logit. |
+| Mixed-precision AdamW memory | 16 bytes per parameter: $2+2+4+4+4$ | bf16 weight and gradient, fp32 master weight and two moments; activations extra. |
+| GPU-hours | $\dfrac{6ND}{\text{peak}\times\text{MFU}\times3600}$ | Model FLOPs utilisation of about 40% for large runs. |

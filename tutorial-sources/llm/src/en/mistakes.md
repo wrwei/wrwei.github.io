@@ -28,3 +28,14 @@ lead: Diagnose the errors that most often derail a solution or an experiment.
 - **Trust a benchmark that may be in the training data.** A score of 73.6% was 3.6 points above the 70% on the clean items. Report the clean score, and treat a benchmark you did not decontaminate against as contaminated. See [Module 8](module_08_EN.html#contamination).
 - **Upsample a small source without counting its epochs.** Taking 10% of 2 trillion tokens from a 5-billion-token encyclopaedia means 40 epochs, far beyond the four or so that cost little. See [Module 9](module_09_EN.html#repetition).
 - **Expect mixing to be free.** With half its training in dialect B, the model's loss on dialect A rose from 2.500 to 2.589 bits, because it could not always tell the dialects apart. See [Module 9](module_09_EN.html#mixtures).
+
+## Scale {#part4}
+
+- **Fit a power law to the loss without its floor.** The loss flattens towards the entropy, so on log–log axes it bends; fit $E+A/N^\alpha$, or subtract the floor first. See [Module 10](module_10_EN.html#power).
+- **Plan with the constants printed in a paper.** Hoffmann and others' rounded constants put the optimum at Gopher's budget at 93 tokens per parameter, the unrounded ones at 59 and the refit at about 18. See [Module 10](module_10_EN.html#chinchilla).
+- **Compare scaling exponents measured with different parameter counts.** Counted without the embedding, the same optimal models grow as $C^{0.58}$ instead of $C^{0.51}$. See [Module 10](module_10_EN.html#chinchilla).
+- **Call an ability emergent from an exact-match score alone.** On a twenty-token answer, per-token accuracy rising from 0.80 to 0.95 makes exact match jump thirty-fold, from 0.0115 to 0.358. See [Module 10](module_10_EN.html#beyond).
+- **Reuse a small model's learning rate on a wider one in standard parametrisation.** Tuned at width 32, $2^{-8}$ left the width-512 model at 0.712, worse than the narrow one; in μP it gave the best result, 0.557. See [Module 11](module_11_EN.html#mup).
+- **Buy speed with batches far above the noise scale.** Doubling the batch from 2 to 4 million tokens saved 17% of the steps for 67% more tokens. See [Module 11](module_11_EN.html#batch).
+- **Expect clipping or a z-loss to fix a bad learning rate.** At 17 times Module 5's rate, clipping removed every spike, but every run still ended worse than Module 5's 2.479 bits. See [Module 12](module_12_EN.html#spikes).
+- **Size a run from its weights alone.** Mixed-precision AdamW needs 16 bytes per parameter, 112 GB for 7 billion parameters, before activations. See [Module 12](module_12_EN.html#memory).

@@ -99,3 +99,34 @@ lead: Look up the terms used in the lessons.
 | Model collapse | The loss of a distribution's tails when models train repeatedly on the output of earlier models. |
 | Datasheet | A record of why a data set was made, what it contains, how it was collected and processed, and how it may be used. |
 | Manifest | A list of every component of a corpus with its source, date, licence, filters and token count. |
+
+## Scale {#part4}
+
+| Term | Meaning |
+|---|---|
+| Power law | A relation $y=cx^{-\alpha}$, a straight line on log–log axes. |
+| Scaling law | A fitted formula for the loss in terms of model size, data and compute. |
+| Irreducible loss | The floor $E$ of a scaling law: the loss of an ideal model, the entropy of the text. |
+| IsoFLOP profile | The final losses of models of different sizes trained with the same compute. |
+| Compute-optimal | The model size and token count that give the lowest loss for a compute budget. |
+| Tokens per parameter | Training tokens divided by parameters; about 20 at Chinchilla's budgets. |
+| Over-training | Training a model on more tokens than is compute-optimal, so that it is cheaper to use. |
+| Emergent ability | An ability absent in smaller models and present in larger ones, not predicted by extrapolation. |
+| Warmup | Raising the learning rate from near zero over the first steps of a run. |
+| Cosine decay | Lowering the learning rate along half a cosine from its peak to a floor. |
+| Warmup–stable–decay | A schedule that holds the peak learning rate for most of a run and decays only at the end. |
+| Gradient noise scale | The batch size at which a batch gradient's noise is as large as the gradient itself. |
+| Critical batch size | The batch beyond which larger batches barely reduce the steps needed. |
+| Standard parametrisation | Weights initialised with variance $1/\text{fan-in}$ and one learning rate for all layers. |
+| μP | The maximal update parametrisation: layers rescaled with width so that the best learning rate stays fixed. |
+| μTransfer | Tuning hyperparameters on a small model in μP and using them unchanged on a large one. |
+| Loss spike | A sudden jump in the training loss, which may recover or diverge. |
+| Gradient clipping | Rescaling the gradient when its norm exceeds a threshold. |
+| z-loss | A penalty on $(\log Z)^2$ that holds the softmax normaliser near zero. |
+| QK-norm | Normalising queries and keys before their dot product, which bounds attention scores. |
+| bf16 | A 16-bit float with fp32's 8 exponent bits and 7 fraction bits. |
+| Mixed precision | Computing in 16 bits while keeping a 32-bit master copy of the weights and the optimiser state. |
+| Activation checkpointing | Keeping only some activations and recomputing the rest in the backward pass. |
+| ZeRO | Sharding optimiser state, gradients and weights across data-parallel GPUs. |
+| Model FLOPs utilisation | The share of a GPU's peak FLOP rate that the model's own computation achieves. |
+| Data, tensor and pipeline parallelism | Splitting the batch, each matrix multiplication, or the layers across GPUs. |
