@@ -8,3 +8,4 @@
 .content :is(p,li) code:not(pre code){overflow-wrap:anywhere}
 @media(max-width:480px){.index-grid{grid-template-columns:1fr}.widget-controls{align-items:flex-start}}
 .index-body p{max-inline-size:78ch;margin-bottom:.8rem;color:var(--prose);font-size:1.0625rem}
+.site-nav .nav-crumb{min-width:0;overflow:hidden;text-overflow:ellipsis}

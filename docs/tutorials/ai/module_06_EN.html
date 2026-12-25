@@ -116092,6 +116092,9 @@ never saw in training?</p>
 which, and in what they are trained to predict, and their attention masks tell them apart most
 cleanly: a full square for an encoder, a lower triangle for a decoder, a full rectangle for the
 cross-attention that joins the two (Figure 6.13).</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_06_EN.html#mlm">Foundation Models and Pre-training, Module 6</a> runs the pretraining objectives behind the three shapes (masked, span corruption, prefix and replaced-token) on one text, and counts the positions each learns from.</p>
+</div>
 <figure class="fig" id="fig-06-16"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="DM Sans, system-ui, Segoe UI, sans-serif" fill="#1A2E4A">
 <defs><marker id="fig-06-16__arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
 <text x="120" y="25" font-size="14" fill="#1A2E4A" text-anchor="middle">Encoder (BERT)</text>
@@ -116878,6 +116881,9 @@ the locations of intermediates; floating-point rounding can differ.</p>
 <p>A model’s advertised size is a storage count. Compute depends on which weights are
 multiplied, how many tokens see each other, and whether the kernel evaluates masked
 entries. Counting from tensor shapes gives an estimate with explicit assumptions.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_04_EN.html#params">Foundation Models and Pre-training, Module 4</a> counts the parameters and training FLOPs of GPT-2 small and Llama 2 7B with the same rules, and checks a masked forward pass against a loop.</p>
+</div>
 <h3>Count one layer before counting the stack</h3>
 <p>Let residual width be <span class="math-i">d</span>, query-head count <span class="math-i">h</span>, KV-head count <span class="math-i">n_{\text{kv}}</span> and head
 width <span class="math-i">d_{\text{head}}=d/h</span>. Query and output projections each contain <span class="math-i">d^2</span> weights.

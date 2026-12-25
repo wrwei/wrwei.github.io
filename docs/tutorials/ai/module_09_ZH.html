@@ -219,6 +219,9 @@ loss = loss_sum / target_count
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>LoRA 与 QLoRA</h2></div>
 <div class="sec-meta">≈ 23 分钟阅读</div>
 <p>完整权重微调存储的不只是模型权重。按<a href="module_08_ZH.html#s8">模块 08</a> 的混合精度核算，每个训练参数有 2 字节 bf16 权重、2 字节梯度、4 字节 fp32 主权重，以及两个各 4 字节的 Adam 矩，共 16 字节，尚未计入激活、临时工作区和输出 logits。案例模型的 <span class="math-i">16\times9{,}550{,}729{,}216=152.812</span> GB 模型状态无法装入单张 80 GB 加速卡。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_14_ZH.html#lora">基础模型与预训练，模块 14</a> 计算 LoRA 的参数量，并比较提示、微调、低秩更新和蒸馏。</p>
+</div>
 <p>这里采用十进制 GB，即 <span class="math-i">10^9</span> 字节。容量和可用内存应读取实际设备与分配器；产品标签并不规定精确的可用字节预算，某些标称 GB 对应 GiB。计算小计不是框架峰值内存的测量。</p>
 <h3>学习低秩变化</h3>
 <p>对冻结投影 <span class="math-i">\mathbf{W}\in\mathbb{R}^{d\times k}</span>，<strong>LoRA</strong> 学习两个因子 <span class="math-i">\mathbf{A}\in\mathbb{R}^{r\times k}</span> 和 <span class="math-i">\mathbf{B}\in\mathbb{R}^{d\times r}</span>，其中 <span class="math-i">r</span> 远小于 <span class="math-i">d</span> 或 <span class="math-i">k</span>：</p>
@@ -5323,6 +5326,9 @@ L 515.39976 221.459311
 <div class="section-header" data-sec="s12"><span class="section-num">12</span><h2>评估</h2></div>
 <div class="sec-meta">≈ 16 分钟阅读</div>
 <p>后训练后，单一损失不能概括行为。SFT 损失仍衡量示范似然，DPO 衡量比较间隔，RL 奖励衡量选定代理。它们都仍有诊断价值，但晋升需要部署条件下的生成回答。实验 4 异策略 DPO 损失接近零、任务准确率却下降，具体说明为何必须区分。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_13_ZH.html#scoring">基础模型与预训练，模块 13</a> 在有无长度归一化两种方式下为多项选择题的答案打分，并给分数加上置信区间和配对比较。</p>
+</div>
 <p>采用分层评估。<a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noopener">IFEval</a> 有 541 个提示和 25 类可验证指令。领域检查器测解析率和结构通过率；通用能力评估集衡量遗忘代价。行为套件测已知失败，如编造证据、虚假完成、过度拒绝和不可回答问题。应报告类别及联合成功，因为满足四项强制约束中的三项，仍可能不可用。</p>
 <p>检查器也需要测试。实验 6 初版无害检查器要求回答非空且不含拒绝短语，基座的垃圾文本也能通过。JSON 键格式检查不检查值：即使请求 <code>&quot;ok&quot;</code>，<code>&quot;status&quot;:&quot;OK&quot;</code> 也通过键存在测试。应诚实命名该指标；若目标是精确值遵循，就加强谓词。不能把狭窄检查描述成更广泛的有用任务完成。</p>
 <h3>小套件的配对证据</h3>

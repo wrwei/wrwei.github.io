@@ -1,0 +1,543 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>基础模型的内部与发布 · 基础模型与预训练</title>
+  <meta name="description" content="观察训练好的模型内部，再决定发布之前要测量和公开什么。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="llm" data-lessons="16" data-lesson="16">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">基础模型与预训练</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 16 / 16</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测下一个词元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一次预训练，多次适配<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>词元<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>作为语言模型的 Transformer<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>训练一个微型语言模型<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>预训练目标<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>预训练数据从哪里来<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>重复与数据污染<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>数据混合、重复与文档记录<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>缩放定律<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>大规模下的优化<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>稳定性、精度与一次训练的成本<span class="dd-done" data-lesson="12"></span></a><a href="module_13_ZH.html"><span class="dd-n">13</span>评估基座模型<span class="dd-done" data-lesson="13"></span></a><a href="module_14_ZH.html"><span class="dd-n">14</span>适配基础模型<span class="dd-done" data-lesson="14"></span></a><a href="module_15_ZH.html"><span class="dd-n">15</span>超越文本，也超越 Transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_ZH.html" class="active"><span class="dd-n">16</span>基础模型的内部与发布<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_16_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#lens"><span class="num">1</span><span class="side-t">读取残差流</span></a><a href="#superposition"><span class="num">2</span><span class="side-t">叠加</span></a><a href="#release"><span class="num">3</span><span class="side-t">发布</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">本站相关内容</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="llm-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">基础模型与预训练 · 使用与理解基础模型</div>
+  <h1 class="module-title"><span class="title-n">模块 16</span>基础模型的内部与发布</h1>
+  <p class="module-lead">观察训练好的模型内部，再决定发布之前要测量和公开什么。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 模块 5、9 和 13</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>对模块 5 的模型使用 logit lens 和线性探针</li><li>解释叠加（Elhage 等，2022），以及稀疏自编码器为什么能找到比维数更多的特征（Cunningham 等，2023）</li><li>列出模型卡记录的内容：数据、评估、局限、记忆和能耗</li></ul></section>
+  <div class="content"><span class="section-anchor" id="lens"></span>
+<div class="section-header"><span class="section-num">1</span><h2>读取残差流</h2></div>
+<p>解码器的每个块都把自己的输出加到残差流（residual stream）上，而输出层只读取残差流的最后一个版本（模块 4）。<strong>logit lens</strong>（nostalgebraist，2020）把最终的归一化和输出层用在每个块之后的残差流上，看看模型如果在那里停下会预测什么。模型中间的残差流并不是为输出层写的，所以 logit lens 可能误导人；tuned lens（Belrose 等，2023）则改为给每个块学习一个仿射映射，在输出层之前施加。</p>
+<p><strong>探针</strong>（probe）问的是：能否从残差流中读出某种属性。在许多位置上收集残差流，给每个位置标上这个属性，再在其中一部分上训练一个线性分类器（Alain 和 Bengio，2016）。如果在其余部分上准确率高，就说明这个属性存在，而且可以线性地读出，但并不说明模型用到了它。而且，足够强大的探针可以自己学会这个任务，Hewitt 和 Liang（2019）用只有探针才能学会的控制任务（control task）来检验这一点。要表明模型用到了某样东西，就改变它，观察输出。<strong>激活修补</strong>（activation patching）在只有一处细节不同的两个输入上运行模型，把一次运行中的某个激活复制到另一次运行中：如果输出随之切换，这个激活就携带了那处细节。Meng 等（2022）用它的一个变体，把事实回忆定位到中间层的 MLP 上，这个变体不用第二个输入，而是用噪声破坏主语；他们随后通过改变这些权重来编辑单条事实。</p>
+<div class="box box-example"><div class="box-label">例 16.1<span class="box-title">读取中间的残差流</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>一个宽度为 2 的模型，在第一个块之后，某个位置上的残差流为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(2,1)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>它的输出层给“cat”“cats”和“sees”的列分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">(1,0)\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0,1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(-1,1)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>logit lens 算出 logits <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1,-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 和分布 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.705</mn><mo separator="true">,</mo><mn>0.259</mn><mo separator="true">,</mo><mn>0.035</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">(0.705,0.259,0.035)\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.705</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.259</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.035</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>才到一半，模型就已经倾向于“cat”了。</p>
+</div>
+<span class="section-anchor" id="superposition"></span>
+<div class="section-header"><span class="section-num">2</span><h2>叠加</h2></div>
+<p>人们也许希望每个神经元代表输入的一个特征（feature）。往往并非如此：一个神经元会对几种互不相关的东西作出反应。Elhage 等（2022）用<strong>叠加</strong>（superposition）来解释这一现象：如果特征是稀疏的，即很少同时出现，模型就能以彼此不正交的方向，存储比它的维数更多的特征。两个成一定角度的特征会相互干扰：读取其中一个时，会捎带上另一个的一部分。但如果通常至多只有一个出现，就没有什么可以干扰，一个偏置加一个 ReLU 就能截掉漏过来的小读数。他们的玩具模型把特征压过少数几个维度再重建出来；随着特征变得更稀疏，它存储的特征更多，并排成规则的形状：两个正交方向、方向相反的向量对、五边形。</p>
+<p>如果模型的特征是一些方向，而且数量可能比维数还多，那么逐个读取神经元是找不到它们的。<strong>稀疏自编码器</strong>（sparse autoencoder）则把它们学出来：它把一个激活映射成远多于其维数的一组数，其中大部分为零，再映射回去，而这些数中的每一个都是一个候选特征。Cunningham 等（2023）发现，用这种方法从语言模型的激活中学到的特征，比模型的神经元更容易解释。</p>
+<div class="box box-example"><div class="box-label">例 16.2<span class="box-title">两个维度中的五个特征</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>把五个特征存为彼此相隔 72° 的单位向量，每个特征都按 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mtext> </mtext><msub><mi>w</mi><mi>j</mi></msub><mo>⋅</mo><mi>h</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(0,\,w_j\cdot h+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 读回，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo>−</mo><mi>cos</mi><mo>⁡</mo><mn>72</mn><mi mathvariant="normal">°</mi><mo>≈</mo><mo>−</mo><mn>0.309</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">b=-\cos72°\approx-0.309\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">72°</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.309</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>只有特征 1 出现且取值为 1 时，它读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.309</mn><mo>=</mo><mn>0.691</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1-0.309=0.691\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.691</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它的两个相邻特征读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mn>72</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\cos72°-0.309=0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">72°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>另外两个读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mn>144</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>&lt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\cos144°-0.309&lt;0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">144°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>被截为 0。特征 1 和 3 同时出现时，位于两者之间的特征 2 读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>cos</mi><mo>⁡</mo><mn>72</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>≈</mo><mn>0.309</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2\cos72°-0.309\approx0.309\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">72°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.309</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>而特征 1 和 3 自己读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mn>144</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>&lt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1+\cos144°-0.309&lt;0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">144°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>被截为 0：这些错误只在两个特征同时出现时才会发生。</p>
+</div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">观察内部，以及叠加的玩具模型</span></div>
+<p>训练模块 5 的双块模型。用输出层解码嵌入之后以及每个块之后的残差流，并给留出文本打分。然后取 3,000 个 near 短语最后一个词处的残差流，用探针读取句子主语的单复数，在 2,000 个短语上训练，在 1,000 个短语上测试。最后训练叠加的玩具模型：五个重要性依次递减的特征经过两个维度，特征分别一直出现、在 10% 的时间出现和在 5% 的时间出现。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import math
+import random
+
+import numpy as np
+
+NOUNS = [(&quot;cat&quot;, &quot;cats&quot;), (&quot;dog&quot;, &quot;dogs&quot;), (&quot;bird&quot;, &quot;birds&quot;), (&quot;fox&quot;, &quot;foxes&quot;),
+         (&quot;hen&quot;, &quot;hens&quot;), (&quot;bee&quot;, &quot;bees&quot;), (&quot;frog&quot;, &quot;frogs&quot;), (&quot;mouse&quot;, &quot;mice&quot;)]
+ADJECTIVES = [&quot;small&quot;, &quot;red&quot;, &quot;big&quot;, &quot;quiet&quot;]
+VERBS = [(&quot;sees&quot;, &quot;see&quot;), (&quot;chases&quot;, &quot;chase&quot;), (&quot;likes&quot;, &quot;like&quot;), (&quot;follows&quot;, &quot;follow&quot;)]
+DETERMINERS = ((&quot;the&quot;, &quot;a&quot;), (&quot;the&quot;, &quot;some&quot;))         # singular, plural
+P_ADJ, P_NEAR = 1 / 3, 1 / 4                          # another adjective; a &quot;near&quot; phrase
+
+
+def noun_phrase(rng, out):
+    plural = rng.random() &lt; 0.5
+    out.append(rng.choice(DETERMINERS[plural]))
+    while rng.random() &lt; P_ADJ:
+        out.append(rng.choice(ADJECTIVES))
+    out.append(rng.choice(NOUNS)[plural])
+    return plural
+
+
+def sentence(rng):
+    out = []
+    plural = noun_phrase(rng, out)                    # the subject
+    if rng.random() &lt; P_NEAR:
+        out.append(&quot;near&quot;)
+        noun_phrase(rng, out)
+    out.append(rng.choice(VERBS)[plural])             # agrees with the subject
+    noun_phrase(rng, out)                             # the object
+    return out + [&quot;.&quot;]
+
+
+rng = random.Random(0)
+train = [w for _ in range(20000) for w in sentence(rng)]
+test = [w for _ in range(2000) for w in sentence(rng)]
+words = sorted(set(train))
+index = {w: i for i, w in enumerate(words)}
+train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
+V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
+
+
+def init(layers, seed=0):
+    gen = np.random.default_rng(seed)
+    p = dict(E=gen.normal(0, 0.1, (V, d)), P=gen.normal(0, 0.1, (T, d)),
+             U=gen.normal(0, 1 / math.sqrt(d), (d, V)), c=np.zeros(V))
+    for l in range(layers):
+        for name, (rows, cols) in dict(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).items():
+            p[f&quot;{l}{name}&quot;] = gen.normal(0, 1 / math.sqrt(rows), (rows, cols))
+        p[f&quot;{l}b1&quot;], p[f&quot;{l}b2&quot;] = np.zeros(f), np.zeros(d)
+    return p
+
+
+def block(p, l, x):
+    &quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;
+    n = x.shape[1]
+    q, k, v = x @ p[f&quot;{l}Wq&quot;], x @ p[f&quot;{l}Wk&quot;], x @ p[f&quot;{l}Wv&quot;]
+    s = np.where(np.triu(np.ones((n, n), dtype=bool), 1), -np.inf, q @ k.transpose(0, 2, 1) / math.sqrt(d))
+    a = np.exp(s - s.max(-1, keepdims=True))
+    a /= a.sum(-1, keepdims=True)
+    o = a @ v
+    x1 = x + o @ p[f&quot;{l}Wo&quot;]
+    z = x1 @ p[f&quot;{l}W1&quot;] + p[f&quot;{l}b1&quot;]
+    r = np.maximum(z, 0)
+    return x1 + r @ p[f&quot;{l}W2&quot;] + p[f&quot;{l}b2&quot;], (x, q, k, v, a, o, x1, z, r)
+
+
+def block_backward(p, l, cache, dout, g):
+    &quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;
+    x, q, k, v, a, o, x1, z, r = cache
+    g[f&quot;{l}W2&quot;], g[f&quot;{l}b2&quot;] = np.einsum(&quot;btf,btd-&gt;fd&quot;, r, dout), dout.sum((0, 1))
+    dz = (dout @ p[f&quot;{l}W2&quot;].T) * (z &gt; 0)
+    g[f&quot;{l}W1&quot;], g[f&quot;{l}b1&quot;] = np.einsum(&quot;btd,btf-&gt;df&quot;, x1, dz), dz.sum((0, 1))
+    dx1 = dout + dz @ p[f&quot;{l}W1&quot;].T
+    g[f&quot;{l}Wo&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, o, dx1)
+    do = dx1 @ p[f&quot;{l}Wo&quot;].T
+    da, dv = do @ v.transpose(0, 2, 1), a.transpose(0, 2, 1) @ do
+    ds = a * (da - (da * a).sum(-1, keepdims=True)) / math.sqrt(d)   # back through the softmax
+    dq, dk = ds @ k, ds.transpose(0, 2, 1) @ q
+    for name, grad in ((&quot;Wq&quot;, dq), (&quot;Wk&quot;, dk), (&quot;Wv&quot;, dv)):
+        g[f&quot;{l}{name}&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, x, grad)
+    return dx1 + dq @ p[f&quot;{l}Wq&quot;].T + dk @ p[f&quot;{l}Wk&quot;].T + dv @ p[f&quot;{l}Wv&quot;].T
+
+
+def forward(p, X):
+    x = p[&quot;E&quot;][X] + p[&quot;P&quot;][:X.shape[1]]
+    caches = []
+    for l in range(sum(name.endswith(&quot;Wq&quot;) for name in p)):
+        x, cache = block(p, l, x)
+        caches.append(cache)
+    logits = x @ p[&quot;U&quot;] + p[&quot;c&quot;]
+    logp = logits - logits.max(-1, keepdims=True)
+    return logp - np.log(np.exp(logp).sum(-1, keepdims=True)), (X, x, caches)
+
+
+def loss_and_grads(p, X, Y):
+    logp, (X, x, caches) = forward(p, X)
+    loss = -np.take_along_axis(logp, Y[..., None], -1).mean()
+    dl = np.exp(logp)                                 # softmax minus one-hot, averaged
+    np.put_along_axis(dl, Y[..., None], np.take_along_axis(dl, Y[..., None], -1) - 1, -1)
+    dl /= Y.size
+    g = {&quot;U&quot;: np.einsum(&quot;btd,btv-&gt;dv&quot;, x, dl), &quot;c&quot;: dl.sum((0, 1))}
+    dx = dl @ p[&quot;U&quot;].T
+    for l in reversed(range(len(caches))):
+        dx = block_backward(p, l, caches[l], dx, g)
+    g[&quot;P&quot;], g[&quot;E&quot;] = dx.sum(0), np.zeros_like(p[&quot;E&quot;])
+    np.add.at(g[&quot;E&quot;], X, dx)
+    return loss, g
+
+
+def batch(ids, size, rs):
+    starts = rs.integers(0, len(ids) - T - 1, size)
+    return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
+
+
+def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
+    &quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;
+    p, rs = init(layers), np.random.default_rng(1)
+    m = {name: np.zeros_like(w) for name, w in p.items()}
+    v = {name: np.zeros_like(w) for name, w in p.items()}
+    for step in range(1, steps + 1):
+        _, g = loss_and_grads(p, *batch(train_ids, 32, rs))
+        for name in p:
+            m[name] = beta1 * m[name] + (1 - beta1) * g[name]
+            v[name] = beta2 * v[name] + (1 - beta2) * g[name] ** 2
+            direction = (m[name] / (1 - beta1 ** step)) / (np.sqrt(v[name] / (1 - beta2 ** step)) + 1e-8)
+            p[name] -= lr * (direction + (decay * p[name] if p[name].ndim == 2 else 0))
+    return p
+
+
+model = train_model(2)
+STAGES = [&quot;the embedding&quot;, &quot;block 1&quot;, &quot;block 2&quot;]
+
+
+def streams(p, X):
+    &quot;&quot;&quot;The residual stream after the embedding and after each block.&quot;&quot;&quot;
+    x = p[&quot;E&quot;][X] + p[&quot;P&quot;][:X.shape[1]]
+    out = [x]
+    for l in range(2):
+        x, _ = block(p, l, x)
+        out.append(x)
+    return out
+
+
+# The logit lens: decode each stage of the stream with the output layer, and score the held-out text
+n_held = (len(test_ids) - 1) // T
+HX, HY = test_ids[:n_held * T].reshape(n_held, T), test_ids[1:n_held * T + 1].reshape(n_held, T)
+for stage, x in zip(STAGES, streams(model, HX)):
+    logits = x @ model[&quot;U&quot;] + model[&quot;c&quot;]
+    logp = logits - logits.max(-1, keepdims=True)
+    logp -= np.log(np.exp(logp).sum(-1, keepdims=True))
+    print(f&quot;logit lens after {stage:13s}: {-np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2):.3f} bits per token&quot;)
+
+# A linear probe: at the last word of a near phrase, is the subject's number readable from the stream?
+prng = random.Random(11)
+features, labels = [[], [], []], []
+while len(labels) &lt; 3000:
+    s = sentence(prng)
+    at = next(i for i, w in enumerate(s) if any(w in pair for pair in VERBS))
+    ids = [index[w] for w in [&quot;.&quot;] + s[:at]]
+    if &quot;near&quot; in s and len(ids) &lt;= T:
+        for stage, x in enumerate(streams(model, np.array([ids]))):
+            features[stage].append(x[0, -1])
+        labels.append(int(s[at] in [plural for _, plural in VERBS]))
+labels = np.array(labels)
+
+
+def probe_accuracy(F, y, n_train=2000, steps=2000, lr=0.1, l2=1e-3):
+    &quot;&quot;&quot;Logistic regression on the first n_train examples; accuracy on the rest.&quot;&quot;&quot;
+    F = (F - F[:n_train].mean(0)) / (F[:n_train].std(0) + 1e-8)
+    w, b0 = np.zeros(F.shape[1]), 0.0
+    for _ in range(steps):
+        q = 1 / (1 + np.exp(-(F[:n_train] @ w + b0)))
+        w -= lr * (F[:n_train].T @ (q - y[:n_train]) / n_train + l2 * w)
+        b0 -= lr * (q - y[:n_train]).mean()
+    return ((F[n_train:] @ w + b0 &gt; 0) == y[n_train:]).mean()
+
+
+for stage, F in zip(STAGES, features):
+    print(f&quot;probe for the subject's number after {stage:13s}: {probe_accuracy(np.array(F), labels):.3f} on 1,000 held-out phrases&quot;)
+
+# The toy model of superposition (Elhage and others, 2022): five features through two dimensions
+importance = 0.8 ** np.arange(5)
+
+
+def superposition(p_active, steps=10000, batch_size=1024, lr=0.01, seed=0):
+    &quot;&quot;&quot;Train x' = ReLU(W^T W x + b), W of shape 2 x 5, on features active with probability p_active.&quot;&quot;&quot;
+    rs = np.random.default_rng(seed)
+    params = [rs.normal(0, 0.1, (2, 5)), np.zeros(5)]
+    m, v = [np.zeros_like(q) for q in params], [np.zeros_like(q) for q in params]
+    for step in range(1, steps + 1):
+        W, b = params
+        x = rs.uniform(0, 1, (batch_size, 5)) * (rs.uniform(size=(batch_size, 5)) &lt; p_active)
+        h = x @ W.T                                   # two hidden numbers per example
+        pre = h @ W + b
+        d_pre = 2 * importance * (np.maximum(pre, 0) - x) * (pre &gt; 0) / batch_size
+        grads = [h.T @ d_pre + W @ d_pre.T @ x, d_pre.sum(0)]   # W appears twice: in h and in the readout
+        for i, g in enumerate(grads):
+            m[i] = 0.9 * m[i] + 0.1 * g
+            v[i] = 0.999 * v[i] + 0.001 * g ** 2
+            params[i] -= lr * (m[i] / (1 - 0.9 ** step)) / (np.sqrt(v[i] / (1 - 0.999 ** step)) + 1e-8)
+    return params
+
+
+print(&quot;features active    lengths of the five columns of W   stored   angles between stored directions&quot;)
+for p_active in (1.0, 0.1, 0.05):
+    W, b = superposition(p_active)
+    lengths = np.linalg.norm(W, axis=0)
+    angles = np.sort(np.degrees(np.arctan2(W[1], W[0]))[lengths &gt; 0.5] % 360)
+    gaps = np.diff(np.append(angles, angles[0] + 360))
+    print(f&quot;{p_active:9.0%} of the time   &quot; + &quot; &quot;.join(f&quot;{n:.2f}&quot; for n in lengths)
+          + f&quot;   {(lengths &gt; 0.5).sum():6d}   &quot; + &quot; &quot;.join(f&quot;{g:.0f}&quot; for g in gaps))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> math
+<span class="py-kw">import</span> random
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+
+NOUNS = [(<span class="py-str">&quot;cat&quot;</span>, <span class="py-str">&quot;cats&quot;</span>), (<span class="py-str">&quot;dog&quot;</span>, <span class="py-str">&quot;dogs&quot;</span>), (<span class="py-str">&quot;bird&quot;</span>, <span class="py-str">&quot;birds&quot;</span>), (<span class="py-str">&quot;fox&quot;</span>, <span class="py-str">&quot;foxes&quot;</span>),
+         (<span class="py-str">&quot;hen&quot;</span>, <span class="py-str">&quot;hens&quot;</span>), (<span class="py-str">&quot;bee&quot;</span>, <span class="py-str">&quot;bees&quot;</span>), (<span class="py-str">&quot;frog&quot;</span>, <span class="py-str">&quot;frogs&quot;</span>), (<span class="py-str">&quot;mouse&quot;</span>, <span class="py-str">&quot;mice&quot;</span>)]
+ADJECTIVES = [<span class="py-str">&quot;small&quot;</span>, <span class="py-str">&quot;red&quot;</span>, <span class="py-str">&quot;big&quot;</span>, <span class="py-str">&quot;quiet&quot;</span>]
+VERBS = [(<span class="py-str">&quot;sees&quot;</span>, <span class="py-str">&quot;see&quot;</span>), (<span class="py-str">&quot;chases&quot;</span>, <span class="py-str">&quot;chase&quot;</span>), (<span class="py-str">&quot;likes&quot;</span>, <span class="py-str">&quot;like&quot;</span>), (<span class="py-str">&quot;follows&quot;</span>, <span class="py-str">&quot;follow&quot;</span>)]
+DETERMINERS = ((<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;a&quot;</span>), (<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;some&quot;</span>))         <span class="py-com"># singular, plural</span>
+P_ADJ, P_NEAR = <span class="py-num">1</span> / <span class="py-num">3</span>, <span class="py-num">1</span> / <span class="py-num">4</span>                          <span class="py-com"># another adjective; a &quot;near&quot; phrase</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">noun_phrase</span>(rng, out):
+    plural = rng.<span class="py-fn">random</span>() &lt; <span class="py-num">0.5</span>
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(DETERMINERS[plural]))
+    <span class="py-kw">while</span> rng.<span class="py-fn">random</span>() &lt; P_ADJ:
+        out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(ADJECTIVES))
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(NOUNS)[plural])
+    <span class="py-kw">return</span> plural
+
+
+<span class="py-kw">def</span> <span class="py-def">sentence</span>(rng):
+    out = []
+    plural = <span class="py-fn">noun_phrase</span>(rng, out)                    <span class="py-com"># the subject</span>
+    <span class="py-kw">if</span> rng.<span class="py-fn">random</span>() &lt; P_NEAR:
+        out.<span class="py-fn">append</span>(<span class="py-str">&quot;near&quot;</span>)
+        <span class="py-fn">noun_phrase</span>(rng, out)
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(VERBS)[plural])             <span class="py-com"># agrees with the subject</span>
+    <span class="py-fn">noun_phrase</span>(rng, out)                             <span class="py-com"># the object</span>
+    <span class="py-kw">return</span> out + [<span class="py-str">&quot;.&quot;</span>]
+
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">0</span>)
+train = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+test = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+words = <span class="py-bi">sorted</span>(<span class="py-bi">set</span>(train))
+index = {w: i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(words)}
+train_ids, test_ids = np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> train]), np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> test])
+V, T, d, f = <span class="py-bi">len</span>(words), <span class="py-num">16</span>, <span class="py-num">32</span>, <span class="py-num">64</span>                   <span class="py-com"># vocabulary, context, width, MLP width</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">init</span>(layers, seed=<span class="py-num">0</span>):
+    gen = np.random.<span class="py-fn">default_rng</span>(seed)
+    p = <span class="py-bi">dict</span>(E=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (V, d)), P=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (T, d)),
+             U=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(d), (d, V)), c=np.<span class="py-fn">zeros</span>(V))
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(layers):
+        <span class="py-kw">for</span> name, (rows, cols) <span class="py-kw">in</span> <span class="py-bi">dict</span>(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).<span class="py-fn">items</span>():
+            p[<span class="py-str">f&quot;{l}{name}&quot;</span>] = gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(rows), (rows, cols))
+        p[<span class="py-str">f&quot;{l}b1&quot;</span>], p[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">zeros</span>(f), np.<span class="py-fn">zeros</span>(d)
+    <span class="py-kw">return</span> p
+
+
+<span class="py-kw">def</span> <span class="py-def">block</span>(p, l, x):
+    <span class="py-str">&quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;</span>
+    n = x.shape[<span class="py-num">1</span>]
+    q, k, v = x @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>]
+    s = np.<span class="py-fn">where</span>(np.<span class="py-fn">triu</span>(np.<span class="py-fn">ones</span>((n, n), dtype=bool), <span class="py-num">1</span>), -np.inf, q @ k.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) / math.<span class="py-fn">sqrt</span>(d))
+    a = np.<span class="py-fn">exp</span>(s - s.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>))
+    a /= a.<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    o = a @ v
+    x1 = x + o @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>]
+    z = x1 @ p[<span class="py-str">f&quot;{l}W1&quot;</span>] + p[<span class="py-str">f&quot;{l}b1&quot;</span>]
+    r = np.<span class="py-fn">maximum</span>(z, <span class="py-num">0</span>)
+    <span class="py-kw">return</span> x1 + r @ p[<span class="py-str">f&quot;{l}W2&quot;</span>] + p[<span class="py-str">f&quot;{l}b2&quot;</span>], (x, q, k, v, a, o, x1, z, r)
+
+
+<span class="py-kw">def</span> <span class="py-def">block_backward</span>(p, l, cache, dout, g):
+    <span class="py-str">&quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;</span>
+    x, q, k, v, a, o, x1, z, r = cache
+    g[<span class="py-str">f&quot;{l}W2&quot;</span>], g[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btf,btd-&gt;fd&quot;</span>, r, dout), dout.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dz = (dout @ p[<span class="py-str">f&quot;{l}W2&quot;</span>].T) * (z &gt; <span class="py-num">0</span>)
+    g[<span class="py-str">f&quot;{l}W1&quot;</span>], g[<span class="py-str">f&quot;{l}b1&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btf-&gt;df&quot;</span>, x1, dz), dz.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dx1 = dout + dz @ p[<span class="py-str">f&quot;{l}W1&quot;</span>].T
+    g[<span class="py-str">f&quot;{l}Wo&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, o, dx1)
+    do = dx1 @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>].T
+    da, dv = do @ v.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>), a.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ do
+    ds = a * (da - (da * a).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)) / math.<span class="py-fn">sqrt</span>(d)   <span class="py-com"># back through the softmax</span>
+    dq, dk = ds @ k, ds.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ q
+    <span class="py-kw">for</span> name, grad <span class="py-kw">in</span> ((<span class="py-str">&quot;Wq&quot;</span>, dq), (<span class="py-str">&quot;Wk&quot;</span>, dk), (<span class="py-str">&quot;Wv&quot;</span>, dv)):
+        g[<span class="py-str">f&quot;{l}{name}&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, x, grad)
+    <span class="py-kw">return</span> dx1 + dq @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>].T + dk @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>].T + dv @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>].T
+
+
+<span class="py-kw">def</span> <span class="py-def">forward</span>(p, X):
+    x = p[<span class="py-str">&quot;E&quot;</span>][X] + p[<span class="py-str">&quot;P&quot;</span>][:X.shape[<span class="py-num">1</span>]]
+    caches = []
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">sum</span>(name.<span class="py-fn">endswith</span>(<span class="py-str">&quot;Wq&quot;</span>) <span class="py-kw">for</span> name <span class="py-kw">in</span> p)):
+        x, cache = <span class="py-fn">block</span>(p, l, x)
+        caches.<span class="py-fn">append</span>(cache)
+    logits = x @ p[<span class="py-str">&quot;U&quot;</span>] + p[<span class="py-str">&quot;c&quot;</span>]
+    logp = logits - logits.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    <span class="py-kw">return</span> logp - np.<span class="py-fn">log</span>(np.<span class="py-fn">exp</span>(logp).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)), (X, x, caches)
+
+
+<span class="py-kw">def</span> <span class="py-def">loss_and_grads</span>(p, X, Y):
+    logp, (X, x, caches) = <span class="py-fn">forward</span>(p, X)
+    loss = -np.<span class="py-fn">take_along_axis</span>(logp, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>).<span class="py-fn">mean</span>()
+    dl = np.<span class="py-fn">exp</span>(logp)                                 <span class="py-com"># softmax minus one-hot, averaged</span>
+    np.<span class="py-fn">put_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], np.<span class="py-fn">take_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>) - <span class="py-num">1</span>, -<span class="py-num">1</span>)
+    dl /= Y.size
+    g = {<span class="py-str">&quot;U&quot;</span>: np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btv-&gt;dv&quot;</span>, x, dl), <span class="py-str">&quot;c&quot;</span>: dl.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))}
+    dx = dl @ p[<span class="py-str">&quot;U&quot;</span>].T
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">reversed</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(caches))):
+        dx = <span class="py-fn">block_backward</span>(p, l, caches[l], dx, g)
+    g[<span class="py-str">&quot;P&quot;</span>], g[<span class="py-str">&quot;E&quot;</span>] = dx.<span class="py-bi">sum</span>(<span class="py-num">0</span>), np.<span class="py-fn">zeros_like</span>(p[<span class="py-str">&quot;E&quot;</span>])
+    np.add.<span class="py-fn">at</span>(g[<span class="py-str">&quot;E&quot;</span>], X, dx)
+    <span class="py-kw">return</span> loss, g
+
+
+<span class="py-kw">def</span> <span class="py-def">batch</span>(ids, size, rs):
+    starts = rs.<span class="py-fn">integers</span>(<span class="py-num">0</span>, <span class="py-bi">len</span>(ids) - T - <span class="py-num">1</span>, size)
+    <span class="py-kw">return</span> np.<span class="py-fn">stack</span>([ids[s:s + T] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts]), np.<span class="py-fn">stack</span>([ids[s + <span class="py-num">1</span>:s + T + <span class="py-num">1</span>] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts])
+
+
+<span class="py-kw">def</span> <span class="py-def">train_model</span>(layers, steps=<span class="py-num">1000</span>, lr=<span class="py-num">3e-3</span>, beta1=<span class="py-num">0.9</span>, beta2=<span class="py-num">0.95</span>, decay=<span class="py-num">0.1</span>):
+    <span class="py-str">&quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;</span>
+    p, rs = <span class="py-fn">init</span>(layers), np.random.<span class="py-fn">default_rng</span>(<span class="py-num">1</span>)
+    m = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    v = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, steps + <span class="py-num">1</span>):
+        _, g = <span class="py-fn">loss_and_grads</span>(p, *<span class="py-fn">batch</span>(train_ids, <span class="py-num">32</span>, rs))
+        <span class="py-kw">for</span> name <span class="py-kw">in</span> p:
+            m[name] = beta1 * m[name] + (<span class="py-num">1</span> - beta1) * g[name]
+            v[name] = beta2 * v[name] + (<span class="py-num">1</span> - beta2) * g[name] ** <span class="py-num">2</span>
+            direction = (m[name] / (<span class="py-num">1</span> - beta1 ** step)) / (np.<span class="py-fn">sqrt</span>(v[name] / (<span class="py-num">1</span> - beta2 ** step)) + <span class="py-num">1e-8</span>)
+            p[name] -= lr * (direction + (decay * p[name] <span class="py-kw">if</span> p[name].ndim == <span class="py-num">2</span> <span class="py-kw">else</span> <span class="py-num">0</span>))
+    <span class="py-kw">return</span> p
+
+
+model = <span class="py-fn">train_model</span>(<span class="py-num">2</span>)
+STAGES = [<span class="py-str">&quot;the embedding&quot;</span>, <span class="py-str">&quot;block 1&quot;</span>, <span class="py-str">&quot;block 2&quot;</span>]
+
+
+<span class="py-kw">def</span> <span class="py-def">streams</span>(p, X):
+    <span class="py-str">&quot;&quot;&quot;The residual stream after the embedding and after each block.&quot;&quot;&quot;</span>
+    x = p[<span class="py-str">&quot;E&quot;</span>][X] + p[<span class="py-str">&quot;P&quot;</span>][:X.shape[<span class="py-num">1</span>]]
+    out = [x]
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
+        x, _ = <span class="py-fn">block</span>(p, l, x)
+        out.<span class="py-fn">append</span>(x)
+    <span class="py-kw">return</span> out
+
+
+<span class="py-com"># The logit lens: decode each stage of the stream with the output layer, and score the held-out text</span>
+n_held = (<span class="py-bi">len</span>(test_ids) - <span class="py-num">1</span>) // T
+HX, HY = test_ids[:n_held * T].<span class="py-fn">reshape</span>(n_held, T), test_ids[<span class="py-num">1</span>:n_held * T + <span class="py-num">1</span>].<span class="py-fn">reshape</span>(n_held, T)
+<span class="py-kw">for</span> stage, x <span class="py-kw">in</span> <span class="py-bi">zip</span>(STAGES, <span class="py-fn">streams</span>(model, HX)):
+    logits = x @ model[<span class="py-str">&quot;U&quot;</span>] + model[<span class="py-str">&quot;c&quot;</span>]
+    logp = logits - logits.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    logp -= np.<span class="py-fn">log</span>(np.<span class="py-fn">exp</span>(logp).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>))
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;logit lens after {stage:13s}: {-np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2):.3f} bits per token&quot;</span>)
+
+<span class="py-com"># A linear probe: at the last word of a near phrase, is the subject's number readable from the stream?</span>
+prng = random.<span class="py-fn">Random</span>(<span class="py-num">11</span>)
+features, labels = [[], [], []], []
+<span class="py-kw">while</span> <span class="py-bi">len</span>(labels) &lt; <span class="py-num">3000</span>:
+    s = <span class="py-fn">sentence</span>(prng)
+    at = <span class="py-bi">next</span>(i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(s) <span class="py-kw">if</span> <span class="py-bi">any</span>(w <span class="py-kw">in</span> pair <span class="py-kw">for</span> pair <span class="py-kw">in</span> VERBS))
+    ids = [index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> [<span class="py-str">&quot;.&quot;</span>] + s[:at]]
+    <span class="py-kw">if</span> <span class="py-str">&quot;near&quot;</span> <span class="py-kw">in</span> s <span class="py-kw">and</span> <span class="py-bi">len</span>(ids) &lt;= T:
+        <span class="py-kw">for</span> stage, x <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(<span class="py-fn">streams</span>(model, np.<span class="py-fn">array</span>([ids]))):
+            features[stage].<span class="py-fn">append</span>(x[<span class="py-num">0</span>, -<span class="py-num">1</span>])
+        labels.<span class="py-fn">append</span>(<span class="py-bi">int</span>(s[at] <span class="py-kw">in</span> [plural <span class="py-kw">for</span> _, plural <span class="py-kw">in</span> VERBS]))
+labels = np.<span class="py-fn">array</span>(labels)
+
+
+<span class="py-kw">def</span> <span class="py-def">probe_accuracy</span>(F, y, n_train=<span class="py-num">2000</span>, steps=<span class="py-num">2000</span>, lr=<span class="py-num">0.1</span>, l2=<span class="py-num">1e-3</span>):
+    <span class="py-str">&quot;&quot;&quot;Logistic regression on the first n_train examples; accuracy on the rest.&quot;&quot;&quot;</span>
+    F = (F - F[:n_train].<span class="py-fn">mean</span>(<span class="py-num">0</span>)) / (F[:n_train].<span class="py-fn">std</span>(<span class="py-num">0</span>) + <span class="py-num">1e-8</span>)
+    w, b0 = np.<span class="py-fn">zeros</span>(F.shape[<span class="py-num">1</span>]), <span class="py-num">0.0</span>
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(steps):
+        q = <span class="py-num">1</span> / (<span class="py-num">1</span> + np.<span class="py-fn">exp</span>(-(F[:n_train] @ w + b0)))
+        w -= lr * (F[:n_train].T @ (q - y[:n_train]) / n_train + l2 * w)
+        b0 -= lr * (q - y[:n_train]).<span class="py-fn">mean</span>()
+    <span class="py-kw">return</span> ((F[n_train:] @ w + b0 &gt; <span class="py-num">0</span>) == y[n_train:]).<span class="py-fn">mean</span>()
+
+
+<span class="py-kw">for</span> stage, F <span class="py-kw">in</span> <span class="py-bi">zip</span>(STAGES, features):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;probe for the subject's number after {stage:13s}: {probe_accuracy(np.array(F), labels):.3f} on 1,000 held-out phrases&quot;</span>)
+
+<span class="py-com"># The toy model of superposition (Elhage and others, 2022): five features through two dimensions</span>
+importance = <span class="py-num">0.8</span> ** np.<span class="py-fn">arange</span>(<span class="py-num">5</span>)
+
+
+<span class="py-kw">def</span> <span class="py-def">superposition</span>(p_active, steps=<span class="py-num">10000</span>, batch_size=<span class="py-num">1024</span>, lr=<span class="py-num">0.01</span>, seed=<span class="py-num">0</span>):
+    <span class="py-str">&quot;&quot;&quot;Train x' = ReLU(W^T W x + b), W of shape 2 x 5, on features active with probability p_active.&quot;&quot;&quot;</span>
+    rs = np.random.<span class="py-fn">default_rng</span>(seed)
+    params = [rs.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (<span class="py-num">2</span>, <span class="py-num">5</span>)), np.<span class="py-fn">zeros</span>(<span class="py-num">5</span>)]
+    m, v = [np.<span class="py-fn">zeros_like</span>(q) <span class="py-kw">for</span> q <span class="py-kw">in</span> params], [np.<span class="py-fn">zeros_like</span>(q) <span class="py-kw">for</span> q <span class="py-kw">in</span> params]
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, steps + <span class="py-num">1</span>):
+        W, b = params
+        x = rs.<span class="py-fn">uniform</span>(<span class="py-num">0</span>, <span class="py-num">1</span>, (batch_size, <span class="py-num">5</span>)) * (rs.<span class="py-fn">uniform</span>(size=(batch_size, <span class="py-num">5</span>)) &lt; p_active)
+        h = x @ W.T                                   <span class="py-com"># two hidden numbers per example</span>
+        pre = h @ W + b
+        d_pre = <span class="py-num">2</span> * importance * (np.<span class="py-fn">maximum</span>(pre, <span class="py-num">0</span>) - x) * (pre &gt; <span class="py-num">0</span>) / batch_size
+        grads = [h.T @ d_pre + W @ d_pre.T @ x, d_pre.<span class="py-bi">sum</span>(<span class="py-num">0</span>)]   <span class="py-com"># W appears twice: in h and in the readout</span>
+        <span class="py-kw">for</span> i, g <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(grads):
+            m[i] = <span class="py-num">0.9</span> * m[i] + <span class="py-num">0.1</span> * g
+            v[i] = <span class="py-num">0.999</span> * v[i] + <span class="py-num">0.001</span> * g ** <span class="py-num">2</span>
+            params[i] -= lr * (m[i] / (<span class="py-num">1</span> - <span class="py-num">0.9</span> ** step)) / (np.<span class="py-fn">sqrt</span>(v[i] / (<span class="py-num">1</span> - <span class="py-num">0.999</span> ** step)) + <span class="py-num">1e-8</span>)
+    <span class="py-kw">return</span> params
+
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;features active    lengths of the five columns of W   stored   angles between stored directions&quot;</span>)
+<span class="py-kw">for</span> p_active <span class="py-kw">in</span> (<span class="py-num">1.0</span>, <span class="py-num">0.1</span>, <span class="py-num">0.05</span>):
+    W, b = <span class="py-fn">superposition</span>(p_active)
+    lengths = np.linalg.<span class="py-fn">norm</span>(W, axis=<span class="py-num">0</span>)
+    angles = np.<span class="py-fn">sort</span>(np.<span class="py-fn">degrees</span>(np.<span class="py-fn">arctan2</span>(W[<span class="py-num">1</span>], W[<span class="py-num">0</span>]))[lengths &gt; <span class="py-num">0.5</span>] % <span class="py-num">360</span>)
+    gaps = np.<span class="py-fn">diff</span>(np.<span class="py-fn">append</span>(angles, angles[<span class="py-num">0</span>] + <span class="py-num">360</span>))
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{p_active:9.0%} of the time   &quot;</span> + <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{n:.2f}&quot;</span> <span class="py-kw">for</span> n <span class="py-kw">in</span> lengths)
+          + <span class="py-str">f&quot;   {(lengths &gt; 0.5).sum():6d}   &quot;</span> + <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{g:.0f}&quot;</span> <span class="py-kw">for</span> g <span class="py-kw">in</span> gaps))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>logit lens after the embedding: 4.718 bits per token
+logit lens after block 1      : 3.712 bits per token
+logit lens after block 2      : 2.479 bits per token
+probe for the subject's number after the embedding: 0.508 on 1,000 held-out phrases
+probe for the subject's number after block 1      : 0.524 on 1,000 held-out phrases
+probe for the subject's number after block 2      : 1.000 on 1,000 held-out phrases
+features active    lengths of the five columns of W   stored   angles between stored directions
+     100% of the time   1.00 1.00 0.00 0.01 0.02        2   90 270
+      10% of the time   1.02 1.00 0.04 1.01 1.01        4   90 90 90 90
+       5% of the time   1.14 1.13 1.13 1.13 1.10        5   75 72 67 72 73</code></pre></div>
+</div>
+<p>logit lens 展示了预测的形成过程。在嵌入之后直接解码，残差流的得分是每个词元（token）4.72 比特，比模块 1 的一元模型还差，因为输出层从未被训练过在那里读取它。第一个块之后得分为 3.71，第二个块之后为 2.479，也就是模型自己的输出。探针展示了主语的单复数传到了哪里。在 near 短语的最后一个词处，也就是预测动词的位置，嵌入之后读不出单复数（0.508），第一个块之后也读不出（0.524），但第二个块之后可以，而且完全准确。只有注意力能在位置之间搬运信息，所以一定是第二个块的注意力把它带到了那里，至少是以线性探针能读出的形式；这与模块 5 的解释一致：第一个块标出主语，第二个块把它取过来。0.508 还可以充当基线，因为那个词自己的嵌入说明不了主语的任何情况。</p>
+<p>玩具模型的形状随稀疏程度而变。每个特征都一直出现时，它把最重要的两个特征存成直角，丢掉另外三个，改为输出它们的平均值。特征在 10% 的时间出现时，能容纳四个特征，排成两对方向相反的向量，但不是最重要的四个：这次运行漏掉的是第三个，这种排列的损失比漏掉第五个更高，而训练并不总能跳出这种排列。特征在 5% 的时间出现时，五个全部容纳得下，排成一个相隔约 72° 的五边形。换用其他随机种子，10% 的设置会存储三个、四个或五个特征，而最稀疏的设置有时停在四个。</p>
+<span class="section-anchor" id="release"></span>
+<div class="section-header"><span class="section-num">3</span><h2>发布</h2></div>
+<p>在模型发布之前，开发者会测量它可能在哪些方面出错，并公开他们的发现。有三件事尤其值得注意。</p>
+<p><strong>记忆</strong>（memorisation）。语言模型能逐字复现训练数据的某些部分。Carlini 等（2021）从 GPT-2 中提取出数百条逐字照搬的序列，其中包括姓名、电话号码和电子邮件地址。Carlini 等（2023）发现，记忆随模型规模、一段文本被重复的次数以及提示词的长度呈对数线性增长。去重（模块 8）能减少记忆；测试时，用已知训练文本的开头去提示模型，统计逐字照搬的续写有多少。</p>
+<p><strong>偏见</strong>（bias）。在网络上训练的模型会继承网络中的种种关联。BBQ（Parrish 等，2022）这样的基准衡量模型的回答有多常依赖社会刻板印象。</p>
+<p><strong>文档记录</strong>。一份<strong>模型卡</strong>（model card；Mitchell 等，2019）是随模型一起发布的简短文档。它说明模型适用于什么、不适用于什么，如何训练、用什么数据训练，如何评估、在哪些群体上评估，已知的局限，以及其他伦理方面的考虑。对基础模型来说，模型卡汇集了本系列其余各课的内容：数据的数据表和许可（模块 9），连同设置和区间一起报告的评估（模块 13），记忆和安全测试，以及训练的计算量、能耗和排放（模块 12），Meta 的模型卡就报告了这些。欧盟的《人工智能法案》为通用模型的提供者增加了法律义务（模块 9）。</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>本站相关内容</h2></div>
+<p><a href="../ai/module_07_ZH.html#s10">AI 系列模块 7</a> 讲解幻觉和校准，<a href="../ai/module_07_ZH.html#s11">其第 11 节</a>讲解谄媚和提示词注入。<a href="../ai/module_09_ZH.html#s10">AI 系列模块 9</a> 讲解发布之前的安全训练。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-16-1"><div class="ex-label"><span class="ex-num">练习 16.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">探针的准确率</span></div>
+<p>一个探针把 200 个留出短语标为单数或复数。在 100 个真正的复数短语中，它把 88 个标为复数；在 100 个真正的单数短语中，它把 92 个标为单数。它的准确率是多少？它对“复数”的精确率和召回率各是多少？给出准确率的 95% 区间。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>它在 200 个短语中标对了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88</mn><mo>+</mo><mn>92</mn><mo>=</mo><mn>180</mn></mrow><annotation encoding="application/x-tex">88+92=180</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">92</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">180</span></span></span></span> 个，即 90%。它把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">88+8=96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">96</span></span></span></span> 个短语标为复数，其中 88 个确实是复数，精确率为 0.917；它找出了 100 个复数短语中的 88 个，召回率为 0.88。标准误为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.9</mn><mo>×</mo><mn>0.1</mn><mi mathvariant="normal">/</mi><mn>200</mn></mrow></msqrt><mo>≈</mo><mn>0.0212</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{0.9\times0.1/200}\approx0.0212\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.1/200</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.0212</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以区间约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>4.2</mn></mrow><annotation encoding="application/x-tex">\pm4.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">4.2</span></span></span></span> 个百分点，即 85.8% 到 94.2%（模块 13）。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-16-2"><div class="ex-label"><span class="ex-num">练习 16.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">成角度时的干扰</span></div>
+<p>两个特征存为夹角为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span> 的单位向量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">w_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">w_2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每个都按 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mtext> </mtext><msub><mi>w</mi><mi>j</mi></msub><mo>⋅</mo><mi>h</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(0,\,w_j\cdot h+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 读回。只有特征 1 出现，取值为 1，所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">h=w_1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>加偏置之前，特征 2 读出多少？什么样的偏置能让它归零？这时特征 1 读出多少？分别就 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>60</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\theta=60°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">60°</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>90</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\theta=90°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">90°</span></span></span></span> 作答。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>特征 2 读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mo>⋅</mo><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">w_2\cdot w_1=\cos\theta\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>60° 时为 0.5，90° 时为 0。偏置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">-\cos\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span> 能让它归零，特征 1 则剩下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">1-\cos\theta\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>60° 时为 0.5，只有其值的一半；90° 时为 1，此时根本不需要偏置。方向越接近，干扰越大，消除干扰所损失的信号也越多。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-16-3"><div class="ex-label"><span class="ex-num">练习 16.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">稀疏为何能腾出空间</span></div>
+<p>五个特征各自以概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 独立出现，存储在两个维度中。只有两个或更多特征同时出现时才会产生干扰。分别求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">p=1\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span>0.1 和 0.05 时发生这种情况的概率。然后，已知 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 维空间中两个随机单位向量的余弦均值为 0、标准差为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mi>d</mi></msqrt><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1/\sqrt d\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1822em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">d</span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>解释为什么远多于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 个的特征可以共享 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 个维度而几乎不相互干扰。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>至多一个特征出现的概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>5</mn></msup><mo>+</mo><mn>5</mn><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>4</mn></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(1-p)^5+5p(1-p)^4\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以两个或更多特征同时出现的概率在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时为 1，在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">p=0.1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.1</span></span></span></span> 时为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><msup><mn>0.9</mn><mn>5</mn></msup><mo>+</mo><mn>5</mn><mo>×</mo><mn>0.1</mn><mo>×</mo><msup><mn>0.9</mn><mn>4</mn></msup><mo stretchy="false">)</mo><mo>≈</mo><mn>0.081</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1-(0.9^5+5\times0.1\times0.9^4)\approx0.081\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.081</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p=0.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span> 时约为 0.023。特征越稀疏，干扰真正造成损失的时刻就越少，模型也就负担得起存储更多的特征。在高维空间中还有余地：随机方向近乎正交，余弦约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mi>d</mi></msqrt><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1/\sqrt d\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1822em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">d</span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>4,096</mn></mrow><annotation encoding="application/x-tex">d=4{,}096</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span></span></span></span> 时为 0.016，而两两余弦都低于某个小界限的方向，其数目随 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 指数增长。宽度为 4,096 的模型可以容纳远多于 4,096 个这样的特征，每个特征只向其他特征泄漏一点点。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>logit lens 做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">把输出层用在某个中间块之后的残差流上</button></li><li><button type="button" class="quiz-opt" data-i="1">在每一层的激活上训练一个新模型</button></li><li><button type="button" class="quiz-opt" data-i="2">去掉一个块，测量损失的变化</button></li></ol><div class="quiz-expl" hidden>它展示模型如果在那个块停下会预测什么，是一种粗略但廉价的观察方式。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>探针从某一层以 100% 的准确率读出某个属性。这说明了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">模型在那一层用到了这个属性</button></li><li><button type="button" class="quiz-opt" data-i="1">这个属性在那里可以线性地读出，但不能说明模型用到了它</button></li><li><button type="button" class="quiz-opt" data-i="2">那一层不计算任何别的东西</button></li></ol><div class="quiz-expl" hidden>“用到了它”是一个因果论断，要通过改变激活来检验，激活修补就是这样做的。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么模型能存储比它的维数更多的特征？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">因为 ReLU 使维数翻倍</button></li><li><button type="button" class="quiz-opt" data-i="1">因为稀疏的特征很少同时出现，所以它们之间的干扰很少造成影响</button></li><li><button type="button" class="quiz-opt" data-i="2">因为每个特征都存储在一个神经元中</button></li></ol><div class="quiz-expl" hidden>在玩具模型中，一旦每个特征只在 5% 的时间出现，五个特征就都能放进两个维度。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="16"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_15_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">超越文本，也超越 Transformer</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

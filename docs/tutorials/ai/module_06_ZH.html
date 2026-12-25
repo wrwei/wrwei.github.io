@@ -115543,6 +115543,9 @@ L 177.262271 32.695357
 <div class="section-header" data-sec="s7"><span class="section-num">7</span><h2>模型的三种形状</h2></div>
 <div class="sec-meta">≈ 15 分钟阅读</div>
 <p>同一个块可以通过三种方式连接。这三种形状的不同之处在于哪些位置可以关注哪些位置，以及它们被训练来预测什么，并且它们的注意力掩码最清晰地区分了它们：编码器的完整正方形，解码器的下三角形，连接两者的交叉注意力的完整矩形（图 6.13）。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_06_ZH.html#mlm">基础模型与预训练，模块 6</a> 在同一段文本上运行这三种结构背后的预训练目标（掩码、片段破坏、前缀和替换 token），并统计每种目标从多少个位置学习。</p>
+</div>
 <figure class="fig" id="fig-06-16"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="DM Sans, system-ui, Segoe UI, sans-serif" fill="#1A2E4A">
 <defs><marker id="fig-06-16__arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
 <text x="120" y="25" font-size="14" fill="#1A2E4A" text-anchor="middle">编码器（BERT）</text>
@@ -116144,6 +116147,9 @@ m'&amp;=\max(m,m_b),\\
 <div class="section-header" data-sec="s11"><span class="section-num">11</span><h2>计算参数和 FLOP 次数</h2></div>
 <div class="sec-meta">≈ 22 分钟阅读</div>
 <p>模型宣传的参数规模描述存储量。计算量则取决于哪些权重参与乘法、多少 token 彼此可见，以及 kernel 是否计算被屏蔽的条目。从张量形状计数，可以得到假设明确的估计。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_04_ZH.html#params">基础模型与预训练，模块 4</a> 用同样的规则计算 GPT-2 small 和 Llama 2 7B 的参数量与训练浮点运算次数，并用循环核对带掩码的前向计算。</p>
+</div>
 <h3>先数一层再数堆栈</h3>
 <p>设残差宽度为 <span class="math-i">d</span>，查询头数为 <span class="math-i">h</span>，KV 头数为 <span class="math-i">n_{\text{kv}}</span>，头宽度为 <span class="math-i">d_{\text{head}}=d/h</span>。查询与输出投影各有 <span class="math-i">d^2</span> 个权重，键和值投影各有 <span class="math-i">d n_{\text{kv}}d_{\text{head}}</span> 个，所以注意力共有 <span class="math-i">2d^2+2d n_{\text{kv}}d_{\text{head}}</span> 个权重。普通多头注意力时，化为 <span class="math-i">4d^2</span>。</p>
 <p>SwiGLU 前馈网络有两个 <span class="math-i">d\times d_{\text{ff}}</span> 输入矩阵和一个 <span class="math-i">d_{\text{ff}}\times d</span> 输出矩阵，共 <span class="math-i">3dd_{\text{ff}}</span> 个权重。选择 <span class="math-i">d_{\text{ff}}\approx8d/3</span> 时，约为 <span class="math-i">8d^2</span>，与宽度 <span class="math-i">4d</span> 的普通双矩阵 FFN 相当。两个 RMSNorm 增益再增加 <span class="math-i">2d</span> 个参数；若有偏置，也须计入。普通多头注意力加上这一 FFN 预算，每层约有 <span class="math-i">12d^2</span> 个权重。</p>

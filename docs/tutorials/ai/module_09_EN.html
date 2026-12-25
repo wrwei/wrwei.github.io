@@ -469,6 +469,9 @@ accounting used in <a href="module_08_EN.html#s8">Module 08</a>, each trained pa
 Adam moments. That is 16 bytes before activations, temporary workspaces and output
 logits. For the case-study model, <span class="math-i">16\times9{,}550{,}729{,}216=152.812</span> GB of
 model states cannot fit on one 80 GB accelerator.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_14_EN.html#lora">Foundation Models and Pre-training, Module 14</a> counts LoRA’s parameters and compares prompting, fine-tuning, low-rank updates and distillation.</p>
+</div>
 <p>Memory here is in decimal GB, <span class="math-i">10^9</span> bytes. Capacity and usable memory must be read
 from the actual device and allocator; product labels do not establish an exact
 usable-byte budget. In particular, some advertised GB values correspond to GiB.
@@ -6326,6 +6329,9 @@ demonstration likelihood; DPO loss measures pair margins; RL reward measures
 the chosen proxy. Each remains a diagnostic, but promotion needs generated
 responses under deployment conditions. Lab 4’s near-zero off-policy DPO loss
 and declining task accuracy give a concrete reason to keep these distinct.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_13_EN.html#scoring">Foundation Models and Pre-training, Module 13</a> scores multiple-choice answers with and without length normalisation, and puts intervals and paired comparisons on the scores.</p>
+</div>
 <p>Use a layered evaluation. <a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noopener">IFEval</a> has 541
 prompts and 25 types of verifiable instruction. Domain checkers measure parse
 and structural pass rates. A general-capability battery prices forgetting.

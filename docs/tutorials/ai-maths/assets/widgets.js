@@ -842,6 +842,312 @@
     cliffRoot.querySelector('[data-cliff-reset]').addEventListener('click',function(){cliffSeed=1;cliffEps.value='0.1';cliffAlpha.value='0.5';cliffUpdate();});
     cliffUpdate();
   }
+  var raceRoot=document.querySelector('[data-widget="race"]');
+  if(raceRoot){
+    var racePrograms={plain:['load','add','store'],lock:['acquire','load','add','store','release'],cas:['load','cas']};
+    var raceText=zh?{load:'读取 x',add:'加 1',store:'写回 x',acquire:'获取锁',release:'释放锁',cas:'CAS(旧值 → 旧值 + 1)'}:{load:'load x',add:'add 1',store:'store x',acquire:'acquire the lock',release:'release the lock',cas:'CAS(old → old + 1)'};
+    var raceColours=['#2563eb','#c2410c'],raceNames=zh?['线程 A','线程 B']:['Thread A','Thread B'];
+    raceRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'方式':'Mode')+'<select data-race-mode><option value="plain">'+(zh?'普通更新':'Plain update')+'</option><option value="lock">'+(zh?'加锁':'With a lock')+'</option><option value="cas">'+(zh?'比较并交换':'Compare-and-swap')+'</option></select></label><button type="button" data-race-step="0">'+(zh?'线程 A 走一步':'Step thread A')+'</button><button type="button" data-race-step="1">'+(zh?'线程 B 走一步':'Step thread B')+'</button><button type="button" data-race-random>'+(zh?'随机调度':'Random schedule')+'</button><button type="button" data-race-reset>'+(zh?'重置':'Reset')+'</button></div><p class="race-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 400" role="img" aria-label="'+(zh?'左右两列是线程 A 和 B 的步骤，高亮的是各自的下一步；中间是共享变量 x 和锁；下方是已执行步骤的记录。':'Threads A and B on the left and right, with the next step of each highlighted; the shared variable x and the lock in the middle; a log of the steps taken below.')+'"></svg>';
+    var raceMode=raceRoot.querySelector('[data-race-mode]'),raceSvg=raceRoot.querySelector('svg'),raceStatus=raceRoot.querySelector('.race-status'),raceState=null,raceSeed=0;
+    function raceRng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+    function raceNew(){raceState={mode:raceMode.value,x:0,pc:[0,0],reg:[null,null],old:[null,null],lock:-1,done:[false,false],log:[],steps:0,waits:0,retries:0,schedule:''};}
+    function raceStep(t){
+      var s=raceState;if(s.done[t])return;
+      var prog=racePrograms[s.mode],op=prog[s.pc[t]],name=raceNames[t],msg='';
+      s.steps++;s.schedule+=t?'B':'A';
+      if(op==='load'){s.reg[t]=s.x;if(s.mode==='cas')s.old[t]=s.x;msg=raceText.load+' → '+s.x;s.pc[t]++;}
+      else if(op==='add'){s.reg[t]+=1;msg=raceText.add+' → '+s.reg[t];s.pc[t]++;}
+      else if(op==='store'){s.x=s.reg[t];msg=raceText.store+' ← '+s.reg[t];s.pc[t]++;}
+      else if(op==='acquire'){if(s.lock===-1){s.lock=t;msg=raceText.acquire;s.pc[t]++;}else{s.waits++;msg=zh?'等待锁（被'+raceNames[1-t]+' 持有）':'waits for the lock, held by '+raceNames[1-t];}}
+      else if(op==='release'){s.lock=-1;msg=raceText.release;s.pc[t]++;}
+      else if(op==='cas'){var o=s.old[t];if(s.x===o){s.x=o+1;msg='CAS('+o+' → '+(o+1)+')'+(zh?' 成功':' succeeds');s.pc[t]++;}else{s.retries++;msg='CAS('+o+' → '+(o+1)+')'+(zh?' 失败：x 已是 '+s.x+'，重新读取':' fails: x is now '+s.x+', so load again');s.pc[t]=0;}}
+      if(s.pc[t]>=prog.length)s.done[t]=true;
+      s.log.push({t:t,msg:name+(zh?'：':': ')+msg});
+    }
+    function raceSummary(){
+      var s=raceState;if(!(s.done[0]&&s.done[1]))return '';
+      var lost=2-s.x,extra=s.mode==='lock'?(zh?'等待了 '+s.waits+' 步。':' Steps spent waiting: '+s.waits+'.'):(s.mode==='cas'?(zh?'重试了 '+s.retries+' 次。':' Retries: '+s.retries+'.'):'');
+      return zh?'两个线程都已完成：x = '+s.x+'。'+(lost?'丢失了 '+lost+' 次更新。':'没有丢失更新。')+extra:'Both threads have finished: x = '+s.x+'. '+(lost?(lost===1?'One update lost.':lost+' updates lost.'):'No update lost.')+extra;
+    }
+    function raceEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function raceDraw(msg){
+      var s=raceState,prog=racePrograms[s.mode],out='';
+      for(var t=0;t<2;t++){
+        var x0=t?470:30,col=raceColours[t];
+        out+='<text x="'+x0+'" y="30" style="font-size:16px" font-weight="700" fill="'+col+'">'+raceNames[t]+'</text>';
+        for(var i=0;i<prog.length;i++){
+          var y=50+i*30,here=!s.done[t]&&i===s.pc[t];
+          out+='<rect x="'+x0+'" y="'+y+'" width="180" height="24" rx="4" fill="'+(here?'#e2e8f0':'none')+'" stroke="'+(here?col:'#e2e8f0')+'"/>';
+          out+='<text x="'+(x0+10)+'" y="'+(y+17)+'" font-size="13" fill="#1a2e4a">'+(i+1)+'. '+raceEsc(raceText[prog[i]])+'</text>';
+        }
+        var yr=50+prog.length*30+22;
+        if(s.mode==='cas')out+='<text x="'+x0+'" y="'+yr+'" font-size="13" fill="#1a2e4a">'+(zh?'期望值：':'expected: ')+(s.old[t]===null?'—':s.old[t])+'</text>';
+        else out+='<text x="'+x0+'" y="'+yr+'" font-size="13" fill="#1a2e4a">'+(zh?'寄存器：':'register: ')+(s.reg[t]===null?'—':s.reg[t])+'</text>';
+        if(s.done[t])out+='<text x="'+x0+'" y="'+(yr+20)+'" font-size="13" font-weight="700" fill="'+col+'">'+(zh?'已完成':'finished')+'</text>';
+      }
+      out+='<rect x="265" y="44" width="150" height="86" rx="8" fill="#f8fafc" stroke="#1a2e4a"/><text x="340" y="70" font-size="14" text-anchor="middle" fill="#1a2e4a">'+(zh?'共享变量':'shared')+' x</text><text x="340" y="115" style="font-size:38px" font-weight="700" text-anchor="middle" fill="#1a2e4a">'+s.x+'</text>';
+      if(s.mode==='lock')out+='<rect x="265" y="142" width="150" height="34" rx="8" fill="'+(s.lock<0?'#f8fafc':'#e2e8f0')+'" stroke="'+(s.lock<0?'#94a3b8':raceColours[s.lock])+'"/><text x="340" y="164" font-size="13" text-anchor="middle" fill="#1a2e4a">'+(zh?'锁：':'lock: ')+(s.lock<0?(zh?'空闲':'free'):raceNames[s.lock])+'</text>';
+      out+='<text x="30" y="266" font-size="13" font-weight="700" fill="#1a2e4a">'+(zh?'已执行的步骤':'Steps taken')+'</text>';
+      var first=Math.max(0,s.log.length-6);
+      for(var k=first;k<s.log.length;k++)out+='<text x="30" y="'+(290+(k-first)*19)+'" font-size="13" fill="'+raceColours[s.log[k].t]+'">'+(k+1)+'. '+raceEsc(s.log[k].msg)+'</text>';
+      raceSvg.innerHTML=out;
+      raceStatus.textContent=msg;
+      var d=raceRoot.dataset;d.valid='true';d.mode=s.mode;d.x=String(s.x);d.done=String(s.done[0]&&s.done[1]);d.lost=String(s.done[0]&&s.done[1]?2-s.x:0);d.waits=String(s.waits);d.retries=String(s.retries);d.steps=String(s.steps);d.schedule=s.schedule;
+    }
+    function raceStart(){raceNew();raceDraw(zh?'两个线程都要把 x 加 1。按按钮让一个线程走一步。':'Each thread will add 1 to x. Press a button to move one thread a step.');}
+    raceRoot.querySelectorAll('[data-race-step]').forEach(function(b){b.addEventListener('click',function(){
+      var t=Number(b.getAttribute('data-race-step'));
+      if(raceState.done[t]){raceDraw((zh?raceNames[t]+' 已经完成。':raceNames[t]+' has already finished. ')+raceSummary());return;}
+      raceStep(t);var last=raceState.log[raceState.log.length-1].msg;raceDraw(last+(zh?'。':'. ')+raceSummary());
+    });});
+    raceRoot.querySelector('[data-race-random]').addEventListener('click',function(){
+      raceSeed++;var rng=raceRng(raceSeed);raceNew();
+      for(var n=0;n<200&&!(raceState.done[0]&&raceState.done[1]);n++){var t=raceState.done[0]?1:(raceState.done[1]?0:(rng()<0.5?0:1));raceStep(t);}
+      raceDraw((zh?'随机调度 '+raceSeed+'：'+raceState.schedule+'。':'Random schedule '+raceSeed+': '+raceState.schedule+'. ')+raceSummary());
+    });
+    raceRoot.querySelector('[data-race-reset]').addEventListener('click',function(){raceSeed=0;raceStart();});
+    raceMode.addEventListener('change',raceStart);
+    raceStart();
+  }
+  var warpRoot=document.querySelector('[data-widget="warp"]');
+  if(warpRoot){
+    warpRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'步长（字）':'Stride (words)')+'<input data-warp-stride type="number" min="1" max="32" step="1" value="1"></label><label>'+(zh?'起点偏移（字）':'Shift (words)')+'<input data-warp-shift type="number" min="0" max="31" step="1" value="0"></label><label style="flex-direction:row;align-items:center;min-height:36px"><input data-warp-branch type="checkbox" style="min-height:0;width:1.1rem;height:1.1rem;margin:0"> '+(zh?'一半线程走另一分支':'Half the lanes branch')+'</label><button type="button" data-warp-reset>'+(zh?'重置':'Reset')+'</button></div><p class="warp-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 200" role="img" aria-label="'+(zh?'每一行是 128 字节的一段内存，分成四个 32 字节的扇区；蓝色格子是 32 个线程读取的 4 字节字，橙色框是被取回的扇区。下方显示每一轮中工作的线程。':'Each row is 128 bytes of memory, split into four 32-byte sectors; blue cells are the 4-byte words the 32 lanes read, and orange outlines mark the sectors fetched. Below, the lanes that work in each pass.')+'"></svg>';
+    var warpStride=warpRoot.querySelector('[data-warp-stride]'),warpShift=warpRoot.querySelector('[data-warp-shift]'),warpBranch=warpRoot.querySelector('[data-warp-branch]'),warpSvg=warpRoot.querySelector('svg'),warpStatus=warpRoot.querySelector('.warp-status');
+    function warpDraw(){
+      var stride=Number(warpStride.value),shift=Number(warpShift.value),branch=warpBranch.checked,d=warpRoot.dataset;
+      if(!(Number.isInteger(stride)&&stride>=1&&stride<=32&&Number.isInteger(shift)&&shift>=0&&shift<=31)){
+        d.valid='false';warpStatus.textContent=zh?'步长须为 1 到 32 的整数，偏移须为 0 到 31 的整数。':'The stride must be a whole number from 1 to 32, and the shift from 0 to 31.';return;
+      }
+      var words=[],sectors={},lines={};
+      for(var t=0;t<32;t++){var w=shift+stride*t;words.push(w);sectors[Math.floor(w*4/32)]=true;lines[Math.floor(w*4/128)]=true;}
+      var sectorList=Object.keys(sectors).map(Number),lineList=Object.keys(lines).map(Number).sort(function(a,b){return a-b;});
+      var nSec=sectorList.length,fetched=nSec*32,eff=100*128/fetched,laneEff=branch?50:100;
+      var wordSet={};words.forEach(function(w){wordSet[w]=true;});
+      var top=36,rowH=16,cell=18,left=82,out='';
+      out+='<text x="'+left+'" y="22" fill="#1a2e4a">'+(zh?'内存（每行 128 字节 = 4 个扇区）':'Memory (each row 128 bytes = 4 sectors)')+'</text>';
+      lineList.forEach(function(line,r){
+        var y=top+r*rowH;
+        out+='<text x="'+(left-8)+'" y="'+(y+12)+'" text-anchor="end" fill="#94a3b8">'+(line*128)+'</text>';
+        for(var s=0;s<4;s++){
+          var sec=line*4+s,got=!!sectors[sec];
+          out+='<rect x="'+(left+s*8*cell)+'" y="'+y+'" width="'+(8*cell)+'" height="'+(rowH-2)+'" fill="'+(got?'#fde7d9':'#ffffff')+'" stroke="'+(got?'#c2410c':'#e2e8f0')+'"/>';
+          for(var k=0;k<8;k++){var w=sec*8+k;if(wordSet[w])out+='<rect x="'+(left+(s*8+k)*cell+2)+'" y="'+(y+2)+'" width="'+(cell-4)+'" height="'+(rowH-6)+'" fill="#2563eb"/>';}
+        }
+      });
+      var y0=top+lineList.length*rowH+26;
+      var passes=branch?[[0,16],[16,32]]:[[0,32]];
+      passes.forEach(function(p,i){
+        var y=y0+i*24;
+        out+='<text x="'+(left-8)+'" y="'+(y+12)+'" text-anchor="end" fill="#1a2e4a">'+(branch?(zh?'第 '+(i+1)+' 轮':'pass '+(i+1)):(zh?'一轮':'one pass'))+'</text>';
+        for(var t=0;t<32;t++){var on=t>=p[0]&&t<p[1];out+='<rect x="'+(left+t*cell+2)+'" y="'+y+'" width="'+(cell-4)+'" height="16" fill="'+(on?'#1a2e4a':'#e2e8f0')+'"/>';}
+      });
+      var height=y0+passes.length*24+10;
+      warpSvg.setAttribute('viewBox','0 0 680 '+height);
+      warpSvg.innerHTML=out;
+      var msg=zh?('32 个线程共读取 128 字节；这个线程束取回 '+nSec+' 个扇区，共 '+fetched+' 字节，其中 '+eff.toFixed(1)+'% 被用到。'):('The 32 lanes read 128 bytes; the warp fetches '+nSec+' sector'+(nSec>1?'s':'')+', '+fetched+' bytes, of which '+eff.toFixed(1)+'% are used.');
+      msg+=branch?(zh?'分支把线程束分成两半：两条路径依次执行，每轮有一半线程空闲，只有 50% 的线程时隙在工作。':' The branch splits the warp: it runs both paths in turn with half the lanes idle in each, so only 50% of the lane slots do work.'):(zh?'所有线程走同一条路径。':' All lanes follow one path.');
+      warpStatus.textContent=msg;
+      d.valid='true';d.stride=String(stride);d.shift=String(shift);d.sectors=String(nSec);d.fetched=String(fetched);d.efficiency=eff.toFixed(1);d.branch=String(branch);d.laneEfficiency=String(laneEff);
+    }
+    [warpStride,warpShift].forEach(function(i){i.addEventListener('input',warpDraw);});
+    warpBranch.addEventListener('change',warpDraw);
+    warpRoot.querySelector('[data-warp-reset]').addEventListener('click',function(){warpStride.value='1';warpShift.value='0';warpBranch.checked=false;warpDraw();});
+    warpDraw();
+  }
+  var arRoot=document.querySelector('[data-widget="allreduce"]');
+  if(arRoot){
+    arRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'算法':'Algorithm')+'<select data-ar-algo><option value="ring">'+(zh?'环':'Ring')+'</option><option value="tree">'+(zh?'树':'Tree')+'</option></select></label><label>GPU<select data-ar-p><option value="4">4</option><option value="8" selected>8</option></select></label><button type="button" data-ar-step>'+(zh?'走一步':'Step')+'</button><button type="button" data-ar-run>'+(zh?'走完':'Run to the end')+'</button><button type="button" data-ar-reset>'+(zh?'重置':'Reset')+'</button><label>α (μs)<input data-ar-alpha type="number" min="0.1" max="100" step="0.1" value="5"></label><label>β (GB/s)<input data-ar-beta type="number" min="1" max="1000" step="1" value="50"></label><label>'+(zh?'曲线的 GPU 数':'GPUs in the plot')+'<input data-ar-pcost type="number" min="2" max="4096" step="1" value="64"></label></div><p class="ar-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 480" role="img" aria-label="'+(zh?'上：每个 GPU 的数据块，以及这一步收到的数据块。下：环和简单树的 all-reduce 时间随消息大小变化的曲线（对数坐标）及交点。':'Top: each GPU\'s chunks, and the chunks received in this step. Bottom: the time of ring and simple tree all-reduce against message size, on log scales, with their crossover.')+'"></svg>';
+    var arAlgo=arRoot.querySelector('[data-ar-algo]'),arP=arRoot.querySelector('[data-ar-p]'),arAlpha=arRoot.querySelector('[data-ar-alpha]'),arBeta=arRoot.querySelector('[data-ar-beta]'),arPcost=arRoot.querySelector('[data-ar-pcost]'),arSvg=arRoot.querySelector('svg'),arStatus=arRoot.querySelector('.ar-status'),arState=null;
+    function arPlan(algo,p){
+      var steps=[],s,i,gap;
+      if(algo==='ring'){
+        for(s=0;s<p-1;s++){var a=[];for(i=0;i<p;i++)a.push({from:i,to:(i+1)%p,chunks:[((i-s)%p+p)%p],add:true});steps.push({phase:'rs',sends:a});}
+        for(s=0;s<p-1;s++){var b=[];for(i=0;i<p;i++)b.push({from:i,to:(i+1)%p,chunks:[((i+1-s)%p+p)%p],add:false});steps.push({phase:'ag',sends:b});}
+      }else{
+        var all=[];for(i=0;i<p;i++)all.push(i);
+        for(gap=1;gap<p;gap*=2){var c=[];for(i=0;i<p;i+=2*gap)c.push({from:i+gap,to:i,chunks:all,add:true});steps.push({phase:'up',sends:c});}
+        for(gap=p/2;gap>=1;gap/=2){var e=[];for(i=0;i<p;i+=2*gap)e.push({from:i,to:i+gap,chunks:all,add:false});steps.push({phase:'down',sends:e});}
+      }
+      return steps;
+    }
+    function arNew(){
+      var p=Number(arP.value),buf=[];
+      for(var i=0;i<p;i++){var row=[];for(var c=0;c<p;c++)row.push(10*i+c);buf.push(row);}
+      var total=[];for(var c2=0;c2<p;c2++){var t=0;for(var j=0;j<p;j++)t+=10*j+c2;total.push(t);}
+      arState={algo:arAlgo.value,p:p,buf:buf,total:total,plan:arPlan(arAlgo.value,p),k:0,last:null};
+    }
+    function arApply(){
+      var st=arState;if(st.k>=st.plan.length)return;
+      var step=st.plan[st.k],vals=step.sends.map(function(m){return m.chunks.map(function(c){return st.buf[m.from][c];});});
+      step.sends.forEach(function(m,j){m.chunks.forEach(function(c,q){st.buf[m.to][c]=m.add?st.buf[m.to][c]+vals[j][q]:vals[j][q];});});
+      st.last=step;st.k++;
+    }
+    function arCorrect(){var st=arState;return st.buf.every(function(row){return row.every(function(v,c){return v===st.total[c];});});}
+    function arFmtBytes(n){return n>=1e9?(n/1e9).toPrecision(3)+' GB':n>=1e6?(n/1e6).toPrecision(3)+' MB':n>=1e3?(n/1e3).toPrecision(3)+' KB':Math.round(n)+' B';}
+    function arDraw(){
+      var st=arState,p=st.p,out='',boxW=p===8?72:120,gapX=p===8?82:150,x0=(680-((p-1)*gapX+boxW))/2,cellH=p===8?15:22,top=26;
+      var sentTo={},sentFrom={};if(st.last)st.last.sends.forEach(function(m){sentFrom[m.from]=m;sentTo[m.to]=m;});
+      for(var i=0;i<p;i++){
+        var x=x0+i*gapX;
+        out+='<text x="'+(x+boxW/2)+'" y="'+(top-8)+'" text-anchor="middle" fill="#1a2e4a">GPU '+i+'</text>';
+        for(var c=0;c<p;c++){
+          var y=top+c*cellH,v=st.buf[i][c],full=v===st.total[c],hot=sentTo[i]&&sentTo[i].chunks.indexOf(c)>=0;
+          out+='<rect x="'+x+'" y="'+y+'" width="'+boxW+'" height="'+(cellH-2)+'" rx="3" fill="'+(hot?'#fde7d9':(full?'#dbeafe':'#f8fafc'))+'" stroke="'+(hot?'#c2410c':'#e2e8f0')+'"/>';
+          out+='<text x="'+(x+boxW/2)+'" y="'+(y+cellH-5)+'" text-anchor="middle" fill="'+(full?'#2563eb':'#1a2e4a')+'">'+v+'</text>';
+        }
+      }
+      var yA=top+p*cellH+14;
+      if(st.last)st.last.sends.forEach(function(m){
+        var xa=x0+m.from*gapX+boxW/2,xb=x0+m.to*gapX+boxW/2,dir=xb>xa?1:-1;
+        if(Math.abs(m.to-m.from)===p-1&&st.algo==='ring'){out+='<path d="M'+xa+' '+(yA-6)+' V'+(yA+8)+' H'+xb+' V'+(yA-6)+'" fill="none" stroke="#c2410c" stroke-width="1.5"/><path d="M'+(xb-4)+' '+(yA-1)+' L'+xb+' '+(yA-8)+' L'+(xb+4)+' '+(yA-1)+'" fill="#c2410c"/>';}
+        else{out+='<line x1="'+(xa+dir*10)+'" y1="'+yA+'" x2="'+(xb-dir*10)+'" y2="'+yA+'" stroke="#c2410c" stroke-width="1.5"/><path d="M'+(xb-dir*10)+' '+(yA-4)+' L'+(xb-dir*3)+' '+yA+' L'+(xb-dir*10)+' '+(yA+4)+'" fill="#c2410c"/>';}
+      });
+      // cost plot
+      var alpha=Number(arAlpha.value)*1e-6,beta=Number(arBeta.value)*1e9,pc=Number(arPcost.value),valid=alpha>0&&beta>0&&Number.isInteger(pc)&&pc>=2&&pc<=4096;
+      var d=arRoot.dataset;d.algo=st.algo;d.p=String(p);d.step=String(st.k);d.steps=String(st.plan.length);d.done=String(st.k===st.plan.length);d.correct=String(arCorrect());d.valid=String(valid);
+      var L=70,R=640,T=yA+46,B=460;
+      if(valid){
+        var lg=Math.ceil(Math.log2(pc)-1e-9),ring=function(n){return 2*(pc-1)*alpha+2*(pc-1)/pc*n/beta;},tree=function(n){return 2*lg*(alpha+n/beta);};
+        var nMin=1e3,nMax=1e9,tMin=Math.min(ring(nMin),tree(nMin))/2,tMax=Math.max(ring(nMax),tree(nMax))*2;
+        var X=function(n){return L+(R-L)*Math.log(n/nMin)/Math.log(nMax/nMin);},Y=function(t){return B-(B-T)*Math.log(t/tMin)/Math.log(tMax/tMin);};
+        out+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="#94a3b8"/>';
+        [[1e3,'1 KB'],[1e6,'1 MB'],[1e9,'1 GB']].forEach(function(n){out+='<text x="'+X(n[0])+'" y="'+(B+16)+'" text-anchor="middle" fill="#94a3b8">'+n[1]+'</text>';});
+        for(var e=-7;e<=2;e++){var tt=Math.pow(10,e);if(tt>=tMin&&tt<=tMax)out+='<text x="'+(L-6)+'" y="'+(Y(tt)+4)+'" text-anchor="end" fill="#94a3b8">'+(tt>=1?tt+' s':tt>=1e-3?(tt*1e3)+' ms':(tt*1e6)+' μs')+'</text><line x1="'+L+'" y1="'+Y(tt)+'" x2="'+R+'" y2="'+Y(tt)+'" stroke="#e2e8f0"/>';}
+        [['ring',ring,'#2563eb'],['tree',tree,'#c2410c']].forEach(function(f){var pts=[];for(var k=0;k<=60;k++){var n=nMin*Math.pow(nMax/nMin,k/60);pts.push(X(n).toFixed(1)+','+Y(f[1](n)).toFixed(1));}out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+f[2]+'" stroke-width="2"/>';});
+        out+='<text x="'+(L+10)+'" y="'+(T+12)+'" fill="#2563eb">'+(zh?'环':'ring')+'</text><text x="'+(L+10)+'" y="'+(T+28)+'" fill="#c2410c">'+(zh?'简单树':'simple tree')+'</text>';
+        var cross=(2*(pc-1)-2*lg)*alpha*beta/(2*lg-2*(pc-1)/pc);
+        if(cross>nMin&&cross<nMax)out+='<line x1="'+X(cross)+'" y1="'+T+'" x2="'+X(cross)+'" y2="'+B+'" stroke="#1a2e4a" stroke-dasharray="4 3"/>';
+        d.crossover=String(Math.round(cross));d.ringMs1MB=(1e3*ring(1e6)).toFixed(3);d.treeMs1MB=(1e3*tree(1e6)).toFixed(3);
+        var phase=st.last?({rs:'reduce-scatter',ag:'all-gather',up:zh?'沿树向上求和':'summing up the tree',down:zh?'沿树向下广播':'broadcasting down the tree'})[st.last.phase]:'';
+        var msg=st.k===0?(zh?'每个 GPU 有 '+p+' 个数据块。按“走一步”。':'Each GPU holds '+p+' chunks. Press Step. '):(zh?'第 '+st.k+' 步，共 '+st.plan.length+' 步（'+phase+'）。':'Step '+st.k+' of '+st.plan.length+' ('+phase+'). ');
+        if(st.k===st.plan.length)msg+=zh?(arCorrect()?'每个 GPU 都得到了总和（蓝色）。':''):(arCorrect()?'Every GPU holds the sum (blue). ':'');
+        msg+=cross>0?(zh?('曲线：'+pc+' 个 GPU，两者在 '+arFmtBytes(cross)+' 处相交；小于它时简单树更快。'):('Plot: '+pc+' GPUs; the curves cross at '+arFmtBytes(cross)+', below which the simple tree is faster.')):(zh?('曲线：'+pc+' 个 GPU，环总是更快。'):('Plot: '+pc+' GPUs; the ring is always faster.'));
+        arStatus.textContent=msg;
+      }else{arStatus.textContent=zh?'α 和 β 须为正数，曲线的 GPU 数须为 2 到 4096 的整数。':'α and β must be positive, and the GPUs in the plot a whole number from 2 to 4096.';}
+      arSvg.innerHTML=out;
+    }
+    arRoot.querySelector('[data-ar-step]').addEventListener('click',function(){arApply();arDraw();});
+    arRoot.querySelector('[data-ar-run]').addEventListener('click',function(){while(arState.k<arState.plan.length)arApply();arDraw();});
+    arRoot.querySelector('[data-ar-reset]').addEventListener('click',function(){arNew();arDraw();});
+    [arAlgo,arP].forEach(function(el){el.addEventListener('change',function(){arNew();arDraw();});});
+    [arAlpha,arBeta,arPcost].forEach(function(el){el.addEventListener('input',arDraw);});
+    arNew();arDraw();
+  }
+  var bpeRoot=document.querySelector('[data-widget="bpe"]');
+  if(bpeRoot){
+    bpeRoot.innerHTML='<div class="widget-controls"><label style="flex:1 1 100%">'+(zh?'文本（单词之间用空格分开）':'Text (spaces separate words)')+'<textarea data-bpe-text rows="2" maxlength="2000" style="width:100%;min-height:3.4em;font:inherit;box-sizing:border-box">low low low low low lower new new new newer</textarea></label><button type="button" data-bpe-step>'+(zh?'合并一次':'Merge once')+'</button><button type="button" data-bpe-ten>'+(zh?'合并十次':'Merge ten times')+'</button><button type="button" data-bpe-reset>'+(zh?'重置':'Reset')+'</button></div><p class="bpe-status" role="status" aria-live="polite"></p><div data-bpe-tokens aria-label="'+(zh?'当前的词元，每个方框是一个词元；最新合并出的词元以黄色标出。':'The current tokens, one box each; the token made by the latest merge is shown in yellow.')+'" style="line-height:2.2;margin:.3rem 0 .5rem"></div><p data-bpe-merges style="font-size:.95em;margin:0"></p>';
+    var bpeText=bpeRoot.querySelector('[data-bpe-text]'),bpeStatus=bpeRoot.querySelector('.bpe-status'),bpeTokens=bpeRoot.querySelector('[data-bpe-tokens]'),bpeMergeList=bpeRoot.querySelector('[data-bpe-merges]'),bpeState=null;
+    function bpeNew(){
+      var all=bpeText.value.trim().split(/\s+/).filter(function(w){return w.length>0;}),words=all.slice(0,400);
+      var seqs=words.map(function(w){return Array.from(w).concat(['_']);}),base={};
+      seqs.forEach(function(sq){sq.forEach(function(c){base[c]=true;});});
+      bpeState={seqs:seqs,merges:[],base:Object.keys(base).length,initial:seqs.reduce(function(n,sq){return n+sq.length;},0),last:null,done:false,cut:all.length-words.length};
+    }
+    function bpeStep(){
+      var counts={},first={},order=0,best=null;
+      bpeState.seqs.forEach(function(sq){for(var i=0;i+1<sq.length;i++){var key=JSON.stringify([sq[i],sq[i+1]]);if(!(key in counts)){counts[key]=0;first[key]=order++;}counts[key]++;}});
+      Object.keys(counts).forEach(function(key){if(best===null||counts[key]>counts[best]||(counts[key]===counts[best]&&first[key]<first[best]))best=key;});
+      if(best===null){bpeState.done=true;return false;}
+      var pair=JSON.parse(best),joined=pair[0]+pair[1],made=0;
+      bpeState.seqs=bpeState.seqs.map(function(sq){var out=[];for(var i=0;i<sq.length;i++){if(i+1<sq.length&&sq[i]===pair[0]&&sq[i+1]===pair[1]){out.push(joined);i++;made++;}else out.push(sq[i]);}return out;});
+      bpeState.merges.push({a:pair[0],b:pair[1],count:counts[best],made:made});bpeState.last=joined;
+      if(bpeState.seqs.every(function(sq){return sq.length===1;}))bpeState.done=true;
+      return true;
+    }
+    function bpeEsc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function bpeDraw(){
+      var st=bpeState,d=bpeRoot.dataset,n=st.seqs.reduce(function(m,sq){return m+sq.length;},0),k=st.merges.length,box='display:inline-block;border:1px solid #94a3b8;border-radius:4px;padding:0 4px;margin:0 1px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;';
+      bpeTokens.innerHTML=st.seqs.map(function(sq){return '<span style="display:inline-flex;flex-wrap:wrap;max-width:100%;margin:0 .5em .25em 0">'+sq.map(function(t){return '<span style="'+box+(st.last!==null&&t===st.last?'background:#fde68a;border-color:#b45309;color:#1a2e4a':'')+'">'+bpeEsc(t)+'</span>';}).join('')+'</span>';}).join('');
+      var msg,pl=function(c,one,many){return c+' '+(c===1?one:many);};
+      if(st.seqs.length===0)msg=zh?'请输入一些文本。':'Type some text.';
+      else if(k===0)msg=zh?(st.seqs.length+' 个单词，'+n+' 个词元：'+st.base+' 个基本符号，“_”标记每个单词的结尾。按“合并一次”。'):(pl(st.seqs.length,'word','words')+', '+pl(n,'token','tokens')+': '+st.base+' base symbols, with _ marking the end of each word. Press Merge once.');
+      else{var m=st.merges[k-1];msg=zh?('第 '+k+' 次合并：'+m.a+' + '+m.b+' → '+m.a+m.b+'，共 '+m.count+' 次'+(m.made<m.count?'（相互重叠，实际合并 '+m.made+' 次）':'')+'。'+st.seqs.length+' 个单词，'+n+' 个词元（开始时 '+st.initial+' 个）；词表 '+st.base+' + '+k+' = '+(st.base+k)+'。'):('Merge '+k+': '+m.a+' + '+m.b+' → '+m.a+m.b+', '+m.count+(m.count===1?' time':' times')+(m.made<m.count?', of which '+m.made+' merged, since the pairs overlap':'')+'. '+pl(st.seqs.length,'word','words')+', '+pl(n,'token','tokens')+' ('+st.initial+' at the start); vocabulary '+st.base+' + '+k+' = '+(st.base+k)+'.');}
+      if(st.cut>0)msg+=zh?' 只用了前 400 个单词。':' Only the first 400 words are used.';
+      if(st.done&&st.seqs.length>0)msg+=zh?' 现在每个单词都是一个词元。':' Every word is now a single token.';
+      bpeStatus.textContent=msg;
+      var recent=st.merges.slice(-24).map(function(m){return bpeEsc(m.a+m.b)+' ×'+m.count;});
+      bpeMergeList.innerHTML=k?((zh?'已学到的合并（最近的 24 个）：':'Merges learned (latest 24): ')+recent.join(' · ')):'';
+      d.words=String(st.seqs.length);d.tokens=String(n);d.merges=String(k);d.vocab=String(st.base+k);d.last=st.last||'';d.done=String(st.done);
+    }
+    bpeRoot.querySelector('[data-bpe-step]').addEventListener('click',function(){bpeStep();bpeDraw();});
+    bpeRoot.querySelector('[data-bpe-ten]').addEventListener('click',function(){for(var i=0;i<10;i++)if(!bpeStep())break;bpeDraw();});
+    bpeRoot.querySelector('[data-bpe-reset]').addEventListener('click',function(){bpeNew();bpeDraw();});
+    bpeText.addEventListener('input',function(){bpeNew();bpeDraw();});
+    bpeNew();bpeDraw();
+  }
+  var mhRoot=document.querySelector('[data-widget="minhash"]');
+  if(mhRoot){
+    mhRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'带数 b':'Bands b')+'<input data-mh-bands type="number" min="1" max="50" step="1" value="20"></label><label>'+(zh?'每带行数 r':'Rows per band r')+'<input data-mh-rows type="number" min="1" max="20" step="1" value="5"></label><button type="button" data-mh-reset>'+(zh?'重置':'Reset')+'</button></div><p class="mh-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 360" role="img" aria-label="'+(zh?'S 形曲线：两个文档在 Jaccard 相似度为 s 时成为候选对的概率。圆点是植入的文档对，实心表示分带找到了它，空心表示漏掉了。':'The S-curve: the probability that two documents of Jaccard similarity s become candidates. Dots are the planted pairs, filled where banding found them and hollow where it missed them.')+'"></svg>';
+    var mhBands=mhRoot.querySelector('[data-mh-bands]'),mhRows=mhRoot.querySelector('[data-mh-rows]'),mhSvg=mhRoot.querySelector('svg'),mhStatus=mhRoot.querySelector('.mh-status');
+    var MH_P=2147483647,mhA=[],mhC=[],mhSeed=12345;
+    function mhRand(){mhSeed|=0;mhSeed=mhSeed+0x6D2B79F5|0;var t=Math.imul(mhSeed^mhSeed>>>15,1|mhSeed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+    for(var mi=0;mi<1000;mi++){mhA.push(1+Math.floor(mhRand()*(MH_P-1)));mhC.push(Math.floor(mhRand()*MH_P));}
+    var mhPairs=[],mhUsed={};
+    function mhId(){var x;do{x=Math.floor(mhRand()*2097152);}while(mhUsed[x]);mhUsed[x]=1;return x;}
+    for(var mj=1;mj<=19;mj++){var U=60,I=3*mj,aOnly=Math.floor((U-I)/2),A=[],B=[];for(var e=0;e<U;e++){var x=mhId();if(e<I){A.push(x);B.push(x);}else if(e<I+aOnly)A.push(x);else B.push(x);}mhPairs.push({s:I/U,A:A,B:B});}
+    function mhMin(set,i){var m=Infinity;for(var q=0;q<set.length;q++){var h=(mhA[i]*set[q]+mhC[i])%MH_P;if(h<m)m=h;}return m;}
+    function mhDraw(){
+      var b=Number(mhBands.value),r=Number(mhRows.value),d=mhRoot.dataset;
+      if(!(Number.isInteger(b)&&b>=1&&b<=50&&Number.isInteger(r)&&r>=1&&r<=20)){d.valid='false';mhSvg.innerHTML='';d.found='';mhStatus.textContent=zh?'带数须为 1 到 50 的整数，每带行数须为 1 到 20 的整数。':'The bands must be a whole number from 1 to 50, and the rows from 1 to 20.';return;}
+      d.valid='true';
+      var k=b*r,found=[],above=0,aboveFound=0,below=0,belowFound=0;
+      mhPairs.forEach(function(pr){var hit=false;for(var band=0;band<b&&!hit;band++){var same=true;for(var row=0;row<r;row++){var i=band*r+row;if(mhMin(pr.A,i)!==mhMin(pr.B,i)){same=false;break;}}if(same)hit=true;}found.push(hit);if(pr.s>=0.5){above++;if(hit)aboveFound++;}else{below++;if(hit)belowFound++;}});
+      var curve=function(x){return 1-Math.pow(1-Math.pow(x,r),b);},steep=Math.pow(1/b,1/r);
+      var L=60,R=650,T=20,Bt=310,X=function(x){return L+(R-L)*x;},Y=function(y){return Bt-(Bt-T)*y;};
+      var out='<line x1="'+L+'" y1="'+Bt+'" x2="'+R+'" y2="'+Bt+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+Bt+'" stroke="#94a3b8"/>';
+      [0,0.25,0.5,0.75,1].forEach(function(v){out+='<text x="'+X(v)+'" y="'+(Bt+18)+'" text-anchor="middle" fill="#64748b" style="font-size:13px">'+v+'</text><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" fill="#64748b" style="font-size:13px">'+v+'</text><line x1="'+L+'" y1="'+Y(v)+'" x2="'+R+'" y2="'+Y(v)+'" stroke="#e2e8f0"/>';});
+      out+='<text x="'+((L+R)/2)+'" y="'+(Bt+40)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'Jaccard 相似度 s':'Jaccard similarity s')+'</text>';
+      out+='<line x1="'+X(steep)+'" y1="'+T+'" x2="'+X(steep)+'" y2="'+Bt+'" stroke="#1a2e4a" stroke-dasharray="4 3"/>';
+      var pts=[];for(var q=0;q<=100;q++){var xv=q/100;pts.push(X(xv).toFixed(1)+','+Y(curve(xv)).toFixed(1));}
+      out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="2"/>';
+      mhPairs.forEach(function(pr,q){out+='<circle cx="'+X(pr.s).toFixed(1)+'" cy="'+Y(curve(pr.s)).toFixed(1)+'" r="6" fill="'+(found[q]?'#15803d':'#ffffff')+'" stroke="'+(found[q]?'#15803d':'#b91c1c')+'" stroke-width="2"/>';});
+      out+='<circle cx="'+(L+16)+'" cy="'+(T+10)+'" r="6" fill="#15803d"/><text x="'+(L+28)+'" y="'+(T+14)+'" fill="#15803d" style="font-size:13px">'+(zh?'找到':'found')+'</text><circle cx="'+(L+16)+'" cy="'+(T+30)+'" r="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/><text x="'+(L+28)+'" y="'+(T+34)+'" fill="#b91c1c" style="font-size:13px">'+(zh?'漏掉':'missed')+'</text>';
+      mhSvg.innerHTML=out;
+      mhStatus.textContent=zh?('b = '+b+' 带 × r = '+r+' 行 = '+k+' 个哈希函数。阈值 (1/b)^(1/r) 约为 '+steep.toFixed(2)+(r===1?'（每带只有一行时，曲线不是 S 形）':'')+'。相似度不低于 0.5 的 '+above+' 对中找到 '+aboveFound+' 对；低于 0.5 的 '+below+' 对中找到 '+belowFound+' 对。'):('b = '+b+(b===1?' band':' bands')+' × r = '+r+(r===1?' row':' rows')+' = '+k+(k===1?' hash function':' hash functions')+'. The threshold (1/b)^(1/r) is '+steep.toFixed(2)+(r===1?' (with one row per band the curve is not S-shaped)':'')+'. Found '+aboveFound+' of the '+above+' pairs at 0.5 or above, and '+belowFound+' of the '+below+' below.');
+      d.k=String(k);d.steep=steep.toFixed(3);d.aboveFound=String(aboveFound);d.belowFound=String(belowFound);d.found=found.map(function(f){return f?'1':'0';}).join('');
+    }
+    mhBands.addEventListener('input',mhDraw);mhRows.addEventListener('input',mhDraw);
+    mhRoot.querySelector('[data-mh-reset]').addEventListener('click',function(){mhBands.value='20';mhRows.value='5';mhDraw();});
+    mhDraw();
+  }
+  var scRoot=document.querySelector('[data-widget="scaling"]');
+  if(scRoot){
+    var SC_FITS={refit:{E:1.8172,A:482.01,B:2085.43,al:0.3478,be:0.3658},hoffmann:{E:1.6934,A:406.4,B:410.7,al:0.3392,be:0.2849}};
+    scRoot.innerHTML='<div class="widget-controls"><label style="flex:1 1 13rem">'+(zh?'计算预算（FLOPs，对数刻度）':'Compute budget (FLOPs, log scale)')+'<input data-sc-budget type="range" min="18" max="26" step="0.02" value="21"></label><label style="flex:1 1 13rem">'+(zh?'你的模型与最优规模之比（对数刻度）':'Your model against the optimum (log scale)')+'<input data-sc-size type="range" min="-2" max="2" step="0.05" value="0"></label><label>'+(zh?'拟合':'Fit')+'<select data-sc-fit><option value="refit">'+(zh?'重新拟合（Besiroglu 等，2024）':'Refit (Besiroglu and others, 2024)')+'</option><option value="hoffmann">'+(zh?'原始拟合，未舍入（Hoffmann 等，2022）':'Original fit, unrounded (Hoffmann and others, 2022)')+'</option></select></label><button type="button" data-sc-reset>'+(zh?'重置':'Reset')+'</button></div><p class="sc-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 370" role="img" aria-label="'+(zh?'固定计算预算下损失随参数量变化的等计算量曲线：蓝色是所选预算，灰色是其他预算，虚线连接各预算的最优点，深色圆点是最优模型，橙色圆圈是你的模型。':'Loss against model size at a fixed compute budget, the isoFLOP valley: blue for the chosen budget, grey for other budgets, a dashed line through the optimum of each budget, a dark dot for the optimal model and an orange ring for yours.')+'"></svg><p style="font-size:13px;margin:0">'+(zh?'蓝色：所选预算。灰色：10¹⁸、10²⁰、10²²、10²⁴ 和 10²⁶ FLOPs 的预算。虚线：各预算的最优点。深色圆点：最优模型；橙色圆圈：你的模型。':'Blue: the chosen budget. Grey: budgets of 10¹⁸, 10²⁰, 10²², 10²⁴ and 10²⁶ FLOPs. Dashed: the optimum of each budget. Dark dot: the optimal model; orange ring: yours.')+'</p>';
+    var scBudget=scRoot.querySelector('[data-sc-budget]'),scSize=scRoot.querySelector('[data-sc-size]'),scFit=scRoot.querySelector('[data-sc-fit]'),scSvg=scRoot.querySelector('svg'),scStatus=scRoot.querySelector('.sc-status');
+    function scLaw(f,N,D){return f.E+f.A/Math.pow(N,f.al)+f.B/Math.pow(D,f.be);}
+    function scOpt(f,C){var G=Math.pow(f.al*f.A/(f.be*f.B),1/(f.al+f.be)),N=G*Math.pow(C/6,f.be/(f.al+f.be));return{N:N,D:C/(6*N)};}
+    function scSup(k){var s=String(k),m='⁰¹²³⁴⁵⁶⁷⁸⁹',o='';for(var i=0;i<s.length;i++)o+=s[i]==='-'?'⁻':m[Number(s[i])];return o;}
+    function scSig(x){return x>=100?Math.round(x).toLocaleString('en-US'):String(Number(x.toPrecision(3)));}
+    function scZh(x){return Number(x.toPrecision(3)).toLocaleString('en-US');}
+    function scBig(x){if(zh){if(x>=1e12)return scZh(x/1e12)+' 万亿';if(x>=1e8)return scZh(x/1e8)+' 亿';if(x>=1e4)return scZh(x/1e4)+' 万';return scZh(x);}if(x>=1e12)return scSig(x/1e12)+' trillion';if(x>=1e9)return scSig(x/1e9)+' billion';if(x>=1e6)return scSig(x/1e6)+' million';return scSig(x/1e3)+' thousand';}
+    function scDraw(){
+      var c=Number(scBudget.value),s=Number(scSize.value),key=scFit.value==='hoffmann'?'hoffmann':'refit',f=SC_FITS[key],C=Math.pow(10,c),o=scOpt(f,C),lo=scLaw(f,o.N,o.D),Ny=o.N*Math.pow(10,s),Dy=C/(6*Ny),ly=scLaw(f,Ny,Dy),d=scRoot.dataset;
+      var L=64,R=650,T=16,Bt=310,X=function(v){return L+(R-L)*(v-6)/7;},Y=function(v){return Bt-(Bt-T)*(v-1.6)/2.4;};
+      var out='';
+      [1.6,2,2.4,2.8,3.2,3.6,4].forEach(function(v){out+='<line x1="'+L+'" y1="'+Y(v).toFixed(1)+'" x2="'+R+'" y2="'+Y(v).toFixed(1)+'" stroke="#e2e8f0"/><text x="'+(L-8)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end" fill="#64748b" style="font-size:13px">'+v.toFixed(1)+'</text>';});
+      for(var k=6;k<=13;k++)out+='<text x="'+X(k).toFixed(1)+'" y="'+(Bt+18)+'" text-anchor="middle" fill="#64748b" style="font-size:13px">10'+scSup(k)+'</text>';
+      out+='<line x1="'+L+'" y1="'+Bt+'" x2="'+R+'" y2="'+Bt+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+Bt+'" stroke="#94a3b8"/>';
+      out+='<text x="'+((L+R)/2)+'" y="'+(Bt+40)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'参数量 N（对数刻度）':'Parameters N (log scale)')+'</text><text x="16" y="'+((T+Bt)/2)+'" text-anchor="middle" fill="#475569" style="font-size:13px" transform="rotate(-90 16 '+((T+Bt)/2)+')">'+(zh?'损失（奈特/词元）':'Loss (nats per token)')+'</text>';
+      var curve=function(Cb){var segs=[],cur=[];for(var q=0;q<=280;q++){var v=6+7*q/280,N=Math.pow(10,v),l=scLaw(f,N,Cb/(6*N));if(l<=4){cur.push(X(v).toFixed(1)+','+Y(l).toFixed(1));}else if(cur.length){segs.push(cur);cur=[];}}if(cur.length)segs.push(cur);return segs;};
+      [18,20,22,24,26].forEach(function(cb){curve(Math.pow(10,cb)).forEach(function(sg){if(sg.length>1)out+='<polyline points="'+sg.join(' ')+'" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>';});});
+      var loc=[];for(var q=0;q<=80;q++){var oo=scOpt(f,Math.pow(10,18+q/10)),ll=scLaw(f,oo.N,oo.D),lv=Math.log(oo.N)/Math.LN10;if(ll<=4&&lv>=6&&lv<=13)loc.push(X(lv).toFixed(1)+','+Y(ll).toFixed(1));}
+      if(loc.length>1)out+='<polyline points="'+loc.join(' ')+'" fill="none" stroke="#1a2e4a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      curve(C).forEach(function(sg){if(sg.length>1)out+='<polyline points="'+sg.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="2.5"/>';});
+      var lvo=Math.log(o.N)/Math.LN10,lvy=Math.log(Ny)/Math.LN10;
+      out+='<circle cx="'+X(lvo).toFixed(1)+'" cy="'+Y(lo).toFixed(1)+'" r="6" fill="#1a2e4a"/>';
+      if(ly<=4&&lvy>=6&&lvy<=13)out+='<circle cx="'+X(lvy).toFixed(1)+'" cy="'+Y(ly).toFixed(1)+'" r="9" fill="none" stroke="#b45309" stroke-width="2.5"/>';
+      scSvg.innerHTML=out;
+      var e=Math.floor(c+1e-9),mant=Math.pow(10,c-e).toFixed(1);if(mant==='10.0'){mant='1.0';e++;}
+      var budgetText=mant+' × 10'+scSup(e),same=Math.abs(s)<1e-9,times=scSig(Math.pow(10,s)),off=ly>4||lvy<6||lvy>13;
+      if(zh)scStatus.textContent='预算 '+budgetText+' FLOPs。最优：'+scBig(o.N)+'参数，'+scBig(o.D)+'词元，每个参数 '+scSig(o.D/o.N)+' 个词元，损失 '+lo.toFixed(3)+' 奈特/词元。'+(same?'你的模型就是最优模型；拖动第二个滑块改变它的规模。':'你的模型：'+scBig(Ny)+'参数（最优规模的 '+times+' 倍），'+scBig(Dy)+'词元，每个参数 '+scSig(Dy/Ny)+' 个词元，损失 '+ly.toFixed(3)+'，比最优高 '+(ly-lo).toFixed(3)+'。'+(off?'它落在图外。':''));
+      else scStatus.textContent='Budget '+budgetText+' FLOPs. Optimum: '+scBig(o.N)+' parameters on '+scBig(o.D)+' tokens, '+scSig(o.D/o.N)+' tokens per parameter, loss '+lo.toFixed(3)+' nats per token. '+(same?'Your model is the optimum; move the second slider to change its size.':'Your model: '+scBig(Ny)+' parameters ('+times+' times the optimum) on '+scBig(Dy)+' tokens, '+scSig(Dy/Ny)+' tokens per parameter, loss '+ly.toFixed(3)+', '+(ly-lo).toFixed(3)+' above the optimum.'+(off?' It lies off the chart.':''));
+      d.c=c.toFixed(2);d.fit=key;d.nopt=o.N.toPrecision(4);d.dopt=o.D.toPrecision(4);d.ratio=(o.D/o.N).toFixed(2);d.lopt=lo.toFixed(4);d.n=Ny.toPrecision(4);d.l=ly.toFixed(4);d.gap=(ly-lo).toFixed(4);
+    }
+    scBudget.addEventListener('input',scDraw);scSize.addEventListener('input',scDraw);scFit.addEventListener('change',scDraw);
+    scRoot.querySelector('[data-sc-reset]').addEventListener('click',function(){scBudget.value='21';scSize.value='0';scFit.value='refit';scDraw();});
+    scDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

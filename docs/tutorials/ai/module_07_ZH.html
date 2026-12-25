@@ -56,6 +56,9 @@
 <div class="section-header" data-sec="s1"><span class="section-num">1</span><h2>什么是语言模型</h2></div>
 <div class="sec-meta">≈ 19 分钟阅读</div>
 <p><strong>大语言模型（large language model，LLM）</strong>是仅解码器 Transformer（<a href="module_06_ZH.html">第 06 模块</a>），在极大文本语料上训练，预测下一个 token。这就是定义。回答问题、编写代码、遵循指令、拒绝请求等行为，都源于这一目标、训练规模，以及 <a href="module_09_ZH.html">第 09 模块</a> 的后训练。本节明确该目标，并解释它产生的数值。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_01_ZH.html#floor">基础模型与预训练，模块 1</a> 精确计算一种合成语言的熵，并把 n 元模型与这个下限对比。</p>
+</div>
 <h3>目标</h3>
 <p>模型通过概率链式法则将概率分配给 token <span class="math-i">x_1, \dots, x_T</span> 序列：</p>
 <div class="math-d">p(x_1, \dots, x_T) = \prod_{t=1}^{T} p(x_t \mid x_{&lt;t}).</div>
@@ -561,6 +564,9 @@ L 628.421635 292.794936
 <div class="section-header" data-sec="s2"><span class="section-num">2</span><h2>token：字节对编码，一步一步</h2></div>
 <div class="sec-meta">≈ 21 分钟阅读</div>
 <p>模型不直接读取字符或单词，而是读取 <strong>token</strong>：索引固定词表的整数。词表在模型训练前从语料学习。将文本映射为 token 并解码回文本的<strong>分词器（tokenizer）</strong>，决定模型看到什么，以及处理文本需要多少步。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_03_ZH.html#bpe">基础模型与预训练，模块 3</a> 手工并通过交互演示运行字节对编码，并比较同一段文本在不同语言中需要多少 token。</p>
+</div>
 <h3>为什么是子词</h3>
 <p>单词词表无法表示未见词，如新零件编号、拼写错误或复合词；覆盖词形和名称需数百万条目。字符或字节是另一个极端，没有未知输入，却使序列长四到五倍（本模块英文段落为 463 字节、89 个 token）。长度很贵：注意力随 <span class="math-i">T</span> 二次增长，生成每个 token 都需一次前向传播。子词词表介于两者之间：常见词成为单 token，罕见词拆为片段，仍可表示任意字符串。当前词表从数万到约 150,000 条。</p>
 <h3>训练字节对编码</h3>
@@ -1314,6 +1320,9 @@ z
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>缩放定律：从 Kaplan 到 Chinchilla</h2></div>
 <div class="sec-meta">≈ 22 分钟阅读</div>
 <p>自 2020 年以来，一项观察深刻影响了这一领域：预训练损失随参数量 <span class="math-i">N</span>、训练 token 数 <span class="math-i">D</span>、训练计算量 <span class="math-i">C</span>，在多个数量级上按幂律可预测地下降。因此，小规模实验可预测较大训练，并在投入前规划预算。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_10_ZH.html#chinchilla">基础模型与预训练，模块 10</a> 用重新拟合的 Chinchilla 定律模拟等计算量实验，用论文的两种方法求出最优点，并说明只计非嵌入参数为何会使趋势变陡。</p>
+</div>
 <h3>Kaplan 幂律</h3>
 <p>Kaplan 等（2020）分别拟合各变量，令其他变量足够大、不构成瓶颈。对于模型规模，</p>
 <div class="math-d">L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad \alpha_N \approx 0.076, \quad N_c \approx 8.8 \times 10^{13},</div>
@@ -4150,6 +4159,9 @@ L 74.560963 61.971316
 <div class="section-header" data-sec="s5"><span class="section-num">5</span><h2>超越计算最优：过度训练和涌现</h2></div>
 <div class="sec-meta">≈ 13 分钟阅读</div>
 <p><a href="#s4">第 4 节</a> 的计算最优分配，在给定训练预算下使损失最小。部署后响应请求也消耗计算；较小模型用更多 token 训练，可以一次性增加训练投入，节省之后每次请求的成本。是否划算取决于模型的使用量。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_10_ZH.html#beyond">基础模型与预训练，模块 10</a> 算出过度训练 Llama 3 8B 的代价与收益，并说明为什么更长的答案会让一种能力看起来像是涌现的。</p>
+</div>
 <h3>固定质量，再计算生命周期成本</h3>
 <p>回顾拟合损失定律 <span class="math-i">\mathcal{L}(N,D)=E+A/N^\alpha+B/D^\beta</span>。这里 <span class="math-i">A</span>、<span class="math-i">B</span> 是拟合系数，不是 batch 大小。若规模为 <span class="math-i">N</span>，目标损失为 <span class="math-i">\mathcal{L}_*</span>，整理数据项得到：</p>
 <div class="math-d">D(N)=\left(\frac{B}{\mathcal{L}_*-E-A/N^\alpha}\right)^{1/\beta}.</div>
