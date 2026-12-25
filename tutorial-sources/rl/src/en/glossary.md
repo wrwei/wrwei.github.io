@@ -32,3 +32,25 @@ lead: Look up the terms used in the lessons.
 | Policy iteration | Alternating policy evaluation and greedy improvement until the policy stops changing. |
 | Value iteration | Repeated sweeps of the Bellman optimality update over all states. |
 | Contraction | A map that brings any two points at least a fixed factor closer together. |
+
+## Learning from experience {#experience}
+
+| Term | Meaning |
+|---|---|
+| Monte Carlo method | Estimating values by averaging the returns of complete sampled episodes. |
+| First-visit and every-visit | Averaging the return after only the first visit to a state in each episode, or after every visit. |
+| Behaviour policy | The policy that generates the data. |
+| Target policy | The policy being evaluated or improved. |
+| On-policy and off-policy | Learning about the policy that generates the data, or about a different one. |
+| Coverage | The behaviour policy gives positive probability to every action the target policy might take. |
+| Importance sampling | Reweighting returns by the ratio of their probabilities under the target and behaviour policies. |
+| Temporal-difference learning | Updating an estimate towards a target built from the next reward and the next estimate. |
+| TD error | $\delta_t$, the difference between the one-step target and the current estimate. |
+| Bootstrapping | Updating an estimate from other estimates. |
+| n-step return | $n$ actual rewards followed by the discounted estimate of the state reached. |
+| λ-return | A geometrically weighted average of all the n-step returns. |
+| Eligibility trace | A decaying record of recently visited states, which lets TD(λ) update step by step. |
+| SARSA | On-policy temporal-difference control that bootstraps from the action taken next. |
+| Q-learning | Off-policy temporal-difference control that bootstraps from the best next action. |
+| Maximisation bias | The upward bias of a maximum taken over noisy estimates. |
+| Double Q-learning | Q-learning with two tables, one choosing the next action and the other valuing it. |

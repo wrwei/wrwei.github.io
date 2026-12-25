@@ -786,6 +786,62 @@
     gridRoot.querySelector('[data-grid-reset]').addEventListener('click',function(){gridGamma.value='0.9';gridSlip.value='0.1';gridReset();gridDraw();});
     gridReset();gridDraw();
   }
+  var cliffRoot=document.querySelector('[data-widget="cliff"]');
+  if(cliffRoot){
+    var cliffRows=4,cliffCols=8,cliffEpisodes=500,cliffSeed=1,cliffMoves=[[-1,0],[0,1],[1,0],[0,-1]],cliffColours={sarsa:'#2563eb',q:'#c2410c'};
+    cliffRoot.innerHTML='<div class="widget-controls"><label>ε<input data-cliff-eps type="number" min="0" max="0.3" step="0.01" value="0.1"></label><label>'+(zh?'步长 α':'Step size α')+'<input data-cliff-alpha type="number" min="0.05" max="1" step="0.05" value="0.5"></label><button type="button" data-cliff-again>'+(zh?'换一个随机种子':'New random seed')+'</button><button type="button" data-cliff-reset>'+(zh?'重置':'Reset')+'</button></div><p class="cliff-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 440" role="img" aria-label="'+(zh?'上：悬崖网格，蓝线是 SARSA 的贪心路径，橙线是 Q 学习的贪心路径。下：两种方法每回合的回报（5 次运行、20 回合滑动平均）。':'Top: the cliff grid, with SARSA\'s greedy path in blue and Q-learning\'s in orange. Bottom: the return of each episode for both methods, averaged over 5 runs and 20 episodes.')+'"></svg>';
+    var cliffEps=cliffRoot.querySelector('[data-cliff-eps]'),cliffAlpha=cliffRoot.querySelector('[data-cliff-alpha]');
+    function cliffRng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+    function cliffIsCliff(r,c){return r===cliffRows-1&&c>0&&c<cliffCols-1;}
+    function cliffStep(r,c,a){var nr=Math.min(Math.max(r+cliffMoves[a][0],0),cliffRows-1),nc=Math.min(Math.max(c+cliffMoves[a][1],0),cliffCols-1);if(cliffIsCliff(nr,nc))return [cliffRows-1,0,-100];return [nr,nc,-1];}
+    function cliffArgmax(q){var b=0;for(var i=1;i<4;i++)if(q[i]>q[b])b=i;return b;}
+    function cliffChoose(q,eps,rng){return rng()<eps?Math.floor(rng()*4):cliffArgmax(q);}
+    function cliffTrain(method,eps,alpha,seed){
+      var rng=cliffRng(seed),Q=[],returns=[],r,c;
+      for(r=0;r<cliffRows;r++){Q.push([]);for(c=0;c<cliffCols;c++)Q[r].push([0,0,0,0]);}
+      for(var e=0;e<cliffEpisodes;e++){
+        r=cliffRows-1;c=0;var total=0,a=cliffChoose(Q[r][c],eps,rng),guard=0;
+        while(!(r===cliffRows-1&&c===cliffCols-1)&&guard<100000){
+          guard++;var n=cliffStep(r,c,a),nr=n[0],nc=n[1],reward=n[2];total+=reward;
+          var a2=cliffChoose(Q[nr][nc],eps,rng),atGoal=nr===cliffRows-1&&nc===cliffCols-1,target;
+          if(atGoal)target=reward;else if(method==='sarsa')target=reward+Q[nr][nc][a2];else target=reward+Math.max.apply(null,Q[nr][nc]);
+          Q[r][c][a]+=alpha*(target-Q[r][c][a]);r=nr;c=nc;a=a2;
+        }
+        returns.push(total);
+      }
+      var path=[[cliffRows-1,0]];r=cliffRows-1;c=0;
+      for(var k=0;k<60&&!(r===cliffRows-1&&c===cliffCols-1);k++){var m=cliffStep(r,c,cliffArgmax(Q[r][c]));r=m[0];c=m[1];path.push([r,c]);}
+      var reached=r===cliffRows-1&&c===cliffCols-1,last=returns.slice(-100);
+      return {returns:returns,path:path,reached:reached,online:last.reduce(function(s,v){return s+v;},0)/last.length};
+    }
+    function cliffUpdate(){
+      var eps=Number(cliffEps.value),alpha=Number(cliffAlpha.value),status=cliffRoot.querySelector('.cliff-status');
+      if(!Number.isFinite(eps)||eps<0||eps>0.3||!Number.isFinite(alpha)||alpha<0.05||alpha>1){cliffRoot.dataset.valid='false';status.textContent=zh?'ε 须在 0 到 0.3 之间，α 须在 0.05 到 1 之间。':'ε must be from 0 to 0.3 and α from 0.05 to 1.';cliffRoot.querySelector('svg').innerHTML='';return;}
+      // five runs per method: average the returns, and draw the greedy path of the first run that reaches the goal
+      function cliffAverage(method){var list=[],k,e;for(k=0;k<5;k++)list.push(cliffTrain(method,eps,alpha,5*(cliffSeed-1)+k+1));var returns=[];for(e=0;e<cliffEpisodes;e++){var t=0;for(k=0;k<5;k++)t+=list[k].returns[e];returns.push(t/5);}var found=list.filter(function(x){return x.reached;})[0]||list[0];return {returns:returns,path:found.path,reached:found.reached,online:list.reduce(function(a,x){return a+x.online;},0)/5};}
+      var runs={sarsa:cliffAverage('sarsa'),q:cliffAverage('q')};
+      function moves(run){return run.reached?(run.path.length-1):null;}
+      cliffRoot.dataset.valid='true';cliffRoot.dataset.sarsaOnline=runs.sarsa.online;cliffRoot.dataset.qOnline=runs.q.online;cliffRoot.dataset.sarsaPath=moves(runs.sarsa);cliffRoot.dataset.qPath=moves(runs.q);cliffRoot.dataset.seed=cliffSeed;
+      function describe(name,run){return name+(zh?'：每回合 ':': ')+run.online.toFixed(1)+(zh?'，贪心路径 ':' per episode, greedy path ')+(run.reached?(run.path.length-1)+(zh?' 步':' moves'):(zh?'未到达目标':'does not reach the goal'));}
+      status.textContent=describe('SARSA',runs.sarsa)+(zh?'；':'; ')+describe(zh?'Q 学习':'Q-learning',runs.q)+(zh?'。回报为探索时最近 100 回合的平均值，取 5 次运行（第 ':'. Returns are earned while exploring, averaged over the last 100 episodes of 5 runs (seed block ')+cliffSeed+(zh?' 组种子）。':').');
+      var drawing='',size=40,ox=180,oy=20;
+      for(var r=0;r<cliffRows;r++)for(var c=0;c<cliffCols;c++){var x=ox+c*size,y=oy+r*size,cl=cliffIsCliff(r,c),st=r===cliffRows-1&&c===0,go=r===cliffRows-1&&c===cliffCols-1;drawing+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="'+(cl?'#1a2e4a':'#ffffff')+'" stroke="#e2e8f0"/>';}
+      drawing+='<text x="'+(ox+size*cliffCols/2)+'" y="'+(oy+size*cliffRows-14)+'" text-anchor="middle" font-size="13" fill="#ffffff">'+(zh?'悬崖 −100':'cliff −100')+'</text>';
+      [['sarsa',-5],['q',5]].forEach(function(item){var run=runs[item[0]],pts=run.path.map(function(p){return (ox+p[1]*size+size/2+item[1]).toFixed(1)+','+(oy+p[0]*size+size/2+item[1]).toFixed(1);});drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[item[0]]+'" stroke-width="3" fill="none" stroke-linejoin="round"/>';});
+      drawing+='<text x="'+(ox+5)+'" y="'+(oy+(cliffRows-1)*size+14)+'" font-size="13">S</text><text x="'+(ox+(cliffCols-1)*size+5)+'" y="'+(oy+(cliffRows-1)*size+14)+'" font-size="13">G</text>';
+      drawing+='<text x="'+(ox+size*cliffCols+16)+'" y="'+(oy+30)+'" font-size="13" fill="'+cliffColours.sarsa+'">SARSA</text><text x="'+(ox+size*cliffCols+16)+'" y="'+(oy+50)+'" font-size="13" fill="'+cliffColours.q+'">'+(zh?'Q 学习':'Q-learning')+'</text>';
+      var left=70,right=660,top=210,bottom=390,low=-100,px=function(e){return left+(right-left)*e/(cliffEpisodes-1);},py=function(v){return top+(bottom-top)*(Math.min(0,Math.max(low,v)))/low;};
+      [0,-25,-50,-75,-100].forEach(function(v){drawing+='<path d="M'+left+','+py(v)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-8)+'" y="'+(py(v)+5)+'" text-anchor="end" font-size="12">'+v+'</text>';});
+      [0,100,200,300,400,500].forEach(function(e){var x=px(Math.min(e,cliffEpisodes-1));drawing+='<text x="'+x.toFixed(1)+'" y="'+(bottom+18)+'" text-anchor="middle" font-size="12">'+e+'</text>';});
+      ['sarsa','q'].forEach(function(m){var ret=runs[m].returns,pts=[];for(var e=0;e<cliffEpisodes;e++){var lo=Math.max(0,e-19),s=0;for(var j=lo;j<=e;j++)s+=ret[j];pts.push(px(e).toFixed(1)+','+py(s/(e-lo+1)).toFixed(1));}drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[m]+'" stroke-width="2" fill="none"/>';});
+      drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+38)+'" text-anchor="middle" font-size="13">'+(zh?'回合；纵轴：每回合回报（20 回合平均，低于 −100 处截断）':'Episodes; vertical axis: return per episode (20-episode average, cut off below −100)')+'</text>';
+      cliffRoot.querySelector('svg').innerHTML=drawing;
+    }
+    [cliffEps,cliffAlpha].forEach(function(e){e.addEventListener('input',cliffUpdate);});
+    cliffRoot.querySelector('[data-cliff-again]').addEventListener('click',function(){cliffSeed++;cliffUpdate();});
+    cliffRoot.querySelector('[data-cliff-reset]').addEventListener('click',function(){cliffSeed=1;cliffEps.value='0.1';cliffAlpha.value='0.5';cliffUpdate();});
+    cliffUpdate();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

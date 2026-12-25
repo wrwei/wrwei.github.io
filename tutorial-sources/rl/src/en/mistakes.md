@@ -10,3 +10,11 @@ lead: Diagnose the errors that most often derail a solution or an agent.
 - **Add a constant to every reward of an episodic task.** Episodes of different lengths collect it a different number of times, which can change the best policy. See [Module 2](module_02_EN.html#ex-2-3).
 - **Stop value iteration as soon as a sweep changes little.** With $\gamma=0.9$ the remaining error can be nine times the last change. See [Module 3](module_03_EN.html#contraction).
 - **Head straight for the goal on a slippery grid.** Beside a pit, the best move may step away from it, or even bump into a wall. See [Module 3](module_03_EN.html#contraction).
+
+## Learning from experience {#part2}
+
+- **Trust an ordinary importance-sampling estimate from a few episodes.** Three episodes with weights 8, 0 and 16 give 66.7 for a game whose best score is 10. See [Module 4](module_04_EN.html#ex-4-2).
+- **Evaluate a policy from data that never take its actions.** Without coverage the importance ratio is 0 for every episode the target would play, and nothing can be learned about it. See [Module 4](module_04_EN.html#off-policy).
+- **Bootstrap from an estimate of a terminal state.** A terminal state is worth 0; a learned estimate there biases every value before it. See [Module 5](module_05_EN.html#td0).
+- **Read Q-learning's greedy path as the path it follows while exploring.** On the cliff its shortest path earns −32.6 per episode while exploring, against −21.6 for SARSA's safer one. See [Module 6](module_06_EN.html#cliff).
+- **Trust the largest of several noisy estimates.** Two estimates of actions worth 0 have a maximum of 0.564 on average. See [Module 6](module_06_EN.html#bias).

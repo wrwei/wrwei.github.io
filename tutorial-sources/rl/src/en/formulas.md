@@ -31,3 +31,32 @@ lead: Keep the conditions beside each equation.
 | Value iteration | $v_{k+1}(s)=\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_k(s')\big]$ | One sweep over all states. |
 | Contraction | $\lVert v_k-v^*\rVert_\infty\le\gamma^k\lVert v_0-v^*\rVert_\infty$ | $\gamma<1$. |
 | Stopping rule | $\lVert v_{k+1}-v^*\rVert_\infty\le\frac{\gamma}{1-\gamma}\lVert v_{k+1}-v_k\rVert_\infty$ | $\gamma<1$. |
+
+## Monte Carlo and importance sampling {#mc}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Monte Carlo update | $V(s)\leftarrow V(s)+\alpha\big(G_t-V(s)\big)$ | $G_t$ known only when the episode ends; $\alpha=1/n$ gives the average. |
+| Importance ratio | $\rho=\prod_k\pi(a_k\mid s_k)/b(a_k\mid s_k)$ | Coverage: $b(a\mid s)>0$ wherever $\pi(a\mid s)>0$. |
+| Ordinary importance sampling | $\frac1n\sum_i\rho_iG_i$ | Unbiased; can be dominated by a few large weights. |
+| Weighted importance sampling | $\sum_i\rho_iG_i\big/\sum_i\rho_i$ | Biased with few episodes; usually much lower variance. |
+
+## Temporal-difference learning {#td}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| TD error | $\delta_t=r_{t+1}+\gamma V(s_{t+1})-V(s_t)$ | $V=0$ at a terminal state. |
+| TD(0) update | $V(s_t)\leftarrow V(s_t)+\alpha\,\delta_t$ | |
+| n-step return | $G_t^{(n)}=\sum_{k=0}^{n-1}\gamma^kr_{t+k+1}+\gamma^nV(s_{t+n})$ | The Monte Carlo return once $t+n$ reaches the end. |
+| λ-return | $G_t^\lambda=(1-\lambda)\sum_{n\ge1}\lambda^{n-1}G_t^{(n)}$ | $0\le\lambda\le1$. |
+| Monte Carlo error | $G_t-V(s_t)=\sum_{k\ge0}\gamma^k\delta_{t+k}$ | $V$ fixed during the episode. |
+
+## Control from single steps {#control}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| SARSA | $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma Q(s',a')-Q(s,a)\big]$ | $a'$ is the action taken next. |
+| Q-learning | $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]$ | Every pair tried infinitely often. |
+| Expected SARSA target | $r+\gamma\sum_{a'}\pi(a'\mid s')Q(s',a')$ | |
+| Double Q-learning target | $r+\gamma\,Q_B\big(s',\arg\max_{a'}Q_A(s',a')\big)$ | The tables swap roles at random. |
+| Step sizes for convergence | $\sum_n\alpha_n=\infty$, $\sum_n\alpha_n^2<\infty$ | For example $\alpha_n=1/n$. |
