@@ -181,3 +181,61 @@ lead: Look up the terms used in the lessons.
 | Sparse autoencoder | A model that rewrites activations as many mostly-zero numbers, each a candidate feature. |
 | Memorisation | A model's ability to reproduce passages of its training data word for word. |
 | Model card | A document released with a model stating its uses, training, evaluations, limits and ethical considerations. |
+
+## Pretraining in depth {#part6}
+
+| Term | Meaning |
+|---|---|
+| Post-norm | Normalising the stream after each residual addition, $x\leftarrow\mathrm{Norm}(x+F(x))$, as the original transformer did; without a warmup it trains badly or diverges. |
+| Pre-norm | Normalising each sublayer's input, $x\leftarrow x+F(\mathrm{Norm}(x))$, which leaves the stream's own path free of normalisation. |
+| Final norm | The normalisation between a pre-norm model's last block and its output layer, which undoes the stream's growth with depth. |
+| RMSNorm | Normalisation that divides a vector by its root mean square and multiplies it by a learned gain, without subtracting the mean. |
+| Logit soft-capping | Replacing a logit $z$ by $c\tanh(z/c)$, which keeps it between $-c$ and $c$; Gemma 2 caps attention scores at 50 and output logits at 30. |
+| Sinusoidal positions | Fixed vectors of sines and cosines at geometrically spaced frequencies, added to the embeddings by the original transformer. |
+| Rotary position embedding (RoPE) | Turning each pair of query and key dimensions through an angle proportional to the position, so that a score depends on two positions only through their distance. |
+| RoPE base | The constant $b$ in RoPE's frequencies $b^{-2i/d_h}$; a larger base slows the slowest pairs. |
+| ALiBi | Positions entered as a penalty on attention scores proportional to the distance, with a fixed slope for each head. |
+| Gated MLP | An MLP that multiplies two projections of its input entry by entry, one of them after a nonlinearity. |
+| SwiGLU | A gated MLP whose gate is $\mathrm{SiLU}(z)=z\,\sigma(z)$, about $\tfrac83d$ wide to match a ReLU MLP four times wider. |
+| KV cache | The keys and values of earlier tokens, kept in every layer so that generating a token need not recompute them. |
+| Multi-query attention | Attention in which all query heads share one key head and one value head. |
+| Grouped-query attention | Attention in which each group of query heads shares one key and value head, between multi-head and multi-query attention. |
+| In-context learning score | The mean loss on the 500th token of a context minus that on the 50th, a measure of how much a model gains from its context (Olsson and others, 2022). |
+| Induction head | An attention head that, at a token A, attends to the token that followed an earlier A and copies it, completing [A][B] … [A] with [B]. |
+| Previous-token head | An attention head that attends to the position just before its own and copies that token into the residual stream. |
+| K-composition | A later attention head's keys reading what an earlier head wrote into the residual stream, as an induction head reads a previous-token head. |
+| Phase change | The narrow window early in training in which induction heads form, the in-context learning score falls to about $-0.4$ nats and the loss curve shows a bump (Olsson and others, 2022). |
+| Smeared keys | Keys mixed with the previous position's key by a learned weight, which lets a single attention layer express an induction head. |
+| Copyable target | In a sequence with a repeated stretch, a token that copying what followed the earlier occurrence of the current token predicts. |
+| Extractable | Of a string in the training data: reproduced by greedy decoding when the model is prompted with the tokens that precede it there. |
+| Relevant documents | For a factual question, the pretraining documents in which its main entity and its answer appear together (Kandpal and others, 2023). |
+| Knowledge extraction | Using a stored fact to answer a question worded differently from the text the fact was learned from. |
+| Knowledge augmentation | Rewriting the pretraining text about an entity in varied wordings and orders, which lets questions retrieve its facts (Allen-Zhu and Li, 2023). |
+| Padding | Filling the rest of a row with tokens left out of the loss; the model still computes on them. |
+| Packing | Putting several documents in one training row. |
+| Concatenation | Packing by joining documents, each followed by an end-of-text token, into one stream cut into rows of $T$. |
+| End-of-text token | A sentinel, such as `<\|endoftext\|>`, after every document to mark where it ends. |
+| Truncation | Cutting a document across two rows, so that its second piece trains without the first as context. |
+| Best-fit packing | Cutting only documents longer than $T$, then placing the pieces, longest first, in the open row with the least room that holds each (Ding and others, 2024). |
+| Document mask | A block-diagonal causal mask: each token attends only to the earlier tokens of its own document. |
+| Attention across documents | Attention between unrelated documents in a packed row, which the causal mask alone allows. |
+| Wavelength | For RoPE pair $i$, $2\pi/\theta_i$: the number of tokens over which the pair completes one turn. |
+| Position interpolation | Dividing every position by $\kappa=T'/T$, so that a RoPE model run on $T'$ tokens stays within the offsets it was trained on (Chen and others, 2023). |
+| YaRN | Extending a RoPE model by interpolating the pairs that turn less than once within the training length, leaving those that turn more than 32 times, blending the rest, and adding an attention temperature (Peng and others, 2023). |
+| Per-source length upsampling | Upsampling long documents within each source while keeping each source's share of the mixture (Fu and others, 2024). |
+| Needle in a haystack | A test that hides a fact at a chosen depth in long filler text and asks for it at the end (Kamradt, 2023). |
+| Effective context length | In RULER, the longest length at which a model's average score beats Llama 2 7B's at 4K, 85.6% (Hsieh and others, 2024). |
+| Main phase | The longest stage of a run, on the broad mixture at a high learning rate that is held or decays slowly. |
+| Annealing | The last phase of a run, in which the learning rate falls to zero or near it, often while high-quality and target-domain data are upsampled. |
+| Mid-training | OLMo 2's name for a short stage after the main phase, on a focused mixture while the learning rate decays to zero. |
+| Long-context stage | A late stage of pretraining on longer sequences, which extends the context window. |
+| Checkpoint averaging | Averaging the weights of several checkpoints of one run; it removes much of the noise that a decay of the learning rate removes. |
+| Souping | Averaging the weights of several runs that start from the same checkpoint, such as mid-training runs with different data orders. |
+| Decision accuracy | The share of pairs of corpora that small experiments put in the same order as the large target models (Magnusson and others, 2025). |
+| Microannealing | OLMo 2's annealing test: judging a data source by annealing a trained model on a short mixture of it and web text, half and half. |
+| Silent data corruption | Hardware computing wrong values without raising an error. |
+| Effective training time | The share of elapsed time spent on useful training, after saves, lost work and restarts. |
+| Mean time between failures | The average running time between interruptions of a job; it falls in inverse proportion to the number of GPUs. |
+| Young's interval | The checkpoint interval $\sqrt{2\delta M}$ that balances the cost of saving against the work lost to failures. |
+| Spike score | OLMo 2's measure of spikes: the percentage of values in a series more than seven standard deviations from the rolling average of the previous 1,000. |
+| Rollback | Restarting from a checkpoint before a problem, such as a loss spike, often skipping the batches around it. |

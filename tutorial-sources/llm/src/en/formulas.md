@@ -90,3 +90,30 @@ lead: Keep the conditions beside each equation.
 | Load-balancing loss | $\alpha N\sum_if_iP_i$ | $f_i$ the share of tokens sent to expert $i$, $P_i$ its mean router probability; $\ge\alpha$ when $f=P$, equal when uniform. |
 | State-space model | $h_t=Ah_{t-1}+Bx_t$, $y_t=Ch_t=\sum_{k\ge0}CA^kBx_{t-k}$ | A recurrence for generation, a convolution for training; input-dependent $A$, $B$ need a scan. |
 | Superposition readout | $\max(0,\,w_j\cdot h+b)$ | Interference $w_j\cdot w_i=\cos\theta$ between stored features. |
+
+## Pretraining in depth {#part6}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Pre-norm block | $x\leftarrow x+F(\mathrm{Norm}(x))$, and a final norm before the output layer | $F$ is attention or the MLP; post-norm is $x\leftarrow\mathrm{Norm}(x+F(x))$. |
+| RMSNorm | $g\odot x\big/\sqrt{\tfrac1d\sum_jx_j^2+\epsilon}$ | Learned gain $g$ of $d$ numbers; equals layer normalisation without its bias when the mean of $x$ is zero. |
+| RoPE angles | Pair $i$ at position $t$ turned by $t\theta_i$, with $\theta_i=b^{-2i/d_h}$ | $i=0,\dots,d_h/2-1$ for heads of width $d_h$; base $b=10{,}000$ originally, 500,000 in Llama 3; queries and keys only. |
+| RoPE score of one pair | $(q\cdot k)\cos\Delta\theta+(q_1k_2-q_2k_1)\sin\Delta\theta$ | Query at position $t$, key at $s$, $\Delta=t-s$: only the distance enters. |
+| SwiGLU MLP | $\big(\mathrm{SiLU}(xW_1)\odot xW_3\big)W_2$, hidden width $\approx\tfrac83d$ | $\mathrm{SiLU}(z)=z\,\sigma(z)$; matches the $8d^2$ weights of a two-matrix MLP $4d$ wide; Llama rounds up to a multiple of 256, 11,008 at $d=4{,}096$. |
+| KV cache per token | $2\,L\,h_{kv}\,d_h$ numbers, 2 bytes each in bf16 | $L$ layers, $h_{kv}$ key-value heads of width $d_h$; $h_{kv}=h$ in multi-head and 1 in multi-query attention. |
+| Loss along the context | $L(t)\approx a+b\,t^{-c}$ | Mean loss on the $t$-th token of a context, for one model; Kaplan and others (2020) fitted from $4.0+3.2\,t^{-0.47}$ nats for the smallest model they plotted to $2.3+5.4\,t^{-0.62}$ for the largest. |
+| In-context learning score | $L(500)-L(50)$ | Mean losses on the 500th and the 50th token of a context (Olsson and others, 2022); the more negative, the more the model gains from its context; about $-0.4$ nats after the phase change. |
+| Attention on one match | $w=\dfrac{e^m}{e^m+n-1}$, so $m=\ln\dfrac{w(n-1)}{1-w}$ | Score $m$ for the matching key and 0 for the other $n-1$; a weight of 0.85 needs $m\approx3.93$ among 10 keys and 6.33 among 100. |
+| Exact induction rule | $p(x)=\dfrac{\#\{j<t:s_j=s_t,\ s_{j+1}=x\}}{\#\{j<t:s_j=s_t\}}$ | Shares the probability among the tokens that followed earlier occurrences of the current token $s_t$; silent at a first occurrence. |
+| Padding waste | $1-\sum_jn_j/(RT)$ | Each document in rows of its own; $R$ rows of $T$ tokens for documents of $n_j$ tokens. |
+| Pairs across documents | $1-\dfrac{\sum_j\ell_j(\ell_j+1)}{T(T+1)}$ | Share of a row's causal query–key pairs; pieces of documents of lengths $\ell_j$ filling a row of $T$; no document mask. |
+| Attention's share of the FLOPs | $\dfrac{T}{12d+T}$ | Forward pass, per token: Module 4's $2LTd$ for attention against $2N\approx24Ld^2$ for the weights. |
+| RoPE wavelength | $\lambda_i=2\pi/\theta_i=2\pi b^{2i/d_h}$ | Pair $i=0,\dots,d_h/2-1$ of a head of width $d_h$, base $b$; a pair with $\lambda_i>T$ never completes a turn in training on $T$ tokens. |
+| Position interpolation | $t\to t/\kappa$, with $\kappa=T'/T$ | Running at $T'$ tokens: the largest offset becomes $(T'-1)/\kappa<T$, and every pair turns $\kappa$ times less per token. |
+| YaRN | Interpolate pairs with $T/\lambda_i<1$, keep those with $T/\lambda_i>32$; $\sqrt{1/\tau}=0.1\ln\kappa+1$ | Thresholds for Llama models, a linear blend between them; attention logits divided by $\tau$; extension factor $\kappa$. |
+| Linear decay to zero | $\eta(t)=\eta_0\dfrac{S-t}{S-S_0}$ | For $S_0<t\le S$: the last $S-S_0$ of $S$ steps, from the rate $\eta_0$ at step $S_0$, as in the anneals of Llama 3 and OLMo 2. |
+| Checkpoint overhead | $\dfrac{\delta}{\tau}+\dfrac{\tau}{2M}$, plus $\dfrac{R}{M}$ for restarts | Per unit of time; save time $\delta$, interval $\tau$, mean time between failures $M$, restart time $R$; a failure loses half an interval on average. |
+| Young's interval | $\tau^*=\sqrt{2\delta M}$; saving and lost work then cost $\sqrt{2\delta/M}$ | Young (1974); Daly (2006) gives a more exact interval, close to this while $\delta\ll M$. |
+| Mean time between failures of a job | $M\propto1/N_{\text{GPU}}$ | Independent failures at a fixed rate per GPU; from one cluster's rate, Kokolis and others projected 1.8 hours at 16,384 GPUs. |
+| Training state to save | 12 bytes per parameter | fp32 master weight and Adam's two moments, plus the step, data position and random states; 4.86 TB for 405 billion parameters. |
+| Variance of an average of $k$ checkpoints | $\dfrac{V}{k^2}\Bigl(k+2\sum_{j=1}^{k-1}(k-j)\rho^j\Bigr)$ | Each of variance $V$, values $j$ places apart with correlation $\rho^j$; $V/k$ when uncorrelated, $V$ when $\rho=1$. |
