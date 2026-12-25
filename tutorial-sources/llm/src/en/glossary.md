@@ -66,6 +66,12 @@ lead: Look up the terms used in the lessons.
 | Prefix LM | A model that attends both ways over a prefix and only backwards after it, with the loss on the part after the prefix. |
 | Denoiser | In UL2, one corruption task in a mixture of them. |
 | Replaced-token detection | Labelling every token as original or replaced by a small generator, as ELECTRA does. |
+| Fill-in-the-middle (FIM) | Training a decoder to write a missing middle by moving it after the suffix, behind sentinel tokens, and training left to right as usual. |
+| FIM rate | The share of training documents rearranged for fill-in-the-middle. |
+| PSM and SPM | The prefix–suffix–middle and suffix–prefix–middle orders of a fill-in-the-middle example. |
+| FIM-for-free | Bavarian and others' finding that fill-in-the-middle at rates up to 90% leaves left-to-right performance unchanged. |
+| Multi-token prediction | Training extra output heads, or modules, to predict tokens beyond the next one at every position. |
+| Self-speculative decoding | Speculative decoding in which a model's own extra heads draft the tokens that its next-token head then checks. |
 
 ## Data {#part3}
 
@@ -134,6 +140,15 @@ lead: Look up the terms used in the lessons.
 | ZeRO | Sharding optimiser state, gradients and weights across data-parallel GPUs. |
 | Model FLOPs utilisation | The share of a GPU's peak FLOP rate that the model's own computation achieves. |
 | Data, tensor, pipeline and context parallelism | Splitting the batch, each matrix multiplication, the layers, or a long sequence across GPUs. |
+| Adafactor | An optimiser that stores a weight matrix's second moment as row and column sums, $n+m$ numbers instead of $nm$. |
+| Lion | An optimiser, found by program search, that steps by the sign of an interpolated momentum and keeps one state per parameter. |
+| Shampoo | An optimiser that preconditions each weight matrix's gradient from the left and the right with inverse roots of accumulated $GG^\top$ and $G^\top G$. |
+| SOAP | AdamW run in the eigenbasis of Shampoo's two matrices, with the basis recomputed every few steps. |
+| Orthogonalisation | Replacing a matrix $U\Sigma V^\top$ by $UV^\top$: the same singular vectors, with every singular value set to 1. |
+| Newton–Schulz iteration | A polynomial matrix iteration that pushes a matrix's singular values towards 1 using only matrix products. |
+| Muon | An optimiser for hidden weight matrices that orthogonalises the momentum with a few Newton–Schulz steps. |
+| MuonClip | Muon with QK-Clip, which rescales an attention head's query and key weights when its largest logit exceeds a threshold; used to train Kimi K2. |
+| Matrix-based optimiser | An optimiser that multiplies the gradient by matrices, as Shampoo, SOAP and Muon do, instead of scaling each entry separately. |
 
 ## Using and understanding foundation models {#part5}
 

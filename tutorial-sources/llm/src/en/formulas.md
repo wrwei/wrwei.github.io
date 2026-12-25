@@ -33,6 +33,8 @@ lead: Keep the conditions beside each equation.
 | Temperature | $p_i\propto e^{z_i/\tau}$ | $\tau\to0$ gives greedy decoding; $\tau>1$ flattens. |
 | Masked language modelling | 15% selected: 80% [MASK], 10% random, 10% kept | Loss at the selected positions only. |
 | Span corruption | About 15% of tokens dropped in spans of mean length 3, each replaced by a sentinel | Targets: each sentinel with its span, then a final sentinel. |
+| Fill-in-the-middle (PSM) | `<PRE>` prefix `<SUF>` suffix `<MID>` middle `<EOT>` | A share of documents, the FIM rate (50% to 90% recommended), cut at two random characters; trained left to right with the loss on every piece. SPM order: `<PRE>` `<SUF>` suffix `<MID>` prefix middle `<EOT>`. |
+| Multi-token prediction | $\mathcal L_n=-\sum_t\sum_{i=1}^n\log p_i(x_{t+i}\mid x_{\le t})$ | $n$ output heads on a shared trunk, head $i$ predicting token $t+i$; DeepSeek-V3 adds one sequential module's cross-entropy, weighted by $\lambda=0.3$ and later 0.1. |
 
 ## Data {#part3}
 
@@ -66,6 +68,11 @@ lead: Keep the conditions beside each equation.
 | z-loss | $\lambda(\log Z)^2$, $Z=\sum_je^{z_j}$ | PaLM used $\lambda=10^{-4}$; the cross-entropy is unchanged by shifting every logit. |
 | Mixed-precision AdamW memory | 16 bytes per parameter: $2+2+4+4+4$ | bf16 weight and gradient, fp32 master weight and two moments; activations extra. |
 | GPU-hours | $\dfrac{6ND}{\text{peak}\times\text{MFU}\times3600}$ | Model FLOPs utilisation of about 40% for large runs. |
+| Optimiser state of an $n\times m$ matrix | AdamW $2nm$; Lion and Muon $nm$; Adafactor without momentum $n+m$; Shampoo's statistics $n^2+m^2$ | Numbers kept per matrix, 4 bytes each in fp32: 134 MB for AdamW at $n=m=4{,}096$, 32.8 kB for Adafactor. |
+| Adafactor second moment | $\hat v_{ij}=r_ic_j/\sum_kr_k$ | $r_i$, $c_j$ moving averages of the row and column sums of the squared gradient. |
+| Lion | $\theta\leftarrow\theta-\eta\big(\mathrm{sign}(\beta_1m+(1-\beta_1)g)+\lambda\theta\big)$, then $m\leftarrow\beta_2m+(1-\beta_2)g$ | $\beta_1=0.9$, $\beta_2=0.99$ by default; learning rate 3 to 10 times smaller and weight decay 3 to 10 times larger than AdamW's. |
+| Shampoo | $W\leftarrow W-\eta\,L^{-1/4}GR^{-1/4}$, with $L\leftarrow L+GG^\top$, $R\leftarrow R+G^\top G$ | An $n\times m$ matrix $W$ with gradient $G$; inverse roots cost about $n^3+m^3$ operations, so they are recomputed every few steps. |
+| Muon | $M\leftarrow\mu M+G$, $W\leftarrow W-\eta\,\mathrm{NS}(M)$, $\mathrm{NS}(M)\approx UV^\top$ for $M=U\Sigma V^\top$ | Hidden matrices only; five Newton–Schulz steps $X\leftarrow aX+b(XX^\top)X+c(XX^\top)^2X$ from $X=M/\lVert M\rVert_F$, $(a,b,c)=(3.4445,-4.7750,2.0315)$; Liu and others scale the update by $0.2\sqrt{\max(n,m)}$ for an $n\times m$ matrix. |
 
 ## Using and understanding foundation models {#part5}
 

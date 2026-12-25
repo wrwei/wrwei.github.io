@@ -136,11 +136,12 @@ A complete 10-module tutorial series, with 10–15 hours of study per module, fr
 
 ## Foundation Models and Pre-training
 
-Sixteen modules in English and Chinese on the life of a foundation model: how a language model is
+Twenty modules in English and Chinese on the life of a foundation model: how a language model is
 measured against the entropy floor, how pretraining grew into foundation models, tokenizers, the
 transformer as a language model and its pretraining objectives; collecting, deduplicating, mixing and
-documenting data; scaling laws, optimisation and stability at scale, and the cost of a run; and
-evaluating, adapting, extending and looking inside a model before release. A synthetic language whose
+documenting data; scaling laws, optimisation and stability at scale, and the cost of a run;
+evaluating, adapting, extending and looking inside a model before release; and, in depth, the modern
+decoder, what pre-training learns, long contexts and the anatomy of a real run. A synthetic language whose
 entropy is known exactly runs through the series. Worked examples whose numbers are checked, exercises
 with solutions, interactive demonstrations of byte-pair encoding, MinHash deduplication and scaling
 laws, and runnable Python examples that need only NumPy.

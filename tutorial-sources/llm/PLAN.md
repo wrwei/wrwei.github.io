@@ -497,3 +497,45 @@ These depart from the plan above; the lessons are right and the plan is kept as 
    toy model of superposition, which it trains at three sparsities rather than two. It describes
    sparse autoencoders but trains none: the toy model already shows features as directions, and an
    autoencoder on five features in two dimensions would add run time without a new idea.
+
+## Extension: Part 6, "Pretraining in depth" (25 December 2026)
+
+An audit against what a modern pre-training run involves found the foundations covered but several
+parts of today's recipe missing: the components of a modern decoder (pre-norm, RMSNorm, RoPE, SwiGLU,
+grouped-query attention), how training sequences are built and extended to long contexts, the stages
+and operation of a real run (annealing on high-quality data, checkpoint averaging, failures), what
+pre-training learns along the way (in-context learning, induction heads), objectives beyond the next
+token (fill-in-the-middle, multi-token prediction) and optimisers beyond Adam. Post-training, serving
+and the systems layer stay out of scope, as above.
+
+The four new lessons form Part 6, after the existing sixteen, so that no lesson is renumbered and no
+link breaks. They build on Parts 2 and 4: the modern decoder answers the stability and inference
+costs of Lessons 10–12, and the last lesson brings data, scale and stability together in one run.
+
+#### 17. The modern decoder
+Pre-norm against post-norm and RMSNorm; learned, sinusoidal, rotary (RoPE) and ALiBi positions, and
+RoPE's relative-position property; gated MLPs (SwiGLU) at equal parameters; multi-query and
+grouped-query attention and the KV cache; initialisation, tied embeddings and the configurations of
+real models. Python: Lesson 5's model with pre-norm, RoPE and SwiGLU, trained against the original.
+
+#### 18. What pre-training learns
+Loss along the context and the in-context learning score; induction heads, the two-layer circuit and
+the phase change in the loss; memorisation and knowledge over training and with frequency. Python:
+one- and two-block models on sequences with repeated segments, where the two-block model's loss on
+the repeats drops suddenly once an induction head forms.
+
+#### 19. Sequences and long context
+Packing documents into sequences, end-of-text tokens, padding waste and cross-document attention
+masks; why attention's cost and RoPE's unseen angles make long contexts a separate stage; position
+interpolation, a larger RoPE base and YaRN; long-context data and evaluation. Python: packing
+simulated documents, and RoPE's wavelengths against training lengths.
+
+#### 20. Anatomy of a pre-training run
+The stages of Llama 3, OLMo 2 and DeepSeek-V3; annealing on high-quality data and checkpoint averaging;
+choosing data with small annealing runs; checkpoints, failures, monitoring and restarts. Python: Lesson
+5's model on a noisy mixture, finished with and without a clean annealing phase and with averaging.
+
+#### Additions to existing lessons
+- Lesson 6: fill-in-the-middle and multi-token prediction.
+- Lesson 11: optimisers beyond Adam (Adafactor, Lion, Shampoo and SOAP, Muon) and the evidence for them.
+- The formula sheet, glossary and mistakes page gain a Part 6 section and rows for the additions.

@@ -1,9 +1,9 @@
 ---
 title: Optimisation at scale
 part: 4
-minutes: 85
+minutes: 100
 needs: Modules 5 and 10; Adam and mini-batches (Maths for AI and LLMs, Module 6)
-lead: Choose a learning rate, a schedule and a batch size that still work when the model grows.
+lead: Choose a learning rate, a schedule, a batch size and an optimiser that still work when the model grows.
 goals:
   - Explain warmup, cosine decay and warmup–stable–decay schedules, and why decay lowers the final loss
   - Estimate how a larger batch trades steps for tokens, from the gradient noise scale
@@ -185,9 +185,92 @@ muP width 512:  2.24  2.18  2.01  1.50  0.77  0.57  0.56  0.60  0.66  0.75  0.78
 
 In standard parametrisation the best learning rate falls as the model widens: $2^{-8}$ at width 32, $2^{-9}$ at 128 and $2^{-11}$ at 512. Carried over from width 32, $2^{-8}$ leaves the widest model at 0.712, worse than the narrowest. In μP the best learning rate stays at $2^{-8}$ at every width, and wider models are better there, 0.608, 0.577 and 0.557: μTransfer in miniature. With other random seeds the μP optimum sometimes moves one step of the grid, a factor of 2, while the SP optimum at width 512 stays eight times lower. The SP optima are flat, since anything from $2^{-12}$ to $2^{-10}$ is within 0.02 of the best at width 512, so the drift shows most clearly where the loss blows up: at $2^{-4}$ SP's widest model is already at 1.90, where μP's is at 0.78.
 
+## Beyond Adam {#optimisers}
+
+Adam keeps two moving averages for every parameter (Module 5), 8 of the 16 bytes per parameter of mixed-precision training (Module 12), and it scales each entry of a weight matrix on its own. The optimisers proposed to replace it keep less state, use the matrix structure of the weights, or both.
+
+**Adafactor** (Shazeer and Stern, 2018) factorises the second moment. For an $n\times m$ weight matrix it keeps moving averages of the row sums $r_i$ and the column sums $c_j$ of the squared gradient, $n+m$ numbers instead of $nm$, and estimates the second moment of entry $(i,j)$ as $r_ic_j/\sum_kr_k$: the rank-one matrix closest to the full one in a generalised Kullback–Leibler divergence. Shazeer and Stern also dropped the first moment, and kept training stable without it by clipping the root-mean-square of each update and letting $\beta_2$ rise during training. T5 was trained with Adafactor (Raffel and others, 2020). PaLM used it without the factorisation and with momentum 0.9 (Chowdhery and others, 2022), in effect Adam with each matrix's learning rate scaled by the root-mean-square of its weights.
+
+**Lion** (Chen and others, 2023), found by an automated search over programs, keeps only a momentum $m$, and apart from weight decay its update has the same size in every entry:
+$$
+\begin{aligned}
+\theta&\leftarrow\theta-\eta\big(\mathrm{sign}(\beta_1m+(1-\beta_1)g)+\lambda\theta\big),\\
+m&\leftarrow\beta_2m+(1-\beta_2)g,
+\end{aligned}
+$$
+with $\beta_1=0.9$ and $\beta_2=0.99$ by default, and 0.95 and 0.98 for the authors' language models. Every entry of a sign is $\pm1$, so every entry moves by the full learning rate, while Adam's ratio $\hat m/\sqrt{\hat v}$ is usually well below 1, since a noisy gradient's average is smaller than its root-mean-square: Liu and others (2025) put AdamW's update at a root-mean-square of about 0.2 to 0.4 times the learning rate. Chen and others advise a learning rate 3 to 10 times smaller than AdamW's and a weight decay 3 to 10 times larger, which keeps the product $\eta\lambda$, the strength of the decay, about the same. Lion's advantage grew with the batch size, and on their largest language-modelling corpus its perplexity matched that of the Adafactor baseline.
+
+**Shampoo** (Gupta and others, 2018) preconditions each weight matrix from both sides. For an $n\times m$ matrix $W$ with gradient $G$, it accumulates $L\leftarrow L+GG^\top$ and $R\leftarrow R+G^\top G$, and steps
+$$
+W\leftarrow W-\eta\,L^{-1/4}GR^{-1/4}.
+$$
+That is $n^2+m^2$ numbers of state, where a full preconditioner for all $nm$ entries would need $n^2m^2$, but the inverse fourth roots take of order $n^3+m^3$ operations, so practical versions recompute them only every few steps. **SOAP** (Vyas and others, 2024) showed that an idealised Shampoo, with the power $-1/2$ in place of $-1/4$, amounts to running Adafactor in the eigenbasis of $L$ and $R$, and runs AdamW in that basis instead, recomputing the basis every 10 steps in their runs. With batches of 2 million tokens, its models of 360 and 660 million parameters reached AdamW's final loss in at least 40% fewer steps and 35% less time.
+
+**Muon** takes momentum and then orthogonalises it. For a weight matrix $W$ inside the blocks, with gradient $G$,
+$$
+\begin{aligned}
+M&\leftarrow\mu M+G,\\
+W&\leftarrow W-\eta\,\mathrm{NS}(M),
+\end{aligned}
+$$
+with $\mu=0.95$. If $M=U\Sigma V^\top$ is the singular value decomposition, $\mathrm{NS}(M)$ approximates $UV^\top$: the same singular vectors with every singular value set to 1, so that a few dominant directions cannot take over the step. It needs only matrix products: five steps of a **Newton–Schulz iteration**, $X\leftarrow aX+b(XX^\top)X+c(XX^\top)^2X$, starting from $X=M/\|M\|_F$, where $\|M\|_F$ is the root of the sum of the squared entries, with $a=3.4445$, $b=-4.7750$ and $c=2.0315$. The embeddings, the output layer and the normalisation gains stay with AdamW.
+
+Jordan and others (2024) introduced Muon in a blog post, with strong results on small models. Liu and others (2025) scaled it up: they added weight decay, and multiplied the update of each $n\times m$ matrix by $0.2\sqrt{\max(n,m)}$, which brings the root-mean-square of a full-rank update to 0.2, within AdamW's range, so that AdamW's learning rate and weight decay carry over. In their compute-optimal runs, with 399 million to 1.5 billion non-embedding parameters, Muon matched AdamW with about 52% of the training FLOPs. Kimi K2 (Kimi Team, 2025), a mixture of experts with 1.04 trillion parameters, 32 billion of them active, was trained on 15.5 trillion tokens with **MuonClip**: Muon, plus a rule that rescales an attention head's query and key weights after any step in which its largest attention logit exceeds 100. Attention logits had exploded more often with Muon than with AdamW in their experiments; the K2 run had no loss spikes.
+
+::: example One matrix, four optimisers
+A 4,096 × 4,096 matrix has 16,777,216 entries. In fp32, AdamW's two moments for it take 134 MB, and the single momentum of Lion or Muon 67.1 MB. Adafactor without momentum keeps 4,096 row sums and 4,096 column sums, 32.8 kB, 4,096 times less than AdamW. Shampoo's $L$ and $R$ alone hold as many numbers as AdamW's moments. In Module 12's count, one state instead of two lowers the 16 bytes per parameter to 12 for the matrices that use it, and factored Adafactor without momentum to just over 8.
+
+Now orthogonalise $M=\begin{pmatrix}2&1\\-1&-2\end{pmatrix}$: $M^\top M$ has eigenvalues 9 and 1, so the singular values of $M$ are 3 and 1, and $UV^\top=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$. Divided by $\|M\|_F=\sqrt{10}$, the singular values become 0.949 and 0.316. Since $XX^\top X=U\Sigma^3V^\top$ when $X=U\Sigma V^\top$, a Newton–Schulz step keeps the singular vectors and maps each singular value $\sigma$ to $a\sigma+b\sigma^3+c\sigma^5$: 0.949 to 0.752 and 0.316 to 0.945. The largest is now 1.26 times the smallest, not 3 times. The coefficients trade precision for speed: they map 1 to 0.701, and after five steps the two values are 0.753 and 1.134, near 1 but not at it. For a full-rank 4,096 × 4,096 matrix, $UV^\top$ has a root-mean-square of $1/64\approx0.0156$, which Liu and others' factor, $0.2\times64=12.8$, raises to 0.2.
+```check
+same(4 + 4, 8)
+n11_ = 4096
+same(n11_**2, 16777216)
+rounds(2*n11_**2*4/Rational(10**6), "134")
+rounds(n11_**2*4/Rational(10**6), "67.1")
+rounds(2*n11_*4/Rational(10**3), "32.8")
+same(2*n11_**2/(2*n11_), 4096)
+same(n11_**2 + n11_**2, 2*n11_**2)
+same(2 + 2 + 4 + 4 + 4 - 4, 12)
+holds(2 + 2 + 4 + Rational(2*n11_*4, n11_**2) > 8)
+holds(2 + 2 + 4 + Rational(2*n11_*4, n11_**2) < Rational(801, 100))
+a11, b11, c11 = Rational(34445, 10000), Rational(-4775, 1000), Rational(20315, 10000)
+def ns_(q_):                                # one Newton-Schulz step on a singular value
+    return a11*q_ + b11*q_**3 + c11*q_**5
+M11 = Matrix([[2, 1], [-1, -2]])
+same(sorted((M11.T*M11).eigenvals()), [1, 9])
+u1_, v1_ = Matrix([1, -1])/sqrt(2), Matrix([1, 1])/sqrt(2)
+u2_, v2_ = Matrix([1, 1])/sqrt(2), Matrix([1, -1])/sqrt(2)
+same(3*u1_*v1_.T + u2_*v2_.T, M11)
+same(u1_*v1_.T + u2_*v2_.T, Matrix([[1, 0], [0, -1]]))
+same(sqrt(sum(e_**2 for e_ in M11)), sqrt(10))
+X11 = M11/sqrt(10)
+sig_ = [3/sqrt(10), 1/sqrt(10)]
+same(X11*X11.T*X11, sig_[0]**3*u1_*v1_.T + sig_[1]**3*u2_*v2_.T)
+same(a11*X11 + b11*X11*X11.T*X11 + c11*(X11*X11.T)**2*X11, ns_(sig_[0])*u1_*v1_.T + ns_(sig_[1])*u2_*v2_.T)
+rounds(sig_[0], "0.949")
+rounds(sig_[1], "0.316")
+rounds(ns_(sig_[0]), "0.752")
+rounds(ns_(sig_[1]), "0.945")
+same(sig_[0]/sig_[1], 3)
+rounds(ns_(sig_[1])/ns_(sig_[0]), "1.26")
+same(ns_(1), Rational(701, 1000))
+for _ in range(5):
+    sig_ = [ns_(q_) for q_ in sig_]
+rounds(sig_[0], "0.753")
+rounds(sig_[1], "1.134")
+same(sqrt(Rational(n11_, n11_**2)), Rational(1, 64))
+rounds(Rational(1, 64), "0.0156")
+same(Rational(2, 10)*64, Rational(128, 10))
+same(Rational(128, 10)*Rational(1, 64), Rational(2, 10))
+same(Rational(6, 10)/Rational(1, 10), 6)
+```
+:::
+
+How much do these optimisers buy? Wen and others (2025) tuned AdamW and each alternative separately, for models of 0.1 to 1.2 billion parameters trained on 1 to 8 times the Chinchilla-optimal number of tokens. They scored an optimiser by the tokens AdamW would need to match its final loss, read off a curve fitted to AdamW's runs, divided by the tokens it used. Tuning only the learning rate in GPT-3's AdamW recipe gave up to a twofold speed-up for a model of 100 million parameters, so many reported twofold gains reflect weak baselines. Against a well-tuned AdamW no optimiser was more than 1.4 times faster. Those that scale each entry separately, Lion among them, were on average less than 1.2 times faster, with Lion's best weight decay about 0.6, six times AdamW's 0.1. The matrix-based optimisers did best, Muon and SOAP among them: 1.3 to 1.4 times faster for the smallest models, of 0.1 billion parameters, but only about 1.1 times at 1.2 billion. Muon led at 1 to 4 times the Chinchilla tokens and fell behind SOAP at 8. That is well short of the twofold gain that Liu and others reported for Muon in compute-optimal runs of similar size. Rankings could also flip during the final decay of the learning rate, so only comparisons at the end of training count. At larger scale the evidence is thinner. Liu and others compared Moonlight, a mixture of experts with 16 billion parameters trained with Muon, against an AdamW twin at 1.2 trillion tokens, mostly in Muon's favour, but before the learning rate had decayed; K2 had no such twin. A well-tuned AdamW remains a strong default.
+
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 8](../ai/module_08_EN.html#s6) sets the optimiser, schedule and batch size for a real pretraining plan, and [its Section 5](../ai/module_08_EN.html#s5) transfers a learning rate with μP. [Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html#adam) derives Adam, and [Module 5](../ai-maths/module_05_EN.html#curvature) shows how curvature limits a stable step.
+[AI Module 8](../ai/module_08_EN.html#s6) sets the optimiser, schedule and batch size for a real pretraining plan, and [its Section 5](../ai/module_08_EN.html#s5) transfers a learning rate with μP. [Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html#adam) derives Adam, and [Module 5](../ai-maths/module_05_EN.html#curvature) shows how curvature limits a stable step. [Linear Algebra, Module 11](../linear-algebra/module_11_EN.html#svd) introduces the singular value decomposition behind Muon's update.
 
 ## Exercises {#exercises}
 

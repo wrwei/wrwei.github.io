@@ -19,6 +19,8 @@ lead: Diagnose the errors that most often derail a solution or an experiment.
 - **Take a low loss as proof that every structure is learned.** The one-block model reached 2.512 bits per token, 0.047 above the floor, yet got the verb's number after a near phrase right only half the time. Measure the structure itself. See [Module 5](module_05_EN.html#training).
 - **Sample at a high temperature to get variety.** At temperature 3 the two-block model, grammatical at temperature 1, dropped determiners and put nouns where verbs belong. See [Module 5](module_05_EN.html#sampling).
 - **Compare objectives by their loss positions alone.** ELECTRA's discriminator gets a loss at every position, but each is a yes-or-no question, while a causal model chooses among the whole vocabulary. See [Module 6](module_06_EN.html#electra).
+- **Leave fill-in-the-middle to fine-tuning.** In pretraining it cost nothing in left-to-right performance at rates up to 90%; added afterwards, it caught up only in the most aggressive of Bavarian and others' 16 fine-tuning settings, 50 billion more tokens at a rate of 90%. See [Module 6](module_06_EN.html#fim).
+- **Expect multi-token prediction to help every model.** Predicting four tokens was worse than predicting one for Gloeckle and others' smallest code models and gained nothing on multiple-choice language benchmarks; its gains came only at larger sizes, such as 12% more HumanEval problems solved at 13 billion parameters. See [Module 6](module_06_EN.html#fim).
 
 ## Data {#part3}
 
@@ -39,6 +41,9 @@ lead: Diagnose the errors that most often derail a solution or an experiment.
 - **Buy speed with batches far above the noise scale.** Doubling the batch from 2 to 4 million tokens saved 17% of the steps for 67% more tokens. See [Module 11](module_11_EN.html#batch).
 - **Expect clipping or a z-loss to fix a bad learning rate.** At 17 times Module 5's rate, clipping removed every spike, but every run still ended worse than Module 5's 2.479 bits. See [Module 12](module_12_EN.html#spikes).
 - **Size a run from its weights alone.** Mixed-precision AdamW needs 16 bytes per parameter, 112 GB for 7 billion parameters, before activations. See [Module 12](module_12_EN.html#memory).
+- **Credit a new optimiser with a speed-up measured against an untuned AdamW.** Tuning only AdamW's learning rate gave up to a twofold speed-up in Wen and others' runs; against a tuned AdamW no optimiser exceeded 1.4 times, and Muon and SOAP fell to about 1.1 times at 1.2 billion parameters. See [Module 11](module_11_EN.html#optimisers).
+- **Rank optimisers before the learning rate has decayed.** Wen and others found that rankings could flip during the final decay; Liu and others' comparison of Moonlight with an AdamW twin was made at 1.2 trillion tokens, before it. See [Module 11](module_11_EN.html#optimisers).
+- **Reuse AdamW's learning rate and weight decay with Lion.** Its sign update is larger: Chen and others advise a learning rate 3 to 10 times smaller and a decay 3 to 10 times larger, and Wen and others found Lion's best decay about 0.6, against AdamW's 0.1. See [Module 11](module_11_EN.html#optimisers).
 
 ## Using and understanding foundation models {#part5}
 

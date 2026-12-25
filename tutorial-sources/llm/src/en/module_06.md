@@ -1,11 +1,11 @@
 ---
 title: Pretraining objectives
 part: 2
-minutes: 85
+minutes: 95
 needs: Module 5
 lead: Compare the ways of turning raw text into a training signal, and see why decoders won.
 goals:
-  - Describe causal language modelling, masked language modelling, span corruption, the prefix LM and replaced-token detection
+  - Describe causal language modelling, masked language modelling, span corruption, the prefix LM, replaced-token detection, fill-in-the-middle and multi-token prediction
   - Compute how much of each sequence each objective learns from
   - Explain which objectives suit encoders, decoders and encoder–decoders
 ---
@@ -189,9 +189,44 @@ replaced token             1.000         1.000
 
 On one sentence the objectives look alike, but the counts differ. A causal model and ELECTRA's discriminator get a loss at every position. BERT's masking gives one at 15%. A prefix LM gives one at about half, depending on where the prefix ends. T5's span corruption shortens the input to 89% of the text, and its targets, the dropped tokens plus their sentinels, are 22% as long. Each loss position is a different kind of question, though. A causal model chooses among the whole vocabulary at every position, while ELECTRA's discriminator answers yes or no.
 
+## Filling the middle and predicting further ahead {#fim}
+
+A causal model can only continue text. A coding assistant often has to write in the middle of a file, with code after the cursor as well as before it: an import, a docstring, the rest of a half-written function. **Fill-in-the-middle** (FIM; Bavarian and others, 2022) teaches a decoder to do this without changing its architecture or its objective, only its data. With some probability, the **FIM rate**, a document is cut at two random character positions into a prefix, a middle and a suffix. The middle moves to the end, and each piece goes behind a new sentinel token: `<PRE>` prefix `<SUF>` suffix `<MID>` middle `<EOT>`, the **PSM** order. The model then trains left to right as usual, with the loss on all three pieces. By the time it reaches the middle it has read both sides, so it learns to write a middle that joins them, and to emit `<EOT>` where the middle meets the suffix. To fill a gap, prompt it with `<PRE>` prefix `<SUF>` suffix `<MID>` and sample until `<EOT>`. The **SPM** order, `<PRE>` `<SUF>` suffix `<MID>` prefix middle `<EOT>`, puts the suffix first, so that the prefix runs straight on into the middle. Attention looks only backwards, so the keys and values computed for a suffix placed first do not depend on the prefix, and an assistant can keep them while the user extends the prefix. SPM also infilled slightly better.
+
+Bavarian and others trained models of eight sizes, from 50 million to 6.9 billion parameters, on 100 billion tokens of code and again on natural language, with and without FIM at a rate of 50%, half of it in each order. The FIM models learned to infill and matched the others' left-to-right loss and benchmark scores, a property the authors called **FIM-for-free**. Their explanation is that each piece is still predicted from left to right, so the model learns from as many tokens as before. In an ablation the left-to-right loss was unharmed up to a FIM rate of 90% and suffered only at 100%, while infilling kept improving with the rate. They recommend a rate of 50% to 90%, with cuts at characters rather than tokens, so that the model also learns to start and stop in the middle of a token, as a cursor can. Learning the skill later is not free: a left-to-right model fine-tuned with FIM caught up with one pretrained with it only in the most aggressive of their 16 settings: 50 billion more tokens, half its pretraining, at a FIM rate of 90% and the pretraining learning rate. DeepSeek-V3 (DeepSeek-AI, 2024) applied FIM, in PSM order, to 10% of its documents.
+
+::: example Moving the middle
+The synthetic language's tokens are words, so cut between words. Split "the small cat near some dogs sees a bird ." into the prefix "the small cat", the middle "near some dogs" and the suffix "sees a bird .". In PSM order the sequence is `<PRE> the small cat <SUF> sees a bird . <MID> near some dogs <EOT>`, 14 tokens for 10 words. Each word is still a target once, but its context changes. "near" is predicted from 7 words, the prefix and the whole suffix, where left to right it saw 3. "sees" is predicted from the 3 words of the prefix, where left to right it saw 6, so it no longer depends on the middle. After "dogs" the target is `<EOT>`: the middle is complete. In this grammar the only middles that keep it one sentence are an empty one and a near phrase, and the model must learn to write one that fits both sides. At inference the prompt is the first 10 tokens, up to `<MID>`. In SPM order, `<PRE> <SUF> sees a bird . <MID> the small cat near some dogs <EOT>`, even "the" sees the 4 words of the suffix.
+```check
+fim_ = "the small cat near some dogs sees a bird .".split()
+pre_, mid_, suf_ = fim_[:3], fim_[3:6], fim_[6:]
+psm_ = ["<PRE>"] + pre_ + ["<SUF>"] + suf_ + ["<MID>"] + mid_ + ["<EOT>"]
+holds(" ".join(psm_) == "<PRE> the small cat <SUF> sees a bird . <MID> near some dogs <EOT>")
+same((len(fim_), len(psm_)), (10, 14))
+holds(sorted(w_ for w_ in psm_ if w_[0] != "<") == sorted(fim_))
+def seen_(seq_, word_):                     # the words before word_, sentinels left out
+    return [w_ for w_ in seq_[:seq_.index(word_)] if w_[0] != "<"]
+same((len(seen_(psm_, "near")), len(seen_(fim_, "near"))), (7, 3))
+same((len(seen_(psm_, "sees")), len(seen_(fim_, "sees"))), (3, 6))
+holds(psm_[psm_.index("dogs") + 1] == "<EOT>")
+same(len(psm_[:psm_.index("<MID>") + 1]), 10)
+spm_ = ["<PRE>", "<SUF>"] + suf_ + ["<MID>"] + pre_ + mid_ + ["<EOT>"]
+holds(" ".join(spm_) == "<PRE> <SUF> sees a bird . <MID> the small cat near some dogs <EOT>")
+same(len(seen_(spm_, "the")), 4)
+```
+:::
+
+**Multi-token prediction** (Gloeckle and others, 2024) asks more of each position. A shared trunk feeds $n$ output heads, each a transformer layer, all using the same output matrix. Head $i$ gives a distribution $p_i$ over token $t+i$, and the loss adds the $n$ cross-entropies:
+$$
+\mathcal L_n=-\sum_t\sum_{i=1}^n\log p_i(x_{t+i}\mid x_{\le t}).
+$$
+They compared models with equal parameter counts, taking each extra head's layer from the trunk. On code, the gain grew with size: predicting four tokens was worse than predicting one for the smallest models, but at 13 billion parameters it solved 12% more HumanEval problems and 17% more MBPP problems than next-token prediction at the first attempt. On multiple-choice language benchmarks it gained nothing, and four tokens did slightly worse, though it improved summarisation. After training the extra heads can be dropped, or used for **self-speculative decoding**: they propose the next few tokens, the next forward pass checks them with the next-token head, and the proposals it agrees with, up to the first disagreement, are kept. With four heads on a 7-billion-parameter model, generation ran 3.0 times faster on code, accepting on average 2.5 of every 3 proposals, and 2.7 times faster on text.
+
+DeepSeek-V3 predicts one extra token, and lets that prediction see the token before it. Its multi-token prediction module, a transformer block that shares the main model's embedding and output layer, combines the main model's representation at position $t$ with the embedding of token $t+1$ and predicts token $t+2$. The module's cross-entropy, weighted by $\lambda=0.3$ for the first 10 trillion training tokens and 0.1 for the last 4.8 trillion, is added to the main loss. In DeepSeek's ablations at two scales the module improved most benchmarks, HumanEval from 44.5% to 53.7% for the larger model, at no cost in inference, where it can be discarded. Kept, it drafts the token after next for speculative decoding: 85% to 90% of its drafts were accepted, and generation ran at 1.8 times as many tokens per second.
+
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 6](../ai/module_06_EN.html#s7) compares the three shapes of model these objectives train: encoders, decoders and encoder–decoders. [AI Module 7](../ai/module_07_EN.html#s1) follows decoders trained by causal language modelling to real scale.
+[AI Module 6](../ai/module_06_EN.html#s7) compares the three shapes of model these objectives train: encoders, decoders and encoder–decoders. [AI Module 7](../ai/module_07_EN.html#s1) follows decoders trained by causal language modelling to real scale. [AI Module 10](../ai/module_10_EN.html#s9) explains speculative decoding, which multi-token heads can drive.
 
 ## Exercises {#exercises}
 
