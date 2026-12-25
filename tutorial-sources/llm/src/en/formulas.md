@@ -66,3 +66,20 @@ lead: Keep the conditions beside each equation.
 | z-loss | $\lambda(\log Z)^2$, $Z=\sum_je^{z_j}$ | PaLM used $\lambda=10^{-4}$; the cross-entropy is unchanged by shifting every logit. |
 | Mixed-precision AdamW memory | 16 bytes per parameter: $2+2+4+4+4$ | bf16 weight and gradient, fp32 master weight and two moments; activations extra. |
 | GPU-hours | $\dfrac{6ND}{\text{peak}\times\text{MFU}\times3600}$ | Model FLOPs utilisation of about 40% for large runs. |
+
+## Using and understanding foundation models {#part5}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| An answer's log-likelihood | $\sum_t\log p(a_t\mid\text{prompt},a_{<t})$ | Summed over the answer's tokens; divide by its tokens or characters to normalise for length. |
+| Standard error of an accuracy | $\sqrt{p(1-p)/n}$; 95% interval $\pm1.96\,\mathrm{SE}$ | $n$ independent questions; use the Wilson interval near 0 or 1. |
+| Paired difference | $(a-b)/n$, standard error $\sqrt{a+b-(a-b)^2/n}\,/\,n$ | $a$, $b$ questions only the first or only the second model gets right. |
+| Questions needed | $n\approx z^2\sigma^2/h^2$ | Half-width $h$; $\sigma^2=2p(1-p)$ on separate sets, about the disagreement rate when paired. |
+| LoRA update | $W'=W+\dfrac{\alpha}{r}BA$, with $r(d_{\text{in}}+d_{\text{out}})$ trained parameters | $A$ is $r\times d_{\text{in}}$, $B$ is $d_{\text{out}}\times r$ and starts at zero. |
+| Distillation loss | $T^2\,\mathrm{CE}\big(\mathrm{softmax}(z_t/T),\mathrm{softmax}(z_s/T)\big)$ | Gradient $T(p_s-p_t)$; the $T^2$ keeps its size independent of $T$. |
+| CLIP loss | $\tfrac12\big(\mathrm{CE}_{\text{rows}}+\mathrm{CE}_{\text{columns}}\big)$ of $S/\tau$ | $S$ the cosine similarities of a batch's images and captions, true pairs on the diagonal. |
+| Patches | $(H/P)\times(W/P)$ tokens of $P^2C$ numbers | An $H\times W$ image with $C$ channels, patches of $P\times P$. |
+| Active parameters of a mixture of experts | Shared parameters $+\,k\times$ one expert, per layer | $N$ experts, top $k$ for each token. |
+| Load-balancing loss | $\alpha N\sum_if_iP_i$ | $f_i$ the share of tokens sent to expert $i$, $P_i$ its mean router probability; $\ge\alpha$ when $f=P$, equal when uniform. |
+| State-space model | $h_t=Ah_{t-1}+Bx_t$, $y_t=Ch_t=\sum_{k\ge0}CA^kBx_{t-k}$ | A recurrence for generation, a convolution for training; input-dependent $A$, $B$ need a scan. |
+| Superposition readout | $\max(0,\,w_j\cdot h+b)$ | Interference $w_j\cdot w_i=\cos\theta$ between stored features. |

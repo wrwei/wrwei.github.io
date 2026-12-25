@@ -134,3 +134,34 @@ lead: Look up the terms used in the lessons.
 | ZeRO | Sharding optimiser state, gradients and weights across data-parallel GPUs. |
 | Model FLOPs utilisation | The share of a GPU's peak FLOP rate that the model's own computation achieves. |
 | Data, tensor and pipeline parallelism | Splitting the batch, each matrix multiplication, or the layers across GPUs. |
+
+## Using and understanding foundation models {#part5}
+
+| Term | Meaning |
+|---|---|
+| Benchmark | A set of questions with known answers, used to compare models. |
+| Few-shot prompt | A prompt that shows some solved examples before the question. |
+| Length normalisation | Dividing an answer's log-likelihood by its number of tokens or characters. |
+| Standard error | The standard deviation of an estimate, such as an accuracy, across samples of questions. |
+| Paired comparison | Comparing two models on the same questions, so that only their disagreements carry noise. |
+| Full fine-tuning | Updating every weight of a pretrained model on a task. |
+| LoRA | Learning a weight update as the product of two thin matrices, with the pretrained weights frozen. |
+| QLoRA | LoRA on a model whose frozen weights are stored in 4 bits. |
+| Distillation | Training a student model to match a teacher's softened distribution. |
+| Soft targets | A teacher's probabilities at a temperature, used as a student's targets. |
+| Forgetting | The loss of earlier abilities when a model trains on new data. |
+| Replay | Mixing a share of the original data into continued training, to limit forgetting. |
+| Vision transformer | A transformer that reads an image as a sequence of patches. |
+| CLIP | Image and text encoders trained together to match images with their captions. |
+| Vision–language model | A language model that reads an image encoder's outputs, through a connector, as tokens. |
+| Mixture of experts | A layer of several MLPs, the experts, of which a router chooses a few for each token. |
+| Active parameters | The parameters used for one token; in a mixture of experts, fewer than the total. |
+| Load-balancing loss | An auxiliary loss that pushes a router to spread tokens evenly over its experts. |
+| State-space model | A sequence model built on a linear recurrence, computable as a convolution. |
+| Logit lens | Applying the output layer to the residual stream after an intermediate block. |
+| Probe | A small classifier trained to read a property from a model's activations. |
+| Activation patching | Copying an activation from one run into another to test whether it carries some information. |
+| Superposition | Storing more features than dimensions, as non-orthogonal directions, which works when features are sparse. |
+| Sparse autoencoder | A model that rewrites activations as many mostly-zero numbers, each a candidate feature. |
+| Memorisation | A model's ability to reproduce passages of its training data word for word. |
+| Model card | A document released with a model stating its uses, training, evaluations, limits and ethical considerations. |

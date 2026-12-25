@@ -39,3 +39,14 @@ lead: Diagnose the errors that most often derail a solution or an experiment.
 - **Buy speed with batches far above the noise scale.** Doubling the batch from 2 to 4 million tokens saved 17% of the steps for 67% more tokens. See [Module 11](module_11_EN.html#batch).
 - **Expect clipping or a z-loss to fix a bad learning rate.** At 17 times Module 5's rate, clipping removed every spike, but every run still ended worse than Module 5's 2.479 bits. See [Module 12](module_12_EN.html#spikes).
 - **Size a run from its weights alone.** Mixed-precision AdamW needs 16 bytes per parameter, 112 GB for 7 billion parameters, before activations. See [Module 12](module_12_EN.html#memory).
+
+## Using and understanding foundation models {#part5}
+
+- **Score multiple-choice answers by total log-probability alone.** It penalises every extra token: Module 13's two-block model fell from 100% to 94.7% when long right answers lost to short wrong ones. See [Module 13](module_13_EN.html#scoring).
+- **Report a benchmark score without its interval.** 70% on 1,000 questions is uncertain by ±2.8 points, and on 100 questions by ±9. See [Module 13](module_13_EN.html#sure).
+- **Compare two models on separate question sets.** On the same questions, only their disagreements carry noise: in Module 13's example pairing halved the standard error. See [Module 13](module_13_EN.html#sure).
+- **Distil at a temperature without the $T^2$ factor.** The soft loss's gradient shrinks as $1/T^2$, so without it, changing $T$ silently changes the learning rate. See [Module 14](module_14_EN.html#distillation).
+- **Continue pretraining on new data alone.** The model forgets; replaying 5% to 25% of the original data let Ibrahim and others match retraining from scratch. See [Module 14](module_14_EN.html#forgetting).
+- **Count a mixture of experts' cost by its total parameters.** Mixtral holds 46.7 billion but uses 12.9 billion per token; its memory, though, must hold all 46.7. See [Module 15](module_15_EN.html#moe).
+- **Read a probe's accuracy as proof that the model uses a feature.** A probe shows that information is readable; changing the activation shows whether the model relies on it. See [Module 16](module_16_EN.html#lens).
+- **Look for features one neuron at a time.** In superposition, features are directions shared across neurons: the toy model stored five features in two. See [Module 16](module_16_EN.html#superposition).
