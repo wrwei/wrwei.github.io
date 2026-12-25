@@ -33,6 +33,8 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 温度 | $p_i\propto e^{z_i/\tau}$ | $\tau\to0$ 时变为贪心解码；$\tau>1$ 使分布变平。 |
 | 掩码语言建模 | 选出 15%：其中 80% 换成 [MASK]，10% 换成随机词元，10% 保持不变 | 只在被选中的位置计算损失。 |
 | 片段破坏 | 以平均长度为 3 的片段丢掉约 15% 的词元，每个片段换成一个哨兵词元 | 目标：每个哨兵词元后接它的片段，最后再加一个哨兵词元。 |
+| 中间填充（PSM） | `<PRE>` 前缀 `<SUF>` 后缀 `<MID>` 中间 `<EOT>` | 一部分文档（所占比例即 FIM 比例，建议 50% 到 90%）在两个随机字符处切开；从左到右训练，每一段都计算损失。SPM 顺序：`<PRE>` `<SUF>` 后缀 `<MID>` 前缀 中间 `<EOT>`。 |
+| 多词元预测 | $\mathcal L_n=-\sum_t\sum_{i=1}^n\log p_i(x_{t+i}\mid x_{\le t})$ | 共享主干上的 $n$ 个输出头，第 $i$ 个头预测第 $t+i$ 个词元；DeepSeek-V3 加上一个按顺序预测的模块的交叉熵，权重为 $\lambda=0.3$，后期为 0.1。 |
 
 ## 数据 {#part3}
 
@@ -66,6 +68,11 @@ lead: 每个公式都要连同旁边的条件一起看。
 | z-loss | $\lambda(\log Z)^2$，$Z=\sum_je^{z_j}$ | PaLM 使用 $\lambda=10^{-4}$；把每个 logit 都平移同一个量，交叉熵不变。 |
 | 混合精度 AdamW 的内存 | 每个参数 16 字节：$2+2+4+4+4$ | bf16 权重和梯度，fp32 主权重和两个矩；激活值另计。 |
 | GPU 小时数 | $\dfrac{6ND}{\text{峰值}\times\text{MFU}\times3600}$ | 大型训练的模型浮点运算利用率约为 40%。 |
+| $n\times m$ 矩阵的优化器状态 | AdamW $2nm$；Lion 和 Muon $nm$；不带动量的 Adafactor $n+m$；Shampoo 的统计量 $n^2+m^2$ | 每个矩阵保存的数的个数，fp32 下每个占 4 字节：$n=m=4{,}096$ 时，AdamW 为 134 MB，Adafactor 为 32.8 kB。 |
+| Adafactor 的二阶矩 | $\hat v_{ij}=r_ic_j/\sum_kr_k$ | $r_i$、$c_j$ 为梯度平方的行和与列和的移动平均。 |
+| Lion | $\theta\leftarrow\theta-\eta\big(\mathrm{sign}(\beta_1m+(1-\beta_1)g)+\lambda\theta\big)$，然后 $m\leftarrow\beta_2m+(1-\beta_2)g$ | 默认 $\beta_1=0.9$，$\beta_2=0.99$；学习率比 AdamW 的小 3 到 10 倍，权重衰减大 3 到 10 倍。 |
+| Shampoo | $W\leftarrow W-\eta\,L^{-1/4}GR^{-1/4}$，其中 $L\leftarrow L+GG^\top$，$R\leftarrow R+G^\top G$ | 梯度为 $G$ 的 $n\times m$ 矩阵 $W$；逆根约需 $n^3+m^3$ 次运算，所以每隔几步才重新计算。 |
+| Muon | $M\leftarrow\mu M+G$，$W\leftarrow W-\eta\,\mathrm{NS}(M)$，对 $M=U\Sigma V^\top$ 有 $\mathrm{NS}(M)\approx UV^\top$ | 只用于隐藏矩阵；从 $X=M/\lVert M\rVert_F$ 开始做五步牛顿-舒尔茨迭代 $X\leftarrow aX+b(XX^\top)X+c(XX^\top)^2X$，$(a,b,c)=(3.4445,-4.7750,2.0315)$；对 $n\times m$ 矩阵，Liu 等把更新乘以 $0.2\sqrt{\max(n,m)}$。 |
 
 ## 使用与理解基础模型 {#part5}
 

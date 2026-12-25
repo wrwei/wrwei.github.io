@@ -1,9 +1,9 @@
 ---
 title: 大规模下的优化
 part: 4
-minutes: 85
+minutes: 100
 needs: 模块 5 和 10；Adam 与 mini-batch（AI 与大语言模型的数学基础，模块 6）
-lead: 选择在模型变大时依然有效的学习率、学习率调度和 batch 大小。
+lead: 选择在模型变大时依然有效的学习率、学习率调度、batch 大小和优化器。
 goals:
   - 解释预热、余弦衰减和预热-稳定-衰减调度，以及衰减为什么能降低最终损失
   - 根据梯度噪声尺度，估计更大的 batch 如何在步数与词元数之间取舍
@@ -185,9 +185,92 @@ muP width 512:  2.24  2.18  2.01  1.50  0.77  0.57  0.56  0.60  0.66  0.75  0.78
 
 在标准参数化下，最佳学习率随模型变宽而下降：宽度 32 时为 $2^{-8}$，128 时为 $2^{-9}$，512 时为 $2^{-11}$。从宽度 32 照搬过来的 $2^{-8}$，让最宽的模型停在 0.712，比最窄的模型还差。在 μP 下，最佳学习率在每种宽度下都保持在 $2^{-8}$，而且在这个学习率下，模型越宽越好，分别为 0.608、0.577 和 0.557：这就是微缩版的 μTransfer。换用其他随机种子时，μP 的最优点有时会移动网格上的一格，即 2 倍，而 SP 在宽度 512 时的最优点始终低八倍。SP 的最优点附近很平坦：在宽度 512 时，从 $2^{-12}$ 到 $2^{-10}$ 的任何值都与最佳结果相差不到 0.02，所以漂移在损失爆炸的地方表现得最清楚：在 $2^{-4}$ 时，SP 的最宽模型已经达到 1.90，而 μP 的最宽模型为 0.78。
 
+## 超越 Adam {#optimisers}
+
+Adam 为每个参数保存两个移动平均（模块 5），占混合精度训练每个参数 16 字节中的 8 字节（模块 12），而且它对权重矩阵的每个元素单独缩放。为取代它而提出的各种优化器，有的保存更少的状态，有的利用权重的矩阵结构，有的两者兼有。
+
+**Adafactor**（Shazeer 和 Stern，2018）对二阶矩做因子分解。对于 $n\times m$ 的权重矩阵，它保存梯度平方的行和 $r_i$ 与列和 $c_j$ 的移动平均，共 $n+m$ 个数而不是 $nm$ 个，并把第 $(i,j)$ 个元素的二阶矩估计为 $r_ic_j/\sum_kr_k$：这是在广义 KL 散度下最接近完整矩阵的秩一矩阵。Shazeer 和 Stern 还去掉了一阶矩，并通过裁剪每次更新的均方根、让 $\beta_2$ 在训练中逐渐增大，在没有一阶矩的情况下保持训练稳定。T5 是用 Adafactor 训练的（Raffel 等，2020）。PaLM 使用的 Adafactor 不做因子分解，动量为 0.9（Chowdhery 等，2022），这实际上就是 Adam，只是每个矩阵的学习率按其权重的均方根缩放。
+
+**Lion**（Chen 等，2023）是通过对程序的自动搜索找到的，它只保存一个动量 $m$，而且除了权重衰减之外，它的更新在每个元素上的大小都相同：
+$$
+\begin{aligned}
+\theta&\leftarrow\theta-\eta\big(\mathrm{sign}(\beta_1m+(1-\beta_1)g)+\lambda\theta\big),\\
+m&\leftarrow\beta_2m+(1-\beta_2)g,
+\end{aligned}
+$$
+默认 $\beta_1=0.9$、$\beta_2=0.99$，作者的语言模型用 0.95 和 0.98。取符号后，每个元素都是 $\pm1$，所以每个元素都移动整整一个学习率；而 Adam 的比值 $\hat m/\sqrt{\hat v}$ 通常远小于 1，因为带噪声的梯度的平均值小于它的均方根：Liu 等（2025）估计 AdamW 更新的均方根约为学习率的 0.2 到 0.4 倍。Chen 等建议使用比 AdamW 小 3 到 10 倍的学习率和大 3 到 10 倍的权重衰减，这样乘积 $\eta\lambda$，即衰减的强度，大致保持不变。Lion 的优势随 batch 大小增大，在他们最大的语言建模语料上，它的困惑度与 Adafactor 基线持平。
+
+**Shampoo**（Gupta 等，2018）从两侧对每个权重矩阵做预条件。对于梯度为 $G$ 的 $n\times m$ 矩阵 $W$，它累加 $L\leftarrow L+GG^\top$ 和 $R\leftarrow R+G^\top G$，并按下式更新：
+$$
+W\leftarrow W-\eta\,L^{-1/4}GR^{-1/4}.
+$$
+这需要 $n^2+m^2$ 个数的状态，而针对全部 $nm$ 个元素的完整预条件子（preconditioner）需要 $n^2m^2$ 个；但逆四次方根需要 $n^3+m^3$ 量级的运算，所以实用的版本每隔几步才重新计算一次。**SOAP**（Vyas 等，2024）证明，一个把幂次 $-1/4$ 换成 $-1/2$ 的理想化 Shampoo，相当于在 $L$ 和 $R$ 的特征基中运行 Adafactor；SOAP 改为在这个基中运行 AdamW，在他们的训练中每 10 步重新计算一次这个基。在每个 batch 200 万个词元时，它的 3.6 亿和 6.6 亿参数模型达到 AdamW 的最终损失所需的步数至少减少 40%，时间减少 35%。
+
+**Muon** 先取动量，再对它做正交化（orthogonalisation）。对于块内部梯度为 $G$ 的权重矩阵 $W$，
+$$
+\begin{aligned}
+M&\leftarrow\mu M+G,\\
+W&\leftarrow W-\eta\,\mathrm{NS}(M),
+\end{aligned}
+$$
+其中 $\mu=0.95$。如果 $M=U\Sigma V^\top$ 是奇异值分解，那么 $\mathrm{NS}(M)$ 近似于 $UV^\top$：奇异向量不变，每个奇异值都设为 1，这样少数几个主导方向就无法独占这一步。它只需要矩阵乘法：做五步**牛顿-舒尔茨迭代**（Newton–Schulz iteration）$X\leftarrow aX+b(XX^\top)X+c(XX^\top)^2X$，从 $X=M/\|M\|_F$ 开始，其中 $\|M\|_F$ 是各元素平方和的平方根，$a=3.4445$，$b=-4.7750$，$c=2.0315$。嵌入、输出层和归一化增益仍使用 AdamW。
+
+Jordan 等（2024）在一篇博客文章中提出了 Muon，它在小模型上取得了很好的结果。Liu 等（2025）把它扩展到更大的规模：他们加入了权重衰减，并把每个 $n\times m$ 矩阵的更新乘以 $0.2\sqrt{\max(n,m)}$，使满秩更新的均方根变为 0.2，落在 AdamW 的范围之内，这样 AdamW 的学习率和权重衰减就可以直接沿用。在他们的计算最优训练中，非嵌入参数从 3.99 亿到 15 亿个，Muon 只用约 52% 的训练浮点运算就达到了 AdamW 的水平。Kimi K2（Kimi Team，2025）是一个有 1.04 万亿个参数、其中 320 亿个为激活参数的混合专家模型，它用 **MuonClip** 在 15.5 万亿个词元上训练：MuonClip 就是 Muon 加上一条规则，在任何一步之后，只要某个注意力头最大的注意力 logit 超过 100，就重新缩放这个头的查询和键权重。在他们的实验中，注意力 logits 在 Muon 下比在 AdamW 下更常爆炸；K2 的训练没有出现损失尖峰。
+
+::: example 一个矩阵，四种优化器
+一个 4,096 × 4,096 的矩阵有 16,777,216 个元素。以 fp32 存储时，AdamW 为它保存的两个矩占 134 MB，Lion 或 Muon 的单个动量占 67.1 MB。不带动量的 Adafactor 保存 4,096 个行和与 4,096 个列和，共 32.8 kB，比 AdamW 少 4,096 倍。仅 Shampoo 的 $L$ 和 $R$ 所含的数就与 AdamW 的两个矩一样多。按模块 12 的统计，对使用它们的矩阵，用一个状态代替两个，会把每个参数的 16 字节降到 12 字节，而做因子分解、不带动量的 Adafactor 则降到略多于 8 字节。
+
+现在对 $M=\begin{pmatrix}2&1\\-1&-2\end{pmatrix}$ 做正交化：$M^\top M$ 的特征值为 9 和 1，所以 $M$ 的奇异值为 3 和 1，且 $UV^\top=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$。除以 $\|M\|_F=\sqrt{10}$ 后，奇异值变为 0.949 和 0.316。由于当 $X=U\Sigma V^\top$ 时有 $XX^\top X=U\Sigma^3V^\top$，一步牛顿-舒尔茨迭代保持奇异向量不变，并把每个奇异值 $\sigma$ 映射为 $a\sigma+b\sigma^3+c\sigma^5$：0.949 变为 0.752，0.316 变为 0.945。现在最大的奇异值是最小的 1.26 倍，而不是 3 倍。这组系数以精度换取速度：它们把 1 映射为 0.701，五步之后两个值为 0.753 和 1.134，接近 1 但并不等于 1。对于满秩的 4,096 × 4,096 矩阵，$UV^\top$ 的均方根为 $1/64\approx0.0156$，Liu 等的因子 $0.2\times64=12.8$ 把它提高到 0.2。
+```check
+same(4 + 4, 8)
+n11_ = 4096
+same(n11_**2, 16777216)
+rounds(2*n11_**2*4/Rational(10**6), "134")
+rounds(n11_**2*4/Rational(10**6), "67.1")
+rounds(2*n11_*4/Rational(10**3), "32.8")
+same(2*n11_**2/(2*n11_), 4096)
+same(n11_**2 + n11_**2, 2*n11_**2)
+same(2 + 2 + 4 + 4 + 4 - 4, 12)
+holds(2 + 2 + 4 + Rational(2*n11_*4, n11_**2) > 8)
+holds(2 + 2 + 4 + Rational(2*n11_*4, n11_**2) < Rational(801, 100))
+a11, b11, c11 = Rational(34445, 10000), Rational(-4775, 1000), Rational(20315, 10000)
+def ns_(q_):                                # one Newton-Schulz step on a singular value
+    return a11*q_ + b11*q_**3 + c11*q_**5
+M11 = Matrix([[2, 1], [-1, -2]])
+same(sorted((M11.T*M11).eigenvals()), [1, 9])
+u1_, v1_ = Matrix([1, -1])/sqrt(2), Matrix([1, 1])/sqrt(2)
+u2_, v2_ = Matrix([1, 1])/sqrt(2), Matrix([1, -1])/sqrt(2)
+same(3*u1_*v1_.T + u2_*v2_.T, M11)
+same(u1_*v1_.T + u2_*v2_.T, Matrix([[1, 0], [0, -1]]))
+same(sqrt(sum(e_**2 for e_ in M11)), sqrt(10))
+X11 = M11/sqrt(10)
+sig_ = [3/sqrt(10), 1/sqrt(10)]
+same(X11*X11.T*X11, sig_[0]**3*u1_*v1_.T + sig_[1]**3*u2_*v2_.T)
+same(a11*X11 + b11*X11*X11.T*X11 + c11*(X11*X11.T)**2*X11, ns_(sig_[0])*u1_*v1_.T + ns_(sig_[1])*u2_*v2_.T)
+rounds(sig_[0], "0.949")
+rounds(sig_[1], "0.316")
+rounds(ns_(sig_[0]), "0.752")
+rounds(ns_(sig_[1]), "0.945")
+same(sig_[0]/sig_[1], 3)
+rounds(ns_(sig_[1])/ns_(sig_[0]), "1.26")
+same(ns_(1), Rational(701, 1000))
+for _ in range(5):
+    sig_ = [ns_(q_) for q_ in sig_]
+rounds(sig_[0], "0.753")
+rounds(sig_[1], "1.134")
+same(sqrt(Rational(n11_, n11_**2)), Rational(1, 64))
+rounds(Rational(1, 64), "0.0156")
+same(Rational(2, 10)*64, Rational(128, 10))
+same(Rational(128, 10)*Rational(1, 64), Rational(2, 10))
+same(Rational(6, 10)/Rational(1, 10), 6)
+```
+:::
+
+这些优化器能带来多少收益？Wen 等（2025）对 AdamW 和每种替代方案分别调参，模型从 1 亿到 12 亿个参数，训练词元数为 Chinchilla 最优词元数的 1 到 8 倍。他们这样给优化器打分：从拟合 AdamW 各次训练所得的曲线上，读出 AdamW 要达到该优化器的最终损失所需的词元数，再除以该优化器实际所用的词元数。仅仅调整 GPT-3 的 AdamW 方案中的学习率，就让一个 1 亿参数的模型获得了最高两倍的加速，所以许多报告中的两倍收益反映的是基线太弱。与调好的 AdamW 相比，没有哪个优化器的加速比超过 1.4。对每个元素单独缩放的优化器（Lion 也在其中）平均加速比不到 1.2，Lion 的最佳权重衰减约为 0.6，是 AdamW 的 0.1 的六倍。基于矩阵的优化器（matrix-based optimiser）表现最好，Muon 和 SOAP 都在其中：在最小的 1 亿参数模型上，加速比为 1.3 到 1.4，但在 12 亿参数时只有约 1.1。在 Chinchilla 词元数的 1 到 4 倍时，Muon 领先；到 8 倍时，它落后于 SOAP。这远远达不到 Liu 等在规模相近的计算最优训练中为 Muon 报告的两倍收益。排名还可能在学习率最后的衰减阶段反转，所以只有训练结束时的比较才算数。在更大的规模上，证据更少。Liu 等把用 Muon 训练的 160 亿参数混合专家模型 Moonlight，与一个用 AdamW 训练的孪生模型在 1.2 万亿个词元处作了比较，结果大多对 Muon 有利，但比较时学习率还没有衰减；K2 则没有这样的孪生模型。调好的 AdamW 仍然是一个很强的默认选择。
+
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为一个真实的预训练计划设定优化器、学习率调度和 batch 大小，[它的第 5 节](../ai/module_08_ZH.html#s5)用 μP 迁移学习率。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导 Adam，[模块 5](../ai-maths/module_05_ZH.html#curvature) 说明曲率如何限制稳定的步长。
+[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为一个真实的预训练计划设定优化器、学习率调度和 batch 大小，[它的第 5 节](../ai/module_08_ZH.html#s5)用 μP 迁移学习率。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导 Adam，[模块 5](../ai-maths/module_05_ZH.html#curvature) 说明曲率如何限制稳定的步长。[线性代数，模块 11](../linear-algebra/module_11_ZH.html#svd) 介绍 Muon 的更新背后的奇异值分解。
 
 ## 练习 {#exercises}
 

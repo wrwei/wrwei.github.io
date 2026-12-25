@@ -66,6 +66,12 @@ lead: 查阅课程中使用的术语。
 | 前缀语言模型（prefix LM） | 在前缀上双向注意、在前缀之后只回看前文的模型，损失只计算前缀之后的部分。 |
 | 去噪器（denoiser） | 在 UL2 中，混合在一起的多种破坏任务中的一种。 |
 | 替换词元检测（replaced-token detection） | 像 ELECTRA 那样，把每个词元标为原始的，或被小型生成器替换过的。 |
+| 中间填充（fill-in-the-middle，FIM） | 训练解码器写出缺失的中间段：把中间段移到后缀之后，放在哨兵词元之后，再照常从左到右训练。 |
+| FIM 比例（FIM rate） | 为中间填充而重新排列的训练文档所占的比例。 |
+| PSM 和 SPM 顺序 | 中间填充样本的前缀-后缀-中间顺序和后缀-前缀-中间顺序。 |
+| FIM-for-free | Bavarian 等的发现：比例最高到 90% 的中间填充不改变从左到右的性能。 |
+| 多词元预测（multi-token prediction） | 训练额外的输出头或模块，在每个位置预测下一个词元之后的词元。 |
+| 自投机解码（self-speculative decoding） | 一种投机解码：由模型自己的额外输出头起草词元，再由它的下一词元头检验。 |
 
 ## 数据 {#part3}
 
@@ -134,6 +140,15 @@ lead: 查阅课程中使用的术语。
 | ZeRO（零冗余优化器） | 把优化器状态、梯度和权重分片到做数据并行的各块 GPU 上。 |
 | 模型浮点运算利用率（model FLOPs utilisation，MFU） | 模型自身的计算所达到的 GPU 峰值浮点运算速率的比例。 |
 | 数据并行、张量并行、流水线并行和上下文并行（data, tensor, pipeline and context parallelism） | 分别把 batch、每次矩阵乘法、各层或一个长序列拆分到多块 GPU 上。 |
+| Adafactor | 把权重矩阵的二阶矩存为行和与列和的优化器，只需 $n+m$ 个数，而不是 $nm$ 个。 |
+| Lion | 通过程序搜索找到的优化器，按插值后动量的符号更新，每个参数只保存一个状态。 |
+| Shampoo | 用累加的 $GG^\top$ 和 $G^\top G$ 的逆根，从左右两侧对每个权重矩阵的梯度做预条件的优化器。 |
+| SOAP | 在 Shampoo 两个矩阵的特征基中运行的 AdamW，每隔几步重新计算一次这个基。 |
+| 正交化（orthogonalisation） | 把矩阵 $U\Sigma V^\top$ 换成 $UV^\top$：奇异向量不变，每个奇异值都设为 1。 |
+| 牛顿-舒尔茨迭代（Newton–Schulz iteration） | 一种多项式矩阵迭代，只用矩阵乘法就把矩阵的奇异值推向 1。 |
+| Muon | 用于隐藏权重矩阵的优化器，用几步牛顿-舒尔茨迭代对动量做正交化。 |
+| MuonClip | 加上 QK-Clip 的 Muon：当某个注意力头最大的 logit 超过阈值时，QK-Clip 重新缩放这个头的查询和键权重；用于训练 Kimi K2。 |
+| 基于矩阵的优化器（matrix-based optimiser） | 像 Shampoo、SOAP 和 Muon 那样用矩阵去乘梯度，而不是对每个元素单独缩放的优化器。 |
 
 ## 使用与理解基础模型 {#part5}
 
