@@ -50,7 +50,7 @@ line in the same way.
 
 As in Maths for AI (see `tutorial-sources/ai-maths/src/en/module_20.md`):
 
-- Front matter: `title`, `part`, `minutes` (80–90), `needs`, `lead`, `goals` (three).
+- Front matter: `title`, `part`, `minutes` (80–90; lesson 8, 100), `needs`, `lead`, `goals` (three; lesson 8, four).
 - Two or three sections. Worked examples in `::: example` blocks, every number confirmed by a `check`
   block.
 - One `::: compute` Python example per lesson, using the standard library and NumPy. Where real
@@ -59,7 +59,7 @@ As in Maths for AI (see `tutorial-sources/ai-maths/src/en/module_20.md`):
   Optional PyTorch experiments (for example a real all-reduce across processes on one CPU) are run here
   once before publishing. Code that only a GPU can run is kept to short, standard snippets that fall back
   to the CPU.
-- Three exercises (★, ★★, ★★★) with worked solutions, and three self-check questions.
+- Three exercises (★, ★★, ★★★) with worked solutions, and three self-check questions. Lesson 8, the capstone, has a fourth ★★★ exercise and a fourth question, added after the Part 3 reviews.
 - A last section, "Elsewhere on this site", linking the AI series, Maths for AI and Computer Science
   Fundamentals.
 - A formula sheet, a glossary and a guide to common mistakes.

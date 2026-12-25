@@ -64,7 +64,7 @@ rounds(n_/10**6, "2.84")
 | NVLink 4（配合 NVSwitch） | 一台服务器中的 8 个 GPU | 约 450 GB/s |
 | InfiniBand NDR（400 Gb/s） | 服务器之间，每个 GPU 一块网卡 | 约 50 GB/s |
 
-NVLink 与 InfiniBand 之间九倍的差距，左右着每一种大规模训练的布局。用环在 8 个 GPU 之间对 2 GB 的梯度做 all-reduce，通过 NVLink 约需 $2\times\tfrac78\times2\ \text{GB}/450\ \text{GB/s}\approx7.8$ ms，按 InfiniBand 的速度则需要 70 ms。在 GPU 之间没有 NVLink 的服务器中，通过 PCIe 约需 55 ms。所以跨许多服务器的集合通信要分阶段进行，这就是**分层**（hierarchical）all-reduce：先在每台服务器内部通过 NVLink 做 reduce-scatter，使每个 GPU 持有本服务器之和的八分之一；再跨服务器对这八分之一做 all-reduce，每个 GPU 通过自己的网卡与其他服务器上对应的 GPU 通信；最后在每台服务器内部做 all-gather。只有八分之一的数据经过慢速链路，而且所有 GPU 同时发送。相比之下，穿过所有 GPU 的单个环只通过一块网卡离开每台服务器：几乎两倍于整个缓冲区的数据都要从这块网卡发出，另外七块网卡却什么也不发送。NCCL 的做法则是构建多个环或多棵树，让每块网卡都承担一部分流量，效果相近。
+NVLink 与 InfiniBand 之间九倍的差距，左右着每一种大规模训练的布局。用环在 8 个 GPU 之间对 2 GB 的梯度做 all-reduce，通过 NVLink 约需 $2\times\tfrac78\times2\ \text{GB}/450\ \text{GB/s}\approx7.8$ ms，按 InfiniBand 的速度则需要 70 ms。在 GPU 之间没有 NVLink 的服务器中，通过 PCIe 最快也要 54.7 ms；如果环还必须经过两个处理器之间的链路，所需时间更长。所以跨许多服务器的集合通信要分阶段进行，这就是**分层**（hierarchical）all-reduce：先在每台服务器内部通过 NVLink 做 reduce-scatter，使每个 GPU 持有本服务器之和的八分之一；再跨服务器对这八分之一做 all-reduce，每个 GPU 通过自己的网卡与其他服务器上对应的 GPU 通信；最后在每台服务器内部做 all-gather。只有八分之一的数据经过慢速链路，而且所有 GPU 同时发送。相比之下，穿过所有 GPU 的单个环只通过一块网卡离开每台服务器：几乎两倍于整个缓冲区的数据都要从这块网卡发出，另外七块网卡却什么也不发送。NCCL 的做法则是构建多个环或多棵树，让每块网卡都承担一部分流量，效果相近。
 
 ::: compute 环和树：模拟与估算
 在 8 个进程上模拟环形和树形 all-reduce，每个进程持有 8 个数，检查每个进程最后都得到总和；然后在 64 个 GPU 上对几种消息大小比较两者的 α–β 时间，求出交点，并估算 8 个 GPU 通过每种链路对 2 GB 做 all-reduce 所需的时间。
@@ -73,37 +73,40 @@ import math
 
 
 def ring_allreduce(data):
-    """Each device holds p chunks; returns every device's chunks after a ring all-reduce,
-    the steps, and the buffers each device sends (the coefficient of n/beta)."""
+    """Each device holds p chunks; returns every device's chunks after a ring all-reduce, the steps,
+    and the most any device sends, in buffers (all send at once: the coefficient of n/beta)."""
     p = len(data)
-    buf, steps, moved = [list(v) for v in data], 0, 0.0
+    buf, steps, sent = [list(v) for v in data], 0, [0] * p
     for s in range(p - 1):                                   # reduce-scatter
         sends = [(i, (i - s) % p) for i in range(p)]
         values = [buf[i][c] for i, c in sends]
         for (i, c), v in zip(sends, values):
             buf[(i + 1) % p][c] += v
-        steps, moved = steps + 1, moved + 1 / p              # every device sends one chunk
+            sent[i] += 1                                     # one chunk, 1/p of a buffer
+        steps += 1
     for s in range(p - 1):                                   # all-gather
         sends = [(i, (i + 1 - s) % p) for i in range(p)]
         values = [buf[i][c] for i, c in sends]
         for (i, c), v in zip(sends, values):
             buf[(i + 1) % p][c] = v
-        steps, moved = steps + 1, moved + 1 / p
-    return buf, steps, moved
+            sent[i] += 1
+        steps += 1
+    return buf, steps, max(sent) / p
 
 
 def tree_allreduce(data):
-    """Sum pairs, then pairs of pairs, to device 0, then broadcast back down; p a power of two."""
+    """Sum pairs, then pairs of pairs, to device 0, then broadcast back down; p a power of two.
+    Also returns each step's message, in buffers, summed over the steps (the coefficient of n/beta)."""
     p, buf, steps, moved, gap = len(data), [list(v) for v in data], 0, 0.0, 1
     while gap < p:
         for i in range(0, p, 2 * gap):
             buf[i] = [a + b for a, b in zip(buf[i], buf[i + gap])]
-        steps, moved, gap = steps + 1, moved + 1, gap * 2     # each step sends whole buffers
+        steps, moved, gap = steps + 1, moved + len(buf[gap]) / p, gap * 2   # a whole buffer
     while gap > 1:
         gap //= 2
         for i in range(0, p, 2 * gap):
             buf[i + gap] = list(buf[i])
-        steps, moved = steps + 1, moved + 1
+        steps, moved = steps + 1, moved + len(buf[gap]) / p
     return buf, steps, moved
 
 
@@ -129,7 +132,7 @@ for n in (1e3, 64e3, 1e6, 16e6, 256e6, 2e9):
     print(f"{n:>13,.0f} bytes: ring {1e3 * r:9.3f} ms, tree {1e3 * t:9.3f} ms, {'tree' if t < r else 'ring'} faster")
 crossover = (2 * (p - 1) - 2 * math.log2(p)) * alpha * beta / (2 * math.log2(p) - 2 * (p - 1) / p)
 print(f"crossover at {crossover / 1e6:.2f} MB")
-for link, b in (("NVLink, 450 GB/s", 450e9), ("InfiniBand, 50 GB/s", 50e9)):
+for link, b in (("NVLink, 450 GB/s", 450e9), ("PCIe, 64 GB/s", 64e9), ("InfiniBand, 50 GB/s", 50e9)):
     print(f"2 GB over 8 GPUs, {link}: {1e3 * 2 * 7 / 8 * 2e9 / b:.1f} ms")
 ```
 ```output
@@ -143,16 +146,18 @@ tree: 6 steps, bandwidth term 6.00 n/beta, every device holds the sum: True
 2,000,000,000 bytes: ring    79.380 ms, tree   480.060 ms, ring faster
 crossover at 2.84 MB
 2 GB over 8 GPUs, NVLink, 450 GB/s: 7.8 ms
+2 GB over 8 GPUs, PCIe, 64 GB/s: 54.7 ms
 2 GB over 8 GPUs, InfiniBand, 50 GB/s: 70.0 ms
 ```
 :::
 
-环的带宽项为 1.75 个缓冲区，就是它公式中的 $2(p-1)/p$；树的带宽项为 6，就是它的 $2\log_2p$。对一千字节的消息，环所需的时间是树的十倍，因为它要付出 126 次延迟；对 2 GB 的消息，树所需的时间是环的六倍，因为它在全部 12 步中的每一步都要发送整个缓冲区。几十兆字节的梯度桶适合用环；受延迟限制的 all-reduce，例如在许多 GPU 上求和的梯度范数，或短序列下的张量并行，适合用树。流水线在阶段之间传递的激活根本不是集合通信，而是从一个阶段到下一个阶段的发送。
+在模拟的 8 个进程上，环的带宽项为 1.75 个缓冲区，就是它公式中的 $2(p-1)/p$；树的带宽项为 6，就是它的 $2\log_2p$。在 64 个 GPU 上，对一千字节的消息，环所需的时间是树的十倍，因为它要付出 126 次延迟；对 2 GB 的消息，树所需的时间是环的六倍，因为它在全部 12 步中的每一步都要发送整个缓冲区。几十兆字节的梯度桶适合用环；受延迟限制的 all-reduce，例如在许多 GPU 上求和的梯度范数，或短序列下的张量并行，适合用树。流水线在阶段之间传递的激活根本不是集合通信，而是从一个阶段到下一个阶段的发送。
 
-下面是在一台计算机上跨四个进程的真实 all-reduce，使用 PyTorch 的 `gloo` 后端。它需要 PyTorch，本页没有运行它。
+下面是在一台计算机上跨四个进程的真实 all-reduce，使用 PyTorch 的 `gloo` 后端。它需要 PyTorch，本页没有运行它。Gloo 通过计算机的内存和网络协议栈搬运数据，而不经过 NVLink，所以预计它的 α 比 GPU 链路的大，β 比 GPU 链路的小：最小的消息显示延迟项，最大的消息显示带宽项。
 
 ```python norun
 import os
+import statistics
 import time
 
 import torch
@@ -167,15 +172,17 @@ def worker(rank, world):
     x = torch.full((4,), float(rank + 1))
     dist.all_reduce(x)                                   # sums across the ranks, in place
     assert torch.all(x == world * (world + 1) / 2)
-    for n in (2 ** 8, 2 ** 14, 2 ** 20, 2 ** 22):         # float32 elements: 1 KB to 16 MB
+    for n in (2 ** 8, 2 ** 14, 2 ** 20, 2 ** 22):         # float32 elements: 1 KiB to 16 MiB
         t = torch.ones(n)
-        dist.barrier()
-        start = time.perf_counter()
+        dist.all_reduce(t)                               # warm up at this size
+        times = []
         for _ in range(10):
+            dist.barrier()
+            start = time.perf_counter()
             dist.all_reduce(t)
-        elapsed = (time.perf_counter() - start) / 10
+            times.append(time.perf_counter() - start)
         if rank == 0:
-            print(f"{4 * n:>10,} bytes: {1e3 * elapsed:7.3f} ms")
+            print(f"{4 * n:>10,} bytes: median {1e3 * statistics.median(times):7.3f} ms")
     dist.destroy_process_group()
 
 
@@ -225,6 +232,9 @@ rounds((2*intra + inter)*1000, "15.3")
 rounds(2*Rational(31, 32)*2*10**9/(50*10**9)*1000, "77.5")
 rounds(2*Rational(31, 32)*2*10**9/(50*10**9)/(2*intra + inter), "5")
 rounds(2*Rational(31, 32)*Rational(2*10**9, 8)/(50*10**9)*1000, "9.69")
+rounds(2*Rational(3, 4)*Rational(2*10**9, 8)/10**6, "375")
+rounds(2*Rational(31, 32)*2, "3.9")
+rounds(2*Rational(7, 8)*2*10**9/(64*10**9)*1000, "54.7")
 ```
 :::
 ::::
@@ -246,7 +256,7 @@ rounds(2*Rational(31, 32)*Rational(2*10**9, 8)/(50*10**9)*1000, "9.69")
 
 ? 跨服务器时，为什么分层 all-reduce 胜过单个环？
 - [ ] 网卡不能向其他服务器中的 GPU 发送数据
-- [x] 每个 GPU 的网卡承载八分之一的数据，而不是每台服务器由一块网卡承载几乎两倍于整个缓冲区的数据
+- [x] 每个 GPU 的网卡都承担一部分流量，而不是每台服务器由一块网卡承载几乎两倍于整个缓冲区的数据
 - [ ] NVLink 不能运行 reduce-scatter
-> 按每个 GPU 计，NVLink 的带宽约为 InfiniBand 的九倍。
+> 在练习 7.3 中，每块网卡发送 375 MB，而单个环要通过每台服务器的一块网卡发送 3.9 GB：15.3 ms 对 77.5 ms。
 ```
