@@ -337,3 +337,5 @@ hardware design.
 3. Chinese alongside each part, the three demonstrations, and the links back from the AI series.
 4. Reinforcement Learning is written first, then Systems for AI.
 5. Nothing added or dropped.
+6. PyTorch is not installed where the lessons are checked: PyTorch snippets are shown unrun and say so,
+   and Module 5 times fusion with NumPy.

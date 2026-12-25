@@ -945,7 +945,7 @@
       warpSvg.setAttribute('viewBox','0 0 680 '+height);
       warpSvg.innerHTML=out;
       var msg=zh?('32 个线程共读取 128 字节；这个线程束取回 '+nSec+' 个扇区，共 '+fetched+' 字节，其中 '+eff.toFixed(1)+'% 被用到。'):('The 32 lanes read 128 bytes; the warp fetches '+nSec+' sector'+(nSec>1?'s':'')+', '+fetched+' bytes, of which '+eff.toFixed(1)+'% are used.');
-      msg+=branch?(zh?' 分支把线程束分成两半：两条路径依次执行，每轮有一半线程空闲，只有 50% 的线程时隙在工作。':' The branch splits the warp: it runs both paths in turn with half the lanes idle in each, so only 50% of the lane slots do work.'):(zh?' 所有线程走同一条路径。':' All lanes follow one path.');
+      msg+=branch?(zh?'分支把线程束分成两半：两条路径依次执行，每轮有一半线程空闲，只有 50% 的线程时隙在工作。':' The branch splits the warp: it runs both paths in turn with half the lanes idle in each, so only 50% of the lane slots do work.'):(zh?'所有线程走同一条路径。':' All lanes follow one path.');
       warpStatus.textContent=msg;
       d.valid='true';d.stride=String(stride);d.shift=String(shift);d.sectors=String(nSec);d.fetched=String(fetched);d.efficiency=eff.toFixed(1);d.branch=String(branch);d.laneEfficiency=String(laneEff);
     }

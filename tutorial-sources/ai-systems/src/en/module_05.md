@@ -20,7 +20,7 @@ $$
 $$
 $b$ times fewer. With $b=128$ that is 128 times less traffic. The tiles must fit: three $128\times128$ tiles in bf16 take 96 KB, within the 228 KB of shared memory of an H100 SM.
 
-Each number fetched now takes part in $b$ multiply-adds, so the kernel does about $b$ FLOPs per number it fetches: $b/2$ FLOP per byte in bf16, or 64 for $b=128$, still below the ridge. Production kernels go further: they use rectangular tiles such as $128\times256$, keep the accumulating tile of $C$ in registers, feed the tensor cores, and rely on the L2 cache, shared by neighbouring blocks, to cut the traffic from HBM again.
+Each number fetched now takes part in $b$ multiply-adds, and each multiply-add, 2 FLOPs, uses two fetched numbers, so the kernel does about $b$ FLOPs per number it fetches: $b/2$ FLOP per byte in bf16, or 64 for $b=128$, still below the ridge. Production kernels go further: they use rectangular tiles such as $128\times256$, keep the accumulating tile of $C$ in registers, feed the tensor cores, and rely on the L2 cache, shared by neighbouring blocks, to cut the traffic from HBM again.
 
 ::: example A tile that fits
 Three $128\times128$ tiles of 2-byte numbers take $3\times128^2\times2=98{,}304$ bytes, 96 KB. Without reuse a $4096\times4096$ product moves $2\times4096^3\approx1.37\times10^{11}$ numbers; with tiles of 128 it moves $1.07\times10^9$, 128 times fewer.
@@ -43,8 +43,7 @@ On $10^8$ elements in bf16, three separate kernels move 1.2 GB, which takes abou
 ```check
 rounds(10**8*12/Rational(335, 100)/10**12*10**6, "358")
 rounds(10**8*4/Rational(335, 100)/10**12*10**6, "119")
-same(Rational(2, 4), Rational(1, 2))
-rounds(Rational(295)/Rational(1, 2), "590")
+rounds(Rational(989, 1)/Rational(335, 100)/Rational(2, 4), "590")
 ```
 :::
 
@@ -56,7 +55,15 @@ $$
 $$
 At $N=8{,}192$ and $d=128$ in bf16 that is 545 MB per head, 163 μs at 3.35 TB/s, for $4N^2d\approx34.4$ GFLOP of arithmetic that the tensor cores could do in 35 μs. The intensity, 63 FLOP per byte, is below the ridge: standard attention is limited by memory, because of the matrices it writes out.
 
-FlashAttention never writes $S$ or $P$. Each block of threads takes $B_r$ rows of $Q$, streams $K$ and $V$ through shared memory tile by tile, and writes its rows of $O$ once. It reads $Q$ once and writes $O$ once, but reads $K$ and $V$ once for every block of queries: $2Nd(1+N/B_r)$ numbers in all. With $B_r=128$, if every read went to HBM, that would be 273 MB, only half the standard figure. But one head's $K$ and $V$ take just 4 MB, so the repeated reads can be served largely from the 50 MB L2 cache. HBM then sees little more than one read of $Q$, $K$ and $V$ and one write of $O$: about 8.4 MB, some 65 times less, and the kernel becomes limited by its arithmetic. The backward pass, which recomputes score tiles instead of saving $P$, gains in the same way.
+FlashAttention never writes $S$ or $P$. Each block of threads takes $B_r$ rows of $Q$, streams $K$ and $V$ through shared memory tile by tile, and writes its rows of $O$ once (the loop order of FlashAttention-2; the original algorithm of Dao et al., 2022, keeps $K$ and $V$ in the outer loop and re-reads $Q$ and $O$). It reads $Q$ once and writes $O$ once, but reads $K$ and $V$ once for every block of queries: $2Nd(1+N/B_r)$ numbers in all. With $B_r=128$, if every read went to HBM, that would be 273 MB, only half the standard figure. But one head's $K$ and $V$ take just 4.2 MB, so the repeated reads can be served largely from the 50 MB L2 cache. The blocks running at any moment usually belong to only a few heads, so at best HBM sees one read of $Q$, $K$ and $V$ and one write of $O$: about 8.4 MB, up to 65 times less, and the kernel becomes limited by its arithmetic. The FlashAttention paper counts every re-read as HBM traffic and still measured up to 9 times fewer HBM accesses than standard attention, at $d=64$. The backward pass, which recomputes score tiles instead of saving $P$, gains in the same way.
+
+::: example Where the 65 comes from
+One head's $K$ and $V$ hold $2\times8192\times128$ bf16 numbers, $4.2$ MB. Standard attention moves $4N^2+4Nd$ numbers and FlashAttention at best $4Nd$, a ratio of $N/d+1=65$ at $N=8{,}192$ and $d=128$.
+```check
+rounds(2*8192*128*2/Integer(10)**6, "4.2")
+same(Rational(4*8192**2 + 4*8192*128, 4*8192*128), 65)
+```
+:::
 
 ::: compute Words moved
 Count the words a $256\times256$ product moves without reuse and with tiles of 16, 32 and 64, checking that the tiled product is still correct; then the bytes of a fused and an unfused chain of three elementwise operations, and the traffic of one attention head at $N=8{,}192$, $d=128$, in bf16.
@@ -132,7 +139,7 @@ x = np.random.default_rng(0).standard_normal(20_000_000).astype(np.float32)   # 
 
 
 def best_time(job, repeats=5):
-    job()                                    # warm up: allocate, fault in the pages
+    job()                                    # warm up (each call still allocates its 80 MB result)
     times = []
     for _ in range(repeats):
         start = time.perf_counter()
@@ -148,7 +155,7 @@ for label, job, passes in (("x + 1", lambda: x + 1.0, 1),
     print(f"{label:16s} {1000 * t:6.1f} ms, {moved / t / 1e9:5.1f} GB/s, {passes * x.size / t / 1e9:5.2f} GFLOP/s")
 ```
 
-One run on one machine took 18.6 ms for one operation and 70.1 ms for three, at 7 to 9 GB/s and about 1 GFLOP/s: three passes cost about three times one, and the arithmetic rate is a small fraction of what the processor can do. A fusing compiler would run all three operations in one pass. With PyTorch, compare the same chain with and without `torch.compile` on a GPU, synchronising before reading the clock, as Module 6 explains.
+One run on one machine took 18.6 ms for one operation and 70.1 ms for three, at 7 to 9 GB/s and about 1 GFLOP/s on one core: each operation makes its own pass over memory and allocates its own 80 MB result, so three cost three to four times one, and the arithmetic rate is a small fraction of what the processor can do. A fusing compiler would run all three operations in one pass. With PyTorch, compare the same chain with and without `torch.compile` on a GPU, synchronising before reading the clock, as Module 6 explains.
 
 ## Elsewhere on this site {#elsewhere}
 

@@ -18,7 +18,7 @@ lead: Diagnose the errors that most often make concurrent or parallel code slow 
 - **Chase occupancy for its own sake.** It helps kernels that hide memory latency; a good matrix product runs at low occupancy and wins by reuse. See [Module 4](module_04_EN.html#occupancy).
 - **Run a chain of elementwise operations as separate kernels.** Each one reads and writes all its data; three unfused operations move three times the bytes of one fused kernel. See [Module 5](module_05_EN.html#fusion).
 - **Time GPU work without synchronising.** The timer measures the launch, not the kernel: 0.02 ms instead of 5 ms in the example. See [Module 6](module_06_EN.html#timers).
-- **Report the mean of a few timings, or the first one.** One interrupted call moved the mean speed-up from 1.26 to 1.30, and the first calls alone gave 1.20. Use paired runs and the median. See [Module 6](module_06_EN.html#variation).
+- **Report the mean of a few timings, or the first one.** One interrupted call pulled the speed-up from the means up to 1.30, against 1.26 from the medians, and the first calls alone gave 1.20. Use paired runs and the median. See [Module 6](module_06_EN.html#variation).
 
 ## Communication and the whole step {#part3}
 
