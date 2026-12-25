@@ -692,6 +692,156 @@
     roofRoot.querySelector('[data-roof-reset]').addEventListener('click',function(){roofSelect.value='0';roofBatch.value='0';roofWidth.value='4096';roofUpdate();});
     roofUpdate();
   }
+  var banditRoot=document.querySelector('[data-widget="bandit"]');
+  if(banditRoot){
+    var banditArms=[0.2,0.5,0.6],banditSteps=1000,banditSeed=1,banditRuns={},banditColours={epsilon:'#1a2e4a',ucb:'#2563eb',thompson:'#c2410c'},banditNames={epsilon:zh?'ε-贪心':'ε-greedy',ucb:'UCB',thompson:zh?'汤普森采样':'Thompson sampling'};
+    banditRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'方法':'Method')+'<select data-bandit-method><option value="epsilon">'+banditNames.epsilon+'</option><option value="ucb">UCB</option><option value="thompson">'+banditNames.thompson+'</option></select></label><label>ε<input data-bandit-eps type="number" min="0" max="0.5" step="0.05" value="0.1"></label><button type="button" data-bandit-again>'+(zh?'换一个随机种子':'New random seed')+'</button><button type="button" data-bandit-reset>'+(zh?'重置':'Reset')+'</button></div><p class="bandit-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 420" role="img" aria-label="'+(zh?'左：1,000 次拉动中每个臂被拉动的次数；右：每种方法最近一次运行的累计遗憾。':'Left: how often each arm was pulled in 1,000 pulls. Right: the cumulative regret of the latest run of each method.')+'"></svg>';
+    var banditMethod=banditRoot.querySelector('[data-bandit-method]'),banditEps=banditRoot.querySelector('[data-bandit-eps]');
+    function banditRng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+    function banditNormal(rng){var u=1-rng(),v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    // Marsaglia and Tsang's method, for shape k >= 1
+    function banditGamma(k,rng){var d=k-1/3,c=1/Math.sqrt(9*d);for(;;){var x=banditNormal(rng),v=1+c*x;if(v<=0)continue;v=v*v*v;var u=rng();if(u<1-0.0331*x*x*x*x||Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v;}}
+    function banditBeta(a,b,rng){var x=banditGamma(a,rng),y=banditGamma(b,rng);return x/(x+y);}
+    function banditRun(method,eps,seed){
+      var rng=banditRng(seed),k=banditArms.length,best=Math.max.apply(null,banditArms),counts=[0,0,0],wins=[0,0,0],values=[0,0,0],regret=0,curve=[0],i;
+      for(var t=1;t<=banditSteps;t++){
+        var a=-1;
+        if(method!=='thompson'){for(i=0;i<k;i++)if(counts[i]===0){a=i;break;}}
+        if(a<0){
+          if(method==='epsilon'){
+            if(rng()<eps)a=Math.floor(rng()*k);else{a=0;for(i=1;i<k;i++)if(values[i]>values[a])a=i;}
+          }else if(method==='ucb'){
+            var bestScore=-Infinity;for(i=0;i<k;i++){var score=values[i]+Math.sqrt(2*Math.log(t)/counts[i]);if(score>bestScore){bestScore=score;a=i;}}
+          }else{
+            var bestDraw=-1;for(i=0;i<k;i++){var draw=banditBeta(1+wins[i],1+counts[i]-wins[i],rng);if(draw>bestDraw){bestDraw=draw;a=i;}}
+          }
+        }
+        var r=rng()<banditArms[a]?1:0;counts[a]++;wins[a]+=r;values[a]+=(r-values[a])/counts[a];regret+=best-banditArms[a];curve.push(regret);
+      }
+      return {counts:counts,regret:regret,curve:curve};
+    }
+    function banditUpdate(){
+      var method=banditMethod.value,eps=Number(banditEps.value),status=banditRoot.querySelector('.bandit-status');
+      if(method==='epsilon'&&(!Number.isFinite(eps)||eps<0||eps>0.5)){banditRoot.dataset.valid='false';status.textContent=zh?'ε 须在 0 到 0.5 之间。':'ε must be from 0 to 0.5.';return;}
+      var run=banditRun(method,eps,banditSeed);banditRuns[method]=run;
+      banditRoot.dataset.valid='true';banditRoot.dataset.method=method;banditRoot.dataset.regret=run.regret;banditRoot.dataset.pulls=run.counts.join(',');banditRoot.dataset.seed=banditSeed;
+      status.textContent=banditNames[method]+(method==='epsilon'?' (ε = '+eps+')':'')+(zh?'，种子 ':', seed ')+banditSeed+(zh?'：1,000 次拉动后遗憾为 ':': regret after 1,000 pulls ')+run.regret.toFixed(1)+(zh?'；各臂拉动次数 ':'; pulls per arm ')+run.counts.join(' / ')+'. '+(zh?'（ε-贪心和 UCB 先把每个臂各拉一次。）':'(ε-greedy and UCB first pull each arm once.)');
+      var drawing='',barLeft=40,barW=40,barBase=360,barTop=70;
+      drawing+='<text x="20" y="40" font-size="15">'+(zh?'拉动次数':'Pulls per arm')+'</text>';
+      banditArms.forEach(function(p,i){var h=(barBase-barTop)*run.counts[i]/banditSteps,x=barLeft+i*(barW+20);drawing+='<rect x="'+x+'" y="'+(barBase-h).toFixed(1)+'" width="'+barW+'" height="'+h.toFixed(1)+'" fill="'+banditColours[method]+'"/><text x="'+(x+barW/2)+'" y="'+(barBase-h-6).toFixed(1)+'" text-anchor="middle" font-size="13">'+run.counts[i]+'</text><text x="'+(x+barW/2)+'" y="'+(barBase+20)+'" text-anchor="middle" font-size="13">p = '+p+'</text>';});
+      var left=270,right=660,top=60,bottom=360,maxRegret=10;
+      Object.keys(banditRuns).forEach(function(m){maxRegret=Math.max(maxRegret,banditRuns[m].regret);});
+      var niceTop=Math.ceil(maxRegret/50)*50,px=function(t){return left+(right-left)*t/banditSteps;},py=function(v){return bottom-(bottom-top)*v/niceTop;};
+      [0,250,500,750,1000].forEach(function(t){drawing+='<path d="M'+px(t)+','+top+'V'+bottom+'" stroke="#e2e8f0"/><text x="'+px(t)+'" y="'+(bottom+20)+'" text-anchor="middle" font-size="13">'+t+'</text>';});
+      [0,0.5,1].forEach(function(f){var v=niceTop*f;drawing+='<path d="M'+left+','+py(v)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-8)+'" y="'+(py(v)+5)+'" text-anchor="end" font-size="13">'+v.toFixed(0)+'</text>';});
+      var legendY=82;
+      ['epsilon','ucb','thompson'].forEach(function(m){var rr=banditRuns[m];if(!rr)return;var pts=[];for(var t=0;t<=banditSteps;t+=10)pts.push(px(t).toFixed(1)+','+py(rr.curve[t]).toFixed(1));drawing+='<path d="M'+pts.join('L')+'" stroke="'+banditColours[m]+'" stroke-width="'+(m===method?3:2)+'" fill="none"/><text x="'+(left+12)+'" y="'+legendY+'" font-size="13" fill="'+banditColours[m]+'">'+banditNames[m]+': '+rr.regret.toFixed(1)+'</text>';legendY+=18;});
+      drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+44)+'" text-anchor="middle" font-size="14">'+(zh?'拉动次数；纵轴：累计遗憾':'Pulls; vertical axis: cumulative regret')+'</text>';
+      banditRoot.querySelector('svg').innerHTML=drawing;
+    }
+    banditMethod.addEventListener('change',banditUpdate);banditEps.addEventListener('input',banditUpdate);
+    banditRoot.querySelector('[data-bandit-again]').addEventListener('click',function(){banditSeed++;banditUpdate();});
+    banditRoot.querySelector('[data-bandit-reset]').addEventListener('click',function(){banditSeed=1;banditRuns={};banditMethod.value='epsilon';banditEps.value='0.1';banditUpdate();});
+    banditUpdate();
+  }
+  var gridRoot=document.querySelector('[data-widget="gridworld"]');
+  if(gridRoot){
+    var gridSize=4,gridGoal='0,3',gridPit='1,2',gridWall='2,1',gridMoves={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]},gridOrder=['N','E','S','W'],gridSides={N:['W','E'],E:['N','S'],S:['E','W'],W:['S','N']},gridV,gridSweeps,gridChanges;
+    gridRoot.innerHTML='<div class="widget-controls"><label>γ<input data-grid-gamma type="number" min="0.5" max="0.99" step="0.01" value="0.9"></label><label>'+(zh?'滑动概率':'Slip probability')+'<input data-grid-slip type="number" min="0" max="0.4" step="0.05" value="0.1"></label><button type="button" data-grid-sweep>'+(zh?'扫描一次':'Sweep')+'</button><button type="button" data-grid-run>'+(zh?'运行到收敛':'Run to convergence')+'</button><button type="button" data-grid-reset>'+(zh?'重置':'Reset')+'</button></div><p class="grid-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 430" role="img" aria-label="'+(zh?'左：4×4 网格，每格显示当前价值和贪心动作的箭头，右上角是目标，旁边是陷阱，灰色格子是墙。右：每次扫描的最大变化（对数坐标）。':'Left: a 4 × 4 grid; each cell shows its current value and an arrow for the greedy action. The goal is top right, the pit beside it, the grey cell a wall. Right: the largest change at each sweep, on a log scale.')+'"></svg>';
+    var gridGamma=gridRoot.querySelector('[data-grid-gamma]'),gridSlip=gridRoot.querySelector('[data-grid-slip]');
+    function gridKey(r,c){return r+','+c;}
+    function gridCells(){var out=[];for(var r=0;r<gridSize;r++)for(var c=0;c<gridSize;c++)if(gridKey(r,c)!==gridWall)out.push([r,c]);return out;}
+    function gridStep(r,c,m){var nr=r+gridMoves[m][0],nc=c+gridMoves[m][1];if(nr<0||nr>=gridSize||nc<0||nc>=gridSize||gridKey(nr,nc)===gridWall)return [r,c];return [nr,nc];}
+    function gridQ(r,c,m,v,gamma,slip){var total=0;[[1-2*slip,m],[slip,gridSides[m][0]],[slip,gridSides[m][1]]].forEach(function(o){var n=gridStep(r,c,o[1]),k=gridKey(n[0],n[1]),reward=k===gridGoal?1:k===gridPit?-1:0;total+=o[0]*(reward+gamma*v[k]);});return total;}
+    function gridBest(r,c,v,gamma,slip){var best=gridOrder[0],bestQ=gridQ(r,c,best,v,gamma,slip);for(var i=1;i<4;i++){var q=gridQ(r,c,gridOrder[i],v,gamma,slip);if(q>bestQ){bestQ=q;best=gridOrder[i];}}return best;}
+    function gridParams(){var gamma=Number(gridGamma.value),slip=Number(gridSlip.value);return (Number.isFinite(gamma)&&gamma>=0.5&&gamma<=0.99&&Number.isFinite(slip)&&slip>=0&&slip<=0.4)?{gamma:gamma,slip:slip}:null;}
+    function gridReset(){gridV={};gridCells().forEach(function(x){gridV[gridKey(x[0],x[1])]=0;});gridSweeps=0;gridChanges=[];}
+    function gridSweep(p){var nv={},change=0;gridCells().forEach(function(x){var k=gridKey(x[0],x[1]);if(k===gridGoal||k===gridPit){nv[k]=0;return;}var best=-Infinity;gridOrder.forEach(function(m){var q=gridQ(x[0],x[1],m,gridV,p.gamma,p.slip);if(q>best)best=q;});nv[k]=best;change=Math.max(change,Math.abs(best-gridV[k]));});gridV=nv;gridSweeps++;gridChanges.push(change);return change;}
+    function gridDraw(){
+      var p=gridParams(),status=gridRoot.querySelector('.grid-status');
+      if(!p){gridRoot.dataset.valid='false';status.textContent=zh?'γ 须在 0.5 到 0.99 之间，滑动概率须在 0 到 0.4 之间。':'γ must be from 0.5 to 0.99 and the slip probability from 0 to 0.4.';gridRoot.querySelector('svg').innerHTML='';return;}
+      var last=gridChanges.length?gridChanges[gridChanges.length-1]:null,converged=last!==null&&last<1e-6;
+      gridRoot.dataset.valid='true';gridRoot.dataset.sweeps=gridSweeps;gridRoot.dataset.change=last===null?'':last;gridRoot.dataset.corner=gridV[gridKey(3,0)];gridRoot.dataset.besideGoalRight=gridBest(1,3,gridV,p.gamma,p.slip);gridRoot.dataset.besideGoalLeft=gridBest(0,2,gridV,p.gamma,p.slip);
+      status.textContent=(gridSweeps===0?(zh?'尚未扫描：所有价值为 0。箭头只看一步。':'No sweeps yet: every value is 0, so the arrows look one step ahead.'):(converged?(zh?'经过 '+gridSweeps+' 次扫描后收敛：最大变化小于 0.000001。':'Converged after '+gridSweeps+' sweeps: the largest change fell below 0.000001.'):(zh?'第 '+gridSweeps+' 次扫描：最大变化 ':'Sweep '+gridSweeps+': largest change ')+last.toFixed(6)+(zh?'。':'.')))+(zh?'左下角的价值为 ':' The bottom-left value is ')+gridV[gridKey(3,0)].toFixed(3)+(zh?'。':'.');
+      var drawing='',size=88,ox=20,oy=40;
+      for(var r=0;r<gridSize;r++)for(var c=0;c<gridSize;c++){
+        var k=gridKey(r,c),x=ox+c*size,y=oy+r*size;
+        if(k===gridWall){drawing+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="#94a3b8" stroke="#ffffff"/><text x="'+(x+size/2)+'" y="'+(y+size/2+5)+'" text-anchor="middle" font-size="14" fill="#ffffff">'+(zh?'墙':'wall')+'</text>';continue;}
+        if(k===gridGoal||k===gridPit){drawing+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="'+(k===gridGoal?'#2563eb':'#1a2e4a')+'" stroke="#ffffff"/><text x="'+(x+size/2)+'" y="'+(y+size/2+5)+'" text-anchor="middle" font-size="14" fill="#ffffff">'+(k===gridGoal?(zh?'目标 +1':'goal +1'):(zh?'陷阱 −1':'pit −1'))+'</text>';continue;}
+        var val=gridV[k],shade=Math.min(1,Math.abs(val));
+        drawing+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="'+(val>=0?'#c2410c':'#1a2e4a')+'" fill-opacity="'+(0.05+0.3*shade).toFixed(3)+'" stroke="#e2e8f0"/>';
+        var dir=gridMoves[gridBest(r,c,gridV,p.gamma,p.slip)],ax=x+size/2,ay=y+60,tx=ax+dir[1]*13,ty=ay+dir[0]*13;
+        drawing+='<text x="'+ax+'" y="'+(y+32)+'" text-anchor="middle" font-size="15">'+val.toFixed(2)+'</text><path d="M'+(ax-dir[1]*13)+','+(ay-dir[0]*13)+'L'+tx+','+ty+'" stroke="#1a2e4a" stroke-width="2.5"/><path d="M'+(tx+dir[1]*4)+','+(ty+dir[0]*4)+'L'+(tx-dir[1]*6+dir[0]*6)+','+(ty-dir[0]*6+dir[1]*6)+'L'+(tx-dir[1]*6-dir[0]*6)+','+(ty-dir[0]*6-dir[1]*6)+'Z" fill="#1a2e4a"/>';
+      }
+      var left=440,right=660,top=60,bottom=360,minLog=-7,px=function(i){return left+(right-left)*i/Math.max(10,gridChanges.length);},py=function(v){var l=Math.max(minLog,Math.log10(Math.max(v,1e-12)));return top+(bottom-top)*(-l)/(-minLog);};
+      drawing+='<text x="'+left+'" y="40" font-size="14">'+(zh?'每次扫描的最大变化':'Largest change per sweep')+'</text>';
+      [0,-2,-4,-6].forEach(function(l){drawing+='<path d="M'+left+','+py(Math.pow(10,l)).toFixed(1)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-6)+'" y="'+(py(Math.pow(10,l))+5).toFixed(1)+'" text-anchor="end" font-size="12">10<tspan baseline-shift="super" font-size="9">'+l+'</tspan></text>';});
+      if(gridChanges.length){var pts=gridChanges.map(function(v,i){return px(i+1).toFixed(1)+','+py(v).toFixed(1);});drawing+='<path d="M'+pts.join('L')+'" stroke="#c2410c" stroke-width="2" fill="none"/>';}
+      drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+22)+'" text-anchor="middle" font-size="13">'+(zh?'扫描次数：':'Sweeps: ')+gridSweeps+'</text>';
+      gridRoot.querySelector('svg').innerHTML=drawing;
+    }
+    gridRoot.querySelector('[data-grid-sweep]').addEventListener('click',function(){var p=gridParams();if(p)gridSweep(p);gridDraw();});
+    gridRoot.querySelector('[data-grid-run]').addEventListener('click',function(){var p=gridParams();if(p){for(var i=0;i<2000;i++){if(gridSweep(p)<1e-6)break;}}gridDraw();});
+    [gridGamma,gridSlip].forEach(function(e){e.addEventListener('input',function(){gridReset();gridDraw();});});
+    gridRoot.querySelector('[data-grid-reset]').addEventListener('click',function(){gridGamma.value='0.9';gridSlip.value='0.1';gridReset();gridDraw();});
+    gridReset();gridDraw();
+  }
+  var cliffRoot=document.querySelector('[data-widget="cliff"]');
+  if(cliffRoot){
+    var cliffRows=4,cliffCols=8,cliffEpisodes=500,cliffSeed=1,cliffMoves=[[-1,0],[0,1],[1,0],[0,-1]],cliffColours={sarsa:'#2563eb',q:'#c2410c'};
+    cliffRoot.innerHTML='<div class="widget-controls"><label>ε<input data-cliff-eps type="number" min="0" max="0.3" step="0.01" value="0.1"></label><label>'+(zh?'步长 α':'Step size α')+'<input data-cliff-alpha type="number" min="0.05" max="1" step="0.05" value="0.5"></label><button type="button" data-cliff-again>'+(zh?'换一个随机种子':'New random seed')+'</button><button type="button" data-cliff-reset>'+(zh?'重置':'Reset')+'</button></div><p class="cliff-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 440" role="img" aria-label="'+(zh?'上：悬崖网格，蓝线是 SARSA 的贪心路径，橙线是 Q 学习的贪心路径。下：两种方法每回合的回报（5 次运行、20 回合滑动平均）。':'Top: the cliff grid, with SARSA\'s greedy path in blue and Q-learning\'s in orange. Bottom: the return of each episode for both methods, averaged over 5 runs and 20 episodes.')+'"></svg>';
+    var cliffEps=cliffRoot.querySelector('[data-cliff-eps]'),cliffAlpha=cliffRoot.querySelector('[data-cliff-alpha]');
+    function cliffRng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+    function cliffIsCliff(r,c){return r===cliffRows-1&&c>0&&c<cliffCols-1;}
+    function cliffStep(r,c,a){var nr=Math.min(Math.max(r+cliffMoves[a][0],0),cliffRows-1),nc=Math.min(Math.max(c+cliffMoves[a][1],0),cliffCols-1);if(cliffIsCliff(nr,nc))return [cliffRows-1,0,-100];return [nr,nc,-1];}
+    function cliffArgmax(q){var b=0;for(var i=1;i<4;i++)if(q[i]>q[b])b=i;return b;}
+    function cliffChoose(q,eps,rng){return rng()<eps?Math.floor(rng()*4):cliffArgmax(q);}
+    function cliffTrain(method,eps,alpha,seed){
+      var rng=cliffRng(seed),Q=[],returns=[],r,c;
+      for(r=0;r<cliffRows;r++){Q.push([]);for(c=0;c<cliffCols;c++)Q[r].push([0,0,0,0]);}
+      for(var e=0;e<cliffEpisodes;e++){
+        r=cliffRows-1;c=0;var total=0,a=cliffChoose(Q[r][c],eps,rng),guard=0;
+        while(!(r===cliffRows-1&&c===cliffCols-1)&&guard<100000){
+          guard++;var n=cliffStep(r,c,a),nr=n[0],nc=n[1],reward=n[2];total+=reward;
+          var a2=cliffChoose(Q[nr][nc],eps,rng),atGoal=nr===cliffRows-1&&nc===cliffCols-1,target;
+          if(atGoal)target=reward;else if(method==='sarsa')target=reward+Q[nr][nc][a2];else target=reward+Math.max.apply(null,Q[nr][nc]);
+          Q[r][c][a]+=alpha*(target-Q[r][c][a]);r=nr;c=nc;a=a2;
+        }
+        returns.push(total);
+      }
+      var path=[[cliffRows-1,0]];r=cliffRows-1;c=0;
+      for(var k=0;k<60&&!(r===cliffRows-1&&c===cliffCols-1);k++){var m=cliffStep(r,c,cliffArgmax(Q[r][c]));r=m[0];c=m[1];path.push([r,c]);}
+      var reached=r===cliffRows-1&&c===cliffCols-1,last=returns.slice(-100);
+      return {returns:returns,path:path,reached:reached,online:last.reduce(function(s,v){return s+v;},0)/last.length};
+    }
+    function cliffUpdate(){
+      var eps=Number(cliffEps.value),alpha=Number(cliffAlpha.value),status=cliffRoot.querySelector('.cliff-status');
+      if(!Number.isFinite(eps)||eps<0||eps>0.3||!Number.isFinite(alpha)||alpha<0.05||alpha>1){cliffRoot.dataset.valid='false';status.textContent=zh?'ε 须在 0 到 0.3 之间，α 须在 0.05 到 1 之间。':'ε must be from 0 to 0.3 and α from 0.05 to 1.';cliffRoot.querySelector('svg').innerHTML='';return;}
+      // five runs per method: average the returns, and draw the greedy path of the first run that reaches the goal
+      function cliffAverage(method){var list=[],k,e;for(k=0;k<5;k++)list.push(cliffTrain(method,eps,alpha,5*(cliffSeed-1)+k+1));var returns=[];for(e=0;e<cliffEpisodes;e++){var t=0;for(k=0;k<5;k++)t+=list[k].returns[e];returns.push(t/5);}var found=list.filter(function(x){return x.reached;})[0]||list[0];return {returns:returns,path:found.path,reached:found.reached,online:list.reduce(function(a,x){return a+x.online;},0)/5};}
+      var runs={sarsa:cliffAverage('sarsa'),q:cliffAverage('q')};
+      function moves(run){return run.reached?(run.path.length-1):null;}
+      cliffRoot.dataset.valid='true';cliffRoot.dataset.sarsaOnline=runs.sarsa.online;cliffRoot.dataset.qOnline=runs.q.online;cliffRoot.dataset.sarsaPath=moves(runs.sarsa);cliffRoot.dataset.qPath=moves(runs.q);cliffRoot.dataset.seed=cliffSeed;
+      function describe(name,run){return name+(zh?'：每回合 ':': ')+run.online.toFixed(1)+(zh?'，贪心路径 ':' per episode, greedy path ')+(run.reached?(run.path.length-1)+(zh?' 步':' moves'):(zh?'未到达目标':'does not reach the goal'));}
+      status.textContent=describe('SARSA',runs.sarsa)+(zh?'；':'; ')+describe(zh?'Q 学习':'Q-learning',runs.q)+(zh?'。回报为探索时最近 100 回合的平均值，取 5 次运行（第 ':'. Returns are earned while exploring, averaged over the last 100 episodes of 5 runs (seed block ')+cliffSeed+(zh?' 组种子）。':').');
+      var drawing='',size=40,ox=180,oy=20;
+      for(var r=0;r<cliffRows;r++)for(var c=0;c<cliffCols;c++){var x=ox+c*size,y=oy+r*size,cl=cliffIsCliff(r,c),st=r===cliffRows-1&&c===0,go=r===cliffRows-1&&c===cliffCols-1;drawing+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="'+(cl?'#1a2e4a':'#ffffff')+'" stroke="#e2e8f0"/>';}
+      drawing+='<text x="'+(ox+size*cliffCols/2)+'" y="'+(oy+size*cliffRows-14)+'" text-anchor="middle" font-size="13" fill="#ffffff">'+(zh?'悬崖 −100':'cliff −100')+'</text>';
+      [['sarsa',-5],['q',5]].forEach(function(item){var run=runs[item[0]],pts=run.path.map(function(p){return (ox+p[1]*size+size/2+item[1]).toFixed(1)+','+(oy+p[0]*size+size/2+item[1]).toFixed(1);});drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[item[0]]+'" stroke-width="3" fill="none" stroke-linejoin="round"/>';});
+      drawing+='<text x="'+(ox+5)+'" y="'+(oy+(cliffRows-1)*size+14)+'" font-size="13">S</text><text x="'+(ox+(cliffCols-1)*size+5)+'" y="'+(oy+(cliffRows-1)*size+14)+'" font-size="13">G</text>';
+      drawing+='<text x="'+(ox+size*cliffCols+16)+'" y="'+(oy+30)+'" font-size="13" fill="'+cliffColours.sarsa+'">SARSA</text><text x="'+(ox+size*cliffCols+16)+'" y="'+(oy+50)+'" font-size="13" fill="'+cliffColours.q+'">'+(zh?'Q 学习':'Q-learning')+'</text>';
+      var left=70,right=660,top=210,bottom=390,low=-100,px=function(e){return left+(right-left)*e/(cliffEpisodes-1);},py=function(v){return top+(bottom-top)*(Math.min(0,Math.max(low,v)))/low;};
+      [0,-25,-50,-75,-100].forEach(function(v){drawing+='<path d="M'+left+','+py(v)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-8)+'" y="'+(py(v)+5)+'" text-anchor="end" font-size="12">'+v+'</text>';});
+      [0,100,200,300,400,500].forEach(function(e){var x=px(Math.min(e,cliffEpisodes-1));drawing+='<text x="'+x.toFixed(1)+'" y="'+(bottom+18)+'" text-anchor="middle" font-size="12">'+e+'</text>';});
+      ['sarsa','q'].forEach(function(m){var ret=runs[m].returns,pts=[];for(var e=0;e<cliffEpisodes;e++){var lo=Math.max(0,e-19),s=0;for(var j=lo;j<=e;j++)s+=ret[j];pts.push(px(e).toFixed(1)+','+py(s/(e-lo+1)).toFixed(1));}drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[m]+'" stroke-width="2" fill="none"/>';});
+      drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+38)+'" text-anchor="middle" font-size="13">'+(zh?'回合；纵轴：每回合回报（20 回合平均，低于 −100 处截断）':'Episodes; vertical axis: return per episode (20-episode average, cut off below −100)')+'</text>';
+      cliffRoot.querySelector('svg').innerHTML=drawing;
+    }
+    [cliffEps,cliffAlpha].forEach(function(e){e.addEventListener('input',cliffUpdate);});
+    cliffRoot.querySelector('[data-cliff-again]').addEventListener('click',function(){cliffSeed++;cliffUpdate();});
+    cliffRoot.querySelector('[data-cliff-reset]').addEventListener('click',function(){cliffSeed=1;cliffEps.value='0.1';cliffAlpha.value='0.5';cliffUpdate();});
+    cliffUpdate();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

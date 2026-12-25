@@ -435,6 +435,9 @@ and reaches <span class="math-i">100\%</span> stopping, but exact answers reach 
 passes all ten held-out items; the limit-check family passes five. A good aggregate
 loss can coexist with a failure concentrated on a particular computation.</p>
 <h3>What the targets do not guarantee</h3>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_12_EN.html#imitation">Reinforcement Learning, Module 12</a> explains why imitating demonstrations lets errors compound over a long task, and how DAgger fixes it.</p>
+</div>
 <p>SFT uses <strong>teacher forcing</strong>: each target token is conditioned on the correct
 earlier response tokens. At generation time, an error becomes part of the next
 prefix. <a href="module_04_EN.html#s10">Module 04</a> explains this difference. Training on
@@ -1772,6 +1775,9 @@ high because they share a bias. Report which labellers, prompts and aggregation
 rule produced the agreement number. A reward model beating pairwise human
 agreement is neither automatically impossible nor evidence of superhuman quality.</p>
 <h3>Optimising the proxy exposes its errors</h3>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_06_EN.html#bias">Reinforcement Learning, Module 6</a> shows the maximisation bias behind this effect: the largest of several noisy estimates is too large on average.</p>
+</div>
 <p>The true reward in Lab 3 is a concave quadratic with maximum 2.5 at <span class="math-i">(2,1)</span>.
 A linear reward model extrapolates upwards indefinitely. Select its favourite
 among increasingly many samples and eventually it picks extreme features whose
@@ -2267,6 +2273,9 @@ provably changes none of its Bradley–Terry probabilities.</p>
 <span class="section-anchor" id="s6"></span>
 <div class="section-header" data-sec="s6"><span class="section-num">6</span><h2>RLHF with PPO</h2></div>
 <div class="sec-meta">≈ 20 min read</div>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_12_EN.html#map">Reinforcement Learning, Module 12</a> maps RLHF, GRPO and DPO onto that series: returns, policy gradients, GAE and PPO.</p>
+</div>
 <p>The classical <strong>reinforcement learning from human feedback (RLHF)</strong> pipeline
 uses demonstrations for SFT, comparisons for a reward model, then sampled
 responses for policy optimisation. Its central objective is</p>
@@ -2402,6 +2411,9 @@ regulariser. A longer answer can incur a larger total penalty; length and
 stopping must therefore be part of the reported evaluation.</p>
 </div>
 <h3>Four models and a generation loop</h3>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_10_EN.html#ppo">Reinforcement Learning, Module 10</a> runs this loop at toy scale: collect a batch, compute GAE, take several clipped epochs, and watch the clip fraction and approximate KL.</p>
+</div>
 <p>PPO-RLHF commonly holds a trained policy, trained value model, frozen reference
 and frozen reward model. Rollouts also need a generation cache. Reward
 normalisation, advantage whitening, value clipping, rollout lengths and KL
@@ -3425,6 +3437,9 @@ data coverage and stopping decide the realised policy. Measure its KL and behavi
 <span class="section-anchor" id="s8"></span>
 <div class="section-header" data-sec="s8"><span class="section-num">8</span><h2>The simplest reinforcement learning: sample, verify, keep</h2></div>
 <div class="sec-meta">≈ 12 min read</div>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_11_EN.html#alphazero">Reinforcement Learning, Module 11</a> shows the same pattern in AlphaZero: improve the policy by search, then train the network to imitate the improved choices.</p>
+</div>
 <p>A <strong>verifiable reward</strong> comes from a checker: a numerical answer equals the
 known solution, code passes tests, or an artifact satisfies structural rules.
 It supplies a stable, cheap outcome signal without asking a human to compare
@@ -4050,6 +4065,9 @@ needed for prompts that never succeed.</p>
 <span class="section-anchor" id="s9"></span>
 <div class="section-header" data-sec="s9"><span class="section-num">9</span><h2>Reinforcement learning with verifiable rewards: GRPO</h2></div>
 <div class="sec-meta">≈ 24 min read</div>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_09_EN.html#theorem">Reinforcement Learning, Module 9</a> derives the policy gradient with a baseline for whole trajectories; GRPO’s group mean is a Monte Carlo estimate of that baseline.</p>
+</div>
 <p>A checker can score a numerical answer, a program or a structured artifact
 without differentiating through it. This makes reinforcement learning feasible
 when demonstrations are scarce but outcomes are cheap to test. Its reward is
@@ -6242,6 +6260,9 @@ suite with benign borderline prompts, reporting unsafe compliance and over-refus
 <span class="section-anchor" id="s11"></span>
 <div class="section-header" data-sec="s11"><span class="section-num">11</span><h2>Tools and agents</h2></div>
 <div class="sec-meta">≈ 8 min read</div>
+<div class="callout tip"><div class="callout-label">Tip — RL refresher</div>
+<p><a href="../rl/module_12_EN.html#offline">Reinforcement Learning, Module 12</a> treats a multi-turn agent as an MDP with a delayed reward, and discusses how credit is assigned across turns.</p>
+</div>
 <p>A tool-using model emits an assistant call in a specified format, receives an
 environment result, then decides how to continue. The chat template might wrap
 a JSON function name and arguments in special markers. These conventions vary

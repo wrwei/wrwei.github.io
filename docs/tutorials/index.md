@@ -131,3 +131,17 @@ A 15-module tutorial series in English and Simplified Chinese on building AI age
 A complete 10-module tutorial series, with 10–15 hours of study per module, from machine learning foundations through neural networks, CNNs, RNNs and the transformer to large language models: pretraining, post-training and serving. Every module includes derivations, runnable CPU labs, exercises with full solutions, interactive demonstrations, paper guides and a self-check quiz. All ten modules are available in English and Simplified Chinese.
 
 [:octicons-arrow-right-24: Go to AI Tutorials](ai/index.html)
+
+---
+
+## Reinforcement Learning
+
+Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic
+programming, Monte Carlo and temporal-difference learning, Q-learning and SARSA to function
+approximation, deep Q-networks, policy gradients, actor–critic methods and PPO, and planning with tree
+search. The last module maps the post-training methods of the AI series (RLHF, GRPO and DPO) onto these
+ideas and covers imitation, learning from fixed data and agents. Worked examples whose numbers are
+checked, exercises with solutions, interactive demonstrations of a bandit, a gridworld and the cliff,
+and runnable Python examples that need only NumPy.
+
+[:octicons-arrow-right-24: Reinforcement Learning in English](rl/index.html) · [强化学习（中文）](rl/index_ZH.html)
