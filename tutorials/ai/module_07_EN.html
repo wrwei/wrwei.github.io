@@ -61,6 +61,9 @@ such a model appears to do (answer questions, write code, follow instructions, r
 a consequence of that objective, of the scale at which it was pursued, and of the post-training of
 <a href="module_09_EN.html">Module 09</a>. This section makes the objective exact and the number it produces
 readable.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_01_EN.html#floor">Foundation Models and Pre-training, Module 1</a> computes the exact entropy of a synthetic language and sets n-gram models against that floor.</p>
+</div>
 <h3>The objective</h3>
 <p>A model assigns a probability to a sequence of tokens <span class="math-i">x_1, \dots, x_T</span> through the chain rule of
 probability:</p>
@@ -640,6 +643,9 @@ is harder. Compare bits per byte on the same text.</p>
 <p>A model does not read characters or words. It reads <strong>tokens</strong>: integers that index a fixed
 vocabulary, learned from a corpus before the model is trained. The <strong>tokenizer</strong> that maps text to
 tokens and back decides what the model can see and how many steps a text costs.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_03_EN.html#bpe">Foundation Models and Pre-training, Module 3</a> runs byte-pair encoding by hand and in a demonstration, and compares what the same text costs in tokens across languages.</p>
+</div>
 <h3>Why subwords</h3>
 <p>A vocabulary of words cannot represent a word it has not seen (a new part number, a misspelling, a
 compound), and covering a language’s inflections and names takes millions of entries. Characters or
@@ -1518,6 +1524,9 @@ them.</p>
 as a power law, in the number of parameters <span class="math-i">N</span>, the number of training tokens <span class="math-i">D</span> and the training
 compute <span class="math-i">C</span>, over many orders of magnitude. Small runs therefore predict large ones, and a budget
 can be planned before it is spent.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_10_EN.html#chinchilla">Foundation Models and Pre-training, Module 10</a> simulates isoFLOP runs from the refitted Chinchilla law, recovers the optimum both ways the paper did, and shows how counting only non-embedding parameters steepens the trend.</p>
+</div>
 <h3>Kaplan’s power laws</h3>
 <p>Kaplan et al. (2020) fitted each variable separately, with the others large enough not to be the
 bottleneck. For model size,</p>
@@ -4445,6 +4454,9 @@ exactly 1.69 or that no model can beat that measured loss (Section 1 and <a href
 A deployed model also consumes compute whenever it answers a request. A smaller model
 trained on more tokens can spend extra compute once and save compute on every later
 request. Whether that trade pays depends on how much the model will be used.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_10_EN.html#beyond">Foundation Models and Pre-training, Module 10</a> works out what over-training Llama 3 8B cost and saved, and how a longer answer makes an ability look emergent.</p>
+</div>
 <h3>Fix quality, then count the model’s life</h3>
 <p>Recall the fitted loss law <span class="math-i">\mathcal{L}(N,D)=E+A/N^\alpha+B/D^\beta</span>. Here <span class="math-i">A</span> and
 <span class="math-i">B</span> are fit coefficients, not batch sizes. To reach a target loss <span class="math-i">\mathcal{L}_*</span> with

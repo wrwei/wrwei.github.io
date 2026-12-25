@@ -1,0 +1,303 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Where pretraining data comes from · Foundation Models and Pre-training</title>
+  <meta name="description" content="Follow web text from a crawl to a training set, and see what each filter changes.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="llm" data-lessons="16" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Foundation Models and Pre-training</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 16</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Predicting the next token<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Pretrain once, adapt many times<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tokens<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The transformer as a language model<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Training a tiny language model<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Pretraining objectives<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Where pretraining data comes from<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Duplicates and contamination<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Mixtures, repetition and documentation<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Scaling laws<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Optimisation at scale<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Stability, precision and the cost of a run<span class="dd-done" data-lesson="12"></span></a><a href="module_13_EN.html"><span class="dd-n">13</span>Evaluating a base model<span class="dd-done" data-lesson="13"></span></a><a href="module_14_EN.html"><span class="dd-n">14</span>Adapting a foundation model<span class="dd-done" data-lesson="14"></span></a><a href="module_15_EN.html"><span class="dd-n">15</span>Beyond text and beyond the transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_EN.html"><span class="dd-n">16</span>Inside a foundation model, and releasing one<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#crawl"><span class="num">1</span><span class="side-t">From crawl to text</span></a><a href="#filters"><span class="num">2</span><span class="side-t">Rules and classifiers</span></a><a href="#shift"><span class="num">3</span><span class="side-t">What filters do to the data</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">Elsewhere on this site</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="llm-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Foundation Models and Pre-training · Data</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Where pretraining data comes from</h1>
+  <p class="module-lead">Follow web text from a crawl to a training set, and see what each filter changes.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need Module 1; logistic regression helps (AI Module 1)</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Describe extraction, language identification and heuristic filters</li><li>Explain classifier-based quality filters, such as those of FineWeb-Edu and DCLM, and what they select for</li><li>Measure how filtering changes the distribution of what remains</li></ul></section>
+  <div class="content"><span class="section-anchor" id="crawl"></span>
+<div class="section-header"><span class="section-num">1</span><h2>From crawl to text</h2></div>
+<p>Most of the text a foundation model learns from comes from the public web, through <strong>Common Crawl</strong>: a crawl released as snapshots, roughly monthly, each of billions of pages. A snapshot holds the raw HTML of every page, and turning it into training text takes a pipeline of stages, each of which keeps a fraction of what reaches it.</p>
+<ol>
+<li><strong>Extraction.</strong> A page is mostly not prose: navigation, cookie banners, footers. Purpose-built extractors find the main text in the HTML, and the FineWeb authors found that running one on the raw HTML beat Common Crawl’s own text extraction.</li>
+<li><strong>Language identification.</strong> A linear classifier over character n-grams, usually fastText’s, scores each page per language, and pages above a threshold are kept.</li>
+<li><strong>Heuristic rules.</strong> Cheap statistics remove pages that do not look like prose: too short, too many symbols, too few words with letters, too many repeated lines. AI Module 8 lists the Gopher rules and runs three pages through them.</li>
+<li><strong>Deduplication,</strong> the subject of Module 8.</li>
+<li><strong>Model-based filters,</strong> which score what is left with a classifier and keep the best.</li>
+</ol>
+<p>Each stage is a rule with a threshold, and each removes some text it should have kept. Judged as a junk detector, a filter has a <strong>precision</strong>, the share of what it removes that is junk, and a <strong>recall</strong>, the share of the junk that it removes. The end product is far smaller than the crawl. FineWeb, built from 96 Common Crawl snapshots, had about 15 trillion tokens of English when it was released in 2024 (later versions add newer snapshots); filtering it for educational content left FineWeb-Edu, about 1.3 trillion.</p>
+<div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">How much is enough</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>FineWeb-Edu keeps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.3</mn><mi mathvariant="normal">/</mi><mn>15</mn><mo>≈</mo><mn>8.7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1.3/15\approx8.7\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.3/15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">8.7%</span></span></span></span> of FineWeb’s tokens. A model of 7 billion parameters trained compute-optimally, at about 20 tokens per parameter (Module 10), needs 140 billion tokens, so FineWeb-Edu holds about 9.3 times that. But a model that will serve many users is trained far longer: Meta trained the 8-billion-parameter Llama 3 on over 15 trillion tokens, 11.5 times FineWeb-Edu. Strict filtering is affordable for a compute-optimal run, not for an over-trained one.</p>
+</div>
+<span class="section-anchor" id="filters"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Rules and classifiers</h2></div>
+<p>Rules judge form. They catch menus, keyword spam and tables of numbers, but they cannot judge content: real words in random order pass every one of them. For content, pipelines train a classifier, either to tell <strong>reference text</strong>, a sample of what the builders want more of, from random web pages, or to reproduce a large model’s ratings of random pages, and keep what scores high.</p>
+<ul>
+<li>GPT-3 (Brown and others, 2020) used a logistic classifier with WebText, Wikipedia and books as its positives and raw Common Crawl as its negatives. It kept pages at random, with a probability that rose with their score.</li>
+<li>FineWeb-Edu (Penedo and others, 2024) had Llama-3-70B-Instruct rate about 450,000 FineWeb pages for educational value on a scale from 0 to 5. A small classifier trained on those ratings then scored every page, and pages scoring at least 3 were kept.</li>
+<li>DCLM (Li and others, 2024) trained a fastText classifier with instruction-style answers and answers from the r/ExplainLikeImFive forum as positives, and random web pages as negatives. Keeping the top 10% gave its best data set.</li>
+</ul>
+<p>A classifier selects for whatever its positives look like. Models trained on such data do score better on knowledge and reasoning benchmarks such as MMLU and ARC. Some of that gain may come from resemblance rather than knowledge, since those benchmarks are exam questions and explanations much like the positives; the papers do not measure how much. The threshold is a dial between quality and quantity.</p>
+<div class="box box-example"><div class="box-label">Example 7.2<span class="box-title">One step on the dial</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>FineWeb-Edu keeps pages that its classifier scores at least 3, about 1.3 trillion tokens. Lowering the threshold to 2 keeps about 5.4 trillion, 4.2 times as much: more data, of lower average quality.</p>
+</div>
+<span class="section-anchor" id="shift"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What filters do to the data</h2></div>
+<p>Keeping the top fraction of a crawl by a score changes more than its quality. Every property that correlates with the score shifts too: topics, styles, dialects, languages and the communities whose writing survives. A classifier whose positives come from one kind of writing favours text that resembles it. Audits of real corpora have found this. Dodge and others (2021) found that the word blocklist used to build the C4 corpus removed text in African American English and Hispanic-aligned English, and text mentioning LGBTQ+ identities, at higher rates than other text. A foundation model inherits such gaps in its data, and passes them on to everything built on it (Module 2).</p>
+<div class="box box-example"><div class="box-label">Example 7.3<span class="box-title">A third becomes a fifteenth</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>Dialect B makes up a third of the good documents in a crawl, all of similar length. A filter keeps 70% of dialect A’s good documents but only 10% of dialect B’s. Afterwards B is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>1</mn><mn>3</mn></mfrac></mstyle><mo>×</mo><mn>0.1</mn><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">/</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>2</mn><mn>3</mn></mfrac></mstyle><mo>×</mo><mn>0.7</mn><mo>+</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>1</mn><mn>3</mn></mfrac></mstyle><mo>×</mo><mn>0.1</mn><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo>≈</mo><mn>6.7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">\tfrac13\times0.1\big/\big(\tfrac23\times0.7+\tfrac13\times0.1\big)\approx6.7\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord">0.1</span><span class="mord"><span class="delimsizing size1">/</span></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord">0.1</span><span class="mord"><span class="delimsizing size1">)</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">6.7%</span></span></span></span> of the good text, about one fifteenth, though its documents were no worse.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">A toy crawl, filtered twice</span></div>
+<p>Build a crawl of 2,000 pages. There is prose in two dialects of the synthetic language, A and B, which differ in only three words (“wee”, “hush” and “nigh” for “small”, “quiet” and “near”). There are also menus, spam, and word salad made of real words in random order. Filter it with Gopher-style rules, and with a logistic classifier trained on word and word-pair counts to tell 500 reference pages, all in dialect A, from 500 random crawl pages. Count what each filter keeps.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+from collections import Counter
+
+import numpy as np
+
+NOUNS = [(&quot;cat&quot;, &quot;cats&quot;), (&quot;dog&quot;, &quot;dogs&quot;), (&quot;bird&quot;, &quot;birds&quot;), (&quot;fox&quot;, &quot;foxes&quot;),
+         (&quot;hen&quot;, &quot;hens&quot;), (&quot;bee&quot;, &quot;bees&quot;), (&quot;frog&quot;, &quot;frogs&quot;), (&quot;mouse&quot;, &quot;mice&quot;)]
+ADJECTIVES = [&quot;small&quot;, &quot;red&quot;, &quot;big&quot;, &quot;quiet&quot;]
+VERBS = [(&quot;sees&quot;, &quot;see&quot;), (&quot;chases&quot;, &quot;chase&quot;), (&quot;likes&quot;, &quot;like&quot;), (&quot;follows&quot;, &quot;follow&quot;)]
+DETERMINERS = ((&quot;the&quot;, &quot;a&quot;), (&quot;the&quot;, &quot;some&quot;))         # singular, plural
+P_ADJ, P_NEAR = 1 / 3, 1 / 4                          # another adjective; a &quot;near&quot; phrase
+
+
+def noun_phrase(rng, out):
+    plural = rng.random() &lt; 0.5
+    out.append(rng.choice(DETERMINERS[plural]))
+    while rng.random() &lt; P_ADJ:
+        out.append(rng.choice(ADJECTIVES))
+    out.append(rng.choice(NOUNS)[plural])
+    return plural
+
+
+def sentence(rng):
+    out = []
+    plural = noun_phrase(rng, out)                    # the subject
+    if rng.random() &lt; P_NEAR:
+        out.append(&quot;near&quot;)
+        noun_phrase(rng, out)
+    out.append(rng.choice(VERBS)[plural])             # agrees with the subject
+    noun_phrase(rng, out)                             # the object
+    return out + [&quot;.&quot;]
+
+
+DIALECT_B = {&quot;small&quot;: &quot;wee&quot;, &quot;quiet&quot;: &quot;hush&quot;, &quot;near&quot;: &quot;nigh&quot;}
+MENU = [&quot;home&quot;, &quot;|&quot;, &quot;about&quot;, &quot;|&quot;, &quot;contact&quot;, &quot;|&quot;, &quot;login&quot;, &quot;|&quot;, &quot;share&quot;, &quot;|&quot;, &quot;cookies&quot;]
+WORDS = sorted({w for pair in NOUNS + VERBS for w in pair} | set(ADJECTIVES) | {&quot;the&quot;, &quot;a&quot;, &quot;some&quot;, &quot;near&quot;, &quot;.&quot;})
+
+
+def document(rng, kind):
+    &quot;&quot;&quot;One page of the toy crawl, as lines of text.&quot;&quot;&quot;
+    if kind in (&quot;A&quot;, &quot;B&quot;):                            # prose: three to eight sentences
+        lines = [&quot; &quot;.join(sentence(rng)) for _ in range(rng.randint(3, 8))]
+        if kind == &quot;B&quot;:
+            lines = [&quot; &quot;.join(DIALECT_B.get(w, w) for w in line.split()) for line in lines]
+    elif kind == &quot;menu&quot;:
+        lines = [&quot; &quot;.join(MENU[:rng.randint(5, 11)]) for _ in range(rng.randint(3, 8))]
+    elif kind == &quot;spam&quot;:
+        lines = [&quot;buy cheap pills now !!!&quot;] * rng.randint(3, 10)
+    else:                                             # word salad: real words in random order
+        lines = [&quot; &quot;.join(rng.choice(WORDS) for _ in range(rng.randint(5, 12))) for _ in range(rng.randint(3, 8))]
+    return &quot;\n&quot;.join(lines)
+
+
+def passes_rules(doc):
+    &quot;&quot;&quot;Cheap statistics in the spirit of the Gopher rules.&quot;&quot;&quot;
+    words, lines = doc.split(), doc.split(&quot;\n&quot;)
+    with_letters = sum(any(ch.isalpha() for ch in w) for w in words) / len(words)
+    duplicated = 1 - len(set(lines)) / len(lines)
+    return len(words) &gt;= 20 and with_letters &gt;= 0.8 and duplicated &lt;= 0.3
+
+
+def features(doc):                                    # words and word pairs, with the word count
+    w = doc.split()
+    return Counter(w + [a + &quot; &quot; + b for a, b in zip(w, w[1:])]), len(w)
+
+
+rng = random.Random(0)
+kinds = [&quot;A&quot;] * 800 + [&quot;B&quot;] * 400 + [&quot;menu&quot;] * 300 + [&quot;spam&quot;] * 200 + [&quot;salad&quot;] * 300
+rng.shuffle(kinds)
+crawl = [(kind, document(rng, kind)) for kind in kinds]
+reference = [document(rng, &quot;A&quot;) for _ in range(500)]  # the positives: curated pages, all in dialect A
+negatives = [doc for _, doc in rng.sample(crawl, 500)]  # the negatives: random pages of the crawl
+grams = sorted({g for doc in reference + [d for _, d in crawl] for g in features(doc)[0]})
+column = {g: i for i, g in enumerate(grams)}
+
+
+def vector(doc):
+    counts, n = features(doc)
+    x = np.zeros(len(grams))
+    for g, c in counts.items():
+        x[column[g]] = c / n
+    return x
+
+
+X, y = np.array([vector(d) for d in reference + negatives]), np.array([1.0] * 500 + [0.0] * 500)
+weights, bias = np.zeros(len(grams)), 0.0
+for _ in range(300):                                  # logistic regression by gradient descent
+    p = 1 / (1 + np.exp(-(X @ weights + bias)))
+    weights -= 5.0 * (X.T @ (p - y) / len(y) + 1e-3 * weights)
+    bias -= 5.0 * (p - y).mean()
+scores = np.array([vector(d) @ weights + bias for _, d in crawl])
+
+
+def report(name, keep):
+    kept = Counter(kind for (kind, _), k in zip(crawl, keep) if k)
+    print(f&quot;{name:21s}{sum(keep):5d} &quot; + &quot;&quot;.join(f&quot;{kept[k]:6d}&quot; for k in (&quot;A&quot;, &quot;B&quot;, &quot;menu&quot;, &quot;spam&quot;, &quot;salad&quot;))
+          + f&quot;{kept['B'] / (kept['A'] + kept['B']):9.1%}&quot;)
+
+
+print(&quot;filter                kept      A     B  menu  spam salad  B's share of the prose&quot;)
+report(&quot;none&quot;, [True] * len(crawl))
+report(&quot;rules&quot;, [passes_rules(d) for _, d in crawl])
+for share in (0.5, 0.3):
+    cut = np.sort(scores)[::-1][int(share * len(crawl)) - 1]
+    report(f&quot;classifier, top {share:.0%}&quot;, scores &gt;= cut)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+
+NOUNS = [(<span class="py-str">&quot;cat&quot;</span>, <span class="py-str">&quot;cats&quot;</span>), (<span class="py-str">&quot;dog&quot;</span>, <span class="py-str">&quot;dogs&quot;</span>), (<span class="py-str">&quot;bird&quot;</span>, <span class="py-str">&quot;birds&quot;</span>), (<span class="py-str">&quot;fox&quot;</span>, <span class="py-str">&quot;foxes&quot;</span>),
+         (<span class="py-str">&quot;hen&quot;</span>, <span class="py-str">&quot;hens&quot;</span>), (<span class="py-str">&quot;bee&quot;</span>, <span class="py-str">&quot;bees&quot;</span>), (<span class="py-str">&quot;frog&quot;</span>, <span class="py-str">&quot;frogs&quot;</span>), (<span class="py-str">&quot;mouse&quot;</span>, <span class="py-str">&quot;mice&quot;</span>)]
+ADJECTIVES = [<span class="py-str">&quot;small&quot;</span>, <span class="py-str">&quot;red&quot;</span>, <span class="py-str">&quot;big&quot;</span>, <span class="py-str">&quot;quiet&quot;</span>]
+VERBS = [(<span class="py-str">&quot;sees&quot;</span>, <span class="py-str">&quot;see&quot;</span>), (<span class="py-str">&quot;chases&quot;</span>, <span class="py-str">&quot;chase&quot;</span>), (<span class="py-str">&quot;likes&quot;</span>, <span class="py-str">&quot;like&quot;</span>), (<span class="py-str">&quot;follows&quot;</span>, <span class="py-str">&quot;follow&quot;</span>)]
+DETERMINERS = ((<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;a&quot;</span>), (<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;some&quot;</span>))         <span class="py-com"># singular, plural</span>
+P_ADJ, P_NEAR = <span class="py-num">1</span> / <span class="py-num">3</span>, <span class="py-num">1</span> / <span class="py-num">4</span>                          <span class="py-com"># another adjective; a &quot;near&quot; phrase</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">noun_phrase</span>(rng, out):
+    plural = rng.<span class="py-fn">random</span>() &lt; <span class="py-num">0.5</span>
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(DETERMINERS[plural]))
+    <span class="py-kw">while</span> rng.<span class="py-fn">random</span>() &lt; P_ADJ:
+        out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(ADJECTIVES))
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(NOUNS)[plural])
+    <span class="py-kw">return</span> plural
+
+
+<span class="py-kw">def</span> <span class="py-def">sentence</span>(rng):
+    out = []
+    plural = <span class="py-fn">noun_phrase</span>(rng, out)                    <span class="py-com"># the subject</span>
+    <span class="py-kw">if</span> rng.<span class="py-fn">random</span>() &lt; P_NEAR:
+        out.<span class="py-fn">append</span>(<span class="py-str">&quot;near&quot;</span>)
+        <span class="py-fn">noun_phrase</span>(rng, out)
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(VERBS)[plural])             <span class="py-com"># agrees with the subject</span>
+    <span class="py-fn">noun_phrase</span>(rng, out)                             <span class="py-com"># the object</span>
+    <span class="py-kw">return</span> out + [<span class="py-str">&quot;.&quot;</span>]
+
+
+DIALECT_B = {<span class="py-str">&quot;small&quot;</span>: <span class="py-str">&quot;wee&quot;</span>, <span class="py-str">&quot;quiet&quot;</span>: <span class="py-str">&quot;hush&quot;</span>, <span class="py-str">&quot;near&quot;</span>: <span class="py-str">&quot;nigh&quot;</span>}
+MENU = [<span class="py-str">&quot;home&quot;</span>, <span class="py-str">&quot;|&quot;</span>, <span class="py-str">&quot;about&quot;</span>, <span class="py-str">&quot;|&quot;</span>, <span class="py-str">&quot;contact&quot;</span>, <span class="py-str">&quot;|&quot;</span>, <span class="py-str">&quot;login&quot;</span>, <span class="py-str">&quot;|&quot;</span>, <span class="py-str">&quot;share&quot;</span>, <span class="py-str">&quot;|&quot;</span>, <span class="py-str">&quot;cookies&quot;</span>]
+WORDS = <span class="py-bi">sorted</span>({w <span class="py-kw">for</span> pair <span class="py-kw">in</span> NOUNS + VERBS <span class="py-kw">for</span> w <span class="py-kw">in</span> pair} | <span class="py-bi">set</span>(ADJECTIVES) | {<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;some&quot;</span>, <span class="py-str">&quot;near&quot;</span>, <span class="py-str">&quot;.&quot;</span>})
+
+
+<span class="py-kw">def</span> <span class="py-def">document</span>(rng, kind):
+    <span class="py-str">&quot;&quot;&quot;One page of the toy crawl, as lines of text.&quot;&quot;&quot;</span>
+    <span class="py-kw">if</span> kind <span class="py-kw">in</span> (<span class="py-str">&quot;A&quot;</span>, <span class="py-str">&quot;B&quot;</span>):                            <span class="py-com"># prose: three to eight sentences</span>
+        lines = [<span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(<span class="py-fn">sentence</span>(rng)) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(rng.<span class="py-fn">randint</span>(<span class="py-num">3</span>, <span class="py-num">8</span>))]
+        <span class="py-kw">if</span> kind == <span class="py-str">&quot;B&quot;</span>:
+            lines = [<span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(DIALECT_B.<span class="py-fn">get</span>(w, w) <span class="py-kw">for</span> w <span class="py-kw">in</span> line.<span class="py-fn">split</span>()) <span class="py-kw">for</span> line <span class="py-kw">in</span> lines]
+    <span class="py-kw">elif</span> kind == <span class="py-str">&quot;menu&quot;</span>:
+        lines = [<span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(MENU[:rng.<span class="py-fn">randint</span>(<span class="py-num">5</span>, <span class="py-num">11</span>)]) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(rng.<span class="py-fn">randint</span>(<span class="py-num">3</span>, <span class="py-num">8</span>))]
+    <span class="py-kw">elif</span> kind == <span class="py-str">&quot;spam&quot;</span>:
+        lines = [<span class="py-str">&quot;buy cheap pills now !!!&quot;</span>] * rng.<span class="py-fn">randint</span>(<span class="py-num">3</span>, <span class="py-num">10</span>)
+    <span class="py-kw">else</span>:                                             <span class="py-com"># word salad: real words in random order</span>
+        lines = [<span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(rng.<span class="py-fn">choice</span>(WORDS) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(rng.<span class="py-fn">randint</span>(<span class="py-num">5</span>, <span class="py-num">12</span>))) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(rng.<span class="py-fn">randint</span>(<span class="py-num">3</span>, <span class="py-num">8</span>))]
+    <span class="py-kw">return</span> <span class="py-str">&quot;\n&quot;</span>.<span class="py-fn">join</span>(lines)
+
+
+<span class="py-kw">def</span> <span class="py-def">passes_rules</span>(doc):
+    <span class="py-str">&quot;&quot;&quot;Cheap statistics in the spirit of the Gopher rules.&quot;&quot;&quot;</span>
+    words, lines = doc.<span class="py-fn">split</span>(), doc.<span class="py-fn">split</span>(<span class="py-str">&quot;\n&quot;</span>)
+    with_letters = <span class="py-bi">sum</span>(<span class="py-bi">any</span>(ch.<span class="py-fn">isalpha</span>() <span class="py-kw">for</span> ch <span class="py-kw">in</span> w) <span class="py-kw">for</span> w <span class="py-kw">in</span> words) / <span class="py-bi">len</span>(words)
+    duplicated = <span class="py-num">1</span> - <span class="py-bi">len</span>(<span class="py-bi">set</span>(lines)) / <span class="py-bi">len</span>(lines)
+    <span class="py-kw">return</span> <span class="py-bi">len</span>(words) &gt;= <span class="py-num">20</span> <span class="py-kw">and</span> with_letters &gt;= <span class="py-num">0.8</span> <span class="py-kw">and</span> duplicated &lt;= <span class="py-num">0.3</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">features</span>(doc):                                    <span class="py-com"># words and word pairs, with the word count</span>
+    w = doc.<span class="py-fn">split</span>()
+    <span class="py-kw">return</span> <span class="py-fn">Counter</span>(w + [a + <span class="py-str">&quot; &quot;</span> + b <span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-bi">zip</span>(w, w[<span class="py-num">1</span>:])]), <span class="py-bi">len</span>(w)
+
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">0</span>)
+kinds = [<span class="py-str">&quot;A&quot;</span>] * <span class="py-num">800</span> + [<span class="py-str">&quot;B&quot;</span>] * <span class="py-num">400</span> + [<span class="py-str">&quot;menu&quot;</span>] * <span class="py-num">300</span> + [<span class="py-str">&quot;spam&quot;</span>] * <span class="py-num">200</span> + [<span class="py-str">&quot;salad&quot;</span>] * <span class="py-num">300</span>
+rng.<span class="py-fn">shuffle</span>(kinds)
+crawl = [(kind, <span class="py-fn">document</span>(rng, kind)) <span class="py-kw">for</span> kind <span class="py-kw">in</span> kinds]
+reference = [<span class="py-fn">document</span>(rng, <span class="py-str">&quot;A&quot;</span>) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">500</span>)]  <span class="py-com"># the positives: curated pages, all in dialect A</span>
+negatives = [doc <span class="py-kw">for</span> _, doc <span class="py-kw">in</span> rng.<span class="py-fn">sample</span>(crawl, <span class="py-num">500</span>)]  <span class="py-com"># the negatives: random pages of the crawl</span>
+grams = <span class="py-bi">sorted</span>({g <span class="py-kw">for</span> doc <span class="py-kw">in</span> reference + [d <span class="py-kw">for</span> _, d <span class="py-kw">in</span> crawl] <span class="py-kw">for</span> g <span class="py-kw">in</span> <span class="py-fn">features</span>(doc)[<span class="py-num">0</span>]})
+column = {g: i <span class="py-kw">for</span> i, g <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(grams)}
+
+
+<span class="py-kw">def</span> <span class="py-def">vector</span>(doc):
+    counts, n = <span class="py-fn">features</span>(doc)
+    x = np.<span class="py-fn">zeros</span>(<span class="py-bi">len</span>(grams))
+    <span class="py-kw">for</span> g, c <span class="py-kw">in</span> counts.<span class="py-fn">items</span>():
+        x[column[g]] = c / n
+    <span class="py-kw">return</span> x
+
+
+X, y = np.<span class="py-fn">array</span>([<span class="py-fn">vector</span>(d) <span class="py-kw">for</span> d <span class="py-kw">in</span> reference + negatives]), np.<span class="py-fn">array</span>([<span class="py-num">1.0</span>] * <span class="py-num">500</span> + [<span class="py-num">0.0</span>] * <span class="py-num">500</span>)
+weights, bias = np.<span class="py-fn">zeros</span>(<span class="py-bi">len</span>(grams)), <span class="py-num">0.0</span>
+<span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">300</span>):                                  <span class="py-com"># logistic regression by gradient descent</span>
+    p = <span class="py-num">1</span> / (<span class="py-num">1</span> + np.<span class="py-fn">exp</span>(-(X @ weights + bias)))
+    weights -= <span class="py-num">5.0</span> * (X.T @ (p - y) / <span class="py-bi">len</span>(y) + <span class="py-num">1e-3</span> * weights)
+    bias -= <span class="py-num">5.0</span> * (p - y).<span class="py-fn">mean</span>()
+scores = np.<span class="py-fn">array</span>([<span class="py-fn">vector</span>(d) @ weights + bias <span class="py-kw">for</span> _, d <span class="py-kw">in</span> crawl])
+
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(name, keep):
+    kept = <span class="py-fn">Counter</span>(kind <span class="py-kw">for</span> (kind, _), k <span class="py-kw">in</span> <span class="py-bi">zip</span>(crawl, keep) <span class="py-kw">if</span> k)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:21s}{sum(keep):5d} &quot;</span> + <span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{kept[k]:6d}&quot;</span> <span class="py-kw">for</span> k <span class="py-kw">in</span> (<span class="py-str">&quot;A&quot;</span>, <span class="py-str">&quot;B&quot;</span>, <span class="py-str">&quot;menu&quot;</span>, <span class="py-str">&quot;spam&quot;</span>, <span class="py-str">&quot;salad&quot;</span>))
+          + <span class="py-str">f&quot;{kept['B'] / (kept['A'] + kept['B']):9.1%}&quot;</span>)
+
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;filter                kept      A     B  menu  spam salad  B's share of the prose&quot;</span>)
+<span class="py-fn">report</span>(<span class="py-str">&quot;none&quot;</span>, [<span class="py-kw">True</span>] * <span class="py-bi">len</span>(crawl))
+<span class="py-fn">report</span>(<span class="py-str">&quot;rules&quot;</span>, [<span class="py-fn">passes_rules</span>(d) <span class="py-kw">for</span> _, d <span class="py-kw">in</span> crawl])
+<span class="py-kw">for</span> share <span class="py-kw">in</span> (<span class="py-num">0.5</span>, <span class="py-num">0.3</span>):
+    cut = np.<span class="py-fn">sort</span>(scores)[::-<span class="py-num">1</span>][<span class="py-bi">int</span>(share * <span class="py-bi">len</span>(crawl)) - <span class="py-num">1</span>]
+    <span class="py-fn">report</span>(<span class="py-str">f&quot;classifier, top {share:.0%}&quot;</span>, scores &gt;= cut)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>filter                kept      A     B  menu  spam salad  B's share of the prose
+none                  2000    800   400   300   200   300    33.3%
+rules                 1469    778   395     0     0   296    33.7%
+classifier, top 50%   1000    800   200     0     0     0    20.0%
+classifier, top 30%    600    583    17     0     0     0     2.8%</code></pre></div>
+</div>
+<p>The rules removed every menu and every spam page, along with 27 short prose pages they took for fragments. But they let 296 of the 300 pages of word salad through: by every statistic they measure, salad looks like prose. The classifier removed all three kinds of junk, because word pairs such as “cat the” never occur among its positives. It also removed much of dialect B. Keeping the top half, it kept every A page but only half of B’s, and B’s share of the prose fell from a third to a fifth. Keeping the top 30%, only 17 of B’s 400 pages survived, 2.8% of the prose. B’s pages are as grammatical as A’s and differ in three words, but the classifier never saw those words among its positives, so every page that uses them scores lower. The stricter the filter, the larger the shift.</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Elsewhere on this site</h2></div>
+<p><a href="../ai/module_08_EN.html#s2">AI Module 8</a> follows a real pipeline stage by stage, with the Gopher rules, their thresholds and what each wrongly removes, and model-based filters at scale. <a href="../ai/module_01_EN.html">AI Module 1</a> introduces logistic regression.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Precision and recall of a rule</span></div>
+<p>A crawl sample has 1,000 junk pages among 5,000. A rule removes 900 pages, of which 810 are junk. What are the rule’s precision and recall as a junk detector, and how many good pages does it lose?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>Precision is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>810</mn><mi mathvariant="normal">/</mi><mn>900</mn><mo>=</mo><mn>0.9</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">810/900=0.9\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">810/900</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.9</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the share of removed pages that were junk, and recall is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>810</mn><mi mathvariant="normal">/</mi><mn>1,000</mn><mo>=</mo><mn>0.81</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">810/1{,}000=0.81\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">810/1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.81</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the share of junk it removed. It loses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>900</mn><mo>−</mo><mn>810</mn><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">900-810=90</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">900</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">810</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">90</span></span></span></span> good pages, 2.25% of the 4,000.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A threshold for a keep rate</span></div>
+<p>A classifier’s logit scores on a crawl are normally distributed with mean −1 and standard deviation 2. Which logit threshold keeps the top 10% of pages, and what probability does it correspond to?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>The top 10% of a standard normal lies above <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1.2816</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">z=1.2816\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1.2816</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so the threshold is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>1.2816</mn><mo>≈</mo><mn>1.563</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">-1+2\times1.2816\approx1.563\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.2816</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1.563</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> a probability of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>1.563</mn></mrow></msup><mo stretchy="false">)</mo><mo>≈</mo><mn>0.827</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/(1+e^{-1.563})\approx0.827\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1.563</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.827</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Keeping 10% here means keeping only pages the classifier is more than 80% sure of.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A filter and a dialect</span></div>
+<p>Dialect A makes up 80% of a crawl and dialect B 20%, and the pages of both are equally good. A quality classifier was trained on reference text in dialect A, and its scores follow a standard normal distribution for A’s pages and a normal distribution with mean −0.5 and standard deviation 1 for B’s. Keeping the top 10% of the crawl, what share of each dialect survives, and what share of the kept text is in dialect B?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>The threshold <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> solves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mtext> </mtext><mi>Q</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.2</mn><mtext> </mtext><mi>Q</mi><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><mn>0.5</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">0.8\,Q(t)+0.2\,Q(t+0.5)=0.1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.5</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> is the upper tail of the standard normal; <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≈</mo><mn>1.206</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">t\approx1.206\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.206</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Then 11.4% of A’s pages and 4.4% of B’s survive, and B is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mo>×</mo><mn>0.044</mn><mi mathvariant="normal">/</mi><mn>0.1</mn><mo>≈</mo><mn>8.8</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">0.2\times0.044/0.1\approx8.8\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.044/0.1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">8.8%</span></span></span></span> of the kept text, down from 20%. A shift of half a standard deviation in the scores, from a classifier that has simply never seen dialect B as an example of quality, cuts the dialect’s share by more than half.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>In the toy crawl, which junk did the heuristic rules let through?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Menus</button></li><li><button type="button" class="quiz-opt" data-i="1">Repeated spam</button></li><li><button type="button" class="quiz-opt" data-i="2">Word salad: real words in random order</button></li></ol><div class="quiz-expl" hidden>Rules judge form, and word salad has the form of prose; only a model of the text can tell it apart.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why did the classifier remove so much of dialect B?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">B’s pages were shorter</button></li><li><button type="button" class="quiz-opt" data-i="1">Its positives were all in dialect A, so B’s words looked more like the negatives</button></li><li><button type="button" class="quiz-opt" data-i="2">B contained more symbols</button></li></ol><div class="quiz-expl" hidden>A classifier selects for whatever its positives look like.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>A filter keeps the top 10% of pages by a quality score. What else changes?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Nothing: only quality changes</button></li><li><button type="button" class="quiz-opt" data-i="1">Every property that correlates with the score, such as topic, style or dialect</button></li><li><button type="button" class="quiz-opt" data-i="2">Only the length of the pages</button></li></ol><div class="quiz-expl" hidden>Selection on a score is selection on everything the score correlates with.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Pretraining objectives</span></a>
+  <a class="mnav next" href="module_08_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Duplicates and contamination</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

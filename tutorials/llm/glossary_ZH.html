@@ -1,0 +1,639 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 基础模型与预训练</title>
+  <meta name="description" content="查阅课程中使用的术语。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="llm" data-lessons="16" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">基础模型与预训练</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测下一个词元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一次预训练，多次适配<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>词元<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>作为语言模型的 Transformer<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>训练一个微型语言模型<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>预训练目标<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>预训练数据从哪里来<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>重复与数据污染<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>数据混合、重复与文档记录<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>缩放定律<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>大规模下的优化<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>稳定性、精度与一次训练的成本<span class="dd-done" data-lesson="12"></span></a><a href="module_13_ZH.html"><span class="dd-n">13</span>评估基座模型<span class="dd-done" data-lesson="13"></span></a><a href="module_14_ZH.html"><span class="dd-n">14</span>适配基础模型<span class="dd-done" data-lesson="14"></span></a><a href="module_15_ZH.html"><span class="dd-n">15</span>超越文本，也超越 Transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_ZH.html"><span class="dd-n">16</span>基础模型的内部与发布<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">什么是基础模型</span></a><a href="#part2"><span class="num">2</span><span class="side-t">模型与训练目标</span></a><a href="#part3"><span class="num">3</span><span class="side-t">数据</span></a><a href="#part4"><span class="num">4</span><span class="side-t">规模</span></a><a href="#part5"><span class="num">5</span><span class="side-t">使用与理解基础模型</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="llm-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">基础模型与预训练 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">查阅课程中使用的术语。</p></div>
+  <div class="content"><span class="section-anchor" id="part1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>什么是基础模型</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语言模型（language model）</td>
+<td>给定前面的词元时，下一个词元的概率分布。</td>
+</tr>
+<tr>
+<td>词元（token）</td>
+<td>模型读取和预测的单位：一个单词、单词的一部分或一个字节。</td>
+</tr>
+<tr>
+<td>交叉熵（cross-entropy）</td>
+<td>留出文本各词元上 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">-\log p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span></span></span></span> 的平均值。</td>
+</tr>
+<tr>
+<td>困惑度（perplexity）</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi mathvariant="script">L</mi></msup><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">2^{\mathcal L}\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathcal mtight">L</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>同样令人意外的等可能选项的个数。</td>
+</tr>
+<tr>
+<td>每字节比特数（bits per byte）</td>
+<td>一段文本的总比特数除以它的字节数；可以在不同分词器之间比较。</td>
+</tr>
+<tr>
+<td>n 元模型（n-gram model）</td>
+<td>用计数、根据前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个词元做预测的模型。</td>
+</tr>
+<tr>
+<td>平滑（smoothing）</td>
+<td>把概率挪给训练中没见过的事件，使任何事件的概率都不为零。</td>
+</tr>
+<tr>
+<td>加 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 平滑（add-<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> smoothing）</td>
+<td>给每个计数加上 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">k\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时称为加一平滑或拉普拉斯平滑。</td>
+</tr>
+<tr>
+<td>每词元熵（entropy per token）</td>
+<td>源的每词元熵，对于相互独立的句子为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mtext>句子</mtext><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mtext>长度</mtext><mo stretchy="false">]</mo><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">H(\text{句子})/\mathbb E[\text{长度}]\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">句子</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathbb">E</span><span class="mopen">[</span><span class="mord text"><span class="mord cjk_fallback">长度</span></span><span class="mclose">]</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>任何模型期望损失的下限。</td>
+</tr>
+<tr>
+<td>KL 散度（KL divergence）</td>
+<td>数据服从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 而用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 预测时多出的损失。</td>
+</tr>
+<tr>
+<td>迁移（transfer）</td>
+<td>把在一个任务或数据集上学到的东西用于帮助另一个。</td>
+</tr>
+<tr>
+<td>表示（representation）</td>
+<td>把文本变成任务可用的数字的向量，或一整个网络。</td>
+</tr>
+<tr>
+<td>分布假说（distributional hypothesis）</td>
+<td>在相似上下文中使用的词，意思相近。</td>
+</tr>
+<tr>
+<td>词向量（word vector）</td>
+<td>从一个词出现的上下文中学到的短向量；也称为嵌入。</td>
+</tr>
+<tr>
+<td>上下文相关表示（contextual representation）</td>
+<td>词的每一次出现各自的向量，由它所在的句子算出。</td>
+</tr>
+<tr>
+<td>微调（fine-tuning）</td>
+<td>在某个任务上更新预训练模型的权重。</td>
+</tr>
+<tr>
+<td>线性探针（linear probe）</td>
+<td>在冻结模型的特征上训练的小型线性分类器。</td>
+</tr>
+<tr>
+<td>提示（prompting）</td>
+<td>把任务连同说明（也许还有示例）写进模型的输入，而不改变它的权重。</td>
+</tr>
+<tr>
+<td>上下文学习（in-context learning）</td>
+<td>根据输入中的说明和示例完成任务，不改变权重。</td>
+</tr>
+<tr>
+<td>基础模型（foundation model）</td>
+<td>在广泛数据上训练（通常采用大规模自监督）、能适配许多任务的模型。</td>
+</tr>
+<tr>
+<td>自监督（self-supervision）</td>
+<td>标签来自数据本身的训练，例如以下一个词元为标签。</td>
+</tr>
+<tr>
+<td>涌现（emergence）</td>
+<td>来自训练而非设计的能力，其中一些只在大规模时出现。</td>
+</tr>
+<tr>
+<td>同质化（homogenisation）</td>
+<td>许多应用建立在少数几个模型之上，因此共享这些模型的长处和缺陷。</td>
+</tr>
+<tr>
+<td>分词器（tokenizer）</td>
+<td>把文本切成固定词表中的词元的函数。</td>
+</tr>
+<tr>
+<td>字节对编码（byte-pair encoding，BPE）</td>
+<td>通过反复合并最常见的相邻符号对来训练的分词器。</td>
+</tr>
+<tr>
+<td>合并（merge）</td>
+<td>学到的一条规则，把两个相邻符号连成一个新词元。</td>
+</tr>
+<tr>
+<td>字节级 BPE</td>
+<td>基本符号为 256 个字节值的 BPE，因此任何文本都能编码。</td>
+</tr>
+<tr>
+<td>Unigram 分词器</td>
+<td>在词元概率下选出最可能切分的分词器，通过修剪一个大词表来训练。</td>
+</tr>
+<tr>
+<td>维特比算法（Viterbi algorithm）</td>
+<td>找出最可能切分的动态规划。</td>
+</tr>
+<tr>
+<td>嵌入权重共享（权重绑定，tied embeddings）</td>
+<td>同一个矩阵既用来嵌入输入词元，又用来给输出词元打分。</td>
+</tr>
+<tr>
+<td>每词词元数（fertility）</td>
+<td>分词器对某种语言的每个单词使用的词元数。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>模型与训练目标</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅解码器 Transformer（decoder-only transformer）</td>
+<td>由使用因果注意力的块堆叠而成，在每个位置预测下一个词元。</td>
+</tr>
+<tr>
+<td>嵌入（embedding）</td>
+<td>把每个词元变成向量的矩阵；也指这个向量本身。</td>
+</tr>
+<tr>
+<td>块（block）</td>
+<td>注意力后接一个 MLP，两者都把各自的输出加到残差流上。</td>
+</tr>
+<tr>
+<td>残差流（residual stream）</td>
+<td>每个位置上不断累加的向量，每个块都从中读取并向其累加。</td>
+</tr>
+<tr>
+<td>因果掩码（causal mask）</td>
+<td>给后面的位置打 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">∞</span></span></span></span> 分，使每个位置只关注自身和之前的位置。</td>
+</tr>
+<tr>
+<td>MLP</td>
+<td>每个块中的两层网络，对每个位置单独作用。</td>
+</tr>
+<tr>
+<td>logits</td>
+<td>模型给词表中每个词元打的分数；它们的 softmax 就是模型的分布。</td>
+</tr>
+<tr>
+<td>输出层（output layer）</td>
+<td>把每个位置的最终向量变成词表上 logits 的矩阵。</td>
+</tr>
+<tr>
+<td>浮点运算（FLOP）</td>
+<td>一次浮点运算，如一次加法或一次乘法；一次乘加算作两次。</td>
+</tr>
+<tr>
+<td>上下文（context）</td>
+<td>模型在预测之前读入的词元；其长度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 是模型一次最多能读入的词元数。</td>
+</tr>
+<tr>
+<td>目标（targets）</td>
+<td>模型必须预测的词元：把输入错开一位。</td>
+</tr>
+<tr>
+<td>AdamW</td>
+<td>把权重衰减直接施加在权重上、与移动平均分开处理的 Adam。</td>
+</tr>
+<tr>
+<td>温度（temperature）</td>
+<td>softmax 之前 logits 的除数：取值低使分布更尖锐，取值高使分布更平坦。</td>
+</tr>
+<tr>
+<td>贪心解码（greedy decoding）</td>
+<td>总是选择 logit 最大的词元。</td>
+</tr>
+<tr>
+<td>因果语言建模（causal language modelling）</td>
+<td>根据前面的词元预测每个词元。</td>
+</tr>
+<tr>
+<td>掩码语言建模（masked language modelling）</td>
+<td>根据两侧的上下文预测随机选出的词元。</td>
+</tr>
+<tr>
+<td>编码器（encoder）</td>
+<td>注意力双向的 Transformer，为每个词元给出一个向量。</td>
+</tr>
+<tr>
+<td>编码器-解码器（encoder–decoder）</td>
+<td>由编码器读取输入，解码器一边关注编码器一边写出输出。</td>
+</tr>
+<tr>
+<td>片段破坏（span corruption）</td>
+<td>丢掉若干词元片段，每个片段换成一个哨兵词元，并训练模型把这些片段写出来。</td>
+</tr>
+<tr>
+<td>哨兵词元（sentinel）</td>
+<td>标记片段被丢掉之处的特殊词元。</td>
+</tr>
+<tr>
+<td>前缀语言模型（prefix LM）</td>
+<td>在前缀上双向注意、在前缀之后只回看前文的模型，损失只计算前缀之后的部分。</td>
+</tr>
+<tr>
+<td>去噪器（denoiser）</td>
+<td>在 UL2 中，混合在一起的多种破坏任务中的一种。</td>
+</tr>
+<tr>
+<td>替换词元检测（replaced-token detection）</td>
+<td>像 ELECTRA 那样，把每个词元标为原始的，或被小型生成器替换过的。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>数据</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Common Crawl</td>
+<td>公开的网页抓取，以快照形式发布，每个快照有数十亿个网页。</td>
+</tr>
+<tr>
+<td>正文抽取（extraction）</td>
+<td>从网页的 HTML 中找出它的正文。</td>
+</tr>
+<tr>
+<td>语言识别（language identification）</td>
+<td>为文档给出各语言的得分，通常使用基于字符 n 元组的分类器。</td>
+</tr>
+<tr>
+<td>启发式过滤（heuristic filter）</td>
+<td>基于文档廉价统计量的规则，例如文档的长度或符号所占的比例。</td>
+</tr>
+<tr>
+<td>参考文本（reference text）</td>
+<td>分类器过滤器应当多保留的那类文本的样本，即分类器的正例。</td>
+</tr>
+<tr>
+<td>质量分类器（quality classifier）</td>
+<td>按文档与参考文本的相似程度，或按更大模型给出的质量评分，为文档打分的模型。</td>
+</tr>
+<tr>
+<td>精确率（precision）</td>
+<td>被删除的文档中本应删除的比例。</td>
+</tr>
+<tr>
+<td>召回率（recall）</td>
+<td>本应删除的文档中实际被删除的比例。</td>
+</tr>
+<tr>
+<td>精确重复（exact duplicate）</td>
+<td>规范化之后与另一篇文档完全相同的文档。</td>
+</tr>
+<tr>
+<td>近似重复（near duplicate）</td>
+<td>大部分文本与另一篇文档相同的文档。</td>
+</tr>
+<tr>
+<td>shingle</td>
+<td>文档中连续 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个词组成的片段。</td>
+</tr>
+<tr>
+<td>Jaccard 相似度</td>
+<td>两个集合交集的大小除以并集的大小。</td>
+</tr>
+<tr>
+<td>MinHash</td>
+<td>根据最小哈希值相等的频率来估计 Jaccard 相似度。</td>
+</tr>
+<tr>
+<td>签名（signature）</td>
+<td>一篇文档的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个最小哈希值。</td>
+</tr>
+<tr>
+<td>局部敏感哈希（locality-sensitive hashing，LSH）</td>
+<td>逐带把签名放进桶中，使被比较的主要是相似的文档。</td>
+</tr>
+<tr>
+<td>带（band）</td>
+<td>由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 个签名值组成的一组；两篇文档只要在至少一个带中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 个值全部相同，就成为候选。</td>
+</tr>
+<tr>
+<td>阈值（LSH）</td>
+<td>约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>b</mi><msup><mo stretchy="false">)</mo><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow></msup><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">(1/b)^{1/r}\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.138em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal">b</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1/</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>S 形曲线在这个相似度附近上升；远高于它的文档对几乎总会成为候选，远低于它的则很少成为候选。</td>
+</tr>
+<tr>
+<td>候选对（candidate pair）</td>
+<td>在某个带中共享一个桶、随后要被比较的两篇文档。</td>
+</tr>
+<tr>
+<td>数据污染（contamination）</td>
+<td>测试题出现在训练数据中。</td>
+</tr>
+<tr>
+<td>去污染（decontamination）</td>
+<td>删除与评估集共享长 n 元组的训练文本。</td>
+</tr>
+<tr>
+<td>金丝雀字符串（canary string）</td>
+<td>放在基准文件中的一个独一无二的随机字符串，使处理流程能把这些文件过滤掉，也使在这些文件上的训练能被发现。</td>
+</tr>
+<tr>
+<td>混合权重（mixture weights）</td>
+<td>每个来源所提供的训练词元的份额。</td>
+</tr>
+<tr>
+<td>上采样（upsampling）</td>
+<td>用一个来源训练的次数多于仅凭其规模应得的次数。</td>
+</tr>
+<tr>
+<td>温度采样（temperature sampling）</td>
+<td>对温度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\tau\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>以与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>i</mi><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>τ</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">q_i^{1/\tau}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.3217em;vertical-align:-0.2769em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0448em;"><span style="top:-2.4231em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.2198em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1/</span><span class="mord mathnormal mtight" style="margin-right:0.1132em;">τ</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2769em;"><span></span></span></span></span></span></span></span></span></span> 成正比的概率采样各个来源。</td>
+</tr>
+<tr>
+<td>轮（epoch）</td>
+<td>完整地过一遍一个来源。</td>
+</tr>
+<tr>
+<td>合成数据（synthetic data）</td>
+<td>由模型生成的训练文本。</td>
+</tr>
+<tr>
+<td>代理模型（proxy model）</td>
+<td>为做出某个决定（例如混合权重）而训练的小模型，这个决定随后用于大模型。</td>
+</tr>
+<tr>
+<td>模型崩溃（model collapse）</td>
+<td>每一代模型都用上一代的输出代替真实数据来训练时，分布尾部的丢失。</td>
+</tr>
+<tr>
+<td>词语沙拉（word salad）</td>
+<td>随机排列的真实单词：有文章的形式，却没有内容的文本。</td>
+</tr>
+<tr>
+<td>数据表（datasheet）</td>
+<td>记录一个数据集为什么创建、包含什么、如何收集和处理、可以怎样使用的文档。</td>
+</tr>
+<tr>
+<td>数据卡（data card）</td>
+<td>数据集的结构化摘要，思路与数据表相同。</td>
+</tr>
+<tr>
+<td>清单（manifest）</td>
+<td>列出语料每个组成部分及其来源、日期、许可、过滤器和词元数的列表。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>规模</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>幂律（power law）</td>
+<td>关系式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>c</mi><msup><mi>x</mi><mrow><mo>−</mo><mi>α</mi></mrow></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">y=cx^{-\alpha}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord mathnormal">c</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0037em;">α</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>在双对数坐标上是一条直线。</td>
+</tr>
+<tr>
+<td>缩放定律（scaling law）</td>
+<td>用模型规模、数据量和计算量表示损失的拟合公式。</td>
+</tr>
+<tr>
+<td>不可约损失（irreducible loss）</td>
+<td>缩放定律的下限 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">E\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>代表理想模型的损失，即文本的熵；拟合出的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> 只是对它的估计。</td>
+</tr>
+<tr>
+<td>等计算量曲线（isoFLOP profile）</td>
+<td>用相同计算量训练的不同规模模型的最终损失。</td>
+</tr>
+<tr>
+<td>计算最优（compute-optimal）</td>
+<td>在给定计算预算下给出最低损失的模型规模和词元数。</td>
+</tr>
+<tr>
+<td>每参数词元数（tokens per parameter）</td>
+<td>训练词元数除以参数量；在 Chinchilla 所研究的预算下约为 20。</td>
+</tr>
+<tr>
+<td>过度训练（over-training）</td>
+<td>用比计算最优更多的词元训练模型，使它用起来更便宜。</td>
+</tr>
+<tr>
+<td>涌现能力（emergent ability）</td>
+<td>在较小的模型中不存在、在较大的模型中存在、无法通过外推预测的能力。</td>
+</tr>
+<tr>
+<td>预热（warmup）</td>
+<td>在训练最初的若干步内，把学习率从接近零逐渐提高。</td>
+</tr>
+<tr>
+<td>余弦衰减（cosine decay）</td>
+<td>沿半个余弦周期把学习率从峰值降到下限。</td>
+</tr>
+<tr>
+<td>预热-稳定-衰减（warmup–stable–decay，WSD）</td>
+<td>在训练的大部分时间里保持峰值学习率、只在最后衰减的调度。</td>
+</tr>
+<tr>
+<td>梯度噪声尺度（gradient noise scale）</td>
+<td>使 batch 梯度的噪声与梯度本身一样大的 batch 大小。</td>
+</tr>
+<tr>
+<td>临界 batch 大小（critical batch size）</td>
+<td>训练所需的步数和词元数都是各自最小值两倍时的 batch 大小；远超过它时，更大的 batch 几乎不再减少步数。</td>
+</tr>
+<tr>
+<td>标准参数化（standard parametrisation）</td>
+<td>权重以方差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mtext>扇入</mtext></mrow><annotation encoding="application/x-tex">1/\text{扇入}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord text"><span class="mord cjk_fallback">扇入</span></span></span></span></span> 初始化，所有层共用一个学习率。</td>
+</tr>
+<tr>
+<td>最大更新参数化（maximal update parametrisation，μP）</td>
+<td>随宽度重新缩放各层，使最佳学习率保持不变。</td>
+</tr>
+<tr>
+<td>μTransfer</td>
+<td>在 μP 下于小模型上调好超参数，再原封不动地用于大模型。</td>
+</tr>
+<tr>
+<td>损失尖峰（loss spike）</td>
+<td>训练损失突然跳高，之后可能恢复，也可能发散。</td>
+</tr>
+<tr>
+<td>梯度裁剪（gradient clipping）</td>
+<td>在梯度的范数超过阈值时，把梯度按比例缩小。</td>
+</tr>
+<tr>
+<td>z-loss</td>
+<td>对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>Z</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(\log Z)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> 的惩罚，把 softmax 归一化常数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">Z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span></span> 的对数保持在零附近。</td>
+</tr>
+<tr>
+<td>QK-norm</td>
+<td>在点积之前对查询和键做归一化，从而约束注意力分数。</td>
+</tr>
+<tr>
+<td>bf16</td>
+<td>一种 16 位浮点数，有与 fp32 相同的 8 个指数位，以及 7 个尾数位。</td>
+</tr>
+<tr>
+<td>混合精度（mixed precision）</td>
+<td>用 16 位计算，同时以 32 位保存权重的主副本和优化器状态。</td>
+</tr>
+<tr>
+<td>激活检查点（activation checkpointing）</td>
+<td>只保留一部分激活值，其余的在反向传播中重新计算。</td>
+</tr>
+<tr>
+<td>ZeRO（零冗余优化器）</td>
+<td>把优化器状态、梯度和权重分片到做数据并行的各块 GPU 上。</td>
+</tr>
+<tr>
+<td>模型浮点运算利用率（model FLOPs utilisation，MFU）</td>
+<td>模型自身的计算所达到的 GPU 峰值浮点运算速率的比例。</td>
+</tr>
+<tr>
+<td>数据并行、张量并行、流水线并行和上下文并行（data, tensor, pipeline and context parallelism）</td>
+<td>分别把 batch、每次矩阵乘法、各层或一个长序列拆分到多块 GPU 上。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>使用与理解基础模型</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基准（benchmark）</td>
+<td>一组答案已知的题目，用来比较模型。</td>
+</tr>
+<tr>
+<td>少样本提示词（few-shot prompt）</td>
+<td>在题目之前先给出几个已解答示例的提示词；零样本提示词则一个示例也不给。</td>
+</tr>
+<tr>
+<td>长度归一化（length normalisation）</td>
+<td>把答案的对数似然除以它的词元数或字符数。</td>
+</tr>
+<tr>
+<td>标准误（standard error）</td>
+<td>一个估计值（例如准确率）在不同题目样本之间的标准差。</td>
+</tr>
+<tr>
+<td>配对比较（paired comparison）</td>
+<td>在同一批题目上比较两个模型，使得只有它们的分歧带有噪声。</td>
+</tr>
+<tr>
+<td>Wilson 区间</td>
+<td>比例的一种置信区间：由所有这样的值组成，其自身的正态区间包含观测到的比例。它在 0 和 1 附近仍然合理。</td>
+</tr>
+<tr>
+<td>全量微调（full fine-tuning）</td>
+<td>在某个任务上更新预训练模型的每一个权重。</td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>冻结预训练权重，把权重更新学成两个细长矩阵的乘积。</td>
+</tr>
+<tr>
+<td>QLoRA</td>
+<td>在冻结权重以 4 位存储的模型上做 LoRA。</td>
+</tr>
+<tr>
+<td>蒸馏（distillation）</td>
+<td>训练学生模型去匹配教师模型软化后的分布。</td>
+</tr>
+<tr>
+<td>软目标（soft targets）</td>
+<td>教师模型在某个温度下的概率，用作学生模型的目标。</td>
+</tr>
+<tr>
+<td>遗忘（forgetting）</td>
+<td>模型在新数据上训练时丧失原有的能力。</td>
+</tr>
+<tr>
+<td>回放（replay）</td>
+<td>在继续训练时混入一部分原始数据，以限制遗忘。</td>
+</tr>
+<tr>
+<td>视觉 Transformer（ViT）</td>
+<td>把图像当作图像块序列来读取的 Transformer。</td>
+</tr>
+<tr>
+<td>CLIP</td>
+<td>联合训练的图像编码器和文本编码器，用来把图像与其描述匹配起来。</td>
+</tr>
+<tr>
+<td>视觉-语言模型（vision–language model）</td>
+<td>通过连接器把图像编码器的输出当作词元读入的语言模型。</td>
+</tr>
+<tr>
+<td>混合专家（mixture of experts，MoE）</td>
+<td>由若干个 MLP（即专家）组成的层，路由器为每个词元从中选出几个。</td>
+</tr>
+<tr>
+<td>激活参数（active parameters）</td>
+<td>处理一个词元时用到的参数；在混合专家中少于参数总数。</td>
+</tr>
+<tr>
+<td>负载均衡损失（load-balancing loss）</td>
+<td>促使路由器把词元均匀分配给各个专家的辅助损失。</td>
+</tr>
+<tr>
+<td>状态空间模型（state-space model）</td>
+<td>建立在线性递推之上的序列模型；当它的矩阵不依赖于输入时，可以作为卷积来计算。</td>
+</tr>
+<tr>
+<td>logit lens</td>
+<td>把输出层用在某个中间块之后的残差流上。</td>
+</tr>
+<tr>
+<td>探针（probe）</td>
+<td>为从模型的激活中读出某个属性而训练的小型分类器。</td>
+</tr>
+<tr>
+<td>激活修补（activation patching）</td>
+<td>把一次运行中的某个激活复制到另一次运行中，以检验它是否携带某种信息。</td>
+</tr>
+<tr>
+<td>叠加（superposition）</td>
+<td>以彼此不正交的方向存储比维数更多的特征；在特征稀疏时行之有效。</td>
+</tr>
+<tr>
+<td>稀疏自编码器（sparse autoencoder）</td>
+<td>把激活改写成许多大多为零的数的模型，其中每个数都是一个候选特征。</td>
+</tr>
+<tr>
+<td>记忆（memorisation）</td>
+<td>模型逐字复现训练数据中某些段落的能力。</td>
+</tr>
+<tr>
+<td>模型卡（model card）</td>
+<td>随模型发布的文档，说明模型的用途、训练、评估、局限和伦理方面的考虑。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">基础模型与预训练</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

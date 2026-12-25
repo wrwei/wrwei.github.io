@@ -1558,6 +1558,9 @@ trained on deduplicated C4 emit memorised text about ten times less often and re
 better accuracy in fewer steps. Hernandez et al. (2022) found that repeating 0.1% of the data 100
 times degraded an 800M-parameter model to the performance of one half its size, although 90% of
 the training tokens stayed unique.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_08_EN.html#minhash">Foundation Models and Pre-training, Module 8</a> deduplicates a planted corpus with MinHash and banding, separating exact copies from near-duplicates, with a demonstration of the S-curve.</p>
+</div>
 <h3>Exact duplicates</h3>
 <p>Normalise each document (lower-case it, collapse whitespace), hash it (SHA-1, or any good 64-bit
 hash), and keep the first occurrence of each hash. The same pass at line and paragraph level,
@@ -2664,6 +2667,9 @@ removed.</p>
 <p>After filtering and deduplication the corpus is a set of components, each with a count of unique
 tokens. Three decisions turn it into training data: how much of each component to use, how to cut
 text into tokens, and how to pack the tokens into sequences.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_09_EN.html#mixtures">Foundation Models and Pre-training, Module 9</a> trains a small model on mixtures of two dialects and prices each share of the mixture.</p>
+</div>
 <h3>The mixture</h3>
 <p>A <strong>data mixture</strong> is a set of weights <span class="math-i">w_s</span>, one per source, summing to 1. In a run of <span class="math-i">D</span> tokens,
 source <span class="math-i">s</span> contributes <span class="math-i">w_s D</span> tokens; if it holds <span class="math-i">U_s</span> unique tokens, it is seen <span class="math-i">w_s D/U_s</span>
@@ -3190,6 +3196,9 @@ SwiGLU feed-forward network, no biases. What remains are sizes and a few switche
 by precedent, and two questions that only arise at scale: whether the feed-forward layers should
 become a mixture of experts, and how hyperparameters tuned on a small model carry over to a large
 one.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_11_EN.html#mup">Foundation Models and Pre-training, Module 11</a> sweeps learning rates at three widths in standard parametrisation and in μP: the best rate drifts in one and stays put in the other.</p>
+</div>
 <h3>Counting a block</h3>
 <p><a href="module_06_EN.html#s11">Module 06, Section 11</a> counts the parameters of a block. With <span class="math-i">n_h</span> query
 heads and <span class="math-i">n_{kv}</span> key-value heads of dimension <span class="math-i">d_h</span>, one layer holds</p>
@@ -4542,6 +4551,9 @@ can be branched from any stable-phase checkpoint, so one run gives models for se
 arithmetic uses, and a handful of small additions to the loss and the block that keep values in
 the range those formats represent well. Each addition prevents one failure, and knowing which
 failure is the point.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_12_EN.html#spikes">Foundation Models and Pre-training, Module 12</a> provokes loss spikes in a small model with too high a learning rate and removes them with gradient clipping.</p>
+</div>
 <h3>The formats</h3>
 <p>A floating-point number has a sign, an exponent that sets its range and a mantissa that sets its
 precision: neighbouring values near <span class="math-i">x</span> are about <span class="math-i">x \cdot 2^{-m}</span> apart for <span class="math-i">m</span> mantissa bits.</p>
@@ -6907,6 +6919,9 @@ evaluate higher-quality or more specialised sources. <strong>Mid-training</stron
 a stage between broad pretraining and behavioural post-training. <strong>Continued pretraining</strong>
 (CPT) starts from existing weights and continues the next-token objective, often on a
 new domain. Neither term alone defines a unique data recipe or optimiser schedule.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_14_EN.html#forgetting">Foundation Models and Pre-training, Module 14</a> explains forgetting and replay in continued pretraining, and distils a two-block model into one block.</p>
+</div>
 <h3>Extend context with data and a position recipe</h3>
 <p>A longer window changes more than a position limit. It presents new offsets and more
 competing keys, and increases full-attention compute per token. Position interpolation

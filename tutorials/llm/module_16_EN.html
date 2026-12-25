@@ -1,0 +1,543 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inside a foundation model, and releasing one · Foundation Models and Pre-training</title>
+  <meta name="description" content="Look inside a trained model, then decide what to measure and publish before releasing it.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="llm" data-lessons="16" data-lesson="16">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Foundation Models and Pre-training</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 16 of 16</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Predicting the next token<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Pretrain once, adapt many times<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tokens<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The transformer as a language model<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Training a tiny language model<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Pretraining objectives<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Where pretraining data comes from<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Duplicates and contamination<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Mixtures, repetition and documentation<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Scaling laws<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Optimisation at scale<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Stability, precision and the cost of a run<span class="dd-done" data-lesson="12"></span></a><a href="module_13_EN.html"><span class="dd-n">13</span>Evaluating a base model<span class="dd-done" data-lesson="13"></span></a><a href="module_14_EN.html"><span class="dd-n">14</span>Adapting a foundation model<span class="dd-done" data-lesson="14"></span></a><a href="module_15_EN.html"><span class="dd-n">15</span>Beyond text and beyond the transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_EN.html" class="active"><span class="dd-n">16</span>Inside a foundation model, and releasing one<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_16_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#lens"><span class="num">1</span><span class="side-t">Reading the residual stream</span></a><a href="#superposition"><span class="num">2</span><span class="side-t">Superposition</span></a><a href="#release"><span class="num">3</span><span class="side-t">Release</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">Elsewhere on this site</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="llm-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Foundation Models and Pre-training · Using and understanding foundation models</div>
+  <h1 class="module-title"><span class="title-n">Module 16</span>Inside a foundation model, and releasing one</h1>
+  <p class="module-lead">Look inside a trained model, then decide what to measure and publish before releasing it.</p><div class="hero-chips"><span class="chip chip-time">90 min</span><span class="chip chip-needs">You need Modules 5, 9 and 13</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Apply the logit lens and a linear probe to Module 5’s model</li><li>Explain superposition (Elhage and others, 2022), and why sparse autoencoders find more features than dimensions (Cunningham and others, 2023)</li><li>List what a model card records: data, evaluations, limits, memorisation and energy</li></ul></section>
+  <div class="content"><span class="section-anchor" id="lens"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Reading the residual stream</h2></div>
+<p>Every block of a decoder adds its output to the residual stream, and the output layer reads only the last version of it (Module 4). The <strong>logit lens</strong> (nostalgebraist, 2020) applies the final normalisation and the output layer to the stream after every block, to see what the model would predict if it stopped there. The stream in the middle of a model is not written for the output layer, so the lens can mislead, and the tuned lens (Belrose and others, 2023) learns an affine map for each block, applied before the output layer, instead.</p>
+<p>A <strong>probe</strong> asks whether some property can be read from the stream. Collect the stream at many positions, label each with the property, and train a linear classifier on part of them (Alain and Bengio, 2016). High accuracy on the rest shows that the property is there and linearly readable, not that the model uses it. And a probe powerful enough can learn the task itself, which Hewitt and Liang (2019) test with control tasks that only the probe could learn. To show that the model uses something, change it and watch the output. <strong>Activation patching</strong> runs the model on two inputs that differ in one detail and copies an activation from one run into the other: if the output switches, that activation carried the detail. Meng and others (2022) located factual recall in the middle layers’ MLPs with a variant that corrupts the subject with noise instead of using a second input, then edited single facts by changing those weights.</p>
+<div class="box box-example"><div class="box-label">Example 16.1<span class="box-title">Reading an intermediate stream</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>A model of width 2 has, after its first block, the stream <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> at some position. Its output layer gives “cat”, “cats” and “sees” the columns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(1,0)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0,1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(-1,1)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The logit lens computes the logits <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1,-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mclose">)</span></span></span></span> and the distribution <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.705</mn><mo separator="true">,</mo><mn>0.259</mn><mo separator="true">,</mo><mn>0.035</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>:</mtext></mo></mrow><annotation encoding="application/x-tex">(0.705,0.259,0.035)\mathclose{\text{:}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.705</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.259</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.035</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">:</span></span></span></span></span></span> halfway through, the model already leans to “cat”.</p>
+</div>
+<span class="section-anchor" id="superposition"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Superposition</h2></div>
+<p>One might hope that each neuron stands for one feature of the input. Often it does not: a neuron responds to several unrelated things. Elhage and others (2022) explained this with <strong>superposition</strong>: a model can store more features than it has dimensions, as directions that are not orthogonal, if the features are sparse, rarely present at once. Two features at an angle interfere: reading one picks up part of the other. But when at most one is usually present there is nothing to interfere with, and a bias and a ReLU can cut off the small readings that leak through. Their toy model squeezes features through a few dimensions and reconstructs them, and as the features grow sparser it stores more of them, in regular shapes: two orthogonal directions, antipodal pairs, a pentagon.</p>
+<p>If a model’s features are directions, possibly more of them than dimensions, then reading the neurons one by one cannot find them. A <strong>sparse autoencoder</strong> learns them instead: it maps an activation to many more numbers than its dimensions, most of them zero, and back again, and each of those numbers is a candidate feature. Cunningham and others (2023) found that features learned this way from a language model’s activations were easier to interpret than its neurons.</p>
+<div class="box box-example"><div class="box-label">Example 16.2<span class="box-title">Five features in two dimensions</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>Store five features as unit vectors 72° apart, read back each one as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mtext> </mtext><msub><mi>w</mi><mi>j</mi></msub><mo>⋅</mo><mi>h</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(0,\,w_j\cdot h+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo>−</mo><mi>cos</mi><mo>⁡</mo><mn>72</mn><mi mathvariant="normal">°</mi><mo>≈</mo><mo>−</mo><mn>0.309</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">b=-\cos72°\approx-0.309\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">72°</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.309</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> With only feature 1 present, at value 1, it reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.309</mn><mo>=</mo><mn>0.691</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1-0.309=0.691\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.691</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> its two neighbours read <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mn>72</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\cos72°-0.309=0\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">72°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and the other two <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mn>144</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>&lt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\cos144°-0.309&lt;0\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">144°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> cut to 0. With features 1 and 3 present at once, feature 2, between them, reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>cos</mi><mo>⁡</mo><mn>72</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>≈</mo><mn>0.309</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">2\cos72°-0.309\approx0.309\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">72°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.309</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and features 1 and 3 themselves read <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mn>144</mn><mi mathvariant="normal">°</mi><mo>−</mo><mn>0.309</mn><mo>&lt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1+\cos144°-0.309&lt;0\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">144°</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0.309</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> cut to 0: errors that only arise when two features coincide.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Looking inside, and a toy model of superposition</span></div>
+<p>Train Module 5’s two-block model. Decode the residual stream after the embedding and after each block with the output layer, and score the held-out text. Then take the stream at the last word of 3,000 near phrases and probe it for the number of the sentence’s subject, training on 2,000 phrases and testing on 1,000. Last, train the toy model of superposition, five features of falling importance passed through two dimensions, with the features present all the time, 10% of the time and 5% of the time.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import math
+import random
+
+import numpy as np
+
+NOUNS = [(&quot;cat&quot;, &quot;cats&quot;), (&quot;dog&quot;, &quot;dogs&quot;), (&quot;bird&quot;, &quot;birds&quot;), (&quot;fox&quot;, &quot;foxes&quot;),
+         (&quot;hen&quot;, &quot;hens&quot;), (&quot;bee&quot;, &quot;bees&quot;), (&quot;frog&quot;, &quot;frogs&quot;), (&quot;mouse&quot;, &quot;mice&quot;)]
+ADJECTIVES = [&quot;small&quot;, &quot;red&quot;, &quot;big&quot;, &quot;quiet&quot;]
+VERBS = [(&quot;sees&quot;, &quot;see&quot;), (&quot;chases&quot;, &quot;chase&quot;), (&quot;likes&quot;, &quot;like&quot;), (&quot;follows&quot;, &quot;follow&quot;)]
+DETERMINERS = ((&quot;the&quot;, &quot;a&quot;), (&quot;the&quot;, &quot;some&quot;))         # singular, plural
+P_ADJ, P_NEAR = 1 / 3, 1 / 4                          # another adjective; a &quot;near&quot; phrase
+
+
+def noun_phrase(rng, out):
+    plural = rng.random() &lt; 0.5
+    out.append(rng.choice(DETERMINERS[plural]))
+    while rng.random() &lt; P_ADJ:
+        out.append(rng.choice(ADJECTIVES))
+    out.append(rng.choice(NOUNS)[plural])
+    return plural
+
+
+def sentence(rng):
+    out = []
+    plural = noun_phrase(rng, out)                    # the subject
+    if rng.random() &lt; P_NEAR:
+        out.append(&quot;near&quot;)
+        noun_phrase(rng, out)
+    out.append(rng.choice(VERBS)[plural])             # agrees with the subject
+    noun_phrase(rng, out)                             # the object
+    return out + [&quot;.&quot;]
+
+
+rng = random.Random(0)
+train = [w for _ in range(20000) for w in sentence(rng)]
+test = [w for _ in range(2000) for w in sentence(rng)]
+words = sorted(set(train))
+index = {w: i for i, w in enumerate(words)}
+train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
+V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
+
+
+def init(layers, seed=0):
+    gen = np.random.default_rng(seed)
+    p = dict(E=gen.normal(0, 0.1, (V, d)), P=gen.normal(0, 0.1, (T, d)),
+             U=gen.normal(0, 1 / math.sqrt(d), (d, V)), c=np.zeros(V))
+    for l in range(layers):
+        for name, (rows, cols) in dict(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).items():
+            p[f&quot;{l}{name}&quot;] = gen.normal(0, 1 / math.sqrt(rows), (rows, cols))
+        p[f&quot;{l}b1&quot;], p[f&quot;{l}b2&quot;] = np.zeros(f), np.zeros(d)
+    return p
+
+
+def block(p, l, x):
+    &quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;
+    n = x.shape[1]
+    q, k, v = x @ p[f&quot;{l}Wq&quot;], x @ p[f&quot;{l}Wk&quot;], x @ p[f&quot;{l}Wv&quot;]
+    s = np.where(np.triu(np.ones((n, n), dtype=bool), 1), -np.inf, q @ k.transpose(0, 2, 1) / math.sqrt(d))
+    a = np.exp(s - s.max(-1, keepdims=True))
+    a /= a.sum(-1, keepdims=True)
+    o = a @ v
+    x1 = x + o @ p[f&quot;{l}Wo&quot;]
+    z = x1 @ p[f&quot;{l}W1&quot;] + p[f&quot;{l}b1&quot;]
+    r = np.maximum(z, 0)
+    return x1 + r @ p[f&quot;{l}W2&quot;] + p[f&quot;{l}b2&quot;], (x, q, k, v, a, o, x1, z, r)
+
+
+def block_backward(p, l, cache, dout, g):
+    &quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;
+    x, q, k, v, a, o, x1, z, r = cache
+    g[f&quot;{l}W2&quot;], g[f&quot;{l}b2&quot;] = np.einsum(&quot;btf,btd-&gt;fd&quot;, r, dout), dout.sum((0, 1))
+    dz = (dout @ p[f&quot;{l}W2&quot;].T) * (z &gt; 0)
+    g[f&quot;{l}W1&quot;], g[f&quot;{l}b1&quot;] = np.einsum(&quot;btd,btf-&gt;df&quot;, x1, dz), dz.sum((0, 1))
+    dx1 = dout + dz @ p[f&quot;{l}W1&quot;].T
+    g[f&quot;{l}Wo&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, o, dx1)
+    do = dx1 @ p[f&quot;{l}Wo&quot;].T
+    da, dv = do @ v.transpose(0, 2, 1), a.transpose(0, 2, 1) @ do
+    ds = a * (da - (da * a).sum(-1, keepdims=True)) / math.sqrt(d)   # back through the softmax
+    dq, dk = ds @ k, ds.transpose(0, 2, 1) @ q
+    for name, grad in ((&quot;Wq&quot;, dq), (&quot;Wk&quot;, dk), (&quot;Wv&quot;, dv)):
+        g[f&quot;{l}{name}&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, x, grad)
+    return dx1 + dq @ p[f&quot;{l}Wq&quot;].T + dk @ p[f&quot;{l}Wk&quot;].T + dv @ p[f&quot;{l}Wv&quot;].T
+
+
+def forward(p, X):
+    x = p[&quot;E&quot;][X] + p[&quot;P&quot;][:X.shape[1]]
+    caches = []
+    for l in range(sum(name.endswith(&quot;Wq&quot;) for name in p)):
+        x, cache = block(p, l, x)
+        caches.append(cache)
+    logits = x @ p[&quot;U&quot;] + p[&quot;c&quot;]
+    logp = logits - logits.max(-1, keepdims=True)
+    return logp - np.log(np.exp(logp).sum(-1, keepdims=True)), (X, x, caches)
+
+
+def loss_and_grads(p, X, Y):
+    logp, (X, x, caches) = forward(p, X)
+    loss = -np.take_along_axis(logp, Y[..., None], -1).mean()
+    dl = np.exp(logp)                                 # softmax minus one-hot, averaged
+    np.put_along_axis(dl, Y[..., None], np.take_along_axis(dl, Y[..., None], -1) - 1, -1)
+    dl /= Y.size
+    g = {&quot;U&quot;: np.einsum(&quot;btd,btv-&gt;dv&quot;, x, dl), &quot;c&quot;: dl.sum((0, 1))}
+    dx = dl @ p[&quot;U&quot;].T
+    for l in reversed(range(len(caches))):
+        dx = block_backward(p, l, caches[l], dx, g)
+    g[&quot;P&quot;], g[&quot;E&quot;] = dx.sum(0), np.zeros_like(p[&quot;E&quot;])
+    np.add.at(g[&quot;E&quot;], X, dx)
+    return loss, g
+
+
+def batch(ids, size, rs):
+    starts = rs.integers(0, len(ids) - T - 1, size)
+    return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
+
+
+def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
+    &quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;
+    p, rs = init(layers), np.random.default_rng(1)
+    m = {name: np.zeros_like(w) for name, w in p.items()}
+    v = {name: np.zeros_like(w) for name, w in p.items()}
+    for step in range(1, steps + 1):
+        _, g = loss_and_grads(p, *batch(train_ids, 32, rs))
+        for name in p:
+            m[name] = beta1 * m[name] + (1 - beta1) * g[name]
+            v[name] = beta2 * v[name] + (1 - beta2) * g[name] ** 2
+            direction = (m[name] / (1 - beta1 ** step)) / (np.sqrt(v[name] / (1 - beta2 ** step)) + 1e-8)
+            p[name] -= lr * (direction + (decay * p[name] if p[name].ndim == 2 else 0))
+    return p
+
+
+model = train_model(2)
+STAGES = [&quot;the embedding&quot;, &quot;block 1&quot;, &quot;block 2&quot;]
+
+
+def streams(p, X):
+    &quot;&quot;&quot;The residual stream after the embedding and after each block.&quot;&quot;&quot;
+    x = p[&quot;E&quot;][X] + p[&quot;P&quot;][:X.shape[1]]
+    out = [x]
+    for l in range(2):
+        x, _ = block(p, l, x)
+        out.append(x)
+    return out
+
+
+# The logit lens: decode each stage of the stream with the output layer, and score the held-out text
+n_held = (len(test_ids) - 1) // T
+HX, HY = test_ids[:n_held * T].reshape(n_held, T), test_ids[1:n_held * T + 1].reshape(n_held, T)
+for stage, x in zip(STAGES, streams(model, HX)):
+    logits = x @ model[&quot;U&quot;] + model[&quot;c&quot;]
+    logp = logits - logits.max(-1, keepdims=True)
+    logp -= np.log(np.exp(logp).sum(-1, keepdims=True))
+    print(f&quot;logit lens after {stage:13s}: {-np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2):.3f} bits per token&quot;)
+
+# A linear probe: at the last word of a near phrase, is the subject's number readable from the stream?
+prng = random.Random(11)
+features, labels = [[], [], []], []
+while len(labels) &lt; 3000:
+    s = sentence(prng)
+    at = next(i for i, w in enumerate(s) if any(w in pair for pair in VERBS))
+    ids = [index[w] for w in [&quot;.&quot;] + s[:at]]
+    if &quot;near&quot; in s and len(ids) &lt;= T:
+        for stage, x in enumerate(streams(model, np.array([ids]))):
+            features[stage].append(x[0, -1])
+        labels.append(int(s[at] in [plural for _, plural in VERBS]))
+labels = np.array(labels)
+
+
+def probe_accuracy(F, y, n_train=2000, steps=2000, lr=0.1, l2=1e-3):
+    &quot;&quot;&quot;Logistic regression on the first n_train examples; accuracy on the rest.&quot;&quot;&quot;
+    F = (F - F[:n_train].mean(0)) / (F[:n_train].std(0) + 1e-8)
+    w, b0 = np.zeros(F.shape[1]), 0.0
+    for _ in range(steps):
+        q = 1 / (1 + np.exp(-(F[:n_train] @ w + b0)))
+        w -= lr * (F[:n_train].T @ (q - y[:n_train]) / n_train + l2 * w)
+        b0 -= lr * (q - y[:n_train]).mean()
+    return ((F[n_train:] @ w + b0 &gt; 0) == y[n_train:]).mean()
+
+
+for stage, F in zip(STAGES, features):
+    print(f&quot;probe for the subject's number after {stage:13s}: {probe_accuracy(np.array(F), labels):.3f} on 1,000 held-out phrases&quot;)
+
+# The toy model of superposition (Elhage and others, 2022): five features through two dimensions
+importance = 0.8 ** np.arange(5)
+
+
+def superposition(p_active, steps=10000, batch_size=1024, lr=0.01, seed=0):
+    &quot;&quot;&quot;Train x' = ReLU(W^T W x + b), W of shape 2 x 5, on features active with probability p_active.&quot;&quot;&quot;
+    rs = np.random.default_rng(seed)
+    params = [rs.normal(0, 0.1, (2, 5)), np.zeros(5)]
+    m, v = [np.zeros_like(q) for q in params], [np.zeros_like(q) for q in params]
+    for step in range(1, steps + 1):
+        W, b = params
+        x = rs.uniform(0, 1, (batch_size, 5)) * (rs.uniform(size=(batch_size, 5)) &lt; p_active)
+        h = x @ W.T                                   # two hidden numbers per example
+        pre = h @ W + b
+        d_pre = 2 * importance * (np.maximum(pre, 0) - x) * (pre &gt; 0) / batch_size
+        grads = [h.T @ d_pre + W @ d_pre.T @ x, d_pre.sum(0)]   # W appears twice: in h and in the readout
+        for i, g in enumerate(grads):
+            m[i] = 0.9 * m[i] + 0.1 * g
+            v[i] = 0.999 * v[i] + 0.001 * g ** 2
+            params[i] -= lr * (m[i] / (1 - 0.9 ** step)) / (np.sqrt(v[i] / (1 - 0.999 ** step)) + 1e-8)
+    return params
+
+
+print(&quot;features active    lengths of the five columns of W   stored   angles between stored directions&quot;)
+for p_active in (1.0, 0.1, 0.05):
+    W, b = superposition(p_active)
+    lengths = np.linalg.norm(W, axis=0)
+    angles = np.sort(np.degrees(np.arctan2(W[1], W[0]))[lengths &gt; 0.5] % 360)
+    gaps = np.diff(np.append(angles, angles[0] + 360))
+    print(f&quot;{p_active:9.0%} of the time   &quot; + &quot; &quot;.join(f&quot;{n:.2f}&quot; for n in lengths)
+          + f&quot;   {(lengths &gt; 0.5).sum():6d}   &quot; + &quot; &quot;.join(f&quot;{g:.0f}&quot; for g in gaps))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> math
+<span class="py-kw">import</span> random
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+
+NOUNS = [(<span class="py-str">&quot;cat&quot;</span>, <span class="py-str">&quot;cats&quot;</span>), (<span class="py-str">&quot;dog&quot;</span>, <span class="py-str">&quot;dogs&quot;</span>), (<span class="py-str">&quot;bird&quot;</span>, <span class="py-str">&quot;birds&quot;</span>), (<span class="py-str">&quot;fox&quot;</span>, <span class="py-str">&quot;foxes&quot;</span>),
+         (<span class="py-str">&quot;hen&quot;</span>, <span class="py-str">&quot;hens&quot;</span>), (<span class="py-str">&quot;bee&quot;</span>, <span class="py-str">&quot;bees&quot;</span>), (<span class="py-str">&quot;frog&quot;</span>, <span class="py-str">&quot;frogs&quot;</span>), (<span class="py-str">&quot;mouse&quot;</span>, <span class="py-str">&quot;mice&quot;</span>)]
+ADJECTIVES = [<span class="py-str">&quot;small&quot;</span>, <span class="py-str">&quot;red&quot;</span>, <span class="py-str">&quot;big&quot;</span>, <span class="py-str">&quot;quiet&quot;</span>]
+VERBS = [(<span class="py-str">&quot;sees&quot;</span>, <span class="py-str">&quot;see&quot;</span>), (<span class="py-str">&quot;chases&quot;</span>, <span class="py-str">&quot;chase&quot;</span>), (<span class="py-str">&quot;likes&quot;</span>, <span class="py-str">&quot;like&quot;</span>), (<span class="py-str">&quot;follows&quot;</span>, <span class="py-str">&quot;follow&quot;</span>)]
+DETERMINERS = ((<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;a&quot;</span>), (<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;some&quot;</span>))         <span class="py-com"># singular, plural</span>
+P_ADJ, P_NEAR = <span class="py-num">1</span> / <span class="py-num">3</span>, <span class="py-num">1</span> / <span class="py-num">4</span>                          <span class="py-com"># another adjective; a &quot;near&quot; phrase</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">noun_phrase</span>(rng, out):
+    plural = rng.<span class="py-fn">random</span>() &lt; <span class="py-num">0.5</span>
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(DETERMINERS[plural]))
+    <span class="py-kw">while</span> rng.<span class="py-fn">random</span>() &lt; P_ADJ:
+        out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(ADJECTIVES))
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(NOUNS)[plural])
+    <span class="py-kw">return</span> plural
+
+
+<span class="py-kw">def</span> <span class="py-def">sentence</span>(rng):
+    out = []
+    plural = <span class="py-fn">noun_phrase</span>(rng, out)                    <span class="py-com"># the subject</span>
+    <span class="py-kw">if</span> rng.<span class="py-fn">random</span>() &lt; P_NEAR:
+        out.<span class="py-fn">append</span>(<span class="py-str">&quot;near&quot;</span>)
+        <span class="py-fn">noun_phrase</span>(rng, out)
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(VERBS)[plural])             <span class="py-com"># agrees with the subject</span>
+    <span class="py-fn">noun_phrase</span>(rng, out)                             <span class="py-com"># the object</span>
+    <span class="py-kw">return</span> out + [<span class="py-str">&quot;.&quot;</span>]
+
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">0</span>)
+train = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+test = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+words = <span class="py-bi">sorted</span>(<span class="py-bi">set</span>(train))
+index = {w: i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(words)}
+train_ids, test_ids = np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> train]), np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> test])
+V, T, d, f = <span class="py-bi">len</span>(words), <span class="py-num">16</span>, <span class="py-num">32</span>, <span class="py-num">64</span>                   <span class="py-com"># vocabulary, context, width, MLP width</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">init</span>(layers, seed=<span class="py-num">0</span>):
+    gen = np.random.<span class="py-fn">default_rng</span>(seed)
+    p = <span class="py-bi">dict</span>(E=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (V, d)), P=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (T, d)),
+             U=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(d), (d, V)), c=np.<span class="py-fn">zeros</span>(V))
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(layers):
+        <span class="py-kw">for</span> name, (rows, cols) <span class="py-kw">in</span> <span class="py-bi">dict</span>(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).<span class="py-fn">items</span>():
+            p[<span class="py-str">f&quot;{l}{name}&quot;</span>] = gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(rows), (rows, cols))
+        p[<span class="py-str">f&quot;{l}b1&quot;</span>], p[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">zeros</span>(f), np.<span class="py-fn">zeros</span>(d)
+    <span class="py-kw">return</span> p
+
+
+<span class="py-kw">def</span> <span class="py-def">block</span>(p, l, x):
+    <span class="py-str">&quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;</span>
+    n = x.shape[<span class="py-num">1</span>]
+    q, k, v = x @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>]
+    s = np.<span class="py-fn">where</span>(np.<span class="py-fn">triu</span>(np.<span class="py-fn">ones</span>((n, n), dtype=bool), <span class="py-num">1</span>), -np.inf, q @ k.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) / math.<span class="py-fn">sqrt</span>(d))
+    a = np.<span class="py-fn">exp</span>(s - s.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>))
+    a /= a.<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    o = a @ v
+    x1 = x + o @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>]
+    z = x1 @ p[<span class="py-str">f&quot;{l}W1&quot;</span>] + p[<span class="py-str">f&quot;{l}b1&quot;</span>]
+    r = np.<span class="py-fn">maximum</span>(z, <span class="py-num">0</span>)
+    <span class="py-kw">return</span> x1 + r @ p[<span class="py-str">f&quot;{l}W2&quot;</span>] + p[<span class="py-str">f&quot;{l}b2&quot;</span>], (x, q, k, v, a, o, x1, z, r)
+
+
+<span class="py-kw">def</span> <span class="py-def">block_backward</span>(p, l, cache, dout, g):
+    <span class="py-str">&quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;</span>
+    x, q, k, v, a, o, x1, z, r = cache
+    g[<span class="py-str">f&quot;{l}W2&quot;</span>], g[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btf,btd-&gt;fd&quot;</span>, r, dout), dout.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dz = (dout @ p[<span class="py-str">f&quot;{l}W2&quot;</span>].T) * (z &gt; <span class="py-num">0</span>)
+    g[<span class="py-str">f&quot;{l}W1&quot;</span>], g[<span class="py-str">f&quot;{l}b1&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btf-&gt;df&quot;</span>, x1, dz), dz.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dx1 = dout + dz @ p[<span class="py-str">f&quot;{l}W1&quot;</span>].T
+    g[<span class="py-str">f&quot;{l}Wo&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, o, dx1)
+    do = dx1 @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>].T
+    da, dv = do @ v.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>), a.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ do
+    ds = a * (da - (da * a).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)) / math.<span class="py-fn">sqrt</span>(d)   <span class="py-com"># back through the softmax</span>
+    dq, dk = ds @ k, ds.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ q
+    <span class="py-kw">for</span> name, grad <span class="py-kw">in</span> ((<span class="py-str">&quot;Wq&quot;</span>, dq), (<span class="py-str">&quot;Wk&quot;</span>, dk), (<span class="py-str">&quot;Wv&quot;</span>, dv)):
+        g[<span class="py-str">f&quot;{l}{name}&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, x, grad)
+    <span class="py-kw">return</span> dx1 + dq @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>].T + dk @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>].T + dv @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>].T
+
+
+<span class="py-kw">def</span> <span class="py-def">forward</span>(p, X):
+    x = p[<span class="py-str">&quot;E&quot;</span>][X] + p[<span class="py-str">&quot;P&quot;</span>][:X.shape[<span class="py-num">1</span>]]
+    caches = []
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">sum</span>(name.<span class="py-fn">endswith</span>(<span class="py-str">&quot;Wq&quot;</span>) <span class="py-kw">for</span> name <span class="py-kw">in</span> p)):
+        x, cache = <span class="py-fn">block</span>(p, l, x)
+        caches.<span class="py-fn">append</span>(cache)
+    logits = x @ p[<span class="py-str">&quot;U&quot;</span>] + p[<span class="py-str">&quot;c&quot;</span>]
+    logp = logits - logits.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    <span class="py-kw">return</span> logp - np.<span class="py-fn">log</span>(np.<span class="py-fn">exp</span>(logp).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)), (X, x, caches)
+
+
+<span class="py-kw">def</span> <span class="py-def">loss_and_grads</span>(p, X, Y):
+    logp, (X, x, caches) = <span class="py-fn">forward</span>(p, X)
+    loss = -np.<span class="py-fn">take_along_axis</span>(logp, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>).<span class="py-fn">mean</span>()
+    dl = np.<span class="py-fn">exp</span>(logp)                                 <span class="py-com"># softmax minus one-hot, averaged</span>
+    np.<span class="py-fn">put_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], np.<span class="py-fn">take_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>) - <span class="py-num">1</span>, -<span class="py-num">1</span>)
+    dl /= Y.size
+    g = {<span class="py-str">&quot;U&quot;</span>: np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btv-&gt;dv&quot;</span>, x, dl), <span class="py-str">&quot;c&quot;</span>: dl.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))}
+    dx = dl @ p[<span class="py-str">&quot;U&quot;</span>].T
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">reversed</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(caches))):
+        dx = <span class="py-fn">block_backward</span>(p, l, caches[l], dx, g)
+    g[<span class="py-str">&quot;P&quot;</span>], g[<span class="py-str">&quot;E&quot;</span>] = dx.<span class="py-bi">sum</span>(<span class="py-num">0</span>), np.<span class="py-fn">zeros_like</span>(p[<span class="py-str">&quot;E&quot;</span>])
+    np.add.<span class="py-fn">at</span>(g[<span class="py-str">&quot;E&quot;</span>], X, dx)
+    <span class="py-kw">return</span> loss, g
+
+
+<span class="py-kw">def</span> <span class="py-def">batch</span>(ids, size, rs):
+    starts = rs.<span class="py-fn">integers</span>(<span class="py-num">0</span>, <span class="py-bi">len</span>(ids) - T - <span class="py-num">1</span>, size)
+    <span class="py-kw">return</span> np.<span class="py-fn">stack</span>([ids[s:s + T] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts]), np.<span class="py-fn">stack</span>([ids[s + <span class="py-num">1</span>:s + T + <span class="py-num">1</span>] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts])
+
+
+<span class="py-kw">def</span> <span class="py-def">train_model</span>(layers, steps=<span class="py-num">1000</span>, lr=<span class="py-num">3e-3</span>, beta1=<span class="py-num">0.9</span>, beta2=<span class="py-num">0.95</span>, decay=<span class="py-num">0.1</span>):
+    <span class="py-str">&quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;</span>
+    p, rs = <span class="py-fn">init</span>(layers), np.random.<span class="py-fn">default_rng</span>(<span class="py-num">1</span>)
+    m = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    v = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, steps + <span class="py-num">1</span>):
+        _, g = <span class="py-fn">loss_and_grads</span>(p, *<span class="py-fn">batch</span>(train_ids, <span class="py-num">32</span>, rs))
+        <span class="py-kw">for</span> name <span class="py-kw">in</span> p:
+            m[name] = beta1 * m[name] + (<span class="py-num">1</span> - beta1) * g[name]
+            v[name] = beta2 * v[name] + (<span class="py-num">1</span> - beta2) * g[name] ** <span class="py-num">2</span>
+            direction = (m[name] / (<span class="py-num">1</span> - beta1 ** step)) / (np.<span class="py-fn">sqrt</span>(v[name] / (<span class="py-num">1</span> - beta2 ** step)) + <span class="py-num">1e-8</span>)
+            p[name] -= lr * (direction + (decay * p[name] <span class="py-kw">if</span> p[name].ndim == <span class="py-num">2</span> <span class="py-kw">else</span> <span class="py-num">0</span>))
+    <span class="py-kw">return</span> p
+
+
+model = <span class="py-fn">train_model</span>(<span class="py-num">2</span>)
+STAGES = [<span class="py-str">&quot;the embedding&quot;</span>, <span class="py-str">&quot;block 1&quot;</span>, <span class="py-str">&quot;block 2&quot;</span>]
+
+
+<span class="py-kw">def</span> <span class="py-def">streams</span>(p, X):
+    <span class="py-str">&quot;&quot;&quot;The residual stream after the embedding and after each block.&quot;&quot;&quot;</span>
+    x = p[<span class="py-str">&quot;E&quot;</span>][X] + p[<span class="py-str">&quot;P&quot;</span>][:X.shape[<span class="py-num">1</span>]]
+    out = [x]
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
+        x, _ = <span class="py-fn">block</span>(p, l, x)
+        out.<span class="py-fn">append</span>(x)
+    <span class="py-kw">return</span> out
+
+
+<span class="py-com"># The logit lens: decode each stage of the stream with the output layer, and score the held-out text</span>
+n_held = (<span class="py-bi">len</span>(test_ids) - <span class="py-num">1</span>) // T
+HX, HY = test_ids[:n_held * T].<span class="py-fn">reshape</span>(n_held, T), test_ids[<span class="py-num">1</span>:n_held * T + <span class="py-num">1</span>].<span class="py-fn">reshape</span>(n_held, T)
+<span class="py-kw">for</span> stage, x <span class="py-kw">in</span> <span class="py-bi">zip</span>(STAGES, <span class="py-fn">streams</span>(model, HX)):
+    logits = x @ model[<span class="py-str">&quot;U&quot;</span>] + model[<span class="py-str">&quot;c&quot;</span>]
+    logp = logits - logits.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    logp -= np.<span class="py-fn">log</span>(np.<span class="py-fn">exp</span>(logp).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>))
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;logit lens after {stage:13s}: {-np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2):.3f} bits per token&quot;</span>)
+
+<span class="py-com"># A linear probe: at the last word of a near phrase, is the subject's number readable from the stream?</span>
+prng = random.<span class="py-fn">Random</span>(<span class="py-num">11</span>)
+features, labels = [[], [], []], []
+<span class="py-kw">while</span> <span class="py-bi">len</span>(labels) &lt; <span class="py-num">3000</span>:
+    s = <span class="py-fn">sentence</span>(prng)
+    at = <span class="py-bi">next</span>(i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(s) <span class="py-kw">if</span> <span class="py-bi">any</span>(w <span class="py-kw">in</span> pair <span class="py-kw">for</span> pair <span class="py-kw">in</span> VERBS))
+    ids = [index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> [<span class="py-str">&quot;.&quot;</span>] + s[:at]]
+    <span class="py-kw">if</span> <span class="py-str">&quot;near&quot;</span> <span class="py-kw">in</span> s <span class="py-kw">and</span> <span class="py-bi">len</span>(ids) &lt;= T:
+        <span class="py-kw">for</span> stage, x <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(<span class="py-fn">streams</span>(model, np.<span class="py-fn">array</span>([ids]))):
+            features[stage].<span class="py-fn">append</span>(x[<span class="py-num">0</span>, -<span class="py-num">1</span>])
+        labels.<span class="py-fn">append</span>(<span class="py-bi">int</span>(s[at] <span class="py-kw">in</span> [plural <span class="py-kw">for</span> _, plural <span class="py-kw">in</span> VERBS]))
+labels = np.<span class="py-fn">array</span>(labels)
+
+
+<span class="py-kw">def</span> <span class="py-def">probe_accuracy</span>(F, y, n_train=<span class="py-num">2000</span>, steps=<span class="py-num">2000</span>, lr=<span class="py-num">0.1</span>, l2=<span class="py-num">1e-3</span>):
+    <span class="py-str">&quot;&quot;&quot;Logistic regression on the first n_train examples; accuracy on the rest.&quot;&quot;&quot;</span>
+    F = (F - F[:n_train].<span class="py-fn">mean</span>(<span class="py-num">0</span>)) / (F[:n_train].<span class="py-fn">std</span>(<span class="py-num">0</span>) + <span class="py-num">1e-8</span>)
+    w, b0 = np.<span class="py-fn">zeros</span>(F.shape[<span class="py-num">1</span>]), <span class="py-num">0.0</span>
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(steps):
+        q = <span class="py-num">1</span> / (<span class="py-num">1</span> + np.<span class="py-fn">exp</span>(-(F[:n_train] @ w + b0)))
+        w -= lr * (F[:n_train].T @ (q - y[:n_train]) / n_train + l2 * w)
+        b0 -= lr * (q - y[:n_train]).<span class="py-fn">mean</span>()
+    <span class="py-kw">return</span> ((F[n_train:] @ w + b0 &gt; <span class="py-num">0</span>) == y[n_train:]).<span class="py-fn">mean</span>()
+
+
+<span class="py-kw">for</span> stage, F <span class="py-kw">in</span> <span class="py-bi">zip</span>(STAGES, features):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;probe for the subject's number after {stage:13s}: {probe_accuracy(np.array(F), labels):.3f} on 1,000 held-out phrases&quot;</span>)
+
+<span class="py-com"># The toy model of superposition (Elhage and others, 2022): five features through two dimensions</span>
+importance = <span class="py-num">0.8</span> ** np.<span class="py-fn">arange</span>(<span class="py-num">5</span>)
+
+
+<span class="py-kw">def</span> <span class="py-def">superposition</span>(p_active, steps=<span class="py-num">10000</span>, batch_size=<span class="py-num">1024</span>, lr=<span class="py-num">0.01</span>, seed=<span class="py-num">0</span>):
+    <span class="py-str">&quot;&quot;&quot;Train x' = ReLU(W^T W x + b), W of shape 2 x 5, on features active with probability p_active.&quot;&quot;&quot;</span>
+    rs = np.random.<span class="py-fn">default_rng</span>(seed)
+    params = [rs.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (<span class="py-num">2</span>, <span class="py-num">5</span>)), np.<span class="py-fn">zeros</span>(<span class="py-num">5</span>)]
+    m, v = [np.<span class="py-fn">zeros_like</span>(q) <span class="py-kw">for</span> q <span class="py-kw">in</span> params], [np.<span class="py-fn">zeros_like</span>(q) <span class="py-kw">for</span> q <span class="py-kw">in</span> params]
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, steps + <span class="py-num">1</span>):
+        W, b = params
+        x = rs.<span class="py-fn">uniform</span>(<span class="py-num">0</span>, <span class="py-num">1</span>, (batch_size, <span class="py-num">5</span>)) * (rs.<span class="py-fn">uniform</span>(size=(batch_size, <span class="py-num">5</span>)) &lt; p_active)
+        h = x @ W.T                                   <span class="py-com"># two hidden numbers per example</span>
+        pre = h @ W + b
+        d_pre = <span class="py-num">2</span> * importance * (np.<span class="py-fn">maximum</span>(pre, <span class="py-num">0</span>) - x) * (pre &gt; <span class="py-num">0</span>) / batch_size
+        grads = [h.T @ d_pre + W @ d_pre.T @ x, d_pre.<span class="py-bi">sum</span>(<span class="py-num">0</span>)]   <span class="py-com"># W appears twice: in h and in the readout</span>
+        <span class="py-kw">for</span> i, g <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(grads):
+            m[i] = <span class="py-num">0.9</span> * m[i] + <span class="py-num">0.1</span> * g
+            v[i] = <span class="py-num">0.999</span> * v[i] + <span class="py-num">0.001</span> * g ** <span class="py-num">2</span>
+            params[i] -= lr * (m[i] / (<span class="py-num">1</span> - <span class="py-num">0.9</span> ** step)) / (np.<span class="py-fn">sqrt</span>(v[i] / (<span class="py-num">1</span> - <span class="py-num">0.999</span> ** step)) + <span class="py-num">1e-8</span>)
+    <span class="py-kw">return</span> params
+
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;features active    lengths of the five columns of W   stored   angles between stored directions&quot;</span>)
+<span class="py-kw">for</span> p_active <span class="py-kw">in</span> (<span class="py-num">1.0</span>, <span class="py-num">0.1</span>, <span class="py-num">0.05</span>):
+    W, b = <span class="py-fn">superposition</span>(p_active)
+    lengths = np.linalg.<span class="py-fn">norm</span>(W, axis=<span class="py-num">0</span>)
+    angles = np.<span class="py-fn">sort</span>(np.<span class="py-fn">degrees</span>(np.<span class="py-fn">arctan2</span>(W[<span class="py-num">1</span>], W[<span class="py-num">0</span>]))[lengths &gt; <span class="py-num">0.5</span>] % <span class="py-num">360</span>)
+    gaps = np.<span class="py-fn">diff</span>(np.<span class="py-fn">append</span>(angles, angles[<span class="py-num">0</span>] + <span class="py-num">360</span>))
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{p_active:9.0%} of the time   &quot;</span> + <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{n:.2f}&quot;</span> <span class="py-kw">for</span> n <span class="py-kw">in</span> lengths)
+          + <span class="py-str">f&quot;   {(lengths &gt; 0.5).sum():6d}   &quot;</span> + <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{g:.0f}&quot;</span> <span class="py-kw">for</span> g <span class="py-kw">in</span> gaps))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>logit lens after the embedding: 4.718 bits per token
+logit lens after block 1      : 3.712 bits per token
+logit lens after block 2      : 2.479 bits per token
+probe for the subject's number after the embedding: 0.508 on 1,000 held-out phrases
+probe for the subject's number after block 1      : 0.524 on 1,000 held-out phrases
+probe for the subject's number after block 2      : 1.000 on 1,000 held-out phrases
+features active    lengths of the five columns of W   stored   angles between stored directions
+     100% of the time   1.00 1.00 0.00 0.01 0.02        2   90 270
+      10% of the time   1.02 1.00 0.04 1.01 1.01        4   90 90 90 90
+       5% of the time   1.14 1.13 1.13 1.13 1.10        5   75 72 67 72 73</code></pre></div>
+</div>
+<p>The logit lens shows the prediction forming. Decoded straight after the embedding, the stream scores 4.72 bits per token, worse than Module 1’s unigram model, since the output layer was never trained to read it there. After the first block it scores 3.71, and after the second 2.479, the model’s own output. The probe shows where the subject’s number travels. At the last word of a near phrase, where the verb is predicted, the number cannot be read after the embedding, 0.508, nor after the first block, 0.524, but after the second it can, perfectly. Only attention moves information between positions, so the second block’s attention must bring it there, at least in a form a linear probe can read, consistent with Module 5’s account, in which the first block marks the subject and the second fetches it. The 0.508 also serves as a baseline, since that word’s own embedding says nothing about the subject.</p>
+<p>The toy model changes shape with sparsity. With every feature present, it stores the two most important at right angles and drops the other three, outputting their average instead. Present 10% of the time, four features fit, in two antipodal pairs, though not the four most important: this run left out the third, an arrangement with a higher loss than leaving out the fifth, which training does not always escape. Present 5% of the time, all five fit, in a pentagon about 72° apart. With other random seeds the 10% setting stores three, four or five features, and the sparsest sometimes stops at four.</p>
+<span class="section-anchor" id="release"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Release</h2></div>
+<p>Before a model is released, its makers measure what it might do wrong and publish what they found. Three things deserve particular care.</p>
+<p><strong>Memorisation.</strong> A language model can reproduce parts of its training data word for word. Carlini and others (2021) extracted hundreds of verbatim sequences from GPT-2, among them names, telephone numbers and email addresses. Carlini and others (2023) found memorisation growing log-linearly with model size, with the number of times a passage is duplicated, and with the length of the prompt. Deduplication (Module 8) reduces it; tests prompt the model with the start of known training passages and count the verbatim continuations.</p>
+<p><strong>Bias.</strong> A model trained on the web inherits the web’s associations. Benchmarks such as BBQ (Parrish and others, 2022) measure how often a model’s answers rely on social stereotypes.</p>
+<p><strong>Documentation.</strong> A <strong>model card</strong> (Mitchell and others, 2019) is a short document that comes with a model. It states what the model is for and not for, how it was trained and on what data, how it was evaluated and on which groups, its known limits, and other ethical considerations. For a foundation model it gathers the rest of this series: the datasheet and licences of its data (Module 9), evaluations with their setups and intervals (Module 13), memorisation and safety tests, and the compute, energy and emissions of training (Module 12), which Meta’s model cards report. The European Union’s AI Act adds legal duties for providers of general-purpose models (Module 9).</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Elsewhere on this site</h2></div>
+<p><a href="../ai/module_07_EN.html#s10">AI Module 7</a> covers hallucination and calibration, and <a href="../ai/module_07_EN.html#s11">its Section 11</a> sycophancy and prompt injection. <a href="../ai/module_09_EN.html#s10">AI Module 9</a> covers safety training before release.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-16-1"><div class="ex-label"><span class="ex-num">Exercise 16.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A probe’s accuracy</span></div>
+<p>A probe labels 200 held-out phrases as singular or plural. Of 100 truly plural ones it calls 88 plural; of 100 truly singular ones it calls 92 singular. What are its accuracy, and its precision and recall for “plural”? Give a 95% interval for the accuracy.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>It is right on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88</mn><mo>+</mo><mn>92</mn><mo>=</mo><mn>180</mn></mrow><annotation encoding="application/x-tex">88+92=180</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">92</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">180</span></span></span></span> of 200, 90%. It calls <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">88+8=96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">96</span></span></span></span> phrases plural, of which 88 are, a precision of 0.917, and finds 88 of the 100 plurals, a recall of 0.88. The standard error is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.9</mn><mo>×</mo><mn>0.1</mn><mi mathvariant="normal">/</mi><mn>200</mn></mrow></msqrt><mo>≈</mo><mn>0.0212</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{0.9\times0.1/200}\approx0.0212\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.1/200</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.0212</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so the interval is about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>4.2</mn></mrow><annotation encoding="application/x-tex">\pm4.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">4.2</span></span></span></span> points, 85.8% to 94.2% (Module 13).</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-16-2"><div class="ex-label"><span class="ex-num">Exercise 16.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Interference at an angle</span></div>
+<p>Two features are stored as unit vectors <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">w_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">w_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> at an angle <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\theta\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and each is read back as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mtext> </mtext><msub><mi>w</mi><mi>j</mi></msub><mo>⋅</mo><mi>h</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\max(0,\,w_j\cdot h+b)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Only feature 1 is present, at value 1, so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">h=w_1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> What does feature 2 read before the bias? What bias silences it, and what does feature 1 then read? Answer for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>60</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\theta=60°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">60°</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>90</mn><mi mathvariant="normal">°</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\theta=90°\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">90°</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>Feature 2 reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mo>⋅</mo><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo lspace="0em" rspace="0em"><mtext>:</mtext></mo></mrow><annotation encoding="application/x-tex">w_2\cdot w_1=\cos\theta\mathclose{\text{:}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose"><span class="mord text"><span class="mord">:</span></span></span></span></span></span> 0.5 at 60°, and 0 at 90°. A bias of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">-\cos\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span> silences it, leaving feature 1 at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo lspace="0em" rspace="0em"><mtext>:</mtext></mo></mrow><annotation encoding="application/x-tex">1-\cos\theta\mathclose{\text{:}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose"><span class="mord text"><span class="mord">:</span></span></span></span></span></span> 0.5 at 60°, half its value, and 1 at 90°, where no bias is needed. Closer directions interfere more, and silencing them costs more of the signal.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-16-3"><div class="ex-label"><span class="ex-num">Exercise 16.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Why sparsity makes room</span></div>
+<p>Five features, each present independently with probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> are stored in two dimensions. Interference arises only when two or more are present at once. Find the chance of that for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p=1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> 0.1 and 0.05. Then explain why far more than <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> features can share <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> dimensions with little interference, given that two random unit vectors in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> dimensions have a cosine of mean 0 and standard deviation <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mi>d</mi></msqrt><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/\sqrt d\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1822em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">d</span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>The chance of at most one is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>5</mn></msup><mo>+</mo><mn>5</mn><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>4</mn></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(1-p)^5+5p(1-p)^4\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so two or more are present with probability 1 at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p=1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><msup><mn>0.9</mn><mn>5</mn></msup><mo>+</mo><mn>5</mn><mo>×</mo><mn>0.1</mn><mo>×</mo><msup><mn>0.9</mn><mn>4</mn></msup><mo stretchy="false">)</mo><mo>≈</mo><mn>0.081</mn></mrow><annotation encoding="application/x-tex">1-(0.9^5+5\times0.1\times0.9^4)\approx0.081</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.081</span></span></span></span> at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p=0.1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and about 0.023 at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.05</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">p=0.05\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The sparser the features, the rarer the moments when interference costs anything, so the model can afford to store more of them. In many dimensions there is also room: random directions are nearly orthogonal, with cosines of about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mi>d</mi></msqrt><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1/\sqrt d\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1822em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">d</span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> 0.016 for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>4,096</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">d=4{,}096\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and the number of directions whose cosines all stay below a small bound grows exponentially with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A model of width 4,096 can hold far more than 4,096 such features, each leaking only a little into the others.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does the logit lens do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Applies the output layer to the residual stream after an intermediate block</button></li><li><button type="button" class="quiz-opt" data-i="1">Trains a new model on each layer’s activations</button></li><li><button type="button" class="quiz-opt" data-i="2">Removes a block and measures the change in loss</button></li></ol><div class="quiz-expl" hidden>It shows what the model would predict if it stopped at that block, a rough but cheap view.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>A probe reads a property with 100% accuracy from some layer. What does that show?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">That the model uses the property at that layer</button></li><li><button type="button" class="quiz-opt" data-i="1">That the property is linearly readable there, though not that the model uses it</button></li><li><button type="button" class="quiz-opt" data-i="2">That the layer computes nothing else</button></li></ol><div class="quiz-expl" hidden>Using it is a causal claim, tested by changing the activation, as activation patching does.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why can a model store more features than it has dimensions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Because ReLU doubles the number of dimensions</button></li><li><button type="button" class="quiz-opt" data-i="1">Because sparse features are rarely present together, so their interference rarely matters</button></li><li><button type="button" class="quiz-opt" data-i="2">Because every feature is stored in one neuron</button></li></ol><div class="quiz-expl" hidden>In the toy model, five features fit in two dimensions once each was present only 5% of the time.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="16"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_15_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Beyond text and beyond the transformer</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

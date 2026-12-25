@@ -1,0 +1,578 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evaluating a base model · Foundation Models and Pre-training</title>
+  <meta name="description" content="Measure what a base model can do, and how sure you can be of the number.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="llm" data-lessons="16" data-lesson="13">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Foundation Models and Pre-training</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 13 of 16</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Predicting the next token<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Pretrain once, adapt many times<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tokens<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The transformer as a language model<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Training a tiny language model<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Pretraining objectives<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Where pretraining data comes from<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Duplicates and contamination<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Mixtures, repetition and documentation<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Scaling laws<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Optimisation at scale<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Stability, precision and the cost of a run<span class="dd-done" data-lesson="12"></span></a><a href="module_13_EN.html" class="active"><span class="dd-n">13</span>Evaluating a base model<span class="dd-done" data-lesson="13"></span></a><a href="module_14_EN.html"><span class="dd-n">14</span>Adapting a foundation model<span class="dd-done" data-lesson="14"></span></a><a href="module_15_EN.html"><span class="dd-n">15</span>Beyond text and beyond the transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_EN.html"><span class="dd-n">16</span>Inside a foundation model, and releasing one<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_13_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#prompts"><span class="num">1</span><span class="side-t">Held-out loss and few-shot prompts</span></a><a href="#scoring"><span class="num">2</span><span class="side-t">Scoring answers</span></a><a href="#sure"><span class="num">3</span><span class="side-t">How sure</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">Elsewhere on this site</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="llm-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Foundation Models and Pre-training · Using and understanding foundation models</div>
+  <h1 class="module-title"><span class="title-n">Module 13</span>Evaluating a base model</h1>
+  <p class="module-lead">Measure what a base model can do, and how sure you can be of the number.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need Modules 1 and 5; standard errors and paired comparisons (Maths for AI and LLMs, Module 18)</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Score multiple-choice questions by log-likelihood, with and without length normalisation</li><li>Put a confidence interval on a benchmark score: 70% on 1,000 questions is ±2.8 points at 95%</li><li>Compare two models on the same questions, and recognise the other ways a score misleads</li></ul></section>
+  <div class="content"><span class="section-anchor" id="prompts"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Held-out loss and few-shot prompts</h2></div>
+<p>The first measure of a base model is its loss on held-out text, in bits per byte when tokenizers differ (Module 1). It falls smoothly with scale (Module 10), and most abilities improve with it, but it does not say which tasks a model can do. For that, models are given <strong>benchmarks</strong>: sets of questions with known answers. MMLU (Hendrycks and others, 2021), for instance, has four-option questions on 57 subjects, from elementary mathematics to law.</p>
+<p>A base model has not been trained to follow instructions, so it is tested by continuation. A <strong>few-shot</strong> prompt shows some solved examples, then the question, and lets the model continue; a zero-shot prompt shows only the question. A question with a short answer can be scored by generating text and checking it, as GSM8K, a set of grade-school word problems, does with the final number of each answer. A multiple-choice question is usually scored without generating anything, by asking which answer the model finds most probable.</p>
+<p>Small choices move the scores: the prompt’s format, the number and choice of examples, and how the answers are scored. The developers of the evaluation harness that many papers use (Biderman and others, 2024) and of the OLMES standard (Gu and others, 2024) found that such choices change results by several points, enough to reorder models. A score means little without the exact setup beside it.</p>
+<span class="section-anchor" id="scoring"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Scoring answers</h2></div>
+<p>To score a multiple-choice question, append each answer to the prompt and add up the log-probabilities of its tokens, as in Module 1: the answer’s log-likelihood. The model’s choice is the answer with the largest. That favours short answers, since every token costs some log-probability, and a long right answer can lose to a short wrong one. <strong>Length normalisation</strong> divides each answer’s log-likelihood by its number of tokens, or by its number of characters, which does not depend on the tokenizer. Another fix divides each answer’s probability by its probability after a neutral prompt, such as “Answer:”, in place of the question, so that answers that are likely anyway gain nothing (Holtzman and others, 2021). Scoring the answers’ own text, by any of these rules, suits small models. Larger ones can also be shown the options labelled A to D and asked for the letter, and OLMES chooses between the two formats by which works for the model.</p>
+<div class="box box-example"><div class="box-label">Example 13.1<span class="box-title">Three ways to score</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>A question has two answers. “cat” is one token with log-probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">2.0</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> “the small cat” is three tokens with log-probabilities adding up to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4.5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">-4.5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4.5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> By total log-probability the model picks “cat”, since <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mo>&gt;</mo><mo>−</mo><mn>4.5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0&gt;-4.5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4.5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Per token it picks “the small cat”, at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">-1.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.5</span></span></span></span> against <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.0</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Per character, counting the spaces, it also picks “the small cat”: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4.5</mn><mi mathvariant="normal">/</mi><mn>13</mn><mo>≈</mo><mo>−</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">-4.5/13\approx-0.35</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">4.5/13</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.35</span></span></span></span> against <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>≈</mo><mo>−</mo><mn>0.67</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0/3\approx-0.67\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">2.0/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.67</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div>
+<span class="section-anchor" id="sure"></span>
+<div class="section-header"><span class="section-num">3</span><h2>How sure</h2></div>
+<p>A benchmark score is an average over a sample of questions, and another sample would give another score. If a model answers each question right with probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> its accuracy on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> questions has <strong>standard error</strong></p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mi>n</mi></mfrac></msqrt><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\mathrm{SE}=\sqrt{\frac{p(1-p)}{n}},
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">SE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.7356em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7044em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6644em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="2.48em" viewBox="0 0 400000 2592" preserveAspectRatio="xMinYMin slice"><path d="M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span><span class="mpunct">,</span></span></span></span></span></div>
+<p>and an approximate 95% interval is the score plus or minus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mtext> </mtext><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1.96\,\mathrm{SE}\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">SE</span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Near 0% or 100% this simple interval fails, and at 100% it shrinks to nothing. The <strong>Wilson interval</strong>, which the compute block uses, does not: it keeps every accuracy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> whose own interval, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>±</mo><mn>1.96</mn><msqrt><mrow><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msqrt><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p\pm1.96\sqrt{p(1-p)/n}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">±</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord">1.96</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">n</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> contains the observed score. With no errors in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> questions it runs from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mn>1.96</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(1+1.96^2/n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1.9</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> to 1.</p>
+<div class="box box-example"><div class="box-label">Example 13.2<span class="box-title">An interval for a score</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>A model scores 70% on 1,000 questions. Its standard error is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mo>≈</mo><mn>0.0145</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{0.7\times0.3/1000}\approx0.0145\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.3/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.0145</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so the 95% interval is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.96</mn><mo>×</mo><mn>0.0145</mn><mo>≈</mo><mo>±</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">\pm1.96\times0.0145\approx\pm2.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0145</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">2.8</span></span></span></span> points: 67.2% to 72.8%. On 100 questions the same score is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>9.0</mn></mrow><annotation encoding="application/x-tex">\pm9.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">9.0</span></span></span></span> points. A perfect 600 out of 600 has a simple interval of no width at all, but a Wilson interval from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mn>1.96</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>600</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>99.4</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1/(1+1.96^2/600)\approx99.4\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1.9</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/600</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">99.4%</span></span></span></span> to 100%.</p>
+</div>
+<p>Two models compared on separate question sets each bring their own sampling error. Compared on the same questions, much of it cancels, because the questions both get right or both get wrong say nothing about which is better. The difference in accuracy is then the number of questions only the first model gets right, minus the number only the second does, divided by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Its standard error depends only on those disagreements: with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> of them, it is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>−</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msqrt><mtext> </mtext><mi mathvariant="normal">/</mi><mtext> </mtext><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{a+b-(a-b)^2/n}\,/\,n\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">n</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> With only a few disagreements, use McNemar’s exact test instead (<a href="../ai-maths/module_18_EN.html#paired">Maths for AI and LLMs, Module 18</a>).</p>
+<div class="box box-example"><div class="box-label">Example 13.3<span class="box-title">Paired evidence</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>Two models answer 1,000 questions: the first gets 720 right, the second 700. They disagree on 100: the first alone is right on 60, the second alone on 40. Treated as separate samples, the difference of 2 points has standard error <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mo stretchy="false">(</mo><mn>0.72</mn><mo>×</mo><mn>0.28</mn><mo>+</mo><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mo>≈</mo><mn>0.0203</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{(0.72\times0.28+0.7\times0.3)/1000}\approx0.0203\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mopen">(</span><span class="mord">0.72</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.28</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.3</span><span class="mclose">)</span><span class="mord">/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.0203</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and its 95% interval, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>4.0</mn></mrow><annotation encoding="application/x-tex">\pm4.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">4.0</span></span></span></span> points, includes zero. Paired, it has standard error <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>100</mn><mo>−</mo><msup><mn>20</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mi mathvariant="normal">/</mi><mn>1000</mn><mo>≈</mo><mn>0.0100</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{100-20^2/1000}/1000\approx0.0100\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mord">/1000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.0100</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and the interval, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>2.0</mn></mrow><annotation encoding="application/x-tex">\pm2.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">2.0</span></span></span></span> points, runs from 0.04 to 3.96: just above zero. Pairing halved the uncertainty.</p>
+</div>
+<p>A score can mislead in other ways too. Test items may be in the training data (Module 8). Benchmarks contain mistakes: Gema and others (2024) estimated that 6.5% of MMLU’s questions have errors, among them 57% of the virology questions they checked. Chance is not zero, but 25% with four options. Reporting the best of many prompts or runs inflates the score, as testing many hypotheses does. And when questions come in groups, such as several about one passage, they are not independent, and Miller (2024) shows how to widen the standard error for that.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Scoring a test two ways</span></div>
+<p>Train Module 5’s one-block and two-block models. Write a test of 600 questions from the synthetic language: given the words before the verb, which of four endings is right? The right ending is the sentence’s own verb and object; the other three take a verb of the wrong number and a new object, of whatever length the grammar gives it. Score every ending by its total log-probability and per token, and give each accuracy a 95% interval. Then compare the scorings, and the two models, on the same questions.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import math
+import random
+
+import numpy as np
+
+NOUNS = [(&quot;cat&quot;, &quot;cats&quot;), (&quot;dog&quot;, &quot;dogs&quot;), (&quot;bird&quot;, &quot;birds&quot;), (&quot;fox&quot;, &quot;foxes&quot;),
+         (&quot;hen&quot;, &quot;hens&quot;), (&quot;bee&quot;, &quot;bees&quot;), (&quot;frog&quot;, &quot;frogs&quot;), (&quot;mouse&quot;, &quot;mice&quot;)]
+ADJECTIVES = [&quot;small&quot;, &quot;red&quot;, &quot;big&quot;, &quot;quiet&quot;]
+VERBS = [(&quot;sees&quot;, &quot;see&quot;), (&quot;chases&quot;, &quot;chase&quot;), (&quot;likes&quot;, &quot;like&quot;), (&quot;follows&quot;, &quot;follow&quot;)]
+DETERMINERS = ((&quot;the&quot;, &quot;a&quot;), (&quot;the&quot;, &quot;some&quot;))         # singular, plural
+P_ADJ, P_NEAR = 1 / 3, 1 / 4                          # another adjective; a &quot;near&quot; phrase
+
+
+def noun_phrase(rng, out):
+    plural = rng.random() &lt; 0.5
+    out.append(rng.choice(DETERMINERS[plural]))
+    while rng.random() &lt; P_ADJ:
+        out.append(rng.choice(ADJECTIVES))
+    out.append(rng.choice(NOUNS)[plural])
+    return plural
+
+
+def sentence(rng):
+    out = []
+    plural = noun_phrase(rng, out)                    # the subject
+    if rng.random() &lt; P_NEAR:
+        out.append(&quot;near&quot;)
+        noun_phrase(rng, out)
+    out.append(rng.choice(VERBS)[plural])             # agrees with the subject
+    noun_phrase(rng, out)                             # the object
+    return out + [&quot;.&quot;]
+
+
+rng = random.Random(0)
+train = [w for _ in range(20000) for w in sentence(rng)]
+test = [w for _ in range(2000) for w in sentence(rng)]
+words = sorted(set(train))
+index = {w: i for i, w in enumerate(words)}
+train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
+V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
+
+
+def init(layers, seed=0):
+    gen = np.random.default_rng(seed)
+    p = dict(E=gen.normal(0, 0.1, (V, d)), P=gen.normal(0, 0.1, (T, d)),
+             U=gen.normal(0, 1 / math.sqrt(d), (d, V)), c=np.zeros(V))
+    for l in range(layers):
+        for name, (rows, cols) in dict(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).items():
+            p[f&quot;{l}{name}&quot;] = gen.normal(0, 1 / math.sqrt(rows), (rows, cols))
+        p[f&quot;{l}b1&quot;], p[f&quot;{l}b2&quot;] = np.zeros(f), np.zeros(d)
+    return p
+
+
+def block(p, l, x):
+    &quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;
+    n = x.shape[1]
+    q, k, v = x @ p[f&quot;{l}Wq&quot;], x @ p[f&quot;{l}Wk&quot;], x @ p[f&quot;{l}Wv&quot;]
+    s = np.where(np.triu(np.ones((n, n), dtype=bool), 1), -np.inf, q @ k.transpose(0, 2, 1) / math.sqrt(d))
+    a = np.exp(s - s.max(-1, keepdims=True))
+    a /= a.sum(-1, keepdims=True)
+    o = a @ v
+    x1 = x + o @ p[f&quot;{l}Wo&quot;]
+    z = x1 @ p[f&quot;{l}W1&quot;] + p[f&quot;{l}b1&quot;]
+    r = np.maximum(z, 0)
+    return x1 + r @ p[f&quot;{l}W2&quot;] + p[f&quot;{l}b2&quot;], (x, q, k, v, a, o, x1, z, r)
+
+
+def block_backward(p, l, cache, dout, g):
+    &quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;
+    x, q, k, v, a, o, x1, z, r = cache
+    g[f&quot;{l}W2&quot;], g[f&quot;{l}b2&quot;] = np.einsum(&quot;btf,btd-&gt;fd&quot;, r, dout), dout.sum((0, 1))
+    dz = (dout @ p[f&quot;{l}W2&quot;].T) * (z &gt; 0)
+    g[f&quot;{l}W1&quot;], g[f&quot;{l}b1&quot;] = np.einsum(&quot;btd,btf-&gt;df&quot;, x1, dz), dz.sum((0, 1))
+    dx1 = dout + dz @ p[f&quot;{l}W1&quot;].T
+    g[f&quot;{l}Wo&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, o, dx1)
+    do = dx1 @ p[f&quot;{l}Wo&quot;].T
+    da, dv = do @ v.transpose(0, 2, 1), a.transpose(0, 2, 1) @ do
+    ds = a * (da - (da * a).sum(-1, keepdims=True)) / math.sqrt(d)   # back through the softmax
+    dq, dk = ds @ k, ds.transpose(0, 2, 1) @ q
+    for name, grad in ((&quot;Wq&quot;, dq), (&quot;Wk&quot;, dk), (&quot;Wv&quot;, dv)):
+        g[f&quot;{l}{name}&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, x, grad)
+    return dx1 + dq @ p[f&quot;{l}Wq&quot;].T + dk @ p[f&quot;{l}Wk&quot;].T + dv @ p[f&quot;{l}Wv&quot;].T
+
+
+def forward(p, X):
+    x = p[&quot;E&quot;][X] + p[&quot;P&quot;][:X.shape[1]]
+    caches = []
+    for l in range(sum(name.endswith(&quot;Wq&quot;) for name in p)):
+        x, cache = block(p, l, x)
+        caches.append(cache)
+    logits = x @ p[&quot;U&quot;] + p[&quot;c&quot;]
+    logp = logits - logits.max(-1, keepdims=True)
+    return logp - np.log(np.exp(logp).sum(-1, keepdims=True)), (X, x, caches)
+
+
+def loss_and_grads(p, X, Y):
+    logp, (X, x, caches) = forward(p, X)
+    loss = -np.take_along_axis(logp, Y[..., None], -1).mean()
+    dl = np.exp(logp)                                 # softmax minus one-hot, averaged
+    np.put_along_axis(dl, Y[..., None], np.take_along_axis(dl, Y[..., None], -1) - 1, -1)
+    dl /= Y.size
+    g = {&quot;U&quot;: np.einsum(&quot;btd,btv-&gt;dv&quot;, x, dl), &quot;c&quot;: dl.sum((0, 1))}
+    dx = dl @ p[&quot;U&quot;].T
+    for l in reversed(range(len(caches))):
+        dx = block_backward(p, l, caches[l], dx, g)
+    g[&quot;P&quot;], g[&quot;E&quot;] = dx.sum(0), np.zeros_like(p[&quot;E&quot;])
+    np.add.at(g[&quot;E&quot;], X, dx)
+    return loss, g
+
+
+def batch(ids, size, rs):
+    starts = rs.integers(0, len(ids) - T - 1, size)
+    return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
+
+
+def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
+    &quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;
+    p, rs = init(layers), np.random.default_rng(1)
+    m = {name: np.zeros_like(w) for name, w in p.items()}
+    v = {name: np.zeros_like(w) for name, w in p.items()}
+    for step in range(1, steps + 1):
+        _, g = loss_and_grads(p, *batch(train_ids, 32, rs))
+        for name in p:
+            m[name] = beta1 * m[name] + (1 - beta1) * g[name]
+            v[name] = beta2 * v[name] + (1 - beta2) * g[name] ** 2
+            direction = (m[name] / (1 - beta1 ** step)) / (np.sqrt(v[name] / (1 - beta2 ** step)) + 1e-8)
+            p[name] -= lr * (direction + (decay * p[name] if p[name].ndim == 2 else 0))
+    return p
+
+
+models = {&quot;one block&quot;: train_model(1), &quot;two blocks&quot;: train_model(2)}
+
+# The test: after the words before the verb, which of four endings is right? The right one keeps the
+# sentence's verb and object; the three others take a verb of the wrong number and a new object.
+qrng = random.Random(7)
+questions = []
+while len(questions) &lt; 600:
+    s = sentence(qrng)
+    at = next(i for i, w in enumerate(s) if any(w in pair for pair in VERBS))
+    plural = s[at] in [pl for _, pl in VERBS]
+    options = [s[at:]]
+    for _ in range(3):
+        wrong = [qrng.choice(VERBS)[not plural]]
+        noun_phrase(qrng, wrong)
+        options.append(wrong + [&quot;.&quot;])
+    if 1 + at + max(map(len, options)) &lt;= T:             # everything fits in the context window
+        questions.append((s[:at], options))
+
+
+def option_scores(p, context, option):
+    &quot;&quot;&quot;The option's total log-probability after the context, and its number of tokens.&quot;&quot;&quot;
+    ids = [index[w] for w in [&quot;.&quot;] + context + option]
+    logp, _ = forward(p, np.array([ids]))
+    return sum(logp[0, t - 1, ids[t]] for t in range(len(ids) - len(option), len(ids))), len(option)
+
+
+def wilson(k, n, z=1.96):                             # a 95% interval for a proportion k/n
+    centre = (k / n + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(k / n * (1 - k / n) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return centre - half, centre + half
+
+
+n, near = len(questions), np.array([&quot;near&quot; in c for c, _ in questions])
+right = {}
+for name, p in models.items():
+    scores = [[option_scores(p, c, o) for o in opts] for c, opts in questions]
+    right[name, &quot;sum&quot;] = np.array([np.argmax([t for t, _ in sc]) == 0 for sc in scores])
+    right[name, &quot;per token&quot;] = np.array([np.argmax([t / k for t, k in sc]) == 0 for sc in scores])
+    if name == &quot;two blocks&quot;:
+        example = next(i for i in range(n) if right[name, &quot;per token&quot;][i] and not right[name, &quot;sum&quot;][i])
+        example_scores = scores[example]
+print(f&quot;{n} questions with 4 endings each; {near.sum()} have a near phrase before the verb&quot;)
+print(&quot;model       scoring     accuracy   95% interval   after a near phrase&quot;)
+for (name, how), r in right.items():
+    low, high = wilson(r.sum(), n)
+    print(f&quot;{name:11s} {how:9s}   {r.mean():8.3f}   {low:.3f}-{high:.3f}   {r[near].mean():.3f}&quot;)
+
+
+def paired(a, b):
+    &quot;&quot;&quot;Difference in accuracy of a over b on the same questions, with a 95% interval.&quot;&quot;&quot;
+    only_a, only_b = int((a &amp; ~b).sum()), int((b &amp; ~a).sum())
+    diff = (only_a - only_b) / n
+    se = math.sqrt(only_a + only_b - (only_a - only_b) ** 2 / n) / n
+    return only_a, only_b, diff, diff - 1.96 * se, diff + 1.96 * se
+
+
+for a, b in (((&quot;two blocks&quot;, &quot;per token&quot;), (&quot;two blocks&quot;, &quot;sum&quot;)), ((&quot;two blocks&quot;, &quot;per token&quot;), (&quot;one block&quot;, &quot;per token&quot;))):
+    only_a, only_b, diff, low, high = paired(right[a], right[b])
+    print(f&quot;{' '.join(a)} against {' '.join(b)}:&quot;)
+    print(f&quot;  right only by the first {only_a}, only by the second {only_b}&quot;)
+    print(f&quot;  difference {diff:.3f}, 95% interval {low:.3f} to {high:.3f}&quot;)
+context, options = questions[example]
+print(&quot;a question the two scorings answer differently, after:&quot;, &quot; &quot;.join(context))
+for option, (total, k) in zip(options, example_scores):
+    print(f&quot;  {' '.join(option):32s} total {total:6.2f} nats, per token {total / k:6.2f}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> math
+<span class="py-kw">import</span> random
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+
+NOUNS = [(<span class="py-str">&quot;cat&quot;</span>, <span class="py-str">&quot;cats&quot;</span>), (<span class="py-str">&quot;dog&quot;</span>, <span class="py-str">&quot;dogs&quot;</span>), (<span class="py-str">&quot;bird&quot;</span>, <span class="py-str">&quot;birds&quot;</span>), (<span class="py-str">&quot;fox&quot;</span>, <span class="py-str">&quot;foxes&quot;</span>),
+         (<span class="py-str">&quot;hen&quot;</span>, <span class="py-str">&quot;hens&quot;</span>), (<span class="py-str">&quot;bee&quot;</span>, <span class="py-str">&quot;bees&quot;</span>), (<span class="py-str">&quot;frog&quot;</span>, <span class="py-str">&quot;frogs&quot;</span>), (<span class="py-str">&quot;mouse&quot;</span>, <span class="py-str">&quot;mice&quot;</span>)]
+ADJECTIVES = [<span class="py-str">&quot;small&quot;</span>, <span class="py-str">&quot;red&quot;</span>, <span class="py-str">&quot;big&quot;</span>, <span class="py-str">&quot;quiet&quot;</span>]
+VERBS = [(<span class="py-str">&quot;sees&quot;</span>, <span class="py-str">&quot;see&quot;</span>), (<span class="py-str">&quot;chases&quot;</span>, <span class="py-str">&quot;chase&quot;</span>), (<span class="py-str">&quot;likes&quot;</span>, <span class="py-str">&quot;like&quot;</span>), (<span class="py-str">&quot;follows&quot;</span>, <span class="py-str">&quot;follow&quot;</span>)]
+DETERMINERS = ((<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;a&quot;</span>), (<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;some&quot;</span>))         <span class="py-com"># singular, plural</span>
+P_ADJ, P_NEAR = <span class="py-num">1</span> / <span class="py-num">3</span>, <span class="py-num">1</span> / <span class="py-num">4</span>                          <span class="py-com"># another adjective; a &quot;near&quot; phrase</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">noun_phrase</span>(rng, out):
+    plural = rng.<span class="py-fn">random</span>() &lt; <span class="py-num">0.5</span>
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(DETERMINERS[plural]))
+    <span class="py-kw">while</span> rng.<span class="py-fn">random</span>() &lt; P_ADJ:
+        out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(ADJECTIVES))
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(NOUNS)[plural])
+    <span class="py-kw">return</span> plural
+
+
+<span class="py-kw">def</span> <span class="py-def">sentence</span>(rng):
+    out = []
+    plural = <span class="py-fn">noun_phrase</span>(rng, out)                    <span class="py-com"># the subject</span>
+    <span class="py-kw">if</span> rng.<span class="py-fn">random</span>() &lt; P_NEAR:
+        out.<span class="py-fn">append</span>(<span class="py-str">&quot;near&quot;</span>)
+        <span class="py-fn">noun_phrase</span>(rng, out)
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(VERBS)[plural])             <span class="py-com"># agrees with the subject</span>
+    <span class="py-fn">noun_phrase</span>(rng, out)                             <span class="py-com"># the object</span>
+    <span class="py-kw">return</span> out + [<span class="py-str">&quot;.&quot;</span>]
+
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">0</span>)
+train = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+test = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+words = <span class="py-bi">sorted</span>(<span class="py-bi">set</span>(train))
+index = {w: i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(words)}
+train_ids, test_ids = np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> train]), np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> test])
+V, T, d, f = <span class="py-bi">len</span>(words), <span class="py-num">16</span>, <span class="py-num">32</span>, <span class="py-num">64</span>                   <span class="py-com"># vocabulary, context, width, MLP width</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">init</span>(layers, seed=<span class="py-num">0</span>):
+    gen = np.random.<span class="py-fn">default_rng</span>(seed)
+    p = <span class="py-bi">dict</span>(E=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (V, d)), P=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (T, d)),
+             U=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(d), (d, V)), c=np.<span class="py-fn">zeros</span>(V))
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(layers):
+        <span class="py-kw">for</span> name, (rows, cols) <span class="py-kw">in</span> <span class="py-bi">dict</span>(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).<span class="py-fn">items</span>():
+            p[<span class="py-str">f&quot;{l}{name}&quot;</span>] = gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(rows), (rows, cols))
+        p[<span class="py-str">f&quot;{l}b1&quot;</span>], p[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">zeros</span>(f), np.<span class="py-fn">zeros</span>(d)
+    <span class="py-kw">return</span> p
+
+
+<span class="py-kw">def</span> <span class="py-def">block</span>(p, l, x):
+    <span class="py-str">&quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;</span>
+    n = x.shape[<span class="py-num">1</span>]
+    q, k, v = x @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>]
+    s = np.<span class="py-fn">where</span>(np.<span class="py-fn">triu</span>(np.<span class="py-fn">ones</span>((n, n), dtype=bool), <span class="py-num">1</span>), -np.inf, q @ k.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) / math.<span class="py-fn">sqrt</span>(d))
+    a = np.<span class="py-fn">exp</span>(s - s.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>))
+    a /= a.<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    o = a @ v
+    x1 = x + o @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>]
+    z = x1 @ p[<span class="py-str">f&quot;{l}W1&quot;</span>] + p[<span class="py-str">f&quot;{l}b1&quot;</span>]
+    r = np.<span class="py-fn">maximum</span>(z, <span class="py-num">0</span>)
+    <span class="py-kw">return</span> x1 + r @ p[<span class="py-str">f&quot;{l}W2&quot;</span>] + p[<span class="py-str">f&quot;{l}b2&quot;</span>], (x, q, k, v, a, o, x1, z, r)
+
+
+<span class="py-kw">def</span> <span class="py-def">block_backward</span>(p, l, cache, dout, g):
+    <span class="py-str">&quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;</span>
+    x, q, k, v, a, o, x1, z, r = cache
+    g[<span class="py-str">f&quot;{l}W2&quot;</span>], g[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btf,btd-&gt;fd&quot;</span>, r, dout), dout.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dz = (dout @ p[<span class="py-str">f&quot;{l}W2&quot;</span>].T) * (z &gt; <span class="py-num">0</span>)
+    g[<span class="py-str">f&quot;{l}W1&quot;</span>], g[<span class="py-str">f&quot;{l}b1&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btf-&gt;df&quot;</span>, x1, dz), dz.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dx1 = dout + dz @ p[<span class="py-str">f&quot;{l}W1&quot;</span>].T
+    g[<span class="py-str">f&quot;{l}Wo&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, o, dx1)
+    do = dx1 @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>].T
+    da, dv = do @ v.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>), a.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ do
+    ds = a * (da - (da * a).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)) / math.<span class="py-fn">sqrt</span>(d)   <span class="py-com"># back through the softmax</span>
+    dq, dk = ds @ k, ds.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ q
+    <span class="py-kw">for</span> name, grad <span class="py-kw">in</span> ((<span class="py-str">&quot;Wq&quot;</span>, dq), (<span class="py-str">&quot;Wk&quot;</span>, dk), (<span class="py-str">&quot;Wv&quot;</span>, dv)):
+        g[<span class="py-str">f&quot;{l}{name}&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, x, grad)
+    <span class="py-kw">return</span> dx1 + dq @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>].T + dk @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>].T + dv @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>].T
+
+
+<span class="py-kw">def</span> <span class="py-def">forward</span>(p, X):
+    x = p[<span class="py-str">&quot;E&quot;</span>][X] + p[<span class="py-str">&quot;P&quot;</span>][:X.shape[<span class="py-num">1</span>]]
+    caches = []
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">sum</span>(name.<span class="py-fn">endswith</span>(<span class="py-str">&quot;Wq&quot;</span>) <span class="py-kw">for</span> name <span class="py-kw">in</span> p)):
+        x, cache = <span class="py-fn">block</span>(p, l, x)
+        caches.<span class="py-fn">append</span>(cache)
+    logits = x @ p[<span class="py-str">&quot;U&quot;</span>] + p[<span class="py-str">&quot;c&quot;</span>]
+    logp = logits - logits.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    <span class="py-kw">return</span> logp - np.<span class="py-fn">log</span>(np.<span class="py-fn">exp</span>(logp).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)), (X, x, caches)
+
+
+<span class="py-kw">def</span> <span class="py-def">loss_and_grads</span>(p, X, Y):
+    logp, (X, x, caches) = <span class="py-fn">forward</span>(p, X)
+    loss = -np.<span class="py-fn">take_along_axis</span>(logp, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>).<span class="py-fn">mean</span>()
+    dl = np.<span class="py-fn">exp</span>(logp)                                 <span class="py-com"># softmax minus one-hot, averaged</span>
+    np.<span class="py-fn">put_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], np.<span class="py-fn">take_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>) - <span class="py-num">1</span>, -<span class="py-num">1</span>)
+    dl /= Y.size
+    g = {<span class="py-str">&quot;U&quot;</span>: np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btv-&gt;dv&quot;</span>, x, dl), <span class="py-str">&quot;c&quot;</span>: dl.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))}
+    dx = dl @ p[<span class="py-str">&quot;U&quot;</span>].T
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">reversed</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(caches))):
+        dx = <span class="py-fn">block_backward</span>(p, l, caches[l], dx, g)
+    g[<span class="py-str">&quot;P&quot;</span>], g[<span class="py-str">&quot;E&quot;</span>] = dx.<span class="py-bi">sum</span>(<span class="py-num">0</span>), np.<span class="py-fn">zeros_like</span>(p[<span class="py-str">&quot;E&quot;</span>])
+    np.add.<span class="py-fn">at</span>(g[<span class="py-str">&quot;E&quot;</span>], X, dx)
+    <span class="py-kw">return</span> loss, g
+
+
+<span class="py-kw">def</span> <span class="py-def">batch</span>(ids, size, rs):
+    starts = rs.<span class="py-fn">integers</span>(<span class="py-num">0</span>, <span class="py-bi">len</span>(ids) - T - <span class="py-num">1</span>, size)
+    <span class="py-kw">return</span> np.<span class="py-fn">stack</span>([ids[s:s + T] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts]), np.<span class="py-fn">stack</span>([ids[s + <span class="py-num">1</span>:s + T + <span class="py-num">1</span>] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts])
+
+
+<span class="py-kw">def</span> <span class="py-def">train_model</span>(layers, steps=<span class="py-num">1000</span>, lr=<span class="py-num">3e-3</span>, beta1=<span class="py-num">0.9</span>, beta2=<span class="py-num">0.95</span>, decay=<span class="py-num">0.1</span>):
+    <span class="py-str">&quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;</span>
+    p, rs = <span class="py-fn">init</span>(layers), np.random.<span class="py-fn">default_rng</span>(<span class="py-num">1</span>)
+    m = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    v = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, steps + <span class="py-num">1</span>):
+        _, g = <span class="py-fn">loss_and_grads</span>(p, *<span class="py-fn">batch</span>(train_ids, <span class="py-num">32</span>, rs))
+        <span class="py-kw">for</span> name <span class="py-kw">in</span> p:
+            m[name] = beta1 * m[name] + (<span class="py-num">1</span> - beta1) * g[name]
+            v[name] = beta2 * v[name] + (<span class="py-num">1</span> - beta2) * g[name] ** <span class="py-num">2</span>
+            direction = (m[name] / (<span class="py-num">1</span> - beta1 ** step)) / (np.<span class="py-fn">sqrt</span>(v[name] / (<span class="py-num">1</span> - beta2 ** step)) + <span class="py-num">1e-8</span>)
+            p[name] -= lr * (direction + (decay * p[name] <span class="py-kw">if</span> p[name].ndim == <span class="py-num">2</span> <span class="py-kw">else</span> <span class="py-num">0</span>))
+    <span class="py-kw">return</span> p
+
+
+models = {<span class="py-str">&quot;one block&quot;</span>: <span class="py-fn">train_model</span>(<span class="py-num">1</span>), <span class="py-str">&quot;two blocks&quot;</span>: <span class="py-fn">train_model</span>(<span class="py-num">2</span>)}
+
+<span class="py-com"># The test: after the words before the verb, which of four endings is right? The right one keeps the</span>
+<span class="py-com"># sentence's verb and object; the three others take a verb of the wrong number and a new object.</span>
+qrng = random.<span class="py-fn">Random</span>(<span class="py-num">7</span>)
+questions = []
+<span class="py-kw">while</span> <span class="py-bi">len</span>(questions) &lt; <span class="py-num">600</span>:
+    s = <span class="py-fn">sentence</span>(qrng)
+    at = <span class="py-bi">next</span>(i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(s) <span class="py-kw">if</span> <span class="py-bi">any</span>(w <span class="py-kw">in</span> pair <span class="py-kw">for</span> pair <span class="py-kw">in</span> VERBS))
+    plural = s[at] <span class="py-kw">in</span> [pl <span class="py-kw">for</span> _, pl <span class="py-kw">in</span> VERBS]
+    options = [s[at:]]
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">3</span>):
+        wrong = [qrng.<span class="py-fn">choice</span>(VERBS)[<span class="py-kw">not</span> plural]]
+        <span class="py-fn">noun_phrase</span>(qrng, wrong)
+        options.<span class="py-fn">append</span>(wrong + [<span class="py-str">&quot;.&quot;</span>])
+    <span class="py-kw">if</span> <span class="py-num">1</span> + at + <span class="py-bi">max</span>(<span class="py-bi">map</span>(len, options)) &lt;= T:             <span class="py-com"># everything fits in the context window</span>
+        questions.<span class="py-fn">append</span>((s[:at], options))
+
+
+<span class="py-kw">def</span> <span class="py-def">option_scores</span>(p, context, option):
+    <span class="py-str">&quot;&quot;&quot;The option's total log-probability after the context, and its number of tokens.&quot;&quot;&quot;</span>
+    ids = [index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> [<span class="py-str">&quot;.&quot;</span>] + context + option]
+    logp, _ = <span class="py-fn">forward</span>(p, np.<span class="py-fn">array</span>([ids]))
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>(logp[<span class="py-num">0</span>, t - <span class="py-num">1</span>, ids[t]] <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(ids) - <span class="py-bi">len</span>(option), <span class="py-bi">len</span>(ids))), <span class="py-bi">len</span>(option)
+
+
+<span class="py-kw">def</span> <span class="py-def">wilson</span>(k, n, z=<span class="py-num">1.96</span>):                             <span class="py-com"># a 95% interval for a proportion k/n</span>
+    centre = (k / n + z * z / (<span class="py-num">2</span> * n)) / (<span class="py-num">1</span> + z * z / n)
+    half = z * math.<span class="py-fn">sqrt</span>(k / n * (<span class="py-num">1</span> - k / n) / n + z * z / (<span class="py-num">4</span> * n * n)) / (<span class="py-num">1</span> + z * z / n)
+    <span class="py-kw">return</span> centre - half, centre + half
+
+
+n, near = <span class="py-bi">len</span>(questions), np.<span class="py-fn">array</span>([<span class="py-str">&quot;near&quot;</span> <span class="py-kw">in</span> c <span class="py-kw">for</span> c, _ <span class="py-kw">in</span> questions])
+right = {}
+<span class="py-kw">for</span> name, p <span class="py-kw">in</span> models.<span class="py-fn">items</span>():
+    scores = [[<span class="py-fn">option_scores</span>(p, c, o) <span class="py-kw">for</span> o <span class="py-kw">in</span> opts] <span class="py-kw">for</span> c, opts <span class="py-kw">in</span> questions]
+    right[name, <span class="py-str">&quot;sum&quot;</span>] = np.<span class="py-fn">array</span>([np.<span class="py-fn">argmax</span>([t <span class="py-kw">for</span> t, _ <span class="py-kw">in</span> sc]) == <span class="py-num">0</span> <span class="py-kw">for</span> sc <span class="py-kw">in</span> scores])
+    right[name, <span class="py-str">&quot;per token&quot;</span>] = np.<span class="py-fn">array</span>([np.<span class="py-fn">argmax</span>([t / k <span class="py-kw">for</span> t, k <span class="py-kw">in</span> sc]) == <span class="py-num">0</span> <span class="py-kw">for</span> sc <span class="py-kw">in</span> scores])
+    <span class="py-kw">if</span> name == <span class="py-str">&quot;two blocks&quot;</span>:
+        example = <span class="py-bi">next</span>(i <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(n) <span class="py-kw">if</span> right[name, <span class="py-str">&quot;per token&quot;</span>][i] <span class="py-kw">and</span> <span class="py-kw">not</span> right[name, <span class="py-str">&quot;sum&quot;</span>][i])
+        example_scores = scores[example]
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{n} questions with 4 endings each; {near.sum()} have a near phrase before the verb&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;model       scoring     accuracy   95% interval   after a near phrase&quot;</span>)
+<span class="py-kw">for</span> (name, how), r <span class="py-kw">in</span> right.<span class="py-fn">items</span>():
+    low, high = <span class="py-fn">wilson</span>(r.<span class="py-bi">sum</span>(), n)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:11s} {how:9s}   {r.mean():8.3f}   {low:.3f}-{high:.3f}   {r[near].mean():.3f}&quot;</span>)
+
+
+<span class="py-kw">def</span> <span class="py-def">paired</span>(a, b):
+    <span class="py-str">&quot;&quot;&quot;Difference in accuracy of a over b on the same questions, with a 95% interval.&quot;&quot;&quot;</span>
+    only_a, only_b = <span class="py-bi">int</span>((a &amp; ~b).<span class="py-bi">sum</span>()), <span class="py-bi">int</span>((b &amp; ~a).<span class="py-bi">sum</span>())
+    diff = (only_a - only_b) / n
+    se = math.<span class="py-fn">sqrt</span>(only_a + only_b - (only_a - only_b) ** <span class="py-num">2</span> / n) / n
+    <span class="py-kw">return</span> only_a, only_b, diff, diff - <span class="py-num">1.96</span> * se, diff + <span class="py-num">1.96</span> * se
+
+
+<span class="py-kw">for</span> a, b <span class="py-kw">in</span> (((<span class="py-str">&quot;two blocks&quot;</span>, <span class="py-str">&quot;per token&quot;</span>), (<span class="py-str">&quot;two blocks&quot;</span>, <span class="py-str">&quot;sum&quot;</span>)), ((<span class="py-str">&quot;two blocks&quot;</span>, <span class="py-str">&quot;per token&quot;</span>), (<span class="py-str">&quot;one block&quot;</span>, <span class="py-str">&quot;per token&quot;</span>))):
+    only_a, only_b, diff, low, high = <span class="py-fn">paired</span>(right[a], right[b])
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{' '.join(a)} against {' '.join(b)}:&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;  right only by the first {only_a}, only by the second {only_b}&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;  difference {diff:.3f}, 95% interval {low:.3f} to {high:.3f}&quot;</span>)
+context, options = questions[example]
+<span class="py-bi">print</span>(<span class="py-str">&quot;a question the two scorings answer differently, after:&quot;</span>, <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(context))
+<span class="py-kw">for</span> option, (total, k) <span class="py-kw">in</span> <span class="py-bi">zip</span>(options, example_scores):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;  {' '.join(option):32s} total {total:6.2f} nats, per token {total / k:6.2f}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>600 questions with 4 endings each; 142 have a near phrase before the verb
+model       scoring     accuracy   95% interval   after a near phrase
+one block   sum            0.787   0.752-0.818   0.239
+one block   per token      0.820   0.787-0.849   0.239
+two blocks  sum            0.947   0.926-0.962   0.930
+two blocks  per token      1.000   0.994-1.000   1.000
+two blocks per token against two blocks sum:
+  right only by the first 32, only by the second 0
+  difference 0.053, 95% interval 0.035 to 0.071
+two blocks per token against one block per token:
+  right only by the first 108, only by the second 0
+  difference 0.180, 95% interval 0.149 to 0.211
+a question the two scorings answer differently, after: the bee
+  follows the red red dog .        total -10.57 nats, per token  -1.76
+  follow a bee .                   total -10.37 nats, per token  -2.59
+  like some red dogs .             total -12.99 nats, per token  -2.60
+  like a quiet small frog .        total -15.75 nats, per token  -2.62</code></pre></div>
+</div>
+<p>Every wrong ending has a verb of the wrong number, so a model that tracks agreement should never miss. Scored per token, the two-block model gets all 600. Scored by total log-probability, it misses 32: wherever a wrong ending is shorter than the right one, its fewer tokens can outweigh the cost of the wrong verb, as in the question printed. The one-block model gains a little from normalisation too, but after a near phrase it is near chance, 0.239, since it cannot tell which number the verb needs (Module 5). On the same questions the two-block model is 18 points better, all of it on the questions with a near phrase. At 100% the interval is 0.994 to 1, not a point: with no errors in 600 questions, the true error rate could still be about half a per cent.</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Elsewhere on this site</h2></div>
+<p><a href="../ai-maths/module_18_EN.html#standard-error">Maths for AI and LLMs, Module 18</a> derives the standard error and <a href="../ai-maths/module_18_EN.html#paired">paired comparisons</a>. <a href="../ai/module_07_EN.html#s12">AI Module 7</a> shows how to evaluate a claim about a model, and <a href="../ai/module_09_EN.html#s12">AI Module 9</a> evaluates a post-trained one.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-13-1"><div class="ex-label"><span class="ex-num">Exercise 13.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">An interval</span></div>
+<p>A model scores 55% on a four-option benchmark of 400 questions. Give a 95% interval for its accuracy. Is it clearly better than guessing?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mrow><mn>0.55</mn><mo>×</mo><mn>0.45</mn><mi mathvariant="normal">/</mi><mn>400</mn></mrow></msqrt><mo>≈</mo><mn>0.0249</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{SE}=\sqrt{0.55\times0.45/400}\approx0.0249\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">SE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.55</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.45/400</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.0249</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so the interval is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.96</mn><mo>×</mo><mn>0.0249</mn><mo>≈</mo><mo>±</mo><mn>4.9</mn></mrow><annotation encoding="application/x-tex">\pm1.96\times0.0249\approx\pm4.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0249</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">4.9</span></span></span></span> points: 50.1% to 59.9%. Guessing among four options gives 25%, far below the interval, so the model is clearly better than chance, though its exact accuracy is uncertain by about five points either way.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-13-2"><div class="ex-label"><span class="ex-num">Exercise 13.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Which answer wins</span></div>
+<p>A question has three answers, whose tokens have these log-probabilities: A, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1.2</mn><mo separator="true">,</mo><mo>−</mo><mn>0.4</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">(-1.2,-0.4)\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1.2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">0.4</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> B, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>0.9</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">(-0.9)\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.9</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> C, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>0.5</mn><mo separator="true">,</mo><mo>−</mo><mn>0.6</mn><mo separator="true">,</mo><mo>−</mo><mn>0.7</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(-0.5,-0.6,-0.7)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">0.6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">0.7</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Which answer does scoring by total log-probability choose, and which does scoring per token choose?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>The totals are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.6</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">-1.6\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">1.6</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">-0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.9</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.8</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">-1.8\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">1.8</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so the total chooses B, the shortest. Per token they are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.8</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">-0.8\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">0.8</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">-0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.9</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">-0.6\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so per token C wins, the longest, whose every token is more likely than B’s one.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-13-3"><div class="ex-label"><span class="ex-num">Exercise 13.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">How many questions</span></div>
+<p>Two models near 70% accuracy are expected to differ by 2 points, and to disagree on 10% of the questions. How many questions make the half-width of the 95% interval for their difference 2 points if each model is scored on its own set of questions? How many if both are scored on the same questions? Why is an interval of that width not enough to be fairly sure of detecting the difference?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>On separate sets the difference has variance <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mi mathvariant="normal">/</mi><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">2\times0.7\times0.3/n\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3/</span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><msqrt><mrow><mn>0.42</mn><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msqrt><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">1.96\sqrt{0.42/n}=0.02</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord">1.96</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.42/</span><span class="mord mathnormal">n</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.02</span></span></span></span> gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0.42</mn><mo>×</mo><mo stretchy="false">(</mo><mn>1.96</mn><mi mathvariant="normal">/</mi><mn>0.02</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>≈</mo><mn>4,034</mn></mrow><annotation encoding="application/x-tex">n=0.42\times(1.96/0.02)^2\approx4{,}034</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.42</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1.96/0.02</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">034</span></span></span></span> questions each. On the same questions the variance is about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(d-\delta^2)/n\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> with disagreement rate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">d=0.1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.1</span></span></span></span> and difference <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.02</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\delta=0.02\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.02</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0.0996</mn><mo>×</mo><mo stretchy="false">(</mo><mn>1.96</mn><mi mathvariant="normal">/</mi><mn>0.02</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>≈</mo><mn>957</mn><mo lspace="0em" rspace="0em"><mtext>:</mtext></mo></mrow><annotation encoding="application/x-tex">n=0.0996\times(1.96/0.02)^2\approx957\mathclose{\text{:}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.0996</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1.96/0.02</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">957</span><span class="mclose"><span class="mord text"><span class="mord">:</span></span></span></span></span></span> pairing needs a quarter of the questions. An interval of half-width 2 points around a true difference of 2 points touches zero, so half the time the measured difference would not be significant. For an 80% chance of detecting it, the half-width must be <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1.96</mn><mo>+</mo><mn>0.84</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">1.96/(1.96+0.84)\approx0.7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.96/</span><span class="mopen">(</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.84</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.7</span></span></span></span> of the difference, which takes about twice as many questions again.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why can scoring answers by total log-probability favour wrong answers?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every token costs log-probability, so a short wrong answer can beat a long right one</button></li><li><button type="button" class="quiz-opt" data-i="1">Long answers are always wrong</button></li><li><button type="button" class="quiz-opt" data-i="2">The model cannot compute the probability of more than one token</button></li></ol><div class="quiz-expl" hidden>Dividing by the number of tokens or characters reduces the penalty for length.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>A model scores 70% on 1,000 questions. Roughly what is the 95% interval?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">±0.5 points</button></li><li><button type="button" class="quiz-opt" data-i="1">±2.8 points</button></li><li><button type="button" class="quiz-opt" data-i="2">±10 points</button></li></ol><div class="quiz-expl" hidden><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><msqrt><mrow><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mo>≈</mo><mn>0.028</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1.96\sqrt{0.7\times0.3/1000}\approx0.028\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord">1.96</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.3/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.028</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why compare two models on the same questions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It makes both models more accurate</button></li><li><button type="button" class="quiz-opt" data-i="1">Questions both get right or both get wrong cancel, so only the disagreements carry noise</button></li><li><button type="button" class="quiz-opt" data-i="2">It removes the need for a confidence interval</button></li></ol><div class="quiz-expl" hidden>The paired difference has a smaller standard error whenever the models agree on most questions.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="13"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_12_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Stability, precision and the cost of a run</span></a>
+  <a class="mnav next" href="module_14_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Adapting a foundation model</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

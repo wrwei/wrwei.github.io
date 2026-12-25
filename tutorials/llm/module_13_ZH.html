@@ -1,0 +1,578 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>评估基座模型 · 基础模型与预训练</title>
+  <meta name="description" content="衡量基座模型能做什么，以及你对这个数字能有多大把握。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="llm" data-lessons="16" data-lesson="13">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">基础模型与预训练</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 13 / 16</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测下一个词元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一次预训练，多次适配<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>词元<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>作为语言模型的 Transformer<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>训练一个微型语言模型<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>预训练目标<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>预训练数据从哪里来<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>重复与数据污染<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>数据混合、重复与文档记录<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>缩放定律<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>大规模下的优化<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>稳定性、精度与一次训练的成本<span class="dd-done" data-lesson="12"></span></a><a href="module_13_ZH.html" class="active"><span class="dd-n">13</span>评估基座模型<span class="dd-done" data-lesson="13"></span></a><a href="module_14_ZH.html"><span class="dd-n">14</span>适配基础模型<span class="dd-done" data-lesson="14"></span></a><a href="module_15_ZH.html"><span class="dd-n">15</span>超越文本，也超越 Transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_ZH.html"><span class="dd-n">16</span>基础模型的内部与发布<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_13_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#prompts"><span class="num">1</span><span class="side-t">留出损失与少样本提示词</span></a><a href="#scoring"><span class="num">2</span><span class="side-t">给答案打分</span></a><a href="#sure"><span class="num">3</span><span class="side-t">有多大把握</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">本站相关内容</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="llm-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">基础模型与预训练 · 使用与理解基础模型</div>
+  <h1 class="module-title"><span class="title-n">模块 13</span>评估基座模型</h1>
+  <p class="module-lead">衡量基座模型能做什么，以及你对这个数字能有多大把握。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 5；标准误与配对比较（AI 与大语言模型的数学基础，模块 18）</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>按对数似然给多项选择题打分，做或不做长度归一化</li><li>为基准得分给出置信区间：1,000 道题上得 70%，95% 区间为 ±2.8 个百分点</li><li>在同一批题目上比较两个模型，并识别得分误导人的其他方式</li></ul></section>
+  <div class="content"><span class="section-anchor" id="prompts"></span>
+<div class="section-header"><span class="section-num">1</span><h2>留出损失与少样本提示词</h2></div>
+<p>衡量基座模型（base model）的第一个指标是它在留出文本上的损失；分词器（tokenizer）不同时，以每字节比特数计（模块 1）。这个损失随规模平稳下降（模块 10），大多数能力也随之提高，但它说明不了模型能完成哪些任务。为此，要用<strong>基准</strong>（benchmark）来测试模型：基准是一组答案已知的题目。例如，MMLU（Hendrycks 等，2021）包含 57 个科目的四选一题目，从初等数学到法律。</p>
+<p>基座模型没有受过遵循指令的训练，所以要通过续写来测试它。<strong>少样本</strong>（few-shot）提示词（prompt）先给出几个已解答的示例，再给出题目，然后让模型接着写下去；零样本（zero-shot）提示词只给出题目。答案简短的题目，可以先生成文本再检查来打分：GSM8K 是一套小学数学应用题，它检查的就是每个回答最后给出的那个数。多项选择题通常不必生成任何东西就能打分，办法是看模型认为哪个答案最可能。</p>
+<p>一些细小的选择就会改变得分：提示词的格式，示例的数量和选取，以及答案的打分方式。许多论文所用的评估框架的开发者（Biderman 等，2024）和 OLMES 标准的制定者（Gu 等，2024）都发现，这类选择会让结果相差好几个百分点，足以改变模型的排名。得分旁边如果没有写明确切的设置，就没有多大意义。</p>
+<span class="section-anchor" id="scoring"></span>
+<div class="section-header"><span class="section-num">2</span><h2>给答案打分</h2></div>
+<p>要给一道多项选择题打分，就把每个答案接在提示词后面，像模块 1 那样把它各个词元（token）的对数概率加起来，得到这个答案的对数似然（log-likelihood）。模型选中的是对数似然最大的答案。这种做法偏向短答案，因为每个词元都要花掉一些对数概率，一个长的正确答案可能输给一个短的错误答案。<strong>长度归一化</strong>（length normalisation）把每个答案的对数似然除以它的词元数，或者除以它的字符数，后者不依赖于分词器。另一种补救办法是把每个答案的概率除以它在一个中性提示词（例如“Answer:”）之后的概率，用这个中性提示词代替题目，这样，本来就很可能出现的答案便占不到便宜（Holtzman 等，2021）。按上述任何一种规则给答案本身的文本打分，都适合小模型。对较大的模型，还可以把标为 A 到 D 的选项给它看，让它回答字母；OLMES 则根据哪种格式对模型有效，在两者之间做出选择。</p>
+<div class="box box-example"><div class="box-label">例 13.1<span class="box-title">三种打分方式</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>一道题有两个答案。“cat”是一个词元，对数概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>“the small cat”是三个词元，对数概率之和为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4.5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-4.5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4.5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>按总对数概率，模型选“cat”，因为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mo>&gt;</mo><mo>−</mo><mn>4.5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0&gt;-4.5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4.5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>按每词元平均，它选“the small cat”，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">-1.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.5</span></span></span></span> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2.0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>按每字符平均（空格也计入），它同样选“the small cat”：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4.5</mn><mi mathvariant="normal">/</mi><mn>13</mn><mo>≈</mo><mo>−</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">-4.5/13\approx-0.35</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">4.5/13</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.35</span></span></span></span> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.0</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>≈</mo><mo>−</mo><mn>0.67</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-2.0/3\approx-0.67\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">2.0/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.67</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div>
+<span class="section-anchor" id="sure"></span>
+<div class="section-header"><span class="section-num">3</span><h2>有多大把握</h2></div>
+<p>基准得分是在一个题目样本上取的平均，换一个样本就会得到另一个得分。如果模型答对每道题的概率都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 道题上的准确率的<strong>标准误</strong>（standard error）为</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mi>n</mi></mfrac></msqrt><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\mathrm{SE}=\sqrt{\frac{p(1-p)}{n}},
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">SE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.7356em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7044em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6644em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="2.48em" viewBox="0 0 400000 2592" preserveAspectRatio="xMinYMin slice"><path d="M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span><span class="mpunct">,</span></span></span></span></span></div>
+<p>近似的 95% 区间就是得分加减 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mtext> </mtext><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1.96\,\mathrm{SE}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">SE</span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>在 0% 或 100% 附近，这个简单的区间会失效，到 100% 时它的宽度缩为零。动手计算中用到的 <strong>Wilson 区间</strong>则不会这样：它保留所有这样的准确率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其自身的区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>±</mo><mn>1.96</mn><msqrt><mrow><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">p\pm1.96\sqrt{p(1-p)/n}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">±</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord">1.96</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">n</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span></span></span></span> 包含观测到的得分。在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 道题上一题不错时，它从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mn>1.96</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(1+1.96^2/n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1.9</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 延伸到 1。</p>
+<div class="box box-example"><div class="box-label">例 13.2<span class="box-title">得分的区间</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>某个模型在 1,000 道题上得 70%。它的标准误为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mo>≈</mo><mn>0.0145</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{0.7\times0.3/1000}\approx0.0145\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.3/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.0145</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以 95% 区间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.96</mn><mo>×</mo><mn>0.0145</mn><mo>≈</mo><mo>±</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">\pm1.96\times0.0145\approx\pm2.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0145</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">2.8</span></span></span></span> 个百分点，即 67.2% 到 72.8%。在 100 道题上，同样的得分是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>9.0</mn></mrow><annotation encoding="application/x-tex">\pm9.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">9.0</span></span></span></span> 个百分点。600 道题全对时，简单区间的宽度为零，Wilson 区间则是从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mn>1.96</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>600</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>99.4</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1/(1+1.96^2/600)\approx99.4\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1.9</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/600</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">99.4%</span></span></span></span> 到 100%。</p>
+</div>
+<p>在不同的题目集上比较两个模型，两者各自带着自己的抽样误差。在同一批题目上比较，大部分误差会相互抵消，因为两个模型都答对或都答错的题目，说明不了哪个更好。这时准确率之差就是只有第一个模型答对的题数，减去只有第二个模型答对的题数，再除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>它的标准误只取决于这些分歧：分歧题数分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 时，标准误为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>−</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msqrt><mtext> </mtext><mi mathvariant="normal">/</mi><mtext> </mtext><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{a+b-(a-b)^2/n}\,/\,n\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">n</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>分歧只有寥寥几道时，改用 McNemar 精确检验（<a href="../ai-maths/module_18_ZH.html#paired">AI 与大语言模型的数学基础，模块 18</a>）。</p>
+<div class="box box-example"><div class="box-label">例 13.3<span class="box-title">配对证据</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>两个模型回答 1,000 道题：第一个答对 720 道，第二个答对 700 道。它们在 100 道题上有分歧：只有第一个答对的有 60 道，只有第二个答对的有 40 道。如果当作两个独立的样本，2 个百分点之差的标准误为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mo stretchy="false">(</mo><mn>0.72</mn><mo>×</mo><mn>0.28</mn><mo>+</mo><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mo>≈</mo><mn>0.0203</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{(0.72\times0.28+0.7\times0.3)/1000}\approx0.0203\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mopen">(</span><span class="mord">0.72</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.28</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.3</span><span class="mclose">)</span><span class="mord">/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.0203</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其 95% 区间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>4.0</mn></mrow><annotation encoding="application/x-tex">\pm4.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">4.0</span></span></span></span> 个百分点，包含零。按配对计算，标准误为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>100</mn><mo>−</mo><msup><mn>20</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mi mathvariant="normal">/</mi><mn>1000</mn><mo>≈</mo><mn>0.0100</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{100-20^2/1000}/1000\approx0.0100\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mord">/1000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.0100</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>区间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>2.0</mn></mrow><annotation encoding="application/x-tex">\pm2.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">2.0</span></span></span></span> 个百分点，从 0.04 到 3.96：刚好高于零。配对让不确定性减半。</p>
+</div>
+<p>得分还会以其他方式误导人。测试题可能出现在训练数据中（模块 8）。基准本身也有错误：Gema 等（2024）估计，MMLU 有 6.5% 的题目有错，在他们检查过的病毒学题目中，这一比例高达 57%。随机猜测的得分不是零，四个选项时是 25%。在许多提示词或许多次运行中只报告最好的结果，会抬高得分，就像检验许多个假设一样。当题目成组出现时，例如关于同一篇文章的几道题，它们就不是相互独立的，Miller（2024）说明了如何为此放大标准误。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用两种方式给测试打分</span></div>
+<p>训练模块 5 的单块模型和双块模型。用合成语言出一套 600 道题的测试：给定动词之前的词，四个结尾中哪一个正确？正确的结尾是句子本身的动词和宾语；另外三个用单复数错误的动词，再接一个新的宾语，宾语的长度由文法决定。按总对数概率和按每词元平均分别给每个结尾打分，并给每个准确率一个 95% 区间。然后在同一批题目上比较两种打分方式，以及两个模型。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import math
+import random
+
+import numpy as np
+
+NOUNS = [(&quot;cat&quot;, &quot;cats&quot;), (&quot;dog&quot;, &quot;dogs&quot;), (&quot;bird&quot;, &quot;birds&quot;), (&quot;fox&quot;, &quot;foxes&quot;),
+         (&quot;hen&quot;, &quot;hens&quot;), (&quot;bee&quot;, &quot;bees&quot;), (&quot;frog&quot;, &quot;frogs&quot;), (&quot;mouse&quot;, &quot;mice&quot;)]
+ADJECTIVES = [&quot;small&quot;, &quot;red&quot;, &quot;big&quot;, &quot;quiet&quot;]
+VERBS = [(&quot;sees&quot;, &quot;see&quot;), (&quot;chases&quot;, &quot;chase&quot;), (&quot;likes&quot;, &quot;like&quot;), (&quot;follows&quot;, &quot;follow&quot;)]
+DETERMINERS = ((&quot;the&quot;, &quot;a&quot;), (&quot;the&quot;, &quot;some&quot;))         # singular, plural
+P_ADJ, P_NEAR = 1 / 3, 1 / 4                          # another adjective; a &quot;near&quot; phrase
+
+
+def noun_phrase(rng, out):
+    plural = rng.random() &lt; 0.5
+    out.append(rng.choice(DETERMINERS[plural]))
+    while rng.random() &lt; P_ADJ:
+        out.append(rng.choice(ADJECTIVES))
+    out.append(rng.choice(NOUNS)[plural])
+    return plural
+
+
+def sentence(rng):
+    out = []
+    plural = noun_phrase(rng, out)                    # the subject
+    if rng.random() &lt; P_NEAR:
+        out.append(&quot;near&quot;)
+        noun_phrase(rng, out)
+    out.append(rng.choice(VERBS)[plural])             # agrees with the subject
+    noun_phrase(rng, out)                             # the object
+    return out + [&quot;.&quot;]
+
+
+rng = random.Random(0)
+train = [w for _ in range(20000) for w in sentence(rng)]
+test = [w for _ in range(2000) for w in sentence(rng)]
+words = sorted(set(train))
+index = {w: i for i, w in enumerate(words)}
+train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
+V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
+
+
+def init(layers, seed=0):
+    gen = np.random.default_rng(seed)
+    p = dict(E=gen.normal(0, 0.1, (V, d)), P=gen.normal(0, 0.1, (T, d)),
+             U=gen.normal(0, 1 / math.sqrt(d), (d, V)), c=np.zeros(V))
+    for l in range(layers):
+        for name, (rows, cols) in dict(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).items():
+            p[f&quot;{l}{name}&quot;] = gen.normal(0, 1 / math.sqrt(rows), (rows, cols))
+        p[f&quot;{l}b1&quot;], p[f&quot;{l}b2&quot;] = np.zeros(f), np.zeros(d)
+    return p
+
+
+def block(p, l, x):
+    &quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;
+    n = x.shape[1]
+    q, k, v = x @ p[f&quot;{l}Wq&quot;], x @ p[f&quot;{l}Wk&quot;], x @ p[f&quot;{l}Wv&quot;]
+    s = np.where(np.triu(np.ones((n, n), dtype=bool), 1), -np.inf, q @ k.transpose(0, 2, 1) / math.sqrt(d))
+    a = np.exp(s - s.max(-1, keepdims=True))
+    a /= a.sum(-1, keepdims=True)
+    o = a @ v
+    x1 = x + o @ p[f&quot;{l}Wo&quot;]
+    z = x1 @ p[f&quot;{l}W1&quot;] + p[f&quot;{l}b1&quot;]
+    r = np.maximum(z, 0)
+    return x1 + r @ p[f&quot;{l}W2&quot;] + p[f&quot;{l}b2&quot;], (x, q, k, v, a, o, x1, z, r)
+
+
+def block_backward(p, l, cache, dout, g):
+    &quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;
+    x, q, k, v, a, o, x1, z, r = cache
+    g[f&quot;{l}W2&quot;], g[f&quot;{l}b2&quot;] = np.einsum(&quot;btf,btd-&gt;fd&quot;, r, dout), dout.sum((0, 1))
+    dz = (dout @ p[f&quot;{l}W2&quot;].T) * (z &gt; 0)
+    g[f&quot;{l}W1&quot;], g[f&quot;{l}b1&quot;] = np.einsum(&quot;btd,btf-&gt;df&quot;, x1, dz), dz.sum((0, 1))
+    dx1 = dout + dz @ p[f&quot;{l}W1&quot;].T
+    g[f&quot;{l}Wo&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, o, dx1)
+    do = dx1 @ p[f&quot;{l}Wo&quot;].T
+    da, dv = do @ v.transpose(0, 2, 1), a.transpose(0, 2, 1) @ do
+    ds = a * (da - (da * a).sum(-1, keepdims=True)) / math.sqrt(d)   # back through the softmax
+    dq, dk = ds @ k, ds.transpose(0, 2, 1) @ q
+    for name, grad in ((&quot;Wq&quot;, dq), (&quot;Wk&quot;, dk), (&quot;Wv&quot;, dv)):
+        g[f&quot;{l}{name}&quot;] = np.einsum(&quot;btd,bte-&gt;de&quot;, x, grad)
+    return dx1 + dq @ p[f&quot;{l}Wq&quot;].T + dk @ p[f&quot;{l}Wk&quot;].T + dv @ p[f&quot;{l}Wv&quot;].T
+
+
+def forward(p, X):
+    x = p[&quot;E&quot;][X] + p[&quot;P&quot;][:X.shape[1]]
+    caches = []
+    for l in range(sum(name.endswith(&quot;Wq&quot;) for name in p)):
+        x, cache = block(p, l, x)
+        caches.append(cache)
+    logits = x @ p[&quot;U&quot;] + p[&quot;c&quot;]
+    logp = logits - logits.max(-1, keepdims=True)
+    return logp - np.log(np.exp(logp).sum(-1, keepdims=True)), (X, x, caches)
+
+
+def loss_and_grads(p, X, Y):
+    logp, (X, x, caches) = forward(p, X)
+    loss = -np.take_along_axis(logp, Y[..., None], -1).mean()
+    dl = np.exp(logp)                                 # softmax minus one-hot, averaged
+    np.put_along_axis(dl, Y[..., None], np.take_along_axis(dl, Y[..., None], -1) - 1, -1)
+    dl /= Y.size
+    g = {&quot;U&quot;: np.einsum(&quot;btd,btv-&gt;dv&quot;, x, dl), &quot;c&quot;: dl.sum((0, 1))}
+    dx = dl @ p[&quot;U&quot;].T
+    for l in reversed(range(len(caches))):
+        dx = block_backward(p, l, caches[l], dx, g)
+    g[&quot;P&quot;], g[&quot;E&quot;] = dx.sum(0), np.zeros_like(p[&quot;E&quot;])
+    np.add.at(g[&quot;E&quot;], X, dx)
+    return loss, g
+
+
+def batch(ids, size, rs):
+    starts = rs.integers(0, len(ids) - T - 1, size)
+    return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
+
+
+def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
+    &quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;
+    p, rs = init(layers), np.random.default_rng(1)
+    m = {name: np.zeros_like(w) for name, w in p.items()}
+    v = {name: np.zeros_like(w) for name, w in p.items()}
+    for step in range(1, steps + 1):
+        _, g = loss_and_grads(p, *batch(train_ids, 32, rs))
+        for name in p:
+            m[name] = beta1 * m[name] + (1 - beta1) * g[name]
+            v[name] = beta2 * v[name] + (1 - beta2) * g[name] ** 2
+            direction = (m[name] / (1 - beta1 ** step)) / (np.sqrt(v[name] / (1 - beta2 ** step)) + 1e-8)
+            p[name] -= lr * (direction + (decay * p[name] if p[name].ndim == 2 else 0))
+    return p
+
+
+models = {&quot;one block&quot;: train_model(1), &quot;two blocks&quot;: train_model(2)}
+
+# The test: after the words before the verb, which of four endings is right? The right one keeps the
+# sentence's verb and object; the three others take a verb of the wrong number and a new object.
+qrng = random.Random(7)
+questions = []
+while len(questions) &lt; 600:
+    s = sentence(qrng)
+    at = next(i for i, w in enumerate(s) if any(w in pair for pair in VERBS))
+    plural = s[at] in [pl for _, pl in VERBS]
+    options = [s[at:]]
+    for _ in range(3):
+        wrong = [qrng.choice(VERBS)[not plural]]
+        noun_phrase(qrng, wrong)
+        options.append(wrong + [&quot;.&quot;])
+    if 1 + at + max(map(len, options)) &lt;= T:             # everything fits in the context window
+        questions.append((s[:at], options))
+
+
+def option_scores(p, context, option):
+    &quot;&quot;&quot;The option's total log-probability after the context, and its number of tokens.&quot;&quot;&quot;
+    ids = [index[w] for w in [&quot;.&quot;] + context + option]
+    logp, _ = forward(p, np.array([ids]))
+    return sum(logp[0, t - 1, ids[t]] for t in range(len(ids) - len(option), len(ids))), len(option)
+
+
+def wilson(k, n, z=1.96):                             # a 95% interval for a proportion k/n
+    centre = (k / n + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(k / n * (1 - k / n) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return centre - half, centre + half
+
+
+n, near = len(questions), np.array([&quot;near&quot; in c for c, _ in questions])
+right = {}
+for name, p in models.items():
+    scores = [[option_scores(p, c, o) for o in opts] for c, opts in questions]
+    right[name, &quot;sum&quot;] = np.array([np.argmax([t for t, _ in sc]) == 0 for sc in scores])
+    right[name, &quot;per token&quot;] = np.array([np.argmax([t / k for t, k in sc]) == 0 for sc in scores])
+    if name == &quot;two blocks&quot;:
+        example = next(i for i in range(n) if right[name, &quot;per token&quot;][i] and not right[name, &quot;sum&quot;][i])
+        example_scores = scores[example]
+print(f&quot;{n} questions with 4 endings each; {near.sum()} have a near phrase before the verb&quot;)
+print(&quot;model       scoring     accuracy   95% interval   after a near phrase&quot;)
+for (name, how), r in right.items():
+    low, high = wilson(r.sum(), n)
+    print(f&quot;{name:11s} {how:9s}   {r.mean():8.3f}   {low:.3f}-{high:.3f}   {r[near].mean():.3f}&quot;)
+
+
+def paired(a, b):
+    &quot;&quot;&quot;Difference in accuracy of a over b on the same questions, with a 95% interval.&quot;&quot;&quot;
+    only_a, only_b = int((a &amp; ~b).sum()), int((b &amp; ~a).sum())
+    diff = (only_a - only_b) / n
+    se = math.sqrt(only_a + only_b - (only_a - only_b) ** 2 / n) / n
+    return only_a, only_b, diff, diff - 1.96 * se, diff + 1.96 * se
+
+
+for a, b in (((&quot;two blocks&quot;, &quot;per token&quot;), (&quot;two blocks&quot;, &quot;sum&quot;)), ((&quot;two blocks&quot;, &quot;per token&quot;), (&quot;one block&quot;, &quot;per token&quot;))):
+    only_a, only_b, diff, low, high = paired(right[a], right[b])
+    print(f&quot;{' '.join(a)} against {' '.join(b)}:&quot;)
+    print(f&quot;  right only by the first {only_a}, only by the second {only_b}&quot;)
+    print(f&quot;  difference {diff:.3f}, 95% interval {low:.3f} to {high:.3f}&quot;)
+context, options = questions[example]
+print(&quot;a question the two scorings answer differently, after:&quot;, &quot; &quot;.join(context))
+for option, (total, k) in zip(options, example_scores):
+    print(f&quot;  {' '.join(option):32s} total {total:6.2f} nats, per token {total / k:6.2f}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> math
+<span class="py-kw">import</span> random
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+
+NOUNS = [(<span class="py-str">&quot;cat&quot;</span>, <span class="py-str">&quot;cats&quot;</span>), (<span class="py-str">&quot;dog&quot;</span>, <span class="py-str">&quot;dogs&quot;</span>), (<span class="py-str">&quot;bird&quot;</span>, <span class="py-str">&quot;birds&quot;</span>), (<span class="py-str">&quot;fox&quot;</span>, <span class="py-str">&quot;foxes&quot;</span>),
+         (<span class="py-str">&quot;hen&quot;</span>, <span class="py-str">&quot;hens&quot;</span>), (<span class="py-str">&quot;bee&quot;</span>, <span class="py-str">&quot;bees&quot;</span>), (<span class="py-str">&quot;frog&quot;</span>, <span class="py-str">&quot;frogs&quot;</span>), (<span class="py-str">&quot;mouse&quot;</span>, <span class="py-str">&quot;mice&quot;</span>)]
+ADJECTIVES = [<span class="py-str">&quot;small&quot;</span>, <span class="py-str">&quot;red&quot;</span>, <span class="py-str">&quot;big&quot;</span>, <span class="py-str">&quot;quiet&quot;</span>]
+VERBS = [(<span class="py-str">&quot;sees&quot;</span>, <span class="py-str">&quot;see&quot;</span>), (<span class="py-str">&quot;chases&quot;</span>, <span class="py-str">&quot;chase&quot;</span>), (<span class="py-str">&quot;likes&quot;</span>, <span class="py-str">&quot;like&quot;</span>), (<span class="py-str">&quot;follows&quot;</span>, <span class="py-str">&quot;follow&quot;</span>)]
+DETERMINERS = ((<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;a&quot;</span>), (<span class="py-str">&quot;the&quot;</span>, <span class="py-str">&quot;some&quot;</span>))         <span class="py-com"># singular, plural</span>
+P_ADJ, P_NEAR = <span class="py-num">1</span> / <span class="py-num">3</span>, <span class="py-num">1</span> / <span class="py-num">4</span>                          <span class="py-com"># another adjective; a &quot;near&quot; phrase</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">noun_phrase</span>(rng, out):
+    plural = rng.<span class="py-fn">random</span>() &lt; <span class="py-num">0.5</span>
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(DETERMINERS[plural]))
+    <span class="py-kw">while</span> rng.<span class="py-fn">random</span>() &lt; P_ADJ:
+        out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(ADJECTIVES))
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(NOUNS)[plural])
+    <span class="py-kw">return</span> plural
+
+
+<span class="py-kw">def</span> <span class="py-def">sentence</span>(rng):
+    out = []
+    plural = <span class="py-fn">noun_phrase</span>(rng, out)                    <span class="py-com"># the subject</span>
+    <span class="py-kw">if</span> rng.<span class="py-fn">random</span>() &lt; P_NEAR:
+        out.<span class="py-fn">append</span>(<span class="py-str">&quot;near&quot;</span>)
+        <span class="py-fn">noun_phrase</span>(rng, out)
+    out.<span class="py-fn">append</span>(rng.<span class="py-fn">choice</span>(VERBS)[plural])             <span class="py-com"># agrees with the subject</span>
+    <span class="py-fn">noun_phrase</span>(rng, out)                             <span class="py-com"># the object</span>
+    <span class="py-kw">return</span> out + [<span class="py-str">&quot;.&quot;</span>]
+
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">0</span>)
+train = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+test = [w <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2000</span>) <span class="py-kw">for</span> w <span class="py-kw">in</span> <span class="py-fn">sentence</span>(rng)]
+words = <span class="py-bi">sorted</span>(<span class="py-bi">set</span>(train))
+index = {w: i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(words)}
+train_ids, test_ids = np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> train]), np.<span class="py-fn">array</span>([index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> test])
+V, T, d, f = <span class="py-bi">len</span>(words), <span class="py-num">16</span>, <span class="py-num">32</span>, <span class="py-num">64</span>                   <span class="py-com"># vocabulary, context, width, MLP width</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">init</span>(layers, seed=<span class="py-num">0</span>):
+    gen = np.random.<span class="py-fn">default_rng</span>(seed)
+    p = <span class="py-bi">dict</span>(E=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (V, d)), P=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">0.1</span>, (T, d)),
+             U=gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(d), (d, V)), c=np.<span class="py-fn">zeros</span>(V))
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(layers):
+        <span class="py-kw">for</span> name, (rows, cols) <span class="py-kw">in</span> <span class="py-bi">dict</span>(Wq=(d, d), Wk=(d, d), Wv=(d, d), Wo=(d, d), W1=(d, f), W2=(f, d)).<span class="py-fn">items</span>():
+            p[<span class="py-str">f&quot;{l}{name}&quot;</span>] = gen.<span class="py-fn">normal</span>(<span class="py-num">0</span>, <span class="py-num">1</span> / math.<span class="py-fn">sqrt</span>(rows), (rows, cols))
+        p[<span class="py-str">f&quot;{l}b1&quot;</span>], p[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">zeros</span>(f), np.<span class="py-fn">zeros</span>(d)
+    <span class="py-kw">return</span> p
+
+
+<span class="py-kw">def</span> <span class="py-def">block</span>(p, l, x):
+    <span class="py-str">&quot;&quot;&quot;One block: causal attention, then an MLP, each added to the residual stream.&quot;&quot;&quot;</span>
+    n = x.shape[<span class="py-num">1</span>]
+    q, k, v = x @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>], x @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>]
+    s = np.<span class="py-fn">where</span>(np.<span class="py-fn">triu</span>(np.<span class="py-fn">ones</span>((n, n), dtype=bool), <span class="py-num">1</span>), -np.inf, q @ k.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) / math.<span class="py-fn">sqrt</span>(d))
+    a = np.<span class="py-fn">exp</span>(s - s.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>))
+    a /= a.<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    o = a @ v
+    x1 = x + o @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>]
+    z = x1 @ p[<span class="py-str">f&quot;{l}W1&quot;</span>] + p[<span class="py-str">f&quot;{l}b1&quot;</span>]
+    r = np.<span class="py-fn">maximum</span>(z, <span class="py-num">0</span>)
+    <span class="py-kw">return</span> x1 + r @ p[<span class="py-str">f&quot;{l}W2&quot;</span>] + p[<span class="py-str">f&quot;{l}b2&quot;</span>], (x, q, k, v, a, o, x1, z, r)
+
+
+<span class="py-kw">def</span> <span class="py-def">block_backward</span>(p, l, cache, dout, g):
+    <span class="py-str">&quot;&quot;&quot;Gradients of one block's weights, given the gradient at its output; returns the gradient at its input.&quot;&quot;&quot;</span>
+    x, q, k, v, a, o, x1, z, r = cache
+    g[<span class="py-str">f&quot;{l}W2&quot;</span>], g[<span class="py-str">f&quot;{l}b2&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btf,btd-&gt;fd&quot;</span>, r, dout), dout.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dz = (dout @ p[<span class="py-str">f&quot;{l}W2&quot;</span>].T) * (z &gt; <span class="py-num">0</span>)
+    g[<span class="py-str">f&quot;{l}W1&quot;</span>], g[<span class="py-str">f&quot;{l}b1&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btf-&gt;df&quot;</span>, x1, dz), dz.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))
+    dx1 = dout + dz @ p[<span class="py-str">f&quot;{l}W1&quot;</span>].T
+    g[<span class="py-str">f&quot;{l}Wo&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, o, dx1)
+    do = dx1 @ p[<span class="py-str">f&quot;{l}Wo&quot;</span>].T
+    da, dv = do @ v.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>), a.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ do
+    ds = a * (da - (da * a).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)) / math.<span class="py-fn">sqrt</span>(d)   <span class="py-com"># back through the softmax</span>
+    dq, dk = ds @ k, ds.<span class="py-fn">transpose</span>(<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">1</span>) @ q
+    <span class="py-kw">for</span> name, grad <span class="py-kw">in</span> ((<span class="py-str">&quot;Wq&quot;</span>, dq), (<span class="py-str">&quot;Wk&quot;</span>, dk), (<span class="py-str">&quot;Wv&quot;</span>, dv)):
+        g[<span class="py-str">f&quot;{l}{name}&quot;</span>] = np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,bte-&gt;de&quot;</span>, x, grad)
+    <span class="py-kw">return</span> dx1 + dq @ p[<span class="py-str">f&quot;{l}Wq&quot;</span>].T + dk @ p[<span class="py-str">f&quot;{l}Wk&quot;</span>].T + dv @ p[<span class="py-str">f&quot;{l}Wv&quot;</span>].T
+
+
+<span class="py-kw">def</span> <span class="py-def">forward</span>(p, X):
+    x = p[<span class="py-str">&quot;E&quot;</span>][X] + p[<span class="py-str">&quot;P&quot;</span>][:X.shape[<span class="py-num">1</span>]]
+    caches = []
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">sum</span>(name.<span class="py-fn">endswith</span>(<span class="py-str">&quot;Wq&quot;</span>) <span class="py-kw">for</span> name <span class="py-kw">in</span> p)):
+        x, cache = <span class="py-fn">block</span>(p, l, x)
+        caches.<span class="py-fn">append</span>(cache)
+    logits = x @ p[<span class="py-str">&quot;U&quot;</span>] + p[<span class="py-str">&quot;c&quot;</span>]
+    logp = logits - logits.<span class="py-bi">max</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)
+    <span class="py-kw">return</span> logp - np.<span class="py-fn">log</span>(np.<span class="py-fn">exp</span>(logp).<span class="py-bi">sum</span>(-<span class="py-num">1</span>, keepdims=<span class="py-kw">True</span>)), (X, x, caches)
+
+
+<span class="py-kw">def</span> <span class="py-def">loss_and_grads</span>(p, X, Y):
+    logp, (X, x, caches) = <span class="py-fn">forward</span>(p, X)
+    loss = -np.<span class="py-fn">take_along_axis</span>(logp, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>).<span class="py-fn">mean</span>()
+    dl = np.<span class="py-fn">exp</span>(logp)                                 <span class="py-com"># softmax minus one-hot, averaged</span>
+    np.<span class="py-fn">put_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], np.<span class="py-fn">take_along_axis</span>(dl, Y[..., <span class="py-kw">None</span>], -<span class="py-num">1</span>) - <span class="py-num">1</span>, -<span class="py-num">1</span>)
+    dl /= Y.size
+    g = {<span class="py-str">&quot;U&quot;</span>: np.<span class="py-fn">einsum</span>(<span class="py-str">&quot;btd,btv-&gt;dv&quot;</span>, x, dl), <span class="py-str">&quot;c&quot;</span>: dl.<span class="py-bi">sum</span>((<span class="py-num">0</span>, <span class="py-num">1</span>))}
+    dx = dl @ p[<span class="py-str">&quot;U&quot;</span>].T
+    <span class="py-kw">for</span> l <span class="py-kw">in</span> <span class="py-bi">reversed</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(caches))):
+        dx = <span class="py-fn">block_backward</span>(p, l, caches[l], dx, g)
+    g[<span class="py-str">&quot;P&quot;</span>], g[<span class="py-str">&quot;E&quot;</span>] = dx.<span class="py-bi">sum</span>(<span class="py-num">0</span>), np.<span class="py-fn">zeros_like</span>(p[<span class="py-str">&quot;E&quot;</span>])
+    np.add.<span class="py-fn">at</span>(g[<span class="py-str">&quot;E&quot;</span>], X, dx)
+    <span class="py-kw">return</span> loss, g
+
+
+<span class="py-kw">def</span> <span class="py-def">batch</span>(ids, size, rs):
+    starts = rs.<span class="py-fn">integers</span>(<span class="py-num">0</span>, <span class="py-bi">len</span>(ids) - T - <span class="py-num">1</span>, size)
+    <span class="py-kw">return</span> np.<span class="py-fn">stack</span>([ids[s:s + T] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts]), np.<span class="py-fn">stack</span>([ids[s + <span class="py-num">1</span>:s + T + <span class="py-num">1</span>] <span class="py-kw">for</span> s <span class="py-kw">in</span> starts])
+
+
+<span class="py-kw">def</span> <span class="py-def">train_model</span>(layers, steps=<span class="py-num">1000</span>, lr=<span class="py-num">3e-3</span>, beta1=<span class="py-num">0.9</span>, beta2=<span class="py-num">0.95</span>, decay=<span class="py-num">0.1</span>):
+    <span class="py-str">&quot;&quot;&quot;Module 5's training run: AdamW, decay on the matrices only.&quot;&quot;&quot;</span>
+    p, rs = <span class="py-fn">init</span>(layers), np.random.<span class="py-fn">default_rng</span>(<span class="py-num">1</span>)
+    m = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    v = {name: np.<span class="py-fn">zeros_like</span>(w) <span class="py-kw">for</span> name, w <span class="py-kw">in</span> p.<span class="py-fn">items</span>()}
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, steps + <span class="py-num">1</span>):
+        _, g = <span class="py-fn">loss_and_grads</span>(p, *<span class="py-fn">batch</span>(train_ids, <span class="py-num">32</span>, rs))
+        <span class="py-kw">for</span> name <span class="py-kw">in</span> p:
+            m[name] = beta1 * m[name] + (<span class="py-num">1</span> - beta1) * g[name]
+            v[name] = beta2 * v[name] + (<span class="py-num">1</span> - beta2) * g[name] ** <span class="py-num">2</span>
+            direction = (m[name] / (<span class="py-num">1</span> - beta1 ** step)) / (np.<span class="py-fn">sqrt</span>(v[name] / (<span class="py-num">1</span> - beta2 ** step)) + <span class="py-num">1e-8</span>)
+            p[name] -= lr * (direction + (decay * p[name] <span class="py-kw">if</span> p[name].ndim == <span class="py-num">2</span> <span class="py-kw">else</span> <span class="py-num">0</span>))
+    <span class="py-kw">return</span> p
+
+
+models = {<span class="py-str">&quot;one block&quot;</span>: <span class="py-fn">train_model</span>(<span class="py-num">1</span>), <span class="py-str">&quot;two blocks&quot;</span>: <span class="py-fn">train_model</span>(<span class="py-num">2</span>)}
+
+<span class="py-com"># The test: after the words before the verb, which of four endings is right? The right one keeps the</span>
+<span class="py-com"># sentence's verb and object; the three others take a verb of the wrong number and a new object.</span>
+qrng = random.<span class="py-fn">Random</span>(<span class="py-num">7</span>)
+questions = []
+<span class="py-kw">while</span> <span class="py-bi">len</span>(questions) &lt; <span class="py-num">600</span>:
+    s = <span class="py-fn">sentence</span>(qrng)
+    at = <span class="py-bi">next</span>(i <span class="py-kw">for</span> i, w <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(s) <span class="py-kw">if</span> <span class="py-bi">any</span>(w <span class="py-kw">in</span> pair <span class="py-kw">for</span> pair <span class="py-kw">in</span> VERBS))
+    plural = s[at] <span class="py-kw">in</span> [pl <span class="py-kw">for</span> _, pl <span class="py-kw">in</span> VERBS]
+    options = [s[at:]]
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">3</span>):
+        wrong = [qrng.<span class="py-fn">choice</span>(VERBS)[<span class="py-kw">not</span> plural]]
+        <span class="py-fn">noun_phrase</span>(qrng, wrong)
+        options.<span class="py-fn">append</span>(wrong + [<span class="py-str">&quot;.&quot;</span>])
+    <span class="py-kw">if</span> <span class="py-num">1</span> + at + <span class="py-bi">max</span>(<span class="py-bi">map</span>(len, options)) &lt;= T:             <span class="py-com"># everything fits in the context window</span>
+        questions.<span class="py-fn">append</span>((s[:at], options))
+
+
+<span class="py-kw">def</span> <span class="py-def">option_scores</span>(p, context, option):
+    <span class="py-str">&quot;&quot;&quot;The option's total log-probability after the context, and its number of tokens.&quot;&quot;&quot;</span>
+    ids = [index[w] <span class="py-kw">for</span> w <span class="py-kw">in</span> [<span class="py-str">&quot;.&quot;</span>] + context + option]
+    logp, _ = <span class="py-fn">forward</span>(p, np.<span class="py-fn">array</span>([ids]))
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>(logp[<span class="py-num">0</span>, t - <span class="py-num">1</span>, ids[t]] <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(ids) - <span class="py-bi">len</span>(option), <span class="py-bi">len</span>(ids))), <span class="py-bi">len</span>(option)
+
+
+<span class="py-kw">def</span> <span class="py-def">wilson</span>(k, n, z=<span class="py-num">1.96</span>):                             <span class="py-com"># a 95% interval for a proportion k/n</span>
+    centre = (k / n + z * z / (<span class="py-num">2</span> * n)) / (<span class="py-num">1</span> + z * z / n)
+    half = z * math.<span class="py-fn">sqrt</span>(k / n * (<span class="py-num">1</span> - k / n) / n + z * z / (<span class="py-num">4</span> * n * n)) / (<span class="py-num">1</span> + z * z / n)
+    <span class="py-kw">return</span> centre - half, centre + half
+
+
+n, near = <span class="py-bi">len</span>(questions), np.<span class="py-fn">array</span>([<span class="py-str">&quot;near&quot;</span> <span class="py-kw">in</span> c <span class="py-kw">for</span> c, _ <span class="py-kw">in</span> questions])
+right = {}
+<span class="py-kw">for</span> name, p <span class="py-kw">in</span> models.<span class="py-fn">items</span>():
+    scores = [[<span class="py-fn">option_scores</span>(p, c, o) <span class="py-kw">for</span> o <span class="py-kw">in</span> opts] <span class="py-kw">for</span> c, opts <span class="py-kw">in</span> questions]
+    right[name, <span class="py-str">&quot;sum&quot;</span>] = np.<span class="py-fn">array</span>([np.<span class="py-fn">argmax</span>([t <span class="py-kw">for</span> t, _ <span class="py-kw">in</span> sc]) == <span class="py-num">0</span> <span class="py-kw">for</span> sc <span class="py-kw">in</span> scores])
+    right[name, <span class="py-str">&quot;per token&quot;</span>] = np.<span class="py-fn">array</span>([np.<span class="py-fn">argmax</span>([t / k <span class="py-kw">for</span> t, k <span class="py-kw">in</span> sc]) == <span class="py-num">0</span> <span class="py-kw">for</span> sc <span class="py-kw">in</span> scores])
+    <span class="py-kw">if</span> name == <span class="py-str">&quot;two blocks&quot;</span>:
+        example = <span class="py-bi">next</span>(i <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(n) <span class="py-kw">if</span> right[name, <span class="py-str">&quot;per token&quot;</span>][i] <span class="py-kw">and</span> <span class="py-kw">not</span> right[name, <span class="py-str">&quot;sum&quot;</span>][i])
+        example_scores = scores[example]
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{n} questions with 4 endings each; {near.sum()} have a near phrase before the verb&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;model       scoring     accuracy   95% interval   after a near phrase&quot;</span>)
+<span class="py-kw">for</span> (name, how), r <span class="py-kw">in</span> right.<span class="py-fn">items</span>():
+    low, high = <span class="py-fn">wilson</span>(r.<span class="py-bi">sum</span>(), n)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:11s} {how:9s}   {r.mean():8.3f}   {low:.3f}-{high:.3f}   {r[near].mean():.3f}&quot;</span>)
+
+
+<span class="py-kw">def</span> <span class="py-def">paired</span>(a, b):
+    <span class="py-str">&quot;&quot;&quot;Difference in accuracy of a over b on the same questions, with a 95% interval.&quot;&quot;&quot;</span>
+    only_a, only_b = <span class="py-bi">int</span>((a &amp; ~b).<span class="py-bi">sum</span>()), <span class="py-bi">int</span>((b &amp; ~a).<span class="py-bi">sum</span>())
+    diff = (only_a - only_b) / n
+    se = math.<span class="py-fn">sqrt</span>(only_a + only_b - (only_a - only_b) ** <span class="py-num">2</span> / n) / n
+    <span class="py-kw">return</span> only_a, only_b, diff, diff - <span class="py-num">1.96</span> * se, diff + <span class="py-num">1.96</span> * se
+
+
+<span class="py-kw">for</span> a, b <span class="py-kw">in</span> (((<span class="py-str">&quot;two blocks&quot;</span>, <span class="py-str">&quot;per token&quot;</span>), (<span class="py-str">&quot;two blocks&quot;</span>, <span class="py-str">&quot;sum&quot;</span>)), ((<span class="py-str">&quot;two blocks&quot;</span>, <span class="py-str">&quot;per token&quot;</span>), (<span class="py-str">&quot;one block&quot;</span>, <span class="py-str">&quot;per token&quot;</span>))):
+    only_a, only_b, diff, low, high = <span class="py-fn">paired</span>(right[a], right[b])
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{' '.join(a)} against {' '.join(b)}:&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;  right only by the first {only_a}, only by the second {only_b}&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;  difference {diff:.3f}, 95% interval {low:.3f} to {high:.3f}&quot;</span>)
+context, options = questions[example]
+<span class="py-bi">print</span>(<span class="py-str">&quot;a question the two scorings answer differently, after:&quot;</span>, <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(context))
+<span class="py-kw">for</span> option, (total, k) <span class="py-kw">in</span> <span class="py-bi">zip</span>(options, example_scores):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;  {' '.join(option):32s} total {total:6.2f} nats, per token {total / k:6.2f}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>600 questions with 4 endings each; 142 have a near phrase before the verb
+model       scoring     accuracy   95% interval   after a near phrase
+one block   sum            0.787   0.752-0.818   0.239
+one block   per token      0.820   0.787-0.849   0.239
+two blocks  sum            0.947   0.926-0.962   0.930
+two blocks  per token      1.000   0.994-1.000   1.000
+two blocks per token against two blocks sum:
+  right only by the first 32, only by the second 0
+  difference 0.053, 95% interval 0.035 to 0.071
+two blocks per token against one block per token:
+  right only by the first 108, only by the second 0
+  difference 0.180, 95% interval 0.149 to 0.211
+a question the two scorings answer differently, after: the bee
+  follows the red red dog .        total -10.57 nats, per token  -1.76
+  follow a bee .                   total -10.37 nats, per token  -2.59
+  like some red dogs .             total -12.99 nats, per token  -2.60
+  like a quiet small frog .        total -15.75 nats, per token  -2.62</code></pre></div>
+</div>
+<p>每个错误结尾的动词单复数都是错的，所以能把握主谓一致的模型应该一题不错。按每词元打分，双块模型 600 道全对。按总对数概率打分，它错了 32 道：只要某个错误结尾比正确结尾短，它较少的词元就可能抵过动词错误的代价，打印出来的那道题就是这样。单块模型也从归一化中得到一点好处，但在 near 短语之后，它接近随机猜测水平，只有 0.239，因为它分不清动词需要哪种单复数（模块 5）。在同一批题目上，双块模型高出 18 个百分点，全部来自带 near 短语的题目。在 100% 时，区间是 0.994 到 1，而不是一个点：在 600 道题上一题不错，真实的错误率仍可能有 0.5% 左右。</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>本站相关内容</h2></div>
+<p><a href="../ai-maths/module_18_ZH.html#standard-error">AI 与大语言模型的数学基础，模块 18</a> 推导标准误和<a href="../ai-maths/module_18_ZH.html#paired">配对比较</a>。<a href="../ai/module_07_ZH.html#s12">AI 系列模块 7</a> 说明如何评估关于模型的一项声明，<a href="../ai/module_09_ZH.html#s12">AI 系列模块 9</a> 评估经过后训练的模型。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-13-1"><div class="ex-label"><span class="ex-num">练习 13.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">一个区间</span></div>
+<p>某个模型在一个由 400 道四选一题目组成的基准上得 55%。给出它准确率的 95% 区间。它明显好于随机猜测吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mrow><mn>0.55</mn><mo>×</mo><mn>0.45</mn><mi mathvariant="normal">/</mi><mn>400</mn></mrow></msqrt><mo>≈</mo><mn>0.0249</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{SE}=\sqrt{0.55\times0.45/400}\approx0.0249\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">SE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.55</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.45/400</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.0249</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以区间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1.96</mn><mo>×</mo><mn>0.0249</mn><mo>≈</mo><mo>±</mo><mn>4.9</mn></mrow><annotation encoding="application/x-tex">\pm1.96\times0.0249\approx\pm4.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0249</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">4.9</span></span></span></span> 个百分点，即 50.1% 到 59.9%。在四个选项中随机猜测得 25%，远低于这个区间，所以这个模型明显好于随机猜测，只是它的确切准确率上下各有约五个百分点的不确定性。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-13-2"><div class="ex-label"><span class="ex-num">练习 13.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">哪个答案胜出</span></div>
+<p>一道题有三个答案，各答案词元的对数概率如下：A 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1.2</mn><mo separator="true">,</mo><mo>−</mo><mn>0.4</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">(-1.2,-0.4)\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1.2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">0.4</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>B 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>0.9</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">(-0.9)\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.9</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>C 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>0.5</mn><mo separator="true">,</mo><mo>−</mo><mn>0.6</mn><mo separator="true">,</mo><mo>−</mo><mn>0.7</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(-0.5,-0.6,-0.7)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">0.6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">0.7</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>按总对数概率打分选哪个答案？按每词元平均打分又选哪个？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>总和分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.6</mn><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">-1.6\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">-0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.9</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.8</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">-1.8\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以按总和选 B，也就是最短的那个。每词元平均分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.8</mn><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">-0.8\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">-0.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.9</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">-0.6\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以按每词元平均是 C 胜出：它最长，但它的每个词元都比 B 唯一的那个词元更可能。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-13-3"><div class="ex-label"><span class="ex-num">练习 13.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">需要多少道题</span></div>
+<p>两个准确率都在 70% 左右的模型，预计相差 2 个百分点，并在 10% 的题目上有分歧。如果每个模型各在自己的一套题目上打分，需要多少道题，才能使它们之差的 95% 区间半宽为 2 个百分点？如果两者在同一批题目上打分，又需要多少道？为什么这样宽的区间还不足以让人相当有把握地检测出这个差异？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>在不同的题目集上，差的方差为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mi mathvariant="normal">/</mi><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2\times0.7\times0.3/n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3/</span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><msqrt><mrow><mn>0.42</mn><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msqrt><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">1.96\sqrt{0.42/n}=0.02</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord">1.96</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.42/</span><span class="mord mathnormal">n</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.02</span></span></span></span> 得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0.42</mn><mo>×</mo><mo stretchy="false">(</mo><mn>1.96</mn><mi mathvariant="normal">/</mi><mn>0.02</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>≈</mo><mn>4,034</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n=0.42\times(1.96/0.02)^2\approx4{,}034\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.42</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1.96/0.02</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">034</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每个模型各需这么多道题。在同一批题目上，方差约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(d-\delta^2)/n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中分歧率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">d=0.1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.02</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\delta=0.02\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.02</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0.0996</mn><mo>×</mo><mo stretchy="false">(</mo><mn>1.96</mn><mi mathvariant="normal">/</mi><mn>0.02</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>≈</mo><mn>957</mn><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">n=0.0996\times(1.96/0.02)^2\approx957\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.0996</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1.96/0.02</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">957</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>配对只需要四分之一的题目。真实差异为 2 个百分点时，以它为中心、半宽为 2 个百分点的区间正好碰到零，所以有一半的时候，测得的差异并不显著。要有 80% 的机会检测出这个差异，半宽必须是差异的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1.96</mn><mo>+</mo><mn>0.84</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">1.96/(1.96+0.84)\approx0.7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.96/</span><span class="mopen">(</span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.84</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.7</span></span></span></span> 倍，这又需要大约两倍的题目。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么按总对数概率给答案打分可能偏向错误答案？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每个词元都要花掉对数概率，所以短的错误答案可能胜过长的正确答案</button></li><li><button type="button" class="quiz-opt" data-i="1">长答案总是错的</button></li><li><button type="button" class="quiz-opt" data-i="2">模型无法计算多于一个词元的概率</button></li></ol><div class="quiz-expl" hidden>除以词元数或字符数，可以减轻对长度的惩罚。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>某个模型在 1,000 道题上得 70%。它的 95% 区间大约是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">±0.5 个百分点</button></li><li><button type="button" class="quiz-opt" data-i="1">±2.8 个百分点</button></li><li><button type="button" class="quiz-opt" data-i="2">±10 个百分点</button></li></ol><div class="quiz-expl" hidden><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><msqrt><mrow><mn>0.7</mn><mo>×</mo><mn>0.3</mn><mi mathvariant="normal">/</mi><mn>1000</mn></mrow></msqrt><mo>≈</mo><mn>0.028</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1.96\sqrt{0.7\times0.3/1000}\approx0.028\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord">1.96</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.3/1000</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.028</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么要在同一批题目上比较两个模型？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这会让两个模型都更准确</button></li><li><button type="button" class="quiz-opt" data-i="1">两者都答对或都答错的题目相互抵消，只有分歧带有噪声</button></li><li><button type="button" class="quiz-opt" data-i="2">这样就不再需要置信区间</button></li></ol><div class="quiz-expl" hidden>只要两个模型在大多数题目上意见一致，配对差的标准误就更小。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="13"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_12_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">稳定性、精度与一次训练的成本</span></a>
+  <a class="mnav next" href="module_14_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">适配基础模型</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
