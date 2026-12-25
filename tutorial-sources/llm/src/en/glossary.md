@@ -126,7 +126,7 @@ lead: Look up the terms used in the lessons.
 | μTransfer | Tuning hyperparameters on a small model in μP and using them unchanged on a large one. |
 | Loss spike | A sudden jump in the training loss, which may recover or diverge. |
 | Gradient clipping | Rescaling the gradient when its norm exceeds a threshold. |
-| z-loss | A penalty on $(\log Z)^2$ that holds the softmax normaliser near zero. |
+| z-loss | A penalty on $(\log Z)^2$ that holds the logarithm of the softmax normaliser $Z$ near zero. |
 | QK-norm | Normalising queries and keys before their dot product, which bounds attention scores. |
 | bf16 | A 16-bit float with fp32's 8 exponent bits and 7 fraction bits. |
 | Mixed precision | Computing in 16 bits while keeping a 32-bit master copy of the weights and the optimiser state. |

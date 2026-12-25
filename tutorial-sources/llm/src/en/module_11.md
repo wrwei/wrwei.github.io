@@ -37,7 +37,7 @@ same(cosine_(500000), floor_)
 Why decay at all? Near a minimum the gradient still carries noise from the batch, so the weights never settle: each step lands them a little off the bottom, and the higher the learning rate, the further off. Lowering the learning rate at the end lets them settle, and the loss drops in the last part of a run for this reason more than because anything new is learned.
 
 ::: example The noise floor of a learning rate
-Take a one-dimensional loss $\tfrac12h\theta^2$ whose gradient $h\theta$ comes with independent noise of variance $\sigma^2$. One step gives $\theta\leftarrow(1-\eta h)\theta-\eta\xi$, so the variance of $\theta$ settles where $V=(1-\eta h)^2V+\eta^2\sigma^2$, that is $V=\eta\sigma^2/\bigl(h(2-\eta h)\bigr)$, and the expected loss sits $\tfrac12hV$ above the minimum. With $h=\sigma^2=1$, a learning rate of 0.1 leaves 0.0263 and a learning rate of 0.01 leaves 0.00251: a tenth of the learning rate, about a tenth of the excess loss.
+Take a one-dimensional loss $\tfrac12h\theta^2$ whose gradient $h\theta$ comes with independent noise $\xi$ of variance $\sigma^2$. One step gives $\theta\leftarrow(1-\eta h)\theta-\eta\xi$, so the variance of $\theta$ settles where $V=(1-\eta h)^2V+\eta^2\sigma^2$, that is $V=\eta\sigma^2/\bigl(h(2-\eta h)\bigr)$, and the expected loss sits $\tfrac12hV$ above the minimum. With $h=\sigma^2=1$, a learning rate of 0.1 leaves 0.0263 and a learning rate of 0.01 leaves 0.00251: a tenth of the learning rate, about a tenth of the excess loss.
 ```check
 eta1, h1, s2_ = symbols("eta1 h1 s2_", positive=True)
 V_ = eta1*s2_/(h1*(2 - eta1*h1))

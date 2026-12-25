@@ -21,7 +21,7 @@ $$
 Here $E$ stands for the loss of an ideal model, the entropy of the text, though a fitted $E$ only estimates it, and fits of the same runs can disagree (below); $A/N^\alpha$ is what a model of $N$ parameters misses however long it trains; and $B/D^\beta$ is what training on only $D$ tokens costs. The constants are fitted to training runs, and belong to one corpus, one tokenizer and one recipe. Plotted without subtracting $E$, the loss bends on log–log axes and flattens towards the floor.
 
 ::: example Reading a power law
-A model family's loss above the floor is 0.80 nats per token at $10^8$ parameters and 0.36 at $10^9$. A tenfold increase multiplied it by $0.36/0.80=0.45$, so $\alpha=-\log_{10}0.45\approx0.347$, and that is the slope of the line on log–log axes. At $10^{10}$ parameters the law predicts $0.36\times0.45=0.162$: each tenfold step buys the same factor, and so less in absolute terms than the one before.
+A model family's loss above the floor is 0.80 nats per token at $10^8$ parameters and 0.36 at $10^9$. A tenfold increase multiplied it by $0.36/0.80=0.45$, so $\alpha=-\log_{10}0.45\approx0.347$, and the line on log–log axes has slope $-\alpha$. At $10^{10}$ parameters the law predicts $0.36\times0.45=0.162$: each tenfold step buys the same factor, and so less in absolute terms than the one before.
 ```check
 ratio_ = Rational(36, 100)/Rational(80, 100)
 same(ratio_, Rational(45, 100))
@@ -259,7 +259,7 @@ same(sqrt(Rational(6*10**25, 120))/N23, 10)
 :::: exercise What more data buys {#ex-10-2} ★★
 With the refit, predict the loss of a model of 1 billion parameters trained on 20 billion tokens, and on 200 billion. What is the lowest loss a model of this size could reach with unlimited data, and how much of the gap to it does the tenfold data close?
 ::: solution
-The model term is $482.01/(10^9)^{0.3478}\approx0.357$, so the floor for this size is $1.8172+0.357\approx2.174$. The data term is 0.356 at 20 billion tokens, a loss of 2.530, and 0.153 at 200 billion, a loss of 2.328. Tenfold data multiplies the data term by $10^{-0.3658}\approx0.431$, closing 57% of the gap to 2.174; the remaining gap needs a larger model.
+The model term is $482.01/(10^9)^{0.3478}\approx0.357$, so the floor for this size is $1.8172+0.357\approx2.174$. The data term is 0.356 at 20 billion tokens, a loss of 2.530, and 0.153 at 200 billion, a loss of 2.328. Tenfold data multiplies the data term by $10^{-0.3658}\approx0.431$, closing 57% of the gap to 2.174. More data would close more of it, ever more slowly, but no amount of data takes this model below 2.174: that needs a larger model.
 ```check
 m1 = A_/Float(1e9)**al_
 d20 = B_/Float(2e10)**be_

@@ -46,3 +46,23 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 一道题中的 n 元组数 | $L-n+1$ | 一道 $L$ 个词元的题目。 |
 | 温度采样 | $p_i=\dfrac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}}$ | $q_i$ 为在文本中所占的份额；$\tau=1$ 为自然份额，$\tau\to\infty$ 为均匀分布。 |
 | 一个来源的轮数 | $\dfrac{\text{权重}\times\text{训练词元数}}{\text{来源中的词元数}}$ | 大约 4 轮以内代价很小（Muennighoff 等，2023，针对整个数据集；用于单个来源时是经验法则）。 |
+
+## 规模 {#part4}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 幂律 | $y=cx^{-\alpha}$，在双对数坐标上是一条斜率为 $-\alpha$ 的直线 | $x$ 每乘以 10，$y$ 就乘以 $10^{-\alpha}$。 |
+| 缩放定律 | $L(N,D)=E+\dfrac{A}{N^\alpha}+\dfrac{B}{D^\beta}$ | $N$ 个参数，$D$ 个训练词元；常数针对一个语料和一套训练方案拟合。 |
+| 重新拟合的 Chinchilla 定律 | $L=1.8172+\dfrac{482.01}{N^{0.3478}}+\dfrac{2085.43}{D^{0.3658}}$ | 在 Chinchilla 的数据上，单位为每词元奈特（Besiroglu 等，2024）。 |
+| 计算最优分配 | $N_{\text{opt}}=G(C/6)^a$，$D_{\text{opt}}=G^{-1}(C/6)^b$ | $a=\beta/(\alpha+\beta)$，$b=\alpha/(\alpha+\beta)$，$G=(\alpha A/(\beta B))^{1/(\alpha+\beta)}$；在最优点，模型项是数据项的 $\beta/\alpha$ 倍。 |
+| 每参数二十个词元 | $C=6N\cdot20N$，所以 $N=\sqrt{C/120}$ | 来自 Chinchilla 所研究预算的经验法则。 |
+| 推理成本 | 每个生成的词元 $\approx2N$ 次浮点运算 | 只计前向传播。 |
+| 余弦调度 | $\eta(t)=\eta_{\min}+\tfrac12(\eta_{\max}-\eta_{\min})\Bigl(1+\cos\dfrac{\pi(t-W)}{S-W}\Bigr)$ | 在 $W$ 个预热步之后，训练共 $S$ 步。 |
+| SGD 的噪声下限 | 多出的损失为 $\tfrac12hV$，其中 $V=\dfrac{\eta\sigma^2}{h(2-\eta h)}$ | 曲率为 $h$ 的二次函数，梯度噪声的方差为 $\sigma^2$。 |
+| 梯度噪声尺度 | $B_{\text{noise}}=\operatorname{tr}(\Sigma)/\lvert G\rvert^2$ | $\Sigma$ 为单个样本梯度的协方差，$G$ 为真实梯度。 |
+| 步数和词元数与 batch 大小的关系 | $S=S_{\min}(1+B_{\text{noise}}/B)$，$D=D_{\min}(1+B/B_{\text{noise}})$ | $D_{\min}=S_{\min}B_{\text{noise}}$，batch 大小 $B$ 以词元计；在 $B=B_{\text{noise}}$ 处，两者都是各自最小值的两倍。 |
+| Adam 的 μP | 隐藏矩阵的学习率和输出层 $\times\,n_0/n$ | 宽度为 $n$，基准宽度为 $n_0$；输入层和偏置不变。 |
+| 梯度裁剪 | $g\leftarrow g\min(1,c/\lVert g\rVert)$ | 在所有参数上计算的全局范数。 |
+| z-loss | $\lambda(\log Z)^2$，$Z=\sum_je^{z_j}$ | PaLM 使用 $\lambda=10^{-4}$；把每个 logit 都平移同一个量，交叉熵不变。 |
+| 混合精度 AdamW 的内存 | 每个参数 16 字节：$2+2+4+4+4$ | bf16 权重和梯度，fp32 主权重和两个矩；激活值另计。 |
+| GPU 小时数 | $\dfrac{6ND}{\text{峰值}\times\text{MFU}\times3600}$ | 大型训练的模型浮点运算利用率约为 40%。 |

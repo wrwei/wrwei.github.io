@@ -103,3 +103,34 @@ lead: 查阅课程中使用的术语。
 | 数据表（datasheet） | 记录一个数据集为什么创建、包含什么、如何收集和处理、可以怎样使用的文档。 |
 | 数据卡（data card） | 数据集的结构化摘要，思路与数据表相同。 |
 | 清单（manifest） | 列出语料每个组成部分及其来源、日期、许可、过滤器和词元数的列表。 |
+
+## 规模 {#part4}
+
+| 术语 | 含义 |
+|---|---|
+| 幂律（power law） | 关系式 $y=cx^{-\alpha}$，在双对数坐标上是一条直线。 |
+| 缩放定律（scaling law） | 用模型规模、数据量和计算量表示损失的拟合公式。 |
+| 不可约损失（irreducible loss） | 缩放定律的下限 $E$，代表理想模型的损失，即文本的熵；拟合出的 $E$ 只是对它的估计。 |
+| 等计算量曲线（isoFLOP profile） | 用相同计算量训练的不同规模模型的最终损失。 |
+| 计算最优（compute-optimal） | 在给定计算预算下给出最低损失的模型规模和词元数。 |
+| 每参数词元数（tokens per parameter） | 训练词元数除以参数量；在 Chinchilla 所研究的预算下约为 20。 |
+| 过度训练（over-training） | 用比计算最优更多的词元训练模型，使它用起来更便宜。 |
+| 涌现能力（emergent ability） | 在较小的模型中不存在、在较大的模型中存在、无法通过外推预测的能力。 |
+| 预热（warmup） | 在训练最初的若干步内，把学习率从接近零逐渐提高。 |
+| 余弦衰减（cosine decay） | 沿半个余弦周期把学习率从峰值降到下限。 |
+| 预热-稳定-衰减（warmup–stable–decay，WSD） | 在训练的大部分时间里保持峰值学习率、只在最后衰减的调度。 |
+| 梯度噪声尺度（gradient noise scale） | 使 batch 梯度的噪声与梯度本身一样大的 batch 大小。 |
+| 临界 batch 大小（critical batch size） | 训练所需的步数和词元数都是各自最小值两倍时的 batch 大小；远超过它时，更大的 batch 几乎不再减少步数。 |
+| 标准参数化（standard parametrisation） | 权重以方差 $1/\text{扇入}$ 初始化，所有层共用一个学习率。 |
+| 最大更新参数化（maximal update parametrisation，μP） | 随宽度重新缩放各层，使最佳学习率保持不变。 |
+| μTransfer | 在 μP 下于小模型上调好超参数，再原封不动地用于大模型。 |
+| 损失尖峰（loss spike） | 训练损失突然跳高，之后可能恢复，也可能发散。 |
+| 梯度裁剪（gradient clipping） | 在梯度的范数超过阈值时，把梯度按比例缩小。 |
+| z-loss | 对 $(\log Z)^2$ 的惩罚，把 softmax 归一化常数 $Z$ 的对数保持在零附近。 |
+| QK-norm | 在点积之前对查询和键做归一化，从而约束注意力分数。 |
+| bf16 | 一种 16 位浮点数，有与 fp32 相同的 8 个指数位，以及 7 个尾数位。 |
+| 混合精度（mixed precision） | 用 16 位计算，同时以 32 位保存权重的主副本和优化器状态。 |
+| 激活检查点（activation checkpointing） | 只保留一部分激活值，其余的在反向传播中重新计算。 |
+| ZeRO（零冗余优化器） | 把优化器状态、梯度和权重分片到做数据并行的各块 GPU 上。 |
+| 模型浮点运算利用率（model FLOPs utilisation，MFU） | 模型自身的计算所达到的 GPU 峰值浮点运算速率的比例。 |
+| 数据并行、张量并行、流水线并行和上下文并行（data, tensor, pipeline and context parallelism） | 分别把 batch、每次矩阵乘法、各层或一个长序列拆分到多块 GPU 上。 |
