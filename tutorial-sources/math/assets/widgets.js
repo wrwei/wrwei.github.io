@@ -1109,6 +1109,43 @@
     mhRoot.querySelector('[data-mh-reset]').addEventListener('click',function(){mhBands.value='20';mhRows.value='5';mhDraw();});
     mhDraw();
   }
+  var scRoot=document.querySelector('[data-widget="scaling"]');
+  if(scRoot){
+    var SC_FITS={refit:{E:1.8172,A:482.01,B:2085.43,al:0.3478,be:0.3658},hoffmann:{E:1.6934,A:406.4,B:410.7,al:0.3392,be:0.2849}};
+    scRoot.innerHTML='<div class="widget-controls"><label style="flex:1 1 13rem">'+(zh?'计算预算（FLOPs，对数刻度）':'Compute budget (FLOPs, log scale)')+'<input data-sc-budget type="range" min="18" max="26" step="0.1" value="21"></label><label style="flex:1 1 13rem">'+(zh?'你的模型与最优规模之比（对数刻度）':'Your model against the optimum (log scale)')+'<input data-sc-size type="range" min="-2" max="2" step="0.05" value="0"></label><label>'+(zh?'拟合':'Fit')+'<select data-sc-fit><option value="refit">'+(zh?'重新拟合（Besiroglu 等，2024）':'Refit (Besiroglu and others, 2024)')+'</option><option value="hoffmann">'+(zh?'原始拟合（Hoffmann 等，2022）':'Original fit (Hoffmann and others, 2022)')+'</option></select></label><button type="button" data-sc-reset>'+(zh?'重置':'Reset')+'</button></div><p class="sc-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 370" role="img" aria-label="'+(zh?'固定计算预算下损失随参数量变化的等计算量曲线：蓝色是所选预算，灰色是其他预算，虚线连接各预算的最优点，深色圆点是最优模型，橙色圆圈是你的模型。':'Loss against model size at a fixed compute budget, the isoFLOP valley: blue for the chosen budget, grey for other budgets, a dashed line through the optimum of each budget, a dark dot for the optimal model and an orange ring for yours.')+'"></svg><p style="font-size:13px;margin:0">'+(zh?'蓝色：所选预算。灰色：10¹⁸、10²⁰、10²²、10²⁴ 和 10²⁶ FLOPs 的预算。虚线：各预算的最优点。深色圆点：最优模型；橙色圆圈：你的模型。':'Blue: the chosen budget. Grey: budgets of 10¹⁸, 10²⁰, 10²², 10²⁴ and 10²⁶ FLOPs. Dashed: the optimum of each budget. Dark dot: the optimal model; orange ring: yours.')+'</p>';
+    var scBudget=scRoot.querySelector('[data-sc-budget]'),scSize=scRoot.querySelector('[data-sc-size]'),scFit=scRoot.querySelector('[data-sc-fit]'),scSvg=scRoot.querySelector('svg'),scStatus=scRoot.querySelector('.sc-status');
+    function scLaw(f,N,D){return f.E+f.A/Math.pow(N,f.al)+f.B/Math.pow(D,f.be);}
+    function scOpt(f,C){var G=Math.pow(f.al*f.A/(f.be*f.B),1/(f.al+f.be)),N=G*Math.pow(C/6,f.be/(f.al+f.be));return{N:N,D:C/(6*N)};}
+    function scSup(k){var s=String(k),m='⁰¹²³⁴⁵⁶⁷⁸⁹',o='';for(var i=0;i<s.length;i++)o+=s[i]==='-'?'⁻':m[Number(s[i])];return o;}
+    function scSig(x){return x>=100?Math.round(x).toLocaleString('en-US'):String(Number(x.toPrecision(3)));}
+    function scBig(x){if(zh){if(x>=1e12)return scSig(x/1e12)+' 万亿';if(x>=1e8)return scSig(x/1e8)+' 亿';if(x>=1e4)return scSig(x/1e4)+' 万';return scSig(x);}if(x>=1e12)return scSig(x/1e12)+' trillion';if(x>=1e9)return scSig(x/1e9)+' billion';if(x>=1e6)return scSig(x/1e6)+' million';return scSig(x/1e3)+' thousand';}
+    function scDraw(){
+      var c=Number(scBudget.value),s=Number(scSize.value),key=scFit.value==='hoffmann'?'hoffmann':'refit',f=SC_FITS[key],C=Math.pow(10,c),o=scOpt(f,C),lo=scLaw(f,o.N,o.D),Ny=o.N*Math.pow(10,s),Dy=C/(6*Ny),ly=scLaw(f,Ny,Dy),d=scRoot.dataset;
+      var L=64,R=650,T=16,Bt=310,X=function(v){return L+(R-L)*(v-6)/7;},Y=function(v){return Bt-(Bt-T)*(v-1.6)/2.4;};
+      var out='';
+      [1.6,2,2.4,2.8,3.2,3.6,4].forEach(function(v){out+='<line x1="'+L+'" y1="'+Y(v).toFixed(1)+'" x2="'+R+'" y2="'+Y(v).toFixed(1)+'" stroke="#e2e8f0"/><text x="'+(L-8)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end" fill="#64748b" style="font-size:13px">'+v.toFixed(1)+'</text>';});
+      for(var k=6;k<=13;k++)out+='<text x="'+X(k).toFixed(1)+'" y="'+(Bt+18)+'" text-anchor="middle" fill="#64748b" style="font-size:13px">10'+scSup(k)+'</text>';
+      out+='<line x1="'+L+'" y1="'+Bt+'" x2="'+R+'" y2="'+Bt+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+Bt+'" stroke="#94a3b8"/>';
+      out+='<text x="'+((L+R)/2)+'" y="'+(Bt+40)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'参数量 N（对数刻度）':'Parameters N (log scale)')+'</text><text x="16" y="'+((T+Bt)/2)+'" text-anchor="middle" fill="#475569" style="font-size:13px" transform="rotate(-90 16 '+((T+Bt)/2)+')">'+(zh?'损失（奈特/词元）':'Loss (nats per token)')+'</text>';
+      var curve=function(Cb){var segs=[],cur=[];for(var q=0;q<=280;q++){var v=6+7*q/280,N=Math.pow(10,v),l=scLaw(f,N,Cb/(6*N));if(l<=4){cur.push(X(v).toFixed(1)+','+Y(l).toFixed(1));}else if(cur.length){segs.push(cur);cur=[];}}if(cur.length)segs.push(cur);return segs;};
+      [18,20,22,24,26].forEach(function(cb){curve(Math.pow(10,cb)).forEach(function(sg){if(sg.length>1)out+='<polyline points="'+sg.join(' ')+'" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>';});});
+      var loc=[];for(var q=0;q<=80;q++){var oo=scOpt(f,Math.pow(10,18+q/10)),ll=scLaw(f,oo.N,oo.D),lv=Math.log(oo.N)/Math.LN10;if(ll<=4&&lv>=6&&lv<=13)loc.push(X(lv).toFixed(1)+','+Y(ll).toFixed(1));}
+      if(loc.length>1)out+='<polyline points="'+loc.join(' ')+'" fill="none" stroke="#1a2e4a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      curve(C).forEach(function(sg){if(sg.length>1)out+='<polyline points="'+sg.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="2.5"/>';});
+      var lvo=Math.log(o.N)/Math.LN10,lvy=Math.log(Ny)/Math.LN10;
+      out+='<circle cx="'+X(lvo).toFixed(1)+'" cy="'+Y(lo).toFixed(1)+'" r="6" fill="#1a2e4a"/>';
+      if(ly<=4&&lvy>=6&&lvy<=13)out+='<circle cx="'+X(lvy).toFixed(1)+'" cy="'+Y(ly).toFixed(1)+'" r="9" fill="none" stroke="#b45309" stroke-width="2.5"/>';
+      scSvg.innerHTML=out;
+      var e=Math.floor(c+1e-9),mant=Math.pow(10,c-e).toFixed(1);if(mant==='10.0'){mant='1.0';e++;}
+      var budgetText=mant+' × 10'+scSup(e),same=Math.abs(s)<1e-9,times=scSig(Math.pow(10,s)),off=ly>4||lvy<6||lvy>13;
+      if(zh)scStatus.textContent='预算 '+budgetText+' FLOPs。最优：'+scBig(o.N)+'参数，'+scBig(o.D)+'词元，每个参数 '+scSig(o.D/o.N)+' 个词元，损失 '+lo.toFixed(3)+' 奈特/词元。'+(same?'你的模型就是最优模型；拖动第二个滑块改变它的规模。':'你的模型：'+scBig(Ny)+'参数（最优规模的 '+times+' 倍），'+scBig(Dy)+'词元，每个参数 '+scSig(Dy/Ny)+' 个词元，损失 '+ly.toFixed(3)+'，比最优高 '+(ly-lo).toFixed(3)+'。'+(off?'它落在图外。':''));
+      else scStatus.textContent='Budget '+budgetText+' FLOPs. Optimum: '+scBig(o.N)+' parameters on '+scBig(o.D)+' tokens, '+scSig(o.D/o.N)+' tokens per parameter, loss '+lo.toFixed(3)+' nats per token. '+(same?'Your model is the optimum; move the second slider to change its size.':'Your model: '+scBig(Ny)+' parameters ('+times+' times the optimum) on '+scBig(Dy)+' tokens, '+scSig(Dy/Ny)+' tokens per parameter, loss '+ly.toFixed(3)+', '+(ly-lo).toFixed(3)+' above the optimum.'+(off?' It lies off the chart.':''));
+      d.c=c.toFixed(1);d.fit=key;d.nopt=o.N.toPrecision(4);d.dopt=o.D.toPrecision(4);d.ratio=(o.D/o.N).toFixed(2);d.lopt=lo.toFixed(4);d.n=Ny.toPrecision(4);d.l=ly.toFixed(4);d.gap=(ly-lo).toFixed(4);
+    }
+    scBudget.addEventListener('input',scDraw);scSize.addEventListener('input',scDraw);scFit.addEventListener('change',scDraw);
+    scRoot.querySelector('[data-sc-reset]').addEventListener('click',function(){scBudget.value='21';scSize.value='0';scFit.value='refit';scDraw();});
+    scDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

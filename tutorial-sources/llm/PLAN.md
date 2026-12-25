@@ -485,4 +485,5 @@ These depart from the plan above; the lessons are right and the plan is kept as 
    too phase-like to fit: the fitted floor fell below the entropy, and the exponents ran to the edge of
    the grid. Its Python instead simulates isoFLOP runs from the published refit of the Chinchilla law
    (Besiroglu and others, 2024) with noise, and recovers the optimum both ways the Chinchilla paper
-   did, with a parabola per budget and with a fitted parametric law. The lesson says so.
+   did, with a parabola per budget and with a fitted parametric law. The lesson says so. It cites
+   Linear Algebra Module 8 for least squares, not Module 7.
