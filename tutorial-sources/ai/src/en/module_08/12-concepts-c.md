@@ -406,6 +406,10 @@ a stage between broad pretraining and behavioural post-training. **Continued pre
 (CPT) starts from existing weights and continues the next-token objective, often on a
 new domain. Neither term alone defines a unique data recipe or optimiser schedule.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 14](../llm/module_14_EN.html#forgetting) explains forgetting and replay in continued pretraining, and distils a two-block model into one block.
+:::
+
 ### Extend context with data and a position recipe
 
 A longer window changes more than a position limit. It presents new offsets and more

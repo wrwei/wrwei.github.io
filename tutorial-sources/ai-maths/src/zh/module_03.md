@@ -54,6 +54,8 @@ print(f"{entropy:.4f} {cross_entropy:.4f} {cross_entropy - entropy:.4f}")
 ```
 :::
 
+[基础模型与预训练系列](../llm/index_ZH.html)在[它的模块 1](../llm/module_01_ZH.html#floor) 中用这一分解，把语言模型与一个熵精确已知的信源相比较。
+
 ## 练习 {#exercises}
 
 :::: exercise 均匀源 {#ex-3-1} ★

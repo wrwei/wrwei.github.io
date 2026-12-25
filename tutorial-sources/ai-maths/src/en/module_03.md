@@ -54,6 +54,8 @@ print(f"{entropy:.4f} {cross_entropy:.4f} {cross_entropy - entropy:.4f}")
 ```
 :::
 
+The [Foundation Models and Pre-training series](../llm/index.html) uses this decomposition in [its Module 1](../llm/module_01_EN.html#floor) to set language models against a source whose entropy is known exactly.
+
 ## Exercises {#exercises}
 
 :::: exercise Uniform source {#ex-3-1} ★

@@ -7,6 +7,10 @@ by precedent, and two questions that only arise at scale: whether the feed-forwa
 become a mixture of experts, and how hyperparameters tuned on a small model carry over to a large
 one.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 11](../llm/module_11_EN.html#mup) sweeps learning rates at three widths in standard parametrisation and in μP: the best rate drifts in one and stays put in the other.
+:::
+
 ### Counting a block
 
 [Module 06, Section 11](module_06_EN.html#s11) counts the parameters of a block. With $n_h$ query
@@ -487,6 +491,10 @@ A long run must not diverge, and two things decide whether it does: the number f
 arithmetic uses, and a handful of small additions to the loss and the block that keep values in
 the range those formats represent well. Each addition prevents one failure, and knowing which
 failure is the point.
+
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 12](../llm/module_12_EN.html#spikes) provokes loss spikes in a small model with too high a learning rate and removes them with gradient clipping.
+:::
 
 ### The formats
 

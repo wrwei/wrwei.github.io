@@ -48,6 +48,8 @@ for temperature in (1.0, 0.5):
 ```
 :::
 
+[Module 1 of the Foundation Models and Pre-training series](../llm/module_01_EN.html#loss) compares models with different tokenizers in bits per byte, and [its Module 5](../llm/module_05_EN.html#training) trains a small language model against the floor that no model can beat.
+
 ## Exercises {#exercises}
 
 :::: exercise Equal confidence {#ex-4-1} ★

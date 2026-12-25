@@ -401,6 +401,10 @@ the chosen proxy. Each remains a diagnostic, but promotion needs generated
 responses under deployment conditions. Lab 4's near-zero off-policy DPO loss
 and declining task accuracy give a concrete reason to keep these distinct.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 13](../llm/module_13_EN.html#scoring) scores multiple-choice answers with and without length normalisation, and puts intervals and paired comparisons on the scores.
+:::
+
 Use a layered evaluation. [IFEval](https://arxiv.org/abs/2311.07911) has 541
 prompts and 25 types of verifiable instruction. Domain checkers measure parse
 and structural pass rates. A general-capability battery prices forgetting.

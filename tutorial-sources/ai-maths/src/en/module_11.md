@@ -76,6 +76,8 @@ tau=0.1: loss 0.0208, bound 1.0778
 
 [Module 5](../ai/module_05_EN.html#s11) of the AI series introduces contrastive and self-supervised learning, works InfoNCE with four candidates in "InfoNCE is a classification loss", and pretrains an encoder on unlabelled vibration signals in [Lab 5](../ai/module_05_EN.html#lab5), judged by a linear probe.
 
+[Module 15 of the Foundation Models and Pre-training series](../llm/module_15_EN.html#modalities) trains a CLIP-style pair of encoders with this loss and watches retrieval improve.
+
 ## Exercises {#exercises}
 
 :::: exercise A warmer temperature {#ex-11-1} ★

@@ -92,6 +92,8 @@ fp32 master weight: 2.0 -> bf16 copy: 2.0
 
 AI 系列的[模块 2](../ai/module_02_ZH.html#s12) 为小型网络介绍浮点格式和混合精度。[模块 8](../ai/module_08_ZH.html#s7) 给出大规模训练的格式表，并在“运行时的混合精度”中解释为什么主权重保存在 fp32 中。
 
+[基础模型与预训练系列的模块 12](../llm/module_12_ZH.html#memory) 计算混合精度 AdamW 每个参数的 16 字节，并展示一个 bf16 无法记下的更新。
+
 ## 练习 {#exercises}
 
 :::: exercise 由比特位得到格式 {#ex-19-1} ★

@@ -134,6 +134,21 @@ A complete 10-module tutorial series, with 10–15 hours of study per module, fr
 
 ---
 
+## Foundation Models and Pre-training
+
+Sixteen modules in English and Chinese on the life of a foundation model: how a language model is
+measured against the entropy floor, how pretraining grew into foundation models, tokenizers, the
+transformer as a language model and its pretraining objectives; collecting, deduplicating, mixing and
+documenting data; scaling laws, optimisation and stability at scale, and the cost of a run; and
+evaluating, adapting, extending and looking inside a model before release. A synthetic language whose
+entropy is known exactly runs through the series. Worked examples whose numbers are checked, exercises
+with solutions, interactive demonstrations of byte-pair encoding, MinHash deduplication and scaling
+laws, and runnable Python examples that need only NumPy.
+
+[:octicons-arrow-right-24: Foundation Models and Pre-training in English](llm/index.html) · [基础模型与预训练（中文）](llm/index_ZH.html)
+
+---
+
 ## Reinforcement Learning
 
 Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic

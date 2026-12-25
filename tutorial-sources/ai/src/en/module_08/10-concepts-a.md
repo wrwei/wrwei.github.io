@@ -391,6 +391,10 @@ better accuracy in fewer steps. Hernandez et al. (2022) found that repeating 0.1
 times degraded an 800M-parameter model to the performance of one half its size, although 90% of
 the training tokens stayed unique.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 8](../llm/module_08_EN.html#minhash) deduplicates a planted corpus with MinHash and banding, separating exact copies from near-duplicates, with a demonstration of the S-curve.
+:::
+
 ### Exact duplicates
 
 Normalise each document (lower-case it, collapse whitespace), hash it (SHA-1, or any good 64-bit
@@ -629,6 +633,10 @@ removed.
 After filtering and deduplication the corpus is a set of components, each with a count of unique
 tokens. Three decisions turn it into training data: how much of each component to use, how to cut
 text into tokens, and how to pack the tokens into sequences.
+
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 9](../llm/module_09_EN.html#mixtures) trains a small model on mixtures of two dialects and prices each share of the mixture.
+:::
 
 ### The mixture
 

@@ -552,6 +552,10 @@ which, and in what they are trained to predict, and their attention masks tell t
 cleanly: a full square for an encoder, a lower triangle for a decoder, a full rectangle for the
 cross-attention that joins the two (Figure 6.16).
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 6](../llm/module_06_EN.html#mlm) runs the pretraining objectives behind the three shapes (masked, span corruption, prefix and replaced-token) on one text, and counts the positions each learns from.
+:::
+
 ::: figure id=fig-06-16
 Three columns titled "encoder-only (BERT)", "decoder-only (GPT)" and "encoder-decoder (T5, the
 original)". Each shows a block stack and beneath it its attention mask or masks as $6\times6$

@@ -464,6 +464,10 @@ Adam moments. That is 16 bytes before activations, temporary workspaces and outp
 logits. For the case-study model, $16\times9{,}550{,}729{,}216=152.812$ GB of
 model states cannot fit on one 80 GB accelerator.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 14](../llm/module_14_EN.html#lora) counts LoRA's parameters and compares prompting, fine-tuning, low-rank updates and distillation.
+:::
+
 Memory here is in decimal GB, $10^9$ bytes. Capacity and usable memory must be read
 from the actual device and allocator; product labels do not establish an exact
 usable-byte budget. In particular, some advertised GB values correspond to GiB.

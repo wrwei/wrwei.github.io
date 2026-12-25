@@ -81,6 +81,8 @@ difference 0.050, 95% interval [0.010, 0.095]
 
 [Module 1](../ai/module_01_EN.html#s10) of the AI series introduces standard errors, bootstrap intervals and McNemar's test, and [Lab 4](../ai/module_01_EN.html#lab4) shows when the bootstrap and the test disagree. [Module 7](../ai/module_07_EN.html#s12) asks for baselines and uncertainty in "Baselines and uncertainty", and [Module 9](../ai/module_09_EN.html#s12) compares checkpoints on small suites in "Paired evidence on small suites".
 
+[Module 13 of the Foundation Models and Pre-training series](../llm/module_13_EN.html#sure) applies these intervals and paired comparisons to multiple-choice benchmarks.
+
 ## Exercises {#exercises}
 
 :::: exercise A larger benchmark {#ex-18-1} ★

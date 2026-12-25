@@ -5,6 +5,10 @@ A deployed model also consumes compute whenever it answers a request. A smaller 
 trained on more tokens can spend extra compute once and save compute on every later
 request. Whether that trade pays depends on how much the model will be used.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 10](../llm/module_10_EN.html#beyond) works out what over-training Llama 3 8B cost and saved, and how a longer answer makes an ability look emergent.
+:::
+
 ### Fix quality, then count the model's life
 
 Recall the fitted loss law $\mathcal{L}(N,D)=E+A/N^\alpha+B/D^\beta$. Here $A$ and

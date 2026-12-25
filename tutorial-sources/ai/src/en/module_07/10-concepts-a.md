@@ -7,6 +7,10 @@ a consequence of that objective, of the scale at which it was pursued, and of th
 [Module 09](module_09_EN.html). This section makes the objective exact and the number it produces
 readable.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 1](../llm/module_01_EN.html#floor) computes the exact entropy of a synthetic language and sets n-gram models against that floor.
+:::
+
 ### The objective
 
 A model assigns a probability to a sequence of tokens $x_1, \dots, x_T$ through the chain rule of
@@ -214,6 +218,10 @@ is harder. Compare bits per byte on the same text.
 A model does not read characters or words. It reads **tokens**: integers that index a fixed
 vocabulary, learned from a corpus before the model is trained. The **tokenizer** that maps text to
 tokens and back decides what the model can see and how many steps a text costs.
+
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 3](../llm/module_03_EN.html#bpe) runs byte-pair encoding by hand and in a demonstration, and compares what the same text costs in tokens across languages.
+:::
 
 ### Why subwords
 
@@ -548,6 +556,10 @@ The observation that has defined the field since 2020 is that pretraining loss f
 as a power law, in the number of parameters $N$, the number of training tokens $D$ and the training
 compute $C$, over many orders of magnitude. Small runs therefore predict large ones, and a budget
 can be planned before it is spent.
+
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 10](../llm/module_10_EN.html#chinchilla) simulates isoFLOP runs from the refitted Chinchilla law, recovers the optimum both ways the paper did, and shows how counting only non-embedding parameters steepens the trend.
+:::
 
 ### Kaplan's power laws
 

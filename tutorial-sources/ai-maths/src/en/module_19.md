@@ -92,6 +92,8 @@ fp32 master weight: 2.0 -> bf16 copy: 2.0
 
 [Module 2](../ai/module_02_EN.html#s12) of the AI series introduces the floating-point formats and mixed precision for small networks. [Module 8](../ai/module_08_EN.html#s7) gives the formats table for large-scale training and explains in "Mixed precision as it is run" why the master weights are kept in fp32.
 
+[Module 12 of the Foundation Models and Pre-training series](../llm/module_12_EN.html#memory) counts mixed-precision AdamW's 16 bytes per parameter and shows an update that bf16 cannot hold.
+
 ## Exercises {#exercises}
 
 :::: exercise A format from its bits {#ex-19-1} ★

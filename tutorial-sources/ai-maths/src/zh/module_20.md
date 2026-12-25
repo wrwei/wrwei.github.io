@@ -87,6 +87,8 @@ L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
 
 AI 系列的[模块 2](../ai/module_02_ZH.html#s2) 为一个小型网络统计参数、FLOPs 和内存，[模块 3](../ai/module_03_ZH.html#s4) 对卷积做同样的统计。[模块 8](../ai/module_08_ZH.html#s1) 统一了 FLOP 计数约定并把计算量换算为时间，随后以每个参数 16 个字节[核算内存](../ai/module_08_ZH.html#s8)。[模块 10](../ai/module_10_ZH.html#s2) 发展了屋顶线模型、[KV 缓存](../ai/module_10_ZH.html#s3)以及[规格表上的数字](../ai/module_10_ZH.html#s4)。
 
+[基础模型与预训练系列的模块 10](../llm/module_10_ZH.html#chinchilla) 在参数与词元之间分配计算预算，[它的模块 12](../llm/module_12_ZH.html#bill) 则把浮点运算次数换算成 GPU 小时和能耗。
+
 ## 练习 {#exercises}
 
 :::: exercise 一次乘积 {#ex-20-1} ★

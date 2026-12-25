@@ -81,6 +81,8 @@ difference 0.050, 95% interval [0.010, 0.095]
 
 AI 系列的[模块 1](../ai/module_01_ZH.html#s10) 介绍了标准误、自助法区间和 McNemar 检验，[实验 4](../ai/module_01_ZH.html#lab4) 展示了自助法与检验在什么时候不一致。[模块 7](../ai/module_07_ZH.html#s12) 在“基线和不确定性”中要求报告基线和不确定性，[模块 9](../ai/module_09_ZH.html#s12) 在“小套件的配对证据”中比较不同检查点在小测试集上的表现。
 
+[基础模型与预训练系列的模块 13](../llm/module_13_ZH.html#sure) 把这些置信区间和配对比较用于多项选择基准。
+
 ## 练习 {#exercises}
 
 :::: exercise 更大的基准 {#ex-18-1} ★

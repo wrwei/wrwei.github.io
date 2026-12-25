@@ -252,6 +252,10 @@ A model's advertised size is a storage count. Compute depends on which weights a
 multiplied, how many tokens see each other, and whether the kernel evaluates masked
 entries. Counting from tensor shapes gives an estimate with explicit assumptions.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 4](../llm/module_04_EN.html#params) counts the parameters and training FLOPs of GPT-2 small and Llama 2 7B with the same rules, and checks a masked forward pass against a loop.
+:::
+
 ### Count one layer before counting the stack
 
 Let residual width be $d$, query-head count $h$, KV-head count $n_{\text{kv}}$ and head

@@ -76,6 +76,8 @@ tau=0.1: loss 0.0208, bound 1.0778
 
 AI 系列的[模块 5](../ai/module_05_ZH.html#s11) 介绍对比学习与自监督学习，在“InfoNCE 是一个分类损失”中计算四个候选的 InfoNCE，并在[实验 5](../ai/module_05_ZH.html#lab5) 中在无标签振动信号上预训练编码器，用线性探测评价它。
 
+[基础模型与预训练系列的模块 15](../llm/module_15_ZH.html#modalities) 用这个损失训练一对 CLIP 式的编码器，并观察检索准确率如何提高。
+
 ## 练习 {#exercises}
 
 :::: exercise 更高的温度 {#ex-11-1} ★

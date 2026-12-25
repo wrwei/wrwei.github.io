@@ -48,6 +48,8 @@ for temperature in (1.0, 0.5):
 ```
 :::
 
+[基础模型与预训练系列的模块 1](../llm/module_01_ZH.html#loss) 用每字节比特数比较使用不同分词器的模型，[它的模块 5](../llm/module_05_ZH.html#training) 则训练一个小语言模型，并把它与任何模型都无法超越的下限相比较。
+
 ## 练习 {#exercises}
 
 :::: exercise 相同置信度 {#ex-4-1} ★
