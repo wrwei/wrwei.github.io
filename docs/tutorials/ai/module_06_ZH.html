@@ -4283,6 +4283,9 @@ z
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>多头注意力和残差流</h2></div>
 <div class="sec-meta">≈ 22 分钟阅读</div>
 <p>单个注意力头为每个查询提供一种键位置上的概率分布，捕获一种关系。<strong>多头注意力（multi-head attention）</strong>并行计算 <span class="math-i">h</span> 个头，每个头有独立的投影，将输入映射到较窄的空间 <span class="math-i">d_k = d_v = d/h</span>；然后拼接各头的输出，再用另一个矩阵混合：</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_18_ZH.html#induction">基础模型与预训练，模块 18</a> 在重复的随机序列上观察两块模型中归纳头的形成，并把上下文学习衡量为损失沿上下文的下降。</p>
+</div>
 <div class="math-d">\operatorname{MHA}(\mathbf{X}) = \big[\text{head}_1;\dots;\text{head}_h\big]\,\mathbf{W}_O,
 \qquad
 \text{head}_i = \operatorname{Attention}\big(\mathbf{X}\mathbf{W}_Q^{(i)},\
@@ -55785,6 +55788,9 @@ z
 <div class="section-header" data-sec="s5"><span class="section-num">5</span><h2>Transformer 块：残差、归一化与前馈网络</h2></div>
 <div class="sec-meta">≈ 18 分钟阅读</div>
 <p>Transformer 层，也称为<strong>块（block）</strong>，依次包含两个子层：在位置之间搬运信息的多头注意力，以及在各位置内部变换信息的<strong>前馈网络（feed-forward network，FFN）</strong>。每个子层都经过归一化读取 <a href="#s4">第 4 节</a> 的残差流，再将输出加回：</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_17_ZH.html#norm">基础模型与预训练，模块 17</a> 用前置 RMSNorm、RoPE 和 SwiGLU 重建一个小解码器，并在高学习率下对不归一化、后置归一化和前置归一化做压力测试。</p>
+</div>
 <div class="math-d">\mathbf{X} \leftarrow \mathbf{X} + \operatorname{MHA}\big(\operatorname{Norm}(\mathbf{X})\big),
 \qquad
 \mathbf{X} \leftarrow \mathbf{X} + \operatorname{FFN}\big(\operatorname{Norm}(\mathbf{X})\big).</div>
@@ -55914,6 +55920,9 @@ z
 <div class="section-header" data-sec="s6"><span class="section-num">6</span><h2>位置</h2></div>
 <div class="sec-meta">≈ 26 分钟阅读</div>
 <p>至此定义的注意力没有顺序概念。用置换矩阵 <span class="math-i">\mathbf{P}</span> 打乱输入行。投影逐行计算，所以查询、键、值变为 <span class="math-i">\mathbf{P}\mathbf{Q}</span>、<span class="math-i">\mathbf{P}\mathbf{K}</span>、<span class="math-i">\mathbf{P}\mathbf{V}</span>，分数变为 <span class="math-i">\mathbf{P}\mathbf{Q}\mathbf{K}^\top\mathbf{P}^\top</span>，只是重新排列旧分数。逐行 softmax 与这种排列可交换；结合 <span class="math-i">\mathbf{P}^\top\mathbf{P} = \mathbf{I}</span>，输出就是 <span class="math-i">\mathbf{P}</span> 乘以原输出。因此，无掩码注意力具有<strong>置换等变性（permutation equivariance）</strong>（<a href="#e4">练习 4</a> 给出完整证明）。逐位置计算的 FFN 和归一化也如此，所以整个堆栈会将“阀门隔离泵”当作“泵隔离阀门”的位置重排。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_19_ZH.html#extend">基础模型与预训练，模块 19</a> 统计哪些 RoPE 坐标对在训练中从未转满一圈，并比较位置插值、更大的基数和 YaRN 这三种扩展上下文的方法。</p>
+</div>
 <p>因果掩码部分打破这种对称性：位置 <span class="math-i">t</span> 恰好看到 <span class="math-i">t</span> 个 token，因此均匀权重的头在位置 1 返回 <span class="math-i">\mathbf{v}_1</span>，在位置 100 返回前 100 个值的平均。Haviv 等（2022）发现，即使没有位置编码，仅解码器模型仍能借此学习位置。以下方案显式加入顺序：输入处加一次向量（绝对位置），或在每个注意力层中改变计算，使分数依赖位置偏移（相对位置）。</p>
 <h3>正弦编码</h3>
 <p>原始的 Transformer 在输入处向位置 <span class="math-i">t</span> 的 token 嵌入添加一次固定向量：</p>
@@ -115920,6 +115929,9 @@ L 177.262271 32.695357
 <div class="section-header" data-sec="s9"><span class="section-num">9</span><h2>现代解码器块的组成</h2></div>
 <div class="sec-meta">≈ 17 分钟阅读</div>
 <p>注意力公式保持不变，周围的块结构却有多种变化。阅读模型配置时，应区分数学计算、存储方式、参数共享与具体实现。改变 KV 头数会改变模型本身；更换计算相同注意力的 kernel，通常只改变执行方式。</p>
+<div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
+<p><a href="../llm/module_17_ZH.html#mlp-attention">基础模型与预训练，模块 17</a> 在参数量相等的条件下确定 SwiGLU MLP 的宽度，并计算真实模型在多头、分组查询和多查询注意力下的 KV cache。</p>
+</div>
 <div class="table-wrap"><table>
 <thead>
 <tr>

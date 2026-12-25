@@ -6631,6 +6631,9 @@ gradient shards less frequently. The benefit depends on actual resharding and ov
 <p>A long run is a process with recovery states, rather than a single optimiser loop.
 The same loss spike can arise from bad data, unstable arithmetic or a device failure.
 Record enough context to distinguish these causes before choosing a remedy.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_20_EN.html#operations">Foundation Models and Pre-training, Module 20</a> sets a checkpoint interval from Llama 3’s failure rate, and finishes a small run with a decay, an anneal on clean data and checkpoint averaging.</p>
+</div>
 <h3>Use the symptom to narrow the cause</h3>
 <p>A transient spike followed by recovery differs from steady divergence. Inspect loss,
 gradient norms, activation scales, attention-logit maxima, output log-normalisers and
