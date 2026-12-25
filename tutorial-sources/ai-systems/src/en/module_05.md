@@ -148,7 +148,7 @@ for label, job, passes in (("x + 1", lambda: x + 1.0, 1),
     print(f"{label:16s} {1000 * t:6.1f} ms, {moved / t / 1e9:5.1f} GB/s, {passes * x.size / t / 1e9:5.2f} GFLOP/s")
 ```
 
-One run on one machine took 18.6 ms for one operation and 70.1 ms for three, at 7 to 9 GB/s and about 1 GFLOP/s: three passes cost about three times one, and the arithmetic rate is a small fraction of what the processor can do. A fusing compiler would run all three operations in one pass. With PyTorch, compare the same chain with and without `torch.compile` on a GPU, synchronising before reading the clock, as Lesson 6 explains.
+One run on one machine took 18.6 ms for one operation and 70.1 ms for three, at 7 to 9 GB/s and about 1 GFLOP/s: three passes cost about three times one, and the arithmetic rate is a small fraction of what the processor can do. A fusing compiler would run all three operations in one pass. With PyTorch, compare the same chain with and without `torch.compile` on a GPU, synchronising before reading the clock, as Module 6 explains.
 
 ## Elsewhere on this site {#elsewhere}
 

@@ -16,7 +16,7 @@ A training step processes a global batch of $T$ tokens. With the $6ND$ shortcut,
 $$
 t_{\rm compute}=\frac{6NT}{G\,P\,e}.
 $$
-This is the time the step would take if nothing else happened. Every parallel layout divides the same work among the same GPUs; what distinguishes layouts is what they add to it. The rest of this lesson costs those additions with the methods of Lessons 6 and 7, and the result is a step-time model like the ones used to plan real runs.
+This is the time the step would take if nothing else happened. Every parallel layout divides the same work among the same GPUs; what distinguishes layouts is what they add to it. The rest of this lesson costs those additions with the methods of Modules 6 and 7, and the result is a step-time model like the ones used to plan real runs.
 
 ::: example A 13-billion-parameter step
 A model of $13\times10^9$ parameters trains on 512 sequences of 4,096 tokens, $T\approx2.1\times10^6$, on 32 H100s. It needs $6\times13\times10^9\times2{,}097{,}152\approx1.64\times10^{17}$ FLOPs per step. At 60% of 989 TFLOP/s on each GPU, the compute takes 8.61 s.
@@ -32,7 +32,7 @@ rounds(C/(32*989*10**12*Rational(6, 10)), "8.61")
 
 A layout is written DP × TP × PP: data-parallel replicas, each split across tensor-parallel and pipeline-parallel GPUs, as in [AI Module 8](../ai/module_08_EN.html#s10). Each kind of parallelism adds its own cost.
 
-- **Data parallelism** all-reduces the gradients once per step. Each GPU holds $2N/(\text{TP}\cdot\text{PP})$ bytes of bf16 gradients, and a ring over the DP replicas costs $\tfrac{2(\text{DP}-1)}{\text{DP}}$ times that over the link bandwidth (Lesson 7). Frameworks split the gradients into buckets and all-reduce each bucket as soon as the backward pass has produced it, so most of this time **overlaps** with computation; only the rest is exposed. The model below assumes 80% is hidden.
+- **Data parallelism** all-reduces the gradients once per step. Each GPU holds $2N/(\text{TP}\cdot\text{PP})$ bytes of bf16 gradients, and a ring over the DP replicas costs $\tfrac{2(\text{DP}-1)}{\text{DP}}$ times that over the link bandwidth (Module 7). Frameworks split the gradients into buckets and all-reduce each bucket as soon as the backward pass has produced it, so most of this time **overlaps** with computation; only the rest is exposed. The model below assumes 80% is hidden.
 - **Tensor parallelism** all-reduces activations inside every layer: by AI Module 8's accounting, four residual-sized all-reduces per layer per micro-batch, each of micro-batch tokens × width × 2 bytes. The next operation needs each result, so this time sits on the **critical path** and is not hidden. That is why TP stays inside a server, on NVLink.
 - **Pipeline parallelism** costs a **bubble**: with $p$ stages and $m$ micro-batches, filling and draining the pipeline adds $(p-1)/m$ of the busy time. The activations passed between stages are small and overlap with computation, so the model below leaves them out.
 
@@ -92,7 +92,7 @@ DP  8 x TP 1 x PP 4: compute  8.61 s, bubble 0.40 s, tensor-parallel 0.00 s, dat
 
 Every layout has the same 8.61 s of compute; they differ in what they add. Pure data parallelism adds only the exposed fifth of its gradient all-reduce, and reaches an MFU of 58.6%, close to the 60% its kernels allow. TP 8 adds 3.34 s that nothing hides, and the MFU falls to 43%; TP 4 halves the micro-batches per replica and costs less. Four pipeline stages with 64 micro-batches lose 0.40 s to the bubble.
 
-So when the model fits, data parallelism with sharded states is the cheapest layout, which is AI Module 8's advice: add TP when a layer's memory or computation must be split, keep it inside a server, and add PP when the stack must be split and there are enough micro-batches to keep the bubble small. The model is deliberately simple. It ignores attention's FLOPs, kernel launch gaps, the extra all-gathers of fully sharded data parallelism, and stragglers; Lesson 6's profile is how a real run checks where its time goes.
+So when the model fits, data parallelism with sharded states is the cheapest layout, which is AI Module 8's advice: add TP when a layer's memory or computation must be split, keep it inside a server, and add PP when the stack must be split and there are enough micro-batches to keep the bubble small. The model is deliberately simple. It ignores attention's FLOPs, kernel launch gaps, the extra all-gathers of fully sharded data parallelism, and stragglers; Module 6's profile is how a real run checks where its time goes.
 
 ## Elsewhere on this site {#elsewhere}
 

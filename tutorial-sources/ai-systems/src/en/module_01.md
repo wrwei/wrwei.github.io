@@ -12,21 +12,21 @@ goals:
 
 ## The global interpreter lock {#gil}
 
-A **process** is a running program with its own memory; its **threads** share that memory and are scheduled by the operating system, as [Computer Science Fundamentals, Module 10](../cs/module_10_EN.html#s1) explains. On a machine with several cores, threads of one process can run at the same moment. Standard CPython, the usual Python interpreter, limits this: a thread must hold the **global interpreter lock** (GIL) to run Python bytecode, so only one thread runs Python code at a time. The interpreter hands the lock to another thread every few milliseconds, which makes threads take turns rather than run together.
+A **process** is a running program with its own memory; its **threads** share that memory and are scheduled by the operating system, as [Computer Science Fundamentals, Module 10](../cs/module_10_EN.html#s1) explains. On a machine with several cores, threads of one process can run at the same moment. Standard CPython, the usual Python interpreter, limits this: a thread must hold the **global interpreter lock** (GIL) to run Python bytecode, so only one thread runs Python code at a time. A thread that wants the lock asks for it after 5 ms (`sys.getswitchinterval()`), and the running thread gives it up at its next switch point, so threads take turns rather than run together.
 
-The lock protects the interpreter's own bookkeeping, such as the reference counts of objects. It is released whenever a thread does something that takes a long time without touching Python objects: waiting for a file, a network reply or a timer, and long computations in native code. NumPy releases it inside large array operations, and its matrix products run in a linear-algebra library that starts threads of its own. PyTorch does the same. So a Python program that spends its time in NumPy or PyTorch already uses several cores, while a loop of plain Python arithmetic uses one, however many threads run it.
+The lock protects the interpreter's own bookkeeping, such as the reference counts of objects. Native code can release it while it works without touching Python objects, but the code decides: the standard library releases it while it waits for a file, a network reply or a timer, and `hashlib` while it hashes, but `re` keeps it while it matches. NumPy releases it inside large array operations. Its matrix products run in a linear-algebra library that starts threads of its own; its elementwise operations, such as `np.exp`, run on one core, but your own threads can run several at once. PyTorch releases the lock too, and runs large operations on several cores. So a program that spends its time in NumPy's matrix products or in PyTorch already uses several cores, while a loop of plain Python arithmetic uses one, however many threads run it.
 
-Since Python 3.13, CPython also comes in an optional **free-threaded** build without the GIL (PEP 703). It is not the default build, it runs single-threaded code somewhat slower, and extension modules must be built to support it.
+Since Python 3.13, CPython also comes in an optional **free-threaded** build without the GIL (PEP 703), experimental in 3.13 and officially supported since 3.14. In it, threads run Python code on several cores at once. It is not the default build, it runs single-threaded code somewhat slower, and an extension module must be built for it; one not marked as safe turns the GIL back on when imported.
 
 ## Three ways to do several things {#models}
 
 Python offers three models, each suited to a different kind of work.
 
-- **Threads** (`threading`, `concurrent.futures.ThreadPoolExecutor`) share memory and are cheap to start. They suit work that waits, and work done in native code that releases the GIL. Shared data needs locks, as Lesson 2 shows.
-- **Processes** (`multiprocessing`, `ProcessPoolExecutor`) each have their own interpreter and their own GIL, so they run Python code on several cores at once. They cost more: starting a process takes time, and arguments and results are copied between processes by pickling them.
-- **asyncio** runs many tasks in one thread. Each task gives up control at an `await`, typically while it waits for the network, and an event loop resumes whichever task is ready. It handles thousands of waits at once with little memory, but a task that computes for a long time without awaiting blocks all the others.
+- **Threads** (`threading`, `concurrent.futures.ThreadPoolExecutor`) share memory and are cheap to start. They suit work that waits, and work done in native code that releases the GIL. Shared data needs locks, as Module 2 shows.
+- **Processes** (`multiprocessing`, `ProcessPoolExecutor`) each have their own interpreter and their own GIL, so they run Python code on several cores at once. They cost more: starting a process takes time, and arguments and results are copied between processes by pickling them (turning them into bytes).
+- **asyncio** runs many tasks in one thread. Each task can give up control only at an `await`, typically while it waits for the network, and an event loop resumes whichever task is ready. It handles thousands of waits at once with little memory, but a task that computes for a long time without awaiting blocks all the others.
 
-The rule of thumb follows: for waiting, use asyncio or threads; for pure-Python computation, use processes; for NumPy and PyTorch, the library's own threads usually suffice.
+The rule of thumb follows: for waiting, use asyncio or threads; for pure-Python computation, use processes; for NumPy's matrix products and for PyTorch, the library's own threads usually suffice; for NumPy's elementwise work, threads help.
 
 ::: example What processes cost
 Eight tasks of 2 s of pure-Python computation each take 16 s one after another. Four processes need at least 4 s. Suppose starting a worker costs 0.3 s and sending each task's data costs 0.05 s. Each worker starts once and runs two tasks, so it is busy for $0.3+2\times(0.05+2)=4.4$ s, a speed-up of $16/4.4\approx3.64$ instead of 4.
@@ -139,7 +139,7 @@ Even at $f=0.99$, 64 cores give about 39, well short of 64: a serial part of one
 
 ## Elsewhere on this site {#elsewhere}
 
-[Computer Science Fundamentals, Module 10](../cs/module_10_EN.html#s1) introduces processes, threads and scheduling, and its section on [race conditions](../cs/module_10_EN.html#s5) leads into Lesson 2. The [AI Agents series](../agent/module_15_EN.html#s4) uses asyncio to serve many requests at once.
+[Computer Science Fundamentals, Module 10](../cs/module_10_EN.html#s1) introduces processes, threads and scheduling, and its section on [race conditions](../cs/module_10_EN.html#s5) leads into Module 2. The [AI Agents series](../agent/module_15_EN.html#s4) uses asyncio to serve many requests at once.
 
 ## Exercises {#exercises}
 

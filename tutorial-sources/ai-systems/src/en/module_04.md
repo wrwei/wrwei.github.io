@@ -44,7 +44,7 @@ Move the stride from 1 to 2, 4 and 8 and watch the sectors fetched. Shift the st
 
 Registers are often the limit. A kernel whose threads each need 64 registers can keep only $65{,}536/64=1{,}024$ threads resident, half the maximum: 50% occupancy. With 32 registers per thread, all 2,048 fit. Shared memory limits blocks in the same way: a block that uses 64 KB of it leaves room for only three blocks per SM.
 
-High occupancy is not a goal in itself. It matters for kernels that hide memory latency by switching warps. A well-written matrix product deliberately runs at low occupancy, keeping large tiles of its operands in registers and shared memory, because reuse from fast memory beats having more warps waiting for slow memory. Lesson 5 counts that reuse.
+High occupancy is not a goal in itself. It matters for kernels that hide memory latency by switching warps. A well-written matrix product deliberately runs at low occupancy, keeping large tiles of its operands in registers and shared memory, because reuse from fast memory beats having more warps waiting for slow memory. Module 5 counts that reuse.
 
 ::: example Registers and occupancy
 At 64 registers per thread, $65{,}536/64=1{,}024$ threads fit, half of 2,048. At 40 registers, blocks of 256 threads need 10,240 registers each, so 6 blocks fit: 1,536 threads, 75% occupancy.

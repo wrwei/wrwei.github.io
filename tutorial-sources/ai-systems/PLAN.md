@@ -96,8 +96,9 @@ Sections and worked examples:
 3. *Limits.* S(p) = 1/((1 − f) + f/p). With f = 0.95, 8 cores give 5.93, and no number of cores more
    than 20. Growing the problem with the cores (Gustafson) gives 7.65.
 
-Python: a table of Amdahl and Gustafson speed-ups (checked); as `norun`, the same CPU-bound function
-timed with threads, processes and asyncio.
+Python: a table of Amdahl and Gustafson speed-ups (checked); as `norun`, a CPU-bound function timed
+with threads and processes, and a waiting job timed with threads and asyncio (as written: asyncio cannot
+speed up computation, so it is timed only where it helps).
 Exercises: ★ the speed-up with f = 0.9 on 16 cores (6.4); ★★ the parallel fraction needed for 10× on 16
 cores (0.96); ★★★ the Karp–Flatt metric: estimate the serial fraction from a measured speed-up.
 

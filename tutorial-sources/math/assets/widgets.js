@@ -847,7 +847,7 @@
     var racePrograms={plain:['load','add','store'],lock:['acquire','load','add','store','release'],cas:['load','cas']};
     var raceText=zh?{load:'读取 x',add:'加 1',store:'写回 x',acquire:'获取锁',release:'释放锁',cas:'CAS(旧值 → 旧值 + 1)'}:{load:'load x',add:'add 1',store:'store x',acquire:'acquire the lock',release:'release the lock',cas:'CAS(old → old + 1)'};
     var raceColours=['#2563eb','#c2410c'],raceNames=zh?['线程 A','线程 B']:['Thread A','Thread B'];
-    raceRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'方式':'Mode')+'<select data-race-mode><option value="plain">'+(zh?'普通更新':'Plain update')+'</option><option value="lock">'+(zh?'加锁':'With a lock')+'</option><option value="cas">'+(zh?'比较并交换':'Compare-and-swap')+'</option></select></label><button type="button" data-race-step="0">'+(zh?'线程 A 走一步':'Step thread A')+'</button><button type="button" data-race-step="1">'+(zh?'线程 B 走一步':'Step thread B')+'</button><button type="button" data-race-random>'+(zh?'随机调度':'Random schedule')+'</button><button type="button" data-race-reset>'+(zh?'重置':'Reset')+'</button></div><p class="race-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 370" role="img" aria-label="'+(zh?'左右两列是线程 A 和 B 的步骤，高亮的是各自的下一步；中间是共享变量 x 和锁；下方是已执行步骤的记录。':'Threads A and B on the left and right, with the next step of each highlighted; the shared variable x and the lock in the middle; a log of the steps taken below.')+'"></svg>';
+    raceRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'方式':'Mode')+'<select data-race-mode><option value="plain">'+(zh?'普通更新':'Plain update')+'</option><option value="lock">'+(zh?'加锁':'With a lock')+'</option><option value="cas">'+(zh?'比较并交换':'Compare-and-swap')+'</option></select></label><button type="button" data-race-step="0">'+(zh?'线程 A 走一步':'Step thread A')+'</button><button type="button" data-race-step="1">'+(zh?'线程 B 走一步':'Step thread B')+'</button><button type="button" data-race-random>'+(zh?'随机调度':'Random schedule')+'</button><button type="button" data-race-reset>'+(zh?'重置':'Reset')+'</button></div><p class="race-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 400" role="img" aria-label="'+(zh?'左右两列是线程 A 和 B 的步骤，高亮的是各自的下一步；中间是共享变量 x 和锁；下方是已执行步骤的记录。':'Threads A and B on the left and right, with the next step of each highlighted; the shared variable x and the lock in the middle; a log of the steps taken below.')+'"></svg>';
     var raceMode=raceRoot.querySelector('[data-race-mode]'),raceSvg=raceRoot.querySelector('svg'),raceStatus=raceRoot.querySelector('.race-status'),raceState=null,raceSeed=0;
     function raceRng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
     function raceNew(){raceState={mode:raceMode.value,x:0,pc:[0,0],reg:[null,null],old:[null,null],lock:-1,done:[false,false],log:[],steps:0,waits:0,retries:0,schedule:''};}
@@ -858,7 +858,7 @@
       if(op==='load'){s.reg[t]=s.x;if(s.mode==='cas')s.old[t]=s.x;msg=raceText.load+' → '+s.x;s.pc[t]++;}
       else if(op==='add'){s.reg[t]+=1;msg=raceText.add+' → '+s.reg[t];s.pc[t]++;}
       else if(op==='store'){s.x=s.reg[t];msg=raceText.store+' ← '+s.reg[t];s.pc[t]++;}
-      else if(op==='acquire'){if(s.lock===-1){s.lock=t;msg=raceText.acquire;s.pc[t]++;}else{s.waits++;msg=zh?'等待锁（被'+raceNames[1-t]+'持有）':'waits for the lock, held by '+raceNames[1-t];}}
+      else if(op==='acquire'){if(s.lock===-1){s.lock=t;msg=raceText.acquire;s.pc[t]++;}else{s.waits++;msg=zh?'等待锁（被'+raceNames[1-t]+' 持有）':'waits for the lock, held by '+raceNames[1-t];}}
       else if(op==='release'){s.lock=-1;msg=raceText.release;s.pc[t]++;}
       else if(op==='cas'){var o=s.old[t];if(s.x===o){s.x=o+1;msg='CAS('+o+' → '+(o+1)+')'+(zh?' 成功':' succeeds');s.pc[t]++;}else{s.retries++;msg='CAS('+o+' → '+(o+1)+')'+(zh?' 失败：x 已是 '+s.x+'，重新读取':' fails: x is now '+s.x+', so load again');s.pc[t]=0;}}
       if(s.pc[t]>=prog.length)s.done[t]=true;
@@ -867,7 +867,7 @@
     function raceSummary(){
       var s=raceState;if(!(s.done[0]&&s.done[1]))return '';
       var lost=2-s.x,extra=s.mode==='lock'?(zh?'等待了 '+s.waits+' 步。':' Steps spent waiting: '+s.waits+'.'):(s.mode==='cas'?(zh?'重试了 '+s.retries+' 次。':' Retries: '+s.retries+'.'):'');
-      return zh?'两个线程都已完成：x = '+s.x+'。'+(lost?'丢失了 '+lost+' 次更新。':'没有丢失更新。')+extra:'Both threads have finished: x = '+s.x+'. '+(lost?lost+' update lost.':'No update lost.')+extra;
+      return zh?'两个线程都已完成：x = '+s.x+'。'+(lost?'丢失了 '+lost+' 次更新。':'没有丢失更新。')+extra:'Both threads have finished: x = '+s.x+'. '+(lost?(lost===1?'One update lost.':lost+' updates lost.'):'No update lost.')+extra;
     }
     function raceEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
     function raceDraw(msg){
@@ -881,15 +881,15 @@
           out+='<text x="'+(x0+10)+'" y="'+(y+17)+'" font-size="13" fill="#1a2e4a">'+(i+1)+'. '+raceEsc(raceText[prog[i]])+'</text>';
         }
         var yr=50+prog.length*30+22;
-        out+='<text x="'+x0+'" y="'+yr+'" font-size="13" fill="#1a2e4a">'+(zh?'寄存器：':'register: ')+(s.reg[t]===null?'—':s.reg[t])+'</text>';
-        if(s.mode==='cas')out+='<text x="'+x0+'" y="'+(yr+20)+'" font-size="13" fill="#1a2e4a">'+(zh?'期望值：':'expected: ')+(s.old[t]===null?'—':s.old[t])+'</text>';
-        if(s.done[t])out+='<text x="'+x0+'" y="'+(yr+(s.mode==='cas'?40:20))+'" font-size="13" font-weight="700" fill="'+col+'">'+(zh?'已完成':'finished')+'</text>';
+        if(s.mode==='cas')out+='<text x="'+x0+'" y="'+yr+'" font-size="13" fill="#1a2e4a">'+(zh?'期望值：':'expected: ')+(s.old[t]===null?'—':s.old[t])+'</text>';
+        else out+='<text x="'+x0+'" y="'+yr+'" font-size="13" fill="#1a2e4a">'+(zh?'寄存器：':'register: ')+(s.reg[t]===null?'—':s.reg[t])+'</text>';
+        if(s.done[t])out+='<text x="'+x0+'" y="'+(yr+20)+'" font-size="13" font-weight="700" fill="'+col+'">'+(zh?'已完成':'finished')+'</text>';
       }
       out+='<rect x="265" y="44" width="150" height="86" rx="8" fill="#f8fafc" stroke="#1a2e4a"/><text x="340" y="70" font-size="14" text-anchor="middle" fill="#1a2e4a">'+(zh?'共享变量':'shared')+' x</text><text x="340" y="115" style="font-size:38px" font-weight="700" text-anchor="middle" fill="#1a2e4a">'+s.x+'</text>';
       if(s.mode==='lock')out+='<rect x="265" y="142" width="150" height="34" rx="8" fill="'+(s.lock<0?'#f8fafc':'#e2e8f0')+'" stroke="'+(s.lock<0?'#94a3b8':raceColours[s.lock])+'"/><text x="340" y="164" font-size="13" text-anchor="middle" fill="#1a2e4a">'+(zh?'锁：':'lock: ')+(s.lock<0?(zh?'空闲':'free'):raceNames[s.lock])+'</text>';
-      out+='<text x="30" y="226" font-size="13" font-weight="700" fill="#1a2e4a">'+(zh?'已执行的步骤':'Steps taken')+'</text>';
+      out+='<text x="30" y="266" font-size="13" font-weight="700" fill="#1a2e4a">'+(zh?'已执行的步骤':'Steps taken')+'</text>';
       var first=Math.max(0,s.log.length-6);
-      for(var k=first;k<s.log.length;k++)out+='<text x="30" y="'+(250+(k-first)*19)+'" font-size="13" fill="'+raceColours[s.log[k].t]+'">'+(k+1)+'. '+raceEsc(s.log[k].msg)+'</text>';
+      for(var k=first;k<s.log.length;k++)out+='<text x="30" y="'+(290+(k-first)*19)+'" font-size="13" fill="'+raceColours[s.log[k].t]+'">'+(k+1)+'. '+raceEsc(s.log[k].msg)+'</text>';
       raceSvg.innerHTML=out;
       raceStatus.textContent=msg;
       var d=raceRoot.dataset;d.valid='true';d.mode=s.mode;d.x=String(s.x);d.done=String(s.done[0]&&s.done[1]);d.lost=String(s.done[0]&&s.done[1]?2-s.x:0);d.waits=String(s.waits);d.retries=String(s.retries);d.steps=String(s.steps);d.schedule=s.schedule;
@@ -897,7 +897,7 @@
     function raceStart(){raceNew();raceDraw(zh?'两个线程都要把 x 加 1。按按钮让一个线程走一步。':'Each thread will add 1 to x. Press a button to move one thread a step.');}
     raceRoot.querySelectorAll('[data-race-step]').forEach(function(b){b.addEventListener('click',function(){
       var t=Number(b.getAttribute('data-race-step'));
-      if(raceState.done[t]){raceDraw((zh?raceNames[t]+'已经完成。':raceNames[t]+' has already finished. ')+raceSummary());return;}
+      if(raceState.done[t]){raceDraw((zh?raceNames[t]+' 已经完成。':raceNames[t]+' has already finished. ')+raceSummary());return;}
       raceStep(t);var last=raceState.log[raceState.log.length-1].msg;raceDraw(last+(zh?'。':'. ')+raceSummary());
     });});
     raceRoot.querySelector('[data-race-random]').addEventListener('click',function(){
