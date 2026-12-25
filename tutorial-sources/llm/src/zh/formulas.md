@@ -66,3 +66,20 @@ lead: 每个公式都要连同旁边的条件一起看。
 | z-loss | $\lambda(\log Z)^2$，$Z=\sum_je^{z_j}$ | PaLM 使用 $\lambda=10^{-4}$；把每个 logit 都平移同一个量，交叉熵不变。 |
 | 混合精度 AdamW 的内存 | 每个参数 16 字节：$2+2+4+4+4$ | bf16 权重和梯度，fp32 主权重和两个矩；激活值另计。 |
 | GPU 小时数 | $\dfrac{6ND}{\text{峰值}\times\text{MFU}\times3600}$ | 大型训练的模型浮点运算利用率约为 40%。 |
+
+## 使用与理解基础模型 {#part5}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 答案的对数似然 | $\sum_t\log p(a_t\mid\text{提示词},a_{<t})$ | 对答案的各个词元求和；除以它的词元数或字符数，即为长度归一化。 |
+| 准确率的标准误 | $\sqrt{p(1-p)/n}$；95% 区间为 $\pm1.96\,\mathrm{SE}$ | $n$ 道相互独立的题目；在 0 或 1 附近改用 Wilson 区间。 |
+| 配对差 | $(a-b)/n$，标准误为 $\sqrt{a+b-(a-b)^2/n}\,/\,n$ | $a$、$b$ 分别为只有第一个模型、只有第二个模型答对的题数。 |
+| 所需题数 | $n\approx z^2\sigma^2/h^2$ | 半宽为 $h$；在不同的题目集上 $\sigma^2=2p(1-p)$，配对时约等于分歧率。 |
+| LoRA 更新 | $W'=W+\dfrac{\alpha}{r}BA$，需训练 $r(d_{\text{in}}+d_{\text{out}})$ 个参数 | $A$ 为 $r\times d_{\text{in}}$，$B$ 为 $d_{\text{out}}\times r$，且从零开始。 |
+| 蒸馏损失 | $\tau^2\,\mathrm{CE}\big(\mathrm{softmax}(z_t/\tau),\mathrm{softmax}(z_s/\tau)\big)$ | 对学生模型 logits 的梯度为 $\tau(p_s-p_t)$；$\tau^2$ 使梯度的大小及其与硬目标损失的平衡，在温度较高时大致不随 $\tau$ 变化。 |
+| CLIP 损失 | 对 $S/\tau$ 取 $\tfrac12\big(\mathrm{CE}_{\text{行}}+\mathrm{CE}_{\text{列}}\big)$ | $S$ 为一个 batch 中图像与描述的余弦相似度，真实的配对位于对角线上。 |
+| 图像块 | $(H/P)\times(W/P)$ 个词元，每个含 $P^2C$ 个数 | $H\times W$ 的图像，有 $C$ 个通道，图像块大小为 $P\times P$。 |
+| 混合专家的激活参数 | 每层：共享参数 $+\,k\times$ 一个专家的参数 | $N$ 个专家，每个词元取得分最高的 $k$ 个。 |
+| 负载均衡损失 | $\alpha N\sum_if_iP_i$ | $f_i$ 为送往专家 $i$ 的词元比例，$P_i$ 为路由器给它的平均概率；$f=P$ 时 $\ge\alpha$，均匀分配时取等号。 |
+| 状态空间模型 | $h_t=Ah_{t-1}+Bx_t$，$y_t=Ch_t=\sum_{k\ge0}CA^kBx_{t-k}$ | 生成时用递推，训练时用卷积；$A$、$B$ 依赖于输入时需要扫描。 |
+| 叠加的读出 | $\max(0,\,w_j\cdot h+b)$ | 存储的特征之间的干扰为 $w_j\cdot w_i=\cos\theta$。 |
