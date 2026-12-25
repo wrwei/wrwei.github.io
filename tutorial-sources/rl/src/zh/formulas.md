@@ -31,3 +31,32 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 价值迭代 | $v_{k+1}(s)=\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_k(s')\big]$ | 对所有状态做一次扫描。 |
 | 压缩映射 | $\lVert v_k-v^*\rVert_\infty\le\gamma^k\lVert v_0-v^*\rVert_\infty$ | $\gamma<1$。 |
 | 停止规则 | $\lVert v_{k+1}-v^*\rVert_\infty\le\frac{\gamma}{1-\gamma}\lVert v_{k+1}-v_k\rVert_\infty$ | $\gamma<1$。 |
+
+## 蒙特卡洛方法与重要性采样 {#mc}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 蒙特卡洛更新 | $V(s)\leftarrow V(s)+\alpha\big(G_t-V(s)\big)$ | 只有回合结束时才知道 $G_t$；取 $\alpha=1/n$ 得到平均值。 |
+| 重要性比率 | $\rho=\prod_{k=t}^{T-1}\pi(a_k\mid s_k)/b(a_k\mid s_k)$ | 用于回报 $G_t$；覆盖：凡是 $\pi(a\mid s)>0$ 的地方都有 $b(a\mid s)>0$。 |
+| 普通重要性采样 | $\frac1n\sum_i\rho_iG_i$ | 无偏；可能被少数几个大权重主导。 |
+| 加权重要性采样 | $\sum_i\rho_iG_i\big/\sum_i\rho_i$ | 回合很少时有偏；方差通常小得多。 |
+
+## 时序差分学习 {#td}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| TD 误差 | $\delta_t=r_{t+1}+\gamma V(s_{t+1})-V(s_t)$ | 在终止状态 $V=0$。 |
+| TD(0) 更新 | $V(s_t)\leftarrow V(s_t)+\alpha\,\delta_t$ | |
+| n 步回报 | $G_t^{(n)}=\sum_{k=0}^{n-1}\gamma^kr_{t+k+1}+\gamma^nV(s_{t+n})$ | 一旦 $t+n$ 到达回合末尾，就是蒙特卡洛回报。 |
+| λ-回报 | $G_t^\lambda=(1-\lambda)\sum_{n=1}^{T-t-1}\lambda^{n-1}G_t^{(n)}+\lambda^{T-t-1}G_t$ | 回合在 $T$ 结束；$0\le\lambda\le1$。 |
+| 蒙特卡洛误差 | $G_t-V(s_t)=\sum_{k\ge0}\gamma^k\delta_{t+k}$ | 回合中 $V$ 保持不变。 |
+
+## 基于单步经验的控制 {#control}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| SARSA | $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma Q(s',a')-Q(s,a)\big]$ | $a'$ 是接下来采取的动作；只有当 ε 也逐渐减小到 0 时，才能达到 $q^*$。 |
+| Q 学习 | $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]$ | 如果每个状态–动作对都被尝试无穷多次，并且步长如下所述，就能达到 $q^*$。 |
+| 期望 SARSA 目标 | $r+\gamma\sum_{a'}\pi(a'\mid s')Q(s',a')$ | |
+| 双 Q 学习目标 | $r+\gamma\,Q_B\big(s',\arg\max_{a'}Q_A(s',a')\big)$ | 两张表随机交换角色。 |
+| 收敛所需的步长 | $\sum_n\alpha_n=\infty$，$\sum_n\alpha_n^2<\infty$ | $n$ 是每个状态–动作对的更新次数；例如 $\alpha_n=1/n$。 |
