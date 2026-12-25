@@ -30,3 +30,17 @@ lead: Keep the conditions beside each equation.
 | Standard attention, one head | $4N^2+4Nd$ numbers | Writes and reads the score and probability matrices. |
 | FlashAttention, one head | $2Nd(1+N/B_r)$ numbers; about $4Nd$ if the re-reads hit the cache | $B_r$ query rows per block. |
 | MFU | $\dfrac{\text{model FLOPs per step}/\text{step time}}{\text{devices}\times\text{peak FLOP/s}}$ | Model FLOPs often from the $6ND$ shortcut. |
+
+## Communication and the whole step {#communication}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| One message | $\alpha+n/\beta$ | Latency $\alpha$, bandwidth $\beta$, $n$ bytes. |
+| Ring all-reduce | $2(p-1)\,\alpha+\dfrac{2(p-1)}{p}\,\dfrac{n}{\beta}$ | $p$ ranks; $2(p-1)$ steps of $n/p$ bytes. |
+| Tree all-reduce, simple | $2\log_2p\,\big(\alpha+n/\beta\big)$ | Whole message at each of $2\log_2p$ steps; pipelined trees do better. |
+| Crossover | $n^*=\dfrac{\big(2(p-1)-2\log_2p\big)\,\alpha\beta}{2\log_2p-2(p-1)/p}$ | Below $n^*$ the tree is faster. |
+| Hierarchical all-reduce | reduce-scatter inside servers, all-reduce of $1/g$ of the data between servers, all-gather inside | $g$ GPUs per server. |
+| Compute time of a step | $\dfrac{6NT}{G\,P\,e}$ | $T$ tokens, $G$ GPUs of peak $P$, achieved fraction $e$; the $6ND$ shortcut. |
+| Data-parallel all-reduce | ring over DP of $2N/(\text{TP}\cdot\text{PP})$ bytes per GPU | Mostly hidden behind the backward pass. |
+| Tensor-parallel all-reduces | $4\times(L/\text{PP})\times m$ per step, each of micro-batch tokens × width × 2 bytes | On the critical path; $m$ micro-batches per replica. |
+| Pipeline bubble | $(p-1)/m$ of the busy time; $(p-1)/(m+p-1)$ of the schedule | $p$ stages, $m$ micro-batches. |

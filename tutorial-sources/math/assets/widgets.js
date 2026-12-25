@@ -954,6 +954,85 @@
     warpRoot.querySelector('[data-warp-reset]').addEventListener('click',function(){warpStride.value='1';warpShift.value='0';warpBranch.checked=false;warpDraw();});
     warpDraw();
   }
+  var arRoot=document.querySelector('[data-widget="allreduce"]');
+  if(arRoot){
+    arRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'算法':'Algorithm')+'<select data-ar-algo><option value="ring">'+(zh?'环':'Ring')+'</option><option value="tree">'+(zh?'树':'Tree')+'</option></select></label><label>GPU<select data-ar-p><option value="4">4</option><option value="8" selected>8</option></select></label><button type="button" data-ar-step>'+(zh?'走一步':'Step')+'</button><button type="button" data-ar-run>'+(zh?'走完':'Run to the end')+'</button><button type="button" data-ar-reset>'+(zh?'重置':'Reset')+'</button><label>α (μs)<input data-ar-alpha type="number" min="0.1" max="100" step="0.1" value="5"></label><label>β (GB/s)<input data-ar-beta type="number" min="1" max="1000" step="1" value="50"></label><label>'+(zh?'曲线的 GPU 数':'GPUs in the plot')+'<input data-ar-pcost type="number" min="2" max="4096" step="1" value="64"></label></div><p class="ar-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 480" role="img" aria-label="'+(zh?'上：每个 GPU 的数据块，以及这一步发送的数据块。下：环和树的全归约时间随消息大小变化的曲线（对数坐标）及交点。':'Top: each GPU\'s chunks, and the chunks sent in this step. Bottom: the time of ring and tree all-reduce against message size, on log scales, with their crossover.')+'"></svg>';
+    var arAlgo=arRoot.querySelector('[data-ar-algo]'),arP=arRoot.querySelector('[data-ar-p]'),arAlpha=arRoot.querySelector('[data-ar-alpha]'),arBeta=arRoot.querySelector('[data-ar-beta]'),arPcost=arRoot.querySelector('[data-ar-pcost]'),arSvg=arRoot.querySelector('svg'),arStatus=arRoot.querySelector('.ar-status'),arState=null;
+    function arPlan(algo,p){
+      var steps=[],s,i,gap;
+      if(algo==='ring'){
+        for(s=0;s<p-1;s++){var a=[];for(i=0;i<p;i++)a.push({from:i,to:(i+1)%p,chunks:[((i-s)%p+p)%p],add:true});steps.push({phase:'rs',sends:a});}
+        for(s=0;s<p-1;s++){var b=[];for(i=0;i<p;i++)b.push({from:i,to:(i+1)%p,chunks:[((i+1-s)%p+p)%p],add:false});steps.push({phase:'ag',sends:b});}
+      }else{
+        var all=[];for(i=0;i<p;i++)all.push(i);
+        for(gap=1;gap<p;gap*=2){var c=[];for(i=0;i<p;i+=2*gap)c.push({from:i+gap,to:i,chunks:all,add:true});steps.push({phase:'up',sends:c});}
+        for(gap=p/2;gap>=1;gap/=2){var e=[];for(i=0;i<p;i+=2*gap)e.push({from:i,to:i+gap,chunks:all,add:false});steps.push({phase:'down',sends:e});}
+      }
+      return steps;
+    }
+    function arNew(){
+      var p=Number(arP.value),buf=[];
+      for(var i=0;i<p;i++){var row=[];for(var c=0;c<p;c++)row.push(10*i+c);buf.push(row);}
+      var total=[];for(var c2=0;c2<p;c2++){var t=0;for(var j=0;j<p;j++)t+=10*j+c2;total.push(t);}
+      arState={algo:arAlgo.value,p:p,buf:buf,total:total,plan:arPlan(arAlgo.value,p),k:0,last:null};
+    }
+    function arApply(){
+      var st=arState;if(st.k>=st.plan.length)return;
+      var step=st.plan[st.k],vals=step.sends.map(function(m){return m.chunks.map(function(c){return st.buf[m.from][c];});});
+      step.sends.forEach(function(m,j){m.chunks.forEach(function(c,q){st.buf[m.to][c]=m.add?st.buf[m.to][c]+vals[j][q]:vals[j][q];});});
+      st.last=step;st.k++;
+    }
+    function arCorrect(){var st=arState;return st.buf.every(function(row){return row.every(function(v,c){return v===st.total[c];});});}
+    function arFmtBytes(n){return n>=1e9?(n/1e9).toPrecision(3)+' GB':n>=1e6?(n/1e6).toPrecision(3)+' MB':n>=1e3?(n/1e3).toPrecision(3)+' KB':Math.round(n)+' B';}
+    function arDraw(){
+      var st=arState,p=st.p,out='',boxW=p===8?72:120,gapX=p===8?82:150,x0=(680-((p-1)*gapX+boxW))/2,cellH=p===8?15:22,top=26;
+      var sentTo={},sentFrom={};if(st.last)st.last.sends.forEach(function(m){sentFrom[m.from]=m;sentTo[m.to]=m;});
+      for(var i=0;i<p;i++){
+        var x=x0+i*gapX;
+        out+='<text x="'+(x+boxW/2)+'" y="'+(top-8)+'" text-anchor="middle" fill="#1a2e4a">GPU '+i+'</text>';
+        for(var c=0;c<p;c++){
+          var y=top+c*cellH,v=st.buf[i][c],full=v===st.total[c],hot=sentTo[i]&&sentTo[i].chunks.indexOf(c)>=0;
+          out+='<rect x="'+x+'" y="'+y+'" width="'+boxW+'" height="'+(cellH-2)+'" rx="3" fill="'+(hot?'#fde7d9':(full?'#dbeafe':'#f8fafc'))+'" stroke="'+(hot?'#c2410c':'#e2e8f0')+'"/>';
+          out+='<text x="'+(x+boxW/2)+'" y="'+(y+cellH-5)+'" text-anchor="middle" fill="'+(full?'#2563eb':'#1a2e4a')+'">'+v+'</text>';
+        }
+      }
+      var yA=top+p*cellH+14;
+      if(st.last)st.last.sends.forEach(function(m){
+        var xa=x0+m.from*gapX+boxW/2,xb=x0+m.to*gapX+boxW/2,dir=xb>xa?1:-1;
+        if(Math.abs(m.to-m.from)===p-1&&st.algo==='ring'){out+='<path d="M'+xa+' '+(yA-6)+' V'+(yA+8)+' H'+xb+' V'+(yA-6)+'" fill="none" stroke="#c2410c" stroke-width="1.5"/><path d="M'+(xb-4)+' '+(yA-1)+' L'+xb+' '+(yA-8)+' L'+(xb+4)+' '+(yA-1)+'" fill="#c2410c"/>';}
+        else{out+='<line x1="'+(xa+dir*10)+'" y1="'+yA+'" x2="'+(xb-dir*10)+'" y2="'+yA+'" stroke="#c2410c" stroke-width="1.5"/><path d="M'+(xb-dir*10)+' '+(yA-4)+' L'+(xb-dir*3)+' '+yA+' L'+(xb-dir*10)+' '+(yA+4)+'" fill="#c2410c"/>';}
+      });
+      // cost plot
+      var alpha=Number(arAlpha.value)*1e-6,beta=Number(arBeta.value)*1e9,pc=Number(arPcost.value),valid=alpha>0&&beta>0&&Number.isInteger(pc)&&pc>=2&&pc<=4096;
+      var d=arRoot.dataset;d.algo=st.algo;d.p=String(p);d.step=String(st.k);d.steps=String(st.plan.length);d.done=String(st.k===st.plan.length);d.correct=String(arCorrect());d.valid=String(valid);
+      var L=70,R=640,T=yA+46,B=460;
+      if(valid){
+        var lg=Math.log(pc)/Math.LN2,ring=function(n){return 2*(pc-1)*alpha+2*(pc-1)/pc*n/beta;},tree=function(n){return 2*lg*(alpha+n/beta);};
+        var nMin=1e3,nMax=1e9,tMin=Math.min(ring(nMin),tree(nMin))/2,tMax=Math.max(ring(nMax),tree(nMax))*2;
+        var X=function(n){return L+(R-L)*Math.log(n/nMin)/Math.log(nMax/nMin);},Y=function(t){return B-(B-T)*Math.log(t/tMin)/Math.log(tMax/tMin);};
+        out+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="#94a3b8"/>';
+        [[1e3,'1 KB'],[1e6,'1 MB'],[1e9,'1 GB']].forEach(function(n){out+='<text x="'+X(n[0])+'" y="'+(B+16)+'" text-anchor="middle" fill="#94a3b8">'+n[1]+'</text>';});
+        for(var e=-7;e<=2;e++){var tt=Math.pow(10,e);if(tt>=tMin&&tt<=tMax)out+='<text x="'+(L-6)+'" y="'+(Y(tt)+4)+'" text-anchor="end" fill="#94a3b8">'+(tt>=1?tt+' s':tt>=1e-3?(tt*1e3)+' ms':(tt*1e6)+' μs')+'</text><line x1="'+L+'" y1="'+Y(tt)+'" x2="'+R+'" y2="'+Y(tt)+'" stroke="#e2e8f0"/>';}
+        [['ring',ring,'#2563eb'],['tree',tree,'#c2410c']].forEach(function(f){var pts=[];for(var k=0;k<=60;k++){var n=nMin*Math.pow(nMax/nMin,k/60);pts.push(X(n).toFixed(1)+','+Y(f[1](n)).toFixed(1));}out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+f[2]+'" stroke-width="2"/>';});
+        out+='<text x="'+(L+10)+'" y="'+(T+12)+'" fill="#2563eb">'+(zh?'环':'ring')+'</text><text x="'+(L+10)+'" y="'+(T+28)+'" fill="#c2410c">'+(zh?'树':'tree')+'</text>';
+        var cross=(2*(pc-1)-2*lg)*alpha*beta/(2*lg-2*(pc-1)/pc);
+        if(cross>nMin&&cross<nMax)out+='<line x1="'+X(cross)+'" y1="'+T+'" x2="'+X(cross)+'" y2="'+B+'" stroke="#1a2e4a" stroke-dasharray="4 3"/>';
+        d.crossover=String(Math.round(cross));d.ringMs1MB=(1e3*ring(1e6)).toFixed(3);d.treeMs1MB=(1e3*tree(1e6)).toFixed(3);
+        var phase=st.last?({rs:zh?'归约-分散':'reduce-scatter',ag:zh?'全收集':'all-gather',up:zh?'沿树向上求和':'summing up the tree',down:zh?'沿树向下广播':'broadcasting down the tree'})[st.last.phase]:'';
+        var msg=st.k===0?(zh?'每个 GPU 有 '+p+' 个数据块。按“走一步”。':'Each GPU holds '+p+' chunks. Press Step. '):(zh?'第 '+st.k+' 步，共 '+st.plan.length+' 步（'+phase+'）。':'Step '+st.k+' of '+st.plan.length+' ('+phase+'). ');
+        if(st.k===st.plan.length)msg+=zh?(arCorrect()?'每个 GPU 都得到了总和（蓝色）。':''):(arCorrect()?'Every GPU holds the sum (blue). ':'');
+        msg+=zh?('曲线：'+pc+' 个 GPU，两者在 '+arFmtBytes(cross)+' 处相交；小于它时树更快。'):('Plot: '+pc+' GPUs; the curves cross at '+arFmtBytes(cross)+', below which the tree is faster.');
+        arStatus.textContent=msg;
+      }else{arStatus.textContent=zh?'α 和 β 须为正数，曲线的 GPU 数须为 2 到 4096 的整数。':'α and β must be positive, and the GPUs in the plot a whole number from 2 to 4096.';}
+      arSvg.innerHTML=out;
+    }
+    arRoot.querySelector('[data-ar-step]').addEventListener('click',function(){arApply();arDraw();});
+    arRoot.querySelector('[data-ar-run]').addEventListener('click',function(){while(arState.k<arState.plan.length)arApply();arDraw();});
+    arRoot.querySelector('[data-ar-reset]').addEventListener('click',function(){arNew();arDraw();});
+    [arAlgo,arP].forEach(function(el){el.addEventListener('change',function(){arNew();arDraw();});});
+    [arAlpha,arBeta,arPcost].forEach(function(el){el.addEventListener('input',arDraw);});
+    arNew();arDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

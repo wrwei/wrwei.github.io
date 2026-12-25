@@ -63,3 +63,27 @@ lead: Look up the terms used in the lessons.
 | Model FLOPs utilisation (MFU) | The model's FLOPs per second as a fraction of the hardware's peak. |
 | Hardware FLOPs utilisation | All FLOPs actually run, including recomputation, as a fraction of the peak. |
 | Profile | A timeline of the kernels, launches, copies and communication of a run. |
+
+## Communication and the whole step {#communication}
+
+| Term | Meaning |
+|---|---|
+| Collective | A standard pattern of communication among many ranks. |
+| Rank | One process, usually one GPU, taking part in a collective. |
+| Broadcast | One rank's data copied to all ranks. |
+| Reduce | The ranks' data summed onto one rank. |
+| All-reduce | The ranks' data summed, with the sum on every rank. |
+| All-gather | Every rank ending with every rank's piece. |
+| Reduce-scatter | The ranks' data summed, with each rank keeping one piece of the sum. |
+| All-to-all | Every rank sending a different piece to every other rank. |
+| Latency ($\alpha$) | The fixed cost of starting a message. |
+| Bandwidth ($\beta$) | The rate at which a link moves bytes. |
+| Ring all-reduce | An all-reduce in $2(p-1)$ steps in which each rank sends pieces to its neighbour. |
+| Tree all-reduce | An all-reduce that sums up a tree and broadcasts back down. |
+| Hierarchical all-reduce | An all-reduce done in stages, inside servers over fast links and between servers over the network. |
+| NVLink | NVIDIA's fast link between the GPUs of a server. |
+| InfiniBand | A network used between servers in GPU clusters. |
+| Overlap | Communication running at the same time as computation, so that it adds no time. |
+| Critical path | The chain of steps that sets the total time; work on it cannot be hidden. |
+| Pipeline bubble | The idle time while a pipeline fills and drains. |
+| Layout | The split of a run's GPUs into data-, tensor- and pipeline-parallel groups, written DP × TP × PP. |
