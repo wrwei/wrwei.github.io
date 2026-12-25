@@ -30,3 +30,20 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 标准注意力，一个头 | $4N^2+4Nd$ 个数 | 写出并读回分数矩阵和概率矩阵。 |
 | FlashAttention，一个头 | $2Nd(1+N/B_r)$ 个数；如果重复读取命中缓存，约为 $4Nd$ 个 | 每个线程块处理 $B_r$ 行查询。 |
 | MFU | $\dfrac{\text{每步模型 FLOPs}/\text{每步时间}}{\text{设备数}\times\text{峰值 FLOP/s}}$ | 模型 FLOPs 常用简便公式 $6ND$ 估算。 |
+
+## 通信与完整的训练步 {#communication}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 一条消息 | $\alpha+n/\beta$ | 延迟 $\alpha$，带宽 $\beta$，$n$ 字节。 |
+| 环形 all-reduce | $2(p-1)\,\alpha+\dfrac{2(p-1)}{p}\,\dfrac{n}{\beta}$ | $p$ 个进程；$2(p-1)$ 步，每步 $n/p$ 字节。 |
+| 树形 all-reduce，简单形式 | $2\log_2p\,\big(\alpha+n/\beta\big)$ | $p$ 为 2 的幂；$2\log_2p$ 步中每一步都发送整条消息；流水线化的树更快。 |
+| 交点 | $n^*=\dfrac{\big(2(p-1)-2\log_2p\big)\,\alpha\beta}{2\log_2p-2(p-1)/p}$ | 小于 $n^*$ 时树更快。 |
+| 分层 all-reduce | $\dfrac{2(g-1)}{g}\,\dfrac{n}{\beta_{\rm in}}+\dfrac{2(s-1)}{s}\,\dfrac{n/g}{\beta_{\rm out}}$ | $s$ 台服务器，每台 $g$ 个 GPU：在服务器内部做 reduce-scatter，在服务器之间对 $1/g$ 的数据做 all-reduce，再在内部做 all-gather；只计带宽项。 |
+| 一步的计算时间 | $\dfrac{6NT}{G\,P_{\rm peak}\,e}$ | $T$ 个词元，$G$ 个峰值为 $P_{\rm peak}$ 的 GPU，实际达到的比例为 $e$；简便公式 $6ND$。 |
+| 每个 GPU 的模型状态 | $\big(4+12/\text{DP}\big)\,\dfrac{N}{\text{TP}\cdot\text{PP}}$ 字节 | bf16 的权重和梯度；优化器状态分片到各个副本上（ZeRO-1）。 |
+| 每层每个词元的激活 | $8d+\dfrac{4d+4h_{kv}+6d_{\rm ff}}{\text{TP}}$ 字节 | bf16，FlashAttention，不用序列并行；TP 1 时为 $12d+4h_{kv}+6d_{\rm ff}$。流水线的第一个阶段保存的激活，相当于一个微批量经过全部 $L$ 层。 |
+| 激活检查点 | 每层每个词元 $2d$ 字节，外加一层的激活 | 多一次前向传播：计算 $\times\tfrac43$。 |
+| 数据并行 all-reduce | 每个 GPU $2N/(\text{TP}\cdot\text{PP})$ 字节，用环，或跨服务器分阶段进行 | 累积梯度时，只能在最后一个微批量的反向传播期间隐藏，这段时间约为该微批量计算的 $\tfrac23$。 |
+| 张量并行 all-reduce | 每步 $4\times(L/\text{PP})\times m$ 次，每次为微批量词元数 × 宽度 × 2 字节 | 在基本实现中位于关键路径上；每个副本 $m$ 个微批量。 |
+| 流水线气泡 | 忙碌时间的 $(p-1)/m$；调度的 $(p-1)/(m+p-1)$ | $p$ 个阶段，$m$ 个微批量。 |
