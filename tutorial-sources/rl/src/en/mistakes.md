@@ -7,6 +7,7 @@ lead: Diagnose the errors that most often derail a solution or an agent.
 
 - **Trust the greedy choice after a few pulls.** One lucky pull of a worse arm can lock a greedy learner onto it for ever: with arms paying with probabilities 0.4 and 0.6, at least one learner in six. See [Module 1](module_01_EN.html#regret).
 - **Expect ε-greedy's regret to level off.** Its random pulls cost about $(\varepsilon/k)\sum_a\Delta_a$ per step for as long as it runs. See [Module 1](module_01_EN.html#regret).
+- **Read a discounted value as a count of rewards.** With $\gamma=0.9$, a reward of 1 at every step of a task that never ends is worth $1/(1-\gamma)=10$, and a reward 10 steps ahead counts for only $0.9^{10}\approx0.35$. See [Module 2](module_02_EN.html#mdp).
 - **Add a constant to every reward of an episodic task.** Episodes of different lengths collect it a different number of times, which can change the best policy. See [Module 2](module_02_EN.html#ex-2-3).
 - **Stop value iteration as soon as a sweep changes little.** With $\gamma=0.9$ the remaining error can be nine times the last change. See [Module 3](module_03_EN.html#contraction).
 - **Head straight for the goal on a slippery grid.** Beside a pit, the best move may step away from it, or even bump into a wall. See [Module 3](module_03_EN.html#contraction).
