@@ -762,7 +762,7 @@
       if(!p){gridRoot.dataset.valid='false';status.textContent=zh?'γ 须在 0.5 到 0.99 之间，滑动概率须在 0 到 0.4 之间。':'γ must be from 0.5 to 0.99 and the slip probability from 0 to 0.4.';gridRoot.querySelector('svg').innerHTML='';return;}
       var last=gridChanges.length?gridChanges[gridChanges.length-1]:null,converged=last!==null&&last<1e-6;
       gridRoot.dataset.valid='true';gridRoot.dataset.sweeps=gridSweeps;gridRoot.dataset.change=last===null?'':last;gridRoot.dataset.corner=gridV[gridKey(3,0)];gridRoot.dataset.besideGoalRight=gridBest(1,3,gridV,p.gamma,p.slip);gridRoot.dataset.besideGoalLeft=gridBest(0,2,gridV,p.gamma,p.slip);
-      status.textContent=(gridSweeps===0?(zh?'尚未扫描：所有价值为 0。箭头只看一步。':'No sweeps yet: every value is 0, so the arrows look one step ahead.'):(converged?(zh?'经过 '+gridSweeps+' 次扫描后收敛：最大变化小于 0.000001。':'Converged after '+gridSweeps+' sweeps: the largest change fell below 0.000001.'):(zh?'第 '+gridSweeps+' 次扫描：最大变化 ':'Sweep '+gridSweeps+': largest change ')+last.toFixed(6)+'.'))+(zh?' 左下角的价值为 ':' The bottom-left value is ')+gridV[gridKey(3,0)].toFixed(3)+'.';
+      status.textContent=(gridSweeps===0?(zh?'尚未扫描：所有价值为 0。箭头只看一步。':'No sweeps yet: every value is 0, so the arrows look one step ahead.'):(converged?(zh?'经过 '+gridSweeps+' 次扫描后收敛：最大变化小于 0.000001。':'Converged after '+gridSweeps+' sweeps: the largest change fell below 0.000001.'):(zh?'第 '+gridSweeps+' 次扫描：最大变化 ':'Sweep '+gridSweeps+': largest change ')+last.toFixed(6)+(zh?'。':'.')))+(zh?'左下角的价值为 ':' The bottom-left value is ')+gridV[gridKey(3,0)].toFixed(3)+(zh?'。':'.');
       var drawing='',size=88,ox=20,oy=40;
       for(var r=0;r<gridSize;r++)for(var c=0;c<gridSize;c++){
         var k=gridKey(r,c),x=ox+c*size,y=oy+r*size;
