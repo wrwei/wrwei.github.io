@@ -86,9 +86,14 @@ lead: Look up the terms used in the lessons.
 | NVLink | NVIDIA's fast link between the GPUs of a server. |
 | InfiniBand | A network used between servers in GPU clusters. |
 | Overlap | Communication running at the same time as computation, so that it adds no time. |
+| Exposed communication | The part of the communication that overlap does not hide, which adds to the step. |
 | Critical path | The chain of steps that sets the total time; work on it cannot be hidden. |
 | Micro-batch | The slice of a replica's batch processed in one forward and backward pass; gradients are summed over several before the update. |
+| Gradient accumulation | Summing the gradients of several micro-batches before one update. |
 | ZeRO-1 | Data parallelism with the optimiser states sharded across the replicas. |
+| ZeRO-2 | ZeRO-1 with the gradients sharded as well, so that each micro-batch reduce-scatters its gradients. |
+| Sequence parallelism | Splitting along the sequence the activations that tensor parallelism leaves on every GPU of its group, such as the inputs of the norms. |
 | Activation checkpointing | Storing only each layer's input and recomputing the layer during the backward pass: less memory for a third more compute. |
 | Pipeline bubble | The idle time while a pipeline fills and drains. |
+| One-forward-one-backward schedule | A pipeline schedule in which each stage, once the pipeline is full, alternates one micro-batch's forward pass with an earlier one's backward pass, so that the first stage holds at most $p$ micro-batches. |
 | Layout | The split of a run's GPUs into data-, tensor- and pipeline-parallel groups, written DP × TP × PP. |

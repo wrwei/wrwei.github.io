@@ -64,7 +64,7 @@ The bandwidth depends on which link a message crosses. Typical figures for H100 
 | NVLink 4 (with NVSwitch) | the 8 GPUs of a server | about 450 GB/s |
 | InfiniBand NDR (400 Gb/s) | servers, one network card per GPU | about 50 GB/s |
 
-The factor of nine between NVLink and InfiniBand shapes every large training layout. All-reducing 2 GB of gradients across 8 GPUs with a ring takes about $2\times\tfrac78\times2\ \text{GB}/450\ \text{GB/s}\approx7.8$ ms over NVLink, but 70 ms at InfiniBand speed. Over PCIe, in a server whose GPUs have no NVLink, it would take about 55 ms. So collectives across many servers are done in stages, a **hierarchical** all-reduce: a reduce-scatter inside each server over NVLink, leaving each GPU with an eighth of the server's sum; an all-reduce of that eighth across servers, each GPU talking to its counterparts on its own network card; and an all-gather inside each server. Only an eighth of the data crosses the slow links, from every GPU at once. A single ring threaded through all the GPUs, by contrast, leaves each server through only one network card: almost twice the whole buffer goes out through that card, while the other seven send nothing. NCCL instead builds several rings or trees, so that every network card carries part of the traffic, to similar effect.
+The factor of nine between NVLink and InfiniBand shapes every large training layout. All-reducing 2 GB of gradients across 8 GPUs with a ring takes about $2\times\tfrac78\times2\ \text{GB}/450\ \text{GB/s}\approx7.8$ ms over NVLink, but 70 ms at InfiniBand speed. Over PCIe, in a server whose GPUs have no NVLink, it would take 54.7 ms at best, more if the ring must also cross the link between two processors. So collectives across many servers are done in stages, a **hierarchical** all-reduce: a reduce-scatter inside each server over NVLink, leaving each GPU with an eighth of the server's sum; an all-reduce of that eighth across servers, each GPU talking to its counterparts on its own network card; and an all-gather inside each server. Only an eighth of the data crosses the slow links, from every GPU at once. A single ring threaded through all the GPUs, by contrast, leaves each server through only one network card: almost twice the whole buffer goes out through that card, while the other seven send nothing. NCCL instead builds several rings or trees, so that every network card carries part of the traffic, to similar effect.
 
 ::: compute Ring and tree, simulated and costed
 Simulate ring and tree all-reduce on 8 ranks, each holding 8 numbers, and check that every rank ends with the sum; then compare their α–β times on 64 GPUs for several message sizes, find the crossover, and cost 2 GB on 8 GPUs over each link.
@@ -73,37 +73,40 @@ import math
 
 
 def ring_allreduce(data):
-    """Each device holds p chunks; returns every device's chunks after a ring all-reduce,
-    the steps, and the buffers each device sends (the coefficient of n/beta)."""
+    """Each device holds p chunks; returns every device's chunks after a ring all-reduce, the steps,
+    and the most any device sends, in buffers (all send at once: the coefficient of n/beta)."""
     p = len(data)
-    buf, steps, moved = [list(v) for v in data], 0, 0.0
+    buf, steps, sent = [list(v) for v in data], 0, [0] * p
     for s in range(p - 1):                                   # reduce-scatter
         sends = [(i, (i - s) % p) for i in range(p)]
         values = [buf[i][c] for i, c in sends]
         for (i, c), v in zip(sends, values):
             buf[(i + 1) % p][c] += v
-        steps, moved = steps + 1, moved + 1 / p              # every device sends one chunk
+            sent[i] += 1                                     # one chunk, 1/p of a buffer
+        steps += 1
     for s in range(p - 1):                                   # all-gather
         sends = [(i, (i + 1 - s) % p) for i in range(p)]
         values = [buf[i][c] for i, c in sends]
         for (i, c), v in zip(sends, values):
             buf[(i + 1) % p][c] = v
-        steps, moved = steps + 1, moved + 1 / p
-    return buf, steps, moved
+            sent[i] += 1
+        steps += 1
+    return buf, steps, max(sent) / p
 
 
 def tree_allreduce(data):
-    """Sum pairs, then pairs of pairs, to device 0, then broadcast back down; p a power of two."""
+    """Sum pairs, then pairs of pairs, to device 0, then broadcast back down; p a power of two.
+    Also returns each step's message, in buffers, summed over the steps (the coefficient of n/beta)."""
     p, buf, steps, moved, gap = len(data), [list(v) for v in data], 0, 0.0, 1
     while gap < p:
         for i in range(0, p, 2 * gap):
             buf[i] = [a + b for a, b in zip(buf[i], buf[i + gap])]
-        steps, moved, gap = steps + 1, moved + 1, gap * 2     # each step sends whole buffers
+        steps, moved, gap = steps + 1, moved + len(buf[gap]) / p, gap * 2   # a whole buffer
     while gap > 1:
         gap //= 2
         for i in range(0, p, 2 * gap):
             buf[i + gap] = list(buf[i])
-        steps, moved = steps + 1, moved + 1
+        steps, moved = steps + 1, moved + len(buf[gap]) / p
     return buf, steps, moved
 
 
@@ -129,7 +132,7 @@ for n in (1e3, 64e3, 1e6, 16e6, 256e6, 2e9):
     print(f"{n:>13,.0f} bytes: ring {1e3 * r:9.3f} ms, tree {1e3 * t:9.3f} ms, {'tree' if t < r else 'ring'} faster")
 crossover = (2 * (p - 1) - 2 * math.log2(p)) * alpha * beta / (2 * math.log2(p) - 2 * (p - 1) / p)
 print(f"crossover at {crossover / 1e6:.2f} MB")
-for link, b in (("NVLink, 450 GB/s", 450e9), ("InfiniBand, 50 GB/s", 50e9)):
+for link, b in (("NVLink, 450 GB/s", 450e9), ("PCIe, 64 GB/s", 64e9), ("InfiniBand, 50 GB/s", 50e9)):
     print(f"2 GB over 8 GPUs, {link}: {1e3 * 2 * 7 / 8 * 2e9 / b:.1f} ms")
 ```
 ```output
@@ -143,16 +146,18 @@ tree: 6 steps, bandwidth term 6.00 n/beta, every device holds the sum: True
 2,000,000,000 bytes: ring    79.380 ms, tree   480.060 ms, ring faster
 crossover at 2.84 MB
 2 GB over 8 GPUs, NVLink, 450 GB/s: 7.8 ms
+2 GB over 8 GPUs, PCIe, 64 GB/s: 54.7 ms
 2 GB over 8 GPUs, InfiniBand, 50 GB/s: 70.0 ms
 ```
 :::
 
-The ring's bandwidth term, 1.75 buffers, is the $2(p-1)/p$ of its formula, and the tree's, 6, is its $2\log_2p$. For a kilobyte the ring is ten times slower than the tree, because it pays 126 latencies; for 2 GB the tree is six times slower, because it sends the whole buffer at each of its 12 steps. Gradient buckets of tens of megabytes favour rings; latency-bound all-reduces, such as a gradient norm summed across many GPUs or tensor parallelism with short sequences, favour trees. The activations a pipeline passes between stages are not collectives at all, but sends from one stage to the next.
+On the 8 simulated ranks, the ring's bandwidth term, 1.75 buffers, is the $2(p-1)/p$ of its formula, and the tree's, 6, is its $2\log_2p$. On 64 GPUs, for a kilobyte the ring is ten times slower than the tree, because it pays 126 latencies; for 2 GB the tree is six times slower, because it sends the whole buffer at each of its 12 steps. Gradient buckets of tens of megabytes favour rings; latency-bound all-reduces, such as a gradient norm summed across many GPUs or tensor parallelism with short sequences, favour trees. The activations a pipeline passes between stages are not collectives at all, but sends from one stage to the next.
 
-A real all-reduce across four processes on one computer, with PyTorch's `gloo` backend. It needs PyTorch and was not run for this page.
+A real all-reduce across four processes on one computer, with PyTorch's `gloo` backend. It needs PyTorch and was not run for this page. Gloo moves the data through the computer's memory and network stack, not NVLink, so expect a larger α and a smaller β than a GPU link's: the smallest message shows the latency term, the largest the bandwidth term.
 
 ```python norun
 import os
+import statistics
 import time
 
 import torch
@@ -167,15 +172,17 @@ def worker(rank, world):
     x = torch.full((4,), float(rank + 1))
     dist.all_reduce(x)                                   # sums across the ranks, in place
     assert torch.all(x == world * (world + 1) / 2)
-    for n in (2 ** 8, 2 ** 14, 2 ** 20, 2 ** 22):         # float32 elements: 1 KB to 16 MB
+    for n in (2 ** 8, 2 ** 14, 2 ** 20, 2 ** 22):         # float32 elements: 1 KiB to 16 MiB
         t = torch.ones(n)
-        dist.barrier()
-        start = time.perf_counter()
+        dist.all_reduce(t)                               # warm up at this size
+        times = []
         for _ in range(10):
+            dist.barrier()
+            start = time.perf_counter()
             dist.all_reduce(t)
-        elapsed = (time.perf_counter() - start) / 10
+            times.append(time.perf_counter() - start)
         if rank == 0:
-            print(f"{4 * n:>10,} bytes: {1e3 * elapsed:7.3f} ms")
+            print(f"{4 * n:>10,} bytes: median {1e3 * statistics.median(times):7.3f} ms")
     dist.destroy_process_group()
 
 
@@ -225,6 +232,9 @@ rounds((2*intra + inter)*1000, "15.3")
 rounds(2*Rational(31, 32)*2*10**9/(50*10**9)*1000, "77.5")
 rounds(2*Rational(31, 32)*2*10**9/(50*10**9)/(2*intra + inter), "5")
 rounds(2*Rational(31, 32)*Rational(2*10**9, 8)/(50*10**9)*1000, "9.69")
+rounds(2*Rational(3, 4)*Rational(2*10**9, 8)/10**6, "375")
+rounds(2*Rational(31, 32)*2, "3.9")
+rounds(2*Rational(7, 8)*2*10**9/(64*10**9)*1000, "54.7")
 ```
 :::
 ::::
@@ -246,7 +256,7 @@ rounds(2*Rational(31, 32)*Rational(2*10**9, 8)/(50*10**9)*1000, "9.69")
 
 ? Why does a hierarchical all-reduce beat a single ring across servers?
 - [ ] Network cards cannot send to GPUs in other servers
-- [x] Every GPU's network card carries an eighth of the data, instead of one card per server carrying almost twice the whole buffer
+- [x] Every GPU's network card carries part of the traffic, instead of one card per server carrying almost twice the whole buffer
 - [ ] NVLink cannot run reduce-scatters
-> NVLink is about nine times faster than InfiniBand per GPU.
+> In Exercise 7.3 each card sends 375 MB, where a single ring sends 3.9 GB through one card per server: 15.3 ms against 77.5 ms.
 ```
