@@ -22,7 +22,8 @@ lead: Diagnose the errors that most often make concurrent or parallel code slow 
 
 ## Communication and the whole step {#part3}
 
-- **Use a ring all-reduce for many tiny messages.** Its latency grows with the number of ranks: on 64 GPUs it pays 630 μs before moving a byte, against 60 μs for a tree. See [Module 7](module_07_EN.html#alpha-beta).
-- **Send everything across the slow links.** A single ring through 32 GPUs in 4 servers took 77.5 ms for 2 GB, a hierarchical all-reduce 15.3 ms. See [Module 7](module_07_EN.html#links).
-- **Count tensor-parallel communication as if it overlapped.** It sits on the critical path; in the example it added 3.34 s to an 8.61 s step. See [Module 8](module_08_EN.html#communication).
-- **Choose the layout with the most kinds of parallelism.** When the model fits, plain data parallelism with sharded states had the highest MFU, 58.6%. See [Module 8](module_08_EN.html#layouts).
+- **Use a ring all-reduce for many tiny messages.** Its latency grows with the number of ranks: on 64 GPUs it pays 630 μs in latencies alone, against 60 μs for a tree. See [Module 7](module_07_EN.html#alpha-beta).
+- **Funnel a collective through one network card per server.** A single ring through 32 GPUs in 4 servers sends between servers through only 4 of their 32 network cards: 77.5 ms for 2 GB in the model, against 15.3 ms for a hierarchical all-reduce. See [Module 7](module_07_EN.html#links).
+- **Count tensor-parallel communication as if it overlapped.** In a basic implementation it sits on the critical path; in the example it added 3.34 s to 8.61 s of compute. See [Module 8](module_08_EN.html#communication).
+- **Count the gradient all-reduce as hidden when gradients accumulate.** Only the last micro-batch's backward pass can hide it: with 16 micro-batches, 0.417 s of a 10 s step in Exercise 8.1. See [Module 8](module_08_EN.html#communication).
+- **Pick a layout by its predicted step time without checking memory.** Pure data parallelism had the highest predicted MFU, 59.7%, but with only its optimiser states sharded it needs 83.9 GB on an 80 GB GPU. See [Module 8](module_08_EN.html#memory).

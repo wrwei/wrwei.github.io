@@ -37,10 +37,13 @@ lead: Keep the conditions beside each equation.
 |---|---|---|
 | One message | $\alpha+n/\beta$ | Latency $\alpha$, bandwidth $\beta$, $n$ bytes. |
 | Ring all-reduce | $2(p-1)\,\alpha+\dfrac{2(p-1)}{p}\,\dfrac{n}{\beta}$ | $p$ ranks; $2(p-1)$ steps of $n/p$ bytes. |
-| Tree all-reduce, simple | $2\log_2p\,\big(\alpha+n/\beta\big)$ | Whole message at each of $2\log_2p$ steps; pipelined trees do better. |
+| Tree all-reduce, simple | $2\log_2p\,\big(\alpha+n/\beta\big)$ | $p$ a power of two; whole message at each of $2\log_2p$ steps; pipelined trees do better. |
 | Crossover | $n^*=\dfrac{\big(2(p-1)-2\log_2p\big)\,\alpha\beta}{2\log_2p-2(p-1)/p}$ | Below $n^*$ the tree is faster. |
-| Hierarchical all-reduce | reduce-scatter inside servers, all-reduce of $1/g$ of the data between servers, all-gather inside | $g$ GPUs per server. |
-| Compute time of a step | $\dfrac{6NT}{G\,P\,e}$ | $T$ tokens, $G$ GPUs of peak $P$, achieved fraction $e$; the $6ND$ shortcut. |
-| Data-parallel all-reduce | ring over DP of $2N/(\text{TP}\cdot\text{PP})$ bytes per GPU | Mostly hidden behind the backward pass. |
-| Tensor-parallel all-reduces | $4\times(L/\text{PP})\times m$ per step, each of micro-batch tokens × width × 2 bytes | On the critical path; $m$ micro-batches per replica. |
+| Hierarchical all-reduce | $\dfrac{2(g-1)}{g}\,\dfrac{n}{\beta_{\rm in}}+\dfrac{2(s-1)}{s}\,\dfrac{n/g}{\beta_{\rm out}}$ | $s$ servers of $g$ GPUs: reduce-scatter inside servers, all-reduce of $1/g$ of the data between them, all-gather inside; bandwidth terms only. |
+| Compute time of a step | $\dfrac{6NT}{G\,P_{\rm peak}\,e}$ | $T$ tokens, $G$ GPUs of peak $P_{\rm peak}$, achieved fraction $e$; the $6ND$ shortcut. |
+| Model states per GPU | $\big(4+12/\text{DP}\big)\,\dfrac{N}{\text{TP}\cdot\text{PP}}$ bytes | bf16 weights and gradients; optimiser states sharded across the replicas (ZeRO-1). |
+| Activations per token per layer | $8d+\dfrac{4d+4h_{kv}+6d_{\rm ff}}{\text{TP}}$ bytes | bf16, FlashAttention, no sequence parallelism; $12d+4h_{kv}+6d_{\rm ff}$ at TP 1. The first pipeline stage holds one micro-batch's worth for all $L$ layers. |
+| Activation checkpointing | $2d$ bytes per token per layer, plus one layer | One more forward pass: compute $\times\tfrac43$. |
+| Data-parallel all-reduce | ring, or in stages across servers, of $2N/(\text{TP}\cdot\text{PP})$ bytes per GPU | With accumulated gradients, hidden only during the last micro-batch's backward pass, about $\tfrac23$ of its compute. |
+| Tensor-parallel all-reduces | $4\times(L/\text{PP})\times m$ per step, each of micro-batch tokens × width × 2 bytes | On the critical path in a basic implementation; $m$ micro-batches per replica. |
 | Pipeline bubble | $(p-1)/m$ of the busy time; $(p-1)/(m+p-1)$ of the schedule | $p$ stages, $m$ micro-batches. |

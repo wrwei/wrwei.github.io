@@ -80,11 +80,15 @@ lead: Look up the terms used in the lessons.
 | Latency ($\alpha$) | The fixed cost of starting a message. |
 | Bandwidth ($\beta$) | The rate at which a link moves bytes. |
 | Ring all-reduce | An all-reduce in $2(p-1)$ steps in which each rank sends pieces to its neighbour. |
-| Tree all-reduce | An all-reduce that sums up a tree and broadcasts back down. |
+| Tree all-reduce | An all-reduce that sums pairs of ranks, then pairs of pairs, up to one rank, and broadcasts back down. |
 | Hierarchical all-reduce | An all-reduce done in stages, inside servers over fast links and between servers over the network. |
+| NCCL | NVIDIA's library of collectives for GPUs, which chooses an algorithm, such as a ring or a tree, for each call. |
 | NVLink | NVIDIA's fast link between the GPUs of a server. |
 | InfiniBand | A network used between servers in GPU clusters. |
 | Overlap | Communication running at the same time as computation, so that it adds no time. |
 | Critical path | The chain of steps that sets the total time; work on it cannot be hidden. |
+| Micro-batch | The slice of a replica's batch processed in one forward and backward pass; gradients are summed over several before the update. |
+| ZeRO-1 | Data parallelism with the optimiser states sharded across the replicas. |
+| Activation checkpointing | Storing only each layer's input and recomputing the layer during the backward pass: less memory for a third more compute. |
 | Pipeline bubble | The idle time while a pipeline fills and drains. |
 | Layout | The split of a run's GPUs into data-, tensor- and pipeline-parallel groups, written DP × TP × PP. |

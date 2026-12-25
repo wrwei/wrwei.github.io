@@ -956,7 +956,7 @@
   }
   var arRoot=document.querySelector('[data-widget="allreduce"]');
   if(arRoot){
-    arRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'算法':'Algorithm')+'<select data-ar-algo><option value="ring">'+(zh?'环':'Ring')+'</option><option value="tree">'+(zh?'树':'Tree')+'</option></select></label><label>GPU<select data-ar-p><option value="4">4</option><option value="8" selected>8</option></select></label><button type="button" data-ar-step>'+(zh?'走一步':'Step')+'</button><button type="button" data-ar-run>'+(zh?'走完':'Run to the end')+'</button><button type="button" data-ar-reset>'+(zh?'重置':'Reset')+'</button><label>α (μs)<input data-ar-alpha type="number" min="0.1" max="100" step="0.1" value="5"></label><label>β (GB/s)<input data-ar-beta type="number" min="1" max="1000" step="1" value="50"></label><label>'+(zh?'曲线的 GPU 数':'GPUs in the plot')+'<input data-ar-pcost type="number" min="2" max="4096" step="1" value="64"></label></div><p class="ar-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 480" role="img" aria-label="'+(zh?'上：每个 GPU 的数据块，以及这一步发送的数据块。下：环和树的全归约时间随消息大小变化的曲线（对数坐标）及交点。':'Top: each GPU\'s chunks, and the chunks sent in this step. Bottom: the time of ring and tree all-reduce against message size, on log scales, with their crossover.')+'"></svg>';
+    arRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'算法':'Algorithm')+'<select data-ar-algo><option value="ring">'+(zh?'环':'Ring')+'</option><option value="tree">'+(zh?'树':'Tree')+'</option></select></label><label>GPU<select data-ar-p><option value="4">4</option><option value="8" selected>8</option></select></label><button type="button" data-ar-step>'+(zh?'走一步':'Step')+'</button><button type="button" data-ar-run>'+(zh?'走完':'Run to the end')+'</button><button type="button" data-ar-reset>'+(zh?'重置':'Reset')+'</button><label>α (μs)<input data-ar-alpha type="number" min="0.1" max="100" step="0.1" value="5"></label><label>β (GB/s)<input data-ar-beta type="number" min="1" max="1000" step="1" value="50"></label><label>'+(zh?'曲线的 GPU 数':'GPUs in the plot')+'<input data-ar-pcost type="number" min="2" max="4096" step="1" value="64"></label></div><p class="ar-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 480" role="img" aria-label="'+(zh?'上：每个 GPU 的数据块，以及这一步收到的数据块。下：环和简单树的 all-reduce 时间随消息大小变化的曲线（对数坐标）及交点。':'Top: each GPU\'s chunks, and the chunks received in this step. Bottom: the time of ring and simple tree all-reduce against message size, on log scales, with their crossover.')+'"></svg>';
     var arAlgo=arRoot.querySelector('[data-ar-algo]'),arP=arRoot.querySelector('[data-ar-p]'),arAlpha=arRoot.querySelector('[data-ar-alpha]'),arBeta=arRoot.querySelector('[data-ar-beta]'),arPcost=arRoot.querySelector('[data-ar-pcost]'),arSvg=arRoot.querySelector('svg'),arStatus=arRoot.querySelector('.ar-status'),arState=null;
     function arPlan(algo,p){
       var steps=[],s,i,gap;
@@ -1007,21 +1007,21 @@
       var d=arRoot.dataset;d.algo=st.algo;d.p=String(p);d.step=String(st.k);d.steps=String(st.plan.length);d.done=String(st.k===st.plan.length);d.correct=String(arCorrect());d.valid=String(valid);
       var L=70,R=640,T=yA+46,B=460;
       if(valid){
-        var lg=Math.log(pc)/Math.LN2,ring=function(n){return 2*(pc-1)*alpha+2*(pc-1)/pc*n/beta;},tree=function(n){return 2*lg*(alpha+n/beta);};
+        var lg=Math.ceil(Math.log2(pc)-1e-9),ring=function(n){return 2*(pc-1)*alpha+2*(pc-1)/pc*n/beta;},tree=function(n){return 2*lg*(alpha+n/beta);};
         var nMin=1e3,nMax=1e9,tMin=Math.min(ring(nMin),tree(nMin))/2,tMax=Math.max(ring(nMax),tree(nMax))*2;
         var X=function(n){return L+(R-L)*Math.log(n/nMin)/Math.log(nMax/nMin);},Y=function(t){return B-(B-T)*Math.log(t/tMin)/Math.log(tMax/tMin);};
         out+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="#94a3b8"/>';
         [[1e3,'1 KB'],[1e6,'1 MB'],[1e9,'1 GB']].forEach(function(n){out+='<text x="'+X(n[0])+'" y="'+(B+16)+'" text-anchor="middle" fill="#94a3b8">'+n[1]+'</text>';});
         for(var e=-7;e<=2;e++){var tt=Math.pow(10,e);if(tt>=tMin&&tt<=tMax)out+='<text x="'+(L-6)+'" y="'+(Y(tt)+4)+'" text-anchor="end" fill="#94a3b8">'+(tt>=1?tt+' s':tt>=1e-3?(tt*1e3)+' ms':(tt*1e6)+' μs')+'</text><line x1="'+L+'" y1="'+Y(tt)+'" x2="'+R+'" y2="'+Y(tt)+'" stroke="#e2e8f0"/>';}
         [['ring',ring,'#2563eb'],['tree',tree,'#c2410c']].forEach(function(f){var pts=[];for(var k=0;k<=60;k++){var n=nMin*Math.pow(nMax/nMin,k/60);pts.push(X(n).toFixed(1)+','+Y(f[1](n)).toFixed(1));}out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+f[2]+'" stroke-width="2"/>';});
-        out+='<text x="'+(L+10)+'" y="'+(T+12)+'" fill="#2563eb">'+(zh?'环':'ring')+'</text><text x="'+(L+10)+'" y="'+(T+28)+'" fill="#c2410c">'+(zh?'树':'tree')+'</text>';
+        out+='<text x="'+(L+10)+'" y="'+(T+12)+'" fill="#2563eb">'+(zh?'环':'ring')+'</text><text x="'+(L+10)+'" y="'+(T+28)+'" fill="#c2410c">'+(zh?'简单树':'simple tree')+'</text>';
         var cross=(2*(pc-1)-2*lg)*alpha*beta/(2*lg-2*(pc-1)/pc);
         if(cross>nMin&&cross<nMax)out+='<line x1="'+X(cross)+'" y1="'+T+'" x2="'+X(cross)+'" y2="'+B+'" stroke="#1a2e4a" stroke-dasharray="4 3"/>';
         d.crossover=String(Math.round(cross));d.ringMs1MB=(1e3*ring(1e6)).toFixed(3);d.treeMs1MB=(1e3*tree(1e6)).toFixed(3);
-        var phase=st.last?({rs:zh?'归约-分散':'reduce-scatter',ag:zh?'全收集':'all-gather',up:zh?'沿树向上求和':'summing up the tree',down:zh?'沿树向下广播':'broadcasting down the tree'})[st.last.phase]:'';
+        var phase=st.last?({rs:'reduce-scatter',ag:'all-gather',up:zh?'沿树向上求和':'summing up the tree',down:zh?'沿树向下广播':'broadcasting down the tree'})[st.last.phase]:'';
         var msg=st.k===0?(zh?'每个 GPU 有 '+p+' 个数据块。按“走一步”。':'Each GPU holds '+p+' chunks. Press Step. '):(zh?'第 '+st.k+' 步，共 '+st.plan.length+' 步（'+phase+'）。':'Step '+st.k+' of '+st.plan.length+' ('+phase+'). ');
         if(st.k===st.plan.length)msg+=zh?(arCorrect()?'每个 GPU 都得到了总和（蓝色）。':''):(arCorrect()?'Every GPU holds the sum (blue). ':'');
-        msg+=zh?('曲线：'+pc+' 个 GPU，两者在 '+arFmtBytes(cross)+' 处相交；小于它时树更快。'):('Plot: '+pc+' GPUs; the curves cross at '+arFmtBytes(cross)+', below which the tree is faster.');
+        msg+=cross>0?(zh?('曲线：'+pc+' 个 GPU，两者在 '+arFmtBytes(cross)+' 处相交；小于它时简单树更快。'):('Plot: '+pc+' GPUs; the curves cross at '+arFmtBytes(cross)+', below which the simple tree is faster.')):(zh?('曲线：'+pc+' 个 GPU，环总是更快。'):('Plot: '+pc+' GPUs; the ring is always faster.'));
         arStatus.textContent=msg;
       }else{arStatus.textContent=zh?'α 和 β 须为正数，曲线的 GPU 数须为 2 到 4096 的整数。':'α and β must be positive, and the GPUs in the plot a whole number from 2 to 4096.';}
       arSvg.innerHTML=out;
