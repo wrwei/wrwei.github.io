@@ -14,9 +14,9 @@ goals:
 
 Dynamic programming needs the dynamics $p(s',r\mid s,a)$. Often nobody can write them down, but anyone can play: a game can be played, a robot can try, a simulator can run. **Monte Carlo methods** learn from such experience. To estimate $v_\pi(s)$, follow $\pi$ for many episodes and average the returns that followed visits to $s$. **First-visit** Monte Carlo averages the return after the first visit to $s$ in each episode; **every-visit** Monte Carlo uses every visit. Returns are easy to compute backwards from the end of an episode, with $G\leftarrow r+\gamma G$.
 
-By the law of large numbers the average converges to $v_\pi(s)$, and after $n$ returns its standard error is about $\sigma/\sqrt n$, where $\sigma$ is the standard deviation of a single return. Each estimate uses only real returns, never other estimates, so it is unbiased. The price is variance, since a return depends on every random event until the episode ends, and the need to wait for an episode to end before learning anything.
+First-visit returns are independent samples of $v_\pi(s)$, never built from other estimates, so their average is unbiased, and after $n$ returns its standard error is about $\sigma/\sqrt n$, where $\sigma$ is the standard deviation of a single return. Every-visit averages are slightly biased, but they also converge. As in Module 1, the average can be kept incrementally: $V(s)\leftarrow V(s)+\big(G-V(s)\big)/n$. The price is variance, since a return depends on every random event until the episode ends. And nothing is learned until an episode ends.
 
-The examples in this module use a small game. Start with a total of 0. At each turn either stop, scoring your total, or roll a fair die and add the number rolled; if your total goes over 10 you score 0. With $\gamma=1$ the value of a total is the expected score from it, and since the total only grows, dynamic programming (Module 3) can work backwards from 10. Stopping at 6 is worth 6, and rolling from 6 is worth $(7+8+9+10+0+0)/6\approx5.67$, so you stop. From 5, rolling is worth $(6+7+8+9+10+0)/6\approx6.67$, more than stopping, so you roll. The best policy is to roll while the total is below 6, and from a total of 0 it is worth $40817/5832\approx6.999$.
+The examples in this module use a small game. Start with a total of 0. At each turn either stop, scoring your total, or roll a fair die and add the number rolled; if your total goes over 10 you score 0. With $\gamma=1$ the value of a total is the expected score from it, and since the total only grows, dynamic programming (Module 3) can work backwards from 10. Stopping at 6 is worth 6, and rolling from 6 is worth $(7+8+9+10+0+0)/6\approx5.67$, so you stop. From 5, rolling is worth $(6+7+8+9+10+0)/6\approx6.67$, more than stopping, so you roll. From 7 up, stopping is also best. The best policy is to roll while the total is below 6, and from a total of 0 it is worth $40817/5832\approx6.999$.
 
 ::: example The game's exact values
 Working backwards from 10, the best value of each total is the larger of stopping and rolling. At 6, stopping (6) beats rolling (34/6); at 5, rolling (40/6) beats stopping (5). The value from a total of 0 is $40817/5832\approx6.999$.
@@ -30,13 +30,14 @@ same(sum((s6 if s6 <= LIMIT else 0) for s6 in range(7, 13))/Integer(6), Rational
 holds(Rational(34, 6) < 6)
 same(sum((v[5 + d] if 5 + d <= LIMIT else 0) for d in range(1, 7))/Integer(6), Rational(40, 6))
 same(v[0], Rational(40817, 5832))
+holds(all((v[s_] > s_) == (s_ < 6) for s_ in range(11)))
 rounds(v[0], "6.999")
 ```
 :::
 
 ## Control {#control}
 
-To improve a policy without a model, state values are not enough: choosing the best action from $v$ needs a one-step look-ahead with $p$. Monte Carlo control therefore estimates **action values** $q(s,a)$, averaging the returns that followed taking $a$ in $s$. It then improves the policy as in policy iteration, making it greedy with respect to $q$, and repeats.
+To improve a policy without a model, state values are not enough: choosing the best action from $v$ needs a one-step look-ahead with $p$. Monte Carlo control therefore estimates **action values** $Q(s,a)$, averaging the returns that followed taking $a$ in $s$. It then improves the policy as in policy iteration, making it greedy with respect to $Q$, and repeats.
 
 A greedy policy never tries the actions it currently rates low, so their estimates never improve. The usual fix is to keep exploring with an **ε-greedy** policy, as in Module 1: in each state, choose a random action with probability $\varepsilon$ and the greedy one otherwise. Monte Carlo control then finds the best policy among those that explore at rate $\varepsilon$; letting $\varepsilon$ shrink slowly towards 0 over time gives the optimal policy.
 
@@ -44,11 +45,11 @@ A greedy policy never tries the actions it currently rates low, so their estimat
 
 Sometimes the data come from one policy, the **behaviour policy** $b$, while we want the value of another, the **target policy** $\pi$: data logged by an older system, or exploratory play used to evaluate a cautious policy. This is **off-policy** learning. It needs **coverage**: $b(a\mid s)>0$ wherever $\pi(a\mid s)>0$, so that every action $\pi$ might take is sometimes taken.
 
-As in [Maths for AI and LLMs, Module 13](../ai-maths/module_13_EN.html#ratio), reweight each episode by how much more likely it is under $\pi$ than under $b$. The transition probabilities are the same under both policies and cancel, leaving
+As in [Maths for AI and LLMs, Module 13](../ai-maths/module_13_EN.html#ratio), reweight the return $G_t$ after a visit at time $t$ by how much more likely the rest of the episode is under $\pi$ than under $b$. The transition probabilities are the same under both policies and cancel, leaving, for an episode that ends at time $T$,
 $$
-\rho=\prod_{k}\frac{\pi(a_k\mid s_k)}{b(a_k\mid s_k)} .
+\rho=\prod_{k=t}^{T-1}\frac{\pi(a_k\mid s_k)}{b(a_k\mid s_k)} .
 $$
-**Ordinary importance sampling** averages $\rho G$ over all $n$ episodes, $\frac1n\sum_i\rho_iG_i$: it is unbiased (Exercise 4.3), but a few episodes with large weights can dominate it. **Weighted importance sampling** divides by the total weight instead, $\sum_i\rho_iG_i/\sum_i\rho_i$. It is biased with few episodes, but the bias vanishes as data accumulate, and its variance is usually far smaller.
+**Ordinary importance sampling** averages $\rho G$ over all $n$ episodes, $\frac1n\sum_i\rho_iG_i$: it is unbiased (Exercise 4.3), but a few episodes with large weights can dominate it. **Weighted importance sampling** divides by the total weight instead, $\sum_i\rho_iG_i/\sum_i\rho_i$. It is a weighted average of the returns, so it never leaves their range, and its variance is usually far smaller. But from a single episode it returns that episode's $G$ whatever the weight, so it is biased; the bias vanishes as data accumulate.
 
 ::: example A deterministic target
 The target policy is deterministic, and the behaviour policy picks each of two actions with probability 1/2. In an episode of three decisions, each factor of $\rho$ is $1/(1/2)=2$ if the behaviour policy chose the target's action and 0 otherwise. So $\rho=2^3=8$ for an episode that matches the target throughout, and 0 for any other.
@@ -138,7 +139,7 @@ weighted importance sampling: mean 7.014, spread 0.194
 ```
 :::
 
-The Monte Carlo estimate lies within about one standard error of the exact value. Control finds the best policy, roll below 6 and stop from 6. Both off-policy estimates are centred near 7, but the ordinary ones spread four times as much as the weighted ones: a batch's ordinary estimate depends heavily on how many of its rare matching episodes it happens to contain.
+The Monte Carlo estimate lies about one standard error from the exact value. Control's greedy choices match the best policy: roll below 6 and stop from 6. Both off-policy estimates are centred near 7, but the ordinary ones spread four times as much as the weighted ones: a batch's ordinary estimate depends heavily on how many of its rare matching episodes it happens to contain.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -193,17 +194,17 @@ same(sum(q*r*g_ for q, r, g_ in zip(pb, rho, G)), sum(p*g_ for p, g_ in zip(ppi,
 ## Check yourself {#quiz}
 
 ```quiz
-? What does Monte Carlo prediction need in place of the dynamics $p(s',r\mid s,a)$?
+? What does Monte Carlo estimation of $v_\pi$ need in place of the dynamics $p(s',r\mid s,a)$?
 - [x] Complete episodes of experience
 - [ ] A discount below 1
 - [ ] An exact model of the rewards
 > It averages actual returns, so it needs episodes that end.
 
-? Why does Monte Carlo control estimate $q(s,a)$ rather than $v(s)$?
+? Why does Monte Carlo control estimate $Q(s,a)$ rather than $V(s)$?
 - [ ] Because $q$ has lower variance
 - [x] Because without a model, state values alone do not say which action is best
 - [ ] Because returns are only defined for actions
-> Choosing an action from $v$ would need $p$ to look one step ahead.
+> Choosing an action from $V$ would need $p$ to look one step ahead.
 
 ? Why is weighted importance sampling often preferred to ordinary importance sampling?
 - [ ] It is unbiased

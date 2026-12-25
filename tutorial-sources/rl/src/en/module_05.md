@@ -20,7 +20,7 @@ This is **TD(0)**. The bracket is the **TD error**,
 $$
 \delta_t=r_{t+1}+\gamma V(s_{t+1})-V(s_t),
 $$
-the surprise of one step: how much better or worse things turned out than the estimate predicted. A terminal state has value 0. Using one estimate to update another is called **bootstrapping**. It lets TD learn during an episode, and in tasks that never end.
+the surprise of one step: how much better or worse things turned out than the estimate predicted. A terminal state has value 0. Using one estimate to update another is called **bootstrapping**. It lets TD learn during an episode, and in tasks that never end. For a fixed policy and step sizes that shrink as in [Module 6](module_06_EN.html#updates), tabular TD(0) converges to $v_\pi$ (Sutton, 1988; Jaakkola, Jordan and Singh, 1994).
 
 ::: example Two updates
 Every state starts at $V=0.5$, and $\alpha=0.1$, $\gamma=1$. A step that earns 0 between two states with value 0.5 has $\delta=0+0.5-0.5=0$ and changes nothing. A final step that earns 1 and ends the episode has $\delta=1+0-0.5=0.5$, so the state it left moves to $0.5+0.1\times0.5=0.55$.
@@ -34,7 +34,7 @@ same(Rational(1, 2) + alpha*delta, Rational(55, 100))
 
 ## TD against Monte Carlo {#comparison}
 
-The two methods use different targets. The Monte Carlo target $G_t$ is an unbiased sample of $v_\pi(s_t)$, but it depends on every random event until the end of the episode, so it varies a lot. The TD target $r_{t+1}+\gamma V(s_{t+1})$ depends on one random step, so it varies little, but it is biased as long as $V(s_{t+1})$ is wrong. As the estimates improve, the bias shrinks. In many problems the lower variance wins, and TD learns faster.
+The two methods use different targets. The Monte Carlo target $G_t$ is an unbiased sample of $v_\pi(s_t)$, but it depends on every random event until the end of the episode, so it varies a lot. The TD target $r_{t+1}+\gamma V(s_{t+1})$ depends on one random step, so it varies less, but it is biased as long as $V(s_{t+1})$ is wrong. As the estimates improve, the bias shrinks. In many problems the lower variance wins, and TD learns faster.
 
 A standard test is a **random walk**. Five states, A to E, lie in a row between two exits. Each episode starts in the middle state C and moves left or right with equal probability until it leaves the row. Leaving on the right earns 1 and on the left 0, with $\gamma=1$. The value of a state is then the probability of leaving on the right, which for a fair walk is proportional to the distance from the left exit: $1/6$, $2/6$, $3/6$, $4/6$ and $5/6$.
 
@@ -84,23 +84,23 @@ def learn(method, alpha, episodes, rng):
     return rms_error(V)
 
 
-for method, alphas in (("TD", (0.05, 0.1, 0.15)), ("Monte Carlo", (0.01, 0.02, 0.03))):
+for method, alphas in (("TD", (0.02, 0.05, 0.1)), ("Monte Carlo", (0.01, 0.02, 0.03))):
     for alpha in alphas:
         rng = random.Random(7)
         error = sum(learn(method, alpha, 100, rng) for _ in range(100)) / 100
         print(f"{method:12s} alpha = {alpha:.2f}: error after 100 episodes {error:.3f}")
 ```
 ```output
+TD           alpha = 0.02: error after 100 episodes 0.069
 TD           alpha = 0.05: error after 100 episodes 0.034
 TD           alpha = 0.10: error after 100 episodes 0.052
-TD           alpha = 0.15: error after 100 episodes 0.066
 Monte Carlo  alpha = 0.01: error after 100 episodes 0.098
 Monte Carlo  alpha = 0.02: error after 100 episodes 0.085
 Monte Carlo  alpha = 0.03: error after 100 episodes 0.098
 ```
 :::
 
-With every step size tried, TD's error after 100 episodes is lower than Monte Carlo's best. A smaller step size gives a less noisy estimate but learns more slowly, so for each method there is a best step size for a given number of episodes.
+Each method is tried near its own best step size, and TD's best error after 100 episodes is less than half of Monte Carlo's. A smaller step size gives a less noisy estimate but learns more slowly, so for each method there is a best step size for a given number of episodes.
 
 ## n-step and λ-returns {#lambda}
 
@@ -112,7 +112,11 @@ With $n=1$ it is the TD target, and once $t+n$ reaches the end of the episode it
 $$
 G_t^\lambda=(1-\lambda)\sum_{n=1}^{\infty}\lambda^{n-1}G_t^{(n)},\qquad 0\le\lambda\le1 .
 $$
-The weights add up to 1. With $\lambda=0$ only the one-step return remains, and $\lambda=1$ gives the Monte Carlo return. An algorithm called TD(λ) reaches the same updates step by step, with a decaying record of recently visited states called an eligibility trace. Module 9 applies the same averaging to advantages, as generalised advantage estimation.
+The weights add up to 1. In an episode that ends at time $T$, $G_t^{(n)}=G_t$ once $t+n\ge T$, so the tail collects into one term:
+$$
+G_t^\lambda=(1-\lambda)\sum_{n=1}^{T-t-1}\lambda^{n-1}G_t^{(n)}+\lambda^{T-t-1}G_t .
+$$
+With $\lambda=0$ only the one-step return remains, and $\lambda=1$ gives the Monte Carlo return. An algorithm called TD(λ) reaches nearly the same updates step by step, exactly if $V$ changes only at the end of each episode, with a decaying record of recently visited states called an eligibility trace; TD(0) is its case $\lambda=0$. Module 9 applies the same averaging to advantages, as generalised advantage estimation.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -123,13 +127,17 @@ The AI series uses TD errors inside the advantage estimates of PPO for language 
 :::: exercise TD errors along a trajectory {#ex-5-1} ★
 An episode visits $s_1$, $s_2$ and $s_3$, then ends, with rewards 0, 0 and 1 and $\gamma=1$. The estimates are $V(s_1)=0.4$, $V(s_2)=0.5$ and $V(s_3)=0.6$. Compute the three TD errors and their sum.
 ::: solution
-$\delta_1=0+0.5-0.4=0.1$, $\delta_2=0+0.6-0.5=0.1$ and $\delta_3=1+0-0.6=0.4$. Their sum is 0.6, which equals the Monte Carlo error $G_1-V(s_1)=1-0.4$.
+$\delta_1=0+0.5-0.4=0.1$, $\delta_2=0+0.6-0.5=0.1$ and $\delta_3=1+0-0.6=0.4$. Their sum is 0.6, which equals the Monte Carlo error $G_1-V(s_1)=1-0.4$. With $\lambda=0.5$, the λ-return from $s_1$ is $0.5\times0.5+0.25\times0.6+0.25\times1=0.65$, which equals $V(s_1)+\delta_1+\lambda\delta_2+\lambda^2\delta_3$: the same weighted sum of TD errors reappears as GAE in Module 9.
 ```check
 V = [Rational(2, 5), Rational(1, 2), Rational(3, 5), 0]
 r = [0, 0, 1]
 deltas = [r[i] + V[i + 1] - V[i] for i in range(3)]
 same(deltas, [Rational(1, 10), Rational(1, 10), Rational(2, 5)])
 same(sum(deltas), 1 - V[0])
+lam = Rational(1, 2)
+G1, G2, G3 = 0 + V[1], 0 + 0 + V[2], 1
+same((1 - lam)*(G1 + lam*G2) + lam**2*G3, Rational(65, 100))
+same(V[0] + deltas[0] + lam*deltas[1] + lam**2*deltas[2], Rational(65, 100))
 ```
 :::
 ::::

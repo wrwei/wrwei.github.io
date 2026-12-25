@@ -48,7 +48,7 @@ lead: Look up the terms used in the lessons.
 | Target policy | The policy being evaluated or improved. |
 | On-policy and off-policy | Learning about the policy that generates the data, or about a different one. |
 | Coverage | The behaviour policy gives positive probability to every action the target policy might take. |
-| Importance sampling | Reweighting returns by the ratio of their probabilities under the target and behaviour policies. |
+| Importance sampling | Reweighting returns by the ratio of the episode's probabilities under the target and behaviour policies. |
 | Temporal-difference learning | Updating an estimate towards a target built from the next reward and the next estimate. |
 | TD error | $\delta_t$, the difference between the one-step target and the current estimate. |
 | Bootstrapping | Updating an estimate from other estimates. |
@@ -57,6 +57,7 @@ lead: Look up the terms used in the lessons.
 | Eligibility trace | A decaying record of recently visited states, which lets TD(λ) update step by step. |
 | SARSA | On-policy temporal-difference control that bootstraps from the action taken next. |
 | Q-learning | Off-policy temporal-difference control that bootstraps from the best next action. |
+| Expected SARSA | Temporal-difference control that bootstraps from the average of the next action values under the policy. |
 | Maximisation bias | The upward bias of a maximum taken over noisy estimates. |
 | Double Q-learning | Q-learning with two tables, one choosing the next action and the other valuing it. |
 
@@ -82,3 +83,34 @@ lead: Look up the terms used in the lessons.
 | REINFORCE | The Monte Carlo policy-gradient method, which uses whole-episode returns. |
 | Actor–critic | A policy (the actor) trained with advantages from a learned value function (the critic). |
 | Generalised advantage estimation (GAE) | A geometrically weighted sum of TD errors used as an advantage estimate. |
+
+## Towards modern RL {#modern}
+
+| Term | Meaning |
+|---|---|
+| Importance ratio | An action's probability under the new policy divided by its probability under the policy that collected the data. |
+| Surrogate objective | The ratio-weighted advantage, whose gradient at the old policy is the policy gradient. |
+| Trust region | A limit on how far an update may move the policy, measured by the KL divergence from the old policy. |
+| TRPO | Trust-region policy optimisation: maximise the surrogate subject to a limit on the average KL divergence. |
+| Fisher information matrix | The expected outer product of $\nabla\ln\pi_\theta$ with itself; the curvature of the KL divergence near the old policy. |
+| Natural gradient | The steepest-ascent direction when steps are measured by the KL divergence, $F^{-1}g$. |
+| PPO | Proximal policy optimisation: several epochs of minibatch steps on a clipped surrogate. |
+| Clip range | The $\epsilon$ of PPO, beyond which moving a ratio earns nothing more. |
+| Clip fraction | The share of samples whose ratio ended an update outside $[1-\epsilon,1+\epsilon]$. |
+| Explained variance | The share of the variance of the returns that the critic's values account for. |
+| Model | A prediction of the next state and reward from a state and an action. |
+| Planning | Improving values or a policy with simulated experience from a model. |
+| Dyna-Q | Q-learning that adds planning updates on transitions recalled from a learned model. |
+| Monte Carlo tree search (MCTS) | Search that grows a tree of positions by repeated simulations of selection, expansion, rollout and backup. |
+| UCT | The UCB rule applied to choosing a child in a search tree. |
+| Rollout | Playing on from a position to the end of the game, often at random, to estimate its value. |
+| PUCT | AlphaZero's selection rule, which weights exploration by the network's prior over moves. |
+| Self-play | Training a game-playing agent on games against itself. |
+| Behaviour cloning | Supervised learning of an expert's actions from demonstrations. |
+| Compounding errors | The growth of a cloned policy's mistakes once a mistake has taken it to states the expert never showed. |
+| DAgger | Dataset aggregation: label the states the learner visits with the expert's actions, add them to the data and retrain. |
+| Offline reinforcement learning | Learning a policy from a fixed dataset, without new experience. |
+| Credit assignment | Deciding which earlier actions deserve the credit for a delayed reward. |
+| Reward shaping | Adding intermediate rewards to make learning easier. |
+| Reward hacking | Maximising a learned or checked reward by exploiting its errors. |
+

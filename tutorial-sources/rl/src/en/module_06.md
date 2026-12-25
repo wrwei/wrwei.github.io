@@ -22,7 +22,7 @@ Q(s,a)\leftarrow Q(s,a)+\alpha\Big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\Big].
 $$
 The difference decides what each one learns. SARSA is **on-policy**: if the agent explores ε-greedily, SARSA learns the values of that ε-greedy policy, exploration included. Q-learning is **off-policy**: its target is the Bellman optimality equation of [Module 3](module_03_EN.html#optimal), so it learns $q^*$ while following any policy that keeps trying every action. It needs no importance ratios, because its target does not depend on which action is taken next. A third choice, **expected SARSA**, averages over the next action instead: $r+\gamma\sum_{a'}\pi(a'\mid s')Q(s',a')$.
 
-Both converge to their targets if every state–action pair is tried infinitely often and the step sizes shrink neither too fast nor too slowly, $\sum_n\alpha_n=\infty$ and $\sum_n\alpha_n^2<\infty$, as with $\alpha_n=1/n$. In practice a small constant step size is common.
+Q-learning converges to $q^*$ if every state–action pair is tried infinitely often and the step sizes shrink neither too fast nor too slowly, $\sum_n\alpha_n=\infty$ and $\sum_n\alpha_n^2<\infty$, where $n$ counts the updates of that pair, as with $\alpha_n=1/n$ (Watkins and Dayan, 1992). SARSA converges to $q^*$ too if, in addition, its exploration fades, for example $\varepsilon=1/t$ (Singh and others, 2000); with a fixed ε it learns the values of the ε-greedy policy instead. In practice a small constant step size is common.
 
 ::: example One step, two targets
 $Q(s,a)=2$, the step earns $r=-1$, $\gamma=0.9$ and $\alpha=0.5$. At $s'$ the two actions have values 4 and 6, and the ε-greedy agent happens to explore, taking the action worth 4. SARSA's target is $-1+0.9\times4=2.6$, so $Q(s,a)$ becomes $2+0.5\times0.6=2.3$. Q-learning's target is $-1+0.9\times6=4.4$, so $Q(s,a)$ becomes $2+0.5\times2.4=3.2$.
@@ -37,12 +37,12 @@ same([Q + alpha*(sarsa - Q), Q + alpha*(qlearn - Q)], [Rational(23, 10), Rationa
 
 ## Along a cliff {#cliff}
 
-The difference shows on a grid of 4 rows and 8 columns. The agent starts in the bottom-left corner and must reach the bottom-right corner. Every move costs 1. The cells between start and goal on the bottom row are a cliff: stepping into one costs 100 and sends the agent back to the start. The shortest path runs along the row just above the cliff, in 9 moves; safer paths keep a row or two further away.
+The difference shows on a grid of 4 rows and 8 columns. The agent starts in the bottom-left corner and must reach the bottom-right corner. Every move costs 1. The cells between start and goal on the bottom row are a cliff: stepping into one costs 100 and sends the agent back to the start. There is no discount ($\gamma=1$). The shortest path runs along the row just above the cliff, in 9 moves; safer paths keep a row or two further away.
 
 Both methods explore with $\varepsilon=0.1$. Q-learning learns the values of the greedy policy, so it learns the shortest path, right along the edge. But while it explores, one move in ten is random, and a random move goes down one time in four: on the edge, about one move in forty is a fall. SARSA learns the values of what it actually does, falls included, so it learns to keep its distance.
 
 ::: widget name=cliff
-Train both methods for 500 episodes with ε = 0.1 and compare their paths and returns. Then set ε to 0.01: does SARSA's path move closer to the cliff? What happens to the gap between the two learning curves?
+The demonstration trains both methods for 500 episodes with ε = 0.1: compare their paths and returns. Then set ε to 0.01: does SARSA's path move closer to the cliff? What happens to the gap between the two learning curves?
 :::
 
 ::: compute SARSA and Q-learning on the cliff
@@ -94,7 +94,7 @@ def train(method, episodes, rng, epsilon=0.1, alpha=0.5):
 
 def draw(Q):
     s, path = START, {START}
-    while s != GOAL:
+    while s != GOAL and len(path) < ROWS * COLS:      # stop if the greedy path loops
         s, _ = step(s, Q[s].index(max(Q[s])))
         path.add(s)
     for r in range(ROWS):
@@ -132,25 +132,27 @@ Q-learning's greedy path is the shortest, 9 moves along the edge, yet it earns l
 
 Q-learning's target takes a maximum of estimates, and estimates are noisy. The maximum of noisy estimates is biased upwards: $\mathbb E[\max_a\hat Q(a)]\ge\max_a\mathbb E[\hat Q(a)]$. If every action is truly worth 0, the maximum of the estimates is still positive on average, and bootstrapping then passes the overestimate from state to state.
 
-**Double Q-learning** separates the two jobs the maximum does. It keeps two independent tables, $Q_A$ and $Q_B$, uses one to choose the best next action and the other to value it,
+**Double Q-learning** separates the two jobs the maximum does. It keeps two tables, $Q_A$ and $Q_B$, each updated on about half of the steps, uses one to choose the best next action and the other to value it,
 $$
 Q_A(s,a)\leftarrow Q_A(s,a)+\alpha\Big[r+\gamma\,Q_B\big(s',\arg\max_{a'}Q_A(s',a')\big)-Q_A(s,a)\Big],
 $$
-and swaps their roles at random on each step. Noise that makes $Q_A$ pick an action does not also inflate that action's value, because the value comes from $Q_B$.
+and swaps their roles at random on each step. Noise that makes $Q_A$ pick an action does not also inflate that action's value, because the value comes from $Q_B$. Its estimates can err on the low side instead, but they no longer compound upwards.
 
 ::: example How large the bias is
-Two actions are both worth 0, and their estimates are independent with distribution $\mathcal N(0,1)$. Their maximum has mean $1/\sqrt\pi\approx0.564$, more than half a standard deviation above the true value.
+Two actions are both worth 0, and their estimates are independent with distribution $\mathcal N(0,1)$. Their maximum has mean $1/\sqrt\pi\approx0.564$, more than half a standard deviation above the true value. Valuing the chosen action with a second, independent pair of estimates instead gives mean 0: whichever action the first pair picks, its value under the second pair is an unbiased $\mathcal N(0,1)$ draw.
 ```check
 z = symbols('z', real=True)
 pdf = exp(-z**2/4)/sqrt(4*pi)
 same(integrate(Abs(z)*pdf, (z, -oo, oo))/2, 1/sqrt(pi))
 rounds(1/sqrt(pi), "0.564")
+y = symbols('y', real=True)
+same(integrate(y*exp(-y**2/2)/sqrt(2*pi), (y, -oo, oo)), 0)
 ```
 :::
 
 ## Elsewhere on this site {#elsewhere}
 
-[Maths for AI and LLMs, Module 13](../ai-maths/module_13_EN.html#ratio) shows why multi-step off-policy targets need importance ratios, which one-step Q-learning avoids. Module 8 of this series carries Q-learning over to neural networks, where the maximisation bias returns and double Q-learning becomes double DQN.
+[Module 4](module_04_EN.html#off-policy) showed why off-policy returns need importance ratios; one-step Q-learning needs none. [Maths for AI and LLMs, Module 13](../ai-maths/module_13_EN.html#ratio) uses the same ratios in PPO. Module 8 of this series carries Q-learning over to neural networks, where the maximisation bias returns and double Q-learning becomes double DQN.
 
 ## Exercises {#exercises}
 
@@ -165,14 +167,15 @@ same(0 + Rational(1, 10)*(5 + Rational(1, 2)*Max(2, 8, 4) - 0), Rational(9, 10))
 ::::
 
 :::: exercise The expected-SARSA target {#ex-6-2} ★★
-In the example above, the agent follows an ε-greedy policy with $\varepsilon=0.1$ over the two next actions, worth 4 and 6. Compute the expected-SARSA target.
+As in the example of the first section, the step earns $r=-1$, $\gamma=0.9$, and the two next actions are worth 4 and 6. The agent follows an ε-greedy policy with $\varepsilon=0.1$. Compute the expected-SARSA target.
 ::: solution
-The greedy action, worth 6, has probability $1-\varepsilon+\varepsilon/2=0.95$, and the other $\varepsilon/2=0.05$. The target is $-1+0.9\times(0.95\times6+0.05\times4)=-1+0.9\times5.9=4.31$, between SARSA's 2.6 and Q-learning's 4.4 and much less noisy than SARSA's, because it does not depend on the sampled action.
+The greedy action, worth 6, has probability $1-\varepsilon+\varepsilon/2=0.95$, and the other $\varepsilon/2=0.05$. The target is $-1+0.9\times(0.95\times6+0.05\times4)=-1+0.9\times5.9=4.31$, between SARSA's 2.6 and Q-learning's 4.4. It is the average of SARSA's two possible targets, $0.95\times4.4+0.05\times2.6$, so it does not depend on which action happens to be sampled.
 ```check
 g, eps = Rational(9, 10), Rational(1, 10)
 p_best = 1 - eps + eps/2
 same(p_best, Rational(95, 100))
 same(-1 + g*(p_best*6 + (1 - p_best)*4), Rational(431, 100))
+same(p_best*(-1 + g*6) + (1 - p_best)*(-1 + g*4), Rational(431, 100))
 ```
 :::
 ::::
@@ -182,7 +185,6 @@ Let $X$ and $Y$ be independent with distribution $\mathcal N(0,1)$. Show that $\
 ::: solution
 Since $\max(X,Y)=\tfrac12(X+Y)+\tfrac12|X-Y|$ and $\mathbb E[X+Y]=0$, we need $\tfrac12\mathbb E|X-Y|$. The difference $X-Y$ is normal with mean 0 and variance 2, and for a normal variable with standard deviation $\sigma$, $\mathbb E|Z|=\sigma\sqrt{2/\pi}$. So $\mathbb E[\max(X,Y)]=\tfrac12\sqrt2\sqrt{2/\pi}=1/\sqrt\pi$.
 ```check
-x_, y_ = symbols('x_ y_', real=True)
 same(Max(3, -1), (3 + (-1))/2 + Abs(3 - (-1))/2)
 sigma = sqrt(2)
 same(sigma*sqrt(2/pi)/2, 1/sqrt(pi))
