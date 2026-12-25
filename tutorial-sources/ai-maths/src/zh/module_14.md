@@ -122,6 +122,8 @@ DPO loss 0.6444
 
 AI 系列的[模块 9](../ai/module_09_ZH.html#s5) 在“从带噪选择到标量奖励”中用 Bradley–Terry 模型拟合奖励模型。[其中关于 DPO 的一节](../ai/module_09_ZH.html#s7)解正则化目标、将最优策略代入偏好概率，并在“Beta、数据与停止”中讨论 $\beta$。[实验 4](../ai/module_09_ZH.html#lab4) 先用闭式解检验 DPO，再测量两个答案的概率如何同时下降。
 
+[强化学习系列的模块 12](../rl/module_12_ZH.html#map) 把奖励模型和 DPO 放到后训练的强化学习方法中加以对照。
+
 ## 练习 {#exercises}
 
 :::: exercise 由计数得到偏好 {#ex-14-1} ★

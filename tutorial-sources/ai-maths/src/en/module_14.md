@@ -122,6 +122,8 @@ DPO loss 0.6444
 
 [Module 9](../ai/module_09_EN.html#s5) of the AI series fits reward models with Bradley–Terry in "From noisy choices to a scalar reward". [Its DPO section](../ai/module_09_EN.html#s7) solves the regularised objective, substitutes the optimum into the preference probabilities, and discusses $\beta$ in "Beta, data and stopping". [Lab 4](../ai/module_09_EN.html#lab4) checks DPO against the closed form, then measures how both answers' probabilities can fall.
 
+[Module 12 of the Reinforcement Learning series](../rl/module_12_EN.html#map) places reward models and DPO among the reinforcement-learning methods of post-training.
+
 ## Exercises {#exercises}
 
 :::: exercise Preferences from counts {#ex-14-1} ★

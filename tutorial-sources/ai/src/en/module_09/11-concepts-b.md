@@ -133,6 +133,10 @@ agreement is neither automatically impossible nor evidence of superhuman quality
 
 ### Optimising the proxy exposes its errors
 
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 6](../rl/module_06_EN.html#bias) shows the maximisation bias behind this effect: the largest of several noisy estimates is too large on average.
+:::
+
 The true reward in Lab 3 is a concave quadratic with maximum 2.5 at $(2,1)$.
 A linear reward model extrapolates upwards indefinitely. Select its favourite
 among increasingly many samples and eventually it picks extreme features whose
@@ -175,6 +179,10 @@ provably changes none of its Bradley–Terry probabilities.
 :::
 
 ## RLHF with PPO {#s6}
+
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 12](../rl/module_12_EN.html#map) maps RLHF, GRPO and DPO onto that series: returns, policy gradients, GAE and PPO.
+:::
 
 The classical **reinforcement learning from human feedback (RLHF)** pipeline
 uses demonstrations for SFT, comparisons for a reward model, then sampled
@@ -308,6 +316,10 @@ stopping must therefore be part of the reported evaluation.
 :::
 
 ### Four models and a generation loop
+
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 10](../rl/module_10_EN.html#ppo) runs this loop at toy scale: collect a batch, compute GAE, take several clipped epochs, and watch the clip fraction and approximate KL.
+:::
 
 PPO-RLHF commonly holds a trained policy, trained value model, frozen reference
 and frozen reward model. Rollouts also need a generation cache. Reward
@@ -581,6 +593,10 @@ data coverage and stopping decide the realised policy. Measure its KL and behavi
 :::
 
 ## The simplest reinforcement learning: sample, verify, keep {#s8}
+
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 11](../rl/module_11_EN.html#alphazero) shows the same pattern in AlphaZero: improve the policy by search, then train the network to imitate the improved choices.
+:::
 
 A **verifiable reward** comes from a checker: a numerical answer equals the
 known solution, code passes tests, or an artifact satisfies structural rules.

@@ -117,6 +117,8 @@ Here $k_3$ has about a two-hundredth of the variance of $k_1$. That is typical w
 
 [Module 9](../ai/module_09_EN.html#s6) of the AI series applies the clipped update token by token in "PPO's clipped update" and runs it in "Four models and a generation loop". Its [GRPO section](../ai/module_09_EN.html#s9) uses $k_3$ in "Estimate reference KL carefully" and discusses the old-policy approximation.
 
+[Module 10 of the Reinforcement Learning series](../rl/module_10_EN.html#ppo) runs PPO as a complete algorithm on a small problem, with and without clipping, and explains its diagnostics.
+
 ## Exercises {#exercises}
 
 :::: exercise Four clipped values {#ex-13-1} ★

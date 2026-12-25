@@ -1,5 +1,9 @@
 ## Reinforcement learning with verifiable rewards: GRPO {#s9}
 
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 9](../rl/module_09_EN.html#theorem) derives the policy gradient with a baseline for whole trajectories; GRPO's group mean is a Monte Carlo estimate of that baseline.
+:::
+
 A checker can score a numerical answer, a program or a structured artifact
 without differentiating through it. This makes reinforcement learning feasible
 when demonstrations are scarce but outcomes are cheap to test. Its reward is
@@ -318,6 +322,10 @@ suite with benign borderline prompts, reporting unsafe compliance and over-refus
 :::
 
 ## Tools and agents {#s11}
+
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 12](../rl/module_12_EN.html#offline) treats a multi-turn agent as an MDP with a delayed reward, and discusses how credit is assigned across turns.
+:::
 
 A tool-using model emits an assistant call in a specified format, receives an
 environment result, then decides how to continue. The chat template might wrap

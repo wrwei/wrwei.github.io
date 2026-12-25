@@ -110,6 +110,8 @@ baseline 0.333: mean 0.2221, variance 0.0247
 
 [Module 9](../ai/module_09_EN.html#s6) of the AI series derives the same gradient in "The gradient of a sampling policy" before PPO. [Its GRPO section](../ai/module_09_EN.html#s9) analyses the group baseline in "A group baseline and its limits" and "Which groups teach, and what normalisation changes", and [Lab 5](../ai/module_09_EN.html#lab5) implements group-relative updates. [Module 13](module_13_EN.html) of this series lets the samples come from an older policy.
 
+The [Reinforcement Learning series](../rl/index.html) extends this gradient from one answer to whole trajectories in [its Module 9](../rl/module_09_EN.html#theorem), with rewards-to-go, a learned critic and GAE.
+
 ## Exercises {#exercises}
 
 :::: exercise The gradient of one log-probability {#ex-12-1} ★

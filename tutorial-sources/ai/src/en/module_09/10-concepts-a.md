@@ -425,6 +425,10 @@ loss can coexist with a failure concentrated on a particular computation.
 
 ### What the targets do not guarantee
 
+::: tip title="RL refresher"
+[Reinforcement Learning, Module 12](../rl/module_12_EN.html#imitation) explains why imitating demonstrations lets errors compound over a long task, and how DAgger fixes it.
+:::
+
 SFT uses **teacher forcing**: each target token is conditioned on the correct
 earlier response tokens. At generation time, an error becomes part of the next
 prefix. [Module 04](module_04_EN.html#s10) explains this difference. Training on

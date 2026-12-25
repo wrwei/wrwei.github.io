@@ -110,6 +110,8 @@ baseline 0.333: mean 0.2221, variance 0.0247
 
 AI 系列的[模块 9](../ai/module_09_ZH.html#s6) 在介绍 PPO 之前，于“采样策略的梯度”中推导了同一个梯度。[其中关于 GRPO 的一节](../ai/module_09_ZH.html#s9)在“组基线及其限制”和“哪些组提供学习信号，归一化改变什么”中分析组基线，[实验 5](../ai/module_09_ZH.html#lab5) 实现了组内相对更新。本系列的[模块 13](module_13_ZH.html) 让样本来自较旧的策略。
 
+[强化学习系列](../rl/index_ZH.html)在[它的模块 9](../rl/module_09_ZH.html#theorem) 中把这个梯度从单个答案推广到整条轨迹，并加入后续回报、学习得到的评论家和 GAE。
+
 ## 练习 {#exercises}
 
 :::: exercise 一个对数概率的梯度 {#ex-12-1} ★
