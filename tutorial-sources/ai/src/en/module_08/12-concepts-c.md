@@ -140,6 +140,10 @@ A long run is a process with recovery states, rather than a single optimiser loo
 The same loss spike can arise from bad data, unstable arithmetic or a device failure.
 Record enough context to distinguish these causes before choosing a remedy.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 20](../llm/module_20_EN.html#operations) sets a checkpoint interval from Llama 3's failure rate, and finishes a small run with a decay, an anneal on clean data and checkpoint averaging.
+:::
+
 ### Use the symptom to narrow the cause
 
 A transient spike followed by recovery differs from steady divergence. Inspect loss,

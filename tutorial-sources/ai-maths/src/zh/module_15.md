@@ -103,6 +103,8 @@ wavelengths: [6.3, 62.8, 628.3, 6283.2]
 
 AI 系列的[模块 6](../ai/module_06_ZH.html#s2) 在“为什么分数会被缩放”中推导了这个缩放。[关于位置的一节](../ai/module_06_ZH.html#s6)证明了 RoPE 的偏移性质，在“频率有什么作用”中计算频率，并比较了扩展已训练上下文的方法；[实验 2](../ai/module_06_ZH.html#lab2) 用数值检验 RoPE。[模块 8](../ai/module_08_ZH.html#s7) 在“QK 归一化与注意力 logit 增长”中再次讨论不断增大的注意力 logit。
 
+[基础模型与预训练系列的模块 17](../llm/module_17_ZH.html#positions) 用 RoPE 代替可学习的位置嵌入训练一个小解码器，[它的模块 19](../llm/module_19_ZH.html#extend) 则算出长上下文会让哪些坐标对超出训练中见过的角度。
+
 ## 练习 {#exercises}
 
 :::: exercise 更宽的头 {#ex-15-1} ★

@@ -555,8 +555,9 @@ A query $q=(q_1,q_2)$ at position $t$ and a key $k=(k_1,k_2)$ at position $s$ ar
 A rotation's transpose turns back, $R(\varphi)^\top=R(-\varphi)$, and rotations add their angles, so $R(t\theta)^\top R(s\theta)=R((s-t)\theta)=R(-\Delta\theta)$. The score is therefore $(R(t\theta)q)^\top R(s\theta)k=q^\top R(-\Delta\theta)k$. Writing $\varphi=-\Delta\theta$,
 $$
 \begin{aligned}
-q^\top R(\varphi)k={}&q_1(k_1\cos\varphi-k_2\sin\varphi)\\
-&+q_2(k_1\sin\varphi+k_2\cos\varphi),
+&q^\top R(\varphi)k\\
+&=q_1(k_1\cos\varphi-k_2\sin\varphi)\\
+&\quad+q_2(k_1\sin\varphi+k_2\cos\varphi),
 \end{aligned}
 $$
 which collects to $(q\cdot k)\cos\varphi-(q_1k_2-q_2k_1)\sin\varphi$, and $\cos\varphi=\cos\Delta\theta$, $\sin\varphi=-\sin\Delta\theta$ give the claim. Shifting both positions by the same amount leaves $\Delta$, and so the score, unchanged. Each turned vector also keeps its length, so the scores keep their scale. If only the query is turned, the score is $q^\top R(-t\theta)k$, which depends on the query's own position $t$ and not on the distance to the key: the absolute position comes back, and the property is lost.

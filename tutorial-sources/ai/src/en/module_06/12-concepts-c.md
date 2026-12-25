@@ -5,6 +5,10 @@ to read a model configuration is to separate the mathematical operation from its
 parameter sharing and implementation. Changing the number of KV heads changes the model.
 Changing the kernel that computes the same attention usually changes only its execution.
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 17](../llm/module_17_EN.html#mlp-attention) sizes a SwiGLU MLP at equal parameters, and the KV cache of real models under multi-head, grouped-query and multi-query attention.
+:::
+
 | Component | Choice in this module's decoder | Reason and earlier discussion |
 |---|---|---|
 | Normalisation | RMSNorm, before each sublayer | A simple pre-norm residual path; [Section 5](#s5) |

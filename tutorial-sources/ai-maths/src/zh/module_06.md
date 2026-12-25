@@ -49,6 +49,8 @@ for gradient in (2.0, -6.0):
 ```
 :::
 
+[基础模型与预训练系列的模块 11](../llm/module_11_ZH.html#optimisers) 比较比 Adam 保存更少状态、或利用权重矩阵结构的优化器，并评估支持它们的证据。
+
 ## 练习 {#exercises}
 
 :::: exercise 批量的均值 {#ex-6-1} ★

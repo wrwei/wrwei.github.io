@@ -49,6 +49,8 @@ for gradient in (2.0, -6.0):
 ```
 :::
 
+[Module 11 of the Foundation Models and Pre-training series](../llm/module_11_EN.html#optimisers) compares optimisers that keep less state than Adam or use the matrix structure of the weights, and weighs the evidence for them.
+
 ## Exercises {#exercises}
 
 :::: exercise Mean of a batch {#ex-6-1} ★

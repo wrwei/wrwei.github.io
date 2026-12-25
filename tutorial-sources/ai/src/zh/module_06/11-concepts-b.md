@@ -2,6 +2,10 @@
 
 Transformer 层，也称为**块（block）**，依次包含两个子层：在位置之间搬运信息的多头注意力，以及在各位置内部变换信息的**前馈网络（feed-forward network，FFN）**。每个子层都经过归一化读取 [第 4 节](#s4) 的残差流，再将输出加回：
 
+::: tip title="基础模型复习"
+[基础模型与预训练，模块 17](../llm/module_17_ZH.html#norm) 用前置 RMSNorm、RoPE 和 SwiGLU 重建一个小解码器，并在高学习率下对不归一化、后置归一化和前置归一化做压力测试。
+:::
+
 $$
 \mathbf{X} \leftarrow \mathbf{X} + \operatorname{MHA}\big(\operatorname{Norm}(\mathbf{X})\big),
 \qquad
@@ -152,6 +156,10 @@ $$
 ## 位置 {#s6}
 
 至此定义的注意力没有顺序概念。用置换矩阵 $\mathbf{P}$ 打乱输入行。投影逐行计算，所以查询、键、值变为 $\mathbf{P}\mathbf{Q}$、$\mathbf{P}\mathbf{K}$、$\mathbf{P}\mathbf{V}$，分数变为 $\mathbf{P}\mathbf{Q}\mathbf{K}^\top\mathbf{P}^\top$，只是重新排列旧分数。逐行 softmax 与这种排列可交换；结合 $\mathbf{P}^\top\mathbf{P} = \mathbf{I}$，输出就是 $\mathbf{P}$ 乘以原输出。因此，无掩码注意力具有**置换等变性（permutation equivariance）**（[练习 4](#e4) 给出完整证明）。逐位置计算的 FFN 和归一化也如此，所以整个堆栈会将“阀门隔离泵”当作“泵隔离阀门”的位置重排。
+
+::: tip title="基础模型复习"
+[基础模型与预训练，模块 19](../llm/module_19_ZH.html#extend) 统计哪些 RoPE 坐标对在训练中从未转满一圈，并比较位置插值、更大的基数和 YaRN 这三种扩展上下文的方法。
+:::
 
 因果掩码部分打破这种对称性：位置 $t$ 恰好看到 $t$ 个 token，因此均匀权重的头在位置 1 返回 $\mathbf{v}_1$，在位置 100 返回前 100 个值的平均。Haviv 等（2022）发现，即使没有位置编码，仅解码器模型仍能借此学习位置。以下方案显式加入顺序：输入处加一次向量（绝对位置），或在每个注意力层中改变计算，使分数依赖位置偏移（相对位置）。
 

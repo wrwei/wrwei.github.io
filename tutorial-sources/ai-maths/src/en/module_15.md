@@ -103,6 +103,8 @@ wavelengths: [6.3, 62.8, 628.3, 6283.2]
 
 [Module 6](../ai/module_06_EN.html#s2) of the AI series derives the scale in "Why the scores are scaled". [Its section on position](../ai/module_06_EN.html#s6) proves the offset property of RoPE, works the frequencies in "What the frequencies do" and compares ways of extending a trained context; [Lab 2](../ai/module_06_EN.html#lab2) checks RoPE numerically. [Module 8](../ai/module_08_EN.html#s7) returns to growing attention logits in "QK-norm and attention-logit growth".
 
+[Module 17 of the Foundation Models and Pre-training series](../llm/module_17_EN.html#positions) trains a small decoder with RoPE in place of learned positions, and [its Module 19](../llm/module_19_EN.html#extend) works out which pairs a long context pushes past the angles seen in training.
+
 ## Exercises {#exercises}
 
 :::: exercise A wider head {#ex-15-1} ★

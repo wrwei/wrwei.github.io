@@ -393,6 +393,10 @@ $$
 
 单个注意力头为每个查询提供一种键位置上的概率分布，捕获一种关系。**多头注意力（multi-head attention）**并行计算 $h$ 个头，每个头有独立的投影，将输入映射到较窄的空间 $d_k = d_v = d/h$；然后拼接各头的输出，再用另一个矩阵混合：
 
+::: tip title="基础模型复习"
+[基础模型与预训练，模块 18](../llm/module_18_ZH.html#induction) 在重复的随机序列上观察两块模型中归纳头的形成，并把上下文学习衡量为损失沿上下文的下降。
+:::
+
 $$
 \operatorname{MHA}(\mathbf{X}) = \big[\text{head}_1;\dots;\text{head}_h\big]\,\mathbf{W}_O,
 \qquad

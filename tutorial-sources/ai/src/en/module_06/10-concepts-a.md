@@ -653,6 +653,10 @@ kind of relationship. **Multi-head attention** runs $h$ attentions in parallel, 
 projections into a smaller space of width $d_k = d_v = d/h$, concatenates their outputs and mixes
 them with one more matrix:
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 18](../llm/module_18_EN.html#induction) watches an induction head form in a two-block model on repeated random sequences, and measures in-context learning as the loss falls along the context.
+:::
+
 $$
 \operatorname{MHA}(\mathbf{X}) = \big[\text{head}_1;\dots;\text{head}_h\big]\,\mathbf{W}_O,
 \qquad

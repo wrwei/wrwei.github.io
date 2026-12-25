@@ -5,6 +5,10 @@ information between positions, and a **feed-forward network** (FFN), which trans
 each position. Each sublayer reads the residual stream of [Section 4](#s4) through a normalisation
 and adds its output back:
 
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 17](../llm/module_17_EN.html#norm) rebuilds a small decoder with pre-norm RMSNorm, RoPE and SwiGLU, and stress-tests no norm, post-norm and pre-norm at a high learning rate.
+:::
+
 $$
 \mathbf{X} \leftarrow \mathbf{X} + \operatorname{MHA}\big(\operatorname{Norm}(\mathbf{X})\big),
 \qquad
@@ -232,6 +236,10 @@ softmax commutes with the relabelling and $\mathbf{P}^\top\mathbf{P} = \mathbf{I
 output is $\mathbf{P}$ times the old output: unmasked attention is **permutation-equivariant**
 ([Exercise 4](#e4) gives the full proof). With per-position FFNs and norms, so is the stack: "the
 valve isolates the pump" is processed as a shuffle of "the pump isolates the valve".
+
+::: tip title="Foundation-model refresher"
+[Foundation Models and Pre-training, Module 19](../llm/module_19_EN.html#extend) counts which RoPE pairs never complete a turn in training, and compares position interpolation, a larger base and YaRN for extending the context.
+:::
 
 The causal mask breaks the symmetry partly: position $t$ sees exactly $t$ tokens, so a uniform
 head returns $\mathbf{v}_1$ at position 1 and an average of 100 values at position 100. Haviv et
