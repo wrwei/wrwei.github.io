@@ -97,7 +97,8 @@ lead: Look up the terms used in the lessons.
 | Natural gradient | The steepest-ascent direction when steps are measured by the KL divergence, $F^{-1}g$. |
 | PPO | Proximal policy optimisation: several epochs of minibatch steps on a clipped surrogate. |
 | Clip range | The $\epsilon$ of PPO, beyond which moving a ratio earns nothing more. |
-| Clip fraction | The share of samples whose ratio ended an update outside $[1-\epsilon,1+\epsilon]$. |
+| Clip fraction | The share of samples whose ratio lies outside $[1-\epsilon,1+\epsilon]$ during the epochs of an update. |
+| Approximate KL | The batch mean of $\rho-1-\ln\rho$, an estimate of $D_{\rm KL}(\pi_{\rm old}\|\pi_\theta)$. |
 | Explained variance | The share of the variance of the returns that the critic's values account for. |
 | Model | A prediction of the next state and reward from a state and an action. |
 | Planning | Improving values or a policy with simulated experience from a model. |
@@ -113,5 +114,6 @@ lead: Look up the terms used in the lessons.
 | Offline reinforcement learning | Learning a policy from a fixed dataset, without new experience. |
 | Credit assignment | Deciding which earlier actions deserve the credit for a delayed reward. |
 | Reward shaping | Adding intermediate rewards to make learning easier. |
+| Potential-based shaping | Added rewards $\gamma\Phi(s')-\Phi(s)$, which leave the best policy unchanged when $\Phi$ is 0 at terminal states. |
 | Reward hacking | Maximising a learned or checked reward by exploiting its errors. |
 

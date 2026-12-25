@@ -3,7 +3,7 @@ title: From control to language models and agents
 part: 4
 minutes: 90
 needs: Modules 9 and 10; AI Module 9
-lead: Read the post-training methods of AI Module 9 through the ideas of this series, then learn what it leaves out, imitation, learning from fixed data and credit assignment in agents.
+lead: Read the post-training methods of AI Module 9 through the ideas of this series, then learn about imitation, learning from fixed data and credit assignment in agents, which it leaves out.
 goals:
   - Map RLHF with PPO, best-of-n, GRPO and DPO onto the ideas of this series
   - Explain behaviour cloning, why its errors compound over a long task, and how DAgger fixes it
@@ -12,27 +12,27 @@ goals:
 
 ## The map {#map}
 
-[AI Module 9](../ai/module_09_EN.html) post-trains language models with reinforcement learning. Its methods are this series' methods applied to one particular MDP. A language model generating an answer is a policy: the **state** is the prompt and the tokens so far, the **action** is the next token, the transition simply appends that token, and the episode ends with an end-of-answer token. The reward usually arrives only at the end, from a reward model or a checker, and there is no discount. The table connects each method to the lesson that explains it.
+[AI Module 9](../ai/module_09_EN.html) post-trains language models with reinforcement learning. Its methods are this series' methods applied to one particular MDP. A language model generating an answer is a policy: the **state** is the prompt and the tokens so far, the **action** is the next token, the transition simply appends that token, and the episode ends with an end-of-answer token. The score of a reward model or a checker usually arrives only at the end, and there is no discount. The table connects each method to the lesson that explains it.
 
 | AI Module 9 | In this series |
 |---|---|
 | The token-level MDP of ["RLHF with PPO"](../ai/module_09_EN.html#s6) | An episodic MDP ([Module 2](module_02_EN.html#mdp)) with known, deterministic transitions |
 | PPO with a value model and GAE | PPO ([Module 10](module_10_EN.html#ppo)), with a critic and GAE ([Module 9](module_09_EN.html#gae)); the KL penalty to the reference model is part of the reward |
 | A reward model trained on preferences ([s5](../ai/module_09_EN.html#s5)) | A learned reward; its Bradley–Terry model is in [Maths for AI and LLMs, Module 14](../ai-maths/module_14_EN.html#bradley-terry) |
-| Sample, verify, keep ([s8](../ai/module_09_EN.html#s8)) | Improve the policy by search, then imitate the improved samples, as AlphaZero does ([Module 11](module_11_EN.html#alphazero)) |
-| GRPO ([s9](../ai/module_09_EN.html#s9)) | A policy gradient whose baseline is a Monte Carlo estimate: the mean reward of several answers to the same prompt |
-| DPO ([s7](../ai/module_09_EN.html#s7)) | The KL-regularised optimum, fitted to preference data offline, without sampling |
+| Best-of-n, then sample, verify, keep ([s8](../ai/module_09_EN.html#s8)) | Improve the policy by search, then imitate the improved samples, as AlphaZero does ([Module 11](module_11_EN.html#alphazero)) |
+| GRPO ([s9](../ai/module_09_EN.html#s9)) | A policy gradient whose baseline is a Monte Carlo estimate ([Module 4](module_04_EN.html#prediction)): the mean reward of $k$ answers to the same prompt (Maths for AI writes $G$, a letter kept here for the return); GRPO also divides by their standard deviation, which reweights prompts |
+| DPO ([s7](../ai/module_09_EN.html#s7)) | The best policy near a reference, $\pi^*\propto\pi_{\rm ref}\,e^{r/\beta}$ ([Maths for AI and LLMs, Module 14](../ai-maths/module_14_EN.html#optimum)), fitted to preference data offline, without sampling |
 | Reward hacking | Maximising a learned or checked reward also maximises its errors, the maximisation bias of [Module 6](module_06_EN.html#bias) |
 
-What the table shows is that nothing about language models changes the mathematics. What changes is scale: the action set is a vocabulary of tens of thousands of tokens, episodes are hundreds of tokens long, and the policy is a network with billions of weights, so every method runs in its most sample-efficient and stable form.
+What the table shows is that nothing about language models changes the mathematics. What changes is scale: the action set is a vocabulary of tens or hundreds of thousands of tokens, episodes run to hundreds or thousands of tokens, and the policy has billions of weights. Sampling and training are expensive at this scale, which is why post-training reuses samples with PPO, drops the critic with GRPO, or avoids sampling altogether with DPO.
 
 ## Imitation {#imitation}
 
 Before any reinforcement learning, a language model is fine-tuned on demonstrations: prompts paired with good answers. Supervised learning of an expert's actions is **behaviour cloning**, and supervised fine-tuning is behaviour cloning of the demonstrated answers.
 
-Behaviour cloning has a weakness that supervised learning does not. Its errors change its own inputs. A cloned policy that makes a mistake with probability $\varepsilon$ at each step finishes $T$ steps without a mistake only with probability $(1-\varepsilon)^T$, about 37% for $\varepsilon=0.01$ and $T=100$. After a mistake it is in a state the expert never showed, where it has no data to act well, so it tends to make further mistakes. Ross and Bagnell (2010) showed that its expected number of mistakes over the task can then grow like $\varepsilon T^2$ rather than $\varepsilon T$.
+Behaviour cloning has a weakness that supervised learning on fixed inputs does not. Its errors change its own inputs. A cloned policy that makes a mistake with probability $\varepsilon$ at each step of the expert's route finishes $T$ steps without a mistake only with probability $(1-\varepsilon)^T$, about 37% for $\varepsilon=0.01$ and $T=100$ (here $\varepsilon$ is an error rate, not an exploration rate or a clip range). After a mistake it is in a state the expert never showed, where it has no data to act well, so it tends to make further mistakes. Ross and Bagnell (2010) showed that, with $\varepsilon$ measured on the expert's own states, its expected number of mistakes over the task can grow like $\varepsilon T^2$ rather than $\varepsilon T$: one early mistake can be followed by a mistake at every remaining step.
 
-**DAgger**, for dataset aggregation, fixes this by asking the expert about the states the learner actually reaches. Run the current learner; for every state it visits, record the expert's action; add these to the data, retrain, and repeat. The data then cover the mistakes the learner really makes, and the learner learns to recover from them. Ross, Gordon and Bagnell (2011) showed that, if the learner can match the expert on the states it reaches to within $\varepsilon$ per step, its expected number of mistakes grows only like $\varepsilon T$.
+**DAgger**, for dataset aggregation, fixes this by asking the expert about the states the learner actually reaches. Run the current learner; for every state it visits, record the expert's action; add these to the data, retrain, and repeat. The data then cover the mistakes the learner really makes, and the learner learns to recover from them. Ross, Gordon and Bagnell (2011) showed what this buys: if some policy fits the aggregated data, the expert's labels on the states the learners reached, with error $\varepsilon$ per step, then after enough rounds one of the policies DAgger produces makes about $\varepsilon T$ mistakes over the task. Its error is measured where it actually goes, so it no longer compounds.
 
 ::: compute Cloning an expert, then asking it
 On a 9 × 9 grid, an expert walks from the bottom-left corner up the left edge and along the top to the goal in the top-right corner, 16 moves. The learner gets 24 moves, and each of its moves goes in a random direction with probability 0.1. Behaviour cloning learns a table of the expert's actions from one demonstration, and acts at random in states it has not seen. DAgger then runs the learner 20 times per round and asks the expert what it would do in every state visited. Success rates are measured over 2,000 runs.
@@ -98,13 +98,13 @@ DAgger round 3, 48 states labelled: 0.988
 ```
 :::
 
-The expert, given the same random slips, almost always arrives, because it knows what to do everywhere. The cloned policy fails about one run in six: after a slip it is off the route, where it has no data. DAgger labels the states the learner actually reaches, 48 of the 81 by the third round, and brings the learner to within one percentage point of the expert.
+The expert, given the same random slips, almost always arrives, because it knows what to do everywhere. The cloned policy fails about one run in six: after a slip it is off the route, where it has no data. DAgger labels the states the learner actually reaches, 48 of the 81 by the third round, and brings the learner to within about a percentage point of the expert.
 
 ## Offline data and agents {#offline}
 
 **Offline reinforcement learning** learns from a fixed dataset, with no new experience. It is attractive whenever trying things is expensive or unsafe, and it has a specific failure. Q-learning's maximum picks the actions that look best, including actions the data rarely or never contain, whose values are pure extrapolation. This is the maximisation bias of Module 6, but now it cannot be corrected by trying the action and being disappointed. Offline methods therefore stay close to the data: they penalise the values of actions outside it, or keep the learned policy near the policy that collected it, which is the role the KL penalty to a reference model plays in post-training. DPO is offline in this sense: it fits fixed preference data and never samples.
 
-An **agent** that uses tools over several turns, as in ["Tools and agents"](../ai/module_09_EN.html#s11), is also an MDP. The state is the conversation so far, with the results of earlier tool calls; an action is a message or a tool call; and the reward often arrives only at the end, when the task succeeds or fails. The difficulty is **credit assignment**: which of many turns deserved the final reward? A critic and GAE spread the final reward back over the turns, as they spread it over steps in Module 9; a group baseline, as in GRPO, judges whole episodes against other attempts at the same task. Intermediate rewards, for instance for passing a test along the way, help, but they can change the problem being solved, as [Exercise 2.3](module_02_EN.html#ex-2-3) showed for a shifted reward. Only added rewards of the form $\gamma\Phi(s')-\Phi(s)$, for a function $\Phi$ of the state that is 0 at terminal states, are guaranteed to leave the best policy unchanged (Ng, Harada and Russell 1999).
+An **agent** that uses tools over several turns, as in ["Tools and agents"](../ai/module_09_EN.html#s11), is also an MDP. The state is the conversation so far, with the results of earlier tool calls; an action is a message or a tool call; and the reward often arrives only at the end, when the task succeeds or fails. The difficulty is **credit assignment**: which of many turns deserved the final reward? A critic and GAE spread the final reward back over the turns, as they spread it over steps in Module 9; a group baseline, as in GRPO, judges whole episodes against other attempts at the same task. Intermediate rewards, for instance for passing a test along the way, help, but they can change the problem being solved, as [Exercise 2.3](module_02_EN.html#ex-2-3) showed for a shifted reward. Only added rewards of the form $\gamma\Phi(s')-\Phi(s)$, for a function $\Phi$ of the state that is 0 at terminal states, are guaranteed to leave the best policy unchanged (Ng, Harada and Russell 1999). The added rewards telescope: along any episode from a state $s$, $\sum_t\gamma^t\big(\gamma\Phi(s_{t+1})-\Phi(s_t)\big)=\gamma^T\Phi(s_T)-\Phi(s)=-\Phi(s)$ when $\Phi$ is 0 at the terminal state, so every return from $s$ changes by the same amount, whatever the policy.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -160,7 +160,7 @@ same(simplify(mean.subs(eps, Rational(1, 4))), 4)
 - [ ] A learned critic
 - [x] A Monte Carlo baseline: the mean reward of several answers to the same prompt
 - [ ] The KL penalty
-> Subtracting it leaves the gradient unbiased, as any baseline that does not depend on the action does.
+> Leaving the answer out of the mean would give an exact baseline; including it only scales the expected gradient by $(k-1)/k$, as Maths for AI and LLMs, Module 12 shows.
 
 ? Why do behaviour cloning's errors compound?
 - [ ] Because its training loss is biased

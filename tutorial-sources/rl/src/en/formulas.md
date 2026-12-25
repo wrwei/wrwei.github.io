@@ -96,9 +96,9 @@ lead: Keep the conditions beside each equation.
 | Importance ratio | $\rho_t=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$ | $\pi_{\rm old}$ collected the batch. |
 | Surrogate objective | $L(\theta)=\mathbb E_{\pi_{\rm old}}\big[\rho_t\hat A_t\big]$ | Its gradient at $\theta_{\rm old}$ is the policy gradient. |
 | Fisher information | $F=\mathbb E\big[\nabla\ln\pi_\theta\,\nabla\ln\pi_\theta^{\mathsf T}\big]$ | Near $\theta_{\rm old}$ the KL divergence is about $\tfrac12\Delta\theta^{\mathsf T}F\,\Delta\theta$. |
-| Natural-gradient step | $\Delta\theta=\sqrt{2\delta/(g^{\mathsf T}F^{-1}g)}\;F^{-1}g$ | The largest step with KL at most $\delta$, to second order. |
+| Natural-gradient step | $\Delta\theta=\sqrt{2\delta/(g^{\mathsf T}F^{-1}g)}\;F^{-1}g$ | The largest step with KL at most $\delta$, to second order; $\delta$ is the trust-region size, not a TD error. |
 | PPO clipped objective | $\mathbb E\big[\min\big(\rho_t\hat A_t,\ \operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\,\hat A_t\big)\big]$ | $\epsilon$ is the clip range. |
-| Approximate KL | mean of $\rho-1-\ln\rho$ | The $k_3$ estimator of the KL divergence from $\pi_{\rm old}$, on samples from $\pi_{\rm old}$. |
+| Approximate KL | mean of $\rho-1-\ln\rho$ | Estimates $D_{\rm KL}(\pi_{\rm old}\|\pi_\theta)$ on samples from $\pi_{\rm old}$; Module 13's $k_3$ with $u=\rho$. |
 | Explained variance | $1-\operatorname{Var}(G-V)/\operatorname{Var}(G)$ | Near 1 for a useful critic. |
 
 ## Planning {#planning}
@@ -107,7 +107,7 @@ lead: Keep the conditions beside each equation.
 |---|---|---|
 | Dyna-Q planning update | $Q(s,a)\leftarrow Q(s,a)+\alpha\big(\hat r+\gamma\max_{a'}Q(\hat s',a')-Q(s,a)\big)$ | $(\hat r,\hat s')$ recalled from the model for a pair already tried. |
 | UCT score | $W/N+c\sqrt{\ln N_{\rm parent}/N}$ | $W$ wins in $N$ visits of the child; often $c=\sqrt2$. |
-| PUCT score | $Q(s,a)+c\,P(s,a)\,\dfrac{\sqrt{N(s)}}{1+N(s,a)}$ | $P$ is the network's prior over moves. |
+| PUCT score | $Q(s,a)+c\,P(s,a)\,\dfrac{\sqrt{N(s)}}{1+N(s,a)}$ | $N(s)$ visits of the position, $N(s,a)$ of the move, $Q(s,a)$ their mean value; $P$ the network's prior. |
 
 ## Imitation and offline data {#imitation}
 
@@ -116,6 +116,6 @@ lead: Keep the conditions beside each equation.
 | No mistake in $T$ steps | $(1-\varepsilon)^T$ | Independent mistakes with probability $\varepsilon$ per step. |
 | First mistake | at step $1/\varepsilon$ on average | The same assumption; a geometric distribution. |
 | Behaviour cloning | mistakes of order $\varepsilon T^2$ in the worst case | $\varepsilon$ measured on the expert's states (Ross and Bagnell 2010). |
-| DAgger | mistakes of order $\varepsilon T$ | $\varepsilon$ measured on the learner's own states (Ross, Gordon and Bagnell 2011). |
+| DAgger | mistakes of order $\varepsilon T$ | $\varepsilon$ is the best training error on the aggregated data, gathered on the learners' own states; for one of the policies after enough rounds (Ross, Gordon and Bagnell 2011). |
 | Potential-based shaping | $r'=r+\gamma\Phi(s')-\Phi(s)$ | Keeps the best policy when $\Phi=0$ at terminal states (Ng, Harada and Russell 1999). |
 

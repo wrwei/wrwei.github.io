@@ -12,7 +12,7 @@ goals:
 
 ## Planning with a learned model {#dyna}
 
-Every method since Module 4 has learned from experience alone, throwing each transition away after one update. A **model** of the environment predicts what an action does: from $(s,a)$, the next state and reward. With a model, an agent can **plan**: generate simulated experience and learn from it as if it were real. Dynamic programming in Module 3 planned with a perfect model; **model-based** methods learn the model from experience as well.
+Every method since Module 4 has learned from real experience alone, using each transition once or, in DQN and PPO, replaying it as it was recorded. A **model** of the environment predicts what an action does: from $(s,a)$, the next state and reward. With a model, an agent can **plan**: generate simulated experience and learn from it as if it were real. Dynamic programming in Module 3 planned with a perfect model; **model-based** methods learn the model from experience as well.
 
 **Dyna-Q** is the simplest combination. After each real step it does three things: a Q-learning update from the real transition, an update of the model, which here simply records the outcome of $(s,a)$, and $n$ **planning updates**, each a Q-learning update on a transition replayed from the model for a pair $(s,a)$ picked at random from those already tried. Real experience is used many times, as with DQN's replay buffer in Module 8. If the environment changes, a stored model goes out of date; one fix is a small bonus for pairs that have not been tried for a long time.
 
@@ -73,7 +73,7 @@ for planning in (0, 5, 50):
 ```
 :::
 
-The first episode is a random walk for every method, because no reward has been seen and all values are 0. Once the goal has been reached, planning spreads its value back through the remembered transitions: with 50 planning updates per step the second episode is already close to the shortest route, which plain Q-learning needs about 30 episodes to approach.
+The first episode is a random walk for every method, because no reward has been seen and all values are 0. Once the goal has been reached, planning spreads its value back through the remembered transitions: with 50 planning updates per step the second episode takes 37 steps instead of 673, and from the third episode on about 17, as few as ε-greedy exploration allows on a maze whose shortest route is 14 moves. Plain Q-learning needs about 30 episodes to come that close.
 
 ## Monte Carlo tree search {#mcts}
 
@@ -164,7 +164,7 @@ Random rollouts are a poor guide in games like chess or Go. **AlphaZero** replac
 $$
 Q(s,a)+c\,P(s,a)\,\frac{\sqrt{N(s)}}{1+N(s,a)},
 $$
-which explores moves the network rates highly before others. The network learns from **self-play**: in each position of games against itself, its policy is trained towards the search's visit counts, which are a better policy than the network's own, and its value towards the final result of the game. This is policy iteration in a new form: the search improves the policy, and the network learns the improvement. MuZero goes further and learns the model too, planning in a learned representation of the game.
+where $N(s)$ counts the visits to the position, $N(s,a)$ those of move $a$, and $Q(s,a)$ is the average value of the simulations that took move $a$, for the player making it. It explores moves the network rates highly before others. The network learns from **self-play**: in each position of games against itself, its policy is trained towards the search's visit counts, which are a better policy than the network's own, and its value towards the final result of the game. This is policy iteration in a new form: the search improves the policy, and the network learns the improvement. MuZero goes further and learns the model too, planning in a learned representation of the game.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -203,7 +203,7 @@ holds(pa > pb)
 :::: exercise Who wins at Nim {#ex-11-3} ★★★
 Prove that a pile that is a multiple of 4 is lost for the player to move, and that any other pile is won.
 ::: solution
-By induction on the pile. A pile of 0 is lost for the player to move, since the opponent has just taken the last object. From a multiple of 4, every move of 1, 2 or 3 leaves a pile that is not a multiple of 4. From any other pile $p$, taking $p\bmod4$ objects leaves a multiple of 4. So the player facing a multiple of 4 always hands the opponent a winning pile, and the opponent can always hand one back, until the opponent takes the last object. From 10, the winning move takes 2.
+By induction on the pile. A pile of 0 is lost for the player to move, since the opponent has just taken the last object. Suppose the claim holds for every pile smaller than $p$. If $p$ is a positive multiple of 4, every move leaves $p-1$, $p-2$ or $p-3$, none a multiple of 4, so each is won for the opponent and $p$ is lost. Otherwise taking $p\bmod4$ objects leaves a smaller multiple of 4, lost for the opponent, so $p$ is won. From 10, the winning move takes 2.
 ```check
 win = {0: False}
 for p in range(1, 21):
