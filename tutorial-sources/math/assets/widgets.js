@@ -1038,30 +1038,31 @@
     bpeRoot.innerHTML='<div class="widget-controls"><label style="flex:1 1 100%">'+(zh?'文本（单词之间用空格分开）':'Text (spaces separate words)')+'<textarea data-bpe-text rows="2" maxlength="2000" style="width:100%;min-height:3.4em;font:inherit;box-sizing:border-box">low low low low low lower new new new newer</textarea></label><button type="button" data-bpe-step>'+(zh?'合并一次':'Merge once')+'</button><button type="button" data-bpe-ten>'+(zh?'合并十次':'Merge ten times')+'</button><button type="button" data-bpe-reset>'+(zh?'重置':'Reset')+'</button></div><p class="bpe-status" role="status" aria-live="polite"></p><div data-bpe-tokens aria-label="'+(zh?'当前的词元，每个方框是一个词元；最新合并出的词元以黄色标出。':'The current tokens, one box each; the token made by the latest merge is shown in yellow.')+'" style="line-height:2.2;margin:.3rem 0 .5rem"></div><p data-bpe-merges style="font-size:.95em;margin:0"></p>';
     var bpeText=bpeRoot.querySelector('[data-bpe-text]'),bpeStatus=bpeRoot.querySelector('.bpe-status'),bpeTokens=bpeRoot.querySelector('[data-bpe-tokens]'),bpeMergeList=bpeRoot.querySelector('[data-bpe-merges]'),bpeState=null;
     function bpeNew(){
-      var words=bpeText.value.trim().split(/\s+/).filter(function(w){return w.length>0;}).slice(0,400);
+      var all=bpeText.value.trim().split(/\s+/).filter(function(w){return w.length>0;}),words=all.slice(0,400);
       var seqs=words.map(function(w){return Array.from(w).concat(['_']);}),base={};
       seqs.forEach(function(sq){sq.forEach(function(c){base[c]=true;});});
-      bpeState={seqs:seqs,merges:[],base:Object.keys(base).length,initial:seqs.reduce(function(n,sq){return n+sq.length;},0),last:null,done:false};
+      bpeState={seqs:seqs,merges:[],base:Object.keys(base).length,initial:seqs.reduce(function(n,sq){return n+sq.length;},0),last:null,done:false,cut:all.length-words.length};
     }
     function bpeStep(){
       var counts={},first={},order=0,best=null;
       bpeState.seqs.forEach(function(sq){for(var i=0;i+1<sq.length;i++){var key=JSON.stringify([sq[i],sq[i+1]]);if(!(key in counts)){counts[key]=0;first[key]=order++;}counts[key]++;}});
       Object.keys(counts).forEach(function(key){if(best===null||counts[key]>counts[best]||(counts[key]===counts[best]&&first[key]<first[best]))best=key;});
       if(best===null){bpeState.done=true;return false;}
-      var pair=JSON.parse(best),joined=pair[0]+pair[1];
-      bpeState.seqs=bpeState.seqs.map(function(sq){var out=[];for(var i=0;i<sq.length;i++){if(i+1<sq.length&&sq[i]===pair[0]&&sq[i+1]===pair[1]){out.push(joined);i++;}else out.push(sq[i]);}return out;});
-      bpeState.merges.push({a:pair[0],b:pair[1],count:counts[best]});bpeState.last=joined;
+      var pair=JSON.parse(best),joined=pair[0]+pair[1],made=0;
+      bpeState.seqs=bpeState.seqs.map(function(sq){var out=[];for(var i=0;i<sq.length;i++){if(i+1<sq.length&&sq[i]===pair[0]&&sq[i+1]===pair[1]){out.push(joined);i++;made++;}else out.push(sq[i]);}return out;});
+      bpeState.merges.push({a:pair[0],b:pair[1],count:counts[best],made:made});bpeState.last=joined;
       if(bpeState.seqs.every(function(sq){return sq.length===1;}))bpeState.done=true;
       return true;
     }
     function bpeEsc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
     function bpeDraw(){
       var st=bpeState,d=bpeRoot.dataset,n=st.seqs.reduce(function(m,sq){return m+sq.length;},0),k=st.merges.length,box='display:inline-block;border:1px solid #94a3b8;border-radius:4px;padding:0 4px;margin:0 1px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;';
-      bpeTokens.innerHTML=st.seqs.map(function(sq){return '<span style="display:inline-block;margin:0 .5em .25em 0;white-space:nowrap">'+sq.map(function(t){return '<span style="'+box+(st.last!==null&&t===st.last?'background:#fde68a;border-color:#b45309;color:#1a2e4a':'')+'">'+bpeEsc(t)+'</span>';}).join('')+'</span>';}).join('');
-      var msg;
+      bpeTokens.innerHTML=st.seqs.map(function(sq){return '<span style="display:inline-flex;flex-wrap:wrap;max-width:100%;margin:0 .5em .25em 0">'+sq.map(function(t){return '<span style="'+box+(st.last!==null&&t===st.last?'background:#fde68a;border-color:#b45309;color:#1a2e4a':'')+'">'+bpeEsc(t)+'</span>';}).join('')+'</span>';}).join('');
+      var msg,pl=function(c,one,many){return c+' '+(c===1?one:many);};
       if(st.seqs.length===0)msg=zh?'请输入一些文本。':'Type some text.';
-      else if(k===0)msg=zh?(st.seqs.length+' 个单词，'+n+' 个词元：'+st.base+' 个基本符号，“_”标记每个单词的结尾。按“合并一次”。'):(st.seqs.length+' words, '+n+' tokens: '+st.base+' base symbols, with _ marking the end of each word. Press Merge once.');
-      else{var m=st.merges[k-1];msg=zh?('第 '+k+' 次合并：'+m.a+' + '+m.b+' → '+m.a+m.b+'，共 '+m.count+' 次。'+st.seqs.length+' 个单词，'+n+' 个词元（开始时 '+st.initial+' 个）；词表 '+st.base+' + '+k+' = '+(st.base+k)+'。'):('Merge '+k+': '+m.a+' + '+m.b+' → '+m.a+m.b+', '+m.count+(m.count===1?' time. ':' times. ')+st.seqs.length+' words, '+n+' tokens ('+st.initial+' at the start); vocabulary '+st.base+' + '+k+' = '+(st.base+k)+'.');}
+      else if(k===0)msg=zh?(st.seqs.length+' 个单词，'+n+' 个词元：'+st.base+' 个基本符号，“_”标记每个单词的结尾。按“合并一次”。'):(pl(st.seqs.length,'word','words')+', '+pl(n,'token','tokens')+': '+st.base+' base symbols, with _ marking the end of each word. Press Merge once.');
+      else{var m=st.merges[k-1];msg=zh?('第 '+k+' 次合并：'+m.a+' + '+m.b+' → '+m.a+m.b+'，共 '+m.count+' 次'+(m.made<m.count?'（相互重叠，实际合并 '+m.made+' 次）':'')+'。'+st.seqs.length+' 个单词，'+n+' 个词元（开始时 '+st.initial+' 个）；词表 '+st.base+' + '+k+' = '+(st.base+k)+'。'):('Merge '+k+': '+m.a+' + '+m.b+' → '+m.a+m.b+', '+m.count+(m.count===1?' time':' times')+(m.made<m.count?', of which '+m.made+' merged, since the pairs overlap':'')+'. '+pl(st.seqs.length,'word','words')+', '+pl(n,'token','tokens')+' ('+st.initial+' at the start); vocabulary '+st.base+' + '+k+' = '+(st.base+k)+'.');}
+      if(st.cut>0)msg+=zh?' 只用了前 400 个单词。':' Only the first 400 words are used.';
       if(st.done&&st.seqs.length>0)msg+=zh?' 现在每个单词都是一个词元。':' Every word is now a single token.';
       bpeStatus.textContent=msg;
       var recent=st.merges.slice(-24).map(function(m){return bpeEsc(m.a+m.b)+' ×'+m.count;});

@@ -468,3 +468,21 @@ real scale. The series runs every experiment at toy scale and points to the AI s
    back from the AI series and Maths for AI.
 4. Systems for AI is written first, then this series.
 5. Nothing added or dropped.
+
+## Changes made while writing
+
+These depart from the plan above; the lessons are right and the plan is kept as first approved.
+
+1. Lesson 1 cites Maths for AI Module 3 for the KL divergence, not Module 4, and its Python fits orders
+   1 to 4. Exercise 1.2 uses counts consistent with the grammar.
+2. Lesson 2 cites Linear Algebra Module 11 for the singular value decomposition; Module 10 covers
+   symmetric matrices. Its vectors come from positive pointwise mutual information.
+3. Lesson 3's Python trains byte-level BPE on English alone and applies it to the same passage in
+   English, German and Chinese, which shows fertility more clearly than a multilingual sample.
+4. Lesson 5 trains a one-block and a two-block model, because one block cannot carry the subject's
+   number past a "near" phrase, and the comparison shows what depth adds.
+5. Lesson 10 does not fit a law to the toy model's own runs. At toy scale the losses were too noisy and
+   too phase-like to fit: the fitted floor fell below the entropy, and the exponents ran to the edge of
+   the grid. Its Python instead simulates isoFLOP runs from the published refit of the Chinchilla law
+   (Besiroglu and others, 2024) with noise, and recovers the optimum both ways the Chinchilla paper
+   did, with a parabola per budget and with a fitted parametric law. The lesson says so.

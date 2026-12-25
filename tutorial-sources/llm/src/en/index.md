@@ -9,7 +9,7 @@ A foundation model is trained once, on a broad body of text, and then adapted to
 
 A synthetic language runs through the series. It has sentences such as "the small cat near some dogs sees a bird", produced by a small probabilistic grammar whose entropy is known exactly, so every model's loss can be set against the floor no model can beat. Every example runs in seconds on an ordinary computer with Python and NumPy. Each module has worked examples whose numbers are checked, three exercises with solutions and a short self-check.
 
-You need probability and logarithms, from [Maths for AI and LLMs](../ai-maths/index.html) (Modules 1–3) or [Mathematical Foundations](../math/index.html) (Modules 21–23), vectors and matrices from [Linear Algebra](../linear-algebra/index.html) (Modules 1–4), and gradient descent. From Module 4 on, a small neural network helps, as in [Module 2 of the AI series](../ai/module_02_EN.html). The [AI series](../ai/index.html) covers the transformer, pretraining, post-training and serving at real scale; this series links to it rather than repeating it.
+You need probability and logarithms, from [Maths for AI and LLMs](../ai-maths/index.html) (Modules 1–3) or [Mathematical Foundations](../math/index.html) (Modules 21–23), vectors and matrices from [Linear Algebra](../linear-algebra/index.html) (Modules 1–4), and gradient descent ([Maths for AI and LLMs, Module 5](../ai-maths/module_05_EN.html)). From Module 4 on, a small neural network helps, as in [Module 2 of the AI series](../ai/module_02_EN.html). The [AI series](../ai/index.html) covers the transformer, pretraining, post-training and serving at real scale; this series links to it rather than repeating it.
 
 <!-- modules -->
 

@@ -15,7 +15,7 @@ lead: Look up the terms used in the lessons.
 | n-gram model | A model that predicts from the previous $n-1$ tokens using counts. |
 | Smoothing | Moving probability to events unseen in training, so that none gets zero. |
 | Add-$k$ smoothing | Adding $k$ to every count; add-one, or Laplace, smoothing when $k=1$. |
-| Entropy rate | The entropy per token of a source: the floor on any model's expected loss. |
+| Entropy per token | A source's entropy per token, $H(\text{sentence})/\mathbb E[\text{length}]$ for independent sentences: the floor on any model's expected loss. |
 | KL divergence | The extra loss from predicting with $q$ when the data follow $p$. |
 | Transfer | Using what was learned on one task or data set to help with another. |
 | Representation | A vector, or a whole network, that turns text into numbers a task can use. |
@@ -24,6 +24,7 @@ lead: Look up the terms used in the lessons.
 | Contextual representation | A vector for each occurrence of a word, computed from its sentence. |
 | Fine-tuning | Updating a pretrained model's weights on a task. |
 | Linear probe | A small linear classifier trained on a frozen model's features. |
+| Prompting | Writing a task, with instructions and perhaps examples, into a model's input instead of changing its weights. |
 | In-context learning | Doing a task from instructions and examples in the input, with no change to the weights. |
 | Foundation model | A model trained on broad data, generally with self-supervision at scale, that can be adapted to many tasks. |
 | Self-supervision | Training whose labels come from the data itself, such as the next token. |

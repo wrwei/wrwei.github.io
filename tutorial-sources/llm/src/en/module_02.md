@@ -28,10 +28,12 @@ def cos_(p_, q_):
 rounds(cos_(target, queen), "0.994")
 rounds(cos_(target, king), "0.876")
 rounds(cos_(target, woman), "0.873")
+rounds(cos_(target, man), "0.731")
+holds(max(cos_(target, w_) for w_ in (man, woman, king)) < cos_(target, queen))
 ```
 :::
 
-A word vector gives "bank" one vector, whether the bank holds money or a river. **Contextual** representations give each occurrence its own vector, computed from the sentence around it. ELMo (Peters and others, 2018) took them from the hidden states of a bidirectional recurrent language model, and added them as features to existing task models. The next step was to transfer the whole network instead of its outputs. ULMFiT (Howard and Ruder, 2018) pretrained a recurrent language model, then **fine-tuned** all of it on each task. GPT (Radford and others, 2018) did the same with a transformer decoder of 117 million parameters, and BERT (Devlin and others, 2019) with a transformer encoder trained to fill in masked words (Module 6). Fine-tuned BERT models topped most language-understanding benchmarks of their day.
+A word vector gives "bank" one vector, whether the bank holds money or a river. **Contextual** representations give each occurrence its own vector, computed from the sentence around it. ELMo (Peters and others, 2018) took them from a bidirectional recurrent language model: a network that reads the text one word at a time in each direction and keeps a state vector, its hidden state, that sums up what it has read. ELMo added these hidden states as features to existing task models. The next step was to transfer the whole network instead of its outputs. ULMFiT (Howard and Ruder, 2018) pretrained a recurrent language model, then **fine-tuned** all of it on each task. GPT (Radford and others, 2018) did the same with a transformer decoder of 117 million parameters, which predicts each token from the ones before it (Module 4), and BERT (Devlin and others, 2019) with a transformer encoder, which sees the whole sentence at once, trained to fill in masked words (Module 6). Fine-tuned BERT models topped most language-understanding benchmarks of their day.
 
 A pretrained model can be used in three ways. Its **features** can be frozen, with a small classifier, a **linear probe**, trained on top. It can be **fine-tuned**, updating every weight for the task. Or, if it is a language model, it can be **prompted**: the task is written into its input, and no weight changes at all.
 
@@ -46,12 +48,12 @@ same(10*(768*3 + 3), 23070)
 
 ## One model, every task {#one-model}
 
-Fine-tuning still meant one model per task, each with its own output layer. T5 (Raffel and others, 2020) removed the task-specific parts: every task became text to text, with the task named in the input, such as "translate English to German: …" or "summarize: …", and the answer generated as text by one encoder–decoder model of up to 11 billion parameters. GPT-2 (2019) and then GPT-3 (Brown and others, 2020) went further. GPT-3, a decoder of 175 billion parameters trained on 300 billion tokens, could do many tasks with no fine-tuning at all. It was shown a description and a few examples in its input, and continued the pattern. This is **in-context learning**: zero-shot with no examples, few-shot with some, and no gradient step in either.
+Fine-tuning still meant one model per task, each with its own output layer. T5 (Raffel and others, 2020) removed the task-specific parts: every task became text to text, with the task named in the input, such as "translate English to German: …" or "summarize: …", and the answer generated as text by one encoder–decoder model of up to 11 billion parameters. GPT-2 (Radford and others, 2019) showed that a large language model could do some tasks zero-shot, from a description in its input, and GPT-3 (Brown and others, 2020) went further. GPT-3, a decoder of 175 billion parameters trained on 300 billion tokens, could do many tasks with no fine-tuning at all. It was shown a description and a few examples in its input, and continued the pattern. This is **in-context learning**: zero-shot with no examples, few-shot with some, and no gradient step in either.
 
-What changed was scale. Across a family of models, few-shot accuracy rose with size, and some tasks that small models could not do at all became possible. Module 10 returns to how such abilities depend on the way they are measured. The cost changed too: by the rule of about 6 FLOPs per parameter per token (Module 4), GPT-3's training took about $3.15\times10^{23}$ FLOPs.
+What changed was scale. Across a family of models, few-shot accuracy rose with size, and some tasks that small models could not do at all became possible. Module 10 returns to how such abilities depend on the way they are measured. The cost changed too: by the rule of about 6 floating-point operations (FLOPs) per parameter per token (Module 4), GPT-3's training took about $3.15\times10^{23}$ FLOPs.
 
 ::: example The cost of GPT-3
-$6ND=6\times175\times10^9\times300\times10^9=3.15\times10^{23}$ FLOPs, close to the $3.14\times10^{23}$ that its paper reports. GPT, three years earlier, had 117 million parameters: GPT-3 is about 1,500 times larger.
+$6ND=6\times175\times10^9\times300\times10^9=3.15\times10^{23}$ FLOPs, close to the $3.14\times10^{23}$ that its paper reports. GPT, two years earlier, had 117 million parameters: GPT-3 is about 1,500 times larger.
 ```check
 same(6*175*10**9*300*10**9, Rational(315, 100)*10**23)
 rounds(Rational(175*10**9, 117*10**6), "1496")
@@ -65,7 +67,7 @@ In 2021 a group at Stanford named this kind of model. Bommasani and others defin
 The report singled out two properties. **Emergence**: a model's abilities are not designed in but arise from training, some of them only at large scale, which makes them hard to predict or audit. **Homogenisation**: a few models now serve as the base for very many applications. Improvements to a base model reach all of them at once, and so do its defects, such as a bias in its data, a gap in its knowledge or a security weakness. The report also weighed concentration: only a few organisations could afford to train such models. The term was debated, and some preferred plainer names, but it stuck.
 
 ::: compute Word vectors from counts
-Count how often each word of the synthetic language appears within two tokens of each other word. Turn the counts into positive pointwise mutual information, keep four dimensions of its singular value decomposition, and see which words end up close together.
+Count how often each word of the synthetic language appears within two tokens of each other word. The pointwise mutual information of a word $w$ and a neighbour $c$ is $\log\frac{p(w,c)}{p(w)\,p(c)}$: positive when the two meet more often than chance would have them, negative when less often. Keep only its positive values (PPMI), then keep four dimensions of their singular value decomposition, and see which words end up close together.
 ```python
 import random
 
@@ -109,8 +111,10 @@ for i, w in enumerate(text):                          # neighbours up to two tok
         if j != i:
             counts[index[w], index[text[j]]] += 1
 joint = counts / counts.sum()
-pmi = np.log(joint / np.outer(joint.sum(1), joint.sum(0)), where=joint > 0, out=np.full_like(joint, -np.inf))
-ppmi = np.maximum(pmi, 0)                             # positive pointwise mutual information
+independent = np.outer(joint.sum(1), joint.sum(0))   # p(w) p(c): how often the pair would meet by chance
+with np.errstate(divide="ignore"):                    # log 0 = -inf for pairs that never meet
+    pmi = np.log(joint / independent)                 # pointwise mutual information
+ppmi = np.maximum(pmi, 0)                             # keep only pairs that meet more often than chance
 U, S, Vt = np.linalg.svd(ppmi)
 print("largest singular values:", " ".join(f"{s:.2f}" for s in S[:8]))
 vectors = U[:, :4] * S[:4]                            # four dimensions per word
@@ -148,7 +152,7 @@ cosine(sees, see) = 0.045
 ```
 :::
 
-The vectors were learned from counts alone, with no labels, yet they sort the words into the classes the grammar uses. Nouns sit apart from verbs, and singular forms apart from plural, because "a" and "some" and the verb's agreement separate their contexts. Four singular values stand well above the rest, so four dimensions hold most of the structure. One thing the vectors cannot tell apart is "cat" from "dog": the grammar uses them identically, so their contexts, and their vectors, coincide. That is a property of the data, and every model built on these vectors inherits it (Exercise 2.3).
+The vectors were learned from counts alone, with no labels, yet they sort the words into the classes the grammar uses. Nouns sit apart from verbs, and singular forms apart from plural, because "a" and "some" and the verb's agreement separate their contexts. Four singular values stand well above the rest, so four dimensions hold most of the structure. One thing the vectors cannot really tell apart is "cat" from "dog". The grammar uses them identically, so their contexts differ only by sampling noise, and so do their vectors, whose cosine is 1.000. With the grammar's exact co-occurrence probabilities they would be identical. That is a property of the data, and every model built on these vectors inherits it (Exercise 2.3).
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -173,19 +177,21 @@ rounds(Rational(8, 9), "0.889")
 :::: exercise The price of a probe {#ex-2-2} ★★
 A frozen model of 7 billion parameters has width 4,096. How many parameters does a linear probe for a task with 10 classes add, and what fraction of the model is that? How many such tasks could share the model before their probes add up to 1% of it?
 ::: solution
-$4{,}096\times10+10=40{,}970$ parameters, about $5.9\times10^{-6}$ of the model, or 0.00059%. 1% of the model is $7\times10^7$ parameters, enough for $7\times10^7/40{,}970\approx1{,}709$ probes.
+$4{,}096\times10+10=40{,}970$ parameters, about $5.9\times10^{-6}$ of the model, or 0.00059%. 1% of the model is $7\times10^7$ parameters, enough for 1,708 probes: $7\times10^7/40{,}970\approx1{,}708.6$, so a 1,709th would pass 1%.
 ```check
 same(4096*10 + 10, 40970)
 rounds(Rational(40970, 7*10**9)*100, "0.00059")
-rounds(Rational(7*10**7, 40970), "1709")
+rounds(Rational(7*10**7, 40970), "1708.6")
+same(floor(Rational(7*10**7, 40970)), 1708)
+holds(1709*40970 > 7*10**7)
 ```
 :::
 ::::
 
 :::: exercise An inherited defect {#ex-2-3} ★★★
-A task labels sentences of the synthetic language A when their subject is a cat and B when it is a dog, and the two are equally common. Using the word vectors of the compute block as frozen features, what is the best accuracy any probe on the subject's vector can reach? Explain why a defect in a base model can appear in every model adapted from it, and what it would take to remove this one.
+A task labels sentences of the synthetic language A when their subject is a cat and B when it is a dog, and the two are equally common. Suppose the word vectors are built as in the compute block, but from the grammar's exact co-occurrence probabilities instead of 20,000 sampled sentences, so that "cat" and "dog" get the same vector. Using these vectors as frozen features, what is the best accuracy any probe on the subject's vector can reach? Explain why a defect in a base model can appear in every model adapted from it, and what it would take to remove this one.
 ::: solution
-"cat" and "dog" have the same vector, so any function of the vector, a probe included, gives them the same answer. On a task where the two are equally common, that answer is right for one of them and wrong for the other: 50% at best, no better than guessing. Every model that adapts these frozen features inherits the blind spot, whatever its probe. Fine-tuning could remove it only if the task's data showed the difference and the adaptation could change the features; a probe or a small update that leaves the features as they are cannot. The general lesson is homogenisation: what a base model fails to represent, or represents wrongly, reaches every system built on it unless each one corrects it.
+"cat" and "dog" have the same vector, so any function of the vector, a probe included, gives them the same answer. On a task where the two are equally common, that answer is right for one of them and wrong for the other: 50% at best, no better than guessing. Every model that adapts these frozen features inherits the blind spot, whatever its probe. Fine-tuning could remove it only if the task's data showed the difference and the adaptation could change the features; a probe or a small update that leaves the features as they are cannot. The general lesson is homogenisation: what a base model fails to represent, or represents wrongly, reaches every system built on it unless each one corrects it. With the sampled vectors of the compute block the two differ slightly, so a probe trained on labelled examples could separate them, but only because the noise happens to give each word its own point, not because the vectors capture any difference between cats and dogs.
 ```check
 same(Rational(1, 2)*1 + Rational(1, 2)*0, Rational(1, 2))
 ```

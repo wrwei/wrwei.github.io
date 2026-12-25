@@ -5,7 +5,7 @@ minutes: 85
 needs: Module 1
 lead: Train a tokenizer by hand, and weigh vocabulary size against sequence length.
 goals:
-  - Run byte-pair encoding merges by hand, and explain byte-level fallback
+  - Run byte-pair encoding merges by hand, and explain byte-level BPE and byte fallback
   - Compare byte-pair encoding with the Unigram tokenizer
   - Work out how vocabulary size trades embedding parameters against sequence length
 ---
@@ -14,15 +14,15 @@ goals:
 
 A model reads tokens from a fixed vocabulary, and a **tokenizer** cuts text into them. Whole words make a poor vocabulary: any word missing from it cannot be read, and the long tail of rare words, names and typos never ends. Single characters make sequences long and leave the model to assemble every word. Subword tokenizers sit between: frequent words become single tokens, and rare words are spelled out in pieces.
 
-**Byte-pair encoding** (BPE), adapted to text by Sennrich and others (2016), learns its pieces from a training corpus. Split each word into characters, followed by an end-of-word marker, written "_" here. Then repeat:
+**Byte-pair encoding** (BPE), adapted from data compression to word segmentation by Sennrich and others (2016), learns its pieces from a training corpus. Split each word into characters, followed by an end-of-word marker, written "_" here. Then repeat:
 
 1. Count every pair of adjacent symbols in the corpus, weighted by how often its word occurs.
-2. **Merge** the most frequent pair into a new symbol, everywhere it occurs. If two pairs are equally frequent, take the one that appears first in the text.
+2. **Merge** the most frequent pair into a new symbol, everywhere it occurs. If two pairs are equally frequent, take the one that appears first in the text. Libraries break ties in different ways; AI Module 7 uses code-point order, so on tied counts its merges can differ from these.
 
-Each merge adds one token to the vocabulary and removes as many symbols from the corpus as the pair occurred. The vocabulary is the base characters plus the merges, and training stops at a chosen size. To tokenize new text, apply the learned merges to it in the order they were learned.
+Each merge adds one token to the vocabulary and removes one symbol from the corpus for each occurrence it replaces. That is as many as the pair occurred, unless the pair overlaps itself: in "aaa" the pair a + a occurs twice, but only one of the two can merge. The vocabulary is the base characters plus the merges, and training stops at a chosen size. To tokenize new text, apply the learned merges to it in the order they were learned.
 
 ::: example Five merges by hand
-The corpus is "low low low low low lower new new new newer": 10 words, 7 base symbols (l, o, w, e, r, n, _) and 44 symbols in all. The most frequent pair is w + _, 8 times, in "low" and "new"; merging it leaves 36 symbols. Then l + o (6 times) gives 30, lo + w_ (5) gives 25, n + e (4) gives 21, and ne + w_ (3) gives 18. Now "low" and "new" are single tokens, while the rarer "lower" and "newer" are five each: lo, w, e, r, _ and ne, w, e, r, _. A word never seen in training is cut with the same merges: "lowest" becomes lo, w, e, s, t, _.
+The corpus is "low low low low low lower new new new newer": 10 words, 7 base symbols (l, o, w, e, r, n, _) and 44 symbols, or tokens, in all. The most frequent pair is w + _, 8 times, in "low" and "new"; merging it leaves 36 symbols. Then l + o (6 times) gives 30, lo + w_ (5) gives 25, n + e (4) gives 21, and ne + w_ (3) gives 18. Now "low" and "new" are single tokens, while the rarer "lower" and "newer" are five each: lo, w, e, r, _ and ne, w, e, r, _. A word never seen in training is cut with the same merges: "lowest" becomes lo, w, e, s, t, _. But s and t are not among the seven base symbols, so this tokenizer has no tokens for them and must mark them unknown: the problem that byte-level BPE, below, removes.
 ```check
 corpus = "low low low low low lower new new new newer".split()
 seqs = [tuple(word_) + ("_",) for word_ in corpus]
@@ -57,10 +57,12 @@ sy = tuple("lowest") + ("_",)
 for pair in [("w", "_"), ("l", "o"), ("lo", "w_"), ("n", "e"), ("ne", "w_")]:
     sy = join_(sy, pair)
 same(sy, ("lo", "w", "e", "s", "t", "_"))
+base_ = set("".join(corpus)) | {"_"}
+holds("s" not in base_ and "t" not in base_)
 ```
 :::
 
-A character-level BPE still fails on a character it never saw, such as an accented letter or a script missing from its training data. **Byte-level BPE**, used by GPT-2, starts from the 256 possible byte values instead of characters. Every text is a sequence of UTF-8 bytes, so every text can be encoded, and nothing is ever unknown: a rare character simply costs several tokens. GPT-2's vocabulary is the 256 bytes, 50,000 merges and one end-of-text token, 50,257 in all. Byte-level tokenizers usually mark word boundaries by keeping the space at the front of each word, as in " the", rather than with an end marker, and they first split text into words and punctuation so that merges never cross them.
+A character-level BPE still fails on a character it never saw, such as an accented letter or a script missing from its training data. **Byte-level BPE**, used by GPT-2, starts from the 256 possible byte values instead of characters. Every text is a sequence of UTF-8 bytes, so every text can be encoded, and nothing is ever unknown: a rare character simply costs several tokens. Llama 2's SentencePiece tokenizer takes a middle course called **byte fallback**: its base symbols are characters, and only a character outside its vocabulary is spelled out as UTF-8 bytes. GPT-2's vocabulary is the 256 bytes, 50,000 merges and one end-of-text token, 50,257 in all. Byte-level tokenizers usually mark word boundaries by keeping the space at the front of each word, as in " the", rather than with an end marker, and they first split text into words and punctuation so that merges never cross them.
 
 ## Unigram tokenization {#unigram}
 
@@ -70,7 +72,7 @@ A word has many segmentations, but the best one can be found without listing the
 $$
 \mathrm{best}(i)=\max_{j<i}\ \mathrm{best}(j)\,p(x_{j:i}),
 $$
-over the pieces $x_{j:i}$ in the vocabulary, and recording which $j$ won lets you read the segmentation back from the end. This dynamic programme is the **Viterbi algorithm**.
+where $x_{j:i}$ is the piece made of characters $j+1$ to $i$, and the maximum runs over the pieces in the vocabulary. Recording which $j$ won lets you read the segmentation back from the end. This dynamic programme is the **Viterbi algorithm**.
 
 ::: example The best way to cut "lowest"
 The vocabulary gives low 0.04, lo 0.03, est 0.02, west 0.005, es 0.01, st 0.01, e, s and t 0.02 each, and l, o and w 0.01 each. Filling in the table, $\mathrm{best}$ is 0.01 for "l", 0.03 for "lo" (the piece beats l + o) and 0.04 for "low". For the whole word, low + est gives $0.04\times0.02=8\times10^{-4}$, ahead of lo + west at $0.03\times0.005=1.5\times10^{-4}$ and of every split into smaller pieces.
@@ -93,21 +95,23 @@ same(P_["lo"]*P_["west"], Rational(15, 100000))
 
 ## How big a vocabulary {#vocab}
 
-A model turns each token into a vector with an embedding matrix of $V\times d$ numbers, for a vocabulary of $V$ tokens and width $d$. Its output layer scores every token with another $V\times d$ matrix, unless the two are **tied** and share one. A larger vocabulary therefore costs parameters. It also cuts the number of tokens a text needs, and every token costs compute: about $6N$ training FLOPs per token for a model of $N$ parameters (Module 4), and attention's cost grows with the square of the sequence length.
+A model turns each token into a vector with an embedding matrix of $V\times d$ numbers, for a vocabulary of $V$ tokens and width $d$. Its output layer scores every token with another $V\times d$ matrix, unless the two are **tied** and share one. A larger vocabulary therefore costs parameters. It also cuts the number of tokens a text needs, and every token costs compute: about $6N$ training FLOPs per token for a model of $N$ parameters (Module 4), and attention, the step in which each token looks back at the ones before it (Module 4), costs in proportion to the square of the sequence length.
 
-The cost of a token is not the same in every language. A tokenizer trained mostly on English learns English pieces, so other languages are cut into more tokens per word: their **fertility** is higher. They then pay more for the same text, in compute, in how much fits into a context window, and in price wherever usage is billed per token.
+The cost of a token is not the same in every language. A tokenizer trained mostly on English learns English pieces, so other languages are cut into more tokens per word: their **fertility** is higher. They then pay more for the same text, in compute, in how much fits into a context window, the number of tokens a model reads at once, and in price wherever usage is billed per token.
 
 ::: example From 32,000 to 128,000 tokens
-Llama 2 used a vocabulary of 32,000 tokens, and Llama 3 one of about 128,000, at width 4,096 in their 7 and 8 billion parameter models. The larger table adds $96{,}000\times4{,}096=393{,}216{,}000$ parameters to the embedding, about 393 million, and as many again to the output layer, which these models do not tie. In return, Meta reported up to 15% fewer tokens for the same text. Per character, that cuts the compute of the rest of the model by up to 15%, and the part of attention that grows with the square of the length by up to $1-0.85^2\approx28\%$.
+Llama 2 used a vocabulary of 32,000 tokens, and Llama 3 one of about 128,000, at width 4,096 in their 7 and 8 billion parameter models. The larger table adds $96{,}000\times4{,}096=393{,}216{,}000$ parameters to the embedding, about 393 million, and as many again to the output layer, which these models do not tie. In return, Meta's Llama 3 paper reports 3.94 characters per token on English text against 3.17 for Llama 2: 19.5% fewer tokens. Per character, that cuts the compute of the rest of the model by 19.5%, and the part of attention that grows with the square of the length by $1-(3.17/3.94)^2\approx35\%$.
 ```check
 same((128000 - 32000)*4096, 393216000)
 same(2*(128000 - 32000)*4096, 786432000)
-rounds(1 - Rational(85, 100)**2, "0.2775")
+same(1 - Rational(317, 394), Rational(77, 394))
+rounds(1 - Rational(317, 394), "0.195")
+rounds(1 - Rational(317, 394)**2, "0.35")
 ```
 :::
 
 ::: widget name=bpe
-Step through the merges of the ten-word corpus and check them against the worked example. Then type your own text, in English or Chinese, and watch which pairs merge first and how the token count falls.
+Step through the merges of the ten-word corpus and check them against the worked example. Then type your own text and watch which pairs merge first and how the token count falls. The demonstration works on characters, not bytes, and splits words at spaces, so type Chinese with spaces between words. An unspaced passage is a single word whose pairs mostly occur once, and they then merge from left to right. The underscore is reserved for the end of a word.
 :::
 
 ::: compute Training tokenizers
@@ -167,6 +171,7 @@ def train_bpe(word_counts, max_merges):
                 pairs[pair] += count
         if not pairs:                                 # every word is now a single token
             break
+        # max keeps the first of equal counts, and the Counter lists pairs in the order first seen
         best = max(pairs, key=pairs.get)
         merges.append(best)
         words = {merge(symbols, best): count for symbols, count in words.items()}
@@ -212,8 +217,9 @@ PASSAGES = {
 }
 
 
-def byte_words(passage):                              # UTF-8 bytes, each word with its leading space
-    return Counter(tuple(bytes([b]) for b in (" " + w).encode("utf-8")) for w in passage.split())
+def byte_words(passage):                              # UTF-8 bytes, each word with its leading space;
+    return Counter(tuple(bytes([b]) for b in (" " + w).encode("utf-8"))   # real tokenizers also
+                   for w in passage.split())                                # split off punctuation
 
 
 byte_merges = train_bpe(byte_words(TRAIN), 1000)
@@ -242,11 +248,11 @@ merges   English   German  Chinese
 ```
 :::
 
-On the synthetic language, the first merges are the commonest endings and words: e_, s_ (the plural and the verb ending), then "the" and the full stop. After 81 merges every word is a single token. In between, tokens per word fall from 4.37 to 1.00 as the vocabulary grows from 23 symbols to 104. The byte-level tokenizer learned its 225 merges from English alone. They cut the English passage from 282 tokens to 146, and the German, which shares many letter pairs with English, from 300 to 236. The Chinese passage gains nothing: each of its 76 characters is three UTF-8 bytes, no merge touches them, and the same story costs 229 tokens. Real tokenizers are trained on far more languages, but the effect remains: languages that are rare in a tokenizer's training data pay more per word.
+On the synthetic language, the first merges are the commonest endings and words: e_, s_ (the plural and the verb ending), then "the" and the full stop. After 81 merges every word is a single token. In between, tokens per word fall from 4.37 to 1.00 as the vocabulary grows from 23 symbols to 104. The byte-level tokenizer learned its 225 merges from English alone. They cut the English passage from 282 tokens to 146, and the German, which shares many letter pairs with English, from 300 to 236. The Chinese passage gains nothing. It has no spaces, so it is one long word; each of its 76 characters is three UTF-8 bytes, which with the leading space makes 229 tokens, and no merge touches them. Real tokenizers are trained on far more languages, but the effect remains: languages that are rare in a tokenizer's training data pay more per word.
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 7](../ai/module_07_EN.html#s2) runs byte-pair encoding step by step on a larger example, and [its next section](../ai/module_07_EN.html#s3) covers tokenizers in practice. Module 4 of this series counts the parameters of the embedding and output layers within a whole model.
+[AI Module 7](../ai/module_07_EN.html#s2) runs byte-pair encoding step by step on a larger example, and [its next section](../ai/module_07_EN.html#s3) covers tokenizers in practice. [Module 4](module_04_EN.html#params) of this series counts the parameters of the embedding and output layers within a whole model.
 
 ## Exercises {#exercises}
 

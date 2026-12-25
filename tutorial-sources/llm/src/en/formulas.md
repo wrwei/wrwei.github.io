@@ -14,10 +14,10 @@ lead: Keep the conditions beside each equation.
 | n-gram estimate | $p(w\mid c)=\#(c,w)/\#(c)$ | Context $c$ of $n-1$ tokens; zero for pairs unseen in training. |
 | Add-$k$ smoothing | $p_k(w\mid c)=\dfrac{\#(c,w)+k}{\#(c)+kV}$ | $V$ words in the vocabulary; $k=1$ is add-one. |
 | Cross-entropy and KL | $H(p,q)=H(p)+\mathrm{KL}(p\,\|\,q)\ge H(p)$ | Equality only when $q=p$. |
-| Entropy per token | $H(\text{sentence})/\mathbb E[\text{length}]$ | Independent sentences, each ending in an end token. |
+| Entropy per token | $H(\text{sentence})/\mathbb E[\text{length}]$ | Independent sentences, each ending in an end token that occurs nowhere else. |
 | Cosine similarity | $\dfrac{u\cdot v}{\|u\|\,\|v\|}$ | 1 for vectors pointing the same way. |
 | Embedding parameters | $Vd$, or $2Vd$ with an untied output layer | Vocabulary $V$, width $d$. |
-| Unigram segmentation | $\mathrm{best}(i)=\max_{j<i}\mathrm{best}(j)\,p(x_{j:i})$ | $\mathrm{best}(0)=1$; the Viterbi algorithm over positions in the word. |
+| Unigram segmentation | $\mathrm{best}(i)=\max_{j<i}\mathrm{best}(j)\,p(x_{j:i})$ | $\mathrm{best}(0)=1$; $x_{j:i}$ is the piece made of characters $j+1$ to $i$; the Viterbi algorithm over positions in the word. |
 
 ## The model and its objective {#part2}
 

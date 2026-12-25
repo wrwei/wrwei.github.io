@@ -86,12 +86,12 @@ Each sentence of the language has a subject, a verb and an object, and ends with
 
 > the small cat near some dogs sees a bird .
 
-A noun phrase picks singular or plural with equal probability. Then it picks a determiner: "the" or "a" for a singular, "the" or "some" for a plural. Next come adjectives: each time, another one follows with probability 1/3, chosen from "small", "red", "big" and "quiet". Last comes one of eight nouns in the right number. A quarter of subjects carry a phrase "near" plus a noun phrase. The verb, one of four, agrees in number with the subject, however far back the subject is. Every sentence is generated independently of the others.
+A noun phrase picks singular or plural with equal probability. Then it picks a determiner, each of two equally likely: "the" or "a" for a singular, "the" or "some" for a plural. Next come adjectives: with probability 1/3 an adjective is added, and again after each one, each chosen uniformly from "small", "red", "big" and "quiet". Last comes one of eight nouns, uniformly, in the right number. A quarter of subjects carry a phrase "near" plus a noun phrase. The verb, one of four chosen uniformly, agrees in number with the subject, however far back the subject is. Every sentence is generated independently of the others.
 
-Each sentence comes from exactly one sequence of choices, so its entropy is the sum of the entropies of the choices made along the way. With independent sentences, each ending in a full stop, the entropy per token is the entropy of a sentence divided by its expected length.
+Each sentence comes from exactly one sequence of choices, so its entropy is the expected total entropy of the choices made along the way. With independent sentences, each ending in a full stop that appears nowhere else, the entropy per token is the entropy of a sentence divided by its expected length.
 
 ::: example The entropy of the language
-A noun phrase chooses its number (1 bit), its determiner (1 bit) and its noun (3 bits, one of eight). Its adjectives cost a yes-or-no choice each time, $1/(1-\tfrac13)=1.5$ choices on average, each of entropy $H(\tfrac13)\approx0.918$ bits. That is 1.377 bits, plus 2 bits for each of the 0.5 adjectives expected: 7.377 bits in all, over 2.5 tokens. A sentence has two noun phrases, the choice of a "near" phrase ($H(\tfrac14)\approx0.811$ bits) with a quarter of a noun phrase more, and a verb (2 bits). That is 19.41 bits over $2.5+2.5+\tfrac14\times3.5+2=7.875$ tokens: 2.465 bits per token, or 1.708 nats.
+A noun phrase chooses its number (1 bit), its determiner (1 bit) and its noun (3 bits, one of eight). Its adjectives cost a yes-or-no choice each time, $1/(1-\tfrac13)=1.5$ choices on average, each of entropy $H(\tfrac13)\approx0.918$ bits. That is 1.377 bits, plus 2 bits for each of the 0.5 adjectives expected: 7.377 bits in all, over 2.5 tokens. A sentence has two noun phrases, the choice of a "near" phrase ($H(\tfrac14)\approx0.811$ bits) with a quarter of a noun phrase more, and a verb (2 bits); the full stop costs nothing, since it always follows the object. That is 19.41 bits over $2.5+2.5+\tfrac14\times3.5+2=7.875$ tokens, the last 2 being the verb and the full stop: 2.465 bits per token, or 1.708 nats.
 ```check
 def h2_(pk):
     return -pk*log(pk, 2) - (1 - pk)*log(1 - pk, 2)
@@ -166,10 +166,16 @@ vocab = len(set(train))
 print(f"{len(train):,} training tokens, {len(test):,} held-out tokens, {vocab} word types")
 
 
-def grammar_bits(s):                                  # -log2 of the grammar's own probability of s
-    adjectives, near = sum(w in ADJECTIVES for w in s), "near" in s
-    return ((2 + near) * (5 + math.log2(3 / 2)) + adjectives * (2 + math.log2(3))
-            + (2 if near else math.log2(4 / 3)) + 2)
+def grammar_bits(s):
+    """-log2 of the grammar's own probability of sentence s, choice by choice."""
+    near = "near" in s
+    phrases = 3 if near else 2
+    adjectives = sum(w in ADJECTIVES for w in s)
+    bits = phrases * (1 + 1 + 3)                      # each phrase: number, determiner, noun
+    bits += phrases * math.log2(3 / 2)                # each phrase stops adding adjectives (2/3)
+    bits += adjectives * (math.log2(3) + 2)           # each adjective: go on (1/3), then one of four
+    bits += 2 if near else math.log2(4 / 3)           # a "near" phrase (1/4) or not (3/4)
+    return bits + 2                                   # the verb, one of four
 
 
 print(f"the grammar itself on the held-out text: {sum(map(grammar_bits, held_out)) / len(test):.4f} bits per token")
@@ -206,7 +212,7 @@ order  unseen    k=1  k=0.1 k=0.01   best - entropy
 ```
 :::
 
-The grammar scores 2.464 bits per token on the held-out text, within sampling error of the exact entropy. The unigram model is 2.1 bits above the floor. A bigram model closes most of that gap, since the previous word fixes its class and so much of what can follow. A trigram adds little, and a 4-gram more, at the cost of sparsity: 1.78% of the held-out 4-grams never occurred in training. Add-one smoothing hands so much probability to the unseen that its 4-gram is worse than the bigram. Even the best model stays 0.29 bits above the floor, because it cannot see past its context. After "near some dogs", the verb's number depends on a subject at least four tokens back, and after two adjectives a 4-gram may no longer see whether the determiner was "a" or "some". A transformer can look back that far; Module 5 trains one on this language.
+The grammar scores 2.464 bits per token on the held-out text, within sampling error of the exact entropy. The unigram model is 2.1 bits above the floor. A bigram model closes most of that gap, since the previous word fixes its class and so much of what can follow. A trigram adds little, and a 4-gram more, at the cost of sparsity: 1.78% of the held-out 4-grams never occurred in training. Add-one smoothing hands so much probability to the unseen that its 4-gram is worse than the bigram. Even the best model stays 0.29 bits above the floor, for two reasons. Its counts are sparse: 157,170 training tokens are too few to estimate every 4-gram well, and more text would shrink that part of the gap. And it cannot see past its context. After "near some dogs", the verb's number depends on a subject at least four tokens back. After a noun phrase with an adjective, such as "the small cat", a 4-gram no longer sees what came before the phrase, so it cannot tell whether "near", a verb or the full stop comes next. A transformer can look back that far; Module 5 trains one on this language.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -227,12 +233,14 @@ rounds(2**Rational(3, 4), "1.68")
 ::::
 
 :::: exercise An impossible pair {#ex-1-2} ★★
-In a training text of the synthetic language, "a" occurs 1,200 times as a context: 150 times followed by "big", and never by "cats". The vocabulary has 33 words. Give the add-one estimates of $p(\text{big}\mid\text{a})$ and $p(\text{cats}\mid\text{a})$. Only adjectives and singular nouns can follow "a", 12 words in all. How much probability does add-one smoothing give to words that can never follow it?
+In a training text of the synthetic language, "a" occurs 1,200 times as a context: 100 times followed by "big", and never by "cats". The vocabulary has 33 words. Give the add-one estimates of $p(\text{big}\mid\text{a})$ and $p(\text{cats}\mid\text{a})$. Only adjectives and singular nouns can follow "a", 12 words in all. How much probability does add-one smoothing give to words that can never follow it?
 ::: solution
-$p(\text{big}\mid\text{a})=151/1233\approx0.122$, a little below the count's 0.125, and $p(\text{cats}\mid\text{a})=1/1233\approx0.00081$. Each of the $33-12=21$ impossible words gets $1/1233$, so $21/1233\approx1.7\%$ of the probability after "a" is wasted on continuations the language never produces.
+$p(\text{big}\mid\text{a})=101/1233\approx0.0819$, a little below the count's $1/12\approx0.0833$, which is also the grammar's own probability (an adjective with probability 1/3, then one of four), and $p(\text{cats}\mid\text{a})=1/1233\approx0.00081$. Each of the $33-12=21$ impossible words gets $1/1233$, so $21/1233\approx1.7\%$ of the probability after "a" is wasted on continuations the language never produces.
 ```check
-rounds(Rational(150 + 1, 1200 + 33), "0.122")
-same(Rational(150, 1200), Rational(1, 8))
+rounds(Rational(100 + 1, 1200 + 33), "0.0819")
+same(Rational(100, 1200), Rational(1, 12))
+rounds(Rational(1, 12), "0.0833")
+same(Rational(1, 3)*Rational(1, 4), Rational(1, 12))
 rounds(Rational(0 + 1, 1200 + 33), "0.00081")
 same(33 - (4 + 8), 21)
 rounds(Rational(21, 1233), "0.017")
@@ -243,7 +251,7 @@ rounds(Rational(21, 1233), "0.017")
 :::: exercise Entropy plus divergence {#ex-1-3} ★★★
 Show that $H(p,q)=H(p)+\mathrm{KL}(p\,\|\,q)$, and conclude that no model has an expected loss below the entropy of the source. Check the identity for $p=(\tfrac12,\tfrac14,\tfrac14)$ and $q=(\tfrac14,\tfrac12,\tfrac14)$.
 ::: solution
-$H(p,q)=-\sum_xp(x)\log q(x)=-\sum_xp(x)\log p(x)+\sum_xp(x)\log\frac{p(x)}{q(x)}=H(p)+\mathrm{KL}(p\,\|\,q)$. By Gibbs' inequality the divergence is never negative, so $H(p,q)\ge H(p)$, with equality only when $q=p$. Here $H(p)=1.5$ bits, $H(p,q)=0.5\times2+0.25\times1+0.25\times2=1.75$ bits, and $\mathrm{KL}=0.5\times1+0.25\times(-1)+0=0.25$ bits.
+$H(p,q)=-\sum_xp(x)\log q(x)=-\sum_xp(x)\log p(x)+\sum_xp(x)\log\frac{p(x)}{q(x)}=H(p)+\mathrm{KL}(p\,\|\,q)$. By Gibbs' inequality the divergence is never negative: applying $-\ln r\ge1-r$ to $r=q(x)/p(x)$ gives $\mathrm{KL}(p\,\|\,q)\ge\sum_{x:p(x)>0}p(x)\bigl(1-q(x)/p(x)\bigr)=1-\sum_{x:p(x)>0}q(x)\ge0$ in nats, and in bits it differs only by the factor $1/\ln2$ (Maths for AI and LLMs, Module 3). So $H(p,q)\ge H(p)$, with equality only when $q=p$. Here $H(p)=1.5$ bits, $H(p,q)=0.5\times2+0.25\times1+0.25\times2=1.75$ bits, and $\mathrm{KL}=0.5\times1+0.25\times(-1)+0=0.25$ bits.
 ```check
 p_ = [Rational(1, 2), Rational(1, 4), Rational(1, 4)]
 q_ = [Rational(1, 4), Rational(1, 2), Rational(1, 4)]
