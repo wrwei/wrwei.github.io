@@ -302,7 +302,7 @@ rounds(150*sum(rq**k9 for k9 in range(4)) + 400, "915.9")
 - [x] Up to about four epochs, repeated tokens are worth nearly as much as new ones
 - [ ] Any repetition makes a model worse
 - [ ] Repetition is harmless however often it happens
-> Beyond about four epochs the value of each further repetition falls quickly.
+> Beyond that each repetition is worth less: gains continue to about 16 epochs, then fall off fast.
 
 ? Why does a corpus need a manifest?
 - [ ] To speed up training

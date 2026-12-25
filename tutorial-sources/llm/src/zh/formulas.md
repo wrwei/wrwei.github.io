@@ -1,0 +1,48 @@
+---
+title: 公式表
+lead: 每个公式都要连同旁边的条件一起看。
+---
+
+## 什么是基础模型 {#part1}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 链式法则 | $p(x_1,\dots,x_T)=\prod_tp(x_t\mid x_{<t})$ | 任何序列模型。 |
+| 交叉熵 | $\mathcal L=-\frac1T\sum_t\log_2p(x_t\mid x_{<t})$ | $T$ 个词元的留出文本；单位为比特，用 $\ln$ 时为奈特；1 比特 $=\ln2\approx0.693$ 奈特。 |
+| 困惑度 | $2^{\mathcal L}$，以奈特计时为 $e^{\mathcal L}$ | 每词元。 |
+| 每字节比特数 | $\dfrac{-\log_2p(\text{文本})}{\text{字节数}}=\text{每词元比特数}\times\text{每字节词元数}$ | 用于比较分词器不同的模型。 |
+| n 元估计 | $p(w\mid c)=\#(c,w)/\#(c)$ | 上下文 $c$ 由 $n-1$ 个词元组成；训练中未见过的词对为零。 |
+| 加 $k$ 平滑 | $p_k(w\mid c)=\dfrac{\#(c,w)+k}{\#(c)+kV}$ | 词表中有 $V$ 个词；$k=1$ 即加一平滑。 |
+| 交叉熵与 KL 散度 | $H(p,q)=H(p)+\mathrm{KL}(p\,\|\,q)\ge H(p)$ | 仅当 $q=p$ 时取等号。 |
+| 每词元熵 | $H(\text{句子})/\mathbb E[\text{长度}]$ | 句子相互独立，每句以一个不在别处出现的结束词元结尾。 |
+| 余弦相似度 | $\dfrac{u\cdot v}{\|u\|\,\|v\|}$ | 方向相同的向量为 1。 |
+| 嵌入参数 | $Vd$，输出层不绑定时为 $2Vd$ | 词表大小 $V$，宽度 $d$。 |
+| Unigram 切分 | $\mathrm{best}(i)=\max_{j<i}\mathrm{best}(j)\,p(x_{j:i})$ | $\mathrm{best}(0)=1$；$x_{j:i}$ 是由第 $j+1$ 到第 $i$ 个字符组成的片段；即在词内各位置上运行的维特比算法。 |
+
+## 模型与训练目标 {#part2}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 因果注意力 | $\mathrm{softmax}\big(QK^\top/\sqrt d+M\big)V$ | $j>t$ 时 $M_{tj}=-\infty$，否则为 0；单个宽度为 $d$ 的头。 |
+| 一个块的参数量 | $\approx12d^2$：注意力中 $4d^2$，MLP 中 $8d^2$ | 不计偏置和增益；MLP 宽度为 $d$ 的四倍。 |
+| 解码器的参数量 | $\approx12Ld^2+Vd$；输出层未绑定时再加 $Vd$，位置向量为学习所得时再加 $Td$ | $L$ 个宽度为 $d$ 的块，词表大小为 $V$，上下文长度为 $T$。 |
+| 训练计算量 | $C\approx6ND$ | $N$ 个参数，$D$ 个词元：每个词元前向 $2N$ 次浮点运算，反向 $4N$ 次。 |
+| 注意力自身的浮点运算 | 在能看到 $t$ 个词元的位置上，前向 $\approx4Ldt$；在因果序列上平均，每个词元 $\approx2LTd$ | 上下文长度为 $T$；未计入 $6ND$。 |
+| 下一词元损失的梯度 | $\partial\mathcal L/\partial z=\mathrm{softmax}(z)-\mathrm{onehot}(y)$ | 单个位置上的 logits $z$ 和目标 $y$，取平均之前。 |
+| AdamW | $\theta\leftarrow\theta-\eta\Big(\dfrac{\hat m}{\sqrt{\hat v}+\epsilon}+\lambda\theta\Big)$，其中 $\hat m=\dfrac{m}{1-\beta_1^t}$，$\hat v=\dfrac{v}{1-\beta_2^t}$ | $m$、$v$ 为 $g$ 和 $g^2$ 的移动平均；只对权重矩阵施加衰减。 |
+| 温度 | $p_i\propto e^{z_i/\tau}$ | $\tau\to0$ 时变为贪心解码；$\tau>1$ 使分布变平。 |
+| 掩码语言建模 | 选出 15%：其中 80% 换成 [MASK]，10% 换成随机词元，10% 保持不变 | 只在被选中的位置计算损失。 |
+| 片段破坏 | 以平均长度为 3 的片段丢掉约 15% 的词元，每个片段换成一个哨兵词元 | 目标：每个哨兵词元后接它的片段，最后再加一个哨兵词元。 |
+
+## 数据 {#part3}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 过滤器的精确率与召回率 | 精确率 $=\dfrac{\text{删除的垃圾}}{\text{删除的全部}}$，召回率 $=\dfrac{\text{删除的垃圾}}{\text{全部垃圾}}$ | 把过滤器看作垃圾检测器。 |
+| Jaccard 相似度 | $J(A,B)=\dfrac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}$ | shingle 的集合，shingle 即连续 $n$ 个词组成的片段。 |
+| MinHash | $P\big(\min h(A)=\min h(B)\big)=J(A,B)$ | 哈希函数把 $A\cup B$ 排成均匀随机的顺序。 |
+| MinHash 估计 | $k$ 个最小值中相等的比例，标准差为 $\sqrt{J(1-J)/k}$ | $k$ 个独立的哈希函数。 |
+| LSH 候选 | $P(s)=1-(1-s^r)^b$ | $b$ 个带，每带 $r$ 行；阈值约为 $(1/b)^{1/r}$，此处 $P\approx1-1/e$；在 $s^r=(r-1)/(rb-1)$ 处最陡；只有 $r\ge2$ 时才呈 S 形。 |
+| 一道题中的 n 元组数 | $L-n+1$ | 一道 $L$ 个词元的题目。 |
+| 温度采样 | $p_i=\dfrac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}}$ | $q_i$ 为在文本中所占的份额；$\tau=1$ 为自然份额，$\tau\to\infty$ 为均匀分布。 |
+| 一个来源的轮数 | $\dfrac{\text{权重}\times\text{训练词元数}}{\text{来源中的词元数}}$ | 大约 4 轮以内代价很小（Muennighoff 等，2023，针对整个数据集；用于单个来源时是经验法则）。 |
