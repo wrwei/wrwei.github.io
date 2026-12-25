@@ -88,3 +88,33 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 优势 | $A(s,a)=q_\pi(s,a)-v_\pi(s)$ | |
 | 演员–评论家 | $\theta\leftarrow\theta+\alpha\,\delta_t\nabla\ln\pi_\theta(a_t\mid s_t)$ | $\delta_t$ 由评论家的价值算出。 |
 | GAE | $\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}=\delta_t+\gamma\lambda\hat A_{t+1}$ | $\lambda=0$ 时为 $\delta_t$；$\lambda=1$ 时为 $G_t-V(s_t)$。 |
+
+## 信赖域与 PPO {#ppo}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 重要性比率 | $\rho_t=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$ | 这批数据由 $\pi_{\rm old}$ 收集。 |
+| 替代目标 | $L(\theta)=\mathbb E_{\pi_{\rm old}}\big[\rho_t\hat A_t\big]$ | 它在 $\theta_{\rm old}$ 处的梯度就是策略梯度。 |
+| 费希尔信息 | $F=\mathbb E\big[\nabla\ln\pi_\theta\,\nabla\ln\pi_\theta^{\mathsf T}\big]$ | 在 $\theta_{\rm old}$ 附近，KL 散度约为 $\tfrac12\Delta\theta^{\mathsf T}F\,\Delta\theta$。 |
+| 自然梯度步 | $\Delta\theta=\sqrt{2\delta/(g^{\mathsf T}F^{-1}g)}\;F^{-1}g$ | 在二阶近似下，这是 KL 至多为 $\delta$ 的最大一步；$\delta$ 是信赖域的大小，不是 TD 误差。 |
+| PPO 裁剪目标 | $\mathbb E\big[\min\big(\rho_t\hat A_t,\ \operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\,\hat A_t\big)\big]$ | $\epsilon$ 是裁剪范围。 |
+| 近似 KL | $\rho-1-\ln\rho$ 的平均值 | 用来自 $\pi_{\rm old}$ 的样本估计 $D_{\rm KL}(\pi_{\rm old}\|\pi_\theta)$；即模块 13 中取 $u=\rho$ 的 $k_3$。 |
+| 解释方差 | $1-\operatorname{Var}(G-V)/\operatorname{Var}(G)$ | 评论家有用时接近 1。 |
+
+## 规划 {#planning}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| Dyna-Q 规划更新 | $Q(s,a)\leftarrow Q(s,a)+\alpha\big(\hat r+\gamma\max_{a'}Q(\hat s',a')-Q(s,a)\big)$ | $(\hat r,\hat s')$ 是从模型中为一个已经尝试过的状态–动作对调取的。 |
+| UCT 得分 | $W/N+c\sqrt{\ln N_{\rm parent}/N}$ | 子节点的 $N$ 次访问中有 $W$ 次获胜；常取 $c=\sqrt2$。 |
+| PUCT 得分 | $Q(s,a)+c\,P(s,a)\,\dfrac{\sqrt{N(s)}}{1+N(s,a)}$ | $N(s)$ 是局面的访问次数，$N(s,a)$ 是走法的访问次数，$Q(s,a)$ 是这些访问的平均价值；$P$ 是网络的先验。 |
+
+## 模仿与离线数据 {#imitation}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| $T$ 步内不犯错 | $(1-\varepsilon)^T$ | 每步以概率 $\varepsilon$ 独立地犯错。 |
+| 第一次犯错 | 平均在第 $1/\varepsilon$ 步 | 同样的假设；几何分布。 |
+| 行为克隆 | 最坏情况下，犯错次数为 $\varepsilon T^2$ 量级 | $\varepsilon$ 在专家的状态上测量（Ross 和 Bagnell，2010）。 |
+| DAgger | 犯错次数为 $\varepsilon T$ 量级 | $\varepsilon$ 是在聚合数据上能达到的最小训练误差，这些数据收集自各个学习者自己的状态；对足够多轮之后的某一个策略成立（Ross、Gordon 和 Bagnell，2011）。 |
+| 基于势函数的塑形 | $r'=r+\gamma\Phi(s')-\Phi(s)$ | 终止状态处 $\Phi=0$ 时，最好的策略不变（Ng、Harada 和 Russell，1999）。 |
