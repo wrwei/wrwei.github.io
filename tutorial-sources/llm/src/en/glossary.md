@@ -1,0 +1,39 @@
+---
+title: Glossary
+lead: Look up the terms used in the lessons.
+---
+
+## What a foundation model is {#part1}
+
+| Term | Meaning |
+|---|---|
+| Language model | A probability distribution over the next token, given the tokens before it. |
+| Token | The unit a model reads and predicts: a word, a piece of a word, or a byte. |
+| Cross-entropy | The average of $-\log p$ over the tokens of a held-out text. |
+| Perplexity | $2^{\mathcal L}$: the number of equally likely choices that would be as surprising. |
+| Bits per byte | The total bits of a text divided by its bytes; comparable across tokenizers. |
+| n-gram model | A model that predicts from the previous $n-1$ tokens using counts. |
+| Smoothing | Moving probability to events unseen in training, so that none gets zero. |
+| Add-$k$ smoothing | Adding $k$ to every count; add-one, or Laplace, smoothing when $k=1$. |
+| Entropy rate | The entropy per token of a source: the floor on any model's expected loss. |
+| KL divergence | The extra loss from predicting with $q$ when the data follow $p$. |
+| Transfer | Using what was learned on one task or data set to help with another. |
+| Representation | A vector, or a whole network, that turns text into numbers a task can use. |
+| Distributional hypothesis | Words used in similar contexts have similar meanings. |
+| Word vector | A short vector for a word, learned from the contexts it appears in; also called an embedding. |
+| Contextual representation | A vector for each occurrence of a word, computed from its sentence. |
+| Fine-tuning | Updating a pretrained model's weights on a task. |
+| Linear probe | A small linear classifier trained on a frozen model's features. |
+| In-context learning | Doing a task from instructions and examples in the input, with no change to the weights. |
+| Foundation model | A model trained on broad data, generally with self-supervision at scale, that can be adapted to many tasks. |
+| Self-supervision | Training whose labels come from the data itself, such as the next token. |
+| Emergence | Abilities that arise from training rather than design, some of them only at scale. |
+| Homogenisation | Many applications built on a few models, so that they share those models' strengths and flaws. |
+| Tokenizer | The function that cuts text into tokens from a fixed vocabulary. |
+| Byte-pair encoding (BPE) | A tokenizer trained by repeatedly merging the most frequent pair of adjacent symbols. |
+| Merge | One learned rule that joins two adjacent symbols into a new token. |
+| Byte-level BPE | BPE whose base symbols are the 256 byte values, so that any text can be encoded. |
+| Unigram tokenizer | A tokenizer that picks the most probable segmentation under token probabilities, trained by pruning a large vocabulary. |
+| Viterbi algorithm | The dynamic programme that finds the most probable segmentation. |
+| Tied embeddings | One matrix used both to embed input tokens and to score output tokens. |
+| Fertility | The number of tokens a tokenizer uses per word of a language. |

@@ -1,0 +1,24 @@
+{
+  "id": "llm",
+  "pythonRequirements": ["numpy"],
+  "en": {
+    "title": "Foundation Models and Pre-training",
+    "parts": [
+      "What a foundation model is",
+      "The model and its objective",
+      "Data",
+      "Scale",
+      "Using and understanding foundation models"
+    ]
+  },
+  "zh": {
+    "title": "基础模型与预训练",
+    "parts": [
+      "什么是基础模型",
+      "模型与训练目标",
+      "数据",
+      "规模",
+      "使用与理解基础模型"
+    ]
+  }
+}

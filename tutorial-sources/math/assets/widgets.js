@@ -1033,6 +1033,47 @@
     [arAlpha,arBeta,arPcost].forEach(function(el){el.addEventListener('input',arDraw);});
     arNew();arDraw();
   }
+  var bpeRoot=document.querySelector('[data-widget="bpe"]');
+  if(bpeRoot){
+    bpeRoot.innerHTML='<div class="widget-controls"><label style="flex:1 1 100%">'+(zh?'文本（单词之间用空格分开）':'Text (spaces separate words)')+'<textarea data-bpe-text rows="2" maxlength="2000" style="width:100%;min-height:3.4em;font:inherit;box-sizing:border-box">low low low low low lower new new new newer</textarea></label><button type="button" data-bpe-step>'+(zh?'合并一次':'Merge once')+'</button><button type="button" data-bpe-ten>'+(zh?'合并十次':'Merge ten times')+'</button><button type="button" data-bpe-reset>'+(zh?'重置':'Reset')+'</button></div><p class="bpe-status" role="status" aria-live="polite"></p><div data-bpe-tokens aria-label="'+(zh?'当前的词元，每个方框是一个词元；最新合并出的词元以黄色标出。':'The current tokens, one box each; the token made by the latest merge is shown in yellow.')+'" style="line-height:2.2;margin:.3rem 0 .5rem"></div><p data-bpe-merges style="font-size:.95em;margin:0"></p>';
+    var bpeText=bpeRoot.querySelector('[data-bpe-text]'),bpeStatus=bpeRoot.querySelector('.bpe-status'),bpeTokens=bpeRoot.querySelector('[data-bpe-tokens]'),bpeMergeList=bpeRoot.querySelector('[data-bpe-merges]'),bpeState=null;
+    function bpeNew(){
+      var words=bpeText.value.trim().split(/\s+/).filter(function(w){return w.length>0;}).slice(0,400);
+      var seqs=words.map(function(w){return Array.from(w).concat(['_']);}),base={};
+      seqs.forEach(function(sq){sq.forEach(function(c){base[c]=true;});});
+      bpeState={seqs:seqs,merges:[],base:Object.keys(base).length,initial:seqs.reduce(function(n,sq){return n+sq.length;},0),last:null,done:false};
+    }
+    function bpeStep(){
+      var counts={},first={},order=0,best=null;
+      bpeState.seqs.forEach(function(sq){for(var i=0;i+1<sq.length;i++){var key=JSON.stringify([sq[i],sq[i+1]]);if(!(key in counts)){counts[key]=0;first[key]=order++;}counts[key]++;}});
+      Object.keys(counts).forEach(function(key){if(best===null||counts[key]>counts[best]||(counts[key]===counts[best]&&first[key]<first[best]))best=key;});
+      if(best===null){bpeState.done=true;return false;}
+      var pair=JSON.parse(best),joined=pair[0]+pair[1];
+      bpeState.seqs=bpeState.seqs.map(function(sq){var out=[];for(var i=0;i<sq.length;i++){if(i+1<sq.length&&sq[i]===pair[0]&&sq[i+1]===pair[1]){out.push(joined);i++;}else out.push(sq[i]);}return out;});
+      bpeState.merges.push({a:pair[0],b:pair[1],count:counts[best]});bpeState.last=joined;
+      if(bpeState.seqs.every(function(sq){return sq.length===1;}))bpeState.done=true;
+      return true;
+    }
+    function bpeEsc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function bpeDraw(){
+      var st=bpeState,d=bpeRoot.dataset,n=st.seqs.reduce(function(m,sq){return m+sq.length;},0),k=st.merges.length,box='display:inline-block;border:1px solid #94a3b8;border-radius:4px;padding:0 4px;margin:0 1px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;';
+      bpeTokens.innerHTML=st.seqs.map(function(sq){return '<span style="display:inline-block;margin:0 .5em .25em 0;white-space:nowrap">'+sq.map(function(t){return '<span style="'+box+(st.last!==null&&t===st.last?'background:#fde68a;border-color:#b45309;color:#1a2e4a':'')+'">'+bpeEsc(t)+'</span>';}).join('')+'</span>';}).join('');
+      var msg;
+      if(st.seqs.length===0)msg=zh?'请输入一些文本。':'Type some text.';
+      else if(k===0)msg=zh?(st.seqs.length+' 个单词，'+n+' 个词元：'+st.base+' 个基本符号，“_”标记每个单词的结尾。按“合并一次”。'):(st.seqs.length+' words, '+n+' tokens: '+st.base+' base symbols, with _ marking the end of each word. Press Merge once.');
+      else{var m=st.merges[k-1];msg=zh?('第 '+k+' 次合并：'+m.a+' + '+m.b+' → '+m.a+m.b+'，共 '+m.count+' 次。'+st.seqs.length+' 个单词，'+n+' 个词元（开始时 '+st.initial+' 个）；词表 '+st.base+' + '+k+' = '+(st.base+k)+'。'):('Merge '+k+': '+m.a+' + '+m.b+' → '+m.a+m.b+', '+m.count+(m.count===1?' time. ':' times. ')+st.seqs.length+' words, '+n+' tokens ('+st.initial+' at the start); vocabulary '+st.base+' + '+k+' = '+(st.base+k)+'.');}
+      if(st.done&&st.seqs.length>0)msg+=zh?' 现在每个单词都是一个词元。':' Every word is now a single token.';
+      bpeStatus.textContent=msg;
+      var recent=st.merges.slice(-24).map(function(m){return bpeEsc(m.a+m.b)+' ×'+m.count;});
+      bpeMergeList.innerHTML=k?((zh?'已学到的合并（最近的 24 个）：':'Merges learned (latest 24): ')+recent.join(' · ')):'';
+      d.words=String(st.seqs.length);d.tokens=String(n);d.merges=String(k);d.vocab=String(st.base+k);d.last=st.last||'';d.done=String(st.done);
+    }
+    bpeRoot.querySelector('[data-bpe-step]').addEventListener('click',function(){bpeStep();bpeDraw();});
+    bpeRoot.querySelector('[data-bpe-ten]').addEventListener('click',function(){for(var i=0;i<10;i++)if(!bpeStep())break;bpeDraw();});
+    bpeRoot.querySelector('[data-bpe-reset]').addEventListener('click',function(){bpeNew();bpeDraw();});
+    bpeText.addEventListener('input',function(){bpeNew();bpeDraw();});
+    bpeNew();bpeDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};
