@@ -47,7 +47,7 @@ rounds(V_.subs({eta1: Rational(1, 100), h1: 1, s2_: 1})/2, "0.00251")
 ```
 :::
 
-A cosine schedule has one drawback: its shape depends on the length of the run, fixed before it starts. A run stopped early has not decayed, and one extended has decayed too soon. The **warmup–stable–decay** (WSD) schedule, which MiniCPM (Hu and others, 2024) introduced, holds the peak for most of the run and decays only at the end. Hägele and others (2024) found that a constant learning rate followed by a short decay matched a cosine schedule of the same length. A decay can also be branched off from any checkpoint of the stable phase, so one run gives models trained for several lengths: just what a scaling-law study needs (Module 10).
+A cosine schedule has one drawback: its shape depends on the length of the run, fixed before it starts. A run stopped early has not decayed, and one extended has decayed too soon. The **warmup–stable–decay** (WSD) schedule, which MiniCPM (Hu and others, 2024) named and popularised, holds the peak for most of the run and decays only at the end. Hägele and others (2024) found that a constant learning rate followed by a short decay matched a cosine schedule of the same length. A decay can also be branched off from any checkpoint of the stable phase, so one run gives models trained for several lengths: just what a scaling-law study needs (Module 10).
 
 ::: example One run, several lengths
 A WSD run of 100,000 steps warms up for 1,000, holds the peak until step 80,000, and decays over the last 20,000. A model trained for 50,000 steps comes almost free: branch off the checkpoint at step 40,000 and decay it over 10,000 steps. That costs 10,000 extra steps, a fifth of the 50,000 a separate cosine run would need.
@@ -60,7 +60,7 @@ same(Rational(10000, 50000), Rational(1, 5))
 
 ## Batch size {#batch}
 
-A larger batch averages more examples into each gradient, so each step is less noisy and fewer steps are needed, but each step costs more. McCandlish and others (2018) measured the trade-off with the **gradient noise scale**
+A larger batch averages more examples into each gradient, so each step is less noisy and fewer steps are needed, but each step costs more. McCandlish and others (2018) measured the trade-off with the **gradient noise scale**, here in its simple form, which treats the curvature as the same in every direction
 $$
 B_{\text{noise}}=\frac{\operatorname{tr}(\Sigma)}{|G|^2},
 $$
@@ -70,9 +70,9 @@ S=S_{\min}\Bigl(1+\frac{B_{\text{noise}}}{B}\Bigr)\ \text{steps}
 $$
 and
 $$
-E=E_{\min}\Bigl(1+\frac{B}{B_{\text{noise}}}\Bigr)\ \text{examples},
+D=D_{\min}\Bigl(1+\frac{B}{B_{\text{noise}}}\Bigr)\ \text{tokens},
 $$
-where $S_{\min}$ is the fewest steps any batch could manage and $E_{\min}=S_{\min}B_{\text{noise}}$ the fewest examples. Well below $B_{\text{noise}}$, doubling the batch nearly halves the steps for almost no extra data. Well above it, the steps hardly fall while the data grows in proportion. At $B=B_{\text{noise}}$, the **critical batch size**, a run takes twice the minimum of each.
+where $S_{\min}$ is the fewest steps any batch could manage and $D_{\min}=S_{\min}B_{\text{noise}}$ the fewest tokens, with $B$ counted in tokens. (McCandlish and others count examples and write $E$; $D$ keeps Module 10's symbol for tokens.) Well below $B_{\text{noise}}$, doubling the batch nearly halves the steps for almost no extra data. Well above it, the steps hardly fall while the data grows in proportion. At $B=B_{\text{noise}}$, the **critical batch size**, a run takes twice the minimum of each.
 
 ::: example Steps against tokens
 A run has $S_{\min}=10{,}000$ steps and $B_{\text{noise}}$ of a million tokens. With 0.25, 0.5, 1, 2 and 4 million tokens per batch it needs 50,000, 30,000, 20,000, 15,000 and 12,500 steps, consuming 12.5, 15, 20, 30 and 50 billion tokens. Doubling the batch from 0.25 to 0.5 million saves 40% of the steps for 20% more tokens; doubling it from 2 to 4 million saves 17% of the steps for 67% more tokens.
@@ -93,15 +93,16 @@ The noise scale grows as the loss falls, because the true gradient shrinks while
 
 ## Carrying a learning rate across widths {#mup}
 
-The best learning rate for a large model cannot be found by trying several full runs. It has to come from small models. Under the **standard parametrisation** (SP), with every weight matrix initialised with variance $1/\text{fan-in}$ and one learning rate for all of them, the best learning rate drifts as models widen. GPT-3's learning rates show the drift: $6\times10^{-4}$ for its smallest model, of width 768, and $0.6\times10^{-4}$ for the largest, of width 12,288. The width grew sixteenfold and the tuned learning rate fell tenfold.
+The best learning rate for a large model cannot be found by trying several full runs. It has to come from small models. Under the **standard parametrisation** (SP), with every weight matrix initialised with variance $1/\text{fan-in}$, one over the number of inputs it takes, and one learning rate for all of them, the best learning rate drifts as models widen. GPT-3's learning rates show the drift: $6\times10^{-4}$ for its smallest model, of width 768, and $0.6\times10^{-4}$ for the largest, of width 12,288. The width grew sixteenfold and the chosen learning rate fell tenfold.
 
-The cause is Adam's normalised step. Each entry of a weight update has size about $\eta$, whatever the gradient's scale, and for a hidden matrix the update lines up with the layer's input. So the change it makes to each output adds up over all $n$ inputs coherently and grows like $\eta n$ (Exercise 11.3). A wider model therefore changes its features more per step at the same learning rate. The **maximal update parametrisation**, μP (Yang and Hu, 2021), rescales each layer with the width so that every layer's features change by about the same amount per step at any width. For Adam it divides the hidden matrices' learning rate by the width, relative to a base width, and divides the output layer's contribution the same way, leaving the input layer and the biases alone. The best learning rate then stays put: tune it on a narrow model and use it on a wide one. Yang and others (2022) called this **μTransfer**. Tuned on a model of 40 million parameters, it beat the published 6.7-billion-parameter GPT-3, for a tuning cost of 7% of one pretraining run. It covers width; carrying settings across depth needs further changes.
+The cause is Adam's normalised step. Each entry of a weight update has size about $\eta$, whatever the gradient's scale, and for a hidden matrix the update lines up with the layer's input. So the change it makes to each output adds up over all $n$ inputs coherently and grows like $\eta n$ (Exercise 11.3). A wider model therefore changes its features more per step at the same learning rate. The **maximal update parametrisation**, μP (Yang and Hu, 2021), rescales each layer with the width so that every layer's features change by about the same amount per step at any width. For Adam it divides the hidden matrices' learning rate by the width, relative to a base width, and divides the output layer's contribution the same way, leaving the input layer and the biases alone. The best learning rate then stays put: tune it on a narrow model and use it on a wide one. Yang and others (2022) called this **μTransfer**. Tuned on a model of 40 million parameters, it beat the published 6.7-billion-parameter GPT-3, for a tuning cost of 7% of one pretraining run. Its theory covers width; in their experiments settings also carried across depth for pre-norm transformers, and later work extends μP to depth.
 
 ::: compute A learning rate that carries over
-Train a small MLP with Adam to classify 32-dimensional inputs into 10 classes, labelled by a fixed random network. It has two hidden layers of width 32, 128 or 512. At each width, sweep the learning rate from $2^{-14}$ to $2^{-3}$, in standard parametrisation and in μP, which here divides the hidden matrix's learning rate and the output layer by the width ratio $n/32$, as the mup library does for Adam. At width 32 the two are identical. The matrices are 32-bit floats, which halves the run time.
+Train a small MLP with Adam to classify 32-dimensional inputs into 10 classes, labelled by a fixed random network. It has two hidden layers of width 32, 128 or 512. At each width, sweep the learning rate from $2^{-14}$ to $2^{-3}$, in standard parametrisation and in μP, which here divides the hidden matrix's learning rate and the output layer by the width ratio $n/32$, as the mup library does for Adam (the library also scales up the output layer's initial weights; starting them smaller, as here, is allowed in μP). At width 32 the two are identical. The matrices are 32-bit floats, which halves the run time.
 ```python
-import math
+import os
 
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")    # before NumPy loads: one thread is about as fast here
 import numpy as np
 
 D_IN, CLASSES, BASE = 32, 10, 32                      # input size, classes, base width
@@ -182,7 +183,7 @@ muP width 512:  2.24  2.18  2.01  1.50  0.77  0.57  0.56  0.60  0.66  0.75  0.78
 ```
 :::
 
-In standard parametrisation the best learning rate falls as the model widens: $2^{-8}$ at width 32, $2^{-9}$ at 128 and $2^{-11}$ at 512. Carried over from width 32, $2^{-8}$ leaves the widest model at 0.712, worse than the narrowest. In μP the best learning rate stays at $2^{-8}$ at every width, and wider models are better there, 0.608, 0.577 and 0.557: μTransfer in miniature. The SP optima are flat, since anything from $2^{-12}$ to $2^{-10}$ is within 0.02 of the best at width 512, so the drift shows most clearly where the loss blows up: at $2^{-4}$ SP's widest model is already at 1.90, where μP's is at 0.78.
+In standard parametrisation the best learning rate falls as the model widens: $2^{-8}$ at width 32, $2^{-9}$ at 128 and $2^{-11}$ at 512. Carried over from width 32, $2^{-8}$ leaves the widest model at 0.712, worse than the narrowest. In μP the best learning rate stays at $2^{-8}$ at every width, and wider models are better there, 0.608, 0.577 and 0.557: μTransfer in miniature. With other random seeds the μP optimum sometimes moves one step of the grid, a factor of 2, while the SP optimum at width 512 stays eight times lower. The SP optima are flat, since anything from $2^{-12}$ to $2^{-10}$ is within 0.02 of the best at width 512, so the drift shows most clearly where the loss blows up: at $2^{-4}$ SP's widest model is already at 1.90, where μP's is at 0.78.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -216,13 +217,16 @@ same(Smin_, 20000)
 same(Smin_*(1 + 2), 60000)
 same(Smin_*(1 + Rational(1, 2)), 30000)
 same([Rational(1, 2)*100000, 1*60000, 4*30000], [50000, 60000, 120000])
+same(1 - Rational(60000, 100000), Rational(2, 5))
+same(Rational(60, 50) - 1, Rational(1, 5))
+same(1 - Rational(30000, 100000), Rational(7, 10))
 same(Rational(120, 50), Rational(12, 5))
 ```
 :::
 ::::
 
 :::: exercise Why hidden learning rates shrink {#ex-11-3} ★★★
-A hidden layer computes $y=Wx$ from an input $x$ of $n$ entries, each of size about 1. Its gradient is an outer product $\delta x^\top$, and Adam's update has entries of size about $\eta$ with the signs of the gradient's. Show that the update changes each $y_j$ by about $\eta n$, and conclude how the learning rate must scale with the width to keep that change fixed. What learning rate does μP give the hidden matrix of a model of width 512 if $2^{-8}$ was best at width 32?
+A hidden layer computes $y=Wx$ from an input $x$ of $n$ entries, each of size about 1. Its gradient is an outer product $\delta x^\top$, and Adam's update has entries of size about $\eta$ with the opposite signs to the gradient's. Show that the update changes each $y_j$ by about $\eta n$, and conclude how the learning rate must scale with the width to keep that change fixed. What learning rate does μP give the hidden matrix of a model of width 512 if $2^{-8}$ was best at width 32?
 ::: solution
 The entry $(j,i)$ of the update is $\Delta W_{ji}\approx-\eta\,\mathrm{sign}(\delta_j)\,\mathrm{sign}(x_i)$, so on the same input
 $$

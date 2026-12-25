@@ -32,8 +32,8 @@ lead: Diagnose the errors that most often derail a solution or an experiment.
 ## Scale {#part4}
 
 - **Fit a power law to the loss without its floor.** The loss flattens towards the entropy, so on log–log axes it bends; fit $E+A/N^\alpha$, or subtract the floor first. See [Module 10](module_10_EN.html#power).
-- **Plan with the constants printed in a paper.** Hoffmann and others' rounded constants put the optimum at Gopher's budget at 93 tokens per parameter, the unrounded ones at 59 and the refit at about 18. See [Module 10](module_10_EN.html#chinchilla).
-- **Compare scaling exponents measured with different parameter counts.** Counted without the embedding, the same optimal models grow as $C^{0.58}$ instead of $C^{0.51}$. See [Module 10](module_10_EN.html#chinchilla).
+- **Plan with the constants printed in a paper.** Hoffmann and others' rounded constants put the optimum at Gopher's budget at 93 tokens per parameter, the unrounded ones at 59 and the refit at about 18. See [Module 10](module_10_EN.html#ex-10-3).
+- **Compare scaling exponents measured with different parameter counts.** Counted without the embedding, as Kaplan and others counted both size and compute, the same optimal models grow as $C^{0.54}$ instead of $C^{0.51}$, and as $C^{0.70}$ at budgets a thousand times smaller. See [Module 10](module_10_EN.html#beyond).
 - **Call an ability emergent from an exact-match score alone.** On a twenty-token answer, per-token accuracy rising from 0.80 to 0.95 makes exact match jump thirty-fold, from 0.0115 to 0.358. See [Module 10](module_10_EN.html#beyond).
 - **Reuse a small model's learning rate on a wider one in standard parametrisation.** Tuned at width 32, $2^{-8}$ left the width-512 model at 0.712, worse than the narrow one; in μP it gave the best result, 0.557. See [Module 11](module_11_EN.html#mup).
 - **Buy speed with batches far above the noise scale.** Doubling the batch from 2 to 4 million tokens saved 17% of the steps for 67% more tokens. See [Module 11](module_11_EN.html#batch).

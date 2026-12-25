@@ -16,14 +16,14 @@ A long run's loss usually falls smoothly, but now and then it jumps: a **loss sp
 
 Wortsman and others (2023) reproduced two known causes in small models trained at high learning rates. In the first, the attention scores $q\cdot k/\sqrt d$ grow until the softmax puts almost all the weight on one position. Its entropy collapses, its gradients vanish, and training is thrown off course. In the second, the output logits drift: adding the same constant to every logit changes no probability, so nothing in the cross-entropy holds their overall level in place, and it can wander far from zero. Each remedy bounds one quantity.
 
-- **Gradient clipping** rescales the whole gradient when its norm exceeds a threshold $c$: $g\leftarrow g\min(1,c/\|g\|)$. One bad batch can then move the weights only so far. GPT-3 and Llama 2 clipped at 1.0.
+- **Gradient clipping** rescales the whole gradient when its norm exceeds a threshold $c$: $g\leftarrow g\min(1,c/\|g\|)$. One bad batch then feeds the optimiser only so large a gradient; with Adam, whose steps are normalised anyway, this mainly keeps one huge gradient from swamping the moment estimates of the steps that follow. GPT-3 and Llama 2 clipped at 1.0.
 - The **z-loss** adds $\lambda(\log Z)^2$ to the loss at every position, where $Z=\sum_je^{z_j}$ is the softmax's normaliser. It holds $\log Z$ near zero, and so the logits' level, which low-precision arithmetic needs, since large numbers lose resolution. PaLM used $\lambda=10^{-4}$ (Exercise 12.3).
 - **QK-norm** normalises each query and key before their dot product, so a score can grow only through the norms' learned gains, not with the square of the weights. Dehghani and others (2023) needed it to train a 22-billion-parameter vision transformer, whose attention scores otherwise grew until the weights were almost one-hot.
 
 A lower learning rate, a warmup and Adam's $\beta_2=0.95$ (Module 5) help too.
 
 ::: example Clipping a gradient
-A gradient $(3,4,12)$ has norm 13. Clipped at 1 it becomes $(3,4,12)/13\approx(0.231,0.308,0.923)$: the same direction with norm 1. A gradient of norm 0.8 is left alone. In the compute block's worst step the norm reached 33.4, so clipping at 1 scaled it by about 0.030.
+A gradient $(3,4,12)$ has norm 13. Clipped at 1 it becomes $(3,4,12)/13\approx(0.231,0.308,0.923)$: the same direction with norm 1. A gradient of norm 0.8 is left alone. In the compute block's worst step the norm reached 33.4, so clipping at 1 would have scaled it by about 0.030.
 ```check
 g_ = Matrix([3, 4, 12])
 same(sqrt(g_.dot(g_)), 13)
@@ -79,7 +79,6 @@ words = sorted(set(train))
 index = {w: i for i, w in enumerate(words)}
 train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
 V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
-ENTROPY = 2.4648                                      # bits per token, from Module 1
 
 
 def init(layers, seed=0):
@@ -193,7 +192,7 @@ def train_run(seed, clip=None, z_weight=0.0, lr=0.05, steps=1000, warmup=100):
 
 
 print("learning rate 0.05, 17 times Module 5's, with 100 warmup steps; 1,000 steps of batch 32")
-print("a spike: a training loss at least 1 bit above the lowest of the 50 steps before it")
+print("spikes: steps whose training loss is at least 1 bit above the lowest of the 50 steps before them")
 print("                    seed  held-out  worst loss  spikes  largest gradient  |log Z|")
 traces = {}
 for label, clip, z_weight in (("plain", None, 0.0), ("clipped at 1", 1.0, 0.0), ("clipped + z-loss", 1.0, 1e-4)):
@@ -205,10 +204,12 @@ for label, clip, z_weight in (("plain", None, 0.0), ("clipped at 1", 1.0, 0.0), 
         print(f"{label:17s} {seed:4d} {held:9.3f} {losses[worst]:6.2f} at {worst + 1:3d} {spikes:5d} {largest:13.1f} {log_z:10.1f}")
 for label in ("plain", "clipped at 1"):
     print(f"{label}, seed 1, steps 121 to 130: " + " ".join(f"{x:.2f}" for x in traces[label, 1][120:130]))
+print("plain, seed 1, mean over steps 101-120, 121-140, ..., 221-240: "
+      + " ".join(f"{traces['plain', 1][s:s + 20].mean():.2f}" for s in range(100, 240, 20)))
 ```
 ```output
 learning rate 0.05, 17 times Module 5's, with 100 warmup steps; 1,000 steps of batch 32
-a spike: a training loss at least 1 bit above the lowest of the 50 steps before it
+spikes: steps whose training loss is at least 1 bit above the lowest of the 50 steps before them
                     seed  held-out  worst loss  spikes  largest gradient  |log Z|
 plain                1     2.566   9.25 at 127    14          33.4        5.4
 plain                2     2.629   4.05 at 111     1           6.1        5.7
@@ -221,14 +222,15 @@ clipped + z-loss     2     2.590   2.90 at 107     0           2.6        3.5
 clipped + z-loss     3     2.661   2.80 at 162     0           7.7        3.4
 plain, seed 1, steps 121 to 130: 2.88 2.92 3.80 3.97 3.55 3.52 9.25 6.34 6.36 3.94
 clipped at 1, seed 1, steps 121 to 130: 2.71 2.68 2.84 2.77 2.73 2.72 2.66 2.69 2.67 2.75
+plain, seed 1, mean over steps 101-120, 121-140, ..., 221-240: 2.89 4.24 3.34 3.05 2.95 2.82 2.70
 ```
 :::
 
-Two of the three plain runs spike. With seed 1 the training loss jumps from 2.9 bits to 9.25 within a few steps, with a gradient norm of 33, and takes several steps to come back. Clipping the gradient at norm 1 removes every spike, and its runs end at about the same loss. The z-loss holds the normaliser near zero, $|\log Z|$ about 3.5 against 5 to 7. On this small model, in 64-bit arithmetic, that is worth nothing and costs a little loss: the danger it guards against, logits drifting to where low-precision numbers lose accuracy, does not arise here. None of the remedies rescues the learning rate itself. Every run ends worse than the 2.479 bits Module 5 reached at a sensible rate.
+Two of the three plain runs spike. With seed 1 the training loss jumps from 2.9 bits to 9.25 within a few steps, with a gradient norm of 33, and takes about 80 steps to come back: averaged over 20 steps it is 2.89 before the spike, 4.24 during it, and not back below that until steps 201 to 220. The 14 in its row counts steps, most of them in this one episode. Clipping the gradient at norm 1 removes every spike, and its runs end at about the same loss. These spikes pass. The sustained growth of attention scores in [AI Module 8's Lab 3](../ai/module_08_EN.html#lab3) is another matter: there warmup, clipping and the z-loss did not stop it, and QK-norm did. The z-loss pulls the normaliser towards zero, $|\log Z|$ about 3.5 against 4.8 to 6.6. On this small model that buys nothing: the danger it guards against, logits drifting to where low-precision numbers lose accuracy, does not arise in 64-bit arithmetic over a short run with weight decay. Two of the three runs with it end worse than with clipping alone, one by 0.077 bits, but that is the seeds' noise: rerun with seeds 1 to 10, the clipped runs average 2.588 bits and those with the z-loss 2.586. None of the remedies rescues the learning rate itself. Every run ends worse than the 2.479 bits Module 5 reached at a sensible rate.
 
 ## Precision and memory {#memory}
 
-Large models compute in 16-bit numbers. **bf16** keeps the 8 exponent bits of 32-bit floats, and so their range, but only 7 bits of fraction, about three significant decimal digits. fp16 has more fraction bits but a smaller range, and needs the loss scaled up to keep small gradients from becoming zero (Micikevicius and others, 2018). Newer GPUs also multiply in 8-bit formats, and DeepSeek-V3 ran most of its matrix multiplications in fp8. Training in 16 bits is **mixed precision**: the matrix multiplications run in bf16 and add up their products in 32 bits, while the optimiser keeps a 32-bit master copy of the weights, because a typical update is too small for bf16 to record.
+Large models compute in 16-bit numbers. **bf16** keeps the 8 exponent bits of 32-bit floats, and so their range, but only 7 bits of fraction, two to three significant decimal digits. fp16 has more fraction bits but a smaller range, and needs the loss scaled up to keep small gradients from becoming zero (Micikevicius and others, 2018). Newer GPUs also multiply in 8-bit formats, and DeepSeek-V3 ran most of its matrix multiplications in fp8. Training in 16 bits is **mixed precision**: the matrix multiplications run in bf16 and add up their products in 32 bits, while the optimiser keeps a 32-bit master copy of the weights, because a typical update is too small for bf16 to record.
 
 ::: example An update that bf16 cannot hold
 A weight equal to 1 receives an update of $3\times10^{-4}$, Llama 2's peak learning rate times an Adam step of 1. The bf16 numbers nearest 1 are $1-2^{-8}\approx0.9961$ and $1+2^{-7}\approx1.0078$, so $1\pm3\times10^{-4}$ rounds back to 1, and the update is lost. In 32 bits the spacing near 1 is $2^{-23}\approx1.2\times10^{-7}$, and the update registers.
@@ -242,7 +244,7 @@ holds(Rational(3, 10**4) > Rational(1, 2**23))
 ```
 :::
 
-Training with AdamW in mixed precision stores, per parameter, the bf16 weight (2 bytes), its bf16 gradient (2), the fp32 master weight (4) and Adam's two fp32 moments (4 each): **16 bytes per parameter** before any activations. A model of 7 billion parameters needs 112 GB for these alone, more than one 80 GB GPU holds. The activations come on top, in proportion to the batch, the sequence length, the width and the depth. **Activation checkpointing** keeps only some of them and recomputes the rest in the backward pass, for about a third more compute, one extra forward pass. ZeRO (Rajbhandari and others, 2020) shards the 16 bytes across the GPUs that train in data parallel. Its first stage splits the 12 bytes of optimiser state, the second also the gradients, and the third the weights too, which is what PyTorch's FSDP does.
+Training with AdamW in mixed precision stores, per parameter, the bf16 weight (2 bytes), its bf16 gradient (2), the fp32 master weight (4) and Adam's two fp32 moments (4 each): **16 bytes per parameter** before any activations. A model of 7 billion parameters needs 112 GB for these alone, more than one 80 GB GPU holds. The activations come on top, in proportion to the batch, the sequence length, the width and the depth. **Activation checkpointing** keeps only some of them and recomputes the rest in the backward pass, for about a third more compute, one extra forward pass. ZeRO (Rajbhandari and others, 2020) shards the 16 bytes across GPUs that each train a copy of the model on different batches (data parallelism, below). Its first stage splits the 12 bytes of optimiser state, the second also the gradients, and the third the weights too, which is what PyTorch's FSDP (fully sharded data parallel) does.
 
 ::: example 112 GB for 7 billion parameters
 $7\times10^9\times(2+2+4+4+4)=1.12\times10^{11}$ bytes, 112 GB. Sharded across eight GPUs in ZeRO's third stage, each holds 14 GB of it, leaving room for activations on an 80 GB GPU.
@@ -316,7 +318,7 @@ rounds(1720320*400/Rational(10**6), "688")
 :::: exercise How the z-loss holds the normaliser {#ex-12-3} ★★★
 The softmax over logits $z_1,\dots,z_V$ has normaliser $Z=\sum_je^{z_j}$. Show that adding a constant $c$ to every logit leaves every probability, and so the cross-entropy, unchanged, but adds $c$ to $\log Z$. Then show that the z-loss $\lambda(\log Z)^2$ changes at rate $2\lambda\log Z$ along that shift, so that along it the total loss is lowest at $\log Z=0$. With PaLM's $\lambda=10^{-4}$ and $|\log Z|=5$, what does the z-loss add per token, and how strong is its pull?
 ::: solution
-$e^{z_i+c}/\sum_je^{z_j+c}=e^ce^{z_i}/(e^c\sum_je^{z_j})=e^{z_i}/\sum_je^{z_j}$, so no probability moves, and the cross-entropy, which depends only on the probabilities, cannot tell the shifted logits apart. But $\log\sum_je^{z_j+c}=c+\log Z$. Along the shift the cross-entropy is constant and the z-loss is $\lambda(\log Z+c)^2$, whose derivative in $c$ is $2\lambda(\log Z+c)$: zero only where the shifted normaliser's logarithm is 0, and pointing towards it everywhere else. So gradient descent pulls $\log Z$ towards 0, and nothing else in the loss resists. At $|\log Z|=5$ the z-loss adds $10^{-4}\times25=0.0025$ nats per token, and pulls with strength $2\times10^{-4}\times5=0.001$: tiny beside the cross-entropy, but the only force on $\log Z$ at all.
+$e^{z_i+c}/\sum_je^{z_j+c}=e^ce^{z_i}/(e^c\sum_je^{z_j})=e^{z_i}/\sum_je^{z_j}$, so no probability moves, and the cross-entropy, which depends only on the probabilities, cannot tell the shifted logits apart. But $\log\sum_je^{z_j+c}=c+\log Z$. Along the shift the cross-entropy is constant and the z-loss is $\lambda(\log Z+c)^2$, whose derivative in $c$ is $2\lambda(\log Z+c)$: zero only where the shifted normaliser's logarithm is 0, and pointing towards it everywhere else. So gradient descent pulls $\log Z$ towards 0, and nothing else in the loss resists. At $|\log Z|=5$ the z-loss adds $10^{-4}\times25=0.0025$ nats per token, and pulls with strength $2\times10^{-4}\times5=0.001$: tiny beside the cross-entropy, but the only term of the loss that acts on $\log Z$; weight decay, which shrinks the weights that produce the logits, is the only other restraint.
 ```check
 z1_, z2_, z3_, c_ = symbols("z1_ z2_ z3_ c_", real=True)
 Z0 = exp(z1_) + exp(z2_) + exp(z3_)

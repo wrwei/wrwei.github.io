@@ -110,7 +110,7 @@ lead: Look up the terms used in the lessons.
 |---|---|
 | Power law | A relation $y=cx^{-\alpha}$, a straight line on log–log axes. |
 | Scaling law | A fitted formula for the loss in terms of model size, data and compute. |
-| Irreducible loss | The floor $E$ of a scaling law: the loss of an ideal model, the entropy of the text. |
+| Irreducible loss | The floor $E$ of a scaling law, standing for the loss of an ideal model, the entropy of the text; a fitted $E$ only estimates it. |
 | IsoFLOP profile | The final losses of models of different sizes trained with the same compute. |
 | Compute-optimal | The model size and token count that give the lowest loss for a compute budget. |
 | Tokens per parameter | Training tokens divided by parameters; about 20 at Chinchilla's budgets. |
@@ -120,7 +120,7 @@ lead: Look up the terms used in the lessons.
 | Cosine decay | Lowering the learning rate along half a cosine from its peak to a floor. |
 | Warmup–stable–decay | A schedule that holds the peak learning rate for most of a run and decays only at the end. |
 | Gradient noise scale | The batch size at which a batch gradient's noise is as large as the gradient itself. |
-| Critical batch size | The batch beyond which larger batches barely reduce the steps needed. |
+| Critical batch size | The batch at which a run needs twice the fewest steps and twice the fewest tokens; well beyond it, larger batches barely reduce the steps. |
 | Standard parametrisation | Weights initialised with variance $1/\text{fan-in}$ and one learning rate for all layers. |
 | μP | The maximal update parametrisation: layers rescaled with width so that the best learning rate stays fixed. |
 | μTransfer | Tuning hyperparameters on a small model in μP and using them unchanged on a large one. |
@@ -133,7 +133,7 @@ lead: Look up the terms used in the lessons.
 | Activation checkpointing | Keeping only some activations and recomputing the rest in the backward pass. |
 | ZeRO | Sharding optimiser state, gradients and weights across data-parallel GPUs. |
 | Model FLOPs utilisation | The share of a GPU's peak FLOP rate that the model's own computation achieves. |
-| Data, tensor and pipeline parallelism | Splitting the batch, each matrix multiplication, or the layers across GPUs. |
+| Data, tensor, pipeline and context parallelism | Splitting the batch, each matrix multiplication, the layers, or a long sequence across GPUs. |
 
 ## Using and understanding foundation models {#part5}
 

@@ -18,7 +18,7 @@ A **power law** $y=cx^{-\alpha}$ is a straight line on log–log axes, since $\l
 $$
 L(N,D)=E+\frac{A}{N^\alpha}+\frac{B}{D^\beta}.
 $$
-Here $E$ is the loss of an ideal model, the entropy of the text; $A/N^\alpha$ is what a model of $N$ parameters misses however long it trains; and $B/D^\beta$ is what training on only $D$ tokens costs. The constants are fitted to training runs, and belong to one corpus, one tokenizer and one recipe. Plotted without subtracting $E$, the loss bends on log–log axes and flattens towards the floor.
+Here $E$ stands for the loss of an ideal model, the entropy of the text, though a fitted $E$ only estimates it, and fits of the same runs can disagree (below); $A/N^\alpha$ is what a model of $N$ parameters misses however long it trains; and $B/D^\beta$ is what training on only $D$ tokens costs. The constants are fitted to training runs, and belong to one corpus, one tokenizer and one recipe. Plotted without subtracting $E$, the loss bends on log–log axes and flattens towards the floor.
 
 ::: example Reading a power law
 A model family's loss above the floor is 0.80 nats per token at $10^8$ parameters and 0.36 at $10^9$. A tenfold increase multiplied it by $0.36/0.80=0.45$, so $\alpha=-\log_{10}0.45\approx0.347$, and that is the slope of the line on log–log axes. At $10^{10}$ parameters the law predicts $0.36\times0.45=0.162$: each tenfold step buys the same factor, and so less in absolute terms than the one before.
@@ -52,18 +52,22 @@ $$
 The exponents add up to 1, because $ND=C/6$. A model is **compute-optimal** when it sits at this point for its budget; there the model term $A/N^\alpha$ is $\beta/\alpha$ times the data term $B/D^\beta$.
 
 ::: example The optimum for 10^21 FLOPs
-At 20 tokens per parameter, $C=6N\times20N=120N^2$, so $N=\sqrt{10^{21}/120}\approx2.89\times10^9$ and $D=20N\approx5.77\times10^{10}$: a model of 2.9 billion parameters on 58 billion tokens. The fitted law below puts the optimum at 2.78 billion parameters and 21.6 tokens per parameter (compute block).
+At 20 tokens per parameter, $C=6N\times20N=120N^2$, so $N=\sqrt{10^{21}/120}\approx2.89\times10^9$ and $D=20N\approx5.77\times10^{10}$: a model of 2.9 billion parameters on 58 billion tokens. The refitted law below puts the optimum at 2.78 billion parameters and 21.6 tokens per parameter (the compute block's "optimum N" column).
 ```check
 N21 = sqrt(Rational(10**21, 120))
 same(6*N21*(20*N21), 10**21)
 rounds(N21/10**9, "2.89")
 rounds(20*N21/10**9, "57.7")
+G21_ = (Float("0.3478")*Float("482.01")/(Float("0.3658")*Float("2085.43")))**(1/(Float("0.3478") + Float("0.3658")))
+N21opt = G21_*(Float(10)**21/6)**(Float("0.3658")/(Float("0.3478") + Float("0.3658")))
+rounds(N21opt/10**9, "2.78")
+rounds(Float(10)**21/(6*N21opt**2), "21.6")
 ```
 :::
 
-Why did the two studies disagree? Hoffmann and others pointed to the learning-rate schedule. Kaplan and others decayed every run's learning rate over the same 130 billion tokens and read losses from part-way through. The loss of a short run, read from the middle of a schedule meant for a longer one, overstates what that run could reach, and so makes data look less valuable than it is. Kaplan's models were also smaller, many under 100 million parameters. Later work found more. Pearce and Song (2024) traced much of the gap to Kaplan's counting only non-embedding parameters at small scale, where the embedding is a large share of a model; the compute block shows the effect. Porian and others (2024) corrected the compute of the last layer, the length of warm-up and the tuning of the optimiser at each size, recovered Chinchilla's law, and found the schedule mattered less than Hoffmann had thought.
+Why did the two studies disagree? Hoffmann and others pointed to the learning-rate schedule. Kaplan and others decayed every run's learning rate over the same 130 billion tokens and read losses from part-way through. The loss of a short run, read from the middle of a schedule meant for a longer one, is higher than the run would reach with a schedule of its own length. Hoffmann and others argued that this underrated training on fewer tokens than the schedule's length, and so helped lead Kaplan to models that grow faster than their data. Kaplan's models were also smaller, many under 100 million parameters. Later work found more. Pearce and Song (2024) traced much of the gap to Kaplan's counting only non-embedding parameters at small scale, where the embedding is a large share of a model; the compute block shows the effect. Porian and others (2024) corrected the compute of the last layer, the length of warm-up and the tuning of the optimiser at each size, recovered Chinchilla's law, and found the schedule mattered less than Hoffmann had thought.
 
-The third method had trouble of its own. Besiroglu and others (2024) reconstructed the data from the paper's figures and refitted the law. Hoffmann and others' constants, printed rounded as $E=1.69$, $A=406.4$, $B=410.7$, $\alpha=0.34$ and $\beta=0.28$, fit the data poorly: their optimiser had stopped before it converged. Their optimum also drifts towards more tokens per parameter as budgets grow, about 59 at Gopher's budget (Exercise 10.3), against Chinchilla's 20. The refit is
+The third method had trouble of its own. Besiroglu and others (2024) reconstructed the data from the paper's figures and refitted the law. Hoffmann and others' constants, printed rounded as $E=1.69$, $A=406.4$, $B=410.7$, $\alpha=0.34$ and $\beta=0.28$, fit the data poorly. Most of the misfit comes from the rounding, but even the unrounded values fit worse than the best fit, because their optimiser had stopped before it converged. Their optimum also drifts towards more tokens per parameter as budgets grow, about 59 at Gopher's budget (Exercise 10.3), against Chinchilla's 20. The refit is
 $$
 L(N,D)=1.8172+\frac{482.01}{N^{0.3478}}+\frac{2085.43}{D^{0.3658}}
 $$
@@ -88,10 +92,10 @@ rounds(be_/al_, "1.05")
 
 ## Beyond compute-optimal {#beyond}
 
-A compute-optimal model is the cheapest way to reach a loss in training. But a model is trained once and used many times, and every token it generates costs about $2N$ FLOPs (Module 4). A model that will serve many requests is cheaper over its life if it is smaller and trained on more tokens than the optimum: **over-training**. Sardana and others (2024) folded expected inference into the law, and found that models kept improving at up to 10,000 tokens per parameter. Meta trained the 8-billion-parameter Llama 3 on over 15 trillion tokens. The Llama 3 paper says its smaller models were trained "much longer than is compute-optimal", and perform better than compute-optimal models at the same inference budget. The same paper shows method 2 at work: isoFLOP parabolas from $6\times10^{18}$ to $10^{22}$ FLOPs, extrapolated to its budget of $3.8\times10^{25}$, called for 402 billion parameters on 16.55 trillion tokens. Meta trained 405 billion on 15.6 trillion.
+A compute-optimal model is the cheapest way to reach a loss in training. But a model is trained once and used many times, and every token it generates costs about $2N$ FLOPs (Module 4). A model that will serve many requests is cheaper over its life if it is smaller and trained on more tokens than the optimum: **over-training**. Sardana and others (2024) folded expected inference into the law, and found that models kept improving far beyond the optimum: a 150-million-parameter model up to 10,000 tokens per parameter, and larger ones as far as they tested, 1,000. Meta trained the 8-billion-parameter Llama 3 on over 15 trillion tokens. The Llama 3 paper says its smaller models were trained "much longer than is compute-optimal", and perform better than compute-optimal models at the same inference budget. The same paper shows method 2 at work: isoFLOP parabolas from $6\times10^{18}$ to $10^{22}$ FLOPs, extrapolated to its budget of $3.8\times10^{25}$, called for 402 billion parameters on 16.55 trillion tokens. Meta trained 405 billion on 15.6 trillion.
 
 ::: example Over-training
-Llama 3 8B saw $15\times10^{12}/8\times10^9=1{,}875$ tokens per parameter, at $6ND=7.2\times10^{23}$ FLOPs, a little more than Chinchilla's budget. There the refit's optimum is about 81 billion parameters on 1.48 trillion tokens. The refit describes Chinchilla's data and not Llama 3's, so only its comparisons mean anything. It predicts 2.022 nats per token for the 8B model and 1.968 for the optimum, 0.054 worse. But the 8B model costs about a tenth as much per generated token. Trained compute-optimally, it would have stopped at about 164 billion tokens, with a predicted loss of 2.155.
+Llama 3 8B saw $15\times10^{12}/8\times10^9=1{,}875$ tokens per parameter, at $6ND=7.2\times10^{23}$ FLOPs, a little more than Chinchilla's budget. There the refit's optimum is about 81 billion parameters on 1.48 trillion tokens. The refit describes Chinchilla's data and not Llama 3's, so only its comparisons mean anything, and even they lean optimistic here: Chinchilla's runs went up to about 100 tokens per parameter, and a law fitted to such runs overstates what extra tokens buy at extreme ratios (Sardana and others, 2024). It predicts 2.022 nats per token for the 8B model and 1.968 for the optimum, 0.054 worse. But the 8B model costs about a tenth as much per generated token. Trained compute-optimally, it would have stopped at about 164 billion tokens, with a predicted loss of 2.155.
 ```check
 same(Rational(15*10**12, 8*10**9), 1875)
 same(6*8*10**9*15*10**12, Rational(72, 100)*10**24)
@@ -110,7 +114,7 @@ rounds(E_ + A_/Float(8e9)**al_ + B_/D8**be_, "2.155")
 ```
 :::
 
-A scaling law predicts the loss, not what a model can do. Wei and others (2022) called an ability **emergent** if it is absent in smaller models and present in larger ones, so that it cannot be predicted by extrapolating from small models. On several benchmarks, accuracy sat near chance across many model sizes, then rose sharply. Schaeffer and others (2023) argued that much of this lies in the measurement. An all-or-nothing metric such as exact match turns a smooth gain in per-token accuracy into a sudden jump, while a continuous one, such as the probability given to the right answer, improves smoothly and predictably. Abilities may still change sharply under any metric, but a smooth measure comes first. The Llama 3 team predicted benchmark scores in two steps: from compute to the log-likelihood of the right answers, which scales smoothly, then from that to accuracy.
+A scaling law predicts the loss, not what a model can do. Wei and others (2022) called an ability **emergent** if it is absent in smaller models and present in larger ones, so that it cannot be predicted by extrapolating from small models. On several benchmarks, accuracy sat near chance across many model sizes, then rose sharply. Schaeffer and others (2023) argued that much of this lies in the measurement. An all-or-nothing metric such as exact match turns a smooth gain in per-token accuracy into a sudden jump, while a continuous one, such as the probability given to the right answer, improves smoothly and predictably. Some abilities may still change sharply under every metric, but a jump should be checked against a continuous measure before it is called emergent. The Llama 3 team predicted benchmark scores in two steps: from compute to the log-likelihood of the right answers, which scales smoothly, then from that to accuracy.
 
 ::: example A longer answer looks more emergent
 Three models of increasing size get 80%, 90% and 95% of answer tokens right. Exact match on a one-token answer rises smoothly, 0.80, 0.90, 0.95. On a twenty-token answer it is $p^{20}$: 0.0115, 0.122 and 0.358, a thirty-fold rise from near zero. Its logarithm, $20\ln p$, climbs steadily from $-4.46$ to $-1.03$: on a log scale nothing sudden happened.
@@ -125,11 +129,11 @@ rounds(20*log(Rational(95, 100)), "-1.03")
 :::
 
 ::: widget name=scaling
-Choose a compute budget and see its isoFLOP valley: the loss of every model the budget can train, with the compute-optimal one marked. Move your own model away from the optimum to see what over-training costs, and switch between the refit and Hoffmann and others' original fit.
+Choose a compute budget and see its isoFLOP valley: the loss of every model the budget can train, with the compute-optimal one marked. Move your own model away from the optimum to see what over-training costs, and switch between the refit and Hoffmann and others' original fit, with its constants unrounded.
 :::
 
 ::: compute Fitting a law the way Chinchilla did
-Fitting a law to the Module 5 model's own runs did not work. At toy scale the final losses were noisy, and the model learned the grammar in stages rather than along a smooth curve, so the fitted floor fell below the language's entropy. This example simulates the runs instead. Take the refit as the truth. At four budgets from $10^{18}$ to $10^{21}$ FLOPs, train nine model sizes each, a factor of 2 apart, and add noise of 0.005 nats to each final loss. Find the optimum both ways Hoffmann and others did, with a parabola per budget (method 2) and with a fitted law (method 3), and use each to plan a run at Gopher's budget. For fixed exponents the law is linear in $E$, $A$ and $B$, so method 3 can search a grid of exponents with least squares for the rest. Last, count the optimal models without their embedding, as Kaplan and others did.
+Fitting a law to the Module 5 model's own runs did not work. At toy scale the final losses were noisy, and the model learned the grammar in stages rather than along a smooth curve, so the fitted floor fell below the language's entropy. This example simulates the runs instead. Take the refit as the truth. At four budgets from $10^{18}$ to $10^{21}$ FLOPs, train nine model sizes each, a factor of 2 apart, and add noise of 0.005 nats to each final loss. Find the optimum both ways Hoffmann and others did, with a parabola per budget (method 2) and with a fitted law (method 3), and use each to plan a run at Gopher's budget. For fixed exponents the law is linear in $E$, $A$ and $B$, so method 3 can search a grid of exponents with least squares for the rest. Last, count the optimal models and their compute without the embedding, as Kaplan and others did.
 ```python
 import math
 
@@ -195,17 +199,26 @@ print(f"at {GOPHER:.3g} FLOPs: {N_par / 1e9:.0f}B parameters by the parabolas, {
 
 
 def non_embedding(N):
-    """Kaplan and others counted only the blocks' 12 L d^2 parameters (Module 4). With GPT-2's shape,
+    """Kaplan and others counted only the blocks' 12 L d^2 parameters (Module 4). With GPT-2 small's shape,
     d = 64 L, and its vocabulary of 50,257 tokens, a model of N parameters in all has width d with
     12 L d^2 + 50,257 d = N."""
     d = max(r.real for r in np.roots([12 / 64, 0, 50257, -N]) if abs(r.imag) < 1e-6)
     return 12 / 64 * d ** 3
 
 
-best_sizes = [optimum(C)[0] for C in budgets]
-blocks = [non_embedding(N) for N in best_sizes]
-print("embedding's share of the optimal model: " + ", ".join(f"{1 - k / N:.0%}" for k, N in zip(blocks, best_sizes)))
-print(f"counted without the embedding, the optimal size grows as C^{np.polyfit(np.log(budgets), np.log(blocks), 1)[0]:.3f}")
+def kaplan_count(budgets):
+    """The embedding's share of each optimal model, and the exponent of the optimal size against compute
+    when both leave the embedding out, as Kaplan and others counted: C = 6 x (non-embedding N) x D."""
+    sizes = np.array([optimum(C)[0] for C in budgets])
+    blocks = np.array([non_embedding(N) for N in sizes])
+    return 1 - blocks / sizes, np.polyfit(np.log(budgets * blocks / sizes), np.log(blocks), 1)[0]
+
+
+share, slope_ne = kaplan_count(budgets)
+print("embedding's share of the optimal model: " + ", ".join(f"{x:.0%}" for x in share))
+share_small, slope_small = kaplan_count(budgets / 1000)
+print(f"without the embedding in N and C, the optimal size grows as C^{slope_ne:.3f};"
+      f" at 1e15 to 1e18 FLOPs, where the embedding is {share_small[-1]:.0%} to {share_small[0]:.0%}, as C^{slope_small:.3f}")
 ```
 ```output
 36 runs, 5.7e+06 to 4.6e+10 parameters
@@ -218,11 +231,11 @@ fitted law: E 1.819, A 499, alpha 0.350, B 2055, beta 0.365
 N_opt grows as C^a with a = 0.512 by the parabolas, 0.510 by the fitted law and 0.513 in the law itself
 at 5.76e+23 FLOPs: 70B parameters by the parabolas, 70B by the fitted law; the law's optimum is 72B on 1.33T tokens
 embedding's share of the optimal model: 40%, 20%, 9%, 4%
-counted without the embedding, the optimal size grows as C^0.578
+without the embedding in N and C, the optimal size grows as C^0.543; at 1e15 to 1e18 FLOPs, where the embedding is 40% to 99%, as C^0.703
 ```
 :::
 
-Both methods recover the law's exponent, $a\approx0.51$, from runs of at most $10^{21}$ FLOPs, and plan a run 576 times larger: 70 billion parameters, within 3% of the law's own optimum of 72 billion on 1.33 trillion tokens. That is Chinchilla's size. The parabolas land 1–3% below the optimum at each budget, because the valley is not quite symmetric in $\log N$. Method 3 did well partly because the simulated runs follow the law's form exactly. Real runs do not, and Hoffmann and others weighted their fit with a robust loss on log losses (a Huber loss). The last two lines show Pearce and Song's point. The embedding is 40% of the optimal model at $10^{18}$ FLOPs and 4% at $10^{21}$, so leaving it out shrinks small models more than large ones and steepens the trend, from 0.51 to 0.58 here. At the smaller scales Kaplan and others studied, the embedding's share is larger still, and so is the effect.
+Both methods recover the law's exponent, $a\approx0.51$, from runs of at most $10^{21}$ FLOPs, and plan a run 576 times larger: 70 billion parameters, about 3% below the law's own optimum of 72 billion on 1.33 trillion tokens. That is Chinchilla's size. The parabolas land 1–3% below the optimum at each budget, because the valley is not a parabola: it rises more steeply towards large models, which run short of data, than towards small ones, and the nine sizes are centred on 20 tokens per parameter rather than on the optimum. Method 3 did well partly because the simulated runs follow the law's form exactly. Real runs do not, and Hoffmann and others weighted their fit with a robust loss on log losses (a Huber loss). The last two lines show Pearce and Song's point. The embedding is 40% of the optimal model at $10^{18}$ FLOPs and 4% at $10^{21}$, so leaving it out of both the size and the compute shrinks small models more than large ones and steepens the trend, from 0.51 to 0.54 here. At budgets a thousand times smaller, where the optimal models have under 100 million parameters, like many of Kaplan and others' runs, the embedding is 40% to 99% of the model, and the same count gives 0.70, close to Kaplan's 0.73.
 
 ## Elsewhere on this site {#elsewhere}
 

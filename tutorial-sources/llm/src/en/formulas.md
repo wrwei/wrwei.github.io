@@ -60,7 +60,7 @@ lead: Keep the conditions beside each equation.
 | Cosine schedule | $\eta(t)=\eta_{\min}+\tfrac12(\eta_{\max}-\eta_{\min})\Bigl(1+\cos\dfrac{\pi(t-W)}{S-W}\Bigr)$ | After $W$ warmup steps, over a run of $S$ steps. |
 | Noise floor of SGD | Excess loss $\tfrac12hV$, with $V=\dfrac{\eta\sigma^2}{h(2-\eta h)}$ | A quadratic of curvature $h$, gradient noise of variance $\sigma^2$. |
 | Gradient noise scale | $B_{\text{noise}}=\operatorname{tr}(\Sigma)/\lvert G\rvert^2$ | $\Sigma$ the covariance of one example's gradient, $G$ the true gradient. |
-| Steps and data against batch | $S=S_{\min}(1+B_{\text{noise}}/B)$, $E=E_{\min}(1+B/B_{\text{noise}})$ | $E_{\min}=S_{\min}B_{\text{noise}}$; at $B=B_{\text{noise}}$ each is twice its minimum. |
+| Steps and tokens against batch | $S=S_{\min}(1+B_{\text{noise}}/B)$, $D=D_{\min}(1+B/B_{\text{noise}})$ | $D_{\min}=S_{\min}B_{\text{noise}}$, batch $B$ in tokens; at $B=B_{\text{noise}}$ each is twice its minimum. |
 | μP for Adam | Hidden matrices' learning rate and the output layer $\times\,n_0/n$ | Width $n$, base width $n_0$; input layer and biases unchanged. |
 | Gradient clipping | $g\leftarrow g\min(1,c/\lVert g\rVert)$ | Global norm over all parameters. |
 | z-loss | $\lambda(\log Z)^2$, $Z=\sum_je^{z_j}$ | PaLM used $\lambda=10^{-4}$; the cross-entropy is unchanged by shifting every logit. |
