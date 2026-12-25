@@ -1,0 +1,439 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Reinforcement Learning</title>
+  <meta name="description" content="Look up the terms used in the lessons.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="rl" data-lessons="12" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Reinforcement Learning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Exploring and exploiting with bandits<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Markov decision processes and value functions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Policy iteration and value iteration<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Monte Carlo methods<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Temporal-difference learning<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Q-learning and SARSA<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Value-function approximation<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Deep Q-networks<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Policy gradients and actor–critic<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Trust regions and PPO in practice<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Planning with models, from Dyna to tree search<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>From control to language models and agents<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#bandits"><span class="num">1</span><span class="side-t">Bandits</span></a><a href="#mdp"><span class="num">2</span><span class="side-t">Markov decision processes and dynamic programming</span></a><a href="#experience"><span class="num">3</span><span class="side-t">Learning from experience</span></a><a href="#approx"><span class="num">4</span><span class="side-t">Approximation and deep RL</span></a><a href="#modern"><span class="num">5</span><span class="side-t">Towards modern RL</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="rl-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Reinforcement Learning · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Look up the terms used in the lessons.</p></div>
+  <div class="content"><span class="section-anchor" id="bandits"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Bandits</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multi-armed bandit</td>
+<td>Repeated choice among actions, or arms, whose rewards depend only on the action chosen.</td>
+</tr>
+<tr>
+<td>Action value</td>
+<td>The expected reward of an action, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">q(a)\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> in an MDP, the expected return <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">q_\pi(s,a)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Exploration</td>
+<td>Choosing an action to learn more about it.</td>
+</tr>
+<tr>
+<td>Exploitation</td>
+<td>Choosing the action that currently looks best.</td>
+</tr>
+<tr>
+<td>Regret</td>
+<td>The reward lost against always choosing the best action.</td>
+</tr>
+<tr>
+<td>ε-greedy</td>
+<td>Choosing a random action with probability ε, and the greedy one otherwise.</td>
+</tr>
+<tr>
+<td>UCB</td>
+<td>Choosing the action with the largest estimate plus a bonus that shrinks as the action is tried.</td>
+</tr>
+<tr>
+<td>Thompson sampling</td>
+<td>Drawing one value from each action’s posterior and choosing the largest draw.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="mdp"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Markov decision processes and dynamic programming</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Markov decision process (MDP)</td>
+<td>States, actions, rewards and dynamics <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo separator="true">,</mo><mi>r</mi><mo>∣</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p(s&#x27;,r\mid s,a)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> where the next step depends only on the current state and action.</td>
+</tr>
+<tr>
+<td>Markov property</td>
+<td>The current state and action carry all the information about what happens next.</td>
+</tr>
+<tr>
+<td>Finite MDP</td>
+<td>An MDP with finitely many states, actions and rewards.</td>
+</tr>
+<tr>
+<td>Terminal state</td>
+<td>A state that ends an episode; it has value 0.</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>The probabilities <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\pi(a\mid s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> of choosing each action in each state.</td>
+</tr>
+<tr>
+<td>Deterministic policy</td>
+<td>A policy that picks a single action <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\pi(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> in each state.</td>
+</tr>
+<tr>
+<td>Episode</td>
+<td>One run of a task from a start to a terminal state.</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>The discounted sum of future rewards, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">G_t\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Discount</td>
+<td>The factor <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi></mrow><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span></span></span></span> that weighs a reward <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> steps ahead by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>γ</mi><mi>k</mi></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma^k\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>State value</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">v_\pi(s)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the expected return from state <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> when following <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\pi\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Bellman equation</td>
+<td>The value of a state written as the expected immediate reward plus the discounted value of the next state.</td>
+</tr>
+<tr>
+<td>Greedy policy</td>
+<td>A policy that chooses, in each state, an action with the largest action value.</td>
+</tr>
+<tr>
+<td>Policy evaluation</td>
+<td>Computing <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>π</mi></msub></mrow><annotation encoding="application/x-tex">v_\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> for a fixed policy, by solving the Bellman equation or iterating it.</td>
+</tr>
+<tr>
+<td>Sweep</td>
+<td>One update of every state’s value, each computed from the values before the sweep.</td>
+</tr>
+<tr>
+<td>Policy iteration</td>
+<td>Alternating policy evaluation and greedy improvement until the policy stops changing.</td>
+</tr>
+<tr>
+<td>Value iteration</td>
+<td>Repeated sweeps of the Bellman optimality update over all states.</td>
+</tr>
+<tr>
+<td>Contraction</td>
+<td>A map that shrinks every distance by at least a fixed factor below 1.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="experience"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Learning from experience</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monte Carlo method</td>
+<td>Estimating values by averaging the returns of complete sampled episodes.</td>
+</tr>
+<tr>
+<td>First-visit and every-visit</td>
+<td>Averaging the return after only the first visit to a state in each episode, or after every visit.</td>
+</tr>
+<tr>
+<td>Behaviour policy</td>
+<td>The policy that generates the data.</td>
+</tr>
+<tr>
+<td>Target policy</td>
+<td>The policy being evaluated or improved.</td>
+</tr>
+<tr>
+<td>On-policy and off-policy</td>
+<td>Learning about the policy that generates the data, or about a different one.</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>The behaviour policy gives positive probability to every action the target policy might take.</td>
+</tr>
+<tr>
+<td>Importance sampling</td>
+<td>Reweighting returns by the ratio of the episode’s probabilities under the target and behaviour policies.</td>
+</tr>
+<tr>
+<td>Temporal-difference learning</td>
+<td>Updating an estimate towards a target built from the next reward and the next estimate.</td>
+</tr>
+<tr>
+<td>TD error</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\delta_t\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0379em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the difference between the one-step target and the current estimate.</td>
+</tr>
+<tr>
+<td>Bootstrapping</td>
+<td>Updating an estimate from other estimates.</td>
+</tr>
+<tr>
+<td>n-step return</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> actual rewards followed by the discounted estimate of the state reached.</td>
+</tr>
+<tr>
+<td>λ-return</td>
+<td>A geometrically weighted average of all the n-step returns.</td>
+</tr>
+<tr>
+<td>Eligibility trace</td>
+<td>A decaying record of recently visited states, which lets TD(λ) update step by step.</td>
+</tr>
+<tr>
+<td>SARSA</td>
+<td>On-policy temporal-difference control that bootstraps from the action taken next.</td>
+</tr>
+<tr>
+<td>Q-learning</td>
+<td>Off-policy temporal-difference control that bootstraps from the best next action.</td>
+</tr>
+<tr>
+<td>Expected SARSA</td>
+<td>Temporal-difference control that bootstraps from the average of the next action values under the policy.</td>
+</tr>
+<tr>
+<td>Maximisation bias</td>
+<td>The upward bias of a maximum taken over noisy estimates.</td>
+</tr>
+<tr>
+<td>Double Q-learning</td>
+<td>Q-learning with two tables, one choosing the next action and the other valuing it.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="approx"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Approximation and deep RL</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Function approximation</td>
+<td>Representing values or policies by a parameterised function instead of a table.</td>
+</tr>
+<tr>
+<td>Feature vector</td>
+<td>The numbers <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> that describe a state to a linear approximator.</td>
+</tr>
+<tr>
+<td>State aggregation</td>
+<td>Features that split the states into groups sharing one value each.</td>
+</tr>
+<tr>
+<td>Semi-gradient</td>
+<td>An update that differentiates the estimate but treats the bootstrapped target as fixed.</td>
+</tr>
+<tr>
+<td>TD fixed point</td>
+<td>The weights at which semi-gradient TD stops changing on average.</td>
+</tr>
+<tr>
+<td>Deadly triad</td>
+<td>Function approximation, bootstrapping and off-policy updates, which together can diverge.</td>
+</tr>
+<tr>
+<td>Deep Q-network (DQN)</td>
+<td>Q-learning with a neural network, trained with experience replay and a target network.</td>
+</tr>
+<tr>
+<td>Experience replay</td>
+<td>Storing transitions and training on random minibatches drawn from them.</td>
+</tr>
+<tr>
+<td>Online network</td>
+<td>The Q-network being trained, as opposed to the target network.</td>
+</tr>
+<tr>
+<td>Target network</td>
+<td>A copy of the Q-network, refreshed only occasionally, used to compute the targets.</td>
+</tr>
+<tr>
+<td>Huber loss</td>
+<td>A loss that is quadratic for small errors and linear for large ones.</td>
+</tr>
+<tr>
+<td>Double DQN</td>
+<td>DQN whose target lets the online network choose the next action and the target network value it.</td>
+</tr>
+<tr>
+<td>Policy-gradient method</td>
+<td>A method that adjusts a parameterised policy along the gradient of its expected return.</td>
+</tr>
+<tr>
+<td>Reward-to-go</td>
+<td>The return from step <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> on, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">G_t\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>A function of the state subtracted from the return to reduce the variance of the gradient without changing its expectation.</td>
+</tr>
+<tr>
+<td>Advantage</td>
+<td>How much better an action is than the policy’s average in that state, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>v</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">q_\pi(s,a)-v_\pi(s)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>REINFORCE</td>
+<td>The Monte Carlo policy-gradient method, which uses whole-episode returns.</td>
+</tr>
+<tr>
+<td>Actor–critic</td>
+<td>A policy (the actor) trained with advantages from a learned value function (the critic).</td>
+</tr>
+<tr>
+<td>Generalised advantage estimation (GAE)</td>
+<td>A geometrically weighted sum of TD errors used as an advantage estimate.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="modern"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Towards modern RL</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Importance ratio</td>
+<td>An action’s probability under the new policy divided by its probability under the policy that collected the data.</td>
+</tr>
+<tr>
+<td>Surrogate objective</td>
+<td>The ratio-weighted advantage, whose gradient at the old policy is the policy gradient.</td>
+</tr>
+<tr>
+<td>Trust region</td>
+<td>A limit on how far an update may move the policy, measured by the KL divergence from the old policy.</td>
+</tr>
+<tr>
+<td>TRPO</td>
+<td>Trust-region policy optimisation: maximise the surrogate subject to a limit on the average KL divergence.</td>
+</tr>
+<tr>
+<td>Fisher information matrix</td>
+<td>The expected outer product of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\nabla\ln\pi_\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> with itself; the curvature of the KL divergence near the old policy.</td>
+</tr>
+<tr>
+<td>Natural gradient</td>
+<td>The steepest-ascent direction when steps are measured by the KL divergence, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>g</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">F^{-1}g\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>PPO</td>
+<td>Proximal policy optimisation: several epochs of minibatch steps on a clipped surrogate.</td>
+</tr>
+<tr>
+<td>Clip range</td>
+<td>The <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> of PPO, beyond which moving a ratio earns nothing more.</td>
+</tr>
+<tr>
+<td>Clip fraction</td>
+<td>The share of samples whose ratio lies outside <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1-\epsilon,1+\epsilon]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϵ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">]</span></span></span></span> during the epochs of an update.</td>
+</tr>
+<tr>
+<td>Approximate KL</td>
+<td>The batch mean of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>ln</mi><mo>⁡</mo><mi>ρ</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\rho-1-\ln\rho\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ρ</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> an estimate of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mi mathvariant="normal">∣</mi><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">D_{\rm KL}(\pi_{\rm old}|\pi_\theta)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">KL</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Explained variance</td>
+<td>The share of the variance of the returns that the critic’s values account for.</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>A prediction of the next state and reward from a state and an action.</td>
+</tr>
+<tr>
+<td>Planning</td>
+<td>Improving values or a policy with simulated experience from a model.</td>
+</tr>
+<tr>
+<td>Dyna-Q</td>
+<td>Q-learning that adds planning updates on transitions recalled from a learned model.</td>
+</tr>
+<tr>
+<td>Monte Carlo tree search (MCTS)</td>
+<td>Search that grows a tree of positions by repeated simulations of selection, expansion, rollout and backup.</td>
+</tr>
+<tr>
+<td>UCT</td>
+<td>The UCB rule applied to choosing a child in a search tree.</td>
+</tr>
+<tr>
+<td>Rollout</td>
+<td>Playing on from a position to the end of the game, often at random, to estimate its value.</td>
+</tr>
+<tr>
+<td>PUCT</td>
+<td>AlphaZero’s selection rule, which weights exploration by the network’s prior over moves.</td>
+</tr>
+<tr>
+<td>Self-play</td>
+<td>Training a game-playing agent on games against itself.</td>
+</tr>
+<tr>
+<td>Behaviour cloning</td>
+<td>Supervised learning of an expert’s actions from demonstrations.</td>
+</tr>
+<tr>
+<td>Compounding errors</td>
+<td>The growth of a cloned policy’s mistakes once a mistake has taken it to states the expert never showed.</td>
+</tr>
+<tr>
+<td>DAgger</td>
+<td>Dataset aggregation: label the states the learner visits with the expert’s actions, add them to the data and retrain.</td>
+</tr>
+<tr>
+<td>Offline reinforcement learning</td>
+<td>Learning a policy from a fixed dataset, without new experience.</td>
+</tr>
+<tr>
+<td>Credit assignment</td>
+<td>Deciding which earlier actions deserve the credit for a delayed reward.</td>
+</tr>
+<tr>
+<td>Reward shaping</td>
+<td>Adding intermediate rewards to make learning easier.</td>
+</tr>
+<tr>
+<td>Potential-based shaping</td>
+<td>Added rewards <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma\Phi(s&#x27;)-\Phi(s)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which leave the best policy unchanged when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi></mrow><annotation encoding="application/x-tex">\Phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Φ</span></span></span></span> is 0 at terminal states.</td>
+</tr>
+<tr>
+<td>Reward hacking</td>
+<td>Maximising a learned or checked reward by exploiting its errors.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Reinforcement Learning</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

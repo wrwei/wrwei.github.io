@@ -204,6 +204,9 @@ loss = loss_sum / target_count
 <p>学习率、周期、batch 和上下文长度取决于起点与数据。完整权重更新的 <span class="math-i">10^{-5}</span>，或适配器的 <span class="math-i">10^{-4}</span>，只是初始实验选择，并非通用设置。实验 1 对小检查点与短合成任务采用更高的完整权重学习率。9,600 段对话、batch 为 64、训练三个周期，共有 450 次更新；<span class="math-i">3\%</span> 预热约占 14 次。15 步玩具训练中的预热取整属于另一种尺度。</p>
 <p>即使对照实验在所有对话 token 上训练，留出损失也应求和后除以留出助手目标数量。同时跟踪停止、精确答案、解析率和任务检查器。QUICK 将留出助手损失从约 7.26 降至 0.19 纳特/token，停止率达到 <span class="math-i">100\%</span>，但精确答案仅为 <span class="math-i">66\%</span>。抽取类的十个留出项全部通过；阈值检查类只通过五个。良好的总体损失仍可能隐藏集中于某种计算的失败。</p>
 <h3>目标不能保证什么</h3>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_12_ZH.html#imitation">强化学习，模块 12</a> 解释为什么模仿示范会让误差在长任务中累积，以及 DAgger 如何解决这个问题。</p>
+</div>
 <p>SFT 使用<strong>教师强制（teacher forcing）</strong>：每个目标 token 都以正确的前序回答 token 为条件。生成时，错误会进入下一前缀。<a href="module_04_ZH.html#s10">模块 04</a> 解释了这种差别。后续阶段在模型自身样本上训练，会暴露另一种分布，却不会消除所有累积错误。</p>
 <p>示范中的事实也可能被记住，却无法在不同表述中可靠使用。狭窄微调可能鼓励无依据的具体说法，并削弱通用行为。应分别评估知识、弃权和通用任务。问题是缺失信息时，优先考虑检索或继续预训练；问题是如何使用已有信息时，优先考虑示范。这是需要验证的设计区分，不是说梯度只能改变风格。</p>
 <div class="check"><div class="check-label">检验理解</div>
@@ -1352,6 +1355,9 @@ L 515.39976 214.20603
 </div>
 <p>人工一致率是有用的噪声诊断，<strong>不是通用准确率上限</strong>。两个有噪标注者相互分歧的频率，可能高于任一人与潜在共识分歧的频率；反过来，一致率高也可能是共享偏差所致。应说明哪些标注者、提示与聚合规则产生了该数字。奖励模型超过两两人工一致率，既非自动不可能，也非超人质量的证据。</p>
 <h3>优化代理会暴露其错误</h3>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_06_ZH.html#bias">强化学习，模块 6</a> 展示这一效应背后的最大化偏差：几个含噪估计中的最大值平均而言偏大。</p>
+</div>
 <p>实验 3 的真实奖励为凹二次函数，在 <span class="math-i">(2,1)</span> 处最大值为 2.5。线性奖励模型则无限向上外推。从越来越多样本中选它最喜欢的一个，最终会挑中真实奖励很低的极端特征。留出比较准确率 81.8% 无法阻止这一点：选择过程专门寻找近似最差的区域。</p>
 <figure class="fig" id="fig-09-8"><div class="fig-svg"><svg font-family="DM Sans, PingFang SC, Microsoft YaHei, Noto Sans SC, system-ui, sans-serif" xmlns:xlink="http://www.w3.org/1999/xlink" width="518.4pt" height="259.2pt" viewBox="0 0 518.4 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -1824,6 +1830,9 @@ L 69.065338 70.649595
 <span class="section-anchor" id="s6"></span>
 <div class="section-header" data-sec="s6"><span class="section-num">6</span><h2>使用 PPO 的 RLHF</h2></div>
 <div class="sec-meta">≈ 20 分钟阅读</div>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_12_ZH.html#map">强化学习，模块 12</a> 把 RLHF、GRPO 和 DPO 对应到该系列中的回报、策略梯度、GAE 和 PPO。</p>
+</div>
 <p>经典的<strong>人类反馈强化学习（reinforcement learning from human feedback，RLHF）</strong>流程，用示范做 SFT，用比较训练奖励模型，再用采样回答优化策略。核心目标为</p>
 <div class="math-d">J(\theta)=\E_{x\sim D,\,y\sim\pi_\theta(\cdot\mid x)}
 \left[r_\phi(x,y)-\beta\log
@@ -1905,6 +1914,9 @@ L 69.065338 70.649595
 <p>奖励模型给一条 50-token 回答评分 2.0，参考相对对数概率之和为 5.0 纳特。<span class="math-i">\beta=0.05</span> 时，塑形奖励为 <span class="math-i">2.0-0.05\times5.0=1.75</span>。若把该和除以 50，就定义了不同正则项。长回答可能承受更大总惩罚，因此评估也应报告长度和停止行为。</p>
 </div>
 <h3>四个模型与生成循环</h3>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_10_ZH.html#ppo">强化学习，模块 10</a> 在玩具规模上运行这个循环：收集一批经验，计算 GAE，进行几轮裁剪更新，并观察裁剪比例和近似 KL。</p>
+</div>
 <p>PPO-RLHF 通常持有训练中的策略与价值模型，以及冻结的参考与奖励模型。采样还需生成缓存。奖励归一化、优势白化、价值裁剪、轨迹长度和 KL 控制都影响实际算法。若缺少这些细节，仅有固定奖励准则和某个 PPO 实现名称，无法复现实验。分别记录奖励与 KL，避免一个数字改善掩盖另一个恶化。</p>
 <figure class="fig" id="fig-09-9"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330" font-family="DM Sans, PingFang SC, Microsoft YaHei, Noto Sans SC, system-ui, sans-serif" fill="#1A2E4A"><defs><marker id="fig-09-9__arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs><rect x="15" y="15" width="210" height="80" rx="8" fill="#F0F9FF" stroke="#2563EB" stroke-width="1.5"/><text x="120.0" y="50.0" text-anchor="middle" font-size="14" fill="#1A2E4A">策略：训练</text><text x="120.0" y="70.0" text-anchor="middle" font-size="14" fill="#1A2E4A">152.8 GB 状态</text><rect x="270" y="15" width="190" height="80" rx="8" fill="#F0F9FF" stroke="#2563EB" stroke-width="1.5"/><text x="365.0" y="60.0" text-anchor="middle" font-size="14" fill="#1A2E4A">生成的回答</text><rect x="505" y="15" width="200" height="80" rx="8" fill="#F0F9FF" stroke="#2563EB" stroke-width="1.5"/><text x="605.0" y="50.0" text-anchor="middle" font-size="14" fill="#1A2E4A">价值：训练</text><text x="605.0" y="70.0" text-anchor="middle" font-size="14" fill="#1A2E4A">142.9 GB 状态</text><rect x="15" y="150" width="210" height="80" rx="8" fill="#FAFBFD" stroke="#94A3B8" stroke-width="1.5"/><text x="120.0" y="185.0" text-anchor="middle" font-size="14" fill="#1A2E4A">参考：冻结</text><text x="120.0" y="205.0" text-anchor="middle" font-size="14" fill="#1A2E4A">19.1 GB 权重</text><rect x="270" y="150" width="190" height="80" rx="8" fill="#F0F9FF" stroke="#2563EB" stroke-width="1.5"/><text x="365.0" y="185.0" text-anchor="middle" font-size="14" fill="#1A2E4A">评分 → 优势</text><text x="365.0" y="205.0" text-anchor="middle" font-size="14" fill="#1A2E4A">裁剪更新</text><rect x="505" y="150" width="200" height="80" rx="8" fill="#FAFBFD" stroke="#94A3B8" stroke-width="1.5"/><text x="605.0" y="185.0" text-anchor="middle" font-size="14" fill="#1A2E4A">奖励：冻结</text><text x="605.0" y="205.0" text-anchor="middle" font-size="14" fill="#1A2E4A">17.9 GB 权重</text><path d="M225 55 L270 55" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#fig-09-9__arrow)"/><path d="M365 95 L365 150" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#fig-09-9__arrow)"/><path d="M505 55 L460 55" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#fig-09-9__arrow)"/><path d="M225 190 L270 190" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#fig-09-9__arrow)"/><path d="M505 190 L460 190" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#fig-09-9__arrow)"/><path d="M365 230 V250 H245 V115 H120 V95" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#fig-09-9__arrow)"/><text x="360" y="280" text-anchor="middle" font-size="14" fill="#1A2E4A">完整微调：332.6 GB；所述共享基座模型 LoRA：43.2 GB</text><text x="360" y="307" text-anchor="middle" font-size="12" fill="#1A2E4A">激活与采样 KV cache 另计</text></svg></div><figcaption><span class="fig-num">图 9.8</span> <p>PPO-RLHF 将采样生成、冻结评分、价值估计和策略/价值更新分开。案例状态内存未计激活与 KV cache。所述 LoRA 设计可以共享冻结基座，但这是实现选择，并非自动获得的内存节省。</p>
 </figcaption></figure>
@@ -2817,6 +2829,9 @@ L 460.508765 132.011807
 <span class="section-anchor" id="s8"></span>
 <div class="section-header" data-sec="s8"><span class="section-num">8</span><h2>最简单的强化学习：采样、验证、保留</h2></div>
 <div class="sec-meta">≈ 12 分钟阅读</div>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_11_ZH.html#alphazero">强化学习，模块 11</a> 展示 AlphaZero 中的同一模式：先用搜索改进策略，再训练网络模仿改进后的选择。</p>
+</div>
 <p><strong>可验证奖励（verifiable reward）</strong>来自检查器：数值答案等于已知解、代码通过测试，或产物满足结构规则。它提供稳定、低成本的结果信号，无需人工比较每条轨迹。“可验证”仅指检查器实际确立的属性。模式检查器验证模式有效性，却不能证明其中工程论证真实。</p>
 <p>推理时，<strong>n 选优（best-of-n）</strong>采样 <span class="math-i">n</span> 个回答，按检查器或奖励模型返回最优者。独立样本成功概率为 <span class="math-i">p</span> 时，至少一次成功的概率为</p>
 <div class="math-d">P(\text{any success})=1-(1-p)^n.</div>
@@ -3390,6 +3405,9 @@ L 459.514604 190.607651
 <span class="section-anchor" id="s9"></span>
 <div class="section-header" data-sec="s9"><span class="section-num">9</span><h2>可验证奖励强化学习：GRPO</h2></div>
 <div class="sec-meta">≈ 24 分钟阅读</div>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_09_ZH.html#theorem">强化学习，模块 9</a> 推导整条轨迹上带基线的策略梯度；GRPO 的组均值是这个基线的蒙特卡洛估计。</p>
+</div>
 <p>检查器可以给数值答案、程序或结构化产物评分，无需对检查过程求导。因此，示范稀缺而结果容易检查时，强化学习仍可行。奖励对<strong>被检查的属性</strong>是精确的，却未必覆盖用户完整目标。安全论证通过引用检查，不代表引用证据支持其主张。检查成本也重要：没有人工标注，并不意味着运行代码或仿真免费。</p>
 <p><a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath</a> 提出的<strong>组相对策略优化（group relative policy optimisation，GRPO）</strong>，用同一提示的样本比较代替 PPO 学习的评论家。在旧策略下生成 <span class="math-i">G</span> 个回答，评分并中心化奖励：</p>
 <div class="math-d">\bar r=\frac1G\sum_i r_i,\qquad
@@ -5281,6 +5299,9 @@ L 515.39976 221.459311
 <span class="section-anchor" id="s11"></span>
 <div class="section-header" data-sec="s11"><span class="section-num">11</span><h2>工具与智能体</h2></div>
 <div class="sec-meta">≈ 8 分钟阅读</div>
+<div class="callout tip"><div class="callout-label">提示 — 强化学习复习</div>
+<p><a href="../rl/module_12_ZH.html#offline">强化学习，模块 12</a> 把多轮智能体看作奖励延迟的 MDP，并讨论如何在各轮之间分配信用。</p>
+</div>
 <p>工具使用模型按指定格式发出助手调用、收到环境结果，再决定如何继续。对话模板可能以特殊标记包裹 JSON 函数名和参数。模型家族间约定不同，应使用部署分词器模板，而非看似合理的通用包装。工具模式、调用 ID 和结果对应关系都是训练输入的一部分。</p>
 <p>助手调用与最终答案承担损失。在仅训练回答的目标下，用户、系统和<strong>工具结果 token 被屏蔽</strong>。结果是观测上下文，不是助手应生成的值。将它作为助手目标训练，会鼓励编造环境输出。屏蔽结果仍可经助手答案影响梯度，与第 3 节屏蔽用户 token 一样。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">小轨迹也有大的上下文成本</div>
