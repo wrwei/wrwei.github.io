@@ -37,3 +37,28 @@ lead: Look up the terms used in the lessons.
 | Viterbi algorithm | The dynamic programme that finds the most probable segmentation. |
 | Tied embeddings | One matrix used both to embed input tokens and to score output tokens. |
 | Fertility | The number of tokens a tokenizer uses per word of a language. |
+
+## The model and its objective {#part2}
+
+| Term | Meaning |
+|---|---|
+| Decoder-only transformer | A stack of blocks with causal attention that predicts the next token at every position. |
+| Embedding | The matrix that turns each token into a vector; also the vector itself. |
+| Block | Attention followed by an MLP, each adding its output to the residual stream. |
+| Residual stream | The running vector at each position that every block reads and adds to. |
+| Causal mask | Scores of $-\infty$ for later positions, so that each position attends only to itself and earlier ones. |
+| Output layer | The matrix that turns each position's final vector into logits over the vocabulary. |
+| Context | The number of tokens a model reads at once. |
+| Targets | The tokens a model must predict: its inputs shifted by one. |
+| AdamW | Adam with weight decay applied directly to the weights, separately from the moving averages. |
+| Temperature | A divisor of the logits before the softmax: low values sharpen the distribution, high values flatten it. |
+| Greedy decoding | Always choosing the token with the largest logit. |
+| Causal language modelling | Predicting each token from the tokens before it. |
+| Masked language modelling | Predicting randomly selected tokens from context on both sides. |
+| Encoder | A transformer whose attention looks both ways, giving a vector for each token. |
+| Encoder–decoder | An encoder that reads the input and a decoder that writes the output while attending to the encoder. |
+| Span corruption | Dropping spans of tokens, each replaced by a sentinel, and training the model to write the spans out. |
+| Sentinel | A special token that marks where a span was dropped. |
+| Prefix LM | A model that attends both ways over a prefix and only backwards after it, with the loss on the part after the prefix. |
+| Denoiser | In UL2, one corruption task in a mixture of them. |
+| Replaced-token detection | Labelling every token as original or replaced by a small generator, as ELECTRA does. |

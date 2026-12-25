@@ -18,3 +18,18 @@ lead: Keep the conditions beside each equation.
 | Cosine similarity | $\dfrac{u\cdot v}{\|u\|\,\|v\|}$ | 1 for vectors pointing the same way. |
 | Embedding parameters | $Vd$, or $2Vd$ with an untied output layer | Vocabulary $V$, width $d$. |
 | Unigram segmentation | $\mathrm{best}(i)=\max_{j<i}\mathrm{best}(j)\,p(x_{j:i})$ | $\mathrm{best}(0)=1$; the Viterbi algorithm over positions in the word. |
+
+## The model and its objective {#part2}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Causal attention | $\mathrm{softmax}\big(QK^\top/\sqrt d+M\big)V$ | $M_{tj}=-\infty$ for $j>t$ and 0 otherwise; one head of width $d$. |
+| Parameters of a block | $\approx12d^2$: $4d^2$ in attention, $8d^2$ in the MLP | Without biases and gains; an MLP four times wider than $d$. |
+| Parameters of a decoder | $\approx12Ld^2+Vd$, plus $Vd$ if the output layer is untied | $L$ blocks of width $d$, vocabulary $V$. |
+| Training compute | $C\approx6ND$ | $N$ parameters, $D$ tokens: $2N$ FLOPs forward and $4N$ backward per token. |
+| Attention's own FLOPs | $\approx2LTd$ per token, forward | Context length $T$; left out of $6ND$. |
+| Gradient of the next-token loss | $\partial\mathcal L/\partial z=\mathrm{softmax}(z)-\mathrm{onehot}(y)$ | Logits $z$ and target $y$ at one position, before averaging. |
+| AdamW | $\theta\leftarrow\theta-\eta\Big(\dfrac{\hat m}{\sqrt{\hat v}+\epsilon}+\lambda\theta\Big)$, with $\hat m=\dfrac{m}{1-\beta_1^t}$, $\hat v=\dfrac{v}{1-\beta_2^t}$ | $m$, $v$ moving averages of $g$ and $g^2$; decay on weight matrices only. |
+| Temperature | $p_i\propto e^{z_i/\tau}$ | $\tau\to0$ gives greedy decoding; $\tau>1$ flattens. |
+| Masked language modelling | 15% selected: 80% [MASK], 10% random, 10% kept | Loss at the selected positions only. |
+| Span corruption | About 15% of tokens dropped in spans of mean length 3, each replaced by a sentinel | Targets: each sentinel with its span, then a final sentinel. |
