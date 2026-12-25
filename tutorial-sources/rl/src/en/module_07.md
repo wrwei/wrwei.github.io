@@ -22,7 +22,7 @@ w\leftarrow w+\alpha\,\delta_t\,\nabla\hat v(s_t,w),\qquad\delta_t=r_{t+1}+\gamm
 $$
 and for linear features $\nabla\hat v(s,w)=x(s)$.
 
-It is called a semi-gradient because the target $r_{t+1}+\gamma\hat v(s_{t+1},w)$ also depends on $w$, and the update ignores that dependence: it treats the target as fixed. So it is not the gradient of any fixed loss. Gradient Monte Carlo is a true gradient method, and with a small enough step size it approaches the best fit the features allow, weighted by how often each state is visited. Semi-gradient TD with linear features, learning from the policy it follows, also converges, but to a different point, the **TD fixed point**. For discounted tasks, the mean squared error there is at most $1/(1-\gamma)$ times the best possible. TD usually learns faster; Monte Carlo usually ends closer.
+It is called a semi-gradient because the target $r_{t+1}+\gamma\hat v(s_{t+1},w)$ also depends on $w$, and the update ignores that dependence: it treats the target as fixed. Nor is its average the gradient of any other loss $L$. If it were, the effect of $w_j$ on the update of $w_i$ would equal the effect of $w_i$ on the update of $w_j$, since both would be $\partial^2L/\partial w_i\partial w_j$. But with one weight per state, for example, the update of a state depends on the weight of the state that follows it, and not the reverse. Gradient Monte Carlo is a true gradient method, and with a small enough step size it approaches the best fit the features allow, weighted by how often each state is visited. Semi-gradient TD with linear features, learning from the policy it follows, also converges, with step sizes that shrink as in [Module 6](module_06_EN.html#updates), but to a different point: the **TD fixed point**, where the expected update $\mathbb E[\delta_t\,x(s_t)]$ is zero (Tsitsiklis and Van Roy 1997). For discounted tasks, the mean squared error there is at most $1/(1-\gamma)$ times the best possible. TD usually learns faster; Monte Carlo usually ends closer.
 
 ::: example One semi-gradient update
 Features $x(s)=(1,2)$ and $x(s')=(0,1)$, weights $w=(0.5,0)$, reward $r=1$, $\gamma=0.9$ and $\alpha=0.1$. Then $\hat v(s)=0.5$ and $\hat v(s')=0$, so $\delta=1+0-0.5=0.5$ and $w$ becomes $(0.5,0)+0.1\times0.5\times(1,2)=(0.55,0.1)$.
@@ -119,13 +119,13 @@ Gradient Monte Carlo ends close to the group averages. Semi-gradient TD's values
 
 ## When TD diverges {#divergence}
 
-Semi-gradient TD is safe on-policy with linear features, but it can fail. Take two states whose features are the numbers 1 and 2, so that with one weight their estimates are $w$ and $2w$. The first state always moves to the second with reward 0, and both true values are 0. Suppose the updates come only from that transition, as can happen off-policy when the data come from a behaviour policy that visits the first state but not the second. The TD error is $0+\gamma\cdot2w-w=(2\gamma-1)w$, and the update is
+Semi-gradient TD is safe on-policy with linear features, but it can fail. Take two states whose features are the numbers 1 and 2, so that with one weight their estimates are $w$ and $2w$. The first state always moves to the second with reward 0, and both true values are 0. Suppose the updates come only from that transition. This can happen off-policy: if, in the second state, the behaviour policy takes only actions that the target policy never would, those steps have importance ratio 0 ([Module 4](module_04_EN.html#off-policy)) and change nothing. The TD error is $0+\gamma\cdot2w-w=(2\gamma-1)w$, and the update is
 $$
 w\leftarrow w+\alpha(2\gamma-1)w=\big(1+\alpha(2\gamma-1)\big)\,w .
 $$
-When $\gamma>1/2$ the factor exceeds 1 and $w$ grows without bound, however small $\alpha$ is. Raising $w$ to reduce the error at the first state raises the target even more, because the second state shares the same weight with twice the feature.
+When $\gamma>1/2$ the factor exceeds 1 and, from any nonzero start, $w$ grows without bound, however small $\alpha$ is. Raising $w$ to reduce the error at the first state raises the target even more, because the second state shares the same weight with twice the feature.
 
-The cause is the combination known as the **deadly triad**: function approximation, bootstrapping and off-policy updates. Any two are safe; all three together can diverge. Tables avoid the first, Monte Carlo avoids the second, and on-policy sampling avoids the third, by updating each state as often as the policy visits it (Exercise 7.3).
+The cause is the combination known as the **deadly triad**: function approximation, bootstrapping and off-policy updates. With linear features, any two are safe; all three together can diverge. Tables avoid the first, Monte Carlo avoids the second, and on-policy sampling avoids the third, by updating each state as often as the policy visits it (Exercise 7.3).
 
 ::: example How fast it grows
 With $\alpha=0.1$ and $\gamma=0.9$, each update multiplies $w$ by $1+0.1\times0.8=1.08$. After 100 updates, $w$ is about 2,200 times its starting value.
@@ -194,7 +194,7 @@ holds(1 + Rational(1, 10)*(2*1 - 5) < 1)
 - [ ] Exploration, discounting and large step sizes
 - [x] Function approximation, bootstrapping and off-policy updates
 - [ ] Tables, Monte Carlo and on-policy updates
-> Any two are safe; all three can make the weights diverge.
+> With linear features, any two are safe; all three together can make the weights diverge.
 
 ? With state aggregation, which method ends closer to the true values in the random walk?
 - [x] Gradient Monte Carlo

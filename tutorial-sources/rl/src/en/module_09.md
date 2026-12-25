@@ -20,13 +20,13 @@ P_\theta(\tau)=p(s_0)\prod_t\pi_\theta(a_t\mid s_t)\,p(s_{t+1},r_{t+1}\mid s_t,a
 $$
 and only the policy factors depend on $\theta$, so $\nabla\ln P_\theta(\tau)=\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)$: the dynamics drop out, and the gradient can be estimated without a model. The same log-derivative trick then gives $\nabla J=\mathbb E\big[G_0\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)\big]$.
 
-Two refinements cut the variance without changing the expectation. An action cannot affect rewards that came before it, so each term needs only the rewards from $t$ on, the **reward-to-go**. And as in Module 12 of Maths for AI, a **baseline** that depends on the state but not on the action can be subtracted. With $\gamma=1$ this gives the **policy gradient theorem** for episodes:
+Two refinements leave the expectation unchanged and usually cut the variance. An action cannot affect rewards that came before it: those rewards are fixed once $s_t$ is reached, and $\mathbb E\big[\nabla\ln\pi_\theta(a_t\mid s_t)\mid s_t\big]=0$, as in [Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#baseline), so their terms average to zero. Each term therefore needs only the rewards from $t$ on, $G_t$, the **reward-to-go**. By the same fact, a **baseline** that depends on the state but not on the action can be subtracted. With $\gamma=1$ this gives the **policy gradient theorem** for episodes:
 $$
 \nabla J(\theta)=\mathbb E_{\pi_\theta}\Big[\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)\,\big(G_t-b(s_t)\big)\Big].
 $$
-The usual baseline is an estimate of $v_\pi(s_t)$. Then $G_t-v_\pi(s_t)$ estimates the **advantage** $A(s_t,a_t)=q_\pi(s_t,a_t)-v_\pi(s_t)$: how much better the action was than the policy's average in that state. **REINFORCE** with a baseline samples an episode, computes the returns backwards, and takes a step along this estimate. With a discount $\gamma<1$ the exact gradient also weights step $t$ by $\gamma^t$; implementations usually drop that factor.
+The usual baseline is an estimate $V(s_t)$ of $v_\pi(s_t)$. Then $G_t-V(s_t)$ estimates the **advantage** $A(s_t,a_t)=q_\pi(s_t,a_t)-v_\pi(s_t)$, how much better the action was than the policy's average in that state, without bias when $V=v_\pi$. **REINFORCE** with a baseline samples an episode, computes the returns backwards, and takes a step along this estimate. With a discount $\gamma<1$ the exact gradient also weights step $t$ by $\gamma^t$; implementations usually drop that factor, so their update is no longer exactly the gradient of $J$.
 
-For a softmax policy with one logit per state and action, $\nabla\ln\pi_\theta(a\mid s)$ with respect to the logits of state $s$ is $e_a-\pi_\theta(\cdot\mid s)$, as in Module 12 of Maths for AI: the chosen action's logit goes up by $1-\pi_\theta(a\mid s)$ times the step, and the others go down.
+For a softmax policy with one logit per state and action, $\nabla\ln\pi_\theta(a\mid s)$ with respect to the logits of state $s$ is $e_a-\pi_\theta(\cdot\mid s)$, as in Module 12 of Maths for AI. When the advantage estimate is positive, the chosen action's logit goes up by $1-\pi_\theta(a\mid s)$ times the step size and the advantage, and the others go down; a negative advantage reverses this.
 
 ## Actor–critic {#actor-critic}
 
@@ -34,7 +34,19 @@ REINFORCE waits for the end of the episode, and $G_t$ carries all the noise of t
 $$
 \delta_t=r_{t+1}+\gamma V(s_{t+1})-V(s_t),\qquad\theta\leftarrow\theta+\alpha\,\delta_t\,\nabla\ln\pi_\theta(a_t\mid s_t).
 $$
-If $V$ were exact, the expected TD error after taking $a_t$ in $s_t$ would be exactly the advantage (Exercise 9.3). The TD error depends on one step's randomness rather than the whole remaining episode, so it varies much less than $G_t-V(s_t)$, at the price of some bias while $V$ is wrong. Both can update after every step.
+If $V$ were exact, the expected TD error after taking $a_t$ in $s_t$ would be exactly the advantage (Exercise 9.3). The TD error depends on one step's randomness rather than the whole remaining episode, so it varies much less than $G_t-V(s_t)$, at the price of some bias while $V$ is wrong. The actor and the critic both update after every step.
+
+::: example One actor–critic step
+In a state with logits $(0,0)$ for left and right, the agent moves right and pays $r=-1$. The critic's values are $V(s)=-4$ and $V(s')=-2$, with $\gamma=1$. The TD error is $\delta=-1+(-2)-(-4)=1$: the move went better than the critic expected. The critic, with step 0.1, moves $V(s)$ to $-4+0.1\times1=-3.9$. The actor, with $\alpha=0.1$, adds $0.1\times1\times\big((0,1)-(0.5,0.5)\big)$ to the logits, which become $(-0.05,0.05)$, so the probability of moving right rises from 0.5 to about 0.525.
+```check
+delta = -1 + (-2) - (-4)
+same(delta, 1)
+same(-4 + Rational(1, 10)*delta, -Rational(39, 10))
+logits = Matrix([0, 0]) + Rational(1, 10)*delta*(Matrix([0, 1]) - Matrix([Rational(1, 2), Rational(1, 2)]))
+same(logits, Matrix([-Rational(1, 20), Rational(1, 20)]))
+rounds(exp(logits[1])/(exp(logits[0]) + exp(logits[1])), "0.525")
+```
+:::
 
 ::: compute REINFORCE against actor–critic
 A corridor of six cells has its goal at the right end. Each move left or right costs 1, a move left from the first cell stays put, and an episode ends at the goal or after 100 moves, so the best return is $-5$. Each method learns a softmax policy with one logit per cell and action, and a table of values as its baseline or critic. Average the return over 20 seeded runs.
@@ -102,18 +114,18 @@ actor-critic step 0.1 : return per 50 episodes [-8.5, -5.4, -5.2, -5.1, -5.1, -5
 ```
 :::
 
-With a step size of 0.1, REINFORCE fails: early returns near $-100$ give advantages of tens, each update moves a logit by several units, and most runs lock into a policy that never reaches the goal. With a step size of 0.01 it learns, slowly. Actor–critic learns faster than either, with the larger step size, because its TD errors are small and much less noisy than whole-episode returns.
+With a step size of 0.1, REINFORCE fails: early returns near $-100$ give advantages of tens, each update moves a logit by several units, and most runs lock into a policy that never reaches the goal: the average of $-81$ means that 16 of the 20 runs score $-100$ in every episode, and the other four about $-5$. With a step size of 0.01 it learns, slowly. Actor–critic learns faster than either, with the larger step size, because its TD errors are small and much less noisy than whole-episode returns.
 
 ## Generalised advantage estimation {#gae}
 
-The TD error is low in variance but biased; the Monte Carlo advantage $G_t-V(s_t)$ is unbiased but noisy. As with the λ-return of [Module 5](module_05_EN.html#lambda), a weighted sum of future TD errors moves between the two:
+The TD error is low in variance but biased unless $V=v_\pi$; the Monte Carlo advantage $G_t-V(s_t)$ gives an unbiased gradient for any $V$, but is noisy. As with the λ-return of [Module 5](module_05_EN.html#lambda), a weighted sum of future TD errors moves between the two:
 $$
 \hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\,\delta_{t+l}.
 $$
-This is **generalised advantage estimation** (GAE). With $\lambda=0$ it is the TD error $\delta_t$; with $\lambda=1$ the sum telescopes to $G_t-V(s_t)$, as [Exercise 5.3](module_05_EN.html#ex-5-3) showed. Values between, often 0.9 to 0.97, trade a little bias for a lot less variance. It is computed backwards, $\hat A_t=\delta_t+\gamma\lambda\hat A_{t+1}$, and it is the advantage estimate PPO uses in the next module.
+This is **generalised advantage estimation** (GAE). With $\lambda=0$ it is the TD error $\delta_t$; with $\lambda=1$ the sum telescopes to $G_t-V(s_t)$, as [Exercise 5.3](module_05_EN.html#ex-5-3) showed. In general, the $n$-step advantage $G_t^{(n)}-V(s_t)$ telescopes in the same way to $\sum_{l<n}\gamma^l\delta_{t+l}$, and averaging these with the weights $(1-\lambda)\lambda^{n-1}$ of the λ-return gives $\sum_l(\gamma\lambda)^l\delta_{t+l}$. So GAE is the λ-return minus the value: $\hat A_t=G_t^\lambda-V(s_t)$. Values between, often 0.9 to 0.97, trade a little bias for a lot less variance. It is computed backwards, $\hat A_t=\delta_t+\gamma\lambda\hat A_{t+1}$, and it is the advantage estimate PPO uses in the next module.
 
 ::: example GAE on three steps
-Rewards $(0,0,1)$, values $V=(0.5,0.6,0.8)$ for the three states visited, $\gamma=1$ and $\lambda=0.5$. The TD errors are $0+0.6-0.5=0.1$, $0+0.8-0.6=0.2$ and $1+0-0.8=0.2$. Backwards, $\hat A_2=0.2$, $\hat A_1=0.2+0.5\times0.2=0.3$ and $\hat A_0=0.1+0.5\times0.3=0.25$. With $\lambda=1$, $\hat A_0=0.1+0.2+0.2=0.5=G_0-V(s_0)$.
+Rewards $(0,0,1)$, values $V=(0.5,0.6,0.8)$ for the three states visited, $\gamma=1$ and $\lambda=0.5$. The TD errors are $0+0.6-0.5=0.1$, $0+0.8-0.6=0.2$ and $1+0-0.8=0.2$. Backwards, $\hat A_2=0.2$, $\hat A_1=0.2+0.5\times0.2=0.3$ and $\hat A_0=0.1+0.5\times0.3=0.25$. The λ-return from the first state is $0.5\times(0.6+0.5\times0.8)+0.25\times1=0.75$, and $0.75-0.5=0.25$ again. With $\lambda=1$, $\hat A_0=0.1+0.2+0.2=0.5=G_0-V(s_0)$.
 ```check
 r, V = [0, 0, 1], [Rational(1, 2), Rational(3, 5), Rational(4, 5), 0]
 d = [r[t] + V[t + 1] - V[t] for t in range(3)]
@@ -123,13 +135,14 @@ A2 = d[2]
 A1 = d[1] + lam*A2
 A0 = d[0] + lam*A1
 same([A0, A1, A2], [Rational(1, 4), Rational(3, 10), Rational(1, 5)])
+same((1 - lam)*(V[1] + lam*V[2]) + lam**2*1 - V[0], A0)
 same(sum(d), sum(r) - V[0])
 ```
 :::
 
 ## Elsewhere on this site {#elsewhere}
 
-[Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#baseline) proves that a baseline leaves the gradient unbiased and measures how much it cuts the variance. AI Module 9 uses a value model and GAE to fine-tune language models with PPO, in ["RLHF with PPO"](../ai/module_09_EN.html#s6).
+[Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#baseline) proves that a baseline leaves the gradient unbiased and measures how much it cuts the variance. AI Module 9 uses a value model and GAE to fine-tune language models with PPO, in ["RLHF with PPO"](../ai/module_09_EN.html#s6). It writes the reward of step $t$ as $r_t$, so its TD error is $r_t+\gamma V(s_{t+1})-V(s_t)$; this series writes $r_{t+1}$.
 
 ## Exercises {#exercises}
 

@@ -73,12 +73,13 @@ lead: Look up the terms used in the lessons.
 | Deadly triad | Function approximation, bootstrapping and off-policy updates, which together can diverge. |
 | Deep Q-network (DQN) | Q-learning with a neural network, trained with experience replay and a target network. |
 | Experience replay | Storing transitions and training on random minibatches drawn from them. |
+| Online network | The Q-network being trained, as opposed to the target network. |
 | Target network | A copy of the Q-network, refreshed only occasionally, used to compute the targets. |
 | Huber loss | A loss that is quadratic for small errors and linear for large ones. |
 | Double DQN | DQN whose target lets the online network choose the next action and the target network value it. |
 | Policy-gradient method | A method that adjusts a parameterised policy along the gradient of its expected return. |
 | Reward-to-go | The return from step $t$ on, $G_t$. |
-| Baseline | A function of the state subtracted from the return to reduce the variance of the gradient. |
+| Baseline | A function of the state subtracted from the return to reduce the variance of the gradient without changing its expectation. |
 | Advantage | How much better an action is than the policy's average in that state, $q_\pi(s,a)-v_\pi(s)$. |
 | REINFORCE | The Monte Carlo policy-gradient method, which uses whole-episode returns. |
 | Actor–critic | A policy (the actor) trained with advantages from a learned value function (the critic). |

@@ -83,7 +83,7 @@ lead: Keep the conditions beside each equation.
 
 | Quantity | Formula | Conditions |
 |---|---|---|
-| Policy gradient theorem | $\nabla J=\mathbb E\big[\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)\,(G_t-b(s_t))\big]$ | Episodic, $\gamma=1$; $b$ depends on the state only. |
+| Policy gradient theorem | $\nabla J=\mathbb E\big[\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)\,(G_t-b(s_t))\big]$ | Episodic, $\gamma=1$; $b$ depends on the state only. For $\gamma<1$, term $t$ also carries $\gamma^t$. |
 | Softmax policy | $\nabla\ln\pi_\theta(a\mid s)=e_a-\pi_\theta(\cdot\mid s)$ | One logit per state and action; gradient with respect to the logits of $s$. |
 | Advantage | $A(s,a)=q_\pi(s,a)-v_\pi(s)$ | |
 | Actor–critic | $\theta\leftarrow\theta+\alpha\,\delta_t\nabla\ln\pi_\theta(a_t\mid s_t)$ | $\delta_t$ from the critic's values. |

@@ -22,8 +22,9 @@ lead: Diagnose the errors that most often derail a solution or an agent.
 ## Approximation and deep RL {#part3}
 
 - **Expect semi-gradient TD to end where gradient Monte Carlo does.** With coarse features its targets carry the coarseness: an error of 0.130 against 0.080 on the 100-state walk. See [Module 7](module_07_EN.html#linear).
-- **Combine off-policy updates, bootstrapping and function approximation without safeguards.** Two states with features 1 and 2 grow by a factor of 1.08 per update. See [Module 7](module_07_EN.html#divergence).
+- **Combine off-policy updates, bootstrapping and function approximation without safeguards.** With two states of features 1 and 2, their shared weight grows by a factor of 1.08 per update ($\alpha=0.1$, $\gamma=0.9$). See [Module 7](module_07_EN.html#divergence).
 - **Credit a small problem's success to the target network.** On the 5 × 5 grid, DQN learns as well without one; its value shows on large problems. See [Module 8](module_08_EN.html#double).
+- **Treat a time limit as a terminal state.** A 50-move cut ends the episode, not the task, so the target must still bootstrap there. See [Module 8](module_08_EN.html#double).
 - **Give REINFORCE the step size that suits actor–critic.** Whole-episode advantages are large: at 0.1 most REINFORCE runs on the corridor lock into a policy that never reaches the goal. See [Module 9](module_09_EN.html#actor-critic).
 
 ## Towards modern RL {#part4}
