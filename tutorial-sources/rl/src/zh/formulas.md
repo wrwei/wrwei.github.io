@@ -60,3 +60,31 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 期望 SARSA 目标 | $r+\gamma\sum_{a'}\pi(a'\mid s')Q(s',a')$ | |
 | 双 Q 学习目标 | $r+\gamma\,Q_B\big(s',\arg\max_{a'}Q_A(s',a')\big)$ | 两张表随机交换角色。 |
 | 收敛所需的步长 | $\sum_n\alpha_n=\infty$，$\sum_n\alpha_n^2<\infty$ | $n$ 是每个状态–动作对的更新次数；例如 $\alpha_n=1/n$。 |
+
+## 函数近似 {#approx}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 线性价值 | $\hat v(s,w)=w^{\mathsf T}x(s)$ | $\nabla\hat v(s,w)=x(s)$。 |
+| 梯度蒙特卡洛 | $w\leftarrow w+\alpha\big(G_t-\hat v(s_t,w)\big)\nabla\hat v(s_t,w)$ | 真正的梯度方法。 |
+| 半梯度 TD(0) | $w\leftarrow w+\alpha\,\delta_t\,\nabla\hat v(s_t,w)$ | 目标被当作固定的。 |
+| 两状态发散 | $w\leftarrow\big(1+\alpha(2\gamma-1)\big)w$ | 异策略更新只来自一个转移；$\gamma>1/2$ 时增长。 |
+| TD 不动点 | 均方误差至多是最小可能值的 $\frac1{1-\gamma}$ 倍 | 同策略、线性特征、$\gamma<1$。 |
+
+## 深度 Q 网络 {#dqn}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| DQN 目标 | $y=r+\gamma\max_{a'}Q(s',a';\theta^-)$ | 在终止状态 $y=r$；$\theta^-$ 每 $C$ 步刷新一次。 |
+| 双 DQN 目标 | $y=r+\gamma\,Q\big(s',\arg\max_{a'}Q(s',a';\theta);\theta^-\big)$ | |
+| 每个转移的回放次数 | 平均 $B$ 次 | 缓冲区容纳 $N$ 个转移，每步抽取 $B$ 个。 |
+
+## 策略梯度 {#pg}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 策略梯度定理 | $\nabla J=\mathbb E\big[\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)\,(G_t-b(s_t))\big]$ | 回合式任务，$\gamma=1$；$b$ 只依赖于状态。$\gamma<1$ 时，第 $t$ 项还带有因子 $\gamma^t$。 |
+| softmax 策略 | $\nabla\ln\pi_\theta(a\mid s)=e_a-\pi_\theta(\cdot\mid s)$ | 每个状态和动作各有一个 logit；对 $s$ 的各个 logit 求梯度。 |
+| 优势 | $A(s,a)=q_\pi(s,a)-v_\pi(s)$ | |
+| 演员–评论家 | $\theta\leftarrow\theta+\alpha\,\delta_t\nabla\ln\pi_\theta(a_t\mid s_t)$ | $\delta_t$ 由评论家的价值算出。 |
+| GAE | $\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}=\delta_t+\gamma\lambda\hat A_{t+1}$ | $\lambda=0$ 时为 $\delta_t$；$\lambda=1$ 时为 $G_t-V(s_t)$。 |
