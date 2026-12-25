@@ -508,7 +508,7 @@ holds(min(Rational(996, 1000), Rational(994, 1000), Rational(986, 1000), Rationa
 
 ## 本站相关内容 {#elsewhere}
 
-[模块 4](module_04_ZH.html#forward) 运行本课所重建的朴素解码器，[模块 12](module_12_ZH.html#spikes) 介绍 QK-norm 和 z-loss，[模块 15](module_15_ZH.html#moe) 用混合专家取代 MLP，DeepSeek-V3 除前三个块外都是这样做的；模块 19 把 RoPE 扩展到长上下文。[AI 系列模块 6](../ai/module_06_ZH.html#s5) 推导前置归一化为什么能训练，并确定 SwiGLU 的宽度，[它关于位置的一节](../ai/module_06_ZH.html#s6)介绍正弦位置编码、RoPE、ALiBi 和上下文扩展，并有[一个实验](../ai/module_06_ZH.html#lab2)用数值检验 RoPE；[另一节](../ai/module_06_ZH.html#s9)组装现代的块，包括分组查询注意力和 KV cache。[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#rope) 证明 RoPE 的偏移性质，并提供坐标对旋转的交互视图。[AI 系列模块 10](../ai/module_10_ZH.html#s3) 跟随 KV cache 进入推理服务，[AI 系统，模块 8](../ai-systems/module_08_ZH.html#memory) 统计带 RMSNorm 和 SwiGLU 的块为反向传播保存的激活值。
+[模块 4](module_04_ZH.html#forward) 运行本课所重建的朴素解码器，[模块 12](module_12_ZH.html#spikes) 介绍 QK-norm 和 z-loss，[模块 15](module_15_ZH.html#moe) 用混合专家取代 MLP，DeepSeek-V3 除前三个块外都是这样做的；[模块 19](module_19_ZH.html#extend) 把 RoPE 扩展到长上下文。[AI 系列模块 6](../ai/module_06_ZH.html#s5) 推导前置归一化为什么能训练，并确定 SwiGLU 的宽度，[它关于位置的一节](../ai/module_06_ZH.html#s6)介绍正弦位置编码、RoPE、ALiBi 和上下文扩展，并有[一个实验](../ai/module_06_ZH.html#lab2)用数值检验 RoPE；[另一节](../ai/module_06_ZH.html#s9)组装现代的块，包括分组查询注意力和 KV cache。[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#rope) 证明 RoPE 的偏移性质，并提供坐标对旋转的交互视图。[AI 系列模块 10](../ai/module_10_ZH.html#s3) 跟随 KV cache 进入推理服务，[AI 系统，模块 8](../ai-systems/module_08_ZH.html#memory) 统计带 RMSNorm 和 SwiGLU 的块为反向传播保存的激活值。
 
 ## 练习 {#exercises}
 
