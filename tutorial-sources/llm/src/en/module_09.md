@@ -6,7 +6,7 @@ needs: Modules 5 and 8
 lead: Decide how much of each source to train on and how often to repeat it, and record what you did.
 goals:
   - Set mixture weights, including temperature sampling across languages
-  - Explain what repeating data costs, and when synthetic data helps
+  - Explain what repeating data costs, and what synthetic data adds and risks
   - List the facts a datasheet records, including licences
 ---
 
@@ -18,7 +18,7 @@ Languages pose the sharpest version of the problem. Sampling in proportion to si
 $$
 p_i=\frac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}},
 $$
-where $q_i$ is its share of the text and $\tau$ is the temperature. $\tau=1$ keeps the natural shares, and larger $\tau$ moves towards uniform. Multilingual models from mBERT to XLM-R used versions of this rule. Weights can also be learned. DoReMi (Xie and others, 2023) trains a small proxy model to find which domains it does worst on relative to a reference model, and uses the resulting weights to train the large model, which then reached its baseline's accuracy in fewer steps.
+where $q_i$ is its share of the text and $\tau$ is the temperature. $\tau=1$ keeps the natural shares, and larger $\tau$ moves towards uniform. Multilingual models used versions of this rule, from mBERT, with $1/\tau=0.7$, to XLM-R, with $1/\tau=0.3$; AI Module 8 writes the exponent $1/\tau$ as $\alpha$. Weights can also be learned. DoReMi (Xie and others, 2023) first trains a small model on the default mixture, then trains a second small model, the proxy, that shifts weight towards the sources where its loss most exceeds the first model's. The weights it found, averaged over its training, then train the large model, which reached its baseline's accuracy in 2.6 times fewer steps.
 
 ::: example Two languages at temperature 2
 Two languages have 90% and 10% of the text. At $\tau=2$, the weights are $\sqrt{0.9}$ and $\sqrt{0.1}$, about 0.949 and 0.316, normalised to 0.75 and 0.25. The smaller language now supplies a quarter of the training tokens, 2.5 times its natural share.
@@ -31,29 +31,8 @@ same(simplify(w2/(w1 + w2)), Rational(1, 4))
 ```
 :::
 
-## Repetition and synthetic data {#repetition}
-
-A mixture weight and a training budget together fix how many times each source is seen, its number of **epochs**. Large sources are seen less than once; small upsampled ones several times. As models grow, high-quality text runs short, and repetition becomes the question. Muennighoff and others (2023) trained hundreds of models with repeated data and found that up to about four epochs, repeated tokens were worth nearly as much as new ones. Beyond that, the value of each further repetition fell quickly, and long before 40 epochs extra compute bought almost nothing.
-
-The other way to get more text is to generate it. Models can write textbook-style explanations, exercises, translations or rephrasings of existing text, and small models trained largely on such data, such as Microsoft's Phi series, have done well for their size. The risks are that generated text inherits its generator's errors and blind spots, and narrows the distribution. Shumailov and others (2024) showed that models trained recursively on the output of earlier models lose the tails of the original distribution, generation after generation. Generated data is used mixed with real data, filtered, and checked for contamination like any other source.
-
-::: example Epochs per source
-A run of 1 trillion tokens draws 70% from web text, 20% from code and 10% from books. The web source holds 2 trillion tokens, the code 300 billion and the books 50 billion. The run sees $0.7\times10^{12}/(2\times10^{12})=0.35$ epochs of the web, 0.67 of the code and 2 of the books. All three are within the range where repetition costs little.
-```check
-same(Rational(7, 10)*10**12/(2*10**12), Rational(35, 100))
-rounds(Rational(2, 10)*10**12/(300*10**9), "0.67")
-same(Rational(1, 10)*10**12/(50*10**9), 2)
-```
-:::
-
-## Documentation and licences {#documentation}
-
-A model's behaviour comes from its data, so nobody can judge a model without knowing what it was trained on. **Datasheets for datasets** (Gebru and others, 2021) set out the questions to answer for every data set: why it was made, what it contains, how it was collected and by whom, how it was processed, what it should and should not be used for, how it is distributed, and who maintains it. Data cards answer similar questions in a shorter form. For a pretraining corpus, the minimum record is a **manifest** listing every component with its source, snapshot or date, licence, filters and token count (AI Module 8).
-
-The legal questions are unsettled, and differ between countries. Copyright law decides whether training on a work needs permission; some jurisdictions have exceptions for text and data mining, some of which let rights holders opt out. Licences such as Creative Commons ones attach conditions to reuse. Website owners signal opt-outs in robots.txt. Text also contains **personal data**, such as names, addresses and telephone numbers, which data-protection law regulates and which a model can memorise and repeat (Module 16). In practice this means recording the source and licence of every component, honouring opt-outs, removing personal data where possible, and keeping the manifest, so that a component later found to be a problem can be removed and the model retrained.
-
 ::: compute Mixing two dialects
-Train the one-block model of Module 5 on mixtures of two dialects of the synthetic language. Dialect B differs from A in three words, as in Module 7. Each run takes the same 800 steps, with B's share of the training sequences set to 0%, 2%, 10%, 25% or 50%. Measure the held-out loss on each dialect.
+Train the one-block model of Module 5 on mixtures of two dialects of the synthetic language. Dialect B differs from A in three words, as in Module 7. Each run takes the same 800 steps, with B's share of the training sequences set to 0%, 2%, 10%, 25% or 50%. Measure the held-out loss on each dialect, on the same held-out sentences written in each.
 ```python
 import math
 import random
@@ -97,7 +76,8 @@ def text(sentences, dialect):
     return [DIALECT_B.get(w, w) for w in words] if dialect == "B" else words
 
 
-corpus = {"A": text(20000, "A"), "B": text(20000, "B"), "A held out": text(1500, "A"), "B held out": text(1500, "B")}
+corpus = {"A": text(20000, "A"), "B": text(20000, "B"), "A held out": text(1500, "A")}
+corpus["B held out"] = [DIALECT_B.get(w, w) for w in corpus["A held out"]]  # the same sentences, in dialect B
 words = sorted(set(corpus["A"]) | set(corpus["B"]))
 index = {w: i for i, w in enumerate(words)}
 ids = {name: np.array([index[w] for w in ws]) for name, ws in corpus.items()}
@@ -203,15 +183,15 @@ for share in (0.0, 0.02, 0.1, 0.25, 0.5):
 ```
 ```output
 share of B   bits on A   bits on B   (each dialect's floor is 2.4648)
-        0%       2.500       5.234
-        2%       2.502       3.083
-       10%       2.515       2.832
-       25%       2.521       2.697
-       50%       2.589       2.589
+        0%       2.500       5.144
+        2%       2.502       3.046
+       10%       2.515       2.795
+       25%       2.521       2.660
+       50%       2.589       2.554
 ```
 :::
 
-Trained on A alone, the model scores 5.23 bits per token on B, more than twice its loss on A, because every "wee", "hush" and "nigh" is a word it has never seen. Two per cent of B in training removes most of that gap, at almost no cost to A. Each further step helps B less and costs A more. At 10%, B's share in a crawl where it is a tenth of the text, B is still 0.32 bits worse than A. At 25%, the share that temperature sampling at $\tau=2$ gives it, the gap shrinks to 0.18 bits, for 0.006 bits more on A. At 50% the two dialects score the same, 2.589, so B gains another 0.11 bits while A loses 0.07.
+Trained on A alone, the model scores 5.14 bits per token on B, more than twice its loss on A, because every "wee", "hush" and "nigh" is a word it has never seen. That 2.500 on A after 800 steps is a little below Module 5's 2.512 after 1,000 mainly because the held-out sentences differ: as Module 5 notes, another sample moves a loss by around a hundredth of a bit. Two per cent of B in training removes most of B's gap, at almost no cost to A. More B keeps helping B, by less each time, while A pays little until the last step. At 10%, B's share in a crawl where it is a tenth of the text, B is still 0.28 bits worse than A. At 25%, the share that temperature sampling at $\tau=2$ gives it, the gap is 0.14 bits, and A has lost 0.02 bits since training on A alone. Going on to 50% gains B another 0.11 bits but costs A 0.07, three times as much as all the earlier steps together. At 50% the mixture treats the two dialects alike, so the 0.035 bits between them is the noise of a single run: other random seeds move it by a couple of hundredths of a bit either way.
 
 The cost to A comes from what the model cannot tell apart. Half of all sentences contain none of the three words that differ, so the model often cannot tell which dialect it is reading. It must then spread its probability between "small" and "wee", "quiet" and "hush", "near" and "nigh", and the more B it has seen, the more probability it gives the B form in A's text. Mixing sources is a trade, priced by how distinguishable they are.
 
@@ -223,13 +203,38 @@ none_np = summation(Rational(2, 3)*(Rational(1, 3))**k_np*(Rational(1, 2))**k_np
 same(simplify(none_np), Rational(4, 5))
 same(none_np**2*Rational(3, 4), Rational(12, 25))
 same(Rational(12, 25), Rational(48, 100))
-rounds(Rational(2832 - 2515, 1000), "0.32")
-rounds(Rational(2697 - 2521, 1000), "0.18")
-rounds(Rational(2521 - 2515, 1000), "0.006")
-rounds(Rational(2697 - 2589, 1000), "0.11")
+rounds(Rational(5144, 1000), "5.14")
+holds(Rational(5144, 1000) > 2*Rational(2500, 1000))
+rounds(Rational(2795 - 2515, 1000), "0.28")
+rounds(Rational(2660 - 2521, 1000), "0.14")
+rounds(Rational(2521 - 2500, 1000), "0.02")
+rounds(Rational(2660 - 2554, 1000), "0.11")
 rounds(Rational(2589 - 2521, 1000), "0.07")
+holds(2589 - 2521 > 3*(2521 - 2500))
+rounds(Rational(2589 - 2554, 1000), "0.035")
 ```
 :::
+
+## Repetition and synthetic data {#repetition}
+
+A mixture weight and a training budget together fix how many times each source is seen, its number of **epochs**. Large sources are seen less than once; small upsampled ones several times. As models grow, high-quality text runs short, and repetition becomes the question. Muennighoff and others (2023) trained hundreds of models with repeated data and found that up to about four epochs, repeated tokens were worth nearly as much as new ones. Beyond that, each further repetition was worth less: meaningful gains continued to about 16 epochs, after which returns fell off fast, and at 40 epochs repetition was worth almost nothing. Their runs repeated a whole data set; practice applies the same rule of thumb to each source of a mixture, as the example below does.
+
+The other way to get more text is to generate it. Models can write textbook-style explanations, exercises, translations or rephrasings of existing text, and small models trained largely on such data, such as Microsoft's Phi series, have done well for their size. The risks are that generated text inherits its generator's errors and blind spots, and narrows the distribution. Shumailov and others (2024) showed that when each generation of models is trained on the output of the one before, the tails of the original distribution disappear, generation after generation. Gerstgrasser and others (2024) found that adding the generated data to the real data, rather than replacing it, avoids this collapse. Generated data is used mixed with real data, filtered, and checked for contamination like any other source.
+
+::: example Epochs per source
+A run of 1 trillion tokens draws 70% from web text, 20% from code and 10% from books. The web source holds 2 trillion tokens, the code 300 billion and the books 50 billion. The run sees $0.7\times10^{12}/(2\times10^{12})=0.35$ epochs of the web, 0.67 of the code and 2 of the books. Only the books are repeated, and two epochs is well within the range where repetition costs little.
+```check
+same(Rational(7, 10)*10**12/(2*10**12), Rational(35, 100))
+rounds(Rational(2, 10)*10**12/(300*10**9), "0.67")
+same(Rational(1, 10)*10**12/(50*10**9), 2)
+```
+:::
+
+## Documentation and licences {#documentation}
+
+A model's behaviour comes from its data, so nobody can judge a model without knowing what it was trained on. **Datasheets for datasets** (Gebru and others, 2021) set out the questions to answer for every data set: why it was made, what it contains, how it was collected and by whom, how it was processed, what it should and should not be used for, how it is distributed, and who maintains it. Data cards (Pushkarna and others, 2022) answer similar questions as a structured summary. For a pretraining corpus, the minimum record is a **manifest** listing every component with its source, snapshot or date, licence, filters and token count (AI Module 8).
+
+The legal questions are unsettled, and differ between countries. Copyright law decides whether training on a work needs permission; some jurisdictions have exceptions for text and data mining, some of which let rights holders opt out. Licences such as Creative Commons ones attach conditions to reuse. Website owners signal opt-outs in robots.txt. In the European Union, the AI Act now requires providers of general-purpose models to publish a summary of the content used to train them, on a template from the Commission, and to have a policy for complying with copyright law, including opt-outs from text and data mining. Text also contains **personal data**, such as names, addresses and telephone numbers, which data-protection law regulates and which a model can memorise and repeat (Module 16). Good practice, whatever the jurisdiction, is to record the source and licence of every component, honour opt-outs, remove personal data where possible, and keep the manifest, so that a component later found to be a problem can be removed and the model retrained.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -269,13 +274,17 @@ same(4*5*10**9/(2*10**12), Rational(1, 100))
 :::: exercise Repeat or add? {#ex-9-3} ★★★
 A team can train on a high-quality source of 100 billion tokens, worth 1.5 times as much per token as ordinary web text, of which it has plenty. As a simple model, suppose the $k$-th pass over a source is worth $0.9^{k-1}$ of a fresh pass. Compare four epochs of the high-quality source with one epoch of it plus 300 billion web tokens, and eight epochs with one epoch plus 700 billion web tokens. What does the model say, and what would change its answer?
 ::: solution
-In units of web tokens, four epochs are worth $150\times(1+0.9+0.81+0.729)\approx515.9$ billion, against $150+300=450$ for one epoch plus web text: repeating wins. Eight epochs are worth $150\times(1-0.9^8)/(1-0.9)\approx854.3$ billion, against $150+700=850$: about even. Beyond that, fresh web text wins. The answer depends on the quality ratio and on how fast repetition loses value, neither of which is known in advance. Both are measured with small proxy runs before the large one.
+In units of web tokens, four epochs are worth $150\times(1+0.9+0.81+0.729)\approx515.9$ billion, against $150+300=450$ for one epoch plus web text: repeating wins. Eight epochs are worth $150\times(1-0.9^8)/(1-0.9)\approx854.3$ billion, against $150+700=850$: about even. The model's own answer is sharper: the $k$-th pass is worth $1.5\times0.9^{k-1}$ web tokens per token, more than one fresh web token for $k\le4$ and less from the fifth pass on, so the best use of 800 billion tokens is four epochs plus 400 billion web tokens, worth 915.9 billion. The answer depends on the quality ratio and on how fast repetition loses value, neither of which is known in advance. Both are measured with small proxy runs before the large one.
 ```check
 rq = Rational(9, 10)
 rounds(150*sum(rq**k9 for k9 in range(4)), "515.9")
 rounds(150*(1 - rq**8)/(1 - rq), "854.3")
 same(150 + 700, 850)
 holds(150*sum(rq**k9 for k9 in range(12)) < 150 + 1100)
+holds(150*sum(rq**k9 for k9 in range(9)) < 150 + 800)
+holds(Rational(3, 2)*rq**3 > 1)
+holds(Rational(3, 2)*rq**4 < 1)
+rounds(150*sum(rq**k9 for k9 in range(4)) + 400, "915.9")
 ```
 :::
 ::::

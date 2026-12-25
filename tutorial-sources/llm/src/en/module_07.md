@@ -20,26 +20,27 @@ Most of the text a foundation model learns from comes from the public web, throu
 4. **Deduplication,** the subject of Module 8.
 5. **Model-based filters,** which score what is left with a classifier and keep the best.
 
-Each stage is a rule with a threshold, and each removes some text it should have kept. The end product is far smaller than the crawl. FineWeb, built from 96 Common Crawl snapshots, has about 15 trillion tokens of English; filtering it for educational content left FineWeb-Edu, about 1.3 trillion.
+Each stage is a rule with a threshold, and each removes some text it should have kept. Judged as a junk detector, a filter has a **precision**, the share of what it removes that is junk, and a **recall**, the share of the junk that it removes. The end product is far smaller than the crawl. FineWeb, built from 96 Common Crawl snapshots, had about 15 trillion tokens of English when it was released in 2024 (later versions add newer snapshots); filtering it for educational content left FineWeb-Edu, about 1.3 trillion.
 
 ::: example How much is enough
-FineWeb-Edu keeps $1.3/15\approx8.7\%$ of FineWeb's tokens. A model of 7 billion parameters trained with the common 20 tokens per parameter (Module 10) needs 140 billion tokens, so FineWeb-Edu holds about 9.3 times that. Strict filtering is affordable at this scale, but the larger runs of Part 4 are another matter.
+FineWeb-Edu keeps $1.3/15\approx8.7\%$ of FineWeb's tokens. A model of 7 billion parameters trained compute-optimally, at about 20 tokens per parameter (Module 10), needs 140 billion tokens, so FineWeb-Edu holds about 9.3 times that. But a model that will serve many users is trained far longer: Meta trained the 8-billion-parameter Llama 3 on over 15 trillion tokens, 11.5 times FineWeb-Edu. Strict filtering is affordable for a compute-optimal run, not for an over-trained one.
 ```check
 rounds(Rational(13, 150), "0.087")
 same(20*7*10**9, 140*10**9)
 rounds(Rational(13, 10)*10**12/(140*10**9), "9.3")
+rounds(15/Rational(13, 10), "11.5")
 ```
 :::
 
 ## Rules and classifiers {#filters}
 
-Rules judge form. They catch menus, keyword spam and tables of numbers, but they cannot judge content: real words in random order pass every one of them. For content, pipelines train a classifier to tell **reference text**, a sample of what the builders want more of, from random web pages, and keep what scores high.
+Rules judge form. They catch menus, keyword spam and tables of numbers, but they cannot judge content: real words in random order pass every one of them. For content, pipelines train a classifier, either to tell **reference text**, a sample of what the builders want more of, from random web pages, or to reproduce a large model's ratings of random pages, and keep what scores high.
 
 - GPT-3 (Brown and others, 2020) used a logistic classifier with WebText, Wikipedia and books as its positives and raw Common Crawl as its negatives. It kept pages at random, with a probability that rose with their score.
-- FineWeb-Edu (Penedo and others, 2024) had Llama-3-70B-Instruct rate 450,000 FineWeb pages for educational value on a scale from 0 to 5. A small classifier trained on those ratings then scored every page, and pages scoring at least 3 were kept.
+- FineWeb-Edu (Penedo and others, 2024) had Llama-3-70B-Instruct rate about 450,000 FineWeb pages for educational value on a scale from 0 to 5. A small classifier trained on those ratings then scored every page, and pages scoring at least 3 were kept.
 - DCLM (Li and others, 2024) trained a fastText classifier with instruction-style answers and answers from the r/ExplainLikeImFive forum as positives, and random web pages as negatives. Keeping the top 10% gave its best data set.
 
-A classifier selects for whatever its positives look like. Models trained on such data do score better on knowledge and reasoning benchmarks, partly because those benchmarks look like the positives too. The threshold is a dial between quality and quantity.
+A classifier selects for whatever its positives look like. Models trained on such data do score better on knowledge and reasoning benchmarks such as MMLU and ARC. Some of that gain may come from resemblance rather than knowledge, since those benchmarks are exam questions and explanations much like the positives; the papers do not measure how much. The threshold is a dial between quality and quantity.
 
 ::: example One step on the dial
 FineWeb-Edu keeps pages that its classifier scores at least 3, about 1.3 trillion tokens. Lowering the threshold to 2 keeps about 5.4 trillion, 4.2 times as much: more data, of lower average quality.
@@ -53,7 +54,7 @@ rounds(Rational(54, 10)/Rational(13, 10), "4.2")
 Keeping the top fraction of a crawl by a score changes more than its quality. Every property that correlates with the score shifts too: topics, styles, dialects, languages and the communities whose writing survives. A classifier whose positives come from one kind of writing favours text that resembles it. Audits of real corpora have found this. Dodge and others (2021) found that the word blocklist used to build the C4 corpus removed text in African American English and Hispanic-aligned English, and text mentioning LGBTQ+ identities, at higher rates than other text. A foundation model inherits such gaps in its data, and passes them on to everything built on it (Module 2).
 
 ::: example A third becomes a fifteenth
-Dialect B makes up a third of the good text in a crawl. A filter keeps 70% of dialect A's good documents but only 10% of dialect B's. Afterwards B is $\tfrac13\times0.1\big/\big(\tfrac23\times0.7+\tfrac13\times0.1\big)\approx6.7\%$ of the good text, about one fifteenth, though its documents were no worse.
+Dialect B makes up a third of the good documents in a crawl, all of similar length. A filter keeps 70% of dialect A's good documents but only 10% of dialect B's. Afterwards B is $\tfrac13\times0.1\big/\big(\tfrac23\times0.7+\tfrac13\times0.1\big)\approx6.7\%$ of the good text, about one fifteenth, though its documents were no worse.
 ```check
 share_b = Rational(1, 3)*Rational(1, 10)/(Rational(2, 3)*Rational(7, 10) + Rational(1, 3)*Rational(1, 10))
 same(share_b, Rational(1, 15))
@@ -180,6 +181,11 @@ classifier, top 30%    600    583    17     0     0     0     2.8%
 :::
 
 The rules removed every menu and every spam page, along with 27 short prose pages they took for fragments. But they let 296 of the 300 pages of word salad through: by every statistic they measure, salad looks like prose. The classifier removed all three kinds of junk, because word pairs such as "cat the" never occur among its positives. It also removed much of dialect B. Keeping the top half, it kept every A page but only half of B's, and B's share of the prose fell from a third to a fifth. Keeping the top 30%, only 17 of B's 400 pages survived, 2.8% of the prose. B's pages are as grammatical as A's and differ in three words, but the classifier never saw those words among its positives, so every page that uses them scores lower. The stricter the filter, the larger the shift.
+```check
+same((800 - 778) + (400 - 395), 27)
+same(Rational(200, 800 + 200), Rational(1, 5))
+rounds(Rational(17, 583 + 17), "0.028")
+```
 
 ## Elsewhere on this site {#elsewhere}
 

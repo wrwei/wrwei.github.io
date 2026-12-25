@@ -1082,12 +1082,13 @@
     var MH_P=2147483647,mhA=[],mhC=[],mhSeed=12345;
     function mhRand(){mhSeed|=0;mhSeed=mhSeed+0x6D2B79F5|0;var t=Math.imul(mhSeed^mhSeed>>>15,1|mhSeed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
     for(var mi=0;mi<1000;mi++){mhA.push(1+Math.floor(mhRand()*(MH_P-1)));mhC.push(Math.floor(mhRand()*MH_P));}
-    var mhPairs=[];
-    for(var mj=1;mj<=19;mj++){var U=60,I=3*mj,aOnly=Math.floor((U-I)/2),base=100*mj,A=[],B=[];for(var e=0;e<U;e++){var x=base+e;if(e<I){A.push(x);B.push(x);}else if(e<I+aOnly)A.push(x);else B.push(x);}mhPairs.push({s:I/U,A:A,B:B});}
+    var mhPairs=[],mhUsed={};
+    function mhId(){var x;do{x=Math.floor(mhRand()*2097152);}while(mhUsed[x]);mhUsed[x]=1;return x;}
+    for(var mj=1;mj<=19;mj++){var U=60,I=3*mj,aOnly=Math.floor((U-I)/2),A=[],B=[];for(var e=0;e<U;e++){var x=mhId();if(e<I){A.push(x);B.push(x);}else if(e<I+aOnly)A.push(x);else B.push(x);}mhPairs.push({s:I/U,A:A,B:B});}
     function mhMin(set,i){var m=Infinity;for(var q=0;q<set.length;q++){var h=(mhA[i]*set[q]+mhC[i])%MH_P;if(h<m)m=h;}return m;}
     function mhDraw(){
       var b=Number(mhBands.value),r=Number(mhRows.value),d=mhRoot.dataset;
-      if(!(Number.isInteger(b)&&b>=1&&b<=50&&Number.isInteger(r)&&r>=1&&r<=20)){d.valid='false';mhStatus.textContent=zh?'带数须为 1 到 50 的整数，每带行数须为 1 到 20 的整数。':'The bands must be a whole number from 1 to 50, and the rows from 1 to 20.';return;}
+      if(!(Number.isInteger(b)&&b>=1&&b<=50&&Number.isInteger(r)&&r>=1&&r<=20)){d.valid='false';mhSvg.innerHTML='';d.found='';mhStatus.textContent=zh?'带数须为 1 到 50 的整数，每带行数须为 1 到 20 的整数。':'The bands must be a whole number from 1 to 50, and the rows from 1 to 20.';return;}
       d.valid='true';
       var k=b*r,found=[],above=0,aboveFound=0,below=0,belowFound=0;
       mhPairs.forEach(function(pr){var hit=false;for(var band=0;band<b&&!hit;band++){var same=true;for(var row=0;row<r;row++){var i=band*r+row;if(mhMin(pr.A,i)!==mhMin(pr.B,i)){same=false;break;}}if(same)hit=true;}found.push(hit);if(pr.s>=0.5){above++;if(hit)aboveFound++;}else{below++;if(hit)belowFound++;}});
@@ -1102,7 +1103,7 @@
       mhPairs.forEach(function(pr,q){out+='<circle cx="'+X(pr.s).toFixed(1)+'" cy="'+Y(curve(pr.s)).toFixed(1)+'" r="6" fill="'+(found[q]?'#15803d':'#ffffff')+'" stroke="'+(found[q]?'#15803d':'#b91c1c')+'" stroke-width="2"/>';});
       out+='<circle cx="'+(L+16)+'" cy="'+(T+10)+'" r="6" fill="#15803d"/><text x="'+(L+28)+'" y="'+(T+14)+'" fill="#15803d" style="font-size:13px">'+(zh?'找到':'found')+'</text><circle cx="'+(L+16)+'" cy="'+(T+30)+'" r="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/><text x="'+(L+28)+'" y="'+(T+34)+'" fill="#b91c1c" style="font-size:13px">'+(zh?'漏掉':'missed')+'</text>';
       mhSvg.innerHTML=out;
-      mhStatus.textContent=zh?('b = '+b+' 带 × r = '+r+' 行 = '+k+' 个哈希函数。曲线在相似度约 '+steep.toFixed(2)+' 处最陡。相似度不低于 0.5 的 '+above+' 对中找到 '+aboveFound+' 对；低于 0.5 的 '+below+' 对中找到 '+belowFound+' 对。'):('b = '+b+' bands × r = '+r+' rows = '+k+' hash functions. The curve is steepest near similarity '+steep.toFixed(2)+'. Found '+aboveFound+' of the '+above+' pairs at 0.5 or above, and '+belowFound+' of the '+below+' below.');
+      mhStatus.textContent=zh?('b = '+b+' 带 × r = '+r+' 行 = '+k+' 个哈希函数。阈值 (1/b)^(1/r) 约为 '+steep.toFixed(2)+(r===1?'（每带只有一行时，曲线不是 S 形）':'')+'。相似度不低于 0.5 的 '+above+' 对中找到 '+aboveFound+' 对；低于 0.5 的 '+below+' 对中找到 '+belowFound+' 对。'):('b = '+b+(b===1?' band':' bands')+' × r = '+r+(r===1?' row':' rows')+' = '+k+(k===1?' hash function':' hash functions')+'. The threshold (1/b)^(1/r) is '+steep.toFixed(2)+(r===1?' (with one row per band the curve is not S-shaped)':'')+'. Found '+aboveFound+' of the '+above+' pairs at 0.5 or above, and '+belowFound+' of the '+below+' below.');
       d.k=String(k);d.steep=steep.toFixed(3);d.aboveFound=String(aboveFound);d.belowFound=String(belowFound);d.found=found.map(function(f){return f?'1':'0';}).join('');
     }
     mhBands.addEventListener('input',mhDraw);mhRows.addEventListener('input',mhDraw);

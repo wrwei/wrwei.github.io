@@ -42,10 +42,10 @@ lead: Keep the conditions beside each equation.
 | Jaccard similarity | $J(A,B)=\dfrac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}$ | Sets of shingles, runs of $n$ words. |
 | MinHash | $P\big(\min h(A)=\min h(B)\big)=J(A,B)$ | A hash that orders $A\cup B$ uniformly at random. |
 | MinHash estimate | Share of $k$ minima that agree, standard deviation $\sqrt{J(1-J)/k}$ | $k$ independent hash functions. |
-| LSH candidates | $P(s)=1-(1-s^r)^b$ | $b$ bands of $r$ rows; steepest near $(1/b)^{1/r}$. |
+| LSH candidates | $P(s)=1-(1-s^r)^b$ | $b$ bands of $r$ rows; threshold about $(1/b)^{1/r}$, where $P\approx1-1/e$; steepest where $s^r=(r-1)/(rb-1)$; S-shaped only for $r\ge2$. |
 | n-grams in an item | $L-n+1$ | An item of $L$ tokens. |
 | Temperature sampling | $p_i=\dfrac{q_i^{1/\tau}}{\sum_jq_j^{1/\tau}}$ | Shares $q_i$ of the text; $\tau=1$ natural, $\tau\to\infty$ uniform. |
-| Epochs of a source | $\dfrac{\text{weight}\times\text{training tokens}}{\text{tokens in the source}}$ | Up to about 4 epochs costs little (Muennighoff and others, 2023). |
+| Epochs of a source | $\dfrac{\text{weight}\times\text{training tokens}}{\text{tokens in the source}}$ | Up to about 4 epochs costs little (Muennighoff and others, 2023, for a whole data set; a rule of thumb per source). |
 
 ## Scale {#part4}
 
