@@ -231,6 +231,9 @@ only 0.34% of a 989 TFLOP/s peak. That low fraction is consistent with a healthy
 bandwidth-bound kernel. It does not by itself mean the server needs optimisation.
 Reporting only GPU arithmetic utilisation can therefore suggest the wrong remedy.</p>
 <h3>A matrix-matrix product reuses the weights</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_05_EN.html#tiling">Systems for AI, Module 5</a> counts how tiling through shared memory creates this reuse inside a GPU kernel.</p>
+</div>
 <p>Now let <span class="math-i">\mathbf{X}\in\mathbb{R}^{n\times B}</span> contain <span class="math-i">B</span> token vectors. The
 product <span class="math-i">\mathbf{Y}=\mathbf{W}\mathbf{X}</span> performs <span class="math-i">2mnB</span> FLOPs while its ideal
 traffic is <span class="math-i">b(mn+nB+mB)</span>. Therefore</p>
@@ -1435,6 +1438,9 @@ or a different prompt exposes it.</p>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>Hardware: the three numbers on a datasheet</h2></div>
 <div class="sec-meta">≈ 13 min read</div>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_04_EN.html#execution">Systems for AI, Module 4</a> follows a kernel through the streaming multiprocessors, warps and memories behind these numbers.</p>
+</div>
 <p>Capacity, bandwidth and dense compute answer three different sizing questions.
 Capacity decides whether weights, runtime buffers and the requested cache fit.
 Bandwidth constrains traffic-heavy decode. Compute constrains prefill and products
@@ -7604,6 +7610,9 @@ is the rate of requests meeting the defined objectives. Its value depends on
 whether the objective concerns a request’s maximum gap, average TPOT, task
 deadline or pooled distribution percentiles. Name the definition with the number.</p>
 <h3>Keep raw samples and distinguish populations</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_06_EN.html#variation">Systems for AI, Module 6</a> times code honestly: warm-up, synchronisation, medians and an interval for a speed-up.</p>
+</div>
 <p>Report p50, p90 and p99 from actual samples, with their sample counts and
 measurement interval. The p99 of a pooled collection is not the average of
 its component p99s. Averaging server percentiles discards the underlying
@@ -7624,6 +7633,9 @@ but the calculation shows why a per-call p99 alone does not describe a user’s
 multi-call task. Set an end-to-end task objective and inspect its actual tail.</p>
 </div>
 <h3>Queueing rises sharply near saturation</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_03_EN.html#pipelines">Systems for AI, Module 3</a> shows bounded queues holding throughput steady while each extra place adds latency.</p>
+</div>
 <p>For an M/M/1 queue, with mean service time <span class="math-i">S</span> and utilisation <span class="math-i">\rho</span>, mean time
 in the system is <span class="math-i">S/(1-\rho)</span>. It is <span class="math-i">2S,5S,10S,20S</span> at utilisations
 <span class="math-i">0.5,0.8,0.9,0.95</span>. The assumptions are Poisson arrivals, exponential service
@@ -8814,6 +8826,9 @@ and provenance accompany the response path; the fallback is a tested producer
 with its own identity, rather than an invisible continuation of the primary.</p>
 </figcaption></figure>
 <h3>Temperature zero does not fix the arithmetic</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_02_EN.html#ai">Systems for AI, Module 2</a> explains why parallel floating-point sums depend on their order, one source of run-to-run differences.</p>
+</div>
 <p>Greedy selection is deterministic given logits. The calculation producing those
 logits can depend on batch shape, padding, reduction order, precision, hardware,
 prefix reuse and speculative verification. Floating-point addition is not

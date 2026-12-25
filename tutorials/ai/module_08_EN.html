@@ -3160,6 +3160,9 @@ A story that crosses a window boundary is
 split, and its second part loses the context of its first.</p>
 </div>
 <h3>Shards and the loader</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_03_EN.html#feeding">Systems for AI, Module 3</a> sizes the loaders that keep a GPU fed with Little’s law, and explains backpressure.</p>
+</div>
 <p>The tokenised corpus is stored as flat arrays of token ids in shards: <code>uint16</code> when the vocabulary
 has at most 65,536 entries (<a href="#lab2">Lab 2</a>’s 4,096), <code>uint32</code> above that (the case study’s 152,064).
 The loader’s position (shard, offset and random state) is part of every checkpoint
@@ -5988,6 +5991,9 @@ plan must be spent in weeks, not years. Both problems are solved by spreading on
 over many GPUs. This section does it the simplest way, by replicating or sharding the model
 states; <a href="#s10">Section 10</a> splits the layers themselves.</p>
 <h3>Data parallelism and the ring all-reduce</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_07_EN.html#alpha-beta">Systems for AI, Module 7</a> adds the latency term to the ring all-reduce, compares it with a tree, and costs an all-reduce across servers in stages.</p>
+</div>
 <p>In <strong>data parallelism</strong> every GPU holds the whole model and processes a slice of the global
 batch. The gradients are averaged across GPUs by an <strong>all-reduce</strong> before the update, so the
 weights stay identical everywhere. Its limit is that every GPU needs the whole model.</p>
@@ -6577,6 +6583,9 @@ partition, but the full visibility relation still has to be computed and communi
 Context parallelism is not a sliding-window approximation. Nor does eight-way CP
 automatically divide every stored model state by eight.</p>
 <h3>Choose a layout by the limiting resource</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_08_EN.html#layouts">Systems for AI, Module 8</a> checks which of five layouts of a 13-billion-parameter model fit in memory, and costs them term by term with a step-time model.</p>
+</div>
 <p>Start with the smallest micro-batch that gives a useful kernel workload and check
 model states, activations and logits. Apply state sharding within a node if it fits
 and keeps weight gathers on fast links. If activation memory or a layer’s computation

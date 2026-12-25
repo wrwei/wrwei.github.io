@@ -1,0 +1,379 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · AI 系统</title>
+  <meta name="description" content="查阅课程中使用的术语。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">AI 系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>Python 中的线程、进程与 asyncio<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>原子操作、内存顺序与无锁更新<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>队列、流水线与背压<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>GPU 如何运行一个内核<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>通过分块和融合实现快速内核<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>诚实地测量性能<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>通信的代价<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>剖析一个训练步<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#concurrency"><span class="num">1</span><span class="side-t">并发</span></a><a href="#gpu"><span class="num">2</span><span class="side-t">GPU 内部</span></a><a href="#communication"><span class="num">3</span><span class="side-t">通信与完整的训练步</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">AI 系统 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">查阅课程中使用的术语。</p></div>
+  <div class="content"><span class="section-anchor" id="concurrency"></span>
+<div class="section-header"><span class="section-num">1</span><h2>并发</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进程</td>
+<td>拥有自己内存的运行中的程序。</td>
+</tr>
+<tr>
+<td>线程</td>
+<td>在进程内被调度的一串指令，与进程共享内存。</td>
+</tr>
+<tr>
+<td>全局解释器锁（GIL）</td>
+<td>CPython 线程运行 Python 字节码时必须持有的锁，它使同一时刻只有一个线程运行 Python 代码。</td>
+</tr>
+<tr>
+<td>自由线程构建</td>
+<td>一种没有 GIL 的可选 CPython 构建，在 Python 3.13 中是实验性的，从 3.14 起得到支持。</td>
+</tr>
+<tr>
+<td>asyncio</td>
+<td>Python 中在一个线程里运行许多任务的库；每个任务只能在 <code>await</code> 处交出控制权。</td>
+</tr>
+<tr>
+<td>事件循环</td>
+<td>恢复已经准备好继续运行的 asyncio 任务的循环。</td>
+</tr>
+<tr>
+<td>加速比</td>
+<td>在一个工作者上的时间除以在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个工作者上的时间。</td>
+</tr>
+<tr>
+<td>阿姆达尔定律</td>
+<td>固定规模问题的加速比，它受不能分摊的部分限制。</td>
+</tr>
+<tr>
+<td>古斯塔夫森定律</td>
+<td>问题随工作者数量增长时的扩展加速比。</td>
+</tr>
+<tr>
+<td>交错</td>
+<td>几个线程的步骤可能采取的一种运行顺序。</td>
+</tr>
+<tr>
+<td>竞态条件</td>
+<td>结果取决于交错的情形。</td>
+</tr>
+<tr>
+<td>丢失的更新</td>
+<td>被另一个读取了旧值的线程覆盖掉的更新。</td>
+</tr>
+<tr>
+<td>原子操作</td>
+<td>其他线程无法观察到它只完成了一半的操作。</td>
+</tr>
+<tr>
+<td>比较并交换（CAS）</td>
+<td>一种原子指令，只有当一个位置仍然保存着期望值时才写入新值。</td>
+</tr>
+<tr>
+<td>取并加</td>
+<td>一种原子指令，给一个位置加上一个数，并返回它的旧值。</td>
+</tr>
+<tr>
+<td>无锁</td>
+<td>保证无论其他线程做什么，总有某个线程能完成它的操作，因此一个被暂停的线程无法让其他线程停下来。</td>
+</tr>
+<tr>
+<td>存储缓冲区</td>
+<td>核心暂存其写入的队列，在此期间后面的读取可以先执行。</td>
+</tr>
+<tr>
+<td>内存模型</td>
+<td>规定一个线程的写入何时对另一个线程可见的规则。</td>
+</tr>
+<tr>
+<td>先行发生</td>
+<td>由锁、原子操作以及线程的启动和 join 建立的、保证可见性的顺序。</td>
+</tr>
+<tr>
+<td>Hogwild!</td>
+<td>一种无锁的异步梯度下降，它的线程不加锁地读取和更新共享参数，容忍过时的和相互冲突的更新。</td>
+</tr>
+<tr>
+<td>生产者与消费者</td>
+<td>产生数据项的线程或任务，以及使用这些数据项的线程或任务。</td>
+</tr>
+<tr>
+<td>有界队列</td>
+<td>有最大容量的队列，队列满时它的 <code>put</code> 会阻塞。</td>
+</tr>
+<tr>
+<td>背压</td>
+<td>满的队列使生产者放慢速度，这种减速沿着流水线往回传递。</td>
+</tr>
+<tr>
+<td>流水线</td>
+<td>由队列连接起来的若干阶段，它们同时处理不同的项。</td>
+</tr>
+<tr>
+<td>瓶颈</td>
+<td>最慢的阶段，它决定流水线的吞吐量。</td>
+</tr>
+<tr>
+<td>吞吐量</td>
+<td>单位时间内完成的项数。</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td>一项从进入到离开所用的时间。</td>
+</tr>
+<tr>
+<td>Little 定律</td>
+<td>在稳态下，系统中项的平均数量等于它们的到达率乘以每一项在系统中停留的平均时间。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="gpu"></span>
+<div class="section-header"><span class="section-num">2</span><h2>GPU 内部</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内核</td>
+<td>GPU 在许多线程上同时运行的函数。</td>
+</tr>
+<tr>
+<td>网格与线程块</td>
+<td>一次内核启动的全部线程，以及其中各自在一个 SM 上运行的线程组。</td>
+</tr>
+<tr>
+<td>流式多处理器（SM）</td>
+<td>GPU 的处理器之一，有自己的算术单元、寄存器和共享内存。</td>
+</tr>
+<tr>
+<td>线程束</td>
+<td>一起发出同一条指令的 32 个线程。</td>
+</tr>
+<tr>
+<td>通道</td>
+<td>线程束中 32 个线程位置之一。</td>
+</tr>
+<tr>
+<td>SIMT</td>
+<td>单指令多线程：线程束的运行方式。</td>
+</tr>
+<tr>
+<td>寄存器</td>
+<td>最快的存储，为单个线程私有。</td>
+</tr>
+<tr>
+<td>共享内存</td>
+<td>由一个线程块的线程共享、由内核管理的快速片上内存。</td>
+</tr>
+<tr>
+<td>全局内存</td>
+<td>GPU 的大容量主存（HBM），所有线程都能访问。</td>
+</tr>
+<tr>
+<td>张量核心</td>
+<td>用一条指令完成小矩阵乘法的单元。</td>
+</tr>
+<tr>
+<td>扇区</td>
+<td>读取全局内存的 32 字节单位。</td>
+</tr>
+<tr>
+<td>合并访问</td>
+<td>一个线程束的读取落在尽可能少的扇区中。</td>
+</tr>
+<tr>
+<td>分支发散</td>
+<td>一个线程束中的线程走不同的路径，线程束依次执行这些路径，另一条路径的线程则空闲。</td>
+</tr>
+<tr>
+<td>占用率</td>
+<td>驻留的线程束占一个 SM 最多能容纳的线程束的比例。</td>
+</tr>
+<tr>
+<td>算术强度</td>
+<td>每从内存读取或向内存写入一个字节所做的 FLOPs。</td>
+</tr>
+<tr>
+<td>分块</td>
+<td>把操作数切成保存在快速内存中的块，使取回的每个数都被复用。</td>
+</tr>
+<tr>
+<td>内核融合</td>
+<td>把几个运算作为一个内核运行，使中间结果留在快速内存中。</td>
+</tr>
+<tr>
+<td>预热</td>
+<td>计时之前进行的运行，用来付出编译和首次访问内存等一次性代价。</td>
+</tr>
+<tr>
+<td>同步（计时）</td>
+<td>读取时钟之前，等待队列中的 GPU 工作完成。</td>
+</tr>
+<tr>
+<td>四分位距</td>
+<td>从第 25 百分位数到第 75 百分位数的范围。</td>
+</tr>
+<tr>
+<td>自助法</td>
+<td>通过有放回地对数据重抽样来估计区间。</td>
+</tr>
+<tr>
+<td>模型 FLOPs 利用率（MFU）</td>
+<td>模型每秒的 FLOPs 占硬件峰值的比例。</td>
+</tr>
+<tr>
+<td>硬件 FLOPs 利用率</td>
+<td>实际运行的全部 FLOPs（包括重算）占峰值的比例。</td>
+</tr>
+<tr>
+<td>性能剖析</td>
+<td>一次运行中内核、启动、数据拷贝和通信的时间线。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="communication"></span>
+<div class="section-header"><span class="section-num">3</span><h2>通信与完整的训练步</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>集合通信</td>
+<td>许多进程之间的一种标准通信模式。</td>
+</tr>
+<tr>
+<td>进程（rank）</td>
+<td>参与集合通信的一个进程，通常对应一个 GPU。</td>
+</tr>
+<tr>
+<td>广播</td>
+<td>把一个进程的数据复制到所有进程。</td>
+</tr>
+<tr>
+<td>归约（reduce）</td>
+<td>把各进程的数据求和，放到一个进程上。</td>
+</tr>
+<tr>
+<td>All-reduce</td>
+<td>把各进程的数据求和，每个进程都得到这个和。</td>
+</tr>
+<tr>
+<td>All-gather</td>
+<td>每个进程最后都得到所有进程的数据块。</td>
+</tr>
+<tr>
+<td>Reduce-scatter</td>
+<td>把各进程的数据求和，每个进程只保留和的一块。</td>
+</tr>
+<tr>
+<td>All-to-all</td>
+<td>每个进程向其他每个进程各发送一块不同的数据。</td>
+</tr>
+<tr>
+<td>延迟（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\alpha\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span></td>
+<td>启动一条消息的固定代价。</td>
+</tr>
+<tr>
+<td>带宽（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\beta\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span></td>
+<td>链路搬运字节的速率。</td>
+</tr>
+<tr>
+<td>环形 all-reduce</td>
+<td>分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 步完成的 all-reduce，每个进程向它的邻居发送数据块。</td>
+</tr>
+<tr>
+<td>树形 all-reduce</td>
+<td>先把进程两两求和，再把每两对求和，直到汇集到一个进程，然后再广播回去的 all-reduce。</td>
+</tr>
+<tr>
+<td>分层 all-reduce</td>
+<td>分阶段完成的 all-reduce：在服务器内部通过快速链路进行，在服务器之间通过网络进行。</td>
+</tr>
+<tr>
+<td>NCCL</td>
+<td>NVIDIA 为 GPU 提供的集合通信库，它为每次调用选择一种算法，例如环或树。</td>
+</tr>
+<tr>
+<td>NVLink</td>
+<td>NVIDIA 在一台服务器的各个 GPU 之间提供的快速链路。</td>
+</tr>
+<tr>
+<td>InfiniBand</td>
+<td>GPU 集群中用于服务器之间的一种网络。</td>
+</tr>
+<tr>
+<td>重叠</td>
+<td>通信与计算同时进行，因而不增加时间。</td>
+</tr>
+<tr>
+<td>暴露的通信</td>
+<td>重叠没有隐藏的那部分通信，它会增加这一步的时间。</td>
+</tr>
+<tr>
+<td>关键路径</td>
+<td>决定总时间的一串步骤；它上面的工作无法被隐藏。</td>
+</tr>
+<tr>
+<td>微批量（micro-batch）</td>
+<td>一个副本的批量中，在一次前向和反向传播里处理的那一部分；更新之前要把几个微批量的梯度相加。</td>
+</tr>
+<tr>
+<td>梯度累积</td>
+<td>在一次更新之前把几个微批量的梯度相加。</td>
+</tr>
+<tr>
+<td>ZeRO-1</td>
+<td>把优化器状态分片到各个副本上的数据并行。</td>
+</tr>
+<tr>
+<td>ZeRO-2</td>
+<td>在 ZeRO-1 的基础上把梯度也分片，因此每个微批量都要对自己的梯度做 reduce-scatter。</td>
+</tr>
+<tr>
+<td>序列并行</td>
+<td>沿序列分割张量并行留在组内每个 GPU 上的激活，例如归一化层的输入。</td>
+</tr>
+<tr>
+<td>激活检查点</td>
+<td>只保存每一层的输入，并在反向传播时重算这一层：用多三分之一的计算换取更少的内存。</td>
+</tr>
+<tr>
+<td>流水线气泡</td>
+<td>流水线填充和排空时的空闲时间。</td>
+</tr>
+<tr>
+<td>一前一后调度</td>
+<td>一种流水线调度：流水线填满之后，每个阶段交替进行一个微批量的前向传播和一个更早的微批量的反向传播，因此第一个阶段最多保存 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个微批量。</td>
+</tr>
+<tr>
+<td>布局</td>
+<td>把一次训练的 GPU 划分为数据并行、张量并行和流水线并行组的方式，写作 DP × TP × PP。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">AI 系统</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

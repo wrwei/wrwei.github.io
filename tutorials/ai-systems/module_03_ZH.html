@@ -1,0 +1,296 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>队列、流水线与背压 · AI 系统</title>
+  <meta name="description" content="用有界队列让一项工作的各个阶段重叠起来，并让 GPU 不断得到数据。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">AI 系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>Python 中的线程、进程与 asyncio<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>原子操作、内存顺序与无锁更新<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>队列、流水线与背压<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>GPU 如何运行一个内核<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>通过分块和融合实现快速内核<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>诚实地测量性能<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>通信的代价<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>剖析一个训练步<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#queues"><span class="num">1</span><span class="side-t">生产者与消费者</span></a><a href="#pipelines"><span class="num">2</span><span class="side-t">流水线</span></a><a href="#feeding"><span class="num">3</span><span class="side-t">为 GPU 供给数据</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">本站相关内容</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">AI 系统 · 实践中的并发</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>队列、流水线与背压</h1>
+  <p class="module-lead">用有界队列让一项工作的各个阶段重叠起来，并让 GPU 不断得到数据。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1；Little 定律（AI 系列模块 10，“测量时延”）</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用有界队列构建一条生产者–消费者流水线，并解释背压</li><li>由各个阶段求出流水线的吞吐量和延迟</li><li>用 Little 定律确定训练输入流水线的规模</li></ul></section>
+  <div class="content"><span class="section-anchor" id="queues"></span>
+<div class="section-header"><span class="section-num">1</span><h2>生产者与消费者</h2></div>
+<p><strong>生产者</strong>（producer）产生数据项，<strong>消费者</strong>（consumer）使用这些数据项：一个读取并解码图像的线程，和一个按批次消耗这些图像的训练循环。两者之间的<strong>队列</strong>（queue）让它们各自按自己的节奏工作。Python 为线程提供了 <code>queue.Queue</code>，为任务提供了 <code>asyncio.Queue</code>；两者都接受 <code>maxsize</code> 参数。</p>
+<p>无界队列会掩盖速度的不匹配，直到内存耗尽。<strong>有界</strong>（bounded）队列让这种不匹配显现出来：队列满时，<code>put</code> 会阻塞，于是跑在前面的生产者被迫等待它的消费者。这种等待就是<strong>背压</strong>（backpressure）：慢的一端决定节奏，这个信号沿着链条往回传，一直传到工作开始的地方。队列满了并不是故障；生产者正是通过它知道要放慢速度。反过来，一个总是空着的队列说明消费者处于饥饿状态。</p>
+<div class="box box-example"><div class="box-label">例 3.1<span class="box-title">无界队列</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>生产者每 10 ms 产生一项，消费者处理每一项需要 15 ms。队列每秒增长 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>−</mo><mn>66.7</mn><mo>≈</mo><mn>33.3</mn></mrow><annotation encoding="application/x-tex">100-66.7\approx33.3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">66.7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">33.3</span></span></span></span> 项，一分钟后约有 2,000 项，一小时后约有 120,000 项；最新的一项要为排在它前面的每一项等待 15 ms，一分钟后就要等待 30 s。设 <code>maxsize=8</code> 后，生产者被限制在消费者每秒 66.7 项的速度，最多只有 8 项在等待。</p>
+</div>
+<span class="section-anchor" id="pipelines"></span>
+<div class="section-header"><span class="section-num">2</span><h2>流水线</h2></div>
+<p><strong>流水线</strong>（pipeline）把若干阶段串联起来，每两个相邻阶段之间有一个队列，这样所有阶段可以同时处理不同的项。在稳态下，每个阶段传出项的速率必须相同，所以最慢的阶段，即<strong>瓶颈</strong>（bottleneck），决定了<strong>吞吐量</strong>（throughput）。一项如果到达时每个阶段都空闲，那么它通过流水线所用的时间就是各阶段时间之和，这就是流水线在无负载时的<strong>延迟</strong>（latency）。阶段时间为 30、50 和 20 ms 时，吞吐量为每秒 20 项，由 50 ms 的阶段决定，延迟为 100 ms。</p>
+<p>当项到达的速度快于瓶颈的处理速度时，有界队列会被填满，并一直保持满的状态。吞吐量仍然是每秒 20 项，而瓶颈前面队列中的每个位置，都多容纳了一个必须先处理的项：每个位置增加 50 ms 的延迟，却毫无收益。在过载的系统中，大缓冲区只会提高延迟，不会提高吞吐量。要想更快，就要加快瓶颈，例如给它两个工作者，这会使它传出相邻两项的间隔减半。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">一条三阶段流水线</span></div>
+<p>每个阶段一次处理一项，相邻阶段之间有 <code>capacity</code> 个空位；处理完的项会留在它的阶段中，直到后面有空位为止。项每 60 ms 到达一个，或者以第一个阶段所能接收的最快速度到达。对 400 项中的后一半报告吞吐量和平均延迟。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def simulate(service, capacity, interval=None, items=400):
+    n = len(service)
+    leave = [[] for _ in range(n)]                    # leave[k][i]: when item i leaves stage k
+    arrive = []
+    for i in range(items):
+        a = 0.0 if interval is None else i * interval
+        for k in range(n):
+            ready = a if k == 0 else leave[k - 1][i]    # the item reaches stage k
+            free = leave[k][i - 1] if i &gt; 0 else 0.0    # stage k has passed on the item before
+            start = max(ready, free)
+            if k == 0:
+                arrive.append(a if interval is not None else start)
+            done = start + service[k]
+            if k &lt; n - 1 and i - capacity - 1 &gt;= 0:     # room once item i - capacity - 1 has moved on
+                done = max(done, leave[k + 1][i - capacity - 1])
+            leave[k].append(done)
+    half = items // 2
+    throughput = 1000 * (items - 1 - half) / (leave[-1][-1] - leave[-1][half])
+    latency = sum(leave[-1][i] - arrive[i] for i in range(half, items)) / (items - half)
+    return throughput, latency
+
+
+stages = (30, 50, 20)
+t, lat = simulate(stages, capacity=1, interval=60)
+print(f&quot;one item every 60 ms:        {t:5.1f} items/s, latency {lat:5.0f} ms&quot;)
+for c in (1, 4, 16):
+    t, lat = simulate(stages, capacity=c)
+    print(f&quot;as fast as possible, room {c:2d}: {t:5.1f} items/s, latency {lat:5.0f} ms&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">simulate</span>(service, capacity, interval=<span class="py-kw">None</span>, items=<span class="py-num">400</span>):
+    n = <span class="py-bi">len</span>(service)
+    leave = [[] <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(n)]                    <span class="py-com"># leave[k][i]: when item i leaves stage k</span>
+    arrive = []
+    <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(items):
+        a = <span class="py-num">0.0</span> <span class="py-kw">if</span> interval <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> i * interval
+        <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(n):
+            ready = a <span class="py-kw">if</span> k == <span class="py-num">0</span> <span class="py-kw">else</span> leave[k - <span class="py-num">1</span>][i]    <span class="py-com"># the item reaches stage k</span>
+            free = leave[k][i - <span class="py-num">1</span>] <span class="py-kw">if</span> i &gt; <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-num">0.0</span>    <span class="py-com"># stage k has passed on the item before</span>
+            start = <span class="py-bi">max</span>(ready, free)
+            <span class="py-kw">if</span> k == <span class="py-num">0</span>:
+                arrive.<span class="py-fn">append</span>(a <span class="py-kw">if</span> interval <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">else</span> start)
+            done = start + service[k]
+            <span class="py-kw">if</span> k &lt; n - <span class="py-num">1</span> <span class="py-kw">and</span> i - capacity - <span class="py-num">1</span> &gt;= <span class="py-num">0</span>:     <span class="py-com"># room once item i - capacity - 1 has moved on</span>
+                done = <span class="py-bi">max</span>(done, leave[k + <span class="py-num">1</span>][i - capacity - <span class="py-num">1</span>])
+            leave[k].<span class="py-fn">append</span>(done)
+    half = items // <span class="py-num">2</span>
+    throughput = <span class="py-num">1000</span> * (items - <span class="py-num">1</span> - half) / (leave[-<span class="py-num">1</span>][-<span class="py-num">1</span>] - leave[-<span class="py-num">1</span>][half])
+    latency = <span class="py-bi">sum</span>(leave[-<span class="py-num">1</span>][i] - arrive[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(half, items)) / (items - half)
+    <span class="py-kw">return</span> throughput, latency
+
+
+stages = (<span class="py-num">30</span>, <span class="py-num">50</span>, <span class="py-num">20</span>)
+t, lat = <span class="py-fn">simulate</span>(stages, capacity=<span class="py-num">1</span>, interval=<span class="py-num">60</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;one item every 60 ms:        {t:5.1f} items/s, latency {lat:5.0f} ms&quot;</span>)
+<span class="py-kw">for</span> c <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">4</span>, <span class="py-num">16</span>):
+    t, lat = <span class="py-fn">simulate</span>(stages, capacity=c)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;as fast as possible, room {c:2d}: {t:5.1f} items/s, latency {lat:5.0f} ms&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>one item every 60 ms:         16.7 items/s, latency   100 ms
+as fast as possible, room  1:  20.0 items/s, latency   170 ms
+as fast as possible, room  4:  20.0 items/s, latency   320 ms
+as fast as possible, room 16:  20.0 items/s, latency   920 ms</code></pre></div>
+</div>
+<p>每 60 ms 到达一项时，流水线跟得上，没有任何项需要等待，每一项只花各阶段的 100 ms。以最快的速度供给时，无论阶段之间有多少空位，流水线每秒都交付 20 项。只有瓶颈前面的队列会被填满。一个进入第一个阶段的项，会遇到瓶颈刚开始处理一项、后面还有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 项在排队，所以它在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo stretchy="false">(</mo><mi>c</mi><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">50(c+2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">50</span><span class="mopen">(</span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> ms 后离开瓶颈，再过 20 ms 离开最后一个阶段：共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>120</mn><mo>+</mo><mn>50</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">120+50c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">120</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">50</span><span class="mord mathnormal">c</span></span></span></span> ms，瓶颈前面的每个位置贡献 50 ms。</p>
+<p>下面是用真实线程实现的同一条流水线，供你自己运行。第一个阶段以它能传出的最快速度产生项，所以它扮演了不受限制的数据源的角色。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><span class="py-tag">未运行</span><button type="button" class="copy-btn" data-copy="import queue
+import threading
+import time
+
+FIRST, LATER = 0.030, (0.050, 0.020)        # seconds of work per item at each stage
+DONE = object()
+
+
+def source(outbox, items):                  # the first stage makes items as fast as it can pass them on
+    for _ in range(items):
+        entered = time.perf_counter()
+        time.sleep(FIRST)                    # stands in for reading and decoding
+        outbox.put(entered)                  # blocks while the next queue is full
+    outbox.put(DONE)
+
+
+def stage(seconds, inbox, outbox):
+    while (item := inbox.get()) is not DONE:
+        time.sleep(seconds)                  # stands in for augmenting, copying
+        outbox.put(item)
+    outbox.put(DONE)
+
+
+def run(capacity, items=80):
+    q1, q2, out = queue.Queue(capacity), queue.Queue(capacity), queue.Queue()
+    threads = [threading.Thread(target=source, args=(q1, items)),
+               threading.Thread(target=stage, args=(LATER[0], q1, q2)),
+               threading.Thread(target=stage, args=(LATER[1], q2, out))]
+    for t in threads:
+        t.start()
+    finished, latencies = [], []
+    while (entered := out.get()) is not DONE:
+        finished.append(time.perf_counter())
+        latencies.append(finished[-1] - entered)
+    half = items // 2
+    rate = (items - 1 - half) / (finished[-1] - finished[half])
+    print(f&quot;room {capacity:2d}: {rate:5.1f} items/s, latency {1000 * sum(latencies[half:]) / (items - half):5.0f} ms&quot;)
+
+
+for capacity in (1, 4):
+    run(capacity)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> queue
+<span class="py-kw">import</span> threading
+<span class="py-kw">import</span> time
+
+FIRST, LATER = <span class="py-num">0.030</span>, (<span class="py-num">0.050</span>, <span class="py-num">0.020</span>)        <span class="py-com"># seconds of work per item at each stage</span>
+DONE = <span class="py-fn">object</span>()
+
+
+<span class="py-kw">def</span> <span class="py-def">source</span>(outbox, items):                  <span class="py-com"># the first stage makes items as fast as it can pass them on</span>
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(items):
+        entered = time.<span class="py-fn">perf_counter</span>()
+        time.<span class="py-fn">sleep</span>(FIRST)                    <span class="py-com"># stands in for reading and decoding</span>
+        outbox.<span class="py-fn">put</span>(entered)                  <span class="py-com"># blocks while the next queue is full</span>
+    outbox.<span class="py-fn">put</span>(DONE)
+
+
+<span class="py-kw">def</span> <span class="py-def">stage</span>(seconds, inbox, outbox):
+    <span class="py-kw">while</span> (item := inbox.<span class="py-fn">get</span>()) <span class="py-kw">is</span> <span class="py-kw">not</span> DONE:
+        time.<span class="py-fn">sleep</span>(seconds)                  <span class="py-com"># stands in for augmenting, copying</span>
+        outbox.<span class="py-fn">put</span>(item)
+    outbox.<span class="py-fn">put</span>(DONE)
+
+
+<span class="py-kw">def</span> <span class="py-def">run</span>(capacity, items=<span class="py-num">80</span>):
+    q1, q2, out = queue.<span class="py-fn">Queue</span>(capacity), queue.<span class="py-fn">Queue</span>(capacity), queue.<span class="py-fn">Queue</span>()
+    threads = [threading.<span class="py-fn">Thread</span>(target=source, args=(q1, items)),
+               threading.<span class="py-fn">Thread</span>(target=stage, args=(LATER[<span class="py-num">0</span>], q1, q2)),
+               threading.<span class="py-fn">Thread</span>(target=stage, args=(LATER[<span class="py-num">1</span>], q2, out))]
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> threads:
+        t.<span class="py-fn">start</span>()
+    finished, latencies = [], []
+    <span class="py-kw">while</span> (entered := out.<span class="py-fn">get</span>()) <span class="py-kw">is</span> <span class="py-kw">not</span> DONE:
+        finished.<span class="py-fn">append</span>(time.<span class="py-fn">perf_counter</span>())
+        latencies.<span class="py-fn">append</span>(finished[-<span class="py-num">1</span>] - entered)
+    half = items // <span class="py-num">2</span>
+    rate = (items - <span class="py-num">1</span> - half) / (finished[-<span class="py-num">1</span>] - finished[half])
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;room {capacity:2d}: {rate:5.1f} items/s, latency {1000 * sum(latencies[half:]) / (items - half):5.0f} ms&quot;</span>)
+
+
+<span class="py-kw">for</span> capacity <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">4</span>):
+    <span class="py-fn">run</span>(capacity)</code></pre></div>
+<p>在一台机器上（四核，CPython 3.11）运行一次，空位数为 1 时得到每秒 19.9 项、延迟 171 ms，空位数为 4 时得到每秒 19.9 项、延迟 322 ms，与模拟结果接近。<code>time.sleep</code> 会释放 GIL，所以这些线程会像真实的 I/O 那样相互重叠。</p>
+<p>下面是用 asyncio 任务实现的同一条流水线：用 <code>asyncio.Queue(capacity)</code> 和 <code>await asyncio.sleep</code> 代替 <code>queue.Queue</code> 和 <code>time.sleep</code>。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><span class="py-tag">未运行</span><button type="button" class="copy-btn" data-copy="import asyncio
+import time
+
+FIRST, LATER = 0.030, (0.050, 0.020)        # seconds of work per item at each stage
+DONE = object()
+
+
+async def source(outbox, items):            # the first stage makes items as fast as it can pass them on
+    for _ in range(items):
+        entered = time.perf_counter()
+        await asyncio.sleep(FIRST)           # stands in for reading and decoding
+        await outbox.put(entered)            # waits while the next queue is full
+    await outbox.put(DONE)
+
+
+async def stage(seconds, inbox, outbox):
+    while (item := await inbox.get()) is not DONE:
+        await asyncio.sleep(seconds)         # stands in for augmenting, copying
+        await outbox.put(item)
+    await outbox.put(DONE)
+
+
+async def run(capacity, items=80):
+    q1, q2, out = asyncio.Queue(capacity), asyncio.Queue(capacity), asyncio.Queue()
+    tasks = [asyncio.create_task(source(q1, items)),
+             asyncio.create_task(stage(LATER[0], q1, q2)),
+             asyncio.create_task(stage(LATER[1], q2, out))]
+    finished, latencies = [], []
+    while (entered := await out.get()) is not DONE:
+        finished.append(time.perf_counter())
+        latencies.append(finished[-1] - entered)
+    await asyncio.gather(*tasks)
+    half = items // 2
+    rate = (items - 1 - half) / (finished[-1] - finished[half])
+    print(f&quot;room {capacity:2d}: {rate:5.1f} items/s, latency {1000 * sum(latencies[half:]) / (items - half):5.0f} ms&quot;)
+
+
+for capacity in (1, 4):
+    asyncio.run(run(capacity))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> asyncio
+<span class="py-kw">import</span> time
+
+FIRST, LATER = <span class="py-num">0.030</span>, (<span class="py-num">0.050</span>, <span class="py-num">0.020</span>)        <span class="py-com"># seconds of work per item at each stage</span>
+DONE = <span class="py-fn">object</span>()
+
+
+<span class="py-kw">async</span> <span class="py-kw">def</span> <span class="py-def">source</span>(outbox, items):            <span class="py-com"># the first stage makes items as fast as it can pass them on</span>
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(items):
+        entered = time.<span class="py-fn">perf_counter</span>()
+        <span class="py-kw">await</span> asyncio.<span class="py-fn">sleep</span>(FIRST)           <span class="py-com"># stands in for reading and decoding</span>
+        <span class="py-kw">await</span> outbox.<span class="py-fn">put</span>(entered)            <span class="py-com"># waits while the next queue is full</span>
+    <span class="py-kw">await</span> outbox.<span class="py-fn">put</span>(DONE)
+
+
+<span class="py-kw">async</span> <span class="py-kw">def</span> <span class="py-def">stage</span>(seconds, inbox, outbox):
+    <span class="py-kw">while</span> (item := <span class="py-kw">await</span> inbox.<span class="py-fn">get</span>()) <span class="py-kw">is</span> <span class="py-kw">not</span> DONE:
+        <span class="py-kw">await</span> asyncio.<span class="py-fn">sleep</span>(seconds)         <span class="py-com"># stands in for augmenting, copying</span>
+        <span class="py-kw">await</span> outbox.<span class="py-fn">put</span>(item)
+    <span class="py-kw">await</span> outbox.<span class="py-fn">put</span>(DONE)
+
+
+<span class="py-kw">async</span> <span class="py-kw">def</span> <span class="py-def">run</span>(capacity, items=<span class="py-num">80</span>):
+    q1, q2, out = asyncio.<span class="py-fn">Queue</span>(capacity), asyncio.<span class="py-fn">Queue</span>(capacity), asyncio.<span class="py-fn">Queue</span>()
+    tasks = [asyncio.<span class="py-fn">create_task</span>(<span class="py-fn">source</span>(q1, items)),
+             asyncio.<span class="py-fn">create_task</span>(<span class="py-fn">stage</span>(LATER[<span class="py-num">0</span>], q1, q2)),
+             asyncio.<span class="py-fn">create_task</span>(<span class="py-fn">stage</span>(LATER[<span class="py-num">1</span>], q2, out))]
+    finished, latencies = [], []
+    <span class="py-kw">while</span> (entered := <span class="py-kw">await</span> out.<span class="py-fn">get</span>()) <span class="py-kw">is</span> <span class="py-kw">not</span> DONE:
+        finished.<span class="py-fn">append</span>(time.<span class="py-fn">perf_counter</span>())
+        latencies.<span class="py-fn">append</span>(finished[-<span class="py-num">1</span>] - entered)
+    <span class="py-kw">await</span> asyncio.<span class="py-fn">gather</span>(*tasks)
+    half = items // <span class="py-num">2</span>
+    rate = (items - <span class="py-num">1</span> - half) / (finished[-<span class="py-num">1</span>] - finished[half])
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;room {capacity:2d}: {rate:5.1f} items/s, latency {1000 * sum(latencies[half:]) / (items - half):5.0f} ms&quot;</span>)
+
+
+<span class="py-kw">for</span> capacity <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">4</span>):
+    asyncio.<span class="py-fn">run</span>(<span class="py-fn">run</span>(capacity))</code></pre></div>
+<p>在同一台机器上运行一次，得到每秒 19.6 项，延迟分别为 174 和 326 ms：一个线程加一个事件循环就能完成同样的工作，因为所有的工作都是等待。</p>
+<span class="section-anchor" id="feeding"></span>
+<div class="section-header"><span class="section-num">3</span><h2>为 GPU 供给数据</h2></div>
+<p>训练循环是一个时间很宝贵的消费者：等待数据的 GPU 就是被浪费的 GPU。<a href="../ai/module_10_ZH.html#s12">AI 系列模块 10</a> 针对推理服务陈述了<strong>Little 定律</strong>：在稳态下，系统中项的平均数量等于它们的到达率乘以每一项在系统中停留的平均时间，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">L=\lambda W\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">λW</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>对于输入流水线，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> 是 GPU 取走批次的速率，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> 是加载一个批次的时间，所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 就是必须同时处于准备中的批次数。</p>
+<div class="box box-example"><div class="box-label">例 3.2<span class="box-title">确定加载器的数量</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>GPU 每 50 ms 取走一个批次，即每秒 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\lambda=20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span> 个批次，而一个数据加载器读取并增强一个批次需要 200 ms。于是必须有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>20</mn><mo>×</mo><mn>0.2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L=20\times0.2=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 个批次同时在途：至少需要四个加载工作者，再加上少量预取，以吸收加载较慢的批次。少于这个数，GPU 就会空闲；多于这个数，批次会排起队来，只是白白占用内存。</p>
+</div>
+<p>PyTorch 的 <code>DataLoader</code> 遵循这种设计：<code>num_workers</code> 个进程并行加载批次，每个进程加载完整的批次；训练循环最多保持 <code>num_workers × prefetch_factor</code> 个已请求的批次，每取走一个就请求一个新的：这是不用有界队列的背压。之所以用进程而不是线程，是因为解码和数据增强常常是用 Python 写的，GIL 会把它们串行化（模块 1）。</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>本站相关内容</h2></div>
+<p><a href="../ai/module_10_ZH.html#s12">AI 系列模块 10</a> 陈述了 Little 定律，并结合延迟百分位数和负载测试，把它应用于推理服务。<a href="../cs/module_10_ZH.html#s1">计算机科学基础，模块 10</a> 讲解运行各个阶段的线程和进程是如何调度的。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">需要多少个加载器</span></div>
+<p>一个训练步需要 80 ms，加载一个批次需要 300 ms。必须有多少个批次同时在途？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>每秒 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>0.08</mn><mo>=</mo><mn>12.5</mn></mrow><annotation encoding="application/x-tex">\lambda=1/0.08=12.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/0.08</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12.5</span></span></span></span> 个批次，所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>12.5</mn><mo>×</mo><mn>0.3</mn><mo>=</mo><mn>3.75</mn><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">L=12.5\times0.3=3.75\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">12.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3.75</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>需要四个加载器，因为无法启动零点几个工作者。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">四个阶段</span></div>
+<p>各阶段分别需要 10、40、25 和 15 ms。求吞吐量，以及一项通过空流水线的延迟。如果给 40 ms 的阶段增加第二个工作者，会怎样？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>40 ms 的阶段把吞吐量限制在每秒 25 项，通过空流水线需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>40</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>15</mn><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">10+40+25+15=90</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">90</span></span></span></span> ms。有两个工作者时，第二个阶段平均每 20 ms 传出一项，所以 25 ms 的阶段成为瓶颈：每秒 40 项。一项的延迟仍然是 90 ms，因为每一项仍然只由一个工作者处理。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">突发式的生产者</span></div>
+<p>生产者每 200 ms 一次性向队列放入 10 项，消费者处理每一项需要 15 ms。队列的上界至少要多大，生产者才永远不会阻塞？如果消费者处理每一项需要 25 ms，情况会有什么变化？假设一旦有项到达，消费者就立即取走它。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>在一次突发开始时，消费者立即取走一项，所以有 9 项必须等待：上界至少为 9。随后消费者在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>×</mo><mn>15</mn><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">10\times15=150</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">150</span></span></span></span> ms 内处理完这一批，早于 200 ms 时的下一次突发，所以这个模式不断重复，9 就够了。每项 25 ms 时，消费者在 200 ms 内只能处理 8 项，而到达的有 10 项，所以每次突发后队列增长 2 项，任何上界都不够大：每秒 50 项的平均到达率超过了消费者每秒 40 项的处理速度，必须由背压让生产者慢下来。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一条流水线有 30、50 和 20 ms 三个阶段。它的吞吐量是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每秒 10 项</button></li><li><button type="button" class="quiz-opt" data-i="1">每秒 20 项</button></li><li><button type="button" class="quiz-opt" data-i="2">每秒 33 项</button></li></ol><div class="quiz-expl" hidden>最慢的阶段（每项 50 ms）决定了速率。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>生产者比它的消费者快。有界的 <code>queue.Queue</code> 会做什么无界队列不会做的事？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">在队列满时阻塞生产者，使生产者放慢到消费者的节奏</button></li><li><button type="button" class="quiz-opt" data-i="1">使消费者变快</button></li><li><button type="button" class="quiz-opt" data-i="2">丢弃最旧的项</button></li></ol><div class="quiz-expl" hidden>这种阻塞就是背压；无界队列会一直增长，直到内存耗尽。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>GPU 每 50 ms 取走一个批次，加载一个批次需要 200 ms。必须有多少个批次同时在途？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1</button></li><li><button type="button" class="quiz-opt" data-i="1">2</button></li><li><button type="button" class="quiz-opt" data-i="2">4</button></li></ol><div class="quiz-expl" hidden>Little 定律：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi><mo>=</mo><mn>20</mn><mo>×</mo><mn>0.2</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">L=\lambda W=20\times0.2=4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">λW</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">原子操作、内存顺序与无锁更新</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">GPU 如何运行一个内核</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
