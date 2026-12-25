@@ -827,6 +827,10 @@ states; [Section 10](#s10) splits the layers themselves.
 
 ### Data parallelism and the ring all-reduce
 
+::: tip title="Systems refresher"
+[Systems for AI, Module 7](../ai-systems/module_07_EN.html#alpha-beta) adds the latency term to the ring all-reduce, compares it with a tree, and costs an all-reduce across servers in stages.
+:::
+
 In **data parallelism** every GPU holds the whole model and processes a slice of the global
 batch. The gradients are averaged across GPUs by an **all-reduce** before the update, so the
 weights stay identical everywhere. Its limit is that every GPU needs the whole model.

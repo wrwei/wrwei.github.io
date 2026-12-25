@@ -98,6 +98,10 @@ automatically divide every stored model state by eight.
 
 ### Choose a layout by the limiting resource
 
+::: tip title="Systems refresher"
+[Systems for AI, Module 8](../ai-systems/module_08_EN.html#layouts) checks which of five layouts of a 13-billion-parameter model fit in memory, and costs them term by term with a step-time model.
+:::
+
 Start with the smallest micro-batch that gives a useful kernel workload and check
 model states, activations and logits. Apply state sharding within a node if it fits
 and keeps weight gathers on fast links. If activation memory or a layer's computation

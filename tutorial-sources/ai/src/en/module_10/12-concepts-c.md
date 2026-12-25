@@ -519,6 +519,10 @@ deadline or pooled distribution percentiles. Name the definition with the number
 
 ### Keep raw samples and distinguish populations
 
+::: tip title="Systems refresher"
+[Systems for AI, Module 6](../ai-systems/module_06_EN.html#variation) times code honestly: warm-up, synchronisation, medians and an interval for a speed-up.
+:::
+
 Report p50, p90 and p99 from actual samples, with their sample counts and
 measurement interval. The p99 of a pooled collection is not the average of
 its component p99s. Averaging server percentiles discards the underlying
@@ -544,6 +548,10 @@ multi-call task. Set an end-to-end task objective and inspect its actual tail.
 :::
 
 ### Queueing rises sharply near saturation
+
+::: tip title="Systems refresher"
+[Systems for AI, Module 3](../ai-systems/module_03_EN.html#pipelines) shows bounded queues holding throughput steady while each extra place adds latency.
+:::
 
 For an M/M/1 queue, with mean service time $S$ and utilisation $\rho$, mean time
 in the system is $S/(1-\rho)$. It is $2S,5S,10S,20S$ at utilisations
@@ -707,6 +715,10 @@ with its own identity, rather than an invisible continuation of the primary.
 :::
 
 ### Temperature zero does not fix the arithmetic
+
+::: tip title="Systems refresher"
+[Systems for AI, Module 2](../ai-systems/module_02_EN.html#ai) explains why parallel floating-point sums depend on their order, one source of run-to-run differences.
+:::
 
 Greedy selection is deterministic given logits. The calculation producing those
 logits can depend on batch shape, padding, reduction order, precision, hardware,

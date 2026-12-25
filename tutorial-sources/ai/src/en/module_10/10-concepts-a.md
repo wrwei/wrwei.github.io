@@ -206,6 +206,10 @@ Reporting only GPU arithmetic utilisation can therefore suggest the wrong remedy
 
 ### A matrix-matrix product reuses the weights
 
+::: tip title="Systems refresher"
+[Systems for AI, Module 5](../ai-systems/module_05_EN.html#tiling) counts how tiling through shared memory creates this reuse inside a GPU kernel.
+:::
+
 Now let $\mathbf{X}\in\mathbb{R}^{n\times B}$ contain $B$ token vectors. The
 product $\mathbf{Y}=\mathbf{W}\mathbf{X}$ performs $2mnB$ FLOPs while its ideal
 traffic is $b(mn+nB+mB)$. Therefore
@@ -476,6 +480,10 @@ or a different prompt exposes it.
 :::
 
 ## Hardware: the three numbers on a datasheet {#s4}
+
+::: tip title="Systems refresher"
+[Systems for AI, Module 4](../ai-systems/module_04_EN.html#execution) follows a kernel through the streaming multiprocessors, warps and memories behind these numbers.
+:::
 
 Capacity, bandwidth and dense compute answer three different sizing questions.
 Capacity decides whether weights, runtime buffers and the requested cache fit.

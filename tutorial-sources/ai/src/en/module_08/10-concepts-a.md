@@ -750,6 +750,10 @@ split, and its second part loses the context of its first.
 
 ### Shards and the loader
 
+::: tip title="Systems refresher"
+[Systems for AI, Module 3](../ai-systems/module_03_EN.html#feeding) sizes the loaders that keep a GPU fed with Little's law, and explains backpressure.
+:::
+
 The tokenised corpus is stored as flat arrays of token ids in shards: `uint16` when the vocabulary
 has at most 65,536 entries ([Lab 2](#lab2)'s 4,096), `uint32` above that (the case study's 152,064).
 The loader's position (shard, offset and random state) is part of every checkpoint

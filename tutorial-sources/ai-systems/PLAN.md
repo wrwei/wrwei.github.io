@@ -259,26 +259,33 @@ hierarchical all-reduce over 4 servers of 8 GPUs.
 
 #### 8. Anatomy of a training step
 
-90 minutes. Needs: Lessons 4–7; parallel layouts (AI Module 8, "Tensor, pipeline and context
-parallelism; choosing a layout").
-Lead: Put compute, communication, overlap and idle time together, and predict the step time of a
-parallel layout.
+100 minutes. Needs: Lessons 4–7; memory accounting and parallel layouts (AI Module 8, "Memory
+accounting" and "Tensor, pipeline and context parallelism; choosing a layout").
+Lead: Put compute, memory, communication, overlap and idle time together, and predict the step time of
+a parallel layout.
 
 Goals:
 - Estimate a step's compute time from FLOPs and an achievable rate.
+- Check that a layout fits in memory, with and without activation checkpointing.
 - Add the communication each kind of parallelism needs, and the part that overlap hides.
 - Compare layouts by predicted step time and MFU, against AI Module 8's rules of thumb.
 
 Sections and worked examples:
 1. *Compute.* FLOPs per step over devices × peak × an achievable fraction.
-2. *Communication and overlap.* Data-parallel all-reduce behind the backward pass, tensor-parallel
-   all-reduces on the critical path, the pipeline bubble.
-3. *Choosing a layout.* Two layouts of the same model on the same cluster, costed term by term.
+2. *Memory.* Model states with ZeRO-1, activations per token per layer under TP, the first pipeline
+   stage's activations under one-forward-one-backward, checkpointing, a 72 GB budget; micro-batches
+   defined. (Added after the Part 3 review, which found that the first draft's best layout did not fit.)
+3. *Communication and overlap.* Data-parallel all-reduce in stages across servers, with overlap limited
+   to the last micro-batch's backward pass; tensor-parallel all-reduces on the critical path; the
+   pipeline bubble.
+4. *Choosing a layout.* Five layouts of a 13B model on 32 GPUs, checked against memory and costed term
+   by term.
 
-Python: a step-time model that takes a model, a cluster and a DP × TP × PP layout and prints each term
-and the MFU (checked).
-Exercises: ★ the exposed communication when overlap hides 80% of it; ★★ the micro-batches that bring the
-bubble under 5%; ★★★ choose a layout for a given model and cluster, and justify it term by term.
+Python: a step-time and memory model that takes a model, a cluster and a DP × TP × PP layout and prints
+each term, the MFU and whether it fits (checked).
+Exercises: ★ the exposed communication when gradients accumulate; ★★ the micro-batches that bring the
+bubble under 5%; ★★★ choose a layout for a 70B model after checking memory, and justify it term by
+term; ★★★ ZeRO-2 against a pipeline, too close for the model to call.
 
 ## Demonstrations
 

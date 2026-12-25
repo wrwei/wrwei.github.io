@@ -544,6 +544,10 @@ bf16 混合精度加 Adam 的每参数 16 字节分别用在哪里？
 
 ### 数据并行与环形 all-reduce
 
+::: tip title="系统复习"
+[AI 系统，模块 7](../ai-systems/module_07_ZH.html#alpha-beta) 为环形 all-reduce 加上延迟项，与树形算法比较，并估算跨服务器分阶段进行的 all-reduce。
+:::
+
 **数据并行**中，每张 GPU 保存完整模型，处理全局 batch 的一部分。更新前，通过 **all-reduce** 在 GPU 间平均梯度，让各副本权重保持相同。限制是每张 GPU 都需容纳完整模型。
 
 All-reduce 常用环形实现。将 $N_d$ 张 GPU 排成环，把 $S$ 字节缓冲区分成 $N_d$ 块。在 **reduce-scatter** 阶段的 $N_d - 1$ 步中，每张 GPU 每步向邻居发送一块 $S/N_d$ 字节，将收到的块加到本地副本，再转发刚累加的块。$N_d - 1$ 步后，每张 GPU 持有一个已跨全部 GPU 求和的块。**all-gather** 阶段再经 $N_d - 1$ 步传递这些块，直到各 GPU 持有全部求和结果。每张 GPU 发送及接收量均为

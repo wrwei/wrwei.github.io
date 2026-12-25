@@ -197,6 +197,10 @@ Dividing gives $(1.759,2.007)$, the dense result of [Section 3](#s3).
 
 ### Query blocks, key blocks and the causal diagonal
 
+::: tip title="Systems refresher"
+[Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash) counts FlashAttention's memory traffic on an H100, and shows why it ends up limited by arithmetic rather than memory.
+:::
+
 Partition queries into blocks of $B_r$ rows and keys/values into blocks of $B_c$ rows.
 For each query block, keep per-row maxima and normalisers and a vector accumulator per
 row. Form one $B_r\times B_c$ score tile, update the statistics, and discard it. After
