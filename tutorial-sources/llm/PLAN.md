@@ -490,7 +490,10 @@ These depart from the plan above; the lessons are right and the plan is kept as 
    Linear Algebra Module 8 for least squares, not Module 7.
 6. Lesson 13's test has four endings per question, three with a verb of the wrong number, and its
    intervals are Wilson intervals, which stay sensible at 100%.
-7. Lesson 14 distils the two-block model into a one-block student at two temperatures; the soft
-   targets taught the student the agreement it fails to learn from the data alone.
+7. Lesson 14 distils the two-block model into a one-block student at three temperatures; at the
+   lowest, the soft targets taught the student the agreement it learns at best partly from the data
+   alone.
 8. Lesson 16's Python also applies the logit lens and a linear probe to Module 5's model, before the
-   toy model of superposition, which it trains at three sparsities rather than two.
+   toy model of superposition, which it trains at three sparsities rather than two. It describes
+   sparse autoencoders but trains none: the toy model already shows features as directions, and an
+   autoencoder on five features in two dimensions would add run time without a new idea.

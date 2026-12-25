@@ -14,13 +14,13 @@ goals:
 
 The first measure of a base model is its loss on held-out text, in bits per byte when tokenizers differ (Module 1). It falls smoothly with scale (Module 10), and most abilities improve with it, but it does not say which tasks a model can do. For that, models are given **benchmarks**: sets of questions with known answers. MMLU (Hendrycks and others, 2021), for instance, has four-option questions on 57 subjects, from elementary mathematics to law.
 
-A base model has not been trained to follow instructions, so it is tested by continuation. A **few-shot** prompt shows some solved examples, then the question, and lets the model continue; a zero-shot prompt shows only the question. A question with a short answer can be scored by generating text and checking it, as GSM8K does for the final number of a word problem. A multiple-choice question is usually scored without generating anything, by asking which answer the model finds most probable.
+A base model has not been trained to follow instructions, so it is tested by continuation. A **few-shot** prompt shows some solved examples, then the question, and lets the model continue; a zero-shot prompt shows only the question. A question with a short answer can be scored by generating text and checking it, as GSM8K, a set of grade-school word problems, does with the final number of each answer. A multiple-choice question is usually scored without generating anything, by asking which answer the model finds most probable.
 
 Small choices move the scores: the prompt's format, the number and choice of examples, and how the answers are scored. The developers of the evaluation harness that many papers use (Biderman and others, 2024) and of the OLMES standard (Gu and others, 2024) found that such choices change results by several points, enough to reorder models. A score means little without the exact setup beside it.
 
 ## Scoring answers {#scoring}
 
-To score a multiple-choice question, append each answer to the prompt and add up the log-probabilities of its tokens, as in Module 1: the answer's log-likelihood. The model's choice is the answer with the largest. That favours short answers, since every token costs some log-probability, and a long right answer can lose to a short wrong one. **Length normalisation** divides each answer's log-likelihood by its number of tokens, or by its number of characters, which does not depend on the tokenizer. Another fix divides each answer's probability by its probability with no question at all, so that answers that are likely anyway gain nothing (Holtzman and others, 2021). Small models are scored this way, on the answers' own text. Larger ones can also be shown the options labelled A to D and asked for the letter, and OLMES chooses between the two formats by which works for the model.
+To score a multiple-choice question, append each answer to the prompt and add up the log-probabilities of its tokens, as in Module 1: the answer's log-likelihood. The model's choice is the answer with the largest. That favours short answers, since every token costs some log-probability, and a long right answer can lose to a short wrong one. **Length normalisation** divides each answer's log-likelihood by its number of tokens, or by its number of characters, which does not depend on the tokenizer. Another fix divides each answer's probability by its probability after a neutral prompt, such as "Answer:", in place of the question, so that answers that are likely anyway gain nothing (Holtzman and others, 2021). Scoring the answers' own text, by any of these rules, suits small models. Larger ones can also be shown the options labelled A to D and asked for the letter, and OLMES chooses between the two formats by which works for the model.
 
 ::: example Three ways to score
 A question has two answers. "cat" is one token with log-probability $-2.0$; "the small cat" is three tokens with log-probabilities adding up to $-4.5$. By total log-probability the model picks "cat", since $-2.0>-4.5$. Per token it picks "the small cat", at $-1.5$ against $-2.0$. Per character, counting the spaces, it also picks "the small cat": $-4.5/13\approx-0.35$ against $-2.0/3\approx-0.67$.
@@ -40,20 +40,21 @@ A benchmark score is an average over a sample of questions, and another sample w
 $$
 \mathrm{SE}=\sqrt{\frac{p(1-p)}{n}},
 $$
-and an approximate 95% interval is the score plus or minus $1.96\,\mathrm{SE}$. Near 0% or 100% this simple interval fails, and at 100% it shrinks to nothing; the Wilson interval, which the compute block uses, does not.
+and an approximate 95% interval is the score plus or minus $1.96\,\mathrm{SE}$. Near 0% or 100% this simple interval fails, and at 100% it shrinks to nothing. The **Wilson interval**, which the compute block uses, does not: it keeps every accuracy $p$ whose own interval, $p\pm1.96\sqrt{p(1-p)/n}$, contains the observed score. With no errors in $n$ questions it runs from $1/(1+1.96^2/n)$ to 1.
 
 ::: example An interval for a score
-A model scores 70% on 1,000 questions. Its standard error is $\sqrt{0.7\times0.3/1000}\approx0.0145$, so the 95% interval is $\pm1.96\times0.0145\approx\pm2.8$ points: 67.2% to 72.8%. On 100 questions the same score is $\pm9.0$ points.
+A model scores 70% on 1,000 questions. Its standard error is $\sqrt{0.7\times0.3/1000}\approx0.0145$, so the 95% interval is $\pm1.96\times0.0145\approx\pm2.8$ points: 67.2% to 72.8%. On 100 questions the same score is $\pm9.0$ points. A perfect 600 out of 600 has a simple interval of no width at all, but a Wilson interval from $1/(1+1.96^2/600)\approx99.4\%$ to 100%.
 ```check
 se_ = sqrt(Rational(7, 10)*Rational(3, 10)/1000)
 rounds(se_, "0.0145")
 rounds(Rational(196, 100)*se_*100, "2.8")
 rounds(70 - Rational(196, 100)*se_*100, "67.2")
 rounds(Rational(196, 100)*sqrt(Rational(21, 100)/100)*100, "9.0")
+rounds(100/(1 + Rational(196, 100)**2/600), "99.4")
 ```
 :::
 
-Two models compared on separate question sets each bring their own sampling error. Compared on the same questions, much of it cancels, because the questions both get right or both get wrong say nothing about which is better. The difference in accuracy is then the number of questions only the first model gets right, minus the number only the second does, divided by $n$. Its standard error depends only on those disagreements: with $a$ and $b$ of them, it is $\sqrt{a+b-(a-b)^2/n}\,/\,n$.
+Two models compared on separate question sets each bring their own sampling error. Compared on the same questions, much of it cancels, because the questions both get right or both get wrong say nothing about which is better. The difference in accuracy is then the number of questions only the first model gets right, minus the number only the second does, divided by $n$. Its standard error depends only on those disagreements: with $a$ and $b$ of them, it is $\sqrt{a+b-(a-b)^2/n}\,/\,n$. With only a few disagreements, use McNemar's exact test instead ([Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#paired)).
 
 ::: example Paired evidence
 Two models answer 1,000 questions: the first gets 720 right, the second 700. They disagree on 100: the first alone is right on 60, the second alone on 40. Treated as separate samples, the difference of 2 points has standard error $\sqrt{(0.72\times0.28+0.7\times0.3)/1000}\approx0.0203$, and its 95% interval, $\pm4.0$ points, includes zero. Paired, it has standard error $\sqrt{100-20^2/1000}/1000\approx0.0100$, and the interval, $\pm2.0$ points, runs from 0.04 to 3.96: just above zero. Pairing halved the uncertainty.
@@ -113,7 +114,6 @@ words = sorted(set(train))
 index = {w: i for i, w in enumerate(words)}
 train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
 V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
-ENTROPY = 2.4648                                      # bits per token, from Module 1
 
 
 def init(layers, seed=0):
@@ -189,8 +189,6 @@ def batch(ids, size, rs):
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
-
-
 def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
     """Module 5's training run: AdamW, decay on the matrices only."""
     p, rs = init(layers), np.random.default_rng(1)
@@ -264,8 +262,9 @@ def paired(a, b):
 
 for a, b in ((("two blocks", "per token"), ("two blocks", "sum")), (("two blocks", "per token"), ("one block", "per token"))):
     only_a, only_b, diff, low, high = paired(right[a], right[b])
-    print(f"{' '.join(a)} against {' '.join(b)}: right only by the first {only_a}, only by the second {only_b};"
-          f" difference {diff:.3f}, 95% interval {low:.3f} to {high:.3f}")
+    print(f"{' '.join(a)} against {' '.join(b)}:")
+    print(f"  right only by the first {only_a}, only by the second {only_b}")
+    print(f"  difference {diff:.3f}, 95% interval {low:.3f} to {high:.3f}")
 context, options = questions[example]
 print("a question the two scorings answer differently, after:", " ".join(context))
 for option, (total, k) in zip(options, example_scores):
@@ -278,8 +277,12 @@ one block   sum            0.787   0.752-0.818   0.239
 one block   per token      0.820   0.787-0.849   0.239
 two blocks  sum            0.947   0.926-0.962   0.930
 two blocks  per token      1.000   0.994-1.000   1.000
-two blocks per token against two blocks sum: right only by the first 32, only by the second 0; difference 0.053, 95% interval 0.035 to 0.071
-two blocks per token against one block per token: right only by the first 108, only by the second 0; difference 0.180, 95% interval 0.149 to 0.211
+two blocks per token against two blocks sum:
+  right only by the first 32, only by the second 0
+  difference 0.053, 95% interval 0.035 to 0.071
+two blocks per token against one block per token:
+  right only by the first 108, only by the second 0
+  difference 0.180, 95% interval 0.149 to 0.211
 a question the two scorings answer differently, after: the bee
   follows the red red dog .        total -10.57 nats, per token  -1.76
   follow a bee .                   total -10.37 nats, per token  -2.59
@@ -288,7 +291,7 @@ a question the two scorings answer differently, after: the bee
 ```
 :::
 
-Every wrong ending has a verb of the wrong number, so a model that tracks agreement should never miss. Scored per token, the two-block model gets all 600. Scored by total log-probability, it misses 32: wherever a wrong ending is shorter than the right one, its fewer tokens can outweigh the cost of the wrong verb, as in the question printed. The one-block model gains a little from normalisation too, but after a near phrase it is at chance, 0.239, since it cannot tell which number the verb needs (Module 5). On the same questions the two-block model is 18 points better, all of it on the questions with a near phrase. At 100% the interval is 0.994 to 1, not a point: with no errors in 600 questions, the true error rate could still be about half a per cent.
+Every wrong ending has a verb of the wrong number, so a model that tracks agreement should never miss. Scored per token, the two-block model gets all 600. Scored by total log-probability, it misses 32: wherever a wrong ending is shorter than the right one, its fewer tokens can outweigh the cost of the wrong verb, as in the question printed. The one-block model gains a little from normalisation too, but after a near phrase it is near chance, 0.239, since it cannot tell which number the verb needs (Module 5). On the same questions the two-block model is 18 points better, all of it on the questions with a near phrase. At 100% the interval is 0.994 to 1, not a point: with no errors in 600 questions, the true error rate could still be about half a per cent.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -348,7 +351,7 @@ rounds(((Rational(196, 100) + Rational(84, 100))/Rational(196, 100))**2, "2.04")
 - [x] Every token costs log-probability, so a short wrong answer can beat a long right one
 - [ ] Long answers are always wrong
 - [ ] The model cannot compute the probability of more than one token
-> Dividing by the number of tokens or characters removes the penalty for length.
+> Dividing by the number of tokens or characters reduces the penalty for length.
 
 ? A model scores 70% on 1,000 questions. Roughly what is the 95% interval?
 - [ ] ±0.5 points

@@ -6,15 +6,15 @@ needs: Modules 5, 9 and 13
 lead: Look inside a trained model, then decide what to measure and publish before releasing it.
 goals:
   - Apply the logit lens and a linear probe to Module 5's model
-  - Explain superposition, and why sparse autoencoders find more features than dimensions (Elhage and others, 2022)
+  - Explain superposition (Elhage and others, 2022), and why sparse autoencoders find more features than dimensions (Cunningham and others, 2023)
   - List what a model card records: data, evaluations, limits, memorisation and energy
 ---
 
 ## Reading the residual stream {#lens}
 
-Every block of a decoder adds its output to the residual stream, and the output layer reads only the last version of it (Module 4). The **logit lens** (nostalgebraist, 2020) applies the output layer to the stream after every block, to see what the model would predict if it stopped there. The stream in the middle of a model is not written for the output layer, so the lens can mislead, and the tuned lens (Belrose and others, 2023) learns a small linear map for each block instead.
+Every block of a decoder adds its output to the residual stream, and the output layer reads only the last version of it (Module 4). The **logit lens** (nostalgebraist, 2020) applies the final normalisation and the output layer to the stream after every block, to see what the model would predict if it stopped there. The stream in the middle of a model is not written for the output layer, so the lens can mislead, and the tuned lens (Belrose and others, 2023) learns an affine map for each block, applied before the output layer, instead.
 
-A **probe** asks whether some property can be read from the stream. Collect the stream at many positions, label each with the property, and train a linear classifier on part of them (Alain and Bengio, 2016). High accuracy on the rest shows that the property is there and linearly readable, not that the model uses it. And a probe powerful enough can learn the task itself, which Hewitt and Liang (2019) test with control tasks that only the probe could learn. To show that the model uses something, change it and watch the output. **Activation patching** runs the model on two inputs that differ in one detail and copies an activation from one run into the other: if the output switches, that activation carried the detail. Meng and others (2022) located factual recall in the middle layers' MLPs this way, then edited single facts by changing those weights.
+A **probe** asks whether some property can be read from the stream. Collect the stream at many positions, label each with the property, and train a linear classifier on part of them (Alain and Bengio, 2016). High accuracy on the rest shows that the property is there and linearly readable, not that the model uses it. And a probe powerful enough can learn the task itself, which Hewitt and Liang (2019) test with control tasks that only the probe could learn. To show that the model uses something, change it and watch the output. **Activation patching** runs the model on two inputs that differ in one detail and copies an activation from one run into the other: if the output switches, that activation carried the detail. Meng and others (2022) located factual recall in the middle layers' MLPs with a variant that corrupts the subject with noise instead of using a second input, then edited single facts by changing those weights.
 
 ::: example Reading an intermediate stream
 A model of width 2 has, after its first block, the stream $(2,1)$ at some position. Its output layer gives "cat", "cats" and "sees" the columns $(1,0)$, $(0,1)$ and $(-1,1)$. The logit lens computes the logits $(2,1,-1)$ and the distribution $(0.705,0.259,0.035)$: halfway through, the model already leans to "cat".
@@ -37,7 +37,7 @@ One might hope that each neuron stands for one feature of the input. Often it do
 If a model's features are directions, possibly more of them than dimensions, then reading the neurons one by one cannot find them. A **sparse autoencoder** learns them instead: it maps an activation to many more numbers than its dimensions, most of them zero, and back again, and each of those numbers is a candidate feature. Cunningham and others (2023) found that features learned this way from a language model's activations were easier to interpret than its neurons.
 
 ::: example Five features in two dimensions
-Store five features as unit vectors 72° apart, read back each one as $\max(0,\,w_j\cdot h+b)$ with $b=-\cos72°\approx-0.309$. With only feature 1 present, at value 1, it reads $1-0.309=0.691$, its two neighbours read $\cos72°-0.309=0$, and the other two $\cos144°-0.309<0$, cut to 0. With features 1 and 3 present at once, feature 2, between them, reads $2\cos72°-0.309\approx0.309$: an error that only arises when two features coincide.
+Store five features as unit vectors 72° apart, read back each one as $\max(0,\,w_j\cdot h+b)$ with $b=-\cos72°\approx-0.309$. With only feature 1 present, at value 1, it reads $1-0.309=0.691$, its two neighbours read $\cos72°-0.309=0$, and the other two $\cos144°-0.309<0$, cut to 0. With features 1 and 3 present at once, feature 2, between them, reads $2\cos72°-0.309\approx0.309$, and features 1 and 3 themselves read $1+\cos144°-0.309<0$, cut to 0: errors that only arise when two features coincide.
 ```check
 c72, c144 = cos(2*pi/5), cos(4*pi/5)
 rounds(c72, "0.309")
@@ -46,6 +46,7 @@ same(simplify(c72 - (sqrt(5) - 1)/4), 0)
 same(simplify(c144 + (sqrt(5) + 1)/4), 0)
 holds(c144 - c72 < 0)
 rounds(2*c72 - c72, "0.309")
+holds(1 + c144 - c72 < 0)
 ```
 :::
 
@@ -92,7 +93,6 @@ words = sorted(set(train))
 index = {w: i for i, w in enumerate(words)}
 train_ids, test_ids = np.array([index[w] for w in train]), np.array([index[w] for w in test])
 V, T, d, f = len(words), 16, 32, 64                   # vocabulary, context, width, MLP width
-ENTROPY = 2.4648                                      # bits per token, from Module 1
 
 
 def init(layers, seed=0):
@@ -166,8 +166,6 @@ def loss_and_grads(p, X, Y):
 def batch(ids, size, rs):
     starts = rs.integers(0, len(ids) - T - 1, size)
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
-
-
 
 
 def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
@@ -282,9 +280,9 @@ features active    lengths of the five columns of W   stored   angles between st
 ```
 :::
 
-The logit lens shows the prediction forming. Decoded straight after the embedding, the stream scores 4.72 bits per token, worse than Module 1's unigram model, since the output layer was never trained to read it there. After the first block it scores 3.71, and after the second 2.479, the model's own output. The probe shows where the subject's number travels. At the last word of a near phrase, where the verb is predicted, the number cannot be read after the embedding, 0.508, nor after the first block, 0.524, but after the second it can, perfectly. The second block's attention brings it there, consistent with Module 5's account, in which the first block marks the subject and the second fetches it. The 0.508 also serves as a control, since that word's own embedding says nothing about the subject.
+The logit lens shows the prediction forming. Decoded straight after the embedding, the stream scores 4.72 bits per token, worse than Module 1's unigram model, since the output layer was never trained to read it there. After the first block it scores 3.71, and after the second 2.479, the model's own output. The probe shows where the subject's number travels. At the last word of a near phrase, where the verb is predicted, the number cannot be read after the embedding, 0.508, nor after the first block, 0.524, but after the second it can, perfectly. Only attention moves information between positions, so the second block's attention must bring it there, at least in a form a linear probe can read, consistent with Module 5's account, in which the first block marks the subject and the second fetches it. The 0.508 also serves as a baseline, since that word's own embedding says nothing about the subject.
 
-The toy model changes shape with sparsity. With every feature present, it stores the two most important at right angles and drops the other three, outputting their average instead. Present 10% of the time, four features fit, in two antipodal pairs. Present 5% of the time, all five fit, in a pentagon about 72° apart. With other random seeds the sparsest setting sometimes stops at four.
+The toy model changes shape with sparsity. With every feature present, it stores the two most important at right angles and drops the other three, outputting their average instead. Present 10% of the time, four features fit, in two antipodal pairs, though not the four most important: this run left out the third, an arrangement with a higher loss than leaving out the fifth, which training does not always escape. Present 5% of the time, all five fit, in a pentagon about 72° apart. With other random seeds the 10% setting stores three, four or five features, and the sparsest sometimes stops at four.
 
 ## Release {#release}
 
@@ -305,12 +303,14 @@ Before a model is released, its makers measure what it might do wrong and publis
 :::: exercise A probe's accuracy {#ex-16-1} ★
 A probe labels 200 held-out phrases as singular or plural. Of 100 truly plural ones it calls 88 plural; of 100 truly singular ones it calls 92 singular. What are its accuracy, and its precision and recall for "plural"? Give a 95% interval for the accuracy.
 ::: solution
-It is right on $88+92=180$ of 200, 90%. It calls $88+8=96$ phrases plural, of which 88 are, a precision of 0.917, and finds 88 of the 100 plurals, a recall of 0.88. The standard error is $\sqrt{0.9\times0.1/200}\approx0.0212$, so the interval is about $\pm4.2$ points (Module 13).
+It is right on $88+92=180$ of 200, 90%. It calls $88+8=96$ phrases plural, of which 88 are, a precision of 0.917, and finds 88 of the 100 plurals, a recall of 0.88. The standard error is $\sqrt{0.9\times0.1/200}\approx0.0212$, so the interval is about $\pm4.2$ points, 85.8% to 94.2% (Module 13).
 ```check
 same(Rational(88 + 92, 200), Rational(9, 10))
 rounds(Rational(88, 88 + 8), "0.917")
-same(Rational(88, 100), Rational(22, 25))
+rounds(Rational(88, 100), "0.88")
 rounds(Rational(196, 100)*sqrt(Rational(9, 10)*Rational(1, 10)/200)*100, "4.2")
+rounds(90 - Rational(196, 100)*sqrt(Rational(9, 10)*Rational(1, 10)/200)*100, "85.8")
+rounds(90 + Rational(196, 100)*sqrt(Rational(9, 10)*Rational(1, 10)/200)*100, "94.2")
 ```
 :::
 ::::

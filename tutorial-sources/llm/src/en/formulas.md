@@ -76,7 +76,7 @@ lead: Keep the conditions beside each equation.
 | Paired difference | $(a-b)/n$, standard error $\sqrt{a+b-(a-b)^2/n}\,/\,n$ | $a$, $b$ questions only the first or only the second model gets right. |
 | Questions needed | $n\approx z^2\sigma^2/h^2$ | Half-width $h$; $\sigma^2=2p(1-p)$ on separate sets, about the disagreement rate when paired. |
 | LoRA update | $W'=W+\dfrac{\alpha}{r}BA$, with $r(d_{\text{in}}+d_{\text{out}})$ trained parameters | $A$ is $r\times d_{\text{in}}$, $B$ is $d_{\text{out}}\times r$ and starts at zero. |
-| Distillation loss | $T^2\,\mathrm{CE}\big(\mathrm{softmax}(z_t/T),\mathrm{softmax}(z_s/T)\big)$ | Gradient $T(p_s-p_t)$; the $T^2$ keeps its size independent of $T$. |
+| Distillation loss | $\tau^2\,\mathrm{CE}\big(\mathrm{softmax}(z_t/\tau),\mathrm{softmax}(z_s/\tau)\big)$ | Gradient $\tau(p_s-p_t)$ in the student's logits; the $\tau^2$ keeps its size, and its balance with a hard-target loss, about independent of a high $\tau$. |
 | CLIP loss | $\tfrac12\big(\mathrm{CE}_{\text{rows}}+\mathrm{CE}_{\text{columns}}\big)$ of $S/\tau$ | $S$ the cosine similarities of a batch's images and captions, true pairs on the diagonal. |
 | Patches | $(H/P)\times(W/P)$ tokens of $P^2C$ numbers | An $H\times W$ image with $C$ channels, patches of $P\times P$. |
 | Active parameters of a mixture of experts | Shared parameters $+\,k\times$ one expert, per layer | $N$ experts, top $k$ for each token. |

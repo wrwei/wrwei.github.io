@@ -140,10 +140,11 @@ lead: Look up the terms used in the lessons.
 | Term | Meaning |
 |---|---|
 | Benchmark | A set of questions with known answers, used to compare models. |
-| Few-shot prompt | A prompt that shows some solved examples before the question. |
+| Few-shot prompt | A prompt that shows some solved examples before the question; a zero-shot prompt shows none. |
 | Length normalisation | Dividing an answer's log-likelihood by its number of tokens or characters. |
 | Standard error | The standard deviation of an estimate, such as an accuracy, across samples of questions. |
 | Paired comparison | Comparing two models on the same questions, so that only their disagreements carry noise. |
+| Wilson interval | A confidence interval for a proportion: every value whose own normal interval contains the observed proportion. It stays sensible near 0 and 1. |
 | Full fine-tuning | Updating every weight of a pretrained model on a task. |
 | LoRA | Learning a weight update as the product of two thin matrices, with the pretrained weights frozen. |
 | QLoRA | LoRA on a model whose frozen weights are stored in 4 bits. |
@@ -157,7 +158,7 @@ lead: Look up the terms used in the lessons.
 | Mixture of experts | A layer of several MLPs, the experts, of which a router chooses a few for each token. |
 | Active parameters | The parameters used for one token; in a mixture of experts, fewer than the total. |
 | Load-balancing loss | An auxiliary loss that pushes a router to spread tokens evenly over its experts. |
-| State-space model | A sequence model built on a linear recurrence, computable as a convolution. |
+| State-space model | A sequence model built on a linear recurrence, computable as a convolution when its matrices do not depend on the input. |
 | Logit lens | Applying the output layer to the residual stream after an intermediate block. |
 | Probe | A small classifier trained to read a property from a model's activations. |
 | Activation patching | Copying an activation from one run into another to test whether it carries some information. |
