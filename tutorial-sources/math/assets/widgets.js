@@ -909,6 +909,51 @@
     raceMode.addEventListener('change',raceStart);
     raceStart();
   }
+  var warpRoot=document.querySelector('[data-widget="warp"]');
+  if(warpRoot){
+    warpRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'步长（字）':'Stride (words)')+'<input data-warp-stride type="number" min="1" max="32" step="1" value="1"></label><label>'+(zh?'起点偏移（字）':'Shift (words)')+'<input data-warp-shift type="number" min="0" max="31" step="1" value="0"></label><label style="flex-direction:row;align-items:center;min-height:36px"><input data-warp-branch type="checkbox" style="min-height:0;width:1.1rem;height:1.1rem;margin:0"> '+(zh?'一半线程走另一分支':'Half the lanes branch')+'</label><button type="button" data-warp-reset>'+(zh?'重置':'Reset')+'</button></div><p class="warp-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 200" role="img" aria-label="'+(zh?'每一行是 128 字节的一段内存，分成四个 32 字节的扇区；蓝色格子是 32 个线程读取的 4 字节字，橙色框是被取回的扇区。下方显示每一轮中工作的线程。':'Each row is 128 bytes of memory, split into four 32-byte sectors; blue cells are the 4-byte words the 32 lanes read, and orange outlines mark the sectors fetched. Below, the lanes that work in each pass.')+'"></svg>';
+    var warpStride=warpRoot.querySelector('[data-warp-stride]'),warpShift=warpRoot.querySelector('[data-warp-shift]'),warpBranch=warpRoot.querySelector('[data-warp-branch]'),warpSvg=warpRoot.querySelector('svg'),warpStatus=warpRoot.querySelector('.warp-status');
+    function warpDraw(){
+      var stride=Number(warpStride.value),shift=Number(warpShift.value),branch=warpBranch.checked,d=warpRoot.dataset;
+      if(!(Number.isInteger(stride)&&stride>=1&&stride<=32&&Number.isInteger(shift)&&shift>=0&&shift<=31)){
+        d.valid='false';warpStatus.textContent=zh?'步长须为 1 到 32 的整数，偏移须为 0 到 31 的整数。':'The stride must be a whole number from 1 to 32, and the shift from 0 to 31.';return;
+      }
+      var words=[],sectors={},lines={};
+      for(var t=0;t<32;t++){var w=shift+stride*t;words.push(w);sectors[Math.floor(w*4/32)]=true;lines[Math.floor(w*4/128)]=true;}
+      var sectorList=Object.keys(sectors).map(Number),lineList=Object.keys(lines).map(Number).sort(function(a,b){return a-b;});
+      var nSec=sectorList.length,fetched=nSec*32,eff=100*128/fetched,laneEff=branch?50:100;
+      var wordSet={};words.forEach(function(w){wordSet[w]=true;});
+      var top=36,rowH=16,cell=18,left=82,out='';
+      out+='<text x="'+left+'" y="22" fill="#1a2e4a">'+(zh?'内存（每行 128 字节 = 4 个扇区）':'Memory (each row 128 bytes = 4 sectors)')+'</text>';
+      lineList.forEach(function(line,r){
+        var y=top+r*rowH;
+        out+='<text x="'+(left-8)+'" y="'+(y+12)+'" text-anchor="end" fill="#94a3b8">'+(line*128)+'</text>';
+        for(var s=0;s<4;s++){
+          var sec=line*4+s,got=!!sectors[sec];
+          out+='<rect x="'+(left+s*8*cell)+'" y="'+y+'" width="'+(8*cell)+'" height="'+(rowH-2)+'" fill="'+(got?'#fde7d9':'#ffffff')+'" stroke="'+(got?'#c2410c':'#e2e8f0')+'"/>';
+          for(var k=0;k<8;k++){var w=sec*8+k;if(wordSet[w])out+='<rect x="'+(left+(s*8+k)*cell+2)+'" y="'+(y+2)+'" width="'+(cell-4)+'" height="'+(rowH-6)+'" fill="#2563eb"/>';}
+        }
+      });
+      var y0=top+lineList.length*rowH+26;
+      var passes=branch?[[0,16],[16,32]]:[[0,32]];
+      passes.forEach(function(p,i){
+        var y=y0+i*24;
+        out+='<text x="'+(left-8)+'" y="'+(y+12)+'" text-anchor="end" fill="#1a2e4a">'+(branch?(zh?'第 '+(i+1)+' 轮':'pass '+(i+1)):(zh?'一轮':'one pass'))+'</text>';
+        for(var t=0;t<32;t++){var on=t>=p[0]&&t<p[1];out+='<rect x="'+(left+t*cell+2)+'" y="'+y+'" width="'+(cell-4)+'" height="16" fill="'+(on?'#1a2e4a':'#e2e8f0')+'"/>';}
+      });
+      var height=y0+passes.length*24+10;
+      warpSvg.setAttribute('viewBox','0 0 680 '+height);
+      warpSvg.innerHTML=out;
+      var msg=zh?('32 个线程共读取 128 字节；这个线程束取回 '+nSec+' 个扇区，共 '+fetched+' 字节，其中 '+eff.toFixed(1)+'% 被用到。'):('The 32 lanes read 128 bytes; the warp fetches '+nSec+' sector'+(nSec>1?'s':'')+', '+fetched+' bytes, of which '+eff.toFixed(1)+'% are used.');
+      msg+=branch?(zh?' 分支把线程束分成两半：两条路径依次执行，每轮有一半线程空闲，只有 50% 的线程时隙在工作。':' The branch splits the warp: it runs both paths in turn with half the lanes idle in each, so only 50% of the lane slots do work.'):(zh?' 所有线程走同一条路径。':' All lanes follow one path.');
+      warpStatus.textContent=msg;
+      d.valid='true';d.stride=String(stride);d.shift=String(shift);d.sectors=String(nSec);d.fetched=String(fetched);d.efficiency=eff.toFixed(1);d.branch=String(branch);d.laneEfficiency=String(laneEff);
+    }
+    [warpStride,warpShift].forEach(function(i){i.addEventListener('input',warpDraw);});
+    warpBranch.addEventListener('change',warpDraw);
+    warpRoot.querySelector('[data-warp-reset]').addEventListener('click',function(){warpStride.value='1';warpShift.value='0';warpBranch.checked=false;warpDraw();});
+    warpDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};

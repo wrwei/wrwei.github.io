@@ -35,3 +35,31 @@ lead: Look up the terms used in the lessons.
 | Throughput | Items completed per unit of time. |
 | Latency | The time one item takes from entering to leaving. |
 | Little's law | In steady state, items in the system equal their arrival rate times the time each spends there. |
+
+## Inside the GPU {#gpu}
+
+| Term | Meaning |
+|---|---|
+| Kernel | A function that a GPU runs on many threads at once. |
+| Grid and block | All the threads of a kernel launch, and the groups of them that each run on one SM. |
+| Streaming multiprocessor (SM) | One of a GPU's processors, with its own arithmetic units, registers and shared memory. |
+| Warp | 32 threads that issue the same instruction together. |
+| SIMT | Single instruction, multiple threads: the warp's way of running. |
+| Register | The fastest storage, private to one thread. |
+| Shared memory | Fast on-chip memory shared by the threads of a block and managed by the kernel. |
+| Global memory | The GPU's large main memory (HBM), visible to all threads. |
+| Tensor core | A unit that multiplies small matrices in one instruction. |
+| Sector | The 32-byte unit in which global memory is read. |
+| Coalesced access | A warp's loads that fall in as few sectors as possible. |
+| Branch divergence | Threads of one warp taking different paths, which then run one after the other. |
+| Occupancy | Resident warps as a fraction of the most an SM can hold. |
+| Arithmetic intensity | FLOPs per byte moved to or from memory. |
+| Tiling | Splitting operands into tiles kept in fast memory, so that each number fetched is reused. |
+| Kernel fusion | Running several operations as one kernel, so that intermediates stay in fast memory. |
+| Warm-up | Runs made before timing, to pay one-off costs such as compilation and first-touch of memory. |
+| Synchronisation (timing) | Waiting for queued GPU work to finish before reading the clock. |
+| Interquartile range | The spread from the 25th to the 75th percentile. |
+| Bootstrap | Estimating an interval by resampling the data with replacement. |
+| Model FLOPs utilisation (MFU) | The model's FLOPs per second as a fraction of the hardware's peak. |
+| Hardware FLOPs utilisation | All FLOPs actually run, including recomputation, as a fraction of the peak. |
+| Profile | A timeline of the kernels, launches, copies and communication of a run. |

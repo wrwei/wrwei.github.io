@@ -15,3 +15,18 @@ lead: Keep the conditions beside each equation.
 | Pipeline throughput | $1/\max_k t_k$ | Stage times $t_k$; the slowest stage is the bottleneck. |
 | Pipeline latency, unloaded | $\sum_k t_k$ | Every stage free when the item arrives. |
 | Little's law | $L=\lambda W$ | Steady state: items in the system, arrival rate, time each spends there. |
+
+## Inside the GPU {#gpu}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Sectors fetched by a warp | the number of distinct 32-byte sectors its 32 addresses touch | 4 for neighbouring 4-byte words; 32 for a stride of 8 words or more. |
+| Access efficiency | bytes used / bytes fetched | 100% when coalesced; 12.5% with every lane in its own sector. |
+| Occupancy | resident warps / maximum warps | Limited by registers, shared memory, threads and blocks per SM. |
+| Threads allowed by registers | $65{,}536/\text{registers per thread}$ | H100 SM; at most 2,048. |
+| Traffic of an $n\times n$ product | $2n^3$ numbers without reuse; $2n^3/b$ with $b\times b$ tiles | Plus $n^2$ to write $C$. |
+| Arithmetic intensity | FLOPs / bytes moved | Below about 295 FLOP/byte an H100 kernel is limited by memory. |
+| Elementwise $y=ax+b$, bf16 | 2 FLOPs per 4 bytes $=0.5$ FLOP/byte | A chain of $k$ unfused operations moves $4k$ bytes per element; fused, 4. |
+| Standard attention, one head | $4N^2+4Nd$ numbers | Writes and reads the score and probability matrices. |
+| FlashAttention, one head | $2Nd(1+N/B_r)$ numbers; about $4Nd$ if the re-reads hit the cache | $B_r$ query rows per block. |
+| MFU | $\dfrac{\text{model FLOPs per step}/\text{step time}}{\text{devices}\times\text{peak FLOP/s}}$ | Model FLOPs often from the $6ND$ shortcut. |
