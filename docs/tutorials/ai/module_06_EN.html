@@ -116833,6 +116833,9 @@ multiplied by <span class="math-i">e^{-1/\sqrt2}=0.493069</span>. Thus <span cla
 Dividing gives <span class="math-i">(1.759,2.007)</span>, the dense result of <a href="#s3">Section 3</a>.</p>
 </div>
 <h3>Query blocks, key blocks and the causal diagonal</h3>
+<div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
+<p><a href="../ai-systems/module_05_EN.html#flash">Systems for AI, Module 5</a> counts FlashAttention’s memory traffic on an H100, and shows why it ends up limited by arithmetic rather than memory.</p>
+</div>
 <p>Partition queries into blocks of <span class="math-i">B_r</span> rows and keys/values into blocks of <span class="math-i">B_c</span> rows.
 For each query block, keep per-row maxima and normalisers and a vector accumulator per
 row. Form one <span class="math-i">B_r\times B_c</span> score tile, update the statistics, and discard it. After

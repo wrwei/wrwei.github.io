@@ -1,0 +1,51 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Systems for AI</title>
+  <meta name="description" content="Diagnose the errors that most often make concurrent or parallel code slow or wrong.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems for AI</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Threads, processes and asyncio in Python<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Atomics, memory order and lock-free updates<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Queues, pipelines and backpressure<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How a GPU runs a kernel<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Fast kernels through tiling and fusion<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measuring performance honestly<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>The cost of communication<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Anatomy of a training step<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">Concurrency in practice</span></a><a href="#part2"><span class="num">2</span><span class="side-t">Inside the GPU</span></a><a href="#part3"><span class="num">3</span><span class="side-t">Communication and the whole step</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="ai-systems-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems for AI · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Diagnose the errors that most often make concurrent or parallel code slow or wrong.</p></div>
+  <div class="content"><span class="section-anchor" id="part1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Concurrency in practice</h2></div>
+<ul>
+<li><strong>Add threads to speed up pure-Python computation.</strong> The GIL lets one thread run Python bytecode at a time: four threads counted primes in 1.43 s against 1.41 s for one. Use processes. See <a href="module_01_EN.html#models">Module 1</a>.</li>
+<li><strong>Read Amdahl’s limit as a target.</strong> With 99% of the work parallel, 64 cores give a speed-up of 39, not 64, and the limit of 100 is never reached. See <a href="module_01_EN.html#limits">Module 1</a>.</li>
+<li><strong>Assume <code>x = x + 1</code> is one step.</strong> It is a load, an add and a store; in 18 of the 20 interleavings of two increments, an update is lost. See <a href="module_02_EN.html#interleavings">Module 2</a>.</li>
+<li><strong>Expect bit-identical sums from atomic additions.</strong> Their order changes from run to run: 100 orders of the same 1,000 numbers gave 20 different sums. See <a href="module_02_EN.html#ai">Module 2</a>.</li>
+<li><strong>Enlarge a queue to make a pipeline faster.</strong> The bottleneck sets the throughput; each extra place before it only adds latency, 50 ms in the example. See <a href="module_03_EN.html#pipelines">Module 3</a>.</li>
+<li><strong>Put an unbounded queue between a fast producer and a slow consumer.</strong> It grows by 33 items a second in the example until memory runs out; bound it, and let backpressure slow the producer. See <a href="module_03_EN.html#queues">Module 3</a>.</li>
+</ul>
+<span class="section-anchor" id="part2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Inside the GPU</h2></div>
+<ul>
+<li><strong>Let neighbouring threads read far-apart addresses.</strong> With a stride of 8 words or more, every lane of a warp fetches its own sector: 12.5% of the bytes fetched are used. See <a href="module_04_EN.html#coalescing">Module 4</a>.</li>
+<li><strong>Chase occupancy for its own sake.</strong> It helps kernels that hide memory latency; a good matrix product runs at low occupancy and wins by reuse. See <a href="module_04_EN.html#occupancy">Module 4</a>.</li>
+<li><strong>Run a chain of elementwise operations as separate kernels.</strong> Each one reads and writes all its data; three unfused operations move three times the bytes of one fused kernel. See <a href="module_05_EN.html#fusion">Module 5</a>.</li>
+<li><strong>Time GPU work without synchronising.</strong> The timer measures the launch, not the kernel: 0.02 ms instead of 5 ms in the example. See <a href="module_06_EN.html#timers">Module 6</a>.</li>
+<li><strong>Report the mean of a few timings, or the first one.</strong> One interrupted call pulled the speed-up from the means up to 1.30, against 1.26 from the medians, and the first calls alone gave 1.20. Use paired runs and the median. See <a href="module_06_EN.html#variation">Module 6</a>.</li>
+</ul>
+<span class="section-anchor" id="part3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Communication and the whole step</h2></div>
+<ul>
+<li><strong>Use a ring all-reduce for many tiny messages.</strong> Its latency grows with the number of ranks: on 64 GPUs it pays 630 μs in latencies alone, against 60 μs for a tree. See <a href="module_07_EN.html#alpha-beta">Module 7</a>.</li>
+<li><strong>Funnel a collective through one network card per server.</strong> A single ring through 32 GPUs in 4 servers sends between servers through only 4 of their 32 network cards: 77.5 ms for 2 GB in the model, against 15.3 ms for a hierarchical all-reduce. See <a href="module_07_EN.html#links">Module 7</a>.</li>
+<li><strong>Count tensor-parallel communication as if it overlapped.</strong> In a basic implementation it sits on the critical path; in the example it added 3.34 s to 8.61 s of compute. See <a href="module_08_EN.html#communication">Module 8</a>.</li>
+<li><strong>Count the gradient all-reduce as hidden when gradients accumulate.</strong> Only the last micro-batch’s backward pass can hide it, and with sharded optimiser states only its reduce-scatter half, since the all-gather follows the update. With 16 micro-batches the window is 0.417 s of 10 s of compute in Exercise 8.1. See <a href="module_08_EN.html#communication">Module 8</a>.</li>
+<li><strong>Pick a layout by its predicted step time without checking memory.</strong> Pure data parallelism had the highest predicted MFU, 59.2%, but with only its optimiser states sharded it needs 83.9 GB, against a budget of 72 GB. See <a href="module_08_EN.html#memory">Module 8</a>.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Systems for AI</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

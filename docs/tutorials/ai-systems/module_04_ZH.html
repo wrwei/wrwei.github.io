@@ -1,0 +1,147 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPU 如何运行一个内核 · AI 系统</title>
+  <meta name="description" content="跟随一个内核，走过 GPU 的流式多处理器、线程束和各级内存。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">AI 系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>Python 中的线程、进程与 asyncio<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>原子操作、内存顺序与无锁更新<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>队列、流水线与背压<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>GPU 如何运行一个内核<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>通过分块和融合实现快速内核<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>诚实地测量性能<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>通信的代价<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>剖析一个训练步<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#execution"><span class="num">1</span><span class="side-t">线程、线程束和线程块</span></a><a href="#coalescing"><span class="num">2</span><span class="side-t">内存访问</span></a><a href="#occupancy"><span class="num">3</span><span class="side-t">占用率</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">本站相关内容</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">AI 系统 · GPU 内部</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>GPU 如何运行一个内核</h1>
+  <p class="module-lead">跟随一个内核，走过 GPU 的流式多处理器、线程束和各级内存。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 模块 1；屋顶线模型（AI 系列模块 10 或 AI 与大语言模型的数学基础模块 20）</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>描述流式多处理器、线程束、线程块、寄存器、共享内存和张量核心</li><li>解释合并内存访问和分支发散，以及它们的代价</li><li>由内核的寄存器用量计算占用率</li></ul></section>
+  <div class="content"><span class="section-anchor" id="execution"></span>
+<div class="section-header"><span class="section-num">1</span><h2>线程、线程束和线程块</h2></div>
+<p>GPU 在极多的线程上同时运行同一个函数，即<strong>内核</strong>（kernel）。一次内核启动的线程被分成若干<strong>线程块</strong>（block），线程块又组成<strong>网格</strong>（grid）。硬件是一组<strong>流式多处理器</strong>（streaming multiprocessor，SM），每个都有自己的算术单元、寄存器和快速内存；H100 SXM 有 132 个。每个线程块从开始到结束都在同一个 SM 上运行，一个 SM 可以同时容纳几个线程块。</p>
+<p>在 SM 内部，线程以 32 个为一组来处理，这样的一组称为<strong>线程束</strong>（warp）。线程束的 32 个线程，即它的<strong>通道</strong>（lane），一起发出同一条指令，各自处理自己的数据，这种方式称为单指令多线程（single instruction, multiple threads，SIMT）。SM 让许多线程束同时驻留，每个周期都在它们之间切换，而且没有代价。GPU 就是这样隐藏内存延迟的：从主存读取一次要几百个周期，一个线程束等待时，其他线程束在计算。因此，GPU 需要的线程远多于它的算术单元。这种设计与 CPU 相反：CPU 则靠大容量缓存和乱序执行来隐藏延迟。</p>
+<p>每个线程有自己的<strong>寄存器</strong>（register），这是最快的存储，为该线程私有。一个线程块中的线程共享<strong>共享内存</strong>（shared memory）：这是一块快速的片上暂存区，在 H100 上每个 SM 最多有 228 KB（NVIDIA 的 KB 是 1,024 字节，模块 5 中片上内存的 KB 也是这样），由内核自己管理。所有线程都能访问<strong>全局内存</strong>（global memory），即 80 GB 的高带宽内存（high-bandwidth memory，HBM）；它容量大，但慢得多，前面有一个 50 MB 的 L2 缓存。<strong>张量核心</strong>（tensor core）是每个 SM 中的单元，用一条指令完成小矩阵的乘法，支持 bf16 和 fp8 等格式；<a href="../ai/module_10_ZH.html#s4">AI 系列模块 10</a> 解读的规格表上那 989 TFLOP/s 的稠密 bf16 运算，就是它们的速率；普通算术单元在 fp32 下能达到 67 TFLOP/s。这里的数字来自 NVIDIA 的 H100 架构白皮书和 CUDA 编程指南（计算能力 9.0）。</p>
+<div class="box box-example"><div class="box-label">例 4.1<span class="box-title">填满整台机器</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>每个 H100 SM 最多驻留 2,048 个线程，所以整块 GPU 能容纳 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>132</mn><mo>×</mo><mn>2048</mn><mo>=</mo><mn>270,336</mn></mrow><annotation encoding="application/x-tex">132\times2048=270{,}336</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">132</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2048</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">270</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">336</span></span></span></span> 个线程。启动时线程块少于 132 个的内核，会让一些 SM 完全空闲；线程少于这个数目的内核，会让各个 SM 可供切换的线程束变少。一个给含一百万个元素的向量加偏置的内核，每个元素一个线程，每个线程块 256 个线程，会启动 3,907 个线程块，每个 SM 约 30 个；它们分波运行，每个 SM 每次至多 8 个，使每个 SM 都保持忙碌。</p>
+</div>
+<span class="section-anchor" id="coalescing"></span>
+<div class="section-header"><span class="section-num">2</span><h2>内存访问</h2></div>
+<p>全局内存以 32 字节的<strong>扇区</strong>（sector）为单位读取。当一个线程束的 32 个线程同时读取时，硬件收集它们的地址，取回其中任何一个地址触及的每一个扇区。如果相邻的线程读取相邻的 4 字节字，线程束的 128 字节就落在 4 个扇区中，取回的每个字节都被用到：这样的访问是<strong>合并访问</strong>（coalesced access）。如果改为每个线程每 32 个字读一个，32 个地址就彼此相距 128 字节，各在不同的扇区中：32 个扇区，取回 1,024 字节，只用到 128 字节，效率为 12.5%。于是，受内存带宽限制的内核在算术不变的情况下，最多会慢八倍。</p>
+<p>同样的线程束结构也让分支代价高昂。如果一个 <code>if</code> 把线程束中一半的线程送往一条路径、另一半送往另一条，线程束就要依次执行这两条路径，绝不会同时执行（从 Volta 一代起，它可以交错执行两条路径），而另一条路径的线程则空闲：这就是<strong>分支发散</strong>（branch divergence）。把线程束分成两半的分支只有一半的效率，而 32 个线程走向一致的分支不会带来额外代价。只取决于线程块或整个线程束的条件可以避免发散。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="warp"></div><div class="widget-caption">
+<p>把步长从 1 依次调到 2、4 和 8，观察取回的扇区。把起点偏移一个字：为什么原本整齐的步长为 1 的访问现在需要五个扇区？然后打开分支，比较在工作的通道所占的比例。</p>
+</div></div>
+<span class="section-anchor" id="occupancy"></span>
+<div class="section-header"><span class="section-num">3</span><h2>占用率</h2></div>
+<p><strong>占用率</strong>（occupancy）是一个 SM 上驻留的线程束数占它最多能容纳的线程束数的比例。驻留的线程束越多，在其他线程束等待内存时，调度器能切换过去的工作就越多。限制占用率的，是最先用完的那种资源。在 H100 上，一个 SM 有 65,536 个寄存器，最多容纳 2,048 个线程和 32 个线程块，有 228 KB 共享内存。</p>
+<p>限制往往来自寄存器。每个线程需要 64 个寄存器的内核，只能让 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65,536</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">65{,}536/64=1{,}024</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536/64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">024</span></span></span></span> 个线程驻留，是最大值的一半：占用率为 50%。每个线程用 32 个寄存器时，2,048 个线程全都放得下。共享内存以同样的方式限制线程块：使用 64 KB 共享内存的线程块，每个 SM 只放得下三个。</p>
+<p>高占用率本身不是目标。它对靠切换线程束来隐藏内存延迟的内核很重要。写得好的矩阵乘积有意以低占用率运行，把操作数的大块保存在寄存器和共享内存中，因为从快速内存中复用数据，胜过让更多线程束等待慢速内存。模块 5 会计算这种复用。</p>
+<div class="box box-example"><div class="box-label">例 4.2<span class="box-title">寄存器与占用率</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>每个线程 64 个寄存器时，放得下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65,536</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">65{,}536/64=1{,}024</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536/64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">024</span></span></span></span> 个线程，是 2,048 的一半。每个线程 40 个寄存器时，256 个线程的线程块每个需要 10,240 个寄存器，所以放得下 6 个线程块：1,536 个线程，占用率为 75%。</p>
+</div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">扇区与占用率</span></div>
+<p>对几种读取 4 字节字的访问模式，统计一个线程束取回的 32 字节扇区数；再对几种寄存器用量，统计一个 H100 SM 能容纳的线程数，线程块为 256 个线程。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+
+SECTOR = 32                                  # bytes in one memory sector
+
+
+def report(label, addresses, size=4):
+    sectors = len({a // SECTOR for a in addresses})
+    used = size * len(addresses)
+    print(f&quot;{label:24s} {sectors:3d} sectors, {sectors * SECTOR:5d} bytes fetched, {100 * used / (sectors * SECTOR):5.1f}% used&quot;)
+
+
+lanes = range(32)
+for stride in (1, 2, 4, 8, 32):
+    report(f&quot;stride {stride}&quot;, [4 * stride * t for t in lanes])
+report(&quot;stride 1, shifted 1 word&quot;, [4 * (t + 1) for t in lanes])
+rng = random.Random(4)
+report(&quot;random words in 1 MB&quot;, [4 * rng.randrange(2 ** 18) for t in lanes])
+
+REGISTERS, MAX_THREADS, MAX_BLOCKS = 65536, 2048, 32       # per H100 multiprocessor
+
+
+def resident_threads(registers, block=256):
+    return block * min(MAX_BLOCKS, MAX_THREADS // block, REGISTERS // (registers * block))
+
+
+for registers in (32, 40, 64, 128, 255):
+    t = resident_threads(registers)
+    print(f&quot;{registers:3d} registers per thread: {t:4d} threads resident, occupancy {100 * t / MAX_THREADS:5.1f}%&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+
+SECTOR = <span class="py-num">32</span>                                  <span class="py-com"># bytes in one memory sector</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(label, addresses, size=<span class="py-num">4</span>):
+    sectors = <span class="py-bi">len</span>({a // SECTOR <span class="py-kw">for</span> a <span class="py-kw">in</span> addresses})
+    used = size * <span class="py-bi">len</span>(addresses)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{label:24s} {sectors:3d} sectors, {sectors * SECTOR:5d} bytes fetched, {100 * used / (sectors * SECTOR):5.1f}% used&quot;</span>)
+
+
+lanes = <span class="py-bi">range</span>(<span class="py-num">32</span>)
+<span class="py-kw">for</span> stride <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">8</span>, <span class="py-num">32</span>):
+    <span class="py-fn">report</span>(<span class="py-str">f&quot;stride {stride}&quot;</span>, [<span class="py-num">4</span> * stride * t <span class="py-kw">for</span> t <span class="py-kw">in</span> lanes])
+<span class="py-fn">report</span>(<span class="py-str">&quot;stride 1, shifted 1 word&quot;</span>, [<span class="py-num">4</span> * (t + <span class="py-num">1</span>) <span class="py-kw">for</span> t <span class="py-kw">in</span> lanes])
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">4</span>)
+<span class="py-fn">report</span>(<span class="py-str">&quot;random words in 1 MB&quot;</span>, [<span class="py-num">4</span> * rng.<span class="py-fn">randrange</span>(<span class="py-num">2</span> ** <span class="py-num">18</span>) <span class="py-kw">for</span> t <span class="py-kw">in</span> lanes])
+
+REGISTERS, MAX_THREADS, MAX_BLOCKS = <span class="py-num">65536</span>, <span class="py-num">2048</span>, <span class="py-num">32</span>       <span class="py-com"># per H100 multiprocessor</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">resident_threads</span>(registers, block=<span class="py-num">256</span>):
+    <span class="py-kw">return</span> block * <span class="py-bi">min</span>(MAX_BLOCKS, MAX_THREADS // block, REGISTERS // (registers * block))
+
+
+<span class="py-kw">for</span> registers <span class="py-kw">in</span> (<span class="py-num">32</span>, <span class="py-num">40</span>, <span class="py-num">64</span>, <span class="py-num">128</span>, <span class="py-num">255</span>):
+    t = <span class="py-fn">resident_threads</span>(registers)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{registers:3d} registers per thread: {t:4d} threads resident, occupancy {100 * t / MAX_THREADS:5.1f}%&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>stride 1                   4 sectors,   128 bytes fetched, 100.0% used
+stride 2                   8 sectors,   256 bytes fetched,  50.0% used
+stride 4                  16 sectors,   512 bytes fetched,  25.0% used
+stride 8                  32 sectors,  1024 bytes fetched,  12.5% used
+stride 32                 32 sectors,  1024 bytes fetched,  12.5% used
+stride 1, shifted 1 word   5 sectors,   160 bytes fetched,  80.0% used
+random words in 1 MB      32 sectors,  1024 bytes fetched,  12.5% used
+ 32 registers per thread: 2048 threads resident, occupancy 100.0%
+ 40 registers per thread: 1536 threads resident, occupancy  75.0%
+ 64 registers per thread: 1024 threads resident, occupancy  50.0%
+128 registers per thread:  512 threads resident, occupancy  25.0%
+255 registers per thread:  256 threads resident, occupancy  12.5%</code></pre></div>
+</div>
+<p>从步长 8 起，每个通道都落在自己的扇区中，效率不再下降：随机访问和步长 32 一样差。偏移一个字只让完美的访问稍差一点，多出一个扇区。寄存器那张表就是 NVIDIA 工具所做的占用率计算，只是没有考虑两条更细的规则：寄存器按线程束以 256 个为单位分配，所以 33 个寄存器按 40 个计；每个线程块还要预留 1 KB 共享内存，所以 57 KB 的线程块每个 SM 只放得下三个，而不是四个。这两条规则都不改变这里的任何数字。</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>本站相关内容</h2></div>
+<p><a href="../ai/module_10_ZH.html#s4">AI 系列模块 10</a> 解读 GPU 的规格表，<a href="../ai-maths/module_20_ZH.html#roofline">AI 与大语言模型的数学基础，模块 20</a> 解释屋顶线模型，它决定一个内核受计算限制还是受内存限制。<a href="../cs/module_09_ZH.html#s4">计算机科学基础，模块 9</a> 解释 CPU 上的缓存与局部性，合并访问把同样的思想用在线程束上。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">步长为 2</span></div>
+<p>32 个线程以 2 个字的步长读取 4 字节的字。要取回多少个扇区？取回的字节中有多大比例被用到？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>线程束跨越 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">32\times8=256</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">32</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span></span></span></span> 字节，即 8 个扇区，其中用到 128 字节：50%。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">受共享内存限制</span></div>
+<p>一个内核每个线程用 32 个寄存器，线程块为 256 个线程，每个线程块用 64 KB 共享内存。在有 228 KB 共享内存的 H100 SM 上，它的占用率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>寄存器允许全部 2,048 个线程，但共享内存只允许 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌊</mo><mn>228</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo stretchy="false">⌋</mo><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\lfloor228/64\rfloor=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord">228/64</span><span class="mclose">⌋</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 个线程块：768 个线程，占用率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>768</mn><mi mathvariant="normal">/</mi><mn>2048</mn><mo>=</mo><mn>37.5</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">768/2048=37.5\%\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">768/2048</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">37.5%</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>限制来自共享内存，而不是寄存器。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">数组结构体</span></div>
+<p>粒子以结构体数组（array of structures）的形式存储，每个结构体含四个 4 字节的数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">y\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">w\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>一个内核只读取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每个线程处理一个粒子。统计一个线程束取回的扇区数；如果粒子改为以数组结构体（structure of arrays）的形式存储，所有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 值放在一起，再统计一次。这一改变让每个线程束节省多少个扇区？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>在结构体数组中，相邻的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 值相距 16 字节，即步长为 4 个字：线程束跨越 512 字节，16 个扇区，其中用到 128 字节，占 25%。在数组结构体中，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 值彼此相邻：4 个扇区，100% 被用到。每个线程束的每次读取因此节省 16 个扇区中的 12 个，这就是 GPU 代码偏爱数组结构体的原因。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>GPU 如何隐藏从全局内存读取的延迟？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">为每个线程配备一个很大的缓存</button></li><li><button type="button" class="quiz-opt" data-i="1">在发出读取的线程束等待时，切换到其他驻留的线程束</button></li><li><button type="button" class="quiz-opt" data-i="2">提前预测地址</button></li></ol><div class="quiz-expl" hidden>SM 让许多线程束驻留，并从任何一个准备就绪的线程束发出指令。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>一个线程束的线程读取彼此相距 128 字节的 4 字节字。取回的字节中有多大比例被用到？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">100%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">12.5%</button></li></ol><div class="quiz-expl" hidden>每个线程的字落在各自的 32 字节扇区中：取回 1,024 字节，只用到 128 字节。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>一个内核每个线程用 64 个寄存器，所在的 SM 有 65,536 个寄存器，能容纳 2,048 个线程。它的占用率是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">25%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">100%</button></li></ol><div class="quiz-expl" hidden><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65,536</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">65{,}536/64=1{,}024</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536/64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">024</span></span></span></span> 个线程，是 2,048 的一半。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">队列、流水线与背压</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">通过分块和融合实现快速内核</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,266 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Atomics, memory order and lock-free updates · Systems for AI</title>
+  <meta name="description" content="Go below locks to the atomic operations and memory ordering they are built on, and see where AI training depends on them.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems for AI</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 8</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Threads, processes and asyncio in Python<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Atomics, memory order and lock-free updates<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Queues, pipelines and backpressure<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How a GPU runs a kernel<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Fast kernels through tiling and fusion<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measuring performance honestly<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>The cost of communication<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Anatomy of a training step<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#interleavings"><span class="num">1</span><span class="side-t">Interleavings</span></a><a href="#atomics"><span class="num">2</span><span class="side-t">Atomic operations and memory order</span></a><a href="#ai"><span class="num">3</span><span class="side-t">Where AI training meets atomics</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">Elsewhere on this site</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="ai-systems-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems for AI · Concurrency in practice</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Atomics, memory order and lock-free updates</h1>
+  <p class="module-lead">Go below locks to the atomic operations and memory ordering they are built on, and see where AI training depends on them.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Module 1; race conditions and locks (Computer Science Fundamentals 10)</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Count the interleavings that lose an update, and fix the update with compare-and-swap</li><li>Explain why processors and compilers reorder memory operations, and what “happens-before” guarantees</li><li>Explain why atomic floating-point additions make GPU reductions nondeterministic</li></ul></section>
+  <div class="content"><span class="section-anchor" id="interleavings"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Interleavings</h2></div>
+<p>The statement <code>x = x + 1</code> looks like one step, but a processor runs it as three: <strong>load</strong> <code>x</code> into a register, <strong>add</strong> 1 to the register, and <strong>store</strong> the register back to <code>x</code>. Two threads that each increment a shared <code>x = 0</code> therefore run six steps, three each, and the scheduler may interleave them in any order that keeps each thread’s own steps in order. <a href="../cs/module_10_EN.html#s5">Computer Science Fundamentals, Module 10</a> forces one bad interleaving in its lab; here they are counted.</p>
+<p>Choosing which three of the six positions belong to the first thread fixes an interleaving, so there are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>3</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>20</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\binom63=20\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The result is 2 only if one thread loads after the other has stored, and since a thread’s load is its first step and its store its last, that happens only when one thread runs entirely before the other: 2 interleavings of the 20. In the other 18, both threads load 0, both store 1, and one update is lost. How often this happens in a real program depends on timing, which is why races are intermittent and hard to reproduce. In CPython with the GIL the race is real but hidden: since Python 3.10 the interpreter passes the GIL only at certain points, such as a call or the jump back to the start of a loop, so a bare integer <code>x = x + 1</code> is not split in practice. Nothing in the language promises this: with a call inside the update, such as <code>x = x + f()</code>, in Python 3.9, or in the free-threaded build, updates are lost.</p>
+<div class="box box-example"><div class="box-label">Example 2.1<span class="box-title">Counting interleavings</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>Two threads of three steps have <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>3</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\binom63=20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span> interleavings, 2 of them correct. Three threads of three steps have <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo stretchy="false">!</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">!</mo><msup><mo stretchy="false">)</mo><mn>3</mn></msup><mo>=</mo><mn>1,680</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">9!/(3!)^3=1{,}680\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">9</span><span class="mclose">!</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">3</span><span class="mclose">!</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">680</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="race"></div><div class="widget-caption">
+<p>Step the two threads by hand in the plain mode until an update is lost. Then switch to the lock and to compare-and-swap and try to lose one again. What does each fix cost: who waits, and who repeats work?</p>
+</div></div>
+<span class="section-anchor" id="atomics"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Atomic operations and memory order</h2></div>
+<p>A <strong>lock</strong> fixes the race by making the three steps a critical section: a thread acquires the lock before its load and releases it after its store, and the other thread waits meanwhile. Locks are themselves built from <strong>atomic</strong> instructions, which the processor performs as one indivisible step. Two matter most. <strong>Fetch-and-add</strong> adds to a memory location and returns the old value in one step. <strong>Compare-and-swap</strong> (CAS) takes a location, an expected value and a new value; it writes the new value only if the location still holds the expected one, and reports whether it did.</p>
+<p>A <strong>CAS loop</strong> increments without a lock: load the old value, then try CAS(old → old + 1); if the CAS fails, another thread changed the value in between, so load again and retry. No update is lost, because a stale CAS always fails. No thread waits for another either, and a CAS fails only because another thread’s succeeded, so some thread always completes its update: that is what <strong>lock-free</strong> means. If a thread holding a lock is paused by the scheduler, every thread that needs the lock stops too, while a paused thread in a CAS loop blocks nobody. The price is repeated work under contention. A counter does not need the loop: fetch-and-add increments in one step and never retries, and a GPU’s atomic addition is a fetch-and-add. CAS loops serve updates that no single instruction performs, such as keeping a running maximum.</p>
+<div class="box box-example"><div class="box-label">Example 2.2<span class="box-title">A CAS loop under contention</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p><code>x</code> is 5. Threads A and B both load 5. A’s CAS(5 → 6) succeeds. B’s CAS(5 → 6) fails, because <code>x</code> is now 6, so B loads 6 and its CAS(6 → 7) succeeds. The result is 7, with three CAS attempts for two increments.</p>
+</div>
+<p>Even without lost updates, threads can see each other’s writes in surprising orders. Take <code>x = y = 0</code>, and run thread 1: <code>x = 1; r1 = y</code> and thread 2: <code>y = 1; r2 = x</code>. If the four operations happen in some single order, the first one to run is a store, so at least one thread reads a 1: of the 6 interleavings, none gives <code>r1 = r2 = 0</code>. Yet on an ordinary x86 processor that result really occurs. Each core puts its store in a <strong>store buffer</strong> and lets the next load go ahead before the store reaches memory, so both loads can read 0. Compilers reorder memory operations too, for the same reason: speed.</p>
+<p>Languages therefore define a <strong>memory model</strong>. A write by one thread is guaranteed to be visible to a read in another only if the write <strong>happens before</strong> the read. Happens-before comes from synchronisation: everything a thread did before releasing a lock is visible to the next thread that acquires it, and likewise for an atomic store with <em>release</em> ordering read by an atomic load with <em>acquire</em> ordering. Starting and joining a thread create the same guarantee. Without such a link, a thread may see another’s writes late, or in a different order from the one written. <em>Release</em> keeps a thread’s earlier operations before the store, and <em>acquire</em> keeps its later ones after the load; neither stops a load from overtaking an earlier store, so they do not rule out <code>r1 = r2 = 0</code>. That takes <em>sequentially consistent</em> atomics, the default for C++ atomics and Java’s <code>volatile</code>, which on x86 empty the store buffer before the next load.</p>
+<div class="box box-example"><div class="box-label">Example 2.3<span class="box-title">Store buffering, enumerated</span><span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></div>
+<p>Each thread’s two operations stay in order, so there are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>4</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\binom42=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> interleavings. In each of them at least one of <code>r1</code> and <code>r2</code> is 1.</p>
+</div>
+<span class="section-anchor" id="ai"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Where AI training meets atomics</h2></div>
+<p>Unsynchronised updates are not always fatal. <strong>Hogwild!</strong> (Niu, Recht, Ré and Wright, 2011) runs stochastic gradient descent in many threads that update a shared parameter vector with no locks at all, so a thread may compute its gradient from values that others are part-way through changing; only each single-coordinate addition is atomic. When each gradient touches only a few coordinates, as in many sparse problems, such conflicts are rare and training still converges, faster than with locks.</p>
+<p>On a GPU, thousands of threads often add into the same memory with atomic additions: a scatter-add, an embedding-gradient update, some reductions. Each addition is atomic, so none is lost, but the order of the additions changes from run to run. Floating-point addition is not associative: in binary64, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.1</mn><mo>+</mo><mn>0.2</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0.3</mn><mo>=</mo><mn>0.6000000000000001</mn></mrow><annotation encoding="application/x-tex">(0.1+0.2)+0.3=0.6000000000000001</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6000000000000001</span></span></span></span> while <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>+</mo><mo stretchy="false">(</mo><mn>0.2</mn><mo>+</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.1+(0.2+0.3)=0.6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> So the sum changes in its last bits from run to run, and because training feeds each result into the next step, small differences can grow. PyTorch’s <code>torch.use_deterministic_algorithms(True)</code> selects slower kernels with a fixed order, or raises an error where none exists. Changing the number of GPUs changes the order of the all-reduce sum as well, so bit-identical results across layouts are not to be expected.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Interleavings, compare-and-swap and the order of a sum</span></div>
+<p>Enumerate every interleaving of two plain increments and every schedule of two CAS increments, recording the final values; then sum the same 1,000 numbers in 100 orders.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import itertools
+import math
+import random
+from collections import Counter
+
+
+def run_plain(order):                       # each thread: load, add, store
+    x, reg, step = 0, {0: None, 1: None}, {0: 0, 1: 0}
+    for t in order:
+        if step[t] == 0:
+            reg[t] = x
+        elif step[t] == 1:
+            reg[t] += 1
+        else:
+            x = reg[t]
+        step[t] += 1
+    return x
+
+
+orders = set(itertools.permutations([0, 0, 0, 1, 1, 1]))
+results = Counter(run_plain(o) for o in orders)
+print(&quot;plain increments:&quot;, len(orders), &quot;interleavings, final values&quot;, dict(sorted(results.items())))
+
+
+def schedules(x, pcs, olds, attempts):      # each thread: load, then CAS; a failed CAS loads again
+    if all(pc == &quot;done&quot; for pc in pcs):
+        yield x, attempts
+        return
+    for t in (0, 1):
+        if pcs[t] == &quot;done&quot;:
+            continue
+        pcs2, olds2, att2 = list(pcs), list(olds), list(attempts)
+        if pcs[t] == &quot;load&quot;:
+            olds2[t], pcs2[t] = x, &quot;cas&quot;
+            yield from schedules(x, pcs2, olds2, att2)
+        else:
+            att2[t] += 1
+            if x == olds[t]:
+                pcs2[t] = &quot;done&quot;
+                yield from schedules(x + 1, pcs2, olds2, att2)
+            else:
+                pcs2[t] = &quot;load&quot;
+                yield from schedules(x, pcs2, olds2, att2)
+
+
+runs = list(schedules(0, [&quot;load&quot;, &quot;load&quot;], [None, None], [0, 0]))
+print(&quot;CAS increments:&quot;, len(runs), &quot;schedules, final values&quot;, dict(Counter(x for x, _ in runs)),
+      &quot;most attempts by one thread&quot;, max(max(a) for _, a in runs))
+
+rng = random.Random(2)
+numbers = [rng.random() for _ in range(1000)]
+sums = set()
+for _ in range(100):
+    rng.shuffle(numbers)
+    sums.add(sum(numbers))
+print(f&quot;1,000 numbers in 100 orders: {len(sums)} different sums, spread {max(sums) - min(sums):.1e},&quot;
+      f&quot; correctly rounded sum {math.fsum(numbers)!r}, one of them: {math.fsum(numbers) in sums}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> itertools
+<span class="py-kw">import</span> math
+<span class="py-kw">import</span> random
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+
+<span class="py-kw">def</span> <span class="py-def">run_plain</span>(order):                       <span class="py-com"># each thread: load, add, store</span>
+    x, reg, step = <span class="py-num">0</span>, {<span class="py-num">0</span>: <span class="py-kw">None</span>, <span class="py-num">1</span>: <span class="py-kw">None</span>}, {<span class="py-num">0</span>: <span class="py-num">0</span>, <span class="py-num">1</span>: <span class="py-num">0</span>}
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> step[t] == <span class="py-num">0</span>:
+            reg[t] = x
+        <span class="py-kw">elif</span> step[t] == <span class="py-num">1</span>:
+            reg[t] += <span class="py-num">1</span>
+        <span class="py-kw">else</span>:
+            x = reg[t]
+        step[t] += <span class="py-num">1</span>
+    <span class="py-kw">return</span> x
+
+
+orders = <span class="py-bi">set</span>(itertools.<span class="py-fn">permutations</span>([<span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">1</span>, <span class="py-num">1</span>]))
+results = <span class="py-fn">Counter</span>(<span class="py-fn">run_plain</span>(o) <span class="py-kw">for</span> o <span class="py-kw">in</span> orders)
+<span class="py-bi">print</span>(<span class="py-str">&quot;plain increments:&quot;</span>, <span class="py-bi">len</span>(orders), <span class="py-str">&quot;interleavings, final values&quot;</span>, <span class="py-bi">dict</span>(<span class="py-bi">sorted</span>(results.<span class="py-fn">items</span>())))
+
+
+<span class="py-kw">def</span> <span class="py-def">schedules</span>(x, pcs, olds, attempts):      <span class="py-com"># each thread: load, then CAS; a failed CAS loads again</span>
+    <span class="py-kw">if</span> <span class="py-bi">all</span>(pc == <span class="py-str">&quot;done&quot;</span> <span class="py-kw">for</span> pc <span class="py-kw">in</span> pcs):
+        <span class="py-kw">yield</span> x, attempts
+        <span class="py-kw">return</span>
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">1</span>):
+        <span class="py-kw">if</span> pcs[t] == <span class="py-str">&quot;done&quot;</span>:
+            <span class="py-kw">continue</span>
+        pcs2, olds2, att2 = <span class="py-bi">list</span>(pcs), <span class="py-bi">list</span>(olds), <span class="py-bi">list</span>(attempts)
+        <span class="py-kw">if</span> pcs[t] == <span class="py-str">&quot;load&quot;</span>:
+            olds2[t], pcs2[t] = x, <span class="py-str">&quot;cas&quot;</span>
+            <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">schedules</span>(x, pcs2, olds2, att2)
+        <span class="py-kw">else</span>:
+            att2[t] += <span class="py-num">1</span>
+            <span class="py-kw">if</span> x == olds[t]:
+                pcs2[t] = <span class="py-str">&quot;done&quot;</span>
+                <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">schedules</span>(x + <span class="py-num">1</span>, pcs2, olds2, att2)
+            <span class="py-kw">else</span>:
+                pcs2[t] = <span class="py-str">&quot;load&quot;</span>
+                <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">schedules</span>(x, pcs2, olds2, att2)
+
+
+runs = <span class="py-bi">list</span>(<span class="py-fn">schedules</span>(<span class="py-num">0</span>, [<span class="py-str">&quot;load&quot;</span>, <span class="py-str">&quot;load&quot;</span>], [<span class="py-kw">None</span>, <span class="py-kw">None</span>], [<span class="py-num">0</span>, <span class="py-num">0</span>]))
+<span class="py-bi">print</span>(<span class="py-str">&quot;CAS increments:&quot;</span>, <span class="py-bi">len</span>(runs), <span class="py-str">&quot;schedules, final values&quot;</span>, <span class="py-bi">dict</span>(<span class="py-fn">Counter</span>(x <span class="py-kw">for</span> x, _ <span class="py-kw">in</span> runs)),
+      <span class="py-str">&quot;most attempts by one thread&quot;</span>, <span class="py-bi">max</span>(<span class="py-bi">max</span>(a) <span class="py-kw">for</span> _, a <span class="py-kw">in</span> runs))
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">2</span>)
+numbers = [rng.<span class="py-fn">random</span>() <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1000</span>)]
+sums = <span class="py-bi">set</span>()
+<span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">100</span>):
+    rng.<span class="py-fn">shuffle</span>(numbers)
+    sums.<span class="py-fn">add</span>(<span class="py-bi">sum</span>(numbers))
+<span class="py-bi">print</span>(<span class="py-str">f&quot;1,000 numbers in 100 orders: {len(sums)} different sums, spread {max(sums) - min(sums):.1e},&quot;</span>
+      <span class="py-str">f&quot; correctly rounded sum {math.fsum(numbers)!r}, one of them: {math.fsum(numbers) in sums}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>plain increments: 20 interleavings, final values {1: 18, 2: 2}
+CAS increments: 6 schedules, final values {2: 6} most attempts by one thread 2
+1,000 numbers in 100 orders: 20 different sums, spread 1.6e-12, correctly rounded sum 504.0210525391748, one of them: False</code></pre></div>
+</div>
+<p>Every CAS schedule ends at 2, at the cost of a retry in some of them. The 100 orders give 20 different sums, none of them a mistake: every addition is correctly rounded, and the orders differ only in which roundings they make. None equals the correctly rounded sum that <code>math.fsum</code> computes.</p>
+<p>The same race, with real threads, for you to run. Here <code>time.sleep(0)</code> is a call that releases the GIL between the load and the store, so another thread runs there, as one could between any two steps in the free-threaded build.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><span class="py-tag">not run</span><button type="button" class="copy-btn" data-copy="import threading
+import time
+
+N, THREADS = 10_000, 4
+count = 0
+lock = threading.Lock()
+
+
+def plain():
+    global count
+    for _ in range(N):
+        value = count
+        time.sleep(0)                       # let another thread run between the load and the store
+        count = value + 1
+
+
+def locked():
+    global count
+    for _ in range(N):
+        with lock:
+            value = count
+            time.sleep(0)
+            count = value + 1
+
+
+for worker in (plain, locked):
+    count = 0
+    threads = [threading.Thread(target=worker) for _ in range(THREADS)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print(f&quot;{worker.__name__:7s} {count:,} of {N * THREADS:,}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> threading
+<span class="py-kw">import</span> time
+
+N, THREADS = <span class="py-num">10_000</span>, <span class="py-num">4</span>
+count = <span class="py-num">0</span>
+lock = threading.<span class="py-fn">Lock</span>()
+
+
+<span class="py-kw">def</span> <span class="py-def">plain</span>():
+    <span class="py-kw">global</span> count
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(N):
+        value = count
+        time.<span class="py-fn">sleep</span>(<span class="py-num">0</span>)                       <span class="py-com"># let another thread run between the load and the store</span>
+        count = value + <span class="py-num">1</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">locked</span>():
+    <span class="py-kw">global</span> count
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(N):
+        <span class="py-kw">with</span> lock:
+            value = count
+            time.<span class="py-fn">sleep</span>(<span class="py-num">0</span>)
+            count = value + <span class="py-num">1</span>
+
+
+<span class="py-kw">for</span> worker <span class="py-kw">in</span> (plain, locked):
+    count = <span class="py-num">0</span>
+    threads = [threading.<span class="py-fn">Thread</span>(target=worker) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(THREADS)]
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> threads:
+        t.<span class="py-fn">start</span>()
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> threads:
+        t.<span class="py-fn">join</span>()
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{worker.__name__:7s} {count:,} of {N * THREADS:,}&quot;</span>)</code></pre></div>
+<p>One run on one machine (four cores, CPython 3.11) counted 10,004 of 40,000 increments without the lock, and all 40,000 with it. Almost exactly a quarter: each thread gives way at <code>time.sleep(0)</code>, so the four take turns, all load the same value, and three of every four increments are lost.</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Elsewhere on this site</h2></div>
+<p><a href="../cs/module_10_EN.html#s5">Computer Science Fundamentals, Module 10</a> introduces race conditions, locks and deadlock. <a href="../ai-maths/module_07_EN.html#precision">Maths for AI and LLMs, Module 7</a> explains rounding, the reason the order of a sum matters, and <a href="../ai-maths/module_19_EN.html#formats">Module 19</a> the formats used in training.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two steps each</span></div>
+<p>Each of two threads increments <code>x</code> in two steps: load <code>x</code>, then store the loaded value plus 1. How many interleavings are there, and how many give the right answer?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>Choose which two of the four positions belong to the first thread: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>4</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\binom42=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> interleavings. Only the two that run one thread entirely before the other give 2.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Three threads and a CAS loop</span></div>
+<p>Three threads increment <code>x = 0</code> with CAS loops. All three load 0 first; then they attempt their CASes in the order A, B, C, and every thread that fails loads again at once before the next attempt. Trace the attempts. How many are there in total, and what is the final value?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>A’s CAS(0 → 1) succeeds; B’s and C’s CAS(0 → 1) fail, and both load 1. B’s CAS(1 → 2) succeeds; C’s CAS(1 → 2) fails, and C loads 2. C’s CAS(2 → 3) succeeds. A made 1 attempt, B 2 and C 3: 6 in total, and <code>x</code> ends at 3. With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> threads in this worst case the attempts number <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><mi>n</mi><mo>=</mo><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1+2+\cdots+n=n(n+1)/2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so contention can make a lock-free counter slower than a lock.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Three increments</span></div>
+<p>Three threads each run <code>x = x + 1</code> as load, add and store on <code>x = 0</code>. Show that of the 1,680 interleavings exactly 6 give 3.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>Each thread stores the value it loaded plus 1, so the final value is the value loaded by the last thread to store, plus 1. For it to be 3, that thread loaded 2, which another thread stored after loading 1, which the remaining thread stored after loading 0. So each thread’s load comes after the previous thread’s store, and the threads run one after another. Any of the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo stretchy="false">!</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3!=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">3</span><span class="mclose">!</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> orders of the threads works, and no other interleaving does.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Two threads each run <code>x = x + 1</code> as load, add and store, starting from <code>x = 0</code>. How many of the 20 interleavings give 2?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">18</button></li><li><button type="button" class="quiz-opt" data-i="1">10</button></li><li><button type="button" class="quiz-opt" data-i="2">2</button></li></ol><div class="quiz-expl" hidden>Only the two that run one thread entirely before the other.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does a failed compare-and-swap tell a thread?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Another thread changed the value since it was loaded, so it should load again and retry</button></li><li><button type="button" class="quiz-opt" data-i="1">The value cannot be changed</button></li><li><button type="button" class="quiz-opt" data-i="2">The lock is held by another thread</button></li></ol><div class="quiz-expl" hidden>A CAS writes only if the location still holds the expected value.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why can two runs of the same GPU step give sums that differ in the last bits?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Atomic additions lose some updates</button></li><li><button type="button" class="quiz-opt" data-i="1">The additions happen in a different order, and floating-point addition is not associative</button></li><li><button type="button" class="quiz-opt" data-i="2">The GPU rounds differently each time</button></li></ol><div class="quiz-expl" hidden>Each atomic addition is kept, but the order changes from run to run.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Threads, processes and asyncio in Python</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Queues, pipelines and backpressure</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

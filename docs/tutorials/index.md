@@ -145,3 +145,17 @@ checked, exercises with solutions, interactive demonstrations of a bandit, a gri
 and runnable Python examples that need only NumPy.
 
 [:octicons-arrow-right-24: Reinforcement Learning in English](rl/index.html) · [强化学习（中文）](rl/index_ZH.html)
+
+---
+
+## Systems for AI
+
+Eight modules in English and Chinese on what decides how fast AI code runs: threads, processes and
+asyncio in Python; atomics, memory order and lock-free updates; queues, pipelines and backpressure; how
+a GPU runs a kernel; tiling, fusion and FlashAttention; measuring performance honestly; the cost of
+collective communication; and the anatomy of a training step, with memory, communication and overlap
+costed for real parallel layouts. Worked examples whose numbers are checked, exercises with solutions,
+interactive demonstrations of a race, a GPU warp's memory accesses and an all-reduce, and runnable
+Python examples that need only NumPy.
+
+[:octicons-arrow-right-24: Systems for AI in English](ai-systems/index.html) · [AI 系统（中文）](ai-systems/index_ZH.html)

@@ -131,6 +131,9 @@ I^*=\frac{P_{\mathrm{peak}}}{\mathrm{BW}}.</div>
 <p>维度很大时，权重矩阵流量远大于向量和输出流量。因此，bf16 权重约为每字节一个 FLOP；若激活和缩放因子流量相对较小，仅权重采用 int8 存储时约为两个，采用 int4 时约为四个。这些混合格式近似讨论的是存储流量，不意味着采用整数乘法。仅权重量化内核可以解包低位权重，再使用浮点格式相乘。</p>
 <p>对于 H100 SXM 配置，<span class="math-i">I^*=989/3.35\approx295</span> FLOP/字节。当 bf16 矩阵向量乘法的 <span class="math-i">I\approx1</span> 时，在该模型中最多只能达到约 3.35 TFLOP/s，即 989 TFLOP/s 峰值的 0.34%。这样低的比例，与正常工作的带宽受限内核并不矛盾，本身也不表示服务器需要优化。因此，只报告 GPU 算术利用率，可能引导出错误的优化措施。</p>
 <h3>矩阵矩阵乘法：复用权重</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_05_ZH.html#tiling">AI 系统，模块 5</a> 统计 GPU 内核如何通过共享内存分块实现这种复用。</p>
+</div>
 <p>现在令 <span class="math-i">\mathbf{X}\in\mathbb{R}^{n\times B}</span> 包含 <span class="math-i">B</span> 个 token 向量。乘积 <span class="math-i">\mathbf{Y}=\mathbf{W}\mathbf{X}</span> 执行 <span class="math-i">2mnB</span> FLOPs，而理想流量为 <span class="math-i">b(mn+nB+mB)</span>。因此</p>
 <div class="math-d">I(B)=\frac{2mnB}{b(mn+nB+mB)}.</div>
 <p>对于宽度为 <span class="math-i">d</span> 的方形乘积，</p>
@@ -1214,6 +1217,9 @@ M_{\mathrm{KV}}=kTB.</div>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>硬件：规格表上的三个数字</h2></div>
 <div class="sec-meta">≈ 13 分钟阅读</div>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_04_ZH.html#execution">AI 系统，模块 4</a> 沿着一个内核，走过这些数字背后的流式多处理器、线程束和各级存储。</p>
+</div>
 <p>容量、带宽和稠密计算能力，回答三个不同的资源规划问题。容量决定权重、运行时缓冲区和所需缓存能否装入；带宽限制流量较重的解码；计算能力限制预填充和权重复用较多的乘积。跨设备时，互连带宽与时延成为第四项关注点。某个维度的高指标无法弥补另一个维度的硬限制：模型装不下，就无法使用高速算术单元。</p>
 <p>下表采用已有硬件示例，官方规格核查日期为 <strong>2026 年 10 月 5 日</strong>。它不是最新产品目录，也不是部署引擎排名。稠密张量速率不包含结构化稀疏性增益。为保持计算一致，参考消费级配置将 1.008 TB/s 舍入为 1.0，将 165.2 TFLOP/s 舍入为 165。最后一列是单个 5,000-token 上下文、每步读取 6.23728 GB 时，仅由带宽导出的乐观解码上界。</p>
 <div class="table-wrap"><table>
@@ -6754,12 +6760,18 @@ L 401.951948 15.486334
 <p><strong>TTFT</strong> 是发送请求到收到首 token 的经过时间。<strong>端到端时延（E2E）</strong>到最后 token 或完整响应为止。对于多个输出 token，<strong>TPOT</strong> 为 <span class="math-i">(\mathrm{E2E}-\mathrm{TTFT})/(n_{\mathrm{out}}-1)</span>。<strong>token 间时延（ITL）</strong>记录每个独立间隔。TPOT 会平均掉偶发预填充停顿，而 ITL 尾部能暴露它们。只有一个 token 的答案没有解码间隔，TPOT 应未定义或省略，不能除零。</p>
 <p>分别报告输出 token/s 和完成请求/s。输入 token 已在预填充中并行处理；将其计入“生成 token/s”，会让长提示基准看起来误导性地快。<strong>有效吞吐量（goodput）</strong>是满足所定义目标的请求速率。其数值取决于目标涉及每请求最大间隔、平均 TPOT、任务截止时间，还是汇总分布百分位。报告数值时应说明定义。</p>
 <h3>保留原始样本，区分统计总体</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_06_ZH.html#variation">AI 系统，模块 6</a> 诚实地计时：预热、同步、中位数以及加速比的区间。</p>
+</div>
 <p>根据实际样本报告 p50、p90、p99，同时给出样本数和测量区间。汇总集合的 p99，不是各组成部分 p99 的平均。平均服务器百分位会丢弃底层分布，也可能隐藏较慢分片。应合并兼容的原始观测，或采用能够保留所需分位数的聚合表示。</p>
 <p>汇总 ITL 百分位，会按间隔数量给长输出更大权重。单个被抢占请求可能出现数秒间隔，而汇总 p99 ITL 仍很低。实验 3 在过载时展示这一点：名义 0.30 的分块运行，p99 ITL 接近 64 ms，最大间隔却超过六秒。其 p99 TTFT 也不满足三秒目标。百分位通过，不能理解为对每位用户的最大值保证。当体验重要时，应跟踪请求级失败和最坏间隔。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">尾部事件在调用链中变常见</div>
 <p>假设各次独立调用，均有 1% 概率超过各自的 p99 阈值。二十次顺序调用的任务，至少遇到一次此类事件的概率为 <span class="math-i">1-0.99^{20}\approx0.182</span>。五十次时约为 0.395。依赖性会改变这些数字，但该计算说明，每调用 p99 本身不能描述用户的多调用任务。应设置端到端任务目标，并检查实际尾部。</p>
 </div>
 <h3>接近饱和时，排队急剧增加</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_03_ZH.html#pipelines">AI 系统，模块 3</a> 展示有界队列如何保持吞吐量不变，而每多一个位置就多一份延迟。</p>
+</div>
 <p>对于 M/M/1 队列，平均服务时间为 <span class="math-i">S</span>，利用率为 <span class="math-i">\rho</span>，则系统内平均时间为 <span class="math-i">S/(1-\rho)</span>。利用率 <span class="math-i">0.5,0.8,0.9,0.95</span> 时，分别为 <span class="math-i">2S,5S,10S,20S</span>。假设包括泊松到达、指数服务时间、单服务器，以及低于容量的稳定到达率。LLM 服务器并不等同于该队列：batch 大小改变服务率，预填充与解码相互影响。公式展示拐点，而非给出精确时延。</p>
 <p><strong>Little 定律</strong> <span class="math-i">\bar n=\lambda\bar w</span> 在广泛条件下适用于稳定系统：系统内平均请求数，等于完成率乘以平均在系统时间。应采用足够长区间中的兼容平均值。将它用于队列持续增长的短过载运行，或混合名义泊松率与实测完成率，可能得到误导性检查。</p>
 <p>实验 3 中，名义 0.20 请求/s 下，分块调度的 p50/p99 TTFT 约为 1.09/2.89 s。0.25 时变为 1.15/3.07 s，0.30 时为 1.53/29.87 s。拐点之后，缓存增长与抢占进一步影响时延。确切阈值属于该调度器、有限样本和成本模型，不能照搬为真实 GPU 服务器的容量承诺。</p>
@@ -7861,6 +7873,9 @@ L 515.39976 343.859311
 </div><figcaption><span class="fig-num">图 10.18</span> <p>路由、健康检查和熔断围绕模型服务器。指标与来源记录伴随响应路径；备用服务是经过测试、具有独立身份的生产者，而非主服务的不可见延续。</p>
 </figcaption></figure>
 <h3>温度零不能固定算术过程</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_02_ZH.html#ai">AI 系统，模块 2</a> 解释为什么并行的浮点求和依赖于求和顺序，这是两次运行结果不同的原因之一。</p>
+</div>
 <p>给定 logits，贪心选择是确定的。但产生 logits 的计算可能依赖 batch 形状、填充、归约顺序、精度、硬件、前缀复用和投机验证。浮点加法不满足结合律，因此不同内核可能改变最后几位。若最高两个 logits 的差距落在这种数值变化内，所选 token 就可能改变。后续 token 以不同前缀为条件，造成更大的文本分歧。</p>
 <p>实验 6 的首个提示，单独运行与八序列 batch 中均产生相同的 64 个 token。最大 logit 差异约为 <span class="math-i">5.77\times10^{-5}</span>，单独运行的最小前两名差距约为 0.0558，出现在输出步 22。该差距远大于观察到的噪声，解释了为什么这次测试的 argmax 稳定。它不证明所有提示或更低精度生产引擎都稳定。若复现要求很强，应检查受支持的 batch 不变或确定性内核，并在实际软件栈中测量性能成本。</p>
 <p>在代表性负载下检验论断，并记录数值条件。对安全论证助手，验收仍依赖完整模式验证、领域检查、证据审查和人的判断。字节相等对某些回归测试有用，但不证明重复答案正确。</p>

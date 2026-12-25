@@ -116122,6 +116122,9 @@ m'&amp;=\max(m,m_b),\\
 <p>前两个分数是 <span class="math-i">1/\sqrt2</span> 和 <span class="math-i">1/\sqrt2</span>。它们的值为 <span class="math-i">(1,0)</span> 和 <span class="math-i">(0,2)</span>。在该块之后，<span class="math-i">m=0.707107</span>、<span class="math-i">\ell=2</span> 和 <span class="math-i">\mathbf{a}=(1,2)</span>。最终得分为 <span class="math-i">\sqrt2</span>，值为 <span class="math-i">(3,3)</span>。旧累加器和总和必须乘以 <span class="math-i">e^{-1/\sqrt2}=0.493069</span>。因此 <span class="math-i">m'=1.414214</span>、<span class="math-i">\ell'=2(0.493069)+1=1.986137</span> 和 <span class="math-i">\mathbf{a}'=(1,2)(0.493069)+(3,3)=(3.493069,3.986137)</span>。除法得到 <span class="math-i">(1.759,2.007)</span>，即 <a href="#s3">第 3 节</a> 的稠密结果。</p>
 </div>
 <h3>查询块、键块与因果对角线</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_05_ZH.html#flash">AI 系统，模块 5</a> 统计 FlashAttention 在 H100 上的内存流量，并说明它为什么最终受限于算力而不是内存。</p>
+</div>
 <p>将查询分成 <span class="math-i">B_r</span> 行一块，键和值分成 <span class="math-i">B_c</span> 行一块。每个查询块保留各行最大值、归一化常数，以及各行的向量累加器。构造 <span class="math-i">B_r\times B_c</span> 分数块，更新统计量后丢弃；全部可见键处理完后，将累加器除以归一化常数，再写出输出。</p>
 <p>完全位于因果对角线上方的块没有贡献，可直接跳过；跨越对角线的块仍需逐元素掩码。在 <span class="math-i">T=1024</span>、方块边长为 64 时，每个轴有 16 块；256 块中只有 <span class="math-i">16(17)/2=136</span> 块参与计算。每个 float64 分数块占 <span class="math-i">64^2\times8=32</span> KiB，替代完整的 8 MiB 矩阵。<a href="#lab3">实验 3</a> 实现该算法，并检查不等大小及不完整的块。</p>
 <p>每个头持续保留的逐行统计量只需 <span class="math-i">O(T)</span> 存储，输出本身需 <span class="math-i">O(Td_{\text{head}})</span>，工作区还需一个块和累加器。注意力的额外存储为线性，并不意味着整个模型内存恒定，也不意味着注意力算术量线性。全注意力仍要计算每一对可见查询与键的分数。</p>

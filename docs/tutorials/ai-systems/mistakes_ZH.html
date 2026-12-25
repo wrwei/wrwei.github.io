@@ -1,0 +1,51 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · AI 系统</title>
+  <meta name="description" content="诊断最常让并发或并行代码变慢或出错的错误。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">AI 系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>Python 中的线程、进程与 asyncio<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>原子操作、内存顺序与无锁更新<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>队列、流水线与背压<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>GPU 如何运行一个内核<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>通过分块和融合实现快速内核<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>诚实地测量性能<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>通信的代价<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>剖析一个训练步<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">实践中的并发</span></a><a href="#part2"><span class="num">2</span><span class="side-t">GPU 内部</span></a><a href="#part3"><span class="num">3</span><span class="side-t">通信与完整的训练步</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">AI 系统 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">诊断最常让并发或并行代码变慢或出错的错误。</p></div>
+  <div class="content"><span class="section-anchor" id="part1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>实践中的并发</h2></div>
+<ul>
+<li><strong>为了加快纯 Python 计算而增加线程。</strong> GIL 让同一时刻只有一个线程运行 Python 字节码：四个线程统计素数用了 1.43 s，而一个线程用了 1.41 s。应当使用进程。参见<a href="module_01_ZH.html#models">模块 1</a>。</li>
+<li><strong>把阿姆达尔极限当作目标。</strong> 当 99% 的工作可并行时，64 个核心给出的加速比是 39，而不是 64，极限 100 永远也达不到。参见<a href="module_01_ZH.html#limits">模块 1</a>。</li>
+<li><strong>以为 <code>x = x + 1</code> 是一步。</strong> 它是一次读取、一次相加和一次写回；在两次自增的 20 种交错中，有 18 种会丢失一次更新。参见<a href="module_02_ZH.html#interleavings">模块 2</a>。</li>
+<li><strong>指望原子加法给出逐位相同的和。</strong> 它们的顺序每次运行都会变：同样的 1,000 个数按 100 种顺序相加，得到了 20 个不同的和。参见<a href="module_02_ZH.html#ai">模块 2</a>。</li>
+<li><strong>扩大队列来加快流水线。</strong> 吞吐量由瓶颈决定；瓶颈前面每多一个位置，只会增加延迟，在例子中是 50 ms。参见<a href="module_03_ZH.html#pipelines">模块 3</a>。</li>
+<li><strong>在快的生产者和慢的消费者之间放一个无界队列。</strong> 在例子中，它每秒增长 33 项，直到内存耗尽；应当给它设上界，让背压使生产者慢下来。参见<a href="module_03_ZH.html#queues">模块 3</a>。</li>
+</ul>
+<span class="section-anchor" id="part2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>GPU 内部</h2></div>
+<ul>
+<li><strong>让相邻的线程读取相距很远的地址。</strong> 步长为 8 个字或更大时，线程束的每个通道都要取回自己的扇区：取回的字节只有 12.5% 被用到。参见<a href="module_04_ZH.html#coalescing">模块 4</a>。</li>
+<li><strong>为占用率本身而追求占用率。</strong> 它对靠切换线程束来隐藏内存延迟的内核有帮助；好的矩阵乘积以低占用率运行，靠复用取胜。参见<a href="module_04_ZH.html#occupancy">模块 4</a>。</li>
+<li><strong>把一串逐元素运算作为各自独立的内核运行。</strong> 每个内核都要读写它的全部数据；三个未融合的运算搬运的字节是一个融合内核的三倍。参见<a href="module_05_ZH.html#fusion">模块 5</a>。</li>
+<li><strong>不做同步就为 GPU 工作计时。</strong> 计时器测到的是启动，而不是内核：例子中测得 0.02 ms，而不是 5 ms。参见<a href="module_06_ZH.html#timers">模块 6</a>。</li>
+<li><strong>报告少数几次计时的均值，或者第一次计时的结果。</strong> 一次被打断的调用把由均值得到的加速比拉高到 1.30，而由中位数得到的是 1.26，只看第一次调用则得到 1.20。应使用配对运行和中位数。参见<a href="module_06_ZH.html#variation">模块 6</a>。</li>
+</ul>
+<span class="section-anchor" id="part3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>通信与完整的训练步</h2></div>
+<ul>
+<li><strong>对大量很小的消息使用环形 all-reduce。</strong> 它的延迟随进程数增长：在 64 个 GPU 上，仅延迟就要付出 630 μs，而树只需 60 μs。参见<a href="module_07_ZH.html#alpha-beta">模块 7</a>。</li>
+<li><strong>让集合通信只经过每台服务器的一块网卡。</strong> 穿过 4 台服务器中 32 个 GPU 的单个环，在服务器之间只通过 32 块网卡中的 4 块发送数据：在模型中，2 GB 需要 77.5 ms，而分层 all-reduce 只需 15.3 ms。参见<a href="module_07_ZH.html#links">模块 7</a>。</li>
+<li><strong>估算时把张量并行的通信当作与计算重叠。</strong> 在基本实现中，它位于关键路径上；在例子中，它在 8.61 s 的计算之上增加了 3.34 s。参见<a href="module_08_ZH.html#communication">模块 8</a>。</li>
+<li><strong>在累积梯度时，把梯度 all-reduce 算作已被隐藏。</strong> 只有最后一个微批量的反向传播能隐藏它；而在优化器状态分片时，只能隐藏它的 reduce-scatter 那一半，因为 all-gather 要在更新之后进行。在练习 8.1 中，有 16 个微批量时，10 s 的计算中这个窗口只有 0.417 s。参见<a href="module_08_ZH.html#communication">模块 8</a>。</li>
+<li><strong>只按预测的每步时间选择布局，而不检查内存。</strong> 纯数据并行的预测 MFU 最高，为 59.2%，但只对优化器状态分片时，它需要 83.9 GB，而预算只有 72 GB。参见<a href="module_08_ZH.html#memory">模块 8</a>。</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">AI 系统</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

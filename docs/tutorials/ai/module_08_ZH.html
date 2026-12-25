@@ -2862,6 +2862,9 @@ L 70.570494 63.583248
 <p><a href="#lab2">实验 2</a> 在 TinyStories 上训练 4,096 token 的 BPE。含文本结束 token 的故事平均长 222 token，中位数 194，第 90 百分位 333，最长 1,120。每篇填充到 512，平均只用 512 个位置中的 222 个，约 <span class="math-i">1 - 222/512 = 57\%</span> 计算被浪费；超过 512 的 2.9% 故事仍被截断。填充到 256 则浪费 23%，因为长故事填满整行，同时截断 19% 故事。打包成 256 token 窗口可避免大部分填充，但末尾不完整窗口需要明确策略。跨窗口的故事会被切开，后半部分失去前半部分的上下文。</p>
 </div>
 <h3>分片与加载器</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_03_ZH.html#feeding">AI 系统，模块 3</a> 用 Little 定律确定让 GPU 不断得到数据所需的加载进程数，并解释背压。</p>
+</div>
 <p>分词后语料在分片中存成 token ID 的平面数组。词表不超过 65,536 项时采用 <code>uint16</code>，例如 <a href="#lab2">实验 2</a> 的 4,096；更大词表采用 <code>uint32</code>，例如案例中的 152,064。加载器位置，包括分片、偏移和随机状态，必须保存在每个检查点（<a href="#s11">第 11 节</a>）中，以免恢复后重复或跳过数据。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>一个有 20B token 的来源，在 2T token 训练中占 2%。相当于多少轮？是否有问题？</p>
@@ -5402,6 +5405,9 @@ z
 <div class="sec-meta">≈ 16 分钟阅读</div>
 <p>案例的 152.8 GB 模型状态无法放进单张 GPU；2T token 计划的约 84,500 GPU 小时也要在数周内完成，而非数年。把同一模型的训练分到多张 GPU 可解决两类问题。本节从复制或分片模型状态的方法开始；<a href="#s10">第 10 节</a> 再切分层本身。</p>
 <h3>数据并行与环形 all-reduce</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_07_ZH.html#alpha-beta">AI 系统，模块 7</a> 为环形 all-reduce 加上延迟项，与树形算法比较，并估算跨服务器分阶段进行的 all-reduce。</p>
+</div>
 <p><strong>数据并行</strong>中，每张 GPU 保存完整模型，处理全局 batch 的一部分。更新前，通过 <strong>all-reduce</strong> 在 GPU 间平均梯度，让各副本权重保持相同。限制是每张 GPU 都需容纳完整模型。</p>
 <p>All-reduce 常用环形实现。将 <span class="math-i">N_d</span> 张 GPU 排成环，把 <span class="math-i">S</span> 字节缓冲区分成 <span class="math-i">N_d</span> 块。在 <strong>reduce-scatter</strong> 阶段的 <span class="math-i">N_d - 1</span> 步中，每张 GPU 每步向邻居发送一块 <span class="math-i">S/N_d</span> 字节，将收到的块加到本地副本，再转发刚累加的块。<span class="math-i">N_d - 1</span> 步后，每张 GPU 持有一个已跨全部 GPU 求和的块。<strong>all-gather</strong> 阶段再经 <span class="math-i">N_d - 1</span> 步传递这些块，直到各 GPU 持有全部求和结果。每张 GPU 发送及接收量均为</p>
 <div class="math-d">2(N_d - 1)\,\frac{S}{N_d} = \frac{2(N_d - 1)}{N_d}\,S \;\longrightarrow\; 2S \quad (N_d \to \infty).</div>
@@ -5885,6 +5891,9 @@ z
 <p><strong>上下文并行（CP）</strong>将一个序列分到多个设备，各进程计算本地查询，同时接收其他进程的必要键值块。<a href="https://arxiv.org/abs/2310.01889" target="_blank" rel="noopener">环注意</a> 将块级注意力与这些块的环形传递重叠。因果注意力下，连续分区使早期块工作少于后期块；交错或成对分块可改善均衡。</p>
 <p>长度 131,072 做八路序列划分，每个进程得到 16,384 个位置。对应分区的本地激活可缩小约八倍，但完整可见关系仍需计算和通信。上下文并行不是滑动窗口近似，也不自动把全部模型状态存储除以八。</p>
 <h3>根据资源限制选择布局</h3>
+<div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
+<p><a href="../ai-systems/module_08_ZH.html#layouts">AI 系统，模块 8</a> 检查一个 130 亿参数模型的五种布局能否放进显存，并用一个训练步耗时模型逐项估算它们。</p>
+</div>
 <p>先选能提供有效 kernel 工作量的最小 micro-batch，检查模型状态、激活与 logits。若可容纳并让权重聚集留在快链路上，就在节点内分片状态。若激活内存或单层计算仍是限制，考虑 TP；切分层堆栈有用、且 micro-batch 足够抑制气泡时，增加 PP。长上下文的本地激活或注意力无法容纳时，增加 CP。再用累积达到全局 token batch。</p>
 <p>明确写出布局，如 DP <span class="math-i">\times</span> TP <span class="math-i">\times</span> PP <span class="math-i">\times</span> CP，并区分状态分片子组与复制子组。乘积必须描述实际设备拓扑，而非仅凑出 GPU 数。MoE 的专家并行再引入路由维度，在专家持有者间交换选中的 token。</p>
 <p>假设的 80 GPU 基座训练中，普通复制 AdamW 每 GPU 需 152.8 GB 状态，超过 80 GB。80 GPU 的 ZeRO-1 状态约 39.6 GB，加入激活 42.9 GB 和 logits 5.0 GB 后仍超限。跨全部 80 进程分片可减少状态，却让反复权重聚集跨节点。一个候选是在每个 8 GPU 节点内分片，在 10 个节点间复制，并用检查点留出余量。19.1 GB 常驻状态分片尚不包含聚集权重的峰值和通信缓冲区。应测量此候选及其他方案，不能只根据这些组成项宣称最优拓扑。</p>

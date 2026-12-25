@@ -1,0 +1,266 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>原子操作、内存顺序与无锁更新 · AI 系统</title>
+  <meta name="description" content="深入到锁的下面，看看构成锁的原子操作和内存顺序，以及 AI 训练在哪些地方依赖它们。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-systems" data-lessons="8" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">AI 系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>Python 中的线程、进程与 asyncio<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>原子操作、内存顺序与无锁更新<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>队列、流水线与背压<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>GPU 如何运行一个内核<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>通过分块和融合实现快速内核<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>诚实地测量性能<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>通信的代价<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>剖析一个训练步<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#interleavings"><span class="num">1</span><span class="side-t">交错</span></a><a href="#atomics"><span class="num">2</span><span class="side-t">原子操作与内存顺序</span></a><a href="#ai"><span class="num">3</span><span class="side-t">AI 训练中的原子操作</span></a><a href="#elsewhere"><span class="num">4</span><span class="side-t">本站相关内容</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">AI 系统 · 实践中的并发</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>原子操作、内存顺序与无锁更新</h1>
+  <p class="module-lead">深入到锁的下面，看看构成锁的原子操作和内存顺序，以及 AI 训练在哪些地方依赖它们。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 1；竞态条件与锁（计算机科学基础模块 10）</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>数出丢失更新的交错，并用比较并交换修正这个更新</li><li>解释为什么处理器和编译器会对内存操作重新排序，以及“先行发生”保证了什么</li><li>解释为什么原子浮点加法会使 GPU 上的归约结果不确定</li></ul></section>
+  <div class="content"><span class="section-anchor" id="interleavings"></span>
+<div class="section-header"><span class="section-num">1</span><h2>交错</h2></div>
+<p>语句 <code>x = x + 1</code> 看起来是一步，但处理器把它分成三步执行：把 <code>x</code> <strong>读取</strong>（load）到寄存器中，给寄存器<strong>加</strong> 1（add），再把寄存器<strong>写回</strong>（store）<code>x</code>。因此，两个线程各自对共享的 <code>x = 0</code> 做一次自增，一共要执行六步，每个线程三步；调度器可以按任何顺序把它们交错（interleave）在一起，只要每个线程自己的步骤保持原有的顺序。<a href="../cs/module_10_ZH.html#s5">计算机科学基础，模块 10</a> 在它的实验中强制制造了一种坏的交错；这里则把所有交错都数出来。</p>
+<p>选定六个位置中哪三个属于第一个线程，就确定了一种交错，所以共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>3</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\binom63=20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span> 种。只有当一个线程在另一个线程写回之后才读取时，结果才是 2；而一个线程的读取是它的第一步，写回是它的最后一步，所以只有当一个线程完全在另一个线程之前运行时才会这样：20 种交错中只有 2 种。在其余 18 种中，两个线程都读到 0，都写回 1，有一次更新丢失了。在真实程序中这种情况多久发生一次取决于时机，这就是为什么竞态条件（race condition）时有时无、难以复现。在有 GIL 的 CPython 中，这个竞态条件真实存在，只是被掩盖了：从 Python 3.10 起，解释器只在某些位置交出 GIL，例如函数调用处或跳回循环开头的地方，所以实际上对整数做的单纯的 <code>x = x + 1</code> 不会被拆开。但语言并没有承诺这一点：如果更新中含有一次调用，例如 <code>x = x + f()</code>，或者在 Python 3.9 中，或者在自由线程构建中，更新都会丢失。</p>
+<div class="box box-example"><div class="box-label">例 2.1<span class="box-title">数一数交错</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>两个各有三步的线程有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>3</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\binom63=20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span> 种交错，其中 2 种是正确的。三个各有三步的线程有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo stretchy="false">!</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">!</mo><msup><mo stretchy="false">)</mo><mn>3</mn></msup><mo>=</mo><mn>1,680</mn></mrow><annotation encoding="application/x-tex">9!/(3!)^3=1{,}680</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">9</span><span class="mclose">!</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">3</span><span class="mclose">!</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">680</span></span></span></span> 种。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="race"></div><div class="widget-caption">
+<p>在普通更新方式下，手动让两个线程一步一步地执行，直到丢失一次更新。然后分别切换到加锁和比较并交换方式，再试着丢失一次更新。每种修正的代价是什么：谁要等待，谁要重复工作？</p>
+</div></div>
+<span class="section-anchor" id="atomics"></span>
+<div class="section-header"><span class="section-num">2</span><h2>原子操作与内存顺序</h2></div>
+<p><strong>锁</strong>（lock）通过把这三步变成一个临界区来修正竞态条件：线程在读取之前获取锁，在写回之后释放锁，在此期间另一个线程等待。锁本身由<strong>原子</strong>（atomic）指令构成，处理器把这样的指令作为一个不可分割的步骤来执行。其中最重要的有两条。<strong>取并加</strong>（fetch-and-add）在一步之内给一个内存位置加上一个数，并返回旧值。<strong>比较并交换</strong>（compare-and-swap，CAS）接受一个位置、一个期望值和一个新值；只有当这个位置仍然保存着期望值时，它才写入新值，并报告是否写入了。</p>
+<p><strong>CAS 循环</strong>不用锁就能完成自增：读取旧值，然后尝试 CAS(旧值 → 旧值 + 1)；如果 CAS 失败，说明另一个线程在这期间改变了值，于是重新读取并重试。不会有更新丢失，因为过时的 CAS 总会失败。也没有哪个线程需要等待另一个线程，而且一次 CAS 失败只可能是因为另一个线程的 CAS 成功了，所以总有某个线程能完成它的更新：这就是<strong>无锁</strong>（lock-free）的含义。如果持有锁的线程被调度器暂停，所有需要这把锁的线程也都会停下来；而处在 CAS 循环中的线程被暂停时，不会阻塞任何人。代价是争用时的重复工作。计数器不需要这个循环：取并加一步就能完成自增，从不重试，而 GPU 的原子加法就是一种取并加。CAS 循环用于没有哪条单独的指令能完成的更新，例如维护一个不断更新的最大值。</p>
+<div class="box box-example"><div class="box-label">例 2.2<span class="box-title">争用下的 CAS 循环</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p><code>x</code> 为 5。线程 A 和 B 都读到 5。A 的 CAS(5 → 6) 成功。B 的 CAS(5 → 6) 失败，因为 <code>x</code> 现在是 6，于是 B 读取 6，它的 CAS(6 → 7) 成功。结果是 7，两次自增用了三次 CAS 尝试。</p>
+</div>
+<p>即使没有丢失的更新，线程看到彼此写入的顺序也可能出人意料。取 <code>x = y = 0</code>，让线程 1 运行 <code>x = 1; r1 = y</code>，线程 2 运行 <code>y = 1; r2 = x</code>。如果这四个操作按某个单一的顺序发生，那么最先运行的是一次写入，所以至少有一个线程会读到 1：6 种交错中没有一种给出 <code>r1 = r2 = 0</code>。然而在普通的 x86 处理器上，这个结果确实会出现。每个核心把它的写入放进一个<strong>存储缓冲区</strong>（store buffer），并在这次写入到达内存之前就让下一次读取先执行，所以两次读取都可能读到 0。编译器也会对内存操作重新排序，原因相同：为了速度。</p>
+<p>因此，编程语言定义了<strong>内存模型</strong>（memory model）。只有当一个线程的写入<strong>先行发生于</strong>（happens before）另一个线程的读取时，才能保证这次写入对那次读取可见。先行发生关系来自同步：一个线程在释放锁之前所做的一切，对下一个获取这把锁的线程都是可见的；带<em>释放</em>（release）顺序的原子写入被带<em>获取</em>（acquire）顺序的原子读取读到时，也是如此。启动线程和等待线程结束（join）也会建立同样的保证。没有这样的联系，一个线程可能很晚才看到另一个线程的写入，或者看到的顺序与写入的顺序不同。<em>释放</em>使线程之前的操作留在这次写入之前，<em>获取</em>使线程之后的操作留在这次读取之后；两者都不能阻止一次读取越过之前的一次写入，所以它们不能排除 <code>r1 = r2 = 0</code>。要排除它，需要<em>顺序一致</em>（sequentially consistent）的原子操作，这是 C++ 原子操作和 Java 的 <code>volatile</code> 的默认语义，它们在 x86 上会在下一次读取之前清空存储缓冲区。</p>
+<div class="box box-example"><div class="box-label">例 2.3<span class="box-title">存储缓冲：逐一列举</span><span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></div>
+<p>每个线程的两个操作保持原有的顺序，所以共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>4</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\binom42=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 种交错。在每一种交错中，<code>r1</code> 和 <code>r2</code> 至少有一个是 1。</p>
+</div>
+<span class="section-anchor" id="ai"></span>
+<div class="section-header"><span class="section-num">3</span><h2>AI 训练中的原子操作</h2></div>
+<p>不同步的更新并不总是致命的。<strong>Hogwild!</strong>（Niu、Recht、Ré 和 Wright，2011）在许多线程中运行随机梯度下降，这些线程完全不加锁地更新一个共享的参数向量，所以一个线程计算梯度时所用的值，可能正被其他线程改到一半；只有单个坐标上的每一次加法是原子的。当每个梯度只涉及少数几个坐标时（许多稀疏问题就是这样），这样的冲突很少发生，训练仍然收敛，而且比加锁更快。</p>
+<p>在 GPU 上，成千上万个线程常常用原子加法累加到同一块内存中：分散累加（scatter-add）、嵌入梯度的更新、某些归约。每次加法都是原子的，所以没有一次会丢失，但加法的顺序每次运行都不同。浮点加法不满足结合律：在 binary64 中，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0.1</mn><mo>+</mo><mn>0.2</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0.3</mn><mo>=</mo><mn>0.6000000000000001</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(0.1+0.2)+0.3=0.6000000000000001\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.6000000000000001</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>而 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>+</mo><mo stretchy="false">(</mo><mn>0.2</mn><mo>+</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.1+(0.2+0.3)=0.6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>所以和的最后几位每次运行都不同；而训练会把每个结果送入下一步，小的差别可能会放大。PyTorch 的 <code>torch.use_deterministic_algorithms(True)</code> 会选用顺序固定、但速度较慢的内核，在没有这种内核的地方则报错。改变 GPU 的数量也会改变 all-reduce 求和的顺序，所以不能指望在不同的布局之间得到逐位相同的结果。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">交错、比较并交换与求和的顺序</span></div>
+<p>枚举两次普通自增的每一种交错，以及两次 CAS 自增的每一种调度，记录最终的值；然后按 100 种顺序对同样的 1,000 个数求和。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import itertools
+import math
+import random
+from collections import Counter
+
+
+def run_plain(order):                       # each thread: load, add, store
+    x, reg, step = 0, {0: None, 1: None}, {0: 0, 1: 0}
+    for t in order:
+        if step[t] == 0:
+            reg[t] = x
+        elif step[t] == 1:
+            reg[t] += 1
+        else:
+            x = reg[t]
+        step[t] += 1
+    return x
+
+
+orders = set(itertools.permutations([0, 0, 0, 1, 1, 1]))
+results = Counter(run_plain(o) for o in orders)
+print(&quot;plain increments:&quot;, len(orders), &quot;interleavings, final values&quot;, dict(sorted(results.items())))
+
+
+def schedules(x, pcs, olds, attempts):      # each thread: load, then CAS; a failed CAS loads again
+    if all(pc == &quot;done&quot; for pc in pcs):
+        yield x, attempts
+        return
+    for t in (0, 1):
+        if pcs[t] == &quot;done&quot;:
+            continue
+        pcs2, olds2, att2 = list(pcs), list(olds), list(attempts)
+        if pcs[t] == &quot;load&quot;:
+            olds2[t], pcs2[t] = x, &quot;cas&quot;
+            yield from schedules(x, pcs2, olds2, att2)
+        else:
+            att2[t] += 1
+            if x == olds[t]:
+                pcs2[t] = &quot;done&quot;
+                yield from schedules(x + 1, pcs2, olds2, att2)
+            else:
+                pcs2[t] = &quot;load&quot;
+                yield from schedules(x, pcs2, olds2, att2)
+
+
+runs = list(schedules(0, [&quot;load&quot;, &quot;load&quot;], [None, None], [0, 0]))
+print(&quot;CAS increments:&quot;, len(runs), &quot;schedules, final values&quot;, dict(Counter(x for x, _ in runs)),
+      &quot;most attempts by one thread&quot;, max(max(a) for _, a in runs))
+
+rng = random.Random(2)
+numbers = [rng.random() for _ in range(1000)]
+sums = set()
+for _ in range(100):
+    rng.shuffle(numbers)
+    sums.add(sum(numbers))
+print(f&quot;1,000 numbers in 100 orders: {len(sums)} different sums, spread {max(sums) - min(sums):.1e},&quot;
+      f&quot; correctly rounded sum {math.fsum(numbers)!r}, one of them: {math.fsum(numbers) in sums}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> itertools
+<span class="py-kw">import</span> math
+<span class="py-kw">import</span> random
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+
+<span class="py-kw">def</span> <span class="py-def">run_plain</span>(order):                       <span class="py-com"># each thread: load, add, store</span>
+    x, reg, step = <span class="py-num">0</span>, {<span class="py-num">0</span>: <span class="py-kw">None</span>, <span class="py-num">1</span>: <span class="py-kw">None</span>}, {<span class="py-num">0</span>: <span class="py-num">0</span>, <span class="py-num">1</span>: <span class="py-num">0</span>}
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> step[t] == <span class="py-num">0</span>:
+            reg[t] = x
+        <span class="py-kw">elif</span> step[t] == <span class="py-num">1</span>:
+            reg[t] += <span class="py-num">1</span>
+        <span class="py-kw">else</span>:
+            x = reg[t]
+        step[t] += <span class="py-num">1</span>
+    <span class="py-kw">return</span> x
+
+
+orders = <span class="py-bi">set</span>(itertools.<span class="py-fn">permutations</span>([<span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">1</span>, <span class="py-num">1</span>]))
+results = <span class="py-fn">Counter</span>(<span class="py-fn">run_plain</span>(o) <span class="py-kw">for</span> o <span class="py-kw">in</span> orders)
+<span class="py-bi">print</span>(<span class="py-str">&quot;plain increments:&quot;</span>, <span class="py-bi">len</span>(orders), <span class="py-str">&quot;interleavings, final values&quot;</span>, <span class="py-bi">dict</span>(<span class="py-bi">sorted</span>(results.<span class="py-fn">items</span>())))
+
+
+<span class="py-kw">def</span> <span class="py-def">schedules</span>(x, pcs, olds, attempts):      <span class="py-com"># each thread: load, then CAS; a failed CAS loads again</span>
+    <span class="py-kw">if</span> <span class="py-bi">all</span>(pc == <span class="py-str">&quot;done&quot;</span> <span class="py-kw">for</span> pc <span class="py-kw">in</span> pcs):
+        <span class="py-kw">yield</span> x, attempts
+        <span class="py-kw">return</span>
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">1</span>):
+        <span class="py-kw">if</span> pcs[t] == <span class="py-str">&quot;done&quot;</span>:
+            <span class="py-kw">continue</span>
+        pcs2, olds2, att2 = <span class="py-bi">list</span>(pcs), <span class="py-bi">list</span>(olds), <span class="py-bi">list</span>(attempts)
+        <span class="py-kw">if</span> pcs[t] == <span class="py-str">&quot;load&quot;</span>:
+            olds2[t], pcs2[t] = x, <span class="py-str">&quot;cas&quot;</span>
+            <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">schedules</span>(x, pcs2, olds2, att2)
+        <span class="py-kw">else</span>:
+            att2[t] += <span class="py-num">1</span>
+            <span class="py-kw">if</span> x == olds[t]:
+                pcs2[t] = <span class="py-str">&quot;done&quot;</span>
+                <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">schedules</span>(x + <span class="py-num">1</span>, pcs2, olds2, att2)
+            <span class="py-kw">else</span>:
+                pcs2[t] = <span class="py-str">&quot;load&quot;</span>
+                <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">schedules</span>(x, pcs2, olds2, att2)
+
+
+runs = <span class="py-bi">list</span>(<span class="py-fn">schedules</span>(<span class="py-num">0</span>, [<span class="py-str">&quot;load&quot;</span>, <span class="py-str">&quot;load&quot;</span>], [<span class="py-kw">None</span>, <span class="py-kw">None</span>], [<span class="py-num">0</span>, <span class="py-num">0</span>]))
+<span class="py-bi">print</span>(<span class="py-str">&quot;CAS increments:&quot;</span>, <span class="py-bi">len</span>(runs), <span class="py-str">&quot;schedules, final values&quot;</span>, <span class="py-bi">dict</span>(<span class="py-fn">Counter</span>(x <span class="py-kw">for</span> x, _ <span class="py-kw">in</span> runs)),
+      <span class="py-str">&quot;most attempts by one thread&quot;</span>, <span class="py-bi">max</span>(<span class="py-bi">max</span>(a) <span class="py-kw">for</span> _, a <span class="py-kw">in</span> runs))
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">2</span>)
+numbers = [rng.<span class="py-fn">random</span>() <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1000</span>)]
+sums = <span class="py-bi">set</span>()
+<span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">100</span>):
+    rng.<span class="py-fn">shuffle</span>(numbers)
+    sums.<span class="py-fn">add</span>(<span class="py-bi">sum</span>(numbers))
+<span class="py-bi">print</span>(<span class="py-str">f&quot;1,000 numbers in 100 orders: {len(sums)} different sums, spread {max(sums) - min(sums):.1e},&quot;</span>
+      <span class="py-str">f&quot; correctly rounded sum {math.fsum(numbers)!r}, one of them: {math.fsum(numbers) in sums}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>plain increments: 20 interleavings, final values {1: 18, 2: 2}
+CAS increments: 6 schedules, final values {2: 6} most attempts by one thread 2
+1,000 numbers in 100 orders: 20 different sums, spread 1.6e-12, correctly rounded sum 504.0210525391748, one of them: False</code></pre></div>
+</div>
+<p>每一种 CAS 调度都以 2 结束，代价是其中一些调度要重试一次。100 种顺序给出 20 个不同的和，没有一个是错误的：每一次加法都是正确舍入的，这些顺序的区别只在于它们做了哪些舍入。没有一个和等于 <code>math.fsum</code> 计算出的正确舍入的和。</p>
+<p>下面用真实线程重现同一个竞态条件，供你自己运行。这里的 <code>time.sleep(0)</code> 是一次在读取和写回之间释放 GIL 的调用，所以另一个线程会在这里运行，就像在自由线程构建中，另一个线程可以在任意两步之间运行一样。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><span class="py-tag">未运行</span><button type="button" class="copy-btn" data-copy="import threading
+import time
+
+N, THREADS = 10_000, 4
+count = 0
+lock = threading.Lock()
+
+
+def plain():
+    global count
+    for _ in range(N):
+        value = count
+        time.sleep(0)                       # let another thread run between the load and the store
+        count = value + 1
+
+
+def locked():
+    global count
+    for _ in range(N):
+        with lock:
+            value = count
+            time.sleep(0)
+            count = value + 1
+
+
+for worker in (plain, locked):
+    count = 0
+    threads = [threading.Thread(target=worker) for _ in range(THREADS)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print(f&quot;{worker.__name__:7s} {count:,} of {N * THREADS:,}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> threading
+<span class="py-kw">import</span> time
+
+N, THREADS = <span class="py-num">10_000</span>, <span class="py-num">4</span>
+count = <span class="py-num">0</span>
+lock = threading.<span class="py-fn">Lock</span>()
+
+
+<span class="py-kw">def</span> <span class="py-def">plain</span>():
+    <span class="py-kw">global</span> count
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(N):
+        value = count
+        time.<span class="py-fn">sleep</span>(<span class="py-num">0</span>)                       <span class="py-com"># let another thread run between the load and the store</span>
+        count = value + <span class="py-num">1</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">locked</span>():
+    <span class="py-kw">global</span> count
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(N):
+        <span class="py-kw">with</span> lock:
+            value = count
+            time.<span class="py-fn">sleep</span>(<span class="py-num">0</span>)
+            count = value + <span class="py-num">1</span>
+
+
+<span class="py-kw">for</span> worker <span class="py-kw">in</span> (plain, locked):
+    count = <span class="py-num">0</span>
+    threads = [threading.<span class="py-fn">Thread</span>(target=worker) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(THREADS)]
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> threads:
+        t.<span class="py-fn">start</span>()
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> threads:
+        t.<span class="py-fn">join</span>()
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{worker.__name__:7s} {count:,} of {N * THREADS:,}&quot;</span>)</code></pre></div>
+<p>在一台机器上（四核，CPython 3.11）运行一次，不加锁时 40,000 次自增只计入了 10,004 次，加锁时 40,000 次全部计入。几乎正好是四分之一：每个线程都在 <code>time.sleep(0)</code> 处让出，所以四个线程轮流运行，都读到同一个值，每四次自增中有三次丢失。</p>
+<span class="section-anchor" id="elsewhere"></span>
+<div class="section-header"><span class="section-num">4</span><h2>本站相关内容</h2></div>
+<p><a href="../cs/module_10_ZH.html#s5">计算机科学基础，模块 10</a> 介绍竞态条件、锁和死锁。<a href="../ai-maths/module_07_ZH.html#precision">AI 与大语言模型的数学基础，模块 7</a> 解释舍入，这正是求和的顺序之所以重要的原因；<a href="../ai-maths/module_19_ZH.html#formats">模块 19</a> 介绍训练中使用的格式。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">每个线程两步</span></div>
+<p>两个线程都分两步给 <code>x</code> 自增：读取 <code>x</code>，然后把读到的值加 1 写回。共有多少种交错？其中有多少种给出正确答案？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>选定四个位置中哪两个属于第一个线程：共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>4</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\binom42=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 种交错。只有让一个线程完全在另一个线程之前运行的那两种给出 2。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">三个线程与 CAS 循环</span></div>
+<p>三个线程用 CAS 循环给 <code>x = 0</code> 自增。三个线程都先读到 0；然后它们按 A、B、C 的顺序尝试各自的 CAS，每个失败的线程都在下一次尝试之前立即重新读取。跟踪这些尝试。一共有多少次尝试？最终的值是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 的 CAS(0 → 1) 成功；B 和 C 的 CAS(0 → 1) 失败，两者都读取 1。B 的 CAS(1 → 2) 成功；C 的 CAS(1 → 2) 失败，C 读取 2。C 的 CAS(2 → 3) 成功。A 尝试了 1 次，B 2 次，C 3 次：一共 6 次，<code>x</code> 最终为 3。在这种最坏情况下，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个线程的尝试次数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><mi>n</mi><mo>=</mo><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1+2+\cdots+n=n(n+1)/2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以争用可能使无锁计数器比加锁更慢。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">三次自增</span></div>
+<p>三个线程都以读取、相加、写回三步对 <code>x = 0</code> 执行 <code>x = x + 1</code>。证明在 1,680 种交错中，恰好有 6 种给出 3。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>每个线程写回的是它读到的值加 1，所以最终值是最后一个写回的线程读到的值加 1。要使最终值为 3，这个线程必须读到 2，而 2 是另一个线程在读到 1 之后写回的，1 又是剩下的那个线程在读到 0 之后写回的。所以每个线程的读取都在前一个线程的写回之后，三个线程依次运行。三个线程的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo stretchy="false">!</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3!=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">3</span><span class="mclose">!</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 种顺序都可以，其他交错都不行。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>从 <code>x = 0</code> 开始，两个线程都以读取、相加、写回三步执行 <code>x = x + 1</code>。20 种交错中有多少种给出 2？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">18</button></li><li><button type="button" class="quiz-opt" data-i="1">10</button></li><li><button type="button" class="quiz-opt" data-i="2">2</button></li></ol><div class="quiz-expl" hidden>只有让一个线程完全在另一个线程之前运行的那两种。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>一次失败的比较并交换告诉线程什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">自它读取以来，另一个线程改变了这个值，所以它应当重新读取并重试</button></li><li><button type="button" class="quiz-opt" data-i="1">这个值不能被改变</button></li><li><button type="button" class="quiz-opt" data-i="2">锁被另一个线程持有</button></li></ol><div class="quiz-expl" hidden>只有当这个位置仍然保存着期望值时，CAS 才会写入。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么同一个 GPU 步骤运行两次，得到的和可能在最后几位上不同？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">原子加法丢失了一些更新</button></li><li><button type="button" class="quiz-opt" data-i="1">加法发生的顺序不同，而浮点加法不满足结合律</button></li><li><button type="button" class="quiz-opt" data-i="2">GPU 每次舍入的方式不同</button></li></ol><div class="quiz-expl" hidden>每次原子加法都保留了下来，但顺序每次运行都不同。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">Python 中的线程、进程与 asyncio</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">队列、流水线与背压</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
