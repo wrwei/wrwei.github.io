@@ -24,10 +24,10 @@ With a constant step size $\alpha$ in place of $1/n$, unrolling the update gives
 $$
 Q_n=(1-\alpha)^nQ_0+\sum_{i=1}^n\alpha(1-\alpha)^{n-i}r_i .
 $$
-The weights fall geometrically into the past, so the estimate follows an arm whose mean drifts over time. The $1/n$ average gives every reward the same weight $1/n$, which is right when nothing drifts.
+The weights fall geometrically into the past. If an arm's mean drifts over time, unlike in the bandit above, the estimate follows it; the price is that it never settles. The $1/n$ average gives every reward the same weight $1/n$, which is right when nothing drifts.
 
 ::: example Four rewards
-An arm pays 1, 0, 1 and 1. The incremental update gives $Q_1=1$, $Q_2=1+\tfrac12(0-1)=0.5$, $Q_3=0.5+\tfrac13(1-0.5)\approx0.667$ and $Q_4=0.667+\tfrac14(1-0.667)=0.75$, the average of the four rewards.
+An arm pays 1, 0, 1 and 1. The incremental update gives $Q_1=1$, $Q_2=1+\tfrac12(0-1)=0.5$, $Q_3=0.5+\tfrac13(1-0.5)\approx0.667$ and $Q_4=\tfrac23+\tfrac14(1-\tfrac23)=0.75$, the average of the four rewards.
 ```check
 r = [1, 0, 1, 1]
 Q = [r[0]]
@@ -55,20 +55,22 @@ A good method pulls bad arms rarely, and very bad arms more rarely still.
 $$
 Q(a)+c\sqrt{\frac{\ln t}{N(a)}} .
 $$
-The bonus is large for an arm tried few times and shrinks as it is tried. It comes from Hoeffding's bound for rewards between 0 and 1: the chance that the true value lies more than $u$ above an average of $N$ rewards is at most $e^{-2Nu^2}$. Setting that chance to $t^{-4}$ gives $u=\sqrt{2\ln t/N}$, the bonus with $c=\sqrt2$ (the method called UCB1). An arm is then left alone only when even an optimistic estimate of it is worse than the best estimate. Its regret grows only like $\ln T$, and no method can do better than logarithmic growth in general.
+The bonus is large for an arm tried few times and shrinks as it is tried. It comes from Hoeffding's bound for rewards between 0 and 1: the chance that the true value lies more than $u$ above an average of $N$ rewards is at most $e^{-2Nu^2}$. Setting that chance to $t^{-4}$ gives $u=\sqrt{2\ln t/N}$, the bonus with $c=\sqrt2$ (the method called UCB1). An arm is left alone only while its optimistic score is below another arm's. Its regret grows only like $\ln T$, and no method can do better than logarithmic growth in general.
 
 ::: example Two arms, two methods
-Two arms pay 1 with probabilities 0.4 and 0.6. Once ε-greedy's estimates are right, with $\varepsilon=0.1$ it picks the worse arm with probability $\varepsilon/2=0.05$, losing $0.05\times0.2=0.01$ per pull, about 10 per 1,000 pulls, for ever. With $c=\sqrt2$ at $t=100$, UCB's bonus is $\sqrt{2\ln100/10}\approx0.960$ for an arm pulled 10 times and $0.429$ for one pulled 50 times.
+Two arms pay 1 with probabilities 0.4 and 0.6. Once ε-greedy's estimates are right, with $\varepsilon=0.1$ it picks the worse arm with probability $\varepsilon/2=0.05$, losing $0.05\times0.2=0.01$ per pull, about 10 per 1,000 pulls, for ever. At $t=100$, with $c=\sqrt2$, suppose UCB has pulled the worse arm 10 times and the better arm 89 times, and both estimates are exact. The worse arm scores $0.4+\sqrt{2\ln100/10}\approx0.4+0.960=1.360$ and the better arm $0.6+\sqrt{2\ln100/89}\approx0.922$, so UCB tries the worse arm again.
 ```check
 rounds(Rational(1, 10)/2*(Rational(3, 5) - Rational(2, 5)), "0.01")
 rounds(sqrt(2*log(100)/10), "0.960")
-rounds(sqrt(2*log(100)/50), "0.429")
+rounds(Rational(2, 5) + sqrt(2*log(100)/10), "1.360")
+rounds(Rational(3, 5) + sqrt(2*log(100)/89), "0.922")
+holds(Rational(2, 5) + sqrt(2*log(100)/10) > Rational(3, 5) + sqrt(2*log(100)/89))
 ```
 :::
 
 ## Thompson sampling {#thompson}
 
-A third method keeps a whole posterior distribution over each arm's value. For an arm that pays 1 with unknown probability $\theta$, start from the uniform prior $\mathrm{Beta}(1,1)$. After $s$ successes and $f$ failures the posterior is $\mathrm{Beta}(1+s,1+f)$, with mean $(1+s)/(2+s+f)$. **Thompson sampling** draws one value from each arm's posterior and pulls the arm with the largest draw. Each arm is then pulled with the probability that it is the best, given the evidence so far. An arm with few pulls has a wide posterior, so it sometimes draws high and gets tried; a clearly bad arm almost never does.
+A third method keeps a whole posterior distribution over each arm's value. The $\mathrm{Beta}(\alpha,\beta)$ distribution has density proportional to $\theta^{\alpha-1}(1-\theta)^{\beta-1}$ on $[0,1]$, mean $\alpha/(\alpha+\beta)$ and variance $\alpha\beta/\big((\alpha+\beta)^2(\alpha+\beta+1)\big)$. For an arm that pays 1 with unknown probability $\theta$, start from the uniform prior $\mathrm{Beta}(1,1)$. Bayes' rule multiplies the prior by the likelihood $\theta^s(1-\theta)^f$ of $s$ successes and $f$ failures, so the posterior is $\mathrm{Beta}(1+s,1+f)$, with mean $(1+s)/(2+s+f)$. **Thompson sampling** draws one value from each arm's posterior and pulls the arm with the largest draw. Each arm is then pulled with the probability that it is the best, given the evidence so far. An arm with few pulls has a wide posterior, so it sometimes draws high and gets tried; a clearly bad arm almost never does.
 
 ::: example Same mean, different certainty
 Arm A has paid 3 times in 4 pulls: its posterior is $\mathrm{Beta}(4,2)$, with mean $2/3$. Arm B has paid once in 1 pull: $\mathrm{Beta}(2,1)$, also with mean $2/3$ but wider, with variance $1/18$ against $2/63$. The draw from B exceeds the draw from A with probability $1-\mathbb E[\theta_A^2]=1-10/21=11/21\approx0.524$, since a $\mathrm{Beta}(2,1)$ draw lies below $x$ with probability $x^2$. Thompson sampling tries the less certain arm slightly more often.
@@ -150,11 +152,11 @@ Thompson               18.9          22.8
 ```
 :::
 
-Between 1,000 and 4,000 pulls ε-greedy adds about 61. Most of that is the price of its random pulls, $(0.1/3)\times(0.4+0.1)\approx0.017$ per pull, about 50 over 3,000 pulls, which it pays for ever. UCB's regret grows more slowly as its bonuses shrink, and Thompson sampling, whose posteriors quickly rule out the worst arm, adds almost nothing.
+Between 1,000 and 4,000 pulls ε-greedy adds about 61. Most of that is the price of its random pulls, $(0.1/3)\times(0.4+0.1)\approx0.017$ per pull, about 50 over 3,000 pulls, which it pays for ever. UCB's regret grows more slowly as its bonuses shrink, and Thompson sampling, whose posteriors soon single out the best arm, adds only about 4.
 
 ## Elsewhere on this site {#elsewhere}
 
-[Mathematical Foundations, Module 24](../math/module_24_EN.html#s5) proves Hoeffding's bound, and [Module 25](../math/module_25_EN.html#s5) updates a Beta–Bernoulli posterior. A language model answering one prompt is a bandit whose arms are its possible answers: [Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#log-derivative) trains a softmax policy on exactly that problem, with a gradient instead of value estimates.
+[Mathematical Foundations, Module 24](../math/module_24_EN.html#s5) states Hoeffding's bound, and [Module 25](../math/module_25_EN.html#s5) updates a Beta–Bernoulli posterior. A language model answering one prompt is a bandit whose arms are its possible answers: [Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#log-derivative) trains a softmax policy on exactly that problem, with a gradient instead of value estimates.
 
 ## Exercises {#exercises}
 
@@ -191,7 +193,7 @@ same(Rational(1, 8) + Rational(1, 8) + Rational(1, 4) + Rational(1, 2), 1)
 :::: exercise How greed gets stuck {#ex-1-3} ★★★
 Arms A and B pay 1 with probabilities 0.4 and 0.6. A greedy learner pulls each once, then always pulls the arm with the higher sample average. Show that if A's first pull pays 1 and B's pays 0, the learner never pulls B again. How likely is that start?
 ::: solution
-After the two pulls $Q_A=1$ and $Q_B=0$, so the learner pulls A. However often A then fails, its average stays positive, because it contains at least one reward of 1, while $Q_B$ stays 0 because B is never pulled to change it. So A is chosen for ever, and the learner loses 0.2 on every pull. The start has probability $0.4\times0.4=0.16$: about one learner in six locks onto the worse arm.
+After the two pulls $Q_A=1$ and $Q_B=0$, so the learner pulls A. However often A then fails, its average stays positive, because it contains at least one reward of 1, while $Q_B$ stays 0 because B is never pulled to change it. So A is chosen for ever, and the learner loses 0.2 on every pull. The start has probability $0.4\times0.4=0.16$, so at least one learner in six locks onto the worse arm; other starts, such as two first pulls that both fail, can end the same way.
 ```check
 same(Rational(2, 5)*(1 - Rational(3, 5)), Rational(4, 25))
 rounds(Rational(4, 25), "0.16")

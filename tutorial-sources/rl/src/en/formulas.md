@@ -27,7 +27,7 @@ lead: Keep the conditions beside each equation.
 
 | Quantity | Formula | Conditions |
 |---|---|---|
-| Bellman optimality equation | $v^*(s)=\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v^*(s')\big]$ | |
+| Bellman optimality equation | $v^*(s)=\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v^*(s')\big]$ | Finite MDP; its only solution when $\gamma<1$. |
 | Value iteration | $v_{k+1}(s)=\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_k(s')\big]$ | One sweep over all states. |
 | Contraction | $\lVert v_k-v^*\rVert_\infty\le\gamma^k\lVert v_0-v^*\rVert_\infty$ | $\gamma<1$. |
 | Stopping rule | $\lVert v_{k+1}-v^*\rVert_\infty\le\frac{\gamma}{1-\gamma}\lVert v_{k+1}-v_k\rVert_\infty$ | $\gamma<1$. |
@@ -60,3 +60,31 @@ lead: Keep the conditions beside each equation.
 | Expected SARSA target | $r+\gamma\sum_{a'}\pi(a'\mid s')Q(s',a')$ | |
 | Double Q-learning target | $r+\gamma\,Q_B\big(s',\arg\max_{a'}Q_A(s',a')\big)$ | The tables swap roles at random. |
 | Step sizes for convergence | $\sum_n\alpha_n=\infty$, $\sum_n\alpha_n^2<\infty$ | For example $\alpha_n=1/n$. |
+
+## Function approximation {#approx}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Linear value | $\hat v(s,w)=w^{\mathsf T}x(s)$ | $\nabla\hat v(s,w)=x(s)$. |
+| Gradient Monte Carlo | $w\leftarrow w+\alpha\big(G_t-\hat v(s_t,w)\big)\nabla\hat v(s_t,w)$ | A true gradient method. |
+| Semi-gradient TD(0) | $w\leftarrow w+\alpha\,\delta_t\,\nabla\hat v(s_t,w)$ | The target is treated as fixed. |
+| Two-state divergence | $w\leftarrow\big(1+\alpha(2\gamma-1)\big)w$ | Off-policy updates of one transition; grows when $\gamma>1/2$. |
+| TD fixed point | mean squared error at most $\frac1{1-\gamma}$ times the best possible | On-policy, linear features, $\gamma<1$. |
+
+## Deep Q-networks {#dqn}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| DQN target | $y=r+\gamma\max_{a'}Q(s',a';\theta^-)$ | $y=r$ at a terminal state; $\theta^-$ refreshed every $C$ steps. |
+| Double DQN target | $y=r+\gamma\,Q\big(s',\arg\max_{a'}Q(s',a';\theta);\theta^-\big)$ | |
+| Replays per transition | $B$ on average | Buffer of $N$ transitions, $B$ drawn per step. |
+
+## Policy gradients {#pg}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Policy gradient theorem | $\nabla J=\mathbb E\big[\sum_t\nabla\ln\pi_\theta(a_t\mid s_t)\,(G_t-b(s_t))\big]$ | Episodic, $\gamma=1$; $b$ depends on the state only. |
+| Softmax policy | $\nabla\ln\pi_\theta(a\mid s)=e_a-\pi_\theta(\cdot\mid s)$ | One logit per state and action; gradient with respect to the logits of $s$. |
+| Advantage | $A(s,a)=q_\pi(s,a)-v_\pi(s)$ | |
+| Actor–critic | $\theta\leftarrow\theta+\alpha\,\delta_t\nabla\ln\pi_\theta(a_t\mid s_t)$ | $\delta_t$ from the critic's values. |
+| GAE | $\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}=\delta_t+\gamma\lambda\hat A_{t+1}$ | $\lambda=0$ gives $\delta_t$; $\lambda=1$ gives $G_t-V(s_t)$. |

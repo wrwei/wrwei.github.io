@@ -105,7 +105,7 @@ over 100 seeded runs; print each method's cumulative regret.
 Demonstration: `bandit`.
 Exercises: ★ the incremental mean of 2, 4 and 3; ★★ the weights a constant α = 0.5 gives the last three
 rewards and the initial estimate; ★★★ a greedy learner that pulls each arm once locks onto the worse
-arm with probability 0.16 in the two-arm example.
+arm with probability at least 0.16 in the two-arm example.
 
 #### 2. Markov decision processes and value functions
 
