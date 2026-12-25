@@ -1,6 +1,6 @@
 # Foundation Models and Pre-training: plan
 
-Draft, 25 December 2026, for approval. Sixteen lessons in English and Chinese; the decisions to make are at the end.
+Agreed 25 December 2026, with the recommended choices; the decisions are at the end. Sixteen lessons in English and Chinese, to be written after Systems for AI.
 
 ## Why this series
 
@@ -458,16 +458,13 @@ rendering, page errors and broken links.
 Post-training (AI Module 9), serving (AI Module 10), the systems layer (Systems for AI), and training at
 real scale. The series runs every experiment at toy scale and points to the AI series for real models.
 
-## Decisions to make
+## Decisions (25 December 2026)
 
-1. **Scope.** Recommended: the full sixteen-lesson series above, readable on its own. Alternatives: the
-   eight-lesson gaps-only series, or long modules in the AI series' format.
-2. **Hands-on stack.** Recommended: NumPy on a CPU for every checked example, with optional PyTorch
-   `norun` experiments. Verifying PyTorch here would need `download.pytorch.org` to be allowed for this
-   environment; examples with small pretrained models (such as SmolLM2-135M) would need
-   `huggingface.co`. The recommended plan needs neither.
-3. **Chinese, demonstrations and links back.** Recommended: Chinese alongside each part, the three
-   demonstrations, and the links back.
-4. **Order.** Systems for AI is approved and next. Recommended: write Systems for AI first (8 lessons),
-   then this series; or this series first if it matters more to you.
-5. **Anything to add or drop.**
+1. The full sixteen-lesson series, readable on its own, in the short-lesson format of Maths for AI and
+   Reinforcement Learning, with their toolchain.
+2. NumPy on an ordinary CPU for every checked example; optional PyTorch experiments as `norun` blocks;
+   no pretrained models to download.
+3. Chinese alongside each part, the three demonstrations (`bpe`, `minhash`, `scaling`), and the links
+   back from the AI series and Maths for AI.
+4. Systems for AI is written first, then this series.
+5. Nothing added or dropped.
