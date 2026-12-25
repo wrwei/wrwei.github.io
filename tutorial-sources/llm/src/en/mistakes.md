@@ -19,3 +19,12 @@ lead: Diagnose the errors that most often derail a solution or an experiment.
 - **Take a low loss as proof that every structure is learned.** The one-block model reached 2.512 bits per token, 0.047 above the floor, yet got the verb's number after a near phrase right only half the time. Measure the structure itself. See [Module 5](module_05_EN.html#targets).
 - **Sample at a high temperature to get variety.** At temperature 3 the two-block model, grammatical at temperature 1, dropped determiners and put nouns where verbs belong. See [Module 5](module_05_EN.html#sampling).
 - **Compare objectives by their loss positions alone.** ELECTRA's discriminator gets a loss at every position, but each is a yes-or-no question, while a causal model chooses among the whole vocabulary. See [Module 6](module_06_EN.html#electra).
+
+## Data {#part3}
+
+- **Trust heuristic rules to judge content.** Rules judge form: in Module 7 they kept 296 of 300 pages of word salad. See [Module 7](module_07_EN.html#filters).
+- **Assume a quality classifier selects only for quality.** Trained on dialect A, it cut dialect B from a third of the prose to 2.8% when keeping the top 30%. See [Module 7](module_07_EN.html#shift).
+- **Compare every pair of documents to find duplicates.** 340 documents already make 57,630 pairs; banding reduced them to 27 candidates and still found 25 of the 26 near-duplicates. See [Module 8](module_08_EN.html#minhash).
+- **Trust a benchmark that may be in the training data.** A score of 73.6% was 3.6 points above the 70% on the clean items. Report the clean score, and treat a benchmark you did not decontaminate against as contaminated. See [Module 8](module_08_EN.html#contamination).
+- **Upsample a small source without counting its epochs.** Taking 10% of 2 trillion tokens from a 5-billion-token encyclopaedia means 40 epochs, far beyond the four or so that cost little. See [Module 9](module_09_EN.html#repetition).
+- **Expect mixing to be free.** With half its training in dialect B, the model's loss on dialect A rose from 2.500 to 2.589 bits, because it could not always tell the dialects apart. See [Module 9](module_09_EN.html#mixtures).

@@ -33,3 +33,16 @@ lead: Keep the conditions beside each equation.
 | Temperature | $p_i\propto e^{z_i/\tau}$ | $\tau\to0$ gives greedy decoding; $\tau>1$ flattens. |
 | Masked language modelling | 15% selected: 80% [MASK], 10% random, 10% kept | Loss at the selected positions only. |
 | Span corruption | About 15% of tokens dropped in spans of mean length 3, each replaced by a sentinel | Targets: each sentinel with its span, then a final sentinel. |
+
+## Data {#part3}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Precision and recall of a filter | precision $=\dfrac{\text{junk removed}}{\text{removed}}$, recall $=\dfrac{\text{junk removed}}{\text{junk}}$ | The filter as a junk detector. |
+| Jaccard similarity | $J(A,B)=\dfrac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}$ | Sets of shingles, runs of $n$ words. |
+| MinHash | $P\big(\min h(A)=\min h(B)\big)=J(A,B)$ | A hash that orders $A\cup B$ uniformly at random. |
+| MinHash estimate | Share of $k$ minima that agree, standard deviation $\sqrt{J(1-J)/k}$ | $k$ independent hash functions. |
+| LSH candidates | $P(s)=1-(1-s^r)^b$ | $b$ bands of $r$ rows; steepest near $(1/b)^{1/r}$. |
+| n-grams in an item | $L-n+1$ | An item of $L$ tokens. |
+| Temperature sampling | $p_i=\dfrac{q_i^{1/T}}{\sum_jq_j^{1/T}}$ | Shares $q_i$ of the text; $T=1$ natural, $T\to\infty$ uniform. |
+| Epochs of a source | $\dfrac{\text{weight}\times\text{training tokens}}{\text{tokens in the source}}$ | Up to about 4 epochs costs little (Muennighoff and others, 2023). |

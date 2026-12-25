@@ -1074,6 +1074,40 @@
     bpeText.addEventListener('input',function(){bpeNew();bpeDraw();});
     bpeNew();bpeDraw();
   }
+  var mhRoot=document.querySelector('[data-widget="minhash"]');
+  if(mhRoot){
+    mhRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'带数 b':'Bands b')+'<input data-mh-bands type="number" min="1" max="50" step="1" value="20"></label><label>'+(zh?'每带行数 r':'Rows per band r')+'<input data-mh-rows type="number" min="1" max="20" step="1" value="5"></label><button type="button" data-mh-reset>'+(zh?'重置':'Reset')+'</button></div><p class="mh-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 360" role="img" aria-label="'+(zh?'S 形曲线：两个文档在 Jaccard 相似度为 s 时成为候选对的概率。圆点是植入的文档对，实心表示分带找到了它，空心表示漏掉了。':'The S-curve: the probability that two documents of Jaccard similarity s become candidates. Dots are the planted pairs, filled where banding found them and hollow where it missed them.')+'"></svg>';
+    var mhBands=mhRoot.querySelector('[data-mh-bands]'),mhRows=mhRoot.querySelector('[data-mh-rows]'),mhSvg=mhRoot.querySelector('svg'),mhStatus=mhRoot.querySelector('.mh-status');
+    var MH_P=2147483647,mhA=[],mhC=[],mhSeed=12345;
+    function mhRand(){mhSeed|=0;mhSeed=mhSeed+0x6D2B79F5|0;var t=Math.imul(mhSeed^mhSeed>>>15,1|mhSeed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+    for(var mi=0;mi<1000;mi++){mhA.push(1+Math.floor(mhRand()*(MH_P-1)));mhC.push(Math.floor(mhRand()*MH_P));}
+    var mhPairs=[];
+    for(var mj=1;mj<=19;mj++){var U=60,I=3*mj,aOnly=Math.floor((U-I)/2),base=100*mj,A=[],B=[];for(var e=0;e<U;e++){var x=base+e;if(e<I){A.push(x);B.push(x);}else if(e<I+aOnly)A.push(x);else B.push(x);}mhPairs.push({s:I/U,A:A,B:B});}
+    function mhMin(set,i){var m=Infinity;for(var q=0;q<set.length;q++){var h=(mhA[i]*set[q]+mhC[i])%MH_P;if(h<m)m=h;}return m;}
+    function mhDraw(){
+      var b=Number(mhBands.value),r=Number(mhRows.value),d=mhRoot.dataset;
+      if(!(Number.isInteger(b)&&b>=1&&b<=50&&Number.isInteger(r)&&r>=1&&r<=20)){d.valid='false';mhStatus.textContent=zh?'带数须为 1 到 50 的整数，每带行数须为 1 到 20 的整数。':'The bands must be a whole number from 1 to 50, and the rows from 1 to 20.';return;}
+      d.valid='true';
+      var k=b*r,found=[],above=0,aboveFound=0,below=0,belowFound=0;
+      mhPairs.forEach(function(pr){var hit=false;for(var band=0;band<b&&!hit;band++){var same=true;for(var row=0;row<r;row++){var i=band*r+row;if(mhMin(pr.A,i)!==mhMin(pr.B,i)){same=false;break;}}if(same)hit=true;}found.push(hit);if(pr.s>=0.5){above++;if(hit)aboveFound++;}else{below++;if(hit)belowFound++;}});
+      var curve=function(x){return 1-Math.pow(1-Math.pow(x,r),b);},steep=Math.pow(1/b,1/r);
+      var L=60,R=650,T=20,Bt=310,X=function(x){return L+(R-L)*x;},Y=function(y){return Bt-(Bt-T)*y;};
+      var out='<line x1="'+L+'" y1="'+Bt+'" x2="'+R+'" y2="'+Bt+'" stroke="#94a3b8"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+Bt+'" stroke="#94a3b8"/>';
+      [0,0.25,0.5,0.75,1].forEach(function(v){out+='<text x="'+X(v)+'" y="'+(Bt+18)+'" text-anchor="middle" fill="#64748b" style="font-size:13px">'+v+'</text><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" fill="#64748b" style="font-size:13px">'+v+'</text><line x1="'+L+'" y1="'+Y(v)+'" x2="'+R+'" y2="'+Y(v)+'" stroke="#e2e8f0"/>';});
+      out+='<text x="'+((L+R)/2)+'" y="'+(Bt+40)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'Jaccard 相似度 s':'Jaccard similarity s')+'</text>';
+      out+='<line x1="'+X(steep)+'" y1="'+T+'" x2="'+X(steep)+'" y2="'+Bt+'" stroke="#1a2e4a" stroke-dasharray="4 3"/>';
+      var pts=[];for(var q=0;q<=100;q++){var xv=q/100;pts.push(X(xv).toFixed(1)+','+Y(curve(xv)).toFixed(1));}
+      out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="2"/>';
+      mhPairs.forEach(function(pr,q){out+='<circle cx="'+X(pr.s).toFixed(1)+'" cy="'+Y(curve(pr.s)).toFixed(1)+'" r="6" fill="'+(found[q]?'#15803d':'#ffffff')+'" stroke="'+(found[q]?'#15803d':'#b91c1c')+'" stroke-width="2"/>';});
+      out+='<circle cx="'+(L+16)+'" cy="'+(T+10)+'" r="6" fill="#15803d"/><text x="'+(L+28)+'" y="'+(T+14)+'" fill="#15803d" style="font-size:13px">'+(zh?'找到':'found')+'</text><circle cx="'+(L+16)+'" cy="'+(T+30)+'" r="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/><text x="'+(L+28)+'" y="'+(T+34)+'" fill="#b91c1c" style="font-size:13px">'+(zh?'漏掉':'missed')+'</text>';
+      mhSvg.innerHTML=out;
+      mhStatus.textContent=zh?('b = '+b+' 带 × r = '+r+' 行 = '+k+' 个哈希函数。曲线在相似度约 '+steep.toFixed(2)+' 处最陡。相似度不低于 0.5 的 '+above+' 对中找到 '+aboveFound+' 对；低于 0.5 的 '+below+' 对中找到 '+belowFound+' 对。'):('b = '+b+' bands × r = '+r+' rows = '+k+' hash functions. The curve is steepest near similarity '+steep.toFixed(2)+'. Found '+aboveFound+' of the '+above+' pairs at 0.5 or above, and '+belowFound+' of the '+below+' below.');
+      d.k=String(k);d.steep=steep.toFixed(3);d.aboveFound=String(aboveFound);d.belowFound=String(belowFound);d.found=found.map(function(f){return f?'1':'0';}).join('');
+    }
+    mhBands.addEventListener('input',mhDraw);mhRows.addEventListener('input',mhDraw);
+    mhRoot.querySelector('[data-mh-reset]').addEventListener('click',function(){mhBands.value='20';mhRows.value='5';mhDraw();});
+    mhDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};
