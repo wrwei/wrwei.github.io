@@ -1,0 +1,224 @@
+---
+title: Exploring and exploiting with bandits
+part: 1
+minutes: 85
+needs: Expectation and Bayes' rule; Hoeffding's bound and Beta–Bernoulli updating help
+lead: Choose again and again between options whose payoffs you must learn, and measure what exploring costs.
+goals:
+  - Estimate action values incrementally, and explain why a constant step size tracks a changing problem
+  - Compare ε-greedy, UCB and Thompson sampling by their regret
+  - Update a Beta posterior and use samples from it to choose an arm
+---
+
+## Learning what an action is worth {#values}
+
+A **multi-armed bandit** is the simplest problem in reinforcement learning. At each step $t$ you choose one of $k$ actions, traditionally called arms, and receive a reward drawn from a distribution that depends only on that arm. Arm $a$ has an unknown mean reward $q(a)$, its **action value**. The aim is to collect as much reward as possible over many steps. Nothing else changes from step to step: your choice affects the reward, but not the situation you face next. The difficulty is that you only learn about the arms you try.
+
+After pulling an arm $n$ times, a natural estimate of its value is the average of its rewards. The average need not be recomputed from scratch. If $Q_{n-1}$ is the average of the first $n-1$ rewards, then
+$$
+Q_n=Q_{n-1}+\frac1n\big(r_n-Q_{n-1}\big).
+$$
+This has a shape that returns throughout the series: new estimate = old estimate + step size × (target − old estimate). The bracket is the error of the old estimate on the newest reward, and the update moves part of the way towards it.
+
+With a constant step size $\alpha$ in place of $1/n$, unrolling the update gives
+$$
+Q_n=(1-\alpha)^nQ_0+\sum_{i=1}^n\alpha(1-\alpha)^{n-i}r_i .
+$$
+The weights fall geometrically into the past, so the estimate follows an arm whose mean drifts over time. The $1/n$ average gives every reward the same weight $1/n$, which is right when nothing drifts.
+
+::: example Four rewards
+An arm pays 1, 0, 1 and 1. The incremental update gives $Q_1=1$, $Q_2=1+\tfrac12(0-1)=0.5$, $Q_3=0.5+\tfrac13(1-0.5)\approx0.667$ and $Q_4=0.667+\tfrac14(1-0.667)=0.75$, the average of the four rewards.
+```check
+r = [1, 0, 1, 1]
+Q = [r[0]]
+for n in range(2, 5):
+    Q.append(Q[-1] + Rational(1, n)*(r[n - 1] - Q[-1]))
+same(Q, [1, Rational(1, 2), Rational(2, 3), Rational(3, 4)])
+rounds(Q[2], "0.667")
+same(Q[3], Rational(sum(r), 4))
+```
+:::
+
+## Exploration and regret {#regret}
+
+Always pulling the arm with the highest estimate is called **greedy**. It can fail for good: if a worse arm happens to pay early and a better one does not, greedy may never try the better one again (Exercise 1.3). Learning requires **exploration**, pulling arms that look worse in order to estimate them, at the cost of **exploitation**, collecting reward from the arm that looks best.
+
+The cost of learning is measured by **regret**: the reward lost against always pulling the best arm, whose value is $q^*=\max_a q(a)$. Write $\Delta_a=q^*-q(a)$ for the gap of arm $a$ and $N_T(a)$ for the number of times it is pulled in $T$ steps. Since each pull of arm $a$ loses $\Delta_a$ on average,
+$$
+\text{regret after }T\text{ steps}=Tq^*-\mathbb E\Big[\sum_{t=1}^Tr_t\Big]=\sum_a\Delta_a\,\mathbb E[N_T(a)].
+$$
+A good method pulls bad arms rarely, and very bad arms more rarely still.
+
+**ε-greedy** explores at random: with probability $\varepsilon$ it pulls an arm chosen uniformly, and otherwise it is greedy. Even once its estimates are right, it keeps pulling bad arms at a fixed rate, so its regret grows in proportion to $T$.
+
+**UCB**, for upper confidence bound, explores where it is uncertain. It pulls each arm once, then the arm with the largest
+$$
+Q(a)+c\sqrt{\frac{\ln t}{N(a)}} .
+$$
+The bonus is large for an arm tried few times and shrinks as it is tried. It comes from Hoeffding's bound for rewards between 0 and 1: the chance that the true value lies more than $u$ above an average of $N$ rewards is at most $e^{-2Nu^2}$. Setting that chance to $t^{-4}$ gives $u=\sqrt{2\ln t/N}$, the bonus with $c=\sqrt2$ (the method called UCB1). An arm is then left alone only when even an optimistic estimate of it is worse than the best estimate. Its regret grows only like $\ln T$, and no method can do better than logarithmic growth in general.
+
+::: example Two arms, two methods
+Two arms pay 1 with probabilities 0.4 and 0.6. Once ε-greedy's estimates are right, with $\varepsilon=0.1$ it picks the worse arm with probability $\varepsilon/2=0.05$, losing $0.05\times0.2=0.01$ per pull, about 10 per 1,000 pulls, for ever. With $c=\sqrt2$ at $t=100$, UCB's bonus is $\sqrt{2\ln100/10}\approx0.960$ for an arm pulled 10 times and $0.429$ for one pulled 50 times.
+```check
+rounds(Rational(1, 10)/2*(Rational(3, 5) - Rational(2, 5)), "0.01")
+rounds(sqrt(2*log(100)/10), "0.960")
+rounds(sqrt(2*log(100)/50), "0.429")
+```
+:::
+
+## Thompson sampling {#thompson}
+
+A third method keeps a whole posterior distribution over each arm's value. For an arm that pays 1 with unknown probability $\theta$, start from the uniform prior $\mathrm{Beta}(1,1)$. After $s$ successes and $f$ failures the posterior is $\mathrm{Beta}(1+s,1+f)$, with mean $(1+s)/(2+s+f)$. **Thompson sampling** draws one value from each arm's posterior and pulls the arm with the largest draw. Each arm is then pulled with the probability that it is the best, given the evidence so far. An arm with few pulls has a wide posterior, so it sometimes draws high and gets tried; a clearly bad arm almost never does.
+
+::: example Same mean, different certainty
+Arm A has paid 3 times in 4 pulls: its posterior is $\mathrm{Beta}(4,2)$, with mean $2/3$. Arm B has paid once in 1 pull: $\mathrm{Beta}(2,1)$, also with mean $2/3$ but wider, with variance $1/18$ against $2/63$. The draw from B exceeds the draw from A with probability $1-\mathbb E[\theta_A^2]=1-10/21=11/21\approx0.524$, since a $\mathrm{Beta}(2,1)$ draw lies below $x$ with probability $x^2$. Thompson sampling tries the less certain arm slightly more often.
+```check
+alpha_A, beta_A = 4, 2
+same(Rational(alpha_A, alpha_A + beta_A), Rational(2, 3))
+same(Rational(2, 3), Rational(2, 2 + 1))
+same(Rational(alpha_A*beta_A, (alpha_A + beta_A)**2*(alpha_A + beta_A + 1)), Rational(2, 63))
+same(Rational(2*1, 3**2*4), Rational(1, 18))
+theta = symbols('theta')
+same(gamma(6)/(gamma(4)*gamma(2)), 20)
+pA = 20*theta**3*(1 - theta)
+same(integrate(pA, (theta, 0, 1)), 1)
+same(integrate((1 - theta**2)*pA, (theta, 0, 1)), Rational(11, 21))
+rounds(Rational(11, 21), "0.524")
+```
+:::
+
+::: widget name=bandit
+Run ε-greedy with ε = 0.1, then UCB, then Thompson sampling, on the same three arms. Whose regret keeps rising in a straight line, and whose curve bends over? Then set ε to 0: how often does pure greed get stuck on a bad arm?
+:::
+
+::: compute Three methods on three arms
+Run each method on arms that pay 1 with probabilities 0.2, 0.5 and 0.6, and average the regret over 100 seeded runs. The regret counts $\Delta_a$ for each pull, which is what the formula above sums.
+```python
+import math
+import random
+
+ARMS = (0.2, 0.5, 0.6)          # the probability that each arm pays 1
+BEST = max(ARMS)
+
+
+def run(choose, steps, rng):
+    counts = [0] * len(ARMS)
+    wins = [0] * len(ARMS)
+    values = [0.0] * len(ARMS)
+    regret = 0.0
+    for t in range(1, steps + 1):
+        a = choose(t, counts, wins, values, rng)
+        r = 1 if rng.random() < ARMS[a] else 0
+        counts[a] += 1
+        wins[a] += r
+        values[a] += (r - values[a]) / counts[a]
+        regret += BEST - ARMS[a]
+    return regret
+
+
+def epsilon_greedy(t, counts, wins, values, rng, epsilon=0.1):
+    if rng.random() < epsilon:
+        return rng.randrange(len(ARMS))
+    return max(range(len(ARMS)), key=lambda a: values[a])
+
+
+def ucb(t, counts, wins, values, rng, c=math.sqrt(2)):
+    for a in range(len(ARMS)):
+        if counts[a] == 0:
+            return a
+    return max(range(len(ARMS)), key=lambda a: values[a] + c * math.sqrt(math.log(t) / counts[a]))
+
+
+def thompson(t, counts, wins, values, rng):
+    draws = [rng.betavariate(1 + wins[a], 1 + counts[a] - wins[a]) for a in range(len(ARMS))]
+    return max(range(len(ARMS)), key=lambda a: draws[a])
+
+
+print("mean regret      after 1,000   after 4,000")
+for name, choose in (("epsilon-greedy", epsilon_greedy), ("UCB", ucb), ("Thompson", thompson)):
+    results = []
+    for steps in (1000, 4000):
+        rng = random.Random(1)
+        results.append(sum(run(choose, steps, rng) for _ in range(100)) / 100)
+    print(f"{name:14s} {results[0]:12.1f} {results[1]:13.1f}")
+```
+```output
+mean regret      after 1,000   after 4,000
+epsilon-greedy         45.5         106.5
+UCB                    43.8          85.7
+Thompson               18.9          22.8
+```
+:::
+
+Between 1,000 and 4,000 pulls ε-greedy adds about 61. Most of that is the price of its random pulls, $(0.1/3)\times(0.4+0.1)\approx0.017$ per pull, about 50 over 3,000 pulls, which it pays for ever. UCB's regret grows more slowly as its bonuses shrink, and Thompson sampling, whose posteriors quickly rule out the worst arm, adds almost nothing.
+
+## Elsewhere on this site {#elsewhere}
+
+[Mathematical Foundations, Module 24](../math/module_24_EN.html#s5) proves Hoeffding's bound, and [Module 25](../math/module_25_EN.html#s5) updates a Beta–Bernoulli posterior. A language model answering one prompt is a bandit whose arms are its possible answers: [Maths for AI and LLMs, Module 12](../ai-maths/module_12_EN.html#log-derivative) trains a softmax policy on exactly that problem, with a gradient instead of value estimates.
+
+## Exercises {#exercises}
+
+:::: exercise An incremental mean {#ex-1-1} ★
+An arm pays 2, 4 and 3. Compute $Q_1$, $Q_2$ and $Q_3$ with the incremental update.
+::: solution
+$Q_1=2$, $Q_2=2+\tfrac12(4-2)=3$ and $Q_3=3+\tfrac13(3-3)=3$, the average of the three rewards.
+```check
+Q1 = 2
+Q2 = Q1 + Rational(1, 2)*(4 - Q1)
+Q3 = Q2 + Rational(1, 3)*(3 - Q2)
+same([Q1, Q2, Q3], [2, 3, 3])
+same(Q3, Rational(2 + 4 + 3, 3))
+```
+:::
+::::
+
+:::: exercise Recent rewards count more {#ex-1-2} ★★
+With a constant step size $\alpha=0.5$ and starting estimate $Q_0$, write $Q_3$ in terms of $Q_0$ and the rewards $r_1$, $r_2$ and $r_3$. What do the weights add up to?
+::: solution
+$Q_3=0.125\,Q_0+0.125\,r_1+0.25\,r_2+0.5\,r_3$. The newest reward has the largest weight, and the weights add up to 1, so $Q_3$ is a weighted average of $Q_0$ and the rewards.
+```check
+Q0, r1, r2, r3 = symbols('Q0 r1 r2 r3')
+alpha = Rational(1, 2)
+Q = Q0
+for rr in (r1, r2, r3):
+    Q = Q + alpha*(rr - Q)
+same(expand(Q), Rational(1, 8)*Q0 + Rational(1, 8)*r1 + Rational(1, 4)*r2 + Rational(1, 2)*r3)
+same(Rational(1, 8) + Rational(1, 8) + Rational(1, 4) + Rational(1, 2), 1)
+```
+:::
+::::
+
+:::: exercise How greed gets stuck {#ex-1-3} ★★★
+Arms A and B pay 1 with probabilities 0.4 and 0.6. A greedy learner pulls each once, then always pulls the arm with the higher sample average. Show that if A's first pull pays 1 and B's pays 0, the learner never pulls B again. How likely is that start?
+::: solution
+After the two pulls $Q_A=1$ and $Q_B=0$, so the learner pulls A. However often A then fails, its average stays positive, because it contains at least one reward of 1, while $Q_B$ stays 0 because B is never pulled to change it. So A is chosen for ever, and the learner loses 0.2 on every pull. The start has probability $0.4\times0.4=0.16$: about one learner in six locks onto the worse arm.
+```check
+same(Rational(2, 5)*(1 - Rational(3, 5)), Rational(4, 25))
+rounds(Rational(4, 25), "0.16")
+n = symbols('n', positive=True, integer=True)
+holds(Rational(1, 1)/n > 0)
+```
+:::
+::::
+
+## Check yourself {#quiz}
+
+```quiz
+? What does regret measure?
+- [x] The reward lost compared with always pulling the best arm
+- [ ] The number of exploratory pulls
+- [ ] The variance of the rewards
+> Regret is $Tq^*$ minus the expected total reward, which is $\sum_a\Delta_a\,\mathbb E[N_T(a)]$.
+
+? Why might UCB pull an arm whose estimate is low?
+- [ ] Because it chooses at random with probability ε
+- [x] Because the arm has been tried so little that its bonus is large
+- [ ] Because its posterior draw happened to be high
+> The bonus $c\sqrt{\ln t/N(a)}$ is large when $N(a)$ is small, so an untested arm still looks promising.
+
+? How does Thompson sampling choose an arm?
+- [ ] It pulls the arm with the highest posterior mean
+- [x] It draws one value from each arm's posterior and pulls the arm with the largest draw
+- [ ] It pulls each arm in turn
+> Each arm is then pulled with the probability, under the posterior, that it is the best.
+```

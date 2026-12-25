@@ -1,6 +1,6 @@
 # Reinforcement Learning: plan
 
-Draft for review, 8 December 2026. No lesson is written until the decisions at the end are agreed.
+Agreed 25 December 2026, with the recommended choices; the decisions are at the end. Written as twelve lessons in English and Chinese.
 
 ## Why this series
 
@@ -424,11 +424,10 @@ Part by part, 1 to 4, each published on the branch for review with its Chinese e
 Continuous control and robotics, multi-agent RL, inverse RL, and the convergence proofs of TD and
 Q-learning (stated, with references, but not proved).
 
-## Decisions
+## Decisions (25 December 2026)
 
-To be agreed; the recommended choice is first.
-
-1. Short-lesson format as above, or long modules in the AI series' format.
-2. Python with NumPy only, with optional PyTorch experiments; or PyTorch throughout.
+1. The short-lesson format of Maths for AI, with its toolchain.
+2. Python with NumPy on an ordinary CPU; optional PyTorch experiments; no GPU needed.
 3. Chinese alongside each part, the three demonstrations, and the links back from the AI series.
-4. Anything to add or drop.
+4. Reinforcement Learning is written first, then Systems for AI.
+5. Nothing added or dropped.

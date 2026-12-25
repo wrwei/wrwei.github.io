@@ -1,6 +1,6 @@
 # Systems for AI, from Threads to GPU Clusters: plan
 
-Draft for review, 8 December 2026. No lesson is written until the decisions at the end are agreed.
+Agreed 25 December 2026, with the recommended choices; the decisions are at the end. Written as eight lessons in English and Chinese.
 
 ## Why this series
 
@@ -329,11 +329,10 @@ speculative decoding, checkpoint intervals), which the lessons link to instead. 
 running a cluster (schedulers, Kubernetes; see the DevOps series), network protocol internals, and
 hardware design.
 
-## Decisions
+## Decisions (25 December 2026)
 
-To be agreed; the recommended choice is first.
-
-1. Short-lesson format as above, or long modules in the AI series' format.
-2. Python with NumPy, with optional PyTorch experiments and no GPU needed; or assume a GPU.
+1. The short-lesson format of Maths for AI, with its toolchain.
+2. Python with NumPy on an ordinary CPU; optional PyTorch experiments; no GPU needed.
 3. Chinese alongside each part, the three demonstrations, and the links back from the AI series.
-4. Anything to add or drop.
+4. Reinforcement Learning is written first, then Systems for AI.
+5. Nothing added or dropped.
