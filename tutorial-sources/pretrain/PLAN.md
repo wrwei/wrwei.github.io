@@ -207,3 +207,16 @@ deduplication at scale with real tools), and buying or operating hardware.
 5. **Alongside:** Chinese with each part, the three demonstrations, and the links back, as for the other
    series?
 6. **Afterwards:** the web-scale corpus companion and a Triton kernels series, later or not at all?
+
+## Decisions (26 December 2026)
+
+Approved as drafted:
+1. Twelve lessons in three parts.
+2. GPU numbers are cited from published reference runs; scale blocks can later record runs you make.
+3. `download.pytorch.org` and `huggingface.co` are requested for this environment when work starts.
+4. The checked runs use a sample of FineWeb-Edu once `huggingface.co` is reachable, and public-domain
+   texts mirrored on GitHub otherwise.
+5. Chinese alongside each part, the three demonstrations, and the links back.
+6. The web-scale corpus companion and a Triton series are left for later.
+
+Work starts by prototyping PyTorch on CPU in the checker (Risk 2) before Part 1 is written.
