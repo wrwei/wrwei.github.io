@@ -275,7 +275,10 @@ Approved as drafted:
    `register_autograd`, wrapping an interpreted kernel, works eagerly and under `torch.compile` (one graph,
    no breaks, `gradcheck` passes). `triton_op` with `wrap_triton` works eagerly only here, because the
    interpreter cannot run on the fake tensors `torch.compile` traces with; Lesson 10 checks `custom_op`
-   and shows `triton_op` in a `norun` block.
+   and shows `triton_op` in a `norun` block. On a GPU, PyTorch 2.16 can also trace a plain
+   `autograd.Function` around a Triton launch, recording the launch as a `triton_kernel_wrapper_mutation`
+   node, and falls back to running the Function eagerly only if a line cannot be traced (Lesson 10, from
+   Dynamo's source).
 5. **Autotuning** needs a GPU's timer; with a cost model passed as `do_bench` it runs deterministically in
    the interpreter, so Lesson 4 can check config pruning and the choice a model would make.
 6. **Hardware limits** come from NVIDIA's `cuda_occupancy.h` (shipped in the Triton wheel), CUTLASS and
