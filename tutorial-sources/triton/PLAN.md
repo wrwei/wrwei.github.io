@@ -285,3 +285,14 @@ Approved as drafted:
    PyTorch's device tables, and arXiv papers (FlashAttention-2 and -3, microbenchmark papers). The
    maximum warps per SM of H100 and B200 still need NVIDIA's documentation, which is not reachable here.
 
+7. **The capstone's honest result.** On an H100's roofline, one step of the 124M model takes 219.74 ms
+   eager, 85.61 ms compiled and 98.29 ms with the series' kernels as custom operators: 55% below eager,
+   15% above compiled, because an opaque operator stops Inductor fusing the residual addition and the
+   casts, and the Triton path makes three layout copies per layer. Three changes bring it to 84.17 ms,
+   1.7% below compiled. The clear gain is memory: the loss's 14.8 GB down to 0.36 GB per micro-batch.
+   That figure needs the fused loss to add bf16 products into its fp32 weight gradient in place, which
+   PyTorch 2.16 offers only on CUDA (`torch.addmm` with `out_dtype`), so that branch is in the library,
+   Lesson 6 and Lesson 12 but was checked against the source only, not run.
+8. **Reviews.** Each part had an independent review against the sources and a rerun of every page: 11
+   errors fixed in Part 1, 7 in Part 2, 6 in Lessons 9–11 (one a test that could not fail) and 9 in the
+   capstone. The translators caught a few more slips in the English, fixed in both languages.
