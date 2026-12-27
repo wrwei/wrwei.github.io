@@ -6,7 +6,7 @@ needs: 本系列模块 1 到 3；AI 系统，模块 5 会有帮助
 lead: 用 tl.dot 写出分块矩阵乘积，证明它在任意形状上都正确，并找出限制它的因素：从一个分块的算术强度和程序运行的顺序，到编译器在 A100、H100 和 B200 上为它生成的张量核心指令、寄存器和共享内存。
 goals:
   - 用 `tl.dot` 和 fp32 累加器写出分块矩阵乘法，为不规整的形状加上掩码，并在 fp32 和 fp16 下与 PyTorch 对照测试，在每条边之外放上 NaN 来证明掩码正确
-  - 计算一个分块能换来什么，即每字节 $2\,\text{BM}\,\text{BN}/((\text{BM}+\text{BN})\,e)$ 次浮点运算，fp16 的 128 × 128 分块为 64；以及它的代价，即累加器占用的寄存器，和共享内存中的流水线缓冲区（A100 上 $S-1$ 个，H100 上 $S$ 个），128 × 128 × 64 的分块分三级时为 98,304 字节
+  - 计算一个分块能换来什么，即每字节 $2\,\text{BM}\,\text{BN}/((\text{BM}+\text{BN})\,e)$ 次浮点运算，fp16 的 128 × 128 分块为 64；以及它的代价，即累加器占用的寄存器，和共享内存中的流水线缓冲区（A100 上 $S-1$ 个，H100 上 $S$ 个），128 × 128 × 64 的分块分三级时在 H100 上为 98,304 字节（A100 上为 65,536 字节）
   - 在编译后的代码中读出张量核心指令（`mma.sync`、`wgmma`、`tcgen05.mma`）、溢出和 TMA 复制，为 L2 复用安排程序顺序，并用 `triton.autotune` 做自动调优，剪掉放不下的配置
 ---
 
@@ -188,7 +188,7 @@ same(Rational(256, 64)*Rational(256, 32), 32)
 ```
 :::
 
-Hopper 和 Blackwell 还有另一种搬运分块的方式。**张量描述符**（tensor descriptor）描述全局内存中的一个矩阵，包括它的基址、形状、步长和要读取的块形状；在这些 GPU 上，它的加载和存储变成**张量内存加速器**（tensor memory accelerator，TMA）复制：一条指令在全局内存和共享内存之间搬运整个分块，而且硬件知道矩阵的边界。本课的 `matmul_tma_kernel` 用 `tl.make_tensor_descriptor` 构建三个描述符，对 $A$ 给出基址指针、`shape=[M, K]`、`strides=[K, 1]` 和 `block_shape=[BM, BK]`，并用 `a_desc.load` 在偏移 `[pid_m * BM, k * BK]` 处加载一个分块。它不需要掩码，也不需要回绕：越过边界的加载返回零，越过边界的存储被丢弃。在解释器中，对不规整的形状，它给出的结果与指针版 kernel 逐位相同。它的行必须 16 字节对齐。解释器拒绝 $K=70$ 的 fp16 矩阵，但编译后的代码只检查编译时已知的步长，所以在 GPU 上必须由启动器拒绝它，`matmul_tma` 就是这样做的。为 H100 编译时，它用 7 条 `cp.async.bulk.tensor` 指令（六次分块加载和一次 $C$ 的存储）代替 `cp.async`，用 90 个寄存器而不是 124 个，还为三个 128 字节的描述符占用 384 字节的全局暂存内存（scratch），kernel 用 `tensormap.replace` 写入这些描述符；在 GPU 上，Triton 向传给 `triton.set_allocator` 的函数申请这块暂存内存，启动器正是这样设置的。在主机端用 `triton.tools.tensor_descriptor` 中的 `TensorDescriptor` 构建的描述符不需要暂存内存。在 A100 上，同一份源代码退回到 `cp.async` 和 `mma.sync`。
+Hopper 和 Blackwell 还有另一种搬运分块的方式。**张量描述符**（tensor descriptor）描述全局内存中的一个矩阵，包括它的基址、形状、步长和要读取的块形状；在这些 GPU 上，它的加载和存储变成**张量内存加速器**（tensor memory accelerator，TMA）复制：一条指令在全局内存和共享内存之间搬运整个分块，而且硬件知道矩阵的边界。本课的 `matmul_tma_kernel` 用 `tl.make_tensor_descriptor` 构建三个描述符，对 $A$ 给出基址指针、`shape=[M, K]`、`strides=[K, 1]` 和 `block_shape=[BM, BK]`，并用 `a_desc.load` 在偏移 `[pid_m * BM, k * BK]` 处加载一个分块。它不需要掩码，也不需要回绕：越过边界的加载返回零，越过边界的存储被丢弃。在解释器中，对不规整的形状，它给出的结果与指针版 kernel 逐位相同。它的行必须 16 字节对齐。编译后的代码只检查编译时已知的步长，所以必须由启动器拒绝 $K=70$ 的 fp16 矩阵，`matmul_tma` 就是在任何代码运行之前用断言拒绝它的（解释器也会拒绝它）。为 H100 编译时，它用 7 条 `cp.async.bulk.tensor` 指令（六次分块加载和一次 $C$ 的存储）代替 `cp.async`，用 90 个寄存器而不是 124 个，还为三个 128 字节的描述符占用 384 字节的全局暂存内存（scratch），kernel 用 `tensormap.replace` 写入这些描述符；在 GPU 上，Triton 向传给 `triton.set_allocator` 的函数申请这块暂存内存，启动器正是这样设置的。在主机端用 `triton.tools.tensor_descriptor` 中的 `TensorDescriptor` 构建的描述符不需要暂存内存。在 A100 上，同一份源代码退回到 `cp.async` 和 `mma.sync`。
 
 所以最好的配置取决于 GPU、形状和数据类型，实际的办法是测量。`triton.autotune` 接受一个 `triton.Config` 列表（每个配置固定若干 constexpr 以及 `num_warps` 和 `num_stages`）和一个由参数名组成的 `key`。用一个新的键首次启动时，它用 `do_bench` 运行每个配置，保留最快的一个并缓存在内存中；键还包含张量参数的数据类型，所以 fp16 和 fp32 输入分别调优。在 GPU 上，它是这样的（与教程 03 相同；本页不运行）：
 
@@ -213,7 +213,7 @@ matmul_kernel[grid](a, b, c, M, N, K, a.stride(0), a.stride(1), b.stride(0), b.s
 每个配置都意味着一次编译和一次基准测试（benchmark），所以长列表调优起来很慢。`prune_configs_by` 在运行任何东西之前就削减列表：`early_config_prune` 以配置列表和 kernel 的参数调用，剔除不可能工作的配置；`perf_model` 配合 `top_k`，保留代价模型排名最好的配置。仍然因 `OutOfResources` 而失败的配置得到无穷大的时间，时间相同时选列在前面的配置。由于调优会多次运行 kernel，一个往输出上累加的 kernel，例如 split-K 乘积（练习 4.3），必须在 `reset_to_zero` 中写明这个输出（对就地修改的输出则用 `restore_value`）；你自己的 `pre_hook` 会取代执行重置的那个钩子。动手计算在解释器中运行自动调优器，用一个替身代替 `do_bench`：时间的一个下界，取以下两者中较长的一个：分块所做的浮点运算按网格能填满的那些 SM 的张量核心速率所需的时间，或最少流量所需的时间。它的提前剪枝把本节针对 H100 的规则用于教程 03 的十六个配置：其中五个，即教程注释“Good config for fp8 inputs”（适合 fp8 输入的配置）之后那些 BK = 128 的配置，在 fp16 下需要 262,144 到 327,680 字节共享内存，被剔除。模型保留三个，每个都在解释器中运行并算出正确的乘积；对 256³ 的乘积，它选择 64 × 32 × 32 的分块：132 个 SM 上只有 32 个程序，小分块能填满 GPU 的更多部分。模型看不到流水线级数、线程束或延迟，这些要靠 GPU 的时钟。
 
 ::: compute 检验并编译一个矩阵乘积
-第一段代码是本课所用的项目库：`kernels.py` 中的编译辅助函数和屋顶线（roofline）辅助函数，以及它为本模块写的部分，有三处改动。`matmul_kernel` 接受一个 constexpr `PRECISION`，并把它作为 `input_precision` 传给 `tl.dot`；`matmul` 接受 `precision=` 和 `out=`，使结果可以写进一个更大缓冲区的视图；`matmul_tma_kernel` 及其启动器 `matmul_tma` 是新增的。`matmul` 的文档字符串已更正：Triton 3.9.0 要求的是 BK 至少为 16（fp32 为 8），而不是分块的每条边。第二段代码打印 (1) 在不规整形状上，矩阵乘法在 fp32、fp16 和 bf16（经由 fp32）下与 PyTorch 的对照，以及 fp16 运行和与 fp32 运行和的对比；(2) 用每条边之外的 NaN 检验掩码；(3) TF32 输入的误差；(4) 一个分块的强度、共享内存和累加器寄存器；(5) H100 上 4,096³ 乘积的屋顶线；(6) L2 模型；(7) 为 A100、H100 和 B200 编译的矩阵乘法，涵盖不同的分块、级数和提示；(8) 描述符版 kernel 的运行和编译；以及 (9) 用代价模型做自动调优。它不打印任何计时，约需 20 秒，大部分时间花在 23 次编译上，这些编译在单独的进程中每次并行四个。
+第一段代码是本课所用的项目库：`kernels.py` 中的编译辅助函数和屋顶线（roofline）辅助函数，以及它为本模块写的部分，有三处改动。`matmul_kernel` 接受一个 constexpr `PRECISION`，并把它作为 `input_precision` 传给 `tl.dot`；`matmul` 接受 `precision=` 和 `out=`，使结果可以写进一个更大缓冲区的视图；`matmul_tma_kernel` 及其启动器 `matmul_tma` 是新增的。与 `kernels.py` 一样，`matmul` 的文档字符串给出 Triton 3.9.0 真正的下限：BK 至少为 16（fp32 为 8），BM 和 BN 没有下限。第二段代码打印 (1) 在不规整形状上，矩阵乘法在 fp32、fp16 和 bf16（经由 fp32）下与 PyTorch 的对照，以及 fp16 运行和与 fp32 运行和的对比；(2) 用每条边之外的 NaN 检验掩码；(3) TF32 输入的误差；(4) 一个分块的强度、共享内存和累加器寄存器；(5) H100 上 4,096³ 乘积的屋顶线；(6) L2 模型；(7) 为 A100、H100 和 B200 编译的矩阵乘法，涵盖不同的分块、级数和提示；(8) 描述符版 kernel 的运行和编译；以及 (9) 用代价模型做自动调优。它不打印任何计时，约需 20 秒，大部分时间花在 23 次编译上，这些编译在单独的进程中每次并行四个。
 ```python
 # GPU Kernels with Triton, Lesson 4: the project's library as this lesson uses it (kernels.py: the compiling and
 # roofline helpers and the Lesson 4 section). Triton 3.9.0, PyTorch 2.16.
