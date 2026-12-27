@@ -86,8 +86,9 @@ All four expect `fineweb-edu-sample.jsonl.gz` in the working directory (as the c
   gains and biases (decay would pull a gain towards 0, not 1), **nor on the embedding tables**: AdamW
   decays every row at every step while a row learns only when its token appears, so decay erodes rare
   tokens. **With tied embeddings the shared matrix is treated as an embedding and not decayed** (nanoGPT
-  decays it; OLMo 2 does not decay embeddings). betas (0.9, 0.95), eps 1e-8, PyTorch's default foreach
-  implementation (fused AdamW on CPU works but gave no measurable gain at these sizes).
+  decays it; OLMo 2 does not decay embeddings). betas (0.9, 0.95), eps 1e-8, PyTorch's default implementation:
+  in 2.16 that is foreach on CUDA, XPU and MTIA tensors and the for-loop on CPU tensors
+  (`_default_to_fused_or_foreach`); fused AdamW on CPU works but gave no measurable gain at these sizes.
 - Schedules are plain functions of the step returning a multiplier: `wsd` (linear warmup, constant,
   **linear decay to `min_lr_ratio`, default 0, over the last 20% of steps**) and `cosine` (linear warmup,
   half cosine down to `min_lr_ratio` at the last step). The learning rate is set from the step at every
