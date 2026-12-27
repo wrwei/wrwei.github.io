@@ -52,7 +52,7 @@ rounds(156/Rational(3125, 10), "0.50")
 ```
 :::
 
-Shapes rarely divide by the tiles, and the kernel treats each edge differently. Rows of $A$ and columns of $B$ past the edge wrap round, `% M` and `% N`: those loads stay inside the matrices and need no mask, and the rows and columns of $C$ they produce are never stored. Along $K$ a wrapped load would add wrong products, so the loads are masked with `other=0.0`, and zeros add nothing to a dot product. The store is masked to the matrix. Tile sides must be powers of two, as `tl.arange` takes only those, and in Triton 3.9.0 a compiled `tl.dot` needs BK of at least 16 for 16-bit inputs and 8 for fp32 (`min_dot_size` in the NVIDIA backend); BM and BN have no such minimum. The interpreter checks no bounds, so a missing mask reads whatever lies past a tensor and passes unnoticed. The compute block therefore places each matrix inside a larger buffer filled with NaN: a load past an edge would bring a NaN into the sum, and a store past one would overwrite a NaN. Neither happens. Told that $K$ is 8 larger than it is, the same kernel turns all of $C$ into NaN, which shows that the test would catch a missing mask.
+Shapes rarely divide by the tiles, and the kernel treats each edge differently. Rows of $A$ and columns of $B$ past the edge wrap round, `% M` and `% N`: those loads stay inside the matrices and need no mask, and the rows and columns of $C$ they produce are never stored. Along $K$ a wrapped load would add wrong products, so the loads are masked with `other=0.0`, and zeros add nothing to a dot product. The store is masked to the matrix. Tile sides must be powers of two, as `tl.arange` takes only those, and in Triton 3.9.0 a compiled `tl.dot` needs BK of at least 16 for 16-bit inputs and 8 for fp32 (`min_dot_size` in the NVIDIA backend); BM and BN have no such minimum. The interpreter accepts any size, so compile a new tile shape once, as `compile_for` does, before trusting it. The interpreter checks no bounds, so a missing mask reads whatever lies past a tensor and passes unnoticed. The compute block therefore places each matrix inside a larger buffer filled with NaN: a load past an edge would bring a NaN into the sum, and a store past one would overwrite a NaN. Neither happens. Told that $K$ is 8 larger than it is, the same kernel turns all of $C$ into NaN, which shows that the test would catch a missing mask.
 
 ::: example A shape just past a tile
 A 4,100³ product with 128 × 128 × 64 tiles needs $\lceil4{,}100/128\rceil^2=33^2=1{,}089$ programs, each taking $\lceil4{,}100/64\rceil=65$ steps along $K$. The tensor cores multiply whole tiles, so they do $2\times4{,}224^2\times4{,}160=148.4$ GFLOP, of which $2\times4{,}100^3=137.8$ GFLOP are wanted: 7.1% of the work is padding. A 4,096³ product needs 137.4 GFLOP and, with 1,024 programs of 64 steps, pads nothing: 0.3% fewer useful FLOPs for 7.4% less work. Pad a model's dimensions to multiples of the tile when you can choose them.
@@ -77,7 +77,7 @@ rounds((1 - Rational(2*4096**3, done_))*100, "7.4")
 
 fp32 inputs bring a surprise. On an A100 or H100, `tl.dot` on fp32 tiles runs on the tensor cores in TF32 unless told otherwise: its `input_precision` argument defaults to `"tf32"` on NVIDIA GPUs (or to the environment variable `TRITON_F32_DEFAULT`), and also accepts `"tf32x3"`, `"ieee"`, `"bf16x3"` and `"bf16x6"`. The lesson's kernel passes it through as `PRECISION`. The compiled code for a 64 × 64 × 32 tile on an A100 shows the three main choices (compute block, part 7). `"tf32"` gives 32 `mma.sync...tf32.tf32` per thread and no conversion of the inputs, which, as `tl.dot`'s documentation warns, "may be truncated to TF32 format ... without rounding": their low 13 mantissa bits are dropped. `"tf32x3"` splits each input into a rounded TF32 part and a remainder (80 `cvt.rna.tf32.f32`) and does three products, 96 `mma.sync`. `"ieee"` gives up the tensor cores for 1,024 ordinary `fma.rn.f32` per thread. Speed follows: PyTorch 2.16's table of device rates gives dense TF32 about half the fp16 rate (156 against 312.5 TFLOP/s on the A100), and the A100 does fp32 arithmetic off the tensor cores at 19.5 TFLOP/s, a sixteenth of its fp16 tensor-core rate (Dao, 2023).
 
-PyTorch chooses the other way: its float32 matrix products run in full fp32 unless its `set_float32_matmul_precision` says otherwise. And Triton's interpreter ignores `input_precision` and multiplies fp32 exactly. So a test that compares a Triton fp32 matmul with `torch.matmul` to $10^{-5}$ passes here and fails on a GPU. Emulated in the compute block for a product with $K=4{,}096$, truncating the inputs to TF32 leaves an error of $7.8\times10^{-4}$ of the largest output, and rounding them $3.0\times10^{-4}$, against $3.8\times10^{-7}$ for fp32; the inputs of tf32x3 bring it down to $7.4\times10^{-8}$, below fp32's own rounding. Test fp32 kernels on a GPU with a tolerance of about $10^{-3}$, or pass `input_precision="ieee"` and pay for it. bf16 inputs are a different matter here: the interpreter's bf16 arithmetic is wrong (Module 11), so the launcher widens bf16 tiles to fp32 before `tl.dot` (`DOT`), a cast that is exact and that a GPU build skips.
+PyTorch chooses the other way: its float32 matrix products run in full fp32 unless its `set_float32_matmul_precision` says otherwise. And Triton's interpreter ignores `input_precision` and multiplies fp32 exactly. So a test that compares a Triton fp32 matmul with `torch.matmul` to $10^{-5}$ passes here and fails on a GPU. Emulated in the compute block for a product with $K=4{,}096$, truncating the inputs to TF32 leaves an error of $7.8\times10^{-4}$ of the largest output, and rounding them $3.0\times10^{-4}$, against $3.8\times10^{-7}$ for fp32; the inputs of tf32x3 bring it down to $7.4\times10^{-8}$, below fp32's own rounding, so tf32x3, which adds its three products in fp32, is about as accurate as fp32. Test fp32 kernels on a GPU with a tolerance of about $10^{-3}$, or pass `input_precision="ieee"` and pay for it. bf16 inputs are a different matter here: the interpreter's bf16 arithmetic is wrong (Module 11), so the launcher widens bf16 tiles to fp32 before `tl.dot` (`DOT`), a cast that is exact and that a GPU build skips.
 
 ## What a tile buys {#reuse}
 
@@ -93,7 +93,7 @@ BK cancels: it sets how much shared memory a step needs, not the intensity. For 
 Bigger tiles still win, until they run out of room. The fp32 accumulator lives in registers, $\text{BM}\,\text{BN}/(32\,w)$ per thread with $w$ warps: 128 for a 128 × 128 tile with 4 warps, 64 with 8, and 256 for 128 × 256 with 4 warps, more than the 255 registers the compiler gives a thread at most, so it spills (third section). Each pipeline stage's pair of input tiles lives in shared memory, $(\text{BM}\,\text{BK}+\text{BK}\,\text{BN})\,e$ bytes: 32,768 for 128 × 128 × 64 in fp16. A larger tile also means fewer programs, and a product with fewer programs than the GPU has SMs leaves some idle.
 
 ::: example What a 4,096³ product asks of the L2
-A 4,096³ product in fp16 does $2\times4{,}096^3=137{,}438{,}953{,}472$ FLOPs: 139.0 µs at the H100's 989 TFLOP/s. Reading $A$ and $B$ once and writing $C$ once moves 100,663,296 bytes, 30.0 µs at 3.35 TB/s: an intensity of 1,365 FLOP per byte, well above the balance point of 295, so the product can be compute-bound. With 128 × 128 × 64 tiles, though, each of the 1,024 programs loads $64\times(128\times64+64\times128)\times2=2{,}097{,}152$ bytes, and together they load 2,147,483,648, each tile of $A$ and $B$ 32 times: 641 µs if all came from HBM, at the tile's intensity of 64. In the 139.0 µs of arithmetic HBM can deliver 465.5 MB, so the L2 must serve at least 78.3% of the tile loads for the product to stay compute-bound.
+A 4,096³ product in fp16 does $2\times4{,}096^3=137{,}438{,}953{,}472$ FLOPs: 139.0 µs at the H100's 989 TFLOP/s. Reading $A$ and $B$ once and writing $C$ once moves 100,663,296 bytes, 30.0 µs at 3.35 TB/s: an intensity of 1,365 FLOP per byte, well above the balance point of 295, so the product can be compute-bound. With 128 × 128 × 64 tiles, though, each of the 1,024 programs loads $64\times(128\times64+64\times128)\times2=2{,}097{,}152$ bytes, and together they load 2,147,483,648, each tile of $A$ and $B$ 32 times: 641 µs if all came from HBM, at the tile's intensity of 64. In the 139.0 µs of arithmetic HBM can deliver 465.5 MB, of which writing $C$ takes 33.6 MB, so the L2 must serve at least 79.9% of the tile loads for the product to stay compute-bound.
 ```check
 fl_ = 2*4096**3
 same(fl_, 137438953472)
@@ -111,7 +111,8 @@ rounds(2147483648/(Rational(335, 100)*10**12)*10**6, "641")
 same(Rational(fl_, 2147483648), 64)
 hbm_ = Rational(fl_, 989*10**12)*Rational(335, 100)*10**12
 rounds(hbm_/10**6, "465.5")
-rounds((1 - hbm_/2147483648)*100, "78.3")
+rounds(Float(4096**2*2)/10**6, "33.6")
+rounds((1 - (hbm_ - 4096**2*2)/2147483648)*100, "79.9")
 ```
 :::
 
@@ -161,7 +162,7 @@ Module 3 reads compiled code in general; here is what is particular to a matrix 
 
 **Software pipelining** overlaps the loads of later steps with the arithmetic of the current one. With `num_stages` $=S$, each pair of tiles is fetched $S-1$ steps before it is used. The A100 code shows it: 16, 24 and 32 `cp.async` per thread for 2, 3 and 4 stages, eight for each pair of tiles (32,768 bytes over 256 threads, 16 bytes each), $S-1$ pairs before the loop and one inside it. The pairs in flight need shared memory: $(S-1)\times32{,}768$ bytes on the A100, so 32,768, 65,536 and 98,304. On the H100 it is $S\times32{,}768$: 65,536, 98,304 and 131,072. `wgmma` reads its operands from shared memory while it runs, so the buffer of the current step cannot be refilled until it finishes, and Triton's pipeliner allocates one more ("Allocate additional buffer required by the wgmma pipelining", in `LowerLoops.cpp`). The B200 build keeps $S$ buffers too, plus 16 bytes. One program may use at most 166,912 bytes of shared memory on an A100 and 232,448 on an H100 or a B200. Triton compiles a kernel that asks for more without complaint, as the compute block's H100 build of 128 × 256 × 64 tiles in five stages shows, at 245,760 bytes; the launch then raises `OutOfResources`, after comparing the kernel's shared memory with the device's limit.
 
-All of this rests on the hints a launch adds: Triton marks pointers that are 16-byte aligned and integers that are multiples of 16, and fixes integers equal to 1 (Module 3). Compiled without them, the A100 code loads its tiles with 64 plain `ld.global`, keeps a single 32,768-byte buffer and uses 255 registers: no `cp.async`, no pipelining. The hints follow the shapes. If $K$ is not a multiple of 16, the row stride of $A$ gets no hint, and the A100 build loads $A$ with 32 `ld.global` while only $B$ keeps its `cp.async`, in 49,152 bytes of shared memory. A model dimension of 4,100 costs more than its padding.
+All of this rests on the hints a launch adds: Triton marks pointers that are 16-byte aligned and integers that are multiples of 16, and fixes integers equal to 1 (Module 3). Compiled without them, the A100 code loads its tiles with 64 plain `ld.global`, keeps a single 32,768-byte buffer and uses 255 registers: no `cp.async`, no pipelining. The hints follow the shapes. If $K$ is not a multiple of 16, the launch marks neither $K$ nor $A$'s row stride, which is $K$ for a row-major $A$, and the A100 build loads $A$ with 32 `ld.global` while only $B$ keeps its `cp.async`, in 49,152 bytes of shared memory. Either missing mark is enough. $A$'s mask, `offs_k < K - k * BK`, varies along $A$'s rows, and with $K$ unmarked the compiler cannot show it constant over the 8 elements of a 16-byte copy; so padding only $A$'s storage, to a row stride of 4,112 for $K=4{,}100$, changes nothing (compute block, part 7). $B$'s mask varies down its columns and leaves its rows whole. Pad $K$ itself with zeros: a model dimension of 4,100 costs more than its padding.
 
 Registers set the other limit. A 128 × 256 × 64 tile with 4 warps needs 256 accumulator registers per thread, and the compiler gives a thread at most 255: the A100 build spills 1,584 bytes per thread to the stack and the H100 build 816, while the B200 build, with its accumulator in tensor memory, needs 230 registers and spills nothing. With 8 warps the A100 build needs 128 accumulator registers per thread, uses 239 and spills nothing. Spilled values are stored to the thread's stack and loaded back, inside the loop that should be all arithmetic.
 
@@ -187,7 +188,7 @@ same(Rational(256, 64)*Rational(256, 32), 32)
 ```
 :::
 
-Hopper and Blackwell have one more way to move tiles. A **tensor descriptor** describes a matrix in global memory, its base, shape, strides and the block shape to fetch, and on these GPUs its loads and stores become **TMA** (tensor memory accelerator) copies: one instruction moves a whole tile between global and shared memory, and the hardware knows the matrix's bounds. The lesson's `matmul_tma_kernel` builds three with `tl.make_tensor_descriptor`, giving each a base pointer, `shape=[M, K]`, `strides=[K, 1]` and `block_shape=[BM, BK]` for $A$, and loads a tile with `a_desc.load` at the offsets `[pid_m * BM, k * BK]`. It needs no masks and no wrap-round: a load past an edge comes back as zeros and a store past one is dropped. In the interpreter it gives the same result as the pointer kernel, bit for bit, on a ragged shape. Its rows must be 16-byte aligned, and an fp16 matrix with $K=70$ is refused. Compiled for the H100 it has 7 `cp.async.bulk.tensor` instructions (six tile loads, the store of $C$) in place of `cp.async`, 90 registers instead of 124, and 384 bytes of global scratch for three 128-byte descriptors that the kernel writes with `tensormap.replace`; on a GPU Triton asks the function given to `triton.set_allocator` for that scratch, as the launcher does. Descriptors built on the host, with `TensorDescriptor` from `triton.tools.tensor_descriptor`, need no scratch. On the A100 the same source falls back to `cp.async` and `mma.sync`.
+Hopper and Blackwell have one more way to move tiles. A **tensor descriptor** describes a matrix in global memory, its base, shape, strides and the block shape to fetch, and on these GPUs its loads and stores become **TMA** (tensor memory accelerator) copies: one instruction moves a whole tile between global and shared memory, and the hardware knows the matrix's bounds. The lesson's `matmul_tma_kernel` builds three with `tl.make_tensor_descriptor`, giving each a base pointer, `shape=[M, K]`, `strides=[K, 1]` and `block_shape=[BM, BK]` for $A$, and loads a tile with `a_desc.load` at the offsets `[pid_m * BM, k * BK]`. It needs no masks and no wrap-round: a load past an edge comes back as zeros and a store past one is dropped. In the interpreter it gives the same result as the pointer kernel, bit for bit, on a ragged shape. Its rows must be 16-byte aligned. The interpreter refuses an fp16 matrix with $K=70$, but compiled code checks only strides known when it is compiled, so on a GPU the launcher must refuse it, as `matmul_tma` does. Compiled for the H100 it has 7 `cp.async.bulk.tensor` instructions (six tile loads, the store of $C$) in place of `cp.async`, 90 registers instead of 124, and 384 bytes of global scratch for three 128-byte descriptors that the kernel writes with `tensormap.replace`; on a GPU Triton asks the function given to `triton.set_allocator` for that scratch, as the launcher does. Descriptors built on the host, with `TensorDescriptor` from `triton.tools.tensor_descriptor`, need no scratch. On the A100 the same source falls back to `cp.async` and `mma.sync`.
 
 So the best configuration depends on the GPU, the shapes and the types, and the practical answer is to measure. `triton.autotune` takes a list of `triton.Config`, each fixing constexprs and `num_warps` and `num_stages`, and a `key` of argument names. The first launch with a new key runs every configuration through `do_bench`, keeps the fastest and caches it in memory; the key also holds the dtypes of the tensor arguments, so fp16 and fp32 inputs are tuned apart. On a GPU it looks like this (as in tutorial 03; not run here):
 
@@ -198,19 +199,21 @@ So the best configuration depends on the GPU, the shapes and the types, and the 
              triton.Config({"BM": 128, "BN": 128, "BK": 32, "GROUP_M": 8}, num_stages=4, num_warps=4)],
     key=["M", "N", "K"])                       # re-tune whenever these (or the dtypes) change
 @triton.jit
-def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, ...,
-                  BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, GROUP_M: tl.constexpr):
-    ...
+def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, stride_am, stride_ak, stride_bk, stride_bn, stride_cm, stride_cn,
+                  BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, GROUP_M: tl.constexpr, DOT: tl.constexpr,
+                  PRECISION: tl.constexpr):
+    ...                                        # the body of the compute block's matmul_kernel
 
 grid = lambda meta: (triton.cdiv(M, meta["BM"]) * triton.cdiv(N, meta["BN"]),)
-matmul_kernel[grid](a, b, c, M, N, K, ...)     # BM, BN, BK, GROUP_M come from the chosen config
+matmul_kernel[grid](a, b, c, M, N, K, a.stride(0), a.stride(1), b.stride(0), b.stride(1), c.stride(0), c.stride(1),
+                    DOT=tl.float16, PRECISION="tf32")   # BM, BN, BK, GROUP_M come from the chosen config
 # TRITON_PRINT_AUTOTUNING=1 prints the chosen config and the time tuning took
 ```
 
 Each configuration is a compile and a benchmark, so a long list is slow to tune. `prune_configs_by` cuts it before anything runs: `early_config_prune`, called with the configurations and the kernel's arguments, drops what cannot work, and `perf_model` with `top_k` keeps the configurations a cost model ranks best. A configuration that still fails with `OutOfResources` gets an infinite time, and ties go to the configuration listed first. Because tuning runs the kernel several times, a kernel that adds into its output, a split-K product for one (Exercise 4.3), must name that output in `reset_to_zero` (or `restore_value` for one it changes in place); a `pre_hook` of your own replaces the hook that does the resetting. The compute block runs the autotuner in the interpreter with a stand-in for `do_bench`: a lower bound on the time, from the FLOPs the tiles do at the tensor-core rate of the SMs the grid can fill, or the least traffic, whichever is longer. Its early pruning applies this section's rules for an H100 to tutorial 03's sixteen configurations: five of them, the ones with BK = 128 that follow the tutorial's comment "Good config for fp8 inputs", need 262,144 to 327,680 bytes of shared memory in fp16 and are dropped. The model keeps three, each of which runs in the interpreter and computes the right product, and for a 256³ product it chooses 64 × 32 × 32 tiles: with only 32 programs on 132 SMs, small tiles fill more of the GPU. The model cannot see stages, warps or latency, which is what the GPU's clock is for.
 
 ::: compute A matrix product, checked and compiled
-The first block is the project's library as this lesson uses it: the compiling and roofline helpers from `kernels.py` and its Lesson 4 section, with three changes. `matmul_kernel` takes a constexpr `PRECISION` and passes it to `tl.dot` as `input_precision`; `matmul` takes `precision=` and `out=`, so that the result can go into a view of a larger buffer; and `matmul_tma_kernel`, with its launcher `matmul_tma`, is new. `matmul`'s docstring is corrected: Triton 3.9.0 needs BK of at least 16 (8 for fp32), not every side of the tile. The second block prints (1) the matmul against PyTorch in fp32, fp16 and bf16 (through fp32) on ragged shapes, and an fp16 against an fp32 running sum; (2) the masks, tested with NaN past every edge; (3) the error of TF32 inputs; (4) intensity, shared memory and accumulator registers of one tile; (5) the roofline of a 4,096³ product on an H100; (6) the L2 model; (7) the compiled matmul for A100, H100 and B200 across tiles, stages and hints; (8) the descriptor kernel, run and compiled; and (9) autotuning with the cost model. It prints no timings and takes about 20 seconds, most of it the 22 compiles, run four at a time in separate processes.
+The first block is the project's library as this lesson uses it: the compiling and roofline helpers from `kernels.py` and its section for this module, with three changes. `matmul_kernel` takes a constexpr `PRECISION` and passes it to `tl.dot` as `input_precision`; `matmul` takes `precision=` and `out=`, so that the result can go into a view of a larger buffer; and `matmul_tma_kernel`, with its launcher `matmul_tma`, is new. `matmul`'s docstring is corrected: Triton 3.9.0 needs BK of at least 16 (8 for fp32), not every side of the tile. The second block prints (1) the matmul against PyTorch in fp32, fp16 and bf16 (through fp32) on ragged shapes, and an fp16 against an fp32 running sum; (2) the masks, tested with NaN past every edge; (3) the error of TF32 inputs; (4) intensity, shared memory and accumulator registers of one tile; (5) the roofline of a 4,096³ product on an H100; (6) the L2 model; (7) the compiled matmul for A100, H100 and B200 across tiles, stages and hints; (8) the descriptor kernel, run and compiled; and (9) autotuning with the cost model. It prints no timings and takes about 20 seconds, most of it the 23 compiles, run four at a time in separate processes.
 ```python
 # GPU Kernels with Triton, Lesson 4: the project's library as this lesson uses it (kernels.py: the compiling and
 # roofline helpers and the Lesson 4 section). Triton 3.9.0, PyTorch 2.16.
@@ -498,6 +501,7 @@ def matmul_tma(a, b, BM=64, BN=64, BK=32, group_m=8):
     asks the allocator for."""
     (M, K), (K2, N) = a.shape, b.shape
     assert K == K2 and a.dtype == b.dtype and a.is_contiguous() and b.is_contiguous()
+    assert K * a.element_size() % 16 == 0 and N * a.element_size() % 16 == 0, "rows must be 16-byte aligned"
     c = torch.empty(M, N, dtype=a.dtype, device=a.device)
     triton.set_allocator(lambda size, alignment, stream: torch.empty(size, dtype=torch.int8, device=a.device))
     grid = (triton.cdiv(M, BM) * triton.cdiv(N, BN),)
@@ -633,7 +637,8 @@ SIG = {"a_ptr": "*fp16", "b_ptr": "*fp16", "c_ptr": "*fp16", "M": "i32", "N": "i
        "stride_am": "i32", "stride_ak": "i32", "stride_bk": "i32", "stride_bn": "i32", "stride_cm": "i32",
        "stride_cn": "i32"}
 HINTS = {"all": ("M", "N", "K", "stride_am", "stride_bk", "stride_cm"),   # integers that are multiples of 16
-         "K not a multiple of 16": ("M", "N", "stride_bk", "stride_cm"), "none": ()}
+         "K not a multiple of 16": ("M", "N", "stride_bk", "stride_cm"),
+         "K not a multiple of 16, A's rows padded": ("M", "N", "stride_am", "stride_bk", "stride_cm"), "none": ()}
 MMA = ("mma.sync", "wgmma.mma_async", "tcgen05.mma")
 COUNT = MMA + ("ldmatrix", "cp.async.cg", "ld.global", "fma.rn.f32", "tcgen05.alloc", "tcgen05.ld")
 
@@ -653,7 +658,8 @@ def build(job):
 JOBS = [(t, 128, 128, 64, 8, s, "fp16", "tf32", "all") for t in ("sm_80", "sm_90", "sm_100") for s in (2, 3, 4)]
 JOBS += [(t, 128, 256, 64, 4, 3, "fp16", "tf32", "all") for t in ("sm_80", "sm_90", "sm_100")]
 JOBS += [("sm_80", 128, 256, 64, 8, 3, "fp16", "tf32", "all"), ("sm_90", 128, 256, 64, 8, 5, "fp16", "tf32", "all")]
-JOBS += [("sm_80", 128, 128, 64, 8, 3, "fp16", "tf32", h) for h in ("K not a multiple of 16", "none")]
+JOBS += [("sm_80", 128, 128, 64, 8, 3, "fp16", "tf32", h) for h in ("K not a multiple of 16",
+                                                                    "K not a multiple of 16, A's rows padded", "none")]
 JOBS += [("sm_80", 64, 64, 32, 4, 3, "fp32", p, "all") for p in ("tf32", "tf32x3", "ieee")]
 with ThreadPoolExecutor(4) as pool:            # each compile runs in its own process, four at a time
     BUILT = dict(zip(JOBS, pool.map(build, JOBS)))
@@ -879,6 +885,7 @@ for c in CONFIGS:
    sm_80   128 x 256 x 64      8      3   239      0   98,304  128 mma.sync, 36 cp.async
    sm_90   128 x 256 x 64      8      5   210      0  245,760  4 wgmma.mma_async, 60 cp.async
    sm_80   128 x 128 x 64      8      3   218      0   49,152  64 mma.sync, 12 cp.async, 32 ld.global; hints: K not a multiple of 16
+   sm_80   128 x 128 x 64      8      3   168      0   49,152  64 mma.sync, 12 cp.async, 32 ld.global; hints: K not a multiple of 16, A's rows padded
    sm_80   128 x 128 x 64      8      3   255      0   32,768  64 mma.sync, 64 ld.global; hints: none
    sm_80    64 x  64 x 32      4      3   124      0   32,768  32 mma.sync, 24 cp.async; fp32, tf32
    sm_80    64 x  64 x 32      4      3   167      0   32,768  96 mma.sync, 24 cp.async; fp32, tf32x3
@@ -895,7 +902,7 @@ for c in CONFIGS:
 
 8. Tensor descriptors: matmul_tma_kernel
    fp16 150 x 72 @ 72 x 88, no masks: error 5.7e-05; identical to matmul_kernel's result: True
-   K = 70 in fp16 (140-byte rows): InterpreterError: AssertionError('stride must be 16-byte aligned')
+   K = 70 in fp16 (140-byte rows): AssertionError: rows must be 16-byte aligned
    sm_80  128 x 128 x 64, 8 warps, 3 stages: TMA loads 0, stores 0, 0 tensormap.replace, 24 cp.async, 64 mma.sync; 182 registers, 65,536 bytes shared, 0 of scratch
    sm_90  128 x 128 x 64, 8 warps, 3 stages: TMA loads 6, stores 1, 33 tensormap.replace, 0 cp.async, 4 wgmma.mma_async; 90 registers, 98,328 bytes shared, 384 of scratch
    sm_100 128 x 128 x 64, 8 warps, 3 stages: TMA loads 8, stores 1, 33 tensormap.replace, 0 cp.async, 8 tcgen05.mma; 71 registers, 98,352 bytes shared, 384 of scratch
@@ -985,7 +992,7 @@ A layer's weight gradient $X^\top\,\delta Y$ for a 128 × 128 weight over 16,384
 
 (c) The kernel below gives program (`t`, `s`) tile `t` and the blocks `s`, `s + SPLIT_K`, ... of $K$; the launcher's grid is two-dimensional. Against PyTorch it agrees to $5.7\times10^{-7}$ of the largest output.
 
-(d) The autotuner runs the kernel once per configuration it benchmarks and once more with the winner, and every run adds into the same $C$. Without `reset_to_zero=["c_ptr"]`, three configurations return four times the product, as the run below prints; with it, the autotuner zeroes $C$ before each run and the result is right. A `pre_hook` of your own would replace that zeroing.
+(d) The autotuner runs the kernel once per configuration it benchmarks and once more with the winner, and every run adds into the same $C$. Without `reset_to_zero=["c_ptr"]`, three configurations return four times the product, as the run below prints with a stand-in for `do_bench` that runs each configuration once; on a GPU `do_bench` runs each one for about 125 ms by default (25 ms of warm-up, 100 ms of timing), thousands of times for a short kernel, and $C$ comes back that many times too large. With it, the autotuner zeroes $C$ before each run and the result is right. A `pre_hook` of your own would replace that zeroing.
 ```python
 import os
 os.environ.setdefault("TRITON_INTERPRET", "1")

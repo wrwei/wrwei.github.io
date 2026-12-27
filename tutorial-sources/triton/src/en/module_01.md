@@ -115,7 +115,7 @@ holds(Rational(87, 10**9) < Rational(1, 10**6))
 ```
 :::
 
-Masks need a test of their own, since the interpreter will not catch a missing one. Give the kernel inputs whose memory continues with poison past their end, and an output followed by a canary value, then check the result and the canaries. The compute block's `padded` puts a tensor at the start of a buffer rounded up to whole blocks: NaN follows each input, and $-7$ follows the output. With $n=4{,}097$, the kernel leaves all 1,023 canaries alone. The same kernel without its mask still computes all 4,097 sums correctly, so a test that compares only `out` with `x + y` passes; but it reads 1,023 poisoned elements past the end of each input and writes 1,023 NaNs over the canaries. On a GPU those writes land in whatever follows the tensor. PyTorch's GPU allocator rounds each allocation up to a multiple of 512 bytes and packs small ones, up to 1 MiB, into blocks of 2 MiB (`round_size` in PyTorch 2.16's `CUDACachingAllocator.cpp`), so a short overrun usually stays inside the allocator's memory, where it corrupts padding or a neighbouring tensor, silently, rather than stopping the program.
+Masks need a test of their own, since the interpreter will not catch a missing one. Give the kernel inputs whose memory continues with poison past their end, and an output followed by a canary value, then check the result and the canaries. The compute block's `padded` puts a tensor at the start of a buffer rounded up to whole blocks: NaN follows each input, and $-7$ follows the output. With $n=4{,}097$, the kernel leaves all 1,023 canaries alone. The same kernel without its mask still computes all 4,097 sums correctly, so a test that compares only `out` with `x + y` passes; but it reads 1,023 poisoned elements past the end of each input and writes 1,023 NaNs over the canaries. On a GPU those writes land in whatever follows the tensor. PyTorch's GPU allocator rounds each allocation up to a multiple of 512 bytes and packs small ones, up to 1 MiB, into blocks of 2 MiB (`kMinBlockSize`, `kSmallSize` and `kSmallBuffer` in PyTorch 2.16's `c10/core/AllocatorConfig.h`), so a short overrun usually stays inside the allocator's memory, where it corrupts padding or a neighbouring tensor, silently, rather than stopping the program.
 
 The second way to check a kernel without a GPU is to compile it for one. Given a kernel's source and a `GPUTarget`, `triton.compile` runs Triton's whole pipeline for a supported GPU: Triton IR, Triton GPU IR with its layouts, LLVM IR, then PTX, NVIDIA's assembly language, and a cubin assembled by the `ptxas` that ships inside Triton's wheel; for AMD, AMDGCN assembly and a binary. The series uses `sm_80` (A100), `sm_90` (H100), `sm_100` (B200) and `gfx942` (MI300X). Nothing runs, so this says nothing about time. It says exactly which instructions, how many registers and how much shared memory a GPU would get, the same on every compile. One process cannot both interpret and compile a kernel that calls Triton's library functions, so the series' helper `compile_for` writes the kernel's source to a file and compiles it in a fresh Python process without `TRITON_INTERPRET`, bypassing Triton's on-disk cache, which could otherwise return an old result and hide a failure. `compiled_facts` then counts instructions and reads registers and spills with `cuobjdump`, also in the wheel. One detail decides whether this is the code a GPU would really run. At a real launch, Triton's launcher inspects the arguments: a pointer aligned to 16 bytes, or an integer that is a multiple of 16, is marked divisible by 16, and an integer equal to 1 becomes a constant (`python/src/specialize.cc` in Triton 3.9.0). It compiles a separate version of the kernel for each pattern it meets. `compile_for` marks every pointer, as PyTorch aligns new tensors, and marks the integers named in `aligned=`; leave them out and the compiled code is not what a GPU would run.
 
@@ -130,7 +130,7 @@ with the H100's 3.35 TB/s of memory bandwidth (Shah and others, 2024). This **ro
 SwiGLU's activation, $\mathrm{silu}(a)\cdot b=a\,\sigma(a)\,b$, sits between the matrix products of every SwiGLU MLP ([Foundation Models, Module 17](../llm/module_17_EN.html#mlp-attention)). Written as `a * torch.sigmoid(a) * b`, it runs as three eager kernels. `sigmoid` reads $a$ and writes $\sigma(a)$; the first product reads $a$ and $\sigma(a)$ and writes their product; the second reads that and $b$ and writes the result: $8n$ elements moved for $n$ outputs. The compute block counts them by watching the operations PyTorch dispatches. `F.silu(a) * b` runs two kernels, since PyTorch has a SiLU kernel of its own, and moves $5n$. The fused kernel reads $a$ and $b$ and writes the output, $3n$, three-eighths of the three-kernel chain; its intermediate values never leave registers. It widens 16-bit inputs to fp32 after loading (`.to(ACC)`), since `tl.exp` accepts only fp32 and fp64, and rounds once, at the store.
 
 ::: example SwiGLU's activation in Llama 3 8B
-Llama 3 8B's MLP is 14,336 wide, 3.5 times its width of 4,096, so 4,096 tokens give $n=4{,}096\times14{,}336=58{,}720{,}256$ activations, 2 bytes each in bf16. The fused kernel moves $3n\times2=352{,}321{,}536$ bytes, 336 MiB, in at least 105.2 µs on an H100. `F.silu(a) * b` moves 560 MiB in 175.3 µs, and the three-kernel chain 896 MiB in 280.5 µs. Over the model's 32 layers, fusion saves 5.6 ms of the forward pass over these tokens against the three kernels, and 2.2 ms against `F.silu`. The kernel also computes one exponential per element. At the H100's 3.9 TFLOP/s for such special functions (Shah and others, 2024), the 58.7 million of them need 15.1 µs, a seventh of the time the bytes need: even fused, the activation is memory-bound.
+Llama 3 8B's MLP is 14,336 wide, 3.5 times its width of 4,096, so 4,096 tokens give $n=4{,}096\times14{,}336=58{,}720{,}256$ activations, 2 bytes each in bf16. The fused kernel moves $3n\times2=352{,}321{,}536$ bytes, 336 MiB, in at least 105.2 µs on an H100. `F.silu(a) * b` moves 560 MiB in 175.3 µs, and the three-kernel chain 896 MiB in 280.5 µs. Over the model's 32 layers, fusion saves 5.6 ms of the forward pass over these tokens against the three kernels, and 2.2 ms against `F.silu`. The kernel also runs two special-function operations per element: the exponential, and the reciprocal that its division becomes in the machine code (`MUFU.EX2` and `MUFU.RCP`, which Module 2 reads). At the H100's 3.9 TFLOP/s for such special functions (Shah and others, 2024), the 117.4 million of them need 30.1 µs, under a third of the time the bytes need: even fused, the activation is memory-bound.
 ```check
 n_ = 4096*14336
 same(Rational(14336, 4096), Rational(7, 2))
@@ -145,9 +145,9 @@ same(Rational(8*n_*2, 2**20), 896)
 rounds(8*n_*2/bw_*10**6, "280.5")
 rounds(32*(8 - 3)*n_*2/bw_*1000, "5.6")
 rounds(32*(5 - 3)*n_*2/bw_*1000, "2.2")
-rounds(Float(n_)/10**6, "58.7")
-rounds(n_/(Rational(39, 10)*10**12)*10**6, "15.1")
-rounds((3*n_*2/bw_)/(n_/(Rational(39, 10)*10**12)), "7")
+rounds(Float(2*n_)/10**6, "117.4")
+rounds(2*n_/(Rational(39, 10)*10**12)*10**6, "30.1")
+holds(2*n_/(Rational(39, 10)*10**12) < (3*n_*2/bw_)/3)
 same(Rational(3, 8), Rational(375, 1000))
 rounds(Rational(989, 335)*100, "295")
 rounds(Rational(989, 335)*100*12, "3.5e3")
@@ -179,7 +179,7 @@ same(4*4, 16)
 :::
 
 ::: compute Two kernels, tested, counted and compiled
-The first block is this module's part of the project's `kernels.py`: `add_kernel` and `swiglu_fwd_kernel` with their launchers, PyTorch references and byte counts, and `acc_type`. New here are `add_kernel_nomask`, the add without its mask; `padded`, which builds the poisoned buffers; `Traffic`, which records the operations eager PyTorch dispatches and the bytes they read and write; and `worst`, the error measure. It prints (1) the kernels against PyTorch at three lengths, in fp32 and fp16, a launch with a grid read from `meta`, and the interpreter's bf16 bug; and (2) the missing mask, caught by poisoned buffers. The second block adds the library's `GPUS` and `roofline` and prints (3) the kernels and bytes of three versions of SwiGLU's activation and (4) roofline times on an H100. The third adds `TARGETS`, `compile_for`, `count_instructions` and `compiled_facts`, and prints (5) facts about the add and SwiGLU compiled for `sm_90`, `sm_80` and `gfx942`. It prints no timings and takes about 10 seconds: under a second in the interpreter, and seven compiles of about a second each.
+The first block is this module's part of the project's `kernels.py`: `add_kernel` and `swiglu_fwd_kernel` with their launchers, PyTorch references and byte counts, and `acc_type`. New here are `add_kernel_nomask`, the add without its mask; `padded`, which builds the poisoned buffers; `tensor_bytes` and `Traffic`, which record the operations eager PyTorch dispatches and the bytes they read and write; and `worst`, the error measure. It prints (1) the kernels against PyTorch at three lengths, in fp32 and fp16, a launch with a grid read from `meta`, and the interpreter's bf16 bug; and (2) the missing mask, caught by poisoned buffers. The second block adds the library's `GPUS` and `roofline` and prints (3) the kernels and bytes of three versions of SwiGLU's activation and (4) roofline times on an H100. The third adds `TARGETS`, `compile_for`, `count_instructions` and `compiled_facts`, and prints (5) facts about the add and SwiGLU compiled for `sm_90`, `sm_80` and `gfx942`. It prints no timings and takes about 10 seconds: under a second in the interpreter, and seven compiles of about a second each.
 ```python
 import os
 
@@ -290,24 +290,30 @@ def padded(t, block, fill):
     return buf[:n], buf
 
 
+def tensor_bytes(tree):
+    return sum(x.numel() * x.element_size() for x in torch.utils._pytree.tree_leaves(tree) if isinstance(x, torch.Tensor))
+
+
 class Traffic(TorchDispatchMode):
-    """New here: inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move,
-    taking each operation as one kernel that reads every tensor argument and writes every result once."""
+    """Inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move, taking
+    each operation as one kernel that reads every tensor argument and writes every result once; t.moves keeps
+    each operation's bytes read and bytes written."""
 
     def __init__(self):
         super().__init__()
-        self.ops, self.bytes = [], 0
+        self.ops, self.bytes, self.moves = [], 0, []
 
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         out = func(*args, **(kwargs or {}))
-        tensors = [x for x in torch.utils._pytree.tree_leaves((args, kwargs, out)) if isinstance(x, torch.Tensor)]
+        read, written = tensor_bytes((args, kwargs)), tensor_bytes(out)
         self.ops.append(func.overloadpacket.__name__)
-        self.bytes += sum(x.numel() * x.element_size() for x in tensors)
+        self.bytes += read + written
+        self.moves.append((read, written))
         return out
 
 
 def worst(out, ref):
-    """New here: the largest error of out against a float64 reference, relative to the reference's largest value."""
+    """The largest error of out against a reference, relative to the reference's largest value, in float64."""
     return ((out.double() - ref).abs().max() / ref.abs().max()).item()
 
 
@@ -407,7 +413,7 @@ for label, nbytes in (("fused kernel", swiglu_bytes(n, 2)), ("F.silu(a) * b", 5 
                       ("three eager kernels", swiglu_bytes(n, 2, fused=False))):
     print(f"     {label:20s} {nbytes / 2**20:4.0f} MiB, {roofline(nbytes)['seconds'] * 1e6:5.1f} us")
 print(f"   fused against three kernels: {swiglu_bytes(n, 2) / swiglu_bytes(n, 2, fused=False):.3f} of the bytes; "
-      f"{n:,} exponentials at 3.9 TFLOP/s: {n / 3.9e12 * 1e6:.1f} us")
+      f"{2 * n:,} special-function operations (exponential and reciprocal) at 3.9 TFLOP/s: {2 * n / 3.9e12 * 1e6:.1f} us")
 ```
 ```output
 3. The kernels eager PyTorch runs for SwiGLU's activation, and the bytes they move (n = 1,000, fp32)
@@ -420,7 +426,7 @@ print(f"   fused against three kernels: {swiglu_bytes(n, 2) / swiglu_bytes(n, 2,
      fused kernel          336 MiB, 105.2 us
      F.silu(a) * b         560 MiB, 175.3 us
      three eager kernels   896 MiB, 280.5 us
-   fused against three kernels: 0.375 of the bytes; 58,720,256 exponentials at 3.9 TFLOP/s: 15.1 us
+   fused against three kernels: 0.375 of the bytes; 117,440,512 special-function operations (exponential and reciprocal) at 3.9 TFLOP/s: 30.1 us
 ```
 ```python
 TARGETS = {   # name: (backend, architecture, threads per warp)
@@ -623,7 +629,7 @@ A colleague removes the mask from `add_kernel` to save its compares. Their test,
 ::: solution
 (a) The 97 programs cover 99,328 offsets, so the launch reads $99{,}328-98{,}432=896$ elements past the end of $x$ and of $y$, 3,584 bytes each, and writes 3,584 bytes past the end of `out`.
 
-(b) The first $n$ sums depend only on the first $n$ inputs, so they are right; the interpreter checks no bounds, and the test never looks past the end of `out`. On a GPU, `out` holds $98{,}432\times4=393{,}728$ bytes, exactly 769 times 512, so the allocator adds no padding: all 3,584 bytes land in whatever the allocator put next, usually another tensor.
+(b) The first $n$ sums depend only on the first $n$ inputs, so they are right; the interpreter checks no bounds, and the test never looks past the end of `out`. On a GPU, `out` holds $98{,}432\times4=393{,}728$ bytes, exactly 769 times 512, so the allocator adds no padding: all 3,584 bytes land in whatever follows in the allocator's 2 MiB block: free space, or another tensor.
 
 (c) Lengths that are multiples of BLOCK, such as $96\times1{,}024=98{,}304$. But the kernel would then be correct only as long as every caller remembers the rule, and a caller that changes BLOCK, as autotuning does, breaks it silently. If the rule is wanted, the launcher must enforce it with an assertion.
 
@@ -642,13 +648,13 @@ same(Rational(1024, 128), 8)
 ::::
 
 :::: exercise Is a fused SwiGLU worth writing? {#ex-1-3} ★★★
-Liger Kernel's authors measured their fused SwiGLU on an A100 80 GB at parity in speed with Hugging Face's implementation, with peak memory about 1.6 times lower at 16,384 tokens, because the backward pass recomputes the SiLU instead of saving it (Hsu and others, 2024). Their benchmark script times the whole MLP, matrix products included. Check this against the roofline for Llama 3 8B's MLP (width 4,096, hidden width 14,336) on 4,096 tokens in bf16 on an H100. (a) What are the FLOPs and the roofline time of the MLP's three matrix products, and are they compute-bound? (b) What is the roofline time of the activation as `F.silu(a) * b` and as the fused kernel, and what share of the MLP's roofline time does fusion save? (c) Suppose instead that one matrix product computes $a$ and $b$ together, with $W_1$ and $W_3$ stacked, and applies $\mathrm{silu}(a)\cdot b$ to its results before writing them. What does that save?
+Liger Kernel's authors measured their fused SwiGLU on an A100 80 GB at parity in speed with Hugging Face's implementation, with peak memory about 1.6 times lower at a sequence length of 16,384, because the backward pass recomputes the SiLU instead of saving it (Hsu and others, 2024). Their benchmark script times the whole MLP, matrix products included. Check this against the roofline for Llama 3 8B's MLP (width 4,096, hidden width 14,336) on 4,096 tokens in bf16 on an H100. (a) What are the FLOPs and the roofline time of the MLP's three matrix products, and are they compute-bound? (b) What is the roofline time of the activation as `F.silu(a) * b` and as the fused kernel, and what share of the MLP's roofline time does fusion save? (c) Suppose instead that one matrix product computes $a$ and $b$ together, with $W_1$ and $W_3$ stacked, and applies $\mathrm{silu}(a)\cdot b$ to its results before writing them. What does that save?
 ::: solution
 (a) Each product costs $2\times4{,}096\times4{,}096\times14{,}336$ FLOPs, and the three together $1{,}443{,}109{,}011{,}456\approx1.44\times10^{12}$, 1.459 ms at 989 TFLOP/s. Their bytes, at least: $x$ and the stacked $W_1$ and $W_3$ read and $a$ and $b$ written, then the activation's output and $W_2$ read and the result written, 771,751,936 bytes, 0.230 ms at 3.35 TB/s. So they are compute-bound, by a factor of about 6.
 
 (b) `F.silu(a) * b` moves $5n$ elements, 175.3 µs; the fused kernel $3n$, 105.2 µs. With `F.silu` the MLP takes at least 1,634.4 µs, and fusion saves 70.1 µs of it, 4.3%. A gain that size is easily lost in kernels that reach less than the roofline and in the noise of a benchmark, which is consistent with Liger's parity. Liger's gain was memory.
 
-(c) The activation kernel disappears. The product writes $n$ elements instead of $2n$, nothing reads $a$ and $b$ back, and the few FLOPs per element it adds are nothing beside the products' 1.44 trillion. Since the product is compute-bound, writing fewer bytes leaves its roofline time unchanged, while the whole 175.3 µs of the activation goes: 10.7% of the MLP's roofline time, 2.5 times what the separate fused kernel saves. The best place for an elementwise step is often inside the kernel that produces its inputs, which a matrix product of your own allows (Module 4).
+(c) The activation kernel disappears. The product writes $n$ elements instead of $2n$, nothing reads $a$ and $b$ back, and the few FLOPs per element it adds are nothing beside the products' 1.44 trillion. Since the product is compute-bound, writing fewer bytes leaves its roofline time unchanged, while the whole 175.3 µs of the activation goes: 10.7% of the MLP's roofline time, 2.5 times what the separate fused kernel saves. In training the backward pass needs $a$ and $b$ as well, so such a product still writes them (or the backward pass recomputes them); the activation's kernel and its 175.3 µs go all the same. The best place for an elementwise step is often inside the kernel that produces its inputs, which a matrix product of your own allows (Module 4).
 ```check
 nn_ = 4096*14336
 f_ = 3*2*4096*4096*14336

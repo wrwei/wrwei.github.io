@@ -9,7 +9,7 @@ Interpreter timings vary by about ±30% from run to run; treat them as guides.
 | File | What it is |
 |---|---|
 | `kernels.py` | The library: 1,024 lines, 719 of them code. Sections in lesson order. |
-| `test_kernels.py` | Tests and timings, 215 checks: `python3 -s test_kernels.py` (96 s; `--quick` 71 s without the compiled-code section; `--all-targets` compiles every kernel for sm_80 and gfx942 as well as sm_90; `--bench` adds timings at lesson sizes; both flags together 185 s). |
+| `test_kernels.py` | Tests and timings, 218 checks: `python3 -s test_kernels.py` (96 s; `--quick` 71 s without the compiled-code section; `--all-targets` compiles every kernel for sm_80 and gfx942 as well as sm_90; `--bench` adds timings at lesson sizes; both flags together 185 s). |
 | `NOTES.md` | This file. |
 
 ## Versions and sources
@@ -91,8 +91,13 @@ This was the hardest part to get right, and every lesson depends on it.
   bfloat16 in the interpreter, which becomes fp32 because of the bug below. On a GPU the cast is a no-op.
 - **Launchers allocate on the input's device** and do not assume CPU, so `TRITON_INTERPRET=0 python ...` should run
   the same library on a GPU. **Not tested: no GPU here.**
-- Kernels that index rows of big tensors cast program ids to int64 (cross-entropy, as Liger does; attention, as the
-  tutorial's backward does). Lesson 1–4 kernels keep the tutorials' int32 arithmetic.
+- Kernels that index rows of big tensors cast program ids to int64 (the softmax, RMSNorm and LayerNorm forward
+  kernels and cross-entropy, as Liger does; attention, as the tutorial's backward does): 65,536 rows of 50,304 logits
+  put `row * stride` past 2^31. The cast adds three integer instructions to the softmax's PTX (fp16, BLOCK 1,024,
+  4 warps, sm_90: 131 instead of 128) and changes none of its loads, reductions, exponentials, registers or shared
+  memory on sm_80, sm_90, sm_100 or gfx942; one spill figure moves, 376 to 368 bytes on sm_90 at BLOCK 65,536 with
+  16 warps. The add, SwiGLU and matmul kernels keep the tutorials' int32 offsets, which overflow once a tensor
+  passes 2^31 elements.
 
 ### Helpers
 - `TARGETS`: `sm_80` (A100), `sm_90` (H100), `sm_100` (B200) with 32-thread warps; `gfx942` (MI300X) with 64.
@@ -320,7 +325,7 @@ Every kernel compiles for sm_80, sm_90 and gfx942 at training sizes (bf16 data, 
 | swiglu forward, BLOCK 1024 | 28, 0, 0 | 26, 0, 0 | 36, 0, 0 | 2 × v4, 8 × `ex2.approx` |
 | softmax, BLOCK 4096, 8 warps | 30, 0, 32 | 30, 0, 32 | 23, 0, 32 | 2 × v4, 16 × `ex2.approx` |
 | softmax looped, BLOCK 4096, 8 warps | 31, 0, 32 | 31, 0, 32 | 38, 0, 32 | 4 × v4, 33 × `ex2.approx` |
-| RMSNorm forward, BLOCK 4096, 8 warps | 39, 0, 32 | 38, 0, 32 | 21, 0, 32 | 4 × v4 |
+| RMSNorm forward, BLOCK 4096, 8 warps | 39, 0, 32 | 34, 0, 32 | 21, 0, 32 | 4 × v4 |
 | LayerNorm forward, BLOCK 4096, 8 warps | 48, 0, 32 | 48, 0, 32 | 26, 0, 32 | 6 × v4 |
 | matmul 128 × 128 × 64, 8 warps, 3 stages | 185, 0, 65,536 | 124, 0, 98,304 | 130, 0, 65,536 | sm_80 64 `mma.sync`, 35 `cp.async` (counted by prefix, so including the `cp.async.commit_group` and `cp.async.wait_group` lines), 30 `ldmatrix`; sm_90 4 `wgmma.mma_async`; gfx942 48 `v_mfma` |
 | RMSNorm backward, BLOCK 4096, 8 warps | 103, 0, 8,192 | 108, 0, 8,192 | 57, 0, 16,384 | 6 × v4 |
@@ -391,10 +396,12 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
 - Lesson 2: a softmax's warp shuffles grow as 5 + log2(num_warps) per reduction (sm_90, fp16, BLOCK 1,024: 10, 12,
   14, 16, 18 for 1 to 16 warps), with 4 bytes of shared memory per warp; on sm_100 the fp32 maximum uses
   `redux.sync.max.f32`; SASS shows `MUFU.EX2` per exponential and one `MUFU.RCP`; vector loads need `n_cols`
-  marked as a multiple of 16. The row kernels compute `row * stride` in int32, which overflows past 2^31 elements.
+  marked as a multiple of 16. The row kernels computed `row * stride` in int32, which overflows past 2^31
+  elements; the review made them cast the row to int64.
 - Lesson 3: ptxas caps a thread at 65,536 / (32 · num_warps) registers, so a one-block softmax over 50,304 entries
-  spills at every num_warps (312 bytes per thread at 16 warps on sm_80, 376 on sm_90).
-- Lesson 4: if K is not a multiple of 16, only A's loads lose `cp.async` pipelining; 128 × 256 tiles with 4 warps
-  spill 1,584 bytes on sm_80 and 816 on sm_90, none on sm_100; `matmul` registers at 8 warps and 3 stages are 185
+  spills at every num_warps (312 bytes per thread at 16 warps on sm_80, 368 on sm_90; 376 with int32 rows).
+- Lesson 4: if K is not a multiple of 16, only A's loads lose `cp.async` pipelining, even with A's row stride
+  marked (the mask along K is no longer constant over 8 neighbours), so padding A's storage alone does not help;
+  128 × 256 tiles with 4 warps spill 1,584 bytes on sm_80 and 816 on sm_90, none on sm_100; `matmul` registers at 8 warps and 3 stages are 185
   (sm_80), 124 (sm_90) and 98 (sm_100).
 

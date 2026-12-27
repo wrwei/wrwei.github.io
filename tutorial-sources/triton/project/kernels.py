@@ -248,7 +248,7 @@ def swiglu_bytes(n, elem, fused=True):
 @triton.jit
 def softmax_kernel(out_ptr, in_ptr, in_stride, out_stride, n_cols, BLOCK: tl.constexpr):
     # As tutorial 02-fused-softmax, one row per program (the tutorial loops over rows in persistent programs).
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64: row * in_stride passes 2^31 for 65,536 rows of 50,304
     cols = tl.arange(0, BLOCK)       # BLOCK >= n_cols: the whole row in one block
     mask = cols < n_cols
     x = tl.load(in_ptr + row * in_stride + cols, mask=mask, other=-float("inf")).to(tl.float32)
@@ -309,7 +309,7 @@ def softmax_bytes(rows, cols, elem, kind="fused"):
 @triton.jit
 def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr, ACC: tl.constexpr):
     # y = x / sqrt(mean(x^2) + eps) * w, one row per program; 1/rms is saved for the backward pass.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(ACC)
@@ -337,7 +337,7 @@ def rmsnorm_ref(x, weight, eps=1e-5):
 @triton.jit
 def layernorm_fwd_kernel(x_ptr, w_ptr, b_ptr, y_ptr, mean_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr):
     # As tutorial 05-layer-norm's forward pass, with the whole row in one block instead of a loop over blocks.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(tl.float32)

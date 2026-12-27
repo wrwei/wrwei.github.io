@@ -3,14 +3,14 @@ title: "Reductions: softmax and normalisation"
 part: 1
 minutes: 90
 needs: Module 1; Systems for AI, Module 5, helps
-lead: Give each program a whole row, reduce it with `tl.max` and `tl.sum`, and write the softmax, RMSNorm and LayerNorm a transformer runs; then count why one fused pass moves a quarter of the bytes of eager PyTorch, and read the warp shuffles the compiler makes of a reduction.
+lead: Give each program a whole row, reduce it with `tl.max` and `tl.sum`, and write the softmax, RMSNorm and LayerNorm a transformer runs; then count why one fused pass moves a quarter of the bytes of the same softmax written as eager PyTorch operators, and read the warp shuffles the compiler makes of a reduction.
 goals:
   - Write a numerically stable softmax with one row per program, fill masked lanes with what each reduction ignores (−inf for a maximum, 0 for a sum), and stream rows longer than a block, such as the 124M model's 50,304 logits, with a running maximum and a rescaled running sum
   - Write RMSNorm and LayerNorm forward passes that save 1/rms, or the mean and 1/std, for the backward pass, and test all four kernels against PyTorch on ragged rows in fp32 and fp16
   - Count the traffic operator by operator, $8RC+4R$ elements for a softmax written as five eager operators against $2RC$ fused, which for one micro-batch of the 124M model's logits is 15.7 ms against 3.9 ms on an H100; and read the compiled reduction, 14 warp shuffles and 16 bytes of shared memory at 4 warps
 ---
 
-Module 1's kernels give every element its own lane, and no lane ever looks at another. A softmax cannot work that way: each output depends on the whole row, through its maximum and its sum. So do the norms of a transformer, through a row's mean square, or its mean and variance. These are **reductions**, and Triton makes each one a single call, `tl.max` or `tl.sum`, over a block that a program holds in registers. This lesson gives each program one row. It writes the softmax and makes it numerically stable; fills the masked lanes of a ragged row with the value each reduction ignores; streams rows too long for one block with the online softmax that FlashAttention reuses in Module 7; and writes RMSNorm and LayerNorm, keeping what Module 5's backward passes will need. Then it counts why one fused kernel beats eager PyTorch, which writes every intermediate tensor to memory and reads it back, and reads what the compiler made of `tl.max`: a tree inside each thread, shuffles between the threads of a warp, and shared memory between warps. As in Module 1, the kernels run in Triton's interpreter and are checked against PyTorch, and the compiled code is built for an A100, an H100 and a B200 that this machine does not have.
+Module 1's kernels give every element its own lane, and no lane ever looks at another. A softmax cannot work that way: each output depends on the whole row, through its maximum and its sum. So do the norms of a transformer, through a row's mean square, or its mean and variance. These are **reductions**, and Triton makes each one a single call, `tl.max` or `tl.sum`, over a block that a program holds in registers. This lesson gives each program one row. It writes the softmax and makes it numerically stable; fills the masked lanes of a ragged row with the value each reduction ignores; streams rows too long for one block with the online softmax that FlashAttention reuses in Module 7; and writes RMSNorm and LayerNorm, keeping what Module 5's backward passes will need. Then it counts why one fused kernel beats the same computation written as eager PyTorch operators, each of which writes its result to memory for the next to read back, and reads what the compiler made of `tl.max`: a tree inside each thread, shuffles between the threads of a warp, and shared memory between warps. As in Module 1, the kernels run in Triton's interpreter and are checked against PyTorch, and the compiled code is built for an A100, an H100 and a B200 that this machine does not have.
 
 ## A row per program {#softmax}
 
@@ -25,7 +25,7 @@ The kernel gives program `row` one row of a matrix and holds the whole row in on
 ```python norun
 @triton.jit
 def softmax_kernel(out_ptr, in_ptr, in_stride, out_stride, n_cols, BLOCK: tl.constexpr):
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # row * in_stride can pass 2^31
     cols = tl.arange(0, BLOCK)       # BLOCK >= n_cols: the whole row in one block
     mask = cols < n_cols
     x = tl.load(in_ptr + row * in_stride + cols, mask=mask, other=-float("inf")).to(tl.float32)
@@ -78,9 +78,9 @@ After the last block, $m$ is the row's maximum and $d$ the softmax's denominator
         m = m_new
 ```
 
-The rescaling factor $e^{m-m'}$ is at most 1, so nothing overflows here either. On a Tesla V100, in float32 with batches of 4,000 rows, the one-pass version ran up to 1.3 times as fast as the safe softmax for rows of 4,000 or more (Milakov and Gimelshein, 2018). The kernel keeps $m$ and $d$ as scalars and reduces each block at once. Per-lane running values would postpone the reductions to the end, but a lane that is masked in every block would hold $m=-\infty$ throughout and compute $e^{-\infty-(-\infty)}$, which is NaN. Triton's LayerNorm tutorial does keep per-lane partial sums, `_mean += a`, and reduces once after its loop: for a plain sum that is safe. Module 7 applies the same rescaling to an output accumulator, so that FlashAttention never writes its score matrix ([AI Module 6](../ai/module_06_EN.html#s10) proves it exact; [Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash) counts what it saves), and Module 6 uses the running pair for the cross-entropy's log-sum-exp.
+The rescaling factor $e^{m-m'}$ is at most 1, so nothing overflows here either. On a Tesla V100, in float32 with batches of 4,000 rows, the one-pass version reached about 1.3 times the speed of the safe softmax at rows of 4,000 entries, close to the 4/3 ratio of their memory accesses (Milakov and Gimelshein, 2018). The kernel keeps $m$ and $d$ as scalars and reduces each block at once. Per-lane running values would postpone the reductions to the end, but a lane that is masked in every block would hold $m=-\infty$ throughout and compute $e^{-\infty-(-\infty)}$, which is NaN. Triton's LayerNorm tutorial does keep per-lane partial sums, `_mean += a`, and reduces once after its loop: for a plain sum that is safe. Module 7 applies the same rescaling to an output accumulator, so that FlashAttention never writes its score matrix ([AI Module 6](../ai/module_06_EN.html#s10) proves it exact; [Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash) counts what it saves), and Module 6 uses the running pair for the cross-entropy's log-sum-exp.
 
-One more detail of the looped kernel matters at this size: it casts the row index to int64 before multiplying it by the row stride. Across the 124M model's 65,536 rows of 50,304 logits the offsets reach $3.3\times10^9$, beyond the $2^{31}-1\approx2.1\times10^9$ that int32 arithmetic holds, and the product would wrap round. The one-block kernel keeps tutorial 02's int32 offsets, which are safe only while the number of rows times the stride stays below $2^{31}$.
+One more detail matters at this size: every row kernel in this lesson casts the row index to int64 before multiplying it by the row stride, as Liger Kernel's row kernels do. Across the 124M model's 65,536 rows of 50,304 logits the offsets reach $3.3\times10^9$, beyond the $2^{31}-1\approx2.1\times10^9$ that int32 arithmetic holds, and the product would wrap round: tutorial 02's kernel, which keeps int32 offsets, would read and write the wrong rows of such a matrix without any error. The cast costs a few integer instructions and nothing else the compiled code shows: for the H100 at BLOCK 1,024 the softmax keeps the same loads, shuffles, exponentials, registers and shared memory.
 
 ::: example Two blocks of one row
 Stream the row $(1,3,2,5)$ in blocks of 2. After the first block, $m=3$ and $d=e^{1-3}+e^{3-3}=1.1353$. The second block raises the maximum to 5, so the old sum is multiplied by $e^{3-5}=0.1353$, and the new block adds $e^{2-5}+e^{5-5}$: $d=0.1537+0.0498+1=1.2034$, exactly $\sum_j e^{x_j-5}$ over the whole row. The second pass writes $(0.0152, 0.1125, 0.0414, 0.8310)$.
@@ -115,7 +115,7 @@ with $\overline{x^2}$ the mean of the squares and $\sigma^2$ the variance over t
 ```python norun
 @triton.jit
 def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr, ACC: tl.constexpr):
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(ACC)
@@ -165,10 +165,10 @@ $$
 $$
 The fused kernel reads each element once and writes it once; the looped kernel reads it twice, $3RC$. The compute block confirms the eager count operator by operator, with a counter on PyTorch's dispatcher that adds up the bytes of every tensor each operator takes and returns. That counter is a model: it treats every operand as a trip to the GPU's memory, which holds when the tensor is larger than the cache. An H100's L2 holds 50 MiB, and the tensors below are hundreds of megabytes or more. PyTorch's own `torch.softmax` is a single operator, `aten._softmax`, implemented in PyTorch's C++ and CUDA code; how often it reads a row cannot be counted from the installed package, which ships none of that source, so the comparison here, like the tutorial's, is with the five-operator decomposition. [Systems for AI, Module 5](../ai-systems/module_05_EN.html#fusion) makes the general case for fusion; Module 10 looks at what `torch.compile` generates for such a chain.
 
-The norms show the same gap. On this machine's CPU build of PyTorch 2.16, `F.rms_norm` runs as six operators, a power, a mean, an addition of $\epsilon$, a reciprocal square root and two products, which move $7RC+6R+C$ elements; the fused kernel moves $2RC+C$ elements and 4 bytes per row, about 3.5 times fewer bytes in float32. `F.layer_norm` is already a single operator. Published GPU figures point the same way. Liger Kernel's RMSNorm, which fuses the normalisation and the gain into one Triton kernel and keeps the RMS for the backward pass, ran in about a seventh of its baseline's time at a hidden size of 16,384 on one A100, and its LayerNorm in about 30% less (Hsu and others, 2024). In Liger's benchmark scripts (its main branch in December 2026), the first baseline is Hugging Face's Llama RMSNorm, eager operators much like those above, and the second is `torch.nn.LayerNorm`, a single operator.
+The norms show the same gap. On this machine's CPU build of PyTorch 2.16, `F.rms_norm` runs as six operators, a power, a mean, an addition of $\epsilon$, a reciprocal square root and two products, which move $7RC+6R+C$ elements; the fused kernel moves $2RC+C$ elements and 4 bytes per row, about 3.5 times fewer bytes in float32. That count is for RMSNorm written as eager operators, as Hugging Face's `LlamaRMSNorm` writes it. `F.rms_norm` itself goes through `aten::_fused_rms_norm`, which on this CPU build has only that six-operator decomposition but on a GPU has a fused CUDA kernel of its own (PyTorch 2.16's `_fused_rms_norm_cuda`). `F.layer_norm` is a single operator everywhere. Published GPU figures point the same way. Liger Kernel's RMSNorm, which fuses the normalisation and the gain into one Triton kernel and keeps the RMS for the backward pass, ran in about a seventh of its baseline's time at a hidden size of 16,384 on one A100, and its LayerNorm in about 30% less (Hsu and others, 2024). In Liger's benchmark scripts (its main branch in December 2026), the first baseline is Hugging Face's Llama RMSNorm, eager operators much like those above, and the second is `torch.nn.LayerNorm`, a single operator.
 
 ::: example One micro-batch of logits
-[Pretraining in Practice](../pretrain/module_03_EN.html#memory) plans the 124M model with micro-batches of $b=64$ sequences of $T=1{,}024$ tokens: $R=65{,}536$ rows of $V=50{,}304$ bf16 logits, 6.59 GB. The five eager operators move $(8RV+4R)\times2$ bytes, 52.7 GB, which takes at least 15.7 ms at the H100's 3.35 TB/s. A kernel that held each row in one block would move $4RV$ bytes, 13.2 GB in 3.94 ms, four times fewer; the looped kernel, which reads each row twice, 19.8 GB in 5.90 ms, still 2.67 times fewer than eager. The arithmetic does not set the pace: the $RV=3.30\times10^9$ exponentials run on the special-function units, which Shah and others (2024) put at 16 per multiprocessor per clock, 3.9 TFLOP/s over 132 multiprocessors at 1,830 MHz, and take 0.85 ms. RMSNorm over the same tokens' float32 activations ($d=768$, 201 MB) moves 1.41 GB eager and 0.403 GB fused: 421 µs against 120 µs.
+[Pretraining in Practice](../pretrain/module_03_EN.html#memory) plans the 124M model with micro-batches of $b=64$ sequences of $T=1{,}024$ tokens: $R=65{,}536$ rows of $V=50{,}304$ bf16 logits, 6.59 GB. The five eager operators move $(8RV+4R)\times2$ bytes, 52.7 GB, which takes at least 15.7 ms at the H100's 3.35 TB/s. A kernel that held each row in one block would move $4RV$ bytes, 13.2 GB in 3.94 ms, four times fewer; the looped kernel, which reads each row twice, 19.8 GB in 5.90 ms, still 2.67 times fewer than eager. The arithmetic does not set the pace: the $RV=3.30\times10^9$ exponentials run on the special-function units, which Shah and others (2024) put at 16 per multiprocessor per clock, 3.9 TFLOP/s over 132 multiprocessors at 1,830 MHz, and take 0.85 ms; the looped kernel computes each one twice, 1.7 ms, still well under its 5.90 ms. RMSNorm over the same tokens' float32 activations ($d=768$, 201 MB) moves 1.41 GB as six eager operators and 0.403 GB fused: 421 µs against 120 µs.
 ```check
 R_, V_, dm_ = 65536, 50304, 768
 same(64*1024, R_)
@@ -190,6 +190,7 @@ rounds(Float(2**31 - 1)/10**9, "2.1")
 sfu_ = 16*132*Rational(183, 100)*10**9
 rounds(sfu_/10**12, "3.9")
 rounds(R_*V_/sfu_*1000, "0.85")
+rounds(2*R_*V_/sfu_*1000, "1.7")
 rounds(Float(4*R_*dm_)/10**6, "201")
 re_ = (7*R_*dm_ + 6*R_ + dm_)*4
 rf_ = 2*R_*dm_*4 + dm_*4 + 4*R_
@@ -236,7 +237,7 @@ same(65536//1024, 64)
 :::
 
 ::: compute Seven checks of four kernels
-The first block is the part of the project's `kernels.py` this lesson needs: the helpers that compile for a named GPU and read the result, the roofline, and this lesson's kernels with their launchers, PyTorch references and byte counts, as in the library. New in this lesson's copy are `sass_opcodes`, which counts the machine instructions `ptxas` produced; `softmax_demo_kernel`, the softmax with switches for the masked lanes' fill value and for the subtraction of the maximum; `row_variance_kernel`, LayerNorm's variance with and without zeroing the masked lanes; and `softmax_eager`, the five-operator softmax. From Module 1 come `worst`, the error measure, and `Traffic`, a `TorchDispatchMode` (the hook behind PyTorch's `FlopCounterMode`) that records every operator PyTorch dispatches, extended here to keep each operator's bytes read and written. The second block adds `padded_rows`, Module 1's poisoned padding for the rows of a matrix, and prints (1) every kernel against PyTorch in float32 and float16, including rows of 50,304 for the looped softmax; (2) the masks against the poison; (3) the fill values and the variance on the examples' rows; and (4) large logits with and without the subtraction. The third prints (5) the operators and bytes of eager PyTorch, (6) the H100 roofline for one micro-batch of the 124M model, and (7) the compiled softmax for A100, H100 and B200 at 1 to 16 warps. Interpreted tensors are kept small; the whole run takes about 15 seconds, about half of it compiling, and prints no timings.
+The first block is the part of the project's `kernels.py` this lesson needs: the helpers that compile for a named GPU and read the result, the roofline, and this lesson's kernels with their launchers, PyTorch references and byte counts, as in the library. New in this lesson's copy are `cuobjdump`, which runs the disassembler in Triton's wheel for `compiled_facts` and `sass_opcodes`; `sass_opcodes`, which counts the machine instructions `ptxas` produced; `softmax_demo_kernel`, the softmax with switches for the masked lanes' fill value and for the subtraction of the maximum; `row_variance_kernel`, LayerNorm's variance with and without zeroing the masked lanes; and `softmax_eager`, the five-operator softmax. From Module 1 come `worst`, the error measure, and `tensor_bytes` and `Traffic`, a `TorchDispatchMode` (the hook behind PyTorch's `FlopCounterMode`) that records every operator PyTorch dispatches with the bytes it reads and writes. The second block adds `padded_rows`, Module 1's poisoned padding for the rows of a matrix, and prints (1) every kernel against PyTorch in float32 and float16, including rows of 50,304 for the looped softmax; (2) the masks against the poison; (3) the fill values and the variance on the examples' rows; and (4) large logits with and without the subtraction. The third prints (5) the operators and bytes of eager PyTorch, (6) the H100 roofline for one micro-batch of the 124M model, and (7) the compiled softmax for A100, H100 and B200 at 1 to 16 warps. Interpreted tensors are kept small; the whole run takes about 15 seconds, about half of it compiling, and prints no timings.
 ```python
 import os
 
@@ -397,7 +398,7 @@ def roofline(nbytes, flops=0, gpu="H100"):
 @triton.jit
 def softmax_kernel(out_ptr, in_ptr, in_stride, out_stride, n_cols, BLOCK: tl.constexpr):
     # As tutorial 02-fused-softmax, one row per program (the tutorial loops over rows in persistent programs).
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64: row * in_stride passes 2^31 for 65,536 rows of 50,304
     cols = tl.arange(0, BLOCK)       # BLOCK >= n_cols: the whole row in one block
     mask = cols < n_cols
     x = tl.load(in_ptr + row * in_stride + cols, mask=mask, other=-float("inf")).to(tl.float32)
@@ -458,7 +459,7 @@ def softmax_bytes(rows, cols, elem, kind="fused"):
 @triton.jit
 def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr, ACC: tl.constexpr):
     # y = x / sqrt(mean(x^2) + eps) * w, one row per program; 1/rms is saved for the backward pass.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(ACC)
@@ -486,7 +487,7 @@ def rmsnorm_ref(x, weight, eps=1e-5):
 @triton.jit
 def layernorm_fwd_kernel(x_ptr, w_ptr, b_ptr, y_ptr, mean_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr):
     # As tutorial 05-layer-norm's forward pass, with the whole row in one block instead of a loop over blocks.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(tl.float32)
@@ -563,9 +564,9 @@ def tensor_bytes(tree):
 
 
 class Traffic(TorchDispatchMode):
-    """As in Module 1: inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they
-    move, taking each operation as one kernel that reads every tensor argument and writes every result once.
-    New here: t.moves keeps each operation's bytes read and bytes written."""
+    """Inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move, taking
+    each operation as one kernel that reads every tensor argument and writes every result once; t.moves keeps
+    each operation's bytes read and bytes written."""
 
     def __init__(self):
         super().__init__()
@@ -581,7 +582,7 @@ class Traffic(TorchDispatchMode):
 
 
 def worst(out, ref):
-    """As in Module 1: the largest error of out against a reference, relative to the reference's largest value."""
+    """The largest error of out against a reference, relative to the reference's largest value, in float64."""
     return ((out.double() - ref).abs().max() / ref.abs().max()).item()
 
 
@@ -827,7 +828,7 @@ for kernel, block, warps in ((softmax_kernel, 65536, 32), (softmax_looped_kernel
    sm_90      16          2   18   3     64   15
    sm_100      4          8    7   3     16   20   + 2 redux.sync
    sm_90, 4 warps, per thread: 1 predicated ld.global.v4 into registers preset to 0xfc00fc00; 14 max.f32 and 14 add.f32; exp as x times 0f3FB8AA3B = 1.4426950, then ex2.approx; 8 div.full; 1 st.global.v4
-   shuffle offsets in order: [16, 8, 4, 2, 1, 2, 1, 16, 8, 4, 2, 1, 2, 1]; sm_80 and sm_90 PTX hold the same instructions, 128 of them: True
+   shuffle offsets in order: [16, 8, 4, 2, 1, 2, 1, 16, 8, 4, 2, 1, 2, 1]; sm_80 and sm_90 PTX hold the same instructions, 131 of them: True
    SASS: 8 MUFU.EX2, 1 MUFU.RCP, 14 SHFL.BFLY; sm_100 uses redux.sync.max.f32
    sm_90 bf16 softmax_kernel        BLOCK 65,536 x 32 warps: 64 registers, 184 bytes spilled per thread
    sm_90 bf16 softmax_looped_kernel BLOCK  4,096 x  8 warps: 31 registers, 0 bytes spilled per thread

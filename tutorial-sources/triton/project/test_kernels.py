@@ -5,6 +5,7 @@ the sizes a lesson might use).
 Every check prints PASS or FAIL. Kernels run in Triton's interpreter on CPU tensors; the time after each check is
 the interpreter's (single process), which decides what a lesson can afford. Errors of 16-bit results are measured
 against a float32 reference computed from the same 16-bit inputs, as max |out - ref| / max |ref|."""
+import re
 import sys
 import time
 
@@ -265,6 +266,11 @@ else:
         check(f"softmax {target}: one 128-bit load, exp as ex2.approx, warp shuffles for max and sum",
               f["count"]["ld.global.v4"] == 1 and f["count"]["ex2.approx"] > 0 and f["count"]["shfl.sync"] > 0,
               f"{f['count']}, {f['registers']} registers, shared {f['shared']}", s)
+    for name in ("softmax_kernel", "rmsnorm_fwd_kernel", "layernorm_fwd_kernel"):
+        sig, const, al, opts = COMPILE_JOBS[name]
+        c = K.compile_for(getattr(K, name), "sm_90", sig, const, aligned=al, **opts)
+        check(f"{name}: the row offset is computed in int64 (65,536 rows of 50,304 pass 2^31)",
+              re.search(r"(%\d+) = tt\.get_program_id x : i32.*\n.*arith\.extsi \1 : i32 to i64", c.asm["ttir"]) is not None)
     mm_sig = {"a_ptr": "*fp16", "b_ptr": "*fp16", "c_ptr": "*fp16", "M": "i32", "N": "i32", "K": "i32",
               "stride_am": "i32", "stride_bk": "i32", "stride_cm": "i32"}
     mm_const = {"stride_ak": 1, "stride_bn": 1, "stride_cn": 1, "BM": 128, "BN": 128, "BK": 64, "GROUP_M": 8,

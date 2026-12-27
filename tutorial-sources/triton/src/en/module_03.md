@@ -24,7 +24,7 @@ Calling `add_kernel[grid](x, y, out, n, BLOCK=1024)` on a GPU first sorts the ar
 %9 = tt.load %8, %6 : tensor<1024x!tt.ptr<f32>>
 ```
 
-`tl.arange(0, BLOCK)` became `tt.make_range`, the mask `offs < n` a signed less-than comparison of 1,024 integers, and the load takes the mask as its second operand. Nothing yet says how the block is shared among threads. The passes at this stage are clean-ups that ignore the target: inlining, canonicalisation, removal of common subexpressions and loop unrolling (`make_ttir`).
+`tl.arange(0, BLOCK)` became `tt.make_range`, the mask `offs < n` a signed less-than comparison of 1,024 integers, and the load takes the mask as its second operand. Nothing yet says how the block is shared among threads. The passes at this stage are clean-ups: inlining, canonicalisation and other rewrites, removal of common subexpressions and loop unrolling (`make_ttir`). One depends on the target: before Hopper, it rewrites tensor descriptors (Module 4) as plain pointers.
 
 **Triton GPU IR** (TTGIR) fixes the number of warps and gives every tensor a **layout**: the map from its elements to the threads that hold them, and to the registers within each thread. Loads and stores get a **blocked layout** from Triton's coalescing pass:
 
@@ -100,7 +100,7 @@ same(Rational(16, 4), 4)
 
 The cubin is binary; `cuobjdump -sass` (or `nvdisasm`) prints its SASS, as `sass` in the compute block does. Compiled code here is deterministic: compiled twice, the add kernel gives identical PTX and identical cubins (part 4). The checks on this site still compare instruction counts and resource numbers, never whole files. With line information on, which is Triton's default, the PTX names the kernel's source file by its absolute path in a `.file` line and points into it with `.loc` lines, so the same kernel compiled from another folder, or from `compile_for`'s fresh temporary folder, gives different text; `compile_for` sets `TRITON_DISABLE_LINE_INFO=1`, and its PTX has no such lines. And text records choices that do not matter, register numbers and the order of instructions, which another version of the assembler may change, while a count or a register total changes only when the code does.
 
-What changes from one GPU to another? Part 7 compiles the softmax at BLOCK = 4,096 with 8 warps for all four. For the H100 instead of the A100 the registers (32), shared memory (32 bytes) and the instructions part 7 counts stay the same; the assembler changes, CUDA 13.4's `ptxas-blackwell` instead of 12.9's `ptxas`, and with it the PTX version, 9.4 instead of 8.8. The assembler's choices differ: at BLOCK = 65,536 with 16 warps, the H100's cubin spills 376 bytes per thread where the A100's spills 312. The B200 (`sm_100`) changes the code itself. As Module 2 found, Triton 3.9.0 reduces fp32 maxima within a warp with `redux.sync`, one instruction, on compute capability 10 only (`matchReduxKind` in the NVIDIA back end), so the max needs no shuffles: 8 `shfl.sync` remain, all for the sum, beside 2 `redux.sync`. And 23 instructions work on pairs of fp32 values held in 64-bit registers (`mul.f32x2`, `sub.f32x2`, `add.f32x2`). Registers and shared memory stay the same, 32 registers and 32 bytes. The MI300 (`gfx942`) changes the shape. Its warps, which AMD calls wavefronts, have 64 threads, as Module 1 found for the add (Triton's AMD back end sets 64 below gfx10), so the layout reads `threadsPerWarp = [64]`, 8 warps are 512 threads and each thread holds 8 values: 2 `buffer_load_dwordx4` of 16 bytes and 8 `v_exp_f32`. The AMD compiler reports 22 vector registers (VGPRs) and 32 bytes of shared memory, which AMD calls LDS, and its stages end in `amdgcn` assembly and an `hsaco` binary. Matrix products change most of all: Modules 4 and 11 follow `mma.sync` on the A100 to `wgmma` on the H100 and the B200's own tensor-core instructions.
+What changes from one GPU to another? Part 7 compiles the softmax at BLOCK = 4,096 with 8 warps for all four. For the H100 instead of the A100 the registers (32), shared memory (32 bytes) and the instructions part 7 counts stay the same; the assembler changes, CUDA 13.4's `ptxas-blackwell` instead of 12.9's `ptxas`, and with it the PTX version, 9.4 instead of 8.8. The assembler's choices differ: at BLOCK = 65,536 with 16 warps, the H100's cubin spills 368 bytes per thread where the A100's spills 312. The B200 (`sm_100`) changes the code itself. As Module 2 found, Triton 3.9.0 reduces fp32 maxima within a warp with `redux.sync`, one instruction, on compute capability 10 only (`matchReduxKind` in the NVIDIA back end), so the max needs no shuffles: 8 `shfl.sync` remain, all for the sum, beside 2 `redux.sync`. And 23 instructions work on pairs of fp32 values held in 64-bit registers (`mul.f32x2`, `sub.f32x2`, `add.f32x2`). Registers and shared memory stay the same, 32 registers and 32 bytes. The MI300 (`gfx942`) changes the shape. Its warps, which AMD calls wavefronts, have 64 threads, as Module 1 found for the add (Triton's AMD back end sets 64 below gfx10), so the layout reads `threadsPerWarp = [64]`, 8 warps are 512 threads and each thread holds 8 values: 2 `buffer_load_dwordx4` of 16 bytes and 8 `v_exp_f32`. The AMD compiler reports 22 vector registers (VGPRs) and 32 bytes of shared memory, which AMD calls LDS, and its stages end in `amdgcn` assembly and an `hsaco` binary. Matrix products change most of all: Modules 4 and 11 follow `mma.sync` on the A100 to `wgmma` on the H100 and the B200's own tensor-core instructions.
 
 ## Registers, shared memory and occupancy {#occupancy}
 
@@ -181,11 +181,11 @@ same(64*32, 2048)
 Occupancy is not speed. More resident warps help a kernel that hides memory latency by switching warps, and the softmax, which streams its row once, is such a kernel. A good matrix product runs at low occupancy on purpose, keeping large tiles in registers and shared memory ([Systems for AI, Module 4](../ai-systems/module_04_EN.html#occupancy)); Module 4 counts what bigger tiles buy and what they cost in registers. Triton's tutorial 02 sizes its persistent softmax grid from the same numbers, `kernel.n_regs` and `kernel.metadata.shared`, with a shorter rule that Exercise 3.3 tests.
 
 ::: widget name=occupancy
-The widget opens at 178 registers per thread, 65,536 bytes of shared memory and 8 warps on the A100, the size of a large matmul tile: which limit binds? Enter the softmax at BLOCK = 4,096 from part 6 (32 registers, 32 bytes, 8 warps), then give it one register more and watch two programs go. Enter the vocabulary softmax at 16 warps (128 registers, 64 bytes) and switch between the A100 and the H100: what changes? Part B places a kernel's bytes and FLOPs on the roofline.
+The widget opens at 178 registers per thread, 65,536 bytes of shared memory and 8 warps on the A100, close to Module 4's 128 × 128 × 64 matmul tile, which compiles to 185 registers: which limit binds? Enter the softmax at BLOCK = 4,096 from part 6 (32 registers, 32 bytes, 8 warps), then give it one register more and watch two programs go. Enter the vocabulary softmax at 16 warps (128 registers, 64 bytes) and switch between the A100 and the H100: what changes? Part B places a kernel's bytes and FLOPs on the roofline.
 :::
 
 ::: compute Eleven compiles of three kernels
-The block copies from `kernels.py` the helpers that compile for a GPU this machine does not have (`TARGETS`, `compile_for`, `count_instructions`, `compiled_facts`, with `dot_type`) and three kernels with their launchers: `add_kernel` from Module 1, `softmax_kernel` from Module 2 and `matmul_kernel` from Module 4. It adds `sass`, which disassembles a cubin with the `cuobjdump` in Triton's wheel, `count_sass`, `excerpt`, which picks lines out of a stage, and `programs_per_sm`, the occupancy rules of `cuda_occupancy.h`, with the A100's and H100's limits in `SM`. It (1) runs the three kernels in the interpreter against PyTorch, with the add kernel's output buffer filled with −1 past `n` so that a write the mask should stop would show; then compiles eleven times, four at a time, and prints (2) the add kernel's stages for the H100, (3) the same kernel without the hint that `n` is a multiple of 16, (4) two identical compiles compared, (5) the softmax's instruction counts, registers, spills and shared memory on the A100 at three sizes, (6) programs per SM on the A100 and the H100, (7) the softmax for four GPUs and (8) the matmul's layouts. It prints no timings, and takes about 7 seconds alone and 20 seconds with three other copies running on four cores.
+The block copies from `kernels.py` the helpers that compile for a GPU this machine does not have (`TARGETS`, `compile_for`, `count_instructions`, `compiled_facts`, with `dot_type`) and three kernels with their launchers: `add_kernel` from Module 1, `softmax_kernel` from Module 2 and `matmul_kernel` from Module 4. It adds `sass`, which disassembles a cubin with the `cuobjdump` in Triton's wheel, `count_sass`, `excerpt`, which picks lines out of a stage, and `programs_per_sm`, the occupancy rules of `cuda_occupancy.h`, with the A100's and H100's limits in `SM`. It (1) runs the three kernels in the interpreter against PyTorch, with the add kernel's output buffer filled with −1 past `n` so that a write the mask should stop would show; then compiles eleven times, four at a time, and prints (2) the add kernel's stages for the H100, (3) the same kernel without the hint that `n` is a multiple of 16, (4) two identical compiles compared, (5) the softmax's instruction counts, registers, spills and shared memory on the A100 at three sizes, (6) programs per SM on the A100 and the H100, (7) the softmax for four GPUs and (8) the matmul's layouts. It prints no timings, and takes about 7 seconds alone and up to about 40 seconds while other pages are checked on the same four cores.
 ```python
 import os
 
@@ -401,7 +401,7 @@ def add(x, y, block=1024):
 @triton.jit
 def softmax_kernel(out_ptr, in_ptr, in_stride, out_stride, n_cols, BLOCK: tl.constexpr):
     # As tutorial 02-fused-softmax, one row per program (the tutorial loops over rows in persistent programs).
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64: row * in_stride passes 2^31 for 65,536 rows of 50,304
     cols = tl.arange(0, BLOCK)       # BLOCK >= n_cols: the whole row in one block
     mask = cols < n_cols
     x = tl.load(in_ptr + row * in_stride + cols, mask=mask, other=-float("inf")).to(tl.float32)
@@ -461,7 +461,8 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, stride_am, stride_ak, stride_bk,
 
 
 def matmul(a, b, BM=64, BN=64, BK=32, group_m=8):
-    """A @ B in a's dtype, accumulated in fp32. tl.dot needs every tile side to be at least 16."""
+    """A @ B in a's dtype, accumulated in fp32. In Triton 3.9.0 tl.dot needs BK of at least 16 for 16-bit
+    inputs and 8 for fp32 (min_dot_size); BM and BN have no minimum."""
     (M, K), (K2, N) = a.shape, b.shape
     assert K == K2 and a.dtype == b.dtype
     c = torch.empty(M, N, dtype=a.dtype, device=a.device)
@@ -639,7 +640,7 @@ print(f"   in the PTX: {count_instructions(c.asm['ptx'], 'mma.sync')} mma.sync, 
    BLOCK 65,536: .reqntid 512 at 16 warps, .reqntid 1024 at 32; the first spills at 16 warps, in SASS:
       STL.64 [R1], R8 ;
       STL.64 [R1+0x8], R10 ;
-   the same BLOCK 65,536, 16 warps on the H100: 128 registers, 376 bytes of stack
+   the same BLOCK 65,536, 16 warps on the H100: 128 registers, 368 bytes of stack
 6. Programs per SM by cuda_occupancy.h's rules; occupancy = resident warps / 64
    A100 softmax 4,096, 8 warps         32 registers,     32 bytes:  8 programs, 64 warps, 100.0%, limited by registers and warps
    A100 softmax 65,536, 16 warps      128 registers,     64 bytes:  1 program, 16 warps,  25.0%, limited by registers
