@@ -31,3 +31,32 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 覆盖 $C$ 的 $r$ 行、$c$ 列分块的程序所需的不同分块数 | $(r+c)\lceil K/\text{BK}\rceil$ | $P$ 个程序排成一行：每步 $(1+P)$ 个；排成正方形：$2\sqrt P$ 个（教程 03：90 对 54） |
 | 指针版矩阵乘法的共享内存 | sm_80 上为 $(S-1)(\text{BM}\,\text{BK}+\text{BK}\,\text{BN})\,e$；sm_90 上为 $S(\text{BM}\,\text{BK}+\text{BK}\,\text{BN})\,e$（sm_100 也是，另加 16 字节） | Triton 3.9.0，`num_stages` $S\ge2$，带启动提示；每个程序的上限为 166,912 字节（A100）和 232,448 字节（H100、B200） |
 | 累加器的寄存器 | 每个线程 $\text{BM}\,\text{BN}/(32\,w)$ 个 | fp32 累加器，$w$ 个线程束；达到 256 个或更多时，sm_80 和 sm_90 的构建会溢出；sm_100 把它放在张量内存中 |
+
+## 训练用的 kernel {#part2}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| RMSNorm 反向传播，输入 | $dx=r\,(g-\hat x\,\overline{g\odot\hat x})$，$g=dy\odot w$，$\hat x=x\,r$ | 每行 $C$ 个数，横线表示对行取平均；$r=(\overline{x^2}+\epsilon)^{-1/2}$ 由前向传播保存；$x\cdot dx=\epsilon r^2\sum_jg_j\hat x_j$ |
+| RMSNorm 反向传播，增益 | $dw=\sum_{\text{行}}dy\odot\hat x$ | 跨程序的求和：用原子操作，或者用部分和加第二遍 |
+| SwiGLU 反向传播 | $db=d_{\rm out}\odot\mathrm{silu}(a)$，$da=d_{\rm out}\odot b\odot\sigma(a)\big(1+a(1-\sigma(a))\big)$ | 逐元素；$\sigma(a)$ 重计算，所以只保存 $a$ 和 $b$ |
+| 中心差分 | $\big(f(x+h)-f(x-h)\big)/2h$；当 $\lvert a-n\rvert\le10^{-5}+10^{-3}\lvert n\rvert$ 时通过 | gradcheck 的默认值，$h=10^{-6}$；输入为 float64，因为在 float32 下单是步长就可能偏差 11.9% |
+| 求和的舍入误差 | $\lvert\hat s-s\rvert\le\gamma_{n-1}\sum_i\lvert p_i\rvert$，$\gamma_m=mu/(1-mu)$ | $n$ 项按任意顺序相加；float32 下 $u=2^{-24}$；两种顺序至多相差它的两倍，132 项时为 $1.56\times10^{-5}$ |
+| 每个地址上的原子加法次数 | 行数 ÷ 每个程序的行数 | 每行一个程序时：每一行的加法都落在每个地址上；每个 H100 SM 一个程序时：65,536 行为 132 次 |
+| eager 损失的内存，每个词元 | 前向传播之后 $10V$ 字节，峰值 $22V$ | 预训练实战的 `lm_loss`，带 z-loss，bf16 logits：logits $2V$，fp32 副本 $4V$，对数概率 $4V$，然后是 log-sum-exp 反向传播的三个 fp32 临时张量 $12V$；不用 z-loss 时为 $6V$ 和 $14V$ |
+| 交叉熵与 z-loss 的梯度 | $\partial L/\partial x_{tj}=\bigl(p_{tj}(1+2\lambda\ell_t)-[j=y_t]\bigr)/n$ | $\ell_t$ 为该行的 log-sum-exp，$p_{tj}=e^{x_{tj}-\ell_t}$，$n$ 为未被忽略的词元数；一行之和为 $2\lambda\ell_t/n$ |
+| 融合交叉熵的流量 | $3NV\times\text{元素大小}+16N$ 字节 | logits 读两遍，梯度在其上写一遍；对 bf16 下 124M 模型的 65,536 个词元为 19.78 GB，在 H100 上为 5.90 ms |
+| Liger 的词元块 | $c=\min\bigl(2^{\lceil\log_2\lceil N/\lceil V/H\rceil\rceil\rceil},N\bigr)$ | 一个词元块的 $c\times V$ 个 logits 约与 $N\times H$ 的隐状态一样大；对 124M 模型的微批量为 1,024，对 8,192 个词元的 Llama 3 8B 为 256 |
+| 融合线性交叉熵的内存 | $cV$ 个 logits，外加从前向传播起就存在的 $dx$（$NH$）和 $dW$（$VH$） | 精确测得为 $cV+NH+VH+cH$ 个值外加每个词元 8 字节；对 124M 模型的微批量为 0.358 GB，而 eager 为 72.5 GB |
+| 重计算 logits | 每个词元 $+2HV$ 次浮点运算，输出层多三分之一 | 只在梯度无法在前向传播中确定时（`reduction="none"`）；占 124M 模型一步的 9.0%，Llama 3 8B 的 2.3% |
+| 在线注意力，一个键块 $B$ | $m'=\max(m,\max_B s)$，$\ell'=\ell\,e^{m-m'}+\sum_B e^{s-m'}$，$\tilde o'=\tilde o\,e^{m-m'}+\sum_B e^{s-m'}v$ | 从 $m=-\infty$、$\ell=0$、$\tilde o=0$ 开始；最后一个块之后 $o=\tilde o/\ell$，$L=m+\ln\ell$。这个因子是乘上去的：FlashAttention-2 的算法 1 第 10 行误印成了它的倒数 |
+| 因果程序访问的键块数 | 对查询块 $m$ 为 $\lceil\min((m+1)\,\text{BM},T)/\text{BN}\rceil$ | 循环在其最后一个查询所在的块处停止；BN 整除 BM 且 BM 整除 $T$ 时，访问的分块共含 $T(T+\text{BM})/2$ 个分数 |
+| 每个头的注意力前向浮点运算次数 | 朴素 $4T^2D$；kernel，因果，$2DT(T+\text{BM})$；允许的查询-键对 $2DT(T+1)$ | 每个查询-键对两个乘积，各 $2D$ 次浮点运算；FlashAttention-2 和 -3 报告 $4T^2D$，在因果掩码下减半 |
+| 每个头的注意力前向字节数 | 朴素 $(4TD+4T^2)\,e$；融合至少 $4TDe+4T$；每个分块的 $K$ 和 $V$ 都从内存读取时，约多 $T^2De/\text{BM}$ | 每个元素 $e$ 字节，每个查询一个 4 字节的 log-sum-exp，因果掩码；最后一项就是 FlashAttention-1 的 $\Theta(N^2d^2M^{-1})$，其中 BM 为 $M/d$ 量级 |
+| 算术强度，因果，bf16 | 每个张量读一次时约为 $T/4$；每个分块都读取 $K$ 和 $V$ 时约为 BM FLOP/字节 | H100 的脊点为 295：$d_h=64$ 时从 $T=1{,}190$ 起受限于计算，而且前提是 L2 吸收了重复读取 |
+| 分组查询注意力的索引 | 查询头 $h$ 的键值头为 $h$ // $g$，$g=H/H_{kv}$；它的行从元素 $(bH_{kv}+h$ // $g)\,TD$ 开始 | 与 `enable_gqa=True` 的 `scaled_dot_product_attention` 映射相同，后者用 `repeat_interleave` 重复键值头 |
+| 注意力的梯度 | $dV=P^\top dO$，$dP=dO\,V^\top$，$dS=P\circ(dP-D)$，$dQ=\tau\,dS\,K$，$dK=\tau\,dS^\top Q$ | 一个头；$S=\tau QK^\top$，$\tau=1/\sqrt{d_h}$；$P$ 由保存的 log-sum-exp $L$ 逐个分块重建为 $e^{S-L}$ |
+| softmax 项 | $D_i=\sum_j P_{ij}\,dP_{ij}=dO_i\cdot o_i$ | 每个查询一个 $d_h$ 个数的点积，在主循环之前计算（FlashAttention-1，附录 B）；$dS$ 的各行之和为零 |
+| 反向浮点运算次数 | 每个分块对 5 个乘积，是前向的 $2.5\times$；用第二遍计算 $dQ$ 时为 7 个，$3.5\times$ | 每个乘积在每个允许的查询-键对上为 $2d_h$ 次浮点运算；FlashAttention-2 在其基准测试中按 2.5 计 |
+| 反向必需字节数，三个 kernel | 每个序列 $(7H+6H_{kv})\,TDe+20HT$ | 预处理、dK/dV 和 dQ 三个 kernel 各读其输入一次；$L$ 和 $D$ 为 fp32；前向传播搬运 $(2H+2H_{kv})\,TDe+4HT$ |
+| 块跳过 kernel 访问的键块数 | 查询块 $m$：$\lceil hi/B_N\rceil-\lfloor lo/B_N\rfloor$，其中 $lo=\max(\min_i\mathrm{start}_i,\,mB_M-W+1)$，$hi=\min(\max_i\mathrm{end}_i,\,(m+1)B_M)$ | 因果；min 和 max 取遍该块的查询，文档为连续的词元段；没有文档时去掉 min 和 max 项，没有窗口 $W$ 时去掉第二项；有窗口且块为方形时，每个查询块至多访问 $W/B_N+1$ 个键块 |
+| $dQ$ 每个条目的原子加法次数 | （每个头的分块对数）$\times B_M/T$；因果且 $B_M=B_N=B$ 时：$(T/B+1)/2$ | 每个能看到这一行的键块做一次 fp32 加法，其顺序在 GPU 上每次运行都会变 |

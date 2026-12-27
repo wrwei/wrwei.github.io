@@ -62,3 +62,56 @@ lead: 查阅课程中使用的术语。
 | 张量描述符和张量内存加速器（TMA） | 对全局内存中一个矩阵的描述（基址、形状、步长、块形状），在 Hopper 和 Blackwell 上，它的加载和存储变成整个分块的 TMA 复制，越过边缘的部分填零；各行必须按 16 字节对齐，而对只在运行时才知道的步长，编译出的代码不检查这一点 |
 | `triton.autotune` | 一个装饰器：对每个新的键（参数值和张量的 dtype），它用 `do_bench` 运行每个配置，保留最快的并缓存起来；`prune_configs_by` 先削减配置列表 |
 | Split-K | 一种矩阵乘法，其中几个程序共享一个输出分块，各自负责 $K$ 的一段，并用原子操作把各自的部分分块加到 $C$ 中 |
+
+## 训练用的 kernel {#part2}
+
+| 术语 | 含义 |
+|---|---|
+| `torch.autograd.Function` | 一个带有静态方法 `forward` 和 `backward` 的类，告诉自动求导怎样对它看不到内部的运算（例如 Triton kernel）求导；通过 `.apply` 调用 |
+| 向量-雅可比积（vector–Jacobian product） | 传入的梯度乘以运算的输出对输入的雅可比矩阵，计算时不构造雅可比矩阵；反向传播返回的就是它 |
+| `ctx.save_for_backward` | 把前向传播的张量保留给反向传播；自动求导会检查它们没有被原地修改，保存张量钩子（saved-tensor hooks）也能看到它们。凡不是张量的东西，都作为属性放在 `ctx` 上 |
+| `ctx.needs_input_grad` | 一个布尔值元组，`forward` 的每个输入一个，说明反向传播必须计算哪些梯度；冻结的权重的梯度可以跳过 |
+| 保存的张量（saved tensors） | 前向传播为反向传播保留的东西：写到内存，保存到反向传播，再读回 |
+| 重计算（recomputation） | 在反向传播中重新计算一个值而不是保存它，当算术比字节便宜时值得这样做：例如 SwiGLU 反向传播中的 $\sigma(a)$，以及 FlashAttention 的反向传播由保存的 log-sum-exp 重建的 $P$ 的各个分块（模块 8） |
+| gradcheck | `torch.autograd.gradcheck`：在 float64 下，把由反向传播逐行得到的雅可比矩阵与逐列得到的中心差分逐个条目比较（差分本身的误差为 $O(h^2)$，但在 float32 下会被舍入误差淹没）；`fast_mode=True` 只比较一个随机投影 |
+| 可重入的反向传播（reentrant backward） | 对同样的输入运行两次给出完全相同结果的反向传播；除非给出 `nondet_tol`，gradcheck 都要求如此 |
+| 原子加（atomic add） | `tl.atomic_add`：对内存的一次读-改-写，其他程序的更新无法插入其中；不会丢失任何一次加法，但在 GPU 上它们的顺序每次运行都会变 |
+| 两阶段归约（two-stage reduction） | 每个程序写出一行部分和；第二遍按代码固定的顺序把它们相加，所以在同一块 GPU 上每次运行都给出相同的位 |
+| 争用（contention） | 许多程序向同一个地址累加，它们的原子加法必须一个接一个地进行 |
+| 逐位可复现（bitwise reproducible） | 在同样的硬件和软件上每次运行都给出相同的位；用原子操作求和的 GPU kernel 做不到 |
+| logits | 输出层为每个词元给出的 $V$ 个分数，对隐状态 $x$ 为 $xW^{\top}$；一个含 $N$ 个词元的 batch 有 $N\times V$ 个值 |
+| log-sum-exp | $\ell=\log\sum_je^{x_j}$，softmax 归一化项 $Z$ 的对数；一个词元的交叉熵是 $\ell-x_y$ |
+| z-loss | 每个词元加上的 $\lambda\ell^2$，它把 $\log Z$ 拉向 0；PaLM 用的是 $\lambda=10^{-4}$ |
+| 忽略索引（ignore index） | 一个目标值，按 PyTorch 的惯例为 −100，具有这个目标的词元不贡献损失、得到零梯度；均值对其余词元取 |
+| 原地梯度（in-place gradient） | 在前向传播中把损失的梯度写在 logits 上，使反向传播什么也不分配；只有在没有别的东西需要 logits 时才安全 |
+| 持有的字节（held bytes） | 某一时刻存活的张量所占的内存；在峰值时它包括临时张量，这与保存的张量不同，后者只是自动求导为反向传播保留的东西。本课的 `Held` 是一个 `TorchDispatchMode`，跟踪算子返回的每个存储直到它被释放，并维护运行总量及其峰值 |
+| 融合线性交叉熵（fused linear cross-entropy） | 在各个词元块上一起计算输出层和损失，每个词元块的 logits 立即变成 $dx$ 和 $dW$ 的一份，所以只存在一个词元块的 logits |
+| 词元块（chunk） | 融合线性交叉熵一起处理的 $c$ 个连续词元 |
+| 解释器中的引用环（reference cycle） | Triton 3.9.0 的解释器把一次启动的参数存储保留在一个引用环中，Python 只在其循环垃圾回收器运行时才释放它 |
+| `target_nll` | Liger 的逐词元损失，由不含目标项的和写成 $\operatorname{softplus}(\log d_{\neq y}+m-x_y)$，在 $p_y$ 舍入为 1 时仍然精确 |
+| FlashAttention | 精确的注意力：让键和值的块借助在线 softmax 流过一个查询块，所以 $T\times T$ 的分数和概率从不写到内存（Dao 等，2022；Dao，2023） |
+| 输出累加器（output accumulator） | 每个查询的 $\tilde o=\sum_j e^{s_j-m}v_j$，保存在寄存器中，运行最大值增大时乘以 $e^{m-m'}$，最后一个块之后除以 $\ell$ |
+| 重新缩放因子（rescale factor） | $e^{m_{\rm old}-m_{\rm new}}\le1$，当一个块提高某行的最大值时施加于 $\ell$ 和 $\tilde o$；在第一个块上为 0，那里 $m_{\rm old}=-\infty$ |
+| 推迟归一化（deferred normalisation） | FlashAttention-2 在循环之后只除以 $\ell$ 一次，而 FlashAttention-1 在每个块之后都要除：在 $T_c$ 个键块上，除法次数少 $T_c$ 倍 |
+| 保存的 log-sum-exp | $L=m+\ln\ell$，每个查询一个 fp32 数，前向传播存储它，使反向传播能把每个概率分块重建为 $e^{S-L}$ |
+| 查询块（query block） | 一个程序处理的一个头的 BM 个查询；前向网格为 $(\lceil T/\text{BM}\rceil, BH)$ |
+| 因果块跳过（causal block skipping） | 让程序对键块的循环在包含其最后一个查询的块处结束，使对角线以上的分块从不计算 |
+| 对角块（diagonal block） | 与程序的查询重叠的键块；只有这种块需要逐个分数地施加因果掩码 |
+| Split-Q | FlashAttention-2 把一个程序的查询行分给它的各个线程束，使没有哪个线程束需要另一个线程束的部分结果；Triton 编译出的布局也是这样做的（4 个线程束时 `warpsPerCTA = [4, 1]`） |
+| kernel 中的分组查询注意力 | $g=H/H_{kv}$ 个查询头读取同一个键值头，通过索引找到它；不复制 $K$ 和 $V$ |
+| 作为 constexpr 的头宽度 | $D$ 在编译时固定，是 2 的幂，在 Triton 3.9.0 中，16 位 `tl.dot` 要求它至少为 16（fp32 为 8）；累加器是寄存器中一个 BM × D 的块 |
+| 必需流量（compulsory traffic） | kernel 无法避免的字节：对注意力的前向传播，即 $Q$、$K$ 和 $V$ 各读一次、$O$ 写一次，以及 log-sum-exp |
+| 请求的流量（requested traffic） | kernel 向全局内存请求的字节，包括重复读取；其中有多少到达 HBM 取决于 L2 缓存 |
+| 以 2 为底的 softmax（base-2 softmax） | 分数与 $1/\sqrt{d_h}$ 一起乘以 $\log_2e$，使每个指数都是一条 `ex2.approx`；最大值和总和随后也以 2 为底保存 |
+| $D$（delta） | $D_i=\mathrm{rowsum}(dO\circ O)_i$，softmax 的梯度要减去的项；由一个小的预处理 kernel 计算，所以构成 $dS$ 不需要再遍历一次键 |
+| dK/dV kernel | 一个键值头的每个键块一个程序的反向 kernel，它遍历每个查询块，并把 $dK_j$ 和 $dV_j$ 保存在寄存器中直到最后（FlashAttention-2 的算法 2） |
+| 计算 $dQ$ 的第二遍 | 每个查询块一个程序，重新计算 $S$、$P$ 和 $dP$，并把 $dQ_i$ 保存在寄存器中：是确定的，代价是每个分块对 7 个矩阵乘积而不是 5 个；用它，或者用有序的累加，例如 FlexAttention 预先计算的写入顺序（`compute_dq_write_order`），梯度就能逐位重复 |
+| $dQ$ 的原子累加 | 每个 dK/dV 程序用原子加法把它的贡献加进内存中的 $dQ$，FlashAttention-2 和 -3 就是这样做的；不增加乘积，但加法的顺序，因而最后几位，每次运行都会变 |
+| GQA 梯度求和 | 共享的键值头的 $dK$ 和 $dV$ 把它的 `group` 个查询头的贡献加起来；在一个 dK/dV 程序内循环完成时不需要原子操作，但程序数少 `group` 倍 |
+| 文档掩码（document mask） | 用于打包进一行的多个文档的块对角因果掩码：一个词元只关注它自己文档中更早的词元 |
+| 跨度（spans） | 对每个词元，给出其文档第一个词元的位置和最后一个词元之后的位置；当文档是连续的词元段时，它们给出掩码以及程序必须访问的块的范围 |
+| 文档和窗口的块跳过 | 在模块 7 的因果跳过之外，让程序的循环从查询的跨度和窗口所允许的第一个块开始、到最后一个块结束，使空的分块从不加载；只有一个可见对的分块仍要整个计算 |
+| BlockMask | PyTorch FlexAttention 的记录，说明掩码的各个分块（默认 128 × 128）是空的、部分的（内部有掩码）还是满的（不带掩码计算） |
+| 滑动窗口注意力（sliding-window attention） | 每个查询只看到截至它自己的最后 $W$ 个键；代价按 $TW$ 而不是 $T^2$ 增长，循环两端都有界 |
+| 融合 RoPE（fused RoPE） | 在注意力 kernel 加载 $q$ 和 $k$ 时就按它们位置的角度旋转它们，并在存储之前把 $dq$ 和 $dk$ 转回去，而不是单独遍历内存 |
+| 溢出位置（spill placement） | 编译出的代码中溢出指令（`STL`、`LDL`）所在的位置：在循环之前或之后代价很小，在最内层循环中则每一遍都要付出 |
