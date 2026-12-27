@@ -451,3 +451,22 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
   after them (none in either loop); with RoPE fused it spills 1,016 bytes, 80 `STL` and 101 `LDL` inside the
   innermost loop of 1,691 instructions.
 
+- Lesson 9: Triton 3.9.0's `do_bench` makes one call first (compilation stays out of the timing), flushes a 256 MiB
+  buffer before every run, and returns the mean unless `return_mode="median"` is passed; Triton 3.7.1's code is the
+  same, though its docstring promised the median. The library's `matmul` passes no `num_warps`, so a GPU harness that
+  calls it gets 4 warps: 128 × 128 × 64 tiles then take 193 registers on sm_90 against 113 at 8. The PyTorch
+  cross-entropy reference at 65,536 × 50,304 peaks near 40 GB beside 13.2 GB of bf16 logits: too much for a 40 GB A100.
+  The A100's L2 is "40 MB" in Luo and others; the lesson reads it as MiB, as FlashAttention-3 writes the H100's 50 MiB.
+- Lesson 10 (PyTorch 2.16): `wrap_triton` returns an `InterpretedFunction` unchanged, so a `triton_op` runs eagerly
+  in the interpreter but cannot be compiled here. Inductor's generated code checks a custom operator's outputs against
+  the *fake's* shape and strides (`assert_tensor_metadata`) and raises `AssertionError` at run time when they differ.
+  Inductor's Python wrapper renames a user kernel's `def` to a unique name (`rmsnorm_fwd_kernel_0`,
+  `_rename_kernel_module_globals`). `graph_break_count` is `graph_count - 1` (`eval_frame.py`), so counting break
+  reasons is the reliable measure. A cold Inductor cache adds about 15 s to the lesson's first run.
+- Lesson 11: the interpreter's FP8 conversion loses the rounding carry in the subnormals too (0.0155 → 0.0078, not
+  0.0156) and is a step off there (0.005 → 0.0039, not 0.0059). Triton main at 7b35e54 rounds fp32 → bf16 to nearest
+  even and rounds and carries FP8 correctly, but still does not saturate (500 → 256), and still stores bf16 as raw
+  16-bit integers with arithmetic on them. A block-scale test needs N of at least two blocks (256 here): at N = 128
+  B's scales have one column and a kernel that reads them transposed passes. On sm_100 an FP8 128 × 128 × 128 step is
+  4 `tcgen05.mma`; Triton peels the first step out of the loop, so the PTX holds 8. The FP8 test keeps K = 256, a
+  multiple of BK = 128, so it does not exercise the K mask (the interpreter would not catch a missing mask anyway).
