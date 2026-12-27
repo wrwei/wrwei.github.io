@@ -133,6 +133,10 @@ $$
 宽度取整仅增加 0.8% 的参数；除此之外，两种 FFN 的预算基本相同。
 :::
 
+::: tip title="Triton kernel"
+[用 Triton 编写 GPU kernel，模块 1](../triton/module_01_ZH.html#roofline) 用一个 GPU kernel 计算 SwiGLU 的激活 $\operatorname{SiLU}(\mathbf{W}_1\mathbf{x})\odot\mathbf{W}_3\mathbf{x}$，eager 模式的 PyTorch 则要运行三个，并计算对 Llama 3 8B 的 4,096 个 token 能省下多少：搬运 336 MiB 而不是 896 MiB，在 H100 上至少需要 105 µs 而不是 280 µs。[该系列的模块 2](../triton/module_02_ZH.html#norms) 编写 RMSNorm 和 LayerNorm 的 kernel，每个程序归一化一行。
+:::
+
 ::: keyidea
 前置归一化保留从损失到各层的恒等路径，有助于训练深层堆栈；代价是未经归一化的残差流会增大，因此输出前需要最终归一化。
 :::

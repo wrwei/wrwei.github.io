@@ -216,6 +216,10 @@ width 64, there are 16 tiles on each axis. Only $16(17)/2=136$ of 256 tiles cont
 Each float64 score tile holds $64^2\times8=32$ KiB instead of the dense 8 MiB matrix.
 [Lab 3](#lab3) implements this and checks unequal and incomplete tiles too.
 
+::: tip title="Kernels in Triton"
+[GPU Kernels with Triton, Module 2](../triton/module_02_EN.html#softmax) streams a softmax row longer than a block with this running maximum and sum, and [its Module 7](../triton/module_07_EN.html#online) writes the whole loop as a GPU kernel, FlashAttention-2's forward pass: one program per query block and head, the tiles above the diagonal skipped, grouped query heads mapped to their key-value head by index. It runs on a CPU in Triton's interpreter and is tested against `scaled_dot_product_attention` in fp32 and fp16.
+:::
+
 The persistent per-row statistics have $O(T)$ storage per head. The output itself has
 $O(Td_{\text{head}})$ storage, and workspace holds a tile and its accumulator. Saying
 that attention uses linear additional storage does not say that the entire model takes
@@ -307,6 +311,10 @@ The worked shape has $N_{\text{matmul}}=6{,}738{,}415{,}616-131{,}072{,}000
 $m\times n$ matrix by an $n\times p$ matrix costs approximately $2mnp$ FLOPs.
 Thus the learned matrix products cost approximately $2N_{\text{matmul}}$ per token.
 Lookup is not a dense multiplication by a one-hot vector in a practical implementation.
+
+::: tip title="Kernels in Triton"
+[GPU Kernels with Triton, Module 4](../triton/module_04_EN.html#tiles) writes a kernel for these products, a tiled matrix multiplication with `tl.dot` and an fp32 accumulator, and counts what a tile buys: 64 FLOP per byte for a 128 × 128 tile in fp16. [Its Module 3](../triton/module_03_EN.html#stages) follows a kernel through the compiler to PTX and machine code, where Module 4 then reads the tensor-core instructions an A100 and an H100 would run, and the registers and shared memory each tile size costs.
+:::
 
 ### Attention adds a context-dependent cost
 

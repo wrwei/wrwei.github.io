@@ -434,6 +434,10 @@ uses float32 kernels, so it demonstrates quality damage while saving no live
 memory and providing no low-bit speed-up. **Round-to-nearest**, or RTN, is the
 baseline; calibrated methods improve the choices of scales or codes using data.
 
+::: tip title="Kernels in Triton"
+[GPU Kernels with Triton, Module 11](../triton/module_11_EN.html#scales) applies scales inside an FP8 matrix-product kernel: per-tensor scales, and per-row and per-column ones, multiply the fp32 accumulator once, after the loop over the shared dimension, while DeepSeek-V3's 1 × 128 and 128 × 128 block scales weight each step's partial product. On activations with LLaMA2-7B's outliers, one scale per tensor leaves 22.8% of the entries below E4M3's normal range, 1 × 128 tiles 0.01%. [The same lesson](../triton/module_11_EN.html#hardware) multiplies MXFP8 blocks of 32 with `tl.dot_scaled`, which a B200 scales in its tensor cores.
+:::
+
 ::: check
 
 Why does a nominal int4 file sometimes use substantially more than half a byte

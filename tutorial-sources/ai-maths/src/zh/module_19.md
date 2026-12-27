@@ -94,6 +94,8 @@ AI 系列的[模块 2](../ai/module_02_ZH.html#s12) 为小型网络介绍浮点�
 
 [基础模型与预训练系列的模块 12](../llm/module_12_ZH.html#memory) 计算混合精度 AdamW 每个参数的 16 字节，并展示一个 bf16 无法记下的更新。
 
+[用 Triton 编写 GPU kernel 系列的模块 11](../triton/module_11_ZH.html#scales) 对 FP8 矩阵乘积按张量、按行和按块缩放：在带有 LLaMA2-7B 离群值的激活上，每个张量一个缩放因子会让 22.8% 的元素落到 E4M3 的正规数范围以下，每个 1 × 128 分块一个缩放因子则只有 0.01%。[同一课](../triton/module_11_ZH.html#testing)展示 Triton 解释器把 bf16 数当作 16 位整数相加，使 $1+1$ 得到 $1.7\times10^{38}$。
+
 ## 练习 {#exercises}
 
 :::: exercise 由比特位得到格式 {#ex-19-1} ★

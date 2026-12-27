@@ -108,7 +108,7 @@ random words in 1 MB      32 sectors,  1024 bytes fetched,  12.5% used
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 10](../ai/module_10_ZH.html#s4) 解读 GPU 的规格表，[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 解释屋顶线模型，它决定一个内核受计算限制还是受内存限制。[计算机科学基础，模块 9](../cs/module_09_ZH.html#s4) 解释 CPU 上的缓存与局部性，合并访问把同样的思想用在线程束上。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 用 autocast 以 bf16 运行训练步中的矩阵乘积，张量核心以全速处理这种格式，并列出哪些运算仍保持 float32；[它的第一节](../pretrain/module_03_ZH.html#measure)对训练步做性能剖析，看时间花在哪里。
+[AI 系列模块 10](../ai/module_10_ZH.html#s4) 解读 GPU 的规格表，[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 解释屋顶线模型，它决定一个内核受计算限制还是受内存限制。[计算机科学基础，模块 9](../cs/module_09_ZH.html#s4) 解释 CPU 上的缓存与局部性，合并访问把同样的思想用在线程束上。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 用 autocast 以 bf16 运行训练步中的矩阵乘积，张量核心以全速处理这种格式，并列出哪些运算仍保持 float32；[它的第一节](../pretrain/module_03_ZH.html#measure)对训练步做性能剖析，看时间花在哪里。[用 Triton 编写 GPU kernel，模块 1](../triton/module_01_ZH.html#grid) 把第一个内核写成由程序组成的网格，每个程序是一个线程块，在掩码下处理张量的一块，并[读出 H100 会运行的指令](../triton/module_01_ZH.html#roofline)：每四个相邻的 float 用一条 16 字节的加载指令，一个线程束一次读取 512 个连续字节。[该系列的模块 3](../triton/module_03_ZH.html#occupancy) 读出编译后内核的寄存器、溢出和共享内存，并按 NVIDIA `cuda_occupancy.h` 的规则把它们换算成 A100 和 H100 上的占用率。
 
 ## 练习 {#exercises}
 

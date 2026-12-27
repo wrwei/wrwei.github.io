@@ -159,7 +159,7 @@ for label, job, passes in (("x + 1", lambda: x + 1.0, 1),
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导了 FlashAttention 背后的在线 softmax，它的实验 3 实现了分块注意力。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 解释屋顶线模型和算术强度。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 在训练步中使用融合注意力、`torch.compile` 和融合 AdamW，说明每一项融合了什么、怎样检查其余一切都没有改变，并计算融合 AdamW 省下多少：每个参数移动 28 字节，而不是 80 字节。
+[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导了 FlashAttention 背后的在线 softmax，它的实验 3 实现了分块注意力。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 解释屋顶线模型和算术强度。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 在训练步中使用融合注意力、`torch.compile` 和融合 AdamW，说明每一项融合了什么、怎样检查其余一切都没有改变，并计算融合 AdamW 省下多少：每个参数移动 28 字节，而不是 80 字节。[用 Triton 编写 GPU kernel，模块 4](../triton/module_04_ZH.html#reuse) 用 `tl.dot` 写出这种分块矩阵乘积，并计算一个分块换来什么：fp16 的 128 × 128 分块为 64 FLOP/字节；[该系列的模块 2](../triton/module_02_ZH.html#bytes) 统计对 $R\times C$ 矩阵写成五个 eager 算子的 softmax 搬运 $8RC+4R$ 个元素，而一个融合内核只搬运 $2RC$ 个；[模块 7](../triton/module_07_ZH.html#cost) 写出 FlashAttention-2 的前向传播并统计它的字节数：对 124M 模型的一层、65,536 个词元，它至少搬运 0.406 GB，朴素内核则搬运 6.85 GB。
 
 ## 练习 {#exercises}
 

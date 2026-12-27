@@ -89,6 +89,8 @@ L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
 
 [Module 10 of the Foundation Models and Pre-training series](../llm/module_10_EN.html#chinchilla) splits a compute budget between parameters and tokens, and [its Module 12](../llm/module_12_EN.html#bill) turns FLOPs into GPU-hours and energy.
 
+[Module 1 of the GPU Kernels with Triton series](../triton/module_01_EN.html#roofline) turns the bytes an elementwise kernel moves into a roofline time: SwiGLU's activation for 4,096 tokens of Llama 3 8B needs at least 105 µs on an H100 as one fused kernel and 280 µs as three eager ones. [Its Module 9](../triton/module_09_EN.html#roofline) predicts every kernel of its Modules 1 to 8 on the rooflines of an A100, an H100 and a B200, and reads a measured time as a fraction of the prediction.
+
 ## Exercises {#exercises}
 
 :::: exercise One product {#ex-20-1} ★

@@ -94,6 +94,8 @@ fp32 master weight: 2.0 -> bf16 copy: 2.0
 
 [Module 12 of the Foundation Models and Pre-training series](../llm/module_12_EN.html#memory) counts mixed-precision AdamW's 16 bytes per parameter and shows an update that bf16 cannot hold.
 
+[Module 11 of the GPU Kernels with Triton series](../triton/module_11_EN.html#scales) scales FP8 matrix products per tensor, per row and per block: on activations with LLaMA2-7B's outliers, one scale per tensor leaves 22.8% of the entries below E4M3's normal range, and one scale per 1 × 128 tile 0.01%. [The same lesson](../triton/module_11_EN.html#testing) shows Triton's interpreter adding bf16 numbers as 16-bit integers, so that $1+1$ gives $1.7\times10^{38}$.
+
 ## Exercises {#exercises}
 
 :::: exercise A format from its bits {#ex-19-1} ★

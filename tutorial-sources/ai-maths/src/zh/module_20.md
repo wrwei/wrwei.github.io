@@ -89,6 +89,8 @@ AI 系列的[模块 2](../ai/module_02_ZH.html#s2) 为一个小型网络统计�
 
 [基础模型与预训练系列的模块 10](../llm/module_10_ZH.html#chinchilla) 在参数与词元之间分配计算预算，[它的模块 12](../llm/module_12_ZH.html#bill) 则把浮点运算次数换算成 GPU 小时和能耗。
 
+[用 Triton 编写 GPU kernel 系列的模块 1](../triton/module_01_ZH.html#roofline) 把一个逐元素 kernel 搬运的字节数换算成屋顶线时间：对 Llama 3 8B 的 4,096 个词元，SwiGLU 的激活写成一个融合 kernel 在 H100 上至少需要 105 µs，写成三个 eager kernel 则需要 280 µs。[它的模块 9](../triton/module_09_ZH.html#roofline) 在 A100、H100 和 B200 的屋顶线上预测该系列模块 1 至 8 中的每个 kernel，并把实测时间读成预测值的一个比例。
+
 ## 练习 {#exercises}
 
 :::: exercise 一次乘积 {#ex-20-1} ★

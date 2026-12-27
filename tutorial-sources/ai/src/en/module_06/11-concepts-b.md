@@ -203,6 +203,10 @@ At $d = 4{,}096$:
 The rounding costs 0.8% more parameters; otherwise the swap is like for like.
 :::
 
+::: tip title="Kernels in Triton"
+[GPU Kernels with Triton, Module 1](../triton/module_01_EN.html#roofline) computes SwiGLU's activation, $\operatorname{SiLU}(\mathbf{W}_1\mathbf{x})\odot\mathbf{W}_3\mathbf{x}$, in one GPU kernel where eager PyTorch runs three, and counts what that saves for 4,096 tokens of Llama 3 8B: 336 MiB moved instead of 896 MiB, at least 105 µs instead of 280 µs on an H100. [Its Module 2](../triton/module_02_EN.html#norms) writes RMSNorm and LayerNorm kernels that normalise one row per program.
+:::
+
 ::: keyidea
 Pre-norm leaves an identity path from the loss to every layer, which is why deep stacks train;
 the price is a residual stream that grows unnormalised and needs a final norm before the output.

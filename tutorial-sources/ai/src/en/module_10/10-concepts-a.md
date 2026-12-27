@@ -44,6 +44,10 @@ on masked positions; fusion and tiling determine how closely execution follows
 the count. The estimate is appropriate for planning and comparison, then needs
 measurement on the actual engine.
 
+::: tip title="Kernels in Triton"
+[GPU Kernels with Triton, Module 7](../triton/module_07_EN.html#cost) counts both for a fused causal attention kernel of the kind prefill runs. It computes whole tiles, so one layer of a 124M model over 65,536 tokens executes 116.0 GFLOP where the pairs the mask allows need 103.2, and it moves at least 0.406 GB where a kernel that writes the score matrix moves 6.85 GB.
+:::
+
 We use **decimal units** here: kB means $10^3$ bytes, GB means $10^9$ bytes,
 TB/s means $10^{12}$ bytes per second and TFLOP/s means $10^{12}$ FLOPs per second.
 Modules 3 and 6 sometimes use binary KiB and GiB. When a cache quantity recurs,
@@ -439,6 +443,10 @@ mechanisms, not arbitrary drop-in replacements for this formula. An 8-bit cache
 reduces value storage but needs scale metadata and quality evaluation. Offloading
 cache to host memory increases capacity at the cost of transfers across a much
 slower link; a capacity solution can become a latency problem.
+
+::: tip title="Kernels in Triton"
+[GPU Kernels with Triton, Module 8](../triton/module_08_EN.html#variants) adds a sliding window to FlashAttention's kernels: in the forward pass each block of queries starts at the first key its first query can see, so the work grows with context length times window instead of with the square of the context. A window of 4,096 over 32,768 tokens computes 24.1% of the causal tile pairs.
+:::
 
 ### Correct positions and allocation strategy
 
