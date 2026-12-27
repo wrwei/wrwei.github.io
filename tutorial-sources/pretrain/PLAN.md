@@ -220,3 +220,18 @@ Approved as drafted:
 6. The web-scale corpus companion and a Triton series are left for later.
 
 Work starts by prototyping PyTorch on CPU in the checker (Risk 2) before Part 1 is written.
+
+## Changes made while writing
+
+1. **Risk 2 retired.** With the CPU build of PyTorch 2.16.0 and the `gloo` backend, a checked code
+   block can fork processes that run DDP, FSDP2 (`fully_shard`), tensor parallelism
+   (`parallelize_module`), pipeline parallelism (`ScheduleGPipe`) and distributed checkpoints
+   (saved on four ranks, loaded on two); each matched a single-process reference exactly and
+   reproduced in the checker. Results cross processes as NumPy arrays, not tensors.
+2. **Data.** `data/fineweb-edu-sample.jsonl.gz` holds the first 2,000 documents of one FineWeb-Edu
+   shard (about 2.16 million GPT-2 tokens, 3.9 MB), with its attribution in `data/DATA.md`. The
+   checker now copies a course's `data/` folder beside the code it runs and into the Python
+   download (an opt-in change to `calc.py` and `check.py`; series without `data/` are unaffected),
+   so examples read the sample by a plain relative path, offline.
+3. The PyTorch index serves its wheels from `download-r2.pytorch.org` and Hugging Face its files from
+   `us.aws.cdn.hf.co`; both were allowed alongside the hosts in Decision 3.

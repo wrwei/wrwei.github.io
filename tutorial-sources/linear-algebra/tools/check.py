@@ -41,6 +41,8 @@ calc.ROOT = str(root)
 calc.SRC = str(root / "src" / args.lang)
 calc.OUT = str(output)
 calc.ZIP = f"{archive_name}.zip"
+if (root / "data").is_dir():
+    calc.DATA = str(root / "data")
 sys.argv = [sys.argv[0], *remaining]
 
 try:

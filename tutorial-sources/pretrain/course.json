@@ -1,0 +1,20 @@
+{
+  "id": "pretrain",
+  "pythonRequirements": ["numpy", "torch"],
+  "en": {
+    "title": "Pretraining in Practice",
+    "parts": [
+      "One device",
+      "Many devices",
+      "The run"
+    ]
+  },
+  "zh": {
+    "title": "预训练实战",
+    "parts": [
+      "单设备",
+      "多设备",
+      "完整的训练"
+    ]
+  }
+}

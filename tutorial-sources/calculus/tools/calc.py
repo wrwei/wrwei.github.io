@@ -23,6 +23,7 @@ import difflib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -33,6 +34,7 @@ SRC = os.path.join(ROOT, 'src', 'en')
 OUT = os.path.join(ROOT, 'out')
 PY = os.environ.get('CALC_PYTHON') or sys.executable
 ZIP = 'calculus-code.zip'
+DATA = None   # a folder whose files the examples read; copied beside the code and into the download
 SESSION_TIMEOUT = 180
 CHECKS_TIMEOUT = 600
 
@@ -99,11 +101,24 @@ def parse(text):
     return lines, blocks, boxes, sections
 
 
+def copy_data(directory):
+    """Copy the files of DATA, if set, into directory; return their names."""
+    if not DATA or not os.path.isdir(DATA):
+        return []
+    names = sorted(n for n in os.listdir(DATA) if os.path.isfile(os.path.join(DATA, n)))
+    for n in names:
+        src, dst = os.path.join(DATA, n), os.path.join(directory, n)
+        if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src):
+            shutil.copyfile(src, dst)
+    return names
+
+
 def worker(job, timeout):
     env = {k: v for k, v in os.environ.items() if k in ('PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'SYSTEMROOT')}
     env.update(PYTHONHASHSEED='0', PYTHONIOENCODING='utf-8', MPLBACKEND='Agg', PYTHONDONTWRITEBYTECODE='1')
     run_dir = os.path.join(OUT, 'run')
     os.makedirs(run_dir, exist_ok=True)
+    copy_data(run_dir)
     try:
         p = subprocess.run([PY, '-s', '-P', os.path.join(TOOLS, 'calc_worker.py')], input=json.dumps(job),
                            capture_output=True, text=True, timeout=timeout, env=env, cwd=run_dir)
@@ -402,6 +417,7 @@ def export_code(pages):
             with open(os.path.join(code_dir, name), 'w', encoding='utf-8') as f:
                 f.write(head + '\n\n'.join(cells))
             written.append(name)
+    data_files = copy_data(code_dir)
     def run(name):
         env = {k: v for k, v in os.environ.items() if k in ('PATH', 'HOME', 'LANG', 'TMPDIR')}
         env.update(MPLBACKEND='Agg', PYTHONHASHSEED='0')
@@ -422,7 +438,7 @@ def export_code(pages):
               'Every output shown on the pages was produced by this code.\n')
     with zipfile.ZipFile(os.path.join(OUT, ZIP), 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('calculus-code/README.txt', readme)
-        for name in sorted(written):
+        for name in sorted(written) + data_files:
             z.write(os.path.join(code_dir, name), f'calculus-code/{name}')
     print(f'wrote {os.path.relpath(os.path.join(OUT, ZIP), ROOT)} ({len(written)} scripts)')
     return problems
