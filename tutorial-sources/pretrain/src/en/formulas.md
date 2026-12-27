@@ -57,3 +57,29 @@ lead: Keep the conditions beside each equation.
 | Mean time between failures of a job | $M_N\approx M_8\cdot8/N$ | Kokolis and others (2025): falls in inverse proportion to the GPUs, most consistently from 32 up; 47.7 days for 8-GPU jobs, 7.9 hours measured for 1,024 |
 | Synchronous checkpoint pause | $\delta=12N/\text{write bandwidth}$ | fp32 weights and Adam's two moments; 6.43 s for the 1B model at an assumed 2 GB/s; an asynchronous save pauses only for the copy to host memory |
 | Exact time per checkpoint interval | $E=Me^{R/M}\bigl(e^{(\tau+\delta)/M}-1\bigr)$ | failures at random, also during saves and restarts; share lost $1-\tau/E$; to first order Foundation Models Module 20's $\delta/\tau+\tau/(2M)+R/M$ |
+
+## The run {#part3}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Tokens a budget buys | $D=3600\,H\,P\,\text{MFU}/f$ | $H$ GPU-hours, $P$ peak FLOP/s per GPU; $f$ counted as the assumed MFU counts it |
+| Compute-optimal size | $N_{\rm opt}=\sqrt{C/120}$ | Chinchilla's convention $C=6ND$ at 20 tokens per parameter |
+| Memory per GPU | $M_{\rm GPU}=sN+bT(La+4V)$ | $b$ sequences per micro-batch; $s$ = 16, $8+8/W$, $4+12/W$ or $16/W$ bytes per parameter for DDP, ZeRO-1, ZeRO-2, FSDP in PyTorch's count; $a=12d+4d_{kv}+6d_{\rm ff}$ bytes per token per layer, the estimate for compiled code with bf16 parameters; fp32 logits; plan to 90% of the GPU's memory |
+| Saved bytes per token per layer, bf16 parameters | eager $26d+4d_{kv}+8d_{\rm ff}+4h+8$; compiled $14d+4d_{kv}+6d_{\rm ff}+4h+8$ | the project's block as FSDP2's mixed precision gives it; eager counted in Module 6, `torch.compile` on a CPU in Module 9; 1.67 and 1.07 times the estimate for the 1B block |
+| Evaluation share | $E/(3\,nBT)$ | $E$ tokens evaluated every $n$ steps; a forward pass costs a third of a training step per token |
+| Spike rule | flag step $t$ if $g_t>4\operatorname{median}(g_{t-50..t-1})$ or $\lvert\ell_t-\bar\ell\rvert>0.5$ nats | $g$ the gradient norm before clipping, $\ell$ the training loss, $\bar\ell$ its mean over the same 50 unflagged steps; armed after twice the warmup; thresholds above the healthy steps' largest excursions (2.72 times and 0.32 nats in Module 10) |
+| Spike score (OLMo 2) | share of values with $\lvert x_t-\bar x\rvert\ge7\sigma$ over the previous 1,000 | Gaussian noise gives $\operatorname{erfc}(7/\sqrt2)\approx2.6\times10^{-12}$; applied to the loss and the gradient norm |
+| Cost of a rollback | $(t_{\rm alarm}+\text{grace}-t_{\rm ckpt})$ steps retrained | $t_{\rm ckpt}$ the newest checkpoint saved before the alarm (none saved while an alarm is open); skipped batches cost data, not compute |
+| Checkpoint average | $\bar\theta=\frac1k\sum_{j=1}^k\theta_{t_j}$ | the last $k$ saved weights, spaced apart (Sanyal and others: $k=5$); on Module 10's run the mean of the constant-rate run's last four matched or beat the decay by up to 0.006 bits per byte in six seeds; at 210 million parameters (Hägele and others) and in Foundation Models' toy it fell short |
+| Adam's second moment after one large gradient | $v/v_0=\beta_2+(1-\beta_2)r^2$, excess shrinking by $\beta_2$ a step | $r$ the step's gradient norm over the usual one, at most $c/\text{median}$ under clipping at $c$; a simple model in which every coordinate scales with the norm |
+| Tokens before step $s$ with a batch ramp | $b_1\min(s,s_r)+b_2\max(0,s-s_r)$ | $b_1$ tokens per step for the first $s_r$ steps, $b_2$ after; schedules written in tokens keep the warmup's and the decay's share of the data |
+| A law through runs that double | $2^\beta=\frac{L_1-L_2}{L_2-L_3}$, $E=L_3-\frac{L_2-L_3}{2^\beta-1}$ | Held-out losses after $D$, $2D$, $4D$ tokens at one model size, $L(D)=E+B/D^\beta$; then $L(D)=E+(L_3-E)(D_3/D)^\beta$ |
+| Standard error of an accuracy, lm-evaluation-harness | $s/\sqrt n=\sqrt{p(1-p)/(n-1)}$ | Version 0.4.13, any metric aggregated by `mean`; bootstrapped (100,000 resamples) only for metrics without a closed form |
+| Multiple-choice scores of a choice | sum $\ell$; $\ell/\text{characters}$ (`acc_norm`); $\ell-\ell_\varnothing$ (`acc_mutual_info`) | $\ell$ the choice's summed log-likelihood after the prompt; the harness counts characters without the leading space and takes $\ell_\varnothing$ after an empty context (a prefix token); OLMES counts the space and conditions on `Answer:` |
+| n-grams in an item | $w-n+1$ | An item of $w$ words; 13-grams: $w-12$ |
+| safetensors file size | $8+N+\sum_i\text{bytes}_i$ | $N$ the JSON header's length, padded with spaces to a multiple of 8; the 124M model in float32: $8+12{,}224+494{,}349{,}312$ |
+| RoPE rows, core to Llama layout | new row $hd_h+r\,d_h/2+i$ ← old row $hd_h+2i+r$ | For $W_q$ and $W_k$ only, head $h$, $i<d_h/2$, $r\in\{0,1\}$: interleaved pairs to the halves that `rotate_half` turns |
+| Loss at initialisation | $\ell_1\approx\ln V+\tfrac12(0.02\sqrt d)^2$ | Logits of spread $0.02\sqrt d$, from embedding rows of spread 0.02 against a final norm's output of size 1; 10.98 for the series' 124M model ($\ln V=10.83$) |
+| Micro-batches skipped by a rollback | $(s_d-s_b)\,m+k$ | $s_d$ steps drawn when the rule gives up, $s_b$ the checkpoint returned to, $m$ micro-batches per step, $k$ the skip already applied if the run resumed from $s_b$ |
+| Loss memory at the start of the backward pass | $22V$ bytes per token computed eagerly with the z-loss; about $4.5V$ compiled | Eager: the bf16 logits, their fp32 copy and the log-probabilities, and three fp32 temporaries of the log-sum-exp's gradient; compiled, measured on a CPU; at $b=64$, $T=1{,}024$, $V=50{,}304$: 72.5 GB eager, 14.8 GB compiled |
+| Paired comparison of two models on one test (McNemar) | $z=(n_{10}-n_{01})/\sqrt{n_{10}+n_{01}}$ | $n_{10}$ items only the first gets right, $n_{01}$ only the second; the items both get right or wrong carry no noise |

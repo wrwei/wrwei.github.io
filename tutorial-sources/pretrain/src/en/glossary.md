@@ -120,3 +120,64 @@ lead: Look up the terms used in the lessons.
 | JobSet | A Kubernetes API that runs a group of Jobs as a unit, with stable host names and a failure policy that recreates them all |
 | Container image | A frozen software stack, such as an NGC PyTorch image, that fixes PyTorch, its CUDA libraries and NCCL; the host supplies only the GPU driver |
 | Rail | A network design in which network card $i$ of every node connects to the same switch, the $i$-th rail; NCCL tries to keep traffic between nodes on cards of the same index |
+
+## The run {#part3}
+
+| Term | Meaning |
+|---|---|
+| Run plan | The model, tokens, memory, layout, time, cost, checkpoints, evaluations and risks of a run, each derived from stated assumptions |
+| Planning assumption | An input a plan cannot derive, such as a peak rate, a price or an MFU, stated with its source and date and replaced by a measurement once the run starts |
+| Tokens first | Planning from a fixed number of training tokens to the budget it needs |
+| Budget first | Planning from a fixed budget, in money or GPU-hours, to the tokens it buys |
+| Reserve | The share of a budget, here 20%, kept back from the main run for smoke tests, sweeps, restarts and a slower run than planned |
+| Tokens per parameter | $D/N$; about 20 is compute-optimal, and more is over-training for cheaper inference |
+| Micro-batch | The $b$ sequences one GPU processes in one forward and backward pass |
+| Gradient accumulation | Summing the gradients of $m$ micro-batches before one optimiser step, to reach the global batch $B=b\,m\,W$ |
+| Memory limit | The share of a GPU's memory a plan may fill, here 72 of 80 GB, leaving room for buffers, workspaces and fragmentation |
+| Critical path | The chain of operations a step must wait for; communication on it, such as tensor parallelism's all-reduces, adds directly to the step time |
+| Evaluation share | The fraction of the training compute that evaluations during the run cost |
+| Weights-only checkpoint | The bf16 weights alone, 2 bytes per parameter, kept for loss curves, evaluations and averaging; a full checkpoint holds 12 bytes per parameter and resumes the run |
+| Risk register | A table of what could go wrong in a run, the sign of it, the mitigation and who watches for it |
+| Spot instance | A cloud GPU sold below the on-demand price that the provider can take back, so a run on it must save often and restart automatically |
+| Loss per source | The training or held-out loss averaged over the sequences of one data source; a source whose loss moves alone points at its data |
+| Mixture | The weight of each source in a batch; in Module 10's `MixtureLoader`, the number of windows drawn from each per batch, saved with the loader's position |
+| Largest attention logit | $\max q\cdot k/\sqrt{d_h}$ over heads and positions; its growth makes the softmax one-hot, and QK-norm bounds it |
+| Mean log Z | The mean of the output softmax's log-normaliser, which the z-loss pulls towards 0; it rose when a shard of zeros taught the model one token |
+| Spike rule | A stated test that turns the logged statistics into an alarm, such as a gradient norm several times its running median or a loss far from its running mean |
+| Spike score | OLMo 2's measure: the percentage of values in a series at least seven standard deviations from the rolling average of the previous 1,000 |
+| Grace period | The steps a policy waits after an alarm to see whether the numbers come back before it rolls back |
+| Near miss | A step that passes the spike rule but strays well beyond the usual, worth a post-mortem of its batch |
+| Rollback | Restarting from a checkpoint saved before a spike, usually with the offending batches skipped |
+| Skipping batches | Moving the loader past the batches seen before and during a spike, as PaLM did; possible only when each batch is a function of the loader's position |
+| Data guard | A check in the loader that rejects a batch, such as one holding a window of end-of-text alone; rejected batches are skipped and listed |
+| Rerun state machine | Megatron-LM's experimental mechanism that reruns a step with a NaN or spiky loss, on the same GPU and then from a checkpoint on another, to tell a transient fault, a faulty GPU and the data apart |
+| Batch-size ramp | Starting a run with a small global batch and enlarging it in stages, as Llama 3 and PaLM did |
+| Annealing test | A short decay of a partly trained model on a mixture holding a candidate source, to judge the source; OLMo 2 calls its version a microanneal |
+| Souping | OLMo 2's name for averaging the weights of several runs that start from one checkpoint with different data orders |
+| Checkpoint averaging | Releasing the mean of the weights of several checkpoints of one run, offline from saved weights or online as a moving average |
+| lm-evaluation-harness | EleutherAI's evaluation framework (`lm_eval`, version 0.4.13 here): tasks as YAML files, scored by log-likelihood, rolling log-likelihood or generation |
+| Task (harness) | A YAML file naming a data set, how a document becomes a prompt, its answer choices and the metrics to report |
+| Cloze formulation (CF) | Scoring each answer's text as a continuation of the question; the only form in which small or early models score above chance |
+| Multiple-choice formulation (MCF) | Listing the options after letters and scoring the letter that follows `Answer:`; strong models score higher this way |
+| Few-shot prompt | Solved examples placed before the question; OLMES uses five curated ones from each task's training set, separated by blank lines |
+| `acc_norm` | The harness's choice by log-likelihood per character of the choice, the leading space not counted; `acc_bytes` divides by UTF-8 bytes |
+| Pointwise mutual information (PMI) | A choice's log-likelihood after the question minus its log-likelihood without it, so that answers likely in any context gain nothing (`acc_mutual_info`) |
+| OLMES | A standard for evaluating base models on ten multiple-choice tasks: fixed formats, curated 5-shot prompts, a normalisation per task, 1,000-question samples, and the better of CF and MCF |
+| Dirty example | A test example with an n-gram that also occurs in the training data (GPT-3: any N-gram, N the 5th-percentile example length in words, from 8 to 13) |
+| Estimated performance gain | The difference between a model's score on the clean part of a test set and on the whole set, Llama 3's measure of what contamination is worth |
+| safetensors | A weights format of an 8-byte header length, a JSON header of names, dtypes, shapes and offsets, and the raw tensor bytes: nothing to execute, readable one tensor at a time |
+| Llama layout | Hugging Face's `config.json` fields and weight names for `LlamaForCausalLM`, which transformers and lm-evaluation-harness load |
+| Model card | A model's documentation in nine sections, from model details and intended use to quantitative analyses and caveats; on the Hub, the folder's `README.md` |
+| Datasheet | A data set's documentation in seven groups of questions: motivation, composition, collection, preprocessing, uses, distribution and maintenance |
+| Recipe | A run written down so that someone else can repeat it: the data step, the job script, the training script, the configuration and the code they import |
+| Data step | The work done once, on CPUs, before the GPUs are rented: download, split by document, tokenize into token files, and check the benchmarks for contamination |
+| Smoke test | A short run on the real schedule and hardware, here 200 steps saving at step 100 and running the evaluations and the release early, whose log is checked before the long run is committed |
+| Run-day checklist | What the first hundred steps must show: a first loss near $\ln V+\sigma^2/2$, throughput and MFU near the plan, peak memory under the limit, a complete checkpoint and a resume that repeats the log |
+| `sample-10BT` | FineWeb-Edu's random sample of about 10 billion GPT-2 tokens, 14 Parquet files, the data of build-nanogpt's run and of the recipe |
+| Reading one step late | Reading a step's loss and gradient norm after the next step is queued, so that the host's wait never leaves the GPU idle; the rule then acts a step later |
+| `rollback.json` | The recipe's note from a rollback: the checkpoint to return to and the micro-batches to skip, applied once by the next attempt |
+| Reproduction | A run that sets out to match a published model at its size and tokens, here GPT-2 small at 10 billion tokens, judged on the same tokens and the same scoring rule |
+| Baseline checkpoint | The published model itself scored on your own held-out tokens and benchmark rules, the fair line to set a reproduction beside |
+| llm.c's HellaSwag rule | Each ending scored by its log-probability per token after a space, with the raw context; GPT-2 small scores 29.55% by it |
+| Clean score | A benchmark score on the items that share no n-gram with the training data, reported beside the score on all items |
+| Speedrun | modded-nanogpt's contest for the shortest time to a FineWeb validation loss of 3.28 on eight H100s, the loss llm.c's GPT-2 small reproduction reached in 45 minutes |
