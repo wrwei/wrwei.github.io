@@ -1028,7 +1028,7 @@ print(f"   swiglu_bwd_kernel BLOCK 1024: {f['registers']} registers, {f['spill_b
 
 每个梯度都在其容差之内与 PyTorch 一致：在 float32 下约为 $10^{-7}$，在 float16 下在一次舍入之内，测试覆盖了长度不规整的行、每个程序三行以及三维输入。gradcheck 在 float64 下对两种归约、冻结增益的情形和 SwiGLU 都通过；它拒绝了忘记乘积法则的版本，并且在 float32 下判正确的 SwiGLU 不通过，正如步长的算术所预言的。$dw$ 的两种归约在 768 列中的 671 列的最后几位上不同，至多相差一列的 $\sum_i|p_i|$ 的 $3.4\times10^{-7}$，在界之内；同样的部分和按 1,000 种顺序相加，每列给出 10 到 328 个不同的 float32 结果。在 GPU 上，原子版 kernel 的每次运行返回其中之一；解释器总是返回按程序顺序的那一个。
 
-字节计数在反向传播中最偏向 kernel。写成 eager 算子的 RMSNorm 反向传播运行 14 个算子，搬运 $21RC+12R+2C$ 个元素，对 124M 模型的一个微批量是 4.23 GB，是 kernel 的 0.605 GB 的七倍：按 H100 的带宽是 1,263 µs 对 181 µs，加上前向传播则是 1,684 µs 对 301 µs。对 SwiGLU 的激活，eager 的 `F.silu(a) * b` 前向搬运 $5n$ 个元素，反向搬运 $9n$ 个，kernel 则为 $3n$ 和 $5n$：3.76 GB 对 2.15 GB，1,122 µs 对 641 µs；写成三个算子时，激活搬运 $26n$ 个。编译之后，反向 kernel 中的原子操作在 H100 上是向量原子操作；在宽度 4,096、8 个线程束时，kernel 持有 104 个寄存器而不溢出（spill）；SwiGLU 的反向 kernel 每个元素计算一次指数，每个线程 8 条 `ex2.approx`，用 32 个寄存器。
+字节计数在反向传播中最偏向 kernel。写成 eager 算子的 RMSNorm 反向传播（Hugging Face 的 `LlamaRMSNorm` 和这个 CPU 版本都这样运行；在 GPU 上，PyTorch 的融合算子不是这样）运行 14 个算子，搬运 $21RC+12R+2C$ 个元素，对 124M 模型的一个微批量是 4.23 GB，是 kernel 的 0.605 GB 的七倍：按 H100 的带宽是 1,263 µs 对 181 µs，加上前向传播则是 1,684 µs 对 301 µs。对 SwiGLU 的激活，eager 的 `F.silu(a) * b` 前向搬运 $5n$ 个元素，反向搬运 $9n$ 个，kernel 则为 $3n$ 和 $5n$：3.76 GB 对 2.15 GB，1,122 µs 对 641 µs；写成三个算子时，激活搬运 $26n$ 个。编译之后，反向 kernel 中的原子操作在 H100 上是向量原子操作；在宽度 4,096、8 个线程束时，kernel 持有 104 个寄存器而不溢出（spill）；SwiGLU 的反向 kernel 每个元素计算一次指数，每个线程 8 条 `ex2.approx`，用 32 个寄存器。
 ```check
 rounds(Rational(4231, 605), "7.0")
 R_, C_, P_ = 65536, 768, 132

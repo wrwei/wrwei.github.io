@@ -3,7 +3,7 @@ title: Low precision and new hardware
 part: 3
 minutes: 90
 needs: this series' Modules 1–4; Maths for AI and LLMs, Module 19, help
-lead: Multiply FP8 matrices with their scales applied where they belong, use the MX formats through tl.dot_scaled, read what an H100 and a B200 make of both, and test low-precision kernels without trusting the interpreter's bf16 and FP8 arithmetic, which is wrong.
+lead: Multiply FP8 matrices with their scales applied where they belong, use the MX formats through tl.dot_scaled, read what an H100 and a B200 make of both, and test low-precision kernels without trusting the interpreter's bf16 arithmetic or its conversions to bf16 and FP8, which are wrong.
 goals:
   - Quantise a matrix to FP8 with one scale per tensor, per row, per 1 × 128 tile and 128 × 128 block, or per 32 elements (MXFP8), and apply each scale where it belongs; on activations with LLaMA2-7B's outliers, one scale per tensor leaves 22.8% of the entries below E4M3's normal range, 1 × 128 tiles 0.01%
   - Read what FP8 becomes on each GPU (`wgmma` with E4M3 operands on an H100, `tcgen05.mma` on a B200, block-scaled `tcgen05.mma` for `tl.dot_scaled`, a bf16 emulation on Hopper, a compile error on an A100) and what it buys, 1,979 against 989 TFLOP/s on an H100
@@ -212,7 +212,7 @@ So test low-precision kernels this way:
 1. **Quantise on the host, with PyTorch**, and pass FP8 tensors to the kernel. Loads, conversions from FP8 to fp32 and FP8 `tl.dot` are exact in the interpreter.
 2. **Build the reference from the same quantised values and scales**, in float64. The kernel's only error is then fp32 summation, here below $10^{-7}$. Measure the error against fp32 apart from that: it belongs to the format, not to the kernel.
 3. **Compare quantised values bit for bit**, with `q.view(torch.uint8)`. One E4M3 step is 6.7% to 12.5% of a value, and a tolerance wide enough to admit a step also admits a wrong rounding.
-4. **Keep the interpreter's casts and bf16 arithmetic out of every test.** Widen bf16 to fp32 after each load and compute in fp32. Test bf16 outputs here within one bf16 step, since the interpreter truncates, and on a GPU bit for bit against PyTorch, or within half a step if the arithmetic differs.
+4. **Keep the interpreter's casts and bf16 arithmetic out of every test.** Widen bf16 to fp32 after each load and compute in fp32. Test bf16 outputs here within one bf16 step, since the interpreter truncates, and on a GPU bit for bit against PyTorch where the arithmetic is the same; where it differs, within half a step of a float64 reference, or one step of PyTorch's bf16 output, since two correctly rounded results can differ by a step.
 5. **Test on a GPU what only a GPU does**: an in-kernel quantiser bit for bit, an FP8 product with a tolerance that allows for the H100's accumulation or with `max_num_imprecise_acc` set, and the speed (Module 9).
 
 The bugs are worth reporting upstream: each reproduction above takes a few lines, is deterministic and is checked against PyTorch. Check Triton's main branch first. Its conversion code has been rewritten since 3.9.0: on 25 December 2026 its fp32-to-bf16 conversion rounds to nearest even, and its FP8 conversion rounds and carries correctly but still does not saturate, 500 becoming 256 (its conversion function, run on its own here); bf16 values are still stored there as raw 16-bit integers, with arithmetic acting on them directly (read from the source).
@@ -474,7 +474,7 @@ def mx_matmul(qa, sa, qb, sb, fmt="e4m3", BM=32, BN=32, BK=64):
     return c
 
 
-# --------------------------------------------------------------- two kernels that expose the interpreter's bugs
+# -------------------------------------------------------------- four kernels that expose the interpreter's bugs
 
 @triton.jit
 def cast_kernel(x_ptr, y_ptr, n, BLOCK: tl.constexpr):
@@ -1051,7 +1051,7 @@ holds(Rational(710, 32768) < Rational(3, 100))
 - [ ] The H100 computes in bf16
 - [x] The interpreter truncates fp32 to bf16, while the GPU rounds to nearest even (`cvt.rn`), as PyTorch does
 - [ ] PyTorch truncates on the CPU
-> Triton 3.9.0's `cast_impl` passes no rounding mode for fp32 to bf16. Test bf16 outputs within one step here, and bit for bit (or within half a step) on a GPU.
+> Triton 3.9.0's `cast_impl` passes no rounding mode for fp32 to bf16. Test bf16 outputs within one step here, and on a GPU bit for bit (or, where the arithmetic differs, within half a step of a float64 reference).
 
 ? What does `tl.dot_scaled` on MXFP8 operands compile to on an H100?
 - [ ] `tcgen05.mma` with block scales
