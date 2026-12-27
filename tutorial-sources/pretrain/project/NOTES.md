@@ -391,3 +391,13 @@ sys	0m46.396s
   tensor; on a GPU each forces the host to wait (Lesson 3). GPU scripts use their own step (Lessons 3, 5).
 - **Evaluating under DDP.** Evaluating on rank 0 alone through the DDP wrapper can hang, because DDP's
   forward may begin with a buffer broadcast; evaluate through `model.module` (Lesson 5).
+- **A rank that hangs without exiting.** `launch` waits on `queue.get()` with no timeout. The other ranks'
+  collectives time out after 60 s and they report, but a rank stuck outside a collective never reports, and
+  the parent then waits for ever. Lesson 8's copy adds a `timeout`, a grace period after the first failure
+  (killing ranks that have not reported, as torchrun does) and a `JobFailed` naming the earliest failure.
+- **PyTorch 2.16's NCCL backend** in the open-source build is `ProcessGroupNCCL2`: it reads
+  `TORCH_NCCL_ASYNC_ERROR_HANDLING` (default 3), `TORCH_NCCL_BLOCKING_WAIT` and `TORCH_FR_BUFFER_SIZE`
+  (default 2,000; `TORCH_NCCL_TRACE_BUFFER_SIZE` still accepted), not `TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC`
+  or `TORCH_NCCL_ENABLE_MONITORING` (Lesson 8). The flight recorder records gloo collectives too.
+- **DDP imports `torch._dynamo` lazily** at construction, about 3.7 s in every forked rank; import it in
+  the parent before forking (Lesson 8).
