@@ -69,10 +69,13 @@ def token_bytes(tok):
 
 
 def encode_to_file(tok, texts, path):
-    """Encode documents, each followed by end-of-text, into a uint16 file; return it memory-mapped."""
+    """Encode documents, each followed by end-of-text, into a uint16 file; return it memory-mapped.
+    "<|endoftext|>" inside a document is encoded as text, so only the appended id marks a document's end."""
     assert tok.get_vocab_size() <= 2**16, "uint16 holds token ids below 65,536"
     eot = tok.token_to_id(EOT)
+    tok.encode_special_tokens = True    # despite its name: special tokens' text is encoded as ordinary text
     pieces = [np.array(e.ids + [eot], dtype=np.uint16) for e in tok.encode_batch(texts)]
+    tok.encode_special_tokens = False
     out = np.memmap(path, dtype=np.uint16, mode="w+", shape=(sum(len(p) for p in pieces),))
     start = 0
     for p in pieces:
