@@ -115,3 +115,56 @@ lead: Look up the terms used in the lessons.
 | Sliding-window attention | Each query sees only the last $W$ keys up to itself; the cost grows as $TW$ instead of $T^2$, with a bound on the loop at both ends |
 | Fused RoPE | Turning $q$ and $k$ by their positions' angles as the attention kernels load them, and turning $dq$ and $dk$ back before storing, instead of separate passes over memory |
 | Spill placement | Where the spill instructions (`STL`, `LDL`) of compiled code sit: before or after the loops they cost little, inside the innermost loop they are paid on every pass |
+
+## Kernels in production {#part3}
+
+| Term | Meaning |
+|---|---|
+| Stream | A GPU's queue of work; a launch adds a kernel to it and returns before the kernel runs |
+| CUDA event | A marker recorded in a stream and stamped with the GPU's time when reached; `start.elapsed_time(end)` gives the milliseconds between two, with no host clock involved |
+| `triton.testing.do_bench` | Triton's timer: one untimed call (which compiles), an estimate from five flushed runs, warm-up and timed runs sized in milliseconds, an L2 flush before each timed run; returns the mean by default, or quantiles |
+| L2 flush | Zeroing a buffer larger than the L2 (256 MiB in `do_bench`) before a timed run, so that the kernel's tensors come from HBM as they would inside a model |
+| Hot and cold | A hot benchmark repeats a kernel on tensors still in L2; a cold one evicts them first; an NVFP4 decoding GEMM on a B200 took 7.09 µs hot and 12.64 µs streaming from HBM (Li and others, 2026) |
+| `do_bench_cudagraph` | Times calls captured in one CUDA graph and replayed ten times, so no launch is timed; it does not flush the L2 |
+| Launch-bound timing | A per-call event pair that measures the host's launch because the kernel is shorter than it; `do_bench` (Triton 3.7.1, the same code as 3.9.0) read about 84 µs for 4 to 37 µs products on a B200 (Li and others, 2026) |
+| Achieved bandwidth, achieved FLOP/s | The compulsory bytes, or the FLOPs, of a kernel divided by its measured time |
+| Proton | Triton's profiler (`triton.profiler`): kernel times under named scopes, achieved bandwidth and FLOP/s from attached metrics, `util`, and program-counter sampling with stall reasons; `proton` and `proton-viewer` on the command line |
+| Stall reason | Why a sampled warp could not issue an instruction (`stalled_long_scoreboard`, `stalled_barrier`, ...), counted per source line by Proton's `pcsampling` mode or Nsight Compute |
+| Nsight Compute (`ncu`) | NVIDIA's kernel profiler: hardware counters for chosen launches, throughput against peaks, cache hit rates, achieved occupancy and stall reasons by source line |
+| Clock locking | Fixing the SM and memory clocks (`nvidia-smi --lock-gpu-clocks`, `set_gpu_clock` in `triton.testing`) for reproducible timings; peak FLOP/s scales with the clock |
+| Autotuner caches | In memory: the chosen configuration per key (key arguments and tensor dtypes) for the process; on disk, with `cache_results=True` or `TRITON_CACHE_AUTOTUNING=1`, the timings in `TRITON_CACHE_DIR` |
+| Graph break | Where Dynamo stops recording, runs a piece of code in ordinary Python and starts a new graph; operations on either side cannot be fused, and `fullgraph=True` fails |
+| Guard | A condition on an input, such as a tensor's size or dtype, that Dynamo checks before reusing a compiled graph; a failed guard means a recompilation |
+| FakeTensor | A tensor with a shape, dtype, strides and device but no data; Dynamo, AOTAutograd and Inductor trace with them, so a kernel launch cannot run on them |
+| Custom operator | A function registered with `torch.library.custom_op` as "namespace::name"; `torch.compile` records it as one opaque node, and it works on any device |
+| Schema | An operator's signature, inferred from type hints, such as `(Tensor x, Tensor weight, float eps) -> (Tensor, Tensor)`; `Tensor(a!)` marks an argument the operator writes |
+| `mutates_args` | The arguments an operator writes into; it must be exact, and an operator that mutates its inputs cannot register an autograd formula |
+| Fake implementation | The function registered with `register_fake`: gives the outputs' sizes, dtypes, strides and device from the inputs', without data, with sizes that may be symbolic |
+| `register_autograd` | Gives a custom operator a backward function and a `setup_context` that saves what the backward needs from the inputs and outputs; both must be traceable |
+| `torch.library.opcheck` | Tests an operator's registration in four ways: its schema, its autograd registration, its fake against the real outputs, and eager against compiled with dynamic shapes |
+| `triton_op` and `wrap_triton` | A custom operator whose body, PyTorch operations and Triton launches wrapped in `wrap_triton`, `torch.compile` traces, so that Inductor sees and compiles the kernels; it compiles only on a GPU |
+| Layout constraint | The strides Inductor must give an operator's inputs: exactly eager mode's by default for custom operators, contiguous with `torch.Tag.needs_contiguous_strides`, eager mode's order for Triton kernels |
+| Recompilation | Compiling a function again because a call failed its guards, for example with a new size; at most `recompile_limit` times, 8 in PyTorch 2.16 |
+| SymInt | A symbolic size, standing for every value a dimension takes in a graph compiled for many sizes; the fake implementation receives sizes in this form |
+| Persistent reduction | An Inductor kernel that holds a whole row in one block, chosen for a reduction along the last axis of at most 1,024 elements; its name starts `triton_per_` |
+| E4M3 and E5M2 | The two FP8 formats: 3 mantissa bits and a largest value of 448 (PyTorch's `torch.float8_e4m3fn`, Triton's `fp8e4nv`), or 2 bits and 57,344 (`torch.float8_e5m2`, `fp8e5`); Micikevicius and others (2022) recommend E4M3 for weights and activations and E5M2 for gradients |
+| Quantisation scale | The number $s$ a low-precision tensor is multiplied by to mean its values: stored as $\mathrm{fp8}(x/s)$, usually with $s$ set so that the largest value lands on the format's largest |
+| Per-tensor, per-row and blockwise scaling | One scale for a whole tensor, one per row (or column), or one per block, such as DeepSeek-V3's 1 × 128 tiles of activations and 128 × 128 blocks of weights; only scales constant along $K$ can multiply a matmul's accumulator after the K loop |
+| Subnormal | A number below a format's smallest normal value ($2^{-6}$ in E4M3), held with fewer significant bits; values that a scale pushes there lose precision, and below half the smallest subnormal they become zero |
+| Massive activation | One of a handful of activations thousands of times larger than the rest (2,622 against a median of 0.2 in a hidden state of LLaMA2-7B, Sun and others, 2024); it sets any scale it shares |
+| MX formats (microscaling) | MXFP8, MXFP6 and MXFP4: blocks of 32 elements in FP8, FP6 or FP4 sharing one E8M0 scale (Rouhani and others, 2023); Blackwell's tensor cores apply the scales in hardware |
+| E8M0 | An 8-bit scale format with only an exponent: the byte $s$ means $2^{s-127}$ (`torch.float8_e8m0fnu`) |
+| `tl.dot_scaled` | Triton's product of MX operands, with formats `"e2m1"`, `"e4m3"`, `"e5m2"`, `"bf16"`, `"fp16"` (no FP6 in 3.9.0) and `uint8` scales of shape $[M,K/32]$ and $[N,K/32]$; `tcgen05.mma` with `.block_scale.block32` on a B200, upcast to bf16 on an H100 |
+| `max_num_imprecise_acc` | `tl.dot`'s bound, for FP8 on `sm_90` only, on how far along $K$ the tensor cores accumulate before the partial sum is added in fp32 registers; Triton 3.9.0's default there is $2^{30}$, never |
+| K-major | Stored with $K$ contiguous; FP8 `wgmma` accepts only K-major operands in shared memory, so a $K\times N$ operand costs an H100 build an in-kernel transpose, while $N\times K$ (as `nn.Linear` stores its weight) does not |
+| `cvt.rn.satfinite` | The PTX conversion an H100 build uses for fp32 to FP8: round to nearest, saturating to finite values; the interpreter's conversion does neither correctly |
+| `tl.math.div_rn` | Division with IEEE round-to-nearest (`div.rn.f32`); Triton's `/` on fp32 compiles to `div.full.f32` instead, so bit-for-bit tests on a GPU need `div_rn` |
+| `min_dot_size` | The NVIDIA backend's smallest $K$ for a compiled `tl.dot`: 32 for FP8, 16 for 16-bit types, 8 for fp32, 4 for fp64; the interpreter accepts 1 |
+| Backward operator | The backward kernel registered as a second custom operator and called from the formula given to `register_autograd`, so that AOTAutograd can trace the backward pass with fake tensors |
+| Autocast rule | `torch.library.register_autocast(op, device, dtype)`: inside an autocast region, the operator's floating-point inputs are cast to `dtype` before it runs, as autocast does for its listed operations |
+| `use_triton` switch | The capstone's field in `GPTConfig` that replaces RMSNorm, SwiGLU's activation, attention and the loss with the series' kernels while keeping every parameter's name, so checkpoints load into either version |
+| Fusion wall | The boundary a custom operator puts in a compiled graph: Inductor runs it as an external kernel and fuses nothing across it, so neighbouring additions and casts become kernels of their own |
+| Mix-order reduction | Inductor's fusion of reductions of one tensor along different dimensions into one kernel, such as a norm's per-row and per-column sums in its backward pass; on by default in PyTorch 2.16 |
+| Eager, compiled and Triton versions | The three ways the capstone's step is accounted for: PyTorch's operators as dispatched; Inductor's fused kernels at best; and the series' kernels as custom operators with Inductor fusing what lies between them |
+| Layout copy | A copy a kernel forces when it takes or returns only contiguous tensors; the library's attention needs three per layer of the 124M model, of $V$, of $dO$ and of $dV$ back into $V$'s layout, which PyTorch's fused attention avoids by reading strided inputs and returning each gradient in its input's layout |
+| Fallback path | The PyTorch implementation kept one flag away (`USE_TRITON=0`), loading the same checkpoints, so a run can resume without the kernels |
