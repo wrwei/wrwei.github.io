@@ -651,7 +651,10 @@ Spot instances cost less, but the provider can take them back. Run the 1B plan o
 ::: solution
 (a) Per unit of time, saving every $\tau$ costs $\delta/\tau$ and a failure loses half an interval on average, $\tau/(2M)$ ([Foundation Models, Module 20](../llm/module_20_EN.html#operations)). The sum is smallest at $\tau^*=\sqrt{2\delta M}$, where both terms equal $\sqrt{\delta/(2M)}$, so together they cost $\sqrt{2\delta/M}$; each restart adds $R$ per $M$. If a share $\ell=\sqrt{2\delta/M}+R/M$ of the elapsed time is lost, a useful hour takes $1/(1-\ell)$ paid hours, at $\rho$ of the on-demand price. (b) Spot costs more when $\rho/(1-\ell)>1$, that is, when $\ell>1-\rho$. With $u=1/\sqrt M$ the boundary is $Ru^2+\sqrt{2\delta}\,u-(1-\rho)=0$, so
 $$
-u=\frac{\sqrt{2\delta+4R(1-\rho)}-\sqrt{2\delta}}{2R}\approx0.02603,
+\begin{aligned}
+u&=\frac{\sqrt{2\delta+4R(1-\rho)}-\sqrt{2\delta}}{2R}\\
+&\approx0.02603,
+\end{aligned}
 $$
 and $M=1/u^2\approx1{,}475$ s, 24.6 minutes. Preempted less often than that on average, spot at half price pays. (c) At $M=21{,}600$ s, $\tau^*=\sqrt{2\times6.43\times21{,}600}\approx527$ s, 8.8 minutes or 211 steps. The checkpoints and lost work cost 2.44% and the restarts 2.78%: 5.22% in all. An hour of training costs $0.5/0.9478=0.528$ of an on-demand hour, 47% less, and the run takes 5.5% longer. The on-demand node's own losses, at $M=47.7$ days, are 0.19% and change nothing. The restarts cost more than the checkpoints: on spot instances a fast restart matters more than a fast save, and the reserve must cover the day the capacity is not there at all.
 ```check

@@ -100,7 +100,7 @@ opt = make_optimizer(model, tc)              # built after sharding, so Adam's m
 
 FSDP2 在单独的流（stream）上运行它的 all-gather，所以在 GPU 上，下一个组的收集与当前组的计算同时进行：这就是**预取**，在前向传播中是隐式的。在反向传播中，每个组的反向传播开始时，FSDP2 预取在前向传播中排在它前面的那个组。FSDP1 把这称为 `BACKWARD_PRE`，还提供了一个预取时机更晚的选项，TorchTitan 的说明指出，它在嵌套模块中可能预取错误的组；FSDP2 只保留了前者。`set_modules_to_forward_prefetch` 和 `set_modules_to_backward_prefetch` 可以显式指定要预取的组，列出两个或更多的组能重叠（overlap）更多通信，代价是更多内存。在动手计算中，集合通信（collective）的顺序表明了这一点：第一个块反向传播的收集，在第二个块的梯度做 reduce-scatter 之前就已发出。至于权重，一块 GPU 持有的只有它的分片和少量别的东西：在 1B 计划中，是 2.14 GB 的分片、根模块从前向传播到反向传播一直保持收集状态的权重（bf16 下 206 MB），以及每个块在被收集和使用期间的 88.1 MB。
 
-`MixedPrecisionPolicy(param_dtype=torch.bfloat16)` 让 FSDP2 在收集每个参数时把它转换为 bf16。于是 all-gather 只搬运一半的字节，层以 bf16 计算，而且与自动混合精度不同，它为反向传播保存的激活值也是 bf16，模块 9 的激活值估计正是这样假定的。分片的 fp32 参数仍是优化器的主副本，所以不必为主副本额外花费内存。第二个字段 `reduce_dtype` 设定梯度 reduce-scatter 的 dtype（数据类型）。留作 `None` 时，它沿用参数的 dtype：自 PyTorch 2.15 起，这意味着 fp32 参数的梯度以 fp32 归约，无论 `param_dtype` 是什么。2.15 之前，梯度以 `param_dtype`，即 bf16，归约。`reduce_dtype=torch.bfloat16` 恢复旧的行为，让 reduce-scatter 减半，代价是用 bf16 的 7 位尾数对 $W$ 个梯度求和。TorchTitan 的默认设置是 bf16 参数和 fp32 归约（Liang 等，2024），动手计算对两者都做了测量。
+把 `MixedPrecisionPolicy` 的 `param_dtype` 设为 `torch.bfloat16`，FSDP2 就会在收集每个参数时把它转换为 bf16。于是 all-gather 只搬运一半的字节，层以 bf16 计算，而且与自动混合精度不同，它为反向传播保存的激活值也是 bf16，模块 9 的激活值估计正是这样假定的。分片的 fp32 参数仍是优化器的主副本，所以不必为主副本额外花费内存。第二个字段 `reduce_dtype` 设定梯度 reduce-scatter 的 dtype（数据类型）。留作 `None` 时，它沿用参数的 dtype：自 PyTorch 2.15 起，这意味着 fp32 参数的梯度以 fp32 归约，无论 `param_dtype` 是什么。2.15 之前，梯度以 `param_dtype`，即 bf16，归约。`reduce_dtype=torch.bfloat16` 恢复旧的行为，让 reduce-scatter 减半，代价是用 bf16 的 7 位尾数对 $W$ 个梯度求和。TorchTitan 的默认设置是 bf16 参数和 fp32 归约（Liang 等，2024），动手计算对两者都做了测量。
 
 本项目的代码里藏着一个陷阱。这个策略还会把一个组的前向传播的每个浮点输入转换为 `param_dtype`（`cast_forward_inputs=True`），而核心代码把 RoPE 表作为输入传给每个块。因此在 bf16 参数下，这些表到达时已被舍入为 bf16，每个值最多偏差 0.002；动手计算显示它们确实是这样到达的。本课末尾用于大规模训练的脚本以 fp32 计算旋转，再把结果转换回来，就像 Meta 的 Llama 代码那样，并为各个块关闭输入转换，因为块的另一个输入本来就是 bf16。
 
@@ -1226,7 +1226,7 @@ rounds(Rational(7*R1_, 28*N1_)*100, "2.4")
 - [ ] ZeRO-1 对梯度的分片不均匀
 > FSDP2 则沿第一维拆分每个张量，所以四个 rank 各自恰好持有四分之一：每个参数 4.00 字节。
 
-? 在 PyTorch 2.16 的 FSDP2 下，参数为 fp32，策略为 `MixedPrecisionPolicy(param_dtype=torch.bfloat16)`，梯度以什么 dtype 做 reduce-scatter？
+? 在 PyTorch 2.16 的 FSDP2 下，参数为 fp32，`MixedPrecisionPolicy` 的 `param_dtype` 为 `torch.bfloat16`，梯度以什么 dtype 做 reduce-scatter？
 - [ ] bf16，即 `param_dtype`
 - [x] fp32：`reduce_dtype=None` 时梯度沿用参数的 dtype，这是自 2.15 起的默认行为
 - [ ] fp16

@@ -1073,8 +1073,8 @@ so that the share of time lost is $1-\tau/E$. (b) Show that, for $\tau$, $\delta
 (a) Let $s=\tau+\delta$. A failure-free attempt at the interval succeeds with probability $e^{-s/M}$ and takes $s$. Otherwise a failure comes at a time $t<s$, whose mean is $\bar t=M-se^{-s/M}/(1-e^{-s/M})$; then the restart must run for $R$ without a failure, which takes $M(e^{R/M}-1)$ on average, as the same reasoning applied to an interval of length $R$ with nothing to lose shows; and the attempt starts again, at expected cost $E$. So
 $$
 \begin{aligned}
-E={}&e^{-s/M}s\\
-&+(1-e^{-s/M})\bigl(\bar t+M(e^{R/M}-1)+E\bigr),
+E={}&e^{-s/M}s+(1-e^{-s/M})\\
+&\times\bigl(\bar t+M(e^{R/M}-1)+E\bigr),
 \end{aligned}
 $$
 and solving, $Ee^{-s/M}=M(1-e^{-s/M})e^{R/M}$, which is the formula. Every interval of work $\tau$ takes $E$ of elapsed time on average, so the share lost is $1-\tau/E$; the compute block's simulation of 2,000 days agrees with it to about a tenth of a point.
