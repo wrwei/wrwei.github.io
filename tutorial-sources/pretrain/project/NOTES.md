@@ -377,3 +377,17 @@ real	3m24.233s
 user	2m57.519s
 sys	0m46.396s
 ```
+
+## Found while writing the lessons
+
+- **RoPE tables under FSDP2's bf16 policy.** With `MixedPrecisionPolicy(param_dtype=torch.bfloat16)`, the
+  default `cast_forward_inputs=True` casts every block's floating-point inputs, including the RoPE cosine
+  and sine tables, to bf16 (errors up to 2^-9). Lesson 6's GPU script computes `rotate` in fp32 and casts
+  back to the input's dtype, and passes `cast_forward_inputs=False` to the blocks' `fully_shard`. The
+  checked lessons train in float32, so `core.py` is unchanged.
+- **Tied embeddings in checkpoints.** The state dict holds both `tok_emb.weight` and `head.weight`, the
+  same tensor, so a distributed checkpoint writes the matrix twice (Lesson 6).
+- **GPU syncs.** `train_step` calls `.item()` per micro-batch and `clip_gradients` calls `float()` per
+  tensor; on a GPU each forces the host to wait (Lesson 3). GPU scripts use their own step (Lessons 3, 5).
+- **Evaluating under DDP.** Evaluating on rank 0 alone through the DDP wrapper can hang, because DDP's
+  forward may begin with a buffer broadcast; evaluate through `model.module` (Lesson 5).
