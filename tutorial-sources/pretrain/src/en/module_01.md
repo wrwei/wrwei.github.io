@@ -806,9 +806,9 @@ rounds(Rational(38633472, 123587328)*100, "31.3")
 ::::
 
 :::: exercise How far decay shrinks an unseen row {#ex-1-3} ★★★
-Under Module 5's rule, or nanoGPT's, the input embedding is decayed. In a model with its own output matrix, such as Module 5's, take the input embedding's row for a token that never appears: its gradient is always zero. Show that PyTorch's AdamW then multiplies the row by $1-\eta_t\lambda$ at every step $t$ and does nothing else, so that after a run it has shrunk by about $e^{-\lambda\sum_t\eta_t}$. Find the factor for the core's default schedule (300 steps, peak $3\times10^{-3}$, warmup 30, decay over the last 60, $\lambda=0.1$), and for the 124M plan's 19,073 steps at nanoGPT's peak of $6\times10^{-4}$, with 2,000 warmup steps, nanoGPT's, and the core's decay over the last 20%. What happens to the row of a rare token?
+Under Module 5's rule, or nanoGPT's, the input embedding is decayed. In a model with its own output matrix, such as Module 5's, take the input embedding's row for a token that never appears: its gradient is always zero. Show that PyTorch's AdamW then multiplies the row by $1-\eta_t\lambda$ at every step $t$ and does nothing else, so that after a run it has shrunk by about $e^{-\lambda\sum_t\eta_t}$. Find the factor for the core's default schedule (300 steps, peak $3\times10^{-3}$, warmup 30, decay over the last 60, $\lambda=0.1$), and for the 124M plan's 19,073 steps at nanoGPT's peak of $6\times10^{-4}$, with Module 4's 715 warmup steps and the core's decay over the last 20%. What happens to the row of a rare token?
 ::: solution
-With $g=0$ at every step the moments stay at zero, so the Adam step is $0/(0+\epsilon)=0$, and only the decay acts: $\theta\leftarrow\theta(1-\eta_t\lambda)$. After the run the row is multiplied by $\prod_t(1-\eta_t\lambda)$, and since $\ln(1-x)\approx-x$ for small $x$, that is about $e^{-\lambda\sum_t\eta_t}$. The core's default schedule has multipliers summing to $15.5$ over the warmup ($\sum_{s=1}^{30}s/30$), 210 over the stable steps and $30.5$ over the decay ($\sum_{k=1}^{60}k/60$), 256 in all, so $\lambda\sum_t\eta_t=0.1\times3\times10^{-3}\times256=0.0768$ and the row keeps $e^{-0.0768}\approx0.926$ of its length; the exact product is 0.926 too. For the 124M plan the decay starts after step $19{,}073-3{,}815=15{,}258$: the multipliers sum to $1{,}000.5$ over the warmup, 13,258 over the stable steps and 1,908 over the decay, 16,166.5, so $\lambda\sum_t\eta_t=0.970$ and the row keeps 0.379 of its length. A rare token's row learns only in the steps whose batch contains the token, and is decayed in all the others; between its appearances it is pulled towards zero, the erosion the core's rule avoids by not decaying embeddings. For a token that never appears at all, the shrinking does no harm.
+With $g=0$ at every step the moments stay at zero, so the Adam step is $0/(0+\epsilon)=0$, and only the decay acts: $\theta\leftarrow\theta(1-\eta_t\lambda)$. After the run the row is multiplied by $\prod_t(1-\eta_t\lambda)$, and since $\ln(1-x)\approx-x$ for small $x$, that is about $e^{-\lambda\sum_t\eta_t}$. The core's default schedule has multipliers summing to $15.5$ over the warmup ($\sum_{s=1}^{30}s/30$), 210 over the stable steps and $30.5$ over the decay ($\sum_{k=1}^{60}k/60$), 256 in all, so $\lambda\sum_t\eta_t=0.1\times3\times10^{-3}\times256=0.0768$ and the row keeps $e^{-0.0768}\approx0.926$ of its length; the exact product is 0.926 too. For the 124M plan the decay starts after step $19{,}073-3{,}815=15{,}258$: the multipliers sum to 358 over the warmup, 14,543 over the stable steps and 1,908 over the decay, 16,809, so $\lambda\sum_t\eta_t=1.01$ and the row keeps 0.365 of its length. A rare token's row learns only in the steps whose batch contains the token, and is decayed in all the others; between its appearances it is pulled towards zero, the erosion the core's rule avoids by not decaying embeddings. For a token that never appears at all, the shrinking does no harm.
 ```check
 w3_ = [Rational(s0_ + 1, 30) if s0_ < 30 else (1 if s0_ < 240 else Rational(300 - s0_, 60)) for s0_ in range(300)]
 same(sum(w3_[:30]), Rational(31, 2))
@@ -823,13 +823,14 @@ for m0_ in w3_:
 rounds(prod3_, "0.926")
 same(19073 - round(Rational(2, 10)*19073), 15258)
 same(19073 - 15258, 3815)
-same(sum(Rational(s0_ + 1, 2000) for s0_ in range(2000)), Rational(2001, 2))
-same(15258 - 2000, 13258)
+same(round(Rational(375*10**6, 524288)), 715)
+same(sum(Rational(s0_ + 1, 715) for s0_ in range(715)), 358)
+same(15258 - 715, 14543)
 same(sum(Rational(k0_, 3815) for k0_ in range(1, 3816)), 1908)
-tot3_ = Rational(2001, 2) + 13258 + 1908
-same(tot3_, Rational(32333, 2))
-rounds(Rational(1, 10)*Rational(6, 10000)*tot3_, "0.970")
-rounds(exp(-Rational(1, 10)*Rational(6, 10000)*tot3_), "0.379")
+tot3_ = 358 + 14543 + 1908
+same(tot3_, 16809)
+rounds(Rational(1, 10)*Rational(6, 10000)*tot3_, "1.01")
+rounds(exp(-Rational(1, 10)*Rational(6, 10000)*tot3_), "0.365")
 ```
 :::
 ::::

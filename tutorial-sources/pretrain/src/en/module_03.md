@@ -29,7 +29,7 @@ This is `GPT.flops_per_token()` in `core.py`. It counts all $T\times T$ scores, 
 PaLM also separated two utilisations. **Hardware FLOPs utilisation** (HFU) counts every FLOP the chips execute, including forward passes repeated for activation checkpointing (third section). MFU counts only what the model needs, so extra work cannot raise it. PaLM 540B reached 46.2% MFU and 57.8% HFU. `torch.utils.flop_counter.FlopCounterMode` counts hardware FLOPs. Used as a context manager, it sees every operator that runs and adds up formulas for the matrix products and attention kernels, from their shapes; every other operator counts zero. For the project's default model it counts 12,025,856 FLOPs per token where the formula gives 11,894,784, 1.1% more, because the fused attention kernel recomputes the scores in its backward pass instead of storing them. With the explicit attention the counter and the formula agree exactly. They also agree for the 124M model, counted on PyTorch's **meta device**, which follows shapes without computing anything and takes the explicit path through attention: 854,654,976 FLOPs per token.
 
 ::: example Counting attention
-For the default model ($L=4$, $d=128$, $T=128$), attention's matrix products cost $4LdT=262{,}144$ FLOPs per token in the forward pass and $12LdT=786{,}432$ with the backward pass, 7.1% on top of the weights' 11,108,352. The fused kernel's backward pass recomputes $qk^\top$, another $2LdT=131{,}072$, and $11{,}894{,}784+131{,}072=12{,}025{,}856$, the counter's figure. FlashAttention-2's own kernel benchmarks count $4T^2d$ FLOPs per sequence and layer in the forward pass, halve that under a causal mask, and take 2.5 times as much for the backward pass, for the same reason: two matrix products forward, five backward with the recomputation (Dao, 2023). Forward and backward, that is $14LdT$ per token. For the 124M model at $T=1{,}024$, the attention term is 113,246,208 of its 854,654,976 FLOPs per token, 15.3% on top of the weights' term; halving it would lower $f$, and every MFU computed with it, by 6.6%.
+For the default model ($L=4$, $d=128$, $T=128$), attention's matrix products cost $4LdT=262{,}144$ FLOPs per token in the forward pass and $12LdT=786{,}432$ with the backward pass, 7.1% on top of the weights' 11,108,352. The fused kernel's backward pass recomputes $qk^\top$, another $2LdT=131{,}072$, and $11{,}894{,}784+131{,}072=12{,}025{,}856$, the counter's figure. FlashAttention-2's own kernel benchmarks count $4T^2d$ FLOPs per sequence and layer in the forward pass and 2.5 times as much for the backward pass, for the same reason: two matrix products forward, five backward with the recomputation (Dao, 2023). Forward and backward, that is $14LdT$ per token, the counter's $12LdT+2LdT$; under a causal mask the benchmarks halve it, to $7LdT$. For the 124M model at $T=1{,}024$, the attention term is 113,246,208 of its 854,654,976 FLOPs per token, 15.3% on top of the weights' term; halving it would lower $f$, and every MFU computed with it, by 6.6%.
 ```check
 same(4*4*128*128, 262144)
 same(12*4*128*128, 786432)
@@ -41,6 +41,7 @@ rounds(Rational(12025856, 11894784)*100 - 100, "1.1")
 same(Rational(4*128**2*128*4, 128), 262144)
 same((2 + Rational(5, 2)*2)*2*4*128*128, 14*4*128*128)
 same(14*4*128*128, 786432 + 131072)
+same(Rational(14, 2), 7)
 same(12*12*768*1024, 113246208)
 rounds(Rational(113246208, 854654976 - 113246208)*100, "15.3")
 rounds(Rational(113246208, 2*854654976)*100, "6.6")
@@ -181,7 +182,7 @@ sequences, in the notation of Narayanan and others (2021) that this series uses.
 **Activation checkpointing** keeps only some tensors, typically each block's input, and recomputes the rest during the backward pass. `GPTConfig(recompute=True)` wraps each block in `torch.utils.checkpoint.checkpoint(..., use_reentrant=False)`, and the lesson's `Recompute` wraps any submodule the same way. The non-reentrant version, which PyTorch's documentation recommends, stops recomputing as soon as it has rebuilt the tensors the backward pass needs, so a block's last product, by w2, is never recomputed. The compute block measures both sides of the trade. Checkpointing every block of the default model cuts the saved tensors from 155.2 to 71.1 MiB, leaves the loss and gradients identical bit for bit, and raises the counted FLOPs to 13,533,184 per token, 13.8% above the model's 11,894,784; checkpointing only the MLPs keeps 111.2 MiB for 7.2%. Against the 12,025,856 counted without checkpointing, that is 12.5% more arithmetic per token: at the same rate of hardware FLOPs a step takes 12.5% longer and MFU falls by a ninth, while HFU stays where it was. The usual rule of a third more compute, one more forward pass, holds for the blocks alone; here the output layer, more than half of the arithmetic, is not recomputed.
 
 ::: example Accounting for 155.2 MiB
-The default model's batch holds 2,048 tokens. In float32 each token keeps four blocks' 11,288 bytes, the final norm's input, reciprocal RMS and normalised value (1,028 bytes), the output layer's input (512), the loss's float32 log-probabilities over 8,192 tokens (32,768) and two token ids (16): 79,476 bytes. With the RoPE tables (16,384 bytes) and a 4-byte scalar, the batch keeps 162,783,236 bytes, 155.2 MiB, of which the log-probabilities are 64 MiB, 41%. Under autocast a block keeps 7,448 bytes per token and the output layer's input 256, and the bf16 copies of all 1,851,392 weights add 3,702,784 bytes: 128.3 MiB, only 17% less. With every block checkpointed, a token keeps the four blocks' float32 inputs (2,048 bytes), the final norm's tensors, the output layer's input, the log-probabilities and the ids: 71.1 MiB, 90% of it log-probabilities.
+The default model's batch holds 2,048 tokens. In float32 each token keeps four blocks' 11,288 bytes, the final norm's input, reciprocal RMS and normalised value (1,028 bytes), the output layer's input (512), the loss's float32 log-probabilities over 8,192 tokens (32,768) and two token ids (16): 79,476 bytes. With the RoPE tables (16,384 bytes) and a 4-byte scalar, the batch keeps 162,783,236 bytes, 155.2 MiB, of which the log-probabilities are 64 MiB, 41%. Under autocast a block keeps 7,448 bytes per token and the output layer's input 256, and the bf16 copies of all 1,851,392 weights add 3,702,784 bytes: 128.3 MiB, only 17% less. With every block checkpointed, a token keeps the four blocks' float32 inputs (2,048 bytes), the final norm's tensors, the output layer's input, the log-probabilities and the ids: 71.1 MiB, 90% of it log-probabilities. Under autocast the checkpointed blocks cast their weights again when they are recomputed, but the tied matrix's bf16 copy, 2 MiB, is kept for the output layer's backward pass, while that layer's input halves: 72.6 MiB, a little more than in float32.
 ```check
 per32_ = 4*11288 + (2*128 + 1)*4 + 128*4 + 4*8192 + 16
 same(per32_, 79476)
@@ -201,6 +202,7 @@ same(4*128*4, 2048)
 totck_ = 2048*(2048 + 1028 + 512 + 32768 + 16) + 16388
 rounds(Rational(totck_, 2**20), "71.1")
 rounds(Rational(64*2**20, totck_)*100, "90")
+rounds(Rational(totck_ - 2048*256 + 2*8192*128, 2**20), "72.6")
 ```
 :::
 
@@ -225,10 +227,10 @@ rounds(Rational(ck124_, 854654976)*100, "19.9")
 ```
 :::
 
-Finer choices cost less. Korthikanti and others (2022) recomputed only the parts of a block that hold much memory for little arithmetic, chiefly attention's scores and probabilities, which a fused kernel now never stores. Activation memory fell fivefold, the recomputation's overhead by over 90%, and a model of 530 billion parameters trained on 2,240 A100s at 54.2% MFU instead of the 42.1% it reached with full recomputation. PyTorch's `create_selective_checkpoint_contexts` takes a policy that decides operation by operation what to save and what to recompute; checkpointing only some of the blocks is the coarse version, and Chen and others (2016) showed that checkpointing segments of about $\sqrt L$ layers needs memory in proportion to $\sqrt L$ for one extra forward pass. Checkpoint only when memory forces it, and look first at what remains: with every block checkpointed, 64 of the default model's 71.1 MiB are the loss's log-probabilities, which a chunked or fused cross-entropy never holds whole ([AI Module 8](../ai/module_08_EN.html#s8)).
+Finer choices cost less. Korthikanti and others (2022) recomputed only the parts of a block that hold much memory for little arithmetic, chiefly attention's scores and probabilities, which a fused kernel now never stores, and split the tensors that tensor parallelism leaves whole, around the norms, along the sequence over the tensor-parallel ranks (sequence parallelism, Module 7). Each roughly halved activation memory and together they cut it fivefold; the recomputation's overhead fell by over 90%, and a model of 530 billion parameters trained on 2,240 A100s at 54.2% MFU instead of the 42.1% it reached with full recomputation. PyTorch's `create_selective_checkpoint_contexts` takes a policy that decides operation by operation what to save and what to recompute; checkpointing only some of the blocks is the coarse version, and Chen and others (2016) showed that checkpointing segments of about $\sqrt L$ layers needs memory in proportion to $\sqrt L$ for one extra forward pass. Checkpoint only when memory forces it, and look first at what remains: with every block checkpointed, 64 of the default model's 71.1 MiB are the loss's log-probabilities, which a chunked or fused cross-entropy never holds whole ([AI Module 8](../ai/module_08_EN.html#s8)).
 
 ::: compute Six measurements of one device
-The first block is the project's data code as Module 2 leaves it, whose one change from `core.py` is that `encode_to_file` encodes a special token's text as text, with two more imports. The second is the project's model and training code from `core.py`, with the three options this lesson is about, `recompute` in `GPTConfig` and `bf16` and `accum` in `TrainConfig`, and two additions: `fused` in `TrainConfig`, which `make_optimizer` passes to AdamW, and a `Recompute` wrapper that checkpoints any submodule. The third measures. Its `loss_of` is the forward pass of `train_step`, `counted_flops` counts with `FlopCounterMode` and `saved_bytes` with `saved_tensors_hooks`. It prints (1) FLOPs per token by formula and as counted under each lever; (2) the bytes kept for the backward pass, for the default model and, per token, for one block of the 124M model; (3) fused attention against the formula; (4) whether accumulation, checkpointing, bf16 and fused AdamW change the gradients or the weights; (5) the types under autocast; and (6) 20 training steps on the corpus in float32 and in bf16. It prints no timings, and takes about 25 seconds.
+The first block is the project's data code as Module 2 leaves it, as in `core.py`, with two more imports for this lesson's measurements. The second is the project's model and training code from `core.py`, with the three options this lesson is about, `recompute` in `GPTConfig` and `bf16` and `accum` in `TrainConfig`, and two additions: `fused` in `TrainConfig`, which `make_optimizer` passes to AdamW, and a `Recompute` wrapper that checkpoints any submodule. The third measures. Its `loss_of` is the forward pass of `train_step`, `counted_flops` counts with `FlopCounterMode` and `saved_bytes` with `saved_tensors_hooks`. It prints (1) FLOPs per token by formula and as counted under each lever; (2) the bytes kept for the backward pass, for the default model and, per token, for one block of the 124M model; (3) fused attention against the formula; (4) whether accumulation, checkpointing, bf16 and fused AdamW change the gradients or the weights; (5) the types under autocast; and (6) 20 training steps on the corpus in float32 and in bf16. It prints no timings, and takes about 25 seconds.
 ```python
 import atexit
 import contextlib
@@ -294,7 +296,7 @@ def token_bytes(tok):
 
 
 def encode_to_file(tok, texts, path):
-    """Encode documents, each followed by end-of-text, into a uint16 file; return it memory-mapped. The text
+    """Encode documents, each followed by end-of-text, into a uint16 file; return it memory-mapped.
     "<|endoftext|>" inside a document is encoded as text, so only the appended id marks a document's end."""
     assert tok.get_vocab_size() <= 2**16, "uint16 holds token ids below 65,536"
     eot = tok.token_to_id(EOT)
@@ -520,7 +522,6 @@ def lm_loss(logits, targets, z_loss=0.0):
     return ce + z_loss * torch.logsumexp(logits, dim=-1).pow(2).mean(), ce
 
 
-
 class Recompute(nn.Module):
     """New in Module 3: activation checkpointing for any part of a model. The wrapped module keeps only
     its inputs for the backward pass and runs again inside it."""
@@ -531,6 +532,7 @@ class Recompute(nn.Module):
 
     def forward(self, *args):
         return torch.utils.checkpoint.checkpoint(self.inner, *args, use_reentrant=False)
+
 
 @torch.no_grad()
 def generate(model, idx, n_new, temperature=1.0, top_k=None, seed=0):
@@ -950,10 +952,11 @@ def fast_step(model, opt, loader, tc, step, device):
         x, y = (t.to(device, non_blocking=True) for t in loader.next_batch())
         with torch.autocast(device.type, dtype=torch.bfloat16, enabled=tc.bf16):
             logits = model(x)
-        ce = lm_loss(logits, y)[0]
-        (ce / tc.accum).backward()
+        total, ce = lm_loss(logits, y, tc.z_loss)
+        (total / tc.accum).backward()
         loss += ce.detach() / tc.accum
-    grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), tc.clip)
+    # clip 0 means no clipping, as in clip_gradients; clip_grad_norm_ with max_norm 0 would zero every gradient
+    grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), tc.clip or float("inf"))
     opt.step()
     opt.zero_grad(set_to_none=True)
     return loss, grad_norm                                       # tensors: read them when logging
