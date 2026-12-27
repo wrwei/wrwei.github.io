@@ -547,6 +547,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pretraining-in-practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pretraining in Practice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reinforcement-learning" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -869,6 +880,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pretraining-in-practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pretraining in Practice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reinforcement-learning" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -988,15 +1010,29 @@ with Isabelle2025-2. <a href="formal-methods/model-verification/">Project in Eng
 <p><a href="ai/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Go to AI Tutorials</a></p>
 <hr />
 <h2 id="foundation-models-and-pre-training">Foundation Models and Pre-training<a class="headerlink" href="#foundation-models-and-pre-training" title="Permanent link">&para;</a></h2>
-<p>Sixteen modules in English and Chinese on the life of a foundation model: how a language model is
+<p>Twenty modules in English and Chinese on the life of a foundation model: how a language model is
 measured against the entropy floor, how pretraining grew into foundation models, tokenizers, the
 transformer as a language model and its pretraining objectives; collecting, deduplicating, mixing and
-documenting data; scaling laws, optimisation and stability at scale, and the cost of a run; and
-evaluating, adapting, extending and looking inside a model before release. A synthetic language whose
+documenting data; scaling laws, optimisation and stability at scale, and the cost of a run;
+evaluating, adapting, extending and looking inside a model before release; and, in depth, the modern
+decoder, what pre-training learns, long contexts and the anatomy of a real run. A synthetic language whose
 entropy is known exactly runs through the series. Worked examples whose numbers are checked, exercises
 with solutions, interactive demonstrations of byte-pair encoding, MinHash deduplication and scaling
 laws, and runnable Python examples that need only NumPy.</p>
 <p><a href="llm/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Foundation Models and Pre-training in English</a> · <a href="llm/index_ZH.html">基础模型与预训练（中文）</a></p>
+<hr />
+<h2 id="pretraining-in-practice">Pretraining in Practice<a class="headerlink" href="#pretraining-in-practice" title="Permanent link">&para;</a></h2>
+<p>Twelve modules in English and Chinese on running a pretraining job with the tools real teams use, the
+companion to Foundation Models and Pre-training. One project, a trainer of a few hundred lines in
+PyTorch, grows from one device to many: data stored as tokens and resumed exactly; throughput, mixed
+precision, fused kernels and memory on one device; μP and a schedule for the modern decoder; data
+parallelism, ZeRO and FSDP, tensor, pipeline and context parallelism; and the clusters and jobs that
+run them. The last part plans a run from a budget, steers it through spikes and failures, evaluates and
+releases the model, and ends with a recipe for a 124M model on one eight-GPU node. Several CPU processes
+stand in for GPUs, so every parallel scheme runs for real at toy size in checked examples, beside the
+GPU scripts and the figures published runs report; interactive demonstrations of parallel layouts,
+pipeline schedules and checkpoint intervals; runnable Python examples that need NumPy and PyTorch.</p>
+<p><a href="pretrain/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Pretraining in Practice in English</a> · <a href="pretrain/index_ZH.html">预训练实战（中文）</a></p>
 <hr />
 <h2 id="reinforcement-learning">Reinforcement Learning<a class="headerlink" href="#reinforcement-learning" title="Permanent link">&para;</a></h2>
 <p>Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic

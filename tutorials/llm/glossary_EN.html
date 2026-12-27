@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="llm" data-lessons="16" class="reference">
+  <body data-series="llm" data-lessons="20" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index.html">Foundation Models and Pre-training</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
-  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Predicting the next token<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Pretrain once, adapt many times<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tokens<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The transformer as a language model<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Training a tiny language model<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Pretraining objectives<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Where pretraining data comes from<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Duplicates and contamination<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Mixtures, repetition and documentation<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Scaling laws<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Optimisation at scale<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Stability, precision and the cost of a run<span class="dd-done" data-lesson="12"></span></a><a href="module_13_EN.html"><span class="dd-n">13</span>Evaluating a base model<span class="dd-done" data-lesson="13"></span></a><a href="module_14_EN.html"><span class="dd-n">14</span>Adapting a foundation model<span class="dd-done" data-lesson="14"></span></a><a href="module_15_EN.html"><span class="dd-n">15</span>Beyond text and beyond the transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_EN.html"><span class="dd-n">16</span>Inside a foundation model, and releasing one<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">What a foundation model is</span></a><a href="#part2"><span class="num">2</span><span class="side-t">The model and its objective</span></a><a href="#part3"><span class="num">3</span><span class="side-t">Data</span></a><a href="#part4"><span class="num">4</span><span class="side-t">Scale</span></a><a href="#part5"><span class="num">5</span><span class="side-t">Using and understanding foundation models</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Predicting the next token<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Pretrain once, adapt many times<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tokens<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The transformer as a language model<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Training a tiny language model<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Pretraining objectives<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Where pretraining data comes from<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Duplicates and contamination<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Mixtures, repetition and documentation<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Scaling laws<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Optimisation at scale<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Stability, precision and the cost of a run<span class="dd-done" data-lesson="12"></span></a><a href="module_13_EN.html"><span class="dd-n">13</span>Evaluating a base model<span class="dd-done" data-lesson="13"></span></a><a href="module_14_EN.html"><span class="dd-n">14</span>Adapting a foundation model<span class="dd-done" data-lesson="14"></span></a><a href="module_15_EN.html"><span class="dd-n">15</span>Beyond text and beyond the transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_EN.html"><span class="dd-n">16</span>Inside a foundation model, and releasing one<span class="dd-done" data-lesson="16"></span></a><a href="module_17_EN.html"><span class="dd-n">17</span>The modern decoder<span class="dd-done" data-lesson="17"></span></a><a href="module_18_EN.html"><span class="dd-n">18</span>What pretraining learns<span class="dd-done" data-lesson="18"></span></a><a href="module_19_EN.html"><span class="dd-n">19</span>Sequences and long context<span class="dd-done" data-lesson="19"></span></a><a href="module_20_EN.html"><span class="dd-n">20</span>Anatomy of a pretraining run<span class="dd-done" data-lesson="20"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">What a foundation model is</span></a><a href="#part2"><span class="num">2</span><span class="side-t">The model and its objective</span></a><a href="#part3"><span class="num">3</span><span class="side-t">Data</span></a><a href="#part4"><span class="num">4</span><span class="side-t">Scale</span></a><a href="#part5"><span class="num">5</span><span class="side-t">Using and understanding foundation models</span></a><a href="#part6"><span class="num">6</span><span class="side-t">Pretraining in depth</span></a></nav>
   <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="llm-code.zip">All the Python (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Foundation Models and Pre-training · Reference</div>
   <h1 class="module-title">Glossary</h1>
@@ -253,6 +253,30 @@
 <tr>
 <td>Replaced-token detection</td>
 <td>Labelling every token as original or replaced by a small generator, as ELECTRA does.</td>
+</tr>
+<tr>
+<td>Fill-in-the-middle (FIM)</td>
+<td>Training a decoder to write a missing middle by moving it after the suffix, behind sentinel tokens, and training left to right as usual.</td>
+</tr>
+<tr>
+<td>FIM rate</td>
+<td>The share of training documents rearranged for fill-in-the-middle.</td>
+</tr>
+<tr>
+<td>PSM and SPM</td>
+<td>The prefix–suffix–middle and suffix–prefix–middle orders of a fill-in-the-middle example.</td>
+</tr>
+<tr>
+<td>FIM-for-free</td>
+<td>Bavarian and others’ finding that fill-in-the-middle at rates up to 90% leaves left-to-right performance unchanged.</td>
+</tr>
+<tr>
+<td>Multi-token prediction</td>
+<td>Training extra output heads, or modules, to predict tokens beyond the next one at every position.</td>
+</tr>
+<tr>
+<td>Self-speculative decoding</td>
+<td>Speculative decoding in which a model’s own extra heads draft the tokens that its next-token head then checks.</td>
 </tr>
 </tbody>
 </table></div>
@@ -510,6 +534,42 @@
 <td>Data, tensor, pipeline and context parallelism</td>
 <td>Splitting the batch, each matrix multiplication, the layers, or a long sequence across GPUs.</td>
 </tr>
+<tr>
+<td>Adafactor</td>
+<td>An optimiser that stores a weight matrix’s second moment as row and column sums, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n+m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> numbers instead of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">nm\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">nm</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Lion</td>
+<td>An optimiser, found by program search, that steps by the sign of an interpolated momentum and keeps one state per parameter.</td>
+</tr>
+<tr>
+<td>Shampoo</td>
+<td>An optimiser that preconditions each weight matrix’s gradient from the left and the right with inverse roots of accumulated <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msup><mi>G</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">GG^\top</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal">G</span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>G</mi><mi mathvariant="normal">⊤</mi></msup><mi>G</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">G^\top G\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mord mathnormal">G</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>SOAP</td>
+<td>AdamW run in the eigenbasis of Shampoo’s two matrices, with the basis recomputed every few steps.</td>
+</tr>
+<tr>
+<td>Orthogonalisation</td>
+<td>Replacing a matrix <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">U\Sigma V^\top</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mord">Σ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span> by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><msup><mi>V</mi><mi mathvariant="normal">⊤</mi></msup><mo lspace="0em" rspace="0em"><mtext>:</mtext></mo></mrow><annotation encoding="application/x-tex">UV^\top\mathclose{\text{:}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">:</span></span></span></span></span></span> the same singular vectors, with every singular value set to 1.</td>
+</tr>
+<tr>
+<td>Newton–Schulz iteration</td>
+<td>A polynomial matrix iteration that pushes a matrix’s singular values towards 1 using only matrix products.</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td>An optimiser for hidden weight matrices that orthogonalises the momentum with a few Newton–Schulz steps.</td>
+</tr>
+<tr>
+<td>MuonClip</td>
+<td>Muon with QK-Clip, which rescales an attention head’s query and key weights when its largest logit exceeds a threshold; used to train Kimi K2.</td>
+</tr>
+<tr>
+<td>Matrix-based optimiser</td>
+<td>An optimiser that multiplies the gradient by matrices, as Shampoo, SOAP and Muon do, instead of scaling each entry separately.</td>
+</tr>
 </tbody>
 </table></div>
 <span class="section-anchor" id="part5"></span>
@@ -629,6 +689,241 @@
 <tr>
 <td>Model card</td>
 <td>A document released with a model stating its uses, training, evaluations, limits and ethical considerations.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Pretraining in depth</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Post-norm</td>
+<td>Normalising the stream after each residual addition, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>←</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">x\leftarrow\mathrm{Norm}(x+F(x))\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">Norm</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> as the original transformer did; without a warmup it trains badly or diverges.</td>
+</tr>
+<tr>
+<td>Pre-norm</td>
+<td>Normalising each sublayer’s input, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>←</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">x\leftarrow x+F(\mathrm{Norm}(x))\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">Norm</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which leaves the stream’s own path free of normalisation.</td>
+</tr>
+<tr>
+<td>Final norm</td>
+<td>The normalisation between a pre-norm model’s last block and its output layer, which undoes the stream’s growth with depth.</td>
+</tr>
+<tr>
+<td>RMSNorm</td>
+<td>Normalisation that divides a vector by its root mean square and multiplies it by a learned gain, without subtracting the mean.</td>
+</tr>
+<tr>
+<td>Logit soft-capping</td>
+<td>Replacing a logit <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span> by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><mi mathvariant="normal">/</mi><mi>c</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">c\tanh(z/c)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mord">/</span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which keeps it between <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">-c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal">c</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">c\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> Gemma 2 caps attention scores at 50 and output logits at 30.</td>
+</tr>
+<tr>
+<td>Sinusoidal positions</td>
+<td>Fixed vectors of sines and cosines at geometrically spaced frequencies, added to the embeddings by the original transformer.</td>
+</tr>
+<tr>
+<td>Rotary position embedding (RoPE)</td>
+<td>Turning each pair of query and key dimensions through an angle proportional to the position, so that a score depends on two positions only through their distance.</td>
+</tr>
+<tr>
+<td>RoPE base</td>
+<td>The constant <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> in RoPE’s frequencies <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mrow><mo>−</mo><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mi>h</mi></msub></mrow></msup><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">b^{-2i/d_h}\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0824em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">2</span><span class="mord mathnormal mtight">i</span><span class="mord mtight">/</span><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> a larger base slows the slowest pairs.</td>
+</tr>
+<tr>
+<td>ALiBi</td>
+<td>Positions entered as a penalty on attention scores proportional to the distance, with a fixed slope for each head.</td>
+</tr>
+<tr>
+<td>Gated MLP</td>
+<td>An MLP that multiplies two projections of its input entry by entry, one of them after a nonlinearity.</td>
+</tr>
+<tr>
+<td>SwiGLU</td>
+<td>A gated MLP whose gate is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi>z</mi><mtext> </mtext><mi>σ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{SiLU}(z)=z\,\sigma(z)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">SiLU</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>8</mn><mn>3</mn></mfrac></mstyle><mi>d</mi></mrow><annotation encoding="application/x-tex">\tfrac83d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">8</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">d</span></span></span></span> wide to match a ReLU MLP four times wider.</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>The keys and values of earlier tokens, kept in every layer so that generating a token need not recompute them.</td>
+</tr>
+<tr>
+<td>Multi-query attention</td>
+<td>Attention in which all query heads share one key head and one value head.</td>
+</tr>
+<tr>
+<td>Grouped-query attention</td>
+<td>Attention in which each group of query heads shares one key and value head, between multi-head and multi-query attention.</td>
+</tr>
+<tr>
+<td>In-context learning score</td>
+<td>The mean loss on the 500th token of a context minus that on the 50th, a measure of how much a model gains from its context (Olsson and others, 2022).</td>
+</tr>
+<tr>
+<td>Induction head</td>
+<td>An attention head that, at a token A, attends to the token that followed an earlier A and copies it, completing [A][B] … [A] with [B].</td>
+</tr>
+<tr>
+<td>Previous-token head</td>
+<td>An attention head that attends to the position just before its own and copies that token into the residual stream.</td>
+</tr>
+<tr>
+<td>K-composition</td>
+<td>A later attention head’s keys reading what an earlier head wrote into the residual stream, as an induction head reads a previous-token head.</td>
+</tr>
+<tr>
+<td>Phase change</td>
+<td>The narrow window early in training in which induction heads form, the in-context learning score falls to about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">-0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.4</span></span></span></span> nats and the loss curve shows a bump (Olsson and others, 2022).</td>
+</tr>
+<tr>
+<td>Smeared keys</td>
+<td>Keys mixed with the previous position’s key by a learned weight, which lets a single attention layer express an induction head.</td>
+</tr>
+<tr>
+<td>Copyable target</td>
+<td>In a sequence with a repeated stretch, a token that copying what followed the earlier occurrence of the current token predicts.</td>
+</tr>
+<tr>
+<td>Extractable</td>
+<td>Of a string in the training data: reproduced by greedy decoding when the model is prompted with the tokens that precede it there.</td>
+</tr>
+<tr>
+<td>Relevant documents</td>
+<td>For a factual question, the pretraining documents in which its main entity and its answer appear together (Kandpal and others, 2023).</td>
+</tr>
+<tr>
+<td>Knowledge extraction</td>
+<td>Using a stored fact to answer a question worded differently from the text the fact was learned from.</td>
+</tr>
+<tr>
+<td>Knowledge augmentation</td>
+<td>Rewriting the pretraining text about an entity in varied wordings and orders, which lets questions retrieve its facts (Allen-Zhu and Li, 2023).</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>Filling the rest of a row with tokens left out of the loss; the model still computes on them.</td>
+</tr>
+<tr>
+<td>Packing</td>
+<td>Putting several documents in one training row.</td>
+</tr>
+<tr>
+<td>Concatenation</td>
+<td>Packing by joining documents, each followed by an end-of-text token, into one stream cut into rows of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">T\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>End-of-text token</td>
+<td>A sentinel, such as <code>&lt;|endoftext|&gt;</code>, after every document to mark where it ends.</td>
+</tr>
+<tr>
+<td>Truncation</td>
+<td>Cutting a document across two rows, so that its second piece trains without the first as context.</td>
+</tr>
+<tr>
+<td>Best-fit packing</td>
+<td>Cutting only documents longer than <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">T\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> then placing the pieces, longest first, in the open row with the least room that holds each (Ding and others, 2024).</td>
+</tr>
+<tr>
+<td>Document mask</td>
+<td>A block-diagonal causal mask: each token attends only to the earlier tokens of its own document.</td>
+</tr>
+<tr>
+<td>Attention across documents</td>
+<td>Attention between unrelated documents in a packed row, which the causal mask alone allows.</td>
+</tr>
+<tr>
+<td>Wavelength</td>
+<td>For RoPE pair <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">i\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">i</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi><mi mathvariant="normal">/</mi><msub><mi>θ</mi><mi>i</mi></msub><mo lspace="0em" rspace="0em"><mtext>:</mtext></mo></mrow><annotation encoding="application/x-tex">2\pi/\theta_i\mathclose{\text{:}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">:</span></span></span></span></span></span> the number of tokens over which the pair completes one turn.</td>
+</tr>
+<tr>
+<td>Position interpolation</td>
+<td>Dividing every position by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msup><mi>T</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mi mathvariant="normal">/</mi><mi>T</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\kappa=T&#x27;/T\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">κ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so that a RoPE model run on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">T&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> tokens stays within the offsets it was trained on (Chen and others, 2023).</td>
+</tr>
+<tr>
+<td>YaRN</td>
+<td>Extending a RoPE model by interpolating the pairs that turn less than once within the training length, leaving those that turn more than 32 times, blending the rest, and adding an attention temperature (Peng and others, 2023).</td>
+</tr>
+<tr>
+<td>Per-source length upsampling</td>
+<td>Upsampling long documents within each source while keeping each source’s share of the mixture (Fu and others, 2024).</td>
+</tr>
+<tr>
+<td>Needle in a haystack</td>
+<td>A test that hides a fact at a chosen depth in long filler text and asks for it at the end (Kamradt, 2023).</td>
+</tr>
+<tr>
+<td>Effective context length</td>
+<td>In RULER, the longest length at which a model’s average score beats Llama 2 7B’s at 4K, 85.6% (Hsieh and others, 2024).</td>
+</tr>
+<tr>
+<td>Main phase</td>
+<td>The longest stage of a run, on the broad mixture at a high learning rate that is held or decays slowly.</td>
+</tr>
+<tr>
+<td>Annealing</td>
+<td>The last phase of a run, in which the learning rate falls to zero or near it, often while high-quality and target-domain data are upsampled.</td>
+</tr>
+<tr>
+<td>Mid-training</td>
+<td>OLMo 2’s name for a short stage after the main phase, on a focused mixture while the learning rate decays to zero.</td>
+</tr>
+<tr>
+<td>Long-context stage</td>
+<td>A late stage of pretraining on longer sequences, which extends the context window.</td>
+</tr>
+<tr>
+<td>Checkpoint averaging</td>
+<td>Averaging the weights of several checkpoints of one run; it removes much of the noise that a decay of the learning rate removes.</td>
+</tr>
+<tr>
+<td>Souping</td>
+<td>Averaging the weights of several runs that start from the same checkpoint, such as mid-training runs with different data orders.</td>
+</tr>
+<tr>
+<td>Decision accuracy</td>
+<td>The share of pairs of corpora that small experiments put in the same order as the large target models (Magnusson and others, 2025).</td>
+</tr>
+<tr>
+<td>Microannealing</td>
+<td>OLMo 2’s annealing test: judging a data source by annealing a trained model on a short mixture of it and web text, half and half.</td>
+</tr>
+<tr>
+<td>Silent data corruption</td>
+<td>Hardware computing wrong values without raising an error.</td>
+</tr>
+<tr>
+<td>Effective training time</td>
+<td>The share of elapsed time spent on useful training, after saves, lost work and restarts.</td>
+</tr>
+<tr>
+<td>Mean time between failures</td>
+<td>The average running time between interruptions of a job; it falls in inverse proportion to the number of GPUs.</td>
+</tr>
+<tr>
+<td>Young’s interval</td>
+<td>The checkpoint interval <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mi>δ</mi><mi>M</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2\delta M}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1078em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span></span></span></span> that balances the cost of saving against the work lost to failures.</td>
+</tr>
+<tr>
+<td>Spike score</td>
+<td>OLMo 2’s measure of spikes: the percentage of values in a series more than seven standard deviations from the rolling average of the previous 1,000.</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Restarting from a checkpoint before a problem, such as a loss spike, often skipping the batches around it.</td>
 </tr>
 </tbody>
 </table></div>

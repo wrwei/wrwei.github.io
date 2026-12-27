@@ -6631,6 +6631,9 @@ gradient shards less frequently. The benefit depends on actual resharding and ov
 <p>A long run is a process with recovery states, rather than a single optimiser loop.
 The same loss spike can arise from bad data, unstable arithmetic or a device failure.
 Record enough context to distinguish these causes before choosing a remedy.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_20_EN.html#operations">Foundation Models and Pre-training, Module 20</a> sets a checkpoint interval from Llama 3’s failure rate, and finishes a small run with a decay, an anneal on clean data and checkpoint averaging.</p>
+</div>
 <h3>Use the symptom to narrow the cause</h3>
 <p>A transient spike followed by recovery differs from steady divergence. Inspect loss,
 gradient norms, activation scales, attention-logit maxima, output log-normalisers and
@@ -6717,12 +6720,18 @@ The estimated overhead is about 10.4%. At assumed MTBF 633 hours, the interval b
 Halving write time shortens the optimal interval by <span class="math-i">1/\sqrt2</span>, rather than by half.
 These interruption rates are scenarios, not measured failure predictions for a new cluster.</p>
 </div>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_08_EN.html#alive">Pretraining in Practice, Module 8</a> injects a crash and a hang into a four-process CPU run, recovers it bit for bit from its last checkpoint, finds the rank the hang waits for, and sets this interval for a 1B checkpoint: about 10 minutes on a job that fails every 7.9 hours.</p>
+</div>
 <h3>Monitor quantities with actions attached</h3>
 <p>Log per-source loss, held-out loss, gradient and update-to-weight norms, learning rate,
 clipping share, activation scales, attention maxima and output normalisers. Also track
 tokens per second, peak memory, collective duration, stalled workers, source token
 counts and document boundaries. Every alert needs a response: inspect data, reproduce
 a numerical failure, restore a known checkpoint or investigate a device.</p>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_10_EN.html#watch">Pretraining in Practice, Module 10</a> logs each source’s loss, the gradient norm, the update ratio, the largest attention logit and the output’s log-normaliser, says what each points at and what it costs, and shows a shard of zeros driving the gradient norm to 27 times its median while the loss falls.</p>
+</div>
 <p>Known-answer tests and replica comparisons can expose silent corruption, but matching
 checksums do not detect a shared software bug. Domain and general evaluations remain
 necessary even when training loss and hardware health look normal. A mistaken mixture
@@ -7957,6 +7966,9 @@ change the second and third. Validation is measured on fixed windows in held-out
 stories. Those windows are correlated and need not be free of duplicate families
 across the document split; audit that issue before treating loss differences as
 precise generalisation estimates.</p>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_05_EN.html#consistency">Pretraining in Practice, Module 5</a> trains a small decoder with DDP on four CPU processes and matches one process at the same global batch to within float32 rounding, and <a href="../pretrain/module_06_EN.html#dcp">its Module 6</a> saves a sharded checkpoint on four processes and resumes it on two.</p>
+</div>
 <h3>Try this</h3>
 <ol>
 <li>At equal estimated FLOPs, train the 1.33M-parameter shape from Lab 3 on more
@@ -8327,6 +8339,9 @@ read from the measured table, rather than assumed for every architecture and
 learning rate. An intervention can widen the usable range while leaving a lower
 learning rate substantially better. Repeating this experiment with different
 seeds would test how much of each gap is stable.</p>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_10_EN.html#spikes">Pretraining in Practice, Module 10</a> turns a diagnosis like this into a policy for a running job: a stated rule flags the spike, and the run rolls back to its last good checkpoint and skips the offending data, which costs a CPU run 21 of its 640 steps.</p>
+</div>
 <h3>Try this</h3>
 <ol>
 <li>Log attention entropy per head during training. Compare its decline with loss
@@ -8343,6 +8358,9 @@ be tested across model widths, rather than inferred from one successful run.</li
 stages, activation checkpointing, micro-batch sizes, pipeline bubbles and checkpoint
 intervals. No datasets, model downloads or GPU are required. The formulas are estimates
 whose assumptions remain visible; a configuration that passes still needs a measured run.</p>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_09_EN.html#budget">Pretraining in Practice, Module 9</a> makes a whole plan with these formulas for a 124M and a 1B model, from the budget to tokens, memory per GPU, layout, GPU-hours, cost, checkpoints and a risk register, and checks every number.</p>
+</div>
 <h3>Step 1: parameter counts</h3>
 <p>Use a bias-free, RMSNorm, SwiGLU decoder. The hypothetical case-study configuration is
 the same one introduced in <a href="module_07_EN.html">Module 07</a>. The other rows let the
@@ -8469,6 +8487,9 @@ for replicas in (8, 64, 80):
 <p>ZeRO-3’s permanent weight shard is not its peak allocation. Computing a layer requires
 gathering its weights; communication buffers and overlapping gathers need extra memory.
 The fit table below is a component estimate, not a guarantee from the allocator.</p>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_06_EN.html#zero">Pretraining in Practice, Module 6</a> counts what each rank holds under DDP, ZeRO-1 and FSDP2 from the tensors themselves, on CPU processes, and finds PyTorch’s ZeRO-1 leaving one rank 3.5 times its share of Adam’s moments when a single tensor dominates the model.</p>
+</div>
 <h3>Step 4: activations, logits and fits</h3>
 <p>The approximate saved-activation budget for this recipe is
 <span class="math-i">BTL(12d+4n_{\text{kv}}d_{\text{head}}+6d_{\text{ff}})</span> bytes with fused attention.
@@ -8563,6 +8584,9 @@ MTBF 633.00 hours: checkpoint every 275.6 minutes (4.59 hours), estimated overhe
 is a rough planning model; shared network and storage failures need not follow it.
 The interval formula omits restart time and assumes complete, restorable checkpoints.
 Test recovery of optimiser, scheduler, RNG and data-loader state before a long run.</p>
+<div class="callout tip"><div class="callout-label">Tip — Pretraining in practice</div>
+<p><a href="../pretrain/module_07_EN.html#pipeline">Pretraining in Practice, Module 7</a> trains a model with PyTorch’s GPipe, 1F1B and interleaved schedules on CPU processes, checks this bubble formula against timelines of the schedules, and puts Llama 3 405B’s bubble at 48.4% of a step without interleaving and 10.5% with eight chunks per GPU.</p>
+</div>
 <h3>Step 6: reproduce the five-row shortcut table</h3>
 <p>Keep this table separate from the architecture-aware estimates above. It uses the
 rounded 9.5B parameter count and <span class="math-i">6ND</span> throughout, matching Section 1’s quick first

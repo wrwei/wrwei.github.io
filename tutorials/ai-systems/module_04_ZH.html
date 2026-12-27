@@ -112,7 +112,7 @@ random words in 1 MB      32 sectors,  1024 bytes fetched,  12.5% used
 <p>从步长 8 起，每个通道都落在自己的扇区中，效率不再下降：随机访问和步长 32 一样差。偏移一个字只让完美的访问稍差一点，多出一个扇区。寄存器那张表就是 NVIDIA 工具所做的占用率计算，只是没有考虑两条更细的规则：寄存器按线程束以 256 个为单位分配，所以 33 个寄存器按 40 个计；每个线程块还要预留 1 KB 共享内存，所以 57 KB 的线程块每个 SM 只放得下三个，而不是四个。这两条规则都不改变这里的任何数字。</p>
 <span class="section-anchor" id="elsewhere"></span>
 <div class="section-header"><span class="section-num">4</span><h2>本站相关内容</h2></div>
-<p><a href="../ai/module_10_ZH.html#s4">AI 系列模块 10</a> 解读 GPU 的规格表，<a href="../ai-maths/module_20_ZH.html#roofline">AI 与大语言模型的数学基础，模块 20</a> 解释屋顶线模型，它决定一个内核受计算限制还是受内存限制。<a href="../cs/module_09_ZH.html#s4">计算机科学基础，模块 9</a> 解释 CPU 上的缓存与局部性，合并访问把同样的思想用在线程束上。</p>
+<p><a href="../ai/module_10_ZH.html#s4">AI 系列模块 10</a> 解读 GPU 的规格表，<a href="../ai-maths/module_20_ZH.html#roofline">AI 与大语言模型的数学基础，模块 20</a> 解释屋顶线模型，它决定一个内核受计算限制还是受内存限制。<a href="../cs/module_09_ZH.html#s4">计算机科学基础，模块 9</a> 解释 CPU 上的缓存与局部性，合并访问把同样的思想用在线程束上。<a href="../pretrain/module_03_ZH.html#kernels">预训练实战，模块 3</a> 用 autocast 以 bf16 运行训练步中的矩阵乘积，张量核心以全速处理这种格式，并列出哪些运算仍保持 float32；<a href="../pretrain/module_03_ZH.html#measure">它的第一节</a>对训练步做性能剖析，看时间花在哪里。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
 <div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">步长为 2</span></div>

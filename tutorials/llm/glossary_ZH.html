@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="llm" data-lessons="16" class="reference">
+  <body data-series="llm" data-lessons="20" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">基础模型与预训练</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测下一个词元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一次预训练，多次适配<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>词元<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>作为语言模型的 Transformer<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>训练一个微型语言模型<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>预训练目标<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>预训练数据从哪里来<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>重复与数据污染<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>数据混合、重复与文档记录<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>缩放定律<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>大规模下的优化<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>稳定性、精度与一次训练的成本<span class="dd-done" data-lesson="12"></span></a><a href="module_13_ZH.html"><span class="dd-n">13</span>评估基座模型<span class="dd-done" data-lesson="13"></span></a><a href="module_14_ZH.html"><span class="dd-n">14</span>适配基础模型<span class="dd-done" data-lesson="14"></span></a><a href="module_15_ZH.html"><span class="dd-n">15</span>超越文本，也超越 Transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_ZH.html"><span class="dd-n">16</span>基础模型的内部与发布<span class="dd-done" data-lesson="16"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">什么是基础模型</span></a><a href="#part2"><span class="num">2</span><span class="side-t">模型与训练目标</span></a><a href="#part3"><span class="num">3</span><span class="side-t">数据</span></a><a href="#part4"><span class="num">4</span><span class="side-t">规模</span></a><a href="#part5"><span class="num">5</span><span class="side-t">使用与理解基础模型</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测下一个词元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一次预训练，多次适配<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>词元<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>作为语言模型的 Transformer<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>训练一个微型语言模型<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>预训练目标<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>预训练数据从哪里来<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>重复与数据污染<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>数据混合、重复与文档记录<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>缩放定律<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>大规模下的优化<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>稳定性、精度与一次训练的成本<span class="dd-done" data-lesson="12"></span></a><a href="module_13_ZH.html"><span class="dd-n">13</span>评估基座模型<span class="dd-done" data-lesson="13"></span></a><a href="module_14_ZH.html"><span class="dd-n">14</span>适配基础模型<span class="dd-done" data-lesson="14"></span></a><a href="module_15_ZH.html"><span class="dd-n">15</span>超越文本，也超越 Transformer<span class="dd-done" data-lesson="15"></span></a><a href="module_16_ZH.html"><span class="dd-n">16</span>基础模型的内部与发布<span class="dd-done" data-lesson="16"></span></a><a href="module_17_ZH.html"><span class="dd-n">17</span>现代解码器<span class="dd-done" data-lesson="17"></span></a><a href="module_18_ZH.html"><span class="dd-n">18</span>预训练学到了什么<span class="dd-done" data-lesson="18"></span></a><a href="module_19_ZH.html"><span class="dd-n">19</span>序列与长上下文<span class="dd-done" data-lesson="19"></span></a><a href="module_20_ZH.html"><span class="dd-n">20</span>一次预训练的全过程<span class="dd-done" data-lesson="20"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">什么是基础模型</span></a><a href="#part2"><span class="num">2</span><span class="side-t">模型与训练目标</span></a><a href="#part3"><span class="num">3</span><span class="side-t">数据</span></a><a href="#part4"><span class="num">4</span><span class="side-t">规模</span></a><a href="#part5"><span class="num">5</span><span class="side-t">使用与理解基础模型</span></a><a href="#part6"><span class="num">6</span><span class="side-t">深入预训练</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="llm-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">基础模型与预训练 · 参考</div>
   <h1 class="module-title">术语表</h1>
@@ -253,6 +253,30 @@
 <tr>
 <td>替换词元检测（replaced-token detection）</td>
 <td>像 ELECTRA 那样，把每个词元标为原始的，或被小型生成器替换过的。</td>
+</tr>
+<tr>
+<td>中间填充（fill-in-the-middle，FIM）</td>
+<td>训练解码器写出缺失的中间段：把中间段移到后缀之后，放在哨兵词元之后，再照常从左到右训练。</td>
+</tr>
+<tr>
+<td>FIM 比例（FIM rate）</td>
+<td>为中间填充而重新排列的训练文档所占的比例。</td>
+</tr>
+<tr>
+<td>PSM 和 SPM 顺序</td>
+<td>中间填充样本的前缀-后缀-中间顺序和后缀-前缀-中间顺序。</td>
+</tr>
+<tr>
+<td>FIM-for-free</td>
+<td>Bavarian 等的发现：比例最高到 90% 的中间填充不改变从左到右的性能。</td>
+</tr>
+<tr>
+<td>多词元预测（multi-token prediction）</td>
+<td>训练额外的输出头或模块，在每个位置预测下一个词元之后的词元。</td>
+</tr>
+<tr>
+<td>自投机解码（self-speculative decoding）</td>
+<td>一种投机解码：由模型自己的额外输出头起草词元，再由它的下一词元头检验。</td>
 </tr>
 </tbody>
 </table></div>
@@ -510,6 +534,42 @@
 <td>数据并行、张量并行、流水线并行和上下文并行（data, tensor, pipeline and context parallelism）</td>
 <td>分别把 batch、每次矩阵乘法、各层或一个长序列拆分到多块 GPU 上。</td>
 </tr>
+<tr>
+<td>Adafactor</td>
+<td>把权重矩阵的二阶矩存为行和与列和的优化器，只需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n+m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 个数，而不是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">nm</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">nm</span></span></span></span> 个。</td>
+</tr>
+<tr>
+<td>Lion</td>
+<td>通过程序搜索找到的优化器，按插值后动量的符号更新，每个参数只保存一个状态。</td>
+</tr>
+<tr>
+<td>Shampoo</td>
+<td>用累加的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msup><mi>G</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">GG^\top</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal">G</span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>G</mi><mi mathvariant="normal">⊤</mi></msup><mi>G</mi></mrow><annotation encoding="application/x-tex">G^\top G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mord mathnormal">G</span></span></span></span> 的逆根，从左右两侧对每个权重矩阵的梯度做预条件的优化器。</td>
+</tr>
+<tr>
+<td>SOAP</td>
+<td>在 Shampoo 两个矩阵的特征基中运行的 AdamW，每隔几步重新计算一次这个基。</td>
+</tr>
+<tr>
+<td>正交化（orthogonalisation）</td>
+<td>把矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">U\Sigma V^\top</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mord">Σ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span> 换成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><msup><mi>V</mi><mi mathvariant="normal">⊤</mi></msup><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">UV^\top\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>奇异向量不变，每个奇异值都设为 1。</td>
+</tr>
+<tr>
+<td>牛顿-舒尔茨迭代（Newton–Schulz iteration）</td>
+<td>一种多项式矩阵迭代，只用矩阵乘法就把矩阵的奇异值推向 1。</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td>用于隐藏权重矩阵的优化器，用几步牛顿-舒尔茨迭代对动量做正交化。</td>
+</tr>
+<tr>
+<td>MuonClip</td>
+<td>加上 QK-Clip 的 Muon：当某个注意力头最大的 logit 超过阈值时，QK-Clip 重新缩放这个头的查询和键权重；用于训练 Kimi K2。</td>
+</tr>
+<tr>
+<td>基于矩阵的优化器（matrix-based optimiser）</td>
+<td>像 Shampoo、SOAP 和 Muon 那样用矩阵去乘梯度，而不是对每个元素单独缩放的优化器。</td>
+</tr>
 </tbody>
 </table></div>
 <span class="section-anchor" id="part5"></span>
@@ -629,6 +689,241 @@
 <tr>
 <td>模型卡（model card）</td>
 <td>随模型发布的文档，说明模型的用途、训练、评估、局限和伦理方面的考虑。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>深入预训练</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后置归一化（post-norm）</td>
+<td>在每次残差相加之后对残差流做归一化，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>←</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">x\leftarrow\mathrm{Norm}(x+F(x))\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">Norm</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>原始的 Transformer 就是这样做的；不预热时训练效果差，甚至发散。</td>
+</tr>
+<tr>
+<td>前置归一化（pre-norm）</td>
+<td>对每个子层的输入做归一化，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>←</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">x\leftarrow x+F(\mathrm{Norm}(x))\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">Norm</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>让残差流自身的路径上没有归一化。</td>
+</tr>
+<tr>
+<td>最终归一化（final norm）</td>
+<td>前置归一化模型的最后一个块与输出层之间的归一化，它抵消残差流随深度的增长。</td>
+</tr>
+<tr>
+<td>均方根归一化（RMSNorm）</td>
+<td>把向量除以它的均方根、再乘以可学习增益的归一化，不减去均值。</td>
+</tr>
+<tr>
+<td>logit 软上限（logit soft-capping）</td>
+<td>把 logit <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span> 替换为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><mi mathvariant="normal">/</mi><mi>c</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c\tanh(z/c)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mord">/</span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>使它保持在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">-c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal">c</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 之间；Gemma 2 把注意力分数的上限设为 50，输出 logits 的上限设为 30。</td>
+</tr>
+<tr>
+<td>正弦位置编码（sinusoidal positions）</td>
+<td>由频率按几何级数分布的正弦和余弦组成的固定向量，原始的 Transformer 把它们加到嵌入上。</td>
+</tr>
+<tr>
+<td>旋转位置编码（rotary position embedding，RoPE）</td>
+<td>把查询和键的每一对维度旋转一个与位置成正比的角度，使分数只通过两个位置之间的距离依赖于它们。</td>
+</tr>
+<tr>
+<td>RoPE 基数（RoPE base）</td>
+<td>RoPE 频率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mrow><mo>−</mo><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mi>h</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">b^{-2i/d_h}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.888em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">2</span><span class="mord mathnormal mtight">i</span><span class="mord mtight">/</span><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span> 中的常数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">b\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>基数越大，最慢的坐标对转得越慢。</td>
+</tr>
+<tr>
+<td>线性偏置注意力（ALiBi）</td>
+<td>通过在注意力分数上施加与距离成正比的惩罚来引入位置，每个头有固定的斜率。</td>
+</tr>
+<tr>
+<td>门控 MLP（gated MLP）</td>
+<td>把输入的两个投影逐元素相乘的 MLP，其中一个先经过非线性函数。</td>
+</tr>
+<tr>
+<td>SwiGLU（门控线性单元）</td>
+<td>以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi>z</mi><mtext> </mtext><mi>σ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{SiLU}(z)=z\,\sigma(z)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">SiLU</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mclose">)</span></span></span></span> 为门控的门控 MLP，宽约 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>8</mn><mn>3</mn></mfrac></mstyle><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\tfrac83d\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">8</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>与宽度为其四倍的 ReLU MLP 参数持平。</td>
+</tr>
+<tr>
+<td>KV cache（key-value cache）</td>
+<td>在每一层中保存的之前各词元的键和值，使生成一个词元时不必重新计算它们。</td>
+</tr>
+<tr>
+<td>多查询注意力（multi-query attention）</td>
+<td>所有查询头共用一个键头和一个值头的注意力。</td>
+</tr>
+<tr>
+<td>分组查询注意力（grouped-query attention）</td>
+<td>每组查询头共用一个键头和一个值头的注意力，介于多头注意力和多查询注意力之间。</td>
+</tr>
+<tr>
+<td>上下文学习分数（in-context learning score）</td>
+<td>上下文第 500 个词元上的平均损失减去第 50 个词元上的平均损失，衡量模型从上下文中获益多少（Olsson 等，2022）。</td>
+</tr>
+<tr>
+<td>归纳头（induction head）</td>
+<td>一种注意力头：在词元 A 处，它关注较早一个 A 之后的词元并复制它，把 [A][B] … [A] 补全为 [B]。</td>
+</tr>
+<tr>
+<td>前一词元头（previous-token head）</td>
+<td>一种注意力头：关注紧挨在自身位置之前的位置，并把那个词元复制到残差流中。</td>
+</tr>
+<tr>
+<td>K 组合（K-composition）</td>
+<td>后一个注意力头的键读取前一个头写入残差流的内容，就像归纳头读取前一词元头那样。</td>
+</tr>
+<tr>
+<td>相变（phase change）</td>
+<td>训练早期的一个狭窄窗口，其间归纳头形成，上下文学习分数降到约 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">-0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.4</span></span></span></span> 奈特，损失曲线出现一个凸起（Olsson 等，2022）。</td>
+</tr>
+<tr>
+<td>涂抹键（smeared keys）</td>
+<td>按一个学到的权重与前一个位置的键相混合的键，它让单个注意力层就能表达归纳头。</td>
+</tr>
+<tr>
+<td>可复制的目标（copyable target）</td>
+<td>在含有一段重复的序列中，能通过复制当前词元较早那次出现之后的内容来预测的词元。</td>
+</tr>
+<tr>
+<td>可提取的（extractable）</td>
+<td>指训练数据中的某个字符串：用它在那里前面的词元提示模型时，贪心解码能复现它。</td>
+</tr>
+<tr>
+<td>相关文档（relevant documents）</td>
+<td>对一个事实性问题而言，其主要实体与答案同时出现的预训练文档（Kandpal 等，2023）。</td>
+</tr>
+<tr>
+<td>知识提取（knowledge extraction）</td>
+<td>用存储的事实回答一个问题，而这个问题的措辞不同于学到这条事实时的文本。</td>
+</tr>
+<tr>
+<td>知识增强（knowledge augmentation）</td>
+<td>把预训练文本中关于某个实体的内容改写成多样的措辞和顺序，使问题能够检索到它的事实（Allen-Zhu 和 Li，2023）。</td>
+</tr>
+<tr>
+<td>填充（padding）</td>
+<td>用不计入损失的词元补满一行的剩余部分；模型仍要在这些词元上计算。</td>
+</tr>
+<tr>
+<td>打包（packing）</td>
+<td>把几篇文档放进同一个训练行。</td>
+</tr>
+<tr>
+<td>拼接（concatenation）</td>
+<td>一种打包方式：把文档连成一条流，每篇后面跟一个文本结束词元，再切成长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 的行。</td>
+</tr>
+<tr>
+<td>文本结束词元（end-of-text token）</td>
+<td>放在每篇文档之后、标出其结束位置的哨兵词元，例如 <code>&lt;|endoftext|&gt;</code>。</td>
+</tr>
+<tr>
+<td>截断（truncation）</td>
+<td>把一篇文档切开分到两行，使它的第二段在训练时没有第一段作为上下文。</td>
+</tr>
+<tr>
+<td>最佳适应打包（best-fit packing）</td>
+<td>只切开长于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 的文档，再从最长的一段开始，把每段放进仍能容纳它、剩余空间最少的已开行中（Ding 等，2024）。</td>
+</tr>
+<tr>
+<td>文档掩码（document mask）</td>
+<td>块对角的因果掩码：每个词元只关注它所在文档中之前的词元。</td>
+</tr>
+<tr>
+<td>跨文档注意力（attention across documents）</td>
+<td>打包行中无关文档之间的注意力，只用因果掩码时是允许的。</td>
+</tr>
+<tr>
+<td>波长（wavelength）</td>
+<td>对 RoPE 的第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 对为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi><mi mathvariant="normal">/</mi><msub><mi>θ</mi><mi>i</mi></msub><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">2\pi/\theta_i\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>这一对转满一圈所经过的词元数。</td>
+</tr>
+<tr>
+<td>位置插值（position interpolation）</td>
+<td>把每个位置除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msup><mi>T</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mi mathvariant="normal">/</mi><mi>T</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\kappa=T&#x27;/T\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">κ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>使在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">T&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> 个词元上运行的 RoPE 模型保持在训练过的偏移范围之内（Chen 等，2023）。</td>
+</tr>
+<tr>
+<td>YaRN</td>
+<td>扩展 RoPE 模型的一种方法：对在训练长度内转不到一圈的坐标对插值，保持转超过 32 圈的不变，对其余的做混合，并加上注意力温度（Peng 等，2023）。</td>
+</tr>
+<tr>
+<td>按来源的长度上采样（per-source length upsampling）</td>
+<td>在每个来源内部对长文档上采样，同时保持每个来源在混合中的份额（Fu 等，2024）。</td>
+</tr>
+<tr>
+<td>大海捞针测试（needle in a haystack）</td>
+<td>把一条事实藏在长段无关文本中选定的深度处，并在最后要求模型说出它的测试（Kamradt，2023）。</td>
+</tr>
+<tr>
+<td>有效上下文长度（effective context length）</td>
+<td>在 RULER 中，模型平均分超过 Llama 2 7B 在 4K 下得分（85.6%）的最长长度（Hsieh 等，2024）。</td>
+</tr>
+<tr>
+<td>主阶段（main phase）</td>
+<td>一次训练中最长的阶段，在广泛的混合数据上以较高的学习率训练，学习率保持不变或缓慢衰减。</td>
+</tr>
+<tr>
+<td>退火（annealing）</td>
+<td>训练的最后阶段，学习率降到零或接近零，常常同时对高质量数据和目标领域数据上采样。</td>
+</tr>
+<tr>
+<td>中期训练（mid-training）</td>
+<td>OLMo 2 对主阶段之后一个短暂阶段的称呼：在一个有针对性的混合上训练，同时把学习率衰减到零。</td>
+</tr>
+<tr>
+<td>长上下文阶段（long-context stage）</td>
+<td>预训练后期在更长序列上训练的阶段，用来扩展上下文窗口。</td>
+</tr>
+<tr>
+<td>检查点平均（checkpoint averaging）</td>
+<td>对同一次训练的几个检查点的权重取平均；它能消除学习率衰减所消除的大部分噪声。</td>
+</tr>
+<tr>
+<td>模型汤（souping）</td>
+<td>对从同一个检查点出发的几次训练的权重取平均，例如数据顺序不同的几次中期训练。</td>
+</tr>
+<tr>
+<td>决策准确率（decision accuracy）</td>
+<td>小规模实验给出的语料对顺序与大型目标模型一致的比例（Magnusson 等，2025）。</td>
+</tr>
+<tr>
+<td>微退火（microannealing）</td>
+<td>OLMo 2 的退火测试：把一个数据来源与网页文本对半混合成一个短混合，在其上对已训练的模型退火，以此评判这个来源。</td>
+</tr>
+<tr>
+<td>静默数据损坏（silent data corruption）</td>
+<td>硬件算出错误的值却不报错。</td>
+</tr>
+<tr>
+<td>有效训练时间（effective training time）</td>
+<td>扣除保存、丢失的工作和重启之后，用于有效训练的时间占总耗时的比例。</td>
+</tr>
+<tr>
+<td>平均故障间隔时间（mean time between failures，MTBF）</td>
+<td>一个作业两次中断之间的平均运行时间；它与 GPU 数成反比下降。</td>
+</tr>
+<tr>
+<td>Young 间隔（Young’s interval）</td>
+<td>使保存的代价与故障丢失的工作相平衡的检查点间隔 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mi>δ</mi><mi>M</mi></mrow></msqrt><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt{2\delta M}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1078em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9322em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span><span style="top:-2.8922em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1078em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>尖峰分数（spike score）</td>
+<td>OLMo 2 衡量尖峰的指标：一个序列中偏离前 1,000 个值的滚动平均超过七个标准差的值所占的百分比。</td>
+</tr>
+<tr>
+<td>回滚（rollback）</td>
+<td>从问题（例如损失尖峰）出现之前的检查点重新开始，常常跳过问题前后的 batch。</td>
 </tr>
 </tbody>
 </table></div>

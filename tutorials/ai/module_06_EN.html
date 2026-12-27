@@ -4543,6 +4543,9 @@ the weights, and therefore <span class="math-i">\mathcal{L}</span>, unchanged.</
 kind of relationship. <strong>Multi-head attention</strong> runs <span class="math-i">h</span> attentions in parallel, each with its own
 projections into a smaller space of width <span class="math-i">d_k = d_v = d/h</span>, concatenates their outputs and mixes
 them with one more matrix:</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_18_EN.html#induction">Foundation Models and Pre-training, Module 18</a> watches an induction head form in a two-block model on repeated random sequences, and measures in-context learning as the loss falls along the context.</p>
+</div>
 <div class="math-d">\operatorname{MHA}(\mathbf{X}) = \big[\text{head}_1;\dots;\text{head}_h\big]\,\mathbf{W}_O,
 \qquad
 \text{head}_i = \operatorname{Attention}\big(\mathbf{X}\mathbf{W}_Q^{(i)},\
@@ -56153,6 +56156,9 @@ and <span class="math-i">h = 32</span>?</p>
 information between positions, and a <strong>feed-forward network</strong> (FFN), which transforms it within
 each position. Each sublayer reads the residual stream of <a href="#s4">Section 4</a> through a normalisation
 and adds its output back:</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_17_EN.html#norm">Foundation Models and Pre-training, Module 17</a> rebuilds a small decoder with pre-norm RMSNorm, RoPE and SwiGLU, and stress-tests no norm, post-norm and pre-norm at a high learning rate.</p>
+</div>
 <div class="math-d">\mathbf{X} \leftarrow \mathbf{X} + \operatorname{MHA}\big(\operatorname{Norm}(\mathbf{X})\big),
 \qquad
 \mathbf{X} \leftarrow \mathbf{X} + \operatorname{FFN}\big(\operatorname{Norm}(\mathbf{X})\big).</div>
@@ -56359,6 +56365,9 @@ softmax commutes with the relabelling and <span class="math-i">\mathbf{P}^\top\m
 output is <span class="math-i">\mathbf{P}</span> times the old output: unmasked attention is <strong>permutation-equivariant</strong>
 (<a href="#e4">Exercise 4</a> gives the full proof). With per-position FFNs and norms, so is the stack: “the
 valve isolates the pump” is processed as a shuffle of “the pump isolates the valve”.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_19_EN.html#extend">Foundation Models and Pre-training, Module 19</a> counts which RoPE pairs never complete a turn in training, and compares position interpolation, a larger base and YaRN for extending the context.</p>
+</div>
 <p>The causal mask breaks the symmetry partly: position <span class="math-i">t</span> sees exactly <span class="math-i">t</span> tokens, so a uniform
 head returns <span class="math-i">\mathbf{v}_1</span> at position 1 and an average of 100 values at position 100. Haviv et
 al. (2022) found that decoder-only models with no positional encoding still learn position this
@@ -116548,6 +116557,9 @@ vision encoder’s patch outputs into the token stream of a decoder (<a href="mo
 to read a model configuration is to separate the mathematical operation from its storage,
 parameter sharing and implementation. Changing the number of KV heads changes the model.
 Changing the kernel that computes the same attention usually changes only its execution.</p>
+<div class="callout tip"><div class="callout-label">Tip — Foundation-model refresher</div>
+<p><a href="../llm/module_17_EN.html#mlp-attention">Foundation Models and Pre-training, Module 17</a> sizes a SwiGLU MLP at equal parameters, and the KV cache of real models under multi-head, grouped-query and multi-query attention.</p>
+</div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
