@@ -56,4 +56,4 @@ lead: Keep the conditions beside each equation.
 | Bus bandwidth of an all-reduce | $\text{busbw}=\text{algbw}\cdot2(n-1)/n$ | nccl-tests' definition, algbw = size/time over $n$ ranks; should approach the hardware bottleneck's bandwidth |
 | Mean time between failures of a job | $M_N\approx M_8\cdot8/N$ | Kokolis and others (2025): falls in inverse proportion to the GPUs, most consistently from 32 up; 47.7 days for 8-GPU jobs, 7.9 hours measured for 1,024 |
 | Synchronous checkpoint pause | $\delta=12N/\text{write bandwidth}$ | fp32 weights and Adam's two moments; 6.43 s for the 1B model at an assumed 2 GB/s; an asynchronous save pauses only for the copy to host memory |
-| Exact time per checkpoint interval | $E=Me^{R/M}\bigl(e^{(\tau+\delta)/M}-1\bigr)$ | failures at random, also during saves and restarts; share lost $1-\tau/E$; to first order Module 20's $\delta/\tau+\tau/(2M)+R/M$ |
+| Exact time per checkpoint interval | $E=Me^{R/M}\bigl(e^{(\tau+\delta)/M}-1\bigr)$ | failures at random, also during saves and restarts; share lost $1-\tau/E$; to first order Foundation Models Module 20's $\delta/\tau+\tau/(2M)+R/M$ |

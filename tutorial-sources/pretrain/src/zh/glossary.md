@@ -61,3 +61,62 @@ lead: 查阅课程中使用的术语。
 | 冷却（cooldown） | WSD 调度的衰减阶段，这里是最后 20% 的步数 |
 | 梯度范数（gradient norm） | 裁剪前整个梯度的范数，每步都记录；几步之内的跃升往往伴随损失尖峰 |
 | 更新/权重比（update/weight ratio） | 一步对权重的改变量的范数除以权重的范数，它随学习率变化 |
+
+## 多设备 {#part2}
+
+| 术语 | 含义 |
+|---|---|
+| 进程组（process group） | 一起运行集合通信的进程；`dist.init_process_group` 加入默认进程组，设备网格为更大的并行布局划分它 |
+| rank（进程编号）与 world size（进程总数） | 进程在其组中的序号，从 0 到 $W-1$，以及进程数 $W$ |
+| 本地 rank（local rank） | 进程在其所在服务器的各进程中的序号，由它选定所用的 GPU；`torchrun` 把它设在 `LOCAL_RANK` 中 |
+| 后端（backend） | 为进程组搬运数据的库：NVIDIA GPU 用 NCCL，CPU 张量用 gloo |
+| 集合通信（collective） | 一个组的所有 rank 一起调用、各带一个形状约定好的张量的操作，例如 all-reduce；某个 rank 跳过它，其他 rank 就会一直等到超时 |
+| 全归约（all-reduce） | 在每个 rank 上留下所有 rank 的张量之和的集合通信；环形算法让每个 rank 发送张量的 $2(W-1)/W$ |
+| reduce-scatter | 对各 rank 的张量求和，并给每个 rank 留下和的 $W$ 分之一的集合通信 |
+| all-gather | 把每个 rank 的那一份拼接起来，留在每个 rank 上的集合通信 |
+| 总线带宽（bus bandwidth） | nccl-tests 按每条链路计的速率：测得的大小除以时间，all-reduce 再乘以 $2(W-1)/W$，reduce-scatter 和 all-gather 乘以 $(W-1)/W$，广播乘以 1；无论 $W$ 为多少，都可以与硬件的速率相比较 |
+| DDP | `DistributedDataParallel`：构造时广播 rank 0 的参数和缓冲区，然后在反向传播期间对每个桶做一次 all-reduce，以此对梯度求平均 |
+| 梯度桶（gradient bucket） | DDP 在梯度算完时把它们拷贝进去的扁平缓冲区，默认 25 MiB，第一个为 1 MiB；最后一个梯度一到，就对它做 all-reduce |
+| 通信钩子（communication hook） | 用 `register_comm_hook` 注册的函数，替代 DDP 对每个桶的 all-reduce，例如 `bf16_compress_hook` |
+| `no_sync` | DDP 的上下文管理器，它跳过 all-reduce，使几个微批量的梯度在本地累积，最后只做一次 all-reduce；前向传播必须在它之内 |
+| `torchrun` | PyTorch 的启动器：在每台服务器上为每块 GPU 启动一个进程，设置 `RANK`、`LOCAL_RANK`、`WORLD_SIZE`、`MASTER_ADDR` 和 `MASTER_PORT`；`--max-restarts` 大于默认值 0 时，任何进程失败都会让它重启整个组 |
+| 零冗余优化器（ZeRO） | Zero Redundancy Optimizer（Rajbhandari 等，2020）：把训练状态分片到各个 rank 上、而不是给每个 rank 复制一份的数据并行 |
+| ZeRO-1、ZeRO-2、ZeRO-3 | ZeRO 逐级累加的阶段：对优化器状态分片，再把梯度也分片，再连权重也分片；第三个阶段搬运的元素是数据并行的 1.5 倍 |
+| 全分片数据并行（FSDP） | Fully sharded data parallelism：PyTorch 的 ZeRO-3，在每个组的前向和反向传播之前收集它的权重，并对它的梯度做 reduce-scatter |
+| FSDP2 | PyTorch 的第二个 FSDP，`torch.distributed.fsdp.fully_shard`，它把每个参数作为 DTensor 沿第一维分片，并保持参数名不变 |
+| DTensor | PyTorch 的分布式张量：它记录自己的全局形状，以及在 rank 网格每一维上的一种放置方式（`Shard(dim)`、`Replicate()` 或 `Partial()`），并持有本 rank 的那一份；`to_local()` 给出这一份，`full_tensor()` 收集整个张量 |
+| 根模块（root，FSDP） | 最外层的分片模块，这里持有绑定的嵌入和最终归一化；FSDP2 默认让它的权重从前向传播到反向传播一直保持收集状态 |
+| `reshard_after_forward` | 一个组在前向传播之后是否释放收集来的权重，并为反向传播再收集一次；设为假时的行为类似 ZeRO-2，用内存换少一次收集 |
+| 预取（prefetching，FSDP） | 在当前组计算的同时，在单独的流上启动下一个组的 all-gather；在反向传播中，预取的是前向传播中排在前面的那个组 |
+| `MixedPrecisionPolicy` | FSDP2 的精度设置：`param_dtype` 用于收集的权重和计算，`reduce_dtype` 用于梯度归约（自 PyTorch 2.15 起，fp32 参数默认用 fp32） |
+| `ZeroRedundancyOptimizer` | PyTorch 为 DDP 提供的 ZeRO-1：把整个参数分配给各个 rank，每个 rank 更新自己的参数，再把它们广播出去 |
+| HSDP | 混合分片（hybrid sharding）：在二维网格上，每组 rank（一个节点）内部做 FSDP，组与组之间复制 |
+| 分布式检查点（DCP） | `torch.distributed.checkpoint`：每个 rank 写出自己的分片，rank 0 写出一个记录全局形状和偏移量的元数据文件，因此任何分片方式都能加载它 |
+| 重新分片（resharding） | 把检查点加载到不同数目的 rank 或不同的分片方式中，每个 rank 只读取其新分片所覆盖的切片 |
+| 异步检查点（asynchronous checkpoint） | 先把状态拷贝（暂存）到主机内存，再在训练继续进行的同时由后台线程或进程写出的保存方式（`dcp.async_save`） |
+| 张量并行（tensor parallelism） | 把每一层的矩阵拆分到一组 GPU 上，使每块 GPU 计算每一层的一部分；每个块每个微批量四次 all-reduce |
+| 列并行层与行并行层（column- and row-parallel layers） | 按输出特征拆分、不需要通信的线性层，以及按输入特征拆分、其部分和要做 all-reduce 的线性层；Megatron-LM 在 MLP 和注意力中把两者配对使用 |
+| 序列并行（sequence parallelism） | 同时沿序列拆分归一化和残差区域的张量并行，它把每次 all-reduce 变成字节数相同的一次 reduce-scatter 和一次 all-gather，并把这些激活值除以 $t$ |
+| 设备网格（device mesh） | 带有具名维度的 rank 数组，例如 (dp, pp, cp, tp)；在 `init_device_mesh` 中，最后一维由编号相邻的 rank 组成 |
+| 损失并行（loss parallelism） | 在按词表拆分的 logits 上计算交叉熵，每个词元交换三个数，而不是收集 $V$ 个 logits（PyTorch 中的 `loss_parallel()`） |
+| 流水线并行（pipeline parallelism） | 把层的堆叠拆分成位于不同 GPU 上的阶段，各阶段为每个微批量点对点地向前传递激活值、向后传回梯度 |
+| 流水线气泡（pipeline bubble） | 流水线的一步中，各阶段等待流水线填充和排空的时间所占的比例：$p$ 个阶段、$m$ 个微批量时为 $(p-1)/(m+p-1)$ |
+| GPipe | 先运行全部前向传播、再运行全部反向传播的流水线调度，因此每个阶段要持有全部 $m$ 个微批量的激活值 |
+| 1F1B | 流水线填满后交替进行一次前向传播和一次反向传播的调度（PipeDream-Flush）：气泡与 GPipe 相同，但最多只持有 $p$ 个微批量 |
+| 交错 1F1B（interleaved 1F1B） | 每块 GPU 持有 $v$ 个层分块的 1F1B，它把气泡时间除以 $v$，代价是 $v$ 倍的点对点通信量 |
+| 上下文并行（context parallelism） | 把每个序列拆分到多块 GPU 上；除注意力外，每一层只处理自己的词元，注意力则收集其他 GPU 的键和值 |
+| 环形注意力（ring attention） | 一种上下文并行：在环形排列的 GPU 之间传递键和值的块，同时在当前块上计算，再用在线 softmax 合并结果 |
+| 并行布局（layout，4D 并行） | 张量、上下文、流水线和数据并行的并行度，从最内层起依次排列，其乘积为 GPU 数：Llama 3 405B 在 16,384 块 GPU 上采用 $8\times1\times16\times128$ |
+| 会合（rendezvous） | 一个作业的各个 `torchrun` 代理在第一次集合通信之前交换地址、商定 rank 的会合点；c10d 后端的会合点是位于 `--rdzv-endpoint` 的一个键值存储 |
+| 弹性代理（elastic agent） | `torchrun` 在每个节点上的管理进程：它启动并监视各个工作进程，任何一个失败时就把它们全部停止并重启，最多 `--max-restarts` 次 |
+| 弹性作业（elastic job） | 节点数可以在最小值和最大值之间变化的作业（`--nnodes=min:max`）；丢失一个节点会留下一个更小、world size 也随之改变的组 |
+| 集合通信超时（collective timeout） | PyTorch 判定一次集合通信失败之前允许它等待的时间，在 `init_process_group` 中设置：默认 NCCL 为 10 分钟，其他后端为 30 分钟 |
+| 看门狗（watchdog） | NCCL 后端的线程，每秒检查一次尚未完成的集合通信，默认在超时或出错后、待飞行记录器转储完毕时中止进程 |
+| 飞行记录器（flight recorder） | PyTorch 为每个进程保存最近若干次集合通信（默认 2,000 次）的环形缓冲区，带有序号、状态和时间，失败时转储，由 `torchfrtrace` 合并 |
+| 挂起（hang） | 作业停止推进却不报错，直到超时触发；要检查的是那个从未到达其他 rank 正在等待的集合通信的 rank |
+| 掉队节点（straggler） | 能工作但很慢的 rank；在同步作业中，它决定每个 rank 的步时间，表现为在每次集合通信中最后到达 |
+| 原子检查点（atomic checkpoint） | 以临时名字写出、完成后再重命名的检查点，这样崩溃永远不会留下一个被截断的文件让重启去加载 |
+| 重新排队（requeue） | 节点故障后，Slurm 以同一个作业 ID 从脚本开头重启整个批处理作业（`--requeue`；次数记在 `SLURM_RESTART_COUNT` 中） |
+| JobSet | 一个 Kubernetes API，把一组 Job 作为一个整体运行，具有稳定的主机名，以及会把它们全部重建的失败策略 |
+| 容器镜像（container image） | 冻结的软件栈，例如 NGC 的 PyTorch 镜像，它固定了 PyTorch、它的 CUDA 库和 NCCL；主机只提供 GPU 驱动 |
+| 轨道（rail） | 一种网络设计：每个节点的第 $i$ 块网卡都连到同一台交换机，即第 $i$ 条轨道；NCCL 尽量让节点之间的通信走序号相同的网卡 |
