@@ -13,7 +13,7 @@ lead: Look up the terms used in the lessons.
 | Asynchronous execution | On a GPU, PyTorch queues each kernel and returns at once, waiting only when a result must reach the CPU, as at `.item()` |
 | TF32 | A tensor-core mode for float32 matrix products on NVIDIA GPUs since Ampere that rounds the inputs to 10 bits of fraction; off by default for matrix products |
 | Autograd | PyTorch's reverse-mode automatic differentiation: the forward pass records a graph, and `backward()` walks it and adds each gradient into `.grad` |
-| Saved tensors | The intermediate values autograd keeps from the forward pass for the backward pass, as Module 5's caches did by hand; `torch.autograd.graph.saved_tensors_hooks` sees each one (Module 3) |
+| Saved tensors | The intermediate values autograd keeps from the forward pass for the backward pass, as Foundation Models Module 5's caches did by hand; `torch.autograd.graph.saved_tensors_hooks` sees each one (Module 3) |
 | `nn.Module` | A model or layer whose parameters, buffers and submodules are registered when assigned, so that `parameters()`, `.to()` and `state_dict()` find them |
 | Buffer | A tensor a module keeps but does not train; in the state dict unless registered with `persistent=False` |
 | State dict | A mapping from the name of each parameter and persistent buffer to its tensor, used to save, load and port weights |

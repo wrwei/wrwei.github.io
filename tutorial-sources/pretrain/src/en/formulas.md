@@ -28,6 +28,5 @@ lead: Keep the conditions beside each equation.
 | μP width multiplier | $m=n_{\rm in}/n_{\rm in,0}$ | Per hidden matrix: its fan-in over its fan-in at the base width $d_0$ (`mup`'s `width_mult()`) |
 | μP for Adam, hidden matrices | rate $\eta/m$, spread $\sigma/\sqrt m$, AdamW decay $\lambda m$ | Embedding (tied output), gains and biases keep $\eta$ and $\sigma$; the decay grows because PyTorch's AdamW multiplies it by the rate |
 | μP output multiplier | logits $\times\,d_0/d$ | Tied or untied output layer; heads added at a fixed head width keep attention's $1/\sqrt{d_h}$ |
-| Warmup–stable–decay | $s(t)=(t+1)/t_{\rm w}$; 1; $(S-t)/(S-t_{\rm d})$ | Warmup $t<t_{\rm w}$; stable $t<t_{\rm d}=S-\mathrm{round}(0.2S)$; linear decay to 0 (`core.wsd`) |
 | Update/weight ratio | $r=\lVert\theta_{t+1}-\theta_t\rVert/\lVert\theta_t\rVert$ | Over all matrices, embeddings included; follows the learning rate |
 | KV cache per token | $2Lh_{kv}d_h\times2$ bytes | Keys and values in bf16; 36,864 bytes for the 124M model with $h_{kv}=12$ |
