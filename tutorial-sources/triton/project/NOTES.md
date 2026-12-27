@@ -8,8 +8,8 @@ Interpreter timings vary by about ±30% from run to run; treat them as guides.
 
 | File | What it is |
 |---|---|
-| `kernels.py` | The library: 1,024 lines, 719 of them code. Sections in lesson order. |
-| `test_kernels.py` | Tests and timings, 218 checks: `python3 -s test_kernels.py` (96 s; `--quick` 71 s without the compiled-code section; `--all-targets` compiles every kernel for sm_80 and gfx942 as well as sm_90; `--bench` adds timings at lesson sizes; both flags together 185 s). |
+| `kernels.py` | The library: 1,041 lines, 741 of them code (not blank, comment or docstring). Sections in lesson order. |
+| `test_kernels.py` | Tests and timings, 222 checks: `python3 -s test_kernels.py` (96 s; `--quick` 71 s without the compiled-code section; `--all-targets` compiles every kernel for sm_80 and gfx942 as well as sm_90; `--bench` adds timings at lesson sizes; both flags together 185 s). |
 | `NOTES.md` | This file. |
 
 ## Versions and sources
@@ -89,6 +89,10 @@ This was the hardest part to get right, and every lesson depends on it.
   `.to(ACC)` and rounds once at the store. Kernels without a backward (softmax, LayerNorm, matmul) use fp32.
 - **`DOT: tl.constexpr`**, the dtype `tl.dot`'s operands are cast to (`dot_type`): the input's own dtype, except
   bfloat16 in the interpreter, which becomes fp32 because of the bug below. On a GPU the cast is a no-op.
+- **Kernels read a 1-D gain or bias at unit stride**, so `rmsnorm_forward`, `rmsnorm_backward` and
+  `layernorm_forward` pass it through `.contiguous()` (a copy only when it is strided). Before this, a slice such as
+  `w[::2]` was read as the next 100 elements of its storage and gave a silently wrong result (Lesson 10's drafter found
+  errors up to 8.2); the test with a strided gain and bias fails on the old launchers.
 - **Launchers allocate on the input's device** and do not assume CPU, so `TRITON_INTERPRET=0 python ...` should run
   the same library on a GPU. **Not tested: no GPU here.**
 - Kernels that index rows of big tensors cast program ids to int64 (the softmax, RMSNorm and LayerNorm forward
@@ -146,6 +150,13 @@ This was the hardest part to get right, and every lesson depends on it.
   into one fp32 row with `tl.atomic_add`, `ATOMIC=False` writes a row of partial sums that `sum_rows_kernel` (like
   tutorial 05's `_layer_norm_bwd_dwdb`) adds in a fixed order. Tutorial 05 uses a lock-protected scheme instead; a run
   of rows per program is simpler to read and is what Liger does. Default 64 programs (on a GPU, a few per SM).
+  The program id is cast to int64 (as the forward row kernels and Liger's backward do). `COMPUTE_DW=False`
+  (`dw_mode=None`) skips dw, and `RMSNormFunction.backward` passes it when `ctx.needs_input_grad[1]` is false (a
+  frozen gain), as Liger's Function does: on sm_90 at BLOCK 1,024 and 4 warps, 40 registers and 16 bytes of shared
+  memory instead of 56 and 4,096.
+- The atomic is `atom.global.gpu.acq_rel.add.v4.f32` on sm_90 (vector atomics need compute capability 9.0 and PTX
+  8.1, `supportVectorizedAtomics` in `TargetInfo.cpp`) and scalar `.add.f32` on sm_80; with `sem="relaxed"` or
+  `"release"` and the result unused it becomes `red` (`useRed` in `LoadStoreOpToLLVM.cpp`; checked by compiling).
 - `swiglu_bwd_kernel` recomputes silu(a) (the Function saves only a and b).
 - RMSNorm saves exactly 1/rms beyond its inputs (256 bytes for 64 rows); SwiGLU saves nothing beyond its inputs while
   the eager chain saves two more tensors (8,000 bytes for 1,000 fp32 elements).
@@ -168,8 +179,14 @@ This was the hardest part to get right, and every lesson depends on it.
 - `fused_linear_cross_entropy_forward` follows Liger: tokens in chunks of `next_pow2(cdiv(N, cdiv(V, H)))` (the chunk's
   logits about as large as the N × H input), logits = x_c @ Wᵀ, the kernel turns them into their gradient, then
   dx_c = g @ W and dW += gᵀ @ x_c, with PyTorch's matmul for both products as Liger uses cuBLAS. The backward pass only
-  rescales the saved dx and dW. At 256 tokens, H 64, V 4,096 (fp32) the eager path saves 8.0 MiB, the fused one only dx
-  and dW (1.06 MiB), and holds 0.5 MiB of logits at a time.
+  rescales the saved dx and dW. Each chunk's logits are deleted before the next is made (`del logits`; without it the
+  line that makes a chunk runs while the name still holds the previous one, so two chunks are alive), and dW is
+  accumulated with `addmm_` when the logits' dtype is the accumulator's, with no V × H temporary per chunk; both as
+  Liger does. Liger's bf16 path, `torch.addmm(..., out_dtype=torch.float32)`, is not implemented in the CPU build
+  (`NotImplementedError` for `aten::addmm.dtype`). At 256 tokens, H 64, V 4,096 (fp32) the eager path saves 8.0 MiB,
+  the fused one only dx and dW (1.06 MiB); Liger's rule gives chunks of 4 tokens there (cdiv(4,096, 64) = 64,
+  cdiv(256, 64) = 4), so 64 KiB of logits exist at a time. Lesson 6 measures 512 tokens, H 256, V 4,096 (chunks of 32):
+  the forward and backward pass peak at exactly cV + NH + VH + cH fp32 values plus 8 bytes per token.
 
 ### Lessons 7–8: FlashAttention
 - `flash_fwd_kernel`: tutorial 06's FlashAttention-2 forward pass, rewritten for clarity: plain pointers instead of
@@ -185,9 +202,14 @@ This was the hardest part to get right, and every lesson depends on it.
   key block of a key-value head; it loops over the group's query heads, so **GQA needs no atomics**),
   `flash_bwd_dq_kernel` (one program per query block). Tutorial 06 computes dQ in the same launch as dK and dV; two
   kernels are easier to read. Only q, k, v, o and the log-sum-exp are saved.
-- Not included: sliding windows and RoPE fused into attention (Lesson 8 names them), fp8 attention, persistent and
-  warp-specialised variants, LayerNorm's backward, `triton.autotune` (with more than one config it fails without a
-  GPU, "0 active drivers", unless given a cost model; the prototype agent's finding).
+- Not included: Lesson 8's variants (its copy of the three kernels takes the document mask as spans, `doc_spans`, and
+  skips key and query blocks outside them, and adds a sliding window, `WINDOW`, and RoPE applied inside the kernels,
+  `ROPE` with the helper `rope`; with all three off its compiled facts match the table below). The library keeps the
+  id-per-token document mask of Lesson 7's kernel, which that lesson prints; Lesson 12 should take Lesson 8's copy if
+  it needs windows or fused RoPE, and note that fused RoPE spills 1,016 bytes per thread inside the dK/dV kernel's
+  loop on sm_80 at head width 128. Also not included: fp8 attention, persistent and warp-specialised variants,
+  LayerNorm's backward, `triton.autotune` (with more than one config it fails without a GPU, "0 active drivers",
+  unless given a cost model; the prototype agent's finding).
 
 ## Tests: what they check, errors and interpreter times
 
@@ -225,8 +247,8 @@ memory-bound at this size).
 
 Fixed costs per box: importing `kernels` (torch and triton) 1.1–1.3 s alone, up to 2.2 s under load; the first
 interpreted launch costs nothing noticeable (0.04 s); each `compile_for` 0.55–2.2 s. **Per program instance the
-interpreter costs 0.5–0.8 ms**: 2²⁰ elements take 0.54–0.89 s as 1,024 programs and 0.06–0.12 s as 64. Big blocks are
-the main lever.
+interpreter costs 0.5–0.8 ms** alone, and up to about 1.2–1.3 ms while other checks share the cores: 2²⁰ elements take
+0.54–0.89 s as 1,024 programs and 0.06–0.12 s as 64. Big blocks are the main lever.
 
 `test_kernels.py --bench`, alone ("1") and four copies at once on the 4 cores ("4 copies", range over the copies),
 with one OpenBLAS thread (the default `kernels.py` now sets); the last column is the same four copies with NumPy's
@@ -287,6 +309,15 @@ Not handled, or different from a GPU:
   `tl.inline_asm_elementwise` raises `NotImplementedError`.
 - **No bounds checking**: an unmasked load past the end of a tensor ran without an error (it reads whatever lies
   beyond the tensor). A missing mask is not caught here.
+- **No minimum `tl.dot` size**: the interpreter's `min_dot_size` is (1, 1, 1) (`interpreter.py`), where the NVIDIA
+  backend needs an inner dimension of at least 16 for 16-bit operands, 8 for fp32 (`min_dot_size` in its
+  `compiler.py`). Lesson 7's attention kernel runs here at head width 4; compiled at 8 in fp16 it fails with
+  "Input shapes should have M >= 1, N >= 1 and K >= 16". Compile a new tile shape once before trusting it.
+- **Each launch's arguments stay in a reference cycle** until Python's cycle collector runs: in
+  `GridExecutor._init_args_hst` the recursive closure `_to_cpu` refers to itself and holds the `storages` dict, so an
+  argument's storage is not freed when its last name goes (checked with `gc.disable()` and `weakref.finalize`).
+  Memory counts that follow storages with `weakref.finalize` (Lesson 6's `Held`) run `gc.collect()` before counting;
+  otherwise a chunk of logits that nothing uses still counts as alive.
 - **Programs run one at a time**, in grid order with the last axis fastest (checked with an atomic counter). Atomics
   are therefore deterministic and races cannot happen: a kernel with a race or a missing barrier passes here.
 - `num_warps`, `num_stages` and `tl.range` hints are ignored (they change nothing here; the prototype agent read the
@@ -328,7 +359,7 @@ Every kernel compiles for sm_80, sm_90 and gfx942 at training sizes (bf16 data, 
 | RMSNorm forward, BLOCK 4096, 8 warps | 39, 0, 32 | 34, 0, 32 | 21, 0, 32 | 4 × v4 |
 | LayerNorm forward, BLOCK 4096, 8 warps | 48, 0, 32 | 48, 0, 32 | 26, 0, 32 | 6 × v4 |
 | matmul 128 × 128 × 64, 8 warps, 3 stages | 185, 0, 65,536 | 124, 0, 98,304 | 130, 0, 65,536 | sm_80 64 `mma.sync`, 35 `cp.async` (counted by prefix, so including the `cp.async.commit_group` and `cp.async.wait_group` lines), 30 `ldmatrix`; sm_90 4 `wgmma.mma_async`; gfx942 48 `v_mfma` |
-| RMSNorm backward, BLOCK 4096, 8 warps | 103, 0, 8,192 | 108, 0, 8,192 | 57, 0, 16,384 | 6 × v4 |
+| RMSNorm backward, BLOCK 4096, 8 warps | 101, 0, 8,192 | 104, 0, 8,192 | 59, 0, 16,384 | 6 × v4 |
 | sum_rows 16 × 128 | 40, 0, 2,048 | 40, 0, 2,048 | 27, 0, 2,048 | 4 × v4 |
 | SwiGLU backward, BLOCK 1024 | 32, 0, 0 | 32, 0, 0 | 42, 0, 0 | 3 × v4 |
 | cross-entropy, BLOCK 32768, 32 warps | 51, 0, 128 | 63, 0, 128 | 54, 0, 128 | 8 × v4, 65 × `ex2.approx` |
@@ -404,4 +435,19 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
   marked (the mask along K is no longer constant over 8 neighbours), so padding A's storage alone does not help;
   128 × 256 tiles with 4 warps spill 1,584 bytes on sm_80 and 816 on sm_90, none on sm_100; `matmul` registers at 8 warps and 3 stages are 185
   (sm_80), 124 (sm_90) and 98 (sm_100).
+- Lesson 5: gradcheck (slow mode, PyTorch 2.16) runs 1 + 2 per input element + 1 forward passes (the last for the
+  undefined-gradient check) and 2 per output element + 2 backward passes: 162 and 122 for RMSNorm on 3 × 20 with its
+  gain. `F.rms_norm` on the CPU build keeps the normalised row (196,864 bytes for 64 × 768 fp32); on CUDA it goes
+  through `aten::_fused_rms_norm`, whose autograd node keeps the input, the gain and 1/rms only.
+- Lesson 6: Pretraining in Practice's eager loss with the z-loss on bf16 logits holds 10V bytes per token after the
+  forward pass and peaks at 22V + 8 bytes per token (+ 16 bytes) at the third fp32 temporary of the log-sum-exp's
+  backward pass; PyTorch's own memory profiler (`torch.profiler._memory_profiler`, CPU allocator events) gives the same
+  numbers once the targets (8 bytes per token) are left out. `torch.logsumexp` also makes a 4V scratch tensor inside
+  its forward pass, freed at once (peak 14V there).
+- Lesson 7: at head width 256 with BM = BN = 64 and 3 stages the forward kernel asks for 172,032 bytes of shared memory
+  on sm_80, above the A100's 166,912 per block (it compiles; the launch would raise `OutOfResources`); BN 32 needs
+  102,400, and sm_90 229,376, under the H100's 232,448.
+- Lesson 8: at head width 128 the sm_80 dK/dV kernel's 64 spilled bytes are 16 `STL` before the loops and 16 `LDL`
+  after them (none in either loop); with RoPE fused it spills 1,016 bytes, 80 `STL` and 101 `LDL` inside the
+  innermost loop of 1,691 instructions.
 

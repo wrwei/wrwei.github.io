@@ -473,6 +473,7 @@ def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
     rstd = torch.empty(x.shape[0], dtype=torch_dtype(acc_type(x)), device=x.device)
     rmsnorm_fwd_kernel[(x.shape[0],)](x, weight, y, rstd, x.stride(0), n_cols, eps,
@@ -504,6 +505,7 @@ def layernorm_fwd_kernel(x_ptr, w_ptr, b_ptr, y_ptr, mean_ptr, rstd_ptr, stride,
 def layernorm_forward(x, weight, bias, eps=1e-5):
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight, bias = weight.contiguous(), bias.contiguous()   # read at unit stride, like the gain of RMSNorm
     y = torch.empty_like(x)
     mean = torch.empty(x.shape[0], dtype=torch.float32, device=x.device)
     rstd = torch.empty_like(mean)
@@ -560,13 +562,17 @@ def softmax_eager(x):
 
 
 def tensor_bytes(tree):
-    return sum(x.numel() * x.element_size() for x in torch.utils._pytree.tree_leaves(tree) if isinstance(x, torch.Tensor))
+    """Bytes of the tensors in a nested structure; a broadcast view (an expand, as autograd makes of a mean's
+    gradient) counts at the size of its storage, not of its shape."""
+    return sum(min(x.numel() * x.element_size(), x.untyped_storage().nbytes())
+               for x in torch.utils._pytree.tree_leaves(tree) if isinstance(x, torch.Tensor))
 
 
 class Traffic(TorchDispatchMode):
     """Inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move, taking
     each operation as one kernel that reads every tensor argument and writes every result once; t.moves keeps
-    each operation's bytes read and bytes written."""
+    each operation's bytes read and bytes written. Views (view, expand, transpose) move nothing and are left
+    out."""
 
     def __init__(self):
         super().__init__()
@@ -574,10 +580,11 @@ class Traffic(TorchDispatchMode):
 
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         out = func(*args, **(kwargs or {}))
-        read, written = tensor_bytes((args, kwargs)), tensor_bytes(out)
-        self.ops.append(func.overloadpacket.__name__)
-        self.bytes += read + written
-        self.moves.append((read, written))
+        if not func.is_view:
+            read, written = tensor_bytes((args, kwargs)), tensor_bytes(out)
+            self.ops.append(func.overloadpacket.__name__)
+            self.bytes += read + written
+            self.moves.append((read, written))
         return out
 
 

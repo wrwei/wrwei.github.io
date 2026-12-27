@@ -323,6 +323,7 @@ def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
     rstd = torch.empty(x.shape[0], dtype=torch_dtype(acc_type(x)), device=x.device)
     rmsnorm_fwd_kernel[(x.shape[0],)](x, weight, y, rstd, x.stride(0), n_cols, eps,
@@ -354,6 +355,7 @@ def layernorm_fwd_kernel(x_ptr, w_ptr, b_ptr, y_ptr, mean_ptr, rstd_ptr, stride,
 def layernorm_forward(x, weight, bias, eps=1e-5):
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight, bias = weight.contiguous(), bias.contiguous()   # read at unit stride, like the gain of RMSNorm
     y = torch.empty_like(x)
     mean = torch.empty(x.shape[0], dtype=torch.float32, device=x.device)
     rstd = torch.empty_like(mean)
@@ -481,11 +483,12 @@ def tile_loads(num_pid_m, num_pid_n, num_k, group_m=1, cache_tiles=None, wave=No
 
 @triton.jit
 def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n_rows, n_cols, rows_per_program,
-                       BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr):
+                       BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr, COMPUTE_DW: tl.constexpr):
     # With xhat = x / rms and g = dy * w:  dx = (g - xhat * mean(g * xhat)) / rms,  dw = sum over rows of dy * xhat.
     # Each program takes a run of rows (as Liger Kernel's RMSNorm backward does), adds up its share of dw in
-    # registers, then either adds it into dw with atomics or writes it as one row of partial sums.
-    pid = tl.program_id(0)
+    # registers, then either adds it into dw with atomics or writes it as one row of partial sums. COMPUTE_DW=False
+    # (a frozen gain, as Liger's COMPUTE_DW) skips dw.
+    pid = tl.program_id(0).to(tl.int64)   # int64, as in the forward kernels: row * stride can pass 2^31
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     w = tl.load(w_ptr + cols, mask=mask, other=0.0).to(ACC)
@@ -498,11 +501,13 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
         g = dy * w
         dx = (g - xhat * tl.sum(g * xhat, axis=0) / n_cols) * rstd
         tl.store(dx_ptr + row * stride + cols, dx.to(dx_ptr.dtype.element_ty), mask=mask)
-        dw += dy * xhat
-    if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
-        tl.atomic_add(dw_ptr + cols, dw, mask=mask)
-    else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
-        tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
+        if COMPUTE_DW:
+            dw += dy * xhat
+    if COMPUTE_DW:
+        if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
+            tl.atomic_add(dw_ptr + cols, dw, mask=mask)
+        else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
+            tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
 
 
 @triton.jit
@@ -519,10 +524,11 @@ def sum_rows_kernel(in_ptr, out_ptr, n_rows, n_cols, BLOCK_R: tl.constexpr, BLOC
 
 
 def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
-    """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage").
-    On a GPU, `programs` would be a few per SM; here fewer programs run faster."""
+    """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
+    or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
-    x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()
+    x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
+    weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
     programs = programs or min(n_rows, 64)
     rows_per_program = triton.cdiv(n_rows, programs)
@@ -530,9 +536,17 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     dx = torch.empty_like(x)
     acc = torch_dtype(acc_type(x))
     atomic = dw_mode == "atomic"
-    dw_buf = torch.zeros(n_cols, dtype=acc, device=x.device) if atomic else x.new_empty(programs, n_cols, dtype=acc)
+    if dw_mode is None:
+        dw_buf = None
+    elif atomic:
+        dw_buf = torch.zeros(n_cols, dtype=acc, device=x.device)
+    else:
+        dw_buf = x.new_empty(programs, n_cols, dtype=acc)
     rmsnorm_bwd_kernel[(programs,)](dy, x, weight, rstd, dx, dw_buf, x.stride(0), n_rows, n_cols, rows_per_program,
-                                    BLOCK=triton.next_power_of_2(n_cols), ACC=acc_type(x), ATOMIC=atomic)
+                                    BLOCK=triton.next_power_of_2(n_cols), ACC=acc_type(x), ATOMIC=atomic,
+                                    COMPUTE_DW=dw_mode is not None)
+    if dw_mode is None:
+        return dx.reshape(shape), None
     if atomic:
         dw = dw_buf
     else:
@@ -546,14 +560,15 @@ class RMSNormFunction(torch.autograd.Function):
     def forward(ctx, x, weight, eps=1e-5, dw_mode="two-stage"):
         y, rstd = rmsnorm_forward(x, weight, eps)
         ctx.save_for_backward(x, weight, rstd)   # 1/rms per row: 4 bytes a row spare recomputing the sum of squares
-        ctx.dw_mode = dw_mode
+        ctx.dw_mode = dw_mode                    # not a tensor: kept on ctx
         return y
 
     @staticmethod
     def backward(ctx, dy):
         x, weight, rstd = ctx.saved_tensors
-        dx, dw = rmsnorm_backward(dy, x, weight, rstd, ctx.dw_mode)
-        return dx, dw, None, None
+        dw_mode = ctx.dw_mode if ctx.needs_input_grad[1] else None   # a frozen gain skips dweight
+        dx, dw = rmsnorm_backward(dy, x, weight, rstd, dw_mode)
+        return dx, dw, None, None                # one gradient per input of forward; None for eps and dw_mode
 
 
 def rmsnorm(x, weight, eps=1e-5, dw_mode="two-stage"):
@@ -717,7 +732,11 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
         _cross_entropy_rows(logits, targets[start:end], loss_rows[start:end], lse_rows[start:end], n_valid,
                             z_loss, ignore_index, None)  # now logits holds d loss / d logits
         dx[start:end] = logits @ weight
-        dweight += (logits.T @ x[start:end]).to(acc)
+        if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
+            dweight.addmm_(logits.T, x[start:end])
+        else:
+            dweight += (logits.T @ x[start:end]).to(acc)
+        del logits                                        # free this chunk before the next is made, as Liger does
     ce = loss_rows.sum() / n_valid
     return ce + z_loss * lse_rows.square().sum() / n_valid, ce, dx, dweight.to(weight.dtype)
 

@@ -112,7 +112,8 @@ COMPILE_JOBS = {   # kernel: (signature, constexprs, aligned integer arguments, 
                       {"num_warps": 8, "num_stages": 3}),
     "rmsnorm_bwd_kernel": (dict(ptrs("dy_ptr", "x_ptr", "w_ptr", "dx_ptr"), rstd_ptr="*fp32", dw_ptr="*fp32",
                                 stride="i32", n_rows="i32", n_cols="i32", rows_per_program="i32"),
-                           {"BLOCK": 4096, "ACC": tl.float32, "ATOMIC": False}, ("stride", "n_cols"), {"num_warps": 8}),
+                           {"BLOCK": 4096, "ACC": tl.float32, "ATOMIC": False, "COMPUTE_DW": True},
+                           ("stride", "n_cols"), {"num_warps": 8}),
     "sum_rows_kernel": (dict(in_ptr="*fp32", out_ptr="*fp32", n_rows="i32", n_cols="i32"),
                         {"BLOCK_R": 16, "BLOCK_C": 128}, ("n_cols",), {}),
     "swiglu_bwd_kernel": (dict(ptrs("a_ptr", "b_ptr", "dout_ptr", "da_ptr", "db_ptr"), n="i32"),
@@ -266,7 +267,7 @@ else:
         check(f"softmax {target}: one 128-bit load, exp as ex2.approx, warp shuffles for max and sum",
               f["count"]["ld.global.v4"] == 1 and f["count"]["ex2.approx"] > 0 and f["count"]["shfl.sync"] > 0,
               f"{f['count']}, {f['registers']} registers, shared {f['shared']}", s)
-    for name in ("softmax_kernel", "rmsnorm_fwd_kernel", "layernorm_fwd_kernel"):
+    for name in ("softmax_kernel", "rmsnorm_fwd_kernel", "layernorm_fwd_kernel", "rmsnorm_bwd_kernel"):
         sig, const, al, opts = COMPILE_JOBS[name]
         c = K.compile_for(getattr(K, name), "sm_90", sig, const, aligned=al, **opts)
         check(f"{name}: the row offset is computed in int64 (65,536 rows of 50,304 pass 2^31)",
@@ -380,6 +381,26 @@ dx2, dw2 = K.rmsnorm_backward(dy, x, w, rstd, "two-stage", programs=16)
 dx3, dw3 = K.rmsnorm_backward(dy, x, w, rstd, "atomic", programs=300)
 check("atomic and two-stage dweight agree", torch.equal(dx1, dx2) and err(dw1, dw2) < 1e-6, f"{err(dw1, dw2):.1e}")
 check("atomics repeat exactly in the interpreter (programs run one after another)", torch.equal(dw1, dw3))
+dx4, dw4 = K.rmsnorm_backward(dy, x, w, rstd, None, programs=16)
+check("dw_mode=None skips dweight and leaves dx unchanged", dw4 is None and torch.equal(dx2, dx4))
+x, w = randn(37, 100).requires_grad_(), randn(100)
+K.rmsnorm(x, w).sum().backward()
+xr = x.detach().clone().requires_grad_()
+F.rms_norm(xr, (100,), w, 1e-5).sum().backward()
+check("a frozen gain (needs_input_grad[1] False): no dweight, dx still right", w.grad is None and err(x.grad, xr.grad) < 1e-5,
+      f"err {err(x.grad, xr.grad):.1e}")
+wide, x = randn(200), randn(37, 100)
+w_s, b_s = wide[::2], wide[1::2]                  # strided views of one storage: every other element
+y, _ = K.rmsnorm_forward(x, w_s)
+yl, _, _ = K.layernorm_forward(x, w_s, b_s)
+xg, wg = x.clone().requires_grad_(), wide.clone().requires_grad_()
+K.rmsnorm(xg, wg[::2]).sum().backward()
+xr, wr = x.clone().requires_grad_(), wide.clone().requires_grad_()
+F.rms_norm(xr, (100,), wr[::2], 1e-5).sum().backward()
+e = max(err(y, K.rmsnorm_ref(x, w_s)), err(yl, K.layernorm_ref(x, w_s, b_s)), err(xg.grad, xr.grad),
+        err(wg.grad, wr.grad))
+check("a strided gain and bias (w[::2]) are read right by the norm launchers, forward and backward", e < 1e-5,
+      f"err {e:.1e}")
 for mode in ("atomic", "two-stage"):
     x64, w64 = torch.randn(4, 24, dtype=F64), torch.randn(24, dtype=F64)
     ok, s = timed(torch.autograd.gradcheck, lambda x, w: K.rmsnorm(x, w, 1e-5, mode),
@@ -469,9 +490,10 @@ x, W = randn(256, 64).requires_grad_(), randn(4096, 64, scale=0.1).requires_grad
 targets = torch.randint(0, 4096, (256,))
 eager, _ = K.saved_bytes(lambda x, W: K.cross_entropy_ref(x @ W.T, targets)[0], x, W)
 fused, _ = K.saved_bytes(lambda x, W: K.fused_linear_cross_entropy(x, W, targets)[0], x, W)
+chunk = min(triton.next_power_of_2(triton.cdiv(256, triton.cdiv(4096, 64))), 256)   # Liger's rule: 4 tokens
 print(f"  fused linear, 256 tokens, H 64, V 4096, fp32: eager saves {eager / 2**20:.1f} MiB (logits and more), fused "
-      f"{fused / 2**20:.2f} MiB (dx and dweight); logits at once: {32 * 4096 * 4 / 2**20:.1f} MiB "
-      f"(chunks of 32 tokens)")
+      f"{fused / 2**20:.2f} MiB (dx and dweight); logits at once: {chunk * 4096 * 4 / 2**10:.0f} KiB "
+      f"(chunks of {chunk} tokens)")
 check("fused linear cross-entropy saves only dx and dweight", fused == (256 * 64 + 4096 * 64) * 4)
 print(f"  cross-entropy kernel traffic, 8 x 1024 tokens, V 50304, bf16: "
       f"{K.cross_entropy_bytes(8192, 50304, 2) / 2**30:.2f} GiB, H100 "
@@ -578,7 +600,7 @@ check("fp32 -> bf16 casts truncate (a GPU rounds to nearest even): bf16 results 
 w = torch.zeros(4, dtype=BF16)
 try:
     K.rmsnorm_bwd_kernel[(1,)](randn(1, 4), randn(1, 4), randn(4), torch.ones(1), torch.empty(1, 4), w, 4, 1, 4, 1,
-                                BLOCK=4, ACC=tl.bfloat16, ATOMIC=True)
+                                BLOCK=4, ACC=tl.bfloat16, ATOMIC=True, COMPUTE_DW=True)
     raised = ""
 except Exception as e:   # the interpreter wraps the error
     raised = str(e)

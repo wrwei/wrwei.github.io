@@ -6,7 +6,7 @@ needs: Modules 1 and 2; Pretraining in Practice, Module 3, helps
 lead: Put Triton kernels behind PyTorch's autograd. Decide what the forward pass keeps, derive and write the backward passes of RMSNorm and SwiGLU, sum a weight's gradient over rows with atomics or in two stages, and prove every gradient with gradcheck.
 goals:
   - Wrap a forward and a backward kernel in `torch.autograd.Function`, saving tensors with `ctx.save_for_backward`, returning one gradient per input (None for the rest), skipping a frozen gain's gradient by `ctx.needs_input_grad` and making incoming gradients contiguous; then test it with `gradcheck` in float64, and know what that runs and why float32 fails it
-  - Derive RMSNorm's backward pass, $dx=r\,(g-\hat x\,\overline{g\odot\hat x})$ with $g=dy\odot w$ and $dw=\sum dy\odot\hat x$ over rows, and SwiGLU's, and keep only what they need: 4 bytes per row for RMSNorm where eager PyTorch keeps 3,076 at width 768, so 6.55 MB instead of 5.04 GB for the 25 norms of one micro-batch of the 124M model
+  - Derive RMSNorm's backward pass, $dx=r\,(g-\hat x\,\overline{g\odot\hat x})$ with $g=dy\odot w$ and $dw=\sum dy\odot\hat x$ over rows, and SwiGLU's, and keep only what they need: 4 bytes per row for RMSNorm where RMSNorm written as eager operators keeps 3,076 at width 768, so 6.55 MB instead of 5.04 GB for the 25 norms of one micro-batch of the 124M model
   - Sum a weight's gradient over rows with `tl.atomic_add` or with partial sums and a second pass, explain why atomics change a GPU's result in its last bits from run to run while the interpreter always adds in program order, and bound the difference: for 132 partial sums in float32, at most $2\gamma_{131}=1.56\times10^{-5}$ of the sum of their magnitudes
 ---
 
@@ -14,7 +14,7 @@ Part 1's kernels compute forward passes. Training also needs their gradients, an
 
 ## A kernel behind autograd {#function}
 
-A `torch.autograd.Function` has two static methods. `forward(ctx, *inputs)` computes the output, here by launching kernels, and leaves on `ctx` what the backward pass will need. `backward(ctx, *grad_outputs)` receives the gradient of the loss with respect to each output and returns the gradient with respect to each input. That is a **vector–Jacobian product**: the incoming gradient, a row vector, times the Jacobian of the outputs with respect to the inputs, computed without ever forming the Jacobian, as reverse-mode automatic differentiation does for every operation ([AI Module 2](../ai/module_02_EN.html#s4)). The Function is called through `.apply`, and autograd records it in the graph like any built-in operation. The project's RMSNorm, with this lesson's one change marked:
+A `torch.autograd.Function` has two static methods. `forward(ctx, *inputs)` computes the output, here by launching kernels, and leaves on `ctx` what the backward pass will need. `backward(ctx, *grad_outputs)` receives the gradient of the loss with respect to each output and returns the gradient with respect to each input. That is a **vector–Jacobian product**: the incoming gradient, a row vector, times the Jacobian of the outputs with respect to the inputs, computed without ever forming the Jacobian, as reverse-mode automatic differentiation does for every operation ([AI Module 2](../ai/module_02_EN.html#s4)). The Function is called through `.apply`, and autograd records it in the graph like any built-in operation. The project's RMSNorm:
 
 ```python norun
 class RMSNormFunction(torch.autograd.Function):
@@ -28,7 +28,7 @@ class RMSNormFunction(torch.autograd.Function):
     @staticmethod
     def backward(ctx, dy):
         x, weight, rstd = ctx.saved_tensors
-        dw_mode = ctx.dw_mode if ctx.needs_input_grad[1] else None   # new: a frozen gain skips dweight
+        dw_mode = ctx.dw_mode if ctx.needs_input_grad[1] else None   # a frozen gain skips dweight
         dx, dw = rmsnorm_backward(dy, x, weight, rstd, dw_mode)
         return dx, dw, None, None                # one gradient per input of forward; None for eps and dw_mode
 
@@ -41,13 +41,13 @@ Four rules come from the docstrings of PyTorch 2.16's `torch/autograd/function.p
 
 - **One gradient per input.** `backward` "should return as many tensors, as there were inputs to forward", and None for an input that is not a tensor or does not require gradients. `eps` and `dw_mode` are a float and a string, so the last two are None. Return two values and autograd stops with "returned an incorrect number of gradients (expected 4, got 2)"; return a tensor for `eps` and it complains that "the corresponding forward input was not a Variable".
 - **Tensors through `save_for_backward`, everything else on `ctx`.** `save_for_backward` is called at most once and only with tensors, and `backward` reads them back from `ctx.saved_tensors`. It is more than bookkeeping. Before handing a saved tensor back, autograd checks that nothing changed it in place since the forward pass, and saved-tensor hooks, which the byte counts below rely on, see only tensors saved this way. The docstring asks for it "to prevent incorrect gradients and memory leaks". Change the input in place between the passes and the backward pass refuses to run: the tensor "is at version 1; expected version 0 instead". Kept as `ctx.x`, the same tensor gives a wrong gradient without a word: in the compute block, $dx$ off by 81% of its largest entry.
-- **`ctx.needs_input_grad`** is a tuple of booleans, one per input. When the gain is frozen, as in fine-tuning that trains only some weights, its gradient is wasted work: a sum over every row of the batch. The lesson's copy of the backward kernel gains a `COMPUTE_DW` switch, as the RMSNorm backward of Liger Kernel (Hsu and others, 2024) has in its source at commit b8acbbe, and the Function passes `dw_mode=None` when `needs_input_grad[1]` is false. Compiled for an H100, the kernel without the sum needs 40 registers instead of 48 and 16 bytes of shared memory instead of 4,096.
-- **Contiguity.** "The strides of the gradients passed to backward are undefined: they are not guaranteed to be contiguous or to match the strides of the corresponding forward outputs." The commonest case is the first one a test meets: `y.sum().backward()` sends back a single 1 broadcast to the shape of `y`, a tensor with strides (0, 0). The backward kernel reads `dy` as rows `stride` elements apart, so given that tensor it would read far past a storage of one element, and the interpreter has no bounds checks to catch it (Module 1). `rmsnorm_backward` calls `.contiguous()` on `dy`, which copies only when it must; Liger wraps both methods in an `ensure_contiguous` decorator that does the same for every tensor argument.
+- **`ctx.needs_input_grad`** is a tuple of booleans, one per input. When the gain is frozen, as in fine-tuning that trains only some weights, its gradient is wasted work: a sum over every row of the batch. The backward kernel has a `COMPUTE_DW` switch, and the Function passes `dw_mode=None` when `needs_input_grad[1]` is false, as the RMSNorm of Liger Kernel (Hsu and others, 2024) does in its source at commit b8acbbe. Compiled for an H100, the kernel without the sum needs 40 registers instead of 56 and 16 bytes of shared memory instead of 4,096.
+- **Contiguity.** "The strides of the gradients passed to backward are undefined: they are not guaranteed to be contiguous or to match the strides of the corresponding forward outputs." The commonest case is the first one a test meets: `y.sum().backward()` sends back a single 1 broadcast to the shape of `y`, a tensor with strides (0, 0). The backward kernel reads `dy` as rows `stride` elements apart, so given that tensor it would read far past a storage of one element, and the interpreter has no bounds checks to catch it (Module 1). `rmsnorm_backward` calls `.contiguous()` on `dy`, and on the gain, which the kernel also reads at unit stride; it copies only when it must; Liger wraps both methods in an `ensure_contiguous` decorator that does the same for every tensor argument.
 
-What should the forward pass keep? Every saved tensor is written to memory in the forward pass, held there until the backward pass, and read back, so the rule is to keep what is expensive to recompute and cheap to hold, and to recompute the rest. RMSNorm's backward pass needs the normalised row $\hat x=x\,r$, with $r=1/\mathrm{rms}$. It could keep $\hat x$, $C$ numbers per row; keep only $x$ and recompute $r$ with a second reduction; or keep $x$ and $r$, one number per row. Module 2's forward kernel already writes $r$, and Liger's comment beside the same store explains why: $r$ "is much smaller compared to X_row", and caching it saves the backward pass "4 operations (*, sum, /, sqrt)". PyTorch 2.16 has a fused operator of the same design, `aten._fused_rms_norm`, which returns the output and $r$ for its backward to use (`decompositions.py` in `torch/_decomp`); on this machine's CPU build it runs, like `F.rms_norm`, as the six eager operators of Module 2, which keep $\hat x$. SwiGLU's activation needs $\sigma(a)$, and the library keeps only the inputs $a$ and $b$ and recomputes it: one exponential per element in a kernel that waits on memory anyway (Module 1). Liger made the same choice and reports the same speed as its baseline with roughly 1.6 times less peak memory at a sequence length of 16,384 on an A100, "by recomputing the SiLU(·) ... outputs during the backward pass" (Hsu and others, 2024).
+What should the forward pass keep? Every saved tensor is written to memory in the forward pass, held there until the backward pass, and read back, so the rule is to keep what is expensive to recompute and cheap to hold, and to recompute the rest. RMSNorm's backward pass needs the normalised row $\hat x=x\,r$, with $r=1/\mathrm{rms}$. It could keep $\hat x$, $C$ numbers per row; keep only $x$ and recompute $r$ with a second reduction; or keep $x$ and $r$, one number per row. Module 2's forward kernel already writes $r$, and Liger's comment beside the same store explains why: $r$ "is much smaller compared to X_row", and caching it saves the backward pass "4 operations (*, sum, /, sqrt)". PyTorch 2.16's `F.rms_norm` goes through a fused operator of the same design, `aten._fused_rms_norm`, which returns the output and $r$ (`decompositions.py` in `torch/_decomp`), and whose autograd node on a GPU keeps the input, the gain and $r$ (`FusedRmsNormBackward0` in PyTorch's generated `Functions.h`); on this machine's CPU build the operator has only its decomposition into the six eager operators of Module 2, which keep $\hat x$. SwiGLU's activation needs $\sigma(a)$, and the library keeps only the inputs $a$ and $b$ and recomputes it: one exponential per element in a kernel that waits on memory anyway (Module 1). Liger made the same choice and reports the same speed as its baseline with roughly 1.6 times less peak memory at a sequence length of 16,384 on an A100, "by recomputing the SiLU(·) ... outputs during the backward pass" (Hsu and others, 2024).
 
 ::: example What RMSNorm keeps
-For 64 rows of 768 in float32, the Function keeps 256 bytes beyond its inputs, one $r$ per row. `F.rms_norm` keeps 196,864: $\hat x$, $64\times768\times4=196{,}608$ bytes, and the same 256 bytes of $r$. Per row that is $4C+4=3{,}076$ bytes against 4, 769 times as much. The 124M model of Pretraining in Practice has 25 RMSNorms, two in each of its 12 blocks and one before the output layer, and they run in float32 even under autocast ([Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#memory)). For one micro-batch of 65,536 tokens, eager PyTorch keeps $25\times65{,}536\times3{,}076$ bytes, 5.04 GB, where the Function keeps $25\times65{,}536\times4$, 6.55 MB. SwiGLU's activation keeps $a$ and $b$ either way, but `F.silu(a) * b` also keeps $\mathrm{silu}(a)$: at $d_{\rm ff}=2{,}048$ in bf16 that is 4,096 bytes per token in each of 12 layers, 3.22 GB per micro-batch that the fused kernel recomputes instead.
+For 64 rows of 768 in float32, the Function keeps 256 bytes beyond its inputs, one $r$ per row. `F.rms_norm` on this CPU build, six eager operators, keeps 196,864: $\hat x$, $64\times768\times4=196{,}608$ bytes, and the same 256 bytes of $r$. Per row that is $4C+4=3{,}076$ bytes against 4, 769 times as much. The 124M model of Pretraining in Practice has 25 RMSNorms, two in each of its 12 blocks and one before the output layer, and they run in float32 even under autocast ([Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#memory)). For one micro-batch of 65,536 tokens, RMSNorm written as eager operators, as Hugging Face's `LlamaRMSNorm` writes it and as the model's `nn.RMSNorm` runs on this CPU build, keeps $25\times65{,}536\times3{,}076$ bytes, 5.04 GB, where the Function, like PyTorch's fused operator on a GPU, keeps $25\times65{,}536\times4$, 6.55 MB. SwiGLU's activation keeps $a$ and $b$ either way, but `F.silu(a) * b` also keeps $\mathrm{silu}(a)$: at $d_{\rm ff}=2{,}048$ in bf16 that is 4,096 bytes per token in each of 12 layers, 3.22 GB per micro-batch that the fused kernel recomputes instead.
 ```check
 same(64*768*4, 196608)
 same(196608 + 64*4, 196864)
@@ -82,7 +82,7 @@ with the bar a mean over the row's $C$ entries. This is equation (2) of the Lige
 @triton.jit
 def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n_rows, n_cols, rows_per_program,
                        BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr, COMPUTE_DW: tl.constexpr):
-    pid = tl.program_id(0)
+    pid = tl.program_id(0).to(tl.int64)   # int64, as in the forward kernels: row * stride can pass 2^31
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     w = tl.load(w_ptr + cols, mask=mask, other=0.0).to(ACC)
@@ -104,7 +104,7 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
             tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
 ```
 
-The masked lanes need no care here: they load $x=0$ and $dy=0$, so $\hat x$, $g$ and their product are 0 there and add nothing to the row's sum. Each program loads $w$ once for all its rows and keeps its share of $dw$ in registers, in `ACC`: float32 for training, float64 when `gradcheck` tests the same code. $dx$ is rounded to the input's type once, at the store.
+The masked lanes need no care here: they load $x=0$ and $dy=0$, so $\hat x$, $g$ and their product are 0 there and add nothing to the row's sum. Each program loads $w$ once for all its rows and keeps its share of $dw$ in registers, in `ACC`: float32 for training, float64 when `gradcheck` tests the same code. $dx$ is rounded to the input's type once, at the store. The program number is widened to int64, as in Module 2's row kernels and Liger's, so that `row * stride` cannot overflow.
 
 SwiGLU's activation, $\mathrm{out}=\mathrm{silu}(a)\odot b$ with $\mathrm{silu}(a)=a\,\sigma(a)$, is elementwise, so its backward pass is too. With $\sigma'=\sigma(1-\sigma)$, the product rule gives $\mathrm{silu}'(a)=\sigma(a)+a\,\sigma(a)(1-\sigma(a))$, and with $d_{\rm out}$ the incoming gradient:
 $$
@@ -161,17 +161,18 @@ How do you know a backward kernel is right? `torch.autograd.gradcheck` compares 
 $$
 \frac{f(x+h)-f(x-h)}{2h}
 $$
-of every output gives one column, at two forward passes per input element. The **analytical** Jacobian is built row by row from the backward pass, one call per output element with a one-hot output gradient. It is built twice, and the two must agree exactly unless `nondet_tol` is given, or gradcheck reports that the "backward is not reentrant". Then the two Jacobians are compared with `torch.allclose`: every entry must satisfy $|a-n|\le10^{-5}+10^{-3}|n|$, for analytical $a$ and numerical $n$. Two more backward calls follow, one with a zero output gradient, which must give zero gradients, and one with undefined output gradients. For RMSNorm on a $3\times20$ input with its gain, 80 input elements and 60 outputs, that is $1+160+1=162$ forward passes and $120+2=122$ backward passes, which the compute block counts. The check catches a plausible wrong derivative at once: a SwiGLU backward that takes $\mathrm{silu}'(a)$ to be $\sigma(a)$, forgetting the product rule, stops with "Jacobian mismatch for output 0 with respect to input 0". With `fast_mode=True`, gradcheck compares one random projection $v^\top Ju$ of the Jacobian instead of all of it, which Module 8 needs for attention: a full check of even a small grouped-query attention, with 1,536 input elements, runs 3,072 forward passes.
+of every output gives one column, at two forward passes per input element. The **analytical** Jacobian is built row by row from the backward pass, one call per output element with a one-hot output gradient. It is built twice, and the two must agree exactly unless `nondet_tol` is given, or gradcheck reports that the "backward is not reentrant". Then the two Jacobians are compared with `torch.allclose`: every entry must satisfy $|a-n|\le10^{-5}+10^{-3}|n|$, for analytical $a$ and numerical $n$. Two more backward calls follow, one with a zero output gradient, which must give zero gradients, and one with undefined output gradients. For RMSNorm on a $3\times20$ input with its gain, 80 input elements and 60 outputs, that is $1+160+1=162$ forward passes, the last one made for the call with undefined gradients, and $120+2=122$ backward passes, which the compute block counts. The check catches a plausible wrong derivative at once: a SwiGLU backward that takes $\mathrm{silu}'(a)$ to be $\sigma(a)$, forgetting the product rule, stops with "Jacobian mismatch for output 0 with respect to input 0". With `fast_mode=True`, gradcheck compares one random projection $v^\top Ju$ of the Jacobian instead of all of it, which Module 8 needs for attention: a full check of even a small grouped-query attention, with 1,536 input elements, runs 3,072 forward passes.
 
 gradcheck needs float64. Its docstring says that the defaults "are designed for input of double precision" and that the check "will likely fail" otherwise, and the reason is rounding. The kernels compute in `ACC`, which is float64 for float64 inputs, so gradcheck tests the very source that trains in float32. What it cannot test is the precision the kernels train in, so the compute block also compares float32 and float16 gradients with PyTorch's autograd, computed in float32 from the same inputs: within $10^{-5}$ of the largest gradient in float32, and within $2^{-10}$ of it in float16, one float16 step: the kernels compute in float32 and round once, which costs at most half a step.
 
 ::: example Why gradcheck needs float64
 An input near 3 lies between 2 and 4, where float32 numbers are $2^{-22}=2.38\times10^{-7}$ apart. Each of $x\pm10^{-6}$ is rounded by up to half of that, so the step that is really taken, nominally $2\times10^{-6}$, can be off by $2.38\times10^{-7}$, 11.9% of it, before the two outputs are rounded too. gradcheck allows 0.1% plus $10^{-5}$. In float64 the numbers there are $2^{-51}=4.44\times10^{-16}$ apart, and the step is off by at most $2.2\times10^{-10}$ of itself. What the central difference itself neglects, $h^2|f'''|/6=1.7\times10^{-13}|f'''|$, is smaller still. The compute block measures it on SwiGLU: central differences in float32 miss by up to a tenth of the largest derivative, and 18 of 20 entries fail gradcheck's test; in float64 they miss by $2\times10^{-10}$, and none fails.
 ```check
-holds(2 < 3)
-holds(3 < 4)
+same(floor(log(3, 2)), 1)
+same(Float(2)**(floor(log(3, 2)) - 23), Float(2)**-22)
 rounds(Float(2)**-22, "2.38e-7")
 rounds(Float(2)**-22/(2*Rational(1, 10**6))*100, "11.9")
+same(Float(2)**(floor(log(3, 2)) - 52), Float(2)**-51)
 rounds(Float(2)**-51, "4.44e-16")
 rounds(Float(2)**-51/(2*Rational(1, 10**6)), "2.2e-10")
 rounds(Rational(1, 10**12)/6, "1.7e-13")
@@ -188,7 +189,7 @@ same(2*1536, 3072)
 
 The gain's gradient is a sum over every row of the batch, 65,536 rows for one micro-batch of the 124M model, and the rows are spread over many programs, none of which can see another's registers. There are two ways to combine their shares. **Atomics**: `tl.atomic_add(pointer, val, mask)` reads each addressed element, adds, and writes the sum back as one indivisible step, so that no other program's update can fall in between; it returns the old values. Its default memory semantics are `"acq_rel"` and its default scope the whole GPU (its docstring in `triton/language/core.py` at v3.9.0). With `ATOMIC=True`, each program adds its partial row into one zeroed float32 row. **Two stages**: each program writes its partial row to row `pid` of a buffer of `programs` × $C$ float32 numbers, and a second kernel, `sum_rows_kernel`, adds the rows column by column, like tutorial 05's `_layer_norm_bwd_dwdb`. For rows as wide as the 124M model's, Liger launches one program per streaming multiprocessor in its backward pass, gives each $\lceil R/\text{SMs}\rceil$ consecutive rows, and finishes with PyTorch's `_dW.sum(dim=0)`. Its paper benchmarked three ways of summing: plain aggregation in PyTorch, a two-stage aggregation taken from FlashAttention's Triton LayerNorm, and the atomic-based one of tutorial 05. The last two "perform much better" than the first, and Liger adopted the two-stage one (Hsu and others, 2024, footnote 8). Tutorial 05 itself guards each of its 64 to 256 partial buffers with a lock, a spin on `tl.atomic_cas`, so that one program at a time adds its row into it, and then sums the buffers in a second kernel.
 
-The cost is in the count. Additions to the same address cannot overlap, since each must read what the one before it wrote, so **contention** grows with the number of programs adding into one address. A program per row puts every row's addition on each address; a run of rows per program divides that by the rows per program. The two-stage version pays instead with a buffer that is written and read back once. Compiled for an H100 (`sm_90`), with $d=768$ in bf16 and 4 warps, the atomic becomes two `atom.global.gpu.acq_rel` instructions per thread with the suffix `.add.v4.f32`: Hopper adds four float32 values in one PTX instruction, and Triton uses such vector atomics from compute capability 9.0 (`TargetInfo.cpp`). For an A100 (`sm_80`) the same line becomes eight scalar atomics per thread, with the suffix `.add.f32`. The default semantics make it an `atom`, which returns the old values; with `sem="relaxed"` and the result unused, Triton's NVIDIA backend emits `red`, a reduction that returns nothing (`LoadStoreOpToLLVM.cpp`). Both versions pass the accumulated row through 4,096 bytes of shared memory, one row of 1,024 float32 sums rearranged before it is written, and use 48 registers.
+The cost is in the count. Additions to the same address cannot overlap, since each must read what the one before it wrote, so **contention** grows with the number of programs adding into one address. A program per row puts every row's addition on each address; a run of rows per program divides that by the rows per program. The two-stage version pays instead with a buffer that is written and read back once. Compiled for an H100 (`sm_90`), with $d=768$ in bf16 and 4 warps, the atomic becomes two `atom.global.gpu.acq_rel` instructions per thread with the suffix `.add.v4.f32`: Hopper adds four float32 values in one PTX instruction, and Triton uses such vector atomics from compute capability 9.0 (`TargetInfo.cpp`). For an A100 (`sm_80`) the same line becomes eight scalar atomics per thread, with the suffix `.add.f32`. The default semantics make it an `atom`, which returns the old values; with `sem="relaxed"` or `"release"` and the result unused, Triton's NVIDIA backend emits `red`, a reduction that returns nothing (`LoadStoreOpToLLVM.cpp`). Both versions pass the accumulated row through 4,096 bytes of shared memory, one row of 1,024 float32 sums rearranged before it is written, and use 56 registers.
 
 ::: example Contention in one micro-batch
 One micro-batch of the 124M model has $R=65{,}536$ rows of $C=768$. One program per row with atomics makes $65{,}536\times768=50{,}331{,}648$ atomic additions, 65,536 on each address of $dw$. One program per H100 multiprocessor, as Liger launches, takes $\lceil65{,}536/132\rceil=497$ rows each, which needs $\lceil65{,}536/497\rceil=132$ programs: 132 additions per address instead of 65,536, 101,376 in all, 496.5 times fewer. The two-stage version writes $132\times768\times4=405{,}504$ bytes of partial sums and reads them back, 811,008 bytes, 0.13% of the backward pass's 605 MB in float32 (compute block); the 101,376 atomic additions, counted the same way, read and write the same 811,008 bytes. On an A100's 108 multiprocessors it would be 607 rows per program.
@@ -245,7 +246,7 @@ rounds(Rational(156, 10**7)/Rational(62, 10**8), "25")
 :::
 
 ::: compute Two backward passes, tested, summed and compiled
-The first block is the part of the project's `kernels.py` this lesson needs: `acc_type`, the roofline and `saved_bytes`; SwiGLU's forward kernel from Module 1 and RMSNorm's from Module 2; and the library's section for this lesson, with the backward kernels, launchers, Functions and byte counts. One change is new here: `rmsnorm_bwd_kernel` gains the `COMPUTE_DW` switch, `rmsnorm_backward` accepts `dw_mode=None`, and `RMSNormFunction.backward` consults `ctx.needs_input_grad`. From Modules 1 and 2 come `worst`, the error measure, and `Traffic` with `tensor_bytes`, the counter of the bytes each eager operator reads and writes, changed in two ways for backward passes: views are left out, and a broadcast view, as autograd makes of a mean's gradient, counts at the size of its storage. New are `counted`, which tallies a Function's forward and backward passes, and `ordered_sum`, which adds float32 rows one at a time in a given order. The second block prints (1) the contract of `autograd.Function`, broken on purpose; (2) the gradients against PyTorch's autograd in float32 and float16, with the example's row; and (3) gradcheck in float64, with its counts, a wrong derivative it rejects, and why float32 fails. The third adds the library's `compile_for` and `compiled_facts` (Module 1) and prints (4) the two reductions of $dw$ and the order of a sum, (5) bytes kept and moved against eager PyTorch, with the H100 roofline for one micro-batch of the 124M model, and (6) the compiled backward kernels. Interpreted tensors are kept small; the run takes about 25 seconds, a third of it compiling, and prints no timings.
+The first block is the part of the project's `kernels.py` this lesson needs: `acc_type`, the roofline and `saved_bytes`; SwiGLU's forward kernel from Module 1 and RMSNorm's from Module 2; and the library's section for this lesson, with the backward kernels, launchers, Functions and byte counts; `rmsnorm_bwd_kernel` has the `COMPUTE_DW` switch, `rmsnorm_backward` accepts `dw_mode=None`, and `RMSNormFunction.backward` consults `ctx.needs_input_grad`. From Module 1 come `worst`, the error measure, and `Traffic` with `tensor_bytes`, the counter of the bytes each eager operator reads and writes, which leaves views out and counts a broadcast view, as autograd makes of a mean's gradient, at the size of its storage: both matter in backward passes. New are `counted`, which tallies a Function's forward and backward passes, and `ordered_sum`, which adds float32 rows one at a time in a given order. The second block prints (1) the contract of `autograd.Function`, broken on purpose; (2) the gradients against PyTorch's autograd in float32 and float16, with the example's row; and (3) gradcheck in float64, with its counts, a wrong derivative it rejects, and why float32 fails. The third adds the library's `compile_for` and `compiled_facts` (Module 1) and prints (4) the two reductions of $dw$ and the order of a sum, (5) bytes kept and moved against eager PyTorch, with the H100 roofline for one micro-batch of the 124M model, and (6) the compiled backward kernels. Interpreted tensors are kept small; the run takes about 25 seconds, a third of it compiling, and prints no timings.
 ```python
 import os
 
@@ -339,7 +340,7 @@ def swiglu_ref(a, b):
 @triton.jit
 def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr, ACC: tl.constexpr):
     # y = x / sqrt(mean(x^2) + eps) * w, one row per program; 1/rms is saved for the backward pass.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(ACC)
@@ -353,6 +354,7 @@ def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
     rstd = torch.empty(x.shape[0], dtype=torch_dtype(acc_type(x)), device=x.device)
     rmsnorm_fwd_kernel[(x.shape[0],)](x, weight, y, rstd, x.stride(0), n_cols, eps,
@@ -377,8 +379,9 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
                        BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr, COMPUTE_DW: tl.constexpr):
     # With xhat = x / rms and g = dy * w:  dx = (g - xhat * mean(g * xhat)) / rms,  dw = sum over rows of dy * xhat.
     # Each program takes a run of rows (as Liger Kernel's RMSNorm backward does), adds up its share of dw in
-    # registers, then either adds it into dw with atomics or writes it as one row of partial sums.
-    pid = tl.program_id(0)
+    # registers, then either adds it into dw with atomics or writes it as one row of partial sums. COMPUTE_DW=False
+    # (a frozen gain, as Liger's COMPUTE_DW) skips dw.
+    pid = tl.program_id(0).to(tl.int64)   # int64, as in the forward kernels: row * stride can pass 2^31
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     w = tl.load(w_ptr + cols, mask=mask, other=0.0).to(ACC)
@@ -393,7 +396,7 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
         tl.store(dx_ptr + row * stride + cols, dx.to(dx_ptr.dtype.element_ty), mask=mask)
         if COMPUTE_DW:
             dw += dy * xhat
-    if COMPUTE_DW:   # new in this lesson's copy: False when the gain needs no gradient (Liger's COMPUTE_DW)
+    if COMPUTE_DW:
         if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
             tl.atomic_add(dw_ptr + cols, dw, mask=mask)
         else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
@@ -415,9 +418,10 @@ def sum_rows_kernel(in_ptr, out_ptr, n_rows, n_cols, BLOCK_R: tl.constexpr, BLOC
 
 def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
-    or not at all (None: new in this lesson). On a GPU, `programs` would be a few per SM; here fewer run faster."""
+    or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
     x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
+    weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
     programs = programs or min(n_rows, 64)
     rows_per_program = triton.cdiv(n_rows, programs)
@@ -455,7 +459,7 @@ class RMSNormFunction(torch.autograd.Function):
     @staticmethod
     def backward(ctx, dy):
         x, weight, rstd = ctx.saved_tensors
-        dw_mode = ctx.dw_mode if ctx.needs_input_grad[1] else None   # new: a frozen gain skips dweight
+        dw_mode = ctx.dw_mode if ctx.needs_input_grad[1] else None   # a frozen gain skips dweight
         dx, dw = rmsnorm_backward(dy, x, weight, rstd, dw_mode)
         return dx, dw, None, None                # one gradient per input of forward; None for eps and dw_mode
 
@@ -512,17 +516,17 @@ def swiglu(a, b):
 # ------------------------------------------------------------------ new in this lesson: measurements
 
 def tensor_bytes(tree):
-    """As in Module 2, with one change: a broadcast view (an expand, as autograd makes of a mean's gradient)
-    counts at the size of its storage, not of its shape."""
+    """Bytes of the tensors in a nested structure; a broadcast view (an expand, as autograd makes of a mean's
+    gradient) counts at the size of its storage, not of its shape."""
     return sum(min(x.numel() * x.element_size(), x.untyped_storage().nbytes())
                for x in torch.utils._pytree.tree_leaves(tree) if isinstance(x, torch.Tensor))
 
 
 class Traffic(TorchDispatchMode):
-    """As in Module 2: inside `with Traffic() as t:`, records the operations PyTorch dispatches, the backward
-    pass's included, and the bytes they move, taking each operation as one kernel that reads every tensor
-    argument and writes every result once; t.moves keeps each operation's bytes read and bytes written.
-    New here: views (expand, reshape) move nothing and are left out."""
+    """Inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move, taking
+    each operation as one kernel that reads every tensor argument and writes every result once; t.moves keeps
+    each operation's bytes read and bytes written. Views (view, expand, transpose) move nothing and are left
+    out."""
 
     def __init__(self):
         super().__init__()
@@ -566,7 +570,7 @@ def ordered_sum(rows, order):
 
 
 def worst(out, ref):
-    """As in Module 1: the largest error of out against a reference, relative to the reference's largest value."""
+    """The largest error of out against a reference, relative to the reference's largest value, in float64."""
     return ((out.double() - ref).abs().max() / ref.abs().max()).item()
 
 
@@ -1012,11 +1016,11 @@ print(f"   swiglu_bwd_kernel BLOCK 1024: {f['registers']} registers, {f['spill_b
       SwiGLU bf16, Triton backward    1.342 GB   400.6 us
    dweight: one program per row puts 65,536 atomic adds on each of 768 addresses (50,331,648 in all); 132 programs put 132 (101,376); two-stage partials 405,504 bytes
 6. Compiled for an H100 (sm_90), bf16 data and fp32 arithmetic
-   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, atomic   :  48 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 2
-   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, two-stage:  48 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 3 st.global, 3 st.shared
+   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, atomic   :  56 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 2
+   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, two-stage:  56 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 3 st.global, 3 st.shared
    rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, no dweight:  40 registers, 0 spilled,    16 B shared; 3 ld.global.v4, 1 st.global, 1 st.shared
-   rmsnorm_bwd_kernel sm_80 BLOCK 1024 x 4 warps, atomic   :  56 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.f32 x 8
-   rmsnorm_bwd_kernel sm_90 BLOCK 4096 x 8 warps, atomic   : 108 registers, 0 spilled, 8,192 B shared; 6 ld.global.v4, 2 st.global, 5 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 4
+   rmsnorm_bwd_kernel sm_80 BLOCK 1024 x 4 warps, atomic   :  48 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.f32 x 8
+   rmsnorm_bwd_kernel sm_90 BLOCK 4096 x 8 warps, atomic   : 104 registers, 0 spilled, 8,192 B shared; 6 ld.global.v4, 2 st.global, 5 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 4
    sum_rows_kernel 16 x 128: 40 registers, 0 spilled, 2,048 B shared, 4 ld.global.v4 per thread
    swiglu_bwd_kernel BLOCK 1024: 32 registers, 0 spilled; per thread 3 ld.global.v4, 2 st.global.v4, 8 ex2.approx, 8 fma.rn.f32
 ```
@@ -1024,7 +1028,7 @@ print(f"   swiglu_bwd_kernel BLOCK 1024: {f['registers']} registers, {f['spill_b
 
 Every gradient agrees with PyTorch's within its tolerance, to about $10^{-7}$ in float32 and within one float16 rounding, on ragged rows, three rows per program and a three-dimensional input. gradcheck passes in float64 for both reductions, with the gain frozen, and for SwiGLU; it rejects the forgotten product rule, and it fails the correct SwiGLU in float32, as the arithmetic of the step predicts. The two reductions of $dw$ differ in the last bits of 671 of the 768 columns, by at most $3.4\times10^{-7}$ of a column's $\sum_i|p_i|$, inside the bound, and 1,000 orders of the same partial sums give between 10 and 328 different float32 results per column. On a GPU each run of the atomic kernel returns one of them; the interpreter always returns the one in program order.
 
-The byte counts favour the kernels most in the backward pass. Eager RMSNorm's backward pass runs 14 operators and moves $21RC+12R+2C$ elements, 4.23 GB for one micro-batch of the 124M model, seven times the kernel's 0.605 GB: 1,263 µs against 181 µs at the H100's bandwidth, and with the forward pass 1,684 µs against 301 µs. For SwiGLU's activation the eager `F.silu(a) * b` moves $5n$ elements forward and $9n$ backward, the kernels $3n$ and $5n$: 3.76 GB against 2.15 GB, 1,122 µs against 641 µs; written as three operators, the activation moves $26n$. Compiled, the atomic in the backward kernel is a vector atomic on the H100, the kernel holds 108 registers without spilling at a width of 4,096 with 8 warps, and SwiGLU's backward kernel computes one exponential per element, 8 `ex2.approx` per thread, in 32 registers.
+The byte counts favour the kernels most in the backward pass. RMSNorm's backward pass as eager operators runs 14 operators and moves $21RC+12R+2C$ elements, 4.23 GB for one micro-batch of the 124M model, seven times the kernel's 0.605 GB: 1,263 µs against 181 µs at the H100's bandwidth, and with the forward pass 1,684 µs against 301 µs. For SwiGLU's activation the eager `F.silu(a) * b` moves $5n$ elements forward and $9n$ backward, the kernels $3n$ and $5n$: 3.76 GB against 2.15 GB, 1,122 µs against 641 µs; written as three operators, the activation moves $26n$. Compiled, the atomic in the backward kernel is a vector atomic on the H100, the kernel holds 104 registers without spilling at a width of 4,096 with 8 warps, and SwiGLU's backward kernel computes one exponential per element, 8 `ex2.approx` per thread, in 32 registers.
 ```check
 rounds(Rational(4231, 605), "7.0")
 R_, C_, P_ = 65536, 768, 132

@@ -187,7 +187,16 @@ holds(65535*50304 > 2**31 - 1)
 ```
 :::
 
-Speed follows from bytes, as in Modules 1 and 2. The kernel reads the logits twice and writes the gradient once, $3NV$ elements, plus 16 bytes per token for the target, the loss and the log-sum-exp: 19.78 GB for the 124M micro-batch in bf16, 5.90 ms on an H100's roofline, as much as Module 2's looped softmax over the same logits. That is the whole loss, forward and backward. Eager PyTorch runs ten operators over tensors of $V$ entries per token for the same work, three in the forward pass and the seven of the backward pass that the compute block lists, each reading its inputs from memory and writing its result. Liger's authors measured their cross-entropy on one A100 80 GB against their baseline at about 3 times the speed and a fifth of the memory "for a vocab size of 163840" (Hsu and others, 2024; Liger v0.2.1, the median of 10 runs). Module 9 measures kernels on a GPU.
+Speed follows from bytes, as in Modules 1 and 2. The kernel reads the logits twice and writes the gradient once, $3NV$ elements, plus 16 bytes per token for the target, the loss and the log-sum-exp: 19.78 GB for the 124M micro-batch in bf16, 5.90 ms on an H100's roofline, as much as Module 2's looped softmax over the same logits. That is the whole loss, forward and backward. Eager PyTorch runs ten operators over tensors of $V$ entries per token for the same work, three in the forward pass and the seven of the backward pass that the compute block lists, each reading its inputs from memory and writing its result: $18V$ bytes per token forward and $58V$ backward by Module 1's count, once the log-probabilities are left out that `nll_loss_forward` reads only at each target and `nll_loss_backward` does not read. That is $76V$ per token, 250.6 GB and 74.8 ms for the micro-batch, 12.7 times the kernel's bytes.
+```check
+NV_ = 65536*50304
+same(18 + 58, 76)
+rounds(Float(76*NV_)/10**9, "250.6")
+rounds(76*NV_/(Rational(335, 100)*10**12)*1000, "74.8")
+rounds(Rational(76*NV_, 3*NV_*2 + 65536*16), "12.7")
+```
+
+Liger's authors measured their cross-entropy on one A100 80 GB against their baseline at about 3 times the speed and a fifth of the memory "for a vocab size of 163840" (Hsu and others, 2024; Liger v0.2.1, the median of 10 runs). Module 9 measures kernels on a GPU.
 
 ## Never holding the logits {#chunked}
 
@@ -207,18 +216,18 @@ for start in range(0, n, chunk):
     _cross_entropy_rows(logits, targets[start:end], loss_rows[start:end], lse_rows[start:end], n_valid,
                         z_loss, ignore_index, None)  # now logits holds d loss / d logits
     dx[start:end] = logits @ weight
-    if logits.dtype == acc:                           # changed here: accumulate in place, no V x H temporary
+    if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
         dweight.addmm_(logits.T, x[start:end])
     else:
         dweight += (logits.T @ x[start:end]).to(acc)
-    del logits                                        # changed here: free this chunk before the next is made
+    del logits                                        # free this chunk before the next is made, as Liger does
 ```
 
 The kernel normalises by $n$, the number of tokens not ignored in the whole batch, not in the chunk, so the chunks' gradients add up to the batch's. The chunk size follows Liger's rule, which makes a chunk's $c\times V$ logits about as large as the $N\times H$ hidden states:
 $$
 c=\min\bigl(2^{\lceil\log_2\lceil N/\lceil V/H\rceil\rceil\rceil},\,N\bigr).
 $$
-For the 124M micro-batch, $\lceil50{,}304/768\rceil=66$ and $\lceil65{,}536/66\rceil=993$, so chunks of 1,024 tokens, 64 of them. Liger also makes sure the previous chunk is freed before the next is made ("no transposed/scaled gradient or CE argument tuple may keep the previous chunk alive", its comment says): in the series' library, the line that makes a chunk's logits ran while the name `logits` still held the previous chunk, so two chunks were alive at once, and this lesson's copy adds `del logits` at the end of each step. It also accumulates $dW$ in place with `addmm_` when the dtypes agree, instead of adding a $V\times H$ temporary per chunk. Liger, on a CUDA GPU, accumulates bf16 products into an fp32 $dW$ with `torch.addmm` and `out_dtype=torch.float32`, which this CPU build of PyTorch 2.16 does not implement; by default Liger accumulates in the weight's own dtype, and in fp32 when `accum_dtype=torch.float32` is passed. The compute block measures the chunked version at 512 tokens, $H=256$ and $V=4{,}096$ in fp32: it holds exactly $cV+NH+VH+cH$ fp32 values beyond its inputs, a chunk's logits, $dx$, $dW$ and one chunk's $G_cW$, plus 8 bytes per token, against $20V$ bytes per token for `F.linear` followed by the eager loss.
+For the 124M micro-batch, $\lceil50{,}304/768\rceil=66$ and $\lceil65{,}536/66\rceil=993$, so chunks of 1,024 tokens, 64 of them. Liger also makes sure the previous chunk is freed before the next is made ("no transposed/scaled gradient or CE argument tuple may keep the previous chunk alive", its comment says). In Python the line that makes a chunk's logits runs while the name `logits` still holds the previous chunk, so without the `del logits` at the end of each step two chunks would be alive at once. The loop also accumulates $dW$ in place with `addmm_` when the dtypes agree, instead of adding a $V\times H$ temporary per chunk. Liger, on a CUDA GPU, accumulates bf16 products into an fp32 $dW$ with `torch.addmm` and `out_dtype=torch.float32`, which this CPU build of PyTorch 2.16 does not implement; by default Liger accumulates in the weight's own dtype, and in fp32 when `accum_dtype=torch.float32` is passed. The compute block measures the chunked version at 512 tokens, $H=256$ and $V=4{,}096$ in fp32: it holds exactly $cV+NH+VH+cH$ fp32 values beyond its inputs, a chunk's logits, $dx$, $dW$ and one chunk's $G_cW$, plus 8 bytes per token, against $20V$ bytes per token for `F.linear` followed by the eager loss.
 
 What does it cost? In arithmetic, nothing, for a loss averaged over tokens. The output layer's forward and backward passes are three matrix products of $2NHV$ FLOPs each, the logits, $dx$ and $dW$; the fused version does the same three, all in the forward pass. Three things change instead. The gradient work is done in the forward pass whether or not a backward pass follows, so Liger skips it when the input does not require a gradient. $dx$ and $dW$ exist from the forward pass on: an fp32 $dW$ is 154.5 MB for the 124M model and 2.10 GB for Llama 3 8B, memory the backward pass would allocate anyway, but now held for longer. And the gradients are fixed before the backward pass sees its incoming gradient, so a per-token incoming gradient, which a loss returned per token (`reduction="none"`) receives, cannot be folded in afterwards, because $dW$ has already summed over the tokens. For that case Liger saves $x$ and $W$ and recomputes the chunked logits in the backward pass, one more product, $2HV$ FLOPs per token: a third more arithmetic in the output layer. The same price buys the design that holds the least, saving only $x$ and $W$ and recomputing each chunk's logits when its gradient is needed.
 
@@ -263,7 +272,7 @@ rounds(Rational(1050673152, fL_)*100, "2.3")
 Liger's paper reports what the kernels do together. With Liger's kernels in place of Hugging Face's implementations, fine-tuning LLaMA 3-8B on 4 A100 80 GB GPUs in bf16, at batch size 64 and sequence length 512, gave "a 42.8% increase in throughput, coupled with a 54.8% reduction in GPU memory usage", measured after 20 training steps (Hsu and others, 2024). The paper does not separate the loss's share of either figure; the first section's count shows why it can be large, since at Llama 3's vocabulary an eager loss with the z-loss holds 2.82 MB per token.
 
 ::: compute A fused cross-entropy, tested, counted and compiled
-The first block is this lesson's part of the project's `kernels.py`, copied with its names: `acc_type`, `torch_dtype` and `saved_bytes` from the helpers, and the Lesson 6 section, `cross_entropy_kernel` with its launchers, autograd Functions and PyTorch reference, the fused linear cross-entropy and the byte count `cross_entropy_bytes`. Two lines of the fused linear version are changed, as the third section explains: each chunk is freed before the next is made, and $dW$ is accumulated in place when the dtypes agree. From Module 1 come `Traffic` and `worst`. New here are `Held`, which counts the bytes the tensors hold, and Pretraining in Practice's `lm_loss`. Triton's interpreter leaves each launch's arguments in a reference cycle (a recursive helper inside `GridExecutor._init_args_hst` keeps their storages), which Python frees only when its cycle collector runs, so `Held` runs the collector before it counts a new allocation; otherwise a chunk of logits that nothing uses would count as alive. The block prints (1) the kernel against PyTorch in fp32 and fp16, with the ignore index, the canaries and a confident token, and the autograd Function with an incoming gradient; (2) gradcheck in float64; and (3) the fused linear cross-entropy against `F.linear` and the reference loss, with Liger's chunk size and with a chosen one. The second block prints (4) the bytes held, operator by operator, for the eager loss, the in-place kernel and the fused linear version, and (5) the same counts as formulas for the 124M model and Llama 3 8B, with FLOPs and roofline times on an H100. The third adds Module 1's compile helpers and prints (6) the kernel compiled for `sm_90` at 32 and 8 warps. It prints no timings and takes about 12 seconds: about 6 in the interpreter and gradcheck, and two compiles.
+The first block is this lesson's part of the project's `kernels.py`, copied with its names: `acc_type`, `torch_dtype` and `saved_bytes` from the helpers, and the Lesson 6 section, `cross_entropy_kernel` with its launchers, autograd Functions and PyTorch reference, the fused linear cross-entropy and the byte count `cross_entropy_bytes`. From Module 1 come `Traffic`, with `tensor_bytes`, and `worst`. New here are `Held`, which counts the bytes the tensors hold, and Pretraining in Practice's `lm_loss`. Triton's interpreter leaves each launch's arguments in a reference cycle (a recursive helper inside `GridExecutor._init_args_hst` keeps their storages), which Python frees only when its cycle collector runs, so `Held` runs the collector before it counts a new allocation; otherwise a chunk of logits that nothing uses would count as alive. The block prints (1) the kernel against PyTorch in fp32 and fp16, with the ignore index, the canaries and a confident token, and the autograd Function with an incoming gradient; (2) gradcheck in float64; and (3) the fused linear cross-entropy against `F.linear` and the reference loss, with Liger's chunk size and with a chosen one. The second block prints (4) the bytes held, operator by operator, and the eager loss's traffic, for the eager loss, the in-place kernel and the fused linear version, and (5) the same counts as formulas for the 124M model and Llama 3 8B, with FLOPs and roofline times on an H100. The third adds Module 1's compile helpers and prints (6) the kernel compiled for `sm_90` at 32 and 8 warps. It prints no timings and takes about 12 seconds: about 6 in the interpreter and gradcheck, and two compiles.
 ```python
 import os
 
@@ -319,24 +328,35 @@ def saved_bytes(fn, *args):
     return sum(seen.values()), out
 
 
+def tensor_bytes(tree):
+    """Bytes of the tensors in a nested structure; a broadcast view (an expand, as autograd makes of a mean's
+    gradient) counts at the size of its storage, not of its shape."""
+    return sum(min(x.numel() * x.element_size(), x.untyped_storage().nbytes())
+               for x in tree_leaves(tree) if isinstance(x, torch.Tensor))
+
+
 class Traffic(TorchDispatchMode):
-    """From Module 1: inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they
-    move, taking each operation as one kernel that reads every tensor argument and writes every result once."""
+    """Inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move, taking
+    each operation as one kernel that reads every tensor argument and writes every result once; t.moves keeps
+    each operation's bytes read and bytes written. Views (view, expand, transpose) move nothing and are left
+    out."""
 
     def __init__(self):
         super().__init__()
-        self.ops, self.bytes = [], 0
+        self.ops, self.bytes, self.moves = [], 0, []
 
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         out = func(*args, **(kwargs or {}))
-        tensors = [x for x in torch.utils._pytree.tree_leaves((args, kwargs, out)) if isinstance(x, torch.Tensor)]
-        self.ops.append(func.overloadpacket.__name__)
-        self.bytes += sum(x.numel() * x.element_size() for x in tensors)
+        if not func.is_view:
+            read, written = tensor_bytes((args, kwargs)), tensor_bytes(out)
+            self.ops.append(func.overloadpacket.__name__)
+            self.bytes += read + written
+            self.moves.append((read, written))
         return out
 
 
 def worst(out, ref):
-    """From Module 1: the largest error of out against a float64 reference, relative to the reference's largest value."""
+    """The largest error of out against a reference, relative to the reference's largest value, in float64."""
     return ((out.double() - ref).abs().max() / ref.abs().max()).item()
 
 
@@ -505,11 +525,11 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
         _cross_entropy_rows(logits, targets[start:end], loss_rows[start:end], lse_rows[start:end], n_valid,
                             z_loss, ignore_index, None)  # now logits holds d loss / d logits
         dx[start:end] = logits @ weight
-        if logits.dtype == acc:                           # changed here: accumulate in place, no V x H temporary
+        if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
             dweight.addmm_(logits.T, x[start:end])
         else:
             dweight += (logits.T @ x[start:end]).to(acc)
-        del logits                                        # changed here: free this chunk before the next is made
+        del logits                                        # free this chunk before the next is made, as Liger does
     ce = loss_rows.sum() / n_valid
     return ce + z_loss * lse_rows.square().sum() / n_valid, ce, dx, dweight.to(weight.dtype)
 
@@ -639,8 +659,9 @@ unit = n * v
 for label, z in (("eager lm_loss, z-loss 1e-4", 1e-4), ("eager lm_loss, no z-loss", 0.0)):
     with Held() as h:
         logits = base.clone().requires_grad_()          # the model's output: 2 bytes per entry, held by the caller
+        before = h.bytes
         total, ce = lm_loss(logits, targets, z)
-        forward = h.live
+        forward, fwd_bytes = h.live, h.bytes - before
         mark = len(h.log)
         torch.autograd.grad(total, logits)
     extra = h.peak - (22 if z else 14) * unit
@@ -651,6 +672,12 @@ for label, z in (("eager lm_loss, z-loss 1e-4", 1e-4), ("eager lm_loss, no z-los
         steps = h.log[mark + ops.index("sub"):]
         print("      the backward pass, operator by operator: " + ", ".join(f"{op} {live / unit:.0f}" for op, live in steps
                                                                          if op not in ("detach", "unsqueeze", "view")))
+        unread = {name: sum(r for op, (r, w) in zip(h.ops, h.moves) if op == name) / unit
+                  for name in ("nll_loss_forward", "nll_loss_backward")}
+        print(f"      traffic by Module 1's count: {fwd_bytes / unit:.2f}V forward, "
+              f"{(h.bytes - before - fwd_bytes) / unit:.2f}V backward, of which {unread['nll_loss_forward']:.2f}V "
+              f"is charged to nll_loss_forward and {unread['nll_loss_backward']:.2f}V to nll_loss_backward for "
+              "log-probabilities they read once per token or not at all")
 saved, _ = saved_bytes(lambda l: lm_loss(l, targets, 1e-4)[0], base.clone().requires_grad_())
 print(f"   saved for the backward pass by eager lm_loss (saved-tensor hooks, the caller's logits left out): {saved / unit:.2f}")
 with Held() as h:
@@ -717,6 +744,7 @@ for label, N, H, V, flops_per_token in cases:
 4. Bytes held per token, in units of V bytes: 64 tokens of bf16 logits, V = 8,192, as a model would hand them over
    eager lm_loss, z-loss 1e-4   after the forward pass 10.00, peak 22.00 = 22V + 8 bytes per token + 16 bytes
       the backward pass, operator by operator: sub 14, exp 18, mul 22, nll_loss_backward 14, _log_softmax_backward_data 18, add 14, _to_copy 8
+      traffic by Module 1's count: 22.00V forward, 62.00V backward, of which 4.00V is charged to nll_loss_forward and 4.00V to nll_loss_backward for log-probabilities they read once per token or not at all
    eager lm_loss, no z-loss     after the forward pass  6.00, peak 14.00 = 14V + 0 bytes per token + 8 bytes
    saved for the backward pass by eager lm_loss (saved-tensor hooks, the caller's logits left out): 8.00
    fused kernel, in place       after the forward pass  2.00, peak  2.00 = 2V + 12 bytes per token + 8 bytes

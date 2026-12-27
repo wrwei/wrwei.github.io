@@ -146,7 +146,7 @@ A causal mask hides every key after its query. FlashAttention-2 skips the blocks
 
 A length that is not a multiple of a block needs two masks. Query rows past $T$ load zeros, compute rows that are never stored, and are switched off at the stores. Key rows past $T$ load zeros too, and `cols < T` puts −inf in their scores before the maximum is taken. The interpreter checks no bounds (Module 1), so the compute block tests both masks with poison: $Q$, $K$ and $V$ followed by NaN, $O$ and the log-sum-exp followed by canaries. Its comparisons use $T=77$ and 200 with blocks of 16 to 64, which leave the last block of keys part empty, and $T=1{,}024$ with the blocks of the compiled kernel.
 
-The head width is a `tl.constexpr`, and a power of two. `tl.arange(0, D)` accepts only powers of two, and the accumulator is a BM × D block, whose shape must be known when the kernel is compiled because it is held in registers. The first product's inner dimension is $D$, and Triton 3.9.0's NVIDIA backend requires the inner dimension of a `tl.dot` to be at least 16 for 16-bit operands and 8 for fp32 (`min_dot_size` in its `compiler.py`); compiled at $D=8$ in fp16 the kernel fails with "Input shapes should have M >= 1, N >= 1 and K >= 16". The interpreter checks nothing of the kind: it runs the same kernel at $D=4$ on the widget's inputs and gets the widget's answer, a test that would pass here and fail to compile on a GPU. Tutorial 06 accepts head widths of 16, 32, 64, 128 and 256, and the launcher here asserts a power of two of at least 16. A width such as 96 would have to be padded to 128 with a mask on the last axis.
+The head width is a `tl.constexpr`, and a power of two. `tl.arange(0, D)` accepts only powers of two, and the accumulator is a BM × D block, whose shape must be known when the kernel is compiled because it is held in registers. The first product's inner dimension is $D$, and Triton 3.9.0's NVIDIA backend requires the inner dimension of a `tl.dot` to be at least 16 for 16-bit operands and 8 for fp32 (`min_dot_size` in its `compiler.py`); compiled at $D=8$ in fp16 the kernel fails with "Input shapes should have M >= 1, N >= 1 and K >= 16". The interpreter checks nothing of the kind (its `min_dot_size` is (1, 1, 1), in `interpreter.py`): it runs the same kernel at $D=4$ on the widget's inputs and gets the widget's answer, a test that would pass here and fail to compile on a GPU. Tutorial 06 accepts head widths of 16, 32, 64, 128 and 256, and the launcher here asserts a power of two of at least 16. A width such as 96 would have to be padded to 128 with a mask on the last axis. Wide heads meet the shared-memory limit instead: at $D=256$ with BM = BN = 64 and 3 stages, the kernel compiled for the A100 asks for 172,032 bytes, more than the 166,912 a program may have there, so it compiles but cannot run (Triton raises `OutOfResources` when it loads it); blocks of 32 keys bring it to 102,400 bytes, and the H100's build of the first, 229,376, just fits under its 232,448.
 
 In **grouped-query attention** ([Foundation Models, Module 17](../llm/module_17_EN.html#mlp-attention)), $H$ query heads share $H_{kv}$ key-value heads, $g=H/H_{kv}$ query heads to each. FlashAttention-2 handles it without copies: "we implicitly manipulate the indices into the head to perform the same computation" (Dao, 2023). In the kernel, `bh // n_heads` is the sequence $b$ and `bh % n_heads` the query head $h$; its key-value head is $h$ // $g$, whose rows start at element $(bH_{kv}+h$ // $g)\,TD$ of $K$ and $V$. That is PyTorch's own definition: the reference code in the documentation of `scaled_dot_product_attention` handles `enable_gqa=True` by repeating each key and value head $g$ times with `repeat_interleave`, which gives query head $h$ the copy of key head $h$ // $g$. The tests compare against it with 8 query heads and 2 key-value heads. Copying $K$ and $V$ once for every query head would multiply their bytes by $g$; the index costs nothing, and the $g$ query heads of a group read the same tiles, which the L2 cache can share between them.
 
@@ -192,7 +192,7 @@ The 124M model has 12 heads of 64 and a context of 1,024 tokens ([Pretraining in
 | Kernel, $K$ and $V$ for every tile | 1.11 GB | 331 µs |
 | Kernel, each tensor once | 0.406 GB | 121.1 µs |
 
-The naive kernel's 206.2 GFLOP need 208.5 µs at 989 TFLOP/s; the kernel's 116.0 GFLOP, of which the mask allows 103.2, need 117.3 µs. So the naive kernel is memory-bound ten times over, while the fused kernel, counting each tensor once, sits at 286 FLOP per byte, just below the ridge: its bytes, its matrix products and its 460 million exponentials, 118 µs at the 3.9 TFLOP/s of the H100's special-function units (Shah and others, 2024), each need about 120 µs. At $T=32{,}768$ with 2 sequences, the same 65,536 tokens, the naive kernel moves 206.6 GB, 61.7 ms, and the scores alone fill 48 GiB of the 80 GiB that Shah and others (2024) list for the H100's memory. The fused kernel's 3.31 TFLOP need 3.35 ms against 121 µs for its 0.406 GB: compute-bound, at 8,160 FLOP per byte. But fetching every tile's $K$ and $V$ from memory would take 26.1 GB and 7.78 ms, and its 13.1 billion exponentials need 3.37 ms, as long as the tensor cores.
+The naive kernel's 206.2 GFLOP need 208.5 µs at 989 TFLOP/s; the kernel's 116.0 GFLOP, of which the mask allows 103.2, need 117.3 µs. So the naive kernel is memory-bound ten times over, while the fused kernel, counting each tensor once, sits at 286 FLOP per byte, just below the ridge (254 if only the pairs the mask allows are counted, as Module 8 counts them): its bytes, its matrix products and its 460 million exponentials, 118 µs at the 3.9 TFLOP/s of the H100's special-function units (Shah and others, 2024), each need about 120 µs. At $T=32{,}768$ with 2 sequences, the same 65,536 tokens, the naive kernel moves 206.6 GB, 61.7 ms, and the scores alone fill 48 GiB of the 80 GiB that Shah and others (2024) list for the H100's memory. The fused kernel's 3.31 TFLOP need 3.35 ms against 121 µs for its 0.406 GB: compute-bound, at 8,160 FLOP per byte. But fetching every tile's $K$ and $V$ from memory would take 26.1 GB and 7.78 ms, and its 13.1 billion exponentials need 3.37 ms, as long as the tensor cores.
 ```check
 B_, H_, T_, D_ = 64, 12, 1024, 64
 hd_ = B_*H_
@@ -224,6 +224,7 @@ rounds(Float(allowed_)/10**9, "103.2")
 rounds(tile_/fl_*10**6, "117.3")
 rounds((naiveb_/bw_)/(naivef_/fl_), "10")
 rounds(Rational(tile_, comp_), "286")
+rounds(Rational(allowed_, comp_), "254")
 exps_ = 128*65*hd_*pairs_
 rounds(Float(exps_)/10**6, "460")
 rounds(exps_/sfu_*10**6, "118")
@@ -329,7 +330,7 @@ for label, fn in (("Triton kernel, BM 128, BN 64", lambda: flash_attention_forwa
 ```
 
 ::: compute A FlashAttention forward pass, tested, counted and compiled
-The first block is the part of the project's `kernels.py` this lesson needs: the helpers that compile for a named GPU and read the result (with `acc_type`, `dot_type` and `torch_dtype`), the roofline, and the forward pass of the library's Lessons 7–8 section: `flash_fwd_kernel` with its launcher `flash_attention_forward`, the PyTorch references `attention_ref` and `attention_lse_ref`, and the counters `attention_flops`, `flash_block_pairs` and `attention_bytes`. The kernel keeps its document mask, `HAS_DOC`, for Module 8; it is off here. From Module 3 come `SM` and `programs_per_sm`, the occupancy rules of `cuda_occupancy.h`, and from Module 1 `worst`, the error measure. New in this lesson's copy are `tail_buffer`, Module 1's poisoned padding for a whole tensor; `online_attention`, the three update rules in float64; `mulberry32` and `widget_inputs`, the widget's inputs; and two counters, `flash_tile_flops` and `flash_bytes_requested`. The library itself is unchanged. The first block prints (1) the kernel against PyTorch's `scaled_dot_product_attention` in fp32 and fp16, causal and not, with grouped-query attention, at lengths of 77, 200 and 1,024, and the log-sum-exp against float64, and (2) the masks against poison. The second prints (3) the three update rules and (4) the widget's defaults, with the kernel itself run at $D=4$. The third prints (5) causal block skipping, counted, (6) FLOPs and bytes on an H100's roofline, and (7) the kernel compiled eight times for the A100 and the H100, with occupancy. It prints no timings and takes about 15 seconds alone: about 7 in the interpreter, and 5 for the compiles, which run four at a time.
+The first block is the part of the project's `kernels.py` this lesson needs: the helpers that compile for a named GPU and read the result (with `acc_type`, `dot_type` and `torch_dtype`), the roofline, and the forward pass of the library's Lessons 7–8 section: `flash_fwd_kernel` with its launcher `flash_attention_forward`, the PyTorch references `attention_ref` and `attention_lse_ref`, and the counters `attention_flops`, `flash_block_pairs` and `attention_bytes`. The kernel keeps its document mask, `HAS_DOC`, for Module 8; it is off here. From Module 3 come `SM` and `programs_per_sm`, the occupancy rules of `cuda_occupancy.h`, and from Module 1 `worst`, the error measure. New in this lesson's copy are `tail_buffer`, Module 1's poisoned padding for a whole tensor; `online_attention`, the three update rules in float64; `mulberry32` and `widget_inputs`, the widget's inputs; and two counters, `flash_tile_flops` and `flash_bytes_requested`. The library itself is unchanged. The first block prints (1) the kernel against PyTorch's `scaled_dot_product_attention` in fp32 and fp16, causal and not, with grouped-query attention, at lengths of 77, 200 and 1,024, and the log-sum-exp against float64, and (2) the masks against poison. The second prints (3) the three update rules and (4) the widget's defaults, with the kernel itself run at $D=4$. The third prints (5) causal block skipping, counted, (6) FLOPs and bytes on an H100's roofline, and (7) the kernel compiled eight times for the A100 and the H100, with occupancy, and three times at $D=256$. It prints no timings and takes about 17 seconds alone: about 7 in the interpreter, and 6 for the compiles, which run four at a time.
 ```python
 import os
 
@@ -905,8 +906,16 @@ def build_fp16_d8(_):   # D 8: tl.dot's K = D is below the 16 Triton 3.9.0's NVI
         return str(error).strip().splitlines()[-1]
 
 
+def build_d256(job):   # D 256: the shared memory of K and V tiles against the A100's limit per program
+    target, BN = job
+    consts = {"doc_ptr": None, "D": 256, "BM": 64, "BN": BN, "CAUSAL": True, "HAS_DOC": False, "ACC": tl.float32,
+              "DOT": tl.bfloat16}
+    return compiled_facts(compile_for(flash_fwd_kernel, target, fa_sig, consts, num_stages=3, aligned=("T",)))
+
+
 with ThreadPoolExecutor(4) as pool:            # each compile runs in its own process, four at a time
     d8 = pool.submit(build_fp16_d8, None)
+    d256 = {job: pool.submit(build_d256, job) for job in (("sm_80", 64), ("sm_80", 32), ("sm_90", 64))}
     built = dict(zip(jobs, pool.map(build, jobs)))
 print("   target  D  warps  regs  spilled  shared  mma.sync  wgmma  ex2   programs/SM  occupancy  limited by")
 for (target, D, warps), c in built.items():
@@ -926,6 +935,11 @@ for key in (("sm_80", 64, 4), ("sm_90", 128, 8)):
     print(f"      tensor-core instructions per thread: "
           f"{', '.join(f'{shapes.count(x)} x {x}' for x in sorted(set(shapes), key=shapes.index))}")
 print(f"   D 8, fp16, sm_90: {d8.result()}")
+for (target, BN), job in d256.items():
+    gpu = "A100" if target == "sm_80" else "H100"
+    shared, limit = job.result()["shared"], SM[gpu]["shared_per_block"]
+    print(f"   D 256, BM 64, BN {BN}, 4 warps, {target}: {shared:,} B of shared memory, the {gpu} allows "
+          f"{limit:,} per program: {'fits' if shared <= limit else 'too much'}")
 ```
 ```output
 5. Causal block skipping: programs per head x key blocks visited (one key block per loop iteration)
@@ -963,6 +977,9 @@ print(f"   D 8, fp16, sm_90: {d8.result()}")
    sm_90 D 128, 8 warps: MMA v3 with warpsPerCTA [8, 1]; shared-memory buffers 128x128, 3x64x128, 3x64x128 of bf16
       tensor-core instructions per thread: 8 x m64n64k16, 4 x m64n128k16
    D 8, fp16, sm_90: Input shapes should have M >= 1, N >= 1 and K >= 16
+   D 256, BM 64, BN 64, 4 warps, sm_80: 172,032 B of shared memory, the A100 allows 166,912 per program: too much
+   D 256, BM 64, BN 32, 4 warps, sm_80: 102,400 B of shared memory, the A100 allows 166,912 per program: fits
+   D 256, BM 64, BN 64, 4 warps, sm_90: 229,376 B of shared memory, the H100 allows 232,448 per program: fits
 ```
 :::
 

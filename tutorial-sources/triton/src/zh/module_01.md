@@ -291,13 +291,17 @@ def padded(t, block, fill):
 
 
 def tensor_bytes(tree):
-    return sum(x.numel() * x.element_size() for x in torch.utils._pytree.tree_leaves(tree) if isinstance(x, torch.Tensor))
+    """Bytes of the tensors in a nested structure; a broadcast view (an expand, as autograd makes of a mean's
+    gradient) counts at the size of its storage, not of its shape."""
+    return sum(min(x.numel() * x.element_size(), x.untyped_storage().nbytes())
+               for x in torch.utils._pytree.tree_leaves(tree) if isinstance(x, torch.Tensor))
 
 
 class Traffic(TorchDispatchMode):
     """Inside `with Traffic() as t:`, records the operations PyTorch dispatches and the bytes they move, taking
     each operation as one kernel that reads every tensor argument and writes every result once; t.moves keeps
-    each operation's bytes read and bytes written."""
+    each operation's bytes read and bytes written. Views (view, expand, transpose) move nothing and are left
+    out."""
 
     def __init__(self):
         super().__init__()
@@ -305,10 +309,11 @@ class Traffic(TorchDispatchMode):
 
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         out = func(*args, **(kwargs or {}))
-        read, written = tensor_bytes((args, kwargs)), tensor_bytes(out)
-        self.ops.append(func.overloadpacket.__name__)
-        self.bytes += read + written
-        self.moves.append((read, written))
+        if not func.is_view:
+            read, written = tensor_bytes((args, kwargs)), tensor_bytes(out)
+            self.ops.append(func.overloadpacket.__name__)
+            self.bytes += read + written
+            self.moves.append((read, written))
         return out
 
 
