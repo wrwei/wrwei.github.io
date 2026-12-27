@@ -218,6 +218,8 @@ for start in range(0, n, chunk):
     dx[start:end] = logits @ weight
     if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
         dweight.addmm_(logits.T, x[start:end])
+    elif logits.is_cuda:                              # 16-bit products added into fp32 in place, as Liger
+        torch.addmm(dweight, logits.T, x[start:end], out_dtype=acc, out=dweight)   # does (CUDA only)
     else:
         dweight += (logits.T @ x[start:end]).to(acc)
     del logits                                        # free this chunk before the next is made, as Liger does
@@ -227,7 +229,7 @@ The kernel normalises by $n$, the number of tokens not ignored in the whole batc
 $$
 c=\min\bigl(2^{\lceil\log_2\lceil N/\lceil V/H\rceil\rceil\rceil},\,N\bigr).
 $$
-For the 124M micro-batch, $\lceil50{,}304/768\rceil=66$ and $\lceil65{,}536/66\rceil=993$, so chunks of 1,024 tokens, 64 of them. Liger also makes sure the previous chunk is freed before the next is made ("no transposed/scaled gradient or CE argument tuple may keep the previous chunk alive", its comment says). In Python the line that makes a chunk's logits runs while the name `logits` still holds the previous chunk, so without the `del logits` at the end of each step two chunks would be alive at once. The loop also accumulates $dW$ in place with `addmm_` when the dtypes agree, instead of adding a $V\times H$ temporary per chunk. Liger, on a CUDA GPU, accumulates bf16 products into an fp32 $dW$ with `torch.addmm` and `out_dtype=torch.float32`, which this CPU build of PyTorch 2.16 does not implement; by default Liger accumulates in the weight's own dtype, and in fp32 when `accum_dtype=torch.float32` is passed. The compute block measures the chunked version at 512 tokens, $H=256$ and $V=4{,}096$ in fp32: it holds exactly $cV+NH+VH+cH$ fp32 values beyond its inputs, a chunk's logits, $dx$, $dW$ and one chunk's $G_cW$, plus 8 bytes per token, against $20V$ bytes per token for `F.linear` followed by the eager loss.
+For the 124M micro-batch, $\lceil50{,}304/768\rceil=66$ and $\lceil65{,}536/66\rceil=993$, so chunks of 1,024 tokens, 64 of them. Liger also makes sure the previous chunk is freed before the next is made ("no transposed/scaled gradient or CE argument tuple may keep the previous chunk alive", its comment says). In Python the line that makes a chunk's logits runs while the name `logits` still holds the previous chunk, so without the `del logits` at the end of each step two chunks would be alive at once. The loop also accumulates $dW$ in place, instead of adding a $V\times H$ temporary per chunk: with `addmm_` when the dtypes agree, and, for bf16 products added into the fp32 sum on a CUDA GPU, with `torch.addmm` and `out_dtype=torch.float32`, as Liger does, which this CPU build of PyTorch 2.16 does not implement. By default Liger accumulates in the weight's own dtype, and in fp32 when `accum_dtype=torch.float32` is passed. The compute block measures the chunked version at 512 tokens, $H=256$ and $V=4{,}096$ in fp32: it holds exactly $cV+NH+VH+cH$ fp32 values beyond its inputs, a chunk's logits, $dx$, $dW$ and one chunk's $G_cW$, plus 8 bytes per token, against $20V$ bytes per token for `F.linear` followed by the eager loss.
 
 What does it cost? In arithmetic, nothing, for a loss averaged over tokens. The output layer's forward and backward passes are three matrix products of $2NHV$ FLOPs each, the logits, $dx$ and $dW$; the fused version does the same three, all in the forward pass. Three things change instead. The gradient work is done in the forward pass whether or not a backward pass follows, so Liger skips it when the input does not require a gradient. $dx$ and $dW$ exist from the forward pass on: an fp32 $dW$ is 154.5 MB for the 124M model and 2.10 GB for Llama 3 8B, memory the backward pass would allocate anyway, but now held for longer. And the gradients are fixed before the backward pass sees its incoming gradient, so a per-token incoming gradient, which a loss returned per token (`reduction="none"`) receives, cannot be folded in afterwards, because $dW$ has already summed over the tokens. For that case Liger saves $x$ and $W$ and recomputes the chunked logits in the backward pass, one more product, $2HV$ FLOPs per token: a third more arithmetic in the output layer. The same price buys the design that holds the least, saving only $x$ and $W$ and recomputing each chunk's logits when its gradient is needed.
 
@@ -527,6 +529,8 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
         dx[start:end] = logits @ weight
         if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
             dweight.addmm_(logits.T, x[start:end])
+        elif logits.is_cuda:                              # 16-bit products added into fp32 in place, as Liger
+            torch.addmm(dweight, logits.T, x[start:end], out_dtype=acc, out=dweight)   # does (CUDA only)
         else:
             dweight += (logits.T @ x[start:end]).to(acc)
         del logits                                        # free this chunk before the next is made, as Liger does

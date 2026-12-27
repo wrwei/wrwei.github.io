@@ -734,6 +734,8 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
         dx[start:end] = logits @ weight
         if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
             dweight.addmm_(logits.T, x[start:end])
+        elif logits.is_cuda:                              # 16-bit products added into fp32 in place, as Liger
+            torch.addmm(dweight, logits.T, x[start:end], out_dtype=acc, out=dweight)   # does (CUDA only)
         else:
             dweight += (logits.T @ x[start:end]).to(acc)
         del logits                                        # free this chunk before the next is made, as Liger does

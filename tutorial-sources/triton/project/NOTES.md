@@ -470,3 +470,14 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
   B's scales have one column and a kernel that reads them transposed passes. On sm_100 an FP8 128 × 128 × 128 step is
   4 `tcgen05.mma`; Triton peels the first step out of the loop, so the PTX holds 8. The FP8 test keeps K = 256, a
   multiple of BK = 128, so it does not exercise the K mask (the interpreter would not catch a missing mask anyway).
+- Lesson 12 (review): Inductor obeys `TRITON_INTERPRET` for its own kernels too (`async_compile.py` in PyTorch
+  2.16), so a GPU script that imports a module setting it to "1" must set it to "0" first. The values' gradient leaves
+  the backward kernel contiguous where the projection's backward pass needs the transposed layout, so the Triton path
+  makes three layout copies per layer, not two; attention's output is copied to (B, T, d) before `wo` in both compiled
+  columns. Under autocast the bf16 logits missed `addmm_`'s in-place branch, so each chunk made a bf16 and an fp32
+  V × H temporary (+0.232 GB); `fused_linear_cross_entropy_forward` now adds bf16 products into the fp32 sum with
+  `torch.addmm(..., out_dtype=acc, out=dweight)` on CUDA, as Liger does. That overload (`aten::addmm.dtype_out`) is not
+  implemented on the CPU, so the branch is checked against the 2.16 source and binding only, not run. A custom operator
+  with several outputs must call `ctx.mark_non_differentiable` on the ones without gradients, or `backward()` on them
+  returns zeros silently. Possible next step: attention kernels that take V and dO through their strides and write dV
+  (and dQ, dK) in the inputs' layouts would remove the three copies.

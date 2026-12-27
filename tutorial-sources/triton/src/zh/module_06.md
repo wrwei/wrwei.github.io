@@ -218,6 +218,8 @@ for start in range(0, n, chunk):
     dx[start:end] = logits @ weight
     if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
         dweight.addmm_(logits.T, x[start:end])
+    elif logits.is_cuda:                              # 16-bit products added into fp32 in place, as Liger
+        torch.addmm(dweight, logits.T, x[start:end], out_dtype=acc, out=dweight)   # does (CUDA only)
     else:
         dweight += (logits.T @ x[start:end]).to(acc)
     del logits                                        # free this chunk before the next is made, as Liger does
@@ -227,7 +229,7 @@ kernel 用 $n$ 归一化，即整个 batch 中（而不是词元块中）未被�
 $$
 c=\min\bigl(2^{\lceil\log_2\lceil N/\lceil V/H\rceil\rceil\rceil},\,N\bigr).
 $$
-对 124M 模型的微批量，$\lceil50{,}304/768\rceil=66$，$\lceil65{,}536/66\rceil=993$，所以词元块为 1,024 个词元，共 64 个。Liger 还确保在生成下一个词元块之前释放上一个（它的注释写道：“no transposed/scaled gradient or CE argument tuple may keep the previous chunk alive”）。在 Python 中，生成一个词元块的 logits 的那一行运行时，名字 `logits` 仍然持有上一个词元块，所以如果每步末尾没有 `del logits`，就会有两个词元块同时存活。循环还在 dtype 一致时用 `addmm_` 原地累加 $dW$，而不是每个词元块加上一个 $V\times H$ 的临时张量。在 CUDA GPU 上，Liger 用带 `out_dtype=torch.float32` 的 `torch.addmm` 把 bf16 乘积累加到 fp32 的 $dW$ 中，PyTorch 2.16 的这个 CPU 版本没有实现它；默认情况下，Liger 以权重自身的 dtype 累加，传入 `accum_dtype=torch.float32` 时以 fp32 累加。动手计算在 512 个词元、$H=256$、$V=4{,}096$、fp32 下测量分块处理的版本：它在输入之外恰好持有 $cV+NH+VH+cH$ 个 fp32 值，即一个词元块的 logits、$dx$、$dW$ 和一个词元块的 $G_cW$，外加每个词元 8 字节，而 `F.linear` 之后接 eager 损失是每个词元 $20V$ 字节。
+对 124M 模型的微批量，$\lceil50{,}304/768\rceil=66$，$\lceil65{,}536/66\rceil=993$，所以词元块为 1,024 个词元，共 64 个。Liger 还确保在生成下一个词元块之前释放上一个（它的注释写道：“no transposed/scaled gradient or CE argument tuple may keep the previous chunk alive”）。在 Python 中，生成一个词元块的 logits 的那一行运行时，名字 `logits` 仍然持有上一个词元块，所以如果每步末尾没有 `del logits`，就会有两个词元块同时存活。循环还原地累加 $dW$，而不是每个词元块加上一个 $V\times H$ 的临时张量：dtype 一致时用 `addmm_`；在 CUDA GPU 上把 bf16 乘积累加到 fp32 的和中时，像 Liger 一样用带 `out_dtype=torch.float32` 的 `torch.addmm`，PyTorch 2.16 的这个 CPU 版本没有实现它。默认情况下，Liger 以权重自身的 dtype 累加，传入 `accum_dtype=torch.float32` 时以 fp32 累加。动手计算在 512 个词元、$H=256$、$V=4{,}096$、fp32 下测量分块处理的版本：它在输入之外恰好持有 $cV+NH+VH+cH$ 个 fp32 值，即一个词元块的 logits、$dx$、$dW$ 和一个词元块的 $G_cW$，外加每个词元 8 字节，而 `F.linear` 之后接 eager 损失是每个词元 $20V$ 字节。
 
 代价是什么？对按词元平均的损失，在算术上没有代价。输出层的前向和反向传播是三个矩阵乘积，即 logits、$dx$ 和 $dW$，各需 $2NHV$ 次浮点运算（FLOPs）；融合版本做的是同样三个，只是全在前向传播中。变化的是另外三件事。梯度的工作在前向传播中完成，无论之后是否有反向传播，所以当输入不需要梯度时，Liger 跳过它。$dx$ 和 $dW$ 从前向传播起就存在：fp32 的 $dW$ 对 124M 模型是 154.5 MB，对 Llama 3 8B 是 2.10 GB，这些内存反向传播反正也要分配，只是现在持有得更久。而且梯度在反向传播看到它传入的梯度之前就已确定，所以逐词元的传入梯度（按词元返回的损失，即 `reduction="none"`，收到的就是这种梯度）事后无法再折算进去，因为 $dW$ 已经对词元求过和了。对这种情况，Liger 保存 $x$ 和 $W$，并在反向传播中重计算分块的 logits，多一个乘积，每个词元 $2HV$ 次浮点运算：输出层的算术多三分之一。同样的代价可以换来持有最少的设计：只保存 $x$ 和 $W$，在需要某个词元块的梯度时再重计算它的 logits。
 
@@ -527,6 +529,8 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
         dx[start:end] = logits @ weight
         if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
             dweight.addmm_(logits.T, x[start:end])
+        elif logits.is_cuda:                              # 16-bit products added into fp32 in place, as Liger
+            torch.addmm(dweight, logits.T, x[start:end], out_dtype=acc, out=dweight)   # does (CUDA only)
         else:
             dweight += (logits.T @ x[start:end]).to(acc)
         del logits                                        # free this chunk before the next is made, as Liger does
