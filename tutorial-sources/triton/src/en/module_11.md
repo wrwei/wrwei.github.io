@@ -97,19 +97,19 @@ How much does the scheme matter? The compute block quantises the activations abo
 | E4M3, 1 × 128 tiles | 2.57% | 0.01% | 0.00% |
 | MXFP8, blocks of 32 | 2.87% | 0.01% | 0.00% |
 
-In norm the E4M3 schemes are close, because floating point keeps its relative precision wherever a value lands in the normal range: the subnormals and zeros are the smallest entries, which weigh little. The share of entries pushed out of the normal range is what differs, 22.79% against 0.01%, and it grows with the outliers. Four times larger (10,488, beyond Mixtral's 7,100), one scale per tensor gives 4.54% with 6.2% of the entries at zero; sixteen times larger, 17.79% with 24.2% at zero, while 1 × 128 tiles stay at 2.57% and 2.58%. Scales per row hold up here only because the outliers sit in two tokens. Put 2,622 and $-1{,}547$ in the same two features of every token instead, and one scale per row pushes 22.8% of the entries out of the normal range, as one scale per tensor did, while 1 × 128 tiles push 1.1%: only the two tiles of each row that hold an outlier suffer. E5M2 pushes almost nothing out of range and doubles the error everywhere: two mantissa bits instead of three. That is DeepSeek-V3's trade, E4M3 everywhere with small groups. The products follow: 3.78% per tensor, 3.69% with tiles and blocks, 7.45% in E5M2. The weights, with no outliers, quantise to 2.65% under every E4M3 scheme. MXFP8 is a little worse than one scale per tensor on the ordinary entries, for a reason the next section gives.
+In norm the E4M3 schemes are close, because floating point keeps its relative precision wherever a value lands in the normal range: the subnormals and zeros are the smallest entries, which weigh little. The share of entries pushed out of the normal range is what differs, 22.79% against 0.01%, and it grows with the outliers. Four times larger (10,488, beyond Mixtral's 7,100), one scale per tensor gives 4.54% with 6.2% of the entries at zero; sixteen times larger, 17.79% with 24.2% at zero, while 1 × 128 tiles stay at 2.57% and 2.58%. Scales per row hold up here only because the outliers sit in two tokens. Put 2,622 and $-1{,}547$ in the same two features of every token instead, and one scale per row pushes 22.8% of the entries out of the normal range, as one scale per tensor did, while 1 × 128 tiles push 1.1%: only the two tiles of each row that hold an outlier suffer. E5M2 pushes almost nothing out of range and doubles the error everywhere: two mantissa bits instead of three. That is DeepSeek-V3's trade, E4M3 everywhere with small groups. The products follow: 3.78% per tensor, 3.69% with tiles and blocks, 7.45% in E5M2. The weights, with no outliers, quantise to 2.65% under every E4M3 scheme with fp32 scales (2.93% as MXFP8). MXFP8 is a little worse than one scale per tensor on the ordinary entries, for a reason the next section gives.
 
 ## FP8 and MX on Hopper and Blackwell {#hardware}
 
-The kernel is right in the interpreter. Fed FP8 tensors that PyTorch quantised, it agrees with the float64 product of the same quantised values and scales to $8.1\times10^{-8}$, $7.7\times10^{-8}$ and $7.2\times10^{-8}$ for the three layouts, which is fp32's order of summation, and with the fp32 product to 3.64%, 3.26% and 3.19%, which is quantisation (part 2). The interpreter widens FP8 to fp16, which is exact, and multiplies in fp32 with NumPy. What a GPU builds from the same source differs by generation (part 4, 128 × 128 × 128 tiles, 8 warps, 3 stages):
+The kernel is right in the interpreter. Fed FP8 tensors that PyTorch quantised, it agrees with the float64 product of the same quantised values and scales to $8.4\times10^{-8}$, $6.7\times10^{-8}$ and $7.3\times10^{-8}$ for the three layouts, which is fp32's order of summation, and with the fp32 product to 3.33%, 2.82% and 2.77%, which is quantisation (part 2). The product has two blocks of 128 along both $K$ and $N$, so a kernel that read $B$'s block scales the wrong way round would fail; one block along $N$ would not catch it. The interpreter widens FP8 to fp16, which is exact, and multiplies in fp32 with NumPy. What a GPU builds from the same source differs by generation (part 4, 128 × 128 × 128 tiles, 8 warps, 3 stages):
 
-- **A100.** Ampere has no FP8 tensor cores, and Triton refuses E4M3 with a `CompilationError`: "type fp8e4nv not supported in this architecture. The supported fp8 dtypes are ('fp8e4b15', 'fp8e5')". E5M2 compiles, widened to fp16: an E5M2 number is the top byte of an fp16 one (1.5 is `0x3E` and `0x3E00`), so the widening is a byte shuffle (360 `prmt` per thread), and the products run as 128 fp16 `mma.sync` per thread per step, at fp16's rate.
+- **A100.** Ampere has no FP8 tensor cores, and Triton refuses E4M3 with a `CompilationError`: "type fp8e4nv not supported in this architecture. The supported fp8 dtypes are ('fp8e4b15', 'fp8e5')". E5M2 compiles, widened to fp16: an E5M2 number is the top byte of an fp16 one (1.5 is `0x3E` and `0x3E00`), so the widening is a byte shuffle (360 `prmt` per thread, 288 of them in the loop), and the products run as 128 fp16 `mma.sync` per thread per step, at fp16's rate.
 - **H100.** `wgmma` of shape `m64n128k32` with types `.e4m3.e4m3`: 32 along $K$ per instruction where fp16 takes 16, the same 32 bytes of each row, so each step of 128 takes 4 per thread, as a step of 64 does in fp16. FlashAttention-3's authors give a constraint: "for FP16 WGMMA, both mn-major and k-major input operands are accepted for operands in SMEM, but for FP8 WGMMA, only the k-major format is supported" (Shah and others, 2024). Stored $K\times N$, with $N$ contiguous, $B$ is the wrong way round, and Triton transposes each tile through registers: 22 `ld.global`, 48 `prmt` and 80 `st.shared` per thread, and one buffer of shared memory fewer (65,536 bytes). Stored $N\times K$, as `nn.Linear` keeps its weight for $y=xW^\top$, $B$ goes straight in with `cp.async`: 24 per thread, three buffers, 98,304 bytes, 126 registers. In the interpreter both layouts give identical results; only the compiled code tells them apart.
-- **B200.** `tcgen05.mma` with `kind::f8f6f4`, 8 per thread per step, with the accumulator in tensor memory and read back once with `tcgen05.ld`, as Module 4 showed for fp16. Both layouts of $B$ compile to the same registers, shared memory and instruction counts: 144 registers, 98,320 bytes.
+- **B200.** `tcgen05.mma` with `kind::f8f6f4`, 4 per step (Triton peels the first step out of the loop, so the PTX holds 8), with the accumulator in tensor memory and read back once with `tcgen05.ld`, as Module 4 showed for fp16. Both layouts of $B$ compile to the same registers, shared memory and instruction counts: 144 registers, 98,320 bytes.
 
 One more difference stays invisible here. Triton's semantic code notes that "max_num_imprecise_acc only applies to fp8 -> fp32 dot on sm_90", and DeepSeek-V3 measured why it exists: "the accumulation precision of FP8 GEMM on NVIDIA H800 GPUs is limited to retaining around 14 bits", which for $K=4{,}096$ "results in a maximum relative error of nearly 2%". Its fix was to copy the tensor cores' partial sums into fp32 registers at intervals: "setting $N_C=128$ elements, equivalent to 4 WGMMAs, represents the minimal accumulation interval that can significantly improve precision". `tl.dot` takes the interval as `max_num_imprecise_acc`. With 128, the H100 build adds 64 `add.f32` per thread per step, one per accumulator value, and uses 166 registers instead of 126. Triton 3.9.0's default on `sm_90` is $2^{30}$ (set in the NVIDIA backend's `compiler.py`), which means never. The blockwise kernel promotes anyway, since each step's `tl.dot` starts from zero and is added in fp32 with 64 `fma.rn.f32`, in 255 registers without spilling. The interpreter sums FP8 products in full fp32, so a test that passes here at $10^{-6}$ can fail on a Hopper GPU that accumulates over all of $K$, as Module 4's TF32 example failed for fp32.
 
-On a B200 the same blockwise kernel has a cost the H100 does not: each step's partial product must come out of tensor memory into registers to be scaled, and at these tiles the build has two `tcgen05.ld` where the per-row build has one, uses 255 registers and spills 624 bytes per thread. Blackwell's answer is to scale blocks inside the tensor core, in the **MX formats** (microscaling). Rouhani and others (2023) define them: "A basic unit of data in an MX format represents a vector of k numbers and consists of a single shared scale X and k scalar elements", and "All concrete MX formats use E8M0 (an 8-bit exponent) as the format for the shared scale". Their Table 1 lists blocks of 32:
+On a B200 the same blockwise kernel has a cost the H100 does not: each step's partial product must come out of tensor memory into registers to be scaled, and at these tiles the build has two `tcgen05.ld` where the per-row build has one, uses 255 registers and spills 624 bytes per thread. Blackwell's answer is to scale blocks inside the tensor core, in the **MX formats** (microscaling). Rouhani and others (2023) define them: "A basic unit of data in an MX format represents a vector of k numbers and consists of a single shared scale X and k scalar elements", and "All concrete MX formats use E8M0 (an 8-bit exponent) as the format for the shared scale". Their Table 1 lists blocks of 32 (the last column adds the scale's 8 bits shared by 32 elements):
 
 | Format | Elements | Scale | Bits per element |
 |---|---|---|---|
@@ -119,7 +119,7 @@ On a B200 the same blockwise kernel has a cost the H100 does not: each step's pa
 
 An E8M0 scale is a power of two, $2^{s-127}$ for the byte $s$; PyTorch's `torch.float8_e8m0fnu` reads the bytes so (part 3). The paper's Algorithm 1 converts a block of 32 values $V_i$ with $X=2^{\lfloor\log_2\max_i|V_i|\rfloor-e}$, where $e=8$ is the exponent of E4M3's largest normal number, $1.75\times2^8$, and "normal numbers that exceed the representable range of the element format are clamped to the maximum representable value". So the block's largest value lands anywhere from 256 to 512, and above 448 it is clamped. In the activations above that happens in 11% of the blocks, to 0.48% of the entries, which carry 15% of the squared error: a large part of why MXFP8's 2.87% is above the 2.57% of 1 × 128 tiles with fp32 scales. The formats are specified in the OCP Microscaling specification, which the paper cites; it was not reachable from here, so this lesson cites the paper.
 
-`tl.dot_scaled` multiplies MX operands. It takes `lhs`, `lhs_scale` and `lhs_format`, the same three for `rhs`, and an optional `acc`. In Triton 3.9.0 the formats are `"e2m1"`, `"e4m3"`, `"e5m2"`, `"bf16"` and `"fp16"`; MXFP6 is not among them (`allowed_formats` in `semantic.py`). FP4 values are packed two to a byte, "the first element in lower bits". The scales are `uint8` tensors of E8M0 bytes, `lhs_scale` of shape $[M,K/32]$ and `rhs_scale` of $[N,K/32]$, for which the docstring warns: "Important: Do NOT transpose rhs_scale". The lesson's `mx_matmul_kernel` loads, for each row of $A$ and each column of $B$, one scale byte per 32 elements of the step's slice of $K$, and calls `tl.dot_scaled` once per step. In the interpreter it agrees with the float64 product of the same MX values to $5.1\times10^{-8}$ (part 3). Compiled for a B200, it becomes `tcgen05.mma` with `kind::mxf8f6f4` and `.block_scale.block32`, with the scales copied into tensor memory by `tcgen05.st`, in 226 registers without spills; MXFP4 operands use `kind::mxf4`. On an H100 there is no such instruction, and the docstring says what happens: "microscaled lhs/rhs are upcasted to `bf16` element type beforehand for dot computation". The build converts with `cvt.rn.f16x2.e4m3x2` and multiplies with bf16 `wgmma` of shape `m64n128k16`, 16 per thread per step, at the bf16 rate, in 255 registers with 720 bytes spilled.
+`tl.dot_scaled` multiplies MX operands. It takes `lhs`, `lhs_scale` and `lhs_format`, the same three for `rhs`, and an optional `acc`. In Triton 3.9.0 the formats are `"e2m1"`, `"e4m3"`, `"e5m2"`, `"bf16"` and `"fp16"`; MXFP6 is not among them (`allowed_formats` in `semantic.py`). FP4 values are packed two to a byte, "the first element in lower bits". The scales are `uint8` tensors of E8M0 bytes, `lhs_scale` of shape $[M,K/32]$ and `rhs_scale` of $[N,K/32]$, for which the docstring warns: "Important: Do NOT transpose rhs_scale". The lesson's `mx_matmul_kernel` loads, for each row of $A$ and each column of $B$, one scale byte per 32 elements of the step's slice of $K$, and calls `tl.dot_scaled` once per step. In the interpreter it agrees with the float64 product of the same MX values to $5.2\times10^{-8}$ (part 3). Compiled for a B200, it becomes `tcgen05.mma` with `kind::mxf8f6f4` and `.block_scale.block32`, with the scales copied into tensor memory by `tcgen05.st`, in 226 registers without spills; MXFP4 operands use `kind::mxf4`. On an H100 there is no such instruction, and the docstring says what happens: "microscaled lhs/rhs are upcasted to `bf16` element type beforehand for dot computation". The build converts with `cvt.rn.f16x2.e4m3x2` and multiplies with bf16 `wgmma` of shape `m64n128k16`, 16 per thread per step, at the bf16 rate, in 255 registers with 720 bytes spilled.
 
 ::: example What FP8 buys
 A 4,096³ product does $2\times4{,}096^3=137{,}438{,}953{,}472$ FLOPs: 139.0 µs at the H100's 989 TFLOP/s in bf16 and 69.4 µs at its 1,979 in FP8; on a B200, 61.1 µs in bf16 and 30.5 µs in FP8. With FP8 inputs and a bf16 output it moves at least 67,108,864 bytes, 20.0 µs at 3.35 TB/s: an intensity of 2,048 FLOP per byte against the H100's FP8 balance point of $1{,}979/3.35=591$, so it can be compute-bound. A 128 × 128 tile of FP8 does 128 FLOP per byte it loads, twice fp16's 64, and a step of BK = 128 in FP8 loads the same 32,768 bytes as a step of 64 in fp16, which is why both builds hold 98,304 bytes in three stages. MXFP8 stores 8.25 bits per element and MXFP4 4.25, against 8.25 for E4M3 with an fp32 scale per 1 × 128 tile.
@@ -176,7 +176,7 @@ The conversions are wrong too, in `_convert_float` and `cast_impl`. **fp32 to bf
 2. A carry out of the mantissa is OR-ed into the exponent field instead of added: 127.5 becomes 64, not 128.
 3. It does not saturate: 500 becomes 256 and $-464$ becomes NaN, where PyTorch gives 448 and $-448$.
 4. It underflows wrongly: $10^{-38}$ becomes 0.0117, not 0.
-5. Its subnormals are off by a step: 0.0155 becomes 0.0078, not 0.0156.
+5. Its subnormals are off by a step: 0.005 becomes 0.0039, not 0.0059. And the carry of the second fault is lost there too: 0.0155 becomes 0.0078, half the 0.0156 it should be.
 
 Over every finite bf16 value as input, 65,280 of them, the interpreter's E4M3 differs from PyTorch's on 27,734, of which 1,030 lie within $\pm448$; E5M2 differs on 22,798, of which 1,294 lie within its range. Compiled for an H100 the same conversion is one instruction, `cvt.rn.satfinite` with `.e4m3x2.f32`: round to nearest, saturating.
 
@@ -211,11 +211,11 @@ So test low-precision kernels this way:
 
 1. **Quantise on the host, with PyTorch**, and pass FP8 tensors to the kernel. Loads, conversions from FP8 to fp32 and FP8 `tl.dot` are exact in the interpreter.
 2. **Build the reference from the same quantised values and scales**, in float64. The kernel's only error is then fp32 summation, here below $10^{-7}$. Measure the error against fp32 apart from that: it belongs to the format, not to the kernel.
-3. **Compare quantised values bit for bit**, with `q.view(torch.uint8)`. One E4M3 step is 6.25% to 12.5% of a value, and a tolerance wide enough to admit a step also admits a wrong rounding.
+3. **Compare quantised values bit for bit**, with `q.view(torch.uint8)`. One E4M3 step is 6.7% to 12.5% of a value, and a tolerance wide enough to admit a step also admits a wrong rounding.
 4. **Keep the interpreter's casts and bf16 arithmetic out of every test.** Widen bf16 to fp32 after each load and compute in fp32. Test bf16 outputs here within one bf16 step, since the interpreter truncates, and on a GPU bit for bit against PyTorch, or within half a step if the arithmetic differs.
 5. **Test on a GPU what only a GPU does**: an in-kernel quantiser bit for bit, an FP8 product with a tolerance that allows for the H100's accumulation or with `max_num_imprecise_acc` set, and the speed (Module 9).
 
-The bugs are worth reporting upstream: each reproduction above takes a few lines, is deterministic and is checked against PyTorch. Check Triton's main branch first. Its conversion code has been rewritten since 3.9.0, and on 25 December 2026 its fp32-to-bf16 conversion passes round-to-nearest-even (read from the source, not run here); bf16 values are still stored there as raw 16-bit integers, with arithmetic acting on them directly.
+The bugs are worth reporting upstream: each reproduction above takes a few lines, is deterministic and is checked against PyTorch. Check Triton's main branch first. Its conversion code has been rewritten since 3.9.0: on 25 December 2026 its fp32-to-bf16 conversion rounds to nearest even, and its FP8 conversion rounds and carries correctly but still does not saturate, 500 becoming 256 (its conversion function, run on its own here); bf16 values are still stored there as raw 16-bit integers, with arithmetic acting on them directly (read from the source).
 
 ::: compute FP8, MX and the interpreter's bugs, checked and compiled
 The first block is the project's library as this lesson uses it: the compiling helpers from `kernels.py`, and new code. `quantize` and `quantize_mx` quantise with PyTorch's conversions, per block and as MXFP8 (Algorithm 1 of Rouhani and others). `fp8_matmul_kernel` is Module 4's `matmul_kernel` with FP8 inputs, three layouts of scales (`SCALE`) and `tl.dot`'s `max_num_imprecise_acc` as a constexpr (`IMPRECISE`); its launcher `fp8_matmul` writes an fp32 result, since a bf16 store would truncate here. `mx_matmul_kernel` calls `tl.dot_scaled`. Four small kernels expose the differences between the interpreter and a GPU: `cast_kernel`, `bf16_ops_kernel`, `small_dot_kernel` and `divide_kernel`. The second block prints (1) the quantisation error of five schemes on activations with massive outliers, and as the outliers grow; (2) the FP8 matmul against the same quantised values, for each layout of scales and for $B$ stored either way round; (3) `tl.dot_scaled` on MXFP8; (4) the compiled code for A100, H100 and B200; and (5) the interpreter's bugs against PyTorch, with the instructions a GPU uses instead. It prints no timings and takes about 10 seconds, most of it 17 compiles, four at a time in separate processes.
@@ -425,17 +425,19 @@ def fp8_matmul_kernel(a_ptr, b_ptr, c_ptr, sa_ptr, sb_ptr, M, N, K, stride_am, s
     tl.store(c_ptrs, acc.to(c_ptr.dtype.element_ty), mask=(offs_cm[:, None] < M) & (offs_cn[None, :] < N))
 
 
-def fp8_matmul(qa, sa, qb, sb, scale, BM=32, BN=64, BK=128, group_m=8, imprecise=None):
+def fp8_matmul(qa, sa, qb, sb, scale, BM=32, BN=64, BK=128, group_m=8, imprecise=None, num_warps=4, num_stages=3):
     """(s_A q_A)(s_B q_B) in fp32 for FP8 q_A [M, K] and q_B [K, N] and their scales, laid out as `quantize`
     returns them for SCALE "tensor" (blocks of M x K and K x N), "row" (1 x K and K x 1) or "block" (1 x 128 and
-    128 x 128)."""
+    128 x 128). On a GPU, 128 x 128 x 128 tiles want num_warps=8, as part 4 compiles them; the interpreter
+    ignores both launch options."""
     (M, K), (K2, N) = qa.shape, qb.shape
     assert K == K2 and qa.dtype in FP8_MAX and qb.dtype in FP8_MAX
     c = torch.empty(M, N, device=qa.device)
     grid = (triton.cdiv(M, BM) * triton.cdiv(N, BN),)
     fp8_matmul_kernel[grid](qa, qb, c, sa.contiguous(), sb.contiguous(), M, N, K, qa.stride(0), qa.stride(1),
                             qb.stride(0), qb.stride(1), c.stride(0), c.stride(1), BM=BM, BN=BN, BK=BK,
-                            GROUP_M=group_m, SCALE=scale, IMPRECISE=imprecise)
+                            GROUP_M=group_m, SCALE=scale, IMPRECISE=imprecise, num_warps=num_warps,
+                            num_stages=num_stages)
     return c
 
 
@@ -587,10 +589,10 @@ err = quantize_mx(x)[2].reshape(256, 128, 32) - blocks.double()
 print(f"   MXFP8 clamps in {clamped.any(2).float().mean():.0%} of its blocks: {clamped.float().mean():.2%} of the entries, "
       f"{(err[clamped].norm() ** 2 / err.norm() ** 2).item():.0%} of the squared error")
 
-print("\n2. The FP8 matmul in the interpreter, inputs quantised by PyTorch (M 50, K 256, N 128; BM 32, BN 64, BK 128)")
+print("\n2. The FP8 matmul in the interpreter, inputs quantised by PyTorch (M 50, K 256, N 256; BM 32, BN 64, BK 128)")
 xs = hidden_states(tokens=50, width=256, seed=2)
-ws = torch.randn(256, 128, generator=torch.Generator().manual_seed(3)) * 0.02
-LAYOUT = {"tensor": ((50, 256), (256, 128)), "row": ((1, 256), (256, 1)), "block": ((1, 128), (128, 128))}
+ws = torch.randn(256, 256, generator=torch.Generator().manual_seed(3)) * 0.02   # two blocks of 128 along K and N
+LAYOUT = {"tensor": ((50, 256), (256, 256)), "row": ((1, 256), (256, 1)), "block": ((1, 128), (128, 128))}
 for scale, ((ra, ca), (rb, cb)) in LAYOUT.items():
     qa, sa, da = quantize(xs, ra, ca)
     qb, sb, db = quantize(ws, rb, cb)
@@ -712,7 +714,7 @@ def cast(xs, dtype):
     return y
 
 
-vals = torch.tensor([1 / 3, 400.0, 127.5, 500.0, -464.0, 1e-38, 0.0155])
+vals = torch.tensor([1 / 3, 400.0, 127.5, 500.0, -464.0, 1e-38, 0.005, 0.0155])
 for dtype, vs in ((torch.bfloat16, vals[:1]), (E4M3, vals[1:])):
     print(f"   fp32 {[float(f'{v:.6g}') for v in vs.tolist()]} to {str(dtype)[6:]}:")
     print(f"      interpreter {cast(vs, dtype).float().tolist()}, PyTorch {vs.to(dtype).float().tolist()}")
@@ -759,15 +761,15 @@ print(f"   tl.dot of the same tiles in bf16: largest error {wrong:.1e}; widened 
    2,622 and -1,547 in two features of every token: one scale per row 2.69% (22.8% below normal), 1 x 128 tiles 2.58% (1.1%)
    MXFP8 clamps in 11% of its blocks: 0.48% of the entries, 15% of the squared error
 
-2. The FP8 matmul in the interpreter, inputs quantised by PyTorch (M 50, K 256, N 128; BM 32, BN 64, BK 128)
-   tensor scales (1, 1)    and (1, 1)   : against the same quantised values 8.1e-08, within 1e-6: True; against fp32 3.64%
-   row    scales (50, 1)   and (1, 128) : against the same quantised values 7.7e-08, within 1e-6: True; against fp32 3.26%
+2. The FP8 matmul in the interpreter, inputs quantised by PyTorch (M 50, K 256, N 256; BM 32, BN 64, BK 128)
+   tensor scales (1, 1)    and (1, 1)   : against the same quantised values 8.4e-08, within 1e-6: True; against fp32 3.33%
+   row    scales (50, 1)   and (1, 256) : against the same quantised values 6.7e-08, within 1e-6: True; against fp32 2.82%
    row    scales, B stored N x K (strides (1, 256)): identical result: True
-   block  scales (50, 2)   and (2, 1)   : against the same quantised values 7.2e-08, within 1e-6: True; against fp32 3.19%
+   block  scales (50, 2)   and (2, 2)   : against the same quantised values 7.3e-08, within 1e-6: True; against fp32 2.77%
 
 3. tl.dot_scaled on MXFP8 (e4m3, 32-element blocks, E8M0 scales) in the interpreter (M 64, K 256, N 64)
    first scale bytes of A [118, 129, 118, 118]: 2^[-9, 2, -9, -9]; read as torch.float8_e8m0fnu [0.001953125, 4.0, 0.001953125, 0.001953125]
-   against the same MX values 5.1e-08, within 1e-6: True; against fp32 3.98%
+   against the same MX values 5.2e-08, within 1e-6: True; against fp32 3.23%
 
 4. Compiled: the FP8 matmul with 128 x 128 x 128 tiles, 8 warps, 3 stages; tl.dot_scaled with 4 warps
    sm_80  e4m3, row scales, B K x N: CompilationError: ValueError("type fp8e4nv not supported in this architecture. The supported fp8 dtypes are ('fp8e4b15', 'fp8e5')")
@@ -815,8 +817,8 @@ print(f"   tl.dot of the same tiles in bf16: largest error {wrong:.1e}; widened 
    max(x, y)  interpreter [1, 1.5, 1, -1]; PyTorch [1, 1.5, 1, 2]
    fp32 [0.333333] to bfloat16:
       interpreter [0.33203125], PyTorch [0.333984375]
-   fp32 [400.0, 127.5, 500.0, -464.0, 1e-38, 0.0155] to float8_e4m3fn:
-      interpreter [416.0, 64.0, 256.0, nan, 0.01171875, 0.0078125], PyTorch [384.0, 128.0, 448.0, -448.0, 0.0, 0.015625]
+   fp32 [400.0, 127.5, 500.0, -464.0, 1e-38, 0.005, 0.0155] to float8_e4m3fn:
+      interpreter [416.0, 64.0, 256.0, nan, 0.01171875, 0.00390625, 0.0078125], PyTorch [384.0, 128.0, 448.0, -448.0, 0.0, 0.005859375, 0.015625]
    fp32 to bf16, 65,536 random values: 32,660 differ from PyTorch, each by one step towards zero: True
    fp32 to float8_e4m3fn on all 65,280 finite bf16 values: 27,734 differ, 1,030 of them within +-448
    fp32 to float8_e5m2   on all 65,280 finite bf16 values: 22,798 differ, 1,294 of them within +-57,344
@@ -829,7 +831,7 @@ print(f"   tl.dot of the same tiles in bf16: largest error {wrong:.1e}; widened 
 ```
 :::
 
-Every interpreted kernel agrees with its reference built from the same quantised values, to fp32's rounding: $7.2\times10^{-8}$ to $8.1\times10^{-8}$ for the FP8 matmul and $5.1\times10^{-8}$ for `tl.dot_scaled`. The quantisation errors against fp32, 3.19% to 3.98%, belong to the formats. The compiled code shows what the interpreter cannot: E4M3 refused on an A100, the transpose an H100 build adds for an operand stored the wrong way round, the fp32 additions that `max_num_imprecise_acc` and the blockwise scales add, the spills a B200 build pays for scaling in registers, and the block-scaled instructions that avoid them. The bugs reproduce on every value shown, with the exhaustive counts the third section gives. On a GPU, check the speed and the H100's FP8 accumulation directly (Module 9 explains the timing):
+Every interpreted kernel agrees with its reference built from the same quantised values, to fp32's rounding: $6.7\times10^{-8}$ to $8.4\times10^{-8}$ for the FP8 matmul and $5.2\times10^{-8}$ for `tl.dot_scaled`. The quantisation errors against fp32, 2.77% to 3.33%, belong to the formats. The compiled code shows what the interpreter cannot: E4M3 refused on an A100, the transpose an H100 build adds for an operand stored the wrong way round, the fp32 additions that `max_num_imprecise_acc` and the blockwise scales add, the spills a B200 build pays for scaling in registers, and the block-scaled instructions that avoid them. The bugs reproduce on every value shown, with the exhaustive counts the third section gives. On a GPU, check the speed and the H100's FP8 accumulation directly (Module 9 explains the timing):
 
 ```python norun
 # On an H100 or a B200: TRITON_INTERPRET=0 python fp8_bench.py, with the compute block's first block above this.
@@ -842,12 +844,13 @@ qa, sa, da = quantize(x, 1, 128)                               # 1 x 128 tiles o
 qw, sw, dw = quantize(w, 128, 128)                             # 128 x 128 blocks of the weight
 qb, sb = qw.t(), sw.t().contiguous()                           # B = W^T, K-major: the layout FP8 wgmma wants
 for imprecise in (None, 128):
-    c = fp8_matmul(qa, sa, qb, sb, "block", BM=128, BN=128, BK=128, imprecise=imprecise)
+    c = fp8_matmul(qa, sa, qb, sb, "block", BM=128, BN=128, BK=128, imprecise=imprecise, num_warps=8)
     err = ((c.double() - da @ dw.t()).norm() / (da @ dw.t()).norm()).item()
     print(f"max_num_imprecise_acc={imprecise}: error against the same quantised values {err:.1e}")
 bf = (x.bfloat16(), w.bfloat16().t())
 for name, fn in (("torch.matmul, bf16", lambda: bf[0] @ bf[1]),
-                 ("fp8_matmul, 1 x 128 / 128 x 128", lambda: fp8_matmul(qa, sa, qb, sb, "block", 128, 128, 128))):
+                 ("fp8_matmul, 1 x 128 / 128 x 128",
+                  lambda: fp8_matmul(qa, sa, qb, sb, "block", 128, 128, 128, num_warps=8))):
     ms = triton.testing.do_bench(fn, return_mode="median")
     print(f"{name}: {ms * 1e3:.0f} us, {2 * M * N * K / (ms * 1e-3) / 1e12:.0f} TFLOP/s")
 ```

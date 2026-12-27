@@ -40,8 +40,8 @@ def rmsnorm_fwd_traced(x: torch.Tensor, weight: torch.Tensor, eps: float) -> tup
     x2 = x.reshape(-1, x.shape[-1]).contiguous()
     y = torch.empty_like(x2)
     rstd = x2.new_empty(x2.shape[0], dtype=torch_dtype(acc_type(x2)))
-    wrap_triton(rmsnorm_fwd_kernel)[(x2.shape[0],)](x2, weight, y, rstd, x2.stride(0), x2.shape[1], eps,
-                                                    BLOCK=triton.next_power_of_2(x2.shape[1]), ACC=acc_type(x2))
+    wrap_triton(rmsnorm_fwd_kernel)[(x2.shape[0],)](x2, weight.contiguous(), y, rstd, x2.stride(0), x2.shape[1],
+                                                    eps, BLOCK=triton.next_power_of_2(x2.shape[1]), ACC=acc_type(x2))
     return y.reshape(x.shape), rstd
 
 
@@ -53,7 +53,7 @@ In the compute block both `triton_op`s run eagerly and give the same outputs and
 Either way, an operator's boundary is a fusion boundary. Compiled from PyTorch code, the step's addition and norm become one kernel: on this CPU, Inductor writes a single C++ kernel, named for the operations it fused, `add`, `mean`, `mul`, `pow` and `rsqrt`. With the custom operator it writes `cpp_fused_add_0` for the addition and then calls the operator, which reads the sum back.
 
 ::: example What an opaque operator costs
-In Pretraining in Practice's 124M model the residual stream stays in float32 under autocast, so its norms run in float32 ([its Module 3](../pretrain/module_03_EN.html#kernels)). Take one micro-batch, $R=65{,}536$ tokens of width $C=768$, $RC=50{,}331{,}648$ elements. One kernel that adds and normalises reads $h$, $a$ and the gain and writes the new $h$ and $y$: $(4RC+C)\times4=805{,}309{,}440$ bytes, 0.805 GB, 240 µs at an H100's 3.35 TB/s. With the norm behind an operator, the addition reads two tensors and writes one, $3RC\times4=603{,}979{,}776$ bytes, and the operator reads the sum and the gain and writes $y$ and 1/rms, $(2RC+C)\times4+4R=402{,}918{,}400$ bytes: 1.007 GB in all, 301 µs, 25% more. The difference, $4RC+4R=201{,}588{,}736$ bytes, 0.202 GB or 60 µs, is the sum written by one kernel and read back by the next. Of the model's 25 norms, 24 follow a residual addition, the first block's first norm being the exception, so the forward pass of one micro-batch moves 4.84 GB more, 1.44 ms on the roofline. The norm kernel moves the least a norm can, yet behind an operator boundary the step loses to the fusion Inductor would have made by itself. Exercise 10.3 moves the addition inside the operator.
+In Pretraining in Practice's 124M model the residual stream stays in float32 under autocast, so its norms run in float32 ([its Module 3](../pretrain/module_03_EN.html#kernels)). Take one micro-batch, $R=65{,}536$ tokens of width $C=768$, $RC=50{,}331{,}648$ elements. One kernel that adds and normalises reads $h$, $a$ and the gain and writes the new $h$ and $y$: $(4RC+C)\times4=805{,}309{,}440$ bytes, 0.805 GB, 240 µs at an H100's 3.35 TB/s. With the norm behind an operator, the addition reads two tensors and writes one, $3RC\times4=603{,}979{,}776$ bytes, and the operator reads the sum and the gain and writes $y$ and 1/rms, $(2RC+C)\times4+4R=402{,}918{,}400$ bytes: 1.007 GB in all, 301 µs, 25% more. The difference, $4RC+4R=201{,}588{,}736$ bytes, 0.202 GB or 60 µs, is the sum read back from memory by the norm, where the fused kernel still had it in registers, and the 1/rms that the operator writes. Of the model's 25 norms, 24 follow a residual addition, the first block's first norm being the exception, so the forward pass of one micro-batch moves 4.84 GB more, 1.44 ms on the roofline. The norm kernel moves the least a norm can, yet behind an operator boundary the step loses to the fusion Inductor would have made by itself. Exercise 10.3 moves the addition inside the operator.
 ```check
 R_, C_ = 65536, 768
 same(R_*C_, 50331648)
@@ -85,7 +85,7 @@ rounds(24*201588736/bw_*10**3, "1.44")
 ```python norun
 @torch.library.custom_op("triton_course::rmsnorm_fwd", mutates_args=())
 def rmsnorm_fwd_op(x: torch.Tensor, weight: torch.Tensor, eps: float) -> tuple[torch.Tensor, torch.Tensor]:
-    return rmsnorm_forward(x, weight.contiguous(), eps)   # the kernel reads w as w_ptr + cols: unit stride
+    return rmsnorm_forward(x, weight, eps)   # Module 2's launcher, which copies a strided x or gain
 
 
 @rmsnorm_fwd_op.register_fake
@@ -108,7 +108,7 @@ How do you know the registration is right? `torch.library.opcheck(op, args)` run
 - `test_faketensor`: the fake implementation exists and is correct: it runs the operator on real tensors and on fake ones and compares the outputs' sizes, strides, dtype, device, storage offset and `requires_grad`, strides counted only along dimensions longer than 1 (`CrossRefFakeMode`, in `fake_utils.py`);
 - `test_aot_dispatch_dynamic`: the operator gives the same outputs, and gradients if it has them, compiled by AOTAutograd with dynamic shapes as in eager mode.
 
-The docstring adds that "opcheck and torch.autograd.gradcheck test different things": the first tests the use of the `torch.library` API, the second the mathematics of the backward pass, and an operator with a gradient needs both. The forward operator passes all four tests on float32 inputs that require gradients, on a float16 input of three dimensions and on a transposed view, the backward operator on float32 inputs, and gradcheck passes through both in float64. Two plausible mistakes in the fake are caught by `test_faketensor`. A fake that gives 1/rms the input's dtype is wrong for a float16 input: "Dtypes torch.float32 and torch.float16 are not equal!". A fake that returns `torch.empty_like(x)` is wrong for a transposed input, because `empty_like` keeps the layout of a dense input and the launcher does not: "Stride mismatch! Strides are (100, 1) and (1, 37)". Without opcheck the second mistake is caught late or never: `torch.compile` with `aot_eager` runs it without complaint, while Inductor's generated code checks the operator's outputs against the fake, with a line such as `assert_tensor_metadata(buf2, (37, 100), (100, 1), torch.float32, ...)`, and stops with `AssertionError` at run time. A function that writes 1/rms into a buffer it was passed, with `mutates_args=()`, fails `test_schema`: "Argument rstd is not defined as mutable but was mutated". Declared with `mutates_args={"rstd"}`, its schema marks the argument as written, `Tensor(a2!) rstd`, and `register_autograd` refuses it with `RuntimeError`: an operator that mutates its inputs cannot carry a gradient formula, so an in-place kernel such as Module 6's cross-entropy, which writes its gradient over the logits, cannot be one operator with its own backward.
+The docstring adds that "opcheck and torch.autograd.gradcheck test different things": the first tests the use of the `torch.library` API, the second the mathematics of the backward pass, and an operator with a gradient needs both. The forward operator passes all four tests on float32 inputs that require gradients, on a float16 input of three dimensions and on a transposed view, the backward operator on float32 inputs, and gradcheck passes through both in float64. Two plausible mistakes in the fake are caught by `test_faketensor`. A fake that gives 1/rms the input's dtype is wrong for a float16 input: "Dtypes torch.float32 and torch.float16 are not equal!". A fake that returns `torch.empty_like(x)` is wrong for a transposed input, because `empty_like` keeps the layout of a dense input and the launcher does not: "Stride mismatch! Strides are (100, 1) and (1, 37)". Without opcheck the second mistake is caught late or never: `torch.compile` with `aot_eager` runs it without complaint, while Inductor's generated code checks each output of the operator against the fake, with a line `assert_tensor_metadata(buf1, ...)` that holds the fake's shape (37, 100) and strides (1, 37), and stops with `AssertionError` at run time, when the real strides turn out to be (100, 1). A function that writes 1/rms into a buffer it was passed, with `mutates_args=()`, fails `test_schema`: "Argument rstd is not defined as mutable but was mutated". Declared with `mutates_args={"rstd"}`, its schema marks the argument as written, `Tensor(a2!) rstd`, and `register_autograd` refuses it with `RuntimeError`: an operator that mutates its inputs cannot carry a gradient formula, so an in-place kernel such as Module 6's cross-entropy, which writes its gradient over the logits, cannot be one operator with its own backward.
 
 The last piece is the CPU fallback. `register_kernel(device_type)` gives one device its own implementation, which takes precedence over the default. The library's operators run the kernel on CPU tensors only with the interpreter on, as in this series, and otherwise PyTorch's own operations, so the same model runs on a machine without a GPU or Triton's interpreter:
 
@@ -116,7 +116,7 @@ The last piece is the CPU fallback. `register_kernel(device_type)` gives one dev
 @rmsnorm_fwd_op.register_kernel("cpu")
 def _(x, weight, eps):
     if KERNELS_ON_CPU:                                    # True with TRITON_INTERPRET=1
-        return rmsnorm_forward(x, weight.contiguous(), eps)
+        return rmsnorm_forward(x, weight, eps)
     return rmsnorm_forward_torch(x, weight, eps)          # PyTorch, with the kernel's dtypes and layout
 ```
 
@@ -137,12 +137,12 @@ holds(100 > 1)
 
 ## Strides, devices and changing sizes {#boundary}
 
-A kernel indexes memory with the strides its author assumed. The RMSNorm kernels read element $j$ of row $i$ at `row * stride + cols`: unit steps along a row and one stride between rows. Many tensors that reach a norm are not like that. A slice of a fused projection's output, `qkv[:, :96]`, has rows 288 elements apart; the heads of attention after `.view(B, T, h, d_h).transpose(1, 2)`, as Pretraining in Practice's model lays them out, have no single stride between consecutive rows at all; and Module 5 met a gradient with strides (0, 0). The launchers handle all of them by copying: `.contiguous()` copies the slice and `reshape` copies the heads, each only when it must. The compute block counts the copies with a `TorchDispatchMode`: 24,576 bytes for the $64\times96$ float32 slice, every element once, and all 12,288 bytes of the heads. A copy reads and writes every element once, $2RCe$ bytes for $e$ bytes per element, as much as the norm itself. The gain is a tensor too: the kernels read it at unit stride, and the library's launchers do not check, so a strided view of a gain gives a wrong result without a word, off by up to 8.2 in the compute block; the operators pass `weight.contiguous()`.
+A kernel indexes memory with the strides its author assumed. The RMSNorm kernels read element $j$ of row $i$ at `row * stride + cols`: unit steps along a row and one stride between rows. Many tensors that reach a norm are not like that. A slice of a fused projection's output, `qkv[:, :96]`, has rows 288 elements apart; the heads of attention after `.view(B, T, h, d_h).transpose(1, 2)`, as Pretraining in Practice's model lays them out, have no single stride between consecutive rows at all; and Module 5 met a gradient with strides (0, 0). The launchers handle all of them by copying: `.contiguous()` copies the slice and `reshape` copies the heads, each only when it must. The compute block counts the copies with a `TorchDispatchMode`: 24,576 bytes for the $64\times96$ float32 slice, every element once, and all 12,288 bytes of the heads. A copy reads and writes every element once, $2RCe$ bytes for $e$ bytes per element, as much as the norm itself. The gain is a tensor too: the kernels read it at unit stride, so a strided view of a gain handed to a kernel gives a wrong result without a word, off by up to 8.2 in the compute block, and the library's launchers copy it first, as Module 2's do.
 
 Under `torch.compile`, Inductor decides the layout of the tensors it produces, and a **layout constraint** on each operator says what the operator accepts. For custom operators PyTorch 2.16's default is `needs_exact_strides`, as the compute block prints from its configuration: the operator receives exactly the strides it would have received in eager mode, so its own copy remains. Tagged `needs_contiguous_strides`, one of the `torch.Tag`s, it receives contiguous inputs, and when Inductor produces an input itself it writes it contiguous in the first place: in the compute block, `x * 2` for a transposed $x$ reaches the default operator with strides (1, 37) and the tagged one with (100, 1), from the same single generated kernel, so the operator's `.contiguous()` copies nothing. For Triton kernels that Inductor sees, through `triton_op` or a direct launch on a GPU, the default is `needs_fixed_stride_order`: the same order of strides as in eager mode, not necessarily the same strides.
 
 ::: example The price of a contiguous copy
-Suppose the norm of the 124M model's micro-batch, $R=65{,}536$ rows of $C=768$ in bf16, gets a strided input. The copy reads and writes $RC=50{,}331{,}648$ elements of 2 bytes, $2RC\times2=201{,}326{,}592$ bytes, 60 µs at 3.35 TB/s. The norm's own forward pass moves $2RCe+Ce+4R=201{,}590{,}272$ bytes: $x$ in, $y$ out, the gain and one float32 1/rms per row. With the copy the operator moves 402,916,864 bytes, 0.403 GB against 0.202 GB, 120 µs against 60 µs: twice the traffic for the same result. Accepting a row stride, as Exercise 10.2 does, removes the copy for a slice; tagging the operator `needs_contiguous_strides` removes it when Inductor produces the input.
+Suppose a norm over one micro-batch, $R=65{,}536$ rows of $C=768$, gets a strided input in bf16 (the 124M model's norms run in float32, which doubles every byte count below but not their ratio). The copy reads and writes $RC=50{,}331{,}648$ elements of 2 bytes, $2RC\times2=201{,}326{,}592$ bytes, 60 µs at 3.35 TB/s. The norm's own forward pass moves $2RCe+Ce+4R=201{,}590{,}272$ bytes: $x$ in, $y$ out, the gain and one float32 1/rms per row. With the copy the operator moves 402,916,864 bytes, 0.403 GB against 0.202 GB, 120 µs against 60 µs: twice the traffic for the same result. Accepting a row stride, as Exercise 10.2 does, removes the copy for a slice; tagging the operator `needs_contiguous_strides` removes it when Inductor produces the input.
 ```check
 R_, C_ = 65536, 768
 bw_ = Rational(335, 100)*10**12
@@ -167,7 +167,7 @@ Sizes are the last thing that changes, and each change can cost a compile. Dynam
 After `recompile_limit` compiles, 8 in Dynamo's `config.py`, Dynamo stops compiling a function: further sizes run eagerly, or under `fullgraph=True` raise `FailOnRecompileLimitHit` (Exercise 10.1). With `dynamic=True` Dynamo also makes Python floats symbolic, and a float that reaches an operator's `float` argument from a variable or a default argument must be specialised again, which restarts the trace (the log reports "Restarting analysis"); the step passes `eps` as a literal. For kernels it traces through `triton_op`, PyTorch specialises every `tl.constexpr` argument computed from a size, such as a `BLOCK` from `triton.next_power_of_2`, because Triton must compile a new kernel for each value anyway (the note "Specialize tl.constexpr args in user-defined triton kernels" in `triton_kernel_wrap.py`): a new width means a new graph. Behind `custom_op`, the launcher sees real sizes at run time, and Triton's own cache keys its compiled kernels on the same constexprs.
 
 ::: compute An operator, compiled, tested and given strided inputs
-The first block is the part of the project's `kernels.py` this lesson needs: `acc_type` and `torch_dtype`; RMSNorm's forward kernel, launcher and reference from Module 2; and its backward kernels, launcher and `autograd.Function` from Module 5, in the library's version, without Module 5's `COMPUTE_DW` switch. New in this lesson are `rmsnorm_forward_torch` and `rmsnorm_backward_torch`, the PyTorch fallbacks, written to return the kernels' dtypes and layout; the two custom operators with their fakes, CPU implementations and autograd registration; the same pair as `triton_op`s with `wrap_triton`; three versions of a pre-norm step, the residual addition and RMSNorm, through the operators, through Module 5's Function and in PyTorch; and helpers that run a forward and backward pass, name an exception, capture AOTAutograd's graphs, list the kernels in Inductor's code, and log the operators a `TorchDispatchMode` sees and the bytes copied. One change to the library's behaviour: the operators pass `weight.contiguous()`, since the kernels read the gain at unit stride and the launchers do not check. The second block prints (1) what `torch.compile` does with the Function, with a stand-in for an untraceable launcher, behind `torch.compiler.disable` and as a custom operator, with both backends, and the code Inductor writes on this CPU; (2) the operators' contract, tested by opcheck and gradcheck, three mistakes it catches and the fallback; and (3) strides at the boundary and changing sizes. The run takes about 15 seconds once Inductor's cache is warm and about 10 more the first time on a machine, almost all of it compiling; it prints no timings.
+The first block is the part of the project's `kernels.py` this lesson needs: `acc_type` and `torch_dtype`; RMSNorm's forward kernel, launcher and reference from Module 2; and its backward kernels, launcher and `autograd.Function` from Module 5, as in the library. New in this lesson are `rmsnorm_forward_torch` and `rmsnorm_backward_torch`, the PyTorch fallbacks, written to return the kernels' dtypes and layout; the two custom operators with their fakes, CPU implementations and autograd registration; the same pair as `triton_op`s with `wrap_triton`; three versions of a pre-norm step, the residual addition and RMSNorm, through the operators, through Module 5's Function and in PyTorch; and helpers that run a forward and backward pass, name an exception, capture AOTAutograd's graphs, list the kernels in Inductor's code, and log the operators a `TorchDispatchMode` sees and the bytes copied. The `triton_op`s launch the kernels themselves, so they copy a strided gain as the launchers do. The second block prints (1) what `torch.compile` does with the Function, with a stand-in for an untraceable launcher, behind `torch.compiler.disable` and as a custom operator, with both backends, and the code Inductor writes on this CPU; (2) the operators' contract, tested by opcheck and gradcheck, three mistakes it catches and the fallback; and (3) strides at the boundary and changing sizes. The run takes about 15 seconds once Inductor's cache is warm and about 15 more the first time on a machine, almost all of it compiling; it prints no timings.
 ```python
 import os
 
@@ -211,7 +211,7 @@ def torch_dtype(tl_dtype):
 @triton.jit
 def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr, ACC: tl.constexpr):
     # y = x / sqrt(mean(x^2) + eps) * w, one row per program; 1/rms is saved for the backward pass.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(ACC)
@@ -225,6 +225,7 @@ def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
     rstd = torch.empty(x.shape[0], dtype=torch_dtype(acc_type(x)), device=x.device)
     rmsnorm_fwd_kernel[(x.shape[0],)](x, weight, y, rstd, x.stride(0), n_cols, eps,
@@ -240,11 +241,12 @@ def rmsnorm_ref(x, weight, eps=1e-5):
 
 @triton.jit
 def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n_rows, n_cols, rows_per_program,
-                       BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr):
+                       BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr, COMPUTE_DW: tl.constexpr):
     # With xhat = x / rms and g = dy * w:  dx = (g - xhat * mean(g * xhat)) / rms,  dw = sum over rows of dy * xhat.
     # Each program takes a run of rows (as Liger Kernel's RMSNorm backward does), adds up its share of dw in
-    # registers, then either adds it into dw with atomics or writes it as one row of partial sums.
-    pid = tl.program_id(0)
+    # registers, then either adds it into dw with atomics or writes it as one row of partial sums. COMPUTE_DW=False
+    # (a frozen gain, as Liger's COMPUTE_DW) skips dw.
+    pid = tl.program_id(0).to(tl.int64)   # int64, as in the forward kernels: row * stride can pass 2^31
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     w = tl.load(w_ptr + cols, mask=mask, other=0.0).to(ACC)
@@ -257,11 +259,13 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
         g = dy * w
         dx = (g - xhat * tl.sum(g * xhat, axis=0) / n_cols) * rstd
         tl.store(dx_ptr + row * stride + cols, dx.to(dx_ptr.dtype.element_ty), mask=mask)
-        dw += dy * xhat
-    if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
-        tl.atomic_add(dw_ptr + cols, dw, mask=mask)
-    else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
-        tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
+        if COMPUTE_DW:
+            dw += dy * xhat
+    if COMPUTE_DW:
+        if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
+            tl.atomic_add(dw_ptr + cols, dw, mask=mask)
+        else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
+            tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
 
 
 @triton.jit
@@ -278,10 +282,11 @@ def sum_rows_kernel(in_ptr, out_ptr, n_rows, n_cols, BLOCK_R: tl.constexpr, BLOC
 
 
 def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
-    """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage").
-    On a GPU, `programs` would be a few per SM; here fewer programs run faster."""
+    """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
+    or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
-    x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()
+    x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
+    weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
     programs = programs or min(n_rows, 64)
     rows_per_program = triton.cdiv(n_rows, programs)
@@ -289,9 +294,17 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     dx = torch.empty_like(x)
     acc = torch_dtype(acc_type(x))
     atomic = dw_mode == "atomic"
-    dw_buf = torch.zeros(n_cols, dtype=acc, device=x.device) if atomic else x.new_empty(programs, n_cols, dtype=acc)
+    if dw_mode is None:
+        dw_buf = None
+    elif atomic:
+        dw_buf = torch.zeros(n_cols, dtype=acc, device=x.device)
+    else:
+        dw_buf = x.new_empty(programs, n_cols, dtype=acc)
     rmsnorm_bwd_kernel[(programs,)](dy, x, weight, rstd, dx, dw_buf, x.stride(0), n_rows, n_cols, rows_per_program,
-                                    BLOCK=triton.next_power_of_2(n_cols), ACC=acc_type(x), ATOMIC=atomic)
+                                    BLOCK=triton.next_power_of_2(n_cols), ACC=acc_type(x), ATOMIC=atomic,
+                                    COMPUTE_DW=dw_mode is not None)
+    if dw_mode is None:
+        return dx.reshape(shape), None
     if atomic:
         dw = dw_buf
     else:
@@ -305,14 +318,15 @@ class RMSNormFunction(torch.autograd.Function):
     def forward(ctx, x, weight, eps=1e-5, dw_mode="two-stage"):
         y, rstd = rmsnorm_forward(x, weight, eps)
         ctx.save_for_backward(x, weight, rstd)   # 1/rms per row: 4 bytes a row spare recomputing the sum of squares
-        ctx.dw_mode = dw_mode
+        ctx.dw_mode = dw_mode                    # not a tensor: kept on ctx
         return y
 
     @staticmethod
     def backward(ctx, dy):
         x, weight, rstd = ctx.saved_tensors
-        dx, dw = rmsnorm_backward(dy, x, weight, rstd, ctx.dw_mode)
-        return dx, dw, None, None
+        dw_mode = ctx.dw_mode if ctx.needs_input_grad[1] else None   # a frozen gain skips dweight
+        dx, dw = rmsnorm_backward(dy, x, weight, rstd, dw_mode)
+        return dx, dw, None, None                # one gradient per input of forward; None for eps and dw_mode
 
 
 def rmsnorm(x, weight, eps=1e-5, dw_mode="two-stage"):
@@ -344,13 +358,13 @@ def rmsnorm_backward_torch(dy, x, weight, rstd):
 def rmsnorm_fwd_op(x: torch.Tensor, weight: torch.Tensor, eps: float) -> tuple[torch.Tensor, torch.Tensor]:
     # The implementation for every device: a GPU, or this machine's CPU in the interpreter. Returns 1/rms as a
     # second output, because an operator's outputs are all that its forward pass can hand to its backward pass.
-    return rmsnorm_forward(x, weight.contiguous(), eps)   # the kernel reads w as w_ptr + cols: unit stride
+    return rmsnorm_forward(x, weight, eps)   # Module 2's launcher, which copies a strided x or gain
 
 
 @rmsnorm_fwd_op.register_kernel("cpu")
 def _(x, weight, eps):
     if KERNELS_ON_CPU:
-        return rmsnorm_forward(x, weight.contiguous(), eps)
+        return rmsnorm_forward(x, weight, eps)
     return rmsnorm_forward_torch(x, weight, eps)
 
 
@@ -365,13 +379,13 @@ def rmsnorm_fwd_fake(x, weight, eps):
 @torch.library.custom_op("triton_course::rmsnorm_bwd", mutates_args=())
 def rmsnorm_bwd_op(dy: torch.Tensor, x: torch.Tensor, weight: torch.Tensor,
                    rstd: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    return rmsnorm_backward(dy, x, weight.contiguous(), rstd)
+    return rmsnorm_backward(dy, x, weight, rstd)
 
 
 @rmsnorm_bwd_op.register_kernel("cpu")
 def _(dy, x, weight, rstd):
     if KERNELS_ON_CPU:
-        return rmsnorm_backward(dy, x, weight.contiguous(), rstd)
+        return rmsnorm_backward(dy, x, weight, rstd)
     return rmsnorm_backward_torch(dy, x, weight, rstd)
 
 
@@ -405,8 +419,8 @@ def rmsnorm_fwd_traced(x: torch.Tensor, weight: torch.Tensor, eps: float) -> tup
     x2 = x.reshape(-1, x.shape[-1]).contiguous()
     y = torch.empty_like(x2)
     rstd = x2.new_empty(x2.shape[0], dtype=torch_dtype(acc_type(x2)))
-    wrap_triton(rmsnorm_fwd_kernel)[(x2.shape[0],)](x2, weight, y, rstd, x2.stride(0), x2.shape[1], eps,
-                                                    BLOCK=triton.next_power_of_2(x2.shape[1]), ACC=acc_type(x2))
+    wrap_triton(rmsnorm_fwd_kernel)[(x2.shape[0],)](x2, weight.contiguous(), y, rstd, x2.stride(0), x2.shape[1],
+                                                    eps, BLOCK=triton.next_power_of_2(x2.shape[1]), ACC=acc_type(x2))
     return y.reshape(x.shape), rstd
 
 
@@ -418,9 +432,9 @@ def rmsnorm_bwd_traced(dy: torch.Tensor, x: torch.Tensor, weight: torch.Tensor,
     rows_per_program = triton.cdiv(n_rows, 64)             # at most 64 programs, as rmsnorm_backward
     programs = triton.cdiv(n_rows, rows_per_program)
     dx, partial = torch.empty_like(x2), x2.new_empty(programs, n_cols, dtype=rstd.dtype)
-    wrap_triton(rmsnorm_bwd_kernel)[(programs,)](dy2, x2, weight, rstd, dx, partial, x2.stride(0), n_rows, n_cols,
-                                                 rows_per_program, BLOCK=triton.next_power_of_2(n_cols),
-                                                 ACC=acc_type(x2), ATOMIC=False)
+    wrap_triton(rmsnorm_bwd_kernel)[(programs,)](dy2, x2, weight.contiguous(), rstd, dx, partial, x2.stride(0),
+                                                 n_rows, n_cols, rows_per_program, BLOCK=triton.next_power_of_2(n_cols),
+                                                 ACC=acc_type(x2), ATOMIC=False, COMPUTE_DW=True)
     dw = x2.new_empty(n_cols, dtype=rstd.dtype)
     wrap_triton(sum_rows_kernel)[(triton.cdiv(n_cols, 128),)](partial, dw, programs, n_cols, BLOCK_R=16, BLOCK_C=128)
     return dx.reshape(x.shape), dw.to(weight.dtype)
@@ -617,7 +631,7 @@ def forward_op(name, fake, tags=()):
     """An operator like rmsnorm_fwd, with its own fake implementation and tags, that notes the strides it gets."""
     def impl(x: torch.Tensor, weight: torch.Tensor, eps: float) -> tuple[torch.Tensor, torch.Tensor]:
         RECEIVED.append(x.stride())
-        return rmsnorm_forward(x, weight.contiguous(), eps)
+        return rmsnorm_forward(x, weight, eps)
     op = torch.library.custom_op(f"triton_course::{name}", impl, mutates_args=(), tags=tags)
     op.register_fake(fake)
     return op
@@ -678,9 +692,11 @@ with OpLog() as log:
 print(f"   heads (B, h, T, d_h) = (2, 4, 16, 24) after transpose(1, 2): strides {heads.stride()}; the launcher's "
       f"reshape copied {log.copied:,} bytes, all {heads.numel():,} x 4")
 w_strided = randn(2 * C)[::2]                             # a gain that is a view with stride 2
-print(f"   a gain with stride {w_strided.stride()[0]}: largest error of the launcher "
-      f"{(rmsnorm_forward(h, w_strided)[0] - rmsnorm_ref(h, w_strided)).abs().max():.1f}, "
-      f"of the operator {(rmsnorm_op(h, w_strided) - rmsnorm_ref(h, w_strided)).abs().max():.0e}")
+y_view = torch.empty_like(h)                              # the kernel launched on the view itself
+rmsnorm_fwd_kernel[(R,)](h, w_strided, y_view, torch.empty(R), h.stride(0), C, 1e-5, BLOCK=128, ACC=tl.float32)
+print(f"   a gain with stride {w_strided.stride()[0]}: largest error of the kernel given the view "
+      f"{(y_view - rmsnorm_ref(h, w_strided)).abs().max():.1f}, of the launcher, which copies it, "
+      f"{(rmsnorm_forward(h, w_strided)[0] - rmsnorm_ref(h, w_strided)).abs().max():.0e}")
 print(f"   defaults: custom operators {torch._functorch.config.custom_op_default_layout_constraint}, Triton kernels "
       f"{torch._inductor.config.triton_kernel_default_layout_constraint}; epilogue fusion into user kernels "
       f"{torch._inductor.config.epilogue_fusion_user_defined_triton_kernel}")
@@ -747,7 +763,7 @@ for dynamic in (False, None, True):
 3. At the boundary: strides and changing sizes
    q = qkv[:, :96], 64 x 96: strides (288, 1); the launcher's .contiguous() copied 24,576 bytes, R x C x 4 = 24,576
    heads (B, h, T, d_h) = (2, 4, 16, 24) after transpose(1, 2): strides (1536, 24, 96, 1); the launcher's reshape copied 12,288 bytes, all 3,072 x 4
-   a gain with stride 2: largest error of the launcher 8.2, of the operator 5e-07
+   a gain with stride 2: largest error of the kernel given the view 8.2, of the launcher, which copies it, 5e-07
    defaults: custom operators needs_exact_strides, Triton kernels needs_fixed_stride_order; epilogue fusion into user kernels False
    x * 2 for the transposed x into an operator tagged with nothing: strides (1, 37) eagerly, (1, 37) compiled; Inductor's kernels 1
    x * 2 for the transposed x into an operator tagged ['needs_contiguous_strides']: strides (1, 37) eagerly, (100, 1) compiled; Inductor's kernels 1
@@ -757,7 +773,7 @@ for dynamic in (False, None, True):
 ```
 :::
 
-Module 5's Function does not survive `torch.compile` here: Dynamo walks into Triton's interpreter and fails with an internal error. The stand-in for an untraceable launcher shows what a GPU does with a Function that Dynamo cannot follow, three graphs, a break and no `fullgraph=True`, and the same Function behind `torch.compiler.disable` gives one graph and a break. The custom operator compiles into one graph with no break under both backends, with outputs and gradients equal to eager mode's bit for bit and within $2\times10^{-7}$ of PyTorch's RMSNorm; so do the `triton_op`s, eagerly. Inductor's code shows the price of opacity even on this CPU: one C++ kernel for the step written in PyTorch, against a kernel for the addition and a call to the operator. opcheck passes on both operators for every input tried, gradcheck passes through them, and each of the three mistakes is caught by the test meant for it, while `aot_eager` runs the wrong strides without complaint and Inductor stops at run time. At the boundary the launchers copied a $64\times96$ float32 slice, 24,576 bytes, and all 3,072 elements of the transposed heads, 12,288 bytes; the library's launcher read a strided gain wrongly, by up to 8.2, and the operator, which makes it contiguous, correctly; the tag made Inductor hand the operator a contiguous input from the same single kernel; and four row counts cost four graphs, two or one.
+Module 5's Function does not survive `torch.compile` here: Dynamo walks into Triton's interpreter and fails with an internal error. The stand-in for an untraceable launcher shows what a GPU does with a Function that Dynamo cannot follow, three graphs, a break and no `fullgraph=True`, and the same Function behind `torch.compiler.disable` gives one graph and a break. The custom operator compiles into one graph with no break under both backends, with outputs and gradients equal to eager mode's bit for bit and within $2\times10^{-7}$ of PyTorch's RMSNorm; so do the `triton_op`s, eagerly. Inductor's code shows the price of opacity even on this CPU: one C++ kernel for the step written in PyTorch, against a kernel for the addition and a call to the operator. opcheck passes on both operators for every input tried, gradcheck passes through them, and each of the three mistakes is caught by the test meant for it, while `aot_eager` runs the wrong strides without complaint and Inductor stops at run time. At the boundary the launchers copied a $64\times96$ float32 slice, 24,576 bytes, and all 3,072 elements of the transposed heads, 12,288 bytes; the kernel handed a strided gain read it wrongly, by up to 8.2, and the launcher, which copies it, correctly; the tag made Inductor hand the operator a contiguous input from the same single kernel; and four row counts cost four graphs, two or one.
 ```check
 same(64*96*4, 24576)
 same(2*4*16*24, 3072)
@@ -778,7 +794,7 @@ opaque = 3 * R * C * 4 + (2 * R * C + C) * 4 + 4 * R     # the addition, then th
 floor = {"PyTorch": (4 * R * C + C) * 4, "custom_op": opaque, "triton_op": opaque}
 for name, fn in (("PyTorch", step_torch), ("custom_op", step), ("triton_op", step_traced)):
     compiled = torch.compile(fn, fullgraph=True)
-    ms = triton.testing.do_bench(lambda: compiled(h, a, w))
+    ms = triton.testing.do_bench(lambda: compiled(h, a, w), return_mode="median")
     print(f"{name:10s} {ms * 1e3:6.1f} us, roofline on an H100 {floor[name] / 3.35e12 * 1e6:4.0f} us")
 ```
 
@@ -786,7 +802,7 @@ for name, fn in (("PyTorch", step_torch), ("custom_op", step), ("triton_op", ste
 TORCH_LOGS=output_code python step.py 2>&1 | grep -E "def (triton_|rmsnorm)|\.run\(|torch\.ops\.triton_course"
 ```
 
-What to look for in that output: for the step in PyTorch, one kernel whose name starts `triton_per_fused_`, a persistent reduction over each row of 768; for the custom operator, a pointwise kernel for the addition and a call to the operator through `torch.ops`; for the `triton_op`, the same addition kernel and `def rmsnorm_fwd_kernel` in the file, under `user_autotune`, launched with `.run`. Two kernels where you expected one means the boundary cost the example's 0.202 GB.
+What to look for in that output, as PyTorch 2.16's Inductor source writes it (not run here): for the step in PyTorch, one kernel whose name starts `triton_per_fused_`, a persistent reduction over each row of 768; for the custom operator, a pointwise kernel for the addition and a call to the operator through `torch.ops`; for the `triton_op`, the same addition kernel and the kernel's own source under `user_autotune`, its `def` renamed `rmsnorm_fwd_kernel_0` (`_rename_kernel_module_globals` in `codegen/wrapper.py`), launched with `rmsnorm_fwd_kernel_0.run`. Two kernels where you expected one means the boundary cost the example's 0.202 GB.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -877,7 +893,7 @@ from torch.utils._python_dispatch import TorchDispatchMode
 def rmsnorm_fwd_strided_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, x_stride, y_stride, n_cols, eps,
                                BLOCK: tl.constexpr, ACC: tl.constexpr):
     # Module 2's kernel with separate row strides for x and y; both still step by 1 along a row.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in Module 2: row * stride can pass 2^31
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * x_stride + cols, mask=mask, other=0.0).to(ACC)
@@ -948,7 +964,7 @@ Design one operator, `add_rmsnorm(h, a, w, eps) -> (h_new, y, rstd)`, that adds 
 
 (b) The new $h$ is $s$ itself and $y=\mathrm{RMSNorm}(s)$, so the gradient reaching $s$ is $g_s=g_h+dx$, with $dx=r\,(g-\hat s\,\overline{g\odot\hat s})$ and $g=dy\odot w$ from Module 5 evaluated at $s$. Since $s=h+a$, both inputs receive it: $dh=da=g_s$. The gain's gradient is unchanged, $dw=\sum_{\text{rows}}dy\odot\hat s$. Module 5's backward kernel needs one more pointer, $g_h$, added to $dx$ before the store, and the same second pass for $dw$; the backward function returns the one tensor $g_s$ for both $h$ and $a$.
 
-(c) The operator reads $h$, $a$ and the gain and writes the sum, $y$ and 1/rms: $(4RC+C)\times4+4R=805{,}571{,}584$ bytes, 0.806 GB, 240 µs on an H100. The addition followed by the norm operator moves 1,006,898,176 bytes, so the fused operator saves $4RC=201{,}326{,}592$ bytes per pair, the sum written and read back, and 4.83 GB in the 24 pairs of one micro-batch's forward pass, 1.44 ms. Against what Inductor writes for the same step in PyTorch, 805,309,440 bytes, it moves only 1/rms more, 262,144 bytes, which its backward pass can use. So the forward pass gains nothing over the compiler's own fusion: the operator is worth writing where the model cannot be compiled, or where its backward kernel beats what Inductor generates, which only a measurement on a GPU can show (Module 9).
+(c) The operator reads $h$, $a$ and the gain and writes the sum, $y$ and 1/rms: $(4RC+C)\times4+4R=805{,}571{,}584$ bytes, 0.806 GB, 240 µs on an H100. The addition followed by the norm operator moves 1,006,898,176 bytes, so the fused operator saves $4RC=201{,}326{,}592$ bytes per pair, the sum read back by the norm, and 4.83 GB in the 24 pairs of one micro-batch's forward pass, 1.44 ms. Against what Inductor writes for the same step in PyTorch, 805,309,440 bytes, it moves only 1/rms more, 262,144 bytes, which its backward pass can use. So the forward pass gains nothing over the compiler's own fusion: the operator is worth writing where the model cannot be compiled, or where its backward kernel beats what Inductor generates, which only a measurement on a GPU can show (Module 9).
 ```check
 R_, C_ = 65536, 768
 bw_ = Rational(335, 100)*10**12
