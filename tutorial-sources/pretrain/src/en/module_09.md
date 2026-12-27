@@ -544,7 +544,7 @@ A plan ends with a **risk register**: what could go wrong, the sign that it is h
 | Risk | Sign | Mitigation | Owner |
 |---|---|---|---|
 | MFU below plan | Under 32% in the first 100 steps | Profile (Module 3); cut the steps | Run lead |
-| Out of memory | Peak above 72 GB in the first steps | Halve $b$, double $m$; compile; checkpoint | Run lead |
+| Out of memory | Peak above 72 GB in the first steps | Halve $b$, double $m$; compile; activation checkpointing | Run lead |
 | Loss spike | Loss and gradient norm jump, no recovery | Roll back, skip the batches (Module 10) | Run lead |
 | Node or GPU failure | NCCL timeout, GPU error in the logs | Automatic restart from the last checkpoint (Module 8) | Infrastructure |
 | Data repeats or runs out | Loader passes the planned epoch | Count tokens before launch | Data |
