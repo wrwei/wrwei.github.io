@@ -30,3 +30,30 @@ lead: Keep the conditions beside each equation.
 | μP output multiplier | logits $\times\,d_0/d$ | Tied or untied output layer; heads added at a fixed head width keep attention's $1/\sqrt{d_h}$ |
 | Update/weight ratio | $r=\lVert\theta_{t+1}-\theta_t\rVert/\lVert\theta_t\rVert$ | Over all matrices, embeddings included; follows the learning rate |
 | KV cache per token | $2Lh_{kv}d_h\times2$ bytes | Keys and values in bf16; 36,864 bytes for the 124M model with $h_{kv}=12$ |
+
+## Many devices {#part2}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Ring all-reduce, bytes each rank sends | $2(W-1)n/W$ | buffer of $n$ bytes on each of $W$ ranks; 1.5 buffers on 4 ranks, 1.75 on 8, approaching 2 |
+| Ring reduce-scatter or all-gather, bytes each rank sends | $(W-1)n/W$ | $n$ bytes in the whole buffer, summed or gathered; an all-reduce is one of each |
+| Broadcast, bytes | $n$ out of the root | however the buffer is relayed; nccl-tests' bus-bandwidth factor 1 |
+| DDP's gradient traffic per step | $2(W-1)/W\times gN$ bytes per GPU, $m$ times that without `no_sync` | $N$ parameters, $g$ bytes per gradient: 4 under autocast, 2 with `bf16_compress_hook`; 865 MB for the 124M model on 8 GPUs |
+| Learning rate when the batch grows $\kappa$ times | SGD: $\kappa\eta$ (linear rule); Adam: $\sqrt\kappa\,\eta$, $\beta\to1-\kappa(1-\beta)$, $\epsilon\to\epsilon/\sqrt\kappa$ | Goyal and others (2017); Malladi and others (2022); starting points for a sweep, below the critical batch size |
+| Model state per rank, ZeRO's count | $16N$; $(4+12/W)N$; $(2+14/W)N$; $16N/W$ | DDP, ZeRO-1, ZeRO-2, ZeRO-3 (FSDP) on $W$ ranks; bf16 weights and gradients beside an fp32 master and two fp32 moments (2 + 2 + 12 bytes) |
+| Model state per rank, PyTorch's count | $16N$; $(8+8/W)N$; $(4+12/W)N$; $16N/W$ | The same stages when the fp32 weights are the only lasting copy, as under autocast and FSDP2 (4 + 4 + 8 bytes); activations come on top, unsharded |
+| Elements through collectives | DDP $2N$ per step; ZeRO-1 and 2 $2N$; ZeRO-3 $3N$ per micro-batch | A ring sends $(W-1)/W$ of each pass from every rank; FSDP's gathers repeat for every micro-batch |
+| FSDP bytes sent per rank | $S_{\rm FSDP}=\tfrac{W-1}{W}(2p+g)N$ | Per micro-batch, every group gathered twice; $p$ bytes per gathered weight, $g$ per reduced gradient; $p=2$, $g=4$ equals an fp32 DDP step, $2\tfrac{W-1}{W}\,4N$ |
+| FSDP with the root kept gathered | $(3-\rho)N$ elements, $(3-\rho)/2$ of DDP | $\rho$ the root's share of the parameters, gathered once per micro-batch (FSDP2's default) |
+| Resumable sharded checkpoint | $12N$ bytes, $12N/W$ written by each rank | fp32 weights and Adam's two moments; a tied matrix listed under two names is written twice |
+| Tensor-parallel traffic per GPU | $8\,b\,T\,d\,(t-1)/t$ values per block per micro-batch | four ring all-reduces (two forward, two backward) over $t$ GPUs; the same bytes with sequence parallelism |
+| Pipeline sends | $b\,T\,d$ values per micro-batch per stage boundary, each way | $b\,T\,d/t$ per GPU with scatter/gather under tensor parallelism; $v$ times the crossings with $v$ interleaved chunks per GPU |
+| Pipeline bubble | $(p-1)/(m+p-1)$ of the step; $(p-1)/(vm+p-1)$ interleaved | GPipe and 1F1B with $p$ equal stages and $m$ micro-batches; $(p-1)/m$ of the busy time; independent of the backward pass's length |
+| Micro-batches held by stage $i$ | $\min(p-i,\,m)$ under 1F1B; $m$ under GPipe | stages counted from $i=0$ |
+| Context-parallel traffic per GPU | $2\,\tfrac{c-1}{c}\times2\,b\,T\,d_{kv}$ values per layer per micro-batch | all-gather of keys and values forward, reduce-scatter of their gradients backward, over $c$ GPUs; $d_{kv}$ per tensor-parallel rank; the same bytes by a ring |
+| Ring attention hides its transfers | blocks of at least $(F/B)(d_{kv}/d)$ tokens | GPU of $F$ FLOP/s, link of $B$ bytes/s; Liu and others (2023), scaled for grouped-query attention |
+| Rank of a worker | $\text{RANK}=g\,n_{\rm local}+\text{LOCAL\_RANK}$ | identical nodes; $g$ the node's rank in the rendezvous, $n_{\rm local}$ workers per node; ranks can change between restarts |
+| Bus bandwidth of an all-reduce | $\text{busbw}=\text{algbw}\cdot2(n-1)/n$ | nccl-tests' definition, algbw = size/time over $n$ ranks; should approach the hardware bottleneck's bandwidth |
+| Mean time between failures of a job | $M_N\approx M_8\cdot8/N$ | Kokolis and others (2025): falls in inverse proportion to the GPUs, most consistently from 32 up; 47.7 days for 8-GPU jobs, 7.9 hours measured for 1,024 |
+| Synchronous checkpoint pause | $\delta=12N/\text{write bandwidth}$ | fp32 weights and Adam's two moments; 6.43 s for the 1B model at an assumed 2 GB/s; an asynchronous save pauses only for the copy to host memory |
+| Exact time per checkpoint interval | $E=Me^{R/M}\bigl(e^{(\tau+\delta)/M}-1\bigr)$ | failures at random, also during saves and restarts; share lost $1-\tau/E$; to first order Module 20's $\delta/\tau+\tau/(2M)+R/M$ |
