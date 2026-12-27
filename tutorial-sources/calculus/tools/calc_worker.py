@@ -12,6 +12,7 @@
 """
 import contextlib
 import io
+import linecache
 import json
 import signal
 import sys
@@ -36,6 +37,9 @@ def run_session(job):
             warnings.simplefilter('default')
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 try:
+                    # Register the source so that inspect.getsource works on functions defined in the
+                    # block (Triton's interpreter re-reads a kernel's source to run it).
+                    linecache.cache[b['label']] = (len(b['code']), None, b['code'].splitlines(True), b['label'])
                     code = compile(b['code'], b['label'], 'exec')
                     exec(code, ns)
                 except SystemExit:
