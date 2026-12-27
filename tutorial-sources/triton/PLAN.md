@@ -236,3 +236,19 @@ the compiled code and the roofline show.
 5. **Alongside:** Chinese with each part, the three demonstrations, and the links back, as for the other
    series?
 6. **Afterwards:** the web-scale corpus companion to Pretraining in Practice, later or not at all?
+
+## Decisions (27 December 2026)
+
+Approved as drafted:
+
+1. **Scope:** twelve lessons in three parts.
+2. **GPU numbers:** cited from published results; the `norun` benchmark blocks leave room for runs you
+   make later.
+3. **Targets:** NVIDIA A100 and H100 as the main targets, Blackwell noted; AMD MI300 shown where its
+   compiled code makes a point.
+4. **Install:** Triton 3.9.0 installed system-wide in this environment (done 27 December 2026, beside
+   PyTorch 2.16.0+cpu) and pinned in `course.json`.
+5. **Alongside:** Chinese with each part, the three demonstrations, and the links back.
+6. **Afterwards:** the web-scale corpus companion later.
+
+## Changes made while writing
