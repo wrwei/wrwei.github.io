@@ -980,7 +980,7 @@ dist.init_process_group("nccl", device_id=device)    # env://: MASTER_ADDR, MAST
 
 cfg = GPTConfig(vocab=50304, context=1024, width=768, layers=12, heads=12, kv_heads=12)
 tc = TrainConfig(steps=19_073, batch_size=64 * world, accum=1,     # B = 64 x 1 x 8 = 512 sequences
-                 lr=6e-4, warmup=700, schedule="wsd", bf16=True)
+                 lr=6e-4, warmup=715, schedule="wsd", bf16=True)
 tokens = np.memmap("fineweb_edu_gpt2_train.bin", dtype=np.uint16, mode="r")   # written once (Module 2)
 loader = Loader(tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
 torch.manual_seed(0)                                  # the same model on every rank, as FSDP2 will need
