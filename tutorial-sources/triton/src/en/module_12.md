@@ -239,7 +239,7 @@ rounds((Rational(220, 170) - 1)*100, "29")
 :::
 
 ::: compute The 124M model with the series' kernels, proved and accounted for
-The first block holds what the model needs from the project's `kernels.py`, copied with its names: `acc_type`, `dot_type` and `torch_dtype`; SwiGLU's forward and backward kernels and launchers (Modules 1 and 5); RMSNorm's forward kernel (Module 2) and backward kernels with `sum_rows_kernel` (Module 5); the cross-entropy kernel with `_cross_entropy_rows` and the fused linear cross-entropy's forward function, with Module 6's two corrections, each chunk freed before the next is made and $dW$ accumulated in place; and FlashAttention's forward and backward kernels and launchers (Modules 7 and 8). The library's `autograd.Function`s are left out: custom operators replace them. One launch is changed, for a GPU only: the cross-entropy kernel runs with 32 warps, as Liger runs it on Hopper. New here are the seven custom operators with their fake implementations, autograd formulas and autocast rules; Pretraining in Practice's model code from its core (`GPTConfig`, `RMSNorm`, `make_norm`, `rope_tables`, `rotate`, `Attention`, `MLP`, `Block`, `GPT`, `lm_loss`) with the `use_triton` switch and the loss inside `forward`; and Module 1's `worst`. Saved alone as `kernels124m.py`, this block is what the GPU scripts below import; it prints nothing. The second block prints (1) each operator against PyTorch, with `torch.library.opcheck`; (2) the model's loss and gradients against PyTorch's at the same weights, the graph `torch.compile` traces and a compiled backward pass; and (3) three training steps, and a forward pass under bf16 autocast. The third adds the roofline, Modules 7 and 8's attention counters, Module 6's `cross_entropy_bytes`, and Module 5's `Traffic` and `tensor_bytes`, changed to leave out named operators and to keep totals per operator, and prints (4) eager PyTorch's operators and bytes, counted at the 124M model's widths, (5) the step on an H100's roofline, and (6) the loss's memory and the step's peak. It prints no timings and takes about 25 seconds, almost all of it in the interpreter.
+The first block holds what the model needs from the project's `kernels.py`, copied with its names: `acc_type`, `dot_type` and `torch_dtype`; SwiGLU's forward and backward kernels and launchers (Modules 1 and 5); RMSNorm's forward kernel (Module 2) and backward kernels with `sum_rows_kernel` (Module 5); the cross-entropy kernel with `_cross_entropy_rows` and the fused linear cross-entropy's forward function, which frees each chunk before making the next and accumulates $dW$ in place (Module 6); and FlashAttention's forward and backward kernels and launchers (Modules 7 and 8). The library's `autograd.Function`s are left out: custom operators replace them. One launch is changed, for a GPU only: the cross-entropy kernel runs with 32 warps, as Liger runs it on Hopper. New here are the seven custom operators with their fake implementations, autograd formulas and autocast rules; Pretraining in Practice's model code from its core (`GPTConfig`, `RMSNorm`, `make_norm`, `rope_tables`, `rotate`, `Attention`, `MLP`, `Block`, `GPT`, `lm_loss`) with the `use_triton` switch and the loss inside `forward`; and Module 1's `worst`. Saved alone as `kernels124m.py`, this block is what the GPU scripts below import; it prints nothing. The second block prints (1) each operator against PyTorch, with `torch.library.opcheck`; (2) the model's loss and gradients against PyTorch's at the same weights, the graph `torch.compile` traces and a compiled backward pass; and (3) three training steps, and a forward pass under bf16 autocast. The third adds the roofline, Modules 7 and 8's attention counters, Module 6's `cross_entropy_bytes`, and Module 5's `Traffic` and `tensor_bytes`, changed to leave out named operators and to keep totals per operator, and prints (4) eager PyTorch's operators and bytes, counted at the 124M model's widths, (5) the step on an H100's roofline, and (6) the loss's memory and the step's peak. It prints no timings and takes about 25 seconds, almost all of it in the interpreter.
 ```python
 import os
 
@@ -306,7 +306,7 @@ def swiglu_forward(a, b, block=1024):
 @triton.jit
 def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK: tl.constexpr, ACC: tl.constexpr):
     # y = x / sqrt(mean(x^2) + eps) * w, one row per program; 1/rms is saved for the backward pass.
-    row = tl.program_id(0)
+    row = tl.program_id(0).to(tl.int64)   # int64, as in softmax_kernel
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     x = tl.load(x_ptr + row * stride + cols, mask=mask, other=0.0).to(ACC)
@@ -320,6 +320,7 @@ def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
     x = x.reshape(-1, n_cols).contiguous()
+    weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
     rstd = torch.empty(x.shape[0], dtype=torch_dtype(acc_type(x)), device=x.device)
     rmsnorm_fwd_kernel[(x.shape[0],)](x, weight, y, rstd, x.stride(0), n_cols, eps,
@@ -331,11 +332,12 @@ def rmsnorm_forward(x, weight, eps=1e-5):
 
 @triton.jit
 def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n_rows, n_cols, rows_per_program,
-                       BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr):
+                       BLOCK: tl.constexpr, ACC: tl.constexpr, ATOMIC: tl.constexpr, COMPUTE_DW: tl.constexpr):
     # With xhat = x / rms and g = dy * w:  dx = (g - xhat * mean(g * xhat)) / rms,  dw = sum over rows of dy * xhat.
     # Each program takes a run of rows (as Liger Kernel's RMSNorm backward does), adds up its share of dw in
-    # registers, then either adds it into dw with atomics or writes it as one row of partial sums.
-    pid = tl.program_id(0)
+    # registers, then either adds it into dw with atomics or writes it as one row of partial sums. COMPUTE_DW=False
+    # (a frozen gain, as Liger's COMPUTE_DW) skips dw.
+    pid = tl.program_id(0).to(tl.int64)   # int64, as in the forward kernels: row * stride can pass 2^31
     cols = tl.arange(0, BLOCK)
     mask = cols < n_cols
     w = tl.load(w_ptr + cols, mask=mask, other=0.0).to(ACC)
@@ -348,11 +350,13 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
         g = dy * w
         dx = (g - xhat * tl.sum(g * xhat, axis=0) / n_cols) * rstd
         tl.store(dx_ptr + row * stride + cols, dx.to(dx_ptr.dtype.element_ty), mask=mask)
-        dw += dy * xhat
-    if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
-        tl.atomic_add(dw_ptr + cols, dw, mask=mask)
-    else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
-        tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
+        if COMPUTE_DW:
+            dw += dy * xhat
+    if COMPUTE_DW:
+        if ATOMIC:   # one row of sums that every program adds into; on a GPU the order of the additions varies
+            tl.atomic_add(dw_ptr + cols, dw, mask=mask)
+        else:        # stage 1 of 2: a row of partial sums per program; sum_rows_kernel adds them in a fixed order
+            tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
 
 
 @triton.jit
@@ -369,10 +373,11 @@ def sum_rows_kernel(in_ptr, out_ptr, n_rows, n_cols, BLOCK_R: tl.constexpr, BLOC
 
 
 def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
-    """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage").
-    On a GPU, `programs` would be a few per SM; here fewer programs run faster."""
+    """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
+    or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
-    x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()
+    x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
+    weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
     programs = programs or min(n_rows, 64)
     rows_per_program = triton.cdiv(n_rows, programs)
@@ -380,9 +385,17 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     dx = torch.empty_like(x)
     acc = torch_dtype(acc_type(x))
     atomic = dw_mode == "atomic"
-    dw_buf = torch.zeros(n_cols, dtype=acc, device=x.device) if atomic else x.new_empty(programs, n_cols, dtype=acc)
+    if dw_mode is None:
+        dw_buf = None
+    elif atomic:
+        dw_buf = torch.zeros(n_cols, dtype=acc, device=x.device)
+    else:
+        dw_buf = x.new_empty(programs, n_cols, dtype=acc)
     rmsnorm_bwd_kernel[(programs,)](dy, x, weight, rstd, dx, dw_buf, x.stride(0), n_rows, n_cols, rows_per_program,
-                                    BLOCK=triton.next_power_of_2(n_cols), ACC=acc_type(x), ATOMIC=atomic)
+                                    BLOCK=triton.next_power_of_2(n_cols), ACC=acc_type(x), ATOMIC=atomic,
+                                    COMPUTE_DW=dw_mode is not None)
+    if dw_mode is None:
+        return dx.reshape(shape), None
     if atomic:
         dw = dw_buf
     else:
@@ -469,8 +482,7 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
     logits are turned into their own gradient by the cross-entropy kernel, which at once gives that chunk's
     dx = grad @ weight and its share of dweight = sum of grad.T @ x. Follows Liger Kernel's
     fused_linear_cross_entropy_forward (src/liger_kernel/ops/fused_linear_cross_entropy.py at b8acbbe), with
-    PyTorch for the two matrix products, as Liger does. Returns (loss, cross-entropy, dx, dweight).
-    As in Module 6's copy: each chunk is freed before the next is made, and dweight is accumulated in place."""
+    PyTorch for the two matrix products, as Liger does. Returns (loss, cross-entropy, dx, dweight)."""
     n, h = x.shape
     v = weight.shape[0]
     if chunk is None:   # Liger's rule: chunk x V logits about as large as the n x h input
@@ -486,11 +498,11 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
         _cross_entropy_rows(logits, targets[start:end], loss_rows[start:end], lse_rows[start:end], n_valid,
                             z_loss, ignore_index, None)  # now logits holds d loss / d logits
         dx[start:end] = logits @ weight
-        if logits.dtype == acc:                           # accumulate in place, no V x H temporary
+        if logits.dtype == acc:                           # accumulate in place: no V x H temporary per chunk
             dweight.addmm_(logits.T, x[start:end])
         else:
             dweight += (logits.T @ x[start:end]).to(acc)
-        del logits                                        # free this chunk before the next is made
+        del logits                                        # free this chunk before the next is made, as Liger does
     ce = loss_rows.sum() / n_valid
     return ce + z_loss * lse_rows.square().sum() / n_valid, ce, dx, dweight.to(weight.dtype)
 
@@ -504,6 +516,8 @@ def flash_fwd_kernel(q_ptr, k_ptr, v_ptr, o_ptr, lse_ptr, doc_ptr, n_heads, grou
     # FlashAttention-2's forward pass, after tutorial 06-fused-attention, with masks for any T, grouped-query
     # attention (`group` query heads share a key-value head) and an optional document mask for packed sequences.
     # Tensors are contiguous: q, o (B, H, T, D); k, v (B, H / group, T, D); lse (B, H, T); doc (B, T).
+    # One program per block of BM queries of one head: it streams over blocks of BN keys, keeping a running max
+    # m_i, a running sum l_i and an output accumulator scaled to m_i, and never holds the T x T scores.
     pid_m = tl.program_id(0)
     bh = tl.program_id(1)
     b = bh // n_heads
