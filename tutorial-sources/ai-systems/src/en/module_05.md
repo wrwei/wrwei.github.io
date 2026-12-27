@@ -159,7 +159,7 @@ One run on one machine took 18.6 ms for one operation and 70.1 ms for three, at 
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 6](../ai/module_06_EN.html#s10) derives the online softmax behind FlashAttention, and its Lab 3 implements tiled attention. [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#roofline) explains the roofline and arithmetic intensity.
+[AI Module 6](../ai/module_06_EN.html#s10) derives the online softmax behind FlashAttention, and its Lab 3 implements tiled attention. [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#roofline) explains the roofline and arithmetic intensity. [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#kernels) puts fused attention, `torch.compile` and fused AdamW into a training step, says what each fuses and how to check that nothing else changed, and counts what fusing AdamW saves: 28 bytes moved per parameter instead of 80.
 
 ## Exercises {#exercises}
 

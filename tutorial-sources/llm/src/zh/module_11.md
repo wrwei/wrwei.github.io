@@ -270,7 +270,7 @@ same(Rational(6, 10)/Rational(1, 10), 6)
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为一个真实的预训练计划设定优化器、学习率调度和 batch 大小，[它的第 5 节](../ai/module_08_ZH.html#s5)用 μP 迁移学习率。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导 Adam，[模块 5](../ai-maths/module_05_ZH.html#curvature) 说明曲率如何限制稳定的步长。[线性代数，模块 11](../linear-algebra/module_11_ZH.html#svd) 介绍 Muon 的更新背后的奇异值分解。
+[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为一个真实的预训练计划设定优化器、学习率调度和 batch 大小，[它的第 5 节](../ai/module_08_ZH.html#s5)用 μP 迁移学习率。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导 Adam，[模块 5](../ai-maths/module_05_ZH.html#curvature) 说明曲率如何限制稳定的步长。[线性代数，模块 11](../linear-algebra/module_11_ZH.html#svd) 介绍 Muon 的更新背后的奇异值分解。[预训练实战，模块 4](../pretrain/module_04_ZH.html#mup) 在一个 PyTorch 模型中加入 μP，用坐标检查验证它，并在两个宽度上扫描学习率，μP 下两条曲线的每字节比特数相差不超过 0.017；随后用[预热-稳定-衰减调度](../pretrain/module_04_ZH.html#run)、梯度裁剪和 z-loss 训练。[该系列的模块 5](../pretrain/module_05_ZH.html#consistency) 由 micro-batch、梯度累积和 rank 组成全局 batch，并说明 batch 不得不改变时学习率该怎样调整。
 
 ## 练习 {#exercises}
 

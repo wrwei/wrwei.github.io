@@ -192,7 +192,7 @@ if __name__ == "__main__":
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 8](../ai/module_08_ZH.html#s9) 推导了环形 all-reduce 的带宽项，并把它用于数据并行、ZeRO 和 FSDP，[它的下一节](../ai/module_08_ZH.html#s10)则把它用于张量并行、流水线并行和上下文并行。[计算机科学基础，模块 11](../cs/module_11_ZH.html#s1) 介绍计算机网络，以及包是如何传递的。
+[AI 系列模块 8](../ai/module_08_ZH.html#s9) 推导了环形 all-reduce 的带宽项，并把它用于数据并行、ZeRO 和 FSDP，[它的下一节](../ai/module_08_ZH.html#s10)则把它用于张量并行、流水线并行和上下文并行。[计算机科学基础，模块 11](../cs/module_11_ZH.html#s1) 介绍计算机网络，以及包是如何传递的。[预训练实战，模块 5](../pretrain/module_05_ZH.html#collectives) 在 CPU 进程上通过 `torch.distributed` 调用这些集合通信，并统计每个 rank 发送的字节数：4 个 rank 时，每次 all-reduce 发送 1.5 个缓冲区；[该系列的模块 7](../pretrain/module_07_ZH.html#tensor) 统计张量并行每个块的四次 all-reduce，说明它为什么只在节点内部使用。
 
 ## 练习 {#exercises}
 

@@ -208,6 +208,10 @@ Halving write time shortens the optimal interval by $1/\sqrt2$, rather than by h
 These interruption rates are scenarios, not measured failure predictions for a new cluster.
 :::
 
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 8](../pretrain/module_08_EN.html#alive) injects a crash and a hang into a four-process CPU run, recovers it bit for bit from its last checkpoint, finds the rank the hang waits for, and sets this interval for a 1B checkpoint: about 10 minutes on a job that fails every 7.9 hours.
+:::
+
 ### Monitor quantities with actions attached
 
 Log per-source loss, held-out loss, gradient and update-to-weight norms, learning rate,
@@ -215,6 +219,10 @@ clipping share, activation scales, attention maxima and output normalisers. Also
 tokens per second, peak memory, collective duration, stalled workers, source token
 counts and document boundaries. Every alert needs a response: inspect data, reproduce
 a numerical failure, restore a known checkpoint or investigate a device.
+
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 10](../pretrain/module_10_EN.html#watch) logs each source's loss, the gradient norm, the update ratio, the largest attention logit and the output's log-normaliser, says what each points at and what it costs, and shows a shard of zeros driving the gradient norm to 27 times its median while the loss falls.
+:::
 
 Known-answer tests and replica comparisons can expose silent corruption, but matching
 checksums do not detect a shared software bug. Domain and general evaluations remain

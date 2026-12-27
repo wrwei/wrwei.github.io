@@ -974,6 +974,10 @@ stories. Those windows are correlated and need not be free of duplicate families
 across the document split; audit that issue before treating loss differences as
 precise generalisation estimates.
 
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 5](../pretrain/module_05_EN.html#consistency) trains a small decoder with DDP on four CPU processes and matches one process at the same global batch to within float32 rounding, and [its Module 6](../pretrain/module_06_EN.html#dcp) saves a sharded checkpoint on four processes and resumes it on two.
+:::
+
 ### Try this
 
 1. At equal estimated FLOPs, train the 1.33M-parameter shape from Lab 3 on more
@@ -1370,6 +1374,10 @@ read from the measured table, rather than assumed for every architecture and
 learning rate. An intervention can widen the usable range while leaving a lower
 learning rate substantially better. Repeating this experiment with different
 seeds would test how much of each gap is stable.
+
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 10](../pretrain/module_10_EN.html#spikes) turns a diagnosis like this into a policy for a running job: a stated rule flags the spike, and the run rolls back to its last good checkpoint and skips the offending data, which costs a CPU run 21 of its 640 steps.
+:::
 
 ### Try this
 

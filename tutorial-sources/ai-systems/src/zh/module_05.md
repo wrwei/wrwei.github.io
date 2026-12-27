@@ -159,7 +159,7 @@ for label, job, passes in (("x + 1", lambda: x + 1.0, 1),
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导了 FlashAttention 背后的在线 softmax，它的实验 3 实现了分块注意力。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 解释屋顶线模型和算术强度。
+[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导了 FlashAttention 背后的在线 softmax，它的实验 3 实现了分块注意力。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 解释屋顶线模型和算术强度。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 在训练步中使用融合注意力、`torch.compile` 和融合 AdamW，说明每一项融合了什么、怎样检查其余一切都没有改变，并计算融合 AdamW 省下多少：每个参数移动 28 字节，而不是 80 字节。
 
 ## 练习 {#exercises}
 

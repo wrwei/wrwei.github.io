@@ -162,7 +162,7 @@ rounds(C/Rational(166, 100)/(64*989*10**12), "0.40")
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 10](../ai/module_10_EN.html#s12) measures latency with percentiles and load tests, and [Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#paired) derives paired comparisons and their intervals. [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#flops) counts the FLOPs behind MFU.
+[AI Module 10](../ai/module_10_EN.html#s12) measures latency with percentiles and load tests, and [Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#paired) derives paired comparisons and their intervals. [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#flops) counts the FLOPs behind MFU. [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#measure) measures a training step's tokens per second and MFU this way, counts FLOPs as PaLM does and tells model FLOPs from hardware FLOPs; one published GPT-2 step reads as 42.5% to 49.0% MFU depending on the count.
 
 ## Exercises {#exercises}
 

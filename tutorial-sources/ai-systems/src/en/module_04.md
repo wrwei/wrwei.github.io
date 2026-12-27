@@ -108,7 +108,7 @@ From stride 8 on, every lane falls in its own sector and the efficiency stops fa
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 10](../ai/module_10_EN.html#s4) reads a GPU's datasheet and [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#roofline) explains the roofline that decides whether a kernel is limited by compute or by memory. [Computer Science Fundamentals, Module 9](../cs/module_09_EN.html#s4) explains caches and locality on a CPU, the same idea that coalescing applies to a warp.
+[AI Module 10](../ai/module_10_EN.html#s4) reads a GPU's datasheet and [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html#roofline) explains the roofline that decides whether a kernel is limited by compute or by memory. [Computer Science Fundamentals, Module 9](../cs/module_09_EN.html#s4) explains caches and locality on a CPU, the same idea that coalescing applies to a warp. [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#kernels) runs a training step's matrix products in bf16 under autocast, the format the tensor cores multiply at full rate, and lists which operations stay in float32; [its first section](../pretrain/module_03_EN.html#measure) profiles the step to see where its time goes.
 
 ## Exercises {#exercises}
 

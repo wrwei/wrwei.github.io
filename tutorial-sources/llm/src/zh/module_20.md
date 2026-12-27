@@ -474,7 +474,7 @@ OLMo 2 用**尖峰分数**（spike score）统计尖峰：一个序列中偏离�
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 8](../ai/module_08_ZH.html#s11) 讲解如何运维一次长时间的训练：什么会出故障，检查点保存什么，恢复间隔，以及要监控什么。[其第 12 节](../ai/module_08_ZH.html#s12)讲解训练过程中的评估，[第 14 节](../ai/module_08_ZH.html#s14)讲解中期训练和继续预训练。[AI 系统，模块 6](../ai-systems/module_06_ZH.html#mfu) 测量监控所跟踪的利用率。在本系列中，[模块 9](module_09_ZH.html#mixtures) 用代理模型设定混合权重，[模块 10](module_10_ZH.html#beyond) 讲解过度训练以及从损失预测基准得分，[模块 11](module_11_ZH.html#schedules) 解释退火背后的预热-稳定-衰减调度。[模块 12](module_12_ZH.html#spikes) 讨论尖峰、[内存](module_12_ZH.html#memory)和[账单](module_12_ZH.html#bill)，[模块 13](module_13_ZH.html#sure) 给得分加上区间，[模块 14](module_14_ZH.html#forgetting) 说明为什么回放通用数据能限制遗忘，混合退火正是这样做的。
+[AI 系列模块 8](../ai/module_08_ZH.html#s11) 讲解如何运维一次长时间的训练：什么会出故障，检查点保存什么，恢复间隔，以及要监控什么。[其第 12 节](../ai/module_08_ZH.html#s12)讲解训练过程中的评估，[第 14 节](../ai/module_08_ZH.html#s14)讲解中期训练和继续预训练。[AI 系统，模块 6](../ai-systems/module_06_ZH.html#mfu) 测量监控所跟踪的利用率。在本系列中，[模块 9](module_09_ZH.html#mixtures) 用代理模型设定混合权重，[模块 10](module_10_ZH.html#beyond) 讲解过度训练以及从损失预测基准得分，[模块 11](module_11_ZH.html#schedules) 解释退火背后的预热-稳定-衰减调度。[模块 12](module_12_ZH.html#spikes) 讨论尖峰、[内存](module_12_ZH.html#memory)和[账单](module_12_ZH.html#bill)，[模块 13](module_13_ZH.html#sure) 给得分加上区间，[模块 14](module_14_ZH.html#forgetting) 说明为什么回放通用数据能限制遗忘，混合退火正是这样做的。[预训练实战，模块 8](../pretrain/module_08_ZH.html#alive) 在一次四进程的 CPU 运行中注入一次崩溃和一次挂起，从最近的检查点逐位一致地恢复，并按 Meta 集群中测得的故障率设定 Young 间隔；[该系列的模块 10](../pretrain/module_10_ZH.html#midrun) 以一次衰减、一次数据来源的退火测试和一次检查点平均结束一次运行，[该系列的综合项目模块 12](../pretrain/module_12_ZH.html) 则在一台租来的 8 GPU 节点上把一个 124M 模型从预算一直做到模型卡。
 
 ## 练习 {#exercises}
 

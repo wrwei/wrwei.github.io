@@ -270,7 +270,7 @@ How much do these optimisers buy? Wen and others (2025) tuned AdamW and each alt
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 8](../ai/module_08_EN.html#s6) sets the optimiser, schedule and batch size for a real pretraining plan, and [its Section 5](../ai/module_08_EN.html#s5) transfers a learning rate with μP. [Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html#adam) derives Adam, and [Module 5](../ai-maths/module_05_EN.html#curvature) shows how curvature limits a stable step. [Linear Algebra, Module 11](../linear-algebra/module_11_EN.html#svd) introduces the singular value decomposition behind Muon's update.
+[AI Module 8](../ai/module_08_EN.html#s6) sets the optimiser, schedule and batch size for a real pretraining plan, and [its Section 5](../ai/module_08_EN.html#s5) transfers a learning rate with μP. [Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html#adam) derives Adam, and [Module 5](../ai-maths/module_05_EN.html#curvature) shows how curvature limits a stable step. [Linear Algebra, Module 11](../linear-algebra/module_11_EN.html#svd) introduces the singular value decomposition behind Muon's update. [Pretraining in Practice, Module 4](../pretrain/module_04_EN.html#mup) adds μP to a PyTorch model, checks it with a coordinate check and sweeps the learning rate at two widths, whose curves agree within 0.017 bits per byte under μP, then trains with [a warmup–stable–decay schedule](../pretrain/module_04_EN.html#run), clipping and the z-loss; [its Module 5](../pretrain/module_05_EN.html#consistency) builds the global batch from micro-batches, accumulation and ranks, and says how to change the learning rate when the batch must change.
 
 ## Exercises {#exercises}
 

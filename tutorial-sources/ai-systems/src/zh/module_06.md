@@ -162,7 +162,7 @@ rounds(C/Rational(166, 100)/(64*989*10**12), "0.40")
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 10](../ai/module_10_ZH.html#s12) 用百分位数和负载测试测量延迟，[AI 与大语言模型的数学基础，模块 18](../ai-maths/module_18_ZH.html#paired) 推导配对比较及其区间。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#flops) 统计 MFU 背后的 FLOPs。
+[AI 系列模块 10](../ai/module_10_ZH.html#s12) 用百分位数和负载测试测量延迟，[AI 与大语言模型的数学基础，模块 18](../ai-maths/module_18_ZH.html#paired) 推导配对比较及其区间。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#flops) 统计 MFU 背后的 FLOPs。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 按本课的方法测量一个训练步每秒处理的词元数和 MFU，像 PaLM 那样统计 FLOPs，并区分模型 FLOPs 和硬件 FLOPs；同一个已发表的 GPT-2 训练步，按不同的统计方式，MFU 在 42.5% 到 49.0% 之间。
 
 ## 练习 {#exercises}
 

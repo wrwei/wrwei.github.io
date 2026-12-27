@@ -192,7 +192,7 @@ if __name__ == "__main__":
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 8](../ai/module_08_EN.html#s9) derives the ring all-reduce's bandwidth term and uses it for data parallelism, ZeRO and FSDP, and [its next section](../ai/module_08_EN.html#s10) for tensor, pipeline and context parallelism. [Computer Science Fundamentals, Module 11](../cs/module_11_EN.html#s1) introduces computer networks and how packets are delivered.
+[AI Module 8](../ai/module_08_EN.html#s9) derives the ring all-reduce's bandwidth term and uses it for data parallelism, ZeRO and FSDP, and [its next section](../ai/module_08_EN.html#s10) for tensor, pipeline and context parallelism. [Computer Science Fundamentals, Module 11](../cs/module_11_EN.html#s1) introduces computer networks and how packets are delivered. [Pretraining in Practice, Module 5](../pretrain/module_05_EN.html#collectives) calls these collectives through `torch.distributed` on CPU processes and counts the bytes each rank sends, 1.5 buffers per all-reduce on four ranks, and [its Module 7](../pretrain/module_07_EN.html#tensor) counts tensor parallelism's four all-reduces per block to show why it stays inside a node.
 
 ## Exercises {#exercises}
 

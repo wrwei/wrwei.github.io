@@ -5,6 +5,10 @@ stages, activation checkpointing, micro-batch sizes, pipeline bubbles and checkp
 intervals. No datasets, model downloads or GPU are required. The formulas are estimates
 whose assumptions remain visible; a configuration that passes still needs a measured run.
 
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 9](../pretrain/module_09_EN.html#budget) makes a whole plan with these formulas for a 124M and a 1B model, from the budget to tokens, memory per GPU, layout, GPU-hours, cost, checkpoints and a risk register, and checks every number.
+:::
+
 ### Step 1: parameter counts
 
 Use a bias-free, RMSNorm, SwiGLU decoder. The hypothetical case-study configuration is
@@ -152,6 +156,10 @@ ZeRO-3's permanent weight shard is not its peak allocation. Computing a layer re
 gathering its weights; communication buffers and overlapping gathers need extra memory.
 The fit table below is a component estimate, not a guarantee from the allocator.
 
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 6](../pretrain/module_06_EN.html#zero) counts what each rank holds under DDP, ZeRO-1 and FSDP2 from the tensors themselves, on CPU processes, and finds PyTorch's ZeRO-1 leaving one rank 3.5 times its share of Adam's moments when a single tensor dominates the model.
+:::
+
 ### Step 4: activations, logits and fits
 
 The approximate saved-activation budget for this recipe is
@@ -259,6 +267,10 @@ The interruption rates are assumed scenarios. Independent per-device failure sca
 is a rough planning model; shared network and storage failures need not follow it.
 The interval formula omits restart time and assumes complete, restorable checkpoints.
 Test recovery of optimiser, scheduler, RNG and data-loader state before a long run.
+
+::: tip title="Pretraining in practice"
+[Pretraining in Practice, Module 7](../pretrain/module_07_EN.html#pipeline) trains a model with PyTorch's GPipe, 1F1B and interleaved schedules on CPU processes, checks this bubble formula against timelines of the schedules, and puts Llama 3 405B's bubble at 48.4% of a step without interleaving and 10.5% with eight chunks per GPU.
+:::
 
 ### Step 6: reproduce the five-row shortcut table
 

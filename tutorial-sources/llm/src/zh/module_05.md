@@ -312,7 +312,7 @@ rounds(log(33, 2), "5.04")
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 6](../ai/module_06_ZH.html#s12) 用 PyTorch 训练了一个微型 GPT，[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为真实的预训练设定 AdamW、学习率调度和 batch。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导了 Adam 的矩估计与偏差修正，[模块 4](../ai-maths/module_04_ZH.html#sampling) 讲解带温度的采样。[AI 系列模块 7](../ai/module_07_ZH.html#s7) 比较了各种解码方法。
+[AI 系列模块 6](../ai/module_06_ZH.html#s12) 用 PyTorch 训练了一个微型 GPT，[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为真实的预训练设定 AdamW、学习率调度和 batch。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导了 Adam 的矩估计与偏差修正，[模块 4](../ai-maths/module_04_ZH.html#sampling) 讲解带温度的采样。[AI 系列模块 7](../ai/module_07_ZH.html#s7) 比较了各种解码方法。[预训练实战，模块 1](../pretrain/module_01_ZH.html#tensors) 把本课的解码器移植到 PyTorch，并与 NumPy 代码对照检查：初始化时的损失和梯度在 float64 的舍入误差以内一致，训练后同样达到 2.479 比特。它还设置了[带参数组的 AdamW 和写成步数函数的学习率调度](../pretrain/module_01_ZH.html#optimiser)。
 
 ## 练习 {#exercises}
 

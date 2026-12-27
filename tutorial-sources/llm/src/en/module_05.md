@@ -312,7 +312,7 @@ rounds(log(33, 2), "5.04")
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 6](../ai/module_06_EN.html#s12) trains a tiny GPT with PyTorch, and [AI Module 8](../ai/module_08_EN.html#s6) sets AdamW, the schedule and the batch for real pretraining. [Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html#adam) derives Adam's moments and bias correction, and [Module 4](../ai-maths/module_04_EN.html#sampling) covers sampling with a temperature. [AI Module 7](../ai/module_07_EN.html#s7) compares decoding methods.
+[AI Module 6](../ai/module_06_EN.html#s12) trains a tiny GPT with PyTorch, and [AI Module 8](../ai/module_08_EN.html#s6) sets AdamW, the schedule and the batch for real pretraining. [Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html#adam) derives Adam's moments and bias correction, and [Module 4](../ai-maths/module_04_EN.html#sampling) covers sampling with a temperature. [AI Module 7](../ai/module_07_EN.html#s7) compares decoding methods. [Pretraining in Practice, Module 1](../pretrain/module_01_EN.html#tensors) ports this lesson's decoder to PyTorch and checks it against the NumPy code: the same loss and gradients at initialisation to within float64 rounding, and the same 2.479 bits after training. It also sets up [AdamW with parameter groups and a schedule written as a function of the step](../pretrain/module_01_EN.html#optimiser).
 
 ## Exercises {#exercises}
 

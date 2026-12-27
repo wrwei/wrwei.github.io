@@ -281,7 +281,7 @@ rounds(Rational(184320, 24)/Rational(36525, 100), "21.0")
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats) 讲解数值格式和[混合精度](../ai-maths/module_19_ZH.html#mixed)，[模块 20](../ai-maths/module_20_ZH.html#flops) 计算浮点运算次数和时间。[AI 系统，模块 8](../ai-systems/module_08_ZH.html#memory) 把一个训练步拆分为计算、内存和通信，并[选择并行布局](../ai-systems/module_08_ZH.html#layouts)；[该系列的模块 6](../ai-systems/module_06_ZH.html#mfu) 测量利用率。[AI 系列模块 8](../ai/module_08_ZH.html#s7) 讲解大规模下的稳定性和精度，[统计内存](../ai/module_08_ZH.html#s8)，并[在实验 3 中引发不稳定](../ai/module_08_ZH.html#lab3)。
+[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats) 讲解数值格式和[混合精度](../ai-maths/module_19_ZH.html#mixed)，[模块 20](../ai-maths/module_20_ZH.html#flops) 计算浮点运算次数和时间。[AI 系统，模块 8](../ai-systems/module_08_ZH.html#memory) 把一个训练步拆分为计算、内存和通信，并[选择并行布局](../ai-systems/module_08_ZH.html#layouts)；[该系列的模块 6](../ai-systems/module_06_ZH.html#mfu) 测量利用率。[AI 系列模块 8](../ai/module_08_ZH.html#s7) 讲解大规模下的稳定性和精度，[统计内存](../ai/module_08_ZH.html#s8)，并[在实验 3 中引发不稳定](../ai/module_08_ZH.html#lab3)。在预训练实战中，[模块 3](../pretrain/module_03_ZH.html#memory) 测量一个训练步保存的张量，以及 bf16 和激活检查点带来的变化，[模块 6](../pretrain/module_06_ZH.html#zero) 按 ZeRO 的各个阶段分摊每个参数的 16 字节，并统计每个 rank 持有多少，[模块 9](../pretrain/module_09_ZH.html#budget) 把预算变成一次运行的内存、并行布局、GPU 小时数和费用；[模块 10](../pretrain/module_10_ZH.html#spikes) 用事先写明的规则发现尖峰，回滚到最近一个正常的检查点，并跳过出问题的数据。
 
 ## 练习 {#exercises}
 
