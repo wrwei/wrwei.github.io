@@ -15,7 +15,8 @@ Interpreter timings vary by about ±30% from run to run; treat them as guides.
 ## Versions and sources
 
 - Python 3.11.18, PyTorch 2.16.0+cpu, **Triton 3.9.0**, NumPy 2.4.6 with OpenBLAS 0.3.31 (scipy-openblas).
-  Triton's wheel ships CUDA 12.9's `ptxas`, `cuobjdump` and `nvdisasm` (`triton/backends/nvidia/bin/`).
+  Triton's wheel ships `ptxas` from CUDA 12.9 (used for sm_80), `ptxas-blackwell` from CUDA 13.4 (sm_90 and later),
+  and `cuobjdump` and `nvdisasm` from CUDA 13.1 (`triton/backends/nvidia/bin/`).
 - **Triton** at tag `v3.9.0`, commit `b7ddcf86c095de79527ba3098503e73158bb94bd` (shallow clone): tutorials
   `01-vector-add.py`, `02-fused-softmax.py`, `03-matrix-multiplication.py`, `05-layer-norm.py`,
   `06-fused-attention.py`, and `python/triton/runtime/interpreter.py` for the bugs below. The installed wheel's
@@ -320,7 +321,7 @@ Every kernel compiles for sm_80, sm_90 and gfx942 at training sizes (bf16 data, 
 | softmax looped, BLOCK 4096, 8 warps | 31, 0, 32 | 31, 0, 32 | 38, 0, 32 | 4 × v4, 33 × `ex2.approx` |
 | RMSNorm forward, BLOCK 4096, 8 warps | 39, 0, 32 | 38, 0, 32 | 21, 0, 32 | 4 × v4 |
 | LayerNorm forward, BLOCK 4096, 8 warps | 48, 0, 32 | 48, 0, 32 | 26, 0, 32 | 6 × v4 |
-| matmul 128 × 128 × 64, 8 warps, 3 stages | 185, 0, 65,536 | 124, 0, 98,304 | 130, 0, 65,536 | sm_80 64 `mma.sync`, 35 `cp.async`, 30 `ldmatrix`; sm_90 4 `wgmma.mma_async`; gfx942 48 `v_mfma` |
+| matmul 128 × 128 × 64, 8 warps, 3 stages | 185, 0, 65,536 | 124, 0, 98,304 | 130, 0, 65,536 | sm_80 64 `mma.sync`, 35 `cp.async` (counted by prefix, so including the `cp.async.commit_group` and `cp.async.wait_group` lines), 30 `ldmatrix`; sm_90 4 `wgmma.mma_async`; gfx942 48 `v_mfma` |
 | RMSNorm backward, BLOCK 4096, 8 warps | 103, 0, 8,192 | 108, 0, 8,192 | 57, 0, 16,384 | 6 × v4 |
 | sum_rows 16 × 128 | 40, 0, 2,048 | 40, 0, 2,048 | 27, 0, 2,048 | 4 × v4 |
 | SwiGLU backward, BLOCK 1024 | 32, 0, 0 | 32, 0, 0 | 42, 0, 0 | 3 × v4 |
@@ -333,7 +334,7 @@ Every kernel compiles for sm_80, sm_90 and gfx942 at training sizes (bf16 data, 
 So the dK/dV kernel at head width 128 spills on A100 (64 bytes) and heavily on MI300X (864 bytes), a ready example
 for Lesson 3; the FlashAttention forward pass asks for 128 KiB of shared memory per program on sm_90 at these tiles.
 
-Lesson 3 facts from the default run (fp16 unless stated):
+Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is fp32):
 - add, 4 warps, BLOCK 1024, sm_80/sm_90/sm_100: stages source, ttir, ttgir, llir, ptx, cubin; 4 × `ld.global.v4` and
   2 × `st.global.v4` per thread, 26 registers; with `n` not known to be a multiple of 16: 16 × `ld.global.b32`, no
   vector loads. gfx942: stages end amdgcn, hsaco; 2 × `global_load_dwordx4`, 10 VGPRs, occupancy 8.
