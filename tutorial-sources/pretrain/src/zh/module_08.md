@@ -37,11 +37,12 @@ export NCCL_SOCKET_IFNAME=^docker,lo        # never the container bridge or loop
 export NCCL_IB_HCA==mlx5_0,mlx5_1,mlx5_2,mlx5_3,mlx5_4,mlx5_5,mlx5_6,mlx5_7   # = exact names, as ibstat lists them
 mkdir -p fr
 export TORCH_FR_DUMP_TEMP_FILE=$PWD/fr/$SLURM_JOB_ID-rank-   # flight-recorder dumps, one file per rank
+export TORCH_NCCL_ASYNC_ERROR_HANDLING=3    # dump, then abort, on a timeout; torchrun passes 1 unless it is set
 
 srun --kill-on-bad-exit=1 \
      --container-image=nvcr.io#nvidia/pytorch:26.04-py3 \
      --container-mounts=/data:/data,/checkpoints:/checkpoints \
-     --container-env=NCCL_DEBUG,NCCL_SOCKET_IFNAME,NCCL_IB_HCA,TORCH_FR_DUMP_TEMP_FILE \
+     --container-env=NCCL_DEBUG,NCCL_SOCKET_IFNAME,NCCL_IB_HCA,TORCH_FR_DUMP_TEMP_FILE,TORCH_NCCL_ASYNC_ERROR_HANDLING \
      torchrun --nnodes=$SLURM_JOB_NUM_NODES --nproc-per-node=8 \
               --rdzv-backend=c10d --rdzv-endpoint=$head:29400 --rdzv-id=$SLURM_JOB_ID \
               --max-restarts=3 \
@@ -143,7 +144,7 @@ $$
 $$
 其中的系数就是在环中每个 rank 必须发送的那部分数据所占的比例（nccl-tests 的 `PERFORMANCE.md`）。总线带宽应当接近硬件中瓶颈的速度：NVLink、PCIe、处理器之间的链路，或者网络。
 
-PyTorch 这一侧的通信由 `init_process_group` 和几个变量设定。它的 `timeout` 是一次集合通信在 PyTorch 放弃它之前可以花费的时间：默认情况下，NCCL 为 10 分钟，其他后端为 30 分钟。在 PyTorch 2.16 中，开源构建的 `nccl` 后端是一个新的实现 `ProcessGroupNCCL2`；较早的 `ProcessGroupNCCL` 只在内部构建（`distributed_c10d.py` 中的一条注释），所以旧指南推荐的变量，例如 `TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC` 和 `TORCH_NCCL_ENABLE_MONITORING`，新实现并不读取。它的看门狗（watchdog）线程每秒检查一次尚未完成的集合通信。当某一次超时或失败时，默认的 `TORCH_NCCL_ASYNC_ERROR_HANDLING=3` 会运行中止钩子，由它们写出飞行记录器的转储，再等待 `TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC`（默认 15 s）让转储完成，然后中止进程，使 `torchrun` 察觉到失败。设置 `TORCH_NCCL_BLOCKING_WAIT=1` 时没有看门狗，改为由集合通信上的 `wait()` 在超时后抛出异常。**飞行记录器**在一个环形缓冲区中保存每个进程最近的集合通信条目，默认 2,000 条（`TORCH_FR_BUFFER_SIZE`，或较早的 `TORCH_NCCL_TRACE_BUFFER_SIZE`；设为 0 则关闭），每条都带有序号、操作、大小、状态和时间；在 2.16 中，它也记录 gloo 的集合通信，动手计算用到了这一点。出现故障时，每个进程把它转储到一个文件，文件名是 `TORCH_FR_DUMP_TEMP_FILE` 后接该进程的 rank，默认位于 `~/.cache/torch/` 下；`torchfrtrace` 合并这些转储，并报告各 rank 出现分歧的第一次集合通信。
+PyTorch 这一侧的通信由 `init_process_group` 和几个变量设定。它的 `timeout` 是一次集合通信在 PyTorch 放弃它之前可以花费的时间：默认情况下，NCCL 为 10 分钟，其他后端为 30 分钟。在 PyTorch 2.16 中，开源构建的 `nccl` 后端是一个新的实现 `ProcessGroupNCCL2`；较早的 `ProcessGroupNCCL` 只在内部构建（`distributed_c10d.py` 中的一条注释），所以旧指南推荐的变量，例如 `TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC` 和 `TORCH_NCCL_ENABLE_MONITORING`，新实现并不读取。它的看门狗（watchdog）线程每秒检查一次尚未完成的集合通信。当某一次超时或失败时，`TORCH_NCCL_ASYNC_ERROR_HANDLING=3`，即后端的默认值，会运行中止钩子，由它们写出飞行记录器的转储，再等待 `TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC`（默认 15 s）让转储完成，然后中止进程，使 `torchrun` 察觉到失败；而 `torchrun` 自己在这个变量未设置时会给它的工作进程传入 1（2.16 的 `local_elastic_agent.py`），所以作业脚本要设置它。设置 `TORCH_NCCL_BLOCKING_WAIT=1` 时没有看门狗，改为由集合通信上的 `wait()` 在超时后抛出异常。**飞行记录器**在一个环形缓冲区中保存每个进程最近的集合通信条目，默认 2,000 条（`TORCH_FR_BUFFER_SIZE`，或较早的 `TORCH_NCCL_TRACE_BUFFER_SIZE`；设为 0 则关闭），每条都带有序号、操作、大小、状态和时间；在 2.16 中，它也记录 gloo 的集合通信，动手计算用到了这一点。出现故障时，每个进程把它转储到一个文件，文件名是 `TORCH_FR_DUMP_TEMP_FILE` 后接该进程的 rank，默认位于 `~/.cache/torch/` 下；`torchfrtrace` 合并这些转储，并报告各 rank 出现分歧的第一次集合通信。
 
 存储要服务两股规模相差悬殊的数据流。训练数据以 GPU 消耗词元的速率到达，在模块 2 的 `uint16` 文件中每个词元 2 字节：每秒几兆字节。检查点则以几 GB 的突发写入，除非异步保存，否则每块 GPU 都要等这次突发写完。`torch.distributed.checkpoint.async_save` 先把状态拷贝到主机内存，然后在训练继续进行的同时由一个后台线程把它写出（或者由一个后台进程，需设 `async_checkpointer_type=AsyncCheckpointerType.PROCESS`）；它要求进程组中有一个 CPU 后端，`init_process_group("cpu:gloo,cuda:nccl")` 就提供了这样的后端，它还返回一个 future，下一次保存开始之前这个 future 必须完成。每个 rank 写出自己的分片，然后由一个协调者写出 `.metadata` 文件，先用临时名字写，再重命名到位，所以没有 `.metadata` 的检查点文件夹是不完整的。模块 6 构建分布式检查点并对其重新分片。在大规模训练中，存储是针对突发来设计的：Llama 3 的存储能持续提供 2 TB/s、峰值 7 TB/s 的带宽，它的每块 GPU 保存 1 MB 到 4 GB 不等，这些突发会在短时间内让存储饱和；OPT-175B 的检查点为 1.6 TB，分成 992 个约 1.7 GB 的文件，重启时检查点的下载曾经挂起，进一步拖延了恢复（metaseq 仓库中 OPT 的进度记录）。
 
@@ -171,7 +172,7 @@ rounds(8*r1_*2/10**6, "7.41")
 
 ## 让作业活下去 {#alive}
 
-同步作业的一个 rank 死掉时，其他 rank 并不会立刻察觉。它们走到下一次集合通信，在那里等待一个永远不会到来的同伴，直到连接关闭或集合通信超时；然后它们也失败了。Kokolis 等（2025）分析了 Meta 研究集群中的故障，指出这给诊断设下的陷阱：报告超时的 rank 可能完全正常，罪魁祸首却是一个从未开始这次操作的 rank，例如它卡在了加载数据上。`torchrun` 的弹性代理（elastic agent）每隔 `--monitor-interval` 秒（默认 0.1）检查一次它的工作进程。当任何一个工作进程失败且还有重启次数时，它停止自己所有的工作进程，加入新一轮会合，再把它们重新启动，最多 `--max-restarts` 次，默认为 0；其他节点上的代理看到有节点在会合中等待，也会重启自己的工作进程，这不计入它们的重启次数（代理的 `_invoke_run`）。每个工作进程从 `TORCHELASTIC_RESTART_COUNT` 得知自己处于第几次尝试，并且必须自己从最新的检查点恢复：`torchrun` 的文档推荐脚本先加载检查点，再初始化，然后训练，并提醒 rank 在重启之间并不固定。用 `torch.distributed.elastic.multiprocessing.errors.record` 装饰入口函数，可以把每个失败 rank 的回溯信息放进代理的错误汇总，汇总会把按时间最早的那次失败标为可能的根本原因。
+同步作业的一个 rank 死掉时，其他 rank 并不会立刻察觉。它们走到下一次集合通信，在那里等待一个永远不会到来的同伴，直到连接关闭或集合通信超时；然后它们也失败了。Kokolis 等（2025）分析了 Meta 研究集群中的故障，指出这给诊断设下的陷阱：报告超时的 rank 可能完全正常，罪魁祸首却是一个从未开始这次操作的 rank，例如它卡在了加载数据上。`torchrun` 的弹性代理（elastic agent）每隔 `--monitor-interval` 秒（默认 0.1）检查一次它的工作进程。当任何一个工作进程失败且还有重启次数时，它停止自己所有的工作进程，加入新一轮会合，再把它们重新启动，最多 `--max-restarts` 次，默认为 0；其他节点上的代理看到有节点在会合中等待，也会重启自己的工作进程，这不计入它们的重启次数（代理的 `_invoke_run`）。每个工作进程从 `TORCHELASTIC_RESTART_COUNT` 得知自己处于第几次尝试，并且必须自己从最新的检查点恢复：`torchrun` 的文档推荐脚本先加载检查点，再初始化，然后训练，并提醒 rank 在重启之间并不固定。在 2.16 中，每次尝试的工作进程还共用代理的键值存储，其中仍留着死掉的那次尝试写入的键（`rendezvous.py` 不按尝试加前缀，它的注释假定每次重试都用一个新的存储），所以重启后的 gloo 组可能读到某个已死工作进程的地址，于是建立不起来，或者挂起。在两个 CPU 进程上，三次各含三次重启的试验中每一次都发生了这种情况；而像本课末尾的训练脚本那样，在存储上加上以尝试编号构成的前缀之后，一次也没有发生。用 `torch.distributed.elastic.multiprocessing.errors.record` 装饰入口函数，可以把每个失败 rank 的回溯信息放进代理的错误汇总，汇总会把按时间最早的那次失败标为可能的根本原因。
 
 会合有自己的心跳。每个代理每 5 秒续一次保活，连续错过 3 次即 15 秒的代理被宣告死亡并移除；一次会合必须在 `join_timeout`（默认 600 秒）之内完成，并在最少数量的节点到齐之后，再为迟到者等待 `last_call_timeout`，即 30 秒（2.16 的 `dynamic_rendezvous.py`）。用 `--nnodes=2:4` 时，作业是**弹性的**（elastic）：它可以在 2 到 4 之间任意数量的节点上运行，一个节点消失后，其余节点组成一个更小的组，带有新的 `WORLD_SIZE`。这对数据来说之所以安全，只是因为模块 2 的数据加载器每次都完整地抽取全局 batch，再把切片分给每个 rank：在更少的 rank 上，它看到的仍是完全相同的 batch。
 
@@ -990,11 +991,14 @@ from torch.utils.tensorboard import SummaryWriter
 def main():
     local_rank = int(os.environ["LOCAL_RANK"])        # set by torchrun, as are RANK and WORLD_SIZE
     torch.cuda.set_device(local_rank)
+    attempt = int(os.environ["TORCHELASTIC_RESTART_COUNT"])
+    store = dist.PrefixStore(f"attempt_{attempt}",    # the agent's store serves every attempt: keep each one's keys apart
+                             dist.TCPStore(os.environ["MASTER_ADDR"], int(os.environ["MASTER_PORT"]), is_master=False))
     dist.init_process_group("cpu:gloo,cuda:nccl",     # gloo for CPU tensors (async_save needs it), NCCL for GPU ones
+                            store=store, rank=int(os.environ["RANK"]), world_size=int(os.environ["WORLD_SIZE"]),
                             timeout=datetime.timedelta(minutes=10),       # the NCCL default, written down
                             device_id=torch.device("cuda", local_rank))   # forms the NCCL communicator now:
                                                                           # a bad network fails here, not at step 1
-    attempt = int(os.environ["TORCHELASTIC_RESTART_COUNT"])
     print(torch.__version__, torch.version.cuda, torch.cuda.nccl.version(), "attempt", attempt)
     model, opt, loader = build()                      # the 1B model under FSDP (Module 6); loader as in Module 2
     newest = latest_complete(args.checkpoints)        # the newest folder that has a .metadata file, if any
