@@ -1,0 +1,674 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · GPU Kernels with Triton</title>
+  <meta name="description" content="Look up the terms used in the lessons.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="triton" data-lessons="12" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">GPU Kernels with Triton</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A first kernel<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Reductions: softmax and normalisation<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>What the compiler makes of it<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Matrix multiplication<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Backward passes and autograd<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>A fused cross-entropy<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>FlashAttention: the forward pass<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>FlashAttention: the backward pass and variants<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Measuring a kernel on a GPU<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Kernels inside PyTorch<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Low precision and new hardware<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Capstone: a faster 124M model<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">The programming model</span></a><a href="#part2"><span class="num">2</span><span class="side-t">Kernels for training</span></a><a href="#part3"><span class="num">3</span><span class="side-t">Kernels in production</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="triton-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">GPU Kernels with Triton · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Look up the terms used in the lessons.</p></div>
+  <div class="content"><span class="section-anchor" id="part1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>The programming model</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program</td>
+<td>One running instance of a Triton kernel; on an NVIDIA GPU, one thread block of <code>num_warps</code> warps (4 by default) on one streaming multiprocessor</td>
+</tr>
+<tr>
+<td>Grid</td>
+<td>The programs of one launch, numbered along up to three axes; given as a tuple, or as a function of the launch’s arguments (<code>meta</code>) so that it follows the block size</td>
+</tr>
+<tr>
+<td>Block (Triton)</td>
+<td>A tensor a program computes on, held in registers; its shape is fixed at compile time, a power of two along each axis, at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>20</mn></msup></mrow><annotation encoding="application/x-tex">2^{20}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span> elements</td>
+</tr>
+<tr>
+<td>Offsets</td>
+<td>The indices a program handles, <code>pid * BLOCK + tl.arange(0, BLOCK)</code> in a 1-D kernel; added to a pointer, a block of addresses</td>
+</tr>
+<tr>
+<td>Mask</td>
+<td>A block of booleans given to <code>tl.load</code> and <code>tl.store</code>; lanes where it is false neither load nor store, and a masked load returns <code>other=</code>, undefined without it</td>
+</tr>
+<tr>
+<td>Lane</td>
+<td>One element position of a block</td>
+</tr>
+<tr>
+<td><code>tl.constexpr</code></td>
+<td>A kernel argument fixed at compile time, such as a block size; each value compiles a kernel of its own</td>
+</tr>
+<tr>
+<td>Triton interpreter</td>
+<td>Kernels run on the CPU in NumPy, one program at a time, when <code>TRITON_INTERPRET=1</code> is set before triton is imported; it checks no bounds and gets bf16 arithmetic wrong in Triton 3.9.0</td>
+</tr>
+<tr>
+<td>Specialisation</td>
+<td>At a launch, Triton marks pointers aligned to 16 bytes and integers divisible by 16, makes integers equal to 1 constants, and compiles one version of the kernel per pattern</td>
+</tr>
+<tr>
+<td><code>compile_for</code></td>
+<td>The series’ helper that compiles a kernel for a named GPU (<code>sm_80</code>, <code>sm_90</code>, <code>sm_100</code>, <code>gfx942</code>) in a fresh Python process, with the launcher’s alignment hints; <code>compiled_facts</code> reads instructions, registers, spills and shared memory from the result</td>
+</tr>
+<tr>
+<td>Vector load</td>
+<td>One instruction that loads several neighbouring elements, such as <code>ld.global.v4.b32</code> (16 bytes) on NVIDIA GPUs or <code>global_load_dwordx4</code> on AMD’s</td>
+</tr>
+<tr>
+<td>Arithmetic intensity</td>
+<td>FLOPs per byte moved to or from memory; below the ridge point, 295 FLOP per byte on an H100 (989 TFLOP/s over 3.35 TB/s), a kernel is memory-bound</td>
+</tr>
+<tr>
+<td>Roofline time</td>
+<td>The least time a kernel can take: its bytes at full memory bandwidth or its FLOPs at the full arithmetic rate, whichever is longer</td>
+</tr>
+<tr>
+<td>Fusion</td>
+<td>Running a chain of operations in one kernel, so that intermediate values stay in registers instead of passing through memory</td>
+</tr>
+<tr>
+<td>Reduction</td>
+<td>An operation that combines a block’s values into one, such as <code>tl.max</code> or <code>tl.sum</code>; Triton writes both on <code>tl.reduce</code> with a combining function</td>
+</tr>
+<tr>
+<td>Row per program</td>
+<td>A grid with one program per row of a matrix, which holds the row, or one block of it at a time, in registers</td>
+</tr>
+<tr>
+<td>Numerically stable softmax</td>
+<td>The softmax computed after subtracting the row’s maximum, so that every exponent is at most 0 and the sum is at least 1</td>
+</tr>
+<tr>
+<td><code>other=</code></td>
+<td>The value <code>tl.load</code> gives a masked lane; without it the value is undefined. Before a reduction it must be the value the reduction ignores: −inf for a maximum, 0 for a sum</td>
+</tr>
+<tr>
+<td>Safe softmax</td>
+<td>The stable softmax in three passes over a row (maximum, sum, write): 4 memory accesses per element (Milakov and Gimelshein, 2018)</td>
+</tr>
+<tr>
+<td>Online softmax</td>
+<td>One pass that keeps a running maximum and a running sum of exponentials, rescaling the sum by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>m</mi><mo>−</mo><msup><mi>m</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow></msup></mrow><annotation encoding="application/x-tex">e^{m-m&#x27;}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9425em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9425em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">−</span><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8278em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span> when the maximum grows; with the write, 3 accesses per element</td>
+</tr>
+<tr>
+<td>Eager decomposition</td>
+<td>An operation written as a chain of PyTorch operators, each of which writes its whole result to memory for the next to read</td>
+</tr>
+<tr>
+<td>1/rms (<code>rstd</code>)</td>
+<td>RMSNorm’s <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mo stretchy="false">(</mo><mover accent="true"><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="true">‾</mo></mover><mo>+</mo><mi>ϵ</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">r=(\overline{x^2}+\epsilon)^{-1/2}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9401em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.8601em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.138em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1/2</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> one float32 number per row, kept for the backward pass; LayerNorm keeps the mean and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(\sigma^2+\epsilon)^{-1/2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.138em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1/2</span></span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Warp shuffle</td>
+<td><code>shfl.sync</code>: a PTX instruction by which the lanes of a warp exchange register values without shared memory</td>
+</tr>
+<tr>
+<td>Butterfly reduction</td>
+<td>A warp reduction by <code>shfl.sync.bfly</code> with offsets 16, 8, 4, 2, 1, lane <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> pairing with lane <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> XOR the offset; every lane ends with the result</td>
+</tr>
+<tr>
+<td>Cross-warp reduction</td>
+<td>Each warp’s result written to shared memory, a <code>bar.sync</code> barrier, then the warps’ values combined by more shuffles</td>
+</tr>
+<tr>
+<td><code>ex2.approx.f32</code></td>
+<td>PTX’s approximate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>x</mi></msup><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">2^x\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8588em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> Triton compiles a float32 <code>tl.exp</code> as a multiplication by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>e</mi></mrow><annotation encoding="application/x-tex">\log_2e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span></span></span></span> followed by it, run on the multi-function unit (<code>MUFU.EX2</code>)</td>
+</tr>
+<tr>
+<td><code>redux.sync</code></td>
+<td>A single-instruction warp reduction; Triton uses it for 32-bit integer reductions from <code>sm_80</code> and, on <code>sm_100</code>, for a float32 maximum or minimum instead of shuffles</td>
+</tr>
+<tr>
+<td>Triton IR (TTIR)</td>
+<td>The first compiled stage: the kernel’s body as MLIR operations on whole blocks, with no threads yet.</td>
+</tr>
+<tr>
+<td>Triton GPU IR (TTGIR)</td>
+<td>The stage that fixes the number of warps and gives every tensor a layout; software pipelining and tensor-core choices happen here.</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>The map from a tensor’s elements to the threads, and registers or shared-memory addresses, that hold them.</td>
+</tr>
+<tr>
+<td>Blocked layout</td>
+<td>A layout given by elements per thread, threads per warp and warps per program (<code>sizePerThread</code>, <code>threadsPerWarp</code>, <code>warpsPerCTA</code>), repeated over a larger tensor; Triton chooses it for loads and stores.</td>
+</tr>
+<tr>
+<td>MMA layout</td>
+<td>The layout of tensor-core results (<code>#ttg.nvidia_mma</code>); version 2 for Ampere’s <code>mma.sync</code>, 3 for Hopper’s <code>wgmma</code>.</td>
+</tr>
+<tr>
+<td>Shared layout</td>
+<td>A layout of a tile in shared memory, such as <code>swizzled_shared</code>, which permutes groups of elements by an exclusive-or to avoid bank conflicts.</td>
+</tr>
+<tr>
+<td>PTX</td>
+<td>NVIDIA’s virtual instruction set, printed by LLVM’s NVPTX back end and assembled by <code>ptxas</code>.</td>
+</tr>
+<tr>
+<td>SASS, cubin</td>
+<td>The GPU’s machine code, and the binary file that holds it; <code>cuobjdump -sass</code> or <code>nvdisasm</code> prints it.</td>
+</tr>
+<tr>
+<td>ptxas</td>
+<td>NVIDIA’s assembler from PTX to SASS, which allocates registers; Triton 3.9.0 ships CUDA 12.9’s for sm_80 and CUDA 13.4’s <code>ptxas-blackwell</code> from sm_90 on.</td>
+</tr>
+<tr>
+<td>Predication</td>
+<td>Making an instruction conditional on a predicate register (<code>@%p1</code> in PTX), the way a mask switches lanes off without a branch.</td>
+</tr>
+<tr>
+<td>Constancy</td>
+<td>In Triton’s axis analysis, how many neighbouring elements of a tensor are known to be equal; a mask’s constancy caps the width of the loads it guards.</td>
+</tr>
+<tr>
+<td>Spill</td>
+<td>A value ptxas moves from registers to the thread’s stack in local memory, counted as <code>STACK</code> by <code>cuobjdump -res-usage</code> and reached by <code>STL</code> and <code>LDL</code>.</td>
+</tr>
+<tr>
+<td>Occupancy</td>
+<td>Resident warps on an SM as a share of the most it can hold, 64 on an A100 or H100; set by the tightest of the register, shared-memory, warp and block limits of NVIDIA’s <code>cuda_occupancy.h</code>, where registers go to warps in units of 256, so 33 per thread cost as much as 40.</td>
+</tr>
+<tr>
+<td>Wavefront</td>
+<td>AMD’s name for a warp; 64 threads on the MI300 (gfx942).</td>
+</tr>
+<tr>
+<td>Tile</td>
+<td>The BM × BN block of the output <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> that one program of a matmul computes, or the BM × BK and BK × BN blocks of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> it loads at each step</td>
+</tr>
+<tr>
+<td>K loop</td>
+<td>A matmul program’s loop along the shared dimension, loading one tile of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and one of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> per step and adding their product into the accumulator</td>
+</tr>
+<tr>
+<td>Accumulator</td>
+<td>The tile of running sums a matmul program keeps on chip for the whole K loop; fp32 whatever the inputs, rounded to the output type once at the store</td>
+</tr>
+<tr>
+<td><code>tl.dot</code></td>
+<td>Triton’s block matrix product; <code>tl.dot(a, b, acc)</code> returns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>+</mo><mtext>acc</mtext></mrow><annotation encoding="application/x-tex">ab+\text{acc}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">ab</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord text"><span class="mord">acc</span></span></span></span></span> and compiles to tensor-core instructions</td>
+</tr>
+<tr>
+<td><code>mma.sync</code></td>
+<td>The A100’s warp-wide tensor-core instruction (here m16n8k16 for fp16), fed from registers that <code>ldmatrix</code> fills from shared memory after <code>cp.async</code> copies the tiles there</td>
+</tr>
+<tr>
+<td><code>wgmma</code></td>
+<td>The H100’s asynchronous tensor-core instruction, issued by a warpgroup of four warps, reading its operands from shared memory (here m64n128k16)</td>
+</tr>
+<tr>
+<td><code>tcgen05.mma</code> and tensor memory</td>
+<td>The B200’s tensor-core instruction, which keeps the accumulator in tensor memory, 256 KB per SM, allocated with <code>tcgen05.alloc</code> and read back with <code>tcgen05.ld</code></td>
+</tr>
+<tr>
+<td>Software pipelining (<code>num_stages</code>)</td>
+<td>Fetching each tile <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> steps of the K loop before it is used, so that loads overlap arithmetic; each stage in flight costs a buffer of shared memory</td>
+</tr>
+<tr>
+<td>Grouped ordering (<code>GROUP_M</code>)</td>
+<td>Mapping program ids so that consecutive programs walk down <code>GROUP_M</code> rows of tiles before moving right, so that programs running together share more tiles in L2</td>
+</tr>
+<tr>
+<td>TF32</td>
+<td>A format with fp32’s 8-bit exponent and 10 mantissa bits; fp32 <code>tl.dot</code> uses it on NVIDIA tensor cores by default, truncating the inputs</td>
+</tr>
+<tr>
+<td><code>input_precision</code></td>
+<td><code>tl.dot</code>’s choice for fp32 inputs: <code>&quot;tf32&quot;</code> (default on NVIDIA), <code>&quot;tf32x3&quot;</code> (three TF32 products), <code>&quot;ieee&quot;</code> (no tensor cores), <code>&quot;bf16x3&quot;</code>, <code>&quot;bf16x6&quot;</code>; ignored by the interpreter</td>
+</tr>
+<tr>
+<td>Tensor descriptor and TMA</td>
+<td>A description of a matrix in global memory (base, shape, strides, block shape) whose loads and stores become whole-tile TMA copies on Hopper and Blackwell, zero-filled past the edges; rows must be 16-byte aligned, which compiled code does not check for strides known only at run time</td>
+</tr>
+<tr>
+<td><code>triton.autotune</code></td>
+<td>A decorator that, for each new key (argument values and tensor dtypes), runs every configuration through <code>do_bench</code>, keeps the fastest and caches it; <code>prune_configs_by</code> cuts the list first</td>
+</tr>
+<tr>
+<td>Split-K</td>
+<td>A matmul in which several programs share one output tile, each taking a slice of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> and adding its partial tile into <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> with atomics</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Kernels for training</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>torch.autograd.Function</code></td>
+<td>A class with static <code>forward</code> and <code>backward</code> methods that tells autograd how to differentiate an operation it cannot see into, such as a Triton kernel; called through <code>.apply</code></td>
+</tr>
+<tr>
+<td>Vector–Jacobian product</td>
+<td>The incoming gradient times the Jacobian of an operation’s outputs with respect to its inputs, computed without forming the Jacobian; what a backward pass returns</td>
+</tr>
+<tr>
+<td><code>ctx.save_for_backward</code></td>
+<td>Keeps tensors from the forward pass for the backward pass; autograd checks that they were not changed in place, and saved-tensor hooks see them. Anything that is not a tensor goes on <code>ctx</code> as an attribute</td>
+</tr>
+<tr>
+<td><code>ctx.needs_input_grad</code></td>
+<td>A tuple of booleans, one per input of <code>forward</code>, saying which gradients the backward pass must compute; a frozen weight’s can be skipped</td>
+</tr>
+<tr>
+<td>Saved tensors</td>
+<td>What the forward pass keeps for the backward pass: written to memory, held until the backward pass and read back</td>
+</tr>
+<tr>
+<td>Recomputation</td>
+<td>Computing a value again in the backward pass instead of saving it, worth it when the arithmetic costs less than the bytes: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\sigma(a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> in SwiGLU’s backward pass, and the tiles of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> that FlashAttention’s backward pass rebuilds from the saved log-sum-exp (Module 8)</td>
+</tr>
+<tr>
+<td>gradcheck</td>
+<td><code>torch.autograd.gradcheck</code>: compares the Jacobian from the backward pass, row by row, with central differences, column by column, entry by entry, in float64 (the difference’s own error is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">O(h^2)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> but rounding swamps it in float32); <code>fast_mode=True</code> compares one random projection</td>
+</tr>
+<tr>
+<td>Reentrant backward</td>
+<td>A backward pass that gives identical results when run twice on the same inputs; gradcheck requires it unless given <code>nondet_tol</code></td>
+</tr>
+<tr>
+<td>Atomic add</td>
+<td><code>tl.atomic_add</code>: a read-modify-write of memory that no other program’s update can interleave; no addition is lost, but on a GPU their order varies from run to run</td>
+</tr>
+<tr>
+<td>Two-stage reduction</td>
+<td>Each program writes a row of partial sums; a second pass adds them in an order the code fixes, so every run on one GPU gives the same bits</td>
+</tr>
+<tr>
+<td>Contention</td>
+<td>Many programs adding into one address, whose atomic additions must happen one after another</td>
+</tr>
+<tr>
+<td>Bitwise reproducible</td>
+<td>Giving the same bits on every run with the same hardware and software; a GPU kernel that sums with atomics is not</td>
+</tr>
+<tr>
+<td>Logits</td>
+<td>The output layer’s <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> scores per token, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><msup><mi>W</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">xW^{\top}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord mathnormal">x</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span></span> for hidden states <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">N\times V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> values for a batch of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> tokens</td>
+</tr>
+<tr>
+<td>Log-sum-exp</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi><mo>=</mo><mi>log</mi><mo>⁡</mo><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>x</mi><mi>j</mi></msub></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\ell=\log\sum_je^{x_j}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1858em;vertical-align:-0.4358em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the logarithm of the softmax’s normaliser <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">Z\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> a token’s cross-entropy is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi><mo>−</mo><msub><mi>x</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">\ell-x_y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">ℓ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>z-loss</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msup><mi mathvariant="normal">ℓ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\lambda\ell^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord mathnormal">λ</span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> added per token, which pulls <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">\log Z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span></span> towards 0; PaLM used <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda=10^{-4}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Ignore index</td>
+<td>A target value, −100 by PyTorch’s convention, whose token adds no loss and gets a zero gradient; the mean is over the other tokens</td>
+</tr>
+<tr>
+<td>In-place gradient</td>
+<td>The loss’s gradient written over the logits in the forward pass, so that the backward pass allocates nothing; safe only when nothing else needs the logits</td>
+</tr>
+<tr>
+<td>Held bytes</td>
+<td>The memory of the tensors alive at a moment; at the peak it includes temporaries, unlike the saved tensors, which are only what autograd keeps for the backward pass. The lesson’s <code>Held</code>, a <code>TorchDispatchMode</code>, follows every storage an operator returns until it is freed and keeps the running total and its peak</td>
+</tr>
+<tr>
+<td>Fused linear cross-entropy</td>
+<td>The output layer and the loss computed together over chunks of tokens, each chunk’s logits turned at once into <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">dx</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span></span></span></span> and a share of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>W</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">dW\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so that only one chunk’s logits exist</td>
+</tr>
+<tr>
+<td>Chunk</td>
+<td>A run of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> consecutive tokens processed together by the fused linear cross-entropy</td>
+</tr>
+<tr>
+<td>Reference cycle (interpreter)</td>
+<td>Triton 3.9.0’s interpreter keeps a launch’s argument storages in a cycle that Python frees only when its cycle collector runs</td>
+</tr>
+<tr>
+<td><code>target_nll</code></td>
+<td>Liger’s per-token loss written as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">softplus</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><msub><mi>d</mi><mrow><mo mathvariant="normal">≠</mo><mi>y</mi></mrow></msub><mo>+</mo><mi>m</mi><mo>−</mo><msub><mi>x</mi><mi>y</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{softplus}(\log d_{\neq y}+m-x_y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mord mathrm">softplus</span></span><span class="mopen">(</span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight"><span class="mrel mtight"><span class="mord vbox mtight"><span class="thinbox mtight"><span class="rlap mtight"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord mtight"><span class="mrel mtight"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak mtight"></span><span class="mrel mtight">=</span></span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> from the sum without the target’s term, exact when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">p_y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> rounds to 1</td>
+</tr>
+<tr>
+<td>FlashAttention</td>
+<td>Exact attention that streams blocks of keys and values past a block of queries with the online softmax, so the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">T\times T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> scores and probabilities are never written to memory (Dao and others, 2022; Dao, 2023)</td>
+</tr>
+<tr>
+<td>Output accumulator</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>o</mi><mo>~</mo></mover><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>−</mo><mi>m</mi></mrow></msup><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\tilde o=\sum_j e^{s_j-m}v_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">o</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">~</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2071em;vertical-align:-0.4358em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> per query, held in registers, multiplied by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>m</mi><mo>−</mo><msup><mi>m</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow></msup></mrow><annotation encoding="application/x-tex">e^{m-m&#x27;}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9425em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9425em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">−</span><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8278em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span> when the running maximum rises and divided by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span> after the last block</td>
+</tr>
+<tr>
+<td>Rescale factor</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><msub><mi>m</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow></msup><mo>≤</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">e^{m_{\rm old}-m_{\rm new}}\le1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9073em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0139em;">new</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> applied to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>o</mi><mo>~</mo></mover></mrow><annotation encoding="application/x-tex">\tilde o</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">o</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">~</span></span></span></span></span></span></span></span></span></span> when a block raises a row’s maximum; 0 on the first block, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mo>−</mo><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">m_{\rm old}=-\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">∞</span></span></span></span></td>
+</tr>
+<tr>
+<td>Deferred normalisation</td>
+<td>FlashAttention-2’s division by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span> once after the loop, where FlashAttention-1 divides after every block: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">T_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> times fewer divisions over <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">T_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> key blocks</td>
+</tr>
+<tr>
+<td>Saved log-sum-exp</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>m</mi><mo>+</mo><mi>ln</mi><mo>⁡</mo><mi mathvariant="normal">ℓ</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">L=m+\ln\ell\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">ℓ</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> one fp32 number per query, which the forward pass stores so that the backward pass can rebuild each tile of probabilities as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>S</mi><mo>−</mo><mi>L</mi></mrow></msup></mrow><annotation encoding="application/x-tex">e^{S-L}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">L</span></span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Query block</td>
+<td>The BM queries of one head that one program handles; the forward grid is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo stretchy="false">⌈</mo><mi>T</mi><mi mathvariant="normal">/</mi><mtext>BM</mtext><mo stretchy="false">⌉</mo><mo separator="true">,</mo><mi>B</mi><mi>H</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\lceil T/\text{BM}\rceil, BH)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(⌈</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord">/</span><span class="mord text"><span class="mord">BM</span></span><span class="mclose">⌉</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr>
+<td>Causal block skipping</td>
+<td>Ending a program’s loop over key blocks at the block holding its last query, so the tiles above the diagonal are never computed</td>
+</tr>
+<tr>
+<td>Diagonal block</td>
+<td>A key block that overlaps a program’s queries; the only kind that needs the causal mask applied score by score</td>
+</tr>
+<tr>
+<td>Split-Q</td>
+<td>FlashAttention-2’s division of a program’s query rows among its warps, so that no warp needs another’s partial results; Triton’s compiled layout does the same (<code>warpsPerCTA = [4, 1]</code> at 4 warps)</td>
+</tr>
+<tr>
+<td>Grouped-query attention in a kernel</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>H</mi><mi mathvariant="normal">/</mi><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub></mrow><annotation encoding="application/x-tex">g=H/H_{kv}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> query heads read the same key-value head, found by index; no copies of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> are made</td>
+</tr>
+<tr>
+<td>Head width as a constexpr</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> fixed at compile time, a power of two, at least 16 for 16-bit <code>tl.dot</code> in Triton 3.9.0 (8 for fp32); the accumulator is a BM × D block in registers</td>
+</tr>
+<tr>
+<td>Compulsory traffic</td>
+<td>The bytes a kernel cannot avoid: for attention’s forward pass, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">Q\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> read and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi></mrow><annotation encoding="application/x-tex">O</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span> written once, and the log-sum-exp</td>
+</tr>
+<tr>
+<td>Requested traffic</td>
+<td>The bytes a kernel asks of global memory, re-reads included; how many reach HBM depends on the L2 cache</td>
+</tr>
+<tr>
+<td>Base-2 softmax</td>
+<td>Scores multiplied by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>e</mi></mrow><annotation encoding="application/x-tex">\log_2e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span></span></span></span> together with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1/\sqrt{d_h}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1072em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so that each exponential is one <code>ex2.approx</code>; the maximum and sum are then kept in base 2</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> (delta)</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">(</mo><mi>d</mi><mi>O</mi><mo>∘</mo><mi>O</mi><msub><mo stretchy="false">)</mo><mi>i</mi></msub><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">D_i=\mathrm{rowsum}(dO\circ O)_i\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">rowsum</span></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∘</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the term the softmax’s gradient subtracts; computed by a small preprocessing kernel, so no pass over the keys is needed to form <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">dS</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span></td>
+</tr>
+<tr>
+<td>dK/dV kernel</td>
+<td>The backward kernel with one program per block of keys of a key-value head, which walks over every block of queries and keeps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>K</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">dK_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>V</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">dV_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> in registers until the end (FlashAttention-2’s Algorithm 2)</td>
+</tr>
+<tr>
+<td>Second pass for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">dQ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">Q</span></span></span></span></td>
+<td>A program per block of queries that recomputes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">S\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">dP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> and keeps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>Q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">dQ_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> in registers: deterministic, at 7 matrix products per tile pair instead of 5; with it, or with an ordered accumulation such as FlexAttention’s precomputed write order (<code>compute_dq_write_order</code>), the gradients repeat bit for bit</td>
+</tr>
+<tr>
+<td>Atomic accumulation of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">dQ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">Q</span></span></span></span></td>
+<td>Each dK/dV program adding its contribution into <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">dQ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">Q</span></span></span></span> in memory with atomic additions, as FlashAttention-2 and -3 do; no extra products, but the order of the additions, and so the last bits, change from run to run</td>
+</tr>
+<tr>
+<td>GQA gradient sum</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">dK</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">dV</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> of a shared key-value head add up the contributions of its <code>group</code> query heads; looped inside one dK/dV program, it needs no atomics but gives <code>group</code> times fewer programs</td>
+</tr>
+<tr>
+<td>Document mask</td>
+<td>A block-diagonal causal mask for documents packed into one row: a token attends only to the earlier tokens of its own document</td>
+</tr>
+<tr>
+<td>Spans</td>
+<td>For each token, the position of its document’s first token and one past its last; with documents as runs of tokens they give the mask and the range of blocks a program must visit</td>
+</tr>
+<tr>
+<td>Block skipping for documents and windows</td>
+<td>Starting and ending a program’s loop, beyond Module 7’s causal skipping, at the first and last block that the queries’ spans and window allow, so empty tiles are never loaded; a tile with one visible pair is still computed whole</td>
+</tr>
+<tr>
+<td>BlockMask</td>
+<td>PyTorch FlexAttention’s record of which tiles (128 × 128 by default) of a mask are empty, partial (masked inside) or full (computed without the mask)</td>
+</tr>
+<tr>
+<td>Sliding-window attention</td>
+<td>Each query sees only the last <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> keys up to itself; the cost grows as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">TW</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> instead of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">T^2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> with a bound on the loop at both ends</td>
+</tr>
+<tr>
+<td>Fused RoPE</td>
+<td>Turning <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> by their positions’ angles as the attention kernels load them, and turning <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">dq</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">dk</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> back before storing, instead of separate passes over memory</td>
+</tr>
+<tr>
+<td>Spill placement</td>
+<td>Where the spill instructions (<code>STL</code>, <code>LDL</code>) of compiled code sit: before or after the loops they cost little, inside the innermost loop they are paid on every pass</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="part3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Kernels in production</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stream</td>
+<td>A GPU’s queue of work; a launch adds a kernel to it and returns before the kernel runs</td>
+</tr>
+<tr>
+<td>CUDA event</td>
+<td>A marker recorded in a stream and stamped with the GPU’s time when reached; <code>start.elapsed_time(end)</code> gives the milliseconds between two, with no host clock involved</td>
+</tr>
+<tr>
+<td><code>triton.testing.do_bench</code></td>
+<td>Triton’s timer: one untimed call (which compiles), an estimate from five flushed runs, warm-up and timed runs sized in milliseconds, an L2 flush before each timed run; returns the mean by default, or quantiles</td>
+</tr>
+<tr>
+<td>L2 flush</td>
+<td>Zeroing a buffer larger than the L2 (256 MiB in <code>do_bench</code>) before a timed run, so that the kernel’s tensors come from HBM as they would inside a model</td>
+</tr>
+<tr>
+<td>Hot and cold</td>
+<td>A hot benchmark repeats a kernel on tensors still in L2; a cold one evicts them first; an NVFP4 decoding GEMM on a B200 took 7.09 µs hot and 12.64 µs streaming from HBM (Li and others, 2026)</td>
+</tr>
+<tr>
+<td><code>do_bench_cudagraph</code></td>
+<td>Times calls captured in one CUDA graph and replayed ten times, so no launch is timed; it does not flush the L2</td>
+</tr>
+<tr>
+<td>Launch-bound timing</td>
+<td>A per-call event pair that measures the host’s launch because the kernel is shorter than it; <code>do_bench</code> (Triton 3.7.1, the same code as 3.9.0) read about 84 µs for 4 to 37 µs products on a B200 (Li and others, 2026)</td>
+</tr>
+<tr>
+<td>Achieved bandwidth, achieved FLOP/s</td>
+<td>The compulsory bytes, or the FLOPs, of a kernel divided by its measured time</td>
+</tr>
+<tr>
+<td>Proton</td>
+<td>Triton’s profiler (<code>triton.profiler</code>): kernel times under named scopes, achieved bandwidth and FLOP/s from attached metrics, <code>util</code>, and program-counter sampling with stall reasons; <code>proton</code> and <code>proton-viewer</code> on the command line</td>
+</tr>
+<tr>
+<td>Stall reason</td>
+<td>Why a sampled warp could not issue an instruction (<code>stalled_long_scoreboard</code>, <code>stalled_barrier</code>, ...), counted per source line by Proton’s <code>pcsampling</code> mode or Nsight Compute</td>
+</tr>
+<tr>
+<td>Nsight Compute (<code>ncu</code>)</td>
+<td>NVIDIA’s kernel profiler: hardware counters for chosen launches, throughput against peaks, cache hit rates, achieved occupancy and stall reasons by source line</td>
+</tr>
+<tr>
+<td>Clock locking</td>
+<td>Fixing the SM and memory clocks (<code>nvidia-smi --lock-gpu-clocks</code>, <code>set_gpu_clock</code> in <code>triton.testing</code>) for reproducible timings; peak FLOP/s scales with the clock</td>
+</tr>
+<tr>
+<td>Autotuner caches</td>
+<td>In memory: the chosen configuration per key (key arguments and tensor dtypes) for the process; on disk, with <code>cache_results=True</code> or <code>TRITON_CACHE_AUTOTUNING=1</code>, the timings in <code>TRITON_CACHE_DIR</code></td>
+</tr>
+<tr>
+<td>Graph break</td>
+<td>Where Dynamo stops recording, runs a piece of code in ordinary Python and starts a new graph; operations on either side cannot be fused, and <code>fullgraph=True</code> fails</td>
+</tr>
+<tr>
+<td>Guard</td>
+<td>A condition on an input, such as a tensor’s size or dtype, that Dynamo checks before reusing a compiled graph; a failed guard means a recompilation</td>
+</tr>
+<tr>
+<td>FakeTensor</td>
+<td>A tensor with a shape, dtype, strides and device but no data; Dynamo, AOTAutograd and Inductor trace with them, so a kernel launch cannot run on them</td>
+</tr>
+<tr>
+<td>Custom operator</td>
+<td>A function registered with <code>torch.library.custom_op</code> as “namespace::name”; <code>torch.compile</code> records it as one opaque node, and it works on any device</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>An operator’s signature, inferred from type hints, such as <code>(Tensor x, Tensor weight, float eps) -&gt; (Tensor, Tensor)</code>; <code>Tensor(a!)</code> marks an argument the operator writes</td>
+</tr>
+<tr>
+<td><code>mutates_args</code></td>
+<td>The arguments an operator writes into; it must be exact, and an operator that mutates its inputs cannot register an autograd formula</td>
+</tr>
+<tr>
+<td>Fake implementation</td>
+<td>The function registered with <code>register_fake</code>: gives the outputs’ sizes, dtypes, strides and device from the inputs’, without data, with sizes that may be symbolic</td>
+</tr>
+<tr>
+<td><code>register_autograd</code></td>
+<td>Gives a custom operator a backward function and a <code>setup_context</code> that saves what the backward needs from the inputs and outputs; both must be traceable</td>
+</tr>
+<tr>
+<td><code>torch.library.opcheck</code></td>
+<td>Tests an operator’s registration in four ways: its schema, its autograd registration, its fake against the real outputs, and eager against compiled with dynamic shapes</td>
+</tr>
+<tr>
+<td><code>triton_op</code> and <code>wrap_triton</code></td>
+<td>A custom operator whose body, PyTorch operations and Triton launches wrapped in <code>wrap_triton</code>, <code>torch.compile</code> traces, so that Inductor sees and compiles the kernels; it compiles only on a GPU</td>
+</tr>
+<tr>
+<td>Layout constraint</td>
+<td>The strides Inductor must give an operator’s inputs: exactly eager mode’s by default for custom operators, contiguous with <code>torch.Tag.needs_contiguous_strides</code>, eager mode’s order for Triton kernels</td>
+</tr>
+<tr>
+<td>Recompilation</td>
+<td>Compiling a function again because a call failed its guards, for example with a new size; at most <code>recompile_limit</code> times, 8 in PyTorch 2.16</td>
+</tr>
+<tr>
+<td>SymInt</td>
+<td>A symbolic size, standing for every value a dimension takes in a graph compiled for many sizes; the fake implementation receives sizes in this form</td>
+</tr>
+<tr>
+<td>Persistent reduction</td>
+<td>An Inductor kernel that holds a whole row in one block, chosen for a reduction along the last axis of at most 1,024 elements; its name starts <code>triton_per_</code></td>
+</tr>
+<tr>
+<td>E4M3 and E5M2</td>
+<td>The two FP8 formats: 3 mantissa bits and a largest value of 448 (PyTorch’s <code>torch.float8_e4m3fn</code>, Triton’s <code>fp8e4nv</code>), or 2 bits and 57,344 (<code>torch.float8_e5m2</code>, <code>fp8e5</code>); Micikevicius and others (2022) recommend E4M3 for weights and activations and E5M2 for gradients</td>
+</tr>
+<tr>
+<td>Quantisation scale</td>
+<td>The number <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> a low-precision tensor is multiplied by to mean its values: stored as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">p</mi><mn>8</mn></mrow><mo stretchy="false">(</mo><mi>x</mi><mi mathvariant="normal">/</mi><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{fp8}(x/s)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fp8</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord">/</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> usually with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> set so that the largest value lands on the format’s largest</td>
+</tr>
+<tr>
+<td>Per-tensor, per-row and blockwise scaling</td>
+<td>One scale for a whole tensor, one per row (or column), or one per block, such as DeepSeek-V3’s 1 × 128 tiles of activations and 128 × 128 blocks of weights; only scales constant along <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> can multiply a matmul’s accumulator after the K loop</td>
+</tr>
+<tr>
+<td>Subnormal</td>
+<td>A number below a format’s smallest normal value (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^{-6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span></span></span> in E4M3), held with fewer significant bits; values that a scale pushes there lose precision, and below half the smallest subnormal they become zero</td>
+</tr>
+<tr>
+<td>Massive activation</td>
+<td>One of a handful of activations thousands of times larger than the rest (2,622 against a median magnitude of 0.2 in a hidden state of LLaMA2-7B, Sun and others, 2024); it sets any scale it shares</td>
+</tr>
+<tr>
+<td>MX formats (microscaling)</td>
+<td>MXFP8, MXFP6 and MXFP4: blocks of 32 elements in FP8, FP6 or FP4 sharing one E8M0 scale (Rouhani and others, 2023); Blackwell’s tensor cores apply the scales in hardware</td>
+</tr>
+<tr>
+<td>E8M0</td>
+<td>An 8-bit scale format with only an exponent: the byte <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> means <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>s</mi><mo>−</mo><mn>127</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^{s-127}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mbin mtight">−</span><span class="mord mtight">127</span></span></span></span></span></span></span></span></span></span></span></span> (<code>torch.float8_e8m0fnu</code>)</td>
+</tr>
+<tr>
+<td><code>tl.dot_scaled</code></td>
+<td>Triton’s product of MX operands, with formats <code>&quot;e2m1&quot;</code>, <code>&quot;e4m3&quot;</code>, <code>&quot;e5m2&quot;</code>, <code>&quot;bf16&quot;</code>, <code>&quot;fp16&quot;</code> (no FP6 in 3.9.0) and <code>uint8</code> scales of shape <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>M</mi><mo separator="true">,</mo><mi>K</mi><mi mathvariant="normal">/</mi><mn>32</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[M,K/32]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mord">/32</span><span class="mclose">]</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>N</mi><mo separator="true">,</mo><mi>K</mi><mi mathvariant="normal">/</mi><mn>32</mn><mo stretchy="false">]</mo><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">[N,K/32]\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mord">/32</span><span class="mclose">]</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> <code>tcgen05.mma</code> with <code>.block_scale.block32</code> on a B200, upcast to bf16 on an H100</td>
+</tr>
+<tr>
+<td><code>max_num_imprecise_acc</code></td>
+<td><code>tl.dot</code>’s bound, for FP8 on <code>sm_90</code> only, on how far along <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> the tensor cores accumulate before the partial sum is added in fp32 registers; Triton 3.9.0’s default there is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>30</mn></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">2^{30}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">30</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> never</td>
+</tr>
+<tr>
+<td>K-major</td>
+<td>Stored with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> contiguous; FP8 <code>wgmma</code> accepts only K-major operands in shared memory, so a <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">K\times N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> operand costs an H100 build an in-kernel transpose, while <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">N\times K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> (as <code>nn.Linear</code> stores its weight) does not</td>
+</tr>
+<tr>
+<td><code>cvt.rn.satfinite</code></td>
+<td>The PTX conversion an H100 build uses for fp32 to FP8: round to nearest, saturating to finite values; the interpreter’s conversion does neither correctly</td>
+</tr>
+<tr>
+<td><code>tl.math.div_rn</code></td>
+<td>Division with IEEE round-to-nearest (<code>div.rn.f32</code>); Triton’s <code>/</code> on fp32 compiles to <code>div.full.f32</code> instead, so bit-for-bit tests on a GPU need <code>div_rn</code></td>
+</tr>
+<tr>
+<td><code>min_dot_size</code></td>
+<td>The NVIDIA backend’s smallest <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> for a compiled <code>tl.dot</code>: 32 for FP8, 16 for 16-bit types, 8 for fp32, 4 for fp64; the interpreter accepts 1</td>
+</tr>
+<tr>
+<td>Backward operator</td>
+<td>The backward kernel registered as a second custom operator and called from the formula given to <code>register_autograd</code>, so that AOTAutograd can trace the backward pass with fake tensors</td>
+</tr>
+<tr>
+<td>Autocast rule</td>
+<td><code>torch.library.register_autocast(op, device, dtype)</code>: inside an autocast region, the operator’s floating-point inputs are cast to <code>dtype</code> before it runs, as autocast does for its listed operations</td>
+</tr>
+<tr>
+<td><code>use_triton</code> switch</td>
+<td>The capstone’s field in <code>GPTConfig</code> that replaces RMSNorm, SwiGLU’s activation, attention and the loss with the series’ kernels while keeping every parameter’s name, so checkpoints load into either version</td>
+</tr>
+<tr>
+<td>Fusion wall</td>
+<td>The boundary a custom operator puts in a compiled graph: Inductor runs it as an external kernel and fuses nothing across it, so neighbouring additions and casts become kernels of their own</td>
+</tr>
+<tr>
+<td>Mix-order reduction</td>
+<td>Inductor’s fusion of reductions of one tensor along different dimensions into one kernel, such as a norm’s per-row and per-column sums in its backward pass; on by default in PyTorch 2.16</td>
+</tr>
+<tr>
+<td>Eager, compiled and Triton versions</td>
+<td>The three ways the capstone’s step is accounted for: PyTorch’s operators as dispatched; Inductor’s fused kernels at best; and the series’ kernels as custom operators with Inductor fusing what lies between them</td>
+</tr>
+<tr>
+<td>Layout copy</td>
+<td>A copy a kernel forces when it takes or returns only contiguous tensors; the library’s attention needs three per layer of the 124M model, of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">V\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>O</mi></mrow><annotation encoding="application/x-tex">dO</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span> and of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">dV</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> back into <span class="nobr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span>'s</span> layout, which PyTorch’s fused attention avoids by reading strided inputs and returning each gradient in its input’s layout</td>
+</tr>
+<tr>
+<td>Fallback path</td>
+<td>The PyTorch implementation kept one flag away (<code>USE_TRITON=0</code>), loading the same checkpoints, so a run can resume without the kernels</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">GPU Kernels with Triton</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
