@@ -167,6 +167,26 @@ pipeline schedules and checkpoint intervals; runnable Python examples that need 
 
 ---
 
+## GPU Kernels with Triton
+
+Twelve modules in English and Chinese on writing the GPU kernels a training run spends its time in,
+in Triton, the language `torch.compile` generates. The first part covers the programming model: a grid
+of programs and its loads, reductions such as softmax and RMSNorm, what the compiler makes of a kernel
+(registers, shared memory and occupancy on an A100 and an H100), and a tiled matrix product on the
+tensor cores. The second writes kernels for training: backward passes under autograd, a fused
+cross-entropy that never stores the logits, and FlashAttention's forward and backward passes with
+grouped-query attention, document masks and sliding windows. The third covers production: measuring a
+kernel on a GPU, making it an operator `torch.compile` can trace, FP8 with per-tensor and block scales,
+and a capstone that puts the kernels into a 124M model and compares them honestly with compiled
+PyTorch. Every kernel runs on a CPU in Triton's interpreter and is tested against PyTorch in checked
+examples; the compiler's output for each GPU is read from real compilations, and times come from the
+roofline and published measurements. Interactive demonstrations of a launch grid, FlashAttention's
+tiles and occupancy; runnable Python examples that need NumPy, PyTorch and Triton.
+
+[:octicons-arrow-right-24: GPU Kernels with Triton in English](triton/index.html) · [用 Triton 编写 GPU kernel（中文）](triton/index_ZH.html)
+
+---
+
 ## Reinforcement Learning
 
 Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic
