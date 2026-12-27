@@ -990,20 +990,20 @@ opt = make_optimizer(model, tc)
 
 
 def ddp_step(model, opt, loader, tc, step):
-    """train_step on a GPU: the micro-batches moved to the device, autocast there, the loss kept there."""
+    """Module 3's fast_step with no_sync on all but the last micro-batch and the loss averaged over the ranks."""
     for group in opt.param_groups:
         group["lr"] = learning_rate(step, tc)
     loss = torch.zeros((), device=device)
     for i in range(tc.accum):
-        x, y = (t.to(device) for t in loader.next_batch())
+        x, y = (t.to(device, non_blocking=True) for t in loader.next_batch())
         with model.no_sync() if i < tc.accum - 1 else contextlib.nullcontext():
             with torch.autocast(device.type, dtype=torch.bfloat16, enabled=tc.bf16):
                 logits = model(x)
-            ce = lm_loss(logits, y)[0]
-            (ce / tc.accum).backward()
+            total, ce = lm_loss(logits, y, tc.z_loss)
+            (total / tc.accum).backward()
         loss += ce.detach() / tc.accum
     dist.all_reduce(loss, op=dist.ReduceOp.AVG)       # the loss over all ranks' sequences
-    grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), tc.clip)
+    grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), tc.clip or float("inf"))   # clip 0: none
     opt.step()
     opt.zero_grad(set_to_none=True)
     return loss, grad_norm

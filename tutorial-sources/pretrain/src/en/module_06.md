@@ -45,12 +45,12 @@ same(Rational(3, 1)/2, Rational(3, 2))
 ```
 :::
 
-PyTorch implements stage 1 for DDP as `torch.distributed.optim.ZeroRedundancyOptimizer`, which wraps any optimiser: each rank updates only the parameters assigned to it, then broadcasts them to the others. llm.c's PyTorch script for GPT-2 offers it as `--zero_stage 1`. Its documentation states the catch: a sorted-greedy algorithm packs whole parameters onto ranks, and no parameter is divided. A model whose largest tensor dominates balances badly, and in the compute block rank 0 holds 3.5 times its share of the moments. Stage 3 is FSDP. PyTorch has no separate stage 2, but FSDP2 with `reshard_after_forward=False` keeps each layer's weights gathered from its forward pass to its backward pass, which TorchTitan's notes on FSDP2 map to DeepSpeed's ZeRO-2.
+PyTorch implements stage 1 for DDP as `torch.distributed.optim.ZeroRedundancyOptimizer`, which wraps any optimiser: each rank updates only the parameters assigned to it, then broadcasts them to the others. llm.c's PyTorch script for GPT-2 offers it as `--zero_stage 1`. Its documentation states the catch: a sorted-greedy algorithm packs whole parameters onto ranks, and no parameter is divided. A model whose largest tensor dominates balances badly, and in the compute block rank 0 holds 3.5 times its share of the moments. Stage 3 is FSDP. FSDP2 has no separate stage 2 (FSDP1 had `ShardingStrategy.SHARD_GRAD_OP`), but FSDP2 with `reshard_after_forward=False` keeps each layer's weights gathered from its forward pass to its backward pass, which TorchTitan's notes on FSDP2 map to DeepSpeed's ZeRO-2.
 
 Sharding divides the state, not the activations. Each rank still runs a whole micro-batch of $b$ sequences through the whole model, and the tensors it saves for the backward pass grow with $b$ and $T$ as they did under DDP. For the 1B plan of Module 9 they are most of the memory. Activation checkpointing (Module 3) shrinks them, and tensor and context parallelism (Module 7) split them.
 
 ::: example The 1B model on one node
-The series' 1B model has $N=1{,}071{,}998{,}976$ parameters. On $W=8$ GPUs its state takes $16N=17.15$ GB per GPU under DDP; in ZeRO's count, 5.90 GB under ZeRO-1, 4.02 GB under ZeRO-2 and 2.14 GB under ZeRO-3. In PyTorch's count ZeRO-1 keeps $8+8/8=9$ bytes per parameter, 9.65 GB, and ZeRO-2 keeps $4+12/8=5.5$, the 5.90 GB of ZeRO's stage 1. The activations and logits of Module 9's micro-batch of 16 sequences of 2,048 tokens take 49.4 GB whatever the stage, so a GPU needs 66.6 GB under DDP and 51.6 GB under FSDP: sharding saves 15.0 GB, and the activations are 96% of what remains. The largest single tensor is the tied embedding, $50{,}304\times2{,}048=103{,}022{,}592$ parameters, whose two moments take 824 MB. Under `ZeroRedundancyOptimizer` on 8 ranks that is 77% of a rank's fair share of the moments, $8N/8$ bytes; on 64 ranks the share falls to 134 MB, and the rank holding the embedding carries 6.2 times it. For the series' 124M model on 8 ranks the embedding, $50{,}304\times768$, has 309 MB of moments, 2.5 times a share.
+The series' 1B model has $N=1{,}071{,}998{,}976$ parameters. On $W=8$ GPUs its state takes $16N=17.15$ GB per GPU under DDP; in ZeRO's count, 5.90 GB under ZeRO-1, 4.02 GB under ZeRO-2 and 2.14 GB under ZeRO-3. In PyTorch's count ZeRO-1 keeps $8+8/8=9$ bytes per parameter, 9.65 GB, and ZeRO-2 keeps $4+12/8=5.5$, the 5.90 GB of ZeRO's stage 1. The activations and logits of Module 9's micro-batch of 16 sequences of 2,048 tokens take 49.4 GB by its estimate, whatever the stage, so a GPU needs 66.6 GB under DDP and 51.6 GB under FSDP: sharding saves 15.0 GB, and the activations are 96% of what remains. The largest single tensor is the tied embedding, $50{,}304\times2{,}048=103{,}022{,}592$ parameters, whose two moments take 824 MB. Under `ZeroRedundancyOptimizer` on 8 ranks that is 77% of a rank's fair share of the moments, $8N/8$ bytes; on 64 ranks the share falls to 134 MB, and the rank holding the embedding carries 6.2 times it. For the series' 124M model on 8 ranks the embedding, $50{,}304\times768$, has 309 MB of moments, 2.5 times a share.
 ```check
 N1_ = 1071998976
 rounds(16*N1_/Float(10**9), "17.15")
@@ -96,7 +96,7 @@ opt = make_optimizer(model, tc)              # built after sharding, so Adam's m
 
 Each call makes one **FSDP group** of the parameters in `module.parameters()` that no earlier call took, which is why the calls run from the blocks up to the **root**, the outermost module. Each parameter is split into $W$ pieces along its first dimension, as `torch.chunk` splits it, so the last ranks may hold fewer rows: the tiny model's 8,192-row embedding gives each of four ranks 2,048. FSDP2 changes the module's class instead of wrapping it, so parameter names stay as they were, and `make_optimizer`'s groups and the core's `clip_gradients` work unchanged.
 
-Hooks then do the work, group by group. Before a group's forward pass, a hook all-gathers its parameters into whole tensors; after it, another hook frees them again if the group's `reshard_after_forward` is true. Before the group's backward pass they are gathered again, if they were freed, and once its gradients are computed these are reduce-scattered, each rank keeping the sum for its own rows, and the gathered weights are freed. That is ZeRO-3's $3N$, block by block. The default, `reshard_after_forward=None`, means true for every group except the root. The root's parameters, here the embedding that is also the output layer, are the first the backward pass needs, so FSDP2 keeps them gathered. TorchTitan keeps the last block gathered as well, for the same reason (`reshard_after_forward=i < L - 1` in the code its paper shows). Setting it false for every block keeps every block's weights gathered from forward to backward: one gather fewer per micro-batch, at the cost of a whole unsharded copy of the weights during the step, which is ZeRO-2's trade.
+Hooks then do the work, group by group. Before a group's forward pass, a hook all-gathers its parameters into whole tensors; after it, another hook frees them again if the group's `reshard_after_forward` is true. Before the group's backward pass they are gathered again, if they were freed, and once its gradients are computed these are reduce-scattered, each rank keeping the sum for its own rows, and the gathered weights are freed. That is ZeRO-3's $3N$, block by block. The default, `reshard_after_forward=None`, means true for every group except the root. The root's parameters, here the embedding that is also the output layer, are the first the backward pass needs, so FSDP2 keeps them gathered. TorchTitan's paper keeps the last block gathered as well, for the same reason (`reshard_after_forward=i < L - 1` in its code listing); its current code instead puts the final norm and the output layer of an untied model in a group of their own that stays gathered. Setting it false for every block keeps every block's weights gathered from forward to backward: one gather fewer per micro-batch, at the cost of a whole unsharded copy of the weights during the step, which is ZeRO-2's trade.
 
 FSDP2 runs its all-gathers on a stream of their own, so on a GPU the next group's gather proceeds while the current group computes: **prefetching**, implicit in the forward pass. In the backward pass, as each group's backward begins, FSDP2 prefetches the group that ran before it in the forward pass. FSDP1 called this `BACKWARD_PRE` and also offered a later option, which TorchTitan's notes say could prefetch the wrong group in nested modules; FSDP2 keeps only this one. `set_modules_to_forward_prefetch` and `set_modules_to_backward_prefetch` name the groups to prefetch explicitly, and a list of two or more overlaps more at the price of more memory. In the compute block the order of the collectives shows it: the first block's backward gather is issued before the second block's gradients are reduce-scattered. Of the weights, a GPU holds its shards and little else: in the 1B plan, 2.14 GB of shards, the root's gathered weights (206 MB in bf16) from its forward pass to its backward pass, and each block's 88.1 MB while it is gathered and used.
 
@@ -124,12 +124,13 @@ $$
 against $S_{\rm DDP}=2\tfrac{W-1}{W}\,gN$ per step. With $p=2$ and $g=4$, FSDP2's default under bf16 parameters, $2p+g=8=2g$: a micro-batch of FSDP costs what a step of fp32 DDP costs.
 
 ::: example What FSDP2 moves for the 1B plan
-On 8 GPUs each rank sends, per micro-batch, $2\times\tfrac78\times2N$ bytes of bf16 weights for the two gathers and $\tfrac78\times4N$ bytes of fp32 gradients, $7N$ in all, 7.50 GB: as much as DDP's fp32 all-reduce, $2\times\tfrac78\times4N$, sends per step. Module 9's plan takes $m=4$ micro-batches per step, so FSDP sends 30.0 GB per step, four times DDP's 7.50 GB. On NVLink at 450 GB/s that is 66.7 ms against a step of 2.50 s at 40% MFU, 2.7% of it, which prefetching mostly hides. In elements, every group gathered twice is ZeRO's $3N$ per micro-batch.
+On 8 GPUs each rank sends, per micro-batch, $2\times\tfrac78\times2N$ bytes of bf16 weights for the two gathers and $\tfrac78\times4N$ bytes of fp32 gradients, $7N$ in all, 7.50 GB: as much as DDP's fp32 all-reduce, $2\times\tfrac78\times4N$, sends per step. Module 9's plan takes $m=4$ micro-batches per step, so FSDP sends 30.0 GB per step, four times DDP's 7.50 GB; FSDP2's default, which keeps the root gathered, sends 29.3 GB (Exercise 6.3). On NVLink at 450 GB/s that is 66.7 ms against a step of 2.50 s at 40% MFU, 2.7% of it, which prefetching mostly hides. In elements, every group gathered twice is ZeRO's $3N$ per micro-batch.
 ```check
 same(2*Rational(7, 8)*2 + Rational(7, 8)*4, 7)
 same(2*Rational(7, 8)*4, 7)
 rounds(7*N1_/Float(10**9), "7.50")
 rounds(28*N1_/Float(10**9), "30.0")
+rounds((28*N1_ - 7*(emb_ + 2048))/Float(10**9), "29.3")
 rounds(28*N1_/Float(450*10**9)*1000, "66.7")
 f1_ = 6*(22*(2*2048**2 + 2*2048*256 + 3*2048*5632) + 50304*2048) + 12*22*2048*2048
 step1_ = 2**20*f1_/(8*Rational(4, 10)*989*10**12)
@@ -176,7 +177,7 @@ same(18863 - 15720 + 1, Rational(6288, 2))
 :::
 
 ::: compute Sharding on four processes
-Train the tiny model (width 64, 2 layers, 622,912 parameters, 84% of them in its tied 8,192 × 64 embedding) on CPU processes. First count, from the tensors, the bytes of weights, gradients and Adam's moments each rank holds after one step: one process, DDP and ZeRO-1 (`ZeroRedundancyOptimizer`) on four, FSDP2 on two and four. Then count what enters FSDP2's all-gathers and reduce-scatters in one micro-batch under five policies, against DDP's all-reduce, and the dtype in which the first block receives the RoPE tables. Train 20 steps with FSDP2 on two and on four processes against one process. Finally train 10 steps on four processes, save asynchronously, train on while the files are written, resume on two processes and finish the 20 steps. The block copies from `core.py`, unchanged, the data, the model, the training loop and `launch`, without `generate`, `evaluate` and the single-process `save_checkpoint` and `load_checkpoint`. The rest is this lesson's: `shard` (a group per block, then the root), the byte counts, a counter for FSDP2's collectives, and `save_sharded` and `load_sharded`.
+Train the tiny model (width 64, 2 layers, 622,912 parameters, 84% of them in its tied 8,192 × 64 embedding) on CPU processes. First count, from the tensors, the bytes of weights, gradients and Adam's moments each rank holds after one step: one process, DDP and ZeRO-1 (`ZeroRedundancyOptimizer`) on four, FSDP2 on two and four; and what one block of the 1B model keeps for the backward pass with bf16 weights. Then count what enters FSDP2's all-gathers and reduce-scatters in one micro-batch under five policies, against DDP's all-reduce, and the dtype in which the first block receives the RoPE tables. Train 20 steps with FSDP2 on two and on four processes against one process. Finally train 10 steps on four processes, save asynchronously, train on while the files are written, resume on two processes and finish the 20 steps. The block copies from `core.py`, unchanged, the data, the model, the training loop and `launch`, without `generate`, `evaluate` and the single-process `save_checkpoint` and `load_checkpoint`. The rest is this lesson's: `shard` (a group per block, then the root), the byte counts, Module 3's `saved_bytes`, a counter for FSDP2's collectives, and `save_sharded` and `load_sharded`.
 
 The core, unchanged except for what is left out:
 
@@ -749,6 +750,35 @@ for layout, world, rank, (w, g, o) in rows:
 z1 = [sum(b) for layout, _, _, b in rows if layout == "ZeRO-1"]
 print(f"ZeRO's arithmetic for 4 + 4 + 8 bytes: DDP 16, ZeRO-1 8 + 8/4 = 10, FSDP2 16/2 = 8 and 16/4 = 4 bytes per "
       f"parameter; ZeRO-1 measured: {sum(z1) / len(z1) / N:.2f} on average, {max(z1) / N:.2f} on rank 0")
+
+
+def saved_bytes(run, module, constants=()):
+    """Bytes of the tensors autograd keeps from run() for the backward pass, each counted once (Module 3's
+    measure); the module's parameters and the given constant tables are left out."""
+    skip = {t.data_ptr() for t in (*module.parameters(), *constants)}
+    seen, total = set(), [0]
+
+    def pack(t):
+        key = (t.data_ptr(), t.numel(), t.dtype)
+        if t.data_ptr() not in skip and key not in seen:
+            seen.add(key)
+            total[0] += t.numel() * t.element_size()
+        return t
+
+    with torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t):
+        run()
+    return total[0]
+
+
+big = GPTConfig(vocab=50304, context=64, width=2048, layers=1, heads=32, kv_heads=4, hidden=5632)   # a 1B block
+torch.manual_seed(0)
+block = Block(big).to(torch.bfloat16)                 # bf16 weights, as FSDP2 gathers them under bf16 parameters
+cos, sin = (t.bfloat16() for t in rope_tables(big))   # bf16 tables, as its input cast delivers them
+x = torch.randn(2, big.context, big.width, dtype=torch.bfloat16, requires_grad=True)
+per_token = saved_bytes(lambda: block(x, cos, sin), block, (cos, sin)) / (2 * big.context)
+estimate = 12 * 2048 + 4 * 256 + 6 * 5632
+print(f"one block of the 1B model with bf16 weights and inputs, as FSDP2's policy gives them: {per_token:,.0f} bytes "
+      f"per token kept for the backward pass, {per_token / estimate:.2f} times Module 9's estimate of {estimate:,}")
 ```
 ```output
 the tiny model, 622,912 parameters: bytes held by each rank after one step (fp32 weights and gradients, Adam's two fp32 moments)
@@ -762,6 +792,7 @@ ZeRO-1           4     3  2,491,648  2,491,648    197,120  5,180,416       8.32
 FSDP2            2   all  1,245,824  1,245,824  2,491,648  4,983,296       8.00
 FSDP2            4   all    622,912    622,912  1,245,824  2,491,648       4.00
 ZeRO's arithmetic for 4 + 4 + 8 bytes: DDP 16, ZeRO-1 8 + 8/4 = 10, FSDP2 16/2 = 8 and 16/4 = 4 bytes per parameter; ZeRO-1 measured: 10.00 on average, 15.05 on rank 0
+one block of the 1B model with bf16 weights and inputs, as FSDP2's policy gives them: 99,464 bytes per token kept for the backward pass, 1.67 times Module 9's estimate of 59,392
 ```
 
 What each rank sends in one micro-batch:
@@ -980,7 +1011,7 @@ training loss at steps 5, 10, 15, 20
 ```
 :::
 
-The memory table is ZeRO's arithmetic in PyTorch's 4 + 4 + 8. One process holds 16 bytes per parameter, 9,966,592 bytes, and DDP holds the same on every rank. `ZeroRedundancyOptimizer` divides the moments, 4,983,296 bytes in all, and averages the 10 bytes per parameter that $8+8/4$ predicts, but rank 0 holds 4,390,912 bytes of moments, 3.5 times a quarter. The tied embedding is one tensor and 84% of the model, and the optimiser does not divide tensors, so rank 0 holds 15.05 bytes per parameter, barely below DDP's 16. FSDP2 divides every tensor by rows, and every rank holds exactly $16/W$: 8.00 bytes per parameter on two ranks and 4.00 on four.
+The memory table is ZeRO's arithmetic in PyTorch's 4 + 4 + 8. One process holds 16 bytes per parameter, 9,966,592 bytes, and DDP holds the same on every rank. `ZeroRedundancyOptimizer` divides the moments, 4,983,296 bytes in all, and averages the 10 bytes per parameter that $8+8/4$ predicts, but rank 0 holds 4,390,912 bytes of moments, 3.5 times a quarter. The tied embedding is one tensor and 84% of the model, and the optimiser does not divide tensors, so rank 0 holds 15.05 bytes per parameter, barely below DDP's 16. FSDP2 divides every tensor by rows, and every rank holds exactly $16/W$: 8.00 bytes per parameter on two ranks and 4.00 on four. The last line tests the activation estimate that Module 9's plan rests on. One of the project's 1B blocks, given bf16 weights and inputs as FSDP2's policy delivers them, keeps 99,464 bytes per token for the backward pass, 1.67 times the estimate's 59,392, which counts each saved tensor once, as fused kernels keep them; eager PyTorch keeps more intermediate tensors. The scale script below takes that into account.
 
 The communication table is ZeRO's $2N$ and $3N$, measured. DDP's buckets hold the 622,912 fp32 gradients, 2,491,648 bytes, of which each rank sends 3,737,472. With every group resharded, FSDP2 gathers twice that and reduce-scatters as much: 1.500 times DDP. By default the root stays gathered between the passes and is gathered once, so the gathers fall to $524{,}352+4\times49{,}280$ values and the traffic to 1.079 times DDP's; in this model the root is most of the parameters. Keeping the blocks gathered (ZeRO-2) gathers each group once and sends exactly what DDP sends, while holding all 622,912 values unsharded between the passes. bf16 parameters halve the gathers, and the reduce-scatter stays fp32, which is PyTorch 2.15's default at work; a bf16 reduction halves that too, to 0.540 of DDP. And the RoPE column shows the trap: under bf16 parameters the first block receives its tables in bf16. The order of the default policy's collectives shows the backward prefetch. After the root's gather and the two forward gathers come the second block's backward gather and, at once, the first block's, before the second block's gradients are reduce-scattered.
 
@@ -1017,13 +1048,28 @@ rounds(Rational(1, 2**9), "0.002")
 ```
 :::
 
-On a GPU node the same code path runs at scale: Module 9's 1B plan on one node of eight H100s, launched with `torchrun`. Three things change from the CPU rehearsal. The model is built on the meta device, which records shapes and allocates nothing, then sharded, allocated with `to_empty` and initialised, the flow TorchTitan uses. The core's RoPE tables, computed in the model's constructor, are recomputed after `to_empty`, which leaves buffers uninitialised. And the RoPE trap above is fixed in a copy of `rotate`. TorchTitan's published benchmark gives a reference point: Llama 3.1 8B with FSDP on one node of eight H100s (96 GB of HBM2e each, run at 500 W), selective activation checkpointing, local batch 2 and global batch 16, trained at 5,762 tokens per second per GPU using 82.4 GiB, and with `torch.compile` at 6,667 tokens per second in 77.0 GiB, more memory than an 80 GB GPU has. The team puts its MFU at 33% to 39%, an underestimate by its own account, since its GPUs fall short of the H100 SXM peak it divides by.
+On a GPU node the same code path runs at scale: Module 9's 1B plan on one node of eight H100s, launched with `torchrun`. Four things change from the CPU rehearsal. The model is built on the meta device, which records shapes and allocates nothing, then sharded, allocated with `to_empty` and initialised, the flow TorchTitan uses. The core's RoPE tables, computed in the model's constructor, are recomputed after `to_empty`, which leaves buffers uninitialised. The RoPE trap above is fixed in a copy of `rotate`. And the loader returns its batches on the GPU, as in Module 7: FSDP2 moves the root's inputs to the device, but the targets go straight to the loss, beside the logits. One setting differs from the plan, because of what the compute block measured for a 1B block. At 16 sequences per GPU, 99,464 bytes per token in each of 22 blocks are 71.7 GB, and with 6.6 GB of float32 log-probabilities and the 2.14 GB of state, 80.4 GB, over Module 9's limit of 72 GB. The script therefore runs 8 sequences per GPU and 8 micro-batches, the same 512 sequences per step, in 41.3 GB; the price is twice FSDP's gathers and reduce-scatters, 60.0 GB per step in ZeRO's count, 5.3% of the step on NVLink. Checkpointing every block (`recompute=True`) would let 16 fit, for about a third more arithmetic. TorchTitan's published benchmark gives a reference point: Llama 3.1 8B with FSDP on one node of eight H100s (96 GB of HBM2e each, run at 500 W), selective activation checkpointing, local batch 2 and global batch 16, trained at 5,762 tokens per second per GPU using 82.4 GiB, more memory than an 80 GB GPU holds, and with `torch.compile` at 6,667 tokens per second in 77.0 GiB. The team puts its MFU at 33% to 39%, an underestimate by its own account, since its GPUs fall short of the H100 SXM peak it divides by.
+
+```check
+eager1_ = 22*99464*16*2048
+rounds(eager1_/Float(10**9), "71.7")
+rounds(4*50304*16*2048/Float(10**9), "6.6")
+rounds((eager1_ + 4*50304*16*2048 + 2*N1_)/Float(10**9), "80.4")
+holds(eager1_ + 4*50304*16*2048 + 2*N1_ > 72*10**9)
+same(8*8*8, 512)
+rounds((22*99464*8*2048 + 4*50304*8*2048 + 2*N1_)/Float(10**9), "41.3")
+rounds(8*7*N1_/Float(10**9), "60.0")
+rounds(8*7*N1_/Rational(450*10**9)/step1_*100, "5.3")
+holds(Rational(824, 10)*2**30 > 80*10**9)
+```
 
 ```python norun
-# fsdp_1b.py: Module 9's 1B plan with FSDP2 on one node, saving asynchronously every 1,000 steps.
+# fsdp_1b.py: Module 9's 1B plan with FSDP2 on one node, 8 sequences per micro-batch (see above), saving
+# asynchronously every 1,000 steps.
 #   torchrun --standalone --nproc_per_node=8 fsdp_1b.py
 # save_sharded and load_sharded are the compute block's; PEAK_LR, CKPT, train_tokens and latest_checkpoint
-# are the run's own. Module 3 swaps clip_gradients for nn.utils.clip_grad_norm_, which a GPU runs faster.
+# are the run's own. core's train_step waits for the GPU at every .item() and in clip_gradients; Module 3's
+# fast_step shows a step without those waits.
 import os
 
 import torch
@@ -1044,12 +1090,18 @@ def rotate(x, cos, sin):
 
 core.rotate = rotate                              # the blocks call core's rotate: replace it
 
+
+class OnGPU(Loader):                              # the same batches, on this rank's GPU, targets included
+    def next_batch(self):
+        return tuple(t.cuda(non_blocking=True) for t in super().next_batch())
+
+
 dist.init_process_group("cpu:gloo,cuda:nccl")    # NCCL for training, gloo for the asynchronous saves
 rank, world = dist.get_rank(), dist.get_world_size()
 torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
 mesh = init_device_mesh("cuda", (world,))         # two nodes as HSDP: init_device_mesh("cuda", (2, 8))
 cfg = GPTConfig(vocab=50304, context=2048, width=2048, layers=22, heads=32, kv_heads=4, hidden=5632)
-tc = TrainConfig(steps=191_000, batch_size=128, accum=4, lr=PEAK_LR, warmup=2000, bf16=False)
+tc = TrainConfig(steps=191_000, batch_size=64, accum=8, lr=PEAK_LR, warmup=2000, bf16=False)   # 8 x 8 x 8 = 512
 with torch.device("meta"):                        # shapes only: nothing allocated, nothing initialised
     model = GPT(cfg)
 blocks = MixedPrecisionPolicy(param_dtype=torch.bfloat16, cast_forward_inputs=False)   # fp32 RoPE tables
@@ -1061,7 +1113,7 @@ model.cos.copy_(rope_tables(cfg)[0])              # buffers made on the meta dev
 model.sin.copy_(rope_tables(cfg)[1])
 model.init_weights()                              # fills the shards
 opt = make_optimizer(model, tc)                   # 16/8 = 2 bytes per parameter per GPU: 2.14 GB
-loader = Loader(train_tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
+loader = OnGPU(train_tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
 start, saving, group = 0, None, dist.new_group(backend="gloo")
 if latest_checkpoint(CKPT):                       # saved on any number of ranks
     start = load_sharded(latest_checkpoint(CKPT), model, opt, loader)
@@ -1136,7 +1188,7 @@ rounds(Rational(35, 2)*N1_/Rational(50*10**9)/step1_*100, "15")
 ::::
 
 :::: exercise What the root saves {#ex-6-3} ★★★
-FSDP2 keeps the root's parameters gathered from the forward pass to the backward pass. Let $\rho$ be the root's share of the $N$ parameters. Show that one micro-batch then puts $(3-\rho)N$ elements through FSDP's collectives, so that, with every element the same size, FSDP sends $(3-\rho)/2$ times what DDP sends. Check it against the compute block's tiny model, and evaluate it for the series' 124M model, whose root is the tied $50{,}304\times768$ embedding and the final norm, and for the 1B model. TorchTitan also keeps the last block gathered: what ratio does that give the 1B model? Finally, recount Lesson 9's 30.0 GB per step for the 1B plan with the root gathered once.
+FSDP2 keeps the root's parameters gathered from the forward pass to the backward pass. Let $\rho$ be the root's share of the $N$ parameters. Show that one micro-batch then puts $(3-\rho)N$ elements through FSDP's collectives, so that, with every element the same size, FSDP sends $(3-\rho)/2$ times what DDP sends. Check it against the compute block's tiny model, and evaluate it for the series' 124M model, whose root is the tied $50{,}304\times768$ embedding and the final norm, and for the 1B model. TorchTitan also keeps the last block gathered: what ratio does that give the 1B model? Finally, recount Module 9's 30.0 GB per step for the 1B plan with the root gathered once.
 ::: solution
 A group that stays gathered is gathered once per micro-batch instead of twice, and every group's gradients are still reduce-scattered once. The gathers then move $2(1-\rho)N+\rho N=(2-\rho)N$ elements and the reduce-scatters $N$: $(3-\rho)N$ in all. DDP's all-reduce moves $2N$, and a ring sends the same $(W-1)/W$ of every pass, so the ratio is $(3-\rho)/2$. For the tiny model $\rho=524{,}352/622{,}912=0.842$ and the ratio is 1.079, the compute block's measurement. For the 124M model the root holds $38{,}633{,}472+768=38{,}634{,}240$ of 123,587,328 parameters, $\rho=0.313$, and the ratio is 1.344. For the 1B model the root holds $103{,}022{,}592+2{,}048=103{,}024{,}640$ parameters, $\rho=0.0961$, ratio 1.452; with the last block's 44,044,288 as well, $\rho=0.137$ and the ratio 1.431. In bytes, with bf16 gathers and fp32 reduction, a micro-batch sends $\tfrac78\bigl(2(2-\rho)+4\bigr)N=\tfrac78(8-2\rho)N$, so a step of four sends $(28-7\rho)N=28N-7\times103{,}024{,}640$ bytes: 29.3 GB, not 30.0, 2.4% less. The larger the model, the smaller its embedding's share, and the closer FSDP comes to ZeRO's 1.5.
 ```check
