@@ -18,7 +18,7 @@ A budget becomes tokens in three steps. Money divided by the price of a GPU-hour
 $$
 D=\frac{3600\,H\,P\,\text{MFU}}{f}.
 $$
-For $f$ the plan uses the project's own count, `flops_per_token()` in `core.py`: 6 FLOPs for every weight that multiplies, the tied output layer included and the embedding lookup not, plus $12LdT$ for the attention scores and the weighted sum of the values. That is PaLM's convention for MFU, and nanoGPT's `estimate_mfu` counts the same way. The shortcut $6N$ leaves attention out, which adds 15.3% to the 124M model's weights at $T=1{,}024$ and 17.2% to the 1B model's at $T=2{,}048$. A plan must count FLOPs as the MFU it assumes counts them, or it is off by that much.
+For $f$ the plan uses the project's own count, `flops_per_token()` in `core.py`: 6 FLOPs for every weight that multiplies, the tied output layer included and the embedding lookup not, plus $12LdT$ for the attention scores and the weighted sum of the values. That is PaLM's convention for MFU, and nanoGPT's `estimate_mfu` counts the same way, apart from the few weights in the norms' gains and biases that it adds. The shortcut $6N$ leaves attention out, which adds 15.3% to the 124M model's weights at $T=1{,}024$ and 17.2% to the 1B model's at $T=2{,}048$. A plan must count FLOPs as the MFU it assumes counts them, or it is off by that much.
 
 The other assumptions are the hardware's and the price:
 
@@ -133,22 +133,37 @@ rounds(Rational(D2_, 13*10**11)*100, "15")
 
 ## Memory and the parallel layout {#layout}
 
-Memory decides the layout. Each GPU holds the training state, 16 bytes per parameter for mixed-precision AdamW ([Foundation Models, Module 12](../llm/module_12_EN.html#memory)), divided by as much of it as the layout shards over the $W$ GPUs (Module 6):
+Memory decides the layout. Each GPU holds the training state, 16 bytes per parameter for mixed-precision AdamW ([Foundation Models, Module 12](../llm/module_12_EN.html#memory)), divided by as much of it as the layout shards over the $W$ GPUs. Module 6 makes up the 16 bytes two ways: ZeRO's bf16 weights and gradients beside an fp32 master copy, and PyTorch's fp32 weights and gradients, which autocast and FSDP2 keep. The plans run on PyTorch and use its count; the two differ only for the partial stages.
 
-| Layout | Sharded over the GPUs | Bytes per parameter per GPU |
-|---|---|---|
-| DDP | nothing | 16 |
-| ZeRO-1 | the optimiser state | $4+12/W$ |
-| ZeRO-2 | and the gradients | $2+14/W$ |
-| FSDP | and the weights | $16/W$ |
+| Layout | Also sharded | ZeRO's 2 + 2 + 12 | PyTorch's 4 + 4 + 8 |
+|---|---|---|---|
+| DDP | nothing | $16$ | $16$ |
+| ZeRO-1 | optimiser state | $4+12/W$ | $8+8/W$ |
+| ZeRO-2 | gradients | $2+14/W$ | $4+12/W$ |
+| FSDP | weights | $16/W$ | $16/W$ |
 
-On top come the tensors the backward pass needs. For the project's block, with fused attention and no dropout, [AI Module 8](../ai/module_08_EN.html#s8) counts $a=12d+4d_{kv}+6d_{\rm ff}$ bytes per token per layer in bf16: the inputs of the two norms, of the query, key and value projections and of the MLP, the queries, keys and values, the attention output, and the three SwiGLU tensors. The logits add $4V$ bytes per token, in fp32 for the loss. A micro-batch of $m$ sequences then needs
+On top come the tensors the backward pass needs. For the project's block, with fused attention and no dropout, [AI Module 8](../ai/module_08_EN.html#s8) counts $a=12d+4d_{kv}+6d_{\rm ff}$ bytes per token per layer in bf16: the inputs of the two norms, of the query, key and value projections and of the MLP, the queries, keys and values, the attention output, and the three SwiGLU tensors. The logits add $4V$ bytes per token, in fp32 for the loss. A micro-batch of $b$ sequences then needs
 $$
-M_{\rm GPU}=sN+mT\bigl(La+4V\bigr)
+M_{\rm GPU}=sN+bT\bigl(La+4V\bigr)
 $$
 bytes on each GPU, with $s$ the layout's bytes per parameter. The plans allow 72 GB of an 80 GB GPU, as [Systems for AI, Module 8](../ai-systems/module_08_EN.html#memory) does: communication buffers, temporary workspaces and the allocator's fragmentation take the rest.
 
-The activation count is an estimate. It assumes that every saved tensor is in bf16, which FSDP's mixed-precision policy arranges: PyTorch's documentation of `MixedPrecisionPolicy` notes that, unlike autocast, FSDP casts the parameters when it gathers them, so low-precision activations are saved for the backward pass. Under autocast with fp32 weights, as in the project's single-device trainer, the residual stream stays in fp32, because the blocks' bf16 outputs are added to it, and the norms' inputs take 4 bytes a value. Implementations differ by perhaps 20% (AI Module 8). So a plan keeps a margin, and the first steps of the run read `torch.cuda.max_memory_allocated()` before the long run is committed. If memory runs short, a smaller micro-batch with more accumulation costs only some speed, and activation checkpointing keeps only each layer's input for a third more compute ([Foundation Models, Module 12](../llm/module_12_EN.html#memory)). The micro-batch, the accumulation steps $k$ and the data-parallel GPUs multiply to the global batch, $B=m\,k\,W$ sequences.
+The activation count is an estimate, and it describes one kind of implementation: every saved tensor kept once, in bf16, as compiled or fused code with bf16 parameters keeps it. FSDP2's mixed-precision policy supplies the bf16: PyTorch's documentation of `MixedPrecisionPolicy` notes that, unlike autocast, FSDP casts the parameters when it gathers them, so low-precision activations are saved for the backward pass. Eager code keeps more. Module 3 counted what the project's block saves under autocast with fp32 weights, as its single-device trainer runs: $32d+4d_{kv}+8d_{\rm ff}+4h+8$ bytes per token per layer, 1.79 times the estimate for the 124M block, because the residual stream and the norms' inputs stay fp32 and each projection keeps its own bf16 copy of its input. Module 6 counted the 1B block with bf16 parameters, as FSDP2 gives them: 99,464 bytes per token in eager code, $26d+4d_{kv}+8d_{\rm ff}+4h+8$, 1.67 times the estimate. Compiled with `torch.compile`, the same block keeps $14d+4d_{kv}+6d_{\rm ff}+4h+8$, 7% above the estimate (the attention output twice, the attention's log-normalisers and the norms' reciprocal RMS), and under autocast with fp32 weights $16d+4d_{kv}+6d_{\rm ff}+4h+8$, 14% above it. Those two were counted on a CPU with PyTorch 2.16 by the code below; a GPU's kernels may keep a little more or less. So the plans assume compiled code, keep a margin of 20%, and read `torch.cuda.max_memory_allocated()` in the first steps before the long run is committed. If memory runs short, a smaller micro-batch with more accumulation costs only some speed, and activation checkpointing keeps only each layer's input for a third more compute ([Foundation Models, Module 12](../llm/module_12_EN.html#memory)). A micro-batch of $b$ sequences per GPU, $m$ micro-batches accumulated per step and $W$ data-parallel GPUs make the global batch, $B=b\,m\,W$ sequences (Module 3).
+
+```python norun
+# What one block keeps for the backward pass, with bf16 parameters as FSDP2 gives them, eager and compiled.
+# saved_bytes is Module 3's (each saved tensor counted once, parameters left out); Block, GPTConfig and
+# rope_tables are the core's. On a GPU, use device="cuda" and compare torch.cuda.max_memory_allocated().
+cfg = GPTConfig(vocab=50304, context=256, width=2048, layers=22, heads=32, kv_heads=4, hidden=5632)
+block = Block(cfg).to(torch.bfloat16)
+cos, sin = (t.bfloat16() for t in rope_tables(cfg))   # as FSDP2's default input cast leaves them
+x = torch.randn(1, cfg.context, cfg.width, dtype=torch.bfloat16, requires_grad=True)
+for name, fn in (("eager", block), ("compiled", torch.compile(block))):
+    fn(x, cos, sin).sum().backward()               # the first call compiles; count the second
+    print(name, saved_bytes(lambda: fn(x, cos, sin), block) / cfg.context, "bytes per token")
+# on a CPU with PyTorch 2.16, less the RoPE tables' 128 bytes: eager 99,464 = 26d + 4d_kv + 8d_ff + 4h + 8,
+# compiled 63,624 = 14d + 4d_kv + 6d_ff + 4h + 8, against the estimate's 59,392
+```
 
 Then the layout: the cheapest that fits, in the order that [AI Module 8](../ai/module_08_EN.html#s10) gives.
 
@@ -159,7 +174,7 @@ Then the layout: the cheapest that fits, in the order that [AI Module 8](../ai/m
 - **Context parallelism** (Module 7) when one sequence's activations do not fit a GPU, at long contexts.
 
 ::: example Memory on one node
-For the 124M model, $a=12\times768+4\times768+6\times2{,}048=24{,}576$ bytes, $32d$. A sequence of 1,024 tokens saves 0.302 GB through the 12 layers, and its logits take $1{,}024\times50{,}304\times4$ bytes, 0.206 GB: 41% of the sequence's 0.508 GB, as much as eight of the twelve layers, since the vocabulary is 65.5 times the width. Under data parallelism the state is $16\times123{,}587{,}328$ bytes, 1.98 GB, and the 64 sequences each GPU needs for a batch of 512 on 8 GPUs bring the total to 34.5 GB; up to 137 would fit. The plan is data parallelism with no accumulation. For the 1B model, $a=12\times2{,}048+4\times256+6\times5{,}632=59{,}392$ bytes, so a sequence of 2,048 tokens saves 2.676 GB and its logits take 0.412 GB. At 16 sequences per GPU, with $16\times4\times8=512$, data parallelism needs $17.15+49.4=66.6$ GB. That is inside the limit, but if the activations are 20% above the estimate it is 75.1 GB, which is not. ZeRO-1 needs 55.3 GB, and FSDP 51.6, or 60.1 with the 20%. The plan takes FSDP for its headroom and for the bf16 activations the estimate assumes; TinyLlama trained the same blocks with FSDP. ZeRO-1, with data parallelism's traffic, would also do.
+For the 124M model, $a=12\times768+4\times768+6\times2{,}048=24{,}576$ bytes, $32d$. A sequence of 1,024 tokens saves 0.302 GB through the 12 layers, and its logits take $1{,}024\times50{,}304\times4$ bytes, 0.206 GB: 41% of the sequence's 0.508 GB, as much as eight of the twelve layers, since the vocabulary is 65.5 times the width. Under data parallelism the state is $16\times123{,}587{,}328$ bytes, 1.98 GB, and the $b=64$ sequences each GPU needs for a batch of 512 on 8 GPUs bring the total to 34.5 GB; up to 137 would fit. Module 3's count for eager autocast code allows 93, and with Module 4's z-loss, whose log-sum-exp keeps the fp32 logits as well, another $4V$ bytes per token, 73: the plan holds compiled or not. It is data parallelism with no accumulation, $m=1$. For the 1B model, $a=12\times2{,}048+4\times256+6\times5{,}632=59{,}392$ bytes, so a sequence of 2,048 tokens saves 2.676 GB and its logits take 0.412 GB. At $b=16$ sequences per GPU, with $B=16\times4\times8=512$, data parallelism needs $17.15+49.4=66.6$ GB. That is inside the limit, but if the activations are 20% above the estimate it is 75.1 GB, which is not. ZeRO-1 needs 59.1 GB as PyTorch's `ZeroRedundancyOptimizer` keeps it (55.3 in ZeRO's count), and FSDP 51.6, or 60.1 with the 20%. Those totals hold for compiled code: with the $14d+4d_{kv}+6d_{\rm ff}+4h+8$ bytes counted above, FSDP needs 54.6 GB. Eager code with bf16 parameters would need 80.4 GB, so an uncompiled run takes $b=8$ and $m=8$, 41.3 GB, as Module 6's script does. The plan takes FSDP for its headroom and for the bf16 activations the estimate assumes; TinyLlama trained the same blocks with FSDP. ZeRO-1, with data parallelism's traffic, would also fit.
 ```check
 a1_ = 12*768 + 4*768 + 6*2048
 same(a1_, 24576)
@@ -189,13 +204,29 @@ rounds(Rational(16*(act2_ + log2_), 10**9), "49.4")
 rounds(Rational(16*N2_ + 16*(act2_ + log2_), 10**9), "66.6")
 rounds((16*N2_ + 16*(Rational(12, 10)*act2_ + log2_))/10**9, "75.1")
 rounds(((4 + Rational(12, 8))*N2_ + 16*(act2_ + log2_))/10**9, "55.3")
+rounds(((8 + Rational(8, 8))*N2_ + 16*(act2_ + log2_))/10**9, "59.1")
+same(32*768 + 4*768 + 8*2048 + 4*12 + 8, 44088)
+same(floor((72*10**9 - 18*N1_)/Rational(1024*(12*44088 + 4*50304))), 93)
+same(floor((72*10**9 - 18*N1_)/Rational(1024*(12*44088 + 8*50304))), 73)
+eag2_ = 26*2048 + 4*256 + 8*5632 + 4*32 + 8
+same(eag2_, 99464)
+rounds(Rational(eag2_, a2_), "1.67")
+cmp2_ = 14*2048 + 4*256 + 6*5632 + 4*32 + 8
+same(cmp2_, 63624)
+rounds((Rational(cmp2_, a2_) - 1)*100, "7")
+amc2_ = 16*2048 + 4*256 + 6*5632 + 4*32 + 8
+rounds((Rational(amc2_, a2_) - 1)*100, "14")
+rounds(Rational(2*N2_ + 16*2048*(22*cmp2_ + 4*50304), 10**9), "54.6")
+rounds(Rational(2*N2_ + 16*2048*(22*eag2_ + 4*50304), 10**9), "80.4")
+rounds(Rational(2*N2_ + 8*2048*(22*eag2_ + 4*50304), 10**9), "41.3")
+same(8*8*8, 512)
 rounds(Rational(2*N2_ + 16*(act2_ + log2_), 10**9), "51.6")
 rounds((2*N2_ + 16*(Rational(12, 10)*act2_ + log2_))/10**9, "60.1")
 ```
 :::
 
 ::: example What tensor parallelism would cost the 1B model
-Split over the node's 8 GPUs by tensor parallelism, each block of the 1B model all-reduces a tensor of micro-batch × $T$ × $d$ values four times. For a micro-batch of 16 sequences that is $16\times2{,}048\times2{,}048\times2$ bytes, 134 MB. A ring all-reduce sends $2\times\tfrac78$ of the tensor from each GPU, so a micro-batch's 88 all-reduces send 20.7 GB per GPU: 45.9 ms on NVLink at 450 GB/s, or 413 ms over a 50 GB/s network, against 78.1 ms of compute for the micro-batch on the 8 GPUs at 40% MFU. Inside the node they would add 59% to every micro-batch, since nothing hides them; across nodes they would make each micro-batch 6.3 times as long. Data parallelism all-reduces the gradients once per step instead, in fp32 under autocast: $2\times\tfrac78\times4N$ bytes, 7.50 GB per GPU, 16.7 ms on NVLink against a step of 2.50 s, and overlapped with the backward pass. FSDP gathers the bf16 weights twice and reduce-scatters the gradients once per micro-batch by default, the gradients in fp32 unless `reduce_dtype=torch.bfloat16` (PyTorch 2.16): 30.0 GB per step, 66.7 ms, 2.7% of the step, most of which prefetching hides. Tensor parallelism earns its traffic only where nothing else fits, and under FSDP the 1B model's state is 2.14 GB per GPU.
+Split over the node's 8 GPUs by tensor parallelism, each block of the 1B model all-reduces a tensor of $b\times T\times d$ values four times. For $b=16$ sequences that is $16\times2{,}048\times2{,}048\times2$ bytes, 134 MB. A ring all-reduce sends $2\times\tfrac78$ of the tensor from each GPU, so a micro-batch's 88 all-reduces send 20.7 GB per GPU: 45.9 ms on NVLink at 450 GB/s, or 413 ms over a 50 GB/s network, against 78.1 ms of compute for the micro-batch on the 8 GPUs at 40% MFU. Inside the node they would add 59% to every micro-batch, since nothing hides them; across nodes they would make each micro-batch 6.3 times as long. Data parallelism all-reduces the gradients once per step instead, in fp32 under autocast: $2\times\tfrac78\times4N$ bytes, 7.50 GB per GPU, 16.7 ms on NVLink against a step of 2.50 s, and overlapped with the backward pass. FSDP, counted as ZeRO counts it, gathers the bf16 weights twice and reduce-scatters the gradients once per micro-batch, the gradients in fp32 unless `reduce_dtype=torch.bfloat16` (PyTorch 2.16): 30.0 GB per step, 66.7 ms, 2.7% of the step, most of which prefetching hides. FSDP2 by default keeps the root, here the tied embedding and the final norm, gathered between the two passes, which brings it to 29.3 GB (Module 6, Exercise 6.3). An uncompiled run's eight micro-batches of 8 double the count, to 60.0 GB, 5.3% of the step. Tensor parallelism earns its traffic only where nothing else fits, and under FSDP the 1B model's state is 2.14 GB per GPU.
 ```check
 ar_ = 16*2048*2048*2
 rounds(Rational(ar_, 10**6), "134")
@@ -217,6 +248,9 @@ fsdp_ = 4*(2*Rational(7, 8)*2*N2_ + Rational(7, 8)*4*N2_)
 rounds(fsdp_/10**9, "30.0")
 rounds(fsdp_/Rational(450*10**9)*1000, "66.7")
 rounds(fsdp_/Rational(450*10**9)/step2_*100, "2.7")
+rounds((fsdp_ - 4*Rational(7, 8)*2*(50304*2048 + 2048))/10**9, "29.3")
+rounds(2*fsdp_/10**9, "60.0")
+rounds(2*fsdp_/Rational(450*10**9)/step2_*100, "5.3")
 rounds(Rational(2*N2_, 10**9), "2.14")
 cp_ = a2_*131072*22
 rounds(Rational(cp_, 10**9), "171")
@@ -240,7 +274,7 @@ of the training compute. The 124M plan scores 1,024 held-out sequences every 250
 Checkpoints are planned in bytes and seconds. A full checkpoint holds what a resumed run needs: 12 bytes per parameter for the fp32 weights and Adam's two moments, and the step, the loader's position and the random states ([Foundation Models, Module 20](../llm/module_20_EN.html#operations)). A weights-only checkpoint in bf16 holds 2. Written at an assumed 2 GB/s, the 1B model's full checkpoint, 12.86 GB, takes $\delta=6.43$ s. Young's interval $\sqrt{2\delta M}$ needs the mean time between failures $M$, and Kokolis and others (2025) measured 47.7 days for 8-GPU jobs in Meta's research clusters, against 7.9 hours for jobs of 1,024 GPUs. For one node Young's interval is therefore long: 2.02 hours for the 1B plan, and 41 minutes for the 124M plan, nearly its whole run. Failures do not set a one-node run's interval. Rollbacks do: a spike that does not recover sends the run back to an earlier checkpoint ([Foundation Models, Module 12](../llm/module_12_EN.html#spikes)), and Module 10 averages checkpoints saved along the way. So the plans save the full state every 1,000 steps and keep the last three, and keep bf16 weights at their own pace for the loss curve, evaluations and averaging. For the 1B plan, saving every 41.6 minutes instead of every 2.02 hours raises the expected cost of saves and lost work from 0.18% to 0.29% of the run, a small price for a rollback that loses at most 42 minutes. Saved asynchronously (Module 6), a checkpoint pauses training only for the copy to host memory; the plans count the whole write, to be safe. On spot instances, which the provider can take back at short notice, $M$ can be hours (Exercise 9.3).
 
 ::: compute Two plans
-The planning calculator. It needs no PyTorch: it keeps the fields of the project's `GPTConfig` that set a run's cost, and counts parameters and FLOPs per token by formula, as `GPT.num_params()` and `GPT.flops_per_token()` in `core.py` count them on a built model; for both shapes the counts agree. The rest is this lesson's: the assumptions at the top, the memory per GPU under each layout and the largest micro-batch that fits, the steps a budget buys, the time and cost, the MFU the budget can absorb, the evaluation shares, and the checkpoint sizes, Young's interval and storage. `plan_run` takes either a number of steps (tokens first) or a budget in GPU-hours or dollars (budget first). Put your own assumptions at the top and run it again.
+The planning calculator. It needs no PyTorch: it keeps the fields of the project's `GPTConfig` that set a run's cost, and counts parameters and FLOPs per token by formula, as `GPT.num_params()` and `GPT.flops_per_token()` in `core.py` count them on a built model; for both shapes the counts agree. The rest is this lesson's: the assumptions at the top, the memory per GPU under each layout, in PyTorch's count, and the largest micro-batch that fits, the steps a budget buys, the time and cost, the MFU the budget can absorb, the evaluation shares, and the checkpoint sizes, Young's interval and storage. `plan_run` takes either a number of steps (tokens first) or a budget in GPU-hours or dollars (budget first). Put your own assumptions at the top and run it again.
 ```python
 import math
 from dataclasses import dataclass
@@ -301,22 +335,23 @@ def flops_per_token(cfg):
 
 
 def saved_bytes(cfg):
-    """Bytes per token kept for the backward pass: 12d + 4 d_kv + 6 d_ff per layer, in bf16, with fused
-    attention and no dropout (AI Module 8); and the logits, 4 bytes each in fp32 for the loss."""
+    """Bytes per token kept for the backward pass: the series' estimate, 12d + 4 d_kv + 6 d_ff per layer, each
+    tensor once in bf16 as compiled code with bf16 parameters keeps them (AI Module 8; eager code keeps more,
+    Module 3); and the logits, 4 bytes each in fp32 for the loss."""
     return cfg.layers * (12 * cfg.width + 4 * cfg.kv_width() + 6 * cfg.mlp()), 4 * cfg.vocab
 
 
-STATE = {   # bytes per parameter held by each of W GPUs (Foundation Models, Module 12; Module 6)
+STATE = {   # bytes per parameter held by each of W GPUs, in PyTorch's count: fp32 weights and gradients (Module 6)
     "DDP": lambda W: 16,
-    "ZeRO-1": lambda W: 4 + 12 / W,
-    "ZeRO-2": lambda W: 2 + 14 / W,
+    "ZeRO-1": lambda W: 8 + 8 / W,     # ZeroRedundancyOptimizer: the moments sharded (ZeRO's count: 4 + 12/W)
+    "ZeRO-2": lambda W: 4 + 12 / W,    # and the gradients (ZeRO's count: 2 + 14/W)
     "FSDP": lambda W: 16 / W,
 }
 
 
-def memory(cfg, layout, W, micro):
-    """Bytes per GPU: the training state, plus the activations and logits of a micro-batch of sequences."""
-    return STATE[layout](W) * num_params(cfg) + micro * cfg.context * sum(saved_bytes(cfg))
+def memory(cfg, layout, W, b):
+    """Bytes per GPU: the training state, plus the activations and logits of a micro-batch of b sequences."""
+    return STATE[layout](W) * num_params(cfg) + b * cfg.context * sum(saved_bytes(cfg))
 
 
 def largest_micro(cfg, gpu, layout, W):
@@ -334,13 +369,14 @@ def seconds(cfg, gpu, W, steps, batch, evals, saves, mfu=MFU):
     return train, evaluate, pauses
 
 
-def plan_run(name, cfg, gpu, W, layout, micro, batch_seqs, steps=None, budget_hours=None, budget_dollars=None,
+def plan_run(name, cfg, gpu, W, layout, b, B, steps=None, budget_hours=None, budget_dollars=None,
              evals=(), full_every=1000, weights_every=1000, keep_full=3):
-    """Print a plan. Give steps (tokens first) or a budget in GPU-hours or dollars (budget first): then the
-    run gets the most whole thousands of steps that fit in the budget less the reserve."""
-    N, f, batch = num_params(cfg), flops_per_token(cfg), batch_seqs * cfg.context
-    accum = batch_seqs // (micro * W)
-    assert micro * accum * W == batch_seqs, "micro-batch x accumulation x GPUs must make the global batch"
+    """Print a plan for micro-batches of b sequences per GPU and a global batch of B sequences. Give steps
+    (tokens first) or a budget in GPU-hours or dollars (budget first): then the run gets the most whole
+    thousands of steps that fit in the budget less the reserve."""
+    N, f, batch = num_params(cfg), flops_per_token(cfg), B * cfg.context   # batch: tokens per step
+    m = B // (b * W)                                       # micro-batches per step (gradient accumulation)
+    assert b * m * W == B, "B = b m W: the micro-batch, the micro-batches per step and the GPUs make the global batch"
     full, weights = 12 * N, 2 * N                          # fp32 weights and two moments; bf16 weights
     saves = ((full_every, full), (weights_every, weights))
     if budget_dollars is not None:
@@ -363,11 +399,11 @@ def plan_run(name, cfg, gpu, W, layout, micro, batch_seqs, steps=None, budget_ho
     print(f"tokens      {D:,} = {steps:,} steps of {batch:,}: {D / N:.0f} per parameter; the same 6ND "
           f"= {6 * N * D:.3g} would train {n_opt / 1e9:.3f}B parameters on {20 * n_opt / 1e9:.1f}B tokens")
     print(f"memory      per sequence: activations {act * cfg.context / 1e9:.3f} GB, logits {logits * cfg.context / 1e9:.3f} GB; "
-          f"per GPU at a micro-batch of {micro}, limit {USABLE * gpu.memory / 1e9:.0f} GB:")
+          f"per GPU at b = {b}, limit {USABLE * gpu.memory / 1e9:.0f} GB:")
     for lay in STATE:
-        print(f"            {lay:6s}  state {STATE[lay](W) * N / 1e9:6.2f} GB, total {memory(cfg, lay, W, micro) / 1e9:5.1f} GB,"
+        print(f"            {lay:6s}  state {STATE[lay](W) * N / 1e9:6.2f} GB, total {memory(cfg, lay, W, b) / 1e9:5.1f} GB,"
               f" largest micro-batch {largest_micro(cfg, gpu, lay, W):3d}" + ("   <- the plan" if lay == layout else ""))
-    print(f"batch       {batch_seqs} sequences = micro-batch {micro} x accumulation {accum} x {W} GPUs ({layout})")
+    print(f"batch       B = {B} sequences = b {b} x m {m} x W {W} ({layout})")
     print(f"speed       {MFU:.0%} MFU: {MFU * gpu.peak / f:,.0f} tokens/s per GPU, {step:.3f} s per step")
     print(f"time        training {train / 3600:.2f} h + evaluation {evaluate / 3600:.2f} h + checkpoint pauses "
           f"{pauses / 3600:.3f} h = {total / 3600:.2f} h")
@@ -391,24 +427,24 @@ def plan_run(name, cfg, gpu, W, layout, micro, batch_seqs, steps=None, budget_ho
 
 # Tokens first: the capstone's model, GPT-2 small's shape, on 10 billion tokens.
 small = GPTConfig(vocab=50304, context=1024, width=768, layers=12, heads=12, kv_heads=12)
-plan_run("124M", small, H100, 8, "DDP", micro=64, batch_seqs=512, steps=19073,
+plan_run("124M", small, H100, 8, "DDP", b=64, B=512, steps=19073,
          evals=((250, 1024 * 1024), (1000, 4 * 10042 * 256)))
 print()
 # Budget first: a 1B model (TinyLlama's blocks) on one node for a week.
 one_b = GPTConfig(vocab=50304, context=2048, width=2048, layers=22, heads=32, kv_heads=4, hidden=5632)
-plan_run("1B", one_b, H100, 8, "FSDP", micro=16, batch_seqs=512, budget_hours=8 * 24 * 7,
+plan_run("1B", one_b, H100, 8, "FSDP", b=16, B=512, budget_hours=8 * 24 * 7,
          evals=((1000, 2048 * 2048), (5000, 10**8)), weights_every=5000)
 ```
 ```output
 === 124M on 8 x H100 80GB ===
 model       123,587,328 parameters, 854,654,976 FLOPs per token: L 12, d 768, h 12, h_kv 12, d_ff 2048, V 50,304, T 1,024
 tokens      9,999,745,024 = 19,073 steps of 524,288: 81 per parameter; the same 6ND = 7.42e+18 would train 0.249B parameters on 5.0B tokens
-memory      per sequence: activations 0.302 GB, logits 0.206 GB; per GPU at a micro-batch of 64, limit 72 GB:
+memory      per sequence: activations 0.302 GB, logits 0.206 GB; per GPU at b = 64, limit 72 GB:
             DDP     state   1.98 GB, total  34.5 GB, largest micro-batch 137   <- the plan
-            ZeRO-1  state   0.68 GB, total  33.2 GB, largest micro-batch 140
-            ZeRO-2  state   0.46 GB, total  33.0 GB, largest micro-batch 140
+            ZeRO-1  state   1.11 GB, total  33.6 GB, largest micro-batch 139
+            ZeRO-2  state   0.68 GB, total  33.2 GB, largest micro-batch 140
             FSDP    state   0.25 GB, total  32.8 GB, largest micro-batch 141
-batch       512 sequences = micro-batch 64 x accumulation 1 x 8 GPUs (DDP)
+batch       B = 512 sequences = b 64 x m 1 x W 8 (DDP)
 speed       40% MFU: 462,877 tokens/s per GPU, 0.142 s per step
 time        training 0.75 h + evaluation 0.01 h + checkpoint pauses 0.005 h = 0.76 h
 cost        6.1 GPU-hours = USD 15 at USD 2.50; budget 8 GPU-hours = USD 19, reserve 20.0%
@@ -421,12 +457,12 @@ checkpoint  full 1.48 GB in 0.74 s, bf16 weights 0.247 GB; Young's interval 0.69
 === 1B on 8 x H100 80GB ===
 model       1,071,998,976 parameters, 7,538,737,152 FLOPs per token: L 22, d 2048, h 32, h_kv 4, d_ff 5632, V 50,304, T 2,048
 tokens      200,278,016,000 = 191,000 steps of 1,048,576: 187 per parameter; the same 6ND = 1.29e+21 would train 3.276B parameters on 65.5B tokens
-memory      per sequence: activations 2.676 GB, logits 0.412 GB; per GPU at a micro-batch of 16, limit 72 GB:
+memory      per sequence: activations 2.676 GB, logits 0.412 GB; per GPU at b = 16, limit 72 GB:
             DDP     state  17.15 GB, total  66.6 GB, largest micro-batch  17
-            ZeRO-1  state   5.90 GB, total  55.3 GB, largest micro-batch  21
-            ZeRO-2  state   4.02 GB, total  53.4 GB, largest micro-batch  22
+            ZeRO-1  state   9.65 GB, total  59.1 GB, largest micro-batch  20
+            ZeRO-2  state   5.90 GB, total  55.3 GB, largest micro-batch  21
             FSDP    state   2.14 GB, total  51.6 GB, largest micro-batch  22   <- the plan
-batch       512 sequences = micro-batch 16 x accumulation 4 x 8 GPUs (FSDP)
+batch       B = 512 sequences = b 16 x m 4 x W 8 (FSDP)
 speed       40% MFU: 52,476 tokens/s per GPU, 2.498 s per step
 time        training 132.52 h + evaluation 1.01 h + checkpoint pauses 0.353 h = 133.89 h
 cost        1,071.1 GPU-hours = USD 2,678 at USD 2.50; budget 1,344 GPU-hours = USD 3,360, reserve 20.3%
@@ -508,7 +544,7 @@ A plan ends with a **risk register**: what could go wrong, the sign that it is h
 | Risk | Sign | Mitigation | Owner |
 |---|---|---|---|
 | MFU below plan | Under 32% in the first 100 steps | Profile (Module 3); cut the steps | Run lead |
-| Out of memory | Peak above 72 GB in the first steps | Halve the micro-batch, double accumulation | Run lead |
+| Out of memory | Peak above 72 GB in the first steps | Halve $b$, double $m$; compile; checkpoint | Run lead |
 | Loss spike | Loss and gradient norm jump, no recovery | Roll back, skip the batches (Module 10) | Run lead |
 | Node or GPU failure | NCCL timeout, GPU error in the logs | Automatic restart from the last checkpoint (Module 8) | Infrastructure |
 | Data repeats or runs out | Loader passes the planned epoch | Count tokens before launch | Data |
@@ -518,15 +554,20 @@ A plan ends with a **risk register**: what could go wrong, the sign that it is h
 The first two rows are why a plan launches a short run before the long one. The plan then becomes the run's configuration; for the 1B model, in the project's classes:
 
 ```python norun
-# The 1B plan in core.py's configuration classes, launched on one node with
+# The 1B plan in the project's configuration classes, with Module 4's muP, launched on one node with
 #   torchrun --standalone --nproc_per_node=8 <training script>
-model = GPTConfig(vocab=50304, context=2048, width=2048, layers=22, heads=32, kv_heads=4, hidden=5632)
+model = GPTConfig(vocab=50304, context=2048, width=2048, layers=22, heads=32, kv_heads=4, hidden=5632,
+                  mup_base_width=512)                    # 1,071,998,976 parameters; rates tuned at width 512
+proxy = replace(model, width=512, heads=8, kv_heads=1, hidden=1408)   # the sweep's model (Exercise 4.1): 8 heads of 64, 1 KV head
 train = TrainConfig(steps=191_000,     # 200 billion tokens
-                    batch_size=128,    # sequences per micro-batch over all ranks: 16 per GPU x 8
-                    accum=4,           # 512 sequences, 1,048,576 tokens per step
-                    lr=PEAK_LR,        # from Module 4's sweep, carried to this width by muP
-                    schedule="wsd", warmup=2000, decay_frac=0.2, bf16=True)
-# layout: fully_shard on every block and on the model, bf16 parameters (Module 6)
+                    batch_size=128,    # b x W: 16 sequences per GPU x 8 GPUs in each micro-batch
+                    accum=4,           # m = 4: B = 512 sequences, 1,048,576 tokens per step
+                    lr=PEAK_LR,        # the proxy sweep's best; muP gives each hidden matrix PEAK_LR / 4
+                    schedule="wsd", warmup=2000, decay_frac=0.2,
+                    bf16=False)        # FSDP2's bf16 parameters compute in bf16; autocast would add nothing
+# layout: fully_shard on every block and on the model, bf16 parameters (Module 6's fsdp_1b.py), torch.compile
+# uncompiled, as fsdp_1b.py runs: batch_size=64, accum=8 (b = 8, m = 8), since eager code keeps 1.67 times the estimate
+# the step on GPUs: Module 3's fast_step, with Module 4's group["lr"] = learning_rate(step, tc) * group["lr_mult"]
 # held-out loss and a full checkpoint (keep 3) every 1,000 steps; benchmarks and bf16 weights every 5,000
 ```
 
@@ -537,9 +578,9 @@ train = TrainConfig(steps=191_000,     # 200 billion tokens
 ## Exercises {#exercises}
 
 :::: exercise The 124M plan on A100s {#ex-9-1} ★
-Plan the 124M run on eight A100 80GB GPUs at llm.c's quoted USD 14 an hour for the node and 40% MFU: tokens per second per GPU, hours of training and cost. llm.c's script expects about 300 ms per step for its GPT-2 small, which costs 855,166,464 FLOPs per token by the same count. What MFU does that imply, and how long and how much would the 19,073 steps take at that speed?
+Plan the 124M run on eight A100 80GB GPUs at llm.c's quoted USD 14 an hour for the node and 40% MFU: tokens per second per GPU, hours of training and cost. llm.c's script expects about 300 ms per step for its GPT-2 small, which costs as many FLOPs per token as the series' 124M model by the same count, 854,654,976 (Module 3). What MFU does that imply, and how long and how much would the 19,073 steps take at that speed?
 ::: solution
-At 40% of 312 TFLOP/s a GPU trains $0.4\times312\times10^{12}/854{,}654{,}976\approx146{,}024$ tokens a second, the node 1,168,191. The 9,999,745,024 tokens take 8,560 s, 2.38 hours: 19.0 GPU-hours, USD 33.3 at USD 1.75 each. llm.c's 300 ms per step of 524,288 tokens is 218,453 tokens per second per GPU, and $218{,}453\times855{,}166{,}464\approx1.87\times10^{14}$ FLOP/s, 59.9% of the A100's peak. At that speed the 19,073 steps take 95.4 minutes and cost USD 22.3, close to the USD 20 the script expects for its 18,865 steps. The H100 plan's training takes 45 minutes and USD 15: the H100's peak is 3.17 times the A100's, more than the ratio of their assumed prices, 1.43, so at the same MFU the H100 is the cheaper GPU for this run.
+At 40% of 312 TFLOP/s a GPU trains $0.4\times312\times10^{12}/854{,}654{,}976\approx146{,}024$ tokens a second, the node 1,168,191. The 9,999,745,024 tokens take 8,560 s, 2.38 hours: 19.0 GPU-hours, USD 33.3 at USD 1.75 each. llm.c's 300 ms per step of 524,288 tokens is 218,453 tokens per second per GPU, and $218{,}453\times854{,}654{,}976\approx1.87\times10^{14}$ FLOP/s, 59.8% of the A100's peak, Module 3's figure. At that speed the 19,073 steps take 95.4 minutes and cost USD 22.3, close to the USD 20 the script expects for its 18,865 steps. The H100 plan's training takes 45 minutes and USD 15: the H100's peak is 3.17 times the A100's, more than the ratio of their assumed prices, 1.43, so at the same MFU the H100 is the cheaper GPU for this run.
 ```check
 same(Rational(14, 8), Rational(7, 4))
 rA_ = Rational(4, 10)*312*10**12/f1_
@@ -552,9 +593,9 @@ rounds(tA_*8/3600, "19.0")
 rounds(tA_/3600*14, "33.3")
 rL_ = Rational(524288, 8)/Rational(3, 10)
 rounds(rL_, "218453")
-rounds(rL_*855166464/10**14, "1.87")
-rounds(rL_*855166464/(312*10**12)*100, "59.9")
-rounds(rL_*855166464/(312*10**12)*100, "60")
+rounds(rL_*f1_/10**14, "1.87")
+rounds(rL_*f1_/(312*10**12)*100, "59.8")
+rounds(rL_*f1_/(312*10**12)*100, "60")
 rounds(19073*Rational(3, 10)/60, "95.4")
 rounds(19073*Rational(3, 10)/3600*14, "22.3")
 rounds(18865*Rational(3, 10)/60, "94.3")
@@ -567,9 +608,9 @@ rounds(Rational(5, 2)/Rational(7, 4), "1.43")
 ::::
 
 :::: exercise The compute-optimal alternative {#ex-9-2} ★★
-The node-week's compute-optimal model had 3.28 billion parameters. Take a shape near it: $L=32$, $d=3{,}072$, $h=24$, $h_{kv}=8$, $d_{\rm ff}=8{,}192$, with the 1B plan's vocabulary and context, which gives 3,375,959,040 parameters and 22,670,475,264 FLOPs per token. On the same node, how much memory does its state take per GPU under data parallelism, ZeRO-1 and FSDP, and what is the largest micro-batch each allows within 72 GB? Choose a layout, a micro-batch and the accumulation for 512 sequences. How many tokens does the 1B plan's training compute, $1.51\times10^{21}$ FLOPs, buy this model?
+The node-week's compute-optimal model had 3.28 billion parameters. Take a shape near it: $L=32$, $d=3{,}072$, $h=24$, $h_{kv}=8$, $d_{\rm ff}=8{,}192$, with the 1B plan's vocabulary and context, which gives 3,375,959,040 parameters and 22,670,475,264 FLOPs per token. On the same node, how much memory does its state take per GPU under data parallelism, ZeRO-1 (in PyTorch's count, as the plans) and FSDP, and what is the largest micro-batch each allows within 72 GB? Choose a layout, $b$ and $m$ for $B=512$. How many tokens does the 1B plan's training compute, $1.51\times10^{21}$ FLOPs, buy this model?
 ::: solution
-The state takes 54.0 GB per GPU under data parallelism, $5.5\times3.376=18.6$ GB under ZeRO-1 and 6.75 GB under FSDP. Keys and values have width $3{,}072/24\times8=1{,}024$, so $a=12\times3{,}072+4\times1{,}024+6\times8{,}192=90{,}112$ bytes, and a sequence saves $90{,}112\times2{,}048\times32$ bytes, 5.906 GB, plus 0.412 GB of logits: 6.318 GB. The largest micro-batches are 2, 8 and 10. FSDP with 8 sequences per GPU needs 57.3 GB, and 66.7 with activations 20% above the estimate; ZeRO-1 with 8 needs 69.1 GB, which the 20% would push to 78.6. So FSDP, 8 sequences per GPU and $512/(8\times8)=8$ accumulation steps, twice the 1B plan's, and with them twice its FSDP traffic per step. The 1B plan's $7{,}538{,}737{,}152\times200{,}278{,}016{,}000\approx1.51\times10^{21}$ FLOPs buy this model 66.6 billion tokens, 63,514 steps of 1,048,576, which is 19.7 per parameter: compute-optimal, as it should be. It costs the same to train and fits the node, but every token it generates costs 3.1 times as much.
+The state takes 54.0 GB per GPU under data parallelism, $9\times3.376=30.4$ GB under ZeRO-1 and 6.75 GB under FSDP. Keys and values have width $3{,}072/24\times8=1{,}024$, so $a=12\times3{,}072+4\times1{,}024+6\times8{,}192=90{,}112$ bytes, and a sequence saves $90{,}112\times2{,}048\times32$ bytes, 5.906 GB, plus 0.412 GB of logits: 6.318 GB. The largest micro-batches are 2, 6 and 10. FSDP with $b=8$ needs 57.3 GB, and 66.7 with activations 20% above the estimate. ZeRO-1 could take only $b=4$, since $b\,m=512/8=64$, at 55.7 GB, with four times the 1B plan's micro-batches. So FSDP, $b=8$ and $m=512/(8\times8)=8$, twice the 1B plan's micro-batches, and with them twice its FSDP traffic per step. The 1B plan's $7{,}538{,}737{,}152\times200{,}278{,}016{,}000\approx1.51\times10^{21}$ FLOPs buy this model 66.6 billion tokens, 63,514 steps of 1,048,576, which is 19.7 per parameter: compute-optimal, as it should be. It costs the same to train and fits the node, but every token it generates costs 3.1 times as much.
 ```check
 NB_, fB_ = 3375959040, 22670475264
 kvB_ = 3072//24*8
@@ -578,7 +619,7 @@ blkB_ = 2*3072**2 + 2*3072*kvB_ + 3*3072*8192
 same(32*(blkB_ + 2*3072) + 50304*3072 + 3072, NB_)
 same(6*(32*blkB_ + 50304*3072) + 12*32*3072*2048, fB_)
 rounds(Rational(16*NB_, 10**9), "54.0")
-rounds(Rational(11, 2)*Rational(NB_, 10**9), "18.6")
+rounds(9*Rational(NB_, 10**9), "30.4")
 rounds(Rational(2*NB_, 10**9), "6.75")
 aB_ = 12*3072 + 4*kvB_ + 6*8192
 same(aB_, 90112)
@@ -586,11 +627,11 @@ actB_ = aB_*2048*32
 rounds(Rational(actB_, 10**9), "5.906")
 seqB_ = actB_ + log2_
 rounds(Rational(seqB_, 10**9), "6.318")
-same([floor((72*10**9 - s0_*NB_)/Rational(seqB_)) for s0_ in (16, Rational(11, 2), 2)], [2, 8, 10])
+same([floor((72*10**9 - s0_*NB_)/Rational(seqB_)) for s0_ in (16, 9, 2)], [2, 6, 10])
 rounds(Rational(2*NB_ + 8*seqB_, 10**9), "57.3")
 rounds((2*NB_ + 8*(Rational(12, 10)*actB_ + log2_))/10**9, "66.7")
-rounds((Rational(11, 2)*NB_ + 8*seqB_)/10**9, "69.1")
-rounds((Rational(11, 2)*NB_ + 8*(Rational(12, 10)*actB_ + log2_))/10**9, "78.6")
+rounds((9*NB_ + 4*seqB_)/10**9, "55.7")
+same(Rational(512, 8*4), 16)
 same(Rational(512, 8*8), 8)
 rounds(Float(f2_*D2_)/10**21, "1.51")
 DB_ = f2_*D2_/Rational(fB_)
