@@ -150,6 +150,23 @@ laws, and runnable Python examples that need only NumPy.
 
 ---
 
+## Pretraining in Practice
+
+Twelve modules in English and Chinese on running a pretraining job with the tools real teams use, the
+companion to Foundation Models and Pre-training. One project, a trainer of a few hundred lines in
+PyTorch, grows from one device to many: data stored as tokens and resumed exactly; throughput, mixed
+precision, fused kernels and memory on one device; μP and a schedule for the modern decoder; data
+parallelism, ZeRO and FSDP, tensor, pipeline and context parallelism; and the clusters and jobs that
+run them. The last part plans a run from a budget, steers it through spikes and failures, evaluates and
+releases the model, and ends with a recipe for a 124M model on one eight-GPU node. Several CPU processes
+stand in for GPUs, so every parallel scheme runs for real at toy size in checked examples, beside the
+GPU scripts and the figures published runs report; interactive demonstrations of parallel layouts,
+pipeline schedules and checkpoint intervals; runnable Python examples that need NumPy and PyTorch.
+
+[:octicons-arrow-right-24: Pretraining in Practice in English](pretrain/index.html) · [预训练实战（中文）](pretrain/index_ZH.html)
+
+---
+
 ## Reinforcement Learning
 
 Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic

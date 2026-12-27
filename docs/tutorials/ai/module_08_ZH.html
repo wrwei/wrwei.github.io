@@ -5982,8 +5982,14 @@ z
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">频繁中断与不频繁中断</div>
 <p>写入 60 秒、假设 MTBF 为 3.09 小时时，<span class="math-i">\tau^*=\sqrt{2(60)(3.09)(3600)}=1155</span> 秒，即 19.3 分钟，估计开销约 10.4%。假设 MTBF 为 633 小时时，间隔为 16,537 秒，即 4.59 小时，开销约 0.73%。写入耗时减半，使最优间隔缩短为原来的 <span class="math-i">1/\sqrt2</span>，而非一半。这些中断率是情景假设，不是对新集群的实测故障预测。</p>
 </div>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_08_ZH.html#alive">预训练实战，模块 8</a> 在一次四进程的 CPU 运行中注入一次崩溃和一次挂起，从最近的检查点逐位一致地恢复，找出挂起时其他 rank 在等的那个 rank，并为 1B 模型的检查点设定这个间隔：对每 7.9 小时出一次故障的作业，约每 10 分钟保存一次。</p>
+</div>
 <h3>监测数值并为告警确定行动</h3>
 <p>记录各来源损失、留出损失、梯度及更新与权重的范数、学习率、裁剪比例、激活尺度、最大注意力值及输出归一化常数。同时跟踪 token/s、峰值内存、集合通信耗时、停滞工作进程、各来源 token 数和文档边界。每种告警都需对应行动：检查数据、复现数值故障、恢复已知检查点或排查设备。</p>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_10_ZH.html#watch">预训练实战，模块 10</a> 记录各来源损失、梯度范数、更新比、最大注意力 logit 和输出对数归一化常数，说明每一项指向什么、记录它的代价，并展示一个全零分片如何在损失下降的同时把梯度范数推到中位数的 27 倍。</p>
+</div>
 <p>已知答案测试和副本比较可揭示静默损坏，但校验和相同不能检出共享软件错误。即使训练损失与硬件健康正常，领域及通用评估仍不可缺少。错误配比或污染评估可能产生平滑曲线，模型却不满足用途。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么恢复后同一数据位置的损失尖峰只是线索，而非数据错误的证据？</p>
@@ -6955,6 +6961,9 @@ Resume maximum loss error: 0.000e+00
 <p>当前 CPU 环境中，QUICK 留出损失从 8.3274 降到 3.9858，填空正确 15/24，其中局部题 12/18、早期上下文题 3/6。独立的 600 步 FULL 运行达到 2.8327，困惑度 16.99，正确 21/24，分别为 18/18、3/6。FULL 还每 25 步记录验证，供更细诊断；额外评估增加耗时，但不改变专用训练采样器。恢复后的三个损失仍精确匹配。记录区分 QUICK 和 FULL；样本与耗时依赖机器。</p>
 <p>损失起初接近均匀分布基线，随后学习常见故事模式而下降。填空测试区分局部补全及依赖早期上下文的题目，但每题约改变 4.2 个百分点。少数题改善并非精确的通用能力估计。生成样本可能像故事，却仍有语法或事实错误。</p>
 <p>完整检查点复现后三个损失，重新初始化 Adam 矩则改变第二、第三个。验证采用留出故事上的固定窗口。窗口彼此相关，文档划分也未保证重复家族整体划分；在把损失差异解释为精确泛化估计前，应审计这一问题。</p>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_05_ZH.html#consistency">预训练实战，模块 5</a> 在四个 CPU 进程上用 DDP 训练一个小型解码器，在相同的全局 batch 下与单进程训练只相差 float32 舍入误差；<a href="../pretrain/module_06_ZH.html#dcp">该系列的模块 6</a> 在四个进程上保存分片检查点，再在两个进程上恢复。</p>
+</div>
 <h3>进一步尝试</h3>
 <ol>
 <li>用实验 3 的 1.33M 参数结构，在相同估计 FLOP 下训练更多 token，比较留出损失。估算时计入注意力。</li>
@@ -7294,6 +7303,9 @@ plt.show()
 <h3>预期观察</h3>
 <p>同时比较损失和注意力 logit 增长。较大注意力 logits 会使 softmax 行过度集中、优化变差，即使所有记录的损失仍有限。裁剪约束梯度范数，不约束注意力 logits；z-loss 约束输出归一化常数，不约束查询与键的范数；预热改变初期更新大小，却不直接限制最终增长。</p>
 <p>QK 归一化直接控制查询和键的尺度，但可学习增益意味着上界并非单位 RMS 向量的固定 <span class="math-i">\sqrt{d_h}</span>。应从实测表格判断其收益，不能预设对任意架构和学习率都有效。干预可扩大可用范围，而更低学习率仍可能更好。换种子重复实验，检验各差距是否稳定。</p>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_10_ZH.html#spikes">预训练实战，模块 10</a> 把这样的诊断变成运行中作业的处置策略：用事先写明的规则标记损失尖峰，让运行回滚到最近一个正常的检查点并跳过出问题的数据；在一次 CPU 运行中，这样做花掉了 640 步中的 21 步。</p>
+</div>
 <h3>进一步尝试</h3>
 <ol>
 <li>记录训练中各头注意力熵，比较熵下降与损失、logit 增长。只看最后一步最大值，会漏掉塌缩发生时间。</li>
@@ -7304,6 +7316,9 @@ plt.show()
 <div class="section-header" data-sec="lab4"><span class="section-num">19</span><h2>实验 4 — 预算和内存计算器</h2></div>
 <div class="lab-meta"><span class="chip chip-time">35 分钟</span><span class="chip">CPU 运行 ≈ 1 分钟</span><span class="chip">下载: 无</span></div>
 <p><strong>目标。</strong> 将模型结构换算为训练预算和内存估计，比较 ZeRO 阶段、激活检查点、micro-batch 大小、流水线气泡和检查点间隔。不需数据集、模型下载或 GPU。公式只是保留明确假设的估算；通过估算的配置仍需实测。</p>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_09_ZH.html#budget">预训练实战，模块 9</a> 用这些公式为一个 124M 模型和一个 1B 模型各做一份完整的计划，从预算到 token 数、每块 GPU 的内存、并行布局、GPU 小时数、费用、检查点和风险登记表，并核对其中的每个数字。</p>
+</div>
 <h3>步骤一：参数计数</h3>
 <p>采用无偏置、RMSNorm、SwiGLU 解码器。假想案例配置与 <a href="module_07_ZH.html">第 07 模块</a> 相同；其他行用于核对已发布结构及两种计划中的小型训练结构。</p>
 <pre><code class="language-python">import math
@@ -7415,6 +7430,9 @@ for replicas in (8, 64, 80):
 80 GPUs: DP, ZeRO-1, ZeRO-2, ZeRO-3 GB 152.8, 39.6, 20.8, 1.9
 </code></pre></div>
 <p>ZeRO-3 的常驻权重分片不是峰值分配。计算一层时需聚集其权重，通信缓冲区和重叠聚集还要额外内存。下方容量表是组成项估算，不是分配器保证。</p>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_06_ZH.html#zero">预训练实战，模块 6</a> 在 CPU 进程上直接根据张量统计 DDP、ZeRO-1 和 FSDP2 下每个 rank 持有多少，并发现当单个张量在模型中占主导时，PyTorch 的 ZeRO-1 会让一个 rank 持有其应得份额 3.5 倍的 Adam 矩。</p>
+</div>
 <h3>第 4 步：激活、logits 与容量</h3>
 <p>采用融合注意力时，保存激活的近似预算为 <span class="math-i">BTL(12d+4n_{\text{kv}}d_{\text{head}}+6d_{\text{ff}})</span> 字节。完整检查点保存 bf16 层输入，并留出一层重算工作区。Logits 单列估算，每个词表 logit 为 fp32 损失保留 4 字节。融合损失可能用得更少，若额外生成概率张量则可能更多。</p>
 <pre><code class="language-python">def activations(cfg, T, micro_batch, checkpoint=False, flash=True):
@@ -7495,6 +7513,9 @@ MTBF 3.09 hours: checkpoint every 19.3 minutes (0.32 hours), estimated overhead 
 MTBF 633.00 hours: checkpoint every 275.6 minutes (4.59 hours), estimated overhead 0.7%
 </code></pre></div>
 <p>中断率是假设情景。按独立单设备故障扩展只是粗略规划模型；共享网络与存储故障未必遵循它。间隔公式忽略重启时间，假设检查点完整可恢复。长期运行前，测试优化器、调度、RNG 及加载器状态恢复。</p>
+<div class="callout tip"><div class="callout-label">提示 — 预训练实战</div>
+<p><a href="../pretrain/module_07_ZH.html#pipeline">预训练实战，模块 7</a> 在 CPU 进程上用 PyTorch 的 GPipe、1F1B 和交错调度训练一个模型，用这些调度的时间线检验这个气泡公式，并算出 Llama 3 405B 的气泡：不交错时占一步的 48.4%，每块 GPU 八个分块时为 10.5%。</p>
+</div>
 <h3>第 6 步：重现五行简化估算表</h3>
 <p>此表与上方考虑架构的估算分开。全部采用舍入后的 9.5B 参数及 <span class="math-i">6ND</span>，对应第 1 节的快速估算。这些是规划情景，不是已完成训练的记录。</p>
 <pre><code class="language-python">shortcut_rows = [
