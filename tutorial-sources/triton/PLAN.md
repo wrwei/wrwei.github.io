@@ -47,8 +47,11 @@ This environment has no GPU. Three things make a checked series possible anyway;
    IR, Triton GPU IR with its layouts, LLVM IR, PTX and the cubin) for A100 (`sm_80`), H100 (`sm_90`) and
    Blackwell (`sm_100`), and AMDGCN for MI300 (`gfx942`). The wheel ships `ptxas`, `cuobjdump` and
    `nvdisasm`. Tested: the same matmul compiles to `mma.sync` tensor-core instructions with `ldmatrix`
-   on A100 and to `wgmma` on H100, with its shared memory (32,768 bytes) and register count (255, from
-   `cuobjdump -res-usage`) readable. These artefacts are deterministic, so lessons can check them.
+   on A100 and to `wgmma` on H100, with its shared memory and register count (from `cuobjdump
+   -res-usage`) readable. These artefacts are deterministic, so lessons can check them. (A first probe
+   compiled without the alignment hints the JIT adds at launch and read 255 registers and 32,768 bytes;
+   built as a GPU would build it, the same matmul uses 178 registers and 65,536 bytes on A100 and 107
+   and 98,304 on H100. See "Changes made while writing".)
 3. **Speed by arithmetic, not by stopwatch.** Bytes moved and FLOPs are counted exactly and turned into
    a roofline prediction for a stated GPU (H100: 3.35 TB/s and 989 TFLOP/s dense bf16, as in
    Pretraining in Practice). Measured GPU speeds are cited from published sources, or come from runs you
@@ -252,3 +255,30 @@ Approved as drafted:
 6. **Afterwards:** the web-scale corpus companion later.
 
 ## Changes made while writing
+
+1. **Interpreting and compiling in separate processes.** A prototype found that one Python process cannot
+   both interpret and compile a kernel that calls Triton's own library functions (`tl.max`, `tl.sum`,
+   `tl.zeros`, `tl.cdiv`, a user helper): whichever way the interpreter is switched on, one of the two
+   fails, and Triton's on-disk cache hides the compile failures unless `TRITON_ALWAYS_COMPILE=1` is set.
+   Lessons therefore run in Triton's standard interpreter mode (`TRITON_INTERPRET=1`), and a helper,
+   `compile_for`, compiles a kernel's source in a fresh Python process without the interpreter and returns
+   the compiled facts (0.8 s per compile, identical on every run). No part of Triton is patched.
+2. **Alignment hints.** Checked compilation passes the `tt.divisibility` hints that the JIT adds at
+   launch for 16-byte-aligned pointers and multiples of 16; without them registers, shared memory and
+   vectorisation differ from what a GPU would run.
+3. **More interpreter bugs in Triton 3.9.0.** Besides `tl.dot` on bf16: all bf16 arithmetic acts on the
+   raw bit patterns; fp32 to bf16 conversion truncates instead of rounding to nearest even; fp32 to fp8
+   conversion rounds and saturates wrongly; `atomic_add` on bf16 and `inline_asm_elementwise` are not
+   supported; `tl.range` hints are ignored. Checked kernels compute in fp32 or fp16; bf16 paths load and
+   convert to fp32; Lesson 11 shows the bugs and what to test on a GPU instead. Worth reporting upstream.
+4. **PyTorch integration on CPU.** `torch.library.custom_op` with `register_fake` and
+   `register_autograd`, wrapping an interpreted kernel, works eagerly and under `torch.compile` (one graph,
+   no breaks, `gradcheck` passes). `triton_op` with `wrap_triton` works eagerly only here, because the
+   interpreter cannot run on the fake tensors `torch.compile` traces with; Lesson 10 checks `custom_op`
+   and shows `triton_op` in a `norun` block.
+5. **Autotuning** needs a GPU's timer; with a cost model passed as `do_bench` it runs deterministically in
+   the interpreter, so Lesson 4 can check config pruning and the choice a model would make.
+6. **Hardware limits** come from NVIDIA's `cuda_occupancy.h` (shipped in the Triton wheel), CUTLASS and
+   PyTorch's device tables, and arXiv papers (FlashAttention-2 and -3, microbenchmark papers). The
+   maximum warps per SM of H100 and B200 still need NVIDIA's documentation, which is not reachable here.
+
