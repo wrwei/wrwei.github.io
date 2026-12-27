@@ -1,6 +1,10 @@
 {
   "id": "pretrain",
-  "pythonRequirements": ["numpy", "torch"],
+  "pythonRequirements": [
+    "numpy",
+    "torch",
+    "tokenizers==0.23.3"
+  ],
   "en": {
     "title": "Pretraining in Practice",
     "parts": [
