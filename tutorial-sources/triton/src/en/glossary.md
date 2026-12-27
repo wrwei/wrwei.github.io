@@ -62,3 +62,56 @@ lead: Look up the terms used in the lessons.
 | Tensor descriptor and TMA | A description of a matrix in global memory (base, shape, strides, block shape) whose loads and stores become whole-tile TMA copies on Hopper and Blackwell, zero-filled past the edges; rows must be 16-byte aligned, which compiled code does not check for strides known only at run time |
 | `triton.autotune` | A decorator that, for each new key (argument values and tensor dtypes), runs every configuration through `do_bench`, keeps the fastest and caches it; `prune_configs_by` cuts the list first |
 | Split-K | A matmul in which several programs share one output tile, each taking a slice of $K$ and adding its partial tile into $C$ with atomics |
+
+## Kernels for training {#part2}
+
+| Term | Meaning |
+|---|---|
+| `torch.autograd.Function` | A class with static `forward` and `backward` methods that tells autograd how to differentiate an operation it cannot see into, such as a Triton kernel; called through `.apply` |
+| Vector–Jacobian product | The incoming gradient times the Jacobian of an operation's outputs with respect to its inputs, computed without forming the Jacobian; what a backward pass returns |
+| `ctx.save_for_backward` | Keeps tensors from the forward pass for the backward pass; autograd checks that they were not changed in place, and saved-tensor hooks see them. Anything that is not a tensor goes on `ctx` as an attribute |
+| `ctx.needs_input_grad` | A tuple of booleans, one per input of `forward`, saying which gradients the backward pass must compute; a frozen weight's can be skipped |
+| Saved tensors | What the forward pass keeps for the backward pass: written to memory, held until the backward pass and read back |
+| Recomputation | Computing a value again in the backward pass instead of saving it, worth it when the arithmetic costs less than the bytes: $\sigma(a)$ in SwiGLU's backward pass, and the tiles of $P$ that FlashAttention's backward pass rebuilds from the saved log-sum-exp (Module 8) |
+| gradcheck | `torch.autograd.gradcheck`: compares the Jacobian from the backward pass, row by row, with central differences, column by column, entry by entry, in float64 (the difference's own error is $O(h^2)$, but rounding swamps it in float32); `fast_mode=True` compares one random projection |
+| Reentrant backward | A backward pass that gives identical results when run twice on the same inputs; gradcheck requires it unless given `nondet_tol` |
+| Atomic add | `tl.atomic_add`: a read-modify-write of memory that no other program's update can interleave; no addition is lost, but on a GPU their order varies from run to run |
+| Two-stage reduction | Each program writes a row of partial sums; a second pass adds them in an order the code fixes, so every run on one GPU gives the same bits |
+| Contention | Many programs adding into one address, whose atomic additions must happen one after another |
+| Bitwise reproducible | Giving the same bits on every run with the same hardware and software; a GPU kernel that sums with atomics is not |
+| Logits | The output layer's $V$ scores per token, $xW^{\top}$ for hidden states $x$; $N\times V$ values for a batch of $N$ tokens |
+| Log-sum-exp | $\ell=\log\sum_je^{x_j}$, the logarithm of the softmax's normaliser $Z$; a token's cross-entropy is $\ell-x_y$ |
+| z-loss | $\lambda\ell^2$ added per token, which pulls $\log Z$ towards 0; PaLM used $\lambda=10^{-4}$ |
+| Ignore index | A target value, −100 by PyTorch's convention, whose token adds no loss and gets a zero gradient; the mean is over the other tokens |
+| In-place gradient | The loss's gradient written over the logits in the forward pass, so that the backward pass allocates nothing; safe only when nothing else needs the logits |
+| Held bytes | The memory of the tensors alive at a moment; at the peak it includes temporaries, unlike the saved tensors, which are only what autograd keeps for the backward pass. The lesson's `Held`, a `TorchDispatchMode`, follows every storage an operator returns until it is freed and keeps the running total and its peak |
+| Fused linear cross-entropy | The output layer and the loss computed together over chunks of tokens, each chunk's logits turned at once into $dx$ and a share of $dW$, so that only one chunk's logits exist |
+| Chunk | A run of $c$ consecutive tokens processed together by the fused linear cross-entropy |
+| Reference cycle (interpreter) | Triton 3.9.0's interpreter keeps a launch's argument storages in a cycle that Python frees only when its cycle collector runs |
+| `target_nll` | Liger's per-token loss written as $\operatorname{softplus}(\log d_{\neq y}+m-x_y)$ from the sum without the target's term, exact when $p_y$ rounds to 1 |
+| FlashAttention | Exact attention that streams blocks of keys and values past a block of queries with the online softmax, so the $T\times T$ scores and probabilities are never written to memory (Dao and others, 2022; Dao, 2023) |
+| Output accumulator | $\tilde o=\sum_j e^{s_j-m}v_j$ per query, held in registers, multiplied by $e^{m-m'}$ when the running maximum rises and divided by $\ell$ after the last block |
+| Rescale factor | $e^{m_{\rm old}-m_{\rm new}}\le1$, applied to $\ell$ and $\tilde o$ when a block raises a row's maximum; 0 on the first block, where $m_{\rm old}=-\infty$ |
+| Deferred normalisation | FlashAttention-2's division by $\ell$ once after the loop, where FlashAttention-1 divides after every block: $T_c$ times fewer divisions over $T_c$ key blocks |
+| Saved log-sum-exp | $L=m+\ln\ell$, one fp32 number per query, which the forward pass stores so that the backward pass can rebuild each tile of probabilities as $e^{S-L}$ |
+| Query block | The BM queries of one head that one program handles; the forward grid is $(\lceil T/\text{BM}\rceil, BH)$ |
+| Causal block skipping | Ending a program's loop over key blocks at the block holding its last query, so the tiles above the diagonal are never computed |
+| Diagonal block | A key block that overlaps a program's queries; the only kind that needs the causal mask applied score by score |
+| Split-Q | FlashAttention-2's division of a program's query rows among its warps, so that no warp needs another's partial results; Triton's compiled layout does the same (`warpsPerCTA = [4, 1]` at 4 warps) |
+| Grouped-query attention in a kernel | $g=H/H_{kv}$ query heads read the same key-value head, found by index; no copies of $K$ and $V$ are made |
+| Head width as a constexpr | $D$ fixed at compile time, a power of two, at least 16 for 16-bit `tl.dot` in Triton 3.9.0 (8 for fp32); the accumulator is a BM × D block in registers |
+| Compulsory traffic | The bytes a kernel cannot avoid: for attention's forward pass, $Q$, $K$ and $V$ read and $O$ written once, and the log-sum-exp |
+| Requested traffic | The bytes a kernel asks of global memory, re-reads included; how many reach HBM depends on the L2 cache |
+| Base-2 softmax | Scores multiplied by $\log_2e$ together with $1/\sqrt{d_h}$, so that each exponential is one `ex2.approx`; the maximum and sum are then kept in base 2 |
+| $D$ (delta) | $D_i=\mathrm{rowsum}(dO\circ O)_i$, the term the softmax's gradient subtracts; computed by a small preprocessing kernel, so no pass over the keys is needed to form $dS$ |
+| dK/dV kernel | The backward kernel with one program per block of keys of a key-value head, which walks over every block of queries and keeps $dK_j$ and $dV_j$ in registers until the end (FlashAttention-2's Algorithm 2) |
+| Second pass for $dQ$ | A program per block of queries that recomputes $S$, $P$ and $dP$ and keeps $dQ_i$ in registers: deterministic, at 7 matrix products per tile pair instead of 5; with it, or with an ordered accumulation such as FlexAttention's precomputed write order (`compute_dq_write_order`), the gradients repeat bit for bit |
+| Atomic accumulation of $dQ$ | Each dK/dV program adding its contribution into $dQ$ in memory with atomic additions, as FlashAttention-2 and -3 do; no extra products, but the order of the additions, and so the last bits, change from run to run |
+| GQA gradient sum | $dK$ and $dV$ of a shared key-value head add up the contributions of its `group` query heads; looped inside one dK/dV program, it needs no atomics but gives `group` times fewer programs |
+| Document mask | A block-diagonal causal mask for documents packed into one row: a token attends only to the earlier tokens of its own document |
+| Spans | For each token, the position of its document's first token and one past its last; with documents as runs of tokens they give the mask and the range of blocks a program must visit |
+| Block skipping for documents and windows | Starting and ending a program's loop, beyond Module 7's causal skipping, at the first and last block that the queries' spans and window allow, so empty tiles are never loaded; a tile with one visible pair is still computed whole |
+| BlockMask | PyTorch FlexAttention's record of which tiles (128 × 128 by default) of a mask are empty, partial (masked inside) or full (computed without the mask) |
+| Sliding-window attention | Each query sees only the last $W$ keys up to itself; the cost grows as $TW$ instead of $T^2$, with a bound on the loop at both ends |
+| Fused RoPE | Turning $q$ and $k$ by their positions' angles as the attention kernels load them, and turning $dq$ and $dk$ back before storing, instead of separate passes over memory |
+| Spill placement | Where the spill instructions (`STL`, `LDL`) of compiled code sit: before or after the loops they cost little, inside the innermost loop they are paid on every pass |
