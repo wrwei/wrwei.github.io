@@ -117,6 +117,7 @@ cases = [   # name, Triton, PyTorch doing the same work, the counters' bytes and
     ("RMSNorm fwd", lambda: K.rmsnorm_forward(h, w), lambda: F.rms_norm(h, (d,), w, 1e-5), norm_bytes(R, d, 4), 0),
     ("matmul", lambda: K.matmul(A, Bm, 128, 128, 64), lambda: A @ Bm, matmul_bytes(4096, 4096, 4096, 2),
      matmul_flops(4096, 4096, 4096)),
+    # PyTorch's loss and gradient peak near 40 GB beside the 13.2 GB of bf16 logits: an 80 GB GPU, not a 40 GB A100
     ("cross-entropy", lambda: K.cross_entropy_forward(ce_logits, targets),           # loss and gradient
      lambda: torch.autograd.grad(F.cross_entropy(lg.float(), targets), lg), cross_entropy_bytes(R, V, 2), 0),
     ("attention fwd", lambda: K.flash_attention_forward(q, k, v),
@@ -256,7 +257,7 @@ ncu --import matmul.ncu-rep | grep "L2 Hit Rate"
 One timed run is one draw from a distribution with a long right tail: an interruption, another process or a lower clock can slow a run, but nothing makes one much faster. The mean, `do_bench`'s default, moves with every slow run; the median does not; the 20th and 80th percentiles show the spread. That is why Triton's tutorials and its autotuner ask for `quantiles=[0.5, 0.2, 0.8]`, and Liger's benchmarks report the same three. (Triton 3.7.1's docstring still promised "the median runtime"; the code returned the mean then as well.) `_quantile`, which its comment calls a pure-Python implementation of `np.quantile`, sorts the times and interpolates linearly at the point $q(n-1)$. It and `_summarize_statistics` are plain Python and run here. The minimum is the least disturbed run: fair for comparing two kernels at their best, optimistic as a time to plan with. To compare two versions, time them alternately within one session and summarise the ratios of the pairs ([Systems for AI, Module 6](../ai-systems/module_06_EN.html#variation)).
 
 ::: example Eight timings, one outlier
-Eight timings in milliseconds, one of them disturbed: 0.110, 0.104, 0.103, 0.105, 0.250, 0.104, 0.106 and 0.103. Sorted, the median lies halfway between the fourth and fifth, $(0.104+0.105)/2=0.1045$. The 20th percentile sits at the point $0.2\times7=1.4$, four tenths of the way from 0.103 to 0.104: 0.1034; the 80th at $0.8\times7=5.6$, six tenths of the way from 0.106 to 0.110: 0.1084. The mean is 0.123125, 17.8% above the median and above seven of the eight timings. Without the outlier the mean is 0.105 and the median 0.104: the median moved by one thousandth, the mean by 0.018. The compute block gets the same numbers from Triton's own functions.
+Eight timings in milliseconds, one of them disturbed: 0.110, 0.104, 0.103, 0.105, 0.250, 0.104, 0.106 and 0.103. Sorted, the median lies halfway between the fourth and fifth, $(0.104+0.105)/2=0.1045$. The 20th percentile sits at the point $0.2\times7=1.4$, four tenths of the way from 0.103 to 0.104: 0.1034; the 80th at $0.8\times7=5.6$, six tenths of the way from 0.106 to 0.110: 0.1084. The mean is 0.123125, 17.8% above the median and above seven of the eight timings. Without the outlier the mean is 0.105 and the median 0.104: the median moved by 0.0005, the mean by 0.018. The compute block gets the same numbers from Triton's own functions.
 ```check
 s_ = sorted([Rational(x_, 1000) for x_ in (110, 104, 103, 105, 250, 104, 106, 103)])
 same((s_[3] + s_[4])/2, Rational(1045, 10000))
