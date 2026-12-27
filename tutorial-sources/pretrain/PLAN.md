@@ -235,3 +235,19 @@ Work starts by prototyping PyTorch on CPU in the checker (Risk 2) before Part 1 
    so examples read the sample by a plain relative path, offline.
 3. The PyTorch index serves its wheels from `download-r2.pytorch.org` and Hugging Face its files from
    `us.aws.cdn.hf.co`; both were allowed alongside the hosts in Decision 3.
+4. **Fixed shapes.** Lesson 9 fixed the series' two models: the 124M model (L 12, d 768, 12 heads, SwiGLU
+   2,048, GPT-2's vocabulary padded to 50,304, tied, RMSNorm, RoPE; 123,587,328 parameters) and a 1B model
+   with TinyLlama's blocks and the same vocabulary, tied (1,071,998,976 parameters). Every lesson uses the
+   batch notation b (sequences per micro-batch), m (micro-batches per step), W (data-parallel ranks).
+5. **What the memory estimate describes.** The series' activation estimate, 12d + 4d_kv + 6d_ff bytes per
+   token per layer, is what compiled code keeps (measured within 1.07–1.14 times on the project's block).
+   Eager PyTorch keeps 1.6–1.8 times as much (Lessons 3 and 6), so Lesson 6's uncompiled 1B script runs
+   8 sequences per GPU, and an eager loss with the z-loss holds about 22V bytes per token, so the
+   capstone compiles the loss too. Lesson 9 states both; the layout demo is labelled accordingly.
+6. **Things found in PyTorch 2.16 on the way**, each tested and stated in its lesson: the open-source NCCL
+   backend (`ProcessGroupNCCL2`) and the variables it reads; torchrun's restarts reusing one key-value
+   store (scripts use an attempt prefix); FSDP2's mixed precision casting the RoPE tables; the 1F1B
+   schedule's informational action list mislabelling the last rank; DDP's first-step single bucket;
+   evaluating on rank 0 through the DDP wrapper can hang.
+7. **Reviews.** Each part had an independent review (lessons 1–4, 5–8, 9–11, 12); every finding was fixed
+   or answered, and the claims the drafters based on seed reruns were rerun by the reviewers.
