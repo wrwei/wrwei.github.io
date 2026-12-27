@@ -40,3 +40,23 @@ lead: 诊断最常让解题或实验误入歧途的错误。
 - **当结果必须逐位重复时，不要用原子操作累加 dQ。** 把一个头的 $dQ$ 的八个贡献按两种顺序相加，改变了它 62% 的条目；解释器按顺序运行程序，无法显示这一点。应使用第二遍，或者固定的加法顺序。参见[模块 8](module_08_ZH.html#split)。
 - **按溢出所在的位置而不是它的大小来判断它。** A100 上头宽度为 128 的 dK/dV kernel 每个线程溢出 64 字节，全部在循环之前存储、在循环之后加载；与 RoPE 融合后它溢出 1,016 字节，内层循环的 1,691 条指令中有 181 条每一遍都要访问本地内存。参见[模块 8](module_08_ZH.html#split)。
 - **不要指望块跳过能省下掩码所省下的东西。** 一行 1,024 个词元、含四个文档时，掩码保留了 29.2% 的因果对，却保留了 36 个 128 大小的分块中的 22 个，因为分块跨在边界上；64 大小的块使之变成 136 个中的 61 个。参见[模块 8](module_08_ZH.html#variants)。
+
+## 生产中的 kernel {#part3}
+
+- **向 `do_bench` 要中位数或分位数，而不是它的默认值。** 它返回均值，一次受干扰的运行就会把均值拉高：含一个离群值的八次计时，均值为 0.1231 ms，中位数为 0.1045，高 17.8%。传入 `quantiles=[0.5, 0.2, 0.8]` 或 `return_mode="median"`。参见[模块 9](module_09_ZH.html#variation)。
+- **用 kernel 将来会遇到的工作集做基准测试。** 张量能放进 L2 的 kernel（在 H100 上，至多 4,369,066 个元素的 fp32 加法），在不清空的情况下重复运行时，会从 L2 读取它们；B200 上解码步的一个 NVFP4 矩阵乘积，热时需要 7.09 µs，从 HBM 读取时需要 12.64 µs（Li 等，2026）。`do_bench` 会清空，`do_bench_cudagraph` 不会。参见[模块 9](module_09_ZH.html#bench)。
+- **kernel 比它的启动还短时，不要每次调用用一对事件为它计时。** 这时这对事件测到的是主机：对在 CUDA 图中需要 4 到 37 µs 的解码步矩阵乘积，`do_bench` 读出约 84 µs。应使用 `do_bench_cudagraph` 或 `do_bench_proton`。参见[模块 9](module_09_ZH.html#bench)。
+- **先把带宽换算成十进制单位，再除以数据手册上的峰值。** Triton 的 Gluon 教程把字节数除以 $2^{40}$ 打印成“TB/s”：其中最好的复制的 6.590 是 7.25 TB/s，即 8 TB/s 的 91%，而不是 82%。参见[模块 9](module_09_ZH.html#roofline)。
+- **在编译的代码中，不要依赖包住一次启动的普通 `autograd.Function`。** 在 Triton 的解释器中，`torch.compile` 以 `InternalTorchDynamoError` 失败；在 GPU 上，启动器中只要有一行 Dynamo 无法追踪，整个 Function 就会退回 eager 模式，`fullgraph=True` 也会失败。应把 kernel 注册为算子。参见[模块 10](module_10_ZH.html#graph)。
+- **让 fake 实现返回真实实现所返回的步长。** `torch.empty_like(x)` 保留转置输入的步长 (1, 37)，而启动器返回 (100, 1)：opcheck 能抓住这一点，`aot_eager` 毫无怨言地运行它，Inductor 则在运行时以 `AssertionError` 停下。参见[模块 10](module_10_ZH.html#custom-op)。
+- **把反向启动做成一个单独的算子。** `register_autograd` 的反向传播在 fake 张量上追踪，而这样的追踪“看不到对原始 triton kernel 的调用”；带有自己 fake 实现的第二个算子则可以被追踪。参见[模块 10](module_10_ZH.html#custom-op)。
+- **Inductor 本来会融合残差加法时，不要把它留在不透明的归一化之外。** 这时归一化要从内存读回和：对 float32 下 124M 模型的微批量，连同它的 1/rms，每个归一化多搬运 0.202 GB，24 个这样的归一化在 H100 上每个微批量多花 1.44 ms。参见[模块 10](module_10_ZH.html#graph)。
+- **在主机端用 PyTorch 量化，绝不用解释器的类型转换。** Triton 3.9.0 的解释器把 fp32 转换为 E4M3 时，在 65,280 个有限 bf16 值中有 27,734 个是错的（400 变成 416，127.5 变成 64，500 变成 256），并把 fp32 截断为 bf16，约一半元素低一个步长；PyTorch 就近舍入到偶数，并把 E4M3 饱和在 448。把 FP8 张量传进 kernel，用同样的量化值构建参照，并逐位比较 FP8 字节。参见[模块 11](module_11_ZH.html#testing)。
+- **在 K 循环内部施加沿 $K$ 变化的缩放因子。** 按张量或按行的缩放因子在循环之后乘到累加器上一次，但 1 × 128 分块和 128 × 128 块沿 $K$ 变化：取 BK = 128，在加上每一步的部分乘积之前先对它缩放（在 H100 上，128 × 128 的分块每个线程每步 64 次融合乘加）。参见[模块 11](module_11_ZH.html#scales)。
+- **为 H100 以 K 主序存储 FP8 操作数。** FP8 `wgmma` 只读取 K 主序的分块：按 $K\times N$ 存储的 $B$ 会让构建经由寄存器转置每个分块（每个线程 22 条 `ld.global`、48 条 `prmt`、80 条 `st.shared`），并少保留一个流水线缓冲区（65,536 对 98,304 字节）；按 $N\times K$ 存储时，即 `nn.Linear` 保存权重的方式，它用 `cp.async` 直接送入。解释器对两者给出完全相同的结果。参见[模块 11](module_11_ZH.html#hardware)。
+- **不要把在解释器中通过测试当作 FP8 矩阵乘法在 Hopper 上精度的证明。** 解释器在完整的 fp32 中对 FP8 乘积求和；除非设置了 `max_num_imprecise_acc`（Triton 3.9.0 在那里的默认值是 $2^{30}$，即从不），H100 以较低的精度累加，DeepSeek-V3 在 $K=4{,}096$ 时测得接近 2% 的最大相对误差。把它设为 128，或者按块缩放，并在 GPU 上测试。参见[模块 11](module_11_ZH.html#hardware)。
+- **不要只拿 kernel 与 eager 模式的 PyTorch 比较。** 在 H100 的屋顶线上，本系列的 kernel 使 124M 模型 eager 的一步缩短 55.3%，却使编译后的一步增加 14.8%，因为自定义算子使 Inductor 无法把残差加法和转换融合进归一化，每个微批量 10.52 ms。参见[模块 12](module_12_ZH.html#speed)。
+- **不要把原地 kernel 注册为带自动求导公式的算子。** `register_autograd` 拒绝任何修改输入的算子（“Cannot register autograd formula for non-functional operator”），而复制一份 logits 又把节省下来的内存还了回去；融合线性交叉熵原本就是函数式的。参见[模块 12](module_12_ZH.html#swap)。
+- **按损失而不是按权重比较训练运行。** 在相同的权重下，kernel 的 20 个梯度与 PyTorch 的相差在 $10^{-6}$ 以内，三个 AdamW 步给出到小数点后四位都相同的损失，然而权重相差学习率的 1.1%，因为 AdamW 把每个梯度除以它自身的大小。参见[模块 12](module_12_ZH.html#suite)。
+- **不要在 `torch.compile` 追踪的反向公式中读取 `.item()`。** 被追踪的反向传播在 fake 张量上运行，它们不含任何值；综合项目的损失算子总是乘以传入的梯度，Inductor 把这次乘法折叠进其后的转换中。参见[模块 12](module_12_ZH.html#swap)。
+- **在 GPU 脚本导入本系列的 kernel 之前设置 `TRITON_INTERPRET=0`。** `kernels.py` 和综合项目的 `kernels124m.py` 默认把它设为 1，而 PyTorch 2.16 的 Inductor 同样遵从它，所以忘了设置它的训练脚本会在 Triton 的解释器中运行每个 kernel，无论是库中的还是 Inductor 的。参见[模块 12](module_12_ZH.html#speed)。

@@ -60,3 +60,27 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 反向必需字节数，三个 kernel | 每个序列 $(7H+6H_{kv})\,TDe+20HT$ | 预处理、dK/dV 和 dQ 三个 kernel 各读其输入一次；$L$ 和 $D$ 为 fp32；前向传播搬运 $(2H+2H_{kv})\,TDe+4HT$ |
 | 块跳过 kernel 访问的键块数 | 查询块 $m$：$\lceil hi/B_N\rceil-\lfloor lo/B_N\rfloor$，其中 $lo=\max(\min_i\mathrm{start}_i,\,mB_M-W+1)$，$hi=\min(\max_i\mathrm{end}_i,\,(m+1)B_M)$ | 因果；min 和 max 取遍该块的查询，文档为连续的词元段；没有文档时去掉 min 和 max 项，没有窗口 $W$ 时去掉第二项；有窗口且块为方形时，每个查询块至多访问 $W/B_N+1$ 个键块 |
 | $dQ$ 每个条目的原子加法次数 | （每个头的分块对数）$\times B_M/T$；因果且 $B_M=B_N=B$ 时：$(T/B+1)/2$ | 每个能看到这一行的键块做一次 fp32 加法，其顺序在 GPU 上每次运行都会变 |
+
+## 生产中的 kernel {#part3}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| `do_bench` 的运行次数 | 预热 $n_\text{w}=\max(1,\lfloor25/\hat t\rfloor)$ 次，计时 $n_\text{r}=\max(1,\lfloor100/\hat t\rfloor)$ 次，$\hat t$ 以 ms 计 | Triton 3.9.0 的默认值（`warmup=25`、`rep=100`，以 ms 计）；$\hat t$ = 清空 + 一次运行，由五次清空过的运行估计 |
+| `do_bench` 的 L2 清空 | $268{,}435{,}456\ \text{字节}/\beta$ | 每次计时运行之前把 256 MiB 的缓冲区清零，位于计时事件之外：A100 上 131.7 µs，H100 上 80.1 µs，B200 上 34.9 µs |
+| 一次 `do_bench` 调用的 GPU 时间（自动调优每个配置、每个键的代价） | $t+5\hat t+n_\text{w}t+n_\text{r}\hat t$ | kernel 时间为 $t$；在 H100 上约 0.10 到 0.14 s（180 µs 时为 0.119 s），另加每个配置一次编译 |
+| 屋顶线比例 | $f=\max(Q/\beta,\ W/\pi)/t$ | $Q$ 为必需字节数（算法需要的每一遍都把每个张量读或写一次），$W$ 为浮点运算次数，$\beta$ 为带宽，$\pi$ 为峰值，$t$ 为测得的时间；即 Proton 的 `util`；流式复制最好也就约 0.9，最好的注意力和矩阵乘法为 0.75 到 0.9 |
+| 能放进 L2 | fp32 加法：$12n\le L_2$；fp16 $N\times N$ 矩阵乘法：$6N^2\le L_2$ | $L_2$ 在 A100、H100 和 B200 上分别为 40、50 和 126.5 MiB（A100 的“40 MB”按 MiB 理解）：在 H100 上 $n\le4{,}369{,}066$，$N\le2{,}956$；在 B200 上，数据量达到 $L_2$ 的一半到全部之间时，就开始失去它在 L2 中的位置（Li 等，2026） |
+| `do_bench` 的分位数 | 排序后的时间 $a$，点 $p=q(n-1)$：$(1-(p-\lfloor p\rfloor))\,a_{\lfloor p\rfloor}+(p-\lfloor p\rfloor)\,a_{\lceil p\rceil}$ | `triton.testing._quantile`，即 NumPy 默认的线性方法；含一个离群值的八次计时：中位数 0.1045，均值 0.123125 |
+| 连续副本的字节数 | $2RCe$ | $R\times C$ 张量的每个元素读一次、写一次，每个 $e$ 字节；与 RMSNorm 前向传播搬运的一样多，所以 bf16 下 $65{,}536\times768$ 时为 0.403 GB 而不是 0.202 GB |
+| 在一个 kernel 中做残差加法和归一化 | $(4RC+C)e$ | 读 $h$、$a$ 和增益，写出和与 $y$；这是 Inductor 为用 PyTorch 写成的这一步生成的融合代码至少需要的 |
+| 先做加法，再做算子后面的归一化 | $(5RC+C)e+4R$ | 归一化把和读回来，并写出 1/rms，多出 $RCe+4R$：对 float32 下 124M 模型的微批量，每对 0.202 GB，24 对共 4.84 GB |
+| 一个维度取 $n$ 种大小时编译的图数 | $\min(n,8)$；$\min(n,2)$；1 | `dynamic=False`；默认值 `None`；`dynamic=True`。PyTorch 2.16 的 `recompile_limit` 为 8；超过之后，调用以 eager 模式运行，在 `fullgraph=True` 下则抛出 `FailOnRecompileLimitHit` |
+| FP8 缩放因子和量化后的值 | $s=\max_i\lvert x_i\rvert/F$，$\hat x_i=s\cdot\mathrm{fp8}(x_i/s)$ | E4M3 时 $F=448$，E5M2 时为 57,344；最大值取遍一个张量、一行、一个 1 × 128 分块或一个 128 × 128 块 |
+| E4M3 在哪里损失精度 | 低于 $2^{-6}s=\max\lvert x\rvert/28{,}672$：次正规数；低于 $2^{-10}s=\max\lvert x\rvert/458{,}752$：零 | 在正规数范围内，无论缩放因子是多少，舍入都让值移动至多其自身的 $2^{-4}$；在像 LLaMA2-7B 那样的激活上每个张量一个缩放因子：22.8% 为次正规数，1.54% 为零 |
+| 沿 $K$ 带缩放因子的乘积 | $c_{ij}=\sum_g a_{ig}\,b_{gj}\sum_{k\in g}q_{ik}\,q_{kj}$ | $g$ 为沿 $K$ 每 128 个元素组成的组（$A$ 的 1 × 128 分块，$B$ 的 128 × 128 块）；取 BK = 128 时，每一步的部分乘积先缩放，再加上去。沿 $K$ 不变的缩放因子在循环之后乘到累加器上一次 |
+| 一个块的 MX 缩放因子（Rouhani 等，2023，算法 1） | $X=2^{\lfloor\log_2\max_i\lvert V_i\rvert\rfloor-e}$，存储为 E8M0 字节 $\lfloor\log_2\max_i\lvert V_i\rvert\rfloor-e+127$ | 每块 32 个元素；E4M3 时 $e=8$；缩放后大于 448 的元素被钳制；MXFP8、MXFP6 和 MXFP4 每个元素分别为 8.25、6.25 和 4.25 位 |
+| 屋顶线上的 FP8 矩阵乘法 | $2MNK$ 次浮点运算，速率为 1,979 TFLOP/s（H100）或 4,500（B200）；脊点 $1{,}979/3.35=591$ FLOP/字节 | 稠密；FP8 输入和 bf16 输出搬运 $MK+KN+2MN$ 字节；在 H100 上，4,096³ 乘积需要 69.4 µs，bf16 下为 139.0 µs |
+| 一步的峰值内存，124M 模型 | $18P+N\,L\,(16d+4d_{kv}+6d_{\rm ff}+4h+8)+\text{损失}$ | $P=123{,}587{,}328$ 个参数（权重、梯度、Adam 的矩、自动混合精度的 bf16 副本）；预训练实战对编译后各块的统计：$b=64$ 时，用 eager、编译后和融合的损失分别为 96.5、38.8 和 24.4 GB |
+| 带残差加法和转换的 RMSNorm，每词元字节数 | eager CUDA $28d+12$；编译后 $(12d+4)+((2k+14)d+4)$；自定义算子 $(24d+4)+((2k+30)d+4)$ | fp32 残差流，bf16 乘积，有 $k$ 个乘积读取归一化的输出；eager 的加法和转换单独统计；接过加法并以 bf16 写出的算子在 $k\ge2$ 时需要 $(12d+4)+((2k+18)d+4)$ |
+| 一个训练步的屋顶线 | $\sum_{\text{部分}}\max(\text{字节数}/3.35\,\text{TB/s},\ \text{浮点运算次数}/989\,\text{TFLOP/s})$ | 一块 H100，没有重叠：这是一个下限。对 124M 模型的微批量，eager 为 219.74 ms，编译后为 85.61 ms，把本系列的 kernel 作为自定义算子时为 98.29 ms |
+| AdamW 对一个条目的第一次更新 | $\Delta w=-\eta\,g/(\lvert g\rvert+\epsilon)$ | 偏差修正后的矩 $\hat m=g$，$\hat v=g^2$；只要 $\lvert g\rvert\gg\epsilon$ 就是 $\pm\eta$，所以被舍入改变的极小梯度会让权重移动 $\eta$ 的一部分 |

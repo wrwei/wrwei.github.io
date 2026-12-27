@@ -115,3 +115,56 @@ lead: 查阅课程中使用的术语。
 | 滑动窗口注意力（sliding-window attention） | 每个查询只看到截至它自己的最后 $W$ 个键；代价按 $TW$ 而不是 $T^2$ 增长，循环两端都有界 |
 | 融合 RoPE（fused RoPE） | 在注意力 kernel 加载 $q$ 和 $k$ 时就按它们位置的角度旋转它们，并在存储之前把 $dq$ 和 $dk$ 转回去，而不是单独遍历内存 |
 | 溢出位置（spill placement） | 编译出的代码中溢出指令（`STL`、`LDL`）所在的位置：在循环之前或之后代价很小，在最内层循环中则每一遍都要付出 |
+
+## 生产中的 kernel {#part3}
+
+| 术语 | 含义 |
+|---|---|
+| 流（stream） | GPU 的工作队列；一次启动把一个 kernel 加入其中，并在 kernel 运行之前就返回 |
+| CUDA 事件（CUDA event） | 记录在流中的一个记号，GPU 到达它时给它打上 GPU 的时间戳；`start.elapsed_time(end)` 给出两个事件之间的毫秒数，不涉及主机时钟 |
+| `triton.testing.do_bench` | Triton 的计时器：一次不计时的调用（编译在这次调用中完成），一个由五次清空过的运行得出的估计，以毫秒确定次数的预热运行和计时运行，每次计时运行之前清空 L2；默认返回均值，也可以返回分位数 |
+| L2 清空（L2 flush） | 在计时运行之前把一个比 L2 大的缓冲区（`do_bench` 中为 256 MiB）清零，使 kernel 的张量像在模型内部那样来自 HBM |
+| 热与冷（hot and cold） | 热的基准测试在仍留在 L2 中的张量上重复运行 kernel；冷的基准测试先把它们逐出；B200 上解码步的一个 NVFP4 矩阵乘积，热时需要 7.09 µs，从 HBM 流式读取时需要 12.64 µs（Li 等，2026） |
+| `do_bench_cudagraph` | 为捕获在一个 CUDA 图中、重放十次的调用计时，所以不对任何启动计时；它不清空 L2 |
+| 受限于启动的计时（launch-bound timing） | 每次调用一对事件的计时，由于 kernel 比启动还短，它测到的是主机的启动；在 B200 上，对需要 4 到 37 µs 的乘积，`do_bench`（Triton 3.7.1，代码与 3.9.0 相同）读出约 84 µs（Li 等，2026） |
+| 达到的带宽（achieved bandwidth），达到的 FLOP/s | kernel 的必需字节数或浮点运算次数，除以它测得的时间 |
+| Proton | Triton 的性能分析器（`triton.profiler`）：按命名的作用域给出 kernel 时间，根据附上的指标给出达到的带宽和 FLOP/s，给出 `util`，并做带停顿原因的程序计数器采样；命令行工具为 `proton` 和 `proton-viewer` |
+| 停顿原因（stall reason） | 被采样的线程束无法发出指令的原因（`stalled_long_scoreboard`、`stalled_barrier` 等），由 Proton 的 `pcsampling` 模式或 Nsight Compute 按源代码行统计 |
+| Nsight Compute（`ncu`） | NVIDIA 的 kernel 性能分析器：为选定的启动收集硬件计数器，给出相对于峰值的吞吐量、缓存命中率、实际达到的占用率，以及按源代码行列出的停顿原因 |
+| 锁定时钟（clock locking） | 固定 SM 时钟和显存时钟（`nvidia-smi --lock-gpu-clocks`，`triton.testing` 中的 `set_gpu_clock`），以得到可复现的计时；峰值 FLOP/s 随时钟成比例变化 |
+| 自动调优器的缓存 | 在内存中：进程存续期间每个键（键参数和张量的数据类型）所选的配置；在磁盘上，用 `cache_results=True` 或 `TRITON_CACHE_AUTOTUNING=1` 时，计时结果保存在 `TRITON_CACHE_DIR` 中 |
+| 图中断（graph break） | Dynamo 停止记录、用普通 Python 运行一段代码、再开始一张新图的地方；两侧的运算无法融合，`fullgraph=True` 会失败 |
+| 守卫（guard） | 关于输入的一个条件，例如张量的大小或数据类型，Dynamo 在重用一张编译好的图之前检查它；守卫不通过就意味着一次重新编译 |
+| fake 张量（FakeTensor） | 带有形状、数据类型、步长和设备但不带数据的张量；Dynamo、AOTAutograd 和 Inductor 都用它们来追踪，所以 kernel 启动无法在它们上面运行 |
+| 自定义算子（custom op） | 用 `torch.library.custom_op` 以“namespace::name”注册的函数；`torch.compile` 把它记录为一个不透明的节点，它在任何设备上都能运行 |
+| schema | 算子的签名，由类型提示推断，例如 `(Tensor x, Tensor weight, float eps) -> (Tensor, Tensor)`；`Tensor(a!)` 标出算子会写入的参数 |
+| `mutates_args` | 算子会写入的参数；它必须准确，而修改自己输入的算子不能注册自动求导公式 |
+| fake 实现（fake implementation） | 用 `register_fake` 注册的函数：由输入的大小、数据类型、步长和设备给出输出的这些属性，不带数据，大小可以是符号化的 |
+| `register_autograd` | 给自定义算子一个反向函数，以及一个 `setup_context`，后者从输入和输出中保存反向传播需要的东西；两者都必须是可追踪的 |
+| `torch.library.opcheck` | 从四个方面测试一个算子的注册：它的 schema，它的自动求导注册，它的 fake 实现与真实输出的对照，以及 eager 模式与使用动态形状编译的对照 |
+| `triton_op` 和 `wrap_triton` | 一种自定义算子，`torch.compile` 会追踪它的函数体（PyTorch 运算，以及包在 `wrap_triton` 中的 Triton 启动），使 Inductor 能看到并编译其中的 kernel；它只在 GPU 上编译 |
+| 布局约束（layout constraint） | Inductor 必须为算子的输入提供的步长：对自定义算子，默认与 eager 模式完全相同；带 `torch.Tag.needs_contiguous_strides` 时为连续的；对 Triton kernel，为 eager 模式的步长顺序 |
+| 重新编译（recompilation） | 因为一次调用没有通过守卫而再次编译一个函数，例如遇到新的大小时；至多 `recompile_limit` 次，在 PyTorch 2.16 中为 8 |
+| SymInt | 符号化的大小，在为多种大小编译的图中代表一个维度所取的每个值；fake 实现以这种形式收到大小 |
+| 持久化归约（persistent reduction） | 把一整行放在一个块中的 Inductor kernel，用于沿最后一个轴、至多 1,024 个元素的归约；名字以 `triton_per_` 开头 |
+| E4M3 和 E5M2 | 两种 FP8 格式：3 个尾数位、最大值 448（PyTorch 的 `torch.float8_e4m3fn`，Triton 的 `fp8e4nv`），或者 2 个尾数位、最大值 57,344（`torch.float8_e5m2`，`fp8e5`）；Micikevicius 等（2022）建议权重和激活用 E4M3，梯度用 E5M2 |
+| 量化缩放因子（quantisation scale） | 低精度张量要乘以它才代表其值的那个数 $s$：张量存储为 $\mathrm{fp8}(x/s)$，通常把 $s$ 设成使最大值落在格式的最大值上 |
+| 按张量、按行和按块缩放（per-tensor, per-row and blockwise scaling） | 整个张量一个缩放因子，每行（或每列）一个，或者每块一个，例如 DeepSeek-V3 对激活用 1 × 128 分块、对权重用 128 × 128 块；只有沿 $K$ 不变的缩放因子才能在 K 循环之后乘到矩阵乘法的累加器上 |
+| 次正规数（subnormal） | 低于格式最小正规值（E4M3 中为 $2^{-6}$）的数，有效位更少；被缩放因子推到那里的值会损失精度，低于最小次正规数的一半时变为零 |
+| 巨量激活（massive activation） | 少数几个比其余激活大几千倍的激活之一（在 LLaMA2-7B 的一个隐状态中为 2,622，而绝对值的中位数为 0.2，Sun 等，2024）；它决定与它共用的任何缩放因子 |
+| MX 格式（microscaling，微缩放） | MXFP8、MXFP6 和 MXFP4：由 32 个元素组成的块，元素为 FP8、FP6 或 FP4，共用一个 E8M0 缩放因子（Rouhani 等，2023）；Blackwell 的张量核心在硬件中施加这些缩放因子 |
+| E8M0 | 只有指数的 8 位缩放因子格式：字节 $s$ 表示 $2^{s-127}$（`torch.float8_e8m0fnu`） |
+| `tl.dot_scaled` | Triton 对 MX 操作数的乘积，格式有 `"e2m1"`、`"e4m3"`、`"e5m2"`、`"bf16"`、`"fp16"`（3.9.0 中没有 FP6），缩放因子为形状 $[M,K/32]$ 和 $[N,K/32]$ 的 `uint8` 张量；在 B200 上为带 `.block_scale.block32` 的 `tcgen05.mma`，在 H100 上向上转换为 bf16 |
+| `max_num_imprecise_acc` | `tl.dot` 的一个上限，只对 `sm_90` 上的 FP8 起作用：张量核心沿 $K$ 累加多远之后，就把部分和加到 fp32 寄存器中；Triton 3.9.0 在那里的默认值是 $2^{30}$，即从不 |
+| K 主序（K-major） | 以 $K$ 方向连续的方式存储；FP8 `wgmma` 只接受共享内存中 K 主序的操作数，所以 $K\times N$ 的操作数让 H100 的构建付出 kernel 内的转置，而 $N\times K$（`nn.Linear` 保存权重的方式）则不会 |
+| `cvt.rn.satfinite` | H100 的构建把 fp32 转换为 FP8 所用的 PTX 转换指令：就近舍入，并饱和到有限值；解释器的转换这两点都做得不对 |
+| `tl.math.div_rn` | 按 IEEE 就近舍入的除法（`div.rn.f32`）；Triton 对 fp32 的 `/` 则编译成 `div.full.f32`，所以在 GPU 上做逐位测试需要 `div_rn` |
+| `min_dot_size` | NVIDIA 后端对编译后的 `tl.dot` 要求的最小 $K$：FP8 为 32，16 位类型为 16，fp32 为 8，fp64 为 4；解释器接受 1 |
+| 反向算子（backward operator） | 注册为第二个自定义算子、并从交给 `register_autograd` 的公式中调用的反向 kernel，使 AOTAutograd 能用 fake 张量追踪反向传播 |
+| 自动混合精度规则（autocast rule） | `torch.library.register_autocast(op, device, dtype)`：在自动混合精度区域内，算子的浮点输入在它运行之前转换为 `dtype`，就像自动混合精度对其列表上的运算所做的那样 |
+| `use_triton` 开关 | 综合项目在 `GPTConfig` 中的字段，它用本系列的 kernel 替换 RMSNorm、SwiGLU 的激活、注意力和损失，同时保留每个参数的名字，所以检查点能加载进任一版本 |
+| 融合墙（fusion wall） | 自定义算子在编译后的图中设下的边界：Inductor 把它当作外部 kernel 运行，不跨越它融合任何东西，所以相邻的加法和转换变成了各自单独的 kernel |
+| 混合顺序归约（mix-order reduction） | Inductor 把对同一个张量沿不同维度的归约融合进一个 kernel，例如归一化在反向传播中按行和按列的求和；在 PyTorch 2.16 中默认开启 |
+| eager、编译后和 Triton 版本 | 统计综合项目一步的三种方式：按分派运行的 PyTorch 算子；最佳情况下 Inductor 的融合 kernel；以及作为自定义算子的本系列 kernel，由 Inductor 融合它们之间的东西 |
+| 布局复制（layout copy） | kernel 只接受或只返回连续张量时所迫使的复制；对 124M 模型，库中的注意力每层需要三次：$V$ 的、$dO$ 的，以及把 $dV$ 复制回 $V$ 的布局；PyTorch 的融合注意力读取带步长的输入、并按每个输入的布局返回其梯度，从而避免了这些复制 |
+| 回退路径（fallback path） | 始终只差一个标志（`USE_TRITON=0`）的 PyTorch 实现，加载同样的检查点，所以一次运行可以不用这些 kernel 而恢复 |
