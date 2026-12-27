@@ -412,7 +412,8 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, stride_am, stride_ak, stride_bk,
 
 
 def matmul(a, b, BM=64, BN=64, BK=32, group_m=8):
-    """A @ B in a's dtype, accumulated in fp32. tl.dot needs every tile side to be at least 16."""
+    """A @ B in a's dtype, accumulated in fp32. In Triton 3.9.0 tl.dot needs BK of at least 16 for 16-bit
+    inputs and 8 for fp32 (min_dot_size); BM and BN have no minimum."""
     (M, K), (K2, N) = a.shape, b.shape
     assert K == K2 and a.dtype == b.dtype
     c = torch.empty(M, N, dtype=a.dtype, device=a.device)

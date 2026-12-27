@@ -263,7 +263,8 @@ scalars, `tl.max`/`tl.sum`/`tl.cumsum`, `tl.where`, `tl.exp`/`exp2`/`log`/`log2`
 fp32 and fp64 (and fp8, which it widens to fp16: exact), `tl.trans`, `tl.atomic_add` on fp32, fp64 and int32, user
 `@triton.jit` helpers, `tl.rand`, `tl.multiple_of`, `tl.static_assert`, `tl.debug_barrier` (a no-op), `tl.device_print`
 (prints each program's index), and tensor descriptors (`tl.make_tensor_descriptor` load and store, ragged edges
-included, given `triton.set_allocator` and 16-byte-aligned strides).
+included, with 16-byte-aligned strides; the interpreter does not need `triton.set_allocator`, which a GPU does
+for device-side descriptors, so launchers call it anyway).
 
 Not handled, or different from a GPU:
 - **bf16 arithmetic is wrong.** bf16 is stored as raw `uint16` and NumPy adds, multiplies, compares and sums the bit
@@ -384,3 +385,16 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
 7. A missing mask is not caught in the interpreter; Lesson 1 should say so when it introduces masks.
 8. Use `gradcheck(..., fast_mode=True)` for attention; full mode is minutes.
 9. The GPU path (`TRITON_INTERPRET=0`) is written but untested here.
+
+## Found while writing the lessons
+
+- Lesson 2: a softmax's warp shuffles grow as 5 + log2(num_warps) per reduction (sm_90, fp16, BLOCK 1,024: 10, 12,
+  14, 16, 18 for 1 to 16 warps), with 4 bytes of shared memory per warp; on sm_100 the fp32 maximum uses
+  `redux.sync.max.f32`; SASS shows `MUFU.EX2` per exponential and one `MUFU.RCP`; vector loads need `n_cols`
+  marked as a multiple of 16. The row kernels compute `row * stride` in int32, which overflows past 2^31 elements.
+- Lesson 3: ptxas caps a thread at 65,536 / (32 · num_warps) registers, so a one-block softmax over 50,304 entries
+  spills at every num_warps (312 bytes per thread at 16 warps on sm_80, 376 on sm_90).
+- Lesson 4: if K is not a multiple of 16, only A's loads lose `cp.async` pipelining; 128 × 256 tiles with 4 warps
+  spill 1,584 bytes on sm_80 and 816 on sm_90, none on sm_100; `matmul` registers at 8 warps and 3 stages are 185
+  (sm_80), 124 (sm_90) and 98 (sm_100).
+
