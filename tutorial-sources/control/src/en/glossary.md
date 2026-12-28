@@ -64,3 +64,61 @@ lead: Look up the terms used in the lessons.
 | Quarter-amplitude decay | Ziegler and Nichols' target: each peak of the response a quarter the size of the one a period before. |
 | SIMC rules | Skogestad's tuning rules (2003) from a first-order model with a delay, with one knob, the closed-loop time constant $\tau_c$. |
 | Half rule | Skogestad's model reduction: half of the second-largest time constant goes to $\tau_1$ and half to the delay, and every smaller one to the delay. |
+
+## Analysis and design {#part2}
+
+| Term | Meaning |
+|---|---|
+| Frequency response | $G(j\omega)$, the transfer function on the imaginary axis: the gain and phase a stable system applies to a sinusoid of frequency $\omega$. |
+| Gain (of a frequency response) | $\lvert G(j\omega)\rvert$, the factor by which a sinusoid's amplitude is multiplied. |
+| Phase (of a frequency response) | $\arg G(j\omega)$, the angle by which a sinusoid is shifted; negative means a lag. |
+| Bode plot | Gain in decibels and phase in degrees, both against frequency on a logarithmic axis. |
+| Decibel | $20\log_{10}$ of a gain: a factor of 10 is 20 dB, 2 is 6.02 dB, $1/\sqrt2$ is $-3.01$ dB. |
+| Corner frequency | The frequency $p$ of a real pole or zero $1+s/p$, where its two asymptotes meet. |
+| Asymptotes | The straight lines a Bode sketch is made of: flat below a corner, sloping 20 dB per decade for each pole or zero above it. |
+| Resonant peak | The largest gain of a lightly damped system, above its value at zero frequency: 1.747 at 1.811 rad/s for $\zeta=0.3$, $\omega_n=2$ rad/s. |
+| Bandwidth | The frequency at which a system's gain has fallen to $1/\sqrt2$ (3.01 dB below) of its value at zero frequency; python-control's `bandwidth` uses exactly 3 dB. |
+| Impulse response | $g(t)=Ce^{At}B$, the output after a unit impulse at $t=0$ from rest. |
+| Convolution | $(g*u)(t)=\int_0^tg(t-\sigma)u(\sigma)\,d\sigma$, the output of a linear time-invariant system from rest. |
+| Eigenfunction of a system | An input that comes out multiplied by a number: $e^{j\omega t}$ comes out multiplied by $G(j\omega)$. |
+| Argument principle | As $s$ goes once clockwise round a closed curve, $f(s)$ goes clockwise round the origin as many times as $f$ has zeros minus poles inside it. |
+| Nyquist contour | Up the imaginary axis and back round a large half-circle through the right half-plane: a clockwise curve enclosing it. |
+| Nyquist plot | The curve $L(j\omega)$ in the complex plane; usually drawn for $\omega>0$, the negative frequencies giving its mirror image. |
+| Nyquist criterion | $Z=N+P$: closed-loop poles in the right half-plane equal the clockwise encirclements of −1 plus the open-loop poles there. |
+| Gain margin | The factor by which the loop gain can grow before the closed loop goes unstable, $1/\lvert L\rvert$ where the phase is −180°. |
+| Phase margin | The extra phase lag the loop can take, $180°+\arg L$ where $\lvert L\rvert=1$. |
+| Phase crossover frequency | $\omega_{pc}$, where $\arg L=-180°$; python-control's `margin` calls it `wcg`. |
+| Gain crossover frequency | $\omega_{gc}$, where $\lvert L\rvert=1$; python-control's `margin` calls it `wcp`. |
+| Delay margin | The largest delay a loop survives, $\varphi_m/\omega_{gc}$ with $\varphi_m$ in radians. |
+| Sensitivity function | $S=1/(1+L)$, the factor by which feedback changes an output disturbance and a relative error in the plant. |
+| Complementary sensitivity function | $T=L/(1+L)$, the gain from reference and from sensor noise to the output; $1/\lvert T\rvert$ bounds the relative model error the loop tolerates. |
+| Peak sensitivity | $M_s=\max_\omega\lvert S(j\omega)\rvert$, the inverse of the shortest distance from the Nyquist plot to −1; python-control's `sm` is $1/M_s$. |
+| Relative degree | The number of poles of a transfer function minus the number of zeros. |
+| Waterbed effect | Bode's integral at work: reducing $\lvert S\rvert$ below 1 over one band raises it above 1 over another. |
+| Time delay | $e^{-s\tau}$: no change of gain, a phase of $-\omega\tau$ radians. |
+| Padé approximation | A ratio of polynomials matching the Taylor series of $e^{-s\tau}$ to its first $2n+1$ terms (`ct.pade(tau, n)`); an approximation, good at low frequency. |
+| $z$-transform | $X(z)=\sum_{k\ge0}x_kz^{-k}$ of a sequence; a shift one step ahead multiplies it by $z$, less a term for the starting value. |
+| Discrete transfer function | $H(z)=C(zI-A_d)^{-1}B_d+D$, the $z$-transform of the output over that of the input, from rest. |
+| Unit circle | $\lvert z\rvert=1$, the image of the imaginary axis under $z=e^{sh}$; discrete poles inside it give decaying modes. |
+| Spectral radius | The largest eigenvalue modulus of a matrix; the loop $x_{k+1}=Mx_k$ is stable when it is below 1. |
+| Bilinear (Tustin) map | The substitution $s=\tfrac2h\tfrac{z-1}{z+1}$, trapezoidal integration; keeps a stable design stable and changes $C$ and $D$ as well as $A$ and $B$. |
+| Prewarping | Adjusting a continuous design so that the bilinear map's bent frequency axis lands one chosen frequency exactly. |
+| Nyquist frequency | $\pi/h$, half the sampling frequency $2\pi/h$; only frequencies below it can be told apart from samples. |
+| Alias | A component above the Nyquist frequency that appears in the samples as a slower one, as a 20 s burst read every 15 s appears as a 60 s wave. |
+| Deadbeat | Reaching the target in a finite number of samples: every discrete pole at $z=0$. Kubernetes' ratio rule is deadbeat when its metric is current. |
+| Dead zone | A band of error inside which a controller does nothing; Kubernetes' tolerance of ±0.1 on the ratio of metric to target. |
+| Rate limit | A bound on how fast a controller's output may change; Kubernetes' scale-up cap of $\max(2\times\text{current},4)$ replicas per sync. |
+| Stabilisation window | Kubernetes' scale-down rule: the replica count may fall only to the largest recommendation of the last 300 s, a running maximum that delays decreases without limiting their size. |
+| State feedback | A control law $u=-Kx$ that uses the whole state; the closed loop is $\dot x=(A-BK)x$. |
+| Controllable | The input can take the state from any point to any other in finite time; $\operatorname{rank}W_c=n$. |
+| Controllability matrix | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$, whose columns span every state the input can reach. |
+| Controllability Gramian | $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$ of a stable system; $x^{\mathsf T}W^{-1}x$ is the least input energy that reaches $x$ from rest. |
+| Observable | The initial state can be worked out from the output and the known input over a finite time; $\operatorname{rank}W_o=n$. |
+| Observability matrix | $W_o$, the rows $C,CA,\dots,CA^{n-1}$ stacked, which map the state to the output and its derivatives. |
+| Duality | Observability of $(A,C)$ is controllability of $(A^{\mathsf T},C^{\mathsf T})$, so an observer gain is designed as a state-feedback gain. |
+| Pole placement | Choosing $K$ so that $A-BK$ has eigenvalues you name; possible for every choice exactly when the system is controllable. |
+| Ackermann's formula | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$, the unique pole-placing gain for one input. |
+| `place` | python-control's pole placement, SciPy's `place_poles` with the method of Tits and Yang (1996); handles several inputs, refuses a pole repeated more than $\operatorname{rank}B$ times. |
+| Observer | A copy of the model, driven by the input and corrected by $L(y-C\hat x)$, whose state $\hat x$ estimates the plant's. |
+| Estimation error | $e=x-\hat x$; for an observer it obeys $\dot e=(A-LC)e$ whatever the input. |
+| Separation principle | With $u=-K\hat x$, the closed-loop poles are those of $A-BK$ together with those of $A-LC$, so the two gains are designed apart. |
