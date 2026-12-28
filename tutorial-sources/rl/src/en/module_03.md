@@ -173,7 +173,7 @@ Next to the pit the best moves step away from it: from the cell left of the pit 
 
 ## Elsewhere on this site {#elsewhere}
 
-[Mathematical Foundations, Module 15](../math/module_15_EN.html#s6) proves the contraction theorem in one dimension and shows why a small last change can mislead a stopping rule. [Computer Science Fundamentals, Module 8](../cs/module_08_EN.html#s4) introduces dynamic programming as an algorithm design method; value iteration applies the same idea of reusing the answers to smaller problems.
+[Mathematical Foundations, Module 15](../math/module_15_EN.html#s6) proves the contraction theorem in one dimension and shows why a small last change can mislead a stopping rule. [Computer Science Fundamentals, Module 8](../cs/module_08_EN.html#s4) introduces dynamic programming as an algorithm design method; value iteration applies the same idea of reusing the answers to smaller problems. [Control Theory, Module 9](../control/module_09_EN.html#riccati) runs value iteration on a linear system with a quadratic cost, where every value function is a quadratic form $x^\top Px$ that one matrix holds exactly: each sweep is a step of the Riccati recursion, with costs for rewards, a minimum for the maximum and no discount, and it converges because the system can be stabilised, not because of a contraction. For $x_{k+1}=x_k+u_k$ with unit weights, the sweeps from $p=1$ give $3/2$, $8/5$, $21/13$ and $55/34$, ratios of Fibonacci numbers that converge to the golden ratio, 1.618.
 
 ## Exercises {#exercises}
 

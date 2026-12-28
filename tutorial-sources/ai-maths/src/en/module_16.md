@@ -99,6 +99,8 @@ k=7: +0.2+4.4i +0.2+4.4i
 
 [Module 3](../ai/module_03_EN.html#s2) of the AI series introduces convolution in "Cross-correlation or convolution", writes it as a Toeplitz matrix in "The convolution as a matrix", and derives the backward pass in "The backward pass, and the transposed convolution". [Its section on segmentation](../ai/module_03_EN.html#s12) uses the transposed convolution to upsample. [Module 5](../ai/module_05_EN.html#s10) builds the Fourier neural operator.
 
+[Module 5 of the Control Theory series](../control/module_05_EN.html#bandwidth) uses the continuous form of this theorem. A linear system's output is the convolution of its input with its impulse response, so its frequency response is the Fourier transform of the impulse response, and each sinusoid in the input is scaled and shifted on its own. A CPU package whose power switches between 50 W and 30 W every 30 s turns the square wave's harmonics of ±12.732, ±4.244 and ±2.546 W into temperature swings of ±2.0513, ±0.2643 and ±0.0965 K, falling as $1/k^2$ instead of $1/k$, and together they add up to ±2.2848 K, the swing that a solution in the time domain gives.
+
 ## Exercises {#exercises}
 
 :::: exercise A kernel and a stride {#ex-16-1} ★

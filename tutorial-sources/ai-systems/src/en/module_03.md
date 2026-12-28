@@ -186,7 +186,7 @@ PyTorch's `DataLoader` follows this design: `num_workers` processes load batches
 
 ## Elsewhere on this site {#elsewhere}
 
-[AI Module 10](../ai/module_10_EN.html#s12) states Little's law and applies it to serving, with latency percentiles and load tests. [Computer Science Fundamentals, Module 10](../cs/module_10_EN.html#s1) covers the scheduling of the threads and processes that run each stage.
+[AI Module 10](../ai/module_10_EN.html#s12) states Little's law and applies it to serving, with latency percentiles and load tests. [Computer Science Fundamentals, Module 10](../cs/module_10_EN.html#s1) covers the scheduling of the threads and processes that run each stage. [Control Theory, Module 1](../control/module_01_EN.html#loops) treats a queue as the integral of arrivals minus service: six replicas that each serve 10 requests a second fall behind arrivals of 90 by 30 a second, 1,800 requests in a minute, and an autoscaler that adds replicas at a rate proportional to its queue error swings for ever instead of settling. [Its Module 12](../control/module_12_EN.html#compare) designs autoscalers for a service whose replicas take 30 s to start and whose metrics are 10 s old: a step from 60 to 90 requests a second waits 41 s to be seen and served, so a design without spare capacity lets the queue reach about 1,250, while Kubernetes' rule, which targets 70% utilisation, keeps it at 59 or below.
 
 ## Exercises {#exercises}
 

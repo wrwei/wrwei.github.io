@@ -46,6 +46,8 @@ print((A**4).tolist())
 ```
 :::
 
+[控制理论，模块 2](../control/module_02_ZH.html#state-space) 把线性系统 $d\mathbf x/dt=A\mathbf x$ 的矩阵对角化。由 $A=PDP^{-1}$，系统的每个自由运动都是特征向量的组合，每个特征向量乘以其特征值 $\lambda$ 对应的 $e^{\lambda t}$：负特征值给出衰减的运动，正特征值给出增长的运动。直流电机的特征值 $-2.0025$ 和 $-9.9975$ 给出两个衰减的运动，较慢的那个决定响应。[该系列的模块 8](../control/module_08_ZH.html#placement) 给系统加上输入，$d\mathbf x/dt=A\mathbf x+Bu$，并选取反馈 $u=-K\mathbf x$，使 $A-BK$ 具有设计者指定的特征值：[对小车上竖立的摆杆](../control/module_08_ZH.html#cartpole)，它把小车和倾倒的摆杆的特征值 $0$、$0$、$\pm3.97$ 换成 $-2$、$-3$、$-4$ 和 $-5$。
+
 ## 练习 {#exercises}
 
 :::: exercise 验证一个方向 {#ex-9-1} ★

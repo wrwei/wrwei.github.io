@@ -168,7 +168,7 @@ where $N(s)$ counts the visits to the position, $N(s,a)$ those of move $a$, and 
 
 ## Elsewhere on this site {#elsewhere}
 
-[Module 1](module_01_EN.html#regret) introduces the UCB bonus that UCT applies at every node, and [Module 3](module_03_EN.html#iteration) plans with a perfect model by dynamic programming. AI Module 9 trains language models with "sample, verify, keep", which, like AlphaZero, improves samples by search and then imitates them, in ["The simplest reinforcement learning"](../ai/module_09_EN.html#s8).
+[Module 1](module_01_EN.html#regret) introduces the UCB bonus that UCT applies at every node, and [Module 3](module_03_EN.html#iteration) plans with a perfect model by dynamic programming. AI Module 9 trains language models with "sample, verify, keep", which, like AlphaZero, improves samples by search and then imitates them, in ["The simplest reinforcement learning"](../ai/module_09_EN.html#s8). [Control Theory, Module 11](../control/module_11_EN.html#receding) plans at decision time too: model predictive control plans the next $N$ inputs with a known linear model and a quadratic cost, applies the first, measures where the system went and plans again, so its search is a quadratic programme solved exactly in milliseconds rather than a tree grown by sampling. [Its terminal cost](../control/module_11_EN.html#lqr) plays the part of AlphaZero's value network, valuing the states where the plan stops: with the exact cost-to-go there, a plan one step long already gives the best infinite-horizon controller, while without it a 20-step plan's gain is still $7.1\times10^{-4}$ from the best.
 
 ## Exercises {#exercises}
 

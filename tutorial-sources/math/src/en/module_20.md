@@ -411,7 +411,7 @@ Specify a feasible set, derive projections, solve one line-constrained quadratic
 
 **Exit task:** complete the simplex QP certificate, derive one projected step and its decrease coefficient, and diagnose the singular qualification and nonconvex stationary examples without conflating gap, attainment and feasibility.
 
-**Ready to move on:** you can connect constrained algorithms to feasible geometry and certificates. Probability next develops explicit models, conditioning and uncertainty, rather than treating numerical frequencies as unspecified mathematical facts. See the [course overview](index.html).
+**Ready to move on:** you can connect constrained algorithms to feasible geometry and certificates. Probability next develops explicit models, conditioning and uncertainty, rather than treating numerical frequencies as unspecified mathematical facts. [Control Theory, Module 11](../control/module_11_EN.html#qp) uses the KKT conditions to certify a controller's plan, a quadratic programme in 20 inputs with box constraints: for a cart 2 m from its target with acceleration limited to 1 m/s², the 14 inputs at the lower bound have gradients of at least .040, the 3 at the upper bound at most −.009 and the 3 inside below 10⁻⁶, and projected gradient descent reaches the same plan. See the [course overview](index.html).
 
 ## Notation and bilingual terminology {#terms}
 

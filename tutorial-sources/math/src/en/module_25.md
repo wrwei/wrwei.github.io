@@ -403,7 +403,7 @@ Derive both MLEs, the variance denominator identity, MSE decomposition, beta nor
 
 **Exit task:** compare MLE .8, posterior mean 5/7 and mode .75 for the ten-trial dataset. Explain their different objectives, then repair a duplicated update and a penalty whose coefficient was unchanged after averaging the residual loss.
 
-**Ready to move on:** you can derive and interpret a point estimate under an explicit model. Inference next adds confidence coverage, hypothesis tests and experimental protocols. See the [course overview](index.html).
+**Ready to move on:** you can derive and interpret a point estimate under an explicit model. Inference next adds confidence coverage, hypothesis tests and experimental protocols. [Control Theory, Module 10](../control/module_10_EN.html#bayes) applies Bayes' rule to a Gaussian prior and a Gaussian measurement: precisions add, and the posterior mean moves towards the measurement by the fraction P/(P+R). An autoscaler that predicts 60 requests per second with variance 16 and reads 70 with noise variance 9 moves to 66.4 with variance 5.76, narrower than both; alternated with a model's prediction, this update is the Kalman filter. See the [course overview](index.html).
 
 ## Notation and bilingual terminology {#terms}
 

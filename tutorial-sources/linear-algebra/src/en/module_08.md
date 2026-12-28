@@ -74,6 +74,8 @@ rank=2, residual norm=0.408
 ```
 :::
 
+[Control Theory, Module 12](../control/module_12_EN.html#identify) identifies a service from its logs by least squares. For each candidate delay $d$ it fits $s_k=b\,n_{k-d}$, the requests served in second $k$ against the replicas requested $d$ seconds earlier; with a single column, the normal equations give $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$. The residual is smallest at $d=31$ seconds, with $b=10.000$ requests per second per replica, while a fit that ignores the delay gives $b=9.352$ and a residual twelve times as large.
+
 ## Exercises {#exercises}
 
 :::: exercise Best constant {#ex-8-1} ★

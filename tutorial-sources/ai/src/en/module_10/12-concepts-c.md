@@ -566,6 +566,10 @@ the system. Use compatible averages over a sufficiently long interval. Applying
 it to a short overload run with a growing queue or mixing a nominal Poisson rate
 with an observed completion rate can give a misleading check.
 
+::: tip title="Control theory"
+[Control Theory, Module 7](../control/module_07_EN.html#hpa) reads Kubernetes' Horizontal Pod Autoscaler as a controller sampled every 15 s, whose tolerance of 0.1 is a dead zone and whose five-minute window holds the largest recent recommendation, so a scale-down waits five minutes; with a metric one sync old and no window, its replica count oscillates with a period of 90 s. [Its Module 12](../control/module_12_EN.html#compare) compares the rule with designed controllers on a service whose replicas take 30 s to start, and turns mean queues into waits with Little's law: after a step from 60 to 90 requests/s, a predictive controller's mean queue of 55.3 requests at 79.9 requests/s is a mean wait of 0.69 s, the autoscaler's 0.9 requests a wait of 0.011 s, bought with 29% more replica-hours.
+:::
+
 In Lab 3, chunked scheduling gives p50/p99 TTFT of about 1.09/2.89 s at nominal
 0.20 requests/s. At 0.25 they become 1.15/3.07 s, and at 0.30, 1.53/29.87 s.
 Cache growth and preemption contribute beyond the knee. The exact threshold

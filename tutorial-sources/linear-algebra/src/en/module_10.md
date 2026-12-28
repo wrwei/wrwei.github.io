@@ -52,6 +52,8 @@ print((x.T * A * x)[0])
 ```
 :::
 
+[Control Theory, Module 9](../control/module_09_EN.html#riccati) prices a controller's work with quadratic forms, $\mathbf x^\mathsf TQ\mathbf x$ for the state's distance from where it should be and $\mathbf u^\mathsf TR\mathbf u$ for the effort, with $Q$ positive semidefinite and $R$ positive definite, and finds that the least cost from each state is again a quadratic form, $\mathbf x^\mathsf TP\mathbf x$. For a mass pushed by a force, with $Q=I$ and $R=1$, it is $P=\begin{pmatrix}\sqrt3&1\\1&\sqrt3\end{pmatrix}$: positive definite, with the principal directions of the rotated bowl above and eigenvalues $\sqrt3+1$ and $\sqrt3-1$.
+
 ## Exercises {#exercises}
 
 :::: exercise Flat direction {#ex-10-1} ★

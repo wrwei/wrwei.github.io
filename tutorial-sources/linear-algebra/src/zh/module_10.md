@@ -52,6 +52,8 @@ print((x.T * A * x)[0])
 ```
 :::
 
+[控制理论，模块 9](../control/module_09_ZH.html#riccati) 用二次型为控制器的工作定价：$\mathbf x^\mathsf TQ\mathbf x$ 衡量状态离目标有多远，$\mathbf u^\mathsf TR\mathbf u$ 衡量所用的控制量，其中 $Q$ 半正定，$R$ 正定；它发现从每个状态出发的最小代价仍是一个二次型 $\mathbf x^\mathsf TP\mathbf x$。对受力推动的质量块，取 $Q=I$、$R=1$，得到 $P=\begin{pmatrix}\sqrt3&1\\1&\sqrt3\end{pmatrix}$：它正定，主方向与上面旋转的碗相同，特征值为 $\sqrt3+1$ 和 $\sqrt3-1$。
+
 ## 练习 {#exercises}
 
 :::: exercise 平坦方向 {#ex-10-1} ★

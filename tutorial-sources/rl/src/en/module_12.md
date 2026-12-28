@@ -108,7 +108,7 @@ An **agent** that uses tools over several turns, as in ["Tools and agents"](../a
 
 ## Elsewhere on this site {#elsewhere}
 
-AI Module 9 is the destination of this series: supervised fine-tuning in ["Templates, masking, packing and the limits of SFT"](../ai/module_09_EN.html#s3), and reinforcement learning from its section on reward models onwards. [Maths for AI and LLMs, Modules 12–14](../ai-maths/module_12_EN.html) give the mathematics of its gradients, ratios and preferences, and the [AI Agents series](../agent/index.html) builds agents that use tools over many turns.
+AI Module 9 is the destination of this series: supervised fine-tuning in ["Templates, masking, packing and the limits of SFT"](../ai/module_09_EN.html#s3), and reinforcement learning from its section on reward models onwards. [Maths for AI and LLMs, Modules 12–14](../ai-maths/module_12_EN.html) give the mathematics of its gradients, ratios and preferences, and the [AI Agents series](../agent/index.html) builds agents that use tools over many turns. At the other end of the map is continuous control: [Control Theory, Module 9](../control/module_09_EN.html#benchmark) follows Recht's survey, which treats reinforcement learning as optimal control with unknown dynamics and scores learned controllers against the linear quadratic regulator, whose optimum is known exactly. On a sampled double integrator, a model fitted by least squares from one episode of 10 steps gives a controller whose cost is within a relative $1.7\times10^{-5}$ of the optimum, while random search over the gains is still 26 times further away after 16,000 samples.
 
 ## Exercises {#exercises}
 

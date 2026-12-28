@@ -1648,6 +1648,8 @@ Eq(y(t), (C1*sin(3*t) + C2*cos(3*t))*exp(-t))
 rounds(pi - Float(3.141592653589793, 40), '1.22e-16'); rounds(sin(Float(3.141592653589793, 40)), '1.22e-16')
 ```
 
+[Module 3 of the Control Theory series](../control/module_03_EN.html#complex) reads how a system moves from where the roots of its characteristic equation lie in the complex plane, writing $j$ for $i$, as engineers do: the real part of a root decides whether its motion dies away, and the imaginary part how fast it oscillates. The roots $-0.6 \pm 1.908i$ of $r^2 + 1.2r + 4 = 0$ belong to a system that overshoots a step by 37.23% and peaks after $\pi/1.908 = 1.647$ seconds. [Its Module 2](../control/module_02_EN.html#linearise) linearises a model about an equilibrium by keeping the first-order terms of its Taylor expansion, and measures where that stops being true: for a pole balanced on a cart, the linear model's angular acceleration is within about 1% up to 12°, but at 30° it overstates the effect of the force on the cart by 18%.
+
 ## What you learned {#summary}
 
 - A power series $\sum c_n(x - a)^n$ converges absolutely for $\abs{x - a} < R$ and diverges for $\abs{x - a} > R$. The radius $R$, possibly 0 or $\infty$, usually comes from the ratio test; the endpoints $a \pm R$ must be tested separately.

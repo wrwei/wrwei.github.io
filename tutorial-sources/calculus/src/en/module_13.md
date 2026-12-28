@@ -1228,6 +1228,8 @@ same(x1313.subs(t, 3), exp(-3)*(cos(6) + sin(6)/2)); rounds(x1313.subs(t, 3), '0
 holds(abs(u_[0] - float(N(x1313.subs(t, 3), 20))) < 1e-9)
 ```
 
+[Module 2 of the Control Theory series](../control/module_02_EN.html#state-space) writes a pair of first-order equations such as the spring's $x' = v$, $v' = -2v - 5x$ as one equation for a vector, the state-space form that every model in that series takes, and [reads a step response](../control/module_02_EN.html#responses) from a few numbers: the time constant of a first-order equation, or the natural frequency $\omega_n = \sqrt{k/m}$ and damping ratio $\zeta = c/(2\sqrt{km})$ of a spring like those of Section 13.8. At $\zeta = 0.3$ the response to a step overshoots by 37.23%, whatever $\omega_n$ is. [Its Module 1](../control/module_01_EN.html#loops) models a car's speed with the first-order linear equation $1200v' = u - 60v + d$, where $u$ is the engine's force and $d$ the pull of the road, in newtons, so the time constant is 20 seconds; it then shows what feedback buys: on a 2% hill a fixed engine force lets the speed fall by 3.92 m/s, a controller that measures the speed by 0.356 m/s.
+
 ## What you learned {#summary}
 
 - A differential equation relates an unknown function to its derivatives; its order is that of the highest derivative. A solution makes the equation true on an interval, and you check one by substituting it. An initial value problem adds $y(t_0) = y_0$, and $y'(t_0) = v_0$ for a second-order equation.

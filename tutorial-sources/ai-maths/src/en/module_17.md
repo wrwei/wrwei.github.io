@@ -103,6 +103,8 @@ The first matrix doubles the length of the vector in one step and keeps it there
 
 [Module 4](../ai/module_04_EN.html#s4) of the AI series studies vanishing and exploding gradients, including "A bound from the singular values" and "Cliffs, and clipping". [Module 5](../ai/module_05_EN.html#s7) builds the GCN in "From message passing to the GCN", and [its next section](../ai/module_05_EN.html#s8) explains over-smoothing and "What message passing cannot tell apart".
 
+[Module 7 of the Control Theory series](../control/module_07_EN.html#zoh) samples a linear system $\dot x=Ax+Bu$ every $\Delta$ seconds, with the input held in between, and gets the recurrence $x_{k+1}=e^{A\Delta}x_k+\bar Bu_k$. The eigenvalues of $e^{A\Delta}$ are $e^{\lambda\Delta}$, so a stable system becomes a recurrence with spectral radius below 1, and a digital control loop is stable exactly when its spectral radius is below 1: a DC motor sampled every 0.1 s has eigenvalues 0.8185 and 0.3680, and its slow mode falls to 2% in 19.5 steps. Mamba discretises its state-space layers the same way, $\bar A=\exp(\Delta A)$.
+
 ## Exercises {#exercises}
 
 :::: exercise A hundred steps {#ex-17-1} ★

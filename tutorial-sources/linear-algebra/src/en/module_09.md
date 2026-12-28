@@ -46,6 +46,8 @@ print((A**4).tolist())
 ```
 :::
 
+[Control Theory, Module 2](../control/module_02_EN.html#state-space) diagonalises the matrix of a linear system $d\mathbf x/dt=A\mathbf x$. With $A=PDP^{-1}$, every free motion of the system is a combination of eigenvectors, each multiplied by $e^{\lambda t}$ for its eigenvalue $\lambda$: a negative eigenvalue gives a motion that decays, a positive one a motion that grows. A DC motor's eigenvalues $-2.0025$ and $-9.9975$ give two decaying motions, and the slower one sets the response. [Its Module 8](../control/module_08_EN.html#placement) drives the system with an input, $d\mathbf x/dt=A\mathbf x+Bu$, and chooses the feedback $u=-K\mathbf x$ so that $A-BK$ has eigenvalues the designer names: [for a pole balanced on a cart](../control/module_08_EN.html#cartpole), it replaces the eigenvalues $0$, $0$ and $\pm3.97$ of the cart and the falling pole by $-2$, $-3$, $-4$ and $-5$.
+
 ## Exercises {#exercises}
 
 :::: exercise Verify a direction {#ex-9-1} ★
