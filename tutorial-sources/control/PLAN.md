@@ -31,8 +31,8 @@ Software architects, systems engineers and ML engineers who want to design a fee
 tuning one by hand, read a control design in a systems model, or see what RL's continuous control is
 built on. They know Python and NumPy and have met derivatives, simple differential equations,
 matrices and eigenvalues, at the level of Calculus Modules 1 to 13 and Linear Algebra Modules 1 to 9,
-or Mathematical Foundations Modules 9 to 17. Complex numbers are not taught anywhere on the site, so
-Lesson 3 teaches the part control needs.
+or Mathematical Foundations Modules 9 to 17. Complex numbers appear on the site only in Calculus,
+Module 15 (Euler's formula and oscillations), so Lesson 3 teaches the part control needs and links there.
 
 ## Where it lives
 
@@ -233,7 +233,7 @@ gets the browser tests (maths rendering, links, page errors, phone width).
 - **Continuous and discrete time.** Classical control is taught in continuous time and implemented in
   discrete time. Lessons 1 to 6 keep both visible (every continuous design is also simulated as code);
   Lesson 7 makes the translation exact.
-- **Complex numbers.** Not taught elsewhere on the site; Lesson 3 must carry them without becoming a
+- **Complex numbers.** Only Calculus, Module 15 touches them; Lesson 3 must carry them without becoming a
   complex-analysis course.
 
 ## Out of scope
