@@ -328,8 +328,9 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     """Gain margin (as a factor), phase margin (degrees) and the crossover frequencies of a loop L.
 
     The phase is unwrapped along a logarithmic grid. The gain margin is 1/|L| at the lowest frequency where
-    the phase crosses -180 degrees (inf if it never does); the phase margin is 180 + phase at the lowest
-    frequency where |L| falls through 1 (inf if it never does). Crossings are refined by Brent's method."""
+    the phase crosses an odd multiple of -180 degrees (inf if it never does); the phase margin is 180 + phase
+    at the lowest frequency where |L| falls through 1, reduced to (-180, 180] (inf if |L| never falls through
+    1). Crossings are refined by Brent's method."""
     w = np.logspace(np.log10(wmin), np.log10(wmax), points)
     Lw = freqresp(num, den, w, delay)
     mag = np.abs(Lw)
@@ -345,11 +346,15 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
         return p + 2 * np.pi * np.round((ref - p) / (2 * np.pi))
 
     gm, wpc = math.inf, math.nan
-    shifted = ph + np.pi
-    idx = np.nonzero(np.sign(shifted[:-1]) * np.sign(shifted[1:]) < 0)[0]
+    # The unwrapped phase of a loop with unstable poles can start a whole turn away from the true one (the
+    # CartPole's starts at 0 instead of -360 degrees), so look for a crossing of any odd multiple of
+    # -180 degrees, and reduce the phase margin to (-180, 180].
+    turns = np.floor((ph + np.pi) / (2 * np.pi))
+    idx = np.nonzero(turns[:-1] != turns[1:])[0]
     if len(idx):
         k = idx[0]
-        wpc = sopt.brentq(lambda x: phase_at(x) + np.pi, w[k], w[k + 1], xtol=1e-14)
+        target = -np.pi + 2 * np.pi * max(turns[k], turns[k + 1])
+        wpc = sopt.brentq(lambda x: phase_at(x) - target, w[k], w[k + 1], xtol=1e-14)
         gm = 1 / abs(freqresp(num, den, wpc, delay))
     pm, wgc = math.inf, math.nan
     lm = np.log(mag)
@@ -357,7 +362,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     if len(idx):
         k = idx[0]
         wgc = sopt.brentq(lambda x: np.log(abs(freqresp(num, den, x, delay))), w[k], w[k + 1], xtol=1e-14)
-        pm = 180 + math.degrees(phase_at(wgc))
+        pm = (math.degrees(phase_at(wgc)) + 360) % 360 - 180
     return {"gm": gm, "pm": pm, "wpc": wpc, "wgc": wgc}
 
 

@@ -44,8 +44,13 @@ second.
   `c2d_tustin` returns all four so that the transfer function is exactly the continuous one under the map.
 - **Step metrics.** `step_metrics` takes the final value from `yss` (default: the last sample), as
   `control.step_info` takes it from the DC gain; pass `yss` when the run is too short to settle.
+  Pass `T` to `control.step_info` as well: without it, python-control picks a coarse grid (100 points, 0.116 s
+  for the second-order reference), and its rise time comes out 0.581 s instead of 0.661 s.
 - **PID timing.** The integral updates after the output is computed; the derivative acts on the measurement.
   So a reference step gives no derivative kick: the first output is exactly kp times the step plus u0.
+- **Margins of unstable plants.** For 2/(s − 1) the phase starts at −180° and rises, so `loops.margins` finds
+  no phase crossover (gain margin ∞); `control.margin` reports 0.5 at ω = 0, meaning the gain may fall by half.
+  Read margins of open-loop unstable plants with the Nyquist criterion (Lesson 6).
 - **Delays.** `margins(..., delay=τ)` handles e^(−sτ) exactly. python-control has no exact delay in `margin`;
   use `control.pade` only for simulation, and say it is an approximation.
 
@@ -68,8 +73,11 @@ second.
 ## Numbers found while building it
 
 - An autoscaler that integrates the queue's error (n' = ki (q − q*)) on a queue (q' = λ − μ n) is an undamped
-  oscillator: q'' = −μ ki (q − q*). With μ = 10, ki = 0.02 the linearised discrete loop's eigenvalues have
-  modulus exactly 1. Adding kp = 2 ζ ωn / μ with ωn = √(μ ki) = 0.447 and ζ = 0.7, kp = 0.0626, settles at 9
-  replicas for 90 requests per second with the queue at its target of 20 (eigenvalue modulus 0.6115).
+  oscillator: q'' = −μ ki (q − q*). With μ = 10, ki = 0.02 and h = 1 s, the linearised discrete loop's
+  eigenvalues have modulus exactly 1 when the integral is updated before the output (incremental form, as
+  Lessons 1 and 4 simulate it). Adding kp = 2 ζ ωn / μ with ωn = √(μ ki) = 0.447 and ζ = 0.7, kp = 0.0626,
+  settles at 9 replicas for 90 requests per second with the queue at its target of 20 (modulus 0.6115).
+  With `loops.PID`'s ordering (integral updated after the output) the same gains give moduli 1.0954 (growing)
+  and 0.7576: the ordering of one line changes the loop at this sample period (Lesson 4, Exercise 4.3).
 - Gymnasium's CartPole integrates with Euler steps of 0.02 s; `NonlinearPlant` uses RK4 with substeps, so
   long open-loop runs differ slightly from Gymnasium's.
