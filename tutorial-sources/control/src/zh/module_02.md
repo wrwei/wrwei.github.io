@@ -214,7 +214,7 @@ M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}} .
 $$
 它只取决于 $\zeta$；$\omega_n$ 只决定时间尺度。响应与 1 的距离从不超过包络线 $e^{-\zeta\omega_nt}/\sqrt{1-\zeta^2}$，所以到 $\ln\big(50/\sqrt{1-\zeta^2}\big)/(\zeta\omega_n)$ 时响应已在 2% 以内，而常用的调节时间估计把这个对数换成 4：$t_s\approx4/(\zeta\omega_n)$。
 
-::: example 本系列的二阶基准
+::: example 本系列的二阶参考系统
 在 $\zeta=0.3$、$\omega_n=2$ rad/s 时，$\omega_d=2\sqrt{0.91}=1.9079$ rad/s，峰值出现在 $t_p=\pi/1.9079=1.6466$ s，超调量为 $e^{-0.3\pi/\sqrt{0.91}}=37.23\%$。调节时间的估计值为 $4/0.6=6.67$ s，包络线给出的上界为 6.60 s；第 6 部分的仿真在 5.616 s 时稳定下来，比两者都短。在 $\zeta=0.7$ 时超调量为 4.60%，这就是 $\zeta\approx0.7$ 成为常用设计目标的原因，但那里的估计值 2.86 s 短于仿真得到的 2.990 s：$4/(\zeta\omega_n)$ 是估计，而不是上界，包络线的 3.03 s 才是上界。
 ```check
 z_, w_, t_ = symbols('z_ w_ t_', positive=True)
