@@ -6783,6 +6783,9 @@ L 401.951948 15.486334
 </div>
 <p>对于 M/M/1 队列，平均服务时间为 <span class="math-i">S</span>，利用率为 <span class="math-i">\rho</span>，则系统内平均时间为 <span class="math-i">S/(1-\rho)</span>。利用率 <span class="math-i">0.5,0.8,0.9,0.95</span> 时，分别为 <span class="math-i">2S,5S,10S,20S</span>。假设包括泊松到达、指数服务时间、单服务器，以及低于容量的稳定到达率。LLM 服务器并不等同于该队列：batch 大小改变服务率，预填充与解码相互影响。公式展示拐点，而非给出精确时延。</p>
 <p><strong>Little 定律</strong> <span class="math-i">\bar n=\lambda\bar w</span> 在广泛条件下适用于稳定系统：系统内平均请求数，等于完成率乘以平均在系统时间。应采用足够长区间中的兼容平均值。将它用于队列持续增长的短过载运行，或混合名义泊松率与实测完成率，可能得到误导性检查。</p>
+<div class="callout tip"><div class="callout-label">提示 — 控制理论</div>
+<p><a href="../control/module_07_ZH.html#hpa">控制理论，模块 7</a> 把 Kubernetes 的水平 Pod 自动扩缩容器（HPA）看作每 15 s 采样一次的控制器：0.1 的容差是死区，五分钟的窗口保留最近最大的推荐值，因此缩容要等五分钟；指标滞后一个同步周期且没有窗口时，副本数以 90 s 为周期振荡。<a href="../control/module_12_ZH.html#compare">该系列的模块 12</a> 在副本启动需要 30 s 的服务上，把这条规则与设计出来的控制器作比较，并用 Little 定律把平均队列长度换算成等待时间：到达率从 60 请求/s 跳到 90 请求/s 后，预测控制器的平均队列为 55.3 个请求，在 79.9 请求/s 下即平均等待 0.69 s；HPA 的平均队列为 0.9 个请求，等待 0.011 s，代价是多出 29% 的副本小时。</p>
+</div>
 <p>实验 3 中，名义 0.20 请求/s 下，分块调度的 p50/p99 TTFT 约为 1.09/2.89 s。0.25 时变为 1.15/3.07 s，0.30 时为 1.53/29.87 s。拐点之后，缓存增长与抢占进一步影响时延。确切阈值属于该调度器、有限样本和成本模型，不能照搬为真实 GPU 服务器的容量承诺。</p>
 <figure class="fig" id="fig-10-17"><div class="fig-svg"><svg font-family="DM Sans, PingFang SC, Microsoft YaHei, Noto Sans SC, system-ui, sans-serif" xmlns:xlink="http://www.w3.org/1999/xlink" width="518.4pt" height="381.6pt" viewBox="0 0 518.4 381.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>

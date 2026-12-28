@@ -557,6 +557,17 @@
   <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
+        动态系统与控制
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
         综合项目
       
     </span>
@@ -582,7 +593,7 @@
 
 
 <h1 id="_1">数学主题索引<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本站各数学主题分别在哪里讲授。七个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型；形式化方法、计算机科学基础和强化学习则讲授各自需要的逻辑、离散数学和决策。</p>
+<p>本站各数学主题分别在哪里讲授。八个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型，控制理论把它们用于反馈回路；形式化方法、计算机科学基础和强化学习则讲授各自需要的逻辑、离散数学和决策。</p>
 <p>每一行中列在最前面的系列讲得最深。数字是模块编号，每个都链接到对应的中文模块。<a href="../">English</a></p>
 <p><strong>从哪里开始。</strong> 初学大学数学：从数学基础的<a href="../../math/diagnostic_ZH.html">入门诊断</a>或<a href="../../math/module_00_ZH.html">代数复习</a>开始。想学得更深：先学微积分，再学线性代数。为 AI 做准备：微积分和线性代数（或数学基础的 AI 路线），然后配合 AI 系列学习 AI 与大语言模型的数学基础。学习证明：用 Isabelle 学形式化方法。</p>
 <table>
@@ -620,6 +631,10 @@
 <tr>
 <td><a href="../../rl/index_ZH.html">强化学习</a></td>
 <td>强化学习</td>
+</tr>
+<tr>
+<td><a href="../../control/index_ZH.html">控制理论</a></td>
+<td>控制理论</td>
 </tr>
 </tbody>
 </table>
@@ -705,7 +720,7 @@
 </tr>
 <tr>
 <td>微分方程</td>
-<td>微积分 <a href="../../calculus/module_13_ZH.html">13</a>；数学基础 <a href="../../math/module_17_ZH.html">17</a></td>
+<td>微积分 <a href="../../calculus/module_13_ZH.html">13</a>；控制理论 <a href="../../control/module_02_ZH.html">2</a>；数学基础 <a href="../../math/module_17_ZH.html">17</a></td>
 </tr>
 <tr>
 <td>数列、级数与泰勒级数</td>
@@ -838,7 +853,7 @@
 </tr>
 <tr>
 <td>约束、拉格朗日乘子与对偶</td>
-<td>数学基础 <a href="../../math/module_20_ZH.html">20</a></td>
+<td>数学基础 <a href="../../math/module_20_ZH.html">20</a>；控制理论 <a href="../../control/module_11_ZH.html">11</a></td>
 </tr>
 <tr>
 <td>随机优化、Adam 与正则化</td>
@@ -897,7 +912,66 @@
 </tr>
 </tbody>
 </table>
-<h2 id="_8">综合项目<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_8">动态系统与控制<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>讲授位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>反馈、开环与闭环</td>
+<td>控制理论 <a href="../../control/module_01_ZH.html">1</a></td>
+</tr>
+<tr>
+<td>状态空间模型与线性化</td>
+<td>控制理论 <a href="../../control/module_02_ZH.html">2</a></td>
+</tr>
+<tr>
+<td>传递函数、极点与拉普拉斯变换</td>
+<td>控制理论 <a href="../../control/module_03_ZH.html">3</a></td>
+</tr>
+<tr>
+<td>PID 控制</td>
+<td>控制理论 <a href="../../control/module_04_ZH.html">4</a></td>
+</tr>
+<tr>
+<td>频率响应与伯德图</td>
+<td>控制理论 <a href="../../control/module_05_ZH.html">5</a>；AI 数学 <a href="../../ai-maths/module_16_ZH.html">16</a></td>
+</tr>
+<tr>
+<td>稳定裕度、奈奎斯特判据与时滞</td>
+<td>控制理论 <a href="../../control/module_06_ZH.html">6</a></td>
+</tr>
+<tr>
+<td>采样与数字控制</td>
+<td>控制理论 <a href="../../control/module_07_ZH.html">7</a>；AI 数学 <a href="../../ai-maths/module_17_ZH.html">17</a></td>
+</tr>
+<tr>
+<td>可控性、可观测性与极点配置</td>
+<td>控制理论 <a href="../../control/module_08_ZH.html">8</a></td>
+</tr>
+<tr>
+<td>最优控制：线性二次型调节器</td>
+<td>控制理论 <a href="../../control/module_09_ZH.html">9</a>；强化学习 <a href="../../rl/module_03_ZH.html">3</a></td>
+</tr>
+<tr>
+<td>状态估计：卡尔曼滤波器</td>
+<td>控制理论 <a href="../../control/module_10_ZH.html">10</a></td>
+</tr>
+<tr>
+<td>模型预测控制</td>
+<td>控制理论 <a href="../../control/module_11_ZH.html">11</a>；强化学习 <a href="../../rl/module_11_ZH.html">11</a></td>
+</tr>
+<tr>
+<td>系统辨识与自动扩缩容器</td>
+<td>控制理论 <a href="../../control/module_12_ZH.html">12</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">综合项目<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
