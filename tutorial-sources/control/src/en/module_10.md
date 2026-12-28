@@ -38,7 +38,7 @@ $$
 P^-_{k+1}&=AP^+_kA^\top+Q .
 \end{aligned}
 $$
-A linear map of a Gaussian is Gaussian, so the cycle closes: predict, correct, predict. For Gaussian noise the filter's mean and covariance are exactly the posterior given all the measurements so far ([Mathematical Foundations, Module 25](../math/module_25_EN.html#s5) builds posteriors one observation at a time); for any noise with these covariances it is still the best estimate that is linear in the measurements, in mean squared error. Two things stand out. The covariances never look at the data, so the gains can be computed before a single measurement arrives. And $Q$ and $R$ are the only knobs: they say how far to trust the model and the sensor.
+A linear map of a Gaussian is Gaussian, so the cycle closes: predict, correct, predict. For Gaussian noise the filter's mean and covariance are exactly the posterior given all the measurements so far ([Mathematical Foundations, Module 25](../math/module_25_EN.html#s5) updates a posterior with new data, for a beta prior); for any noise with these covariances it is still the best estimate that is linear in the measurements, in mean squared error. Two things stand out. The covariances never look at the data, so the gains can be computed before a single measurement arrives. And $Q$ and $R$ are the only knobs: they say how far to trust the model and the sensor.
 
 `loops.KalmanFilter` holds $\hat x$ and $P$; `predict(u)` forms the prior and `update(y)` the posterior. It writes $P^+$ in **Joseph form**, $(I-KC)P^-(I-KC)^\top+KRK^\top$, which equals $(I-KC)P^-$ for this $K$ but stays symmetric and positive semidefinite under rounding. The series' tracking example has the position and velocity of something moving at a roughly constant speed, sampled every $h=0.1$ s: $A=\begin{bmatrix}1&0.1\\0&1\end{bmatrix}$, only the position is measured, $C=\begin{bmatrix}1&0\end{bmatrix}$ with $R=0.25$, and the motion wanders with $Q=\operatorname{diag}(10^{-4},10^{-2})$, mostly in the velocity.
 
@@ -100,7 +100,7 @@ which is Module 8's observer, with the **predictor gain** $L=AK$. python-control
 
 The gain converges fast. Started from $P=I$, it is $(0.8016,0.0794)$ at the first step, within 1% of the steady state from step 28, and $(0.1822,0.1809)$ by step 300, when the predicted standard deviation of the position is 0.2134. On the compute block's seeded run, the estimate's RMS position error over steps 50 to 299 is 0.2436 against 0.5305 for the raw measurements.
 
-The filter knows only the $Q$ and $R$ it is told, and tuning them is most of the work. Scale both by the same factor and nothing in the estimate changes: $P$ scales by the factor and $K$ does not. So the estimate depends only on their ratio, and the scale matters only for the uncertainty the filter reports. A $Q$ that is too small, or an $R$ that is too large, makes the filter trust its model: a small gain, an estimate that lags real changes, and a reported uncertainty smaller than its real error. A $Q$ that is too large, or an $R$ too small, makes it chase the measurements: a large gain that lets the noise through, and a reported uncertainty larger than its real error. On 20,000 steps, scaling the assumed $Q$ by $q$ gives these RMS position errors (the compute block also derives each exactly, below):
+The filter knows only the $Q$ and $R$ it is told, and tuning them is most of the work. Scale both by the same factor and nothing in the estimate changes: $P$ scales by the factor and $K$ does not. So the estimate depends only on their ratio, and the scale matters only for the uncertainty the filter reports. A $Q$ that is too small, or an $R$ that is too large, makes the filter trust its model: a small gain and an estimate that lags real changes. A $Q$ that is too large, or an $R$ too small, makes it chase the measurements: a large gain that lets the noise through. The uncertainty it reports is wrong too, and which way depends on which covariance is wrong: with $Q$ too small it is smaller than the real error, with $Q$ too large somewhat larger, while a wrong $R$ also scales the reported variance, so an $R$ that is too large overstates the error and one that is too small understates it (the example below). On 20,000 steps, scaling the assumed $Q$ by $q$ gives these RMS position errors (the compute block also derives each exactly, below):
 
 | $q$ | real RMS error | filter's own $\sigma$ |
 |---|---|---|
@@ -142,7 +142,7 @@ rounds(sqrt(Rational(8998, 10000)**2 + Rational(898, 10000)**2), "0.904")
 :::
 
 ::: example What a mistuned filter really does
-With $q=0.01$ the steady gain is $(0.0613,0.0194)$. Solving the Lyapunov equation for the posterior error with the true $Q$ and $R$ gives a real RMS position error of 0.6191, while the filter's own posterior says 0.1238: a ratio of 5.0. With $q=100$ the gain is $(0.4871,1.4324)$, the real error 0.3138 and the reported one 0.3489, a ratio of 0.90. With $q=1$ the two agree at 0.2134. The simulations of 20,000 steps in the compute block land within about 2% of these values.
+With $q=0.01$ the steady gain is $(0.0613,0.0194)$. Solving the Lyapunov equation for the posterior error with the true $Q$ and $R$ gives a real RMS position error of 0.6191, while the filter's own posterior says 0.1238: a ratio of 5.0. With $q=100$ the gain is $(0.4871,1.4324)$, the real error 0.3138 and the reported one 0.3489, a ratio of 0.90. With $q=1$ the two agree at 0.2134. The simulations of 20,000 steps in the compute block land within about 2% of these values. Mistuning $R$ by the inverse factor gives the same gains, since only the ratio counts, but the reported variance is $r$ times as large: with $r=100$ the filter reports $10\times0.1238=1.238$, twice its real error of 0.6191, and with $r=0.01$ it reports 0.0349, a ninth of its real 0.3138.
 ```check
 A3_ = Matrix([[1, Rational(1, 10)], [0, 1]])
 C3_ = Matrix([[1, 0]])
@@ -176,6 +176,10 @@ rounds(own_c_, "0.2134")
 holds(abs(Rational(6323, 10000)/real_a_ - 1) < Rational(25, 1000))
 holds(abs(Rational(3132, 10000)/real_b_ - 1) < Rational(25, 1000))
 holds(abs(Rational(2116, 10000)/real_c_ - 1) < Rational(25, 1000))
+rounds(10*own_a_, "1.238")
+rounds(10*own_a_/real_a_, "2.0")
+rounds(own_b_/10, "0.0349")
+rounds(own_b_/10/real_b_, "0.11")
 ```
 :::
 
@@ -183,7 +187,7 @@ holds(abs(Rational(2116, 10000)/real_c_ - 1) < Rational(25, 1000))
 
 Feed the estimate to the regulator, $u=-K\hat x$, with $K$ from LQR and $\hat x$ from a Kalman filter, and you have **linear quadratic Gaussian** (LQG) control. Two facts make it work. The **separation principle**: the closed loop's eigenvalues are those of $A-BK$ together with those of the estimator, as for Module 8's observers, so the two can be designed apart. And **certainty equivalence**: for a linear plant with Gaussian noise and a quadratic cost, the best controller that sees only the measurements is exactly the LQR gain applied to the Kalman estimate. In continuous time the filter (the Kalman–Bucy filter) has gain $L=PC^\top R^{-1}$ with $P$ from a CARE, which `lqr` computes when given $A^\top$ and $C^\top$.
 
-What the combination does not inherit is LQR's robustness. Doyle (1978), "Guaranteed margins for LQG regulators" (*IEEE Transactions on Automatic Control* 23(4), 756–757), showed that LQG regulators have no guaranteed stability margins at all: the 60° and the gain range from 1/2 to infinity of [Module 9](module_09_EN.html#guarantees) belong to the loop with the true state, and an estimator in the loop can shrink them to almost nothing. A two-state plant shows it:
+What the combination does not inherit is LQR's robustness. Doyle (1978), "Guaranteed margins for LQG regulators" (*IEEE Transactions on Automatic Control* 23(4), 756–757), showed that LQG regulators have no guaranteed stability margins at all: the 60° and the gain range from 1/2 to infinity of [Module 9](module_09_EN.html#guarantees) belong to the loop with the true state, and an estimator in the loop can shrink them to almost nothing. His own example, a two-state plant, shows it:
 $$
 \begin{aligned}
 \dot x&=\begin{bmatrix}1&1\\0&1\end{bmatrix}x+\begin{bmatrix}0\\1\end{bmatrix}u+\begin{bmatrix}1\\1\end{bmatrix}w,\\
@@ -238,13 +242,13 @@ rounds(min(roots_), "0.9297")
 mm_ = Rational(95, 100)
 holds(all(v_ > 0 for v_ in [a3_, (a3_*a2_ - a1_).subs(m_, mm_), ((a3_*a2_ - a1_)*a1_ - a3_**2*a0_).subs(m_, mm_), a0_.subs(m_, mm_)]))
 same((s_*eye(2) - (Ad_ - m_*Bd_*Kd_)).det().expand(), s_**2 + (m_*f_ - 2)*s_ + 1)
-same(Rational(2, 10), Rational(1, 5))
+same(2/(2 + sqrt(4 + 60)), Rational(1, 5))
 rounds(1 + 1/(2 + sqrt(1004))**2, "1.0009")
 ```
 :::
 
 ::: example The arrival-rate filter in numbers
-With $Q=1$ and $R=20.25$, $\sqrt{Q^2+4QR}=\sqrt{82}=9.055$, so $P^-=5.028$ and $K=5.028/25.278=0.1989$. Smoothing with $1-K=0.8011$ per second is a time constant of $-1/\ln0.8011=4.51$ s. For a rate that does not change, the estimate's error variance is $K^2R/(1-(1-K)^2)=KR/(2-K)$, so the noise's standard deviation is multiplied by $\sqrt{K/(2-K)}=0.3323$: from 3 to 1.0 at 60 requests per second and from 4.5 to 1.5 at 90. Without noise, the error after the step from 60 to 90 is $30(1-K)^k$, which falls below 4.5 once $k\ge9$, the 9 s of two of the three runs; noise moves it by a second or two.
+With $Q=1$ and $R=20.25$, $\sqrt{Q^2+4QR}=\sqrt{82}=9.055$, so $P^-=5.028$ and $K=5.028/25.278=0.1989$. Smoothing with $1-K=0.8011$ per second is a time constant of $-1/\ln0.8011=4.51$ s. For a rate that does not change, the estimate's error variance is $K^2R/(1-(1-K)^2)=KR/(2-K)$, so the noise's standard deviation is multiplied by $\sqrt{K/(2-K)}=0.3323$: from 3 to 1.0 at 60 requests per second and from 4.5 to 1.5 at 90. Without noise, the error after the $k$-th reading at the new rate is $30(1-K)^k$, which falls below 4.5 once $k\ge9$. The first of those readings is the step's own second, so the compute block, which counts from it, would show 8 s; noise moved the three runs to 7 to 9 s.
 ```check
 Qa_, Ra_ = 1, Rational(2025, 100)
 same(sqrt(Qa_**2 + 4*Qa_*Ra_), sqrt(82))
@@ -594,7 +598,7 @@ The filter's gain after 300 steps matches the steady state to four digits and th
 
 ## Elsewhere on this site {#elsewhere}
 
-[Mathematical Foundations, Module 21](../math/module_21_EN.html#s4) states Bayes' rule, [its Module 23](../math/module_23_EN.html#s6) covariance matrices and Gaussian structure, and [its Module 25](../math/module_25_EN.html#s5) builds a posterior one observation at a time, the filter's correction in its simplest form. [Systems for AI, Module 3](../ai-systems/module_03_EN.html#queues) explains the queues whose load the autoscaler estimates, and [AI Module 10](../ai/module_10_EN.html#s12) relates arrival rate, latency and queue length by Little's law. In this series, [Module 9](module_09_EN.html#riccati) solves the Riccati equation the filter shares and [derives the margins](module_09_EN.html#guarantees) that LQG loses, Module 8 places observer poles by hand, Module 11 needs a state estimate for model predictive control, and Module 12 filters the capstone's load.
+[Mathematical Foundations, Module 21](../math/module_21_EN.html#s4) states Bayes' rule, [its Module 23](../math/module_23_EN.html#s6) covariance matrices and Gaussian structure, and [its Module 25](../math/module_25_EN.html#s5) updates a beta–Bernoulli posterior with new data, the Bayesian step that the filter takes for Gaussians. [Systems for AI, Module 3](../ai-systems/module_03_EN.html#queues) explains the queues whose load the autoscaler estimates, and [AI Module 10](../ai/module_10_EN.html#s12) relates arrival rate, latency and queue length by Little's law. In this series, [Module 9](module_09_EN.html#riccati) solves the Riccati equation the filter shares and [derives the margins](module_09_EN.html#guarantees) that LQG loses, Module 8 places observer poles by hand, Module 11 needs a state estimate for model predictive control, and Module 12 filters the capstone's load.
 
 ## Exercises {#exercises}
 

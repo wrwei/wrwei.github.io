@@ -132,9 +132,9 @@ $$
 &\ge1 .
 \end{aligned}
 $$
-The Nyquist curve of $L$ ([Module 6](module_06_EN.html)) never enters the disc of radius 1 around $-1$, and two margins follow by geometry. Where $|L|=1$, the point $L(j\omega)$ is on the unit circle around 0 and outside the disc around $-1$; the two circles cross at angles $\pm120°$, so the phase there is at least 60° away from $-180°$: a **phase margin of at least 60°**. And the disc contains the real segment from $-2$ to 0. Multiplying the loop by a gain $k>0$ moves the critical point to $-1/k$, which stays inside that segment for every $k>1/2$; the curve never crosses the segment, so it encircles $-1/k$ exactly as often as $-1$, and the loop stays stable: a **gain margin from 1/2 to infinity**. Both hold for any $Q\ge0$ and $R>0$ and any plant, as long as the whole state is measured and fed back.
+The Nyquist curve of $L$ ([Module 6](module_06_EN.html)) never enters the disc of radius 1 around $-1$, and two margins follow by geometry. Where $|L|=1$, the point $L(j\omega)$ is on the unit circle around 0 and outside the disc around $-1$; the two circles cross at angles $\pm120°$, so the phase there is at least 60° away from $-180°$: a **phase margin of at least 60°**. And the disc contains the real segment from $-2$ to 0. Multiplying the loop by a gain $k>0$ moves the critical point to $-1/k$, which stays inside that segment for every $k>1/2$; the curve never crosses the segment, so it encircles $-1/k$ exactly as often as $-1$, and the loop stays stable: a **gain margin from 1/2 to infinity**. Both hold for any $Q\ge0$ and $R>0$ and any plant whose LQR loop is stable (stabilisable and detectable, as above), as long as the whole state is measured and fed back.
 
-For the CartPole the compute block finds the smallest return difference over $10^{-3}$ to $10^4$ rad/s to be 1.000000, reached at high frequency; the loop stays stable for every input gain above 0.2362, which python-control reports as a gain margin of 0.2362 because the open loop is unstable and reducing the gain is what breaks it; and the phase margin is 62.96° at 14.714 rad/s, confirmed by multiplying the input by $e^{-j\varphi}$ and finding the largest $\varphi$ before an eigenvalue crosses. Both are inside the guarantee, the phase margin close to its bound. Three things the guarantee does not cover. It needs the full state: with an observer or a Kalman filter in the loop it disappears ([Module 10](module_10_EN.html#lqg)). It is a continuous-time result: the design sampled at Gymnasium's 0.02 s keeps $|1+L|$ only above 0.8646 and goes unstable if the input gain exceeds 7.39. And a phase margin is not a delay margin: a delay $\tau$ costs $\omega\tau$ of phase, and this loop crosses over at 14.71 rad/s, so its 62.96° buys only 74.7 ms of delay (Exercise 9.3).
+For the CartPole the compute block finds the smallest return difference over $10^{-3}$ to $10^4$ rad/s to be 1.000000, reached at high frequency; the loop stays stable for every input gain above 0.2362, which python-control reports as a gain margin of 0.2362 because the open loop is unstable and reducing the gain is what breaks it; and the phase margin is 62.96° at 14.714 rad/s, confirmed by multiplying the input by $e^{-j\varphi}$ and finding the largest $\varphi$ before an eigenvalue crosses. Both are inside the guarantee, the phase margin close to its bound. Three things the guarantee does not cover. It needs the full state: with an observer or a Kalman filter in the loop it disappears ([Module 10](module_10_EN.html#lqg)). It is a continuous-time result: the discrete-time LQR designed for Gymnasium's 0.02 s keeps $|1+L|$ only above 0.8646 and goes unstable if the input gain exceeds 7.39. And a phase margin is not a delay margin: a delay $\tau$ costs $\omega\tau$ of phase, and this loop crosses over at 14.71 rad/s, so its 62.96° buys only 74.7 ms of delay (Exercise 9.3).
 
 ::: example Bryson's weights and the force they ask for
 The CartPole's limits give $Q_{11}=1/2.4^2=0.1736$, $Q_{33}=1/0.2094^2=22.80$ (12° is 0.2094 rad) and $R=0.01$. The first entry of the gain is exactly $\sqrt{Q_{11}/R}=10/2.4=4.167$ in size, whatever the rest of the system, because the first column of $A$ is zero (Exercise 9.2). The pole tilted by 0.1 rad first asks for $75.115\times0.1=7.51$ N, the peak force of the $\rho=1$ design and inside Gymnasium's 10 N: the rule put the effort on the scale it was asked to. Holding the tilt would cost $Q_{33}\times0.1^2=0.228$ per second; the whole correction costs $V(x_0)=0.0631$, what 0.28 s of tilt would.
@@ -195,7 +195,7 @@ rounds(Rational(6296, 100)*pi/180/Rational(14714, 1000)*1000, "74.7")
 
 Recht's survey "A Tour of Reinforcement Learning: The View from Continuous Control" (Recht, 2018, arXiv 1806.09460) treats reinforcement learning as optimal control with unknown dynamics, and makes LQR its test case. Section 4 argues for it as the simplest non-trivial optimal control problem, convex quadratic costs with linear dynamics, and observes that if a complicated method fails on a simple problem, that indicates a flaw in the method; when $A$ and $B$ are known the answer is the DARE (his equation 4.2, with $M$ for our $P$), and his Section 4 also notes that dynamic programming derives it, as above. So a learning method's controller can be scored exactly, by its cost $J$ against the optimum $J^*$.
 
-Section 5.1 runs that comparison on a sampled double integrator, $x_{t+1}=\begin{bmatrix}1&1\\0&1\end{bmatrix}x_t+\begin{bmatrix}0\\1\end{bmatrix}u_t$, steered from $x_0=(-1,0)$ with $Q=\operatorname{diag}(1,0)$, process noise of covariance $10^{-4}I$ and training episodes of 10 steps. Fitting $A$ and $B$ by least squares ([Linear Algebra, Module 8](../linear-algebra/module_08_EN.html#least-squares)) from one 10-sample episode driven by white noise gave, in Recht's words, an estimate "correct to 3 digits of precision", and solving the DARE for the fitted model (**nominal control**, also called certainty equivalence) gave a nearly optimal controller; policy gradient needed thousands of times as many samples. The compute block repeats the experiment with $R=1$, since the survey leaves its $R$ as "some scalar". The optimum is $K^*=(0.4805,1.2496)$ with $J^*=2.6005$. The least-squares model from one episode is off by at most 0.0034 in any entry, and its controller's cost is within $1.7\times10^{-5}$ of $J^*$ in relative terms. Pure random search, the two-point method of Recht's Section 3.3.3, which perturbs the gain along random directions and steps along the measured differences in cost, gets within $7.9\times10^{-2}$ after 800 samples, $9.7\times10^{-4}$ after 8,000 and $4.5\times10^{-4}$ after 16,000: still 26 times further from the optimum, with 1,600 times the data. It also stops improving: each difference of two noisy episode costs is a noisy estimate of the gradient, so with a fixed step the gain keeps wandering around $K^*$ instead of settling, and its last value, $(0.4961,1.2829)$, has overshot. The benchmark makes that visible; without $J^*$ you would see only a learning curve that flattens.
+Section 5.1 runs that comparison on a sampled double integrator, $x_{t+1}=\begin{bmatrix}1&1\\0&1\end{bmatrix}x_t+\begin{bmatrix}0\\1\end{bmatrix}u_t$, steered from $x_0=(-1,0)$ with $Q=\operatorname{diag}(1,0)$, process noise of covariance $10^{-4}I$ and training episodes of 10 steps. Fitting $A$ and $B$ by least squares ([Linear Algebra, Module 8](../linear-algebra/module_08_EN.html#least-squares)) from one 10-sample episode driven by white noise gave, in Recht's words, an estimate "correct to 3 digits of precision", and solving the DARE for the fitted model (**nominal control**, also called certainty equivalence) gave a nearly optimal controller; policy gradient needed thousands of times as many samples. The compute block repeats the experiment with $R=1$, since the survey leaves its $R$ as "some scalar". The optimum is $K^*=(0.4805,1.2496)$ with $J^*=2.6005$. The least-squares model from one episode is off by at most 0.0034 in any entry, and its controller's cost is within $1.7\times10^{-5}$ of $J^*$ in relative terms. Pure random search, the two-point method of Recht's Section 3.3.3, which perturbs the gain along random directions and steps along the measured differences in cost, gets within $7.9\times10^{-2}$ after 800 samples, $9.7\times10^{-4}$ after 8,000 and $4.5\times10^{-4}$ after 16,000: still 26 times further from the optimum, with 1,600 times the data. It also stops improving: each difference of two noisy episode costs is a noisy estimate of the gradient, so with a fixed step the gain keeps wandering around $K^*$ instead of settling, and its last value, $(0.4961,1.2829)$, has overshot. The benchmark makes that visible; without $J^*$ you would see only a learning curve that flattens. And this run is a lucky one. From seeds 0 to 9 the same step of 0.02 turns the very first update into a gain that destabilises the loop 6 times out of 10: far from the optimum the cost differences are large, and one step jumps out of the stabilising gains. A step of 0.005 stays stable from all ten seeds but is still $1.2\times10^{-3}$ to $4.5\times10^{-3}$ from $J^*$ after 16,000 samples. Choosing a safe step needs to know how fast the cost changes with the gain, which is what a model would have said.
 
 The CartPole makes the same point from the other side. Gymnasium's CartPole-v1 pays 1 per step, ends an episode at 500 steps, and registers 475 as its reward threshold (its documentation in `cartpole.py`). Use the discrete LQR gain only for its sign: push right with 10 N when $-Kx>0$ and left otherwise. In the compute block that policy lasts all 500 steps of 100 episodes from Gymnasium's random starts, the maximum return, where always pushing right lasts 8 to 11 steps. A learned policy that reaches 500 has matched a controller computed from the model in two lines, with no experience at all. That is what the benchmark is for: it tells you what a learned controller costs against what the physics allows, and what the data bought.
 
@@ -222,7 +222,7 @@ same(500 - 475, 25)
 :::
 
 ::: compute LQR four ways, its margins, and learned controllers measured against it
-The first block copies from `loops.py` the state-space helpers `as_ss` and `c2d_zoh`, the CartPole model (`CARTPOLE`, `cartpole_f`, `cartpole_linear`), the frequency response (`tf_eval`, `freqresp`, `margins`) and the optimal control functions `lqr`, `dlqr` and `riccati_recursion`. One fix: `margins` looked only for crossings of exactly $-180°$ in the unwrapped phase, but the phase of a loop with an unstable pole can start a whole turn away from the true one (the CartPole's starts at $0°$ instead of $-360°$), so for this loop the library reported no gain margin and a phase margin a whole turn too large; the copy looks for crossings of any odd multiple of $-180°$ and reduces the phase margin to $(-180°,180°]$, and gives the same answers as before for the loops of earlier lessons. The second block runs value iteration on the scalar example and on the CartPole, and compares it with SciPy and python-control in discrete and continuous time. The third varies the weights and checks the Lyapunov function; the fourth measures the margins at the plant input three ways; the fifth runs Gymnasium's CartPole and Recht's double integrator.
+The first block copies from `loops.py` the state-space helpers `as_ss` and `c2d_zoh`, the CartPole model (`CARTPOLE`, `cartpole_f`, `cartpole_linear`), the frequency response (`tf_eval`, `freqresp`, `margins`) and the optimal control functions `lqr`, `dlqr` and `riccati_recursion`. `margins` is the library's version for loops with unstable poles: the unwrapped phase of such a loop can start a whole turn away from the true one (the CartPole's starts at $0°$ instead of $-360°$), so it looks for crossings of any odd multiple of $-180°$ and reduces the phase margin to $(-180°,180°]$; for the stable loops of earlier lessons it gives the answers it always gave. The second block runs value iteration on the scalar example and on the CartPole, and compares it with SciPy and python-control in discrete and continuous time. The third varies the weights and checks the Lyapunov function; the fourth measures the margins at the plant input three ways; the fifth runs Gymnasium's CartPole and Recht's double integrator, with random search repeated from ten seeds and two step sizes.
 ```python
 import math
 
@@ -555,18 +555,32 @@ def rollout(Kg, rng, L=10):            # cost of one episode of length L from x0
     return c
 
 
-rng = np.random.default_rng(2)                         # random search (Section 3.3.3), two-point estimates
-Kg, step, sigma, m, samples = np.array([[0.1, 0.5]]), 0.02, 0.05, 4, 0
-print(f"random search from K = (0.1, 0.5), (J - J*)/J* = {(cost_of(Kg) - J_opt) / J_opt:.3f}:")
-for iteration in range(1, 201):
-    g = np.zeros((1, 2))
-    for _ in range(m):
-        d = rng.standard_normal((1, 2))
-        g += (rollout(Kg + sigma * d, rng) - rollout(Kg - sigma * d, rng)) / (2 * sigma) * d
-        samples += 20
-    Kg = Kg - step * g / m
+def random_search(seed, step, iterations, sigma=0.05, m=4):
+    """Random search (Section 3.3.3) from K = (0.1, 0.5) with m two-point estimates per iteration, 80 samples:
+    yields each iteration and the gain after it."""
+    rng, Kg = np.random.default_rng(seed), np.array([[0.1, 0.5]])
+    for iteration in range(1, iterations + 1):
+        g = np.zeros((1, 2))
+        for _ in range(m):
+            d = rng.standard_normal((1, 2))
+            g += (rollout(Kg + sigma * d, rng) - rollout(Kg - sigma * d, rng)) / (2 * sigma) * d
+        Kg = Kg - step * g / m
+        yield iteration, Kg
+
+
+def gap(Kg):
+    return (cost_of(Kg) - J_opt) / J_opt
+
+
+print(f"random search from K = (0.1, 0.5), (J - J*)/J* = {gap(np.array([[0.1, 0.5]])):.3f}:")
+for iteration, Kg in random_search(2, 0.02, 200):
     if iteration in (10, 50, 100, 200):
-        print(f"  {samples:6,} samples: K = ({Kg[0, 0]:.4f}, {Kg[0, 1]:.4f}), (J - J*)/J* = {(cost_of(Kg) - J_opt) / J_opt:.1e}")
+        print(f"  {80 * iteration:6,} samples: K = ({Kg[0, 0]:.4f}, {Kg[0, 1]:.4f}), (J - J*)/J* = {gap(Kg):.1e}")
+first = [next(random_search(seed, 0.02, 1))[1] for seed in range(10)]
+print(f"  the same step from seeds 0 to 9: the first update leaves an unstable gain {sum(cost_of(Kg) == math.inf for Kg in first)} times")
+gaps = np.array([[gap(Kg) for _, Kg in random_search(seed, 0.005, 200)] for seed in range(10)])
+print(f"  a step of 0.005 from seeds 0 to 9: stable at every iteration: {bool(np.isfinite(gaps).all())};"
+      f" (J - J*)/J* after 16,000 samples {gaps[:, -1].min():.1e} to {gaps[:, -1].max():.1e}")
 ```
 ```output
 push the way -K x says: episode lengths 500 to 500, mean 500.0
@@ -578,6 +592,8 @@ random search from K = (0.1, 0.5), (J - J*)/J* = 0.557:
    4,000 samples: K = (0.4546, 1.1419), (J - J*)/J* = 3.8e-03
    8,000 samples: K = (0.4809, 1.2124), (J - J*)/J* = 9.7e-04
   16,000 samples: K = (0.4961, 1.2829), (J - J*)/J* = 4.5e-04
+  the same step from seeds 0 to 9: the first update leaves an unstable gain 6 times
+  a step of 0.005 from seeds 0 to 9: stable at every iteration: True; (J - J*)/J* after 16,000 samples 1.2e-03 to 4.5e-03
 ```
 :::
 
@@ -679,5 +695,5 @@ holds(Rational(6421, 100) > 60 and Rational(6125, 100) > 60)
 - [ ] Random search over the gain
 - [ ] Policy gradient
 - [x] Fitting $A$ and $B$ by least squares and solving the Riccati equation for the fitted model
-> One episode of 10 samples gave a model off by at most 0.0034 and a cost within $1.7\times10^{-5}$ of $J^*$ in the compute block; random search was 26 times further away after 16,000 samples.
+> One episode of 10 samples gave a model off by at most 0.0034 and a cost within $1.7\times10^{-5}$ of $J^*$ in the compute block; random search, on a seed where its step did not destabilise the loop, was 26 times further away after 16,000 samples.
 ```

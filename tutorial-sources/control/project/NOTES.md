@@ -72,9 +72,11 @@ second.
   and −100% per 15 s for scale-down (`pkg/apis/autoscaling/v2/defaults.go`).
 - Not modelled: on a scale-up, `replica_calculator.go` counts pods that have no metric yet as using nothing,
   which damps the double scale-up a stale reading would otherwise cause (Lesson 7 says so).
-- The utilisation metric is offered load (arrivals plus backlog) over capacity, capped at 1 as a CPU metric
-  is: an overloaded service reads 100% however overloaded it is, so the rule scales up by at most 1/target
-  per sync. That is a real limitation the capstone shows.
+- The utilisation metric is offered load (arrivals plus backlog) over capacity, capped at 1: the testbed's
+  model of a CPU metric that saturates when every replica is busy. Kubernetes itself caps nothing
+  (`GetResourceUtilizationRatio` only clamps to int32); a CPU reading saturates at the pod's limit, and an
+  external queue-length metric does not saturate at all. With the cap, an overloaded service reads 100%
+  however overloaded it is, so the rule scales up by at most 1/target per sync (Lesson 12).
 
 ## Numbers found while building it
 
