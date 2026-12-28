@@ -1,10 +1,17 @@
 # Tutorials
 
-A collection of tutorials on software engineering and computer science topics.
+Tutorial series in four areas, every series in English and Simplified Chinese:
+[Mathematics](#mathematics) · [Computer science and software](#computer-science-and-software) · [Systems engineering](#systems-engineering) · [Artificial intelligence](#artificial-intelligence).
 
 ---
 
-## Mathematical Foundations for Computer Science and AI
+## Mathematics
+
+Four series are devoted to mathematics: start broad with Mathematical Foundations, go deeper with Calculus and Linear Algebra, then apply it with Maths for AI and LLMs. [Mathematics by topic](maths-topics/index.md) shows where each topic is taught across the site, in Formal Methods, Computer Science Fundamentals and Reinforcement Learning too. [数学主题索引（中文）](maths-topics/zh/index.md)
+
+---
+
+### Mathematical Foundations for Computer Science and AI
 
 A complete 32-module series covering mathematical reasoning, discrete mathematics, linear algebra, calculus, optimisation, probability, statistics, information theory, numerical computation and learning theory, with separate CS and AI study routes. English and Chinese editions include worked examples, 90 foundation labs, 420 exercises with solutions, interactive demonstrations and self-checks. Two implemented capstones provide a verified dependency planner and a checked learning pipeline, with actual outputs, plots, proofs and assessment rubrics. An algebra refresher, entry diagnostic, Python primer and NumPy preparation support beginners.
 
@@ -12,7 +19,7 @@ A complete 32-module series covering mathematical reasoning, discrete mathematic
 
 ---
 
-## Calculus
+### Calculus
 
 A 20-module course from functions, limits and derivatives to integrals, series and vector calculus.
 The English and Chinese editions include worked examples, exercises with solutions, self-check
@@ -23,7 +30,7 @@ Download the Python examples to run the calculations yourself.
 
 ---
 
-## Linear Algebra
+### Linear Algebra
 
 A 12-module course in vectors, linear systems, orthogonality, least squares, eigenvalues, singular
 values and PCA. The English and Chinese editions include worked solutions, self-check quizzes,
@@ -33,7 +40,7 @@ interactive demonstrations and downloadable Python examples.
 
 ---
 
-## Maths for AI and LLMs
+### Maths for AI and LLMs
 
 Twenty modules in English and Chinese. The first eight cover probability and statistics,
 information theory, optimisation and numerical computing: token probabilities, perplexity, gradient
@@ -47,7 +54,13 @@ Python examples.
 
 ---
 
-## Computer Science Fundamentals
+## Computer science and software
+
+From how computers and programs work to designing, versioning and verifying software.
+
+---
+
+### Computer Science Fundamentals
 
 A complete 14-module beginner-friendly series covering computation, programming, mathematics, algorithms, data structures, computer architecture, operating systems, networks, databases, and the limits of computation. English and Chinese editions, with 29 runnable Python labs, 112 exercises with worked solutions, self-check quizzes, and a persistent local catalogue capstone.
 
@@ -55,7 +68,15 @@ A complete 14-module beginner-friendly series covering computation, programming,
 
 ---
 
-## Object-Oriented Design
+### Git and GitHub, Step by Step
+
+A beginner's series in eleven short lessons, 15 to 45 minutes each: keep the history of your work with Git, put it on GitHub, work with branches and pull requests, undo mistakes, and publish your own web page with GitHub Pages. No experience needed, on Windows, macOS or Linux; every output shown was produced by running the commands. English and Chinese.
+
+[:octicons-arrow-right-24: Go to Git and GitHub Tutorials](git/index.html)
+
+---
+
+### Object-Oriented Design
 
 Nine modules on object-oriented design in English and Simplified Chinese, with Python examples and UML diagrams.
 
@@ -63,42 +84,7 @@ Nine modules on object-oriented design in English and Simplified Chinese, with P
 
 ---
 
-## SysML v2
-
-Nine modules in English and Simplified Chinese covering SysML v2 notation, structure and behaviour, requirements, cases, analysis, configuration, and verification.
-
-[:octicons-arrow-right-24: SysML v2 in English](sysml/index.html) · [SysML v2 教程（中文）](sysml/index_ZH.html)
-
----
-
-<!-- DEVOPS-DISABLED: hidden while the DevOps series is being revised; uncomment to restore
-## DevOps
-
-A 10-module tutorial series on DevOps practices including Unix tools, Git, CI/CD, containers, and automation.
-
-[:octicons-arrow-right-24: Go to DevOps Tutorials](devops/index.html)
-
----
-
--->
-
-## Model-Based Systems Engineering
-
-A 12-module tutorial series in English and Simplified Chinese on MBSE methodology, modelling languages and tools, industry frameworks including OOSEM, MagicGrid and IBM Harmony, and their applications.
-
-[:octicons-arrow-right-24: Model-Based Systems Engineering in English](mbse/index.html) · [基于模型的系统工程（中文）](mbse/index_ZH.html)
-
----
-
-## Model-Driven Engineering with Eclipse Epsilon
-
-A hands-on series on metamodels, models, querying, validation, code generation and model-to-model transformation with Eclipse Epsilon. Run the examples in the browser with the Epsilon Playground. All 10 modules are available in English and Simplified Chinese.
-
-[:octicons-arrow-right-24: Model-Driven Engineering with Eclipse Epsilon in English](mde/index.html) · [使用 Eclipse Epsilon 学习模型驱动工程（中文）](mde/index_ZH.html)
-
----
-
-## Formal Methods with Isabelle
+### Formal Methods with Isabelle
 
 A 14-module series that starts from logic and discrete mathematics and ends with machine-checked proof: propositional and predicate logic, sets, relations and induction, natural deduction, then Isabelle/HOL in depth (functional programming, proof automation, structured Isar proofs, induction), and finally verified programs, state machines with invariants and a verified compiler. All 889 Isabelle examples were checked with Isabelle2026, and every output shown, error messages included, is Isabelle's own. 117 exercises with full solutions, five interactive demonstrations, real Isabelle/jEdit screenshots, a cheat sheet, a troubleshooting guide, a glossary, and all theories as a download.
 
@@ -108,25 +94,56 @@ with Isabelle2025-2. [Project in English](formal-methods/model-verification/inde
 
 [:octicons-arrow-right-24: Formal Methods with Isabelle in English](formal-methods/index.html) · [用 Isabelle 学形式化方法（中文）](formal-methods/index_ZH.html)
 
----
+<!-- DEVOPS-DISABLED: hidden while the DevOps series is being revised; uncomment to restore
+### DevOps
 
-## Git and GitHub, Step by Step
+A 10-module tutorial series on DevOps practices including Unix tools, Git, CI/CD, containers, and automation.
 
-A beginner's series in eleven short lessons, 15 to 45 minutes each: keep the history of your work with Git, put it on GitHub, work with branches and pull requests, undo mistakes, and publish your own web page with GitHub Pages. No experience needed, on Windows, macOS or Linux; every output shown was produced by running the commands. English and Chinese.
-
-[:octicons-arrow-right-24: Go to Git and GitHub Tutorials](git/index.html)
-
----
-
-## AI Agents
-
-A 15-module tutorial series in English and Simplified Chinese on building AI agents. It covers model APIs, tool use, memory, retrieval, MCP, multi-agent orchestration, safety, evaluation and deployment.
-
-[:octicons-arrow-right-24: AI Agents in English](agent/index.html) · [构建 AI 智能体（中文）](agent/index_ZH.html)
+[:octicons-arrow-right-24: Go to DevOps Tutorials](devops/index.html)
 
 ---
 
-## AI: From Machine Learning to Large Language Models
+-->
+
+---
+
+## Systems engineering
+
+Model-Based Systems Engineering for the method, SysML v2 for the language, and Model-Driven Engineering for the tools that check and transform models.
+
+---
+
+### Model-Based Systems Engineering
+
+A 12-module tutorial series in English and Simplified Chinese on MBSE methodology, modelling languages and tools, industry frameworks including OOSEM, MagicGrid and IBM Harmony, and their applications.
+
+[:octicons-arrow-right-24: Model-Based Systems Engineering in English](mbse/index.html) · [基于模型的系统工程（中文）](mbse/index_ZH.html)
+
+---
+
+### SysML v2
+
+Nine modules in English and Simplified Chinese covering SysML v2 notation, structure and behaviour, requirements, cases, analysis, configuration, and verification.
+
+[:octicons-arrow-right-24: SysML v2 in English](sysml/index.html) · [SysML v2 教程（中文）](sysml/index_ZH.html)
+
+---
+
+### Model-Driven Engineering with Eclipse Epsilon
+
+A hands-on series on metamodels, models, querying, validation, code generation and model-to-model transformation with Eclipse Epsilon. Run the examples in the browser with the Epsilon Playground. All 10 modules are available in English and Simplified Chinese.
+
+[:octicons-arrow-right-24: Model-Driven Engineering with Eclipse Epsilon in English](mde/index.html) · [使用 Eclipse Epsilon 学习模型驱动工程（中文）](mde/index_ZH.html)
+
+---
+
+## Artificial intelligence
+
+Start with the AI series; each of the others goes deeper into one part of it.
+
+---
+
+### AI: From Machine Learning to Large Language Models
 
 A complete 10-module tutorial series, with 10–15 hours of study per module, from machine learning foundations through neural networks, CNNs, RNNs and the transformer to large language models: pretraining, post-training and serving. Every module includes derivations, runnable CPU labs, exercises with full solutions, interactive demonstrations, paper guides and a self-check quiz. All ten modules are available in English and Simplified Chinese.
 
@@ -134,7 +151,21 @@ A complete 10-module tutorial series, with 10–15 hours of study per module, fr
 
 ---
 
-## Foundation Models and Pre-training
+### Reinforcement Learning
+
+Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic
+programming, Monte Carlo and temporal-difference learning, Q-learning and SARSA to function
+approximation, deep Q-networks, policy gradients, actor–critic methods and PPO, and planning with tree
+search. The last module maps the post-training methods of the AI series (RLHF, GRPO and DPO) onto these
+ideas and covers imitation, learning from fixed data and agents. Worked examples whose numbers are
+checked, exercises with solutions, interactive demonstrations of a bandit, a gridworld and the cliff,
+and runnable Python examples that need only NumPy.
+
+[:octicons-arrow-right-24: Reinforcement Learning in English](rl/index.html) · [强化学习（中文）](rl/index_ZH.html)
+
+---
+
+### Foundation Models and Pre-training
 
 Twenty modules in English and Chinese on the life of a foundation model: how a language model is
 measured against the entropy floor, how pretraining grew into foundation models, tokenizers, the
@@ -150,7 +181,7 @@ laws, and runnable Python examples that need only NumPy.
 
 ---
 
-## Pretraining in Practice
+### Pretraining in Practice
 
 Twelve modules in English and Chinese on running a pretraining job with the tools real teams use, the
 companion to Foundation Models and Pre-training. One project, a trainer of a few hundred lines in
@@ -167,7 +198,21 @@ pipeline schedules and checkpoint intervals; runnable Python examples that need 
 
 ---
 
-## GPU Kernels with Triton
+### Systems for AI
+
+Eight modules in English and Chinese on what decides how fast AI code runs: threads, processes and
+asyncio in Python; atomics, memory order and lock-free updates; queues, pipelines and backpressure; how
+a GPU runs a kernel; tiling, fusion and FlashAttention; measuring performance honestly; the cost of
+collective communication; and the anatomy of a training step, with memory, communication and overlap
+costed for real parallel layouts. Worked examples whose numbers are checked, exercises with solutions,
+interactive demonstrations of a race, a GPU warp's memory accesses and an all-reduce, and runnable
+Python examples that need only NumPy.
+
+[:octicons-arrow-right-24: Systems for AI in English](ai-systems/index.html) · [AI 系统（中文）](ai-systems/index_ZH.html)
+
+---
+
+### GPU Kernels with Triton
 
 Twelve modules in English and Chinese on writing the GPU kernels a training run spends its time in,
 in Triton, the language `torch.compile` generates. The first part covers the programming model: a grid
@@ -187,28 +232,8 @@ tiles and occupancy; runnable Python examples that need NumPy, PyTorch and Trito
 
 ---
 
-## Reinforcement Learning
+### AI Agents
 
-Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic
-programming, Monte Carlo and temporal-difference learning, Q-learning and SARSA to function
-approximation, deep Q-networks, policy gradients, actor–critic methods and PPO, and planning with tree
-search. The last module maps the post-training methods of the AI series (RLHF, GRPO and DPO) onto these
-ideas and covers imitation, learning from fixed data and agents. Worked examples whose numbers are
-checked, exercises with solutions, interactive demonstrations of a bandit, a gridworld and the cliff,
-and runnable Python examples that need only NumPy.
+A 15-module tutorial series in English and Simplified Chinese on building AI agents. It covers model APIs, tool use, memory, retrieval, MCP, multi-agent orchestration, safety, evaluation and deployment.
 
-[:octicons-arrow-right-24: Reinforcement Learning in English](rl/index.html) · [强化学习（中文）](rl/index_ZH.html)
-
----
-
-## Systems for AI
-
-Eight modules in English and Chinese on what decides how fast AI code runs: threads, processes and
-asyncio in Python; atomics, memory order and lock-free updates; queues, pipelines and backpressure; how
-a GPU runs a kernel; tiling, fusion and FlashAttention; measuring performance honestly; the cost of
-collective communication; and the anatomy of a training step, with memory, communication and overlap
-costed for real parallel layouts. Worked examples whose numbers are checked, exercises with solutions,
-interactive demonstrations of a race, a GPU warp's memory accesses and an all-reduce, and runnable
-Python examples that need only NumPy.
-
-[:octicons-arrow-right-24: Systems for AI in English](ai-systems/index.html) · [AI 系统（中文）](ai-systems/index_ZH.html)
+[:octicons-arrow-right-24: AI Agents in English](agent/index.html) · [构建 AI 智能体（中文）](agent/index_ZH.html)

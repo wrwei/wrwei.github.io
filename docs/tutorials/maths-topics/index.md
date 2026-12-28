@@ -1,0 +1,105 @@
+# Mathematics by topic
+
+Where each topic of mathematics is taught on this site. Seven series teach mathematics at different depths: Mathematical Foundations covers the whole range at an introductory level, with study routes for computer science and for AI; Calculus and Linear Algebra go deeper; Maths for AI and LLMs applies the mathematics to modern models; and Formal Methods, Computer Science Fundamentals and Reinforcement Learning teach the logic, discrete mathematics and decision-making they need.
+
+In each row the first series listed teaches the topic in most depth. Numbers are module numbers, and each links to the English module. [中文版](zh/index.md)
+
+**Where to start.** New to university mathematics: Mathematical Foundations from its [entry diagnostic](../math/diagnostic_EN.html) or [algebra refresher](../math/module_00_EN.html). For depth: Calculus, then Linear Algebra. For AI: Calculus and Linear Algebra (or the AI route of Mathematical Foundations), then Maths for AI and LLMs alongside the AI series. For proof: Formal Methods with Isabelle.
+
+| Series | Short name |
+|---|---|
+| [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
+| [Calculus](../calculus/index.html) | Calculus |
+| [Linear Algebra](../linear-algebra/index.html) | Linear Algebra |
+| [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
+| [Formal Methods with Isabelle](../formal-methods/index.html) | Formal Methods |
+| [Computer Science Fundamentals](../cs/index.html) | CS Fundamentals |
+| [Reinforcement Learning](../rl/index.html) | Reinforcement Learning |
+
+## Language, logic and discrete mathematics
+
+| Topic | Where it is taught |
+|---|---|
+| Algebra refresher | Mathematical Foundations [0](../math/module_00_EN.html) |
+| Mathematical language, numbers and functions | Mathematical Foundations [1](../math/module_01_EN.html); Calculus [1](../calculus/module_01_EN.html) |
+| Logic and quantifiers | Formal Methods [2](../formal-methods/module_02_EN.html), [3](../formal-methods/module_03_EN.html); Mathematical Foundations [2](../math/module_02_EN.html); CS Fundamentals [4](../cs/module_04_EN.html) |
+| Sets, relations and functions | Mathematical Foundations [3](../math/module_03_EN.html); Formal Methods [4](../formal-methods/module_04_EN.html); CS Fundamentals [4](../cs/module_04_EN.html) |
+| Proof and induction | Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html); Mathematical Foundations [4](../math/module_04_EN.html); CS Fundamentals [4](../cs/module_04_EN.html) |
+| Counting and finite probability | Mathematical Foundations [5](../math/module_05_EN.html); CS Fundamentals [4](../cs/module_04_EN.html) |
+| Sequences, sums, recurrences and growth rates | Mathematical Foundations [6](../math/module_06_EN.html); CS Fundamentals [5](../cs/module_05_EN.html) |
+| Graphs, trees and state machines | Mathematical Foundations [7](../math/module_07_EN.html); CS Fundamentals [7](../cs/module_07_EN.html); Formal Methods [13](../formal-methods/module_13_EN.html) |
+| Modular arithmetic and algebraic structures | Mathematical Foundations [8](../math/module_08_EN.html) |
+| Computability and formal languages | CS Fundamentals [13](../cs/module_13_EN.html) |
+| Machine-checked proof | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
+
+## Calculus and analysis
+
+| Topic | Where it is taught |
+|---|---|
+| Limits and continuity | Calculus [2](../calculus/module_02_EN.html), [3](../calculus/module_03_EN.html); Mathematical Foundations [15](../math/module_15_EN.html) |
+| Derivatives | Calculus [4](../calculus/module_04_EN.html), [5](../calculus/module_05_EN.html), [6](../calculus/module_06_EN.html), [7](../calculus/module_07_EN.html); Mathematical Foundations [16](../math/module_16_EN.html) |
+| The shape of a graph and optimisation in one variable | Calculus [8](../calculus/module_08_EN.html) |
+| Integrals | Calculus [9](../calculus/module_09_EN.html), [10](../calculus/module_10_EN.html), [11](../calculus/module_11_EN.html), [12](../calculus/module_12_EN.html); Mathematical Foundations [17](../math/module_17_EN.html) |
+| Differential equations | Calculus [13](../calculus/module_13_EN.html); Mathematical Foundations [17](../math/module_17_EN.html) |
+| Sequences, series and Taylor series | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html); Mathematical Foundations [16](../math/module_16_EN.html) |
+| Curves, partial derivatives and multiple integrals | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html); Mathematical Foundations [18](../math/module_18_EN.html) |
+| Vector calculus | Calculus [20](../calculus/module_20_EN.html) |
+| Matrix calculus and automatic differentiation | Mathematical Foundations [18](../math/module_18_EN.html) |
+
+## Linear algebra
+
+| Topic | Where it is taught |
+|---|---|
+| Vectors and dot products | Linear Algebra [1](../linear-algebra/module_01_EN.html); Mathematical Foundations [9](../math/module_09_EN.html) |
+| Linear systems and matrices | Linear Algebra [2](../linear-algebra/module_02_EN.html), [3](../linear-algebra/module_03_EN.html); Mathematical Foundations [10](../math/module_10_EN.html) |
+| Subspaces, bases and rank | Linear Algebra [4](../linear-algebra/module_04_EN.html), [5](../linear-algebra/module_05_EN.html); Mathematical Foundations [11](../math/module_11_EN.html) |
+| Determinants, inverses and LU | Linear Algebra [6](../linear-algebra/module_06_EN.html) |
+| Orthogonality, QR and least squares | Linear Algebra [7](../linear-algebra/module_07_EN.html), [8](../linear-algebra/module_08_EN.html); Mathematical Foundations [12](../math/module_12_EN.html) |
+| Eigenvalues and quadratic forms | Linear Algebra [9](../linear-algebra/module_09_EN.html), [10](../linear-algebra/module_10_EN.html); Mathematical Foundations [13](../math/module_13_EN.html) |
+| Singular values, low-rank approximation and PCA | Linear Algebra [11](../linear-algebra/module_11_EN.html), [12](../linear-algebra/module_12_EN.html); Mathematical Foundations [14](../math/module_14_EN.html) |
+| Powers of a matrix: gradients through time and message passing | Maths for AI [17](../ai-maths/module_17_EN.html) |
+| The geometry of attention and rotary positions | Maths for AI [15](../ai-maths/module_15_EN.html) |
+
+## Probability, statistics and information
+
+| Topic | Where it is taught |
+|---|---|
+| Probability and Bayes' rule | Mathematical Foundations [21](../math/module_21_EN.html); Maths for AI [1](../ai-maths/module_01_EN.html); CS Fundamentals [4](../cs/module_04_EN.html) |
+| Random variables, distributions and expectation | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
+| Limit theorems, concentration and Monte Carlo | Mathematical Foundations [24](../math/module_24_EN.html) |
+| Estimation and likelihood | Mathematical Foundations [25](../math/module_25_EN.html); Maths for AI [2](../ai-maths/module_02_EN.html) |
+| Inference, experiments and regression | Mathematical Foundations [26](../math/module_26_EN.html) |
+| Comparing two models on one test set | Maths for AI [18](../ai-maths/module_18_EN.html) |
+| Entropy, cross-entropy and KL divergence | Mathematical Foundations [27](../math/module_27_EN.html); Maths for AI [3](../ai-maths/module_03_EN.html) |
+| Perplexity and sampling | Maths for AI [4](../ai-maths/module_04_EN.html) |
+| Contrastive learning and InfoNCE | Maths for AI [11](../ai-maths/module_11_EN.html) |
+
+## Optimisation and numerical computing
+
+| Topic | Where it is taught |
+|---|---|
+| Convexity and gradient methods | Mathematical Foundations [19](../math/module_19_EN.html); Maths for AI [5](../ai-maths/module_05_EN.html) |
+| Optimisation in several variables | Calculus [18](../calculus/module_18_EN.html) |
+| Constraints, Lagrange multipliers and duality | Mathematical Foundations [20](../math/module_20_EN.html) |
+| Stochastic optimisation, Adam and regularisation | Mathematical Foundations [28](../math/module_28_EN.html); Maths for AI [6](../ai-maths/module_06_EN.html) |
+| Floating point, conditioning and stability | Mathematical Foundations [29](../math/module_29_EN.html); Maths for AI [7](../ai-maths/module_07_EN.html); Linear Algebra [8](../linear-algebra/module_08_EN.html) |
+| Number formats, quantisation and mixed precision | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
+| Counting FLOPs, bytes and time | Maths for AI [20](../ai-maths/module_20_EN.html) |
+
+## Mathematics of machine learning
+
+| Topic | Where it is taught |
+|---|---|
+| Generalisation, kernels and learning theory | Mathematical Foundations [30](../math/module_30_EN.html) |
+| The ELBO and the reparameterisation trick | Maths for AI [9](../ai-maths/module_09_EN.html) |
+| Noise, scores and diffusion | Maths for AI [10](../ai-maths/module_10_EN.html) |
+| Convolution and the Fourier view | Maths for AI [16](../ai-maths/module_16_EN.html) |
+| Markov decision processes and Bellman equations | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
+| Policy gradients | Maths for AI [12](../ai-maths/module_12_EN.html); Reinforcement Learning [9](../rl/module_09_EN.html) |
+| PPO, estimating KL and preference optimisation | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html); Reinforcement Learning [10](../rl/module_10_EN.html) |
+
+## Capstones
+
+| Topic | Where it is taught |
+|---|---|
+| A verified dependency planner (CS route) and a checked learning pipeline (AI route) | Mathematical Foundations [31](../math/module_31_EN.html), [32](../math/module_32_EN.html) |
