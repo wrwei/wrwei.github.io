@@ -62,7 +62,7 @@ Their modulus is $\omega_n$, and $\zeta$ is the cosine of their angle from the n
 ::: example Two systems in the s-plane
 The reference system has poles $-0.6\pm1.908j$. Their modulus is 2 and $0.6/2=0.3=\zeta$. The envelope $e^{-0.6t}$ has a time constant of 1.667 s, and the oscillation runs at 1.908 rad/s, a period of 3.293 s. Read from the pole, the peak comes at $\pi/1.908=1.647$ s and the overshoot is $e^{-\pi\times0.6/1.908}=37.23\%$, the values Module 2's formulas give; the compute block's simulation peaks at 1.3723 at $t=1.647$ s.
 
-Module 1's autoscaler is the other kind. Its queue error $q-20$ obeys $q''=-\mu k_i(q-20)$ with $\mu=10$ requests per second per replica and $k_i=0.02$, so the characteristic equation is $r^2+0.2=0$, with roots $\pm0.4472j$. They lie on the imaginary axis, where nothing decays: the queue swings for ever with period $2\pi/0.4472=14.05$ s. That is Module 1's puzzle seen in the s-plane. An integrating controller on a queue, which integrates too, puts both roots on the imaginary axis, and no choice of $k_i$ moves them off it. [Module 4](module_04_EN.html#terms) adds a proportional term that does.
+Module 1's autoscaler is the other kind. Its queue error $q-20$ obeys $q''=-\mu k_i(q-20)$ with $\mu=10$ requests per second per replica and $k_i=0.02$, so the characteristic equation is $r^2+0.2=0$, with roots $\pm0.4472j$. They lie on the imaginary axis, where nothing decays: the queue swings for ever with period $2\pi/0.4472=14.05$ s (Module 1's simulation, stepped once a second, comes round every 13.9 s: sampling shifts the period a little). That is Module 1's puzzle seen in the s-plane. An integrating controller on a queue, which integrates too, puts both roots on the imaginary axis, and no choice of $k_i$ moves them off it. [Module 4](module_04_EN.html#terms) adds a proportional term that does.
 ```check
 z_, wn_ = Rational(3, 10), 2
 p_ = -z_*wn_ + I*wn_*sqrt(1 - z_**2)
@@ -81,6 +81,8 @@ same_set(solve(s**2 + w_as_**2, s), [I*w_as_, -I*w_as_])
 same(w_as_**2, Rational(1, 5))
 rounds(w_as_, "0.4472")
 rounds(2*pi/w_as_, "14.05")
+same(Matrix([[1, -10], [Rational(2, 100), 1 - Rational(2, 10)]]).det(), 1)   # Module 1's sampled loop: trace 1.8, det 1
+rounds(2*pi/acos(Rational(9, 10)), "13.9")
 ```
 :::
 
@@ -137,7 +139,7 @@ is the car's **transfer function**: the transform of the output divided by that 
 $$
 G(s)=C(sI-A)^{-1}B+D.
 $$
-The inverse of $sI-A$ is its adjugate divided by its determinant, so the denominator of $G$ is $\det(sI-A)$, the characteristic polynomial of $A$. The roots of the denominator are the **poles** of $G$ and the roots of the numerator its **zeros**. So the poles are eigenvalues of $A$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs)): all of them, unless a factor of the denominator cancels against the numerator. For one input, one output and $D=0$, the numerator is a characteristic polynomial too. The matrix determinant lemma,
+The inverse of $sI-A$ is its adjugate divided by its determinant, so the denominator of $G$ is $\det(sI-A)$, the characteristic polynomial of $A$. The roots of the denominator are the **poles** of $G$ and the roots of the numerator its **zeros**. So the poles are eigenvalues of $A$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs)): all of them, unless a factor of the denominator cancels against the numerator. For one input, one output and $D=0$, the numerator comes from characteristic polynomials too. The matrix determinant lemma,
 $$
 \begin{aligned}
 &\det(sI-A+BC)\\
@@ -146,7 +148,7 @@ $$
 $$
 gives the numerator as $\det(sI-A+BC)-\det(sI-A)$, two calls of NumPy's `np.poly`. The compute block's `ss2tf_siso` does exactly that, and agrees with SymPy's $C(sI-A)^{-1}B$ and python-control's `ss2tf` on the series' plants.
 
-**Poles decide stability.** A unit step has transform $1/s$, so the output is $Y(s)=G(s)/s$. Split into partial fractions, it is $c_0/s$ plus one term $c/(s-p)$ for each pole $p$ (with powers of $s-p$ for a repeated pole), and by the table the output is $c_0$ plus a sum of **modes** $c\,e^{pt}$. A system is **stable** when every pole has a negative real part: then every mode decays, and every bounded input gives a bounded output. One pole in the right half-plane makes its mode grow without limit. Poles on the imaginary axis give modes that never decay, and an input at their frequency makes the output grow; such a system is called **marginally stable**. For the state itself to settle, every eigenvalue of $A$ must lie in the left half-plane; a cancellation can hide an eigenvalue from $G$, so check the state matrix when you have one. Zeros change the weights $c$ but not the modes. A zero in the right half-plane makes a step response start in the wrong direction, and the PI controller of [Module 4](module_04_EN.html#terms) adds a zero that raises the overshoot.
+**Poles decide stability.** A unit step has transform $1/s$, so the output is $Y(s)=G(s)/s$. Split into partial fractions, it is $c_0/s$ plus one term $c/(s-p)$ for each pole $p$ (with powers of $s-p$ for a repeated pole), and by the table the output is $c_0$ plus a sum of **modes** $c\,e^{pt}$. A system is **stable** when every pole has a negative real part: then every mode decays, and every bounded input gives a bounded output. One pole in the right half-plane makes its mode grow without limit. Simple poles on the imaginary axis give modes that neither grow nor decay, and an input at their frequency makes the output grow; such a system is called **marginally stable**. A repeated pole there, such as the double pole of $1/s^2$, gives a mode that grows like $t$, so the system is unstable. For the state itself to settle, every eigenvalue of $A$ must lie in the left half-plane; a cancellation can hide an eigenvalue from $G$, so check the state matrix when you have one. Zeros change the weights $c$ but not the modes. A real zero in the right half-plane makes a step response start in the wrong direction, and the PI controller of [Module 4](module_04_EN.html#terms) adds a zero that raises the overshoot.
 
 ::: example The DC motor, and a pole that grows
 The series' DC motor (`dc_motor`) has state (speed, current) and
@@ -221,7 +223,7 @@ Take Module 1's autoscaler that integrates the queue error, $n'=k_i(q-20)$, on t
 $$
 Q(s)=\frac{s\,\Lambda(s)}{s^2+\mu k_i},\qquad \Lambda(s)=\frac{30}{s}.
 $$
-Then $sQ(s)=30s/(s^2+0.2)$, which tends to 0 as $s\to0$: the theorem "predicts" that the queue returns to its target. It does not. The poles $\pm0.4472j$ are not in the open left half-plane, so the theorem does not apply. Inverting by the table, $Q(s)=30/(s^2+0.2)$ gives $67.08\sin(0.4472t)$, a swing of $\pm67.08$ requests for ever, which the compute block's simulation shows from 200 to 300 s. (Module 1's queue cannot fall below 0, a limit this linear model leaves out.) The same trap with a pole in the right half-plane: for $G=1/(s-1)$ and a unit step the limit gives $-1$, while the output is $e^t-1$, 22,025 at $t=10$ s and growing.
+Then $sQ(s)=30s/(s^2+0.2)$, which tends to 0 as $s\to0$: the theorem "predicts" that the queue returns to its target. It does not. The poles $\pm0.4472j$ are not in the open left half-plane, so the theorem does not apply. Inverting by the table, $Q(s)=30/(s^2+0.2)$ gives $67.08\sin(0.4472t)$, a swing of $\pm67.08$ requests for ever, which the compute block's simulation shows from 200 to 300 s. (Module 1's queue cannot fall below 0, a limit this linear model leaves out; with that floor, its queue swings between 0 and 40 instead.) The same trap with a pole in the right half-plane: for $G=1/(s-1)$ and a unit step the limit gives $-1$, while the output is $e^t-1$, 22,025 at $t=10$ s and growing.
 ```check
 mu_, ki_ = 10, Rational(2, 100)
 Q_, N_, Lam_ = symbols('Q_ N_ Lambda_')
@@ -631,7 +633,7 @@ The examples' numbers appear above, each computed a second way. The poles of eac
 
 ## Elsewhere on this site {#elsewhere}
 
-[Calculus, Module 15](../calculus/module_15_EN.html#euler-formula) introduces complex numbers with $i$ and derives Euler's formula from the Taylor series, and its section on [oscillations](../calculus/module_15_EN.html#oscillations) solves a differential equation whose characteristic roots are complex, as this lesson's poles are. [Calculus, Module 13](../calculus/module_13_EN.html#second-order) solves the damped spring, a second-order system. [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs) computes the eigenvalues that are a state-space model's poles, and notes that real matrices can have complex ones. [Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html#fourier) shows a transform turning convolution into multiplication; Module 5 of this series sets $s=j\omega$ in a transfer function to get the frequency response. In this series, Module 1 posed the autoscaler's puzzle, Module 2 built state-space models and the second-order formulas, [Module 4](module_04_EN.html#terms) designs controllers by placing closed-loop poles, Module 6 turns the Routh boundary of the three lags into gain and phase margins, Module 7 carries poles into discrete time, and Module 8 balances the CartPole.
+[Calculus, Module 15](../calculus/module_15_EN.html#euler-formula) introduces complex numbers with $i$ and derives Euler's formula from the Taylor series, and its section on [oscillations](../calculus/module_15_EN.html#oscillations) solves a differential equation whose characteristic roots are complex, as this lesson's poles are. [Calculus, Module 13](../calculus/module_13_EN.html#second-order) solves the damped spring, a second-order system. [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs) computes the eigenvalues that are a state-space model's poles, and [its section on diagonalisation](../linear-algebra/module_09_EN.html#diagonalisation) notes that real matrices can have complex ones. [Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html#fourier) shows a transform turning convolution into multiplication; Module 5 of this series sets $s=j\omega$ in a transfer function to get the frequency response. In this series, Module 1 posed the autoscaler's puzzle, Module 2 built state-space models and the second-order formulas, [Module 4](module_04_EN.html#terms) designs controllers by placing closed-loop poles, Module 6 turns the Routh boundary of the three lags into gain and phase margins, Module 7 carries poles into discrete time, and Module 8 balances the CartPole.
 
 ## Exercises {#exercises}
 
@@ -681,7 +683,7 @@ rounds(Rational(600, 1)/(1200*Rational(98, 10)), "0.0510")
 ::::
 
 :::: exercise Replicas that take time to start {#ex-3-3} ★★★
-New replicas do not serve at once. Model the delay crudely as a lag: replicas requested at the rate $n$ serve at the rate $n_r$ with $\tau n_r'=n-n_r$. (a) Show that Module 1's integral-only autoscaler, $n'=k_i(q-20)$ on the queue $q'=\lambda-\mu n_r$, is now unstable for every $k_i>0$ and $\tau>0$, and count its unstable poles. (b) [Module 4](module_04_EN.html#terms) adds a proportional term, $n=k_p(q-20)+k_i\int(q-20)\,dt$ (plus a constant). Show that the loop is stable exactly when $k_p>\tau k_i$. With $\mu=10$, $k_i=0.02$ and Module 4's $k_p=0.0626$, how slow a start can the loop tolerate? (c) At the boundary $k_p=\tau k_i$, at what frequency does the loop oscillate?
+New replicas do not serve at once. Model the delay crudely as a lag: of the $n$ replicas requested, $n_r$ are serving, with $\tau n_r'=n-n_r$. (a) Show that Module 1's integral-only autoscaler, $n'=k_i(q-20)$ on the queue $q'=\lambda-\mu n_r$, is now unstable for every $k_i>0$ and $\tau>0$, and count its unstable poles. (b) [Module 4](module_04_EN.html#terms) adds a proportional term, $n=k_p(q-20)+k_i\int(q-20)\,dt$ (plus a constant). Show that the loop is stable exactly when $k_p>\tau k_i$. With $\mu=10$, $k_i=0.02$ and Module 4's $k_p=0.0626$, how slow a start can the loop tolerate? (c) At the boundary $k_p=\tau k_i$, at what frequency does the loop oscillate?
 ::: solution
 (a) The loop is the queue $-\mu/s$, the lag $1/(\tau s+1)$ and the controller $k_i/s$, acting on $q-20$, so $1+L=0$ becomes $1+\mu k_i/\big(s^2(\tau s+1)\big)=0$, that is
 $$

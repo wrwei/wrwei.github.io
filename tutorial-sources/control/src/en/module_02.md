@@ -10,7 +10,7 @@ goals:
   - Predict a first- or second-order step response from its time constant, or from ζ and ω_n, and check it by simulation and with python-control's step_info; for ζ = 0.3 and ω_n = 2 rad/s, an overshoot of 37.23% at 1.647 s
 ---
 
-Lesson 1 used three models without much comment: a car whose speed approaches its new value with a time constant of 20 s, a processor whose temperature does the same in 15 s, and CartPole's equation for its angle near upright. Every design in this series starts from a model like these, and this lesson builds them. It writes a system three ways: as a differential equation, as a difference equation that code can step, and in state-space form, $\dot x=Ax+Bu$, which every later lesson uses. It linearises nonlinear models about an operating point, CartPole's upright pole and a queue's waiting time, and measures where the linear model stops being true. And it reads responses from a few numbers: a first-order system's from its time constant, a second-order system's from its natural frequency and damping ratio, which set its overshoot, its peak time and its settling time. Every formula is checked against simulation and against python-control's `step_info`. Complex numbers and transfer functions wait for Lesson 3.
+Module 1 used three models without much comment: a car whose speed approaches its new value with a time constant of 20 s, a processor whose temperature does the same in 15 s, and CartPole's equation for its angle near upright. Every design in this series starts from a model like these, and this lesson builds them. It writes a system three ways: as a differential equation, as a difference equation that code can step, and in state-space form, $\dot x=Ax+Bu$, which every later lesson uses. It linearises nonlinear models about an operating point, CartPole's upright pole and a queue's waiting time, and measures where the linear model stops being true. And it reads responses from a few numbers: a first-order system's from its time constant, a second-order system's from its natural frequency and damping ratio, which set its overshoot, its peak time and its settling time. Every formula is checked against simulation and against python-control's `step_info`. Complex numbers and transfer functions wait for Module 3.
 
 ## Differential equations, difference equations and state space {#state-space}
 
@@ -24,7 +24,7 @@ Code steps a **difference equation**, $x_{k+1}=g(x_k,u_k)$, one sampling period 
 $$
 x_{k+1}=a\,x_k+K(1-a)\,u_k,\quad a=e^{-h/\tau},
 $$
-as Lesson 1 found for the car. **Euler's method** ([Calculus, Module 13](../calculus/module_13_EN.html#euler)) instead follows the slope at the start of the period: $x_{k+1}=x_k+h\dot x_k=(1-h/\tau)\,x_k+(h/\tau)K\,u_k$. For $h$ much shorter than $\tau$ the two agree, since $e^{-h/\tau}\approx1-h/\tau$. For longer steps they part. Euler's factor $1-h/\tau$ turns negative when $h>\tau$, so the stepped temperature alternates about its target, and falls below −1 when $h>2\tau$, so it diverges, though the processor itself is perfectly stable; [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves the same threshold for the decay equation. For the queue, whose right-hand side does not depend on $q$, Euler's step with the input held is exact: $q_{k+1}=q_k+h(\lambda_k-\mu n_k)$, the update Lesson 1's autoscaler used.
+as Module 1 found for the car. **Euler's method** ([Calculus, Module 13](../calculus/module_13_EN.html#euler)) instead follows the slope at the start of the period: $x_{k+1}=x_k+h\dot x_k=(1-h/\tau)\,x_k+(h/\tau)K\,u_k$. For $h$ much shorter than $\tau$ the two agree, since $e^{-h/\tau}\approx1-h/\tau$. For longer steps they part. Euler's factor $1-h/\tau$ turns negative when $h>\tau$, so the stepped temperature alternates about its target, and falls below −1 when $h>2\tau$, so it diverges, though the processor itself is perfectly stable; [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves the same threshold for the decay equation. For the queue, whose right-hand side does not depend on $q$, Euler's step with the input held is exact: $q_{k+1}=q_k+h(\lambda_k-\mu n_k)$, the update Module 1's autoscaler used.
 
 ::: example Stepping the processor
 With $\tau=15$ s, the exact factor $e^{-h/15}$ and Euler's $1-h/15$ are 0.9355 and 0.9333 at $h=1$ s, 0.5134 and 0.3333 at $h=10$ s, 0.2636 and −0.3333 at $h=20$ s, and 0.0695 and −1.6667 at $h=40$ s. Euler's step is stable only for $h<2\tau=30$ s, and free of alternation only for $h\le\tau=15$ s; the exact step is stable for every $h$. At $h=10$ s the exact input coefficient is $0.3\times(1-e^{-2/3})=0.1460$ K per watt, as python-control's `c2d` also finds.
@@ -66,9 +66,9 @@ The solution generalises the first-order one. With the matrix exponential $e^{At
 $$
 x(t)=e^{At}x(0)+\int_0^t e^{A(t-s)}B\,u(s)\,ds .
 $$
-With the input held over each period this gives an exact difference equation, $x_{k+1}=A_dx_k+B_du_k$, with $A_d=e^{Ah}$ and $B_d=\int_0^he^{As}\,ds\,B$; for a step from rest, $y(t)=CA^{-1}(e^{At}-I)B\,u$ when $A$ is invertible. The library's `c2d_zoh` computes $A_d$ and $B_d$ from one larger matrix exponential, which Lesson 7 explains, and `lsim` steps them. At a steady state $\dot x=0$, so $x=-A^{-1}Bu$, and the steady-state gain is $-CA^{-1}B+D$.
+With the input held over each period this gives an exact difference equation, $x_{k+1}=A_dx_k+B_du_k$, with $A_d=e^{Ah}$ and $B_d=\int_0^he^{As}\,ds\,B$; for a step from rest, $y(t)=CA^{-1}(e^{At}-I)B\,u$ when $A$ is invertible. The library's `c2d_zoh` computes $A_d$ and $B_d$ from one larger matrix exponential, which Module 7 explains, and `lsim` steps them. At a steady state $\dot x=0$, so $x=-A^{-1}Bu$, and the steady-state gain is $-CA^{-1}B+D$.
 
-When $A$ has real eigenvalues $\lambda_1,\dots,\lambda_n$ with independent eigenvectors, $A=V\Lambda V^{-1}$ and $e^{At}=Ve^{\Lambda t}V^{-1}$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#diagonalisation)). Every free response is then a sum of **modes**, each $e^{\lambda_it}$ times an eigenvector: a negative eigenvalue is a mode that decays with time constant $-1/\lambda_i$, a positive one a mode that grows. Eigenvalues can also come in complex pairs, which oscillate; Lesson 3 brings the complex numbers they need.
+When $A$ has real eigenvalues $\lambda_1,\dots,\lambda_n$ with independent eigenvectors, $A=V\Lambda V^{-1}$ and $e^{At}=Ve^{\Lambda t}V^{-1}$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#diagonalisation)). Every free response is then a sum of **modes**, each $e^{\lambda_it}$ times an eigenvector: a negative eigenvalue is a mode that decays with time constant $-1/\lambda_i$, a positive one a mode that grows. Eigenvalues can also come in complex pairs, which oscillate; [Module 3](module_03_EN.html#complex) brings the complex numbers they need.
 
 ::: example The DC motor's modes
 The eigenvalues of $A$ solve $\lambda^2-(\operatorname{tr}A)\lambda+\det A=0$, with $\operatorname{tr}A=-12$ and $\det A=20+0.02=20.02$: $\lambda=-6\pm\sqrt{36-20.02}$, that is $-2.0025$ and $-9.9975$. The motor has two decaying modes, with time constants 0.4994 s and 0.1000 s; half a second after a change the fast one has decayed by a factor of $e^{5}$, and the slow one sets the response. The steady-state speed is $-CA^{-1}B=k_m/(bR_a+k_m^2)=0.01/0.1001=0.0999$ rad/s per volt.
@@ -115,11 +115,11 @@ $$
 \ddot x&\approx-\tfrac{147}{205}\,\theta+\tfrac{40}{41}\,u,
 \end{aligned}
 $$
-with $a_\theta=g\cdot66/41=3{,}234/205=15.776$ s⁻² and $b_\theta=-(66/41)/(M+m)=-60/41=-1.4634$, the numbers Lesson 1 used. In state-space form,
+with $a_\theta=g\cdot66/41=3{,}234/205=15.776$ s⁻² and $b_\theta=-(66/41)/(M+m)=-60/41=-1.4634$, the numbers Module 1 used. In state-space form,
 $$
 A=\begin{bmatrix}0&1&0&0\\0&0&-0.7171&0\\0&0&0&1\\0&0&15.776&0\end{bmatrix},
 $$
-and $B=(0,\,0.9756,\,0,\,-1.4634)^{\top}$. The eigenvalues of $A$ are 0, 0 and $\pm\sqrt{15.776}=\pm3.972$: two for the cart, which drifts at any constant speed without a force, and an unstable mode $e^{3.972t}$ for the pole, which Lesson 1 met as a doubling every 0.175 s.
+and $B=(0,\,0.9756,\,0,\,-1.4634)^{\top}$. The eigenvalues of $A$ are 0, 0 and $\pm\sqrt{15.776}=\pm3.972$: two for the cart, which drifts at any constant speed without a force, and an unstable mode $e^{3.972t}$ for the pole, which Module 1 met as a doubling every 0.175 s.
 
 ::: example CartPole's linear model
 With $M+m=11/10$, $ml/(M+m)=1/22$ and $l\,(4/3-m/(M+m))=\tfrac12\cdot\tfrac{41}{33}=\tfrac{41}{66}$: $a_\theta=\tfrac{49}{5}\cdot\tfrac{66}{41}=\tfrac{3234}{205}$, $b_\theta=-\tfrac{10}{11}\cdot\tfrac{66}{41}=-\tfrac{60}{41}$, the cart's coefficient of $\theta$ is $-\tfrac1{22}a_\theta=-\tfrac{147}{205}=-0.7171$, and its coefficient of $u$ is $\tfrac{10}{11}-\tfrac1{22}b_\theta=\tfrac{40}{41}=0.9756$.
@@ -158,10 +158,10 @@ Where does the linear model stop being true? Part 3 measures it three ways at a 
 | 45° | +15.14 | +46.60 | +2.35 |
 | 60° | +27.56 | +110.98 | +4.11 |
 
-Up to Gymnasium's 12° the linear model is within about 1% in acceleration and 2.6% in the force's effect, close enough to design a controller on; Lesson 8 does. At 30° it overstates the force's effect by 18%, and at 60° by more than double: a controller designed on it would push, in effect, far more gently than it thinks. The fall looks better than it is, because a fall spends most of its time at small angles, where the model is right.
+Up to Gymnasium's 12° the linear model is within about 1% in acceleration and 2.6% in the force's effect, close enough to design a controller on; Module 8 does. At 30° it overstates the force's effect by 18%, and at 60° by more than double: a controller designed on it would push, in effect, far more gently than it thinks. The fall looks better than it is, because a fall spends most of its time at small angles, where the model is right.
 
 ::: example A queue's waiting time
-Lesson 1's queue, $\dot q=\lambda-\mu n$, is already linear while the queue is not empty; it stops being true at $q=0$, where the real queue stops and the linear one would go negative. What an operator watches is the waiting time of a request that joins the queue, with $q$ requests ahead of it served at $\mu n$ per second: $W=q/(\mu n)$, which is nonlinear in $n$. At the operating point $q_0=20$, $n_0=9$, $\mu=10$: $W_0=20/90=0.2222$ s, $\partial W/\partial q=1/(\mu n_0)=0.01111$ s per request and $\partial W/\partial n=-q_0/(\mu n_0^2)=-0.02469$ s per replica. With 6 replicas the linear model says 0.2963 s where the wait is $20/60=0.3333$ s, 11.1% short, and the slope $\partial W/\partial n$ there is $-20/360=-0.05556$, $(9/6)^2=2.25$ times the slope at 9. A controller tuned at 9 replicas has 2.25 times the loop gain at 6.
+Module 1's queue, $\dot q=\lambda-\mu n$, is already linear while the queue is not empty; it stops being true at $q=0$, where the real queue stops and the linear one would go negative. What an operator watches is the waiting time of a request that joins the queue, with $q$ requests ahead of it served at $\mu n$ per second: $W=q/(\mu n)$, which is nonlinear in $n$. At the operating point $q_0=20$, $n_0=9$, $\mu=10$: $W_0=20/90=0.2222$ s, $\partial W/\partial q=1/(\mu n_0)=0.01111$ s per request and $\partial W/\partial n=-q_0/(\mu n_0^2)=-0.02469$ s per replica. With 6 replicas the linear model says 0.2963 s where the wait is $20/60=0.3333$ s, 11.1% short, and the slope $\partial W/\partial n$ there is $-20/360=-0.05556$, $(9/6)^2=2.25$ times the slope at 9. A controller tuned at 9 replicas has 2.25 times the loop gain at 6.
 ```check
 q0_, n0_, mu_ = 20, 9, 10
 rounds(Rational(q0_, mu_*n0_), "0.2222")
@@ -181,7 +181,7 @@ The processor's model is linear for as long as its thermal resistance is constan
 
 ## First- and second-order responses {#responses}
 
-After a unit step in $u$ from rest, $\tau\dot x=-x+Ku$ gives $x(t)=K\,(1-e^{-t/\tau})$. At $t=\tau$ it has made $1-e^{-1}=63.2\%$ of its change. It passes 10% and 90% at $\tau\ln(10/9)$ and $\tau\ln10$, so its **rise time**, from 10% to 90%, is $\tau\ln9=2.197\,\tau$. It enters a band of 2% about its final value at $\tau\ln50=3.912\,\tau$, its **settling time**. For the processor ($\tau=15$ s) that is a rise time of 32.96 s and a settling time of 58.68 s; for the car ($\tau=20$ s), 43.94 s and 78.24 s; for Lesson 1's closed-loop car ($\tau=1.82$ s), a settling time of 7.11 s.
+After a unit step in $u$ from rest, $\tau\dot x=-x+Ku$ gives $x(t)=K\,(1-e^{-t/\tau})$. At $t=\tau$ it has made $1-e^{-1}=63.2\%$ of its change. It passes 10% and 90% at $\tau\ln(10/9)$ and $\tau\ln10$, so its **rise time**, from 10% to 90%, is $\tau\ln9=2.197\,\tau$. It enters a band of 2% about its final value at $\tau\ln50=3.912\,\tau$, its **settling time**. For the processor ($\tau=15$ s) that is a rise time of 32.96 s and a settling time of 58.68 s; for the car ($\tau=20$ s), 43.94 s and 78.24 s; for Module 1's closed-loop car ($\tau=1.82$ s), a settling time of 7.11 s.
 ```check
 rounds(1 - exp(-1), "0.632")
 same(log(10) - log(Rational(10, 9)), log(9))
@@ -252,7 +252,7 @@ Part 6 of the compute block simulates the standard form for five damping ratios 
 The peak times match $\pi/\omega_d$ to the 1 ms grid. The settling times of `step_metrics` and `step_info` are identical, since both take the first sample after the last one outside the band. Their rise times differ by less than one sample: `step_info` reads each crossing at the first sample past it, while `step_metrics` interpolates between samples. And `step_info` takes the final value from the system's steady-state gain, `step_metrics` from its argument `yss`, which the code sets to 1.
 
 ::: compute Models, linearisations and responses, checked
-The first block is the part of the series' `loops.py` this lesson uses, copied with its names and docstrings: `as_ss`, `c2d_zoh`, `lsim` and `step_response`; `step_metrics`, with Lesson 1's change (a level the response never reaches gives a rise time of nan), and `second_order`, the closed forms; `NonlinearPlant`, which integrates a nonlinear model with the classical Runge–Kutta method ([Calculus, Module 13](../calculus/module_13_EN.html#rk4)) over substeps of each period; the plants `cruise`, `thermal` and `dc_motor`; and for CartPole, `cartpole_f`, `cartpole_linear` and `jacobian`. The lesson adds no library code; it adds SymPy's exact Jacobian and python-control's `linearize` beside the library's. The other blocks print (1) the processor stepped exactly and by Euler's method, and python-control's `c2d`; (2) the DC motor's eigenvalues, steady-state gain and step response, three ways, with `step_metrics` beside `step_info`; (3) CartPole's linear model three ways and the errors of the linear model by angle; (4) the queue's waiting time; (5) first-order responses; and (6) second-order responses for five damping ratios. The run takes about 4 seconds, most of it in the second-order simulations at steps of 1 ms.
+The first block is the part of the series' `loops.py` this lesson uses, copied with its names and docstrings: `as_ss`, `c2d_zoh`, `lsim` and `step_response`; `step_metrics` and `second_order`, the closed forms; `NonlinearPlant`, which integrates a nonlinear model with the classical Runge–Kutta method ([Calculus, Module 13](../calculus/module_13_EN.html#rk4)) over substeps of each period; the plants `cruise`, `thermal` and `dc_motor`; and for CartPole, `cartpole_f`, `cartpole_linear` and `jacobian`. The lesson adds no library code; it adds SymPy's exact Jacobian and python-control's `linearize` beside the library's. The other blocks print (1) the processor stepped exactly and by Euler's method, and python-control's `c2d`; (2) the DC motor's eigenvalues, steady-state gain and step response, three ways, with `step_metrics` beside `step_info`; (3) CartPole's linear model three ways and the errors of the linear model by angle; (4) the queue's waiting time; (5) first-order responses; and (6) second-order responses for five damping ratios. The run takes about 4 seconds, most of it in the second-order simulations at steps of 1 ms.
 ```python
 import math
 
@@ -307,14 +307,14 @@ def step_response(A, B, C, D, t_end, h):
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
     +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    (A level the response never reaches gives a rise time of nan.)"""
+    The rise time is nan if the response never reaches 90% of yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
         if not reached.any():
-            return math.nan          # loops.py returns t[0] here, which makes the rise time negative
+            return math.nan              # never reaches the level: no rise time
         k = int(np.argmax(reached))
         if k == 0:
             return t[0]
@@ -581,7 +581,7 @@ The exact step and Euler's agree at $h=1$ s and part beyond: at $h=20$ s Euler's
 
 ## Elsewhere on this site {#elsewhere}
 
-[Calculus, Module 13](../calculus/module_13_EN.html#euler) introduces Euler's method, [its Runge–Kutta section](../calculus/module_13_EN.html#rk4) the integrator inside `NonlinearPlant`, [its cooling law](../calculus/module_13_EN.html#cooling) the processor's model, and [its second-order equations](../calculus/module_13_EN.html#second-order) the damped spring behind $\zeta$ and $\omega_n$. [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves when Euler's method keeps a decaying solution decaying. [Calculus, Module 15](../calculus/module_15_EN.html#taylor-polynomials) builds the Taylor polynomials that linearisation truncates after the first term, and [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs) the eigenvalues and diagonalisation that split a state-space model into modes. In this series, Lesson 1 used these models without deriving them; Lesson 3 brings the complex eigenvalues of oscillating modes, and transfer functions; Lesson 7 derives `c2d_zoh`; and Lesson 8 designs on CartPole's linear model.
+[Calculus, Module 13](../calculus/module_13_EN.html#euler) introduces Euler's method, [its Runge–Kutta section](../calculus/module_13_EN.html#rk4) the integrator inside `NonlinearPlant`, [its cooling law](../calculus/module_13_EN.html#cooling) the processor's model, and [its second-order equations](../calculus/module_13_EN.html#second-order) the damped spring behind $\zeta$ and $\omega_n$. [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves when Euler's method keeps a decaying solution decaying. [Calculus, Module 15](../calculus/module_15_EN.html#taylor-polynomials) builds the Taylor polynomials that linearisation truncates after the first term, and [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs) the eigenvalues and diagonalisation that split a state-space model into modes. In this series, Module 1 used these models without deriving them; [Module 3](module_03_EN.html#complex) brings the complex eigenvalues of oscillating modes, and transfer functions; Module 7 derives `c2d_zoh`; and Module 8 designs on CartPole's linear model.
 
 ## Exercises {#exercises}
 
@@ -612,7 +612,7 @@ holds(1 - Rational(15, 15) >= 0)
 ::::
 
 :::: exercise Tuning CartPole's balance by ζ and ω_n {#ex-2-2} ★★
-Lesson 1 held CartPole upright with $u=30\,\theta+5\,\dot\theta$. (a) Using the linear model $\ddot\theta=a_\theta\theta+b_\theta u$, write the closed loop in the form $\ddot\theta+2\zeta\omega_n\dot\theta+\omega_n^2\theta=0$ and find $\omega_n$ and $\zeta$. (b) Choose $k_p$ and $k_d$ in $u=k_p\theta+k_d\dot\theta$ for $\omega_n=6$ rad/s and $\zeta=0.7$. (c) Lesson 1's simulation found the angle within 0.001 rad, 2% of its starting 0.05 rad, from 1.12 s. Compare with $4/(\zeta\omega_n)$, and estimate the same time for the new gains.
+Module 1 held CartPole upright with $u=30\,\theta+5\,\dot\theta$. (a) Using the linear model $\ddot\theta=a_\theta\theta+b_\theta u$, write the closed loop in the form $\ddot\theta+2\zeta\omega_n\dot\theta+\omega_n^2\theta=0$ and find $\omega_n$ and $\zeta$. (b) Choose $k_p$ and $k_d$ in $u=k_p\theta+k_d\dot\theta$ for $\omega_n=6$ rad/s and $\zeta=0.7$. (c) Module 1's simulation found the angle within 0.001 rad, 2% of its starting 0.05 rad, from 1.12 s. Compare with $4/(\zeta\omega_n)$, and estimate the same time for the new gains.
 ::: solution
 (a) $\ddot\theta=(a_\theta+b_\theta k_p)\theta+b_\theta k_d\dot\theta$, so $\omega_n^2=-(a_\theta+b_\theta k_p)=1.4634\times30-15.776=28.127$, $\omega_n=5.303$ rad/s, and $2\zeta\omega_n=-b_\theta k_d=7.317$, $\zeta=0.690$.
 
@@ -635,7 +635,7 @@ same(-(ath2_ + bth2_*kp2_), 36)
 same(-bth2_*kd2_, Rational(84, 10))
 rounds(4/(zz_*sqrt(wn2_)), "1.09")
 rounds(log(50/sqrt(1 - zz_**2))/(zz_*sqrt(wn2_)), "1.16")
-holds(4/(zz_*sqrt(wn2_)) < Rational(112, 100) < log(50/sqrt(1 - zz_**2))/(zz_*sqrt(wn2_)))   # Lesson 1's 1.12 s lies between
+holds(4/(zz_*sqrt(wn2_)) < Rational(112, 100) < log(50/sqrt(1 - zz_**2))/(zz_*sqrt(wn2_)))   # Module 1's 1.12 s lies between
 rounds(Rational(4, 1)/(Rational(7, 10)*6), "0.95")
 same(Rational(2, 100)*Rational(5, 100), Rational(1, 1000))
 ```

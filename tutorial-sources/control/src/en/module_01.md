@@ -48,7 +48,7 @@ At steady state each block is a number: the change in its output per unit change
 $$
 y-r=\frac{P\,d}{1+L},\qquad L=PC .
 $$
-Open loop ($C=0$) the disturbance moves the output by $P\,d$. Closing the loop divides that by $1+L$, where $L$ is the **loop gain**: the factor by which a change is multiplied on its way round the loop, through the controller and the plant and back. Here it is a number; Lesson 3 turns $P$, $C$ and $L$ into transfer functions, which carry a system's dynamics as well as its steady state.
+Open loop ($C=0$) the disturbance moves the output by $P\,d$. Closing the loop divides that by $1+L$, where $L$ is the **loop gain**: the factor by which a change is multiplied on its way round the loop, through the controller and the plant and back. Here it is a number; [Module 3](module_03_EN.html#laplace) turns $P$, $C$ and $L$ into transfer functions, which carry a system's dynamics as well as its steady state.
 
 ::: example A hill, open and closed loop
 The car cruises at $r=25$ m/s on 1,500 N. A 2% grade pulls back with $m g\times0.02=1{,}200\times9.8\times0.02=235.2$ N. Open loop, the speed falls by $235.2/60=3.92$ m/s, to 21.08 m/s, over the car's 20 s time constant. A proportional controller $u=1{,}500+600\,(r-v)$ has $C=600$ N per m/s, so $L=600/60=10$, and the speed falls by only $3.92/11=0.356$ m/s; the controller settles at $1{,}500+600\times0.356=1{,}713.8$ N. The closed loop is faster too: $m\dot v=1{,}500+600\,(r-v)-60\,v+d$ has time constant $1{,}200/660=1.82$ s, eleven times shorter than the car's own.
@@ -91,7 +91,7 @@ where $L_1=P(1+\varepsilon)C$ is the loop gain of the real plant. The general fo
 $$
 \frac{dT}{T}=\frac{1}{1+L}\,\frac{dP}{P} .
 $$
-A relative change in the plant reaches the closed loop divided by $1+L$. This factor is the **sensitivity**, $S=1/(1+L)$, and $T$ is the **complementary sensitivity**; together $S+T=1$. Both names and symbols are Åström and Murray's, and Lesson 6 follows them across frequency.
+A relative change in the plant reaches the closed loop divided by $1+L$. This factor is the **sensitivity**, $S=1/(1+L)$, and $T$ is the **complementary sensitivity**; together $S+T=1$. Both names and symbols are Åström and Murray's, and Module 6 follows them across frequency.
 
 ::: example A dusty heatsink
 The series' CPU (`thermal()`) has thermal resistance $R=0.3$ K/W and heat capacity 50 J/K: $50\,\dot T=P-T/R$, where $T$ is the temperature above ambient and $P$ the power, with time constant 15 s. To hold the die 45 K above ambient, the model asks for $45/0.3=150$ W. Dust raises $R$ by 20%, to 0.36 K/W. Open loop the die rises to $0.36\times150=54$ K, 9 K and 20% too hot. With feedback, $P=150+30\,(45-T)$ W, the dusty loop has $L_1=0.36\times30=10.8$, so the error is $20\%/11.8=1.69\%$, 0.763 K, and the controller settles at 127.1 W. At the design point $L=9$, so the first-order estimate, $S\times20\%=2\%$, is a little pessimistic.
@@ -115,7 +115,7 @@ same(solve(Eq(Tss_, R1_*(150 + kt_*(45 - Tss_))), Tss_)[0], T1_)
 ```
 :::
 
-**An unstable plant can be made stable.** Balance a pole on a cart. Gymnasium's CartPole-v1 (`cartpole.py` in its `classic_control` environments) uses a cart of 1.0 kg, a pole of 0.1 kg with half-length 0.5 m, and gravity 9.8 m/s². Near upright its equation for the angle $\theta$, with $\sin\theta\approx\theta$, $\cos\theta\approx1$ and a small term in $\dot\theta^2$ dropped, becomes $\ddot\theta=a_\theta\,\theta+b_\theta\,u$, where $u$ is the force on the cart; Lesson 2 derives it. Left alone, a small angle grows like $e^{\sqrt{a_\theta}\,t}$ until the pole falls. A force that pushes the cart towards the side the pole leans holds it up.
+**An unstable plant can be made stable.** Balance a pole on a cart. Gymnasium's CartPole-v1 (`cartpole.py` in its `classic_control` environments) uses a cart of 1.0 kg, a pole of 0.1 kg with half-length 0.5 m, and gravity 9.8 m/s². Near upright its equation for the angle $\theta$, with $\sin\theta\approx\theta$, $\cos\theta\approx1$ and a small term in $\dot\theta^2$ dropped, becomes $\ddot\theta=a_\theta\,\theta+b_\theta\,u$, where $u$ is the force on the cart; Module 2 derives it. Left alone, a small angle grows like $e^{\sqrt{a_\theta}\,t}$ until the pole falls. A force that pushes the cart towards the side the pole leans holds it up.
 
 ::: example Holding CartPole upright
 With Gymnasium's parameters, $a_\theta=g/\big(l\,(4/3-m/(M+m))\big)=15.78$ s⁻² and $b_\theta=-1/\big((M+m)\,l\,(4/3-m/(M+m))\big)=-1.463$ rad/s² per newton, for cart mass $M$, pole mass $m$ and half-length $l$. Left alone, an angle grows like $e^{3.97t}$, doubling every $\ln2/3.97=0.175$ s. The feedback $u=30\,\theta+5\,\dot\theta$ (newtons, with $\theta$ in radians) gives
@@ -138,16 +138,16 @@ holds(acp_ + 30*bcp_ < 0)
 ```
 :::
 
-Part 3 of the compute block runs Gymnasium's own Euler steps of 0.02 s from rest at 0.05 rad, the edge of its random starting range. Without a force the angle passes 12°, where Gymnasium ends an episode, at the 28th step, 0.56 s. With the feedback it stays below 0.001 rad from 1.12 s on, after swinging 0.0032 rad past upright, and the largest force it asks for is 1.50 N. Two caveats. Gymnasium's environment only applies $\pm10$ N, not any force a controller chooses. And the cart drifts at 0.128 m/s, so it would leave the 2.4 m track after 933 steps, 18.66 s (longer than CartPole-v1's episodes of 500 steps, so a policy can earn the full return while drifting). Feedback on the angle alone does not hold the cart; Lesson 8 uses all four states.
+Part 3 of the compute block runs Gymnasium's own Euler steps of 0.02 s from rest at 0.05 rad, the edge of its random starting range. Without a force the angle passes 12°, where Gymnasium ends an episode, at the 28th step, 0.56 s. With the feedback it stays below 0.001 rad from 1.12 s on, after swinging 0.0032 rad past upright, and the largest force it asks for is 1.50 N. Two caveats. Gymnasium's environment only applies $\pm10$ N, not any force a controller chooses. And the cart drifts at 0.128 m/s, so it would pass 2.4 m from the centre, where Gymnasium also ends an episode, after 933 steps, 18.66 s (longer than CartPole-v1's episodes of 500 steps, so a policy can earn the full return while drifting). Feedback on the angle alone does not hold the cart; Module 8 uses all four states.
 
-**What feedback costs.** First, a sensor, and the loop believes it. A speedometer that reads 0.5 m/s high makes the cruise control drive too slowly by $T\times0.5=0.455$ m/s at $L=10$, where the open loop, which never looks, is unaffected: a sensor error reaches the output multiplied by $T$, and more gain only brings $T$ closer to 1 (Exercise 1.3). Second, effort: the controller answers every error with $C$ times as much input, so the grade cost 213.8 N more than the open loop applied, and a noisy measurement makes a noisy actuator. Third, and most important, dynamics. The same loop that corrects errors can oscillate or diverge: a gain too high for the loop's delays, or a controller that integrates, can turn a quiet plant into an unstable loop. The next section finds both. Lesson 6 measures how far a loop is from that edge.
+**What feedback costs.** First, a sensor, and the loop believes it. A speedometer that reads 0.5 m/s high makes the cruise control drive too slowly by $T\times0.5=0.455$ m/s at $L=10$, where the open loop, which never looks, is unaffected: a sensor error reaches the output multiplied by $T$, and more gain only brings $T$ closer to 1 (Exercise 1.3). Second, effort: the controller answers every error with $C$ times as much input, so the grade cost 213.8 N more than the open loop applied, and a noisy measurement makes a noisy actuator. Third, and most important, dynamics. The same loop that corrects errors can oscillate or diverge: a gain too high for the loop's delays, or a controller that integrates, can turn a quiet plant into an unstable loop. The next section finds both. Module 6 measures how far a loop is from that edge.
 ```check
 rounds(Rational(10, 11)*Rational(1, 2), "0.455")
 rounds(kpc_*drop_, "213.8")
 ```
 
 ::: widget name=pid
-The widget closes a loop around a plant you choose, sampled every 0.01 s with the series' PID controller, as this lesson's code samples its loops. With its defaults (the first-order plant $5\dot y+y=u$, $K_p=2$, $K_i=1$, $K_d=0$) the output overshoots by 11.54% and settles in 11.42 s. Set $K_i$ to 0, so that the controller is proportional, $u=K_pe$. The output now settles at 2/3, and the final error reads 0.333: the reference divided by $1+L$, with $L=K_p=2$. At $K_p=9$ it reads 0.100, and peak |u| rises from 2.000 to 9.000: the gain is paid for in effort. Tick "Load disturbance at 15 s", which subtracts 0.5 from the plant's input. Open loop the output would fall by 0.5; at $K_p=9$ the final error grows to 0.150, a fall of $0.5/10$, and at $K_p=2$ to 0.500, a fall of $0.5/3$. Return to $K_p=2$ and $K_i=1$ with the load still on: the error is almost gone by 30 s (0.00332), and Lesson 4 explains why. Last, choose the integrator, which is what a queue is, with $K_p=0$ and $K_i=1$: the autoscaler at the end of this lesson. The output overshoots by 115.19% and never settles. Does a smaller $K_i$ help?
+The widget closes a loop around a plant you choose, sampled every 0.01 s with the series' PID controller, as this lesson's code samples its loops. With its defaults (the first-order plant $5\dot y+y=u$, $K_p=2$, $K_i=1$, $K_d=0$) the output overshoots by 11.54% and settles in 11.42 s. Set $K_i$ to 0, so that the controller is proportional, $u=K_pe$. The output now levels off at 2/3, so the settling readout, which measures against $r=1$, says "not settled by 30 s", and the final error reads 0.333: the reference divided by $1+L$, with $L=K_p=2$. At $K_p=9$ it reads 0.100, and peak |u| rises from 2.000 to 9.000: the gain is paid for in effort. Tick "Load disturbance at 15 s", which subtracts 0.5 from the plant's input. Open loop the output would fall by 0.5; at $K_p=9$ the final error grows to 0.150, a fall of $0.5/10$, and at $K_p=2$ to 0.500, a fall of $0.5/3$. Return to $K_p=2$ and $K_i=1$ with the load still on: the error is almost gone by 30 s (0.00332), and [Module 4](module_04_EN.html#terms) explains why. Last, choose the integrator, which is what a queue is, with $K_p=0$ and $K_i=1$: the autoscaler at the end of this lesson. The output overshoots by 115.19% and never settles. Does a smaller $K_i$ help?
 :::
 
 ## A loop in discrete time {#discrete}
@@ -156,7 +156,7 @@ Software runs a loop at a fixed **sampling period** $h$: measure, decide, apply,
 $$
 v_{k+1}=a\,v_k+b_h\,(u_k+d_k),\quad a=e^{-h/20},
 $$
-with $b_h=(1-a)/60$, where $v_k$ is the speed at time $kh$: the speed closes the fraction $1-a$ of the gap to its new steady value $(u+d)/60$. Unlike Euler's method ([Calculus, Module 13](../calculus/module_13_EN.html#euler)), this is not an approximation: it is what a held input does to this plant. Lesson 2 writes the same step for any linear plant, and the project's `LinearPlant` takes it with a matrix exponential. The loop itself is four lines:
+with $b_h=(1-a)/60$, where $v_k$ is the speed at time $kh$: the speed closes the fraction $1-a$ of the gap to its new steady value $(u+d)/60$. Unlike Euler's method ([Calculus, Module 13](../calculus/module_13_EN.html#euler)), this is not an approximation: it is what a held input does to this plant. Module 2 writes the same step for any linear plant, and the project's `LinearPlant` takes it with a matrix exponential. The loop itself is four lines:
 
 ```python norun
 v = 25.0
@@ -191,10 +191,10 @@ rounds(60*(1 + exp(-Rational(1, 200)))/(1 - exp(-Rational(1, 200))), "24000")
 ```
 :::
 
-The limit grows as $h$ shrinks: it is $60\,(1+a)/(1-a)$, about 24,000 N per m/s at $h=0.1$ s. Lesson 7 finds the sampling period at which a given loop goes unstable. The compute block simulates all of this.
+The limit grows as $h$ shrinks: it is $60\,(1+a)/(1-a)$, about 24,000 N per m/s at $h=0.1$ s. Module 7 finds the sampling period at which a given loop goes unstable. The compute block simulates all of this.
 
 ::: compute A loop in NumPy: what it buys, where it fails
-The first block is the part of the series' `loops.py` this lesson uses, copied with its names and docstrings: `as_ss` and `c2d_zoh` (the exact step of a linear plant over one period, which Lesson 7 derives), `step_metrics`, `PID`, `LinearPlant`, `run_loop`, the plants `cruise` and `thermal`, and Gymnasium's CartPole dynamics, `cartpole_f`. One change: `step_metrics` here returns a rise time of nan when the response never reaches 90% of its final value, where the library's version returns a negative time. New on this page are `gym_step`, one Euler step as Gymnasium takes it, and `integral_autoscaler`, the fluid queue with an autoscaler that integrates its error. The other blocks print (1) the cruise control on the grade, open and closed loop, with the loop written out by hand beside `run_loop`, and python-control's steady-state gains; (2) the dusty heatsink; (3) CartPole without and with feedback; (4) the cruise control sampled once a second, with python-control's `c2d` beside `c2d_zoh`; (5) the readouts the widget shows for the settings its prompt names; and (6) the autoscaler. The run takes about 2 seconds, most of it importing python-control.
+The first block is the part of the series' `loops.py` this lesson uses, copied with its names and docstrings: `as_ss` and `c2d_zoh` (the exact step of a linear plant over one period, which Module 7 derives), `step_metrics`, `PID`, `LinearPlant`, `run_loop`, the plants `cruise` and `thermal`, and Gymnasium's CartPole dynamics, `cartpole_f`. New on this page are `gym_step`, one Euler step as Gymnasium takes it, and `integral_autoscaler`, the fluid queue with an autoscaler that integrates its error. It adds each new reading of the queue to the integral before it sets the replicas; `PID` adds the error after computing its output, and at a sample period of 1 s that one-line difference would make this loop's swing grow ([Module 4](module_04_EN.html#software) explains it). The other blocks print (1) the cruise control on the grade, open and closed loop, with the loop written out by hand beside `run_loop`, and python-control's steady-state gains; (2) the dusty heatsink; (3) CartPole without and with feedback; (4) the cruise control sampled once a second, with python-control's `c2d` beside `c2d_zoh`; (5) the readouts the widget shows for the settings its prompt names; and (6) the autoscaler. The run takes about 2 seconds, most of it importing python-control.
 ```python
 import math
 from dataclasses import dataclass, field
@@ -228,14 +228,14 @@ def c2d_zoh(A, B, h):
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
     +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    A level the response never reaches gives a rise time of nan."""
+    The rise time is nan if the response never reaches 90% of yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
         if not reached.any():
-            return math.nan          # loops.py returns t[0] here, which makes the rise time negative
+            return math.nan              # never reaches the level: no rise time
         k = int(np.argmax(reached))
         if k == 0:
             return t[0]
@@ -315,7 +315,8 @@ class LinearPlant:
 def run_loop(plant, controller, r, d=None, steps=None):
     """Close the loop: at each sample read y, compute u = controller.update(r[k], y), advance the plant.
     r and d are sequences (or scalars); returns arrays y (before each update) and u."""
-    steps = steps or len(r)
+    if steps is None:
+        steps = len(r)               # r must then be a sequence; pass steps for a constant reference
     r = np.broadcast_to(np.asarray(r, dtype=float), (steps,))
     d = np.zeros(steps) if d is None else np.broadcast_to(np.asarray(d, dtype=float), (steps,))
     ys, us = np.empty(steps), np.empty(steps)
@@ -506,7 +507,7 @@ print(f"   after the first minute the queue rises through 20 every {np.mean(np.d
 
 The loop written out by hand and the library's `run_loop` agree to rounding, and both agree with python-control on the steady state: the grade costs 3.92 m/s open loop and 0.3564 m/s closed loop, a factor of 11. The dusty heatsink's error is 20% open loop and 1.69% closed loop. Feedback holds the pole up but lets the cart drift. Sampled once a second, the cruise control behaves as the factor $a-b_hk_p$ predicts: at 3,000 N per m/s the speed error is already 29.7 m/s after 20 s and hundreds of millions of m/s after a minute, a simulation of a loop that no longer means anything physical. The widget's readouts in part 5 are the numbers its prompt quotes.
 
-**A puzzle.** The autoscaler in part 6 runs a service in which each replica serves $\mu=10$ requests per second. The queue grows by arrivals minus service, $\dot q=\lambda-\mu n$, and cannot go below 0; replicas can be fractional in this fluid model. The autoscaler aims for a queue of 20 and integrates its error, $\dot n=k_i\,(q-20)$ with $k_i=0.02$ replicas per second per queued request: it keeps adding replicas while the queue is long and removing them while it is short, and once a second it reads the queue and sets the replicas. Integrating the error is the standard way to remove a steady-state error, and at 90 requests per second this loop has only one steady state, the right one: 9 replicas, so that service matches arrivals, with the queue at 20, so that the integral stops. Arrivals step from 60 to 90 requests per second at $t=10$ s, with the loop at rest at 6 replicas. The queue peaks at 87.2 at 13 s; the replicas overshoot to 12.01 at 16 s, and the queue is empty from 18 s to 25 s. From then on the loop swings, the queue between 0 and 40 and the replicas between 8.1 and 9.9, rising through 20 every 13.9 s, and the swing is as wide after ten minutes as after one. It never settles. The widget's integrator does the same (it even grows, slowly, an effect of how its integral is sampled). Why does a loop made of nothing but a queue and an integrator oscillate for ever, and what would make it settle? Lesson 4 answers both.
+**A puzzle.** The autoscaler in part 6 runs a service in which each replica serves $\mu=10$ requests per second. The queue grows by arrivals minus service, $\dot q=\lambda-\mu n$, and cannot go below 0; replicas can be fractional in this fluid model. The autoscaler aims for a queue of 20 and integrates its error, $\dot n=k_i\,(q-20)$ with $k_i=0.02$ replicas per second per queued request: it keeps adding replicas while the queue is long and removing them while it is short, and once a second it reads the queue and sets the replicas. Integrating the error is the standard way to remove a steady-state error, and at 90 requests per second this loop has only one steady state, the right one: 9 replicas, so that service matches arrivals, with the queue at 20, so that the integral stops. Arrivals step from 60 to 90 requests per second at $t=10$ s, with the loop at rest at 6 replicas. The queue peaks at 87.2 at 13 s; the replicas overshoot to 12.01 at 16 s, and the queue is empty from 18 s to 25 s. That first swing is cut short. The loop would drive the queue below 0 if it could; instead the queue sits empty while the replicas fall back to about 9, and the swing that is left starts from an empty queue, so its lowest point is 0. From then on the loop swings, the queue between 0 and 40 and the replicas between 8.1 and 9.9, rising through 20 every 13.9 s, and the swing is as wide after ten minutes as after one. It never settles. The widget's integrator does the same (it even grows, slowly, an effect of how its integral is sampled). Why does a loop made of nothing but a queue and an integrator oscillate for ever, and what would make it settle? [Module 4](module_04_EN.html#terms) answers both.
 ```check
 mu_, ki_ = 10, Rational(2, 100)
 same(Rational(90, mu_), 9)
@@ -515,7 +516,7 @@ same(mu_*9, 90)
 
 ## Elsewhere on this site {#elsewhere}
 
-[Calculus, Module 13](../calculus/module_13_EN.html#linear) solves the first-order linear equations that model the car and the processor, [its Euler's method](../calculus/module_13_EN.html#euler) is the integrator Gymnasium's CartPole uses, and [its damped spring](../calculus/module_13_EN.html#second-order) is the closed loop that holds the pole. [Systems for AI, Module 3](../ai-systems/module_03_EN.html#queues) shows an unbounded queue growing when its producer outpaces its consumer, the open-loop autoscaler, and backpressure, a feedback loop between them. [AI, Module 10](../ai/module_10_EN.html#s12) measures the latency and throughput that an autoscaler is meant to protect. In this series, Lesson 2 builds the models every later lesson uses, including the linearised pendulum; Lesson 3 turns the loop gain $L$ into a transfer function; Lesson 4 answers the puzzle; Lesson 6 measures how far a loop is from instability; Lesson 7 makes sampling exact; and Lesson 8 balances the cart and the pole together.
+[Calculus, Module 13](../calculus/module_13_EN.html#linear) solves the first-order linear equations that model the car and the processor, [its Euler's method](../calculus/module_13_EN.html#euler) is the integrator Gymnasium's CartPole uses, and [its damped spring](../calculus/module_13_EN.html#second-order) is the closed loop that holds the pole. [Systems for AI, Module 3](../ai-systems/module_03_EN.html#queues) shows an unbounded queue growing when its producer outpaces its consumer, the open-loop autoscaler, and backpressure, a feedback loop between them. [AI, Module 10](../ai/module_10_EN.html#s12) measures the latency and throughput that an autoscaler is meant to protect. In this series, Module 2 builds the models every later lesson uses, including the linearised pendulum; [Module 3](module_03_EN.html#routh) turns the loop gain $L$ into a transfer function; [Module 4](module_04_EN.html#terms) answers the puzzle; Module 6 measures how far a loop is from instability; Module 7 makes sampling exact; and Module 8 balances the cart and the pole together.
 
 ## Exercises {#exercises}
 
