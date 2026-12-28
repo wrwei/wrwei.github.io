@@ -1691,6 +1691,316 @@
     window.addEventListener('resize',function(){var W=ocW();if(ocWideA&&W!==ocWideA)ocDrawA();if(ocWideB&&W!==ocWideB)ocDrawB();});
     ocSet();ocDrawA();ocDrawB();
   }
+  /* ====== Control Theory (tutorial-sources/control): the pid, margins and kalman widgets ======
+     Every number they show is computed as the series' library, project/loops.py, computes it: PID and run_loop for the loop, LinearPlant with c2d_zoh for the plants
+     (the exact zero-order hold, [[Ad, Bd], [0, I]] = expm([[A, B], [0, 0]]·h)), step_metrics, margins, sensitivity_peak and KalmanFilter. Helpers shared by the three: */
+  var ctUid=0;
+  var ctSup=function(e){return String(e).replace('-','⁻').replace(/\d/g,function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[c];});};
+  var ctMinus=function(s){return s.replace(/-/g,'−');};
+  // p significant figures; ×10ⁿ below 0.001 and from 10⁶; whole numbers with separators from 10ᵖ.
+  var ctSig=function(x,p){if(x===Infinity)return '∞';if(!Number.isFinite(x))return '—';if(x===0)return '0';var a=Math.abs(x);if(a<1e-3||a>=1e6){var s=x.toExponential(p-1).split('e');return ctMinus(s[0])+'×10'+ctSup(Number(s[1]));}if(a>=Math.pow(10,p))return ctMinus(Math.round(x).toLocaleString('en-US'));return ctMinus(x.toPrecision(p));};
+  var ctFix=function(x,d){var s=x.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return ctMinus(s);};
+  var ctStep=function(span,n){var raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;return (f<=1?1:f<=2?2:f<=5?5:10)*mag;};
+  var ctTicks=function(lo,hi,step){var t=[];for(var i=Math.ceil(lo/step-1e-9);i*step<=hi+1e-9*step;i++){var v=Number((i*step).toPrecision(12));t.push([v,ctMinus(String(v))]);}return t;};
+  // A y-axis range: [lo, hi] widened to whole steps of a 1-2-5 grid, never beyond [cap0, cap1]; clipped says whether the data leave it.
+  var ctRange=function(lo,hi,cap0,cap1,n){var a=Math.max(lo,cap0),b=Math.min(hi,cap1);if(!(b>a)){a=Math.min(a,b)-0.5;b=a+1;}var st=ctStep(b-a,n);return {lo:Math.floor(a/st-1e-9)*st,hi:Math.ceil(b/st-1e-9)*st,step:st,clipped:lo<cap0||hi>cap1};};
+  // One plot panel: grid lines, tick labels and a frame; returns the SVG and the maps from data to pixels.
+  function ctPanel(p){
+    var lx=p.log?Math.log10:function(v){return v;},X=function(v){return p.x+p.w*(lx(v)-lx(p.x0))/(lx(p.x1)-lx(p.x0));},Y=function(v){return p.y+p.h*(p.y1-v)/(p.y1-p.y0);},o='';
+    p.xt.forEach(function(t){var x=X(t[0]).toFixed(1);o+='<line x1="'+x+'" y1="'+p.y+'" x2="'+x+'" y2="'+(p.y+p.h)+'" stroke="#e2e8f0"/>';if(t[1]!==null&&p.xl!==false)o+='<text x="'+x+'" y="'+(p.y+p.h+15)+'" text-anchor="middle" fill="#64748b" style="font-size:12px">'+t[1]+'</text>';});
+    p.yt.forEach(function(t){var y=Y(t[0]);o+='<line x1="'+p.x+'" y1="'+y.toFixed(1)+'" x2="'+(p.x+p.w)+'" y2="'+y.toFixed(1)+'" stroke="#e2e8f0"/>';if(t[1]!==null)o+='<text x="'+(p.x-5)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#64748b" style="font-size:12px">'+t[1]+'</text>';});
+    o+='<rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" fill="none" stroke="#94a3b8"/>';
+    if(p.title)o+='<text x="'+p.x+'" y="'+(p.y-8)+'" fill="#1a2e4a" style="font-size:13px;font-weight:600">'+p.title+'</text>';
+    var clip='ctclip'+(++ctUid);o+='<defs><clipPath id="'+clip+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'"/></clipPath></defs>';
+    return {svg:o,X:X,Y:Y,clip:'clip-path="url(#'+clip+')"'};
+  }
+  // A polyline through (xs[i], ys[i]), every `every`-th point, clamped to a band around the panel so that far-off values stay drawable; draw it inside the panel's clip.
+  function ctPath(P,xs,ys,every,top,bot){var d='',n=xs.length,i,first=true;for(i=0;i<n;i+=every){var y=P.Y(ys[i]);if(!Number.isFinite(y))y=ys[i]>0?top-400:bot+400;y=Math.min(Math.max(y,top-400),bot+400);d+=(first?'M':'L')+P.X(xs[i]).toFixed(1)+','+y.toFixed(1);first=false;}if((n-1)%every)d+='L'+P.X(xs[n-1]).toFixed(1)+','+Math.min(Math.max(P.Y(ys[n-1]),top-400),bot+400).toFixed(1);return d;}
+  var ctSwatch=function(c,dash){return '<svg width="22" height="10" aria-hidden="true" style="vertical-align:0"><line x1="1" y1="5" x2="21" y2="5" stroke="'+c+'" stroke-width="2.5"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/></svg>';};
+  var ctLegend=function(items){return '<p style="font-size:13px;margin:0 0 .6rem;line-height:1.7">'+items.map(function(it){return '<span style="white-space:nowrap">'+it[0]+' '+it[1]+'</span>';}).join(' &nbsp; ')+'</p>';};
+  var ctReadouts=function(pre,items){return '<dl class="'+pre+'-out" role="status" aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.55rem .9rem;margin:0 0 .5rem">'+items.map(function(it){return '<div><dt style="font-size:.8rem;color:#475569;line-height:1.3">'+it[1]+'</dt><dd style="margin:.15rem 0 0;font-weight:600;color:#1a2e4a;font-variant-numeric:tabular-nums" data-'+pre+'-out="'+it[0]+'"></dd></div>';}).join('')+'</dl>';};
+  var ctCheck='style="min-height:0;width:1.1rem;height:1.1rem;margin:0"',ctRow='style="flex-direction:row;align-items:center;gap:.45rem;min-height:36px"';
+  // loops.c2d_zoh: expm of [[A, B], [0, 0]]·h, by scaling and squaring a Taylor series (the matrices here have norm below 0.1, so no squaring is needed).
+  function ctExpm(M){
+    var n=M.length,i,j,k,nrm=0;for(i=0;i<n;i++){var rs=0;for(j=0;j<n;j++)rs+=Math.abs(M[i][j]);nrm=Math.max(nrm,rs);}
+    var s=nrm>0.5?Math.ceil(Math.log(nrm/0.5)/Math.LN2):0,sc=Math.pow(2,-s),A=M.map(function(r){return r.map(function(x){return x*sc;});});
+    var mul=function(X,Y){var Z=[];for(var i=0;i<n;i++){Z.push([]);for(var j=0;j<n;j++){var t=0;for(var k=0;k<n;k++)t+=X[i][k]*Y[k][j];Z[i].push(t);}}return Z;};
+    var E=[],T=[];for(i=0;i<n;i++){E.push([]);T.push([]);for(j=0;j<n;j++){E[i].push(i===j?1:0);T[i].push(i===j?1:0);}}
+    for(k=1;k<=40;k++){var kk=k;T=mul(T,A).map(function(r){return r.map(function(x){return x/kk;});});var big=0;for(i=0;i<n;i++)for(j=0;j<n;j++){E[i][j]+=T[i][j];big=Math.max(big,Math.abs(T[i][j]));}if(big<1e-20)break;}
+    for(i=0;i<s;i++)E=mul(E,E);
+    return E;
+  }
+  function ctZoh(A,B,h){var n=A.length,M=[],i,j;for(i=0;i<=n;i++){M.push([]);for(j=0;j<=n;j++)M[i].push(i<n?(j<n?A[i][j]:B[i])*h:0);}var E=ctExpm(M);return {Ad:E.slice(0,n).map(function(r){return r.slice(0,n);}),Bd:E.slice(0,n).map(function(r){return r[n];})};}
+  // loops.LinearPlant: x ← Ad x + Bd u + Bd d (the disturbance enters with the input), y = C x.
+  function ctPlant(sys,h){var z=ctZoh(sys.A,sys.B,h),n=sys.A.length,x=[],i;for(i=0;i<n;i++)x.push(0);
+    return {out:function(){var y=0;for(var i=0;i<n;i++)y+=sys.C[i]*x[i];return y;},adv:function(u,d){var nx=[];for(var i=0;i<n;i++){var t=0;for(var j=0;j<n;j++)t+=z.Ad[i][j]*x[j];nx.push(t+z.Bd[i]*u+z.Bd[i]*d);}x=nx;}};}
+  // A delay of n samples on the controller's output in front of a plant: u enters a buffer and leaves n samples later; a load disturbance d acts on the plant at once.
+  function ctDelayed(p,n){if(!n)return p;var buf=[],k=0;for(var i=0;i<n;i++)buf.push(0);return {out:p.out,adv:function(u,d){var v=buf[k];buf[k]=u;k=(k+1)%n;p.adv(v,d);}};}
+  // loops.PID with u0 = 0: derivative on the measurement through a filter tf, the integral updated after the output and frozen while it pushes a saturated output further.
+  function ctPid(kp,ki,kd,h,umax,aw,tf){var I=0,D=0,yp=null;return function(r,y){var e=r-y;if(kd&&yp!==null)D=(tf*D-kd*(y-yp))/(tf+h);yp=y;var uf=0+kp*e+I+D,u=Math.min(Math.max(uf,-umax),umax),push=(uf>umax&&e>0)||(uf<-umax&&e<0);if(!(aw&&push))I+=ki*h*e;return u;};}
+  // loops.run_loop: read y, compute u, advance the plant.
+  function ctRun(plant,ctrl,steps,dist){var y=new Float64Array(steps),u=new Float64Array(steps);for(var k=0;k<steps;k++){y[k]=plant.out();u[k]=ctrl(1,y[k]);plant.adv(u[k],dist(k));}return {y:y,u:u};}
+  // Values at whole seconds (every 1/h samples), for the page's tests.
+  var ctSecs=function(a,per){var o=[];for(var k=0;k<a.length;k+=per)o.push(String(a[k]));return o.join(',');};
+
+  var pdRoot=document.querySelector('[data-widget="pid"]');
+  if(pdRoot){
+    /* A PID loop run as loops.run_loop runs it: h = 0.01 s from 0 to 30 s (3,001 samples), r = 1 from t = 0. Plants in state space, each advanced exactly over a period with
+       its input held: first order 1/(5s + 1), A = −0.2, B = 0.2, C = 1; lightly damped second order 1/(s² + 0.4s + 1), A = [[0, 1], [−1, −0.4]], B = (0, 1), C = (1, 0); the same
+       first order behind a 1 s delay, a buffer of 100 samples on its input; an integrator 1/s, A = 0, B = 1, C = 1. The load disturbance d = −0.5 is added to the plant input
+       from sample 1,500 (t = 15 s); a load acts on the process at once, so it enters after the delay, which holds only u. Controller: loops.PID with h = 0.01, tf = 0.1 s, u0 = 0, limits ±u_max. */
+    var PD_P={first:{A:[[-0.2]],B:[0.2],C:[1],delay:0},second:{A:[[0,1],[-1,-0.4]],B:[0,1],C:[1,0],delay:0},delay:{A:[[-0.2]],B:[0.2],C:[1],delay:100},integrator:{A:[[0]],B:[1],C:[1],delay:0}};
+    var PD_DEF={plant:'first',kp:'2',ki:'1',kd:'0',limit:false,umax:'2',aw:true,dist:false},PD_H=0.01,PD_N=3001,PD_TF=0.1;
+    var pdSl=function(k,label,min,max,step){return '<label style="flex:1 1 8.5rem"><span>'+label+' = <b data-pd-show="'+k+'"></b></span><input data-pd-'+k+' type="range" min="'+min+'" max="'+max+'" step="'+step+'"></label>';};
+    pdRoot.innerHTML='<div class="widget-controls"><label style="min-width:0;max-width:100%">'+(zh?'被控对象':'Plant')+'<select data-pd-plant style="width:100%"><option value="first">'+(zh?'一阶 1/(5s + 1)':'First order 1/(5s + 1)')+'</option><option value="second">'+(zh?'弱阻尼二阶 1/(s² + 0.4s + 1)':'Lightly damped second order 1/(s² + 0.4s + 1)')+'</option><option value="delay">'+(zh?'带 1 秒延迟的一阶 e^(−s)/(5s + 1)':'First order with a 1 s delay e^(−s)/(5s + 1)')+'</option><option value="integrator">'+(zh?'积分器（如队列）1/s':'Integrator (like a queue) 1/s')+'</option></select></label>'+pdSl('kp',zh?'比例 Kp':'Kp (proportional)',0,10,0.1)+pdSl('ki',zh?'积分 Ki':'Ki (integral)',0,5,0.05)+pdSl('kd',zh?'微分 Kd':'Kd (derivative)',0,5,0.05)+'</div>'
+      +'<div class="widget-controls"><label '+ctRow+'><input data-pd-limit type="checkbox" '+ctCheck+'> '+(zh?'执行器限幅':'Actuator limit')+'</label>'+pdSl('umax',zh?'限幅 u_max':'Limit u_max',0.5,10,0.5)+'<label '+ctRow+'><input data-pd-aw type="checkbox" '+ctCheck+'> '+(zh?'抗积分饱和':'Anti-windup')+'</label><label '+ctRow+'><input data-pd-dist type="checkbox" '+ctCheck+'> '+(zh?'15 秒时加负载扰动':'Load disturbance at 15 s')+'</label><button type="button" data-pd-reset>'+(zh?'重置':'Reset')+'</button></div>'
+      +ctReadouts('pd',[['overshoot',zh?'超调量':'Overshoot'],['rise',zh?'上升时间（10%–90%）':'Rise time (10–90%)'],['settling',zh?'调节时间（±2%）':'Settling time (2%)'],['final',zh?'稳态误差 |1 − y(30)|':'Final error |1 − y(30)|'],['peaku',zh?'|u| 的峰值':'Peak |u|'],['iae',zh?'绝对误差积分 ∫|e| dt':'Integrated absolute error ∫|e| dt']])
+      +'<svg class="widget-plot" data-pd-svg viewBox="0 0 680 400" role="img" aria-label="'+(zh?'上：输出 y(t)（蓝线）与参考 r(t) = 1（灰色虚线），t 从 0 到 30 秒。下：控制器输出 u(t)（橙线），开启限幅时橙色虚线标出 ±u_max。点线标出 15 秒时开始的负载扰动。':'Top: the output y(t) in blue and the reference r(t) = 1 dashed grey, for t from 0 to 30 s. Bottom: the controller output u(t) in orange, with the limits ±u_max dashed when the limit is on. A dotted line marks the load disturbance starting at 15 s.')+'"></svg>'
+      +ctLegend([[ctSwatch('#2563eb'),zh?'输出 y(t)':'Output y(t)'],[ctSwatch('#64748b','6 4'),zh?'参考 r(t) = 1':'Reference r(t) = 1'],[ctSwatch('#c2410c'),zh?'控制器输出 u(t)':'Controller output u(t)'],[ctSwatch('#b45309','4 3'),'±u_max']])
+      +'<details style="font-size:13px;margin:0"><summary>'+(zh?'所用公式':'Formulas used')+'</summary><ul style="margin:.4rem 0 0;padding-left:1.2rem">'+(zh?'<li>被控对象写成状态空间 ẋ = Ax + Bu，y = Cx，按零阶保持精确离散化（与 <code>loops.c2d_zoh</code> 相同）：[[A_d, B_d], [0, I]] = exp([[A, B], [0, 0]]·h)，于是 x[k+1] = A_d x[k] + B_d (u[k] + d[k])，y[k] = C x[k]。带延迟时，控制器输出 u 先经过 100 个采样（1 秒）的缓冲；负载扰动直接作用在对象上，不经过缓冲：x[k+1] = A_d x[k] + B_d (u[k − 100] + d[k])。</li><li>PID 与 <code>loops.PID</code> 完全相同（h = 0.01 秒，滤波时间常数 t_f = 0.1 秒）：e = r − y；微分作用于测量值，D ← (t_f·D − K_d (y − y_prev))/(t_f + h)；u = K_p e + I + D，开启执行器限幅时截断到 ±u_max；输出之后才更新积分 I ← I + K_i h e，开启抗积分饱和时，若输出已饱和且 e 仍把它往外推，则积分冻结。</li><li>回路与 <code>loops.run_loop</code> 相同：每个采样先读 y，再算 u，再推进对象；h = 0.01 秒，3,001 个采样（0 到 30 秒），r = 1；开启扰动时从 t = 15 秒（第 1,500 个采样）起 d = −0.5。</li><li>超调量、上升时间和调节时间来自 <code>loops.step_metrics(t, y, yss=1.0)</code>：上升时间是 y 首次越过 0.1 和 0.9 的时刻之差（采样间线性插值）；超调量 = 100·(max y − 1)%，至少为 0；调节时间是最后一个落在 1 ± 0.02 之外的采样的下一个采样时刻。稳态误差取 |1 − y(30)|；绝对误差积分按矩形法则 h Σ|e_k| 对全部 3,001 个采样求和。</li>':'<li>Each plant in state space, ẋ = Ax + Bu, y = Cx, discretised exactly for an input held over each period (as <code>loops.c2d_zoh</code>): [[A_d, B_d], [0, I]] = exp([[A, B], [0, 0]]·h), so x[k+1] = A_d x[k] + B_d (u[k] + d[k]) and y[k] = C x[k]. With the delay, the controller\'s output u first passes through a buffer of 100 samples (1 s); the load disturbance acts on the plant at once, after the buffer: x[k+1] = A_d x[k] + B_d (u[k − 100] + d[k]).</li><li>The PID is exactly <code>loops.PID</code> with h = 0.01 s and a derivative filter t_f = 0.1 s: e = r − y; the derivative acts on the measurement, D ← (t_f·D − K_d (y − y_prev))/(t_f + h); u = K_p e + I + D, clipped to ±u_max when the actuator limit is on; then the integral I ← I + K_i h e, frozen while the output saturates in the direction e pushes it when anti-windup is on.</li><li>The loop is <code>loops.run_loop</code>: at each sample read y, compute u, advance the plant; h = 0.01 s, 3,001 samples (0 to 30 s), r = 1, and d = −0.5 from t = 15 s (sample 1,500) when the disturbance is on.</li><li>Overshoot, rise time and settling time are <code>loops.step_metrics(t, y, yss=1.0)</code>: the rise time runs from the first crossing of 0.1 to the first crossing of 0.9 (interpolating linearly between samples); overshoot = 100·(max y − 1)%, at least 0; the settling time is the sample after the last one outside 1 ± 0.02. Final error |1 − y(30)|; the integrated absolute error by the rectangle rule, h Σ|e_k| over all 3,001 samples.</li>')+'</ul></details>';
+    var pdQ=function(k){return pdRoot.querySelector('[data-pd-'+k+']');},pdSvg=pdQ('svg'),pdWide=0;
+    var pdV=function(k,dp){return Number(Number(pdQ(k).value).toFixed(dp));};
+    var pdOut=function(k,t){pdRoot.querySelector('[data-pd-out="'+k+'"]').textContent=t;};
+    var pdW=function(){return pdRoot.getBoundingClientRect().width<520?400:680;};
+    function pdSet(){pdQ('plant').value=PD_DEF.plant;['kp','ki','kd','umax'].forEach(function(k){pdQ(k).value=PD_DEF[k];});pdQ('limit').checked=PD_DEF.limit;pdQ('aw').checked=PD_DEF.aw;pdQ('dist').checked=PD_DEF.dist;}
+    function pdDraw(){
+      var key=pdQ('plant').value,P=PD_P[key],kp=pdV('kp',1),ki=pdV('ki',2),kd=pdV('kd',2),umax=pdV('umax',1),lim=pdQ('limit').checked,aw=pdQ('aw').checked,dist=pdQ('dist').checked,d=pdRoot.dataset,i,k;
+      pdQ('umax').disabled=!lim;
+      [['kp',kp.toFixed(1)],['ki',ki.toFixed(2)],['kd',kd.toFixed(2)],['umax',umax.toFixed(1)]].forEach(function(s){pdRoot.querySelector('[data-pd-show="'+s[0]+'"]').textContent=s[1];});
+      var run=ctRun(ctDelayed(ctPlant(P,PD_H),P.delay),ctPid(kp,ki,kd,PD_H,lim?umax:Infinity,aw,PD_TF),PD_N,function(k){return dist&&k>=1500?-0.5:0;}),y=run.y,u=run.u;
+      // loops.step_metrics(t, y, yss=1.0): first crossings interpolated between samples, overshoot at the first maximum, settling at the sample after the last one outside ±2%.
+      var first=function(level){for(var k=0;k<PD_N;k++)if(y[k]>=level)break;if(k===PD_N)return null;if(k===0)return 0;return (k-1)*PD_H+(level-y[k-1])*(k*PD_H-(k-1)*PD_H)/(y[k]-y[k-1]);};
+      var t10=first(0.1),t90=first(0.9),rise=t10===null||t90===null?null:t90-t10,kpk=0,last=-1,iae=0,pu=0;
+      for(k=1;k<PD_N;k++)if(y[k]>y[kpk])kpk=k;
+      for(k=0;k<PD_N;k++){if(Math.abs(y[k]-1)>0.02)last=k;iae+=Math.abs(1-y[k]);pu=Math.max(pu,Math.abs(u[k]));}
+      iae*=PD_H;
+      var over=Math.max(0,(y[kpk]-1)/1*100),settled=last<PD_N-1,settling=last<0?0:Math.min(last+1,PD_N-1)*PD_H,fin=Math.abs(1-y[PD_N-1]);
+      d.valid='true';d.plant=key;d.kp=String(kp);d.ki=String(ki);d.kd=String(kd);d.limit=String(lim);d.umax=String(umax);d.aw=String(aw);d.dist=String(dist);
+      d.overshoot=String(over);d.rise=rise===null?'':String(rise);d.settling=String(settling);d.settled=String(settled);d.finalError=String(fin);d.peakU=String(pu);d.iae=String(iae);d.peakTime=String(kpk*PD_H);
+      d.ySec=ctSecs(y,100);d.uSec=ctSecs(u,100);
+      pdOut('overshoot',(over<1000?ctFix(over,2):ctSig(over,4))+'%');
+      pdOut('rise',rise===null?(zh?'未达到 90%':'never reaches 90%'):ctSig(rise,3)+(zh?' 秒':' s'));
+      pdOut('settling',settled?ctFix(settling,2)+(zh?' 秒':' s'):(zh?'30 秒内未进入 ±2%':'not settled by 30 s'));
+      pdOut('final',ctSig(fin,3));pdOut('peaku',ctSig(pu,4));pdOut('iae',ctSig(iae,4));
+      // Plot: y(t) with r(t), then u(t).
+      var W=pdW(),nar=W<680,L=nar?42:50,Rt=W-12,PW=Rt-L,y1=26,h1=nar?170:180,y2=y1+h1+46,h2=nar?110:120,o='',ts=[],ymin=Infinity,ymax=-Infinity,umin=Infinity,umx=-Infinity;
+      for(k=0;k<PD_N;k++){ts.push(k*PD_H);ymin=Math.min(ymin,y[k]);ymax=Math.max(ymax,y[k]);umin=Math.min(umin,u[k]);umx=Math.max(umx,u[k]);}
+      var ry=ctRange(Math.min(0,ymin),Math.max(1.2,ymax),-2,3,5),ru=ctRange(Math.min(0,umin),Math.max(0.5,umx),-30,30,4),xt=[];
+      for(i=0;i<=30;i+=5)xt.push([i,nar&&i%10?null:String(i)]);
+      var P1=ctPanel({x:L,y:y1,w:PW,h:h1,x0:0,x1:30,y0:ry.lo,y1:ry.hi,xt:xt,yt:ctTicks(ry.lo,ry.hi,ry.step),xl:false,title:(zh?'输出 y(t) 与参考 r(t)':'Output y(t) and reference r(t)')+(ry.clipped?(zh?'（超出部分未画出）':' (clipped)'):'')});
+      var P2=ctPanel({x:L,y:y2,w:PW,h:h2,x0:0,x1:30,y0:ru.lo,y1:ru.hi,xt:xt,yt:ctTicks(ru.lo,ru.hi,ru.step),title:(zh?'控制器输出 u(t)':'Controller output u(t)')+(ru.clipped?(zh?'（超出部分未画出）':' (clipped)'):'')});
+      o+=P1.svg+P2.svg;
+      if(dist)[P1,P2].forEach(function(Pn,j){var x=Pn.X(15).toFixed(1),top=j?y2:y1,hh=j?h2:h1;o+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+(top+hh)+'" stroke="#1a2e4a" stroke-dasharray="2 3"/>';});
+      if(dist)o+='<text x="'+(P1.X(15)+4).toFixed(1)+'" y="'+(y1+14)+'" fill="#1a2e4a" style="font-size:12px">d = −0.5</text>';
+      if(1>=ry.lo&&1<=ry.hi)o+='<line x1="'+L+'" y1="'+P1.Y(1).toFixed(1)+'" x2="'+Rt+'" y2="'+P1.Y(1).toFixed(1)+'" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>';
+      o+='<g '+P1.clip+'><path d="'+ctPath(P1,ts,y,nar?2:1,y1,y1+h1)+'" fill="none" stroke="#2563eb" stroke-width="2"/></g>';
+      if(lim)[umax,-umax].forEach(function(v){if(v>=ru.lo&&v<=ru.hi)o+='<line x1="'+L+'" y1="'+P2.Y(v).toFixed(1)+'" x2="'+Rt+'" y2="'+P2.Y(v).toFixed(1)+'" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>';});
+      if(0>ru.lo&&0<ru.hi)o+='<line x1="'+L+'" y1="'+P2.Y(0).toFixed(1)+'" x2="'+Rt+'" y2="'+P2.Y(0).toFixed(1)+'" stroke="#94a3b8"/>';
+      o+='<g '+P2.clip+'><path d="'+ctPath(P2,ts,u,nar?2:1,y2,y2+h2)+'" fill="none" stroke="#c2410c" stroke-width="2"/></g>';
+      o+='<text x="'+(L+PW/2)+'" y="'+(y2+h2+32)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'时间 t（秒）':'Time t (s)')+'</text>';
+      pdWide=W;pdSvg.setAttribute('viewBox','0 0 '+W+' '+(y2+h2+40));pdSvg.innerHTML=o;
+    }
+    pdQ('plant').addEventListener('change',pdDraw);
+    ['kp','ki','kd','umax'].forEach(function(k){pdQ(k).addEventListener('input',pdDraw);});
+    ['limit','aw','dist'].forEach(function(k){pdQ(k).addEventListener('change',pdDraw);});
+    pdQ('reset').addEventListener('click',function(){pdSet();pdDraw();});
+    window.addEventListener('resize',function(){if(pdWide&&pdW()!==pdWide)pdDraw();});
+    pdSet();pdDraw();
+  }
+
+  var mgRoot=document.querySelector('[data-widget="margins"]');
+  if(mgRoot){
+    /* The loop L(s) = K e^(−sτ) G(s). Margins exactly as loops.margins: L on 40,001 frequencies spaced logarithmically from 10⁻⁴ to 10⁴ rad/s, the phase unwrapped as numpy.unwrap
+       does (less 2π if it starts above 90°); the gain margin is 1/|L| at the lowest frequency where the phase crosses −180°, the phase margin 180° + ∠L at the lowest frequency where
+       |L| falls through 1, each crossing refined by Brent's method (scipy's brentq, ported, xtol = 10⁻¹⁴). Ms = max |1/(1 + L)| over the plotted grid, 20,001 frequencies from
+       0.01 to 100 rad/s (loops.sensitivity_peak). Stability by the Nyquist criterion Z = N + P with P = 0 (G has no poles in the right half-plane; those at 0 are passed on the
+       right), N from the crossings of the real axis left of −1. The step response: a proportional controller K on G (state space, zero-order hold, h = 0.01 s) behind a buffer
+       of round(τ/h) samples, run as loops.run_loop. */
+    var MG_G={lags:{num:[1],den:[1,3,3,1],A:[[0,1,0],[0,0,1],[-1,-3,-3]],B:[0,0,1],C:[1,0,0]},intlag:{num:[1],den:[1,1,0],A:[[0,1],[0,-1]],B:[0,1],C:[1,0]},int:{num:[1],den:[1,0],A:[[0]],B:[1],C:[1]}};
+    var MG_DEF={g:'lags',k:'0.3',tau:'0'},MG_H=0.01;
+    mgRoot.innerHTML='<div class="widget-controls"><label style="min-width:0;max-width:100%">G(s)<select data-mg-g style="width:100%"><option value="lags">'+(zh?'三个一阶滞后 1/(s + 1)³':'Three lags 1/(s + 1)³')+'</option><option value="intlag">'+(zh?'积分器加一阶滞后 1/(s(s + 1))':'Integrator and lag 1/(s(s + 1))')+'</option><option value="int">'+(zh?'积分器 1/s':'Integrator 1/s')+'</option></select></label><label style="flex:1 1 10rem"><span>'+(zh?'增益 K（对数刻度）':'Gain K (log scale)')+' = <b data-mg-show="k"></b></span><input data-mg-k type="range" min="-1" max="1.3" step="0.01"></label><label style="flex:1 1 10rem"><span>'+(zh?'延迟 τ':'Delay τ')+' = <b data-mg-show="tau"></b></span><input data-mg-tau type="range" min="0" max="2" step="0.05"></label><button type="button" data-mg-reset>'+(zh?'重置':'Reset')+'</button></div>'
+      +ctReadouts('mg',[['gm',zh?'增益裕度':'Gain margin'],['pm',zh?'相位裕度':'Phase margin'],['wgc',zh?'增益穿越频率 ω_gc':'Gain crossover ω_gc'],['wpc',zh?'相位穿越频率 ω_pc':'Phase crossover ω_pc'],['ms',zh?'灵敏度峰值 Ms':'Peak sensitivity Ms'],['dist',zh?'曲线到 −1 的距离 1/Ms':'Distance to −1, 1/Ms'],['stable',zh?'闭环':'Closed loop']])
+      +'<p class="mg-status" role="status" aria-live="polite" style="font-size:.9rem;margin:0 0 .3rem"></p>'
+      +'<svg class="widget-plot" data-mg-bode viewBox="0 0 680 400" role="img" aria-label="'+(zh?'伯德图：上为幅值 |L(jω)|（dB），下为相位 ∠L(jω)（度，从低频端展开），ω 从 0.01 到 100 rad/s，对数刻度。绿色竖虚线是增益穿越频率 ω_gc，绿色粗线段是相位裕度；橙色竖虚线是相位穿越频率 ω_pc，橙色粗线段是增益裕度。':'Bode plot: magnitude |L(jω)| in dB above and phase ∠L(jω) in degrees below, unwrapped from the low-frequency end, for ω from 0.01 to 100 rad/s on a log scale. A dashed green line marks the gain crossover ω_gc, where a thick green segment shows the phase margin; a dashed orange line marks the phase crossover ω_pc, where a thick orange segment shows the gain margin.')+'"></svg>'
+      +'<svg class="widget-plot" data-mg-nyq viewBox="0 0 680 330" role="img" aria-label="'+(zh?'左（手机上为上）：L(jω) 在 ω > 0 时的奈奎斯特图，红点是 −1，灰色虚线是单位圆，橙色点线圆以 −1 为圆心、半径 1/Ms。右（手机上为下）：闭环 L/(1 + L) 的阶跃响应，t 从 0 到 30 秒。':'Left (top on a phone): the Nyquist plot of L(jω) for ω > 0, with the point −1 in red, the unit circle dashed grey and, dotted orange, the circle of radius 1/Ms around −1. Right (below on a phone): the step response of the closed loop L/(1 + L) for t from 0 to 30 s.')+'"></svg>'
+      +ctLegend([[ctSwatch('#2563eb'),zh?'L(jω)，闭环输出 y(t)':'L(jω), closed-loop output y(t)'],[ctSwatch('#15803d','5 3'),zh?'ω_gc，相位裕度':'ω_gc, phase margin'],[ctSwatch('#c2410c','5 3'),zh?'ω_pc，增益裕度':'ω_pc, gain margin'],[ctSwatch('#b45309','2 3'),zh?'半径 1/Ms 的圆':'circle of radius 1/Ms']])
+      +'<details style="font-size:13px;margin:0"><summary>'+(zh?'所用公式':'Formulas used')+'</summary><ul style="margin:.4rem 0 0;padding-left:1.2rem">'+(zh?'<li>L(jω) = K e^(−jωτ) G(jω)，dB = 20 log₁₀|L|。</li><li>裕度与 <code>loops.margins</code> 相同：在 10⁻⁴ 到 10⁴ rad/s 之间按对数等距取 40,001 个频率，相位从低频端展开；增益裕度是相位最低一次穿过 −180° 处的 1/|L|（相位从不到达 −180° 时为 ∞），相位裕度是 |L| 最低一次降到 1 处的 180° + ∠L（|L| 从不降过 1 时为 ∞）；两个穿越频率都用 Brent 法精确求出。</li><li>灵敏度峰值 Ms = max |1/(1 + L(jω))|，在图中 0.01 到 100 rad/s 的 20,001 个频率上取最大（<code>loops.sensitivity_peak</code>）；1/Ms 就是奈奎斯特曲线到 −1 的最短距离。</li><li>稳定性用奈奎斯特判据 Z = N + P：开环在右半平面没有极点（P = 0；原点处的极点从右侧绕过），所以闭环稳定当且仅当 ω 从 −∞ 到 ∞ 时曲线不绕 −1 转圈（N = 0）。N 由曲线在 −1 左侧穿过实轴的次数算出，ω > 0 的一半按对称计两次；Z 是闭环在右半平面的极点数。</li><li>阶跃响应：比例控制 u = K(1 − y)，G 按零阶保持离散化，h = 0.01 秒，延迟为 round(τ/h) 个采样的缓冲，与 <code>pid</code> 演示的仿真相同。</li>':'<li>L(jω) = K e^(−jωτ) G(jω); dB = 20 log₁₀|L|.</li><li>Margins as <code>loops.margins</code>: 40,001 frequencies spaced logarithmically from 10⁻⁴ to 10⁴ rad/s, the phase unwrapped from the low-frequency end; the gain margin is 1/|L| where the phase first crosses −180° (∞ if it never does), the phase margin 180° + ∠L where |L| first falls through 1 (∞ if it never does), each crossing refined by Brent\'s method.</li><li>Peak sensitivity Ms = max |1/(1 + L(jω))| over the 20,001 plotted frequencies from 0.01 to 100 rad/s (<code>loops.sensitivity_peak</code>); 1/Ms is the shortest distance from the Nyquist curve to −1.</li><li>Stability by the Nyquist criterion Z = N + P: the open loop has no poles in the right half-plane (P = 0; poles at the origin are passed on their right), so the closed loop is stable exactly when the curve, for ω from −∞ to ∞, makes no turn around −1 (N = 0). N counts the crossings of the real axis to the left of −1, those for ω > 0 twice by symmetry; Z is the number of closed-loop poles in the right half-plane.</li><li>Step response: proportional control u = K(1 − y) on G discretised with a zero-order hold, h = 0.01 s, and the delay as a buffer of round(τ/h) samples, simulated as in the <code>pid</code> demonstration.</li>')+'</ul></details>';
+    var mgQ=function(k){return mgRoot.querySelector('[data-mg-'+k+']');},mgBode=mgQ('bode'),mgNyq=mgQ('nyq'),mgStatus=mgRoot.querySelector('.mg-status'),mgWide=0;
+    var mgOut=function(k,t){mgRoot.querySelector('[data-mg-out="'+k+'"]').textContent=t;};
+    var mgW=function(){return mgRoot.getBoundingClientRect().width<520?400:680;};
+    // numpy's complex arithmetic: products as written, quotients by Smith's method; polyval by Horner's rule.
+    var cMul=function(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];};
+    var cDiv=function(a,b){var ar=Math.abs(b[0]),ai=Math.abs(b[1]),rat,scl;if(ar>=ai){if(ar===0&&ai===0)return [a[0]/ar,a[1]/ai];rat=b[1]/b[0];scl=1/(b[0]+b[1]*rat);return [(a[0]+a[1]*rat)*scl,(a[1]-a[0]*rat)*scl];}rat=b[0]/b[1];scl=1/(b[1]+b[0]*rat);return [(a[0]*rat+a[1])*scl,(a[1]*rat-a[0])*scl];};
+    var cPoly=function(p,s){var y=[0,0];for(var i=0;i<p.length;i++){y=cMul(y,s);y[0]+=p[i];}return y;};
+    // loops.freqresp: L(jω) = num(jω)/den(jω)·e^(−jωτ).
+    var mgL=function(num,den,w,tau){return cMul(cDiv(cPoly(num,[0,w]),cPoly(den,[0,w])),[Math.cos(w*tau),-Math.sin(w*tau)]);};
+    // numpy.logspace(lo, hi, n).
+    var mgGrid=function(lo,hi,n){var w=new Float64Array(n),st=(hi-lo)/(n-1);for(var i=0;i<n;i++)w[i]=Math.pow(10,i===n-1?hi:i*st+lo);return w;};
+    // numpy.unwrap with period 2π, in place.
+    var mgUnwrap=function(p){var tp=2*Math.PI,c=0,prev=p[0];for(var i=1;i<p.length;i++){var cur=p[i],dd=cur-prev,m=(dd+Math.PI)%tp;if(m!==0){if(m<0)m+=tp;}else m=0;var dm=m-Math.PI;if(dm===-Math.PI&&dd>0)dm=Math.PI;var pc=dm-dd;if(Math.abs(dd)<Math.PI)pc=0;c+=pc;prev=cur;p[i]=cur+c;}return p;};
+    var mgRound=function(v){var f=Math.floor(v),r=v-f;return r>0.5?f+1:r<0.5?f:(f%2===0?f:f+1);};   // numpy.round: halves to even
+    // scipy.optimize.brentq (scipy/optimize/Zeros/brentq.c), xtol = 1e-14, rtol = 4·eps, 100 iterations.
+    function mgBrent(f,xa,xb){
+      var xtol=1e-14,rtol=8.881784197001252e-16,xpre=xa,xcur=xb,xblk=0,fpre=f(xpre),fcur=f(xcur),fblk=0,spre=0,scur=0,sbis,delta,stry,dpre,dblk,sb=function(v){return v<0||Object.is(v,-0);};
+      if(fpre===0)return xpre;if(fcur===0)return xcur;if(sb(fpre)===sb(fcur))return NaN;
+      for(var i=0;i<100;i++){
+        if(fpre!==0&&fcur!==0&&sb(fpre)!==sb(fcur)){xblk=xpre;fblk=fpre;spre=scur=xcur-xpre;}
+        if(Math.abs(fblk)<Math.abs(fcur)){xpre=xcur;xcur=xblk;xblk=xpre;fpre=fcur;fcur=fblk;fblk=fpre;}
+        delta=(xtol+rtol*Math.abs(xcur))/2;sbis=(xblk-xcur)/2;
+        if(fcur===0||Math.abs(sbis)<delta)return xcur;
+        if(Math.abs(spre)>delta&&Math.abs(fcur)<Math.abs(fpre)){
+          if(xpre===xblk)stry=-fcur*(xcur-xpre)/(fcur-fpre);
+          else{dpre=(fpre-fcur)/(xpre-xcur);dblk=(fblk-fcur)/(xblk-xcur);stry=-fcur*(fblk*dblk-fpre*dpre)/(dblk*dpre*(fblk-fpre));}
+          if(2*Math.abs(stry)<Math.min(Math.abs(spre),3*Math.abs(sbis)-delta)){spre=scur;scur=stry;}else{spre=sbis;scur=sbis;}
+        }else{spre=sbis;scur=sbis;}
+        xpre=xcur;fpre=fcur;
+        if(Math.abs(scur)>delta)xcur+=scur;else xcur+=(sbis>0?delta:-delta);
+        fcur=f(xcur);
+      }
+      return xcur;
+    }
+    // loops.margins(num, den, delay=τ) with its defaults, and the Nyquist count on the same grid.
+    function mgMargins(num,den,tau){
+      var N=40001,w=mgGrid(-4,4,N),re=new Float64Array(N),im=new Float64Array(N),ph=new Float64Array(N),lm=new Float64Array(N),i,k;
+      for(i=0;i<N;i++){var z=mgL(num,den,w[i],tau);re[i]=z[0];im[i]=z[1];ph[i]=Math.atan2(z[1],z[0]);lm[i]=Math.log(Math.hypot(z[0],z[1]));}
+      mgUnwrap(ph);if(ph[0]>Math.PI/2)for(i=0;i<N;i++)ph[i]-=2*Math.PI;
+      var phaseAt=function(x){var a=0,b=N;while(a<b){var m=(a+b)>>1;if(w[m]<x)a=m+1;else b=m;}var kk=Math.min(Math.max(a,1),N-1),z=mgL(num,den,x,tau),p=Math.atan2(z[1],z[0]);return p+2*Math.PI*mgRound((ph[kk]-p)/(2*Math.PI));};
+      var gm=Infinity,wpc=NaN,pm=Infinity,wgc=NaN;
+      for(k=0;k<N-1;k++)if(Math.sign(ph[k]+Math.PI)*Math.sign(ph[k+1]+Math.PI)<0)break;
+      if(k<N-1){wpc=mgBrent(function(x){return phaseAt(x)+Math.PI;},w[k],w[k+1]);var zp=mgL(num,den,wpc,tau);gm=1/Math.hypot(zp[0],zp[1]);}
+      for(k=0;k<N-1;k++)if(lm[k]>0&&lm[k+1]<=0)break;
+      if(k<N-1){wgc=mgBrent(function(x){var z=mgL(num,den,x,tau);return Math.log(Math.hypot(z[0],z[1]));},w[k],w[k+1]);pm=180+phaseAt(wgc)*(180/Math.PI);}
+      // Nyquist: each crossing of the real axis left of −1 for ω > 0 adds +1 going upwards (a clockwise turn) or −1 going downwards; ω < 0 mirrors it, so N is twice the sum.
+      var turns=0;for(i=0;i<N-1;i++){var a0=im[i]<0,a1=im[i+1]<0;if(a0!==a1){var xc=re[i]+(re[i+1]-re[i])*im[i]/(im[i]-im[i+1]);if(xc<-1)turns+=a0?1:-1;}}
+      return {gm:gm,wpc:wpc,pm:pm,wgc:wgc,N:2*turns,w:w,re:re,im:im};
+    }
+    function mgSet(){mgQ('g').value=MG_DEF.g;mgQ('k').value=MG_DEF.k;mgQ('tau').value=MG_DEF.tau;}
+    function mgDraw(){
+      var key=mgQ('g').value,G=MG_G[key],K=Number(Math.pow(10,Number(mgQ('k').value)).toPrecision(3)),tau=Number(Number(mgQ('tau').value).toFixed(2)),num=G.num.map(function(c){return c*K;}),den=G.den,d=mgRoot.dataset,i,k;
+      mgRoot.querySelector('[data-mg-show="k"]').textContent=ctMinus(K.toPrecision(3));mgRoot.querySelector('[data-mg-show="tau"]').textContent=tau.toFixed(2)+(zh?' 秒':' s');
+      var M=mgMargins(num,den,tau);
+      // loops.sensitivity_peak over the plotted grid, which also gives the Bode plot.
+      var NB=20001,wb=mgGrid(-2,2,NB),mag=new Float64Array(NB),pb=new Float64Array(NB),ms=-Infinity,msw=NaN;
+      for(i=0;i<NB;i++){var z=mgL(num,den,wb[i],tau),S=1/Math.hypot(1+z[0],z[1]);if(S>ms){ms=S;msw=wb[i];}mag[i]=20*Math.log10(Math.hypot(z[0],z[1]));pb[i]=Math.atan2(z[1],z[0]);}
+      mgUnwrap(pb);if(pb[0]>Math.PI/2)for(i=0;i<NB;i++)pb[i]-=2*Math.PI;for(i=0;i<NB;i++)pb[i]*=180/Math.PI;
+      // The closed-loop step response.
+      var nd=Math.round(tau/MG_H),run=ctRun(ctDelayed(ctPlant(G,MG_H),nd),ctPid(K,0,0,MG_H,Infinity,true,0),3001,function(){return 0;}),yv=run.y;
+      var stable=M.N===0;
+      d.valid='true';d.g=key;d.k=String(K);d.tau=String(tau);d.delaySamples=String(nd);d.gm=String(M.gm);d.gmDb=String(20*Math.log10(M.gm));d.wpc=Number.isNaN(M.wpc)?'':String(M.wpc);d.pm=String(M.pm);d.wgc=Number.isNaN(M.wgc)?'':String(M.wgc);
+      d.ms=String(ms);d.msW=String(msw);d.msInv=String(1/ms);d.encirclements=String(M.N);d.stable=String(stable);d.ySec=ctSecs(yv,100);
+      mgOut('gm',M.gm===Infinity?'∞':ctSig(M.gm,4)+' ('+ctFix(20*Math.log10(M.gm),2)+' dB)');
+      mgOut('pm',M.pm===Infinity?'∞':ctFix(M.pm,2)+'°');
+      mgOut('wgc',Number.isNaN(M.wgc)?(zh?'无':'none'):ctSig(M.wgc,4)+' rad/s');
+      mgOut('wpc',Number.isNaN(M.wpc)?(zh?'无':'none'):ctSig(M.wpc,4)+' rad/s');
+      mgOut('ms',ctSig(ms,4));mgOut('dist',ctSig(1/ms,4));mgOut('stable',stable?(zh?'稳定':'Stable'):(zh?'不稳定':'Unstable'));
+      var nTxt=function(n){return n===1?'once':n===2?'twice':n+' times';};
+      mgStatus.textContent=stable?(zh?'稳定：奈奎斯特曲线不绕 −1 转圈（N = 0），开环在右半平面也没有极点（P = 0），所以闭环在右半平面没有极点。':'Stable: the Nyquist curve makes no turn around −1 (N = 0) and the open loop has no poles in the right half-plane (P = 0), so neither has the closed loop.')
+        :(zh?'不稳定：奈奎斯特曲线（ω 从 −∞ 到 ∞）顺时针绕 −1 转 '+M.N+' 圈（N = '+M.N+'），开环在右半平面没有极点（P = 0），所以闭环在右半平面有 Z = N + P = '+M.N+' 个极点。':'Unstable: the Nyquist curve (ω from −∞ to ∞) turns clockwise around −1 '+nTxt(M.N)+' (N = '+M.N+') and the open loop has no poles in the right half-plane (P = 0), so the closed loop has Z = N + P = '+M.N+' poles there.');
+      // Bode plot.
+      var W=mgW(),nar=W<680,L=nar?42:50,PW=W-12-L,y1=26,h1=nar?140:150,y2=y1+h1+40,h2=nar?140:150,o='',dmax=-Infinity,dmin=Infinity,pmax=-Infinity,pmin=Infinity;
+      for(i=0;i<NB;i++){dmax=Math.max(dmax,mag[i]);dmin=Math.min(dmin,mag[i]);pmax=Math.max(pmax,pb[i]);pmin=Math.min(pmin,pb[i]);}
+      var dTop=Math.min(80,Math.max(20,Math.ceil(dmax/20-1e-9)*20)),dBot=Math.max(-80,Math.min(-20,Math.floor(dmin/20+1e-9)*20)),pTop=Math.max(0,Math.ceil(pmax/90-1e-9)*90),pBot=Math.max(-540,Math.min(-180,Math.floor(pmin/90+1e-9)*90)),pst=pTop-pBot>360?180:90;
+      var xt=[[0.01,'0.01'],[0.1,'0.1'],[1,'1'],[10,'10'],[100,'100']];
+      var B1=ctPanel({x:L,y:y1,w:PW,h:h1,x0:0.01,x1:100,log:true,y0:dBot,y1:dTop,xt:xt,yt:ctTicks(dBot,dTop,dTop-dBot>100?40:20),xl:false,title:zh?'幅值 |L(jω)|（dB）':'Magnitude |L(jω)| (dB)'});
+      var B2=ctPanel({x:L,y:y2,w:PW,h:h2,x0:0.01,x1:100,log:true,y0:pBot,y1:pTop,xt:xt,yt:ctTicks(pBot,pTop,pst).map(function(t){return [t[0],t[1]+'°'];}),title:(zh?'相位 ∠L(jω)（度）':'Phase ∠L(jω) (degrees)')+(pmin<pBot?(zh?'（超出部分未画出）':' (clipped)'):'')});
+      o+=B1.svg+B2.svg+'<line x1="'+L+'" y1="'+B1.Y(0).toFixed(1)+'" x2="'+(L+PW)+'" y2="'+B1.Y(0).toFixed(1)+'" stroke="#1a2e4a" stroke-width="1.2"/><line x1="'+L+'" y1="'+B2.Y(-180).toFixed(1)+'" x2="'+(L+PW)+'" y2="'+B2.Y(-180).toFixed(1)+'" stroke="#1a2e4a" stroke-width="1.2"/>';
+      o+='<g '+B1.clip+'><path d="'+ctPath(B1,wb,mag,nar?40:20,y1,y1+h1)+'" fill="none" stroke="#2563eb" stroke-width="2"/></g><g '+B2.clip+'><path d="'+ctPath(B2,wb,pb,nar?40:20,y2,y2+h2)+'" fill="none" stroke="#2563eb" stroke-width="2"/></g>';
+      var inPlot=function(x){return x>=0.01&&x<=100;},magAt=function(x){var z=mgL(num,den,x,tau);return 20*Math.log10(Math.hypot(z[0],z[1]));};
+      if(inPlot(M.wgc)){var xg=B1.X(M.wgc).toFixed(1),phg=M.pm-180;o+='<line x1="'+xg+'" y1="'+y1+'" x2="'+xg+'" y2="'+(y2+h2)+'" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5 3"/><text x="'+(B1.X(M.wgc)+4).toFixed(1)+'" y="'+(y1+13)+'" fill="#15803d" style="font-size:12px">ω_gc</text>';
+        if(phg>=pBot&&phg<=pTop)o+='<line x1="'+xg+'" y1="'+B2.Y(-180).toFixed(1)+'" x2="'+xg+'" y2="'+B2.Y(phg).toFixed(1)+'" stroke="#15803d" stroke-width="4"/><circle cx="'+xg+'" cy="'+B2.Y(phg).toFixed(1)+'" r="4" fill="#15803d"/>';}
+      if(inPlot(M.wpc)){var xp=B1.X(M.wpc).toFixed(1),mp=magAt(M.wpc);o+='<line x1="'+xp+'" y1="'+y1+'" x2="'+xp+'" y2="'+(y2+h2)+'" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3"/><text x="'+(B1.X(M.wpc)+4).toFixed(1)+'" y="'+(y2+h2-6)+'" fill="#c2410c" style="font-size:12px">ω_pc</text>';
+        if(mp>=dBot&&mp<=dTop)o+='<line x1="'+xp+'" y1="'+B1.Y(0).toFixed(1)+'" x2="'+xp+'" y2="'+B1.Y(mp).toFixed(1)+'" stroke="#c2410c" stroke-width="4"/><circle cx="'+xp+'" cy="'+B1.Y(mp).toFixed(1)+'" r="4" fill="#c2410c"/>';}
+      o+='<text x="'+(L+PW/2)+'" y="'+(y2+h2+32)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'ω（rad/s，对数刻度）':'ω (rad/s, log scale)')+'</text>';
+      mgWide=W;mgBode.setAttribute('viewBox','0 0 '+W+' '+(y2+h2+40));mgBode.innerHTML=o;
+      // Nyquist plot (a fixed window around −1) and the step response: side by side, or stacked on a phone.
+      var nx0=-3,nx1=2.5,ny0=-3,ny1=1.5,q='',nw=nar?W-L-12:Math.round((W-L-12-56)/2),nh=Math.round(nw*(ny1-ny0)/(nx1-nx0)),nl=L,nt=26;
+      var NP=ctPanel({x:nl,y:nt,w:nw,h:nh,x0:nx0,x1:nx1,y0:ny0,y1:ny1,xt:ctTicks(nx0,nx1,1),yt:ctTicks(ny0,ny1,1),title:zh?'奈奎斯特图 L(jω)，ω > 0':'Nyquist plot of L(jω), ω > 0'});
+      var cx=NP.X(-1),cy=NP.Y(0),sx=nw/(nx1-nx0);
+      q+=NP.svg+'<g '+NP.clip+'><line x1="'+nl+'" y1="'+cy.toFixed(1)+'" x2="'+(nl+nw)+'" y2="'+cy.toFixed(1)+'" stroke="#94a3b8"/><line x1="'+NP.X(0).toFixed(1)+'" y1="'+nt+'" x2="'+NP.X(0).toFixed(1)+'" y2="'+(nt+nh)+'" stroke="#94a3b8"/><circle cx="'+NP.X(0).toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+sx.toFixed(1)+'" fill="none" stroke="#94a3b8" stroke-dasharray="5 4"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(sx/ms).toFixed(1)+'" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="2 3"/>';
+      var pts='',pen=false;for(i=0;i<M.w.length;i+=4){var rx=M.re[i],iy=M.im[i],inside=rx>nx0-2&&rx<nx1+2&&iy>ny0-2&&iy<ny1+2;if(inside){pts+=(pen?'L':'M')+NP.X(rx).toFixed(1)+','+NP.Y(iy).toFixed(1);pen=true;}else pen=false;}
+      q+='<path d="'+pts+'" fill="none" stroke="#2563eb" stroke-width="2"/>';
+      if(M.gm!==Infinity)q+='<circle cx="'+NP.X(-1/M.gm).toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4.5" fill="#c2410c"/>';
+      if(!Number.isNaN(M.wgc)){var zg=mgL(num,den,M.wgc,tau);q+='<circle cx="'+NP.X(zg[0]).toFixed(1)+'" cy="'+NP.Y(zg[1]).toFixed(1)+'" r="4.5" fill="#15803d"/>';}
+      q+='</g><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#b91c1c"/><text x="'+(cx-6).toFixed(1)+'" y="'+(cy-8).toFixed(1)+'" text-anchor="end" fill="#b91c1c" style="font-size:12px">−1</text>';
+      q+='<text x="'+(nl+nw-4)+'" y="'+(nt+nh-6)+'" text-anchor="end" fill="#64748b" style="font-size:12px">Re</text><text x="'+(NP.X(0)+5).toFixed(1)+'" y="'+(nt+13)+'" fill="#64748b" style="font-size:12px">Im</text>';
+      var sl=nar?L:nl+nw+56,st0=nar?nt+nh+52:nt,sw=nar?nw:W-12-sl,sh=nar?170:nh,ymn=Infinity,ymx=-Infinity,ts=[];for(k=0;k<3001;k++){ts.push(k*MG_H);ymn=Math.min(ymn,yv[k]);ymx=Math.max(ymx,yv[k]);}
+      var rr=ctRange(Math.min(0,ymn),Math.max(1.2,ymx),-1.5,2.5,5),sxt=[];for(i=0;i<=30;i+=5)sxt.push([i,i%10?null:String(i)]);
+      var SP=ctPanel({x:sl,y:st0,w:sw,h:sh,x0:0,x1:30,y0:rr.lo,y1:rr.hi,xt:sxt,yt:ctTicks(rr.lo,rr.hi,rr.step),title:(zh?'闭环阶跃响应 y(t)':'Closed-loop step response y(t)')+(rr.clipped?(zh?'（超出部分未画出）':' (clipped)'):'')});
+      q+=SP.svg+'<line x1="'+sl+'" y1="'+SP.Y(1).toFixed(1)+'" x2="'+(sl+sw)+'" y2="'+SP.Y(1).toFixed(1)+'" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/><g '+SP.clip+'><path d="'+ctPath(SP,ts,yv,nar?4:2,st0,st0+sh)+'" fill="none" stroke="#2563eb" stroke-width="2"/></g>';
+      q+='<text x="'+(sl+sw/2)+'" y="'+(st0+sh+32)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'时间 t（秒）':'Time t (s)')+'</text>';
+      mgNyq.setAttribute('viewBox','0 0 '+W+' '+(Math.max(nt+nh+24,st0+sh+40)));mgNyq.innerHTML=q;
+    }
+    mgQ('g').addEventListener('change',mgDraw);
+    ['k','tau'].forEach(function(k){mgQ(k).addEventListener('input',mgDraw);});
+    mgQ('reset').addEventListener('click',function(){mgSet();mgDraw();});
+    window.addEventListener('resize',function(){if(mgWide&&mgW()!==mgWide)mgDraw();});
+    mgSet();mgDraw();
+  }
+
+  var kfRoot=document.querySelector('[data-widget="kalman"]');
+  if(kfRoot){
+    /* A constant-velocity target, h = 0.1 s, x = (position, velocity), A = [[1, 0.1], [0, 1]], C = [1, 0]. The truth runs 300 steps from x = (0, 0): x ← A x + w, y = C x + v,
+       with w ~ N(0, Q), Q = diag(10⁻⁴, 10⁻²), and v ~ N(0, R), R = 0.25. Random numbers from mulberry32(seed), each normal draw by Box–Muller from two of them,
+       √(−2 ln(1 − u₁))·cos(2π u₂), taken in the order w₀, w₁, v at every step. The filter is loops.KalmanFilter with Q_f = q·Q, R_f = r·R, x̂₀ = (0, 0), P₀ = I: predict, then
+       update with that step's measurement, the covariance in Joseph form. Steps are numbered 0 to 299; the RMS errors are over steps 50 to 299. */
+    var KF_DEF={q:'0',r:'0',seed:1},kfSeed=1;
+    var kfSl=function(k,label){return '<label style="flex:1 1 10rem"><span>'+label+' = <b data-kf-show="'+k+'"></b></span><input data-kf-'+k+' type="range" min="-2" max="2" step="0.05"></label>';};
+    kfRoot.innerHTML='<div class="widget-controls">'+kfSl('q',zh?'过程噪声倍数 q':'Process-noise scale q')+kfSl('r',zh?'测量噪声倍数 r':'Measurement-noise scale r')+'<button type="button" data-kf-new>'+(zh?'新数据':'New data')+'</button><button type="button" data-kf-reset>'+(zh?'重置':'Reset')+'</button><span style="align-self:center;font-size:.88rem">'+(zh?'随机种子 ':'Seed ')+'<b data-kf-show="seed"></b></span></div>'
+      +ctReadouts('kf',[['rmsEst',zh?'估计的均方根误差（第 50–299 步）':'RMS error, estimate (steps 50–299)'],['rmsMeas',zh?'测量值的均方根误差（第 50–299 步）':'RMS error, measurements (steps 50–299)'],['gain',zh?'最终增益 (K₀, K₁)':'Final gain (K₀, K₁)'],['sd',zh?'末端的预测标准差 σ = √P₀₀':'Predicted σ = √P₀₀ at the end'],['ratio',zh?'实际均方根误差 ÷ 预测标准差':'Actual RMS error ÷ predicted σ']])
+      +'<svg class="widget-plot" data-kf-svg viewBox="0 0 680 400" role="img" aria-label="'+(zh?'上：真实位置（深色线）、测量值（灰点）与卡尔曼滤波的估计（蓝线），浅蓝带为估计 ±2σ，σ = √P₀₀，t 从 0 到 30 秒。中：相对真实位置的误差，灰点是测量误差，蓝线是估计误差，浅蓝带为 ±2σ。下：滤波器的位置增益 K₀ 随时间的变化（橙线）。':'Top: the true position as a dark line, the measurements as grey dots and the Kalman filter\'s estimate in blue, with a light blue band of ±2σ around it, σ = √P₀₀, for t from 0 to 30 s. Middle: the same relative to the true position, the measurement errors as grey dots and the estimate\'s error in blue inside the ±2σ band. Bottom: the filter\'s position gain K₀ over time, in orange.')+'"></svg>'
+      +ctLegend([[ctSwatch('#1a2e4a'),zh?'真实位置':'True position'],['<svg width="22" height="10" aria-hidden="true"><circle cx="11" cy="5" r="2.5" fill="#94a3b8"/></svg>',zh?'测量值':'Measurements'],[ctSwatch('#2563eb'),zh?'估计':'Estimate'],['<svg width="22" height="10" aria-hidden="true"><rect x="1" y="1" width="20" height="8" fill="#bfdbfe"/></svg>',zh?'估计 ±2σ':'Estimate ±2σ'],[ctSwatch('#c2410c'),zh?'增益 K₀':'Gain K₀']])
+      +'<details style="font-size:13px;margin:0"><summary>'+(zh?'所用公式':'Formulas used')+'</summary><ul style="margin:.4rem 0 0;padding-left:1.2rem">'+(zh?'<li>匀速模型，h = 0.1 秒：x_{k+1} = A x_k + w_k，y_k = C x_k + v_k，A = [[1, 0.1], [0, 1]]，C = [1, 0]。真实轨迹从 x = (0, 0) 出发走 300 步，过程噪声协方差 Q = diag(10⁻⁴, 10⁻²)，测量噪声方差 R = 0.25；随机数来自 mulberry32(随机种子)，每个正态数由两个均匀数按 Box–Muller 公式 √(−2 ln(1 − u₁))·cos(2π u₂) 得到，每步依次取 w₀、w₁、v。“新数据”换用下一个种子。</li><li>卡尔曼滤波即 <code>loops.KalmanFilter</code>，假设 Q_f = q·Q、R_f = r·R，x̂₀ = (0, 0)，P₀ = I。每步先预测 x̂ ← A x̂，P ← A P Aᵀ + Q_f；再用该步的测量值更新：K = P Cᵀ/(C P Cᵀ + R_f)，x̂ ← x̂ + K (y − C x̂)，P ← (I − KC) P (I − KC)ᵀ + K R_f Kᵀ（Joseph 形式）。</li><li>均方根误差在第 50–299 步（共 250 步）上计算；比值 = 估计的均方根误差 ÷ 末端的 √P₀₀，接近 1 说明滤波器对自身误差的估计是诚实的。q = r = 1 时增益收敛到 Riccati 方程的解 (0.1822, 0.1809)（<code>loops.kalman_gain</code>）。</li>':'<li>Constant velocity with h = 0.1 s: x_{k+1} = A x_k + w_k, y_k = C x_k + v_k, A = [[1, 0.1], [0, 1]], C = [1, 0]. The truth runs 300 steps from x = (0, 0) with process noise of covariance Q = diag(10⁻⁴, 10⁻²) and measurement noise of variance R = 0.25; the random numbers come from mulberry32(seed), each normal draw from two of them by Box–Muller, √(−2 ln(1 − u₁))·cos(2π u₂), taking w₀, w₁ and v in that order at each step. New data takes the next seed.</li><li>The filter is <code>loops.KalmanFilter</code> assuming Q_f = q·Q and R_f = r·R, with x̂₀ = (0, 0) and P₀ = I. At each step it predicts, x̂ ← A x̂ and P ← A P Aᵀ + Q_f, then updates with that step\'s measurement: K = P Cᵀ/(C P Cᵀ + R_f), x̂ ← x̂ + K (y − C x̂), P ← (I − KC) P (I − KC)ᵀ + K R_f Kᵀ (Joseph form).</li><li>The RMS errors are over steps 50–299 (250 steps); the ratio is the estimate\'s RMS error over √P₀₀ at the end, near 1 when the filter is honest about its own error. With q = r = 1 the gain converges to the solution of the Riccati equation, (0.1822, 0.1809) (<code>loops.kalman_gain</code>).</li>')+'</ul></details>';
+    var kfQ=function(k){return kfRoot.querySelector('[data-kf-'+k+']');},kfSvg=kfQ('svg'),kfWide=0;
+    var kfOut=function(k,t){kfRoot.querySelector('[data-kf-out="'+k+'"]').textContent=t;};
+    var kfW=function(){return kfRoot.getBoundingClientRect().width<520?400:680;};
+    function kfRng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+    var kfMul=function(X,Y){return [[X[0][0]*Y[0][0]+X[0][1]*Y[1][0],X[0][0]*Y[0][1]+X[0][1]*Y[1][1]],[X[1][0]*Y[0][0]+X[1][1]*Y[1][0],X[1][0]*Y[0][1]+X[1][1]*Y[1][1]]];};
+    var kfTr=function(X){return [[X[0][0],X[1][0]],[X[0][1],X[1][1]]];},kfAdd=function(X,Y){return [[X[0][0]+Y[0][0],X[0][1]+Y[0][1]],[X[1][0]+Y[1][0],X[1][1]+Y[1][1]]];};
+    function kfRun(seed,q,r){
+      var u=kfRng(seed),nrm=function(){var a=u(),b=u();return Math.sqrt(-2*Math.log(1-a))*Math.cos(2*Math.PI*b);},sw0=Math.sqrt(1e-4),sw1=Math.sqrt(1e-2),sv=Math.sqrt(0.25);
+      var A=[[1,0.1],[0,1]],Qf=[[q*1e-4,0],[0,q*1e-2]],Rf=r*0.25,x=[0,0],xh=[0,0],P=[[1,0],[0,1]],K=[0,0],o={x:[],y:[],est:[],sd:[],k0:[]},k;
+      for(k=0;k<300;k++){
+        var w0=sw0*nrm(),w1=sw1*nrm(),v=sv*nrm();x=[1*x[0]+0.1*x[1]+w0,0*x[0]+1*x[1]+w1];var y=1*x[0]+0*x[1]+v;
+        xh=[1*xh[0]+0.1*xh[1]+0,0*xh[0]+1*xh[1]+0];P=kfAdd(kfMul(kfMul(A,P),kfTr(A)),Qf);                                        // predict
+        var S=P[0][0]+Rf;K=[P[0][0]/S,P[1][0]/S];var e=y-(1*xh[0]+0*xh[1]);xh=[xh[0]+K[0]*e,xh[1]+K[1]*e];                // update
+        var IKC=[[1-K[0],0-K[0]*0],[0-K[1],1-K[1]*0]],KR=[K[0]*Rf,K[1]*Rf];P=kfAdd(kfMul(kfMul(IKC,P),kfTr(IKC)),[[KR[0]*K[0],KR[0]*K[1]],[KR[1]*K[0],KR[1]*K[1]]]);
+        o.x.push(x[0]);o.y.push(y);o.est.push(xh[0]);o.sd.push(Math.sqrt(P[0][0]));o.k0.push(K[0]);
+      }
+      var se=0,sm=0;for(k=50;k<300;k++){se+=(o.est[k]-o.x[k])*(o.est[k]-o.x[k]);sm+=(o.y[k]-o.x[k])*(o.y[k]-o.x[k]);}
+      o.rmsEst=Math.sqrt(se/250);o.rmsMeas=Math.sqrt(sm/250);o.K=K;o.sdEnd=Math.sqrt(P[0][0]);o.ratio=o.rmsEst/o.sdEnd;
+      return o;
+    }
+    function kfSet(){kfQ('q').value=KF_DEF.q;kfQ('r').value=KF_DEF.r;kfSeed=KF_DEF.seed;}
+    function kfDraw(){
+      var q=Number(Math.pow(10,Number(kfQ('q').value)).toPrecision(3)),r=Number(Math.pow(10,Number(kfQ('r').value)).toPrecision(3)),R=kfRun(kfSeed,q,r),d=kfRoot.dataset,i,k;
+      kfRoot.querySelector('[data-kf-show="q"]').textContent=ctSig(q,3);kfRoot.querySelector('[data-kf-show="r"]').textContent=ctSig(r,3);kfRoot.querySelector('[data-kf-show="seed"]').textContent=String(kfSeed);
+      var pick=function(a){var s=[];for(var k=0;k<300;k+=10)s.push(String(a[k]));s.push(String(a[299]));return s.join(',');};
+      d.valid='true';d.seed=String(kfSeed);d.q=String(q);d.r=String(r);d.rmsEst=String(R.rmsEst);d.rmsMeas=String(R.rmsMeas);d.k0=String(R.K[0]);d.k1=String(R.K[1]);d.sd=String(R.sdEnd);d.ratio=String(R.ratio);
+      d.truth=pick(R.x);d.meas=pick(R.y);d.est=pick(R.est);d.sds=pick(R.sd);d.gains=pick(R.k0);
+      kfOut('rmsEst',ctSig(R.rmsEst,4));kfOut('rmsMeas',ctSig(R.rmsMeas,4));kfOut('gain','('+ctFix(R.K[0],4)+', '+ctFix(R.K[1],4)+')');kfOut('sd',ctSig(R.sdEnd,4));kfOut('ratio',ctSig(R.ratio,3));
+      // Plot: position, measurements and estimate ± 2σ; the same as errors from the true position, where the band can be seen; then K₀.
+      var W=kfW(),nar=W<680,L=nar?42:50,PW=W-12-L,y1=26,h1=nar?160:180,ye=y1+h1+44,he=nar?130:140,y2=ye+he+44,h2=nar?90:100,o='',ts=[],lo=Infinity,hi=-Infinity,elo=Infinity,ehi=-Infinity;
+      for(k=0;k<300;k++){ts.push((k+1)*0.1);lo=Math.min(lo,R.x[k],R.y[k],R.est[k]);hi=Math.max(hi,R.x[k],R.y[k],R.est[k]);elo=Math.min(elo,R.y[k]-R.x[k],R.est[k]-R.x[k]);ehi=Math.max(ehi,R.y[k]-R.x[k],R.est[k]-R.x[k]);}
+      var pad=0.06*(hi-lo||1),ry=ctRange(lo-pad,hi+pad,-1e9,1e9,5),ea=1.1*Math.max(Math.abs(elo),Math.abs(ehi)),re=ctRange(-ea,ea,-1e9,1e9,4),xt=[];for(i=0;i<=30;i+=5)xt.push([i,nar&&i%10?null:String(i)]);
+      var P1=ctPanel({x:L,y:y1,w:PW,h:h1,x0:0,x1:30,y0:ry.lo,y1:ry.hi,xt:xt,yt:ctTicks(ry.lo,ry.hi,ry.step),xl:false,title:zh?'位置（米）':'Position (m)'});
+      var PE=ctPanel({x:L,y:ye,w:PW,h:he,x0:0,x1:30,y0:re.lo,y1:re.hi,xt:xt,yt:ctTicks(re.lo,re.hi,re.step),xl:false,title:zh?'相对真实位置的误差（米）':'Error from the true position (m)'});
+      var P2=ctPanel({x:L,y:y2,w:PW,h:h2,x0:0,x1:30,y0:0,y1:1,xt:xt,yt:ctTicks(0,1,0.5),title:zh?'位置增益 K₀':'Position gain K₀'});
+      var band=function(Pn,c){var a='',b='';for(var k=0;k<300;k+=nar?2:1)a+=(k?'L':'M')+Pn.X(ts[k]).toFixed(1)+','+Pn.Y(c(k)+2*R.sd[k]).toFixed(1);for(k=299;k>=0;k-=nar?2:1)b+='L'+Pn.X(ts[k]).toFixed(1)+','+Pn.Y(c(k)-2*R.sd[k]).toFixed(1);return '<path d="'+a+b+'Z" fill="#bfdbfe" fill-opacity="0.8"/>';};
+      var dots=function(Pn,c){var s='';for(var k=0;k<300;k++)s+='<circle cx="'+Pn.X(ts[k]).toFixed(1)+'" cy="'+Pn.Y(c(k)).toFixed(1)+'" r="'+(nar?1.5:1.8)+'" fill="#94a3b8"/>';return s;};
+      var err=R.est.map(function(v,k){return v-R.x[k];});
+      o+=P1.svg+PE.svg+P2.svg+'<g '+P1.clip+'>'+band(P1,function(k){return R.est[k];})+dots(P1,function(k){return R.y[k];});
+      o+='<path d="'+ctPath(P1,ts,R.x,1,y1,y1+h1)+'" fill="none" stroke="#1a2e4a" stroke-width="2"/><path d="'+ctPath(P1,ts,R.est,1,y1,y1+h1)+'" fill="none" stroke="#2563eb" stroke-width="2"/></g>';
+      o+='<g '+PE.clip+'>'+band(PE,function(k){return err[k];})+dots(PE,function(k){return R.y[k]-R.x[k];})+'<line x1="'+L+'" y1="'+PE.Y(0).toFixed(1)+'" x2="'+(L+PW)+'" y2="'+PE.Y(0).toFixed(1)+'" stroke="#1a2e4a" stroke-width="1.5"/><path d="'+ctPath(PE,ts,err,1,ye,ye+he)+'" fill="none" stroke="#2563eb" stroke-width="2"/></g>';
+      o+='<g '+P2.clip+'><path d="'+ctPath(P2,ts,R.k0,1,y2,y2+h2)+'" fill="none" stroke="#c2410c" stroke-width="2"/></g><text x="'+(L+PW-4)+'" y="'+(P2.Y(R.K[0])-6).toFixed(1)+'" text-anchor="end" fill="#c2410c" style="font-size:12px">K₀ = '+ctFix(R.K[0],4)+'</text>';
+      o+='<text x="'+(L+PW/2)+'" y="'+(y2+h2+32)+'" text-anchor="middle" fill="#475569" style="font-size:13px">'+(zh?'时间 t（秒）':'Time t (s)')+'</text>';
+      kfWide=W;kfSvg.setAttribute('viewBox','0 0 '+W+' '+(y2+h2+40));kfSvg.innerHTML=o;
+    }
+    ['q','r'].forEach(function(k){kfQ(k).addEventListener('input',kfDraw);});
+    kfQ('new').addEventListener('click',function(){kfSeed++;kfDraw();});
+    kfQ('reset').addEventListener('click',function(){kfSet();kfDraw();});
+    window.addEventListener('resize',function(){if(kfWide&&kfW()!==kfWide)kfDraw();});
+    kfSet();kfDraw();
+  }
   var root=document.querySelector('[data-widget="composition"]');
   if(!root)return;
   var labels=zh?{f:'外层候选函数 f',g:'内层候选函数 g',x:'输入 x',order:'复合顺序',result:'计算过程',undefined:'未定义',failure:'违反定义域：',positive:'ln(t−1) 要求 t > 1',point:'当前位置',plot:'复合函数图像，x 从 −4 到 4，y 从 −10 到 30'}:{f:'Candidate function f',g:'Candidate function g',x:'Input x',order:'Composition order',result:'Calculation',undefined:'undefined',failure:'Domain failure: ',positive:'ln(t−1) requires t > 1',point:'Current input',plot:'Composition graph: x from −4 to 4 and y from −10 to 30'};
