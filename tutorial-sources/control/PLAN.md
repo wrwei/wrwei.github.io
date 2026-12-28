@@ -269,3 +269,25 @@ Approved as drafted:
 4. **Title:** "Control Theory" (控制理论).
 5. **SysML v2:** the capstone loop included as a textual SysML v2 model, marked as not machine-checked.
 6. **Alongside:** Chinese with each part, the three demonstrations, and the links back.
+
+## Changes made while writing
+
+1. **Pillow.** python-control imports matplotlib at import time, and Debian's Pillow does not load under this
+   Python, so Pillow from PyPI is installed beside it in `/usr/local` (`pip install --ignore-installed pillow`).
+2. **The order of one line in a PI controller.** Updating the integral before or after computing the output
+   is the same controller with k_p shifted by h·k_i, but at the autoscaler's 1 s sample period it decides
+   whether the integral-only loop oscillates for ever (modulus 1) or slowly grows (1.0954). Lessons 1, 4 and 7
+   simulate the incremental form; `loops.PID` updates after the output; Lesson 4 and Exercise 4.3 explain it.
+3. **Library fixes found by the authors and reviewers:** a negative rise time for responses that never reach
+   90%; `run_loop` with a constant reference; `margins` on loops with unstable open-loop poles (the balanced
+   CartPole: 0.2362 and 62.96°, as python-control gives) and its wrapped phase margin; and Kubernetes' HPA
+   storing raw recommendations before the scale-up cap, with the window's cutoff as `Before(cutoff)`.
+4. **Kubernetes, read from its source.** The tolerance band is a dead zone and the five-minute window a running
+   maximum that delays scale-downs, not a rate limit; only the scale-up cap limits the rate. Kubernetes caps
+   no utilisation: the testbed's cap at 1 models a saturating CPU reading, and the lessons say so.
+5. **Hold as a delay.** A zero-order hold acts roughly like a delay of h/2, within a degree of phase margin up
+   to ω_gc h ≈ 0.5 on the three-lag loop, but the estimate is optimistic for an integrator (kh < π against
+   the exact kh < 2), and the 15 s autoscaler bound comes from the exact sampled loop (k_p < 0.0133).
+6. **Reviews.** Each part had an independent review against the sources and a rerun of every page: 4 errors
+   and several gaps fixed in Part 1, 6 errors and 6 gaps in Part 2, 7 errors and 5 gaps in Part 3. The
+   translators caught a few more slips in the English, fixed in both languages.
