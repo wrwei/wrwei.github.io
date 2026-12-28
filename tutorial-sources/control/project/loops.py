@@ -591,9 +591,10 @@ def simulate_service(service, lam, controller, n0=6, q0=0.0):
 
 class HPA:
     """Kubernetes' Horizontal Pod Autoscaler rule (pkg/controller/podautoscaler, no behaviour block set):
-    every sync period, desired = ceil(ready * metric / target), unless metric/target is within the tolerance
-    band of 1; a scale-up is capped at max(2 * current, 4) replicas (calculateScaleUpLimit); a scale-down
-    takes the largest recommendation of the stabilisation window. Defaults from the controller's
+    every sync period, the recommendation is ceil(ready * metric / target), or the current count if
+    metric/target is within the tolerance band of 1; the result is the largest recommendation of the
+    stabilisation window (stabilizeRecommendation), capped at max(2 * current, 4) replicas
+    (calculateScaleUpLimit), so scale-ups are immediate and scale-downs wait. Defaults from the controller's
     configuration: sync period 15 s, tolerance 0.1, window 5 minutes."""
 
     def __init__(self, target=0.7, tolerance=0.1, sync=15, window=300):
@@ -606,8 +607,11 @@ class HPA:
         if self.t % self.sync == 0:
             ratio = obs["utilisation"] / self.target
             rec = self.current if abs(ratio - 1) <= self.tolerance else math.ceil(obs["ready"] * ratio)
-            rec = min(rec, max(2 * self.current, 4))
-            self.recs = [(t, r) for t, r in self.recs if t >= self.t - self.window] + [(self.t, rec)]   # Before(cutoff) expires
-            self.current = rec if rec >= self.current else max(r for _, r in self.recs)
+            # stabilizeRecommendation: keep the raw recommendation, take the largest of the window
+            # (one expires only when it is strictly older than the window: Before(cutoff))...
+            self.recs = [(t, r) for t, r in self.recs if t >= self.t - self.window] + [(self.t, rec)]
+            stabilised = max(r for _, r in self.recs)
+            # ...then convertDesiredReplicasWithRules caps a scale-up at max(2 * current, 4)
+            self.current = min(stabilised, max(2 * self.current, 4))
         self.t += 1
         return self.current
