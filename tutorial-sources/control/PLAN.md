@@ -257,3 +257,15 @@ series covers invariants of state machines); PLCs and real-time hardware.
    leave modelling to the SysML and MBSE series?
 6. **Alongside:** Chinese with each part, the three demonstrations, and the links back, as for the other
    series?
+
+## Decisions (28 December 2026)
+
+Approved as drafted:
+
+1. **Scope:** twelve lessons in three parts.
+2. **Emphasis:** computing systems and physical systems side by side.
+3. **Tools:** SciPy 1.17.1 and python-control 0.10.2 installed system-wide, with Pillow from PyPI so that
+   python-control's matplotlib import works.
+4. **Title:** "Control Theory" (控制理论).
+5. **SysML v2:** the capstone loop included as a textual SysML v2 model, marked as not machine-checked.
+6. **Alongside:** Chinese with each part, the three demonstrations, and the links back.
