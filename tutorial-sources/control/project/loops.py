@@ -80,12 +80,16 @@ def step_response(A, B, C, D, t_end, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1]."""
+    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
+    The rise time is nan if the response never reaches 90% of yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
 
     def first_crossing(level):
-        k = int(np.argmax(y >= level)) if yss > 0 else int(np.argmax(y <= level))
+        reached = y >= level if yss > 0 else y <= level
+        if not reached.any():
+            return math.nan              # never reaches the level: no rise time
+        k = int(np.argmax(reached))
         if k == 0:
             return t[0]
         return t[k - 1] + (level - y[k - 1]) * (t[k] - t[k - 1]) / (y[k] - y[k - 1])
@@ -236,7 +240,8 @@ class NonlinearPlant:
 def run_loop(plant, controller, r, d=None, steps=None):
     """Close the loop: at each sample read y, compute u = controller.update(r[k], y), advance the plant.
     r and d are sequences (or scalars); returns arrays y (before each update) and u."""
-    steps = steps or len(r)
+    if steps is None:
+        steps = len(r)               # r must then be a sequence; pass steps for a constant reference
     r = np.broadcast_to(np.asarray(r, dtype=float), (steps,))
     d = np.zeros(steps) if d is None else np.broadcast_to(np.asarray(d, dtype=float), (steps,))
     ys, us = np.empty(steps), np.empty(steps)

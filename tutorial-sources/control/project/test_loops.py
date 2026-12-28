@@ -44,6 +44,8 @@ check("step_metrics vs step_info", abs(m["overshoot"] - info["Overshoot"]) < 0.0
       and abs(m["rise"] - info["RiseTime"]) < 0.02,
       f"overshoot {m['overshoot']:.3f} vs {info['Overshoot']:.3f}, settling {m['settling']:.3f} vs {info['SettlingTime']:.3f}, "
       f"rise {m['rise']:.3f} vs {info['RiseTime']:.3f}")
+m_p = L.step_metrics(t, 0.8 * (1 - np.exp(-t)), yss=1.0)
+check("step_metrics: never reaching 90% gives no rise time", math.isnan(m_p["rise"]))
 f = L.second_order(zeta, wn)
 check("second_order closed forms", abs(m["overshoot"] - f["overshoot"]) < 0.01 and abs(m["peak_time"] - f["peak_time"]) < 0.01,
       f"overshoot {f['overshoot']:.3f}%, peak {f['peak_time']:.4f} s")
