@@ -61,3 +61,31 @@ lead: Keep the conditions beside each equation.
 | Observer | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$, error $\dot e=(A-LC)e$; $L^{\mathsf T}$ = Ackermann's gain for $(A^{\mathsf T},C^{\mathsf T})$ | Observable; the error does not depend on $u$ or $x$; the dual formula needs one output. |
 | Separation principle | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ has the eigenvalues of $A-BK$ and of $A-LC$ | Coordinates $(x,e)$ with $u=-K\hat x$; holds in discrete time with $A_d$, $B_d$; promises the poles, not robustness. |
 | Gymnasium's step, linearised | $A_E=I+\tau A$, $B_E=\tau B$ | Exact linearisation of the Euler step $x+\tau f(x,u)$, $\tau=0.02$ s; a hold would give $e^{A\tau}$, differing by up to 0.0032. |
+
+## Optimal control, estimation and constraints {#part3}
+
+| Quantity | Formula | Conditions |
+|---|---|---|
+| Riccati recursion | $K_k=(R+B^\top P_{k+1}B)^{-1}B^\top P_{k+1}A$; $P_k=Q+A^\top P_{k+1}(A-BK_k)$ | $x_{k+1}=Ax_k+Bu_k$, cost $\sum(x^\top Qx+u^\top Ru)+x_N^\top Q_fx_N$, from $P_N=Q_f$; each step is one sweep of value iteration, and $V_k(x)=x^\top P_kx$. |
+| Discrete LQR (DARE) | $P=Q+A^\top PA-A^\top PB(R+B^\top PB)^{-1}B^\top PA$; $K=(R+B^\top PB)^{-1}B^\top PA$ | $Q\ge0$, $R>0$, $(A,B)$ stabilisable and $(A,Q^{1/2})$ detectable; $u=-Kx$ puts every eigenvalue of $A-BK$ inside the unit circle. |
+| Continuous LQR (CARE) | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$; $K=R^{-1}B^\top P$ | The same conditions, cost $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt$; scaling $Q$ and $R$ together leaves $K$ unchanged. |
+| Cost-to-go as a Lyapunov function | $\dot V=-(x^\top Qx+u^\top Ru)$ for $V=x^\top Px$; $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$ | Closed loop $u=-Kx$ with the CARE's $P$; in discrete time $V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$. |
+| Return difference equality and LQR margins | $\lvert1+L(j\omega)\rvert^2=1+\tfrac1R\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2\ge1$; phase margin $\ge60°$, stable for input gains in $(1/2,\infty)$ | Continuous-time LQR, one input, the whole state fed back, $L=K(sI-A)^{-1}B$ broken at the plant input; not for sampled LQR or LQG, and not a delay margin. |
+| Bryson's rule | $Q_{ii}=1/x_{i,\max}^2$, $R_{jj}=1/u_{j,\max}^2$ | A rule of thumb for first weights, adjusted by looking at the response. |
+| Gaussian update of one number | $K=\dfrac{P}{P+R}$, $m^+=m+K(y-m)$, $\dfrac1{P^+}=\dfrac1P+\dfrac1R$ | Prior with mean $m$ and variance $P$; measurement $y=x+v$ with noise variance $R$. |
+| Kalman correction | $K=P^-C^\top(CP^-C^\top+R)^{-1}$; $\hat x^+=\hat x^-+K(y-C\hat x^-)$; $P^+=(I-KC)P^-$ | $y=Cx+v$, noise covariance $R$; `loops.KalmanFilter` writes $P^+$ in Joseph form, $(I-KC)P^-(I-KC)^\top+KRK^\top$. |
+| Kalman prediction | $\hat x^-_{k+1}=A\hat x^+_k+Bu_k$; $P^-_{k+1}=AP^+_kA^\top+Q$ | $x_{k+1}=Ax_k+Bu_k+w_k$, process noise covariance $Q$; the steady $P^-$ solves the DARE with $A^\top$ for $A$ and $C^\top$ for $B$. |
+| Predictor gain | $L=AK$; $\hat x^-_{k+1}=A\hat x^-_k+Bu_k+L(y_k-C\hat x^-_k)$ | The one-recursion form of the same filter; python-control's `dlqe` returns $L$, not $K$. |
+| Random-walk filter in steady state | $P^-=\tfrac12\big(Q+\sqrt{Q^2+4QR}\big)$, $K=P^-/(P^-+R)$; noise standard deviation multiplied by $\sqrt{K/(2-K)}$ | $x_{k+1}=x_k+w_k$, $y_k=x_k+v_k$; the filter is exponential smoothing with weight $K$, and $K$ depends only on $Q/R$. |
+| LQG gain margin in the two-state example | Unstable for every input gain $m>1+1/(df)$ | $\dot x=\begin{bmatrix}1&1\\0&1\end{bmatrix}x+\begin{bmatrix}0\\1\end{bmatrix}u$, $y=x_1$, $K=f(1,1)$, $L=d(1,1)^\top$, $f=2+\sqrt{4+q}$, $d=2+\sqrt{4+\sigma}$. |
+| Condensed prediction | $X=S_xx_0+S_uU$; block $(k,j)$ of $S_u$ is $A^{k-1-j}B$ for $j<k$ | $X=(x_1,\dots,x_N)$, $U=(u_0,\dots,u_{N-1})$, $x_{k+1}=Ax_k+Bu_k$. |
+| MPC cost as a quadratic programme | $J(U)=U^\top HU+2x_0^\top F^\top U+c$, $H=S_u^\top\bar QS_u+\bar R$, $F=S_u^\top\bar QS_x$ | $\bar Q$, $\bar R$ block-diagonal weights, $Q_f$ in the last block of $\bar Q$; $H$ positive definite when $R$ is. |
+| Unconstrained MPC gain | $u_0=-K_Nx_0$, $K_N$ = first $m$ rows of $H^{-1}F$ | No active constraints; $K_N$ equals the first gain of the Riccati recursion run $N$ steps from $P_N=Q_f$. |
+| KKT conditions for input bounds | $g=2(HU+Fx_0)$: $g_i=0$ inside, $g_i\ge0$ at a lower bound, $g_i\le0$ at an upper bound | Box constraints and $H$ positive definite; then they identify the one minimiser. |
+| Projected gradient step | $U\leftarrow\operatorname{clip}\big(U-g/(2\lambda_{\max}(H))\big)$ | Converges for any convex box QP; slowly when $H$ is badly conditioned. |
+| Terminal cost that makes MPC exact | $Q_f=P$ (DARE) $\Rightarrow K_N=K$ for every $N$ | Unconstrained, or whenever the unconstrained plan respects the constraints. |
+| Served requests from logs | $s_k=\lambda_k+q_{k-1}-q_k=\mu\,n_{k-d}$ | While the queue is positive; fit $b=\mu$ and the dead time $d$ by least squares, $b=\sum n_{k-d}s_k/\sum n_{k-d}^2$. |
+| Sampled queue loop | $L(z)=\mu C(z)z^{-41}/(1-z^{-1})\approx\mu C(s)e^{-40.5s}/s$ | 31 samples from request to service, 10 of metric delay; the running sum leads the integral by half a sample. |
+| PI with delay: phase margin | $\text{PM}=\pi/2-\omega_c\tau-\arctan\big(1/(\omega_cT_i)\big)$ | Integrating plant $\mu e^{-s\tau}/s$, $C=k_p(1+1/(T_is))$; with $\mu k_p\sqrt{1+1/(\omega_cT_i)^2}=\omega_c$. |
+| Integrated error after a load step | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | PI on the queue, arrivals stepping by $\Delta\lambda$, loop settled; 694,694 request-seconds for $\Delta\lambda=30$, $k_i=4.3184\times10^{-6}$. |
+| Random-walk filter gain | $p=\tfrac12\big(q_w+\sqrt{q_w^2+4q_wr}\big)$, $K=p/(p+r)$ | Rate $\lambda_{k+1}=\lambda_k+w_k$ read through noise; $K$ depends only on $q_w/r$. |

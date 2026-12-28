@@ -122,3 +122,57 @@ lead: Look up the terms used in the lessons.
 | Observer | A copy of the model, driven by the input and corrected by $L(y-C\hat x)$, whose state $\hat x$ estimates the plant's. |
 | Estimation error | $e=x-\hat x$; for an observer it obeys $\dot e=(A-LC)e$ whatever the input. |
 | Separation principle | With $u=-K\hat x$, the closed-loop poles are those of $A-BK$ together with those of $A-LC$, so the two gains are designed apart. |
+
+## Optimal control, estimation and constraints {#part3}
+
+| Term | Meaning |
+|---|---|
+| Linear quadratic regulator (LQR) | The state feedback $u=-Kx$ that minimises a quadratic cost of state and input for a linear plant; $K$ comes from a Riccati equation. |
+| Cost-to-go | The least cost of the remaining steps from a given state; for LQR the quadratic form $x^\top P_kx$. |
+| Riccati recursion | The backward update $P_k=Q+A^\top P_{k+1}(A-BK_k)$ that dynamic programming gives for LQR: value iteration with quadratic values. |
+| Discrete algebraic Riccati equation (DARE) | The fixed point of the Riccati recursion, whose solution gives the infinite-horizon discrete LQR gain. |
+| Continuous algebraic Riccati equation (CARE) | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$, whose solution gives the continuous LQR gain $K=R^{-1}B^\top P$. |
+| Stabilisable | Every unstable mode of $A$ can be moved by the input; needed for an LQR gain that stabilises. |
+| Detectable | Every unstable mode of $A$ shows up in the output or, for LQR, in the cost $x^\top Qx$; needed for the Riccati recursion to converge to a stabilising solution. |
+| Bryson's rule | A rule of thumb that scales each weight by the largest tolerable value of its variable, $Q_{ii}=1/x_{i,\max}^2$, $R_{jj}=1/u_{j,\max}^2$. |
+| Lyapunov function | A function of the state that is zero at the equilibrium, positive elsewhere, and never increases along trajectories; LQR's cost-to-go is one for its closed loop. |
+| Loop broken at the plant input | The loop seen from where the control signal enters the plant, $L(s)=K(sI-A)^{-1}B$ for state feedback; LQR's margin guarantees are stated there. |
+| Return difference equality | $\lvert1+L(j\omega)\rvert^2=1+\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2/R$ for continuous single-input LQR (Kalman, 1964), which keeps the Nyquist curve out of the unit disc around $-1$. |
+| Nominal control | Fitting a model from data, by least squares for LQR, and designing for the fitted model as if it were true; also called certainty equivalence. |
+| Pure random search | A derivative-free method that perturbs the policy's parameters along random directions and steps along the measured differences in cost (Recht, 2018, Section 3.3.3). |
+| Prior and posterior | The belief about the state before and after a measurement; for the Kalman filter, Gaussians with means $\hat x^-$, $\hat x^+$ and covariances $P^-$, $P^+$. |
+| Kalman filter | The estimator that alternates a prediction from the model with a correction by each measurement, optimal for a linear model with Gaussian noise. |
+| Innovation | $y-C\hat x^-$, the part of a measurement the prediction did not foresee; its covariance is $S=CP^-C^\top+R$. |
+| Filter gain | $K=P^-C^\top S^{-1}$, the fraction of the innovation added to the prediction: $\hat x^+=\hat x^-+K(y-C\hat x^-)$. |
+| Predictor gain | $L=AK$, the gain of the filter written as one recursion on predictions; what python-control's `dlqe` returns. |
+| Joseph form | Writing the posterior covariance as $(I-KC)P^-(I-KC)^\top+KRK^\top$, equal to $(I-KC)P^-$ for the optimal gain but symmetric and positive semidefinite under rounding. |
+| Kalman–LQR duality | The filter's Riccati equation is the regulator's with $A^\top$ for $A$ and $C^\top$ for $B$, run forwards in time instead of backwards. |
+| Random walk | A state that changes by independent noise each step, $x_{k+1}=x_k+w_k$: a model for a quantity that drifts, such as an arrival rate. |
+| Exponential smoothing | $\hat x\leftarrow\hat x+K(y-\hat x)$ with a fixed weight; the steady-state Kalman filter of a random walk. |
+| Kalman–Bucy filter | The continuous-time Kalman filter, with gain $L=PC^\top R^{-1}$ and $P$ from a continuous Riccati equation. |
+| Linear quadratic Gaussian (LQG) control | LQR's gain applied to the Kalman filter's estimate, $u=-K\hat x$. |
+| Certainty equivalence | For a linear plant, Gaussian noise and a quadratic cost, the best output-feedback controller applies the full-state optimal gain to the best estimate. |
+| Model predictive control (MPC) | At every sample, plan the next $N$ inputs that minimise a cost under the constraints, apply the first, and plan again from the measured state. |
+| Receding horizon | The horizon of the plan always reaches $N$ steps beyond the present; another name for MPC is receding horizon control. |
+| Prediction horizon | The number of steps $N$ a plan covers; for the double integrator, 20 steps of 0.1 s. |
+| Condensed form | The MPC problem with the predicted states eliminated, so that only the inputs are unknowns. |
+| Quadratic programme (QP) | Minimising a convex quadratic subject to linear constraints. |
+| Box constraint | A lower and an upper bound on each variable separately, such as $\lvert u\rvert\le1$ or $1\le n\le30$ replicas. |
+| Active constraint | A constraint that holds with equality at the solution, such as an input at its limit. |
+| KKT conditions | The optimality conditions of a constrained problem; for a box they say the gradient is zero inside and points out of the box at an active bound. |
+| Terminal cost | A weight $Q_f$ on the last predicted state that stands for the cost after the horizon; with $Q_f=P$ it is exact for LQR. |
+| Clipped LQR | $u=\operatorname{clip}(-Kx)$: an LQR whose output is saturated afterwards, without planning for the limit. |
+| Soft constraint | A state constraint allowed to be violated at a price in the cost, so that the QP always has a solution. |
+| Projected gradient | A gradient step followed by projection back onto the feasible set; for a box, clipping each variable. |
+| L-BFGS-B | SciPy's limited-memory quasi-Newton method with bounds; `loops.mpc_control` uses it with the exact gradient. |
+| Step test | An experiment that changes an input in steps, here one replica a minute from a standing backlog, to identify a model from its response. |
+| Dead time | A pure delay between an input and its first effect; for the testbed, 31 s from a replica request to its first served request. |
+| Cold start | The time a new replica takes to become ready: scheduling, image pull, start and readiness check; 30 s in the capstone. |
+| Metric delay | The age of the measurements a controller acts on; 10 s in the capstone. |
+| Loop delay | All the delay around a loop, here 41 samples, which behaves like $\tau=40.5$ s in continuous time. |
+| Disturbance feedforward | A control term computed from a measured disturbance, here $\hat\lambda/\mu$ replicas for the filtered arrival rate; it does not change the loop's margins. |
+| Flapping | A replica count that changes back and forth with measurement noise; 504 changes in 20 minutes with raw arrivals as feedforward. |
+| Headroom | Capacity kept beyond the load, as the HPA's 70% utilisation target keeps; the only defence against a surge faster than the loop delay. |
+| Smith predictor | A controller that predicts the output over the plant's dead time with a model, so that it acts on the predicted rather than the delayed output. |
+| Tolerance band | Kubernetes' dead zone: no change while the metric is within 10% of its target. |
+| Replica-hours | Replicas that exist, ready or starting, summed over time: the cost of an autoscaling policy. |
