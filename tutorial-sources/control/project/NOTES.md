@@ -51,6 +51,10 @@ second.
 - **Margins of unstable plants.** For 2/(s − 1) the phase starts at −180° and rises, so `loops.margins` finds
   no phase crossover (gain margin ∞); `control.margin` reports 0.5 at ω = 0, meaning the gain may fall by half.
   Read margins of open-loop unstable plants with the Nyquist criterion (Lesson 6).
+- **Wrapped phase margins.** `margins` (like `control.margin`) reduces the phase margin to [−180°, 180°).
+  With a long delay the unwrapped phase passes several turns, and the reduced margin can look healthy for an
+  unstable loop (+46.02° for one); decide stability from the closed loop or the Nyquist count, and read the
+  margin only when the loop is known to be stable.
 - **Delays.** `margins(..., delay=τ)` handles e^(−sτ) exactly. python-control has no exact delay in `margin`;
   use `control.pade` only for simulation, and say it is an approximation.
 
@@ -66,6 +70,8 @@ second.
   300 s, where a recommendation expires only when it is strictly older than the window (`Before(cutoff)`).
   With a behaviour block, the API defaults are +100% or +4 pods per 15 s, whichever is larger, for scale-up
   and −100% per 15 s for scale-down (`pkg/apis/autoscaling/v2/defaults.go`).
+- Not modelled: on a scale-up, `replica_calculator.go` counts pods that have no metric yet as using nothing,
+  which damps the double scale-up a stale reading would otherwise cause (Lesson 7 says so).
 - The utilisation metric is offered load (arrivals plus backlog) over capacity, capped at 1 as a CPU metric
   is: an overloaded service reads 100% however overloaded it is, so the rule scales up by at most 1/target
   per sync. That is a real limitation the capstone shows.

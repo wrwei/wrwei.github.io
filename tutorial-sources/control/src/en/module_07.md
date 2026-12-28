@@ -7,7 +7,7 @@ lead: Turn a continuous design into code that runs every h seconds. Discretise a
 goals:
   - Discretise a plant exactly for a zero-order hold, as one block matrix exponential that equals `control.c2d`, and a controller by the bilinear (Tustin) map, which changes C and D as well as A and B
   - Find the sample period at which a sampled loop goes unstable from the eigenvalues of its discrete closed loop; the series' PI autoscaler fails at h = 2.33 s, where treating the hold as a delay of h/2 predicts 3.30 s
-  - Read Kubernetes' Horizontal Pod Autoscaler as a controller sampled every 15 s with a dead zone and a rate limit, and show on the testbed that the rate limit is what stops a metric one sync old from making it oscillate with a period of 90 s
+  - Read Kubernetes' Horizontal Pod Autoscaler as a controller sampled every 15 s with a dead zone, a running maximum on scale-down and a rate limit on scale-up, and show on the testbed that the running maximum is what stops a metric one sync old from making it oscillate with a period of 90 s
 ---
 
 The controllers of Modules 1 to 6 were differential equations. The code that runs a controller is not. It wakes every $h$ seconds, reads a measurement, computes, and writes an output that stays put until it wakes again: an autoscaler every 15 s, a motor drive every millisecond. This lesson makes the translation exact. It derives the discrete model of a plant whose input is held between samples as one matrix exponential, and reads stability from where the discrete poles sit relative to the unit circle. It turns a continuous controller into code with the bilinear map, the other standard discretisation; S4 and Mamba, two sequence models of machine learning, use these same two. It then counts what sampling costs, aliasing and about half a period of delay, and finds the sample period at which a loop goes unstable, exactly and by the delay estimate. Last, it reads Kubernetes' Horizontal Pod Autoscaler as a sampled controller and runs it on the series' testbed.
@@ -103,7 +103,7 @@ rounds(Rational(1, 100)/kp0_*100, "16")
 ```
 :::
 
-**Two sequence models, two discretisations.** State-space sequence models in machine learning run a continuous system $\dot x=Ax+Bu$, $y=Cx$ over a sequence, reading each token as a sample $u_k=u(k\Delta)$ with a step $\Delta$ that is learned. S4 says it follows prior work "in using the bilinear method", and its equation (3) is $\bar A=(I-\tfrac\Delta2A)^{-1}(I+\tfrac\Delta2A)$, $\bar B=(I-\tfrac\Delta2A)^{-1}\Delta B$ and $\bar C=C$, with the recurrence $x_k=\bar Ax_{k-1}+\bar Bu_k$, $y_k=Cx_k$ (Gu, Goel and Ré, 2022, Section 2.3). Those are Tustin's $A_d$ and $B_d$, but $C$ is kept. Mamba gives the zero-order hold as its discretisation rule, equation (4), $\bar A=\exp(\Delta A)$, $\bar B=(\Delta A)^{-1}(\exp(\Delta A)-I)\cdot\Delta B$ (Gu and Dao, 2023, Section 2), and uses it in its Theorem 1 and its reading of $\Delta$ (Section 3.5): the hold's $A_d$ and $B_d$, written for an invertible $A$. Its real-valued $A$ is diagonal and starts at $A_n=-(n+1)$ (Section 3.6), so each mode is a scalar stable pole. Both maps keep such a mode inside the unit circle at every step size, as this section showed; Euler's $1+\Delta A_n$ would leave it once $\Delta>2/(n+1)$.
+**Two sequence models, two discretisations.** State-space sequence models in machine learning run a continuous system $\dot x=Ax+Bu$, $y=Cx$ over a sequence, reading each token as a sample $u_k=u(k\Delta)$ with a step $\Delta$ that is learned. S4 says it follows prior work "in using the bilinear method", and its equation (3) is $\bar A=(I-\tfrac\Delta2A)^{-1}(I+\tfrac\Delta2A)$, $\bar B=(I-\tfrac\Delta2A)^{-1}\Delta B$ and $\bar C=C$, with the recurrence $x_k=\bar Ax_{k-1}+\bar Bu_k$, $y_k=Cx_k$ (Gu, Goel and Ré, 2022, Section 2.3). Those are Tustin's $A_d$ and $B_d$, but $C$ is kept. Mamba says that "various rules can be used such as the zero-order hold", gives that rule as its equation (4), $\bar A=\exp(\Delta A)$, $\bar B=(\Delta A)^{-1}(\exp(\Delta A)-I)\cdot\Delta B$ (Gu and Dao, 2023, Section 2), and uses it in its Theorem 1 (Section 3.5.1) and when it reads $A$ through $\bar A=\exp(\Delta A)$ (Section 3.5.2): the hold's $A_d$ and $B_d$, written for an invertible $A$. Its real-valued $A$ is diagonal and starts at $A_n=-(n+1)$ (Section 3.6), so each mode is a scalar stable pole. Both maps keep such a mode inside the unit circle at every step size, as this section showed; Euler's $1+\Delta A_n$ would leave it once $\Delta>2/(n+1)$.
 
 ::: example Two sequence models, two discretisations
 Mamba's Theorem 1 (Section 3.5.1) takes one mode, $A=-1$, $B=1$, with the step $\Delta=\operatorname{softplus}(z)=\ln(1+e^z)$ computed from the input. The hold gives $\bar A=e^{-\Delta}=1/(1+e^z)=1-\sigma(z)$ and $\bar B=(e^{-\Delta}-1)/(-1)=\sigma(z)$, where $\sigma$ is the logistic function, so the recurrence is $x_k=(1-g_k)x_{k-1}+g_ku_k$ with $g_k=\sigma(z)$: the gate of a recurrent network, as the theorem states. S4's convention for one mode $a$ gives the filter $z\,c\bar b/(z-\bar a)$, because its input enters the same step its output reads. The exact bilinear image of $cb/(s-a)$ is $\tfrac{z+1}2\,c\bar b/(z-\bar a)$, so the two differ by the factor $2z/(z+1)$: equal at $z=1$, zero frequency, and a gain of $1/\cos(\omega\Delta/2)$ with a phase lead of $\omega\Delta/2$ on the unit circle, half a step ahead. The compute block finds this factor for a four-state S4 matrix too (item 3).
@@ -156,13 +156,13 @@ a delay of $h/2$ times a gain just below 1. Module 6 showed that a delay $\tau$ 
 | 1 | 48.06° | 45.64° |
 | 2 | 36.97° | 23.69° |
 
-The estimate is within a degree while $\omega_{gc}h\le0.38$ and grows more pessimistic after that. The hold also lowers the gain, by $\sin(\omega h/2)/(\omega h/2)=0.9757$ at the crossover when $h=1$ s and 0.9049 when $h=2$ s, which moves the crossover down to where the phase is better; the delay leaves that out.
+The estimate stays within a degree until $\omega_{gc}h$ reaches 0.52 ($h=0.68$ s here) and grows more pessimistic after that. The hold also lowers the gain, by $\sin(\omega h/2)/(\omega h/2)=0.9757$ at the crossover when $h=1$ s and 0.9049 when $h=2$ s, which moves the crossover down to where the phase is better; the delay leaves that out.
 
 ::: widget name=margins
-The demonstration has no sampler, but its delay slider can stand in for one, since a hold acts roughly like a delay of h/2. Keep three lags and K = 2: phase margin 67.60°, gain margin 4. Set the delay τ to 0.5 s, which stands for sampling every second. The phase margin falls to 45.64° while ω_gc stays at 0.7664 rad/s, because a delay changes only the phase, and the gain margin falls to 1.772; the exact sampled loop keeps 48.06°. Now raise τ until the readout says unstable, between 1.50 and 1.55 s, and double it for the sample period this predicts. Then switch to the integrator and lag at K = 2 and find its delay limit: would that loop tolerate a slower sample rate or a faster one?
+The demonstration has no sampler, but its delay slider can stand in for one, since a hold acts roughly like a delay of $h/2$. Keep three lags and $K=2$: phase margin 67.60°, gain margin 4. Set the delay $\tau$ to 0.5 s, which stands for sampling every second. The phase margin falls to 45.64° while $\omega_{gc}$ stays at 0.7664 rad/s, because a delay changes only the phase, and the gain margin falls to 1.772; the exact sampled loop keeps 48.06°. Now raise $\tau$ until the readout says unstable, between 1.50 and 1.55 s, and double it for the sample period this predicts. Then switch to the integrator and lag at $K=2$ and find its delay limit: would that loop tolerate a slower sample rate or a faster one?
 :::
 
-The approximation also predicts when a loop breaks: when the delay $h/2$ uses up the whole margin, at $h=2\times\text{PM}/\omega_{gc}=2\times1.539=3.08$ s for this loop. The exact answer comes from the sampled loop itself. With $u_k=r_k-y_k$ on the held plant, $x_{k+1}=(A_d-B_dC)x_k+B_dr_k$, which is stable while every eigenvalue of $A_d-B_dC$ lies inside the unit circle. Its spectral radius first reaches 1 at $h=3.81$ s, where a pole leaves through $z=-1$: the output flips sign every sample, an oscillation at the Nyquist frequency. The estimate falls 19% short. A loop whose controller is also discretised can be further off, in either direction, because the controller's discretisation changes its gain too.
+The approximation also predicts when a loop breaks: when the delay $h/2$ uses up the whole margin, at $h=2\times\text{PM}/\omega_{gc}=2\times1.539=3.08$ s for this loop. The exact answer comes from the sampled loop itself. With $u_k=r_k-y_k$ on the held plant, $x_{k+1}=(A_d-B_dC)x_k+B_dr_k$, which is stable while every eigenvalue of $A_d-B_dC$ lies inside the unit circle. Its spectral radius first reaches 1 at $h=3.81$ s, where a pole leaves through $z=-1$: the output flips sign every sample, an oscillation at the Nyquist frequency. The estimate falls 19% short. It can miss the other way too. An integrator under proportional control, $k/s$ with a hold, has the estimate $ke^{-sh/2}/s$, which allows $kh<\pi$ (Module 6); but the sampled loop is $e_{k+1}=(1-kh)e_k$, which fails at $kh=2$, also through $z=-1$, so there the estimate is 57% too generous. Both loops break at the Nyquist frequency, where a hold is no longer much like a delay. A loop whose controller is also discretised can be further off still, because the controller's discretisation changes its gain too.
 
 ::: example The sample period that breaks the autoscaler
 Run Module 4's PI autoscaler every $h$ seconds. The replica count is $n_k=n_0+k_pe_k+I_k$, with $e_k=q_k-20$ and the integral updated first, $I_k=I_{k-1}+k_ihe_k$, and it is held for a period, over which the queue grows at $\lambda-\mu n_k$. In deviations from the target, with state $(e_k,I_{k-1})$,
@@ -210,8 +210,20 @@ rounds(wg3_, "0.7664")
 rounds(pm3_*180/pi, "67.60")
 rounds(pm3_/wg3_, "1.539")
 rounds(2*pm3_/wg3_, "3.08")
-rounds((Float("3.807") - Float("3.079"))/Float("3.807")*100, "19")
-rounds(wg3_*Rational(1, 2), "0.38")
+import mpmath as mp7_
+def zm1_(hv):   # det(I + Ad - Bd C) for 2/(s + 1)^3 sampled every hv: zero when a pole sits at z = -1
+    E_ = mp7_.expm(mp7_.matrix([[0, 1, 0, 0], [0, 0, 1, 0], [-1, -3, -3, 1], [0, 0, 0, 0]])*hv)
+    return mp7_.det(mp7_.eye(3) + E_[0:3, 0:3] - E_[0:3, 3]*mp7_.matrix([[2, 0, 0]]))
+h3_ = mp7_.findroot(zm1_, 3.8)
+rounds(h3_, "3.81")
+rounds((h3_ - 2*pm3_/wg3_)/h3_*100, "19")
+kk7_, hh7_ = symbols('kk7_ hh7_', positive=True)
+same(exp(Matrix([[0, 1], [0, 0]])*hh7_)[0, 1], hh7_)
+same(solve(Eq(1 - kk7_*hh7_, -1), kk7_), [2/hh7_])
+same(solve(Eq(pi/2 - kk7_*hh7_/2, 0), kk7_), [pi/hh7_])
+rounds((pi/2 - 1)*100, "57")
+rounds(Float("0.6750")*wg3_, "0.52")
+rounds(Float("0.6750"), "0.68")
 holds(Rational(150, 100) < pm3_/wg3_)
 holds(pm3_/wg3_ < Rational(155, 100))
 rounds((pm3_ - wg3_*Rational(1, 2))*180/pi, "45.64")
@@ -223,9 +235,9 @@ rounds(sin(wg3_)/wg3_, "0.9049")
 Choosing $h$ is then a matter of budget. Decide how much phase margin the hold may cost, divide by what it costs per second of $h$, about $\omega_{gc}/2$ radians, and check the sampled loop exactly, as above. A budget of 10°, 0.1745 rad, allows $h\le2\times0.1745/\omega_{gc}$: 0.51 s for the PI autoscaler, whose crossover is 0.6899 rad/s. Read the other way, a controller that must run every 15 s, as Kubernetes' does, can afford a crossover of at most 0.0233 rad/s on the same budget, a loop 30 times slower than Module 4's. Anything in the measurement faster than $\pi/h$ has to be filtered out before it is sampled.
 ```check
 rounds(10*pi/180, "0.1745")
-rounds(2*(10*pi/180)/Float("0.6898718561"), "0.51")
+rounds(2*(10*pi/180)/sqrt(wg2_), "0.51")
 rounds(2*(10*pi/180)/15, "0.0233")
-rounds(Float("0.6898718561")/(2*(10*pi/180)/15), "30")
+rounds(sqrt(wg2_)/(2*(10*pi/180)/15), "30")
 ```
 
 ## Kubernetes' autoscaler as a sampled controller {#hpa}
@@ -236,7 +248,7 @@ Kubernetes' Horizontal Pod Autoscaler (HPA) sets the number of replicas of a wor
 - A scale-up goes at most to $\max(2\times\text{current},4)$ replicas (`calculateScaleUpLimit` in `horizontal.go`).
 - A scale-down goes only as far as the largest recommendation of the last 5 minutes (`stabilizeRecommendation`, with the window from the same defaults).
 
-Read as a controller, this is a sampler with $h=15$ s and a hold: the replica count stays put until the next sync. The update $n^+=\lceil n\,r\rceil$ is multiplicative. If the metric is current and the service is below capacity, its utilisation is $\lambda/(\mu n)$, so $n^+=\lceil\lambda/(\mu\cdot\text{target})\rceil$ whatever $n$ was: the rule jumps to the right size in one sync. A controller that reaches its target in a finite number of samples is **deadbeat** (its discrete poles are at $z=0$), and that is why a period of 15 s does not destabilise this rule the way 2.33 s destabilises the PI controller above. The other two features are nonlinear elements that control engineers put in loops on purpose. The tolerance is a **dead zone**: inside it the controller does nothing, so noise in the metric does not make it flap, at the price of a band of equilibria instead of one. The stabilisation window is a **rate limit** on scale-down, as the cap is on scale-up: the replica count falls only as fast as the recommendations of the last 300 s allow.
+Read as a controller, this is a sampler with $h=15$ s and a hold: the replica count stays put until the next sync. The update $n^+=\lceil n\,r\rceil$ is multiplicative. If the metric is current and the service is below capacity, its utilisation is $\lambda/(\mu n)$, so $n^+=\lceil\lambda/(\mu\cdot\text{target})\rceil$ whatever $n$ was: the rule jumps to the right size in one sync. A controller that reaches its target in a finite number of samples is **deadbeat** (its discrete poles are at $z=0$), and that is why a period of 15 s does not destabilise this rule the way 2.33 s destabilises the PI controller above. The other two features are nonlinear elements that control engineers put in loops on purpose. The tolerance is a **dead zone**: inside it the controller does nothing, so noise in the metric does not make it flap, at the price of a band of equilibria instead of one. The stabilisation window is a **running maximum** on scale-down: the replica count can fall only to the largest recommendation of the last 300 s, so a scale-down waits until the higher recommendations have expired and then drops at once to the largest one left. It delays decreases without limiting their size. The cap on scale-up is a true **rate limit**: at most a doubling, or 4 replicas, per sync.
 
 ::: example The replica counts the rule accepts
 At 90 requests per second, with $\mu=10$ per replica and a target of 0.7, $n$ replicas run at utilisation $9/n$, so $r=9/(0.7n)$. The rule leaves $n$ alone while $0.9\le r\le1.1$, that is $9/0.77\le n\le9/0.63$, or $11.69\le n\le14.29$: 12, 13 and 14 replicas are all equilibria. At 60 requests per second the band is $7.79\le n\le9.52$: 8 or 9. When the load steps from 60 to 90 with 9 replicas, utilisation reads $90/90=1.0$, and one sync recommends $\lceil9\times1.0/0.7\rceil=13$, inside the new band.
@@ -279,10 +291,10 @@ same(seq_[6:8], [9, 13])
 ```
 :::
 
-The testbed shows what the band and the window do with such a loop. The run below is the series' autoscaler example: 60 requests per second, then 90 from $t=600$ s, with 5% noise, served at $\mu=10$ per replica, for 30 minutes, under Kubernetes' rule with a utilisation target of 0.7. The metric is the testbed's utilisation, offered load over capacity capped at 1 as a CPU reading is, and new replicas are ready at once. It is run with the metric current, one sync old (15 s) and two syncs old (30 s), with and without the tolerance and the window.
+The testbed shows what the band and the window do with such a loop. The run below is the series' autoscaler example: 60 requests per second, then 90 from $t=600$ s, with 5% noise, served at $\mu=10$ per replica, for 30 minutes, under Kubernetes' rule with a utilisation target of 0.7. The metric is the testbed's utilisation, offered load over capacity capped at 1 as a CPU reading is, and new replicas are ready at once. It is run with the metric current, one sync old (15 s) and two syncs old (30 s), with and without the tolerance and the window. The testbed leaves out one guard of the real rule. When some pods have no metric yet, or (for CPU) became ready too recently for their sample to count, `replica_calculator.go` recomputes the ratio with those pods using nothing on a scale-up and their whole request on a scale-down, and keeps the current count if the result falls in the band or reverses the direction. Replicas added at the last sync are typically such pods, so on the way up Kubernetes does not act twice on one stale reading, as the testbed's rule does below; on the way down it can.
 
 ::: compute Discretisation, sampling and Kubernetes' rule
-The first block is this lesson's part of the project's `loops.py`, copied with its names: `as_ss`, `c2d_zoh` and `c2d_tustin`, the plants `cruise`, `thermal` and `dc_motor`, and `tf_eval`, `freqresp` and `margins`. New here are `dtf_eval`, a discrete transfer function at a point; `sampled_pm`, the phase margin of a sampled loop read on the unit circle; `spectral_radius`; and `pi_queue_matrix`, the PI autoscaler's sampled loop. It prints (1) the hold's block exponential against `control.c2d` for the car, the CPU and the motor, with the poles against $e^{sh}$ and the gain at rest; (2) the bilinear map against `control.c2d(method="tustin")` for the PI controller and the motor, and what keeping $C$ and $D$ would cost; (3) S4's and Mamba's discretisations, from their equations, against `c2d_tustin` and `c2d_zoh`; (4) the aliased burst; (5) the sampled three-lag loop's phase margins against a delay of $h/2$, and the sample period where it goes unstable; and (6) the same for the PI autoscaler. The second block copies the testbed, `traffic`, `Service`, `simulate_service` and `HPA`, adds `oscillation_period`, and prints (7) Kubernetes' rule on the load step. The blocks print no timings and take about 2 seconds.
+The first block is this lesson's part of the project's `loops.py`, copied with its names: `as_ss`, `c2d_zoh` and `c2d_tustin`, the plants `cruise`, `thermal` and `dc_motor`, and `tf_eval`, `freqresp` and `margins`. New here are `dtf_eval`, a discrete transfer function at a point; `sampled_pm`, the phase margin of a sampled loop read on the unit circle; `spectral_radius`; and `pi_queue_matrix`, the PI autoscaler's sampled loop. It prints (1) the hold's block exponential against `control.c2d` for the car, the CPU and the motor, with the poles against $e^{sh}$ and the gain at rest; (2) the bilinear map against `control.c2d(method="tustin")` for the PI controller and the motor, and what keeping $C$ and $D$ would cost; (3) S4's and Mamba's discretisations, from their equations, against `c2d_tustin` and `c2d_zoh`; (4) the aliased burst; (5) the sampled three-lag loop's phase margins against a delay of $h/2$, where they part by a degree, and the sample period where it goes unstable; and (6) the same for the PI autoscaler. The second block copies the testbed, `traffic`, `Service`, `simulate_service` and `HPA`, adds `oscillation_period`, and prints (7) Kubernetes' rule on the load step, with the band and the window each removed and both. The blocks print no timings and take about 2 seconds.
 ```python
 import math
 from dataclasses import dataclass
@@ -516,6 +528,9 @@ for h in (0.1, 0.5, 1.0, 2.0):
     pm, wgc = sampled_pm(Ad, Bd, Cc, h)
     print(f"   {h:4.1f}     {pm:6.2f}    {wgc:.4f}    {margins(num, den, delay=h / 2)['pm']:6.2f}       "
           f"{np.sinc(m0['wgc'] * h / 2 / np.pi):.4f}")
+gap = lambda h: sampled_pm(*c2d_zoh(Ac, Bc, h), Cc, h)[0] - margins(num, den, delay=h / 2)["pm"] - 1.0
+h1 = sopt.brentq(gap, 0.5, 1.0, xtol=1e-6)
+print(f"   the delay estimate is 1 degree low from h = {h1:.4f} s, where w_gc h = {m0['wgc'] * h1:.3f}")
 md = margins(num, den, delay=0.5)
 print(f"   control.margin of the sampled loop at h = 1: PM {ct.margin(ct.c2d(ct.ss(Ac, Bc, Cc, 0), 1.0))[1]:.2f}; "
       f"with a 0.5 s delay instead: GM {md['gm']:.3f}, w_gc {md['wgc']:.4f}")
@@ -563,6 +578,7 @@ print(f"   continuous loop: PM {mpi['pm']:.2f} deg at w_gc {mpi['wgc']:.4f}; del
     0.5      57.14    0.7621     56.62       0.9939
     1.0      48.06    0.7488     45.64       0.9757
     2.0      36.97    0.6940     23.69       0.9049
+   the delay estimate is 1 degree low from h = 0.6750 s, where w_gc h = 0.517
    control.margin of the sampled loop at h = 1: PM 48.06; with a 0.5 s delay instead: GM 1.772, w_gc 0.7664
    unstable from h = 3.807 s: poles [-1.0, -0.387, -0.011] (control.feedback of control.c2d); delay estimate 2 x 1.539 = 3.079 s
 6. The PI autoscaler sampled every h seconds: mu = 10, ki = 0.02, kp = 0.0626, integral updated first
@@ -673,7 +689,8 @@ def oscillation_period(x, shortest=20, longest=300):
 lam = traffic("step", 1800, seed=0)        # 60 requests/s, then 90 from t = 600 s, 5% noise
 print("7. Kubernetes' rule on the testbed: 60 -> 90 requests/s at t = 600 s, 30 minutes, mu = 10, target 0.7")
 print("   metric delay  tolerance  window   changes  peak queue  replicas      mean")
-for delay, tol, window in ((0, 0.1, 300), (15, 0.1, 300), (15, 0.1, 0), (15, 0.0, 300), (15, 0.0, 0), (30, 0.1, 300), (30, 0.0, 0)):
+for delay, tol, window in ((0, 0.1, 300), (15, 0.1, 300), (15, 0.1, 0), (15, 0.0, 300), (15, 0.0, 0),
+                          (30, 0.1, 300), (30, 0.1, 0), (30, 0.0, 300), (30, 0.0, 0)):
     out = simulate_service(Service(mu=10.0, metric_delay=delay), lam, HPA(tolerance=tol, window=window))
     changes = int(np.sum(np.diff(out["desired"]) != 0))
     print(f"   {delay:6d} s      {tol:5.1f}   {window:6d} s   {changes:5d}   {out['queue'].max():8.1f}     "
@@ -681,7 +698,7 @@ for delay, tol, window in ((0, 0.1, 300), (15, 0.1, 300), (15, 0.1, 0), (15, 0.0
     if tol == 0.1 and window == 300 and delay < 30:
         moves = np.nonzero(np.diff(out["desired"]) != 0)[0] + 1
         print("      replicas at t = 0:", int(out["desired"][0]), " then", [(int(k), int(out["desired"][k])) for k in moves])
-    if (delay, tol, window) == (15, 0.0, 0):
+    if delay == 15 and window == 0:
         print(f"      period of the oscillation over the first 600 s: {oscillation_period(out['ready'][:600])} s")
 ```
 ```output
@@ -692,15 +709,18 @@ for delay, tol, window in ((0, 0.1, 300), (15, 0.1, 300), (15, 0.1, 0), (15, 0.0
        15 s        0.1      300 s       5        0.4      6 to 17    13.71
       replicas at t = 0: 9  then [(15, 13), (345, 10), (615, 13), (630, 17), (960, 14)]
        15 s        0.1        0 s      71      282.6      6 to 20    11.95
+      period of the oscillation over the first 600 s: 90 s
        15 s        0.0      300 s       9        0.4      6 to 17    13.98
        15 s        0.0        0 s     102      296.8      6 to 22    12.18
       period of the oscillation over the first 600 s: 90 s
        30 s        0.1      300 s      10        0.4      6 to 21    15.58
+       30 s        0.1        0 s     115     4059.4      1 to 50    14.72
+       30 s        0.0      300 s      13        0.4      6 to 21    15.85
        30 s        0.0        0 s     118     4059.4      1 to 50    14.72
 ```
 :::
 
-With the metric current, the rule behaves as the deadbeat reading predicts: 9 replicas at once, 13 one sync after the step, and no queue to speak of. It then moved to 15 at $t=1{,}290$ s, when noise pushed the ratio past 1.1, and never came back. At 15 replicas the ratio averages $90/(150\times0.7)=0.857$, but with 5% noise some syncs fall inside the band, and each of them records 15 again in the window. A dead zone with a window can ratchet upwards under noise. With the metric one sync old, the rule acts twice on the same stale reading: 13 replicas at $t=15$ s and 17 at 630 s, each overshoot held for 300 s, so it runs 13.71 replicas on average against 12.23. Take the window away and the loop oscillates with a period of 90 s, as the linear analysis predicts, changing the replica count 71 times in 30 minutes and letting the queue reach 283 requests. Take the band away as well and it changes 102 times. Keep the window without the band and it changes 9 times with no queue. The rate limit is what stabilises this loop; the dead zone only stops small moves. With the metric two syncs old the loop without either feature hits the replica limits of 1 and 50 and builds a queue of 4,059 requests, while the full rule still holds, with 10 changes and 15.58 replicas on average; Exercise 7.3 explains why.
+With the metric current, the rule behaves as the deadbeat reading predicts: 9 replicas at once, 13 at the sync the step arrives ($t=600$ s), and no queue to speak of. It then moved to 15 at $t=1{,}290$ s, when noise pushed the ratio past 1.1, and never came back. At 15 replicas the ratio averages $90/(150\times0.7)=0.857$, but with 5% noise some syncs fall inside the band, and each of them records 15 again in the window. A dead zone with a window can ratchet upwards under noise. With the metric one sync old, the testbed's rule acts twice on the same stale reading: 13 replicas at $t=15$ s and 17 at 630 s, each overshoot held for 300 s, so it runs 13.71 replicas on average against 12.23. Take the window away and the loop oscillates with a period of 90 s, as the linear analysis predicts, changing the replica count 71 times in 30 minutes and letting the queue reach 283 requests. Take the band away as well and it changes 102 times. Keep the window without the band and it changes 9 times with no queue. The window is what stabilises this loop; the dead zone only stops small moves. With the metric two syncs old the loop without either feature hits the replica limits of 1 and 50 and builds a queue of 4,059 requests, while the full rule still holds, with 10 changes and 15.58 replicas on average; Exercise 7.3 explains why.
 ```check
 rounds(Rational(90, 150)/Rational(7, 10), "0.857")
 holds(Rational(90, 150)/Rational(7, 10) < Rational(9, 10))
@@ -771,7 +791,7 @@ If the HPA's metric is two syncs old, the logarithm of the replica count obeys $
 
 (b) The oscillation in $\ln n$ grows by 15.1% per sync, and the pair's angle, 0.7039 rad, gives a period of $2\pi/0.7039=8.93$ syncs, 134 s.
 
-(c) The window can; the band cannot. The band only suppresses moves smaller than 10% of the ratio, and a growing oscillation leaves it within a few periods, after which the band is as if absent. The window keeps the replica count from falling for 300 s after any higher recommendation, more than two periods of the oscillation, which removes the downswings on which the growth feeds. In the compute block the loop without either feature drives the replica count to the testbed's limits of 1 and 50 and builds a queue of 4,059 requests, while the full rule makes 10 changes in 30 minutes without a queue, at the price of 15.58 replicas on average where 9, then 13, would do.
+(c) The window can; the band cannot. The band only suppresses moves smaller than 10% of the ratio, and a growing oscillation leaves it within a few periods, after which the band is as if absent. The window keeps the replica count from falling for 300 s after any higher recommendation, more than two periods of the oscillation, which removes the downswings on which the growth feeds. In the compute block the loop without either feature drives the replica count to the testbed's limits of 1 and 50 and builds a queue of 4,059 requests, and the band alone does no better, with 115 changes and the same queue. The window alone makes 13 changes without a queue, and the full rule 10, at the price of 15.58 replicas on average where 9, then 13, would do.
 ```check
 zt_ = symbols('zt_')
 rr_ = Poly(zt_**3 - zt_**2 + 1, zt_).nroots(n=30)

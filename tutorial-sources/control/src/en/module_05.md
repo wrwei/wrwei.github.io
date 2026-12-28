@@ -53,7 +53,7 @@ rounds((pi/3)/Rational(1, 2), "2.09")
 ```
 :::
 
-The compute block confirms this three ways: from the formula, with python-control, and by simulating the sinusoid until the transient has gone and fitting its amplitude and phase by least squares. The simulation hides a trap. `lsim` holds each input sample constant for a period of $h$ seconds, and a held sinusoid lags the true one by half a sample period, $h/2$: with $h=0.02$ s that is an extra $0.5\times0.01$ rad, 0.29°, at 0.5 rad/s. Holding the value from the middle of each period removes it. Every sampled controller pays the same half-period delay, which Module 6 counts and Module 7 derives.
+The compute block confirms this three ways: from the formula, with python-control, and by simulating the sinusoid until the transient has gone and fitting its amplitude and phase by least squares. The simulation hides a trap. `lsim` holds each input sample constant for a period of $h$ seconds, and a held sinusoid lags the true one by half a sample period, $h/2$: with $h=0.02$ s that is an extra $0.5\times0.01$ rad, 0.29°, at 0.5 rad/s. Holding the value from the middle of each period removes it. Every sampled controller pays roughly the same half-period delay, which Module 6 counts and Module 7 measures against the exact sampled loop.
 ```check
 rounds(Rational(1, 2)*Rational(2, 100)/2*180/pi, "0.29")
 ```
@@ -249,7 +249,7 @@ mp5_.mp.dps = 15
 :::
 
 ::: compute Frequency response three ways
-The first block copies from the series' library, `loops.py`: `as_ss`, `c2d_zoh`, `lsim`, `step_response`, `step_metrics`, `tf_eval`, `dcgain`, `freqresp`, `thermal` and `dc_motor`. This lesson adds `ss_freqresp`, which evaluates $C(j\omega I-A)^{-1}B+D$; `sine_response`, which simulates a sinusoid to steady state and fits its amplitude and phase by least squares; `bode_asymptotes`, the straight-line sketch; and `bandwidth`. The block prints (1) the CPU package's gain and phase at four frequencies, by hand, with python-control and by simulation, and the extra lag of a held sample; (2) the hand sketches of the DC motor and of $2/(s+1)^3$ against the exact curves and python-control; (3) bandwidths, rise times, and the crossover and sensitivity of the second-order reference's loop; and (4) the switching load by simulation, by convolution and by its harmonics, and the Fourier transform of the impulse response. It takes about 4 seconds.
+The first block copies from the series' library, `loops.py`: `as_ss`, `c2d_zoh`, `lsim`, `step_response`, `step_metrics`, `tf_eval`, `dcgain`, `freqresp`, `thermal` and `dc_motor`. This lesson adds `ss_freqresp`, which evaluates $C(j\omega I-A)^{-1}B+D$; `sine_response`, which simulates a sinusoid to steady state and fits its amplitude and phase by least squares; `bode_asymptotes`, the straight-line sketch; and `bandwidth`. The block prints (1) the CPU package's gain and phase at four frequencies, by hand, with python-control and by simulation, and the extra lag of a held sample; (2) the hand sketches of the DC motor and of $2/(s+1)^3$ against the exact curves and python-control; (3) bandwidths, rise times, and the crossover and sensitivity of the second-order reference's loop; and (4) the switching load by simulation, by convolution and by its harmonics, and the Fourier transform of the impulse response. It takes about 6 seconds.
 ```python
 import math
 

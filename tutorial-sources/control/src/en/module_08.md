@@ -7,7 +7,7 @@ lead: Feed back the whole state and you can put a loop's poles wherever the plan
 goals:
   - Decide controllability and observability from the ranks of `ctrb` and `obsv`, and say what a rank deficit puts out of reach, such as the temperature difference of two CPUs under one power command
   - Place poles by Ackermann's formula and check `place` against it, and build an observer whose error decays at the chosen rate, designed apart from the controller by the separation principle
-  - Balance the cart-pole from measurements of the cart's position and the pole's angle alone, check the design on Gymnasium's nonlinear dynamics, and find the largest initial angle it recovers from, 41.75° with unlimited force and 27.83° with Gymnasium's 10 N
+  - Balance the cart-pole from measurements of the cart's position and the pole's angle alone, check the design on Gymnasium's nonlinear dynamics, and find the largest initial angle it recovers from with the observer starting at zero, 41.75° with unlimited force and 27.83° with Gymnasium's 10 N
 ---
 
 Every controller so far has fed back one measured output: a speed, a queue, a temperature. Most plants have more state than they show. A motor has a speed and a current; a pole on a cart has an angle and an angular velocity, and the cart a position and a velocity. If the controller knows the whole state $x$, the simplest law is a matrix, $u=-Kx$, and the closed loop $\dot x=(A-BK)x$ has the eigenvalues of $A-BK$, which $K$ can move. This lesson asks when it can move them anywhere (controllability) and how to choose $K$ for poles you name (Ackermann's formula, and python-control's `place`). When the state cannot be measured, it asks how to estimate it from what can be (observability, and the observer). The two designs turn out to be independent, by the separation principle. The last section puts them together to balance the inverted pendulum on a cart with Gymnasium's CartPole dynamics, from measurements of the cart's position and the pole's angle alone, and finds where the linear design stops working.
@@ -24,7 +24,7 @@ A system is **observable** if its initial state can be worked out from its outpu
 $$
 W_o=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}
 $$
-has rank $n$. The two tests are each other's transpose, $W_o(A,C)=W_c(A^{\mathsf T},C^{\mathsf T})^{\mathsf T}$, which is how `loops.obsv` computes it; this **duality** will turn an observer's design into a controller's. Rank is a yes-or-no answer. How hard a direction is to steer or to see shows in the singular values of $W_c$ or $W_o$: a tiny one means a direction that needs huge inputs, or that shows up only faintly in the output. `numpy.linalg.matrix_rank` counts the singular values above a tolerance.
+has rank $n$. The two tests are each other's transpose, $W_o(A,C)=W_c(A^{\mathsf T},C^{\mathsf T})^{\mathsf T}$, which is how `loops.obsv` computes it; this **duality** will turn an observer's design into a controller's. Rank is a yes-or-no answer, and `numpy.linalg.matrix_rank` gives it by counting the singular values of $W_c$ or $W_o$ above a tolerance. How hard a direction is to steer is a matter of degree. A tiny singular value is a warning, but its size changes with the units of time and state. For a stable system the **controllability Gramian** $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}\,dt$ answers it: the least input energy $\int u^2\,dt$ that brings the state from rest to $x$, however long it takes, is $x^{\mathsf T}W^{-1}x$. SciPy's `solve_continuous_lyapunov` finds $W$ from $AW+WA^{\mathsf T}=-BB^{\mathsf T}$.
 
 ::: example The motor, from voltage and from either sensor
 For the DC motor, $A=\begin{bmatrix}-10&1\\-0.02&-2\end{bmatrix}$ and $B=\begin{bmatrix}0\\2\end{bmatrix}$, so $W_c=\begin{bmatrix}0&2\\2&-4\end{bmatrix}$, with determinant $-4$: rank 2, controllable. The voltage drives the current, and the current drives the speed. Measuring the speed, $C=\begin{bmatrix}1&0\end{bmatrix}$ gives $W_o=\begin{bmatrix}1&0\\-10&1\end{bmatrix}$, determinant 1: observable, because the current shows in the speed's derivative, $J\dot\omega=Ki-b\omega$. Measuring the current instead gives $W_o=\begin{bmatrix}0&1\\-0.02&-2\end{bmatrix}$, determinant 0.02: observable too, but faintly, since the speed enters the current's equation only through the back-EMF term, with coefficient $K/L=0.02$.
@@ -47,7 +47,7 @@ same(Rational(1, 100)/Rational(5, 10), Rational(2, 100))
 :::
 
 ::: example Two CPUs under one power command
-Two identical CPU packages, each $C_{th}\dot T=P-T/R$ with $R=0.3$ K/W and $C_{th}=50$ J/K, are driven by the same power command, one cap for both. Then $A=-\tfrac1{15}I$ and $B=\tfrac1{50}\begin{bmatrix}1\\1\end{bmatrix}$, and $AB=-\tfrac1{15}B$, so $W_c$ has rank 1. The difference $d=T_1-T_2$ obeys $\dot d=-d/15$ whatever the command: you can set the average temperature, never the difference. Give the second package a worse heatsink, $R=0.4$ K/W and a time constant of 20 s, and $W_c=\begin{bmatrix}1/50&-1/750\\1/50&-1/1000\end{bmatrix}$ has determinant $1/150{,}000$: rank 2, controllable. Its singular values, 0.02833 and 0.00024, differ by a factor of 120, so steering the difference takes inputs about 120 times larger than steering the average by as much.
+Two identical CPU packages, each $C_{th}\dot T=P-T/R$ with $R=0.3$ K/W and $C_{th}=50$ J/K, are driven by the same power command, one cap for both. Then $A=-\tfrac1{15}I$ and $B=\tfrac1{50}\begin{bmatrix}1\\1\end{bmatrix}$, and $AB=-\tfrac1{15}B$, so $W_c$ has rank 1. The difference $d=T_1-T_2$ obeys $\dot d=-d/15$ whatever the command: you can set the average temperature, never the difference. Give the second package a worse heatsink, $R=0.4$ K/W and a time constant of 20 s, and $W_c=\begin{bmatrix}1/50&-1/750\\1/50&-1/1000\end{bmatrix}$ has determinant $1/150{,}000$: rank 2, controllable. Its singular values, 0.02833 and 0.00024, differ by a factor of 120, but that factor depends on the units: with time in minutes it is 27. The Gramian, with entries $b^2/(-a_i-a_j)$, is $W=\begin{bmatrix}3/1000&3/875\\3/875&1/250\end{bmatrix}$, and it settles the question: holding the packages 1 K above and 1 K below their operating temperatures, $x=(1,-1)$, takes 97 times the input energy of raising both by 1 K, and so a power swing about 10 times larger.
 ```check
 A2_ = -Rational(1, 15)*eye(2)
 B2_ = Rational(1, 50)*Matrix([1, 1])
@@ -63,6 +63,15 @@ sv_ = sorted([sqrt(e) for e in (W2b_.T*W2b_).eigenvals().keys()], key=lambda e: 
 rounds(sv_[0], "0.02833")
 rounds(sv_[1], "0.00024")
 rounds(sv_[0]/sv_[1], "120")
+W2m_ = Matrix.hstack(60*B2_, 60*A2b_*60*B2_)   # time in minutes: A and B scale by 60
+svm_ = sorted([sqrt(e) for e in (W2m_.T*W2m_).eigenvals().keys()], key=lambda e: -float(e))
+rounds(svm_[0]/svm_[1], "27")
+Wg_ = Matrix(2, 2, lambda i, j: Rational(1, 50)**2/(-A2b_[i, i] - A2b_[j, j]))
+same(Wg_, Matrix([[Rational(3, 1000), Rational(3, 875)], [Rational(3, 875), Rational(1, 250)]]))
+same(A2b_*Wg_ + Wg_*A2b_.T, -B2_*B2_.T)
+en_ = lambda v: (v.T*Wg_.inv()*v)[0]
+same(en_(Matrix([1, -1]))/en_(Matrix([1, 1])), 97)
+rounds(sqrt(97), "10")
 ```
 :::
 
@@ -201,10 +210,10 @@ same(-Rational(2, 10)/Rational(2, 100), -10)
 ```
 :::
 
-Then the check that matters: run the design on Gymnasium's nonlinear dynamics. From a small angle, 0.01 rad, with the observer starting at zero, the observer's error follows the linear model's prediction to three digits, and between 0.5 and 1 s it decays at 10.2 per second, the slowest observer pole's rate. Its largest component first grows, to 0.0496 at 0.1 s, because the observer must infer the angular velocity from a few samples of the angle. From 0.1 rad (5.7°) the pole is within 1° of upright after 1.46 s and the cart travels 0.166 m, but the controller briefly asks for 13.13 N while the observer is still wrong, more than Gymnasium's 10 N. An observer built on the hold's model instead of Gymnasium's own step carries 4.3 times as much error at 0.5 s: model the system you run.
+Then the check that matters: run the design on Gymnasium's nonlinear dynamics. From a small angle, 0.01 rad, with the observer starting at zero, the observer's error follows the linear model's prediction to within 2% over the first second, and between 0.5 and 1 s it decays at 10.2 per second, the slowest observer pole's rate. Its largest component first grows, to 0.0496 at 0.1 s, because the observer must infer the angular velocity from a few samples of the angle. From 0.1 rad (5.7°) the pole is within 1° of upright after 1.46 s and the cart travels 0.166 m, but the controller briefly asks for 13.13 N while the observer is still wrong, more than Gymnasium's 10 N. An observer and controller built on the hold's model instead of Gymnasium's own step carry 4.3 times as much estimation error at 0.5 s and 179 times as much at 1 s, because their model error decays only as fast as the state, at the controller's 2 per second rather than the observer's 10: model the system you run.
 
 ::: compute Ranks, pole placement, observers and the balanced cart-pole
-The first block is this lesson's part of the project's `loops.py`, copied with its names: `as_ss` and `c2d_zoh`, the plants `thermal` and `dc_motor`, `ctrb`, `obsv`, `acker` and `place`, and the cart-pole's `CARTPOLE`, `cartpole_f`, `cartpole_linear` and `jacobian`. It prints (1) the ranks for the motor and the two CPUs, against `control.ctrb` and `control.obsv`; (2) the autoscaler's PI controller found by Ackermann's formula, `control.acker` and `place`; and (3) the motor's controller and observer, the observer error's rate of decay and the separation principle. The second block adds `gym_step`, one step of Gymnasium's environment; `balance`, the observer-based controller run on it; `balanced`; and `largest_angle`, which scans the initial angle in steps of 1°, checks that every larger angle on the scan also fails, and bisects. It prints (4) the linearised cart-pole, the ranks, the continuous gain by three routes and the sampled design; (5) the runs on Gymnasium's dynamics; and (6) the largest initial angle, with unlimited force and with Gymnasium's 10 N. The blocks print no timings and take about 2 seconds.
+The first block is this lesson's part of the project's `loops.py`, copied with its names: `as_ss` and `c2d_zoh`, the plants `thermal` and `dc_motor`, `ctrb`, `obsv`, `acker` and `place`, and the cart-pole's `CARTPOLE`, `cartpole_f`, `cartpole_linear` and `jacobian`. It prints (1) the ranks for the motor and the two CPUs, against `control.ctrb` and `control.obsv`, and the two CPUs' Gramian; (2) the autoscaler's PI controller found by Ackermann's formula, `control.acker` and `place`; and (3) the motor's controller and observer, the observer error's rate of decay and the separation principle. The second block adds `gym_step`, one step of Gymnasium's environment; `balance`, the observer-based controller run on it; `balanced`; and `largest_angle`, which scans the initial angle in steps of 1°, checks that every larger angle on the scan also fails, and bisects, with the observer starting at zero or told the initial state. It prints (4) the linearised cart-pole, the ranks, the continuous gain by three routes and the sampled design; (5) the runs on Gymnasium's dynamics; and (6) the largest initial angle, with unlimited force and with Gymnasium's 10 N. The blocks print no timings and take about 2 seconds.
 ```python
 import math
 
@@ -342,6 +351,11 @@ for label, R2 in (("identical", 0.3), ("the second at R = 0.4 K/W", 0.4)):
     s2 = sv(W2)
     print(f"   two CPUs, one power command, {label}: rank {rank(W2)}, singular values {s2.round(5).tolist()}"
           + (f", ratio {s2[0] / s2[1]:.0f}" if rank(W2) == 2 else ""))
+    if rank(W2) == 2:
+        G2 = sla.solve_continuous_lyapunov(A2, -B2 @ B2.T)          # controllability Gramian
+        energy = lambda v: v @ np.linalg.solve(G2, v)                 # least input energy to reach v
+        print(f"      Gramian {G2.round(6).tolist()}; energy to reach (1, -1) K over energy to reach (1, 1) K: "
+              f"{energy(np.array([1.0, -1.0])) / energy(np.array([1.0, 1.0])):.2f}")
 
 print("2. The PI autoscaler as state feedback: state (queue error, its integral), input replicas")
 mu, zeta, wn = 10.0, 0.7, math.sqrt(10.0 * 0.02)
@@ -372,6 +386,7 @@ print(f"   closed loop with the observer: eigenvalues {np.round(np.sort_complex(
    DC motor: Wc [[0.0, 2.0], [2.0, -4.0]], rank 2; from the speed Wo [[1.0, 0.0], [-10.0, 1.0]], rank 2; from the current rank 2, det 0.02; python-control agrees: True
    two CPUs, one power command, identical: rank 1, singular values [0.02835, 0.0]
    two CPUs, one power command, the second at R = 0.4 K/W: rank 2, singular values [0.02833, 0.00024], ratio 120
+      Gramian [[0.003, 0.003429], [0.003429, 0.004]]; energy to reach (1, -1) K over energy to reach (1, 1) K: 97.00
 2. The PI autoscaler as state feedback: state (queue error, its integral), input replicas
    rank 2; acker K [[-0.0626, -0.02]], control.acker [-0.0626, -0.02], place [[-0.0626, -0.02]]: n = 0.0626 e + 0.0200 * integral
 3. The motor: pole placement, an observer from the speed, and the separation principle
@@ -408,24 +423,26 @@ def balance(K, L, Ad, Bd, x0, steps=500, umax=math.inf, xh0=None):
     return np.array(xs + [x]), np.array(xhs + [xh]), np.array(us)
 
 
-def balanced(K, L, Ad, Bd, theta0, umax=math.inf):
+def balanced(K, L, Ad, Bd, theta0, umax=math.inf, told=False):
     """True if, from rest at angle theta0, the pole is upright (within 0.001 rad) and the cart home (within
-    0.01 m) after 10 s, without the pole ever passing the horizontal."""
-    xs, _, us = balance(K, L, Ad, Bd, [0.0, 0.0, theta0, 0.0], umax=umax)
+    0.01 m) after 10 s, without the pole ever passing the horizontal. The observer starts at zero, or at the
+    true state if told."""
+    x0 = [0.0, 0.0, theta0, 0.0]
+    xs, _, us = balance(K, L, Ad, Bd, x0, umax=umax, xh0=x0 if told else None)
     return len(us) == 500 and abs(xs[-1, 2]) < 1e-3 and abs(xs[-1, 0]) < 1e-2
 
 
-def largest_angle(K, L, Ad, Bd, umax=math.inf):
+def largest_angle(K, L, Ad, Bd, umax=math.inf, told=False):
     """The largest initial angle (degrees) from which the loop balances: a scan in steps of 1 degree finds
     the first failure, a check that no larger angle on the scan succeeds, then bisection to 0.001 degree."""
     grid = np.arange(1, 90)
-    ok = [balanced(K, L, Ad, Bd, math.radians(g), umax) for g in grid]
+    ok = [balanced(K, L, Ad, Bd, math.radians(g), umax, told) for g in grid]
     first = int(np.argmin(ok))
     assert not any(ok[first:]), "the region of success is not an interval on the scan"
     lo, hi = float(grid[first - 1]), float(grid[first])
     while hi - lo > 1e-3:
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if balanced(K, L, Ad, Bd, math.radians(mid), umax) else (lo, mid)
+        lo, hi = (mid, hi) if balanced(K, L, Ad, Bd, math.radians(mid), umax, told) else (lo, mid)
     return lo
 
 
@@ -475,14 +492,16 @@ print(f"   from the cart at 0.5 m, pole upright, observer told: the cart first m
       f"t = {np.argmax(xs2[:, 0]) * H:.2f} s, tilting the pole to {xs2[:, 2].min():.4f} rad, then comes home")
 Kz, Lz = acker(Az, Bz, np.exp(p_ctrl * H)), place(Az.T, C_CP.T, np.exp(p_obs * H)).T
 xs3, xhs3, _ = balance(Kz, Lz, Az, Bz, [0.0, 0.0, th0, 0.0])
-print(f"   designed on the hold's model instead: observer error at 0.5 s from {th0} rad {abs(xs3[25] - xhs3[25]).max():.3e}")
+print(f"   designed on the hold's model instead: observer error from {th0} rad {abs(xs3[25] - xhs3[25]).max():.3e} at 0.5 s, "
+      f"{abs(xs3[50] - xhs3[50]).max():.3e} at 1 s")
 
 print("6. The largest initial angle the design balances on Gymnasium's dynamics")
 for umax in (math.inf, CARTPOLE["force"]):
     deg = largest_angle(Kd, Ld, Ae, Be, umax)
     xs, _, us = balance(Kd, Ld, Ae, Be, [0.0, 0.0, math.radians(deg), 0.0], umax=umax)
     print(f"   force limit {umax:4} N: {deg:.2f} degrees; there the force peaks at {abs(us).max():.1f} N "
-          f"and the cart travels {abs(xs[:, 0]).max():.2f} m")
+          f"and the cart travels {abs(xs[:, 0]).max():.2f} m; with the observer told the initial state "
+          f"{largest_angle(Kd, Ld, Ae, Be, umax, told=True):.2f} degrees")
 ```
 ```output
 4. The cart-pole, linearised about upright rest
@@ -504,20 +523,21 @@ for umax in (math.inf, CARTPOLE["force"]):
    from 0.1 rad (5.7 degrees): peak force 13.13 N at t = 0.04 s; cart out to 0.166 m; within 1 degree from t = 1.46 s
       after 10 s: cart 5e-09 m, angle 3e-09 rad; observer error at 0.5 s 1.136e-02 (linear model 8.768e-03)
    from the cart at 0.5 m, pole upright, observer told: the cart first moves out to 0.5358 m at t = 0.30 s, tilting the pole to -0.0678 rad, then comes home
-   designed on the hold's model instead: observer error at 0.5 s from 0.01 rad 3.823e-03
+   designed on the hold's model instead: observer error from 0.01 rad 3.823e-03 at 0.5 s, 9.539e-04 at 1 s
 6. The largest initial angle the design balances on Gymnasium's dynamics
-   force limit  inf N: 41.75 degrees; there the force peaks at 95.7 N and the cart travels 1.80 m
-   force limit 10.0 N: 27.83 degrees; there the force peaks at 10.0 N and the cart travels 1.70 m
+   force limit  inf N: 41.75 degrees; there the force peaks at 95.7 N and the cart travels 1.80 m; with the observer told the initial state 47.22 degrees
+   force limit 10.0 N: 27.83 degrees; there the force peaks at 10.0 N and the cart travels 1.70 m; with the observer told the initial state 30.05 degrees
 ```
 :::
 
-The design balances the pole from initial angles up to 41.75° when the force is unlimited, and up to 27.83° when it is clipped to 10 N; beyond, the pole falls. Gymnasium starts its episodes within 0.05 rad, 2.9°, and ends them at 12°, well inside both. What fails is the linear model. The design assumed $\cos\theta=1$, but the force turns the pole in proportion to $\cos\theta$, 0.746 at 41.75°, so it turns the pole only three quarters as hard as the model believes; gravity's pull, $\sin\theta$ rather than $\theta$, is 8.6% weaker than modelled at that angle. And the observer runs the same linear model, so its estimate is wrong too, just when the controller relies on it most. Near the limit the force reaches 95.7 N and the cart swings 1.80 m, so a real track and motor would end the attempt sooner. Module 9 designs the gain by optimisation instead of naming poles, on the same linear model.
+Started at rest with the observer at zero, knowing nothing of the tilt, the design balances the pole from initial angles up to 41.75° when the force is unlimited, and up to 27.83° when it is clipped to 10 N; beyond, the pole falls. Gymnasium starts its episodes within 0.05 rad, 2.9°, and ends them at 12°, well inside both. Told the initial state, the observer starts right and the limits rise to 47.22° and 30.05°, so its first wrong guesses cost a few degrees. The rest is the linear model. The design assumed $\cos\theta=1$, but the force turns the pole in proportion to $\cos\theta$, 0.746 at 41.75°, so it turns the pole only three quarters as hard as the model believes; gravity's pull, $\sin\theta$ rather than $\theta$, is 8.6% weaker than modelled at that angle. And the observer runs the same linear model, so its estimate is wrong too, just when the controller relies on it most. Near the limit the force reaches 95.7 N and the cart swings 1.80 m, so a real track and motor would end the attempt sooner. Module 9 designs the gain by optimisation instead of naming poles, on the same linear model.
 ```check
 rounds(cos(Rational(4175, 100)*pi/180), "0.746")
 rounds((1 - sin(Rational(4175, 100)*pi/180)/(Rational(4175, 100)*pi/180))*100, "8.6")
 rounds(Rational(5, 100)*180/pi, "2.9")
 rounds(Rational(1, 10)*180/pi, "5.7")
 rounds(Float("3.823e-3")/Float("8.794e-4"), "4.3")
+rounds(Float("9.539e-4")/Float("5.323e-6"), "179")
 ```
 
 ## Elsewhere on this site {#elsewhere}

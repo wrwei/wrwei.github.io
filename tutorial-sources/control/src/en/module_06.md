@@ -84,7 +84,7 @@ The **peak sensitivity** $M_s=\max_\omega|S(j\omega)|=1/\min_\omega|1+L(j\omega)
 $$
 g_m\ge\frac{M_s}{M_s-1},\qquad \varphi_m\ge2\arcsin\frac1{2M_s} .
 $$
-python-control's `sm` is $1/M_s$, and `wms` is the frequency where it occurs.
+A common design target is $M_s\le2$, which guarantees $g_m\ge2$ and $\varphi_m\ge28.96°$ whatever shape the curve has. python-control's `sm` is $1/M_s$, and `wms` is the frequency where it occurs.
 ```check
 P_, C_ = symbols('P_ C_', positive=True)
 T_ = P_*C_/(1 + P_*C_)
@@ -98,6 +98,8 @@ gm_s, Ms_s = symbols('gm_s Ms_s', positive=True)
 same(solve(Eq(1 - 1/gm_s, 1/Ms_s), gm_s)[0], Ms_s/(Ms_s - 1))
 ph_s = symbols('ph_s', positive=True)
 same(simplify(Abs(exp(I*(pi - ph_s)) + 1)**2), 4*sin(ph_s/2)**2)
+same(2/(2 - 1), 2)
+rounds(2*asin(Rational(1, 4))*180/pi, "28.96")
 ```
 
 ::: example The running pair's margins and sensitivity
@@ -219,7 +221,7 @@ rounds(pi/20, "0.157")
 ```
 
 ::: example A one-second delay
-With $\tau=1$ s and $k=1$, $\varphi_m=90°-57.30°=32.70°$ and $g_m=\pi/2=1.571$: the gain can grow to 1.571 before the loop goes unstable. At $k=1.5$ the margin is 4.06°, and at $k=1.6$ it is −1.67°. Exact closed-loop poles confirm this. They are the roots of $s+ke^{-s\tau}=0$, infinitely many. Multiplying by $\tau e^{s\tau}$ gives $(s\tau)e^{s\tau}=-k\tau$, which Lambert's $W$ function solves: $s=W(-k\tau)/\tau$, one root for each branch of $W$. Of the branches the compute block tries, the principal one gives the rightmost root: $-0.0328\pm1.5496j$ for $k=1.5$ and $0.0131\pm1.5791j$ for $k=1.6$, just inside and just outside the stable half-plane. A simulation agrees: between 100 and 120 s the step response's error stays within 0.040 for $k=1.5$ and reaches 5.365 for $k=1.6$. The same one-second delay costs $2/(s+1)^3$ 0.7664 radians at its crossover, 43.91°, and leaves it a phase margin of 23.69°.
+With $\tau=1$ s and $k=1$, $\varphi_m=90°-57.30°=32.70°$ and $g_m=\pi/2=1.571$: the gain can grow to 1.571 before the loop goes unstable. At $k=1.5$ the margin is 4.06°, and at $k=1.6$ it is −1.67°. Exact closed-loop poles confirm this. They are the roots of $s+ke^{-s\tau}=0$, infinitely many. Multiplying by $\tau e^{s\tau}$ gives $(s\tau)e^{s\tau}=-k\tau$, which Lambert's $W$ function solves: $s=W(-k\tau)/\tau$, one root for each branch of $W$. Of the branches the compute block tries, the principal one gives the rightmost root: $-0.0328\pm1.5496j$ for $k=1.5$ and $0.0131\pm1.5791j$ for $k=1.6$, just inside and just outside the stable half-plane. A simulation agrees: between 100 and 120 s the step response's error stays within 0.04 for $k=1.5$ and grows past 5 for $k=1.6$. The same one-second delay costs $2/(s+1)^3$ 0.7664 radians at its crossover, 43.91°, and leaves it a phase margin of 23.69°.
 ```check
 rounds(180/pi, "57.30")
 rounds(90 - 180/pi, "32.70")
@@ -249,7 +251,7 @@ Computing systems are full of delays, because their measurements arrive late. Ku
 $$
 \frac{1-e^{-j\omega h}}{j\omega h}=e^{-j\omega h/2}\,\frac{\sin(\omega h/2)}{\omega h/2},
 $$
-a delay of exactly $h/2$ times a real factor that is close to 1 while $\omega h$ is small, 0.9933 at $\omega h=0.4$ (Module 7 derives the hold). So a 15 s sync alone delays the loop by 7.5 s, and a metric that is already old when it is read adds its age. Take a queue served at $\mu=10$ requests per second per replica, $\dot q=\lambda-\mu n$, under a proportional autoscaler $n=n_0+k_p(q-q^*)$. Its loop is $\mu k_pe^{-s\tau}/s$, an integrator with delay, so with $\tau=7.5$ s it is stable only for $\mu k_p<\pi/15$, that is $k_p<0.0209$ replicas per queued request, and a 45° margin needs $k_p=0.0105$, a crossover of 0.105 rad/s. Module 4's PI controller was designed as if the queue were measured instantly. Its loop $\mu(k_ps+k_i)/s^2$ has a phase margin of 65.16° at 0.690 rad/s (Exercise 5.2), and a delay of $1.137/0.690=1.648$ s removes all of it, so at a 15 s sync, with more than four times that delay, the loop would be unstable. Module 7 analyses the sampled loop exactly, and Module 12 designs an autoscaler for metrics that arrive late.
+a delay of exactly $h/2$ times a real factor that is close to 1 while $\omega h$ is small, 0.9933 at $\omega h=0.4$ (Module 7 derives the hold). So a 15 s sync alone delays the loop by 7.5 s, and a metric that is already old when it is read adds its age. Take a queue served at $\mu=10$ requests per second per replica, $\dot q=\lambda-\mu n$, under a proportional autoscaler $n=n_0+k_p(q-q^*)$. Its loop is $\mu k_pe^{-s\tau}/s$, an integrator with delay, so with $\tau=7.5$ s the estimate says it is stable for $\mu k_p<\pi/15$, that is $k_p<0.0209$ replicas per queued request, and that a 45° margin needs $k_p=0.0105$, a crossover of 0.105 rad/s. The sampled loop itself is stricter. Over one sync the queue error changes by $-\mu k_ph$ times itself, $e_{k+1}=(1-\mu k_ph)e_k$, which is stable only for $\mu k_ph<2$: $k_p<0.0133$, not 0.0209, and at $k_p=0.0105$ the error flips sign at every sync, shrinking only by a factor of 0.571. A delay of $h/2$ is a low-frequency estimate, and this loop fails at the Nyquist frequency, where the estimate is weakest (Module 7). Module 4's PI controller was designed as if the queue were measured instantly. Its loop $\mu(k_ps+k_i)/s^2$ has a phase margin of 65.16° at 0.690 rad/s (Exercise 5.2), and a delay of $1.137/0.690=1.648$ s removes all of it, so at a 15 s sync, with more than four times that delay, the loop would be unstable. Module 7 analyses the sampled loop exactly, and Module 12 designs an autoscaler for metrics that arrive late.
 ```check
 hh_ = symbols('hh_', positive=True)
 same(simplify(((1 - exp(-I*om_*hh_))/(I*om_*hh_) - exp(-I*om_*hh_/2)*sin(om_*hh_/2)/(om_*hh_/2)).rewrite(exp)), 0)
@@ -257,6 +259,8 @@ same(pi/(2*Rational(15, 2)), pi/15)
 rounds(pi/15/10, "0.0209")
 rounds(pi/(4*Rational(15, 2))/10, "0.0105")
 rounds(pi/(4*Rational(15, 2)), "0.105")
+rounds(2/(10*15), "0.0133")
+rounds(1 - 10*(pi/(4*Rational(15, 2))/10)*15, "-0.571")
 mu_, ki_, zeta_ = 10, Rational(2, 100), Rational(7, 10)
 kp_ = 2*zeta_*sqrt(mu_*ki_)/mu_
 wgc_pi = sqrt(((mu_*kp_)**2 + sqrt((mu_*kp_)**4 + 4*(mu_*ki_)**2))/2)
@@ -271,7 +275,7 @@ rounds(sin(x4_/2)/(x4_/2), "0.9933")
 ```
 
 ::: compute Nyquist, margins, the waterbed and delay
-The first block copies from the series' library, `loops.py`: `tf_eval`, `poles`, `freqresp`, `margins` and `sensitivity_peak`. This lesson adds `encirclements`, which counts the turns of $1+L(j\omega)$ round the origin; `sensitivity_integral`, which integrates $\ln|S|$ with SciPy's `quad`, split where $|S|=1$; and `delay_loop_error`, which simulates an integrator under feedback through a delay. The block prints (1) the encirclements counted in NumPy and by python-control's `nyquist_response`, against the closed-loop poles; (2) the margins from `loops.margins`, `ct.margin` and `ct.stability_margins`, with $M_s$ and the margins it guarantees; (3) Bode's sensitivity integral for three gains and for a loop of relative degree 1; (4) the integrator with a one-second delay: the phase margin by formula, by `loops.margins` and by a Padé approximation in python-control, the rightmost closed-loop pole from Lambert's $W$ and the error of a simulation; and (5) the margins of Module 4's PI autoscaler, the phase of a hold, and the gain limit for a proportional autoscaler behind a 15 s sync. It takes about 2 seconds.
+The first block copies from the series' library, `loops.py`: `tf_eval`, `poles`, `freqresp`, `margins` and `sensitivity_peak`. This lesson adds `encirclements`, which counts the turns of $1+L(j\omega)$ round the origin; `sensitivity_integral`, which integrates $\ln|S|$ with SciPy's `quad`, split where $|S|=1$; and `delay_loop_error`, which simulates an integrator under feedback through a delay. The block prints (1) the encirclements counted in NumPy and by python-control's `nyquist_response`, against the closed-loop poles; (2) the margins from `loops.margins`, `ct.margin` and `ct.stability_margins`, with $M_s$ and the margins it guarantees; (3) Bode's sensitivity integral for three gains and for a loop of relative degree 1; (4) the integrator with a one-second delay: the phase margin by formula, by `loops.margins` and by a Padé approximation in python-control, the rightmost closed-loop pole from Lambert's $W$ and the error of a simulation; and (5) the margins of Module 4's PI autoscaler, the phase of a hold, and the gain limit for a proportional autoscaler behind a 15 s sync, by the delay estimate and from the sampled loop. It takes about 2 seconds.
 ```python
 import math
 
@@ -340,6 +344,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
         pm = (math.degrees(phase_at(wgc)) + 360) % 360 - 180
     return {"gm": gm, "pm": pm, "wpc": wpc, "wgc": wgc}
 
+
 def sensitivity_peak(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     """Ms = max over w of |S(jw)| = 1/min |1 + L(jw)|, the inverse of the shortest distance from the Nyquist
     curve to -1, and the frequency where it occurs (grid maximum)."""
@@ -374,7 +379,7 @@ def sensitivity_integral(num, den):
 
 def delay_loop_error(k, tau, t_end, h=0.001):
     """Simulate y' = k (1 - y(t - tau)) from rest, the unit-step response of the loop k e^(-s tau)/s with
-    unity feedback, by exact steps of h with the delay as a buffer of tau/h samples; return the largest
+    unity feedback, by Euler steps of h with the delay as a buffer of tau/h samples; return the largest
     |1 - y| over the last 20 s."""
     d, n = int(round(tau / h)), int(round(t_end / h))
     y = np.zeros(n + 1)
@@ -467,6 +472,8 @@ tau = h / 2
 print(f"   proportional autoscaler n = kp (q - q*), loop {mu:.0f} kp e^(-s tau)/s with tau = {tau} s: stable for "
       f"kp < pi/(2 tau mu) = {math.pi / (2 * tau * mu):.4f}; for a 45° margin kp = {math.pi / (4 * tau * mu):.4f}, "
       f"crossover {math.pi / (4 * tau):.4f} rad/s")
+print(f"   the sampled loop e[k+1] = (1 - mu kp h) e[k]: stable for kp < 2/(mu h) = {2 / (mu * h):.4f}; "
+      f"at kp = {math.pi / (4 * tau * mu):.4f} its pole is {1 - mu * h * math.pi / (4 * tau * mu):.3f}")
 ```
 ```output
 1. The Nyquist criterion: encirclements of -1 against closed-loop poles in the right half-plane
@@ -506,6 +513,7 @@ print(f"   proportional autoscaler n = kp (q - q*), loop {mu:.0f} kp e^(-s tau)/
    Module 4's PI (kp = 0.0626, ki = 0.02): pm 65.16° at wgc 0.6899 rad/s; a delay of 1.648 s removes it all
    a sample-and-hold of h = 15 s at w h = 0.4: phase -11.46° = -w h/2 (-11.46°), gain 0.9933
    proportional autoscaler n = kp (q - q*), loop 10 kp e^(-s tau)/s with tau = 7.5 s: stable for kp < pi/(2 tau mu) = 0.0209; for a 45° margin kp = 0.0105, crossover 0.1047 rad/s
+   the sampled loop e[k+1] = (1 - mu kp h) e[k]: stable for kp < 2/(mu h) = 0.0133; at kp = 0.0105 its pole is -0.571
 ```
 :::
 

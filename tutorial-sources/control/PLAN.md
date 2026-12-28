@@ -148,7 +148,7 @@ $10/(s+1)^3$ and $2/(s+1)^3$ (see the probe); the largest stable gain for a give
 **7. Digital control.** Sampling and the zero-order hold; `c2d` derived as a matrix exponential; the
 $z$-transform; stability inside the unit circle; aliasing and choosing the sampling period; the
 bilinear (Tustin) method. Kubernetes' autoscaler read as a sampled controller: its tolerance band is a
-dead zone and its downscale window a rate limit. A sidebar: S4 discretises with the bilinear method,
+dead zone and its downscale window a running maximum that delays scale-downs. A sidebar: S4 discretises with the bilinear method,
 Mamba with a zero-order hold. *Checked:* `c2d` against the block exponential; discrete poles against
 $e^{sh}$; the sample period at which a loop goes unstable.
 
