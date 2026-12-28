@@ -51,7 +51,7 @@ $$
 Open loop ($C=0$) the disturbance moves the output by $P\,d$. Closing the loop divides that by $1+L$, where $L$ is the **loop gain**: the factor by which a change is multiplied on its way round the loop, through the controller and the plant and back. Here it is a number; [Module 3](module_03_EN.html#laplace) turns $P$, $C$ and $L$ into transfer functions, which carry a system's dynamics as well as its steady state.
 
 ::: example A hill, open and closed loop
-The car cruises at $r=25$ m/s on 1,500 N. A 2% grade pulls back with $m g\times0.02=1{,}200\times9.8\times0.02=235.2$ N. Open loop, the speed falls by $235.2/60=3.92$ m/s, to 21.08 m/s, over the car's 20 s time constant. A proportional controller $u=1{,}500+600\,(r-v)$ has $C=600$ N per m/s, so $L=600/60=10$, and the speed falls by only $3.92/11=0.356$ m/s; the controller settles at $1{,}500+600\times0.356=1{,}713.8$ N. The closed loop is faster too: $m\dot v=1{,}500+600\,(r-v)-60\,v+d$ has time constant $1{,}200/660=1.82$ s, eleven times shorter than the car's own.
+The car cruises at $r=25$ m/s on 1,500 N. A 2% grade pulls back with $m g\times0.02=1{,}200\times9.8\times0.02=235.2$ N. Open loop, the speed falls by $235.2/60=3.92$ m/s, to 21.08 m/s, over the car's 20 s time constant. A proportional controller $u=1{,}500+600\,(r-v)$ has $C=600$ N per m/s, so $L=600/60=10$, and the speed falls by only $3.92/11=0.356$ m/s; the controller settles at $1{,}500+600\times0.3564=1{,}713.8$ N. The closed loop is faster too: $m\dot v=1{,}500+600\,(r-v)-60\,v+d$ has time constant $1{,}200/660=1.82$ s, eleven times shorter than the car's own.
 ```check
 mc_, bc_, rc_, kpc_ = 1200, 60, 25, 600
 grade_ = mc_*Rational(98, 10)*Rational(2, 100)
