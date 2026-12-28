@@ -64,3 +64,61 @@ lead: 查阅各课中使用的术语。
 | 四分之一幅值衰减（quarter-amplitude decay） | Ziegler 和 Nichols 的目标：响应的每个峰值是一个周期前那个峰值的四分之一。 |
 | SIMC 规则（SIMC rules） | Skogestad（2003）的整定规则，基于带时滞的一阶模型，只有一个调节旋钮，即闭环时间常数 $\tau_c$。 |
 | 半规则（half rule） | Skogestad 的模型降阶方法：第二大时间常数的一半并入 $\tau_1$，另一半并入时滞，更小的时间常数全部并入时滞。 |
+
+## 分析与设计 {#part2}
+
+| 术语 | 含义 |
+|---|---|
+| 频率响应（frequency response） | $G(j\omega)$，传递函数在虚轴上的值：稳定系统施加给频率为 $\omega$ 的正弦信号的增益和相位。 |
+| （频率响应的）增益（gain） | $\lvert G(j\omega)\rvert$，正弦信号的幅值所乘的因子。 |
+| （频率响应的）相位（phase） | $\arg G(j\omega)$，正弦信号被平移的角度；为负表示滞后。 |
+| 伯德图（Bode plot） | 以分贝表示的增益和以度表示的相位，横轴都是对数刻度的频率。 |
+| 分贝（decibel） | 增益的 $20\log_{10}$：10 倍是 20 dB，2 倍是 6.02 dB，$1/\sqrt2$ 是 $-3.01$ dB。 |
+| 转折频率（corner frequency） | 实极点或实零点 $1+s/p$ 的频率 $p$，它的两条渐近线在此相交。 |
+| 渐近线（asymptotes） | 构成伯德草图的直线：在转折频率以下是平的，在其以上每个极点或零点贡献每十倍频程 20 dB 的斜率。 |
+| 谐振峰值（resonant peak） | 阻尼小的系统的最大增益，高于它在零频率处的值：对 $\zeta=0.3$、$\omega_n=2$ rad/s，在 1.811 rad/s 处为 1.747。 |
+| 带宽（bandwidth） | 系统增益降到零频率处数值的 $1/\sqrt2$（低 3.01 dB）时的频率；python-control 的 `bandwidth` 用的是恰好 3 dB。 |
+| 冲激响应（impulse response） | $g(t)=Ce^{At}B$，从静止开始、在 $t=0$ 受到单位冲激后的输出。 |
+| 卷积（convolution） | $(g*u)(t)=\int_0^tg(t-\sigma)u(\sigma)\,d\sigma$，线性时不变系统从静止开始的输出。 |
+| 系统的特征函数（eigenfunction of a system） | 经过系统后只被乘以一个数的输入：$e^{j\omega t}$ 被乘以 $G(j\omega)$。 |
+| 辐角原理（argument principle） | $s$ 沿闭合曲线顺时针走一圈时，$f(s)$ 绕原点顺时针转的圈数等于 $f$ 在曲线内部的零点数减去极点数。 |
+| 奈奎斯特围线（Nyquist contour） | 沿虚轴向上，再沿一个大半圆经右半平面返回：一条包围右半平面的顺时针曲线。 |
+| 奈奎斯特图（Nyquist plot） | 复平面上的曲线 $L(j\omega)$；通常只画 $\omega>0$ 的部分，负频率部分是它的镜像。 |
+| 奈奎斯特判据（Nyquist criterion） | $Z=N+P$：右半平面内的闭环极点数，等于顺时针包围 −1 的次数加上开环在右半平面的极点数。 |
+| 增益裕度（gain margin） | 闭环失稳之前回路增益能够增大的倍数，即相位为 −180° 处的 $1/\lvert L\rvert$。 |
+| 相位裕度（phase margin） | 回路还能承受的额外相位滞后，即 $\lvert L\rvert=1$ 处的 $180°+\arg L$。 |
+| 相位穿越频率（phase crossover frequency） | $\omega_{pc}$，即 $\arg L=-180°$ 处；python-control 的 `margin` 把它称为 `wcg`。 |
+| 增益穿越频率（gain crossover frequency） | $\omega_{gc}$，即 $\lvert L\rvert=1$ 处；python-control 的 `margin` 把它称为 `wcp`。 |
+| 时滞裕度（delay margin） | 回路能承受的最大时滞，$\varphi_m/\omega_{gc}$，其中 $\varphi_m$ 以弧度计。 |
+| 灵敏度函数（sensitivity function） | $S=1/(1+L)$，反馈使输出端扰动和被控对象相对误差改变的倍数。 |
+| 补灵敏度函数（complementary sensitivity function） | $T=L/(1+L)$，从参考值和从传感器噪声到输出的增益；$1/\lvert T\rvert$ 界定回路所能容忍的相对模型误差。 |
+| 灵敏度峰值（peak sensitivity） | $M_s=\max_\omega\lvert S(j\omega)\rvert$，奈奎斯特图到 −1 的最短距离的倒数；python-control 的 `sm` 是 $1/M_s$。 |
+| 相对阶（relative degree） | 传递函数的极点数减去零点数。 |
+| 水床效应（waterbed effect） | Bode 积分的体现：在一个频带上把 $\lvert S\rvert$ 压到 1 以下，就会在另一个频带上把它抬到 1 以上。 |
+| 时滞（time delay） | $e^{-s\tau}$：不改变增益，相位为 $-\omega\tau$ 弧度。 |
+| Padé 近似（Padé approximation） | 一个多项式之比，它与 $e^{-s\tau}$ 的泰勒级数在前 $2n+1$ 项上一致（`ct.pade(tau, n)`）；是一种近似，在低频处很准。 |
+| $z$ 变换（$z$-transform） | 序列的 $X(z)=\sum_{k\ge0}x_kz^{-k}$；序列向前移一步，变换就乘以 $z$，再减去一个与初始值有关的项。 |
+| 离散传递函数（discrete transfer function） | $H(z)=C(zI-A_d)^{-1}B_d+D$，从静止开始时输出的 $z$ 变换除以输入的 $z$ 变换。 |
+| 单位圆（unit circle） | $\lvert z\rvert=1$，虚轴在 $z=e^{sh}$ 下的像；位于圆内的离散极点给出衰减的模态。 |
+| 谱半径（spectral radius） | 矩阵特征值模的最大值；当它小于 1 时，回路 $x_{k+1}=Mx_k$ 稳定。 |
+| 双线性（Tustin）变换（bilinear (Tustin) map） | 代换 $s=\tfrac2h\tfrac{z-1}{z+1}$，即梯形积分；它让稳定的设计保持稳定，并且除了 $A$ 和 $B$ 之外还改变 $C$ 和 $D$。 |
+| 预畸变（prewarping） | 调整连续时间设计，使双线性变换弯曲的频率轴恰好把选定的一个频率对准。 |
+| 奈奎斯特频率（Nyquist frequency） | $\pi/h$，采样频率 $2\pi/h$ 的一半；只有低于它的频率才能从采样值中区分开。 |
+| 混叠分量（alias） | 高于奈奎斯特频率、在采样值中表现为较慢分量的分量，就像每 15 s 读一次的 20 s 突发看起来是 60 s 的波。 |
+| 无差拍（deadbeat） | 在有限个采样内到达目标：所有离散极点都在 $z=0$。指标是最新的时候，Kubernetes 的比值规则就是无差拍的。 |
+| 死区（dead zone） | 一个误差范围，在其中控制器什么也不做；即 Kubernetes 对指标与目标之比设置的 ±0.1 容差。 |
+| 速率限制（rate limit） | 对控制器输出变化快慢的限制；即 Kubernetes 每次同步最多扩容到 $\max(2\times\text{当前副本数},4)$ 个副本的上限。 |
+| 稳定窗口（stabilisation window） | Kubernetes 的缩容规则：副本数只能降到过去 300 s 内最大的推荐值；这个滑动最大值推迟了减少，但不限制减少的幅度。 |
+| 状态反馈（state feedback） | 使用整个状态的控制律 $u=-Kx$；闭环为 $\dot x=(A-BK)x$。 |
+| 可控（controllable） | 输入能在有限时间内把状态从任意一点带到任意另一点；$\operatorname{rank}W_c=n$。 |
+| 可控性矩阵（controllability matrix） | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$，它的列张成输入所能到达的每个状态。 |
+| 可控性格拉姆矩阵（controllability Gramian） | 稳定系统的 $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$；$x^{\mathsf T}W^{-1}x$ 是从静止到达 $x$ 所需的最小输入能量。 |
+| 可观测（observable） | 根据有限时间内的输出和已知的输入，可以推算出初始状态；$\operatorname{rank}W_o=n$。 |
+| 可观测性矩阵（observability matrix） | $W_o$，由行 $C,CA,\dots,CA^{n-1}$ 堆叠而成，它把状态映射为输出及其各阶导数。 |
+| 对偶性（duality） | $(A,C)$ 的可观测性就是 $(A^{\mathsf T},C^{\mathsf T})$ 的可控性，所以观测器增益可以像状态反馈增益那样设计。 |
+| 极点配置（pole placement） | 选择 $K$，使 $A-BK$ 具有你指定的特征值；当且仅当系统可控时，对每种选择都能做到。 |
+| Ackermann 公式（Ackermann's formula） | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$，单输入时唯一的极点配置增益。 |
+| `place` | python-control 的极点配置，即 SciPy 采用 Tits 和 Yang（1996）方法的 `place_poles`；能处理多输入，拒绝重复次数超过 $\operatorname{rank}B$ 的极点。 |
+| 观测器（observer） | 模型的一个副本，由输入驱动并由 $L(y-C\hat x)$ 校正，它的状态 $\hat x$ 估计被控对象的状态。 |
+| 估计误差（estimation error） | $e=x-\hat x$；对观测器，无论输入如何，它都满足 $\dot e=(A-LC)e$。 |
+| 分离原理（separation principle） | 取 $u=-K\hat x$ 时，闭环极点由 $A-BK$ 的极点和 $A-LC$ 的极点共同组成，所以两个增益可以分开设计。 |
