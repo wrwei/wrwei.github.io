@@ -826,7 +826,8 @@ $$
 $$
 \begin{aligned}
 n_k&=n_0+k_pe_k+k_ih\textstyle\sum_{j\le k}e_j\\
-&=n_0+(k_p+hk_i)e_k+k_ih\textstyle\sum_{j<k}e_j,
+&=n_0+(k_p+hk_i)e_k\\
+&\quad+k_ih\textstyle\sum_{j<k}e_j,
 \end{aligned}
 $$
 这就是比例增益为 $k_p+hk_i$ 的 `PID` 的输出：两个回路完全相同，特征值也相同。`PID` 的积分晚一个采样，代价是 $hk_i$ 的比例增益，当 $h\to0$ 时这个代价趋于零。

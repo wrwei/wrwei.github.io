@@ -826,7 +826,8 @@ and that the incremental form gives the same matrix with $-h^2\mu k_i$ added to 
 $$
 \begin{aligned}
 n_k&=n_0+k_pe_k+k_ih\textstyle\sum_{j\le k}e_j\\
-&=n_0+(k_p+hk_i)e_k+k_ih\textstyle\sum_{j<k}e_j,
+&=n_0+(k_p+hk_i)e_k\\
+&\quad+k_ih\textstyle\sum_{j<k}e_j,
 \end{aligned}
 $$
 which is `PID`'s output with the proportional gain $k_p+hk_i$: the two loops are the same, and so are their eigenvalues. The one-sample delay in `PID`'s integral costs $hk_i$ of proportional gain, which vanishes as $h\to0$.

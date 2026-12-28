@@ -22,7 +22,10 @@ $Q$ and $Q_f$ are symmetric and positive semidefinite ($x^\top Qx\ge0$ for every
 
 Dynamic programming solves the problem backwards. Let the **cost-to-go** $V_k(x)$ be the least cost of the remaining steps from state $x$ at step $k$. At the end $V_N(x)=x^\top Q_fx$, and one step earlier the best input balances this step's cost against the cost-to-go from where it leads:
 $$
-V_k(x)=\min_u\big[x^\top Qx+u^\top Ru+V_{k+1}(Ax+Bu)\big].
+\begin{aligned}
+V_k(x)=\min_u\big[&x^\top Qx+u^\top Ru\\
+&+V_{k+1}(Ax+Bu)\big].
+\end{aligned}
 $$
 Suppose $V_{k+1}(x)=x^\top P_{k+1}x$, which is true at $k+1=N$ with $P_N=Q_f$. The bracket is then a quadratic in $u$ whose Hessian $2(R+B^\top P_{k+1}B)$ is positive definite, and setting its gradient $2Ru+2B^\top P_{k+1}(Ax+Bu)$ to zero gives
 $$

@@ -22,7 +22,10 @@ $Q$ 和 $Q_f$ 对称且半正定（对每个 $x$ 都有 $x^\top Qx\ge0$），$R$
 
 动态规划（dynamic programming）从后往前求解这个问题。令**剩余代价**（cost-to-go）$V_k(x)$ 为第 $k$ 步处于状态 $x$ 时剩余各步的最小代价。在最后一步，$V_N(x)=x^\top Q_fx$；往前一步，最好的输入要在这一步的代价与它所通往状态的剩余代价之间取得平衡：
 $$
-V_k(x)=\min_u\big[x^\top Qx+u^\top Ru+V_{k+1}(Ax+Bu)\big].
+\begin{aligned}
+V_k(x)=\min_u\big[&x^\top Qx+u^\top Ru\\
+&+V_{k+1}(Ax+Bu)\big].
+\end{aligned}
 $$
 设 $V_{k+1}(x)=x^\top P_{k+1}x$，这在 $k+1=N$ 时成立，此时 $P_N=Q_f$。于是方括号中是 $u$ 的二次函数，它的海森矩阵 $2(R+B^\top P_{k+1}B)$ 正定，令它的梯度 $2Ru+2B^\top P_{k+1}(Ax+Bu)$ 为零，得到
 $$

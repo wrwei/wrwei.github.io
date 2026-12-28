@@ -97,7 +97,10 @@ rounds(wn_*sqrt(1 - 2*z_**2), "1.811")
 ::: example The DC motor's Bode plot by hand
 With the values of `dc_motor()`, the motor's speed responds to its voltage through
 $$
-G(s)=\frac{K}{(Js+b)(Ls+R)+K^2}=\frac{2}{s^2+12s+20.02} .
+\begin{aligned}
+G(s)&=\frac{K}{(Js+b)(Ls+R)+K^2}\\
+&=\frac{2}{s^2+12s+20.02} .
+\end{aligned}
 $$
 Its poles are −2.0025 and −9.9975: close to the electrical corner $R/L=2$ rad/s and the mechanical corner $b/J=10$ rad/s, pushed a little apart by the coupling $K^2=10^{-4}$. Its gain at zero frequency is $2/20.02=0.0999$, or −20.01 dB. The sketch is flat at −20.01 dB up to 2.0025 rad/s, falls 20 dB per decade to −33.98 dB at 9.9975 rad/s, then 40 dB per decade, reaching −73.98 dB at 100 rad/s. Against the exact values:
 
@@ -582,7 +585,10 @@ Module 4's PI autoscaler closes a loop around the queue with $L(s)=\mu(k_ps+k_i)
 ::: solution
 $L(s)=\dfrac{\mu k_i\,(1+s\,k_p/k_i)}{s^2}$: a gain $\mu k_i=0.2$, two integrators and a zero with corner $z=k_i/k_p=\omega_n/(2\zeta)=0.3194$ rad/s. The sketch falls 40 dB per decade along $0.2/\omega^2$, which is 5.85 dB at the corner, and then 20 dB per decade along $\mu k_p/\omega=0.626/\omega$. The first line alone would cross 0 dB at $\sqrt{0.2}=0.447$ rad/s, but the corner comes first, so the sketch crosses on the second line, at 0.626 rad/s. Exactly, $|L|^2=\big((\mu k_p\omega)^2+(\mu k_i)^2\big)/\omega^4=1$ is a quadratic in $\omega^2$, with
 $$
-\omega_{gc}^2=\tfrac12\Big((\mu k_p)^2+\sqrt{(\mu k_p)^4+4(\mu k_i)^2}\Big),
+\begin{aligned}
+\omega_{gc}^2&=\tfrac12\Big((\mu k_p)^2\\
+&\quad+\sqrt{(\mu k_p)^4+4(\mu k_i)^2}\Big),
+\end{aligned}
 $$
 so $\omega_{gc}=0.690$ rad/s, and the sketch is 9% low. The phase there is $-180°+\arctan(\omega_{gc}/z)=-114.84°$. Module 6 reads the phase margin, 65.16°, and asks how much delay removes it.
 ```check
@@ -617,11 +623,17 @@ For $G(s)=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$, find the frequency of th
 ::: solution
 $|G(j\omega)|^2=\omega_n^4/D(\omega^2)$ with $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$. The gain is largest where $D$ is smallest: $D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ at $x=\omega_n^2(1-2\zeta^2)$, so
 $$
-\omega_r=\omega_n\sqrt{1-2\zeta^2},\qquad M_r=\frac{1}{2\zeta\sqrt{1-\zeta^2}},
+\begin{aligned}
+\omega_r&=\omega_n\sqrt{1-2\zeta^2},\\
+M_r&=\frac{1}{2\zeta\sqrt{1-\zeta^2}},
+\end{aligned}
 $$
 since $D(\omega_r^2)=4\zeta^2\omega_n^4(1-\zeta^2)$. For the reference, $\omega_r=1.811$ rad/s and $M_r=1.747$ (4.85 dB). The minimum sits at a positive frequency only if $1-2\zeta^2>0$; for $\zeta\ge1/\sqrt2=0.707$ the gain falls from the start and there is no peak. The bandwidth solves $D(x)=2\omega_n^4$, that is $x^2-2\omega_n^2(1-2\zeta^2)x-\omega_n^4=0$, whose positive root gives
 $$
-\omega_{bw}=\omega_n\sqrt{1-2\zeta^2+\sqrt{(1-2\zeta^2)^2+1}},
+\begin{aligned}
+\omega_{bw}&=\omega_n\sqrt{a+\sqrt{a^2+1}},\\
+a&=1-2\zeta^2,
+\end{aligned}
 $$
 2.907 rad/s for the reference, as the compute block finds by search.
 ```check

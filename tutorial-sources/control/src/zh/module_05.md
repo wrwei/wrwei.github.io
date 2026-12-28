@@ -97,7 +97,10 @@ rounds(wn_*sqrt(1 - 2*z_**2), "1.811")
 ::: example 手工画直流电机的伯德图
 取 `dc_motor()` 中的参数，电机转速对电压的响应为
 $$
-G(s)=\frac{K}{(Js+b)(Ls+R)+K^2}=\frac{2}{s^2+12s+20.02} .
+\begin{aligned}
+G(s)&=\frac{K}{(Js+b)(Ls+R)+K^2}\\
+&=\frac{2}{s^2+12s+20.02} .
+\end{aligned}
 $$
 它的极点是 −2.0025 和 −9.9975：接近电气转折频率 $R/L=2$ rad/s 和机械转折频率 $b/J=10$ rad/s，被耦合项 $K^2=10^{-4}$ 稍稍推开。它在零频率处的增益为 $2/20.02=0.0999$，即 −20.01 dB。草图在 2.0025 rad/s 之前平直地保持在 −20.01 dB，然后每十倍频程下降 20 dB，在 9.9975 rad/s 处到达 −33.98 dB，此后每十倍频程下降 40 dB，在 100 rad/s 处到达 −73.98 dB。与精确值对比：
 
@@ -582,7 +585,10 @@ rounds(atan(2*pi)/om_c, "4.50")
 ::: solution
 $L(s)=\dfrac{\mu k_i\,(1+s\,k_p/k_i)}{s^2}$：增益 $\mu k_i=0.2$，两个积分器，以及一个转折频率为 $z=k_i/k_p=\omega_n/(2\zeta)=0.3194$ rad/s 的零点。草图先沿 $0.2/\omega^2$ 每十倍频程下降 40 dB，在转折频率处为 5.85 dB，然后沿 $\mu k_p/\omega=0.626/\omega$ 每十倍频程下降 20 dB。单看第一条直线，它会在 $\sqrt{0.2}=0.447$ rad/s 处穿过 0 dB，但转折频率先到，所以草图在第二条直线上、于 0.626 rad/s 处穿过 0 dB。精确地说，$|L|^2=\big((\mu k_p\omega)^2+(\mu k_i)^2\big)/\omega^4=1$ 是 $\omega^2$ 的二次方程，解得
 $$
-\omega_{gc}^2=\tfrac12\Big((\mu k_p)^2+\sqrt{(\mu k_p)^4+4(\mu k_i)^2}\Big),
+\begin{aligned}
+\omega_{gc}^2&=\tfrac12\Big((\mu k_p)^2\\
+&\quad+\sqrt{(\mu k_p)^4+4(\mu k_i)^2}\Big),
+\end{aligned}
 $$
 所以 $\omega_{gc}=0.690$ rad/s，草图低了 9%。那里的相位是 $-180°+\arctan(\omega_{gc}/z)=-114.84°$。模块 6 读出相位裕度 65.16°，并追问多大的时滞会把它耗尽。
 ```check
@@ -617,11 +623,17 @@ rounds(atan(wgc_a/z_a)*180/pi, "65.16")
 ::: solution
 $|G(j\omega)|^2=\omega_n^4/D(\omega^2)$，其中 $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$。$D$ 最小处增益最大：$D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ 的解为 $x=\omega_n^2(1-2\zeta^2)$，所以
 $$
-\omega_r=\omega_n\sqrt{1-2\zeta^2},\qquad M_r=\frac{1}{2\zeta\sqrt{1-\zeta^2}},
+\begin{aligned}
+\omega_r&=\omega_n\sqrt{1-2\zeta^2},\\
+M_r&=\frac{1}{2\zeta\sqrt{1-\zeta^2}},
+\end{aligned}
 $$
 因为 $D(\omega_r^2)=4\zeta^2\omega_n^4(1-\zeta^2)$。对参考系统，$\omega_r=1.811$ rad/s，$M_r=1.747$（4.85 dB）。只有当 $1-2\zeta^2>0$ 时，最小值才位于正频率处；当 $\zeta\ge1/\sqrt2=0.707$ 时，增益从一开始就下降，没有峰值。带宽满足 $D(x)=2\omega_n^4$，即 $x^2-2\omega_n^2(1-2\zeta^2)x-\omega_n^4=0$，它的正根给出
 $$
-\omega_{bw}=\omega_n\sqrt{1-2\zeta^2+\sqrt{(1-2\zeta^2)^2+1}},
+\begin{aligned}
+\omega_{bw}&=\omega_n\sqrt{a+\sqrt{a^2+1}},\\
+a&=1-2\zeta^2,
+\end{aligned}
 $$
 对参考系统为 2.907 rad/s，与计算块搜索得到的结果相同。
 ```check
