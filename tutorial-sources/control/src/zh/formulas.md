@@ -61,3 +61,31 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 观测器 | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$，误差 $\dot e=(A-LC)e$；$L^{\mathsf T}$ 等于 $(A^{\mathsf T},C^{\mathsf T})$ 的 Ackermann 增益 | 可观测；误差与 $u$ 和 $x$ 无关；对偶公式要求单输出。 |
 | 分离原理 | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ 的特征值就是 $A-BK$ 和 $A-LC$ 的特征值 | 坐标为 $(x,e)$，$u=-K\hat x$；在离散时间中用 $A_d$、$B_d$ 同样成立；它保证的是极点，不是鲁棒性。 |
 | 线性化的 Gymnasium 步进 | $A_E=I+\tau A$，$B_E=\tau B$ | 欧拉步 $x+\tau f(x,u)$（$\tau=0.02$ s）的精确线性化；保持离散化会给出 $e^{A\tau}$，两者最多相差 0.0032。 |
+
+## 最优控制、估计与约束 {#part3}
+
+| 量 | 公式 | 条件 |
+|---|---|---|
+| 里卡蒂递推 | $K_k=(R+B^\top P_{k+1}B)^{-1}B^\top P_{k+1}A$；$P_k=Q+A^\top P_{k+1}(A-BK_k)$ | $x_{k+1}=Ax_k+Bu_k$，代价为 $\sum(x^\top Qx+u^\top Ru)+x_N^\top Q_fx_N$，从 $P_N=Q_f$ 开始；每一步都是价值迭代的一次扫描，且 $V_k(x)=x^\top P_kx$。 |
+| 离散 LQR（DARE） | $P=Q+A^\top PA-A^\top PB(R+B^\top PB)^{-1}B^\top PA$；$K=(R+B^\top PB)^{-1}B^\top PA$ | $Q\ge0$，$R>0$，$(A,B)$ 可镇定且 $(A,Q^{1/2})$ 可检测；$u=-Kx$ 把 $A-BK$ 的每个特征值都放到单位圆之内。 |
+| 连续 LQR（CARE） | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$；$K=R^{-1}B^\top P$ | 条件相同，代价为 $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt$；把 $Q$ 和 $R$ 同时缩放，$K$ 不变。 |
+| 作为李雅普诺夫函数的剩余代价 | $\dot V=-(x^\top Qx+u^\top Ru)$，其中 $V=x^\top Px$；$\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$ | 闭环 $u=-Kx$，$P$ 取 CARE 的解；在离散时间中，$V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$。 |
+| 回差等式与 LQR 的裕度 | $\lvert1+L(j\omega)\rvert^2=1+\tfrac1R\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2\ge1$；相位裕度 $\ge60°$，输入增益在 $(1/2,\infty)$ 内都稳定 | 连续时间 LQR，单输入，反馈完整状态，$L=K(sI-A)^{-1}B$ 在被控对象输入端断开；不适用于采样 LQR 或 LQG，也不是时滞裕度。 |
+| Bryson 法则 | $Q_{ii}=1/x_{i,\max}^2$，$R_{jj}=1/u_{j,\max}^2$ | 选择初始权重的经验规则，再观察响应加以调整。 |
+| 一个数的高斯更新 | $K=\dfrac{P}{P+R}$，$m^+=m+K(y-m)$，$\dfrac1{P^+}=\dfrac1P+\dfrac1R$ | 先验的均值为 $m$、方差为 $P$；测量 $y=x+v$，噪声方差为 $R$。 |
+| 卡尔曼校正 | $K=P^-C^\top(CP^-C^\top+R)^{-1}$；$\hat x^+=\hat x^-+K(y-C\hat x^-)$；$P^+=(I-KC)P^-$ | $y=Cx+v$，噪声协方差为 $R$；`loops.KalmanFilter` 用 Joseph 形式写出 $P^+$，即 $(I-KC)P^-(I-KC)^\top+KRK^\top$。 |
+| 卡尔曼预测 | $\hat x^-_{k+1}=A\hat x^+_k+Bu_k$；$P^-_{k+1}=AP^+_kA^\top+Q$ | $x_{k+1}=Ax_k+Bu_k+w_k$，过程噪声协方差为 $Q$；稳态的 $P^-$ 是以 $A^\top$ 代替 $A$、以 $C^\top$ 代替 $B$ 的 DARE 的解。 |
+| 预测增益 | $L=AK$；$\hat x^-_{k+1}=A\hat x^-_k+Bu_k+L(y_k-C\hat x^-_k)$ | 同一个滤波器写成单一递推的形式；python-control 的 `dlqe` 返回的是 $L$，不是 $K$。 |
+| 稳态下的随机游走滤波器 | $P^-=\tfrac12\big(Q+\sqrt{Q^2+4QR}\big)$，$K=P^-/(P^-+R)$；噪声标准差乘以 $\sqrt{K/(2-K)}$ | $x_{k+1}=x_k+w_k$，$y_k=x_k+v_k$；这个滤波器就是权重为 $K$ 的指数平滑，而 $K$ 只取决于 $Q/R$。 |
+| 双状态例子中 LQG 的增益裕度 | 对每个输入增益 $m>1+1/(df)$ 都不稳定 | $\dot x=\begin{bmatrix}1&1\\0&1\end{bmatrix}x+\begin{bmatrix}0\\1\end{bmatrix}u$，$y=x_1$，$K=f(1,1)$，$L=d(1,1)^\top$，$f=2+\sqrt{4+q}$，$d=2+\sqrt{4+\sigma}$。 |
+| 压缩形式的预测 | $X=S_xx_0+S_uU$；$S_u$ 的第 $(k,j)$ 块在 $j<k$ 时为 $A^{k-1-j}B$ | $X=(x_1,\dots,x_N)$，$U=(u_0,\dots,u_{N-1})$，$x_{k+1}=Ax_k+Bu_k$。 |
+| 写成二次规划的 MPC 代价 | $J(U)=U^\top HU+2x_0^\top F^\top U+c$，$H=S_u^\top\bar QS_u+\bar R$，$F=S_u^\top\bar QS_x$ | $\bar Q$、$\bar R$ 为分块对角的权重，$Q_f$ 位于 $\bar Q$ 的最后一块；$R$ 正定时 $H$ 正定。 |
+| 无约束 MPC 的增益 | $u_0=-K_Nx_0$，$K_N$ = $H^{-1}F$ 的前 $m$ 行 | 没有活跃约束；$K_N$ 等于从 $P_N=Q_f$ 出发运行 $N$ 步的里卡蒂递推的第一个增益。 |
+| 输入界限的 KKT 条件 | $g=2(HU+Fx_0)$：内部 $g_i=0$，处于下界时 $g_i\ge0$，处于上界时 $g_i\le0$ | 盒约束，且 $H$ 正定；这时这些条件确定唯一的极小点。 |
+| 投影梯度步 | $U\leftarrow\operatorname{clip}\big(U-g/(2\lambda_{\max}(H))\big)$ | 对任何凸的盒约束 QP 都收敛；$H$ 病态时收敛很慢。 |
+| 使 MPC 精确的终端代价 | $Q_f=P$（DARE）$\Rightarrow K_N=K$，对每个 $N$ 成立 | 无约束，或者无约束计划满足约束时。 |
+| 由日志得到的已处理请求数 | $s_k=\lambda_k+q_{k-1}-q_k=\mu\,n_{k-d}$ | 队列为正时成立；用最小二乘拟合 $b=\mu$ 和纯时滞 $d$，$b=\sum n_{k-d}s_k/\sum n_{k-d}^2$。 |
+| 采样的队列回路 | $L(z)=\mu C(z)z^{-41}/(1-z^{-1})\approx\mu C(s)e^{-40.5s}/s$ | 从请求到服务 31 个采样，指标延迟 10 个采样；累加和比积分超前半个采样。 |
+| 带时滞的 PI：相位裕度 | $\text{相位裕度}=\pi/2-\omega_c\tau-\arctan\big(1/(\omega_cT_i)\big)$ | 积分型被控对象 $\mu e^{-s\tau}/s$，$C=k_p(1+1/(T_is))$；并且 $\mu k_p\sqrt{1+1/(\omega_cT_i)^2}=\omega_c$。 |
+| 负载阶跃后的积分误差 | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | 作用于队列的 PI，到达率阶跃 $\Delta\lambda$，回路已稳定下来；$\Delta\lambda=30$、$k_i=4.3184\times10^{-6}$ 时为 694,694 请求·秒。 |
+| 随机游走滤波器的增益 | $p=\tfrac12\big(q_w+\sqrt{q_w^2+4q_wr}\big)$，$K=p/(p+r)$ | 速率 $\lambda_{k+1}=\lambda_k+w_k$ 透过噪声读出；$K$ 只取决于 $q_w/r$。 |

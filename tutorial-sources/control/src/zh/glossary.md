@@ -122,3 +122,57 @@ lead: 查阅各课中使用的术语。
 | 观测器（observer） | 模型的一个副本，由输入驱动并由 $L(y-C\hat x)$ 校正，它的状态 $\hat x$ 估计被控对象的状态。 |
 | 估计误差（estimation error） | $e=x-\hat x$；对观测器，无论输入如何，它都满足 $\dot e=(A-LC)e$。 |
 | 分离原理（separation principle） | 取 $u=-K\hat x$ 时，闭环极点由 $A-BK$ 的极点和 $A-LC$ 的极点共同组成，所以两个增益可以分开设计。 |
+
+## 最优控制、估计与约束 {#part3}
+
+| 术语 | 含义 |
+|---|---|
+| 线性二次型调节器（linear quadratic regulator，LQR） | 对线性被控对象，使状态和输入的二次代价最小的状态反馈 $u=-Kx$；$K$ 来自里卡蒂方程。 |
+| 剩余代价（cost-to-go） | 从给定状态出发，剩余各步的最小代价；对 LQR 是二次型 $x^\top P_kx$。 |
+| 里卡蒂递推（Riccati recursion） | 动态规划为 LQR 给出的向后更新 $P_k=Q+A^\top P_{k+1}(A-BK_k)$：价值为二次型的价值迭代。 |
+| 离散代数里卡蒂方程（DARE） | 里卡蒂递推的不动点，它的解给出无限时域离散 LQR 的增益。 |
+| 连续代数里卡蒂方程（CARE） | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$，它的解给出连续 LQR 增益 $K=R^{-1}B^\top P$。 |
+| 可镇定（stabilisable） | $A$ 的每个不稳定模态都能被输入改变；要有能镇定系统的 LQR 增益，这是必需的。 |
+| 可检测（detectable） | $A$ 的每个不稳定模态都会在输出中显现，对 LQR 来说是在代价 $x^\top Qx$ 中显现；里卡蒂递推要收敛到镇定解，这是必需的。 |
+| Bryson 法则（Bryson's rule） | 一条经验规则：按每个变量可容忍的最大值缩放它的权重，$Q_{ii}=1/x_{i,\max}^2$，$R_{jj}=1/u_{j,\max}^2$。 |
+| 李雅普诺夫函数（Lyapunov function） | 状态的一个函数，在平衡点为零，在其他地方为正，并且沿轨迹从不增大；LQR 的剩余代价就是其闭环的李雅普诺夫函数。 |
+| 在被控对象输入端断开的回路（loop broken at the plant input） | 从控制信号进入被控对象的地方看到的回路，对状态反馈为 $L(s)=K(sI-A)^{-1}B$；LQR 的裕度保证就是在这里陈述的。 |
+| 回差等式（return difference equality） | 连续时间单输入 LQR 的 $\lvert1+L(j\omega)\rvert^2=1+\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2/R$（Kalman，1964），它使奈奎斯特曲线不进入以 $-1$ 为圆心的单位圆盘。 |
+| 名义控制（nominal control） | 用数据拟合模型（对 LQR 用最小二乘），再把拟合出的模型当作真实模型来设计；也称确定性等价。 |
+| 纯随机搜索（pure random search） | 一种无导数方法：沿随机方向扰动策略的参数，再按测得的代价差迈步（Recht，2018，第 3.3.3 节）。 |
+| 先验与后验（prior and posterior） | 测量之前和之后对状态的信念；对卡尔曼滤波器，是均值为 $\hat x^-$、$\hat x^+$，协方差为 $P^-$、$P^+$ 的高斯分布。 |
+| 卡尔曼滤波器（Kalman filter） | 交替进行模型预测和逐次测量校正的估计器，对带高斯噪声的线性模型是最优的。 |
+| 新息（innovation） | $y-C\hat x^-$，测量中预测没有预见到的部分；它的协方差为 $S=CP^-C^\top+R$。 |
+| 滤波增益（filter gain） | $K=P^-C^\top S^{-1}$，新息中加到预测上的比例：$\hat x^+=\hat x^-+K(y-C\hat x^-)$。 |
+| 预测增益（predictor gain） | $L=AK$，把滤波器写成关于预测值的单一递推时的增益；python-control 的 `dlqe` 返回的就是它。 |
+| Joseph 形式（Joseph form） | 把后验协方差写成 $(I-KC)P^-(I-KC)^\top+KRK^\top$；对最优增益它等于 $(I-KC)P^-$，但在舍入误差下仍保持对称和半正定。 |
+| 卡尔曼–LQR 对偶性（Kalman–LQR duality） | 滤波器的里卡蒂方程就是调节器的里卡蒂方程，只是以 $A^\top$ 代替 $A$、以 $C^\top$ 代替 $B$，并且在时间上向前而不是向后运行。 |
+| 随机游走（random walk） | 每一步都按独立噪声变化的状态，$x_{k+1}=x_k+w_k$：漂移量的模型，例如到达率。 |
+| 指数平滑（exponential smoothing） | 权重固定的 $\hat x\leftarrow\hat x+K(y-\hat x)$；随机游走的稳态卡尔曼滤波器。 |
+| Kalman–Bucy 滤波器（Kalman–Bucy filter） | 连续时间的卡尔曼滤波器，增益为 $L=PC^\top R^{-1}$，$P$ 来自连续里卡蒂方程。 |
+| 线性二次型高斯控制（linear quadratic Gaussian control，LQG） | 把 LQR 的增益作用于卡尔曼滤波器的估计值，$u=-K\hat x$。 |
+| 确定性等价（certainty equivalence） | 对线性被控对象、高斯噪声和二次代价，最好的输出反馈控制器就是把全状态最优增益作用于最好的估计值。 |
+| 模型预测控制（model predictive control，MPC） | 在每个采样时刻，规划在约束下使代价最小的接下来 $N$ 个输入，执行第一个，再从测得的状态重新规划。 |
+| 滚动时域（receding horizon） | 计划的时域总是延伸到当前时刻之后的 $N$ 步；MPC 的另一个名字是滚动时域控制。 |
+| 预测时域（prediction horizon） | 计划覆盖的步数 $N$；对双积分器，为 20 个 0.1 s 的步。 |
+| 压缩形式（condensed form） | 消去了预测状态、只剩输入作为未知量的 MPC 问题。 |
+| 二次规划（quadratic programme，QP） | 在线性约束下最小化一个凸二次函数。 |
+| 盒约束（box constraint） | 对每个变量分别设定的下界和上界，例如 $\lvert u\rvert\le1$ 或 $1\le n\le30$ 个副本。 |
+| 活跃约束（active constraint） | 在解处以等式成立的约束，例如处于限值的输入。 |
+| KKT 条件（KKT conditions） | 约束问题的最优性条件；对盒约束，它们表明梯度在内部为零，在活跃的界限处指向盒外。 |
+| 终端代价（terminal cost） | 加在最后一个预测状态上的权重 $Q_f$，代表时域之后的代价；取 $Q_f=P$ 时，它对 LQR 是精确的。 |
+| 限幅 LQR（clipped LQR） | $u=\operatorname{clip}(-Kx)$：事后对输出限幅的 LQR，没有为限制做规划。 |
+| 软约束（soft constraint） | 允许被违反、但要在代价中付出惩罚的状态约束，使 QP 总是有解。 |
+| 投影梯度（projected gradient） | 先走一步梯度步，再投影回可行集；对盒约束，就是把每个变量截断到界限之内。 |
+| L-BFGS-B | SciPy 中带界限的有限内存拟牛顿法；`loops.mpc_control` 配合精确梯度使用它。 |
+| 阶跃试验（step test） | 阶跃式改变一个输入、根据响应辨识模型的实验；这里是在持续的积压下每分钟增加一个副本。 |
+| 纯时滞（dead time） | 输入与它的第一个效果之间的纯延迟；对测试平台，是从请求副本到它处理第一个请求之间的 31 s。 |
+| 冷启动（cold start） | 新副本变为就绪所需的时间：调度、拉取镜像、启动和就绪检查；在综合项目中为 30 s。 |
+| 指标延迟（metric delay） | 控制器所依据的测量值已经过去了多久；在综合项目中为 10 s。 |
+| 回路时滞（loop delay） | 回路一周的全部时滞，这里是 41 个采样，在连续时间中相当于 $\tau=40.5$ s。 |
+| 扰动前馈（disturbance feedforward） | 根据测得的扰动计算的控制项，这里是滤波后到达率对应的 $\hat\lambda/\mu$ 个副本；它不改变回路的裕度。 |
+| 来回抖动（flapping） | 副本数随测量噪声来回变化；以原始到达数作前馈时，20 分钟内变化 504 次。 |
+| 余量（headroom） | 在负载之外保留的容量，就像 HPA 的 70% 利用率目标所保留的那样；对付比回路时滞更快的突增，这是唯一的防御。 |
+| 史密斯预估器（Smith predictor） | 用模型预测被控对象纯时滞期间输出的控制器，使它依据预测的输出而不是滞后的输出行动。 |
+| 容差带（tolerance band） | Kubernetes 的死区：指标与目标值相差在 10% 以内时不作改变。 |
+| 副本小时数（replica-hours） | 存在的副本（无论已就绪还是正在启动）对时间的累计：自动扩缩策略的成本。 |
