@@ -64,6 +64,9 @@
 <div class="math-d">\sum_{t=1}^{T_p}4Ldt=2LdT_p(T_p+1),\qquad
 F_{\mathrm{prefill}}\approx 2N_{\mathrm{matmul}}T_p+2LdT_p^2.</div>
 <p>短上下文时，平方项很小，但它比投影项增长更快。这些是运算计数，而不是经过时间。内核可能在被掩码的位置执行运算；融合和分块方式决定实际执行与计数有多接近。该估算适合规划和比较，随后仍需在实际引擎上测量。</p>
+<div class="callout tip"><div class="callout-label">提示 — Triton kernel</div>
+<p><a href="../triton/module_07_ZH.html#cost">用 Triton 编写 GPU kernel，模块 7</a> 为预填充所用的那类融合因果注意力 kernel 分别统计这两项。它按整个分块计算，所以对 124M 模型的一层、65,536 个 token，它执行 116.0 GFLOP，而掩码允许的查询-键对只需 103.2 GFLOP；它至少搬运 0.406 GB，而写出分数矩阵的 kernel 要搬运 6.85 GB。</p>
+</div>
 <p>这里采用<strong>十进制单位</strong>：kB 表示 <span class="math-i">10^3</span> 字节，GB 表示 <span class="math-i">10^9</span> 字节，TB/s 表示每秒 <span class="math-i">10^{12}</span> 字节，TFLOP/s 表示每秒 <span class="math-i">10^{12}</span> FLOPs。模块 3 和 6 有时使用二进制 KiB 和 GiB。当缓存量再次出现时，我们同时给出两种单位，避免将单位变化误认为模型变化。</p>
 <p>贯穿案例是假设场景：一个团队调整了<a href="module_07_ZH.html">模块 7</a>选定的双语 9.5B 模型，用于起草和检查反应堆压力容器泄压系统的安全论证。模块 9 已将 LoRA 适配器合并到 bf16 权重中。本模块评估约 5.5 GB 的量化部署产物，并估算每次 4,000 个输入、2,000 个输出 token、每天约 2,000 次请求的资源需求。<a href="#s11">第 11 节</a>给出完整核算。</p>
 <h3>估算两个阶段的时间</h3>
@@ -1204,6 +1207,9 @@ M_{\mathrm{KV}}=kTB.</div>
 </div><figcaption><span class="fig-num">图 10.4</span> <p>保守的 24 GB 预算，其中权重 5.5 GB，假设的运行时预留 2.5 GB。GQA 可容纳十八个完整长度请求，多头存储可容纳四个。未用余量和运行时内存仍计入容量。</p>
 </figcaption></figure>
 <p>其他缓存设计会改变核算。滑动窗口注意力只保留有界的近期上下文；Mistral 7B 原始架构采用 4,096-token 窗口。DeepSeek-V2 的多头潜在注意力缓存压缩的潜在表示，而非完整键和值。这些机制取决于模型和内核，不能任意替换该公式。8 位缓存减少值存储，但需要缩放因子元数据和质量评估。将缓存卸载到主机内存可以增加容量，却要通过慢得多的链路传输；容量解决方案可能变成时延问题。</p>
+<div class="callout tip"><div class="callout-label">提示 — Triton kernel</div>
+<p><a href="../triton/module_08_ZH.html#variants">用 Triton 编写 GPU kernel，模块 8</a> 为 FlashAttention 的 kernel 加上滑动窗口：前向传播中每个查询块从它的第一个查询能看到的第一个键开始，所以工作量随上下文长度乘以窗口大小增长，而不是随上下文长度的平方增长。在 32,768 个 token 上用 4,096 的窗口，只计算因果分块对中的 24.1%。</p>
+</div>
 <h3>正确的位置与分配策略</h3>
 <p>通过拼接增长的缓存，会分配新张量并复制旧张量。它适合实验 2 的简单实现，但每一步都增加工作。生产系统通常预先分配存储，或从池中取得固定大小的块。第 6 节讨论分页。必须区分逻辑位置、物理块地址和张量长度，特别是在左侧填充和共享前缀时。</p>
 <p>RoPE 使用 token 的语义位置旋转查询和键。对于单个无填充请求，下一个 token 的位置就是之前的位置数。左侧填充的 batch 中，张量列包含填充，但填充不推进该行的语义位置。复用前缀后，位置必须从复用前缀之后继续，不能从零重新开始。这些错误不一定抛出异常：形状可能正确，函数却已经错误。</p>
@@ -3605,6 +3611,9 @@ z
 </div><figcaption><span class="fig-num">图 10.10</span> <p>计算生成的高斯主体加一个离群值，展示逐张量 int4 的粗网格。不含离群值的组具有更细网格。该分布是合成数据；图示展示机制，而非声称某个模型具有这样的直方图。</p>
 </figcaption></figure>
 <p>对于行缩放因子，<span class="math-i">y_i=s_i\sum_jq_{ij}x_j</span> 允许最后只应用一次缩放。组缩放因子则需在点积内加权各部分和。实用的仅权重量化内核，可以在寄存器中解包并反量化，不将完整浮点权重矩阵写回设备内存。实验 4 提前反量化，并使用 float32 内核，因此展示质量损伤，却不节省运行内存，也不提供低位加速。<strong>最近舍入（round-to-nearest，RTN）</strong>是基线；校准方法用数据改善缩放因子或编码选择。</p>
+<div class="callout tip"><div class="callout-label">提示 — Triton kernel</div>
+<p><a href="../triton/module_11_ZH.html#scales">用 Triton 编写 GPU kernel，模块 11</a> 在 FP8 矩阵乘积 kernel 内部应用缩放因子：逐张量的缩放因子，以及逐行和逐列的缩放因子，在沿公共维度的循环结束后乘到 fp32 累加器上一次；DeepSeek-V3 的 1 × 128 和 128 × 128 分块缩放因子则加权每一步的部分乘积。在带有 LLaMA2-7B 离群值的激活上，每个张量一个缩放因子会让 22.8% 的元素落到 E4M3 的正规数范围以下，1 × 128 分块只有 0.01%。<a href="../triton/module_11_ZH.html#hardware">同一课</a>用 <code>tl.dot_scaled</code> 计算以 32 个元素为一块的 MXFP8 乘积，B200 在张量核心中完成这种缩放。</p>
+</div>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么标称 int4 文件，有时每参数显著超过半个字节？</p>
 </div>

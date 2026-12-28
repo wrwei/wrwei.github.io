@@ -558,6 +558,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#gpu-kernels-with-triton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU Kernels with Triton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reinforcement-learning" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -891,6 +902,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#gpu-kernels-with-triton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU Kernels with Triton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reinforcement-learning" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1033,6 +1055,22 @@ stand in for GPUs, so every parallel scheme runs for real at toy size in checked
 GPU scripts and the figures published runs report; interactive demonstrations of parallel layouts,
 pipeline schedules and checkpoint intervals; runnable Python examples that need NumPy and PyTorch.</p>
 <p><a href="pretrain/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Pretraining in Practice in English</a> · <a href="pretrain/index_ZH.html">预训练实战（中文）</a></p>
+<hr />
+<h2 id="gpu-kernels-with-triton">GPU Kernels with Triton<a class="headerlink" href="#gpu-kernels-with-triton" title="Permanent link">&para;</a></h2>
+<p>Twelve modules in English and Chinese on writing the GPU kernels a training run spends its time in,
+in Triton, the language <code>torch.compile</code> generates. The first part covers the programming model: a grid
+of programs and its loads, reductions such as softmax and RMSNorm, what the compiler makes of a kernel
+(registers, shared memory and occupancy on an A100 and an H100), and a tiled matrix product on the
+tensor cores. The second writes kernels for training: backward passes under autograd, a fused
+cross-entropy that never stores the logits, and FlashAttention's forward and backward passes with
+grouped-query attention, document masks and sliding windows. The third covers production: measuring a
+kernel on a GPU, making it an operator <code>torch.compile</code> can trace, FP8 with per-tensor and block scales,
+and a capstone that puts the kernels into a 124M model and compares them honestly with compiled
+PyTorch. Every kernel runs on a CPU in Triton's interpreter and is tested against PyTorch in checked
+examples; the compiler's output for each GPU is read from real compilations, and times come from the
+roofline and published measurements. Interactive demonstrations of a launch grid, FlashAttention's
+tiles and occupancy; runnable Python examples that need NumPy, PyTorch and Triton.</p>
+<p><a href="triton/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> GPU Kernels with Triton in English</a> · <a href="triton/index_ZH.html">用 Triton 编写 GPU kernel（中文）</a></p>
 <hr />
 <h2 id="reinforcement-learning">Reinforcement Learning<a class="headerlink" href="#reinforcement-learning" title="Permanent link">&para;</a></h2>
 <p>Twelve modules in English and Chinese, from bandits and Markov decision processes through dynamic

@@ -89,6 +89,9 @@ term. These are operation counts, not elapsed time. A kernel may perform work
 on masked positions; fusion and tiling determine how closely execution follows
 the count. The estimate is appropriate for planning and comparison, then needs
 measurement on the actual engine.</p>
+<div class="callout tip"><div class="callout-label">Tip — Kernels in Triton</div>
+<p><a href="../triton/module_07_EN.html#cost">GPU Kernels with Triton, Module 7</a> counts both for a fused causal attention kernel of the kind prefill runs. It computes whole tiles, so one layer of a 124M model over 65,536 tokens executes 116.0 GFLOP where the pairs the mask allows need 103.2, and it moves at least 0.406 GB where a kernel that writes the score matrix moves 6.85 GB.</p>
+</div>
 <p>We use <strong>decimal units</strong> here: kB means <span class="math-i">10^3</span> bytes, GB means <span class="math-i">10^9</span> bytes,
 TB/s means <span class="math-i">10^{12}</span> bytes per second and TFLOP/s means <span class="math-i">10^{12}</span> FLOPs per second.
 Modules 3 and 6 sometimes use binary KiB and GiB. When a cache quantity recurs,
@@ -1406,6 +1409,9 @@ mechanisms, not arbitrary drop-in replacements for this formula. An 8-bit cache
 reduces value storage but needs scale metadata and quality evaluation. Offloading
 cache to host memory increases capacity at the cost of transfers across a much
 slower link; a capacity solution can become a latency problem.</p>
+<div class="callout tip"><div class="callout-label">Tip — Kernels in Triton</div>
+<p><a href="../triton/module_08_EN.html#variants">GPU Kernels with Triton, Module 8</a> adds a sliding window to FlashAttention’s kernels: in the forward pass each block of queries starts at the first key its first query can see, so the work grows with context length times window instead of with the square of the context. A window of 4,096 over 32,768 tokens computes 24.1% of the causal tile pairs.</p>
+</div>
 <h3>Correct positions and allocation strategy</h3>
 <p>A growing cache implemented by concatenation allocates and copies old tensors.
 It is simple enough for Lab 2 but adds work at every step. Production systems
@@ -4099,6 +4105,9 @@ floating-point weight matrix to device memory. Lab 4 dequantises in advance and
 uses float32 kernels, so it demonstrates quality damage while saving no live
 memory and providing no low-bit speed-up. <strong>Round-to-nearest</strong>, or RTN, is the
 baseline; calibrated methods improve the choices of scales or codes using data.</p>
+<div class="callout tip"><div class="callout-label">Tip — Kernels in Triton</div>
+<p><a href="../triton/module_11_EN.html#scales">GPU Kernels with Triton, Module 11</a> applies scales inside an FP8 matrix-product kernel: per-tensor scales, and per-row and per-column ones, multiply the fp32 accumulator once, after the loop over the shared dimension, while DeepSeek-V3’s 1 × 128 and 128 × 128 block scales weight each step’s partial product. On activations with LLaMA2-7B’s outliers, one scale per tensor leaves 22.8% of the entries below E4M3’s normal range, 1 × 128 tiles 0.01%. <a href="../triton/module_11_EN.html#hardware">The same lesson</a> multiplies MXFP8 blocks of 32 with <code>tl.dot_scaled</code>, which a B200 scales in its tensor cores.</p>
+</div>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>Why does a nominal int4 file sometimes use substantially more than half a byte
 per parameter?</p>

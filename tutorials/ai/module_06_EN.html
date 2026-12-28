@@ -56336,6 +56336,9 @@ architectures seem to work”. The result is empirical, and has held up across m
 </ol>
 <p>The rounding costs 0.8% more parameters; otherwise the swap is like for like.</p>
 </div>
+<div class="callout tip"><div class="callout-label">Tip — Kernels in Triton</div>
+<p><a href="../triton/module_01_EN.html#roofline">GPU Kernels with Triton, Module 1</a> computes SwiGLU’s activation, <span class="math-i">\operatorname{SiLU}(\mathbf{W}_1\mathbf{x})\odot\mathbf{W}_3\mathbf{x}</span>, in one GPU kernel where eager PyTorch runs three, and counts what that saves for 4,096 tokens of Llama 3 8B: 336 MiB moved instead of 896 MiB, at least 105 µs instead of 280 µs on an H100. <a href="../triton/module_02_EN.html#norms">Its Module 2</a> writes RMSNorm and LayerNorm kernels that normalise one row per program.</p>
+</div>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
 <p>Pre-norm leaves an identity path from the loss to every layer, which is why deep stacks train;
 the price is a residual stream that grows unnormalised and needs a final norm before the output.</p>
@@ -116860,6 +116863,9 @@ crossing the diagonal still need an elementwise mask. At <span class="math-i">T=
 width 64, there are 16 tiles on each axis. Only <span class="math-i">16(17)/2=136</span> of 256 tiles contribute.
 Each float64 score tile holds <span class="math-i">64^2\times8=32</span> KiB instead of the dense 8 MiB matrix.
 <a href="#lab3">Lab 3</a> implements this and checks unequal and incomplete tiles too.</p>
+<div class="callout tip"><div class="callout-label">Tip — Kernels in Triton</div>
+<p><a href="../triton/module_02_EN.html#softmax">GPU Kernels with Triton, Module 2</a> streams a softmax row longer than a block with this running maximum and sum, and <a href="../triton/module_07_EN.html#online">its Module 7</a> writes the whole loop as a GPU kernel, FlashAttention-2’s forward pass: one program per query block and head, the tiles above the diagonal skipped, grouped query heads mapped to their key-value head by index. It runs on a CPU in Triton’s interpreter and is tested against <code>scaled_dot_product_attention</code> in fp32 and fp16.</p>
+</div>
 <p>The persistent per-row statistics have <span class="math-i">O(T)</span> storage per head. The output itself has
 <span class="math-i">O(Td_{\text{head}})</span> storage, and workspace holds a tile and its accumulator. Saying
 that attention uses linear additional storage does not say that the entire model takes
@@ -116935,6 +116941,9 @@ this a useful approximate convention.</p>
 <span class="math-i">m\times n</span> matrix by an <span class="math-i">n\times p</span> matrix costs approximately <span class="math-i">2mnp</span> FLOPs.
 Thus the learned matrix products cost approximately <span class="math-i">2N_{\text{matmul}}</span> per token.
 Lookup is not a dense multiplication by a one-hot vector in a practical implementation.</p>
+<div class="callout tip"><div class="callout-label">Tip — Kernels in Triton</div>
+<p><a href="../triton/module_04_EN.html#tiles">GPU Kernels with Triton, Module 4</a> writes a kernel for these products, a tiled matrix multiplication with <code>tl.dot</code> and an fp32 accumulator, and counts what a tile buys: 64 FLOP per byte for a 128 × 128 tile in fp16. <a href="../triton/module_03_EN.html#stages">Its Module 3</a> follows a kernel through the compiler to PTX and machine code, where Module 4 then reads the tensor-core instructions an A100 and an H100 would run, and the registers and shared memory each tile size costs.</p>
+</div>
 <h3>Attention adds a context-dependent cost</h3>
 <p>At a position seeing <span class="math-i">t</span> keys, query-key multiplication costs <span class="math-i">2td</span> per layer and
 value mixing costs another <span class="math-i">2td</span>. Across layers that is <span class="math-i">4Ldt</span>. Grouped queries
