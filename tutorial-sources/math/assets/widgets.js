@@ -1869,7 +1869,7 @@
       for(k=0;k<N-1;k++)if(Math.sign(ph[k]+Math.PI)*Math.sign(ph[k+1]+Math.PI)<0)break;
       if(k<N-1){wpc=mgBrent(function(x){return phaseAt(x)+Math.PI;},w[k],w[k+1]);var zp=mgL(num,den,wpc,tau);gm=1/Math.hypot(zp[0],zp[1]);}
       for(k=0;k<N-1;k++)if(lm[k]>0&&lm[k+1]<=0)break;
-      if(k<N-1){wgc=mgBrent(function(x){var z=mgL(num,den,x,tau);return Math.log(Math.hypot(z[0],z[1]));},w[k],w[k+1]);pm=180+phaseAt(wgc)*(180/Math.PI);}
+      if(k<N-1){wgc=mgBrent(function(x){var z=mgL(num,den,x,tau);return Math.log(Math.hypot(z[0],z[1]));},w[k],w[k+1]);pm=(((360+phaseAt(wgc)*(180/Math.PI))%360)+360)%360-180;}  /* as loops.margins: reduced to [-180, 180) */
       // Nyquist: each crossing of the real axis left of −1 for ω > 0 adds +1 going upwards (a clockwise turn) or −1 going downwards; ω < 0 mirrors it, so N is twice the sum.
       var turns=0;for(i=0;i<N-1;i++){var a0=im[i]<0,a1=im[i+1]<0;if(a0!==a1){var xc=re[i]+(re[i+1]-re[i])*im[i]/(im[i]-im[i+1]);if(xc<-1)turns+=a0?1:-1;}}
       return {gm:gm,wpc:wpc,pm:pm,wgc:wgc,N:2*turns,w:w,re:re,im:im};
