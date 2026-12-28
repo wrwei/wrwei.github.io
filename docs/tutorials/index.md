@@ -7,7 +7,7 @@ Tutorial series in four areas, every series in English and Simplified Chinese:
 
 ## Mathematics
 
-Four series are devoted to mathematics: start broad with Mathematical Foundations, go deeper with Calculus and Linear Algebra, then apply it with Maths for AI and LLMs. [Mathematics by topic](maths-topics/index.md) shows where each topic is taught across the site, in Formal Methods, Computer Science Fundamentals and Reinforcement Learning too. [数学主题索引（中文）](maths-topics/zh/index.md)
+Five series are devoted to mathematics: start broad with Mathematical Foundations, go deeper with Calculus and Linear Algebra, then apply it with Maths for AI and LLMs and with Control Theory. [Mathematics by topic](maths-topics/index.md) shows where each topic is taught across the site, in Formal Methods, Computer Science Fundamentals and Reinforcement Learning too. [数学主题索引（中文）](maths-topics/zh/index.md)
 
 ---
 
@@ -51,6 +51,26 @@ and the cost of training and serving. Worked exercises, interactive demonstratio
 Python examples.
 
 [:octicons-arrow-right-24: Maths for AI and LLMs in English](ai-maths/index.html) · [AI 与大语言模型的数学基础（中文）](ai-maths/index_ZH.html)
+
+---
+
+### Control Theory
+
+Twelve modules in English and Chinese on designing feedback loops instead of tuning them by hand, with
+computing systems and physical systems side by side: a service queue and its autoscaler, a CPU's
+temperature and Kubernetes' Horizontal Pod Autoscaler beside cruise control, a DC motor and the
+inverted pendulum on a cart. The first part builds dynamic models, transfer functions and poles, and the
+PID controller as software engineers write it; the second analyses loops by frequency response, measures
+stability margins and the cost of time delay, turns continuous designs into sampled code, and places poles
+with state feedback and observers; the third designs controllers by optimisation (the linear quadratic
+regulator, derived as value iteration), estimates what cannot be measured (the Kalman filter) and handles
+limits with model predictive control. The capstone identifies a service from a step test, designs an
+autoscaler to a stated phase margin, filters its load and compares it honestly with Kubernetes' rule.
+Every number is computed from first principles and checked against python-control and SciPy; interactive
+demonstrations of a PID tuner, stability margins and a Kalman filter; runnable Python examples that need
+NumPy, SciPy, python-control and SymPy.
+
+[:octicons-arrow-right-24: Control Theory in English](control/index.html) · [控制理论（中文）](control/index_ZH.html)
 
 ---
 

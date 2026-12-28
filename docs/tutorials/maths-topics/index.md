@@ -1,6 +1,6 @@
 # Mathematics by topic
 
-Where each topic of mathematics is taught on this site. Seven series teach mathematics at different depths: Mathematical Foundations covers the whole range at an introductory level, with study routes for computer science and for AI; Calculus and Linear Algebra go deeper; Maths for AI and LLMs applies the mathematics to modern models; and Formal Methods, Computer Science Fundamentals and Reinforcement Learning teach the logic, discrete mathematics and decision-making they need.
+Where each topic of mathematics is taught on this site. Eight series teach mathematics at different depths: Mathematical Foundations covers the whole range at an introductory level, with study routes for computer science and for AI; Calculus and Linear Algebra go deeper; Maths for AI and LLMs applies the mathematics to modern models, and Control Theory to feedback loops; and Formal Methods, Computer Science Fundamentals and Reinforcement Learning teach the logic, discrete mathematics and decision-making they need.
 
 In each row the first series listed teaches the topic in most depth. Numbers are module numbers, and each links to the English module. [中文版](zh/index.md)
 
@@ -15,6 +15,7 @@ In each row the first series listed teaches the topic in most depth. Numbers are
 | [Formal Methods with Isabelle](../formal-methods/index.html) | Formal Methods |
 | [Computer Science Fundamentals](../cs/index.html) | CS Fundamentals |
 | [Reinforcement Learning](../rl/index.html) | Reinforcement Learning |
+| [Control Theory](../control/index.html) | Control Theory |
 
 ## Language, logic and discrete mathematics
 
@@ -40,7 +41,7 @@ In each row the first series listed teaches the topic in most depth. Numbers are
 | Derivatives | Calculus [4](../calculus/module_04_EN.html), [5](../calculus/module_05_EN.html), [6](../calculus/module_06_EN.html), [7](../calculus/module_07_EN.html); Mathematical Foundations [16](../math/module_16_EN.html) |
 | The shape of a graph and optimisation in one variable | Calculus [8](../calculus/module_08_EN.html) |
 | Integrals | Calculus [9](../calculus/module_09_EN.html), [10](../calculus/module_10_EN.html), [11](../calculus/module_11_EN.html), [12](../calculus/module_12_EN.html); Mathematical Foundations [17](../math/module_17_EN.html) |
-| Differential equations | Calculus [13](../calculus/module_13_EN.html); Mathematical Foundations [17](../math/module_17_EN.html) |
+| Differential equations | Calculus [13](../calculus/module_13_EN.html); Control Theory [2](../control/module_02_EN.html); Mathematical Foundations [17](../math/module_17_EN.html) |
 | Sequences, series and Taylor series | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html); Mathematical Foundations [16](../math/module_16_EN.html) |
 | Curves, partial derivatives and multiple integrals | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html); Mathematical Foundations [18](../math/module_18_EN.html) |
 | Vector calculus | Calculus [20](../calculus/module_20_EN.html) |
@@ -80,7 +81,7 @@ In each row the first series listed teaches the topic in most depth. Numbers are
 |---|---|
 | Convexity and gradient methods | Mathematical Foundations [19](../math/module_19_EN.html); Maths for AI [5](../ai-maths/module_05_EN.html) |
 | Optimisation in several variables | Calculus [18](../calculus/module_18_EN.html) |
-| Constraints, Lagrange multipliers and duality | Mathematical Foundations [20](../math/module_20_EN.html) |
+| Constraints, Lagrange multipliers and duality | Mathematical Foundations [20](../math/module_20_EN.html); Control Theory [11](../control/module_11_EN.html) |
 | Stochastic optimisation, Adam and regularisation | Mathematical Foundations [28](../math/module_28_EN.html); Maths for AI [6](../ai-maths/module_06_EN.html) |
 | Floating point, conditioning and stability | Mathematical Foundations [29](../math/module_29_EN.html); Maths for AI [7](../ai-maths/module_07_EN.html); Linear Algebra [8](../linear-algebra/module_08_EN.html) |
 | Number formats, quantisation and mixed precision | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
@@ -97,6 +98,23 @@ In each row the first series listed teaches the topic in most depth. Numbers are
 | Markov decision processes and Bellman equations | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
 | Policy gradients | Maths for AI [12](../ai-maths/module_12_EN.html); Reinforcement Learning [9](../rl/module_09_EN.html) |
 | PPO, estimating KL and preference optimisation | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html); Reinforcement Learning [10](../rl/module_10_EN.html) |
+
+## Dynamics and control
+
+| Topic | Where it is taught |
+|---|---|
+| Feedback, open and closed loops | Control Theory [1](../control/module_01_EN.html) |
+| State-space models and linearisation | Control Theory [2](../control/module_02_EN.html) |
+| Transfer functions, poles and the Laplace transform | Control Theory [3](../control/module_03_EN.html) |
+| PID control | Control Theory [4](../control/module_04_EN.html) |
+| Frequency response and Bode plots | Control Theory [5](../control/module_05_EN.html); Maths for AI [16](../ai-maths/module_16_EN.html) |
+| Stability margins, the Nyquist criterion and time delay | Control Theory [6](../control/module_06_EN.html) |
+| Sampling and digital control | Control Theory [7](../control/module_07_EN.html); Maths for AI [17](../ai-maths/module_17_EN.html) |
+| Controllability, observability and pole placement | Control Theory [8](../control/module_08_EN.html) |
+| Optimal control: the linear quadratic regulator | Control Theory [9](../control/module_09_EN.html); Reinforcement Learning [3](../rl/module_03_EN.html) |
+| State estimation: the Kalman filter | Control Theory [10](../control/module_10_EN.html) |
+| Model predictive control | Control Theory [11](../control/module_11_EN.html); Reinforcement Learning [11](../rl/module_11_EN.html) |
+| System identification and an autoscaler | Control Theory [12](../control/module_12_EN.html) |
 
 ## Capstones
 

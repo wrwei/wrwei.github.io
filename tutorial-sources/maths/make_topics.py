@@ -13,6 +13,7 @@ SERIES = {  # key: (folder, English short name, Chinese short name, English full
     "I": ("formal-methods", "Formal Methods", "形式化方法", "Formal Methods with Isabelle", "用 Isabelle 学形式化方法"),
     "CS": ("cs", "CS Fundamentals", "计算机科学基础", "Computer Science Fundamentals", "计算机科学基础"),
     "RL": ("rl", "Reinforcement Learning", "强化学习", "Reinforcement Learning", "强化学习"),
+    "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
 }
 
 # (English section, Chinese section, [(English topic, Chinese topic, [(series, [modules]), ...]), ...])
@@ -36,7 +37,7 @@ TABLE = [
         ("Derivatives", "导数", [("C", [4, 5, 6, 7]), ("F", [16])]),
         ("The shape of a graph and optimisation in one variable", "函数图像与一元优化", [("C", [8])]),
         ("Integrals", "积分", [("C", [9, 10, 11, 12]), ("F", [17])]),
-        ("Differential equations", "微分方程", [("C", [13]), ("F", [17])]),
+        ("Differential equations", "微分方程", [("C", [13]), ("CT", [2]), ("F", [17])]),
         ("Sequences, series and Taylor series", "数列、级数与泰勒级数", [("C", [14, 15]), ("F", [16])]),
         ("Curves, partial derivatives and multiple integrals", "曲线、偏导数与重积分", [("C", [16, 17, 18, 19]), ("F", [18])]),
         ("Vector calculus", "向量微积分", [("C", [20])]),
@@ -67,7 +68,7 @@ TABLE = [
     ("Optimisation and numerical computing", "优化与数值计算", [
         ("Convexity and gradient methods", "凸性与梯度方法", [("F", [19]), ("AIM", [5])]),
         ("Optimisation in several variables", "多元优化", [("C", [18])]),
-        ("Constraints, Lagrange multipliers and duality", "约束、拉格朗日乘子与对偶", [("F", [20])]),
+        ("Constraints, Lagrange multipliers and duality", "约束、拉格朗日乘子与对偶", [("F", [20]), ("CT", [11])]),
         ("Stochastic optimisation, Adam and regularisation", "随机优化、Adam 与正则化", [("F", [28]), ("AIM", [6])]),
         ("Floating point, conditioning and stability", "浮点数、条件数与数值稳定性", [("F", [29]), ("AIM", [7]), ("LA", [8])]),
         ("Number formats, quantisation and mixed precision", "数值格式、量化与混合精度", [("AIM", [8, 19])]),
@@ -81,6 +82,20 @@ TABLE = [
         ("Markov decision processes and Bellman equations", "马尔可夫决策过程与贝尔曼方程", [("RL", [2, 3])]),
         ("Policy gradients", "策略梯度", [("AIM", [12]), ("RL", [9])]),
         ("PPO, estimating KL and preference optimisation", "PPO、KL 估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
+    ]),
+    ("Dynamics and control", "动态系统与控制", [
+        ("Feedback, open and closed loops", "反馈、开环与闭环", [("CT", [1])]),
+        ("State-space models and linearisation", "状态空间模型与线性化", [("CT", [2])]),
+        ("Transfer functions, poles and the Laplace transform", "传递函数、极点与拉普拉斯变换", [("CT", [3])]),
+        ("PID control", "PID 控制", [("CT", [4])]),
+        ("Frequency response and Bode plots", "频率响应与伯德图", [("CT", [5]), ("AIM", [16])]),
+        ("Stability margins, the Nyquist criterion and time delay", "稳定裕度、奈奎斯特判据与时滞", [("CT", [6])]),
+        ("Sampling and digital control", "采样与数字控制", [("CT", [7]), ("AIM", [17])]),
+        ("Controllability, observability and pole placement", "可控性、可观测性与极点配置", [("CT", [8])]),
+        ("Optimal control: the linear quadratic regulator", "最优控制：线性二次型调节器", [("CT", [9]), ("RL", [3])]),
+        ("State estimation: the Kalman filter", "状态估计：卡尔曼滤波器", [("CT", [10])]),
+        ("Model predictive control", "模型预测控制", [("CT", [11]), ("RL", [11])]),
+        ("System identification and an autoscaler", "系统辨识与自动扩缩容器", [("CT", [12])]),
     ]),
     ("Capstones", "综合项目", [
         ("A verified dependency planner (CS route) and a checked learning pipeline (AI route)",
@@ -108,10 +123,10 @@ def page(lang):
     out = []
     if en:
         out += ["# Mathematics by topic", "",
-                "Where each topic of mathematics is taught on this site. Seven series teach mathematics at different "
+                "Where each topic of mathematics is taught on this site. Eight series teach mathematics at different "
                 "depths: Mathematical Foundations covers the whole range at an introductory level, with study routes for "
                 "computer science and for AI; Calculus and Linear Algebra go deeper; Maths for AI and LLMs applies the "
-                "mathematics to modern models; and Formal Methods, Computer Science Fundamentals and Reinforcement "
+                "mathematics to modern models, and Control Theory to feedback loops; and Formal Methods, Computer Science Fundamentals and Reinforcement "
                 "Learning teach the logic, discrete mathematics and decision-making they need.", "",
                 "In each row the first series listed teaches the topic in most depth. Numbers are module numbers, and "
                 "each links to the English module. [中文版](zh/index.md)", "",
@@ -122,8 +137,8 @@ def page(lang):
                 "Methods with Isabelle.", ""]
     else:
         out += ["# 数学主题索引", "",
-                "本站各数学主题分别在哪里讲授。七个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，"
-                "并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型；"
+                "本站各数学主题分别在哪里讲授。八个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，"
+                "并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型，控制理论把它们用于反馈回路；"
                 "形式化方法、计算机科学基础和强化学习则讲授各自需要的逻辑、离散数学和决策。", "",
                 "每一行中列在最前面的系列讲得最深。数字是模块编号，每个都链接到对应的中文模块。[English](../index.md)", "",
                 "**从哪里开始。** 初学大学数学：从数学基础的"

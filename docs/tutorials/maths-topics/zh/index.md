@@ -1,6 +1,6 @@
 # 数学主题索引
 
-本站各数学主题分别在哪里讲授。七个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型；形式化方法、计算机科学基础和强化学习则讲授各自需要的逻辑、离散数学和决策。
+本站各数学主题分别在哪里讲授。八个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型，控制理论把它们用于反馈回路；形式化方法、计算机科学基础和强化学习则讲授各自需要的逻辑、离散数学和决策。
 
 每一行中列在最前面的系列讲得最深。数字是模块编号，每个都链接到对应的中文模块。[English](../index.md)
 
@@ -15,6 +15,7 @@
 | [用 Isabelle 学形式化方法](../../formal-methods/index_ZH.html) | 形式化方法 |
 | [计算机科学基础](../../cs/index_ZH.html) | 计算机科学基础 |
 | [强化学习](../../rl/index_ZH.html) | 强化学习 |
+| [控制理论](../../control/index_ZH.html) | 控制理论 |
 
 ## 数学语言、逻辑与离散数学
 
@@ -40,7 +41,7 @@
 | 导数 | 微积分 [4](../../calculus/module_04_ZH.html), [5](../../calculus/module_05_ZH.html), [6](../../calculus/module_06_ZH.html), [7](../../calculus/module_07_ZH.html)；数学基础 [16](../../math/module_16_ZH.html) |
 | 函数图像与一元优化 | 微积分 [8](../../calculus/module_08_ZH.html) |
 | 积分 | 微积分 [9](../../calculus/module_09_ZH.html), [10](../../calculus/module_10_ZH.html), [11](../../calculus/module_11_ZH.html), [12](../../calculus/module_12_ZH.html)；数学基础 [17](../../math/module_17_ZH.html) |
-| 微分方程 | 微积分 [13](../../calculus/module_13_ZH.html)；数学基础 [17](../../math/module_17_ZH.html) |
+| 微分方程 | 微积分 [13](../../calculus/module_13_ZH.html)；控制理论 [2](../../control/module_02_ZH.html)；数学基础 [17](../../math/module_17_ZH.html) |
 | 数列、级数与泰勒级数 | 微积分 [14](../../calculus/module_14_ZH.html), [15](../../calculus/module_15_ZH.html)；数学基础 [16](../../math/module_16_ZH.html) |
 | 曲线、偏导数与重积分 | 微积分 [16](../../calculus/module_16_ZH.html), [17](../../calculus/module_17_ZH.html), [18](../../calculus/module_18_ZH.html), [19](../../calculus/module_19_ZH.html)；数学基础 [18](../../math/module_18_ZH.html) |
 | 向量微积分 | 微积分 [20](../../calculus/module_20_ZH.html) |
@@ -80,7 +81,7 @@
 |---|---|
 | 凸性与梯度方法 | 数学基础 [19](../../math/module_19_ZH.html)；AI 数学 [5](../../ai-maths/module_05_ZH.html) |
 | 多元优化 | 微积分 [18](../../calculus/module_18_ZH.html) |
-| 约束、拉格朗日乘子与对偶 | 数学基础 [20](../../math/module_20_ZH.html) |
+| 约束、拉格朗日乘子与对偶 | 数学基础 [20](../../math/module_20_ZH.html)；控制理论 [11](../../control/module_11_ZH.html) |
 | 随机优化、Adam 与正则化 | 数学基础 [28](../../math/module_28_ZH.html)；AI 数学 [6](../../ai-maths/module_06_ZH.html) |
 | 浮点数、条件数与数值稳定性 | 数学基础 [29](../../math/module_29_ZH.html)；AI 数学 [7](../../ai-maths/module_07_ZH.html)；线性代数 [8](../../linear-algebra/module_08_ZH.html) |
 | 数值格式、量化与混合精度 | AI 数学 [8](../../ai-maths/module_08_ZH.html), [19](../../ai-maths/module_19_ZH.html) |
@@ -97,6 +98,23 @@
 | 马尔可夫决策过程与贝尔曼方程 | 强化学习 [2](../../rl/module_02_ZH.html), [3](../../rl/module_03_ZH.html) |
 | 策略梯度 | AI 数学 [12](../../ai-maths/module_12_ZH.html)；强化学习 [9](../../rl/module_09_ZH.html) |
 | PPO、KL 估计与偏好优化 | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html)；强化学习 [10](../../rl/module_10_ZH.html) |
+
+## 动态系统与控制
+
+| 主题 | 讲授位置 |
+|---|---|
+| 反馈、开环与闭环 | 控制理论 [1](../../control/module_01_ZH.html) |
+| 状态空间模型与线性化 | 控制理论 [2](../../control/module_02_ZH.html) |
+| 传递函数、极点与拉普拉斯变换 | 控制理论 [3](../../control/module_03_ZH.html) |
+| PID 控制 | 控制理论 [4](../../control/module_04_ZH.html) |
+| 频率响应与伯德图 | 控制理论 [5](../../control/module_05_ZH.html)；AI 数学 [16](../../ai-maths/module_16_ZH.html) |
+| 稳定裕度、奈奎斯特判据与时滞 | 控制理论 [6](../../control/module_06_ZH.html) |
+| 采样与数字控制 | 控制理论 [7](../../control/module_07_ZH.html)；AI 数学 [17](../../ai-maths/module_17_ZH.html) |
+| 可控性、可观测性与极点配置 | 控制理论 [8](../../control/module_08_ZH.html) |
+| 最优控制：线性二次型调节器 | 控制理论 [9](../../control/module_09_ZH.html)；强化学习 [3](../../rl/module_03_ZH.html) |
+| 状态估计：卡尔曼滤波器 | 控制理论 [10](../../control/module_10_ZH.html) |
+| 模型预测控制 | 控制理论 [11](../../control/module_11_ZH.html)；强化学习 [11](../../rl/module_11_ZH.html) |
+| 系统辨识与自动扩缩容器 | 控制理论 [12](../../control/module_12_ZH.html) |
 
 ## 综合项目
 
