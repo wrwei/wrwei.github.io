@@ -76,6 +76,17 @@ for k in (2, 4, 8, 16, 32):
 The slow logarithmic decrease in the disk is easy to underestimate on a coarse grid.
 :::
 
+::: widget name=radial-energy
+Could the different costs above be due to our choice of profiles? Give all three dimensions the same task. Keep a radial profile at one for $r\le h$, at zero for $r\ge R=1/2$, and minimise its squared gradient norm in between. Fix the probe at $r=1/8$ and shrink the core from $h=1/8$ to $h=1/256$. Predict which readings collapse fastest. The graph moves towards the centre from left to right.
+
+For an absolutely continuous transition $v$, write $I_d(s)=\int_s^R r^{1-d}\,\dd r$. Weighted Cauchy–Schwarz gives
+$$
+1=\left(\int_h^R -v'(r)\,\dd r\right)^2
+\le I_d(h)\int_h^R v'(r)^2r^{d-1}\,\dd r .
+$$
+Equality holds for $v(r)=I_d(r)/I_d(h)$ on the transition. The full minimum energy is $S_{d-1}/I_d(h)$, where the radial integration factors are $2$, $2\pi$ and $4\pi$ in dimensions one through three. The integrals $I_d(h)$ are $R-h$, $\log(R/h)$ and $1/h-1/R$. At $h=1/256$ the disk reading is $\log4/\log128=2/7$, while the three-dimensional reading is only $6/254$. In one dimension the fixed outer radius lets us spread the slope over most of the interval, but even this cheapest radial profile costs at least four.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A trace obstruction {#ex-5-1} ★

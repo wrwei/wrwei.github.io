@@ -7,6 +7,7 @@ export function checkAlgebra(load, lang) {
   logic(load, lang)
   galois(load, lang)
   differential(load, lang)
+  algebraicTopology(load, lang)
 }
 
 function abstract(load, lang) {
@@ -210,5 +211,34 @@ function differential(load,lang){
       e=s*Math.sin(step)+e*Math.cos(step)
       s=nextS
     }
+  }
+}
+
+function algebraicTopology(load,lang){
+  const winding=load('algebraic-topology','sampled-winding',lang)
+  for(let k=-5;k<=5;k++) for(let n=2;n<=16;n++){
+    // Compute the shortest turns for every sample pair by considering
+    // all lifted endpoints no farther than half a turn from the last one.
+    let levels=new Set([0])
+    for(let j=1;j<=n;j++){
+      const next=new Set()
+      for(let a=-n*n;a<=n*n;a++) if((a-j*k)%n===0){
+        for(const v of levels) if(2*Math.abs(a-v)<=n) next.add(a)
+      }
+      levels=next
+    }
+    const ends=Array.from(levels,x=>x/n)
+    const range=[...new Set([Math.min(...ends),Math.max(...ends)])]
+    assert.deepEqual(Array.from(winding({k,n})),[String(k),range.join(' … '),String(ends.length)])
+  }
+  const cells=load('algebraic-topology','square-cycles',lang)
+  for(let i=0;i<4;i++) for(let j=0;j<4;j++) for(let m=0;m<4;m++){
+    // Outlines of abc and acd are a basis. Quotient by the selected faces.
+    const delta=i^j, rank=(m&1)+(m>>1)
+    const same=(delta&~m)===0
+    const yes=lang==='zh'?(same?'是':'否'):(same?'Yes':'No')
+    const fill=same?['0','abc','acd','abc + acd'][delta]:'—'
+    assert.deepEqual(Array.from(cells({A:String(i),B:String(j),fill:String(m)})),
+      [yes,fill,String(rank),String(2-rank)])
   }
 }

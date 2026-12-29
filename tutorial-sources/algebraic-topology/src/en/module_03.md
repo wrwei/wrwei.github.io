@@ -58,6 +58,16 @@ We proved well-definedness and injectivity. For each integer $n$, the loop $t\ma
 
 The punctured plane deformation retracts onto $S^1$, so its fundamental group is also infinite cyclic. The closed disk $D^2$ is convex, hence has trivial fundamental group. A retraction $D^2\to S^1$ onto its boundary would make the inclusion injective on fundamental groups by [Module 2](module_02_EN.html#induced). An infinite cyclic group cannot inject into the trivial group. Therefore no such retraction exists.
 
+## Reconstructing a loop from samples {#sampling}
+
+Take $\alpha(t)=p(kt)$ with integer $k$. Suppose only the positions at $t=j/n$, $j=0,\ldots,n$, are given. For any integer $m$ the loop $p((k+mn)t)$ gives exactly these positions, since at a sample its angle differs by the integer $mj$. If the true motion is known to follow a constant angular speed and $|k|/n<1/2$, joining each pair by the shorter arc recovers the motion. Without that bound it can lose whole turns.
+
+::: widget name=sampled-winding
+Compare the true lift with a lift made by joining consecutive samples along shortest arcs. Start at three turns and four intervals. Predict what will happen at six intervals and then at seven. What changes if you reverse the motion?
+:::
+
+For $k=3,n=4$ the change per interval is $3/4$, which has the same endpoint on the circle as $-1/4$. Four short arcs therefore give winding $-1$. For $n=6$ consecutive samples are antipodal. Either semicircle is shortest at each step, so the possible reconstructed windings are every integer from $-3$ to $3$. For $n=7$ the true step $3/7$ is already the shortest choice. Reversing the motion negates the unique reconstructed winding wherever it exists.
+
 ::: compute When samples conceal a lap
 Take the loop $p(3t)$. At successive samples add the principal angle change of the ratio, measured in turns.
 ```python
@@ -77,7 +87,7 @@ for n in (4, 5, 7, 12):
 7 3.000
 12 3.000
 ```
-With four samples per unit of time the true step is $3/4$ of a turn. Its principal representative is $-1/4$. Seven equal steps make each true step smaller than a half-turn. The proof above controls the entire path between samples. Endpoint samples alone cannot exclude hidden turns.
+With four equal time intervals the true step is $3/4$ of a turn. Its principal representative is $-1/4$. Seven equal steps make each true step smaller than a half-turn. The proof above controls the entire path between samples. Endpoint samples alone cannot exclude hidden turns.
 :::
 
 ## Exercises {#exercises}

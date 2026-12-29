@@ -80,7 +80,7 @@ for eps in (1, 0.5, 0.25, 0.125):
 0.25 0.500000 0.083614 0.162572
 0.125 0.500000 0.041807 0.114955
 ```
-The centre stays at one half. By continuity the essential supremum error is at least one half, however small the layer. The step itself is only locally integrable on the line, but the error is compactly supported.
+The centre stays at one half. On each side the monotone transition stays within one half of the target, and continuity gives errors arbitrarily close to one half on intervals of positive length. The essential supremum error is therefore exactly one half for every radius. In contrast the substitution $x=\varepsilon t$ shows that the $L^p$ error equals $\varepsilon^{1/p}$ times the error at unit radius for every $1\le p<\infty$. The step itself is only locally integrable on the line, but the error is compactly supported.
 :::
 
 ## Exercises {#exercises}

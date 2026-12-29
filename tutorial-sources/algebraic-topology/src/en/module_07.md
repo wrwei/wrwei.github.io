@@ -47,6 +47,12 @@ same(5-3-2,0)
 ```
 :::
 
+::: widget name=square-cycles
+Choose the filled faces and two cycles $A,B$ on the same five edges. Predict whether their classes agree before adding a face. Shading marks available faces and thick lines mark selected edges. The third picture adds the two chains over $\mathbb F_2$.
+:::
+
+Start with $A$ the outer square and $B$ the outline of $acd$. The edges $ad,cd$ cancel, so $A+B=ab+bc+ac$. Filling $abc$ makes this sum a boundary, even though neither $A$ nor $B$ bounds, since no available face uses $ad$. Filling both faces makes both classes zero. Compare with $B=0$ to test whether $A$ itself bounds.
+
 ## Degree zero counts components {#components}
 
 ::: theorem Components and cycles
@@ -60,7 +66,7 @@ Conversely, a zero-chain in the kernel has an even number of selected vertices i
 
 Each point in a simplex joins any of its vertices by a segment. The simplices for different graph components form disjoint closed subcomplexes and there are only finitely many, so each is also open in $|K|$. Thus the graph components give precisely the path components of the realisation.
 
-In a graph choose a spanning tree in each component. Each extra edge closes a unique path in that tree to give a cycle. These cycles are independent, because each has its own extra edge. A tree with $v$ vertices has $v-1$ edges by successively removing leaves. Thus there are $E-V+c$ cycles in the list. By the dimension formula they form a basis.
+In each graph component, begin at a vertex and add one edge to a new vertex at a time. If any vertex is missing, a path to it supplies an edge leaving the current set. Each step attaches a new vertex without creating a cycle, so we finish with a connected acyclic subgraph containing every vertex, a spanning tree. Two vertices have exactly one simple path in this tree, since two different simple paths would contain a cycle. Each extra edge closes the corresponding tree path to make a cycle. These cycles are independent, because each has its own extra edge. The construction added one edge per vertex after the first, giving $v-1$ edges for a tree on $v$ vertices. Thus there are $E-V+c$ cycles in the list. By the dimension formula they form a basis.
 
 ::: compute Eliminate boundary columns by cancellation
 Store each column as the set of rows containing one. Choose its greatest row label as pivot. If another column already has that pivot, add it using symmetric difference. This removes the pivot, leaving only smaller labels. Each retained column adds one independent direction.

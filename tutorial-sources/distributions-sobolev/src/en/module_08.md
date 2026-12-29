@@ -118,6 +118,12 @@ When $n$ is a power of two, $\theta$ alternates between $1/3$ and $2/3$. The squ
 
 The decision is to place nodes at **both** material interfaces and known point sources. With distributed heating the exact profile can curve even inside an aligned element. Then a refinement study remains necessary. The argument above provides an exact benchmark for checking signs, assembly and the treatment of concentrated loads before that extension.
 
+::: widget name=heater-mesh
+Start with four equal elements, $c=8/24$ and right conductivity four. Try six elements, then eight. Does increasing the element count always reduce the error? Return to four elements and compare $c=9/24$ with $c=15/24$. Both positions bisect an element. Why are the two orange gaps different?
+
+With six elements the heater is a node. With eight it lies two thirds of the way through the third element, so the squared error returns to $1/36$. These two meshes are not nested. By contrast bisecting **every** old element preserves the old trial space inside the new one, so the best error cannot increase. For a unit source in material $k_i$ the slope jump has magnitude $1/k_i$ and the squared error is weighted by $k_i$, giving $h\theta(1-\theta)/k_i$. The two midpoint gaps are therefore $1/16$ and $1/64$. The dashed vertical line marks the material division. The scale follows the true peak.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A point value between nodes {#ex-8-1} ★
@@ -169,7 +175,7 @@ same(solve(5*x+8*(x-1),x)[0],Rational(8,13))
 - [ ] Maximum slope error
 - [ ] Maximum temperature error in all problems
 - [x] The energy norm of the error
-> The residual is orthogonal in the energy inner product.
+> The solution error is orthogonal to the trial space in the energy inner product.
 
 ? With both corners resolved in the project, why is the solution exact?
 - [x] The exact profile lies in the trial space.

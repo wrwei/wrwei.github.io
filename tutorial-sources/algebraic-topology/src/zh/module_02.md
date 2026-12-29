@@ -60,7 +60,7 @@ $$
 
 ## 连续映射怎样作用？ {#induced}
 
-连续映射 $f:X\to Y$ 将环路映到 $f\circ\alpha$，也可与同伦复合。因此得到**诱导映射**
+连续映射 $f:X\to Y$ 将环路映到 $f\circ\alpha$，也可与同伦复合。由此定义**诱导映射**
 
 $$
 \begin{aligned}

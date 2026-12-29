@@ -60,7 +60,7 @@ The argument proved the [group axioms](../abstract-algebra/module_01_EN.html#axi
 
 ## What a continuous map does {#induced}
 
-A continuous map $f:X\to Y$ sends a loop to $f\circ\alpha$ and a homotopy to its composition with $f$. Hence the **induced map**
+A continuous map $f:X\to Y$ sends a loop to $f\circ\alpha$ and a homotopy to its composition with $f$. This defines the **induced map**
 
 $$
 \begin{aligned}

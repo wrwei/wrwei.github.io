@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  sobolev(load, lang)
   variations(load, lang)
   computing(load, lang)
   mechanics(load, lang)
@@ -398,6 +399,59 @@ function variations(load,lang) {
       close(quadratic,two)
       close(quartic,four)
       close(full,two+four)
+    }
+  }
+}
+
+function sobolev(load,lang) {
+  const radial=load('distributions-sobolev','radial-energy',lang)
+  // Integrate in s = log₂(1/r) to resolve every shell, using Simpson's rule.
+  const shells=(d,n)=>{
+    const m=512,ds=(n-1)/m
+    let sum=0
+    for(let i=0;i<=m;i++){
+      const r=2**(-1-ds*i)
+      sum+=(i===0||i===m?1:i%2?4:2)*Math.log(2)*r**(2-d)
+    }
+    return ds*sum/3
+  }
+  for(let j=2;j<=16;j++){
+    const factors=[2,2*Math.PI,4*Math.PI]
+    for(let level=1;level<=16;level++){
+      const values=radial({j,level})
+      factors.forEach((a,i)=>close(values[i],a/shells(i+1,j),6))
+      close(values[3],shells(2,Math.min(j,level))/shells(2,j),6)
+    }
+  }
+
+  const heaterMesh=load('distributions-sobolev','heater-mesh',lang)
+  // Assemble both the trial mesh and the augmented mesh in units of 1/24.
+  // Elimination avoids using either the resistance profile or the error formula.
+  function solve(grid,heater,k){
+    const n=grid.length-1
+    const g=grid.slice(1).map((right,i)=>24*(right<=12?1:k)/(right-grid[i]))
+    const d=[1],b=[0],u=Array(n+1).fill(0)
+    for(let i=1;i<n;i++){
+      const h=grid[i]
+      const hat=heater<h?(heater-grid[i-1])/(h-grid[i-1]):(grid[i+1]-heater)/(grid[i+1]-h)
+      const ratio=i===1?0:g[i-1]/d[i-1]
+      d[i]=g[i-1]+g[i]-ratio*g[i-1]
+      b[i]=Math.max(0,hat)+ratio*b[i-1]
+    }
+    for(let i=n-1;i>0;i--)u[i]=(b[i]+g[i]*u[i+1])/d[i]
+    const work=g.reduce((v,coeff,i)=>v+coeff*(u[i]-u[i+1])**2,0)
+    return {peak:Math.max(...u),work}
+  }
+  for(let n=2;n<=20;n+=2)for(const rightK of ['1','2','4','8']){
+    for(let heater=1;heater<24;heater++){
+      const [peak,sample,high,cost]=heaterMesh({n,heater,rightK})
+      const nodes=Array.from({length:n+1},(_,i)=>24*i/n)
+      const coarse=solve(nodes,heater,+rightK)
+      const exact=solve([...new Set([...nodes,heater])].sort((a,b)=>a-b),heater,+rightK)
+      close(peak,exact.peak,6)
+      close(sample,coarse.work,6)
+      close(high,coarse.peak,6)
+      close(cost,exact.work-coarse.work,6)
     }
   }
 }
