@@ -4,16 +4,18 @@
 <meta name="description" content="从方程出发搭建循环神经网络：状态，随时间反向传播及其梯度为何消失，解决这一问题的 LSTM 和 GRU，对工程传感器数据流做诚实的预测与监测，其瓶颈催生了注意力机制的编码器-解码器，以及 Transformer 为何取代了循环结构、线性循环和状态空间模型又为何让它卷土重来。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="4">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 4</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 4 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 4 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_04_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">序列及其上的任务</span></a><a href="#s2"><span class="num">2</span><span class="side-t">循环神经网络</span></a><a href="#s3"><span class="num">3</span><span class="side-t">随时间反向传播</span></a><a href="#s4"><span class="num">4</span><span class="side-t">梯度消失与梯度爆炸</span></a><a href="#s5"><span class="num">5</span><span class="side-t">LSTM：一条加性的记忆路径</span></a><a href="#s6"><span class="num">6</span><span class="side-t">GRU、堆叠与双向网络</span></a><a href="#s7"><span class="num">7</span><span class="side-t">循环网络的训练实践</span></a><a href="#s8"><span class="num">8</span><span class="side-t">诚实地做时间序列预测</span></a><a href="#s9"><span class="num">9</span><span class="side-t">监测传感器数据流：基于预测残差的异常检测</span></a><a href="#s10"><span class="num">10</span><span class="side-t">序列到序列：编码器、解码器、教师强制与搜索</span></a><a href="#s11"><span class="num">11</span><span class="side-t">注意力：从瓶颈到软对齐</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Transformer 为何取代了循环</span></a><a href="#s13"><span class="num">13</span><span class="side-t">回归的东西：线性循环与状态空间模型</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">15</span><span class="side-t">实验 1 — 用 NumPy 从零实现字符级 RNN</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">实验 2 — 观察梯度消失，以及不会消失的 LSTM</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">实验 3 — 传感器数据流的预测与监测</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">实验 4 — 带注意力的序列到序列</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">实验 5 — 对角线性循环对 LSTM</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">20</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">22</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">23</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">24</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">25</span><span class="side-t">参考文献</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">序列及其上的任务</span></a><a href="#s2"><span class="num">2</span><span class="side-t">循环神经网络</span></a><a href="#s3"><span class="num">3</span><span class="side-t">随时间反向传播</span></a><a href="#s4"><span class="num">4</span><span class="side-t">梯度消失与梯度爆炸</span></a><a href="#s5"><span class="num">5</span><span class="side-t">LSTM：一条加性的记忆路径</span></a><a href="#s6"><span class="num">6</span><span class="side-t">GRU、堆叠与双向网络</span></a><a href="#s7"><span class="num">7</span><span class="side-t">循环网络的训练实践</span></a><a href="#s8"><span class="num">8</span><span class="side-t">诚实地做时间序列预测</span></a><a href="#s9"><span class="num">9</span><span class="side-t">监测传感器数据流：基于预测残差的异常检测</span></a><a href="#s10"><span class="num">10</span><span class="side-t">序列到序列：编码器、解码器、教师强制与搜索</span></a><a href="#s11"><span class="num">11</span><span class="side-t">注意力：从瓶颈到软对齐</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Transformer 为何取代了循环</span></a><a href="#s13"><span class="num">13</span><span class="side-t">回归的东西：线性循环与状态空间模型</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">15</span><span class="side-t">实验 1 — 用 NumPy 从零实现字符级 RNN</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">实验 2 — 观察梯度消失，以及不会消失的 LSTM</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">实验 3 — 传感器数据流的预测与监测</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">实验 4 — 带注意力的序列到序列</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">实验 5 — 对角线性循环对 LSTM</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">20</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">22</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">23</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">24</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">25</span><span class="side-t">参考文献</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>写出带形状的普通 RNN，把它按时间展开，并对给定尺寸计算其参数量，包括 PyTorch 的双偏置约定。</li><li>为普通 RNN 推导随时间反向传播，并手算一个三步的梯度，使其与有限差分一致。</li><li>根据循环矩阵的特征值和奇异值以及非线性函数，判断梯度在给定滞后上是消失还是爆炸，并说明梯度裁剪和正交初始化能解决什么、不能解决什么。</li><li>写出 LSTM 和 GRU 的方程，说明细胞状态的加法更新为何能保住梯度，并在 PyTorch 中为目标记忆半衰期 <span class="math-i">\ln 0.5/\ln\sigma(b_f)</span> 设置遗忘门偏置 <span class="math-i">b_f</span>。</li><li>在 NumPy 中实现一个字符级 RNN 并做梯度检验，再根据它生成的样本判断它学会了哪些结构、没学会哪些结构。</li><li>用前向滚动验证评估预测模型，与朴素预测、季节性朴素预测和线性基线比较，发现并修复时间泄漏和水平漂移，并在递归式与直接式多步预测之间作出选择。</li><li>为传感器数据流搭建基于残差的监测器，在留出的正常数据上设定阈值，并为每种故障类型匹配合适的检测器。</li><li>搭建带 Bahdanau 注意力的编码器-解码器，用教师强制训练它，分别用贪心解码和束搜索解码，并读懂它的对齐图。</li><li>用数字说明 Transformer 为何取代了循环神经网络（并行性与路径长度），以及循环结构保留了什么（每个 token 恒定大小的状态）。</li><li>证明线性时不变的循环等价于核为 <span class="math-i">\mathbf{C}\mathbf{A}^k\mathbf{B}</span> 的卷积，计算其零阶保持离散化，并解释 Mamba 依赖输入的步长 <span class="math-i">\Delta_t</span> 如何把它重新变成带门控的循环。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>第 1 模块：监督学习的设定，平方误差损失与交叉熵损失，最小二乘线性回归，考虑数据泄漏的诚实评估，以及每个数字都要带上基线的原则。</li><li>第 2 模块：用误差信号做反向传播，参数初始化，Adam 与 AdamW，梯度裁剪，dropout，层归一化，以及调试一次训练。</li><li>第 3 模块：一维卷积与空洞卷积，感受野的计算，以及残差连接。</li><li>线性代数：特征值与特征向量，对角化，奇异值与谱范数。</li><li>微积分：多元链式法则与雅可比矩阵。</li><li>复数：模、辐角与 <span class="math-i">e^{i\theta}</span>，仅用于第 13 节。</li><li>概率：softmax，类别分布与对数似然。</li><li>使用 NumPy 的 Python，以及 PyTorch 基础：张量、自动微分、<code>nn.Module</code> 和训练循环。</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11 或更高版本。</li><li>NumPy。</li><li>PyTorch 2.x；所有实验用 CPU 版本即可。</li><li>matplotlib。</li><li>SciPy，可选，用于练习 8 中的正态分布尾概率。</li><li>可选：Google Colab 提供免费 GPU；没有实验需要它。</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11 或更高版本。</li><li>NumPy。</li><li>PyTorch 2.x；所有实验用 CPU 版本即可。</li><li>matplotlib。</li><li>SciPy，可选，用于练习 8 中的正态分布尾概率。</li><li>可选：Google Colab 提供免费 GPU；没有实验需要它。</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 20 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">2 小时 8 分钟</span></div><div class="session-title">状态及其梯度</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1–2 节：序列及其任务，以及循环神经网络。</a></span><span class="act-min">32</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 1：任务的形状与因果性。</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s3">阅读第 3 节：随时间反向传播。</a></span><span class="act-min">20</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e2">练习 2：手算随时间反向传播。</a></span><span class="act-min">10</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1：在 NumPy 中从零实现字符级 RNN。</a></span><span class="act-min">40</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节并配合梯度流探索器：梯度消失与梯度爆炸。</a></span><span class="act-min">21</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m04:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">2 小时 1 分钟</span></div><div class="session-title">门控与记忆</div><ul class="acts"><li class="act act-papers"><span class="act-kind">论文</span><span class="act-what"><a href="#reading">论文导读：Pascanu、Mikolov 和 Bengio（2013）关于训练循环神经网络之难的论文。</a></span><span class="act-min">20</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e3">练习 3：梯度裁剪能解决什么、不能解决什么。</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5–6 节：LSTM，以及 GRU、堆叠与双向网络。</a></span><span class="act-min">36</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：观察梯度消失，以及不会消失的 LSTM。</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e4">练习 4–5：LSTM 细胞状态的路径与遗忘门偏置，以及参数计数。</a></span><span class="act-min">20</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m04:s2"> 已完成</label></div>
@@ -225,14 +229,14 @@ w = 1{,}000:\ 1{,}000 \times 32 + 32 = 32{,}032.</div>
 <p>PyTorch 的 <code>nn.RNN(1, 32)</code> 报告 1,120 个，因为它保留了两个直接相加的偏置向量（<a href="#s2">第 2 节</a>）。</p>
 </div>
 <h3>两种归纳偏置</h3>
-<p>循环内置了<strong>平稳性</strong>（stationarity）：每一步使用同一条更新规则，所以权重在时间上共享，这对应于<a href="module_03_ZH.html">模块 03</a> 中卷积的平移等变性。它还内置了一个<strong>状态</strong>（state），即迄今所见一切的固定大小摘要 <span class="math-i">\mathbf{h}_t</span>。一维卷积同样在时间上共享权重，但每个输出看到的是一个固定窗口，只随深度增长；而循环的感受野在原则上是无界的。训练能否利用这一点，是<a href="#s3">第 3 节</a>和<a href="#s4">第 4 节</a>的主题。</p>
+<p>循环网络的第一个归纳偏置是<strong>跨时间共享权重</strong>。每一步都使用同一条更新规则，类似于卷积在各个位置复用同一个滤波器（<a href="module_03_ZH.html">模块 03</a>）。这并不要求数据在统计上平稳。第二个偏置是引入<strong>状态</strong>（state），用大小固定的 <span class="math-i">\mathbf{h}_t</span> 概括历史信息。一维卷积的感受野有限，取决于卷积核大小、膨胀率和深度。循环的感受野原则上可以延伸到任意远的过去。训练能否利用这一点，是<a href="#s3">第 3 节</a>和<a href="#s4">第 4 节</a>的主题。</p>
 <p>从工程师的角度看，<span class="math-i">\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)</span>、<span class="math-i">\mathbf{y}_t = g(\mathbf{h}_t)</span> 就是控制论中的离散时间非线性状态空间模型 <span class="math-i">\mathbf{x}_{k+1} = f(\mathbf{x}_k, \mathbf{u}_k)</span>，只是把状态改名为 <span class="math-i">\mathbf{h}</span>，把输入改名为 <span class="math-i">\mathbf{x}</span>。写过卡尔曼滤波器的人，都曾根据已知模型手写过一个循环；循环网络从数据中学习 <span class="math-i">f</span> 和 <span class="math-i">g</span>，代价是放弃了已知线性高斯模型的保证。<a href="#s12">第 12 节</a>完成这一比较：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>模型</th>
 <th>感受野</th>
-<th>在时间上共享权重</th>
+<th>不同位置间如何共享权重</th>
 <th>串行步数</th>
 </tr>
 </thead>
@@ -240,7 +244,7 @@ w = 1{,}000:\ 1{,}000 \times 32 + 32 = 32{,}032.</div>
 <tr>
 <td>窗口 MLP</td>
 <td>固定，<span class="math-i">w</span></td>
-<td>否</td>
+<td>窗口内各滞后位置的权重不同，滑动时复用同一个 MLP</td>
 <td>1</td>
 </tr>
 <tr>
@@ -548,7 +552,7 @@ g_1 &amp;= (1 - 0.7616^2)\,w\,g_2 = 0.2100 \times (-0.1345) = -0.02824.
 </div>
 <h3>代价</h3>
 <p>每一层的前向传播在循环乘积上约花费 <span class="math-i">B \cdot T \cdot H^2</span> 次乘加（输入部分另有 <span class="math-i">B \cdot T \cdot H \cdot d_{\text{in}}</span> 次）。反向传播约为其两倍：一次与 <span class="math-i">\mathbf{W}_h^\top</span> 的乘积把 <span class="math-i">\mathbf{g}_{t+1}</span> 传回，一次外积累加 <span class="math-i">\mathbf{g}_t\mathbf{h}_{t-1}^\top</span>。它和前向传播一样在 <span class="math-i">t</span> 上是串行的。它还需要前向传播的每一个 <span class="math-i">\mathbf{h}_t</span> 和 <span class="math-i">\mathbf{z}_t</span>，所以内存为 <span class="math-i">O(B \cdot T \cdot H)</span>：与序列长度成正比。</p>
-<p>还有一种前向模式的替代方案。<strong>实时循环学习</strong>（real-time recurrent learning，RTRL；Williams 和 Zipser 1989）把灵敏度 <span class="math-i">\partial\mathbf{h}_t/\partial\mathbf{W}_h</span> 随状态一起向前传递，并在每一步更新它，所以它不存储任何过去的东西，并能在线地在每一步给出梯度。灵敏度是一个 <span class="math-i">H \times H^2</span> 的数组，更新它需要一个 <span class="math-i">H \times H</span> 矩阵与之相乘：每步 <span class="math-i">O(H^4)</span> 的工作量，而 BPTT 是 <span class="math-i">O(H^2)</span>。在 <span class="math-i">H = 128</span> 时，每条序列每步需要 <span class="math-i">2.7 \times 10^8</span> 次乘加，每条序列要存储 210 万个数，这就是 RTRL 不在大规模上使用的原因。</p>
+<p>还有一种前向模式的替代方案。<strong>实时循环学习</strong>（real-time recurrent learning，RTRL；Williams 和 Zipser 1989）把灵敏度 <span class="math-i">\partial\mathbf{h}_t/\partial\mathbf{W}_h</span> 随状态一起向前传递，并在每一步更新它，因此无需存储完整的历史轨迹，每一步都能在线给出梯度。灵敏度是一个 <span class="math-i">H \times H^2</span> 的数组，更新它需要一个 <span class="math-i">H \times H</span> 矩阵与之相乘：每步 <span class="math-i">O(H^4)</span> 的工作量，而 BPTT 是 <span class="math-i">O(H^2)</span>。在 <span class="math-i">H = 128</span> 时，每条序列每步需要 <span class="math-i">2.7 \times 10^8</span> 次乘加，每条序列要存储 210 万个数，这就是 RTRL 不在大规模上使用的原因。</p>
 <h3>截断的随时间反向传播</h3>
 <p>一条长数据流无法作为一个展开的计算图放进内存。<strong>截断的随时间反向传播</strong>（truncated BPTT）把它切成 <span class="math-i">k</span> 步的块。状态从一个块传到下一个块，梯度却不传：计算图在每个块的边界处被切断（图 4.3，右）。在 PyTorch 中，切断只需一次调用 <code>detach()</code>：</p>
 <pre><code class="language-python">h = torch.zeros(1, B, H)
@@ -1210,11 +1214,11 @@ z
 </svg>
 </div><figcaption><span class="fig-num">图 4.4</span> <p>循环网络的损失沿一个参数的一维切片：一道缓坡的山谷被一堵近乎竖直的墙，即悬崖，打断。从墙脚的一点出发，未裁剪的梯度步跳出图外很远，而沿同一方向、长度有界的裁剪步则留在山谷中。仿照 Pascanu、Mikolov 和 Bengio（2013）中的图。</p>
 </figcaption></figure>
-<p>按全局范数做的<strong>梯度裁剪</strong>（gradient clipping）在 <span class="math-i">\lVert\mathbf{g}\rVert &gt; c</span> 时把 <span class="math-i">\mathbf{g}</span> 替换为 <span class="math-i">(c/\lVert\mathbf{g}\rVert)\,\mathbf{g}</span>：方向保持不变，步长有界。对循环网络，<span class="math-i">c</span> 通常取 1 到 5（<a href="module_02_ZH.html">模块 02</a> 给出了一般规则）。对每个分量单独裁剪，即<strong>按值裁剪</strong>（value clipping），会改变方向。</p>
+<p>给定正阈值 <span class="math-i">c</span>，<strong>全局范数裁剪</strong>在 <span class="math-i">\lVert\mathbf{g}\rVert &gt; c</span> 时把 <span class="math-i">\mathbf{g}</span> 换成 <span class="math-i">(c/\lVert\mathbf{g}\rVert)\,\mathbf{g}</span>，保留梯度方向并限制梯度范数。在固定学习率的普通 SGD 中，这也限制了更新步长。带动量或自适应的更新需要另行分析。循环网络常从 1 到 5 的范围内选取阈值（<a href="module_02_ZH.html">模块 02</a>）。<strong>按值裁剪</strong>分别限制各分量，可能改变梯度方向。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">按范数裁剪与按值裁剪</div>
 <p><span class="math-i">\mathbf{g} = (3, 4)</span> 的范数为 5；裁剪到 <span class="math-i">c = 1</span> 得到 <span class="math-i">(0.6, 0.8)</span>，方向相同。<span class="math-i">\mathbf{g} = (30, 0.4)</span> 偏离第一个坐标轴 <span class="math-i">\arctan(0.4/30) = 0.8^\circ</span>。按值裁剪到 <span class="math-i">[-1, 1]</span> 得到 <span class="math-i">(1, 0.4)</span>，角度为 <span class="math-i">\arctan 0.4 = 21.8^\circ</span>。按范数裁剪除以 30.003，得到 <span class="math-i">(0.99991, 0.01333)</span>，仍是 <span class="math-i">0.8^\circ</span>。</p>
 </div>
-<p>裁剪能治好梯度爆炸，对梯度消失却毫无作用：它从不放大梯度。</p>
+<p>裁剪能限制过大的有限梯度，但无法恢复丢失的信号，也无法挽回已经发生的数值溢出。</p>
 <h3>初始化，以及结构上的修正</h3>
 <p>正交的 <span class="math-i">\mathbf{W}_h</span>（Saxe、McClelland 和 Ganguli 2014）让每个奇异值从 1 开始。用 ReLU 单元配合单位矩阵初始化（Le、Jaitly 和 Hinton 2015）与之类似，而在整个训练过程中保持的酉约束（Arjovsky、Shah 和 Bengio 2016）走得更远。它们都无法消除非线性带来的因子，而且只有约束能阻止训练改变 <span class="math-i">\mathbf{W}_h</span>。结构上的修正是一条加性路径，梯度在这条路径上不会每一步都乘以 <span class="math-i">\mathbf{W}_h</span> 和 <span class="math-i">\phi'</span>：这就是<a href="#s5">第 5 节</a>的 LSTM，与<a href="module_03_ZH.html">模块 03</a> 中跨越深度的残差连接是同一种补救。</p>
 <div class="check"><div class="check-label">检验理解</div>
@@ -1233,7 +1237,7 @@ z
 <p>梯度裁剪和正交初始化，各自针对哪种失效？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>裁剪约束每一次更新：针对梯度爆炸。正交初始化让奇异值从 1 开始，在训练早期有助于对抗梯度消失。一旦 tanh 饱和，两者都无法修正梯度消失。</p>
+<p>裁剪在参数更新前限制过大的梯度范数。正交初始化让奇异值从 1 开始，在训练早期有助于对抗梯度消失。一旦 tanh 饱和，两者都无法修正梯度消失。</p>
 </div></details>
 <span class="section-anchor" id="s5"></span>
 <div class="section-header" data-sec="s5"><span class="section-num">5</span><h2>LSTM：一条加性的记忆路径</h2></div>
@@ -2063,11 +2067,11 @@ last = out[torch.arange(len(lengths)), lengths - 1]  # equals h_n[-1] for one di
 <h3>阈值来自留出的正常数据</h3>
 <p>报警阈值要设在<strong>模型没有训练过的正常数据</strong>上，绝不能设在训练残差上：模型拟合过训练数据，所以训练残差偏小，过于乐观，把阈值放在它们的尾部，投入使用后就会过于频繁地报警。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">1 Hz 采样下由高斯尾部带来的误报</div>
-<p>假设残差相互独立、服从标准差为 <span class="math-i">\sigma</span> 的高斯分布，每秒采样一次：每天 86,400 个样本。双侧阈值 <span class="math-i">k\sigma</span> 被超过的概率为 <span class="math-i">p = 2(1-\Phi(k))</span>，其中 <span class="math-i">\Phi</span> 是标准正态分布函数。</p>
+<p>假设残差相互独立，服从均值为零、标准差为 <span class="math-i">\sigma</span> 的高斯分布，每秒采样一次：每天 86,400 个样本。双侧阈值 <span class="math-i">k\sigma</span> 被超过的概率为 <span class="math-i">p = 2(1-\Phi(k))</span>，其中 <span class="math-i">\Phi</span> 是标准正态分布函数。</p>
 <ul>
-<li><span class="math-i">k = 3</span>：<span class="math-i">p = 2.70\times10^{-3}</span>，<span class="math-i">86{,}400\times 2.70\times10^{-3} = 233</span>，即每天 233 次误报。</li>
-<li><span class="math-i">k = 4</span>：<span class="math-i">p = 6.33\times10^{-5}</span>，每天 5.5 次。</li>
-<li><span class="math-i">k = 5</span>：<span class="math-i">p = 5.73\times10^{-7}</span>，每天 0.05 次：每 20 天一次。</li>
+<li><span class="math-i">k = 3</span>：<span class="math-i">p \approx 2.70\times10^{-3}</span>，<span class="math-i">86{,}400\times 2.70\times10^{-3} \approx 233</span>，即每天 233 次误报。</li>
+<li><span class="math-i">k = 4</span>：<span class="math-i">p \approx 6.33\times10^{-5}</span>，每天 5.5 次。</li>
+<li><span class="math-i">k = 5</span>：<span class="math-i">p \approx 5.73\times10^{-7}</span>，每天 0.05 次：每 20 天一次。</li>
 </ul>
 <p>改为要求连续三次超过 <span class="math-i">3\sigma</span>。对独立样本，某一组连续三个样本全部超过阈值的概率为 <span class="math-i">p^3 = 1.97\times10^{-8}</span>，约每天 <span class="math-i">0.0017</span> 次：看上去比单次 <span class="math-i">3\sigma</span> 检验好十万倍。</p>
 </div>
@@ -2193,7 +2197,7 @@ last = out[torch.arange(len(lengths)), lengths - 1]  # equals h_n[-1] for one di
 </div><figcaption><span class="fig-num">图 4.10</span> <p>上：以方框表示的监测流程：传感器数据流、预测器、残差 <span class="math-i">r_t</span>、三个并行的检测器（逐点检验 <span class="math-i">\lvert r_t\rvert &gt; 4\sigma</span>；50 个样本上的滚动均方根；滚动标准差低于下限）、报警日志。下：四个小示意图，对应表中的四种故障（尖峰、持续偏移、激励增强、传感器卡死），每个都画出故障期间的残差以及能抓住它的那一个统计量，阈值为虚线，故障区间加阴影：一个高高的残差尖峰；偏移开始和结束时的两段短促的残差脉冲；一条升到界限以上的滚动均方根；一条降到下限以下的滚动标准差。</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">实验 3 的监测器</div>
-<p><a href="#lab3">实验 3</a> 在刚度逐渐增大的支座信号中注入四种故障：<span class="math-i">+1.5</span> 的尖峰、<span class="math-i">+0.8</span> 的偏移、加倍的随机激励，以及一个冻结的传感器。在正常的留出数据上，残差标准差为 <span class="math-i">\sigma = 0.131</span>，所以逐点阈值为 <span class="math-i">4\sigma = 4\times 0.131 = 0.52</span>。50 个样本的滚动均方根在超过其留出数据最大值的 1.1 倍时报警；20 个样本的滚动标准差在低于其留出数据最小值的一半时报警。实验的运行结果是：</p>
+<p><a href="#lab3">实验 3</a> 在刚度逐渐增大的支座信号中注入四种故障：<span class="math-i">+1.5</span> 的尖峰、<span class="math-i">+0.8</span> 的偏移、加倍的随机激励，以及一个冻结的传感器。在正常的留出数据上，残差标准差四舍五入后为 <span class="math-i">\sigma \approx 0.131</span>。用未舍入的标准差计算，逐点阈值为 <span class="math-i">4\sigma \approx 0.525</span>。50 个样本的滚动均方根在超过其留出数据最大值的 1.1 倍时报警；20 个样本的滚动标准差在低于其留出数据最小值的一半时报警。实验的运行结果是：</p>
 <ul>
 <li><strong>尖峰</strong>：逐点检验立即报警，并在下一个样本上再报警一次，因为该样本的输入窗口以这个尖峰结尾。</li>
 <li><strong>偏移</strong>：逐点检验只在偏移开始前后和结束时报警（共 3 个报警样本：开始时、4 个样本之后，以及结束时）。</li>
@@ -2203,9 +2207,9 @@ last = out[torch.arange(len(lengths)), lengths - 1]  # equals h_n[-1] for one di
 </ul>
 </div>
 <h3>评价一个监测器</h3>
-<p>评价监测器看四个数：从故障开始到第一次报警的<strong>检测延迟</strong>（detection delay）；<strong>检出的事件数</strong>，按故障事件而不是按样本计数；在一段很长的正常记录上的<strong>每天误报次数</strong>；以及<strong>精确率</strong>，它会被很低的基础率摧毁（<a href="module_01_ZH.html">模块 01</a>）。每天 5.5 次误报、每月一次真实故障，意味着每一次真实故障对应 <span class="math-i">30\times5.5 = 165</span> 次误报，精确率接近 <span class="math-i">1/166 = 0.6\%</span>。真实故障太少，无法用来测量这些指标，所以要像实验 3 那样，把每种类型的合成故障注入留出的正常数据中。</p>
+<p>评价监测器看四个数：从故障开始到第一次报警的<strong>检测延迟</strong>（detection delay）；<strong>检出的事件数</strong>，按故障事件而不是按样本计数；在一段很长的正常记录上的<strong>每天误报次数</strong>；以及<strong>精确率</strong>，它会被很低的基础率摧毁（<a href="module_01_ZH.html">模块 01</a>）。假设每天有 5.5 次误报，每月发生一次真实故障且恰好检出一次，则每次真实故障对应 <span class="math-i">30\times5.5 = 165</span> 次误报，精确率接近 <span class="math-i">1/166 = 0.6\%</span>。真实故障太少，无法用来测量这些指标，所以要像实验 3 那样，把每种类型的合成故障注入留出的正常数据中。</p>
 <h3>多通道</h3>
-<p>用全部通道预测每一个通道，构成残差向量 <span class="math-i">\mathbf{r}_t\in\mathbb{R}^m</span>，再用<strong>马氏距离</strong>（Mahalanobis distance）<span class="math-i">d_t^2 = \mathbf{r}_t^\top\boldsymbol{\Sigma}^{-1} \mathbf{r}_t</span> 给它打分，其中 <span class="math-i">\boldsymbol{\Sigma}</span> 是正常数据上的残差协方差。即使没有哪个通道单独看起来异常，它也能抓住破坏了通道间通常相关性的模式。高斯残差给出 <span class="math-i">d_t^2 \sim \chi^2_m</span>；实践中，阈值同样取经验分位数。Hundman 等人（2018）把这一模式用于航天器遥测，用 LSTM 做预测，并对平滑后的预测误差设阈值；它同样适用于泵、轴承和结构。对自编码器的重构误差打分是<a href="module_05_ZH.html">模块 05</a>给出的另一种做法。</p>
+<p>用全部通道预测每一个通道，构成残差向量 <span class="math-i">\mathbf{r}_t\in\mathbb{R}^m</span>，再用<strong>马氏距离</strong>（Mahalanobis distance）<span class="math-i">d_t^2 = \mathbf{r}_t^\top\boldsymbol{\Sigma}^{-1} \mathbf{r}_t</span> 给它打分，其中 <span class="math-i">\boldsymbol{\Sigma}</span> 是正常数据上的残差协方差。即使没有哪个通道单独看起来异常，它也能抓住破坏了通道间通常相关性的模式。若残差服从均值为零的联合高斯分布，且协方差矩阵已知且可逆，则 <span class="math-i">d_t^2 \sim \chi^2_m</span>。当参数由数据估计时，仍可用留出数据的经验分位数确定阈值。Hundman 等人（2018）把这一模式用于航天器遥测，用 LSTM 做预测，并对平滑后的预测误差设阈值；它同样适用于泵、轴承和结构。对自编码器的重构误差打分是<a href="module_05_ZH.html">模块 05</a>给出的另一种做法。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么报警阈值要设在留出的正常数据上，而不是训练残差上？</p>
 </div>
@@ -2601,7 +2605,7 @@ p(y_t \mid y_{&lt;t}, x) = \softmax\big(\mathbf{W}_o[\mathbf{s}_t; \mathbf{a}_t]
 <p>解码器状态 <span class="math-i">\mathbf{s} = (1, 0)</span>；注释向量仍为 <span class="math-i">(1,0)</span>、<span class="math-i">(0,1)</span>、<span class="math-i">(1,1)</span>。</p>
 <p>得分 <span class="math-i">\mathbf{s}^\top\mathbf{h}_j = (1, 0, 1)</span>。指数 <span class="math-i">(2.7183, 1, 2.7183)</span>，总和 <span class="math-i">6.4366</span>；权重 <span class="math-i">(0.4223, 0.1554, 0.4223)</span>。上下文 <span class="math-i">0.4223(1,0) + 0.1554(0,1) + 0.4223(1,1) = (0.8446, 0.5777)</span>。</p>
 <p>现在取 <span class="math-i">\mathbf{s} = (3, 0)</span>，方向相同，长度是三倍。得分 <span class="math-i">(3, 0, 3)</span>；指数 <span class="math-i">(20.086, 1, 20.086)</span>，总和 <span class="math-i">41.171</span>；权重 <span class="math-i">(0.4879, 0.0243, 0.4879)</span>；上下文 <span class="math-i">(0.9757, 0.5121)</span>。<span class="math-i">\mathbf{h}_2</span> 上的权重从 0.155 降到 0.024。</p>
-<p>得分越大，softmax 越尖锐。对于 <span class="math-i">d</span> 个分量相互独立、均值为零、方差为 1 的向量，<span class="math-i">\operatorname{Var}(\mathbf{s}^\top\mathbf{h}) = \sum_{i=1}^{d} \mathbb{E}[s_i^2]\,\mathbb{E}[h_i^2] = d</span>，所以典型的得分按 <span class="math-i">\sqrt d</span> 增长，宽模型的 softmax 会饱和，梯度随之消失。<a href="module_06_ZH.html">模块 06</a> 正是出于这个原因把得分除以 <span class="math-i">\sqrt{d_k}</span>。</p>
+<p>扩大得分之间的差距会使 softmax 更尖锐。假设两个 <span class="math-i">d</span> 维向量的所有分量相互独立、均值为零、方差为 1，则 <span class="math-i">\operatorname{Var}(\mathbf{s}^\top\mathbf{h}) = \sum_{i=1}^{d} \mathbb{E}[s_i^2]\,\mathbb{E}[h_i^2] = d</span>。因此得分的典型大小按 <span class="math-i">\sqrt d</span> 增长。差距过大可能使 softmax 饱和，导数变小。<a href="module_06_ZH.html">模块 06</a> 正是出于这个原因把得分除以 <span class="math-i">\sqrt{d_k}</span>。</p>
 </div>
 <h3>它为什么有效</h3>
 <p>现在每个输出到每个输入都有一条一步长的路径，信息和梯度都走这条路。没有什么需要被挤进一个向量，从某个输出到它所需的源位置的梯度，只经过一次加权求和，而不必穿过其间的每一个编码器和解码器步骤。这与 LSTM 的加性路径（<a href="#s5">第 5 节</a>）和残差连接是同一个论证：给信号一条短路。同样的手段也可以替代多对一循环分类器中的“取最后一个状态”：用一个学习得到的查询向量，对所有状态做注意力加权平均，在时间上做池化。</p>
@@ -3142,30 +3146,30 @@ p(y_t \mid y_{&lt;t}, x) = \softmax\big(\mathbf{W}_o[\mathbf{s}_t; \mathbf{a}_t]
 </div><figcaption><span class="fig-num">图 4.15</span> <p>循环与卷积的对偶性。左：循环 <span class="math-i">h_t = \lambda h_{t-1} + b x_t</span> 画成一个带自环的单元，自环标为 <span class="math-i">\lambda</span>。右：同一个系统作为卷积，<span class="math-i">t = 0</span> 处的输入冲激，以及以杆状图画出的卷积核 <span class="math-i">K_k = c\lambda^k b</span>，分别对应实数 <span class="math-i">\lambda = 0.9</span>（单调衰减）和复数 <span class="math-i">\lambda = 0.95e^{i\pi/8}</span>（周期为 16 的阻尼振荡，包络 <span class="math-i">\pm0.95^k</span> 为虚线）。一个等号连接左右两半。</p>
 </figcaption></figure>
 <h3>对角、复数与稳定</h3>
-<p>稠密 <span class="math-i">\mathbf{A}</span> 的幂计算代价高，也难以控制，所以把它对角化，<span class="math-i">\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}</span>，换元为 <span class="math-i">\tilde{\mathbf{h}} = \mathbf{V}^{-1}\mathbf{h}</span>，系统就分解成 <span class="math-i">N</span> 个独立的标量循环，<span class="math-i">\tilde h_{t,n} = \lambda_n\tilde h_{t-1,n} + (\tilde{\mathbf{B}}\mathbf{x}_t)_n</span>，其中 <span class="math-i">\tilde{\mathbf{B}} = \mathbf{V}^{-1}\mathbf{B}</span>。特征值一般是复数，<span class="math-i">\lambda = re^{i\theta}</span>：模 <span class="math-i">r</span> 决定记忆，半衰期为 <span class="math-i">\ln 0.5/\ln r</span> 步；辐角 <span class="math-i">\theta</span> 决定一个周期为 <span class="math-i">2\pi/\theta</span> 步的振荡。通过实部来看，一个复数模态就是一个阻尼振荡器。</p>
+<p>若稠密矩阵可对角化，写成 <span class="math-i">\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}</span>，再换元为 <span class="math-i">\tilde{\mathbf{h}} = \mathbf{V}^{-1}\mathbf{h}</span>，就得到 <span class="math-i">N</span> 个标量循环，<span class="math-i">\tilde h_{t,n} = \lambda_n\tilde h_{t-1,n} + (\tilde{\mathbf{B}}\mathbf{x}_t)_n</span>，其中 <span class="math-i">\tilde{\mathbf{B}} = \mathbf{V}^{-1}\mathbf{B}</span>。也可以直接训练对角模态。对 <span class="math-i">\lambda = re^{i\theta}</span>，若 <span class="math-i">0&lt;r&lt;1</span>，振幅经过 <span class="math-i">\ln 0.5/\ln r</span> 步减半。相位增量 <span class="math-i">\theta</span> 非零时，底层正弦波每 <span class="math-i">2\pi/|\theta|</span> 步完成一个周期。模态的实部表现为阻尼振荡。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">一个复数模态</div>
 <p><span class="math-i">\lambda = 0.95e^{i\pi/8}</span>，所以 <span class="math-i">\operatorname{Re}(\lambda^k) = 0.95^k\cos(k\pi/8)</span>。对 <span class="math-i">k = 0, \dots, 8</span>：<span class="math-i">1, 0.878, 0.638, 0.328, 0, -0.296, -0.520, -0.645, -0.663</span>。验证 <span class="math-i">k = 2</span>：<span class="math-i">0.9025\times\cos(\pi/4) = 0.9025\times0.7071 = 0.638</span>。周期为 <span class="math-i">2\pi/(\pi/8) = 16</span> 步，半衰期为 <span class="math-i">\ln 0.5/\ln 0.95 = -0.6931/(-0.05129) = 13.5</span> 步。</p>
 </div>
-<p>稳定性由参数化本身保证。<strong>线性循环单元</strong>（Linear Recurrent Unit，LRU；Orvieto 等人，2023）写成 <span class="math-i">\lambda = \exp(-\exp(\nu) + i\theta)</span>，其中 <span class="math-i">\nu</span> 和 <span class="math-i">\theta</span> 是可训练的实数。于是对每个 <span class="math-i">\nu</span> 都有 <span class="math-i">|\lambda| = \exp(-e^{\nu}) &lt; 1</span>：任何梯度步都不能让它爆炸。每个模态的输入乘以 <span class="math-i">\gamma = \sqrt{1-|\lambda|^2}</span>，因为对于输入为单位方差白噪声的 <span class="math-i">h_t = \lambda h_{t-1} + \gamma u_t</span>，平稳方差满足 <span class="math-i">v = |\lambda|^2 v + \gamma^2</span>，所以即使在单位圆附近也有 <span class="math-i">v = \gamma^2/(1-|\lambda|^2) = 1</span>。</p>
+<p>稳定性由参数化本身保证。<a href="https://arxiv.org/pdf/2303.06349" target="_blank" rel="noopener"><strong>线性循环单元</strong></a>（Linear Recurrent Unit，LRU；Orvieto 等人，2023）写成 <span class="math-i">\lambda = \exp(-\exp(\nu) + i\theta)</span>，其中 <span class="math-i">\nu</span> 和 <span class="math-i">\theta</span> 是可训练的实数。在精确算术下，对每个有限的 <span class="math-i">\nu</span> 都有 <span class="math-i">|\lambda| = \exp(-e^{\nu}) &lt; 1</span>，因此无输入时循环稳定。初始化时，每个模态的输入乘以 <span class="math-i">\gamma = \sqrt{1-|\lambda|^2}</span>，因为对于输入为单位方差白噪声的 <span class="math-i">h_t = \lambda h_{t-1} + \gamma u_t</span>，平稳方差满足 <span class="math-i">v = |\lambda|^2 v + \gamma^2</span>，所以即使在单位圆附近也有 <span class="math-i">v = \gamma^2/(1-|\lambda|^2) = 1</span>。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">初始化记忆</div>
 <p>由 <span class="math-i">\nu</span> 求半衰期：<span class="math-i">|\lambda| = e^{-e^\nu}</span>，所以 <span class="math-i">\ln|\lambda| = -e^\nu</span>，半衰期为 <span class="math-i">\ln 2\cdot e^{-\nu}</span>。取 <span class="math-i">\nu = \ln 0.001</span>：<span class="math-i">|\lambda| = e^{-0.001} = 0.9990</span>，半衰期为 <span class="math-i">0.6931/0.001 = 693</span> 步。<span class="math-i">\nu</span> 每变化相同的量，半衰期就改变相同的倍数，这使 <span class="math-i">\nu</span> 成为一个便于训练的参数。</p>
 <p><a href="#lab5">实验 5</a> 从环 <span class="math-i">[0.9, 0.999]</span> 中抽取它的 64 个模，两个端点的半衰期分别为 <span class="math-i">\ln 0.5/\ln 0.9 = 6.6</span> 步和 <span class="math-i">\ln 0.5/\ln 0.999 = 693</span> 步。抽到的模的范围为 0.902–0.998724，对应 6.7–543 步。在单位圆附近，小数点后第五位都很重要：0.9987 会给出 533 步。</p>
 </div>
 <h3>连续时间与步长</h3>
-<p>状态空间模型常写成连续时间形式，<span class="math-i">\dot{\mathbf{h}} = \mathbf{A}\mathbf{h} + \mathbf{B}x(t)</span>，再以步长 <span class="math-i">\Delta</span> 离散化。在每一步内保持输入不变（<strong>零阶保持</strong>，zero-order hold），并精确求解这个线性常微分方程，对一个标量模态 <span class="math-i">\lambda</span> 得到</p>
+<p>连续时间状态空间模型 <span class="math-i">\dot{\mathbf{h}} = \mathbf{A}\mathbf{h} + \mathbf{B}x(t)</span> 可以按步长 <span class="math-i">\Delta</span> 离散化。在一步之内保持输入不变（<strong>零阶保持</strong>，zero-order hold）。对连续时间极点为 <span class="math-i">\lambda\ne0</span>、输入系数为 1 的标量模态，精确解为</p>
 <div class="math-d">h(t+\Delta) = e^{\lambda\Delta}h(t) + \int_0^\Delta e^{\lambda(\Delta-\tau)}\,d\tau\;x
 = a\,h(t) + b\,x, \qquad a = e^{\lambda\Delta},\quad b = \frac{e^{\lambda\Delta}-1}{\lambda},</div>
-<p>写成矩阵形式为 <span class="math-i">\bar{\mathbf{A}} = \exp(\Delta\mathbf{A})</span>，<span class="math-i">\bar{\mathbf{B}} = \mathbf{A}^{-1}(\exp(\Delta\mathbf{A}) - \mathbf{I})\mathbf{B}</span>。<span class="math-i">\Delta</span> 是每一步经过的时间：小的 <span class="math-i">\Delta</span> 保持状态（<span class="math-i">a\approx1</span>），大的 <span class="math-i">\Delta</span> 重置状态（<span class="math-i">a\approx0</span>）。</p>
+<p>当 <span class="math-i">\lambda=0</span> 时，取极限得到 <span class="math-i">b=\Delta</span>。写成矩阵形式，<span class="math-i">\bar{\mathbf{A}} = \exp(\Delta\mathbf{A})</span>，<span class="math-i">\bar{\mathbf{B}} = \int_0^\Delta \exp(u\mathbf{A})\,du\,\mathbf{B}</span>。若 <span class="math-i">\mathbf{A}</span> 可逆，后者等于 <span class="math-i">\mathbf{A}^{-1}(\exp(\Delta\mathbf{A}) - \mathbf{I})\mathbf{B}</span>。对稳定的实极点 <span class="math-i">\lambda&lt;0</span>，若步长 <span class="math-i">\Delta</span> 远小于 <span class="math-i">1/|\lambda|</span>，就会保留前一状态（<span class="math-i">a\approx1</span>）。若 <span class="math-i">\Delta</span> 很大，前一状态的贡献会受到抑制（<span class="math-i">a\approx0</span>），输入项仍然存在。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">极点在 −0.1 处的零阶保持</div>
-<p><span class="math-i">\Delta = 1</span>：<span class="math-i">a = e^{-0.1} = 0.9048</span>，<span class="math-i">b = (0.9048-1)/(-0.1) = 0.9516</span>。前向欧拉法会给出 <span class="math-i">1 + \lambda\Delta = 0.9</span> 和 <span class="math-i">\Delta = 1.0</span>。</p>
-<p><span class="math-i">\Delta = 0.1</span>：<span class="math-i">a = e^{-0.01} = 0.990</span>，<span class="math-i">b = 0.0995</span>：保持状态，写入很少。</p>
-<p><span class="math-i">\Delta = 10</span>：<span class="math-i">a = e^{-1} = 0.368</span>，<span class="math-i">b = (0.368-1)/(-0.1) = 6.32</span>：大部分遗忘，写入很多。</p>
-<p>作为门 <span class="math-i">a_t = \exp(-\Delta_t)</span>：<span class="math-i">\Delta_t = 0.01</span> 给出 0.990（保持），<span class="math-i">\Delta_t = 5</span> 给出 0.0067（重置）。</p>
+<p><span class="math-i">\Delta = 1</span>：<span class="math-i">a = e^{-0.1} \approx 0.9048</span>，<span class="math-i">b = (e^{-0.1}-1)/(-0.1) \approx 0.9516</span>。前向欧拉法会给出 <span class="math-i">1 + \lambda\Delta = 0.9</span> 和 <span class="math-i">\Delta = 1.0</span>。</p>
+<p><span class="math-i">\Delta = 0.1</span>：<span class="math-i">a = e^{-0.01} \approx 0.990</span>，<span class="math-i">b \approx 0.0995</span>：保持状态，写入很少。</p>
+<p><span class="math-i">\Delta = 10</span>：<span class="math-i">a = e^{-1} \approx 0.368</span>，<span class="math-i">b = (e^{-1}-1)/(-0.1) \approx 6.32</span>：大部分遗忘，写入很多。</p>
+<p>改用极点 <span class="math-i">\lambda=-1</span>，此时门为 <span class="math-i">a_t = \exp(-\Delta_t)</span>：<span class="math-i">\Delta_t = 0.01</span> 给出 0.990（保持），<span class="math-i">\Delta_t = 5</span> 给出 0.0067（重置）。</p>
 </div>
 <h3>S4 与对角模型</h3>
 <p><strong>S4</strong>（Gu、Goel 和 Ré，2022）让这一切变得实用。它的 <span class="math-i">\mathbf{A}</span> 用 <strong>HiPPO</strong>（Gu 等人，2020）初始化，这种构造使状态保存输入历史的最优多项式逼近，并且它能高效地计算长卷积核。S4 在整个 Long Range Arena 基准（Tay 等人，2021）上胜过了先前的模型，包括其中 16,384 步的 Path-X 任务，先前的模型在这个任务上一直停留在随机水平。随后，对角变体（Gupta、Gu 和 Berant 2022 的 DSS；Gu 等人 2022 的 S4D）和 LRU 表明，一个经过仔细参数化、在单位圆附近初始化的对角复数循环就足够了。LRU 论文把它的模型表述为一个被线性化和对角化的 RNN：即<a href="#s2">第 2 节</a>的朴素循环，只是把 tanh 移到了循环之外。</p>
 <h3>Mamba：步长取决于输入</h3>
-<p>S4 的系数在每一步都相同，所以它无法根据自己读到的内容决定保留什么。<strong>Mamba</strong>（Gu 和 Dao，2023）加入了<strong>选择性</strong>（selectivity）：<span class="math-i">\Delta</span>、<span class="math-i">\mathbf{B}</span> 和 <span class="math-i">\mathbf{C}</span> 变成当前输入的函数，<span class="math-i">\Delta_t = \operatorname{softplus}(\text{linear}(\mathbf{x}_t))</span>。系统不再是时不变的，所以没有固定的卷积核，也没有卷积模式；Mamba 用一种硬件感知的并行扫描来计算循环。<span class="math-i">\Delta_t</span> 起着门的作用。大的 <span class="math-i">\Delta_t</span> 把 <span class="math-i">a_t</span> 推向 0、把 <span class="math-i">b_t</span> 推高：重置状态并写入当前输入。小的 <span class="math-i">\Delta_t</span> 保持状态并忽略输入（图 4.16）。<a href="#s5">第 5 节</a>的遗忘门和输入门又回来了，只是位于一个线性循环之内。Mamba-2（Dao 和 Gu，2024）把选择性状态空间模型与线性注意力联系起来，与<a href="#s12">第 12 节</a>首尾相接。</p>
+<p>S4 的系数在每一步都相同，所以它无法根据自己读到的内容决定保留什么。<a href="https://arxiv.org/pdf/2312.00752" target="_blank" rel="noopener"><strong>Mamba</strong></a>（Gu 和 Dao，2023）加入了<strong>选择性</strong>（selectivity）：<span class="math-i">\Delta</span>、<span class="math-i">\mathbf{B}</span> 和 <span class="math-i">\mathbf{C}</span> 变成当前输入的函数，<span class="math-i">\Delta_t = \operatorname{softplus}(\text{linear}(\mathbf{x}_t))</span>。系数随序列变化，无法对整段输入使用同一个卷积核。Mamba 用一种硬件感知的并行扫描来计算循环。<span class="math-i">\Delta_t</span> 起着门的作用。大的 <span class="math-i">\Delta_t</span> 把 <span class="math-i">a_t</span> 推向 0、把 <span class="math-i">b_t</span> 推高：重置状态并写入当前输入。小的 <span class="math-i">\Delta_t</span> 保持状态并忽略输入（图 4.16）。<a href="#s5">第 5 节</a>的遗忘门和输入门又回来了，只是位于一个线性循环之内。Mamba-2（Dao 和 Gu，2024）把选择性状态空间模型与线性注意力联系起来，与<a href="#s12">第 12 节</a>首尾相接。</p>
 <figure class="fig" id="fig-04-21"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 502" width="720" height="502" font-family="DM Sans, PingFang SC, Microsoft YaHei, Noto Sans SC, system-ui, sans-serif">
 <defs><marker id="fig-04-21__ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="fig-04-21__ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker><marker id="fig-04-21__ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="fig-04-21__ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker></defs>
 <text x="380" y="18" font-size="12" text-anchor="middle" fill="#C2410C" font-weight="700">重要 token</text>
@@ -3298,7 +3302,8 @@ p(y_t \mid y_{&lt;t}, x) = \softmax\big(\mathbf{W}_o[\mathbf{s}_t; \mathbf{a}_t]
 <p>从 <span class="math-i">r = 0.95</span>、<span class="math-i">\theta = \pi/8</span> 和一个冲激输入开始：卷积核是一个周期为 16、半衰期为 13.5 的阻尼振荡，卷积得到的圆点落在循环的曲线上。把 <span class="math-i">r</span> 推向 0.999，观察记忆变长；设 <span class="math-i">\theta = 0</span> 得到纯衰减。打开选择性步长：卷积核面板消失了，因为步长现在取决于输入。设 <span class="math-i">w = 0</span>，它又会回来。</p>
 </div></div>
 <h3>实验 5 显示了什么</h3>
-<p><a href="#lab5">实验 5</a> 构建了一个 LRU 风格的对角循环。它的循环形式和 FFT 形式在 float32 舍入误差范围内一致，相差约百万分之几到十万分之几。在延迟回忆任务上（记住 <span class="math-i">L+1</span> 个 token 中的第一个），经过 400 次更新，它在滞后 25、100 和 200 上、在尝试过的全部五个种子上都达到 100%。朴素 RNN 只部分学会了滞后 25（五个种子上为 62% 到 87%），在滞后 100 上表现不稳定（两个种子 100%，三个种子停在随机水平）。LSTM 取决于它的遗忘门偏置：偏置为 1 时，即使在滞后 25 上也停在随机水平；偏置为 5 时，它在滞后 25 上学得最快，在五个种子中有两个学会了滞后 100，而在滞后 200 上失败。这个循环的记忆在初始化时就由它的特征值的模确定了。这是关于在给定预算内可训练性的陈述，并不证明 LSTM 无法记忆。</p>
+<p><a href="#lab5">实验 5</a> 构建了一个 LRU 风格的对角循环。序列长度为 256、1,024 和 4,096 时，float32 循环与 FFT 输出的最大绝对差分别为 <span class="math-i">3.10\times10^{-6}</span>、<span class="math-i">1.29\times10^{-5}</span> 和 <span class="math-i">1.41\times10^{-5}</span>。在延迟回忆任务上，模型要找回 <span class="math-i">L+1</span> 个 token 中的第一个。经过 400 次更新，对角循环在滞后 25、100 和 200 时，五个随机种子下的测试准确率都达到了 100%。此时损失仍可能较高，因为正确选项的 logit 可能只比其他选项略高。</p>
+<p>朴素 RNN 在滞后 25 时的准确率为 62–87%。滞后 100 时，两个种子达到 100%，三个接近随机水平。遗忘门偏置为 1 时，LSTM 即使在滞后 25 时也接近随机水平。偏置为 5 时，它在滞后 25 时学得最快，在滞后 100 时有两个种子达到 100%（另一个为 73%），在滞后 200 时则接近随机水平。初始特征值的模为对角循环提供了多种记忆尺度。这些运行比较的是各模型在给定预算内学会任务的难易程度。</p>
 <h3>现状</h3>
 <p>截至 2026 年，保守地说：状态空间层和线性循环层在小规模和中等规模上可以与 Transformer 竞争，在长上下文中每个 token 的开销则低得多。它们的弱点是精确回忆任意一个较早的 token，因为固定大小的状态必须压缩过去，而注意力可以查找任何东西。在许多循环层或状态空间层中穿插少数几个注意力层的混合架构是一种常见设计（Jamba，Lieber 等人，2024，是一个已发表的例子），而最大的语言模型仍然以 Transformer 为主。xLSTM（Beck 等人，2024）重新审视了 LSTM 本身。循环这个想法并没有输；输掉的是 1997 年的那个实现。</p>
 <div class="table-wrap"><table>
@@ -3332,7 +3337,7 @@ p(y_t \mid y_{&lt;t}, x) = \softmax\big(\mathbf{W}_o[\mathbf{s}_t; \mathbf{a}_t]
 </tbody>
 </table></div>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
-<p>对状态线性的循环就是卷积：它可以并行训练，它的记忆由特征值的模决定，而让它的步长取决于输入，又把它变回了门。</p>
+<p>从零状态出发的线性时不变循环等价于卷积，可并行应用卷积核。让步长取决于输入，就引入了门控，也就无法再用一个固定的卷积核。</p>
 </div>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么 S4 式的层可以作为卷积来训练，而 Mamba 层不行？</p>
@@ -4057,7 +4062,12 @@ print(f&quot;characters {len(text):,}   V = {V}   train/val {len(train_data):,}/
 </code></pre></div>
 <p>模型是 <code>Embedding(37, 32)</code>、一个 <span class="math-i">H = 128</span> 个单元的循环层，以及 <code>Linear(128, 37)</code>。嵌入层就是实验 1 的按列查表，只是输入维度更低。三个版本只在循环层上不同：<code>nn.RNN</code>；遗忘偏置为 0 的 <code>nn.LSTM</code>；以及遗忘偏置为 1 的 <code>nn.LSTM</code>。PyTorch 默认的 LSTM 初始化像抽取其他所有偏置一样抽取遗忘偏置，取自 0 附近的一个小区间，所以第一个 LSTM 把它设为恰好 0，第二个设为恰好 1（<a href="#s5">第 5 节</a>给出了取 1 的理由：记忆应当是默认行为）。代码打印有效遗忘偏置，即两个偏置切片之和，以确认这一点。</p>
 <p>每 500 次更新，循环打印验证损失，并从 <span class="math-i">\mathbf{h} = \mathbf{0}</span> 出发以温度 0.5 采样 4,000 个字符，像实验 1 那样测量结束标签的准确率。使用 Adam，学习率 <span class="math-i">3\times 10^{-3}</span>，全局范数裁剪阈值为 5，每个模型 2,500 次更新。</p>
-<pre><code class="language-python">class CharModel(nn.Module):
+<p>验证和采样时每个批次只有一条序列。在 macOS 上测试时，PyTorch 的 <a href="https://docs.pytorch.org/docs/2.16/notes/mkldnn.html" target="_blank" rel="noopener">oneDNN 后端</a>处理这两种 LSTM 输入时都出现了错误。因此在 macOS 上，代码只在验证和采样时临时关闭这个后端，训练仍用原来的设置。即使固定随机种子，浮点舍入的细微差异也可能改变采样结果。</p>
+<pre><code class="language-python">from contextlib import nullcontext
+import sys
+
+
+class CharModel(nn.Module):
     def __init__(self, kind, forget_bias=0.0, hidden=128):
         super().__init__()
         self.kind = kind
@@ -4122,8 +4132,11 @@ def train_log_model(name, kind, forget_bias=0.0, n_updates=2500):
         nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         opt.step()
         if step % 500 == 0:
-            acc = tag_accuracy(sample_text(model, 4000, 0.5, seed=1))
-            history.append((step, val_loss(model), acc))
+            backend = (torch.backends.mkldnn.flags(enabled=False)
+                       if sys.platform == &quot;darwin&quot; else nullcontext())
+            with backend:
+                acc = tag_accuracy(sample_text(model, 4000, 0.5, seed=1))
+                history.append((step, val_loss(model), acc))
             print(f&quot;{name:12s} update {step:4d}  val {history[-1][1]:.3f}  &quot;
                   f&quot;closing-tag accuracy {acc:5.1%}&quot;)
     return model, history
@@ -4154,13 +4167,14 @@ LSTM b_f=1   update 1500  val 0.373  closing-tag accuracy 35.3%
 LSTM b_f=1   update 2000  val 0.396  closing-tag accuracy 39.8%
 LSTM b_f=1   update 2500  val 0.395  closing-tag accuracy 64.2%
 </code></pre></div>
-<p>有效遗忘偏置为 1，符合预期。每条曲线都只是一次运行，结束标签准确率是一个有噪声的测量：4,000 个字符约合 130 行，所以一个百分比的标准误约为 3 到 4 个百分点。要读的是规律，而不是单个数值。</p>
+<p>有效遗忘偏置为 1，符合预期。结束标签准确率只统计成功解析的行。4,000 个字符大约能生成 130 行，能解析的可能更少。若有 130 个独立观测且成功率为 50%，二项比例的标准误约为 <span class="math-i">\sqrt{0.5(1-0.5)/130}\approx0.044</span>，即 4.4 个百分点。连续生成的各行可能相关，因此这个计算只说明抽样误差的量级。</p>
 <ul>
-<li><strong>普通 RNN</strong> 在整个运行中都停留在 14% 到 25%，与实验 1 的水平相当，更新次数再多也一样。它的验证损失约为 0.39 到 0.42，在第 500 次更新之后不再改善。</li>
-<li><strong>两个 LSTM</strong> 呈现相同的形态：先是在猜测水平附近的一段长平台期，然后上升。在第 2,500 次更新时，偏置为 0 的 LSTM 达到约 78%，遗忘偏置为 1 的 LSTM 约 64%。偏置为 0 时上升很突然（第 1,500 次更新时 22%，第 2,000 次时 65%），偏置为 1 时则较为平稳。之所以突然，是因为标签既需要一个存储它的单元，<em>又</em>需要一条读取它的输出通路：在两者都形成之前，结束标签损失的梯度很弱，而一旦其中一个开始形成，另一个就会随之出现。</li>
-<li><strong>两个 LSTM 的验证损失</strong>最好时达到 0.373 到 0.374，刚好低于实验 1 算出的“结束标签靠猜”的模型的下限 0.378，而普通 RNN 最好时为 0.390。在第 2,500 次更新时，它们分别为 0.379 和 0.395，普通 RNN 为 0.415。损失只差每字符 0.02 到 0.04 奈特，准确率却差四到五倍：损失主要由随机的数字决定，行为核查揭示了损失所掩盖的东西。</li>
+<li><strong>普通 RNN</strong> 在五次检查中的准确率约为 14% 到 25%。验证损失最低为 0.390，此后反而上升。</li>
+<li><strong>两个 LSTM</strong> 起初准确率都很低。第 2,500 次更新时，偏置为 0 的 LSTM 达到 77.5%，偏置为 1 的达到 64.2%。前者在第 1,500 到 2,000 次更新之间跃升了 42.8 个百分点。模型需要记住标签，还得在正确位置读出标签。仅凭准确率曲线，无法判断这两种能力各在何时形成。</li>
+<li><strong>验证损失</strong> 在第 2,500 次更新时分别为 0.379 和 0.395，普通 RNN 为 0.415。每个字符的损失只差约 0.02 到 0.04 奈特，结束标签准确率却相差四到五倍。逐字符平均时，大量随机数字的损失很容易掩盖这一差异。</li>
 <li><strong>哪个 LSTM 领先</strong>并不稳定。在 <code>train_log_model</code> 中改用 <code>torch.manual_seed(7)</code> 重复运行，第 2,500 次更新时偏置为 0 的 LSTM 得到 73%，偏置为 1 的 LSTM 得到 96%，与上面的顺序相反，而两者仍远高于普通 RNN 的 24%。稳健的结论是：门控单元在 2,500 次更新之内学会了标签，普通单元则没有。如步骤 3 所示，遗忘偏置在原理上有帮助，但这种规模的单次运行测不出它帮了多少。</li>
 </ul>
+<p>在 macOS 上用 Python 3.12 和 PyTorch 2.16.0 重跑下载脚本，保留原来的随机种子。第 2,500 次更新时，普通 RNN 的准确率为 13.3%，偏置分别为 0 和 1 的两个 LSTM 为 52.9% 和 87.1%。两个 LSTM 的排名又颠倒了。比较实验时，请同时记下软件版本和随机种子。</p>
 <h3>你应该看到什么</h3>
 <ul>
 <li><strong>手写的单元与 PyTorch 吻合</strong>到 float32 精度（差异在 <span class="math-i">10^{-7}</span> 量级），参数量为 <span class="math-i">1{,}664 = 4\cdot 16\cdot(8 + 16) + 2\cdot 4\cdot 16</span>。第 5 节的方程，连同门的顺序 <span class="math-i">i, f, g, o</span>，就是 <code>nn.LSTM</code> 所计算的。</li>
@@ -4618,7 +4632,7 @@ stuck             1 alarms, first +100                      none      79 alarms,
 normal samples in 7,000-7,999: 239; false-alarm samples: point 0, rolling RMS 0, rolling std 0
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m04-lab3-b6-4.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
-<p>阈值只来自干净的留出段：<span class="math-i">\sigma = 0.131</span> 给出逐点阈值 <span class="math-i">4\sigma = 0.52</span>，两个滚动阈值分别比正常运行时的极值高 10% 和低 50%。上面带故障的残差图说明了为什么每个故障都需要它自己的检测器。</p>
+<p>在正常的留出数据上，<span class="math-i">\sigma \approx 0.131</span>。用未舍入的标准差计算，<span class="math-i">4\sigma \approx 0.525</span>。两个滚动阈值分别比正常段最大的均方根高 10%、比最小的标准差低 50%。残差图说明了为什么每类故障需要不同的检测器。</p>
 <ul>
 <li><strong>尖峰</strong>被逐点检验立即捕获。它触发两次报警，因为尖峰之后的那个样本是由一个以尖峰结尾的窗口预测的，误差大小大致相同、方向相反。滚动 RMS 也会报警，并且只要尖峰还在它的 50 样本窗口内，就一直高于限值；表格在报警窗口的末端截断了计数，所以完整的报警过程比显示的 21 个样本更长。</li>
 <li><strong>偏移</strong>只在开始和结束附近被逐点检验捕获（共 3 次报警：开始时、4 个样本之后，以及偏移结束的那个样本）。在这之间，残差是正常的：有了逐窗口归一化，模型在一步之内就以新的水平为中心重新对齐，所以一旦窗口被持续的偏移填满，它就看不见了（<a href="#s9">第 9 节</a>）。滚动 RMS 也会报警，只是因为两次跳变各自停留在它的 50 样本窗口里。一个把恒定偏移视为正常的预测器，需要一个不随传感器一起移动的参照。</li>
@@ -4639,7 +4653,7 @@ normal samples in 7,000-7,999: 239; false-alarm samples: point 0, rolling RMS 0,
 <h3>动手试试</h3>
 <ol>
 <li><strong>时间卷积网络。</strong>把 LSTM 换成一叠因果的一维空洞卷积，覆盖 64 个样本的窗口（<a href="module_03_ZH.html">模块 03</a>；<a href="#e15">练习 15</a>）。比较前向滚动验证的 RMSE 和训练时间。两个模型都使用步骤 3 的逐窗口归一化。</li>
-<li><strong>概率输出头部。</strong>让模型有两个输出，一个均值和一个对数方差，用 <code>torch.nn.GaussianNLLLoss</code> 训练。在逐点检验之前，把残差除以预测的标准差。激励水平变化时，误报率会改变吗？</li>
+<li><strong>概率输出头部。</strong>让模型有两个输出，一个均值和一个对数方差，把均值和对数方差<strong>取指数得到的方差</strong>传给 <a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.GaussianNLLLoss.html" target="_blank" rel="noopener"><code>torch.nn.GaussianNLLLoss</code></a>。在逐点检验之前，把残差除以预测的标准差。激励水平变化时，误报率会改变吗？</li>
 <li><strong>第二个通道。</strong>把已知的周期载荷 <span class="math-i">\sin(2\pi t/5\,\text{s})</span> 作为第二个输入通道加入，比较 LSTM 相对线性模型（它也可以使用同一个通道）的领先幅度。领先会扩大吗？</li>
 <li><strong>CUSUM。</strong>累加标准化后的残差平方，<span class="math-i">S_t = \max(0, S_{t-1} + r_t^2/\sigma^2 - k)</span>，参考值 <span class="math-i">k</span> 取略大于 1（Page 1954），在某个限值处报警。在相同的误报次数下，把它在激励故障上的检测延迟与滚动 RMS 的 99 个样本相比较。</li>
 <li><strong>换一个种子。</strong>用 <code>seed=1</code> 重新模拟并重新运行。本实验的哪些结论（四个预测器的排序、全局归一化模型的失败、检测延迟）仍然成立，数字又变动了多少？</li>
@@ -4911,7 +4925,8 @@ print(f&quot;beam k=4 {beam_ok:3d}/200 correct strings, token accuracy {100 * be
 <div class="output"><div class="output-label">输出</div><pre><code>greedy     0/200 correct strings, token accuracy 52.3%
 beam k=4   0/200 correct strings, token accuracy 49.1%
 </code></pre></div>
-<p>束搜索并没有挽救这个模型：两种方法在 200 个数字串中都一个也没答对，token 准确率还从 52.3% 降到了 49.1%。（这里贪心解码给出 52.3%，而步骤 4 中自由运行为 52.7%，是因为这是另一组 200 个数字串。）搜索本身完成了它的任务。在修订本文时做的一次检查中（同一次运行，用模型自己的对数概率给每个输出打分），对全部 200 个数字串，束搜索的答案都至少与贪心的答案一样可能，而且在 12 位数字中答对的略多一些，为 49.9% 对 48.6%。token 准确率更低来自最后一个位置：束搜索在它的 <code>EOS</code> 处停止，代码把其余位置填充掉；它在 122 个数字串上提前一到两个 token 停止，贪心解码则是 114 个；而贪心解码总是运行满 13 步，只要它在那个位置输出 <code>EOS</code>，即使之前已经输出过一次，该位置也算它对。一个错误模型给出的更可能的输出，并不是更准确的输出。没有注意力的模型并不知道答案，对它的输出做任何搜索都无法提供它从未得到过的信息。当模型的分布是对的、只是贪心路径不走运时，搜索才有帮助，就像<a href="#s10">第 10 节</a>的玩具例子那样；它无法修复一个错误的分布。</p>
+<p>200 个数字串中，两种方法都没有完整答对任何一个。贪心解码的 token 准确率在这里为 52.3%，在步骤 4 中为 52.7%，因为测试集不同。这里束搜索的 token 准确率为 49.1%。对同一次运行另做检查发现，每个束搜索答案的模型概率都至少与贪心答案一样高。只看 12 个数字位置，束搜索为 49.9%，贪心解码为 48.6%。</p>
+<p>为什么计入最后一个位置，排名就反过来了？束搜索遇到 <code>EOS</code> 就停止，剩余位置用填充符补齐。贪心解码即使提前输出了 <code>EOS</code>，也会运行满 13 步，只要第 13 步输出 <code>EOS</code> 就能在该位置得分。束搜索有 122 个输出提前出现结束符，贪心解码有 114 个。要按同一规则比较 token 准确率，应让两种方法都在第一个结束符处停下并补齐。这样做不会改变整串准确率。当贪心路径选择不佳时，改进搜索可能有帮助（<a href="#s10">第 10 节</a>），但在这里，模型给出的高分无法保证答案正确。</p>
 <h3>步骤 6：读出对齐</h3>
 <p>注意力权重是模型对自己看了哪里的陈述，但要附上<a href="#s11">第 11 节</a>的那条告诫。用注意力模型解码一个 8 位数字串，把权重向量堆叠成一个 <span class="math-i">9\times8</span> 矩阵（行：输出步，包括 <code>EOS</code>；列：源位置），并以数字作为刻度标签画出来。由于源序列被填充到了 12，权重被切片到 8 个真实位置；填充位置的权重按构造恰好为零，最后一行打印会确认这一点。右图画出步骤 4 的序列准确率。</p>
 <pre><code class="language-python">attn.eval()
@@ -5248,10 +5263,10 @@ plt.show()
 </code></pre>
 <h3>你应该看到什么</h3>
 <ul>
-<li><strong>相等。</strong> 在 float32 下，循环和 FFT 卷积的结果一致，差异只有 <span class="math-i">10^{6}</span> 分之几到 <span class="math-i">10^{5}</span> 分之几。</li>
+<li><strong>相等。</strong> 在这次 float32 运行中，循环与 FFT 卷积的最大绝对差在 <span class="math-i">3.10\times10^{-6}</span> 到 <span class="math-i">1.41\times10^{-5}</span> 之间。</li>
 <li><strong>速度。</strong> 在 CPU 上，FFT 形式最多只比循环略快（五次运行中，<span class="math-i">T = 256</span> 和 1,024 时快 1.1 到 1.7 倍），在 <span class="math-i">T = 4{,}096</span> 时并不更快（0.7 到 1.1 倍）；计时噪声很大。卷积模式的理由在于并行度，而 GPU 提供了并行度。</li>
 <li><strong>由初始化决定的记忆。</strong> 64 个模分布在 0.902–0.998724 之间，半衰期约为 6.7 到 543 步。正是这个范围，而不是任何学到的东西，使线性循环能够触及第一个 token。</li>
-<li><strong>回忆。</strong> 400 次更新后，线性循环在全部三种滞后下都达到 100%（随机种子 0 到 4 在准确率上全部一致；损失首次降到 0.05 以下的更新序号有所不同，在滞后 200 下，五个随机种子中有三个在预算之内）。普通 RNN 只部分学会了滞后 25（五个随机种子上为 62–87%），在滞后 100 下表现飘忽：随机种子 0 和 2 上为 100%，其余三个为随机水平（11–14%）。遗忘门偏置为 1 的 LSTM 即使在滞后 25 下也停留在随机水平，每个随机种子都如此。遗忘门偏置为 5 的 LSTM 在滞后 25 下学得最快（全部五个随机种子上都在 56–83 次更新后达到 100%），在五个随机种子中有两个学会了滞后 100（第三个为 73%），在滞后 200 下为随机水平。随机种子 1 到 4 在修订本文时用 <code>run_recall(..., seed=s)</code> 各跑了一次；你可以试试。</li>
+<li><strong>回忆。</strong> 400 次更新后，线性循环在全部三种滞后下都达到 100%（随机种子 0 到 4 在准确率上全部一致；损失首次降到 0.05 以下的更新序号有所不同，在滞后 200 下，五个随机种子中有三个在预算之内）。普通 RNN 只部分学会了滞后 25（五个随机种子上为 62–87%），在滞后 100 下表现飘忽：随机种子 0 和 2 上为 100%，其余三个为随机水平（11–14%）。遗忘门偏置为 1 的 LSTM 即使在滞后 25 下也停留在随机水平，每个随机种子都如此。遗忘门偏置为 5 的 LSTM 在滞后 25 下学得最快（五个种子下，最近 10 次更新的平均损失在第 56–83 次更新时首次低于 0.05），在五个随机种子中有两个学会了滞后 100（第三个为 73%），在滞后 200 下为随机水平。随机种子 1 到 4 在修订本文时用 <code>run_recall(..., seed=s)</code> 各跑了一次；你可以试试。</li>
 <li><strong>这说明了什么，没说明什么。</strong> 它说明的是在预算内的可训练性：一种是在初始化时直接设定的记忆长度，另一种是 LSTM 必须通过门偏置去寻找的记忆长度。它并没有说明 LSTM 无法保持长记忆；有了更长的预算、chrono 初始化（<a href="#s5">第 5 节</a>）或更大的偏置，原则上它可以做到。</li>
 </ul>
 <p>表中的数字来自你机器上的运行；最后几位数字，尤其是更新序号，会随库版本而变化。</p>
@@ -5442,10 +5457,10 @@ contribution of x_1 / x_3 = 0.538
 </tr>
 </tbody>
 </table></div>
-<p>只有最大的偏置能把可用的梯度传到 60 步的滞后：<span class="math-i">b_f = 4.5</span> 传过去约一半，因为 60 步大约是一个半衰期（0.96 个）。另外两个只传过去百万分之一和百分之一。与普通 RNN 的因子相比，<span class="math-i">b_f = 4.5</span> 大 <span class="math-i">0.515/5.1\times10^{-10} \approx 10^{9}</span> 倍。需要注意的仍是题目中的那个限定：这只是沿细胞通路、在门固定时的乘积。在训练好的网络中，门随输入变化，所以 <span class="math-i">f^{60}</span> 是一个单元在 60 步内把遗忘门保持在 <span class="math-i">f</span> 附近时所能保留的梯度。</p>
+<p>当 <span class="math-i">b_f = 4.5</span> 时，60 步相当于 0.96 个半衰期，直接通路保留了约一半的梯度。两个较小偏置对应的保留比例约为百万分之 5.6 和 0.88%。当 <span class="math-i">b_f = 4.5</span> 时，保留因子与普通 RNN 的比值为 <span class="math-i">0.515/(5.1\times10^{-10}) \approx 10^{9}</span>。这里只比较门值固定时的细胞通路。遗忘门在整个过程中都取 <span class="math-i">f</span> 时，乘积才是 <span class="math-i">f^{60}</span>。</p>
 <p><strong>(c)</strong> 解 <span class="math-i">f^{250} = 0.5</span>：<span class="math-i">f = 0.5^{1/250} = e^{-\ln 2/250} = e^{-0.002773} = 0.99723</span>。对 sigmoid 求逆：<span class="math-i">b_f = \ln\dfrac{f}{1-f} = \ln\dfrac{0.99723}{0.00277} = \ln 360.2 = 5.887</span>。半衰期很长时 <span class="math-i">1 - f \approx \ln 2/t_{1/2}</span>，由此得到捷径</p>
 <div class="math-d">b_f \approx \ln\frac{t_{1/2}}{\ln 2} = \ln 360.7 = 5.888,</div>
-<p>前三位数字相同。这就是 chrono 初始化的逻辑（<a href="#s5">第 5 节</a>）：时间常数 <span class="math-i">1/(1-f) = 1 + e^{b_f}</span> 随偏置每增加一个单位而增长 <span class="math-i">e</span> 倍，所以约为 6 的偏置就设定了几百步的记忆。之所以这样做，是因为在初始化时权重很小，偏置是唯一决定门值的参数。</p>
+<p>两者取三位有效数字后相同。这就是 chrono 初始化的思路（<a href="#s5">第 5 节</a>）。正偏置足够大时，偏置每增加一个单位，记忆尺度 <span class="math-i">1/(1-f) = 1 + e^{b_f}</span> 就增大到原来的约 <span class="math-i">e</span> 倍。当输入项和循环项对门的影响都很小时，偏置决定初始的记忆尺度。</p>
 <p><strong>(d)</strong> PyTorch 按 <span class="math-i">i, f, g, o</span> 的顺序堆叠四个门，其中 <span class="math-i">g</span> 是候选值，所以遗忘门是行的<em>第二</em>块。对第 0 层，这是两个偏置向量 <code>bias_ih_l0</code> 和 <code>bias_hh_l0</code> 的切片 <code>[H:2*H]</code>。两个偏置在门内相加，所以把其中一个设为该值，另一个置零（或者把两者一并考虑）。下面的脚本同时核对这一做法和 (b) 小题。它把所有参数置零，使每个门只取决于自己的偏置；这时输入门为 <span class="math-i">\sigma(0) = 0.5</span>，候选值为 <span class="math-i">\tanh(0) = 0</span>，所以恰好有 <span class="math-i">c_t = f\,c_{t-1}</span>。从 <span class="math-i">c_0 = 1</span> 出发，最终的细胞状态就是记忆 <span class="math-i">f^{n}</span>。</p>
 <pre><code class="language-python">import math
 import torch
@@ -5593,11 +5608,11 @@ real positions: 360 of 720
 <p><strong>修正后的流水线</strong>。按时间顺序划分：对两年的数据，比如说第 1 到 16 个月用于训练，第 17 到 20 个月用于验证（早停和超参数），第 21 到 24 个月用于测试，测试只用一次。任何训练窗口的目标都不能落在训练块结束之后；验证窗口和测试窗口可以读取更早的样本作为输入，因为在预测时这些是已知的。对多步预测范围 <span class="math-i">h</span>，块与块之间至少留出 <span class="math-i">h</span> 的间隔。只在训练块上（或逐窗口）拟合归一化。如果单个测试块给出的估计太单薄，就使用带内层验证块的前向滚动验证的多个折（<a href="#s8">第 8 节</a>），报告每一折的得分以及各折的均值和离散程度，并附上同样各折上的基线。</p>
 </div></details>
 <div class="exercise" id="e8"><div class="exercise-head"><span class="exercise-n">练习 8</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">计算</span><span class="exercise-time">10 分钟</span></div>
-<p>一个预测器在留出的正常数据上的一步残差，标准差为 <span class="math-i">\sigma = 0.2</span>，近似服从高斯分布；传感器以 10 Hz 采样。</p>
+<p>预测器在正常留出数据上的单步残差标准差为 <span class="math-i">\sigma = 0.2</span>。假设残差服从均值为零的高斯分布。传感器的采样率为 10 Hz。</p>
 <p>(a) 对 <span class="math-i">3.5\sigma</span>、<span class="math-i">4.5\sigma</span> 和 <span class="math-i">5.5\sigma</span> 的双侧阈值，计算每天预期的误报次数。</p>
 <p>(b) 如果残差相互独立，要求连续多少次超过 <span class="math-i">3.5\sigma</span>，才能使误报少于每月一次？</p>
-<p>(c) 给出两个理由，说明实际的误报率为什么会高于 (a) 的预测，并说明应当如何设定阈值。</p>
-<p>(d) 出现了一个 <span class="math-i">+1.2</span> 的传感器偏移，并一直保持。对一个减去每个窗口最后一个值的预测器，<span class="math-i">4\sigma</span> 的逐点检验会标记多少个样本？你会增加什么？</p>
+<p>(c) 给出两个可能使实际逐点误报率高于 (a) 中估算值的原因。哪些因素会影响 (b) 中连续超限的计算？应如何设定并检验阈值？</p>
+<p>(d) 传感器读数出现 <span class="math-i">+1.2</span> 的偏移并一直持续。如果预测器减去每个窗口的最后一个值，预计 <span class="math-i">4\sigma</span> 逐点检验会怎样报警？能算出确切次数吗？你会增加什么检测手段？</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p><strong>(a)</strong> 每秒 10 个样本，一天就是 <span class="math-i">10\times86{,}400 = 864{,}000</span> 个样本。<span class="math-i">k\sigma</span> 处的双侧阈值被超过的概率为 <span class="math-i">p = 2\,(1 - \Phi(k))</span>，其中 <span class="math-i">\Phi</span> 是标准正态分布函数；预期误报次数为 <span class="math-i">864{,}000\,p</span>（<a href="#s9">第 9 节</a>）。</p>
@@ -5627,15 +5642,15 @@ real positions: 360 of 720
 </tr>
 </tbody>
 </table></div>
-<p><span class="math-i">p</span> 的值来自正态分布的尾部（查表或用 <code>scipy.stats.norm.sf</code>）。<span class="math-i">k</span> 每增加 1，误报率降低约 70 到 180 倍，这就是为什么提高阈值的代价很低。</p>
-<p><strong>(b)</strong> 如果残差相互独立，长度为 <span class="math-i">n</span> 的连续超限从某个给定样本开始的概率为 <span class="math-i">p^{n}</span>，所以每天预期的连续超限次数为 <span class="math-i">864{,}000\,p^{n}</span>（各次连续超限重叠的情况很少，这样计数已足够准确）。取 <span class="math-i">p = 4.65\times10^{-4}</span>：</p>
+<p>这些概率取自正态分布的双侧尾部（将 <code>scipy.stats.norm.sf</code> 的结果乘以二）。在这个范围内，<span class="math-i">k</span> 每增加 1，预期误报次数就降到原来的约七十分之一至一百八十分之一。提高阈值也可能漏掉较小的故障。</p>
+<p><strong>(b)</strong> 在独立假设下，连续 <span class="math-i">n</span> 个样本全部超限的概率为 <span class="math-i">p^n</span>。对连续数据流，在每个样本处检查以它结尾的窗口，预计每天有 <span class="math-i">864{,}000\,p^n</span> 个窗口满足条件。这里同一事件触发多个重叠窗口的情况很少。计算时使用未舍入的尾概率，<span class="math-i">p \approx 4.65\times10^{-4}</span>。</p>
 <ul>
-<li><span class="math-i">n = 2</span>：<span class="math-i">p^2 = 2.17\times10^{-7}</span>，所以每天 <span class="math-i">0.187</span> 次，即每月 <span class="math-i">5.6</span> 次：太多；</li>
-<li><span class="math-i">n = 3</span>：<span class="math-i">p^3 = 1.01\times10^{-10}</span>，所以每天 <span class="math-i">8.7\times10^{-5}</span> 次，即每月 <span class="math-i">0.0026</span> 次：远少于一次。</li>
+<li><span class="math-i">n = 2</span>：<span class="math-i">p^2 \approx 2.16\times10^{-7}</span>，所以每天 <span class="math-i">0.187</span> 次，即每月 <span class="math-i">5.6</span> 次：太多；</li>
+<li><span class="math-i">n = 3</span>：<span class="math-i">p^3 \approx 1.01\times10^{-10}</span>，所以每天 <span class="math-i">8.7\times10^{-5}</span> 次，即每月 <span class="math-i">0.0026</span> 次：远少于一次。</li>
 </ul>
-<p>答案是连续三次超限。代价是两个样本的延迟（10 Hz 下为 0.2 s），在这里微不足道；以及漏掉任何短于三个样本的故障，所以单样本的尖峰不再能被这条规则捕获。这就是每种故障类型都需要自己的检测器的原因（<a href="#s9">第 9 节</a>）。</p>
-<p><strong>(c)</strong> 两个理由，都来自<a href="#s9">第 9 节</a>。残差是<strong>自相关</strong>的：在某一步出错的预测器往往在下一步以同样的方式出错，所以超限成串出现，<span class="math-i">p^n</span> 过于乐观。残差还是<strong>重尾</strong>的：正常运行中包含罕见的瞬态（启动、负荷变化），高斯尾部描述不了它们。第三个理由是 <span class="math-i">\sigma</span> 本身随运行状态变化。应当改为根据<strong>一段很长的留出正常记录上残差的经验分位数</strong>来设定阈值，并应用持续性规则，然后在这段记录上<em>实测</em>每天的误报次数。10 Hz 下每月一次的误报率，相当于 <span class="math-i">30\times864{,}000 = 25.9</span> 百万个样本中出现一次，所以要测出它，需要大约一个月的正常数据，最好是几个月：一天的数据无法区分 <span class="math-i">10^{-8}</span> 和 <span class="math-i">10^{-6}</span>。</p>
-<p><strong>(d)</strong> 跳变为 <span class="math-i">1.2/0.2 = 6\sigma</span>，所以起始样本会被 <span class="math-i">4\sigma</span> 检验标记，偏移消失时的末尾样本也会被标记。跳变之后，预测器已经<em>重新居中</em>：它把下一个值预测为最后一个值加上对变化量的预测，所以水平误差一步之后就消失了，偏移再也不会作为水平被看到。剩下的是回波，因为窗口中现在包含一个模型在训练中从未见过的阶跃。所以答案是“起始处一个，再加上阶跃穿过窗口期间的几个”，而不是持续的报警。作为参照，<a href="#lab3">实验 3</a> 注入了 <span class="math-i">+0.8</span> 的偏移，在那里同样约为 <span class="math-i">6\sigma</span>（<span class="math-i">\sigma = 0.131</span>），它的 <span class="math-i">4\sigma</span> 逐点检验发出 3 次报警，分别在起始处、4 个样本之后和偏移结束处，中间一次也没有。逐点检验只看得到边沿。</p>
+<p>应要求连续三次超限。即使从故障发生起每个样本都超限，也要再等两个样本（10 Hz 下为 0.2 s）才满足条件。孤立的尖峰无法单独触发这条规则。因此检测器的选择要考虑故障类型（<a href="#s9">第 9 节</a>）。</p>
+<p><strong>(c)</strong> 重尾和不同工况下 <span class="math-i">\sigma</span> 的变化都可能提高逐点误报率。若边缘分布不变，单有自相关不会改变逐点误报次数的期望，但极端值聚集可能使 <span class="math-i">p^n</span> 严重低估连续超限的概率。按<a href="#s9">第 9 节</a>的方法，在正常留出数据上设定阈值和持续性规则，再用另一段正常数据统计报警。在 10 Hz 下，30 天有 <span class="math-i">30\times864{,}000 = 25{,}920{,}000</span> 个样本。单靠一天的数据，难以可靠地区分每个样本 <span class="math-i">10^{-8}</span> 和 <span class="math-i">10^{-6}</span> 的误报率。</p>
+<p><strong>(d)</strong> 偏移使第一个残差增加 <span class="math-i">1.2/0.2 = 6</span> 个标准差，很可能触发 <span class="math-i">4\sigma</span> 报警。下一步预测已经使用偏移后的参考值，但只要突变仍在窗口中，就可能影响预测的变化量。整个窗口都发生偏移后，减去最后一个值就会抵消偏移。确切的报警次数取决于模型和噪声。<a href="#lab3">实验 3</a> 中的<strong>暂时</strong>偏移为 <span class="math-i">+0.8</span>（当 <span class="math-i">\sigma \approx 0.131</span> 时约为 <span class="math-i">6\sigma</span>），共触发三次逐点报警，分别在偏移开始时、四个样本之后以及恢复时。若偏移一直存在，就不会发生恢复时的跳变。</p>
 <p>要增加的是：<strong>对照独立参照的水平检查</strong>，这个参照不随传感器移动：冗余传感器、孪生模型的物理预测，或者对照已知运行范围的量程检查。另一种做法是，对一个不会重新居中的模型（预测范围更长的预测器，或不做逐窗口归一化的预测器）的残差做 CUSUM（累积和），累积水平有误的证据。</p>
 <pre><code class="language-python">from scipy.stats import norm
 
@@ -6203,7 +6218,7 @@ TCN training time is 27% shorter
 <div class="quiz" data-n="12">
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>在 <span class="math-i">T</span> 步上展开后，一个循环网络等价于：</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个 <span class="math-i">T</span> 层、各层共享同一组权重的前馈网络</button></li><li><button type="button" class="quiz-opt" data-i="1">一个作用在拼接后序列上的单层网络</button></li><li><button type="button" class="quiz-opt" data-i="2">一个每层都有独立权重的 <span class="math-i">T</span> 层网络</button></li><li><button type="button" class="quiz-opt" data-i="3">一个卷积核宽 <span class="math-i">T</span> 步的卷积</button></li></ol><div class="quiz-expl" hidden>每一步都使用同样的 <span class="math-i">\mathbf{W}_h</span>、<span class="math-i">\mathbf{W}_x</span> 和 <span class="math-i">\mathbf{b}</span>，所以每一步就是一层，且所有层共享权重（<a href="#s2">第 2 节</a>）。作用在拼接序列上的单层网络需要固定的长度，也不会在不同位置之间复用权重。每层独立的权重描述的是一个深层的窗口网络，参数量是 <span class="math-i">T</span> 倍。只有线性时不变的循环才等价于卷积（<a href="#s13">第 13 节</a>），而且那时它的卷积核是 <span class="math-i">\mathbf{C}\mathbf{A}^k\mathbf{B}</span>，而不是任意的滤波器。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>一个线性 RNN 的循环矩阵的特征值为 0.95 和 1.05。从一个一般的初始向量出发，把梯度向回传播 100 步，会发生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它会消失，因为两个特征值的平均为 1</button></li><li><button type="button" class="quiz-opt" data-i="1">它的大小基本不变</button></li><li><button type="button" class="quiz-opt" data-i="2">它增大约 130 倍，并转向特征值 1.05 的特征向量</button></li><li><button type="button" class="quiz-opt" data-i="3">它振荡但不增大</button></li></ol><div class="quiz-expl" hidden>两个特征分量分别按 <span class="math-i">0.95^{100} = 0.0059</span> 和 <span class="math-i">1.05^{100} = 131.5</span> 缩放。后者占主导，所以梯度增大约 130 倍，并与它的特征向量对齐（<a href="#s4">第 4 节</a>）。对特征值取平均在这里没有意义，因为每个分量乘的是它自己的特征值，而幂不会相互平均。出于同样的原因，大小也不会保持不变。振荡而不增大需要模为 1 的复特征值，而这两个特征值是实数。</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>阈值为 <span class="math-i">c</span> 的全局范数梯度裁剪：</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">把每个大于 <span class="math-i">c</span> 的梯度分量设为 <span class="math-i">c</span></button></li><li><button type="button" class="quiz-opt" data-i="1">给小梯度加上大小为 <span class="math-i">c</span> 的噪声，防止它们消失</button></li><li><button type="button" class="quiz-opt" data-i="2">每当损失上升时把学习率除以 <span class="math-i">c</span></button></li><li><button type="button" class="quiz-opt" data-i="3">当梯度范数超过 <span class="math-i">c</span> 时，把整个梯度重新缩放到范数为 <span class="math-i">c</span>，方向保持不变</button></li></ol><div class="quiz-expl" hidden>范数裁剪限制了步长，同时保留方向，这就是它在损失曲面的悬崖处有用的原因（<a href="#s4">第 4 节</a>）。把分量设为 <span class="math-i">c</span> 是按值裁剪，它会改变方向。给小梯度加噪声不是裁剪，也找不回已经丢失的信号。把学习率除以 <span class="math-i">c</span> 是一种调度，不是裁剪。裁剪从不放大小梯度，所以它对梯度消失毫无作用。</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>全局范数梯度裁剪的阈值为正数 <span class="math-i">c</span>，它会做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">把每个大于 <span class="math-i">c</span> 的梯度分量设为 <span class="math-i">c</span>。</button></li><li><button type="button" class="quiz-opt" data-i="1">给小梯度加上大小为 <span class="math-i">c</span> 的噪声，防止它们消失。</button></li><li><button type="button" class="quiz-opt" data-i="2">每当损失上升时把学习率除以 <span class="math-i">c</span>。</button></li><li><button type="button" class="quiz-opt" data-i="3">当梯度范数超过 <span class="math-i">c</span> 时，等比例缩放整个梯度，使其范数变为 <span class="math-i">c</span>，方向保持不变。</button></li></ol><div class="quiz-expl" hidden>范数裁剪限制了送入优化器的梯度大小（<a href="#s4">第 4 节</a>）。把各分量分别限制在 <span class="math-i">[-c,c]</span> 内可能改变方向。裁剪既不加噪声，也不改变学习率调度。它让小梯度保持原样，无法找回已经消失的信号。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>在 LSTM 中，沿直接路径（细胞路径），<span class="math-i">\mathbf{c}_t</span> 对 <span class="math-i">\mathbf{c}_{t-1}</span> 的导数是：</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">遗忘门的权重矩阵 <span class="math-i">\mathbf{W}_f</span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">\operatorname{diag}(\mathbf{f}_t)</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">\operatorname{diag}(\mathbf{o}_t \odot \tanh'(\mathbf{c}_t))</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\operatorname{diag}(\mathbf{i}_t)</span></button></li></ol><div class="quiz-expl" hidden>由 <span class="math-i">\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t</span>，对第一项关于 <span class="math-i">\mathbf{c}_{t-1}</span> 求导，得到 <span class="math-i">\operatorname{diag}(\mathbf{f}_t)</span>：这是每一步的门值，网络可以把它保持在接近 1 的位置（<a href="#s5">第 5 节</a>）。<span class="math-i">\mathbf{W}_f</span> 只通过经由 <span class="math-i">\mathbf{h}_{t-1}</span> 的路径进入，不在直接路径上。<span class="math-i">\operatorname{diag}(\mathbf{o}_t \odot \tanh'(\mathbf{c}_t))</span> 是 <span class="math-i">\mathbf{h}_t</span> 对 <span class="math-i">\mathbf{c}_t</span> 的导数。<span class="math-i">\operatorname{diag}(\mathbf{i}_t)</span> 乘的是候选值，而候选值并不直接包含 <span class="math-i">\mathbf{c}_{t-1}</span>。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">5</span><div>PyTorch 的 <code>nn.LSTM(10, 20)</code> 有多少个参数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2,560</button></li><li><button type="button" class="quiz-opt" data-i="1">2,480</button></li><li><button type="button" class="quiz-opt" data-i="2">1,920</button></li><li><button type="button" class="quiz-opt" data-i="3">640</button></li></ol><div class="quiz-expl" hidden>四个门块，每块 <span class="math-i">20 \times (10 + 20)</span>，共 <span class="math-i">4\cdot20\cdot30 = 2{,}400</span> 个权重；PyTorch 的两个偏置向量各有 <span class="math-i">4\cdot20 = 80</span> 个元素，再加上 160 个，共 2,560。2,480 是只有一个偏置向量时的数目。1,920 是 <code>nn.GRU(10, 20)</code>，三个块：<span class="math-i">3\cdot20\cdot30 + 3\cdot20\cdot2 = 1{,}920</span>。640 是普通的 <code>nn.RNN(10, 20)</code>，一个块：<span class="math-i">20\cdot30 + 2\cdot20 = 640</span>。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>哪项任务适合使用双向 LSTM？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实时预测轴承温度的下一个值</button></li><li><button type="button" class="quiz-opt" data-i="1">时延预算为 10 ms 的流式异常检测</button></li><li><button type="button" class="quiz-opt" data-i="2">一次测试记录完成后，把其中每一秒标记为正常或故障</button></li><li><button type="button" class="quiz-opt" data-i="3">一次一个字符地生成文本</button></li></ol><div class="quiz-expl" hidden>双向网络在每个位置既读取过去也读取未来，所以只有能拿到整个序列的离线任务才可以使用它（<a href="#s6">第 6 节</a>）。预测、流式检测和生成都是因果的：做决策的那一刻，未来还不存在；在这些任务上训练的双向模型所用到的信息，在上线服务时永远拿不到。</div></div>
@@ -6474,7 +6489,7 @@ TCN training time is 27% shorter
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

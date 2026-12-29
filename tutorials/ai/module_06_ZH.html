@@ -4,16 +4,18 @@
 <meta name="description" content="本模块逐步拆解注意力，让你能够手算、求导、像 FlashAttention 那样分块计算，并用 RoPE 旋转位置；随后组装现代解码器块，对照公开模型统计参数与 FLOPs，再在笔记本 CPU 上训练小型 GPT，解读其损失曲线与注意力头。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="6">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 6</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 6 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 6 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_06_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">摆脱循环计算</span></a><a href="#s2"><span class="num">2</span><span class="side-t">缩放点积注意力</span></a><a href="#s3"><span class="num">3</span><span class="side-t">手算示例</span></a><a href="#s4"><span class="num">4</span><span class="side-t">多头注意力和残差流</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Transformer 块：残差、归一化与前馈网络</span></a><a href="#s6"><span class="num">6</span><span class="side-t">位置</span></a><a href="#s7"><span class="num">7</span><span class="side-t">模型的三种形状</span></a><a href="#s8"><span class="num">8</span><span class="side-t">视觉 Transformer</span></a><a href="#s9"><span class="num">9</span><span class="side-t">现代解码器块的组成</span></a><a href="#s10"><span class="num">10</span><span class="side-t">FlashAttention 和在线 softmax</span></a><a href="#s11"><span class="num">11</span><span class="side-t">计算参数和 FLOP 次数</span></a><a href="#s12"><span class="num">12</span><span class="side-t">训练一个小型 GPT</span></a><a href="#wrong"><span class="num">13</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">14</span><span class="side-t">实验 1 — 手算注意力，并与 PyTorch 核对</span></a><a href="#lab2"><span class="num">15</span><span class="side-t">实验 2 — 用数值检验 RoPE</span></a><a href="#lab3"><span class="num">16</span><span class="side-t">实验 3 — 在线 softmax 与分块注意力</span></a><a href="#lab4"><span class="num">17</span><span class="side-t">实验 4 — Llama 类模型的参数与 FLOP 计数器</span></a><a href="#lab5"><span class="num">18</span><span class="side-t">实验 5 — 训练小型 GPT、采样并移除掩码</span></a><a href="#lab6"><span class="num">19</span><span class="side-t">实验 6 — 寻找归纳头</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">20</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">22</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">23</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">24</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">25</span><span class="side-t">参考文献</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">摆脱循环计算</span></a><a href="#s2"><span class="num">2</span><span class="side-t">缩放点积注意力</span></a><a href="#s3"><span class="num">3</span><span class="side-t">手算示例</span></a><a href="#s4"><span class="num">4</span><span class="side-t">多头注意力和残差流</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Transformer 块：残差、归一化与前馈网络</span></a><a href="#s6"><span class="num">6</span><span class="side-t">位置</span></a><a href="#s7"><span class="num">7</span><span class="side-t">模型的三种形状</span></a><a href="#s8"><span class="num">8</span><span class="side-t">视觉 Transformer</span></a><a href="#s9"><span class="num">9</span><span class="side-t">现代解码器块的组成</span></a><a href="#s10"><span class="num">10</span><span class="side-t">FlashAttention 和在线 softmax</span></a><a href="#s11"><span class="num">11</span><span class="side-t">计算参数和 FLOP 次数</span></a><a href="#s12"><span class="num">12</span><span class="side-t">训练一个小型 GPT</span></a><a href="#wrong"><span class="num">13</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">14</span><span class="side-t">实验 1 — 手算注意力，并与 PyTorch 核对</span></a><a href="#lab2"><span class="num">15</span><span class="side-t">实验 2 — 用数值检验 RoPE</span></a><a href="#lab3"><span class="num">16</span><span class="side-t">实验 3 — 在线 softmax 与分块注意力</span></a><a href="#lab4"><span class="num">17</span><span class="side-t">实验 4 — Llama 类模型的参数与 FLOP 计数器</span></a><a href="#lab5"><span class="num">18</span><span class="side-t">实验 5 — 训练小型 GPT、采样并移除掩码</span></a><a href="#lab6"><span class="num">19</span><span class="side-t">实验 6 — 寻找归纳头</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">20</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">22</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">23</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">24</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">25</span><span class="side-t">参考文献</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>能够手算三 token 示例的缩放点积注意力，比较有无因果掩码、有无 1/sqrt(d_k) 缩放的情况，将各分数、权重、输出计算到三位小数。</li><li>能够将第 02 模块的 softmax 雅可比 diag(p) - p p^T 用于注意力行，推导 1/sqrt(d_k) 的方差依据，并解释未缩放注意力为何饱和、学习缓慢。</li><li>能够手算一行注意力的反向梯度，并与自动求导核对。</li><li>能够追踪多头与分组查询注意力的各张量形状，从 (B, T, d) 到 (B, h, T, d_k) 再返回，并从残差流角度解释 Transformer。</li><li>能够用方程与代码写出前置归一化块，解释恒等路径为何常能减少预热需求，以及学习率、深度、初始化对稳定性的影响。</li><li>能够证明 RoPE 的注意力分数只通过 t - s 依赖位置，编写实现，并用数值验证。</li><li>能够推导在线 softmax，实现 FlashAttention 式分块注意力，在浮点舍入精度内与直接实现一致，且无需构造 T × T 矩阵。</li><li>能够按解码器配置统计参数（12Ld^2 加嵌入，再修正 GQA/SwiGLU），复现公开模型规模；按本系列约定计算 FLOPs：前向每 token 为 2 N_matmul 加上下文 t 的 4Ldt，或长度 T 因果序列平均的 2LdT，训练约为三倍，6N 仅为标明假设的估计。</li><li>能够计算多头、分组查询、多查询布局下每 token 的 KV cache 字节数与 KiB。</li><li>能够在 CPU 上训练字符级仅解码器 Transformer，检查初始损失是否接近 log V，进行采样，诊断缺失因果掩码，并在小模型中寻找归纳头。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>第 01 模块：softmax 回归，交叉熵作为分类模型的负对数似然</li><li>第 02 模块：反向传播、softmax 雅可比 diag(p) - p p^T、softmax/交叉熵梯度、ReLU/GELU/SiLU、LayerNorm/RMSNorm、带预热与余弦衰减的 AdamW、梯度裁剪，以及 PyTorch 训练循环</li><li>第 04 模块：序列到序列模型、Bahdanau/Luong 注意力，以及循环计算为何在时间维度上必须串行</li><li>线性代数：矩阵乘积、转置、秩、块对角矩阵、2 × 2 旋转矩阵与正交性</li><li>复数：欧拉公式 exp(i*phi) = cos(phi) + i sin(phi)、共轭，以及 Re(z * conj(w)) 表示两个二维向量的点积</li><li>概率：独立随机变量之和的期望与方差</li><li>Python：NumPy 数组与广播，PyTorch 张量、nn.Module、autograd</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>NumPy</li><li>PyTorch 2.4 或以上（nn.RMSNorm、F.scaled_dot_product_attention），CPU 版本即可</li><li>matplotlib</li><li>Hugging Face Transformers（可选，仅实验 4 的独立核对；在 meta 设备上构造模型，无需下载）</li><li>GPU 可选；练习 e15 的 GPU 部分可使用 Google Colab</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>NumPy</li><li>PyTorch 2.4 或以上（nn.RMSNorm、F.scaled_dot_product_attention），CPU 版本即可</li><li>matplotlib</li><li>Hugging Face Transformers（可选，仅实验 4 的独立核对；在 meta 设备上构造模型，无需下载）</li><li>GPU 可选；练习 e15 的 GPU 部分可使用 Google Colab</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 22 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">1 小时 56 分钟</span></div><div class="session-title">手算注意力</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1-2 节：摆脱循环计算；缩放点积注意力</a></span><span class="act-min">36</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 e1 和 e3：因果掩码下的第一行；为什么未缩放注意力学习缓慢</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s3">阅读第 3 节并使用注意力计算器</a></span><span class="act-min">20</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1：手算注意力，并与 PyTorch 核对</a></span><span class="act-min">30</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e2">练习 e2 和 e4</a></span><span class="act-min">20</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m06:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">2 小时 4 分钟</span></div><div class="session-title">头、块与位置</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节：多头注意力和残差流</a></span><span class="act-min">22</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5 节：块</a></span><span class="act-min">18</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e5">练习 e5</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s6">阅读第 6 节并探索 RoPE 小部件</a></span><span class="act-min">26</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：用数值检验 RoPE</a></span><span class="act-min">25</span></li><li class="act act-papers"><span class="act-kind">论文</span><span class="act-what"><a href="#reading">论文导读：Su et al., RoFormer</a></span><span class="act-min">13</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e6">练习 e6-e7</a></span><span class="act-min">15</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m06:s2"> 已完成</label></div>
@@ -100,10 +104,10 @@
 <p>查询为 <span class="math-i">\mathbf{q} = (1, 1)</span>；键为 <span class="math-i">\mathbf{k}_1 = (1, 0)</span>（“泵”）、<span class="math-i">\mathbf{k}_2 = (0, 1)</span>（“阀门”）和 <span class="math-i">\mathbf{k}_3 = (1, 1)</span>（“水箱”）；值为 <span class="math-i">\mathbf{v}_1 = (1, 0)</span>、<span class="math-i">\mathbf{v}_2 = (0, 2)</span> 和 <span class="math-i">\mathbf{v}_3 = (3, 3)</span>。</p>
 <ol>
 <li>得分 <span class="math-i">\mathbf{q}\cdot\mathbf{k}_j</span>：<span class="math-i">1 + 0 = 1</span>、<span class="math-i">0 + 1 = 1</span> 和 <span class="math-i">1 + 1 = 2</span>，因此 <span class="math-i">(1, 1, 2)</span>。</li>
-<li>除以 <span class="math-i">\sqrt{d_k} = \sqrt 2 = 1.414</span>（<a href="#s2">第 2 节</a> 给出原因）：<span class="math-i">(0.707, 0.707, 1.414)</span>。</li>
-<li>求幂：<span class="math-i">e^{0.707} = 2.028</span>（两次）和 <span class="math-i">e^{1.414} = 4.113</span>；总和是 8.169。</li>
-<li>归一化：<span class="math-i">(2.028, 2.028, 4.113)/8.169 = (0.248, 0.248, 0.503)</span>。</li>
-<li>将权重保留到小数点后四位（0.2483 和 0.5035），计算值的加权平均：<span class="math-i">0.2483\,(1, 0) + 0.2483\,(0, 2) + 0.5035\,(3, 3) = (0.2483 + 1.5105,\ 0.4966 + 1.5105) = (1.759, 2.007)</span>。</li>
+<li>除以 <span class="math-i">\sqrt{d_k} = \sqrt 2 \approx 1.414</span>（<a href="#s2">第 2 节</a> 给出原因）：<span class="math-i">(0.707, 0.707, 1.414)</span>。</li>
+<li>求幂：<span class="math-i">e^{1/\sqrt{2}}\approx 2.028</span>（两次）和 <span class="math-i">e^{\sqrt{2}}\approx 4.113</span>；总和是 8.169。</li>
+<li>归一化：<span class="math-i">(2.028, 2.028, 4.113)/8.169 \approx (0.248, 0.248, 0.503)</span>。</li>
+<li>将权重保留到小数点后四位（0.2483 和 0.5035），计算值的加权平均：<span class="math-i">0.2483\,(1, 0) + 0.2483\,(0, 2) + 0.5035\,(3, 3) = (0.2483 + 1.5105,\ 0.4966 + 1.5105) \approx (1.759, 2.007)</span>。</li>
 </ol>
 <p>如果将权重四舍五入到小数点后三位，最终结果会偏移至 <span class="math-i">(1.757, 2.005)</span>，所以步骤 5 保留四位。相同查询的硬查找精确返回 <span class="math-i">\mathbf{v}_3 = (3, 3)</span>；若各分数相等，则返回值的平均值 <span class="math-i">(1.333, 1.667)</span>。软查找介于两者之间：偏向匹配最好的“水箱”，同时仍保留另外两个值各约四分之一的贡献。这对应 <a href="#s3">第 3 节</a> 算例的第 3 行，其中 token 3 关注全部三个 token，使用的正是这组数字。</p>
 </div>
@@ -3502,19 +3506,19 @@ y_hand = s.masked_fill(~mask, float(&quot;-inf&quot;)).softmax(dim=-1) @ v
 <div class="math-d">\mathbf{Q} = \begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{pmatrix},\qquad
 \mathbf{K} = \begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{pmatrix},\qquad
 \mathbf{V} = \begin{pmatrix}1&amp;0\\0&amp;2\\3&amp;3\end{pmatrix}.</div>
-<p>分数，以及分数除以 <span class="math-i">\sqrt 2 = 1.414</span>：</p>
+<p>分数，以及分数除以 <span class="math-i">\sqrt 2 \approx 1.414</span>：</p>
 <div class="math-d">\mathbf{Q}\mathbf{K}^\top = \begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\1&amp;1&amp;2\end{pmatrix},
 \qquad
 \frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt 2} =
 \begin{pmatrix}0.707&amp;0&amp;0.707\\0&amp;0.707&amp;0.707\\0.707&amp;0.707&amp;1.414\end{pmatrix}.</div>
-<p>仅出现三个不同的缩放分数，因此三个指数适用于以下所有内容：<span class="math-i">e^{0} = 1</span>、<span class="math-i">e^{0.707} = 2.028</span> 和 <span class="math-i">e^{1.414} = 4.113</span>。</p>
+<p>缩放后仅有三种分数，相应的指数值分别为 <span class="math-i">e^0=1</span>、<span class="math-i">a=e^{1/\sqrt 2}\approx 2.028</span> 和 <span class="math-i">a^2=e^{\sqrt 2}\approx 4.113</span>。下面列出的中间结果都经过了四舍五入。复算时请保留完整精度，最后再取近似值。</p>
 <h3>使用因果掩码</h3>
 <p>使用因果掩码，第 1 行仅看到第 1 列，第 2 行看到第 1-2 列，第 3 行看到全部三列。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">因果注意力，逐行</div>
 <ul>
 <li><strong>第 1 行</strong> 一个可见的分数，单个数字的 softmax 为 1。权重<span class="math-i">(1, 0, 0)</span>；输出 <span class="math-i">\mathbf{o}_1 = \mathbf{v}_1 = (1, 0)</span>。</li>
 <li><strong>第 2 行</strong> 分数 <span class="math-i">(0, 0.707)</span>，指数 <span class="math-i">(1, 2.028)</span>，总和 3.028。权重 <span class="math-i">(0.330, 0.670, 0)</span>。输出 <span class="math-i">0.330\,(1, 0) + 0.670\,(0, 2) = (0.330, 1.340)</span>。</li>
-<li><strong>第 3 行</strong> 分数 <span class="math-i">(0.707, 0.707, 1.414)</span>，指数 <span class="math-i">(2.028, 2.028, 4.113)</span>，总和 8.169。权重 <span class="math-i">(0.248, 0.248, 0.503)</span>。对于输出，保持指数非标准化并在最后除一次： <span class="math-i">[2.028\,(1, 0) + 2.028\,(0, 2) + 4.113\,(3, 3)]/8.169 = (2.028 + 12.339,\ 4.056 + 12.339)/8.169 = (14.367, 16.395)/8.169 = (1.759, 2.007)</span>。</li>
+<li><strong>第 3 行</strong> 分数 <span class="math-i">(0.707, 0.707, 1.414)</span>，指数 <span class="math-i">(2.028, 2.028, 4.113)</span>，总和 8.169。权重 <span class="math-i">(0.248, 0.248, 0.503)</span>。先用未归一化的权重对值向量求加权和，最后再除以权重之和。<span class="math-i">\mathbf{o}_3=[a(1,0)+a(0,2)+a^2(3,3)]/(2a+a^2)=(1+3a,2+3a)/(2+a)\approx(1.759,2.007)</span>。</li>
 </ul>
 <p>所以</p>
 <div class="math-d">\mathbf{P} = \begin{pmatrix}1&amp;0&amp;0\\0.330&amp;0.670&amp;0\\0.248&amp;0.248&amp;0.503\end{pmatrix}, \qquad
@@ -3528,16 +3532,16 @@ y_hand = s.masked_fill(~mask, float(&quot;-inf&quot;)).softmax(dim=-1) @ v
 <h3>去掉掩码与缩放</h3>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">无掩码：每行都可见全部键</div>
 <ul>
-<li><strong>第 1 行</strong> 分数 <span class="math-i">(0.707, 0, 0.707)</span>，指数 <span class="math-i">(2.028, 1, 2.028)</span>，总和 5.056。权重 <span class="math-i">(0.401, 0.198, 0.401)</span>。输出<span class="math-i">[2.028\,(1, 0) + 1\,(0, 2) + 2.028\,(3, 3)]/5.056 = (8.112, 8.084)/5.056 = (1.604, 1.599)</span>。</li>
-<li><strong>第 2 行</strong> 分数 <span class="math-i">(0, 0.707, 0.707)</span>，权重 <span class="math-i">(0.198, 0.401, 0.401)</span>。输出<span class="math-i">[1\,(1, 0) + 2.028\,(0, 2) + 2.028\,(3, 3)]/5.056 = (7.084, 10.140)/5.056 = (1.401, 2.006)</span>。</li>
+<li><strong>第 1 行</strong> 分数 <span class="math-i">(0.707, 0, 0.707)</span>，指数 <span class="math-i">(2.028, 1, 2.028)</span>，总和 5.056。权重 <span class="math-i">(0.401, 0.198, 0.401)</span>。输出<span class="math-i">[2.028\,(1, 0) + 1\,(0, 2) + 2.028\,(3, 3)]/5.056 = (8.112, 8.084)/5.056 \approx (1.604, 1.599)</span>。</li>
+<li><strong>第 2 行</strong> 分数 <span class="math-i">(0, 0.707, 0.707)</span>，权重 <span class="math-i">(0.198, 0.401, 0.401)</span>。输出<span class="math-i">[1\,(1, 0) + 2.028\,(0, 2) + 2.028\,(3, 3)]/5.056 = (7.084, 10.140)/5.056 \approx (1.401, 2.006)</span>。</li>
 <li><strong>第 3 行</strong> 不变：权重 <span class="math-i">(0.248, 0.248, 0.503)</span>，输出 <span class="math-i">(1.759, 2.007)</span>。</li>
 </ul>
 </div>
-<p>第 1 行和第 2 行的权重相互镜像，前两个条目交换，因为 <span class="math-i">\mathbf{Q} = \mathbf{K}</span> 和交换 token 1 和 2 交换了它们的查询和键： <span class="math-i">\mathbf{q}_1\cdot\mathbf{k}_1 = \mathbf{q}_2\cdot\mathbf{k}_2</span>、<span class="math-i">\mathbf{q}_1\cdot\mathbf{k}_2 = \mathbf{q}_2\cdot\mathbf{k}_1</span> 和 <span class="math-i">\mathbf{q}_1\cdot\mathbf{k}_3 = \mathbf{q}_2\cdot\mathbf{k}_3</span>。输出不同，因为 <span class="math-i">\mathbf{v}_1</span> 和 <span class="math-i">\mathbf{v}_2</span> 不同。第 3 行根本没有改变：掩码不会从最后一行中删除任何内容，而最后一行已经看到了每个键。</p>
+<p>第 1 行和第 2 行的权重恰好互换了前两项。这是因为 <span class="math-i">\mathbf{Q} = \mathbf{K}</span>，对调第 1、2 个词元时，查询和键都随之对调。具体来说， <span class="math-i">\mathbf{q}_1\cdot\mathbf{k}_1 = \mathbf{q}_2\cdot\mathbf{k}_2</span>、<span class="math-i">\mathbf{q}_1\cdot\mathbf{k}_2 = \mathbf{q}_2\cdot\mathbf{k}_1</span> 和 <span class="math-i">\mathbf{q}_1\cdot\mathbf{k}_3 = \mathbf{q}_2\cdot\mathbf{k}_3</span>。输出不同，因为 <span class="math-i">\mathbf{v}_1</span> 和 <span class="math-i">\mathbf{v}_2</span> 不同。第 3 行保持不变，因为有无因果掩码，最后一行都能看到全部的键。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">不做缩放的因果注意力</div>
 <ul>
-<li><strong>第 2 行</strong> 分数 <span class="math-i">(0, 1)</span>，指数 <span class="math-i">(1, 2.718)</span>，总和 3.718。权重 <span class="math-i">(0.269, 0.731, 0)</span>;输出 <span class="math-i">(0.269, 1.462)</span>。</li>
-<li><strong>第 3 行</strong> 分数 <span class="math-i">(1, 1, 2)</span>，指数 <span class="math-i">(2.718, 2.718, 7.389)</span>，总和 12.826。权重 <span class="math-i">(0.212, 0.212, 0.576)</span>;输出 <span class="math-i">[2.718\,(1, 0) + 2.718\,(0, 2) + 7.389\,(3, 3)]/12.826 = (24.885, 27.603)/12.826 = (1.940, 2.152)</span>。</li>
+<li><strong>第 2 行</strong> 分数 <span class="math-i">(0, 1)</span>，指数 <span class="math-i">(1, 2.718)</span>，总和 3.718。权重 <span class="math-i">(0.269, 0.731, 0)</span>。输出 <span class="math-i">(0.269, 1.462)</span>。</li>
+<li><strong>第 3 行</strong> 分数 <span class="math-i">(1, 1, 2)</span>，指数 <span class="math-i">(2.718, 2.718, 7.389)</span>，总和 12.826。权重 <span class="math-i">(0.212, 0.212, 0.576)</span>。上式中的 <span class="math-i">a</span> 现在换成 <span class="math-i">e</span>，因此<span class="math-i">\mathbf{o}_3=(1+3e,2+3e)/(2+e)\approx(1.940,2.152)</span>。</li>
 </ul>
 </div>
 <p>去掉缩放后，每个分数差距增大 <span class="math-i">\sqrt 2</span> 倍（第 3 行中，键 3 比其他键高 1，而非 0.707），权重更集中，输出更靠近最佳匹配的值：第 3 行中 <span class="math-i">\mathbf{v}_3</span> 的权重从 0.503 升至 0.576，输出从 <span class="math-i">(1.759, 2.007)</span> 移至 <span class="math-i">(1.940, 2.152)</span>。即使 <span class="math-i">d_k = 2</span> 时，效果也可见。<span class="math-i">d_k = 128</span> 时，未缩放分数的分布范围是 <span class="math-i">d_k = 2</span> 时的八倍（11.3 对 1.4），导致 <a href="#s2">第 2 节</a> 所讨论的饱和。</p>
@@ -115821,7 +115825,7 @@ L 177.262271 32.695357
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">来自一个序列的训练信号</div>
 <p>一条包含 512 个 token 的序列，仅解码器模型得到 511 个下一个 token 的目标，即除最后位置外，每个位置一个。BERT 得到 <span class="math-i">0.15\times512 = 76.8</span>，约 77 个。读取相同数量的 token，因果模型得到的训练目标多于六倍。</p>
 </div>
-<p>也有反面的证据。在受控比较中，结果取决于评估方式。Raffel 等（2020）发现，在预训练后再微调的任务中，同等计算预算下，采用去噪目标的编码器-解码器效果最好。Wang 等（2022）发现，若预训练后直接进行零样本应用，以简单下一个 token 预测训练的因果解码器最好。市场选择了通用性与简单性，这不意味着它在所有任务上都更强。编码器仍是嵌入与检索的有效选择；<a href="../agent/index.html">人工智能特工系列</a> 展示其在检索增强生成中的应用。</p>
+<p>也有反面的证据。在受控比较中，结果取决于评估方式。Raffel 等（2020）发现，在预训练后再微调的任务中，同等计算预算下，采用去噪目标的编码器-解码器效果最好。Wang 等（2022）发现，若预训练后直接进行零样本应用，以简单下一个 token 预测训练的因果解码器最好。市场选择了通用性与简单性，这不意味着它在所有任务上都更强。编码器仍是嵌入与检索的有效选择；<a href="../agent/index_ZH.html">人工智能特工系列</a> 展示其在检索增强生成中的应用。</p>
 <p><a href="module_07_ZH.html">模块 07 至 10</a> 将采用这一架构，并贯穿一个假设案例：使用约 9.5B 参数的开放权重模型，起草和检查反应堆容器泄压系统的安全论证。</p>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
 <p>三种架构的区别在掩码与目标：编码器使用双向注意力预测被遮盖的 token；解码器使用因果注意力预测下一个 token；二者之间的交叉注意力由解码器提供查询、编码器提供键和值，不使用因果掩码。</p>
@@ -117234,7 +117238,7 @@ L 67.899556 48.632662
 <div class="callout note"><div class="callout-label">注意</div>
 <p><strong>该系列的 FLOP 约定。</strong> 内存和缩放定律模型大小使用 <span class="math-i">N_{\text{total}}</span>。每个 token 的前向计算大约为可见上下文 <span class="math-i">t</span> 处的 <span class="math-i">2N_{\text{matmul}}+4Ldt</span>，或在跳过屏蔽对的因果序列上平均的 <span class="math-i">2N_{\text{matmul}}+2LdT</span>。训练成本大约是前向计算的三倍。不共享的输入嵌入和学习位置表仅用于查找，并且从 <span class="math-i">N_{\text{matmul}}</span> 中排除。快捷方式 <span class="math-i">2N_{\text{total}}</span> 和 <span class="math-i">6N_{\text{total}}</span> 必须标记为估计值。</p>
 </div>
-<p>本例在 <span class="math-i">T=4096</span> 下，每个 token 的训练成本为 <span class="math-i">6N_{\text{matmul}}+6LdT =39.64+3.22=42.87</span> GFLOP。简化公式 <span class="math-i">6N_{\text{total}}=40.43</span> 低估 5.7%：它错误计入输入嵌入的 0.79 GFLOP，同时漏掉注意力的 3.22 GFLOP，两项误差并不抵消。将单 token 成本乘以训练 token 数，得到模型计算量；<a href="module_08_ZH.html">第 08 模块</a> 再转为运行预算并加入执行开销。</p>
+<p>本例取 <span class="math-i">T=4096</span>。根据公式 <span class="math-i">6N_{\text{matmul}}+6LdT</span>，按每个词元计算，矩阵乘法项为 39.6441 GFLOP，注意力项为 3.2212 GFLOP，相加后再四舍五入得到 42.87 GFLOP。简化公式 <span class="math-i">6N_{\text{total}}</span> 给出 40.43 GFLOP，低估了 5.7%。它把输入嵌入的查表操作算成了约 0.79 GFLOP 的矩阵乘法，又漏掉了约 3.22 GFLOP 的注意力计算。这两项误差只能部分抵消。将每个词元的计算量乘以训练词元数，就得到了模型的总计算量。<a href="module_08_ZH.html">模块 08</a> 会据此估算训练预算，并考虑执行开销。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么将输出头绑定到输入嵌入不会删除其 <span class="math-i">2Vd</span> FLOP？</p>
 </div>
@@ -119065,7 +119069,7 @@ causal 4,096-token sequence, average: attention 1.07 GFLOP, +8.1%
 one token: attention = matmuls at t = 25,205   (rule 6d = 24,576)
 causal average: attention = matmuls at T = 50,410   (rule 12d = 49,152)
 </code></pre></div>
-<p>上下文 512 个 token 时，注意力仅占 2%，几乎可忽略。在完整 4,096 上下文的最后 token，注意力占总 FLOPs 的 14%（在矩阵乘法成本上增加 16%）；整个训练序列平均只增加 8.1%，因为各位置平均只看到一半上下文。32,768 时，注意力超过总计算的一半。精确交叉点 25,205、50,410 比近似 <span class="math-i">6d</span>、<span class="math-i">12d</span> 高 2.6%，因为 <span class="math-i">N_{\text{matmul}}</span> 比 <span class="math-i">12Ld^2</span> 大 2.6%，包含输出投影（<span class="math-i">Vd = 131{,}072{,}000</span>）和略宽的 FFN。</p>
+<p>上下文 512 个 token 时，注意力仅占 2%，几乎可忽略。在完整 4,096 上下文的最后 token，注意力占总 FLOPs 的 14%（在矩阵乘法成本上增加 16%）；整个训练序列平均只增加 8.1%，因为各位置平均只看到一半上下文。32,768 时，注意力超过总计算的一半。按这里的近似成本公式，交叉点约为 25,205 和 50,410， 比近似 <span class="math-i">6d</span>、<span class="math-i">12d</span> 高 2.6%，因为 <span class="math-i">N_{\text{matmul}}</span> 比 <span class="math-i">12Ld^2</span> 大 2.6%，包含输出投影（<span class="math-i">Vd = 131{,}072{,}000</span>）和略宽的 FFN。</p>
 <h3>第 8 步 — 每个 token 的训练 FLOPs</h3>
 <p>层 <span class="math-i">\mathbf{Y} = \mathbf{X}\mathbf{W}</span> 的反向传播计算两个乘积，其主导计算量都与前向相同：<span class="math-i">\partial\mathcal{L}/\partial\mathbf{X} = (\partial\mathcal{L}/\partial\mathbf{Y})\,\mathbf{W}^\top</span> 传递梯度，<span class="math-i">\partial\mathcal{L}/\partial\mathbf{W} = \mathbf{X}^\top(\partial\mathcal{L}/\partial\mathbf{Y})</span> 计算权重梯度。注意力的两项无参数乘积也如此，所以训练约需三次前向，即每 token <span class="math-i">6N_{\text{matmul}} + 6LdT</span>，对长度 <span class="math-i">T</span> 的因果序列取平均（第 11 节推导）。常用简化公式 <span class="math-i">6N_{\text{total}}</span> 计入全部参数、忽略注意力。代码在 Llama-2-7B 的训练长度 4,096 下比较二者，并拆分两种误差来源。</p>
 <pre><code class="language-python">T = 4096
@@ -119074,14 +119078,14 @@ shortcut = 6 * count(llama2)[&quot;total&quot;]
 matmul_part = 6 * count(llama2)[&quot;n_matmul&quot;]
 attention_part = 6 * llama2.L * llama2.d * T
 lookup_part = 6 * llama2.V * llama2.d        # the input embedding: never multiplied
-print(f&quot;convention, 6 N_matmul + 6LdT: {matmul_part / GFLOP:.2f}&quot;
-      f&quot; + {attention_part / GFLOP:.2f} = {convention / GFLOP:.2f} GFLOP per token&quot;)
+print(f&quot;convention, 6 N_matmul + 6LdT: {matmul_part / GFLOP:.4f}&quot;
+      f&quot; + {attention_part / GFLOP:.4f} = {convention / GFLOP:.4f} GFLOP per token&quot;)
 print(f&quot;shortcut, 6 N_total:           {shortcut / GFLOP:.2f} GFLOP per token,&quot;
       f&quot; {(convention - shortcut) / convention:.1%} low&quot;)
 print(f&quot;  counts the input embedding:  +{lookup_part / GFLOP:.2f} GFLOP never spent&quot;)
 print(f&quot;  leaves out attention:        -{attention_part / GFLOP:.2f} GFLOP&quot;)
 </code></pre>
-<div class="output"><div class="output-label">输出</div><pre><code>convention, 6 N_matmul + 6LdT: 39.64 + 3.22 = 42.87 GFLOP per token
+<div class="output"><div class="output-label">输出</div><pre><code>convention, 6 N_matmul + 6LdT: 39.6441 + 3.2212 = 42.8653 GFLOP per token
 shortcut, 6 N_total:           40.43 GFLOP per token, 5.7% low
   counts the input embedding:  +0.79 GFLOP never spent
   leaves out attention:        -3.22 GFLOP
@@ -120259,7 +120263,7 @@ for T in (512, 2048, 8192):
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

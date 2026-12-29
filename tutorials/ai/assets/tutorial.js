@@ -118,33 +118,69 @@
   function setupChrome() {
     var pb = document.getElementById('progress-bar')
     var dd = document.getElementById('moduleDropdown')
-    if (dd) {
-      var btn = dd.querySelector('.badge')
-      btn.addEventListener('click', function (e) { e.stopPropagation(); var open = dd.classList.toggle('open'); btn.setAttribute('aria-expanded', open ? 'true' : 'false') })
-      document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false') } })
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dd.classList.remove('open') })
-    }
     var side = document.getElementById('sidebar')
+    var toggle = document.getElementById('contents-toggle')
+    var switcher = document.querySelector('a.lang-switch')
+    var translation = switcher && switcher.getAttribute('href')
     var links = side ? Array.prototype.slice.call(side.querySelectorAll('nav a')) : []
-    var anchors = Array.prototype.slice.call(document.querySelectorAll('.section-anchor'))
+    var anchors = Array.prototype.slice.call(document.querySelectorAll('#plan, .section-anchor, .index-body h2[id]'))
     var last = ''
+    if (dd && side && toggle) {
+      var btn = dd.querySelector('.badge')
+      var mobile = window.matchMedia('(max-width: 900px)')
+      function show(panel) {
+        dd.classList.toggle('open', panel === dd)
+        side.classList.toggle('open', panel === side)
+        btn.setAttribute('aria-expanded', String(panel === dd))
+        toggle.setAttribute('aria-expanded', String(panel === side))
+      }
+      btn.addEventListener('click', function () { show(dd.classList.contains('open') ? null : dd) })
+      toggle.addEventListener('click', function () {
+        show(side.classList.contains('open') ? null : side)
+        if (side.classList.contains('open')) {
+          var link = side.querySelector('a.active') || links[0]
+          link.focus()
+        }
+      })
+      mobile.addEventListener('change', function () { show(null) })
+      document.addEventListener('click', function (e) {
+        if (toggle.contains(e.target) || btn.contains(e.target)) return
+        if (side.contains(e.target) && !e.target.closest('a')) return
+        show(null)
+      })
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return
+        if (dd.classList.contains('open')) btn.focus()
+        if (side.classList.contains('open')) toggle.focus()
+        show(null)
+      })
+    }
     function onScroll() {
       var h = document.documentElement
       if (pb) pb.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100) + '%'
       var cur = ''
-      for (var i = 0; i < anchors.length; i++) if (window.scrollY >= anchors[i].offsetTop - 120) cur = anchors[i].id
+      for (var i = 0; i < anchors.length; i++) {
+        if (anchors[i].getBoundingClientRect().top > 95) break
+        cur = anchors[i].id
+      }
       if (cur === last) return
       last = cur
+      // Both editions share stable section IDs. Keep the other language one click away.
+      if (switcher) switcher.href = translation + (cur ? '#' + cur : '')
       for (var j = 0; j < links.length; j++) {
         var on = links[j].getAttribute('href') === '#' + cur
         links[j].classList.toggle('active', on)
-        if (on && side) {
+        if (on) links[j].setAttribute('aria-current', 'location')
+        else links[j].removeAttribute('aria-current')
+        if (on && side && side.clientHeight) {
           var top = links[j].offsetTop
           if (top < side.scrollTop + 60 || top > side.scrollTop + side.clientHeight - 60) side.scrollTop = top - side.clientHeight / 3
         }
       }
     }
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    window.addEventListener('load', onScroll)
     onScroll()
   }
 
@@ -156,7 +192,7 @@
     setupChrome()
     if (window.AIW && window.AIW.mountAll) window.AIW.mountAll(renderMath)
     // a hash may point inside content whose height changed after maths rendered
-    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView() }
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }) }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start)
   else start()

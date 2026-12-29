@@ -4,16 +4,18 @@
 <meta name="description" content="Autoencoders and VAEs, GANs, diffusion models, graph networks, physics-informed networks and neural operators, contrastive learning and mixture of experts: what each one optimises, its equations derived, a worked example in numbers, a lab that runs on a laptop, and how each one fails.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="5">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">AI Series</a><span class="sep">/</span><span class="crumb crumb-now">Module 5</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 5 of 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">Module 5 of 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index.html">Series overview</a>
 <a href="module_01_EN.html">1 &mdash; Machine learning foundations</a>
 <a href="module_02_EN.html">2 &mdash; Neural networks and backpropagation</a>
 <a href="module_03_EN.html">3 &mdash; Convolutional networks</a>
@@ -26,13 +28,14 @@
 <a href="module_10_EN.html">10 &mdash; Inference and serving</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a href="module_05_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">Progress: <span class="side-progress-n">0</span>/5 sessions done</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">Contents</div>
-    <nav><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">A map of the families, and the tools they share</span></a><a href="#s2"><span class="num">2</span><span class="side-t">Autoencoders: bottlenecks, denoising and anomaly detection</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Variational autoencoders: the ELBO and the reparameterisation trick</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Generative adversarial networks</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Diffusion I: the forward process and the training objective</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Diffusion II: sampling, guidance, latent diffusion and cost</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Graph neural networks I: message passing and the GCN</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Graph neural networks II: attention, depth limits and engineering graphs</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Physics-informed neural networks</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Neural operators and surrogate models</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Contrastive and self-supervised learning</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Mixture of experts</span></a><a href="#s13"><span class="num">13</span><span class="side-t">Choosing a family</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">15</span><span class="side-t">Lab 1 — Autoencoders, a VAE and an anomaly detector on 8x8 digits</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">Lab 2 — A diffusion model on two moons, with classifier-free guidance</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">Lab 3 — A graph convolutional network from scratch: single points of failure in fault trees</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">Lab 4 — A physics-informed network for a damped oscillator: forward, failure, fixes and an inverse problem</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">Lab 5 — Contrastive pretraining on unlabelled vibration signals</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">20</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">22</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">23</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">24</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">25</span><span class="side-t">References</span></a></nav>
+    <nav aria-label="Contents"><a href="#plan">Study plan</a><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">A map of the families, and the tools they share</span></a><a href="#s2"><span class="num">2</span><span class="side-t">Autoencoders: bottlenecks, denoising and anomaly detection</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Variational autoencoders: the ELBO and the reparameterisation trick</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Generative adversarial networks</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Diffusion I: the forward process and the training objective</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Diffusion II: sampling, guidance, latent diffusion and cost</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Graph neural networks I: message passing and the GCN</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Graph neural networks II: attention, depth limits and engineering graphs</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Physics-informed neural networks</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Neural operators and surrogate models</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Contrastive and self-supervised learning</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Mixture of experts</span></a><a href="#s13"><span class="num">13</span><span class="side-t">Choosing a family</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">15</span><span class="side-t">Lab 1 — Autoencoders, a VAE and an anomaly detector on 8x8 digits</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">Lab 2 — A diffusion model on two moons, with classifier-free guidance</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">Lab 3 — A graph convolutional network from scratch: single points of failure in fault trees</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">Lab 4 — A physics-informed network for a damped oscillator: forward, failure, fixes and an inverse problem</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">Lab 5 — Contrastive pretraining on unlabelled vibration signals</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">20</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">22</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">23</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">24</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">25</span><span class="side-t">References</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">By the end you can</h3><ul class="outcomes"><li>Derive the ELBO in two ways, compute the closed-form Gaussian KL, and detect posterior collapse from KL per dimension and active units.</li><li>Build an autoencoder anomaly detector, set its threshold from held-out normal data, and report its false-alarm and detection rates against a PCA baseline.</li><li>Derive the optimal GAN discriminator and the Jensen-Shannon objective, explain the non-saturating loss and mode collapse, and state why diffusion displaced GANs for most image work.</li><li>Derive the closed-form forward process of a diffusion model, explain the noise-prediction loss through the ELBO and through the score, and train and sample a 2D diffusion model with classifier-free guidance.</li><li>Compute a GCN layer by hand from the normalised adjacency, implement message passing from an edge list, and explain over-smoothing from the eigenvalues of the propagation matrix.</li><li>Write the loss of a physics-informed network for an ODE or PDE, diagnose the trivial-solution failure, fix it by non-dimensionalising, weighting or hard constraints, and solve an inverse problem.</li><li>Describe DeepONet and the Fourier neural operator and state the checks a surrogate needs before it is used on a new design.</li><li>Derive InfoNCE as a classification loss with its log N bound, and measure with a linear probe what contrastive pretraining buys when labels are few and how the augmentations decide what is learned.</li><li>Count the total and active parameters of a mixture-of-experts model and explain routing collapse and the load-balancing loss.</li><li>Choose among these families for an engineering problem and name the baseline each choice must beat.</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">Before you start</h3><ul><li>Module 01: maximum likelihood and cross-entropy, train/test splits, baselines and leakage, PCA</li><li>Module 02: MLPs, backpropagation and reverse-mode autodiff, Adam, writing a PyTorch training loop</li><li>Module 03: convolution and weight sharing (the GCN analogy); the U-Net by name</li><li>Module 04: attention as a softmax-weighted average (Bahdanau); anomaly detection from forecasting residuals</li><li>Probability: Gaussian densities, expectations, conditional distributions, Jensen’s inequality</li><li>Calculus and linear algebra: the chain rule, eigenvalues and eigenvectors of symmetric matrices, second-order linear ODEs (the damped oscillator)</li></ul>
-<h3 class="glance-h">You will need</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x (the CPU build is enough; Google Colab is the free option if you want a GPU, which no lab needs)</li><li>NumPy</li><li>scikit-learn (load_digits, make_moons, PCA, LogisticRegression, KNeighborsClassifier, NearestNeighbors, roc_auc_score)</li><li>SciPy (scipy.optimize.curve_fit in Lab 4)</li><li>matplotlib</li></ul></div>
+<h3 class="glance-h">You will need</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x (the CPU build is enough; Google Colab is the free option if you want a GPU, which no lab needs)</li><li>NumPy</li><li>scikit-learn (load_digits, make_moons, PCA, LogisticRegression, KNeighborsClassifier, NearestNeighbors, roc_auc_score)</li><li>SciPy (scipy.optimize.curve_fit in Lab 4)</li><li>matplotlib</li></ul>
+<p class="lab-links"><a href="index.html#setup">Set up Python</a> · <a href="ai-labs.zip">Download all labs (ZIP)</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">Study plan</h2><span class="plan-total">10 h 12 min</span></div><p class="plan-lead">Five study sessions, with about ten hours of scheduled activities. Allow 10–15 hours including derivations, reruns and review. Tick a session when you finish it; your progress is kept in this browser.</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">Session 1</span><span class="session-min">1 h 56 min</span></div><div class="session-title">Autoencoders and variational autoencoders</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s1">Read Sections 1–2: the map of the families with their shared toolkit, then autoencoders and anomaly detection.</a></span><span class="act-min">27</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e1">Exercise 1: what an unconstrained autoencoder learns.</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s3">Read Section 3: variational autoencoders, the ELBO and the reparameterisation trick.</a></span><span class="act-min">27</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e2">Exercise 2: the ELBO two ways and the Gaussian KL.</a></span><span class="act-min">12</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1: autoencoders, a VAE and an anomaly detector on 8×8 digits.</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e3">Exercise 3: diagnosing partial posterior collapse.</a></span><span class="act-min">5</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m05:s1"> Done</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">Session 2</span><span class="session-min">2 h 08 min</span></div><div class="session-title">Adversarial and diffusion models</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s4">Read Section 4: generative adversarial networks.</a></span><span class="act-min">15</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e4">Exercises 4–5: the optimal discriminator and the Jensen–Shannon divergence, and how to detect mode collapse.</a></span><span class="act-min">15</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s5">Read Section 5 with the diffusion explorer: the forward process and the training objective.</a></span><span class="act-min">26</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e6">Exercise 6: derive the closed-form forward process.</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s6">Read Section 6: sampling, guidance, latent diffusion and cost.</a></span><span class="act-min">17</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab2">Lab 2: a diffusion model on two moons, with classifier-free guidance.</a></span><span class="act-min">45</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m05:s2"> Done</label></div>
@@ -895,7 +899,7 @@ it depends on what the anomalies look like.</p>
 <p><a href="#lab1">Lab 1</a> trains the <span class="math-i">d_z = 8</span> autoencoder on digits 0–8 only, holding out 20% of them for
 validation. The 95th percentile of validation errors is 0.0261 per pixel. On the test set, 4.0%
 of normal digits exceed it (the false-alarm rate, close to the intended 5%), and 58.3% of the 9s
-do (the detection rate). The ROC AUC, which averages over all thresholds, is 0.952.</p>
+do (the detection rate). The ROC AUC, the area under the ROC curve, is 0.952.</p>
 <p>The classical baseline from process monitoring is PCA with 8 components, scoring each input by
 its squared prediction error, the <strong>Q statistic</strong> <span class="math-i">\|\mathbf{x} - \mathbf{U}\mathbf{U}^\top\mathbf{x}\|^2</span>.
 It reaches an AUC of 0.791 and, at its own 95th-percentile threshold, detects 22.2% of the 9s
@@ -950,9 +954,11 @@ which needs <span class="math-i">p_\theta(\mathbf{x})</span>, the quantity we co
 <div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
 <p><a href="../ai-maths/module_09_EN.html#elbo">Maths for AI and LLMs, Module 9</a> derives the bound on a two-state model and computes the gap exactly.</p>
 </div>
-<p>Bring in an approximate posterior <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span>, any density we can sample
-and evaluate, and use it as an importance distribution. Multiply and divide by it inside the
-integral, then apply Jensen’s inequality (<a href="#s1">Section 1</a>):</p>
+<p>Use a tractable approximate posterior <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> as an importance
+distribution. Assume it is positive wherever the joint density is positive, and the log
+expectations below are finite. The Gaussian examples satisfy these conditions. Multiply
+and divide by this density inside the integral and apply Jensen’s inequality
+(<a href="#s1">Section 1</a>).</p>
 <div class="math-d">\begin{aligned}
 \log p_\theta(\mathbf{x})
 &amp;= \log \int q_\phi(\mathbf{z} \mid \mathbf{x})\, \frac{p_\theta(\mathbf{x} \mid \mathbf{z})\, p(\mathbf{z})}{q_\phi(\mathbf{z} \mid \mathbf{x})}\, d\mathbf{z}
@@ -3790,47 +3796,51 @@ dimensions, so the KL is a sum of the univariate formula of <a href="#s1">Sectio
 = \frac12 \sum_{j=1}^{d_z} \left(\mu_j^2 + \sigma_j^2 - \log \sigma_j^2 - 1\right).</div>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The KL term in two dimensions</div>
 <p>Let <span class="math-i">\boldsymbol{\mu} = (1.0, -0.5)</span> and <span class="math-i">\boldsymbol{\sigma} = (0.5, 1.0)</span>.</p>
-<p>Dimension 1: <span class="math-i">\tfrac12(1 + 0.25 - \log 0.25 - 1) = \tfrac12(0.25 + 1.3863) = 0.8181</span>.</p>
+<p>Dimension 1: <span class="math-i">\tfrac12(1 + 0.25 - \log 0.25 - 1) \approx \tfrac12(0.25 + 1.38629) \approx 0.8181</span>.</p>
 <p>Dimension 2: <span class="math-i">\tfrac12(0.25 + 1 - 0 - 1) = 0.125</span>.</p>
-<p>Total: 0.9431 nats. The first dimension pays mainly for its narrow width (<span class="math-i">-\log\sigma_1^2 = 1.386</span>),
-not for its mean; the second pays only for its mean. Being sure about a code costs as much as
-moving it.</p>
+<p>Total, 0.9431 nats. In dimension 1 the mean shift contributes <span class="math-i">\tfrac12(1.0)^2=0.5</span>
+and the narrower width contributes <span class="math-i">\tfrac12(0.25-\log 0.25-1)\approx0.3181</span>.
+Dimension 2 pays only for moving its mean. Adding the two contributions separately
+avoids mistaking the log term alone for the cost of the width.</p>
 </div>
 <h3>Getting a gradient through the sample</h3>
 <div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
 <p><a href="../ai-maths/module_09_EN.html#reparameterisation">Maths for AI and LLMs, Module 9</a> checks the reparameterised gradient against an exact answer.</p>
 </div>
-<p>The reconstruction term is an expectation under <span class="math-i">q_\phi</span>, which depends on the encoder’s
-parameters: the problem left open in <a href="#s1">Section 1</a>. There are two answers.</p>
+<p>The reconstruction term is an expectation under the encoder distribution <span class="math-i">q_\phi</span>.
+How do we differentiate it when <span class="math-i">q_\phi</span> itself varies with the parameters?
+This is the question from <a href="#s1">Section 1</a>. Assume a fixed support and enough
+regularity to interchange differentiation and integration.</p>
 <p>The <strong>score-function</strong> (REINFORCE) estimator uses
 <span class="math-i">\nabla_\phi q_\phi = q_\phi \nabla_\phi \log q_\phi</span>:</p>
 <div class="math-d">\nabla_\phi \E_{q_\phi}[f(\mathbf{z})] = \int f(\mathbf{z})\, q_\phi(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\, d\mathbf{z}
 = \E_{q_\phi}\!\left[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\right].</div>
-<p>It is unbiased and works even for discrete <span class="math-i">\mathbf{z}</span>, but its variance is high, because each
-sample multiplies the size of <span class="math-i">f</span> by a random direction. For <span class="math-i">f(z) = z^2</span> and
-<span class="math-i">q = \mathcal{N}(\mu, 1)</span> at <span class="math-i">\mu = 1</span>, the per-sample estimate <span class="math-i">z^2(z - 1)</span> has mean 2, the true
-gradient, and variance 30.</p>
-<p>The <strong>reparameterisation trick</strong> writes the sample as a deterministic function of the parameters
-and a noise input whose distribution does not depend on them:</p>
+<p>This estimator is unbiased when <span class="math-i">f</span> has no direct parameter dependence. It also
+works for discrete <span class="math-i">\mathbf{z}</span> by replacing the integral with a sum. Its variance
+can be large. For <span class="math-i">f(z) = z^2</span> and <span class="math-i">q = \mathcal{N}(\mu, 1)</span> at <span class="math-i">\mu = 1</span>, the estimate
+<span class="math-i">z^2(z - 1)</span> has mean 2, the true gradient. With <span class="math-i">u=z-1</span> standard normal its second
+moment is <span class="math-i">\E[(1+u)^4u^2]=1+6\cdot3+15=34</span>, so its variance is <span class="math-i">34-2^2=30</span>.</p>
+<p>The <a href="https://arxiv.org/pdf/1312.6114" target="_blank" rel="noopener"><strong>reparameterisation trick</strong></a> expresses a sample as a
+differentiable transformation of parameters and noise drawn from a fixed distribution.</p>
 <div class="math-d">\mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon},
 \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 \qquad
 \nabla_\phi \E_{\boldsymbol{\epsilon}}\big[f(\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon})\big]
 = \E_{\boldsymbol{\epsilon}}\big[\nabla_\phi f(\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon})\big].</div>
-<p>The gradient moves inside because the expectation is now over <span class="math-i">\boldsymbol{\epsilon}</span>, which
-<span class="math-i">\phi</span> does not touch. Per dimension, <span class="math-i">\partial z_j/\partial \mu_j = 1</span> and
-<span class="math-i">\partial z_j/\partial \sigma_j = \epsilon_j</span>. In the same example the estimate is <span class="math-i">2z</span>, with
-mean 2 and variance 4, against the score function’s 30. The trick needs
-a continuous <span class="math-i">\mathbf{z}</span> and a differentiable <span class="math-i">f</span>.</p>
+<p>Now the expectation is over <span class="math-i">\boldsymbol{\epsilon}</span> with a distribution independent of
+<span class="math-i">\phi</span>. Hold the draw of <span class="math-i">\boldsymbol{\epsilon}</span> fixed when taking the derivative.
+Per dimension, <span class="math-i">\partial z_j/\partial \mu_j = 1</span> and
+<span class="math-i">\partial z_j/\partial \sigma_j = \epsilon_j</span>. For the same example the estimate
+of the mean gradient is <span class="math-i">2z</span>, with mean 2 and variance 4, compared with 30 above.
+This pathwise method requires a differentiable path through <span class="math-i">\mathbf{z}</span> and <span class="math-i">f</span>.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">One reparameterised sample</div>
 <p>With <span class="math-i">\boldsymbol{\mu} = (1.0, -0.5)</span>, <span class="math-i">\boldsymbol{\sigma} = (0.5, 1.0)</span> and the draw
 <span class="math-i">\boldsymbol{\epsilon} = (0.3, -1.2)</span>:</p>
 <div class="math-d">\mathbf{z} = (1.0 + 0.5 \times 0.3,\ -0.5 + 1.0 \times (-1.2)) = (1.15,\ -1.70).</div>
-<p>The local derivatives are <span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\mu} = (1, 1)</span> and
-<span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \boldsymbol{\epsilon} = (0.3, -1.2)</span>. A gradient
-arriving at <span class="math-i">\mathbf{z}</span> from the decoder reaches <span class="math-i">\boldsymbol{\mu}</span> and <span class="math-i">\boldsymbol{\sigma}</span>
-through an ordinary multiply and add; <span class="math-i">\boldsymbol{\epsilon}</span> is an input, like a data
-value (Figure 5.4).</p>
+<p>The Jacobians are <span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\mu} = \mathbf{I}_2</span> and
+<span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \operatorname{diag}(0.3,-1.2)</span>.
+An incoming gradient <span class="math-i">\mathbf{g}</span> therefore reaches the mean unchanged and the
+standard deviation as <span class="math-i">\mathbf{g}\odot\boldsymbol{\epsilon}</span> (Figure 5.4).</p>
 </div>
 <figure class="fig" id="fig-05-4"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 364" width="760" height="364" font-family="DM Sans, system-ui, -apple-system, Segoe UI, sans-serif">
 <defs><marker id="fig-05-4__ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="fig-05-4__ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker><marker id="fig-05-4__ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="fig-05-4__ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker></defs>
@@ -3900,17 +3910,20 @@ both summed into −ELBO. Dashed red gradient arrows flow back through <span cla
 <span class="math-i">\boldsymbol{\mu}</span> and <span class="math-i">\boldsymbol{\sigma}</span> and, visibly, not into <span class="math-i">\boldsymbol{\epsilon}</span>.</p>
 </figcaption></figure>
 <h3>The decoder’s likelihood sets the exchange rate</h3>
-<p>The reconstruction term is a log-likelihood, so the decoder must be given a noise model. For
-intensities in <span class="math-i">[0, 1]</span> a <strong>Bernoulli</strong> decoder outputs one logit per pixel and
-<span class="math-i">-\log p_\theta(\mathbf{x} \mid \mathbf{z})</span> is the binary cross-entropy summed over pixels. A
-<strong>Gaussian</strong> decoder <span class="math-i">\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})</span> gives</p>
+<p>For <strong>binary</strong> pixels a Bernoulli decoder outputs one logit per pixel.
+With conditionally independent pixels, <span class="math-i">-\log p_\theta(\mathbf{x} \mid \mathbf{z})</span>
+is the sum of their binary cross-entropies. Lab 1 uses intensities in <span class="math-i">[0,1]</span>.
+With fractional targets this same expression is a soft-label loss, equivalent to
+averaging the binary loss over random binarisation at fixed logits.
+<a href="https://arxiv.org/pdf/1907.06845" target="_blank" rel="noopener">A continuous likelihood needs a normalised density</a>.
+A <strong>Gaussian</strong> decoder <span class="math-i">\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})</span> gives</p>
 <div class="math-d">-\log p_\theta(\mathbf{x} \mid \mathbf{z}) = \frac{\|\mathbf{x} - \hat{\mathbf{x}}\|^2}{2\sigma_x^2} + \frac{d_x}{2}\log(2\pi\sigma_x^2).</div>
-<p>A summed squared error is this with <span class="math-i">\sigma_x^2 = 1/2</span> and the constant dropped. For pixels in
-<span class="math-i">[0, 1]</span> that is a noise standard deviation of 0.71, a model that says the image is barely
-determined by its code. The value of <span class="math-i">\sigma_x</span> is the exchange rate between reconstruction and
-KL: a small <span class="math-i">\sigma_x</span> makes every unit of error expensive and pays for information in
-<span class="math-i">\mathbf{z}</span>; a large one makes the KL dominate. The <strong>beta-VAE</strong> (Higgins et al. 2017) writes
-the trade-off explicitly, weighting the KL by <span class="math-i">\beta</span>; <span class="math-i">\beta = 1</span> is the ELBO.</p>
+<p>Summed squared error drops the constant and takes <span class="math-i">\sigma_x^2 = 1/2</span>. The implied
+noise standard deviation is about 0.71, large for pixels in <span class="math-i">[0,1]</span>. A smaller fixed
+<span class="math-i">\sigma_x</span> gives reconstruction more weight relative to the KL, making it worthwhile
+to encode extra information in <span class="math-i">\mathbf{z}</span>. A larger <span class="math-i">\sigma_x</span> does the opposite.
+The <strong>beta-VAE</strong> (Higgins et al. 2017) weights the KL by <span class="math-i">\beta</span> explicitly.
+With an actual likelihood, <span class="math-i">\beta=1</span> gives the usual ELBO, whose negative we minimise.</p>
 <p>The class below is the compact VAE used in <a href="#lab1">Lab 1</a>, with its likelihood stated:</p>
 <pre><code class="language-python">import torch
 import torch.nn as nn
@@ -3922,7 +3935,7 @@ class VAE(nn.Module):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = 1.0  # KL weight; 1 gives the ELBO itself
+        self.beta = 1.0  # KL weight; 1 gives the standard weighting
 
     def forward(self, x):
         mu, logvar = self.enc(x).chunk(2, dim=-1)
@@ -3936,11 +3949,11 @@ class VAE(nn.Module):
 
 
 def bernoulli_recon(logits, x):
-    &quot;&quot;&quot;-log p(x|z) for pixels in [0, 1]: decoder outputs are Bernoulli logits.&quot;&quot;&quot;
+    &quot;&quot;&quot;Summed binary cross-entropy per image, with possibly fractional targets.&quot;&quot;&quot;
     return F.binary_cross_entropy_with_logits(logits, x, reduction=&quot;sum&quot;) / len(x)
 </code></pre>
-<p>Swapping <code>recon</code> for <code>bernoulli_recon(xhat, x)</code> gives the Bernoulli decoder that Lab 1 uses for
-its main results.</p>
+<p>Swapping <code>recon</code> for <code>bernoulli_recon(xhat, x)</code> gives the soft-target loss used for
+Lab 1’s main results.</p>
 <h3>Posterior collapse</h3>
 <p><strong>Posterior collapse</strong> is the state in which <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> is close to the
 prior for every <span class="math-i">\mathbf{x}</span>, in some dimensions or all of them, and the decoder learns to ignore
@@ -3952,7 +3965,8 @@ those dimensions. It has two causes. The KL weight may be too large for the reco
 mean code moves as the input changes. The usual fixes are KL warm-up (ramp <span class="math-i">\beta</span> from 0),
 free bits (Kingma et al. 2016: no KL penalty below a floor of nats per dimension), <span class="math-i">\beta \le 1</span>
 and a better-scaled likelihood.</p>
-<p><a href="#lab1">Lab 1</a> measures this on the test digits with <span class="math-i">d_z = 8</span> and a Bernoulli decoder:</p>
+<p><a href="#lab1">Lab 1</a> measures this on test digits with <span class="math-i">d_z = 8</span>. The first three settings
+use binary cross-entropy with fractional targets.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3965,13 +3979,13 @@ and a better-scaled likelihood.</p>
 <tbody>
 <tr>
 <td><span class="math-i">\beta = 0.5</span></td>
-<td>6.5</td>
+<td>6.51</td>
 <td>8</td>
 <td>18.9</td>
 </tr>
 <tr>
 <td><span class="math-i">\beta = 1</span></td>
-<td>3.6</td>
+<td>3.57</td>
 <td>6</td>
 <td>21.0</td>
 </tr>
@@ -3983,28 +3997,27 @@ and a better-scaled likelihood.</p>
 </tr>
 <tr>
 <td><span class="math-i">\beta = 1</span>, summed squared error</td>
-<td>0.5</td>
+<td>0.48</td>
 <td>3</td>
 <td>not comparable (another likelihood)</td>
 </tr>
 </tbody>
 </table></div>
-<p>At <span class="math-i">\beta = 4</span> collapse is the optimum, not an accident of training. The <span class="math-i">\beta = 1</span> solution,
-scored under the <span class="math-i">\beta = 4</span> objective, costs <span class="math-i">21.0 + 4 \times 3.6 = 35.4</span> nats; the collapsed one
-costs <span class="math-i">27.2 + 4 \times 0 = 27.2</span>. Using the code saves 6.2 nats of reconstruction but costs
-14.4 in weighted KL. That is why warm-up does not rescue it: in Lab 1’s first Try-this item a ramp to <span class="math-i">\beta = 4</span>
-still collapses (KL 0.01 nats, no active units), while a ramp to <span class="math-i">\beta = 1</span> raises the active
-units from 6 to 8. Warm-up fixes collapse caused by the path of optimisation, not collapse built
-into the objective. The summed-squared-error row is the <span class="math-i">\sigma_x^2 = 1/2</span> effect: reconstruction
-is cheap to give up, and only three dimensions stay in use.</p>
+<p>Compare two fitted models under the <span class="math-i">\beta=4</span> objective. Using the displayed
+test averages, the <span class="math-i">\beta=1</span> model scores <span class="math-i">21.0+4\times3.57=35.28</span> nats and the
+collapsed model scores <span class="math-i">27.2+4\times0=27.2</span>. The reconstruction gain of 6.2 nats
+is smaller than the weighted KL cost of 14.28. The comparison favours collapse
+among these two fits. It does not establish a global optimum.</p>
+<p>In Lab 1’s warm-up experiment a ramp to <span class="math-i">\beta=4</span> still gave a KL of 0.01 nats
+and no active units. A ramp to <span class="math-i">\beta=1</span> raised the active count from 6 to 8.
+The squared-error run, with <span class="math-i">\sigma_x^2=1/2</span>, had only three active units.</p>
 <h3>Blurry samples, and what VAEs are for</h3>
-<p>VAE samples are blurred. A code is consistent with many slightly different images, and a decoder
-trained on a Gaussian or Bernoulli likelihood outputs their average, which is smooth where they
-disagree. VAEs are valued instead for their latent space: smooth, close to the prior everywhere,
-so that every point decodes to something plausible and a straight line between two codes is a
-sensible interpolation. In engineering terms it is a latent design space. And a VAE-style
-autoencoder, with a light KL penalty and an adversarial term to keep it sharp, is the compressor
-inside latent diffusion (<a href="#s6">Section 6</a>).</p>
+<p>When several images are consistent with a code, the mean predicted under a
+factorised Gaussian or Bernoulli model can look blurry. Random pixel draws add
+variation. The KL penalty encourages codes near the prior and often makes
+interpolation useful, but it cannot guarantee a plausible image at every point.
+A VAE-style autoencoder with a light KL penalty and an adversarial term can
+compress images for latent diffusion (<a href="#s6">Section 6</a>).</p>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>What is the gap between <span class="math-i">\log p_\theta(\mathbf{x})</span> and the ELBO?</p>
 </div>
@@ -4014,23 +4027,26 @@ KL from the approximate posterior to the true one, by identity (5.3). It is zero
 equals the true posterior.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
-<p>Why can you not back-propagate through “draw <span class="math-i">\mathbf{z}</span> from <span class="math-i">\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)</span>”
-directly, and what does the reparameterisation change?</p>
+<p>What gradient path does reparameterisation create when sampling
+<span class="math-i">\mathbf{z} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)</span>?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>Drawing a sample is not a differentiable function of <span class="math-i">\boldsymbol{\mu}</span> and
-<span class="math-i">\boldsymbol{\sigma}</span>: the number that comes out carries no derivative. Writing
-<span class="math-i">\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}</span> with
-<span class="math-i">\boldsymbol{\epsilon}</span> as an external input makes <span class="math-i">\mathbf{z}</span> a differentiable function of both,
-with <span class="math-i">\partial z_j/\partial\mu_j = 1</span> and <span class="math-i">\partial z_j/\partial\sigma_j = \epsilon_j</span>.</p>
+<p>An opaque sampler returning a detached value breaks the path to <span class="math-i">\boldsymbol{\mu}</span>
+and <span class="math-i">\boldsymbol{\sigma}</span>. Writing
+<span class="math-i">\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}</span>
+makes <span class="math-i">\mathbf{z}</span> differentiable in both for fixed <span class="math-i">\boldsymbol{\epsilon}</span>.
+Then <span class="math-i">\partial z_j/\partial\mu_j=1</span> and <span class="math-i">\partial z_j/\partial\sigma_j=\epsilon_j</span>.
+<a href="https://docs.pytorch.org/docs/2.9/distributions.html" target="_blank" rel="noopener">PyTorch distributions</a>
+expose this path through <code>rsample()</code> for supported distributions.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
-<p>A VAE’s KL term is 0.00 nats in every dimension. What do its samples look like, and why?</p>
+<p>Every dimension’s average KL rounds to 0.00 nats. What would you check next?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>All alike, roughly an average image. Each <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> equals the prior,
-so <span class="math-i">\mathbf{z}</span> carries no information about <span class="math-i">\mathbf{x}</span> and the decoder has learned to ignore
-it; whatever code is drawn, the output is the same.</p>
+<p>This suggests <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> is close to the prior on average.
+Decode several draws of <span class="math-i">\mathbf{z}</span> and compare the predicted means. If the decoder
+ignores the code, the means barely change. Rounding alone cannot establish exact
+independence from <span class="math-i">\mathbf{x}</span>.</p>
 </div></details>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>Generative adversarial networks</h2></div>
@@ -4091,12 +4107,9 @@ on <span class="math-i">D</span> with a step on <span class="math-i">G</span> (F
 <p>Write the second expectation over <span class="math-i">\mathbf{x} = G(\mathbf{z})</span>, so that both terms are integrals
 over <span class="math-i">\mathbf{x}</span>:</p>
 <div class="math-d">V(G, D) = \int \Big[p_{\text{data}}(\mathbf{x}) \log D(\mathbf{x}) + p_g(\mathbf{x}) \log\big(1 - D(\mathbf{x})\big)\Big]\, d\mathbf{x}.</div>
-<p>For a fixed <span class="math-i">G</span>, <span class="math-i">D</span> can choose its value at each <span class="math-i">\mathbf{x}</span> separately, so maximise the
-integrand pointwise. With <span class="math-i">a = p_{\text{data}}(\mathbf{x})</span> and <span class="math-i">b = p_g(\mathbf{x})</span>,
-<span class="math-i">h(y) = a\log y + b\log(1 - y)</span> has <span class="math-i">h'(y) = a/y - b/(1 - y)</span>, which is zero at <span class="math-i">y = a/(a + b)</span>, a
-maximum since <span class="math-i">h</span> is concave. So</p>
+<p>For a fixed <span class="math-i">G</span>, an unrestricted <span class="math-i">D</span> can maximise the integrand at each <span class="math-i">\mathbf{x}</span> separately. Write <span class="math-i">a = p_{\text{data}}(\mathbf{x})</span> and <span class="math-i">b = p_g(\mathbf{x})</span>. When both are positive, <span class="math-i">h(y) = a\log y + b\log(1 - y)</span> is strictly concave and <span class="math-i">h'(y) = a/y - b/(1 - y)</span> vanishes at <span class="math-i">y = a/(a + b)</span>. If only one density is positive, the optimum is 1 for real data alone and 0 for generated data alone. Where both vanish, any choice works. Thus <a href="https://arxiv.org/pdf/1406.2661" target="_blank" rel="noopener">the optimal discriminator</a> on the union of the two positive-density regions is</p>
 <div class="math-d">D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.</div>
-<p>The optimal discriminator estimates a density ratio: <span class="math-i">D^*/(1 - D^*) = p_{\text{data}}/p_g</span>.
+<p>Where <span class="math-i">p_g &gt; 0</span>, the optimal discriminator gives a density ratio <span class="math-i">D^*/(1 - D^*) = p_{\text{data}}/p_g</span>.
 Substitute it and write <span class="math-i">p_{\text{data}} + p_g = 2m</span>, with <span class="math-i">m</span> the mixture:</p>
 <div class="math-d">\begin{aligned}
 V(G, D^*) &amp;= \E_{p_{\text{data}}}\!\left[\log \frac{p_{\text{data}}}{2m}\right] + \E_{p_g}\!\left[\log \frac{p_g}{2m}\right]
@@ -4105,8 +4118,7 @@ V(G, D^*) &amp;= \E_{p_{\text{data}}}\!\left[\log \frac{p_{\text{data}}}{2m}\rig
 \end{aligned}</div>
 <p>where the <strong>Jensen–Shannon divergence</strong> is
 <span class="math-i">\mathrm{JSD}(p \,\|\, q) = \tfrac12 D_{\KL}(p \,\|\, m) + \tfrac12 D_{\KL}(q \,\|\, m)</span>. It is
-zero only when the two are equal, so against a perfect discriminator the generator minimises the
-JSD, and the game’s value <span class="math-i">-\log 4</span> is reached exactly when <span class="math-i">p_g = p_{\text{data}}</span>.</p>
+zero only when the two are equal, so with an optimal discriminator the original minimax objective minimises the JSD, and the game’s value <span class="math-i">-\log 4</span> is reached exactly when <span class="math-i">p_g = p_{\text{data}}</span>.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The optimal discriminator on three points</div>
 <p>Let <span class="math-i">p_{\text{data}} = (0.5, 0.5, 0)</span> and <span class="math-i">p_g = (0, 0.5, 0.5)</span> on three points. Then
 <span class="math-i">D^* = \big(0.5/0.5,\ 0.5/1,\ 0/0.5\big) = (1, 0.5, 0)</span>, and</p>
@@ -4114,9 +4126,7 @@ JSD, and the game’s value <span class="math-i">-\log 4</span> is reached exact
 <p>Check through the JSD: <span class="math-i">m = (0.25, 0.5, 0.25)</span>;
 <span class="math-i">D_{\KL}(p_{\text{data}} \,\|\, m) = 0.5\log 2 + 0.5\log 1 = 0.3466</span>, and the same for <span class="math-i">p_g</span>, so
 <span class="math-i">\mathrm{JSD} = 0.3466</span> and <span class="math-i">-1.3863 + 2 \times 0.3466 = -0.6931</span>.</p>
-<p>With <span class="math-i">p_g = p_{\text{data}}</span>, <span class="math-i">D^* = 1/2</span> everywhere and <span class="math-i">V = -\log 4 = -1.3863</span>, the minimum. With
-disjoint <span class="math-i">p_{\text{data}} = (1, 0)</span> and <span class="math-i">p_g = (0, 1)</span>, <span class="math-i">D^* = (1, 0)</span>, <span class="math-i">V = 0</span> and
-<span class="math-i">\mathrm{JSD} = \log 2 = 0.6931</span>, its maximum.</p>
+<p>With <span class="math-i">p_g = p_{\text{data}}</span>, <span class="math-i">D^* = 1/2</span> wherever the common density is positive and <span class="math-i">V = -\log 4 \approx -1.3863</span>, its minimum. With disjoint <span class="math-i">p_{\text{data}} = (1, 0)</span> and <span class="math-i">p_g = (0, 1)</span>, <span class="math-i">D^* = (1, 0)</span>, <span class="math-i">V = 0</span> and <span class="math-i">\mathrm{JSD} = \log 2 \approx 0.6931</span>, its maximum.</p>
 </div>
 <h3>Saturation and the non-saturating loss</h3>
 <p>The analysis assumes <span class="math-i">D</span> is optimal, but training is a sequence of gradient steps, and the
@@ -5794,11 +5804,7 @@ Gaussian modes. GAN samples at four training snapshots sit on one or two modes t
 snapshot to snapshot. Beside them, diffusion samples cover all eight modes.</p>
 </figcaption></figure>
 <h3>Disjoint supports and the Wasserstein distance</h3>
-<p>Real data, such as images, lie close to low-dimensional sets inside a huge space, and so do the
-generator’s samples early on. Two such sets typically do not overlap. Then <span class="math-i">m</span> is half of each on
-its own support, <span class="math-i">D_{\KL}(p \,\|\, m) = \log 2</span> for both, and the JSD is <span class="math-i">\log 2</span> however far
-apart the two distributions are. A divergence that is constant under every small move gives the
-generator no direction.</p>
+<p>Real and generated images can concentrate near different low-dimensional sets. Consider the limiting case of disjoint supports. On each support <span class="math-i">m</span> is half the corresponding density, so <span class="math-i">D_{\KL}(p \,\|\, m) = \log 2</span> for either distribution. The JSD stays at <span class="math-i">\log 2</span> however far apart the supports are. Moving them closer gives the generator no signal from this divergence while they remain disjoint.</p>
 <p>The <strong>Wasserstein-1</strong> or <strong>earth mover’s distance</strong> measures how far mass must travel:</p>
 <div class="math-d">W(p, q) = \inf_{\gamma \in \Pi(p, q)} \E_{(\mathbf{x}, \mathbf{y}) \sim \gamma}\,\|\mathbf{x} - \mathbf{y}\|,</div>
 <p>where <span class="math-i">\Pi(p, q)</span> is the set of joint distributions (couplings) with marginals <span class="math-i">p</span> and <span class="math-i">q</span>. The
@@ -5864,14 +5870,14 @@ a regression. Train one network to undo every step, then start from pure noise a
 repeatedly. This section builds the destruction process and derives the regression loss; <a href="#s6">Section 6</a>
 turns the trained network into a sampler.</p>
 <h3>The forward process</h3>
-<p>Fix a number of steps <span class="math-i">T</span> and a <strong>noise schedule</strong> <span class="math-i">\beta_1, \dots, \beta_T</span>, small positive numbers.
+<p>Fix a number of steps <span class="math-i">T</span> and a <strong>noise schedule</strong> <span class="math-i">\beta_1, \dots, \beta_T</span>, with each value strictly between 0 and 1.
 The <strong>forward process</strong> adds noise one step at a time:</p>
 <div class="math-d">q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}\big(\sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\ \beta_t \mathbf{I}\big), \qquad t = 1, \dots, T.</div>
 <p>With <span class="math-i">\alpha_t = 1 - \beta_t</span>, one step is <span class="math-i">\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t</span>
 with fresh <span class="math-i">\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})</span>. The shrink factor
 <span class="math-i">\sqrt{1-\beta_t}</span> is there for a reason. If a coordinate of <span class="math-i">\mathbf{x}_{t-1}</span> has unit variance, the
-variance of <span class="math-i">\mathbf{x}_t</span> is <span class="math-i">(1-\beta_t) \cdot 1 + \beta_t = 1</span>: data standardised to unit
-variance stay at unit variance, and the process converges to <span class="math-i">\mathcal{N}(\mathbf{0}, \mathbf{I})</span>
+variance of that coordinate of <span class="math-i">\mathbf{x}_t</span> is <span class="math-i">(1-\beta_t) \cdot 1 + \beta_t = 1</span>: data standardised to unit
+variance stay at unit variance, and as <span class="math-i">\prod_{s=1}^t\alpha_s\to0</span> the distribution converges to <span class="math-i">\mathcal{N}(\mathbf{0}, \mathbf{I})</span>
 rather than drifting off to ever larger values, as plain added noise would.</p>
 <p>Nothing here is learned. The forward process has no parameters; the schedule is chosen by hand.</p>
 <p><strong>The closed form.</strong> Training needs <span class="math-i">\mathbf{x}_t</span> for a random <span class="math-i">t</span>, and running <span class="math-i">t</span> steps to get it
@@ -7792,15 +7798,7 @@ L 531.5 273.5
 <p>Figure 5.9 shows where the work is done. Over the first 100 of Lab 2’s 200 steps the distance barely
 moves (0.246 to 0.212; pure Gaussian draws give 0.242); the moons form in the last 50 steps, ending at
 0.022 against 0.013 for fresh data.</p>
-<p><strong>The first step.</strong> The update divides by <span class="math-i">\sqrt{\alpha_t}</span>, multiplying any error in
-<span class="math-i">\boldsymbol{\epsilon}_\theta</span>; usually <span class="math-i">\alpha_t</span> is close to 1. The cosine schedule’s clip at
-<span class="math-i">\beta_T = 0.999</span> makes the first step’s factor <span class="math-i">1/\sqrt{0.001} = 31.6</span>. Lab 2 therefore caps
-<span class="math-i">\beta_t</span> at 0.5 with <span class="math-i">T = 200</span>: <span class="math-i">\bar\alpha_T</span> is still <span class="math-i">6.8 \times 10^{-5}</span>, and the factor is
-<span class="math-i">1/\sqrt{0.5} = 1.41</span>. On Lab 2’s data the 0.999 clip need not do harm (a copy of the lab retrained
-with it gave a precision-like distance of 0.019 at <span class="math-i">w = 7</span>), but a prototype run with it
-diverged, and the cap costs nothing. An
-equivalent fix keeps the schedule: compute <span class="math-i">\hat{\mathbf{x}}_0</span>, clip it to the
-data range, and step to the posterior mean <span class="math-i">\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \hat{\mathbf{x}}_0)</span> of (5.5).</p>
+<p><strong>The first step.</strong> The update divides its entire bracket by <span class="math-i">\sqrt{\alpha_t}</span>. At <span class="math-i">\beta_T=0.999</span> the outer factor is <span class="math-i">1/\sqrt{0.001}\approx31.6</span>. Lab 2 caps <span class="math-i">\beta_t</span> at 0.5 with <span class="math-i">T=200</span>. This gives <span class="math-i">\bar\alpha_T\approx6.8\times10^{-5}</span> and an outer factor of <span class="math-i">1/\sqrt{0.5}\approx1.41</span>. The full coefficient on the error in <span class="math-i">\boldsymbol{\epsilon}_\theta</span> also includes the factor <span class="math-i">\beta_T/\sqrt{1-\bar\alpha_T}</span>. A smaller cap reduces sensitivity but leaves more signal at the endpoint. Another option keeps the schedule, clips <span class="math-i">\hat{\mathbf{x}}_0</span> to the data range and uses the posterior mean <span class="math-i">\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t,\hat{\mathbf{x}}_0)</span> of (5.5) for the mean of the reverse step.</p>
 <h3>Fewer steps: DDIM</h3>
 <p>Song, Meng and Ermon (2021) observed that the training loss only constrains the marginals
 <span class="math-i">q(\mathbf{x}_t \mid \mathbf{x}_0)</span>, not the step-by-step process, so the same trained network serves
@@ -9335,23 +9333,18 @@ A side note reads “parameters: 8 FFNs; compute: 2 FFNs”.</p>
 <p>Routing has a feedback loop. An expert that receives more tokens gets more gradient, improves,
 and is chosen more; the starved ones never improve. The symptom is most tokens on one or two
 experts, and a model that has quietly become a small dense one.</p>
-<p>The Switch Transformer (Fedus, Zoph and Shazeer 2022) adds a <strong>load-balancing loss</strong>. Over a
-batch of tokens, let <span class="math-i">f_e</span> be the fraction dispatched to expert <span class="math-i">e</span> and <span class="math-i">P_e</span> the mean router
+<p>The <a href="https://arxiv.org/pdf/2101.03961" target="_blank" rel="noopener">Switch Transformer</a> (Fedus, Zoph and Shazeer 2022) adds a <strong>load-balancing loss</strong>. Over a
+batch of tokens, let <span class="math-i">f_e</span> be the fraction whose top choice is expert <span class="math-i">e</span> before any overflow is dropped and <span class="math-i">P_e</span> the mean router
 probability for <span class="math-i">e</span>:</p>
 <div class="math-d">\mathcal{L}_{\text{bal}} = \lambda_{\text{bal}}\, E \sum_{e=1}^{E} f_e P_e .</div>
-<p>The sum is large when the same experts get both the tokens and the probability. When routing
-follows the probabilities, <span class="math-i">f_e \approx P_e</span>, it becomes <span class="math-i">E\sum_e P_e^2</span>; by the Cauchy–Schwarz
-inequality, <span class="math-i">1 = \big(\sum_e P_e\big)^2 \le E\sum_e P_e^2</span>, so it is at least 1, with equality
-at uniform routing. <span class="math-i">f_e</span> comes from a hard choice and has no gradient; the loss trains the
-router through <span class="math-i">P_e</span>, lowering each expert’s probability in proportion to the tokens it already
-receives. Switch used <span class="math-i">\lambda_{\text{bal}} = 0.01</span>.</p>
+<p>The score is large when the same experts get both the tokens and the probability. If <span class="math-i">f=P</span>, the unweighted score is <span class="math-i">E\sum_e P_e^2</span>. Cauchy–Schwarz gives <span class="math-i">1 = \big(\sum_e P_e\big)^2 \le E\sum_e P_e^2</span>, with equality at uniform routing. <strong>This bound needs the assumption.</strong> For two experts, let two tokens have probabilities <span class="math-i">(0.51,0.49)</span> and a third <span class="math-i">(0.03,0.97)</span>. Then <span class="math-i">f=(2/3,1/3)</span> but <span class="math-i">P=(0.35,0.65)</span>, so <span class="math-i">E\sum_e f_e P_e=0.90</span>. During backpropagation we hold the hard counts <span class="math-i">f_e</span> fixed. Gradients through <span class="math-i">P_e</span> discourage sending still more probability to heavily used experts. Switch used <span class="math-i">\lambda_{\text{bal}} = 0.01</span>.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The balancing loss with four experts</div>
 <p>Collapsed routing: every token goes to expert 1, <span class="math-i">f = (1, 0, 0, 0)</span>, with mean router
 probabilities <span class="math-i">P = (0.7, 0.1, 0.1, 0.1)</span>. Then
 <span class="math-i">E\sum_e f_e P_e = 4 \times (1 \times 0.7) = 2.8</span>.</p>
 <p>Uniform routing: <span class="math-i">f = P = (0.25, 0.25, 0.25, 0.25)</span>, so
 <span class="math-i">E\sum_e f_e P_e = 4 \times 4 \times 0.0625 = 1.0</span>.</p>
-<p>The collapsed router pays 2.8 times the minimum. The loss’s gradient with respect to <span class="math-i">P</span> is
+<p>The collapsed router pays 2.8 times the uniform-routing value. The loss’s gradient with respect to <span class="math-i">P</span> is
 <span class="math-i">\lambda_{\text{bal}} E f = \lambda_{\text{bal}}(4, 0, 0, 0)</span>: it pushes down expert 1’s
 probability alone, and the softmax hands that probability to the starved experts.</p>
 </div>
@@ -9360,13 +9353,7 @@ probability alone, and the softmax hands that probability to the starved experts
 they skip the layer and pass on through the residual connection. Nothing fails, so dropped
 tokens are a silent loss of quality; count them.</p>
 <h3>Other difficulties</h3>
-<p>When experts are spread across accelerators, every MoE layer sends tokens to their experts and
-back, which costs communication; training is also prone to instability early on. DeepSeek-V3
-(671B parameters in total, 37B active per token) combines many fine-grained experts with shared
-experts that every token uses, and balances load without an auxiliary loss by adjusting a
-per-expert bias in the routing scores. As of 2026 MoE is a common design among the largest
-openly documented language models; its engineering at that scale, expert parallelism included,
-belongs to <a href="module_08_EN.html">Module 08</a>.</p>
+<p>When experts are spread across accelerators, dispatching tokens and returning outputs costs communication. <a href="https://arxiv.org/pdf/2412.19437" target="_blank" rel="noopener">DeepSeek-V3</a> (671B parameters in total, 37B active per token) combines fine-grained routed experts with shared experts that every token uses. Its main balancing mechanism updates a per-expert selection bias based on batch loads. It also retains a small sequence-wise auxiliary loss to curb extreme imbalance within individual sequences. See <a href="module_08_EN.html">Module 08</a> for the engineering of expert parallelism.</p>
 <p>Specialisation is less semantic than the name suggests: the Mixtral authors report no obvious
 assignment of experts by topic. And the saving is in compute, not memory. Every expert must be
 loaded although each token uses <span class="math-i">k</span> of them: Mixtral’s 46.7B parameters take about 93 GB at 2
@@ -9379,12 +9366,10 @@ compare with a dense model whose FFN is one expert?</p>
 <p>About twice: two experts run per token. Its FFN parameters are eight times as many.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
-<p>What does the load-balancing loss measure, and what is its minimum?</p>
+<p>What does the load-balancing loss measure? When does the sum-of-squares argument give a minimum of 1 before weighting?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p><span class="math-i">E\sum_e f_e P_e</span> measures how far the token fractions and the router probabilities are
-concentrated on the same experts. Its minimum is 1 (times <span class="math-i">\lambda_{\text{bal}}</span>), reached at
-uniform routing.</p>
+<p><span class="math-i">E\sum_e f_e P_e</span> measures how strongly the token fractions and router probabilities concentrate on the same experts. With <span class="math-i">f=P</span>, the minimum is 1 at uniform routing, so the weighted loss there is <span class="math-i">\lambda_{\text{bal}}</span>. Hard counts and mean probabilities can differ, in which case the score can fall below 1.</p>
 </div></details>
 <span class="section-anchor" id="s13"></span>
 <div class="section-header" data-sec="s13"><span class="section-num">13</span><h2>Choosing a family</h2></div>
@@ -9600,24 +9585,18 @@ of 8 dimensions active. <strong>Fix.</strong> Use <span class="math-i">\beta \le
 weight up from 0 or use free bits, and monitor KL per dimension and the number of active units.</p>
 <h3>An anomaly detector with a high AUC that misses faults</h3>
 <p><strong>Symptom.</strong> A reconstruction-error detector with a fine AUC misses many real faults in service.
-<strong>Cause.</strong> AUC averages over all thresholds, and anomalies that resemble normal data reconstruct
+<strong>Cause.</strong> AUC measures ranking across operating points, and anomalies that resemble normal data reconstruct
 well. In Lab 1 the AUC is 0.95 but only 58% of anomalies are detected at 4% false alarms.
 <strong>Fix.</strong> Report the detection rate at the operating threshold, compare with the PCA Q statistic,
 evaluate on known faults, and recalibrate when operating conditions change.</p>
 <h3>A GAN that produces the same six images</h3>
 <p><strong>Symptom.</strong> Training “went fine” and every sample is convincing, but there are few distinct
-ones. <strong>Cause.</strong> Mode collapse: nothing in the adversarial loss rewards covering the data.
+ones. <strong>Cause.</strong> Mode collapse. The current discriminator may reward a narrow set of realistic outputs.
 <strong>Fix.</strong> Measure diversity (modes covered; recall-style nearest-neighbour distances from held-out
 data to samples), not only quality. Stabilise with a gradient penalty or spectral normalisation,
 or use a diffusion model.</p>
 <h3>Washed-out diffusion samples, or a first reverse step that blows up</h3>
-<p><strong>Symptom.</strong> Samples never reach extreme values, or sampling diverges at once. <strong>Cause.</strong> A
-schedule endpoint is wrong. With Ho et al.'s <span class="math-i">\beta_t</span> range and <span class="math-i">T = 200</span> instead of 1,000,
-<span class="math-i">\bar\alpha_T = 0.13</span>, so sampling starts from noise the network never saw. With <span class="math-i">\beta_T</span> near
-1 (the cosine schedule’s clip at 0.999) the first update multiplies errors by
-<span class="math-i">1/\sqrt{\alpha_T} = 31.6</span>, and guidance amplifies them. <strong>Fix.</strong> Check <span class="math-i">\bar\alpha_T</span> and the
-largest <span class="math-i">\beta_t</span> before training; use a cosine schedule or zero-terminal-SNR rescaling; cap
-<span class="math-i">\beta_t</span> (0.5 in <a href="#lab2">Lab 2</a>) or clip <span class="math-i">\hat{\mathbf{x}}_0</span> to the data range.</p>
+<p><strong>Symptom.</strong> Samples miss extreme values or sampling diverges immediately. <strong>Possible cause.</strong> Using Ho et al.'s linear <span class="math-i">\beta_t</span> range with <span class="math-i">T=200</span> instead of 1,000 leaves <span class="math-i">\bar\alpha_T\approx0.13</span>. The training endpoint still contains signal, while sampling starts from pure noise. At the other extreme, <span class="math-i">\beta_T=0.999</span> gives an outer factor <span class="math-i">1/\sqrt{\alpha_T}\approx31.6</span> in the first update. Strong guidance can compound prediction errors. <strong>Fix.</strong> Check <span class="math-i">\bar\alpha_T</span> and the largest <span class="math-i">\beta_t</span> before training. Try the capped cosine schedule in <a href="#lab2">Lab 2</a> or clip <span class="math-i">\hat{\mathbf{x}}_0</span> to the data range. A schedule with exactly zero terminal signal requires an update that avoids dividing by zero.</p>
 <h3>Blurred samples with a fast sampler, or uniform ones with strong guidance</h3>
 <p><strong>Symptom.</strong> Few-step samples land off the data; strongly guided ones are oversaturated and
 alike. <strong>Cause.</strong> Too few steps (Lab 2’s DDIM precision-like distance: 0.022 at 200 steps, 0.046
@@ -9689,10 +9668,7 @@ the classical PCA monitor. The data ship inside scikit-learn, so there is no dow
 lab runs in about two minutes on a laptop CPU. You need NumPy, scikit-learn, PyTorch and
 matplotlib. Printed numbers may differ from yours in the last digits.</p>
 <h3>Step 1: load the digits and split them</h3>
-<p>The <code>load_digits</code> set has 1,797 images of 8×8 pixels with integer values 0 to 16. Dividing by 16
-puts the pixels in <span class="math-i">[0, 1]</span>, which is what a sigmoid output and a Bernoulli likelihood expect.
-The split is stratified, so each digit keeps its share in both parts, and the test set is not
-touched until a model is finished.</p>
+<p>The <code>load_digits</code> set has 1,797 images of 8×8 pixels with integer values from 0 to 16. Dividing by 16 gives targets in <span class="math-i">[0,1]</span>. We keep the intermediate intensities as soft targets for binary cross-entropy. The stratified split keeps each digit’s share approximately constant. Evaluate each fitted model on the held-out test set.</p>
 <pre><code class="language-python">import time
 
 import matplotlib.pyplot as plt
@@ -9803,21 +9779,14 @@ space, and a nonlinear decoder can follow it where a flat subspace cannot. The s
 output keeps reconstructions in <span class="math-i">[0, 1]</span>. Do not read the gap as a general law: on data that are
 nearly linear, PCA is as good and costs nothing.</p>
 <h3>Step 4: the variational autoencoder</h3>
-<p>The VAE is the class of <a href="#s3">Section 3</a> with three changes. The decoder outputs <strong>Bernoulli
-logits</strong>, so the reconstruction term is the binary cross-entropy summed over the 64 pixels. The
-KL term is kept <strong>per latent dimension</strong>, so that collapse can be diagnosed dimension by
-dimension. And a <code>beta</code> attribute multiplies the KL, which gives the beta-VAE; <span class="math-i">\beta = 1</span> is the
-ELBO itself. Both terms are in nats per image, averaged over the batch, so the loss is the
-negative ELBO.</p>
-<p>A report function gives the four numbers that matter: the negative ELBO, its two parts, and the KL
-per dimension. The reconstruction term uses one sample of <span class="math-i">\mathbf{z}</span> per image, drawn with a
-fixed seed.</p>
+<p>Adapt the VAE from <a href="#s3">Section 3</a>. The decoder outputs one logit per pixel and we sum binary cross-entropy over the 64 pixels. Keep the KL <strong>per latent dimension</strong> to diagnose collapse, and give it a weight <code>beta</code> in training. For binary observations with <span class="math-i">\beta=1</span> this would estimate the negative ELBO. For fractional intensities, the reconstruction term is a surrogate loss. It gives the expected binary loss under random binarisation of the targets with the prediction held fixed.</p>
+<p>The report always gives reconstruction plus <strong>unweighted</strong> KL, their separate values and KL per dimension. Both terms use natural logarithms and are averaged per image. For reconstruction we draw one sample of <span class="math-i">\mathbf{z}</span> per image using a fixed seed.</p>
 <pre><code class="language-python">class VAE(nn.Module):
     def __init__(self, d_in=64, d_z=2, h=128, beta=1.0, gaussian=False):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = beta          # KL weight; 1 gives the ELBO itself
+        self.beta = beta          # KL weight in the training objective
         self.gaussian = gaussian  # True: summed squared error, i.e. sigma_x^2 = 1/2
 
     def encode(self, x):
@@ -9831,7 +9800,7 @@ fixed seed.</p>
         out = self.dec(z)
         if self.gaussian:
             recon = F.mse_loss(out, x, reduction=&quot;sum&quot;) / len(x)
-        else:  # Bernoulli decoder: out holds logits
+        else:  # soft-target BCE: out holds logits
             recon = F.binary_cross_entropy_with_logits(out, x, reduction=&quot;sum&quot;) / len(x)
         kl_dim = (-0.5 * (1 + logvar - mu**2 - logvar.exp())).mean(0)  # closed form, per dim
         return recon, kl_dim
@@ -9843,7 +9812,7 @@ def vae_loss(model, xb):
 
 
 def vae_report(model, data):
-    &quot;&quot;&quot;Negative ELBO, reconstruction, total KL and KL per dimension on `data`.&quot;&quot;&quot;
+    &quot;&quot;&quot;Sum with unit KL weight, reconstruction, total KL and KL per dimension on `data`.&quot;&quot;&quot;
     torch.manual_seed(1)
     with torch.no_grad():
         recon, kl_dim = model.terms(data)
@@ -9852,18 +9821,14 @@ def vae_report(model, data):
 
 torch.manual_seed(0)
 vae2 = train(VAE(d_z=2), Xtr_t, vae_loss)
-neg_elbo, recon, kl, kl_dim = vae_report(vae2, Xte_t)
-print(f&quot;test -ELBO {neg_elbo:.1f} = reconstruction {recon:.1f} + KL {kl:.1f} nats&quot;)
+report_total, recon, kl, kl_dim = vae_report(vae2, Xte_t)
+print(f&quot;test total {report_total:.1f} = reconstruction {recon:.1f} + KL {kl:.1f} nats&quot;)
 print(&quot;KL per dimension:&quot;, np.round(kl_dim, 2))
 </code></pre>
-<div class="output"><div class="output-label">Output</div><pre><code>test -ELBO 24.9 = reconstruction 22.6 + KL 2.3 nats
+<div class="output"><div class="output-label">Output</div><pre><code>test total 24.9 = reconstruction 22.6 + KL 2.3 nats
 KL per dimension: [1.09 1.18]
 </code></pre></div>
-<p>Read the numbers as information. The KL is the average information the code carries about an
-image, in nats; divide by <span class="math-i">\ln 2</span> for bits. Here 2.3 nats is 3.3 bits, which is the information in
-a choice among ten equally likely things (<span class="math-i">\ln 10 = 2.30</span>): about what a class label carries, and
-no more. The reconstruction term is what the decoder still cannot predict from that code. Both
-dimensions are in use, with similar KL. A dimension at 0.00 would be collapsed.</p>
+<p>The average KL is an <a href="https://arxiv.org/pdf/1711.00464" target="_blank" rel="noopener">upper bound on the information in the code</a>. It equals the mutual information between image and code plus the KL from the aggregate posterior to the prior. Divide by <span class="math-i">\ln 2</span> to convert nats to bits. Here 2.3 nats gives a bound of about 3.3 bits, comparable to the entropy of ten equally likely labels (<span class="math-i">\ln 10 \approx 2.30</span> nats). The code need not encode the label. The two KL values are similar. A value rounded to 0.00 would be a reason to check for collapse.</p>
 <h3>Step 5: the latent spaces side by side</h3>
 <p>A latent space is judged by what it keeps and by what lies between its points. The first test is
 <strong>separability by neighbours</strong>: fit a 5-nearest-neighbour classifier on the training-set codes and
@@ -10026,17 +9991,7 @@ beta=1, squared error  KL  0.48  active 3  reconstruction   4.3
                        KL per dim [0.1  0.   0.   0.21 0.16 0.   0.   0.  ]
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab1-b7-3.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
-<p>The KL weight sets how much information the code may carry. At <span class="math-i">\beta = 0.5</span> the code carries
-6.5 nats and all eight dimensions are used. At <span class="math-i">\beta = 1</span>, the true ELBO, it carries 3.6 nats
-and five dimensions hold nearly all of it (3.55 of the 3.57 nats); the other three sit near the
-prior, and one of them still varies a little with the input, which is why six units count as
-active. At <span class="math-i">\beta = 4</span> every dimension has a KL of zero: the encoder outputs the
-prior for every image and the decoder produces one average digit, whatever <span class="math-i">\mathbf{z}</span> is. This is
-posterior collapse, and here it is not a training accident. The objective itself prefers it: the
-reconstruction gain from using the code is smaller than four times its KL cost
-(<a href="#s3">Section 3</a> works through the numbers). The squared-error loss collapses most of the
-dimensions for the same reason in a milder form, because <span class="math-i">\sigma_x^2 = 1/2</span> makes reconstruction
-cheap to give up.</p>
+<p>At <span class="math-i">\beta=0.5</span> the KL is 6.51 nats and all eight units count as active. At <span class="math-i">\beta=1</span>, five coordinates account for about 3.55 of the 3.57 nats, but six units count as active because the criterion uses the variance of the means. At <span class="math-i">\beta=4</span>, every KL rounds to 0.00 and no unit is active. This is strong evidence for posterior collapse, with the decoder tending towards an average digit regardless of <span class="math-i">\mathbf{z}</span>. <a href="#s3">Section 3</a> compares the fitted models under this objective. The squared-error run uses <span class="math-i">\sigma_x^2=1/2</span> and leaves three active units.</p>
 <p>Diagnose collapse from the KL per dimension, as above, and not from the loss: a collapsed model
 has a perfectly steady loss.</p>
 <h3>Step 8: an anomaly detector with an honest threshold</h3>
@@ -10099,26 +10054,19 @@ autoencoder      threshold 0.0261  false alarms 0.040  9s detected 0.583  AUC 0.
 PCA Q statistic  threshold 0.0395  false alarms 0.077  9s detected 0.222  AUC 0.791
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab1-b8-4.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
-<p>Three things are read from this table, in order. The false-alarm rate on normal test digits is
-close to the 5% the threshold was set for, which confirms that the validation split did its job
-(with only 324 normal test images a gap of a point or two is noise). The detection rate is a
-property of the anomaly, not of the threshold: only about 58% of the 9s are caught, even though the
-AUC is 0.95. An AUC averages over every threshold, including ones nobody would run, and says
-nothing about the one you chose. And the PCA monitor is clearly worse, which is the comparison
-that justifies the network. The histogram shows the overlap that causes the misses: many 9s have
-errors inside the normal range because they resemble digits the model reconstructs well.</p>
+<p>The thresholds target 5% false alarms on validation data. On 324 normal test images the autoencoder flags 13 (4.0%) and PCA flags 25 (7.7%). At those thresholds they detect 21 and 8 of the 36 nines respectively. Detection depends on both the anomaly and the threshold. The autoencoder’s AUC of 0.952 measures how often a randomly chosen nine scores above a normal image, counting ties as half. It does not imply 95.2% detection at this threshold. The histogram shows why some nines are missed. Their errors overlap those of normal digits.</p>
 <p>If you had chosen the threshold on the test errors, to catch more 9s, the reported detection rate
 would be an artefact of the choice. Choose on validation data, report on test data.</p>
 <h3>What you should see</h3>
 <ul>
-<li>The autoencoder beats PCA at equal code size, by about 30% at <span class="math-i">d_z = 2</span> and by more than a factor of two at <span class="math-i">d_z = 8</span>, because digits lie on a curved manifold.</li>
-<li>The VAE’s two-dimensional codes overlap more than the autoencoder’s (5-NN accuracy about 0.75 against 0.84), because the KL term pulls every code toward <span class="math-i">\mathcal{N}(0, \mathbf{I})</span>. In exchange every point of the VAE’s grid decodes to a plausible digit, while the autoencoder’s grid has implausible regions between clusters.</li>
-<li>The KL weight controls collapse. At <span class="math-i">\beta = 4</span> every dimension has a KL of 0.00 and the decoder outputs an average digit. The summed-squared-error loss, with <span class="math-i">\sigma_x^2 = 1/2</span>, leaves only about three of eight dimensions active.</li>
-<li>An AUC of 0.95 does not mean 95% detection. At a threshold that gives about 5% false alarms, about 58% of the 9s are caught. The PCA monitor is worse on both counts.</li>
+<li>The autoencoder beats PCA at equal code size, by about 30% at <span class="math-i">d_z = 2</span> and by more than a factor of two at <span class="math-i">d_z = 8</span>, consistent with a benefit from nonlinear features.</li>
+<li>The VAE’s two-dimensional codes overlap more than the autoencoder’s (5-NN accuracy about 0.75 against 0.84), because the KL term pulls every code toward <span class="math-i">\mathcal{N}(0, \mathbf{I})</span>. The VAE grid shows gradual changes in digit-like strokes, while the autoencoder’s grid has implausible regions between clusters.</li>
+<li>The KL weight controls collapse. At <span class="math-i">\beta = 4</span> every dimension has a KL that rounds to 0.00 and the decoder outputs an average digit. The summed-squared-error loss, with <span class="math-i">\sigma_x^2 = 1/2</span>, leaves only about three of eight dimensions active.</li>
+<li>An AUC of 0.95 does not mean 95% detection. At the threshold targeting 5% validation false alarms, about 58% of the 9s are caught. The PCA monitor is worse on both counts.</li>
 </ul>
 <h3>Try this</h3>
 <ol>
-<li><strong>KL warm-up.</strong> Ramp <span class="math-i">\beta</span> linearly from 0 to 1 over the first 50 epochs in the <span class="math-i">d_z = 8</span> VAE and count active units: expect them to rise from 6 to 8, the two extra carrying little KL (a run of this extension gave 8 active units and a KL of 3.48 nats, the two new dimensions at 0.01 and 0.04). Ramp to <span class="math-i">\beta = 4</span> instead and the model still collapses (KL 0.01, no active units). Warm-up repairs collapse that comes from the path of optimisation, not collapse that is the optimum of the objective.</li>
+<li><strong>KL warm-up.</strong> Ramp <span class="math-i">\beta</span> linearly from 0 to 1 over the first 50 epochs in the <span class="math-i">d_z = 8</span> VAE and count active units: expect them to rise from 6 to 8, the two extra carrying little KL (a run of this extension gave 8 active units and a KL of 3.48 nats, the two new dimensions at 0.01 and 0.04). Ramp to <span class="math-i">\beta = 4</span> instead and the model still collapses (KL 0.01, no active units). Warm-up can change the optimisation path. These runs alone cannot establish which solution is globally optimal.</li>
 <li><strong>Clusters in two dimensions.</strong> Generate 3,000 points from three 2D Gaussian clusters with means <span class="math-i">(-2, 0)</span>, <span class="math-i">(2, 0)</span>, <span class="math-i">(0, 2.5)</span> and standard deviation 0.3. Train the VAE with <span class="math-i">d_x = 2</span>, <span class="math-i">d_z = 2</span> and a Gaussian decoder, and plot the latent means coloured by cluster. Then set <span class="math-i">d_z = 1</span> and see whether the clusters stay apart.</li>
 <li><strong>Another anomaly.</strong> Hold out the digit 8 instead of 9, then the digit 0, with the same threshold rule. Detection rises sharply for one of them. Which digits are hard anomalies for this model, and why does it depend on which digits remain in the normal class?</li>
 </ol>
@@ -10145,13 +10093,7 @@ The schedule is the cosine schedule of Nichol and Dhariwal: <span class="math-i"
 <span class="math-i">\cos^2\!\big(\tfrac{t/T + s}{1 + s}\cdot\tfrac{\pi}{2}\big)</span> with <span class="math-i">s = 0.008</span>, normalised so that
 <span class="math-i">\bar\alpha_0 = 1</span>, and each <span class="math-i">\beta_t = 1 - \bar\alpha_t/\bar\alpha_{t-1}</span>. This lab uses
 <span class="math-i">T = 200</span>, not the 1,000 of the paper, because two moons need far less.</p>
-<p>The one change from the paper is a cap: <span class="math-i">\beta_t \le 0.5</span> instead of 0.999. The uncapped schedule
-ends with <span class="math-i">\beta_T = 1</span> and <span class="math-i">\bar\alpha_T = 0</span>. The reverse step divides by <span class="math-i">\sqrt{\alpha_t}</span>, so
-the last step, where <span class="math-i">\alpha_T = 1 - \beta_T</span> is tiny, multiplies whatever error the network made
-by <span class="math-i">1/\sqrt{\alpha_T}</span>. With <span class="math-i">\beta_T = 0.999</span> that is 31.6, with the cap 1.41. The first block
-prints the factor for both so that you can see the size of the effect. The cap leaves
-<span class="math-i">\bar\alpha_T</span> at a small positive number, and the sampler starts from <span class="math-i">\mathcal{N}(0, \mathbf{I})</span>,
-which is then a very slightly wrong starting distribution; for this data the error is invisible.</p>
+<p>The <a href="https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/gaussian_diffusion.py" target="_blank" rel="noopener">reference cosine schedule</a> caps <span class="math-i">\beta_t</span> at 0.999. We use 0.5. Without a cap the last step would give <span class="math-i">\beta_T=1</span> and <span class="math-i">\bar\alpha_T=0</span>, making division by <span class="math-i">\sqrt{\alpha_T}</span> undefined. The first reverse update has outer factor <span class="math-i">1/\sqrt{\alpha_T}</span>, about 31.6 or 1.41 respectively. The full multiplier on a noise-prediction error has magnitude <span class="math-i">\beta_T/\sqrt{\alpha_T(1-\bar\alpha_T)}</span>, about 31.6 or 0.707. The code prints the outer factor. Both caps leave some signal at the endpoint, so starting from <span class="math-i">\mathcal{N}(0,\mathbf{I})</span> is an approximation.</p>
 <pre><code class="language-python">import time
 
 import matplotlib.pyplot as plt
@@ -10186,7 +10128,7 @@ alpha_bar = np.concatenate([[1.0], np.cumprod(alpha)])  # alpha_bar[t] for t = 0
 print(f&quot;alpha_bar_1 {alpha_bar[1]:.5f}  alpha_bar_100 {alpha_bar[100]:.4f}  &quot;
       f&quot;alpha_bar_200 {alpha_bar[200]:.2e}&quot;)
 print(&quot;last three uncapped betas:&quot;, np.round(beta_uncapped[-3:], 4))
-print(f&quot;error factor 1/sqrt(alpha_T): capped {1 / np.sqrt(alpha[-1]):.2f}, &quot;
+print(f&quot;outer factor 1/sqrt(alpha_T): capped {1 / np.sqrt(alpha[-1]):.2f}, &quot;
       f&quot;beta_T = 0.999 gives {1 / np.sqrt(1 - 0.999):.1f}&quot;)
 
 plt.figure(figsize=(6, 3.5))
@@ -10198,7 +10140,7 @@ plt.show()
 </code></pre>
 <div class="output"><div class="output-label">Output</div><pre><code>alpha_bar_1 0.99975  alpha_bar_100 0.4938  alpha_bar_200 6.83e-05
 last three uncapped betas: [0.5555 0.75   1.    ]
-error factor 1/sqrt(alpha_T): capped 1.41, beta_T = 0.999 gives 31.6
+outer factor 1/sqrt(alpha_T): capped 1.41, beta_T = 0.999 gives 31.6
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab2-b1-1.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
 <p>The signal falls slowly at first and faster later: 0.85 of its variance is left at <span class="math-i">t = 50</span>, half
@@ -10209,9 +10151,8 @@ below use the capped values throughout, so the forward and reverse processes agr
 other.</p>
 <h3>Step 2: the forward process, drawn</h3>
 <p>The closed form lets you jump straight to any step. One fixed noise draw <span class="math-i">\boldsymbol\epsilon</span> per
-point is reused at every <span class="math-i">t</span>, so that each point slides along a single straight line from its
-origin toward noise and the panels are comparable. The data are standardised first, to zero mean
-and unit variance in each coordinate, so that the end state <span class="math-i">\mathcal{N}(0, \mathbf{I})</span> has the
+point is reused at every <span class="math-i">t</span>, making the panels comparable. The coefficients <span class="math-i">\sqrt{\bar\alpha_t}</span> and <span class="math-i">\sqrt{1-\bar\alpha_t}</span> trace a quarter circle, so the path in data space generally curves. These panels show the correct marginals, not a sample path of the forward Markov chain. The data are standardised first, to zero mean
+and unit variance in each coordinate, so that the reference noise <span class="math-i">\mathcal{N}(0, \mathbf{I})</span> has the
 same scale as the data. Standardisation uses the mean and standard deviation of the training set
 itself; the same numbers will be applied to the evaluation set.</p>
 <pre><code class="language-python">X_raw, y_raw = make_moons(n_samples=10000, noise=0.05, random_state=0)
@@ -10479,7 +10420,7 @@ w = 7: fraction on moon 0 1.00   precision-like 0.020   recall-like (class-0 poi
 <figure class="lab-plot"><img src="assets/plots/m05-lab2-b6-4.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
 <p>With <span class="math-i">w = 0</span> the condition is ignored and half the samples fall on each moon: the unconditional
 model. Its recall-like distance to the class-0 points is high (0.032) because only half of its
-samples are near them. At <span class="math-i">w = 1</span> every sample is on the requested moon and the recall-like
+samples are near them. At <span class="math-i">w = 1</span> the reported fraction on the requested moon rounds to 1.00 and the recall-like
 distance is at its best, 0.021. The fraction on the moon cannot improve beyond 1.00, but the other
 numbers keep moving. The recall-like distance grows with <span class="math-i">w</span> (0.029 at <span class="math-i">w = 3</span>, 0.043 at <span class="math-i">w = 7</span>),
 because the samples concentrate on the densest part of the moon and its two tips go unvisited, as
@@ -10556,13 +10497,13 @@ steps buy is the gradual commitment to structure that you saw in Step 5.</p>
 <ul>
 <li>Structure appears late in the reverse process. The intermediate samples are shapeless until about <span class="math-i">t = 50</span> (precision-like distance 0.134, against 0.246 for noise), and the crescents form between <span class="math-i">t = 50</span> and <span class="math-i">t = 5</span>.</li>
 <li>The unconditional samples are almost as close to the data as fresh data are (about 0.022 against 0.013) and cover both moons (recall-like distance 0.022 against 0.021).</li>
-<li>Guidance trades diversity for fidelity. <span class="math-i">w = 1</span> already puts every sample on the requested moon. <span class="math-i">w = 3</span> and <span class="math-i">w = 7</span> squeeze the samples toward the densest part of the moon, the recall-like distance doubling by <span class="math-i">w = 7</span>, and at <span class="math-i">w = 7</span> the precision-like distance starts to worsen as samples overshoot.</li>
+<li>Guidance trades diversity for fidelity. <span class="math-i">w = 1</span> already gives a reported fraction of 1.00 on the requested moon. <span class="math-i">w = 3</span> and <span class="math-i">w = 7</span> squeeze the samples toward the densest part of the moon, the recall-like distance doubling by <span class="math-i">w = 7</span>, and at <span class="math-i">w = 7</span> the precision-like distance starts to worsen as samples overshoot.</li>
 <li>DDIM with 20 to 50 steps is close to the 200-step ancestral sampler. Below about 10 steps quality falls quickly, and a single step returns a smeared estimate far from the data.</li>
-<li>The cap on <span class="math-i">\beta_t</span> is a safeguard. With the paper’s cap of 0.999 the first reverse step multiplies the network’s error by 31.6, against 1.41 with the cap at 0.5. Whether that hurts depends on the run: in a prototype made when the module was planned the <span class="math-i">w = 7</span> samples diverged (a precision-like distance of 1.34), while a copy of this lab retrained with the 0.999 cap in the current environment gave 0.019 at <span class="math-i">w = 7</span>, as good as the capped model. The cap removes the risk at no cost.</li>
+<li>The cap on <span class="math-i">\beta_t</span> is a safeguard. With the paper’s cap of 0.999 the first reverse step has an outer factor of 31.6, against 1.41 with the cap at 0.5. Whether that hurts depends on the run: in a prototype made when the module was planned the <span class="math-i">w = 7</span> samples diverged (a precision-like distance of 1.34), while a copy of this lab retrained with the 0.999 cap in the current environment gave 0.019 at <span class="math-i">w = 7</span>, close to the model with the 0.5 cap. A tighter cap reduces sensitivity but leaves more signal at the endpoint.</li>
 </ul>
 <h3>Try this</h3>
 <ol>
-<li><strong>Restore the cap.</strong> Set the cap to 0.999 and repeat Step 6. Then keep the 0.999 cap but compute <span class="math-i">\hat{\mathbf{x}}_0</span>, clip it to <span class="math-i">[-3, 3]</span>, and use the posterior-mean update <span class="math-i">\tilde\mu_t</span> from <span class="math-i">\hat{\mathbf{x}}_0</span> instead. This is how the original implementations survive the uncapped schedule.</li>
+<li><strong>Restore the cap.</strong> Set the cap to 0.999 and repeat Step 6. Then keep the 0.999 cap but compute <span class="math-i">\hat{\mathbf{x}}_0</span>, clip it to <span class="math-i">[-3, 3]</span>, and use the posterior-mean update <span class="math-i">\tilde\mu_t</span> from <span class="math-i">\hat{\mathbf{x}}_0</span> instead. Here the clipping range is chosen for standardised moons. The schedule still has a cap.</li>
 <li><strong>A GAN on the same data.</strong> Train the non-saturating GAN of <a href="#s4">Section 4</a> (generator and discriminator: MLPs with three hidden layers of 128, Adam with learning rate <span class="math-i">10^{-3}</span> and <span class="math-i">\beta = (0.5, 0.999)</span>) on the same standardised moons for 6,000 steps. Compare its precision-like and recall-like distances with the diffusion model’s. It needs one forward pass per sample; the diffusion model needs 200.</li>
 <li><strong>The linear schedule.</strong> Replace the schedule by the linear range of Ho et al., <span class="math-i">\beta_t</span> from <span class="math-i">10^{-4}</span> to 0.02, kept at <span class="math-i">T = 200</span>, which ends at <span class="math-i">\bar\alpha_T = 0.13</span> (a copy of this lab retrained with it gave a precision-like distance of 0.020 and a recall-like distance of 0.022). On these 2D standardised data the damage is small. Explain why two-dimensional standardised data hide a problem that matters for images: what does <span class="math-i">\bar\alpha_T = 0.13</span> leave in the starting sample?</li>
 </ol>
@@ -11506,9 +11447,7 @@ learning the augmentations are the supervision. The vibration data are generated
 on a laptop CPU. You need NumPy, scikit-learn, PyTorch and matplotlib. Printed numbers may differ
 from yours in the last digits.</p>
 <h3>Step 1: a generator of vibration windows</h3>
-<p>A real rotating machine would be recorded with an accelerometer. Here a window is one second at
-256 Hz, so 256 samples, of a shaft turning at a speed <span class="math-i">f_r</span> drawn uniformly from 9 to 11 Hz.
-The four classes differ in the harmonics of <span class="math-i">f_r</span> they contain:</p>
+<p>A real rotating machine would be recorded with an accelerometer. Here each window contains 256 samples taken over one second at 256 Hz. We draw the shaft frequency <span class="math-i">f_r</span> uniformly between 9 and 11 Hz. The classes differ in the amplitudes of harmonics of <span class="math-i">f_r</span> and in the presence of impulses.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -11700,14 +11639,7 @@ print(f&quot;untrained encoder, h (128):    {fmt(acc_untrained)}&quot;)
 FFT magnitude (129 features):  0.850  0.899  0.974
 untrained encoder, h (128):    0.532  0.738  0.895
 </code></pre></div>
-<p>Three facts are visible. The raw waveform is far below the others: with random phases no fixed
-linear combination of the 256 samples identifies a class, which is the problem stated above.
-The FFT magnitudes are far better, because the magnitude does not depend on the phase, but with
-five labels per class they reach only about 0.85, and the gap to the best representation of Step 6
-is largest there. And the untrained network is
-already better than the raw waveform, because random nonlinear features of a signal are partly
-phase-insensitive; it is still far below the FFT at 5 labels per class (0.53 against 0.85), and
-it is the bar the trained encoder must clear.</p>
+<p>With five labels per class, the linear probe scores 0.371 on raw waveforms and 0.850 on FFT magnitudes. Random phases make a fixed waveform template unreliable. The FFT magnitude is exactly invariant to circular shifts of a window, and it makes the harmonic peaks easier to compare. Independent phase changes can still affect magnitudes, especially when frequencies fall between bins. The untrained encoder scores 0.532, so the trained encoder must also beat a baseline that already benefits from random nonlinear features.</p>
 <h3>Step 4: the loss</h3>
 <p>The loss is the NT-Xent form of InfoNCE (<a href="#s11">Section 11</a>). A batch of <span class="math-i">B</span> windows gives <span class="math-i">2B</span>
 views, two augmentations of each window. Let <span class="math-i">\mathbf{z}_1, \dots, \mathbf{z}_{2B}</span> be their
@@ -11971,13 +11903,13 @@ pattern, not the digits, is the point.</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p>Write <span class="math-i">q</span> for <span class="math-i">q_\phi(\mathbf{z}\mid\mathbf{x})</span> throughout, and assume <span class="math-i">q</span> is positive wherever <span class="math-i">p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})</span> is, so that the division below is defined.</p>
-<p><strong>(a) The bound by Jensen.</strong> Multiplying and dividing by <span class="math-i">q</span> changes nothing, and turns the integral into an expectation under <span class="math-i">q</span>, a distribution we can sample:</p>
+<p><strong>(a) The bound by Jensen.</strong> Under the support assumption, multiplying and dividing by <span class="math-i">q</span> leaves the integral unchanged and turns it into an expectation under <span class="math-i">q</span>.</p>
 <div class="math-d">\log p_\theta(\mathbf{x}) = \log \int q\,\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q}\,d\mathbf{z}
 = \log \mathbb{E}_q\!\left[\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q}\right].</div>
 <p>The logarithm is concave, so Jensen’s inequality gives <span class="math-i">\log \mathbb{E}[Y] \ge \mathbb{E}[\log Y]</span> for a positive random variable <span class="math-i">Y</span>. Taking <span class="math-i">Y</span> to be the ratio inside the brackets,</p>
 <div class="math-d">\log p_\theta(\mathbf{x}) \ge \mathbb{E}_q\big[\log p_\theta(\mathbf{x}\mid\mathbf{z}) + \log p(\mathbf{z}) - \log q\big]
 = \mathbb{E}_q\big[\log p_\theta(\mathbf{x}\mid\mathbf{z})\big] - \mathbb{E}_q\!\left[\log\frac{q}{p(\mathbf{z})}\right].</div>
-<p>The last expectation is <span class="math-i">D_{\KL}(q \,\|\, p(\mathbf{z}))</span> by definition, which is the stated ELBO. We moved the logarithm inside the expectation, which is the step that costs us equality: it replaces a quantity we cannot estimate without bias with one we can estimate from samples of <span class="math-i">\mathbf{z}</span>.</p>
+<p>By definition the last expectation is <span class="math-i">D_{\KL}(q \,\|\, p(\mathbf{z}))</span>, giving the stated ELBO. Taking the log of a sample mean generally gives a biased estimate of the log evidence. Moving the log inside the expectation gives a lower bound that we can estimate without bias by averaging the log weights of samples of <span class="math-i">\mathbf{z}</span>.</p>
 <p><strong>(b) The gap, exactly.</strong> Bayes’ rule for the model, <span class="math-i">p_\theta(\mathbf{x}) = p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})\,/\,p_\theta(\mathbf{z}\mid\mathbf{x})</span>, holds for every <span class="math-i">\mathbf{z}</span>. Take logarithms and write the right-hand side as a product of two ratios by multiplying and dividing by <span class="math-i">q</span>:</p>
 <div class="math-d">\log p_\theta(\mathbf{x}) = \log\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q} + \log\frac{q}{p_\theta(\mathbf{z}\mid\mathbf{x})}.</div>
 <p>The left side does not depend on <span class="math-i">\mathbf{z}</span>, so its expectation under any <span class="math-i">q</span> is itself. Taking <span class="math-i">\mathbb{E}_q</span> of both sides:</p>
@@ -12005,7 +11937,7 @@ pattern, not the digits, is the point.</p>
 <th>dimension</th>
 <th>mean part</th>
 <th>width part</th>
-<th>what it says about <span class="math-i">\mathbf{x}</span></th>
+<th>deviation for <span class="math-i">\mathbf{x}</span></th>
 </tr>
 </thead>
 <tbody>
@@ -12013,13 +11945,13 @@ pattern, not the digits, is the point.</p>
 <td>1</td>
 <td>0.0450</td>
 <td>0.0431</td>
-<td>little: close to the prior, slightly narrower</td>
+<td>close to the prior, slightly narrower</td>
 </tr>
 <tr>
 <td>2</td>
 <td>1.1250</td>
 <td>0</td>
-<td>a lot, in the position: the mean sits 1.5 prior standard deviations from 0</td>
+<td>position only: the mean sits 1.5 prior standard deviations from 0</td>
 </tr>
 <tr>
 <td>3</td>
@@ -12029,18 +11961,18 @@ pattern, not the digits, is the point.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Dimension 2 is the typical informative coordinate: it pays for moving its mean away from the prior. Dimension 3 is the surprise. A posterior wider than the prior carries no information about <span class="math-i">\mathbf{x}</span> in its mean, yet it costs 0.81 nats, because the KL penalises any departure from <span class="math-i">\mathcal{N}(0, 1)</span>, and a very diffuse <span class="math-i">q</span> is a departure. In practice an encoder is pushed to <span class="math-i">\sigma \approx 1</span> and <span class="math-i">\mu \approx 0</span> for every coordinate it does not need, which is how posterior collapse looks in the numbers.</p>
+<p>For this input, dimension 2 pays only for moving its mean. Dimension 3 has a zero mean and still costs 0.81 nats because its width differs from that of <span class="math-i">\mathcal{N}(0, 1)</span>. A single input cannot tell us whether the encoder varies its mean or width with <span class="math-i">\mathbf{x}</span>. The KL penalty favours <span class="math-i">\sigma \approx 1</span> and <span class="math-i">\mu \approx 0</span> for coordinates that do little for reconstruction.</p>
 </div></details>
 <div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">Exercise 3</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">conceptual</span><span class="exercise-time">5 min</span></div>
-<p>A VAE with <span class="math-i">d_z = 8</span> reports these per-dimension KL values on the test set, in nats: <span class="math-i">(2.1, 1.7, 0.003, 0.002, 1.2, 0.001, 0.004, 0.002)</span>. How many latent dimensions carry information about <span class="math-i">\mathbf{x}</span>? What does the decoder do with the rest? Name two changes you would try if the task needs more of them.</p>
+<p>A VAE with <span class="math-i">d_z = 8</span> reports these per-dimension KL values on the test set, in nats: <span class="math-i">(2.1, 1.7, 0.003, 0.002, 1.2, 0.001, 0.004, 0.002)</span>. Which dimensions look active? Does their KL prove that they carry information about <span class="math-i">\mathbf{x}</span>? What would you expect the decoder to do with the rest? Name two changes you would try if the task needs more of them.</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p><strong>Three dimensions carry information: 1, 2 and 5.</strong> A per-dimension KL is the price in nats of the departure of <span class="math-i">q(z_j\mid\mathbf{x})</span> from the prior <span class="math-i">\mathcal{N}(0, 1)</span>, averaged over the test inputs (<a href="#e2">Exercise 2</a> shows the price for one coordinate). A price of 0.001 to 0.004 nats means that <span class="math-i">q(z_j\mid\mathbf{x})</span> is, for every input, essentially <span class="math-i">\mathcal{N}(0, 1)</span>: the mean does not move with <span class="math-i">\mathbf{x}</span> and the width stays at 1. Together the three active dimensions use <span class="math-i">2.1 + 1.7 + 1.2 = 5.0</span> nats, against 0.012 nats for the other five, so the code spends 99.8% of its budget on three coordinates. For scale, 5.0 nats is 7.2 bits, the most that the average input’s code can tell the decoder about it (the average KL is an upper bound on the information the code carries about <span class="math-i">\mathbf{x}</span>).</p>
-<p><strong>What the decoder does with the rest.</strong> In those five coordinates <span class="math-i">z_j</span> is a fresh draw from the prior, whatever the input: pure noise, independent of <span class="math-i">\mathbf{x}</span>. Noise can only hurt reconstruction, so the decoder learns to ignore these inputs, with weights from them shrinking towards zero. This is <strong>partial posterior collapse</strong>: the coordinates are there but unused. Test it directly by decoding the same active code with different values of an inactive coordinate; the output should not change.</p>
+<p><strong>Three dimensions stand out, 1, 2 and 5.</strong> Each number measures how far <span class="math-i">q(z_j\mid\mathbf{x})</span> departs from <span class="math-i">\mathcal{N}(0,1)</span>, averaged over test inputs (<a href="#e2">Exercise 2</a>). The three account for <span class="math-i">2.1+1.7+1.2=5.0</span> nats, or 99.8% of the total. The other five contribute 0.012 nats. The total of 5.012 nats (about 7.23 bits) is an <a href="https://arxiv.org/pdf/1711.00464" target="_blank" rel="noopener">upper bound on mutual information</a>. Even a large KL could come from a constant mean shift shared by all inputs, which conveys no information about <span class="math-i">\mathbf{x}</span>.</p>
+<p><strong>What the decoder may do with the rest.</strong> The five small averages suggest <strong>partial posterior collapse</strong>. Each <span class="math-i">z_j</span> is close to prior noise on average, though some inputs <span class="math-i">\mathbf{x}</span> may be exceptions. The decoder may learn to ignore these coordinates. Test it by holding the others fixed, resampling one coordinate from the prior and measuring the change in reconstruction across many inputs.</p>
 <p><strong>Whether it is a problem depends on the task.</strong> If the data really vary along three factors, three active dimensions is a good answer and the other five are free capacity. It is a problem only if reconstruction or sampling is poor in ways that more information would fix. Two changes to try, in the order of the cheapest first:</p>
 <ol>
-<li><em>Weaken the pressure of the KL term</em>: a KL weight below 1, or a warm-up that ramps it from 0 to 1 over the first epochs so the decoder starts using the code before the penalty bites. A related device is <strong>free bits</strong>, which gives each coordinate a floor of nats below which the KL is not charged.</li>
-<li><em>Make reconstruction worth more, or the decoder less self-sufficient.</em> A Gaussian decoder whose variance is large relative to the data makes errors cheap and information expensive; a summed squared error is that likelihood with <span class="math-i">\sigma_x^2 = \tfrac12</span> (<a href="#s3">Section 3</a>), so a smaller variance (or a Bernoulli likelihood for pixels in <span class="math-i">[0, 1]</span>) raises the exchange rate in favour of reconstruction. Separately, a smaller or less autoregressive decoder cannot model <span class="math-i">\mathbf{x}</span> without the code, so it must use it.</li>
+<li><em>Reduce the KL pressure.</em> Try a weight below 1, or increase it from 0 to 1 over the first few epochs. A related technique, <strong>free bits</strong>, floors the KL penalty so that reducing the KL further below the floor gives no additional reward.</li>
+<li><em>Increase the cost of reconstruction errors.</em> For a Gaussian decoder, summed squared error corresponds to <span class="math-i">\sigma_x^2=\tfrac12</span> up to an additive constant (<a href="#s3">Section 3</a>). Reducing this variance increases the weight of a given error. For pixel intensities in <span class="math-i">[0,1]</span> you could also try the soft-target binary cross-entropy used in the lab. A less powerful decoder may have more incentive to use the code to reconstruct <span class="math-i">\mathbf{x}</span>.</li>
 </ol>
 <p>Neither guarantees that an unused coordinate becomes useful. Measure the result by what you needed in the first place, for instance a held-out ELBO or the accuracy of a probe on the code, and not by the number of active dimensions.</p>
 </div></details>
@@ -12052,7 +11984,7 @@ pattern, not the digits, is the point.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p><strong>(a) The optimal discriminator.</strong> The integral is a sum of independent integrands, one for each <span class="math-i">\mathbf{x}</span>, and <span class="math-i">D</span> is a free function, so the maximum over <span class="math-i">D</span> is found by maximising each integrand separately over the number <span class="math-i">y = D(\mathbf{x}) \in (0, 1)</span>. Write <span class="math-i">a = p_{\text{data}}(\mathbf{x})</span> and <span class="math-i">b = p_g(\mathbf{x})</span>, both positive, and <span class="math-i">f(y) = a\log y + b\log(1 - y)</span>. Then</p>
 <div class="math-d">f'(y) = \frac{a}{y} - \frac{b}{1-y} = 0 \;\Longrightarrow\; a(1 - y) = b\,y \;\Longrightarrow\; y^* = \frac{a}{a + b}.</div>
-<p>The second derivative, <span class="math-i">f''(y) = -a/y^2 - b/(1-y)^2</span>, is negative, so <span class="math-i">f</span> is concave and the stationary point is its maximum. Hence</p>
+<p>The second derivative <span class="math-i">f''(y) = -a/y^2 - b/(1-y)^2</span> is negative, so the stationary point is a maximum. If only one density is positive, allowing endpoints gives 1 for real data alone or 0 for generated data alone. If both vanish, the value is arbitrary. Thus on <span class="math-i">a+b&gt;0</span> we have</p>
 <div class="math-d">D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.</div>
 <p>It is the posterior probability that <span class="math-i">\mathbf{x}</span> is real, for a one-to-one mixture of real and generated points: the Bayes-optimal classifier.</p>
 <p><strong>(b) The value at the optimum.</strong> Substitute, using <span class="math-i">1 - D^* = p_g/(p_{\text{data}} + p_g)</span> and writing <span class="math-i">p = p_{\text{data}}</span>, <span class="math-i">q = p_g</span>:</p>
@@ -12060,7 +11992,7 @@ pattern, not the digits, is the point.</p>
 <p>With <span class="math-i">m = (p + q)/2</span> we have <span class="math-i">p + q = 2m</span>, so <span class="math-i">\log\frac{p}{p+q} = \log\frac{p}{m} - \log 2</span>, and likewise for <span class="math-i">q</span>. The constants come out of the expectations (<span class="math-i">\mathbb{E}_p[1] = \mathbb{E}_q[1] = 1</span>):</p>
 <div class="math-d">V = \underbrace{\mathbb{E}_{p}\!\left[\log\frac{p}{m}\right]}_{D_{\KL}(p\|m)} + \underbrace{\mathbb{E}_{q}\!\left[\log\frac{q}{m}\right]}_{D_{\KL}(q\|m)} - 2\log 2
 = D_{\KL}(p\,\|\,m) + D_{\KL}(q\,\|\,m) - \log 4.</div>
-<p>By the definition of the JSD the two KL terms sum to <span class="math-i">2\,\mathrm{JSD}(p\,\|\,q)</span>, so <span class="math-i">V(G, D^*) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}\,\|\,p_g)</span>. The JSD is non-negative and zero only for equal distributions, so the generator’s best value is <span class="math-i">-\log 4 = -1.3863</span>, reached at <span class="math-i">p_g = p_{\text{data}}</span>. This is the sense in which a GAN, with a perfect discriminator, minimises a divergence. The proviso is the whole story of GAN training difficulty: the discriminator is never perfect, and when it is nearly perfect its gradients to the generator vanish (<a href="#s4">Section 4</a>).</p>
+<p>By the definition of the JSD the two KL terms sum to <span class="math-i">2\,\mathrm{JSD}(p\,\|\,q)</span>, so <span class="math-i">V(G, D^*) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}\,\|\,p_g)</span>. The JSD is non-negative and zero only for equal distributions, so the generator’s best value is <span class="math-i">-\log 4 \approx -1.3863</span>, reached at <span class="math-i">p_g = p_{\text{data}}</span>. This calculation uses the minimax objective and an optimal discriminator. With a discriminator that confidently rejects generated samples, the original generator loss can give very small gradients. The non-saturating update changes that loss (<a href="#s4">Section 4</a>).</p>
 <p><strong>(c) The check.</strong></p>
 <p><em>Optimal discriminator.</em> <span class="math-i">D^* = \big(\tfrac{0.6}{0.8}, \tfrac{0.3}{0.6}, \tfrac{0.1}{0.6}\big) = (0.75, 0.5, 0.1667)</span>.</p>
 <p><em>Value.</em> The data term is <span class="math-i">0.6\log 0.75 + 0.3\log 0.5 + 0.1\log 0.1667 = -0.1726 - 0.2079 - 0.1792 = -0.5597</span>. The generator term, with <span class="math-i">1 - D^* = (0.25, 0.5, 0.8333)</span>, is <span class="math-i">0.2\log 0.25 + 0.3\log 0.5 + 0.5\log 0.8333 = -0.2773 - 0.2079 - 0.0912 = -0.5764</span>. So <span class="math-i">V = -1.1361</span>.</p>
@@ -12127,7 +12059,7 @@ covering generator: sample-&gt;real 0.016, real-&gt;sample 0.016, uncovered real
 collapsed generator: sample-&gt;real 0.016, real-&gt;sample 1.141, uncovered real sections 0.621
 </code></pre></div>
 <p>The collapsed generator is as realistic as the covering one (0.016 both), yet 62% of the real sections lie beyond the reference distance from every sample; that is <span class="math-i">5/8 = 62.5\%</span>, the five clusters it never visits. The median real-to-sample distance jumped from 0.016 to 1.141 only because more than half of the data are uncovered: a collapse that misses a third of the data would leave the median unchanged, which is why the uncovered fraction is the better summary. The same samples-to-training-set distances also expose the opposite failure, near-copies of training images.</p>
-<p><strong>Why 50% discriminator accuracy proves nothing.</strong> The discriminator is trained to separate samples from data <em>where the samples are</em>. Regions of <span class="math-i">p_{\text{data}}</span> that the generator never visits contribute nothing to the generator’s loss, since the generator is rewarded only for the samples it makes; and the discriminator sees no generated sample there to separate. Near 50% means that in the places the generator visits it is indistinguishable from the data. It says nothing about the places it does not. Moreover, the two networks play a game and not an optimisation: a discriminator that cycles, always chasing the generator’s current favourite mode, sits near 50% on average while the generator hops from one mode to the next (<a href="#s4">Section 4</a>). The accuracy is a symptom of balance between two players, not of coverage.</p>
+<p><strong>Why 50% accuracy is inconclusive.</strong> On a balanced evaluation set, a discriminator that always predicts real scores 50% even if the generator repeats one image. A weak or lagging discriminator can miss entire regions of <span class="math-i">p_{\text{data}}</span> where no generated examples occur. An optimal discriminator could exploit that mismatch, but the observed accuracy alone cannot establish optimality (<a href="#s4">Section 4</a>). Check coverage directly.</p>
 </div></details>
 <div class="exercise" id="e6"><div class="exercise-head"><span class="exercise-n">Exercise 6</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">derivation</span><span class="exercise-time">10 min</span></div>
 <p>Show that the per-step forward process <span class="math-i">q(\mathbf{x}_t\mid\mathbf{x}_{t-1}) = \mathcal{N}\big(\sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\ \beta_t\mathbf{I}\big)</span> gives <span class="math-i">q(\mathbf{x}_t\mid\mathbf{x}_0) = \mathcal{N}\big(\sqrt{\bar\alpha_t}\,\mathbf{x}_0,\ (1-\bar\alpha_t)\mathbf{I}\big)</span> with <span class="math-i">\bar\alpha_t = \prod_{s\le t}(1-\beta_s)</span>. Write <span class="math-i">\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t</span>, assume the result for <span class="math-i">t - 1</span>, and use the fact that a sum of independent zero-mean Gaussians is Gaussian with the sum of the variances.</p>
@@ -12602,15 +12534,17 @@ exact u(0.5, 0.2) = 0.139
 <p>A top-1 mixture-of-experts layer with 8 experts is trained without a load-balancing loss. After 2,000 steps, 71% of tokens go to expert 3 and two experts receive none. Explain the feedback loop that produced this, compute the Switch-style balancing term <span class="math-i">E\sum_e f_e P_e</span> if the mean router probabilities equal the token fractions <span class="math-i">f = (0.05, 0.08, 0.71, 0.06, 0.05, 0.05, 0, 0)</span>, and say what the term’s gradient does.</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p><strong>The feedback loop (routing collapse).</strong> An expert that receives more tokens receives more gradient and is therefore trained on more data, so it improves faster. A better expert produces lower loss for the tokens sent to it, and the router, trained to send each token where the loss is lowest, learns to give it a higher score, which sends it still more tokens. Experts that start slightly behind receive fewer tokens, improve more slowly, and are chosen even less. Nothing in the language-modelling loss counters this: from the loss’s point of view one good expert is as good as eight, and the layer degenerates into a dense layer one-eighth the size, with seven idle experts’ parameters wasted. The loop is positive feedback on a small initial imbalance, and the earlier it starts the harder it is to reverse.</p>
-<p><strong>The balancing term for these numbers.</strong> With <span class="math-i">P = f</span> the term is <span class="math-i">E\sum_e f_e^2</span>:</p>
+<p><strong>The feedback loop (routing collapse).</strong> A small early advantage can send one expert more tokens and give it more training examples. If it improves faster, the router may learn to prefer it even more. The language-modelling objective need not reward spreading work evenly. Here six experts still receive tokens, but two get no direct training from routed examples.</p>
+<p><strong>The balancing term.</strong> Treat <span class="math-i">P=f</span> as an idealisation for computing the score. A softmax with finite logits assigns positive probability even to an expert that never wins. Under the stated assumption the score is <span class="math-i">E\sum_e f_e^2</span>.</p>
 <div class="math-d">\sum_e f_e^2 = 0.05^2 + 0.08^2 + 0.71^2 + 0.06^2 + 0.05^2 + 0.05^2 + 0 + 0 = 0.0025 + 0.0064 + 0.5041 + 0.0036 + 0.0025 + 0.0025 = 0.5216.</div>
-<p>(The fractions sum to <span class="math-i">1.00</span>, as they should.) Multiplying by <span class="math-i">E = 8</span> gives <span class="math-i">8 \times 0.5216 = 4.17</span>. The minimum is <span class="math-i">1.0</span>, at uniform routing <span class="math-i">f_e = P_e = 1/E</span>, where the term is <span class="math-i">E\cdot E\cdot(1/E)^2 = 1</span> (the Cauchy–Schwarz argument of <a href="#s12">Section 12</a>). A value of 4.17 means the load is more than four times as concentrated as it could be; with all tokens on one expert it would reach 8. The training loss adds <span class="math-i">\lambda_{\text{bal}}</span> times this term, where Switch used <span class="math-i">\lambda_{\text{bal}} = 0.01</span>.</p>
-<p><strong>What its gradient does.</strong> The fraction <span class="math-i">f_e</span> comes from a hard top-1 choice, a count, and has no gradient. The router probability <span class="math-i">P_e</span>, the mean of the softmax over the batch’s tokens, does. So <span class="math-i">\partial\mathcal{L}_{\text{bal}}/\partial P_e = \lambda_{\text{bal}}\,E\,f_e</span>: each expert’s probability is pushed down in proportion to the fraction of tokens it already receives. For expert 3 that is <span class="math-i">8 \times 0.71 = 5.68</span> (times <span class="math-i">\lambda_{\text{bal}}</span>); for expert 1 it is <span class="math-i">8 \times 0.05 = 0.4</span>.</p>
-<p>To see what happens to the router’s logits <span class="math-i">\ell_j</span>, apply the softmax Jacobian <span class="math-i">\partial p_e/\partial\ell_j = p_e(\delta_{ej} - p_j)</span>. In the simplification that the router gives every token the same probabilities <span class="math-i">p = P</span>,</p>
-<div class="math-d">\frac{\partial}{\partial\ell_j}\,E\sum_e f_e p_e = E\,p_j\Big(f_j - \sum_e f_e p_e\Big) = E\,f_j\,(f_j - 0.5216)\quad\text{when } p = f.</div>
-<p>The bracket compares expert <span class="math-i">j</span>’s load with the load-weighted average <span class="math-i">\sum_e f_e p_e = 0.5216</span>. For expert 3, <span class="math-i">8 \times 0.71 \times (0.71 - 0.5216) = +1.07</span>; gradient descent subtracts it, so expert 3’s logit falls. For every expert whose load is below the average the gradient is negative, for example <span class="math-i">8 \times 0.05 \times (0.05 - 0.5216) = -0.19</span> for experts 1, 5 and 6, so their logits rise. (For the two starved experts <span class="math-i">p_j = f_j = 0</span> in this idealisation, so the gradient at that exact point is zero; in a real softmax their probabilities are small and positive and they are lifted too, by the normalisation: pushing expert 3’s logit down moves its probability mass to all the others.)</p>
-<p>The gradient therefore acts like a spring on the load: it pushes tokens from the overloaded expert towards the underused ones, and it vanishes when the load is uniform. It is a <em>soft</em> correction, which is why <span class="math-i">\lambda_{\text{bal}}</span> is small: too large and the router is forced to balance at the cost of sending tokens to experts that suit them less. DeepSeek-V3 avoids this trade-off with an auxiliary-loss-free scheme that adjusts a per-expert bias in the routing scores instead (<a href="#s12">Section 12</a>).</p>
+<p>The fractions sum to <span class="math-i">1.00</span>. With <span class="math-i">E=8</span>, the score is <span class="math-i">8\times0.5216=4.1728</span>, compared with 1 for uniform routing. The latter is the minimum under <span class="math-i">P=f</span> by <a href="#s12">Section 12</a>. With the Switch weight <span class="math-i">\lambda_{\text{bal}}=0.01</span> the contribution to the loss is <span class="math-i">0.041728</span>.</p>
+<p><strong>What its gradient does.</strong> The equality used for the numerical estimate is not an identity to differentiate. Hold the hard fractions <span class="math-i">f_e</span> fixed and differentiate through the batch means <span class="math-i">P_e</span>. Then <span class="math-i">\partial\mathcal{L}_{\text{bal}}/\partial P_e=\lambda_{\text{bal}} E f_e</span>. The multiplier of <span class="math-i">\lambda_{\text{bal}}</span> is <span class="math-i">8\times0.71=5.68</span> for expert 3 and <span class="math-i">8\times0.05=0.4</span> for expert 1.</p>
+<p>For <span class="math-i">B</span> tokens write <span class="math-i">P_e=B^{-1}\sum_t p_{te}</span>. For token <span class="math-i">t</span>, the softmax Jacobian is <span class="math-i">\partial p_{te}/\partial\ell_{tj}=p_{te}(\delta_{ej}-p_{tj})</span>. The derivative with respect to its logit for expert <span class="math-i">j</span> is therefore</p>
+<div class="math-d">\frac{\partial\mathcal{L}_{\text{bal}}}{\partial\ell_{tj}}
+= \frac{\lambda_{\text{bal}} E}{B}\,p_{tj}
+\left(f_j-\sum_e f_e p_{te}\right).</div>
+<p>The batch means alone do not determine this derivative. Keep the given hard counts and consider one token with <span class="math-i">p_t=(0.05,0.08,0.69,0.06,0.05,0.05,0.01,0.01)</span>. Its weighted load is <span class="math-i">\sum_e f_e p_{te}=0.5074</span>. In units of <span class="math-i">\lambda_{\text{bal}}/B</span>, the derivative is <span class="math-i">8(0.69)(0.71-0.5074)\approx 1.12</span> for expert 3, <span class="math-i">8(0.05)(0.05-0.5074)\approx-0.18</span> for expert 1 and <span class="math-i">8(0.01)(0-0.5074)\approx-0.041</span> for each unused expert.</p>
+<p>Gradient descent on these logits would lower expert 3’s logit and raise those of the unused experts. The correction vanishes for uniform hard loads. Too large a weight can favour balance over a good match for the token. DeepSeek-V3 primarily adjusts per-expert biases and retains a small sequence-wise penalty (<a href="#s12">Section 12</a>).</p>
 </div></details>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header" data-sec="quiz"><span class="section-num">21</span><h2>Self-check quiz</h2></div>
@@ -12618,8 +12552,8 @@ exact u(0.5, 0.2) = 0.139
 <div class="quiz" data-n="12">
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which statement about the KL divergence <span class="math-i">D_{\KL}(q \,\|\, p)</span> is true?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It is symmetric: <span class="math-i">D_{\KL}(q \,\|\, p) = D_{\KL}(p \,\|\, q)</span>.</button></li><li><button type="button" class="quiz-opt" data-i="1">It satisfies the triangle inequality, so it is a distance.</button></li><li><button type="button" class="quiz-opt" data-i="2">It is bounded above by <span class="math-i">\log 2</span>.</button></li><li><button type="button" class="quiz-opt" data-i="3">It is non-negative, and zero only when <span class="math-i">q = p</span>.</button></li></ol><div class="quiz-expl" hidden>Jensen’s inequality gives <span class="math-i">D_{\KL} \ge 0</span>, with equality if and only if <span class="math-i">q = p</span>. It is not symmetric (<a href="#s1">Section 1</a>’s example gives 1.153 nats in one direction and 0.597 in the other) and it is not a metric. It is the Jensen–Shannon divergence, not the KL, that is bounded by <span class="math-i">\log 2</span>.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>In a VAE, <span class="math-i">\log p_\theta(\mathbf{x}) - \text{ELBO}</span> equals:</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">the reconstruction error</button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">D_{\KL}\big(q_\phi(\mathbf{z}\mid\mathbf{x}) \,\|\, p(\mathbf{z})\big)</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">D_{\KL}\big(q_\phi(\mathbf{z}\mid\mathbf{x}) \,\|\, p_\theta(\mathbf{z}\mid\mathbf{x})\big)</span></button></li><li><button type="button" class="quiz-opt" data-i="3">zero whenever the decoder is Gaussian</button></li></ol><div class="quiz-expl" hidden>The identity <span class="math-i">\log p_\theta(\mathbf{x}) = \text{ELBO} + D_{\KL}\big(q_\phi \,\|\, p_\theta(\mathbf{z}\mid\mathbf{x})\big)</span> makes the gap the KL divergence to the true posterior. The KL to the prior is one term inside the ELBO, not the gap; the reconstruction term is the other ELBO term; and the gap is zero only when <span class="math-i">q_\phi</span> equals the true posterior, whatever the decoder family.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why does a VAE need the reparameterisation trick?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Because drawing <span class="math-i">\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)</span> is not a differentiable function of <span class="math-i">\boldsymbol\mu</span> and <span class="math-i">\boldsymbol\sigma</span>; writing <span class="math-i">\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon</span> with <span class="math-i">\boldsymbol\epsilon</span> an input makes it one.</button></li><li><button type="button" class="quiz-opt" data-i="1">Because the KL divergence between two Gaussians has no closed form.</button></li><li><button type="button" class="quiz-opt" data-i="2">Because the decoder cannot take random inputs.</button></li><li><button type="button" class="quiz-opt" data-i="3">To force the approximate posterior to equal the prior.</button></li></ol><div class="quiz-expl" hidden>Gradients must flow from the reconstruction term back to the encoder through the sample, and a bare random draw blocks them; the trick moves the randomness into <span class="math-i">\boldsymbol\epsilon</span>. The Gaussian KL does have a closed form, a decoder takes random inputs at sampling time anyway, and forcing the posterior onto the prior is the failure called posterior collapse, not the purpose of the trick.</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">4</span><div>Why is the non-saturating generator loss <span class="math-i">-\log D(G(\mathbf{z}))</span> used instead of <span class="math-i">\log\big(1 - D(G(\mathbf{z}))\big)</span>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It has a different optimum, which prevents mode collapse.</button></li><li><button type="button" class="quiz-opt" data-i="1">It makes the discriminator train faster.</button></li><li><button type="button" class="quiz-opt" data-i="2">It turns the Jensen–Shannon divergence into a Wasserstein distance.</button></li><li><button type="button" class="quiz-opt" data-i="3">Early in training <span class="math-i">D(G(\mathbf{z}))</span> is near 0, where <span class="math-i">\log(1-D)</span> has almost no gradient with respect to <span class="math-i">D</span>’s logit, while <span class="math-i">-\log D</span> has a gradient near <span class="math-i">-1</span>.</button></li></ol><div class="quiz-expl" hidden>With <span class="math-i">D = \sigma(a)</span> for a logit <span class="math-i">a</span>, <span class="math-i">\partial_a \log(1-D) = -D</span> and <span class="math-i">\partial_a(-\log D) = -(1-D)</span>. At <span class="math-i">D(G(\mathbf{z})) = 0.01</span> these are <span class="math-i">-0.01</span> and <span class="math-i">-0.99</span>. Both losses have the same fixed point, <span class="math-i">p_g = p_{\text{data}}</span>, so the change affects the dynamics and not the optimum. It does not prevent mode collapse, it does not change the divergence being minimised, and it concerns the generator’s update, not the discriminator’s.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>How does reparameterisation let a Gaussian VAE backpropagate through a sample?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">For <span class="math-i">\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)</span>, we can differentiate with respect to <span class="math-i">\boldsymbol\mu</span> and <span class="math-i">\boldsymbol\sigma</span> by writing <span class="math-i">\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon</span> and holding <span class="math-i">\boldsymbol\epsilon</span> fixed during differentiation.</button></li><li><button type="button" class="quiz-opt" data-i="1">Because the KL divergence between two Gaussians has no closed form.</button></li><li><button type="button" class="quiz-opt" data-i="2">Because the decoder cannot take random inputs.</button></li><li><button type="button" class="quiz-opt" data-i="3">To force the approximate posterior to equal the prior.</button></li></ol><div class="quiz-expl" hidden>Gradients must flow from the reconstruction term back to the encoder through the sample, and a bare random draw blocks them; the trick moves the randomness into <span class="math-i">\boldsymbol\epsilon</span>. The Gaussian KL does have a closed form, a decoder takes random inputs at sampling time anyway, and forcing the posterior onto the prior is the failure called posterior collapse, not the purpose of the trick.</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">4</span><div>Why is the non-saturating generator loss <span class="math-i">-\log D(G(\mathbf{z}))</span> used instead of <span class="math-i">\log\big(1 - D(G(\mathbf{z}))\big)</span>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It has a different optimum, which prevents mode collapse.</button></li><li><button type="button" class="quiz-opt" data-i="1">It makes the discriminator train faster.</button></li><li><button type="button" class="quiz-opt" data-i="2">It turns the Jensen–Shannon divergence into a Wasserstein distance.</button></li><li><button type="button" class="quiz-opt" data-i="3">Early in training <span class="math-i">D(G(\mathbf{z}))</span> is near 0, where <span class="math-i">\log(1-D)</span> has almost no gradient with respect to <span class="math-i">D</span>’s logit, while <span class="math-i">-\log D</span> has a gradient near <span class="math-i">-1</span>.</button></li></ol><div class="quiz-expl" hidden>With <span class="math-i">D = \sigma(a)</span> for a logit <span class="math-i">a</span>, <span class="math-i">\partial_a \log(1-D) = -D</span> and <span class="math-i">\partial_a(-\log D) = -(1-D)</span>. At <span class="math-i">D(G(\mathbf{z})) = 0.01</span> these are <span class="math-i">-0.01</span> and <span class="math-i">-0.99</span>. Both losses have the same fixed point, <span class="math-i">p_g = p_{\text{data}}</span>, but the generator objectives differ. The JSD derivation applies to the original minimax game. Changing the generator update neither guarantees coverage of every mode nor alters the discriminator objective.</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>During DDPM training, how is the noisy input <span class="math-i">\mathbf{x}_t</span> obtained for a randomly drawn <span class="math-i">t</span>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It must be computed by running the <span class="math-i">t</span> noising steps from <span class="math-i">\mathbf{x}_0</span> in sequence.</button></li><li><button type="button" class="quiz-opt" data-i="1">In one step: <span class="math-i">\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon</span>.</button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">\mathbf{x}_t = \mathbf{x}_0 + \beta_t\,\boldsymbol\epsilon</span>.</button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\mathbf{x}_t = (1-\bar\alpha_t)\,\mathbf{x}_0 + \bar\alpha_t\,\boldsymbol\epsilon</span>.</button></li></ol><div class="quiz-expl" hidden>A composition of Gaussian steps is Gaussian, so one draw gives <span class="math-i">\mathbf{x}_t</span> exactly and running the steps is unnecessary; that is what makes training cheap. <span class="math-i">\beta_t</span> is the variance of a single step, not a cumulative scale. The last formula swaps signal and noise and uses linear instead of square-root weights, so its variance is wrong.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>With classifier-free guidance, <span class="math-i">\tilde{\boldsymbol\epsilon} = \boldsymbol\epsilon_\theta(\mathbf{x}_t, \varnothing) + w\,\big[\boldsymbol\epsilon_\theta(\mathbf{x}_t, c) - \boldsymbol\epsilon_\theta(\mathbf{x}_t, \varnothing)\big]</span>, which statement is correct?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">w = 0</span> gives the conditional model.</button></li><li><button type="button" class="quiz-opt" data-i="1">Guidance needs a separately trained classifier of noisy images.</button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">w = 1</span> gives the conditional model; <span class="math-i">w &gt; 1</span> increases fidelity to <span class="math-i">c</span> at the cost of diversity.</button></li><li><button type="button" class="quiz-opt" data-i="3">Guidance halves the number of network evaluations per step.</button></li></ol><div class="quiz-expl" hidden><span class="math-i">w = 0</span> is the unconditional model and <span class="math-i">w = 1</span> the conditional one; above 1 the prediction is extrapolated away from the unconditional one and towards <span class="math-i">c</span>. In <a href="#lab2">Lab 2</a> the recall-like distance grows from 0.021 at <span class="math-i">w = 1</span> to 0.043 at <span class="math-i">w = 7</span> as the samples crowd together. Classifier-free guidance needs no classifier, which is its point, and it doubles the evaluations per step, one conditional and one unconditional.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">7</span><div>In a GCN with self-loops, what is <span class="math-i">\hat{A}_{ij}</span> for an edge between a node with 3 neighbours and a node with 1 neighbour?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">1/\sqrt{4 \times 2} = 0.354</span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">1/\sqrt{3 \times 1} = 0.577</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">1/4 = 0.25</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">1</span></button></li></ol><div class="quiz-expl" hidden>Self-loops add 1 to each degree, giving <span class="math-i">\tilde d_i = 4</span> and <span class="math-i">\tilde d_j = 2</span>, and <span class="math-i">\hat{A}_{ij} = 1/\sqrt{\tilde d_i \tilde d_j} = 1/\sqrt 8 = 0.354</span>. The value 0.577 forgets the self-loops; 0.25 is a random-walk weight seen from the hub; 1 is the unnormalised adjacency.</div></div>
@@ -12890,7 +12824,7 @@ exact u(0.5, 0.2) = 0.139
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

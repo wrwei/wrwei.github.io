@@ -4,16 +4,18 @@
 <meta name="description" content="The convolutional network built from the operation up: a convolution computed by hand and in code, the cost of every layer counted, the residual connection that made depth trainable, and the same machinery used to detect objects, to segment images and volumes into measured surfaces, and to check what a classifier is actually looking at.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="3">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">AI Series</a><span class="sep">/</span><span class="crumb crumb-now">Module 3</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 3 of 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">Module 3 of 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index.html">Series overview</a>
 <a href="module_01_EN.html">1 &mdash; Machine learning foundations</a>
 <a href="module_02_EN.html">2 &mdash; Neural networks and backpropagation</a>
 <a href="module_03_EN.html" class="active">3 &mdash; Convolutional networks</a>
@@ -26,13 +28,14 @@
 <a href="module_10_EN.html">10 &mdash; Inference and serving</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a href="module_03_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">Progress: <span class="side-progress-n">0</span>/5 sessions done</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">Contents</div>
-    <nav><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">Images are not vectors</span></a><a href="#s2"><span class="num">2</span><span class="side-t">The convolution operation</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Output size, padding, stride, dilation and the receptive field</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Channels, parameters and FLOPs</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Pooling, downsampling and invariance</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Cheaper convolutions: 1 × 1, grouped and depthwise-separable</span></a><a href="#s7"><span class="num">7</span><span class="side-t">The classic architectures: LeNet, AlexNet, VGG and Inception</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Residual networks</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Efficient and modern CNNs, and where vision transformers fit</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Training a CNN: augmentation, normalisation and transfer learning</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Detection: boxes, anchors, IoU and NMS</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Segmentation: FCN, transposed convolution, U-Net and Dice</span></a><a href="#s13"><span class="num">13</span><span class="side-t">Signals and volumes: 1D and 3D convolution, and from masks to surfaces</span></a><a href="#s14"><span class="num">14</span><span class="side-t">Looking inside: filters, saliency and Grad-CAM</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">16</span><span class="side-t">Lab 1 — Convolution from scratch</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">Lab 2 — A CNN against an MLP: what the inductive bias buys</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">Lab 3 — Inside a ResNet: counting, receptive fields and depth</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">Lab 4 — Transfer learning, layer by layer</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">Lab 5 — U-Net segmentation on synthetic images, and from mask to measurement</span></a><a href="#lab6"><span class="num">21</span><span class="side-t">Lab 6 — Grad-CAM catches a shortcut</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">22</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">23</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">24</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">25</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">26</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">27</span><span class="side-t">References</span></a></nav>
+    <nav aria-label="Contents"><a href="#plan">Study plan</a><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">Images are not vectors</span></a><a href="#s2"><span class="num">2</span><span class="side-t">The convolution operation</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Output size, padding, stride, dilation and the receptive field</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Channels, parameters and FLOPs</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Pooling, downsampling and invariance</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Cheaper convolutions: 1 × 1, grouped and depthwise-separable</span></a><a href="#s7"><span class="num">7</span><span class="side-t">The classic architectures: LeNet, AlexNet, VGG and Inception</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Residual networks</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Efficient and modern CNNs, and where vision transformers fit</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Training a CNN: augmentation, normalisation and transfer learning</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Detection: boxes, anchors, IoU and NMS</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Segmentation: FCN, transposed convolution, U-Net and Dice</span></a><a href="#s13"><span class="num">13</span><span class="side-t">Signals and volumes: 1D and 3D convolution, and from masks to surfaces</span></a><a href="#s14"><span class="num">14</span><span class="side-t">Looking inside: filters, saliency and Grad-CAM</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">16</span><span class="side-t">Lab 1 — Convolution from scratch</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">Lab 2 — A CNN against an MLP: what the inductive bias buys</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">Lab 3 — Inside a ResNet: counting, receptive fields and depth</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">Lab 4 — Transfer learning, layer by layer</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">Lab 5 — U-Net segmentation on synthetic images, and from mask to measurement</span></a><a href="#lab6"><span class="num">21</span><span class="side-t">Lab 6 — Grad-CAM catches a shortcut</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">22</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">23</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">24</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">25</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">26</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">27</span><span class="side-t">References</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">By the end you can</h3><ul class="outcomes"><li>Compute a 2D convolution (in deep learning, a cross-correlation) by hand on a small image, implement it in NumPy with explicit loops and with im2col, and match <code>torch.nn.functional.conv2d</code> to floating-point round-off.</li><li>Derive the output size <span class="math-i">\lfloor (H + 2p - d(k-1) - 1)/s \rfloor + 1</span> for any padding, stride and dilation, compute a network’s receptive field layer by layer, and explain why the effective receptive field is smaller.</li><li>Count the parameters, multiply-accumulates, FLOPs and activation memory of a standard, <span class="math-i">1 \times 1</span>, grouped or depthwise-separable convolution, and say which convention a paper’s “FLOPs” follow.</li><li>Derive why identity shortcuts keep the gradient alive in a deep network, and reproduce the degradation of a 55-layer plain network and its residual fix.</li><li>Name the one idea that each of LeNet, AlexNet, VGG, Inception, ResNet, DenseNet, MobileNet, EfficientNet and ConvNeXt contributed, check their headline parameter counts, and place the vision transformer relative to them.</li><li>Choose label-preserving augmentations, a normalisation suited to the batch size and a transfer strategy (which layers to keep, linear probe or fine-tuning) for a small dataset, and justify each choice with measurements.</li><li>Compute IoU, non-maximum suppression and average precision by hand, and explain anchors, the focal loss and the difference between one-stage and two-stage detectors.</li><li>Train a U-Net, evaluate it with Dice and IoU (<span class="math-i">D = 2J/(1 + J)</span>), and turn a predicted mask into area, perimeter, volume and surface-area measurements whose biases you can state.</li><li>Compute Grad-CAM from its definition, use it to expose a classifier that relies on a spurious cue, and state what such maps cannot show.</li><li>Estimate the parameter, compute and memory cost of 1D and 3D convolutional networks, including why 3D models train on patches with group normalisation.</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">Before you start</h3><ul><li>Module 01: the supervised learning set-up, cross-entropy from maximum likelihood, train, validation and test splits with leakage, and the bias–variance decomposition.</li><li>Module 02: MLPs, backpropagation in matrix form, He initialisation, Adam and AdamW with learning-rate schedules, batch and layer normalisation, and the overfit-one-batch debugging habit.</li><li>Linear algebra: matrix–vector products, transposes, and sparse and banded matrices.</li><li>Calculus: partial derivatives and the chain rule over indexed sums.</li><li>Python: NumPy slicing and broadcasting, a PyTorch <code>nn.Module</code>, and the training loop of Module 02, Section 13.</li></ul>
-<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>PyTorch 2.x; the CPU build is enough.</li><li>NumPy.</li><li>SciPy (<code>scipy.signal</code>, <code>scipy.ndimage</code>, <code>scipy.special</code>).</li><li>scikit-learn, for <code>load_digits</code> and <code>train_test_split</code>; nothing is downloaded.</li><li>matplotlib, with <code>contourpy</code> (installed with it) for marching squares.</li><li>Optional: scikit-image, for the marching-cubes step of Exercise 14.</li><li>Optional, for a Lab 4 extension that is shown but not executed: <code>torchvision</code> and a 44.7 MB download of ResNet-18 weights.</li><li>Optional, for a Lab 3 extension that is shown but not executed: the CIFAR-10 dataset (about 170 MB, through <code>torchvision</code>) and a free GPU on Google Colab.</li></ul></div>
+<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>PyTorch 2.x; the CPU build is enough.</li><li>NumPy.</li><li>SciPy (<code>scipy.signal</code>, <code>scipy.ndimage</code>, <code>scipy.special</code>).</li><li>scikit-learn, for <code>load_digits</code> and <code>train_test_split</code>; nothing is downloaded.</li><li>matplotlib, with <code>contourpy</code> (installed with it) for marching squares.</li><li>Optional: scikit-image, for the marching-cubes step of Exercise 14.</li><li>Optional, for a Lab 4 extension that is shown but not executed: <code>torchvision</code> and a 44.7 MB download of ResNet-18 weights.</li><li>Optional, for a Lab 3 extension that is shown but not executed: the CIFAR-10 dataset (about 170 MB, through <code>torchvision</code>) and a free GPU on Google Colab.</li></ul>
+<p class="lab-links"><a href="index.html#setup">Set up Python</a> · <a href="ai-labs.zip">Download all labs (ZIP)</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">Study plan</h2><span class="plan-total">10 h 16 min</span></div><p class="plan-lead">Five study sessions, with about ten hours of scheduled activities. Allow 10–15 hours including derivations, reruns and review. Tick a session when you finish it; your progress is kept in this browser.</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">Session 1</span><span class="session-min">2 h 08 min</span></div><div class="session-title">Convolution, by hand</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s1">Read Sections 1–2 with the convolution explorer: why images need their own architecture, and the convolution operation.</a></span><span class="act-min">33</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1, steps 1–4: a convolution by explicit loops, checked by hand, against SciPy and for translation equivariance.</a></span><span class="act-min">12</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s3">Read Section 3 with the receptive-field builder: output size, padding, stride, dilation and the receptive field.</a></span><span class="act-min">18</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e1">Exercise 1: output sizes, and the rows a window never reads.</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s4">Read Section 4: channels, parameters, MACs and FLOPs.</a></span><span class="act-min">17</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1, steps 5–8: every padding, stride and dilation against PyTorch, im2col, and what the loop costs.</a></span><span class="act-min">18</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e2">Exercises 2–3: three ways to a <span class="math-i">9 \times 9</span> receptive field, and the receptive field of ResNet-18.</a></span><span class="act-min">20</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m03:s1"> Done</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">Session 2</span><span class="session-min">1 h 55 min</span></div><div class="session-title">Pooling, cheaper convolutions and the classic networks</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s5">Read Sections 5–6: pooling and invariance, then <span class="math-i">1 \times 1</span>, grouped and depthwise-separable convolutions.</a></span><span class="act-min">27</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e5">Exercise 5: the cost ratio of a depthwise-separable layer, and why larger depthwise kernels are cheap.</a></span><span class="act-min">10</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab2">Lab 2: a CNN against an MLP at equal parameter count, with permuted, shifted and translated digits.</a></span><span class="act-min">30</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e4">Exercise 4: why global average pooling beat a flatten head in Lab 2.</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s7">Read Sections 7–8: the classic architectures from LeNet to Inception, then residual networks.</a></span><span class="act-min">33</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e6">Exercise 6: the gradient through the original residual block.</a></span><span class="act-min">10</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m03:s2"> Done</label></div>
@@ -1786,30 +1790,34 @@ random on a 16 × 16 canvas, the same convolutions with a third layer reach abou
 Equivariant layers do not by themselves make an invariant classifier: the head and the training
 data decide.</p>
 <h3>Why downsample</h3>
-<p>Each halving of <span class="math-i">H</span> and <span class="math-i">W</span> cuts the FLOPs of every later layer by 4 (<a href="#s4">Section 4</a>). It
-doubles the jump, so later layers grow the receptive field twice as fast (<a href="#s3">Section 3</a>). And
-the usual convention of halving <span class="math-i">H</span> and <span class="math-i">W</span> while doubling <span class="math-i">C</span> keeps the compute per layer roughly
-constant across stages, because doubling <span class="math-i">C</span> multiplies <span class="math-i">C_{\text{in}} C_{\text{out}}</span> by 4 while
-halving the map divides <span class="math-i">H_{\text{out}} W_{\text{out}}</span> by 4.</p>
-<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Constant compute per stage</div>
+<p>Halving <span class="math-i">H</span> and <span class="math-i">W</span> cuts the MAC count of a dense convolution to one quarter if its
+kernel size and channel counts stay fixed (<a href="#s4">Section 4</a>). It doubles the jump, so
+each subsequent convolution with the same kernel and dilation adds twice as much
+to the receptive field (<a href="#s3">Section 3</a>). A common design halves <span class="math-i">H</span> and <span class="math-i">W</span> while
+doubling <span class="math-i">C</span>. For a convolution within a stage this multiplies <span class="math-i">C_{\text{in}} C_{\text{out}}</span>
+by 4 and divides <span class="math-i">H_{\text{out}} W_{\text{out}}</span> by 4.</p>
+<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The same cost for each stage’s second convolution</div>
 <p>SmallResNet (<a href="#s8">Section 8</a>) on a 32 × 32 input has stages at 32 × 32 with 32 channels, 16 × 16
 with 64, 8 × 8 with 128 and 4 × 4 with 256. The second convolution of each stage, 3 × 3 from <span class="math-i">C</span>
 to <span class="math-i">C</span> channels, costs</p>
 <div class="math-d">9 \cdot 32 \cdot 32 \cdot 32 \cdot 32 = 9 \cdot 64 \cdot 64 \cdot 16 \cdot 16
 = 9 \cdot 128 \cdot 128 \cdot 8 \cdot 8 = 9 \cdot 256 \cdot 256 \cdot 4 \cdot 4
 = 9{,}437{,}184 \text{ MACs}.</div>
-<p>VGG-16 shows the same pattern: conv1_2, conv2_2, conv3_2 and conv4_2 each cost 1.85 G MACs.</p>
+<p>The first four stages of VGG-16 show the same pattern. Each of <code>conv1_2</code>, <code>conv2_2</code>,
+<code>conv3_2</code> and <code>conv4_2</code> costs about 1.85 billion MACs. A stage’s total also depends on
+its transition and how many layers it contains.</p>
 </div>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
-<p>Pooling and striding buy compute and receptive field; translation invariance they buy only
-approximately, and the head and the data decide how much.</p>
+<p>Pooling and striding let later convolutions cover a larger region at lower spatial cost.
+Translation invariance also depends on the head and the training data.</p>
 </div>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>Where does the gradient go in the backward pass of 2 × 2 max pooling?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>Entirely to the position that held each window’s maximum; the other three positions receive
-zero.</p>
+<p>For a unique maximum the whole upstream gradient for that window goes to the winning
+position. For a tie, a max pool that records one index routes the gradient to the chosen
+winner. Contributions from overlapping windows add.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>A network ending in global average pooling was trained on 32 × 32 images and is given 48 × 48
@@ -1842,8 +1850,8 @@ followed every spatial convolution with a stack of such layers, a small MLP at e
 <h3>Bottlenecks</h3>
 <p>At a fixed output size a <span class="math-i">k \times k</span> convolution costs
 <span class="math-i">k^2 C_{\text{in}} C_{\text{out}} H_{\text{out}} W_{\text{out}}</span> MACs, proportional to the product
-of its two channel counts. Divide both counts by <span class="math-i">r</span> and the cost falls by <span class="math-i">r^2</span>. A <strong>bottleneck</strong>
-exploits this: a 1 × 1 convolution reduces the channels before the expensive <span class="math-i">k \times k</span> one and,
+of its two channel counts. Divide both counts by <span class="math-i">r</span> and the MAC count falls to <span class="math-i">1/r^2</span> of its original value. A <strong>bottleneck</strong>
+uses this saving. A 1 × 1 convolution reduces the channels before the expensive <span class="math-i">k \times k</span> one and,
 where the width must be restored, a second 1 × 1 expands them after it. Inception used bottlenecks
 to afford 5 × 5 branches; ResNet-50 and its deeper relatives use one in every block
 (<a href="#s8">Section 8</a>).</p>
@@ -1924,7 +1932,9 @@ multiply-adds.</p>
 <p>A <strong>grouped convolution</strong> splits the <span class="math-i">C_{\text{in}}</span> input channels into <span class="math-i">g</span> groups and gives each
 group its own <span class="math-i">C_{\text{out}}/g</span> filters, which read only that group’s channels. Each filter now
 spans <span class="math-i">C_{\text{in}}/g</span> channels, so the layer has <span class="math-i">k^2 C_{\text{in}} C_{\text{out}}/g</span> weights and
-costs <span class="math-i">g</span> times less than the full layer. AlexNet’s grouped layers were a hardware split: half of
+uses <span class="math-i">1/g</span> of the MACs of the full convolution at the same output size. Both channel counts
+must be divisible by the <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html" target="_blank" rel="noopener">number of groups</a>.
+In AlexNet, grouping reflected the hardware split. Half of
 the filters lived on each of two GPUs and read only the maps on their own GPU
 (<a href="#s7">Section 7</a>). ResNeXt (Xie et al. 2017) made the number of groups a design dimension in its
 own right.</p>
@@ -2643,13 +2653,14 @@ So the FLOPs scale as <span class="math-i">d\,w^2 r^2</span>. Compound scaling s
 <div class="math-d">d = \alpha^\phi, \quad w = \beta^\phi, \quad r = \gamma^\phi
 \qquad\Longrightarrow\qquad
 \text{FLOPs} \propto \left(\alpha\beta^2\gamma^2\right)^\phi,</div>
-<p>and the constraint <span class="math-i">\alpha\beta^2\gamma^2 \approx 2</span> makes each unit of <span class="math-i">\phi</span> double the FLOPs. A
-grid search on the small baseline B0 at <span class="math-i">\phi = 1</span> chose <span class="math-i">\alpha = 1.2</span>, <span class="math-i">\beta = 1.1</span>,
-<span class="math-i">\gamma = 1.15</span>; B1 to B7 scale B0 with larger <span class="math-i">\phi</span>. EfficientNet-B0 has 5.3 million parameters
-and costs 0.39 billion FLOPs. The paper does not define the term, but the same table lists
-ResNet-152 at 11 billion, the ResNet paper’s multiply-add count, so these FLOPs are multiply-adds.
-B0 reaches 76.3% top-1 in Table 2 of the ICML paper. A later arXiv revision reports 77.1%, so
-quote the version you cite.</p>
+<p>and the constraint <span class="math-i">\alpha\beta^2\gamma^2 \approx 2</span> means each unit of <span class="math-i">\phi</span> roughly doubles
+the compute. A grid search on B0 at <span class="math-i">\phi = 1</span> chose <span class="math-i">\alpha = 1.2</span>, <span class="math-i">\beta = 1.1</span>,
+<span class="math-i">\gamma = 1.15</span>. B1 to B7 scale B0 with larger <span class="math-i">\phi</span>.
+<a href="https://proceedings.mlr.press/v97/tan19a/tan19a.pdf" target="_blank" rel="noopener">Table 2 of the ICML paper</a> lists
+5.3 million parameters, 0.39 billion FLOPs and 76.3% top-1 accuracy for EfficientNet-B0.
+Here we interpret a FLOP in that table as a multiply-add. Its 11 billion for ResNet-152
+is consistent with the 11.3 billion count in the <a href="https://arxiv.org/pdf/1512.03385" target="_blank" rel="noopener">ResNet paper</a>.
+A <a href="https://arxiv.org/pdf/1905.11946" target="_blank" rel="noopener">later revision</a> reports 77.1% for B0. Specify the version.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">EfficientNet’s constraint</div>
 <p><span class="math-i">\alpha\beta^2\gamma^2 = 1.2 \times 1.1^2 \times 1.15^2 = 1.2 \times 1.21 \times 1.3225 = 1.92</span>,
 about 2. At <span class="math-i">\phi = 3</span> the rule prescribes depth <span class="math-i">\times 1.2^3 = 1.73</span>, width
@@ -3289,14 +3300,17 @@ box refinement, NMS. DETR: backbone, transformer, N box predictions, with Hungar
 ground truth used in training only.</p>
 </figcaption></figure>
 <h3>Non-maximum suppression</h3>
-<p>A detector fires on many anchors around each object. <strong>Non-maximum suppression</strong> (NMS) keeps one
-(Figure 3.12, right): sort the boxes by score; keep the highest; delete every remaining box of the
-same class whose IoU with it exceeds a threshold (0.5 is common); repeat with the best survivor.</p>
+<p>A detector may produce many boxes around an object. <strong>Non-maximum suppression</strong> (NMS)
+filters overlapping detections (Figure 3.12, right). For each class, keep the highest-scoring
+box, delete any remaining boxes whose IoU with it exceeds a threshold, then repeat on the survivors.
+Several detections of one object can survive. Two nearby objects can also suppress one another.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">NMS on four boxes</div>
-<p><span class="math-i">A</span> (score 0.9), <span class="math-i">B</span> (0.8), <span class="math-i">C = (20, 20, 30, 30)</span> (0.7) and <span class="math-i">D</span> (0.6), with <span class="math-i">A</span>, <span class="math-i">B</span>, <span class="math-i">D</span> as above.
-At threshold 0.5: keep <span class="math-i">A</span>; delete <span class="math-i">B</span> (0.681 with <span class="math-i">A</span>); keep <span class="math-i">C</span> (IoU 0 with <span class="math-i">A</span>); keep <span class="math-i">D</span> (0.143
-with <span class="math-i">A</span>; <span class="math-i">B</span> is already gone, so its 0.220 plays no part). Result: <span class="math-i">A</span>, <span class="math-i">C</span>, <span class="math-i">D</span>. At threshold 0.1,
-<span class="math-i">D</span>’s 0.143 with <span class="math-i">A</span> is too much and it goes too: <span class="math-i">A</span>, <span class="math-i">C</span>.</p>
+<p>Consider four boxes of the same class. Take <span class="math-i">A</span> (score 0.9), <span class="math-i">B</span> (0.8),
+<span class="math-i">C = (20, 20, 30, 30)</span> (0.7) and <span class="math-i">D</span> (0.6), with <span class="math-i">A</span>, <span class="math-i">B</span>, <span class="math-i">D</span> as above.
+At threshold 0.5, keep <span class="math-i">A</span> and delete <span class="math-i">B</span> (IoU 0.681 with <span class="math-i">A</span>). Keep <span class="math-i">C</span> (IoU 0 with <span class="math-i">A</span>)
+and <span class="math-i">D</span> (IoU 0.143 with <span class="math-i">A</span> and zero with <span class="math-i">C</span>). The overlap of 0.220 between <span class="math-i">B</span> and <span class="math-i">D</span>
+plays no part because the second box is already gone. The result is <span class="math-i">A</span>, <span class="math-i">C</span>, <span class="math-i">D</span>.
+At threshold 0.1, the IoU of <span class="math-i">D</span> with <span class="math-i">A</span> also exceeds the threshold. Only <span class="math-i">A</span>, <span class="math-i">C</span> remain.</p>
 </div>
 <p>NMS fails in crowds: if two true boxes overlap by more than the threshold, the lower-scoring one is
 deleted. <strong>Soft-NMS</strong> (Bodla et al. 2017) instead lowers overlapping boxes’ scores by a factor that
@@ -3770,31 +3784,40 @@ along the object outlines.</p>
 <div class="math-d">D = \frac{2|P \cap G|}{|P| + |G|} = \frac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN}},
 \qquad
 J = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}.</div>
-<p>They are tied. From the second, <span class="math-i">\mathrm{TP} + \mathrm{FP} + \mathrm{FN} = \mathrm{TP}/J</span>, so
-<span class="math-i">2\mathrm{TP} + \mathrm{FP} + \mathrm{FN} = \mathrm{TP}(1 + J)/J</span> and</p>
+<p>Assume the union is nonempty. Let <span class="math-i">U = \mathrm{TP} + \mathrm{FP} + \mathrm{FN}</span>.
+The Dice denominator is <span class="math-i">U + \mathrm{TP}</span>. Dividing numerator and denominator by <span class="math-i">U</span>
+works even if the intersection is empty and gives</p>
 <div class="math-d">D = \frac{2J}{1 + J}.</div>
-<p><span class="math-i">D \ge J</span>, and since <span class="math-i">D</span> increases with <span class="math-i">J</span> both rank models identically. Quote one and say which.</p>
+<p><span class="math-i">D \ge J</span>, and <span class="math-i">D</span> increases strictly with <span class="math-i">J</span>. This preserves the ranking for a single pair
+of masks or a single pooled count table. Averaging per-image scores can reverse a ranking.
+For example, IoUs of 1 and 0 average 0.5, ahead of 0.4 and 0.4. The corresponding Dice means
+are 0.5 and about 0.571. Report the metric and the aggregation rule.</p>
 <p>To train on Dice directly, replace the sets by probabilities <span class="math-i">p_i \in [0, 1]</span> and binary targets
 <span class="math-i">g_i</span>. With <span class="math-i">I = \sum_i p_i g_i</span>, <span class="math-i">P = \sum_i p_i</span> and <span class="math-i">G = \sum_i g_i</span>, the <strong>soft Dice loss</strong> is</p>
-<div class="math-d">\mathcal{L}_{\text{Dice}} = 1 - \frac{2I + \epsilon}{P + G + \epsilon}.</div>
-<p>(Milletari et al. 2016 square the terms of the denominator.) By the quotient rule, with
-<span class="math-i">\partial I/\partial p_i = g_i</span> and <span class="math-i">\partial P/\partial p_i = 1</span>,</p>
-<div class="math-d">\frac{\partial D}{\partial p_i} = \frac{2 g_i (P + G) - 2I}{(P + G)^2},</div>
-<p>positive on foreground pixels and negative on background ones. Every gradient depends on the global
-sums, so the loss is normalised by object size. Dice plus cross-entropy is the common combination.</p>
+<div class="math-d">\mathcal{L}_{\text{Dice}} = 1-D,\qquad D = \frac{2I + \epsilon}{P + G + \epsilon}.</div>
+<p>Choose <span class="math-i">\epsilon &gt; 0</span> for smoothing. <a href="https://arxiv.org/pdf/1606.04797" target="_blank" rel="noopener">Milletari et al. (2016)</a>
+instead used a denominator summing squared predictions and targets. For the version above,
+apply the quotient rule with <span class="math-i">\partial I/\partial p_i = g_i</span> and <span class="math-i">\partial P/\partial p_i = 1</span>.</p>
+<div class="math-d">\frac{\partial D}{\partial p_i} = \frac{2 g_i (P + G + \epsilon) - (2I + \epsilon)}{(P + G + \epsilon)^2}.</div>
+<p>The score derivative is positive on foreground pixels and negative on background pixels
+for positive smoothing. The derivative of the loss has the opposite sign.
+Every derivative depends on global sums. Dice loss is often paired with cross-entropy.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Dice and IoU, hard and soft</div>
 <p>Hard counts <span class="math-i">\mathrm{TP} = 80</span>, <span class="math-i">\mathrm{FP} = 20</span>, <span class="math-i">\mathrm{FN} = 20</span>: <span class="math-i">D = 160/200 = 0.80</span>,
-<span class="math-i">J = 80/120 = 0.667</span>, and <span class="math-i">2(0.667)/1.667 = 0.80</span> as the identity says.</p>
-<p>Soft, on four pixels with <span class="math-i">\mathbf{p} = (0.9, 0.8, 0.3, 0.1)</span> and <span class="math-i">\mathbf{g} = (1, 1, 0, 0)</span>:
-<span class="math-i">I = 0.9 + 0.8 = 1.7</span>, <span class="math-i">P = 2.1</span>, <span class="math-i">G = 2</span>, so <span class="math-i">D = 3.4/4.1 = 0.829</span> and the loss is 0.171. The
-gradient of <span class="math-i">D</span> on a foreground pixel is <span class="math-i">(2 \cdot 4.1 - 3.4)/4.1^2 = 4.8/16.81 = +0.286</span>; on a
-background pixel <span class="math-i">-3.4/16.81 = -0.202</span>.</p>
+<span class="math-i">J = 80/120 = 2/3</span>, so <span class="math-i">2J/(1+J) = 0.80</span> as expected.</p>
+<p>For the soft score, set <span class="math-i">\epsilon = 0</span> in this nonempty example. Take four pixels with
+<span class="math-i">\mathbf{p} = (0.9, 0.8, 0.3, 0.1)</span> and <span class="math-i">\mathbf{g} = (1, 1, 0, 0)</span>.
+Then <span class="math-i">I = 0.9 + 0.8 = 1.7</span>, <span class="math-i">P = 2.1</span>, <span class="math-i">G = 2</span>, so <span class="math-i">D = 3.4/4.1 \approx 0.829</span> and
+the loss is about 0.171. The derivative of <span class="math-i">D</span> on a foreground pixel is
+<span class="math-i">(2 \cdot 4.1 - 3.4)/4.1^2 = 4.8/16.81 \approx +0.286</span>.
+On a background pixel it is <span class="math-i">-3.4/16.81 \approx -0.202</span>.</p>
 </div>
 <p>Background usually dominates. A 20 × 20 object in a 256 × 256 image is <span class="math-i">400/65{,}536 = 0.61\%</span> of
 the pixels, so predicting all background scores 99.4% pixel accuracy and Dice 0. Report Dice or IoU
-per class instead. Empty masks raise the opposite problem: with no foreground in prediction or
-truth, Dice is <span class="math-i">0/0</span>. The <span class="math-i">\epsilon</span> term defines it as 1, computing Dice over the batch avoids it;
-either way, state how images without objects were scored.</p>
+per class instead. When prediction and truth both lack foreground, hard Dice gives <span class="math-i">0/0</span>.
+Adding <span class="math-i">\epsilon</span> to both numerator and denominator assigns a score of 1.
+Pooling over the batch avoids a zero denominator only if some foreground is predicted or present
+in that batch. State how empty masks are handled.</p>
 <p>U-Net is the standard architecture for biomedical segmentation. Its output is a label mask, the
 input a meshing step expects: an isosurface algorithm turns it into a surface whose volume and area
 can be measured, as <a href="#s13">Section 13</a> does with its error budget.</p>
@@ -9218,13 +9241,8 @@ plain networks at the lower peaks, seed 0: final train loss / test accuracy
 peak 0.03:   19 layers 0.93 / 0.64   55 layers 1.66 / 0.32
 peak 0.02:   19 layers 0.88 / 0.68   55 layers 1.91 / 0.27
 </code></pre></div>
-<p>At the peak of 0.05 the three seeds end at training losses of 0.1 to 0.3; at 0.03 and 0.02 all
-three are between 0.04 and 0.09 and the test accuracy is 96% to 98%, the level of the shallower
-residual networks. Lowering the rate does not rescue the plain networks: in the second loop, at peaks
-of 0.03 and 0.02 their 19-layer training loss is still about 0.9 and their 55-layer loss 1.7 to
-1.9, with test accuracy of 0.27 to 0.68. The degradation is a property of the architecture, not of one learning rate. Shortcuts make
-depth trainable; a modest peak rate, warm-up or zero-initialised branch scales (Try this, 2) make a
-very deep network stable.</p>
+<p>In the run above, the three residual networks trained with a peak rate of 0.05 finish with losses from 0.105 to 0.322. At 0.03 or 0.02 all six runs finish between 0.044 and 0.084, with test accuracy around 96% to 98%. For the plain networks the second loop tests only seed 0. At those two lower peaks the 19-layer model’s training loss is about 0.9 and the 55-layer model’s losses are 1.66 and 1.91. Lowering the rate alone still leaves an optimisation problem in the deeper plain network under these conditions.</p>
+<p>Compare <strong>architecture</strong> and <strong>peak rate</strong> as separate factors. A rerun on macOS with PyTorch 2.16.0 at peak 0.03 and seed 0 gave a training loss of 2.02 for the plain 55-layer network and 0.058 for its residual counterpart. Both runs show a large gap, with different numerical values. To assess warm-up or zero-initialised branch scales, change those factors separately (Try this, 2).</p>
 <h3>What you should see</h3>
 <ul>
 <li>Every hook count matches the formulas of <a href="#s4">Section 4</a> and the worked example of
@@ -9237,8 +9255,7 @@ batch norm alone the deep plain network’s gradient explodes instead. Identity 
 of order one in both cases.</li>
 <li>The deeper plain network has a higher training loss, an optimisation failure rather than
 overfitting, and at 55 layers barely leaves chance (ln 10 = 2.30). The residual versions reach
-about 0.04 at 7 and 19 layers; at 55 layers they need a lower peak learning rate (0.03 or
-0.02) to come down to 0.04–0.08, while no learning rate tried rescues the plain networks.</li>
+about 0.04 at 7 and 19 layers; at 55 layers lowering the peak rate to 0.03 or 0.02 brings the residual model’s losses down to 0.044–0.084 in the table above. The plain models have higher training losses at both rates.</li>
 </ul>
 <h3>Try this</h3>
 <ol>
@@ -10034,15 +10051,15 @@ fig.suptitle(&quot;Validation images: input, target and the two U-Nets' predicti
 plt.tight_layout()
 plt.show()
 </code></pre>
-<h3>Step 6: Dice and IoU are the same ranking</h3>
-<p>For a single image with <span class="math-i">a = |P \cap T|</span>, <span class="math-i">|P| + |T| = a + u</span> where <span class="math-i">u = |P \cup T|</span> (since
+<h3>Step 6: When Dice and IoU give the same ranking</h3>
+<p>For a single image with nonempty union, take <span class="math-i">a = |P \cap T|</span>. Then <span class="math-i">|P| + |T| = a + u</span> where <span class="math-i">u = |P \cup T|</span> (since
 <span class="math-i">|P| + |T| = |P \cup T| + |P \cap T|</span>), so <span class="math-i">\text{Dice} = 2a/(a + u)</span> and <span class="math-i">\text{IoU} = a/u</span>.
 Substituting <span class="math-i">a = \text{IoU} \cdot u</span> gives</p>
 <div class="math-d">\text{Dice} = \frac{2\,\text{IoU}\cdot u}{\text{IoU}\cdot u + u} = \frac{2\,\text{IoU}}{1 + \text{IoU}}.</div>
-<p>The relation is monotone, so the two metrics rank any set of models identically; they differ
-only in scale, and Dice is the larger. The check below verifies the identity numerically, image
-by image and for the pooled pair. Report one of them, say which, and do not compare a Dice from
-one paper with an IoU from another.</p>
+<p>The transformation is strictly increasing, so Dice and IoU preserve the same ordering on
+one image or on pooled counts. The code checks both cases, skipping empty unions.
+Dice is at least as large as IoU. Averaging the scores across images can change the ordering
+(<a href="#s12">Section 12</a>). Report the metric and the aggregation rule.</p>
 <figure class="lab-plot"><img src="assets/plots/m03-lab5-b7-2.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
 <pre><code class="language-python">pred = predict(models[True], Xva) &gt; 0.5
 per_image = []
@@ -10066,7 +10083,7 @@ pooled: Dice 0.9651, IoU 0.9325, 2 IoU/(1+IoU) = 0.9651
 the isolated true circles in the validation set, the matching prediction is the component that
 contains the circle’s centre pixel. A circle whose centre is background in the prediction is
 counted as missed. Two measurements follow, each divided by the exact value for the true
-circle, so that 1.0 means unbiased:</p>
+circle. A ratio of 1.0 means exact agreement for that measurement.</p>
 <ul>
 <li><strong>Area</strong> is the number of pixels of the component, against <span class="math-i">\pi r^2</span>.</li>
 <li><strong>Perimeter</strong> is measured in two ways. (a) The number of pixel edges between foreground and
@@ -10122,19 +10139,20 @@ pixel-edge perimeter / (2 pi r)    mean 1.266  sd 0.035
 iso-contour perimeter / (2 pi r)   mean 1.033  sd 0.017
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m03-lab5-b9-3.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
-<p>The standard deviation of the area ratio, a few per cent, is the <em>variance</em> of the measurement:
-how much one circle’s predicted area differs from another’s. The mean of the perimeter ratios is
-the <em>bias</em>: for the pixel-edge perimeter it is about 27% and nothing the network does can
-change it. This is the error decomposition of Module 01 in a form that can be measured, and the
-reason for step 8.</p>
+<p>The standard deviation 0.029 describes the spread of the area ratios. The variance is its
+square. The average area ratio of 0.999 is close to 1 on the 160 detected circles.
+The average pixel-edge perimeter ratio is 1.266, a mean relative error of 26.6%.
+That figure mixes segmentation and measurement errors. To separate them, step 8 measures
+ideal discs directly.</p>
 <h3>Step 8: why the pixel-edge perimeter is 27% too long</h3>
-<p>Take the best mask any network could return: an ideal digital disc, the set of pixels whose
-centres lie within a circle of radius <span class="math-i">r</span>. Its pixel-edge perimeter is the length of a
-staircase. A staircase approximating a curve covers the same horizontal and vertical extent as
-the curve, so its length is the sum of the extents, not the arclength: over a quarter circle
-that is <span class="math-i">2r</span>, over the whole circle <span class="math-i">8r</span>, against <span class="math-i">2\pi r</span>. The ratio is <span class="math-i">4/\pi = 1.273</span> at every
-radius, however fine the grid. Counting edges is therefore biased by 27% at <em>any</em> resolution;
-this is a property of the measure, not of the image.</p>
+<p>An ideal digital disc contains the pixels whose centres lie inside a circle of radius <span class="math-i">r</span>.
+Each occupied row contributes two vertical boundary edges and each occupied column two
+horizontal ones. In pixel units, an unclipped disc occupying <span class="math-i">R</span> rows and <span class="math-i">C</span> columns
+therefore has edge count <span class="math-i">2(R+C)</span>. For a well-resolved disc, <span class="math-i">R</span> and <span class="math-i">C</span> are each
+about <span class="math-i">2r</span>. Compare the resulting <span class="math-i">8r</span> with the true circumference <span class="math-i">2\pi r</span>.
+The ratio approaches <span class="math-i">4/\pi \approx 1.273</span> as the resolution increases. At finite resolution
+the count can depend on the centre and radius. In the four examples below both counts equal
+the diameter exactly.</p>
 <p>The test below uses discs of radius 4, 8, 16 and 24 at a sub-pixel offset, and three measures
 of the boundary: pixel edges, marching squares on the binary mask (level 0.5), and marching
 squares on a mask blurred with a Gaussian of standard deviation 1, which is what a smooth
@@ -10193,16 +10211,15 @@ are right. The decoder alone cannot recover detail lost in the 8 × 8 bottleneck
 run per model: the band ordering holds at every reported epoch, but a difference of one Dice point
 would need several seeds before it was believed. Expect larger gaps in QUICK mode, where the
 decoder without skips has less time to compensate.</li>
-<li><strong>Dice and IoU are one ranking.</strong> The identity <span class="math-i">\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})</span>
-holds to round-off (<span class="math-i">10^{-16}</span>) on every image and for the pooled pair (0.9651 both ways).
-The models are ordered the same way by either.</li>
-<li><strong>Pixel counts are unbiased; pixel-edge perimeters are not.</strong> Over 160 of the 161 isolated
-circles (one was missed), the area ratio has mean 0.999 and standard deviation 0.029. The
-pixel-edge perimeter ratio has mean 1.266, close to <span class="math-i">4/\pi = 1.273</span>, with standard deviation
-0.035: the bias is almost the whole error. The iso-contour of the predicted probability gives
-1.033 with standard deviation 0.017, a bias of 3% and half the spread. Step 8 shows that on
-ideal discs the pixel-edge ratio is exactly 1.273 at every radius, marching squares on a
-binary mask is 4 to 6% high, and on a blurred mask it is within 1% for <span class="math-i">r \geq 8</span>.</li>
+<li><strong>Dice and IoU agree on pooled rankings.</strong> The identity <span class="math-i">\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})</span>
+holds to round-off (<span class="math-i">10^{-16}</span>) for each image tested and for the pooled pair (0.9651 both ways).
+This does not imply identical rankings after averaging per-image scores.</li>
+<li><strong>Area and perimeter need separate checks.</strong> Among the 160 detected circles out of 161, the
+area ratio has mean 0.999 and standard deviation 0.029. The pixel-edge perimeter ratio has
+mean 1.266, close to <span class="math-i">4/\pi \approx 1.273</span>, and standard deviation 0.035.
+The predicted probability contour gives 1.033 with standard deviation 0.017.
+For the four ideal discs in step 8, the pixel-edge ratio rounds to 1.273, marching squares
+on the binary mask is 4 to 6% high and on the blurred mask is within 1% for the tested <span class="math-i">r \geq 8</span>.</li>
 <li><strong>What this means for volumes and surfaces.</strong> The same pattern holds in 3D (<a href="#s13">Section 13</a>):
 voxel counts give volumes with small bias, face counts overstate surface areas by a constant
 factor that depends on orientation, and an isosurface of a smooth field is the accurate
@@ -11161,11 +11178,11 @@ units that stay on, the highway is as good as the identity. The pre-activation f
 after the addition and restores the bare <span class="math-i">\mathbf{I}</span> (He et al. 2016b). The original design trains
 well at the depths of ResNet-50 to 152; the gating matters most at very large depth, which is
 where He et al. report the pre-activation form helping.</p>
-<p>The code below checks the algebra on a toy stack of four blocks of width 6 (double precision, so
-that the comparison is sharp), compares autograd’s Jacobian with the product of
-<span class="math-i">\mathbf{D}_i(\mathbf{I} + \mathbf{J}_i)</span>, prints the highway term, and then switches one unit
-off in the third block to show that its diagonal entry of <span class="math-i">\partial \mathbf{h}_L / \partial
-\mathbf{h}_0</span> collapses from about 1 to 0.</p>
+<p>The code checks the algebra in double precision on four blocks of width 6.
+It compares autograd’s Jacobian <span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span>
+with the product of <span class="math-i">\mathbf{D}_i(\mathbf{I} + \mathbf{J}_i)</span>.
+The highway term isolates the direct path. Watch what happens to it when the third
+block switches off one unit.</p>
 <pre><code class="language-python">import torch
 
 torch.manual_seed(0)
@@ -11215,10 +11232,11 @@ diagonal of dh_L/dh_0: ['1.035', '0.977', '0.957', '1.000', '0.992', '1.042']
 highway diagonal, unit 2 off in block 3: [1.0, 1.0, 0.0, 1.0, 1.0, 1.0]
 diagonal of dh_L/dh_0: ['1.035', '0.977', '-0.000', '1.000', '0.992', '1.042']
 </code></pre></div>
-<p>The two Jacobians agree to round-off. Before the unit is switched off the diagonal of
-<span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span> is within a few per cent of 1, the identity term plus
-small branch contributions. After the third block’s branch pushes unit 2 below zero its entry is
-0, and the other entries are untouched: only that unit’s highway has closed.</p>
+<p>The two Jacobians agree to round-off. Initially the diagonal of
+<span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span> is close to 1.
+After the change, unit 2’s direct path has derivative exactly zero. The full Jacobian entry
+prints as <code>-0.000</code>. Other paths through the branches can still contribute.
+The remaining diagonal entries are unchanged to three decimal places.</p>
 <p><strong>(b) The scalar factors.</strong> Treat each Jacobian as a scalar. The numbers are:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -11256,26 +11274,23 @@ small branch contributions. After the third block’s branch pushes unit 2 below
 </tr>
 </tbody>
 </table></div>
-<p>The arithmetic of the plain and the residual rows is the same: a plain network with gain <span class="math-i">0.98</span> per
-layer would also pass 0.133 through 100 layers. The difference lies in where the number comes from
-and how likely it is to be close to 1. A plain layer’s gain is whatever its weights make it, and
-nothing keeps it near 1: in a plain network without normalisation and with PyTorch’s default
-initialisation it is about 0.4 per layer (<a href="#s8">Section 8</a>), and a deviation of <span class="math-i">0.05</span> is an
-ordinary miss. A residual block’s gain is <span class="math-i">1 + \epsilon</span>, where <span class="math-i">\epsilon</span> is the derivative of a branch that starts small and is exactly 0 if
-its last batch-norm scale is initialised to 0. The 1 is built in. With mixed signs the deviations
-largely cancel: for random signs <span class="math-i">\ln \prod (1 + \epsilon_i)</span> is a sum of 100 terms of about
-<span class="math-i">\pm 0.02</span>, with standard deviation <span class="math-i">0.02\sqrt{100} = 0.2</span>, so one standard deviation either way
-is a factor between <span class="math-i">e^{-0.2} = 0.82</span> and <span class="math-i">e^{0.2} = 1.22</span>.</p>
-<p><strong>(c) What it would take to vanish.</strong> The product of the factors <span class="math-i">(1 + \epsilon_i)</span> must approach 0,
-so some factor must be near 0: a branch whose derivative is close to <span class="math-i">-1</span> and so cancels the
-identity, at some block and for every example. For matrices the condition is that
-<span class="math-i">\mathbf{I} + \mathbf{J}_i</span> is nearly singular, with <span class="math-i">\mathbf{J}_i</span> having an eigenvalue near <span class="math-i">-1</span> in
-the direction the gradient arrives from. That is not a generic situation, and it is not where
-training starts, because the branches begin small. The residual network is not immune to drift:
-if the <span class="math-i">\epsilon_i</span> share a sign, the product still moves away from 1 geometrically (the 7.24 and
-0.133 of part (b)), only far more slowly than a plain stack’s. <a href="#s8">Section 8</a>’s 55-layer
-networks with batch norm show the contrast: a stem gradient of about 190 for the plain network
-against 0.8 with shortcuts.</p>
+<p>A plain network with gain <span class="math-i">0.98</span> per layer would also pass only 0.133 through 100 layers.
+A residual block with an open gate has gain <span class="math-i">1 + \epsilon</span>, where <span class="math-i">\epsilon</span> is the
+branch derivative. Initialising the final batch-norm scale of that branch to zero gives
+<span class="math-i">\epsilon = 0</span> initially. The identity path then carries the gradient without attenuation.</p>
+<p>For independent, equally likely signs, <span class="math-i">\ln \prod (1 + \epsilon_i)</span> is the sum of
+100 terms, each <span class="math-i">\ln 1.02</span> or <span class="math-i">\ln 0.98</span>. Its mean is <span class="math-i">50\ln(0.9996) \approx -0.020</span>
+and its standard deviation is <span class="math-i">5\ln(1.02/0.98) \approx 0.200</span>.
+One standard deviation around that mean corresponds to gains of about 0.80 to 1.20.</p>
+<p><strong>(c) What it would take to vanish.</strong> With open gates, a finite scalar product is exactly
+zero if a branch derivative is <span class="math-i">-1</span>, cancelling the identity. A very small product can
+also result from many moderate contractions. For example, <span class="math-i">0.98^{1000} \approx 1.68\times10^{-9}</span>
+even though no single factor is close to zero. A closed ReLU gate gives another way to block a path.</p>
+<p>For matrices, a small singular value of <span class="math-i">\mathbf{I} + \mathbf{J}_i</span> can attenuate a gradient
+aligned with the corresponding left singular vector during backpropagation.
+Repeated contractions can also accumulate across blocks. The identity path improves gradient
+flow in many networks, without guaranteeing it. In <a href="#s8">Section 8</a>’s 55-layer example with
+batch normalisation, the stem gradient norm is about 190 for the plain network and 0.8 with shortcuts.</p>
 </div></details>
 <div class="exercise" id="e7"><div class="exercise-head"><span class="exercise-n">Exercise 7</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">conceptual</span><span class="exercise-time">5 min</span></div>
 <p><strong>Augmentations that keep the label.</strong> For each dataset, which of these augmentations preserve the
@@ -11664,8 +11679,9 @@ outputs, two normalisation outputs, two activations), in float32.</p>
 <p>(a) Compute the encoder’s activation memory for a batch of 4 patches of <span class="math-i">96^3</span> voxels.</p>
 <p>(b) The decoder costs about as much again. Does training fit on a GPU with 8 GiB if the weights and
 optimiser state take 0.5 GiB?</p>
-<p>(c) Halve the activation memory in two ways: through the batch, and through a cubic patch size at
-batch 4 that a network with three poolings accepts. Which would you choose, and why?</p>
+<p>(c) Cut activation memory to at most half by reducing either the batch or the patch.
+For the second option, keep batch 4 and require a cubic patch whose side halves exactly
+three times. Which option would you choose, and why?</p>
 <p>(d) Compare one 32-channel feature map of a <span class="math-i">96^3</span> patch with one of a <span class="math-i">1{,}024 \times 1{,}024</span> 2D
 slice.</p>
 </div>
@@ -11673,37 +11689,38 @@ slice.</p>
 <p><strong>(a) The encoder.</strong> A float32 value takes 4 bytes. One tensor of level 0, per patch, is
 <span class="math-i">96^3 \cdot 32 \cdot 4\ \text{B} = 113{,}246{,}208\ \text{B} = 108\ \text{MiB}</span>, and there are six of
 them: 648 MiB. Each deeper level has <span class="math-i">1/8</span> of the voxels (each edge halves) and twice the channels,
-so <span class="math-i">1/4</span> of the memory: 162, 40.5 and 10.1 MiB. The encoder holds
-<span class="math-i">648 + 162 + 40.5 + 10.1 = 860.6</span> MiB per patch, and <span class="math-i">4 \cdot 860.6 = 3{,}442.5</span> MiB, or 3.36 GiB, for
-the batch of 4. The first level alone is three quarters of it, which is why the full-resolution
-level dominates and why patch size is the lever.</p>
+so <span class="math-i">1/4</span> of the memory, or 162, 40.5 and 10.125 MiB. The encoder holds
+<span class="math-i">648 + 162 + 40.5 + 10.125 = 860.625</span> MiB per patch, and
+<span class="math-i">4 \cdot 860.625 = 3{,}442.5</span> MiB, or 3.36 GiB, for the batch of 4.
+The first level accounts for about three quarters of this.</p>
 <p><strong>(b) The whole network.</strong> With the decoder as large again, the activations are about
 <span class="math-i">2 \cdot 3.36 = 6.72</span> GiB, and with the 0.5 GiB for weights and optimiser state, 7.22 GiB. On paper
 that fits in 8 GiB, with 0.78 GiB to spare. That margin is thin. The estimate leaves out the
-decoder’s concatenated skip inputs and upsampled maps (which are extra tensors, not the same ones),
-the workspace the convolution library asks for, memory the allocator loses to fragmentation, and the
-CUDA context itself, which typically takes a few hundred MiB. Measure the real peak with
-<code>torch.cuda.max_memory_allocated()</code> before trusting the estimate, and expect to drop to a batch of 3
-or 2.</p>
-<p><strong>(c) Two ways to halve it.</strong></p>
+gradients, concatenated skip inputs, upsampled maps, library workspaces, allocator overhead and
+the CUDA context. <a href="https://docs.pytorch.org/docs/2.16/generated/torch.cuda.memory.max_memory_allocated.html" target="_blank" rel="noopener">PyTorch’s</a>
+<code>torch.cuda.max_memory_allocated()</code> measures the peak memory occupied by tensors.
+Check total device usage separately before concluding that a full step fits.</p>
+<p><strong>(c) Two ways to reduce it.</strong></p>
 <ul>
-<li><em>The batch.</em> Memory is linear in the batch, so batch 2 halves it exactly: 1,721 MiB for the
-encoder, and about 3.9 GiB for the whole network with the weights.</li>
-<li><em>The patch.</em> Memory is cubic in the side. At batch 4 a side <span class="math-i">s</span> with <span class="math-i">s^3 = 96^3/2</span> needs
-<span class="math-i">s = 96 \cdot 0.5^{1/3} = 76.2</span>. The side must be divisible by <span class="math-i">2^3 = 8</span> for three poolings, so
-the choices are 80, which keeps 58% of the memory, and 72, which keeps 42%.</li>
+<li><em>The batch.</em> Batch 2 halves activation memory to 1,721.25 MiB for the encoder.
+With the decoder and fixed costs in this estimate, the total is about 3.86 GiB.</li>
+<li><em>The patch.</em> At batch 4, the side <span class="math-i">s</span> giving half the original memory satisfies
+<span class="math-i">s^3 = 96^3/2</span>, or <span class="math-i">s = 96 \cdot 0.5^{1/3} \approx 76.2</span>.
+For three exact halvings, the side must be divisible by <span class="math-i">2^3 = 8</span>.
+A side of 80 retains 58% of the memory and misses the target. Choose 72, which retains 42%.</li>
 </ul>
-<p>Prefer the smaller batch. With group norm nothing depends on the batch size (<a href="#e12">Exercise 12</a>), so a
-batch of 2 costs only some gradient noise, which accumulating the gradient over two steps removes at
-the price of time, not memory. A smaller patch changes what the network sees: each prediction gets
-less context, border voxels are a larger share of the output, and inference needs more overlapping
-tiles (<a href="#s13">Section 13</a>). (Recomputing activations during the backward pass, ‘checkpointing’,
-is a third lever, trading about a third more compute for much of the activation memory.)</p>
+<p>I would try the smaller batch first. Group norm computes statistics within each example
+(<a href="#e12">Exercise 12</a>). For a mean of equally weighted per-example losses, accumulate
+the gradients of two batches of 2, dividing each batch loss by two before backpropagation.
+One optimiser update then uses the same average as a batch of 4 for the same examples
+and stochastic choices, up to rounding. A smaller patch reduces context, raises the share
+of border voxels and may require more overlapping tiles at inference (<a href="#s13">Section 13</a>).
+Activation checkpointing can also trade extra computation for less memory.</p>
 <p><strong>(d) Against 2D.</strong> One map of <span class="math-i">96^3</span> voxels with 32 channels is <span class="math-i">96^3 \cdot 32 \cdot 4\ \text{B} =
 108</span> MiB. One map of a <span class="math-i">1{,}024 \times 1{,}024</span> slice with 32 channels is
-<span class="math-i">1{,}024^2 \cdot 32 \cdot 4\ \text{B} = 128</span> MiB. A single small <span class="math-i">96^3</span> patch costs about as much
-per feature map as a one-megapixel slice, and the 3D network keeps such maps at every level and for
-six tensors each, which is why 3D training is memory-bound where the 2D case is not.</p>
+<span class="math-i">1{,}024^2 \cdot 32 \cdot 4\ \text{B} = 128</span> MiB. One <span class="math-i">96^3</span> patch and a one-megapixel
+slice already cost about the same per map. Doubling the side makes a 3D map eight times
+as large and a 2D map four times as large, with the channel count fixed.</p>
 <pre><code class="language-python">MIB = 2**20
 CHANNELS = (32, 64, 128, 256)
 TENSORS_PER_LEVEL = 6                      # 2 convolutions, 2 norms, 2 activations
@@ -12023,10 +12040,11 @@ the right reason? Give two limitations of the evidence and two further tests.</p
 <p><strong>No.</strong> It is evidence that the classifier finds cracks <em>among other things</em>, on the images that
 were shown, at a coarse scale. There are four limitations (two are enough for an answer):</p>
 <ol>
-<li><em>Resolution.</em> Grad-CAM has the resolution of the last convolutional layer. For a ResNet-50 at
-<span class="math-i">224 \times 224</span> that is <span class="math-i">7 \times 7</span>, a cell covers <span class="math-i">32 \times 32</span> pixels, and a crack a few
-pixels wide fits inside one. The map says the evidence was found in that region, not on the
-crack itself.</li>
+<li><em>Resolution.</em> <a href="https://arxiv.org/pdf/1610.02391" target="_blank" rel="noopener">Grad-CAM</a> starts at the resolution of
+the chosen feature map. For the last stage of a standard ResNet-50 at <span class="math-i">224 \times 224</span>
+that is <span class="math-i">7 \times 7</span>. Neighbouring centres are 32 input pixels apart. Their receptive
+fields overlap and can be much larger than <span class="math-i">32 \times 32</span>. Upsampling the map cannot
+establish that the evidence lies on a crack only a few pixels wide.</li>
 <li><em>It shows where, not what.</em> Cracks come with stains, shadows, spalled edges and moisture marks
 that lie along them. A classifier that keys on the stain lights the same cell. A map cannot
 distinguish the crack from what travels with it, and this is the usual way a shortcut hides
@@ -12059,7 +12077,7 @@ surface type, where a shortcut tied to the training source stops working.</p>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Input width 64, kernel size 3, dilation 2, padding 1, stride 1. What is the output width?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">64</button></li><li><button type="button" class="quiz-opt" data-i="1">60</button></li><li><button type="button" class="quiz-opt" data-i="2">62</button></li><li><button type="button" class="quiz-opt" data-i="3">63</button></li></ol><div class="quiz-expl" hidden>The output width is <span class="math-i">\lfloor (64 + 2\cdot 1 - 2\cdot(3-1) - 1)/1 \rfloor + 1 = 62</span>. The dilated kernel spans <span class="math-i">d(k-1) + 1 = 5</span> inputs, so “same” padding would need <span class="math-i">p = 2</span> and would give 64 (as would ignoring the dilation, <span class="math-i">64 + 2 - 2 - 1 + 1</span>); 60 is the unpadded result; 63 ignores the dilation and also drops the final <span class="math-i">+1</span>, <span class="math-i">64 + 2 - 2 - 1 = 63</span>.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>With circular padding, which of these operations is exactly equivariant to a one-pixel circular shift of its input?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A 2 × 2 max pool with stride 2</button></li><li><button type="button" class="quiz-opt" data-i="1">A 3 × 3 convolution with stride 2</button></li><li><button type="button" class="quiz-opt" data-i="2">Flattening followed by a dense layer</button></li><li><button type="button" class="quiz-opt" data-i="3">A 3 × 3 convolution with stride 1</button></li></ol><div class="quiz-expl" hidden>A stride-1 convolution commutes with every integer shift. Stride-2 operations (the pool and the strided convolution) are equivariant only to shifts by multiples of 2: a one-pixel shift changes which windows are sampled, which is the source of the aliasing discussed in <a href="#s5">Section 5</a>. A dense layer on a flattened map has a separate weight for every position and no equivariance at all.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>Four 3 × 3 convolutions are stacked. The second has stride 2, the others have stride 1, and none is dilated. What is the receptive field of the last layer’s output?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">9</button></li><li><button type="button" class="quiz-opt" data-i="1">11</button></li><li><button type="button" class="quiz-opt" data-i="2">13</button></li><li><button type="button" class="quiz-opt" data-i="3">17</button></li></ol><div class="quiz-expl" hidden>The receptive field is 3 after the first layer and 5 after the second; the stride of the second makes the jump 2, so the third and fourth layers each add <span class="math-i">(3-1) \times 2 = 4</span>, giving 9 and then 13. With all strides equal to 1 the answer would be 9 (3, 5, 7, 9); 17 needs the third layer to have stride 2 as well (3, 5, 9, 17); 11 applies the doubled jump to the third layer only and lets the fourth add 2 again (3, 5, 9, 11), forgetting that the jump stays doubled for every later layer.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>A standard 3 × 3 convolution with 256 input and 256 output channels is replaced by a depthwise 3 × 3 convolution followed by a 1 × 1 convolution. By roughly what factor do the multiply-accumulates fall?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2</button></li><li><button type="button" class="quiz-opt" data-i="1">256</button></li><li><button type="button" class="quiz-opt" data-i="2">8.7</button></li><li><button type="button" class="quiz-opt" data-i="3">Exactly 9</button></li></ol><div class="quiz-expl" hidden>The cost ratio is <span class="math-i">1/C_{\text{out}} + 1/k^2 = 1/256 + 1/9 = 0.115</span>, a factor of 8.7. It approaches 9 only as <span class="math-i">C_{\text{out}}</span> grows without bound, so “exactly 9” is wrong for any real layer. A factor of 256 would require the channel mixing to cost nothing, and a factor of 2 would hold only for a layer with very few channels.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>A standard 3 × 3 convolution with 256 input and 256 output channels is replaced by a depthwise 3 × 3 convolution followed by a 1 × 1 convolution. By roughly what factor do the multiply-accumulates fall?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2</button></li><li><button type="button" class="quiz-opt" data-i="1">256</button></li><li><button type="button" class="quiz-opt" data-i="2">8.7</button></li><li><button type="button" class="quiz-opt" data-i="3">Exactly 9</button></li></ol><div class="quiz-expl" hidden>The fraction of MACs retained is <span class="math-i">1/C_{\text{out}} + 1/k^2 = 1/256 + 1/9 \approx 0.115</span>. Its reciprocal is about 8.7. With a 3 × 3 kernel this reduction factor approaches 9 as <span class="math-i">C_{\text{out}}</span> grows. It stays below 9 for every finite output width. Counting the depthwise stage alone would omit channel mixing.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>In a network of residual blocks <span class="math-i">\mathbf{h}_{l+1} = \mathbf{h}_l + F(\mathbf{h}_l)</span>, why can the gradient reach the early layers even when the network is very deep?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The residual branches are linear, so their Jacobians are identity matrices</button></li><li><button type="button" class="quiz-opt" data-i="1">Batch normalisation rescales the gradient at every block, so it cannot vanish</button></li><li><button type="button" class="quiz-opt" data-i="2">Each block’s Jacobian is <span class="math-i">\mathbf{I} + \partial F/\partial \mathbf{h}</span>, so the gradient contains a term that passes through every block unchanged</button></li><li><button type="button" class="quiz-opt" data-i="3">Shortcuts reduce the parameter count, so each parameter receives a larger share of the gradient</button></li></ol><div class="quiz-expl" hidden>Unrolling the recursion gives <span class="math-i">\partial \mathcal{L}/\partial \mathbf{h}_l = \partial \mathcal{L}/\partial \mathbf{h}_L\,(\mathbf{I} + \partial/\partial \mathbf{h}_l \sum_i F_i)</span>: the identity term carries the top gradient to every layer, whatever the branches do. The branches are nonlinear and their Jacobians are not identities. Batch normalisation alone did not rescue the plain network in <a href="#lab3">Lab 3</a>: at 55 layers its stem gradient exploded (about 190) instead of vanishing. The parameter count plays no part.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">7</span><div>You freeze a pretrained backbone with <code>requires_grad=False</code>, train a new head with the whole model in <code>train()</code> mode, and find that the backbone’s outputs have drifted. What is the cause?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The optimiser still applies weight decay to the frozen weights</button></li><li><button type="button" class="quiz-opt" data-i="1">The learning-rate schedule re-initialises the backbone</button></li><li><button type="button" class="quiz-opt" data-i="2">Dropout masks are stored in the weights</button></li><li><button type="button" class="quiz-opt" data-i="3">Batch-norm running means and variances are updated in train mode regardless of <code>requires_grad</code></button></li></ol><div class="quiz-expl" hidden><code>requires_grad=False</code> stops gradient updates, but a batch-norm layer in train mode overwrites its running statistics with those of your batches, which changes its evaluation-mode output. Put the frozen blocks back in <code>eval()</code> mode after every call to <code>model.train()</code>. PyTorch’s optimisers skip parameters that have no gradient (and frozen parameters are usually not passed to them), dropout keeps no state in the weights, and schedules change learning rates, not weights.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">8</span><div>Two 10 × 10 boxes overlap, one offset from the other by 5 pixels in <span class="math-i">x</span> and 5 in <span class="math-i">y</span>. What is their IoU?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.25</button></li><li><button type="button" class="quiz-opt" data-i="1">0.5</button></li><li><button type="button" class="quiz-opt" data-i="2">0.143</button></li><li><button type="button" class="quiz-opt" data-i="3">0.125</button></li></ol><div class="quiz-expl" hidden>The intersection is <span class="math-i">5 \times 5 = 25</span>, the union is <span class="math-i">100 + 100 - 25 = 175</span>, and the IoU is <span class="math-i">25/175 = 0.143</span>. The value 0.25 divides the intersection by one box’s area instead of the union; 0.5 is the fraction of each side that overlaps; 0.125 divides by <span class="math-i">200</span>, the sum of the areas, forgetting to subtract the intersection once.</div></div>
@@ -12319,7 +12337,7 @@ surface type, where a shortcut tied to the training source stops working.</p>
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

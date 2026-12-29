@@ -4,16 +4,18 @@
 <meta name="description" content="大语言模型计算什么，如何用数字分析它：下一 token 目标及其单位、分词、缩放定律、提示与解码、上下文窗口、失败机制、模型能力声明的评估，以及运行成本。一个约 9.5B 参数的假想双语模型，用于起草和检查安全案例论证，贯穿本模块并延续到模块 08–10。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="7">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 7</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 7 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 7 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_07_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">什么是语言模型</span></a><a href="#s2"><span class="num">2</span><span class="side-t">token：字节对编码，一步一步</span></a><a href="#s3"><span class="num">3</span><span class="side-t">分词的实际影响</span></a><a href="#s4"><span class="num">4</span><span class="side-t">缩放定律：从 Kaplan 到 Chinchilla</span></a><a href="#s5"><span class="num">5</span><span class="side-t">超越计算最优：过度训练和涌现</span></a><a href="#s6"><span class="num">6</span><span class="side-t">上下文学习、提示词与聊天格式</span></a><a href="#s7"><span class="num">7</span><span class="side-t">解码：从 logits 到文本</span></a><a href="#s8"><span class="num">8</span><span class="side-t">确定性、结构化输出以及每个 token 的成本</span></a><a href="#s9"><span class="num">9</span><span class="side-t">上下文窗口</span></a><a href="#s10"><span class="num">10</span><span class="side-t">幻觉、校准与知识截止日期</span></a><a href="#s11"><span class="num">11</span><span class="side-t">推理局限、谄媚与提示词注入</span></a><a href="#s12"><span class="num">12</span><span class="side-t">评估模型能力的声明</span></a><a href="#s13"><span class="num">13</span><span class="side-t">模型概况（2026 年 10 月）</span></a><a href="#s14"><span class="num">14</span><span class="side-t">从基本计算推导成本与案例预算</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">16</span><span class="side-t">实验 1 — 困惑度：损失能告诉我们什么</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">实验 2 - 从头开始的字节对编码，以及三个分词器</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">实验 3 — 拟合 Chinchilla 缩放定律</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">实验 4 — 聊天模板与上下文学习</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">实验 5 — 从头开始采样</span></a><a href="#lab6"><span class="num">21</span><span class="side-t">实验 6 — 案例研究的成本计算器</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">22</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">23</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">24</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">25</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">26</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">27</span><span class="side-t">参考文献</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">什么是语言模型</span></a><a href="#s2"><span class="num">2</span><span class="side-t">token：字节对编码，一步一步</span></a><a href="#s3"><span class="num">3</span><span class="side-t">分词的实际影响</span></a><a href="#s4"><span class="num">4</span><span class="side-t">缩放定律：从 Kaplan 到 Chinchilla</span></a><a href="#s5"><span class="num">5</span><span class="side-t">超越计算最优：过度训练和涌现</span></a><a href="#s6"><span class="num">6</span><span class="side-t">上下文学习、提示词与聊天格式</span></a><a href="#s7"><span class="num">7</span><span class="side-t">解码：从 logits 到文本</span></a><a href="#s8"><span class="num">8</span><span class="side-t">确定性、结构化输出以及每个 token 的成本</span></a><a href="#s9"><span class="num">9</span><span class="side-t">上下文窗口</span></a><a href="#s10"><span class="num">10</span><span class="side-t">幻觉、校准与知识截止日期</span></a><a href="#s11"><span class="num">11</span><span class="side-t">推理局限、谄媚与提示词注入</span></a><a href="#s12"><span class="num">12</span><span class="side-t">评估模型能力的声明</span></a><a href="#s13"><span class="num">13</span><span class="side-t">模型概况（2026 年 10 月）</span></a><a href="#s14"><span class="num">14</span><span class="side-t">从基本计算推导成本与案例预算</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">16</span><span class="side-t">实验 1 — 困惑度：损失能告诉我们什么</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">实验 2 - 从头开始的字节对编码，以及三个分词器</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">实验 3 — 拟合 Chinchilla 缩放定律</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">实验 4 — 聊天模板与上下文学习</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">实验 5 — 从头开始采样</span></a><a href="#lab6"><span class="num">21</span><span class="side-t">实验 6 — 案例研究的成本计算器</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">22</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">23</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">24</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">25</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">26</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">27</span><span class="side-t">参考文献</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>在奈特、比特、困惑度和每字节比特数之间换算语言模型损失，解释为何不能比较不同分词器下的每 token 困惑度。</li><li>在六词语料上手算训练 BPE，用学到的合并编码新词，预测分词器训练混合如何改变英文和中文的 token 数。</li><li>用缩放定律的近似计数 C_6 = 6ND 推导最优 N、D 分配，计算已发表的拟合常数，并区分该近似与模块 06 考虑架构的训练计算量。</li><li>计算在更多 token 上训练的较小模型何时比计算最优模型具有更低生命周期成本，并解释精确匹配指标为何会使平滑改善看似涌现。</li><li>基于模型 logits 实现贪心、温度、top-k、top-p 和 min-p 解码，推导 dH/dτ = Var_p(z)/τ³，为结构化产物和开放文本选择设置。</li><li>可信地测量少样本准确率，考察示例数量、顺序、标签以及模型所需聊天模板的影响。</li><li>估算请求上下文的 token 数、KV cache 内存和预填充 FLOP，并判断指令应放在何处。</li><li>从机制解释幻觉、校准不足、知识截止、迎合和提示注入，并设计确定性检查及模型周围的信任边界。</li><li>为基准比较计算置信区间并做配对检验，对已发表的能力声明提出五个关键问题。</li><li>用内存带宽估计单流解码速度上限，推导每百万 token 的成本，比较案例研究中的 API 与专用 GPU。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>模块 06（Transformer）：注意力、因果掩码、现代解码器块、参数计数、FLOP 规则（每 token、每矩阵乘法权重，前向 2 FLOP，训练 6 FLOP，另加注意力）以及 KV cache</li><li>模块 01：最大似然和交叉熵；校准与期望校准误差（第 7 节）；可信评估、泄漏、标准误、配对 bootstrap 和 McNemar 检验（第 10 节）</li><li>模块 02：softmax、数值稳定的 log-softmax、AdamW 和学习率调度（用于缩放定律实验）</li><li>概率：离散分布的熵、期望、方差，以及二项分布标准误</li><li>微积分：通过代入法，在约束下最小化二元函数</li><li>Python、NumPy 和 PyTorch 张量操作，达到模块 06 代码的程度</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x（CPU 版本即可；Google Colab 提供免费 GPU 选项）</li><li>NumPy、SciPy、matplotlib</li><li>Hugging Face transformers 和 tokenizers（本系列环境使用 5.x；4.x 的差异见 writer_notes）</li><li>tiktoken（可选，仅用于实验 2 中标为 norun 的补充代码，正文数值均不依赖它）</li><li>下载：HuggingFaceTB/SmolLM2-135M（269 MB）、Qwen/Qwen2.5-0.5B-Instruct（988 MB）、gpt2 分词器文件（2.9 MB）</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x（CPU 版本即可；Google Colab 提供免费 GPU 选项）</li><li>NumPy、SciPy、matplotlib</li><li>Hugging Face transformers 5.x 和 tokenizers。实验 4 会使用聊天模板返回的词元 ID 和注意力掩码。</li><li>tiktoken（可选，仅用于实验 2 中标为 norun 的补充代码，正文数值均不依赖它）</li><li>下载：HuggingFaceTB/SmolLM2-135M（269 MB）、Qwen/Qwen2.5-0.5B-Instruct（988 MB）、gpt2 分词器文件（2.9 MB）</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 9 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">2 小时</span></div><div class="session-title">语言模型计算什么、读取什么</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1 节：下一 token 目标、单位和贯穿案例</a></span><span class="act-min">19</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1：SmolLM2-135M 对七类文本的困惑度</a></span><span class="act-min">30</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s2">阅读第 2 节，逐步操作 BPE 合并组件</a></span><span class="act-min">21</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：从头实现 BPE，比较三个分词器处理英文和中文</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 1–2：手算 BPE 与数字分词策略</a></span><span class="act-min">10</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m07:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">2 小时 5 分钟</span></div><div class="session-title">实际分词与缩放定律</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s3">阅读第 3 节：实际分词</a></span><span class="act-min">15</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e3">练习 3–4：译文的比特成本与双语上下文窗口</a></span><span class="act-min">20</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节：从 Kaplan 到 Chinchilla 的缩放定律</a></span><span class="act-min">22</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab3">实验 3：在合成实验上拟合 Chinchilla 定律</a></span><span class="act-min">30</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5 节：过度训练与涌现</a></span><span class="act-min">13</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e5">练习 5–7：平滑曲线与涌现、案例预算的计算最优分配、损失预测及达到目标的最小模型</a></span><span class="act-min">25</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m07:s2"> 已完成</label></div>
@@ -69,19 +73,19 @@
 <div class="math-d">\mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{&lt;t}),</div>
 <p>对各训练文档的所有位置取平均。这是 <a href="module_01_ZH.html#s5">第 01 模块，第 5 节</a> 的最大似然<strong>交叉熵（cross-entropy）</strong>，每个位置对应 <span class="math-i">V</span> 类分类。掩码阻止位置读取其后继，一次前向传播就产生全部 <span class="math-i">T</span> 个预测：输入是序列，目标是左移一位的同一序列；预测以真实前序 token 为条件，而非模型自己的猜测（教师强制，<a href="module_04_ZH.html#s10">第 04 模块，第 10 节</a>）。预训练就是在数万亿 token 上最小化这一损失。</p>
 <h3>损失下界</h3>
-<p>令 <span class="math-i">p_{\text{data}}</span> 为训练文本的分布。在预期损失中添加和减去 <span class="math-i">\log p_{\text{data}}(x)</span> 将其分成两部分：</p>
+<p>固定上下文，令 <span class="math-i">p_{\text{data}}</span> 表示下一个 token <span class="math-i">x</span> 的真实分布。在期望损失中加上再减去 <span class="math-i">\log p_{\text{data}}(x)</span>，可将其分解为两项：</p>
 <div class="math-d">\begin{aligned}
 \E_{x \sim p_{\text{data}}}\big[-\log p_\theta(x)\big]
 &amp;= -\sum_x p_{\text{data}}(x) \log p_{\text{data}}(x) + \sum_x p_{\text{data}}(x) \log \frac{p_{\text{data}}(x)}{p_\theta(x)} \\
 &amp;= H(p_{\text{data}}) + \KL(p_{\text{data}} \,\|\, p_\theta) \;\ge\; H(p_{\text{data}}).
 \end{aligned}</div>
-<p>KL 散度非负，只有两分布相同时为零，所以损失下界为给定分词方式下的文本熵。训练只改变 <span class="math-i">p_\theta</span>，能缩小 KL 项，不能消除数据熵。自然文本的同一上下文允许多种续写，熵为正，因此无论模型多大，期望损失都不能降为零。<a href="#s4">第 4 节</a> 缩放定律的常数 <span class="math-i">E</span> 正是以这一不可约不确定性为动机。</p>
+<p>KL 散度非负，只有两个分布一致时才为零。再对上下文取平均，得到每个 token 的期望损失下界，即给定分词方式下信源的条件熵。训练改变 <span class="math-i">p_\theta</span>，可以减小 KL 项。只要有一部分上下文以正概率出现，且后续 token 确有不确定性，期望损失就大于零，即使模型靠记忆把训练样本上的损失降到了接近零。<a href="#s4">第 4 节</a> 的拟合常数 <span class="math-i">E</span> 就受到这一结论的启发。</p>
 <h3>奈特、比特与困惑度</h3>
 <p>使用自然对数时，损失单位为<strong>奈特（nat）</strong>；除以 <span class="math-i">\ln 2 = 0.693</span> 转为<strong>比特（bit）</strong>。损失的指数是<strong>困惑度（perplexity）</strong>：</p>
 <div class="math-d">\text{PPL} = e^{\mathcal{L}_{\text{nats}}} = 2^{\mathcal{L}_{\text{bits}}}
 = \exp\Big(-\frac{1}{T} \sum_{t=1}^{T} \ln p_t\Big) = \Big(\prod_{t=1}^{T} p_t\Big)^{-1/T},</div>
-<p><span class="math-i">p_t</span> 是模型赋予实际 token 的概率。困惑度是这些概率几何平均的倒数。对 <span class="math-i">k</span> 个选项均匀选择，各概率为 <span class="math-i">1/k</span>，困惑度恰为 <span class="math-i">k</span>；因此可将它理解为有效选项数。困惑度 8 表示平均不确定性类似公平的八面骰子。</p>
-<p>同理可得初始化基线。未训练模型的 logits 几乎相等，各 token 概率约为 <span class="math-i">1/V</span>，损失约 <span class="math-i">\ln V</span>。<a href="module_06_ZH.html#s12">第 06 模块，第 12 节</a> 的 4,096-token 词表对应 8.3 奈特；实验模型 SmolLM2 对应 <span class="math-i">\ln 49{,}152 = 10.80</span> 奈特。<span class="math-i">\ln V</span> 与熵下界之间的损失下降，反映模型学习到的规律。</p>
+<p><span class="math-i">p_t</span> 是模型赋予实际 token 的概率。困惑度是这些概率几何平均的倒数。对 <span class="math-i">k</span> 个选项均匀选择，各概率为 <span class="math-i">1/k</span>，困惑度恰为 <span class="math-i">k</span>；因此可将它理解为有效选项数。困惑度 8 表示实际出现的 token 平均编码成本为 3 比特，与公平八面骰子相同。预测分布本身不一定均匀。</p>
+<p>同理可得初始化基线。若未训练模型的 logits 几乎相等，则各 token 概率约为 <span class="math-i">1/V</span>，损失约 <span class="math-i">\ln V</span>。<a href="module_06_ZH.html#s12">第 06 模块，第 12 节</a> 的 4,096-token 词表对应 8.3 奈特；实验模型 SmolLM2 对应 <span class="math-i">\ln 49{,}152 = 10.80</span> 奈特。预测与真实分布不匹配时，平均损失甚至可能高于 <span class="math-i">\ln V</span>。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">四个 token 的损失</div>
 <p>模型给出短文本的实际下一个 token 的概率为 0.50、0.25、0.125 和 0.80。</p>
 <ol>
@@ -143,10 +147,10 @@
 </div><figcaption><span class="fig-num">图 7.1</span> <p>自回归下一个 token 预测，采用四个示意目标概率。各目标损失为负对数概率，平均 1.096 奈特，困惑度 2.99。这是算例，不是模型实测。</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">训练前和训练后</div>
-<p>SmolLM2-135M 的词表为 <span class="math-i">V = 49{,}152</span>。未训练且均匀预测时，损失为每 token <span class="math-i">\ln 49{,}152 = 10.80</span> 奈特，即 <span class="math-i">10.80/0.693 = 15.6</span> 比特，困惑度 49,152。训练后，在本模块的 80-word 工程段落（<a href="#lab1">实验 1</a>）上，损失为每 token 3.25 奈特，即 <span class="math-i">3.25/0.693 = 4.69</span> 比特，困惑度 <span class="math-i">e^{3.25} = 25.8</span>。有效选项数从 49,152 降至约 26。</p>
+<p>SmolLM2-135M 的词表为 <span class="math-i">V = 49{,}152</span>。未训练且均匀预测时，损失为每 token <span class="math-i">\ln 49{,}152 = 10.80</span> 奈特，即 <span class="math-i">10.80/0.693 = 15.6</span> 比特，困惑度 49,152。训练后，在本模块的 含 80 个英文单词的工程段落（<a href="#lab1">实验 1</a>）上，损失为每 token 3.25 奈特，即 <span class="math-i">3.25/0.693 = 4.69</span> 比特，困惑度 <span class="math-i">e^{3.25} = 25.8</span>。有效选项数从 49,152 降至约 26。</p>
 </div>
 <h3>每字节比特数</h3>
-<p>每 token 损失隐含了单位 token，但不同分词器把同一文本切成不同数量的 token。较长 token 包含更多文本，预测更困难，因而单 token 损失可能更高，却不表示模型更差。解决办法是改用只依赖文本的分母。对各 token 损失求和得到 <span class="math-i">-\sum_t \ln p_\theta(x_t \mid x_{&lt;t}) = -\ln p_\theta(\text{text})</span>，即模型赋予整个字符串概率的负对数，单位为奈特。不同分词器的模型都为同一字符串赋予概率，所以总损失可比较；分别除以各自 token 数则破坏可比性。再除以 UTF-8 字节数，得到<strong>每字节比特数（bits per byte，BPB）</strong>：</p>
+<p>不同分词器会把同一文本切成不同数量的 token。较长的 token 可能需要更多比特，但也承载了更多文本。比较时应像<a href="#lab1">实验 1</a> 那样，对同一串字节采用一致的上下文和边界规则。对分词器选定的序列，由链式法则可得总损失 <span class="math-i">-\sum_t \ln p_\theta(x_t \mid x_{&lt;t}) = -\ln p_\theta(x_1,\ldots,x_T)</span>，单位为奈特。这里仅对一种编码计分，其他 token 序列也可能解码为同一字符串，实验还省略了结束标记的成本。把总损失换算为比特，再除以原文的 UTF-8 字节数，得到<strong>每字节比特数（bits per byte，BPB）</strong>：</p>
 <div class="math-d">\text{BPB} = \frac{\sum_{t} \mathcal{L}_t}{n_{\text{bytes}} \cdot \ln 2},</div>
 <p>其中 <span class="math-i">\mathcal{L}_t</span> 是各 token 的奈特损失。词表不同时，应采用这一指标。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">两个分词器，一个文本</div>
@@ -155,7 +159,7 @@
 <li>按每 token 比较，A 看起来更好：困惑度为 <span class="math-i">e^{2.0} = 7.4</span>，B 则为 <span class="math-i">e^{2.3} = 10.0</span>。</li>
 <li>按每字节比较：<span class="math-i">\text{BPB}_A = 2.0/(4.0 \times 0.693) = 0.721</span>，<span class="math-i">\text{BPB}_B = 2.3/(4.8 \times 0.693) = 0.691</span>。</li>
 </ul>
-<p>B 用更少比特编码同一文本，因此这个算例中建模更好。它的单 token 指标较差，只因各 token 平均包含多 20% 的文本。</p>
+<p>在这段文本上，B 每字节所需的比特更少。它的每个 token 平均承载的文本多 20%，足以抵消单个 token 成本的增加。</p>
 </div>
 <h3>数字代表什么意思</h3>
 <p>损失下降可来自拼写、语法、事实关联及其他规律的改善，单一总量无法识别具体原因。<a href="#lab1">实验 1</a> 实测 SmolLM2-135M 的不同文本（图 7.2）：熟悉的公版句子为每字节 0.13 比特，符合频繁接触的预期；英文工程段落 0.90；六行 Python 代码 0.75；同一段落打乱单词后 1.88，因为单词熟悉，顺序陌生；随机字符 5.53，高于其 37 符号源的 5.21 比特（<span class="math-i">\log_2 37</span>），因为模型预期自然语言，要为意外字符付出代价。熵约束抽样过程的期望编码成本，单个有限样本可能低于源熵。<a href="module_08_ZH.html#s13">第 08 模块，第 13 节</a> 的小规模训练示例用约 3.0 奈特作规划目标，并非这里的实测结果。<a href="#s4">第 4 节</a> 的 Chinchilla 拟合给出渐近值 <span class="math-i">E=1.69</span>，以语料不可约不确定性为动机，却不能证明其精确熵。各单 token 数值属于不同语料和分词器，不能直接互比。</p>
@@ -546,10 +550,10 @@ L 628.421635 292.794936
 <p>某模型测试损失为每 token 2.3 奈特。换算为比特和困惑度是多少？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>每 token <span class="math-i">2.3/0.693 = 3.32</span> 比特，困惑度 <span class="math-i">e^{2.3} = 10.0</span>，不确定性类似在 10 个 token 中均匀选择。</p>
+<p>每个 token 约为 <span class="math-i">2.3/0.693 = 3.32</span> 比特，困惑度约为 <span class="math-i">e^{2.3} = 10.0</span>。平均编码成本相当于在 10 个 token 中均匀选择。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
-<p>为什么没有一个模型能够在自然文本上达到零损失，无论它有多大？</p>
+<p>即使模型记住了训练文本，为什么期望损失仍可能大于零？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
 <p>期望损失为 <span class="math-i">H(p_{\text{data}}) + \KL(p_{\text{data}} \,\|\, p_\theta)</span>，训练只能把 KL 项推向零。同一上下文允许不同续写，文本熵为正，无法通过训练消除。</p>
@@ -558,7 +562,7 @@ L 628.421635 292.794936
 <p>同一文本上，模型 A 的词表为 32k、困惑度 12，模型 B 的词表为 150k、困惑度 18。哪个更好？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>仅凭这些数值无法判断。B 的 token 较长，各预测覆盖更多文本、任务更难。应比较同一文本的 BPB。</p>
+<p>仅凭词表大小无法判断各模型需要多少个 token。应在同一文本上按一致的计分规则比较 BPB。</p>
 </div></details>
 <span class="section-anchor" id="s2"></span>
 <div class="section-header" data-sec="s2"><span class="section-num">2</span><h2>token：字节对编码，一步一步</h2></div>
@@ -568,14 +572,15 @@ L 628.421635 292.794936
 <p><a href="../llm/module_03_ZH.html#bpe">基础模型与预训练，模块 3</a> 手工并通过交互演示运行字节对编码，并比较同一段文本在不同语言中需要多少 token。</p>
 </div>
 <h3>为什么是子词</h3>
-<p>单词词表无法表示未见词，如新零件编号、拼写错误或复合词；覆盖词形和名称需数百万条目。字符或字节是另一个极端，没有未知输入，却使序列长四到五倍（本模块英文段落为 463 字节、89 个 token）。长度很贵：注意力随 <span class="math-i">T</span> 二次增长，生成每个 token 都需一次前向传播。子词词表介于两者之间：常见词成为单 token，罕见词拆为片段，仍可表示任意字符串。当前词表从数万到约 150,000 条。</p>
+<p>只用完整单词构造词表，遇到新零件编号等未见词就需要后备方案。固定的字符词表也可能缺字。完整的字节表能覆盖任意 UTF-8 文本，代价是序列较长。本模块的英文段落按字节切分有 463 个 token，按子词切分只有 89 个，前者是后者的 5.2 倍。稠密注意力的计算量随序列长度 <span class="math-i">T</span> 呈二次增长，自回归生成每多一个 token 就要多走一步。子词词表把常见序列合成单个 token，罕见词则保留为较小片段。</p>
 <h3>训练字节对编码</h3>
+<p>Sennrich、Haddow 和 Birch（2016）将<strong>字节对编码（BPE）</strong>用于子词切分，通过反复合并来学习词表。</p>
 <ol>
 <li>将语料预分词为单词，统计各词频。</li>
 <li>将每个单词写成基础符号序列，末尾加词尾标记，这里用 <code>_</code> 表示。</li>
 <li>统计相邻符号对，每次出现都按所在单词的词频加权。</li>
 <li>将频率最高的符号对合成新符号，记录合并及其顺序。</li>
-<li>重复，直到达到目标词表大小。</li>
+<li>从第 3 步开始重复，直到基础符号与合并所得符号的总数达到目标词表大小。</li>
 </ol>
 <p>并列需要固定规则：此处先选最高计数，再按码点顺序选最小的（左符号，右符号）对。不同库的并列规则不同，因此同一文本训练的分词器也可能不同。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">六词语料库及其词对计数</div>
@@ -835,7 +840,7 @@ L 628.421635 292.794936
 </ul>
 <p>解码将各 token 的字节拼接，再按 UTF-8 解码。token 边界可落在字符内部：GPT-2 将“安全阀”（9 字节）分为 7 个 token，第一个包含 E5 AE，第二个包含 89，单独都不能解码为完整字符。流式解码必须暂存不完整字节，直到字符完整；<a href="#lab2">实验 2</a> 逐 token 解码时打印的“�”，就是这些不完整片段。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">字节和 token</div>
-<p>“valve”占 5 字节；“安全阀”占 9 字节，每字三个。本模块 80-word 英文段落占 463 字节，得到 89 个 GPT-2 token，即每 token <span class="math-i">463/89 = 5.2</span> 字节；119 个汉字的译文占 357 字节，得到 256 个 token，即每 token <span class="math-i">357/256 = 1.4</span> 字节。GPT-2 主要从英文网络文本学习合并，许多汉字仍拆成字节片段。</p>
+<p>“valve”占 5 字节；“安全阀”占 9 字节，每字三个。本模块含 80 个单词的英文段落占 463 字节，得到 89 个 GPT-2 token，即每 token <span class="math-i">463/89 = 5.2</span> 字节；含标点在内共 119 个字符的译文占 357 字节，得到 256 个 token，即每 token <span class="math-i">357/256 = 1.4</span> 字节。GPT-2 主要从英文网络文本学习合并，许多汉字仍拆成字节片段。</p>
 </div>
 <h3>词汇量大小是停止规则</h3>
 <p>合并次数是设计选择。GPT-2 词表有 50,257 个 token：256 个字节、50,000 次合并、一个文本结束 token。实验 2 还打印 SmolLM2 的 49,152 与 Qwen2.5 的 151,665。模型嵌入行数可多于分词器 token 数，例如 Qwen2.5 填充到 151,936。</p>
@@ -882,15 +887,15 @@ L 628.421635 292.794936
 <p>小模型花费五分之一的时间在词汇上； 9.5B 模型花费了大约八分之一的参数和十四分之一的算术。</p>
 </div>
 <h3>中英文内容相同</h3>
-<p><a href="#lab2">实验 2</a> 对本模块介绍泄压阀的 80 个英文单词的段落，以及对应 119 个汉字的中文译文进行分词：</p>
+<p><a href="#lab2">实验 2</a> 对介绍泄压阀的英文段落及其中文译文进行分词。英文有 80 个词，中文有 119 个字符，其中 111 个汉字、8 个标点符号。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>分词器</th>
-<th>词汇</th>
-<th>英语 token</th>
-<th>中文 token</th>
-<th>token 每个汉字</th>
+<th>词表大小</th>
+<th>英文 token 数</th>
+<th>中文 token 数</th>
+<th>每个中文字符的 token 数</th>
 </tr>
 </thead>
 <tbody>
@@ -917,7 +922,7 @@ L 628.421635 292.794936
 </tr>
 </tbody>
 </table></div>
-<p>三个分词器的英文都是 89 个 token，每单词 1.11；一般英文仍可用每词约 1.3 个 token 粗估。中文计数却相差 3.6 倍，差别来自分词器训练配比，不是语言模型本身。覆盖不足的语言，每次请求更贵、上下文容纳文本更少、解码步更多。Petrov 等（2023）测量多种语言的这种差异，指出对使用者存在不公平。</p>
+<p>三个分词器都把英文切成 89 个 token，平均每词 1.11 个。一般英文可按每词约 1.3 个 token 粗估。中文 token 数最多的约为最少的 3.6 倍，分词器的训练数据、词表大小和切分规则都会影响这一结果。按相同单价计费时，token 越多，费用越高，剩余上下文越少。Petrov 等（2023）测量了多种语言间的差异，指出由此带来的不公平。</p>
 <figure class="fig" id="fig-07-4"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="302.4" viewBox="0 0 720 302.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -1232,7 +1237,7 @@ z
 </div><figcaption><span class="fig-num">图 7.4</span> <p>同一英文段落及其中文译文，在三个固定分词器下的实测 token 数。英文均为 89，中文为 256、219、71；比例只描述这些文本。</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">上下文窗口中的中文</div>
-<p>32,768-token 上下文预留 2,048 个 token 作答，剩 30,720。按 GPT-2 的 256 token / 119 汉字，可容纳 <span class="math-i">30{,}720 \times 119/256 \approx 14{,}300</span> 个汉字；按 Qwen2.5 的 71 token / 119 汉字，可容纳 <span class="math-i">30{,}720 \times 119/71 \approx 51{,}500</span>。同样的上下文长度，后者容纳中文约多 3.6 倍。</p>
+<p>32,768-token 上下文预留 2,048 个 token 作答，剩 30,720。按 GPT-2 的 256 token / 119 字符，可容纳 <span class="math-i">30{,}720 \times 119/256 \approx 14{,}300</span> 个字符；按 Qwen2.5 的 71 token / 119 字符，可容纳 <span class="math-i">30{,}720 \times 119/71 \approx 51{,}500</span>。同样的上下文长度，后者能容纳的中文文本约为前者的 3.6 倍。</p>
 </div>
 <h3>数字、空格、大小写和字母</h3>
 <p>实验 2 展示三种分词器的数字切分（图 7.5）。GPT-2 将“2026”拆成 20 | 26，将“1234567”拆成 123 | 45 | 67；SmolLM2、Qwen2.5 则逐位切分。GPT-2 片段来自合并频率，同长度数字也会不同；另两种让每个数字一 token。某些其他分词器采用第三种策略：预分词先将数字分成最长三位的小组，再应用合并，实验 2 也示范了这种边界。因此，“2026 可能为一个 token，20261 可能为三个”不适用于此处：GPT-2 为 20 | 26 与 20 | 261，另两个为四个与五个个位数字。任意数字分块，也是模型算术困难的原因之一（<a href="#s11">第 11 节</a>）。</p>
@@ -1305,10 +1310,10 @@ z
 <h3>token 是一切的单位</h3>
 <p>上下文长度、价格、吞吐量都以 token 计。“128k”通常是 <span class="math-i">2^{17} = 131{,}072</span> 个 token，按英文每词 1.3 个 token，约十万词，并非常被引用的九万词；按本段实测 1.11，则约 118,000 词。应使用部署模型自己的分词器计数，不用字符或单词代替。</p>
 <div class="check"><div class="check-label">检验理解</div>
-<p>为什么更大的词汇量会消耗参数但会节省每个字符的计算量？</p>
+<p>词表增大时，为什么参数量会上升，而每个字符的计算量却有可能下降？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>嵌入矩阵随 <span class="math-i">Vd</span> 增大，但各 token 覆盖更多文本，每字符所需前向次数减少。大型模型中，输出层新增的 <span class="math-i">2Vd</span> FLOPs 只占每次前向的小部分。</p>
+<p>嵌入矩阵的参数量按 <span class="math-i">Vd</span> 增长。若切分后的 token 平均更长，每个字符分摊的前向计算就可能减少。是否划算，还取决于输出层每个 token 约 <span class="math-i">2Vd</span> FLOP 的成本在整个模型中的占比。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
 <p>使用 GPT-2 的分词器和 Qwen2.5 的分词器，一个 10,000 个字符的中文文档大约有多少个 token？</p>
@@ -1319,9 +1324,9 @@ z
 <span class="section-anchor" id="s4"></span>
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>缩放定律：从 Kaplan 到 Chinchilla</h2></div>
 <div class="sec-meta">≈ 22 分钟阅读</div>
-<p>自 2020 年以来，一项观察深刻影响了这一领域：预训练损失随参数量 <span class="math-i">N</span>、训练 token 数 <span class="math-i">D</span>、训练计算量 <span class="math-i">C</span>，在多个数量级上按幂律可预测地下降。因此，小规模实验可预测较大训练，并在投入前规划预算。</p>
+<p>在多个数量级上，预训练损失随参数量 <span class="math-i">N</span>、训练 token 数 <span class="math-i">D</span> 和计算量 <span class="math-i">C</span> 的变化常常近似服从幂律。若训练方式保持一致，小规模实验可用于规划更大的训练任务。外推越远，预测对指数估计误差越敏感。</p>
 <div class="callout tip"><div class="callout-label">提示 — 基础模型复习</div>
-<p><a href="../llm/module_10_ZH.html#chinchilla">基础模型与预训练，模块 10</a> 用重新拟合的 Chinchilla 定律模拟等计算量实验，用论文的两种方法求出最优点，并说明只计非嵌入参数为何会使趋势变陡。</p>
+<p><a href="../llm/module_10_ZH.html#chinchilla">基础模型与预训练，模块 10</a> 用重新拟合的 Chinchilla 定律模拟等计算量实验，选用论文中的两种方法求出最优点，并说明只计非嵌入参数为何会使趋势变陡。</p>
 </div>
 <h3>Kaplan 幂律</h3>
 <p>Kaplan 等（2020）分别拟合各变量，令其他变量足够大、不构成瓶颈。对于模型规模，</p>
@@ -1330,10 +1335,10 @@ z
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">Kaplan 定律下的三种规模</div>
 <p><span class="math-i">N = 10^8</span> 时，损失为每 token <span class="math-i">(8.8 \times 10^{13}/10^8)^{0.076} = (8.8 \times 10^5)^{0.076} = e^{0.076 \times 13.69} = 2.83</span> 奈特。同样计算，<span class="math-i">10^9</span> 时为 2.38，<span class="math-i">10^{10}</span> 时为 1.99。<span class="math-i">N</span> 每增十倍，损失乘以 <span class="math-i">10^{-0.076} = 0.84</span>。纯幂律持续趋近零，所以最终一定失效：损失不能低于文本熵（<a href="#s1">第 1 节</a>）。Chinchilla 的形式加入了这个下界。</p>
 </div>
-<h3>计数计算</h3>
+<h3>如何估算计算量</h3>
 <p><a href="module_06_ZH.html#s11">第 06 模块，第 11 节</a> 已推导训练成本，这里回顾。每个矩阵乘法权重的单 token 前向成本为 2 FLOP，反向约为其两倍，所以训练为 <span class="math-i">C \approx 6ND</span>。注意力在 <span class="math-i">L</span> 层、宽度 <span class="math-i">d</span>、可见上下文 <span class="math-i">t</span> 时，每 token 另需 <span class="math-i">4Ldt</span> FLOP；对长度 <span class="math-i">T</span> 的因果序列取平均，为 <span class="math-i">2LdT</span>（训练时为 <span class="math-i">6LdT</span>）。本系列约定：内存与 Chinchilla 的 <span class="math-i">N</span> 统计全部参数 <span class="math-i">N_{\text{total}}</span>；FLOPs 统计实际矩阵乘法权重，输入嵌入不共享、只查找时为 <span class="math-i">N_{\text{matmul}} = N_{\text{total}} - Vd</span>。案例模型取 <span class="math-i">N_{\text{total}} = 9.55 \times 10^9</span>、<span class="math-i">N_{\text{matmul}} = 8.93 \times 10^9</span>、<span class="math-i">L = 36</span>、<span class="math-i">d = 4{,}096</span>，每 token 前向 <span class="math-i">2N_{\text{matmul}} = 1.79 \times 10^{10}</span>，训练权重项为 <span class="math-i">6N_{\text{matmul}} = 5.36 \times 10^{10}</span>，在 <span class="math-i">T = 8{,}192</span> 下注意力另加 <span class="math-i">6LTd = 7.25 \times 10^9</span>（+13.5%）。<span class="math-i">2N_{\text{total}} = 1.91 \times 10^{10}</span> 是高估 7% 的简化估计，使用时明确标注。注意力与权重项之比为 <span class="math-i">LdT/N_{\text{matmul}}</span>，在 <span class="math-i">T = 4{,}096</span> 时为 6.8%，<span class="math-i">T = 32{,}768</span> 时为 54%。Chinchilla 拟合遵循论文，因此本节和下节使用它时也采用 <span class="math-i">C = 6ND</span>，<span class="math-i">N</span> 计全部参数，不加注意力项。</p>
 <h3>Chinchilla：三种寻找最优配置的方法</h3>
-<p>Hoffmann 等（2022）训练超过 400 个模型，参数从 70M 到超过 16B，训练 token 从 5B 到 500B，用三种方法估计预算的最佳分配：</p>
+<p><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Hoffmann 等（2022）</a>训练超过 400 个模型，参数从 70M 到超过 16B，训练 token 从 5B 到 500B，用三种方法估计预算的最佳分配：</p>
 <ol>
 <li><strong>训练曲线包络线。</strong> 各模型规模采用多个 token 预算训练；在每个计算预算下保留所有运行的最低损失，包络线对应的规模为 <span class="math-i">N_{\text{opt}}(C)</span>。</li>
 <li><strong>等计算量曲线（IsoFLOP profiles）。</strong> 固定 <span class="math-i">C</span>，改变 <span class="math-i">N</span>，并取 <span class="math-i">D = C/(6N)</span>，拟合损失相对于 <span class="math-i">\log N</span> 的曲线，其最小值给出该预算的最优规模。<a href="#lab3">实验 3</a> 用合成数据演示。</li>
@@ -1342,15 +1347,15 @@ z
 <p>公式为</p>
 <div class="math-d">L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}},
 \qquad E = 1.69,\ A = 406.4,\ B = 410.7,\ \alpha = 0.34,\ \beta = 0.28,</div>
-<p>单位为其语料、其分词器上的每 token 奈特。<span class="math-i">E</span> 是<strong>拟合渐近损失</strong>，以第 1 节的不可约不确定性为动机；拟合值不能确定语料的精确熵。<span class="math-i">A/N^{\alpha}</span> 是有限容量的代价，模型增大时消失；<span class="math-i">B/D^{\beta}</span> 是有限数据的代价，训练数据增多时消失。缩放定律部分保留论文符号 <span class="math-i">E</span>、<span class="math-i">A</span>、<span class="math-i">B</span>、<span class="math-i">\alpha</span>、<span class="math-i">\beta</span>（本节、<a href="#s5">第 5 节</a>、实验 3、练习 6–7）；本系列其他位置的 <span class="math-i">B</span> 表示 batch 大小。</p>
+<p>单位为其语料、其分词器上的每 token 奈特。<span class="math-i">E</span> 是<strong>拟合渐近损失</strong>，以第 1 节的不可约不确定性为动机；拟合值不能确定语料的精确熵。<span class="math-i">A/N^{\alpha}</span> 是有限容量的代价，模型增大时消失；<span class="math-i">B/D^{\beta}</span> 是有限数据的代价，训练数据增多时消失。缩放定律部分保留论文符号 <span class="math-i">E</span>、<span class="math-i">A</span>、<span class="math-i">B</span>、<span class="math-i">\alpha</span>、<span class="math-i">\beta</span>（本节、<a href="#s5">第 5 节</a>、练习 6–7，实验 3 给数据项系数加了下标）；本系列其他位置的 <span class="math-i">B</span> 表示 batch 大小。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">将缩放定律用于案例模型</div>
-<p>第 08 模块计划用 <span class="math-i">D = 2 \times 10^{12}</span> 个 token 预训练案例模型，每参数约 210 个。按 Chinchilla 计算，<span class="math-i">C = 6 \times 9.55 \times 10^9 \times 2 \times 10^{12} = 1.15 \times 10^{23}</span> FLOPs；若在 <span class="math-i">T = 8{,}192</span> 下计入实际矩阵乘法权重与注意力，则为 <span class="math-i">1.22 \times 10^{23}</span>，其中 <a href="module_08_ZH.html#s1">第 08 模块，第 1 节</a>。预测损失为：</p>
+<p>第 08 模块计划用 <span class="math-i">D = 2 \times 10^{12}</span> 个 token 预训练案例模型，每参数约 210 个。按 Chinchilla 计算，<span class="math-i">C = 6 \times 9.55 \times 10^9 \times 2 \times 10^{12} = 1.15 \times 10^{23}</span> FLOPs；若在 <span class="math-i">T = 8{,}192</span> 下计入实际矩阵乘法权重与注意力，则为 <span class="math-i">1.22 \times 10^{23}</span>，见 <a href="module_08_ZH.html#s1">第 08 模块，第 1 节</a>。预测损失为：</p>
 <ul>
-<li>容量项：<span class="math-i">406.4/(9.55 \times 10^9)^{0.34} = 406.4/2{,}472 = 0.164</span>；</li>
-<li>数据项：<span class="math-i">410.7/(2 \times 10^{12})^{0.28} = 410.7/2{,}780 = 0.148</span>；</li>
+<li>容量项：<span class="math-i">406.4/(9.55 \times 10^9)^{0.34} \approx 406.4/2{,}473 \approx 0.164</span>；</li>
+<li>数据项：<span class="math-i">410.7/(2 \times 10^{12})^{0.28} \approx 410.7/2{,}782 \approx 0.148</span>；</li>
 <li>损失：每个 token <span class="math-i">1.69 + 0.164 + 0.148 = 2.002</span> 奈特。</li>
 </ul>
-<p>这比每参数 20 个 token 的经验规则高十倍；<a href="#s5">第 5 节</a> 解释团队为何这样选择。</p>
+<p>这一用量约为每个参数 20 个 token 这一经验值的十倍；<a href="#s5">第 5 节</a> 解释团队为何这样选择。</p>
 </div>
 <figure class="fig" id="fig-07-6"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="360" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -2684,7 +2689,7 @@ L 402.508643 47.902144
 <div class="math-d">\frac{dL}{dN} = -\alpha A N^{-\alpha-1} + \beta B \left(\frac{C}{6}\right)^{-\beta} N^{\beta-1} = 0.</div>
 <p>两边乘以 <span class="math-i">N</span>，并使用 <span class="math-i">(C/6)^{-\beta} N^{\beta} = (C/(6N))^{-\beta} = D^{-\beta}</span>：</p>
 <div class="math-d">\alpha A N^{-\alpha} = \beta B D^{-\beta}. \tag{4.1}</div>
-<p>方程（4.1）表示平衡：最优点上，模型增大 1% 与数据增多 1% 的损失改善相同。要求 <span class="math-i">N</span>，将右侧写成 <span class="math-i">\beta B (C/6)^{-\beta} N^{\beta}</span>，合并 <span class="math-i">N</span> 的幂，得到 <span class="math-i">N^{\alpha+\beta} = (\alpha A/\beta B)\,(C/6)^{\beta}</span>。因此</p>
+<p>方程（4.1）表示平衡：最优点上，固定另一项时，模型规模增加 1% 与数据量增加 1% 带来的损失降幅在一阶近似下相同。要求 <span class="math-i">N</span>，将右侧写成 <span class="math-i">\beta B (C/6)^{-\beta} N^{\beta}</span>，合并 <span class="math-i">N</span> 的幂，得到 <span class="math-i">N^{\alpha+\beta} = (\alpha A/\beta B)\,(C/6)^{\beta}</span>。因此</p>
 <div class="math-d">N_{\text{opt}} = G \left(\frac{C}{6}\right)^{a}, \qquad
 D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\frac{C}{6}\right)^{b},</div>
 <div class="math-d">a = \frac{\beta}{\alpha+\beta}, \qquad b = \frac{\alpha}{\alpha+\beta}, \qquad
@@ -2693,17 +2698,17 @@ G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha+\beta)}.</div>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">Chinchilla 的预算分配</div>
 <p>取 <span class="math-i">C = 5.76 \times 10^{23}</span> FLOPs，使用论文公布的常数。</p>
 <ol>
-<li><span class="math-i">a = 0.28/0.62 = 0.452</span>，<span class="math-i">b = 0.34/0.62 = 0.548</span>。</li>
-<li><span class="math-i">G = \big(0.34 \times 406.4/(0.28 \times 410.7)\big)^{1/0.62} = (138.2/115.0)^{1.613} = 1.2016^{1.613} = 1.345</span>。</li>
-<li><span class="math-i">C/6 = 9.6 \times 10^{22}</span>，所以 <span class="math-i">N_{\text{opt}} = 1.345 \times (9.6 \times 10^{22})^{0.452} = 1.345 \times 2.39 \times 10^{10} = 3.2 \times 10^{10}</span>。</li>
-<li><span class="math-i">D_{\text{opt}} = 9.6 \times 10^{22}/(3.2 \times 10^{10}) = 3.0 \times 10^{12}</span>，每个参数约 93 个 token。</li>
-<li>最佳情况下，参数项为 <span class="math-i">406.4/(3.22 \times 10^{10})^{0.34} = 0.109</span>，数据项为 <span class="math-i">410.7/(2.98 \times 10^{12})^{0.28} = 0.132</span>。它们的比率为 <span class="math-i">0.82 = \beta/\alpha</span>，预测损失为 <span class="math-i">1.69 + 0.109 + 0.132 = 1.931</span> nat。</li>
+<li><span class="math-i">a = 0.28/0.62 \approx 0.452</span>，<span class="math-i">b = 0.34/0.62 \approx 0.548</span>。后续计算保留原分数。</li>
+<li><span class="math-i">G = \big(0.34 \times 406.4/(0.28 \times 410.7)\big)^{1/0.62} \approx 1.34471</span>。</li>
+<li><span class="math-i">C/6 = 9.6 \times 10^{22}</span>，所以 <span class="math-i">N_{\text{opt}} = G (9.6 \times 10^{22})^{0.28/0.62} \approx 3.219 \times 10^{10}</span>。</li>
+<li><span class="math-i">D_{\text{opt}} = (9.6 \times 10^{22})/N_{\text{opt}} \approx 2.982 \times 10^{12}</span>，每个参数约 92.6 个 token。</li>
+<li>容量项约为 0.1087，数据项约为 0.1320。两者之比为 <span class="math-i">\beta/\alpha \approx 0.82</span>，预测损失约为每个 token 1.931 奈特。</li>
 </ol>
 </div>
 <h3>谨慎解读拟合</h3>
-<p>推导精确，常数却存在不确定性。用公布值，在 Chinchilla 预算下，公式最优约为 32B 参数、3.0T token，即每参数 93 个 token，而非 Chinchilla 实际 70B 参数、每参数 20 token。常见的 20 来自方法 1、2，它们得到 <span class="math-i">a \approx 0.50</span>；方法 1 的表 3 将 1B 参数配 20.2B token，10B 配 205.1B，67B 配 1.5T。参数化指数的估计并不精确。未取整的值为 <span class="math-i">\alpha = 0.3392</span>、<span class="math-i">\beta = 0.2849</span>（论文打印 0.34、0.28，Besiroglu 等，2024，从源文件恢复完整值），相同预算得 <span class="math-i">4.0 \times 10^{10}</span> 参数、每参数 59 token。他们还重建数据，发现公布的方法 3 估计与数据不一致，并认为表 2 中 <span class="math-i">a</span> 的 0.454–0.455 区间，对于约 400 次运行窄得难以置信。重新拟合 <span class="math-i">E = 1.8172</span>、<span class="math-i">A = 482.01</span>、<span class="math-i">B = 2085.43</span>、<span class="math-i">\alpha = 0.3478</span>、<span class="math-i">\beta = 0.3658</span>，得到 <span class="math-i">7.2 \times 10^{10}</span> 参数、每参数约 18 token，与方法 1、2 一致。稳健结论是定性的：让 <span class="math-i">N</span> 与 <span class="math-i">D</span> 大致按比例共同增长。“每参数 20 token”是有误差范围的经验规则。</p>
+<p>推导精确，常数却存在不确定性。用公布值，在 Chinchilla 预算下，公式最优约为 32B 参数、3.0T token，即每参数 93 个 token，而非 Chinchilla 实际 70B 参数、每参数 20 token。常见的 20 来自方法 1、2，它们得到 <span class="math-i">a \approx 0.50</span>；方法 1 的表 3 将 1B 参数配 20.2B token，10B 配 205.1B，67B 配 1.5T。参数化指数的估计并不精确。未取整的值为 <span class="math-i">\alpha = 0.3392</span>、<span class="math-i">\beta = 0.2849</span>（论文给出的是 0.34、0.28，<a href="https://arxiv.org/abs/2404.10102" target="_blank" rel="noopener">Besiroglu 等（2024）</a> 从源文件中找到了更精确的数值），相同预算得 <span class="math-i">4.0 \times 10^{10}</span> 参数、每参数 59 token。他们还重建数据，发现公布的方法 3 估计与数据不一致，并认为表 2 中 <span class="math-i">a</span> 的 0.454–0.455 区间，对于约 400 次运行窄得难以置信。重新拟合 <span class="math-i">E = 1.8172</span>、<span class="math-i">A = 482.01</span>、<span class="math-i">B = 2085.43</span>、<span class="math-i">\alpha = 0.3478</span>、<span class="math-i">\beta = 0.3658</span>，得到 <span class="math-i">7.2 \times 10^{10}</span> 参数、每参数约 18 token，与方法 1、2 一致。稳健结论是定性的：让 <span class="math-i">N</span> 与 <span class="math-i">D</span> 大致按比例共同增长。“每参数 20 token”是有误差范围的经验规则。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">十倍计算</div>
-<p>使用已发布的指数，十倍计算将 <span class="math-i">N_{\text{opt}}</span> 乘以 <span class="math-i">10^{0.452} = 2.83</span>，将 <span class="math-i">D_{\text{opt}}</span> 乘以 <span class="math-i">10^{0.548} = 3.53</span>；乘积是 <span class="math-i">2.83 \times 3.53 = 10</span>，这是必然的。对于 <span class="math-i">a = b = 0.5</span>，每个增长 <span class="math-i">\sqrt{10} = 3.16</span> 倍。 Kaplan 的分配使 <span class="math-i">N</span> 增加了 <span class="math-i">10^{0.73} = 5.4</span>，而 <span class="math-i">D</span> 仅增加了 <span class="math-i">10^{0.27} = 1.9</span> 倍。</p>
+<p>计算量变为原来的十倍时，<span class="math-i">N_{\text{opt}}</span> 变为原来的 <span class="math-i">10^{0.28/0.62} \approx 2.83</span> 倍，<span class="math-i">D_{\text{opt}}</span> 变为原来的 <span class="math-i">10^{0.34/0.62} \approx 3.53</span> 倍。舍入前两倍数之积为 <span class="math-i">10^{a+b}=10</span>。若 <span class="math-i">a = b = 0.5</span>，两者都变为原来的 <span class="math-i">\sqrt{10} = 3.16</span> 倍。按 Kaplan 的分配，<span class="math-i">N</span> 变为原来的 <span class="math-i">10^{0.73} = 5.4</span> 倍，<span class="math-i">D</span> 则变为原来的 <span class="math-i">10^{0.27} = 1.9</span> 倍。</p>
 </div>
 <figure class="fig" id="fig-07-7"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="345.6" viewBox="0 0 720 345.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -4127,21 +4132,21 @@ L 74.560963 61.971316
 <h3>Kaplan 与 Chinchilla 为何不同</h3>
 <p>两项研究结论不同，因为实验不同。Kaplan 的学习率调度长度未分别匹配各次运行，只计非嵌入参数，并止于较小规模。后续两项分析以不同侧重点解释差异：Pearce 和 Song（2024）认为主要来自小规模的参数计数，因为嵌入占比很大；Porian 等（2024）强调各规模的计算、预热与优化器调节，并发现精细学习率衰减不像 Hoffmann 等原先认为的那么关键。两者都指出实验配置与计数方式的影响。</p>
 <h3>Gopher 与 Chinchilla</h3>
-<p>论文用实际训练检验结论：Chinchilla 为 70B 参数、1.4T token，与此前 DeepMind 的 Gopher（280B 参数、300B token）采用相同预算，论文计数为 <span class="math-i">5.76 \times 10^{23}</span> FLOPs。（<span class="math-i">6ND</span> 对 Gopher 得 <span class="math-i">5.0 \times 10^{23}</span>，对 Chinchilla 得 <span class="math-i">5.9 \times 10^{23}</span>。）比较是等计算量，而非更少计算。Chinchilla 在几乎所有评估中更强，参数只有四分之一，每 token 服务成本也约为四分之一。</p>
+<p>论文用实际训练检验结论：Chinchilla 为 70B 参数、1.4T token，与此前 DeepMind 的 Gopher（280B 参数、300B token）采用相同预算，论文计数为 <span class="math-i">5.76 \times 10^{23}</span> FLOPs。（<span class="math-i">6ND</span> 对 Gopher 得 <span class="math-i">5.0 \times 10^{23}</span>，对 Chinchilla 得 <span class="math-i">5.9 \times 10^{23}</span>。）比较是等计算量，而非更少计算。Chinchilla 在几乎所有评估中更强，参数只有四分之一，每个 token 的权重运算量也约为四分之一。实际服务成本还取决于上下文、硬件和批处理方式。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">用缩放定律比较 Gopher 与 Chinchilla</div>
 <ul>
-<li>Gopher：<span class="math-i">1.69 + 406.4/(2.8 \times 10^{11})^{0.34} + 410.7/(3 \times 10^{11})^{0.28} = 1.69 + 0.052 + 0.251 = 1.993</span> 奈特。</li>
-<li>Chinchilla：<span class="math-i">1.69 + 406.4/(7 \times 10^{10})^{0.34} + 410.7/(1.4 \times 10^{12})^{0.28} = 1.69 + 0.083 + 0.163 = 1.937</span> 奈特。</li>
+<li>Gopher：<span class="math-i">1.69 + 406.4/(2.8 \times 10^{11})^{0.34} + 410.7/(3 \times 10^{11})^{0.28} \approx 1.69 + 0.0521 + 0.2511 \approx 1.993</span> 奈特。</li>
+<li>Chinchilla：<span class="math-i">1.69 + 406.4/(7 \times 10^{10})^{0.34} + 410.7/(1.4 \times 10^{12})^{0.28} \approx 1.69 + 0.0835 + 0.1632 \approx 1.937</span> 奈特。</li>
 </ul>
-<p>Gopher 更大，容量项较小；但只有 300B token，数据项为 0.251，比 Chinchilla 的 0.163 高约一半，说明训练数据不足。将计算从参数转向数据，改善约 0.056 奈特。</p>
+<p>Gopher 的容量项较小，却不足以抵消较大的数据项。按未舍入的数值计算，缩放定律预测 Chinchilla 每个 token 的损失约低 0.0566 奈特。两项预测都超出了拟合范围。</p>
 </div>
 <h3>缩放定律的用途</h3>
-<p>缩放定律用于规划训练（<a href="module_08_ZH.html">第 08 模块</a>）：预测预算能获得的损失，以及参数与 token 的分配。它也帮助诊断异常：损失明显高于 <span class="math-i">N</span>、<span class="math-i">D</span> 的预测，可能是数据、优化器或代码问题。但这些常数属于特定语料与分词器，不能直接迁移；应像 <a href="#lab3">实验 3</a> 那样，用自己的小规模运行重新拟合。</p>
+<p>可以用缩放定律规划训练预算（<a href="module_08_ZH.html">第 08 模块</a>），确定参数量与训练 token 数。若损失明显高于给定 <span class="math-i">N</span> 和 <span class="math-i">D</span> 时的预测值，除了检查数据、优化器和代码，也应检查拟合本身。外推前先用自己的小规模实验重新拟合。<a href="#lab3">实验 3</a> 用合成数据演示了这一过程。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>如果计算量增长一百倍，那么当 <span class="math-i">a = b = 0.5</span> 时，<span class="math-i">N</span> 和 <span class="math-i">D</span> 应该增长多少？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>每个十倍：<span class="math-i">100^{0.5} = 10</span>，并且<span class="math-i">10 \times 10 = 100</span>保留<span class="math-i">C = 6ND</span>。</p>
+<p>两者都变为原来的十倍，因为 <span class="math-i">100^{0.5} = 10</span>，且 <span class="math-i">10 \times 10 = 100</span>，符合 <span class="math-i">C = 6ND</span>。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为何 <span class="math-i">6ND</span> 在长上下文下低估训练 FLOPs？</p>
@@ -4197,7 +4202,7 @@ L 74.560963 61.971316
 <h3>示例还会传递意外信号</h3>
 <p>示例序列也包含无关信号：标签频率、顺序、词汇模式、最近答案。模型可能依赖它们，而非所需决策规则。应评估多种示例顺序及标签平衡的留出案例，提示词选择用例不能兼作最终测试集。</p>
 <p>为何下一个 token 训练支持这些行为，有多种解释。文档包含局部约定、重复模式、隐含任务，预测续写鼓励推断这些约定。<a href="module_06_ZH.html#lab6">模块 06，实验 6</a> 测量的归纳注意力电路，是补全重复模式的具体机制；隐式推断则将提示词视为未知任务的证据。这些解释有助于理解机制，但不能断言所有少样本响应使用同一种算法。</p>
-<p><strong>上下文校准（contextual calibration）</strong>估计无内容输入下的标签偏置，并加以补偿。中性输入的选择很关键：<code>N/A</code> 本身也可能与标签关联。<a href="https://arxiv.org/abs/2102.09690" target="_blank" rel="noopener">赵等人。</a> 研究这种少样本预测修正。它不同于估计生成事实陈述的正确概率。</p>
+<p><strong>上下文校准（contextual calibration）</strong>估计无内容输入下的标签偏置，并加以补偿。中性输入的选择很关键：<code>N/A</code> 本身也可能与标签关联。<a href="https://arxiv.org/abs/2102.09690" target="_blank" rel="noopener">Zhao 等人</a> 研究这种少样本预测修正。它不同于估计生成事实陈述的正确概率。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">偏差校正后发生变化的标签预测</div>
 <p>设无内容输入下“是”的概率 0.70，“否”0.30；测试记录得到 0.60、0.40。未校正时选“是”。分别除以无内容概率，得 <span class="math-i">0.60/0.70=0.857143</span>、<span class="math-i">0.40/0.30=1.333333</span>，再归一化为 0.391、0.609，改选“否”。这是特定偏置模型下的修正，不证明新答案正确；应在留出决策上评估是否改善。</p>
 </div>
@@ -4215,7 +4220,7 @@ The pressure-relief valve did not open during the test.&lt;|im_end|&gt;
 </code></pre>
 <p>最后的 assistant 标记是生成提示，要求模型继续这一回合。<code>&lt;|im_end|&gt;</code> 结束回合，也是指令分词器的序列结束 token。<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/tokenizer_config.json" target="_blank" rel="noopener">检查点的分词器配置</a> 给出准确模板，包括默认系统内容。应用有要求时，应显式提供系统消息，不能假设其他模型或分词器版本使用相同默认值。</p>
 <p>调用 <code>tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)</code>，检查一次渲染文本。已格式化的模板后不要再添加一套特殊 token。训练与服务若使用不同分隔符或角色约定，即使权重正常加载，指令遵循也可能变差。</p>
-<p>假设的安全论证工具在 system 回合提供角色、证据规则与 schema，在 user 回合提供工程师请求，再解析并检查 assistant 回合。角色标记表达模型训练时使用的对话格式，并不会消除不可信文档中指令的风险。提示词方法与应用评估详见 <a href="../agent/index.html">AI Agents 系列</a>。</p>
+<p>假设的安全论证工具在 system 回合提供角色、证据规则与 schema，在 user 回合提供工程师请求，再解析并检查 assistant 回合。角色标记表达模型训练时使用的对话格式，并不会消除不可信文档中指令的风险。提示词方法与应用评估详见 <a href="../agent/index_ZH.html">AI 智能体系列</a>。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么对相同的四个演示重新排序会改变分类？</p>
 </div>
@@ -4231,7 +4236,7 @@ The pressure-relief valve did not open during the test.&lt;|im_end|&gt;
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">局部最优 token 未必形成全局最优序列</div>
 <p>第一步有 <span class="math-i">p(A)=0.6</span>、<span class="math-i">p(B)=0.4</span>。设 A 的最佳后继条件概率为 0.3，B 的最佳后继为 0.9。贪心选 A，最佳两 token 序列概率 <span class="math-i">0.6(0.3)=0.18</span>；B 路径为 <span class="math-i">0.4(0.9)=0.36</span>，是前者两倍。</p>
 </div>
-<p>束搜索保留多个部分序列，比较对数概率总和。维护候选与长度归一化见 <a href="module_04_ZH.html">第 04 模块</a>。追求最大似然仍可能生成乏味或重复的开放文本，高概率不等于好答案。<a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">霍尔兹曼等人。</a> 分析解码退化，并提出核采样。</p>
+<p>束搜索保留多个部分序列，比较对数概率总和。维护候选与长度归一化见 <a href="module_04_ZH.html">第 04 模块</a>。追求最大似然仍可能生成乏味或重复的开放文本，高概率不等于好答案。<a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">Holtzman 等人</a> 分析解码退化，并提出核采样。</p>
 <h3>温度和熵</h3>
 <p>对于温度 <span class="math-i">\tau&gt;0</span>，</p>
 <div class="math-d">p_i(\tau)=\frac{\exp(z_i/\tau)}{\sum_j\exp(z_j/\tau)}.</div>
@@ -4245,7 +4250,7 @@ The pressure-relief valve did not open during the test.&lt;|im_end|&gt;
 <div class="math-d">\frac{dH}{d\tau}=\frac{\operatorname{Var}_p(z)}{\tau^3}\ge0.</div>
 <p>这一单调性要求 logits 与支持集固定。若过滤器随温度改变保留集合，过滤后的熵不一定满足同一平滑导数。最大 logit 有 <span class="math-i">m</span> 个并列时，零温度极限熵为 <span class="math-i">\ln m</span>；唯一最大值时为零。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">两个温度下的三个 logits</div>
-<p>使用 logits <span class="math-i">(2,1,0)</span>。在温度 1 时，减去最大值得到权重 <span class="math-i">(1,e^{-1},e^{-2})</span>、概率 <span class="math-i">(0.665,0.245,0.090)</span> 和熵 0.832 nat。在温度 0.5 时，权重变为 <span class="math-i">(1,e^{-2},e^{-4})</span>，概率为 <span class="math-i">(0.867,0.117,0.016)</span> 和熵 0.441 nat。最大的 token 保持不变，而采样变得更加集中。</p>
+<p>使用 logits <span class="math-i">(2,1,0)</span>。在温度 1 时，减去最大值得到权重 <span class="math-i">(1,e^{-1},e^{-2})</span>、概率 <span class="math-i">(0.665,0.245,0.090)</span> 和熵 0.832 奈特。在温度 0.5 时，权重变为 <span class="math-i">(1,e^{-2},e^{-4})</span>，概率为 <span class="math-i">(0.867,0.117,0.016)</span> 和熵 0.441 奈特。概率最大的 token 保持不变，而采样变得更加集中。</p>
 </div>
 <h3>采样前截断尾部</h3>
 <p><strong>Top-k</strong> 保留最高的 <span class="math-i">k</span> 个 logits，再归一化。同一个 <span class="math-i">k</span> 可能在高置信分布中保留不合理选项，也可能在不确定分布中丢弃有用选项。若保留阈值处的全部并列值，实际数量可能超过 <span class="math-i">k</span> 个 token；并列重要时，应报告具体规则。</p>
@@ -4256,13 +4261,13 @@ The pressure-relief valve did not open during the test.&lt;|im_end|&gt;
 z_i\ge z_{\max}+\tau\ln p_{\min}.</div>
 <p>阈值取决于相对概率。min-p 为零时关闭过滤，应显式处理，避免计算 <span class="math-i">\ln0</span>。哪个采样器更好，需在实际任务上比较；<a href="https://arxiv.org/abs/2506.13681" target="_blank" rel="noopener">min-p 的批判性重新分析</a> 提醒我们，机制看似合理，不能单独证明质量优势。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">不同的过滤器保留不同的集合</div>
-<p>对概率 <span class="math-i">(0.665,0.245,0.090)</span>，top-k 的 <span class="math-i">k=2</span> 保留前两个；top-p = 0.9 也保留前两个，累积概率 0.910。min-p = 0.3 的截止为 <span class="math-i">0.3(0.665)=0.200</span>，保留前两个；0.5 时截止 0.333，只保留第一个。前两个重新归一化后约为 <span class="math-i">(0.731,0.269)</span>，不是原来的未归一化概率。本例相同选择，不表示其他分布上也等价。</p>
+<p>对概率 <span class="math-i">(0.665,0.245,0.090)</span>，top-k 的 <span class="math-i">k=2</span> 保留前两个；top-p = 0.9 也保留前两个，累积概率 0.910。min-p = 0.3 的截止为 <span class="math-i">0.3(0.665)=0.1995</span>，保留前两个；0.5 时截止值为 0.3325，只保留第一个。前两个重新归一化后约为 <span class="math-i">(0.731,0.269)</span>，不是原来的未归一化概率。某些设置在本例中保留相同候选，并不说明这些过滤器在其他分布上也等价。</p>
 </div>
 <p>按明确报告的顺序应用过滤器。温度改变概率，top-k 改变支持集，top-p 根据改变后的分布判断累积概率。重新归一化不改变保留 logits 的 min-p 比率，但不能恢复已删除 token。<a href="#lab5">实验 5</a> 比较显式实现与已安装库的过滤类，不假设所有服务都采用同一顺序。</p>
 <div class="widget-wrap"><div class="widget-label">交互演示</div><div class="widget" data-widget="sampling-explorer"></div><div class="widget-caption">
 <p>改变温度和截断时，比较集中程度与保留集合。同时观察概率数值和采样 token；只看生成句子，无法识别背后的分布。</p>
 </div></div>
-<p>演示为各预设保存 12 个候选 logits，并在这些候选中归一化。温度 1 时，A 的熵为 3.312 比特，B 为 1.085 比特，给 <code>safe</code> 概率 0.849。top-p = 0.9 对 A 保留 10 个，对 B 保留 3 个；min-p = 0.1 对 A 保留全部 12 个，对 B 仅保留 <code>safe</code>。这些数值只属于显示的候选集，不是完整模型词表。</p>
+<p>演示为各预设保存 12 个候选 logits，并在这些候选中归一化。温度 1 时，A 的熵为 3.312 比特，B 为 1.085 比特，给 <code>safe</code> 概率 0.849。分别单独使用两种过滤器时，top-p = 0.9 对 A 保留 10 个，对 B 保留 3 个；min-p = 0.1 对 A 保留全部 12 个，对 B 仅保留 <code>safe</code>。这些数值只属于显示的候选集，不是完整模型词表。</p>
 <h3>惩罚重复是有代价的</h3>
 <p>一种重复惩罚对已生成 token 的正 logits 除以 <span class="math-i">\rho&gt;1</span>，负 logits 乘以同一因子，两者都使 logit 降低。例如 <span class="math-i">\rho=1.3</span> 时，2 变为 1.538，-1 变为 -1.3。频率与存在惩罚则按出现次数或是否出现减去项；禁止重复 n 元组的规则会完全禁止某些续写。</p>
 <p>标识符、JSON 键、代码符号可能必须精确重复。减少散文循环的惩罚，也可能破坏所需重复。提取任务可采用确定性规则和 schema 验证；开放文本则在固定评估集比较采样设置。报告温度、过滤器、惩罚、种子、停止规则与结果；这些设置不能代替证据检查。</p>
@@ -4270,7 +4275,7 @@ z_i\ge z_{\max}+\tau\ln p_{\min}.</div>
 <p>升高温度会改变哪个 token 的概率最大？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>对于固定 logits 和正温度，否：保留排名。它改变了采样概率。后续生成的上下文当然可以稍后更改 logits。</p>
+<p>不会。只要 logits 固定且温度为正，概率排序就不变，但各 token 的采样概率可能改变。后续步骤的 logits 还取决于此前实际生成的 token。</p>
 </div></details>
 <span class="section-anchor" id="s8"></span>
 <div class="section-header" data-sec="s8"><span class="section-num">8</span><h2>确定性、结构化输出以及每个 token 的成本</h2></div>
@@ -4314,7 +4319,7 @@ z_i\ge z_{\max}+\tau\ln p_{\min}.</div>
 <p>单一精确检索任务不能覆盖多跳推理、矛盾证据、汇总或正确引用。案例评估需改变证据位置、记录长度、相关段落数。重要指令保持清晰，直接问题靠近生成位置，但应测量效果，不假设位置约定能解决全部问题。</p>
 <h3>稳定的前缀可以重复使用</h3>
 <p>前缀缓存对精确匹配且受支持的 token 前缀复用状态。将稳定的系统指令、schema、资料放在可变请求之前；开头的时间戳或标识符可能破坏公共前缀。缓存范围、保留时间、价格依赖具体服务。本模块假设缓存输入价格是普通输入的 10%；每次命中时，4,000-token 输入中的 3,000-token 稳定前缀，使输入费用降为无缓存的 <span class="math-i">(1000+0.1(3000))/4000=32.5\%</span>，不改变输出账单。<a href="#lab6">实验 6</a> 计算两种费用，<a href="module_10_ZH.html#s6">第 10 模块</a> 解释实现。</p>
-<p>只检索相关证据，可替代发送完整长文档；但检索也有召回与归因失败。<a href="../agent/index.html">人工智能特工系列</a> 介绍检索流程，模型仍须可靠处理选中的证据。</p>
+<p>只检索相关证据，可替代发送完整长文档；但检索也有召回与归因失败。<a href="../agent/index_ZH.html">AI 智能体系列</a> 介绍检索流程，模型仍须可靠处理选中的证据。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么在重复提示的开头添加时间戳会减少前缀重用？</p>
 </div>
@@ -4334,9 +4339,9 @@ z_i\ge z_{\max}+\tau\ln p_{\min}.</div>
 <div class="math-d">\mathbb{E}[\text{score} \mid \text{answer}] = p \cdot 1 + (1-p)\cdot(-\lambda) = p(1+\lambda) - \lambda .</div>
 <p>弃权得 0，所以只有 <span class="math-i">p(1+\lambda) - \lambda &gt; 0</span> 时回答更有利，即</p>
 <div class="math-d">p &gt; \frac{\lambda}{1+\lambda}.</div>
-<p>二元计分对应 <span class="math-i">\lambda = 0</span>，阈值为零，猜测得分永远不比弃权低，因此这种基准鼓励回答所有问题。Kalai 等建议在评估指令中明确阈值 <span class="math-i">t</span>，并采用匹配惩罚 <span class="math-i">\lambda = t/(1-t)</span>，即由同一关系解出 <span class="math-i">\lambda</span>。本模块推导规则，<a href="module_09_ZH.html#s10">第 09 模块</a> 用它训练弃权。</p>
+<p>恰好达到阈值时，作答与弃答的期望得分相同。二元计分对应 <span class="math-i">\lambda = 0</span>，阈值为零，猜测不会降低得分。这种激励本身并不能决定模型训练后的行为。Kalai 等建议在评估指令中明确阈值 <span class="math-i">0 \le t &lt; 1</span>，并采用匹配的惩罚 <span class="math-i">\lambda = t/(1-t)</span>。<a href="module_09_ZH.html#s10">第 09 模块</a> 用这条规则训练模型选择弃答。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">弃答阈值</div>
-<p>从 <span class="math-i">p &gt; \lambda/(1+\lambda)</span>： <span class="math-i">\lambda = 0</span> 给出阈值 0，所以总是回答； <span class="math-i">\lambda = 1</span> 得到 <span class="math-i">1/2 = 0.5</span>； <span class="math-i">\lambda = 3</span> 得到 <span class="math-i">3/4 = 0.75</span>； <span class="math-i">\lambda = 9</span> 给出 <span class="math-i">9/10 = 0.9</span>。</p>
+<p>由 <span class="math-i">p &gt; \lambda/(1+\lambda)</span> 可知，<span class="math-i">\lambda = 0</span> 时阈值为 0，正确概率为零时作答与弃答同分。<span class="math-i">\lambda = 1</span>、<span class="math-i">\lambda = 3</span> 和 <span class="math-i">\lambda = 9</span> 时，阈值依次为 <span class="math-i">1/2 = 0.5</span>、<span class="math-i">3/4 = 0.75</span> 和 <span class="math-i">9/10 = 0.9</span>。</p>
 <p>设某问题正确概率为 <span class="math-i">p = 0.6</span>，四种规则下回答的期望分数 <span class="math-i">0.6 - 0.4\lambda</span> 分别为 <span class="math-i">+0.6</span>、<span class="math-i">+0.2</span>、<span class="math-i">-0.6</span>、<span class="math-i">-3.0</span>。应在前两种回答，后两种弃权。错误惩罚越重，作答所需置信度越高。</p>
 </div>
 <figure class="fig" id="fig-07-16"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="266.4" viewBox="0 0 720 266.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -4952,14 +4957,14 @@ L 667.581244 213.625131
   </clipPath>
  </defs>
 </svg>
-</div><figcaption><span class="fig-num">图 7.8</span> <p>弃权门槛。相对于答案正确的概率 <span class="math-i">p</span> 的预期分数，从 0 到 1：0 处的平线表示弃权，<span class="math-i">\lambda = 0</span>、1 和 3 的线 <span class="math-i">p - \lambda(1-p)</span> 在其阈值 <span class="math-i">\lambda/(1+\lambda) = 0</span>、0.5 和 0.75 处交叉零（已标记）。回答击败弃权的区域用阴影表示为<span class="math-i">\lambda = 3</span>。</p>
+</div><figcaption><span class="fig-num">图 7.8</span> <p>横轴为答案正确的概率 <span class="math-i">p</span>，从 0 到 1，纵轴为期望得分。弃答对应得分为 0 的水平线。<span class="math-i">\lambda = 0</span>、1、3 时，作答得分 <span class="math-i">p - \lambda(1-p)</span> 分别在阈值 <span class="math-i">\lambda/(1+\lambda) = 0</span>、0.5、0.75 处过零。阴影表示 <span class="math-i">\lambda = 3</span> 时作答优于弃答的区域。</p>
 </figcaption></figure>
 <h3>校准</h3>
 <p>规则是否实用，取决于模型的 <span class="math-i">p</span> 是否可靠。<a href="module_01_ZH.html#s7">第 01 模块，第 7 节</a> 用可靠性图和期望校准误差（ECE）定义<strong>校准（calibration）</strong>：置信度为 <span class="math-i">c</span> 的答案中，约 <span class="math-i">c</span> 比例应正确。语言模型有三项特别需要关注：</p>
 <ul>
-<li>预训练模型在选择题上可以较好校准，前提是从答案位置的答案 token 概率 <span class="math-i">p(\text{A}), \dots, p(\text{D})</span> 读取置信度（Kadavath 等，2022）。</li>
-<li>后训练可能降低校准。GPT-4 技术报告（OpenAI，2023）中，MMLU 子集的 ECE 从后训练前 0.007 增至后训练后 0.074。</li>
-<li>“我有 90% 把握”是生成文本，不是直接读取的模型概率；它是不同且往往更弱的信号。</li>
+<li><a href="https://arxiv.org/abs/2207.05221" target="_blank" rel="noopener">Kadavath 等（2022）</a> 发现，明确列出带字母标记的选项时，一些大型预训练模型的校准表现较好，题目格式会影响结果。若每个标签只占一个 token，应说明用的是原始概率 <span class="math-i">p(\text{A}), \dots, p(\text{D})</span>，还是各概率除以它们的总和。后者以选中这些标签之一为条件。两者都不能直接衡量自由作答的真实性。</li>
+<li>后训练可能使校准变差。<a href="https://arxiv.org/pdf/2303.08774#page=12" target="_blank" rel="noopener">GPT-4 技术报告图 8</a> 显示，在同一 MMLU 子集上，ECE 从后训练前的 0.007 升至后训练后的 0.074。比较 ECE 时应保持数据和分箱方式一致。</li>
+<li>“我有 90% 把握”是模型生成的文本。应在目标任务的留出样本上，检验这类置信度声明是否符合实际正确率。</li>
 </ul>
 <h3>限制幻觉的后果</h3>
 <p>以下措施按可靠性列出：</p>
@@ -4970,7 +4975,7 @@ L 667.581244 213.625131
 <li><strong>训练</strong>模型表达不知道（第 09 模块），减少幻觉，却不能消除。</li>
 </ol>
 <p>案例中，模型起草的安全论证先经确定性检查，再交给工程师：每个主张链接证据，引用文档存在于证据登记表，危险 ID 存在于危险日志。无法支持主张时，应指出缺少的信息。模型置信度本身不是证据。</p>
-<p>小型实验模型也展示该问题。询问 ISO 26262 的安全目标时，Qwen2.5-0.5B-Instruct（<a href="#lab4">实验 4</a>，贪心解码）流畅回答“确保安全系统的设计与实现满足规定要求”；标准定义却是危害分析与风险评估得出的顶层安全要求。同一问题以原始文本给 SmolLM2-135M，它续写“ISO 26262 是工作场所工人安全的标准”，而实际上它针对道路车辆的功能安全。</p>
+<p><a href="#lab4">实验 4</a> 展示了这个问题。问及 ISO 26262 中的安全目标时，Qwen2.5-0.5B-Instruct 用贪心解码流畅地回答“确保安全系统的设计与实现满足规定要求”，未能说明它是由危害分析和风险评估得出的顶层安全要求。把同一问题以原始文本输入同一个模型，得到的则是一串候选答案。比较这两段输出可见，改变格式会影响续写，但不能保证答案正确。</p>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
 <p>上下文不足以确定答案时，幻觉可能来自预测目标本身；应通过模型之外的检查限制后果。</p>
 </div>
@@ -5085,7 +5090,7 @@ L 667.581244 213.625131
 <p>公共测试题被复制到代码库、论坛、论文，再进入网络抓取，所以公共基准应默认怀疑<strong>数据污染（contamination）</strong>。拥有训练数据时，可检测测试题与训练文本的 n 元组重叠（<a href="module_08_ZH.html#s3">第 08 模块，第 3 节</a> 据此去污染）；也可构造新等价题。Zhang 等（2024）的 GSM1k 使用 GSM8K 风格的新题，某些模型准确率下降达 8%。模型截止之后编写、从未公开的私人评估，比公共分数提供更强证据。</p>
 <h3>设置和评分器</h3>
 <p>评估设置对分数的影响可能大于模型差距。Sclar 等（2024）发现，对一个 13B 模型，仅分隔符、空格、大小写等格式变化，就可改变少样本准确率最多 76 个百分点。<a href="#lab4">实验 4</a> 的三个同规模八示例集合，准确率相差约 19 个百分点。应报告提示变体的分布，采样解码还应报告不同种子的分布。</p>
-<p>代码通过单元测试以 <strong>pass@k</strong> 评分，即 <span class="math-i">k</span> 个采样程序中至少一个通过的概率。每题仅采样 <span class="math-i">k</span> 个，估计噪声较大；Chen 等（2021）采样 <span class="math-i">n \ge k</span> 个，统计通过数 <span class="math-i">c</span>，计算从 <span class="math-i">n</span> 中随机选 <span class="math-i">k</span> 个时至少一项通过的概率。全部失败的子集只能来自 <span class="math-i">n - c</span> 个失败样本，所以</p>
+<p>代码通过单元测试以 <strong>pass@k</strong> 评分，即从固定的解码分布独立采样 <span class="math-i">k</span> 个程序，其中至少一个通过的概率。每题仅采样 <span class="math-i">k</span> 个，估计噪声较大；Chen 等（2021）采样 <span class="math-i">n \ge k</span> 个，统计通过数 <span class="math-i">c</span>，计算从 <span class="math-i">n</span> 中随机选 <span class="math-i">k</span> 个时至少一项通过的概率。全部失败的子集只能来自 <span class="math-i">n - c</span> 个失败样本，所以</p>
 <div class="math-d">\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}},</div>
 <p>对问题进行平均。二项式的比率等于 <span class="math-i">\prod_{i=n-c+1}^{n} (1 - k/i)</span>，这就是在没有巨大数字的情况下计算它的方式：</p>
 <pre><code class="language-python">import numpy as np
@@ -5101,24 +5106,25 @@ print(f&quot;{pass_at_k(10, 3, 1):.3f} {pass_at_k(10, 3, 5):.3f}&quot;)
 <div class="output"><div class="output-label">输出</div><pre><code>0.300 0.917
 </code></pre></div>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">根据十个样本估计 pass@k</div>
-<p><span class="math-i">n = 10</span> 个样本中 <span class="math-i">c = 3</span> 个通过时，pass@1 为 <span class="math-i">= 1 - \binom{7}{1}/\binom{10}{1} = 1 - 7/10 = 0.30</span>，即普通通过率；pass@5 为 <span class="math-i">= 1 - \binom{7}{5}/\binom{10}{5} = 1 - 21/252 = 0.917</span>，五次尝试几乎总能包含通过程序，尽管单次只通过三成。不能将一模型 pass@5 与另一模型 pass@1 直接比较。</p>
+<p><span class="math-i">n = 10</span> 个样本中有 <span class="math-i">c = 3</span> 个通过时，pass@1 <span class="math-i">= 1 - \binom{7}{1}/\binom{10}{1} = 1 - 7/10 = 0.30</span>，即普通通过率。pass@5 的估计值为 <span class="math-i">1 - \binom{7}{5}/\binom{10}{5} = 1 - 21/252 \approx 0.917</span>。从中任选五个样本共有 252 种选法，231 种至少包含一个通过测试的程序。模型之间应采用相同的采样预算进行比较。</p>
 </div>
 <p>开放输出常由另一个模型评分。<strong>LLM 评审（LLM judge）</strong>（Zheng 等，2023）存在可测偏置：位置偏置、偏好冗长、自我偏好（论文称 self-enhancement）。研究中强评审与人类偏好的一致率超过 80%，与人与人一致率相近；较弱模型或新领域仍需独立核验。缓解方式包括交换答案顺序后取平均、控制长度、按评分标准判断，以及报告抽样评审与人工的一致率。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">检测位置偏差</div>
-<p>随机顺序的 100 次成对比较中，评审 62 次偏好先显示的答案。无偏置时计数为二项分布，<span class="math-i">n = 100</span>、<span class="math-i">p = 0.5</span>，均值 50、标准差 <span class="math-i">\sqrt{100 \times 0.5 \times 0.5} = 5</span>，近似 95% 范围 <span class="math-i">50 \pm 1.96 \times 5 = 50 \pm 9.8</span>。62 在范围外：<span class="math-i">z = (62 - 50)/5 = 2.4</span>。评审可能偏好第一位置，需交换顺序核对。</p>
+<p>顺序随机、没有平局的 100 次独立成对比较中，评审 62 次偏好先显示的答案。无偏置时计数为二项分布，<span class="math-i">n = 100</span>、<span class="math-i">p = 0.5</span>，均值 50、标准差 <span class="math-i">\sqrt{100 \times 0.5 \times 0.5} = 5</span>，近似 95% 范围 <span class="math-i">50 \pm 1.96 \times 5 = 50 \pm 9.8</span>。62 在范围外：<span class="math-i">z = (62 - 50)/5 = 2.4</span>。评审可能偏好第一位置，需交换顺序核对。</p>
 </div>
 <h3>基线和不确定性</h3>
 <div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
 <p><a href="../ai-maths/module_18_ZH.html#standard-error">AI 与大语言模型的数学基础，模块 18</a> 推导标准误及其所要求的测试集大小。</p>
 </div>
-<p>若没有相同测试集、相同评估程序下的旧模型基线，分数只是宣传。回顾 <a href="module_01_ZH.html#s10">第 01 模块，第 10 节</a>：<span class="math-i">n</span> 个样本、准确率 <span class="math-i">p</span>，标准误 <span class="math-i">\sqrt{p(1-p)/n}</span>，近似 95% 区间为正负 <span class="math-i">\pm 1.96</span> 个标准误。两模型回答同样题目，应用配对检验、配对自助法或 McNemar，在仅一个模型正确的 <span class="math-i">b + c</span> 个题目上统计 <span class="math-i">\chi^2 = (b-c)^2/(b+c)</span>。这比比较两个独立区间更有效（Miller，2024，将其用于语言模型评估）。下面计算真实基准规模下的数值。</p>
+<p>比较模型时应使用同一批题目和相同的评估条件。若各题的结果为相互独立且有代表性的二元观测，按<a href="module_01_ZH.html#s10">第 01 模块，第 10 节</a> 的方法，<span class="math-i">n</span> 道题上准确率 <span class="math-i">p</span> 的标准误可估为 <span class="math-i">\sqrt{p(1-p)/n}</span>。正态近似给出的 95% 区间是准确率加上 <span class="math-i">\pm 1.96</span> 个标准误。这里的不确定性来自对同一总体重新抽题，固定测试集上的观测分数已知。</p>
+<p>比较两个模型时，每道题上的两个结果应保留配对关系。配对自助法按题重采样，每次同时抽取两个结果。对二元得分，令 <span class="math-i">b</span> 和 <span class="math-i">c</span> 分别为仅 A 答对和仅 B 答对的题数。未校正的 McNemar 统计量为 <span class="math-i">\chi^2 = (b-c)^2/(b+c)</span>，适用于 <span class="math-i">b+c&gt;0</span>。分歧题很少时可做精确二项检验（<a href="#e15">练习 15</a>）。若多道题共用一篇文章，可考虑以文章为单位整组重采样。<a href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener">Miller（2024）</a> 讨论了语言模型评估中配对数据和聚类数据的误差估计。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">实际基准规模的区间宽度</div>
 <ul>
 <li>HumanEval，<span class="math-i">n = 164</span>，60%：SE <span class="math-i">= \sqrt{0.6 \times 0.4/164} = \sqrt{0.001463} = 0.038</span>，区间半宽 <span class="math-i">1.96 \times 0.038 = 0.075</span>，即 <span class="math-i">\pm 7.5</span> 个百分点。</li>
 <li>GSM8K 测试，<span class="math-i">n = 1{,}319</span>，80%：SE <span class="math-i">= \sqrt{0.8 \times 0.2/1{,}319} = 0.0110</span>； <span class="math-i">\pm 2.2</span> 点。</li>
 <li>MMLU 测试，<span class="math-i">n = 14{,}042</span>，70%：SE <span class="math-i">= \sqrt{0.7 \times 0.3/14{,}042} = 0.0039</span>； <span class="math-i">\pm 0.76</span> 点。</li>
 </ul>
-<p>三个百分点差距，在 HumanEval 中可能只是噪声，在无污染 MMLU 中却很显著。宽度按 <span class="math-i">1/\sqrt{n}</span> 缩小；减半需要四倍题目。</p>
+<p>三个百分点的差距超过 MMLU 上单个模型的区间半宽，却小于 HumanEval 上的半宽。两者都不能代替配对差异检验。准确率固定时，半宽按 <span class="math-i">1/\sqrt{n}</span> 缩小，要减半就需要四倍的独立题目。</p>
 </div>
 <figure class="fig" id="fig-07-18"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="252" viewBox="0 0 720 252" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -5490,13 +5496,13 @@ L 144.472896 32.625045
 <li>相对基座模型与先前版本，报告各指标及区间。</li>
 </ol>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
-<p>分数是在一定条件下的测量：没有数据、设置、评分者、基线、间隔和日期，它就不是证据。</p>
+<p>解读分数时，应同时报告数据、评估设置、评分方法、基线、不确定性区间和日期。</p>
 </div>
 <div class="check"><div class="check-label">检验理解</div>
 <p>两个模型在 GSM8K 的 1,319 个问题上得分分别为 80% 和 78%，并且它们的 95% 区间重叠。这样比较就解决了吗？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>不成立。二者回答同样题目，大部分噪声共享；对不同意的题目做配对检验仍可能识别差异（<a href="module_01_ZH.html#s10">第 01 模块，第 10 节</a>）。总差距约 26 题。若 100 道分歧题中为 63 对 37，McNemar 为 <span class="math-i">\chi^2 = 26^2/100 = 6.76 &gt; 3.84</span>，A 在 5% 水平更好；若 200 题中为 113 对 87，则 <span class="math-i">\chi^2 = 3.38</span>，不能判定显著差异。区间重叠不能决定这两种情况。</p>
+<p>不能。应逐题配对比较。即使准确率差距相同，分歧题数也会影响检验结果（<a href="module_01_ZH.html#s10">第 01 模块，第 10 节</a>）。总差距约 26 题。若 100 道分歧题中为 63 对 37，McNemar 为 <span class="math-i">\chi^2 = 26^2/100 = 6.76 &gt; 3.84</span>，差异在 5% 水平下显著，A 的分数较高；若 200 题中为 113 对 87，则 <span class="math-i">\chi^2 = 3.38</span>，不能判定显著差异。区间重叠不能决定这两种情况。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为何公共基准的证据弱于模型截止之后编写的私人评估？</p>
@@ -6603,7 +6609,7 @@ N &amp;= 8{,}305{,}016{,}832 + 2 \times 622{,}854{,}144 + 4{,}096 = 9{,}550{,}72
 </div>
 <h3>解码受内存限制</h3>
 <p>关注两个硬件数值：矩阵吞吐量 FLOP/s，以及带宽 BW，单位字节/秒。本系列截至 2026 年的假设为 H100 SXM：稠密 bf16 峰值 989 TFLOP/s、3.35 TB/s、80 GB；大型矩阵持续 <span class="math-i">4 \times 10^{14}</span> FLOP/s，约峰值 40%，用于第 08、09 模块。另一个是第 10 模块使用的 24 GB 显卡类别，带宽约 1.0 TB/s。</p>
-<p>单序列生成一个 token，要完整执行网络，因此每步都读取权重用于计算。仅权重传输时间不可能低于权重字节数除以 BW：</p>
+<p>单序列计算器假设每步完整读取一次权重。输入嵌入查找通常只读取一行，缓存或重复读取也会改变实际流量。在这个假设下，权重字节数除以 BW 给出传输时间的下界。</p>
 <div class="math-d">\text{tokens/s} \le \frac{\text{BW}}{\text{weight bytes}},</div>
 <p>各步还读取该序列 KV cache，每个上下文 token 为 147,456 B。在 5,000-token 上下文，单步约 <span class="math-i">2N_{\text{matmul}} + 4Ld\,t = 2.1 \times 10^{10}</span> FLOPs，按假设持续速率只需 0.05 ms；以 3.35 TB/s 读取 19.10 GB bf16 权重，却需 5.70 ms，因此此场景主要受带宽限制。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">解码上限，仅权重</div>
@@ -6644,9 +6650,9 @@ N &amp;= 8{,}305{,}016{,}832 + 2 \times 622{,}854{,}144 + 4{,}096 = 9{,}550{,}72
 </tr>
 </tbody>
 </table></div>
-<p>首行约为 180 token/s；bf16 权重几乎占满 24 GB。H100 的权重读取上限高 3.35 倍，是因为假设带宽高 3.35 倍；这是界限，不是实测加速。这个特定界限不含 FLOP/s，但实际延迟仍受计算、反量化、缓存流量、其他开销影响。</p>
+<p>首行约为 180 token/s。仅 bf16 权重就占 24 GB 显存的约 80%。对同一种权重格式，假设带宽之比为 3.35，吞吐上限之比也是 3.35。实际延迟还受计算、反量化、缓存流量等影响。</p>
 </div>
-<p><strong>batch</strong> 分摊权重读取：一次读取供 <span class="math-i">B</span> 条序列使用，吞吐可近似随 batch 大小 <span class="math-i">B</span> 增长，直到缓存流量或计算成为瓶颈。何时交叉、如何连续组织 batch，见 <a href="module_10_ZH.html#s2">第 10 模块</a> 第 2、5、11 节；这里只计算单序列。预填充则相反，数千输入位置并行，共享一次权重读取，计算决定时间。预填充偏计算限制且可并行，解码偏带宽限制且按顺序进行，也是托管 API 输出 token 常比输入贵的原因。</p>
+<p><strong>batch</strong> 分摊权重读取：一次读取供 <span class="math-i">B</span> 条序列使用，吞吐可近似随 batch 大小 <span class="math-i">B</span> 增长，直到缓存流量或计算成为瓶颈。何时交叉、如何连续组织 batch，见 <a href="module_10_ZH.html#s2">第 10 模块</a> 第 2、5、11 节；这里只计算单序列。长提示的预填充可并行处理许多输入位置，复用权重，因此可能主要受算力限制。单序列解码则常受带宽限制，这有助于解释为什么有些 API 对输出 token 收费更高。</p>
 <h3>从 GPU 小时换算每百万 token 价格</h3>
 <div class="math-d">\text{每百万 token 的价格} = \frac{\text{每 GPU 小时的价格}}{\text{每小时 token 数} / 10^6}.</div>
 <p>以下价格均为截至 2026 年的算术假设：H100 每小时 2.50 美元；API 每百万输入 0.20 美元、输出 0.80 美元；缓存输入为普通输入的 10%，即 0.02 美元。实际价格差异很大且会变化，请替换为自己的报价。记录实际价目表及日期，按每次调用的输入、输出 token 计量，才能准确了解功能成本。</p>
@@ -7149,7 +7155,7 @@ L 639.551947 19.935523
 \text{API, prefix cached} &amp;: (3{,}000 \times 0.02 + 1{,}000 \times 0.20 + 2{,}000 \times 0.80)/10^6 = 0.00186 \;\Rightarrow\; 3.72\ \text{a day}\\
 \text{dedicated H100} &amp;: 24 \times 2.50 = 60\ \text{a day}
 \end{aligned}</div>
-<p>GPU 每天费用约为缓存 API 的 16 倍。未缓存请求每天 <span class="math-i">60/0.0024 = 25{,}000</span> 个、缓存请求 <span class="math-i">60/0.00186 = 32{,}300</span> 个时达到账面盈亏平衡；但 batch 为 1 时，每请求 bf16 约 <span class="math-i">0.19 + 11.8 = 12.0</span> 秒、四比特约 3.9 秒，日容量只有 <span class="math-i">86{,}400/12.0 \approx 7{,}200</span>、<span class="math-i">86{,}400/3.9 \approx 22{,}000</span>，低于盈亏平衡量。本例 2,000 请求使 GPU 每天忙约 6.7 或 2.2 小时。前缀缓存将输入费从 0.0008 美元降至 0.00026，减少 67.5%；总费仅减少 22.5%，因为输出占 0.0024 美元中的 0.0016。</p>
+<p>GPU 每天费用约为缓存 API 的 16 倍。未缓存请求每天 <span class="math-i">60/0.0024 = 25{,}000</span> 个、缓存请求 <span class="math-i">60/0.00186 \approx 32{,}300</span> 个时达到账面盈亏平衡；但 batch 为 1 时，每请求 bf16 约 <span class="math-i">0.19 + 11.8 = 12.0</span> 秒、四比特约 3.9 秒，日容量只有 <span class="math-i">86{,}400/12.0 \approx 7{,}200</span>、<span class="math-i">86{,}400/3.9 \approx 22{,}000</span>，低于盈亏平衡量。本例 2,000 请求使 GPU 每天忙约 6.7 或 2.2 小时。前缀缓存将输入费从 0.0008 美元降至 0.00026，减少 67.5%；总费仅减少 22.5%，因为输出占 0.0024 美元中的 0.0016。</p>
 </div>
 <figure class="fig" id="fig-07-21"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="338.4" viewBox="0 0 720 338.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -7842,18 +7848,18 @@ L 70.007994 87.916632
 </figcaption></figure>
 <p>本例工作量下，API 明显便宜；专用 GPU 要到约每天 32,000 个缓存请求才账面持平，还必须通过 batch（<a href="module_10_ZH.html#s11">第 10 模块</a>）才能处理那么多。成本外因素仍可能决定选择：机密数据不允许离开现场、延迟、版本控制、微调（<a href="module_09_ZH.html">第 09 模块</a>）。工程时间也要计入。</p>
 <p>语言也改变账单。仅作示例，将实验 2 的单段双语文本比例用于工作量：SmolLM2 类分词器（×2.46）约得 9,800 中文输入 token，Qwen2.5 类（×0.80）约得 3,200；原 2,000 输出则变为约 4,900 或 1,600。若各语言单 token 输入、输出单价相同，各账单项按相应假设比例变化。只有 token 吞吐固定时，解码时间才近似同比变化；上下文长度、KV 流量、batch、硬件都会影响。双语分词器可减少中文 token，但不保证中文费用等于或低于英文。应分别测量代表性输入与输出。</p>
-<p>训练方面，使用 2B token（1.8B 领域、0.2B 通用回放）继续预训练，在 <span class="math-i">T = 8{,}192</span> 下约 <span class="math-i">(5.36 \times 10^{10} + 7.25 \times 10^9) \times 2 \times 10^9 = 1.22 \times 10^{20}</span> FLOPs，按假设持续速率需约 84 GPU 小时、211 美元。简化 <span class="math-i">6ND</span> 得 <span class="math-i">1.15 \times 10^{20}</span> 和 80 GPU 小时。<a href="module_08_ZH.html#s14">第 08 模块</a> 规划该运行，第 09、10 模块讨论后训练与服务。</p>
+<p>训练方面，使用 2B token（1.8B 领域、0.2B 通用回放）继续预训练，在 <span class="math-i">T = 8{,}192</span> 下约 <span class="math-i">(5.36 \times 10^{10} + 7.25 \times 10^9) \times 2 \times 10^9 = 1.22 \times 10^{20}</span> FLOPs，按假设持续速率需约 84.5 GPU 小时、211 美元。简化 <span class="math-i">6ND</span> 得 <span class="math-i">1.15 \times 10^{20}</span> 和 80 GPU 小时。<a href="module_08_ZH.html#s14">第 08 模块</a> 规划该运行，第 09、10 模块讨论后训练与服务。</p>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
-<p>batch 为 1 时，解码速度近似由带宽除以每 token 读取字节数决定；单 token 费用由小时价格除以每小时生成量决定。</p>
+<p>batch 为 1 时，带宽除以假设的每 token 读取字节数，得到理想化的解码速度上限。满负荷时，用每小时费用除以每小时实际生成的 token 数，得到每个 token 的成本。</p>
 </div>
 <div class="check"><div class="check-label">检验理解</div>
 <p>为什么 batch 为 1 时，解码速度几乎不取决于 GPU 的 FLOP/s？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>每个 token 都需要读取所有权重一次：该步骤需要字节数除以带宽，对于 H100 上的 bf16 模型需要 5.7 毫秒，而其算术需要 0.05 毫秒。</p>
+<p>计算器假设每步完整读取一次权重。用权重字节数除以带宽，得到 H100 上 bf16 模型的理想传输时间为 5.7 毫秒，远高于算术运算的 0.05 毫秒。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
-<p>为什么输出 token 的价格高于输入 token？</p>
+<p>为什么输出 token 的价格可能高于输入 token？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
 <p>解码按顺序进行且偏带宽限制，每个输出 token 都读一遍权重。预填充并行，一次权重读取供数千输入 token 使用，使计算单元更充分工作。</p>
@@ -8054,7 +8060,7 @@ most surprising
 <figure class="lab-plot"><img src="assets/plots/m07-lab1-b3-1.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
 <h3>预期观察</h3>
 <p>模型对连贯文本的惊异程度低于打乱后的词序。中文的每 token 损失可能更低，每字节比特数却更高：较小的 token 更容易预测，但编码整段文本需要更多次预测。只看困惑度一列，就会把这个比较的结论颠倒。</p>
-<p>第二份文本的预测明显更容易，因为前面的上下文已包含同一段落。模型从输入复制信息，没有更新参数。这展示了上下文学习的一种形式，并不表示模型永久学会了一个新事实。</p>
+<p>本例中两份文本各有 89 个 token，平均损失分别为 3.250 和 0.208 奈特。合并后的平均损失为 1.729 奈特，取指数得到困惑度 5.64。直接对两次的困惑度求平均会得到错误结果。第二份文本的损失降低，符合模型利用前文信息的解释，模型权重并未更新。</p>
 <p>随机生成器的每个 ASCII 字符具有 <span class="math-i">\log_2 37\simeq5.21</span> 比特的熵。模型通常付出更高的编码成本，因为其语言先验与这一信息源不匹配。熵给出随机抽样下<strong>期望</strong>编码成本的下界；单个有限样本的得分可能偶然低于该界限。低损失或流畅续写都不能证明示例中的泄压论证成立。</p>
 <h3>进一步尝试</h3>
 <ol>
@@ -8367,7 +8373,7 @@ Qwen2.5 14 ['支架', '下沉', '了', ' ', '0', '.', '1', '9', '4', ' �', '�
 <li>增加训练语料中中文的占比，再次实验。记录两种语言的变化，不要预设一种语言的改善必然以另一种语言为代价。</li>
 <li>在相同数据上与 <code>tokenizers.ByteLevelBPETokenizer</code> 比较，解释预分词、词表训练和并列处理规则带来的差异。</li>
 </ol>
-<p>还可以用 <code>tiktoken</code> 做第四项比较，但它不属于本系列的必需环境。实验运行器不会执行这段代码，上述结果也不依赖它。安装时还会下载约 1.7 MB 的编码文件。</p>
+<p>还可以用 <code>tiktoken</code> 做第四项比较，但它不属于本系列的必需环境。实验运行器不会执行这段代码，上述结果也不依赖它。首次加载该编码时可能下载约 1.7 MB 的编码文件。</p>
 <pre data-norun><code class="language-python">import tiktoken
 encoding = tiktoken.get_encoding(&quot;cl100k_base&quot;)
 for text in [EN_PARA, ZH_PARA, &quot;The scaffold sagged 0.194 mm.&quot;,
@@ -8449,8 +8455,8 @@ N 8.440e+08  D 1.975e+08  loss 3.923
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m07-lab3-b2-1.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
 <h3>第 3 步：用显式梯度在对数空间拟合</h3>
-<p>参数化 <span class="math-i">A=e^a</span>、<span class="math-i">B_c=e^b</span> 和 <span class="math-i">E=e^e</span>。对数预测为 <code>logsumexp(a - alpha*log(N), b - beta*log(D), e)</code>，避免对极大的原始项直接取指数。对残差 <span class="math-i">r</span>，Huber 惩罚在 <span class="math-i">|r|\le\delta</span> 范围内为 <span class="math-i">r^2/2</span>，范围外为 <span class="math-i">\delta(|r|-\delta/2)</span>；其导数把 <span class="math-i">r</span> 裁剪到 <span class="math-i">[-\delta,\delta]</span>。</p>
-<p>对数和中的三个 softmax 权重给出其导数。按参数顺序 <span class="math-i">(a,b,e,\alpha,\beta)</span>，导数为 <span class="math-i">(w_N,w_D,w_E,-w_N\ln N,-w_D\ln D)</span>。提供这个梯度可避免数值有限差分，并让我们主动设置收敛容差。在信任长时间的多起点搜索之前，先用有限差分核对梯度。</p>
+<p>令 <span class="math-i">A=\exp(a)</span>、<span class="math-i">B_c=\exp(b)</span>、<span class="math-i">E=\exp(e)</span>，其中代码里的 <code>e</code> 表示待拟合的渐近损失的自然对数。预测损失的自然对数为 <code>logsumexp(a - alpha*log(N), b - beta*log(D), e)</code>。对每次实验，定义残差 <span class="math-i">r=\ln L_{\mathrm{pred}}-\ln L_{\mathrm{obs}}</span>，即预测损失与观测损失之比的自然对数。当 <span class="math-i">|r|\le\delta</span> 时，Huber 惩罚为 <span class="math-i">r^2/2</span>，否则为 <span class="math-i">\delta(|r|-\delta/2)</span>。其导数等于把 <span class="math-i">r</span> 截断到 <span class="math-i">[-\delta,\delta]</span> 后的值。这里 <span class="math-i">\delta=0.001</span> 仅为对数噪声标准差的十分之一，因此在生成数据所用的参数下，多数残差落在惩罚函数两侧的线性区间。</p>
+<p>用三个 softmax 权重可写出预测损失对数的梯度。按参数顺序 <span class="math-i">(a,b,e,\alpha,\beta)</span>，梯度为 <span class="math-i">(w_N,w_D,w_E,-w_N\ln N,-w_D\ln D)</span>。把每次实验的梯度向量乘以相应的截断残差，再对所有实验求和，就得到目标函数的梯度。先用有限差分核对这个向量，再进行多起点搜索。</p>
 <pre><code class="language-python">DELTA = 1e-3
 
 
@@ -8518,7 +8524,7 @@ largest error against generating law at observed runs: 0.71%
 </code></pre></div>
 <p>上述容差比优化器默认值更严格。目标值很小并不自动证明已收敛：Huber 阈值使目标和梯度的绝对数值都很小。应检查终止消息，并比较不同起点的结果。</p>
 <h3>第 4 步：比较资源分配与曲线顶点估计</h3>
-<p>即使损失拟合得很接近，最优模型规模仍可能偏移。外推时，指数 <span class="math-i">\beta/(\alpha+\beta)</span> 与对数计算量相乘，其影响会反复放大。还可以在每个预算下拟合关于 <span class="math-i">\log_{10}N</span> 的二次曲线，以顶点估计最优值，再拟合这些顶点与计算量的关系。这类似 IsoFLOP 方法，但在采样范围内，抛物线只是生成定律的近似。</p>
+<p>即使损失拟合得很准，最优模型规模仍可能偏移。在 <span class="math-i">\ln N_*=\ln G+[\beta/(\alpha+\beta)]\ln(C/6)</span> 中，截距可能在拟合范围内抵消斜率的小误差，但外推越远，这种误差的影响就越大。两轴采用相同对数底数时，换底不会改变双对数图上的斜率。还可以在每个预算下拟合关于 <span class="math-i">\log_{10}N</span> 的二次曲线，以顶点估计最优值，再拟合这些顶点与计算量的关系。这类似 IsoFLOP 方法，但在采样范围内，抛物线只是生成定律的近似。</p>
 <pre><code class="language-python">for C in (1e20, 1e21, 1e23):
     Nt, Dt = optimum(C, truth)
     Nf, Df = optimum(C, constants)
@@ -8545,7 +8551,7 @@ vertex estimate of N at C=1e23: 2.646e+10
 </code></pre></div>
 <h3>第 5 步：bootstrap 不确定性并检查优化过程</h3>
 <p>对 45 次实验做有放回重采样，共 30 次。较大的实验设为 <code>RESAMPLES = 60</code>。使用<strong>相同的严格容差</strong>，先从十六个起点拟合每份重采样数据，再只从全数据拟合解出发拟合一次。单起点搜索若过早停止或得到更差的目标值，就值得怀疑；若找到相同解，则可接受。多起点搜索是一项诊断手段，并非不确定性估计可靠的数学保证。</p>
-<p>这些区间描述的是当前噪声模型和采样设计，未包含幂律形式、语料变化及依赖硬件的训练方案所带来的不确定性。<a href="https://arxiv.org/abs/2404.10102" target="_blank" rel="noopener">复制讨论</a> 解释了为何根据实际缩放实验得出结论时，拟合和不确定性处理的细节非常重要。</p>
+<p>这里对每次实验的输入和观测结果一起重采样，因此各预算下的实验次数可能改变。若只想研究原来 45 个设计点上噪声的影响，应固定模型规模和预算，逐次重新抽取噪声。仅做 30 次重采样时，第 5 和第 95 百分位数只取决于少数极端结果。两种方法都未考虑幂律形式有误或语料变化的影响。<a href="https://arxiv.org/abs/2404.10102" target="_blank" rel="noopener">复现研究</a> 讨论了实际缩放实验的拟合与不确定性问题。</p>
 <pre><code class="language-python">RESAMPLES = 30
 bootstrap_rng = np.random.default_rng(1)
 bootstrap_starts = list(itertools.product([4, 8], [4, 8], [0.5],
@@ -8610,12 +8616,12 @@ Chinchilla's actual allocation: N 7.0e10, D 1.4e12, D/N 20.0
 </code></pre></div>
 <h3>预期观察</h3>
 <p>损失曲线的最小值附近较平坦。用已知的生成定律检查拟合结果，并比较超出已观测计算范围后的资源分配。结合优化器诊断阅读 bootstrap 结果：搜索方法间的差异可能来自优化误差，而非额外的统计信息。上面的实际输出来自已执行的代码；耗时会随机器变化。</p>
-<p>这里在 <span class="math-i">10^{23}</span> FLOP 下，拟合得到的分配为 <span class="math-i">2.552\times10^{10}</span> 个参数，比真实生成定律的最优值 <span class="math-i">3.132\times10^{10}</span> 低约 19%，尽管已观测实验上的最大损失误差仅为 0.71%。两种搜索方法在打印精度下给出相同的 bootstrap 区间，其上界却低于已知真值：30 次重采样得到的百分位数区间并不保证在单次实验中覆盖真值。在报告覆盖率之前，应同时重复重采样和原始噪声抽样。</p>
+<p>这里在 <span class="math-i">10^{23}</span> FLOP 下，拟合得到的分配为 <span class="math-i">2.552\times10^{10}</span> 个参数，比真实生成定律的最优值 <span class="math-i">3.132\times10^{10}</span> 低约 19%，尽管在观测设计点上相对于<strong>无噪声</strong>生成定律的最大损失相对误差仅为 0.71%。两种搜索方法在打印精度下给出相同的 bootstrap 区间，其上界却低于已知真值：30 次重采样得到的百分位数区间并不保证在单次实验中覆盖真值。在报告覆盖率之前，应同时重复重采样和原始噪声抽样。</p>
 <h3>进一步尝试</h3>
 <ol>
-<li>将乘性噪声加倍并比较分配间隔。</li>
+<li>将对数空间中噪声的标准差加倍，比较最优分配的估计区间。</li>
 <li>删除最大的计算预算，重新拟合并外推到 <span class="math-i">10^{23}</span> FLOP。</li>
-<li>恢复优化器默认容差。先比较目标值和两个 bootstrap 区间，再把更窄的区间解释为更高的确定性。</li>
+<li>恢复优化器的默认容差，比较目标值和两组 bootstrap 区间。若区间变窄，先检查是否由优化误差造成。</li>
 </ol>
 <span class="section-anchor" id="lab4"></span>
 <div class="section-header" data-sec="lab4"><span class="section-num">19</span><h2>实验 4 — 聊天模板与上下文学习</h2></div>
@@ -8860,8 +8866,8 @@ Largest cache/full error: 0.00000954
 </code></pre></div>
 <h3>预期观察</h3>
 <p>渲染后的模板比消息正文包含更多 token，并且在未提供系统消息时可能自动插入默认消息。相同权重下，带模板生成与原始续写表现不同。</p>
-<p>分类结果取决于示例数量、选择、顺序和标签含义。模型即使不了解所需区分，也可能偏好某个标签。除准确率外，还应报告预测为声明类的比例：在这个平衡测试集上，50% 准确率可能意味着所有项目都被赋予相同标签。一个项目就会改变 6.25 个百分点，而且这些语句遵循相同写作规则。即便得分很高，也不足以证明模型能够分类陌生的真实保证文档。</p>
-<p>缓存与完整提示的结果应非常接近。较大差异表示提示、位置或掩码存在错误，而非上下文学习效应。前缀缓存有效，是因为每个条件下示例固定；改变示例顺序就需要重建缓存。</p>
+<p>无示例的 A/B 条件把所有题都判为 A，仅看 50% 的准确率会漏掉这种偏好。给出八个示例时，三种提示在<strong>同一批</strong> 16 道题上分别答对 14、11、14 道。每道题的判定改变，准确率就相差 6.25 个百分点。这说明模型在这批题上对提示敏感，不能把三轮结果当作 48 道独立测试题来推断模型在陌生安全论证文档上的表现。</p>
+<p>使用语义标签时，指令也随之改变，而且分类器只比较每个标签首个 token 的分数。<code>CLAIM</code> 只占一个 token，<code>EVIDENCE</code> 却占三个。只比较首个 token 的 logit，无法单独确定标签含义的影响。缓存检查也只比较各条件下第一道题的标签分数差，最大绝对误差为 0.00000954。若差异较大，应检查提示、位置、掩码和数值精度。改变示例顺序会改变前缀，必须重建缓存。</p>
 <h3>进一步尝试</h3>
 <ol>
 <li>从每个测试项的标签分数差中，减去无内容语句 <code>N/A</code> 的标签分数差，再用空语句重复。当所谓中性输入本身带有标签关联时，校准反而可能使结果变差。</li>
@@ -8926,7 +8932,7 @@ print(&quot;Full entropy (nats):&quot;, f&quot;{torch.special.entr(prob_a).sum()
 ' open'               23.905    0.012439
 Full entropy (nats): 5.6912
 </code></pre></div>
-<p>交互组件对显示的十二个候选重新归一化。它们的熵不同于完整词表的熵，因为数千个尾部候选未被包含。不要把组件显示的十二 token 熵当作模型完整分布的熵。</p>
+<p>画面中十二个候选的原始概率之和约为 0.326。在这些候选内重新归一化后，第一项的概率从约 0.075 变为约 0.230。交互组件的预设 A 使用舍入后的候选 logits，熵为 3.312 比特。完整词表的熵为 5.6912 <strong>奈特</strong>，约合 8.21 比特。比较时要同时核对支持集和单位。</p>
 <h3>实现并验证顺序过滤器</h3>
 <p>依次应用温度、top-k、top-p 和 min-p。Top-k 保留截止值处所有并列候选。Top-p 保留累计概率达到阈值的最短排序前缀，包括使累计概率跨过阈值的 token。Min-p 再将每个剩余 token 与最大概率比较；先前过滤后的归一化因子会在这个比值中抵消。参数必须有效，每一行至少保留一个有限 logit。</p>
 <pre><code class="language-python">def apply_filters(logits, temperature=1.0, top_k=0, top_p=1.0, min_p=0.0):
@@ -8994,9 +9000,9 @@ plt.show()
 dH/dtau at 1 (nats): 0.395793 Var(z): 0.395793
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m07-lab5-b2-1.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
-<p>有限差分在 <span class="math-i">dH/d\tau=\mathrm{Var}_{p_\tau}(z)/\tau^3</span> 处检查 <span class="math-i">\tau=1</span>，熵以奈特计。除以 <span class="math-i">\ln2</span> 可得以比特计的导数。与库比较时使用连续随机 logits，避免候选恰好在 top-p 边界并列。即使数学过滤器相同，并列处理策略和浮点舍入也可能影响人为构造的边界情况。</p>
+<p>用有限差分在 <span class="math-i">\tau=1</span> 处检验 <span class="math-i">dH/d\tau=\mathrm{Var}_{p_\tau}(z)/\tau^3</span>，熵以奈特计。除以 <span class="math-i">\ln2</span> 可得以比特计的导数。与库实现比较时使用连续分布生成的随机 logits，以降低恰好在 top-p 边界并列的可能性。即使数学定义相同，并列处理策略和浮点舍入也可能影响边界情况。</p>
 <h3>生成 batch 并测量采样分布</h3>
-<p>每个条件使用独立的带种子生成器。循环始终生成指定数量的 token，包括特殊 token；这里故意不采用提前停止策略，以便比较相同样本长度。生产生成器通常在结束标记处停止。熵在过滤后测量。Distinct-2 是全部续写中不同相邻 ID 对的数量除以相邻 ID 对总数。</p>
+<p>每种设置单独创建一个固定种子的随机数生成器。循环总是生成指定数量的 token，包括特殊 token，以便比较相同长度的样本。实际服务通常会在结束标记处停止。代码计算过滤后分布的熵，单位为奈特，再对各步和各序列取平均。贪心决策的熵为零，即使模型本身的预测仍有不确定性。Distinct-2 是各条续写中相邻 ID 对合并去重后的数量，除以总对数 8 × 29 = 232。</p>
 <pre><code class="language-python">@torch.inference_mode()
 def generate(prompt, n=8, steps=30, greedy=False, penalty=1.0, **settings):
     inputs = tok(prompt, return_tensors=&quot;pt&quot;)[&quot;input_ids&quot;].repeat(n, 1)
@@ -9073,7 +9079,7 @@ standpipe is the only one that does not open into a main pipe. Pressure
 <p>Distinct-2 奖励多样性，包括不连贯的多样性，无法判定真实性或可读性。即使单条续写没有重复二元组，八条相同的贪心样本合并后仍会得到较低的多样性。应结合文本和熵解读该指标，而非单独优化它。</p>
 <h3>重复和闭集选择</h3>
 <p>重复惩罚在每一步修改所有先前生成过的 token 的 logit：正值除以惩罚系数，负值乘以惩罚系数。若把所有 logit 都乘以同一因子，只会改变温度。此实现仅惩罚生成 token，不惩罚提示 token。</p>
-<p>选择严重性标签时，累加每个完整候选续写的对数概率。这个教师强制评分不同于采样下一个 token 并期望最终文本恰好落在允许集合中。它给出以选择这四个字符串之一为条件的相对分布，并非经过校准的危害分类。提示没有提供足以确定严重性的事件事实。</p>
+<p>对严重性标签打分时，保留候选文本开头的空格，逐个累加给定前文时各 token 的对数概率。代码检查拼接后提示的 token 边界是否保持不变。没有对结束标记计分，因此这里计算的是前缀概率。对四个候选分数做 softmax 后，<code>critical</code> 的相对权重为 0.4599。若不限制候选，最可能的下一个 token 是 <code> a</code>，概率为 0.2713。两者的候选范围不同，也都不能表示实际危害严重性的概率，因为提示没有给出事件事实。</p>
 <pre><code class="language-python">def repeated_fourgrams(sequence):
     grams = [tuple(sequence[i:i+4]) for i in range(len(sequence)-3)]
     return 1 - len(set(grams))/len(grams)
@@ -9169,13 +9175,13 @@ Float32 sequential natural/reversed/sorted: 50027.738281 50027.503906 50027.3085
 Float64 sum: 50027.622247
 </code></pre></div>
 <h3>预期观察</h3>
-<p>参考过滤器在测试的支持集上与库实现一致；只调温度时，熵单调增加。高温下未过滤的尾部会产生不连贯文本；截断去掉大部分尾部，同时保留多种选择。基座模型在贪心解码下也可能重复。重复惩罚可能减少重复，却损害语法或事实内容，因此必须针对具体任务评估。</p>
+<p>在测试输入上，自编过滤器与库实现保留的候选一致。十二个候选的熵曲线固定了 logits，因此熵随温度上升而增大。生成结果表却对不同采样历史下的熵取平均。仅改变温度时表中数值依次上升，这是这次抽样的结果，不能保证每次都单调。高温下即使 Distinct-2 达到 1.000，文本也可能不连贯。基座模型在贪心解码时也可能重复。重复惩罚能减少重复，却可能损害语法或事实准确性，需要在目标任务上评估。</p>
 <p>CPU logits 可能随 batch 形状产生微小差异。差异未必改变 argmax，关键是最高两项的差距。同一提示上的相同结果，不能证明跨 kernel、机器或全部提示都可复现。简单的求和例子说明，固定种子无法控制归约顺序。</p>
 <h3>进一步尝试</h3>
 <ol>
 <li>在温度 0.2、0.7 和 1.5 下各生成 20 条续写。用原始温度为 1 的模型为它们评分，比较多样性与模型似然。</li>
 <li>加入典型采样或 epsilon 采样，比较它们保留的支持集与 top-p 的差异。</li>
-<li>使用宽度为 4 的贪心束搜索。测量重复并检查生成文本，再判断更高的序列得分是否对当前任务有用。</li>
+<li>使用宽度为 4 的确定性束搜索。测量重复并检查生成文本，再判断更高的序列得分是否对当前任务有用。</li>
 </ol>
 <span class="section-anchor" id="lab6"></span>
 <div class="section-header" data-sec="lab6"><span class="section-num">21</span><h2>实验 6 — 案例研究的成本计算器</h2></div>
@@ -9219,9 +9225,9 @@ final_norm            4,096
 total         9,550,729,216
 matmul        8,927,875,072
 </code></pre></div>
-<p><code>matmul</code> 不计不共享的输入查找表。输出头仍要将每个隐藏状态与词表矩阵相乘。计数约定及近似详见 <a href="module_06_ZH.html#s11">第 06 模块，第 11 节</a>。</p>
+<p><code>matmul</code> 是近似计数，排除了不与输出头共享的输入嵌入查找表，计入输出头。为简化估算，少量归一化参数（36 × 8192 + 4096 = 299,008 个）也按矩阵权重计入。详见<a href="module_06_ZH.html#s11">第 06 模块，第 11 节</a>。</p>
 <h3>第 2 步：字节和显式假设</h3>
-<p>简化的量化文件把块权重存为 4 位，每 128 个权重再保存一个 fp16 缩放系数，合计每权重 4.125 位。词表矩阵使用 8 位。归一化参数的开销在这个精度下可忽略，本估算也对其使用相同的块权重存储比例；实际文件还包含张量元数据、对齐和格式专有开销。</p>
+<p>简化的量化文件把块权重存为 4 位，每 128 个权重再保存一个 fp16 缩放系数，合计每权重 4.125 位。词表矩阵按每权重 8 位计算。块内的归一化参数按块权重的存储比例估算，最后的归一化层则按每个参数两个字节计算。实际文件还有元数据和对齐等开销。</p>
 <pre><code class="language-python">GB = 1e9
 bf16_bytes = counts[&quot;total&quot;] * 2
 block_bytes = counts[&quot;blocks&quot;] * 4.125 / 8
@@ -9402,29 +9408,29 @@ eight GPUs: 10.6 idealised hours
 <p>从左侧每三位分组，组宽虽一致，个位的对齐方式却会变化：<code>1234567</code> 的个位是独立 token <code>7</code>，而 <code>123456</code> 的个位是 <code>456</code> 中的末位。逐位表示或从右侧对齐的三位分组更便于表达竖式算法。这是对表示方式的分析，并不保证训练后的模型能正确加法；训练覆盖范围、位置信息及学到的算法仍然重要。</p>
 </div></details>
 <div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">练习 3</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">计算</span><span class="exercise-time">10 分钟</span></div>
-<p>英文段落含 89 个 token、463 个 UTF-8 字节和 80 个词，平均每 token 损失为 3.250 奈特。中文译文含 219 个 token、357 个字节和 119 个汉字，平均损失为 2.129 奈特。分别计算总编码比特数、每词或每字比特数以及每字节比特数。解释为何困惑度 25.8 和 8.4 给出不同的比较结果。中文的平均 token 损失需要降到多少，才能与英文具有相同的总比特数？</p>
+<p>英文段落含 89 个 token、463 个 UTF-8 字节和 80 个词，平均每 token 损失为 3.250 奈特。中文译文含 219 个 token、357 个字节和 119 个字符（含标点），平均损失为 2.129 奈特。分别计算总编码比特数、每词或每个字符的比特数以及每字节比特数。解释为何困惑度 25.8 和 8.4 给出不同的比较结果。中文的平均 token 损失需要降到多少，才能与英文具有相同的总比特数？</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>总损失等于平均损失乘以计分 token 数。除以 <span class="math-i">\ln2</span>，将奈特换算为比特：</p>
 <div class="math-d">I_{\mathrm{EN}}=\frac{89(3.250)}{\ln2}=417.30\ \text{bits},\qquad
 I_{\mathrm{ZH}}=\frac{219(2.129)}{\ln2}=672.66\ \text{bits}.</div>
-<p>英文每词成本为 <span class="math-i">417.30/80=5.22</span> 比特，每字节为 <span class="math-i">417.30/463=0.901</span> 比特。中文每字为 <span class="math-i">672.66/119=5.65</span> 比特，每字节为 <span class="math-i">672.66/357=1.884</span> 比特。英文词与汉字是不同单位，这两个平均值不能直接互换。对译文内容，模型使用的中文总比特数约为英文的 1.61 倍。每字节结果同样有利于英文，尽管字节分母取决于各文字的 UTF-8 表示。</p>
+<p>英文每词成本为 <span class="math-i">417.30/80=5.22</span> 比特，每字节为 <span class="math-i">417.30/463=0.901</span> 比特。中文每个字符为 <span class="math-i">672.66/119=5.65</span> 比特，每字节为 <span class="math-i">672.66/357=1.884</span> 比特。英文单词与中文字符是不同单位，这两个平均值不能直接互换。对译文内容，模型使用的中文总比特数约为英文的 1.61 倍。每字节结果同样有利于英文，尽管字节分母取决于各文字的 UTF-8 表示。</p>
 <p>困惑度对<strong>平均每 token 损失</strong>取指数。SmolLM2 经常把汉字拆成字节片段，其中一些后续片段很容易预测。较小的预测单位可能降低平均成本，却增加总成本。因此这些文本中较低的中文 token 困惑度，不能证明中文建模更好。</p>
 <p>对于相等的总损失，求解 <span class="math-i">219\ell=89(3.250)</span>：</p>
 <div class="math-d">\ell=1.3208\ \text{nats/token},\qquad e^\ell\simeq3.75.</div>
 <p>这个值远低于实测中文 token 损失。题目中的输入经过舍入；使用实验中的完整精度，只会改变结果的末几位。</p>
 </div></details>
 <div class="exercise" id="e4"><div class="exercise-head"><span class="exercise-n">练习 4</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">计算</span><span class="exercise-time">10 分钟</span></div>
-<p>同一段落在 GPT-2、SmolLM2 和 Qwen2.5 下均使用 89 个英文 token，中文分别使用 256、219 和 71 个 token。在 131,072 token 的窗口中，为答案预留 4,096 token。估计各分词器可容纳的汉字数。另一份文档含 40,000 个英文词及内容相同的中文译文：根据该段落外推，估计两种语言分别使用的 SmolLM2 和 Qwen token 数。</p>
+<p>同一段落在 GPT-2、SmolLM2 和 Qwen2.5 下均使用 89 个英文 token，中文分别使用 256、219 和 71 个 token。在 131,072 token 的窗口中，为答案预留 4,096 token。估计各分词器可容纳的中文字符数（含标点）。另一份文档含 40,000 个英文词及内容相同的中文译文：根据该段落外推，估计两种语言分别使用的 SmolLM2 和 Qwen token 数。</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>扣除系统提示或模板开销之前，输入预算为 <span class="math-i">131,072-4,096=126,976</span> token。再乘以样本中 119 个汉字与各中文 token 数的比值：</p>
+<p>扣除系统提示或模板开销之前，输入预算为 <span class="math-i">131,072-4,096=126,976</span> token。再乘以样本中 119 个字符与各中文 token 数的比值：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>分词器</th>
 <th style="text-align:right">每个 token 的字符数</th>
-<th style="text-align:right">估计输入字符</th>
+<th style="text-align:right">估计可输入的字符数</th>
 </tr>
 </thead>
 <tbody>
@@ -9476,12 +9482,12 @@ K^{\beta/(\alpha+\beta)},\qquad D_*=K/N_*.</div>
 <p>使用同一组公布的拟合参数，计算 9.5B 参数、190B 训练 token 的模型损失。与 9.5B 参数、15T token 的约 1.939，以及 70B 参数、1.4T token 的约 1.937 比较。若目标损失为 1.939，求数据趋于无穷时的最小模型规模，以及 4B 模型所需 token 数。谨慎解释拟合常数 <span class="math-i">E</span>。</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>在 <span class="math-i">N=9.5\times10^9</span> 下，参数项约为 0.1649；在 <span class="math-i">D=1.9\times10^{11}</span> 下，数据项约为 0.2850，因此预测损失为 <span class="math-i">1.69+0.1649+0.2850\simeq2.140</span> 奈特。两个训练更久的替代方案预测损失明显更低，且彼此接近。这个外推拟合给出的 0.002 奈特差距，不应被当作可靠的实测排名。</p>
+<p>在 <span class="math-i">N=9.5\times10^9</span> 下，参数项约为 0.1646；在 <span class="math-i">D=1.9\times10^{11}</span> 下，数据项约为 0.2854，因此预测损失为 <span class="math-i">1.69+0.1646+0.2854\simeq2.140</span> 奈特。两个训练更久的替代方案预测损失明显更低，且彼此接近。这个外推拟合给出的 0.002 奈特差距，不应被当作可靠的实测排名。</p>
 <p>当 <span class="math-i">D\to\infty</span> 时，拟合的数据项趋于零。若要用<strong>有限数据</strong>达到 1.939 的损失，必须满足</p>
 <div class="math-d">\frac{A}{N^\alpha}&lt;1.939-E=0.249,
 \qquad N&gt;\left(\frac{406.4}{0.249}\right)^{1/0.34}
 \simeq2.8\times10^9.</div>
-<p>等号只给出极限边界：按该定律，在这个规模下需要无限 token。对于 <span class="math-i">N=4\times10^9</span>，参数项约为 0.2212，数据项只剩约 0.0278 奈特的空间。因此</p>
+<p>等号只给出极限边界：按该定律，在这个规模下需要无限 token。对于 <span class="math-i">N=4\times10^9</span>，参数项约为 0.2209，数据项只剩约 0.0281 奈特的空间。因此</p>
 <div class="math-d">D=\left(\frac{410.7}{1.939-1.69-406.4/(4\times10^9)^{0.34}}\right)^{1/0.28}
 \simeq7.5\times10^{14}\ \text{tokens}.</div>
 <p>即每参数约 190,000 token。在对这个小分母取 <span class="math-i">1/\beta</span> 次幂之前，应保留完整精度；目标值的舍入会显著改变结果。模型规模趋近极限边界时，数据需求急剧增大，说明按该拟合，无限过度训练也不能替代全部模型容量。</p>
@@ -9519,7 +9525,7 @@ K^{\beta/(\alpha+\beta)},\qquad D_*=K/N_*.</div>
 <p>仅凭这些结果不能确定具体机制。若可获得，应记录模型和服务版本、请求设置及返回标识符。按确定性要求验证输出，使重复的下游操作具有幂等性；不要求完全相同文本时，可比较语义结果。若必须逐比特复现，应在实测环境中控制检查点、软件、硬件和 kernel。种子不能解决浮点运算导致的 argmax 变化。</p>
 </div></details>
 <div class="exercise" id="e11"><div class="exercise-head"><span class="exercise-n">练习 11</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">概念</span><span class="exercise-time">5 分钟</span></div>
-<p>一个请求包含 300 token 的指令、25,000 token 的标准文档及 100 token 的问题。答案经常遗漏文档中间的条款。提出两项即时修改和一项系统修改，并计算规范模型的 bf16 KV cache 大小。</p>
+<p>一个请求包含 300 token 的指令、25,000 token 的标准文档及 100 token 的问题。答案经常遗漏文档中间的条款。提出两项提示词修改和一项系统修改，并计算案例模型的 bf16 KV cache 大小。</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>在文档之后重述简明任务和问题，明确给出要寻找的条款号或主题。题目中的问题已经在末尾，仅将它移到最后不会改变什么。另一个实验是把选出的相关摘录放在问题附近，并要求引用其条款 ID。用留出问题测量每项修改的效果。</p>
@@ -9527,7 +9533,7 @@ K^{\beta/(\alpha+\beta)},\qquad D_*=K/N_*.</div>
 <p>该请求具有 <span class="math-i">T=25,400</span> token。有 36 层，8 个 128 维的 KV 头，每个元素两个字节，</p>
 <div class="math-d">M_{\mathrm{KV}}=2(36)(8)(128)(2)(25,400)
 =3,745,382,400\ \text{bytes}=3.745\ \text{GB}.</div>
-<p>这是单序列的原始缓存，不包含权重、分配器开销及后续答案 token。GQA 使用 8 个 KV 头减少存储；若误把全部 32 个查询头代入公式，会高估四倍。</p>
+<p>这是单序列的原始缓存，不包含权重、分配器开销及后续答案 token。GQA 使用 8 个 KV 头减少存储；若误把全部 32 个查询头代入公式，结果会是实际值的四倍。</p>
 </div></details>
 <div class="exercise" id="e12"><div class="exercise-head"><span class="exercise-n">练习 12</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">概念</span><span class="exercise-time">5 分钟</span></div>
 <p>答对得 +1 分，答错得 −2 分，弃答得零分。已校准模型何时应回答？若答错不扣分，激励会怎样改变？</p>
@@ -9629,12 +9635,12 @@ print(json.dumps(results, indent=2))
 <div class="section-header" data-sec="quiz"><span class="section-num">23</span><h2>自测题</h2></div>
 <p>为每个问题选择一个答案。这些问题使用本模块中的约定和测量。</p>
 <div class="quiz" data-n="12">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>模型对一个句子中四个真实的下一个 token 分别给出概率 0.50、0.25、0.125 和 0.80。它在这个句子上的困惑度是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.42</button></li><li><button type="button" class="quiz-opt" data-i="1">3.0</button></li><li><button type="button" class="quiz-opt" data-i="2">4.4</button></li><li><button type="button" class="quiz-opt" data-i="3">1.1</button></li></ol><div class="quiz-expl" hidden>平均负对数似然为 (0.693 + 1.386 + 2.079 + 0.223)/4 = 1.095 奈特，e^1.095 = 2.99。0.42 是概率的算术平均值；4.4 是以奈特计的总损失；1.1 是平均损失本身，而非它的指数。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>模型对一个句子中四个真实的下一个 token 分别给出概率 0.50、0.25、0.125 和 0.80。它在这个句子上的困惑度是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.42</button></li><li><button type="button" class="quiz-opt" data-i="1">3.0</button></li><li><button type="button" class="quiz-opt" data-i="2">4.4</button></li><li><button type="button" class="quiz-opt" data-i="3">1.1</button></li></ol><div class="quiz-expl" hidden>用未舍入的损失计算，平均负对数似然为 −ln(0.50 × 0.25 × 0.125 × 0.80)/4 ≈ 1.095507 奈特。取指数得到 2.99，保留一位小数为 3.0。概率的算术平均值约为 0.42，总损失约为 4.4 奈特，平均损失约为 1.1 奈特。</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么字节级 BPE 从不需要未知 token？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">词表包含训练语料中的每个单词</button></li><li><button type="button" class="quiz-opt" data-i="1">编码前会把文本转成小写并去掉重音符号</button></li><li><button type="button" class="quiz-opt" data-i="2">没有可用合并时，会退回到整词编码</button></li><li><button type="button" class="quiz-opt" data-i="3">基础词表包含 256 种字节值，因此任何 UTF-8 字符串都能用它们表示</button></li></ol><div class="quiz-expl" hidden>每个字符串都是字节序列，每个字节都是基础 token，所以最坏情况也只是每个字节对应一个 token。整词词表无法覆盖未见过的单词；文本归一化和整词回退也不是 BPE 的工作方式。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>SmolLM2-135M 在一个英文段落上的每 token 困惑度为 25.8，在对应中文译文上为 8.4；每字节比特数分别为 0.90 和 1.88。能得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">模型预测中文比预测英文更好</button></li><li><button type="button" class="quiz-opt" data-i="1">中文文本的熵低于英文文本的熵</button></li><li><button type="button" class="quiz-opt" data-i="2">每 token 损失受 token 大小影响；虽然译文的 token 困惑度更低，模型编码这段中文时每字节需要的比特更多</button></li><li><button type="button" class="quiz-opt" data-i="3">每字节比特数不适用于多字节字符</button></li></ol><div class="quiz-expl" hidden>较小的 token 片段可能容易预测，却需要更多次预测。实测编码成本是每 UTF-8 字节 1.88 和 0.90 比特。这只是对这两段文本的比较，不能据此普遍评价语言能力或源熵。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>采用已发表的 Chinchilla 指数 α = 0.34、β = 0.28 时，若算力预算增加到十倍，参数量应增加到多少倍？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2.8 倍</button></li><li><button type="button" class="quiz-opt" data-i="1">3.2 倍</button></li><li><button type="button" class="quiz-opt" data-i="2">5.4 倍</button></li><li><button type="button" class="quiz-opt" data-i="3">10 倍</button></li></ol><div class="quiz-expl" hidden>N_opt ∝ C^a，其中 a = β/(α+β) = 0.452，所以 10^0.452 = 2.83。3.2 是 √10，对应 a = 0.5，即方法 1 和 2；5.4 是 Kaplan 的 10^0.73；10 倍则将所有新增算力都用在了参数上。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>采用已发表的 Chinchilla 指数 α = 0.34、β = 0.28 时，若算力预算增加到十倍，参数量应增加到多少倍？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2.8 倍</button></li><li><button type="button" class="quiz-opt" data-i="1">3.2 倍</button></li><li><button type="button" class="quiz-opt" data-i="2">5.4 倍</button></li><li><button type="button" class="quiz-opt" data-i="3">10 倍</button></li></ol><div class="quiz-expl" hidden>N_opt ∝ C^a，其中 a = β/(α+β) = 0.45161，所以 10^0.45161 = 2.83。3.2 是 √10，对应 a ≈ 0.5，即方法 1 和 2；5.4 是 Kaplan 的 10^0.73；10 倍则将所有新增算力都用在了参数上。</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">5</span><div>为什么团队可能让一个 8B 模型训练 15T 个 token，远超每参数 20 个 token？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Chinchilla 结论已经被证明错误</button></li><li><button type="button" class="quiz-opt" data-i="1">更多 token 会减小参数项 A/N^α</button></li><li><button type="button" class="quiz-opt" data-i="2">小模型不能按计算最优配比训练</button></li><li><button type="button" class="quiz-opt" data-i="3">考虑模型整个服务周期的成本，同等损失下，更小但训练更久的模型可能更划算</button></li></ol><div class="quiz-expl" hidden>计算最优只最小化训练 FLOPs。若每个服务 token 的成本计为 2N FLOPs，当服务 token 足够多时，用更多数据训练的小模型能以更低的生命周期成本达到给定损失。更多数据减小的是数据项，而非参数项；Chinchilla 关于训练算力的结论仍然成立。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">6</span><div>关于温度 τ，哪一项正确？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">降低 τ 可以改变概率最大的 token</button></li><li><button type="button" class="quiz-opt" data-i="1">随 τ 增大，softmax(z/τ) 的熵不会减小，其导数为 Var_p(z)/τ³</button></li><li><button type="button" class="quiz-opt" data-i="2">τ = 1 表示贪心解码</button></li><li><button type="button" class="quiz-opt" data-i="3">transformers 在 top-p 之后应用温度</button></li></ol><div class="quiz-expl" hidden>用 τ &gt; 0 除 logits 不改变排序，所以 argmax 不变；dH/dτ = Var_p(z)/τ³ ≥ 0。τ → 0 对应贪心解码，τ = 1 对应模型自身的分布；transformers 在 top-k、top-p 和 min-p 之前应用温度。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">6</span><div>设 logits 有限且固定，温度 τ 为正，熵以奈特计。下列哪一项正确？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">降低 τ 可以改变概率最大的 token</button></li><li><button type="button" class="quiz-opt" data-i="1">随 τ 增大，softmax(z/τ) 的熵不会减小，其导数为 Var_p(z)/τ³</button></li><li><button type="button" class="quiz-opt" data-i="2">τ = 1 表示贪心解码</button></li><li><button type="button" class="quiz-opt" data-i="3">实验 5 在 top-p 之后调整温度</button></li></ol><div class="quiz-expl" hidden>将 logits 除以 τ &gt; 0 不改变排序。支持集固定时，dH/dτ = Var_p(z)/τ³ ≥ 0。温度趋于零时，概率质量均匀地集中在并列最大值上。若最大值唯一，极限就对应贪心选择。τ = 1 时分布不变。实验 5 先调整温度，再依次应用 top-k、top-p 和 min-p。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">7</span><div>对于预设 B（safe 0.849、secure 0.036、robust 0.029、reliable 0.022，……），哪个设置恰好保留一个 token？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">top-k = 3</button></li><li><button type="button" class="quiz-opt" data-i="1">top-p = 0.9</button></li><li><button type="button" class="quiz-opt" data-i="2">min-p = 0.1</button></li><li><button type="button" class="quiz-opt" data-i="3">温度为 1.5，不进行截断</button></li></ol><div class="quiz-expl" hidden>min-p 保留 p ≥ 0.1 × 0.849 = 0.0849 的 token，只有 safe 满足条件。top-k = 3 保留三个 token；top-p = 0.9 需要 safe、secure 和 robust，累计概率才能达到 0.914；只调温度不会删除任何 token。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">8</span><div>关闭采样后，模型对完全相同的请求仍返回不同续写。哪个机制可以在不随机选择 token 的情况下解释这一现象？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">kernel 的归约顺序取决于请求所在的 batch，导致 logits 的末位发生变化，并在近乎并列时改变最大值的选择</button></li><li><button type="button" class="quiz-opt" data-i="1">服务商暗中以温度 1 进行采样</button></li><li><button type="button" class="quiz-opt" data-i="2">分词器不具有确定性</button></li><li><button type="button" class="quiz-opt" data-i="3">温度 0 时会忽略随机种子</button></li></ol><div class="quiz-expl" hidden>batch 相关的归约顺序能使浮点 logits 的变化大到足以翻转近乎并列的 argmax。一旦某个 token 改变，后续上下文也会改变。这是一种可能机制，但仅凭观察无法确定原因。贪心解码的 token 选择不需要抽取随机数。</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">9</span><div>对于案例模型（36 层、8 个 KV 头、每头维度 128、bf16），一条 32,000-token 序列需要多少 KV cache 显存？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.6 GB</button></li><li><button type="button" class="quiz-opt" data-i="1">1.2 GB</button></li><li><button type="button" class="quiz-opt" data-i="2">19 GB</button></li><li><button type="button" class="quiz-opt" data-i="3">4.7 GB</button></li></ol><div class="quiz-expl" hidden>2（键和值）× 36 × 8 × 128 × 2 字节 = 每 token 147,456 字节，再乘以 32,000，得到 4.7 GB。0.6 GB 是 4,096 个 token 的缓存；1.2 GB 漏掉了两个因子 2；19 GB 对应约 128,000 个 token 的缓存，也接近 bf16 权重的大小。</div></div>
@@ -9882,7 +9888,7 @@ print(json.dumps(results, indent=2))
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

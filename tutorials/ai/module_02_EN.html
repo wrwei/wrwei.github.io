@@ -4,16 +4,18 @@
 <meta name="description" content="How a stack of linear maps and nonlinearities learns its own features, how reverse-mode differentiation delivers the whole gradient for at most two more forward passes, and why training is mostly a matter of keeping numbers in range: initialisation, optimisers, normalisation, regularisation and numerical stability, each with the check that shows when it has failed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="2">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">AI Series</a><span class="sep">/</span><span class="crumb crumb-now">Module 2</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 2 of 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">Module 2 of 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index.html">Series overview</a>
 <a href="module_01_EN.html">1 &mdash; Machine learning foundations</a>
 <a href="module_02_EN.html" class="active">2 &mdash; Neural networks and backpropagation</a>
 <a href="module_03_EN.html">3 &mdash; Convolutional networks</a>
@@ -26,13 +28,14 @@
 <a href="module_10_EN.html">10 &mdash; Inference and serving</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a href="module_02_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">Progress: <span class="side-progress-n">0</span>/5 sessions done</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">Contents</div>
-    <nav><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">From fixed features to learned ones</span></a><a href="#s2"><span class="num">2</span><span class="side-t">The forward pass, with shapes</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Backpropagation: the four equations</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Automatic differentiation: graphs, reverse mode and forward mode</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Activation functions</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Initialisation</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Gradient descent and momentum</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Adaptive methods: AdaGrad, RMSProp, Adam and AdamW</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Learning-rate schedules, the range test and gradient clipping</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Normalisation layers</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Regularisation for networks</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Losses and numerical stability</span></a><a href="#s13"><span class="num">13</span><span class="side-t">A complete training loop</span></a><a href="#s14"><span class="num">14</span><span class="side-t">Training dynamics and debugging</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">16</span><span class="side-t">Lab 1 — Backpropagation by hand in NumPy</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">Lab 2 — A scalar autodiff engine in about 100 lines</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">Lab 3 — Optimisers, schedules and the range test</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">Lab 4 — Digits, honestly: a complete PyTorch training run</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">Lab 5 — Debugging clinic: four broken training scripts</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">21</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">23</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">24</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">25</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">26</span><span class="side-t">References</span></a></nav>
+    <nav aria-label="Contents"><a href="#plan">Study plan</a><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">From fixed features to learned ones</span></a><a href="#s2"><span class="num">2</span><span class="side-t">The forward pass, with shapes</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Backpropagation: the four equations</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Automatic differentiation: graphs, reverse mode and forward mode</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Activation functions</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Initialisation</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Gradient descent and momentum</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Adaptive methods: AdaGrad, RMSProp, Adam and AdamW</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Learning-rate schedules, the range test and gradient clipping</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Normalisation layers</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Regularisation for networks</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Losses and numerical stability</span></a><a href="#s13"><span class="num">13</span><span class="side-t">A complete training loop</span></a><a href="#s14"><span class="num">14</span><span class="side-t">Training dynamics and debugging</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">16</span><span class="side-t">Lab 1 — Backpropagation by hand in NumPy</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">Lab 2 — A scalar autodiff engine in about 100 lines</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">Lab 3 — Optimisers, schedules and the range test</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">Lab 4 — Digits, honestly: a complete PyTorch training run</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">Lab 5 — Debugging clinic: four broken training scripts</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">21</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">23</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">24</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">25</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">26</span><span class="side-t">References</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">By the end you can</h3><ul class="outcomes"><li>Write the forward pass of an <span class="math-i">L</span>-layer MLP for a batch with every shape stated, and count its parameters, its forward FLOPs (two per weight per example) and the activations it must store.</li><li>Derive the four backpropagation equations from the chain rule, including <span class="math-i">\boldsymbol{\delta} = \hat{\mathbf{p}} - \mathbf{y}</span> for softmax cross-entropy, and implement them in NumPy so that every gradient entry agrees with central finite differences to a relative error below <span class="math-i">10^{-6}</span>.</li><li>Explain backpropagation as reverse-mode automatic differentiation on a computational graph, compute a gradient by hand in both forward and reverse mode, and say why reverse mode costs a small multiple of the forward pass for a scalar loss while forward mode needs one pass per input.</li><li>Derive Xavier (Glorot) and He initialisation from variance preservation, and predict layer by layer what zero, too-small and too-large initial scales do to activations and gradients.</li><li>Implement SGD, heavy-ball and Nesterov momentum, AdaGrad, RMSProp, Adam with its derived bias correction, and AdamW, give the stability limits of gradient descent and momentum on a quadratic, and explain why decoupled weight decay differs from <span class="math-i">L_2</span> regularisation under Adam.</li><li>Choose a peak learning rate with a range test, configure warmup and cosine decay, and apply global-norm gradient clipping, knowing what each protects against.</li><li>Compute batch norm, layer norm and RMSNorm by hand, and state how batch norm behaves differently in training and evaluation mode.</li><li>Derive the <span class="math-i">1/(1 - p)</span> scaling of inverted dropout, and use weight decay, early stopping, augmentation, label smoothing and temperature scaling for what each actually does.</li><li>Compute cross-entropy from logits without overflow by log-sum-exp, explain why <span class="math-i">\ln(\operatorname{softmax}(\mathbf{z}))</span> and a softmax placed before the loss fail, and state the ranges of fp32, bf16 and fp16.</li><li>Diagnose a failing run from its initial loss, loss curves, gradient norms and activation statistics, using the overfit-one-batch test, gradient checks and a written checklist.</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">Before you start</h3><ul><li>Module 01: the supervised-learning set-up, losses as negative log-likelihoods (squared error, binary and softmax cross-entropy), gradient descent and mini-batch SGD, the condition number and why features are standardised, train/validation/test splits, ridge regression as weight decay, and early stopping.</li><li>Calculus: partial derivatives, the multivariable chain rule as a sum over paths, and the second-order Taylor expansion.</li><li>Linear algebra: matrix products and their shapes, the transpose, outer products, and the eigenvalues and eigenvectors of a symmetric matrix.</li><li>Probability: expectation and variance, the variance of a sum of independent variables, and the Bernoulli distribution.</li><li>Python with NumPy (array shapes, broadcasting, the <code>@</code> operator); no PyTorch is assumed, because it is introduced as it is used, from Lab 1’s cross-check onwards.</li></ul>
-<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>NumPy.</li><li>PyTorch 2.x; the CPU build is enough, and Google Colab is a free alternative.</li><li>scikit-learn, using only <code>load_digits</code> and <code>make_moons</code>, which ship with the package, so nothing is downloaded.</li><li>matplotlib.</li><li>A current web browser for the two interactive widgets.</li></ul></div>
+<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>NumPy.</li><li>PyTorch 2.x; the CPU build is enough, and Google Colab is a free alternative.</li><li>scikit-learn, using only <code>load_digits</code> and <code>make_moons</code>, which ship with the package, so nothing is downloaded.</li><li>matplotlib.</li><li>A current web browser for the two interactive widgets.</li></ul>
+<p class="lab-links"><a href="index.html#setup">Set up Python</a> · <a href="ai-labs.zip">Download all labs (ZIP)</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">Study plan</h2><span class="plan-total">10 h 18 min</span></div><p class="plan-lead">Five study sessions, with about ten hours of scheduled activities. Allow 10–15 hours including derivations, reruns and review. Tick a session when you finish it; your progress is kept in this browser.</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">Session 1</span><span class="session-min">1 h 57 min</span></div><div class="session-title">Networks and their gradients</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s1">Read Sections 1–2 with the MLP playground: learned features, then the forward pass with its shapes and costs.</a></span><span class="act-min">31</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e1">Exercises 1 and 3: the affine collapse, and what the depth argument shows.</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s3">Read Section 3: the four backpropagation equations.</a></span><span class="act-min">21</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1: backpropagation by hand in NumPy, checked by finite differences and by PyTorch.</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e2">Exercise 2: the four equations for a three-layer tanh network, with FLOP counts.</a></span><span class="act-min">15</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m02:s1"> Done</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">Session 2</span><span class="session-min">2 h 08 min</span></div><div class="session-title">Automatic differentiation, activations and initialisation</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s4">Read Section 4: computational graphs, reverse mode and forward mode.</a></span><span class="act-min">18</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab2">Lab 2: a scalar autodiff engine in about 100 lines.</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e4">Exercise 4: forward and reverse mode by hand.</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s5">Read Sections 5–6: activation functions, then initialisation.</a></span><span class="act-min">30</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e5">Exercises 5 and 6: a dead ReLU unit, and initial scales through depth.</a></span><span class="act-min">15</span></li><li class="act act-papers"><span class="act-kind">Papers</span><span class="act-what"><a href="#reading">Guided reading: Rumelhart, Hinton and Williams (1986) on backpropagation.</a></span><span class="act-min">15</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m02:s2"> Done</label></div>
@@ -1882,9 +1886,9 @@ does when you call <code>loss.backward()</code>.</p>
 exp, log, sin, tanh, ReLU) and edges that carry the intermediate values <span class="math-i">v_i</span>, numbered in an
 evaluation order in which every node comes after its inputs (a topological order). Each primitive
 knows its local partial derivatives: <span class="math-i">\partial(uv)/\partial u = v</span>, <span class="math-i">\partial\ln u/\partial u = 1/u</span>.
-The running example, from Baydin et al. (2018), is</p>
-<div class="math-d">f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2 \quad\text{at}\quad (x_1, x_2) = (2, 5),</div>
-<p>with <span class="math-i">v_1 = \ln x_1</span>, <span class="math-i">v_2 = x_1x_2</span>, <span class="math-i">v_3 = \sin x_2</span>, <span class="math-i">v_4 = v_1 + v_2</span> and <span class="math-i">f = v_4 - v_3</span>
+We use the example from Baydin et al. (2018), evaluating the function at the indicated point.</p>
+<div class="math-d">f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2, \qquad (x_1, x_2) = (2, 5).</div>
+<p>Write <span class="math-i">v_1 = \ln x_1</span>, <span class="math-i">v_2 = x_1x_2</span>, <span class="math-i">v_3 = \sin x_2</span>, <span class="math-i">v_4 = v_1 + v_2</span> and <span class="math-i">f = v_4 - v_3</span>
 (Figure 2.7). Each input feeds two nodes.</p>
 <figure class="fig" id="fig-02-7"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" width="720" height="450" font-family="DM Sans, system-ui, -apple-system, Segoe UI, sans-serif">
 <defs><marker id="fig-02-7__ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="fig-02-7__ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker><marker id="fig-02-7__ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="fig-02-7__ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker></defs>
@@ -1983,13 +1987,14 @@ print(f&quot;f = {y.a:.4f}, df/dx2 = {y.b:.4f}&quot;)
 f = 11.6521, df/dx2 = 1.7163
 </code></pre></div>
 <h3>Reverse mode</h3>
-<p>Reverse mode first runs the program forward, keeping the values, then carries <strong>adjoints</strong>
-<span class="math-i">\bar v_i = \partial f/\partial v_i</span> backwards from <span class="math-i">\bar f = 1</span>:</p>
-<div class="math-d">\bar v_j \mathrel{+}= \bar v_i\,\frac{\partial v_i}{\partial v_j} \qquad \text{for every child } i \text{ of } j.</div>
-<p>The “+=” is the multivariable chain rule: a variable used in several places influences the output
-along several paths, and its adjoint is the sum of the contributions of all of them. Seeding the
-output with <span class="math-i">\mathbf{u}</span> gives, in one pass, the <strong>vector-Jacobian product</strong> (VJP)
-<span class="math-i">\mathbf{u}^\top\mathbf{J}</span>. For a scalar loss, <span class="math-i">u = 1</span> and that single row is the whole gradient.</p>
+<p>Reverse mode first runs the program forward, keeping the values. Starting from <span class="math-i">\bar f = 1</span>,
+it propagates <strong>adjoints</strong> <span class="math-i">\bar v_i = \partial f/\partial v_i</span> in reverse topological order.
+For every input edge from a parent <span class="math-i">j</span> to a child <span class="math-i">i</span>, add the contribution</p>
+<div class="math-d">\bar v_j \mathrel{+}= \bar v_i\,\frac{\partial v_i}{\partial v_j}.</div>
+<p>The “+=” implements the multivariable chain rule. If a variable appears twice in one operation,
+count both uses, taking each local partial with respect to the corresponding operand slot.
+For a vector output, seeding its adjoints with <span class="math-i">\mathbf{u}</span> gives the <strong>vector-Jacobian product</strong>
+(VJP) <span class="math-i">\mathbf{u}^\top\mathbf{J}</span> in one sweep. For a scalar loss, <span class="math-i">u = 1</span> and that single row is the whole gradient.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Both modes by hand</div>
 <p>Forward values: <span class="math-i">v_1 = \ln 2 = 0.6931</span>, <span class="math-i">v_2 = 2\cdot 5 = 10</span>, <span class="math-i">v_3 = \sin 5 = -0.9589</span>,
 <span class="math-i">v_4 = v_1 + v_2 = 10.6931</span>, <span class="math-i">f = v_4 - v_3 = 11.6521</span>.</p>
@@ -6889,23 +6894,25 @@ eigenvectors <span class="math-i">\mathbf{q}_i</span>. The gradient is <span cla
 <span class="math-i">u_i = \mathbf{q}_i^\top\theta</span> the matrix is diagonal, and each coordinate evolves on its own:</p>
 <div class="math-d">u_i \leftarrow (1 - \eta\lambda_i)\,u_i .</div>
 <p>Coordinate <span class="math-i">i</span> shrinks if and only if <span class="math-i">|1 - \eta\lambda_i| &lt; 1</span>, so all of them shrink if and only
-if <span class="math-i">\eta &lt; 2/\lambda_{\max}</span>. The slowest coordinate sets the rate, <span class="math-i">\max_i|1 - \eta\lambda_i|</span>,
+if <span class="math-i">0 &lt; \eta &lt; 2/\lambda_{\max}</span>. The slowest coordinate sets the rate, <span class="math-i">\max_i|1 - \eta\lambda_i|</span>,
 and only the two extreme eigenvalues compete. Balancing them, <span class="math-i">1 - \eta\lambda_{\min} = -(1 - \eta\lambda_{\max})</span>,
 gives <span class="math-i">\eta = 2/(\lambda_{\max} + \lambda_{\min})</span> and the best rate</p>
 <div class="math-d">\rho_{\text{GD}} = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
 \qquad \kappa = \frac{\lambda_{\max}}{\lambda_{\min}} .</div>
-<p>For large <span class="math-i">\kappa</span>, <span class="math-i">\ln\rho_{\text{GD}} \approx -2/\kappa</span>: about <span class="math-i">\kappa/2</span> steps per factor <span class="math-i">e</span>.
-The steep direction fixes the step size; the shallow direction sets the time.</p>
-<p>Near a minimum <span class="math-i">\theta^*</span>, where the gradient vanishes, the second-order Taylor expansion of a
-network’s loss is <span class="math-i">\mathcal{L}(\theta^*) + \tfrac12(\theta - \theta^*)^\top\mathbf{H}(\theta - \theta^*)</span>,
-with the Hessian <span class="math-i">\mathbf{H}</span> in place of <span class="math-i">\mathbf{A}</span>. The same limit <span class="math-i">\eta &lt; 2/\lambda_{\max}(\mathbf{H})</span>
-applies locally. In full-batch training <span class="math-i">\lambda_{\max}(\mathbf{H})</span> tends to rise until it
-reaches about <span class="math-i">2/\eta</span> and then hovers there while the loss keeps falling, unevenly: the <strong>edge of
-stability</strong> (Cohen et al. 2021). The learning rate does not only have to respect the curvature;
-it shapes the curvature the network ends up in.</p>
-<p>With mini-batches the gradient is the full gradient plus zero-mean noise whose covariance falls as
-<span class="math-i">1/B</span> (<a href="module_01_EN.html#s4">Module 01, Section 4</a>). The noise makes the loss non-monotone and
-leaves a noise floor proportional to <span class="math-i">\eta</span>, which <a href="#s9">Section 9</a> measures and schedules remove.</p>
+<p>For large <span class="math-i">\kappa</span>, <span class="math-i">\ln\rho_{\text{GD}} \approx -2/\kappa</span>. At this optimal fixed step size,
+the worst-case error norm falls to <span class="math-i">1/e</span> of its previous value in about <span class="math-i">\kappa/2</span> steps.</p>
+<p>Near a smooth minimum <span class="math-i">\theta^*</span>, where the gradient vanishes, the quadratic approximation is
+<span class="math-i">\mathcal{L}(\theta^*) + \tfrac12(\theta - \theta^*)^\top\mathbf{H}(\theta - \theta^*)</span>.
+With a positive definite Hessian <span class="math-i">\mathbf{H}</span> in place of <span class="math-i">\mathbf{A}</span>, the linearised update
+contracts for <span class="math-i">0 &lt; \eta &lt; 2/\lambda_{\max}(\mathbf{H})</span>. A flat direction needs separate analysis.
+In <a href="https://arxiv.org/pdf/2103.00065" target="_blank" rel="noopener">full-batch experiments</a> Cohen et al. (2021) observed
+<span class="math-i">\lambda_{\max}(\mathbf{H})</span> rising towards <span class="math-i">2/\eta</span> and hovering near it while the loss
+continued to fall unevenly. They called this the <strong>edge of stability</strong>.</p>
+<p>With independent, uniformly sampled examples, averaging a mini-batch gives an unbiased
+gradient estimate with noise covariance proportional to <span class="math-i">1/B</span>
+(<a href="module_01_EN.html#s4">Module 01, Section 4</a>). In the simple model in <a href="#s9">Section 9</a>,
+a small constant step size leaves an excess loss approximately proportional to <span class="math-i">\eta</span>.
+Reducing the step size lowers this noise floor.</p>
 <h3>Heavy-ball momentum</h3>
 <p><strong>Momentum</strong> keeps a velocity, the form of Polyak (1964) used by Rumelhart, Hinton and Williams
 (1986) and by PyTorch’s <code>SGD</code>:</p>
@@ -8380,48 +8387,53 @@ L 450.557104 47.526803
 <span class="math-i">\mu = 0</span>, 0.5 and 0.9. The endpoints for <span class="math-i">\mu = 0.9</span> are labelled: 10 at <span class="math-i">\omega = 0</span>
 (“consistent direction”) and 0.53 at <span class="math-i">\omega = \pi</span> (“sign flips every step”).</p>
 </figcaption></figure>
-<p>On the quadratic the analysis is exact. Along an eigenvector with curvature <span class="math-i">\lambda</span> the
-equivalent form reads <span class="math-i">u_{t+1} = (1 + \mu - \eta\lambda)u_t - \mu u_{t-1}</span>, a linear recurrence
-whose solutions are <span class="math-i">u_t = r^t</span> with</p>
+<p>On the quadratic the analysis is exact. Along an eigenvector with curvature <span class="math-i">\lambda</span>, the
+equivalent form reads <span class="math-i">u_{t+1} = (1 + \mu - \eta\lambda)u_t - \mu u_{t-1}</span>.
+Trying a solution <span class="math-i">u_t = r^t</span> gives the characteristic equation</p>
 <div class="math-d">r^2 - (1 + \mu - \eta\lambda)\,r + \mu = 0 .</div>
-<p>The two roots multiply to <span class="math-i">\mu</span>, so when they are complex both have modulus <span class="math-i">\sqrt\mu</span>: the error
-contracts by <span class="math-i">\sqrt\mu</span> per step whatever <span class="math-i">\lambda</span> is. Both roots lie inside the unit circle if
-and only if the polynomial is positive at <span class="math-i">r = 1</span> and <span class="math-i">r = -1</span> (with <span class="math-i">\mu &lt; 1</span>): at <span class="math-i">r = 1</span> it is
-<span class="math-i">\eta\lambda &gt; 0</span>, at <span class="math-i">r = -1</span> it is <span class="math-i">2(1 + \mu) - \eta\lambda &gt; 0</span>. Heavy ball is therefore stable
-for <span class="math-i">\eta\lambda_{\max} &lt; 2(1 + \mu)</span>, which is 3.8 for <span class="math-i">\mu = 0.9</span> against 2 for gradient
-descent. Choosing <span class="math-i">\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2</span> and
-<span class="math-i">\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2</span> puts both extreme eigenvalues at the edge
-of the complex region (the algebra is in Polyak 1964) and gives the rate
-<span class="math-i">(\sqrt\kappa - 1)/(\sqrt\kappa + 1)</span>: about <span class="math-i">\sqrt\kappa/2</span> steps per factor <span class="math-i">e</span> instead of
-<span class="math-i">\kappa/2</span>.</p>
+<p>The two roots multiply to <span class="math-i">\mu</span>. A complex conjugate pair gives oscillations whose envelope
+decays by a factor of <span class="math-i">\sqrt\mu</span> per step. The absolute error can increase on individual steps.
+For <span class="math-i">0 \le \mu &lt; 1</span>, both roots lie inside the unit circle exactly when the polynomial is positive
+at <span class="math-i">r = 1</span> and <span class="math-i">r = -1</span>. Its values there are <span class="math-i">\eta\lambda</span> and <span class="math-i">2(1 + \mu) - \eta\lambda</span>.
+Thus heavy ball is stable for <span class="math-i">0 &lt; \eta\lambda_{\max} &lt; 2(1 + \mu)</span>. At <span class="math-i">\mu = 0.9</span> the upper
+limit is 3.8, compared with 2 for gradient descent.</p>
+<p>Polyak’s choice (1964) of <span class="math-i">\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2</span> and
+<span class="math-i">\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2</span> gives a repeated root at each extreme
+eigenvalue. The optimal asymptotic rate is <span class="math-i">(\sqrt\kappa - 1)/(\sqrt\kappa + 1)</span>. For large
+<span class="math-i">\kappa</span>, its exponential part falls to <span class="math-i">1/e</span> in about <span class="math-i">\sqrt\kappa/2</span> steps, compared with
+<span class="math-i">\kappa/2</span> for gradient descent. Repeated roots can delay the initial progress.</p>
 <h3>Nesterov momentum</h3>
 <p><strong>Nesterov momentum</strong> evaluates the gradient at the point the velocity is about to carry the
 parameters to: <span class="math-i">\mathbf{v} \leftarrow \mu\mathbf{v} + \nabla\mathcal{L}(\theta - \eta\mu\mathbf{v})</span>,
-<span class="math-i">\theta \leftarrow \theta - \eta\mathbf{v}</span>. PyTorch’s <code>SGD(nesterov=True)</code> uses an equivalent
-rewrite that evaluates the gradient at the stored parameters, <span class="math-i">\mathbf{v} \leftarrow \mu\mathbf{v} + \mathbf{g}</span>,
-<span class="math-i">\theta \leftarrow \theta - \eta(\mathbf{g} + \mu\mathbf{v})</span>. The look-ahead corrects the velocity
-before it overshoots, and at moderate <span class="math-i">\eta</span> Nesterov is faster. It is not more stable. Its
-characteristic equation is <span class="math-i">r^2 - (1+\mu)(1-\eta\lambda)\,r + \mu(1-\eta\lambda) = 0</span>, and the
-same test at <span class="math-i">r = -1</span> gives <span class="math-i">\eta\lambda_{\max} &lt; 2(1+\mu)/(1+2\mu)</span>: 1.36 for <span class="math-i">\mu = 0.9</span>, below
-gradient descent’s 2 and heavy ball’s 3.8.</p>
+<span class="math-i">\theta \leftarrow \theta - \eta\mathbf{v}</span>. For fixed step size and momentum, zero initial
+velocity and no dampening, <a href="https://docs.pytorch.org/docs/2.16/generated/torch.optim.SGD.html" target="_blank" rel="noopener">PyTorch</a>
+uses an equivalent update in <code>SGD(nesterov=True)</code> with positive momentum. The stored parameters
+represent the look-ahead point. Compute the gradient there, then update
+<span class="math-i">\mathbf{v} \leftarrow \mu\mathbf{v} + \mathbf{g}</span> and
+<span class="math-i">\theta \leftarrow \theta - \eta(\mathbf{g} + \mu\mathbf{v})</span>.
+This can speed convergence at moderate <span class="math-i">\eta</span>. On the quadratic its characteristic equation is
+<span class="math-i">r^2 - (1+\mu)(1-\eta\lambda)\,r + \mu(1-\eta\lambda) = 0</span>. The test at <span class="math-i">r = -1</span>
+gives the upper bound <span class="math-i">\eta\lambda_{\max} &lt; 2(1+\mu)/(1+2\mu)</span>, or 1.36 for <span class="math-i">\mu = 0.9</span>,
+below gradient descent’s 2 and heavy ball’s 3.8.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Three methods on a ravine with κ = 100</div>
 <p><span class="math-i">\mathcal{L} = \tfrac12(\theta_1^2 + 100\theta_2^2)</span>, so <span class="math-i">\lambda_{\min} = 1</span>, <span class="math-i">\lambda_{\max} = 100</span>.
 Start at <span class="math-i">\theta = (1, 1)</span> and count steps until <span class="math-i">\|\theta\| &lt; 10^{-3}\|\theta_0\|</span>.</p>
-<p>Gradient descent at the best fixed <span class="math-i">\eta = 2/101 = 0.0198</span>: the coordinates are multiplied by
-<span class="math-i">1 - 0.0198 = 0.980</span> and <span class="math-i">1 - 1.98 = -0.980</span>, rate <span class="math-i">99/101</span>. Predicted steps
-<span class="math-i">\ln 10^{-3}/\ln 0.980 = 345</span>; simulated, 346. At <span class="math-i">\eta = 0.0201</span>, <span class="math-i">\eta\lambda_{\max} = 2.01</span>:
-the steep coordinate is multiplied by <span class="math-i">-1.01</span> every step and diverges.</p>
-<p>Heavy ball, <span class="math-i">\mu = 0.9</span>, same <span class="math-i">\eta</span>: for <span class="math-i">\lambda = 1</span> the discriminant is
-<span class="math-i">(1.9 - 0.0198)^2 - 3.6 = -0.065</span> and for <span class="math-i">\lambda = 100</span> it is <span class="math-i">(1.9 - 1.98)^2 - 3.6 = -3.59</span>; both
-negative, so both modes contract by <span class="math-i">\sqrt{0.9} = 0.949</span> per step. The envelope predicts 131
-steps; the simulation needs 125, because the oscillating error crosses the threshold a little
-before its envelope does.</p>
-<p>Heavy ball at the optimum: <span class="math-i">\eta = 4/(10 + 1)^2 = 0.0331</span>, <span class="math-i">\mu = (9/11)^2 = 0.669</span>, rate
-<span class="math-i">9/11 = 0.818</span>, which predicts <span class="math-i">\ln 10^{-3}/\ln 0.818 = 34</span> steps. The simulation needs 56. At the
-optimum the roots for both extreme eigenvalues coincide, and a double root makes the error behave
-like <span class="math-i">t\cdot 0.818^t</span> rather than <span class="math-i">0.818^t</span> for a while.</p>
-<p>Nesterov, <span class="math-i">\mu = 0.9</span>: its limit is <span class="math-i">1.357/100 = 0.0136</span>, so at <span class="math-i">\eta = 0.0198</span> it diverges. At
-<span class="math-i">\eta = 0.01</span> it needs 62 steps where heavy ball needs 124.</p>
+<p>At the optimal fixed step <span class="math-i">\eta = 2/101 \approx 0.0198</span>, gradient descent multiplies the two
+coordinates by <span class="math-i">99/101</span> and <span class="math-i">-99/101</span>. Use the exact rate to count steps.
+Since <span class="math-i">\ln(10^{-3})/\ln(99/101) \approx 345.38</span>, the first step below the threshold is 346,
+as in the simulation. At <span class="math-i">\eta = 0.0201</span>, <span class="math-i">\eta\lambda_{\max} = 2.01</span> and the steep coordinate
+is multiplied by <span class="math-i">-1.01</span> every step, so it diverges.</p>
+<p>Heavy ball with <span class="math-i">\mu = 0.9</span> and the same <span class="math-i">\eta</span> gives negative discriminants.
+For <span class="math-i">\lambda = 1</span> we get <span class="math-i">(1.9 - 2/101)^2 - 3.6 \approx -0.065</span> and for <span class="math-i">\lambda = 100</span>
+we get <span class="math-i">(1.9 - 200/101)^2 - 3.6 \approx -3.59</span>. Both envelopes decay by
+<span class="math-i">\sqrt{0.9} \approx 0.949</span> per step. That rate alone suggests about 131 steps.
+The oscillating norm first crosses the threshold at step 125.</p>
+<p>At the heavy-ball optimum, <span class="math-i">\eta = 4/(10 + 1)^2 \approx 0.0331</span>, <span class="math-i">\mu = (9/11)^2 \approx 0.669</span>
+and the rate is <span class="math-i">9/11 \approx 0.818</span>. The exponential part suggests
+<span class="math-i">\ln(10^{-3})/\ln(9/11) \approx 34.4</span> steps. The simulation needs 56 because a repeated root
+introduces a term proportional to <span class="math-i">t(9/11)^t</span> in the error envelope.</p>
+<p>With <span class="math-i">\mu = 0.9</span>, Nesterov’s upper limit is <span class="math-i">3.8/(2.8\cdot100) \approx 0.0136</span>,
+so at <span class="math-i">\eta = 0.0198</span> it diverges. At <span class="math-i">\eta = 0.01</span> it needs 62 steps, where heavy ball needs 124.</p>
 </div>
 <div class="widget-wrap"><div class="widget-label">Interactive</div><div class="widget" data-widget="optimiser-paths"></div><div class="widget-caption">
 <p>Press Play with the defaults (a ravine with <span class="math-i">\kappa = 50</span>, <span class="math-i">\eta = 0.035</span>, <span class="math-i">\mu = 0.9</span>). Gradient
@@ -8442,9 +8454,10 @@ effective learning rate by <span class="math-i">1/(1-\mu)</span>. SGD with momen
 convolutional networks (<a href="module_03_EN.html#s10">Module 03</a>); the adaptive methods of Section 8
 are the default for transformers.</p>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
-<p>Gradient descent’s step is capped by the steepest curvature, <span class="math-i">\eta &lt; 2/\lambda_{\max}</span>, and its
-speed is set by the shallowest, about <span class="math-i">\kappa/2</span> steps per factor <span class="math-i">e</span>; momentum low-pass filters
-the gradient and cuts this to about <span class="math-i">\sqrt\kappa/2</span>.</p>
+<p>On a positive definite quadratic, gradient descent needs <span class="math-i">0 &lt; \eta &lt; 2/\lambda_{\max}</span>.
+For large condition numbers, optimally tuned gradient descent needs about <span class="math-i">\kappa/2</span> steps
+to reduce the worst-case error norm to <span class="math-i">1/e</span>. For optimally tuned heavy ball,
+the asymptotic exponential term takes about <span class="math-i">\sqrt\kappa/2</span> steps for the same reduction.</p>
 </div>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>With <span class="math-i">\mu = 0.9</span>, by what factor does momentum amplify a gradient component that is constant from
@@ -9045,23 +9058,24 @@ whole, so rotating the problem only rotates their paths.</p>
 <p>Three devices surround the optimiser: a schedule changes <span class="math-i">\eta</span> during training, the range test
 finds its scale, and gradient clipping caps the occasional huge gradient.</p>
 <h3>Why decay</h3>
-<p><a href="module_01_EN.html#s4">Module 01, Section 4</a> derived the reason. On one quadratic direction with
-curvature <span class="math-i">\lambda</span> and mini-batch gradient noise of variance <span class="math-i">s^2/B</span>, a constant step leaves the
-iterate hovering around the minimum with stationary variance</p>
+<p><a href="module_01_EN.html#s4">Module 01, Section 4</a> considers plain SGD on a quadratic direction of
+curvature <span class="math-i">\lambda</span>, with independent, zero-mean gradient noise of variance <span class="math-i">s^2/B</span>.
+For <span class="math-i">0 &lt; \eta\lambda &lt; 2</span> the stationary variance is</p>
 <div class="math-d">V = \frac{\eta s^2}{B\lambda(2 - \eta\lambda)} \approx \frac{\eta s^2}{2B\lambda},</div>
-<p>an excess loss <span class="math-i">\tfrac12\lambda V</span> proportional to <span class="math-i">\eta/B</span>. A constant learning rate therefore
-leaves the final model at a random point of a band whose width <span class="math-i">\eta</span> sets; decaying <span class="math-i">\eta</span>
-shrinks the band.</p>
+<p>where the approximation assumes <span class="math-i">\eta\lambda \ll 1</span>. The expected excess loss
+<span class="math-i">\tfrac12\lambda V</span> is then approximately proportional to <span class="math-i">\eta/B</span>. Lowering <span class="math-i">\eta</span>
+reduces the stationary fluctuations, though convergence to that regime can take longer.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The noise floor, predicted and measured</div>
-<p>With <span class="math-i">\lambda = 1</span> and <span class="math-i">s^2/B = 1</span>, as in Module 01’s example, the excess loss is <span class="math-i">\tfrac12 V = \eta/(2(2-\eta))</span>: at
-<span class="math-i">\eta = 0.1</span>, <span class="math-i">0.1/3.8 = 0.0263</span>; at <span class="math-i">\eta = 0.01</span>, <span class="math-i">0.01/3.98 = 0.0025</span>. Ten times smaller
-<span class="math-i">\eta</span>, ten times lower floor. <a href="#lab3">Lab 3</a> measures it on a network fitted to <span class="math-i">y = \sin 3x</span>
-plus Gaussian noise of standard deviation 0.1, whose validation MSE for the true function, the
-floor no model can beat, is 0.0104. SGD with momentum at a constant <span class="math-i">\eta = 0.05</span> ends at a
-validation MSE of 0.0130, 26% above the floor, and its last five epochs scatter with a standard
-deviation of 0.0007; step decay ends at 0.01041 and warmup plus cosine at 0.01043, both within
-half a per cent of the floor. One run per schedule: the size of the constant schedule’s excess is
-one point of a jittering curve, but its sign and its jitter are the effect predicted above.</p>
+<p>With <span class="math-i">\lambda = 1</span> and <span class="math-i">s^2/B = 1</span>, the expected excess loss is <span class="math-i">\tfrac12 V = \eta/(2(2-\eta))</span>.
+At <span class="math-i">\eta = 0.1</span> this gives <span class="math-i">0.1/3.8 \approx 0.0263</span>. At <span class="math-i">\eta = 0.01</span> it gives
+<span class="math-i">0.01/3.98 \approx 0.0025</span>, about a tenfold reduction.</p>
+<p><a href="#lab3">Lab 3</a> illustrates a related effect on a network fitted to <span class="math-i">y = \sin 3x</span> plus Gaussian
+noise of standard deviation 0.1. The true function gives a validation MSE of 0.0104 on that
+sample. Its expected MSE on fresh examples is 0.01. A finite validation score can fall below
+either number. With momentum and a constant <span class="math-i">\eta = 0.05</span>, SGD ends at 0.01305,
+25.7% above the measured reference, with a standard deviation of 0.00074 over the last five epochs.
+Step decay ends at 0.01041 and warmup plus cosine at 0.01043.
+One run per schedule illustrates the fluctuations but cannot establish a consistent ranking.</p>
 </div>
 <h3>Schedules</h3>
 <p><strong>Step decay</strong> multiplies <span class="math-i">\eta</span> by 0.1 at fixed fractions of training, for example 50% and 75%.
@@ -9532,9 +9546,10 @@ z
   </clipPath>
  </defs>
 </svg>
-</div><figcaption><span class="fig-num">Figure 2.14</span> <p>Three schedules over 10,000 steps on one set of axes, <span class="math-i">\eta</span> on a linear y-axis: step decay from
-<span class="math-i">3\times 10^{-3}</span> with <span class="math-i">\times 0.1</span> at steps 5,000 and 7,500; cosine from <span class="math-i">3\times 10^{-3}</span> to
-<span class="math-i">3\times 10^{-5}</span> without warmup; a 500-step linear warmup followed by cosine to <span class="math-i">3\times 10^{-5}</span>.
+</div><figcaption><span class="fig-num">Figure 2.14</span> <p>Three schedules over 10,000 steps share a linear vertical axis for <span class="math-i">\eta</span>.
+Step decay starts at <span class="math-i">3\times 10^{-3}</span> and multiplies the rate by <span class="math-i">0.1</span> at steps 5,000 and 7,500.
+Cosine decay goes from <span class="math-i">3\times 10^{-3}</span> to <span class="math-i">3\times 10^{-5}</span> without warmup.
+The third schedule uses a 500-step linear warmup followed by cosine decay to <span class="math-i">3\times 10^{-5}</span>.
 The worked example’s values at steps 250, 5,250 and 10,000 are marked.</p>
 </figcaption></figure>
 <p>Warmup has three reasons. At the start Adam’s <span class="math-i">\hat{\mathbf{v}}</span> is estimated from a handful of
@@ -10801,9 +10816,12 @@ quadratically. The <strong>Huber loss</strong>, <span class="math-i">\tfrac12 r^
 <span class="math-i">\pm\delta_{\text{H}}</span> and is the usual compromise: with <span class="math-i">\delta_{\text{H}} = 1</span> (PyTorch’s
 <code>delta</code>) a residual of 3 costs 2.5 instead of 4.5. Absolute error corresponds
 to Laplace noise.</p>
-<p>The <strong>reduction</strong> matters too. A mean over the batch keeps the gradient’s scale independent of
-<span class="math-i">B</span>; a sum multiplies the gradient, and so the effective learning rate, by <span class="math-i">B</span>. PyTorch’s default
-is the mean; stay consistent when changing the batch size.</p>
+<p>The <strong>reduction</strong> matters too. For <span class="math-i">B</span> equally weighted scalar losses, the gradient of their
+sum is <span class="math-i">B</span> times the gradient of their mean. In a plain SGD update on that same batch, switching
+from the mean to the sum thus multiplies the effective learning rate by <span class="math-i">B</span>. The mean avoids
+this explicit scaling, though its direction and variability can change with the batch.
+<a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html" target="_blank" rel="noopener">PyTorch’s cross-entropy</a>
+defaults to a mean. Check its denominator if you weight classes or ignore targets.</p>
 <h3>Mixed precision, and variances</h3>
 <div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
 <p><a href="../ai-maths/module_19_EN.html#mixed">Maths for AI and LLMs, Module 19</a> shows loss scaling and lost updates by rounding values to fp16 and bf16.</p>
@@ -15950,18 +15968,20 @@ fix. No download; the whole lab runs in under a minute, most of it in the traini
 The engine computes these local derivatives during the forward pass, when the operands are at
 hand, and stores them in the node. The backward sweep then needs no knowledge of what the
 operation was: it only multiplies and adds.</p>
-<p>The class has four fields. <code>data</code> is the value, <code>grad</code> accumulates <span class="math-i">\partial f/\partial v</span> for
-the output <span class="math-i">f</span> of the whole computation (the <strong>adjoint</strong>), <code>_parents</code> and <code>_local</code> are the two
-tuples just described. <code>__slots__</code> makes each node smaller and faster, which matters when a
-single training step creates tens of thousands of them (Step 5 counts them). Each operator builds a new <code>Value</code>.
-Subtraction is addition of a negation and negation is multiplication by the constant <span class="math-i">-1</span>, and
-division is multiplication by a power <span class="math-i">-1</span>, so only five primitives need their own derivative:
-<span class="math-i">+</span>, <span class="math-i">\times</span>, a constant power, and the functions below. Plain Python numbers are wrapped into
+<p>The class has four fields. <code>data</code> holds the value <span class="math-i">v</span>. For the output <span class="math-i">f</span> of the whole
+computation, <code>grad</code> accumulates the <strong>adjoint</strong> <span class="math-i">\partial f/\partial v</span>.
+<code>_parents</code> and <code>_local</code> are the two tuples just described. <code>__slots__</code> saves space when
+a single training step creates tens of thousands of nodes (Step 5 counts them).
+Each operator builds a new <code>Value</code>. Subtraction adds a negation, negation multiplies by <span class="math-i">-1</span>,
+and division multiplies by a power <span class="math-i">-1</span>. That leaves eight derivative rules, one each
+for <span class="math-i">+</span>, <span class="math-i">\times</span>, a constant power and the five functions below. Python numbers are wrapped into
 constant nodes by <code>_wrap</code>, which is also what makes <code>2 * x</code> and <code>1 + x</code> work through
 <code>__rmul__</code> and <code>__radd__</code>.</p>
 <p>The derivatives are the ones of <a href="#s4">Section 4</a>: for <span class="math-i">v = u + w</span> both local derivatives are 1;
-for <span class="math-i">v = uw</span> they are <span class="math-i">w</span> and <span class="math-i">u</span>; for <span class="math-i">v = u^k</span> it is <span class="math-i">ku^{k-1}</span>; for <span class="math-i">\exp</span>, <span class="math-i">\log</span>, <span class="math-i">\sin</span>,
-<span class="math-i">\tanh</span> and ReLU they are <span class="math-i">e^u</span>, <span class="math-i">1/u</span>, <span class="math-i">\cos u</span>, <span class="math-i">1 - \tanh^2 u</span> and <span class="math-i">\mathbb{1}[u &gt; 0]</span>.</p>
+for <span class="math-i">v = uw</span> they are <span class="math-i">w</span> and <span class="math-i">u</span>. For <span class="math-i">v = u^k</span> use <span class="math-i">ku^{k-1}</span> where defined,
+and handle <span class="math-i">k = 0</span> as a constant function to avoid evaluating a negative power of zero.
+For <span class="math-i">\exp</span>, <span class="math-i">\log</span>, <span class="math-i">\sin</span>, <span class="math-i">\tanh</span> and ReLU the rules are <span class="math-i">e^u</span>, <span class="math-i">1/u</span>, <span class="math-i">\cos u</span>,
+<span class="math-i">1 - \tanh^2 u</span> and <span class="math-i">\mathbb{1}[u &gt; 0]</span>, choosing zero at the ReLU kink.</p>
 <pre><code class="language-python">import math
 import random
 import time
@@ -15990,7 +16010,8 @@ class Value:
 
     def __pow__(self, k):                # constant exponent only
         assert isinstance(k, (int, float))
-        return Value(self.data ** k, (self,), (k * self.data ** (k - 1),))
+        local = 0.0 if k == 0 else k * self.data ** (k - 1)
+        return Value(self.data ** k, (self,), (local,))
 
     def __neg__(self):
         return self * -1
@@ -16651,16 +16672,17 @@ choice of optimiser changes the speed, not the destination. (The validation loss
 for SGD at 0.5 than for Adam, is a different matter: a network that has driven its training loss
 to 0.002 is confident, and its confidence is penalised on the images it gets wrong.)</p>
 <h3>Step 6: schedules and the noise floor of SGD</h3>
-<p><a href="#s9">Section 9</a> argues that with a constant rate, SGD does not converge to the minimum but to a
-noise floor whose excess loss is proportional to <span class="math-i">\eta</span>, and that a decaying schedule removes
-the excess. This step measures it. The data are a noisy regression, <span class="math-i">y = \sin 3x + 0.1\,\xi</span>
-with <span class="math-i">\xi \sim \mathcal{N}(0, 1)</span>, 4,096 training and 2,048 validation points, so that even the true function has a validation
-MSE equal to the noise variance, about <span class="math-i">0.01</span>: that number, computed in the first print, is the
-best that any model can reach, and the <em>excess</em> over it is what the schedule controls. A
-<span class="math-i">1 \to 64 \to 64 \to 1</span> ReLU network is trained with SGD, momentum 0.9, peak <span class="math-i">\eta = 0.05</span>,
-batches of 32 and 20 epochs (2,560 steps) under three schedules: constant; step decay
-(<span class="math-i">\times 0.1</span> at 50% and <span class="math-i">\times 0.01</span> at 75% of the steps); and 5% linear warmup followed by
-cosine decay to zero. The initial weights and the batch order are the same for all three.</p>
+<p><a href="#s9">Section 9</a> predicts expected excess loss approximately proportional to <span class="math-i">\eta</span>
+for plain SGD at small constant rates on a noisy quadratic. Here we explore a related question
+on a neural network with momentum. We fit <span class="math-i">y = \sin 3x + 0.1\,\xi</span> with
+<span class="math-i">\xi \sim \mathcal{N}(0, 1)</span> using 4,096 training and 2,048 validation points.
+The true function minimises expected MSE on fresh data, at the noise variance <span class="math-i">0.01</span>.
+The first print estimates this reference from the validation sample. It is possible to score
+below it on a finite sample. Train a <span class="math-i">1 \to 64 \to 64 \to 1</span> ReLU network with SGD,
+momentum 0.9, peak <span class="math-i">\eta = 0.05</span>, batches of 32 and 20 epochs (2,560 steps).
+Compare a constant rate, step decay (multipliers <span class="math-i">\times 0.1</span> and <span class="math-i">\times 0.01</span> on the peak
+from 50% and 75% of the steps), and 5% linear warmup then cosine decay towards zero.
+Use the same initial weights and batch order for all three.</p>
 <figure class="lab-plot"><img src="assets/plots/m02-lab3-b6-2.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
 <pre><code class="language-python">torch.manual_seed(0)
 x_tr = torch.rand(4096, 1) * 2 - 1
@@ -17786,9 +17808,8 @@ and <a href="#s3">Section 3</a> recovers it through the softmax Jacobian), so</p
 <p>To go down one layer, push <span class="math-i">\boldsymbol{\delta}^{(3)}</span> through the linear map. Since
 <span class="math-i">z^{(3)}_k = \sum_i W^{(3)}_{ik}h^{(2)}_i + b^{(3)}_k</span>, we have <span class="math-i">\partial z^{(3)}_k/\partial h^{(2)}_i = W^{(3)}_{ik}</span> and
 <span class="math-i">\partial\mathcal{L}/\partial h^{(2)}_i = \sum_k W^{(3)}_{ik}\delta^{(3)}_k = (\mathbf{W}^{(3)}\boldsymbol{\delta}^{(3)})_i</span>.
-Then through the activation, which acts on each coordinate separately, with
-<span class="math-i">\tanh' z = 1 - \tanh^2 z</span> (this is the point of writing the derivative in terms of the output
-<span class="math-i">h</span>, which is stored already):</p>
+The activation acts on each coordinate separately. Since <span class="math-i">\tanh' z = 1 - \tanh^2 z</span>,
+we can reuse the stored output <span class="math-i">h</span> to compute the derivative.</p>
 <div class="math-d">\boldsymbol{\delta}^{(2)} = (\mathbf{W}^{(3)}\boldsymbol{\delta}^{(3)})\odot\big(1 - (\mathbf{h}^{(2)})^2\big),
 \qquad
 \boldsymbol{\delta}^{(1)} = (\mathbf{W}^{(2)}\boldsymbol{\delta}^{(2)})\odot\big(1 - (\mathbf{h}^{(1)})^2\big).</div>
@@ -17983,9 +18004,10 @@ paths. In reverse topological order:</p>
 \bar x_1 &amp;= \underbrace{\bar v_1\cdot 2x_1}_{\text{via } v_1} + \underbrace{\bar v_3x_2}_{\text{via } v_3} = 4 + 14.778 = 18.778, &amp; &amp;\\
 \bar x_2 &amp;= \underbrace{\bar v_2v_1}_{\text{via } v_2} + \underbrace{\bar v_3x_1}_{\text{via } v_3} = 1 + 7.389 = 8.389. &amp; &amp;
 \end{aligned}</div>
-<p>One backward sweep delivered both partial derivatives. Both agree with <span class="math-i">x_1^2 + x_1e^{x_1x_2} = 1 + e^2</span> for <span class="math-i">\partial f/\partial x_2</span>. The
-check below does the same with PyTorch: <code>backward()</code> for the reverse sweep and <code>torch.func.jvp</code>
-for the forward pass.</p>
+<p>One backward sweep delivered both partial derivatives. The first matches the forward-mode
+answer in (b). For the second, differentiating directly gives
+<span class="math-i">\partial f/\partial x_2 = x_1^2 + x_1e^{x_1x_2} = 1 + e^2 \approx 8.389</span>.
+The PyTorch check uses <code>backward()</code> for the reverse sweep and <code>torch.func.jvp</code> for the forward pass.</p>
 <pre><code class="language-python">import math
 import torch
 from torch.func import jvp
@@ -18102,8 +18124,8 @@ dead ones.</p>
 <div class="exercise" id="e6"><div class="exercise-head"><span class="exercise-n">Exercise 6</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">conceptual</span><span class="exercise-time">5 min</span></div>
 <p>A deep stack of square ReLU layers (<span class="math-i">n_{\text{in}} = n_{\text{out}} = n</span>, no normalisation) is
 initialised in three ways: He normal (<span class="math-i">\sigma_w^2 = 2/n_{\text{in}}</span>), Glorot normal
-(<span class="math-i">\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})</span>) and PyTorch’s <code>nn.Linear</code> default (weights and
-biases from <span class="math-i">U(-1/\sqrt{n_{\text{in}}}, 1/\sqrt{n_{\text{in}}})</span>). Without computing:</p>
+(<span class="math-i">\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})</span>) and <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html" target="_blank" rel="noopener">PyTorch’s</a> <code>nn.Linear</code> default (weights and
+biases from <span class="math-i">U(-1/\sqrt{n_{\text{in}}}, 1/\sqrt{n_{\text{in}}})</span>). Use zero biases for the first two schemes.</p>
 <p>(a) which of the three keeps the scale of the pre-activations constant through depth, and what
 happens under the other two?</p>
 <p>(b) Under the default, the measured standard deviation of the pre-activations eventually stops
@@ -18112,15 +18134,16 @@ falling and settles at a floor. Why, and why does the floor not rescue training?
 <code>nn.init.kaiming_normal_</code> explicitly?</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p><strong>(a)</strong> Equation 6.1 of <a href="#s6">Section 6</a> gives the variance of a pre-activation as
-<span class="math-i">n\sigma_w^2\,\mathbb{E}[h^2]</span>, and for ReLU the second moment of the output is half the variance
-of the (symmetric) input, so each layer multiplies the variance by <span class="math-i">n\sigma_w^2/2</span>. For He,
-<span class="math-i">n\cdot(2/n)/2 = 1</span>: the scale is the same at every layer. For Glorot with <span class="math-i">n_{\text{in}} = n_{\text{out}} = n</span>,
-<span class="math-i">\sigma_w^2 = 1/n</span>, the tanh-style scale, and the factor is <span class="math-i">\frac12</span>: the variance halves at every
-layer and the standard deviation falls by <span class="math-i">\sqrt2</span> per layer. For the default, the weight variance
-is <span class="math-i">1/(3n)</span>, a sixth of He’s, and the factor is <span class="math-i">\frac16</span>: the standard deviation falls by
-<span class="math-i">\sqrt6 = 2.4</span> per layer. The backward signal obeys the same factors (for square layers fan-in and
-fan-out coincide), so the gradients reaching the early layers fall in the same proportions.</p>
+<p><strong>(a)</strong> Under the independence assumptions of <a href="#s6">Section 6</a>, Equation 6.1 gives the
+pre-activation variance without bias as <span class="math-i">n\sigma_w^2\,\mathbb{E}[h^2]</span>.
+For an input symmetric about zero, ReLU retains half the second moment.
+The factor from one pre-activation variance to the next is therefore <span class="math-i">n\sigma_w^2/2</span>.
+For He, <span class="math-i">n\cdot(2/n)/2 = 1</span>, preserving the variance in expectation. For Glorot with
+<span class="math-i">n_{\text{in}} = n_{\text{out}} = n</span>, we have <span class="math-i">\sigma_w^2 = 1/n</span>, giving a variance factor
+<span class="math-i">\frac12</span> and a standard deviation factor <span class="math-i">1/\sqrt2</span>. The default weight variance <span class="math-i">1/(3n)</span>
+gives a variance factor <span class="math-i">\frac16</span> and standard deviation factor <span class="math-i">1/\sqrt6</span>.
+For square layers the usual independence approximation predicts the same factors
+for the backward signal because fan-in and fan-out coincide.</p>
 <p><strong>(b)</strong> Every layer adds its bias, and the bias variance, <span class="math-i">1/(3n)</span> for the default, does not
 shrink with depth. Once the propagated signal falls below it, the biases set the scale:
 <span class="math-i">v = v/6 + 1/(3n)</span> gives <span class="math-i">v = 0.4/n</span>, a standard deviation of <span class="math-i">\sqrt{0.4/256} = 0.040</span> for
@@ -18187,13 +18210,13 @@ gradient at the look-ahead point,
 <span class="math-i">\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \mathbf{v}</span>. (These are the updates of
 <a href="#s7">Section 7</a> with the velocity rescaled by <span class="math-i">-\eta</span>; the iterates, and so the stability limits,
 are the same.)</p>
-<p>(a) Find the largest stable learning rate for gradient descent.</p>
-<p>(b) Find the largest stable <span class="math-i">\eta</span> for heavy-ball momentum with <span class="math-i">\mu = 0.9</span>, and for Nesterov
-momentum with <span class="math-i">\mu = 0.9</span>.</p>
+<p>(a) Find the open interval of stable learning rates for gradient descent.</p>
+<p>(b) Find the strict upper bound on the positive step size <span class="math-i">\eta</span> for heavy ball and for
+Nesterov momentum, both with <span class="math-i">\mu = 0.9</span>.</p>
 <p>(c) Find the per-step contraction of <span class="math-i">\theta_1</span> under gradient descent at <span class="math-i">\eta = 0.03</span>, and the
 number of steps needed to shrink <span class="math-i">\theta_1</span> by a factor of 1,000.</p>
-<p>(d) Find the optimal heavy-ball <span class="math-i">\eta</span> and <span class="math-i">\mu</span> for this loss, the asymptotic contraction per
-step, and the number of steps to shrink by 1,000.</p>
+<p>(d) Find the optimal heavy-ball <span class="math-i">\eta</span> and <span class="math-i">\mu</span> for this loss and the asymptotic rate.
+Starting at <span class="math-i">(1, 1)</span> with zero velocity, when does the norm first fall to one thousandth of its initial value or less?</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p>The loss is a quadratic with Hessian <span class="math-i">\operatorname{diag}(1, 64)</span>, so each coordinate is an
@@ -18201,7 +18224,7 @@ independent one-dimensional problem with curvature <span class="math-i">\lambda<
 <span class="math-i">\lambda_{\max} = 64</span>. Write <span class="math-i">a = \eta\lambda</span> for the step size in units of the curvature.</p>
 <p><strong>(a)</strong> Gradient descent on one coordinate is <span class="math-i">\theta \leftarrow \theta - \eta\lambda\theta = (1 - a)\theta</span>.
 It converges if and only if <span class="math-i">|1 - a| &lt; 1</span>, that is <span class="math-i">0 &lt; a &lt; 2</span>, so for all coordinates
-<span class="math-i">\eta &lt; 2/\lambda_{\max} = 2/64 = 0.03125</span>. The steep direction is the one that sets the limit.</p>
+<span class="math-i">0 &lt; \eta &lt; 2/\lambda_{\max} = 2/64 = 0.03125</span>. The steep direction is the one that sets the limit.</p>
 <p><strong>(b)</strong> With momentum a coordinate has state <span class="math-i">(\theta, v)</span> and the update is linear, so the process
 converges if and only if both eigenvalues of the <span class="math-i">2 \times 2</span> update matrix have modulus below 1.
 For a quadratic polynomial <span class="math-i">x^2 - \operatorname{tr}x + \det</span> this holds if and only if
@@ -18210,10 +18233,10 @@ conditions: they say that the polynomial is positive at <span class="math-i">x =
 product is inside the unit circle).</p>
 <p><em>Heavy ball.</em> <span class="math-i">v' = \mu v - a\theta</span> and <span class="math-i">\theta' = \theta + v' = (1 - a)\theta + \mu v</span>, so the matrix is
 <span class="math-i">\begin{pmatrix}1 - a &amp; \mu\\ -a &amp; \mu\end{pmatrix}</span>, with trace <span class="math-i">1 - a + \mu</span> and determinant
-<span class="math-i">\mu(1 - a) + a\mu = \mu</span>. Then <span class="math-i">1 - \operatorname{tr} + \det = a &gt; 0</span> always, and
+<span class="math-i">\mu(1 - a) + a\mu = \mu</span>. Then <span class="math-i">1 - \operatorname{tr} + \det = a &gt; 0</span> for a positive step, and
 <span class="math-i">1 + \operatorname{tr} + \det = 2 + 2\mu - a &gt; 0</span> gives <span class="math-i">a &lt; 2(1 + \mu)</span>. The condition
 <span class="math-i">|\det| = \mu &lt; 1</span> holds. With <span class="math-i">\lambda_{\max} = 64</span> and <span class="math-i">\mu = 0.9</span>:</p>
-<div class="math-d">\eta &lt; \frac{2(1 + \mu)}{\lambda_{\max}} = \frac{3.8}{64} = 0.0594.</div>
+<div class="math-d">0 &lt; \eta &lt; \frac{2(1 + \mu)}{\lambda_{\max}} = \frac{3.8}{64} = 0.059375.</div>
 <p><em>Nesterov.</em> <span class="math-i">v' = \mu v - a(\theta + \mu v) = -a\theta + \mu(1 - a)v</span> and
 <span class="math-i">\theta' = \theta + v' = (1 - a)\theta + \mu(1 - a)v</span>. The matrix is
 <span class="math-i">\begin{pmatrix}1 - a &amp; \mu(1 - a)\\ -a &amp; \mu(1 - a)\end{pmatrix}</span>, with trace <span class="math-i">(1 - a)(1 + \mu)</span> and
@@ -18221,12 +18244,12 @@ determinant <span class="math-i">\mu(1 - a)^2 + a\mu(1 - a) = \mu(1 - a)</span>.
 <span class="math-i">1 - \operatorname{tr} + \det = 1 - (1 - a)(1 + \mu) + \mu(1 - a) = a &gt; 0</span>, and
 <span class="math-i">1 + \operatorname{tr} + \det = 1 + (1 - a)(1 + 2\mu) &gt; 0</span> gives <span class="math-i">a &lt; (2 + 2\mu)/(1 + 2\mu)</span>.
 (The condition <span class="math-i">|\det| &lt; 1</span> gives the weaker <span class="math-i">a &lt; 1 + 1/\mu</span>.) So</p>
-<div class="math-d">\eta &lt; \frac{2(1 + \mu)}{(1 + 2\mu)\lambda_{\max}} = \frac{3.8}{2.8\cdot 64} = 0.0212.</div>
-<p>This is <em>below</em> gradient descent’s limit of 0.03125, not above it: the look-ahead gradient
-reacts to the velocity as well, and a large step overshoots sooner. Nesterov momentum is not a
-way to make a run more stable.</p>
-<p>The block below simulates all three, running each from <span class="math-i">(1, 1)</span> and testing convergence just
-inside and just outside the limits, and also reproduces (c) and (d).</p>
+<div class="math-d">0 &lt; \eta &lt; \frac{2(1 + \mu)}{(1 + 2\mu)\lambda_{\max}} = \frac{3.8}{2.8\cdot 64} \approx 0.02121.</div>
+<p>For this quadratic, the look-ahead gradient reduces the upper limit below gradient descent’s
+0.03125. Equality at either upper limit leaves a root at <span class="math-i">-1</span>, so the limit itself is excluded.</p>
+<p>The simulation starts each method at <span class="math-i">(1, 1)</span> and probes both sides of its bound. A “converges”
+result means that the final norm is below <span class="math-i">10^{-6}</span> in this finite run. The eigenvalue test
+establishes convergence. The simulation also reproduces (c) and (d).</p>
 <pre><code class="language-python">import numpy as np
 
 lam = np.array([1.0, 64.0])                        # Hessian eigenvalues of the loss
@@ -18261,7 +18284,8 @@ print(&quot;   eta 0.0210 converges:&quot;, survives(0.0210, 0.9, 5000, nesterov
 
 
 def steps_to_shrink(norms, factor=1e3):
-    return int(np.argmax(norms &lt;= norms[0] / factor))
+    hits = np.flatnonzero(norms &lt;= norms[0] / factor)
+    return int(hits[0]) if hits.size else None
 
 
 print(&quot;(c) gradient descent at eta 0.03&quot;)
@@ -18292,10 +18316,14 @@ multiplied by <span class="math-i">1 - 0.03\cdot 64 = -0.92</span>: it oscillate
 or 216 measured on the norm <span class="math-i">\|\boldsymbol\theta\|</span> from <span class="math-i">(1, 1)</span>, whose starting value is <span class="math-i">\sqrt2</span>. The step size
 cannot be raised much to speed the flat direction up, because <span class="math-i">\eta = 0.03</span> is already 96% of
 the limit.</p>
-<p><strong>(d)</strong> For heavy ball the roots of <span class="math-i">x^2 - (1 - a + \mu)x + \mu</span> are complex, with modulus
-<span class="math-i">\sqrt\mu</span> whatever <span class="math-i">a</span> is, whenever <span class="math-i">|1 - a + \mu| &lt; 2\sqrt\mu</span>, that is for
-<span class="math-i">(1 - \sqrt\mu)^2 &lt; a &lt; (1 + \sqrt\mu)^2</span>. The contraction per step is then <span class="math-i">\sqrt\mu</span> for every
-direction, so the best choice makes the interval just cover both <span class="math-i">a</span> values, <span class="math-i">\eta\cdot 1</span> and <span class="math-i">\eta\cdot 64</span>:</p>
+<p><strong>(d)</strong> Write <span class="math-i">r_1,r_2</span> for the roots of <span class="math-i">x^2 - (1 - a + \mu)x + \mu</span> for one coordinate,
+and let <span class="math-i">\rho &lt; 1</span> bound their moduli for both coordinates. Evaluate the polynomial at 1.
+Since <span class="math-i">a = (1-r_1)(1-r_2)</span>, the triangle inequality gives
+<span class="math-i">(1-\rho)^2 \le a \le (1+\rho)^2</span>. For <span class="math-i">a = \eta</span> and <span class="math-i">a = 64\eta</span> this forces
+<span class="math-i">64 \le ((1+\rho)/(1-\rho))^2</span>, hence <span class="math-i">\rho \ge 7/9</span>.</p>
+<p>We attain this lower bound with repeated roots of opposite signs, one sign per coordinate.
+Their common modulus is <span class="math-i">\sqrt\mu</span> because the roots multiply to <span class="math-i">\mu</span>.
+The two endpoints must then satisfy</p>
 <div class="math-d">\eta = (1 - \sqrt\mu)^2,
 \qquad
 64\eta = (1 + \sqrt\mu)^2
@@ -18303,17 +18331,16 @@ direction, so the best choice makes the interval just cover both <span class="ma
 \frac{1 + \sqrt\mu}{1 - \sqrt\mu} = \sqrt{64} = 8
 \;\Rightarrow\;
 \sqrt\mu = \frac79.</div>
-<p>Hence <span class="math-i">\mu = (7/9)^2 = 49/81 = 0.605</span> and <span class="math-i">\eta = (2/9)^2 = 4/81 = 0.0494</span>, which is Polyak’s
-formula <span class="math-i">\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2 = 4/(8 + 1)^2</span> and
-<span class="math-i">\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2</span> with <span class="math-i">\kappa = 64</span>. The asymptotic contraction
-is <span class="math-i">\sqrt\mu = 7/9 = 0.778</span> per step, so shrinking by 1,000 takes
-<span class="math-i">6.908/\ln(9/7) = 27.5</span>, that is 28 steps, against 227 for gradient descent: a factor of about
-<span class="math-i">\sqrt\kappa = 8</span> in the number of steps. The simulation needs 44 steps, because at the optimum both coordinates sit on the edge
-of the complex region (<span class="math-i">a = (1 - \sqrt\mu)^2</span> for the flat one and <span class="math-i">a = (1 + \sqrt\mu)^2</span> for the steep one) and have
-a double root, so their solutions are <span class="math-i">(c_1 + c_2t)(\pm 7/9)^t</span> and the factor <span class="math-i">t</span> delays the decay. The same
-measure for gradient descent gives 216, so the real speed-up is about five, not eight. The remaining
-caveat is that the optimal <span class="math-i">\mu</span> and <span class="math-i">\eta</span> need <span class="math-i">\lambda_{\min}</span> and <span class="math-i">\lambda_{\max}</span>, which in a
-network one does not know; in practice <span class="math-i">\mu = 0.9</span> is used and <span class="math-i">\eta</span> is tuned.</p>
+<p>Hence <span class="math-i">\mu = (7/9)^2 = 49/81 \approx 0.605</span> and <span class="math-i">\eta = (2/9)^2 = 4/81 \approx 0.0494</span>.
+These agree with Polyak’s formulas <span class="math-i">\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2 = 4/(8 + 1)^2</span>
+and <span class="math-i">\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2</span> with <span class="math-i">\kappa = 64</span>.
+The roots are both <span class="math-i">7/9</span> on the flat coordinate and both <span class="math-i">-7/9</span> on the steep one.
+The exponential rate alone suggests <span class="math-i">6.908/\ln(9/7) \approx 27.5</span> steps,
+but the repeated roots give solutions of the form <span class="math-i">(c_1 + c_2t)(\pm 7/9)^t</span>.
+The factor of <span class="math-i">t</span> delays the first crossing to step 44. Using the same norm criterion,
+gradient descent at <span class="math-i">\eta = 0.03</span> takes 216 steps. That gives a speed-up of about 4.9
+for these initial conditions. In a network we rarely know <span class="math-i">\lambda_{\min}</span> and <span class="math-i">\lambda_{\max}</span>
+well enough to apply the formulas directly.</p>
 </div></details>
 <div class="exercise" id="e8"><div class="exercise-head"><span class="exercise-n">Exercise 8</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">calculation</span><span class="exercise-time">10 min</span></div>
 <p>Run Adam by hand for two steps on one parameter, with gradients <span class="math-i">g_1 = 1</span> and <span class="math-i">g_2 = 3</span>,
@@ -18419,20 +18446,19 @@ print(f&quot;scale {1 / (1 - p):.4f}   mean {out.mean():.3f} (h = {h})   &quot;
 </code></pre>
 <div class="output"><div class="output-label">Output</div><pre><code>scale 1.6667   mean 2.501 (h = 2.5)   variance 4.166 (theory h^2 p/(1-p) = 4.167)
 </code></pre></div>
-<p><strong>(c)</strong> The random masks stay active, so the network is evaluated as one random sub-network per
-call: predictions change from call to call, and accuracy is lower than that of the real model
-(the variance above is added to every unit). A metric that is sampled cannot be compared between
-runs. Lab 5’s script D shows it: the accuracy of the same weights differs from one evaluation
-to the next and is a few points below the evaluation-mode value. If the model also has batch
-normalisation, it normalises with the statistics of the current batch instead of its running averages, so the result
-depends on the batch size.</p>
-<p><strong>(d)</strong> During training the next layer then sees inputs whose expectation is <span class="math-i">0.6\,h</span> (each unit
-is <span class="math-i">h</span> with probability 0.6 and 0 otherwise), and at evaluation it sees <span class="math-i">h</span>: inputs larger by
-<span class="math-i">1/0.6 = 1.67</span> on average than anything it was trained on, a systematic shift in every layer
-that follows. The two conventions are equivalent if exactly one of them applies the correction:
-either scale by <span class="math-i">1/(1 - p)</span> in training (inverted dropout, the standard) and do nothing at
-evaluation, or scale by <span class="math-i">1 - p</span> at evaluation and do nothing in training (the original
-formulation).</p>
+<p><strong>(c)</strong> In training mode <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Dropout.html" target="_blank" rel="noopener">dropout</a>
+draws fresh masks on each call. A single accuracy measurement is noisy.
+In Lab 5’s script D the same weights give varying accuracies a few points below the
+evaluation-mode value. The direction of the difference is not guaranteed. With default
+<a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.BatchNorm2d.html" target="_blank" rel="noopener">batch normalisation</a>,
+training mode also uses the current batch statistics and updates the running estimates,
+so the batch composition matters even when gradients are disabled.</p>
+<p><strong>(d)</strong> Without rescaling, a fixed activation <span class="math-i">h</span> passes through with probability 0.6 and
+is zero otherwise. The training expectation is <span class="math-i">0.6\,h</span>, whereas evaluation gives <span class="math-i">h</span>.
+The magnitude at evaluation is <span class="math-i">1/0.6 \approx 1.67</span> times the magnitude of the training mean.
+Two conventions match the means at the dropout layer. Inverted dropout multiplies retained values
+by <span class="math-i">1/(1 - p)</span> during training and leaves evaluation unchanged. The original convention trains
+without scaling and multiplies by <span class="math-i">1 - p</span> at evaluation. The two conventions use different scales.</p>
 </div></details>
 <div class="exercise" id="e11"><div class="exercise-head"><span class="exercise-n">Exercise 11</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">calculation</span><span class="exercise-time">10 min</span></div>
 <p>(a) Derive <span class="math-i">\log\sum_je^{z_j} = m + \log\sum_je^{z_j - m}</span> for any <span class="math-i">m</span>, and explain why
@@ -18447,25 +18473,24 @@ for these logits, and find the smallest integer logit at which <code>np.exp</cod
 <span class="math-i">\sum_je^{z_j} = e^m\sum_je^{z_j - m}</span>. Take logarithms, using <span class="math-i">\log(ab) = \log a + \log b</span>:
 <span class="math-i">\log\sum_je^{z_j} = m + \log\sum_je^{z_j - m}</span>. It holds for every <span class="math-i">m</span>, because it is only a
 rewriting; the choice of <span class="math-i">m</span> is a numerical one. With <span class="math-i">m = \max_jz_j</span>, every exponent
-<span class="math-i">z_j - m</span> is at most 0, so no term exceeds <span class="math-i">e^0 = 1</span> and nothing overflows. And the term of the
-maximum is exactly <span class="math-i">e^0 = 1</span>, so the sum is at least 1 and its logarithm is at least 0: the sum
-cannot underflow to zero, and <span class="math-i">\log 0</span> cannot occur. Other terms may underflow to 0 (when
-<span class="math-i">z_j - m</span> is very negative), and that is harmless because they are negligible next to the 1. The
-cross-entropy is then computed as <span class="math-i">\text{loss} = \operatorname{logsumexp}(\mathbf{z}) - z_y</span>, a
-subtraction, with no division and no logarithm of a small probability.</p>
+<span class="math-i">z_j - m</span> is at most 0, so every exponential is at most <span class="math-i">e^0 = 1</span>.
+For finite logits at least one term equals <span class="math-i">e^0 = 1</span>, so the sum is at least 1
+and we avoid <span class="math-i">\log 0</span>. A term with very negative <span class="math-i">z_j - m</span> can underflow.
+Use enough precision for the sum. Cross-entropy is
+<span class="math-i">\text{loss} = \operatorname{logsumexp}(\mathbf{z}) - z_y</span>.
+For large logits, evaluating it as <span class="math-i">(m-z_y)+\log\sum_j e^{z_j-m}</span> also avoids
+subtracting two large numbers after adding a small correction.</p>
 <p><strong>(b)</strong> Here <span class="math-i">m = 803</span>, and the three shifted exponents are <span class="math-i">-3</span>, <span class="math-i">0</span> and <span class="math-i">-4</span>:</p>
 <div class="math-d">\sum_je^{z_j - m} = e^{-3} + 1 + e^{-4} = 0.049787 + 1 + 0.018316 = 1.068103,</div>
 <p>so <span class="math-i">\operatorname{logsumexp}(\mathbf{z}) = 803 + \ln 1.068103 = 803 + 0.065884 = 803.065884</span>, and</p>
 <div class="math-d">\text{loss} = 803.065884 - 800 = 3.065884.</div>
-<p>The target is not the largest logit, so the loss is the gap of 3 to the maximum plus the small
-correction <span class="math-i">\ln(1 + e^{-3} + e^{-4}) = 0.0659</span>, which is the share of the other two logits.
-<code>F.cross_entropy</code> returns the same value, 3.0659.</p>
-<p><strong>(c)</strong> The naive computation exponentiates first: <span class="math-i">e^{800}</span> is larger than the largest float64 number,
-<span class="math-i">1.80 \times 10^{308} = e^{709.78}</span>, so it is <code>inf</code>, the sum is <code>inf</code>, and <code>inf/inf</code> is
-<code>nan</code>. The largest float64 value has <span class="math-i">\ln = 709.78</span>, so <code>np.exp(709)</code> still fits and <code>np.exp(710)</code>
-overflows: 710 is the smallest integer logit that overflows. (In float32 the corresponding
-threshold is <span class="math-i">\ln(3.4 \times 10^{38}) = 88.7</span>, so logits above 88 overflow there, which is why the
-log-sum-exp form is not optional.)</p>
+<p>The target is 3 below the maximum. The other logits add the logarithmic correction
+<span class="math-i">\ln(1 + e^{-3} + e^{-4}) \approx 0.0659</span>. <code>F.cross_entropy</code> gives the same loss, 3.0659.</p>
+<p><strong>(c)</strong> In float64 the largest finite value is <span class="math-i">M_{64} \approx 1.798 \times 10^{308}</span>,
+with <span class="math-i">\ln M_{64} \approx 709.783</span>. Thus <span class="math-i">e^{800}</span> overflows. The naive numerator and
+denominator are both <code>inf</code>, and <code>inf/inf</code> produces <code>nan</code>. While <code>np.exp(709)</code> fits,
+<code>np.exp(710)</code> overflows. In float32 the threshold is <span class="math-i">\ln M_{32} \approx 88.723</span>.
+For example, 88.5 is still safe. The first overflowing integer logit is 89.</p>
 <pre><code class="language-python">import numpy as np
 
 z = np.array([800.0, 803.0, 799.0])
@@ -18492,7 +18517,7 @@ float64 max 1.7976931348623157e+308   its logarithm 709.782712893384
 <p>A 10-class network ends in a softmax layer, and its outputs are passed to <code>F.cross_entropy</code>,
 which applies a log-softmax again, as in Lab 5’s script A. Without computing the bound:</p>
 <p>(a) Why can the training loss not approach zero, and why is its floor higher for more classes?</p>
-<p>(b) Why does the accuracy still improve during training?</p>
+<p>(b) Why can training still improve accuracy?</p>
 <p>(c) Why are the gradients that reach the network small, and which examples receive almost none?</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
@@ -18539,24 +18564,22 @@ rises:</p>
 </table></div>
 <p>At <span class="math-i">K = 1{,}000</span> a perfectly confident network scores 5.909 against the uniform guess’s
 <span class="math-i">\ln 1000 = 6.908</span>, barely better.</p>
-<p><strong>(b)</strong> The softmax is monotone: the class with the largest probability is the class with the
-largest real logit, so the ranking of the classes is exactly the ranking of the real logits.
-The second softmax’s loss still decreases when the true class’s <span class="math-i">q_y</span> rises and increases when a
-competitor’s rises, so minimising it still pushes the true class towards the top of the ranking.
-The network can therefore keep learning the ranking, and accuracy counts only the ranking. This is why the bug hides
-behind a good accuracy.</p>
+<p><strong>(b)</strong> Exponentiation preserves order and every class shares the same denominator.
+Both softmax operations therefore preserve the ranking of the original logits.
+In the second loss, moving probability from any competitor <span class="math-i">q_j</span> to the correct class <span class="math-i">q_y</span>
+reduces the loss. Training can still improve the ranking, and accuracy only needs the
+correct class to rank first. Good accuracy can therefore hide the bug.</p>
 <p><strong>(c)</strong> The gradient with respect to the real logits <span class="math-i">\mathbf{z}</span> passes through the Jacobian of the
 first softmax, <span class="math-i">\mathbf{J} = \operatorname{diag}(\mathbf{q}) - \mathbf{q}\mathbf{q}^\top</span>
 (<a href="#s3">Section 3</a>), whose entries have absolute value at most <span class="math-i">\frac14</span> (a diagonal entry is
 <span class="math-i">q_i(1 - q_i)</span>, an off-diagonal one <span class="math-i">-q_iq_j</span>, and <span class="math-i">q_iq_j \le \frac14</span> because <span class="math-i">q_i + q_j \le 1</span>).
-The gradient is <span class="math-i">\mathbf{J}(\hat{\mathbf{p}}_2 - \mathbf{y})</span>, where <span class="math-i">\hat{\mathbf{p}}_2</span> is the second
-softmax’s output and the factor in brackets has bounded size. Hence the gradient is small
-everywhere, and it tends to zero as <span class="math-i">\mathbf{q}</span> approaches <em>any</em> one-hot vector, whether the hot
-class is the right one or not. The correct loss behaves differently in the case that matters: an
-example that is confidently <em>wrong</em> has a large loss and a gradient of norm about 1.4, while
-under the double softmax it has a loss of about 2.5 and a gradient more than a thousand times smaller. The
-block compares the two losses on five cases of a 10-class problem (the true logit and one
-competitor are set, the other eight are 0).</p>
+The gradient is <span class="math-i">\mathbf{J}(\hat{\mathbf{p}}_2 - \mathbf{y})</span>, where <span class="math-i">\hat{\mathbf{p}}_2</span>
+is the second softmax’s output. At a uniform first softmax, the Jacobian scales every
+zero-sum vector by <span class="math-i">1/K</span>, so the gradient is smaller by that factor.
+As <span class="math-i">\mathbf{q}</span> approaches any one-hot vector, the entire Jacobian tends to zero.
+This matters most for confident mistakes. In the final row below, the correct loss gives
+a gradient norm near 1.4. The double softmax gives a norm over a thousand times smaller.
+The examples use 10 classes with the true logit and one competitor set and the other eight at 0.</p>
 <pre><code class="language-python">import numpy as np
 import torch
 import torch.nn.functional as F
@@ -18658,14 +18681,14 @@ small batch of 16 examples while printing the gradient norm of each layer: zero 
 parameters, non-zero gradients and a loss that does not move point to the learning rate or the
 optimiser, and a batch that overfits while the full set does not points to the data pipeline and
 the labels (<a href="#s14">Section 14</a>).</p>
-<p><strong>(b)</strong> A learning rate too high for this stage of training (<a href="#s14">Section 14</a>’s “falls, then
-spikes”), possibly tipped over by one bad batch or by an overflow in the loss. The loss was
-healthy for 200 steps, so the model and the data are basically right. Lower <span class="math-i">\eta</span> (a range test,
-<a href="#s9">Section 9</a>), add warmup if there is none, clip the global gradient norm at 1.0, and compute
-the loss from logits. If that is not enough, <code>torch.autograd.set_detect_anomaly(True)</code> names the
-first operation that produced a non-finite value. The gradient norm spiking <em>before</em> the loss is
-the tell: had it grown steadily from step 0, a missing <code>zero_grad()</code> would be the suspect
-(Lab 5, script B).</p>
+<p><strong>(b)</strong> A learning rate too high for this stage is plausible (<a href="#s14">Section 14</a>).
+Even after 200 good steps, check for an unusual batch or overflow. Inspect the data and
+compute the loss from logits. Test a lower <span class="math-i">\eta</span> (<a href="#s9">Section 9</a>), warmup or gradient
+clipping, one change at a time. A gradient spike before the loss spike is useful evidence.
+Steady growth from step 0 would also suggest a missing <code>zero_grad()</code> (Lab 5, script B).
+<a href="https://docs.pytorch.org/docs/2.16/autograd.html#debugging-and-anomaly-detection" target="_blank" rel="noopener">Anomaly detection</a>
+with <code>torch.autograd.set_detect_anomaly(True)</code> can help trace a backward operation producing
+NaNs. Check for infinities and earlier forward failures separately.</p>
 <p><strong>(c)</strong> Overfitting: a training loss of 0.02 against a validation loss of 0.9, the latter rising
 since epoch 8, is the classic gap. Stop early at about epoch 8 (the minimum of the validation
 loss) and keep that checkpoint. Then reduce the gap: weight decay, dropout, augmentation, a smaller
@@ -18911,15 +18934,15 @@ models, and check the initial loss (<a href="#s14">Section 14</a>).</p>
 <div class="section-header" data-sec="quiz"><span class="section-num">22</span><h2>Self-check quiz</h2></div>
 <p>Twelve questions, about 18 minutes, no notes: answer each before opening its explanation, and for every miss go back to the section named in the explanation or the lab that measured it.</p>
 <div class="quiz" data-n="12">
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does the universal approximation theorem guarantee for a network with one hidden layer and a non-polynomial activation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">For any continuous function on a compact set and any <span class="math-i">\varepsilon &gt; 0</span>, some finite width achieves error below <span class="math-i">\varepsilon</span> everywhere on that set.</button></li><li><button type="button" class="quiz-opt" data-i="1">Gradient descent from a random initialisation reaches any target error if the layer is wide enough.</button></li><li><button type="button" class="quiz-opt" data-i="2">The width needed grows at most linearly with the input dimension.</button></li><li><button type="button" class="quiz-opt" data-i="3">A network that fits the training data within <span class="math-i">\varepsilon</span> also has error below <span class="math-i">\varepsilon</span> on unseen inputs.</button></li></ol><div class="quiz-expl" hidden>The theorem is about existence only. It says nothing about whether training finds the weights (the second option), constructions can need a number of units that is exponential in the input dimension (the third), and generalisation from finite data is a separate question (<a href="module_01_EN.html">Module 01</a>, the fourth). See <a href="#s1">Section 1</a>.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does the universal approximation theorem guarantee for a network with one hidden layer, biases, a continuous non-polynomial hidden activation and a linear output?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">For any continuous function on a compact set and any <span class="math-i">\varepsilon &gt; 0</span>, some finite width achieves error below <span class="math-i">\varepsilon</span> everywhere on that set.</button></li><li><button type="button" class="quiz-opt" data-i="1">Gradient descent from a random initialisation reaches any target error if the layer is wide enough.</button></li><li><button type="button" class="quiz-opt" data-i="2">The width needed grows at most linearly with the input dimension.</button></li><li><button type="button" class="quiz-opt" data-i="3">A network that fits the training data within <span class="math-i">\varepsilon</span> also has error below <span class="math-i">\varepsilon</span> on unseen inputs.</button></li></ol><div class="quiz-expl" hidden>The theorem is about existence only. It says nothing about whether training finds the weights (the second option), constructions can need a number of units that is exponential in the input dimension (the third), and generalisation from finite data is a separate question (<a href="module_01_EN.html">Module 01</a>, the fourth). See <a href="#s1">Section 1</a>.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>In a batch of <span class="math-i">B = 32</span>, layer <span class="math-i">l</span> has input <span class="math-i">\mathbf{H}^{(l-1)} \in \mathbb{R}^{32 \times 100}</span>, weights <span class="math-i">\mathbf{W}^{(l)} \in \mathbb{R}^{100 \times 50}</span> and error signals <span class="math-i">\boldsymbol{\Delta}^{(l)} \in \mathbb{R}^{32 \times 50}</span>. Which expression is <span class="math-i">\partial \mathcal{L} / \partial \mathbf{W}^{(l)}</span>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">\boldsymbol{\Delta}^{(l)\top}\mathbf{H}^{(l-1)}</span>, of shape <span class="math-i">50 \times 100</span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">\boldsymbol{\Delta}^{(l)}\mathbf{W}^{(l)\top}</span>, of shape <span class="math-i">32 \times 100</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">\mathbf{H}^{(l-1)\top}\boldsymbol{\Delta}^{(l)}</span>, of shape <span class="math-i">100 \times 50</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\mathbf{H}^{(l-1)}\mathbf{W}^{(l)}</span>, of shape <span class="math-i">32 \times 50</span></button></li></ol><div class="quiz-expl" hidden>The gradient has the shape of <span class="math-i">\mathbf{W}^{(l)}</span> (<span class="math-i">100 \times 50</span>) and is the sum over the batch of the outer products <span class="math-i">\mathbf{h}\boldsymbol{\delta}^\top</span>, which is <span class="math-i">\mathbf{H}^\top\boldsymbol{\Delta}</span>. The first option is its transpose, the layout PyTorch stores for <code>nn.Linear</code> but not this module’s convention. The second is the error passed back to the previous layer’s output, before it is gated by <span class="math-i">\phi'</span>. The last is the forward pre-activation without its bias. See <a href="#s3">Section 3</a>.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A scalar loss depends on <span class="math-i">n = 10^6</span> parameters. Which statement about computing its gradient is correct?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Forward mode needs one pass; reverse mode needs <span class="math-i">10^6</span>.</button></li><li><button type="button" class="quiz-opt" data-i="1">Both modes need <span class="math-i">10^6</span> passes, but the reverse-mode passes are cheaper.</button></li><li><button type="button" class="quiz-opt" data-i="2">Reverse mode needs one backward pass costing a small multiple of the forward pass; forward mode would need about <span class="math-i">10^6</span> passes.</button></li><li><button type="button" class="quiz-opt" data-i="3">Reverse mode needs one pass and no memory beyond the parameters.</button></li></ol><div class="quiz-expl" hidden>Reverse mode computes one row of the Jacobian (a vector–Jacobian product) per pass, and a scalar loss has one row. Forward mode computes one column per pass, so it needs one pass per input. Reverse mode’s price is memory: the forward values must be stored or recomputed, which rules out the last option. See <a href="#s4">Section 4</a>.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">4</span><div>Which property made ReLU the default hidden activation, ahead of the sigmoid, in deep networks?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It is smooth everywhere, which helps the optimiser.</button></li><li><button type="button" class="quiz-opt" data-i="1">Its outputs are zero-centred.</button></li><li><button type="button" class="quiz-opt" data-i="2">It cannot produce units that stop learning.</button></li><li><button type="button" class="quiz-opt" data-i="3">Its derivative is exactly 1 for positive inputs, so it does not shrink backpropagated errors on the active side.</button></li></ol><div class="quiz-expl" hidden>The sigmoid multiplies the error by at most <span class="math-i">1/4</span> per layer. ReLU has a kink at 0 (GELU and SiLU are the smooth ones), its outputs are non-negative rather than zero-centred, and dead units are precisely its failure mode. See <a href="#s5">Section 5</a>.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>Why does He initialisation use <span class="math-i">\operatorname{Var}(w) = 2/n_{\text{in}}</span> for ReLU layers, twice the <span class="math-i">1/n_{\text{in}}</span> used for tanh?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">ReLU outputs have twice the variance of their inputs.</button></li><li><button type="button" class="quiz-opt" data-i="1">A ReLU sets negative pre-activations to zero, so <span class="math-i">\mathbb{E}[h^2] = \operatorname{Var}(z)/2</span>; doubling the weight variance keeps <span class="math-i">\operatorname{Var}(z)</span> the same from layer to layer.</button></li><li><button type="button" class="quiz-opt" data-i="2">To balance the forward and backward passes, as Glorot initialisation does.</button></li><li><button type="button" class="quiz-opt" data-i="3">Because the ReLU’s derivative is 2 on its active side.</button></li></ol><div class="quiz-expl" hidden>With zero-mean inputs, <span class="math-i">\operatorname{Var}(z_{\text{next}}) = n_{\text{in}}\sigma_w^2\,\mathbb{E}[h^2]</span>, and for a symmetric <span class="math-i">z</span>, <span class="math-i">\mathbb{E}[\operatorname{ReLU}(z)^2] = \operatorname{Var}(z)/2</span>. The first option is false: the output variance is <span class="math-i">0.34\operatorname{Var}(z)</span>, and it is the second moment that halves. The third describes Glorot’s compromise <span class="math-i">2/(n_{\text{in}} + n_{\text{out}})</span>. The derivative is 1, not 2. See <a href="#s6">Section 6</a>.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>For symmetric, zero-centred pre-activations, why does He initialisation use <span class="math-i">\operatorname{Var}(w) = 2/n_{\text{in}}</span> for ReLU layers, twice the reference variance <span class="math-i">1/n_{\text{in}}</span>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">ReLU outputs have twice the variance of their inputs.</button></li><li><button type="button" class="quiz-opt" data-i="1">ReLU retains half the second moment, <span class="math-i">\mathbb{E}[h^2] = \operatorname{Var}(z)/2</span>. Doubling the weight variance preserves <span class="math-i">\operatorname{Var}(z)</span> in expectation.</button></li><li><button type="button" class="quiz-opt" data-i="2">To balance the forward and backward passes, as Glorot initialisation does.</button></li><li><button type="button" class="quiz-opt" data-i="3">Because the ReLU’s derivative is 2 on its active side.</button></li></ol><div class="quiz-expl" hidden>With independent zero-mean weights and zero bias, <span class="math-i">\operatorname{Var}(z_{\text{next}}) = n_{\text{in}}\sigma_w^2\,\mathbb{E}[h^2]</span>. For <span class="math-i">z</span> symmetric about zero, <span class="math-i">\mathbb{E}[\operatorname{ReLU}(z)^2] = \operatorname{Var}(z)/2</span>. The output variance is about <span class="math-i">0.34\operatorname{Var}(z)</span> for Gaussian inputs. The third option describes Glorot’s <span class="math-i">2/(n_{\text{in}} + n_{\text{out}})</span>. The active derivative is 1. See <a href="#s6">Section 6</a>.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">6</span><div>Heavy-ball momentum updates a velocity <span class="math-i">\mathbf{v} \leftarrow \mu\mathbf{v} + \mathbf{g}</span> with <span class="math-i">\mu = 0.9</span>. One gradient component is constant from step to step; another flips sign every step. In the steady state the velocity scales them by about:</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">0.9</span> and <span class="math-i">0.9</span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">10</span> and <span class="math-i">10</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">1.9</span> and <span class="math-i">0.1</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">10</span> and <span class="math-i">0.53</span></button></li></ol><div class="quiz-expl" hidden>Momentum is a linear filter. Its gain is <span class="math-i">1/(1-\mu) = 10</span> at zero frequency (a constant gradient) and <span class="math-i">1/(1+\mu) = 0.526</span> at the alternating frequency. That is why momentum damps oscillation across a valley while accelerating progress along it. See <a href="#s7">Section 7</a>.</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">7</span><div>Adam with <span class="math-i">\beta_1 = 0.9</span> and <span class="math-i">\beta_2 = 0.999</span> takes its first step without bias correction. Compared with the corrected step (about <span class="math-i">\eta</span> per coordinate), the uncorrected step is:</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">About 10 times smaller, because <span class="math-i">m_1 = 0.1g</span>.</button></li><li><button type="button" class="quiz-opt" data-i="1">About 3.16 times larger, because <span class="math-i">v_1 = 0.001g^2</span> is depleted more than <span class="math-i">m_1 = 0.1g</span>.</button></li><li><button type="button" class="quiz-opt" data-i="2">The same, because the two corrections cancel.</button></li><li><button type="button" class="quiz-opt" data-i="3">About 1,000 times larger, because <span class="math-i">v_1 = 0.001g^2</span>.</button></li></ol><div class="quiz-expl" hidden><span class="math-i">m_1/\sqrt{v_1} = 0.1g/(0.0316|g|) = 3.16\,\operatorname{sign}(g)</span>, while the corrected ratio is 1. The first option ignores the depletion of <span class="math-i">v</span>; the last ignores <span class="math-i">m</span> and the square root. For a constant gradient the uncorrected-to-corrected ratio is <span class="math-i">(1-\beta_1^t)/\sqrt{1-\beta_2^t}</span>, which keeps growing to about 6.6 near <span class="math-i">t = 12</span> before it returns to 1. See <a href="#s8">Section 8</a>.</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">8</span><div>Why is L2 regularisation added to the gradient not the same as AdamW’s decoupled weight decay when the optimiser is Adam?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">They are identical up to a rescaling of <span class="math-i">\lambda</span>, exactly as for SGD.</button></li><li><button type="button" class="quiz-opt" data-i="1">AdamW decays only the biases.</button></li><li><button type="button" class="quiz-opt" data-i="2">L2 regularisation is applied only at evaluation time.</button></li><li><button type="button" class="quiz-opt" data-i="3">The L2 term is divided by <span class="math-i">\sqrt{\hat v}</span> like the rest of the gradient, so parameters with large gradient histories are decayed less; AdamW shrinks every parameter by the same factor.</button></li></ol><div class="quiz-expl" hidden>For SGD the two coincide, so the first option is true there but not here. Under Adam the coupled penalty is normalised per parameter, and no single L2 coefficient reproduces uniform decay unless <span class="math-i">\hat v</span> is the same for every parameter. See <a href="#s8">Section 8</a>.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">9</span><div>A network with batch normalisation is evaluated after <code>model.eval()</code>. Which statistics normalise a test input?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The mean and variance of the current test batch.</button></li><li><button type="button" class="quiz-opt" data-i="1">Running averages of the batch means and variances accumulated during training.</button></li><li><button type="button" class="quiz-opt" data-i="2">The mean and variance across the test input’s own features.</button></li><li><button type="button" class="quiz-opt" data-i="3">None: batch normalisation is switched off in evaluation mode.</button></li></ol><div class="quiz-expl" hidden>Evaluation mode replaces batch statistics by running averages, so a prediction does not depend on which other examples share its batch. The first option is what happens when <code>eval()</code> is forgotten; the third describes layer normalisation; and the layer is not switched off, since it still normalises and applies <span class="math-i">\gamma</span> and <span class="math-i">\beta</span>. See <a href="#s10">Section 10</a>.</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">8</span><div>Why is L2 regularisation added to the gradient not the same as AdamW’s decoupled weight decay when the optimiser is Adam?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">They are identical up to a rescaling of <span class="math-i">\lambda</span>, exactly as for SGD.</button></li><li><button type="button" class="quiz-opt" data-i="1">AdamW decays only the biases.</button></li><li><button type="button" class="quiz-opt" data-i="2">L2 regularisation is applied only at evaluation time.</button></li><li><button type="button" class="quiz-opt" data-i="3">Coupled L2 enters both of Adam’s moment estimates. AdamW applies a separate shrinkage factor within each parameter group.</button></li></ol><div class="quiz-expl" hidden>With plain SGD and no momentum the two updates coincide for matching coefficients. With Adam, a coupled penalty changes both the numerator and the adaptive denominator involving <span class="math-i">\hat v</span>. AdamW keeps the decay out of both moments. See <a href="#s8">Section 8</a>.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">9</span><div>A network uses batch normalisation with default running-statistics tracking. After <code>model.eval()</code>, which statistics normalise a test input?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The mean and variance of the current test batch.</button></li><li><button type="button" class="quiz-opt" data-i="1">Running averages of the batch means and variances accumulated during training.</button></li><li><button type="button" class="quiz-opt" data-i="2">The mean and variance across the test input’s own features.</button></li><li><button type="button" class="quiz-opt" data-i="3">None: batch normalisation is switched off in evaluation mode.</button></li></ol><div class="quiz-expl" hidden>Evaluation mode replaces batch statistics by running averages, so a prediction does not depend on which other examples share its batch. The first option is what happens when <code>eval()</code> is forgotten; the third describes layer normalisation; and the layer is not switched off, since it still normalises and applies <span class="math-i">\gamma</span> and <span class="math-i">\beta</span>. See <a href="#s10">Section 10</a>.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">10</span><div>Inverted dropout with <span class="math-i">p = 0.25</span> is applied to a hidden activation <span class="math-i">h</span>. What happens during training and at evaluation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Training: zeroed with probability 0.25; evaluation: multiplied by 0.75.</button></li><li><button type="button" class="quiz-opt" data-i="1">Training: multiplied by 0.75; evaluation: zeroed with probability 0.25.</button></li><li><button type="button" class="quiz-opt" data-i="2">Training: zeroed with probability 0.75, otherwise multiplied by 4.</button></li><li><button type="button" class="quiz-opt" data-i="3">Training: zeroed with probability 0.25, otherwise multiplied by <span class="math-i">4/3</span>; evaluation: unchanged.</button></li></ol><div class="quiz-expl" hidden>Scaling the survivors by <span class="math-i">1/(1-p) = 4/3</span> keeps <span class="math-i">\mathbb{E}[\tilde h] = h</span>, so evaluation needs no change. The first option is the original, non-inverted formulation: correct in expectation, but not what frameworks implement. The third confuses <span class="math-i">p</span> with the keep probability. See <a href="#s11">Section 11</a>.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">11</span><div>Why is bf16 usually preferred to fp16 for training without loss scaling?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">bf16 has more mantissa bits, so it is more precise.</button></li><li><button type="button" class="quiz-opt" data-i="1">bf16 represents every integer up to <span class="math-i">10^6</span> exactly.</button></li><li><button type="button" class="quiz-opt" data-i="2">bf16 has fp32’s 8 exponent bits, so its range reaches about <span class="math-i">3.4\times 10^{38}</span>, while fp16 overflows above 65,504 and underflows small gradients.</button></li><li><button type="button" class="quiz-opt" data-i="3">fp16 cannot represent negative numbers.</button></li></ol><div class="quiz-expl" hidden>bf16 trades precision for range: 7 mantissa bits (spacing <span class="math-i">2^{-7} = 0.0078</span> just above 1) against fp16’s 10, but fp32’s 8 exponent bits against fp16’s 5. That is why fp16 training needs loss scaling and bf16 usually does not. bf16 is the less precise format and represents integers exactly only up to 256. See <a href="#s12">Section 12</a>.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">12</span><div>A new 10-class classifier starts training at a loss of 47 instead of about 2.3. What is the most likely cause?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The learning rate is too small.</button></li><li><button type="button" class="quiz-opt" data-i="1">The validation set leaked into the training set.</button></li><li><button type="button" class="quiz-opt" data-i="2">Dropout is active during training.</button></li><li><button type="button" class="quiz-opt" data-i="3">The initial weights are too large, so the logits are large and confidently wrong.</button></li></ol><div class="quiz-expl" hidden>A sensibly initialised network predicts near-uniform probabilities, so its loss is near <span class="math-i">\ln 10 = 2.30</span> before any step is taken. The learning rate and leakage cannot affect the loss at step 0, and dropout cannot raise it twentyfold. <a href="#lab5">Lab 5</a>’s <span class="math-i">\mathcal{N}(0, 1)</span> initialisation starts at about 677. See <a href="#s14">Section 14</a>.</div></div>
@@ -19174,7 +19197,7 @@ models, and check the initial loss (<a href="#s14">Section 14</a>).</p>
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>
