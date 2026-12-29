@@ -38,6 +38,12 @@ export function checkProbability(load, lang) {
   sequential(load, lang)
   bridgeCross(load, lang)
   queueDesign(load, lang)
+  offsets(load, lang)
+  partial(load, lang)
+  stripCI(load, lang)
+  contrasts(load, lang)
+  influence(load, lang)
+  rollAudit(load, lang)
 }
 
 function alarms(load, lang) {
@@ -766,4 +772,92 @@ function queueDesign(load,lang) {
       near(T,speed*(1-idle))
       assert.equal(ok,(block<=.01&&sum<=.1)?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否'))
     }
+}
+
+function offsets(load,lang) {
+  const trial=load('linear-models','offset-split',lang)
+  for(let a=7;a<=16;a++)for(let b=7;b<=16;b++)for(let base=0;base<=16;base+=.5) {
+    const [u,v,d,r]=trial({a,b,base})
+    near(base+Number(u),a,0)
+    near(base+Number(v),b,0)
+    near(d,v-u,0)
+    near(r,[8,10,12,11,13,15].reduce((s,y,i)=>s+(y-(i<3?a:b))**2,0),0)
+  }
+}
+
+function partial(load,lang) {
+  const compare=load('linear-models','partial-slope',lang)
+  for(let k=0;k<=16;k++) {
+    const [plain,fit,sd]=compare({k})
+    const x=[-1-k/8,-1+k/8,1-k/8,1+k/8],y=[6,8,14,20]
+    const slope=x=>x.reduce((s,v,i)=>s+y[i]*v,0)/x.reduce((s,v)=>s+v*v,0)
+    near(plain,slope(x))
+    if(k===0){assert.equal(fit,'—');assert.equal(sd,'—');continue}
+    const r=x.map((v,i)=>v-(i<2?-1:1))
+    near(fit,slope(r))
+    near(sd,1/Math.hypot(...r))
+  }
+}
+
+function stripCI(load,lang) {
+  const run=load('linear-models','strip-intervals',lang)
+  for(const level of ['90','95','99']) for(let u=-3;u<=3;u+=.25) {
+    const [fit,m,p]=run({u,level})
+    let lo=0,hi=20
+    for(let i=0;i<50;i++) {
+      const t=(lo+hi)/2,z=t/Math.sqrt(3)
+      if(2*(Math.atan(z)+z/(1+z*z))/Math.PI<Number(level)/100)lo=t
+      else hi=t
+    }
+    const weights=[-2,-1,0,1,2].map(x=>1/5+u*x/10)
+    const predicted=weights.reduce((s,w,i)=>s+w*[7,7,10,11,15][i],0)
+    near(fit,predicted,1e-10)
+    for(const [i,range] of [m,p].entries()) {
+      const width=lo*Math.sqrt(4/3*(i+weights.reduce((s,v)=>s+v*v,0)))
+      const [L,R]=range.split(' … ')
+      near(L,predicted-width,.000501)
+      near(R,predicted+width,.000501)
+    }
+  }
+}
+
+function contrasts(load,lang) {
+  const move=load('linear-models','contrast-plane',lang)
+  for(let b=6;b<=16;b++)for(let c=6;c<=16;c++)for(let s=1;s<=4;s++) {
+    const [t1,t2,F,p]=move({b,c,s})
+    const g=(10+b+c)/3
+    const ratio=3*((10-g)**2+(b-g)**2+(c-g)**2)/(2*s*s)
+    near(t1,(b+c-20)/(s*Math.sqrt(2)),5.01e-7)
+    near(t2,(c-b)*Math.sqrt(1.5)/s,5.01e-7)
+    near(F,ratio,5.01e-7)
+    near(p,27/(3+ratio)**3,5.01e-8)
+  }
+}
+
+function influence(load,lang) {
+  const fit=load('linear-models','strip-influence',lang)
+  for(let x=0;x<=12;x++)for(let d=-6;d<=6;d++) {
+    const [b,h,r,D]=fit({x,d})
+    const z=[-2,-1,0,1,2,x],y=[7,7,10,11,15,10+2*x+d]
+    const sum=f=>z.reduce((v,u,i)=>v+f(u,y[i]),0)
+    const xx=sum(u=>(u-x/6)**2),slope=sum((u,y)=>(u-x/6)*y)/xx
+    const line=u=>sum((u,y)=>y)/6+slope*(u-x/6)
+    const s2=sum((u,y)=>(y-line(u))**2)/4
+    near(b,slope,5.01e-7)
+    near(h,1/6+(x-x/6)**2/xx,5.01e-7)
+    near(r,y[5]-line(x),5.01e-7)
+    near(D,sum(u=>(line(u)-10-2*u)**2)/(2*s2),5.01e-7)
+  }
+}
+
+function rollAudit(load,lang) {
+  const audit=load('linear-models','roll-audit',lang)
+  for(const omit of ['0','1','2','3','4','5','6'])for(let goal=0;goal<=4;goal+=.25) {
+    const [u,se,L,R]=audit({omit,goal})
+    const x=[5,3,4,6,2,4][Number(omit)-1]??0
+    const n=omit==='0'?6:5,m=(24-x)/n
+    const s=Math.sqrt((106-x*x-n*m*m)/(n*(n-1)))
+    const half=(n===5?2.7764451051977987:2.570581835636305)*s
+    near(u,m);near(se,s);near(L,m-half);near(R,m+half)
+  }
 }

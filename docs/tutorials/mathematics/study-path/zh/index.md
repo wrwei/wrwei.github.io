@@ -46,6 +46,8 @@
 
 接下来，通过变换、曲线、度量空间与曲面学习[几何与拓扑](../../../geometry-topology/index_ZH.html)。实分析之后，可以学习[测度论](../../../measure-theory/index_ZH.html)，了解勒贝格积分，也可以学习[复分析](../../../complex-analysis/index_ZH.html)中的全纯函数、路径积分和留数。结合实分析与线性代数，在[泛函分析](../../../functional-analysis/index_ZH.html)中研究无穷维空间。
 
+在[多元分析](../../../multivariable-analysis/index_ZH.html)中研究坐标变换何时局部可逆。用反函数定理解释为什么即使远处还有另一个解，[两个距离读数](../../../multivariable-analysis/module_08_ZH.html#model)仍能在局部唯一确定一个点。
+
 <span id="directions"></span>
 
 ## 4. 选择研究方向
@@ -175,7 +177,7 @@
 
 ### 推断与预测 { #inference }
 
-在[统计推断](../../../statistical-inference/index_ZH.html)中，先还原观测规则，再分析失效时间。用[贝叶斯统计](../../../bayesian-statistics/index_ZH.html)[预测新批次的缺陷](../../../bayesian-statistics/module_08_ZH.html)。面对按时间排列的数据，到[时间序列](../../../time-series/index_ZH.html)中学习如何在不使用未来观测值的前提下[比较预测效果](../../../time-series/module_08_ZH.html)。
+在[统计推断](../../../statistical-inference/index_ZH.html)中，先还原观测规则，再分析失效时间。在[线性模型与试验设计](../../../linear-models/index_ZH.html)中，在同一卷材料上比较[不同压制条件](../../../linear-models/module_08_ZH.html#brief)的效果，区分处理差异与不同卷之间的波动。用[贝叶斯统计](../../../bayesian-statistics/index_ZH.html)[预测新批次的缺陷](../../../bayesian-statistics/module_08_ZH.html)。面对按时间排列的数据，到[时间序列](../../../time-series/index_ZH.html)中学习如何在不使用未来观测值的前提下[比较预测效果](../../../time-series/module_08_ZH.html)。
 
 两台机器的观测结果分别是 10 件中有 1 件次品，30 件中有 9 件次品。合并后次品占多少？两个比例的算术平均值又对应什么问题？
 

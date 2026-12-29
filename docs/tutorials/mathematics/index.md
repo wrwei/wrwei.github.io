@@ -120,6 +120,12 @@ After calculus and a first course in proof, investigate what makes the real numb
 Prove convergence, continuity and integration results, then decide when a sequence of continuous
 functions can have a discontinuous limit.
 
+### Multivariable Analysis
+
+**8 modules** · [English](../multivariable-analysis/index.html) · [中文](../multivariable-analysis/index_ZH.html)
+
+Prove the inverse and implicit function theorems, study curvature along a constraint and use [two sensor readings](../multivariable-analysis/module_08_EN.html#model) to locate a source. Start with [Real Analysis](../real-analysis/index.html) and [Linear Algebra](../linear-algebra/index.html). For the change of variables proof, review [Measure Theory](../measure-theory/index.html).
+
 ### Complex Analysis
 
 **8 modules** · [English](../complex-analysis/index.html) · [中文](../complex-analysis/index_ZH.html)
@@ -288,6 +294,12 @@ Follow a system that changes at random. Compute return times and long-run propor
 **8 modules** · [English](../statistical-inference/index.html) · [中文](../statistical-inference/index_ZH.html)
 
 Decide what the data can identify. Compare estimators, prove information bounds and see how [six surviving units change a lifetime estimate](../statistical-inference/module_08_EN.html#estimate). Start with [Probability and Mathematical Statistics](../probability-statistics/index.html) and [Measure-Theoretic Probability](../measure-probability/index.html).
+
+### Linear Models and Experimental Design
+
+**8 modules** · [English](../linear-models/index.html) · [中文](../linear-models/index_ZH.html)
+
+Identify estimable effects, compare regression models and [design a blocked experiment](../linear-models/module_08_EN.html#brief) to test whether a label sticks more firmly after a change in pressure and pressing time. Review [least squares](../linear-algebra/module_08_EN.html#least-squares), [regression](../probability-statistics/module_08_EN.html) and [confidence sets](../statistical-inference/module_07_EN.html).
 
 ### Bayesian Statistics
 

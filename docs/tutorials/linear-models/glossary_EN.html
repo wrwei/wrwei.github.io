@@ -1,0 +1,51 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Linear Models and Experimental Design</title>
+  <meta name="description" content="Follow each term to a worked use of it.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="linear-models" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Linear Models and Experimental Design</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Design matrices and estimable effects<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Least squares and the Gauss–Markov theorem<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Gaussian inference and prediction<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Nested models, ANOVA and contrasts<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Leverage, influence and model checks<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Randomisation, blocking and replication<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Factorial designs and interactions<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>A blocked factorial study<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">Fitting and precision</span></a><a href="#plan"><span class="num">2</span><span class="side-t">Experimental design</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="linear-models-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Linear Models and Experimental Design · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Follow each term to a worked use of it.</p></div>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Fitting and precision</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#coding">Design matrix</a> · 设计矩阵.</strong> Each row specifies the predictors used for one response.</li>
+<li><strong><a href="module_01_EN.html#estimable">Estimable target</a> · 可估目标.</strong> A linear function of coefficients admitting a linear unbiased estimator.</li>
+<li><strong><a href="module_01_EN.html#confounding">Confounding</a> · 混杂.</strong> The design mixes contributions from factors that cannot be separated in the fitted model.</li>
+<li><strong><a href="module_01_EN.html#projection">Hat matrix</a> · 帽子矩阵.</strong> Orthogonal projection taking responses to least-squares fitted values.</li>
+<li><strong><a href="module_02_EN.html#partial">Partial slope</a> · 偏回归系数.</strong> A slope obtained after removing other design columns from response and predictor.</li>
+<li><strong><a href="module_03_EN.html#noise">Residual degrees of freedom</a> · 残差自由度.</strong> Dimension of the space perpendicular to the fitted columns.</li>
+<li><strong><a href="module_03_EN.html#prediction">Prediction interval</a> · 预测区间.</strong> A range calibrated to include a new response over repeated samples.</li>
+<li><strong><a href="module_04_EN.html#anova">Analysis of variance</a> · 方差分析.</strong> Comparison of variation explained by different fitted directions with residual variation.</li>
+<li><strong><a href="module_04_EN.html#contrasts">Contrast</a> · 对比.</strong> A linear combination of group means with coefficients summing to zero.</li>
+<li><strong><a href="module_05_EN.html#leverage">Leverage</a> · 杠杆值.</strong> Sensitivity of a row’s fitted value to a unit change in its own response.</li>
+<li><strong><a href="module_05_EN.html#influence">Cook’s distance</a> · 库克距离.</strong> Scaled change across all fitted values upon deleting a case.</li>
+<li><strong><a href="module_05_EN.html#replication">Pure error</a> · 纯误差.</strong> Variation among independent replicates at identical predictor settings.</li>
+</ul>
+<span class="section-anchor" id="plan"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Experimental design</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#units">Experimental unit</a> · 试验单位.</strong> The smallest unit that can receive a separately assigned treatment.</li>
+<li><strong><a href="module_06_EN.html#potential">Potential outcome</a> · 潜在结果.</strong> The response that one unit would give under a specified assignment.</li>
+<li><strong><a href="module_06_EN.html#blocks">Block</a> · 区组.</strong> A set of similar units randomised internally.</li>
+<li><strong><a href="module_06_EN.html#blocks">Sharp null</a> · 尖锐零假设.</strong> A hypothesis sufficiently specific to recover relevant missing potential outcomes.</li>
+<li><strong><a href="module_07_EN.html#four">Main effect</a> · 主效应.</strong> A comparison averaged across the levels of the other factor.</li>
+<li><strong><a href="module_07_EN.html#coding">Interaction</a> · 交互作用.</strong> The effect of one factor varies with the level of another.</li>
+<li><strong><a href="module_07_EN.html#fraction">Aliasing</a> · 效应混杂.</strong> Several effects share a column up to sign on the selected design rows.</li>
+<li><strong><a href="module_08_EN.html#brief">Practical margin</a> · 实际意义门槛.</strong> The minimum gain of practical interest chosen before inspecting outcomes.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Linear Models and Experimental Design</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

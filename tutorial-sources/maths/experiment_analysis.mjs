@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  multivariable(load, lang)
   forms(load, lang)
   sobolev(load, lang)
   variations(load, lang)
@@ -485,5 +486,37 @@ function forms(load,lang) {
     close(gamma,3+(9*di-do_)/8,6)
     assert.equal(+bad,shift===0||kind==='vertex'?0:boundary?16:2)
     close(max,Math.abs(eta)*(kind==='vertex'?0:boundary?15/16:1),6)
+  }
+}
+
+function multivariable(load,lang) {
+  const probe=load('multivariable-analysis','moving-direction',lang)
+  for(let j=0;j<=16;j++)for(let n=0;n<=16;n++){
+    const f=(x,y)=>x**3*y/(x**4+y*y)
+    const h=2**(-n),m=2**(-j),[fixed,moving,peak]=probe({j,n})
+    close(fixed,Math.abs(f(h,m*h))/Math.hypot(h,m*h),7)
+    close(moving,Math.abs(f(h,h*h))/Math.hypot(h,h*h),7)
+    assert.equal(+peak,j)
+  }
+  const fold=load('multivariable-analysis','sensor-fold',lang)
+  // Integrate the cap in physical x, squaring the distance to the
+  // rightmost endpoint to regularise any square-root singularity there.
+  function cap(a,d){
+    if(a<=0)return 0
+    const edge=Math.min(Math.sqrt(a),d/2),n=1024
+    let sum=0
+    for(let i=0;i<=n;i++){
+      const u=i/n,x=edge*(1-u*u)
+      sum+=(i===0||i===n?1:i%2?4:2)*4*edge*u*Math.sqrt(Math.max(0,a-x*x))
+    }
+    return sum/(3*n)
+  }
+  for(let height=0;height<=20;height++)for(let box=1;box<=20;box++){
+    const b=height/20,d=box/40,[lo,hi,area,lin]=fold({height,box})
+    close(lo,Math.sqrt(Math.max(0,b*b-d-(d/2)**2)),7)
+    close(hi,Math.hypot(b,Math.sqrt(d)),7)
+    close(area,cap(b*b+d,d)-cap(b*b-d,d),7)
+    if(b)close(lin,(2*d)**2/Math.abs(-4*b),7)
+    else assert.equal(lin,'—')
   }
 }

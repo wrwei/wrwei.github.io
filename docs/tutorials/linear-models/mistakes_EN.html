@@ -1,0 +1,35 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Linear Models and Experimental Design</title>
+  <meta name="description" content="Find the mismatch between a question, a design and an analysis.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="linear-models" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Linear Models and Experimental Design</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Design matrices and estimable effects<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Least squares and the Gauss–Markov theorem<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Gaussian inference and prediction<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Nested models, ANOVA and contrasts<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Leverage, influence and model checks<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Randomisation, blocking and replication<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Factorial designs and interactions<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>A blocked factorial study<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">Reading a fit</span></a><a href="#trial"><span class="num">2</span><span class="side-t">Interpreting an experiment</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="linear-models-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Linear Models and Experimental Design · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Find the mismatch between a question, a design and an analysis.</p></div>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Reading a fit</h2></div>
+<p><strong>Treating printed coefficients as uniquely identified.</strong> In a model with an intercept and both group indicators, adding one to the intercept and subtracting one from both offsets changes no predictions. Check <a href="module_01_EN.html#estimable">estimability</a> for the desired contrast.</p>
+<p><strong>Confusing predictor spread with independent information.</strong> A wide range of dwell times is little help if each temperature has a single associated time and the two columns are proportional. Check the <a href="module_02_EN.html#partial">residualised predictor</a>.</p>
+<p><strong>Reporting a mean interval for tomorrow’s strip.</strong> A new strip adds another independent source of variability under the model. Use the <a href="module_03_EN.html#prediction">prediction interval</a> for a new individual response.</p>
+<p><strong>Searching first and declaring a planned comparison afterwards.</strong> State which comparisons were possible. Use <a href="module_04_EN.html#multiple">simultaneous intervals</a> or confirm on independent data.</p>
+<p><strong>Removing an influential point automatically.</strong> Check measurement records and the operating range. A real high-leverage observation can reveal a poorly supported extrapolation. Compare <a href="module_05_EN.html#influence">fits with and without it</a>.</p>
+<span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Interpreting an experiment</h2></div>
+<p><strong>Counting subsamples as assignments.</strong> Ten cuts from the same sheet share one press setting. Count independently assigned <a href="module_06_EN.html#units">experimental units</a> when assessing replication.</p>
+<p><strong>Losing a factor of two.</strong> With sign coding the regression interaction coefficient is one quarter of the difference of differences. Name <a href="module_07_EN.html#coding">the contrast</a> before interpreting its size.</p>
+<p><strong>Shuffling every label across rolls.</strong> That would assign all four sheets on one roll the same setting in some permutations. Such assignments were impossible in the <a href="module_08_EN.html#randomisation">blocked study</a>. Randomise within each block and respect any conditioning.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Linear Models and Experimental Design</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

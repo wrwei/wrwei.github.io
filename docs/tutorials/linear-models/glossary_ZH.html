@@ -1,0 +1,51 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 线性模型与试验设计</title>
+  <meta name="description" content="点击术语查看应用实例。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="linear-models" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">线性模型与试验设计</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>设计矩阵与可估效应<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>最小二乘与高斯–马尔可夫定理<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>正态模型下的推断与预测<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>嵌套模型、方差分析与对比<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>杠杆值、影响度与模型检验<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>随机化、区组与重复<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>析因设计与交互作用<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>一项区组析因试验<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">拟合与精度</span></a><a href="#plan"><span class="num">2</span><span class="side-t">试验设计</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a><a href="linear-models-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">线性模型与试验设计 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">点击术语查看应用实例。</p></div>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>拟合与精度</h2></div>
+<ul>
+<li><strong><a href="module_01_ZH.html#coding">设计矩阵</a> · Design matrix</strong>　每行指定一个响应所用的预测变量。</li>
+<li><strong><a href="module_01_ZH.html#estimable">可估目标</a> · Estimable target</strong>　存在无偏线性估计量的系数线性函数。</li>
+<li><strong><a href="module_01_ZH.html#confounding">混杂</a> · Confounding</strong>　设计使多个因素的贡献在拟合模型中无法分开。</li>
+<li><strong><a href="module_01_ZH.html#projection">帽子矩阵</a> · Hat matrix</strong>　将响应映为最小二乘拟合值的正交投影。</li>
+<li><strong><a href="module_02_ZH.html#partial">偏回归系数</a> · Partial slope</strong>　从响应与预测变量中剔除其他设计列后得到的斜率。</li>
+<li><strong><a href="module_03_ZH.html#noise">残差自由度</a> · Residual degrees of freedom</strong>　与拟合列正交的空间的维数。</li>
+<li><strong><a href="module_03_ZH.html#prediction">预测区间</a> · Prediction interval</strong>　在重复抽样中按给定概率覆盖新响应的区间。</li>
+<li><strong><a href="module_04_ZH.html#anova">方差分析</a> · Analysis of variance</strong>　比较不同拟合方向解释的变异与残差变异。</li>
+<li><strong><a href="module_04_ZH.html#contrasts">对比</a> · Contrast</strong>　系数和为零的组均值线性组合。</li>
+<li><strong><a href="module_05_ZH.html#leverage">杠杆值</a> · Leverage</strong>　某个响应增加一个单位对自身拟合值的影响。</li>
+<li><strong><a href="module_05_ZH.html#influence">库克距离</a> · Cook’s distance</strong>　删去一个观测后全部拟合值变化的标准化度量。</li>
+<li><strong><a href="module_05_ZH.html#replication">纯误差</a> · Pure error</strong>　相同预测变量设置下独立重复之间的变异。</li>
+</ul>
+<span class="section-anchor" id="plan"></span>
+<div class="section-header"><span class="section-num">2</span><h2>试验设计</h2></div>
+<ul>
+<li><strong><a href="module_06_ZH.html#units">试验单位</a> · Experimental unit</strong>　可以单独分配处理的最小单位。</li>
+<li><strong><a href="module_06_ZH.html#potential">潜在结果</a> · Potential outcome</strong>　一个单位在指定分配下会给出的响应。</li>
+<li><strong><a href="module_06_ZH.html#blocks">区组</a> · Block</strong>　在内部进行随机分配的一组相似单位。</li>
+<li><strong><a href="module_06_ZH.html#blocks">尖锐零假设</a> · Sharp null</strong>　足以还原相关缺失潜在结果的具体假设。</li>
+<li><strong><a href="module_07_ZH.html#four">主效应</a> · Main effect</strong>　在另一因素各水平上取平均的比较。</li>
+<li><strong><a href="module_07_ZH.html#coding">交互作用</a> · Interaction</strong>　一个因素的效应随另一因素水平而变化。</li>
+<li><strong><a href="module_07_ZH.html#fraction">效应混杂</a> · Aliasing</strong>　在选定设计行上多个效应的列相同或仅差一个符号。</li>
+<li><strong><a href="module_08_ZH.html#brief">实际意义门槛</a> · Practical margin</strong>　查看结果前选定的有实际价值的最小增益。</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">线性模型与试验设计</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

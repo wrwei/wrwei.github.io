@@ -28,6 +28,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Algebraic Number Theory](../algebraic-number-theory/index.html) | <span data-alias="代数数论">Algebraic Number Theory</span> |
 | [Calculus](../calculus/index.html) | <span data-alias="微积分">Calculus</span> |
 | [Real Analysis](../real-analysis/index.html) | <span data-alias="实分析">Real Analysis</span> |
+| [Multivariable Analysis](../multivariable-analysis/index.html) | <span data-alias="多元分析">Multivariable Analysis</span> |
 | [Complex Analysis](../complex-analysis/index.html) | <span data-alias="复分析">Complex Analysis</span> |
 | [Measure Theory](../measure-theory/index.html) | <span data-alias="测度论">Measure Theory</span> |
 | [Functional Analysis](../functional-analysis/index.html) | <span data-alias="泛函分析">Functional Analysis</span> |
@@ -52,6 +53,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Measure-Theoretic Probability](../measure-probability/index.html) | <span data-alias="测度概率论">Probability Theory</span> |
 | [Stochastic Processes](../stochastic-processes/index.html) | <span data-alias="随机过程">Stochastic Processes</span> |
 | [Statistical Inference](../statistical-inference/index.html) | <span data-alias="统计推断">Inference</span> |
+| [Linear Models and Experimental Design](../linear-models/index.html) | <span data-alias="线性模型与试验设计">Linear Models</span> |
 | [Bayesian Statistics](../bayesian-statistics/index.html) | <span data-alias="贝叶斯统计">Bayesian Statistics</span> |
 | [Time Series](../time-series/index.html) | <span data-alias="时间序列">Time Series</span> |
 | [Maths for AI and LLMs](../ai-maths/index.html) | <span data-alias="AI 与大语言模型的数学基础">Maths for AI</span> |
@@ -291,9 +293,26 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="数列、级数与泰勒级数">Sequences, series and Taylor series</span> | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html), [16](../math/module_16_EN.html) |
 | <span data-alias="复数与欧拉公式">Complex numbers and Euler&#x27;s formula</span> | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) · Calculus [15](../calculus/module_15_EN.html#euler) · Control Theory [3](../control/module_03_EN.html#complex) |
 | <span data-alias="不动点与压缩映射">Fixed points and contraction mappings</span> | Functional Analysis [2](../functional-analysis/module_02_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
-| <span data-alias="曲线、偏导数与重积分">Curves, partial derivatives and multiple integrals</span> | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
+| <span data-alias="曲线、偏导数与重积分">Curves, partial derivatives and multiple integrals</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html), [7](../multivariable-analysis/module_07_EN.html) · Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
 | <span data-alias="向量微积分">Vector calculus</span> | Calculus [20](../calculus/module_20_EN.html) |
 | <span data-alias="矩阵微积分与自动微分">Matrix calculus and automatic differentiation</span> | Scientific Computing [7](../scientific-computing/module_07_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="多元分析" markdown="1">
+
+## Multivariable analysis
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="各个方向上的线性逼近">Linear approximation in every direction</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
+| <span data-alias="链式法则与线段估计">The chain rule and segment estimates</span> | Multivariable Analysis [2](../multivariable-analysis/module_02_EN.html) |
+| <span data-alias="混合偏导数与泰勒定理">Mixed derivatives and Taylor’s theorem</span> | Multivariable Analysis [3](../multivariable-analysis/module_03_EN.html) |
+| <span data-alias="反函数定理">The inverse function theorem</span> | Multivariable Analysis [4](../multivariable-analysis/module_04_EN.html) |
+| <span data-alias="隐函数与常秩">Implicit functions and constant rank</span> | Multivariable Analysis [5](../multivariable-analysis/module_05_EN.html) |
+| <span data-alias="约束下的曲率">Curvature under constraints</span> | Multivariable Analysis [6](../multivariable-analysis/module_06_EN.html) |
+| <span data-alias="多元换元积分">Change of variables in several dimensions</span> | Multivariable Analysis [7](../multivariable-analysis/module_07_EN.html) |
+| <span data-alias="用两个传感器定位信号源">Locating a source with two sensors</span> | Multivariable Analysis [8](../multivariable-analysis/module_08_EN.html) |
 
 </section>
 
@@ -645,7 +664,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="贝叶斯更新与预测">Bayesian updating and prediction</span> | Bayesian Statistics [2](../bayesian-statistics/module_02_EN.html), [5](../bayesian-statistics/module_05_EN.html), [8](../bayesian-statistics/module_08_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
 | <span data-alias="置信区间、假设检验与实验设计">Confidence intervals, hypothesis tests and experiments</span> | Inference [7](../statistical-inference/module_07_EN.html), [8](../statistical-inference/module_08_EN.html) · Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
 | <span data-alias="自助法与置换检验">Bootstrap and permutation tests</span> | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
-| <span data-alias="回归、残差与预测">Regression, residuals and prediction</span> | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
+| <span data-alias="回归、残差与预测">Regression, residuals and prediction</span> | Linear Models [1](../linear-models/module_01_EN.html), [2](../linear-models/module_02_EN.html), [3](../linear-models/module_03_EN.html), [5](../linear-models/module_05_EN.html) · Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
 | <span data-alias="时间序列预测与评估">Time series forecasting and evaluation</span> | Time Series [4](../time-series/module_04_EN.html), [8](../time-series/module_08_EN.html) · AI [4](../ai/module_04_EN.html#s8) |
 | <span data-alias="排队延迟与利特尔定律">Queueing delays and Little&#x27;s law</span> | AI [10](../ai/module_10_EN.html#s12) · Systems for AI [3](../ai-systems/module_03_EN.html#feeding) |
 | <span data-alias="在同一测试集上比较两个模型">Comparing two models on one test set</span> | Maths for AI [18](../ai-maths/module_18_EN.html) |
@@ -707,6 +726,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="线性模型与试验设计" markdown="1">
+
+## Linear models and experimental design
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="设计矩阵与可估效应">Design matrices and estimable effects</span> | Linear Models [1](../linear-models/module_01_EN.html) |
+| <span data-alias="最小二乘与高斯–马尔可夫定理">Least squares and the Gauss–Markov theorem</span> | Linear Models [2](../linear-models/module_02_EN.html) |
+| <span data-alias="正态模型下的推断与预测">Gaussian inference and prediction</span> | Linear Models [3](../linear-models/module_03_EN.html) |
+| <span data-alias="嵌套模型、方差分析与对比">Nested models, ANOVA and contrasts</span> | Linear Models [4](../linear-models/module_04_EN.html) |
+| <span data-alias="杠杆值、影响度与模型检验">Leverage, influence and model checks</span> | Linear Models [5](../linear-models/module_05_EN.html) |
+| <span data-alias="随机化、区组与重复">Randomisation, blocking and replication</span> | Linear Models [6](../linear-models/module_06_EN.html) |
+| <span data-alias="析因设计与交互作用">Factorial designs and interactions</span> | Linear Models [7](../linear-models/module_07_EN.html) |
+| <span data-alias="一项区组析因试验">A blocked factorial study</span> | Linear Models [8](../linear-models/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="贝叶斯统计" markdown="1">
 
 ## Bayesian statistics
@@ -756,8 +792,8 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="近端梯度法与稀疏拟合">Proximal gradient and sparse fitting</span> | Optimisation [7](../optimisation/module_07_EN.html) |
 | <span data-alias="运输成本与对偶势">Transport costs and dual potentials</span> | Optimisation [8](../optimisation/module_08_EN.html) |
 | <span data-alias="凸性与梯度方法">Convexity and gradient methods</span> | Mathematical Foundations [19](../math/module_19_EN.html) · Maths for AI [5](../ai-maths/module_05_EN.html) |
-| <span data-alias="多元优化">Optimisation in several variables</span> | Calculus [18](../calculus/module_18_EN.html) |
-| <span data-alias="约束、拉格朗日乘子与对偶">Constraints, Lagrange multipliers and duality</span> | Variations [4](../calculus-of-variations/module_04_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
+| <span data-alias="多元优化">Optimisation in several variables</span> | Multivariable Analysis [3](../multivariable-analysis/module_03_EN.html), [6](../multivariable-analysis/module_06_EN.html) · Calculus [18](../calculus/module_18_EN.html) |
+| <span data-alias="约束、拉格朗日乘子与对偶">Constraints, Lagrange multipliers and duality</span> | Multivariable Analysis [6](../multivariable-analysis/module_06_EN.html) · Variations [4](../calculus-of-variations/module_04_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
 | <span data-alias="KKT 条件与二次规划">KKT conditions and quadratic programming</span> | Optimisation [5](../optimisation/module_05_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
 | <span data-alias="随机优化、Adam 与正则化">Stochastic optimisation, Adam and regularisation</span> | Mathematical Foundations [28](../math/module_28_EN.html) · Maths for AI [6](../ai-maths/module_06_EN.html) |
 | <span data-alias="用牛顿法求根">Newton&#x27;s method for finding roots</span> | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) · Calculus [7](../calculus/module_07_EN.html#newton) |

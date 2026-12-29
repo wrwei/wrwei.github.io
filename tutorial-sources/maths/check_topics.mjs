@@ -8,6 +8,10 @@ const browser = await launch()
 const errors = []
 try {
   const tab = await localTab(browser, site, errors)
+  await tab.goto(origin + '/tutorials/', {waitUntil:'load'})
+  const catalogue = await tab.$$eval('.rw-branch li > a:first-child', links =>
+    links.map(link => new URL('.', link.href).pathname).sort())
+  assert(catalogue.length, 'no mathematics courses listed')
   let baseline
   let studyOutline
   for (const width of [390,1360]) {
@@ -48,6 +52,8 @@ try {
       }, lang)
       studyOutline ??= outline
       assert.deepEqual(outline, studyOutline)
+      const destinations = outline.lessons.map(link => new URL('.', origin + link).pathname)
+      assert.deepEqual([...new Set(destinations)].sort(), catalogue, 'course coverage on study path')
       console.log(lang, width, outline.routes.length, 'routes,', outline.lessons.length, 'study links')
       const url = origin + '/tutorials/maths-topics/' + (lang==='zh'?'zh/':'')
       await tab.goto(url, {waitUntil:'load'})

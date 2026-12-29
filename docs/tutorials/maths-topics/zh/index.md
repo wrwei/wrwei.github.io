@@ -28,6 +28,7 @@ lang: zh-CN
 | [代数数论](../../algebraic-number-theory/index_ZH.html) | <span data-alias="Algebraic Number Theory">代数数论</span> |
 | [微积分](../../calculus/index_ZH.html) | <span data-alias="Calculus">微积分</span> |
 | [实分析](../../real-analysis/index_ZH.html) | <span data-alias="Real Analysis">实分析</span> |
+| [多元分析](../../multivariable-analysis/index_ZH.html) | <span data-alias="Multivariable Analysis">多元分析</span> |
 | [复分析](../../complex-analysis/index_ZH.html) | <span data-alias="Complex Analysis">复分析</span> |
 | [测度论](../../measure-theory/index_ZH.html) | <span data-alias="Measure Theory">测度论</span> |
 | [泛函分析](../../functional-analysis/index_ZH.html) | <span data-alias="Functional Analysis">泛函分析</span> |
@@ -52,6 +53,7 @@ lang: zh-CN
 | [测度概率论](../../measure-probability/index_ZH.html) | <span data-alias="Measure-Theoretic Probability">测度概率</span> |
 | [随机过程](../../stochastic-processes/index_ZH.html) | <span data-alias="Stochastic Processes">随机过程</span> |
 | [统计推断](../../statistical-inference/index_ZH.html) | <span data-alias="Statistical Inference">统计推断</span> |
+| [线性模型与试验设计](../../linear-models/index_ZH.html) | <span data-alias="Linear Models and Experimental Design">线性模型</span> |
 | [贝叶斯统计](../../bayesian-statistics/index_ZH.html) | <span data-alias="Bayesian Statistics">贝叶斯统计</span> |
 | [时间序列](../../time-series/index_ZH.html) | <span data-alias="Time Series">时间序列</span> |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | <span data-alias="Maths for AI and LLMs">AI 数学</span> |
@@ -291,9 +293,26 @@ lang: zh-CN
 | <span data-alias="Sequences, series and Taylor series">数列、级数与泰勒级数</span> | 微积分 [14](../../calculus/module_14_ZH.html), [15](../../calculus/module_15_ZH.html) · 数学基础 [15](../../math/module_15_ZH.html), [16](../../math/module_16_ZH.html) |
 | <span data-alias="Complex numbers and Euler&#x27;s formula">复数与欧拉公式</span> | 复分析 [1](../../complex-analysis/module_01_ZH.html), [2](../../complex-analysis/module_02_ZH.html) · 微积分 [15](../../calculus/module_15_ZH.html#euler) · 控制理论 [3](../../control/module_03_ZH.html#complex) |
 | <span data-alias="Fixed points and contraction mappings">不动点与压缩映射</span> | 泛函分析 [2](../../functional-analysis/module_02_ZH.html) · 数学基础 [15](../../math/module_15_ZH.html#s6) · 强化学习 [3](../../rl/module_03_ZH.html#contraction) |
-| <span data-alias="Curves, partial derivatives and multiple integrals">曲线、偏导数与重积分</span> | 微积分 [16](../../calculus/module_16_ZH.html), [17](../../calculus/module_17_ZH.html), [18](../../calculus/module_18_ZH.html), [19](../../calculus/module_19_ZH.html) · 数学基础 [18](../../math/module_18_ZH.html) |
+| <span data-alias="Curves, partial derivatives and multiple integrals">曲线、偏导数与重积分</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html), [7](../../multivariable-analysis/module_07_ZH.html) · 微积分 [16](../../calculus/module_16_ZH.html), [17](../../calculus/module_17_ZH.html), [18](../../calculus/module_18_ZH.html), [19](../../calculus/module_19_ZH.html) · 数学基础 [18](../../math/module_18_ZH.html) |
 | <span data-alias="Vector calculus">向量微积分</span> | 微积分 [20](../../calculus/module_20_ZH.html) |
 | <span data-alias="Matrix calculus and automatic differentiation">矩阵微积分与自动微分</span> | 科学计算 [7](../../scientific-computing/module_07_ZH.html) · 数学基础 [18](../../math/module_18_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Multivariable analysis" markdown="1">
+
+## 多元分析 { #multivariable-analysis }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Linear approximation in every direction">各个方向上的线性逼近</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
+| <span data-alias="The chain rule and segment estimates">链式法则与线段估计</span> | 多元分析 [2](../../multivariable-analysis/module_02_ZH.html) |
+| <span data-alias="Mixed derivatives and Taylor’s theorem">混合偏导数与泰勒定理</span> | 多元分析 [3](../../multivariable-analysis/module_03_ZH.html) |
+| <span data-alias="The inverse function theorem">反函数定理</span> | 多元分析 [4](../../multivariable-analysis/module_04_ZH.html) |
+| <span data-alias="Implicit functions and constant rank">隐函数与常秩</span> | 多元分析 [5](../../multivariable-analysis/module_05_ZH.html) |
+| <span data-alias="Curvature under constraints">约束下的曲率</span> | 多元分析 [6](../../multivariable-analysis/module_06_ZH.html) |
+| <span data-alias="Change of variables in several dimensions">多元换元积分</span> | 多元分析 [7](../../multivariable-analysis/module_07_ZH.html) |
+| <span data-alias="Locating a source with two sensors">用两个传感器定位信号源</span> | 多元分析 [8](../../multivariable-analysis/module_08_ZH.html) |
 
 </section>
 
@@ -645,7 +664,7 @@ lang: zh-CN
 | <span data-alias="Bayesian updating and prediction">贝叶斯更新与预测</span> | 贝叶斯统计 [2](../../bayesian-statistics/module_02_ZH.html), [5](../../bayesian-statistics/module_05_ZH.html), [8](../../bayesian-statistics/module_08_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html#s5) · 强化学习 [1](../../rl/module_01_ZH.html#thompson) |
 | <span data-alias="Confidence intervals, hypothesis tests and experiments">置信区间、假设检验与实验设计</span> | 统计推断 [7](../../statistical-inference/module_07_ZH.html), [8](../../statistical-inference/module_08_ZH.html) · 概率与统计 [7](../../probability-statistics/module_07_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html) |
 | <span data-alias="Bootstrap and permutation tests">自助法与置换检验</span> | 数学基础 [26](../../math/module_26_ZH.html#s4) |
-| <span data-alias="Regression, residuals and prediction">回归、残差与预测</span> | 概率与统计 [8](../../probability-statistics/module_08_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html#s5) |
+| <span data-alias="Regression, residuals and prediction">回归、残差与预测</span> | 线性模型 [1](../../linear-models/module_01_ZH.html), [2](../../linear-models/module_02_ZH.html), [3](../../linear-models/module_03_ZH.html), [5](../../linear-models/module_05_ZH.html) · 概率与统计 [8](../../probability-statistics/module_08_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html#s5) |
 | <span data-alias="Time series forecasting and evaluation">时间序列预测与评估</span> | 时间序列 [4](../../time-series/module_04_ZH.html), [8](../../time-series/module_08_ZH.html) · AI [4](../../ai/module_04_ZH.html#s8) |
 | <span data-alias="Queueing delays and Little&#x27;s law">排队延迟与利特尔定律</span> | AI [10](../../ai/module_10_ZH.html#s12) · AI 系统 [3](../../ai-systems/module_03_ZH.html#feeding) |
 | <span data-alias="Comparing two models on one test set">在同一测试集上比较两个模型</span> | AI 数学 [18](../../ai-maths/module_18_ZH.html) |
@@ -707,6 +726,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Linear models and experimental design" markdown="1">
+
+## 线性模型与试验设计 { #linear-models-and-experimental-design }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Design matrices and estimable effects">设计矩阵与可估效应</span> | 线性模型 [1](../../linear-models/module_01_ZH.html) |
+| <span data-alias="Least squares and the Gauss–Markov theorem">最小二乘与高斯–马尔可夫定理</span> | 线性模型 [2](../../linear-models/module_02_ZH.html) |
+| <span data-alias="Gaussian inference and prediction">正态模型下的推断与预测</span> | 线性模型 [3](../../linear-models/module_03_ZH.html) |
+| <span data-alias="Nested models, ANOVA and contrasts">嵌套模型、方差分析与对比</span> | 线性模型 [4](../../linear-models/module_04_ZH.html) |
+| <span data-alias="Leverage, influence and model checks">杠杆值、影响度与模型检验</span> | 线性模型 [5](../../linear-models/module_05_ZH.html) |
+| <span data-alias="Randomisation, blocking and replication">随机化、区组与重复</span> | 线性模型 [6](../../linear-models/module_06_ZH.html) |
+| <span data-alias="Factorial designs and interactions">析因设计与交互作用</span> | 线性模型 [7](../../linear-models/module_07_ZH.html) |
+| <span data-alias="A blocked factorial study">一项区组析因试验</span> | 线性模型 [8](../../linear-models/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Bayesian statistics" markdown="1">
 
 ## 贝叶斯统计 { #bayesian-statistics }
@@ -756,8 +792,8 @@ lang: zh-CN
 | <span data-alias="Proximal gradient and sparse fitting">近端梯度法与稀疏拟合</span> | 最优化 [7](../../optimisation/module_07_ZH.html) |
 | <span data-alias="Transport costs and dual potentials">运输成本与对偶势</span> | 最优化 [8](../../optimisation/module_08_ZH.html) |
 | <span data-alias="Convexity and gradient methods">凸性与梯度方法</span> | 数学基础 [19](../../math/module_19_ZH.html) · AI 数学 [5](../../ai-maths/module_05_ZH.html) |
-| <span data-alias="Optimisation in several variables">多元优化</span> | 微积分 [18](../../calculus/module_18_ZH.html) |
-| <span data-alias="Constraints, Lagrange multipliers and duality">约束、拉格朗日乘子与对偶</span> | 变分法 [4](../../calculus-of-variations/module_04_ZH.html) · 数学基础 [20](../../math/module_20_ZH.html) · 微积分 [18](../../calculus/module_18_ZH.html#lagrange) |
+| <span data-alias="Optimisation in several variables">多元优化</span> | 多元分析 [3](../../multivariable-analysis/module_03_ZH.html), [6](../../multivariable-analysis/module_06_ZH.html) · 微积分 [18](../../calculus/module_18_ZH.html) |
+| <span data-alias="Constraints, Lagrange multipliers and duality">约束、拉格朗日乘子与对偶</span> | 多元分析 [6](../../multivariable-analysis/module_06_ZH.html) · 变分法 [4](../../calculus-of-variations/module_04_ZH.html) · 数学基础 [20](../../math/module_20_ZH.html) · 微积分 [18](../../calculus/module_18_ZH.html#lagrange) |
 | <span data-alias="KKT conditions and quadratic programming">KKT 条件与二次规划</span> | 最优化 [5](../../optimisation/module_05_ZH.html) · 数学基础 [20](../../math/module_20_ZH.html#s3) · 控制理论 [11](../../control/module_11_ZH.html#qp) |
 | <span data-alias="Stochastic optimisation, Adam and regularisation">随机优化、Adam 与正则化</span> | 数学基础 [28](../../math/module_28_ZH.html) · AI 数学 [6](../../ai-maths/module_06_ZH.html) |
 | <span data-alias="Newton&#x27;s method for finding roots">用牛顿法求根</span> | 数值分析 [3](../../numerical-analysis/module_03_ZH.html) · 微积分 [7](../../calculus/module_07_ZH.html#newton) |

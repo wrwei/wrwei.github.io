@@ -65,6 +65,8 @@ to understand the Lebesgue integral, or explore [Complex Analysis](../../complex
 through holomorphic functions, contour integrals and residues. Combine real analysis with linear
 algebra in [Functional Analysis](../../functional-analysis/index.html) to study infinite-dimensional spaces.
 
+Learn when a change of coordinates can be reversed locally in [Multivariable Analysis](../../multivariable-analysis/index.html). Use the inverse function theorem to explain how [two distances](../../multivariable-analysis/module_08_EN.html#model) can identify a nearby point even when there is another solution farther away.
+
 <span id="directions"></span>
 
 ## 4. Choose a direction
@@ -194,7 +196,7 @@ Write A for the expected number still needed from a fresh start and B for the nu
 
 ### Inference and prediction { #inference }
 
-In [Statistical Inference](../../statistical-inference/index.html), reconstruct the observation rule before analysing failure times. Use [Bayesian Statistics](../../bayesian-statistics/index.html) to [predict defects in a new batch](../../bayesian-statistics/module_08_EN.html). For data ordered in time, learn to [compare forecasts](../../time-series/module_08_EN.html) in [Time Series](../../time-series/index.html) without using future observations.
+In [Statistical Inference](../../statistical-inference/index.html), reconstruct the observation rule before analysing failure times. In [Linear Models and Experimental Design](../../linear-models/index.html), compare [different pressing conditions](../../linear-models/module_08_EN.html#brief) within the same roll of material to separate their effects from variation between rolls. Use [Bayesian Statistics](../../bayesian-statistics/index.html) to [predict defects in a new batch](../../bayesian-statistics/module_08_EN.html). For data ordered in time, learn to [compare forecasts](../../time-series/module_08_EN.html) in [Time Series](../../time-series/index.html) without using future observations.
 
 Two machines have observed defect rates of 1 in 10 and 9 in 30. What fraction of the combined output is defective? What quantity would averaging the two rates estimate?
 
