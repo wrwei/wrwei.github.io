@@ -12,7 +12,7 @@ goals:
 
 ## Choose what matters {#boundary}
 
-In a fictional puzzle club, a player arranges coloured tiles on a virtual board. Each edit creates a new revision. A scrapbook can hold a complete copy of the current pattern. The next player wants a blank board. A facilitator may press Clear only when a panel offers that action. Clearing removes the board contents immediately. The player values the latest pattern, even if an earlier one survives.
+In a fictional puzzle club, a player arranges coloured tiles on a virtual board. Each edit creates a new revision. A scrapbook can hold a complete copy of the current pattern. The next player wants a blank board. A facilitator may press Clear only when a panel offers that action. Clearing removes the board contents immediately. The player values the latest pattern, even if an earlier one survives. An intentional edit replaces the player’s design. The loss of interest here is unintended removal of the latest revision at handover.
 
 The club treats loss of a pattern and loss of a turn as the only consequences in this classroom model. Its boundary includes players, facilitator, board, scrapbook and panel. No real equipment or physical hazards are modelled.
 
@@ -21,8 +21,8 @@ The club treats loss of a pattern and loss of a turn as the only consequences in
 | ID | Description | Role |
 | --- | --- | --- |
 | L1 | The last copy of the current pattern disappears | Loss the club wishes to prevent |
-| H1 | Clear is enabled while the current pattern has no complete scrapbook copy | Hazardous state that can lead to L1 |
-| S1 | Enable Clear only with a complete current copy | Constraint excluding H1 |
+| H1 | Panel offers Clear while the current pattern has no complete scrapbook copy | Hazardous state that can lead to L1 |
+| S1 | Offer Clear only with a complete current copy | Constraint excluding H1 |
 | C1 | A delayed receipt refers to a previous revision | Possible cause of H1 if accepted |
 
 A **hazard** is a system state or condition that can lead to loss in a relevant context. L1 can follow H1 when the facilitator presses Clear before any correction. A receipt can be late without H1 if the panel checks its revision. Follow the chain in both directions before proposing controls.
@@ -48,12 +48,12 @@ True True
 False False
 False False
 ```
-Each row is a separate turn with no changes between the snapshot and possible press. The first violates S1 although the facilitator abstains. The second ends in L1. The third destroys the board but preserves the pattern. The fourth blocks the action.
+Each row is a separate turn with no changes between the snapshot and possible press. The first violates S1 although the facilitator abstains. The second ends in L1. The third clears the board but preserves the pattern. The fourth blocks the action.
 :::
 
 ## A competing loss {#compete}
 
-Permanently hiding Clear would satisfy S1 in this model. It would also prevent the next player starting. Record L2 as a lost turn and H2 as a panel that stays blocked despite a complete current copy and a pending handover until the turn deadline. Investigate both constraints when judging a change.
+Permanently hiding Clear would satisfy S1 in this model. It would also prevent the next player starting. Record L2 as a lost turn and H2 as a panel that stays blocked despite a complete current copy and a pending handover until the turn deadline. Add a second constraint S2. For a pending handover with a complete, unchanged copy of a stable board, the panel must offer Clear before the deadline. This gives the facilitator an opportunity to act. It cannot guarantee that the facilitator acts in time.
 
 ## Exercises {#exercises}
 

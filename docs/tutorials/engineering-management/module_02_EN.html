@@ -22,12 +22,13 @@
 <p>A takes 2 days. After A, firmware B needs 4 and enclosure C needs 3. Bench D follows B for 3 days. Fit E follows C for 2. Route F needs both D and E, then takes 2. Handover G follows F for 1. The branches arrive at F on days 9 and 7, so F starts on day 9.</p>
 <span class="section-anchor" id="passes"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Compute both bounds</h2></div>
-<p>The earliest start is the <strong>maximum</strong> predecessor finish. For latest dates hold the earliest project finish fixed. Each package must finish by the <strong>minimum</strong> latest start among its successors. Subtract its duration to get its latest start. The dictionary lists each predecessor before its successors.</p>
+<p>The earliest start is the <strong>maximum</strong> predecessor finish. For latest dates hold the earliest project finish fixed. Each package must finish by the <strong>minimum</strong> latest start among its successors. Subtract its duration to get its latest start. The dictionary lists each predecessor before its successors. The example requires that order. If its assertion fails, check for a missing package or a misplaced row before concluding that the network contains a cycle.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Print earliest start, finish, latest start and float</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="days = dict(A=2, B=4, C=3, D=3, E=2, F=2, G=1)
 pred = dict(A='', B='A', C='A', D='B', E='C', F='DE', G='F')
 early, end, late = {}, {}, {}
 for j in days:
+    assert set(pred[j]) &lt;= end.keys(), (j, 'check dependency order')
     early[j] = max((end[i] for i in pred[j]), default=0)
     end[j] = early[j] + days[j]
 
@@ -41,6 +42,7 @@ for j in days:
 pred = <span class="py-bi">dict</span>(A=<span class="py-str">''</span>, B=<span class="py-str">'A'</span>, C=<span class="py-str">'A'</span>, D=<span class="py-str">'B'</span>, E=<span class="py-str">'C'</span>, F=<span class="py-str">'DE'</span>, G=<span class="py-str">'F'</span>)
 early, end, late = {}, {}, {}
 <span class="py-kw">for</span> j <span class="py-kw">in</span> days:
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(pred[j]) &lt;= end.<span class="py-fn">keys</span>(), (j, <span class="py-str">'check dependency order'</span>)
     early[j] = <span class="py-bi">max</span>((end[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> pred[j]), default=<span class="py-num">0</span>)
     end[j] = early[j] + days[j]
 

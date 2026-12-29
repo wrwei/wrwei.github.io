@@ -17,19 +17,21 @@ An **interface contract** records what each side assumes about the other and wha
 | Field in the decoded reply | Rule for version 1 | Fault handling |
 | --- | --- | --- |
 | Version | Integer 1 | Reject unknown versions |
-| Attempt | Positive integer, unique while old replies may exist | Ignore a different attempt |
+| Attempt | Positive integer, unique while old replies may exist | Reject invalid IDs, ignore a different valid attempt |
 | Bay | Positive integer, equal to the requested bay | Reject a mismatch |
 | Status | READY or BUSY sampled for this attempt | Reject other tokens |
 
-At the transport boundary the teams agree a message frame and field order. Here we test only decoded tuples in the table's order. K measures elapsed whole milliseconds on its own clock from registration. Accept a status strictly before 1,600 ms while waiting. An exact duplicate has no extra effect. A conflicting duplicate before decision forces review. No status can reopen a closed attempt. These are design choices for this candidate architecture.
+At the transport boundary the teams agree a message frame and field order. Here we test only decoded tuples in the table's order. K measures elapsed whole milliseconds on its own clock from registration. Accept a status strictly before 1,600 ms while waiting. An exact duplicate has no extra effect. Two different valid statuses for the same pending attempt and bay force review. No status can reopen a closed attempt. These are design choices for this candidate architecture.
 
 ## Protect the join {#receiver}
 
-Use attempt 42 and bay 7. Keep the booking check pending in this experiment. Feed events in elapsed-time order. Expiry has priority over simultaneous arrival. In operation a separate timer must also expire a wait when no reply arrives.
+Use attempt 42 and bay 7. Keep the booking check pending in this experiment. The input is a sequence of decoded tuples in nondecreasing elapsed-time order. A negative time or a fractional millisecond would make the test record invalid. Expiry has priority over simultaneous arrival. In operation a separate timer must also expire a wait when no reply arrives.
 
 ::: compute Observe the receiver after each reply
 ```python
 def receive(state, elapsed, reply):
+    if type(elapsed) is not int or elapsed < 0:
+        raise ValueError('invalid elapsed time')
     if state in ('review', 'closed'):
         return state, 'ignore'
     if elapsed >= 1600:
@@ -37,7 +39,9 @@ def receive(state, elapsed, reply):
     if len(reply) != 4 or any(type(x) is not int for x in reply[:3]):
         return state, 'reject'
     version, attempt, bay, status = reply
-    if version != 1 or status not in ('READY', 'BUSY'):
+    if version != 1 or attempt <= 0 or bay <= 0:
+        return state, 'reject'
+    if status not in ('READY', 'BUSY'):
         return state, 'reject'
     if attempt != 42:
         return state, 'ignore'
@@ -58,6 +62,8 @@ for ms, data in [(200, (1,41,7,'READY')), (300, (2,42,7,'READY')),
     print(ms, state, action)
 print(receive('waiting', 1600, valid))
 assert receive('waiting', 1599, valid)[0] == 'READY'
+assert receive('waiting', 300, (1,0,7,'READY')) == ('waiting', 'reject')
+assert receive('READY', 1600, valid) == ('review', 'timeout')
 ```
 ```output
 200 waiting ignore

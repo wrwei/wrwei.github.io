@@ -3,7 +3,7 @@ title: Two valid tickets, one disputed entry
 part: 1
 minutes: 55
 needs: The ticket exchange in Module 1 and basic time arithmetic
-lead: The exchange accepts a ticket at the same instant the theatre refuses it. Both systems parsed the message successfully. Locate the disagreement.
+lead: At 19:30 the exchange still accepts a ticket. The theatre treats 19:30 as the first excluded instant. Both systems parsed the message successfully. Locate the disagreement.
 goals:
   - Distinguish structure from meaning and agreed action
   - Preserve identity and time when crossing a boundary

@@ -16,4 +16,4 @@ For average occupancy divide the area by elapsed time. For average time inside d
 
 ## Paired replications {#sampling}
 
-For $n>1$ independent pairs with differences $D_i$, use $\bar D=\sum_iD_i/n$ and $s_D^2=\sum_i(D_i-\bar D)^2/(n-1)$. Estimated standard error is $s_D/\sqrt n$. An approximate large-sample 95% interval is $\bar D\pm1.96s_D/\sqrt n$ under finite variance and adequate sample size. Keep input scenarios separate.
+For $n>1$ independent, identically distributed pairs with differences $D_i$, use $\bar D=\sum_iD_i/n$ and $s_D^2=\sum_i(D_i-\bar D)^2/(n-1)$. Estimated standard error is $s_D/\sqrt n$. An approximate large-sample 95% interval is $\bar D\pm1.96s_D/\sqrt n$ under finite variance and adequate sample size. Keep input scenarios separate.

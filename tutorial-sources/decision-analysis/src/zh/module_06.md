@@ -23,20 +23,26 @@ goals:
 ::: compute 计算按信号下单的成本
 ```python
 cost = {'A': (30,54), 'B': (40,40), 'C': (35,41)}
+branches = {'+': (10,30), '-': (50,10)}
+ordinary, busy = map(sum, zip(*branches.values()))
+n = ordinary + busy
+fixed = min(ordinary*a + busy*b for a,b in cost.values())
 total = 0
-for signal, (low, high) in {'+': (10,30), '-': (50,10)}.items():
+for signal, (low, high) in branches.items():
+    assert min(low, high) >= 0 and low + high > 0
     weighted = {k: low*a + high*b for k,(a,b) in cost.items()}
     choice = min(weighted, key=weighted.get)
     total += weighted[choice]
     print(signal, choice, weighted[choice]/(low+high))
-print(total/100, (3740-total)/100)
+assert total <= fixed
+print(total/n, (fixed-total)/n)
 ```
 ```output
 + C 39.5
 - A 34.0
 36.2 1.2
 ```
-按最优策略下单，未计试排费的期望成本为 36.2。与立即订购 C 相比，样本信息期望价值为 1.2，确实低于 3.4 的上限。
+程序先按情景汇总两条分支，得到 60 个常规案例和 40 个繁忙案例。固定订单必须对所有案例采用同一方案。试排后可按信号分别选择，必要时还可以忽略信号，因此未计费用时不会比固定下单更贵。按最优策略下单，未计试排费的期望成本为 36.2。与立即订购 C 相比，样本信息期望价值为 1.2，确实低于 3.4 的上限。
 :::
 
 ## 算上等待代价 {#delay}

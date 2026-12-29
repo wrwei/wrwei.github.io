@@ -12,7 +12,7 @@ goals:
 
 ## Freeze the batch {#population}
 
-Before a trial issue twenty distinct booking IDs. Replay them in the agreed order on one staffed kiosk, one at a time, starting each from the same idle condition. Observe each for at least 5,000 ms using a continuous display recording synchronised to the reader. Define a timely result as a valid first direction at or before 2,000 ms after registration. A confirmed silence for the full observation window is a miss. A broken camera leaves evidence incomplete and blocks the decision until the test team resolves it.
+Before a trial issue twenty distinct booking IDs. Keep an independent list of presentations so that a failed card registration cannot silently disappear from the batch. This lab assumes all twenty registrations succeeded. Replay them in the agreed order on one staffed kiosk, one at a time, starting each from the same idle condition. Observe each for at least 5,000 ms using a continuous display recording synchronised to the reader. Define a timely result as a valid first direction at or before 2,000 ms after registration. A confirmed silence for the full observation window is a miss. A broken camera leaves evidence incomplete and blocks the decision until the test team resolves it.
 
 ## Round the requirement in the right direction {#count}
 

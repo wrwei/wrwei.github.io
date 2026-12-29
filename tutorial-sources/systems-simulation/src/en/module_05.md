@@ -18,7 +18,7 @@ Reserve another class for validation. Before opening its outcome log, agree to r
 
 ## Predict before looking {#holdout}
 
-The held-out class arrives at the usual six times. Three places are available. Students 1, 2, 3, 4 and 6 actually start at 0, 4, 8, 10 and 12. Student 5 is refused. Predict using only the arrival times, then compare.
+The held-out class arrives at the usual six times. Three student places are available. The inspector works without breaks and immediately takes the next waiting job. Students 1, 2, 3, 4 and 6 actually start at 0, 4, 8, 10 and 12. Student 5 is refused. Predict using only the arrival times, then compare.
 
 ::: compute Audit the errors at two levels
 ```python
@@ -78,7 +78,7 @@ same([sum(t>4 for t in z) for z in [[0,3,6,5,3],[0,2,4,4,3]]],[2,0])
 ::::
 
 :::: exercise Selection bias {#ex-5-3} ★★★
-A new timing sheet contains only inspections finished by minute 10. Explain a bias and propose a repair.
+A new timing sheet contains only inspections finished at or before minute 10. Explain a bias and propose a repair.
 ::: solution nocheck
 Among jobs starting at 8, a two-minute job can appear but a four-minute job cannot. Follow all starts in the chosen interval until completion. Record refused attempts separately because they never have a measured service time.
 :::

@@ -12,9 +12,9 @@ goals:
 
 ## Fix the experiment {#design}
 
-For a compressed class use arrivals 0, 1, 2, 3, 3, 9, with three places including inspectors’ stations. Draw each inspection independently as two or four minutes with equal probability. The outcome is the number of refusals per class. Estimate the mean reduction from one to two inspectors, taking one complete class as a replication. Students within a class share a queue and their outcomes can be dependent.
+For a compressed class use arrivals 0, 1, 2, 3, 3, 9, with a total of three student places. Two inspectors can serve two students in parallel, leaving one waiting place when both are busy. Draw each inspection independently as two or four minutes with equal probability. The outcome is the number of refusals per class. Estimate the mean reduction from one to two inspectors, taking one complete class as a replication. Students within a class share a queue and their outcomes can be dependent.
 
-Generate all six potential durations before either run. If student 4 is refused under one policy, student 5 still gets the fifth draw in both. Drawing only upon service would let different students inherit the same random value. Matching helps precision when the two refusal counts are positively correlated.
+Generate all six potential durations before either run. If student 4 is refused under one policy, student 5 still gets the fifth draw in both. Drawing only upon service would let different students inherit the same random value. Matching helps precision when the two refusal counts are positively correlated. For one- and two-inspector counts $X$ and $Y$, the paired difference has variance $\operatorname{Var}(X)+\operatorname{Var}(Y)-2\operatorname{Cov}(X,Y)$. Independent runs would lose the covariance term.
 
 ## Repeat complete classes {#paired}
 
@@ -27,6 +27,7 @@ from statistics import mean, stdev
 from math import sqrt
 
 def refused(crew, durations):
+    assert crew in (1, 2) and len(durations) == 6
     free = [0]*crew
     ends = []
     for a,d in zip([0,1,2,3,3,9], durations):

@@ -14,13 +14,15 @@ goals:
 
 **Verification** asks whether the implementation follows the specified model. **Validation** asks whether that model serves its intended use at the real desk. Testing the code against hand calculations addresses the first question. Observing how desk staff actually handle ties addresses the second.
 
-For the one-inspector, arrival-order model, we can assign a future finish as soon as a job is admitted. No later arrival can push ahead of it. Count previous finishes strictly later than this arrival to recover occupancy. This avoids both the event heap and the explicit queue. It would need revision if urgent jobs could jump the line.
+For the one-inspector, arrival-order model, we can assign a future finish as soon as a job is admitted. Use a list of nonnegative arrival times sorted in ascending order, retaining student order for ties. No later arrival can push ahead of an admitted job. Count previous finishes strictly later than this arrival to recover occupancy. This avoids both the event heap and the explicit queue. It would need revision if urgent jobs could jump the line.
 
 ## Compare histories and totals {#oracle}
 
 ::: compute Test room limits and timing independently
 ```python
 def reference(arrivals, places):
+    assert places >= 1 and all(t >= 0 for t in arrivals)
+    assert arrivals == sorted(arrivals)
     admitted, refused = [], []
     for j,a in enumerate(arrivals, 1):
         occupied = sum(f > a for _,_,f in admitted)
@@ -37,7 +39,8 @@ assert reference([0, 0], 1)[1] == [2]
 jobs, refused = reference([0,1,2,5,5,9], 3)
 assert refused == [5]
 assert [f for _,_,f in jobs] == [3,6,9,12,15]
-levels = [sum(a <= t < f for _,a,f in jobs) for t in range(15)]
+stop = max((f for _,_,f in jobs), default=0)
+levels = [sum(a <= t < f for _,a,f in jobs) for t in range(stop)]
 assert max(levels) <= 3
 assert sum(levels) == sum(f-a for _,a,f in jobs)
 print(jobs, refused)

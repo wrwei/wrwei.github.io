@@ -12,7 +12,7 @@ goals:
 
 ## Describe the state {#state}
 
-One inspector serves the first student in line. The room holds three people **including** the one being served. A student who finds it full leaves and does not retry in this run. The state consists of the current job, an ordered waiting list and a calendar of future events. Between events the head count is constant.
+One inspector serves the first student in line. The room has three student places **including** the one at the inspection station. The inspector does not use a student place. A student who finds it full leaves and does not retry in this run. The state consists of the current job, an ordered waiting list and a calendar of future events. Between events the head count is constant.
 
 A departure releases its place first. At equal times process departures, then arrivals by student number. At minute 5 students 2 and 3 are inside. Number 4 takes the last place and 5 is turned away. At minute 9 student 3 departs before 6 arrives.
 
@@ -102,7 +102,7 @@ Student 3 finds 1 and 2 inside. At 5, student 4 joins 2, filling the room before
 - [ ] Only a waiting student
 - [ ] Only the student in service
 - [x] Either student
-> Capacity counts everyone inside.
+> Capacity counts all students inside.
 
 ? When is a departure scheduled?
 - [x] At service start

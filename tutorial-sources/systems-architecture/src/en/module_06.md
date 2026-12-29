@@ -14,7 +14,7 @@ goals:
 
 A working booking link allows normal automated collection. When it fails, the kiosk can still point students to the help desk if the local timer, display and supply work. During a site outage even that route disappears. The lecturer now asks a separate question. Can an arriving student still find the staffed desk if any single element is unavailable? This wayfinding objective has no two-second timing claim and confers no authority to release a kit.
 
-Assume the desk remains staffed and reachable. Model each route as a set of elements that must all work. The local direction requires power P, kiosk K including timer and screen A. A second independent sign controller B with its own screen shares P. A proposed printed direction S is fixed at the entrance and legible under ambient light. Its visibility must be tested.
+Assume the desk remains staffed and reachable. Here the letters name physical elements, separate from the earlier function labels. A route works exactly when all its elements work. The first route needs power P, kiosk K with its timer, and screen A. A separate sign controller B with its own screen shares P. A proposed printed direction S is fixed at the entrance and legible under ambient light. Its visibility must be tested.
 
 ## Remove one support at a time {#cuts}
 
@@ -71,7 +71,7 @@ When the printed sign is absent, does loss of P and K form a minimal cut for the
 ::: solution
 It disables both routes, but P alone already does that. Removing K from the failure set leaves both disabled, so the larger set is redundant.
 ```check
-same(len(set('PK') & set('PB')),1)
+same(all('P' in route for route in ('PKA','PB')),True)
 ```
 :::
 ::::

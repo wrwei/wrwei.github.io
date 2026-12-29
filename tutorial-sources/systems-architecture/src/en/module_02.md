@@ -97,9 +97,9 @@ Building a dictionary can overwrite the first row. Group original rows by functi
 - [ ] Kiosk and registry
 > The booking reply now goes to the controller.
 
-? What does a crossing count omit?
-- [ ] Its two owners in the input
-- [ ] Logical dependencies in the input
+? Which information is missing from each printed plan?
+- [ ] The two endpoints of each crossing
+- [ ] The logical flow name for each crossing
 - [x] Actual network traffic volume
 > Retries and payload sizes need a separate analysis.
 ```

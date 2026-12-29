@@ -12,9 +12,9 @@ goals:
 
 ## Give the observer a dictionary {#vocabulary}
 
-A **requirement** here is an agreed, checkable obligation on the collection service. The teaching pilot includes only valid, assigned bookings presented by card at a staffed site. Each starts one attempt. Start timing at the reader's first registration of that presentation. Stop at the first complete message visible at the kiosk. Record both events on a common millisecond clock. A request that fails to register must be logged separately as a failure to enter the service and investigated before sign-off.
+A **requirement** here is an agreed, checkable obligation on the collection service. The teaching pilot includes only valid, assigned bookings presented by card at a staffed site. Each starts one attempt. Start timing at the reader's first registration of that presentation. Stop when the first complete, valid direction becomes visible at the kiosk. Record both events on a common millisecond clock. A request that fails to register must be logged separately as a failure to enter the service and investigated before sign-off.
 
-The message READY identifies the assigned bay and permits collection. REFER points to the staffed desk and puts the attempt in review. A blank, a spinner and an internal reply are none of these. For this exercise use whole milliseconds with negligible measurement error. The student and clerk propose 2,000 ms as a trial target. A referral can follow an immediate problem or a timeout. Its suitability remains a validation question.
+The message READY identifies the assigned bay and permits collection. REFER points to the staffed desk and puts the attempt in review. A blank, a spinner and an internal reply are none of these. For this exercise use whole milliseconds with negligible measurement error. The student and clerk propose 2,000 ms as a trial target. To cover immediate problems as well as timeouts, add a transition from Waiting to Review when the service detects a problem and refers the student. Whether the target meets the student’s need remains a validation question.
 
 ## Split the claims {#obligations}
 
@@ -38,7 +38,7 @@ cases = [
     ('READY', 2000, ['h1','h1'], []),
     ('REFER', 800, [], ['auto']),
     ('READY', 700, ['h2','h3'], []),
-    ('SPINNER', 2, [], [])
+    ('SPINNER', 5000, [], [])
 ]
 for case in cases:
     print(inspect(*case))
@@ -50,7 +50,7 @@ assert inspect('REFER', 900, [], []) == (True, True, True)
 (True, False, True)
 (False, True, True)
 ```
-The first column gives one contribution to R1. It cannot decide the whole batch. The second case violates R3 despite a fast referral. Assume the observer checked the message contents and tagged events occurring in review. The code cannot infer either from timing alone.
+The first column gives one contribution to R1. It cannot decide the whole batch. The last case shows only a spinner throughout the 5,000 ms observation window. A spinner followed by a timely valid direction would count as a success. The second case violates R3 despite a fast referral. Assume the observer checked the message contents and tagged events occurring in review. The code cannot infer either from timing alone.
 :::
 
 ## Challenge the whole set {#gap}

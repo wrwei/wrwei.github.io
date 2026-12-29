@@ -19,4 +19,4 @@ For independent exponential lifetimes with non-informative right censoring, use 
 
 For task duration $X$, maintainability is $P(X\le t)$. For a complete sample of size $n$, sort times and select rank $\lceil np\rceil$ for the empirical quantile at $0<p\le1$. Start counting at one.
 
-With independent identically distributed cycles of finite positive means, $A_\infty=E[U]/(E[U]+E[D])$. For independent exponential up and down intervals with rates $\lambda,\mu$, $A(t)=A_\infty+(A(0)-A_\infty)e^{-(\lambda+\mu)t}$.
+For independent, identically distributed cycles with finite positive mean up and down times, the long-run time fraction is $A_\infty=E[U]/(E[U]+E[D])$. The probability of being operational at a given instant need not converge to this fraction. With independent exponential up and down intervals of rates $\lambda,\mu$, it does converge and $A(t)=A_\infty+(A(0)-A_\infty)e^{-(\lambda+\mu)t}$.

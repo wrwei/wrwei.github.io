@@ -13,4 +13,4 @@ Bring fractions, simple equations and enough Python to follow a loop. No modelli
 
 Download [seven experiments](systems-thinking-code.zip), extract the folder and run `python module_01.py` with Python 3.10 or later, assertions enabled. Only the standard library is needed. Keep a decision journal with three columns for an assumption, an observation that could overturn it and the person who could act.
 
-Use the [reference sheet](formulas_EN.html), [glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html). Continue with [Requirements Engineering](../requirements-engineering/index.html) to turn the lecturer's need into acceptance evidence, or [Systems Simulation](../systems-simulation/index.html) for richer experiments.
+Use the [reference sheet](formulas_EN.html), [glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html). Continue with [Requirements Engineering](../requirements-engineering/index.html) to turn the lecturer's need into acceptance evidence, or [Modelling and Simulation](../systems-simulation/index.html) for richer experiments.

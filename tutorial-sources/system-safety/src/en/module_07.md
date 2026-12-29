@@ -12,7 +12,7 @@ goals:
 
 ## Agree the model with the club {#scope}
 
-Start with an unsaved revision 0 and a blocked panel. An edit creates the next revision. Save creates a complete record of the current revision. Check offers Clear only when the saved revision matches. Press attempts to clear and ends the trace on removal. Actions are indivisible. The model retains the latest save, assumes unique revisions within a single session and excludes damaged copies. The full club still needs evidence for those assumptions.
+Start with an unsaved revision 0 and a blocked panel. An edit creates the next revision. Save creates a complete record of the current revision. Check offers Clear only when the saved revision matches. Press attempts to clear and ends the trace on removal. Actions are indivisible. The model retains the latest save, assumes unique revisions within a single session and excludes damaged copies. The full club still needs evidence for those assumptions. The single saved number represents the most recent completed record. Updating that number does not erase archived copies. Because the trace ends at removal, it cannot test whether a copy survives later cleanup.
 
 | Policy | After an edit | At a press |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Start with an unsaved revision 0 and a blocked panel. An edit creates the next r
 | recheck | Retain invitation | Also compare the saved revision |
 | revoke | Withdraw invitation | Also compare the saved revision |
 
-The code abbreviates edit, save, check and press as E, S, C and P. For H1 record the first misleading invitation. For L1 record actual removal without a copy. For L2 use a narrower progress check. Immediately after saving a stable board, a check followed by a press must complete the handover. This does not establish a time deadline if actions can be delayed indefinitely.
+The code abbreviates edit, save, check and press as E, S, C and P. For H1 record the first misleading invitation. For L1 record actual removal without a copy. For L2 test a limited progress claim. Immediately after saving a stable board, a check followed by a press must complete the handover in this model. This tests whether a handover can succeed in that sequence. It cannot establish the deadline in [S2](module_01_EN.html#compete) when actions may be delayed indefinitely.
 
 ## Search short traces first {#explore}
 
@@ -60,7 +60,12 @@ def shortest(policy):
 for policy in ('latch', 'recheck', 'revoke'):
     print(policy, shortest(policy))
     assert replay('SCP', policy) == (False, False, True)
+    for prefix in product('ESCP', repeat=2):
+        word = ''.join(prefix)
+        if not replay(word, policy)[2]:
+            assert replay(word + 'SCP', policy)[1:] == (False, True)
 assert shortest('latch') == ['SCE', 'SCEP']
+assert shortest('recheck') == ['SCE', None]
 assert shortest('revoke') == [None, None]
 ```
 ```output
@@ -68,7 +73,7 @@ latch ['SCE', 'SCEP']
 recheck ['SCE', None]
 revoke [None, None]
 ```
-SCE saves, checks and edits. The first two policies still show an invitation. Appending P makes the first lose the pattern, while the second refuses the press. The third avoids both witnesses up to length five. The progress assertion examines one specific stable sequence. Try prefixing it with every two-action history that has not already completed removal.
+SCE saves, checks and edits. The first two policies still show an invitation. Appending P makes the first lose the pattern, while the second refuses the press. The third avoids both witnesses up to length five. The assertions also test a stable SCP handover after every two-action prefix that has not ended the trace. The final pair of flags must say that no loss occurred and removal completed. This tests progress with a prescribed ending. The search includes histories with no press, too, so it cannot establish that every history completes.
 :::
 
 ## Go beyond the bound carefully {#argue}
@@ -100,7 +105,7 @@ A save and a check are needed to offer permission. A subsequent edit must invali
 :::: exercise A broken premise {#ex-7-3} ★★★
 Use F for an incomplete save carrying the correct number. Give a losing trace for revoke if comparison still uses revision alone. Repair the argument.
 ::: solution nocheck
-FCP makes the numbers agree but leaves no complete record. Checking and pressing both accept. Strengthen the guard to compare actual stored content as well as identity, then establish that the compared record remains intact through removal.
+FCP makes the numbers agree but leaves no complete record. Checking and pressing both accept. A guard at removal that compares stored content as well as identity can prevent L1. To exclude H1 too, use the full comparison when offering Clear and revoke the invitation if a later partial save invalidates that evidence. Preserve the compared record through removal and for the agreed retention period.
 :::
 ::::
 

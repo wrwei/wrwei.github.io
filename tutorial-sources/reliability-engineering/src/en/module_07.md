@@ -22,7 +22,7 @@ The fictional gallery has three credits. Another renderer costs two. A kit costs
 | Mean up hours in continuous trials | 15 | 24 with two copies |
 | Restoration minutes | 8, 9, 30, 13, 22 | 6, 7, 10, 9, 18 with kit |
 
-Use mission probabilities as scenario inputs. Use a separate cycle model fitted to continuous trials, where shows are not reset every hour. Treat drill averages as provisional mean downtimes for either architecture. This assumes the kit affects only recovery and that maintaining two copies adds no extra downtime. Challenge both assumptions in the report.
+Assume display success is independent of the file and the renderers, as in [Module 3](module_03_EN.html#blocks). Use mission probabilities as scenario inputs. Use a separate cycle model fitted to continuous trials, where shows are not reset every hour. Treat drill averages as provisional mean downtimes for either architecture. This assumes the kit affects only recovery and that maintaining two copies adds no extra downtime. Challenge both assumptions in the report.
 
 ## Check every design {#screen}
 
@@ -73,9 +73,10 @@ Starting from the full bid, reduce changeover success to 0.90. Separately add on
 :::: exercise A missing minute {#ex-7-1} ★
 Add one minute to every kit drill. How many meet ten minutes?
 ::: solution
-The times become 7, 8, 11, 10 and 19. Only three pass, so even the full bid misses the drill requirement.
+The times become 7, 8, 11, 10 and 19. Only three pass, so even the full bid misses the drill requirement. If logging delays restoration, mean downtime rises to 11 minutes and time availability becomes $24/(24+11/60)\approx0.99242$, still above 0.99. Logging after service resumes would fall outside this clock.
 ```check
 same(sum(d+1 <= 10 for d in [6,7,10,9,18]),3)
+rounds(24/(24+Rational(11,60)), '0.99242')
 ```
 :::
 ::::
@@ -83,9 +84,12 @@ same(sum(d+1 <= 10 for d in [6,7,10,9,18]),3)
 :::: exercise File limit {#ex-7-2} ★★
 For two perfect-changeover copies, find the greatest allowed file failure probability.
 ::: solution
-Solve $0.99(1-c)(1-0.04^2)\ge0.975$. This gives $c\le1-0.975/(0.99(1-0.04^2))$, about 0.0136. The base and stress assumptions lie on opposite sides.
+Solve $0.99(1-c)(1-0.04^2)\ge0.975$. This gives $c\le1-0.975/(0.99(1-0.04^2))$. The bound is approximately 0.01357323. If specifying a maximum in steps of 0.0001, use 0.0135. Rounding up to 0.0136 would permit a reliability of 0.9749735424, below target. The base and stress assumptions lie on opposite sides.
 ```check
-rounds(1-Rational(975,1000)/(Rational(99,100)*(1-Rational(4,100)**2)),'0.0136')
+limit_c = 1-Rational(975,1000)/(Rational(99,100)*(1-Rational(4,100)**2))
+rounds(limit_c, '0.01357323')
+holds(Rational(135,10000) <= limit_c < Rational(136,10000))
+rounds(Rational(99,100)*(1-Rational(136,10000))*(1-Rational(4,100)**2), '0.9749735424')
 ```
 :::
 ::::

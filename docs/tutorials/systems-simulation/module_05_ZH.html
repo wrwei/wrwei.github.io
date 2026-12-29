@@ -22,7 +22,7 @@
 <p>留出另一个班用于确认。打开结果记录前先约定，本次回放要求拒收人数完全相符，获接待者平均等待时间与观测相差不超过半分钟。这是本次排班练习所用的局部容差。即使通过一次回放，证据仍有限。</p>
 <span class="section-anchor" id="holdout"></span>
 <div class="section-header"><span class="section-num">2</span><h2>先预测再看记录</h2></div>
-<p>留出班级按原六个时刻到达。房间有三个位置。实际记录中，1、2、3、4、6 号分别在 0、4、8、10、12 开始检查，5 号被拒。仅用到达时刻做预测，再进行比较。</p>
+<p>留出班级按原六个时刻到达。房间有三个学生名额。检查员中途不休息，只要有人在等，就立即开始下一项检查。实际记录中，1、2、3、4、6 号分别在 0、4、8、10、12 开始检查，5 号被拒。仅用到达时刻做预测，再进行比较。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">分两层核查误差</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import mean
 
@@ -86,7 +86,7 @@ True False</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">选择偏差</span></div>
-<p>新计时表只列出第 10 分钟前完成的检查。解释可能的偏差并提出修正方案。</p>
+<p>新计时表只列出不晚于第 10 分钟完成的检查。解释可能的偏差并提出修正方案。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>第 8 分钟开始的任务中，两分钟任务能入表，四分钟任务却不能。应跟踪指定区间内开始的所有任务直至结束。被拒的尝试没有实测服务时长，需另行登记。</p>
 </div></details>

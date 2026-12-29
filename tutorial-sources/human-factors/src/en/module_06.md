@@ -44,7 +44,7 @@ Each layout succeeds five times. One person improves from failure to success and
 
 ## Look at the order labels {#interpret}
 
-In both complete AB pairs B wins. In both complete BA pairs A wins. A second-attempt advantage could explain the signs. Inspect the failed trials, recruit across relevant experience levels and repeat with fresh tasks. For a large learning effect, compare independent groups on their first attempt. Seek consent and use synthetic accounts.
+In both complete AB pairs B wins. In both complete BA pairs A wins. A second-attempt advantage could explain the signs. The four people who succeeded twice are a selected subset. Their times cannot tell us how fast the two people who changed outcome would be on a successful return with both designs. Inspect the failed trials, recruit across relevant experience levels and repeat with fresh tasks. For a large learning effect, compare independent groups on their first attempt. Seek consent and use synthetic accounts.
 
 ## Exercises {#exercises}
 

@@ -3,7 +3,7 @@ title: Who gets a say in collection?
 part: 1
 minutes: 45
 needs: Simple sets and a willingness to question a design proposal
-lead: A lecturer asks for collection by phone. A student arrives with a flat battery. Find out which part of the proposal really matters to each person.
+lead: The budget holder proposes collection by phone. A student arrives with a flat battery. Find out which part of the proposal really matters to each person.
 goals:
   - Separate a stakeholder need from a suggested mechanism
   - Plan interviews around concrete incidents
@@ -12,12 +12,12 @@ goals:
 
 ## Ask for the last difficult morning {#listen}
 
-A university lends recording kits before class. The budget holder proposes a phone application. A **stakeholder** can influence the service or be affected by it. The budget holder can authorise spending, yet the student with a flat battery bears a consequence that never appears in a purchase order. Observe one busy collection, then interview each role separately to avoid silently adopting the most senior person's solution.
+A university lends recording kits before class. The budget holder, acting as the buyer, proposes a phone application. A **stakeholder** can influence the service or be affected by it. The budget holder can authorise spending, yet the student with a flat battery bears a consequence that never appears in a purchase order. Observe one busy collection, then interview each role separately to avoid silently adopting the most senior person's solution.
 
 | Source | Incident to reconstruct | Candidate need |
 | --- | --- | --- |
 | Student | Battery ran out in the queue | N1. Know promptly whether to collect or seek help, including without a phone |
-| Custodian | Two receipts appeared for one booking | N2. Keep one accountable handover per booking |
+| Custodian | Two receipts appeared for one booking | N2. Prevent duplicate handovers and keep each transfer accountable |
 | Clerk | Someone waited beside a silent bay | N3. Recover a stalled collection under supervision |
 
 Ask the student “What did you do next and how did you know where to go?” Ask the clerk to demonstrate the last intervention and compare its timestamps with the student's account. Record disagreements. Two receipts could mean a reprint. Observe physical custody before inferring two handovers.

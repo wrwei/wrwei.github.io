@@ -85,7 +85,7 @@ Retain an old approval 7 and start a different unsaved board numbered 7. Equalit
 ## Check yourself {#quiz}
 
 ```quiz
-? What changes after a valid approval?
+? In the losing trace, what changes after a valid approval?
 - [ ] The old receipt’s spelling
 - [x] The board revision
 - [ ] The definition of L1

@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Two valid tickets, one disputed entry · Systems of Systems and Resilience</title>
-  <meta name="description" content="The exchange accepts a ticket at the same instant the theatre refuses it. Both systems parsed the message successfully. Locate the disagreement.">
+  <meta name="description" content="At 19:30 the exchange still accepts a ticket. The theatre treats 19:30 as the first excluded instant. Both systems parsed the message successfully. Locate the disagreement.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a><a href="systems-of-systems-code.zip">Python examples (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Systems of Systems and Resilience · Independent systems, shared outcomes</div>
   <h1 class="module-title"><span class="title-n">Module 2</span>Two valid tickets, one disputed entry</h1>
-  <p class="module-lead">The exchange accepts a ticket at the same instant the theatre refuses it. Both systems parsed the message successfully. Locate the disagreement.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The ticket exchange in Module 1 and basic time arithmetic</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish structure from meaning and agreed action</li><li>Preserve identity and time when crossing a boundary</li><li>Design boundary cases that test both operators</li></ul></section>
+  <p class="module-lead">At 19:30 the exchange still accepts a ticket. The theatre treats 19:30 as the first excluded instant. Both systems parsed the message successfully. Locate the disagreement.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The ticket exchange in Module 1 and basic time arithmetic</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish structure from meaning and agreed action</li><li>Preserve identity and time when crossing a boundary</li><li>Design boundary cases that test both operators</li></ul></section>
   <div class="content"><span class="section-anchor" id="schema"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Can both sides read the fields?</h2></div>
 <p>A booking carries an issuer, a local reference, a performance and two times. The exchange treats a reference as text scoped to the issuer. The theatre imports it as a number. Both accept <code>007</code>. Trouble arrives when issuer A also sells <code>7</code> or issuer B sells <code>007</code>. A local key has escaped its namespace.</p>

@@ -3,7 +3,7 @@ title: What counts as a successful return?
 part: 1
 minutes: 45
 needs: Basic fractions and Python lists
-lead: A library return kiosk accepts every scan in a trial. Three visitors still ask whether they can leave. Trace the task past the last button press.
+lead: A library return kiosk accepts every scan in a trial. Only half of the visitors complete the whole task. Trace the task past the last button press.
 goals:
   - Describe a task from the visitor’s point of view
   - Distinguish the intended task from the observed activity
@@ -23,6 +23,7 @@ A **hierarchical task analysis** separates a goal into subgoals and a plan descr
 | Goal | Evidence at the kiosk | Next step |
 | --- | --- | --- |
 | Identify book | Correct title shown | Check tray status |
+| Handle rejection | Tray unavailable or wrong title | Keep the book and ask staff |
 | Hand over | Tray acknowledges this book | Wait for account update |
 | Confirm | Matching record cleared and visible | Finish or start next book |
 | Resolve uncertainty | No confirmation after handover | Keep reference and contact staff |
@@ -31,7 +32,7 @@ A plan is a prediction. Observe the **activity** people actually perform. A visi
 
 ## Follow six attempts {#measure}
 
-For this exercise count one attempt when a visitor starts a single-book task. Success requires a scan, physical handover, an account update and correct understanding at departure. In a trial, check the last item by asking the visitor to describe the outcome. All data in this course are constructed examples.
+For this exercise count one attempt when a visitor starts a single-book task. Success requires a scan, physical handover, an account update and correct understanding at departure. In a trial, check the last item by asking the visitor to describe the outcome. Each row below follows one visitor through those four steps. A one means the condition was met. A zero means it was not met, including a step the visitor never reached. All data in this course are constructed examples.
 
 ::: compute Compare the scanner and the whole task
 ```python
@@ -48,7 +49,7 @@ assert all(a >= b for a,b in zip(counts,counts[1:]))
 [6, 5, 4, 3]
 whole task 3 of 6
 ```
-Each column counts attempts that have passed every step so far. The second row records a completed return that the reader could not confirm. The third is a pending transaction. A screen change might help both readers understand their state but cannot complete the third transaction by itself.
+Each number in the output list counts attempts that have passed every step so far. The second row records a completed return that the reader could not confirm. The third is a pending transaction. A screen change might help both readers understand their state but cannot complete the third transaction by itself.
 :::
 
 ## Exercises {#exercises}

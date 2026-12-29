@@ -19,7 +19,7 @@
   <div class="content"><span class="section-anchor" id="views"></span>
 <div class="section-header"><span class="section-num">1</span><h2>让每个视图回答一个问题</h2></div>
 <p>学生刷卡领取录音套件。教师希望学生及时得到有用的指引。保管员只允许预约有效且柜位已就绪的学生领取。<strong>架构</strong>描述主要要素、它们之间的关系及决定其行为的设计决策。逻辑视图解释需要哪些工作。物理视图指出执行这些工作的人员、硬件与软件。时序视图解释结果何时能够出现。</p>
-<p>本课研究读卡器登记刷卡后的一次正常尝试。请求已经带有预约分配时确定的候选柜位编号。这项假设很重要。有了它，才能在核对预约的同时检查柜位。仅凭柜位就绪不能放行。</p>
+<p>以读卡器登记刷卡为零时刻。随后功能 P 根据该事件和预约时的分配信息组装请求。请求包含预约编号、新的尝试编号与候选柜位编号。这项假设很重要。有了它，才能在核对预约的同时检查柜位。仅凭柜位就绪不能放行。</p>
 <span class="section-anchor" id="functions"></span>
 <div class="section-header"><span class="section-num">2</span><h2>写出转换过程与输出</h2></div>
 <div class="table-wrap"><table>
@@ -33,8 +33,8 @@
 <tbody>
 <tr>
 <td>P。登记尝试</td>
-<td>刷卡</td>
-<td>尝试编号与候选柜位</td>
+<td>读卡结果与分配信息</td>
+<td>预约编号、尝试编号与候选柜位</td>
 </tr>
 <tr>
 <td>B。核对预约</td>
@@ -108,7 +108,7 @@ blocked B,D,M</code></pre></div>
 </div>
 <span class="section-anchor" id="boundary"></span>
 <div class="section-header"><span class="section-num">3</span><h2>改动一项假设</h2></div>
-<p>如果只有 B 能确定分配的柜位，C 就须等待 B。即使设备完全相同，依赖变化也会改变响应时间。把这项决策与图一起记录。否则，“并行检查”的标注会掩盖对卡片请求内容的依赖。</p>
+<p>如果只有 B 能确定分配的柜位，C 就须等待 B。即使设备完全相同，新依赖也可能延迟决策。把这项决策与图一起记录。否则，“并行检查”的标注会掩盖对卡片请求内容的依赖。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">两份回复到达</span></div>
@@ -132,7 +132,7 @@ blocked B,D,M</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项功能使用两份独立检查结果？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">P</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">M</button></li></ol><div class="quiz-expl" hidden>决策汇合预约与柜位结果。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项功能汇合 B 与 C 的检查结果？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">P</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">M</button></li></ol><div class="quiz-expl" hidden>决策汇合预约与柜位结果。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>B 和 C 为何可以重叠？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">其中一个总先完成</button></li><li><button type="button" class="quiz-opt" data-i="1">两者使用相同硬件</button></li><li><button type="button" class="quiz-opt" data-i="2">P 提供候选柜位</button></li></ol><div class="quiz-expl" hidden>在该模型中，两者都无需对方输出。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>依赖层次没有说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实际执行时间</button></li><li><button type="button" class="quiz-opt" data-i="1">哪个功能在 M 之前</button></li><li><button type="button" class="quiz-opt" data-i="2">已列出的提供方</button></li></ol><div class="quiz-expl" hidden>仅靠先后关系得不到持续时间。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

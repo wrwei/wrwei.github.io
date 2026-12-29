@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>队伍移到哪里去了？ · 体系工程与韧性</title>
-  <meta name="description" content="铁路乘客改乘渡轮。渡轮载客增加，剧院入场人数却没有改善。跟踪乘客通过共用入口的过程。">
+  <meta name="description" content="铁路乘客改乘渡轮。船位从 60 增至 70，多送来十人，剧院入场人数却没有增加。跟踪乘客通过共用入口的过程。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 相互作用与扰动</div>
   <h1 class="module-title"><span class="title-n">模块 4</span>队伍移到哪里去了？</h1>
-  <p class="module-lead">铁路乘客改乘渡轮。渡轮载客增加，剧院入场人数却没有改善。跟踪乘客通过共用入口的过程。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1、3 的容量与路径</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在分流时保持人数守恒</li><li>利用共用资源给出通过量上界</li><li>追踪晚到客流对下一场演出的影响</li></ul></section>
+  <p class="module-lead">铁路乘客改乘渡轮。船位从 60 增至 70，多送来十人，剧院入场人数却没有增加。跟踪乘客通过共用入口的过程。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1、3 的容量与路径</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在分流时保持人数守恒</li><li>利用共用资源给出通过量上界</li><li>追踪晚到客流对下一场演出的影响</li></ul></section>
   <div class="content"><span class="section-anchor" id="split"></span>
 <div class="section-header"><span class="section-num">1</span><h2>别漏掉原有乘客</h2></div>
 <p>同一入场时段内有 60 人原计划乘铁路，40 人原计划乘渡轮。铁路容量降到 30。渡轮有 60 个位置，原有 40 人优先，可再接纳 30 名受影响乘客中的 20 人。假定来得及改乘，也没有其他路线。对未获服务的乘客，只在首次受阻处统计一次。</p>
@@ -78,7 +78,7 @@ for ferry in (40,60,70):
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>每行什么量保持不变？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">门口队伍的长度</button></li><li><button type="button" class="quiz-opt" data-i="1">总人数 100</button></li><li><button type="button" class="quiz-opt" data-i="2">入场人数</button></li></ol><div class="quiz-expl" hidden>每人在本时段只有一个结果。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>两条路线共用什么资源？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">入场服务台</button></li><li><button type="button" class="quiz-opt" data-i="1">铁路站台</button></li><li><button type="button" class="quiz-opt" data-i="2">渡轮甲板</button></li></ol><div class="quiz-expl" hidden>增加路线绕不开这个共用环节。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里什么把相邻时段联系起来？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">票面颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">上年平均值</button></li><li><button type="button" class="quiz-opt" data-i="2">结转的未完成工作</button></li></ol><div class="quiz-expl" hidden>改签会占用后续容量。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里什么把相邻时段联系起来？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">先前时段结余的入场名额</button></li><li><button type="button" class="quiz-opt" data-i="1">为上一批人预留的船位</button></li><li><button type="button" class="quiz-opt" data-i="2">结转的未完成工作</button></li></ol><div class="quiz-expl" hidden>改签会占用后续容量。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">何时会错过接驳？</span></a>
   <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">服务何时算恢复？</span></a></nav></main></div>

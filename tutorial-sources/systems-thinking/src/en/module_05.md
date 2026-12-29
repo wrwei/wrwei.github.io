@@ -34,12 +34,12 @@ for chance in (0, 30, 80):
 30 {'standard': 112.0, 'adjustable': 114.0, 'trial': 110.2} trial
 80 {'standard': 132.0, 'adjustable': 114.0, 'trial': 117.2} adjustable
 ```
-For the large case the trial leads directly to adjustable bays. At 30% the best immediate commitment costs 112 on average. Perfect information before its fee would cost 104.2 on average, so the most worth paying is 7.8. At 80% ordering adjustable bays immediately wins. Expected expenditure alone ignores a hard spending ceiling.
+After the trial choose standard bays for a small case and adjustable bays for a large one. At 30% the best immediate commitment costs 112 on average. With perfect information the expected installation cost is $0.7(100)+0.3(114)=104.2$. The information is worth at most $112-104.2=7.8$, leaving an expected saving of 1.8 after the trial fee. At 80% ordering adjustable bays immediately wins. Expected expenditure alone ignores a hard spending ceiling.
 :::
 
 ## Specify a decision gate {#gate}
 
-Before paying, name the owner, evidence, alternatives and deadline. The purchasing lead will authorise a standard order only if the supplier confirms the case revision and a witnessed insertion and removal test succeeds before the order closes. If the revision is unknown, the perfect-information assumption fails. Seek a later order date or evaluate adjustable bays against the ceiling. Pair each commitment with a later check, as in the [MBSE life cycle lesson](../mbse/MBSE_Module2_SELifecycle_EN.html).
+Suppose the university now adds an evidence requirement to the cost comparison. This **decision gate** names an owner, required evidence, alternatives and a deadline. The purchasing lead will authorise a standard order only if the supplier confirms the case revision and a witnessed insertion and removal test succeeds before the order closes. If the revision is unknown, the perfect-information assumption fails. Seek a later order date or evaluate adjustable bays against the ceiling. Pair each commitment with a later check, as in the [MBSE life cycle lesson](../mbse/MBSE_Module2_SELifecycle_EN.html).
 
 ## Exercises {#exercises}
 
@@ -64,9 +64,9 @@ same(max(106,120),120)
 ::::
 
 :::: exercise A misclassified case {#ex-5-3} ★★★
-At 30%, one in four large cases is mistaken for small. All small cases are identified correctly. Keep the trial fee. Should the mean-cost decision change?
+At 30%, one in four large cases is mistaken for small. All small cases are identified correctly. Keep the trial fee. Comparing the three original policies on mean cost alone, should the decision change?
 ::: solution
-A missed large case adds 26 relative to choosing adjustable bays. Its probability is 0.075. Add 1.95 to 110.2 to reach 112.15. Immediate standard now narrowly beats the trial at 112. Check the error estimate before committing.
+Misclassification adds $140-114=26$ to the correct large-case branch. Both branches pay the same trial fee. The chance of this error is $0.30(0.25)=0.075$. Add $0.075(26)=1.95$ to 110.2 to reach 112.15. Ordering standard bays immediately costs 112 on average, narrowly beating the trial. If the evidence gate also applies, the immediate standard order may be unavailable. Check feasibility before committing.
 ```check
 same(11020+3*26*100//40,11215)
 ```

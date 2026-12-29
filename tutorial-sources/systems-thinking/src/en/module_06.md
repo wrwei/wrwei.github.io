@@ -21,9 +21,9 @@ An old desk stops new lending at 17:00 on Friday. Three loans remain open. On Mo
 | Switch | New desk alone | Slips processed once and receipts checked |
 | Close | Old desk read-only until release | Custodian accepts records and open obligations |
 
-## An equal count hides two errors {#compare}
+## An equal count hides missing and mismatched loans {#compare}
 
-Use immutable loan IDs as keys and kit serial numbers as values. Look for missing and unexpected IDs in both directions, then compare assignments on their intersection. Check duplicate IDs before converting rows into a dictionary, since a later row could otherwise overwrite the first.
+Use immutable loan IDs as keys and kit serial numbers as values. Look for missing and unexpected IDs in both directions, then compare assignments on their intersection. A dictionary keeps only the last value for each key. Compare its size with the original row count before trusting it. Also check that no serial number appears on two open loans.
 
 ::: compute Rehearse the switch and process a delayed slip
 ```python
@@ -61,7 +61,7 @@ The rehearsal loses 23, creates 24 and changes 22's kit. Stop and restore the si
 
 ## When can we go back? {#rollback}
 
-Before the switch, the old snapshot plus all slips can reconstruct the state. After the first new issue, restoring Friday's snapshot alone would make a borrowed kit appear available. Freeze again and reconcile all new transactions against custody before choosing the authoritative register. Keep a staffed return point until both the data owner and the person taking physical custody confirm transfer.
+Before the switch, the old snapshot plus all slips can reconstruct the state. After new issues, Friday's snapshot alone can show a borrowed kit as available if it was free on Friday. If kit B was returned and reissued, the same snapshot still assigns it to the old borrower. Freeze again and reconcile all new transactions against custody before choosing the authoritative register. Keep a staffed return point until both the data owner and the person taking physical custody confirm transfer.
 
 ## Exercises {#exercises}
 

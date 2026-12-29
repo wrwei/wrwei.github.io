@@ -46,7 +46,7 @@ Day 1 follows the script freeze. RBD exposes the relay–board boundary on day 2
 
 ## Define a handover {#gate}
 
-For RBD, pin the script and versions before day 2. Drive both spellings and an unknown key. Save raw messages on each side, board frames and acknowledgements. Stop on any mismatch and replay the same inputs with the last working pair. On day 3 replace the driver with D and repeat. The new run checks the desk’s encoding and refusal display, which the driver bypassed.
+For RBD, pin the script and versions before day 2. Drive both spellings and an unknown key. Save raw messages on each side, board frames and acknowledgements. Check the relay’s lookup against the original script even when the board displays exactly what it receives. A relay that collapses the keys can send a perfectly formed message for the wrong poem. Stop on a mismatch and compare with the last working pair if one exists. After the pair passes, replace the driver with D on day 3 and repeat. The new run checks the desk’s encoding and refusal display, which the driver bypassed.
 
 ## Exercises {#exercises}
 

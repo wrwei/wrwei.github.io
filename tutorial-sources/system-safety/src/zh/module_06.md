@@ -31,7 +31,7 @@ goals:
 ::: compute 检查明确关联、版本与未解决的质疑
 ```python
 needed = {'G1': 'E1', 'G2': 'E2', 'G3': 'E3'}
-records = {'E1': (2, 'pass'), 'E2': (1, 'pass')}
+records = {'E1': {2: 'pass'}, 'E2': {1: 'pass'}}
 open_questions = {'G2'}
 
 def gaps(version):
@@ -39,14 +39,16 @@ def gaps(version):
     for claim, ref in needed.items():
         if ref not in records:
             issues.append((claim, 'missing'))
-        elif records[ref] != (version, 'pass'):
+        elif records[ref].get(version) != 'pass':
             issues.append((claim, 'review'))
         if claim in open_questions:
             issues.append((claim, 'challenge'))
     return issues
 
 print(gaps(2))
-records.update(E2=(2, 'pass'), E3=(2, 'pass'))
+records['E2'][2] = 'pass'
+records['E3'] = {2: 'pass'}
+assert records['E2'][1] == 'pass'
 print(gaps(2))
 assert gaps(2) == [('G2', 'challenge')]
 ```
@@ -54,7 +56,7 @@ assert gaps(2) == [('G2', 'challenge')]
 [('G2', 'review'), ('G2', 'challenge'), ('G3', 'missing')]
 [('G2', 'challenge')]
 ```
-新的通过记录消除了版本不符和记录缺失，却没有回答共享预览的问题。若所有测试都从同一预览构造预期，与预览比较就可能全部通过。应独立构造棋盘及冲突的存储记录，并检查比较过程实际读取的来源。
+版本 2 的记录解决了版本不符和关联缺失的问题，同时保留版本 1 的结果。共享预览的质疑仍未解决。若所有测试都从同一预览构造预期，与预览比较就可能全部通过。应独立构造棋盘及冲突的存储记录，并检查比较过程实际读取的来源。
 :::
 
 ## 保留质疑 {#review}
@@ -64,7 +66,7 @@ assert gaps(2) == [('G2', 'challenge')]
 ## 练习 {#exercises}
 
 :::: exercise 空真 {#ex-6-1} ★
-所有玩家都无法清空。G 成立吗？
+假设任何清空动作都无法完成，即使主持人操作也一样。G 成立吗？
 ::: solution nocheck
 成立，没有已完成的清空能反驳 G。这说明社团还需要针对成功交接与 L2 的独立主张。
 :::
@@ -95,7 +97,7 @@ assert gaps(2) == [('G2', 'challenge')]
 
 ? 登记表更新后还剩什么？
 - [ ] E3 缺失
-- [ ] E2 过旧
+- [ ] 缺少版本 2 的 E2 结果
 - [x] 针对 G2 的质疑
 > 通过标记无法回答独立性问题。
 

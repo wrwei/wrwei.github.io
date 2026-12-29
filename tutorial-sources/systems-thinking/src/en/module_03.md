@@ -18,7 +18,7 @@ $$
 R'=R-i+p,\qquad B'=B+i-u,\qquad D'=D+u-p.
 $$
 
-Add the three equations. Every transfer appears once with each sign, leaving $R+B+D=6$ at every step if nothing enters or leaves. A missing return record can violate the recorded balance. A duplicate and an omission can also cancel, so reconcile identifiers as well.
+Add the three equations. Every transfer appears once with each sign, leaving $R+B+D=6$ at every step if nothing enters or leaves. Suppose the borrower register reduces its count by one but the workshop misses the receipt. The recorded total falls to five. If both registers miss the return, the total stays at six but the kit is in the wrong place on paper. Reconcile identifiers against physical custody as well.
 
 ## Predict the next legal move {#rules}
 
@@ -80,7 +80,7 @@ Issue to (1,3,2), prepare to (2,3,1), then return to (2,2,2). The original loan 
 :::: exercise A stranded free slot {#ex-3-3} ★★★
 Split the service into two disjoint rings. One has a spare place. Can the whole fleet's spare capacity guarantee progress for every ring? Construct a witness.
 ::: solution nocheck
-Give both rings state (2,2,2) and only the first a third returns place. The first circulates while the second remains blocked. Apply the free-place argument separately to each closed route.
+Split the six kits evenly. Give each ring state (1,1,1). Set capacities to (1,1,2) on the first and (1,1,1) on the second. The first can circulate while the second remains blocked. Apply the free-place argument separately to each closed route.
 :::
 ::::
 

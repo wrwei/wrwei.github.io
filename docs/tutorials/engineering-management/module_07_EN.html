@@ -27,7 +27,7 @@
 <p>The interface update and build take two engineer-days together. Revised bench work then takes two days with a separate team, including capacity and recovery checks. Assume inputs, importer and revised guide are available when needed and no extra rework. The route needs two days after both reports. Handover takes one more.</p>
 <span class="section-anchor" id="gate"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Test the entry criteria</h2></div>
-<p>Assume the second engineer is authorised. At the day 13 review, require matching bench and fit reports, a recovery demonstration, at least 500 stored records and a recorded disposition of any capacity warning below 550. The submitted bench attachment still names B1. The test lead says a replacement exists. Evaluate the evidence actually available.</p>
+<p>Assume the second engineer is authorised. At the day 13 review, require matching bench and fit reports, a recovery demonstration, at least 500 stored records and a recorded disposition of any capacity warning below 550. For this candidate, the expected bench combination is S2, B2, T2, L2 and I2, with a fit report for prototype C1. The submitted bench attachment still names the original S1 and B1 combination. The test lead says a replacement exists. Evaluate the evidence actually available.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Evaluate dates and review blockers separately</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="fit_end = 11 + 2
 for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
@@ -36,58 +36,78 @@ for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
 
 def blockers(unit, report):
     issues = []
-    for key in ['schema','build','shell']:
+    for key in ['schema','build','procedure','inputs','importer','shell']:
         if report.get(key) != unit[key]:
             issues.append(key)
-    if not report.get('recovered'):
-        issues.append('recovery')
-    count = report.get('records', 0)
-    if count &lt; 500:
+    for flag in ['bench_pass', 'fit_pass', 'recovered']:
+        if report.get(flag) is not True:
+            issues.append(flag)
+    count = report.get('records')
+    if type(count) is not int or count &lt; 500:
         issues.append('capacity')
-    elif count &lt; 550 and not report.get('disposition'):
+    elif count &lt; 550 and report.get('disposition') is not True:
         issues.append('warning')
     return issues
 
-unit = dict(schema='S2', build='B2', shell='C1')
+unit = dict(schema='S2', build='B2', shell='C1',
+            procedure='T2', inputs='L2', importer='I2')
 submitted = dict(schema='S1', build='B1', shell='C1',
-                 recovered=True, records=520, disposition=False)
+                 procedure='T1', inputs='L1', importer='I1',
+                 bench_pass=True, fit_pass=True, recovered=True,
+                 records=520, disposition=False)
 print(blockers(unit, submitted))
 verified = dict(schema='S2', build='B2', shell='C1',
-                recovered=True, records=535, disposition=True)
+                procedure='T2', inputs='L2', importer='I2',
+                bench_pass=True, fit_pass=True, recovered=True,
+                records=535, disposition=True)
 print(blockers(unit, verified))
-assert blockers(unit, dict(verified, records=499)) == ['capacity']">Copy</button></div><pre class="pycode-body"><code>fit_end = <span class="py-num">11</span> + <span class="py-num">2</span>
+assert blockers(unit, dict(verified, records=499)) == ['capacity']
+assert blockers(unit, dict(verified, disposition='False')) == ['warning']
+assert blockers(unit, dict(verified, importer='I1')) == ['importer']
+assert blockers(unit, dict(verified, fit_pass=False)) == ['fit_pass']
+assert blockers(unit, dict(verified, records=550, disposition=False)) == []">Copy</button></div><pre class="pycode-body"><code>fit_end = <span class="py-num">11</span> + <span class="py-num">2</span>
 <span class="py-kw">for</span> option, bench_end <span class="py-kw">in</span> [(<span class="py-str">'defer'</span>,<span class="py-num">9</span>), (<span class="py-str">'shared'</span>,<span class="py-num">11</span>+<span class="py-num">2</span>+<span class="py-num">2</span>), (<span class="py-str">'extra'</span>,<span class="py-num">9</span>+<span class="py-num">2</span>+<span class="py-num">2</span>)]:
     entry = <span class="py-bi">max</span>(fit_end, bench_end)
     <span class="py-bi">print</span>(option, entry, entry+<span class="py-num">3</span>, <span class="py-num">16</span>-entry-<span class="py-num">3</span>)
 
 <span class="py-kw">def</span> <span class="py-def">blockers</span>(unit, report):
     issues = []
-    <span class="py-kw">for</span> key <span class="py-kw">in</span> [<span class="py-str">'schema'</span>,<span class="py-str">'build'</span>,<span class="py-str">'shell'</span>]:
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> [<span class="py-str">'schema'</span>,<span class="py-str">'build'</span>,<span class="py-str">'procedure'</span>,<span class="py-str">'inputs'</span>,<span class="py-str">'importer'</span>,<span class="py-str">'shell'</span>]:
         <span class="py-kw">if</span> report.<span class="py-fn">get</span>(key) != unit[key]:
             issues.<span class="py-fn">append</span>(key)
-    <span class="py-kw">if</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'recovered'</span>):
-        issues.<span class="py-fn">append</span>(<span class="py-str">'recovery'</span>)
-    count = report.<span class="py-fn">get</span>(<span class="py-str">'records'</span>, <span class="py-num">0</span>)
-    <span class="py-kw">if</span> count &lt; <span class="py-num">500</span>:
+    <span class="py-kw">for</span> flag <span class="py-kw">in</span> [<span class="py-str">'bench_pass'</span>, <span class="py-str">'fit_pass'</span>, <span class="py-str">'recovered'</span>]:
+        <span class="py-kw">if</span> report.<span class="py-fn">get</span>(flag) <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">True</span>:
+            issues.<span class="py-fn">append</span>(flag)
+    count = report.<span class="py-fn">get</span>(<span class="py-str">'records'</span>)
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(count) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> count &lt; <span class="py-num">500</span>:
         issues.<span class="py-fn">append</span>(<span class="py-str">'capacity'</span>)
-    <span class="py-kw">elif</span> count &lt; <span class="py-num">550</span> <span class="py-kw">and</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'disposition'</span>):
+    <span class="py-kw">elif</span> count &lt; <span class="py-num">550</span> <span class="py-kw">and</span> report.<span class="py-fn">get</span>(<span class="py-str">'disposition'</span>) <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">True</span>:
         issues.<span class="py-fn">append</span>(<span class="py-str">'warning'</span>)
     <span class="py-kw">return</span> issues
 
-unit = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>)
+unit = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>,
+            procedure=<span class="py-str">'T2'</span>, inputs=<span class="py-str">'L2'</span>, importer=<span class="py-str">'I2'</span>)
 submitted = <span class="py-bi">dict</span>(schema=<span class="py-str">'S1'</span>, build=<span class="py-str">'B1'</span>, shell=<span class="py-str">'C1'</span>,
-                 recovered=<span class="py-kw">True</span>, records=<span class="py-num">520</span>, disposition=<span class="py-kw">False</span>)
+                 procedure=<span class="py-str">'T1'</span>, inputs=<span class="py-str">'L1'</span>, importer=<span class="py-str">'I1'</span>,
+                 bench_pass=<span class="py-kw">True</span>, fit_pass=<span class="py-kw">True</span>, recovered=<span class="py-kw">True</span>,
+                 records=<span class="py-num">520</span>, disposition=<span class="py-kw">False</span>)
 <span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, submitted))
 verified = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>,
-                recovered=<span class="py-kw">True</span>, records=<span class="py-num">535</span>, disposition=<span class="py-kw">True</span>)
+                procedure=<span class="py-str">'T2'</span>, inputs=<span class="py-str">'L2'</span>, importer=<span class="py-str">'I2'</span>,
+                bench_pass=<span class="py-kw">True</span>, fit_pass=<span class="py-kw">True</span>, recovered=<span class="py-kw">True</span>,
+                records=<span class="py-num">535</span>, disposition=<span class="py-kw">True</span>)
 <span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, verified))
-<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">499</span>)) == [<span class="py-str">'capacity'</span>]</code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">499</span>)) == [<span class="py-str">'capacity'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, disposition=<span class="py-str">'False'</span>)) == [<span class="py-str">'warning'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, importer=<span class="py-str">'I1'</span>)) == [<span class="py-str">'importer'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, fit_pass=<span class="py-kw">False</span>)) == [<span class="py-str">'fit_pass'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">550</span>, disposition=<span class="py-kw">False</span>)) == []</code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>defer 13 16 0
 shared 15 18 -2
 extra 13 16 0
-['schema', 'build', 'warning']
+['schema', 'build', 'procedure', 'inputs', 'importer', 'warning']
 []</code></pre></div>
-<p>The dictionaries summarise several records. A matching shell comes from the fit report. The first result blocks entry. For the second, assume the test lead retrieved a separate record of a completed S2/B2 run and the reviewer accepted a documented warning response. Relabelling the old file would supply no evidence. The reviewer must inspect the underlying results.</p>
+<p>The dictionaries summarise several records. A matching shell comes from the fit report. The pass flags refer only to the tested combinations. A missing result or a text string in place of a confirmed pass cannot satisfy the gate. The first result blocks entry, even though the older configuration passed its tests. For the second, assume the test lead retrieved a separate record of a completed S2/B2 run and the reviewer accepted a documented warning response. Relabelling the old file would supply no evidence. The reviewer must inspect the underlying results.</p>
 </div>
 <span class="section-anchor" id="deliver"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Deliver the minutes</h2></div>

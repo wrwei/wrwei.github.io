@@ -40,8 +40,10 @@ ev = sum(budget[j] for j in accepted)
 ac = sum(spent.values())
 print(pv, ev, ac, ev-pv, ev-ac)
 print(round(ev/pv, 3), round(ev/ac, 3))
-fit_end = cut + 2 + 2
-finish = max(9, fit_end) + 2 + 1
+remaining_c, fit_days = 2, 2
+bench_end = 9
+fit_end = cut + remaining_c + fit_days
+finish = max(bench_end, fit_end) + 2 + 1
 print(finish, 16-finish)
 ```
 ```output
@@ -49,19 +51,19 @@ print(finish, 16-finish)
 0.75 0.818
 16 0
 ```
-Spending is 10 below the time-phased plan, but accepted work is 30 behind in budget terms. The cost variance $EV-AC=-20$ includes the 20 spent on C without credit. Ratios $EV/PV$ and $EV/AC$ compare earned work to plan and spending. Use only nonzero denominators.
+Spending is 10 below the time-phased plan, but accepted work is 30 behind in budget terms. The cost variance $EV-AC=-20$ includes the 20 spent on C without credit. Ratios $EV/PV$ and $EV/AC$ compare earned work to plan and spending. Use these ratios when the respective denominators are positive.
 :::
 
 ## Forecast and track performance {#forecast}
 
 The designer now estimates two more days for C. With D accepted, E still takes two days after C, followed by F and G. Finish moves to day 16 with no reserve left. The schedule variance of −30 is in budget units. Only the remaining network gives the two-day slip. Keep the original baseline available for comparison.
 
-Also track offline capacity on the same labelled input set. The route needs 500 records and the team’s early warning level is 550. A build holding 520 passes the minimum but triggers analysis of the declining margin. Name the build, input revision and engineer responsible for the next run.
+Also track offline capacity on the same labelled input set. The route needs 500 records and the team’s early warning level is 550. A build holding 520 passes the minimum with 20 records to spare, yet falls 30 below the warning level. This triggers investigation. Establishing a downward trend would require at least one earlier comparable measurement. Name the build, input revision and engineer responsible for the next run.
 
 ## Exercises {#exercises}
 
 :::: exercise Read the cost ledger {#ex-5-1} ★
-Which package explains the missing planned value at day 9?
+Which package explains the gap between planned and earned value at day 9?
 ::: solution
 C was due for 30 but has earned zero. All other packages due by the cut-off are accepted.
 ```check

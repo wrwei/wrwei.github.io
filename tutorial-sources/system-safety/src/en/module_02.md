@@ -51,7 +51,7 @@ Matching the revision catches the delayed reply but accepts the early one. Readi
 
 ## Inspect the detector {#blind}
 
-If the readback uses the same stale preview as the recorder, both can agree on an incomplete image. Record the dependency, seek an independent observation and leave the issue open until challenged. A single-mode worksheet can overlook combined faults and correct actions taken in the wrong order.
+Suppose the recorder omits the last tile. If the detector takes its expected pattern from the same incomplete preview, it can report a match even after reading back every saved cell correctly. Compare the stored cells with an independent snapshot of the current board. Check again after a deliberately conflicting preview. A single-mode worksheet can overlook combined faults and correct actions taken in the wrong order.
 
 ## Exercises {#exercises}
 

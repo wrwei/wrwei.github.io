@@ -24,4 +24,4 @@ For $F$ bytes per frame, including overhead, at $R$ bits per second, each frame 
 
 ## Test alternative routes {#cuts}
 
-If each route $R_i$ needs every one of its elements, a failure set $F$ disables all routes exactly when $F\cap R_i\ne\varnothing$ for every route. To test minimality, remove each failure in turn and look for a restored route. Revisit the assumed environment before drawing conclusions.
+Assume each route $R_i$ works if and only if all its elements work. A failure set $F$ disables all routes exactly when $F\cap R_i\ne\varnothing$ for every route. To test minimality, remove each failure in turn and look for a restored route. Revisit the assumed environment before drawing conclusions.

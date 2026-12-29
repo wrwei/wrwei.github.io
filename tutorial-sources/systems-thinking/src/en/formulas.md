@@ -7,7 +7,7 @@ lead: Use the service boundary to decide which quantities can be added, which mu
 
 | Question | Rule | Scope |
 | --- | --- | --- |
-| How many are ready? | $\lvert S\rvert/\lvert C\rvert$ | Successful IDs $S$ within the non-empty agreed cohort $C$ |
+| What fraction is ready? | $\lvert S\rvert/\lvert C\rvert$ | Successful IDs $S$ within the non-empty agreed cohort $C$ |
 | Which flows cross? | $\mathbf 1_{u\in A}\ne\mathbf 1_{v\in A}$ | Exactly one endpoint of $u\to v$ lies inside $A$ |
 | What remains? | $x'=x+a-b$ | Arrivals and actual departures over one interval, in identical units |
 

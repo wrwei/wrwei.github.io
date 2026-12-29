@@ -55,7 +55,7 @@ A class is cancelled at 08:40. The desk reallocates kits at 08:45 and needs two 
 
 ## The cost of a convenient assumption {#scope}
 
-If the timetable team promises only five minutes, place the discrepancy on the decision record. Moving the timetable box inside the diagram gives the designer a new responsibility. It does not shorten delivery by two minutes. Change the release time, fund a quicker route or retain the old allocation when a change arrives too late.
+If the timetable team promises only five minutes, place the discrepancy on the decision record. Moving the timetable inside the boundary makes dispatch part of the design problem. The teams still need to agree who can change that process and how to save two minutes. Change the release time, fund a quicker route or retain the old allocation when a change arrives too late.
 
 ## Exercises {#exercises}
 
@@ -77,9 +77,9 @@ same(7-2-1,4)
 ::::
 
 :::: exercise A clock discrepancy {#ex-2-3} ★★★
-The desk clock may lag true time by 30 seconds. Dispatch at 08:40 is exact. Which displayed arrival guarantees the old deadline and what must happen to uncertain cases?
+The desk clock is on time or up to 30 seconds slow. Dispatch at 08:40 is exact. What is the latest displayed arrival that guarantees receipt by the true 08:43 deadline? How should the desk handle uncertain readings?
 ::: solution
-At displayed 08:42:30 true time is at most 08:43. Later readings could still be timely, so route those without a defensible time bound to review before releasing a kit.
+At displayed 08:42:30 true time is at most 08:43. Readings after 08:42:30 through 08:43 inclusive are uncertain. Review these before releasing a kit. Any display later than 08:43 proves late receipt.
 ```check
 same(3*60-30,150)
 ```

@@ -12,7 +12,7 @@ goals:
 
 ## Count time and people separately {#window}
 
-One tour departs each hour for five hours. Each guide serves at most one visitor on a departure and is ready for the next hour unless recorded down. No reservations carry forward. The desk can process at most four loans per departure. These assumptions let us examine missed demand without a queueing model.
+Suppose the museum has now cleared a fourth guide for use after the handover checks. One tour departs each hour for five hours. Each guide serves at most one visitor on a departure and is ready for the next hour unless recorded down. No reservations carry forward. The desk can process at most four loans per departure. These assumptions let us examine missed demand without a queueing model.
 
 Use all scheduled unit-hours in the denominator, including planned maintenance. With $N$ units over $T$ equal one-hour periods and $u_t$ usable units in period $t$, observed availability is $\sum_t u_t/(NT)$. If $d_t$ people request a guide and the desk limit is $b$, the number served is $s_t=\min(d_t,u_t,b)$. **Fulfilment** divides total served by total requests when demand is positive.
 
@@ -91,6 +91,6 @@ All four units can be technically healthy, yet only two are free for three reque
 ? What limits the first departure with four usable guides and a desk limit of three?
 - [x] The desk
 - [ ] A shortage of requests
-- [ ] The charger explicitly modelled in this calculation
+- [ ] Too few working guides
 > The smallest limit is three.
 ```

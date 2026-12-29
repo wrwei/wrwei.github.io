@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>怎样才算还书成功？ · 人因工程</title>
-  <meta name="description" content="图书馆的自助还书机在试用中识别了每一次扫描。仍有三位读者询问能否离开。试着把任务追踪到最后一次按键之后。">
+  <meta name="description" content="图书馆的自助还书机在试用中识别了每一次扫描。但只有一半读者完成了整个任务。试着把任务追踪到最后一次按键之后。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a><a href="human-factors-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">人因工程 · 人、任务与情境</div>
   <h1 class="module-title"><span class="title-n">模块 1</span>怎样才算还书成功？</h1>
-  <p class="module-lead">图书馆的自助还书机在试用中识别了每一次扫描。仍有三位读者询问能否离开。试着把任务追踪到最后一次按键之后。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 分数与 Python 列表基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从读者角度描述任务</li><li>区分预定任务和实际活动</li><li>选用包含中途放弃者的分母</li></ul></section>
+  <p class="module-lead">图书馆的自助还书机在试用中识别了每一次扫描。但只有一半读者完成了整个任务。试着把任务追踪到最后一次按键之后。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 分数与 Python 列表基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从读者角度描述任务</li><li>区分预定任务和实际活动</li><li>选用包含中途放弃者的分母</li></ul></section>
   <div class="content"><span class="section-anchor" id="end"></span>
 <div class="section-header"><span class="section-num">1</span><h2>任务在哪里结束？</h2></div>
 <p>读者想还两本书，然后赶公交车。设备设计者统计识别出的两个条码。图书管理员希望两条对应的借阅记录都已结清。读者需要知道图书馆已经接收了哪几本书。这些结果可能不一致。即使接收箱已满，扫描器仍能识别一本书。</p>
@@ -38,6 +38,11 @@
 <td>检查接收箱状态</td>
 </tr>
 <tr>
+<td>处理拒收</td>
+<td>接收箱不可用或书名有误</td>
+<td>保留图书并向工作人员求助</td>
+</tr>
+<tr>
 <td>交书</td>
 <td>接收箱确认收到这本书</td>
 <td>等待账户更新</td>
@@ -57,7 +62,7 @@
 <p>计划是一种预测。还要观察人们实际开展的<strong>活动</strong>。有人可能拍下显示“处理中”的屏幕就离开。记录这个动作时，要把事实与动机推测分开。先询问读者认为刚才发生了什么，再判断改写提示是否有用。</p>
 <span class="section-anchor" id="measure"></span>
 <div class="section-header"><span class="section-num">3</span><h2>跟踪六次尝试</h2></div>
-<p>本练习中，读者开始一次单册还书任务就计一次尝试。成功需要完成扫描、交书、账户更新，并且读者离开时正确理解结果。试用时可请读者描述结果来检验最后一项。本课程的数据均为教学构造的示例。</p>
+<p>本练习中，读者开始一次单册还书任务就计一次尝试。成功需要完成扫描、交书、账户更新，并且读者离开时正确理解结果。试用时可请读者描述结果来检验最后一项。下表每行对应一位读者的这四个步骤。1 表示满足条件，0 表示没有满足，包括读者未能进入的步骤。课程数据均为教学示例。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较扫描器与整项任务</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="trials = [
     (1,1,1,1), (1,1,1,0), (1,1,0,0),
@@ -76,7 +81,7 @@ counts = [<span class="py-bi">sum</span>(<span class="py-bi">all</span>(row[:i])
 <span class="py-kw">assert</span> <span class="py-bi">all</span>(a &gt;= b <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-bi">zip</span>(counts,counts[<span class="py-num">1</span>:]))</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[6, 5, 4, 3]
 whole task 3 of 6</code></pre></div>
-<p>每列统计截至这一步已通过全部步骤的尝试数。第二行表示借阅记录已结清，但读者没能确认。第三行表示事务尚未完成。改变屏幕提示可能帮助两人理解当前状态，却不能直接完成第三行的事务。</p>
+<p>输出列表中的每个数表示截至这一步已通过全部步骤的尝试数。第二行表示借阅记录已结清，但读者没能确认。第三行表示事务尚未完成。改变屏幕提示可能帮助两人理解当前状态，却不能直接完成第三行的事务。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>

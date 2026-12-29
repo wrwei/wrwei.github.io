@@ -18,15 +18,27 @@
   <p class="module-lead">试点达到了计时目标，管理员却整个早晨都在处理停滞的领取。判断证据支持什么决定，并处理最后提出的变更请求。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 需要、测试设计、基线和追溯链接</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>协商一项衡量遗漏需要的结果指标</li><li>按相互独立的义务评估指定版本的批次</li><li>区分拒绝、证据不足和限定范围内的验收通过</li></ul></section>
   <div class="content"><span class="section-anchor" id="board"></span>
 <div class="section-header"><span class="section-num">1</span><h2>制定试点验收条件</h2></div>
-<p>教师补充了 N4。学生通常应能自行完成领取，无需找服务台。小组观察管理员处理三次转人工后，为本次试验采用 R4。在同一批 20 份预约中，至少 17 份要在刷卡登记后 60 秒内完成确认交付，且未进入复核。出资方批准由 2,000 毫秒限值的 R1 和 R2、R3、R4 构成基线 B1。提议中的 B2 只把 R1 降到 1,800 毫秒。</p>
+<p>教师补充了 N4。学生通常应能自行完成领取，无需找服务台。小组观察管理员处理三次转人工后，为本次试验采用 R4。同一批 20 份预约中，至少 17 份要在刷卡登记后 60 秒内首次确认交付，且在整个预约期间不曾进入复核。本次试验约定凡是向服务台求助就进入复核，因此用未进入复核来判断是否属于自主领取。出资方批准由 2,000 毫秒限值的 R1 和 R2、R3、R4 构成基线 B1。提议中的 B2 只把 R1 降到 1,800 毫秒。</p>
 <p>评审组要求证据完整且未观察到任何违反义务的情况。证据缺失就不能批准。即使其他证据不完整，也要记录已知违规。通过只授权本次按脚本执行的试点。扩大部署还要请手机无法使用的学生走一遍流程，并检查教师的课堂能否按时开始。</p>
 <span class="section-anchor" id="audit"></span>
 <div class="section-header"><span class="section-num">2</span><h2>汇总试验记录</h2></div>
-<p>每个不同的预约有一份签认摘要。字段依次为有效指引用时（毫秒）、首次确认交付用时（毫秒）、是否进入复核、不同确认交付的次数、复核期间自动指令数。假定原始日志已经与录像核对。完整观察后仍未出现的响应或交付记为 <code>None</code>。缺少摘要则表示证据不完整。</p>
+<p>每份预约保留一份签认摘要。二十次刷卡均已登记。为 R1 保留 5,000 毫秒的屏幕录像。为 R2 至 R4 继续记录交付和复核事件，直至预约结束。这里对构建 A 和 B 重新试验，与之前的计时练习分开。字段依次为有效指引用时（毫秒）、首次确认交付用时（毫秒）、是否进入复核、不同确认交付的次数、复核期间自动指令数。假定原始日志已经与录像核对。完整观察后仍未出现的响应或交付记为 <code>None</code>。缺少摘要则表示证据不完整。评分前若发现摘要内部不一致，应暂不采用并调查。示例会检查五个字段、显示观察时段，以及交付次数与有无首次交付时间戳是否一致。若有复核期间发出的指令，也必须有进入复核的记录。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较两个构建版本与拟议的更严格限值</span></div>
-<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def review(rows, limit):
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def consistent(row):
+    if not isinstance(row, (list, tuple)) or len(row) != 5:
+        return False
+    msg, first, manual, count, auto = row
+    def natural(x):
+        return type(x) is int and x &gt;= 0
+    return (type(manual) is bool and natural(count) and natural(auto)
+            and (msg is None or (natural(msg) and msg &lt;= 5000))
+            and (first is None or natural(first))
+            and (first is None) == (count == 0)
+            and (manual or auto == 0))
+
+def review(rows, limit):
     expected = set(range(1, 21))
-    present = expected &amp; rows.keys()
+    present = {k for k in expected &amp; rows.keys() if consistent(rows[k])}
     timed, direct, faults = 0, 0, []
     for key in sorted(present):
         msg, first, manual, count, auto = rows[key]
@@ -42,7 +54,7 @@
         faults.append(('R1', timed))
     if direct + missing &lt; 17:
         faults.append(('R4', direct))
-    complete = rows.keys() == expected
+    complete = not missing and rows.keys() == expected
     status = 'reject' if faults else 'pass' if complete else 'hold'
     return status, timed, direct, faults, complete
 
@@ -54,12 +66,28 @@ b[17] = (1600, 60000, False, 1, 0)
 print(review(a, 2000))
 print(review(b, 2000))
 print(review(b, 1800))
+invalid = {**b, 17: (1600, 60000, False, 0, 0)}
+assert review(invalid, 2000)[0] == 'hold'
+assert not consistent(b[17][:-1])
+assert not consistent((5001, 60000, False, 1, 0))
 del b[20]
 print(review(b, 2000))
 b[18] = (1700, 70000, True, 2, 1)
-print(review(b, 2000))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(rows, limit):
+print(review(b, 2000))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">consistent</span>(row):
+    <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(row, (list, tuple)) <span class="py-kw">or</span> <span class="py-bi">len</span>(row) != <span class="py-num">5</span>:
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    msg, first, manual, count, auto = row
+    <span class="py-kw">def</span> <span class="py-def">natural</span>(x):
+        <span class="py-kw">return</span> <span class="py-bi">type</span>(x) <span class="py-kw">is</span> int <span class="py-kw">and</span> x &gt;= <span class="py-num">0</span>
+    <span class="py-kw">return</span> (<span class="py-bi">type</span>(manual) <span class="py-kw">is</span> bool <span class="py-kw">and</span> <span class="py-fn">natural</span>(count) <span class="py-kw">and</span> <span class="py-fn">natural</span>(auto)
+            <span class="py-kw">and</span> (msg <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> (<span class="py-fn">natural</span>(msg) <span class="py-kw">and</span> msg &lt;= <span class="py-num">5000</span>))
+            <span class="py-kw">and</span> (first <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> <span class="py-fn">natural</span>(first))
+            <span class="py-kw">and</span> (first <span class="py-kw">is</span> <span class="py-kw">None</span>) == (count == <span class="py-num">0</span>)
+            <span class="py-kw">and</span> (manual <span class="py-kw">or</span> auto == <span class="py-num">0</span>))
+
+<span class="py-kw">def</span> <span class="py-def">review</span>(rows, limit):
     expected = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">21</span>))
-    present = expected &amp; rows.<span class="py-fn">keys</span>()
+    present = {k <span class="py-kw">for</span> k <span class="py-kw">in</span> expected &amp; rows.<span class="py-fn">keys</span>() <span class="py-kw">if</span> <span class="py-fn">consistent</span>(rows[k])}
     timed, direct, faults = <span class="py-num">0</span>, <span class="py-num">0</span>, []
     <span class="py-kw">for</span> key <span class="py-kw">in</span> <span class="py-bi">sorted</span>(present):
         msg, first, manual, count, auto = rows[key]
@@ -75,7 +103,7 @@ print(review(b, 2000))">复制</button></div><pre class="pycode-body"><code><spa
         faults.<span class="py-fn">append</span>((<span class="py-str">'R1'</span>, timed))
     <span class="py-kw">if</span> direct + missing &lt; <span class="py-num">17</span>:
         faults.<span class="py-fn">append</span>((<span class="py-str">'R4'</span>, direct))
-    complete = rows.<span class="py-fn">keys</span>() == expected
+    complete = <span class="py-kw">not</span> missing <span class="py-kw">and</span> rows.<span class="py-fn">keys</span>() == expected
     status = <span class="py-str">'reject'</span> <span class="py-kw">if</span> faults <span class="py-kw">else</span> <span class="py-str">'pass'</span> <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-str">'hold'</span>
     <span class="py-kw">return</span> status, timed, direct, faults, complete
 
@@ -87,6 +115,10 @@ b[<span class="py-num">17</span>] = (<span class="py-num">1600</span>, <span cla
 <span class="py-bi">print</span>(<span class="py-fn">review</span>(a, <span class="py-num">2000</span>))
 <span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))
 <span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">1800</span>))
+invalid = {**b, <span class="py-num">17</span>: (<span class="py-num">1600</span>, <span class="py-num">60000</span>, <span class="py-kw">False</span>, <span class="py-num">0</span>, <span class="py-num">0</span>)}
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(invalid, <span class="py-num">2000</span>)[<span class="py-num">0</span>] == <span class="py-str">'hold'</span>
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">consistent</span>(b[<span class="py-num">17</span>][:-<span class="py-num">1</span>])
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">consistent</span>((<span class="py-num">5001</span>, <span class="py-num">60000</span>, <span class="py-kw">False</span>, <span class="py-num">1</span>, <span class="py-num">0</span>))
 <span class="py-kw">del</span> b[<span class="py-num">20</span>]
 <span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))
 b[<span class="py-num">18</span>] = (<span class="py-num">1700</span>, <span class="py-num">70000</span>, <span class="py-kw">True</span>, <span class="py-num">2</span>, <span class="py-num">1</span>)
@@ -97,6 +129,7 @@ b[<span class="py-num">18</span>] = (<span class="py-num">1700</span>, <span cla
 ('hold', 19, 17, [], False)
 ('reject', 19, 17, [('R2', 18), ('R3', 18)], False)</code></pre></div>
 <p>状态后依次是及时数、直接完成数、发现的问题和完整性。首个版本通过 R1，却未满足 R4。构建 B 恰好在第 60 秒多完成一笔直接领取。它通过 B1，但按 B2 只有十八次及时。移除预约 20 后，已观察到的成功数仍达到 B1 两个门槛，但无法检查该预约的 R2、R3。最后注入的故障仍足以支持拒绝。</p>
+<p>第一条断言检查另一个问题。预约 17 给出了交付时间，交付次数却为零。暂不采用这份自相矛盾的摘要后，已知直接完成十六次，另有一次未知。仍可能达到十七次，因此暂缓判定。保留争议记录以供调查。</p>
 </div>
 <span class="section-anchor" id="deliver"></span>
 <div class="section-header"><span class="section-num">3</span><h2>提交可由另一评审组复现的决定</h2></div>

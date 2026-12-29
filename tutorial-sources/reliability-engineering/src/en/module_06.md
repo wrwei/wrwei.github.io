@@ -47,6 +47,8 @@ The two failed units supply 15 hours. All five supply 50. The fitted rate is 0.0
 
 Plan a fixed total of $H$ independent operating hours if no unit fails. Under rate $\lambda$, the probability of no failure is $e^{-\lambda H}$. Solve $e^{-\lambda_U H}=0.05$ for a one-sided 95% upper confidence bound after observing zero failures. Any larger rate would make such a clean result even less likely. The bound is $-\ln(0.05)/H$, giving a lower bound $e^{-\lambda_U t}$ on mission survival.
 
+For example, suppose the aim is to bound the failure rate by 0.01 per hour after a clean run. Choose $H\ge-\ln(0.05)/0.01\approx299.57$ hours before testing. This explains the 300 whole hours in the lab. If a failure occurs, retain the data and use a method for nonzero counts. Starting the clock again after each failure until a clean stretch appears changes the sampling rule.
+
 This confidence statement concerns repeated sampling under the model. It assigns no posterior probability to a fixed rate. A shared script defect can invalidate independent pooling. Keep file-level trials separate from local renderer hours.
 
 ## Exercises {#exercises}

@@ -12,7 +12,7 @@ goals:
 
 ## Find the overload {#load}
 
-B requires four full engineer-days and C three. Neither can be interrupted or shared. Under the earliest schedule B occupies days 2 to 6 and C days 2 to 5. The overlap $[2,5)$ needs two engineers. A single person cannot supply six engineer-days in three working days. The two report teams are separate and can work while the engineer is busy.
+B requires four full engineer-days and C three. Neither can be interrupted or shared. Under the earliest schedule B occupies days 2 to 6 and C days 2 to 5. The overlap $[2,5)$ needs two engineers. A single person cannot supply six engineer-days in three working days. The two report teams are separate and can work while the engineer is busy. They need no support from that engineer after receiving their respective inputs.
 
 A resource order can be represented by one extra dependency. If B precedes C, the latter starts at 6 and ends at 9. D also ends at 9. E then takes two days and controls the route start at 11. This order moves the finish to day 14. The added edge describes an assignment decision and may be removed if a second qualified engineer appears.
 
@@ -47,7 +47,7 @@ Lengthen the fit test from two to five days. Which assignment now finishes earli
 
 ## Record the assignment {#baseline}
 
-Adopt the B-first plan at the original durations. The earliest unconstrained finish of 12 remains a useful lower bound. The extra two days are a consequence of known resource limits. Treating them as spare contingency would promise the same time twice. If an engineer works half days, recalculate calendar durations and check availability at each handoff.
+Adopt the B-first plan at the original durations. The earliest unconstrained finish of 12 remains a useful lower bound. For any positive report durations in this model, prioritise the job followed by the longer report. Putting it second leaves all of the longer report until after day 9. Putting it first lets at least part of that report overlap the other engineering job. Equal report durations give a tie. The extra two days in the original comparison are a consequence of known resource limits. Treating them as spare contingency would promise the same time twice. If an engineer works half days, recalculate calendar durations and check availability at each handoff.
 
 ## Exercises {#exercises}
 

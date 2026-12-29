@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>两张有效票，一次入场争议 · 体系工程与韧性</title>
-  <meta name="description" content="同一时刻，平台接受了一张票，剧院却拒绝了。两套系统都成功解析了消息。找出分歧所在。">
+  <meta name="description" content="19:30 平台仍接受一张票，剧院却将 19:30 视为不能再入场的第一个时刻。两套系统都成功解析了消息。找出分歧所在。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 独立系统与共同目标</div>
   <h1 class="module-title"><span class="title-n">模块 2</span>两张有效票，一次入场争议</h1>
-  <p class="module-lead">同一时刻，平台接受了一张票，剧院却拒绝了。两套系统都成功解析了消息。找出分歧所在。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的票务平台与时间运算基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分结构、含义与约定动作</li><li>跨边界保持身份和时刻一致</li><li>设计能同时检验两家运营方的边界用例</li></ul></section>
+  <p class="module-lead">19:30 平台仍接受一张票，剧院却将 19:30 视为不能再入场的第一个时刻。两套系统都成功解析了消息。找出分歧所在。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的票务平台与时间运算基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分结构、含义与约定动作</li><li>跨边界保持身份和时刻一致</li><li>设计能同时检验两家运营方的边界用例</li></ul></section>
   <div class="content"><span class="section-anchor" id="schema"></span>
 <div class="section-header"><span class="section-num">1</span><h2>双方都能读取字段吗？</h2></div>
 <p>预订记录带有签发方、本地编号、场次和两个时刻。平台把编号视作签发方范围内的文本。剧院却按数字导入。双方都接受 <code>007</code>。一旦签发方 A 还卖出 <code>7</code>，或签发方 B 卖出 <code>007</code>，就会出问题。本地键脱离了自己的命名空间。</p>

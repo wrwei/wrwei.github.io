@@ -22,12 +22,13 @@ Both terms inside the minimum have units of work. With five jobs and a three-min
 
 ## Hold the total fixed {#steps}
 
-Compare the recorded arrivals with six students who all arrive at minute 9. Use intervals $[t,t+h)$ and inspect the stock just before minute 10.
+Compare the recorded arrivals with six students who all arrive at minute 9. Use intervals $[t,t+h)$ for arrivals and find the work remaining at the end of the ten-minute window, before any arrival at minute 10. A step must divide ten minutes exactly.
 
 ::: compute Refine the time grid
 ```python
 def work(arrivals, step):
-    assert 10 % step == 0
+    assert type(step) is int and step > 0 and 10 % step == 0
+    assert all(0 <= t < 10 for t in arrivals)
     stock = done = 0
     for t in range(0, 10, step):
         n = sum(t <= a < t + step for a in arrivals)

@@ -12,19 +12,31 @@ goals:
 
 ## Set the pilot gate {#board}
 
-The lecturer adds N4. Students should usually complete collection without calling the desk. After observing the clerk handle three referrals, the group adopts R4 for this trial. At least 17 of the same 20 bookings must end in a confirmed handover without review within 60 seconds of card registration. The sponsor approves R1 at 2,000 ms, R2, R3 and R4 as baseline B1. A proposal B2 would reduce R1 to 1,800 ms and change nothing else.
+The lecturer adds N4. Students should usually complete collection without calling the desk. After observing the clerk handle three referrals, the group adopts R4 for this trial. For at least 17 of the same 20 bookings, the first confirmed handover must occur within 60 seconds of card registration, with no review during that booking. For this trial every request for desk help enters review, so the absence of review serves as a proxy for unaided collection. The sponsor approves R1 at 2,000 ms, R2, R3 and R4 as baseline B1. A proposal B2 would reduce R1 to 1,800 ms and change nothing else.
 
 The panel requires complete evidence and no observed violation of any obligation. Missing evidence blocks approval. Record known violations even when other evidence is incomplete. Success authorises only this scripted pilot. Broader release also needs a walkthrough with students who have no working phone and a check on how the lecturer's class starts.
 
 ## Combine the trial records {#audit}
 
-Use one signed summary per distinct booking. The fields are time to a valid direction in milliseconds, time to first confirmed handover in milliseconds, whether review occurred, number of distinct confirmed handovers and automatic commands during review. Summaries assume the raw logs have been reconciled against the recordings. A missing response or handover after complete observation is marked `None`. A missing summary means the evidence is incomplete.
+Use one signed summary per distinct booking. All twenty presentations registered. Retain the 5,000 ms display recording for R1 and continue logging handovers and review events through closure for R2–R4. These are fresh runs for builds A and B, separate from the earlier timing exercise. The fields are time to a valid direction in milliseconds, time to first confirmed handover in milliseconds, whether review occurred, number of distinct confirmed handovers and automatic commands during review. Summaries assume the raw logs have been reconciled against the recordings. A missing response or handover after complete observation is marked `None`. A missing summary means the evidence is incomplete. Before scoring, withhold any internally inconsistent summary for investigation. The example checks the five fields, the display observation window and whether the handover count agrees with the presence of a timestamp. A command during review also requires a record of entry to review.
 
 ::: compute Compare two builds and a proposed tighter limit
 ```python
+def consistent(row):
+    if not isinstance(row, (list, tuple)) or len(row) != 5:
+        return False
+    msg, first, manual, count, auto = row
+    def natural(x):
+        return type(x) is int and x >= 0
+    return (type(manual) is bool and natural(count) and natural(auto)
+            and (msg is None or (natural(msg) and msg <= 5000))
+            and (first is None or natural(first))
+            and (first is None) == (count == 0)
+            and (manual or auto == 0))
+
 def review(rows, limit):
     expected = set(range(1, 21))
-    present = expected & rows.keys()
+    present = {k for k in expected & rows.keys() if consistent(rows[k])}
     timed, direct, faults = 0, 0, []
     for key in sorted(present):
         msg, first, manual, count, auto = rows[key]
@@ -40,7 +52,7 @@ def review(rows, limit):
         faults.append(('R1', timed))
     if direct + missing < 17:
         faults.append(('R4', direct))
-    complete = rows.keys() == expected
+    complete = not missing and rows.keys() == expected
     status = 'reject' if faults else 'pass' if complete else 'hold'
     return status, timed, direct, faults, complete
 
@@ -52,6 +64,10 @@ b[17] = (1600, 60000, False, 1, 0)
 print(review(a, 2000))
 print(review(b, 2000))
 print(review(b, 1800))
+invalid = {**b, 17: (1600, 60000, False, 0, 0)}
+assert review(invalid, 2000)[0] == 'hold'
+assert not consistent(b[17][:-1])
+assert not consistent((5001, 60000, False, 1, 0))
 del b[20]
 print(review(b, 2000))
 b[18] = (1700, 70000, True, 2, 1)
@@ -65,6 +81,8 @@ print(review(b, 2000))
 ('reject', 19, 17, [('R2', 18), ('R3', 18)], False)
 ```
 After the status come timely count, direct count, findings and completeness. The first build misses R4 despite passing R1. Build B gains one direct completion at exactly 60 seconds. It passes B1 but has only eighteen timely results under B2. Removing booking 20 leaves enough observed successes for both B1 thresholds but prevents checking R2 and R3 for that booking. The final injected fault still warrants rejection.
+
+The first assertion checks a different problem. Booking 17 reports a handover time but a count of zero. Excluding that contradictory summary leaves sixteen known direct completions and one unknown. A seventeenth is still possible, so the verdict is hold. Keep the disputed row for investigation.
 :::
 
 ## Submit a decision that another panel can reproduce {#deliver}

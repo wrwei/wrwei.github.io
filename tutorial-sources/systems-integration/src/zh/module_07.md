@@ -17,13 +17,15 @@ goals:
 | 主张 | 记录 | 本次评审规则 |
 | --- | --- | --- |
 | R1 | T1 按 A、B 顺序 | 两条正确诗句均需满足 300 毫秒界限 |
-| R2 | 依次发送 A、重传 A、新发 A、B 的画面历史 | 恰为 AAB |
+| R2 | 依次发送 A、重传 A、新发 A、B，T2 记录每次送达后的画面历史 | 依次恰为 A、A、AA、AAB |
 | R3b | A 与 B 的姓名截图 | 依次符合脚本中的不同姓名 |
 | U1 | V1 两组各五人的成功人数 | 每组至少四人 |
 
 ## 编制小型评审程序 {#run}
 
-以下虚构记录为摘要。T1 两条诗句均正确，每个标记的误差界均为 3 毫秒。V1 记录独立评分后的计数。除缺失标记外，各项记录完整。布局 L2 下通过的旧重放记录已排除。运行前先预测第一次报告。
+以下虚构记录为摘要。T1 两条诗句均正确，每个标记的误差界均为 3 毫秒。V1 按[观众任务判据](module_05_ZH.html#trial)对每次计时回答评分，再列出前排与后排的成功人数。本例用 `None` 代替整项结果来表示缺测。布局 L2 下通过的旧重放记录已排除。运行前先预测第一次报告。
+
+要比较**每次**送达后的累计历史。错误的字幕板可能在重传时多加一行，接着又漏掉新发的 A，得到 A、AA、AA、AAB。只检查最终的 AAB 就会放过这两个错误。每次事件的标识都要与实际效果一起记录。
 
 ::: compute 区分不通过、缺测和读数待定
 ```python
@@ -31,7 +33,7 @@ def review(record):
     delays, history, names, groups = record
     results = {}
     for key, data, test in [
-        ('R2', history, lambda h: h == 'AAB'),
+        ('R2', history, lambda h: h == ['A', 'A', 'AA', 'AAB']),
         ('R3b', names, lambda pair: pair == ['Sam', 'Sue']),
         ('U1', groups, lambda g: len(g) == 2 and min(g) >= 4)
     ]:
@@ -48,11 +50,14 @@ def review(record):
 
 names = ['Sam', 'Sue']
 first = ([288, 296], None, names, [5, 4])
-repeat = ([288, 294], 'AAB', names, [5, 4])
-for record in [first, repeat, ([270, 310], 'AB', names, [5, 3])]:
+repeat = ([288, 294], ['A', 'A', 'AA', 'AAB'], names, [5, 4])
+faults = ([270, 310], ['A', 'A', 'A', 'AB'], names, [5, 3])
+for record in [first, repeat, faults]:
     print(review(record))
 assert review(first)[0] == 'hold'
 assert review(repeat)[0] == 'recommend'
+cancel = ([288, 294], ['A', 'AA', 'AA', 'AAB'], names, [5, 4])
+assert review(cancel) == ('hold', [('R2', 'fail')])
 ```
 ```output
 ('hold', [('R1', 'open'), ('R2', 'missing')])
@@ -66,12 +71,14 @@ assert review(repeat)[0] == 'recommend'
 
 三轮记录是独立的练习情景。实际评审中，一次有利的复测不能自行消除先前的异常。针对第一种情景，提交范围、含退出条件的集成顺序、把四项主张与原始记录关联的登记表，以及简短的暂缓建议。由计时调查人复查标记误差，字幕板操作员录制重放。说明关闭各问题需要哪些依据。
 
+本例仅提供摘要。逐项列出独立核查需要的原始记录，例如带时间标记的录像或观众作答表。缺少记录时明确标注。若要生成样例数据试用登记表，应标为模拟数据并与所给观测分开。
+
 扩展程序以拒绝配置不符及组内人数越界的记录。为每项防护条件各给一个反例。评审人应能复现结论，并指出尚未测试的情形，包括第三排座位与乱序提示。
 
 ## 练习 {#exercises}
 
 :::: exercise 补一条记录 {#ex-7-1} ★
-只把第一轮的重放补成 AAB，能改变建议吗？
+只给第一种情景补上缺失的 T2 观测结果 A、A、AA、AAB，能改变建议吗？
 ::: solution
 R2 通过，但 296 加 6 超过 300，R1 仍待定。继续暂缓。
 ```check
@@ -99,9 +106,9 @@ holds(296-6 <= 300 < 296+6)
 ```quiz
 ? 哪份记录能检查新发的 A？
 - [ ] 只有姓名
-- [x] AAB 历史
+- [x] 新发 A 前后的字幕板历史
 - [ ] 观众计数
-> 内容相同也应再次显示 A。
+> 新点按后历史必须从 A 变成 AA。
 
 ? 按此误差界，哪个最坏标记时长能通过？
 - [ ] 296

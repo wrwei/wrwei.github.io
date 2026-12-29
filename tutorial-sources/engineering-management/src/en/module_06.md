@@ -12,7 +12,7 @@ goals:
 
 ## Identify the starting point {#baseline}
 
-A **configuration item** is a product or record controlled as a unit. The day 9 bench baseline links interface S1, build B1, bench procedure T1, input labels L1 and report D1. Record exact revisions, storage locations, status and approving authority. The enclosure is pending and belongs in the later release list. A baseline states which versions are agreed together. It may include software, hardware and documents.
+A **configuration item** is a product or record controlled as a unit. The day 9 bench baseline links interface S1, build B1, bench procedure T1, input labels L1, depot importer I1 and report D1. Record exact revisions, storage locations, status and approving authority. The enclosure is pending and belongs in the later release list. A baseline states which versions are agreed together. It may include software, hardware and documents.
 
 Change request CR7 proposes making a route code mandatory in S2. An older importer may reject the extra field. Ask operations to supply a compatible test importer and examples of missing, repeated and valid codes. Preserve D1 as evidence for its original configuration. It cannot establish compatibility of a new build B2.
 
@@ -53,7 +53,7 @@ Reachability gives a review list. For each item decide whether to revise, repeat
 
 The change owner logs the reason, urgency, affected baseline and options including deferral. The engineer estimates work, risk and rollback steps. The depot manager and technical lead assess interface compatibility, funding and the day 16 commitment before authorising a specific scope. Log the decision and reason, including rejections.
 
-After approval, build B2 in a separate candidate configuration. Run T2 against the named importer with L1 plus the new cases. Check recovery and repeat offline capacity tests. Close CR7 only after the actual unit, revised guide, report and release list agree and the authorised reviewer accepts the evidence. Retain a way to read records written by either version before attempting rollback.
+After approval, build B2 in a separate candidate configuration. For CR7, identify the compatible importer as I2 and register L1 plus the new cases as input set L2. Run procedure T2 against I2 using L2. Keep the original L1 capacity workload separately for a like-for-like comparison. Check recovery and repeat offline capacity tests. Close CR7 only after the actual unit, revised guide, report and release list agree and the authorised reviewer accepts the evidence. Retain a way to read records written by either version before attempting rollback.
 
 ## Exercises {#exercises}
 

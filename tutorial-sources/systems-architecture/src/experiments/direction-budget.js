@@ -34,7 +34,7 @@ experiment('direction-budget', {
       [t('Route','路径'),route,decision<1600?teal:orange],
       [t('Visible (ms)','显示完成（毫秒）'),finish,ink],
       [t('Margin (ms)','裕量（毫秒）'),2000-finish,finish>2000?orange:teal]],
-      summary:alt+t('Dashed lines mark the timeout and the response limit. Grey segments show planned work excluded by timeout.',
+      summary:alt+t(' Dashed lines mark the timeout and the response limit. Grey segments show planned work excluded by timeout.',
         '虚线标记超时点与响应限值。灰色条段表示因超时而未采纳的计划工作。')}
   }
 })

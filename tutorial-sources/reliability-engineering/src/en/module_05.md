@@ -16,7 +16,7 @@ Alternate between up intervals $U$ and down intervals $D$. Assume successive cyc
 
 $$A_\infty=\frac{E[U]}{E[U]+E[D]}.$$
 
-With mean up time 25 hours and mean downtime half an hour, this gives $25/25.5\approx0.9804$. Use the full downtime if visitors also wait for diagnosis and checks. No exponential assumption was needed for this ratio.
+With mean up time 25 hours and mean downtime half an hour, this gives $25/25.5\approx0.9804$. Use the full downtime if visitors also wait for diagnosis and checks. No exponential assumption was needed for this ratio. Here $A_\infty$ names a time average. The point probability $A(t)$ need not converge to it, as [the synchronised example](#ex-5-3) illustrates.
 
 When a log calls $E[U]$ the mean time between failures (MTBF), check that it counts operating time and excludes repair. A calendar interval from one failure to the next includes the intervening downtime too. Using that calendar interval for $E[U]$ would count downtime twice in the denominator.
 

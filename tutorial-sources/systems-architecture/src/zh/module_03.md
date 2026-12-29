@@ -17,19 +17,21 @@ goals:
 | 解码回复中的字段 | 版本 1 的规则 | 故障处理 |
 | --- | --- | --- |
 | 版本 | 整数 1 | 拒绝未知版本 |
-| 尝试 | 正整数，在旧回复仍可能到达期间保持唯一 | 忽略其他尝试 |
+| 尝试 | 正整数，在旧回复仍可能到达期间保持唯一 | 拒绝无效编号，忽略其他有效尝试 |
 | 柜位 | 正整数，与请求柜位相同 | 拒绝不匹配 |
 | 状态 | 本次尝试采样所得的 READY 或 BUSY | 拒绝其他标记 |
 
-在传输边界，双方约定消息帧和字段顺序。这里仅测试按表中顺序解码的元组。K 用自己的时钟从登记时起测量经过的整数毫秒。等待期间只接收严格早于 1,600 毫秒的状态。完全相同的重复消息不产生额外影响。决策前出现冲突的重复消息则强制转入复核。任何状态都不能重新打开已关闭的尝试。这些是本候选架构的设计选择。
+在传输边界，双方约定消息帧和字段顺序。这里仅测试按表中顺序解码的元组。K 用自己的时钟从登记时起测量经过的整数毫秒。等待期间只接收严格早于 1,600 毫秒的状态。完全相同的重复消息不产生额外影响。同一尝试、同一柜位在决策前收到两种不同的有效状态，则强制转入复核。任何状态都不能重新打开已关闭的尝试。这些是本候选架构的设计选择。
 
 ## 保护汇合点 {#receiver}
 
-采用尝试 42 和柜位 7。实验中让预约检查一直处于未完成状态。按经过时间的顺序输入事件。超时与到达同时发生时，超时优先。运行时还必须用独立定时器处理一直没有回复的情况。
+采用尝试 42 和柜位 7。实验中让预约检查一直处于未完成状态。输入为按经过时间非递减排列的解码元组序列。若出现负时间或非整数毫秒，该测试记录无效。超时与到达同时发生时，超时优先。运行时还必须用独立定时器处理一直没有回复的情况。
 
 ::: compute 逐条查看接收端的状态
 ```python
 def receive(state, elapsed, reply):
+    if type(elapsed) is not int or elapsed < 0:
+        raise ValueError('invalid elapsed time')
     if state in ('review', 'closed'):
         return state, 'ignore'
     if elapsed >= 1600:
@@ -37,7 +39,9 @@ def receive(state, elapsed, reply):
     if len(reply) != 4 or any(type(x) is not int for x in reply[:3]):
         return state, 'reject'
     version, attempt, bay, status = reply
-    if version != 1 or status not in ('READY', 'BUSY'):
+    if version != 1 or attempt <= 0 or bay <= 0:
+        return state, 'reject'
+    if status not in ('READY', 'BUSY'):
         return state, 'reject'
     if attempt != 42:
         return state, 'ignore'
@@ -58,6 +62,8 @@ for ms, data in [(200, (1,41,7,'READY')), (300, (2,42,7,'READY')),
     print(ms, state, action)
 print(receive('waiting', 1600, valid))
 assert receive('waiting', 1599, valid)[0] == 'READY'
+assert receive('waiting', 300, (1,0,7,'READY')) == ('waiting', 'reject')
+assert receive('READY', 1600, valid) == ('review', 'timeout')
 ```
 ```output
 200 waiting ignore

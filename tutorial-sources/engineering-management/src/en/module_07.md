@@ -22,7 +22,7 @@ The interface update and build take two engineer-days together. Revised bench wo
 
 ## Test the entry criteria {#gate}
 
-Assume the second engineer is authorised. At the day 13 review, require matching bench and fit reports, a recovery demonstration, at least 500 stored records and a recorded disposition of any capacity warning below 550. The submitted bench attachment still names B1. The test lead says a replacement exists. Evaluate the evidence actually available.
+Assume the second engineer is authorised. At the day 13 review, require matching bench and fit reports, a recovery demonstration, at least 500 stored records and a recorded disposition of any capacity warning below 550. For this candidate, the expected bench combination is S2, B2, T2, L2 and I2, with a fit report for prototype C1. The submitted bench attachment still names the original S1 and B1 combination. The test lead says a replacement exists. Evaluate the evidence actually available.
 
 ::: compute Evaluate dates and review blockers separately
 ```python
@@ -33,35 +33,45 @@ for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
 
 def blockers(unit, report):
     issues = []
-    for key in ['schema','build','shell']:
+    for key in ['schema','build','procedure','inputs','importer','shell']:
         if report.get(key) != unit[key]:
             issues.append(key)
-    if not report.get('recovered'):
-        issues.append('recovery')
-    count = report.get('records', 0)
-    if count < 500:
+    for flag in ['bench_pass', 'fit_pass', 'recovered']:
+        if report.get(flag) is not True:
+            issues.append(flag)
+    count = report.get('records')
+    if type(count) is not int or count < 500:
         issues.append('capacity')
-    elif count < 550 and not report.get('disposition'):
+    elif count < 550 and report.get('disposition') is not True:
         issues.append('warning')
     return issues
 
-unit = dict(schema='S2', build='B2', shell='C1')
+unit = dict(schema='S2', build='B2', shell='C1',
+            procedure='T2', inputs='L2', importer='I2')
 submitted = dict(schema='S1', build='B1', shell='C1',
-                 recovered=True, records=520, disposition=False)
+                 procedure='T1', inputs='L1', importer='I1',
+                 bench_pass=True, fit_pass=True, recovered=True,
+                 records=520, disposition=False)
 print(blockers(unit, submitted))
 verified = dict(schema='S2', build='B2', shell='C1',
-                recovered=True, records=535, disposition=True)
+                procedure='T2', inputs='L2', importer='I2',
+                bench_pass=True, fit_pass=True, recovered=True,
+                records=535, disposition=True)
 print(blockers(unit, verified))
 assert blockers(unit, dict(verified, records=499)) == ['capacity']
+assert blockers(unit, dict(verified, disposition='False')) == ['warning']
+assert blockers(unit, dict(verified, importer='I1')) == ['importer']
+assert blockers(unit, dict(verified, fit_pass=False)) == ['fit_pass']
+assert blockers(unit, dict(verified, records=550, disposition=False)) == []
 ```
 ```output
 defer 13 16 0
 shared 15 18 -2
 extra 13 16 0
-['schema', 'build', 'warning']
+['schema', 'build', 'procedure', 'inputs', 'importer', 'warning']
 []
 ```
-The dictionaries summarise several records. A matching shell comes from the fit report. The first result blocks entry. For the second, assume the test lead retrieved a separate record of a completed S2/B2 run and the reviewer accepted a documented warning response. Relabelling the old file would supply no evidence. The reviewer must inspect the underlying results.
+The dictionaries summarise several records. A matching shell comes from the fit report. The pass flags refer only to the tested combinations. A missing result or a text string in place of a confirmed pass cannot satisfy the gate. The first result blocks entry, even though the older configuration passed its tests. For the second, assume the test lead retrieved a separate record of a completed S2/B2 run and the reviewer accepted a documented warning response. Relabelling the old file would supply no evidence. The reviewer must inspect the underlying results.
 :::
 
 ## Deliver the minutes {#deliver}

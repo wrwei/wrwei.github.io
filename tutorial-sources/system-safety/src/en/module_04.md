@@ -20,7 +20,7 @@ $$p_T=c+(1-c)q[1-(1-q)^2]=0.03862.$$
 
 ## Why the shortcut overcounts {#sum}
 
-For the next calculation extend independence to all four basic events, assigning the same local probabilities even when C occurs. The sum of cut probabilities is $c+q^2+q^2=0.04$. It counts ABD twice when C is absent and counts further overlaps when C occurs. For any dependence, the sum of the **actual** cut probabilities is an upper bound on their union, capped at one. Computing those cut probabilities by multiplication still needs justification.
+For the next calculation extend independence to all four basic events, assigning the same local probabilities even when C occurs. This treats A and B as potential local responses, including when a check is bypassed. The sum of cut probabilities is $c+q^2+q^2=0.04$. It counts ABD twice when C is absent and counts further overlaps when C occurs. Under any dependence, the sum of the **actual** cut probabilities bounds the union from above. Use the smaller of this sum and one. Computing those cut probabilities by multiplication still needs justification.
 
 ::: compute Sum disjoint rows of the truth table
 ```python
@@ -43,7 +43,7 @@ assert isclose(p, c + (1-c)*q*(1-(1-q)**2))
 exact and sum 0.03862 0.04
 expected per 1000 3.862
 ```
-Each row is a complete assignment. Two different assignments cannot both occur on the same request. That makes their probabilities additive even though cut sets overlap.
+Each row is a complete assignment. Two different assignments cannot both occur on the same request. That makes their probabilities additive even though cut sets overlap. The excess in the shortcut is $(1-c)q^3+2cq^2=0.00138$. The first term is the extra count for ABD without C. On requests with C, each of AB and BD contributes one extra count whenever it occurs.
 :::
 
 ::: widget name=mosaic-cuts

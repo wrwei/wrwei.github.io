@@ -14,13 +14,13 @@ goals:
 
 Students collect recording kits by card. The lecturer wants a prompt, useful direction. The custodian will permit collection only for a valid booking and a ready bay. An **architecture** describes the major elements, how they relate and the decisions that shape their behaviour. A logical view explains what work is needed. A physical view identifies the people, hardware and software that perform it. A timing view explains when the result can appear.
 
-This lesson models one normal attempt after the card reader has registered a presentation. The request already contains a candidate bay ID from the assignment made at booking. That assumption matters. It allows us to examine the bay while checking the booking. Readiness alone never grants permission.
+The reader registers a card presentation at time zero. Function P then assembles a request from that event and the assignment made at booking. It carries a booking reference, a fresh attempt ID and a candidate bay ID. That assumption matters. It allows us to examine the bay while checking the booking. Readiness alone never grants permission.
 
 ## Name the transformation and its output {#functions}
 
 | Function | Required inputs | Produced item |
 | --- | --- | --- |
-| P. Register attempt | Card presentation | Attempt ID and candidate bay |
+| P. Register attempt | Card reading and assignment | Booking reference, attempt ID and candidate bay |
 | B. Validate booking | P result | Validity and authorised bay |
 | C. Inspect bay | P result | Readiness for the candidate |
 | D. Decide | Matching B and C results | Permission or referral |
@@ -62,7 +62,7 @@ The first pass exposes potential concurrency. No duration or processor count app
 
 ## Change a single assumption {#boundary}
 
-If only B can identify the assigned bay, C must wait for B. The resulting dependency changes response time even with exactly the same equipment. Capture that decision alongside the diagram. The label “parallel checks” would otherwise conceal a dependency on the contents of the card request.
+If only B can identify the assigned bay, C must wait for B. This dependency can delay the decision even with exactly the same equipment. Capture that decision alongside the diagram. The label “parallel checks” would otherwise conceal a dependency on the contents of the card request.
 
 ## Exercises {#exercises}
 
@@ -93,7 +93,7 @@ Index attempts explicitly. Let the next P read the previous M through stored his
 ## Check yourself {#quiz}
 
 ```quiz
-? Which function consumes two independent check results?
+? Which function joins the results of B and C?
 - [ ] P
 - [x] D
 - [ ] M

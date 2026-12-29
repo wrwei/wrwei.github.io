@@ -22,12 +22,13 @@ $$
 
 ## 保持总量不变 {#steps}
 
-将原到达记录与六人均在第 9 分钟到达的情形比较。采用区间 $[t,t+h)$，观察第 10 分钟到来之前的存量。
+将原到达记录与六人均在第 9 分钟到达的情形比较。用区间 $[t,t+h)$ 汇总到达，计算十分钟窗口结束时的剩余工作量，此时还未计入恰在第 10 分钟到达的任务。步长须能整除十分钟。
 
 ::: compute 细化时间网格
 ```python
 def work(arrivals, step):
-    assert 10 % step == 0
+    assert type(step) is int and step > 0 and 10 % step == 0
+    assert all(0 <= t < 10 for t in arrivals)
     stock = done = 0
     for t in range(0, 10, step):
         n = sum(t <= a < t + step for a in arrivals)

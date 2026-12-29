@@ -16,7 +16,7 @@ More returns awaiting inspection lead the supervisor to schedule more work. More
 
 ## Write down the order of events {#rule}
 
-Consider only the first loop in a larger workshop. Four returns arrive each shift, before service. Let $q_t$ be the backlog just before arrivals. The target is four. Start with $q_{-1}=q_0=8$. At shift $t$ read a report $d$ shifts old, choose capacity $c_t$ between zero and eight and inspect up to that many available kits.
+Consider only the first loop in a larger workshop. Four returns arrive each shift, before service. Let $q_t$ be the backlog just before arrivals. The target is four. For the two traces below, start with $q_{-1}=q_0=8$. For longer delays initialise every earlier report used by the rule to the same starting count. At shift $t$ read a report $d$ shifts old, choose capacity $c_t$ between zero and eight and inspect up to that many available kits.
 
 $$
 c_t=\min(8,\max(0,4+g(q_{t-d}-4))),\qquad
@@ -27,23 +27,26 @@ The first four in the capacity rule cover expected arrivals. The second four is 
 
 ::: compute Compare two reports over six shifts
 ```python
-def trace(delay, gain, shifts):
-    queue = [8, 8]
+def trace(delay, gain, shifts, start=8):
+    assert delay >= 0 and shifts >= 0
+    queue = [start] * (delay + 1)
     for _ in range(shifts):
         seen = queue[-1-delay]
         slots = min(8, max(0, 4 + gain*(seen-4)))
         queue.append(max(0, queue[-1]+4-slots))
-    return queue[1:]
+    return queue[delay:]
 
 for lag in (0, 1):
     print(lag, trace(lag, 1, 6))
 assert trace(1, 1, 12)[6:] == trace(1, 1, 6)
+assert trace(0, 2, 4, start=5) == [5, 3, 5, 3, 5]
+assert trace(3, 1, 12)[-1] == 8
 ```
 ```output
 0 [8, 4, 4, 4, 4, 4, 4]
 1 [8, 4, 0, 0, 4, 8, 8]
 ```
-For delay one the pair of consecutive readings returns to (8,8). Since the next value depends only on that pair, the six-shift pattern repeats indefinitely under the same inputs. A single return to the target would be much weaker evidence.
+For delay one the pair of consecutive readings returns to (8,8). Since the next value depends only on that pair, the six-shift pattern repeats indefinitely under the same inputs. At the first reading of four, the previous reading is eight, so one more shift brings the count down to zero. A single return to the target cannot establish convergence.
 :::
 
 ::: widget name=shift-delay

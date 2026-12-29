@@ -13,4 +13,4 @@ lead: 一堂九点开始的课需要可用的录音套件。跟随一套设备�
 
 下载[七个实验](systems-thinking-code.zip)，解压后用 Python 3.10 或更高版本运行 `python module_01.py`，保留断言。只需标准库。准备一份三栏决策日志，分别记录假设、可能推翻它的观察和有权采取行动的人。
 
-可查阅[速查表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。接着学习[需求工程](../requirements-engineering/index_ZH.html)，把教师的需要转化为验收证据，或学习[系统仿真](../systems-simulation/index_ZH.html)，开展更丰富的实验。
+可查阅[速查表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。接着学习[需求工程](../requirements-engineering/index_ZH.html)，把教师的需要转化为验收证据，或学习[建模与仿真](../systems-simulation/index_ZH.html)，开展更丰富的实验。

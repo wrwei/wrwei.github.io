@@ -3,7 +3,7 @@ title: Who should handle an exception?
 part: 1
 minutes: 55
 needs: Time intervals, averages and Module 1
-lead: Two kiosks share a librarian. The total work fits comfortably into a minute. Can everyone still get help within ten seconds?
+lead: Four kiosks share a librarian. The total work fits comfortably into a minute. Can everyone still get help within ten seconds?
 goals:
   - Allocate routine and exceptional work explicitly
   - Trace a burst of requests on a time line
@@ -18,7 +18,7 @@ Suppose the title is wrong. The visitor requests help and keeps the book. The de
 
 ## Two ways to spend forty seconds {#burst}
 
-Four cases arrive in a one-minute observation window. Each occupies one librarian for ten uninterrupted seconds, including travel. The librarian starts free and serves in arrival order. If the next request arrives at $a_i$ and the previous case finishes at $f_{i-1}$, its start is $s_i=\max(a_i,f_{i-1})$. Waiting time is $s_i-a_i$. An arrival exactly at a finish can start then.
+Four cases arrive in a one-minute observation window, one from each kiosk. Here the librarian accepts a case on starting work. The ten-second limit runs from request to acceptance, so it includes time waiting in the queue. Each occupies one librarian for ten uninterrupted seconds, including travel. The librarian starts free and serves in arrival order. If the next request arrives at $a_i$ and the previous case finishes at $f_{i-1}$, its start is $s_i=\max(a_i,f_{i-1})$. Waiting time is $s_i-a_i$. An arrival exactly at a finish can start then.
 
 ::: compute Keep the demand fixed and move the arrivals
 ```python
@@ -93,7 +93,7 @@ Sending establishes no acceptance. Show a separate accepted state tied to the ca
 
 ? What additional observation concerns mental effort?
 - [x] The worker describes difficulty resuming interrupted cases.
-- [ ] The scanner is blue.
-- [ ] The machine has a fixed asset number.
+- [ ] The desk logged four arrivals.
+- [ ] The total busy time is forty seconds.
 > An account of effort complements time measurements.
 ```

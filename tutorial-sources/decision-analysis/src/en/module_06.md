@@ -23,20 +23,26 @@ At an alert, C costs $35+6(0.75)=39.5$ in expectation, slightly below B. Under s
 ::: compute Evaluate the contingent order
 ```python
 cost = {'A': (30,54), 'B': (40,40), 'C': (35,41)}
+branches = {'+': (10,30), '-': (50,10)}
+ordinary, busy = map(sum, zip(*branches.values()))
+n = ordinary + busy
+fixed = min(ordinary*a + busy*b for a,b in cost.values())
 total = 0
-for signal, (low, high) in {'+': (10,30), '-': (50,10)}.items():
+for signal, (low, high) in branches.items():
+    assert min(low, high) >= 0 and low + high > 0
     weighted = {k: low*a + high*b for k,(a,b) in cost.items()}
     choice = min(weighted, key=weighted.get)
     total += weighted[choice]
     print(signal, choice, weighted[choice]/(low+high))
-print(total/100, (3740-total)/100)
+assert total <= fixed
+print(total/n, (fixed-total)/n)
 ```
 ```output
 + C 39.5
 - A 34.0
 36.2 1.2
 ```
-The best policy costs 36.2 before paying for the pilot. Relative to ordering C immediately, the expected value of sample information is 1.2. It lies below the 3.4 bound as required.
+The code first sums the two branches by state to recover 60 ordinary and 40 busy cases. The fixed order must use one design for all of them. The pilot can choose separately after each signal, so before fees it can always do at least as well by ignoring the signal if necessary. The best policy costs 36.2 before paying for the pilot. Relative to ordering C immediately, the expected value of sample information is 1.2. It lies below the 3.4 bound as required.
 :::
 
 ## Include the delay {#delay}

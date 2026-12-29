@@ -24,7 +24,7 @@ Three of three requirements have planned tests. Only two have execution records,
 
 ## Follow the affected links {#impact}
 
-Draw arrows in the direction that a change might propagate. Besides the refinement and verification chain include design dependency D1, the timeout setting derived from R1. T3 depends on it even though T3 checks R3. Keep dependency links separate from coverage links to avoid counting T3 as a second direct check of R1.
+Draw arrows in the direction that a change might propagate. Besides the refinement and verification chain include design dependency D1, the timeout setting derived from R1. In the original design, reserving 200 ms for display leaves 1,800 ms of the 2,000 ms budget for the decision. Keeping that display allowance under the proposed 1,800 ms limit moves D1 to 1,600 ms. T3 depends on this setting even though T3 checks R3. Keep dependency links separate from coverage links to avoid counting T3 as a second direct check of R1.
 
 ::: compute Check the trace table and traverse dependencies
 ```python

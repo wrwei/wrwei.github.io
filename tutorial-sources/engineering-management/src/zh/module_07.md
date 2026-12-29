@@ -22,7 +22,7 @@ goals:
 
 ## 检查准入条件 {#gate}
 
-假定已授权增派工程师。第 13 天评审要求台架与装配报告对应实物、已演示恢复、至少能存 500 条记录，低于 550 的容量预警须有处置记录。提交的台架附件仍标注 B1。测试负责人说有替代报告。请按手头实际证据作出判断。
+假定已授权增派工程师。第 13 天评审要求台架与装配报告对应实物、已演示恢复、至少能存 500 条记录，低于 550 的容量预警须有处置记录。该候选配置应提供 S2、B2、T2、L2 和 I2 的组合台架证据，以及样件 C1 的装配报告。提交的台架附件仍标注旧组合 S1 和 B1。测试负责人说有替代报告。请按手头实际证据作出判断。
 
 ::: compute 分别计算日期与评审阻塞项
 ```python
@@ -33,35 +33,45 @@ for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
 
 def blockers(unit, report):
     issues = []
-    for key in ['schema','build','shell']:
+    for key in ['schema','build','procedure','inputs','importer','shell']:
         if report.get(key) != unit[key]:
             issues.append(key)
-    if not report.get('recovered'):
-        issues.append('recovery')
-    count = report.get('records', 0)
-    if count < 500:
+    for flag in ['bench_pass', 'fit_pass', 'recovered']:
+        if report.get(flag) is not True:
+            issues.append(flag)
+    count = report.get('records')
+    if type(count) is not int or count < 500:
         issues.append('capacity')
-    elif count < 550 and not report.get('disposition'):
+    elif count < 550 and report.get('disposition') is not True:
         issues.append('warning')
     return issues
 
-unit = dict(schema='S2', build='B2', shell='C1')
+unit = dict(schema='S2', build='B2', shell='C1',
+            procedure='T2', inputs='L2', importer='I2')
 submitted = dict(schema='S1', build='B1', shell='C1',
-                 recovered=True, records=520, disposition=False)
+                 procedure='T1', inputs='L1', importer='I1',
+                 bench_pass=True, fit_pass=True, recovered=True,
+                 records=520, disposition=False)
 print(blockers(unit, submitted))
 verified = dict(schema='S2', build='B2', shell='C1',
-                recovered=True, records=535, disposition=True)
+                procedure='T2', inputs='L2', importer='I2',
+                bench_pass=True, fit_pass=True, recovered=True,
+                records=535, disposition=True)
 print(blockers(unit, verified))
 assert blockers(unit, dict(verified, records=499)) == ['capacity']
+assert blockers(unit, dict(verified, disposition='False')) == ['warning']
+assert blockers(unit, dict(verified, importer='I1')) == ['importer']
+assert blockers(unit, dict(verified, fit_pass=False)) == ['fit_pass']
+assert blockers(unit, dict(verified, records=550, disposition=False)) == []
 ```
 ```output
 defer 13 16 0
 shared 15 18 -2
 extra 13 16 0
-['schema', 'build', 'warning']
+['schema', 'build', 'procedure', 'inputs', 'importer', 'warning']
 []
 ```
-字典汇总了多项记录，外壳对应关系来自装配报告。第一组结果阻止准入。第二组假定测试负责人找到了另行保存的 S2/B2 完整试验记录，且评审人认可了书面预警处置。给旧文件改名不能补充证据。评审人还须查阅原始结果。
+字典汇总了多项记录，外壳对应关系来自装配报告。通过标记只适用于实测组合。若缺少结果，或用文本字符串代替确认通过的标记，都不能满足准入条件。旧配置虽已通过测试，第一组结果仍不能准入。第二组假定测试负责人找到了另行保存的 S2/B2 完整试验记录，且评审人认可了书面预警处置。给旧文件改名不能补充证据。评审人还须查阅原始结果。
 :::
 
 ## 提交评审纪要 {#deliver}

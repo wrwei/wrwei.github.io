@@ -53,6 +53,8 @@ Start at two spares. When does one extra spare pay for itself? Change the cost o
 
 ## What does one more spare buy? {#margin}
 
+At a penalty of ten, the last spare costs one unit and saves one unit on average. Three and four tie at four cost units. The chart reports the smaller stock, but only four guarantees full coverage of all five demand levels in this model.
+
 Moving from $s$ to $s+1$ saves exactly one shortage in weeks when $D>s$ and none otherwise. If the penalty per shortage is $p$, expected saving before paying for the spare is $pP(D>s)$. A longer lead time would change the distribution. Re-estimate it before using the same shelf target.
 
 ## Exercises {#exercises}

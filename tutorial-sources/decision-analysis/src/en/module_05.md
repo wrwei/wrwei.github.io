@@ -20,7 +20,7 @@ For a separate budget question, minimise cost among feasible designs. We will re
 | B | 40 | 40 |
 | C | 35 | 41 |
 
-Write $p=P(H)$. The expected present costs are $30+24p$, 40 and $35+6p$. Taking expectations assumes the reviewer accepts a linear trade between cost outcomes. Check any hard spending limit separately against the states it covers.
+Write $p=P(H)$. The expected present costs are $30+24p$, 40 and $35+6p$. Choosing by the lowest expected cost assumes the reviewer is risk neutral over these bills. A risk-averse reviewer might accept a higher mean for a smaller chance of a very large bill. Check any hard spending limit separately against the states it covers.
 
 ## What would we lose in hindsight? {#regret}
 

@@ -19,11 +19,13 @@
   <div class="content"><span class="section-anchor" id="verify"></span>
 <div class="section-header"><span class="section-num">1</span><h2>先验证规则，再使用结果</h2></div>
 <p><strong>验证</strong>检查实现是否遵循规定的模型。<strong>确认</strong>检查模型是否适合真实柜台的预期用途。用手算核对程序回答前一个问题，观察工作人员实际如何处理同时到达与离开则回答后一个问题。</p>
-<p>单人按到达顺序检查时，任务一获接纳就能算出将来结束的时刻，因为后到者不能插队。统计此前任务中结束时间严格晚于本次到达的个数，就能恢复在场人数。这种做法无须事件堆或显式队列。若紧急任务可插队，就要修改算法。</p>
+<p>单人按到达顺序检查时，任务一获接纳就能算出将来结束的时刻，因为后到者不能插队。到达时刻须为非负数，按升序列出，同时到达者按学号排序。统计此前任务中结束时间严格晚于本次到达的个数，就能恢复在场人数。这种做法无须事件堆或显式队列。若紧急任务可插队，就要修改算法。</p>
 <span class="section-anchor" id="oracle"></span>
 <div class="section-header"><span class="section-num">2</span><h2>对照过程与总量</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">分别检查容量与时序</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def reference(arrivals, places):
+    assert places &gt;= 1 and all(t &gt;= 0 for t in arrivals)
+    assert arrivals == sorted(arrivals)
     admitted, refused = [], []
     for j,a in enumerate(arrivals, 1):
         occupied = sum(f &gt; a for _,_,f in admitted)
@@ -40,11 +42,14 @@ assert reference([0, 0], 1)[1] == [2]
 jobs, refused = reference([0,1,2,5,5,9], 3)
 assert refused == [5]
 assert [f for _,_,f in jobs] == [3,6,9,12,15]
-levels = [sum(a &lt;= t &lt; f for _,a,f in jobs) for t in range(15)]
+stop = max((f for _,_,f in jobs), default=0)
+levels = [sum(a &lt;= t &lt; f for _,a,f in jobs) for t in range(stop)]
 assert max(levels) &lt;= 3
 assert sum(levels) == sum(f-a for _,a,f in jobs)
 print(jobs, refused)
 print(levels, sum(levels))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">reference</span>(arrivals, places):
+    <span class="py-kw">assert</span> places &gt;= <span class="py-num">1</span> <span class="py-kw">and</span> <span class="py-bi">all</span>(t &gt;= <span class="py-num">0</span> <span class="py-kw">for</span> t <span class="py-kw">in</span> arrivals)
+    <span class="py-kw">assert</span> arrivals == <span class="py-bi">sorted</span>(arrivals)
     admitted, refused = [], []
     <span class="py-kw">for</span> j,a <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(arrivals, <span class="py-num">1</span>):
         occupied = <span class="py-bi">sum</span>(f &gt; a <span class="py-kw">for</span> _,_,f <span class="py-kw">in</span> admitted)
@@ -61,7 +66,8 @@ print(levels, sum(levels))">复制</button></div><pre class="pycode-body"><code>
 jobs, refused = <span class="py-fn">reference</span>([<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">5</span>,<span class="py-num">5</span>,<span class="py-num">9</span>], <span class="py-num">3</span>)
 <span class="py-kw">assert</span> refused == [<span class="py-num">5</span>]
 <span class="py-kw">assert</span> [f <span class="py-kw">for</span> _,_,f <span class="py-kw">in</span> jobs] == [<span class="py-num">3</span>,<span class="py-num">6</span>,<span class="py-num">9</span>,<span class="py-num">12</span>,<span class="py-num">15</span>]
-levels = [<span class="py-bi">sum</span>(a &lt;= t &lt; f <span class="py-kw">for</span> _,a,f <span class="py-kw">in</span> jobs) <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">15</span>)]
+stop = <span class="py-bi">max</span>((f <span class="py-kw">for</span> _,_,f <span class="py-kw">in</span> jobs), default=<span class="py-num">0</span>)
+levels = [<span class="py-bi">sum</span>(a &lt;= t &lt; f <span class="py-kw">for</span> _,a,f <span class="py-kw">in</span> jobs) <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(stop)]
 <span class="py-kw">assert</span> <span class="py-bi">max</span>(levels) &lt;= <span class="py-num">3</span>
 <span class="py-kw">assert</span> <span class="py-bi">sum</span>(levels) == <span class="py-bi">sum</span>(f-a <span class="py-kw">for</span> _,a,f <span class="py-kw">in</span> jobs)
 <span class="py-bi">print</span>(jobs, refused)

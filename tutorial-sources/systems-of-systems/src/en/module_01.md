@@ -79,9 +79,9 @@ No. Ask what useful services continue outside the event and who owns operational
 
 ```quiz
 ? Who can approve a ferry timetable change here?
-- [ ] A theatre visitor
+- [ ] The theatre’s duty manager
 - [x] The ferry operator
-- [ ] The timetable printer
+- [ ] The festival’s coordinating office
 > Publishing and operating have different owners.
 
 ? Which element appears in every minimal set?

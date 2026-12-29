@@ -89,8 +89,8 @@ Yes, completion is at 23. A passenger ready by 12 could also arrive earlier by w
 > The end of the admission window is excluded.
 
 ? Who is delayed by holding the shuttle?
-- [ ] The previous train on its completed trip
+- [ ] Only the ferry passengers still walking to the stop
 - [x] Passengers already aboard
-- [ ] Nobody
+- [ ] Only travellers who miss the held service
 > Other commitments belong in the decision.
 ```

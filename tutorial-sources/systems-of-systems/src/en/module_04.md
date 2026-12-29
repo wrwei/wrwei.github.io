@@ -3,7 +3,7 @@ title: Where does the queue move?
 part: 2
 minutes: 55
 needs: Capacity and paths from Modules 1 and 3
-lead: Rail passengers divert to a ferry. The ferry carries more people, yet the theatre sees no improvement. Track the passengers through the common gate.
+lead: Rail passengers divert to a ferry. Expanding it from 60 to 70 places brings ten more people to the theatre, yet no more get in. Track the passengers through the common gate.
 goals:
   - Conserve passengers across a diversion
   - Bound throughput using a shared resource
@@ -88,8 +88,8 @@ No. At most 60 arrive in time. Combine the time windows in [Module 3](module_03_
 > Adding routes cannot bypass this common step.
 
 ? What connects successive windows here?
-- [ ] The colour of tickets
-- [ ] An average from the previous year
+- [ ] Unused gate slots saved from earlier windows
+- [ ] Ferry seats reserved for the previous group
 - [x] Unfinished work carried forward
 > Rebooking takes future capacity.
 ```

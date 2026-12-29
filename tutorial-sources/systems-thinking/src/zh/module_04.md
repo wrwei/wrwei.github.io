@@ -16,7 +16,7 @@ goals:
 
 ## 写清事件顺序 {#rule}
 
-在较大的整备间里先只考虑第一条回路。每班新增四套归还件，先到货再处理。用 $q_t$ 表示新到货前的积压量，目标是四套。设 $q_{-1}=q_0=8$。在班次 $t$，读取距今 $d$ 个班次的报告，把处理能力 $c_t$ 定在零到八套之间，再按可用数量处理，最多处理这么多套。
+在较大的整备间里先只考虑第一条回路。每班新增四套归还件，先到货再处理。用 $q_t$ 表示新到货前的积压量，目标是四套。下面两条轨迹取 $q_{-1}=q_0=8$。若延迟更长，规则所需的所有更早读数都取相同的初始积压量。在班次 $t$，读取距今 $d$ 个班次的报告，把处理能力 $c_t$ 定在零到八套之间，再按可用数量处理，最多处理这么多套。
 
 $$
 c_t=\min(8,\max(0,4+g(q_{t-d}-4))),\qquad
@@ -27,23 +27,26 @@ $$
 
 ::: compute 比较六个班次内的两种报告
 ```python
-def trace(delay, gain, shifts):
-    queue = [8, 8]
+def trace(delay, gain, shifts, start=8):
+    assert delay >= 0 and shifts >= 0
+    queue = [start] * (delay + 1)
     for _ in range(shifts):
         seen = queue[-1-delay]
         slots = min(8, max(0, 4 + gain*(seen-4)))
         queue.append(max(0, queue[-1]+4-slots))
-    return queue[1:]
+    return queue[delay:]
 
 for lag in (0, 1):
     print(lag, trace(lag, 1, 6))
 assert trace(1, 1, 12)[6:] == trace(1, 1, 6)
+assert trace(0, 2, 4, start=5) == [5, 3, 5, 3, 5]
+assert trace(3, 1, 12)[-1] == 8
 ```
 ```output
 0 [8, 4, 4, 4, 4, 4, 4]
 1 [8, 4, 0, 0, 4, 8, 8]
 ```
-延迟一班时，连续两次读数回到了 (8,8)。下一项只取决于这对读数，因此输入不变时，六班的模式会一直重复。只看一次回到目标，证据就弱得多。
+延迟一班时，连续两次读数回到了 (8,8)。下一项只取决于这对读数，因此输入不变时，六班的模式会一直重复。第一次读到四套时，上次读数还是八套，所以下一班结束时积压会降到零。一次回到目标不能证明收敛。
 :::
 
 ::: widget name=shift-delay

@@ -3,7 +3,7 @@ title: When has service recovered?
 part: 2
 minutes: 55
 needs: Counting admissions in Module 4 and sums over time
-lead: The first good interval is followed by another dip. Two reports claim different recovery times for the same incident. Reconstruct both and measure the loss.
+lead: The first interval at the target level is followed by another dip. Two reports claim different recovery times for the same incident. Reconstruct both and measure the loss.
 goals:
   - Choose a reference service and a time horizon
   - Distinguish crossing a threshold from staying above it
@@ -85,7 +85,7 @@ No qualifying suffix exists through the new horizon. Report that sustained recov
 ? What can invalidate a sustained result?
 - [ ] A higher final count above target
 - [x] A later dip below target
-- [ ] A change in graph colour
+- [ ] An earlier interval below target before recovery began
 > Every later observed interval must qualify.
 
 ? What is the loss unit?

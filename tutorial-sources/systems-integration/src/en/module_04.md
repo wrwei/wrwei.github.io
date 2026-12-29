@@ -14,6 +14,8 @@ goals:
 
 For T1 record the desk and the entire board on a common time base. Mark the physical tap and the first instant at which the full correct line is visible. An acknowledgement may precede drawing. A partial line is too early. Record the expected line and the observation window so an absent caption cannot quietly disappear from the sample.
 
+For an intentional reprise, the same words may already be visible before the tap. Use a view that shows a new line being added and link that addition to the tap. When the observer cannot distinguish the new rendering from the old one, leave its onset unresolved. A continuous, valid view through the deadline with no required addition can establish a miss. A gap in the recording cannot do that on its own.
+
 Suppose each event time differs from its mark by at most $e$ ms, including all relevant errors. For marked duration $d$, the true duration is in $[d-2e,d+2e]$ for our readings. One endpoint can move early while the other moves late. This worst-case bound uses no independence assumption. A common additive clock offset alone would cancel.
 
 ## Three verdicts {#decision}
@@ -75,7 +77,7 @@ same((300-296)//2,2)
 :::: exercise Missing frame {#ex-4-3} ★★★
 A correct line is first seen at 330 ms but the recording has a gap from 270 to 329 ms. Can this run show a failure?
 ::: solution nocheck
-The onset may lie in the gap on either side of 300. Mark the run inconclusive, keep the damaged record and repeat with continuous capture. The bounded-error premise failed.
+The onset may lie in the gap on either side of 300. Keep the damaged record, flag the gap and repeat with continuous capture. A bound on the timestamps of the surviving frames cannot locate the missing transition.
 :::
 ::::
 

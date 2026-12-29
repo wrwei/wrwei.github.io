@@ -21,7 +21,7 @@ Plan to finish at day 14, with a commitment no later than 16. Keep two days of e
 
 ## Model the join {#joint}
 
-Assume occurrence probabilities 0.25 and 0.20 before any response, independently for this exercise. D normally finishes at 9 and E at 11. With indicators $X,Y$ for R1 and R2, handover finishes at $T=\max(9+4X,11+3Y)+3$. R1 alone consumes both reserve days. If both occur, E still controls the join.
+Assume occurrence probabilities 0.25 and 0.20 before any response, independently for this exercise. D normally finishes at 9 and E at 11. The delays are extra elapsed time on the two separate report branches. Neither requires the shared engineer to stop another package. With indicators $X,Y$ for R1 and R2, handover finishes at $T=\max(9+4X,11+3Y)+3$. R1 alone consumes both reserve days. If both occur, E still controls the join.
 
 ::: compute Compare the original plan with a spare shell
 ```python
@@ -44,7 +44,7 @@ for fit_delay in [3,1]:
 [(14, 0.6), (15, 0.15), (16, 0.25)]
 14.65 0
 ```
-Assume the spare cuts R2’s added work to one day without changing its probability or consuming constrained resources. The modelled chance of missing the commitment falls from 20% to zero. This result covers just the two listed delays. Verify the spare fits and compare its cost with the value of the reduced exposure.
+Assume the spare cuts R2’s added work to one day without changing its probability or consuming constrained resources. The modelled chance of missing the commitment falls from 20% to zero. With the spare, an R2 delay alone gives day 15. Whenever R1 occurs, its day 13 bench finish controls the join and delivery moves to day 16. The loan fixture response to R1 has yet to be evaluated. This result covers just the two listed delays. Verify the spare fits and compare its cost with the value of the reduced exposure.
 :::
 
 ## Revisit dependence {#dependence}

@@ -3,7 +3,7 @@ title: Which partner upgrades first?
 part: 3
 minutes: 55
 needs: Identifiers from Module 2 and basic sets
-lead: The ticket exchange plans a new message version. The theatre can upgrade its live reader tonight, but the fallback desk only meets on Friday. Find a release order that preserves both routes.
+lead: The ticket exchange plans a new message version. The theatre can upgrade its live reader tonight, but the fallback desk team cannot upgrade until Friday. Find a release order that preserves both routes.
 goals:
   - Model compatibility as a relation between senders and receivers
   - Test intermediate states and a rollback
@@ -94,6 +94,6 @@ $V\subseteq G\cup D$. It permits readers to specialise. It cannot establish surv
 ? Which evidence supports retirement?
 - [ ] One quiet day
 - [x] A checked expiry record covering extensions
-- [ ] A new logo
+- [ ] A successful test of version 2 alone
 > Retirement requires accounting for outstanding commitments.
 ```

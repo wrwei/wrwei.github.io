@@ -50,6 +50,8 @@ Keep sensitivity at 90% and the false alarm rate at 5%. At which slider setting 
 
 ## A signal is only the first step {#response}
 
+With 40 incomplete cases the model gives 36 hits and 48 false alarms. At 60 it gives 54 and 47. The slider moves in steps of twenty. Its first qualifying setting describes this grid of examples.
+
 Ask whether the message identifies the case, explains the next action and allows correction. Observe how many warnings are noticed and acted upon. A detector trial alone cannot show that repeated alerts change attention. Checking only alerted cases also hides misses, making sensitivity impossible to estimate from that subset alone.
 
 ## Exercises {#exercises}

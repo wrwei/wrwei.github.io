@@ -38,6 +38,7 @@ for p,w in [(0.4,0.2), *product([.3,.5],[.18,.22])]:
         expected = low + p*(high-low)
         assert 30 <= low <= high <= 55
         scores[name] = w*access + (1-w)*(55-expected)/25
+    assert scores['C'] > max(scores['A'], scores['D'])
     first, second = sorted(scores, key=scores.get, reverse=True)[:2]
     gap = scores[first] - scores[second]
     print(p, w, first, second, f'{gap:.4f}')
@@ -49,12 +50,12 @@ for p,w in [(0.4,0.2), *product([.3,.5],[.18,.22])]:
 0.5 0.18 C B 0.0026
 0.5 0.22 B C 0.0146
 ```
-The lead switches. At the agreed central weight, C’s advantage over B is $0.8(5-6p)/25-0.07$, which vanishes at $p=0.46875$. A also trails C throughout the stated box. Check this by comparing their four corner scores.
+The lead switches. At the agreed central weight, C’s advantage over B is $0.8(5-6p)/25-0.07$, which vanishes at $p=0.46875$. To advise a panel that changes its weight, set the full difference $(1-w)(5-6p)/25-0.35w$ to zero. This gives $p^*(w)=(5-8.75w/(1-w))/6$. C beats B below this probability and B beats C above it, within the stated box. A trails C at every corner. The smallest C over A gap occurs at $p=0.3,w=0.18$ and equals $0.18(0.65)+0.82(0.4)/25=0.13012$.
 :::
 
 ## Hand over a decision {#record}
 
-A defensible note recommends C at the central inputs, with the planner to update the busy probability before signature. Above the crossing, choose B if the weight stays at 20% and the range still applies. At a tie report both. Attach dated cost sources, the panel’s anchors, rejected designs and a check that large packs really are available after hours. Repeat with the restricted service in [Exercise 3 of Module 3](module_03_EN.html#ex-3-3). Report which claim depends on that field check.
+A defensible note recommends C at the central inputs, with the planner to update the busy probability before signature. If the weight changes, recalculate the crossing and verify the inputs are still in range. Above the applicable crossing, choose B. At a tie report both. Attach dated cost sources, the panel’s anchors, rejected designs and a check that large packs really are available after hours. Repeat with the restricted service in [Exercise 3 of Module 3](module_03_EN.html#ex-3-3). Report which claim depends on that field check.
 
 ## Exercises {#exercises}
 

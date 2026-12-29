@@ -18,7 +18,7 @@ A takes 2 days. After A, firmware B needs 4 and enclosure C needs 3. Bench D fol
 
 ## Compute both bounds {#passes}
 
-The earliest start is the **maximum** predecessor finish. For latest dates hold the earliest project finish fixed. Each package must finish by the **minimum** latest start among its successors. Subtract its duration to get its latest start. The dictionary lists each predecessor before its successors.
+The earliest start is the **maximum** predecessor finish. For latest dates hold the earliest project finish fixed. Each package must finish by the **minimum** latest start among its successors. Subtract its duration to get its latest start. The dictionary lists each predecessor before its successors. The example requires that order. If its assertion fails, check for a missing package or a misplaced row before concluding that the network contains a cycle.
 
 ::: compute Print earliest start, finish, latest start and float
 ```python
@@ -26,6 +26,7 @@ days = dict(A=2, B=4, C=3, D=3, E=2, F=2, G=1)
 pred = dict(A='', B='A', C='A', D='B', E='C', F='DE', G='F')
 early, end, late = {}, {}, {}
 for j in days:
+    assert set(pred[j]) <= end.keys(), (j, 'check dependency order')
     early[j] = max((end[i] for i in pred[j]), default=0)
     end[j] = early[j] + days[j]
 

@@ -14,11 +14,11 @@ goals:
 
 Can the university serve every booking in two four-day scenarios without adding an inspection to the weekly allowance of 16? The bench can complete at most six inspections per morning and will accept at most six waiting kits at Thursday close. Its storage during the day is large enough for all nine kits. An issue counts as timely readiness in this simplified model only because we assume every issued kit passes the student's trial recording before class. Check that link in the field.
 
-Start each week with one ready, four borrowed and four awaiting inspection. Every outstanding kit returns before the next inspection shift. Process returns, prepare kits, then issue. An unmet booking expires at class time. The fixed roster plans four inspections each day. The flexible roster reads today's bookings and prepares enough for them plus one spare, subject to capacity and available stock.
+Start each week with one ready, four borrowed and four awaiting inspection. The four initial loans return on Monday morning. Each new issue returns before the following inspection shift. Measure Thursday’s waiting stock before adding any later returns. Process returns, prepare kits, then issue. An unmet booking expires at class time. The fixed roster plans four inspections each day. The flexible roster reads today's bookings and prepares enough for them plus one spare, subject to capacity and available stock.
 
 ## Make a prediction for Monday {#trial}
 
-With six bookings the fixed roster can supply only five kits on Monday. The flexible plan needs six inspections because one kit is already ready. Write down both end states before running all four days.
+With six bookings the fixed roster can supply only five kits on Monday. To issue six and retain one spare, the flexible plan needs six inspections in addition to the one kit already ready. Write down both end states before running all four days.
 
 ::: compute Keep the daily trail as well as the verdict
 ```python
@@ -59,7 +59,7 @@ inspections 16 served 15 pass False
 True [(6, 6, 1, 2), (2, 2, 1, 6), (6, 6, 1, 2), (2, 2, 1, 6)]
 inspections 16 served 16 pass True
 ```
-Each row holds inspections, issues, ready stock and waiting stock. On the uneven week the fixed roster ends with two ready kits but misses Monday. Its spare capacity arrived too late. Flexibility moves work to the two peak days and leaves six waiting at the end. It uses the entire allowance, so a further inspection has to displace other work.
+Each tuple holds inspections, new issues, ready stock and waiting stock. The program checks the weekly allowance after generating the roster. A plan that exceeds it is infeasible. On the uneven week the fixed roster ends with two ready kits but misses Monday. Its spare capacity arrived too late. Flexibility moves work to the two peak days and leaves six waiting at the end. It uses the entire allowance, so a further inspection has to displace other work.
 :::
 
 ## Restrict the recommendation {#recommendation}
@@ -68,7 +68,7 @@ Recommend a reversible trial of flexible shifts for these two schedules if the t
 
 ## Your decision record {#submission}
 
-Submit a boundary diagram with the timetable handover, a table of daily balances for both rosters and a one-page decision. Add a run in which two kits stay out on Monday. Keep those separate from new issues and bring them back on Tuesday. Mark which claim depends on the return assumption. A reviewer should be able to reproduce the verdict, identify the first missed booking day and explain who accepts the last outstanding loan after the trial.
+Submit a boundary diagram with the timetable handover, a table of daily balances for both rosters and a one-page decision. Add a run in which two kits stay out on Monday. Keep those separate from new issues and bring them back on Tuesday. In the revised model, count only new issues towards service but include overdue loans in the fleet balance. Identify the first claim affected by the late returns. A reviewer should be able to reproduce the verdict, identify the first missed booking day and explain who accepts the last outstanding loan after the trial.
 
 ## Exercises {#exercises}
 

@@ -12,19 +12,31 @@ goals:
 
 ## 制定试点验收条件 {#board}
 
-教师补充了 N4。学生通常应能自行完成领取，无需找服务台。小组观察管理员处理三次转人工后，为本次试验采用 R4。在同一批 20 份预约中，至少 17 份要在刷卡登记后 60 秒内完成确认交付，且未进入复核。出资方批准由 2,000 毫秒限值的 R1 和 R2、R3、R4 构成基线 B1。提议中的 B2 只把 R1 降到 1,800 毫秒。
+教师补充了 N4。学生通常应能自行完成领取，无需找服务台。小组观察管理员处理三次转人工后，为本次试验采用 R4。同一批 20 份预约中，至少 17 份要在刷卡登记后 60 秒内首次确认交付，且在整个预约期间不曾进入复核。本次试验约定凡是向服务台求助就进入复核，因此用未进入复核来判断是否属于自主领取。出资方批准由 2,000 毫秒限值的 R1 和 R2、R3、R4 构成基线 B1。提议中的 B2 只把 R1 降到 1,800 毫秒。
 
 评审组要求证据完整且未观察到任何违反义务的情况。证据缺失就不能批准。即使其他证据不完整，也要记录已知违规。通过只授权本次按脚本执行的试点。扩大部署还要请手机无法使用的学生走一遍流程，并检查教师的课堂能否按时开始。
 
 ## 汇总试验记录 {#audit}
 
-每个不同的预约有一份签认摘要。字段依次为有效指引用时（毫秒）、首次确认交付用时（毫秒）、是否进入复核、不同确认交付的次数、复核期间自动指令数。假定原始日志已经与录像核对。完整观察后仍未出现的响应或交付记为 `None`。缺少摘要则表示证据不完整。
+每份预约保留一份签认摘要。二十次刷卡均已登记。为 R1 保留 5,000 毫秒的屏幕录像。为 R2 至 R4 继续记录交付和复核事件，直至预约结束。这里对构建 A 和 B 重新试验，与之前的计时练习分开。字段依次为有效指引用时（毫秒）、首次确认交付用时（毫秒）、是否进入复核、不同确认交付的次数、复核期间自动指令数。假定原始日志已经与录像核对。完整观察后仍未出现的响应或交付记为 `None`。缺少摘要则表示证据不完整。评分前若发现摘要内部不一致，应暂不采用并调查。示例会检查五个字段、显示观察时段，以及交付次数与有无首次交付时间戳是否一致。若有复核期间发出的指令，也必须有进入复核的记录。
 
 ::: compute 比较两个构建版本与拟议的更严格限值
 ```python
+def consistent(row):
+    if not isinstance(row, (list, tuple)) or len(row) != 5:
+        return False
+    msg, first, manual, count, auto = row
+    def natural(x):
+        return type(x) is int and x >= 0
+    return (type(manual) is bool and natural(count) and natural(auto)
+            and (msg is None or (natural(msg) and msg <= 5000))
+            and (first is None or natural(first))
+            and (first is None) == (count == 0)
+            and (manual or auto == 0))
+
 def review(rows, limit):
     expected = set(range(1, 21))
-    present = expected & rows.keys()
+    present = {k for k in expected & rows.keys() if consistent(rows[k])}
     timed, direct, faults = 0, 0, []
     for key in sorted(present):
         msg, first, manual, count, auto = rows[key]
@@ -40,7 +52,7 @@ def review(rows, limit):
         faults.append(('R1', timed))
     if direct + missing < 17:
         faults.append(('R4', direct))
-    complete = rows.keys() == expected
+    complete = not missing and rows.keys() == expected
     status = 'reject' if faults else 'pass' if complete else 'hold'
     return status, timed, direct, faults, complete
 
@@ -52,6 +64,10 @@ b[17] = (1600, 60000, False, 1, 0)
 print(review(a, 2000))
 print(review(b, 2000))
 print(review(b, 1800))
+invalid = {**b, 17: (1600, 60000, False, 0, 0)}
+assert review(invalid, 2000)[0] == 'hold'
+assert not consistent(b[17][:-1])
+assert not consistent((5001, 60000, False, 1, 0))
 del b[20]
 print(review(b, 2000))
 b[18] = (1700, 70000, True, 2, 1)
@@ -65,6 +81,8 @@ print(review(b, 2000))
 ('reject', 19, 17, [('R2', 18), ('R3', 18)], False)
 ```
 状态后依次是及时数、直接完成数、发现的问题和完整性。首个版本通过 R1，却未满足 R4。构建 B 恰好在第 60 秒多完成一笔直接领取。它通过 B1，但按 B2 只有十八次及时。移除预约 20 后，已观察到的成功数仍达到 B1 两个门槛，但无法检查该预约的 R2、R3。最后注入的故障仍足以支持拒绝。
+
+第一条断言检查另一个问题。预约 17 给出了交付时间，交付次数却为零。暂不采用这份自相矛盾的摘要后，已知直接完成十六次，另有一次未知。仍可能达到十七次，因此暂缓判定。保留争议记录以供调查。
 :::
 
 ## 提交可由另一评审组复现的决定 {#deliver}

@@ -21,7 +21,7 @@ At a later concert 60 people travel from East and 40 from West. The towns ask fo
 | West disruption | 60 | 20 | 100 |
 | Reader outage | 60 | 40 | 70 |
 
-A coach adds fifteen seats to **one** town for four points. A compatible fallback desk adds twenty gate slots for three points. Reserve each at most once. Timely reports allow coach dispatch to either town. All counted seats arrive before processing starts. The depot and desk each confirm staffing.
+A coach adds fifteen seats to **one** town for four points. A compatible fallback desk adds twenty gate slots for three points. Reserve each at most once. Timely reports allow coach dispatch to either town. Each passenger using a counted seat reaches the gate before processing starts. The depot and desk each confirm staffing.
 
 ## Show how the plan works {#plans}
 
@@ -55,7 +55,7 @@ assert min(plans) == 7
 1 0 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), None]
 1 1 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), ('-', 50, 40)]
 ```
-The search stops at the first sufficient allocation. Extra seats need not go unused in operation. Without the desk the outage caps entry at 70. Without the coach either town can fall below its floor. Even with both resources, a fixed coach destination would fail one disruption.
+Reserve both resources for seven points. In the last row, dispatch East when East loses seats and West when West loses seats. The dash means no dispatch. Each pair of numbers gives East and West admissions, in that order. The search stops at the first sufficient allocation. Extra seats need not go unused in operation. Without the desk the outage caps entry at 70. Without the coach either town can fall below its floor. Even with both resources, a fixed coach destination would fail one disruption.
 :::
 
 ## Obtain the signatures {#evidence}
@@ -99,8 +99,8 @@ We used a different dispatch for each observed case. Now a single dispatch must 
 
 ? Why test the desk’s message versions?
 - [x] Only usable slots count towards the plan.
-- [ ] Testing creates coach seats.
-- [ ] The desk controls the weather.
+- [ ] It establishes how many seats the coach can offer.
+- [ ] Version numbers determine the town quotas.
 > Interoperability underpins the capacity assumption.
 
 ? What has the search established?

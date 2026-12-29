@@ -18,7 +18,7 @@
   <p class="module-lead">桌上拼图被错误地允许清空，最终却保住了。没有发生损失，社团该记录什么？</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 布尔逻辑与简单事件序列</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分损失、危险状态与成因</li><li>在系统边界上表述约束</li><li>即使无人行动也能检出危险暴露</li></ul></section>
   <div class="content"><span class="section-anchor" id="boundary"></span>
 <div class="section-header"><span class="section-num">1</span><h2>选定要保护的对象</h2></div>
-<p>虚构拼图社团的玩家在虚拟棋盘上排列彩色方块。每次编辑产生一个新版本。图册可以保存当前图案的完整副本。下一位玩家需要空棋盘，主持人只能在面板允许时按下清空，清空后棋盘内容立即消失。即使还留有旧版，玩家也珍视最新的图案。</p>
+<p>虚构拼图社团的玩家在虚拟棋盘上排列彩色方块。每次编辑产生一个新版本。图册可以保存当前图案的完整副本。下一位玩家需要空棋盘，主持人只能在面板允许时按下清空，清空后棋盘内容立即消失。即使还留有旧版，玩家也珍视最新的图案。 玩家主动编辑时会替换原设计。这里关心的损失是交接时最新版本被意外移除。</p>
 <p>课堂模型只考虑图案丢失和错过回合两种后果。边界包括玩家、主持人、棋盘、图册与面板。模型不涉及实际设备或物理危险。</p>
 <span class="section-anchor" id="chain"></span>
 <div class="section-header"><span class="section-num">2</span><h2>说清各环节</h2></div>
@@ -38,12 +38,12 @@
 </tr>
 <tr>
 <td>H1</td>
-<td>当前图案在图册中无完整副本，却允许清空</td>
+<td>当前图案在图册中无完整副本，面板却提供清空许可</td>
 <td>可导致 L1 的危险状态</td>
 </tr>
 <tr>
 <td>S1</td>
-<td>仅在当前版本已有完整副本时允许清空</td>
+<td>仅在当前版本已有完整副本时提供清空许可</td>
 <td>排除 H1 的约束</td>
 </tr>
 <tr>
@@ -84,7 +84,7 @@ False False</code></pre></div>
 </div>
 <span class="section-anchor" id="compete"></span>
 <div class="section-header"><span class="section-num">4</span><h2>另一种损失</h2></div>
-<p>在模型中永久隐藏清空按钮可满足 S1，却会阻止下一位玩家开始。将错过回合记为 L2，将已有完整当前副本且等待交接时面板仍持续阻止清空直至回合期限的状态记为 H2。评估变更时要兼顾两项约束。</p>
+<p>在模型中永久隐藏清空按钮可满足 S1，却会阻止下一位玩家开始。将错过回合记为 L2。若当前版本已有完整副本且交接正在等待，面板却持续阻止清空直至回合期限，则记为 H2。再加入约束 S2。若交接待办，棋盘保持不变且其完整副本一直有效，面板须在期限前提供清空许可。这给了主持人操作的机会，仍不能保证主持人会及时行动。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
 <div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">旧副本</span></div>

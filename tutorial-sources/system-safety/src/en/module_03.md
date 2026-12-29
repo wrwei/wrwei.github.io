@@ -14,13 +14,13 @@ goals:
 
 A **fault tree** works backwards from a top event through sufficient combinations of causes. Fix one handover request with an incomplete current copy. The top event T is a false permission on that request. This is H1 in the chosen context. A subsequent press and loss belong to a separate question. Keep the board fixed while evaluating this static tree. For background see the [Fault Tree Handbook](https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/Fault%20Tree%20Handbook_NASA.pdf).
 
-The revised panel requires both a revision check and a cell comparison. A legacy mode can omit the first check. Both checks can also be misled by a shared preview. Model four basic events. Each letter refers to one event wherever it appears.
+The revised panel requires both a revision check and a cell comparison. A legacy mode can omit the first check. Both checks can also be misled by a shared preview. Model four basic events. Each letter refers to one event wherever it appears. Define A and B by how the local checks **would** respond if run without the shared preview. For example, an early receipt can carry the current number even when a tile is missing. It would pass a revision-only check even if legacy mode skips that check on this request. A and D can therefore occur together.
 
 | Event | Meaning under the fixed request |
 | --- | --- |
-| A | Revision check accepts despite incomplete saving |
-| B | Local cell comparison wrongly accepts |
-| C | Shared preview forces both checks to accept |
+| A | The local revision check would accept an incomplete save |
+| B | The local cell comparison would wrongly report a match |
+| C | Shared preview would force approval on both checks |
 | D | Legacy mode skips the revision check |
 
 ## Expand the gates {#gates}
@@ -78,9 +78,9 @@ same((a | c | k) & (b | c), c | (a & b) | (k & b))
 ::::
 
 :::: exercise Remove the legacy path {#ex-3-3} ★★★
-Fix D false. Now suppose an independent observation makes C impossible too. Derive cuts after each change and state a remaining limitation.
+Fix D false. Now suppose a redesign removes all use of the shared preview, making C impossible too. Derive the minimal cuts after each change and state a remaining limitation.
 ::: solution nocheck
-With D removed the cuts are C and AB. With C also excluded only AB remains. This relies on the assumptions actually eliminating these paths. The tree does not cover an edit after approval.
+With D removed the minimal cuts are C and AB. With C also excluded only AB remains. This relies on the assumptions actually eliminating these paths. The tree does not cover an edit after approval.
 :::
 ::::
 

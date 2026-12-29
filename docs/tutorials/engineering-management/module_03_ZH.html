@@ -18,7 +18,7 @@
   <p class="module-lead">开发人员和外壳设计人员原来是同一个人。重新排期，避免在同一时段安排两项工作。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 的网络与日期</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分工作量、工期与可用时间</li><li>比较满足资源限制的次序</li><li>在明确假设下论证最短工期</li></ul></section>
   <div class="content"><span class="section-anchor" id="load"></span>
 <div class="section-header"><span class="section-num">1</span><h2>找出超载时段</h2></div>
-<p>B 需要四个完整工程师人日，C 需要三个。两者均不可中断或分摊。最早计划中 B 占第 2 至 6 天，C 占第 2 至 5 天。重叠区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[2,5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> 需要两名工程师，一人无法在三个工作日内提供六个人日。两支报告团队彼此独立，可以在工程师忙碌时工作。</p>
+<p>B 需要四个完整工程师人日，C 需要三个。两者均不可中断或分摊。最早计划中 B 占第 2 至 6 天，C 占第 2 至 5 天。重叠区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[2,5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> 需要两名工程师，一人无法在三个工作日内提供六个人日。两支报告团队彼此独立，收到各自的输入后无须该工程师继续提供支持，因此可以在工程师忙碌时工作。</p>
 <p>可用一条额外依赖表示资源占用次序。若先做 B，C 就在 6 开始、9 完成。D 也在 9 完成。E 接着用两天，决定路线试验在 11 开始。如此安排，项目到第 14 天完成。新增边表示资源分配决定，若增加合格工程师，可以撤销这条边。</p>
 <span class="section-anchor" id="orders"></span>
 <div class="section-header"><span class="section-num">2</span><h2>穷举可行次序</h2></div>
@@ -57,7 +57,7 @@ CB {'C': (2, 5), 'B': (5, 9)} 12 7 15</code></pre></div>
 </div></div>
 <span class="section-anchor" id="baseline"></span>
 <div class="section-header"><span class="section-num">3</span><h2>记录分工安排</h2></div>
-<p>按原工期采用 B 优先方案。不受资源限制时的最早完成时间 12 仍是有用的下界。多出的两天源自已知资源限制。若又把它们当作备用时间，就会重复承诺。若工程师每天只能投入半天，需重新换算日历工期并检查各次交接时的人员可用性。</p>
+<p>按原工期采用 B 优先方案。不受资源限制时的最早完成时间 12 仍是有用的下界。在本模型中，若两份报告工期均为正，应优先做后续报告耗时更长的工作。若把它放在第二位，较长的报告要等到第 9 天后才能开始。优先做它，就能让较长报告的一部分与另一项工程工作并行。两份报告工期相同时，两种次序等效。原比较中多出的两天源自已知资源限制。若又把它们当作备用时间，就会重复承诺。若工程师每天只能投入半天，需重新换算日历工期并检查各次交接时的人员可用性。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算负荷</span></div>

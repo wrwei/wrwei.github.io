@@ -2,7 +2,7 @@
 title: Put costs on one date
 part: 1
 minutes: 50
-needs: The four feasible designs from Module 1 and powers of ten
+needs: The four feasible designs from Module 1 and exponentiation
 lead: The locker bank costs most to install. Its running bill is smaller. How much of the difference can the print room recover during its lease?
 goals:
   - Set a common cost boundary

@@ -12,7 +12,7 @@ goals:
 
 ## Follow a single request {#path}
 
-Use a 2,000 ms visible response target, including equality. This is the time from reader registration to a complete direction on screen. The [requirements course](../requirements-engineering/module_03_EN.html#obligations) applies it to nineteen of twenty attempts. Here the design team aims to keep every attempt within it under a specified load. Component budgets below are assumed upper bounds for that load. They include scheduling and communication. They are not sample averages or percentiles.
+Use a 2,000 ms visible response target, including equality. This is the time from reader registration to a complete direction on screen. The [requirements course](../requirements-engineering/module_03_EN.html#obligations) requires at least nineteen successes in each batch of twenty attempts. Here the design team aims to keep every attempt within it under a specified load. Component budgets below are assumed upper bounds for that load. They include scheduling and communication. They are not sample averages or percentiles.
 
 | Segment | Budget in ms | Start event |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ If B and C start together with independent resources, D waits for the slower one
 
 ## Protect the fallback path {#cutoff}
 
-The kiosk reserves a timeout at 1,600 ms. A decision must commit strictly earlier to win. At equality the kiosk commits REFER, ignores the normal result and starts M. We assume the timeout can run even if a check hangs and all display work after the cutoff fits in M. A timer queued behind a blocked decision would break this argument.
+This design sets the timeout at 1,600 ms, 200 ms earlier than the original pilot in the requirements course. Even with the longer display budget here, a timeout leaves 100 ms of visible response margin. A decision must commit strictly earlier to win. At equality the kiosk commits REFER, ignores the normal result and starts M. We assume the timeout can run even if a check hangs and all display work after the cutoff fits in M. A timer queued behind a blocked decision would break this argument.
 
 ::: compute Compare the critical path with the fallback
 ```python
@@ -95,11 +95,11 @@ same(len({1}|{2}),2)
 ## Check yourself {#quiz}
 
 ```quiz
-? What combines genuinely overlapping checks?
+? What gives the time to both replies when the checks start together?
 - [x] Their maximum
 - [ ] Their sum
 - [ ] Their mean
-> D needs the later reply.
+> D waits for the later reply. If start times differ, compare finish times on the same clock.
 
 ? What happens if D would commit at 1,600 ms?
 - [ ] Normal approval

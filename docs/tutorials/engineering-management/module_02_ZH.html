@@ -22,12 +22,13 @@
 <p>A 用两天。A 后固件 B 需四天、外壳 C 需三天。B 后的台架测试 D 用三天，C 后的装配 E 用两天。路线试验 F 等 D 和 E 都完成后再用两天，交接 G 接着用一天。两条分支分别在第 9 天和第 7 天到达 F，因此 F 在第 9 天开始。</p>
 <span class="section-anchor" id="passes"></span>
 <div class="section-header"><span class="section-num">2</span><h2>计算两个边界</h2></div>
-<p>最早开始时间取紧前任务完成时刻的<strong>最大值</strong>。逆算时固定项目最早完成时刻。每个工作包必须在所有紧后任务最迟开始时间的<strong>最小值</strong>之前或当时完成。减去自身工期即得最迟开始时间。字典中紧前任务均排在紧后任务之前。</p>
+<p>最早开始时间取紧前任务完成时刻的<strong>最大值</strong>。逆算时固定项目最早完成时刻。每个工作包必须在所有紧后任务最迟开始时间的<strong>最小值</strong>之前或当时完成。减去自身工期即得最迟开始时间。字典中紧前任务均排在紧后任务之前。示例依赖这一次序。若断言失败，先排查遗漏的工作包和次序错误，再判断网络是否有环。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">打印最早开始、最早完成、最迟开始与总时差</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="days = dict(A=2, B=4, C=3, D=3, E=2, F=2, G=1)
 pred = dict(A='', B='A', C='A', D='B', E='C', F='DE', G='F')
 early, end, late = {}, {}, {}
 for j in days:
+    assert set(pred[j]) &lt;= end.keys(), (j, 'check dependency order')
     early[j] = max((end[i] for i in pred[j]), default=0)
     end[j] = early[j] + days[j]
 
@@ -41,6 +42,7 @@ for j in days:
 pred = <span class="py-bi">dict</span>(A=<span class="py-str">''</span>, B=<span class="py-str">'A'</span>, C=<span class="py-str">'A'</span>, D=<span class="py-str">'B'</span>, E=<span class="py-str">'C'</span>, F=<span class="py-str">'DE'</span>, G=<span class="py-str">'F'</span>)
 early, end, late = {}, {}, {}
 <span class="py-kw">for</span> j <span class="py-kw">in</span> days:
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(pred[j]) &lt;= end.<span class="py-fn">keys</span>(), (j, <span class="py-str">'check dependency order'</span>)
     early[j] = <span class="py-bi">max</span>((end[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> pred[j]), default=<span class="py-num">0</span>)
     end[j] = early[j] + days[j]
 

@@ -18,9 +18,9 @@ goals:
 
 ## 跟踪最后一比特 {#queue}
 
-按到达顺序，用 $a_i$ 表示回复备妥时刻，$f_i$ 表示最后一比特发出时刻。等待中的帧必须在前一帧结束后才可开始。因此 $f_i=\max(a_i,f_{i-1})+s$，时刻零链路空闲。同时备妥的回复按终端编号排序。实验使用毫秒。
+按到达顺序，用 $a_i$ 表示回复备妥时刻，$f_i$ 表示最后一比特发出时刻。等待中的帧必须在前一帧结束后才可开始。因此 $f_i=\max(a_i,f_{i-1})+s$，时刻零链路空闲。同时备妥的回复按终端编号排序。实验中每帧对应一次不同的刷卡。前两条轨迹比较六人同时刷卡和六人错开刷卡，第三条则有四人刷卡。时间从首份回复备妥算起，单位为毫秒。
 
-::: compute 按两种规律发送相同的数据
+::: compute 逐帧测量从备妥到发送完成的时间
 ```python
 from fractions import Fraction
 
@@ -34,8 +34,8 @@ def delays(arrivals, size=1000, rate=80000):
     return result
 
 for times in [[0]*6, [0,200,400,600,800,1000], [0,0,150,600]]:
-    waits = delays(times)
-    print([float(x) for x in waits], 'B', float(750 + max(waits)))
+    link = delays(times)
+    print([float(x) for x in link], 'B', float(750 + max(link)))
 assert max(delays([0]*6)) == 600
 ```
 ```output

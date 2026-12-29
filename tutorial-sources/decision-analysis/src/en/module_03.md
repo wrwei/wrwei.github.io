@@ -14,7 +14,7 @@ goals:
 
 Assume every service starts at the same hour and all packs are available throughout. In a workshop, ask the student panel to place 14 hours between a 10-hour reference and an 18-hour target. They judge the first four extra hours worth 65% of the whole improvement. This is a preference judgement. It need not equal the fraction of visits in those hours.
 
-Join $(10,0),(14,0.65),(18,1)$ by straight lines. For 12 hours the access value $a$ is 0.325. Each later hour beyond 14 adds only $0.35/4$. For present cost $K$ use a separate scale $c=(40-K)/10$ over 30 to 40. Zero means the least preferred anchor. A score of zero can still describe a feasible design.
+Join $(10,0),(14,0.65),(18,1)$ by straight lines. For 12 hours the access value $a$ is 0.325. Each later hour beyond 14 adds only $0.35/4$. For present cost $K$ use a separate scale $c=(40-K)/10$ over 30 to 40. Zero means the least preferred anchor. A score of zero can still describe a feasible design. The panel treats throughput and area as constraints only. Once a design passes, spare capacity earns no extra points in this model.
 
 ## Compare full improvements {#swing}
 

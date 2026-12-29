@@ -31,7 +31,7 @@ Take any completed removal. G1 brings it under the guard. G2 supplies the copy. 
 ::: compute Check explicit links, version and unresolved challenges
 ```python
 needed = {'G1': 'E1', 'G2': 'E2', 'G3': 'E3'}
-records = {'E1': (2, 'pass'), 'E2': (1, 'pass')}
+records = {'E1': {2: 'pass'}, 'E2': {1: 'pass'}}
 open_questions = {'G2'}
 
 def gaps(version):
@@ -39,14 +39,16 @@ def gaps(version):
     for claim, ref in needed.items():
         if ref not in records:
             issues.append((claim, 'missing'))
-        elif records[ref] != (version, 'pass'):
+        elif records[ref].get(version) != 'pass':
             issues.append((claim, 'review'))
         if claim in open_questions:
             issues.append((claim, 'challenge'))
     return issues
 
 print(gaps(2))
-records.update(E2=(2, 'pass'), E3=(2, 'pass'))
+records['E2'][2] = 'pass'
+records['E3'] = {2: 'pass'}
+assert records['E2'][1] == 'pass'
 print(gaps(2))
 assert gaps(2) == [('G2', 'challenge')]
 ```
@@ -54,7 +56,7 @@ assert gaps(2) == [('G2', 'challenge')]
 [('G2', 'review'), ('G2', 'challenge'), ('G3', 'missing')]
 [('G2', 'challenge')]
 ```
-New passing records remove a version mismatch and a missing record. They do not answer the shared-preview challenge. A comparison against the preview could pass all tests that built their expectations from the same source. Independently construct a board and a conflicting stored record, and inspect the source actually read by the comparison.
+The version 2 records close a version gap and a missing link while preserving the version 1 result. They leave the shared-preview challenge open. A comparison against the preview could pass all tests that built their expectations from the same source. Independently construct a board and a conflicting stored record, and inspect the source actually read by the comparison.
 :::
 
 ## Keep objections visible {#review}
@@ -64,7 +66,7 @@ A **defeater** is a reason to doubt a claim or inference. Record who will invest
 ## Exercises {#exercises}
 
 :::: exercise A vacuous pass {#ex-6-1} ★
-No player can ever clear. Does G hold?
+Suppose no clearing action can ever complete, even for the facilitator. Does G hold?
 ::: solution nocheck
 Yes, there are no completed clears to contradict G. This illustrates why the club needs a separate claim about successful handovers and L2.
 :::
@@ -95,7 +97,7 @@ The persistence assumption fails. Promote retention to a subclaim, define its du
 
 ? What remains after the register update?
 - [ ] An absent E3
-- [ ] An old E2
+- [ ] A missing version 2 result for E2
 - [x] A challenge to G2
 > A passing flag does not answer a question about independence.
 

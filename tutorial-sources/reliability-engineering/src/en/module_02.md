@@ -14,6 +14,8 @@ goals:
 
 Let $T$ be operating time in hours to first failure. Then $R(t)=P(T>t)$. Among systems still running at age $t$, the chance of failing in the next short interval of length $h$ is approximately $\lambda(t)h$. The limiting probability per unit time is the **hazard rate**. Its unit is inverse hours. A rate can exceed one per hour, while a probability cannot exceed one.
 
+For $R(t)>0$, the probability of failing over the next $h$ hours given survival to $t$ is $[R(t)-R(t+h)]/R(t)$. Divide by $h$ and let $h$ approach zero from above. Where the survival curve is differentiable, this gives $\lambda(t)=-R'(t)/R(t)$. The derivative measures the local slope, and dividing by the surviving fraction changes the reference population.
+
 For a constant $\lambda>0$, the loss of surviving probability per hour is proportional to the survivors. Solving $R'(t)=-\lambda R(t)$ with $R(0)=1$ gives $R(t)=e^{-\lambda t}$. Equivalently, survival over two consecutive hours is the product of first-hour survival and conditional survival through the second hour. Both factors equal $e^{-\lambda}$ in this model.
 
 ## Split a changing show {#load}

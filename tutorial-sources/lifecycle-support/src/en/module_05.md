@@ -14,7 +14,7 @@ goals:
 
 A museum keeps one listening station in service. After each replacement the new headset has an independent lifetime $L$ with the same distribution. It lasts two, four or six whole months with probabilities one quarter, one half and one quarter. This is a hypothetical distribution supplied for the exercise. A sample of headsets still working at inspection would require different treatment.
 
-Plan to renew at age $a$ months. Failure at or before that age costs nine units, including disruption. A functioning replacement costs three units. On the boundary, failure is observed first. Replacement takes negligible time and restarts the clock, even if it occurs early. This is an age rule. Replacing all units on fixed calendar dates is a separate policy.
+Plan to renew at age $a$ months. Failure at or before that age costs nine units, including disruption. Replacing a headset that still works costs three units. On the boundary, failure is observed first. Replacement takes negligible time and restarts the clock, even if it occurs early. This is an age rule. Replacing all units on fixed calendar dates is a separate policy.
 
 ## Pool months as well as money {#rate}
 
@@ -93,6 +93,6 @@ Every cycle now costs three. Maximise mean duration by waiting at least six mont
 ? Which data would challenge the renewal assumption?
 - [x] Lifetimes depend on damage left by the previous headset.
 - [ ] Some lifetimes are short.
-- [ ] Orders are paid in cash.
+- [ ] The observed lifetimes vary despite identical use.
 > Residual damage can carry information across cycles.
 ```

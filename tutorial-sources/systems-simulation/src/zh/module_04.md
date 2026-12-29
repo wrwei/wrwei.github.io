@@ -14,13 +14,15 @@ goals:
 
 **验证**检查实现是否遵循规定的模型。**确认**检查模型是否适合真实柜台的预期用途。用手算核对程序回答前一个问题，观察工作人员实际如何处理同时到达与离开则回答后一个问题。
 
-单人按到达顺序检查时，任务一获接纳就能算出将来结束的时刻，因为后到者不能插队。统计此前任务中结束时间严格晚于本次到达的个数，就能恢复在场人数。这种做法无须事件堆或显式队列。若紧急任务可插队，就要修改算法。
+单人按到达顺序检查时，任务一获接纳就能算出将来结束的时刻，因为后到者不能插队。到达时刻须为非负数，按升序列出，同时到达者按学号排序。统计此前任务中结束时间严格晚于本次到达的个数，就能恢复在场人数。这种做法无须事件堆或显式队列。若紧急任务可插队，就要修改算法。
 
 ## 对照过程与总量 {#oracle}
 
 ::: compute 分别检查容量与时序
 ```python
 def reference(arrivals, places):
+    assert places >= 1 and all(t >= 0 for t in arrivals)
+    assert arrivals == sorted(arrivals)
     admitted, refused = [], []
     for j,a in enumerate(arrivals, 1):
         occupied = sum(f > a for _,_,f in admitted)
@@ -37,7 +39,8 @@ assert reference([0, 0], 1)[1] == [2]
 jobs, refused = reference([0,1,2,5,5,9], 3)
 assert refused == [5]
 assert [f for _,_,f in jobs] == [3,6,9,12,15]
-levels = [sum(a <= t < f for _,a,f in jobs) for t in range(15)]
+stop = max((f for _,_,f in jobs), default=0)
+levels = [sum(a <= t < f for _,a,f in jobs) for t in range(stop)]
 assert max(levels) <= 3
 assert sum(levels) == sum(f-a for _,a,f in jobs)
 print(jobs, refused)

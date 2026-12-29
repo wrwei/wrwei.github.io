@@ -20,6 +20,8 @@ For independent series blocks multiply success probabilities. For independent pa
 
 With probability $c=0.01$ the file fails both renderers. Conditional on a usable file, each renderer fails independently with probability $q=0.04$. The two routes to total rendering failure are disjoint. A bad file contributes $c$, a good file and two local failures contribute $(1-c)q^2$. The system succeeds with probability $s(1-c)(1-q^2)$.
 
+Here 0.04 is a dimensionless probability over one show. It is a fresh input. If we used the hourly rate from [Module 2](module_02_EN.html#load) instead, the local one-hour failure probability would be $1-e^{-0.04}\approx0.03921$.
+
 ::: compute Compare true and assumed independence
 ```python
 from math import isclose
@@ -50,7 +52,7 @@ Hold the local failure probability at 4%. How much can a third renderer add? The
 
 ## A different architecture {#switch}
 
-For a primary and a backup, suppose the backup is already running but can take over without interruption only with conditional probability $k$ given a failed primary and surviving backup on a good file. The conditional rendering success becomes $(1-q)+q(1-q)k$. At $k=0$ the backup adds nothing. The parallel calculation assumed $k=1$.
+For a primary and a backup, keep the same local failure probabilities and conditional independence. Both are already running. Let $k$ be the chance of a seamless transfer given a good file, a primary failure and a backup that survives the full hour. Either the primary survives, or it fails and the surviving backup takes over seamlessly. Conditional on a good file, rendering success becomes $(1-q)+q(1-q)k$. At $k=0$ the backup adds nothing. The parallel calculation assumed $k=1$.
 
 ## Exercises {#exercises}
 

@@ -18,7 +18,7 @@ A **system** is a set of interacting elements considered together for a purpose.
 
 ## Keep the denominator visible {#measure}
 
-A **measure of performance** describes an element's behaviour, such as seconds from an accepted command to an open door. A **measure of effectiveness** tests achievement of the mission. Freeze ten bookings before the trial, count each once and divide the number ready by ten. A student who never receives a kit stays in this denominator. Keep the two measures side by side to diagnose losses.
+A **measure of performance** describes an element's behaviour, such as seconds from an accepted command to an open door. A **measure of effectiveness** tests achievement of the mission. Use the same ten students for both trials, with one booking each. Freeze the list before testing and divide the count of students ready by ten. A student who never receives a kit stays in this denominator. Keep the two measures side by side to diagnose losses.
 
 | Trial | Allotted a kit | Opened | Recorded on time | Seconds per opening |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ same(7*100/8,87.5)
 ::::
 
 :::: exercise A spare at the desk {#ex-1-3} ★★★
-Booking 2 receives a spare directly and records on time in B. How should the programme and the verdict change?
+Booking 2 receives a spare directly and records on time in B. How should the program and the verdict change?
 ::: solution nocheck
 Track a separate set for desk handovers. Require readiness to be a subset of the union of door and desk recipients. Take a union of successful booking IDs too, in case somebody uses both. B reaches 8 out of 10 and ties A. Its door count stays at eight.
 :::

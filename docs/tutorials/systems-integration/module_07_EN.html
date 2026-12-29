@@ -35,8 +35,8 @@
 </tr>
 <tr>
 <td>R2</td>
-<td>Board history after A, retry A, fresh A, B</td>
-<td>Exactly AAB</td>
+<td>T2 board history after each delivery in A, retry A, fresh A, B</td>
+<td>Exactly A, A, AA, AAB in order</td>
 </tr>
 <tr>
 <td>R3b</td>
@@ -52,13 +52,14 @@
 </table></div>
 <span class="section-anchor" id="run"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Build a small decision aid</h2></div>
-<p>The fictional records below are summaries. For T1, both lines were correct and the common per-mark error bound is 3 ms. V1 contains counts after independent scoring. Entries are complete unless marked missing. An old passing replay with layout L2 has been excluded. Predict the first report before running the program.</p>
+<p>The fictional records below are summaries. For T1, both lines were correct and the common per-mark error bound is 3 ms. V1 contains the front- and back-row success counts after scoring each timed response using the <a href="module_05_EN.html#trial">visitor rule</a>. In these inputs a missing test is marked by <code>None</code> in place of its entire result. An old passing replay with layout L2 has been excluded. Predict the first report before running the program.</p>
+<p>Compare the cumulative history after <strong>each</strong> delivery. A faulty board could add the retry and then suppress the fresh A. Its histories would be A, AA, AA, AAB. Checking just the final AAB would miss both faults. Keep each event’s identity with its observed effect.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Separate failures, missing tests and uncertain readings</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def review(record):
     delays, history, names, groups = record
     results = {}
     for key, data, test in [
-        ('R2', history, lambda h: h == 'AAB'),
+        ('R2', history, lambda h: h == ['A', 'A', 'AA', 'AAB']),
         ('R3b', names, lambda pair: pair == ['Sam', 'Sue']),
         ('U1', groups, lambda g: len(g) == 2 and min(g) &gt;= 4)
     ]:
@@ -75,15 +76,18 @@
 
 names = ['Sam', 'Sue']
 first = ([288, 296], None, names, [5, 4])
-repeat = ([288, 294], 'AAB', names, [5, 4])
-for record in [first, repeat, ([270, 310], 'AB', names, [5, 3])]:
+repeat = ([288, 294], ['A', 'A', 'AA', 'AAB'], names, [5, 4])
+faults = ([270, 310], ['A', 'A', 'A', 'AB'], names, [5, 3])
+for record in [first, repeat, faults]:
     print(review(record))
 assert review(first)[0] == 'hold'
-assert review(repeat)[0] == 'recommend'">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(record):
+assert review(repeat)[0] == 'recommend'
+cancel = ([288, 294], ['A', 'AA', 'AA', 'AAB'], names, [5, 4])
+assert review(cancel) == ('hold', [('R2', 'fail')])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(record):
     delays, history, names, groups = record
     results = {}
     <span class="py-kw">for</span> key, data, test <span class="py-kw">in</span> [
-        (<span class="py-str">'R2'</span>, history, <span class="py-kw">lambda</span> h: h == <span class="py-str">'AAB'</span>),
+        (<span class="py-str">'R2'</span>, history, <span class="py-kw">lambda</span> h: h == [<span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AAB'</span>]),
         (<span class="py-str">'R3b'</span>, names, <span class="py-kw">lambda</span> pair: pair == [<span class="py-str">'Sam'</span>, <span class="py-str">'Sue'</span>]),
         (<span class="py-str">'U1'</span>, groups, <span class="py-kw">lambda</span> g: <span class="py-bi">len</span>(g) == <span class="py-num">2</span> <span class="py-kw">and</span> <span class="py-bi">min</span>(g) &gt;= <span class="py-num">4</span>)
     ]:
@@ -100,11 +104,14 @@ assert review(repeat)[0] == 'recommend'">Copy</button></div><pre class="pycode-b
 
 names = [<span class="py-str">'Sam'</span>, <span class="py-str">'Sue'</span>]
 first = ([<span class="py-num">288</span>, <span class="py-num">296</span>], <span class="py-kw">None</span>, names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
-repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <span class="py-str">'AAB'</span>, names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
-<span class="py-kw">for</span> record <span class="py-kw">in</span> [first, repeat, ([<span class="py-num">270</span>, <span class="py-num">310</span>], <span class="py-str">'AB'</span>, names, [<span class="py-num">5</span>, <span class="py-num">3</span>])]:
+repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], [<span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AAB'</span>], names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
+faults = ([<span class="py-num">270</span>, <span class="py-num">310</span>], [<span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'AB'</span>], names, [<span class="py-num">5</span>, <span class="py-num">3</span>])
+<span class="py-kw">for</span> record <span class="py-kw">in</span> [first, repeat, faults]:
     <span class="py-bi">print</span>(<span class="py-fn">review</span>(record))
 <span class="py-kw">assert</span> <span class="py-fn">review</span>(first)[<span class="py-num">0</span>] == <span class="py-str">'hold'</span>
-<span class="py-kw">assert</span> <span class="py-fn">review</span>(repeat)[<span class="py-num">0</span>] == <span class="py-str">'recommend'</span></code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(repeat)[<span class="py-num">0</span>] == <span class="py-str">'recommend'</span>
+cancel = ([<span class="py-num">288</span>, <span class="py-num">294</span>], [<span class="py-str">'A'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AAB'</span>], names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(cancel) == (<span class="py-str">'hold'</span>, [(<span class="py-str">'R2'</span>, <span class="py-str">'fail'</span>)])</code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('hold', [('R1', 'open'), ('R2', 'missing')])
 ('recommend', [])
 ('hold', [('R1', 'fail'), ('R2', 'fail'), ('U1', 'fail')])</code></pre></div>
@@ -113,11 +120,12 @@ repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <s
 <span class="section-anchor" id="deliver"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Write the recommendation</h2></div>
 <p>Treat the three runs as separate practice scenarios. In an actual review a favourable rerun cannot by itself dispose of a prior anomaly. For the first scenario submit the scope, assembly order with exit conditions, a four-row register linking each claim to raw records, and a short hold recommendation. Assign the timing investigator to review mark uncertainty and the board operator to capture replay. State what would justify closing each issue.</p>
+<p>Only summaries are supplied here. For each claim identify the raw record needed for an independent check, such as a time-marked video or a visitor response sheet. Mark a missing record explicitly. If you generate sample data to exercise the register, label it as simulated and keep it separate from the supplied observations.</p>
 <p>Extend the program to reject a wrong configuration and out-of-range group counts. Include one failing example for each guard. A reviewer should be able to reproduce your verdict and identify what remains untested, including a third row and reordered cues.</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One missing record</span></div>
-<p>Fill only the first replay with AAB. Can the recommendation change?</p>
+<p>Supply only the missing T2 observations A, A, AA, AAB in the first scenario. Can the recommendation change?</p>
 <details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
 <p>R2 passes, but R1 remains open because 296 plus 6 exceeds 300. The decision stays on hold.</p>
 </div></details>
@@ -137,7 +145,7 @@ repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <s
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which record addresses the fresh A?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Names alone</button></li><li><button type="button" class="quiz-opt" data-i="1">AAB history</button></li><li><button type="button" class="quiz-opt" data-i="2">Visitor counts</button></li></ol><div class="quiz-expl" hidden>A second A is required despite repeated content.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which record addresses the fresh A?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Names alone</button></li><li><button type="button" class="quiz-opt" data-i="1">Board histories before and after the fresh A</button></li><li><button type="button" class="quiz-opt" data-i="2">Visitor counts</button></li></ol><div class="quiz-expl" hidden>The history must change from A to AA on that fresh tap.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which worst mark passes with this bound?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">296</button></li><li><button type="button" class="quiz-opt" data-i="1">295</button></li><li><button type="button" class="quiz-opt" data-i="2">294</button></li></ol><div class="quiz-expl" hidden>Add six for the upper endpoint.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What is the scope of a recommendation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The reviewed two-row rehearsal</button></li><li><button type="button" class="quiz-opt" data-i="1">Every room</button></li><li><button type="button" class="quiz-opt" data-i="2">Every script revision</button></li></ol><div class="quiz-expl" hidden>New contexts require a fresh relevance assessment.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>

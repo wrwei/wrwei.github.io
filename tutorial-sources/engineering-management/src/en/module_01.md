@@ -14,12 +14,12 @@ goals:
 
 The depot manager accepts one pilot unit, a bench test record, a supervised route trial and a recovery guide. Existing label printing and the depot database stay with operations. The project owns the export adaptor up to the agreed import interface. Operations must provide a sample import and a test account before work starts. Record these as external dependencies and check them at the planning review.
 
-A work breakdown structure organises the deliverables. A schedule later orders the work. Split the unit into an interface agreement, firmware and enclosure. Split evidence into bench and fit reports plus the route trial. Keep a handover package for the guide and receipt. A small task such as ordering a gasket sits inside the enclosure package. Count its effort there once.
+A work breakdown structure organises the deliverables. A schedule later orders the work. Split the unit into an interface agreement, firmware and enclosure. Assign the export adaptor to the firmware package and the check against the depot importer to the bench package. Split evidence into bench and fit reports plus the route trial. Keep a handover package for the guide and receipt. A small task such as ordering a gasket sits inside the enclosure package. Count its effort there once.
 
 | ID | Package | Accountable role | Evidence of completion |
 | --- | --- | --- | --- |
 | A | Interface | Lead | Agreed record example |
-| B | Firmware | Developer | Versioned offline build |
+| B | Firmware | Developer | Versioned offline build with export adaptor |
 | C | Enclosure | Designer | Identified prototype |
 | D | Bench | Test lead | Import comparison report |
 | E | Fit | Technician | Fit report for prototype |

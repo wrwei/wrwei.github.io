@@ -18,9 +18,9 @@ For total frame length $L$ bytes and rate $R$ bits per second, the transmission 
 
 ## Track the last bit {#queue}
 
-In arrival order let $a_i$ be the instant a reply is ready and $f_i$ its last-bit departure. A waiting frame cannot start until the previous one has finished. Thus $f_i=\max(a_i,f_{i-1})+s$ with an idle link at time zero. Simultaneous replies follow kiosk ID order. Use milliseconds in the lab.
+In arrival order let $a_i$ be the instant a reply is ready and $f_i$ its last-bit departure. A waiting frame cannot start until the previous one has finished. Thus $f_i=\max(a_i,f_{i-1})+s$ with an idle link at time zero. Simultaneous replies follow kiosk ID order. In the lab, each frame corresponds to a separate card presentation. The first two traces compare six simultaneous and six staggered presentations. The third has four presentations. Times are measured in milliseconds from the first reply becoming ready.
 
-::: compute Send identical data in two patterns
+::: compute Measure each frame from readiness to departure
 ```python
 from fractions import Fraction
 
@@ -34,8 +34,8 @@ def delays(arrivals, size=1000, rate=80000):
     return result
 
 for times in [[0]*6, [0,200,400,600,800,1000], [0,0,150,600]]:
-    waits = delays(times)
-    print([float(x) for x in waits], 'B', float(750 + max(waits)))
+    link = delays(times)
+    print([float(x) for x in link], 'B', float(750 + max(link)))
 assert max(delays([0]*6)) == 600
 ```
 ```output

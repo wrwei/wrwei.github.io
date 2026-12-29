@@ -12,7 +12,7 @@ goals:
 
 ## Walk the bay with the people involved {#scenario}
 
-A **concept of operations** explains how people expect to use the service in its environment. Start with one valid booking, an assigned kit and a staffed help desk. A student presents a campus card. The service registers the request and either directs the student to collect or refers them to the desk. A clerk can check physical possession independently. The booking ends with a confirmed handover or an explicitly cancelled attempt with the kit accounted for.
+A **concept of operations** explains how people expect to use the service in its environment. Start with one valid booking, an assigned kit and a staffed help desk. A student presents a campus card. The service registers the request and either directs the student to collect or refers them to the desk. A clerk can check physical possession independently. The booking ends with a confirmed handover or an explicitly cancelled attempt with the kit accounted for. The table follows the service record. Physical possession can change before an acknowledgement arrives, so a clerk may discover that a student already holds the kit after a timeout.
 
 | Current state | Event and actor | Next state |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ A **concept of operations** explains how people expect to use the service in its
 
 ## Reject an unexpected event {#replay}
 
-An **event trace** is an ordered account for one booking. A late permission after timeout must leave the student in supervised review. A second presentation must not start an independent release. Model these as rejected events that leave the current state unchanged and make them visible in a log.
+An **event trace** is an ordered account for one booking. While review is unresolved, a permission arriving after timeout must leave the booking in review. A second presentation must not start an independent release. Model these as rejected events that leave the current state unchanged and make them visible in a log.
 
 ::: compute Replay four possible mornings
 ```python

@@ -14,7 +14,7 @@ goals:
 
 The print manager has one room for two years. Choose how students will collect sealed packs before placing the fit-out order. Printing and payment stay upstream. Count floor space for circulation and storage inside the room. Count staff time for loading as well as handover. A locker moves work from students’ visits to staff loading rounds. Excluding those rounds would quietly favour automation.
 
-The room must fit within 12 square metres and release at least 100 packs over the agreed test day. A pack counts once at collection. The test fixes pack sizes, collection pattern and staffing. Students also want longer daily access. Extra hours may justify extra expense, but cannot make a room larger. See [Requirements Engineering](../requirements-engineering/index.html) for ways to specify test conditions.
+The room must fit within 12 square metres and release at least 100 packs over the agreed test day. A pack counts once at collection. Each design faces the same sequence of requests, with pack sizes, arrival times and staffing rules fixed before the trial. Include enough requests to distinguish the larger designs. Each design must also prevent students from taking another person’s pack. Students also want longer daily access. Extra hours may justify extra expense, but cannot make a room larger. See [Requirements Engineering](../requirements-engineering/index.html) for ways to specify test conditions.
 
 ## Combine ways of doing the work {#generate}
 
@@ -47,7 +47,7 @@ C (10, 1) True
 D (5, 0) True
 E (60, -4) False
 ```
-Each margin is positive on the acceptable side. Preserve the units. Adding spare packs to a deficit in square metres has no meaning. A zero margin passes the rule but warrants checking how the quantity was measured. For a missing trial result, mark the design pending and name the evidence needed to admit it.
+These two numerical tests apply only after the design review. For each measure a positive margin means spare capacity. Preserve the units. Adding spare packs to a deficit in square metres has no meaning. A zero margin passes the rule but warrants checking how the quantity was measured. For a missing trial result, mark the design pending and name the evidence needed to admit it.
 :::
 
 ## Exercises {#exercises}

@@ -12,7 +12,7 @@ goals:
 
 ## Agree on a service before costing it {#brief}
 
-Five tours request 3, 4, 4, 2 and 3 guides. A four-unit fleet can draw on up to two spare players. Each works again by the next tour. All content has passed the migration check in [Module 6](module_06_EN.html). Check that every request can be filled on its own departure in each named scenario. The desk can process four loans per departure.
+Five tours request 3, 4, 4, 2 and 3 guides. A four-unit fleet can draw on up to two spare players. Assume that all six have now passed the handover checks. After each loan a player can serve the next tour unless it is being tested or is down. All content has passed the migration check in [Module 6](module_06_EN.html). Check that every request can be filled on its own departure in each named scenario. The desk can process four loans per departure.
 
 One working core unit needs a charging test during exactly one of departures 2, 3 or 4. Booking those slots costs 0, 1 or 2 points respectively. Failures affect a different unit, either on departures 2 and 3 or on 3 through 5. Each reserve costs four points for the day and remains usable. Choose before the disruption is known.
 
@@ -49,7 +49,7 @@ print(missed(1,4,outages[0],desk=3))
 2 4 10 [0, 0]
 (0, 1, 1, 0, 0)
 ```
-With one spare, testing during departure 2 conflicts with the first outage. Departure 3 conflicts with both. At departure 4 even a simultaneous outage leaves three units for two people. Two spares allow an earlier test at a higher minimum cost. Reducing desk capacity to three defeats every plan.
+Book one spare and test during departure 4, for six points. Without a spare, the first outage already rules out full service on departures 2 and 3. With one spare, testing during departure 2 conflicts with the first outage. Departure 3 conflicts with both. At departure 4 even a simultaneous outage leaves three units for two people. Two spares allow an earlier test at a higher minimum cost. Reducing desk capacity to three defeats every plan.
 :::
 
 ## Write the morning briefing {#handover}
@@ -95,13 +95,13 @@ No. Replace aggregate capacity with a compatibility assignment, qualify another 
 
 ? Why keep a deficit vector?
 - [x] A later surplus cannot fix a missed departure.
-- [ ] It guarantees an exact forecast.
-- [ ] Its entries are probabilities.
+- [ ] It shows the likelihood of each outage.
+- [ ] It gives repair time for each player.
 > Check the promise where demand occurs.
 
 ? Which observation reopens the decision?
-- [ ] The report gains a page number.
-- [ ] The table rows change colour.
+- [ ] The first scenario occurs exactly as rehearsed.
+- [ ] The desk confirms its capacity of four.
 - [x] A reserve is no longer qualified.
 > Usable capacity is an input to the calculation.
 ```

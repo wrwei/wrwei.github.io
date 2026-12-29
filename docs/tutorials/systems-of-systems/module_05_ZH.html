@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>服务何时算恢复？ · 体系工程与韧性</title>
-  <meta name="description" content="首个达标时段后再次下滑。两份报告对同一次事件给出了不同恢复时间。重建两种结果并衡量损失。">
+  <meta name="description" content="首次达到目标的时段后再次下滑。两份报告对同一次事件给出了不同恢复时间。重建两种结果并衡量损失。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 相互作用与扰动</div>
   <h1 class="module-title"><span class="title-n">模块 5</span>服务何时算恢复？</h1>
-  <p class="module-lead">首个达标时段后再次下滑。两份报告对同一次事件给出了不同恢复时间。重建两种结果并衡量损失。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 4 的入场计数与时间求和</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>选择服务基准与时间范围</li><li>区分首次达标与持续达标</li><li>比较缺口、最低服务水平和恢复时间</li></ul></section>
+  <p class="module-lead">首次达到目标的时段后再次下滑。两份报告对同一次事件给出了不同恢复时间。重建两种结果并衡量损失。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 4 的入场计数与时间求和</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>选择服务基准与时间范围</li><li>区分首次达标与持续达标</li><li>比较缺口、最低服务水平和恢复时间</li></ul></section>
   <div class="content"><span class="section-anchor" id="reference"></span>
 <div class="section-header"><span class="section-num">1</span><h2>需要维持什么服务？</h2></div>
 <p>艺术节办公室希望在扰动期间维持入场服务，之后恢复，并在下次活动前找到改进之处。以各运营方共同完成的入场量作为结果。从扰动起连续观察六个十分钟时段。每段有 100 名新访客，必须在本段入场。此指标不作结转。约定基准为每段 100 人。</p>
@@ -78,7 +78,7 @@ assert measures([60,70],80)[:2] == (None,None)">复制</button></div><pre class=
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里用哪个数作损失基准？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">80</button></li><li><button type="button" class="quiz-opt" data-i="1">10</button></li><li><button type="button" class="quiz-opt" data-i="2">100</button></li></ol><div class="quiz-expl" hidden>门槛和基准的作用不同。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么能推翻原先的持续达标结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">末段高于目标且更高</button></li><li><button type="button" class="quiz-opt" data-i="1">后续再次跌破目标</button></li><li><button type="button" class="quiz-opt" data-i="2">图表颜色变化</button></li></ol><div class="quiz-expl" hidden>之后所有已观测时段都要合格。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么能推翻原先的持续达标结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">末段高于目标且更高</button></li><li><button type="button" class="quiz-opt" data-i="1">后续再次跌破目标</button></li><li><button type="button" class="quiz-opt" data-i="2">恢复开始前某时段低于目标</button></li></ol><div class="quiz-expl" hidden>之后所有已观测时段都要合格。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>损失用什么单位？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">入场人次</button></li><li><button type="button" class="quiz-opt" data-i="1">平方分钟</button></li><li><button type="button" class="quiz-opt" data-i="2">运营方数量</button></li></ol><div class="quiz-expl" hidden>数据已经是各时段的人次数。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">队伍移到哪里去了？</span></a>

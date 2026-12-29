@@ -35,8 +35,8 @@
 </tr>
 <tr>
 <td>R2</td>
-<td>依次发送 A、重传 A、新发 A、B 的画面历史</td>
-<td>恰为 AAB</td>
+<td>依次发送 A、重传 A、新发 A、B，T2 记录每次送达后的画面历史</td>
+<td>依次恰为 A、A、AA、AAB</td>
 </tr>
 <tr>
 <td>R3b</td>
@@ -52,13 +52,14 @@
 </table></div>
 <span class="section-anchor" id="run"></span>
 <div class="section-header"><span class="section-num">2</span><h2>编制小型评审程序</h2></div>
-<p>以下虚构记录为摘要。T1 两条诗句均正确，每个标记的误差界均为 3 毫秒。V1 记录独立评分后的计数。除缺失标记外，各项记录完整。布局 L2 下通过的旧重放记录已排除。运行前先预测第一次报告。</p>
+<p>以下虚构记录为摘要。T1 两条诗句均正确，每个标记的误差界均为 3 毫秒。V1 按<a href="module_05_ZH.html#trial">观众任务判据</a>对每次计时回答评分，再列出前排与后排的成功人数。本例用 <code>None</code> 代替整项结果来表示缺测。布局 L2 下通过的旧重放记录已排除。运行前先预测第一次报告。</p>
+<p>要比较<strong>每次</strong>送达后的累计历史。错误的字幕板可能在重传时多加一行，接着又漏掉新发的 A，得到 A、AA、AA、AAB。只检查最终的 AAB 就会放过这两个错误。每次事件的标识都要与实际效果一起记录。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">区分不通过、缺测和读数待定</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def review(record):
     delays, history, names, groups = record
     results = {}
     for key, data, test in [
-        ('R2', history, lambda h: h == 'AAB'),
+        ('R2', history, lambda h: h == ['A', 'A', 'AA', 'AAB']),
         ('R3b', names, lambda pair: pair == ['Sam', 'Sue']),
         ('U1', groups, lambda g: len(g) == 2 and min(g) &gt;= 4)
     ]:
@@ -75,15 +76,18 @@
 
 names = ['Sam', 'Sue']
 first = ([288, 296], None, names, [5, 4])
-repeat = ([288, 294], 'AAB', names, [5, 4])
-for record in [first, repeat, ([270, 310], 'AB', names, [5, 3])]:
+repeat = ([288, 294], ['A', 'A', 'AA', 'AAB'], names, [5, 4])
+faults = ([270, 310], ['A', 'A', 'A', 'AB'], names, [5, 3])
+for record in [first, repeat, faults]:
     print(review(record))
 assert review(first)[0] == 'hold'
-assert review(repeat)[0] == 'recommend'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(record):
+assert review(repeat)[0] == 'recommend'
+cancel = ([288, 294], ['A', 'AA', 'AA', 'AAB'], names, [5, 4])
+assert review(cancel) == ('hold', [('R2', 'fail')])">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(record):
     delays, history, names, groups = record
     results = {}
     <span class="py-kw">for</span> key, data, test <span class="py-kw">in</span> [
-        (<span class="py-str">'R2'</span>, history, <span class="py-kw">lambda</span> h: h == <span class="py-str">'AAB'</span>),
+        (<span class="py-str">'R2'</span>, history, <span class="py-kw">lambda</span> h: h == [<span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AAB'</span>]),
         (<span class="py-str">'R3b'</span>, names, <span class="py-kw">lambda</span> pair: pair == [<span class="py-str">'Sam'</span>, <span class="py-str">'Sue'</span>]),
         (<span class="py-str">'U1'</span>, groups, <span class="py-kw">lambda</span> g: <span class="py-bi">len</span>(g) == <span class="py-num">2</span> <span class="py-kw">and</span> <span class="py-bi">min</span>(g) &gt;= <span class="py-num">4</span>)
     ]:
@@ -100,11 +104,14 @@ assert review(repeat)[0] == 'recommend'">复制</button></div><pre class="pycode
 
 names = [<span class="py-str">'Sam'</span>, <span class="py-str">'Sue'</span>]
 first = ([<span class="py-num">288</span>, <span class="py-num">296</span>], <span class="py-kw">None</span>, names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
-repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <span class="py-str">'AAB'</span>, names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
-<span class="py-kw">for</span> record <span class="py-kw">in</span> [first, repeat, ([<span class="py-num">270</span>, <span class="py-num">310</span>], <span class="py-str">'AB'</span>, names, [<span class="py-num">5</span>, <span class="py-num">3</span>])]:
+repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], [<span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AAB'</span>], names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
+faults = ([<span class="py-num">270</span>, <span class="py-num">310</span>], [<span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'A'</span>, <span class="py-str">'AB'</span>], names, [<span class="py-num">5</span>, <span class="py-num">3</span>])
+<span class="py-kw">for</span> record <span class="py-kw">in</span> [first, repeat, faults]:
     <span class="py-bi">print</span>(<span class="py-fn">review</span>(record))
 <span class="py-kw">assert</span> <span class="py-fn">review</span>(first)[<span class="py-num">0</span>] == <span class="py-str">'hold'</span>
-<span class="py-kw">assert</span> <span class="py-fn">review</span>(repeat)[<span class="py-num">0</span>] == <span class="py-str">'recommend'</span></code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(repeat)[<span class="py-num">0</span>] == <span class="py-str">'recommend'</span>
+cancel = ([<span class="py-num">288</span>, <span class="py-num">294</span>], [<span class="py-str">'A'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AA'</span>, <span class="py-str">'AAB'</span>], names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(cancel) == (<span class="py-str">'hold'</span>, [(<span class="py-str">'R2'</span>, <span class="py-str">'fail'</span>)])</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('hold', [('R1', 'open'), ('R2', 'missing')])
 ('recommend', [])
 ('hold', [('R1', 'fail'), ('R2', 'fail'), ('U1', 'fail')])</code></pre></div>
@@ -113,11 +120,12 @@ repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <s
 <span class="section-anchor" id="deliver"></span>
 <div class="section-header"><span class="section-num">3</span><h2>撰写建议</h2></div>
 <p>三轮记录是独立的练习情景。实际评审中，一次有利的复测不能自行消除先前的异常。针对第一种情景，提交范围、含退出条件的集成顺序、把四项主张与原始记录关联的登记表，以及简短的暂缓建议。由计时调查人复查标记误差，字幕板操作员录制重放。说明关闭各问题需要哪些依据。</p>
+<p>本例仅提供摘要。逐项列出独立核查需要的原始记录，例如带时间标记的录像或观众作答表。缺少记录时明确标注。若要生成样例数据试用登记表，应标为模拟数据并与所给观测分开。</p>
 <p>扩展程序以拒绝配置不符及组内人数越界的记录。为每项防护条件各给一个反例。评审人应能复现结论，并指出尚未测试的情形，包括第三排座位与乱序提示。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">补一条记录</span></div>
-<p>只把第一轮的重放补成 AAB，能改变建议吗？</p>
+<p>只给第一种情景补上缺失的 T2 观测结果 A、A、AA、AAB，能改变建议吗？</p>
 <details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
 <p>R2 通过，但 296 加 6 超过 300，R1 仍待定。继续暂缓。</p>
 </div></details>
@@ -137,7 +145,7 @@ repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <s
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪份记录能检查新发的 A？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有姓名</button></li><li><button type="button" class="quiz-opt" data-i="1">AAB 历史</button></li><li><button type="button" class="quiz-opt" data-i="2">观众计数</button></li></ol><div class="quiz-expl" hidden>内容相同也应再次显示 A。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪份记录能检查新发的 A？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有姓名</button></li><li><button type="button" class="quiz-opt" data-i="1">新发 A 前后的字幕板历史</button></li><li><button type="button" class="quiz-opt" data-i="2">观众计数</button></li></ol><div class="quiz-expl" hidden>新点按后历史必须从 A 变成 AA。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>按此误差界，哪个最坏标记时长能通过？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">296</button></li><li><button type="button" class="quiz-opt" data-i="1">295</button></li><li><button type="button" class="quiz-opt" data-i="2">294</button></li></ol><div class="quiz-expl" hidden>加六得到上界。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>建议适用范围是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已评审的两排座位彩排</button></li><li><button type="button" class="quiz-opt" data-i="1">所有房间</button></li><li><button type="button" class="quiz-opt" data-i="2">所有脚本版本</button></li></ol><div class="quiz-expl" hidden>新情境需重新评估证据的适用性。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

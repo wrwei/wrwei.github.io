@@ -18,7 +18,7 @@
   <p class="module-lead">下次拼图活动有三种候选面板。一种会丢失图案，一种会提供误导性操作，另一种在每次编辑时撤销许可。找出最短的见证轨迹。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 最小割集、不安全交互与保障主张</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>探索有界的动作序列集</li><li>区分错误提示与实际损失</li><li>提交范围明确的保障论证及未决问题</li></ul></section>
   <div class="content"><span class="section-anchor" id="scope"></span>
 <div class="section-header"><span class="section-num">1</span><h2>与社团约定模型</h2></div>
-<p>从未保存的版本 0 和未放行的面板开始。编辑产生下一版本，保存为当前版本建立完整记录，检查仅在保存版本匹配时允许清空。点按尝试清空，移除后轨迹结束。动作不可分割。模型保留最近一次保存，假定一个场次内版本唯一，并排除副本损坏。对完整社团系统仍需为这些假设提供证据。</p>
+<p>从未保存的版本 0 和未放行的面板开始。编辑产生下一版本，保存为当前版本建立完整记录，检查仅在保存版本匹配时允许清空。点按尝试清空，移除后轨迹结束。动作不可分割。模型保留最近一次保存，假定一个场次内版本唯一，并排除副本损坏。对完整社团系统仍需为这些假设提供证据。 记录的一个保存编号代表最近一次完整保存，更新编号不会删除归档副本。轨迹止于移除，因此无法检验后续清理是否会删除副本。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -45,7 +45,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>程序用 E、S、C、P 分别表示编辑、保存、检查和点按。对 H1 记录首次误导性许可，对 L1 记录无副本时的实际移除。对 L2 采用范围较窄的进展检查。稳定棋盘保存后，立即检查再点按必须完成交接。若动作可无限延迟，这一检查无法建立时间期限。</p>
+<p>程序用 E、S、C、P 分别表示编辑、保存、检查和点按。对 H1 记录首次误导性许可，对 L1 记录无副本时的实际移除。对 L2 检查一项范围有限的进展主张。在本模型中，稳定棋盘保存后，立即检查再点按必须完成交接。这样能检验按该次序操作能否成功交接。若动作可无限延迟，就无法据此证明符合 <a href="module_01_ZH.html#compete">S2</a> 的时限要求。</p>
 <span class="section-anchor" id="explore"></span>
 <div class="section-header"><span class="section-num">2</span><h2>先搜索短轨迹</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">枚举最多五个动作的所有序列</span></div>
@@ -83,7 +83,12 @@ def shortest(policy):
 for policy in ('latch', 'recheck', 'revoke'):
     print(policy, shortest(policy))
     assert replay('SCP', policy) == (False, False, True)
+    for prefix in product('ESCP', repeat=2):
+        word = ''.join(prefix)
+        if not replay(word, policy)[2]:
+            assert replay(word + 'SCP', policy)[1:] == (False, True)
 assert shortest('latch') == ['SCE', 'SCEP']
+assert shortest('recheck') == ['SCE', None]
 assert shortest('revoke') == [None, None]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
 
 <span class="py-kw">def</span> <span class="py-def">replay</span>(word, policy):
@@ -118,12 +123,17 @@ assert shortest('revoke') == [None, None]">复制</button></div><pre class="pyco
 <span class="py-kw">for</span> policy <span class="py-kw">in</span> (<span class="py-str">'latch'</span>, <span class="py-str">'recheck'</span>, <span class="py-str">'revoke'</span>):
     <span class="py-bi">print</span>(policy, <span class="py-fn">shortest</span>(policy))
     <span class="py-kw">assert</span> <span class="py-fn">replay</span>(<span class="py-str">'SCP'</span>, policy) == (<span class="py-kw">False</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>)
+    <span class="py-kw">for</span> prefix <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'ESCP'</span>, repeat=<span class="py-num">2</span>):
+        word = <span class="py-str">''</span>.<span class="py-fn">join</span>(prefix)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">replay</span>(word, policy)[<span class="py-num">2</span>]:
+            <span class="py-kw">assert</span> <span class="py-fn">replay</span>(word + <span class="py-str">'SCP'</span>, policy)[<span class="py-num">1</span>:] == (<span class="py-kw">False</span>, <span class="py-kw">True</span>)
 <span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'latch'</span>) == [<span class="py-str">'SCE'</span>, <span class="py-str">'SCEP'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'recheck'</span>) == [<span class="py-str">'SCE'</span>, <span class="py-kw">None</span>]
 <span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'revoke'</span>) == [<span class="py-kw">None</span>, <span class="py-kw">None</span>]</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>latch ['SCE', 'SCEP']
 recheck ['SCE', None]
 revoke [None, None]</code></pre></div>
-<p>SCE 依次保存、检查、编辑。前两种策略仍显示许可。末尾加 P 后，第一种丢失图案，第二种拒绝点按。第三种在五步以内没有出现这两类见证。进展断言只检查了一条稳定序列。可在它之前加上所有尚未完成移除的两步历程再试。</p>
+<p>SCE 依次保存、检查、编辑。前两种策略仍显示许可。末尾加 P 后，第一种丢失图案，第二种拒绝点按。第三种在五步以内没有出现这两类见证。断言还在每个尚未终止轨迹的两步前缀之后，检验稳定的 SCP 交接。最后两个标志应分别表示没有损失、完成移除。这只检查了规定结尾下的进展。搜索还包括没有点按的历程，因而不能据此认定所有历程都能完成交接。</p>
 </div>
 <span class="section-anchor" id="argue"></span>
 <div class="section-header"><span class="section-num">3</span><h2>谨慎超越搜索界限</h2></div>
@@ -149,7 +159,7 @@ revoke [None, None]</code></pre></div>
 <div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">前提破坏</span></div>
 <p>用 F 表示带正确编号的不完整保存。若仍仅比较版本，给出 revoke 丢失图案的轨迹并修补论证。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>FCP 使编号相等，却没有完整记录。检查与点按均接受。强化约束，除了标识还核对实际存储内容，并证明所比较的记录在移除完成前保持完好。</p>
+<p>FCP 使编号相等，却没有完整记录。检查与点按均接受。移除时若同时核对实际存储内容与标识，就能阻止这条通往 L1 的路径。若还要排除 H1，提供许可时就要完整比对，后续若有部分保存使原证据失效，还须撤销许可。应保证所比较的记录在移除时以及约定的保留期内均完好。</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

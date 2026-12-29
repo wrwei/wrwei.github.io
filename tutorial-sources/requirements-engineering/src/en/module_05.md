@@ -12,7 +12,7 @@ goals:
 
 ## Separate two questions {#methods}
 
-**Verification** asks whether the delivered service meets the stated requirements. **Validation** asks whether the service meets the users' real needs in the intended setting. A filmed REFER message might satisfy R1 while a first-time visitor still cannot find the help desk. Run a timed test for the former and observe visitors following the directions for the latter.
+**Verification** asks whether the delivered service meets the stated requirements. **Validation** asks whether the service meets the users' real needs in the intended setting. A filmed REFER message can count towards R1 while a first-time visitor still cannot find the help desk. Run a timed test for the former and observe visitors following the directions for the latter.
 
 | Method | Evidence for the case | Remaining doubt |
 | --- | --- | --- |
@@ -23,9 +23,9 @@ goals:
 
 ## Define the expected observation first {#protocol}
 
-Use a simulated actuator so the test can concentrate on command order. Assume every event is visible, the booking ID is fixed and the log orders simultaneous events according to a specified priority. For this pilot the timeout occurs at 1,800 ms and wins ties with permission. Inject at 1,799, 1,800 and 1,801 ms in separate runs. Expect a normal permit in the first run. In the other two, look for entry to review before processing the permission.
+Use a simulated actuator so the test can concentrate on command order. Assume every event is visible, the booking ID is fixed and the log orders simultaneous events according to a specified priority. For this pilot the timeout occurs 1,800 ms after card registration and wins ties with permission. Inject at 1,799, 1,800 and 1,801 ms in separate runs. Expect a normal permit in the first run. In the other two, look for entry to review before processing the permission.
 
-An **oracle** decides whether observations satisfy a rule. Check R3 from the review event to the resolution event. Check R2 against distinct confirmed handovers across the entire booking. Supply complete, ordered logs with exact duplicate records already removed. Treat other questions such as whether review was entered on time as separate checks.
+An **oracle** decides whether observations satisfy a rule. Check R3 from the review event to the resolution event. Check R2 against distinct confirmed handovers across the entire booking. Use ordered logs with exact duplicates removed and conflicting records resolved. In the sample logs, `late` is an incoming permission and `auto` is an outgoing automatic release command. Only the latter can violate R3. Treat other questions such as whether review was entered on time as separate checks.
 
 ::: compute Challenge the oracle with faults that look harmless
 ```python
@@ -59,7 +59,7 @@ assert violations('review auto resolved') == ['R3']
 ['R2']
 ['R2', 'R3']
 ```
-The third trace ends with one handover but contains a forbidden automatic command. Counting only final handovers misses it. The fourth has a different fault. The fifth should trigger both findings, so avoid returning as soon as the first rule fails.
+The function reports violations in the observed events. A clean prefix alone cannot establish compliance over a booking’s lifetime. The third trace ends with one handover but contains a forbidden automatic command. Counting only final handovers misses it. The fourth has a different fault. The fifth should trigger both findings, so avoid returning as soon as the first rule fails.
 :::
 
 ## Record what the oracle cannot see {#scope}

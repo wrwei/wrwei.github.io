@@ -12,7 +12,7 @@ goals:
 
 ## Start with the decision {#trial}
 
-U1 asks whether a first-time visitor can identify the speaker before the next tap. The club is deciding whether to retain initials in a two-row room. Give each newcomer a programme listing both poets. Use a recorded reading with voices unfamiliar to participants, five seconds between taps and both poets out of sight. At one preselected switch, record which name the visitor points to, the elapsed time from the tap and any prompt.
+U1 asks whether a first-time visitor can identify the speaker before the next tap. The club is deciding whether to retain initials in a two-row room. Give each newcomer a programme listing both poets. Use a recorded reading with voices unfamiliar to participants, five seconds between taps and both poets out of sight. At one preselected switch, record which name the visitor points to, the elapsed time from the tap and any prompt. The programme gives no speaking order. Seat one visitor at a time so that answers cannot be copied.
 
 Define success as the correct name **without help** in strictly less than five seconds. A missing answer counts as unsuccessful when the observation is complete. A broken stopwatch invalidates the timing and calls for investigation. For this exploratory trial agree on at least four successes out of five in each row. This is a local decision rule for ten observations, with no guarantee about future audiences.
 
@@ -42,7 +42,7 @@ The pooled result reaches 80%. The back row misses the agreed threshold. One ans
 
 ## Test an explanation {#redesign}
 
-The result suggests several explanations, including label ambiguity and poor legibility. Ask afterwards what people could read. To compare initials with unique names, assign new visitors randomly within each row to one design and balance which poet speaks. Hold the programme and pace fixed. Showing both designs to the same person in fixed order would let the second benefit from practice. A recording also removes live distractions. Check transfer at a later rehearsal.
+A visitor faced with two identical initials may guess correctly. Score the answer as agreed, then ask what the visitor could read. To compare initials with unique names on one shared board, run separate sessions in random order. Within each row, randomly assign each new visitor to just one design and balance which poet speaks across sessions. Hold the programme and pace fixed. Showing both designs to the same person in fixed order would let the second benefit from practice. A recording also removes some live distractions. Check transfer at a later rehearsal.
 
 ## Exercises {#exercises}
 

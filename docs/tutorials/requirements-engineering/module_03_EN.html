@@ -18,8 +18,8 @@
   <p class="module-lead">“Make it quick and never lose a kit” sounds clear until a fast refusal leaves a student stranded. Divide the sentence into obligations with separate evidence.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The collection states in Module 2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Define a trigger, population, response and limit</li><li>Distinguish behaviour, performance and constraints</li><li>Construct counterexamples to incomplete wording</li></ul></section>
   <div class="content"><span class="section-anchor" id="vocabulary"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Give the observer a dictionary</h2></div>
-<p>A <strong>requirement</strong> here is an agreed, checkable obligation on the collection service. The teaching pilot includes only valid, assigned bookings presented by card at a staffed site. Each starts one attempt. Start timing at the reader’s first registration of that presentation. Stop at the first complete message visible at the kiosk. Record both events on a common millisecond clock. A request that fails to register must be logged separately as a failure to enter the service and investigated before sign-off.</p>
-<p>The message READY identifies the assigned bay and permits collection. REFER points to the staffed desk and puts the attempt in review. A blank, a spinner and an internal reply are none of these. For this exercise use whole milliseconds with negligible measurement error. The student and clerk propose 2,000 ms as a trial target. A referral can follow an immediate problem or a timeout. Its suitability remains a validation question.</p>
+<p>A <strong>requirement</strong> here is an agreed, checkable obligation on the collection service. The teaching pilot includes only valid, assigned bookings presented by card at a staffed site. Each starts one attempt. Start timing at the reader’s first registration of that presentation. Stop when the first complete, valid direction becomes visible at the kiosk. Record both events on a common millisecond clock. A request that fails to register must be logged separately as a failure to enter the service and investigated before sign-off.</p>
+<p>The message READY identifies the assigned bay and permits collection. REFER points to the staffed desk and puts the attempt in review. A blank, a spinner and an internal reply are none of these. For this exercise use whole milliseconds with negligible measurement error. The student and clerk propose 2,000 ms as a trial target. To cover immediate problems as well as timeouts, add a transition from Waiting to Review when the service detects a problem and refers the student. Whether the target meets the student’s need remains a validation question.</p>
 <span class="section-anchor" id="obligations"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Split the claims</h2></div>
 <div class="table-wrap"><table>
@@ -60,7 +60,7 @@ cases = [
     ('READY', 2000, ['h1','h1'], []),
     ('REFER', 800, [], ['auto']),
     ('READY', 700, ['h2','h3'], []),
-    ('SPINNER', 2, [], [])
+    ('SPINNER', 5000, [], [])
 ]
 for case in cases:
     print(inspect(*case))
@@ -74,7 +74,7 @@ cases = [
     (<span class="py-str">'READY'</span>, <span class="py-num">2000</span>, [<span class="py-str">'h1'</span>,<span class="py-str">'h1'</span>], []),
     (<span class="py-str">'REFER'</span>, <span class="py-num">800</span>, [], [<span class="py-str">'auto'</span>]),
     (<span class="py-str">'READY'</span>, <span class="py-num">700</span>, [<span class="py-str">'h2'</span>,<span class="py-str">'h3'</span>], []),
-    (<span class="py-str">'SPINNER'</span>, <span class="py-num">2</span>, [], [])
+    (<span class="py-str">'SPINNER'</span>, <span class="py-num">5000</span>, [], [])
 ]
 <span class="py-kw">for</span> <span class="py-kw">case</span> <span class="py-kw">in</span> cases:
     <span class="py-bi">print</span>(<span class="py-fn">inspect</span>(*<span class="py-kw">case</span>))
@@ -83,7 +83,7 @@ cases = [
 (True, True, False)
 (True, False, True)
 (False, True, True)</code></pre></div>
-<p>The first column gives one contribution to R1. It cannot decide the whole batch. The second case violates R3 despite a fast referral. Assume the observer checked the message contents and tagged events occurring in review. The code cannot infer either from timing alone.</p>
+<p>The first column gives one contribution to R1. It cannot decide the whole batch. The last case shows only a spinner throughout the 5,000 ms observation window. A spinner followed by a timely valid direction would count as a success. The second case violates R3 despite a fast referral. Assume the observer checked the message contents and tagged events occurring in review. The code cannot infer either from timing alone.</p>
 </div>
 <span class="section-anchor" id="gap"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Challenge the whole set</h2></div>
