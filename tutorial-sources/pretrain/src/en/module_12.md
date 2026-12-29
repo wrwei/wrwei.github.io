@@ -3,14 +3,14 @@ title: "Capstone: a 124M model from budget to model card"
 part: 3
 minutes: 95
 needs: This series' Modules 1–11; Foundation Models Modules 13 and 20
-lead: Run the series' 124M model on one rented 8-GPU node as one reproducible recipe, from the data and the job script to the first hundred steps, the curves to expect, the evaluation and a model card filled from the run's own numbers, rehearsed end to end on a CPU first.
+lead: Turn the 124M plan into scripts for an eight-GPU node. Rehearse the shared training and recovery logic on a CPU, check the first hundred steps against the budget and trace each model-card metric back to the run.
 goals:
-  - Turn Module 9's plan into a data step, a job script and a training script for one node of eight H100s, and cost it: 19,073 steps of 524,288 tokens, about 46 minutes and USD 15 at USD 2.50 per GPU-hour
+  - Turn Module 9's plan into a data step, a job script and a training script for one node of eight H100s, and estimate its cost under Module 9's assumptions: 19,073 steps of 524,288 tokens, about 46 minutes and USD 15 at USD 2.50 per GPU-hour
   - Check a launch in its first hundred steps against the plan, from a loss of about 10.98 at step 1, ln V plus half the logits' variance, to throughput, memory, the first checkpoint and a test resume, and know which module covers each failure
   - Set the run beside published reproductions of GPT-2 small, evaluate it with intervals and a contamination check, and release it with a model card whose numbers come from the run
 ---
 
-Eleven modules built the pieces: the data files and an exact resume (Module 2), a fast step (Module 3), the modern decoder and its recipe (Module 4), data parallelism (Module 5), distributed checkpoints (Module 6), a launch that survives failures (Module 8), a plan (Module 9), a watch on the run (Module 10), and an evaluation and a release (Module 11). This lesson puts them together as one recipe that a reader can run on a rented node of eight H100s: Module 9's 124M plan, trained on FineWeb-Edu in GPT-2's tokenizer, so that its curves and scores can be set beside published reproductions of GPT-2 small. The recipe is three files and a module. A data step runs on any machine with CPUs before the GPUs are rented; a job script checks the software and the data and starts `torchrun`; a training script trains, watches, checkpoints, evaluates and releases; and the compute block at the end of the lesson, saved as `capstone.py`, holds every function the two scripts import. Its rehearsal runs the same code path on two CPU processes in under a minute: data, a short run that crashes and then trips its spike rule, both recovered, an evaluation with intervals, a contamination check, an export that reloads with identical logits, and a model card. [Foundation Models, Module 20](../llm/module_20_EN.html#stages) follows a large run from warmup to its released weights; this is a small one, done.
+Eleven modules built the pieces: the data files and an exact resume (Module 2), a fast step (Module 3), the modern decoder and its recipe (Module 4), data parallelism (Module 5), distributed checkpoints (Module 6), a launch that survives failures (Module 8), a plan (Module 9), a watch on the run (Module 10), and an evaluation and a release (Module 11). This lesson puts them together as one recipe that a reader can run on a rented node of eight H100s: Module 9's 124M plan, trained on FineWeb-Edu in GPT-2's tokenizer, so that its curves and scores can be set beside published reproductions of GPT-2 small. The recipe is three files and a module. A data step runs on any machine with CPUs before the GPUs are rented; a job script checks the software and the data and starts `torchrun`; a training script trains, watches, checkpoints, evaluates and releases; and the compute block at the end of the lesson, saved as `capstone.py`, holds every function the two scripts import. The H100 timing is a projection. The rehearsal tested the shared functions on two CPU processes in under a minute on the reference machine: data, a short run that crashes and then trips its spike rule, both recovered, an evaluation with intervals, a contamination check, an export that reloads with identical logits, and a model card. [Foundation Models, Module 20](../llm/module_20_EN.html#stages) follows a large run from warmup to its released weights; this is a small one, done.
 
 ## The recipe {#recipe}
 
@@ -19,7 +19,7 @@ The recipe takes one piece from each module and changes as little as it can.
 | Piece | In the recipe | Module |
 |---|---|---|
 | Data | FineWeb-Edu, GPT-2's tokenizer, `uint16` files, split by document, `EpochLoader` | 2 |
-| Step | bf16 autocast, model and loss compiled, fused AdamW, no host waits | 3 |
+| Step | bf16 autocast, model and loss compiled, fused AdamW, delayed metric reads | 3 |
 | Model and recipe | the modern decoder; WSD, clipping, z-loss | 4 |
 | Layout | DDP on 8 GPUs, $B=b\,m\,W=64\times1\times8$ | 5, 9 |
 | Checkpoints | DCP, asynchronous, every 1,000 steps, newest 3 kept | 6, 9 |
@@ -27,12 +27,12 @@ The recipe takes one piece from each module and changes as little as it can.
 | Watch | a log line per step, the spike rule, a rollback | 10 |
 | Release | bits per byte, HellaSwag with intervals, 13-grams, safetensors, a card | 11 |
 
-Module 9 chose the layout: the whole training state fits each GPU, so data parallelism with $b=64$ sequences per GPU, $m=1$ and $W=8$, and no sharding. Its activation estimate, $12d+4d_{kv}+6d_{\rm ff}$ bytes per token per layer, describes compiled code; for the code this recipe runs, compiled under autocast with fp32 weights, Module 9 counted $16d+4d_{kv}+6d_{\rm ff}+4h+8$, and for eager code Module 3 counted $32d+4d_{kv}+8d_{\rm ff}+4h+8$. With the z-loss the loss also keeps the fp32 logits, $8V$ bytes per token in all, and its backward pass needs more as it starts. $b=64$ fits under every count once the loss is compiled with the model (first example); the run's own first steps measure which count is right.
+Module 9 chose the layout: the whole training state fits each GPU, so data parallelism with $b=64$ sequences per GPU, $m=1$ and $W=8$, and no sharding. Its activation estimate, $12d+4d_{kv}+6d_{\rm ff}$ bytes per token per layer, describes compiled code; for the code this recipe runs, compiled under autocast with fp32 weights, Module 9 counted $16d+4d_{kv}+6d_{\rm ff}+4h+8$, and for eager code Module 3 counted $32d+4d_{kv}+8d_{\rm ff}+4h+8$. With the z-loss the loss also keeps the fp32 logits, $8V$ bytes per token in all, and its backward pass needs more as it starts. The first example projects that $b=64$ fits if the compiled loss behaves as in the CPU probe. The model and loss are compiled separately. Measure the actual peak in the first GPU steps.
 
-Module 4 left the peak learning rate open for a μP sweep. The recipe runs in standard parametrisation at $6\times10^{-4}$, GPT-3 Small's rate (Brown and others, 2020), which llm.c and Karpathy's build-nanogpt also use for GPT-2 small and Module 5's script took; a reader with Module 4's sweep sets `mup_base_width` and its rate instead, with Module 4's code, and multiplies each parameter group's rate by its `lr_mult` in `fast_step`, as Module 4 does, or μP is undone. The warmup is Module 4's, 715 steps, GPT-3's 375 million tokens. build-nanogpt, the code of Karpathy's lecture on reproducing GPT-2 small, trains the same 19,073 steps of 524,288 tokens on the same `sample-10BT`, "~1 epoch, if data is 10B tokens", as its comment says, with the same warmup, but decays along a cosine to a tenth of its peak where the recipe takes WSD's linear decay over the last 20% of the steps. The parameters stay fp32 and autocast computes in bf16, so Module 6's fix for RoPE, needed when FSDP2 casts the parameters and the tables to bf16, has nothing to fix here: autocast leaves the tables in fp32 (Module 3).
+Module 4 left the peak learning rate open for a μP sweep. The recipe runs in standard parametrisation at $6\times10^{-4}$, GPT-3 Small's rate (Brown and others, 2020), which llm.c and Karpathy's build-nanogpt also use for GPT-2 small and Module 5's script took; a reader with Module 4's sweep sets `mup_base_width` and its rate instead, with Module 4's code, and multiplies each parameter group's rate by its `lr_mult` in `fast_step`, as Module 4 does, or μP is undone. The warmup is Module 4's, 715 steps, about 375 million tokens as in GPT-3. [build-nanogpt](https://github.com/karpathy/build-nanogpt/blob/master/train_gpt2.py), the code of Karpathy's lecture on reproducing GPT-2 small, trains the same 19,073 steps of 524,288 tokens on the same `sample-10BT`, "~1 epoch, if data is 10B tokens", as its comment says, with the same warmup, but decays along a cosine to a tenth of its peak where the recipe takes WSD's linear decay over the last 20% of the steps. The parameters stay fp32 and autocast computes in bf16, so Module 6's fix for RoPE, needed when FSDP2 casts the parameters and the tables to bf16, has nothing to fix here: autocast leaves the tables in fp32 (Module 3).
 
 ::: example The recipe in numbers
-The plan is 19,073 steps of $512\times1{,}024=524{,}288$ tokens, 9,999,745,024 tokens. The warmup is $375{,}000{,}000/524{,}288\approx715$ steps, and the decay starts at step $19{,}073-3{,}815=15{,}258$. At the assumed 40% MFU a GPU trains $0.4\times989\times10^{12}/854{,}654{,}976\approx462{,}877$ tokens a second, the node 3.70 million, so a step takes 0.142 s and the training 45 minutes; Module 9 adds evaluations and pauses for 46 minutes, 6.1 GPU-hours, USD 15 at USD 2.50 per GPU-hour, USD 19 with its reserve. Each GPU holds $16N=1.98$ GB of training state, plus $2N$ of autocast's bf16 weight copies, and Module 9's estimate brings $b=64$ to 34.5 GB. The peak comes as the backward pass starts, while everything it keeps is still held and the loss makes the logits' gradient. Computed eagerly, the loss then holds $22V$ bytes per token: the bf16 logits, their fp32 copy and the log-probabilities, $10V$, and three fp32 temporaries of the log-sum-exp's gradient, $12V$. At $b=64$ that is 72.5 GB, and with the compiled count of $16d+4d_{kv}+6d_{\rm ff}+4h+8=27{,}704$ bytes per layer the step asks for 96.5 GB, more than the GPU has. Compiled, the loss held about $4.5V$ on a CPU, 14.8 GB, which brings the compiled count to 38.8 GB and the eager count, 44,088 bytes per layer, to 51.7 GB. Both are under the 72 GB limit, and DDP's buckets add a copy of the gradients, 0.49 GB, unless `gradient_as_bucket_view=True`. A DCP checkpoint writes the 12 bytes per parameter of the weights and Adam's moments, 1.48 GB, and the tied matrix a second time (Module 6), 0.155 GB more: 1.64 GB, and 4.91 GB for the three kept. The data's 10 billion tokens take 20 GB as `uint16`, and a held-out share of 0.5% sets aside about 50 million tokens, of which each evaluation of 1,024 windows reads 1,048,576. By its `token_count` field the sample holds 9,972,918,177 GPT-2 tokens in 9,672,101 documents; with an end-of-text after each and 0.5% held out, the training split has about 9.93 billion tokens, 18,945 batches of 512 windows, so the run's last 128 steps begin a second epoch, in a fresh order (Module 2).
+The plan is 19,073 steps of $512\times1{,}024=524{,}288$ tokens, 9,999,745,024 tokens. The warmup is $375{,}000{,}000/524{,}288\approx715$ steps, and the zero-based decay start is $19{,}073-3{,}815=15{,}258$. At the assumed 40% MFU a GPU trains $0.4\times989\times10^{12}/854{,}654{,}976\approx462{,}877$ tokens a second, the node 3.70 million, so a step takes 0.142 s and the training 45 minutes; Module 9 adds evaluations and pauses for 46 minutes, 6.1 GPU-hours, USD 15 at USD 2.50 per GPU-hour, USD 19 with its reserve. Module 9's $b=64$ estimate of 34.5 GB includes $16N=1.98$ GB of training state. The more detailed counts below add $2N$ bytes for autocast's bf16 weight copies. The peak comes as the backward pass starts, while everything it keeps is still held and the loss makes the logits' gradient. Computed eagerly, the loss then holds $22V$ bytes per token: the bf16 logits, their fp32 copy and the log-probabilities, $10V$, and three fp32 temporaries of the log-sum-exp's gradient, $12V$. At $b=64$ that is 72.5 GB, and with the compiled count of $16d+4d_{kv}+6d_{\rm ff}+4h+8=27{,}704$ bytes per layer the step asks for 96.5 GB, more than the GPU has. Extrapolating the CPU observation of about $4.5V$ bytes per token for a compiled loss gives 14.8 GB. This brings the compiled count to 38.8 GB and the eager count, 44,088 bytes per layer, to 51.7 GB. Both are under the 72 GB limit, and DDP's buckets add a copy of the gradients, 0.49 GB, unless `gradient_as_bucket_view=True`. A DCP checkpoint writes the 12 bytes per parameter of the weights and Adam's moments, 1.48 GB, and the tied matrix a second time (Module 6), 0.155 GB more: 1.64 GB, and 4.91 GB for the three kept. Budget space for a fourth during the next asynchronous save and for metadata. The data's 10 billion tokens take 20 GB as `uint16`, and a held-out share of 0.5% sets aside about 50 million tokens, of which each evaluation of 1,024 windows reads 1,048,576. By its `token_count` field the sample holds 9,972,918,177 GPT-2 tokens in 9,672,101 documents; with an end-of-text after each and 0.5% held out, the training split has about 9.93 billion tokens, 18,945 batches of 512 windows, so roughly the last 128 steps fall in a reshuffled second epoch (Module 2). Actual counts depend on document lengths, the starting offset and dropped partial batches.
 ```check
 N12_, f12_, V12_ = 123587328, 854654976, 50304
 same(512*1024, 524288)
@@ -75,9 +75,9 @@ same(19073 - 18945, 128)
 ```
 :::
 
-The data step makes everything the GPUs will read. FineWeb-Edu's `sample-10BT`, a random sample of about 10 billion GPT-2 tokens according to its dataset card, is 14 Parquet files, 28.5 GB in the Hub's listing. llm.c's `dev/data/fineweb.py` and build-nanogpt's `fineweb.py` tokenize it with GPT-2's tokenizer through tiktoken's `encode_ordinary`, put end-of-text before each document, and write shards of 100 million `uint16` tokens, the first of which is the validation set, a split by position. The recipe keeps Module 2's choices: each document followed by end-of-text, a split by a hash of each document's id, here with 0.5% held out, and one file per split. It loads GPT-2's own `tokenizer.json` with `tokenizers` 0.23.3 and encodes with `encode_special_tokens` set, as `encode_to_file` does. The two agree: the Hugging Face files `vocab.json` and `merges.txt` of `openai-community/gpt2` have exactly the SHA-256 hashes that tiktoken pins for OpenAI's `encoder.json` and `vocab.bpe`, and on the 2,000 documents of the series' sample `tokenizers` and tiktoken gave identical ids, 2,158,735 tokens, 4.626 bytes of text per token. GPT-2's 50,257 ids fit `uint16`, end-of-text is id 50,256, and the model's 47 padding rows are never used. The CPU rehearsal trains its own byte-level tokenizer with Module 2's `train_tokenizer`, with GPT-2's pre-tokenizer and byte alphabet, so every function after it, `encode_to_file`, `token_bytes`, bits per byte, the scorer and the export, runs unchanged on either tokenizer; only the vocabulary and the end-of-text id differ.
+The data step makes everything the GPUs will read. [FineWeb-Edu's `sample-10BT`](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/tree/main/sample/10BT), a random sample of about 10 billion GPT-2 tokens according to its dataset card, is 14 Parquet files, 28.5 GB in the Hub's listing. [llm.c's `dev/data/fineweb.py`](https://github.com/karpathy/llm.c/blob/master/dev/data/fineweb.py) in education mode and [build-nanogpt's `fineweb.py`](https://github.com/karpathy/build-nanogpt/blob/master/fineweb.py) tokenize it with GPT-2's tokenizer through tiktoken's `encode_ordinary`, put end-of-text before each document, and write shards of 100 million `uint16` tokens, the first of which is the validation set, a split by position. The recipe keeps Module 2's choices: each document followed by end-of-text, a split by a hash of each document's id, here with 0.5% held out, and one file per split. It loads GPT-2's own `tokenizer.json` with `tokenizers` 0.23.3 and encodes with `encode_special_tokens` set, as `encode_to_file` does. The two agree: the Hugging Face files `vocab.json` and `merges.txt` of `openai-community/gpt2` have exactly the SHA-256 hashes that tiktoken pins for OpenAI's `encoder.json` and `vocab.bpe`, and on the 2,000 documents of the series' sample `tokenizers` and tiktoken gave identical ids, 2,158,735 tokens, 4.626 bytes of text per token. GPT-2's 50,257 ids fit `uint16`, end-of-text is id 50,256, and the 47 extra vocabulary rows never occur as inputs or targets. They do participate in the output softmax, so mask their logits when generating text. The CPU rehearsal trains its own byte-level tokenizer with Module 2's `train_tokenizer`, with GPT-2's pre-tokenizer and byte alphabet, so every function after it, `encode_to_file`, `token_bytes`, bits per byte, the scorer and the export, runs unchanged on either tokenizer; only the vocabulary and the end-of-text id differ.
 
-The same pass checks HellaSwag for contamination, before any GPU is rented. Module 11's `contamination` collects the 13-grams of the 10,042 validation items, context and right ending, and streams the training documents past them. On this machine's four cores GPT-2's tokenizer encodes the sample at 6 to 8 MB of text a second, and the 13-gram scan, plain Python on one core, reads about 2.2 million words a second. At the sample's 4.626 bytes per token, and the 6.24 bytes per word implied by the rehearsal's 1,512,713 13-grams in the training split's 9,583,042 bytes (Module 2), 10 billion tokens are 46 GB of text and 7.4 billion words: about two hours of encoding and one of scanning, cheap beside the GPUs, and shorter on a machine with more cores.
+The same pass checks HellaSwag for contamination, before any GPU is rented. Module 11's `contamination` collects the 13-grams of the 10,042 validation items, context and right ending, and streams the training documents past them. On this machine's four cores GPT-2's tokenizer encodes the sample at 6 to 8 MB of text a second, and the 13-gram scan, plain Python on one core, reads about 2.2 million words a second. At the sample's 4.626 bytes per token, and the 6.24 bytes per word implied by the rehearsal's 1,512,713 13-grams plus about 12 words per document in the training split's 9,583,042 bytes (Module 2), 10 billion tokens are 46 GB of text and 7.4 billion words: about two hours of encoding and one of scanning, cheap beside the GPUs, and shorter on a machine with more cores.
 
 ```check
 rounds(Rational(9985877, 2158735), "4.626")
@@ -159,14 +159,14 @@ with open("data/hellaswag.json", "w") as f:
 print(meta, f"HellaSwag items sharing a 13-gram with the training documents: {int((share > 0).sum())} of {len(items)}")
 ```
 
-Run the data step on a machine with CPUs alone, logged in to the Hugging Face Hub (`hf auth login`), since the Hub throttles large anonymous downloads; on the GPU node its three hours would cost more than the training. Then copy `data/`, 20 GB, with `capstone.py`, `train_124m.py` and `job_124m.sh`, to the node's local disk, by `rsync` or through object storage: at 1 Gbit/s the copy takes under three minutes. The node needs the versions the series pins (`pip install torch==2.16.0 tokenizers==0.23.3 numpy`, or a container image that has them). And the run directory belongs on storage that outlives the node: a rented node that is reclaimed takes its local disk with it, and a restart on another node, or Slurm's requeue, can resume only from checkpoints that survived.
+Run the data step on a machine with CPUs alone, logged in to the Hugging Face Hub (`hf auth login`), since the Hub throttles large anonymous downloads; on the GPU node its three hours would cost more than the training. Then copy `data/`, 20 GB, with `capstone.py`, `train_124m.py` and `job_124m.sh`, to the node's local disk, by `rsync` or through object storage: at 1 Gbit/s the ideal transfer alone takes 160 seconds. Verify file sizes against the metadata before launch. The node needs the versions the series pins (`pip install torch==2.16.0 tokenizers==0.23.3 numpy`, or a container image that has them). And the run directory belongs on storage that outlives the node: a rented node that is reclaimed takes its local disk with it, and a restart on another node, or Slurm's requeue, can resume only from checkpoints that survived.
 
 ```check
 holds(Rational(20*10**9*8, 10**9)/60 < 3)
 holds(3*8*Rational(5, 2) > 15)
 ```
 
-The job script runs on a Slurm cluster with `sbatch`, or on a rented node without a scheduler with `bash`, to which the `#SBATCH` lines are comments. It checks the versions the recipe was written for and the data step's files, sets Module 8's variables, and starts one `torchrun` with eight workers. `--standalone` starts the rendezvous on the node itself, and `--max-restarts=3` restarts all eight workers when one fails, each resuming from the newest complete checkpoint; `--requeue` lets Slurm run the whole script again after a node failure. Every flag is in PyTorch 2.16's `torch/distributed/run.py` and Slurm's manual pages, as Module 8 checked them.
+The job script runs on a Slurm cluster with `sbatch`, or on a rented node without a scheduler with `bash`, to which the `#SBATCH` lines are comments. It checks the versions the recipe was written for and the data step's files, sets Module 8's variables, and starts one `torchrun` with eight workers. `--standalone` starts the rendezvous on the node itself, and `--max-restarts=3` restarts all eight workers when one fails, each resuming from the newest complete checkpoint; `--requeue` permits a requeue subject to cluster policy. On another node, make the same data and scripts available again before resuming. Every flag is in PyTorch 2.16's `torch/distributed/run.py` and Slurm's manual pages, as Module 8 checked them.
 
 ```bash norun
 #!/bin/bash
@@ -195,11 +195,11 @@ done
 export NCCL_DEBUG=WARN                         # INFO to see the network and transports NCCL chose
 export TORCH_NCCL_ASYNC_ERROR_HANDLING=3       # on a timeout, dump and abort; torchrun passes 1 unless it is set
 mkdir -p "${RUN_DIR:-run}/fr"
-export TORCH_FR_DUMP_TEMP_FILE="$PWD/${RUN_DIR:-run}/fr/rank-"   # flight-recorder dumps, for torchfrtrace
+export TORCH_FR_DUMP_TEMP_FILE="$(cd "${RUN_DIR:-run}/fr" && pwd)/rank-"   # accepts an absolute RUN_DIR too
 torchrun --standalone --nproc-per-node=8 --max-restarts=3 train_124m.py
 ```
 
-The training script is the rehearsal's `train_worker` on GPUs, with the same functions, imported from `capstone.py`. Five things differ. Each worker takes its GPU from `LOCAL_RANK` and joins a group with NCCL for the GPUs and gloo for the CPU tensors, which the asynchronous saves need (Module 8), through a key–value store whose keys carry the attempt's number. `torchrun` 2.16 hands every attempt the same store, still holding the keys of the attempt that died, and a restarted gloo group can read a dead worker's address from them and fail to form or hang; on two CPU processes that happened in each of three trials without the prefix and never with it. The model is wrapped in DDP and then compiled: compiling the DDP module lets Dynamo split the graph at DDP's bucket boundaries, so that the gradients' all-reduce still overlaps the backward pass (`optimize_ddp`, on by default in 2.16's `torch/_dynamo/config.py`); the loss is compiled too, for the memory of the first example. `fast_step` autocasts to bf16 on the GPU and keeps the loss and the gradient norm there. The log adds the job's numbers: each step's time, tokens per second, MFU by Module 3's count and the peak memory. And HellaSwag, tokenized by the data step, is scored every 1,000 steps by Module 11's scorer, each rank taking every eighth item. It was not run for this page; the rehearsal ran every function it imports.
+The training script is the rehearsal's `train_worker` on GPUs, with the same functions, imported from `capstone.py`. Five things differ. Each worker takes its GPU from `LOCAL_RANK` and joins a group with NCCL for the GPUs and gloo for the CPU tensors, which the asynchronous saves need (Module 8), through a key–value store whose keys carry the attempt's number. `torchrun` 2.16 hands every attempt the same store, still holding the keys of the attempt that died, and a restarted gloo group can read a dead worker's address from them and fail to form or hang; on two CPU processes that happened in each of three trials without the prefix and never with it. The model is wrapped in DDP and then compiled: compiling the DDP module lets Dynamo split the graph at DDP's bucket boundaries, so that the gradients' all-reduce still overlaps the backward pass (`optimize_ddp`, on by default in 2.16's `torch/_dynamo/config.py`); the loss is compiled too, for the memory of the first example. `fast_step` autocasts to bf16 on the GPU and keeps the loss and the gradient norm there. The log adds the job's numbers: each step's time, tokens per second, MFU by Module 3's count and the peak memory. And HellaSwag, tokenized by the data step, is scored every 1,000 steps by Module 11's scorer, each rank taking every eighth item. The GPU script is an unmeasured example. The CPU rehearsal tests the shared training functions without compilation, CUDA events or the GPU launcher.
 
 ```python norun
 # train_124m.py: Module 9's 124M plan on one node of eight H100s, started by job_124m.sh with
@@ -209,7 +209,7 @@ The training script is the rehearsal's `train_worker` on GPUs, with the same fun
 import datetime
 import json
 import os
-import time
+
 
 import numpy as np
 import torch
@@ -262,16 +262,30 @@ def main():
     rule = SpikeRule(after=2 * tc.warmup)               # Module 10: 4 times the median gradient norm, or 0.5 nats
     start, skipped = resume(RUN, raw, opt, loader, rule)
     watch = Watch(RUN, rule, tc, rank, attempt, start, skipped, GRACE)
-    eot, gpu, saving, pending, clock = tok.token_to_id(EOT), dict(device=device, bf16=True), None, None, time.perf_counter()
+    eot, gpu, saving, pending = tok.token_to_id(EOT), dict(device=device, bf16=True), None, None
+    slots = [torch.empty(2, dtype=torch.float32, pin_memory=True) for _ in range(2)]
+
+    def report(number, host, begin, ready, peak, drawn):
+        ready.synchronize()                    # only wait through this step's copy
+        elapsed = begin.elapsed_time(ready) / 1000
+        rate = tc.batch_size * tc.accum * cfg.context / elapsed
+        watch(number, host[0], host[1], drawn=drawn, seconds=elapsed, tokens_per_s=rate,
+              mfu=rate * raw.flops_per_token() / (world * PEAK), memory_gb=peak)
+
     for step in range(start, STOP):
+        begin = torch.cuda.Event(enable_timing=True)
+        begin.record()
         loss, grad_norm = fast_step(model, opt, loader, tc, step, device, loss_fn)
-        if pending:                                     # the previous step's numbers: its kernels have finished
-            now = time.perf_counter()
-            rate = tc.batch_size * tc.accum * cfg.context / (now - clock)
-            watch(*pending, drawn=step + 1, seconds=now - clock, tokens_per_s=rate,
-                  mfu=rate * raw.flops_per_token() / (world * PEAK), memory_gb=torch.cuda.max_memory_allocated() / 1e9)
-            clock = now
-        pending = (step + 1, loss, grad_norm)
+        host = slots[step % 2]                  # don't overwrite the preceding step's copy
+        host.copy_(torch.stack((loss, grad_norm)), non_blocking=True)
+        ready = torch.cuda.Event(enable_timing=True)
+        ready.record()
+        if pending:
+            report(*pending, drawn=step + 1)
+        pending = (step + 1, host, begin, ready, torch.cuda.max_memory_allocated() / 1e9)
+        if (step + 1) % EVERY == 0 or step + 1 == STOP:
+            report(*pending, drawn=step + 1)    # check before saving and at the end
+            pending = None
         if watch.alarm is None and (step + 1) % EVERY == 0:
             saving = save_next(saving, RUN, raw, opt, loader, step + 1, group, KEEP, rank)
         if (step + 1) % EVAL_EVERY == 0:                # 1,024 held-out windows, shared by the ranks
@@ -280,13 +294,17 @@ def main():
         if (step + 1) % HELLA_EVERY == 0:
             counts = multiple_choice(raw, hella["items"], eot, rank, world, **gpu)
             watch.log({"step": step + 1, "hellaswag": {name: k / n for name, (k, n) in counts.items()}})
-    if pending:                                         # None if an earlier attempt had already reached STOP
-        watch(*pending, drawn=STOP)
+    # The final step was reported in the loop, even if it was not a checkpoint step.
+
     save_next(saving, RUN, raw, opt, loader, None, group, KEEP, rank)
+    if watch.alarm is not None:
+        raise RuntimeError("Unresolved spike at stop. Inspect the log before release.")
     if STOP == tc.steps or os.environ.get("RELEASE") == "1":   # the finished run, or a smoke test: evaluate, release
         final = evaluate(raw, tokens["val"], nbytes, cfg.context, max_windows=None, rank=rank, world=world, **gpu)
         flagged = set(hella["flagged"])
         clean = [x for i, x in enumerate(hella["items"]) if i not in flagged]
+        if not clean:
+            raise ValueError("No unflagged HellaSwag items. Report full results separately.")
         both = {name: multiple_choice(raw, items, eot, rank, world, **gpu)
                 for name, items in (("all", hella["items"]), ("clean", clean))}
         if rank == 0:
@@ -298,14 +316,16 @@ def main():
             card = model_card({
                 "name": "Pretraining in Practice: the series' 124M model", "cfg": cfg, "params": raw.num_params(),
                 "steps": STOP, "batch": tc.batch_size * tc.accum, "lr": tc.lr, "tc": tc,
-                "hardware": f"DDP on {world} H100 80GB GPUs, bf16 autocast, torch.compile; {hours:.1f} GPU-hours of steps",
+                "hardware": f"DDP on {world} H100 80GB GPUs, bf16 autocast, torch.compile; {hours:.1f} estimated GPU-hours in logged training steps",
                 "use": "Research and teaching: a base model to set beside GPT-2 small. Not for text anyone relies on.",
                 "task": "HellaSwag validation, zero-shot, scored as llm.c scores it", "items": n,
                 "flagged": len(flagged), "held_docs": meta["val"]["documents"], "held_tokens": final["tokens"],
                 "data": "FineWeb-Edu sample-10BT in GPT-2's tokenizer", "train_docs": meta["train"]["documents"],
                 "train_tokens": meta["train"]["tokens"], "seen": STOP * tc.batch_size * tc.accum * cfg.context,
                 "bpb": final["bpb"], "nats": final["loss"], "rule": "per token", "acc": k / n, "low": low, "high": high,
-                "caveat": f"On all {n_all:,} HellaSwag items: {k_all / n_all:.3f}; GPT-2 small scores 0.2955 by the same rule."})
+                "caveat": f"On all {n_all:,} HellaSwag items: {k_all / n_all:.3f}. The historical GPT-2 small score is 0.2955 on the full set."})
+            card = card.replace("English educational web text only; nothing else was measured.",
+                                "Evaluated on held-out FineWeb-Edu text and HellaSwag validation items.")
             export(raw, tok, f"{RUN}/release", card)    # float32 safetensors, config.json, tokenizer files, README.md
             with open(f"{RUN}/results.json", "w") as f:
                 json.dump({"held_out": final, "hellaswag": both, "gpu_hours": hours}, f, indent=2)
@@ -316,21 +336,25 @@ if __name__ == "__main__":
     main()
 ```
 
-The loop reads each step's loss and gradient norm one step late. `fast_step` returns them as tensors, and reading one with `.item()` makes the host wait until the GPU has finished every kernel queued before it. Read at once, that wait would come at the end of every step, and the GPU would sit idle while the host loaded the next batch and queued its kernels. Read after the next step has been queued, the numbers are ready and the queue stays full: two reads per step, both late, instead of the core's 110 or more (Module 3). The price is a rule that acts one step later, which `Watch` allows for: a checkpoint saved in the step an alarm reports may hold the bad update, so a rollback returns to the newest checkpoint from before the alarm and deletes any newer one. It then writes `rollback.json`, naming that checkpoint and the micro-batches drawn since it, and every rank exits. `torchrun` starts the workers again, and `resume` loads the checkpoint and skips those micro-batches, as PaLM's team skipped the batches around a spike (Module 10).
+The GPU loop stages the loss and gradient norm from `fast_step` in two alternating pinned CPU buffers. Calling `.item()` on a CUDA tensor [synchronises its stream](https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/cuda/CUDAScalar.cu). Even a late call can wait for newer kernels. Instead the script queues a [non-blocking copy](https://docs.pytorch.org/docs/main/notes/cuda.html) before the next step and records a [CUDA event](https://docs.pytorch.org/docs/stable/generated/torch.cuda.Event.html) after it. Usually the next step has been submitted by the time the host waits for that event. It can then read the CPU buffer safely. This allows overlap but does not guarantee an idle-free GPU. The event interval includes work and stalls between the two markers on the training stream. For end-to-end throughput also time many steps together, synchronising at both ends.
+
+The alarm in `Watch` can consequently lag by one update. The GPU loop drains pending measurements before each checkpoint and at the final step. If an alarm remains open at the end, the script withholds the release. On rollback the watch chooses a complete checkpoint strictly before the alarm, removes newer checkpoints and writes `rollback.json` with the checkpoint number and the count of micro-batches drawn since it. On restart `resume` restores the checkpoint and skips those batches. This example assumes a complete pre-alarm save and an intact log. It rebuilds the baseline from up to 50 preceding logged steps, so a recent recovered alarm can make the reconstructed history differ from an uninterrupted one.
 
 ## Run day {#runday}
 
-A run is cheapest to fix in its first hundred steps. Run a smoke test of 200 steps first, on the real schedule, saving at step 100 and running the evaluations and the release early (`STOP_AT=200 CKPT_EVERY=100 EVAL_EVERY=100 HELLA_EVERY=200 RELEASE=1 RUN_DIR=smoke`), so that every path of the script has run once, and check five things in its log before the long run is committed.
+Two details change Module 9's budget. The script evaluates live weights and writes full DCP checkpoints, omitting the separate bf16 snapshots. Its benchmark scorer makes an extra pass for the unconditional likelihoods used in PMI. Time the complete evaluation during the smoke test before relying on the planned overhead.
 
-1. **The loss at step 1.** At initialisation each logit is the dot product of the final norm's output, whose entries have a size of about 1, with an embedding row of spread 0.02, so the logits have a spread $\sigma=0.02\sqrt d\approx0.554$ and hardly depend on the target. For $V$ such logits the expected cross-entropy is about
+A run is cheapest to fix in its first hundred steps. Run a smoke test of 200 steps first, on the real schedule, saving at step 100 and running the evaluations and the release early (`STOP_AT=200 CKPT_EVERY=100 EVAL_EVERY=100 HELLA_EVERY=200 RELEASE=1 RUN_DIR=smoke`), to exercise the normal evaluation and export paths. The spike rule is still disarmed at step 200, so rehearse rollback separately, and check five things in its log before the long run is committed.
+
+1. **The loss at step 1.** For an approximate check, model the initial logits as independent centred Gaussians. Each logit is the dot product of the final norm's output, whose entries have a size of about 1, with an embedding row of spread 0.02, so the logits have a spread $\sigma=0.02\sqrt d\approx0.554$ and hardly depend on the target. For $V$ such logits the expected cross-entropy is about
 $$
 \ell_1\approx\ln V+\tfrac12\sigma^2,
 $$
-10.98 nats for $V=50{,}304$, where $\ln V$ alone is 10.83. The compute block builds the 124M model at full size and measures 10.95 on one held-out window; llm.c's GPT-2 log starts at 11.0092. A first loss far from 11, such as 7 or 15, means the data or the model is wrong: decode a batch, check the vocabulary and the end-of-text id.
-2. **Throughput and MFU.** After the first step, which compiles, the log's `tokens_per_s` and `mfu` should settle near the plan: 462,877 tokens a second per GPU, 0.142 s a step, 40%. Module 9's budget holds down to 32.0%; below it, profile a step with Module 3's harness before going on.
-3. **Memory.** `memory_gb`, the peak, should land near the compiled count's 38.8 GB, above Module 9's estimate of 34.5 GB and under 72 GB. Near the eager count's 51.7 GB, the model did not compile; an out-of-memory error in the first step, asking for 96.5 GB, means the loss did not. If the peak passes 72 GB, halve $b$ and double $m$, which keeps $B$ (Module 3).
-4. **The first checkpoint.** `smoke/checkpoints/step000100` holds a `.metadata` file and 1.64 GB. The save pauses training only for the copy to host memory.
-5. **A test resume.** Delete `step000200` and run the smoke test again. It resumes at step 100, and the log then holds steps 101 to 200 twice. They should agree closely for many steps, though not bit for bit: on a GPU some kernels add in an order that varies from run to run, and PyTorch 2.16's documentation of `scaled_dot_product_attention` warns that on CUDA it may choose a nondeterministic algorithm. The compute block shows the bit-for-bit version on a CPU.
+10.98 nats for $V=50{,}304$, where $\ln V$ alone is 10.83. The compute block builds the 124M model at full size and measures 10.95 on one held-out window; llm.c's GPT-2 log starts at 11.0092. For many logits the mean of their exponentials approaches $\exp(\sigma^2/2)$. Taking the log of their sum gives the estimate when the target logit has mean zero. Tied embeddings and repeated tokens can break these assumptions. A first loss far from 11, such as 7 or 15, warrants decoding a batch and checking the vocabulary and end-of-text id.
+2. **Throughput and MFU.** Allow for compilation and warmup. At 40% `mfu` the logged `tokens_per_s` is about 3.70 million **for the node**, or 462,877 per GPU at 0.142 s per step. Module 9's budget assumes at least 32.0% with its planned overheads. Below that, profile a step with Module 3's harness before continuing.
+3. **Memory.** `memory_gb` is rank 0's peak tensor allocation so far. Compare it with the estimates of 34.5 GB in Module 9, 38.8 GB for compiled blocks and 51.7 GB for eager blocks with a compiled loss. A large peak warrants checking graph breaks and workspaces. An eager loss alone could push total demand to 96.5 GB. Check the other ranks and memory outside PyTorch's allocator too. If the peak passes 72 GB, halve $b$ and double $m$, which keeps $B$ (Module 3).
+4. **The first checkpoint.** `smoke/checkpoints/step000100` holds a `.metadata` file and 1.64 GB. Staging the snapshot on the host can block training, as can waiting on an unfinished previous save.
+5. **A test resume.** After the smoke test completes, move `step000200` outside the checkpoint directory and run the smoke test again. It resumes at step 100, and the log then holds steps 101 to 200 twice. They should agree closely for many steps, though not bit for bit: on a GPU some kernels add in an order that varies from run to run, and PyTorch 2.16's documentation of `scaled_dot_product_attention` warns that on CUDA it may choose a nondeterministic algorithm. The compute block shows the bit-for-bit version on a CPU.
 
 ::: example What the first hundred steps should show
 $\ln50{,}304=10.826$, and $\sigma=0.02\sqrt{768}=0.554$, so $\sigma^2/2=0.154$ and the first loss should be near 10.98. GPT-2's own vocabulary has 50,257 real tokens, $\ln50{,}257=10.825$, and llm.c's first validation loss, 11.0092, sits 0.18 above it. At 0.142 s a step the smoke test's first hundred steps take 14.2 s after compilation. At 32% MFU a GPU trains $0.32\times989\times10^{12}/854{,}654{,}976\approx370{,}301$ tokens a second and a step takes 0.177 s. A checkpoint of 1.64 GB written synchronously at Module 9's 2 GB/s would pause the run for 0.82 s; the asynchronous save copies it to host memory, at least 25.6 ms over PCIe 5.0's 64 GB/s (Module 8), and longer in practice, since 2.16's `async_save` stages into ordinary, unpinned memory unless it is given a stager that pins it.
@@ -352,9 +376,9 @@ same(2*715, 1430)
 ```
 :::
 
-Then the long run: `bash job_124m.sh`, or `sbatch`. Rank 0 writes one JSON line per step to `run/metrics.jsonl`: the step, loss, gradient norm, learning rate and attempt, Module 8's job numbers (seconds, tokens per second, MFU, peak memory), and, every 250 steps, the held-out bits per byte, and every 1,000 HellaSwag's accuracy under Module 11's four rules. TensorBoard, Weights & Biases or MLflow can be fed the same records (Module 10). The spike rule is Module 10's, armed after 1,430 steps, twice the warmup: a step whose gradient norm exceeds four times the median of the last 50, or whose loss is more than 0.5 nats from their mean, opens an alarm; no checkpoint is saved while it is open; if the last of the next 100 steps is still flagged, the run rolls back.
+Then the long run: `bash job_124m.sh`, or `sbatch`. Rank 0 writes a JSON training record per logged step to `run/metrics.jsonl`: the step, loss, gradient norm, learning rate and attempt, Module 8's job numbers (seconds, tokens per second, MFU, peak memory), and separate records every 250 steps for the held-out bits per byte, and every 1,000 for HellaSwag's accuracy under Module 11's four rules. TensorBoard, Weights & Biases or MLflow can be fed the same records (Module 10). The spike rule is Module 10's, armed after 1,430 steps, twice the warmup: a step whose gradient norm exceeds four times the median of the last 50 unflagged steps, or whose loss is more than 0.5 nats from their mean, opens an alarm; no checkpoint is saved while it is open; if the last of the next 100 steps is still flagged, the run rolls back.
 
-The curves to expect come from published reproductions of GPT-2 small, which has the series' model's size and FLOPs per token but not its parts: learned positions, a GELU MLP, LayerNorm and biases. The closest to this recipe's hardware is a log kept in Keller Jordan's modded-nanogpt repository: llm.c as of 13 October 2024, run on a node of eight H100s following Karpathy's instructions. Its log has 19,560 steps, and its README records 10.26 billion tokens, 140 ms a step on average and a final validation loss of 3.2722, on what it takes to be the first $10\times2^{20}$ tokens of FineWeb's validation shard: "significantly" better, it notes, than the 3.29 that Karpathy's report of 28 May 2024 quoted. The speedrun that repository hosts takes 3.28 as its target, and its README now reaches it in under 40 seconds on eight H100s, with under 330 million tokens, using a modernised architecture, the Muon optimiser and many other changes: a reproduction recipe is a baseline, not a frontier. The log's validation loss falls quickly and then slowly:
+A useful reference is the [13 October 2024 llm.c run](https://github.com/KellerJordan/modded-nanogpt/tree/master/records/track_1_short/2024-10-13_llmc) on eight H100s. GPT-2 small has similar size and the same matrix FLOP estimate here, but uses learned positions, a GELU MLP, LayerNorm and biases. The [validation log](https://github.com/KellerJordan/modded-nanogpt/blob/master/records/track_1_short/2024-10-13_llmc/main.log) spans 19,560 steps and ends at 3.2722 nats per token. Use 140 ms per step for the estimate below, with the reported validation slice taken to be the first $10\times2^{20}$ FineWeb validation tokens. The [NanoGPT speedrun](https://github.com/KellerJordan/modded-nanogpt) uses a 3.28 target and has since changed the architecture, optimiser and training schedule. Keep the historical baseline distinct from later records.
 
 | Step | Tokens | Validation loss |
 |---|---|---|
@@ -367,12 +391,12 @@ The curves to expect come from published reproductions of GPT-2 small, which has
 | 15,000 | 7.86 billion | 3.3003 |
 | 19,560 | 10.26 billion | 3.2722 |
 
-Three cautions apply before setting the recipe's curve beside it. First, the data: llm.c's plotting notebook draws OpenAI's GPT-2 small checkpoint at 3.424958 beside the validation loss of llm.c's runs, which its 124M script measures on FineWeb, and build-nanogpt's notebook draws the same checkpoint at 3.2924 beside its own run's validation loss on FineWeb-Edu. The same model sits 0.13 nats lower on FineWeb-Edu, so a run on FineWeb-Edu lies below llm.c's curve without being better. Compare on the same tokens: score GPT-2's checkpoint on the recipe's own held-out split, with the same tokenizer. Second, the schedule: llm.c decays along a cosine to zero from the end of its 700 warmup steps, while WSD holds the peak rate until step 15,258, so the recipe's loss lies above a cosine run's in the middle and falls in the last 3,815 steps ([Foundation Models, Module 11](../llm/module_11_EN.html#schedules)); compare at the end. Third, the reference: nanoGPT trains GPT-2 small on OpenWebText for 600,000 steps of 491,520 tokens, about 295 billion tokens, on eight A100 40GB GPUs, for about four days by its README, to a loss of about 2.85, where OpenAI's checkpoint scores 3.12 on the same validation split; its README attributes the gap to the difference between WebText and OpenWebText, since the checkpoint fine-tuned on OpenWebText also reaches about 2.85. A number means something only beside its data and its tokens.
+Three cautions apply before setting the recipe's curve beside it. First, the data: llm.c's plotting notebook draws OpenAI's GPT-2 small checkpoint at 3.424958 beside the validation loss of llm.c's runs, which its 124M script measures on FineWeb, and build-nanogpt's notebook draws the same checkpoint at 3.2924 beside its own run's validation loss on FineWeb-Edu. The same model sits 0.13 nats lower on FineWeb-Edu, so a run on FineWeb-Edu can lie below llm.c's curve without being better. Compare on the same tokens: score GPT-2's checkpoint on the recipe's own held-out split, with the same tokenizer. Second, the schedule: [the llm.c script](https://github.com/karpathy/llm.c/blob/master/scripts/run_gpt2_124M.sh) decays along a cosine to zero from the end of its 700 warmup steps, while WSD holds the peak rate until step 15,258, so the recipe's loss may lie above a cosine run's in the middle and fall in the last 3,815 steps ([Foundation Models, Module 11](../llm/module_11_EN.html#schedules)); compare at the end. Third, the reference: [nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/config/train_gpt2.py) trains GPT-2 small on OpenWebText for 600,000 steps of 491,520 tokens, about 295 billion tokens, on eight A100 40GB GPUs, for about four days by its README, to a loss of about 2.85, where the [README table](https://github.com/karpathy/nanoGPT#reproducing-gpt-2) lists OpenAI's checkpoint at 3.12 on the same validation split; its README attributes the gap to the difference between WebText and OpenWebText, since the checkpoint fine-tuned on OpenWebText also reaches about 2.85. A number means something only beside its data and its tokens.
 
-HellaSwag gives the benchmark curve. A model starts at chance, 25%, and climbs slowly; as Module 11 found, a likelihood moves before an accuracy does. The bar for a reproduction is OpenAI's GPT-2 small: 29.55% on the 10,042 validation items when each ending is scored by its log-probability per token, as llm.c's HellaSwag script scores it, which is 2,967 right answers (Module 11 lists the other rules' scores). The plotting notebooks of llm.c and build-nanogpt draw GPT-2 small at 0.294463 and GPT-3 Small at 0.337, the zero-shot score the GPT-3 paper reports after 300 billion tokens. At 29.55% the 95% half-width on 10,042 items is 0.89 points (Module 11), so a run scoring 30% has matched GPT-2, not beaten it; a paired comparison on the same items decides (Exercise 12.3).
+HellaSwag gives the benchmark curve. A model starts at chance, 25%, and climbs slowly; as Module 11 found, a likelihood moves before an accuracy does. The bar for a reproduction is OpenAI's GPT-2 small: 29.55% on the 10,042 validation items when each ending is scored by its log-probability per token, as [llm.c's HellaSwag script](https://github.com/karpathy/llm.c/blob/master/dev/data/hellaswag.py) scores it, which is 2,967 right answers (Module 11 lists the other rules' scores). The plotting notebooks of llm.c and build-nanogpt draw GPT-2 small at 0.294463 and GPT-3 Small at 0.337, the zero-shot score the [GPT-3 paper](https://arxiv.org/pdf/2005.14165#page=63) reports after 300 billion tokens. At 29.55% the 95% half-width on 10,042 items is 0.89 points (Module 11), but a score of 30% by itself does not settle the comparison. Compare paired outcomes on the same items (Exercise 12.3).
 
 ::: example Reading llm.c's run on eight H100s
-The log's 19,560 steps of 524,288 tokens are 10,255,073,280 tokens, 10.26 billion. At 140 ms a step they took 2,738 s, 45.6 minutes: 6.09 GPU-hours, USD 15.2 at the series' price. Each GPU trained $524{,}288/(0.14\times8)\approx468{,}114$ tokens a second, and at 854,654,976 FLOPs per token, the series' count, which Module 3 showed to be the same for GPT-2 small, that is $4.00\times10^{14}$ FLOP/s, 40.5% of 989 TFLOP/s: llm.c's own CUDA code ran this node at Module 9's planning assumption. The run passed GPT-2's checkpoint, 3.4250, between steps 8,500 and 8,750, 43% to 45% of the way, and ended 0.153 nats below it. Its last quarter, from step 14,750, gained only 0.032 nats.
+The log's 19,560 steps of 524,288 tokens are 10,255,073,280 tokens, 10.26 billion. At 140 ms a step they took 2,738 s, 45.6 minutes: 6.09 GPU-hours, USD 15.2 at the series' price. Each GPU trained $524{,}288/(0.14\times8)\approx468{,}114$ tokens a second, and at 854,654,976 FLOPs per token, the series' count, which Module 3 showed to be the same for GPT-2 small, that is $4.00\times10^{14}$ FLOP/s, 40.5% of 989 TFLOP/s: close to Module 9's planning assumption for this historical run. It does not measure the Python script above. The run passed GPT-2's checkpoint, 3.4250, between steps 8,500 and 8,750, 43% to 45% of the way, and ended 0.153 nats below it. Its last quarter, from step 14,750, gained only 0.032 nats.
 ```check
 same(19560*524288, 10255073280)
 rounds(Float(10255073280)/10**9, "10.26")
@@ -420,13 +444,15 @@ When something goes wrong, the module that covers it says what to do.
 | A resumed run drifts from its log | The loader's state and the optimiser in the checkpoint | 2, 6 |
 | A score jumps that the loss does not explain | The 13-gram check; score the clean items | 11 |
 | The final loss misses a law fitted to short runs | Branched decays, the recipe, the data | 11 |
-| The disk fills | Keep three checkpoints; alert below three | 9 |
+| The disk fills | Allow for three retained checkpoints and a fourth in flight | 9 |
 
 ## Evaluation and release {#release}
 
-After the last step the training script evaluates the model three ways, as Module 11 does, and releases it. The **held-out loss** covers the whole held-out split, about 50 million tokens, in bits per byte (Module 2), and is the number the card leads with. To set it beside GPT-2, score OpenAI's checkpoint on the same `val.bin`; the tokenizer is the same, so nats per token compare directly, and bits per byte compare with any other tokenizer. **HellaSwag** is scored as llm.c scores it, by each ending's log-probability per token after a space, so that GPT-2 small's 29.55% is the bar, and with a Wilson interval. lm-evaluation-harness, run on the release folder with Module 11's command, scores it its own way, per character with its own preprocessing of the contexts, by which GPT-2 small scores 31.14%. The **contamination check** ran before training, in the data step, and the script reports HellaSwag twice, on the items that share no 13-gram with the training documents and on all of them. Before the folder is published, load it with transformers as Module 11 does and score a few held-out windows: the loss should match the run's own, as the rehearsal's export matches its model's logits.
+After training, the script scores every complete held-out window, about 50 million targets, and reports **held-out loss** in nats per token and bits per byte (Module 2). To compare with GPT-2, score its checkpoint on the same windows of `val.bin`. Across tokenizers, bits per byte provides a common unit only if the text and scoring boundaries are comparable.
 
-HellaSwag needs that check more than most benchmarks. Of its 10,042 validation items, 6,799 take their context from WikiHow articles and 3,243 from ActivityNet's video captions, by the `source_id` field of the dataset; WikiHow is web text, and web crawls contain it. Checks differ in what they flag. GPT-3's team, testing its own training data with $N=13$, flagged 152 items as dirty; GPT-3 175B, few-shot, scored 86.2% on them, 79.2% on the clean items and 79.3% on all (Brown and others, 2020). Llama 3's team, with Singh and others' 8-gram test, counted 85% of HellaSwag as contaminated, with an estimated gain of 14.8 points for its 8B and 70B models (Module 11). A flagged item is a hypothesis; the clean score beside the full one is the evidence, and a release reports both.
+For **HellaSwag**, the release uses the log-probability per token of each ending, including its leading space. The historical GPT-2 small reference of 29.55% uses this llm.c protocol on all validation items. The harness's 31.14% used different preprocessing and character normalisation (Module 11). Report both the full result and the result with its Wilson interval on items that passed the **contamination check** for context plus correct ending. Compare models only on identical subsets. Before publishing, load the folder with transformers as in Module 11 and compare the same held-out windows at matching precision.
+
+HellaSwag illustrates why this check matters. Of 10,042 validation items, 6,799 have WikiHow contexts and 3,243 have ActivityNet video captions according to the dataset's `source_id`. Using $N=13$, [GPT-3's team](https://arxiv.org/pdf/2005.14165#page=45) flagged 152 items in its own training corpus. GPT-3 175B in the few-shot setting scored 86.2% on these, 79.2% on unflagged items and 79.3% overall. [Llama 3's team](https://arxiv.org/pdf/2407.21783#page=34) used an 8-gram test and flagged 85% of HellaSwag. For the 8B and 70B models, overall accuracy was 14.8 points above accuracy on the unflagged items (Module 11). Differences in source or difficulty could contribute to this gap. It does not isolate the effect of exposure.
 
 ::: example HellaSwag's exposure
 6,799 of the 10,042 items, 67.7%, come from WikiHow. GPT-3's 152 dirty items were 1.5% of the set, and scored 7.0 points above the clean ones, but the clean items' score, 79.2%, was within 0.1 of all items'. If the data step flags 1,000 items, the clean set of 9,042 still gives a half-width of 0.94 points near 29.55%, against 0.89 on all 10,042.
@@ -440,7 +466,7 @@ rounds(Rational(196, 100)*sqrt(Rational(2955, 10000)*Rational(7045, 10000)/9042)
 ```
 :::
 
-The release is Module 11's, at full size: `model.safetensors` with the 110 tensors of the 124M model in float32, 494,349,312 bytes of data, a 12,224-byte header and the 8 bytes that give its length; `config.json` with Module 11's Llama fields and GPT-2's end-of-text, id 50,256, as the beginning and end tokens; GPT-2's `tokenizer.json` and a `tokenizer_config.json`; and the model card as `README.md`. Converted to bf16 before writing, the weights take half, 247 MB. The card's numbers are not typed in. `model_card` builds it from the run's results, the tokens seen, the GPU-hours the log adds up, the held-out bits per byte, the HellaSwag score with its interval and the number of items the 13-gram check removed, so that the card cannot disagree with the run. FineWeb-Edu's licence, ODC-By 1.0 with Common Crawl's terms of use, goes in the card; the weights' own licence is the releaser's choice, Apache 2.0 here as in Module 11.
+The release is Module 11's, at full size: `model.safetensors` with the 110 tensors of the 124M model in float32, 494,349,312 bytes of data, a 12,224-byte header and the 8 bytes that give its length; `config.json` with Module 11's Llama fields and GPT-2's end-of-text, id 50,256, as the beginning and end tokens; GPT-2's `tokenizer.json` and a `tokenizer_config.json`; and the model card as `README.md`. Converted to bf16 before writing, the weights take half, 247 MB. The card's numbers are not typed in. `model_card` builds it from the run's results, the tokens seen, the GPU-hours the log adds up, the held-out bits per byte, the HellaSwag score with its interval and the number of items the 13-gram check removed, using the surviving trajectory for tokens seen. GPU-hours here sum the logged training intervals across attempts and multiply by the GPU count. They may include replayed work and omit unlogged steps, evaluation, checkpoint pauses and restart delays. Use the scheduler's billing records for the actual cost. FineWeb-Edu's licence, ODC-By 1.0 with Common Crawl's terms of use, goes in the card; the weights' own licence is the releaser's choice, Apache 2.0 here as in Module 11.
 
 ```check
 same(8 + 12224 + 494349312, 494361544)
@@ -448,10 +474,10 @@ same(4*N12_, 494349312)
 rounds(Rational(2*N12_, 10**6), "247")
 ```
 
-The compute block rehearses all of it at toy size, on two CPU processes, through the functions the two scripts import.
+The compute block rehearses the shared logic at toy size, on two CPU processes, through the functions the two scripts import.
 
 ::: compute The recipe, rehearsed on two CPU processes
-`capstone.py`: the functions the data step and the training script import, and a rehearsal of the whole recipe that runs when the file itself is run. Each part is copied from the module that built it, with its names. The data code is Module 2's, as in the core, and `EpochLoader` is Module 2's Exercise 2.3, with a `skip` method added for rollbacks. The model and `lm_loss` are the core's, as Module 4 configured them, without μP. `TrainConfig` and `make_optimizer` carry Module 3's `fused` option; `fast_step` is Module 3's harness step with Module 5's DDP lines and a `loss_fn` argument, through which the GPU script passes the loss compiled; `evaluate` now shares its windows over the ranks and runs on a given device. `save_sharded` and `load_sharded` are Module 6's, `checkpoints` is Module 8's `latest_checkpoint` for DCP's folders, `SpikeRule` is Module 10's, and `launch` and `JobFailed` are Module 8's. Module 11's scorer, which now takes a device, its 13-gram check, its safetensors writer and reader and its Llama export are unchanged otherwise. Module 12 adds `resume`, `Watch`, `save_next`, `multiple_choice` and `model_card`, and rebuilds Module 8's `train_worker` and its supervisor, `run_with_restarts`, around them. The core's `Loader`, `train_step`, `train`, `clip_gradients`, checkpoint functions and `generate` are left out. The rehearsal prepares the data with a 1,024-token vocabulary and builds the 124M model at full size, for its first loss. Then it runs Module 4's recipe for the width-32 model, 640 steps of 16 × 64 tokens, WSD at a peak of $2^{-8}$ after 64 steps of warmup, decaying from step 512, clipping at 1, a z-loss of $10^{-4}$ and fused AdamW, on two processes with DDP, $b=4$, $m=2$, $W=2$, saving every 80 steps and keeping three checkpoints, with a held-out evaluation every 128 steps and a grace period of 10. Two faults are injected: rank 1 raises an error in step 300 of the first attempt, and micro-batches 840 to 863, steps 421 to 432, read a shard that a crashed writer left as zeros, Module 10's data bug. Then it scores the whole held-out split, builds Module 11's cloze test with an item planted from a training document, checks the items' 13-grams, scores the clean ones, exports the model, reloads it and prints its card. It takes about 30 seconds. Apart from CUDA, `torch.compile`, the job's timings and HellaSwag, it runs the GPU script's code path.
+`capstone.py`: the functions the data step and the training script import, and a rehearsal of the whole recipe that runs when the file itself is run. Each part is copied from the module that built it, with its names. The data code is Module 2's, as in the core, and `EpochLoader` is Module 2's Exercise 2.3, with a `skip` method added for rollbacks. The model and `lm_loss` are the core's, as Module 4 configured them, without μP. `TrainConfig` and `make_optimizer` carry Module 3's `fused` option; `fast_step` is Module 3's harness step with Module 5's DDP lines and a `loss_fn` argument, through which the GPU script passes the loss compiled; `evaluate` now shares its windows over the ranks and runs on a given device. `save_sharded` and `load_sharded` are Module 6's, `checkpoints` is Module 8's `latest_checkpoint` for DCP's folders, `SpikeRule` is Module 10's, and `launch` and `JobFailed` are Module 8's. Module 11's scorer, which now takes a device, its 13-gram check, its safetensors writer and reader and its Llama export are unchanged otherwise. Module 12 adds `resume`, `Watch`, `save_next`, `multiple_choice` and `model_card`, and rebuilds Module 8's `train_worker` and its supervisor, `run_with_restarts`, around them. The core's `Loader`, `train_step`, `train`, `clip_gradients`, checkpoint functions and `generate` are left out. The rehearsal prepares the data with a 1,024-token vocabulary and builds the 124M model at full size, for its first loss. Then it runs Module 4's recipe for the width-32 model, 640 steps of 16 × 64 tokens, WSD at a peak of $2^{-8}$ after 64 steps of warmup, decaying from step 512, clipping at 1, a z-loss of $10^{-4}$ and fused AdamW, on two processes with DDP, $b=4$, $m=2$, $W=2$, saving every 80 steps and keeping three checkpoints, with a held-out evaluation every 128 steps and a grace period of 10. Two faults are injected: rank 1 raises an error in step 300 of the first attempt, and micro-batches 840 to 863, steps 421 to 432, read a shard that a crashed writer left as zeros, Module 10's data bug. Then it scores all complete held-out windows, builds Module 11's cloze test with an item planted from a training document, checks the items' 13-grams, scores the clean ones, exports the model, reloads it and prints its card. The reference rehearsal took about 30 seconds. It uses CPU processes, a local supervisor and a cloze test. It skips `torch.compile` and the GPU event buffers. Unlike the GPU loop it reads every pending step one step late, even at checkpoints, then consumes the last one at the end.
 ```python
 import atexit
 import contextlib
@@ -989,52 +1015,65 @@ class JobFailed(RuntimeError):
         super().__init__(f"rank {self.first} failed first: {failures[self.first][2]}")
 
 
+def run_rank(rank, world_size, fn, args, reports, start, timeout):
+    """Report a failure with its step and last collective to the parent."""
+    try:
+        torch.set_num_threads(1)
+        dist.init_process_group("gloo", rank=rank, world_size=world_size,
+                                timeout=datetime.timedelta(seconds=timeout))
+        result = to_numpy(fn(rank, world_size, *args))
+        dist.destroy_process_group()
+        reports.put((rank, result, None))
+    except BaseException as e:
+        reports.put((rank, None, (time.monotonic() - start, getattr(e, "step", None),
+                                  f"{type(e).__name__}: {e}", last_collective())))
+
+
 def launch(fn, world_size, *args, port=None, timeout=60, grace=5.0):
-    """Run fn(rank, world_size, *args) in world_size forked processes, one per simulated device, joined
-    in a gloo process group whose collectives give up after timeout seconds. Returns fn's results in rank
-    order, tensors converted to NumPy. When a rank fails, wait up to grace seconds for the others to report,
-    kill the rest (as torchrun's agent stops every worker of a failed group) and raise JobFailed."""
-    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port or free_port()))
-    os.environ["TOKENIZERS_PARALLELISM"] = "false"   # tokenizers warns when forked after encoding
-    ctx = mp.get_context("fork")
+    """After the first failure, allow other ranks a grace period to report."""
+    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port or free_port()),
+                      TOKENIZERS_PARALLELISM="false")
+    if sys.platform == "darwin":
+        os.environ["GLOO_SOCKET_IFNAME"] = "lo0"
+    ctx = mp.get_context("fork" if sys.platform.startswith("linux") else "spawn")
     reports, start = ctx.Queue(), time.monotonic()
-
-    def worker(rank):
-        try:
-            torch.set_num_threads(1)
-            dist.init_process_group("gloo", rank=rank, world_size=world_size,
-                                    timeout=datetime.timedelta(seconds=timeout))
-            result = to_numpy(fn(rank, world_size, *args))
-            dist.destroy_process_group()
-            reports.put((rank, result, None))
-        except BaseException as e:
-            reports.put((rank, None, (time.monotonic() - start, getattr(e, "step", None),
-                                      f"{type(e).__name__}: {e}", last_collective())))
-
-    procs = [ctx.Process(target=worker, args=(rank,)) for rank in range(world_size)]
-    for p in procs:
-        p.start()
-    results, failures, deadline = {}, {}, None
-    while len(results) + len(failures) < world_size and (deadline is None or time.monotonic() < deadline):
-        try:
-            rank, result, failure = reports.get(timeout=0.1)
-        except queue.Empty:   # a process that died without reporting (a lost node) also starts the clock
-            if deadline is None and any(p.exitcode is not None for r, p in enumerate(procs) if r not in results):
-                deadline = time.monotonic() + grace
-            continue
-        if failure is None:
-            results[rank] = result
-        else:
-            failures[rank] = failure
-            deadline = deadline or time.monotonic() + grace
-    killed = [r for r in range(world_size) if r not in results and r not in failures]
-    for r in killed:
-        procs[r].kill()
-    for p in procs:
-        p.join()
-    if failures or killed:
-        raise JobFailed(failures, killed)
-    return [results[r] for r in range(world_size)]
+    procs, results, failures = [], {}, {}
+    deadline = None
+    try:
+        for rank in range(world_size):
+            p = ctx.Process(target=run_rank, args=(rank, world_size, fn, args, reports, start, timeout))
+            p.start()
+            procs.append(p)
+        while len(results) + len(failures) < world_size:
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+            try:
+                rank, result, failure = reports.get(timeout=0.1)
+            except queue.Empty:
+                # A process can die without posting a report.
+                if deadline is None and any(p.exitcode is not None for r, p in enumerate(procs)
+                                            if r not in results):
+                    deadline = time.monotonic() + grace
+                continue
+            if failure is None:
+                results[rank] = result
+            else:
+                failures[rank] = failure
+                deadline = deadline or time.monotonic() + grace
+        missing = [r for r in range(world_size) if r not in results and r not in failures]
+        if missing and not failures:
+            raise RuntimeError(f"no failure report from ranks {missing}")
+        if failures:
+            raise JobFailed(failures, missing)
+        return [results[r] for r in range(world_size)]
+    finally:
+        for r, p in enumerate(procs):
+            if r in results or r in failures:
+                p.join(timeout=10)
+            if p.is_alive():
+                p.kill()
+            p.join()
+        reports.close()
 # --------------------------------------------------------------------- Module 11: multiple-choice scoring
 
 SENTENCE = re.compile(r"[A-Z][^.!?\n]*[.!?](?=\s|$)")   # from a capital letter to . ! or ?, within one line
@@ -1510,6 +1549,17 @@ Web text carries the biases of its sources; the model was not tested for them.
 
 # ------------------------------------------------------------------------------ the rehearsal, end to end
 
+EOT_ID, BAD = 0, range(840, 864)   # micro-batches of steps 421-432: a shard that a crashed writer left as zeros
+
+class FaultyLoader(EpochLoader):
+    """Module 10's data bug, injected: micro-batches BAD of the first epoch read zeros, end-of-text tokens."""
+
+    def next_batch(self):
+        bad = self.epoch == 0 and self.batch in BAD
+        x, y = super().next_batch()
+        return (x.fill_(EOT_ID), y.fill_(EOT_ID)) if bad else (x, y)
+
+
 if __name__ == "__main__":   # the GPU script imports this file's functions; the rehearsal runs only as a script
     root = tempfile.mkdtemp(prefix="module12-")
     atexit.register(shutil.rmtree, root, ignore_errors=True)
@@ -1533,15 +1583,7 @@ if __name__ == "__main__":   # the GPU script imports this file's functions; the
     tc = TrainConfig(steps=640, batch_size=8, accum=2, lr=2.0**-8, warmup=64, decay_frac=0.2, clip=1.0, z_loss=1e-4,
                      fused=True)
     W, EVERY, KEEP, GRACE, EVAL_EVERY = 2, 80, 3, 10, 128
-    EOT_ID, BAD = eot, range(840, 864)   # micro-batches of steps 421-432: a shard that a crashed writer left as zeros
-
-    class FaultyLoader(EpochLoader):
-        """Module 10's data bug, injected: micro-batches BAD of the first epoch read zeros, end-of-text tokens."""
-
-        def next_batch(self):
-            bad = self.epoch == 0 and self.batch in BAD
-            x, y = super().next_batch()
-            return (x.fill_(EOT_ID), y.fill_(EOT_ID)) if bad else (x, y)
+    assert eot == EOT_ID
 
     torch.manual_seed(0)
     probe = GPT(cfg)
@@ -1722,16 +1764,18 @@ A model of this size is near chance on standard benchmarks; judge it by held-out
 ```
 :::
 
-The data are Module 2's to the last token: 1,903 training documents and 97 held out, one end-of-text after each, and the held-out tokens' bytes adding up to the text's. The 124M model, built at full size on the CPU, has the 123,587,328 parameters and 854,654,976 FLOPs per token that Module 9 planned with, and starts at 10.95 nats on a window of the rehearsal's own tokens against the 10.98 of the formula; the first loss hardly depends on which tokens are scored, which is why the run-day check can be made on any data. The small run starts at 6.94 against $\ln1{,}024=6.93$.
+The data are Module 2's to the last token: 1,903 training documents and 97 held out, one end-of-text after each, and the held-out tokens' bytes adding up to the text's. The 124M model, built at full size on the CPU, has the 123,587,328 parameters and 854,654,976 FLOPs per token that Module 9 planned with, and starts at 10.95 nats on a window of the rehearsal's own tokens against the 10.98 of the formula; this checks the output scale with valid ids, without testing the GPT-2 tokenizer or guaranteeing the same value on repetitive inputs. The small run starts at 6.94 against $\ln1{,}024=6.93$.
 
-The crash cost what Module 8 says a crash costs: the work since the last checkpoint. Rank 1's error in step 300 ended attempt 0, the supervisor started both ranks again, and attempt 1 resumed from the checkpoint of step 240. Attempt 0's log ends at step 298, one step short of the work it did, because each step's numbers are read during the next. The 58 steps that both attempts logged are identical bit for bit: the checkpoint held the weights, Adam's moments, the step and the loader's two integers, and with two ranks each gradient is the sum of two numbers, the same in either order, which is why this run needed no discarded pass after a restart, where Module 8's four ranks did. Rerun on four ranks, the replayed steps no longer match bit for bit; rerun on two with six other seeds, they match every time.
+The crash cost what Module 8 says a crash costs: the work since the last checkpoint. Rank 1's error in step 300 ended attempt 0, the supervisor started both ranks again, and attempt 1 resumed from the checkpoint of step 240. Attempt 0's log ends at step 298, one step short of the work it did, because each step's numbers are read during the next. The logged loss, gradient norm and learning rate match exactly over the 58 shared steps. This compares records, without checking every parameter. In this experiment the checkpoint held the weights, Adam's moments, the step and the loader's two integers, and with two ranks each gradient is the sum of two numbers, the same in either order, which is why this run needed no discarded pass after a restart, where Module 8's four ranks did. Rerun on four ranks, the replayed steps no longer match bit for bit; rerun on two with six other seeds, they match every time.
 
-The data bug tripped the rule as Module 10's did. At step 421 the gradient norm jumped to 29.53, 38 times its median, and the alarm opened; ten steps later, still on zeros, it was 5 times the median, and the watch rolled the run back. No checkpoint had been saved during the alarm, so the newest before it was step 400's, and the 64 micro-batches drawn since, those of steps 401 to 432, were skipped. Attempt 2 resumed there and finished without an alarm, its healthy steps at most 1.74 times the median gradient norm and 0.23 nats from the mean loss, well inside the rule's factor of 4 and band of 0.5. With six other seeds the alarm opened at step 421 every time, at 34 to 58 times the median, the run went back to step 400 and skipped the same 64 micro-batches, and the healthy steps stayed within 2.37 times the median and 0.30 nats. The held-out bits per byte fell from 3.226 at step 128 to 2.690 at step 512, where the decay starts, and to 2.616 at step 640: the decay's 128 steps gained 0.074, about as much as the 128 steps at the peak rate before them, 0.088, so a run this short shows no gain from the decay itself; Module 10's branched runs are what measure one. Six other seeds gave 0.062 to 0.085 for the decay and 0.060 to 0.095 for the steps before it. On the whole split the finished model scores 4.568 nats per token, 2.651 bits per byte.
+The data bug tripped the rule as Module 10's did. At step 421 the gradient norm jumped to 29.53, 38 times its median, and the alarm opened; ten steps later, still on zeros, it was 5 times the median, and the watch rolled the run back. No checkpoint had been saved during the alarm, so the newest before it was step 400's, and the 64 micro-batches drawn since, those of steps 401 to 432, were skipped. Attempt 2 resumed there and finished without an alarm, its healthy steps at most 1.74 times the median gradient norm and 0.23 nats from the mean loss, well inside the rule's factor of 4 and band of 0.5. With six other seeds the alarm opened at step 421 every time, at 34 to 58 times the median, the run went back to step 400 and skipped the same 64 micro-batches, and the healthy steps stayed within 2.37 times the median and 0.30 nats. On the first 256 held-out windows, bits per byte fell from 3.226 at step 128 to 2.690 at step 512, where the decay starts, and to 2.616 at step 640: the decay's 128 steps gained 0.074, about as much as the 128 steps at the peak rate before them, 0.088, but comparing consecutive phases does not isolate the effect of the decay. For that use the matched branches in Module 10. Six other seeds gave 0.062 to 0.085 for the decay and 0.060 to 0.095 for the steps before it. On all 2,531 complete held-out windows (161,984 targets from 162,036 tokens) the finished model scores 4.568 nats per token, 2.651 bits per byte.
 
 The evaluation repeats Module 11's findings on this model. The 13-gram check caught the planted item and nothing else (with other seeds for the items it also flags the medical disclaimer that Module 11 found on held-out and training pages alike). On the 254 clean items PMI scores best, 0.390, with an interval of 0.332 to 0.451 well above chance; per character's, 0.261 to 0.374, clears chance only just, and per token's, around 0.260, includes it. Rerun with six other seeds, PMI was again the best rule, at 0.374 to 0.419, and the only one whose interval cleared chance every time; per character and per token each cleared it twice. That is a reminder for the 124M run, whose HellaSwag score near 30% will sit only a few points above chance: the rule must be fixed before the run, as llm.c's is, and the interval reported with it. The export reloads with identical logits, Hugging Face's way of computing a Llama agrees to within $10^{-5}$, the tokenizer file gives the same ids, and the card prints every number from the run's own results: 655,360 tokens seen, 2.651 bits per byte, PMI's 0.390 with its interval, and the one item removed.
 
+These are exploratory results. The same questions were used to select and report the winning rule. As in Module 11, a macOS replay got one fewer PMI answer correct, 98 of 254 (0.386, Wilson interval 0.328 to 0.447), with the same printed held-out loss.
+
 ::: example Reading the rehearsal
-With $m=2$, step $s$ draws micro-batches $2(s-1)$ and $2s-1$, so micro-batches 840 to 863 are steps 421 to 432, and the rollback skipped $(432-400)\times2=64$ of them. The alarm's gradient norm was $29.53/0.78\approx38$ times the median and the last flagged step's $4.12/0.78\approx5$ times. The run computed steps 1 to 299, 241 to 432 and 401 to 640: 731 steps for 640, 59 lost to the crash and 32 to the rollback, 14.2% more than an uneventful run. It saw $640\times16\times64=655{,}360$ tokens. PMI's 0.390 is 99 of 254 items. The safetensors file holds $4\times59{,}552$ bytes of weights after a 2,056-byte header and its 8-byte length: 240,272 bytes.
+With $m=2$, step $s$ draws micro-batches $2(s-1)$ and $2s-1$, so micro-batches 840 to 863 are steps 421 to 432, and the rollback skipped $(432-400)\times2=64$ of them. The alarm's gradient norm was $29.53/0.78\approx38$ times the median and the last flagged step's $4.12/0.78\approx5$ times. The run computed steps 1 to 299, 241 to 432 and 401 to 640: 731 steps for 640, 59 lost to the crash and 32 to the rollback, 14.2% more than an uneventful run. The retained updates used $640\times16\times64=655{,}360$ target tokens. Including discarded updates, the completed steps processed $731\times1{,}024=748{,}544$ targets. PMI's 0.390 is 99 of 254 items. The safetensors file holds $4\times59{,}552$ bytes of weights after a 2,056-byte header and its 8-byte length: 240,272 bytes.
 ```check
 same(2*(421 - 1), 840)
 same(2*432 - 1, 863)
@@ -1765,7 +1809,7 @@ rounds(log(50304) + Rational(4, 10000)*768/2, "10.98")
 :::: exercise Reading a smoke test {#ex-12-1} ★
 A smoke test of the recipe logs a first loss of 10.97, a median of 0.205 s per step over steps 10 to 100, and a peak of 52.3 GB per GPU, and writes its checkpoint at step 100. Which of the run-day checks pass? What are the tokens per second per GPU and the MFU, how long would the 19,073 steps take at this speed, and what would their GPU-hours cost against Module 9's budget of USD 19? What do you look at first?
 ::: solution
-The first loss is near 10.98, and 52.3 GB is under 72 GB: both pass, and so does the checkpoint. The speed does not. A step of 524,288 tokens in 0.205 s on 8 GPUs is 319,688 tokens a second per GPU, and at 854,654,976 FLOPs per token, 27.6% of 989 TFLOP/s, under Module 9's floor of 32%. The 19,073 steps would take 3,910 s, 65.2 minutes, 8.69 GPU-hours and USD 21.7 for the training alone, more than the USD 19 budget. Look first at what Module 3 lists: whether the step was compiled (`TORCH_LOGS=graph_breaks,recompiles` shows Dynamo falling back), where the memory points too, 52.3 GB being near the eager count's 51.7 GB and far from the compiled count's 38.8 GB; whether AdamW is fused, and whether anything reads a tensor every step besides the watch's one late read; then profile a few steps with Module 3's harness.
+The first loss is near 10.98, and 52.3 GB is under 72 GB: both pass, and the save succeeded. Checkpoint integrity and resume still need testing. The speed does not. A step of 524,288 tokens in 0.205 s on 8 GPUs is 319,688 tokens a second per GPU, and at 854,654,976 FLOPs per token, 27.6% of 989 TFLOP/s, under Module 9's floor of 32%. The 19,073 steps would take about 3,910 s if this median represents sustained performance, 65.2 minutes, 8.69 GPU-hours and USD 21.7 for the training alone, more than the USD 19 budget. Look first at what Module 3 lists: whether the step was compiled (`TORCH_LOGS=graph_breaks,recompiles` reports graph breaks and recompilations), where the memory points too, 52.3 GB being near the eager count's 51.7 GB and far from the compiled count's 38.8 GB; whether AdamW is fused, and whether anything reads a tensor every step besides the watch's one late read; then profile a few steps with Module 3's harness.
 ```check
 rounds(Rational(524288, 8)/Rational(205, 1000), "319688")
 mfu1_ = Rational(524288, 8)/Rational(205, 1000)*f12_/(989*10**12)
@@ -1783,9 +1827,9 @@ holds(abs(Float("52.3") - Float("51.7")) < abs(Float("52.3") - Float("38.8")))
 ::::
 
 :::: exercise Nats per token and bits per byte {#ex-12-2} ★★
-build-nanogpt's notebook draws OpenAI's GPT-2 small at 3.2924 nats per token on its FineWeb-Edu validation shard. (a) Using the sample's 4.626 bytes of text per GPT-2 token, what is that in bits per byte? (b) llm.c's run ended 0.153 nats per token below the same checkpoint on FineWeb. If the recipe's run ended as far below it on FineWeb-Edu, what would its card report in nats per token and in bits per byte? (c) Why can neither number be set beside the rehearsal's 2.651 bits per byte, and why is (a) only an estimate?
+build-nanogpt's notebook draws OpenAI's GPT-2 small at 3.2924 nats per token on its FineWeb-Edu validation shard. (a) Using the sample's 4.626 bytes of text per GPT-2 token, what is that in bits per byte? (b) llm.c's run ended 0.1528 nats per token below the same checkpoint on FineWeb. If the recipe's run ended as far below it on FineWeb-Edu, what would its card report in nats per token and in bits per byte? (c) Why can neither number be set beside the rehearsal's 2.651 bits per byte, and why is (a) only an estimate?
 ::: solution
-(a) A token of 4.626 bytes at 3.2924 nats is $3.2924/(\ln2\times4.626)\approx1.027$ bits per byte. (b) $3.2924-0.1528=3.1396$ nats per token, or 0.979 bits per byte. (c) Bits per byte removes the tokenizer from the comparison, not the model or the text: the rehearsal's model has 59,552 parameters and saw 655,360 tokens, and its held-out text is 97 documents of the sample, not the validation shard. And 4.626 bytes per token is the sample's ratio, 2,000 documents of one shard; the validation shard's own ratio, which any run can count with `token_bytes`, gives the exact conversion. The same caution applies to (b): the gap between a reproduction and GPT-2's checkpoint depends on the data, since GPT-2 was trained on WebText, which neither FineWeb nor FineWeb-Edu is.
+(a) A token of 4.626 bytes at 3.2924 nats is $3.2924/(\ln2\times4.626)\approx1.027$ bits per byte. (b) $3.2924-0.1528=3.1396$ nats per token, or 0.979 bits per byte. (c) Bits per byte puts results in a common unit, but comparability also requires the same text, boundaries and scoring protocol: the rehearsal's model has 59,552 parameters and saw 655,360 tokens, and its held-out text is 97 documents of the sample, not the validation shard. And 4.626 bytes per token is the sample's ratio, 2,000 documents of one shard; the validation shard's own ratio, which any run can count with `token_bytes`, gives the exact conversion. The same caution applies to (b): the gap between a reproduction and GPT-2's checkpoint depends on the data, since GPT-2 was trained on WebText, which neither FineWeb nor FineWeb-Edu is.
 ```check
 bpt12_ = Rational(9985877, 2158735)
 rounds(Float("3.2924")/(log(2)*bpt12_), "1.027")
@@ -1798,7 +1842,7 @@ rounds((Float("3.2924") - Float("0.152758"))/(log(2)*bpt12_), "0.979")
 :::: exercise Has the run beaten GPT-2? {#ex-12-3} ★★★
 Suppose the 124M run scores 3,064 of HellaSwag's 10,042 validation items by llm.c's rule, where GPT-2 small scores 2,967. (a) Give both 95% Wilson intervals. Do they overlap? (b) Treating the two scores as independent samples, what is the $z$ of the difference? (c) Scored on the same items, the run is right where GPT-2 is wrong on 1,290 items, and wrong where GPT-2 is right on 1,193. What does McNemar's test, $z=(n_{10}-n_{01})/\sqrt{n_{10}+n_{01}}$, give? (d) What may the card claim? (These counts are invented for the exercise.)
 ::: solution
-(a) 3,064 of 10,042 is 30.51%, with a Wilson interval of 29.62% to 31.42%; 2,967 is 29.55%, from 28.66% to 30.45%. They overlap. (b) The difference, 0.97 points, over its standard error as independent samples, $\sqrt{p_1q_1/n+p_2q_2/n}$, is $z\approx1.49$. (c) The difference in right answers is $1{,}290-1{,}193=97$, the same 97 items as $3{,}064-2{,}967$, but only the 2,483 items on which the models disagree carry noise: $z=97/\sqrt{2{,}483}\approx1.95$, just under 1.96, a two-sided $p$ of about 0.05. Pairing raised $z$ by a third, because it removes the items both models get right or both get wrong ([Foundation Models, Module 13](../llm/module_13_EN.html#sure)). (d) That the run matches GPT-2 small on HellaSwag, 30.5% (29.6% to 31.4%) against 29.55%, with the paired difference of 0.97 points at the edge of significance: not that it beats GPT-2. The per-item log-likelihoods that the scorer computes anyway make the paired test free; a card that claims a win should report it, and the score on the clean items beside it.
+(a) 3,064 of 10,042 is 30.51%, with a Wilson interval of 29.62% to 31.42%; 2,967 is 29.55%, from 28.66% to 30.45%. They overlap. (b) The difference, 0.97 points, over its standard error as independent samples, $\sqrt{p_1q_1/n+p_2q_2/n}$, is $z\approx1.49$. (c) The difference in right answers is $1{,}290-1{,}193=97$, the same 97 items as $3{,}064-2{,}967$, but only the 2,483 discordant correctness pairs enter the uncorrected McNemar statistic: $z=97/\sqrt{2{,}483}\approx1.95$, just under 1.96, a two-sided normal-approximation $p$ of about 0.0516. Pairing increased $z$ by about 31% here because the correctness indicators were positively associated ([Foundation Models, Module 13](../llm/module_13_EN.html#sure)). (d) Report the observed 30.5% (29.6% to 31.4%) against 29.55% and the 0.97-point difference. At a two-sided 5% level the test establishes neither superiority nor equivalence. Save item ids and correctness for both models before aggregating. The current script stores totals, which alone cannot recover the paired counts. Report results on the same unflagged subset too.
 ```check
 def wil12_(k0_, n0_, z0_=Rational(196, 100)):
     c0_ = (Rational(k0_, n0_) + z0_**2/(2*n0_))/(1 + z0_**2/n0_)
@@ -1838,15 +1882,15 @@ rounds(wil12_(3064, 10042)[1]*100, "31.4")
 - [ ] The learning rate is too low
 > The compute block's 124M model starts at 10.95 on one held-out window, and llm.c's GPT-2 log at 11.0092. A first loss of 7 or 15 would point at the data or the model's build.
 
-? Why does the training script read each step's loss and gradient norm one step late?
+? Why does the training script usually read each step's loss and gradient norm one step late?
 - [ ] To smooth the logged curve
-- [x] Reading a GPU tensor makes the host wait for every queued kernel; read after the next step is queued, the numbers are ready and the GPU never idles
+- [x] Staging the two scalars before the next step and waiting on their event later can overlap the copy with other work
 - [ ] Because the loss is only all-reduced every other step
-> The rule then acts one step later, so a rollback returns to the newest checkpoint from before the alarm and deletes any newer one, which may hold the bad update.
+> The host must wait for the copy before reading the pinned buffer. The GPU script checks the current step before saving a checkpoint and before release.
 
 ? llm.c's run ended at 3.2722 nats per token on FineWeb, and a run of the recipe ends at 3.25 on its FineWeb-Edu held-out split. Has the recipe beaten llm.c?
 - [ ] Yes, by 0.02 nats per token
 - [x] The numbers do not compare: OpenAI's GPT-2 checkpoint itself scores 0.13 lower on FineWeb-Edu than on FineWeb
 - [ ] Only if both are converted to bits per byte
-> Compare on the same tokens: score GPT-2's checkpoint on the recipe's own held-out split and set the run beside it. Bits per byte removes the tokenizer, not the data.
+> Compare on the same tokens: score GPT-2's checkpoint on the recipe's own held-out split and set the run beside it. Bits per byte gives a common unit but cannot correct for different data.
 ```

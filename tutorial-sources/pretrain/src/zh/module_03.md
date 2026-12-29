@@ -5,28 +5,28 @@ minutes: 90
 needs: 本系列模块 1 和 2；了解 AI 系统，模块 4 到 6 的内容会有帮助
 lead: 测量一个训练步的时间和内存花在哪里，如实统计 MFU 背后的 FLOPs，并动用让单个设备变快的各种手段：从 bf16 和融合 kernel，到梯度累积和激活检查点。
 goals:
-  - 如实计算每秒词元数和 MFU：像 PaLM 那样统计 FLOPs，即 $6N$ 加上注意力的 $12LdT$，并区分模型 FLOPs 与硬件 FLOPs；同一个已发表的 GPT-2 训练步，按不同的统计方法，MFU 从 42.5% 到 49.0% 不等
+  - 在明确浮点运算统计口径后计算吞吐量和 MFU。本课采用 $6N_{\rm mm}+12LdT$。同一个已发表的 GPT-2 训练步，按不同口径计算的 MFU 从 42.5% 到 49.0% 不等
   - 使用 bf16 自动混合精度、融合注意力、`torch.compile` 和融合 AdamW，并说明每一项改变了什么、什么仍保持 float32，以及如何检查其他东西没有改变
-  - 用梯度累积达到每步 $B=b\,m\,W$ 个序列的全局 batch，并用激活检查点以运算换内存：它把默认模型 155.2 MiB 的保存张量减到 71.1 MiB，代价是多 13.8% 的运算
+  - 用梯度累积得到含 $B=b\,m\,W$ 条序列的全局批次。示例中激活检查点使保存的张量从 155.2 MiB 减到 71.1 MiB，计数器统计的浮点运算量比未使用检查点时高 12.5%
 ---
 
-模块 9 的计划假定 GPU 能持续发挥其峰值运算能力的 40%，计划中的每个小时、每一美元都取决于这个比例。本课测量这个比例，并把它提高。一个训练步是一串 kernel：矩阵乘积、注意力、逐元素运算和优化器的更新。它的时间花在运算上，花在内存与运算单元之间搬运字节上，也花在等待上。它的内存用于权重、梯度和优化器状态，以及前向传播为反向传播保留的张量。每个手段作用于其中一项。bf16 让大多数张量的字节数减半，并让矩阵运算单元以全速运行；融合 kernel 和编译减少搬运的字节；梯度累积（gradient accumulation）用小块拼出大的 batch；激活检查点（activation checkpointing）用运算换内存。速度本身无法在本页检验，因为计时结果随每次运行、每台机器而变。所以本页检验的运行打印的是能够复现的东西：按公式和逐个 kernel 统计的每词元 FLOPs，每个手段下为反向传播保留的字节数，以及每个手段必须保持的等式。随附一个可在你自己的 GPU 上使用的基准测试工具，GPU 的吞吐量则引自已发表的运行。
+模块 9 假设模型浮点运算利用率为 40%。峰值吞吐量和任务量固定时，时间和成本与这一比例成反比。一个训练步的时间花在计算、数据搬运和等待上。参数、梯度、优化器状态以及为反向传播保存的张量都占用内存。各种取舍相互影响。例如在合适的硬件上，bf16 可以减少数据搬运并加快矩阵乘法。激活检查点则通过重复计算节省内存。本课的 CPU 实验核对运算次数、保存的张量和数值结果。另附的基准测试程序可用来测量自己设备上的速度和分配峰值。文中引用的 GPU 实测数据来自已发表的实验。
 
 ## 时间花在哪里 {#measure}
 
 **吞吐量**（throughput）是每秒训练的词元（token）数。一步包含 $m$ 个微批量（micro-batch），每个微批量有 $b$ 个长为 $T$ 个词元的序列，这一步在每个设备上训练 $b\,m\,T$ 个词元。测量吞吐量时，要以完整的优化器步为单位，把数据、前向和反向传播、优化器以及所有通信都放在计时范围之内；先跑几个预热步；每次读取时钟之前与 GPU 同步；并取许多步的中位数（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers)）。**模型浮点运算利用率**（model FLOPs utilisation，MFU）把吞吐量换算成设备峰值速率的一个比例：
 $$
-\text{MFU}=\frac{\text{每秒词元数}\times f}{\text{峰值 FLOP/s}},
+\mathrm{MFU}=\frac{R\times f}{F_{\rm peak}}.
 $$
-其中 $f$ 是一个词元消耗的 FLOPs。峰值是矩阵所用精度下的稠密运算速率：H100 在 bf16 下为 989 TFLOP/s，这是 Shah 等（2024）按 1,830 MHz 的时钟频率给出的数字。数据手册为稀疏矩阵给出的更高速率不适用于训练。
+这里 $R$ 是单个设备每秒训练的词元数，$f$ 是每个词元对应的模型浮点运算量，$F_{\rm peak}$ 是该设备每秒浮点运算次数的峰值。分母应与设备和精度匹配。本课对[时钟频率为 1,830 MHz 的 H100 SXM](https://arxiv.org/pdf/2407.08608#page=21) 采用 989 TFLOP/s 的稠密 bf16 峰值。更高的稀疏峰值要求矩阵具有特定的稀疏结构，本例不具备这一条件。
 
-一切都取决于 $f$。本项目按 PaLM 附录 B 的方法统计（Chowdhery 等，2022）：每个与词元激活值相乘的权重计 6 FLOPs，前向传播中 2 个，反向传播中 4 个，再加上注意力自身的矩阵乘积。绑定的输出矩阵算作这样的权重；嵌入查找不做任何乘法，不算。对每个词元、每一层，分数 $qk^\top$ 花费 $2Td$ FLOPs，对值的加权求和再花 $2Td$，算上反向传播是这个数的三倍，所以
+按照 [PaLM 附录 B](https://arxiv.org/pdf/2204.02311#page=66) 的思路，令 $N_{\rm mm}$ 为参与矩阵乘法的权重数。每个词元在每个权重上约需 6 次浮点运算，其中前向 2 次，反向 4 次。绑定的输出矩阵计一次，输入查表不增加矩阵乘积。设有 $L$ 层，宽度为 $d$，上下文长度为 $T$。在每层的前向传播中，分数 $qk^\top$ 和对值的加权求和各需每词元 $2Td$ 次浮点运算。算上反向传播，计算量为前向的三倍，得到
 $$
 f=6N_{\rm mm}+12LdT.
 $$
-这就是 `core.py` 中的 `GPT.flops_per_token()`。它统计全部 $T\times T$ 个分数，尽管因果掩码只需要其中一半；它也不统计任何重计算。还有其他统计方法在用。简便的 $6N$（Kaplan 等，2020）不计注意力。FlashAttention-2 的端到端结果按 $6N+12LdT$ 统计，“沿用 Megatron-LM 的做法”，并指出在因果掩码下，有理由把第二项减半（Dao，2023）。Karpathy 的 llm.c 在 2024 年 6 月 5 日之前按 $6N+12LdT$ 统计，此后按 $6N+6LdT$。这些都没有错，但不注明统计方法的 MFU 毫无意义。
+这就是 `core.py` 中 `GPT.flops_per_token()` 的计算方法。它统计完整的 $T\times T$ 矩阵，略去重计算。因果掩码仅用到 $T(T+1)/2$ 个元素，长上下文时约为一半。简化公式 $6N$ 略去计算注意力分数和加权求和的两组乘积。[FlashAttention-2](https://arxiv.org/pdf/2307.08691#page=12) 在报告训练吞吐量时使用 $6N+12LdT$，[llm.c 的估算](https://github.com/karpathy/llm.c/blob/master/train_gpt2.cu)用 $6N+6LdT$。报告结果时，应说明 $N$ 包括哪些参数以及注意力的统计口径。
 
-PaLM 还区分了两种利用率。**硬件浮点运算利用率**（hardware FLOPs utilisation，HFU）统计芯片执行的每一次浮点运算，包括为激活检查点而重复的前向传播（见第三节）。MFU 只统计模型需要的运算，所以额外的工作无法提高它。PaLM 540B 达到了 46.2% 的 MFU 和 57.8% 的 HFU。`torch.utils.flop_counter.FlopCounterMode` 统计的是硬件 FLOPs。作为上下文管理器使用时，它能看到运行的每个算子，并根据形状，用公式累加矩阵乘积和注意力 kernel 的 FLOPs；其他算子一律计为零。对本项目的默认模型，它统计出每词元 12,025,856 FLOPs，而公式给出 11,894,784，多 1.1%，因为融合注意力 kernel 在反向传播中重新计算分数，而不是把它们存下来。换用显式注意力，计数器与公式完全一致。对 124M 模型两者也一致：这个模型是在 PyTorch 的 **meta 设备**（meta device）上统计的，meta 设备只跟踪形状，不做任何计算，并走注意力的显式路径：每词元 854,654,976 FLOPs。
+**硬件浮点运算利用率**（hardware FLOPs utilisation，HFU）计入重新计算激活值等额外工作，MFU 的分子则不计这些工作。[PaLM 540B](https://arxiv.org/pdf/2204.02311#page=66) 报告的 MFU 为 46.2%，HFU 为 57.8%。PyTorch 的 `torch.utils.flop_counter.FlopCounterMode` 根据已注册的算子公式和张量形状估算 FLOPs，无法直接测量硬件执行的指令。在这个模型中，它统计矩阵乘积和注意力，略去许多逐元素运算。默认模型每词元得到 12,025,856 FLOPs，比公式的 11,894,784 高 1.1%，因为融合注意力的计数公式包括反向传播时重算分数的开销。显式注意力的计数则与模型公式一致。用 PyTorch 的 **meta 设备**（meta device）只跟踪 124M 模型的形状，也得到与公式相同的每词元 854,654,976 FLOPs。
 
 ::: example 统计注意力
 对默认模型（$L=4$，$d=128$，$T=128$），注意力的矩阵乘积在前向传播中每词元花费 $4LdT=262{,}144$ FLOPs，算上反向传播为 $12LdT=786{,}432$，在权重的 11,108,352 之上再加 7.1%。融合 kernel 的反向传播重新计算 $qk^\top$，又是 $2LdT=131{,}072$，而 $11{,}894{,}784+131{,}072=12{,}025{,}856$，正是计数器的数字。FlashAttention-2 自己的 kernel 基准测试，对每个序列、每一层，在前向传播中计 $4T^2d$ FLOPs，反向传播计 2.5 倍，原因相同：前向是两个矩阵乘积，反向连同重计算共五个（Dao，2023）。前向加反向，每词元就是 $14LdT$，即计数器的 $12LdT+2LdT$；在因果掩码下，这些基准测试把它减半，为 $7LdT$。对 $T=1{,}024$ 的 124M 模型，注意力项占其每词元 854,654,976 FLOPs 中的 113,246,208，在权重项之上再加 15.3%；把它减半，会使 $f$ 以及用它算出的每个 MFU 降低 6.6%。
@@ -49,7 +49,7 @@ rounds(Rational(113246208, 2*854654976)*100, "6.6")
 :::
 
 ::: example 一个训练步，四种利用率
-Karpathy 用 llm.c 复现 GPT-2 small 的报告（2024 年 5 月 28 日）展示了一块 A100 40GB PCIe GPU 上的训练日志：第 80 步处理一个 524,288 个词元的 batch，用时 2,950.68 ms，日志显示 MFU 为 49.0%。这相当于每秒 177,684 个词元，对照 A100 的 312 TFLOP/s，同一步在四种统计方法下为：
+[Karpathy 的 llm.c 报告](https://github.com/karpathy/llm.c/discussions/481)给出在一块 A100 40GB PCIe 上训练 GPT-2 small 的日志。第 80 步用 2,950.68 ms 处理了 524,288 个词元，MFU 为 49.0%。批次大小除以该步耗时得到每秒 177,684 个词元，日志显示的每秒 177,968 个词元则是平滑后的速率。下表四种估算统一使用单步速率和 312 TFLOP/s 的峰值。
 
 | 统计方法 | 每词元 FLOPs | MFU |
 |---|---|---|
@@ -79,24 +79,24 @@ rounds(Rational(524288, 8)/Rational(3, 10)*854654976/(312*10**12)*100, "59.8")
 ```
 :::
 
-MFU 说明损失了多少；**性能剖析**（profile）说明损失在哪里。`torch.profiler` 记录一步在 CPU 上运行的每个算子，加上 `ProfilerActivity.CUDA` 时还记录每个 GPU kernel，并写出一条可用 Perfetto 查看的时间线。在本机的 CPU 上，对默认模型一步所做的一次性能剖析显示：约 55% 的时间花在矩阵乘积上，约 16% 花在 8,192 个词元的词表上的 log-softmax 及其反向传播上，6% 花在注意力上；其余大部分是逐元素运算。在 GPU 上，要找的是 [AI 系统，模块 6](../ai-systems/module_06_ZH.html#mfu) 列出的那些现象：kernel 之间的空隙、大量小的逐元素 kernel，以及 GPU 闲着等主机跟上。本项目的 `train_step` 让主机等待得比必要的多。每个微批量中的 `ce.item()` 和 `clip_gradients` 中对每个梯度调用的 `float()`，都要把一个数复制到主机，而主机必须先等 GPU 完成排在它前面的全部工作；对 124M 模型的 110 个参数张量，这就是每步 110 次等待，外加每个微批量一次。在 CPU 上，它们几乎不花时间；在 GPU 上，每一次都会排空 kernel 队列，GPU 随之空闲，直到主机把下一个 kernel 放入队列。动手计算之后的基准测试工具所用的训练步去掉了这些等待：它把损失留在设备上，并用 PyTorch 的 `clip_grad_norm_` 裁剪梯度，范数也在设备上计算。
+**性能剖析**（profile）有助于定位瓶颈。`torch.profiler` 记录 CPU 活动，加上 `ProfilerActivity.CUDA` 后还可记录 GPU 内核，并可将时间线导出到 Perfetto。在默认模型的一次 CPU 测量中，矩阵乘积约占 55%，在 8,192 个词元上计算 log-softmax 及其反向传播约占 16%，注意力约占 6%。在 GPU 上要留意内核之间的空隙和主机延迟（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#mfu)）。`train_step` 中的 `ce.item()` 每个微批量读取一个标量，`clip_gradients` 中的 `float()` 又为每个梯度读取一个标量。模型有 110 个参数张量，因此除读取损失外每步还有 110 个可能的同步点。实际等待多久取决于队列中的工作。基准测试程序把损失留在设备上，用 `clip_grad_norm_` 在设备上计算范数。
 
 ## 精度与融合 kernel {#kernels}
 
-**自动混合精度**（autocast）在 `torch.autocast` 区域内让选定的运算以 bf16 运行，其余运算不动。PyTorch 2.16 的文档按设备列出了这些运算。在 CPU 上，矩阵乘积（`mm`、`bmm`、`addmm`、`matmul`、`linear`）和卷积以 bf16 运行，`scaled_dot_product_attention` 也是；各种损失，包括 `cross_entropy`，以 float32 运行。在 CUDA 上，低精度列表包括矩阵乘积和卷积，float32 列表除损失之外，还有 `softmax`、`log_softmax`、`layer_norm`、`sum`、`exp` 和 `pow` 等。其他运算都按输入的类型运行。在本项目的模型中，正如动手计算的第五部分所打印的：
+**自动混合精度**（autocast）为符合条件的运算选择计算类型。在 `torch.autocast` 中选用 bf16 后，按 [PyTorch 2.16 的列表](https://docs.pytorch.org/docs/2.16/amp.html)，CPU 上的矩阵乘积（`mm`、`bmm`、`addmm`、`matmul`、`linear`）、卷积和 `scaled_dot_product_attention` 使用 bf16，`cross_entropy` 使用 float32。在 CUDA 上，符合条件的矩阵乘积和卷积也用较低精度。float32 列表包括 `softmax`、`log_softmax`、`layer_norm`、`sum`、`exp` 和 `pow` 等。其他运算可能提升输入类型。以下现象针对本课模型和实验设置。
 
-- 权重保持 float32；自动混合精度在每个区域内把每个权重转换为 bf16 一次，并缓存这份副本；
+- 权重保留为 float32。自动混合精度可以在该区域内缓存符合条件的权重的 bf16 副本。
 - 残差流保持 float32，因为嵌入查找不在任何一个列表上，而把块的 bf16 输出加到 float32 的残差流上，会把和提升为 float32，所以归一化也以 float32 运行；
 - 查询、键、值和注意力输出、SwiGLU 的激活值以及 logits 是 bf16；RoPE 的 float32 表把旋转后的查询和键提升为 float32，注意力再把它们转换回来；
 - 损失是 float32：`lm_loss` 把 logits 转换为 float32，何况交叉熵本来就在 float32 列表上；
-- 权重的梯度是 float32，AdamW 的矩估计也保持 float32，所以[基础模型与预训练，模块 12](../llm/module_12_ZH.html#memory) 中每个参数 16 字节的开销依然存在。
+- 参数梯度和 AdamW 的矩保持 float32。权重、梯度和两个矩都采用 float32，每个参数共占 16 字节，另需计算临时副本。[基础模型与预训练，模块 12](../llm/module_12_ZH.html#memory) 使用不同的存储布局，总数相同。
 
-bf16 保留了 float32 的指数范围，所以与 fp16 不同，它不需要损失缩放。文档要求自动混合精度包住前向传播和损失，而不包住反向传播；反向传播中的每个运算会沿用它在前向传播中的类型。`train_step` 只包住模型，在区域之外以 float32 计算损失。在默认模型上，自动混合精度使初始化时的损失在小数点后第四位上变化，使梯度变化其范数的 0.6%，20 步之后使留出（held-out）损失变化 0.001 奈特。它的速度来自 bf16 矩阵运算单元：GPU 的张量核心（tensor core；[AI 系统，模块 4](../ai-systems/module_04_ZH.html#execution)），或者本机 CPU 的 AMX 单元；借助后者，自动混合精度让默认模型一步的速度变为原来的 1.0 到 1.2 倍，让宽度为 384 的模型变为 2.2 倍。在没有 bf16 单元的 CPU 上，它通常比 float32 还慢。自动混合精度节省的内存比它的两个字节所暗示的要少，原因在第三节中统计。
+bf16 与 float32 的指数位数相同，通常无须缩放损失。`train_step` 只在模型前向传播时开启自动混合精度，损失用 float32 计算，反向传播在该区域外进行。本次测试中，初始损失在小数点后第四位出现差异，梯度差的范数为 float32 梯度范数的 0.6%，20 步后留出损失相差约 0.001 奈特。速度取决于 GPU 张量核心（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#execution)）或 CPU 的 AMX 单元等硬件。一次 CPU 测试中，默认宽度的吞吐量为原来的 1.0 至 1.2 倍，宽度为 384 时为 2.2 倍。换用其他 CPU，类型转换开销可能超过收益。
 
-`F.scaled_dot_product_attention` 计算 $\mathrm{softmax}(qk^\top/\sqrt{d_h}+M)\,v$，其中 $M$ 是因果掩码，并根据设备和输入选择一个 kernel：在 CUDA 上是 FlashAttention-2、内存高效注意力（memory-efficient attention）或 cuDNN 的注意力；在 CPU 上是它自己的 flash-attention kernel；这些都不可用时，退回 C++ 写的显式实现，`torch.nn.attention.sdpa_kernel(SDPBackend.MATH)` 可以强制使用它。融合 kernel 从不把 $T\times T$ 的概率写入内存。它借助在线 softmax，让键和值一块一块地流过快速的片上内存，为每个查询保留一个对数归一化项（log-normaliser），并在反向传播中重新计算分数（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash)）。它计算的是同一个函数：动手计算把它与公式对照，在 float64 下误差在 $10^{-12}$ 以内，在 float32 下在 $10^{-5}$ 以内，其中两个键值头服务四个查询头（`enable_gqa=True`）。它节省的内存随上下文增长，因为显式版本在每一层为每个词元保留 $h\times T$ 个概率：对 $T=1{,}024$ 的 124M 模型，在 float32 下是 49,152 字节（见第三节）。在 GPU 上，收益很大。FlashAttention-2 训练一个 GPT-3 结构、27 亿参数、上下文为 8,192 个词元的模型，按 $6N+12LdT$ 统计，每块 A100 达到 225 TFLOP/s，即 72% 的 MFU；第一版 FlashAttention 为 175，不用 FlashAttention 为 80（Dao，2023）。在 H100 上，FlashAttention-2 在注意力中只达到峰值的 35%；为 H100 的新指令编写的 FlashAttention-3 在 FP16 下最高达到 740 TFLOP/s，即 75%（Shah 等，2024）。
+[PyTorch](https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html) 按设备、数据类型和张量形状为 `F.scaled_dot_product_attention` 选择后端。采用因果掩码 $M$ 且关闭 dropout 时，结果为 $\mathrm{softmax}(qk^\top/\sqrt{d_h}+M)\,v$。可用 `torch.nn.attention.sdpa_kernel(SDPBackend.MATH)` 选择数学后端。FlashAttention 分块处理，反向传播时重算分数，因此无须存下完整的 $T\times T$ 概率矩阵（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash)）。分组查询实验用两个键值头服务四个查询头（`enable_gqa=True`）。float64 和 float32 下与显式公式的误差分别小于 $10^{-12}$ 和 $10^{-5}$。仅凭调用方式无法确定实际内核。显式注意力每层每词元保留 $h\times T$ 个概率。对 $T=1{,}024$ 的 124M 模型，float32 下占 49,152 字节。[FlashAttention-2](https://arxiv.org/pdf/2307.08691#page=12) 报告，在上下文长度为 8,192 时训练 27 亿参数的解码器，每块 A100 达到 225 TFLOP/s（按 $6N+12LdT$ 计为 72% MFU），第一版达到 175，两者都不用时为 80。[FlashAttention-3](https://arxiv.org/pdf/2407.08608#page=9) 报告的 H100 FP16 最高成绩为 740 TFLOP/s，即峰值的 75%。这里仅测量注意力前向内核。
 
 ::: example GPT-2 small 的三种实现
-Dao 等（2022）在八块 A100 GPU 上以 1,024 个词元的上下文训练 GPT-2 small，用混合精度训练 400,000 步，每步 512 个序列，同一个模型用了三种实现。Hugging Face 的实现用了 9.5 天，Megatron-LM 的用了 4.7 天，他们自己用 FlashAttention 的实现用了 2.7 天，都达到相同的困惑度。2.7 天训练 2,097 亿个词元，相当于每块 GPU 每秒约 112,000 个词元。按本系列的每词元 854,654,976 FLOPs（误差在 0.03% 以内：Hugging Face 的词表有 50,257 行）和 312 TFLOP/s 计算，这约为 31% 的 MFU，Megatron-LM 约为 18%，Hugging Face 为 9%。两年后，llm.c 以约 60% 的 MFU 运行同一个模型。天数四舍五入到十分之一，所以这些利用率的精度约为其数值的 2%。
+[Dao 等（2022）](https://arxiv.org/pdf/2205.14135#page=26)在八块 A100 GPU 上以 1,024 个词元的上下文训练 GPT-2 small，用混合精度训练 400,000 步，每步 512 个序列，同一个模型用了三种实现。Hugging Face 的实现用了 9.5 天，Megatron-LM 的用了 4.7 天，他们自己用 FlashAttention 的实现用了 2.7 天，都达到相同的困惑度。2.7 天训练 2,097 亿个词元，相当于每块 GPU 每秒约 112,000 个词元。按本系列的每词元 854,654,976 FLOPs（误差在 0.03% 以内：Hugging Face 的词表有 50,257 行）和 312 TFLOP/s 计算，这约为 31% 的 MFU，Megatron-LM 约为 18%，Hugging Face 为 9%。两年后，llm.c 以约 60% 的 MFU 运行同一个模型。天数四舍五入到十分之一，所以这些利用率的精度约为其数值的 2%。
 ```check
 toks_ = 400000*512*1024
 rounds(Float(toks_)/10**9, "209.7")
@@ -111,7 +111,7 @@ rounds(Rational(5, 100)/Rational(27, 10)*100, "2")
 ```
 :::
 
-`torch.compile(model)` 分三个阶段把 eager 模式的 PyTorch 变成融合 kernel（Ansel 等，2024）。TorchDynamo 在 `forward` 运行时读取它的 Python 字节码，把张量运算捕获成一张图；遇到无法捕获的东西，即**图中断**（graph break），就把那一段交还给 Python，再开始一张新图。AOTAutograd 把反向传播和前向传播一起追踪，再拆分这张联合图；它为 Inductor 准备的默认划分器（partitioner）决定哪些前向值要保存、哪些要重计算，廉价的逐元素运算的结果会被重计算，用其源代码的话说，这“有助于在内存带宽与计算之间权衡”。随后 TorchInductor 生成代码，在 GPU 上是 Triton kernel，在 CPU 上是带 OpenMP 的 C++，并把一串串逐元素运算融合成单个 kernel，每个张量只读写一次：RMSNorm、RoPE、SiLU 及其乘积、残差相加（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion)）。这类工作的 FLOPs 很少，耗时却很多：A100 做 bf16 矩阵乘法能达到 312 TFLOP/s，做其他 float32 运算却只有 19.5（Dao，2023），而逐元素 kernel 要等内存。大型矩阵乘积仍交给厂商的库，除非用 `mode="max-autotune"` 为它们调优模板；`mode="reduce-overhead"` 把一步的 kernel 作为 CUDA graph 重放，以减少 Python 的开销，文档建议在 batch 较小时使用。
+选择默认后端时，[`torch.compile(model)`](https://docs.pytorch.org/docs/2.16/generated/torch.compile.html) 从运行 `forward` 时捕获 PyTorch 运算开始。发生**图中断**（graph break）时，TorchDynamo 可能把控制权交还 Python。AOTAutograd 追踪并划分前向和反向计算图，决定保存或重算哪些中间结果。TorchInductor 随后可以把逐元素运算融合为内核，常在 GPU 上用 Triton，在 CPU 上用 C++。这样可以减少中间数据的搬运（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion)）。大型矩阵乘法仍可能调用厂商的库。`mode="max-autotune"` 会在支持的设备上测试更多候选实现。条件允许时，`mode="reduce-overhead"` 可以用 CUDA 图降低启动开销。
 
 ```python norun
 model = torch.compile(GPT(cfg))   # returns at once: nothing is compiled yet
@@ -122,10 +122,10 @@ loss.backward()                   # the backward graph, traced ahead by AOTAutog
 
 第一次调用要为编译付出代价。在本机的 CPU 上，编译默认模型的训练步，冷缓存时用了 26 到 39 s，热缓存时用了 1.6 s，之后的步快了 7% 到 10%。40 步之后，编译后模型的损失与 eager 模式的损失在打印出的每一位上都一致，但权重在最后几个比特上有差异，因为编译改变了运算的顺序。所以本页检验的运行不做编译。要拿编译后的模型与 eager 模式对照，并设定容差，就像动手计算检验它确实运行的那些手段一样。
 
-优化器的一步是对每个参数的逐元素工作。PyTorch 的 AdamW 有三种实现。for 循环实现对每个参数张量执行八个逐元素运算，每个运算一个 kernel：权重衰减、一阶矩、分两次运算的二阶矩、开平方、除法、加上 $\epsilon$，以及更新。`foreach=True` 对所有张量组成的列表把每个运算各执行一次：搬运的字节相同，启动次数更少。`fused=True` 一遍完成整个更新，PyTorch 的文档称之为既是纵向融合也是横向融合，并预计它最快。PyTorch 2.16 在所有张量都在 CUDA 上时默认使用 `foreach`，否则（包括在 CPU 上）默认使用 for 循环实现；CUDA、CPU 和其他设备都有融合 kernel。动手计算检验了融合更新在三步之后与默认实现相差在 $10^{-6}$ 以内；它并非逐位一致。
+[PyTorch 的 AdamW](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html) 有多种实现。下面估算访存量时，假设循环实现对每个做权重衰减的参数张量遍历八次，分别用于权重衰减、更新一阶矩、分两次更新二阶矩、开平方、除法、加上 $\epsilon$ 和更新参数。`foreach=True` 把不同张量上的同类运算分组，减少内核启动次数。`fused=True` 还会融合连续的运算。若未指定这两个选项，PyTorch 通常对支持的 CUDA 张量尝试 `foreach`。应在目标设备上实测。本实验用同一组固定梯度更新三次，检查融合 AdamW 与默认实现的误差是否在 $10^{-6}$ 以内。
 
 ::: example 融合 AdamW 能省下什么
-在 float32 下，for 循环实现的八个 kernel 每个参数读写 $8+12+8+12+8+8+8+16=80$ 字节，每个 kernel 都让自己的张量在内存中流过一遍；不做权重衰减时为 72 字节。一遍融合的更新读取权重、梯度和两个矩估计，写回其中三个：28 字节。124M 模型有 84,934,656 个做权重衰减的权重和 38,652,672 个不做衰减的权重（绑定的嵌入和增益），所以未融合的更新搬运 9.58 GB，融合的更新搬运 3.46 GB：按 H100 3.35 TB/s 的显存带宽（Shah 等，2024），分别需要 2.86 ms 和 1.03 ms。在八块 GPU 上、按计划的 40% MFU，模块 9 中 524,288 个词元的一步需要 0.142 s，所以更新在未融合时占一步的 2.0%，融合后占 0.7%。在一块 GPU 上用 $m=8$ 个微批量累积同样的 batch，一步需要 1.133 s，更新只占其中的 0.25% 或 0.09%。步越短，融合优化器就越重要。
+这里只从带宽估算，假设所有读写都访问显存且达到峰值带宽。在 float32 下，for 循环实现的八个 kernel 每个参数读写 $8+12+8+12+8+8+8+16=80$ 字节，每个 kernel 都让自己的张量在内存中流过一遍；不做权重衰减时为 72 字节。一遍融合的更新读取权重、梯度和两个矩估计，写回其中三个：28 字节。124M 模型有 84,934,656 个做权重衰减的权重和 38,652,672 个不做衰减的权重（绑定的嵌入和增益），所以未融合的更新搬运 9.58 GB，融合的更新搬运 3.46 GB：按 H100 3.35 TB/s 的显存带宽（Shah 等，2024），分别需要 2.86 ms 和 1.03 ms。在八块 GPU 上、按计划的 40% MFU，模块 9 中 524,288 个词元的一步需要 0.142 s，所以更新在未融合时占一步的 2.0%，融合后占 0.7%。在一块 GPU 上用 $m=8$ 个微批量累积同样的 batch，一步需要 1.133 s，更新只占其中的 0.25% 或 0.09%。以上比例仅供估算，缓存、实际带宽和内核启动开销都会影响实测耗时。
 ```check
 same(8 + 12 + 8 + 12 + 8 + 8 + 8 + 16, 80)
 same(80 - 8, 72)
@@ -152,10 +152,10 @@ rounds(one_/bw_/(8*st8_)*100, "0.09")
 
 ## 内存：梯度累积与激活检查点 {#memory}
 
-一个设备的训练内存装着状态（在混合精度下用 AdamW 时每个参数 16 字节），以及**保存的张量**（saved tensors）：前向传播为反向传播保留的东西，与一个微批量的词元数成正比。在 CPU 上，PyTorch 没有峰值内存计数器，但保存的张量可以精确统计。`torch.autograd.graph.saved_tensors_hooks` 会对自动求导（autograd）保存的每个张量调用一个函数，本课的 `saved_bytes` 把它们的大小加起来，每个张量只算一次。这样就排除了状态、临时缓冲区和分配器的碎片，保留了随 batch 增长的那一部分。
+本模型的 float32 权重、梯度和 AdamW 的两个矩每个参数共占 16 字节。自动求导还为反向传播保留**保存的张量**（saved tensors）。`saved_bytes` 用 `torch.autograd.graph.saved_tensors_hooks` 累加前向传播时保存的张量大小。它排除参数指针，数据指针、元素数和数据类型三者都相同的张量只计一次。得到的是保存张量的逻辑字节数。重叠视图可能共享存储，临时缓冲区、分配器开销和其他仍存活的张量也会影响内存峰值。
 
 ::: example 一个块保留什么
-统计一个块保存的东西，在 float32 下每个词元共有 $9d+2d_{kv}+4d_{\rm ff}+h+2$ 个数：块的输入；第一个归一化的归一化值（乘增益之前的值，为计算增益的梯度而保留）和它的输出，后者由三个投影保留；注意力 kernel 保留的查询、键、值和输出，以及它的 $h$ 个对数归一化项；改变形状后再次出现的输出，作为 wo 的输入；第二个归一化的输入、归一化值和输出；四个 SwiGLU 张量，即两个投影、SiLU 的输出和门控乘积；以及两个归一化各自的 RMS 倒数。对 124M 模型的块（$d=d_{kv}=768$，$d_{\rm ff}=2{,}048$，$h=12$），这就是 $36d+8d_{kv}+16d_{\rm ff}+4h+8=66{,}616$ 字节，与动手计算的数字相同。在自动混合精度下，两个归一化的输入和归一化值保持 float32，共 $16d$ 字节，其余都是 bf16，其中注意力的输入被转换三次（wq、wk 和 wv 各一次，每份副本都保留），MLP 的输入被转换两次：$32d+4d_{kv}+8d_{\rm ff}+4h+8=44{,}088$ 字节。本系列做计划时所用的估计 $12d+4d_{kv}+6d_{\rm ff}=24{,}576$ 字节（[AI 系列模块 8](../ai/module_08_ZH.html#s8)），按融合实现的保存方式，把每个张量以 bf16 只算一次；eager 模式下的自动混合精度保留的是它的 1.79 倍。换用显式注意力时，kernel 的输出和对数归一化项让位于每个词元 $h\times T$ 个概率，在 float32 下为 $4hT=49{,}152$ 字节，块每个词元保留 112,648 字节，这个数随 $T$ 增长。
+统计一个块保存的东西，在 float32 下每个词元共有 $9d+2d_{kv}+4d_{\rm ff}+h+2$ 个数：块的输入；第一个归一化的归一化值（乘增益之前的值，为计算增益的梯度而保留）和它的输出，后者由三个投影保留；注意力 kernel 保留的查询、键、值和输出，以及它的 $h$ 个对数归一化项；改变形状后再次出现的输出，作为 wo 的输入；第二个归一化的输入、归一化值和输出；四个 SwiGLU 张量，即两个投影、SiLU 的输出和门控乘积；以及两个归一化各自的 RMS 倒数。对 124M 模型的块（$d=d_{kv}=768$，$d_{\rm ff}=2{,}048$，$h=12$），这就是 $36d+8d_{kv}+16d_{\rm ff}+4h+8=66{,}616$ 字节，与动手计算的数字相同。在自动混合精度下，两个归一化的输入和归一化值保持 float32，共 $16d$ 字节，另有 $h+2$ 个统计量保持 float32，其余保存的激活值为 bf16，其中注意力的输入被转换三次（wq、wk 和 wv 各一次，每份副本都保留），MLP 的输入被转换两次：$32d+4d_{kv}+8d_{\rm ff}+4h+8=44{,}088$ 字节。本系列做计划时所用的估计 $12d+4d_{kv}+6d_{\rm ff}=24{,}576$ 字节（[AI 系列模块 8](../ai/module_08_ZH.html#s8)），假设使用一种简化的融合实现，把每个张量以 bf16 只算一次；eager 模式下的自动混合精度保留的是它的 1.79 倍。换用显式注意力时，kernel 的输出和对数归一化项让位于每个词元 $h\times T$ 个概率，在 float32 下为 $4hT=49{,}152$ 字节，块每个词元保留 112,648 字节，这个数随 $T$ 增长。
 ```check
 d_, kv_, ff_, h_, T_ = 768, 768, 2048, 12, 1024
 same(4*(9*d_ + 2*kv_ + 4*ff_ + h_ + 2), 36*d_ + 8*kv_ + 16*ff_ + 4*h_ + 8)
@@ -177,9 +177,9 @@ same(32*128 + 4*128 + 8*352 + 4*4 + 8, 7448)
 $$
 B=b\,m\,W
 $$
-个序列，这里沿用本系列所用的 Narayanan 等（2021）的记号。`train_step` 把每个微批量的平均损失除以 $m$，所以累加的梯度就是全部 $b\,m$ 个序列上平均损失的梯度。动手计算对此做了检验：四个各含两个序列的微批量，与一次处理八个序列得到的梯度相比，在 float64 下误差在每个梯度最大元素的 $10^{-12}$ 以内，在 float32 下在 $10^{-5}$ 以内，后者的加法顺序不同。这个等式要求每个微批量含有相同数目的目标词元，本项目的固定窗口正是如此；如果有填充或被掩码的目标，就要改为用这一步的总目标数去除累加的词元损失（练习 3.2）。累积不增加运算，但小的微批量可能让 GPU 的矩阵运算单元不那么忙，所以 $b$ 要取放得下的最大值，$m$ 取达到 $B$ 的最小值。在 DDP 下，除最后一个之外的每个微批量都用 `no_sync()` 跳过梯度的全归约（all-reduce），`train_step` 已经这样做了（模块 5）。模块 9 的 124M 计划在八块 GPU 上取 $B=512$、$b=64$、$m=1$；一块 GPU 取 $b=64$、$m=8$ 也能达到同样的 batch，运算量和 GPU 小时数都相同，只是用时为八倍。
+条序列。`train_step` 将每个微批量的平均损失除以 $m$。分四次、每次两条序列所得的梯度与一次处理八条序列相符，差异来自舍入。对每个参数张量，最大绝对误差除以参考梯度的最大绝对值，在 float64 下低于 $10^{-12}$，在 float32 下低于 $10^{-5}$。对均值再取平均，要求各进程的 $b\,m$ 条序列分成微批量后，每个微批量的计分词元数相同。练习 3.2 处理计数不等的情形。在 DDP 中，`no_sync()` 将同步推迟到最后一次反向传播。累积保持了主要矩阵运算量，但需要额外的梯度相加，小批量也可能降低吞吐量。当 $B=512$、$b=64$ 时，八块 GPU 取 $m=1$，一块 GPU 取 $m=8$。若单卡吞吐量相同，单卡运行的耗时为八卡运行的八倍。
 
-**激活检查点**只保留部分张量，通常是每个块的输入，其余的在反向传播时重新计算。`GPTConfig(recompute=True)` 把每个块包在 `torch.utils.checkpoint.checkpoint(..., use_reentrant=False)` 中，本课的 `Recompute` 以同样的方式包装任意子模块。PyTorch 文档推荐的非重入版本，一旦重建出反向传播所需的张量就停止重计算，所以块的最后一个乘积，即与 w2 的乘积，永远不会被重计算。动手计算测量了这笔交易的两边。对默认模型的每个块做激活检查点，保存的张量从 155.2 MiB 减到 71.1 MiB，损失和梯度逐位不变，统计到的 FLOPs 升到每词元 13,533,184，比模型的 11,894,784 高 13.8%；只对 MLP 做检查点，保留 111.2 MiB，多花 7.2%。与不做检查点时统计到的 12,025,856 相比，每词元多了 12.5% 的运算：在硬件 FLOPs 速率不变时，一步要多花 12.5% 的时间，MFU 下降九分之一，而 HFU 保持不变。常说的多花三分之一计算量、即多一次前向传播的经验法则，只对块本身成立；这里的输出层占了一半以上的运算，并不重计算。
+**激活检查点**保存部分张量，在反向传播时重算其他张量。`GPTConfig(recompute=True)` 用 [`torch.utils.checkpoint.checkpoint(..., use_reentrant=False)`](https://docs.pytorch.org/docs/2.16/checkpoint.html) 包装每个块。`Recompute` 也可这样包装子模块。启用提前停止时，一旦所需的张量全部可用就可以停止重算。本例跳过了最后与 w2 的乘积。本次运行中，对所有块做检查点使保存张量从 155.2 MiB 降为 71.1 MiB，损失和梯度完全相同。计数器给出每词元 13,533,184 FLOPs，比模型公式的 11,894,784 高 13.8%，比不做检查点时计数器给出的 12,025,856 高 12.5%。若只对 MLP 做检查点，则保留 111.2 MiB，计数比模型公式高 7.2%。若实测的每秒计数保持不变，对块做检查点会使耗时增加 12.5%，因此 MFU 相对下降约九分之一。实际速度还受访存量影响。
 
 ::: example 155.2 MiB 的明细
 默认模型的一个 batch 含 2,048 个词元。在 float32 下，每个词元保留四个块各 11,288 字节、最终归一化的输入、RMS 倒数和归一化值（1,028 字节）、输出层的输入（512）、损失在 8,192 个词元上的 float32 对数概率（32,768）以及两个词元 id（16）：共 79,476 字节。加上 RoPE 表（16,384 字节）和一个 4 字节的标量，这个 batch 保留 162,783,236 字节，即 155.2 MiB，其中对数概率占 64 MiB，即 41%。在自动混合精度下，一个块每词元保留 7,448 字节，输出层的输入为 256，全部 1,851,392 个权重的 bf16 副本再加 3,702,784 字节：共 128.3 MiB，只少了 17%。对每个块都做检查点时，一个词元保留四个块的 float32 输入（2,048 字节）、最终归一化的张量、输出层的输入、对数概率和 id：共 71.1 MiB，其中 90% 是对数概率。在自动混合精度下，做了检查点的块在重计算时会再次转换权重，但绑定矩阵的 bf16 副本（2 MiB）要为输出层的反向传播保留，而该层的输入减半：共 72.6 MiB，比 float32 下略多。
@@ -227,7 +227,7 @@ rounds(Rational(ck124_, 854654976)*100, "19.9")
 ```
 :::
 
-更精细的选择代价更小。Korthikanti 等（2022）只重计算块中占内存多而运算少的部分，主要是注意力的分数和概率（如今的融合 kernel 根本不存储它们），并把张量并行没有拆分的张量，即归一化前后的那些张量，沿序列维度拆分到各个张量并行的 rank（进程编号）上（序列并行，模块 7）。每一项都使激活内存大约减半，合起来减为五分之一；重计算的开销下降了 90% 以上，一个 5,300 亿参数的模型在 2,240 块 A100 上以 54.2% 的 MFU 训练，而完全重计算时只有 42.1%。PyTorch 的 `create_selective_checkpoint_contexts` 接受一个策略，逐个运算决定保存什么、重计算什么；只对部分块做检查点是它的粗粒度版本。Chen 等（2016）证明，以大约 $\sqrt L$ 层为一段做检查点，所需内存与 $\sqrt L$ 成正比，代价是多一次前向传播。只在内存逼迫时才做检查点，并先看看剩下的是什么：对每个块都做检查点时，默认模型的 71.1 MiB 中有 64 MiB 是损失的对数概率，而分块或融合的交叉熵从不完整地保存它们（[AI 系列模块 8](../ai/module_08_ZH.html#s8)）。
+[Korthikanti 等（2022）](https://arxiv.org/pdf/2205.05198)结合了选择性重计算与序列并行。其 5,300 亿参数模型使用 2,240 块 A100 时达到 54.2% MFU，完全重计算时为 42.1%。PyTorch 的 `create_selective_checkpoint_contexts` 可以逐个算子指定策略。更粗粒度的方法是分段做检查点。对 $L$ 个大小相近的串联层，[Chen 等（2016）](https://arxiv.org/abs/1604.06174)讨论了每段约 $\sqrt L$ 层的做法，以约一次额外前向传播的运算量，把保存的激活值所占空间降至与 $\sqrt L$ 成正比。即使对所有块都做检查点，默认模型的 71.1 MiB 中仍有 64 MiB 来自对数概率。可考虑使用避免完整保留这些中间结果的融合损失或分块损失（[AI 系列模块 8](../ai/module_08_ZH.html#s8)）。
 
 ::: compute 单个设备上的六项测量
 第一个代码块是模块 2 结束时本项目的数据代码，与 `core.py` 中的相同，另外为本课的测量多了两条导入语句。第二个是 `core.py` 中本项目的模型和训练代码，带有本课讨论的三个选项，即 `GPTConfig` 中的 `recompute` 以及 `TrainConfig` 中的 `bf16` 和 `accum`，外加两处新增：`TrainConfig` 中的 `fused`，由 `make_optimizer` 传给 AdamW；以及一个可对任意子模块做激活检查点的 `Recompute` 包装器。第三个代码块做测量。其中 `loss_of` 是 `train_step` 的前向传播，`counted_flops` 用 `FlopCounterMode` 计数，`saved_bytes` 用 `saved_tensors_hooks` 计数。它打印：(1) 按公式以及在每个手段下统计的每词元 FLOPs；(2) 为反向传播保留的字节数，包括默认模型的，以及 124M 模型一个块每词元的；(3) 融合注意力与公式的对照；(4) 累积、激活检查点、bf16 和融合 AdamW 是否改变梯度或权重；(5) 自动混合精度下的类型；(6) 在语料上以 float32 和 bf16 各训练 20 步。它不打印任何计时，运行约需 25 秒。
@@ -253,7 +253,7 @@ import torch.utils.checkpoint
 from torch.nn.attention import SDPBackend, sdpa_kernel
 from torch.utils.flop_counter import FlopCounterMode
 
-torch.set_num_threads(1)   # float results can depend on the thread count; one thread reproduces anywhere
+torch.set_num_threads(1)   # reduce thread-count variation; results can still depend on hardware and libraries
 
 # ---------------------------------------------------------------------------------------------- data
 
@@ -274,7 +274,7 @@ def split_documents(docs, val_share=0.05):
 
 def train_tokenizer(texts, vocab_size=8192):
     """A byte-level BPE tokenizer (GPT-2's pre-tokenizer and byte alphabet) with an end-of-text token.
-    Needs tokenizers 0.23: version 1.0 has no trainer."""
+    Uses tokenizers 0.23.3. Versions 1.0.0 and 1.0.1 lack the Python trainer API."""
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
     tok = Tokenizer(models.BPE())
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
@@ -475,8 +475,8 @@ class GPT(nn.Module):
         self.init_weights()
 
     def init_weights(self):
-        """Normal(0, 0.02) matrices and embeddings; the two projections per block that write into the
-        residual stream get 0.02 / sqrt(2L), so the stream's variance does not grow with depth (GPT-2).
+        """Gaussian (std 0.02) matrices and embeddings; the two projections per block that write into the
+        residual stream get 0.02 / sqrt(2L) to limit variance growth with depth at initialisation.
         Biases start at 0 and norm gains at 1. Seed torch before building a model."""
         for name, p in self.named_parameters():
             if name.endswith("bias"):
@@ -514,7 +514,7 @@ class GPT(nn.Module):
 
 def lm_loss(logits, targets, z_loss=0.0):
     """Mean next-token cross-entropy in nats, computed in float32, plus z_loss x mean(log Z^2) (PaLM),
-    which keeps the softmax's log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
+    which encourages a softmax log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
     logits = logits.float()
     ce = F.cross_entropy(logits.flatten(0, 1), targets.flatten())
     if not z_loss:
@@ -537,7 +537,7 @@ class Recompute(nn.Module):
 @torch.no_grad()
 def generate(model, idx, n_new, temperature=1.0, top_k=None, seed=0):
     """Append n_new tokens to idx (batch, length), each drawn from the model's distribution at the last
-    position, with the logits divided by the temperature and, if top_k is set, only the top_k likeliest."""
+    position, with the logits divided by the temperature and, if top_k is set, scores at or above the kth largest."""
     gen = torch.Generator().manual_seed(seed)
     was_training = model.training
     model.eval()
@@ -561,14 +561,14 @@ class TrainConfig:
     schedule: str = "wsd"       # "wsd", "cosine" or "constant"
     warmup: int = 30
     decay_frac: float = 0.2     # WSD: the share of the steps spent decaying
-    min_lr_ratio: float = 0.0   # the final learning rate as a share of lr
+    min_lr_ratio: float = 0.0   # target rate as a share of lr; WSD reaches it just beyond the last update
     weight_decay: float = 0.1
     beta1: float = 0.9
     beta2: float = 0.95
     clip: float = 1.0           # 0: no clipping (the gradient norm is still measured)
     z_loss: float = 0.0
     bf16: bool = False          # bfloat16 autocast for the forward pass
-    fused: bool = False         # new in Module 3: AdamW's whole update in one fused kernel
+    fused: bool = False         # new in Module 3: request fused AdamW where supported
 
 
 def wsd(step, total, warmup, decay_frac=0.2, min_ratio=0.0):
@@ -601,7 +601,7 @@ def learning_rate(step, tc):
 def make_optimizer(model, tc):
     """AdamW with weight decay on the matrices of the linear layers only. Gains and biases are not
     decayed (decay would pull a gain towards 0, not 1), nor are embedding tables: AdamW decays every row
-    at every step, while a row learns only when its token appears, so decay would erode rare tokens.
+    at every step. A tied output can give a row gradients even when its ID is absent from the inputs.
     With tied embeddings the shared matrix counts as an embedding."""
     decay, no_decay = [], []
     for name, p in model.named_parameters():
@@ -667,8 +667,8 @@ def train_step(model, opt, loader, tc, step, measure=True):
 
 def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=False):
     """Steps start to stop (default tc.steps) of a run. Returns one statistics dict per step, with the
-    seconds since start; the update ratio is measured on logging steps only. Printed lines hold only
-    reproducible numbers; timings vary from run to run and machine to machine."""
+    seconds since start; the update ratio is measured on logging steps only. Printed lines omit
+    timings, which vary from run to run. Numerical results can also depend on the hardware and libraries."""
     history, t0 = [], time.perf_counter()
     for step in range(start, tc.steps if stop is None else stop):
         logging = (step + 1) % log_every == 0
@@ -684,8 +684,8 @@ def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=Fa
 @torch.no_grad()
 def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64):
     """Held-out loss over consecutive windows from the start of a split, the same every time: mean nats
-    per token, and bits per byte (total bits over the bytes of text the targets stand for), which
-    does not depend on the tokenizer. max_windows=None scores the whole split."""
+    per token, and bits per byte (total bits divided by the bytes of the scored targets).
+    max_windows=None scores all complete windows, omitting the first token and any incomplete tail."""
     n = (len(tokens) - 1) // context
     n = n if max_windows is None else min(n, max_windows)
     was_training = model.training
@@ -703,7 +703,7 @@ def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64)
 
 
 def save_checkpoint(path, model, opt, loader, step):
-    """Everything a resumed run needs to continue exactly: weights, optimiser moments, the step (which
+    """Resume this CPU run in the same configuration: weights, optimiser moments, the step (which
     fixes the learning rate), the loader's position and torch's random state."""
     torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "loader": loader.state_dict(),
                 "step": step, "torch_rng": torch.get_rng_state()}, path)
@@ -931,20 +931,20 @@ print(f"   held-out losses within 0.01 nats of each other: {abs(held[True] - hel
 ```
 :::
 
-统计结果与各个示例完全吻合，精确到最后一次浮点运算和最后一个字节。本不该改变任何东西的手段，除舍入误差外确实什么也没改变：累积在舍入误差范围内一致，激活检查点逐位一致，融合 AdamW 在 $10^{-6}$ 以内一致，但并非逐位一致。bf16 确实改变了数值：梯度变化其范数的 0.6%，20 步之后留出损失变化 0.001 奈特，这是一条不同的轨迹，而不是更差的轨迹。运行得越久，两者偏离得越远，所以比较 bf16 与 float32 要看损失，而不是看权重。在每个手段下，为反向传播保留的最大单项都是输出层 64 MiB 的 float32 对数概率。
+本次运行中，梯度累积的误差在设定的容差内，激活检查点使损失和梯度保持完全相同，融合 AdamW 与默认实现的差异小于 $10^{-6}$。使用 bf16 时，梯度差的范数为参考梯度范数的 0.6%。20 步后，float32 和 bf16 的留出损失分别为每词元 7.522 和 7.523 奈特。单次短实验无法判断哪种精度的验证表现更好。默认模型的各项张量保存测试中，占用空间最多的单项都是损失的 float32 对数概率，共 64 MiB。
 
-下面的基准测试工具测量本页检验的运行测不了的东西：每秒词元数、MFU，以及在 GPU 上的峰值内存，取预热之后完整训练步的中位数，还可以选择把性能剖析写成时间线。它的训练步是去掉了主机等待的 `train_step`。它需要动手计算中的代码。按原样，它在一块 H100 上运行带有本课全部手段的 124M 模型；改成 `device = torch.device("cpu")` 并填入你的 CPU 的峰值，它就能在 CPU 上运行，本页只在 CPU 上运行过它。在 GPU 上能期待什么，已发表的运行给出了答案：llm.c 的 GPT-2 small 在 A100 上约为 60% 的 MFU，而模块 9 按 H100 上的 40% 做计划。一次只打开一个手段，留下在你的设备上有帮助的那些。
+单设备基准测试使用动手计算中的定义和准备好的数据。预热后测量完整优化器步，以耗时中位数换算每秒词元数和 MFU，并记录计时期间 CUDA 上 PyTorch 张量分配的峰值。该峰值不含分配器之外的内存。程序也可导出性能时间线。这个训练步避免了 `train_step` 中的标量读取。示例采用 124M 模型的尺寸，启用 bf16、梯度累积、编译和融合 AdamW，未启用激活检查点。样本的 8,192 个词元 ID 只用于测试较大输出层的速度。正式训练时应使用按该模型的词表编码的数据。先用小微批量测量峰值，再尝试 64。若使用 CPU，设 `device = torch.device("cpu")`，填入对应峰值速率，并减小工作量。
 
 ```python norun
 import time
-
+from statistics import median
 import torch
 from torch.profiler import ProfilerActivity, profile
 
 
 def fast_step(model, opt, loader, tc, step, device):
-    """train_step without the host's waits: the loss stays on the device until it is read, and PyTorch's
-    clip_grad_norm_ replaces clip_gradients, whose float() for every tensor waits for the GPU."""
+    """Avoid scalar reads in the timed step. Return device tensors for occasional logging.
+    This benchmark uses one device and a single learning rate across parameter groups."""
     for group in opt.param_groups:
         group["lr"] = learning_rate(step, tc)
     loss = torch.zeros((), device=device)
@@ -965,26 +965,28 @@ def fast_step(model, opt, loader, tc, step, device):
 def benchmark(model, opt, loader, tc, device, peak, steps=20, warmup=5, trace=None):
     """Median time of whole optimiser steps after warm-up, as tokens per second and MFU; peak is the
     device's dense FLOP/s at the precision used. With trace, profile three more steps."""
-    sync = torch.cuda.synchronize if device.type == "cuda" else (lambda: None)
+    sync = (lambda: torch.cuda.synchronize(device)) if device.type == "cuda" else (lambda: None)
     for step in range(warmup):                 # compilation, memory allocation, first-call costs
         fast_step(model, opt, loader, tc, step, device)
     sync()
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     times = []
     for step in range(warmup, warmup + steps):
         start = time.perf_counter()
         fast_step(model, opt, loader, tc, step, device)
         sync()                                 # wait for the GPU before reading the clock
         times.append(time.perf_counter() - start)
-    seconds = sorted(times)[len(times) // 2]
+    seconds = median(times)
     tokens = tc.batch_size * tc.accum * model.cfg.context
     print(f"median step {seconds * 1e3:.1f} ms: {tokens / seconds:,.0f} tokens/s, "
           f"MFU {tokens * model.flops_per_token() / seconds / peak:.1%}")
     if device.type == "cuda":
-        print(f"peak memory {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")
+        print(f"peak tensor allocation {torch.cuda.max_memory_allocated(device) / 2**30:.2f} GiB")
     if trace:
         activities = [ProfilerActivity.CPU] + ([ProfilerActivity.CUDA] if device.type == "cuda" else [])
         with profile(activities=activities) as prof:
-            for step in range(3):
+            for step in range(warmup + steps, warmup + steps + 3):
                 fast_step(model, opt, loader, tc, step, device)
             sync()
         key = "self_device_time_total" if device.type == "cuda" else "self_cpu_time_total"
@@ -992,7 +994,7 @@ def benchmark(model, opt, loader, tc, device, peak, steps=20, warmup=5, trace=No
         prof.export_chrome_trace(trace)        # the timeline: open it in Perfetto
 
 
-# The 124M model with this lesson's levers on one H100 (989 TFLOP/s dense bf16). With b = 64 and m = 8 a
+# A timing example for the 124M dimensions on one H100 (989 TFLOP/s dense bf16). With b = 64 and m = 8 a
 # step holds 512 sequences, the global batch of Module 9's plan, on one GPU instead of eight.
 device = torch.device("cuda")
 torch.manual_seed(0)
@@ -1038,16 +1040,25 @@ rounds(r27_*6*27*10**8/(312*10**12)*100, "48.2")
 
 (b) 在含 $n_i$ 个目标的微批量中，一个词元的损失以权重 $1/(m\,n_i)$ 计入：第一个微批量中为 $1/2{,}000$，第二个中为 $1/6{,}000$，而按词元求平均时为 $1/4{,}000$。第一个微批量的词元被计了应有分量的两倍，第二个的只有三分之二。
 
-(c) 先统计所有微批量的目标数，把词元损失相加，再除以总数。在 DDP 下，要在反向传播之前对各 rank 的计数做 all-reduce，否则每个 rank 会按自己的计数给它的词元加权。
+(c) 把词元损失相加，再除以这一步的有效目标总数。[标准 DDP](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) 对 $W$ 个进程的梯度取平均。应先在同一进程组内汇总计数得到 $N$，再将各进程本地的损失之和乘以 $W/N$，抵消梯度平均中的除法。假设每个进程至少有一个微批量，各进程的反向传播次数相同，调用前已清空梯度。
 ```python norun
 def accumulate(model, batches):                  # m pairs (x, y), targets -100 where masked
-    tokens = sum(int((y != -100).sum()) for _, y in batches)   # under DDP: all-reduce this count
+    batches = list(batches)
+    count = sum((y != -100).sum() for _, y in batches)
+    world = 1
+    if isinstance(model, torch.nn.parallel.DistributedDataParallel):
+        group = model.process_group
+        dist.all_reduce(count, op=dist.ReduceOp.SUM, group=group)
+        world = dist.get_world_size(group)
+    tokens = int(count.item())
+    if tokens == 0:
+        raise ValueError("no valid targets in the global batch")
     for x, y in batches:
         logits = model(x).float()
         loss = F.cross_entropy(logits.flatten(0, 1), y.flatten(), ignore_index=-100, reduction="sum")
-        (loss / tokens).backward()
+        (loss * (world / tokens)).backward()
 ```
-(d) 累加的梯度是平均梯度的 $m$ 倍，所以这一步记录的范数是 2.4，以 1.0 为阈值的裁剪把它乘以 $1/2.4$，而真实范数 0.3 本应保持原样。AdamW 要除以其二阶矩的平方根，所以几乎察觉不到一个常数因子，这正是这个错误可能不被发现的原因。但现在只要真实范数超过 $1/8$，裁剪就会起作用，在典型的运行中这是大多数步；而且记录下来的每个梯度范数都大了 8 倍。
+(d) 这个独立示例假设各微批量的目标词元数相同。累加的梯度是平均梯度的 $m$ 倍，范数为 2.4。裁剪会将它乘以约 $1/2.4$，而正确的范数 0.3 无须裁剪。此时平均梯度的实际裁剪阈值降至 $1/8$。若稳定项的影响可忽略，AdamW 可能掩盖梯度按固定倍数缩放的错误，但裁剪会使这个倍数随步数变化。
 ```check
 same(Rational(2000, 1000), 2)
 same(Rational(9000, 3000), 3)
@@ -1065,7 +1076,7 @@ holds(Rational(3, 10) > Rational(1, 8))
 ::::
 
 :::: exercise 124M 模型该做激活检查点吗？ {#ex-3-3} ★★★
-在一块 80 GB 的 H100 上为 124M 模型（$L=12$，$d=768$，$d_{\rm ff}=2{,}048$，$h=12$，$V=50{,}304$，$T=1{,}024$，$N=123{,}587{,}328$）做计划，训练方式与本项目相同：eager 模式的 PyTorch，bf16 自动混合精度，float32 权重。使用动手计算中每词元每层 44,088 字节的数字、损失的 float32 对数概率（每词元 $4V$ 字节；忽略最终归一化和输出层的输入，它们不到 1%）、每个参数 16 字节的状态外加 2 字节的权重 bf16 副本，以及模块 9 的 72 GB 上限。(a) 不做检查点时，最大的微批量是多少？对每个块都做检查点，保留每个块的 float32 输入，并在反向传播时一次只保留一个块的张量，这时又是多少？(b) 两种情况下，各取 2 的幂作为 $b$ 和 $m$，使 $B=512$。(c) 两种情况都计入融合注意力的重计算，激活检查点每词元多执行多少 FLOPs？如果 GPU 保持相同的硬件 FLOPs 速率，40% 的 MFU 会变成多少？(d) 124M 的运行该做激活检查点吗？
+在一块 80 GB 的 H100 上为 124M 模型（$L=12$，$d=768$，$d_{\rm ff}=2{,}048$，$h=12$，$V=50{,}304$，$T=1{,}024$，$N=123{,}587{,}328$）做计划，训练方式与本项目相同：eager 模式的 PyTorch，bf16 自动混合精度，float32 权重。使用动手计算中每词元每层 44,088 字节的数字、损失的 float32 对数概率（每词元 $4V$ 字节；忽略最终归一化和输出层的输入，它们在未做检查点的总预算中所占较小）、每个参数 16 字节的状态外加 2 字节的权重 bf16 副本，以及模块 9 的 72 GB 上限。(a) 在这套简化预算下，不做检查点时，最大的微批量是多少？对每个块都做检查点，保留每个块的 float32 输入，并在反向传播时一次只保留一个块的张量，这时又是多少？(b) 两种情况下，各取 2 的幂作为 $b$ 和 $m$，使 $B=512$。(c) 两种情况都计入融合注意力的重计算，激活检查点每词元多执行多少 FLOPs？如果 GPU 保持相同的硬件 FLOPs 速率，40% 的 MFU 会变成多少？(d) 124M 的运行该做激活检查点吗？
 ::: solution
 (a) 不做检查点时，一个词元保留 $12\times44{,}088+4\times50{,}304=529{,}056+201{,}216=730{,}272$ 字节，每个序列 0.748 GB。状态和副本占 $18\times123{,}587{,}328$ 字节，即 2.22 GB，剩下 69.78 GB：可容纳 93 个序列。模块 9 按每层 $12d+4d_{kv}+6d_{\rm ff}$ 估计，允许 137 个。做检查点时，一个词元保留 $12\times4\times768=36{,}864$ 字节的块输入和 201,216 字节的对数概率，以及一个块在重计算时的 44,088 字节：共 282,168 字节，每个序列 0.289 GB，所以可容纳 241 个序列。
 
@@ -1073,7 +1084,7 @@ holds(Rational(3, 10) > Rational(1, 8))
 
 (c) 不做检查点时，一个词元执行 $854{,}654{,}976+2LdT=873{,}529{,}344$ FLOPs，第二项是融合 kernel 重新计算的分数。激活检查点再加 169,869,312：共 1,043,398,656，多 19.4%。在硬件 FLOPs 速率不变时，一步要多花 19.4% 的时间，MFU 从 40% 降到 33.5%。
 
-(d) 不该。64 的微批量已经让每个矩阵乘积有 $64\times1{,}024=65{,}536$ 行，llm.c 在 A100 上用这个微批量达到了约 60% 的 MFU，所以更大的微批量收益甚微，而激活检查点会让运行速度损失约六分之一。对数概率是更好的目标：不做检查点时它占一个序列保存字节数的 28%，做检查点时占 71%，每个序列 206 MB，而分块计算的损失从不完整地保存它们。只有在别的办法都放不下一个有用的微批量时，激活检查点才划算，比如长上下文下的更大模型。
+(d) 若实测内存足够，先尝试不做激活检查点。简化预算建议试用 64 条序列，此时线性层的输入有 $64\times1{,}024=65{,}536$ 行。要先测分配峰值。该估算把生命周期可能不同的缓冲区相加，略去了部分临时张量，还把 CPU 上的测量结果用于 GPU。增大微批量带来的收益必须足以抵消重计算开销。对数概率在两种估算中分别占 28% 和 71%，每条序列约 206 MB。可以先测试无须完整保留这些对数概率的损失实现，再考虑对块做检查点。
 ```check
 pt_ = 12*44088 + 4*50304
 same(12*44088, 529056)
@@ -1113,9 +1124,9 @@ rounds(Float(201216*1024)/10**6, "206")
 ```quiz
 ? 使用融合注意力 kernel 时，`FlopCounterMode` 对默认模型统计出每词元 12,025,856 FLOPs，而公式给出 11,894,784。为什么？
 - [ ] 公式漏掉了输出层
-- [x] 这个 kernel 在反向传播中重新计算注意力分数，而计数器统计的是实际运行的 FLOPs
+- [x] 计数器的公式包含反向传播时重算注意力分数的开销
 - [ ] 计数器还统计了逐元素运算
-> 差值为每词元 $2LdT=131{,}072$ FLOPs：这是硬件 FLOPs，MFU 不计入。
+> 该算子计数包含每词元额外的 $2LdT=131{,}072$ 次浮点运算，MFU 的分子不含这部分。
 
 ? 在 bf16 自动混合精度下，本项目的模型中下列哪一项保持 float32？
 - [ ] 查询、键和值

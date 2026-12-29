@@ -10,7 +10,7 @@ goals:
   - Schedule, clip and log a run, check a μP implementation with a coordinate check, and say what a toy sweep can and cannot show
 ---
 
-The project's `GPT` class takes each part of the modern decoder as an option, and its defaults are the decoder of [Foundation Models, Module 17](../llm/module_17_EN.html#rebuilt): RMSNorm before each sublayer, rotary positions, a SwiGLU MLP, as many key-value heads as the configuration asks for, tied embeddings and a scaled initialisation. An architecture is not yet a training run. A team adds a learning rate it can trust at full width, a schedule, guards against spikes, and the numbers it watches. This lesson adds the first to the project's code: the **maximal update parametrisation**, μP, which changes how the model is initialised, how its logits are scaled and how fast each matrix learns, so that a learning rate swept on a narrow model holds for the wide one. The core already has the rest, the warmup–stable–decay schedule, clipping, the z-loss and the logged statistics; the lesson sets them and reads them. The compute block checks the μP code with the test its authors recommend, sweeps the learning rate at two widths in both parametrisations, and trains the sweep's model with the full recipe, its log and its samples. The series' 124M configuration is written out beside it.
+The project's `GPT` class takes each part of the modern decoder as an option, and its defaults are the decoder of [Foundation Models, Module 17](../llm/module_17_EN.html#rebuilt): RMSNorm before each sublayer, rotary positions, a SwiGLU MLP, as many key-value heads as the configuration asks for, tied embeddings and a scaled initialisation. An architecture is not yet a training run. A team adds a learning rate it can trust at full width, a schedule, guards against spikes, and the numbers it watches. This lesson adds the first to the project's code: the **maximal update parametrisation**, μP, which changes how the model is initialised, how its logits are scaled and how fast each matrix learns, to help a learning rate tuned on a narrow model transfer to a wider one. The core already has the rest, the warmup–stable–decay schedule, clipping, the z-loss and the logged statistics; the lesson sets them and reads them. The compute block checks the μP code with the test its authors recommend, sweeps the learning rate at two widths in both parametrisations, and trains the sweep's model with the full recipe, its log and its samples. The series' 124M configuration is written out beside it.
 
 ## The model {#model}
 
@@ -25,10 +25,10 @@ Foundation Models, Module 17 took the decoder apart and gave the evidence for ea
 | Tied embeddings, no biases | `tied=True`, `bias=False` | [Gated MLPs and shared keys](../llm/module_17_EN.html#mlp-attention) |
 | Scaled initialisation | `GPT.init_weights` | [Normalisation and depth](../llm/module_17_EN.html#norm) |
 
-Each part buys something a run needs. Pre-norm leaves the residual stream free of normalisation from the embedding to the final norm, so the gradient reaches every block, and deep stacks train without the long warmup that post-norm needs. RoPE turns queries and keys by their positions, so that a score depends on the offset between two tokens, with no table of positions to learn. SwiGLU's three matrices of $d\times\tfrac83d$ hold as many weights as a ReLU MLP of width $4d$; at $d=768$ the width comes out at exactly 2,048, a multiple of the sizes hardware works in. Fewer key-value heads than query heads shrink the cache that generation reads at every step. Tying makes one matrix both embed tokens and score them. Dropping biases follows PaLM and Llama. The initialisation is the one nanoGPT takes from GPT-2: every matrix and the embedding drawn with a spread of 0.02, and the two projections per block that write into the residual stream, attention's $w_o$ and the MLP's $w_2$, with $0.02/\sqrt{2L}$, so that $2L$ writes into the stream do not add up to a variance that grows with depth. Foundation Models, Module 17 notes that there is no settled recipe: OLMo 2 uses 0.02 throughout. Whatever the recipe, μP below changes it with the width.
+Pre-norm leaves a direct path for gradients along the residual stream. It can reduce sensitivity to warmup. For fixed query and key content, RoPE makes their dot product depend on relative position. SwiGLU's three matrices contain $3d\times\tfrac83d$ weights in total, matching a two-matrix ReLU MLP of width $4d$. At $d=768$ the inner width is exactly 2,048. Sharing key-value heads shrinks the generation cache. Tying embeddings uses the same matrix to embed and score tokens. The decoder omits additive biases. Following [nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/model.py), we initialise matrices including the embedding with standard deviation 0.02, except for the two projections that write into the residual stream in each block. Attention's $w_o$ and the MLP's $w_2$ use $0.02/\sqrt{2L}$. This limits variance growth at initialisation if the $2L$ contributions are roughly uncorrelated and have comparable input scales. The width factors below apply on top of these choices.
 
 ::: example Where the 124M model's parameters sit
-A block holds $4d^2=2{,}359{,}296$ attention weights (queries, keys, values and output, with $h_{kv}=h$), $3d\,d_{\rm ff}=4{,}718{,}592$ in the SwiGLU MLP, twice as many, and two norm gains of 768: 7,079,424 in all. The 12 blocks hold 84,953,088 parameters, 68.7% of the 123,587,328, and the tied embedding holds 38,633,472, 31.3%; untied, the output layer would add as many again. The matrices start with a spread of 0.02 and the 24 projections into the stream with $0.02/\sqrt{24}\approx0.00408$. With 4 key-value heads instead of 12, each block's $w_k$ and $w_v$ would shrink from 768 × 768 to 256 × 768, saving 9,437,184 parameters, 7.6%, and the KV cache would hold $2Lh_{kv}d_h\times2=12{,}288$ bytes per token in bf16 instead of 36,864: 12.6 MB instead of 37.7 MB for a sequence of 1,024 tokens. That matters when serving many long sequences, not when training a model this small, so the series keeps $h_{kv}=h$, which also keeps it comparable with GPT-2 small. Module 9's 1B plan takes TinyLlama's 4 key-value heads for 32 query heads.
+A block holds $4d^2=2{,}359{,}296$ attention weights (queries, keys, values and output, with $h_{kv}=h$), $3d\,d_{\rm ff}=4{,}718{,}592$ in the SwiGLU MLP, twice as many, and two norm gains of 768: 7,079,424 in all. The 12 blocks hold 84,953,088 parameters, 68.7% of the 123,587,328, and the tied embedding holds 38,633,472, 31.3%. The final norm contributes the remaining 768. Untied, the output layer would add as many again. The matrices start with a spread of 0.02 and the 24 projections into the stream with $0.02/\sqrt{24}\approx0.00408$. With 4 key-value heads instead of 12, each block's $w_k$ and $w_v$ would shrink from 768 × 768 to 256 × 768, saving 9,437,184 parameters, 7.6%, and the KV cache would hold $2Lh_{kv}d_h\times2=12{,}288$ bytes per token in bf16 instead of 36,864: 12.6 MB instead of 37.7 MB for a sequence of 1,024 tokens. That matters when serving many long sequences, not when training a model this small, so the series keeps $h_{kv}=h$, which also keeps it comparable with GPT-2 small. Module 9's 1B plan takes TinyLlama's 4 key-value heads for 32 query heads.
 ```check
 d4_, ff4_, L4_, V4_ = 768, 2048, 12, 50304
 same(Rational(8, 3)*d4_, ff4_)
@@ -58,33 +58,33 @@ rounds(Rational(36864*1024, 10**6), "37.7")
 
 ## A learning rate that carries {#mup}
 
-The learning rate is the setting a run is most sensitive to ([Foundation Models, Module 11](../llm/module_11_EN.html#schedules)), and at full width every trial is a full run. Module 9's plan keeps back part of the budget for a sweep at small width; μP is what makes the narrow sweep's answer hold at full width. [Foundation Models, Module 11](../llm/module_11_EN.html#mup) explains why it does not without μP. Adam moves every entry of a weight matrix by about the learning rate $\eta$, and the update of a hidden matrix lines up with the matrix's input, so it changes each output by about $\eta n$ for fan-in $n$: a wider model changes its features more per step at the same rate. GPT-3's chosen rates fell from $6\times10^{-4}$ at width 768 to $0.6\times10^{-4}$ at 12,288 (Brown and others, 2020), and Module 11's compute block shows the same drift on a small MLP, and μP removing it.
+The [learning rate](../llm/module_11_EN.html#schedules) matters enough to justify a sweep. Module 9 budgets for shorter, narrower runs to find a candidate for full width. Why might that candidate fail to transfer? [Foundation Models, Module 11](../llm/module_11_EN.html#mup) gives an intuition. In Adam's first update, with gradients large compared with the numerical stabiliser, entrywise changes have magnitude about $\eta$. If they align with inputs of order one across fan-in $n$, the changes add coherently and can shift an output by order $\eta n$. The same rate can therefore have a much larger effect at greater width. [GPT-3's training configurations](https://arxiv.org/pdf/2005.14165#page=8) used $6\times10^{-4}$ at width 768 and $0.6\times10^{-4}$ at 12,288. Several settings changed together there, so the table alone cannot isolate a width effect.
 
-Yang and others (2022) give μP for Adam in several equivalent forms. The one that allows the input and output embeddings to be tied, their Table 8, is the one Microsoft's `mup` library implements. Choose a **base width** $d_0$, the width the sweep runs at. Every matrix inside the blocks is a **hidden matrix**: both of its dimensions grow with the width. Its **width multiplier** $m$ (in this lesson only: elsewhere in the series $m$ counts micro-batches) is its fan-in divided by its fan-in at the base width, which `mup` computes as `p.infshape.width_mult()`. With $\eta$ and $\sigma$ the learning rate and spread that the sweep tuned at $d_0$,
+[Yang and others (2022)](https://arxiv.org/pdf/2203.03466#page=23) give μP for Adam in several equivalent forms. The one that allows the input and output embeddings to be tied, their Table 8, is the one Microsoft's `mup` library implements. Choose a **base width** $d_0$, the width the sweep runs at. Every matrix inside the blocks is a **hidden matrix**: both of its dimensions grow with the width. Its **width multiplier** $m$ (in this lesson only: elsewhere in the series $m$ counts micro-batches) is its fan-in divided by its fan-in at the base width, which `mup` computes as `p.infshape.width_mult()`. With $\eta$ and $\sigma$ the learning rate and spread that the sweep tuned at $d_0$,
 $$
 \begin{aligned}
 m&=n_{\rm in}/n_{\rm in,0},\\
 \eta_{\rm hidden}&=\eta/m,\quad\sigma_{\rm hidden}=\sigma/\sqrt m,
 \end{aligned}
 $$
-and the parameters with only one dimension that grows, the embedding (which is also the output layer), the norm gains and any biases, keep $\eta$ and $\sigma$. The output layer instead multiplies its input by $d_0/d$: a logit sums $d$ products, and the update of the output matrix lines up with its input as a hidden matrix's does, so the multiplier keeps its change per step the same at every width. At $d=d_0$ every factor is 1, and the model is the one the sweep tuned.
+The embedding keeps $\eta$ and $\sigma$. Norm gains and any biases keep their base initial values and rate. The tied output layer multiplies its input by $d_0/d$. A logit sums $d$ products, so this multiplier offsets width growth in the aligned update just described. The factors are all 1 at $d=d_0$.
 
-| Parameters | Spread at start | Adam's learning rate | In the forward pass |
+| Parameters | Initialisation | Adam's learning rate | In the forward pass |
 |---|---|---|---|
 | Hidden matrices | $\sigma/\sqrt m$ | $\eta/m$ | unchanged |
 | Embedding, also the output layer | $\sigma$ | $\eta$ | logits × $d_0/d$ |
 | Norm gains, biases | 1, 0 | $\eta$ | unchanged |
 
-In `mup` these are `mup.init.normal_`, `MuAdamW` and `MuSharedReadout`. Three more settings follow from the paper's appendix. Weight decay in AdamW should not change with the width, and PyTorch's AdamW multiplies the decay by the group's learning rate (`param.mul_(1 - lr * weight_decay)` in PyTorch 2.16); so a hidden group whose rate is divided by $m$ gets its decay multiplied by $m$, which keeps the decay per step, $\eta\lambda$, as it was. That is what `MuAdamW` does unless it is told that the optimiser decouples decay from the rate. Gradient clipping is compatible if its threshold stays fixed, and Adam's $\beta_1$, $\beta_2$ and a negligible $\epsilon$ stay too. Attention needs care: Yang and others' μP for a transformer divides attention scores by the head width $d_h$ instead of $\sqrt{d_h}$ (their Definition 4.1; `mup`'s README writes $8/d_h$, which equals $1/\sqrt{d_h}$ at $d_h=64$), which matters only when the head width grows. The project widens a model by adding heads of a fixed width, which the paper found transfers as well: the 124M model's base at width 256 has 4 heads of 64, and the core's $1/\sqrt{64}$ stays right.
+In `mup` these are `mup.init.normal_`, `MuAdamW` and `MuSharedReadout`. Three more settings follow from the paper's appendix. Weight decay in AdamW should not change with the width, and PyTorch's AdamW multiplies the decay by the group's learning rate (`param.mul_(1 - lr * weight_decay)` in PyTorch 2.16); so a hidden group whose rate is divided by $m$ gets its decay multiplied by $m$, which keeps the decay per step, $\eta\lambda$, as it was. That is what [`MuAdamW`](https://github.com/microsoft/mup/blob/main/mup/optim.py) does unless it is told that the optimiser decouples decay from the rate. Gradient clipping is compatible if its threshold stays fixed, and Adam's $\beta_1$, $\beta_2$ and a negligible $\epsilon$ stay too. Attention needs care: Yang and others' μP for a transformer divides attention scores by the head width $d_h$ instead of $\sqrt{d_h}$ (their Definition 4.1; `mup`'s README writes $8/d_h$, which equals $1/\sqrt{d_h}$ at $d_h=64$), which matters only when the head width grows. The project widens a model by adding heads of a fixed width, which the paper found transfers as well: the 124M model's base at width 256 has 4 heads of 64, and the core's $1/\sqrt{64}$ stays right.
 
-What transfers and what does not is part of the method. Optimisation settings, initial spreads and multipliers transfer; regularisation such as weight decay does not, since it depends on the amount of data as well as the model's size (their Table 1). Transfer across width is the theory's; across depth, batch size, sequence length and training time Yang and others found it empirically, across depth only for pre-norm transformers. For language models they found that settings transfer "if some minimum width (e.g. 256), depth (e.g., 4), batch size (e.g., 32), sequence length (e.g., 128), and training steps (e.g., 5000) are met". For GPT-3 6.7B they swept a proxy of width 256, about 40 million parameters and 168 times smaller, by random search over six settings: the learning rate, an initialisation scale, the attention and output temperatures, an embedding multiplier and a relative-position multiplier. The tuning cost 7% of the pretraining, and the transferred model beat the published 6.7B.
+The scaling rules aim to make useful optimisation settings transfer across width. The best regularisation can still depend on model size and data volume. Yang and colleagues also observed transfer when varying depth, batch size, sequence length and training duration, with restrictions such as pre-norm for depth transfer. Their examples of sufficient scale (width 256, depth 4, batch 32, sequence length 128, 5,000 steps) are empirical guidance. For GPT-3 6.7B they tuned a 40M proxy at width 256. Tuning cost about 7% of pretraining, and [Table 7](https://arxiv.org/pdf/2203.03466#page=11) compares the resulting model with the published one. Check performance on the intended configuration before committing the full budget.
 
-The lesson's code makes four changes, each marked "Module 4" in the compute block. `GPTConfig` gains `mup_base_width` (0, the default, means no μP). `base_shapes` builds the same model at the base width on PyTorch's meta device, which holds shapes but no memory and draws no random numbers, the way `mup`'s `set_base_shapes` reads them from a base model; `GPT` stores each hidden matrix's $m$ and the output multiplier, `init_weights` divides spreads by $\sqrt m$, and `forward` multiplies the final norm's output by $d_0/d$. `make_optimizer` groups the hidden matrices by $m$, with a learning-rate multiplier `lr_mult` of $1/m$ and decay $\lambda m$. And `train_step` sets each group's rate to the schedule's rate times its `lr_mult`. That last change is the easiest to miss: the core's `train_step` gave every group the same rate at every step, which would silently put every hidden matrix back at $\eta$, so that its updates grow with the width as in standard parametrisation, and `mup`'s README warns about exactly this in hand-written schedulers. Without `mup_base_width` every multiplier is 1, and the model and the optimiser are the core's.
+The lesson's code makes four changes, each marked "Module 4" in the compute block. `GPTConfig` gains `mup_base_width` (0, the default, means no μP). `base_shapes` builds the same model at the base width on PyTorch's meta device, which stores shape metadata without allocating the parameter data, the way `mup`'s `set_base_shapes` reads them from a base model; `GPT` stores each hidden matrix's $m$ and the output multiplier, `init_weights` divides spreads by $\sqrt m$, and `forward` multiplies the final norm's output by $d_0/d$. `make_optimizer` groups the hidden matrices by $m$, with a learning-rate multiplier `lr_mult` of $1/m$ and decay $\lambda m$. And `train_step` sets each group's rate to the schedule's rate times its `lr_mult`. That last change is the easiest to miss: the core's `train_step` gave every group the same rate at every step, which would silently put every hidden matrix back at $\eta$, so that its updates grow with the width as in standard parametrisation, and `mup`'s README warns about exactly this in hand-written schedulers. Without `mup_base_width` every multiplier is 1, and the model and the optimiser are the core's.
 
-A μP implementation is checked as hand-written gradients are. In Yang and others' **coordinate check**, models of several widths take a few training steps, and one measures how far their activations moved. In standard parametrisation (SP) the change grows with the width; under μP it stays flat. The logits are the exception at initialisation: under μP they start smaller in wider models, like $1/\sqrt d$, and so do attention scores when the head width grows. `mup`'s README calls this transient; Yang and others remove it by starting the output layer and the query matrices at zero, which tied embeddings rule out for the output layer. The compute block runs the check before it sweeps.
+A **coordinate check** looks for systematic growth or shrinkage of typical activations with width. The [`mup` guide](https://github.com/microsoft/mup) plots activation magnitudes. Here we measure RMS changes on the same inputs over a few steps. Roughly constant residual changes across widths support the implementation. Logits require care. If the initial readout terms are centred and weakly correlated, the scaled sum can start on the order of $1/\sqrt d$. Tying can break that assumption, particularly for the input token's own logit. Treat this as a diagnostic, then test transfer with a sweep.
 
 ::: example From width 256 to 768
-The 124M model's sweep runs at width 256: the same 12 blocks with 4 heads of 64, a SwiGLU width of $32\lceil8\times256/3/32\rceil=704$, 22,518,016 parameters and 172,818,432 FLOPs per token, 4.95 times fewer than the full model's 854,654,976. Carried to width 768, the queries, keys, values, attention's output and the MLP's $w_1$ and $w_3$ have three times their base fan-in, $m=3$, and $w_2$ has $m=2{,}048/704=32/11\approx2.91$. Those matrices start with a spread of $0.02/\sqrt3\approx0.0115$, and the projections into the stream with $0.02/\sqrt{24}/\sqrt m$, 0.00236 for $w_o$ and 0.00239 for $w_2$. They learn at $\eta/3$, $w_2$ at $11\eta/32\approx0.344\eta$, with AdamW decay 0.3 and 0.291, so that rate times decay stays $0.1\eta$. The logits are multiplied by $256/768=1/3$. The embedding, the gains, the clipping threshold and Adam's betas keep the sweep's values. A sweep of 5 rates, each run for 5,000 steps of 524,288 tokens, trains the proxy on 13.1 billion tokens, $2.27\times10^{18}$ FLOPs, 26.5% of the 124M run's $8.55\times10^{18}$. A model this cheap could be swept at full width too, for 1.31 runs' compute. μP earns its keep on larger models: for the 1B plan a proxy of width 512 costs 9.5 times less per token than the model (Exercise 4.1), and the same sweep at 1,048,576 tokens per step costs 1.4% of the run.
+The proposed sweep for the 124M model runs at width 256: the same 12 blocks with 4 heads of 64, a SwiGLU width of $32\lceil8\times256/3/32\rceil=704$, 22,518,016 parameters and 172,818,432 FLOPs per token, 4.95 times fewer than the full model's 854,654,976. Carried to width 768, the queries, keys, values, attention's output and the MLP's $w_1$ and $w_3$ have three times their base fan-in, $m=3$, and $w_2$ has $m=2{,}048/704=32/11\approx2.91$. Those matrices start with a spread of $0.02/\sqrt3\approx0.0115$, and the projections into the stream with $0.02/\sqrt{24}/\sqrt m$, 0.00236 for $w_o$ and 0.00239 for $w_2$. They learn at $\eta/3$, $w_2$ at $11\eta/32\approx0.344\eta$, with AdamW decay 0.3 and 0.291, so that rate times decay stays $0.1\eta$. The logits are multiplied by $256/768=1/3$. The embedding, the gains, the clipping threshold and Adam's betas keep the sweep's values. A sweep of 5 rates, each run for 5,000 steps of 524,288 tokens, trains the proxy on 13.1 billion tokens, $2.27\times10^{18}$ FLOPs, 26.5% of the 124M run's $8.55\times10^{18}$. A model this cheap could be swept at full width too, for 1.31 runs' compute. μP earns its keep on larger models: for the 1B plan a proxy of width 512 costs 9.5 times less per token than the model (Exercise 4.1), and the same sweep at 1,048,576 tokens per step costs 1.4% of the run.
 ```check
 p_ = 32*ceiling(Rational(8*256, 3)/32)
 same(p_, 704)
@@ -121,22 +121,22 @@ rounds(Rational(5*5000*2**20*fpb_, 191000*2**20*7538737152)*100, "1.4")
 
 ## The run and the numbers to watch {#run}
 
-The core's schedule is **warmup–stable–decay** (WSD), `wsd` in `core.py`, as a multiplier of the peak rate at step $t$ of $S$:
+The core's **warmup–stable–decay** (WSD) schedule is `wsd` in `core.py`. Here `min_lr_ratio=0`, $0<t_{\rm w}\le t_{\rm d}<S$, and the step index starts at $t=0$. For $t=0,\ldots,S-1$ multiply the peak learning rate by
 $$
-s(t)=\begin{cases}(t+1)/t_{\rm w}, & t<t_{\rm w},\\ 1, & t<t_{\rm d},\\ (S-t)/(S-t_{\rm d}), & t\ge t_{\rm d},\end{cases}
+s(t)=\begin{cases}(t+1)/t_{\rm w}, & t<t_{\rm w},\\ 1, & t_{\rm w}\le t<t_{\rm d},\\ (S-t)/(S-t_{\rm d}), & t\ge t_{\rm d},\end{cases}
 $$
-with the decay starting at $t_{\rm d}=S-\mathrm{round}(0.2S)$ and falling linearly to zero. [Foundation Models, Module 11](../llm/module_11_EN.html#schedules) explains why a warmup protects the first steps, why a decay lowers the final loss (gradient noise keeps the weights jittering above a minimum by an amount that grows with the rate), and why WSD can branch a decay off any checkpoint of its stable phase, so that one run gives models for several lengths. Hägele and others (2024), with models of 124 million parameters among others, found that a constant rate followed by a linear decay over the last 20% of the steps matched a tuned cosine schedule, that longer decays gained little beyond about 20%, and that a decay shaped as $1-\sqrt{u}$, $u$ the share of the decay done, beat the linear one (Exercise 4.2). For the warmup the 124M run takes GPT-3's: the first 375 million tokens (Brown and others, 2020).
+where the decay starts at $t_{\rm d}=S-\mathrm{round}(0.2S)$. Its linear extension reaches zero at $t=S$, just beyond the last update. [Foundation Models, Module 11](../llm/module_11_EN.html#schedules) discusses warmup, gradient noise and how to branch a decay from a stable-phase checkpoint. [Hägele and colleagues](https://arxiv.org/pdf/2405.18392#page=4) tested a linear cooldown over the last 20% of steps. It was competitive with cosine decay in their experiments, and a multiplier $1-\sqrt{u}$, where $u$ measures progress through the cooldown, often did better (Exercise 4.2). For the 124M plan we follow [GPT-3's warmup](https://arxiv.org/pdf/2005.14165#page=43) of about 375 million tokens.
 
-Two guards keep a step from doing damage ([Foundation Models, Module 12](../llm/module_12_EN.html#spikes)). The core's `clip_gradients` rescales the whole gradient when its norm exceeds a threshold, 1.0 as in GPT-3 and PaLM, and returns the norm measured before clipping, which is the number to log. The z-loss adds $\lambda(\log Z)^2$ per token, $Z$ the softmax's normaliser, which pulls $\log Z$ towards 0; PaLM used $\lambda=10^{-4}$ "to encourage the softmax normalizer log(Z) to be close to 0, which we found increases the stability of training" (Chowdhery and others, 2022). The core's `lm_loss` returns the cross-entropy alone for logging, so the logged loss stays comparable with runs without it.
+Two measures can help stabilise training ([Foundation Models, Module 12](../llm/module_12_EN.html#spikes)). `clip_gradients` scales the gradient down when its global norm exceeds a threshold, here 1.0. It returns the norm before clipping for logging. The z-loss adds $\lambda(\log Z)^2$ per token, where $Z$ is the softmax normaliser. [PaLM](https://arxiv.org/pdf/2204.02311#page=10) used $\lambda=10^{-4}$ to encourage $\log Z$ towards zero. This coefficient is separate from AdamW's decay. The core's `lm_loss` returns both the penalised training objective and the cross-entropy alone for logging.
 
-Three numbers come out of every step, and the core logs them. The **training loss** is one batch's cross-entropy, noisy from step to step; the held-out loss, every few hundred steps on fixed windows, is what a run is judged by. The **gradient norm**, before clipping, sets how often clipping acts; a slow drift is common, and in long runs the norm climbs fastest near the end, which Defazio (2025) traces to an interaction of weight decay, normalisation layers and the schedule, while a jump within a few steps goes with a loss spike. The **update/weight ratio**
+Read three statistics together. The **training loss** is the current batch's cross-entropy. It fluctuates, so also evaluate periodically on fixed held-out windows. The **gradient norm** before clipping tells you which steps trigger clipping. An abrupt increase is a reason to inspect the loss and the batch. The **update/weight ratio**
 $$
 r=\frac{\|\theta_{t+1}-\theta_t\|}{\|\theta_t\|},
 $$
-over all matrices, embeddings included, measures how much of the weights a step rewrites. Adam's step has a size set by the learning rate, not by the gradient, so $r$ follows the schedule: it rises with the warmup, drifts down through the stable phase, and falls with the rate in the decay. A ratio that climbs during the stable phase means the steps are growing relative to the weights, because the weights are shrinking or Adam's steps are lengthening, and either is worth understanding.
+uses all matrix parameters, including embeddings, and is measured on logging steps. Adam's update depends on both the learning rate and the history of gradients. A rise in $r$ during the stable phase could mean that updates are growing, that weights are shrinking, or both. Inspect the numerator and denominator separately.
 
 ::: example The 124M run's schedule
-GPT-3's 375 million tokens of warmup are 715 steps of 524,288 tokens. Of the run's 19,073 steps, `wsd` holds the peak until step $19{,}073-\mathrm{round}(0.2\times19{,}073)=15{,}258$ and decays over the last 3,815, to $\eta/3{,}815$ at the last step. A model for 10,000 steps branches off the same run: decay the checkpoint of step 8,000 over 2,000 steps, a fifth of the cost of a separate run. Clipping at 1.0 rescales a gradient of norm 1.6 by 0.625 and leaves one of 0.84 alone. In the compute block's run the mean $\log Z$ ends at 7.89, where PaLM's z-loss adds about $10^{-4}\times7.89^2\approx0.0062$ nats per token, 0.14% of the held-out loss of 4.567 nats, and pulls on $\log Z$ with a gradient of $2\times10^{-4}\times7.89\approx0.0016$.
+A warmup of 375 million tokens takes about 715 steps of 524,288 tokens. In 19,073 steps, `wsd` starts the decay at index $19{,}073-\mathrm{round}(0.2\times19{,}073)=15{,}258$. The last 3,815 steps start at the peak and end at $\eta/3{,}815$. For a 10,000-step model, resume after 8,000 updates and decay over another 2,000 at a fifth of the cost of a separate run. Clipping at 1.0 scales a gradient of norm 1.6 by about 0.625 and leaves one of 0.84 alone. In the lab, the final mean $\log Z$ over 8 probe windows is 7.89. At this value the penalty is $10^{-4}\times7.89^2\approx0.0062$ nats and its derivative with respect to $\log Z$ is $2\times10^{-4}\times7.89\approx0.0016$. For scale, 0.0062 is about 0.14% of the 4.567 nats measured on a different set of 128 windows. To get the mean penalty, square before averaging. The square of the mean omits $\operatorname{Var}(\log Z)$.
 ```check
 rounds(Rational(375*10**6, 524288), "715")
 same(round(Rational(2, 10)*19073), 3815)
@@ -154,7 +154,7 @@ same(19073*524288, 9999745024)
 ```
 :::
 
-On GPUs the run is the same code with the series' 124M configuration. Module 9 planned it: 19,073 steps of 512 sequences on one node of eight H100s, 64 sequences per GPU with no accumulation, at an assumed 40% MFU about 45 minutes of training. Module 9 wrote out the 1B run's configuration with its learning rate left open, as `PEAK_LR`, for a sweep like this lesson's to supply; the 124M run's configuration leaves it open in the same way. On a GPU it needs a step that autocasts on the GPU, since `train_step`'s `torch.autocast("cpu")` leaves CUDA tensors in float32, and that keeps this lesson's change to the learning rate: Module 3's `fast_step`, with its rate set as `train_step` now sets it.
+The following configuration is a template for Module 9's plan. Set `PEAK_LR` from a proxy sweep. With 512 sequences per step on eight H100s (64 per GPU, no accumulation), 19,073 steps would take about 45 minutes at an assumed 40% MFU. The CPU loop alone cannot run this plan. Use Module 3's distributed setup with distinct batches per rank, move the model to CUDA before constructing its optimiser, and synchronise gradients. Adapt `fast_step` to use GPU autocast and the per-group rate logic in this lesson's `train_step`. The latter's `torch.autocast("cpu")` cannot enable CUDA autocast.
 
 ```python norun
 # The series' 124M model in this lesson's classes, on one node of eight GPUs (Module 9's plan):
@@ -175,7 +175,7 @@ sweep = replace(run, steps=5_000)                        # one proxy run per rat
 ```
 
 ::: compute A sweep at two widths, and a run
-The project's data, model and training code as Module 3 left it, with its `fused` option and `Recompute` wrapper, and with μP added in the four places marked "Module 4"; the helpers for several processes are left out. Without `mup_base_width` it computes what the core computes; the training log prints losses to 2 decimals, so that it reproduces on other CPUs. The data use a vocabulary of 1,024 instead of the project's 8,192: at these widths an output layer over 8,192 tokens would hold most of the weights and take most of the time, while with 1,024 the blocks of the width-128 model hold 75% of its weights, as the 124M model's hold 69% of its. The models have 2 blocks of heads 16 wide. First the coordinate check, at widths 32 to 256 in SP and under μP with base width 32: 5 Adam steps at a rate of $2^{-10}$, without clipping, and the RMS change of the residual stream (the last block's output) and of the logits on 8 held-out windows. Then the sweep: held-out bits per byte after 40 steps of 8 × 64 tokens, at rates from $2^{-12}$ to $2^{-6}$, for width 32 and for width 128 in both parametrisations. Then the width-32 model, the one the sweep tuned, at $2^{-8}$ for 640 steps of 16 × 64 tokens, with WSD, clipping at 1 and a z-loss of $10^{-4}$, its log every 64 steps; at step 512, where the decay starts, its checkpoint goes into a freshly built model, which runs the last 128 steps without the decay.
+The lab adds μP to Module 3's single-process code, keeping `fused` and `Recompute`. Leave `mup_base_width` at zero for standard parametrisation. The training log rounds cross-entropy to 2 decimals. Results can vary across CPUs. We reduce the vocabulary from 8,192 to 1,024 so the blocks hold 75% of the width-128 model's weights, close to 69% for the 124M plan. All models have 2 blocks and head width 16. For the coordinate check, take 5 unclipped AdamW steps at $2^{-10}$ at widths 32 to 256, in SP and in μP with base width 32. Measure RMS changes of the last block's output and the logits on 8 fixed probe windows. Sweep four peak rates from $2^{-12}$ to $2^{-6}$ for 40 steps of 8 × 64 tokens. Evaluate models and an add-one unigram baseline on the same first 128 complete held-out windows (8,192 targets). Finally, train at width 32 with peak rate $2^{-8}$ for 640 steps of 16 × 64 tokens, using WSD, clipping at 1 and z-loss coefficient $10^{-4}$. Log every 64 steps. From the checkpoint after 512 updates, repeat the last 128 steps at the peak rate to compare with decay.
 ```python
 import atexit
 import contextlib
@@ -197,7 +197,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.utils.checkpoint
 
-torch.set_num_threads(1)   # float results can depend on the thread count; one thread reproduces anywhere
+torch.set_num_threads(1)   # reduce thread-count variation; results can still depend on hardware and libraries
 
 # ---------------------------------------------------------------------------------------------- data
 
@@ -218,7 +218,7 @@ def split_documents(docs, val_share=0.05):
 
 def train_tokenizer(texts, vocab_size=8192):
     """A byte-level BPE tokenizer (GPT-2's pre-tokenizer and byte alphabet) with an end-of-text token.
-    Needs tokenizers 0.23: version 1.0 has no trainer."""
+    Uses tokenizers 0.23.3. Versions 1.0.0 and 1.0.1 lack the Python trainer API."""
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
     tok = Tokenizer(models.BPE())
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
@@ -404,7 +404,7 @@ class Block(nn.Module):
 def base_shapes(cfg):
     """Module 4. The parameter shapes of the same model at the muP base width, as mup's base model gives
     them: the heads scale with the width at a fixed head width, so attention's 1/sqrt(head width) needs no
-    change. Built on the meta device, which stores nothing and draws no random numbers."""
+    change. Built on the meta device to obtain shapes without allocating storage for parameter values."""
     b, head_dim = cfg.mup_base_width, cfg.width // cfg.heads
     assert b % head_dim == 0 and (b // head_dim) * cfg.kv_heads % cfg.heads == 0, "base heads must be whole"
     base = replace(cfg, width=b, heads=b // head_dim, kv_heads=b // head_dim * cfg.kv_heads // cfg.heads,
@@ -438,8 +438,8 @@ class GPT(nn.Module):
         self.init_weights()
 
     def init_weights(self):
-        """Normal(0, 0.02) matrices and embeddings; the two projections per block that write into the
-        residual stream get 0.02 / sqrt(2L), so the stream's variance does not grow with depth (GPT-2).
+        """Gaussian (std 0.02) matrices and embeddings; the two projections per block that write into the
+        residual stream get 0.02 / sqrt(2L) to limit variance growth with depth at initialisation.
         Biases start at 0 and norm gains at 1. Under muP a hidden matrix's spread is divided by sqrt(m),
         so its variance goes as 1/fan-in, as mup.init.normal_ does. Seed torch before building a model."""
         for name, p in self.named_parameters():
@@ -481,7 +481,7 @@ class GPT(nn.Module):
 
 def lm_loss(logits, targets, z_loss=0.0):
     """Mean next-token cross-entropy in nats, computed in float32, plus z_loss x mean(log Z^2) (PaLM),
-    which keeps the softmax's log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
+    which encourages a softmax log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
     logits = logits.float()
     ce = F.cross_entropy(logits.flatten(0, 1), targets.flatten())
     if not z_loss:
@@ -504,7 +504,7 @@ class Recompute(nn.Module):
 @torch.no_grad()
 def generate(model, idx, n_new, temperature=1.0, top_k=None, seed=0):
     """Append n_new tokens to idx (batch, length), each drawn from the model's distribution at the last
-    position, with the logits divided by the temperature and, if top_k is set, only the top_k likeliest."""
+    position, with the logits divided by the temperature and, if top_k is set, scores at or above the kth largest."""
     gen = torch.Generator().manual_seed(seed)
     was_training = model.training
     model.eval()
@@ -528,14 +528,14 @@ class TrainConfig:
     schedule: str = "wsd"       # "wsd", "cosine" or "constant"
     warmup: int = 30
     decay_frac: float = 0.2     # WSD: the share of the steps spent decaying
-    min_lr_ratio: float = 0.0   # the final learning rate as a share of lr
+    min_lr_ratio: float = 0.0   # target rate as a share of lr; WSD reaches it just beyond the last update
     weight_decay: float = 0.1
     beta1: float = 0.9
     beta2: float = 0.95
     clip: float = 1.0           # 0: no clipping (the gradient norm is still measured)
     z_loss: float = 0.0
     bf16: bool = False          # bfloat16 autocast for the forward pass
-    fused: bool = False         # new in Module 3: AdamW's whole update in one fused kernel
+    fused: bool = False         # new in Module 3: request fused AdamW where supported
 
 
 def wsd(step, total, warmup, decay_frac=0.2, min_ratio=0.0):
@@ -568,7 +568,7 @@ def learning_rate(step, tc):
 def make_optimizer(model, tc):
     """AdamW with weight decay on the matrices of the linear layers only. Gains and biases are not
     decayed (decay would pull a gain towards 0, not 1), nor are embedding tables: AdamW decays every row
-    at every step, while a row learns only when its token appears, so decay would erode rare tokens.
+    at every step. A tied output can give a row gradients even when its ID is absent from the inputs.
     With tied embeddings the shared matrix counts as an embedding. Module 4: under muP a hidden matrix
     with width multiplier m learns at lr / m and is decayed at weight_decay x m, which keeps PyTorch's
     decay per step, lr x weight_decay, as it was (mup's MuAdamW). Each group's lr_mult is the factor
@@ -641,8 +641,8 @@ def train_step(model, opt, loader, tc, step, measure=True):
 
 def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=False):
     """Steps start to stop (default tc.steps) of a run. Returns one statistics dict per step, with the
-    seconds since start; the update ratio is measured on logging steps only. Printed lines hold only
-    reproducible numbers; timings vary from run to run and machine to machine."""
+    seconds since start; the update ratio is measured on logging steps only. Printed lines omit
+    timings, which vary from run to run. Numerical results can also depend on the hardware and libraries."""
     history, t0 = [], time.perf_counter()
     for step in range(start, tc.steps if stop is None else stop):
         logging = (step + 1) % log_every == 0
@@ -658,8 +658,8 @@ def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=Fa
 @torch.no_grad()
 def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64):
     """Held-out loss over consecutive windows from the start of a split, the same every time: mean nats
-    per token, and bits per byte (total bits over the bytes of text the targets stand for), which
-    does not depend on the tokenizer. max_windows=None scores the whole split."""
+    per token, and bits per byte (total bits divided by the bytes of the scored targets).
+    max_windows=None scores all complete windows, omitting the first token and any incomplete tail."""
     n = (len(tokens) - 1) // context
     n = n if max_windows is None else min(n, max_windows)
     was_training = model.training
@@ -677,7 +677,7 @@ def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64)
 
 
 def save_checkpoint(path, model, opt, loader, step):
-    """Everything a resumed run needs to continue exactly: weights, optimiser moments, the step (which
+    """Resume this CPU run in the same configuration: weights, optimiser moments, the step (which
     fixes the learning rate), the loader's position and torch's random state."""
     torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "loader": loader.state_dict(),
                 "step": step, "torch_rng": torch.get_rng_state()}, path)
@@ -705,7 +705,7 @@ def toy(width, mup):
                      mup_base_width=BASE if mup else 0)
 
 
-# 1. Coordinate check: how far 5 Adam steps at lr 2^-10 move the residual stream and the logits
+# 1. Coordinate check: how far 5 AdamW steps at lr 2^-10 move the residual stream and the logits
 probe = Loader(data.val, 8, T, seed=7).next_batch()[0]
 widths, after5 = (32, 64, 128, 256), {}
 print(f"coordinate check: RMS change after 5 steps at lr 2^-10, widths {widths}")
@@ -730,8 +730,9 @@ for mup in (False, True):
 print("  at the base width muP is the standard model, bit for bit:", torch.equal(after5[False, 32], after5[True, 32]))
 
 # 2. Learning-rate sweep, 40 steps of 8 x 64 tokens: width 32, and width 128 standard and muP
-counts = np.bincount(data.train, minlength=V) + 0.5   # for reference: a model of token frequencies alone
-unigram = -np.log(counts / counts.sum())[data.val[1:]].sum() / math.log(2) / data.token_bytes[data.val[1:]].sum()
+counts = np.bincount(data.train, minlength=V) + 1.0   # add one, as in Module 2
+targets = data.val[1:1 + 128 * T]   # the same targets as evaluate(..., max_windows=128) below
+unigram = -np.log(counts / counts.sum())[targets].sum() / math.log(2) / data.token_bytes[targets].sum()
 exps = (-12, -10, -8, -6)
 print(f"held-out bits per byte after 40 steps at learning rates 2^{exps} (token frequencies alone: {unigram:.3f})")
 for width, mup in ((32, False), (128, False), (128, True)):
@@ -784,7 +785,7 @@ coordinate check: RMS change after 5 steps at lr 2^-10, widths (32, 64, 128, 256
   muP stream 3.4e-03  3.1e-03  3.0e-03  3.1e-03
   muP logits 2.4e-02  1.9e-02  1.5e-02  1.4e-02
   at the base width muP is the standard model, bit for bit: True
-held-out bits per byte after 40 steps at learning rates 2^(-12, -10, -8, -6) (token frequencies alone: 3.509)
+held-out bits per byte after 40 steps at learning rates 2^(-12, -10, -8, -6) (token frequencies alone: 3.437)
   width  32 SP : 3.909  3.695  3.463  3.465   within 0.05 of its best from 2^-8
   width 128 SP : 3.651  3.459  3.479  3.500   within 0.05 of its best from 2^-10
   width 128 muP: 3.894  3.678  3.462  3.469   within 0.05 of its best from 2^-8
@@ -810,11 +811,11 @@ held-out, step 640 without the decay         4.628 nats/token, 2.624 bits/byte
 ```
 :::
 
-The coordinate check comes out as the theory says. In SP the residual stream moved 59 times as far at width 256 as at width 32, for 8 times the width, and the logits 28 times as far. Under μP the stream moved $3.0\times10^{-3}$ to $3.4\times10^{-3}$ at every width. The logits' change under μP falls from $2.4\times10^{-2}$ to $1.4\times10^{-2}$: part of it passes through the random initial output weights, whose contribution shrinks with the width under μP, the transient described above. At width 32 the two parametrisations are the same model, bit for bit, as they must be.
+At 8 times the width (256 versus 32), the RMS change in SP grew by a factor of about 59 for the residual stream and 28 for the logits. Under μP the stream changed by $3.0\times10^{-3}$ to $3.4\times10^{-3}$ across widths. The logits changed less at greater width, from $2.4\times10^{-2}$ to $1.4\times10^{-2}$. This short probe cannot isolate the cause. At width 32 all multipliers are 1. The code checks that after five updates both versions produce exactly equal logits on the probe.
 
-The sweep shows what the toy can show and where it stops. Under μP the width-128 curve lies on the width-32 curve, within 0.017 bits per byte at every rate. In SP the wide model learns as if its rate were four or more times higher: at $2^{-12}$ it is at 3.651, already ahead of the narrow model at $2^{-10}$, and it comes within 0.05 bits per byte of its best from $2^{-10}$, where the other two need $2^{-8}$. At the top rate it is the worst of the three, 0.035 behind the narrow model, the first sign of the fall at high rates that Foundation Models, Module 11 saw in wider SP models. So the curve moves by the width ratio in SP and stays put under μP. Runs with three other seeds, for the weights and for the batches, kept these orderings and the three turning points; what moved was each wide model's gap to the narrow one at the top rate, by a few hundredths, and which rate gave the lowest loss, $2^{-8}$ or $2^{-6}$, because the curves are flat there. What the toy cannot show is a sharp optimum. After 40 steps at $2^{-8}$ and $2^{-6}$ the width-32 model and the μP width-128 model end within 0.007 bits per byte of one another, and the SP width-128 model's best is 3.459: all on a plateau barely below the 3.509 of token frequencies alone. The models have learned which tokens are common and little else. Finding the optimum takes runs long enough to leave the plateau, hundreds of steps for every rate: on this machine, more than ten minutes of one core for the three curves. Nor does the toy reach Yang and others' minimum sizes for reliable transfer (width 256, depth 4, batch 32, sequence 128, 5,000 steps), nor show that the wide model is better than the narrow one at the transferred rate. Those are the proxy sweep's job on GPUs.
+Compare the smallest tested rate within 0.05 bits per byte of each row's best. Width 128 in SP reaches that range at $2^{-10}$, one grid interval (a factor of four) below $2^{-8}$ for the other two rows. Its score of 3.651 at $2^{-12}$ already beats the narrow model's 3.695 at $2^{-10}$, yet at the highest rate it trails by 0.035. Under μP the width-128 curve stays within 0.017 of the width-32 curve at all four points. Even the best score, 3.459, is 0.022 bits per byte worse than the matched unigram's 3.437. These short runs show a shift in the useful range on this grid. They cannot establish a precise optimum or reliable transfer to a large model.
 
-The run's log reads as a healthy run's. The training loss fell from 6.07 at step 64 to 4.59 at step 512 and 4.45 at the end; held out, it went from 3.933 bits per byte before training to 2.649 at the end of the stable phase and 2.590 after the decay. The model is still learning, and the decay still paid: the same 128 steps at the peak rate reached 2.624, so the decay gained 0.034 bits per byte, and about as much in runs with other seeds, the gain that Foundation Models, Module 11 puts down to gradient noise. The run is long for its model, 11 tokens per parameter; the 124M run will see 81. The update/weight ratio did what the schedule says: $2.2\times10^{-2}$ after the warmup, drifting down to $5.5\times10^{-3}$ at the end of the stable phase, then $5.1\times10^{-5}$ at the last step, 108 times lower, as the rate fell 128 times. The gradient norm drifted up from 0.21 to 0.84 and crossed the threshold on 3 of the 640 steps, which clipping rescaled. The z-loss did not hold $\log Z$ near zero: it rose from 6.94, about $\ln1{,}024$, since the untrained model's logits are near zero, to 7.89. Its pull is weak, and what it guards against, logits drifting to where 16-bit numbers lose resolution, belongs to long runs in bf16. The samples are what 59,552 parameters and 655,360 tokens buy: frequent words, plausible fragments and punctuation, and no sense.
+Training cross-entropy fluctuates, from 6.07 at step 64 to 4.59 at step 512 and 4.45 at the end. Held-out bits per byte fall from 3.933 before training to 2.649 after 512 steps. Starting there, 128 more steps with decay give 2.590 versus 2.624 at the peak rate, a gain of 0.034 in this run. That is 11 tokens per parameter for the full trajectory, compared with 81 in the 124M plan. The update/weight ratio goes from $2.2\times10^{-2}$ at the end of warmup to $5.5\times10^{-3}$ at the end of the stable phase and $5.1\times10^{-5}$ on the last step. The last drop is about 108-fold as the rate falls 128-fold. The logged gradient norm rises from 0.21 at step 64 to 0.84 at step 576, then ends at 0.80. Clipping acts on 3 of 640 steps. Despite the z-loss, mean $\log Z$ on the probe rises from 6.94, near $\ln1{,}024$, to 7.89. A run without the penalty would be needed to estimate its effect. The samples contain familiar fragments and punctuation but lack coherent sentences.
 
 ::: example Reading the run's numbers
 The stream's change in SP grew from $3.4\times10^{-3}$ to $2.0\times10^{-1}$, a factor of 59, and the logits' from $2.4\times10^{-2}$ to $6.7\times10^{-1}$, 28. Under μP the width-128 curve differs from the width-32 one by $-0.015$, $-0.017$, $-0.001$ and $+0.004$ bits per byte. In the run, the decay's rate at step 576 is $2^{-8}\times65/128\approx2.0\times10^{-3}$ and at step 640 $2^{-8}/128\approx3.1\times10^{-5}$, as logged. The run trained on $640\times16\times64=655{,}360$ tokens, 11.0 per parameter; the width-128 model, with 8.95 times the parameters, would need as many times the steps for the same ratio.
@@ -825,7 +826,9 @@ same([Rational(3894 - 3909, 1000), Rational(3678 - 3695, 1000), Rational(3462 - 
 same(Rational(3500 - 3465, 1000), Rational(35, 1000))
 holds(Rational(3651, 1000) < Rational(3695, 1000))
 same(max(3463, 3465, 3462, 3469) - min(3463, 3465, 3462, 3469), 7)
-holds(Rational(3459, 1000) < Rational(3509, 1000))
+holds(Rational(3437, 1000) < Rational(3459, 1000))
+same(Rational(3459 - 3437, 1000), Rational(22, 1000))
+same(128*64, 8192)
 rounds(Rational(2*(4*128**2 + 3*128*352 + 2*128), 533120)*100, "75")
 same(32*ceiling(Rational(8*128, 3)/32), 352)
 rounds(Rational(84953088, 123587328)*100, "69")
@@ -848,7 +851,7 @@ rounds(log(1024), "6.93")
 ## Exercises {#exercises}
 
 :::: exercise A proxy for the 1B plan {#ex-4-1} ★
-Module 9's 1B model has $L=22$, $d=2{,}048$, 32 heads of 64 with 4 key-value heads, $d_{\rm ff}=5{,}632$, $V=50{,}304$ and $T=2{,}048$. Why can its μP sweep not run at width 256 with heads of 64? At width 512, with 8 heads, 1 key-value head and $d_{\rm ff}=1{,}408$, what are the width multipliers, the initial spreads (0.02, and $0.02/\sqrt{2L}$ for the projections into the stream), the learning rates and AdamW decays of the hidden matrices, and the logits' multiplier? How much cheaper is a token of the proxy than one of the model, whose FLOPs per token are 7,538,737,152?
+Module 9's 1B model has $L=22$, $d=2{,}048$, 32 heads of 64 with 4 key-value heads, $d_{\rm ff}=5{,}632$, $V=50{,}304$ and $T=2{,}048$. Why does width 256 fail if the μP sweep preserves both the head width of 64 and the ratio of query heads to key-value heads? At width 512, with 8 heads, 1 key-value head and $d_{\rm ff}=1{,}408$, what are the width multipliers, the initial spreads (0.02, and $0.02/\sqrt{2L}$ for the projections into the stream), the learning rates and AdamW decays of the hidden matrices, and the logits' multiplier? How much cheaper is a token of the proxy than one of the model, whose FLOPs per token are 7,538,737,152?
 ::: solution
 At width 256 the proxy would have 4 heads of 64, and keeping the model's 8 query heads per key-value head would leave it half a key-value head. Width 512 has 8 heads and 1 key-value head, multi-query attention. Every hidden matrix then has four times its base fan-in: $2{,}048/512=4$ for the queries, keys, values, $w_1$ and $w_3$, $(32\times64)/(8\times64)=4$ for attention's output, and $5{,}632/1{,}408=4$ for $w_2$; so $m=4$ throughout. The spreads are $0.02/\sqrt4=0.01$ and $0.02/\sqrt{44}/2\approx0.00151$; the hidden matrices learn at $\eta/4$ with decay 0.4, so that rate times decay stays $0.1\eta$; the logits are multiplied by $512/2{,}048=1/4$. A block of the proxy has $2\times512^2+2\times512\times64+3\times512\times1{,}408=2{,}752{,}512$ multiplying weights, so a token costs $6\times(22\times2{,}752{,}512+50{,}304\times512)+12\times22\times512\times2{,}048=794{,}689{,}536$ FLOPs, 9.5 times fewer than the model's.
 ```check
@@ -872,9 +875,9 @@ rounds(Rational(7538737152, fq_), "9.5")
 ::::
 
 :::: exercise A different cooldown {#ex-4-2} ★★
-Hägele and others' decay replaces the linear multiplier $1-u$, where $u$ is the share of the decay done, by $1-\sqrt u$. For the 124M run's decay of 3,815 steps, what is each multiplier halfway through the decay, how many steps does each take to halve the rate, and what is each one's mean over the decay? Write the core's `wsd` with this shape.
+Hägele and others' decay replaces the linear multiplier $1-u$, where $u$ is the share of the decay done, by $1-\sqrt u$. For the 124M run's decay of 3,815 steps, what is each multiplier halfway through the decay, how many steps does each take to halve the rate, and what is each one's continuous mean over the decay? Write the core's `wsd` with this shape.
 ::: solution
-Halfway, $u=\tfrac12$: the linear multiplier is 0.5 and $1-\sqrt{0.5}\approx0.293$. The linear one halves the rate after half the decay, 1,907.5 steps, so about 1,908; $1-\sqrt u=\tfrac12$ needs $u=\tfrac14$, about 954 steps. Over the decay the means are $\int_0^1(1-u)\,du=\tfrac12$ and $\int_0^1(1-\sqrt u)\,du=1-\tfrac23=\tfrac13$: the new shape spends a third less of the peak rate in the decay, and drops it faster at first. In code, only the last line of `wsd` changes:
+Halfway, $u=\tfrac12$: the linear multiplier is 0.5 and $1-\sqrt{0.5}\approx0.293$. The linear one halves the rate after half the decay, 1,907.5 steps, so about 1,908; $1-\sqrt u=\tfrac12$ needs $u=\tfrac14$, about 954 steps. The continuous means (slightly below the averages over discrete steps, which omit the endpoint) are $\int_0^1(1-u)\,du=\tfrac12$ and $\int_0^1(1-\sqrt u)\,du=1-\tfrac23=\tfrac13$: the new shape has a mean one third lower and drops faster at first. For a zero endpoint the following version of `wsd` implements this decay.
 ```python norun
 def wsd_sqrt(step, total, warmup, decay_frac=0.2):
     """Warmup-stable-decay with the decay shaped as 1 - sqrt(share of the decay done) (Hägele and others)."""
@@ -901,9 +904,9 @@ same(1 - Rational(1, 3)/Rational(1, 2), Rational(1, 3))
 ::::
 
 :::: exercise Why the embedding keeps its rate {#ex-4-3} ★★★
-Under μP the hidden matrices' learning rate falls as $1/m$ while the tied embedding keeps $\eta$. (a) Adam moves each entry of an embedding row by about $\eta$ in a step. Show that the row's change relative to its initial spread does not depend on the width, and evaluate it at the compute block's peak rate. (b) The same matrix scores tokens: logit $z_j=e_j\cdot\hat x\times d_0/d$, with $\hat x$ the final norm's output, whose entries have size about 1. If the update of $e_j$ has entries of size $\eta$ with the signs of $\hat x$, show that the logit changes by about $\eta d_0$ at any width, and by $\eta d$ without the multiplier. (c) PyTorch's AdamW multiplies each weight by $1-\eta_g\lambda_g$ per step. Show that a hidden group with $\eta_g=\eta/m$ and $\lambda_g=\lambda m$ decays as the base model does, and find what share of its decay per step a hidden matrix of the 124M model would keep if $\lambda$ were left at 0.1.
+Under μP the hidden matrices' learning rate falls as $1/m$ while the tied embedding keeps $\eta$. (a) Suppose an Adam update moves each entry of an embedding row by about $\eta$ (as in a first step with sufficiently large gradients). Show that the row's change relative to its initial spread does not depend on the width, and evaluate it at the compute block's peak rate. (b) The same matrix scores tokens: logit $z_j=e_j\cdot\hat x\times d_0/d$, with $\hat x$ the final norm's output, whose entries have size about 1. Holding $\hat x$ fixed, if the update of $e_j$ has entries of size $\eta$ with the signs of $\hat x$, show that the logit changes by about $\eta d_0$ at any width, and by $\eta d$ without the multiplier. (c) PyTorch's AdamW multiplies each weight by $1-\eta_g\lambda_g$ per step. Show that a hidden group with $\eta_g=\eta/m$ and $\lambda_g=\lambda m$ decays as the base model does, and find what share of its decay per step a hidden matrix of the 124M model would keep if $\lambda$ were left at 0.1.
 ::: solution
-(a) The row starts with entries of spread $\sigma$, independent of the width, and moves by about $\eta$ per entry, so the relative change is about $\eta/\sigma$ whatever $d$ is: no width factor is needed. At the run's peak rate a step of $\eta=2^{-8}$ per entry against $\sigma=0.02$ is about 0.195, a fifth of the initial spread, for every token in the batch. (b) The update changes the logit by $\Delta e_j\cdot\hat x\times d_0/d\approx\eta\sum_{i=1}^d|\hat x_i|\times d_0/d\approx\eta d\times d_0/d=\eta d_0$: the $d$ terms add coherently, and the multiplier cancels their number. Without it the change is $\eta d$, three times larger at 768 than at 256, which is the drift μP removes. (c) $1-(\eta/m)(\lambda m)=1-\eta\lambda$, the base model's factor. With $\lambda$ left at 0.1 the factor is $1-\eta\lambda/m$: the 124M model's hidden matrices, at $m=3$ (and 2.91 for $w_2$), would keep a third (and 11/32) of their decay per step, a regularisation that weakens as the model widens, which is what Yang and others' rule that AdamW's decay be independent of the width forbids.
+(a) The row starts with entries of spread $\sigma$, independent of the width, and moves by about $\eta$ per entry, so the relative change is about $\eta/\sigma$ whatever $d$ is: no width factor is needed. At the run's peak rate a step of $\eta=2^{-8}$ per entry against $\sigma=0.02$ is about 0.195, a fifth of the initial spread, under the assumed update. (b) The update changes the logit by $\Delta e_j\cdot\hat x\times d_0/d\approx\eta\sum_{i=1}^d|\hat x_i|\times d_0/d\approx\eta d\times d_0/d=\eta d_0$: the $d$ terms add coherently, and the multiplier cancels their number. Without it the change is $\eta d$, three times larger at 768 than at 256, which is the drift μP removes. (c) $1-(\eta/m)(\lambda m)=1-\eta\lambda$, the base model's factor. With $\lambda$ left at 0.1 the factor is $1-\eta\lambda/m$: the 124M model's hidden matrices, at $m=3$ (and 2.91 for $w_2$), would keep a third of their decay per step (11/32 for $w_2$). This would weaken shrinkage as the model widens.
 ```check
 eta3_, lam3_, m3_ = symbols("eta3_ lam3_ m3_", positive=True)
 same(simplify(1 - (eta3_/m3_)*(lam3_*m3_) - (1 - eta3_*lam3_)), 0)
@@ -926,15 +929,15 @@ same(1/Rational(32, 11), Rational(11, 32))
 - [ ] Because PyTorch's AdamW ignores the learning rate of all but the first group
 > The core's `train_step` assigned one rate to every group, which silently undoes μP; `mup`'s README warns about it for hand-written schedulers.
 
-? What shows, in a coordinate check, that μP is implemented correctly?
+? Which result in a coordinate check supports the μP implementation?
 - [ ] The wider models reach a lower loss after a few steps
 - [x] How far the activations move in a few steps stays about the same at every width
 - [ ] The gradient norm grows in proportion to the width
 > In the compute block the residual stream moved $3.0\times10^{-3}$ to $3.4\times10^{-3}$ at widths 32 to 256 under μP, and 59 times further at 256 than at 32 in SP.
 
-? What can a warmup–stable–decay run do that a cosine schedule cannot?
+? Why use warmup–stable–decay when several training lengths must share a common prefix, compared with a cosine decay set separately for each length?
 - [ ] Train without a warmup
 - [x] Branch a decay off any checkpoint of its stable phase, giving models for several lengths from one run
 - [ ] Reach a lower loss than any cosine schedule
-> A cosine schedule's shape is fixed by the run's length; in WSD the stable phase does not depend on it, as the compute block's branch at step 512 shows.
+> With fixed warmup, the constant-rate phase can be extended before branching. A cosine decay tied to each run's length generally gives different rates soon after warmup.
 ```

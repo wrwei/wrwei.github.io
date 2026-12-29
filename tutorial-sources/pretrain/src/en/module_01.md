@@ -3,32 +3,36 @@ title: From NumPy to PyTorch
 part: 1
 minutes: 90
 needs: Foundation Models and Pre-training, Modules 4 and 5; Python
-lead: Rebuild Foundation Models' toy decoder with PyTorch's tensors, autograd and modules, show that it is the same model, and set up the optimiser, the schedule and the seeds the rest of the series builds on.
+lead: Port a small NumPy decoder to PyTorch and test its loss, gradients and training curve. Then choose which weights to decay and how to reproduce the run.
 goals:
-  - Port a NumPy model to tensors, autograd and `nn.Module`, and check the port against the original: the same loss to within two units in the last place of float64 at initialisation, and Module 5's 2.479 bits after training
+  - Compare two PyTorch implementations with NumPy at initialisation and after 1,000 steps, including the held-out loss of 2.479 bits per token
   - Set up AdamW with parameter groups and a learning-rate schedule written as a function of the step; the series' 124M model decays 84,934,656 of its 123,587,328 parameters, 68.7%
-  - Make a run repeat bit for bit on one machine, and know what to compare across machines, thread counts and precisions: losses, not float32 weights
+  - Test exact resumption under fixed conditions and choose tolerances for comparisons across precisions, machines and thread counts
 ---
 
-Foundation Models and Pre-training trains its decoders in NumPy, with every gradient written out by hand ([Foundation Models, Module 5](../llm/module_05_EN.html#training)). That is the right way to see what training does and the wrong way to run it: every new layer needs a new backward pass, NumPy runs on the CPU, and a model of 124 million parameters needs GPUs. Teams that pretrain use a framework, and this series uses PyTorch, version 2.16. This lesson ports Module 5's two-block decoder to PyTorch twice, first line by line and then as the class the rest of the series trains, the project's `GPT`, and checks each port against the NumPy original: the same weights must give the same loss and the same gradients, and training must reach Module 5's 2.479 bits. Along the way it sets up what every later lesson keeps: AdamW with parameter groups, a schedule written as a function of the step, and the seed and the single thread that make a run repeat exactly. From here on, each lesson changes one thing, the data, the speed, the model or the number of devices, against a reference known to be right.
+How can we tell whether switching frameworks has changed the model? [Foundation Models, Module 5](../llm/module_05_EN.html#training) gives us a useful reference. Its NumPy decoder has two blocks and a hand-written backward pass. We can copy its weights into PyTorch, feed both models the same batch and compare every gradient. Then we can ask whether the two models learn at the same rate on exactly the same sequence of batches.
+
+We do this twice in PyTorch 2.16, first by translating the operations directly and then by configuring the `GPT` class used throughout this course. A model with 124 million parameters can run on a CPU given enough memory. The attraction of PyTorch is that the same model can also use GPU kernels, automatic differentiation and distributed training. We will count the large model here and train the small one.
 
 ## Tensors, modules and autograd {#tensors}
 
-A **tensor** is PyTorch's array: numbers with a shape, a **dtype** and a **device**. Most NumPy code carries over as it is: `@`, broadcasting, indexing and reductions behave alike, with `dim=` where NumPy says `axis=`. `torch.from_numpy(a)` wraps a NumPy array without copying, so the two share memory, while `torch.tensor(a)` copies. The defaults differ. NumPy computes in float64; PyTorch creates floating-point tensors, and the parameters of its layers, in float32 (`torch.get_default_dtype()`), but a tensor made from a NumPy array keeps the array's dtype. Mixing the two fails loudly: a float32 `nn.Linear` given float64 inputs raises "mat1 and mat2 must have the same dtype". Training runs in float32, with the matrix products in bf16 once Module 3 makes it fast. A port is checked in float64, where rounding is too small to hide a bug.
+A **tensor** has a shape, a **dtype** and a **device**. Matrix multiplication (`@`), broadcasting and reductions work much as in NumPy, with `dim=` in place of `axis=`. For a supported NumPy array `a`, `torch.from_numpy(a)` shares its CPU storage and preserves its dtype. Writing through either view of a writable array changes both. `torch.tensor(a)` makes a copy. Try constructing a vector from `[1.0]`. NumPy normally chooses float64, whereas PyTorch defaults to float32, also the usual dtype of a new `nn.Linear`. Passing a float64 vector to that layer outside autocast raises a dtype error. For this comparison we explicitly use float64 for both the inputs to linear layers and their weights.
 
-The device says where the numbers live and where operations on them run: `"cpu"`, `"cuda"` for an NVIDIA GPU, or `"meta"`, which keeps shapes and dtypes but no data, so a model of any size can be built and counted without memory; OLMo 2's training configuration builds its model there first (`init_device: meta`). `model.to(device)` moves a module's parameters and buffers in place and returns the module; a tensor's `.to(device)` returns a copy. All the operands of an operation must be on one device. Two things change on a GPU. Its operations are **asynchronous**: PyTorch queues each kernel and returns at once, and waits only when a result must come back to the CPU, as at `loss.item()` ([Systems for AI, Module 6](../ai-systems/module_06_EN.html#timers) shows how to time such code). And on NVIDIA GPUs since Ampere, float32 matrix products can run on **TF32** tensor cores, which round the inputs to 10 bits of fraction. PyTorch leaves that off for matrix products by default; `torch.backends.cuda.matmul.fp32_precision = "tf32"` turns it on (the API PyTorch's notes now recommend; nanoGPT's older `torch.backends.cuda.matmul.allow_tf32 = True` does the same).
+The device can be `"cpu"`, `"cuda"` for an NVIDIA GPU or `"meta"` to track shapes and dtypes without allocating storage for the values. `model.to(device)` moves registered parameters and buffers in place. A tensor's [`.to(device)`](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.to.html) can return the original tensor if no conversion is needed, so use its return value. Put the batch on the same device as the model.
+
+Most GPU work is queued asynchronously. Reading a GPU scalar with `loss.item()` waits for its value, which matters when [timing a run](../ai-systems/module_06_EN.html#timers). On supported NVIDIA GPUs a float32 matrix product can use TF32, which rounds the inputs to ten fraction bits. Check the [CUDA precision settings](https://docs.pytorch.org/docs/stable/notes/cuda.html) before interpreting a numerical difference.
 
 ```python norun
 device = "cuda" if torch.cuda.is_available() else "cpu"
 torch.manual_seed(0)
 model = GPT(GPTConfig()).to(device)       # moves the parameters and buffers; returns the same module
-x, y = x.to(device), y.to(device)         # a tensor's .to() returns a copy on that device
-loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())   # queued on the GPU; returns at once
+x, y = x.to(device), y.to(device)         # use the result even when no copy is needed
+loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
 loss.backward()
 print(loss.item())                        # waits for the GPU, then copies one number to the CPU
 ```
 
-A model is an `nn.Module`. Assigning a parameter (`nn.Parameter`) or another module to an attribute in `__init__` registers it, and `parameters()`, `named_parameters()`, `.to()` and `state_dict()` then find it wherever it sits in the tree of modules. The project's `GPT`, copied from `core.py` into the compute block below, is such a tree of `Embedding`, `Linear` and `Block` modules, and its parameters are named by their place in it: `blocks.0.attn.wq.weight` is the first block's query matrix. A **state dict** maps each name to its tensor. It holds the parameters and the persistent **buffers**, tensors a module keeps that are not trained, but not buffers registered with `persistent=False`, such as the core's RoPE tables, which are recomputed from the configuration. `load_state_dict` copies tensors in by name; it refuses a missing or unexpected name unless told `strict=False`, and a wrong shape always.
+Assigning an `nn.Parameter` or another `nn.Module` to a module attribute registers it. The name `blocks.0.attn.wq.weight` traces a path to the first block's query matrix. `named_parameters()` normally lists a shared parameter once. A **state dict** can contain both names of a tied weight. It contains parameters and persistent **buffers**, omitting derived tables registered with `persistent=False` such as our RoPE tables. `state_dict()` returns a shallow mapping with references to live storage. Save it immediately or deep-copy it to freeze a snapshot. When loading this model, `strict=False` tolerates missing and unexpected names. A matching name with the wrong shape still fails.
 
 Three conventions differ from Module 5's code. `nn.Linear(n_in, n_out)` stores its matrix as $n_{\rm out}\times n_{\rm in}$ and computes $y=xW^\top+b$, where Module 5 stores $n_{\rm in}\times n_{\rm out}$ and computes $xW$, so a ported matrix is transposed. `load_state_dict` catches a forgotten transpose of a $32\times64$ matrix by its shape, but not of a square one such as a $32\times32$ query matrix, which loads and then computes something else. `nn.Embedding(V, d)` stores $V\times d$, as Module 5's $E$ does, and is not transposed. And a matrix that two modules share, such as a tied embedding, is one parameter: `named_parameters()` lists it once, under the first name it was given.
 
@@ -45,7 +49,9 @@ same(2*19233, 38466)
 ```
 :::
 
-**Autograd** replaces Module 5's backward pass. Every operation on a tensor that requires gradients, as every `nn.Parameter` does, adds a node to a graph and keeps what its derivative will need. `loss.backward()` walks that graph from the loss back to the parameters, applying the chain rule at each node, which is reverse-mode automatic differentiation ([AI Module 2](../ai/module_02_EN.html#s4)), and adds each parameter's gradient into its `.grad`. That is what Module 5's `loss_and_grads` and `block_backward` compute, from the same kind of cached values, without the hand derivation and the finite-difference check that guards it: what runs is what is differentiated. Three habits follow. Gradients **accumulate**: a second `backward()` adds to `.grad` rather than replacing it, which is how gradient accumulation works (Module 3) and why every step begins with `opt.zero_grad()`. Evaluation runs under `torch.no_grad()`, which records nothing and keeps nothing. And a value taken out of the graph, for logging or for NumPy, leaves through `.detach()` or `.item()`.
+With gradient tracking enabled, **autograd** records differentiable operations when at least one input requires gradients. `loss.backward()` applies the chain rule in reverse ([AI, Module 2](../ai/module_02_EN.html#s4)) and adds gradients to the trainable parameters' `.grad` fields. The saved intermediates are normally released afterwards. Run a fresh forward pass for the next micro-batch. Clear gradients with `opt.zero_grad()` once per optimiser step if you mean to accumulate across micro-batches.
+
+Use `model.eval()` to put layers such as dropout into evaluation mode and `torch.no_grad()` to disable reverse-mode recording during evaluation. These controls are independent. For logging, `.item()` returns a Python number from a one-element tensor. `.detach()` drops the connection to the graph while sharing storage.
 
 ::: example What backward() keeps
 For a batch of 32 sequences of 16 tokens, 512 positions, each of Module 5's blocks caches nine arrays for its backward pass: its input, $q$, $k$, $v$, the attention output and the stream after attention ($512\times32=16{,}384$ numbers each), the attention weights ($32\times16\times16=8{,}192$), and the MLP's pre-activation $z$ and its ReLU output $r$ ($512\times64=32{,}768$ each): 172,032 numbers. With the last block's output and the log-probabilities, $512\times33=16{,}896$, the backward pass reads 377,344 numbers, 3,018,752 bytes in float64. Autograd keeps 2,502,920 bytes, as the compute block counts. Per block it keeps the same tensors except $z$, 139,264 numbers, because the ReLU's derivative needs only where its output is positive, which the output itself shows. It adds the causal mask, 256 one-byte entries shared by both blocks; the token ids and the targets, 512 integers of 8 bytes each; and an 8-byte scalar that the loss saves.
@@ -67,11 +73,11 @@ same(8*(2*blka_ + bt_*32 + bt_*33) + 16*16 + 2*bt_*8 + 8, 2502920)
 
 ## AdamW, parameter groups and the schedule {#optimiser}
 
-`torch.optim.AdamW` is Module 5's optimiser. In PyTorch 2.16's source (`torch/optim/adam.py`, which `AdamW` runs with decoupled weight decay), a step multiplies each parameter by $1-\eta\lambda$, updates the moments $m$ and $v$ with the new gradient, corrects them for starting at zero, and subtracts the Adam step:
+In `torch.optim.AdamW` a parameter with `grad is None` is skipped. For a parameter with a gradient tensor, even if some rows are zero, PyTorch applies decoupled weight decay, updates the two moments, corrects their initial bias and makes the following update.
 $$
 \theta\leftarrow\theta(1-\eta\lambda)-\frac{\eta\,\hat m}{\sqrt{\hat v}+\epsilon}.
 $$
-That is [Module 5's update](../llm/module_05_EN.html#adamw), $\theta\leftarrow\theta-\eta(\hat m/(\sqrt{\hat v}+\epsilon)+\lambda\theta)$, rearranged: the decoupled weight decay of Loshchilov and Hutter (2019). Two consequences matter. The defaults are not pretraining's: `betas=(0.9, 0.999)` and `weight_decay=0.01`, where pretraining runs commonly use $\beta_2=0.95$ and $\lambda=0.1$, so set every argument. And the decay is multiplied by the learning rate: $\lambda=0.1$ at $\eta=3\times10^{-3}$ shrinks a weight by $3\times10^{-4}$ a step, and less as the schedule brings $\eta$ down. For each parameter the optimiser keeps its **state**, the two moments and a step count, which `opt.state_dict()` returns for a checkpoint: 8 more bytes per parameter in float32, beside the weight's 4.
+Expanding this gives [Module 5's update](../llm/module_05_EN.html#adamw), $\theta\leftarrow\theta-\eta(\hat m/(\sqrt{\hat v}+\epsilon)+\lambda\theta)$. Set the options explicitly. Here we use $\beta_2=0.95$ and $\lambda=0.1$, whereas PyTorch defaults to `betas=(0.9, 0.999)` and `weight_decay=0.01`. At $\eta=3\times10^{-3}$ the decay alone removes $3\times10^{-4}$ of the current weight per step. Each float32 weight occupies 4 bytes, and the two float32 moments occupy another 8. The optimiser also stores a step count per updated parameter tensor.
 
 An optimiser takes a list of **parameter groups**, each a dict of parameters and of options that override the defaults for them. Pretraining uses two groups, with weight decay and without, and codebases draw the line in different places:
 
@@ -81,7 +87,9 @@ An optimiser takes a list of **parameter groups**, each a dict of parameters and
 | minGPT, this series | matrices of linear layers | biases, gains, embeddings |
 | OLMo 2 7B | matrices of linear layers, norm gains | embeddings |
 
-Most code leaves gains and biases out: decay pulls a parameter towards 0, while a norm gain's neutral value is 1, and both are a tiny share of the parameters. OLMo 2's configuration decays its norm gains all the same (`decay_norm_and_bias: true`). Embeddings are the real choice. nanoGPT's `configure_optimizers` decays every tensor of two or more dimensions, "all weight tensors in matmuls + embeddings", while its predecessor minGPT leaves `nn.Embedding` out. OLMo 2 (Team OLMo and others, 2024) stopped decaying embeddings and says why: decay shrank the token embeddings until they were very small, and since a layer norm's Jacobian is inversely proportional to the norm of its input, which in the first layers is mostly the embedding, small embeddings made large gradients there. Their run with decayed embeddings had more spikes, a spike score of 0.16 against 0.092 without. The core's docstring adds a second reason, for the table that embeds the input: AdamW decays every row at every step, while a row's gradient is non-zero only in steps whose batch contains its token, so a rare token's row is decayed far more often than it learns (Exercise 1.3). With tied embeddings, the core treats the shared matrix as an embedding and does not decay it; nanoGPT decays it.
+The choice matters most for a large embedding table. In [OLMo 2, Section 3.4.2](https://arxiv.org/html/2501.00656v2), the authors report spike scores of 0.16 with embedding decay and 0.092 without it. They observed shrinking embeddings. A normalisation layer divides by a scale estimated from its input, so smaller inputs can amplify gradients until the stabilising epsilon matters. This is evidence from one comparison.
+
+An untied input table shows a second effect. A rare token gets a fresh lookup gradient only when it appears in the input. Dense AdamW can still change that row between appearances through decay and past momentum (Exercise 1.3). With weight tying, the output softmax also contributes gradients to rows for absent tokens. Our optimiser counts the shared weight once, in the group without decay.
 
 ::: example The parameter groups of the 124M model
 The series' 124M model has 12 blocks, each with four attention matrices of $768\times768$ and three SwiGLU matrices of $768\times2{,}048$: 84 matrices holding 84,934,656 parameters, which the core decays. It does not decay the tied embedding, $50{,}304\times768=38{,}633{,}472$, or the 25 RMSNorm gains of 768, two per block and a final one, 19,200 in all: 26 tensors and 38,652,672 parameters. So 68.7% of the model is decayed. Under nanoGPT's rule the embedding would be decayed too, 123,568,128 parameters or 99.98%. The compute block builds the model on the meta device and counts the same.
@@ -99,7 +107,9 @@ rounds(Rational(123568128, 123587328)*100, "99.98")
 ```
 :::
 
-The learning rate changes every step. PyTorch's scheduler objects, in `torch.optim.lr_scheduler`, change it for you; the core instead writes a schedule as a plain function of the step that returns a multiple of the peak rate, `wsd` (warmup, stable, decay) or `cosine`, the shapes of [Foundation Models, Module 11](../llm/module_11_EN.html#schedules), and sets every group's `lr` from it at the start of each step, as nanoGPT does. The difference shows on resume. The function's only state is the step number, which a checkpoint holds anyway (Module 2); a scheduler object has its own state, and an order of calls to get right. `LambdaLR` wrapped around the same function gives the same rates, as the compute block checks, if `scheduler.step()` follows `opt.step()` once per optimiser step. Called before it, it skips the first rate, and PyTorch warns; called once per micro-batch, it runs as many times too fast as there are micro-batches. Its `state_dict()` saves the step count, but saves the function only if it is a callable object, not a plain function or a lambda.
+The learning rate can vary or stay on a plateau. The core implements the [schedules from Foundation Models, Module 11](../llm/module_11_EN.html#schedules) as functions of the optimiser step. It sets each group's `lr` at the start of a step. To resume, save the completed step count and the schedule configuration, including the planned end of training. Changing the end can change the rate at the very next step.
+
+The example below aligns `LambdaLR` with our one-based steps. Call `scheduler.step()` after `opt.step()` once per update. Calling it before the first update skips a rate, and calling it per micro-batch advances the schedule too quickly. A checkpoint should include the scheduler state. Recreate the same rate function when loading it, since a plain function or lambda is omitted from the state dict.
 
 ```python norun
 for step in range(start, tc.steps):     # the core: the rate is a function of the step
@@ -131,11 +141,11 @@ same(Rational(301 - 301, 60), 0)
 
 ## Seeds, threads and what to compare {#determinism}
 
-A run is **reproducible** when it gives the same numbers, bit for bit, every time it runs on the same machine with the same software. That is worth having: a change whose effect is smaller than the noise between runs shows only against an exact baseline, and an exact resume (Module 2) can be tested only against an uninterrupted run. Three things decide it.
+For the resume test we want the same numerical results in repeated runs with a fixed environment. That is a particularly strict form of reproducibility. Here are three things to control.
 
 The first is random numbers. `torch.manual_seed(s)` seeds PyTorch's generator on the CPU and on every GPU; Python's `random` and NumPy have their own. The core seeds PyTorch immediately before building a model, because the initial weights are the generator's next draws: one extra draw beforehand shifts every weight, as the compute block shows. Data order and sampling use generators of their own, a `numpy.random.Generator` in the loader and a `torch.Generator` in `generate`, whose state can be saved with the checkpoint (Module 2). In a run of several processes every rank must build the same model: DDP broadcasts rank 0's weights when it wraps the model, but FSDP2 does not (Modules 5 and 6).
 
-The second is the order of additions. Floating-point addition is not associative: the same numbers added in another order can round differently ([Systems for AI, Module 2](../ai-systems/module_02_EN.html#ai)). PyTorch's CPU kernels, and the matrix libraries beneath them, divide large sums among threads, so the order depends on the number of threads. When the project's core was written, 30 steps of its default model on the machine that checks this series ended at a loss of 7.38393 with one thread, 7.38499 with two and 7.38494 with four: each repeatable, all different, while four threads trained 2.5 to 3 times as fast. So the core calls `torch.set_num_threads(1)` on import, and its checked examples run on one thread. On a GPU the threads number in the thousands, and some kernels are nondeterministic, many because they add with atomic operations whose order changes from run to run; PyTorch's documentation lists, among others, the backward pass of FlashAttention, `index_add_` and the gradient of `nn.Embedding` on CUDA. `torch.use_deterministic_algorithms(True)` makes PyTorch use deterministic kernels where they exist, more slowly, and raise an error where they do not.
+Second, floating-point addition depends on [the order of summation](../ai-systems/module_02_EN.html#ai). Changing the number of CPU threads can change which partial sums get added first. The examples use `torch.set_num_threads(1)`. Even a fixed seed and one CPU thread cannot guarantee determinism for arbitrary operations. Some GPU kernels perform concurrent updates whose order can vary between runs. `torch.use_deterministic_algorithms(True)` selects deterministic implementations for covered operations or raises if none is available.
 
 The third is the machine. PyTorch's notes promise no more than this: results are not guaranteed to match across releases or platforms, or between CPU and GPU, even with the same seeds. Even single-threaded CPU code picks kernels for the processor's instruction set, and different kernels add in different orders.
 
@@ -158,12 +168,12 @@ holds(float(2**53) + (1 + 1) == float(2**53) + 2)
 ```
 :::
 
-So this series compares in three ways. On one machine, bit for bit (`torch.equal`): a resumed run must match an uninterrupted one exactly. Between two implementations, in float64, where a port that agrees to a few **units in the last place**, the spacing of floating-point numbers at the value compared, is the same computation. Across precisions, thread counts, machines and numbers of processes, by the loss, with a tolerance, and never by float32 weights after training.
+Match the test to the question. For a controlled resume, check the dtype separately and use `torch.equal` for exact value equality. It considers equal values in different dtypes equal and treats NaNs as unequal. For a port, compare losses and gradients in float64 on identical inputs, then check several training milestones. Across precisions or reduction orders, set a tolerance for the loss and inspect the curve. Differences in individual float32 weights can grow over many updates.
 
 ::: example One unit in the last place
-Module 5's loss at initialisation, 3.515 nats, lies between 2 and 4, where float64's numbers are $2^{-51}\approx4.4\times10^{-16}$ apart and float32's $2^{-22}\approx2.4\times10^{-7}$ apart. A port whose loss differs from NumPy's by two units in the last place, $8.9\times10^{-16}$, has done the same arithmetic in a slightly different order. A difference of $10^{-6}$ in float64 would be a bug, even though it is invisible at three decimals; in float32 it would be four units, and say nothing.
+The initial loss of 3.524 nats lies between 2 and 4. The spacing there, one **unit in the last place** (ULP), is $2^{-51}\approx4.4\times10^{-16}$ for float64 and $2^{-22}\approx2.4\times10^{-7}$ for float32. A difference of two float64 ULPs, $8.9\times10^{-16}$, is consistent with rounding. Even perfect agreement on one loss can hide a gradient error. A gap of $10^{-6}$ in this float64 test deserves investigation, while in float32 it is about four ULPs.
 ```check
-holds(2 <= 3.515286887891 < 4)
+holds(2 <= 3.523916932661 < 4)
 rounds(Float(2)**-51*10**16, "4.4")
 rounds(Float(2)**-22*10**7, "2.4")
 rounds(2*Float(2)**-51*10**16, "8.9")
@@ -289,7 +299,7 @@ def loss_and_grads(p, X, Y):
 
 
 def batch(ids, size, rs):
-    starts = rs.integers(0, len(ids) - T - 1, size)
+    starts = rs.integers(0, len(ids) - T, size)  # high is exclusive, include the last complete target
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
@@ -331,8 +341,8 @@ print("held-out bits per token after 0, 100, 300 and 1000 steps:", "  ".join(f"{
 ```
 ```output
 Module 5's decoder: 20 arrays, 19,233 parameters, float64
-loss on a batch of 32 sequences of 16 tokens: 3.515286887891 nats; its backward pass reads 3,018,752 bytes of caches
-held-out bits per token after 0, 100, 300 and 1000 steps: 5.070  2.807  2.520  2.479
+loss on a batch of 32 sequences of 16 tokens: 3.523916932661 nats; its backward pass reads 3,018,752 bytes of caches
+held-out bits per token after 0, 100, 300 and 1000 steps: 5.070  2.790  2.536  2.479
 ```
 
 The line-by-line port: the same arrays as `nn.Parameter`s in a `ParameterDict`, the forward pass written with tensor operations, and no backward pass at all. A saved-tensor hook records what autograd keeps:
@@ -373,23 +383,23 @@ def lm_loss_of(model, X, Y):
 
 toy = ToyDecoder(p0)
 saved = []   # every tensor the forward pass keeps for the backward pass
-with torch.autograd.graph.saved_tensors_hooks(lambda t: saved.append(t) or t, lambda t: t):
+with torch.autograd.graph.saved_tensors_hooks(lambda t: saved.append(t.detach()) or t.detach(), lambda t: t):
     loss = lm_loss_of(toy, X, Y)   # the forward pass records the graph of operations ...
 loss.backward()                    # ... and backward() walks it in reverse, filling each parameter's .grad
-weights, kept = {id(q) for q in toy.parameters()}, {}
+weights, kept = {q.untyped_storage().data_ptr() for q in toy.parameters()}, {}
 for t in saved:                    # leave out the weights themselves, and tensors kept twice
-    if id(t) not in weights:
+    if t.untyped_storage().data_ptr() not in weights:
         kept[t.untyped_storage().data_ptr()] = t.untyped_storage().nbytes()
 dg = max(np.abs(toy.p[name].grad.numpy() - g).max() for name, g in np_grads.items())
 print(f"PyTorch, float64: loss {loss.item():.12f} nats, {abs(loss.item() - np_loss) / math.ulp(np_loss):.0f} "
       f"units in the last place from NumPy's")
 print(f"largest gradient difference {dg:.0e}, of gradients up to {max(np.abs(g).max() for g in np_grads.values()):.3f}")
-print(f"autograd kept {len(kept)} tensors, {sum(kept.values()):,} bytes, for the backward pass")
+print(f"autograd kept {len(kept)} non-parameter storages, {sum(kept.values()):,} bytes, for the backward pass")
 ```
 ```output
-PyTorch, float64: loss 3.515286887891 nats, 2 units in the last place from NumPy's
-largest gradient difference 6e-17, of gradients up to 0.121
-autograd kept 22 tensors, 2,502,920 bytes, for the backward pass
+PyTorch, float64: loss 3.523916932661 nats, 0 units in the last place from NumPy's
+largest gradient difference 1e-16, of gradients up to 0.123
+autograd kept 22 non-parameter storages, 2,502,920 bytes, for the backward pass
 ```
 
 The project's model, copied from `core.py`, configured as Module 5's decoder, with Module 5's weights loaded through a state dict:
@@ -659,7 +669,7 @@ print(f"the series' 124M model: {big.num_params():,} parameters; weight decay on
 ```output
 core.GPT as Module 5's decoder: 20 tensors in its state dict, 19,233 parameters
   tok_emb.weight (33, 32), pos_emb.weight (16, 32), blocks.0.attn.wq.weight (32, 32), blocks.0.attn.wk.weight (32, 32), blocks.0.attn.wv.weight (32, 32), blocks.0.attn.wo.weight (32, 32), blocks.0.mlp.w1.weight (64, 32)
-loss 3.515286887891 nats, 1 unit in the last place from NumPy's; largest gradient difference 6e-17
+loss 3.523916932661 nats, 1 unit in the last place from NumPy's; largest gradient difference 1e-16
 seed 0 again: the same weights True | one draw earlier: the same weights False
 the series' 124M model: 123,587,328 parameters; weight decay on 84 matrices, 84,934,656 (68.7%); none on 26 tensors, 38,652,672
 ```
@@ -726,31 +736,31 @@ for label, model, optimizer in runs:
     opt = optimizer(model)
     curve = train_torch(model, opt)
     dw = np.concatenate([np.abs(w - p_np[name]).ravel() for name, w in weights_of(model).items()])
-    print(f"  {label:38s}{'  '.join(f'{c:.3f}' for c in curve)}   bits within {max(abs(a - b) for a, b in zip(curve, curve_np)):.0e},"
-          f" weights within {dw.max():.0e} (median {np.median(dw):.0e})")
+    print(f"  {label:38s}{'  '.join(f'{c:.3f}' for c in curve)}   max gap in bits {max(abs(a - b) for a, b in zip(curve, curve_np)):.0e},"
+          f" max weight gap {dw.max():.0e} (median {np.median(dw):.0e})")
 state = opt.state_dict()["state"]
 print(f"AdamW's state: {len(state)} entries, each {sorted(state[0])}: "
-      f"{sum(s['exp_avg'].numel() + s['exp_avg_sq'].numel() for s in state.values()):,} numbers")
+      f"{sum(s['exp_avg'].numel() + s['exp_avg_sq'].numel() for s in state.values()):,} moment entries")
 ```
 ```output
 learning rate at steps 1, 30, 242, 270, 300: 1.00e-04  3.00e-03  2.95e-03  1.55e-03  5.00e-05 | LambdaLR agrees at all 300 steps: True
 held-out bits per token after 0, 100, 300 and 1000 steps
-  NumPy, Module 5                       5.070  2.807  2.520  2.479
-  direct port, float64                  5.070  2.807  2.520  2.479   bits within 2e-14, weights within 3e-12 (median 7e-14)
-  core.GPT, float64                     5.070  2.807  2.520  2.479   bits within 2e-14, weights within 3e-12 (median 7e-14)
-  core.GPT, float32                     5.070  2.807  2.520  2.479   bits within 7e-04, weights within 4e-01 (median 1e-02)
-  core.GPT, float32, the core's groups  5.070  2.807  2.518  2.480   bits within 2e-03, weights within 3e-01 (median 1e-02)
-AdamW's state: 20 entries, each ['exp_avg', 'exp_avg_sq', 'step']: 38,466 numbers
+  NumPy, Module 5                       5.070  2.790  2.536  2.479
+  direct port, float64                  5.070  2.790  2.536  2.479   max gap in bits 1e-14, max weight gap 8e-13 (median 2e-14)
+  core.GPT, float64                     5.070  2.790  2.536  2.479   max gap in bits 1e-14, max weight gap 7e-13 (median 2e-14)
+  core.GPT, float32                     5.070  2.790  2.535  2.480   max gap in bits 1e-03, max weight gap 4e-01 (median 1e-02)
+  core.GPT, float32, the core's groups  5.070  2.789  2.532  2.481   max gap in bits 4e-03, max weight gap 3e-01 (median 1e-02)
+AdamW's state: 20 entries, each ['exp_avg', 'exp_avg_sq', 'step']: 38,466 moment entries
 ```
 :::
 
-The two ports are Module 5's decoder. At initialisation their losses differ from NumPy's by two units in the last place and by one, and their gradients by at most $6\times10^{-17}$, where the largest gradient is 0.121. Trained for 1,000 steps on the same batches, both float64 runs print Module 5's held-out curve, 5.070, 2.807, 2.520 and 2.479 bits, to every digit, within $2\times10^{-14}$ bits, and their weights end within $3\times10^{-12}$ of NumPy's. The implementations differ only by rounding, grown over 1,000 steps but still in the twelfth decimal. So the project's `GPT`, set to `norm="none"`, learned positions, a ReLU MLP of width 64, one head, an untied output layer and biases, is the model Foundation Models trained, and every later change to it, starting with Module 4's switch to the modern decoder, is measured from here.
+Both float64 ports track the NumPy curve at all four measurements. On the reference CPU for this page (macOS), the initial losses differ by zero and one ULP respectively. The largest gradient discrepancies are about $10^{-16}$ against a maximum gradient magnitude of 0.123. After 1,000 steps the maximum weight discrepancy is below $10^{-12}$. We checked the same architecture, input batches, decay groups and learning rates. Changing only one of those gives us a new experiment.
 
-The float32 run shows the other half. Its held-out loss still ends at 2.479 bits, within $7\times10^{-4}$ of NumPy's at every point, but its weights end $10^{-2}$ from NumPy's in the median and 0.4 at the most. A small difference in the weights changes the next gradient, which changes the next weights; over 1,000 steps float32's rounding grew into a different set of weights that predicts as well. That is the rule in numbers: compare float32 runs by their loss. It is also the line most likely to differ on your machine. With PyTorch's kernels limited to AVX2 instead of this machine's AVX-512 (`ATEN_CPU_CAPABILITY=avx2 MKL_ENABLE_INSTRUCTIONS=AVX2`), it read 2.518 bits at step 300 and still 2.479 at the end; the float64 lines kept every printed digit of the curve, and the two ports' units in the last place swapped to one and two.
+Keeping Module 5's groups and switching to float32 gives 2.480 bits per token at the end, close to the float64 result of 2.479. Yet the absolute differences in weights have median $10^{-2}$ and maximum about 0.4. Each small change in an update alters the next gradient. On a different CPU you may see different final digits even with one thread.
 
-With the core's own groups, which leave $E$ and $P$ undecayed, the float32 run ends at 2.480 bits, within $2\times10^{-3}$ of Module 5's curve at every point: no more than float32's spread between machines. In a language of 33 words every word appears in almost every batch of 512 targets, so the embeddings' decay has little to erode; the reasons for leaving embeddings undecayed concern large vocabularies, where most tokens are rare.
+With the core's groups, $E$ and $P$ are exempt from decay. That float32 run ends at 2.481 bits per token. A single run on a 33-token vocabulary provides little evidence for choosing a decay policy for a much larger vocabulary.
 
-The thread count is the one source of difference the block cannot show, because what it prints would change from machine to machine; Module 5's matrices are also too small for PyTorch to split among threads. Larger sums show it. Run this anywhere:
+To see the effect of parallel reduction, try a much larger sum. The result depends on the CPU and libraries.
 
 ```python norun
 x = torch.randn(2**22, generator=torch.Generator().manual_seed(0))   # 4,194,304 numbers
@@ -772,7 +782,7 @@ torch.use_deterministic_algorithms(True)   # on a GPU: deterministic kernels, or
 :::: exercise What a checkpoint weighs {#ex-1-1} ★
 How many bytes do the series' 124M model's 123,587,328 weights take in float32 and in float64? A checkpoint from which the run can resume holds the float32 weights and AdamW's two moments: how large is it? Why would the weights alone not do?
 ::: solution
-In float32, $4\times123{,}587{,}328=494{,}349{,}312$ bytes, 494 MB; in float64 twice that, 988,698,624 bytes, 989 MB. The weights and two moments in float32 are 12 bytes per parameter, 1,483,047,936 bytes, 1.48 GB, the full checkpoint of Module 9's 124M plan. The weights alone would not do because the next update divides each moment estimate by the other: a run restarted with zeroed moments takes, at its first step, a step of about the learning rate on every weight, whatever its gradient ([Foundation Models, Module 5](../llm/module_05_EN.html#adamw)), so it would not continue the run it claims to resume. For Module 5's decoder the same checkpoint is $12\times19{,}233=230{,}796$ bytes.
+The float32 weights take $4\times123{,}587{,}328=494{,}349{,}312$ bytes (494 MB). Float64 doubles that to 988,698,624 bytes (989 MB). Weights and two moments in float32 take 12 bytes per parameter, or 1,483,047,936 bytes (1.48 GB). For the small decoder the corresponding payload is $12\times19{,}233=230{,}796$ bytes. A complete resume checkpoint also needs the optimiser step counters, configuration, data position and any relevant random generator states. Resetting the moments and step count changes the [AdamW update](../llm/module_05_EN.html#adamw). On its first step the adaptive term alone moves a weight by about the learning rate when the gradient magnitude is much larger than epsilon.
 ```check
 same(4*123587328, 494349312)
 rounds(Rational(494349312, 10**6), "494")
@@ -808,7 +818,7 @@ rounds(Rational(38633472, 123587328)*100, "31.3")
 :::: exercise How far decay shrinks an unseen row {#ex-1-3} ★★★
 Under Module 5's rule, or nanoGPT's, the input embedding is decayed. In a model with its own output matrix, such as Module 5's, take the input embedding's row for a token that never appears: its gradient is always zero. Show that PyTorch's AdamW then multiplies the row by $1-\eta_t\lambda$ at every step $t$ and does nothing else, so that after a run it has shrunk by about $e^{-\lambda\sum_t\eta_t}$. Find the factor for the core's default schedule (300 steps, peak $3\times10^{-3}$, warmup 30, decay over the last 60, $\lambda=0.1$), and for the 124M plan's 19,073 steps at nanoGPT's peak of $6\times10^{-4}$, with Module 4's 715 warmup steps and the core's decay over the last 20%. What happens to the row of a rare token?
 ::: solution
-With $g=0$ at every step the moments stay at zero, so the Adam step is $0/(0+\epsilon)=0$, and only the decay acts: $\theta\leftarrow\theta(1-\eta_t\lambda)$. After the run the row is multiplied by $\prod_t(1-\eta_t\lambda)$, and since $\ln(1-x)\approx-x$ for small $x$, that is about $e^{-\lambda\sum_t\eta_t}$. The core's default schedule has multipliers summing to $15.5$ over the warmup ($\sum_{s=1}^{30}s/30$), 210 over the stable steps and $30.5$ over the decay ($\sum_{k=1}^{60}k/60$), 256 in all, so $\lambda\sum_t\eta_t=0.1\times3\times10^{-3}\times256=0.0768$ and the row keeps $e^{-0.0768}\approx0.926$ of its length; the exact product is 0.926 too. For the 124M plan the decay starts after step $19{,}073-3{,}815=15{,}258$: the multipliers sum to 358 over the warmup, 14,543 over the stable steps and 1,908 over the decay, 16,809, so $\lambda\sum_t\eta_t=1.01$ and the row keeps 0.365 of its length. A rare token's row learns only in the steps whose batch contains the token, and is decayed in all the others; between its appearances it is pulled towards zero, the erosion the core's rule avoids by not decaying embeddings. For a token that never appears at all, the shrinking does no harm.
+With $g=0$ at every step the moments stay at zero, so the Adam step is $0/(0+\epsilon)=0$, and only the decay acts: $\theta\leftarrow\theta(1-\eta_t\lambda)$. After the run the row is multiplied by $\prod_t(1-\eta_t\lambda)$, and since $\ln(1-x)\approx-x$ for small $x$, that is about $e^{-\lambda\sum_t\eta_t}$. The core's default schedule has multipliers summing to $15.5$ over the warmup ($\sum_{s=1}^{30}s/30$), 210 over the stable steps and $30.5$ over the decay ($\sum_{k=1}^{60}k/60$), 256 in all, so $\lambda\sum_t\eta_t=0.1\times3\times10^{-3}\times256=0.0768$ and the row keeps $e^{-0.0768}\approx0.926$ of its length; the exact product is 0.926 too. For the 124M plan the decay starts after step $19{,}073-3{,}815=15{,}258$: the multipliers sum to 358 over the warmup, 14,543 over the stable steps and 1,908 over the decay, 16,809, so $\lambda\sum_t\eta_t=1.01$ and the row keeps 0.365 of its length. With a nonzero moment history this simple product no longer describes the whole update. A tied output head can also supply gradients even between lookups.
 ```check
 w3_ = [Rational(s0_ + 1, 30) if s0_ < 30 else (1 if s0_ < 240 else Rational(300 - s0_, 60)) for s0_ in range(300)]
 same(sum(w3_[:30]), Rational(31, 2))
@@ -840,13 +850,13 @@ rounds(exp(-Rational(1, 10)*Rational(6, 10000)*tot3_), "0.365")
 ```quiz
 ? A PyTorch port of a NumPy model, run in float64 on the same weights, gives a loss of 3.5 that differs from NumPy's by $4.4\times10^{-16}$. What does that show?
 - [ ] Nothing: the difference should be exactly zero
-- [x] The two do the same arithmetic: the difference is one unit in the last place
+- [x] The difference is one unit in the last place, consistent with rounding
 - [ ] The port has a small bug in one layer
-> Between 2 and 4, float64's numbers are $2^{-51}\approx4.4\times10^{-16}$ apart; a bug would show as a far larger difference.
+> Between 2 and 4 the float64 spacing is $2^{-51}\approx4.4\times10^{-16}$. Check gradients and other inputs before trusting the port.
 
 ? Why does this series not decay embedding tables?
 - [ ] Embeddings have no gradient
-- [x] Decay acts on every row at every step, but an input embedding's row learns only when its token appears; OLMo 2 found that decayed embeddings shrank and made more spikes
+- [x] Decay can shrink rows between lookups. OLMo 2 reported more spikes with embedding decay.
 - [ ] PyTorch's AdamW cannot decay embeddings
 > nanoGPT and Foundation Models Module 5 decay them; minGPT, OLMo 2 and the core do not.
 
@@ -854,5 +864,5 @@ rounds(exp(-Rational(1, 10)*Rational(6, 10000)*tot3_), "0.365")
 - [ ] The weights, bit for bit
 - [ ] The weights, to about $10^{-6}$
 - [x] The losses, to a tolerance; the weights can drift far apart
-> In this lesson, float32's rounding alone moved the trained weights up to 0.4 from the float64 run's, while the held-out loss stayed within $7\times10^{-4}$ bits.
+> The float32 run with Module 5's groups ends near 2.480 bits per token even though individual weights differ from NumPy's by as much as 0.4.
 ```

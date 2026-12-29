@@ -121,9 +121,7 @@ Train two small decoders and check whether they learn subject–verb agreement. 
 
 **12 modules** · [English](../pretrain/index.html) · [中文](../pretrain/index_ZH.html)
 
-Build a PyTorch trainer that can resume a run and distribute work across devices. Test parallel
-training strategies with CPU processes, then plan and evaluate a run for a 124-million-parameter
-model on eight GPUs.
+[Download the CPU labs](../pretrain/pretrain-code.zip) and [run them on Linux or macOS](../pretrain/module_07_EN.html#mac-launch). Train a decoder with PyTorch, recover from an interrupted run and plan an eight-GPU job for a model with 124 million parameters.
 
 ## Systems and performance
 

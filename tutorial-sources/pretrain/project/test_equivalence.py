@@ -16,6 +16,7 @@ import math
 import re
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -24,7 +25,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-SOURCE = sys.argv[1] if len(sys.argv) > 1 else "/home/user/wrwei.github.io/tutorial-sources/llm/src/en/module_05.md"
+SOURCE = sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "llm/src/en/module_05.md"
 with open(SOURCE, encoding="utf-8") as page:
     code = re.search(r"```python\n(.*?)```", page.read(), re.S).group(1)
 m5 = {"__name__": "module_05"}
@@ -128,6 +129,7 @@ for label, cls in (("A. direct port", ToyDecoder), ("B. core.GPT   ", CoreDecode
     loss = loss_of(model, X, Y)
     loss.backward()
     dg = largest(np_grads, model.numpy_grads())
+    assert abs(loss.item() - np_loss) < 1e-12 and dg < 1e-12, label
     rel = dg / max(np.abs(g).max() for g in np_grads.values())
     print(f"  {label}: loss {loss.item():.12f} (NumPy {np_loss:.12f}), difference {abs(loss.item() - np_loss):.1e}; "
           f"largest gradient difference {dg:.1e} ({rel:.1e} of the largest gradient)")
@@ -143,12 +145,14 @@ for label, cls in (("A. direct port", ToyDecoder), ("B. core.GPT   ", CoreDecode
         loss_of(model, *batch(train_ids, 32, rs)).backward()
         opt.step()
     dw = largest(p10, torch_params(model))
+    assert dw < 1e-10, (label, dw)
     print(f"  {label}: largest weight difference {dw:.1e}")
 
 print("\nModule 5's run: two blocks, 1,000 steps; held-out bits per token after 0, 100, 300 and 1000 steps")
 t0 = time.perf_counter()
 _, np_curve = m5["train_model"](2)
 t_np = time.perf_counter() - t0
+assert [round(float(x), 3) for x in np_curve] == [5.070, 2.790, 2.536, 2.479], np_curve
 print(f"  NumPy              : {'  '.join(f'{c:.3f}' for c in np_curve)}   ({t_np:.1f} s)")
 for label, cls, dtype in (("A. direct, float64", ToyDecoder, torch.float64), ("A. direct, float32", ToyDecoder, torch.float32),
                           ("B. core,   float64", CoreDecoder, torch.float64), ("B. core,   float32", CoreDecoder, torch.float32)):
@@ -163,5 +167,6 @@ for label, cls, dtype in (("A. direct, float64", ToyDecoder, torch.float64), ("A
         if step in (100, 300, 1000):
             curve.append(held_out_bits(model))
     diff = max(abs(a - b) for a, b in zip(curve, np_curve))
+    assert diff < (1e-8 if dtype == torch.float64 else 0.01), (label, diff)
     print(f"  {label}: {'  '.join(f'{c:.3f}' for c in curve)}   ({time.perf_counter() - t0:.1f} s; "
           f"largest difference from NumPy {diff:.1e} bits)")

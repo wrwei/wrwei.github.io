@@ -10,9 +10,11 @@ Measured 27 December 2026 on this machine: Intel Xeon (Sapphire Rapids, AVX-512,
 | `core.py` | The project's code: 527 lines, 379 of them code (the rest docstrings, comments and blank lines). |
 | `test_core.py` | Tests and timings: `python3 -s test_core.py` (3.5–4.5 minutes; `--quick` trains 30 steps instead of 300). |
 | `test_equivalence.py` | Foundation Models Module 5 (NumPy) against PyTorch in float64 and float32 (30 s). |
-| `bench.py` | The measurements below: `python3 -s bench.py sizes` (or threads, bf16, compile, vocab, lr, recompute, prepare). |
-
-All four expect `fineweb-edu-sample.jsonl.gz` in the working directory (as the checker provides it).
+The timings below are historical measurements from the Linux machine described above.
+The original benchmark driver is not part of this checkout. Run `test_core.py` on Linux
+from the course's `data/` directory. The course download has its own portable CPU
+launchers and a separate replay test described in [the course README](../README.md).
+`test_equivalence.py` reads the published NumPy source in the neighbouring `llm` course.
 
 ## Versions
 
@@ -260,25 +262,28 @@ hidden=64, heads=1, tied=False, bias=True`. AdamW uses Module 5's groups (decay 
 embeddings included), lr 3e-3, betas (0.9, 0.95), eps 1e-8, decay 0.1, and the batches come from the
 same NumPy generator.
 
+The current sampler includes the last complete input and target window. The following
+measurements come from a separate macOS CPU replay using Python 3.12, NumPy 2.4.6 and
+PyTorch 2.16. The script now checks the initial comparisons, ten updates and all four
+held-out measurements, with tolerances for differences in kernel arithmetic.
+
 | Comparison (two blocks) | Largest difference |
 |---|---|
-| Loss at initialisation, float64 (3.515286887891) | 8.9e-16 (A), 4.4e-16 (B) |
-| Gradients at initialisation, float64 | 5.6e-17 (4.6e-16 of the largest gradient) |
-| Weights after 10 AdamW steps, float64 | 1.4e-15 (A), 1.2e-15 (B) |
-| Held-out bits after 0/100/300/1,000 steps, float64 | 2.3e-14 bits (A and B) |
-| The same in float32 | 1.6e-3 bits (A), 7.1e-4 bits (B) |
+| Loss at initialisation, float64 (3.523916932661) | 0 (A), 4.4e-16 (B) |
+| Gradients at initialisation, float64 | 1.2e-16 (A), 9.7e-17 (B) |
+| Weights after 10 AdamW steps, float64 | 3.6e-15 (A), 3.1e-15 (B) |
+| Held-out bits after 0/100/300/1,000 steps, float64 | 1.3e-14 (A), 1.2e-14 (B) |
+| The same in float32 | 2.0e-3 (A), 1.3e-3 (B) |
 
-NumPy prints 5.070 2.807 2.520 2.479. PyTorch float64 prints the same for both ports; float32 prints
-5.070 2.807 2.518 2.479 for the direct port and 5.070 2.807 2.520 2.479 for `core.GPT`: Module 5's
-2.479 bits is reproduced in float32 by both. Times: NumPy 6–7 s, PyTorch 3–5.5 s for the 1,000 steps.
-So Lesson 1 can show the match exactly as planned, and can go on to show that the project's `GPT`
-class, configured as Module 5's decoder, is that model.
+NumPy and both float64 ports print 5.070, 2.790, 2.536 and 2.479 bits per token.
+The direct float32 port prints 5.070, 2.790, 2.538 and 2.481. The float32
+`core.GPT` port with the original decay groups prints 5.070, 2.790, 2.535 and 2.480.
 
 ## Things lesson authors must know
 
-1. **Each compute box runs in a fresh process**; whatever a box needs (the core's code, `prepare_data()`)
-   must be in that box. Pasting all of `core.py` works (above); it costs about 2 s to import and 4 s to
-   prepare the data.
+1. Keep each compute box self-contained. For multiprocessing, put worker functions
+   at module scope and protect the parent entry point with a `__main__` guard. Use the
+   download launchers for portable labs. The original project launcher uses Linux `fork`.
 2. **Never print timings, tokens per second or speed-ups in checked output**: they change on every run.
    Print them in `norun` blocks or describe them in prose as this machine's measurements.
 3. Pin `tokenizers==0.23.3` (see Versions).

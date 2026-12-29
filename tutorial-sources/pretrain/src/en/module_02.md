@@ -6,31 +6,31 @@ needs: Foundation Models and Pre-training, Modules 1, 3 and 19; this series' Mod
 lead: Turn a web corpus into tokens on disk once, hold out whole documents, and read training batches back so that a resumed run sees exactly the batches it would have.
 goals:
   - Train a byte-level BPE tokenizer with Hugging Face `tokenizers` 0.23.3, and store a corpus once as memory-mapped `uint16` tokens with end-of-text separators
-  - Hold out whole documents by a stable hash of their ids, and measure held-out loss in bits per byte, which does not depend on the tokenizer
-  - Make the loader's position part of the checkpoint, and say what random windows leave out: about $1/e\approx37\%$ of the tokens after one epoch's worth of batches
+  - Hold out whole documents by a stable hash of their IDs and compare tokenizer choices on the same text using bits per byte
+  - Restore the loader from a checkpoint and explain why about $1/e\approx37\%$ of positions are never targets after one epoch's worth of random sampling
 ---
 
 Module 1's model trained on sentences that its own code generated. A real run reads a corpus: billions of tokens cut from documents of every length, read back batch after batch, in an order that a restart must not disturb. The work divides into what is done once and what is done at every step. Once: train a tokenizer, cut the corpus into tokens, store them, and set aside held-out documents. At every step: draw a batch of windows from the stored tokens and give it to the model. This lesson builds both for one machine, on the series' corpus, a sample of FineWeb-Edu. The ideas are in Foundation Models: byte-pair encoding in [Module 3](../llm/module_03_EN.html#bpe), end-of-text tokens and document boundaries in [Module 19](../llm/module_19_EN.html#packing), bits per byte in [Module 1](../llm/module_01_EN.html#loss). This lesson is the engineering: which library and which version, what the files hold, how the split is made, and what the loader must save.
 
 ## Tokens on disk {#tokens}
 
-The series' corpus is a sample of **FineWeb-Edu** (Penedo and others, 2024): English web pages from Common Crawl's crawls since 2013 that a classifier judged educational. Hugging Face had Llama 3 70B Instruct score 460,000 pages of one crawl from 0 to 5 for their educational value, trained a classifier on those scores, and kept the pages whose score rounds to 3 or more, 1.3 trillion tokens. The file `fineweb-edu-sample.jsonl.gz` holds the first 2,000 documents of one file of the dataset's random 10-billion-token subset, `sample/10BT/000_00000.parquet`: one JSON object per line, with the fields `id`, `url`, `score` (the classifier's, from 2.52 to 4.59 in the sample) and `text`. FineWeb-Edu is released under the Open Data Commons Attribution License (ODC-By) v1.0, and its use is also subject to Common Crawl's terms of use. The series redistributes the sample under the same terms, with that attribution in its `data/DATA.md`, so that the examples run offline. Provenance belongs with the tokens from the first day: a released model's data card names every source with its licence and terms (Module 11; [Foundation Models, Module 9](../llm/module_09_EN.html#documentation)).
+The series' corpus is a sample of [**FineWeb-Edu**](https://arxiv.org/pdf/2406.17557#page=8) (Penedo and others, 2024): English web pages from Common Crawl's crawls since 2013 that a classifier judged educational. Hugging Face had Llama 3 70B Instruct score 460,000 pages of one crawl from 0 to 5 for their educational value, trained a classifier on those scores, and kept the pages whose score rounds to 3 or more, 1.3 trillion tokens. The file `fineweb-edu-sample.jsonl.gz` holds the first 2,000 documents of one file of the dataset's random 10-billion-token subset, `sample/10BT/000_00000.parquet`: one JSON object per line, with the fields `id`, `url`, `score` (the classifier's, from 2.52 to 4.59 in the sample) and `text`. [The dataset card](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) states that FineWeb-Edu is released under the Open Data Commons Attribution License (ODC-By) v1.0, and its use is also subject to Common Crawl's terms of use. The series redistributes the sample under the same terms, with that attribution in its `data/DATA.md`, so that the examples run offline. Provenance belongs with the tokens from the first day: a released model's data card names every source with its licence and terms (Module 11; [Foundation Models, Module 9](../llm/module_09_EN.html#documentation)).
 
-The tokenizer is a byte-level BPE, trained with Hugging Face's `tokenizers` library. The series pins version 0.23.3, because version 1.0, released on 15 December 2026 and followed by 1.0.1 on 24 December, cannot train. Its package has no `tokenizers.trainers` module; its migration guide lists training among the 0.x features that are not in version 1; and its roadmap marks training from Python as planned and says, in the meantime, to train with 0.23 and load the saved `tokenizer.json` in version 1, which converts the file as it loads it. Version 1 also moves encoding to a `CompiledTokenizer` made by `tokenizer.compile()`, so even the encoding calls differ. A plain `pip install tokenizers` now installs a version that cannot run this lesson; the series' requirements say `tokenizers==0.23.3`.
+The byte-level BPE trainer here uses Hugging Face's `tokenizers` library. Install the project's pinned `tokenizers==0.23.3`. The [v1 migration guide](https://huggingface.co/docs/tokenizers/main/en/migration) describes a different Python API. Releases 1.0.0 and [1.0.1](https://pypi.org/project/tokenizers/1.0.1/) lack `tokenizers.trainers`. To use v1 for inference, the [roadmap](https://huggingface.co/docs/tokenizers/main/en/roadmap) recommends training with 0.23 and loading the resulting `tokenizer.json` in v1. Then `tokenizer.compile()` produces the `CompiledTokenizer` that performs encoding. An unpinned `pip install tokenizers` can select an incompatible version.
 
-`train_tokenizer` assembles GPT-2's recipe from the library's parts.
+`train_tokenizer` builds a tokenizer in the style of GPT-2, with a new vocabulary and a different end-of-text ID.
 
 - `models.BPE()` is the model whose merges training learns ([Foundation Models, Module 3](../llm/module_03_EN.html#bpe)).
 - `pre_tokenizers.ByteLevel(add_prefix_space=False)` does two things before any merge. It splits the text with GPT-2's regular expression into words with their leading space, contractions such as `'s`, numbers, punctuation and runs of white space, so that no merge crosses them. And it writes each byte of the UTF-8 text as one of 256 visible characters, GPT-2's map, which shows a space as `Ġ` and a newline as `Ċ`. `add_prefix_space=False` stops it from putting a space before the first word, as it does by default, so that decoding gives back the exact text; `decoders.ByteLevel()` undoes the map.
 - `trainers.BpeTrainer(vocab_size=8192, ...)` counts everything in the vocabulary size. `initial_alphabet=pre_tokenizers.ByteLevel.alphabet()` puts all 256 bytes in it even if the training text lacks some, so that any text can be encoded, and `special_tokens=[EOT]` makes `<|endoftext|>` id 0, a token no merge produces. That leaves 8,192 − 257 = 7,935 merges.
 
-The tokenizer is trained on the training split only, so that nothing the run learns, not even its vocabulary, has seen the held-out text. The difference shows: the training text takes 3.921 bytes per token and the held-out text 3.834, so the held-out text needs 2.3% more tokens per byte. Training is deterministic; trained twice, with one thread or four, it gives the same `tokenizer.json`. Not every id is used: 87 of the 8,192 never occur in the training tokens. Seventy are byte symbols that the text never needs alone, such as control characters and the bytes 0xC0, 0xC1 and 0xF5 to 0xFF, which UTF-8 never uses; seventeen are merges, such as `Ġinclud`, that occur only inside longer tokens. Their rows of the embedding never receive a gradient. Save the tokenizer beside the token files, as the compute block does with `tok.save`: the files hold ids, which mean nothing without the tokenizer that wrote them, and the released model needs it too.
+Train the tokenizer only on training documents. Counting end markers, the sample has 3.921 bytes per training token and 3.834 per held-out token. That is 2.3% more tokens per byte on held-out text. Document mix can also affect the ratio. Repeating this run with one or four threads gave the same `tokenizer.json`. Of the 8,192 IDs, 87 never occur in the training stream. They include 70 byte symbols, such as unused control characters and the invalid UTF-8 bytes 0xC0, 0xC1 and 0xF5 to 0xFF, and 17 merged pieces, such as `Ġinclud`, absorbed by longer tokens. Their rows get no gradient from input lookups. The default decoder ties its embedding to the output projection, so its softmax loss can still update those rows. Save the tokenizer with `tok.save` alongside the token files. Both the loader's IDs and the released model depend on that exact mapping.
 
-Then the corpus is tokenized once. `encode_to_file` encodes the documents with `encode_batch`, which runs in Rust on all the machine's cores, appends the end-of-text id to each document, and writes the ids to a file of `uint16`, 2 bytes each, through `np.memmap`. It returns the file **memory-mapped** read-only: the array is the file, the operating system reads in only the pages a slice touches, and its page cache keeps them for every process that maps the same file. Once its pages are cached, reading a window is a copy from memory, whatever the size of the file. Each document ends with the end-of-text id, as in nanoGPT; llm.c puts it before each document instead. Either way, a window that crosses the boundary between two documents shows the model where one stops and the next begins. Whether attention should also be blocked there is [Foundation Models, Module 19](../llm/module_19_EN.html#packing)'s question, and the project does not block it.
+`encode_to_file` uses `encode_batch`, which can encode documents in parallel in Rust. It appends one end-of-text ID per document and writes a `uint16` file through `np.memmap`, using 2 bytes per ID. The returned array is **memory-mapped** read-only. The operating system can bring in pages as needed, read ahead and share cached pages among processes. A cached window needs no disk read, but page misses can still be expensive. Preparation itself holds the encoded pieces in memory. For a larger corpus, encode smaller batches. nanoGPT appends the end marker and llm.c puts it first. Either convention marks boundaries for windows spanning documents. This project allows attention across boundaries ([Foundation Models, Module 19](../llm/module_19_EN.html#packing)).
 
-One trap. By default `tokenizers` recognises a special token's text anywhere in its input, so a web page that contains the characters `<|endoftext|>`, as pages about language models do, would be encoded with the end-of-text id in its middle: a false document boundary. nanoGPT and llm.c encode GPT-2's tokens with tiktoken's `encode_ordinary`, which ignores special tokens. Here `encode_to_file` sets the tokenizer's `encode_special_tokens` while it encodes documents, which, despite its name, encodes a special token's text as ordinary text, so that only the id it appends marks an end. The sample contains no such text; the compute block counts exactly one end-of-text id per document, the check that would catch it.
+One trap. By default `tokenizers` recognises a special token's text anywhere in its input, so a web page that contains the characters `<|endoftext|>`, as pages about language models do, would be encoded with the end-of-text id in its middle: a false document boundary. nanoGPT and llm.c encode GPT-2's tokens with tiktoken's `encode_ordinary`, which ignores special tokens. Here `encode_to_file` sets the tokenizer's `encode_special_tokens` while it encodes documents, which, despite its name, encodes a special token's text as ordinary text, so that only the id it appends marks an end. The sample contains no such literal. The lab checks that the total count of markers matches the document count in each split. Given one appended marker per document, it would detect extra markers.
 
-`uint16` holds the integers 0 to 65,535, so it stores the ids of any vocabulary of up to 65,536 tokens, at half the size of `int32` and a quarter of `int64`. The project's 8,192 ids use 13 of its 16 bits. GPT-2's 50,257 tokens, padded to the 50,304 rows of the series' 124M model (Module 9), fit too: a 50,304-token vocabulary needs nothing more, since its 47 padding ids never occur in the data and 15,232 values are still spare. A vocabulary of more than 65,536 tokens, such as Llama 3's of about 128,000, needs `uint32` and a file twice as large. `encode_to_file` asserts the bound before it writes, because a cast does not check it: NumPy's `astype(np.uint16)` turns 70,000 into 4,464 without a warning. The model cannot index with `uint16` either: `nn.Embedding` takes `int32` or `int64` indices and `F.cross_entropy` wants `int64` targets, so the loader converts each batch as it reads it, and the file stays small.
+A `uint16` can store IDs 0 to 65,535. For dense IDs starting at zero, this allows a vocabulary of up to 65,536 tokens, at half the storage of `int32` or a quarter of `int64`. Our 8,192 IDs need 13 bits. GPT-2's 50,257 tokens also fit. Even reserving the 47 padding rows in Module 9's 50,304-row model leaves 15,232 spare values. For a vocabulary like Llama 3's (about 128,000 tokens), use `uint32` and budget twice the file size. `encode_to_file` asserts the vocabulary bound for this dense tokenizer. In production check the actual ID range explicitly before narrowing, since Python can disable assertions and NumPy's `astype(np.uint16)` turns 70,000 into 4,464. On read, convert the batch to `int64`. [`nn.Embedding`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Embedding.html) takes `int32` or `int64` indices. [`F.cross_entropy`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html) expects `int64` for the class indices used here.
 
 ::: example What the token files hold
 The sample's 2,443,794 training and 105,081 validation tokens are 2,548,875 in all. At 2 bytes each they take 5,097,750 bytes, 51.0% of the 9,985,877 bytes of text, which is 3.918 bytes of text per token; the compute block's `train.bin` and `val.bin` are 4,887,588 and 210,162 bytes. As `int64`, the type the model indexes with, they would take 20,391,000 bytes. The 8,192 ids are $2^{13}$. The 124M model's 50,304 ids are 47 more than GPT-2's 50,257 and leave 15,232 of `uint16`'s 65,536 values unused. A wrapped cast is arithmetic modulo $2^{16}$: $70{,}000-65{,}536=4{,}464$.
@@ -53,7 +53,7 @@ same(8192 - 257, 7935)
 ```
 :::
 
-Then keep the files. The project's `prepare_data` writes them to a temporary folder, so that runs side by side never share one, and deletes it at exit; give it a folder and it keeps them:
+By default `prepare_data` uses a fresh temporary directory and schedules its removal at normal exit. To keep the files, create the destination directory first. Run the preparation block once because running it again overwrites the files.
 
 ```python norun
 # Prepare once and keep the files; every later run maps them
@@ -67,7 +67,7 @@ val = np.memmap("data/val.bin", dtype=np.uint16, mode="r")
 nbytes = token_bytes(tok)                                # and the validation text's bytes are nbytes[val].sum()
 ```
 
-Real runs store tokens the same way, as raw arrays of token ids: nanoGPT in one file, llm.c in many. nanoGPT's `data/openwebtext/prepare.py` encodes OpenWebText with tiktoken's GPT-2 encoding, appends end-of-text to each document, holds out 0.0005 of the 8,013,769 documents (4,007) and writes one `train.bin` of `uint16` with no header: 9,035,582,198 tokens, 18.1 GB. Its `get_batch` draws random windows as the project's `Loader` does, and maps the file afresh at every batch, against a memory leak that its comment links to. llm.c's `dev/data/fineweb.py` writes **shards**, files of 100 million tokens each. Each starts with a header of 256 `int32` values, 1,024 bytes, holding a magic number (20240520), a version (1) and the number of tokens, which follow as `uint16`; its Llama 3 variant writes `uint32` tokens under magic number 20240801 and version 7. The first shard is the validation set. Any `uint16` array will do for the project's `Loader`, so it can read such a shard directly:
+[nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/data/openwebtext/prepare.py) uses `data/openwebtext/prepare.py` to encode OpenWebText with GPT-2's tokenizer. It holds out a fraction of 0.0005 of the 8,013,769 documents (4,007). Its reported `train.bin` contains 9,035,582,198 `uint16` IDs, 18.1 GB without a header. Its `get_batch` remaps the file for each batch. In [llm.c](https://github.com/karpathy/llm.c/blob/master/dev/data/fineweb.py), `dev/data/fineweb.py` writes **shards** of up to 100 million tokens by default. The first is for validation. Each [header](https://github.com/karpathy/llm.c/blob/master/dev/data/data_common.py) holds 256 `int32` values (1,024 bytes), including magic number, version and token count. GPT-2 uses 20240520, version 1 and `uint16`. Llama 3 uses 20240801, version 7 and `uint32`. The project's `Loader` can read a GPT-2 shard directly on a machine with matching byte order. The model must use the same ID mapping and a large enough vocabulary.
 
 ```python norun
 # One of llm.c's shards: 256 int32 values of header, then the tokens (dev/data/data_common.py)
@@ -77,7 +77,7 @@ tokens = np.memmap(path, dtype=np.uint16, mode="r", offset=1024, shape=(int(head
 loader = Loader(tokens, batch_size=16, context=1024)
 ```
 
-At terabyte scale the format stays and the work around it changes. FineWeb-Edu's 1.3 trillion tokens take 2.6 TB as `uint16`, 13,000 of llm.c's shards. If its text has the sample's 4.6 bytes per GPT-2 token (the sample's 9,985,877 bytes are about 2.16 million GPT-2 tokens), it is about 6.0 TB; at the 7.4 MB a second at which this machine's four cores encode the sample, tokenizing it would take nine days, so it is a batch job spread over many machines, which a thousand cores finish in about an hour. The shards live on a parallel file system or an object store, which answer each request with a delay of their own, so loaders read whole shards in a shuffled order and shuffle within a buffer rather than drawing windows anywhere in the corpus, and the loader's position becomes a shard, an offset in it and a shuffle state. Building a corpus at that scale, from crawl to deduplicated shards, belongs to a possible companion series, not to this one.
+At 2 bytes per ID, 1.3 trillion tokens occupy 2.6 TB, or 13,000 full llm.c shards. Our sample's 9,985,877 bytes correspond to about 2.16 million GPT-2 tokens. At the same 4.6 bytes per token the full text would occupy about 6.0 TB. At the author's measured 7.4 MB/s on four cores, encoding would take about nine days. Ideal linear scaling to a thousand cores gives roughly an hour, before storage, coordination and other overhead. With high-latency storage it can help to shuffle whole shards, then shuffle records in a buffer. Resuming then requires the shard, the offset and enough state to restore that shuffle.
 
 ```check
 same(9035582198*2, 18071164396)
@@ -98,12 +98,12 @@ rounds(text_tb_/(1000*rate_/4)/3600, "0.9")
 
 ## A held-out split and bits per byte {#split}
 
-The held-out split answers one question: how well does the model predict text it has not trained on? Split by window, and the answer flatters the model. Cut the token stream into windows and put every twentieth in the validation set, and each held-out window sits between training windows of the same document: the model has trained on its topic, its names and its phrasing, and, if training windows may start anywhere, as the project's do, on the held-out window's own tokens inside overlapping training windows. **Split by document**, and no held-out token's document is in training. nanoGPT splits OpenWebText by document. llm.c splits by position: the first shard is the validation set, so the one document that straddles the first two shards has its beginning held out and its end trained on, a small leak, but one that a split by document cannot have.
+We want to know how well the model predicts new documents. Reserving every twentieth window can put neighbouring passages of the same document into training and validation. Overlapping windows can even share target tokens across splits. **Split by document** before tokenization. This prevents one document ID appearing on both sides, although near-duplicates under different IDs can still leak. nanoGPT splits OpenWebText by document. Reserving the first shard as llm.c does can split a document if it crosses the shard boundary.
 
 `split_documents` holds a document out if $\text{crc32}(\text{id})/2^{32}<0.05$, a hash of its id alone. That makes the split deterministic, so every machine and every rerun makes the same one. Since it looks at one document at a time, it does not depend on the order or the size of the corpus: a document added later never moves an existing one across the split. A seeded shuffle, which nanoGPT uses, has the first property but not the others, since adding documents changes the permutation. Python's built-in `hash` fails the first: Python salts the hashes of strings with a random value in every process, unless `PYTHONHASHSEED` is set, so a split made with it would change from run to run. The share of held-out documents comes out near 5%, not at it: 97 of the 2,000.
 
 ::: example Which side of the split
-The first held-out document is the corpus's 21st, `<urn:uuid:8026eb8e-2045-4425-bfb5-1eb355f7472a>`. Its CRC-32 is 102,289,864, and $102{,}289{,}864/2^{32}\approx0.0238<0.05$, so it is held out, in this corpus or any other that contains it. The first document's is 2,599,919,716, or 0.605 of $2^{32}$: training. If each document is held out with probability 0.05, 2,000 documents give $2{,}000\times0.05=100$ on average, with a standard deviation of $\sqrt{2{,}000\times0.05\times0.95}\approx9.7$, so 97 is unremarkable. The compute block's first 1,000 documents put 46 in validation, all of them among the 97.
+The first held-out document is the corpus's 21st, `<urn:uuid:8026eb8e-2045-4425-bfb5-1eb355f7472a>`. Its CRC-32 is 102,289,864, and $102{,}289{,}864/2^{32}\approx0.0238<0.05$, so it is held out, in this corpus or any other that contains it. The first document's is 2,599,919,716, or 0.605 of $2^{32}$: training. If we model holdout decisions as independent with probability 0.05, 2,000 documents give $2{,}000\times0.05=100$ on average, with a standard deviation of $\sqrt{2{,}000\times0.05\times0.95}\approx9.7$, so 97 is unremarkable. The compute block's first 1,000 documents put 46 in validation, all of them among the 97.
 ```check
 import zlib
 same(zlib.crc32(b"<urn:uuid:8026eb8e-2045-4425-bfb5-1eb355f7472a>"), 102289864)
@@ -117,13 +117,13 @@ holds(abs(97 - 100) < sqrt(95))
 ```
 :::
 
-The tokenizer and the split meet in the loss. Nats per token depend on the tokenizer: a tokenizer with longer tokens makes fewer, harder predictions over the same text ([Foundation Models, Module 1](../llm/module_01_EN.html#loss)). **Bits per byte** divides the total loss by the text's bytes instead, and compares models whatever their tokenizers:
+Longer tokens generally mean fewer predictions for the same text, so nats per token can be misleading across tokenizers ([Foundation Models, Module 1](../llm/module_01_EN.html#loss)). **Bits per byte** (BPB) puts the scores on a common scale. Use the same text, boundary rules and comparable context. We score one encoding per tokenizer. Different encodings can give different losses.
 $$
-\text{bits per byte}=\frac{\sum_t\ell_t}{\ln 2\,\sum_t b_t},
+\mathrm{BPB}=\frac{\sum_t\ell_t}{\ln 2\,\sum_t b_t}.
 $$
-where $\ell_t$ is the loss in nats at target $t$ and $b_t$ the number of bytes its token stands for. `token_bytes` gives $b$ for every id: in the byte-level alphabet each byte is one character, so a token's length as a string is its length in bytes. End-of-text stands for no bytes, but its loss counts, since predicting where a document ends is part of predicting the text. `evaluate` scores the first 64 non-overlapping windows of the validation split, the same ones every time, and returns both measures. Bits per byte is only as good as its byte count, and the count can be checked exactly: the bytes of the validation tokens add up to the validation text's 402,835 bytes. Compare runs on the same windows: the first tokens of each window are predicted with little context, so the context length and the windows change the number.
+Here $\ell_t$ is the loss in nats on target $t$, and $b_t$ counts its text bytes. `token_bytes` counts the characters in the byte-level representation, one per original byte. End-of-text contributes zero bytes but its prediction loss counts. The validation tokens represent 402,835 bytes in total. By default `evaluate` scores up to 64 complete windows starting at the beginning of the token stream. Target spans are disjoint. The first token serves only as context and a partial tail is omitted. For equal comparisons use identical target bytes and a nonzero byte count.
 
-Two baselines frame a run. The **uniform baseline** gives each of the $V$ ids probability $1/V$, so it scores $\ln V$ nats per token, 9.011 for 8,192 ids, and a model at initialisation scores about that. The **unigram baseline** predicts every token with its frequency in the training split, so it scores what a model reaches by learning frequencies alone: 7.269 nats per token, 2.735 bits per byte on the validation split. A run whose held-out loss stalls at the unigram baseline is using no context; look for targets that are not the next tokens of their inputs.
+The **uniform baseline** gives each of the $V$ IDs probability $1/V$, hence $\ln V$ nats per token, 9.011 for 8,192 IDs. The **unigram baseline** adds one to every training count before normalising. This gives positive probability even to tokens absent from training. Over the entire validation split it scores 7.269 nats per token or 2.735 bits per byte. A model near this baseline has little net advantage on the scored targets. Check the target shift and mask before concluding how it uses context.
 
 ::: example Bits per byte by hand
 After 40 steps, the compute block's tiny model scores 7.487 nats per token on the first 4,096 validation targets, which spell 17,071 bytes: $7.487\times4{,}096/(\ln2\times17{,}071)\approx2.592$ bits per byte. The uniform baseline over the whole validation split is $\log_2 8{,}192=13$ bits per token, and the split has 105,081 tokens for 402,835 bytes, so it scores $13\times105{,}081/402{,}835\approx3.391$ bits per byte. A tokenizer with longer tokens would cut the same bytes into fewer tokens, so a model that is just as good per byte would score more nats per token: the conversion is nats per token $=$ bits per byte $\times\ln2\times$ bytes per token, and the unigram baseline's $2.735\times\ln2\times3.834\approx7.27$ nats per token is the compute block's 7.269.
@@ -139,16 +139,16 @@ holds(abs(Float("7.269")/(log(2)*Rational(402835, 105081)) - Float("2.735")) < F
 
 ## Batches and an exact resume {#loader}
 
-`Loader.next_batch` draws the start of every sequence in the batch uniformly from the training tokens, cuts a window of $T+1$ tokens at each, converts the windows to `int64`, and returns the first $T$ tokens of each as inputs and the last $T$ as targets, the same tokens shifted by one, as in Module 1. Windows ignore document boundaries: a window may hold the end of one document, an end-of-text token and the start of the next. That is [Foundation Models, Module 19](../llm/module_19_EN.html#packing)'s concatenation, cut at random offsets.
+`Loader.next_batch` draws the start of every sequence in the batch uniformly among valid starts, cuts a window of $T+1$ tokens at each, converts the windows to `int64`, and returns the first $T$ tokens of each as inputs and the last $T$ as targets, the same tokens shifted by one, as in Module 1. Windows ignore document boundaries: a window may hold the end of one document, an end-of-text token and the start of the next. That is [Foundation Models, Module 19](../llm/module_19_EN.html#packing)'s concatenation, cut at random offsets.
 
-The starts are drawn with replacement, so one epoch's worth of batches, as many targets as the split has tokens, does not show the model every token once. Over $n$ tokens, a given token is one of the $T$ targets of a random window with probability $T/(n-T)$, so after $k$ windows it has been missed with probability
+Sampling with replacement can miss positions even after an epoch's worth of draws. Index the $n>T$ tokens from zero. There are $n-T$ legal starts. A window starting at $s$ targets positions $s+1$ through $s+T$. For position $j$, exactly $\min(j,n-j,T,n-T)$ starts cover it as a target. In particular, position zero is never a target. For an interior position $T\le j\le n-T$, the hit probability is $T/(n-T)$ per draw. After $k$ independent draws its miss probability is
 $$
 \Bigl(1-\frac{T}{n-T}\Bigr)^{k}\approx e^{-kT/n},
 $$
-about $1/e\approx37\%$ after one epoch's worth, $kT=n$. Another 37% has been a target once and the rest more than once. When the corpus is far larger than the run, as FineWeb-Edu's 1.3 trillion tokens are beside the 10 billion of Module 9's 124M plan, this hardly matters: almost every token is seen once or never either way. When a run must see each token once per epoch, its loader reads the windows in a permutation instead, as llm.c reads the samples of its shards, and its position is its place in the permutation (Exercise 2.3).
+when $T\ll n$ and $kT$ is comparable to $n$. At $kT\approx n$, the count for an interior position is approximately Poisson with mean one. The probability of zero hits is about $1/e\approx37\%$, and the probability of one hit is about the same. The small number of boundary positions has little effect on the average. With 10 billion training targets drawn from 1.3 trillion tokens, most positions are sampled at most once. Exercise 2.3 shows how to permute windows to avoid repeating targets within an epoch.
 
 ::: example One epoch's worth of random windows
-The training split has $n=2{,}443{,}794$ tokens. Batches of 16 windows of $T=128$ targets give $\lfloor n/2{,}048\rfloor=1{,}193$ batches, 19,088 windows and 2,443,264 targets in one epoch's worth. A token is missed by one window with probability $1-128/2{,}443{,}666$, and by all of them with probability $0.368$, so 36.8% of the tokens are never a target; the counts of a token's hits are close to Poisson with mean 1, so 36.8% are a target once and $1-2/e\approx26.4\%$ more than once. The compute block counts 36.9%, 36.9% and 26.2%. Three epochs' worth would still miss $e^{-3}\approx5.0\%$.
+The training split has $n=2{,}443{,}794$ tokens. Batches of 16 windows of $T=128$ targets give $\lfloor n/2{,}048\rfloor=1{,}193$ batches, 19,088 windows and 2,443,264 targets in one epoch's worth. An interior position is missed by one window with probability $1-128/2{,}443{,}666$, and by all of them with probability $0.368$, so in expectation about 36.8% of positions are never a target; the counts of a token's hits are close to Poisson with mean 1, so 36.8% are a target once and $1-2/e\approx26.4\%$ more than once. The compute block counts 36.9%, 36.9% and 26.2%. Three epochs' worth would still miss $e^{-3}\approx5.0\%$.
 ```check
 n_tr_ = 2443794
 same(floor(Rational(n_tr_, 16*128)), 1193)
@@ -166,15 +166,15 @@ rounds(exp(-3), "0.050")
 
 The loader's position, the **loader state**, is the state of its random generator. A run that stops and restarts must draw its next batch from where the generator stopped, or it trains on different data from the run it continues. `Loader.state_dict` returns `self.rng.bit_generator.state`, and `save_checkpoint` stores it with the weights, the optimiser's state, the step and torch's random state: what [Foundation Models, Module 20](../llm/module_20_EN.html#operations) lists for the checkpoint itself, with the configuration, the tokenizer and a data manifest kept beside it. Three details decide whether that works.
 
-- **Save the whole state.** NumPy's PCG64 generator keeps a 128-bit state and a 128-bit increment, and also half of a 64-bit draw that it has not used yet (`has_uint32` and `uinteger`), because the loader's starts are drawn 32 bits at a time. A generator restored from its 128-bit numbers alone is one half-draw out, and every later batch differs.
-- **Save plain types.** `torch.load(..., weights_only=True)` loads only tensors, primitive types and dictionaries, so it refuses a pickled NumPy `Generator` but accepts its state, a dictionary of a name and four integers.
-- **Restore, do not rebuild.** A restart that builds the loader again from the run's seed replays the run's first batches. nanoGPT does this: its checkpoint holds the model, the optimiser, the iteration, the best validation loss and the configuration, and every start seeds torch with 1337 plus the rank, from which `get_batch` draws. So a resumed nanoGPT run draws its batches from the start of the same random sequence again. llm.c's state file stores the shard, the position in it and the shuffle state.
+- **Save the whole state.** [NumPy's PCG64](https://numpy.org/doc/stable/reference/random/bit_generators/pcg64.html) keeps a 128-bit state and a 128-bit increment. It can also cache an unused 32-bit half of a 64-bit draw (`has_uint32` and `uinteger`). When that half is pending, as at step 37 here, discarding it can change all subsequent batches.
+- **Save plain types.** [PyTorch's restricted loader](https://docs.pytorch.org/docs/2.16/notes/serialization.html#torch-load-with-weights-only-true) `torch.load(..., weights_only=True)` accepts this PCG64 state as nested dictionaries of strings and integers. A pickled NumPy `Generator` is outside the default allowlist.
+- **Restore the position.** Rebuilding this loader from its seed replays its initial batches. [nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/train.py) seeds torch with 1337 plus the rank. Its `get_batch` draws from that generator, but the checkpoint omits the generator state. Restarting therefore cannot guarantee the same continuation. Other draws, including those for evaluation, can affect the sequence. llm.c saves shard, position and shuffle state.
 
 A loader can also keep no state: make each step's batch a function of the step number, which the checkpoint holds anyway, as PaLM's data pipeline did ([Foundation Models, Module 20](../llm/module_20_EN.html#operations)); `np.random.default_rng([seed, step])` gives each step a generator of its own.
 
-Under data parallelism, each rank draws the starts of the whole global batch from the same seed and keeps its own slice, so the ranks agree without talking to each other and together see exactly the batch one process would (Module 5). Because every rank's generator state is then the same, a checkpoint can also resume on a different number of ranks and see the same global batches (Module 6 resumes one from four ranks on two). TorchTitan, PyTorch's reference trainer, does it differently at its commit of 23 December 2026: in a pipeline built on the Grain library, it tokenizes text as it loads it, shuffles a dataset it can index globally and gives each data-parallel rank a slice, or shuffles a streamed one within a buffer of 1,000 rows per rank by default, saves one iterator state per data-parallel rank, and refuses to resume after the data-parallel degree changes.
+For data parallelism, each rank draws the same global batch of starts and keeps its slice (Module 5). Restoring identical generator states lets a different number of ranks reproduce global batches if the global batch size is unchanged and divisible by the new rank count. Module 6 goes from four ranks to two. This says nothing about numerical equivalence of distributed updates. [TorchTitan's ParallelAwareDataloader](https://github.com/pytorch/torchtitan/blob/main/torchtitan/components/dataloader.py) instead saves iterator state per data-parallel rank and checks the saved degree before restoring that state.
 
-The loader must never keep the model waiting, and for text it does not. On this machine it assembles a batch of 16 windows of 129 tokens in 0.06–0.07 ms, about 30 million input tokens a second, roughly 7,000 to 10,000 times the 3,300–4,200 tokens a second at which the project's default model trains on one CPU thread (Module 3 measures it). On a GPU the gap narrows but stays wide: Module 9's 124M plan trains 462,877 tokens a second on each H100 at its assumed 40% MFU, 0.142 s per step for 64 sequences of 1,024 tokens per GPU, and such a batch took 0.23–0.25 ms to assemble here, under 0.2% of the step. What a GPU adds is the copy to its memory, which can run asynchronously, overlapping the computation, when it starts from **pinned memory**, host memory that the operating system may not page out; nanoGPT's `get_batch` does this with `pin_memory()` and `non_blocking=True`. A loader that tokenizes, decodes images or reads remote files needs worker processes and a queue ([Systems for AI, Module 3](../ai-systems/module_03_EN.html#feeding)).
+In the author's cached-file test, assembling 16 windows of 129 tokens took 0.06–0.07 ms, about 30 million input tokens per second. That is roughly 7,000 to 10,000 times the default model's single-thread training rate of 3,300–4,200 tokens/s (Module 3). Module 9 assumes 40% MFU on an H100, or 462,877 tokens/s per GPU. One step with 64 sequences of 1,024 tokens takes about 0.142 s at that rate. Assembling such a batch here took 0.23–0.25 ms, under 0.2% of the estimated step time. This excludes transfer. **Pinned memory** keeps host pages resident. Using `pin_memory()` with `non_blocking=True` lets the host continue during a copy. [Overlapping a copy with independent GPU work](https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html) also requires separate streams and suitable hardware. The snippet below uses a single stream. For slower pipelines, consider workers and prefetching ([Systems for AI, Module 3](../ai-systems/module_03_EN.html#feeding)).
 
 ```check
 same(16*128, 2048)
@@ -221,7 +221,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.utils.checkpoint
 
-torch.set_num_threads(1)   # float results can depend on the thread count; one thread reproduces anywhere
+torch.set_num_threads(1)   # reduce thread-count variation; results can still depend on hardware and libraries
 
 # ---------------------------------------------------------------------------------------------- data
 
@@ -242,7 +242,7 @@ def split_documents(docs, val_share=0.05):
 
 def train_tokenizer(texts, vocab_size=8192):
     """A byte-level BPE tokenizer (GPT-2's pre-tokenizer and byte alphabet) with an end-of-text token.
-    Needs tokenizers 0.23: version 1.0 has no trainer."""
+    Uses tokenizers 0.23.3. Versions 1.0.0 and 1.0.1 lack the Python trainer API."""
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
     tok = Tokenizer(models.BPE())
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
@@ -443,8 +443,8 @@ class GPT(nn.Module):
         self.init_weights()
 
     def init_weights(self):
-        """Normal(0, 0.02) matrices and embeddings; the two projections per block that write into the
-        residual stream get 0.02 / sqrt(2L), so the stream's variance does not grow with depth (GPT-2).
+        """Gaussian (std 0.02) matrices and embeddings; the two projections per block that write into the
+        residual stream get 0.02 / sqrt(2L) to limit variance growth with depth at initialisation.
         Biases start at 0 and norm gains at 1. Seed torch before building a model."""
         for name, p in self.named_parameters():
             if name.endswith("bias"):
@@ -482,7 +482,7 @@ class GPT(nn.Module):
 
 def lm_loss(logits, targets, z_loss=0.0):
     """Mean next-token cross-entropy in nats, computed in float32, plus z_loss x mean(log Z^2) (PaLM),
-    which keeps the softmax's log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
+    which encourages a softmax log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
     logits = logits.float()
     ce = F.cross_entropy(logits.flatten(0, 1), targets.flatten())
     if not z_loss:
@@ -493,7 +493,7 @@ def lm_loss(logits, targets, z_loss=0.0):
 @torch.no_grad()
 def generate(model, idx, n_new, temperature=1.0, top_k=None, seed=0):
     """Append n_new tokens to idx (batch, length), each drawn from the model's distribution at the last
-    position, with the logits divided by the temperature and, if top_k is set, only the top_k likeliest."""
+    position, with the logits divided by the temperature and, if top_k is set, scores at or above the kth largest."""
     gen = torch.Generator().manual_seed(seed)
     was_training = model.training
     model.eval()
@@ -517,7 +517,7 @@ class TrainConfig:
     schedule: str = "wsd"       # "wsd", "cosine" or "constant"
     warmup: int = 30
     decay_frac: float = 0.2     # WSD: the share of the steps spent decaying
-    min_lr_ratio: float = 0.0   # the final learning rate as a share of lr
+    min_lr_ratio: float = 0.0   # target rate as a share of lr; WSD reaches it just beyond the last update
     weight_decay: float = 0.1
     beta1: float = 0.9
     beta2: float = 0.95
@@ -556,7 +556,7 @@ def learning_rate(step, tc):
 def make_optimizer(model, tc):
     """AdamW with weight decay on the matrices of the linear layers only. Gains and biases are not
     decayed (decay would pull a gain towards 0, not 1), nor are embedding tables: AdamW decays every row
-    at every step, while a row learns only when its token appears, so decay would erode rare tokens.
+    at every step. A tied output can give a row gradients even when its ID is absent from the inputs.
     With tied embeddings the shared matrix counts as an embedding."""
     decay, no_decay = [], []
     for name, p in model.named_parameters():
@@ -621,8 +621,8 @@ def train_step(model, opt, loader, tc, step, measure=True):
 
 def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=False):
     """Steps start to stop (default tc.steps) of a run. Returns one statistics dict per step, with the
-    seconds since start; the update ratio is measured on logging steps only. Printed lines hold only
-    reproducible numbers; timings vary from run to run and machine to machine."""
+    seconds since start; the update ratio is measured on logging steps only. Printed lines omit
+    timings, which vary from run to run. Numerical results can also depend on the hardware and libraries."""
     history, t0 = [], time.perf_counter()
     for step in range(start, tc.steps if stop is None else stop):
         logging = (step + 1) % log_every == 0
@@ -638,8 +638,8 @@ def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=Fa
 @torch.no_grad()
 def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64):
     """Held-out loss over consecutive windows from the start of a split, the same every time: mean nats
-    per token, and bits per byte (total bits over the bytes of text the targets stand for), which
-    does not depend on the tokenizer. max_windows=None scores the whole split."""
+    per token, and bits per byte (total bits divided by the bytes of the scored targets).
+    max_windows=None scores all complete windows, omitting the first token and any incomplete tail."""
     n = (len(tokens) - 1) // context
     n = n if max_windows is None else min(n, max_windows)
     was_training = model.training
@@ -657,7 +657,7 @@ def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64)
 
 
 def save_checkpoint(path, model, opt, loader, step):
-    """Everything a resumed run needs to continue exactly: weights, optimiser moments, the step (which
+    """Resume this CPU run in the same configuration: weights, optimiser moments, the step (which
     fixes the learning rate), the loader's position and torch's random state."""
     torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "loader": loader.state_dict(),
                 "step": step, "torch_rng": torch.get_rng_state()}, path)
@@ -763,7 +763,7 @@ saved = torch.load(os.path.join(folder, "loader.pt"), weights_only=True)["loader
 resumed = Loader(data.train, B, T, seed=12345)                # another seed: the state must overwrite it
 resumed.load_state_dict(saved)
 reseeded = Loader(data.train, B, T, seed=0)                   # a restart that rebuilds the loader instead
-half = Loader(data.train, B, T, seed=12345)                   # the 128-bit state without the spare half-draw
+half = Loader(data.train, B, T, seed=12345)                   # restore state and increment but discard the cached bits
 half.rng.bit_generator.state = {"bit_generator": "PCG64", "state": saved["rng"]["state"], "has_uint32": 0, "uinteger": 0}
 
 
@@ -837,7 +837,7 @@ held-out    4,096 tokens, 17,071 bytes: before training 9.024 nats/token, 3.124 
 ```
 :::
 
-Everything checks. The two files are exactly 2 bytes per token, the validation tokens' bytes add up to the text's, the first held-out document decodes to its text, and the saved tokenizer gives the same ids. The split rule picks the same 97 documents from a shuffled corpus, and a smaller corpus's held-out documents are a subset of them. One epoch's worth of random windows misses 36.9% of the tokens, as the formula says. The loader restored from the checkpoint file repeats the original run's next 100 batches exactly; the one rebuilt from the seed matches none of them, because it repeats batches 1 to 100; and the one restored from the 128-bit state alone matches none, because at step 37 the generator held a spare half-draw (`has_uint32` is 1). The training run resumed at step 20, in a model built with other weights and a loader with another seed, ends with every weight equal bit for bit to the uninterrupted run's, and its losses for steps 21 to 40 are identical. Its checkpoint is 7.6 MB, 12 bytes for each of the 631,104 parameters: the weights and Adam's two moments in fp32. Before training the model scores 9.024 nats per token, about $\ln V$; after 40 steps, 2.592 bits per byte on the first 4,096 held-out targets, still short of the unigram baseline's 2.542 on the same targets. Module 4 trains the modern decoder long enough to leave it behind.
+Everything checks. The two files are exactly 2 bytes per token, the validation tokens' bytes add up to the text's, the first held-out document decodes to its text, and the saved tokenizer gives the same ids. The split rule picks the same 97 documents from a shuffled corpus, and a smaller corpus's held-out documents are a subset of them. One epoch's worth of random windows leaves 36.9% of positions unscored, close to the 36.8% estimate. The loader restored from the checkpoint file repeats the original run's next 100 batches exactly; the one rebuilt from the seed matches none of them, because it repeats batches 1 to 100; the last trial, labelled “the 128-bit state alone”, restores both the state and the increment but discards the spare half-draw pending at step 37 (`has_uint32` is 1). It matches none either. The training run resumed at step 20, in a model initialised with other weights and a loader with another seed, ends with every weight equal bit for bit to the uninterrupted run's, and its losses for steps 21 to 40 are identical. Its 7.6 MB checkpoint is dominated by the 12 bytes per parameter needed for 631,104 fp32 weights and Adam's two fp32 moments. Before training the model scores 9.024 nats per token, about $\ln V$; after 40 steps, 2.592 bits per byte on the first 4,096 held-out targets, still short of the unigram baseline's 2.542 on the same targets. Module 4 uses a different vocabulary and compares its longer run with a matched baseline.
 
 ```check
 rounds(631104*12/Float(10**6), "7.6")
@@ -855,7 +855,7 @@ holds(Float("2.592") > Float("2.542"))
 :::: exercise Storage for the 124M plan {#ex-2-1} ★
 Module 9's 124M plan trains on 9,999,745,024 tokens of GPT-2's vocabulary padded to 50,304. (a) Which integer type stores them, and how large is the token file? (b) As llm.c's shards of $10^8$ tokens with 1,024-byte headers, how many files, and how large is a full one? (c) The plan trains 462,877 tokens a second on each of 8 GPUs. At what rate must the loaders read? (d) What would `int64` cost, and what would `uint32`, which a vocabulary of about 128,000 tokens needs?
 ::: solution
-(a) `uint16`, since every id is below $50{,}304\le65{,}536$: $2\times9{,}999{,}745{,}024=19{,}999{,}490{,}048$ bytes, 20.0 GB. At the sample's 4.6 bytes of text per GPT-2 token, the text itself is about 46 GB, so the token file is 43% of it. (b) $\lceil9{,}999{,}745{,}024/10^8\rceil=100$ files: 99 full ones of $2\times10^8+1{,}024=200{,}001{,}024$ bytes and a last one of 99,745,024 tokens. (c) $8\times462{,}877\times2=7{,}406{,}032$ bytes a second, 7.4 MB/s, in about 3,600 random windows of 1,025 tokens a second: easy for an SSD, or for the page cache of a machine whose memory holds the 20 GB file. (d) `int64` would take 80.0 GB, four times as much; `uint32` takes 40.0 GB and 14.8 MB/s.
+(a) `uint16`, since every id is below $50{,}304\le65{,}536$: $2\times9{,}999{,}745{,}024=19{,}999{,}490{,}048$ bytes, 20.0 GB. At the sample's 4.6 bytes of text per GPT-2 token, the text itself is about 46 GB, so the token file is 43% of it. (b) $\lceil9{,}999{,}745{,}024/10^8\rceil=100$ files: 99 full ones of $2\times10^8+1{,}024=200{,}001{,}024$ bytes and a last one of 99,745,024 tokens. (c) $8\times462{,}877\times2=7{,}406{,}032$ bytes a second, 7.4 MB/s, in about 3,600 random windows of 1,025 tokens a second: this counts target bytes only. Each window reads one extra input ID, and actual I/O depends on page size and cache hits. (d) `int64` would take 80.0 GB, four times as much; `uint32` takes 40.0 GB and 14.8 MB/s.
 ```check
 D124_ = 9999745024
 holds(50304 <= 2**16)
@@ -947,7 +947,7 @@ for V in (1024, 4096, 16384):                    # the compute block printed 8,1
  4,096      3.386             6.950              2.961              3.544
 16,384      4.210             7.495              2.568              3.325
 ```
-With the compute block's 8,192 row (3.834 bytes per token, 7.269 nats per token, 2.735 and 3.391 bits per byte), the two measures run in opposite directions. Per token the unigram baseline gets worse as the vocabulary grows, from 6.046 to 7.495 nats; per byte it gets better, from 3.509 to 2.568 bits. A larger vocabulary makes longer tokens, 4.210 bytes each at 16,384 against 2.486 at 1,024, so each prediction covers more text and is harder, while the inventory of tokens itself captures structure inside words that a unigram model over short tokens cannot: a unigram model over 16,384 tokens is a better model of the bytes. Only bits per byte compares across tokenizers; the per-token figures agree with it through $\text{nats per token}=\text{bits per byte}\times\ln2\times\text{bytes per token}$, as $2.568\times\ln2\times4.210\approx7.49$ shows. The uniform baseline improves only a little per byte, from 4.022 to 3.325. A larger vocabulary is not free: the embedding has $V\times d$ parameters, 1,048,576 of the default model's 1,852,544 (57%) at 8,192 tokens, twice that at 16,384, and the output layer's softmax runs over all $V$.
+With the compute block's 8,192 row (3.834 bytes per token, 7.269 nats per token, 2.735 and 3.391 bits per byte), the two measures run in opposite directions. Per token the unigram baseline gets worse as the vocabulary grows, from 6.046 to 7.495 nats; per byte it gets better, from 3.509 to 2.568 bits. A larger vocabulary makes longer tokens, 4.210 bytes each at 16,384 against 2.486 at 1,024, so each prediction covers more text and is harder, while the inventory of tokens itself captures structure inside words that a unigram model over short tokens cannot: on this split the 16,384-token model spends fewer bits per byte. Let $\bar\ell$ be mean nats per token and $\bar b$ mean bytes per token. Then $\bar\ell=\mathrm{BPB}\times\ln2\times\bar b$, as $2.568\times\ln2\times4.210\approx7.49$ shows. The uniform baseline improves only a little per byte, from 4.022 to 3.325. A larger vocabulary is not free: the embedding has $V\times d$ parameters, 1,048,576 of the default model's 1,852,544 (57%) at 8,192 tokens, twice that at 16,384, and the output layer's softmax runs over all $V$.
 ```check
 rounds(Float("2.568")*log(2)*Float("4.210"), "7.49")
 rounds(Float("3.509")*log(2)*Float("2.486"), "6.05")
@@ -961,7 +961,7 @@ holds(Float("7.495") > Float("6.046") and Float("2.568") < Float("3.509"))
 ::::
 
 :::: exercise Every window once {#ex-2-3} ★★★
-Write an `EpochLoader` that reads every window of $T+1$ tokens, at a stride of $T$, once per epoch, in a fresh random order, from a random offset in $[0,T)$, and whose state is just two integers, the epoch and the batch within it. Rebuild the order and the offset from `np.random.default_rng([seed, epoch])` rather than saving them. Keep `Loader`'s interface, ranks included. Test it on a token array whose tokens are their own positions: one epoch should make every token a target once, except those before the offset and in the tail; a resume 37 batches before the end of an epoch should reproduce the next 100 batches across the boundary; and four ranks' slices should make one batch. What does it give up against the random windows of `Loader`, and what does the offset buy back?
+Write an `EpochLoader` that takes a random initial offset in $[0,T)$, forms windows of $T+1$ tokens at stride $T$, shuffles them and drops the final incomplete batch. Assume enough tokens for a full batch at every offset. Rebuild the offset and order from `np.random.default_rng([seed, epoch])`. Keep `Loader`'s interface including ranks. Save only the epoch and batch number. On an array whose tokens equal their positions, check that no target repeats. Resume 37 batches before the epoch ends and compare the next 100 batches across the boundary. Check that four ranks reproduce one global batch. Which positions are missed, and why change the offset?
 ::: solution
 ```python
 import numpy as np
@@ -1039,7 +1039,7 @@ epoch 0: offset 108, 488 batches of 16 x 128; targets seen once 99.94%, never 0.
 state {'epoch': 0, 'batch': 451}; the next 100 batches, across the end of epoch 0, identical after a resume: True | epoch 1 starts at offset 66
 4 ranks' slices make one process's batch, 10 batches running: True
 ```
-In epoch 0 the offset is 108, so the windows start at $108+128k$. There are $\lfloor(1{,}000{,}003-1-108)/128\rfloor=7{,}811$ of them, filling 488 batches of 16, with 3 windows left over; the 488 batches make $488\times16\times128=999{,}424$ targets, each exactly once, and the 579 tokens left out, 0.06%, are the offset, the last partial batch and the tail. Against random windows, nothing is repeated within an epoch and nothing missed. The state is two integers because the order and the offset are functions of the seed and the epoch, the same idea as a batch that is a function of the step. What it gives up is variety within an epoch: every window starts at the same offset, so a token sits at the same position in its window, with the same amount of context before it, throughout the epoch. A fresh offset each epoch, 66 in epoch 1, moves every boundary, so over several epochs each token is seen with different contexts, as random windows give at every step.
+Epoch 0 uses offset 108, giving starts $108+128k$ and $\lfloor(1{,}000{,}003-1-108)/128\rfloor=7{,}811$ complete windows. After shuffling, 488 batches of 16 fit and 3 windows are dropped. The $488\times16\times128=999{,}424$ targets are distinct. The 579 missed positions (0.06%) consist of 109 positions through the initial input, 384 targets from the dropped windows and 86 trailing positions. The three dropped windows can lie anywhere in the permutation's original grid. The seed and epoch determine the order and offset, so only the epoch and batch index need saving if the configuration is fixed. Each retained target has just one context in that epoch. A new offset (66 in epoch 1) can change the available context, though offsets can repeat.
 ```check
 w0_ = (1000003 - 1 - 108)//128
 same(w0_, 7811)
@@ -1058,15 +1058,15 @@ same(488 - 37, 451)
 ```quiz
 ? A held-out window comes from a document whose other windows are in the training split. What goes wrong?
 - [ ] Nothing, as long as the window itself was never a training window
-- [x] The model has trained on the rest of its document, its topic, names and phrasing, so the held-out loss flatters it
+- [x] Training on related passages can make the loss look too low for genuinely new documents
 - [ ] The tokenizer cannot encode the window
 > Split by document: with $\text{crc32}(\text{id})/2^{32}<0.05$ no held-out token's document is in training, and the split does not depend on the corpus's order or size.
 
-? A run restarts from a checkpoint with the weights, the optimiser and the step, and builds its loader again from the run's seed. What does it train on?
+? The example's stateful loader is rebuilt from the original seed without advancing it. The model, optimiser and step are restored. Which batches come next?
 - [ ] The batches it would have seen, since the seed is the same
 - [x] The batches of its first steps again: from the restart it repeats the run's batch sequence from the beginning
 - [ ] Random batches that match none of the original run's
-> In the compute block the re-seeded loader matched 0 of the next 100 batches, because it repeated batches 1 to 100; restoring the generator's whole state matched all 100.
+> The re-seeded loader replayed batches 1 to 100 and matched 0 of the next 100 batches. Restoring the complete generator state matched all 100.
 
 ? A tokenizer has 100,000 tokens. How should its token file store the ids?
 - [ ] As `uint16`, which halves the file

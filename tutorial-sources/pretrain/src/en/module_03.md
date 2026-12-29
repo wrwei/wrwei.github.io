@@ -5,28 +5,28 @@ minutes: 90
 needs: this series' Modules 1 and 2; Systems for AI, Modules 4–6, help
 lead: Measure where a training step's time and memory go, count the FLOPs behind MFU honestly, and pull the levers that make one device fast, from bf16 and fused kernels to gradient accumulation and activation checkpointing.
 goals:
-  - Compute tokens per second and MFU honestly, counting FLOPs as PaLM does, $6N$ plus $12LdT$ for attention, and tell model FLOPs from hardware FLOPs; one published GPT-2 step reads as 42.5% to 49.0% MFU depending on the count
+  - Compute throughput and MFU under a stated FLOP convention, $6N_{\rm mm}+12LdT$ here. The same published GPT-2 step gives 42.5% to 49.0% MFU under different counts
   - Use bf16 autocast, fused attention, `torch.compile` and fused AdamW, and say for each what it changes, what stays in float32 and how to check that nothing else changed
-  - Reach a global batch of $B=b\,m\,W$ sequences by gradient accumulation, and trade arithmetic for memory by activation checkpointing, which cuts the default model's 155.2 MiB of saved tensors to 71.1 MiB for 13.8% more arithmetic
+  - Accumulate gradients for a global batch of $B=b\,m\,W$ sequences. Checkpointing cuts saved tensors from 155.2 to 71.1 MiB in the example and raises the counter's FLOPs by 12.5% over the uncheckpointed run
 ---
 
-Module 9's plans assume that a GPU sustains 40% of its peak arithmetic, and every hour and dollar in them scales with that share. This lesson measures the share and raises it. A training step is a sequence of kernels: matrix products, attention, elementwise operations and the optimiser's update. Its time goes to arithmetic, to moving bytes between memory and the arithmetic units, and to waiting. Its memory goes to the weights, gradients and optimiser state, and to the tensors the forward pass keeps for the backward pass. Each lever acts on one of these. bf16 halves the bytes of most tensors and runs the matrix units at full rate; fused kernels and compilation move fewer bytes; gradient accumulation builds a large batch from small pieces; activation checkpointing buys memory with arithmetic. Speed itself cannot be checked on this page, because timings change from run to run and from machine to machine. So the checked run prints what does reproduce: FLOPs per token by formula and as counted kernel by kernel, the bytes kept for the backward pass under each lever, and the equalities each lever must keep. A benchmark harness for your own GPU comes with it, and GPU throughput is quoted from published runs.
+Module 9 assumes 40% model FLOPs utilisation. At fixed peak throughput and workload, time and cost vary inversely with that fraction. A training step takes time for arithmetic, data movement and waiting. It needs memory for parameters, gradients, optimiser state and tensors saved for the backward pass. The trade-offs interact. For example, bf16 can reduce traffic and accelerate matrix products on suitable hardware, while activation checkpointing saves memory by repeating work. The checked CPU experiment compares operation counts, saved tensors and numerical results. Use the separate benchmark to measure speed and peak allocation on your device. The GPU measurements quoted here come from published runs.
 
 ## Where the time goes {#measure}
 
 **Throughput** is tokens trained per second. A step of $m$ micro-batches of $b$ sequences of $T$ tokens trains $b\,m\,T$ tokens on each device. Measure it over whole optimiser steps, with the data, the forward and backward passes, the optimiser and any communication inside the timer; after a few warm-up steps; synchronising with the GPU before each reading of the clock; and as the median of many steps ([Systems for AI, Module 6](../ai-systems/module_06_EN.html#timers)). The **model FLOPs utilisation** (MFU) turns throughput into a share of the device's peak rate:
 $$
-\text{MFU}=\frac{\text{tokens/s}\times f}{\text{peak FLOP/s}},
+\mathrm{MFU}=\frac{R\times f}{F_{\rm peak}}.
 $$
-with $f$ the FLOPs one token costs. The peak is the dense rate at the precision the matrices use: 989 TFLOP/s in bf16 for the H100, which Shah and others (2024) give for a clock of 1,830 MHz. The higher rates that data sheets quote for sparse matrices do not apply to training.
+Here $R$ is tokens per second on one device, $f$ counts model FLOPs per token and $F_{\rm peak}$ is that device's peak FLOP/s. Match the denominator to the device and precision. We use a dense bf16 peak of 989 TFLOP/s for the [H100 SXM at 1,830 MHz](https://arxiv.org/pdf/2407.08608#page=21). The higher sparse peak assumes a structure these matrices lack.
 
-Everything depends on $f$. The project counts as PaLM's Appendix B does (Chowdhery and others, 2022): 6 FLOPs for every weight that multiplies a token's activations, 2 in the forward pass and 4 in the backward, plus attention's own matrix products. The tied output matrix counts as such a weight; the embedding lookup, which multiplies nothing, does not. Per token and layer the scores $qk^\top$ cost $2Td$ FLOPs and the weighted sum of the values another $2Td$, three times that with the backward pass, so
+Following [PaLM's Appendix B](https://arxiv.org/pdf/2204.02311#page=66), let $N_{\rm mm}$ count the weights used in matrix products. Estimate 6 FLOPs per weight and token, 2 in the forward pass and 4 in the backward pass. The tied output matrix counts once. Input lookups add no matrix product. In each of $L$ layers of width $d$, the scores $qk^\top$ and the weighted sum of values each cost $2Td$ FLOPs per token in the forward pass at context length $T$. Including the backward pass triples that cost, giving
 $$
 f=6N_{\rm mm}+12LdT.
 $$
-This is `GPT.flops_per_token()` in `core.py`. It counts all $T\times T$ scores, though a causal mask needs only half of them, and it counts no recomputation. Other counts are in use. The shortcut $6N$ (Kaplan and others, 2020) leaves attention out. FlashAttention-2's end-to-end results count $6N+12LdT$, "following Megatron-LM", and note that one could argue for halving the second term under a causal mask (Dao, 2023). Karpathy's llm.c counted $6N+12LdT$ until 5 June 2024 and $6N+6LdT$ since. None of these is wrong, but an MFU means nothing without its count.
+This is `GPT.flops_per_token()` in `core.py`. It counts the full $T\times T$ matrix, omitting recomputation. A causal mask uses $T(T+1)/2$ entries, about half at long contexts. The $6N$ shortcut omits the score and value products. [FlashAttention-2](https://arxiv.org/pdf/2307.08691#page=12) uses $6N+12LdT$ for training throughput. The [llm.c estimate](https://github.com/karpathy/llm.c/blob/master/train_gpt2.cu) uses $6N+6LdT$. Report which parameters $N$ counts as well as the attention convention.
 
-PaLM also separated two utilisations. **Hardware FLOPs utilisation** (HFU) counts every FLOP the chips execute, including forward passes repeated for activation checkpointing (third section). MFU counts only what the model needs, so extra work cannot raise it. PaLM 540B reached 46.2% MFU and 57.8% HFU. `torch.utils.flop_counter.FlopCounterMode` counts hardware FLOPs. Used as a context manager, it sees every operator that runs and adds up formulas for the matrix products and attention kernels, from their shapes; every other operator counts zero. For the project's default model it counts 12,025,856 FLOPs per token where the formula gives 11,894,784, 1.1% more, because the fused attention kernel recomputes the scores in its backward pass instead of storing them. With the explicit attention the counter and the formula agree exactly. They also agree for the 124M model, counted on PyTorch's **meta device**, which follows shapes without computing anything and takes the explicit path through attention: 854,654,976 FLOPs per token.
+**Hardware FLOPs utilisation** (HFU) includes work such as recomputing activations. MFU excludes such work from the numerator. [PaLM 540B](https://arxiv.org/pdf/2204.02311#page=66) reported 46.2% MFU and 57.8% HFU. PyTorch's `torch.utils.flop_counter.FlopCounterMode` estimates FLOPs from registered operator formulas and shapes. It does not measure hardware instructions. In this model it counts matrix products and attention but omits much elementwise work. For the default model it gives 12,025,856 FLOPs per token, 1.1% above the formula's 11,894,784. Its fused attention formula includes score recomputation in the backward pass. Explicit attention matches the model formula. On PyTorch's **meta device**, shape-only execution of the 124M model also yields the formula's 854,654,976 FLOPs per token.
 
 ::: example Counting attention
 For the default model ($L=4$, $d=128$, $T=128$), attention's matrix products cost $4LdT=262{,}144$ FLOPs per token in the forward pass and $12LdT=786{,}432$ with the backward pass, 7.1% on top of the weights' 11,108,352. The fused kernel's backward pass recomputes $qk^\top$, another $2LdT=131{,}072$, and $11{,}894{,}784+131{,}072=12{,}025{,}856$, the counter's figure. FlashAttention-2's own kernel benchmarks count $4T^2d$ FLOPs per sequence and layer in the forward pass and 2.5 times as much for the backward pass, for the same reason: two matrix products forward, five backward with the recomputation (Dao, 2023). Forward and backward, that is $14LdT$ per token, the counter's $12LdT+2LdT$; under a causal mask the benchmarks halve it, to $7LdT$. For the 124M model at $T=1{,}024$, the attention term is 113,246,208 of its 854,654,976 FLOPs per token, 15.3% on top of the weights' term; halving it would lower $f$, and every MFU computed with it, by 6.6%.
@@ -49,7 +49,7 @@ rounds(Rational(113246208, 2*854654976)*100, "6.6")
 :::
 
 ::: example One step, four utilisations
-Karpathy's report on reproducing GPT-2 small with llm.c (28 May 2024) shows a training log from one A100 40GB PCIe GPU: step 80 took 2,950.68 ms for a batch of 524,288 tokens, and the log reads 49.0% MFU. That is 177,684 tokens per second against the A100's 312 TFLOP/s, and the same step under four counts:
+[Karpathy's llm.c report](https://github.com/karpathy/llm.c/discussions/481) shows a GPT-2 small step on one A100 40GB PCIe. Step 80 took 2,950.68 ms for 524,288 tokens at 49.0% MFU. Dividing the batch by this step's duration gives 177,684 tokens/s. The displayed 177,968 tokens/s is a smoothed rate. Use the single-step rate and a peak of 312 TFLOP/s for all four estimates below.
 
 | Count | FLOPs per token | MFU |
 |---|---|---|
@@ -79,24 +79,24 @@ rounds(Rational(524288, 8)/Rational(3, 10)*854654976/(312*10**12)*100, "59.8")
 ```
 :::
 
-MFU says how much is lost; a **profile** says where. `torch.profiler` records every operator a step runs on the CPU and, with `ProfilerActivity.CUDA`, every GPU kernel, and writes a timeline that Perfetto displays. On this machine's CPU, one profile of the default model's step put about 55% of the time in matrix products, about 16% in the log-softmax over the 8,192-token vocabulary and its backward pass, and 6% in attention; elementwise work took most of the rest. On a GPU, look for what [Systems for AI, Module 6](../ai-systems/module_06_EN.html#mfu) lists: gaps between kernels, many small elementwise kernels, and the GPU idle while the host catches up. The project's `train_step` makes the host wait more than it must. `ce.item()` in every micro-batch and `float()` for every gradient in `clip_gradients` each copy a number to the host, which must first wait for the GPU to finish all the work queued before it; for the 124M model's 110 parameter tensors that is 110 waits per step, plus one per micro-batch. On a CPU they cost almost nothing; on a GPU each one drains the queue of kernels, and the GPU idles until the host has queued the next. The harness after the compute block uses a step without them, which keeps the loss on the device and clips with PyTorch's `clip_grad_norm_`, which computes the norm there.
+A **profile** helps locate bottlenecks. `torch.profiler` records CPU activity and, with `ProfilerActivity.CUDA`, GPU kernels. Export its timeline to Perfetto. In one CPU profile of the default model, matrix products took about 55%, log-softmax over 8,192 tokens and its backward pass 16%, and attention 6%. On GPUs look for gaps between kernels and host delays ([Systems for AI, Module 6](../ai-systems/module_06_EN.html#mfu)). In `train_step`, `ce.item()` reads a scalar per micro-batch. Inside `clip_gradients`, `float()` reads another per gradient. For 110 parameter tensors these are 110 possible synchronisation points per step in addition to the loss reads. Actual stalls depend on queued work. The harness keeps the loss on the device and uses `clip_grad_norm_` to compute the norm there.
 
 ## Precision and fused kernels {#kernels}
 
-**Autocast** runs chosen operations in bf16 inside a `torch.autocast` region and leaves the others alone. PyTorch 2.16's documentation lists them per device. On the CPU the matrix products (`mm`, `bmm`, `addmm`, `matmul`, `linear`) and the convolutions run in bf16, and so does `scaled_dot_product_attention`; the losses, `cross_entropy` among them, run in float32. On CUDA the lower-precision list holds the matrix products and convolutions, and the float32 list adds `softmax`, `log_softmax`, `layer_norm`, `sum`, `exp` and `pow`, among others, to the losses. Any other operation runs in the type of its inputs. In the project's model, as the compute block's fifth part prints:
+**Autocast** selects a computation dtype for eligible operations. With bf16 selected in `torch.autocast`, the [PyTorch 2.16 lists](https://docs.pytorch.org/docs/2.16/amp.html) include CPU matrix products (`mm`, `bmm`, `addmm`, `matmul`, `linear`), convolutions and `scaled_dot_product_attention` for bf16, and `cross_entropy` for float32. On CUDA, eligible matrix products and convolutions also use lower precision. The float32 list includes `softmax`, `log_softmax`, `layer_norm`, `sum`, `exp` and `pow`. Other operations may promote inputs. The following observations apply to this model and setup.
 
-- the weights stay float32; autocast casts each to bf16 once per region and caches the copy;
+- The weights remain float32. Autocast can cache bf16 copies of eligible weights within the region.
 - the residual stream stays float32, because the embedding lookup is on neither list and adding a block's bf16 output to the float32 stream promotes the sum, so the norms run in float32 too;
 - the queries, keys, values and attention output, the SwiGLU activations and the logits are bf16; RoPE's float32 tables promote the rotated queries and keys to float32, and attention casts them back;
 - the loss is float32: `lm_loss` upcasts the logits, and the cross-entropy is on the float32 list anyway;
-- the weights' gradients are float32 and AdamW's moments stay float32, so the 16 bytes per parameter of [Foundation Models, Module 12](../llm/module_12_EN.html#memory) remain.
+- The parameter gradients and AdamW moments remain float32. Float32 weights, gradients and two moments total 16 bytes per parameter before temporary copies. [Foundation Models, Module 12](../llm/module_12_EN.html#memory) gets the same total with a different layout.
 
-bf16 keeps float32's exponent range, so unlike fp16 it needs no loss scaling. The documentation asks for autocast around the forward pass and the loss, not the backward pass, which then runs each operation in the type its forward pass used; `train_step` wraps the model alone and computes the loss outside, in float32. On the default model, autocast moves the loss at initialisation in the fourth decimal and the gradient by 0.6% of its norm, and after 20 steps the held-out loss by 0.001 nats. Its speed comes from bf16 matrix units: a GPU's tensor cores ([Systems for AI, Module 4](../ai-systems/module_04_EN.html#execution)), or on this machine's CPU its AMX units, with which autocast made the default model's step 1.0 to 1.2 times as fast and a model of width 384 2.2 times. On a CPU without bf16 units it is usually slower than float32. Autocast saves less memory than its two bytes suggest, for reasons the third section counts.
+bf16 has the same number of exponent bits as float32 and usually works without loss scaling. `train_step` wraps just the forward model in autocast and computes the loss in float32. The backward pass runs outside that region. In this test the initial losses differ in the fourth decimal place, gradients by 0.6% of the float32 norm, and held-out loss by about 0.001 nats after 20 steps. Speed depends on hardware such as GPU tensor cores ([Systems for AI, Module 4](../ai-systems/module_04_EN.html#execution)) or CPU AMX units. One CPU test gave 1.0 to 1.2 times the throughput at default width and 2.2 times at width 384. Casting can cost more than it saves on other CPUs.
 
-`F.scaled_dot_product_attention` computes $\mathrm{softmax}(qk^\top/\sqrt{d_h}+M)\,v$, with $M$ the causal mask, and picks a kernel for the device and the inputs: on CUDA FlashAttention-2, memory-efficient attention or cuDNN's attention; on the CPU a flash-attention kernel of its own; failing those, the explicit implementation in C++, which `torch.nn.attention.sdpa_kernel(SDPBackend.MATH)` forces. A fused kernel never writes the $T\times T$ probabilities to memory. It streams the keys and values through fast on-chip memory tile by tile with an online softmax, keeps one log-normaliser per query, and recomputes the scores in the backward pass ([Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash)). It computes the same function: the compute block checks it against the formula to within $10^{-12}$ in float64 and $10^{-5}$ in float32, with two key-value heads serving four query heads (`enable_gqa=True`). Its saving grows with the context, since the explicit version keeps $h\times T$ probabilities per token in every layer: for the 124M model at $T=1{,}024$, 49,152 bytes in float32 (third section). On GPUs the gains were large. FlashAttention-2 trained a GPT-3-shaped model of 2.7 billion parameters at a context of 8,192 tokens at 225 TFLOP/s per A100 by the $6N+12LdT$ count, 72% MFU, against 175 with the first FlashAttention and 80 without (Dao, 2023). On the H100, FlashAttention-2 reached only 35% of the peak in attention; FlashAttention-3, written for the H100's newer instructions, reaches up to 740 TFLOP/s in FP16, 75% (Shah and others, 2024).
+[PyTorch](https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html) dispatches `F.scaled_dot_product_attention` to a backend suited to the device, dtype and shapes. With causal mask $M$ and no dropout the result is $\mathrm{softmax}(qk^\top/\sqrt{d_h}+M)\,v$. Select the math backend with `torch.nn.attention.sdpa_kernel(SDPBackend.MATH)`. FlashAttention avoids materialising the full $T\times T$ probability matrix by processing tiles and recomputing scores during the backward pass ([Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash)). The grouped-query check uses two key-value heads for four query heads (`enable_gqa=True`). It verifies numerical agreement within $10^{-12}$ for float64 and $10^{-5}$ for float32. The call alone does not identify the kernel. Explicit attention keeps $h\times T$ probabilities per token per layer, 49,152 bytes in float32 at $T=1{,}024$ for the 124M model. [FlashAttention-2](https://arxiv.org/pdf/2307.08691#page=12) reported 225 TFLOP/s per A100 for training a 2.7-billion-parameter decoder at context 8,192 (72% MFU using $6N+12LdT$), versus 175 with its predecessor and 80 without either. [FlashAttention-3](https://arxiv.org/pdf/2407.08608#page=9) reported up to 740 TFLOP/s in FP16 on H100, 75% of peak for the forward attention kernel alone.
 
 ::: example Three implementations of GPT-2 small
-Dao and others (2022) trained GPT-2 small at a context of 1,024 tokens on eight A100 GPUs, for 400,000 steps of 512 sequences in mixed precision, with three implementations of the same model. Hugging Face's took 9.5 days, Megatron-LM's 4.7 days and theirs, with FlashAttention, 2.7 days, all to the same perplexity. The 209.7 billion tokens in 2.7 days are about 112,000 tokens per second per GPU. At the series' 854,654,976 FLOPs per token (right to 0.03%: Hugging Face's vocabulary has 50,257 rows) and 312 TFLOP/s, that is about 31% MFU, against about 18% for Megatron-LM and 9% for Hugging Face. Two years later llm.c ran the same model at about 60%. The days are rounded to a tenth, so these utilisations are good to about 2% of their value.
+[Dao and others (2022)](https://arxiv.org/pdf/2205.14135#page=26) trained GPT-2 small at a context of 1,024 tokens on eight A100 GPUs, for 400,000 steps of 512 sequences in mixed precision, with three implementations of the same model. Hugging Face's took 9.5 days, Megatron-LM's 4.7 days and theirs, with FlashAttention, 2.7 days, all to the same perplexity. The 209.7 billion tokens in 2.7 days are about 112,000 tokens per second per GPU. At the series' 854,654,976 FLOPs per token (right to 0.03%: Hugging Face's vocabulary has 50,257 rows) and 312 TFLOP/s, that is about 31% MFU, against about 18% for Megatron-LM and 9% for Hugging Face. Two years later llm.c ran the same model at about 60%. The days are rounded to a tenth, so these utilisations are good to about 2% of their value.
 ```check
 toks_ = 400000*512*1024
 rounds(Float(toks_)/10**9, "209.7")
@@ -111,7 +111,7 @@ rounds(Rational(5, 100)/Rational(27, 10)*100, "2")
 ```
 :::
 
-`torch.compile(model)` turns eager PyTorch into fused kernels in three stages (Ansel and others, 2024). TorchDynamo reads the Python bytecode of `forward` as it runs and captures the tensor operations into a graph; where it meets something it cannot capture, a **graph break**, it hands that piece back to Python and starts a new graph. AOTAutograd traces the backward pass together with the forward pass and splits the joint graph; its default partitioner for Inductor decides which forward values to save and which to recompute, recomputing cheap elementwise ones, which "helps in trading off memory bandwidth with computation", as its source puts it. TorchInductor then generates code, Triton kernels on a GPU and C++ with OpenMP on a CPU, fusing chains of elementwise operations into single kernels that read and write each tensor once: the RMSNorm, RoPE, the SiLU and its product, the residual additions ([Systems for AI, Module 5](../ai-systems/module_05_EN.html#fusion)). Such work is cheap in FLOPs and dear in time: an A100 multiplies bf16 matrices at 312 TFLOP/s but does other float32 arithmetic at 19.5 (Dao, 2023), and elementwise kernels wait on memory. Large matrix products stay with the vendor's libraries unless `mode="max-autotune"` tunes templates for them; `mode="reduce-overhead"` replays the step's kernels as a CUDA graph to cut Python's overhead, which the documentation recommends for small batches.
+With the default backend, [`torch.compile(model)`](https://docs.pytorch.org/docs/2.16/generated/torch.compile.html) starts by capturing PyTorch operations as `forward` runs. TorchDynamo may return control to Python at a **graph break**. AOTAutograd traces and partitions the forward and backward graph, deciding which intermediates to save or recompute. TorchInductor can then fuse elementwise operations into kernels, often using Triton on a GPU or C++ on a CPU. This can reduce intermediate memory traffic ([Systems for AI, Module 5](../ai-systems/module_05_EN.html#fusion)). Large products may still use vendor libraries. `mode="max-autotune"` benchmarks additional choices on supported devices. `mode="reduce-overhead"` can reduce launch costs with CUDA graphs when the workload permits it.
 
 ```python norun
 model = torch.compile(GPT(cfg))   # returns at once: nothing is compiled yet
@@ -122,10 +122,10 @@ loss.backward()                   # the backward graph, traced ahead by AOTAutog
 
 The first call pays for the compilation. On this machine's CPU, compiling the default model's training step took 26 to 39 s from a cold cache and 1.6 s from a warm one, and made the steps after it 7 to 10% faster. After 40 steps the compiled model's loss agreed with eager mode's to every printed digit, but its weights differed in the last bits, because compilation reorders arithmetic. So the checked run here does not compile. Check a compiled model against eager mode with a tolerance, as the compute block checks the levers it does run.
 
-An optimiser step is elementwise work on every parameter. PyTorch's AdamW has three implementations. The for-loop one runs eight elementwise operations on each parameter tensor, one kernel each: the weight decay, the first moment, the second moment in two operations, a square root, a division, the addition of $\epsilon$, and the update. `foreach=True` runs each operation once over the list of all tensors: fewer launches for the same bytes. `fused=True` does the whole update in one pass, which PyTorch's documentation calls vertical as well as horizontal fusion and expects to be the fastest. PyTorch 2.16 defaults to `foreach` when every tensor is on CUDA and to the for-loop otherwise, on the CPU included; fused kernels exist for CUDA, the CPU and other devices. The compute block checks that the fused update agrees with the default to within $10^{-6}$ after three steps; it is not bit for bit.
+[PyTorch's AdamW](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html) has several implementations. For the traffic estimate below, model the loop as eight passes over each decayed parameter tensor. These cover weight decay, the first moment, two passes for the second moment, a square root, a division, adding $\epsilon$ and the update. `foreach=True` groups operations across tensors to reduce launches. `fused=True` also combines successive operations. PyTorch normally tries `foreach` on supported CUDA tensors when neither option is specified. Measure the choice on your device. The experiment applies the same fixed gradient three times and checks that fused AdamW agrees with the default within $10^{-6}$.
 
 ::: example What fusing AdamW saves
-In float32 the for-loop's eight kernels read and write $8+12+8+12+8+8+8+16=80$ bytes per parameter, each kernel streaming its tensors through memory; without the decay, 72. One fused pass reads the weight, the gradient and the two moments and writes back three of them: 28 bytes. The 124M model has 84,934,656 decayed weights and 38,652,672 undecayed ones (the tied embedding and the gains), so the unfused update moves 9.58 GB and the fused one 3.46 GB: 2.86 ms against 1.03 ms at the H100's 3.35 TB/s of memory bandwidth (Shah and others, 2024). On eight GPUs at the planned 40% MFU, Module 9's step of 524,288 tokens takes 0.142 s, so the update costs 2.0% of the step unfused and 0.7% fused. On one GPU accumulating the same batch over $m=8$ micro-batches, the step takes 1.133 s and the update 0.25% or 0.09% of it. Fusing the optimiser matters when steps are short.
+As a bandwidth-only estimate, assume all reads and writes reach memory at peak bandwidth. In float32 the for-loop's eight kernels read and write $8+12+8+12+8+8+8+16=80$ bytes per parameter, each kernel streaming its tensors through memory; without the decay, 72. One fused pass reads the weight, the gradient and the two moments and writes back three of them: 28 bytes. The 124M model has 84,934,656 decayed weights and 38,652,672 undecayed ones (the tied embedding and the gains), so the unfused update moves 9.58 GB and the fused one 3.46 GB: 2.86 ms against 1.03 ms at the H100's 3.35 TB/s of memory bandwidth (Shah and others, 2024). On eight GPUs at the planned 40% MFU, Module 9's step of 524,288 tokens takes 0.142 s, so the update costs 2.0% of the step unfused and 0.7% fused. On one GPU accumulating the same batch over $m=8$ micro-batches, the step takes 1.133 s and the update 0.25% or 0.09% of it. These are illustrative fractions. Cache effects, bandwidth and kernel launch costs change actual timings.
 ```check
 same(8 + 12 + 8 + 12 + 8 + 8 + 8 + 16, 80)
 same(80 - 8, 72)
@@ -152,10 +152,10 @@ rounds(one_/bw_/(8*st8_)*100, "0.09")
 
 ## Memory: accumulation and checkpointing {#memory}
 
-A device's training memory holds the state, 16 bytes per parameter with AdamW in mixed precision, and the **saved tensors**: what the forward pass keeps for the backward pass, in proportion to the tokens of a micro-batch. On a CPU PyTorch has no peak-memory counter, but the saved tensors can be counted exactly. `torch.autograd.graph.saved_tensors_hooks` calls a function on every tensor autograd saves, and the lesson's `saved_bytes` adds up their sizes, each tensor once. That leaves out the state, temporary buffers and the allocator's fragmentation, and keeps the part that grows with the batch.
+For this model, AdamW's float32 weights, gradients and two moments take 16 bytes per parameter. Autograd also retains **saved tensors** for backward. With `torch.autograd.graph.saved_tensors_hooks`, `saved_bytes` sums the sizes of tensors saved during the forward pass. It excludes parameter pointers and counts matching data pointer, element count and dtype only once. This estimates logical saved bytes. Overlapping views can share storage, and temporary buffers, allocator overhead and other live tensors contribute to peak memory separately.
 
 ::: example What a block keeps
-Counting what one block saves gives, per token in float32, $9d+2d_{kv}+4d_{\rm ff}+h+2$ numbers: the block's input; the first norm's normalised value (before its gain, kept for the gain's gradient) and its output, which the three projections keep; the queries, keys, values and output that the attention kernel keeps, with its $h$ log-normalisers; the output again, reshaped, as the input of wo; the second norm's input, normalised value and output; four SwiGLU tensors, both projections, the SiLU's output and the gated product; and the norms' two reciprocal RMS values. For the 124M block ($d=d_{kv}=768$, $d_{\rm ff}=2{,}048$, $h=12$) that is $36d+8d_{kv}+16d_{\rm ff}+4h+8=66{,}616$ bytes, the compute block's figure. Under autocast the norms' inputs and normalised values stay float32, $16d$ bytes, and the rest are bf16, with the attention's input cast three times (once each for wq, wk and wv, each copy kept) and the MLP's input twice: $32d+4d_{kv}+8d_{\rm ff}+4h+8=44{,}088$ bytes. The estimate that the series plans with, $12d+4d_{kv}+6d_{\rm ff}=24{,}576$ bytes ([AI Module 8](../ai/module_08_EN.html#s8)), counts each tensor once in bf16, as a fused implementation keeps them; eager autocast keeps 1.79 times as much. With the explicit attention, the kernel's output and log-normalisers give way to $h\times T$ probabilities per token, $4hT=49{,}152$ bytes in float32, and the block keeps 112,648 bytes per token, a figure that grows with $T$.
+Counting what one block saves gives, per token in float32, $9d+2d_{kv}+4d_{\rm ff}+h+2$ numbers: the block's input; the first norm's normalised value (before its gain, kept for the gain's gradient) and its output, which the three projections keep; the queries, keys, values and output that the attention kernel keeps, with its $h$ log-normalisers; the output again, reshaped, as the input of wo; the second norm's input, normalised value and output; four SwiGLU tensors, both projections, the SiLU's output and the gated product; and the norms' two reciprocal RMS values. For the 124M block ($d=d_{kv}=768$, $d_{\rm ff}=2{,}048$, $h=12$) that is $36d+8d_{kv}+16d_{\rm ff}+4h+8=66{,}616$ bytes, the compute block's figure. Under autocast the norms' inputs and normalised values stay float32, $16d$ bytes, the $h+2$ scalar statistics stay float32 too, and the remaining saved activations are bf16, with the attention's input cast three times (once each for wq, wk and wv, each copy kept) and the MLP's input twice: $32d+4d_{kv}+8d_{\rm ff}+4h+8=44{,}088$ bytes. The estimate that the series plans with, $12d+4d_{kv}+6d_{\rm ff}=24{,}576$ bytes ([AI Module 8](../ai/module_08_EN.html#s8)), counts each tensor once in bf16, in a simplified fused implementation; eager autocast keeps 1.79 times as much. With the explicit attention, the kernel's output and log-normalisers give way to $h\times T$ probabilities per token, $4hT=49{,}152$ bytes in float32, and the block keeps 112,648 bytes per token, a figure that grows with $T$.
 ```check
 d_, kv_, ff_, h_, T_ = 768, 768, 2048, 12, 1024
 same(4*(9*d_ + 2*kv_ + 4*ff_ + h_ + 2), 36*d_ + 8*kv_ + 16*ff_ + 4*h_ + 8)
@@ -177,9 +177,9 @@ The learning rate and the schedule are tuned for a **global batch** of $B$ seque
 $$
 B=b\,m\,W
 $$
-sequences, in the notation of Narayanan and others (2021) that this series uses. `train_step` divides each micro-batch's mean loss by $m$, so the summed gradient is the gradient of the mean loss over all $b\,m$ sequences. The compute block checks it: four micro-batches of two sequences give the gradient of eight at once to within $10^{-12}$ of each gradient's largest entry in float64, and to within $10^{-5}$ in float32, where the additions happen in a different order. The equality needs every micro-batch to hold the same number of target tokens, as the project's fixed windows do; with padding or masked targets, divide the summed token losses by the step's total count instead (Exercise 3.2). Accumulation adds no arithmetic, but small micro-batches may keep a GPU's matrix units less busy, so take the largest $b$ that fits and the smallest $m$ that reaches $B$. Under DDP, every micro-batch but the last skips the gradients' all-reduce with `no_sync()`, as `train_step` already does (Module 5). Module 9's 124M plan has $B=512$, $b=64$ and $m=1$ on eight GPUs; one GPU reaches the same batch with $b=64$ and $m=8$, with the same arithmetic and GPU-hours in eight times as long.
+sequences. Here `train_step` divides each mean by $m$, so four micro-batches of two give the gradient of eight samples taken together, up to rounding. For each parameter tensor the largest absolute error divided by the largest absolute reference gradient is below $10^{-12}$ in float64 and $10^{-5}$ in float32. Averaging means assumes equal numbers of scored tokens across all $b\,m$ sequences per rank, grouped into equal-sized micro-batches. Exercise 3.2 handles uneven counts. In DDP, `no_sync()` skips synchronisation until the last backward pass. Accumulation keeps the main matrix FLOP count but adds gradient additions, and small batches can reduce throughput. For $B=512$ and $b=64$, eight GPUs use $m=1$ and one GPU uses $m=8$. The one-GPU run would take eight times as long at equal per-device throughput.
 
-**Activation checkpointing** keeps only some tensors, typically each block's input, and recomputes the rest during the backward pass. `GPTConfig(recompute=True)` wraps each block in `torch.utils.checkpoint.checkpoint(..., use_reentrant=False)`, and the lesson's `Recompute` wraps any submodule the same way. The non-reentrant version, which PyTorch's documentation recommends, stops recomputing as soon as it has rebuilt the tensors the backward pass needs, so a block's last product, by w2, is never recomputed. The compute block measures both sides of the trade. Checkpointing every block of the default model cuts the saved tensors from 155.2 to 71.1 MiB, leaves the loss and gradients identical bit for bit, and raises the counted FLOPs to 13,533,184 per token, 13.8% above the model's 11,894,784; checkpointing only the MLPs keeps 111.2 MiB for 7.2%. Against the 12,025,856 counted without checkpointing, that is 12.5% more arithmetic per token: at the same rate of hardware FLOPs a step takes 12.5% longer and MFU falls by a ninth, while HFU stays where it was. The usual rule of a third more compute, one more forward pass, holds for the blocks alone; here the output layer, more than half of the arithmetic, is not recomputed.
+**Activation checkpointing** saves selected tensors and recomputes others during backward. `GPTConfig(recompute=True)` wraps each block in [`torch.utils.checkpoint.checkpoint(..., use_reentrant=False)`](https://docs.pytorch.org/docs/2.16/checkpoint.html). The `Recompute` wrapper does the same for a submodule. With early stopping enabled, recomputation can stop once the needed tensors are available. Here it skips the last product by w2. Checkpointing all blocks reduces saved tensors from 155.2 to 71.1 MiB with identical losses and gradients in this run. The counter gives 13,533,184 FLOPs per token, 13.8% above the model formula of 11,894,784 but 12.5% above the uncheckpointed counter value of 12,025,856. Checkpointing only the MLPs keeps 111.2 MiB at 7.2% above the model formula. At a fixed rate of counted FLOPs, block checkpointing takes 12.5% longer, so MFU falls by about a ninth in relative terms. Actual speed also depends on memory traffic.
 
 ::: example Accounting for 155.2 MiB
 The default model's batch holds 2,048 tokens. In float32 each token keeps four blocks' 11,288 bytes, the final norm's input, reciprocal RMS and normalised value (1,028 bytes), the output layer's input (512), the loss's float32 log-probabilities over 8,192 tokens (32,768) and two token ids (16): 79,476 bytes. With the RoPE tables (16,384 bytes) and a 4-byte scalar, the batch keeps 162,783,236 bytes, 155.2 MiB, of which the log-probabilities are 64 MiB, 41%. Under autocast a block keeps 7,448 bytes per token and the output layer's input 256, and the bf16 copies of all 1,851,392 weights add 3,702,784 bytes: 128.3 MiB, only 17% less. With every block checkpointed, a token keeps the four blocks' float32 inputs (2,048 bytes), the final norm's tensors, the output layer's input, the log-probabilities and the ids: 71.1 MiB, 90% of it log-probabilities. Under autocast the checkpointed blocks cast their weights again when they are recomputed, but the tied matrix's bf16 copy, 2 MiB, is kept for the output layer's backward pass, while that layer's input halves: 72.6 MiB, a little more than in float32.
@@ -227,7 +227,7 @@ rounds(Rational(ck124_, 854654976)*100, "19.9")
 ```
 :::
 
-Finer choices cost less. Korthikanti and others (2022) recomputed only the parts of a block that hold much memory for little arithmetic, chiefly attention's scores and probabilities, which a fused kernel now never stores, and split the tensors that tensor parallelism leaves whole, around the norms, along the sequence over the tensor-parallel ranks (sequence parallelism, Module 7). Each roughly halved activation memory and together they cut it fivefold; the recomputation's overhead fell by over 90%, and a model of 530 billion parameters trained on 2,240 A100s at 54.2% MFU instead of the 42.1% it reached with full recomputation. PyTorch's `create_selective_checkpoint_contexts` takes a policy that decides operation by operation what to save and what to recompute; checkpointing only some of the blocks is the coarse version, and Chen and others (2016) showed that checkpointing segments of about $\sqrt L$ layers needs memory in proportion to $\sqrt L$ for one extra forward pass. Checkpoint only when memory forces it, and look first at what remains: with every block checkpointed, 64 of the default model's 71.1 MiB are the loss's log-probabilities, which a chunked or fused cross-entropy never holds whole ([AI Module 8](../ai/module_08_EN.html#s8)).
+[Korthikanti et al. (2022)](https://arxiv.org/pdf/2205.05198) combined selective recomputation with sequence parallelism. Their 530-billion-parameter example on 2,240 A100s reached 54.2% MFU versus 42.1% with full recomputation. PyTorch's `create_selective_checkpoint_contexts` accepts an operation-level policy. A coarser approach checkpoints segments. For a chain of $L$ comparable layers, [Chen et al. (2016)](https://arxiv.org/abs/1604.06174) describe segments of about $\sqrt L$ layers, saving activations proportional to $\sqrt L$ at roughly one extra forward pass. In the default model the log-probabilities alone consume 64 of the 71.1 MiB even after checkpointing all blocks. A fused or chunked loss that avoids retaining those full intermediates can help ([AI Module 8](../ai/module_08_EN.html#s8)).
 
 ::: compute Six measurements of one device
 The first block is the project's data code as Module 2 leaves it, as in `core.py`, with two more imports for this lesson's measurements. The second is the project's model and training code from `core.py`, with the three options this lesson is about, `recompute` in `GPTConfig` and `bf16` and `accum` in `TrainConfig`, and two additions: `fused` in `TrainConfig`, which `make_optimizer` passes to AdamW, and a `Recompute` wrapper that checkpoints any submodule. The third measures. Its `loss_of` is the forward pass of `train_step`, `counted_flops` counts with `FlopCounterMode` and `saved_bytes` with `saved_tensors_hooks`. It prints (1) FLOPs per token by formula and as counted under each lever; (2) the bytes kept for the backward pass, for the default model and, per token, for one block of the 124M model; (3) fused attention against the formula; (4) whether accumulation, checkpointing, bf16 and fused AdamW change the gradients or the weights; (5) the types under autocast; and (6) 20 training steps on the corpus in float32 and in bf16. It prints no timings, and takes about 25 seconds.
@@ -253,7 +253,7 @@ import torch.utils.checkpoint
 from torch.nn.attention import SDPBackend, sdpa_kernel
 from torch.utils.flop_counter import FlopCounterMode
 
-torch.set_num_threads(1)   # float results can depend on the thread count; one thread reproduces anywhere
+torch.set_num_threads(1)   # reduce thread-count variation; results can still depend on hardware and libraries
 
 # ---------------------------------------------------------------------------------------------- data
 
@@ -274,7 +274,7 @@ def split_documents(docs, val_share=0.05):
 
 def train_tokenizer(texts, vocab_size=8192):
     """A byte-level BPE tokenizer (GPT-2's pre-tokenizer and byte alphabet) with an end-of-text token.
-    Needs tokenizers 0.23: version 1.0 has no trainer."""
+    Uses tokenizers 0.23.3. Versions 1.0.0 and 1.0.1 lack the Python trainer API."""
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
     tok = Tokenizer(models.BPE())
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
@@ -475,8 +475,8 @@ class GPT(nn.Module):
         self.init_weights()
 
     def init_weights(self):
-        """Normal(0, 0.02) matrices and embeddings; the two projections per block that write into the
-        residual stream get 0.02 / sqrt(2L), so the stream's variance does not grow with depth (GPT-2).
+        """Gaussian (std 0.02) matrices and embeddings; the two projections per block that write into the
+        residual stream get 0.02 / sqrt(2L) to limit variance growth with depth at initialisation.
         Biases start at 0 and norm gains at 1. Seed torch before building a model."""
         for name, p in self.named_parameters():
             if name.endswith("bias"):
@@ -514,7 +514,7 @@ class GPT(nn.Module):
 
 def lm_loss(logits, targets, z_loss=0.0):
     """Mean next-token cross-entropy in nats, computed in float32, plus z_loss x mean(log Z^2) (PaLM),
-    which keeps the softmax's log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
+    which encourages a softmax log-normaliser near 0. Returns (loss to minimise, cross-entropy)."""
     logits = logits.float()
     ce = F.cross_entropy(logits.flatten(0, 1), targets.flatten())
     if not z_loss:
@@ -537,7 +537,7 @@ class Recompute(nn.Module):
 @torch.no_grad()
 def generate(model, idx, n_new, temperature=1.0, top_k=None, seed=0):
     """Append n_new tokens to idx (batch, length), each drawn from the model's distribution at the last
-    position, with the logits divided by the temperature and, if top_k is set, only the top_k likeliest."""
+    position, with the logits divided by the temperature and, if top_k is set, scores at or above the kth largest."""
     gen = torch.Generator().manual_seed(seed)
     was_training = model.training
     model.eval()
@@ -561,14 +561,14 @@ class TrainConfig:
     schedule: str = "wsd"       # "wsd", "cosine" or "constant"
     warmup: int = 30
     decay_frac: float = 0.2     # WSD: the share of the steps spent decaying
-    min_lr_ratio: float = 0.0   # the final learning rate as a share of lr
+    min_lr_ratio: float = 0.0   # target rate as a share of lr; WSD reaches it just beyond the last update
     weight_decay: float = 0.1
     beta1: float = 0.9
     beta2: float = 0.95
     clip: float = 1.0           # 0: no clipping (the gradient norm is still measured)
     z_loss: float = 0.0
     bf16: bool = False          # bfloat16 autocast for the forward pass
-    fused: bool = False         # new in Module 3: AdamW's whole update in one fused kernel
+    fused: bool = False         # new in Module 3: request fused AdamW where supported
 
 
 def wsd(step, total, warmup, decay_frac=0.2, min_ratio=0.0):
@@ -601,7 +601,7 @@ def learning_rate(step, tc):
 def make_optimizer(model, tc):
     """AdamW with weight decay on the matrices of the linear layers only. Gains and biases are not
     decayed (decay would pull a gain towards 0, not 1), nor are embedding tables: AdamW decays every row
-    at every step, while a row learns only when its token appears, so decay would erode rare tokens.
+    at every step. A tied output can give a row gradients even when its ID is absent from the inputs.
     With tied embeddings the shared matrix counts as an embedding."""
     decay, no_decay = [], []
     for name, p in model.named_parameters():
@@ -667,8 +667,8 @@ def train_step(model, opt, loader, tc, step, measure=True):
 
 def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=False):
     """Steps start to stop (default tc.steps) of a run. Returns one statistics dict per step, with the
-    seconds since start; the update ratio is measured on logging steps only. Printed lines hold only
-    reproducible numbers; timings vary from run to run and machine to machine."""
+    seconds since start; the update ratio is measured on logging steps only. Printed lines omit
+    timings, which vary from run to run. Numerical results can also depend on the hardware and libraries."""
     history, t0 = [], time.perf_counter()
     for step in range(start, tc.steps if stop is None else stop):
         logging = (step + 1) % log_every == 0
@@ -684,8 +684,8 @@ def train(model, opt, loader, tc, start=0, stop=None, log_every=50, print_log=Fa
 @torch.no_grad()
 def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64):
     """Held-out loss over consecutive windows from the start of a split, the same every time: mean nats
-    per token, and bits per byte (total bits over the bytes of text the targets stand for), which
-    does not depend on the tokenizer. max_windows=None scores the whole split."""
+    per token, and bits per byte (total bits divided by the bytes of the scored targets).
+    max_windows=None scores all complete windows, omitting the first token and any incomplete tail."""
     n = (len(tokens) - 1) // context
     n = n if max_windows is None else min(n, max_windows)
     was_training = model.training
@@ -703,7 +703,7 @@ def evaluate(model, tokens, token_bytes, context, batch_size=16, max_windows=64)
 
 
 def save_checkpoint(path, model, opt, loader, step):
-    """Everything a resumed run needs to continue exactly: weights, optimiser moments, the step (which
+    """Resume this CPU run in the same configuration: weights, optimiser moments, the step (which
     fixes the learning rate), the loader's position and torch's random state."""
     torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "loader": loader.state_dict(),
                 "step": step, "torch_rng": torch.get_rng_state()}, path)
@@ -931,20 +931,20 @@ print(f"   held-out losses within 0.01 nats of each other: {abs(held[True] - hel
 ```
 :::
 
-The counts agree with the examples to the last FLOP and byte. The levers that should change nothing change nothing beyond rounding: accumulation agrees to within rounding, checkpointing bit for bit, and fused AdamW to within $10^{-6}$, though not bit for bit. bf16 does change the numbers, by 0.6% of the gradient's norm and 0.001 nats of held-out loss after 20 steps: a different trajectory, not a worse one. Over longer runs the two drift further apart, so compare bf16 with float32 by the loss, not by the weights. Under every lever, the largest single item kept for the backward pass is the output layer's 64 MiB of float32 log-probabilities.
+In this run, accumulation stayed within the tested tolerance, activation checkpointing preserved the loss and gradients exactly, and fused AdamW stayed within $10^{-6}$ of the default. With bf16 the gradient difference was 0.6% of the reference norm. After 20 steps the held-out losses were 7.522 and 7.523 nats per token for float32 and bf16. A single short run cannot establish which precision gives better validation results. In all the saved-tensor tests for the default model, the largest item was the loss's 64 MiB of float32 log-probabilities.
 
-The harness below measures what the checked run cannot: tokens per second, MFU and, on a GPU, peak memory, as the median of whole steps after warm-up, with an optional profile written as a timeline. Its step is `train_step` without the host's waits. It needs the compute block's code. As written it runs the 124M model with every lever of this lesson on one H100; with `device = torch.device("cpu")` and your CPU's peak it runs on a CPU, and it was run here on the CPU only. Published runs say what to expect on GPUs: about 60% MFU for llm.c's GPT-2 small on A100s, while Module 9 plans with 40% on H100s. Switch the levers on one at a time and keep those that help on your device.
+This single-device benchmark uses the compute block's definitions and prepared data. It times whole optimiser steps after warm-up, reports tokens per second and MFU from the median time, and measures peak PyTorch tensor allocation on CUDA during the timed steps. This peak excludes memory outside the allocator. It also supports a trace. The step avoids the scalar reads of `train_step`. The example uses the 124M model's dimensions, bf16, accumulation, compilation and fused AdamW. It leaves activation checkpointing off. The sample's 8,192-token IDs exercise the larger output layer for timing only. For an actual training run, use data encoded for that model. Start with a small micro-batch and measure the peak before trying 64. On a CPU choose `device = torch.device("cpu")`, use its peak rate and scale down the workload.
 
 ```python norun
 import time
-
+from statistics import median
 import torch
 from torch.profiler import ProfilerActivity, profile
 
 
 def fast_step(model, opt, loader, tc, step, device):
-    """train_step without the host's waits: the loss stays on the device until it is read, and PyTorch's
-    clip_grad_norm_ replaces clip_gradients, whose float() for every tensor waits for the GPU."""
+    """Avoid scalar reads in the timed step. Return device tensors for occasional logging.
+    This benchmark uses one device and a single learning rate across parameter groups."""
     for group in opt.param_groups:
         group["lr"] = learning_rate(step, tc)
     loss = torch.zeros((), device=device)
@@ -965,26 +965,28 @@ def fast_step(model, opt, loader, tc, step, device):
 def benchmark(model, opt, loader, tc, device, peak, steps=20, warmup=5, trace=None):
     """Median time of whole optimiser steps after warm-up, as tokens per second and MFU; peak is the
     device's dense FLOP/s at the precision used. With trace, profile three more steps."""
-    sync = torch.cuda.synchronize if device.type == "cuda" else (lambda: None)
+    sync = (lambda: torch.cuda.synchronize(device)) if device.type == "cuda" else (lambda: None)
     for step in range(warmup):                 # compilation, memory allocation, first-call costs
         fast_step(model, opt, loader, tc, step, device)
     sync()
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     times = []
     for step in range(warmup, warmup + steps):
         start = time.perf_counter()
         fast_step(model, opt, loader, tc, step, device)
         sync()                                 # wait for the GPU before reading the clock
         times.append(time.perf_counter() - start)
-    seconds = sorted(times)[len(times) // 2]
+    seconds = median(times)
     tokens = tc.batch_size * tc.accum * model.cfg.context
     print(f"median step {seconds * 1e3:.1f} ms: {tokens / seconds:,.0f} tokens/s, "
           f"MFU {tokens * model.flops_per_token() / seconds / peak:.1%}")
     if device.type == "cuda":
-        print(f"peak memory {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")
+        print(f"peak tensor allocation {torch.cuda.max_memory_allocated(device) / 2**30:.2f} GiB")
     if trace:
         activities = [ProfilerActivity.CPU] + ([ProfilerActivity.CUDA] if device.type == "cuda" else [])
         with profile(activities=activities) as prof:
-            for step in range(3):
+            for step in range(warmup + steps, warmup + steps + 3):
                 fast_step(model, opt, loader, tc, step, device)
             sync()
         key = "self_device_time_total" if device.type == "cuda" else "self_cpu_time_total"
@@ -992,7 +994,7 @@ def benchmark(model, opt, loader, tc, device, peak, steps=20, warmup=5, trace=No
         prof.export_chrome_trace(trace)        # the timeline: open it in Perfetto
 
 
-# The 124M model with this lesson's levers on one H100 (989 TFLOP/s dense bf16). With b = 64 and m = 8 a
+# A timing example for the 124M dimensions on one H100 (989 TFLOP/s dense bf16). With b = 64 and m = 8 a
 # step holds 512 sequences, the global batch of Module 9's plan, on one GPU instead of eight.
 device = torch.device("cuda")
 torch.manual_seed(0)
@@ -1038,16 +1040,25 @@ A batch pads short documents and masks the padded targets (with `ignore_index`),
 
 (b) A token's loss enters with weight $1/(m\,n_i)$ for a micro-batch of $n_i$ targets: $1/2{,}000$ in the first and $1/6{,}000$ in the second, against $1/4{,}000$ for the mean over tokens. The first micro-batch's tokens count twice as much as they should, the second's two-thirds as much.
 
-(c) Count the targets of all the micro-batches first, sum the token losses, and divide by the total. Under DDP, all-reduce the count over the ranks before the backward passes, or each rank weights its tokens by its own count.
+(c) Sum the token losses and divide by the number of valid targets in the step. [Standard DDP](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) averages gradients across $W$ ranks. Sum counts across the same process group to obtain $N$, then multiply each local summed loss by $W/N$ to compensate for that averaging. Assume one or more micro-batches per rank, the same number of backward calls on each rank and cleared gradients on entry.
 ```python norun
 def accumulate(model, batches):                  # m pairs (x, y), targets -100 where masked
-    tokens = sum(int((y != -100).sum()) for _, y in batches)   # under DDP: all-reduce this count
+    batches = list(batches)
+    count = sum((y != -100).sum() for _, y in batches)
+    world = 1
+    if isinstance(model, torch.nn.parallel.DistributedDataParallel):
+        group = model.process_group
+        dist.all_reduce(count, op=dist.ReduceOp.SUM, group=group)
+        world = dist.get_world_size(group)
+    tokens = int(count.item())
+    if tokens == 0:
+        raise ValueError("no valid targets in the global batch")
     for x, y in batches:
         logits = model(x).float()
         loss = F.cross_entropy(logits.flatten(0, 1), y.flatten(), ignore_index=-100, reduction="sum")
-        (loss / tokens).backward()
+        (loss * (world / tokens)).backward()
 ```
-(d) The summed gradient is $m$ times the mean's, so the step logs a norm of 2.4, and clipping at 1.0 scales it by $1/2.4$, where the true norm, 0.3, should have been left alone. AdamW divides by the root of its second moment, so it hardly notices a constant factor, which is why the mistake can go unseen. But clipping now acts whenever the true norm exceeds $1/8$, on most steps of a typical run, and every logged gradient norm is 8 times too large.
+(d) For this separate example assume equal token counts. The summed gradient is $m$ times the mean, giving norm 2.4. Clipping scales it by about $1/2.4$ while the correct norm 0.3 needs no clipping. The effective threshold on the mean is now $1/8$. AdamW can mask a constant rescaling of the gradient if its stabiliser is negligible. Clipping can make that factor vary by step.
 ```check
 same(Rational(2000, 1000), 2)
 same(Rational(9000, 3000), 3)
@@ -1065,7 +1076,7 @@ holds(Rational(3, 10) > Rational(1, 8))
 ::::
 
 :::: exercise Should the 124M model be checkpointed? {#ex-3-3} ★★★
-Plan the 124M model ($L=12$, $d=768$, $d_{\rm ff}=2{,}048$, $h=12$, $V=50{,}304$, $T=1{,}024$, $N=123{,}587{,}328$) on one 80 GB H100, trained as the project trains: eager PyTorch under bf16 autocast with float32 weights. Use the compute block's 44,088 bytes per token per layer, the loss's float32 log-probabilities ($4V$ bytes per token; ignore the final norm's and the output layer's inputs, under 1%), 16 bytes per parameter of state plus 2 for the weights' bf16 copies, and Module 9's limit of 72 GB. (a) What is the largest micro-batch without checkpointing, and with every block checkpointed, keeping each block's float32 input and, during the backward pass, one block's tensors at a time? (b) Choose $b$ and $m$ as powers of two for $B=512$ in each case. (c) How many more FLOPs per token does checkpointing execute, counting the fused attention's recomputation in both cases, and if the GPU keeps the same rate of hardware FLOPs, what does it do to a 40% MFU? (d) Should the 124M run checkpoint?
+Plan the 124M model ($L=12$, $d=768$, $d_{\rm ff}=2{,}048$, $h=12$, $V=50{,}304$, $T=1{,}024$, $N=123{,}587{,}328$) on one 80 GB H100, trained as the project trains: eager PyTorch under bf16 autocast with float32 weights. Use the compute block's 44,088 bytes per token per layer, the loss's float32 log-probabilities ($4V$ bytes per token; ignore the final norm's and the output layer's inputs, small compared with the full uncheckpointed budget), 16 bytes per parameter of state plus 2 for the weights' bf16 copies, and Module 9's limit of 72 GB. (a) Within this simplified budget, what is the largest micro-batch without checkpointing, and with every block checkpointed, keeping each block's float32 input and, during the backward pass, one block's tensors at a time? (b) Choose $b$ and $m$ as powers of two for $B=512$ in each case. (c) How many more FLOPs per token does checkpointing execute, counting the fused attention's recomputation in both cases, and if the GPU keeps the same rate of hardware FLOPs, what does it do to a 40% MFU? (d) Should the 124M run checkpoint?
 ::: solution
 (a) Without checkpointing a token keeps $12\times44{,}088+4\times50{,}304=529{,}056+201{,}216=730{,}272$ bytes, 0.748 GB per sequence. The state and the copies take $18\times123{,}587{,}328$ bytes, 2.22 GB, leaving 69.78 GB: 93 sequences. Module 9's estimate, $12d+4d_{kv}+6d_{\rm ff}$ per layer, allowed 137. With checkpointing a token keeps $12\times4\times768=36{,}864$ bytes of block inputs and the 201,216 of log-probabilities, and one block's 44,088 while it is recomputed: 282,168 bytes, 0.289 GB per sequence, so 241 sequences.
 
@@ -1073,7 +1084,7 @@ Plan the 124M model ($L=12$, $d=768$, $d_{\rm ff}=2{,}048$, $h=12$, $V=50{,}304$
 
 (c) Without checkpointing a token costs $854{,}654{,}976+2LdT=873{,}529{,}344$ executed FLOPs, the second term the fused kernel's recomputed scores. Checkpointing adds 169,869,312: 1,043,398,656, 19.4% more. At the same rate of hardware FLOPs a step takes 19.4% longer, and the MFU falls from 40% to 33.5%.
 
-(d) No. A micro-batch of 64 already gives every matrix product $64\times1{,}024=65{,}536$ rows, and llm.c reached about 60% MFU with that micro-batch on A100s, so a larger one buys little, while checkpointing would cost about a sixth of the run's speed. The log-probabilities are the better target: 28% of a sequence's saved bytes without checkpointing and 71% with it, 206 MB per sequence that a chunked loss never holds whole. Checkpointing pays when nothing else fits a useful micro-batch, as for larger models at long contexts.
+(d) Start without checkpointing if a measured step fits. The simple budget suggests trying 64 sequences, giving $64\times1{,}024=65{,}536$ rows for the linear layers. Measure peak allocation first. The estimate adds buffers whose lifetimes can differ, omits some temporaries and transfers CPU measurements to a GPU. A larger micro-batch would have to make up for the extra recomputation. Log-probabilities take 28% and 71% of the two estimates, respectively, about 206 MB per sequence. A loss implementation that avoids retaining them in full may be worth testing before checkpointing the blocks.
 ```check
 pt_ = 12*44088 + 4*50304
 same(12*44088, 529056)
@@ -1113,9 +1124,9 @@ rounds(Float(201216*1024)/10**6, "206")
 ```quiz
 ? With the fused attention kernel, `FlopCounterMode` counts 12,025,856 FLOPs per token for the default model, where the formula gives 11,894,784. Why?
 - [ ] The formula leaves out the output layer
-- [x] The kernel recomputes the attention scores in its backward pass, and the counter counts the FLOPs that ran
+- [x] The counter's formula includes recomputing attention scores during backward
 - [ ] The counter also counts the elementwise operations
-> The difference is $2LdT=131{,}072$ FLOPs per token: hardware FLOPs, which MFU leaves out.
+> The extra $2LdT=131{,}072$ FLOPs per token are included in this operation count but excluded from MFU.
 
 ? Under bf16 autocast, which of these stays in float32 in the project's model?
 - [ ] The queries, keys and values

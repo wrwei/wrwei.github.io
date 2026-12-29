@@ -21,225 +21,280 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>张量（tensor）</td>
+<td>Tensor</td>
+<td>张量</td>
 <td>PyTorch 的数组：带有形状、dtype 和设备的一组数</td>
 </tr>
 <tr>
-<td>dtype（数据类型）</td>
-<td>张量的数值格式：PyTorch 默认为 float32，NumPy 默认为 float64；由 NumPy 数组创建的张量沿用该数组的 dtype</td>
+<td>dtype</td>
+<td>数据类型</td>
+<td>元素类型。在默认设置下，Python 浮点数列表在 PyTorch 中转成 float32，在 NumPy 中转成 float64。转换已有数组时可以保留原类型。</td>
 </tr>
 <tr>
-<td>设备（device）</td>
+<td>Device</td>
+<td>设备</td>
 <td>张量所在、其运算执行的地方：<code>cpu</code>、<code>cuda</code> 或 <code>meta</code>，后者保留形状和 dtype 但不存数据</td>
 </tr>
 <tr>
-<td>异步执行（asynchronous execution）</td>
-<td>在 GPU 上，PyTorch 把每个 kernel 放入队列后立即返回，只在结果必须送回 CPU 时才等待，例如调用 <code>.item()</code> 时</td>
+<td>Asynchronous execution</td>
+<td>异步执行</td>
+<td>GPU 工作入队后，CPU 可以继续执行。把结果读回主机时，主机可能需要等到结果就绪。</td>
 </tr>
 <tr>
+<td>TF32</td>
 <td>TF32</td>
 <td>NVIDIA 自 Ampere 起的 GPU 上用于 float32 矩阵乘积的一种张量核心模式，它把输入舍入到 10 位尾数；矩阵乘积默认不启用</td>
 </tr>
 <tr>
-<td>自动求导（autograd）</td>
+<td>Autograd</td>
+<td>自动求导</td>
 <td>PyTorch 的反向模式自动微分：前向传播记录一张图，<code>backward()</code> 遍历这张图，把每个梯度累加进 <code>.grad</code></td>
 </tr>
 <tr>
-<td>保存的张量（saved tensors）</td>
+<td>Saved tensors</td>
+<td>保存的张量</td>
 <td>自动求导为反向传播从前向传播中保留的中间值，就像基础模型与预训练模块 5 手工保存的缓存那样；<code>torch.autograd.graph.saved_tensors_hooks</code> 能看到其中每一个（模块 3）</td>
 </tr>
 <tr>
 <td><code>nn.Module</code></td>
+<td><code>nn.Module</code></td>
 <td>一个模型或层，其参数、缓冲区和子模块在赋值时即被注册，因此 <code>parameters()</code>、<code>.to()</code> 和 <code>state_dict()</code> 能找到它们</td>
 </tr>
 <tr>
-<td>缓冲区（buffer）</td>
+<td>Buffer</td>
+<td>缓冲区</td>
 <td>模块保存但不训练的张量；除非用 <code>persistent=False</code> 注册，否则包含在 state dict 中</td>
 </tr>
 <tr>
-<td>state dict（状态字典）</td>
-<td>从每个参数和持久缓冲区的名字到其张量的映射，用于保存、加载和移植权重</td>
+<td>State dict</td>
+<td>状态字典</td>
+<td><code>state_dict()</code> 返回的浅拷贝，按名称列出参数和持久化缓冲区。要保留某一刻的状态，应另存副本。</td>
 </tr>
 <tr>
-<td>参数组（parameter group）</td>
+<td>Parameter group</td>
+<td>参数组</td>
 <td>一组拥有各自优化器选项（如权重衰减）的参数；预训练使用一个带衰减的组和一个不带衰减的组</td>
 </tr>
 <tr>
-<td>优化器状态（optimiser state）</td>
+<td>Optimiser state</td>
+<td>优化器状态</td>
 <td>优化器在两步之间为每个参数保存的内容：对 AdamW 而言是两个矩和一个步数计数</td>
 </tr>
 <tr>
-<td>可复现的训练（reproducible run）</td>
-<td>在同一台机器、同样的软件和线程数下，每次都逐位给出相同数值的训练</td>
+<td>Reproducible run</td>
+<td>可复现的训练</td>
+<td>在指定条件下能再次得到指定结果的运行。这里的受控续训检验要求数值完全相等。</td>
 </tr>
 <tr>
-<td>末位单位（unit in the last place，ulp）</td>
+<td>Unit in the last place</td>
+<td>末位单位</td>
 <td>一个浮点数与下一个浮点数之间的间隔；相差几个末位单位是舍入，不是 bug</td>
 </tr>
 <tr>
 <td>FineWeb-Edu</td>
+<td>FineWeb-Edu</td>
 <td>Hugging Face 的语料库，由 Common Crawl 中被分类器判定为具有教育价值的英文网页组成，共 1.3 万亿个词元；以 ODC-By v1.0 发布，并受 Common Crawl 使用条款的约束；本系列的样本是其中一个文件的前 2,000 篇文档</td>
 </tr>
 <tr>
-<td>字节级 BPE（byte-level BPE）</td>
+<td>Byte-level BPE</td>
+<td>字节级 BPE</td>
 <td>在 UTF-8 文本的 256 个字节值上做的字节对编码，因而任何文本都能编码；GPT-2 的分词器和本项目的分词器都是这种</td>
 </tr>
 <tr>
-<td>文本结束词元（end-of-text token）</td>
+<td>End-of-text token</td>
+<td>文本结束词元</td>
 <td>在词元流中写在每篇文档之后的特殊词元，标明一篇文档结束、下一篇开始的位置；在本项目中 id 为 0</td>
 </tr>
 <tr>
 <td><code>encode_special_tokens</code></td>
+<td><code>encode_special_tokens</code></td>
 <td><code>tokenizers</code> 库的一个设置，为 true 时把输入中出现的特殊词元文本当作普通文本编码，使文档无法伪造文本结束 id</td>
 </tr>
 <tr>
-<td>词元文件（token file）</td>
+<td>Token file</td>
+<td>词元文件</td>
 <td>一次分词后以 id 形式存储的语料，这里是 <code>uint16</code>，每篇文档之后跟一个文本结束 id，每次训练都读取它</td>
 </tr>
 <tr>
-<td>内存映射文件（memory-mapped file）</td>
-<td>当作数组读取的文件：操作系统只读入切片触及的页，并把它们保存在页缓存中供所有进程使用</td>
+<td>Memory-mapped file</td>
+<td>内存映射文件</td>
+<td>映射到进程地址空间的文件。操作系统可以按需调页、预读，并在多个进程间共享缓存页。</td>
 </tr>
 <tr>
-<td>分片（shard）</td>
+<td>Shard</td>
+<td>分片</td>
 <td>大型语料的众多词元文件之一，例如 llm.c 的文件，每个在 1,024 字节的文件头之后存放 1 亿个词元</td>
 </tr>
 <tr>
-<td>按文档划分（split by document）</td>
-<td>让每篇文档整篇位于某一侧的留出划分，因此任何留出词元所在的文档都不在训练数据中</td>
+<td>Split by document</td>
+<td>按文档划分</td>
+<td>将每篇完整文档分到一个集合。仍须另行排查重复或近似重复的文档。</td>
 </tr>
 <tr>
-<td>稳定哈希划分（stable hash split）</td>
+<td>Stable hash split</td>
+<td>稳定哈希划分</td>
 <td>当文档 id 的哈希值（这里是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>crc32</mtext><mo stretchy="false">(</mo><mtext>id</mtext><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msup><mn>2</mn><mn>32</mn></msup><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\text{crc32}(\text{id})/2^{32}\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">crc32</span></span><span class="mopen">(</span><span class="mord text"><span class="mord">id</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span>低于留出比例时留出该文档：在每台机器上划分都相同，与语料的顺序和大小无关</td>
 </tr>
 <tr>
-<td>每字节比特数（bits per byte）</td>
-<td>以比特计的留出损失除以它所覆盖的文本字节数；与每词元奈特数不同，它不依赖于分词器</td>
+<td>Bits per byte</td>
+<td>每字节比特数</td>
+<td>以比特计的留出集总损失除以原文字节数。比较时应使用相同文本和无损分词，并统一边界及上下文规则。</td>
 </tr>
 <tr>
-<td>词元字节数（token bytes）</td>
+<td>Token bytes</td>
+<td>词元字节数</td>
 <td>每个词元 id 代表的文本字节数，文本结束词元为 0：每字节比特数的分母</td>
 </tr>
 <tr>
-<td>一元基线（unigram baseline）</td>
-<td>用训练划分中的频率预测每个词元所得的损失：模型仅靠学习频率所能达到的水平</td>
+<td>Unigram baseline</td>
+<td>一元基线</td>
+<td>只按训练频率预测词元。若出现了被赋予零概率的词元，对数损失为无穷大。</td>
 </tr>
 <tr>
-<td>数据加载器状态（loader state）</td>
+<td>Loader state</td>
+<td>数据加载器状态</td>
 <td>数据加载器要从停下的地方精确继续所需的信息，保存在检查点中；对随机窗口而言，就是其随机数生成器的完整状态</td>
 </tr>
 <tr>
-<td>锁页内存（pinned memory）</td>
+<td>Pinned memory</td>
+<td>锁页内存</td>
 <td>操作系统不能换出的主机内存，从它向 GPU 的拷贝可以异步进行</td>
 </tr>
 <tr>
-<td>吞吐量（throughput）</td>
+<td>Throughput</td>
+<td>吞吐量</td>
 <td>每秒训练的词元数，在预热之后的完整优化器步上测量，取许多步的中位数</td>
 </tr>
 <tr>
-<td>模型浮点运算利用率（MFU）</td>
+<td>Model FLOPs utilisation (MFU)</td>
+<td>模型浮点运算利用率</td>
 <td>吞吐量乘以模型每词元的浮点运算次数（FLOPs），再除以设备的稠密峰值；不说明所用的浮点运算计数就没有意义</td>
 </tr>
 <tr>
-<td>硬件浮点运算利用率（HFU）</td>
+<td>Hardware FLOPs utilisation (HFU)</td>
+<td>硬件浮点运算利用率</td>
 <td>与 MFU 类似，但计入实际执行的每一次浮点运算，包括重计算，因此激活检查点会使它高于 MFU</td>
 </tr>
 <tr>
 <td>FlopCounterMode</td>
+<td>FlopCounterMode</td>
 <td>PyTorch 的上下文管理器（<code>torch.utils.flop_counter</code>），根据形状累加实际运行的矩阵乘积和注意力 kernel 的浮点运算次数</td>
 </tr>
 <tr>
-<td>meta 设备（meta device）</td>
+<td>Meta device</td>
+<td>meta 设备</td>
 <td>PyTorch 的一种设备，其张量有形状和类型但没有数据：用于不做计算就统计大模型的浮点运算次数（模块 3），或者构建模型只为读取其形状（模块 4）</td>
 </tr>
 <tr>
-<td>主机-设备同步（host-device synchronisation）</td>
+<td>Host-device synchronisation</td>
+<td>主机-设备同步</td>
 <td>CPU 等待 GPU 完成其队列中工作的时刻，由 <code>.item()</code>、<code>float()</code> 或打印 GPU 张量引起</td>
 </tr>
 <tr>
-<td>自动混合精度（autocast）</td>
+<td>Autocast</td>
+<td>自动混合精度</td>
 <td><code>torch.autocast</code>：以 bf16 运行列出的操作，即矩阵乘积（在 CPU 上还有注意力），而让权重、梯度和优化器状态保持 float32</td>
 </tr>
 <tr>
-<td>融合注意力（fused attention）</td>
+<td>Fused attention</td>
+<td>融合注意力</td>
 <td>一种注意力 kernel，如 FlashAttention，它从不存储 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">T\times T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 的概率，并在反向传播中重新计算分数；<code>scaled_dot_product_attention</code> 会选择其中一种</td>
 </tr>
 <tr>
 <td><code>torch.compile</code></td>
+<td><code>torch.compile</code></td>
 <td>PyTorch 的编译器：TorchDynamo 从 Python 字节码中捕获计算图，AOTAutograd 追踪反向传播，TorchInductor 生成融合 kernel</td>
 </tr>
 <tr>
-<td>图中断（graph break）</td>
+<td>Graph break</td>
+<td>图中断</td>
 <td>TorchDynamo 无法捕获代码、把它交还给 Python 并开始一张新图的位置</td>
 </tr>
 <tr>
-<td>融合 AdamW（fused AdamW）</td>
-<td>在一个 kernel 中完成 AdamW 的整个更新（<code>fused=True</code>），每个张量只读写一次，而 for 循环版本对每个张量要用八个 kernel</td>
+<td>Fused AdamW</td>
+<td>融合 AdamW</td>
+<td>将多项更新运算合并的 AdamW 实现（<code>fused=True</code>），用来减少内核启动次数和访存量。实际次数取决于后端和分组。</td>
 </tr>
 <tr>
-<td>激活检查点（activation checkpointing）</td>
+<td>Activation checkpointing</td>
+<td>激活检查点</td>
 <td>只保存部分张量，例如每个块的输入，在反向传播中重新计算其余张量，以计算换内存</td>
 </tr>
 <tr>
-<td>选择性激活检查点（selective checkpointing）</td>
+<td>Selective checkpointing</td>
+<td>选择性激活检查点</td>
 <td>只重计算那些占用内存多而计算少的操作，按操作或按层选择</td>
 </tr>
 <tr>
-<td>最大更新参数化（μP）</td>
+<td>μP (maximal update parametrisation)</td>
+<td>最大更新参数化</td>
 <td>一组随宽度变化的初始化标准差、学习率和输出乘数的规则，使得在任何宽度下，每一层的特征每步移动的幅度都大致相同</td>
 </tr>
 <tr>
 <td>μTransfer</td>
+<td>μTransfer</td>
 <td>在 μP 下于一个窄的代理模型上调好超参数，然后原样用于宽模型</td>
 </tr>
 <tr>
-<td>基准宽度（base width）</td>
+<td>Base width</td>
+<td>基准宽度</td>
 <td>μP 模型与扫描所调优的模型相同时的宽度；在此宽度下每个 μP 因子都为 1</td>
 </tr>
 <tr>
-<td>宽度倍数（width multiplier）</td>
+<td>Width multiplier</td>
+<td>宽度倍数</td>
 <td>隐藏矩阵的扇入除以它在基准宽度下的扇入，记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></td>
 </tr>
 <tr>
-<td>隐藏矩阵（hidden matrix）</td>
+<td>Hidden matrix</td>
+<td>隐藏矩阵</td>
 <td>两个维度都随宽度增长的权重矩阵，例如块内的每个矩阵；在 Adam 下的 μP 中以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi mathvariant="normal">/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\eta/m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord">/</span><span class="mord mathnormal">m</span></span></span></span> 学习</td>
 </tr>
 <tr>
-<td>类向量参数（vector-like parameter）</td>
+<td>Vector-like parameter</td>
+<td>类向量参数</td>
 <td>只有一个维度随宽度增长的参数，例如嵌入、输出层、归一化增益和偏置；在 Adam 下的 μP 中保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span></td>
 </tr>
 <tr>
-<td>输出乘数（output multiplier）</td>
+<td>Output multiplier</td>
+<td>输出乘数</td>
 <td>μP 模型用来缩放其输出层输入的因子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mi mathvariant="normal">/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">d_0/d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">d</span></span></span></span></td>
 </tr>
 <tr>
-<td>代理模型（proxy model）</td>
+<td>Proxy model</td>
+<td>代理模型</td>
 <td>运行扫描的窄模型，深度和配方与目标模型相同，宽度较小</td>
 </tr>
 <tr>
-<td>坐标检查（coordinate check）</td>
+<td>Coordinate check</td>
+<td>坐标检查</td>
 <td>把几种宽度的模型各训练几步，测量它们的激活移动了多远：在正确的 μP 下各宽度持平，在标准参数化下随宽度增长</td>
 </tr>
 <tr>
-<td>预热-稳定-衰减（WSD）</td>
+<td>Warmup–stable–decay (WSD)</td>
+<td>预热-稳定-衰减</td>
 <td>一种学习率调度：线性上升，保持峰值学习率，只在最后衰减，因此可以从稳定阶段的任何检查点分出一次衰减</td>
 </tr>
 <tr>
-<td>冷却（cooldown）</td>
+<td>Cooldown</td>
+<td>冷却</td>
 <td>WSD 调度的衰减阶段，这里是最后 20% 的步数</td>
 </tr>
 <tr>
-<td>梯度范数（gradient norm）</td>
+<td>Gradient norm</td>
+<td>梯度范数</td>
 <td>裁剪前整个梯度的范数，每步都记录；几步之内的跃升往往伴随损失尖峰</td>
 </tr>
 <tr>
-<td>更新/权重比（update/weight ratio）</td>
+<td>Update/weight ratio</td>
+<td>更新/权重比</td>
 <td>一步对权重的改变量的范数除以权重的范数，它随学习率变化</td>
 </tr>
 </tbody>
@@ -249,225 +304,280 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>进程组（process group）</td>
+<td>Process group</td>
+<td>进程组</td>
 <td>一起运行集合通信的进程；<code>dist.init_process_group</code> 加入默认进程组，设备网格为更大的并行布局划分它</td>
 </tr>
 <tr>
-<td>rank（进程编号）与 world size（进程总数）</td>
+<td>Rank and world size</td>
+<td>进程编号与进程总数</td>
 <td>进程在其组中的序号，从 0 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">W-1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>以及进程数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span></td>
 </tr>
 <tr>
-<td>本地 rank（local rank）</td>
+<td>Local rank</td>
+<td>本地进程编号</td>
 <td>进程在其所在服务器的各进程中的序号，由它选定所用的 GPU；<code>torchrun</code> 把它设在 <code>LOCAL_RANK</code> 中</td>
 </tr>
 <tr>
-<td>后端（backend）</td>
+<td>Backend</td>
+<td>后端</td>
 <td>为进程组搬运数据的库：NVIDIA GPU 用 NCCL，CPU 张量用 gloo</td>
 </tr>
 <tr>
-<td>集合通信（collective）</td>
-<td>一个组的所有 rank 一起调用、各带一个形状约定好的张量的操作，例如 all-reduce；某个 rank 跳过它，其他 rank 就会一直等到超时</td>
+<td>Collective</td>
+<td>集合通信</td>
+<td>同组参与进程按相容顺序、使用匹配参数调用的操作。各进程可以先后到达。</td>
 </tr>
 <tr>
-<td>全归约（all-reduce）</td>
-<td>在每个 rank 上留下所有 rank 的张量之和的集合通信；环形算法让每个 rank 发送张量的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">2(W-1)/W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span></td>
+<td>All-reduce</td>
+<td>全归约</td>
+<td>跨进程归约，每个进程都获得相同的归约结果。这里采用求和。</td>
 </tr>
 <tr>
-<td>reduce-scatter</td>
+<td>Reduce-scatter</td>
+<td>归约分散</td>
 <td>对各 rank 的张量求和，并给每个 rank 留下和的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> 分之一的集合通信</td>
 </tr>
 <tr>
-<td>all-gather</td>
+<td>All-gather</td>
+<td>全收集</td>
 <td>把每个 rank 的那一份拼接起来，留在每个 rank 上的集合通信</td>
 </tr>
 <tr>
-<td>总线带宽（bus bandwidth）</td>
-<td>nccl-tests 按每条链路计的速率：测得的大小除以时间，all-reduce 再乘以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2(W-1)/W\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>reduce-scatter 和 all-gather 乘以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(W-1)/W\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>广播乘以 1；无论 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> 为多少，都可以与硬件的速率相比较</td>
+<td>Bus bandwidth</td>
+<td>总线带宽</td>
+<td>nccl-tests 给出的归一化带宽。将算法带宽乘以相应因子，全归约用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2(W-1)/W\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>归约分散和全收集用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(W-1)/W\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>广播用 1。各物理链路的流量可能不同。</td>
 </tr>
 <tr>
+<td>DDP</td>
 <td>DDP</td>
 <td><code>DistributedDataParallel</code>：构造时广播 rank 0 的参数和缓冲区，然后在反向传播期间对每个桶做一次 all-reduce，以此对梯度求平均</td>
 </tr>
 <tr>
-<td>梯度桶（gradient bucket）</td>
-<td>DDP 在梯度算完时把它们拷贝进去的扁平缓冲区，默认 25 MiB，第一个为 1 MiB；最后一个梯度一到，就对它做 all-reduce</td>
+<td>Gradient bucket</td>
+<td>梯度桶</td>
+<td>一起通信的一组梯度。DDP 让各进程按一致的顺序调度已就绪的桶，以便通信和计算重叠。</td>
 </tr>
 <tr>
-<td>通信钩子（communication hook）</td>
+<td>Communication hook</td>
+<td>通信钩子</td>
 <td>用 <code>register_comm_hook</code> 注册的函数，替代 DDP 对每个桶的 all-reduce，例如 <code>bf16_compress_hook</code></td>
 </tr>
 <tr>
 <td><code>no_sync</code></td>
-<td>DDP 的上下文管理器，它跳过 all-reduce，使几个微批量的梯度在本地累积，最后只做一次 all-reduce；前向传播必须在它之内</td>
+<td><code>no_sync</code></td>
+<td>让 DDP 延后同步的上下文管理器。累加梯度时，把每个微批次的前向和反向传播都放在 <code>no_sync</code> 内，最后一个微批次放在外面。</td>
 </tr>
 <tr>
+<td><code>torchrun</code></td>
 <td><code>torchrun</code></td>
 <td>PyTorch 的启动器：在每台服务器上为每块 GPU 启动一个进程，设置 <code>RANK</code>、<code>LOCAL_RANK</code>、<code>WORLD_SIZE</code>、<code>MASTER_ADDR</code> 和 <code>MASTER_PORT</code>；<code>--max-restarts</code> 大于默认值 0 时，任何进程失败都会让它重启整个组</td>
 </tr>
 <tr>
-<td>零冗余优化器（ZeRO）</td>
+<td>ZeRO</td>
+<td>零冗余优化器</td>
 <td>Zero Redundancy Optimizer（Rajbhandari 等，2020）：把训练状态分片到各个 rank 上、而不是给每个 rank 复制一份的数据并行</td>
 </tr>
 <tr>
+<td>ZeRO-1, ZeRO-2, ZeRO-3</td>
 <td>ZeRO-1、ZeRO-2、ZeRO-3</td>
 <td>ZeRO 逐级累加的阶段：对优化器状态分片，再把梯度也分片，再连权重也分片；第三个阶段搬运的元素是数据并行的 1.5 倍</td>
 </tr>
 <tr>
-<td>全分片数据并行（FSDP）</td>
+<td>FSDP</td>
+<td>全分片数据并行</td>
 <td>Fully sharded data parallelism：PyTorch 的 ZeRO-3，在每个组的前向和反向传播之前收集它的权重，并对它的梯度做 reduce-scatter</td>
 </tr>
 <tr>
+<td>FSDP2</td>
 <td>FSDP2</td>
 <td>PyTorch 的第二个 FSDP，<code>torch.distributed.fsdp.fully_shard</code>，它把每个参数作为 DTensor 沿第一维分片，并保持参数名不变</td>
 </tr>
 <tr>
 <td>DTensor</td>
+<td>DTensor</td>
 <td>PyTorch 的分布式张量：它记录自己的全局形状，以及在 rank 网格每一维上的一种放置方式（<code>Shard(dim)</code>、<code>Replicate()</code> 或 <code>Partial()</code>），并持有本 rank 的那一份；<code>to_local()</code> 给出这一份，<code>full_tensor()</code> 收集整个张量</td>
 </tr>
 <tr>
-<td>根模块（root，FSDP）</td>
+<td>Root (FSDP)</td>
+<td>根模块</td>
 <td>最外层的分片模块，这里持有绑定的嵌入和最终归一化；FSDP2 默认让它的权重从前向传播到反向传播一直保持收集状态</td>
 </tr>
 <tr>
 <td><code>reshard_after_forward</code></td>
+<td><code>reshard_after_forward</code></td>
 <td>一个组在前向传播之后是否释放收集来的权重，并为反向传播再收集一次；设为假时的行为类似 ZeRO-2，用内存换少一次收集</td>
 </tr>
 <tr>
-<td>预取（prefetching，FSDP）</td>
+<td>Prefetching (FSDP)</td>
+<td>预取</td>
 <td>在当前组计算的同时，在单独的流上启动下一个组的 all-gather；在反向传播中，预取的是前向传播中排在前面的那个组</td>
 </tr>
 <tr>
+<td><code>MixedPrecisionPolicy</code></td>
 <td><code>MixedPrecisionPolicy</code></td>
 <td>FSDP2 的精度设置：<code>param_dtype</code> 用于收集的权重和计算，<code>reduce_dtype</code> 用于梯度归约（自 PyTorch 2.15 起，fp32 参数默认用 fp32）</td>
 </tr>
 <tr>
 <td><code>ZeroRedundancyOptimizer</code></td>
+<td><code>ZeroRedundancyOptimizer</code></td>
 <td>PyTorch 为 DDP 提供的 ZeRO-1：把整个参数分配给各个 rank，每个 rank 更新自己的参数，再把它们广播出去</td>
 </tr>
 <tr>
 <td>HSDP</td>
+<td>HSDP</td>
 <td>混合分片（hybrid sharding）：在二维网格上，每组 rank（一个节点）内部做 FSDP，组与组之间复制</td>
 </tr>
 <tr>
-<td>分布式检查点（DCP）</td>
+<td>Distributed checkpoint (DCP)</td>
+<td>分布式检查点</td>
 <td><code>torch.distributed.checkpoint</code>：每个 rank 写出自己的分片，rank 0 写出一个记录全局形状和偏移量的元数据文件，因此任何分片方式都能加载它</td>
 </tr>
 <tr>
-<td>重新分片（resharding）</td>
+<td>Resharding</td>
+<td>重新分片</td>
 <td>把检查点加载到不同数目的 rank 或不同的分片方式中，每个 rank 只读取其新分片所覆盖的切片</td>
 </tr>
 <tr>
-<td>异步检查点（asynchronous checkpoint）</td>
+<td>Asynchronous checkpoint</td>
+<td>异步检查点</td>
 <td>先把状态拷贝（暂存）到主机内存，再在训练继续进行的同时由后台线程或进程写出的保存方式（<code>dcp.async_save</code>）</td>
 </tr>
 <tr>
-<td>张量并行（tensor parallelism）</td>
+<td>Tensor parallelism</td>
+<td>张量并行</td>
 <td>把每一层的矩阵拆分到一组 GPU 上，使每块 GPU 计算每一层的一部分；每个块每个微批量四次 all-reduce</td>
 </tr>
 <tr>
-<td>列并行层与行并行层（column- and row-parallel layers）</td>
+<td>Column- and row-parallel layers</td>
+<td>列并行层与行并行层</td>
 <td>按输出特征拆分、不需要通信的线性层，以及按输入特征拆分、其部分和要做 all-reduce 的线性层；Megatron-LM 在 MLP 和注意力中把两者配对使用</td>
 </tr>
 <tr>
-<td>序列并行（sequence parallelism）</td>
+<td>Sequence parallelism</td>
+<td>序列并行</td>
 <td>同时沿序列拆分归一化和残差区域的张量并行，它把每次 all-reduce 变成字节数相同的一次 reduce-scatter 和一次 all-gather，并把这些激活值除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></td>
 </tr>
 <tr>
-<td>设备网格（device mesh）</td>
+<td>Device mesh</td>
+<td>设备网格</td>
 <td>带有具名维度的 rank 数组，例如 (dp, pp, cp, tp)；在 <code>init_device_mesh</code> 中，最后一维由编号相邻的 rank 组成</td>
 </tr>
 <tr>
-<td>损失并行（loss parallelism）</td>
+<td>Loss parallelism</td>
+<td>损失并行</td>
 <td>在按词表拆分的 logits 上计算交叉熵，每个词元交换三个数，而不是收集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 个 logits（PyTorch 中的 <code>loss_parallel()</code>）</td>
 </tr>
 <tr>
-<td>流水线并行（pipeline parallelism）</td>
+<td>Pipeline parallelism</td>
+<td>流水线并行</td>
 <td>把层的堆叠拆分成位于不同 GPU 上的阶段，各阶段为每个微批量点对点地向前传递激活值、向后传回梯度</td>
 </tr>
 <tr>
-<td>流水线气泡（pipeline bubble）</td>
+<td>Pipeline bubble</td>
+<td>流水线气泡</td>
 <td>流水线的一步中，各阶段等待流水线填充和排空的时间所占的比例：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个阶段、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 个微批量时为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(p-1)/(m+p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span></td>
 </tr>
 <tr>
+<td>GPipe</td>
 <td>GPipe</td>
 <td>先运行全部前向传播、再运行全部反向传播的流水线调度，因此每个阶段要持有全部 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 个微批量的激活值</td>
 </tr>
 <tr>
 <td>1F1B</td>
+<td>1F1B</td>
 <td>流水线填满后交替进行一次前向传播和一次反向传播的调度（PipeDream-Flush）：气泡与 GPipe 相同，但最多只持有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个微批量</td>
 </tr>
 <tr>
-<td>交错 1F1B（interleaved 1F1B）</td>
-<td>每块 GPU 持有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 个层分块的 1F1B，它把气泡时间除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>代价是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 倍的点对点通信量</td>
+<td>Interleaved 1F1B</td>
+<td>交错 1F1B</td>
+<td>每个进程轮流处理 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 个层块。当进程数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p&gt;1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时，均衡的调度可以缩短气泡时间，阶段边界则从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个增加到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>v</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">pv-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个。</td>
 </tr>
 <tr>
-<td>上下文并行（context parallelism）</td>
+<td>Context parallelism</td>
+<td>上下文并行</td>
 <td>把每个序列拆分到多块 GPU 上；除注意力外，每一层只处理自己的词元，注意力则收集其他 GPU 的键和值</td>
 </tr>
 <tr>
-<td>环形注意力（ring attention）</td>
+<td>Ring attention</td>
+<td>环形注意力</td>
 <td>一种上下文并行：在环形排列的 GPU 之间传递键和值的块，同时在当前块上计算，再用在线 softmax 合并结果</td>
 </tr>
 <tr>
-<td>并行布局（layout，4D 并行）</td>
+<td>Layout (4D parallelism)</td>
+<td>并行布局</td>
 <td>张量、上下文、流水线和数据并行的并行度，从最内层起依次排列，其乘积为 GPU 数：Llama 3 405B 在 16,384 块 GPU 上采用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">8\times1\times16\times128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span></td>
 </tr>
 <tr>
-<td>会合（rendezvous）</td>
+<td>Rendezvous</td>
+<td>会合</td>
 <td>一个作业的各个 <code>torchrun</code> 代理在第一次集合通信之前交换地址、商定 rank 的会合点；c10d 后端的会合点是位于 <code>--rdzv-endpoint</code> 的一个键值存储</td>
 </tr>
 <tr>
-<td>弹性代理（elastic agent）</td>
+<td>Elastic agent</td>
+<td>弹性代理</td>
 <td><code>torchrun</code> 在每个节点上的管理进程：它启动并监视各个工作进程，任何一个失败时就把它们全部停止并重启，最多 <code>--max-restarts</code> 次</td>
 </tr>
 <tr>
-<td>弹性作业（elastic job）</td>
+<td>Elastic job</td>
+<td>弹性作业</td>
 <td>节点数可以在最小值和最大值之间变化的作业（<code>--nnodes=min:max</code>）；丢失一个节点会留下一个更小、world size 也随之改变的组</td>
 </tr>
 <tr>
-<td>集合通信超时（collective timeout）</td>
+<td>Collective timeout</td>
+<td>集合通信超时</td>
 <td>PyTorch 判定一次集合通信失败之前允许它等待的时间，在 <code>init_process_group</code> 中设置：默认 NCCL 为 10 分钟，其他后端为 30 分钟</td>
 </tr>
 <tr>
-<td>看门狗（watchdog）</td>
+<td>Watchdog</td>
+<td>看门狗</td>
 <td>NCCL 后端的线程，每秒检查一次尚未完成的集合通信，默认在超时或出错后、待飞行记录器转储完毕时中止进程</td>
 </tr>
 <tr>
-<td>飞行记录器（flight recorder）</td>
+<td>Flight recorder</td>
+<td>飞行记录器</td>
 <td>PyTorch 为每个进程保存最近若干次集合通信（默认 2,000 次）的环形缓冲区，带有序号、状态和时间，失败时转储，由 <code>torchfrtrace</code> 合并</td>
 </tr>
 <tr>
-<td>挂起（hang）</td>
+<td>Hang</td>
+<td>挂起</td>
 <td>作业停止推进却不报错，直到超时触发；要检查的是那个从未到达其他 rank 正在等待的集合通信的 rank</td>
 </tr>
 <tr>
-<td>掉队节点（straggler）</td>
+<td>Straggler</td>
+<td>掉队节点</td>
 <td>能工作但很慢的 rank；在同步作业中，它决定每个 rank 的步时间，表现为在每次集合通信中最后到达</td>
 </tr>
 <tr>
-<td>原子检查点（atomic checkpoint）</td>
-<td>以临时名字写出、完成后再重命名的检查点，这样崩溃永远不会留下一个被截断的文件让重启去加载</td>
+<td>Atomic checkpoint</td>
+<td>原子检查点</td>
+<td>通过一次可见操作发布的检查点。例如在同一文件系统内将已写完的临时目录改名。断电后能否持久保存是另一个问题。</td>
 </tr>
 <tr>
-<td>重新排队（requeue）</td>
+<td>Requeue</td>
+<td>重新排队</td>
 <td>节点故障后，Slurm 以同一个作业 ID 从脚本开头重启整个批处理作业（<code>--requeue</code>；次数记在 <code>SLURM_RESTART_COUNT</code> 中）</td>
 </tr>
 <tr>
 <td>JobSet</td>
+<td>JobSet</td>
 <td>一个 Kubernetes API，把一组 Job 作为一个整体运行，具有稳定的主机名，以及会把它们全部重建的失败策略</td>
 </tr>
 <tr>
-<td>容器镜像（container image）</td>
+<td>Container image</td>
+<td>容器镜像</td>
 <td>冻结的软件栈，例如 NGC 的 PyTorch 镜像，它固定了 PyTorch、它的 CUDA 库和 NCCL；主机只提供 GPU 驱动</td>
 </tr>
 <tr>
-<td>轨道（rail）</td>
+<td>Rail</td>
+<td>轨道</td>
 <td>一种网络设计：每个节点的第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 块网卡都连到同一台交换机，即第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 条轨道；NCCL 尽量让节点之间的通信走序号相同的网卡</td>
 </tr>
 </tbody>
@@ -477,77 +587,95 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>运行计划（run plan）</td>
+<td>Run plan</td>
+<td>运行计划</td>
 <td>一次运行的模型、词元、内存、并行布局、时间、费用、检查点、评估和风险，每一项都由写明的假设推出</td>
 </tr>
 <tr>
-<td>规划假设（planning assumption）</td>
+<td>Planning assumption</td>
+<td>规划假设</td>
 <td>计划无法推导出的输入，例如峰值速率、价格或 MFU；写明其来源和日期，运行开始后由测量取代</td>
 </tr>
 <tr>
-<td>词元优先（tokens first）</td>
+<td>Tokens first</td>
+<td>词元优先</td>
 <td>从固定的训练词元数出发，规划出它所需的预算</td>
 </tr>
 <tr>
-<td>预算优先（budget first）</td>
+<td>Budget first</td>
+<td>预算优先</td>
 <td>从以金额或 GPU 小时计的固定预算出发，规划出它能换来的词元</td>
 </tr>
 <tr>
-<td>预留（reserve）</td>
+<td>Reserve</td>
+<td>预留</td>
 <td>不给主运行使用的那部分预算，这里是 20%，用于冒烟测试、扫描、重启以及比计划慢的运行</td>
 </tr>
 <tr>
-<td>每参数词元数（tokens per parameter）</td>
-<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">D/N\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>约 20 是计算最优的，更多则是为了更便宜的推理而过度训练</td>
+<td>Tokens per parameter</td>
+<td>每参数词元数</td>
+<td>训练词元数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 与参数量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 之比 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">D/N\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>规划练习以 20 为参考值，部署成本和数据约束都会影响选择。</td>
 </tr>
 <tr>
-<td>微批量（micro-batch）</td>
+<td>Micro-batch</td>
+<td>微批量</td>
 <td>一块 GPU 在一次前向和反向传播中处理的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 个序列</td>
 </tr>
 <tr>
-<td>梯度累积（gradient accumulation）</td>
+<td>Gradient accumulation</td>
+<td>梯度累积</td>
 <td>在一次优化器步之前把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 个微批量的梯度加起来，以达到全局 batch <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>b</mi><mtext> </mtext><mi>m</mi><mtext> </mtext><mi>W</mi></mrow><annotation encoding="application/x-tex">B=b\,m\,W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span></td>
 </tr>
 <tr>
-<td>内存上限（memory limit）</td>
+<td>Memory limit</td>
+<td>内存上限</td>
 <td>计划允许占用的 GPU 内存份额，这里是 80 GB 中的 72 GB，为缓冲区、工作区和碎片留出空间</td>
 </tr>
 <tr>
-<td>关键路径（critical path）</td>
+<td>Critical path</td>
+<td>关键路径</td>
 <td>一步必须等待的那串操作；位于其上的通信，例如张量并行的 all-reduce，会直接加到步时间上</td>
 </tr>
 <tr>
-<td>评估占比（evaluation share）</td>
-<td>运行期间的评估所花费的训练计算量比例</td>
+<td>Evaluation overhead</td>
+<td>评估开销</td>
+<td>评估成本与单纯训练成本的比值。若比值为 0.1，则原成本增加 10%，评估约占总成本的 9.1%。</td>
 </tr>
 <tr>
-<td>只含权重的检查点（weights-only checkpoint）</td>
+<td>Weights-only checkpoint</td>
+<td>只含权重的检查点</td>
 <td>只有 bf16 权重，每个参数 2 字节，保存下来用于损失曲线、评估和平均；完整的检查点每个参数 12 字节，能恢复运行</td>
 </tr>
 <tr>
-<td>风险登记表（risk register）</td>
+<td>Risk register</td>
+<td>风险登记表</td>
 <td>一张表，列出一次运行中可能出什么问题、问题的迹象、缓解措施，以及由谁盯着</td>
 </tr>
 <tr>
-<td>竞价实例（spot instance）</td>
+<td>Spot instance</td>
+<td>竞价实例</td>
 <td>以低于按需价格出售、供应商可以收回的云 GPU，所以在它上面的运行必须经常保存并自动重启</td>
 </tr>
 <tr>
-<td>每个来源的损失（loss per source）</td>
+<td>Loss per source</td>
+<td>每个来源的损失</td>
 <td>对一个数据来源的序列取平均的训练损失或留出损失；只有一个来源的损失在变，就指向它的数据</td>
 </tr>
 <tr>
-<td>数据混合（mixture）</td>
+<td>Mixture</td>
+<td>数据混合</td>
 <td>每个来源在一个 batch 中的权重；在模块 10 的 <code>MixtureLoader</code> 中，就是每个 batch 从每个来源抽取的窗口数，与数据加载器的位置一起保存</td>
 </tr>
 <tr>
-<td>最大的注意力 logit（largest attention logit）</td>
+<td>Largest attention logit</td>
+<td>最大的注意力 logit</td>
 <td>对所有头和位置取的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mi>q</mi><mo>⋅</mo><mi>k</mi><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">\max q\cdot k/\sqrt{d_h}\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mop">max</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1072em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
@@ -562,159 +690,198 @@ c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>它增大会让 softmax 变成独热的，QK-norm 约束它</td>
 </tr>
 <tr>
-<td>平均 log Z（mean log Z）</td>
-<td>输出 softmax 的对数归一化项的平均值，z-loss 把它拉向 0；一个全零的分片教会模型输出同一个词元时，它上升了</td>
+<td>Mean log Z</td>
+<td>平均 log Z</td>
+<td>输出 softmax 的对数归一化常数的均值。z 损失惩罚的是各对数归一化常数的平方的均值。异号的值求平均时可以抵消，仍会产生惩罚。</td>
 </tr>
 <tr>
-<td>尖峰规则（spike rule）</td>
+<td>Spike rule</td>
+<td>尖峰规则</td>
 <td>把记录的统计量变成告警的明确检验，例如梯度范数达到其滚动中位数的若干倍，或者损失远离其滚动平均值</td>
 </tr>
 <tr>
-<td>尖峰分数（spike score）</td>
+<td>Spike score</td>
+<td>尖峰分数</td>
 <td>OLMo 2 的度量：一个序列中与前 1,000 个值的滚动平均相差至少七个标准差的值所占的百分比</td>
 </tr>
 <tr>
-<td>宽限期（grace period）</td>
+<td>Grace period</td>
+<td>宽限期</td>
 <td>告警之后，处置策略在回滚之前等待的步数，看数字是否会恢复</td>
 </tr>
 <tr>
-<td>险情（near miss）</td>
+<td>Near miss</td>
+<td>险情</td>
 <td>通过了尖峰规则、但远超寻常的一步，值得对它的 batch 做一次事后分析</td>
 </tr>
 <tr>
-<td>回滚（rollback）</td>
+<td>Rollback</td>
+<td>回滚</td>
 <td>从尖峰之前保存的检查点重新开始，通常跳过出问题的 batch</td>
 </tr>
 <tr>
-<td>跳过 batch（skipping batches）</td>
+<td>Skipping batches</td>
+<td>跳过批次</td>
 <td>像 PaLM 那样，让数据加载器越过尖峰之前和期间见过的 batch；只有当每个 batch 都是数据加载器位置的函数时才可行</td>
 </tr>
 <tr>
-<td>数据守卫（data guard）</td>
+<td>Data guard</td>
+<td>数据守卫</td>
 <td>数据加载器中的一项检查，它拒绝某些 batch，例如含有一个完全由文本结束词元组成的窗口的 batch；被拒绝的 batch 被跳过并列出</td>
 </tr>
 <tr>
-<td>重跑状态机（rerun state machine）</td>
+<td>Rerun state machine</td>
+<td>重跑状态机</td>
 <td>Megatron-LM 的实验性机制：对损失为 NaN 或出现尖峰的一步，先在同一块 GPU 上重跑，再从检查点在另一块 GPU 上重跑，以区分瞬时故障、有故障的 GPU 和数据</td>
 </tr>
 <tr>
-<td>batch 大小递增（batch-size ramp）</td>
+<td>Batch-size ramp</td>
+<td>batch 大小递增</td>
 <td>像 Llama 3 和 PaLM 那样，以较小的全局 batch 开始一次运行，再分阶段增大</td>
 </tr>
 <tr>
-<td>退火测试（annealing test）</td>
+<td>Annealing test</td>
+<td>退火测试</td>
 <td>在含有候选来源的数据混合上对一个训练了一部分的模型做一次短暂的衰减，以评判这个来源；OLMo 2 把它的版本称为微退火（microanneal）</td>
 </tr>
 <tr>
-<td>模型汤（souping）</td>
+<td>Souping</td>
+<td>模型汤</td>
 <td>OLMo 2 对从同一个检查点出发、数据顺序不同的几次运行的权重取平均的叫法</td>
 </tr>
 <tr>
-<td>检查点平均（checkpoint averaging）</td>
+<td>Checkpoint averaging</td>
+<td>检查点平均</td>
 <td>发布一次运行的几个检查点权重的平均值，可以根据保存的权重离线计算，也可以在线维护一个移动平均</td>
 </tr>
 <tr>
 <td>lm-evaluation-harness</td>
+<td>lm-evaluation-harness</td>
 <td>EleutherAI 的评估框架（<code>lm_eval</code>，这里是 0.4.13 版）：任务是 YAML 文件，按对数似然、滚动对数似然或生成结果打分</td>
 </tr>
 <tr>
-<td>任务（task，harness）</td>
+<td>Task (harness)</td>
+<td>任务</td>
 <td>一个 YAML 文件，写明数据集、一篇文档如何变成提示词、它的答案选项，以及要报告的指标</td>
 </tr>
 <tr>
-<td>完形填空格式（cloze formulation，CF）</td>
+<td>Cloze formulation (CF)</td>
+<td>完形填空格式</td>
 <td>把每个答案的文本当作问题的续写来打分；小模型或训练早期的模型只有在这种格式下才高于随机水平</td>
 </tr>
 <tr>
-<td>多项选择格式（multiple-choice formulation，MCF）</td>
+<td>Multiple-choice formulation (MCF)</td>
+<td>多项选择格式</td>
 <td>把选项列在字母之后，按 <code>Answer:</code> 之后的字母打分；强模型用这种格式得分更高</td>
 </tr>
 <tr>
-<td>少样本提示词（few-shot prompt）</td>
+<td>Few-shot prompt</td>
+<td>少样本提示词</td>
 <td>放在问题之前的已解答示例；OLMES 从每个任务的训练集中精选五个，用空行隔开</td>
 </tr>
 <tr>
 <td><code>acc_norm</code></td>
+<td><code>acc_norm</code></td>
 <td>harness 按选项每字符的对数似然做出的选择，不计前面的空格；<code>acc_bytes</code> 则除以 UTF-8 字节数</td>
 </tr>
 <tr>
-<td>逐点互信息（pointwise mutual information，PMI）</td>
-<td>选项在问题之后的对数似然减去它在没有问题时的对数似然，使在任何上下文中都很可能出现的答案占不到便宜（<code>acc_mutual_info</code>）</td>
+<td>Pointwise mutual information (PMI)</td>
+<td>逐点互信息</td>
+<td>用带问题时答案的对数似然减去参考提示下的对数似然（<code>acc_mutual_info</code>）。参考提示的选取会影响结果。</td>
 </tr>
 <tr>
+<td>OLMES</td>
 <td>OLMES</td>
 <td>在十个多项选择任务上评估基座模型的一套标准：固定的格式，精选的 5 样本提示词，每个任务一种归一化方式，1,000 道题的样本，取 CF 和 MCF 中较好的那个</td>
 </tr>
 <tr>
-<td>脏示例（dirty example）</td>
-<td>有一个 n 元组也出现在训练数据中的测试示例（GPT-3：任意 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 元组，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 为以词计的示例长度的第 5 百分位数，取 8 到 13）</td>
+<td>Dirty example</td>
+<td>疑似受污染样例</td>
+<td>满足指定重叠判据的测试样例，例如与训练数据共享连续 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 个词。常见短语也可能引发误报。</td>
 </tr>
 <tr>
-<td>估计性能增益（estimated performance gain）</td>
-<td>模型在测试集干净部分上的得分与在整个集合上的得分之差，是 Llama 3 衡量数据污染价值多少的指标</td>
+<td>Estimated performance gain</td>
+<td>估计性能增益</td>
+<td>完整测试集与干净子集的得分之差。应注明相减顺序。两组题目的难度差异可能干扰估计。</td>
 </tr>
 <tr>
+<td>safetensors</td>
 <td>safetensors</td>
 <td>一种权重格式：8 字节的文件头长度，一个记录名字、dtype、形状和偏移量的 JSON 文件头，以及原始的张量字节；没有任何可执行的内容，可以一次读取一个张量</td>
 </tr>
 <tr>
-<td>Llama 布局（Llama layout）</td>
+<td>Llama layout</td>
+<td>Llama 布局</td>
 <td>Hugging Face 为 <code>LlamaForCausalLM</code> 规定的 <code>config.json</code> 字段和权重名，transformers 和 lm-evaluation-harness 加载的就是这种布局</td>
 </tr>
 <tr>
-<td>模型卡（model card）</td>
+<td>Model card</td>
+<td>模型卡</td>
 <td>模型的文档，分为九节，从模型详情和预期用途到定量分析和注意事项；在 Hub 上就是文件夹中的 <code>README.md</code></td>
 </tr>
 <tr>
-<td>数据表（datasheet）</td>
+<td>Datasheet</td>
+<td>数据表</td>
 <td>数据集的文档，由七组问题构成：动机、组成、收集、预处理、用途、分发和维护</td>
 </tr>
 <tr>
-<td>配方（recipe）</td>
+<td>Recipe</td>
+<td>配方</td>
 <td>写下来、让别人能够重复的一次运行：数据步骤、作业脚本、训练脚本、配置，以及它们导入的代码</td>
 </tr>
 <tr>
-<td>数据步骤（data step）</td>
+<td>Data step</td>
+<td>数据步骤</td>
 <td>在租用 GPU 之前、在 CPU 上一次性完成的工作：下载，按文档划分，分词成词元文件，并检查基准是否受到数据污染</td>
 </tr>
 <tr>
-<td>冒烟测试（smoke test）</td>
+<td>Smoke test</td>
+<td>冒烟测试</td>
 <td>在真实的调度和硬件上做的一次短运行，这里是 200 步，在第 100 步保存，并提前运行评估和发布；在投入长时间运行之前检查它的日志</td>
 </tr>
 <tr>
-<td>运行当天的检查清单（run-day checklist）</td>
+<td>Run-day checklist</td>
+<td>运行当天的检查清单</td>
 <td>最初一百步必须显示的内容：第一个损失接近 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mi>V</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\ln V+\sigma^2/2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>吞吐量和 MFU 接近计划，峰值内存低于上限，一个完整的检查点，以及一次重复日志的恢复</td>
 </tr>
 <tr>
 <td><code>sample-10BT</code></td>
+<td><code>sample-10BT</code></td>
 <td>FineWeb-Edu 的随机样本，约 100 亿个 GPT-2 词元，14 个 Parquet 文件，是 build-nanogpt 的运行和本配方所用的数据</td>
 </tr>
 <tr>
-<td>晚一步读取（reading one step late）</td>
-<td>在下一步排入队列之后才读取某一步的损失和梯度范数，使主机的等待永远不会让 GPU 闲着；规则于是晚一步行动</td>
+<td>Reading one step late</td>
+<td>晚一步读取</td>
+<td>先将下一步入队，再读取上一步的指标。这样可以减少空闲时间，但依据这些指标作出的决策也会推迟。</td>
 </tr>
 <tr>
+<td><code>rollback.json</code></td>
 <td><code>rollback.json</code></td>
 <td>配方在回滚时写下的记录：要回到的检查点和要跳过的微批量，由下一次尝试施加一次</td>
 </tr>
 <tr>
-<td>复现（reproduction）</td>
+<td>Reproduction</td>
+<td>复现</td>
 <td>以在同样的大小和词元数下追平一个已发表模型为目标的运行，这里是 100 亿个词元上的 GPT-2 small，在同样的词元上、按同样的打分规则评判</td>
 </tr>
 <tr>
-<td>基线检查点（baseline checkpoint）</td>
+<td>Baseline checkpoint</td>
+<td>基线检查点</td>
 <td>用你自己的留出词元和基准规则给已发表的模型本身打分，这是与复现结果并列的公平基线</td>
 </tr>
 <tr>
+<td>llm.c’s HellaSwag rule</td>
 <td>llm.c 的 HellaSwag 规则</td>
 <td>每个结尾在一个空格之后按每词元的对数概率打分，上下文保持原样；按这一规则 GPT-2 small 得 29.55%</td>
 </tr>
 <tr>
-<td>干净得分（clean score）</td>
-<td>在与训练数据没有共同 n 元组的题目上的基准得分，与在全部题目上的得分并列报告</td>
+<td>Clean score</td>
+<td>干净得分</td>
+<td>在通过指定污染筛查的样例上算出的得分。筛查可能漏掉改写的内容，也可能排除碰巧共享文本的无关题目。</td>
 </tr>
 <tr>
-<td>速通（speedrun）</td>
+<td>Speedrun</td>
+<td>速通</td>
 <td>modded-nanogpt 的竞赛：比谁能在八块 H100 上用最短的时间达到 FineWeb 验证损失 3.28，这是 llm.c 的 GPT-2 small 复现用 45 分钟达到的损失</td>
 </tr>
 </tbody>

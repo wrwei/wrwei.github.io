@@ -2,7 +2,7 @@
   "id": "pretrain",
   "pythonRequirements": [
     "numpy",
-    "torch",
+    "torch==2.16.0",
     "tokenizers==0.23.3"
   ],
   "en": {

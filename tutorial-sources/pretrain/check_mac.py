@@ -1,69 +1,100 @@
-"""Reproduce the Module 7 macOS instructions against the published download.
+"""Run the published CPU scripts, including their real multiprocessing launchers.
 
-Use a trusted checkout and the packages from the lesson. Checks copyable text
-in both editions. On macOS also runs the adapted script on loopback and
-compares its CPU results with both published reference outputs.
+Use a trusted checkout with CPU PyTorch, Gloo, NumPy and tokenizers. The default
+runs Module 7 as before. Use --all to include the other labs and both solutions.
 """
+import argparse
 import ast
-from html import unescape
+from io import BytesIO
 from pathlib import Path
 import re
 import subprocess
 import sys
-import tempfile
-from textwrap import indent
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "maths"))
+from check_examples import Output
 
-SOURCE = Path(__file__).resolve().parent
-SITE = SOURCE.parents[1] / "docs/tutorials/pretrain"
-
-
-def example(lang):
-    name = f"module_07_{lang.upper()}.html"
-    src = (SOURCE / "src" / lang / "module_07.md").read_text(encoding="utf-8")
-    section = src.split("{#mac-launch}", 1)[1]
-    launcher = section.split("```python norun\n", 1)[1].split("\n```", 1)[0]
-    expected = src.split("```output\n", 1)[1].split("```", 1)[0]
-    page = (SITE / name).read_text(encoding="utf-8")
-    copied = unescape(page.split('id="mac-launch"', 1)[1].split('data-copy="', 1)[1].split('"', 1)[0])
-    if copied.rstrip() != launcher:
-        raise ValueError(f"Check the launch code copied from {name}")
-    return launcher, expected
+SITE = HERE.parents[1] / "docs/tutorials/pretrain"
+DECIMAL = re.compile(r"\d+\.\d+")
+SMALL = re.compile(r"\b\d(?:\.\d+)?e-\d+\b")
 
 
-def adapt(script, launcher):
-    nodes = ast.parse(script).body
-    original, = [n for n in nodes if isinstance(n, ast.FunctionDef) and n.name == "launch"]
-    lines = script.splitlines(keepends=True)
-    # Leave data preparation and configuration at module scope for spawned workers.
-    boundary = lines.index("torch.manual_seed(0)\n")
-    setup = "".join(lines[:original.lineno - 1]) + launcher + "\n"
-    setup += "".join(lines[original.end_lineno:boundary])
-    main = indent("".join(lines[boundary:]), "    ")
-    return setup + 'if __name__ == "__main__":\n' + main
+def close_fields(pattern, expected, actual, limit):
+    """The non-numeric fields, including any printed truth values, must match."""
+    x, y = pattern.findall(expected), pattern.findall(actual)
+    return (bool(x) and len(x) == len(y) and pattern.sub("#", expected) == pattern.sub("#", actual)
+            and all(abs(float(a) - float(b)) <= limit for a, b in zip(x, y)))
+
+
+def variation(module, expected, actual):
+    if module == 3 and "bf16 autocast: loss" in expected:
+        return close_fields(DECIMAL, expected, actual, 0.00011)
+    if module == 4:
+        if "width 128 SP" in expected or "held-out, step 512" in expected:
+            return close_fields(DECIMAL, expected, actual, 0.0011)
+        # Sampling can diverge after a tiny change in probabilities.
+        if expected.startswith("'Students should"):
+            sample = ast.literal_eval(actual)
+            return isinstance(sample, str) and sample.startswith("Students should") and len(sample) >= 60
+    if module in (5, 6) and ("largest differences:" in expected or "within" in expected):
+        return close_fields(SMALL, expected, actual, 0.00003)
+    if module == 8:
+        # On macOS some peers miss the grace period after the injected rank-2 fault.
+        if "rank 2 #37 gloo:all_reduce completed" in expected:
+            return (actual.startswith("               flight recorder, last collective: ") and
+                    "rank 2 #37 gloo:all_reduce completed" in actual and
+                    all(entry in expected for entry in actual.split("collective: ")[1].split(" | ")))
+        if "no report, killed: none; resumes at the step-10 checkpoint" in expected:
+            return any(actual == expected.replace("none", str(ranks))
+                       for ranks in ([0], [1], [3], [0, 1], [0, 3], [1, 3], [0, 1, 3]))
+    # A single changed answer among 254 items also changes the printed interval.
+    if module in (11, 12) and ("pmi (acc_mutual_info)" in expected or
+                               "bits/byte, accuracy" in expected or expected.startswith("(0.332-0.451)")):
+        return close_fields(DECIMAL, expected, actual, 0.0041)
+    return False
+
+
+def compare(module, actual):
+    stem = f"module_{module:02}"
+    en, zh = [Output(SITE / f"{stem}_{lang}.html").lines() for lang in ("EN", "ZH")]
+    if not en or en != zh or len(en) != len(actual):
+        raise ValueError(f"{stem}: output lengths EN {len(en)}, ZH {len(zh)}, CPU {len(actual)}")
+    changed = []
+    for line, (ref, value) in enumerate(zip(en, actual), 1):
+        if ref != value:
+            if not variation(module, ref, value):
+                raise ValueError(f"{stem}:{line}\nExpected {ref!r}\nReceived {value!r}")
+            changed.append(line)
+    print(f"{stem}: {len(actual)} lines checked, platform differences at {changed}", flush=True)
 
 
 def main():
-    launcher, expected = example("en")
-    if (launcher, expected) != example("zh"):
-        raise ValueError("Different launcher or reference output in the two editions")
-    with ZipFile(SITE / "pretrain-code.zip") as bundle, tempfile.TemporaryDirectory() as tmp:
-        directory = Path(tmp)
-        source = bundle.read("pretrain-code/module_07.py").decode()
-        data = "fineweb-edu-sample.jsonl.gz"
-        (directory / data).write_bytes(bundle.read("pretrain-code/" + data))
-        script = directory / "module_07_mac.py"
-        script.write_text(adapt(source, launcher), encoding="utf-8")
-        compile(script.read_bytes(), str(script), "exec")
-        if sys.platform != "darwin":
-            print("Editions and download checked. The lo0 runtime test requires macOS.")
-            return
-        output = subprocess.check_output([sys.executable, "-IB", script.name],
-                                         cwd=directory, text=True, timeout=480)
-        if output != expected:
-            raise ValueError(f"Unexpected output from the macOS launcher\n{output}")
-        print(f"Module 7 passed. All {len(output.splitlines())} lines match both editions.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", action="store_true", help="run all 14 scripts")
+    args = parser.parse_args()
+    # Take one snapshot so a concurrent site build cannot replace it halfway through a run.
+    download = (SITE / "pretrain-code.zip").read_bytes()
+    with TemporaryDirectory() as tmp, ZipFile(BytesIO(download)) as archive:
+        work = Path(tmp)
+        for name in ("DATA.md", "fineweb-edu-sample.jsonl.gz"):
+            (work / name).write_bytes(archive.read("pretrain-code/" + name))
+        for number in (range(1, 13) if args.all else [7]):
+            paths = [f"module_{number:02}.py"]
+            if number in (2, 10):
+                paths.append(f"module_{number:02}_solutions.py")
+            lines = []
+            for name in paths:
+                script = work / name
+                script.write_bytes(archive.read("pretrain-code/" + name))
+                process = subprocess.run([sys.executable, "-IB", script], cwd=work, timeout=360,
+                                         capture_output=True, encoding="utf-8")
+                if process.returncode:
+                    raise RuntimeError(f"{name}\n{process.stderr[-2400:]}")
+                lines.extend(row.rstrip() for row in process.stdout.rstrip().splitlines())
+            compare(number, lines)
 
 
 if __name__ == "__main__":

@@ -119,7 +119,7 @@ template: formal-methods-zh.html
 
 **12 个模块** · [English](../../pretrain/index.html) · [中文](../../pretrain/index_ZH.html)
 
-用 PyTorch 构建能断点续训并在多台设备间分配工作的训练器。用 CPU 进程测试并行训练策略，再规划和评估一项用八张 GPU 训练 1.24 亿参数模型的任务。
+[下载 CPU 实验](../../pretrain/pretrain-code.zip)，按 [Linux 或 macOS 运行说明](../../pretrain/module_07_ZH.html#mac-launch)启动。用 PyTorch 训练解码器，中断后从检查点恢复，再规划用八块 GPU 训练 1.24 亿参数模型的作业。
 
 ## 系统与性能
 

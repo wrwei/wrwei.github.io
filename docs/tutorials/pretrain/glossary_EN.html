@@ -12,7 +12,7 @@
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
   <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>From NumPy to PyTorch<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Data for one machine<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Making one device fast<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The modern decoder, trained<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Data parallelism<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Sharding: ZeRO and FSDP<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Tensor, pipeline and context parallelism<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Clusters and jobs<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Planning a run<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Running and steering it<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Evaluating and releasing<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>Capstone: a 124M model from budget to model card<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#part1"><span class="num">1</span><span class="side-t">One device</span></a><a href="#part2"><span class="num">2</span><span class="side-t">Many devices</span></a><a href="#part3"><span class="num">3</span><span class="side-t">The run</span></a></nav>
-  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="pretrain-code.zip">All the Python (ZIP)</a></div></aside>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="pretrain-code.zip">Python examples (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Pretraining in Practice · Reference</div>
   <h1 class="module-title">Glossary</h1>
   <p class="module-lead">Look up the terms used in the lessons.</p></div>
@@ -21,225 +21,280 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Term</th>
+<th>English</th>
+<th>中文</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Tensor</td>
+<td>张量</td>
 <td>PyTorch’s array: numbers with a shape, a dtype and a device</td>
 </tr>
 <tr>
 <td>dtype</td>
-<td>A tensor’s number format: float32 by default in PyTorch, float64 in NumPy; a tensor made from a NumPy array keeps the array’s</td>
+<td>数据类型</td>
+<td>The element type. With default settings a list of Python floats becomes float32 in PyTorch and float64 in NumPy. Converting an array can preserve its dtype.</td>
 </tr>
 <tr>
 <td>Device</td>
+<td>设备</td>
 <td>Where a tensor lives and its operations run: <code>cpu</code>, <code>cuda</code>, or <code>meta</code>, which keeps shapes and dtypes but no data</td>
 </tr>
 <tr>
 <td>Asynchronous execution</td>
-<td>On a GPU, PyTorch queues each kernel and returns at once, waiting only when a result must reach the CPU, as at <code>.item()</code></td>
+<td>异步执行</td>
+<td>GPU work can be queued while the CPU proceeds. Reading back a result may stall the host until that result is ready.</td>
 </tr>
 <tr>
+<td>TF32</td>
 <td>TF32</td>
 <td>A tensor-core mode for float32 matrix products on NVIDIA GPUs since Ampere that rounds the inputs to 10 bits of fraction; off by default for matrix products</td>
 </tr>
 <tr>
 <td>Autograd</td>
+<td>自动求导</td>
 <td>PyTorch’s reverse-mode automatic differentiation: the forward pass records a graph, and <code>backward()</code> walks it and adds each gradient into <code>.grad</code></td>
 </tr>
 <tr>
 <td>Saved tensors</td>
+<td>保存的张量</td>
 <td>The intermediate values autograd keeps from the forward pass for the backward pass, as Foundation Models Module 5’s caches did by hand; <code>torch.autograd.graph.saved_tensors_hooks</code> sees each one (Module 3)</td>
 </tr>
 <tr>
+<td><code>nn.Module</code></td>
 <td><code>nn.Module</code></td>
 <td>A model or layer whose parameters, buffers and submodules are registered when assigned, so that <code>parameters()</code>, <code>.to()</code> and <code>state_dict()</code> find them</td>
 </tr>
 <tr>
 <td>Buffer</td>
+<td>缓冲区</td>
 <td>A tensor a module keeps but does not train; in the state dict unless registered with <code>persistent=False</code></td>
 </tr>
 <tr>
 <td>State dict</td>
-<td>A mapping from the name of each parameter and persistent buffer to its tensor, used to save, load and port weights</td>
+<td>状态字典</td>
+<td>The shallow mapping of parameter and persistent buffer names to tensors returned by <code>state_dict()</code>. Save a copy to retain a snapshot.</td>
 </tr>
 <tr>
 <td>Parameter group</td>
+<td>参数组</td>
 <td>A set of parameters with its own optimiser options, such as weight decay; pretraining uses one group with decay and one without</td>
 </tr>
 <tr>
 <td>Optimiser state</td>
+<td>优化器状态</td>
 <td>What the optimiser keeps for each parameter between steps: for AdamW, two moments and a step count</td>
 </tr>
 <tr>
 <td>Reproducible run</td>
-<td>A run that gives the same numbers bit for bit every time on the same machine, software and thread count</td>
+<td>可复现的训练</td>
+<td>A run whose specified results can be obtained again under stated conditions. The controlled resume test requires exact numerical equality.</td>
 </tr>
 <tr>
 <td>Unit in the last place</td>
+<td>末位单位</td>
 <td>The gap between a floating-point number and the next one; differences of a few units are rounding, not bugs</td>
 </tr>
 <tr>
+<td>FineWeb-Edu</td>
 <td>FineWeb-Edu</td>
 <td>Hugging Face’s corpus of English web pages from Common Crawl that a classifier judged educational, 1.3 trillion tokens; released under ODC-By v1.0 and subject to Common Crawl’s terms of use; the series’ sample is the first 2,000 documents of one of its files</td>
 </tr>
 <tr>
 <td>Byte-level BPE</td>
+<td>字节级 BPE</td>
 <td>Byte-pair encoding over the 256 byte values of UTF-8 text, so that any text can be encoded; GPT-2’s tokenizer and the project’s</td>
 </tr>
 <tr>
 <td>End-of-text token</td>
+<td>文本结束词元</td>
 <td>The special token written after each document in the token stream, marking where one document ends and the next begins; id 0 in the project</td>
 </tr>
 <tr>
+<td><code>encode_special_tokens</code></td>
 <td><code>encode_special_tokens</code></td>
 <td>A setting of the <code>tokenizers</code> library that, when true, encodes a special token’s text found in the input as ordinary text, so that a document cannot fake an end-of-text id</td>
 </tr>
 <tr>
 <td>Token file</td>
+<td>词元文件</td>
 <td>A corpus tokenized once and stored as ids, here <code>uint16</code> with an end-of-text id after each document, which every run reads</td>
 </tr>
 <tr>
 <td>Memory-mapped file</td>
-<td>A file read as an array: the operating system reads in only the pages a slice touches and keeps them in its page cache for every process</td>
+<td>内存映射文件</td>
+<td>A file mapped into a process’s address space. The OS can fetch pages on demand, read ahead and share cached pages across processes.</td>
 </tr>
 <tr>
 <td>Shard</td>
+<td>分片</td>
 <td>One of the many token files of a large corpus, such as llm.c’s files of 100 million tokens behind a 1,024-byte header</td>
 </tr>
 <tr>
 <td>Split by document</td>
-<td>A held-out split that keeps each document whole on one side, so that no held-out token’s document is in training</td>
+<td>按文档划分</td>
+<td>Assigning each whole document to one split. Duplicate or near-duplicate documents still need separate checks.</td>
 </tr>
 <tr>
 <td>Stable hash split</td>
+<td>稳定哈希划分</td>
 <td>Holding a document out when a hash of its id, here <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>crc32</mtext><mo stretchy="false">(</mo><mtext>id</mtext><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msup><mn>2</mn><mn>32</mn></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\text{crc32}(\text{id})/2^{32}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">crc32</span></span><span class="mopen">(</span><span class="mord text"><span class="mord">id</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> falls below the held-out share: the same split on every machine, whatever the corpus’s order or size</td>
 </tr>
 <tr>
 <td>Bits per byte</td>
-<td>The held-out loss in bits divided by the bytes of text it covers; unlike nats per token, it does not depend on the tokenizer</td>
+<td>每字节比特数</td>
+<td>Total held-out loss in bits divided by the original byte count. Compare the same text with lossless tokenisation and matching boundary and context rules.</td>
 </tr>
 <tr>
 <td>Token bytes</td>
+<td>词元字节数</td>
 <td>The number of bytes of text that each token id stands for, 0 for end-of-text: the denominator of bits per byte</td>
 </tr>
 <tr>
 <td>Unigram baseline</td>
-<td>The loss of predicting every token by its frequency in the training split: what a model reaches by learning frequencies alone</td>
+<td>一元基线</td>
+<td>Predict each token from training frequencies alone. A token with zero assigned probability incurs infinite log loss if it occurs.</td>
 </tr>
 <tr>
 <td>Loader state</td>
+<td>数据加载器状态</td>
 <td>What a loader needs to continue exactly where it stopped, saved in the checkpoint; for random windows, its random generator’s whole state</td>
 </tr>
 <tr>
 <td>Pinned memory</td>
+<td>锁页内存</td>
 <td>Host memory that the operating system may not page out, from which a copy to a GPU can run asynchronously</td>
 </tr>
 <tr>
 <td>Throughput</td>
+<td>吞吐量</td>
 <td>Tokens trained per second, measured over whole optimiser steps after warm-up, as the median of many steps</td>
 </tr>
 <tr>
 <td>Model FLOPs utilisation (MFU)</td>
+<td>模型浮点运算利用率</td>
 <td>Throughput times the model’s FLOPs per token, divided by the device’s dense peak; meaningless without the FLOP count it uses</td>
 </tr>
 <tr>
 <td>Hardware FLOPs utilisation (HFU)</td>
+<td>硬件浮点运算利用率</td>
 <td>Like MFU but counting every FLOP executed, recomputation included, so activation checkpointing raises it above MFU</td>
 </tr>
 <tr>
+<td>FlopCounterMode</td>
 <td>FlopCounterMode</td>
 <td>PyTorch’s context manager (<code>torch.utils.flop_counter</code>) that adds up the FLOPs of the matrix products and attention kernels that run, from their shapes</td>
 </tr>
 <tr>
 <td>Meta device</td>
+<td>meta 设备</td>
 <td>PyTorch’s device whose tensors have shapes and types but no data: for counting a large model’s FLOPs without computing (Module 3) or building a model only to read its shapes (Module 4)</td>
 </tr>
 <tr>
 <td>Host-device synchronisation</td>
+<td>主机-设备同步</td>
 <td>A point where the CPU waits for the GPU to finish its queued work, caused by <code>.item()</code>, <code>float()</code> or printing a GPU tensor</td>
 </tr>
 <tr>
 <td>Autocast</td>
+<td>自动混合精度</td>
 <td><code>torch.autocast</code>: runs listed operations, the matrix products (and on the CPU attention), in bf16 and leaves the weights, gradients and optimiser state in float32</td>
 </tr>
 <tr>
 <td>Fused attention</td>
+<td>融合注意力</td>
 <td>An attention kernel such as FlashAttention that never stores the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">T\times T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> probabilities and recomputes the scores in the backward pass; <code>scaled_dot_product_attention</code> chooses one</td>
 </tr>
 <tr>
+<td><code>torch.compile</code></td>
 <td><code>torch.compile</code></td>
 <td>PyTorch’s compiler: TorchDynamo captures graphs from Python bytecode, AOTAutograd traces the backward pass, TorchInductor generates fused kernels</td>
 </tr>
 <tr>
 <td>Graph break</td>
+<td>图中断</td>
 <td>A point where TorchDynamo cannot capture the code, hands it back to Python and starts a new graph</td>
 </tr>
 <tr>
 <td>Fused AdamW</td>
-<td>AdamW’s whole update in one kernel (<code>fused=True</code>), reading and writing each tensor once, against eight kernels per tensor in the for-loop version</td>
+<td>融合 AdamW</td>
+<td>An AdamW implementation (<code>fused=True</code>) that combines update operations to reduce kernel launches and memory traffic. The exact count depends on backend and grouping.</td>
 </tr>
 <tr>
 <td>Activation checkpointing</td>
+<td>激活检查点</td>
 <td>Keeping only some tensors, such as each block’s input, and recomputing the rest in the backward pass, trading arithmetic for memory</td>
 </tr>
 <tr>
 <td>Selective checkpointing</td>
+<td>选择性激活检查点</td>
 <td>Recomputing only operations that hold much memory for little arithmetic, chosen per operation or per layer</td>
 </tr>
 <tr>
 <td>μP (maximal update parametrisation)</td>
+<td>最大更新参数化</td>
 <td>Rules for initial spreads, learning rates and an output multiplier that change with the width so that every layer’s features move by about the same amount per step at any width</td>
 </tr>
 <tr>
+<td>μTransfer</td>
 <td>μTransfer</td>
 <td>Tuning settings on a narrow proxy under μP and using them unchanged on the wide model</td>
 </tr>
 <tr>
 <td>Base width</td>
+<td>基准宽度</td>
 <td>The width at which a μP model equals the model the sweep tuned; every μP factor is 1 there</td>
 </tr>
 <tr>
 <td>Width multiplier</td>
+<td>宽度倍数</td>
 <td>A hidden matrix’s fan-in divided by its fan-in at the base width, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></td>
 </tr>
 <tr>
 <td>Hidden matrix</td>
+<td>隐藏矩阵</td>
 <td>A weight matrix both of whose dimensions grow with the width, such as every matrix inside the blocks; under μP for Adam it learns at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi mathvariant="normal">/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\eta/m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord">/</span><span class="mord mathnormal">m</span></span></span></span></td>
 </tr>
 <tr>
 <td>Vector-like parameter</td>
+<td>类向量参数</td>
 <td>A parameter with one dimension that grows with the width, such as the embedding, the output layer, norm gains and biases; under μP for Adam it keeps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span></td>
 </tr>
 <tr>
 <td>Output multiplier</td>
+<td>输出乘数</td>
 <td>The factor <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mi mathvariant="normal">/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">d_0/d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">d</span></span></span></span> by which a μP model scales the input of its output layer</td>
 </tr>
 <tr>
 <td>Proxy model</td>
+<td>代理模型</td>
 <td>The narrow model a sweep is run on, the same depth and recipe as the target at a smaller width</td>
 </tr>
 <tr>
 <td>Coordinate check</td>
+<td>坐标检查</td>
 <td>Training models of several widths for a few steps and measuring how far their activations move: flat across widths under a correct μP, growing in standard parametrisation</td>
 </tr>
 <tr>
 <td>Warmup–stable–decay (WSD)</td>
+<td>预热-稳定-衰减</td>
 <td>A schedule that rises linearly, holds the peak rate and decays only at the end, so a decay can branch off any checkpoint of the stable phase</td>
 </tr>
 <tr>
 <td>Cooldown</td>
+<td>冷却</td>
 <td>The decay phase of a WSD schedule, here the last 20% of the steps</td>
 </tr>
 <tr>
 <td>Gradient norm</td>
+<td>梯度范数</td>
 <td>The norm of the whole gradient before clipping, logged at every step; a jump within a few steps goes with a loss spike</td>
 </tr>
 <tr>
 <td>Update/weight ratio</td>
+<td>更新/权重比</td>
 <td>The norm of a step’s change to the weights over the norm of the weights, which follows the learning rate</td>
 </tr>
 </tbody>
@@ -249,225 +304,280 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Term</th>
+<th>English</th>
+<th>中文</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Process group</td>
+<td>进程组</td>
 <td>The processes that run collectives together; <code>dist.init_process_group</code> joins the default group, and device meshes divide it for larger layouts</td>
 </tr>
 <tr>
 <td>Rank and world size</td>
+<td>进程编号与进程总数</td>
 <td>A process’s index in its group, 0 to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">W-1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and the number of processes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span></td>
 </tr>
 <tr>
 <td>Local rank</td>
+<td>本地进程编号</td>
 <td>A process’s index among the processes on its own server, which picks its GPU; <code>torchrun</code> sets it in <code>LOCAL_RANK</code></td>
 </tr>
 <tr>
 <td>Backend</td>
+<td>后端</td>
 <td>The library that moves a process group’s data: NCCL for NVIDIA GPUs, gloo for CPU tensors</td>
 </tr>
 <tr>
 <td>Collective</td>
-<td>An operation that every rank of a group calls together with tensors of agreed shapes, such as all-reduce; a rank that skips one leaves the others waiting until the timeout</td>
+<td>集合通信</td>
+<td>An operation that participating ranks in a group must call in a compatible order with matching specifications. They can arrive at different times.</td>
 </tr>
 <tr>
 <td>All-reduce</td>
-<td>The collective that leaves the sum of every rank’s tensor on every rank; a ring sends <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">2(W-1)/W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> of the tensor from each rank</td>
+<td>全归约</td>
+<td>A reduction across ranks that gives each rank the same reduced tensor. The operation used here is summation.</td>
 </tr>
 <tr>
 <td>Reduce-scatter</td>
+<td>归约分散</td>
 <td>The collective that sums the ranks’ tensors and leaves each rank one <span class="nobr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span>-th</span> of the sum</td>
 </tr>
 <tr>
 <td>All-gather</td>
+<td>全收集</td>
 <td>The collective that leaves every rank’s piece, concatenated, on every rank</td>
 </tr>
 <tr>
 <td>Bus bandwidth</td>
-<td>nccl-tests’ rate per link: the measured size over time, times <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">2(W-1)/W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> for all-reduce, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">(W-1)/W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> for reduce-scatter and all-gather, 1 for broadcast, comparable with the hardware’s rate whatever <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span></td>
+<td>总线带宽</td>
+<td>A normalised bandwidth in nccl-tests. Multiply the algorithm bandwidth by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">2(W-1)/W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> for all-reduce, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>W</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">(W-1)/W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> for reduce-scatter or all-gather, and 1 for broadcast. Individual links can carry different amounts.</td>
 </tr>
 <tr>
+<td>DDP</td>
 <td>DDP</td>
 <td><code>DistributedDataParallel</code>: broadcasts rank 0’s parameters and buffers at construction, then averages gradients with an all-reduce per bucket during the backward pass</td>
 </tr>
 <tr>
 <td>Gradient bucket</td>
-<td>A flat buffer into which DDP copies gradients as they are completed, 25 MiB by default and 1 MiB for the first, all-reduced as soon as its last gradient arrives</td>
+<td>梯度桶</td>
+<td>A group of gradients communicated together. DDP schedules ready buckets in a consistent order across ranks, allowing communication to overlap computation.</td>
 </tr>
 <tr>
 <td>Communication hook</td>
+<td>通信钩子</td>
 <td>A function registered with <code>register_comm_hook</code> that replaces DDP’s all-reduce of each bucket, such as <code>bf16_compress_hook</code></td>
 </tr>
 <tr>
 <td><code>no_sync</code></td>
-<td>DDP’s context manager that skips the all-reduce, so that gradients of several micro-batches accumulate locally and are all-reduced once; the forward pass must be inside it</td>
+<td><code>no_sync</code></td>
+<td>A DDP context manager that defers synchronisation. Enclose both forward and backward for each accumulating micro-batch and leave the final one outside <code>no_sync</code>.</td>
 </tr>
 <tr>
+<td><code>torchrun</code></td>
 <td><code>torchrun</code></td>
 <td>PyTorch’s launcher: starts one process per GPU on each server, sets <code>RANK</code>, <code>LOCAL_RANK</code>, <code>WORLD_SIZE</code>, <code>MASTER_ADDR</code> and <code>MASTER_PORT</code>, and, with <code>--max-restarts</code> above its default of 0, restarts the whole group when a process fails</td>
 </tr>
 <tr>
 <td>ZeRO</td>
+<td>零冗余优化器</td>
 <td>Zero Redundancy Optimizer (Rajbhandari and others, 2020): data parallelism with the training state sharded across the ranks instead of copied to each</td>
 </tr>
 <tr>
 <td>ZeRO-1, ZeRO-2, ZeRO-3</td>
+<td>ZeRO-1、ZeRO-2、ZeRO-3</td>
 <td>ZeRO’s cumulative stages, sharding the optimiser state, then the gradients too, then the weights as well; the third moves 1.5 times data parallelism’s elements</td>
 </tr>
 <tr>
 <td>FSDP</td>
+<td>全分片数据并行</td>
 <td>Fully sharded data parallelism: PyTorch’s ZeRO-3, which gathers each group’s weights before its forward and backward passes and reduce-scatters its gradients</td>
 </tr>
 <tr>
+<td>FSDP2</td>
 <td>FSDP2</td>
 <td>PyTorch’s second FSDP, <code>torch.distributed.fsdp.fully_shard</code>, which shards each parameter as a DTensor along its first dimension and keeps parameter names unchanged</td>
 </tr>
 <tr>
 <td>DTensor</td>
+<td>DTensor</td>
 <td>PyTorch’s distributed tensor: it records its global shape and one placement per dimension of a mesh of ranks, <code>Shard(dim)</code>, <code>Replicate()</code> or <code>Partial()</code>, and holds this rank’s piece; <code>to_local()</code> gives the piece, <code>full_tensor()</code> gathers the whole</td>
 </tr>
 <tr>
 <td>Root (FSDP)</td>
+<td>根模块</td>
 <td>The outermost sharded module, here holding the tied embedding and the final norm; FSDP2 keeps its weights gathered from the forward to the backward pass by default</td>
 </tr>
 <tr>
+<td><code>reshard_after_forward</code></td>
 <td><code>reshard_after_forward</code></td>
 <td>Whether a group frees its gathered weights after its forward pass and gathers them again for the backward pass; false behaves like ZeRO-2, trading memory for one gather fewer</td>
 </tr>
 <tr>
 <td>Prefetching (FSDP)</td>
+<td>预取</td>
 <td>Starting the next group’s all-gather while the current group computes, on a separate stream; in the backward pass, the group that ran before in the forward pass</td>
 </tr>
 <tr>
+<td><code>MixedPrecisionPolicy</code></td>
 <td><code>MixedPrecisionPolicy</code></td>
 <td>FSDP2’s precision settings: <code>param_dtype</code> for the gathered weights and computation, <code>reduce_dtype</code> for the gradient reduction (fp32 for fp32 parameters by default since PyTorch 2.15)</td>
 </tr>
 <tr>
 <td><code>ZeroRedundancyOptimizer</code></td>
+<td><code>ZeroRedundancyOptimizer</code></td>
 <td>PyTorch’s ZeRO-1 for DDP: whole parameters are assigned to ranks, each rank updates its own and broadcasts them</td>
 </tr>
 <tr>
+<td>HSDP</td>
 <td>HSDP</td>
 <td>Hybrid sharding: FSDP inside each group of ranks (a node) and replication across groups, on a two-dimensional mesh</td>
 </tr>
 <tr>
 <td>Distributed checkpoint (DCP)</td>
+<td>分布式检查点</td>
 <td><code>torch.distributed.checkpoint</code>: each rank writes its shards and rank 0 a metadata file of global shapes and offsets, so any sharding can load it</td>
 </tr>
 <tr>
 <td>Resharding</td>
+<td>重新分片</td>
 <td>Loading a checkpoint into a different number of ranks or a different sharding, each rank reading only the slices its new shards cover</td>
 </tr>
 <tr>
 <td>Asynchronous checkpoint</td>
+<td>异步检查点</td>
 <td>A save that copies (stages) the state to host memory and writes it from a background thread or process while training continues (<code>dcp.async_save</code>)</td>
 </tr>
 <tr>
 <td>Tensor parallelism</td>
+<td>张量并行</td>
 <td>Splitting each layer’s matrices over the GPUs of a group, so that every GPU computes part of every layer; four all-reduces per block per micro-batch</td>
 </tr>
 <tr>
 <td>Column- and row-parallel layers</td>
+<td>列并行层与行并行层</td>
 <td>A linear layer split by output features, which needs no communication, and one split by input features, whose partial sums are all-reduced; Megatron-LM pairs them in the MLP and in attention</td>
 </tr>
 <tr>
 <td>Sequence parallelism</td>
+<td>序列并行</td>
 <td>Tensor parallelism that also splits the norms and residual regions along the sequence, turning each all-reduce into a reduce-scatter and an all-gather of the same bytes and dividing those activations by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></td>
 </tr>
 <tr>
 <td>Device mesh</td>
+<td>设备网格</td>
 <td>An array of ranks with named dimensions, such as (dp, pp, cp, tp); in <code>init_device_mesh</code> the last dimension holds consecutive ranks</td>
 </tr>
 <tr>
 <td>Loss parallelism</td>
+<td>损失并行</td>
 <td>Computing the cross-entropy on logits split over the vocabulary, exchanging three numbers per token instead of gathering <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> logits (<code>loss_parallel()</code> in PyTorch)</td>
 </tr>
 <tr>
 <td>Pipeline parallelism</td>
+<td>流水线并行</td>
 <td>Splitting the stack of layers into stages on different GPUs, which pass activations forward and gradients back, point to point, for each micro-batch</td>
 </tr>
 <tr>
 <td>Pipeline bubble</td>
+<td>流水线气泡</td>
 <td>The share of a pipeline step in which stages wait for the pipeline to fill and drain: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(p-1)/(m+p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> stages and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> micro-batches</td>
 </tr>
 <tr>
+<td>GPipe</td>
 <td>GPipe</td>
 <td>The pipeline schedule that runs all forward passes, then all backward passes, so each stage holds all <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> micro-batches’ activations</td>
 </tr>
 <tr>
 <td>1F1B</td>
+<td>1F1B</td>
 <td>The schedule (PipeDream-Flush) that alternates one forward and one backward pass once the pipeline is full: GPipe’s bubble, with at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> micro-batches held</td>
 </tr>
 <tr>
 <td>Interleaved 1F1B</td>
-<td>1F1B with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> chunks of layers per GPU, which divides the bubble time by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> times the point-to-point traffic</td>
+<td>交错 1F1B</td>
+<td>Each rank alternates work on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> chunks of layers. For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p&gt;1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> ranks, a balanced schedule can shorten the bubble while increasing the number of boundaries from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>v</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">pv-1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
 </tr>
 <tr>
 <td>Context parallelism</td>
+<td>上下文并行</td>
 <td>Splitting each sequence over GPUs; every layer but attention works on its own tokens, and attention gathers the other GPUs’ keys and values</td>
 </tr>
 <tr>
 <td>Ring attention</td>
+<td>环形注意力</td>
 <td>Context parallelism that passes blocks of keys and values around a ring of GPUs while computing on the current block, merging the results with an online softmax</td>
 </tr>
 <tr>
 <td>Layout (4D parallelism)</td>
+<td>并行布局</td>
 <td>The degrees of tensor, context, pipeline and data parallelism, innermost first, whose product is the number of GPUs: Llama 3 405B ran <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">8\times1\times16\times128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span> on 16,384</td>
 </tr>
 <tr>
 <td>Rendezvous</td>
+<td>会合</td>
 <td>The meeting point where a job’s <code>torchrun</code> agents exchange addresses and agree on ranks before the first collective; the c10d backend’s is a key–value store at <code>--rdzv-endpoint</code></td>
 </tr>
 <tr>
 <td>Elastic agent</td>
+<td>弹性代理</td>
 <td><code>torchrun</code>’s supervisor on each node: it starts the workers, watches them, and on any failure stops and restarts them all, up to <code>--max-restarts</code> times</td>
 </tr>
 <tr>
 <td>Elastic job</td>
+<td>弹性作业</td>
 <td>A job whose number of nodes may change between a minimum and a maximum (<code>--nnodes=min:max</code>); a lost node leaves a smaller group with a new world size</td>
 </tr>
 <tr>
 <td>Collective timeout</td>
+<td>集合通信超时</td>
 <td>How long a collective may wait before PyTorch fails it, set in <code>init_process_group</code>: 10 minutes for NCCL and 30 for other backends by default</td>
 </tr>
 <tr>
 <td>Watchdog</td>
+<td>看门狗</td>
 <td>The NCCL backend’s thread that checks outstanding collectives every second and, by default, aborts the process after a timeout or error, once the flight recorder has dumped</td>
 </tr>
 <tr>
 <td>Flight recorder</td>
+<td>飞行记录器</td>
 <td>PyTorch’s ring buffer of each process’s last collectives (2,000 by default), with sequence numbers, states and times, dumped on failure and merged by <code>torchfrtrace</code></td>
 </tr>
 <tr>
 <td>Hang</td>
+<td>挂起</td>
 <td>A job that stops making progress without an error until a timeout fires; the rank to inspect is the one that never reached the collective the others wait in</td>
 </tr>
 <tr>
 <td>Straggler</td>
+<td>掉队节点</td>
 <td>A rank that works, but slowly; in a synchronous job it sets every rank’s step time, and shows in who arrives last at each collective</td>
 </tr>
 <tr>
 <td>Atomic checkpoint</td>
-<td>A checkpoint written under a temporary name and renamed when complete, so that a crash never leaves a truncated file for a restart to load</td>
+<td>原子检查点</td>
+<td>A checkpoint published in one visible operation, for example by renaming a complete temporary directory on the same filesystem. Durability after power loss is a separate property.</td>
 </tr>
 <tr>
 <td>Requeue</td>
+<td>重新排队</td>
 <td>Slurm’s restart of a whole batch job from the beginning of its script, under the same job ID, after a node failure (<code>--requeue</code>; counted in <code>SLURM_RESTART_COUNT</code>)</td>
 </tr>
 <tr>
+<td>JobSet</td>
 <td>JobSet</td>
 <td>A Kubernetes API that runs a group of Jobs as a unit, with stable host names and a failure policy that recreates them all</td>
 </tr>
 <tr>
 <td>Container image</td>
+<td>容器镜像</td>
 <td>A frozen software stack, such as an NGC PyTorch image, that fixes PyTorch, its CUDA libraries and NCCL; the host supplies only the GPU driver</td>
 </tr>
 <tr>
 <td>Rail</td>
+<td>轨道</td>
 <td>A network design in which network card <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> of every node connects to the same switch, the <span class="nobr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>-th</span> rail; NCCL tries to keep traffic between nodes on cards of the same index</td>
 </tr>
 </tbody>
@@ -477,77 +587,95 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Term</th>
+<th>English</th>
+<th>中文</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Run plan</td>
+<td>运行计划</td>
 <td>The model, tokens, memory, layout, time, cost, checkpoints, evaluations and risks of a run, each derived from stated assumptions</td>
 </tr>
 <tr>
 <td>Planning assumption</td>
+<td>规划假设</td>
 <td>An input a plan cannot derive, such as a peak rate, a price or an MFU, stated with its source and date and replaced by a measurement once the run starts</td>
 </tr>
 <tr>
 <td>Tokens first</td>
+<td>词元优先</td>
 <td>Planning from a fixed number of training tokens to the budget it needs</td>
 </tr>
 <tr>
 <td>Budget first</td>
+<td>预算优先</td>
 <td>Planning from a fixed budget, in money or GPU-hours, to the tokens it buys</td>
 </tr>
 <tr>
 <td>Reserve</td>
+<td>预留</td>
 <td>The share of a budget, here 20%, kept back from the main run for smoke tests, sweeps, restarts and a slower run than planned</td>
 </tr>
 <tr>
 <td>Tokens per parameter</td>
-<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>;</mtext></mo></mrow><annotation encoding="application/x-tex">D/N\mathclose{\text{;}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord">;</span></span></span></span></span></span> about 20 is compute-optimal, and more is over-training for cheaper inference</td>
+<td>每参数词元数</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi mathvariant="normal">/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">D/N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> for training tokens <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> and parameters <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">N\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The planning exercise uses 20 as a reference ratio. Deployment costs and data constraints can change the choice.</td>
 </tr>
 <tr>
 <td>Micro-batch</td>
+<td>微批量</td>
 <td>The <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> sequences one GPU processes in one forward and backward pass</td>
 </tr>
 <tr>
 <td>Gradient accumulation</td>
+<td>梯度累积</td>
 <td>Summing the gradients of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> micro-batches before one optimiser step, to reach the global batch <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>b</mi><mtext> </mtext><mi>m</mi><mtext> </mtext><mi>W</mi></mrow><annotation encoding="application/x-tex">B=b\,m\,W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span></td>
 </tr>
 <tr>
 <td>Memory limit</td>
+<td>内存上限</td>
 <td>The share of a GPU’s memory a plan may fill, here 72 of 80 GB, leaving room for buffers, workspaces and fragmentation</td>
 </tr>
 <tr>
 <td>Critical path</td>
+<td>关键路径</td>
 <td>The chain of operations a step must wait for; communication on it, such as tensor parallelism’s all-reduces, adds directly to the step time</td>
 </tr>
 <tr>
-<td>Evaluation share</td>
-<td>The fraction of the training compute that evaluations during the run cost</td>
+<td>Evaluation overhead</td>
+<td>评估开销</td>
+<td>The cost of evaluation relative to training alone. A ratio of 0.1 adds 10% to the original cost and accounts for about 9.1% of the combined cost.</td>
 </tr>
 <tr>
 <td>Weights-only checkpoint</td>
+<td>只含权重的检查点</td>
 <td>The bf16 weights alone, 2 bytes per parameter, kept for loss curves, evaluations and averaging; a full checkpoint holds 12 bytes per parameter and resumes the run</td>
 </tr>
 <tr>
 <td>Risk register</td>
+<td>风险登记表</td>
 <td>A table of what could go wrong in a run, the sign of it, the mitigation and who watches for it</td>
 </tr>
 <tr>
 <td>Spot instance</td>
+<td>竞价实例</td>
 <td>A cloud GPU sold below the on-demand price that the provider can take back, so a run on it must save often and restart automatically</td>
 </tr>
 <tr>
 <td>Loss per source</td>
+<td>每个来源的损失</td>
 <td>The training or held-out loss averaged over the sequences of one data source; a source whose loss moves alone points at its data</td>
 </tr>
 <tr>
 <td>Mixture</td>
+<td>数据混合</td>
 <td>The weight of each source in a batch; in Module 10’s <code>MixtureLoader</code>, the number of windows drawn from each per batch, saved with the loader’s position</td>
 </tr>
 <tr>
 <td>Largest attention logit</td>
+<td>最大的注意力 logit</td>
 <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mi>q</mi><mo>⋅</mo><mi>k</mi><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\max q\cdot k/\sqrt{d_h}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mop">max</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1072em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
@@ -563,158 +691,197 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 <tr>
 <td>Mean log Z</td>
-<td>The mean of the output softmax’s log-normaliser, which the z-loss pulls towards 0; it rose when a shard of zeros taught the model one token</td>
+<td>平均 log Z</td>
+<td>Mean log-normaliser of the output softmax. The z-loss penalises the mean of the squared log-normalisers. Opposite signs can cancel in the mean but still incur a penalty.</td>
 </tr>
 <tr>
 <td>Spike rule</td>
+<td>尖峰规则</td>
 <td>A stated test that turns the logged statistics into an alarm, such as a gradient norm several times its running median or a loss far from its running mean</td>
 </tr>
 <tr>
 <td>Spike score</td>
+<td>尖峰分数</td>
 <td>OLMo 2’s measure: the percentage of values in a series at least seven standard deviations from the rolling average of the previous 1,000</td>
 </tr>
 <tr>
 <td>Grace period</td>
+<td>宽限期</td>
 <td>The steps a policy waits after an alarm to see whether the numbers come back before it rolls back</td>
 </tr>
 <tr>
 <td>Near miss</td>
+<td>险情</td>
 <td>A step that passes the spike rule but strays well beyond the usual, worth a post-mortem of its batch</td>
 </tr>
 <tr>
 <td>Rollback</td>
+<td>回滚</td>
 <td>Restarting from a checkpoint saved before a spike, usually with the offending batches skipped</td>
 </tr>
 <tr>
 <td>Skipping batches</td>
+<td>跳过批次</td>
 <td>Moving the loader past the batches seen before and during a spike, as PaLM did; possible only when each batch is a function of the loader’s position</td>
 </tr>
 <tr>
 <td>Data guard</td>
+<td>数据守卫</td>
 <td>A check in the loader that rejects a batch, such as one holding a window of end-of-text alone; rejected batches are skipped and listed</td>
 </tr>
 <tr>
 <td>Rerun state machine</td>
+<td>重跑状态机</td>
 <td>Megatron-LM’s experimental mechanism that reruns a step with a NaN or spiky loss, on the same GPU and then from a checkpoint on another, to tell a transient fault, a faulty GPU and the data apart</td>
 </tr>
 <tr>
 <td>Batch-size ramp</td>
+<td>batch 大小递增</td>
 <td>Starting a run with a small global batch and enlarging it in stages, as Llama 3 and PaLM did</td>
 </tr>
 <tr>
 <td>Annealing test</td>
+<td>退火测试</td>
 <td>A short decay of a partly trained model on a mixture holding a candidate source, to judge the source; OLMo 2 calls its version a microanneal</td>
 </tr>
 <tr>
 <td>Souping</td>
+<td>模型汤</td>
 <td>OLMo 2’s name for averaging the weights of several runs that start from one checkpoint with different data orders</td>
 </tr>
 <tr>
 <td>Checkpoint averaging</td>
+<td>检查点平均</td>
 <td>Releasing the mean of the weights of several checkpoints of one run, offline from saved weights or online as a moving average</td>
 </tr>
 <tr>
+<td>lm-evaluation-harness</td>
 <td>lm-evaluation-harness</td>
 <td>EleutherAI’s evaluation framework (<code>lm_eval</code>, version 0.4.13 here): tasks as YAML files, scored by log-likelihood, rolling log-likelihood or generation</td>
 </tr>
 <tr>
 <td>Task (harness)</td>
+<td>任务</td>
 <td>A YAML file naming a data set, how a document becomes a prompt, its answer choices and the metrics to report</td>
 </tr>
 <tr>
 <td>Cloze formulation (CF)</td>
+<td>完形填空格式</td>
 <td>Scoring each answer’s text as a continuation of the question; the only form in which small or early models score above chance</td>
 </tr>
 <tr>
 <td>Multiple-choice formulation (MCF)</td>
+<td>多项选择格式</td>
 <td>Listing the options after letters and scoring the letter that follows <code>Answer:</code>; strong models score higher this way</td>
 </tr>
 <tr>
 <td>Few-shot prompt</td>
+<td>少样本提示词</td>
 <td>Solved examples placed before the question; OLMES uses five curated ones from each task’s training set, separated by blank lines</td>
 </tr>
 <tr>
+<td><code>acc_norm</code></td>
 <td><code>acc_norm</code></td>
 <td>The harness’s choice by log-likelihood per character of the choice, the leading space not counted; <code>acc_bytes</code> divides by UTF-8 bytes</td>
 </tr>
 <tr>
 <td>Pointwise mutual information (PMI)</td>
-<td>A choice’s log-likelihood after the question minus its log-likelihood without it, so that answers likely in any context gain nothing (<code>acc_mutual_info</code>)</td>
+<td>逐点互信息</td>
+<td>Subtract the log-likelihood of an answer under a reference prompt from its log-likelihood with the question (<code>acc_mutual_info</code>). The choice of reference matters.</td>
 </tr>
 <tr>
+<td>OLMES</td>
 <td>OLMES</td>
 <td>A standard for evaluating base models on ten multiple-choice tasks: fixed formats, curated 5-shot prompts, a normalisation per task, 1,000-question samples, and the better of CF and MCF</td>
 </tr>
 <tr>
 <td>Dirty example</td>
-<td>A test example with an n-gram that also occurs in the training data (GPT-3: any N-gram, N the 5th-percentile example length in words, from 8 to 13)</td>
+<td>疑似受污染样例</td>
+<td>A test item flagged by the chosen overlap rule, such as a shared sequence of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> words. Common phrases can trigger false positives.</td>
 </tr>
 <tr>
 <td>Estimated performance gain</td>
-<td>The difference between a model’s score on the clean part of a test set and on the whole set, Llama 3’s measure of what contamination is worth</td>
+<td>估计性能增益</td>
+<td>A difference between scores on the full test and its clean subset. State the subtraction order. Different item difficulty can confound the estimate.</td>
 </tr>
 <tr>
+<td>safetensors</td>
 <td>safetensors</td>
 <td>A weights format of an 8-byte header length, a JSON header of names, dtypes, shapes and offsets, and the raw tensor bytes: nothing to execute, readable one tensor at a time</td>
 </tr>
 <tr>
 <td>Llama layout</td>
+<td>Llama 布局</td>
 <td>Hugging Face’s <code>config.json</code> fields and weight names for <code>LlamaForCausalLM</code>, which transformers and lm-evaluation-harness load</td>
 </tr>
 <tr>
 <td>Model card</td>
+<td>模型卡</td>
 <td>A model’s documentation in nine sections, from model details and intended use to quantitative analyses and caveats; on the Hub, the folder’s <code>README.md</code></td>
 </tr>
 <tr>
 <td>Datasheet</td>
+<td>数据表</td>
 <td>A data set’s documentation in seven groups of questions: motivation, composition, collection, preprocessing, uses, distribution and maintenance</td>
 </tr>
 <tr>
 <td>Recipe</td>
+<td>配方</td>
 <td>A run written down so that someone else can repeat it: the data step, the job script, the training script, the configuration and the code they import</td>
 </tr>
 <tr>
 <td>Data step</td>
+<td>数据步骤</td>
 <td>The work done once, on CPUs, before the GPUs are rented: download, split by document, tokenize into token files, and check the benchmarks for contamination</td>
 </tr>
 <tr>
 <td>Smoke test</td>
+<td>冒烟测试</td>
 <td>A short run on the real schedule and hardware, here 200 steps saving at step 100 and running the evaluations and the release early, whose log is checked before the long run is committed</td>
 </tr>
 <tr>
 <td>Run-day checklist</td>
+<td>运行当天的检查清单</td>
 <td>What the first hundred steps must show: a first loss near <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mi>V</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\ln V+\sigma^2/2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> throughput and MFU near the plan, peak memory under the limit, a complete checkpoint and a resume that repeats the log</td>
 </tr>
 <tr>
+<td><code>sample-10BT</code></td>
 <td><code>sample-10BT</code></td>
 <td>FineWeb-Edu’s random sample of about 10 billion GPT-2 tokens, 14 Parquet files, the data of build-nanogpt’s run and of the recipe</td>
 </tr>
 <tr>
 <td>Reading one step late</td>
-<td>Reading a step’s loss and gradient norm after the next step is queued, so that the host’s wait never leaves the GPU idle; the rule then acts a step later</td>
+<td>晚一步读取</td>
+<td>Queue the next step before reading the last step’s metrics. This can reduce idle time but delays decisions based on those metrics.</td>
 </tr>
 <tr>
+<td><code>rollback.json</code></td>
 <td><code>rollback.json</code></td>
 <td>The recipe’s note from a rollback: the checkpoint to return to and the micro-batches to skip, applied once by the next attempt</td>
 </tr>
 <tr>
 <td>Reproduction</td>
+<td>复现</td>
 <td>A run that sets out to match a published model at its size and tokens, here GPT-2 small at 10 billion tokens, judged on the same tokens and the same scoring rule</td>
 </tr>
 <tr>
 <td>Baseline checkpoint</td>
+<td>基线检查点</td>
 <td>The published model itself scored on your own held-out tokens and benchmark rules, the fair line to set a reproduction beside</td>
 </tr>
 <tr>
 <td>llm.c’s HellaSwag rule</td>
+<td>llm.c 的 HellaSwag 规则</td>
 <td>Each ending scored by its log-probability per token after a space, with the raw context; GPT-2 small scores 29.55% by it</td>
 </tr>
 <tr>
 <td>Clean score</td>
-<td>A benchmark score on the items that share no n-gram with the training data, reported beside the score on all items</td>
+<td>干净得分</td>
+<td>The score on items that pass a stated contamination filter. It can miss paraphrases or exclude unrelated items that happen to share text.</td>
 </tr>
 <tr>
 <td>Speedrun</td>
+<td>速通</td>
 <td>modded-nanogpt’s contest for the shortest time to a FineWeb validation loss of 3.28 on eight H100s, the loss llm.c’s GPT-2 small reproduction reached in 45 minutes</td>
 </tr>
 </tbody>

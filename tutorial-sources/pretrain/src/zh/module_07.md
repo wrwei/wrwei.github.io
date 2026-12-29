@@ -6,24 +6,24 @@ needs: 本系列模块 5 和 6；基础模型与预训练，模块 12 和 19；�
 lead: 把一层、层的堆叠和序列分到多个设备上，逐一对照未拆分的模型检查每种拆分，再把它们组合成适用于数千块 GPU 的并行布局。
 goals:
   - 用 PyTorch 的 DTensor 计划按列和按行拆分一个块的矩阵，数出每个微批量的四次 all-reduce，并说明为什么张量并行留在节点内部
-  - 用 GPipe、1F1B 和交错 1F1B 调度流水线，并推导出气泡占一步的 $(p-1)/(m+p-1)$：Llama 3 405B 的 16 个阶段、16 个微批量在不交错时为 48.4%，每块 GPU 八个分块时为 10.5%
+  - 用 GPipe、1F1B 和交错 1F1B 调度流水线，并推导出气泡占一步的 $(p-1)/(m+p-1)$：以 Llama 3 405B 的 16 个流水线 rank、假设每步 16 个微批量为例在不交错时为 48.4%，每块 GPU 八个分块时为 10.5%
   - 像 Llama 3、Megatron-LM 和 TorchTitan 所配置的那样，把张量并行、上下文并行、流水线并行和数据并行组合成适用于 16,384 块 GPU 的并行布局，并统计每个维度每步发送多少数据
 ---
 
-模块 5 的数据并行（data parallelism）让每块 GPU 持有整个模型和 batch 的一部分；模块 6 的全分片数据并行（FSDP）把模型的状态分片，但仍然在每块 GPU 上运行每一层，处理的是完整的序列。当一层的矩阵、一个微批量（micro-batch）的激活值或一个长序列放不进一块 GPU，或者全局 batch 无法随 GPU 数量一起增长时，两者都行不通了。这时必须拆分工作本身：把每个矩阵分到多块 GPU 上，即**张量并行**（tensor parallelism）；把层的堆叠分成若干阶段，即**流水线并行**（pipeline parallelism）；或者把每个序列切成几部分，即**上下文并行**（context parallelism）。每种拆分通信的内容不同，频率也不同，这决定了它可以在集群中的什么位置运行。Llama 3 405B 在 16,384 块 GPU 上把这三种拆分与 FSDP 结合使用（[基础模型与预训练，模块 12](../llm/module_12_ZH.html#bill) 介绍了这四种并行方式）。本课用 PyTorch 2.16 自带的工具构建每种拆分，在 CPU 进程上对照未拆分的模型检查它，统计它发送的每一个字节，并直接从调度本身测量流水线的空闲时间。
+模块 5 的数据并行（data parallelism）让每块 GPU 持有整个模型和 batch 的一部分；模块 6 的全分片数据并行（FSDP）把模型的状态分片，但仍然在每块 GPU 上运行每一层，处理的是完整的序列。当一层的矩阵、一个微批量（micro-batch）的激活值或一个长序列放不进一块 GPU，或者全局 batch 无法随 GPU 数量一起增长时，两者的扩展都可能受限。这时必须拆分工作本身：把每个矩阵分到多块 GPU 上，即**张量并行**（tensor parallelism）；把层的堆叠分成若干阶段，即**流水线并行**（pipeline parallelism）；或者把每个序列切成几部分，即**上下文并行**（context parallelism）。每种拆分通信的内容不同，频率也不同，这决定了它可以在集群中的什么位置运行。Llama 3 405B 在 16,384 块 GPU 上把这三种拆分与 FSDP 结合使用（[基础模型与预训练，模块 12](../llm/module_12_ZH.html#bill) 介绍了这四种并行方式）。本课用 PyTorch 2.16 在 CPU 进程上对照未拆分的模型检验张量并行和流水线并行，统计集合通信与点对点消息的数据量，模拟流水线的空闲时间，再用公式分析上下文并行。
 
 ## 拆分一层 {#tensor}
 
-一个线性层计算 $Y=XA$。把 $A$ 按列分到 $t$ 块 GPU 上，$A=[A_1,\dots,A_t]$，并把完整的输入交给每块 GPU：GPU $i$ 计算 $Y_i=XA_i$，即它那一份输出特征，无需与其他 GPU 通信。这是**列并行**（column-parallel）层。逐元素作用的函数，例如 SiLU 以及 SwiGLU 两个分支的乘积，只用每块 GPU 自己的列就能计算，前提是门控矩阵 $w_1$ 和上投影 $w_3$ 在相同的隐藏单元处拆分。下一层 $Z=YB$ 相应地按行拆分，$B=[B_1;\dots;B_t]$：GPU $i$ 计算部分和 $Y_iB_i$，而 $Z=\sum_iY_iB_i$ 需要一次**全归约**（all-reduce）。这是**行并行**（row-parallel）层。Shoeybi 等（2019）用这两种层搭建了 Megatron-LM 的 Transformer。在 MLP 中，$w_1$ 和 $w_3$ 是列并行的，$w_2$ 是行并行的。在注意力中，查询、键和值投影是列并行的，这让每块 GPU 得到完整的头，所以这种布局要求查询头数和键值头数都能被 $t$ 整除。这样，注意力本身在本地计算，输出投影 $w_o$ 是行并行的。
+一个线性层计算 $Y=XA$。把 $A$ 按列分到 $t$ 块 GPU 上，$A=[A_1,\dots,A_t]$，并把完整的输入交给每块 GPU：GPU $i$ 计算 $Y_i=XA_i$，即它那一份输出特征，无需与其他 GPU 通信。这是**列并行**（column-parallel）层。逐元素作用的函数，例如 SiLU 以及 SwiGLU 两个分支的乘积，只用每块 GPU 自己的列就能计算，前提是门控矩阵 $w_1$ 和上投影 $w_3$ 在相同的隐藏单元处拆分。下一层 $Z=YB$ 相应地按行拆分，$B=[B_1;\dots;B_t]$：GPU $i$ 计算部分和 $Y_iB_i$，而 $Z=\sum_iY_iB_i$ 需要一次**全归约**（all-reduce）。这是**行并行**（row-parallel）层。[Shoeybi 等（2019）](https://arxiv.org/abs/1909.08053)用这两种层搭建了 Megatron-LM 的 Transformer。在 MLP 中，$w_1$ 和 $w_3$ 是列并行的，$w_2$ 是行并行的。在注意力中，查询、键和值投影是列并行的，这让每块 GPU 得到完整的头，所以这种布局要求查询头数和键值头数都能被 $t$ 整除。这样，注意力本身在本地计算，输出投影 $w_o$ 是行并行的。
 
-因此，一个块在前向传播中做两次 all-reduce，分别在 $w_o$ 和 $w_2$ 之后（Megatron 的算子 $g$）。在反向传播中，每个子层输入的梯度是对各个按列拆分的矩阵求和，所以它也要做 all-reduce（Megatron 的 $f$）：每个块每个微批量四次 all-reduce，每次针对一个含 $b\,T\,d$ 个值的张量。环形（ring）all-reduce 让每块 GPU 发送张量的 $2(t-1)/t$（[AI 系统，模块 7](../ai-systems/module_07_ZH.html#collectives)），所以每块 GPU 每个块每个微批量发送
+因此，一个块在前向传播中做两次 all-reduce，分别在 $w_o$ 和 $w_2$ 之后（Megatron 的算子 $g$）。在反向传播中，每个子层输入的梯度是各列分片对输入梯度贡献之和，所以它也要做 all-reduce（Megatron 的 $f$）：每个块每个微批量四次 all-reduce，每次针对一个含 $b\,T\,d$ 个值的张量。环形（ring）all-reduce 让每块 GPU 发送张量的 $2(t-1)/t$（[AI 系统，模块 7](../ai-systems/module_07_ZH.html#collectives)），所以每块 GPU 每个块每个微批量发送
 $$
 8\,b\,T\,d\,\tfrac{t-1}{t}
 $$
-个值（Narayanan 等，2021）。块的权重、梯度和优化器状态都除以 $t$；归一化层是复制的，嵌入和输出层也是，除非把它们也拆分（见下文）。通信量随词元（token）数增长，而不随参数量增长；在基本的实现中，下一个矩阵乘积要等待每次的结果，所以这些通信一点也没有被隐藏。这就是张量并行留在节点内部的原因：在 NVLink 上，每块 GPU 每个方向约 450 GB/s，而在节点之间的网络上，每块 GPU 约 50 GB/s（[AI 系统，模块 7](../ai-systems/module_07_ZH.html#links)）。Narayanan 等给出的规则是：张量并行的规模最多到一台服务器中的 GPU 数，再往上就跨服务器使用流水线并行。模块 9 估算，对于宽度为 2,048 的 1B 模型，若通信与计算不重叠，节点内的 4 路张量并行会让每个微批量在纯计算时间的基础上多花 25.2% 的时间。并行度固定时，这个比例随宽度增大而下降，因为一层的运算量随 $d^2$ 增长，而通信量随 $d$ 增长，正如下面的例题所示。Megatron-LM 的 `--tp-comm-overlap` 和 TorchTitan 论文中的异步张量并行（Liang 等，2024）把一部分通信与矩阵乘积重叠（overlap）起来。
+个值（[Narayanan 等，2021](https://arxiv.org/abs/2104.04473)）。拆分后各矩阵的权重、梯度和优化器状态都除以 $t$；归一化层是复制的，嵌入和输出层也是，除非把它们也拆分（见下文）。通信量在并行度固定时随词元（token）数和宽度增长；在基本的实现中，下一个矩阵乘积要等待每次的结果，所以这些通信一点也没有被隐藏。这就是张量并行留在节点内部的原因：在 NVLink 上，每块 GPU 每个方向约 450 GB/s，而在节点之间的网络上，每块 GPU 约 50 GB/s（[AI 系统，模块 7](../ai-systems/module_07_ZH.html#links)）。Narayanan 等给出的规则是：张量并行的规模最多到一台服务器中的 GPU 数，再往上就跨服务器使用流水线并行。模块 9 估算，对于宽度为 2,048 的 1B 模型，若通信与计算不重叠，节点内的 4 路张量并行会让每个微批量在纯计算时间的基础上多花 25.2% 的时间。并行度固定时，这个比例随宽度增大而下降，因为一层的运算量随 $d^2$ 增长，而通信量随 $d$ 增长，正如下面的例题所示。Megatron-LM 的 `--tp-comm-overlap` 和 TorchTitan 论文中的异步张量并行（Liang 等，2024）把一部分通信与矩阵乘积重叠（overlap）起来。
 
 ::: example Llama 3 70B 一层的张量并行代价
-TorchTitan 为 Llama 3 70B 给出的配方用 8 路张量并行拆分它。一层有 $d=8{,}192$，8 个宽度为 128 的键值头，所以 $d_{kv}=1{,}024$，以及 $d_{\rm ff}=28{,}672$：共 $2d^2+2d\,d_{kv}+3d\,d_{\rm ff}=855{,}638{,}016$ 个参与乘法的权重。在 $T=8{,}192$ 时，一个词元在这一层的前向和反向传播共花费 $6\times855{,}638{,}016+12dT=5{,}939{,}134{,}464$ FLOPs，8 块 GPU 每块 742,391,808。以 H100 的 989 TFLOP/s 的 40% 计，一个 8,192 个词元的序列每层需要 15.37 ms。它的四次 all-reduce 让每块 GPU 发送 $8\times8{,}192\times8{,}192\times\tfrac78$ 个 2 字节的值，即 939,524,096 字节：在 NVLink 上需要 2.088 ms，是计算时间的 13.6%；而在 50 GB/s 的网络上需要 18.79 ms，是计算时间的 122%。这个比例与微批量无关：在节点内部，通信的代价约为计算的七分之一；跨节点时，则比计算本身还多。
+TorchTitan 为 Llama 3 70B 给出的配方用 8 路张量并行拆分它。一层有 $d=8{,}192$，8 个宽度为 128 的键值头，所以 $d_{kv}=1{,}024$，以及 $d_{\rm ff}=28{,}672$：共 $2d^2+2d\,d_{kv}+3d\,d_{\rm ff}=855{,}638{,}016$ 个参与乘法的权重。在 $T=8{,}192$ 时，按完整方阵估算稠密注意力，一个词元在这一层的前向和反向传播共花费 $6\times855{,}638{,}016+12dT=5{,}939{,}134{,}464$ FLOPs，8 块 GPU 每块 742,391,808。以 H100 的 989 TFLOP/s 的 40% 计，一个 8,192 个词元的序列每层需要 15.37 ms。它的四次 all-reduce 让每块 GPU 发送 $8\times8{,}192\times8{,}192\times\tfrac78$ 个 2 字节的值，即 939,524,096 字节：在 NVLink 上需要 2.088 ms，是计算时间的 13.6%；而在 50 GB/s 的网络上需要 18.79 ms，是计算时间的 122%。吞吐量和带宽固定且忽略延迟时，这个比例与微批量大小无关：在节点内部，通信的代价约为计算的七分之一；跨节点时，则比计算本身还多。
 ```check
 d70_, kv70_, ff70_, T70_, t70_ = 8192, 1024, 28672, 8192, 8
 same(8192//64*8, kv70_)
@@ -43,17 +43,17 @@ rounds(bytes70_/(50*10**9)*1000, "18.79")
 rounds(bytes70_/(50*10**9)/comp70_*100, "122")
 rounds(comp70_/(bytes70_/(450*10**9)), "7.4")
 f1b_ = 7538737152                                # Module 9: the 1B model's FLOPs per token
-tp1b_ = 4*22*2*Rational(7, 8)*16*2048*2048*2      # a micro-batch of 16 sequences, 8-way, in bf16
-rounds(tp1b_/(450*10**9)/(16*2048*f1b_/(8*rate_))*100, "59")
+tp1b_ = 4*22*2*Rational(3, 4)*16*2048*2048*2      # a micro-batch of 16 sequences, 4-way, in bf16
+rounds(tp1b_/(450*10**9)/(16*2048*f1b_/(4*rate_))*100, "25.2")
 ```
 :::
 
-PyTorch 在 **DTensor** 之上构建这些拆分。DTensor 是分布在由 rank（进程编号）组成的**设备网格**（device mesh）上的张量，网格的每个维度对应一种**放置方式**（placement）：`Shard(dim)`，沿某个维度拆分；`Replicate()`，每个 rank 上一份完整的副本；或者 `Partial()`，尚待相加的部分和。`parallelize_module(module, mesh, plan)` 接受一个计划，它把子模块的名字映射到并行风格。`ColwiseParallel()` 按输出特征对 `nn.Linear` 的权重分片，即对其 (out, in) 矩阵做 `Shard(0)`，它接受复制的输入，返回在最后一个维度上分片的输出；`RowwiseParallel()` 按输入特征对权重分片，并用一次 all-reduce 把它的部分输出变成复制的输出。本项目的 `Attention` 本来就允许这样做：查询、键和值投影是分开的，而 `view(B, T, -1, head_dim)` 会推断出每个 rank 的头数。动手计算中的 `tensor_parallel` 包含三种计划。第一种逐个标注每个矩阵，在四个块的一次前向和反向传播中数出 28 次 all-reduce，每个块七次而不是四次：在反向传播中，$w_q$、$w_k$ 和 $w_v$ 各自对共享输入的梯度做 all-reduce，$w_1$ 和 $w_3$ 也各做各的。第二种给每个子层加上 `PrepareModuleInput`，它在三个投影使用输入之前，先把输入变成一个复制的 DTensor；于是它们的部分梯度先相加，只做一次 all-reduce，次数降到 Megatron 的 16 次。像 Megatron-LM 和 TorchTitan 当前的 Llama 那样把三个投影融合成一个矩阵，效果相同。
+PyTorch 在 **DTensor** 之上构建这些拆分。DTensor 是分布在由 rank（进程编号）组成的**设备网格**（device mesh）上的张量，网格的每个维度对应一种**放置方式**（placement）：`Shard(dim)`，沿某个维度拆分；`Replicate()`，每个 rank 上一份完整的副本；或者 `Partial()`，尚待相加的部分和。`parallelize_module(module, mesh, plan)` 接受一个计划，它把子模块的名字映射到并行风格。`ColwiseParallel()` 按输出特征对 `nn.Linear` 的权重分片，即对其 (out, in) 矩阵做 `Shard(0)`，它接受复制的输入，返回在最后一个维度上分片的输出；`RowwiseParallel()` 按输入特征对权重分片，并用一次 all-reduce 把它的部分输出变成复制的输出。本项目的 `Attention` 本来就允许这样做：查询、键和值投影是分开的，而 `view(B, T, -1, head_dim)` 会推断出每个 rank 的头数。动手计算中的 `tensor_parallel` 包含三种计划。第一种逐个标注每个矩阵，在四个块的一次前向和反向传播中数出 28 次 all-reduce，每个块七次而不是四次：在反向传播中，$w_q$、$w_k$ 和 $w_v$ 各自对共享输入的梯度做 all-reduce，$w_1$ 和 $w_3$ 也各做各的。第二种给每个子层加上 `PrepareModuleInput`，它在各个投影使用输入之前，先把输入变成一个复制的 DTensor；于是它们的部分梯度先相加，只做一次 all-reduce，次数降到 Megatron 的 16 次。也可以把查询、键、值三个投影融合成一个矩阵，把 MLP 的两个输入投影融合成另一个矩阵。只要各 rank 的分片彼此匹配，也能分别共享归约。
 
-仅仅这样，组内每块 GPU 仍然持有每个归一化层的输入、残差相加和各子层输入的完整 $b\times T\times d$ 张量：在模块 9 估计的每层每词元保存 $12d+4d_{kv}+6d_{\rm ff}$ 字节中，这就是张量并行不拆分的 $8d$。**序列并行**（sequence parallelism，Korthikanti 等，2022）改为沿序列拆分这些区域。$w_o$ 和 $w_2$ 之后的每次 all-reduce 变成一次 **reduce-scatter**，它让每块 GPU 只得到自己那份词元上的和；每个子层之前的一次 **all-gather** 再把完整的序列拼回来：每个块在前向和反向传播中共四次 all-gather 和四次 reduce-scatter。由于环形 all-reduce 就是一次 reduce-scatter 加上随后的一次 all-gather，字节数不变，而每层保存的激活值除以 $t$。动手计算的第三种计划就是 TorchTitan 论文（Liang 等，2024）中的那一种：归一化层用 `SequenceParallel()`，用 `RowwiseParallel(output_layouts=Shard(1))` 做 reduce-scatter，用从 `Shard(1)` 到 `Replicate()` 的 `PrepareModuleInput` 做 all-gather，嵌入按行拆分、其输出按词元拆分，输出层按列拆分、其 logits 按词表拆分。然后交叉熵在 `loss_parallel()` 下直接作用于这些拆分的 logits。如果改为把 logits 聚集起来，就要搬运 $b\,T\,V$ 个值；Shoeybi 等正是出于这个原因把输出层与损失融合，使得只有 $b\times T$ 个数需要在 GPU 之间传递。PyTorch 的文档列出 `nn.LayerNorm`、`nn.Dropout` 和一个用 Python 写的 RMSNorm 可以用于 `SequenceParallel`；本项目的 `nn.RMSNorm` 也可以，动手计算的损失表明了这一点。归一化层的增益是复制的，它们得到 `Partial` 梯度，DTensor 在优化器第一次读取时把它们加起来，每个增益 $d$ 个数。TorchTitan 默认在开启张量并行时同时开启序列并行（`enable_sequence_parallel=True`）。
+仅仅这样，组内每块 GPU 仍然持有每个归一化层的输入、残差相加和各子层输入的完整 $b\times T\times d$ 张量：在模块 9 估计的每层每词元保存 $12d+4d_{kv}+6d_{\rm ff}$ 字节中，这就是张量并行不拆分的 $8d$。**序列并行**（sequence parallelism，[Korthikanti 等，2022](https://arxiv.org/abs/2205.05198)）改为沿序列拆分这些区域。$w_o$ 和 $w_2$ 之后的每次 all-reduce 变成一次 **reduce-scatter**，它让每块 GPU 只得到自己那份词元上的和；每个子层之前的一次 **all-gather** 再把完整的序列拼回来：每个块在前向和反向传播中共四次 all-gather 和四次 reduce-scatter。由于环形 all-reduce 就是一次 reduce-scatter 加上随后的一次 all-gather，字节数不变，若用完就释放完整输入、需要时再收集，每层保存的激活值估计量就除以 $t$。即时执行可能会保留一部分完整输入。动手计算的第三种计划就是 TorchTitan 论文（Liang 等，2024）中的那一种：归一化层用 `SequenceParallel()`，用 `RowwiseParallel(output_layouts=Shard(1))` 做 reduce-scatter，用从 `Shard(1)` 到 `Replicate()` 的 `PrepareModuleInput` 做 all-gather，嵌入按行拆分、其输出按词元拆分，输出层按列拆分、其 logits 按词表拆分。然后交叉熵在 `loss_parallel()` 下直接作用于这些拆分的 logits。如果改为把 logits 聚集起来，就要搬运 $b\,T\,V$ 个值；Shoeybi 等正是出于这个原因把输出层与损失融合，这样本例每次归约只需传递 $b\times T$ 个数。PyTorch 的文档列出 `nn.LayerNorm`、`nn.Dropout` 和一个用 Python 写的 RMSNorm 可以用于 `SequenceParallel`；本项目的 `nn.RMSNorm` 也可以，动手计算的损失表明了这一点。归一化层的增益是复制的，它们得到 `Partial` 梯度，在计算全局范数平方或更新参数前，需要把它们加起来，每个增益 $d$ 个数。这些归约不在前向和反向传播的计数范围内。TorchTitan 默认在开启张量并行时同时开启序列并行（`enable_sequence_parallel=True`）。
 
 ::: example 数一数各计划的消息
-动手计算的模型有 $L=4$ 个宽度为 $d=64$ 的块，它把一个由 $b=16$ 个序列、每个 $T=64$ 个词元组成的 batch 分到两个 rank 上；一个 float32 的残差张量为 $16\times64\times64\times4=262{,}144$ 字节。Megatron 的计划对它做 $4L=16$ 次 all-reduce，共 4,194,304 字节；逐个标注每个矩阵则需要 $7L=28$ 次，共 7,340,032 字节。序列并行对它各做 $4L+2=18$ 次 all-gather 和 reduce-scatter：16 次在块中，一次在嵌入处，一次在输出层处，而 Megatron 的计划让这两层在每个 rank 上保持完整。损失又增加三次 all-reduce，每次 $b\,T=1{,}024$ 个数、4,096 字节：logits 的最大值、它们指数的和，以及目标词元的对数概率。环形 all-gather 或 reduce-scatter 让每个 rank 发送其张量的 $(t-1)/t$，all-reduce 则是 $2(t-1)/t$，所以在 $t=2$ 时，每个 rank 在 Megatron 的计划下发送 4,194,304 字节，在序列并行下发送 4,730,880 字节；差额来自嵌入、输出层和损失。把这些也拆分之后，rank 0 的参数减半，为 1,245,760 个中的 623,168 个，而在 Megatron 的计划下是 1,147,456 个。
+动手计算的模型有 $L=4$ 个宽度为 $d=64$ 的块，两个 rank 共同处理同一个由 $b=16$ 个序列、每个 $T=64$ 个词元组成的 batch；一个 float32 的残差张量为 $16\times64\times64\times4=262{,}144$ 字节。Megatron 的计划对它做 $4L=16$ 次 all-reduce，共 4,194,304 字节；逐个标注每个矩阵则需要 $7L=28$ 次，共 7,340,032 字节。序列并行对它各做 $4L+2=18$ 次 all-gather 和 reduce-scatter：16 次在块中，一次在嵌入处，一次在输出层处，而 Megatron 的计划让这两层在每个 rank 上保持完整。损失又增加三次 all-reduce，每次 $b\,T=1{,}024$ 个数、4,096 字节：logits 的最大值、减去最大值后各项指数的和，以及目标词元的对数概率。环形 all-gather 或 reduce-scatter 让每个 rank 发送其张量的 $(t-1)/t$，all-reduce 则是 $2(t-1)/t$，所以在 $t=2$ 时，每个 rank 在 Megatron 的计划下发送 4,194,304 字节，在序列并行下发送 4,730,880 字节；差额来自嵌入、输出层和损失。把这些也拆分之后，rank 0 的参数量接近减半，为 1,245,760 个中的 623,168 个，而在 Megatron 的计划下是 1,147,456 个。
 ```check
 x_ = 16*64*64*4
 same(x_, 262144)
@@ -78,20 +78,20 @@ same((1245760 - 9*64)/4 + 9*64/2, 311584)
 
 ## 拆分层的堆叠和序列 {#pipeline}
 
-流水线并行给 $p$ 块 GPU 中的每一块分配一个**阶段**（stage），即一串连续的层。一个微批量的激活值逐个阶段向前传递，它们的梯度再传回来，都是点对点的：每个微批量在每个边界上每个方向传递 $b\,T\,d$ 个值。与一个阶段的计算相比，这很少，所以各阶段可以位于不同的节点上。当每个阶段内部还有张量并行时，一个阶段的 $t$ 块 GPU 都持有相同的激活值，所以每块 GPU 可以通过自己的网卡发送其中的 $1/t$，接收方节点再通过 NVLink 做 all-gather：每块 GPU 发送 $b\,T\,d/t$，这就是 Narayanan 等的 scatter/gather 优化。流水线的代价是空闲时间。一个阶段要等待它的第一个输入，在一步结束时还要等待最后的梯度；一步以一次**排空**（flush）结束，使每个微批量的梯度都进入同一次优化器步。
+流水线并行给 $p$ 块 GPU 中的每一块分配一个**阶段**（stage），即一串连续的层。一个微批量的激活值逐个阶段向前传递，它们的梯度再传回来，都是点对点的：每个微批量在每个边界上每个方向传递 $b\,T\,d$ 个值。与一个阶段的计算相比，这很少，所以各阶段可以位于不同的节点上。当每个阶段内部采用张量并行，且阶段输出有完整副本时，一个阶段的 $t$ 块 GPU 都持有相同的激活值，所以每块 GPU 可以通过自己的网卡发送其中的 $1/t$，接收方节点再通过 NVLink 做 all-gather：每块 GPU 发送 $b\,T\,d/t$，这就是 Narayanan 等的 scatter/gather 优化。流水线的代价是空闲时间。一个阶段要等待它的第一个输入，在一步结束时还要等待最后的梯度；一步以一次**排空**（flush）结束，使每个微批量的梯度都进入同一次优化器步。
 
-**GPipe**（Huang 等，2019）先运行全部 $m$ 次前向传播，再运行全部 $m$ 次反向传播。设每个阶段做一次前向传播需要 $t_f$，做一次反向传播需要 $t_b$，那么最后一个阶段要等其他阶段完成 $p-1$ 次前向传播之后才开始，而第一个阶段要比最后一个阶段晚 $p-1$ 次反向传播才结束；在长为 $(m+p-1)(t_f+t_b)$ 的一步中，每个阶段忙碌 $m(t_f+t_b)$。空闲所占的份额，即**气泡**（bubble），为
+**GPipe**（[Huang 等，2019](https://arxiv.org/abs/1811.06965)）先运行全部 $m$ 次前向传播，再运行全部 $m$ 次反向传播。忽略通信，设每个阶段做一次前向传播需要 $t_f$，做一次反向传播需要 $t_b$，那么最后一个阶段要等其他阶段完成 $p-1$ 次前向传播之后才开始，而第一个阶段要比最后一个阶段晚 $p-1$ 次反向传播才结束；在长为 $(m+p-1)(t_f+t_b)$ 的一步中，每个阶段忙碌 $m(t_f+t_b)$。空闲时间占一步时长的比例，即**气泡**（bubble），为
 $$
-\frac{p-1}{m+p-1}\ \text{（占一步）},
+\frac{p-1}{m+p-1},
 $$
-或者说忙碌时间的 $(p-1)/m$，这是 Narayanan 等、AI 系统和模块 9 所用的形式。它与反向传播需要多长时间无关。GPipe 发现当 $m\ge4p$ 时气泡可以忽略。每个阶段必须把全部 $m$ 个微批量的反向传播所需的内容一直保留到它们运行为止；GPipe 只保留每个阶段的输入，其余的重新计算。**1F1B**（Narayanan 等称之为 PipeDream-Flush）提早开始反向传播：阶段 $i$（从 0 开始计数）先运行 $\min(p-i-1,m)$ 次前向传播，然后交替进行一次前向传播和一次反向传播，最后完成剩下的反向传播。气泡不变，但阶段 $i$ 现在最多同时持有 $p-i$ 个微批量，从不超过 $p$ 个，所以 $m$ 可以增大，而激活值不随之增长。**交错 1F1B**（interleaved 1F1B）给每块 GPU 分配 $v$ 个较小的层分块（chunk），而不是一整串层，例如在 16 层中，GPU 1 持有第 1–2 层和第 9–10 层，这样一个微批量以更短的步子经过每块 GPU $v$ 次。气泡缩小 $v$ 倍：
+或者说忙碌时间的 $(p-1)/m$，这是 Narayanan 等、AI 系统和模块 9 所用的形式。它与反向传播需要多长时间无关。GPipe 作者报告，在他们的实验中当 $m\ge4p$ 时气泡可以忽略。每个阶段必须把全部 $m$ 个微批量的反向传播所需的内容一直保留到它们运行为止；GPipe 只保留每个阶段的输入，其余的重新计算。**1F1B**（Narayanan 等称之为 PipeDream-Flush）提早开始反向传播：阶段 $i$（从 0 开始计数）先运行 $\min(p-i-1,m)$ 次前向传播，然后交替进行一次前向传播和一次反向传播，最后完成剩下的反向传播。气泡不变，但阶段 $i$ 现在最多同时持有 $p-i$ 个微批量，从不超过 $p$ 个，所以 $m$ 可以增大，而激活值不随之增长。**交错 1F1B**（interleaved 1F1B）给每块 GPU 分配 $v$ 个较小的层分块（chunk），而不是一整串层，例如在 16 层中，GPU 1 持有第 1–2 层和第 9–10 层，这样一个微批量以更短的步子经过每块 GPU $v$ 次。理想均衡调度下，空闲时间缩短到原来的 $1/v$，占一步时长的比例为：
 $$
-\frac{p-1}{vm+p-1}\ \text{（占一步）},
+\frac{p-1}{vm+p-1},
 $$
-代价是 $v$ 倍的点对点通信量。Narayanan 等的调度要求 $m$ 是 $p$ 的倍数；PyTorch 的 `ScheduleInterleaved1F1B` 放宽了这一要求，Llama 3 则编写了自己的变体，以便自由选择微批量的个数。
+代价是中间 rank 的点对点通信量变为原来的 $v$ 倍。整条流水线的边界数从 $p-1$ 变为 $pv-1$，因此在 $p>1$ 时，总通信量变为原来的 $(pv-1)/(p-1)$ 倍。Narayanan 等的调度要求 $m$ 是 $p$ 的倍数；PyTorch 的 `ScheduleInterleaved1F1B` 放宽了这一要求，Llama 3 则编写了自己的变体，以便自由选择微批量的个数。
 
 ::: example Llama 3 405B 的流水线气泡
-在 16,384 块 GPU 上，Llama 3 405B 运行 16 个流水线阶段，每个数据并行组每步处理 16 个 8,192 词元的序列（Grattafiori 等，2024，表 4）。如果每个微批量是一个序列（论文没有说明这一点），则 $m=16=p$，普通的 1F1B 会让每一步空闲 $15/31$，即 48.4%。Llama 3 在每块 GPU 上交错 $V$ 个分块，并把气泡写成忙碌时间的 $(p-1)/(V\,m)$；论文没有给出 $V$。论文的描述是：第一个分块只含嵌入，最后一个分块只含输出层和损失；如果嵌入和损失各算一层，这与每个分块一层的情形相符：$126+2=128$ 个分块，每块 GPU $V=8$ 个。这样气泡就是忙碌时间的 $15/128=11.7\%$，一步的 $15/143=10.5\%$。按 GPipe 的规则 $m\ge4p$，每条流水线需要 64 个微批量，全局 batch 将是 6,700 万个词元，而不是 1,680 万个。
+在 16,384 块 GPU 上，Llama 3 405B 使用 16 个流水线 rank，每个数据并行副本每步处理 16 个 8,192 词元的序列（[Grattafiori 等，2024，表 4](https://arxiv.org/abs/2407.21783)）。如果每个微批量是一个序列（论文没有说明这一点），则 $m=16=p$，普通的 1F1B 会让每一步空闲 $15/31$，即 48.4%。Llama 3 在每块 GPU 上交错 $V$ 个分块，并把气泡写成忙碌时间的 $(p-1)/(V\,m)$；论文没有给出 $V$。论文的描述是：第一个分块只含嵌入，最后一个分块只含输出层和损失；如果嵌入和损失各算一层，这与每个分块一层的情形相符：$126+2=128$ 个分块，每块 GPU $V=8$ 个。若各分块耗时相同，气泡就是忙碌时间的 $15/128=11.7\%$，一步的 $15/143=10.5\%$。按 GPipe 的规则 $m\ge4p$，每条流水线需要 64 个微批量，全局 batch 将是 6,700 万个词元，而不是 1,680 万个。
 ```check
 rounds(Rational(15, 31)*100, "48.4")
 same(126 + 2, 16*8)
@@ -108,12 +108,12 @@ rounds(16*128*8192/Rational(10**6), "16.8")
 逐步查看一条最多 8 个阶段、32 个微批量的流水线，可选 GPipe 或 1F1B，反向传播的耗时可以与前向传播相同，也可以是它的两倍。演示打开时是 GPipe 下的 4 个阶段、8 个微批量：33 个时间单位，气泡为 27.3%，每个阶段在峰值时持有全部 8 个微批量。切换到 1F1B：一步的长度和气泡都不变，各阶段最多持有 4、3、2 和 1 个微批量。再把微批量增加到 32 个，看气泡降到 8.6%；或者把反向传播设为一个单位，可以看到气泡所占的份额不变。与公式一样，这个演示假定各阶段耗时相等、通信不花时间。
 :::
 
-PyTorch 的流水线工具接受一个阶段的模块，并在其上运行一个调度。`PipelineStage(module, stage_index, num_stages, device)` 包装每个阶段；`ScheduleGPipe(stage, n_microbatches, loss_fn)` 或 `Schedule1F1B` 在每个 rank 上驱动一个阶段，`ScheduleInterleaved1F1B(stages, ...)` 则驱动一组阶段。每个 rank 每步调用一次 `schedule.step()`：第一个阶段传入输入，最后一个阶段传入目标和一个接收每个微批量损失的列表。调度沿第一个维度把 batch 切成微批量，在每个微批量的输出上计算 `loss_fn`，并把梯度除以 $m$，因此得到的是整个 batch 平均损失的梯度。有两件事训练循环必须自己做。梯度裁剪需要所有阶段上的范数，所以动手计算中的 `clip_pipeline` 在缩放之前先对平方和这一个数做 all-reduce。而且每个 rank 必须抽取相同的 batch，本项目的 `Loader` 在给定相同的随机种子时正是如此。多阶段调度把它的程序保存为 `pipeline_order`，即每个 rank 的一串动作，例如 `0F2`（阶段 0，前向，微批量 2）或 `2B0`；动手计算读取它并为它计时。PyTorch 2.16 还有一些调度，把每次反向传播拆成计算输入梯度和计算权重梯度的两半，并用权重梯度那一半填充气泡（`ScheduleInterleavedZeroBubble`、`ScheduleZBVZeroBubble`），以及 DeepSeek 的 DualPipe 的一个版本（`ScheduleDualPipeV`）。
+PyTorch 的流水线工具接受一个阶段的模块，并在其上运行一个调度。`PipelineStage(module, stage_index, num_stages, device)` 包装每个阶段；`ScheduleGPipe(stage, n_microbatches, loss_fn)` 或 `Schedule1F1B` 在每个 rank 上驱动一个阶段，[`ScheduleInterleaved1F1B(stages, ...)`](https://github.com/pytorch/pytorch/blob/main/torch/distributed/pipelining/schedules.py) 则驱动一组阶段。每个 rank 每步调用一次 `schedule.step()`：第一个阶段传入输入，最后一个阶段传入目标和一个接收每个微批量损失的列表。调度沿第一个维度把 batch 切成微批量，在每个微批量的输出上计算 `loss_fn`，默认把梯度除以 $m$。本例各微批量的词元数相同，且各自计算平均损失，因此得到的是整个 batch 平均损失的梯度。有两件事训练循环必须自己做。梯度裁剪需要所有阶段上的范数，所以动手计算中的 `clip_pipeline` 在缩放之前先对平方和这一个数做 all-reduce。而且提供输入和目标的阶段必须使用相互匹配的 batch，本项目的 `Loader` 在给定相同的随机种子时正是如此。多阶段调度把它的程序保存为 `pipeline_order`，即每个 rank 的一串动作，例如 `0F2`（阶段 0，前向，微批量 2）或 `2B0`；动手计算根据它模拟耗时。PyTorch 2.16 还有一些调度，把每次反向传播拆成计算输入梯度和计算权重梯度的两半，并用权重梯度那一半填充气泡（`ScheduleInterleavedZeroBubble`、`ScheduleZBVZeroBubble`），以及 DeepSeek 的 DualPipe 的一个版本（`ScheduleDualPipeV`）。
 
-第一个阶段持有词元嵌入，最后一个阶段持有输出层。在绑定的嵌入（tied embeddings）下，它们是位于两块 GPU 上的同一个矩阵，每一步都必须在两者之间把它的两个梯度相加。Megatron-LM 就是这样做的：最后一个阶段保存一份嵌入的副本，用第一个阶段的嵌入初始化，每次更新之前，两份副本的梯度在由第一个和最后一个阶段组成的“嵌入组”内做 all-reduce。PyTorch 的流水线工具不这样做，所以动手计算的模型不绑定嵌入。第一个和最后一个阶段的工作也比其他阶段多，而流水线以最慢阶段的速度运行，所以各框架把一些层从这两个阶段移走：Llama 3 从第一个和最后一个阶段各拿走一层，TorchTitan 的 `pipeline_parallel_first_stage_less_layers` 和 `..._last_stage_less_layers` 默认为 1，Megatron-LM 的 `--account-for-embedding-in-pipeline-split` 和 `--account-for-loss-in-pipeline-split` 把嵌入和损失各算作一层。
+第一个阶段持有词元嵌入，最后一个阶段持有输出层。在绑定的嵌入（tied embeddings）下，它们是位于两块 GPU 上的同一个矩阵，每一步都必须在两者之间把它的两个梯度相加。Megatron-LM 就是这样做的：最后一个阶段保存一份嵌入的副本，用第一个阶段的嵌入初始化，每次更新之前，两份副本的梯度在由第一个和最后一个阶段组成的“嵌入组”内做 all-reduce。本例用的 PyTorch 流水线调度不会自动这样做，所以动手计算的模型不绑定嵌入。第一个和最后一个阶段的工作也比其他阶段多，而流水线以最慢阶段的速度运行，所以各框架把一些层从这两个阶段移走：Llama 3 从第一个和最后一个阶段各拿走一层，TorchTitan 的 `pipeline_parallel_first_stage_less_layers` 和 `..._last_stage_less_layers` 默认为 1，Megatron-LM 的 `--account-for-embedding-in-pipeline-split` 和 `--account-for-loss-in-pipeline-split` 把嵌入和损失各算作一层。
 
 ::: example 不绑定的代价
-本系列的 124M 模型绑定一个 $50{,}304\times768$ 的矩阵，含 38,633,472 个参数。为流水线解除绑定后，它将有 162,220,800 个参数，多 31.3%，这会耗费内存和优化器的工作量，但不增加每词元的 FLOPs，因为无论绑定与否，输出层都要做这次乘法。1B 模型的矩阵为 $50{,}304\times2{,}048$，有 103,022,592 个参数，占其 1,071,998,976 个参数的 9.6%；不绑定时，它有 1,175,021,568 个参数。如果按 Megatron-LM 的做法保持绑定，代价是每步在两块 GPU 之间对这个矩阵的梯度做一次 all-reduce。模块 9 的计划不需要流水线，所以两个模型都保持绑定。
+本系列的 124M 模型绑定一个 $50{,}304\times768$ 的矩阵，含 38,633,472 个参数。为流水线解除绑定后，它将有 162,220,800 个参数，多 31.3%，这会耗费内存和优化器的工作量，但不改变主要矩阵运算的每词元 FLOPs，因为无论绑定与否，输出层都要做这次乘法。1B 模型的矩阵为 $50{,}304\times2{,}048$，有 103,022,592 个参数，占其 1,071,998,976 个参数的 9.6%；不绑定时，它有 1,175,021,568 个参数。如果按 Megatron-LM 的做法保持绑定，代价是每步在两块 GPU 之间对这个矩阵的梯度做一次 all-reduce。模块 9 的计划不需要流水线，所以两个模型都保持绑定。
 ```check
 same(50304*768, 38633472)
 same(123587328 + 38633472, 162220800)
@@ -125,14 +125,14 @@ rounds(Rational(59392*131072*22, 10**9), "171")
 ```
 :::
 
-第三种拆分沿着序列进行。一层的激活值随序列增长。在 131,072 个词元时，1B 模型的一个序列要保存 171 GB（模块 9）。这个模型只有 4 个键值头。若保留完整的头且不做复制，即使节点内有 8 块 GPU，张量并行与序列并行结合也最多只能把这一数值降到原来的四分之一。**上下文并行**则把每个序列分到 $c$ 块 GPU 上。块中除注意力以外的一切都逐个词元地计算，所以每块 GPU 可以独自让自己的词元通过归一化层、各个投影和 MLP。注意力则要为每个查询提供所有更早词元的键和值，而其中大部分位于其他 GPU 上。有两种方式把它们取过来。**环形注意力**（ring attention，Liu 等，2023）让键值块沿着由 GPU 组成的环传递：一块 GPU 在计算其查询对一个键值块的注意力时，把这个键值块传给下一块 GPU，同时接收下一个键值块，并用 FlashAttention 在单块 GPU 内部使用的在线 softmax 合并部分结果（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash)）。对于 $F$ FLOP/s 的 GPU 和 $B$ 字节/s 的链路，当一个键值块至少包含 $F/B$ 个词元时，传输就能隐藏在计算之后；Liu 等按宽度为 $d$ 的键和值计算，而分组查询注意力发送宽度为 $d_{kv}$ 的键和值，把这个阈值降为原来的 $d_{kv}/d$。Llama 3 则对键和值做 **all-gather**，再为自己的查询计算注意力：all-gather 的时间是暴露的，但代码能处理任何掩码，例如在文档边界处截断注意力的掩码；而且 8 个键值头对 128 个查询头，键和值很小。无论哪种方式，每块 GPU 接收的字节数都相同，即序列的键和值的 $(c-1)/c$（练习 7.3）。
+第三种拆分沿着序列进行。一层的激活值随序列增长。在 131,072 个词元时，1B 模型的一个序列估计仅各块就要保存 171 GB 的激活值，尚未计输出层（模块 9）。这个模型只有 4 个键值头。若保留完整的头且不做复制，即使节点内有 8 块 GPU，张量并行与序列并行结合也最多只能把这一数值降到原来的四分之一。**上下文并行**则把每个序列分到 $c$ 块 GPU 上。块中除注意力以外的一切都逐个词元地计算，所以每块 GPU 可以独自让自己的词元通过归一化层、各个投影和 MLP。注意力则要为每个查询提供当前和所有更早词元的键和值，它们可能位于其他 GPU 上。有两种方式把它们取过来。**环形注意力**（ring attention，[Liu 等，2023](https://arxiv.org/abs/2310.01889)）让键值块沿着由 GPU 组成的环传递：一块 GPU 在计算其查询对一个键值块的注意力时，把这个键值块传给下一块 GPU，同时接收下一个键值块，并用 FlashAttention 在单块 GPU 内部使用的在线 softmax 合并部分结果（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash)）。对于 $F$ FLOP/s 的 GPU 和 $B$ 字节/s 的链路，对大小相等的查询块和键值块，假设采用 bf16、稠密注意力且通信与计算理想重叠，当一个块至少包含 $F/B$ 个词元时，传输就能隐藏在计算之后；Liu 等按宽度为 $d$ 的键和值计算，而分组查询注意力发送宽度为 $d_{kv}$ 的键和值，把这个阈值降为原来的 $d_{kv}/d$。Llama 3 则对键和值做 **all-gather**，再为自己的查询计算注意力：all-gather 的时间是暴露的，但代码能处理任何掩码，例如在文档边界处截断注意力的掩码；而且 8 个键值头对 128 个查询头，键和值很小。无论哪种方式，每块 GPU 接收的字节数都相同，即序列的键和值的 $(c-1)/c$（练习 7.3）。
 
-在因果掩码下，最后的词元要关注的键最多，所以按连续片段分配会让最后一块 GPU 的工作最多。Llama 3 把每个序列切成 $2c$ 段，让 GPU $i$ 处理第 $i$ 段和第 $2c-1-i$ 段，一段靠前、一段靠后（[基础模型与预训练，模块 19](../llm/module_19_ZH.html#extend)）；练习 7.3 证明这能使工作量完全均衡。在前向传播中，每一层都要聚集键和值，每块 GPU 每个微批量 $(c-1)/c\times2\,b\,T\,d_{kv}$ 个值；反向传播对它们的梯度做 reduce-scatter，数量相同。
+在因果掩码下，最后的词元要关注的键最多，所以按连续片段分配会让最后一块 GPU 的工作最多。Llama 3 把每个序列切成 $2c$ 段，让 GPU $i$ 处理第 $i$ 段和第 $2c-1-i$ 段，一段靠前、一段靠后（[基础模型与预训练，模块 19](../llm/module_19_ZH.html#extend)）；练习 7.3 证明对单个因果序列，这能使有效的查询与键的配对数完全均衡。假设用 all-gather 并保留收集后的张量。在前向传播中，每一层都要聚集键和值，每块 GPU 每个微批量 $(c-1)/c\times2\,b\,T\,d_{kv}$ 个值；反向传播对它们的梯度做 reduce-scatter，数量相同。
 
-在 PyTorch 2.16 中，上下文并行还是一个原型功能：`torch.distributed.tensor.experimental.context_parallel(mesh, buffers=..., buffer_seq_dims=...)` 是一个上下文管理器，它沿序列拆分给定的张量（输入、目标、RoPE 表），并把 `scaled_dot_product_attention` 替换为一个分布式版本。默认情况下，它像 Llama 3 那样对键和值做 all-gather（`set_rotate_method("alltoall")` 则改为在 GPU 之间轮转传递它们），并在 $T$ 能被 $2c$ 整除时把序列重排为首尾配对的段。它支持 CUDA 上的 flash、内存高效和 cuDNN 注意力 kernel，不支持 CPU 上的，所以本课在 CPU 上的运行无法测试它。Megatron-LM 使用 `--context-parallel-size` 和 `--cp-comm-type`，后者默认为环形的 `p2p`，也可以选 `allgather`、`a2a` 和 `a2a+p2p`；TorchTitan 使用 `context_parallel_degree`。TorchTitan 的论文在 8 块 H100 上用 8 路上下文并行，以 262,144 个词元的序列训练了 Llama 3.1 8B。
+在 PyTorch 2.16 中，上下文并行还是一个原型功能：`torch.distributed.tensor.experimental.context_parallel(mesh, buffers=..., buffer_seq_dims=...)` 是一个上下文管理器，它沿序列拆分给定的张量（输入、目标、RoPE 表），并把 `scaled_dot_product_attention` 替换为一个分布式版本。默认情况下，它对键和值做 all-gather 后分块处理（`set_rotate_method("alltoall")` 则改为在 GPU 之间轮转传递它们），并在 $T$ 能被 $2c$ 整除时把序列重排为首尾配对的段。它支持 CUDA 上的 flash、内存高效和 cuDNN 注意力 kernel，不支持 CPU 上的，所以本课在 CPU 上的运行无法测试它。Megatron-LM 使用 `--context-parallel-size` 和 `--cp-comm-type`，后者默认为环形的 `p2p`，也可以选 `allgather`、`a2a` 和 `a2a+p2p`；TorchTitan 使用 `context_parallel_degree`。TorchTitan 的论文在 8 块 H100 上用 8 路上下文并行，以 262,144 个词元的序列训练了 Llama 3.1 8B。这个 [PyTorch 实现](https://github.com/pytorch/pytorch/blob/main/torch/distributed/tensor/experimental/_context_parallel/_attention.py)的分布式注意力反向传播还要交换键和值，并轮转传递相应的梯度，实际通信量可能超过上面按两次集合通信估算的值。
 
 ::: example 131,072 个词元下的 Llama 3 405B
-在长上下文阶段，Llama 3 405B 保留了 8 路张量并行和 16 路流水线并行，并加入了并行度 $c=16$ 的上下文并行（表 4）。一个 131,072 个词元的序列被切成 32 段，每段 4,096 个词元，所以每块 GPU 持有 8,192 个词元，与 8K 阶段一样多，它每个微批量的张量并行通信量也不变：每层 $8\times8{,}192\times16{,}384\times\tfrac78$ 个 2 字节的值，即 1,879,048,192 字节。8 块张量并行 GPU 各持有 8 个键值头中的一个，宽度为 128，所以每块 GPU 每层聚集的键和值为 $\tfrac{15}{16}\times2\times131{,}072\times128$ 个值，加上对它们梯度的 reduce-scatter，共 125,829,120 字节：是张量并行通信量的 6.7%。对 H100 上的环形注意力，$F/B$ 在 NVLink 上约为 2,198 个词元，在 50 GB/s 的网络上约为 19,780 个；乘以 $d_{kv}/d=1{,}024/16{,}384$ 之后，阈值降到 137 和 1,236，远低于每块 GPU 的 8,192 个词元。
+在长上下文阶段，Llama 3 405B 保留了 8 路张量并行和 16 路流水线并行，并加入了并行度 $c=16$ 的上下文并行（表 4）。假设每个微批量只有一个序列。一个 131,072 个词元的序列被切成 32 段，每段 4,096 个词元，所以每块 GPU 持有 8,192 个词元，与 8K 阶段一样多，它每个微批量的张量并行通信量也不变：每层 $8\times8{,}192\times16{,}384\times\tfrac78$ 个 2 字节的值，即 1,879,048,192 字节。8 块张量并行 GPU 各持有 8 个键值头中的一个，宽度为 128，所以每块 GPU 每层聚集的键和值为 $\tfrac{15}{16}\times2\times131{,}072\times128$ 个值，加上对梯度的 reduce-scatter，均按 bf16 计算，两次集合通信共 125,829,120 字节：是张量并行通信量的 6.7%。对 H100 上的环形注意力，$F/B$ 在 NVLink 上约为 2,198 个词元，在 50 GB/s 的网络上约为 19,780 个；乘以 $d_{kv}/d=1{,}024/16{,}384$ 之后，阈值降到 137 和 1,236，远低于每块 GPU 的 8,192 个词元。
 ```check
 same(131072//32, 4096)
 same(131072//16, 8192)
@@ -152,10 +152,10 @@ same(16384//128*8, 1024)
 
 ## 组合并行布局 {#parallel-layout}
 
-并行布局（layout）是一个设备网格，从最内层的维度写起，记作 TP × CP × PP × DP，各维度的并行度相乘等于 GPU 数：Llama 3 405B 在 8,192 块 GPU 上运行 $8\times1\times16\times64$，在 16,384 块 GPU 上运行 $8\times1\times16\times128$，长上下文时运行 $8\times16\times16\times8$。最内层的维度把相邻的 rank 分在一组，而维度的顺序取决于每个维度发送什么。张量并行发送得最多，每个块都要发送，而且每次都要等待结果，所以它占用一个节点内的 GPU。上下文并行发送得少一些，每层两次针对键和值的集合通信（collective）。流水线并行发送得很少，而且是点对点的。数据并行在最外层，每步或每个微批量发送一次，而且 FSDP 在计算的同时预取权重、归约梯度，所以它能容忍最慢的多跳链路；Llama 3 正是出于这些原因选择了这个顺序。在 PyTorch 中，这个网格是 `init_device_mesh("cuda", (dp, pp, cp, tp), mesh_dim_names=("dp", "pp", "cp", "tp"))`，它的最后一个维度包含连续的 rank：动手计算的 $2\times2$ 网格把 rank 0 和 1 放进同一个张量并行组，把 rank 0 和 2 放进同一个数据并行组。当 `torchrun` 给各节点内的 GPU 连续编号，且 `tp` 能整除每个节点的 GPU 数时，把 `tp` 放在最后就能让每个张量并行组都位于一个节点内。每个维度的计划作用于它自己的子网格，先应用张量并行，再在 `mesh["dp"]` 上应用 FSDP，这正是 TorchTitan 组合它们的方式，也是动手计算在四个进程上所做的。
+并行布局（layout）是一个设备网格，从最内层的维度写起，记作 TP × CP × PP × DP，各维度的并行度相乘等于 GPU 数：Llama 3 405B 在 8,192 块 GPU 上运行 $8\times1\times16\times64$，在 16,384 块 GPU 上运行 $8\times1\times16\times128$，长上下文时运行 $8\times16\times16\times8$。最内层的维度把相邻的 rank 分在一组，而维度的顺序取决于每个维度发送什么。在下文的短上下文例子中，张量并行发送得最多，每个块都要发送，而且每次都要等待结果，所以它占用一个节点内的 GPU。对于长上下文，我们的模型每层另计两次与键值相关的集合通信（collective）。流水线并行发送得很少，而且是点对点的。数据并行在最外层，每步或每个微批量发送一次，而且 FSDP 在计算的同时预取权重、归约梯度，所以它能容忍最慢的多跳链路；Llama 3 正是出于这些原因选择了这个顺序。在 PyTorch 中，这个网格是 `init_device_mesh("cuda", (dp, pp, cp, tp), mesh_dim_names=("dp", "pp", "cp", "tp"))`，它的最后一个维度包含连续的 rank：动手计算的 $2\times2$ 网格把 rank 0 和 1 放进同一个张量并行组，把 rank 0 和 2 放进同一个数据并行组。当 `torchrun` 给各节点内的 GPU 连续编号，且 `tp` 能整除每个节点的 GPU 数时，把 `tp` 放在最后就能让每个张量并行组都位于一个节点内。每个维度的计划作用于它自己的子网格，先应用张量并行，在二维示例中再在 `mesh["dp"]` 上应用 FSDP，这正是 TorchTitan 组合它们的方式，也是动手计算在四个进程上所做的。
 
 ::: example 每个维度每步发送多少
-以 16,384 块 GPU 上的 Llama 3 405B 为例：126 层，宽度 16,384，$d_{\rm ff}=53{,}248$，128 个查询头和 8 个键值头，词表大小为 128,000，嵌入不绑定，共 405,845,000,192 个参数。中间的一个阶段有 8 层，每层 3,187,703,808 个参数，8 路张量并行让每块 GPU 持有该阶段的八分之一，相当于一层：31.9 亿个参数。每个微批量是一个 8,192 个词元的序列，每步 16 个微批量，每块 GPU 每步发送：
+以 16,384 块 GPU 上的 Llama 3 405B 为例：126 层，宽度 16,384，$d_{\rm ff}=53{,}248$，128 个查询头和 8 个键值头，[词表大小为 128,256](https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/llama3/model.py)（含特殊词元），嵌入不绑定，共 405,853,388,800 个参数。中间的一个阶段有 8 层，每层 3,187,703,808 个参数，忽略复制的少量归一化增益，在数据并行分片之前，8 路张量并行让每块 GPU 分到该阶段的大约八分之一，相当于一层：31.9 亿个参数。每个微批量是一个 8,192 个词元的序列，每步 16 个微批量，每块 GPU 每步发送：
 
 | 维度 | 每块 GPU 的字节数 | 经由 |
 |---|---|---|
@@ -163,14 +163,14 @@ same(16384//128*8, 1024)
 | PP | 1.07 GB | 网络 |
 | DP | 19.0 GB | 网络 |
 
-张量并行：$16\times8$ 次层传播，每次 $8\times8{,}192\times16{,}384\times\tfrac78$ 个 2 字节的值。流水线：一个微批量的激活值向前传、梯度向回传，采用 scatter/gather 时为 $2\times16\times8{,}192\times16{,}384/8$ 个 2 字节的值；每块 GPU 八个分块时是它的 8 倍，即 8.6 GB。数据并行：每步在 128 个 rank 上对 bf16 权重做一次 all-gather，对 fp32 梯度做一次 reduce-scatter，每个参数 $\tfrac{127}{128}(2+4)$ 字节。“每步一次”是对论文的一种解读：论文说 Llama 3 以 fp32 累积各微批量的梯度，以 fp32 做 reduce-scatter，并且在前向传播之后不重新分片权重；在 FSDP 下，PyTorch 的流水线调度也是每步聚集一次一个阶段的权重。如果像不用流水线时 FSDP 的默认做法、也像下面的演示所假定的那样，为 16 个微批量中的每一个在前向和反向传播中都重新聚集权重，发送的数据会超过 16 倍。一步有 1,680 万个词元，每词元 $6N$ FLOPs，按 Meta 报告的每块 GPU 400 TFLOP/s 计算，在 16,384 块 GPU 上需要 6.23 s。张量并行的字节在 NVLink 上需要 0.534 s，占一步的 8.6%；数据并行的字节在网络上需要 0.380 s，占 6.1%，如果预取奏效，就能隐藏在计算之后；流水线的字节需要 0.021 s，交错时为 0.172 s。
+张量并行：$16\times8$ 次层传播，每次 $8\times8{,}192\times16{,}384\times\tfrac78$ 个 2 字节的值。流水线：共 16 个微批量的激活值向前传、梯度向回传，采用 scatter/gather 时为 $2\times16\times8{,}192\times16{,}384/8$ 个 2 字节的值；每块 GPU 八个分块时是它的 8 倍，即 8.6 GB。数据并行：每步在 128 个 rank 上对 bf16 权重做一次 all-gather，对 fp32 梯度做一次 reduce-scatter，每个参数 $\tfrac{127}{128}(2+4)$ 字节。“每步一次”是对论文的一种解读：论文说 Llama 3 以 fp32 累积各微批量的梯度，以 fp32 做 reduce-scatter，并且在前向传播之后不重新分片权重。在 PyTorch 中，实际收集次数取决于流水线调度和重新分片策略。如果像下面的演示所假定的那样，为 16 个微批量中的每一个在前向和反向传播中都重新聚集权重，并各做一次 reduce-scatter，发送的数据会超过 16 倍。一步有 1,680 万个词元，每词元 $6N$ FLOPs，按 Meta 报告的每块 GPU 400 TFLOP/s 计算，在 16,384 块 GPU 上需要 6.23 s。张量并行的字节在 NVLink 上需要 0.534 s，占一步的 8.6%；数据并行的字节在网络上需要 0.380 s，占 6.1%，与计算重叠时，部分开销有可能被隐藏；流水线的字节需要 0.021 s，交错时为 0.172 s。这些只计带宽的估算针对中间 rank，不能直接加到按实测吞吐量推算的耗时上。
 ```check
-L405_, d405_, ff405_, h405_, kv405_, V405_ = 126, 16384, 53248, 128, 8, 128000
+L405_, d405_, ff405_, h405_, kv405_, V405_ = 126, 16384, 53248, 128, 8, 128256
 dkv405_ = d405_//h405_*kv405_
 layer405_ = 2*d405_**2 + 2*d405_*dkv405_ + 3*d405_*ff405_ + 2*d405_
 same(layer405_, 3187703808)
 N405_ = L405_*layer405_ + 2*V405_*d405_ + d405_
-same(N405_, 405845000192)
+same(N405_, 405853388800)
 phi405_ = 8*layer405_/8
 same(phi405_, 3187703808)
 same(7 + 7 + 14*8, 126)
@@ -216,10 +216,10 @@ same(8192*16*128, 16777216)
 :::
 
 ::: widget name=layout
-选择一个模型、一种 GPU 和四个并行度，读出第一个流水线阶段上每块 GPU 的内存、按本课公式计算的每个维度每步发送的字节数，以及普通 1F1B 的气泡。演示打开时是 64 块 GPU 上的 Llama 2 7B，布局为 DP 4 × TP 8 × PP 2，32 个微批量，每个是一个 4,096 词元的序列：气泡为 3.0%，每块 GPU 每步的张量并行通信量为 120 GB，而数据并行为 1.26 GB。选择 70B 预设，为 512 块 GPU 找一个能放进 80 GB 的布局；然后对数据并行维度分片，观察它的通信量随微批量增长，因为演示中的 FSDP 为每个微批量都聚集一次权重。各并行度相乘必须等于 GPU 数，TP 必须能整除头数；公式及其依据的论文列在“所用公式”之下。
+选择一个模型、一种 GPU 和四个并行度，读出第一个流水线阶段上每块 GPU 的内存、按本课公式计算的每个维度每步发送的字节数，以及普通 1F1B 的气泡。演示打开时是 64 块 GPU 上的 Llama 2 7B，布局为 DP 4 × TP 8 × PP 2，32 个微批量，每个是一个 4,096 词元的序列：气泡为 3.0%，每块 GPU 每步的张量并行通信量为 120 GB，而数据并行为 1.26 GB。选择 70B 预设，为 512 块 GPU 找一个能放进 80 GB 的布局；然后对数据并行维度分片，观察它的通信量随微批量增长，因为演示中的 FSDP 为每个微批量都聚集两次权重。各并行度相乘必须等于 GPU 数，TP 必须能整除头数；公式及其依据的论文列在“所用公式”之下。
 :::
 
-框架用寥寥几项设置写出一个布局。下面是用 Megatron-LM 的参数写出的 Llama 3 405B 的 8K 阶段，每个标志都对照过 Megatron-LM 在提交 30968f9（2026 年 12 月 25 日）时的源代码。交错方式（每块 GPU 八个分块，每个分块一层）和每个微批量一个序列，是上文对论文的解读，而不是公布的设置。
+框架用寥寥几项设置写出一个布局。下面是用 Megatron-LM 的参数写出的 Llama 3 405B 的 8K 阶段，[参数](https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/training/arguments.py)以本课使用的版本 30968f9 为准。这是布局模板，启动前还要补入作业唯一的会合 ID、数据与训练配置。交错方式（每块 GPU 八个分块，每个分块一层）和每个微批量一个序列，是上文对论文的解读，而不是公布的设置。
 
 ```bash norun
 # Llama 3 405B on 16,384 GPUs, 2,048 nodes of 8 (Grattafiori and others, 2024, Table 4), in Megatron-LM's
@@ -245,7 +245,7 @@ torchrun --nnodes 2048 --nproc_per_node 8 --rdzv-backend c10d --rdzv-endpoint "$
 # --use-distributed-optimizer shards the optimiser state over the data-parallel ranks; Llama 3 used FSDP.
 ```
 
-TorchTitan（提交 716a70c，2026 年 12 月 23 日）把配置写成 Python 函数；它的 Llama 3 模型有一个 405B 规格（flavour），同样的布局写作：
+[TorchTitan](https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/parallelism.py)（本课使用的版本 716a70c）把配置写成 Python 函数；它的 Llama 3 模型有一个 405B 规格（flavour），同样的布局写作：下面的[训练配置](https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/configs.py)给出 8K 情形的词元数。在 128K 情形下，若每个微批量仍含一个序列，除调整序列长度和上下文并行度外，还要把该词元数改为 131,072。
 
 ```python norun
 from torchtitan.config import TrainingConfig
@@ -265,10 +265,10 @@ parallelism = ParallelismConfig(
 training = TrainingConfig(num_tokens_per_microbatch_per_dp_rank=8192)   # x 16 micro-batches x 128 = 16.8M tokens
 ```
 
-运行前请先核对系统环境。使用 macOS 时，按[下方的启动说明](#mac-launch)修改下载脚本。
+请直接运行下载的脚本文件。依赖和本地网络设置见 [Linux 和 macOS 运行说明](#mac-launch)。
 
 ::: compute 一个模型的四种拆分，对照单个进程检查
-第一个代码块是本项目的数据代码，第二个是它的模型、训练和启动代码，都原样复制自 `core.py`。第三个是本课的代码。它构建一个四个块、不绑定嵌入的模型，在一个进程中用 AdamW 训练六步，作为参照。然后在使用 gloo 后端、以 fork 方式创建的子进程中：(1) 在两个 rank 上按第一节的三种计划做张量并行，用 `CommBytes`（一个同时累加字节数的 `CommDebugMode`）统计一次前向和反向传播中的每一次集合通信，并用本项目的 `train` 在 Megatron 计划和序列并行计划下训练；(2) 在两个 rank 上用 `ScheduleGPipe`、`Schedule1F1B` 和 `ScheduleInterleaved1F1B` 做流水线并行，最后一种在每个 rank 上放两个各含一个块的阶段，统计每次发送的字节数，其中 `Stage`（`test_core.py` 中有一个两阶段的版本）和 `clip_pipeline` 是新加的；(3) 气泡：由 GPipe 和 1F1B 的模拟时间线以及 PyTorch 自己的交错动作列表得出，并与公式对照；(4) 在四个 rank 组成的 $2\times2$ 网格上同时使用 FSDP 和带序列并行的张量并行。每种拆分给出的损失都必须与参照相差不超过 $10^{-4}$。在检查器中子进程无法打印，所以工作函数返回结果，由父进程打印。它不打印任何计时，在本机上约需 25 秒。
+第一个代码块是本项目的数据代码，第二个是它的模型、训练和启动代码，从 `core.py` 改编而来，支持两种进程启动方式。第三个是本课的代码。它构建一个四个块、不绑定嵌入的模型，在一个进程中用 AdamW 训练六步，作为参照。然后在使用 Gloo 后端的子进程中：(1) 在两个 rank 上按第一节的三种计划做张量并行，用 `CommBytes`（一个同时累加字节数的 `CommDebugMode`）统计一次前向和反向传播中的每一次集合通信，并用本项目的 `train` 在 Megatron 计划和序列并行计划下训练；(2) 在两个 rank 上用 `ScheduleGPipe`、`Schedule1F1B` 和 `ScheduleInterleaved1F1B` 做流水线并行，最后一种在每个 rank 上放两个各含一个块的阶段，统计每次发送的字节数，其中 `Stage`（`test_core.py` 中有一个两阶段的版本）和 `clip_pipeline` 是新加的；(3) 气泡：由 GPipe 和 1F1B 的模拟时间线以及 PyTorch 自己的交错动作列表得出，并与公式对照；(4) 在四个 rank 组成的 $2\times2$ 网格上同时使用 FSDP 和带序列并行的张量并行。对每种训练六步的配置，检查损失与参照的差是否小于 $10^{-4}$。在检查器中子进程无法打印，所以工作函数返回结果，由父进程打印。它不打印任何计时，在本机上约需 25 秒。
 ```python
 import atexit
 import contextlib
@@ -765,37 +765,54 @@ def free_port():
         return s.getsockname()[1]
 
 
-def launch(fn, world_size, *args, port=None):
-    """Run fn(rank, world_size, *args) in world_size forked processes, one per simulated device, joined
-    in a gloo process group. Returns fn's results in rank order, tensors converted to NumPy (gather a
-    DTensor with full_tensor() first). A free port is chosen unless one is given, so that runs side by
-    side do not collide. A failing rank's traceback is raised here."""
-    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port or free_port()))
-    os.environ["TOKENIZERS_PARALLELISM"] = "false"   # tokenizers warns when forked after encoding
-    ctx = mp.get_context("fork")
-    queue = ctx.SimpleQueue()
+import sys
 
-    def worker(rank):
+
+def run_rank(rank, world_size, fn, args, reports):
+    """Module scope lets spawn look up this function in a fresh interpreter."""
+    try:
+        torch.set_num_threads(1)
+        dist.init_process_group("gloo", rank=rank, world_size=world_size,
+                                timeout=datetime.timedelta(seconds=60))
         try:
-            torch.set_num_threads(1)
-            dist.init_process_group("gloo", rank=rank, world_size=world_size,
-                                    timeout=datetime.timedelta(seconds=60))
             result = to_numpy(fn(rank, world_size, *args))
+        finally:
             dist.destroy_process_group()
-            queue.put((rank, result, None))
-        except BaseException:
-            queue.put((rank, None, traceback.format_exc()))
+        reports.put((rank, result, None))
+    except Exception:
+        reports.put((rank, None, traceback.format_exc()))
 
-    procs = [ctx.Process(target=worker, args=(rank,)) for rank in range(world_size)]
-    for p in procs:
-        p.start()
-    answers = sorted((queue.get() for _ in procs), key=lambda a: a[0])
-    for p in procs:
-        p.join()
-    for rank, _, error in answers:
-        if error:
-            raise RuntimeError(f"rank {rank} failed:\n{error}")
-    return [result for _, result, _ in answers]
+
+def launch(fn, world_size, *args, port=None):
+    """Run one CPU process per rank on a single host and return results in rank order."""
+    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port or free_port()),
+                      TOKENIZERS_PARALLELISM="false")
+    if sys.platform == "darwin":
+        os.environ["GLOO_SOCKET_IFNAME"] = "lo0"
+    ctx = mp.get_context("fork" if sys.platform.startswith("linux") else "spawn")
+    reports = ctx.Queue()
+    workers, results = [], [None] * world_size
+    try:
+        for rank in range(world_size):
+            p = ctx.Process(target=run_rank, args=(rank, world_size, fn, args, reports))
+            p.start()
+            workers.append(p)
+        for _ in workers:
+            rank, result, error = reports.get(timeout=180)
+            if error:
+                raise RuntimeError(f"rank {rank} failed:\n{error}")
+            results[rank] = result
+        for p in workers:
+            p.join(timeout=30)
+            if p.exitcode != 0:
+                raise RuntimeError("worker did not exit cleanly")
+        return results
+    finally:
+        for p in workers:
+            if p.is_alive():
+                p.terminate()
+            p.join()
+        reports.close()
 ```
 ```python
 import logging
@@ -853,11 +870,12 @@ def tensor_parallel(model, mesh, plan):
         parallelize_module(block, mesh, layer)
 
 
-def tp_worker(rank, world, cfg, tc):
+def tp_worker(rank, world, train_file, cfg, tc):
     """Each plan: the collectives of one forward and backward pass, counted; then tc.steps of training with
     core's train(), every rank on the whole batch. Returns what rank 0 needs to print."""
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     mesh = init_device_mesh("cpu", (world,))
-    x, y = Loader(data.train, tc.batch_size, cfg.context, seed=2).next_batch()
+    x, y = Loader(tokens, tc.batch_size, cfg.context, seed=2).next_batch()
     out = {}
     for plan in ("per-module", "megatron", "sequence"):
         lossctx = loss_parallel if plan == "sequence" else contextlib.nullcontext
@@ -874,7 +892,7 @@ def tp_worker(rank, world, cfg, tc):
             model = GPT(cfg)
             tensor_parallel(model, mesh, plan)
             with lossctx():
-                history = train(model, make_optimizer(model, tc), Loader(data.train, tc.batch_size, cfg.context, seed=1), tc)
+                history = train(model, make_optimizer(model, tc), Loader(tokens, tc.batch_size, cfg.context, seed=1), tc)
             out[plan]["losses"] = np.array([s["loss"] for s in history])
     return out
 
@@ -916,10 +934,11 @@ def compute_actions(schedule, rank):
             if a is not None and a.computation_type.value in ("F", "B")]
 
 
-def pp_worker(rank, world, cfg, tc, micro):
+def pp_worker(rank, world, train_file, cfg, tc, micro):
     """Train tc.steps with each schedule, `micro` micro-batches a step: GPipe and 1F1B with one stage of two
     blocks per rank, interleaved 1F1B with two stages of one block per rank (rank r holds stages r and
     r + 2). Count the bytes each rank sends; return the last stage's losses and the interleaved order."""
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     out = {}
     for name in ("GPipe", "1F1B", "Interleaved1F1B"):
         torch.manual_seed(0)
@@ -945,7 +964,7 @@ def pp_worker(rank, world, cfg, tc, micro):
             schedule = {"GPipe": ScheduleGPipe, "1F1B": Schedule1F1B}[name](stages[0], n_microbatches=micro, loss_fn=loss_fn)
         params = [p for mod in modules for p in mod.parameters()]
         opt = make_optimizer(nn.ModuleList(modules), tc)
-        loader = Loader(data.train, tc.batch_size, cfg.context, seed=1)   # every rank draws the same batches
+        loader = Loader(tokens, tc.batch_size, cfg.context, seed=1)   # every rank draws the same batches
         losses = []
         for step in range(tc.steps):
             for group in opt.param_groups:
@@ -968,9 +987,10 @@ def pp_worker(rank, world, cfg, tc, micro):
     return out
 
 
-def fsdp_tp_worker(rank, world, cfg, tc):
+def fsdp_tp_worker(rank, world, train_file, cfg, tc):
     """Two dimensions, as TorchTitan composes them: tensor parallelism inside each 'tp' group, then FSDP's
     fully_shard over the 'dp' groups. Each data-parallel replica draws its half of the global batch."""
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     from torch.distributed.fsdp import fully_shard
     # clip_gradients adds up each gradient's squares over both mesh dimensions in two all-reduces of one
     # number where one would do; DTensor logs a warning about it, silenced here
@@ -982,7 +1002,7 @@ def fsdp_tp_worker(rank, world, cfg, tc):
     for block in model.blocks:
         fully_shard(block, mesh=mesh["dp"])
     fully_shard(model, mesh=mesh["dp"])
-    loader = Loader(data.train, tc.batch_size, cfg.context, seed=1, rank=mesh["dp"].get_local_rank(), world_size=2)
+    loader = Loader(tokens, tc.batch_size, cfg.context, seed=1, rank=mesh["dp"].get_local_rank(), world_size=2)
     with loss_parallel():
         history = train(model, make_optimizer(model, tc), loader, tc)
     return {"losses": np.array([s["loss"] for s in history]), "dp": mesh["dp"].mesh.tolist(), "tp": mesh["tp"].mesh.tolist(),
@@ -1045,79 +1065,80 @@ def simulate(orders, n_stages, backward=2):
 
 
 # ---------------------------------------------------------------------------------------------- run
-data = prepare_data()
-cfg = GPTConfig(context=64, width=64, layers=4, heads=4, kv_heads=2, tied=False)   # untied, for the pipeline
-tc = TrainConfig(steps=6, batch_size=16, warmup=2)
-b, T, d, L, micro = tc.batch_size, cfg.context, cfg.width, cfg.layers, 4
+if __name__ == "__main__":
+    data = prepare_data()
+    cfg = GPTConfig(context=64, width=64, layers=4, heads=4, kv_heads=2, tied=False)   # untied, for the pipeline
+    tc = TrainConfig(steps=6, batch_size=16, warmup=2)
+    b, T, d, L, micro = tc.batch_size, cfg.context, cfg.width, cfg.layers, 4
 
-torch.manual_seed(0)
-reference = GPT(cfg)
-history = train(reference, make_optimizer(reference, tc), Loader(data.train, tc.batch_size, cfg.context, seed=1), tc)
-ref_losses = np.array([s["loss"] for s in history])
-print(f"model: L {L}, d {d}, h {cfg.heads}, h_kv {cfg.kv_heads}, T {T}, untied; {reference.num_params():,} parameters")
-print(f"one process, {tc.steps} AdamW steps of {b} x {T} tokens: loss {ref_losses[0]:.2f} -> {ref_losses[-1]:.2f}")
+    torch.manual_seed(0)
+    reference = GPT(cfg)
+    history = train(reference, make_optimizer(reference, tc), Loader(data.train, tc.batch_size, cfg.context, seed=1), tc)
+    ref_losses = np.array([s["loss"] for s in history])
+    print(f"model: L {L}, d {d}, h {cfg.heads}, h_kv {cfg.kv_heads}, T {T}, untied; {reference.num_params():,} parameters")
+    print(f"one process, {tc.steps} AdamW steps of {b} x {T} tokens: loss {ref_losses[0]:.2f} -> {ref_losses[-1]:.2f}")
 
-tp = launch(tp_worker, 2, cfg, tc)[0]
-x_bytes = b * T * d * 4                    # one residual-stream tensor of the batch, float32
-print(f"\n1. Tensor parallelism, 2 ranks; one residual tensor b T d = {b} x {T} x {d} x 4 bytes = {x_bytes:,}")
-expected = {"per-module": {"all_reduce": (7 * L, 7 * L * x_bytes)},
-            "megatron": {"all_reduce": (4 * L, 4 * L * x_bytes)},
-            "sequence": {"all_reduce": (3, 3 * b * T * 4), "all_gather_into_tensor": ((4 * L + 2), (4 * L + 2) * x_bytes),
-                         "reduce_scatter_tensor": ((4 * L + 2), (4 * L + 2) * x_bytes)}}
-for plan, result in tp.items():
-    comms = ", ".join(f"{count} {name} {nbytes:,} bytes" for name, (count, nbytes) in sorted(result["comms"].items()))
-    print(f"   {plan:10s} forward + backward: {comms}")
-    print(f"   {'':10s} as the formulas predict: {result['comms'] == expected[plan]}; parameters on rank 0: "
-          f"{result['held']:,} of {reference.num_params():,}")
-    if "losses" in result:
-        diff = np.abs(result["losses"] - ref_losses).max()
-        print(f"   {'':10s} {tc.steps} steps: loss {result['losses'][0]:.2f} -> {result['losses'][-1]:.2f}, "
-              f"every step within 1e-4 of one process: {diff < 1e-4}")
+    tp = launch(tp_worker, 2, data.train.filename, cfg, tc)[0]
+    x_bytes = b * T * d * 4                    # one residual-stream tensor of the batch, float32
+    print(f"\n1. Tensor parallelism, 2 ranks; one residual tensor b T d = {b} x {T} x {d} x 4 bytes = {x_bytes:,}")
+    expected = {"per-module": {"all_reduce": (7 * L, 7 * L * x_bytes)},
+                "megatron": {"all_reduce": (4 * L, 4 * L * x_bytes)},
+                "sequence": {"all_reduce": (3, 3 * b * T * 4), "all_gather_into_tensor": ((4 * L + 2), (4 * L + 2) * x_bytes),
+                             "reduce_scatter_tensor": ((4 * L + 2), (4 * L + 2) * x_bytes)}}
+    for plan, result in tp.items():
+        comms = ", ".join(f"{count} {name} {nbytes:,} bytes" for name, (count, nbytes) in sorted(result["comms"].items()))
+        print(f"   {plan:10s} forward + backward: {comms}")
+        print(f"   {'':10s} as the formulas predict: {result['comms'] == expected[plan]}; parameters on rank 0: "
+              f"{result['held']:,} of {reference.num_params():,}")
+        if "losses" in result:
+            diff = np.abs(result["losses"] - ref_losses).max()
+            print(f"   {'':10s} {tc.steps} steps: loss {result['losses'][0]:.2f} -> {result['losses'][-1]:.2f}, "
+                  f"every step within 1e-4 of one process: {diff < 1e-4}")
 
-pp = launch(pp_worker, 2, cfg, tc, micro)
-activation = (b // micro) * T * d * 4      # one micro-batch's activations, or their gradient
-print(f"\n2. Pipeline parallelism, 2 ranks, {micro} micro-batches of {b // micro} sequences; one micro-batch's "
-      f"activations {activation:,} bytes")
-for name in ("GPipe", "1F1B", "Interleaved1F1B"):
-    losses = pp[1][name]["losses"]
-    sends = [pp[r][name]["bytes"] for r in range(2)]
-    boundaries = 3 if name == "Interleaved1F1B" else 1       # stage boundaries between the two ranks
-    per_rank = micro * boundaries * activation              # 2 x boundaries x micro sends, half on each rank
-    print(f"   {name:15s} loss {losses[0]:.2f} -> {losses[-1]:.2f}, every step within 1e-4 of one process: "
-          f"{np.abs(losses - ref_losses).max() < 1e-4}; bytes sent per step by each rank {sends[0]:,} and "
-          f"{sends[1]:,} (formula {per_rank:,})")
-orders = [pp[r]["orders"][micro] for r in range(2)]
-for r in range(2):
-    print(f"   interleaved order on rank {r}: " + " ".join(f"{s}{k}{j}" for k, s, j in orders[r]))
+    pp = launch(pp_worker, 2, data.train.filename, cfg, tc, micro)
+    activation = (b // micro) * T * d * 4      # one micro-batch's activations, or their gradient
+    print(f"\n2. Pipeline parallelism, 2 ranks, {micro} micro-batches of {b // micro} sequences; one micro-batch's "
+          f"activations {activation:,} bytes")
+    for name in ("GPipe", "1F1B", "Interleaved1F1B"):
+        losses = pp[1][name]["losses"]
+        sends = [pp[r][name]["bytes"] for r in range(2)]
+        boundaries = 3 if name == "Interleaved1F1B" else 1       # stage boundaries between the two ranks
+        per_rank = micro * boundaries * activation              # 2 x boundaries x micro sends, half on each rank
+        print(f"   {name:15s} loss {losses[0]:.2f} -> {losses[-1]:.2f}, every step within 1e-4 of one process: "
+              f"{np.abs(losses - ref_losses).max() < 1e-4}; bytes sent per step by each rank {sends[0]:,} and "
+              f"{sends[1]:,} (formula {per_rank:,})")
+    orders = [pp[r]["orders"][micro] for r in range(2)]
+    for r in range(2):
+        print(f"   interleaved order on rank {r}: " + " ".join(f"{s}{k}{j}" for k, s, j in orders[r]))
 
-print("\n3. The bubble: idle share of the step, simulated with a backward pass of 2 units, against (p - 1)/(m + p - 1)")
-print("    p   m   GPipe    1F1B  formula   units   most micro-batches held by a stage: GPipe, 1F1B")
-for p, m in ((4, 1), (4, 4), (4, 8), (4, 32), (16, 16), (16, 32)):
-    span, idle_g, held_g = simulate(gpipe_order(p, m), p)
-    _, idle_1, held_1 = simulate(one_f_one_b_order(p, m), p)
-    print(f"   {p:2d} {m:3d}  {idle_g / (p * span):6.1%}  {idle_1 / (p * span):6.1%}  {(p - 1) / (m + p - 1):6.1%}  {span:6d}"
-          f"   {max(held_g)}, {max(held_1)}")
-print(f"   p 4, m 8, held by stages 1 to 4: GPipe {simulate(gpipe_order(4, 8), 4)[2]}, 1F1B {simulate(one_f_one_b_order(4, 8), 4)[2]}")
-def idle_share(orders, n_stages, backward):
-    span, idle, _ = simulate(orders, n_stages, backward)
-    return Fraction(idle, len(orders) * span)
+    print("\n3. The bubble: idle share of the step, simulated with a backward pass of 2 units, against (p - 1)/(m + p - 1)")
+    print("    p   m   GPipe    1F1B  formula   units   most micro-batches held by a stage: GPipe, 1F1B")
+    for p, m in ((4, 1), (4, 4), (4, 8), (4, 32), (16, 16), (16, 32)):
+        span, idle_g, held_g = simulate(gpipe_order(p, m), p)
+        _, idle_1, held_1 = simulate(one_f_one_b_order(p, m), p)
+        print(f"   {p:2d} {m:3d}  {idle_g / (p * span):6.1%}  {idle_1 / (p * span):6.1%}  {(p - 1) / (m + p - 1):6.1%}  {span:6d}"
+              f"   {max(held_g)}, {max(held_1)}")
+    print(f"   p 4, m 8, held by stages 1 to 4: GPipe {simulate(gpipe_order(4, 8), 4)[2]}, 1F1B {simulate(one_f_one_b_order(4, 8), 4)[2]}")
+    def idle_share(orders, n_stages, backward):
+        span, idle, _ = simulate(orders, n_stages, backward)
+        return Fraction(idle, len(orders) * span)
 
 
-exact = all(idle_share(schedule(p, m), p, r) == Fraction(p - 1, m + p - 1) for schedule in (gpipe_order, one_f_one_b_order)
-            for p in (2, 3, 4, 8, 16) for m in (1, 2, 3, 5, 8, 16, 32, 64) for r in (1, 2, 3))
-print(f"   GPipe and 1F1B, p in 2..16, m in 1..64, backward 1 to 3 units: idle share = (p - 1)/(m + p - 1) exactly: {exact}")
-for m in (2, 4, 8):
-    interleaved = [pp[r]["orders"][m] for r in range(2)]
-    shares = sorted({str(idle_share(interleaved, 4, r)) for r in (1, 2)})
-    print(f"   PyTorch's interleaved order, p 2, v 2, m {m}: idle share {', '.join(shares)} for backward 1 and 2 units;"
-          f" (p - 1)/(v m + p - 1) = {Fraction(1, 2 * m + 1)}")
+    exact = all(idle_share(schedule(p, m), p, r) == Fraction(p - 1, m + p - 1) for schedule in (gpipe_order, one_f_one_b_order)
+                for p in (2, 3, 4, 8, 16) for m in (1, 2, 3, 5, 8, 16, 32, 64) for r in (1, 2, 3))
+    print(f"   GPipe and 1F1B, p in 2..16, m in 1..64, backward 1 to 3 units: idle share = (p - 1)/(m + p - 1) exactly: {exact}")
+    for m in (2, 4, 8):
+        interleaved = [pp[r]["orders"][m] for r in range(2)]
+        shares = sorted({str(idle_share(interleaved, 4, r)) for r in (1, 2)})
+        print(f"   PyTorch's interleaved order, p 2, v 2, m {m}: idle share {', '.join(shares)} for backward 1 and 2 units;"
+              f" (p - 1)/(v m + p - 1) = {Fraction(1, 2 * m + 1)}")
 
-two_d = launch(fsdp_tp_worker, 4, cfg, tc)
-print("\n4. FSDP over 'dp' and tensor parallelism (sequence plan) over 'tp' on a 2 x 2 mesh, 4 ranks")
-for r in (0, 3):
-    print(f"   rank {r}: dp group {two_d[r]['dp']}, tp group {two_d[r]['tp']}, parameters held {two_d[r]['held']:,}")
-losses = two_d[0]["losses"]
-print(f"   loss {losses[0]:.2f} -> {losses[-1]:.2f}, every step within 1e-4 of one process: {np.abs(losses - ref_losses).max() < 1e-4}")
+    two_d = launch(fsdp_tp_worker, 4, data.train.filename, cfg, tc)
+    print("\n4. FSDP over 'dp' and tensor parallelism (sequence plan) over 'tp' on a 2 x 2 mesh, 4 ranks")
+    for r in (0, 3):
+        print(f"   rank {r}: dp group {two_d[r]['dp']}, tp group {two_d[r]['tp']}, parameters held {two_d[r]['held']:,}")
+    losses = two_d[0]["losses"]
+    print(f"   loss {losses[0]:.2f} -> {losses[-1]:.2f}, every step within 1e-4 of one process: {np.abs(losses - ref_losses).max() < 1e-4}")
 ```
 ```output
 model: L 4, d 64, h 4, h_kv 2, T 64, untied; 1,245,760 parameters
@@ -1161,21 +1182,24 @@ one process, 6 AdamW steps of 16 x 64 tokens: loss 9.02 -> 8.58
 ```
 :::
 
-每种拆分都复现了参照的损失，六步中从 9.02 降到 8.58，每一步都相差不超过 $10^{-4}$；不同的是 float32 加法的顺序，而不是算术本身。三种张量并行计划计算的是同一个函数，区别只在于消息：28 次 all-reduce；16 次；或者 18 次 all-gather、18 次 reduce-scatter 和 3 次小的 all-reduce，每个次数都与例题的预测相符。第一种计划多出的 12 次，是这里唯一一个任何损失都不会暴露的错误，只有计数才能发现它。每个流水线 rank 每步发送 262,144 字节，即四个微批量、每个 $4\times64\times64$ 个 float32 值：第一个 rank 发送激活值，第二个 rank 发送梯度。交错使它变为三倍：两个 rank 上的四个阶段在 rank 之间形成三个边界，而不是一个。
+每种训练六步的配置都复现了参照的损失，六步中从 9.02 降到 8.58，每一步都相差不超过 $10^{-4}$；不同的是 float32 加法的顺序，而不是算术本身。三种张量并行计划计算的是同一个函数，区别在于张量放置和通信：28 次 all-reduce；16 次；或者 18 次 all-gather、18 次 reduce-scatter 和 3 次小的 all-reduce，每个次数都与例题的预测相符。第一种计划多做了 12 次归约，单看损失发现不了这项额外开销。实验只统计了该计划的通信，没有对它做六步损失比较。每个流水线 rank 每步发送 262,144 字节，即四个微批量、每个 $4\times64\times64$ 个 float32 值：第一个 rank 发送激活值，第二个 rank 发送梯度。交错使它变为三倍：两个 rank 上的四个阶段在 rank 之间形成三个边界，而不是一个。
 
-在 GPipe 和 1F1B 下，模拟时间线的空闲时间恰好占一步的 $(p-1)/(m+p-1)$，所试的每个 $p$、$m$ 和反向传播时间都是如此；两种调度的区别只在内存上，在 $p=4$、$m=32$ 时，分别持有 32 个和 4 个微批量。$p=4$、$m=8$ 这一行就是流水线演示打开时的状态：33 个单位，27.3%，峰值为 8、8、8、8，对 4、3、2、1。PyTorch 自己的交错顺序，用同样的方式计时，空闲时间恰好是 $(p-1)/(vm+p-1)$：在 $m=4$ 时占一步的 $1/9$，不交错时则为 $1/5$。在 $2\times2$ 网格上，张量并行组是 rank $\{0,1\}$ 和 $\{2,3\}$，正如组合布局一节所说是连续的；每个 rank 持有 311,584 个参数：四分之一的矩阵和一半的归一化增益，这些增益被张量并行复制、被 FSDP 分片。CPU 无法展示的是时间。在 GPU 上，气泡意味着芯片闲置，张量并行的 all-reduce 意味着等待；上面那些已发表的布局以及 AI 系统的每步时间模型，才是统计这些代价的地方。
+在 GPipe 和 1F1B 下，模拟时间线的空闲时间恰好占一步的 $(p-1)/(m+p-1)$，所试的每个 $p$、$m$ 和反向传播时间都是如此；两种调度的激活值峰值不同，在 $p=4$、$m=32$ 时，分别持有 32 个和 4 个微批量。$p=4$、$m=8$ 这一行就是流水线演示打开时的状态：33 个单位，27.3%，峰值为 8、8、8、8，对 4、3、2、1。PyTorch 自己的交错顺序，用同样的方式计时，空闲时间恰好是 $(p-1)/(vm+p-1)$：在 $m=4$ 时占一步的 $1/9$，不交错时则为 $1/5$。在 $2\times2$ 网格上，张量并行组是 rank $\{0,1\}$ 和 $\{2,3\}$，正如组合布局一节所说是连续的；每个 rank 持有 311,584 个参数：四分之一的矩阵和一半的归一化增益，这些增益被张量并行复制、被 FSDP 分片。模拟不能测出 GPU 上的实际每步耗时。在 GPU 上，气泡意味着芯片闲置，张量并行的 all-reduce 意味着等待；上面那些已发表的布局以及 AI 系统的每步时间模型，才是统计这些代价的地方。
 
-动手计算的代码就是在 GPU 上运行的代码。它在四个进程上对 FSDP 和张量并行所做的预演，搬到集群上需要三处改动：GPU 的张量用 NCCL，网格由节点组成，batch 移到 GPU 上。下面是四个节点、每个节点八块 GPU 的版本，使用 Llama 3 8B 的块和本语料的分词器：
+下面是四个节点、每个节点八块 GPU 的模板。保留动手计算中 “run” 一节之前的定义，用下面的代码替换 “run” 一节。每个 rank 都要能读到同一份语料。模板采用 Llama 3 8B 的块尺寸和本语料的 8,192 词元词表，共 7,046,696,960 个参数。网格中每个张量并行副本有八块 GPU。GPU 张量用 NCCL 通信，CPU 上的损失报告用 gloo。每个副本每个微批量处理两个序列，四个副本各运行八个微批量，每步共 64 个序列。这个 float32 示例开启了激活检查点。扩大规模前应在目标节点检查选用的内核和峰值内存。
 
 ```python norun
 # After the compute block's definitions, started on every node with
-#   torchrun --nnodes 4 --nproc_per_node 8 --rdzv-backend c10d --rdzv-endpoint "$HEAD:29500" <script>
+#   torchrun --nnodes 4 --nproc_per_node 8 --rdzv-backend c10d --rdzv-endpoint "$HEAD:29500" mesh_train.py
+from torch.distributed.fsdp import fully_shard
+
 torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
 dist.init_process_group("cpu:gloo,cuda:nccl")    # CPU tensors, such as train_step's loss, over gloo
 mesh = init_device_mesh("cuda", (4, 8), mesh_dim_names=("dp", "tp"))   # tp last: each group is one node
+data = prepare_data()
 cfg = GPTConfig(vocab=data.tokenizer.get_vocab_size(), context=8192, width=4096, layers=32, heads=32,
-                kv_heads=8, hidden=14336, tied=False)     # Llama 3 8B's blocks
-tc = TrainConfig(steps=1000, batch_size=8, accum=8)       # 2 sequences per data-parallel group, 8 micro-batches
+                kv_heads=8, hidden=14336, tied=False, rope_base=500000, recompute=True)
+tc = TrainConfig(steps=1000, batch_size=8, accum=8)       # 2 sequences per data-parallel replica, 8 micro-batches
 torch.manual_seed(0)                              # every rank builds the same model ...
 with torch.device("cuda"):                        # ... on its GPU: 28.2 GB of float32 weights before sharding
     model = GPT(cfg)
@@ -1193,67 +1217,21 @@ class OnGPU(Loader):                              # the same batches, on this ra
 loader = OnGPU(data.train, tc.batch_size, cfg.context, seed=1, rank=mesh["dp"].get_local_rank(), world_size=4)
 with loss_parallel():
     train(model, make_optimizer(model, tc), loader, tc, log_every=10, print_log=dist.get_rank() == 0)
+dist.destroy_process_group()
 ```
 
-## 在 macOS 上启动本模块的实验 {#mac-launch}
+## 在 Linux 和 macOS 上运行 CPU 脚本 {#mac-launch}
 
-本模块的 CPU 实验让多个进程在本机通信。下载的 `module_07.py` 采用 `fork`，先在父进程中准备数据，再由子进程继承状态。在 macOS 上，即使单进程的损失值已经打印出来，子进程仍可能卡住或崩溃。[Python 的多进程指南](https://docs.python.org/zh-cn/3/library/multiprocessing.html#contexts-and-start-methods)解释了为什么 macOS 默认使用 `spawn`。在支持 `fork` 的 Linux 环境中，可以继续使用下载脚本中的启动器。
+解压[完整下载包](pretrain-code.zip)，把数据文件和脚本放在同一目录。使用 Python 3.12 和含有 Gloo 的 CPU 版 PyTorch 2.16。在虚拟环境中进入解压后的 `pretrain-code` 目录，执行以下命令。
 
-要在 Mac 上复现实验，请解压代码包，在同一目录复制一份 `module_07.py`，命名为 `module_07_mac.py`。使用 Python 3.12、PyTorch 2.16.0、NumPy 和 tokenizers 0.23.3。在副本中作两处修改。
-
-1. 用下方的两个顶层函数替换原来的整个 `launch` 函数。`spawn` 启动的解释器需要能按名称找到工作函数，不能直接使用原来的嵌套函数。`lo0` 是本例使用的 macOS 回环接口。
-2. 保留文件顶层的 `data = prepare_data()` 及其后的配置语句。在它们后面、顶层的 `torch.manual_seed(0)` 之前添加一行 `if __name__ == "__main__":`。从这条随机种子语句到文件结尾全部缩进四个空格。这样各子进程会各自准备相同的数据，但不会递归启动整套实验。
-
-```python norun
-def run_rank(rank, world_size, fn, args, queue):
-    try:
-        torch.set_num_threads(1)
-        dist.init_process_group(
-            "gloo", rank=rank, world_size=world_size,
-            timeout=datetime.timedelta(seconds=60))
-        try:
-            result = to_numpy(fn(rank, world_size, *args))
-        finally:
-            dist.destroy_process_group()
-        queue.put((rank, result, None))
-    except Exception:
-        queue.put((rank, None, traceback.format_exc()))
-
-
-def launch(fn, world_size, *args, port=None):
-    os.environ.update(MASTER_ADDR="127.0.0.1",
-                      MASTER_PORT=str(port or free_port()),
-                      GLOO_SOCKET_IFNAME="lo0",
-                      TOKENIZERS_PARALLELISM="false")
-    ctx = mp.get_context("spawn")
-    queue = ctx.Queue()
-    workers = []
-    results = [None] * world_size
-    try:
-        for rank in range(world_size):
-            process = ctx.Process(target=run_rank,
-                                  args=(rank, world_size, fn, args, queue))
-            process.start()
-            workers.append(process)
-        for _ in workers:
-            rank, value, error = queue.get(timeout=120)
-            if error:
-                raise RuntimeError(f"rank {rank} failed:\n{error}")
-            results[rank] = value
-        for process in workers:
-            process.join(timeout=30)
-            if process.exitcode != 0:
-                raise RuntimeError("worker did not exit cleanly")
-        return results
-    finally:
-        for process in workers:
-            if process.is_alive():
-                process.terminate()
-            process.join()
-        queue.close()
+```sh
+python -m pip install numpy torch==2.16.0 tokenizers==0.23.3
+python module_07.py
 ```
 
-在解压目录中执行 `python module_07_mac.py`，以完整脚本运行。先检查上方的单进程参考损失，再检查张量并行、流水线并行和二维网格的逐步比较是否都为 `True`。重新准备数据会增加启动时间，不能用这次运行的总耗时衡量 GPU 加速比。这个改动仅针对模块 7。
+请在终端中运行整个文件。模块 5、6、8 和 12 的运行方法相同。在 macOS 上，启动器使用 [`spawn`](https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods)，为 Gloo 指定回环接口 `lo0`。每个子进程都会在新的解释器里导入文件。工作函数定义在模块顶层，子进程才能找到它们。`__main__` 条件可以防止子进程再次启动一组进程。父进程只需准备一次词元，工作进程可以重新打开文件。Linux 上的 CPU 脚本显式选择 `fork`。使用 CUDA 时请遵循单独的 GPU 启动说明。
+
+如果已显示单进程结果，第一次集合通信却失败了，请检查本机进程能否通过回环接口通信，并确认 `torch.distributed.is_gloo_available()` 返回真。模块 8 中的崩溃和超时是刻意引入的，请查看最后的恢复报告。
 
 ## 本站相关内容 {#elsewhere}
 
@@ -1262,9 +1240,9 @@ def launch(fn, world_size, *args, port=None):
 ## 练习 {#exercises}
 
 :::: exercise 8,192 块 GPU 的微批量 {#ex-7-1} ★
-在 8,192 块 GPU 上，Llama 3 405B 采用 8 路张量并行、16 路流水线并行和 64 路数据并行，每个数据并行组每步处理 32 个 8,192 词元的序列。如果每个微批量一个序列，普通 1F1B 会让一步中多大比例的时间空闲？每块 GPU 八个分块的交错 1F1B 呢？普通 1F1B 需要多少个微批量，才能让空闲时间少于一步的 10%？那时一步包含多少个词元？
+在 8,192 块 GPU 上，Llama 3 405B 采用 8 路张量并行、16 路流水线并行和 64 路数据并行，每个数据并行副本每步处理 32 个 8,192 词元的序列。如果每个微批量一个序列，普通 1F1B 会让一步中多大比例的时间空闲？每块 GPU 八个分块的交错 1F1B 呢？普通 1F1B 需要多少个微批量，才能让空闲时间少于一步的 10%？那时一步包含多少个词元？
 ::: solution
-$m=32$、$p=16$ 时，普通 1F1B 的空闲时间占一步的 $15/47=31.9\%$，交错八个分块时为 $15/(8\times32+15)=15/271=5.5\%$。当 $(p-1)/(m+p-1)<1/10$，即 $m>9(p-1)=135$ 时，普通 1F1B 的空闲时间少于十分之一：需要 136 个微批量，每步 $136\times64=8{,}704$ 个序列、71,303,168 个词元，是 Llama 3 的 16,777,216 个的 4.25 倍。更大的 batch 不是可以随意选择的（[基础模型与预训练，模块 11](../llm/module_11_ZH.html#batch) 确定了临界 batch 大小），所以改用交错来换取小的气泡，代价是八倍的点对点通信量。在 1F1B 下，无论 $m$ 是多少，第一个阶段仍然最多只持有 16 个微批量。
+$m=32$、$p=16$ 时，普通 1F1B 的空闲时间占一步的 $15/47=31.9\%$，交错八个分块时为 $15/(8\times32+15)=15/271=5.5\%$。当 $(p-1)/(m+p-1)<1/10$，即 $m>9(p-1)=135$ 时，普通 1F1B 的空闲时间少于十分之一：需要 136 个微批量，每步 $136\times64=8{,}704$ 个序列、71,303,168 个词元，是 Llama 3 的 16,777,216 个的 4.25 倍。更大的 batch 不是可以随意选择的（[基础模型与预训练，模块 11](../llm/module_11_ZH.html#batch) 确定了临界 batch 大小），所以改用交错来换取小的气泡，代价是中间 rank 的点对点通信量变为原来的八倍。在 1F1B 下，无论 $m$ 是多少，第一个阶段仍然最多只持有 16 个微批量。
 ```check
 rounds(Rational(15, 47)*100, "31.9")
 same(8*32 + 15, 271)
@@ -1283,9 +1261,9 @@ same(Rational(71303168, 16777216), Rational(425, 100))
 ::::
 
 :::: exercise 124M 模型要用张量并行吗？ {#ex-7-2} ★★
-模块 9 在一个有 8 块 H100 的节点上用普通的数据并行训练 124M 模型（$L=12$，$d=768$，$h=12$，$N=123{,}587{,}328$），每步 512 个 1,024 词元的序列，每步 0.142 s。在节点内部，这个模型允许哪些张量并行度？取 4 路张量并行和 2 路数据并行：在 bf16 下，每块 GPU 每步为张量并行发送多少字节？与计划中数据并行对 fp32 梯度的 all-reduce 相比如何？在 450 GB/s 的 NVLink 上，张量并行的字节需要多长时间？
+模块 9 在一个有 8 块 H100 的节点上用普通的数据并行训练 124M 模型（$L=12$，$d=768$，$h=12$，$N=123{,}587{,}328$），每步 512 个 1,024 词元的序列，每步 0.142 s。若要均匀拆分并用满节点内的全部 GPU，可以选哪些大于 1 的张量并行度？取 4 路张量并行和 2 路数据并行：在 bf16 下，每块 GPU 每步为张量并行发送多少字节？与计划中数据并行对 fp32 梯度的 all-reduce 相比如何？在 450 GB/s 的 NVLink 上，张量并行的字节需要多长时间？
 ::: solution
-并行度必须整除 12 个头，这允许 2、3、4、6 和 12；它还必须整除节点的 8 块 GPU，使数据并行度 $8/t$ 为整数：于是只能是 2 或 4。3 和 6 会让 GPU 闲置，还会把 SwiGLU 的 2,048 个隐藏单元分得不均；8 不能整除头数。采用 4 路张量并行和 2 路数据并行时，每个张量并行组每步训练 512 个序列中的 256 个，即 262,144 个词元，每块 GPU 在 12 个块的每一个中发送 $8\times262{,}144\times768\times\tfrac34$ 个 2 字节的值：共 28,991,029,248 字节，即 29.0 GB。在全部 8 块 GPU 上的数据并行，每块 GPU 每步发送 $2\times\tfrac78\times4N=865{,}111{,}296$ 字节，即 0.865 GB，所以张量并行发送的数据是它的 33.5 倍。在 NVLink 上，这些字节需要 64.4 ms，占计划中 0.142 s 一步的 45%，而且没有任何计算可以把它们隐藏起来。模型的全部训练状态在模块 9 中为 1.98 GB，一块 GPU 就放得下，所以张量并行付出了代价，却换不来任何东西。
+并行度必须整除 12 个头，这允许 2、3、4、6 和 12；它还必须整除节点的 8 块 GPU，使数据并行度 $8/t$ 为整数：于是只能是 2 或 4。3 和 6 会让 GPU 闲置，还会把 SwiGLU 的 2,048 个隐藏单元分得不均；8 不能整除头数。采用 4 路张量并行和 2 路数据并行时，每个张量并行组每步训练 512 个序列中的 256 个，即 262,144 个词元，每块 GPU 在 12 个块的每一个中发送 $8\times262{,}144\times768\times\tfrac34$ 个 2 字节的值：共 28,991,029,248 字节，即 29.0 GB。在全部 8 块 GPU 上的数据并行，每块 GPU 每步发送 $2\times\tfrac78\times4N=865{,}111{,}296$ 字节，即 0.865 GB，所以张量并行发送的数据是它的 33.5 倍。在 NVLink 上，这些字节需要 64.4 ms，占计划中 0.142 s 一步的 45%，这里假设通信与计算不重叠。模型的全部训练状态在模块 9 中为 1.98 GB，一块 GPU 就放得下，这个方案中拆分状态带来的收益有限。
 ```check
 divisors12_ = [t0_ for t0_ in range(1, 13) if 12 % t0_ == 0]
 holds(divisors12_ == [1, 2, 3, 4, 6, 12])
@@ -1307,11 +1285,11 @@ rounds(16*123587328/Rational(10**9), "1.98")
 ::::
 
 :::: exercise 均衡因果上下文并行 {#ex-7-3} ★★★
-在因果掩码下，查询 $q$ 关注键 $1,\dots,q$。(a) 把 $T$ 个词元的序列切成 $c$ 个连续片段，每个片段 $n=T/c$ 个词元，把片段 $i$（从 0 开始计数）交给 GPU $i$。数出 GPU $i$ 计算的查询-键对，并证明在所有 GPU 上它们加起来是 $T(T+1)/2$。(b) 改为切成 $2c$ 段，每段 $k=n/2$ 个词元，像 Llama 3 和 PyTorch 的 `context_parallel` 那样，把第 $i$ 段和第 $2c-1-i$ 段交给 GPU $i$。证明这时每块 GPU 计算的对数完全相同。(c) 对 Llama 3 的长上下文阶段，$T=131{,}072$，$c=16$，如果每块 GPU 都要等待最忙的那一块，那么采用连续片段时，GPU 有多大比例的时间在工作？(d) 证明在环形方式下，每块 GPU 依次接收其他 GPU 的 $c-1$ 个键值块，它收到的值的个数与 all-gather 相同。
+假设 $T$ 能被 $2c$ 整除。在因果掩码下，查询 $q$ 关注键 $1,\dots,q$。(a) 把 $T$ 个词元的序列切成 $c$ 个连续片段，每个片段 $n=T/c$ 个词元，把片段 $i$（从 0 开始计数）交给 GPU $i$。数出 GPU $i$ 计算的查询-键对，并证明在所有 GPU 上它们加起来是 $T(T+1)/2$。(b) 改为切成 $2c$ 段，每段 $k=n/2$ 个词元，像 Llama 3 和 PyTorch 的 `context_parallel` 那样，把第 $i$ 段和第 $2c-1-i$ 段交给 GPU $i$。证明这时每块 GPU 计算的查询与键的配对数完全相同。(c) 对 Llama 3 的长上下文阶段，$T=131{,}072$，$c=16$，如果每块 GPU 都要等待最忙的那一块，那么采用连续片段时，GPU 有多大比例的时间在工作？(d) 证明在环形方式下，每块 GPU 依次接收其他 GPU 的 $c-1$ 个键值块，它收到的值的个数与 all-gather 相同。
 ::: solution
 (a) 片段 $i$ 的 $n$ 个查询关注之前各片段的全部 $in$ 个键，在片段内部则共关注 $1+2+\dots+n=n(n+1)/2$ 个键：共 $in^2+n(n+1)/2$ 对。对 $i=0,\dots,c-1$ 求和，得 $n^2c(c-1)/2+cn(n+1)/2=(cn)^2/2+cn/2=T(T+1)/2$。最忙的 GPU 是最后一块，它计算 $(c-1)n^2+n(n+1)/2$ 对，约为第一块 GPU 的 $n(n+1)/2$ 的 $2c-1$ 倍。
 (b) 含 $k$ 个词元的第 $j$ 段计算 $jk^2+k(k+1)/2$ 对，所以 GPU $i$ 计算 $(i+2c-1-i)k^2+k(k+1)=2ck^2+k$ 对，对每个 $i$ 都相同，$c$ 块 GPU 加起来仍是 $(2ck)^2/2+2ck/2=T(T+1)/2$。
-(c) $n=8{,}192$ 时，最后一块 GPU 计算 $15\times8{,}192^2+8{,}192\times8{,}193/2=1{,}040{,}191{,}488$ 对，而平均值为 $T(T+1)/(2c)=536{,}875{,}008$。如果每块 GPU 都等待最忙的那一块，它们只有 51.6% 的时间在工作。采用首尾配对的段，$k=4{,}096$，每块 GPU 计算 $32\times4{,}096^2+4{,}096=536{,}875{,}008$ 对，恰好等于平均值。
+(c) $n=8{,}192$ 时，最后一块 GPU 计算 $15\times8{,}192^2+8{,}192\times8{,}193/2=1{,}040{,}191{,}488$ 对，而平均值为 $T(T+1)/(2c)=536{,}875{,}008$。假设耗时与有效配对数成正比，且每块 GPU 都要等待最忙的那一块，那么各 GPU 平均只有 51.6% 的时间在工作。采用首尾配对的段，$k=4{,}096$，每块 GPU 计算 $32\times4{,}096^2+4{,}096=536{,}875{,}008$ 对，恰好等于平均值。
 (d) 每个键值块含 $T/c$ 个词元的键和值，每个序列 $2(T/c)\,d_{kv}$ 个值，所以 $c-1$ 个键值块共 $(c-1)/c\times2T\,d_{kv}$ 个值，恰好是 all-gather 让每块 GPU 需要接收的量。两种方法的区别在于值何时到达、一块 GPU 同时持有多少，而不在于传输了多少。
 ```check
 i_, n_, c_, k_ = symbols("i_ n_ c_ k_", positive=True, integer=True)
@@ -1337,7 +1315,7 @@ same(limit(((c_ - 1)*n_**2 + n_*(n_ + 1)/2)/(n_*(n_ + 1)/2), n_, oo), 2*c_ - 1)
 ## 自测 {#quiz}
 
 ```quiz
-? 为什么张量并行留在节点内部？
+? 为什么常规张量并行通常留在节点内部？
 - [ ] 它的集合通信只能在 NVLink 上运行
 - [x] 它在每个块中都对激活值做 all-reduce，每次都要等待结果，而且其字节数随词元数增长
 - [ ] 它对优化器状态分片，而优化器状态必须留在本地
@@ -1347,11 +1325,11 @@ same(limit(((c_ - 1)*n_**2 + n_*(n_ + 1)/2)/(n_*(n_ + 1)/2), n_, oo), 2*c_ - 1)
 - [ ] 它消除了气泡
 - [ ] 它把气泡减半
 - [x] 气泡不变，但它最多只持有 $p$ 个而不是 $m$ 个微批量的激活值
-> 两者都空闲一步的 $(p-1)/(m+p-1)$；在 $p=4$、$m=32$ 时，一个阶段在 1F1B 下持有 4 个微批量，在 GPipe 下持有 32 个。缩小气泡的是交错。
+> 两者都空闲一步的 $(p-1)/(m+p-1)$；在 $p=4$、$m=32$ 时，第一个阶段在 1F1B 下最多持有 4 个微批量，在 GPipe 下持有 32 个。缩小气泡的是交错。
 
 ? 为什么动手计算的流水线使用不绑定的嵌入？
 - [ ] 绑定的嵌入无法以 float32 训练
-- [x] 嵌入位于第一个阶段，输出层位于最后一个阶段，所以共享的矩阵需要在两者之间把它的两个梯度相加，而 PyTorch 的流水线工具不做这件事
+- [x] 嵌入位于第一个阶段，输出层位于最后一个阶段，所以共享的矩阵需要在两者之间把它的两个梯度相加，而这里采用的 PyTorch 调度不会自动做这件事
 - [ ] 不绑定的嵌入让模型更快
 > Megatron-LM 通过在最后一个阶段保存一份副本、每步对两份副本的梯度做 all-reduce 来保持绑定。
 ```

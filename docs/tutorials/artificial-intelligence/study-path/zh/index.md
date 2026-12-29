@@ -88,7 +88,7 @@ template: formal-methods-zh.html
 
 借助[基础模型与预训练](../../../llm/index_ZH.html)学习[数据污染](../../../llm/module_08_ZH.html)和[基础模型评估](../../../llm/module_13_ZH.html)。在[旋转位置编码实验](../../../llm/module_19_ZH.html#rope-window)中，比较第 34、35 对坐标的角度跨度。然后在[检查点实验](../../../llm/module_20_ZH.html#checkpoint-lab)中，试着只改变重启时间，解释为什么最优保存间隔保持不变。
 
-学习[预训练实战](../../../pretrain/index_ZH.html)时先从[单机数据处理](../../../pretrain/module_02_ZH.html)开始。确认能够复现评估结果后再挑战 [1.24 亿参数模型项目](../../../pretrain/module_12_ZH.html)。
+学习[预训练实战](../../../pretrain/index_ZH.html)时，先[检验 PyTorch 移植](../../../pretrain/module_01_ZH.html#tensors)，再[恢复数据加载器](../../../pretrain/module_02_ZH.html#loader)。按[本地启动说明](../../../pretrain/module_07_ZH.html#mac-launch)运行实验，然后[中断一次训练](../../../pretrain/module_08_ZH.html#alive)。如果第 17 步出错，最近的检查点保存在第 10 步结束后，恢复时从第几步开始重算？核对恢复后的权重，再挑战 [1.24 亿参数模型项目](../../../pretrain/module_12_ZH.html)。
 
 ## 6. 加速核函数有什么用？ {#systems}
 

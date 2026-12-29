@@ -3,32 +3,36 @@ title: 从 NumPy 到 PyTorch
 part: 1
 minutes: 90
 needs: 基础模型与预训练，模块 4 和 5；Python
-lead: 用 PyTorch 的张量、自动求导和模块重建基础模型与预训练中的玩具解码器，证明它是同一个模型，并设置好本系列后续内容所依赖的优化器、学习率调度和随机种子。
+lead: 将小型 NumPy 解码器移植到 PyTorch，核对损失、梯度和训练曲线，进而决定哪些权重要衰减，学习怎样复现实验。
 goals:
-  - 把一个 NumPy 模型移植到张量、自动求导和 `nn.Module`，并对照原版检查移植结果：初始化时损失相同，相差不超过 float64 的两个末位单位；训练后达到模块 5 的 2.479 比特
+  - 分别在初始化时和训练 1,000 步后，将两种 PyTorch 实现与 NumPy 实现对照，核对留出集上每个词元 2.479 比特的损失
   - 用参数组和写成步数函数的学习率调度设置 AdamW；本系列的 124M 模型对其 123,587,328 个参数中的 84,934,656 个做权重衰减，占 68.7%
-  - 让一次训练在同一台机器上逐位重复，并知道在不同机器、线程数和精度之间该比较什么：比较损失，而不是 float32 权重
+  - 在固定条件下检验能否精确续训，并为不同精度、机器和线程数之间的比较选取容差
 ---
 
-基础模型与预训练用 NumPy 训练它的解码器，每个梯度都手工写出（[基础模型与预训练，模块 5](../llm/module_05_ZH.html#training)）。要看清训练在做什么，这是正确的方式；要真正运行训练，这是错误的方式：每加一种新的层就要写一个新的反向传播，NumPy 只在 CPU 上运行，而一个 1.24 亿参数的模型需要 GPU。做预训练的团队都使用框架，本系列使用 PyTorch 2.16 版。本课把模块 5 的两块解码器移植到 PyTorch 两次，先逐行移植，再写成本系列其余部分所训练的那个类，即项目的 `GPT`，并对照 NumPy 原版检查每个移植版本：同样的权重必须给出同样的损失和同样的梯度，训练也必须达到模块 5 的 2.479 比特。在这个过程中，本课还设置好以后每一课都沿用的东西：带参数组的 AdamW，写成步数函数的学习率调度，以及让一次训练精确重复的随机种子和单线程。从这里开始，每一课只改变一件事，数据、速度、模型或设备数量，并与一个已知正确的参照对比。
+换了框架，怎样判断模型是否也跟着变了？[《基础模型与预训练》第 5 模块](../llm/module_05_ZH.html#training) 提供了一个参照。它的 NumPy 解码器有两个块，反向传播由手工实现。把权重复制到 PyTorch，给两个模型喂入同一个批次，就能逐一核对梯度。再让两个模型按完全相同的顺序读入相同的批次，看看它们的学习进度是否一致。
+
+我们用 PyTorch 2.16 做两次实验，先逐个翻译运算，再配置本课程一直要用的 `GPT` 类。内存足够时，CPU 也能运行有 1.24 亿个参数的模型。PyTorch 的好处在于，同一个模型还可以使用 GPU 内核、自动微分和分布式训练。这一模块给大模型数参数，用小模型做训练。
 
 ## 张量、模块与自动求导 {#tensors}
 
-**张量**（tensor）是 PyTorch 的数组：带有形状、**dtype**（数据类型）和**设备**（device）的一组数。大多数 NumPy 代码可以原样搬过来：`@`、广播、索引和归约的行为都一样，只是 NumPy 写 `axis=` 的地方要写 `dim=`。`torch.from_numpy(a)` 不做拷贝地包装一个 NumPy 数组，两者共享内存；而 `torch.tensor(a)` 会拷贝。两者的默认值不同。NumPy 用 float64 计算；PyTorch 创建的浮点张量以及其层的参数都是 float32（`torch.get_default_dtype()`），但由 NumPy 数组创建的张量沿用该数组的 dtype。两者混用会明确报错：给 float32 的 `nn.Linear` 输入 float64 数据，会抛出“mat1 and mat2 must have the same dtype”。训练用 float32 进行，等模块 3 让它变快之后，矩阵乘积改用 bf16。移植则在 float64 下检查，此时舍入误差太小，掩盖不了 bug。
+**张量**有形状、**数据类型**和**设备**。矩阵乘法（`@`）、广播和归约的用法与 NumPy 相近，指定维度时把 `axis=` 换成 `dim=`。对受支持的 NumPy 数组 `a`，`torch.from_numpy(a)` 与它共享 CPU 存储，并保留其数据类型。数组可写时，从任意一边修改数据，另一边也能看到。`torch.tensor(a)` 则会复制数据。试着用 `[1.0]` 构造向量。NumPy 通常选用 float64，PyTorch 默认选用 float32，新建的 `nn.Linear` 通常也采用 float32。在没有启用自动类型转换时，给这个层传入 float64 向量会触发类型错误。这次对照实验把线性层的输入和权重都显式设为 float64。
 
-设备说明数据存放在哪里、对它们的运算在哪里执行：`"cpu"`；`"cuda"`，即 NVIDIA GPU；或者 `"meta"`，它只保留形状和 dtype 而不存数据，因此任何规模的模型都能在不占内存的情况下构建并计数；OLMo 2 的训练配置就先在这里构建模型（`init_device: meta`）。`model.to(device)` 就地移动模块的参数和缓冲区（buffer），并返回该模块；张量的 `.to(device)` 则返回一个副本。一个运算的所有操作数都必须在同一个设备上。在 GPU 上有两点不同。其一，GPU 上的运算是**异步**的（asynchronous）：PyTorch 把每个 kernel 放入队列后立即返回，只在结果必须送回 CPU 时才等待，例如调用 `loss.item()` 时（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers) 讲解如何为这样的代码计时）。其二，在 NVIDIA 自 Ampere 起的 GPU 上，float32 矩阵乘积可以在 **TF32** 张量核心上运行，它把输入舍入到 10 位尾数。PyTorch 默认对矩阵乘积关闭这一模式；`torch.backends.cuda.matmul.fp32_precision = "tf32"` 可以打开它（这是 PyTorch 文档现在推荐的 API；nanoGPT 中较旧的 `torch.backends.cuda.matmul.allow_tf32 = True` 效果相同）。
+设备可以是 `"cpu"`、用于 NVIDIA GPU 的 `"cuda"`，也可以是 `"meta"`。后者只记录形状和数据类型等信息，无须为数值分配存储空间。`model.to(device)` 原地移动已注册的参数和缓冲区。张量的 [`.to(device)`](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.to.html) 在无须转换时可能返回原张量，所以要接住返回值。把批次和模型放在同一设备上。
+
+GPU 的大部分工作会异步入队。用 `loss.item()` 读取 GPU 上的标量会等到数值就绪，[计时](../ai-systems/module_06_ZH.html#timers)时要考虑这一点。支持 TF32 的 NVIDIA GPU 可以用它计算 float32 矩阵乘积，输入会舍入到十位小数位（二进制）。解释数值差异之前，先检查 [CUDA 精度设置](https://docs.pytorch.org/docs/stable/notes/cuda.html)。
 
 ```python norun
 device = "cuda" if torch.cuda.is_available() else "cpu"
 torch.manual_seed(0)
 model = GPT(GPTConfig()).to(device)       # moves the parameters and buffers; returns the same module
-x, y = x.to(device), y.to(device)         # a tensor's .to() returns a copy on that device
-loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())   # queued on the GPU; returns at once
+x, y = x.to(device), y.to(device)         # use the result even when no copy is needed
+loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
 loss.backward()
 print(loss.item())                        # waits for the GPU, then copies one number to the CPU
 ```
 
-模型是一个 `nn.Module`。在 `__init__` 中把一个参数（`nn.Parameter`）或另一个模块赋给某个属性，就注册了它，之后无论它位于模块树的哪个位置，`parameters()`、`named_parameters()`、`.to()` 和 `state_dict()` 都能找到它。项目的 `GPT` 从 `core.py` 复制到下面的动手计算中，它就是这样一棵由 `Embedding`、`Linear` 和 `Block` 模块组成的树，其参数按在树中的位置命名：`blocks.0.attn.wq.weight` 是第一个块的查询矩阵。**state dict**（状态字典）把每个名字映射到对应的张量。它包含参数和持久的**缓冲区**，即模块保存但不训练的张量，但不包含用 `persistent=False` 注册的缓冲区，例如核心代码中的 RoPE 表，它们根据配置重新计算。`load_state_dict` 按名字把张量复制进来；除非指定 `strict=False`，否则它会拒绝缺失或多余的名字，而形状不对时总是拒绝。
+把 `nn.Parameter` 或另一个 `nn.Module` 赋给模块属性，就完成了注册。沿着 `blocks.0.attn.wq.weight` 这个名字能找到第一个块的查询矩阵。`named_parameters()` 默认只列一次共享参数，**状态字典**却可能同时包含绑定权重的两个名字。字典中有参数和持久化的**缓冲区**，不含用 `persistent=False` 注册的派生表，例如这里的 RoPE 表。`state_dict()` 返回的浅拷贝仍引用正在使用的存储。要留住某一刻的状态，应立即保存或做深拷贝。加载这个模型时，`strict=False` 允许键缺失或多出，但同名张量的形状不匹配仍会报错。
 
 有三个约定与模块 5 的代码不同。`nn.Linear(n_in, n_out)` 把它的矩阵存为 $n_{\rm out}\times n_{\rm in}$，计算 $y=xW^\top+b$，而模块 5 存的是 $n_{\rm in}\times n_{\rm out}$，计算 $xW$，所以移植的矩阵要转置。对 $32\times64$ 的矩阵，忘了转置时 `load_state_dict` 能从形状上发现，但对 $32\times32$ 查询矩阵这样的方阵就发现不了：它照样加载，然后算出别的东西。`nn.Embedding(V, d)` 存的是 $V\times d$，与模块 5 的 $E$ 一样，不需要转置。最后，两个模块共享的矩阵，例如绑定的嵌入（tied embedding），是同一个参数：`named_parameters()` 只列出它一次，用的是它第一次得到的名字。
 
@@ -45,7 +49,9 @@ same(2*19233, 38466)
 ```
 :::
 
-**自动求导**（autograd）取代了模块 5 的反向传播。对需要梯度的张量（每个 `nn.Parameter` 都需要）所做的每个运算，都会在一张图中添加一个节点，并保存其导数将要用到的东西。`loss.backward()` 从损失出发沿这张图回溯到参数，在每个节点上应用链式法则，这就是反向模式自动微分（[AI 系列模块 2](../ai/module_02_ZH.html#s4)），并把每个参数的梯度累加进它的 `.grad`。这正是模块 5 的 `loss_and_grads` 和 `block_backward` 用同类缓存值计算的东西，只是不需要手工推导，也不需要守护它的有限差分检验：实际运行的代码就是被求导的代码。由此要养成三个习惯。梯度会**累加**：第二次 `backward()` 会加到 `.grad` 上而不是替换它，梯度累积（gradient accumulation）正是这样实现的（模块 3），这也是每一步都要以 `opt.zero_grad()` 开始的原因。评估在 `torch.no_grad()` 下运行，它什么都不记录，什么都不保存。从图中取出的值，无论是为了记录日志还是交给 NumPy，都要经过 `.detach()` 或 `.item()`。
+启用梯度跟踪时，只要有一个输入需要梯度，**自动微分**就会记录相应的可微运算。`loss.backward()` 反向应用链式法则（[人工智能第 2 模块](../ai/module_02_ZH.html#s4)），把梯度累加到各可训练参数的 `.grad` 字段中。保存的中间结果通常随后就会释放。下一个微批次要重新做前向传播。要在多个微批次间累加梯度，每个优化步只用 `opt.zero_grad()` 清空一次梯度。
+
+评估时，用 `model.eval()` 让 dropout 等层进入评估模式，用 `torch.no_grad()` 关闭反向模式下的计算图记录。这两个开关彼此独立。记录日志时，`.item()` 可把单元素张量的值取为 Python 数值。`.detach()` 会切断与计算图的联系，但仍共享存储。
 
 ::: example backward() 保存了什么
 对一个由 32 个序列组成、每个序列 16 个词元（token）的 batch，即 512 个位置，模块 5 的每个块为反向传播缓存九个数组：它的输入、$q$、$k$、$v$、注意力输出和注意力之后的残差流（各 $512\times32=16{,}384$ 个数），注意力权重（$32\times16\times16=8{,}192$），以及 MLP 的激活前值 $z$ 和 ReLU 输出 $r$（各 $512\times64=32{,}768$）：共 172,032 个数。加上最后一个块的输出和对数概率（$512\times33=16{,}896$），反向传播要读取 377,344 个数，在 float64 下为 3,018,752 字节。如动手计算所统计，自动求导保存了 2,502,920 字节。每个块中它保存的张量与此相同，只是没有 $z$，共 139,264 个数，因为 ReLU 的导数只需要知道输出在哪里为正，而输出本身就表明了这一点。此外它还保存因果掩码，即两个块共享的 256 个单字节元素；词元 id 和目标，即 512 个各占 8 字节的整数；以及损失保存的一个 8 字节标量。
@@ -67,11 +73,11 @@ same(8*(2*blka_ + bt_*32 + bt_*33) + 16*16 + 2*bt_*8 + 8, 2502920)
 
 ## AdamW、参数组与学习率调度 {#optimiser}
 
-`torch.optim.AdamW` 就是模块 5 的优化器。在 PyTorch 2.16 的源码中（`torch/optim/adam.py`，`AdamW` 以解耦权重衰减的方式运行它），一步更新先把每个参数乘以 $1-\eta\lambda$，用新梯度更新矩 $m$ 和 $v$，修正它们因从零开始而产生的偏差，再减去 Adam 步：
+在 `torch.optim.AdamW` 中，`grad is None` 的参数会被跳过。只要参数有梯度张量，即使其中某些行全为零，PyTorch 也会施加解耦权重衰减，更新两个矩并校正初始偏差，按下式更新参数。
 $$
 \theta\leftarrow\theta(1-\eta\lambda)-\frac{\eta\,\hat m}{\sqrt{\hat v}+\epsilon}.
 $$
-这就是[模块 5 的更新](../llm/module_05_ZH.html#adamw) $\theta\leftarrow\theta-\eta(\hat m/(\sqrt{\hat v}+\epsilon)+\lambda\theta)$ 重新整理后的形式，即 Loshchilov 和 Hutter（2019）的解耦权重衰减。有两个推论很重要。第一，默认值不是预训练用的值：默认是 `betas=(0.9, 0.999)` 和 `weight_decay=0.01`，而预训练通常用 $\beta_2=0.95$ 和 $\lambda=0.1$，所以每一项都要自己设置。第二，衰减要乘以学习率：在 $\eta=3\times10^{-3}$ 时，$\lambda=0.1$ 每步把权重缩小 $3\times10^{-4}$，学习率调度把 $\eta$ 降下来之后缩小得更少。优化器为每个参数保存它的**状态**（state），即两个矩和一个步数计数，`opt.state_dict()` 会把它们返回给检查点：在 float32 下，每个参数除了权重的 4 字节，还要多 8 字节。
+展开就得到[第 5 模块的更新式](../llm/module_05_ZH.html#adamw) $\theta\leftarrow\theta-\eta(\hat m/(\sqrt{\hat v}+\epsilon)+\lambda\theta)$。请显式设置选项。这里用 $\beta_2=0.95$ 和 $\lambda=0.1$，PyTorch 的默认值为 `betas=(0.9, 0.999)` 和 `weight_decay=0.01`。当 $\eta=3\times10^{-3}$ 时，单是衰减就会在每一步减去当前权重的 $3\times10^{-4}$。每个 float32 权重占 4 字节，两个 float32 矩再占 8 字节。优化器还会为每个更新过的参数张量保存步数。
 
 优化器接受一个**参数组**（parameter group）列表，每个参数组是一个字典，包含一些参数以及为它们覆盖默认值的选项。预训练使用两个组，一个带权重衰减，一个不带，而不同的代码库在不同的地方划这条线：
 
@@ -81,7 +87,9 @@ $$
 | minGPT、本系列 | 线性层的矩阵 | 偏置、增益、嵌入 |
 | OLMo 2 7B | 线性层的矩阵、归一化增益 | 嵌入 |
 
-大多数代码不衰减增益和偏置：衰减把参数拉向 0，而归一化增益的中性值是 1，况且两者只占参数的极小一部分。OLMo 2 的配置却照样衰减它的归一化增益（`decay_norm_and_bias: true`）。真正需要选择的是嵌入。nanoGPT 的 `configure_optimizers` 衰减所有二维及以上的张量，即“all weight tensors in matmuls + embeddings”，而它的前身 minGPT 不衰减 `nn.Embedding`。OLMo 2（Team OLMo 等，2024）不再衰减嵌入，并说明了原因：衰减让词元嵌入缩得非常小，而层归一化的雅可比矩阵与其输入的范数成反比，在最初几层中，这个输入主要就是嵌入，所以嵌入很小会使那里的梯度很大。他们衰减嵌入的那次训练有更多损失尖峰，尖峰分数为 0.16，不衰减时为 0.092。核心代码的文档字符串针对嵌入输入的那张表补充了第二个理由：AdamW 每一步都衰减每一行，而一行的梯度只在 batch 中含有其词元的那些步才不为零，所以罕见词元的那一行被衰减的次数远多于它学习的次数（练习 1.3）。使用绑定的嵌入时，核心代码把共享矩阵当作嵌入，不衰减它；nanoGPT 则衰减它。
+这项选择对大嵌入表尤其重要。[OLMo 2 第 3.4.2 节](https://arxiv.org/html/2501.00656v2) 报告，对嵌入施加衰减时，尖峰得分为 0.16，关闭后为 0.092。作者观察到嵌入向量逐渐缩短。归一化层要除以从输入估计出的尺度，输入越小，梯度就可能放得越大，直到用于稳定计算的小常数开始起明显作用。这是一次对照实验给出的证据。
+
+未绑定的输入嵌入表还能说明另一个效应。只有稀有词元出现在输入中，查表操作才会给它带来新的梯度。即使两次出现之间没有新梯度，使用稠密梯度的 AdamW 仍可能通过衰减和已有动量改变这一行（练习 1.3）。权重绑定后，输出端的 softmax 还会给未出现的词元所在的行贡献梯度。这里的优化器只把共享权重计入一次，放进不衰减组。
 
 ::: example 124M 模型的参数组
 本系列的 124M 模型有 12 个块，每个块有四个 $768\times768$ 的注意力矩阵和三个 $768\times2{,}048$ 的 SwiGLU（门控线性单元）矩阵：共 84 个矩阵，包含 84,934,656 个参数，核心代码对它们做衰减。它不衰减绑定的嵌入（$50{,}304\times768=38{,}633{,}472$），也不衰减 25 个长度为 768 的均方根归一化（RMSNorm）增益（每个块两个，再加最后一个，共 19,200 个）：共 26 个张量、38,652,672 个参数。所以模型的 68.7% 被衰减。按 nanoGPT 的规则，嵌入也会被衰减，即 123,568,128 个参数，占 99.98%。动手计算在 meta 设备（meta device）上构建这个模型，统计出同样的结果。
@@ -99,7 +107,9 @@ rounds(Rational(123568128, 123587328)*100, "99.98")
 ```
 :::
 
-学习率每一步都在变。PyTorch 的调度器对象（在 `torch.optim.lr_scheduler` 中）会替你改变它；核心代码则把学习率调度写成步数的普通函数，返回峰值学习率的倍数，即 `wsd`（预热-稳定-衰减）或 `cosine`，也就是[基础模型与预训练，模块 11](../llm/module_11_ZH.html#schedules) 中的那些形状，并像 nanoGPT 那样在每一步开始时据此设置每个组的 `lr`。区别在恢复训练时显现。函数唯一的状态是步数，而检查点本来就保存步数（模块 2）；调度器对象却有自己的状态，还有一个必须弄对的调用顺序。如动手计算所核对的，把 `LambdaLR` 包在同一个函数外面会给出同样的学习率，前提是每个优化器步在 `opt.step()` 之后调用一次 `scheduler.step()`。如果在它之前调用，就会跳过第一个学习率，PyTorch 会发出警告；如果每个微批量（micro-batch）调用一次，它就会比应有的速度快若干倍，倍数等于微批量的个数。它的 `state_dict()` 保存步数计数，但只有当函数是可调用对象、而不是普通函数或 lambda 时，才会保存这个函数。
+学习率既可以变化，也可以在一段时间内保持不变。核心代码把[《基础模型与预训练》第 11 模块的调度](../llm/module_11_ZH.html#schedules)写成优化步数的函数，每步开始时设置各组的 `lr`。续训要保存已完成的步数和调度配置，包括计划结束的步数。改动终点，下一步的学习率就可能改变。
+
+下面的例子让 `LambdaLR` 与从 1 开始的步号对齐。每次更新时，在 `opt.step()` 之后调用一次 `scheduler.step()`。在首次更新前调用会跳过一个学习率，按微批次调用则会使调度推进过快。检查点应包括调度器状态。加载时还要重建相同的学习率函数，因为状态字典会省略普通函数和 lambda 表达式。
 
 ```python norun
 for step in range(start, tc.steps):     # the core: the rate is a function of the step
@@ -131,11 +141,11 @@ same(Rational(301 - 301, 60), 0)
 
 ## 随机种子、线程与比较什么 {#determinism}
 
-如果一次训练在同一台机器、同样的软件上每次运行都逐位给出相同的数值，它就是**可复现的**（reproducible）。这很值得拥有：一个效果小于两次训练之间噪声的改动，只有对照一个精确的基线才能显现；而精确恢复（exact resume，模块 2）也只能对照一次不中断的训练来检验。有三件事决定可复现性。
+续训实验要求在固定环境下反复运行得到完全相同的数值。这是一项相当严格的复现要求。下面看需要控制的三个因素。
 
 第一是随机数。`torch.manual_seed(s)` 为 PyTorch 在 CPU 和每块 GPU 上的随机数生成器设置随机种子（seed）；Python 的 `random` 和 NumPy 各有自己的生成器。核心代码紧挨在构建模型之前为 PyTorch 设置随机种子，因为初始权重就是生成器接下来抽出的数：事先多抽一次就会让每个权重都偏移，动手计算展示了这一点。数据顺序和采样使用各自的生成器，即数据加载器（loader）中的 `numpy.random.Generator` 和 `generate` 中的 `torch.Generator`，它们的状态可以随检查点一起保存（模块 2）。在多进程的训练中，每个 rank（进程编号）都必须构建同样的模型：DDP 在包装模型时会广播 rank 0 的权重，但 FSDP2 不会（模块 5 和 6）。
 
-第二是加法的顺序。浮点加法不满足结合律：同样的数按另一种顺序相加，舍入结果可能不同（[AI 系统，模块 2](../ai-systems/module_02_ZH.html#ai)）。PyTorch 的 CPU kernel 以及它们下面的矩阵库会把大的求和分给多个线程，所以顺序取决于线程数。编写项目的核心代码时，在核对本系列的那台机器上，默认模型训练 30 步后的损失在一个线程下是 7.38393，两个线程下是 7.38499，四个线程下是 7.38494：每一个都可以重复，彼此却都不同，而四个线程的训练速度是一个线程的 2.5 到 3 倍。所以核心代码在导入时调用 `torch.set_num_threads(1)`，它的核对示例都在单线程下运行。在 GPU 上，线程数以千计，有些 kernel 是非确定性的，其中许多是因为它们用原子操作做加法，而原子操作的顺序每次运行都会变；PyTorch 的文档列出的有 FlashAttention 的反向传播、`index_add_` 以及 CUDA 上 `nn.Embedding` 的梯度，等等。`torch.use_deterministic_algorithms(True)` 让 PyTorch 在有确定性 kernel 的地方使用它们（速度更慢），在没有的地方报错。
+第二，浮点加法的结果取决于[求和顺序](../ai-systems/module_02_ZH.html#ai)。改变 CPU 线程数可能改变各部分和相加的先后顺序。例子中使用 `torch.set_num_threads(1)`。即使固定种子且只用一个 CPU 线程，也无法保证任意运算都具有确定性。有些 GPU 内核并发更新数据，执行顺序可能随运行而变。对适用的运算，`torch.use_deterministic_algorithms(True)` 会选取确定性实现，找不到时则报错。
 
 第三是机器。PyTorch 的文档只承诺这么多：即使随机种子相同，也不保证不同版本、不同平台之间，或者 CPU 与 GPU 之间的结果相同。即使是单线程的 CPU 代码，也会根据处理器的指令集选择 kernel，而不同的 kernel 相加的顺序不同。
 
@@ -158,12 +168,12 @@ holds(float(2**53) + (1 + 1) == float(2**53) + 2)
 ```
 :::
 
-所以本系列用三种方式做比较。在同一台机器上，逐位比较（`torch.equal`）：恢复的训练必须与不中断的训练完全相同。在两种实现之间，用 float64 比较：如果移植版本只相差几个**末位单位**（unit in the last place，ulp），即被比较的数值处浮点数的间距，那它做的就是同一个计算。在不同精度、线程数、机器和进程数之间，用损失比较，并留有容差，绝不用训练后的 float32 权重比较。
+要根据问题选检验方法。受控续训时，单独核对数据类型，再用 `torch.equal` 检验数值是否完全相等。不同类型的相同数值也能通过这个检验，NaN 则不相等。验证移植时，先用相同输入在 float64 下对照损失和梯度，再核对训练过程中的几个节点。跨精度或归约顺序比较时，给损失设定容差并检查曲线。经过多次更新，单个 float32 权重的差异可能越来越大。
 
 ::: example 一个末位单位
-模块 5 在初始化时的损失为 3.515 奈特，位于 2 和 4 之间，在这个范围内 float64 的数相差 $2^{-51}\approx4.4\times10^{-16}$，float32 的数相差 $2^{-22}\approx2.4\times10^{-7}$。一个移植版本的损失与 NumPy 的相差两个末位单位，即 $8.9\times10^{-16}$，说明它以略有不同的顺序做了同样的算术。在 float64 中相差 $10^{-6}$ 就是 bug，尽管保留三位小数时看不出来；在 float32 中这只是四个末位单位，说明不了什么。
+初始损失为 3.524 纳特，介于 2 和 4 之间。这个区间内相邻浮点数的间距，即一个**末位单位**（ULP），在 float64 下为 $2^{-51}\approx4.4\times10^{-16}$，在 float32 下为 $2^{-22}\approx2.4\times10^{-7}$。两个 float64 末位单位的差异为 $8.9\times10^{-16}$，舍入可以解释这一量级的差异。即使一个损失值完全吻合，也可能掩盖梯度错误。这次 float64 检验若相差 $10^{-6}$，就值得排查，而在 float32 下这只相当于约四个末位单位。
 ```check
-holds(2 <= 3.515286887891 < 4)
+holds(2 <= 3.523916932661 < 4)
 rounds(Float(2)**-51*10**16, "4.4")
 rounds(Float(2)**-22*10**7, "2.4")
 rounds(2*Float(2)**-51*10**16, "8.9")
@@ -289,7 +299,7 @@ def loss_and_grads(p, X, Y):
 
 
 def batch(ids, size, rs):
-    starts = rs.integers(0, len(ids) - T - 1, size)
+    starts = rs.integers(0, len(ids) - T, size)  # high is exclusive, include the last complete target
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
@@ -331,8 +341,8 @@ print("held-out bits per token after 0, 100, 300 and 1000 steps:", "  ".join(f"{
 ```
 ```output
 Module 5's decoder: 20 arrays, 19,233 parameters, float64
-loss on a batch of 32 sequences of 16 tokens: 3.515286887891 nats; its backward pass reads 3,018,752 bytes of caches
-held-out bits per token after 0, 100, 300 and 1000 steps: 5.070  2.807  2.520  2.479
+loss on a batch of 32 sequences of 16 tokens: 3.523916932661 nats; its backward pass reads 3,018,752 bytes of caches
+held-out bits per token after 0, 100, 300 and 1000 steps: 5.070  2.790  2.536  2.479
 ```
 
 逐行移植版本：同样的数组作为 `nn.Parameter` 放进一个 `ParameterDict`，前向传播用张量运算写成，完全没有反向传播。一个保存张量的钩子（saved-tensor hook）记录自动求导保存了什么：
@@ -373,23 +383,23 @@ def lm_loss_of(model, X, Y):
 
 toy = ToyDecoder(p0)
 saved = []   # every tensor the forward pass keeps for the backward pass
-with torch.autograd.graph.saved_tensors_hooks(lambda t: saved.append(t) or t, lambda t: t):
+with torch.autograd.graph.saved_tensors_hooks(lambda t: saved.append(t.detach()) or t.detach(), lambda t: t):
     loss = lm_loss_of(toy, X, Y)   # the forward pass records the graph of operations ...
 loss.backward()                    # ... and backward() walks it in reverse, filling each parameter's .grad
-weights, kept = {id(q) for q in toy.parameters()}, {}
+weights, kept = {q.untyped_storage().data_ptr() for q in toy.parameters()}, {}
 for t in saved:                    # leave out the weights themselves, and tensors kept twice
-    if id(t) not in weights:
+    if t.untyped_storage().data_ptr() not in weights:
         kept[t.untyped_storage().data_ptr()] = t.untyped_storage().nbytes()
 dg = max(np.abs(toy.p[name].grad.numpy() - g).max() for name, g in np_grads.items())
 print(f"PyTorch, float64: loss {loss.item():.12f} nats, {abs(loss.item() - np_loss) / math.ulp(np_loss):.0f} "
       f"units in the last place from NumPy's")
 print(f"largest gradient difference {dg:.0e}, of gradients up to {max(np.abs(g).max() for g in np_grads.values()):.3f}")
-print(f"autograd kept {len(kept)} tensors, {sum(kept.values()):,} bytes, for the backward pass")
+print(f"autograd kept {len(kept)} non-parameter storages, {sum(kept.values()):,} bytes, for the backward pass")
 ```
 ```output
-PyTorch, float64: loss 3.515286887891 nats, 2 units in the last place from NumPy's
-largest gradient difference 6e-17, of gradients up to 0.121
-autograd kept 22 tensors, 2,502,920 bytes, for the backward pass
+PyTorch, float64: loss 3.523916932661 nats, 0 units in the last place from NumPy's
+largest gradient difference 1e-16, of gradients up to 0.123
+autograd kept 22 non-parameter storages, 2,502,920 bytes, for the backward pass
 ```
 
 项目的模型，从 `core.py` 复制而来，配置成模块 5 的解码器，并通过 state dict 加载模块 5 的权重：
@@ -659,7 +669,7 @@ print(f"the series' 124M model: {big.num_params():,} parameters; weight decay on
 ```output
 core.GPT as Module 5's decoder: 20 tensors in its state dict, 19,233 parameters
   tok_emb.weight (33, 32), pos_emb.weight (16, 32), blocks.0.attn.wq.weight (32, 32), blocks.0.attn.wk.weight (32, 32), blocks.0.attn.wv.weight (32, 32), blocks.0.attn.wo.weight (32, 32), blocks.0.mlp.w1.weight (64, 32)
-loss 3.515286887891 nats, 1 unit in the last place from NumPy's; largest gradient difference 6e-17
+loss 3.523916932661 nats, 1 unit in the last place from NumPy's; largest gradient difference 1e-16
 seed 0 again: the same weights True | one draw earlier: the same weights False
 the series' 124M model: 123,587,328 parameters; weight decay on 84 matrices, 84,934,656 (68.7%); none on 26 tensors, 38,652,672
 ```
@@ -726,31 +736,31 @@ for label, model, optimizer in runs:
     opt = optimizer(model)
     curve = train_torch(model, opt)
     dw = np.concatenate([np.abs(w - p_np[name]).ravel() for name, w in weights_of(model).items()])
-    print(f"  {label:38s}{'  '.join(f'{c:.3f}' for c in curve)}   bits within {max(abs(a - b) for a, b in zip(curve, curve_np)):.0e},"
-          f" weights within {dw.max():.0e} (median {np.median(dw):.0e})")
+    print(f"  {label:38s}{'  '.join(f'{c:.3f}' for c in curve)}   max gap in bits {max(abs(a - b) for a, b in zip(curve, curve_np)):.0e},"
+          f" max weight gap {dw.max():.0e} (median {np.median(dw):.0e})")
 state = opt.state_dict()["state"]
 print(f"AdamW's state: {len(state)} entries, each {sorted(state[0])}: "
-      f"{sum(s['exp_avg'].numel() + s['exp_avg_sq'].numel() for s in state.values()):,} numbers")
+      f"{sum(s['exp_avg'].numel() + s['exp_avg_sq'].numel() for s in state.values()):,} moment entries")
 ```
 ```output
 learning rate at steps 1, 30, 242, 270, 300: 1.00e-04  3.00e-03  2.95e-03  1.55e-03  5.00e-05 | LambdaLR agrees at all 300 steps: True
 held-out bits per token after 0, 100, 300 and 1000 steps
-  NumPy, Module 5                       5.070  2.807  2.520  2.479
-  direct port, float64                  5.070  2.807  2.520  2.479   bits within 2e-14, weights within 3e-12 (median 7e-14)
-  core.GPT, float64                     5.070  2.807  2.520  2.479   bits within 2e-14, weights within 3e-12 (median 7e-14)
-  core.GPT, float32                     5.070  2.807  2.520  2.479   bits within 7e-04, weights within 4e-01 (median 1e-02)
-  core.GPT, float32, the core's groups  5.070  2.807  2.518  2.480   bits within 2e-03, weights within 3e-01 (median 1e-02)
-AdamW's state: 20 entries, each ['exp_avg', 'exp_avg_sq', 'step']: 38,466 numbers
+  NumPy, Module 5                       5.070  2.790  2.536  2.479
+  direct port, float64                  5.070  2.790  2.536  2.479   max gap in bits 1e-14, max weight gap 8e-13 (median 2e-14)
+  core.GPT, float64                     5.070  2.790  2.536  2.479   max gap in bits 1e-14, max weight gap 7e-13 (median 2e-14)
+  core.GPT, float32                     5.070  2.790  2.535  2.480   max gap in bits 1e-03, max weight gap 4e-01 (median 1e-02)
+  core.GPT, float32, the core's groups  5.070  2.789  2.532  2.481   max gap in bits 4e-03, max weight gap 3e-01 (median 1e-02)
+AdamW's state: 20 entries, each ['exp_avg', 'exp_avg_sq', 'step']: 38,466 moment entries
 ```
 :::
 
-两个移植版本就是模块 5 的解码器。初始化时，它们的损失与 NumPy 的分别相差两个和一个末位单位，梯度最多相差 $6\times10^{-17}$，而最大的梯度是 0.121。在同样的 batch 上训练 1,000 步后，两次 float64 训练都打印出模块 5 的留出曲线 5.070、2.807、2.520 和 2.479 比特，每一位都相同，差别在 $2\times10^{-14}$ 比特之内，它们的权重最终与 NumPy 的相差不超过 $3\times10^{-12}$。几种实现只在舍入上不同，这种差别经过 1,000 步有所增长，但仍在小数点后第十二位。所以，设置为 `norm="none"`、可学习的位置嵌入、宽度 64 的 ReLU MLP、单头、不绑定的输出层并带偏置的项目 `GPT`，就是基础模型与预训练所训练的那个模型；以后对它的每一处改动，从模块 4 换成现代解码器开始，都以这里为起点来衡量。
+两种 float64 移植在四个测量点上都与 NumPy 曲线吻合。在本页的参考 CPU（macOS）上，初始损失与 NumPy 的差异分别为零个和一个末位单位。梯度最大绝对值为 0.123，最大梯度差约为 $10^{-16}$。1,000 步之后，权重最大差异小于 $10^{-12}$。这些比较采用相同的架构、输入批次、衰减分组和学习率。只改变其中一项，就能做一次新的对照实验。
 
-float32 训练展示了另一面。它的留出损失最终仍是 2.479 比特，在每个点上都与 NumPy 的相差不到 $7\times10^{-4}$，但它的权重最终与 NumPy 的中位数相差 $10^{-2}$，最多相差 0.4。权重上的微小差别会改变下一个梯度，进而改变下一步的权重；经过 1,000 步，float32 的舍入发展成了另一组预测得同样好的权重。这就是那条规则的数字体现：用损失比较 float32 训练。这一行也最可能在你的机器上有所不同。把 PyTorch 的 kernel 限制为 AVX2，而不是这台机器的 AVX-512（`ATEN_CPU_CAPABILITY=avx2 MKL_ENABLE_INSTRUCTIONS=AVX2`），它在第 300 步的读数为 2.518 比特，最后仍是 2.479；float64 的几行保持了曲线上打印出的每一位，两个移植版本相差的末位单位数则互换为一和二。
+保持第 5 模块的分组，换成 float32，最终得到每个词元 2.480 比特，接近 float64 的 2.479。可是权重绝对差的中位数为 $10^{-2}$，最大值约为 0.4。一次更新中的微小变化会改变下一步的梯度。即使只用一个线程，换一台 CPU 也可能看到不同的末几位。
 
-用核心代码自己的参数组（不衰减 $E$ 和 $P$）时，float32 训练最终为 2.480 比特，在每个点上与模块 5 的曲线相差不到 $2\times10^{-3}$：不超过 float32 在不同机器之间的波动。在只有 33 个词的语言中，几乎每个含 512 个目标的 batch 都会出现每一个词，所以嵌入的衰减没什么可侵蚀的；不衰减嵌入的理由针对的是大词表，在大词表中大多数词元都很罕见。
+换成核心代码的分组，$E$ 和 $P$ 不再衰减。这次 float32 训练结束时的损失为每个词元 2.481 比特。仅凭词表大小为 33 的一次训练，很难为大得多的词表选定衰减策略。
 
-线程数是动手计算无法展示的唯一差异来源，因为它打印的结果会随机器而变；模块 5 的矩阵也太小，PyTorch 不会把它们分给多个线程。更大的求和能显示出来。在任何机器上运行下面的代码：
+把求和规模放大，观察并行归约的影响。结果取决于 CPU 和所用的库。
 
 ```python norun
 x = torch.randn(2**22, generator=torch.Generator().manual_seed(0))   # 4,194,304 numbers
@@ -772,7 +782,7 @@ torch.use_deterministic_algorithms(True)   # on a GPU: deterministic kernels, or
 :::: exercise 检查点有多大 {#ex-1-1} ★
 本系列 124M 模型的 123,587,328 个权重在 float32 和 float64 下各占多少字节？一个能让训练从中恢复的检查点包含 float32 权重和 AdamW 的两个矩：它有多大？为什么只保存权重不行？
 ::: solution
-float32 下为 $4\times123{,}587{,}328=494{,}349{,}312$ 字节，即 494 MB；float64 下是它的两倍，988,698,624 字节，即 989 MB。float32 的权重加两个矩是每个参数 12 字节，共 1,483,047,936 字节，即 1.48 GB，也就是模块 9 中 124M 计划的完整检查点。只保存权重不行，因为下一次更新要用一个矩的估计除以另一个：矩被清零后重新开始的训练，在第一步会对每个权重走大约一个学习率大小的一步，无论其梯度如何（[基础模型与预训练，模块 5](../llm/module_05_ZH.html#adamw)），因此它并没有延续它声称要恢复的那次训练。对模块 5 的解码器，同样的检查点是 $12\times19{,}233=230{,}796$ 字节。
+float32 权重占 $4\times123{,}587{,}328=494{,}349{,}312$ 字节（494 MB）。float64 翻倍，达到 988,698,624 字节（989 MB）。用 float32 保存权重和两个矩，每个参数占 12 字节，共 1,483,047,936 字节（1.48 GB）。小解码器的相应数据量为 $12\times19{,}233=230{,}796$ 字节。供续训用的完整检查点还需要优化器的步数、配置、数据位置和相关随机数生成器的状态。重置矩和步数会改变 [AdamW 更新](../llm/module_05_ZH.html#adamw)。梯度绝对值远大于稳定项时，仅第一步的自适应项就会使权重移动约一个学习率的大小。
 ```check
 same(4*123587328, 494349312)
 rounds(Rational(494349312, 10**6), "494")
@@ -808,7 +818,7 @@ rounds(Rational(38633472, 123587328)*100, "31.3")
 :::: exercise 衰减把从未出现的行缩小多少 {#ex-1-3} ★★★
 按模块 5 或 nanoGPT 的规则，输入嵌入会被衰减。在一个有独立输出矩阵的模型中（例如模块 5 的模型），取输入嵌入中一个从未出现的词元所对应的行：它的梯度始终为零。证明此时 PyTorch 的 AdamW 在每一步 $t$ 把这一行乘以 $1-\eta_t\lambda$，此外什么也不做，因此一次训练之后它缩小为原来的约 $e^{-\lambda\sum_t\eta_t}$。求核心代码默认学习率调度（300 步，峰值 $3\times10^{-3}$，预热 30 步，在最后 60 步上衰减，$\lambda=0.1$）下的这个因子，以及 124M 计划的 19,073 步在 nanoGPT 的峰值 $6\times10^{-4}$ 下的因子，其中用模块 4 的 715 个预热步，并像核心代码那样在最后 20% 的步数上衰减。罕见词元的那一行会怎样？
 ::: solution
-每一步都有 $g=0$，矩始终为零，所以 Adam 步为 $0/(0+\epsilon)=0$，只有衰减起作用：$\theta\leftarrow\theta(1-\eta_t\lambda)$。训练结束后，这一行被乘以 $\prod_t(1-\eta_t\lambda)$，又因为 $x$ 很小时 $\ln(1-x)\approx-x$，它约等于 $e^{-\lambda\sum_t\eta_t}$。核心代码的默认学习率调度中，乘数在预热阶段之和为 $15.5$（$\sum_{s=1}^{30}s/30$），在稳定阶段为 210，在衰减阶段为 $30.5$（$\sum_{k=1}^{60}k/60$），共 256，所以 $\lambda\sum_t\eta_t=0.1\times3\times10^{-3}\times256=0.0768$，这一行保留其长度的 $e^{-0.0768}\approx0.926$；精确的乘积也是 0.926。对 124M 计划，衰减从第 $19{,}073-3{,}815=15{,}258$ 步之后开始：乘数在预热阶段之和为 358，在稳定阶段为 14,543，在衰减阶段为 1,908，共 16,809，所以 $\lambda\sum_t\eta_t=1.01$，这一行保留其长度的 0.365。罕见词元的那一行只在 batch 中含有该词元的那些步学习，在其余所有步中都被衰减；在两次出现之间，它被拉向零，这就是核心代码的规则通过不衰减嵌入而避免的侵蚀。对于根本不出现的词元，这种收缩并无害处。
+每一步都有 $g=0$，矩始终为零，所以 Adam 步为 $0/(0+\epsilon)=0$，只有衰减起作用：$\theta\leftarrow\theta(1-\eta_t\lambda)$。训练结束后，这一行被乘以 $\prod_t(1-\eta_t\lambda)$，又因为 $x$ 很小时 $\ln(1-x)\approx-x$，它约等于 $e^{-\lambda\sum_t\eta_t}$。核心代码的默认学习率调度中，乘数在预热阶段之和为 $15.5$（$\sum_{s=1}^{30}s/30$），在稳定阶段为 210，在衰减阶段为 $30.5$（$\sum_{k=1}^{60}k/60$），共 256，所以 $\lambda\sum_t\eta_t=0.1\times3\times10^{-3}\times256=0.0768$，这一行保留其长度的 $e^{-0.0768}\approx0.926$；精确的乘积也是 0.926。对 124M 计划，衰减从第 $19{,}073-3{,}815=15{,}258$ 步之后开始：乘数在预热阶段之和为 358，在稳定阶段为 14,543，在衰减阶段为 1,908，共 16,809，所以 $\lambda\sum_t\eta_t=1.01$，这一行保留其长度的 0.365。若先前累积的矩不为零，这个简单乘积就无法描述完整的更新过程。若与输出头绑定，即使在两次查表之间，这一行也可能收到梯度。
 ```check
 w3_ = [Rational(s0_ + 1, 30) if s0_ < 30 else (1 if s0_ < 240 else Rational(300 - s0_, 60)) for s0_ in range(300)]
 same(sum(w3_[:30]), Rational(31, 2))
@@ -840,13 +850,13 @@ rounds(exp(-Rational(1, 10)*Rational(6, 10000)*tot3_), "0.365")
 ```quiz
 ? 一个 NumPy 模型的 PyTorch 移植版本，在同样的权重上用 float64 运行，给出的损失为 3.5，与 NumPy 的相差 $4.4\times10^{-16}$。这说明什么？
 - [ ] 什么也说明不了：差值应当恰好为零
-- [x] 两者做的是同样的算术：差值是一个末位单位
+- [x] 差异为一个末位单位，符合舍入误差的量级
 - [ ] 移植版本的某一层有个小 bug
-> 在 2 和 4 之间，float64 的数相差 $2^{-51}\approx4.4\times10^{-16}$；bug 会表现为大得多的差值。
+> 在 2 和 4 之间，float64 的间距为 $2^{-51}\approx4.4\times10^{-16}$。还要检查梯度和其他输入，才能对移植有信心。
 
 ? 为什么本系列不衰减嵌入表？
 - [ ] 嵌入没有梯度
-- [x] 衰减每一步都作用于每一行，而输入嵌入的一行只在其词元出现时才学习；OLMo 2 发现被衰减的嵌入会缩小，并带来更多损失尖峰
+- [x] 衰减会使两次查表之间的嵌入向量趋于缩短。OLMo 2 报告对嵌入施加衰减时尖峰更多。
 - [ ] PyTorch 的 AdamW 无法衰减嵌入
 > nanoGPT 和基础模型与预训练模块 5 会衰减嵌入；minGPT、OLMo 2 和核心代码不会。
 
@@ -854,5 +864,5 @@ rounds(exp(-Rational(1, 10)*Rational(6, 10000)*tot3_), "0.365")
 - [ ] 权重，逐位相同
 - [ ] 权重，相差在约 $10^{-6}$ 以内
 - [x] 损失，在一定容差内相符；权重可能相差很远
-> 在本课中，仅 float32 的舍入就让训练后的权重与 float64 训练的相差多达 0.4，而留出损失的差别保持在 $7\times10^{-4}$ 比特之内。
+> 沿用第 5 模块分组的 float32 训练，最终损失约为每个词元 2.480 比特，个别权重与 NumPy 的差异却达到约 0.4。
 ```

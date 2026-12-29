@@ -84,7 +84,7 @@ Report 78 out of 100 overall and 66 out of 88, or 75%, after removing the known 
 
 Use [Foundation Models and Pre-training](../../llm/index.html) to study [contamination](../../llm/module_08_EN.html) and [base-model evaluation](../../llm/module_13_EN.html). In the [RoPE experiment](../../llm/module_19_EN.html#rope-window), compare the angular spans of pairs 34 and 35. In the [checkpoint experiment](../../llm/module_20_EN.html#checkpoint-lab), change only the restart time and explain why the best interval stays fixed.
 
-In [Pretraining in Practice](../../pretrain/index.html), start with a [single machine](../../pretrain/module_02_EN.html). Check that the same evaluation can be repeated before tackling the [124M model project](../../pretrain/module_12_EN.html).
+In [Pretraining in Practice](../../pretrain/index.html), [check the PyTorch port](../../pretrain/module_01_EN.html#tensors) and [restore the data loader](../../pretrain/module_02_EN.html#loader). Follow the [local launch instructions](../../pretrain/module_07_EN.html#mac-launch), then [interrupt a run](../../pretrain/module_08_EN.html#alive). Which step repeats after a failure at step 17 if the last checkpoint finished step 10? Check the recovered weights before tackling the [124M model project](../../pretrain/module_12_EN.html).
 
 ## 6. Will a faster kernel help? {#systems}
 

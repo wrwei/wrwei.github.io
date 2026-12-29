@@ -1,17 +1,24 @@
 # Pretraining in Practice
 
-Twelve lessons in English and simplified Chinese on running a pretraining job with the tools real teams use: PyTorch on one device made fast, then data, sharded, tensor, pipeline and context parallelism on many devices, launched on a cluster, checkpointed, monitored, evaluated and released. One project grows through the series, from Foundation Models and Pre-training's toy decoder to a GPT-2-small-class model planned from a budget. Every checked example runs on a CPU with Python, NumPy and PyTorch; several CPU processes stand in for several GPUs. GPU figures are cited from published runs. The plan behind the series is in PLAN.md.
+Twelve modules in English and simplified Chinese take a decoder from a NumPy reference through PyTorch training, parallelism, failure recovery, evaluation and release. The capstone plans a 124M-parameter run, checks the large model at initialisation and rehearses training with a small model. GPU and cluster templates are separate from the CPU experiments. The original design notes are in [PLAN.md](PLAN.md).
 
-For the full check, use Linux with local loopback communication, PyTorch with Gloo, NumPy, tokenizers and the Calculus Python and Node dependencies. The original CPU launchers for Modules 5–8 and 12 use `fork`. Run these commands from this directory.
+## Rebuild and verify
+
+Work from this directory with the [Calculus tools](../calculus/tools/) and their Python and Node dependencies installed. The CPU labs also need NumPy, PyTorch 2.16 with Gloo, and tokenizers 0.23.3. The macOS replay used Python 3.12, NumPy 2.4.6 and PyTorch 2.16.0. Run the following commands in a trusted checkout.
 
 ```sh
-python3 -I ../linear-algebra/tools/check.py --course .
-python3 -I ../linear-algebra/tools/check.py --course . --lang zh
-node ../linear-algebra/tools/build.mjs out/site .
+python3 -IB check_course.py --pack
+node ../linear-algebra/tools/build.mjs ../../docs/tutorials/pretrain .
+python3 -IB check_course.py
+python3 -IB check_mac.py --all
+python3 -sB project/test_equivalence.py
+node check_widgets.mjs ../../docs/tutorials
 ```
 
-Open out/site/index.html or out/site/index_ZH.html. The English check writes the Python download, out/pretrain-code.zip. If you change an example, run the check with `--update` to record its new output, and make the same change to the code and output blocks in both languages.
+The first command compares both editions, runs their numerical assertions, and packages the 12 scripts, two solution scripts, data, attribution and repository licence in `out/pretrain-code.zip`. The build copies that archive into the site. The next check compares the published scripts with both source editions and checks the copy buttons and output blocks in the rendered pages. When editing an experiment, review its output and update the reference in both languages.
 
-On macOS, `python3 -I check_mac.py` checks the alternative launcher in Module 7. It reads the copyable code in the English and Chinese pages, applies the edits to a temporary copy of the published Python download, runs the CPU experiment over `lo0` and compares the complete output with both editions. Other platforms check the snippet and syntax only. This additional check covers Module 7 only.
+Run the scripts from files with the data beside them. Modules 5–8 and 12 require local loopback communication. Their CPU launchers use `spawn` on macOS with Gloo on `lo0` and explicitly select `fork` on Linux. Run them in a terminal so a spawned Python interpreter can import the worker functions. The original project tests in `project/test_core.py` retain their Linux launcher.
 
-To publish, build into the site with `node ../linear-algebra/tools/build.mjs ../../docs/tutorials/pretrain .` after both checks pass.
+`check_mac.py` runs Module 7 by default. With `--all` it runs all 14 packaged programs in a temporary directory and compares them with both editions. It reports the lines where CPU rounding, sampled text, error reporting or a one-item evaluation difference fall within the documented comparison rules. Investigate further differences before changing the reference. Module 1 uses the revised sampling bounds from Foundation Models, Module 5. The equivalence test checks that dependency directly.
+
+The widget test uses Chrome and Puppeteer to exercise the layout, pipeline and checkpoint tools on narrow and wide screens. To test a separate MkDocs build, pass its `tutorials` directory to the same command.

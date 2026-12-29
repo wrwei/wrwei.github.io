@@ -5,16 +5,16 @@ minutes: 90
 needs: 本系列模块 5；基础模型与预训练，模块 12
 lead: 用 FSDP2 把训练状态分片到各个数据并行的 rank 上，测量每个 rank 持有什么、发送什么，并保存一个分片检查点，在不同数目的 rank 上恢复它。
 goals:
-  - 按 ZeRO 的三个阶段分摊混合精度 AdamW 每个参数的 16 字节，并逐一测量；在一个 8 GPU 的节点上，1B 模型的训练状态从每块 GPU 17.15 GB 降到 2.14 GB，而它 49.4 GB 的激活值原封不动
+  - 按 ZeRO 的三个阶段分摊混合精度 AdamW 每个参数的 16 字节，并测量 DDP、ZeRO-1 和 FSDP2；在一个 8 GPU 的节点上，1B 模型的训练状态从每块 GPU 17.15 GB 降到 2.14 GB，而估算的 49.4 GB 激活值和 logits原封不动
   - 配置 FSDP2 的 `fully_shard`、它的预取、`reshard_after_forward`、混合精度和 CPU 卸载，并统计每种选择发送多少数据：ZeRO-3 的元素数是 DDP 的 1.5 倍，权重以 bf16 收集时，每个微批量的字节数与 fp32 DDP 的一步相同
   - 用 `torch.distributed.checkpoint` 异步保存分片检查点，并在不同数目的 rank 上恢复它，接着训练的结果与不间断的运行只相差 float32 舍入误差
 ---
 
-数据并行（data parallelism；模块 5）让每个 rank（进程编号）都持有一份完整的训练状态：权重、权重的梯度和优化器的矩，对混合精度 AdamW 而言是每个参数 16 字节（[基础模型与预训练，模块 12](../llm/module_12_ZH.html#memory)）。在一个 8 GPU 的节点上训练本系列的 1B 模型，每块 GPU 都持有同样的 17.15 GB；而 Llama 2 7B 的 108 GB，无论由多少块 GPU 分担工作，都放不进任何一块 80 GB 的 GPU。零冗余优化器（ZeRO；Rajbhandari 等，2020）去掉了这些副本：每个 rank 只保留状态的一个分片（shard），其余部分在需要时再取来。本课先算账，再讲工程：PyTorch 实现全分片数据并行（FSDP）的 FSDP2（`fully_shard`，2.16 版）收集什么、何时收集，它的预取（prefetching）、混合精度和卸载（offload）策略，以及分片状态所需的分布式检查点（distributed checkpoint）。动手计算在四个 CPU 进程上运行这一切，并直接从张量统计每个 rank 持有和发送的数据。
+数据并行（data parallelism；模块 5）让每个 rank（进程编号）都持有一份完整的训练状态：权重、权重的梯度和优化器的矩，对混合精度 AdamW 而言是每个参数 16 字节（[基础模型与预训练，模块 12](../llm/module_12_ZH.html#memory)）。在一个 8 GPU 的节点上训练本系列的 1B 模型，每块 GPU 都持有同样的 17.15 GB；而 Llama 2 7B 的 108 GB，无论由多少块 GPU 分担工作，都放不进任何一块 80 GB 的 GPU。零冗余优化器（ZeRO；Rajbhandari 等，2020）去掉了这些副本：每个 rank 只保留状态的一个分片（shard），其余部分在需要时再取来。本课先算账，再讲工程：PyTorch 实现全分片数据并行（FSDP）的 FSDP2（`fully_shard`，2.16 版）收集什么、何时收集，它的预取（prefetching）、混合精度和卸载（offload）策略，以及分片状态所需的分布式检查点（distributed checkpoint）。动手计算最多用四个 CPU 进程测量张量大小，根据集合通信估算发送量。GPU 上的通信重叠与 CPU 卸载另作讨论。
 
 ## ZeRO：把 16 字节分摊开 {#zero}
 
-在 DDP 下，$W$ 个 rank 中的每一个都为每个参数存储一个 bf16 权重（2 字节）、它的 bf16 梯度（2 字节）以及优化器的 12 字节：一个 fp32 主权重（master weight）和 Adam 的两个 fp32 矩。只有梯度需要每个 rank 的贡献，而且每步只需要一次。Rajbhandari 等（2020）分三个逐级累加的阶段把其余部分分片，通常称为 ZeRO-1 到 ZeRO-3：**ZeRO-1** 对优化器状态分片，**ZeRO-2** 把梯度也分片，**ZeRO-3** 连权重也分片。[AI 系列模块 8](../ai/module_08_ZH.html#s9) 推导了这三个阶段。下面按每个 rank 每个参数的字节数列出它们：
+沿用 [ZeRO 论文](https://arxiv.org/abs/1910.02054)的计法，把 fp16 换成 bf16。在 DDP 下，$W$ 个 rank 中的每一个都为每个参数存储一个 bf16 权重（2 字节）、它的 bf16 梯度（2 字节）以及优化器的 12 字节：一个 fp32 主权重（master weight）和 Adam 的两个 fp32 矩。只有梯度需要每个 rank 的贡献，DDP 可以每步只同步一次。Rajbhandari 等（2020）分三个逐级累加的阶段对模型状态分片，通常称为 ZeRO-1 到 ZeRO-3：**ZeRO-1** 对优化器状态分片，**ZeRO-2** 把梯度也分片，**ZeRO-3** 连权重也分片。[AI 系列模块 8](../ai/module_08_ZH.html#s9) 推导了这三个阶段。下面按每个 rank 每个参数的字节数列出它们：
 
 | 阶段 | 新增分片的部分 | ZeRO 的 2 + 2 + 12 | PyTorch 的 4 + 4 + 8 |
 |---|---|---|---|
@@ -23,12 +23,12 @@ goals:
 | ZeRO-2 | 梯度 | $2+14/W$ | $4+12/W$ |
 | ZeRO-3（FSDP） | 权重 | $16/W$ | $16/W$ |
 
-之所以有两列，是因为这 16 字节有两种凑法。ZeRO 的计法在 fp32 主权重之外保留 bf16 的权重和梯度。本项目的训练代码所用的 PyTorch 自动混合精度（autocast；模块 3）和 FSDP2，都把 fp32 权重作为唯一一份长期保存的副本，梯度也是 fp32，计算时才转换为 bf16：4 + 4 + 8。完全分片时，两者都是 $16/W$。部分分片的阶段则有差别，因为它们留着不分片的部分不同：按 PyTorch 的计法，ZeRO-1 在每个 rank 上保留每个参数 8 字节，而不是 4 字节。
+之所以有两列，是因为这 16 字节有两种凑法。ZeRO 的计法在 fp32 主权重之外保留 bf16 的权重和梯度。本项目的训练代码所用的 PyTorch 自动混合精度（autocast；模块 3）和本课配置下的 FSDP2 都把 fp32 权重作为唯一一份长期保存的副本，梯度也是 fp32，计算时才转换为 bf16：4 + 4 + 8。完全分片时，两者都是 $16/W$。部分分片的阶段则有差别，因为它们留着不分片的部分不同：按 PyTorch 的计法，ZeRO-1 在每个 rank 上保留每个参数 8 字节，而不是 4 字节。
 
-通信量取决于每个 rank 拥有什么。DDP 的全归约（all-reduce）是一次 reduce-scatter 加上随后的一次 all-gather，每一趟都让整个梯度，即 $N$ 个元素，流经每个 rank；按环（ring）算法，每个 rank 每趟发出其中的 $(W-1)/W$（[AI 系统，模块 7](../ai-systems/module_07_ZH.html#collectives)）。在阶段 1 和 2 中，一个 rank 只需要自己那个分片上的梯度之和，所以梯度做 reduce-scatter；它更新自己那个分片的权重，再由一次 all-gather 把新权重交给每个 rank：共 $2N$ 个元素，与 DDP 相同。在阶段 3 中，没有哪个 rank 保留完整的权重，所以每一层的权重在其前向传播之前做一次 all-gather，在其反向传播之前再做一次，每次用完就丢弃，梯度则像前面一样做 reduce-scatter：共 $3N$，是 DDP 的 1.5 倍。这就是换来 $1/W$ 的代价。
+通信量取决于每个 rank 拥有什么。把 DDP 的全归约（all-reduce）看作一次 reduce-scatter 加上随后的一次 all-gather，每一趟都按完整梯度的 $N$ 个元素来计；按环（ring）算法，每个 rank 每趟发出其中的 $(W-1)/W$（[AI 系统，模块 7](../ai-systems/module_07_ZH.html#collectives)）。在阶段 1 和 2 的理想调度中，一个 rank 只需要自己那个分片上的梯度之和，所以梯度做 reduce-scatter；它更新自己那个分片的权重，再由一次 all-gather 把新权重交给每个 rank：共 $2N$ 个元素，与 DDP 相同。在阶段 3 中，没有哪个 rank 保留完整的权重，所以每一层的权重在其前向传播之前做一次 all-gather，在其反向传播之前再做一次，每次用完就丢弃，梯度则像前面一样做 reduce-scatter：共 $3N$，是 DDP 的 1.5 倍。这种调度增加了通信量，把每个 rank 的常驻状态减到原来的 $1/W$。
 
 ::: example ZeRO 论文自己的数字
-以论文中的例子，即 64 块 GPU 上一个 75 亿参数的模型为例，数据并行每块 GPU 需要 $16\times7.5=120$ GB 的模型状态。ZeRO-1 需要 $(4+12/64)\times7.5=31.4$ GB，ZeRO-2 需要 $(2+14/64)\times7.5=16.6$ GB，ZeRO-3 需要 $120/64=1.88$ GB。在四块 GPU 上，三个阶段分别为 52.5、41.3 和 30 GB。因此在 32 GB 的 V100 上，64 路数据并行借助这三个阶段，分别能训练最多 75 亿、140 亿和 1,280 亿参数的模型：140 亿参数的模型在 ZeRO-2 下需要 31.1 GB，1,280 亿参数的模型在 ZeRO-3 下恰好需要 32 GB，这还不算激活值。按每步的元素数计，阶段 1 和 2 搬运 $N+N=2N$，阶段 3 搬运 $N+N+N=3N$，是前者的 1.5 倍。
+以论文中的例子，即 64 块 GPU 上一个 75 亿参数的模型为例，数据并行每块 GPU 需要 $16\times7.5=120$ GB 的模型状态。ZeRO-1 需要 $(4+12/64)\times7.5=31.4$ GB，ZeRO-2 需要 $(2+14/64)\times7.5=16.6$ GB，ZeRO-3 需要 $120/64=1.88$ GB。在四块 GPU 上，三个阶段分别为 52.5、41.3 和 30 GB。用 64 块 32 GB 的 V100，单算模型状态，三个阶段分别能容纳 75 亿、140 亿和 1,280 亿参数的模型：140 亿参数的模型在 ZeRO-2 下需要 31.1 GB，1,280 亿参数的模型在 ZeRO-3 下恰好需要 32 GB，按这个预算，后者没给激活值和临时缓冲区留任何空间。按每步的元素数计，阶段 1 和 2 搬运 $N+N=2N$，阶段 3 搬运 $N+N+N=3N$，是前者的 1.5 倍。
 ```check
 psi_ = Rational(75, 10)
 same(16*psi_, 120)
@@ -45,7 +45,7 @@ same(Rational(3, 1)/2, Rational(3, 2))
 ```
 :::
 
-PyTorch 为 DDP 实现的阶段 1 是 `torch.distributed.optim.ZeroRedundancyOptimizer`，它可以包装任何优化器：每个 rank 只更新分配给自己的参数，然后把它们广播（broadcast）给其他 rank。llm.c 为 GPT-2 写的 PyTorch 脚本以 `--zero_stage 1` 提供它。这个优化器的文档点明了其中的问题：一个排序贪心算法把整个参数打包分配到各个 rank 上，任何参数都不拆分。最大的张量占主导的模型就很难均衡，在动手计算中，rank 0 持有的矩是它应得份额的 3.5 倍。阶段 3 就是 FSDP。FSDP2 没有单独的阶段 2（FSDP1 有 `ShardingStrategy.SHARD_GRAD_OP`），但设置了 `reshard_after_forward=False` 的 FSDP2 让每一层的权重从前向传播到反向传播一直保持收集后的状态，TorchTitan 关于 FSDP2 的说明把这对应为 DeepSpeed 的 ZeRO-2。
+PyTorch 为 DDP 实现的阶段 1 是 [`torch.distributed.optim.ZeroRedundancyOptimizer`](https://github.com/pytorch/pytorch/blob/main/torch/distributed/optim/zero_redundancy_optimizer.py)，它可以包装兼容的优化器：每个 rank 只更新分配给自己的参数，然后把它们广播（broadcast）给其他 rank。普通 DDP 之前已经对完整梯度做了全归约，所以这些广播会使通信量超过阶段 1 的理想值。llm.c 为 GPT-2 写的 PyTorch 脚本以 `--zero_stage 1` 提供它。这个优化器的文档点明了其中的问题：一个排序贪心算法把整个参数打包分配到各个 rank 上，任何参数都不拆分。最大的张量占主导的模型就很难均衡，在动手计算中，rank 0 持有的矩是它应得份额的 3.5 倍。阶段 3 就是 FSDP。FSDP2 没有单独的阶段 2（FSDP1 有 `ShardingStrategy.SHARD_GRAD_OP`），但设置了 `reshard_after_forward=False` 的 FSDP2 让每一层的权重从前向传播到反向传播一直保持收集后的状态，这种取舍类似于 ZeRO-2。反向传播后，这些参数重新分片。
 
 分片分摊的是状态，而不是激活值。每个 rank 仍要让一整个含 $b$ 个序列的微批量（micro-batch）流过整个模型，它为反向传播保存的张量随 $b$ 和 $T$ 增长，与在 DDP 下一样。对模块 9 的 1B 计划，它们占了内存的大部分。激活检查点（activation checkpointing；模块 3）能缩小它们，张量并行和上下文并行（模块 7）能拆分它们。
 
@@ -79,7 +79,7 @@ rounds(Rational(8*50304*768, Rational(8*123587328, 8)), "2.5")
 
 ## FSDP2：`fully_shard` {#fsdp}
 
-FSDP2 是 PyTorch 对全分片数据并行的第二个实现，即 `torch.distributed.fsdp.fully_shard`。第一个实现 `FullyShardedDataParallel`（Zhao 等，2023）把每个被包装模块的参数展平成一个 `FlatParameter`。FSDP2 把每个参数表示为一个 **DTensor**，这种张量知道自己的全局形状，并持有其中属于本 rank 的那一份，所以优化器、梯度裁剪和检查点看到的仍是普通的具名参数。TorchTitan 是 PyTorch 官方用于预训练大语言模型的训练框架，它默认使用 FSDP2；其作者报告，对 Llama 2 7B，FSDP2 比 FSDP1 少用 7% 的内存（Liang 等，2024）。应用它只需要一个由 rank 组成的设备网格（device mesh）和一个循环：
+FSDP2 是 PyTorch 对全分片数据并行的第二个实现，即 `torch.distributed.fsdp.fully_shard`。第一个实现 `FullyShardedDataParallel`（Zhao 等，2023）把每个被包装模块的参数展平成一个 `FlatParameter`。FSDP2 把每个参数表示为一个 **DTensor**，这种张量知道自己的全局形状，并持有其中属于本 rank 的那一份，所以优化器、梯度裁剪和检查点看到的仍是普通的具名参数。TorchTitan 是 PyTorch 官方用于预训练大语言模型的训练框架，它默认使用 FSDP2；其作者报告，对 Llama 2 7B，FSDP2 比 FSDP1 少用 7% 的内存（[Liang 等，2024](https://arxiv.org/abs/2410.06511)）。应用它只需要一个由 rank 组成的设备网格（device mesh）和一个循环：
 
 ```python norun
 from torch.distributed.device_mesh import init_device_mesh
@@ -94,19 +94,19 @@ fully_shard(model, mesh=mesh)                # the root: the rest (tied embeddin
 opt = make_optimizer(model, tc)              # built after sharding, so Adam's moments are sharded too
 ```
 
-每次调用把 `module.parameters()` 中尚未被先前调用取走的参数组成一个 **FSDP 组**（FSDP group），所以这些调用要从各个块往上，一直到**根模块**（root），即最外层的模块。每个参数沿第一维被分成 $W$ 份，分法与 `torch.chunk` 相同，因此最后几个 rank 持有的行可能更少：微型模型 8,192 行的嵌入在四个 rank 上各分得 2,048 行。FSDP2 改变模块的类，而不是把它包装起来，所以参数名保持原样，`make_optimizer` 的参数组和核心代码的 `clip_gradients` 都无需改动。
+每次调用把 `module.parameters()` 中尚未被先前调用取走的参数组成一个 **FSDP 组**（FSDP group），所以这些调用要从各个块往上，一直到**根模块**（root），即最外层的模块。每个参数沿第一维被分成 $W$ 份，分法与 `torch.chunk` 相同，因此最后几个 rank 持有的行可能更少，甚至为空：微型模型 8,192 行的嵌入在四个 rank 上各分得 2,048 行。FSDP2 改变模块的类，而不是把它包装起来，所以参数名保持原样，`make_optimizer` 的参数组和核心代码的 `clip_gradients` 都无需改动。
 
-随后由钩子逐组完成工作。在一个组的前向传播之前，一个钩子用 all-gather 把它的参数收集成完整的张量；前向传播之后，如果该组的 `reshard_after_forward` 为真，另一个钩子再把它们释放。在该组的反向传播之前，如果参数已被释放，就再收集一次；它的梯度算出来之后，对梯度做 reduce-scatter，每个 rank 保留自己那几行的和，收集来的权重随即释放。这就是逐块进行的 ZeRO-3 的 $3N$。默认值 `reshard_after_forward=None` 表示除根模块外的每个组都取真。根模块的参数，这里就是兼作输出层的嵌入，是反向传播最先需要的，所以 FSDP2 让它们保持收集状态。出于同样的原因，TorchTitan 的论文让最后一个块也保持收集状态（其代码清单中为 `reshard_after_forward=i < L - 1`）；它现在的代码则把最终归一化和不绑定模型的输出层单独放进一个保持收集状态的组。对每个块都设为假，会让每个块的权重从前向到反向一直保持收集状态：每个微批量少一次收集，代价是这一步中始终有一份未分片的完整权重，这正是 ZeRO-2 的取舍。
+随后由钩子逐组完成工作。在一个组的前向传播之前，一个钩子用 all-gather 把它的参数收集成完整的张量；前向传播之后，如果该组的 `reshard_after_forward` 为真，另一个钩子再把它们释放。在该组的反向传播之前，如果参数已被释放，就再收集一次；它的梯度算出来之后，对梯度做 reduce-scatter，每个 rank 保留自己那几行的平均梯度（默认行为），收集来的权重随即释放。这就是逐块进行的 ZeRO-3 的 $3N$。默认值 `reshard_after_forward=None` 表示除根模块外的每个组都取真。根模块的参数，这里就是兼作输出层的嵌入，是反向传播最先需要的，所以 FSDP2 让它们保持收集状态。出于同样的原因，TorchTitan 的论文让最后一个块也保持收集状态（其代码清单中为 `reshard_after_forward=i < L - 1`）。对每个块都设为假，会让每个块的权重从前向到反向一直保持收集状态：每个微批量每个块少一次收集，代价是这一步中始终有一份未分片的完整权重，这正是 ZeRO-2 的取舍。
 
-FSDP2 在单独的流（stream）上运行它的 all-gather，所以在 GPU 上，下一个组的收集与当前组的计算同时进行：这就是**预取**，在前向传播中是隐式的。在反向传播中，每个组的反向传播开始时，FSDP2 预取在前向传播中排在它前面的那个组。FSDP1 把这称为 `BACKWARD_PRE`，还提供了一个预取时机更晚的选项，TorchTitan 的说明指出，它在嵌套模块中可能预取错误的组；FSDP2 只保留了前者。`set_modules_to_forward_prefetch` 和 `set_modules_to_backward_prefetch` 可以显式指定要预取的组，列出两个或更多的组能重叠（overlap）更多通信，代价是更多内存。在动手计算中，集合通信（collective）的顺序表明了这一点：第一个块反向传播的收集，在第二个块的梯度做 reduce-scatter 之前就已发出。至于权重，一块 GPU 持有的只有它的分片和少量别的东西：在 1B 计划中，是 2.14 GB 的分片、根模块从前向传播到反向传播一直保持收集状态的权重（bf16 下 206 MB），以及每个块在被收集和使用期间的 88.1 MB。
+FSDP2 在单独的流（stream）上运行它的 all-gather，所以在 GPU 上，下一个组的收集可以与当前组的计算同时进行：这就是**预取**，在前向传播中是隐式的。在反向传播中，每个组的反向传播开始时，FSDP2 预取在前向传播中排在它前面的那个组。FSDP1 把这称为 `BACKWARD_PRE`，还提供了一个预取时机更晚的选项，TorchTitan 的说明指出，它在嵌套模块中可能预取错误的组；FSDP2 只保留了前者。`set_modules_to_forward_prefetch` 和 `set_modules_to_backward_prefetch` 可以显式指定要预取的组，列出两个或更多的组可能重叠（overlap）更多通信，代价是更多内存。在动手计算中，集合通信（collective）的顺序表明了这一点：第一个块反向传播的收集，在第二个块的梯度做 reduce-scatter 之前就已发出。暂不计通信缓冲区，1B 计划的主要内存开销包括 2.14 GB 的分片、根模块从前向传播到反向传播一直保持收集状态的权重（bf16 下 206 MB），以及每个块在被收集和使用期间的 88.1 MB。
 
-把 `MixedPrecisionPolicy` 的 `param_dtype` 设为 `torch.bfloat16`，FSDP2 就会在收集每个参数时把它转换为 bf16。于是 all-gather 只搬运一半的字节，层以 bf16 计算，而且与自动混合精度不同，它为反向传播保存的激活值也是 bf16，模块 9 的激活值估计正是这样假定的。分片的 fp32 参数仍是优化器的主副本，所以不必为主副本额外花费内存。第二个字段 `reduce_dtype` 设定梯度 reduce-scatter 的 dtype（数据类型）。留作 `None` 时，它沿用参数的 dtype：自 PyTorch 2.15 起，这意味着 fp32 参数的梯度以 fp32 归约，无论 `param_dtype` 是什么。2.15 之前，梯度以 `param_dtype`，即 bf16，归约。`reduce_dtype=torch.bfloat16` 恢复旧的行为，让 reduce-scatter 减半，代价是用 bf16 的 7 位尾数对 $W$ 个梯度求和。TorchTitan 的默认设置是 bf16 参数和 fp32 归约（Liang 等，2024），动手计算对两者都做了测量。
+在 [`MixedPrecisionPolicy`](https://github.com/pytorch/pytorch/blob/main/torch/distributed/fsdp/_fully_shard/_fsdp_api.py) 中设置 `param_dtype=torch.bfloat16`，FSDP2 就会在收集每个参数时把它转换为 bf16。于是 all-gather 只搬运一半的字节，许多计算和为反向传播保存的激活值也采用 bf16，符合模块 9 的估算假设。算子内部仍可能升精度或保存 fp32 中间结果。autocast 则是逐算子选择精度。分片的 fp32 参数仍是优化器的主副本，所以不必为主副本额外花费内存。第二个字段 `reduce_dtype` 设定梯度 reduce-scatter 的 dtype（数据类型）。留作 `None` 时，它沿用参数的 dtype：自 PyTorch 2.15 起，这意味着 fp32 参数的梯度以 fp32 归约，无论 `param_dtype` 是什么。2.15 之前，梯度以 `param_dtype`，即 bf16，归约。`reduce_dtype=torch.bfloat16` 恢复旧的行为，让 reduce-scatter 减半，代价是用 bf16 的 7 位尾数对 $W$ 个梯度求和。TorchTitan 的默认设置是 bf16 参数和 fp32 归约（Liang 等，2024），动手计算对两者都做了测量。
 
 本项目的代码里藏着一个陷阱。这个策略还会把一个组的前向传播的每个浮点输入转换为 `param_dtype`（`cast_forward_inputs=True`），而核心代码把 RoPE 表作为输入传给每个块。因此在 bf16 参数下，这些表到达时已被舍入为 bf16，每个值最多偏差 0.002；动手计算显示它们确实是这样到达的。本课末尾用于大规模训练的脚本以 fp32 计算旋转，再把结果转换回来，就像 Meta 的 Llama 代码那样，并为各个块关闭输入转换，因为块的另一个输入本来就是 bf16。
 
-`CPUOffloadPolicy()` 把分片的参数、梯度和优化器状态放在主机内存中（默认是锁页内存）。每次 all-gather 之前，把一个分片拷贝到 GPU 上，反向传播期间再把梯度拷贝回来，优化器步在 CPU 上运行。它用每步两次分片在主机与设备之间的拷贝，以及一个以 CPU 速度运行的优化器步，换来 GPU 上 $16/W$ 字节的内存。ZeRO-Offload（Ren 等，2021）用这种方法在单块 GPU 上训练了超过 130 亿参数的模型。只有放不下的是状态时，它才有帮助；在 1B 计划中，状态只占 51.6 GB 中的 2.14 GB。
+`CPUOffloadPolicy()` 把分片的参数、梯度和优化器状态放在主机内存中（默认是锁页内存）。每次 all-gather 之前，把一个分片拷贝到 GPU 上，反向传播期间再把梯度拷贝回来，优化器步在 CPU 上运行。它用主机与设备之间的拷贝（次数取决于收集和梯度同步次数），以及一个以 CPU 速度运行的优化器步，换来 GPU 上 $16/W$ 字节的内存。采用类似思路的 [ZeRO-Offload](https://arxiv.org/abs/2101.06840)（Ren 等，2021）在单块 GPU 上训练了超过 130 亿参数的模型。只有放不下的是状态时，它才有帮助；在 1B 计划中，状态只占 51.6 GB 中的 2.14 GB。
 
-在梯度累积（gradient accumulation）下，FSDP2 默认在每个微批量之后都做 reduce-scatter，所以一个含 $m$ 个微批量的步要发送 $m$ 倍的数据，这正是 [AI 系列模块 8](../ai/module_08_ZH.html#s9) 提醒过的陷阱。除最后一次反向传播外都关闭梯度同步，梯度就保持未分片状态，对 fp32 参数以 fp32 累积，最后只做一次 reduce-scatter；未分片的梯度会把分片省下的每个参数 4 字节又花回去。练习 6.2 为 1B 计划给这些选择算了账。
+在梯度累积（gradient accumulation）下，FSDP2 默认在每个微批量之后都做 reduce-scatter，所以一个含 $m$ 个微批量的步要发送 $m$ 倍的数据，这正是 [AI 系列模块 8](../ai/module_08_ZH.html#s9) 提醒过的陷阱。除最后一次反向传播外都关闭梯度同步，梯度就保持未分片状态，在本例配置下以 fp32 累积，最后只做一次 reduce-scatter；未分片的梯度驻留时可能额外占用每个参数 4 字节。练习 6.2 为 1B 计划给这些选择算了账。
 
 ```python norun
 for i in range(tc.accum):                    # m micro-batches of b sequences per optimiser step
@@ -115,16 +115,16 @@ for i in range(tc.accum):                    # m micro-batches of b sequences pe
     (lm_loss(model(x), y)[0] / tc.accum).backward()
 ```
 
-在两个或更多节点上，网格可以有两个维度，即 `init_device_mesh("cuda", (nodes, 8))`。这时 `fully_shard` 沿第二维分片，沿第一维复制：这就是**混合分片**（hybrid sharding，HSDP），它频繁的收集都留在每个节点内部的 NVLink 上，只有梯度分片跨越节点。模块 7 把它与张量并行结合起来。
+在两个或更多节点上，网格可以有两个维度，即 `init_device_mesh("cuda", (nodes, 8))`。这时 `fully_shard` 沿第二维分片，沿第一维复制：这就是**混合分片**（hybrid sharding，HSDP），它频繁的收集都留在每个节点内部的 NVLink 上，只有梯度分片跨越节点。模块 7 把 FSDP 与张量并行结合起来。
 
-按字节计，混合精度改变了 ZeRO 的计数。设每个收集的权重占 $p$ 字节，每个归约的梯度占 $g$ 字节，则每个 rank 每个微批量发送
+按字节计，混合精度改变了 ZeRO 的计数。假设采用环形算法，每个组做两次收集和一次 reduce-scatter。设每个收集的权重占 $p$ 字节，每个归约的梯度占 $g$ 字节，则每个 rank 每个微批量发送
 $$
 S_{\rm FSDP}=\tfrac{W-1}{W}\,(2p+g)\,N,
 $$
-而 DDP 每步发送 $S_{\rm DDP}=2\tfrac{W-1}{W}\,gN$。取 $p=2$、$g=4$，即 bf16 参数下 FSDP2 的默认设置，有 $2p+g=8=2g$：FSDP 的一个微批量的通信代价与 fp32 DDP 的一步相同。
+而只同步一次的 DDP 每步发送 $S_{\rm DDP}=2\tfrac{W-1}{W}\,gN$。取 $p=2$、$g=4$，即 bf16 参数下 FSDP2 的默认设置，有 $2p+g=8=2g$：FSDP 的一个微批量的通信代价与 fp32 DDP 的一步相同。
 
 ::: example FSDP2 为 1B 计划搬运多少数据
-在 8 块 GPU 上，每个 rank 每个微批量为两次收集发送 $2\times\tfrac78\times2N$ 字节的 bf16 权重，再发送 $\tfrac78\times4N$ 字节的 fp32 梯度，共 $7N$，即 7.50 GB：与 DDP 的 fp32 all-reduce 每步发送的 $2\times\tfrac78\times4N$ 一样多。模块 9 的计划每步取 $m=4$ 个微批量，所以 FSDP 每步发送 30.0 GB，是 DDP 的 7.50 GB 的四倍；保持根模块收集状态的 FSDP2 默认设置发送 29.3 GB（练习 6.3）。在 450 GB/s 的 NVLink 上，这需要 66.7 ms，而按 40% 的模型浮点运算利用率（MFU）计算，一步需要 2.50 s，它只占其中的 2.7%，大部分能被预取隐藏。按元素计，每个组收集两次，就是 ZeRO 每个微批量的 $3N$。
+在 8 块 GPU 上，每个 rank 每个微批量为两次收集发送 $2\times\tfrac78\times2N$ 字节的 bf16 权重，再发送 $\tfrac78\times4N$ 字节的 fp32 梯度，共 $7N$，即 7.50 GB：与 DDP 的 fp32 all-reduce 每步发送的 $2\times\tfrac78\times4N$ 一样多。模块 9 的计划每步取 $m=4$ 个微批量，所以 FSDP 每步发送 30.0 GB，是 DDP 的 7.50 GB 的四倍；保持根模块收集状态的 FSDP2 默认设置发送 29.3 GB（练习 6.3）。假设 NVLink 有效带宽为 450 GB/s，发送 30.0 GB 需要 66.7 ms，而按 40% 的模型浮点运算利用率（MFU）计算，一步需要 2.50 s，它只占其中的 2.7%，预取可以隐藏部分开销。按元素计，每个组收集两次，就是 ZeRO 每个微批量的 $3N$。
 ```check
 same(2*Rational(7, 8)*2 + Rational(7, 8)*4, 7)
 same(2*Rational(7, 8)*4, 7)
@@ -149,16 +149,16 @@ rounds(2*(emb_ + 2048)/Float(10**6), "206")
 
 ## 分布式检查点 {#dcp}
 
-在 FSDP2 下，`model.state_dict()` 返回每个参数的 DTensor 分片。像模块 2 那样用 `torch.save` 保存它，会为每个 rank 写一个文件，每个文件只对以同样方式分片的运行有意义；而为了写成单个文件把一切收集到一个 rank 上，会在一处持有一份完整副本（对 1B 模型是 12.86 GB），并让写入串行进行。`torch.distributed.checkpoint`（**DCP**）并行写入，并在加载时重新分片。每个 rank 把自己的分片写进自己的文件（`__0_0.distcp`、`__1_0.distcp`……），rank 0 写 `.metadata`：每个张量的全局形状，以及每个保存的片段在该张量中的偏移量。加载时，每个 rank 算出它当前的分片覆盖哪些张量的哪些切片，只读取这些切片，无论它们存在哪个文件里。所以加载的 rank 数不必与保存时相同，分片方式也不必相同（Liang 等，2024）：**重新分片**（resharding）是这种格式自带的。
+在 FSDP2 下，`model.state_dict()` 返回每个参数的 DTensor 分片。让每个 rank 像模块 2 那样用 `torch.save` 分别保存到不同路径，会为每个 rank 写一个文件，每个文件只对以同样方式分片的运行有意义；而为了写成单个文件把一切收集到一个 rank 上，会在一处持有一份完整副本（对 1B 模型是 12.86 GB），并让写入串行进行。`torch.distributed.checkpoint`（**DCP**）并行写入，并在加载时重新分片。采用本例默认的文件系统写入器时，每个 rank 把自己的分片写进自己的文件（`__0_0.distcp`、`__1_0.distcp`……），rank 0 写 `.metadata`：每个张量的全局形状，以及每个保存的片段在该张量中的偏移量。加载时，每个 rank 算出它当前的分片覆盖哪些张量的哪些切片，请求相应的切片。底层读取器可能需要读出更大的数据块才能提取这些切片。所以加载的 rank 数不必与保存时相同，分片方式也不必相同（Liang 等，2024）：**重新分片**（resharding）是这种格式自带的功能，前提是键和张量的全局形状兼容。
 
-动手计算中的 `save_sharded` 和 `load_sharded` 就是全部接口。`get_state_dict(model, opt)` 返回模型和优化器的 state dict（状态字典），以参数名为键，每个值是本 rank 的 DTensor 分片，不需要任何通信。对还没走过一步的优化器，它先以零梯度、学习率 0 运行一步，好让矩存在，可以加载进去。`dcp.load` 就地填充给定的字典，`set_state_dict` 把它们放进模型和优化器。不是张量的值，例如步数和数据加载器的生成器状态，用 pickle 序列化。每个 rank 必须传入相同的键。
+动手计算中的 `save_sharded` 和 `load_sharded` 就是全部接口。[`get_state_dict(model, opt)`](https://github.com/pytorch/pytorch/blob/main/torch/distributed/checkpoint/state_dict.py) 返回模型和优化器的 state dict（状态字典），使用规范的参数名。分片张量以本地 DTensor 的形式保留，字典中还有计数器等普通值。对还没走过一步的优化器，它先以零梯度、学习率 0 运行一步，好让矩存在，可以加载进去。`dcp.load` 就地填充给定的字典，`set_state_dict` 把它们放进模型和优化器。不是张量的值，例如步数和数据加载器的生成器状态，用 pickle 序列化。每个 rank 必须传入相同的键。只加载来源可信的检查点。
 
-`dcp.async_save` 立即返回一个 future。它先暂存（staging）状态，即把状态拷贝到 CPU 内存，然后在训练继续进行的同时由一个后台线程写出；TorchTitan 最快的模式暂存到锁页内存，并由一个单独的进程写出（`AsyncCheckpointerType.PROCESS`）。暂停的是拷贝的时间，而不是写入的时间。随之而来有三条规则。进程组（process group）必须包含一个 CPU 后端，在 GPU 上这意味着 `init_process_group("cpu:gloo,cuda:nccl")`；否则 `async_save` 拒绝启动。TorchTitan 给它的异步保存单独建一个组，`dist.new_group(backend="gloo")`，使后台写入的集合通信不会与训练的集合通信交错，动手计算也这样做。最后，下一次保存开始之前必须等待这个 future；TorchTitan 还拒绝只保留一个检查点，因为最新的那个可能仍在写入。其作者测得，对 Llama 3.1 8B，异步保存把检查点的开销降到原来的五分之一到十五分之一（Liang 等，2024）。
+在本例的默认配置下，[`dcp.async_save`](https://github.com/pytorch/pytorch/blob/main/torch/distributed/checkpoint/state_dict_saver.py) 先把状态快照暂存到 CPU 内存，再返回一个 future，由后台线程写出。暂存期间训练仍要暂停。也可用单独的进程写出（`AsyncCheckpointerType.PROCESS`）。异步保存的进程组需要 CPU 后端。脚本用 `init_process_group("cpu:gloo,cuda:nccl")` 初始化训练，专为写入建一个组 `dist.new_group(backend="gloo")`，避免两边的集合通信混在一起。下一次保存前等待这个 future 完成，既能发现写入错误，又能限制暂存所占的内存。新检查点保存成功之前，保留上一个完整检查点。TorchTitan 的作者报告，异步保存把 Llama 3.1 8B 的检查点开销降到原来的五分之一到十五分之一（Liang 等，2024）。
 
 有三个细节常让人出错。使用绑定的嵌入时，模型的 state dict 以两个名字列出共享矩阵，DCP 会把它写两次；在动手计算中，这占张量的 9,572,176 字节中的 2,097,152 字节。DCP 的文档不保证保存的检查点在不同 PyTorch 版本之间兼容，所以一次运行要固定版本，就像本系列固定使用 2.16 一样。还有，需要单个文件的工具也可以得到单个文件：`torch.distributed.checkpoint.format_utils.dcp_to_torch_save(directory, path)` 在单个进程上转换检查点（模块 11 把权重导出为 safetensors）。
 
 ::: example 1B 模型的检查点
-可恢复的检查点包含 fp32 权重和 Adam 的两个矩，对 1B 模型是 $12N=12.86$ GB，由 8 块 GPU 并行写出，每块 1.61 GB。绑定矩阵再写一次，增加 $4\times103{,}022{,}592$ 字节，即 412 MB，占 3.2%。按模块 9 假定的 2 GB/s 同步写出，检查点会让训练暂停 6.43 s。改在 16 块而不是 8 块 GPU 上恢复，每个新 rank 读取 0.80 GB。嵌入的 50,304 行保存时每个 rank 6,288 行，加载时每个 rank 3,144 行：新的 rank 5 需要第 15,720 到 18,863 行，即旧 rank 2 写出的第 12,576 到 18,863 行的后一半。
+可恢复的检查点包含 fp32 权重和 Adam 的两个矩，对 1B 模型是 $12N=12.86$ GB，由 8 块 GPU 并行写出，每块 1.61 GB。绑定矩阵再写一次，增加 $4\times103{,}022{,}592$ 字节，即 412 MB，占 3.2%。权重不计重复，按模块 9 假定的 2 GB/s 同步写出，检查点会让训练暂停 6.43 s。改在 16 块而不是 8 块 GPU 上恢复，每个新 rank 需要 0.80 GB。计入重复矩阵后，相应估计值为 13.28 GB、6.64 s 和每个新 rank 0.83 GB，均未计元数据和小计数器。嵌入的 50,304 行保存时每个 rank 6,288 行，加载时每个 rank 3,144 行：新的 rank 5 需要第 15,720 到 18,863 行，即旧 rank 2 写出的第 12,576 到 18,863 行的后一半。
 ```check
 rounds(12*N1_/Float(10**9), "12.86")
 rounds(12*N1_/Float(8*10**9), "1.61")
@@ -166,6 +166,10 @@ rounds(4*emb_/Float(10**6), "412")
 rounds(Rational(4*emb_, 12*N1_)*100, "3.2")
 rounds(12*N1_/Float(2*10**9), "6.43")
 rounds(12*N1_/Float(16*10**9), "0.80")
+duplicate6_ = 12*N1_ + 4*emb_
+rounds(Rational(duplicate6_, 10**9), "13.28")
+rounds(Rational(duplicate6_, 2*10**9), "6.64")
+rounds(Rational(duplicate6_, 16*10**9), "0.83")
 same(Rational(50304, 8), 6288)
 same(Rational(50304, 16), 3144)
 same(5*3144, 15720)
@@ -177,12 +181,12 @@ same(18863 - 15720 + 1, Rational(6288, 2))
 :::
 
 ::: compute 在四个进程上分片
-在 CPU 进程上训练微型模型（宽度 64，2 层，622,912 个参数，其中 84% 在它绑定的 8,192 × 64 嵌入中）。首先直接从张量统计一步之后每个 rank 持有的权重、梯度和 Adam 矩的字节数：单个进程、四个进程上的 DDP 和 ZeRO-1（`ZeroRedundancyOptimizer`）、两个和四个进程上的 FSDP2；以及 1B 模型的一个块在 bf16 权重下为反向传播保留的字节数。然后统计在五种策略下，一个微批量中进入 FSDP2 的 all-gather 和 reduce-scatter 的数据量，与 DDP 的 all-reduce 对照，以及第一个块接收 RoPE 表时的 dtype。在两个和四个进程上用 FSDP2 训练 20 步，与单个进程对照。最后在四个进程上训练 10 步，异步保存，在写文件的同时接着训练，再在两个进程上恢复，完成 20 步。这个代码块原样复制 `core.py` 中的数据、模型、训练循环和 `launch`，不含 `generate`、`evaluate` 以及单进程的 `save_checkpoint` 和 `load_checkpoint`。其余是本课的代码：`shard`（每个块一个组，然后是根模块）、字节统计、模块 3 的 `saved_bytes`、FSDP2 集合通信的计数器，以及 `save_sharded` 和 `load_sharded`。
+在 CPU 进程上训练微型模型（宽度 64，2 层，622,912 个参数，其中 84% 在它绑定的 8,192 × 64 嵌入中）。首先直接从张量统计一步之后每个 rank 持有的权重、梯度和 Adam 矩的字节数：单个进程、四个进程上的 DDP 和 ZeRO-1（`ZeroRedundancyOptimizer`）、两个和四个进程上的 FSDP2；以及 1B 模型的一个块在 bf16 权重下为反向传播保留的字节数。然后统计在五种策略下，一个微批量中进入 FSDP2 的 all-gather 和 reduce-scatter 的数据量，与 DDP 的 all-reduce 对照，以及第一个块接收 RoPE 表时的 dtype。在两个和四个进程上用 FSDP2 训练 20 步，与单个进程对照。最后在四个进程上训练 10 步，异步保存，在写文件的同时接着训练，再在两个进程上恢复，完成 20 步。这个代码块沿用 `core.py` 中的数据、模型和训练循环，配以跨平台的 `launch`，不含 `generate`、`evaluate` 以及单进程的 `save_checkpoint` 和 `load_checkpoint`。其余是本课的代码：`shard`（每个块一个组，然后是根模块）、字节统计、模块 3 的 `saved_bytes`、FSDP2 集合通信的计数器，以及 `save_sharded` 和 `load_sharded`。
 
-核心代码，除省略的部分外原样不变：
+下面是改编后的核心代码，含 CPU 工作进程启动器。
 
 ```python
-# From core.py, unchanged: the data, the model, the training loop and launch (generate, evaluate and the
+# Adapted from core.py: data, model, training loop and portable launcher (generate, evaluate and the
 # one-process save_checkpoint and load_checkpoint are left out; this lesson saves with torch.distributed.checkpoint).
 import atexit
 import contextlib
@@ -625,37 +629,54 @@ def free_port():
         return s.getsockname()[1]
 
 
-def launch(fn, world_size, *args, port=None):
-    """Run fn(rank, world_size, *args) in world_size forked processes, one per simulated device, joined
-    in a gloo process group. Returns fn's results in rank order, tensors converted to NumPy (gather a
-    DTensor with full_tensor() first). A free port is chosen unless one is given, so that runs side by
-    side do not collide. A failing rank's traceback is raised here."""
-    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port or free_port()))
-    os.environ["TOKENIZERS_PARALLELISM"] = "false"   # tokenizers warns when forked after encoding
-    ctx = mp.get_context("fork")
-    queue = ctx.SimpleQueue()
+import sys
 
-    def worker(rank):
+
+def run_rank(rank, world_size, fn, args, reports):
+    """Module scope lets spawn look up this function in a fresh interpreter."""
+    try:
+        torch.set_num_threads(1)
+        dist.init_process_group("gloo", rank=rank, world_size=world_size,
+                                timeout=datetime.timedelta(seconds=60))
         try:
-            torch.set_num_threads(1)
-            dist.init_process_group("gloo", rank=rank, world_size=world_size,
-                                    timeout=datetime.timedelta(seconds=60))
             result = to_numpy(fn(rank, world_size, *args))
+        finally:
             dist.destroy_process_group()
-            queue.put((rank, result, None))
-        except BaseException:
-            queue.put((rank, None, traceback.format_exc()))
+        reports.put((rank, result, None))
+    except Exception:
+        reports.put((rank, None, traceback.format_exc()))
 
-    procs = [ctx.Process(target=worker, args=(rank,)) for rank in range(world_size)]
-    for p in procs:
-        p.start()
-    answers = sorted((queue.get() for _ in procs), key=lambda a: a[0])
-    for p in procs:
-        p.join()
-    for rank, _, error in answers:
-        if error:
-            raise RuntimeError(f"rank {rank} failed:\n{error}")
-    return [result for _, result, _ in answers]
+
+def launch(fn, world_size, *args, port=None):
+    """Run one CPU process per rank on a single host and return results in rank order."""
+    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port or free_port()),
+                      TOKENIZERS_PARALLELISM="false")
+    if sys.platform == "darwin":
+        os.environ["GLOO_SOCKET_IFNAME"] = "lo0"
+    ctx = mp.get_context("fork" if sys.platform.startswith("linux") else "spawn")
+    reports = ctx.Queue()
+    workers, results = [], [None] * world_size
+    try:
+        for rank in range(world_size):
+            p = ctx.Process(target=run_rank, args=(rank, world_size, fn, args, reports))
+            p.start()
+            workers.append(p)
+        for _ in workers:
+            rank, result, error = reports.get(timeout=180)
+            if error:
+                raise RuntimeError(f"rank {rank} failed:\n{error}")
+            results[rank] = result
+        for p in workers:
+            p.join(timeout=30)
+            if p.exitcode != 0:
+                raise RuntimeError("worker did not exit cleanly")
+        return results
+    finally:
+        for p in workers:
+            if p.is_alive():
+                p.terminate()
+            p.join()
+        reports.close()
 ```
 
 每个 rank 持有什么：
@@ -666,7 +687,8 @@ from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
 from torch.distributed.optim import ZeroRedundancyOptimizer
 from torch.nn.parallel import DistributedDataParallel as DDP
 
-data = prepare_data()
+if __name__ == "__main__":
+    data = prepare_data()
 cfg = GPTConfig(context=64, width=64, layers=2, heads=4, kv_heads=2)   # the tiny model
 tc = TrainConfig(steps=20, batch_size=16, warmup=5)                    # 16 sequences of 64 tokens a step
 
@@ -707,8 +729,9 @@ def zero1_optimizer(model, tc):
                                    betas=(tc.beta1, tc.beta2), eps=1e-8)
 
 
-def memory_worker(rank, world, layouts):
+def memory_worker(rank, world, train_file, layouts):
     """One optimiser step under each layout; what this rank then holds."""
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     out = {}
     for layout in layouts:
         torch.manual_seed(0)
@@ -721,35 +744,36 @@ def memory_worker(rank, world, layouts):
         else:
             model = DDP(model)
             opt = make_optimizer(model, tc) if layout == "DDP" else zero1_optimizer(model.module, tc)
-        x, y = Loader(data.train, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world).next_batch()
+        x, y = Loader(tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world).next_batch()
         lm_loss(model(x), y)[0].backward()
         opt.step()                                # creates Adam's moments; the gradients stay, to be counted
         out[layout] = held(params, opt.optim if layout == "ZeRO-1" else opt)
     return out
 
 
-torch.manual_seed(0)
-model = GPT(cfg)
-N = model.num_params()
-opt = make_optimizer(model, tc)
-x, y = Loader(data.train, tc.batch_size, cfg.context, seed=1).next_batch()
-lm_loss(model(x), y)[0].backward()
-opt.step()
-rows = [("one process", 1, 0, held(list(model.parameters()), opt))]
-for world, layouts in ((4, ["DDP", "ZeRO-1", "FSDP2"]), (2, ["FSDP2"])):
-    out = launch(memory_worker, world, layouts)
-    for layout in layouts:
-        same = all(o[layout] == out[0][layout] for o in out)
-        rows += [(layout, world, "all" if same else r, out[r][layout]) for r in range(1 if same else world)]
-rows.sort(key=lambda row: (["one process", "DDP", "ZeRO-1", "FSDP2"].index(row[0]), row[1]))
-print(f"the tiny model, {N:,} parameters: bytes held by each rank after one step "
-      f"(fp32 weights and gradients, Adam's two fp32 moments)")
-print("layout        ranks  rank   weights  gradients    moments      total  per parameter")
-for layout, world, rank, (w, g, o) in rows:
-    print(f"{layout:12s} {world:5d}  {rank!s:>4s} {w:10,d} {g:10,d} {o:10,d} {w + g + o:10,d} {(w + g + o) / N:10.2f}")
-z1 = [sum(b) for layout, _, _, b in rows if layout == "ZeRO-1"]
-print(f"ZeRO's arithmetic for 4 + 4 + 8 bytes: DDP 16, ZeRO-1 8 + 8/4 = 10, FSDP2 16/2 = 8 and 16/4 = 4 bytes per "
-      f"parameter; ZeRO-1 measured: {sum(z1) / len(z1) / N:.2f} on average, {max(z1) / N:.2f} on rank 0")
+if __name__ == "__main__":
+    torch.manual_seed(0)
+    model = GPT(cfg)
+    N = model.num_params()
+    opt = make_optimizer(model, tc)
+    x, y = Loader(data.train, tc.batch_size, cfg.context, seed=1).next_batch()
+    lm_loss(model(x), y)[0].backward()
+    opt.step()
+    rows = [("one process", 1, 0, held(list(model.parameters()), opt))]
+    for world, layouts in ((4, ["DDP", "ZeRO-1", "FSDP2"]), (2, ["FSDP2"])):
+        out = launch(memory_worker, world, data.train.filename, layouts)
+        for layout in layouts:
+            same = all(o[layout] == out[0][layout] for o in out)
+            rows += [(layout, world, "all" if same else r, out[r][layout]) for r in range(1 if same else world)]
+    rows.sort(key=lambda row: (["one process", "DDP", "ZeRO-1", "FSDP2"].index(row[0]), row[1]))
+    print(f"the tiny model, {N:,} parameters: bytes held by each rank after one step "
+          f"(fp32 weights and gradients, Adam's two fp32 moments)")
+    print("layout        ranks  rank   weights  gradients    moments      total  per parameter")
+    for layout, world, rank, (w, g, o) in rows:
+        print(f"{layout:12s} {world:5d}  {rank!s:>4s} {w:10,d} {g:10,d} {o:10,d} {w + g + o:10,d} {(w + g + o) / N:10.2f}")
+    z1 = [sum(b) for layout, _, _, b in rows if layout == "ZeRO-1"]
+    print(f"ZeRO's arithmetic for 4 + 4 + 8 bytes: DDP 16, ZeRO-1 8 + 8/4 = 10, FSDP2 16/2 = 8 and 16/4 = 4 bytes per "
+          f"parameter; ZeRO-1 measured: {sum(z1) / len(z1) / N:.2f} on average, {max(z1) / N:.2f} on rank 0")
 
 
 def saved_bytes(run, module, constants=()):
@@ -770,15 +794,16 @@ def saved_bytes(run, module, constants=()):
     return total[0]
 
 
-big = GPTConfig(vocab=50304, context=64, width=2048, layers=1, heads=32, kv_heads=4, hidden=5632)   # a 1B block
-torch.manual_seed(0)
-block = Block(big).to(torch.bfloat16)                 # bf16 weights, as FSDP2 gathers them under bf16 parameters
-cos, sin = (t.bfloat16() for t in rope_tables(big))   # bf16 tables, as its input cast delivers them
-x = torch.randn(2, big.context, big.width, dtype=torch.bfloat16, requires_grad=True)
-per_token = saved_bytes(lambda: block(x, cos, sin), block, (cos, sin)) / (2 * big.context)
-estimate = 12 * 2048 + 4 * 256 + 6 * 5632
-print(f"one block of the 1B model with bf16 weights and inputs, as FSDP2's policy gives them: {per_token:,.0f} bytes "
-      f"per token kept for the backward pass, {per_token / estimate:.2f} times Module 9's estimate of {estimate:,}")
+if __name__ == "__main__":
+    big = GPTConfig(vocab=50304, context=64, width=2048, layers=1, heads=32, kv_heads=4, hidden=5632)   # a 1B block
+    torch.manual_seed(0)
+    block = Block(big).to(torch.bfloat16)                 # bf16 weights, as FSDP2 gathers them under bf16 parameters
+    cos, sin = (t.bfloat16() for t in rope_tables(big))   # bf16 tables, as its input cast delivers them
+    x = torch.randn(2, big.context, big.width, dtype=torch.bfloat16, requires_grad=True)
+    per_token = saved_bytes(lambda: block(x, cos, sin), block, (cos, sin)) / (2 * big.context)
+    estimate = 12 * 2048 + 4 * 256 + 6 * 5632
+    print(f"one block of the 1B model with bf16 weights and inputs, as FSDP2's policy gives them: {per_token:,.0f} bytes "
+          f"per token kept for the backward pass, {per_token / estimate:.2f} times Module 9's estimate of {estimate:,}")
 ```
 ```output
 the tiny model, 622,912 parameters: bytes held by each rank after one step (fp32 weights and gradients, Adam's two fp32 moments)
@@ -834,13 +859,14 @@ POLICIES = {   # FSDP2's choices, as keyword arguments of shard()
 }
 
 
-def comm_worker(rank, world):
+def comm_worker(rank, world, train_file):
     """One micro-batch's forward and backward passes under DDP and each FSDP2 policy: what entered the
     collectives, how many parameter values stayed unsharded between the two passes, and the dtype in which
     the first block received the RoPE tables (core passes them to every block as inputs)."""
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     log, rows = [], []
     count_collectives(log)
-    x, y = Loader(data.train, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world).next_batch()
+    x, y = Loader(tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world).next_batch()
     mesh = init_device_mesh("cpu", (world,))
     for name, policy in {"DDP": None, **POLICIES}.items():
         torch.manual_seed(0)
@@ -860,24 +886,25 @@ def comm_worker(rank, world):
     return rows
 
 
-W = 4
-rows = launch(comm_worker, W)[0]
-print(f"one micro-batch on {W} ranks: what enters the collectives (bytes), and what each rank sends by ring algorithms")
-print("layout                 unsharded  gathered (dtype)     reduced (dtype)      sent per rank  vs DDP  RoPE tables")
-for name, unsharded, log, rope in rows:
-    ag = sum(n * b for kind, n, b in log if kind == "all-gather")
-    rs = sum(n * b for kind, n, b in log if kind != "all-gather")   # reduce-scatters, or DDP's all-reduces
-    sizes = {kind: b for kind, n, b in log}
-    if name == "DDP":
-        ddp = sent = 2 * (W - 1) / W * rs                              # an all-reduce: reduce-scatter + all-gather
-        gathered = ""
-    else:
-        sent = (W - 1) / W * (ag + rs)
-        gathered = f"{ag:,} ({'bf16' if sizes['all-gather'] == 2 else 'fp32'})"
-    reduced = f"{rs:,} ({'bf16' if sizes.get('reduce-scatter', 4) == 2 else 'fp32'})"
-    print(f"{name:22s} {unsharded:9,d}  {gathered:20s} {reduced:20s} {sent:12,.0f}  {sent / ddp:6.3f}  {rope}")
-calls = [(kind, n) for kind, n, b in rows[2][2]]
-print("default policy, in order: " + ", ".join(f"{kind} {n:,}" for kind, n in calls))
+if __name__ == "__main__":
+    W = 4
+    rows = launch(comm_worker, W, data.train.filename)[0]
+    print(f"one micro-batch on {W} ranks: what enters the collectives (bytes), and what each rank sends by ring algorithms")
+    print("layout                 unsharded  gathered (dtype)     reduced (dtype)      sent per rank  vs DDP  RoPE tables")
+    for name, unsharded, log, rope in rows:
+        ag = sum(n * b for kind, n, b in log if kind == "all-gather")
+        rs = sum(n * b for kind, n, b in log if kind != "all-gather")   # reduce-scatters, or DDP's all-reduces
+        sizes = {kind: b for kind, n, b in log}
+        if name == "DDP":
+            ddp = sent = 2 * (W - 1) / W * rs                              # an all-reduce: reduce-scatter + all-gather
+            gathered = ""
+        else:
+            sent = (W - 1) / W * (ag + rs)
+            gathered = f"{ag:,} ({'bf16' if sizes['all-gather'] == 2 else 'fp32'})"
+        reduced = f"{rs:,} ({'bf16' if sizes.get('reduce-scatter', 4) == 2 else 'fp32'})"
+        print(f"{name:22s} {unsharded:9,d}  {gathered:20s} {reduced:20s} {sent:12,.0f}  {sent / ddp:6.3f}  {rope}")
+    calls = [(kind, n) for kind, n, b in rows[2][2]]
+    print("default policy, in order: " + ", ".join(f"{kind} {n:,}" for kind, n in calls))
 ```
 ```output
 one micro-batch on 4 ranks: what enters the collectives (bytes), and what each rank sends by ring algorithms
@@ -898,28 +925,30 @@ def flat(tensors):
     return np.concatenate([np.asarray(t, dtype=np.float64).ravel() for t in tensors])
 
 
-def fsdp_worker(rank, world):
+def fsdp_worker(rank, world, train_file):
     """The 20-step run of one process, with FSDP2 on world ranks: each draws the global batch, keeps its slice."""
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     torch.manual_seed(0)                          # every rank builds the same model: FSDP2 does not broadcast
     model = shard(GPT(cfg), init_device_mesh("cpu", (world,)))
-    loader = Loader(data.train, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
+    loader = Loader(tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
     history = train(model, make_optimizer(model, tc), loader, tc)
     return np.array([s["loss"] for s in history]), [p.full_tensor() for p in model.parameters()]
 
 
-torch.manual_seed(0)
-reference = GPT(cfg)
-history = train(reference, make_optimizer(reference, tc), Loader(data.train, tc.batch_size, cfg.context, seed=1), tc)
-ref_loss, ref_weights = np.array([s["loss"] for s in history]), flat(p.detach() for p in reference.parameters())
-runs = {world: launch(fsdp_worker, world) for world in (2, 4)}
-print("training loss at steps 5, 10, 15, 20")
-print(f"  {'one process':16s}" + "  ".join(f"{ref_loss[s - 1]:.2f}" for s in (5, 10, 15, 20)))
-for world, out in runs.items():
-    loss, weights = out[0]
-    agree = all(np.array_equal(o[0], loss) for o in out)
-    print(f"  {f'FSDP2, {world} ranks':16s}" + "  ".join(f"{loss[s - 1]:.2f}" for s in (5, 10, 15, 20))
-          + f"   every loss within {np.abs(loss - ref_loss).max():.0e} and every weight within "
-          f"{np.abs(flat(weights) - ref_weights).max():.0e} of one process; ranks agree: {agree}")
+if __name__ == "__main__":
+    torch.manual_seed(0)
+    reference = GPT(cfg)
+    history = train(reference, make_optimizer(reference, tc), Loader(data.train, tc.batch_size, cfg.context, seed=1), tc)
+    ref_loss, ref_weights = np.array([s["loss"] for s in history]), flat(p.detach() for p in reference.parameters())
+    runs = {world: launch(fsdp_worker, world, data.train.filename) for world in (2, 4)}
+    print("training loss at steps 5, 10, 15, 20")
+    print(f"  {'one process':16s}" + "  ".join(f"{ref_loss[s - 1]:.2f}" for s in (5, 10, 15, 20)))
+    for world, out in runs.items():
+        loss, weights = out[0]
+        agree = all(np.array_equal(o[0], loss) for o in out)
+        print(f"  {f'FSDP2, {world} ranks':16s}" + "  ".join(f"{loss[s - 1]:.2f}" for s in (5, 10, 15, 20))
+              + f"   every loss within {np.abs(loss - ref_loss).max():.0e} and every weight within "
+              f"{np.abs(flat(weights) - ref_weights).max():.0e} of one process; ranks agree: {agree}")
 ```
 ```output
 training loss at steps 5, 10, 15, 20
@@ -953,11 +982,12 @@ def load_sharded(path, model, opt, loader):
     return state["step"]
 
 
-def first_half(rank, world, path):
+def first_half(rank, world, train_file, path):
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     torch.manual_seed(0)
     model = shard(GPT(cfg), init_device_mesh("cpu", (world,)))
     opt = make_optimizer(model, tc)
-    loader = Loader(data.train, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
+    loader = Loader(tokens, tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
     history = train(model, opt, loader, tc, 0, 10)
     at_save = [p.full_tensor() for p in model.parameters()]
     saving = save_sharded(path, model, opt, loader, 10, dist.new_group(backend="gloo"))   # its own group
@@ -966,40 +996,42 @@ def first_half(rank, world, path):
     return np.array([s["loss"] for s in history]), at_save
 
 
-def second_half(rank, world, path):
+def second_half(rank, world, train_file, path):
+    tokens = np.memmap(train_file, dtype=np.uint16, mode="r")
     torch.manual_seed(123)                        # different weights, loader seed and ranks: all overwritten
     model = shard(GPT(cfg), init_device_mesh("cpu", (world,)))
     opt = make_optimizer(model, tc)
-    loader = Loader(data.train, tc.batch_size, cfg.context, seed=999, rank=rank, world_size=world)
+    loader = Loader(tokens, tc.batch_size, cfg.context, seed=999, rank=rank, world_size=world)
     start = load_sharded(path, model, opt, loader)
     loaded = [p.full_tensor() for p in model.parameters()]
     history = train(model, opt, loader, tc, start)
     return start, np.array([s["loss"] for s in history]), loaded, [p.full_tensor() for p in model.parameters()]
 
 
-work = tempfile.mkdtemp()
-path = os.path.join(work, "step-10")
-saved = launch(first_half, 4, path)
-resumed = launch(second_half, 2, path)
-files = {name: os.path.getsize(os.path.join(path, name)) for name in sorted(os.listdir(path))}
-meta = dcp.FileSystemReader(path).read_metadata().state_dict_metadata
-tensor_bytes = sum(math.prod(m.size) * m.properties.dtype.itemsize for m in meta.values() if hasattr(m, "size"))
-shutil.rmtree(work)
-shards = [size for name, size in files.items() if name.endswith(".distcp")]
-print(f"written on 4 ranks: {', '.join(files)}; the {len(shards)} shard files hold "
-      + ", ".join(f"{size:,}" for size in shards) + " bytes")
-print(f"tensors in it: {tensor_bytes:,} bytes = 12 x {N:,} (weights, two moments) + 4 x {cfg.vocab * cfg.width:,} "
-      f"(the tied matrix, saved again as head.weight) + {tensor_bytes - 12 * N - 4 * cfg.vocab * cfg.width} (step counters)")
-start, loss2, loaded, weights2 = resumed[0]
-print(f"it holds step 10's weights, not those of step 12: "
-      f"{all(np.array_equal(a, b) for a, b in zip(saved[0][1], loaded))}; resumed on 2 ranks at step {start}")
-loss = np.concatenate([saved[0][0], loss2])
-loss4, weights4 = runs[4][0]
-print("training loss at steps 5, 10, 15, 20")
-print(f"  {'4 ranks, then 2':16s}" + "  ".join(f"{loss[s - 1]:.2f}" for s in (5, 10, 15, 20)))
-print(f"  steps 11-20 within {np.abs(loss2 - loss4[10:]).max():.0e} of the uninterrupted 4-rank run and "
-      f"{np.abs(loss2 - ref_loss[10:]).max():.0e} of one process; final weights within "
-      f"{np.abs(flat(weights2) - flat(weights4)).max():.0e} and {np.abs(flat(weights2) - ref_weights).max():.0e}")
+if __name__ == "__main__":
+    work = tempfile.mkdtemp()
+    path = os.path.join(work, "step-10")
+    saved = launch(first_half, 4, data.train.filename, path)
+    resumed = launch(second_half, 2, data.train.filename, path)
+    files = {name: os.path.getsize(os.path.join(path, name)) for name in sorted(os.listdir(path))}
+    meta = dcp.FileSystemReader(path).read_metadata().state_dict_metadata
+    tensor_bytes = sum(math.prod(m.size) * m.properties.dtype.itemsize for m in meta.values() if hasattr(m, "size"))
+    shutil.rmtree(work)
+    shards = [size for name, size in files.items() if name.endswith(".distcp")]
+    print(f"written on 4 ranks: {', '.join(files)}; the {len(shards)} shard files hold "
+          + ", ".join(f"{size:,}" for size in shards) + " bytes")
+    print(f"tensors in it: {tensor_bytes:,} bytes = 12 x {N:,} (weights, two moments) + 4 x {cfg.vocab * cfg.width:,} "
+          f"(the tied matrix, saved again as head.weight) + {tensor_bytes - 12 * N - 4 * cfg.vocab * cfg.width} (step counters)")
+    start, loss2, loaded, weights2 = resumed[0]
+    print(f"it holds step 10's weights, not those of step 12: "
+          f"{all(np.array_equal(a, b) for a, b in zip(saved[0][1], loaded))}; resumed on 2 ranks at step {start}")
+    loss = np.concatenate([saved[0][0], loss2])
+    loss4, weights4 = runs[4][0]
+    print("training loss at steps 5, 10, 15, 20")
+    print(f"  {'4 ranks, then 2':16s}" + "  ".join(f"{loss[s - 1]:.2f}" for s in (5, 10, 15, 20)))
+    print(f"  steps 11-20 within {np.abs(loss2 - loss4[10:]).max():.0e} of the uninterrupted 4-rank run and "
+          f"{np.abs(loss2 - ref_loss[10:]).max():.0e} of one process; final weights within "
+          f"{np.abs(flat(weights2) - flat(weights4)).max():.0e} and {np.abs(flat(weights2) - ref_weights).max():.0e}")
 ```
 ```output
 written on 4 ranks: .metadata, __0_0.distcp, __1_0.distcp, __2_0.distcp, __3_0.distcp; the 4 shard files hold 2,489,221, 2,511,609, 2,512,121, 2,513,815 bytes
@@ -1011,11 +1043,11 @@ training loss at steps 5, 10, 15, 20
 ```
 :::
 
-内存表就是按 PyTorch 的 4 + 4 + 8 计算的 ZeRO 算术。单个进程每个参数持有 16 字节，共 9,966,592 字节，DDP 在每个 rank 上持有同样多。`ZeroRedundancyOptimizer` 分摊了总共 4,983,296 字节的矩，平均每个参数 10 字节，与 $8+8/4$ 的预测相符，但 rank 0 持有 4,390,912 字节的矩，是四分之一份额的 3.5 倍。绑定的嵌入是一个张量，占模型的 84%，而这个优化器不拆分张量，所以 rank 0 每个参数持有 15.05 字节，只比 DDP 的 16 字节略少。FSDP2 按行拆分每个张量，每个 rank 恰好持有 $16/W$：两个 rank 时每个参数 8.00 字节，四个时 4.00 字节。最后一行检验模块 9 的计划所依赖的激活值估计。本项目的一个 1B 块，在得到 FSDP2 策略所给的 bf16 权重和输入时，为反向传播每个词元保留 99,464 字节，是估计值 59,392 的 1.67 倍；这个估计像融合 kernel 那样，把每个保存的张量只算一次，而 eager 模式的 PyTorch 会保留更多中间张量。下面用于大规模训练的脚本考虑了这一点。
+内存表就是按 PyTorch 的 4 + 4 + 8 计算的 ZeRO 算术。单个进程每个参数持有 16 字节，共 9,966,592 字节，DDP 在每个 rank 上持有同样多。`ZeroRedundancyOptimizer` 分摊了总共 4,983,296 字节的矩，平均每个参数 10 字节，与 $8+8/4$ 的预测相符，但 rank 0 持有 4,390,912 字节的矩，是四分之一份额的 3.5 倍。绑定的嵌入是一个张量，占模型的 84%，而这个优化器不拆分张量，所以 rank 0 每个参数持有 15.05 字节，只比 DDP 的 16 字节略少。FSDP2 按行拆分每个张量，每个 rank 恰好持有 $16/W$：两个 rank 时每个参数 8.00 字节，四个时 4.00 字节。最后一行检验模块 9 的计划所依赖的激活值估计。在 CPU 上输入两个长度为 64 的序列，本项目的一个 1B 块在得到 FSDP2 策略所给的 bf16 权重和输入时，为反向传播每个词元保留 99,464 字节，是估计值 59,392 的 1.67 倍；该估计按融合算子建模，而这里 PyTorch 的即时执行模式保留了额外的中间张量。下面用于大规模训练的脚本考虑了这一点。
 
-通信表就是实测的 ZeRO 的 $2N$ 和 $3N$。DDP 的桶（bucket）装着 622,912 个 fp32 梯度，即 2,491,648 字节，每个 rank 从中发送 3,737,472 字节。每个组都重新分片时，FSDP2 收集的数据是它的两倍，reduce-scatter 的与它一样多：是 DDP 的 1.500 倍。默认情况下，根模块在两次传播之间保持收集状态，只收集一次，所以收集的值降到 $524{,}352+4\times49{,}280$ 个，通信量降到 DDP 的 1.079 倍；在这个模型中，根模块占了参数的大部分。让各个块保持收集状态（ZeRO-2），每个组只收集一次，发送的恰好与 DDP 相同，但在两次传播之间要持有全部 622,912 个未分片的值。bf16 参数让收集减半，而 reduce-scatter 仍是 fp32，这是 PyTorch 2.15 的默认设置在起作用；bf16 归约让它也减半，降到 DDP 的 0.540。RoPE 一列则显示了那个陷阱：在 bf16 参数下，第一个块以 bf16 接收它的表。默认策略下集合通信的顺序显示了反向预取。在根模块的收集和两次前向收集之后，是第二个块的反向收集，紧接着是第一个块的，然后第二个块的梯度才做 reduce-scatter。
+通信表测量集合通信的数据量，再按环形模型估算 ZeRO 的 $2N$ 和 $3N$ 对应的发送字节数。DDP 的桶（bucket）装着 622,912 个 fp32 梯度，即 2,491,648 字节，每个 rank 从中发送 3,737,472 字节。每个组都重新分片时，FSDP2 收集的数据是它的两倍，reduce-scatter 的与它一样多：是 DDP 的 1.500 倍。默认情况下，根模块在两次传播之间保持收集状态，只收集一次，所以收集的值降到 $524{,}352+4\times49{,}280$ 个，通信量降到 DDP 的 1.079 倍；在这个模型中，根模块占了参数的大部分。让各个块保持收集状态（ZeRO-2），每个组只收集一次，发送的恰好与 DDP 相同，但在两次传播之间要持有全部 622,912 个未分片的值。bf16 参数让收集减半，而 reduce-scatter 仍是 fp32，这是 PyTorch 2.15 的默认设置在起作用；bf16 归约让它也减半，降到 DDP 的 0.540。RoPE 一列则显示了那个陷阱：在 bf16 参数下，第一个块以 bf16 接收它的表。默认策略下集合通信的顺序显示了反向预取。在根模块的收集和两次前向收集之后，是第二个块的反向收集，紧接着是第一个块的，然后第二个块的梯度才做 reduce-scatter。
 
-在两个或四个进程上用 FSDP2 训练，打印出的每一位都与单个进程的运行一致，每个损失相差在 $10^{-6}$ 以内，每个权重在 $6\times10^{-6}$ 以内。这些差异是求和顺序不同造成的 float32 舍入误差，而各个 rank 之间完全一致。检查点写出期间，又有两步改变了权重，但它保存的仍是第 10 步的权重，因为 `async_save` 在返回之前就拷贝了状态。在两个进程上恢复后，运行与不间断的四进程运行相差在 $7\times10^{-7}$ 以内，权重在 $10^{-7}$ 以内：两个进程和四个进程之间本来最多也只能这么接近，因为它们以不同的顺序对梯度求和。
+两个和四个进程的 FSDP2 运行打印出的损失都与单进程结果一致（显示到小数点后两位）。最大绝对差取一位有效数字，损失约为 $10^{-6}$，最终权重最多约为 $6\times10^{-6}$。同一次运行中，各 rank 报告的归约后损失完全一致。启动异步保存之后又有两步改变了权重，但检查点里仍是第 10 步的权重，因为 `async_save` 在返回前就拷贝了状态。在两个进程上恢复后，与不间断的四进程运行相比，损失的最大绝对差约为 $7\times10^{-7}$，最终权重的最大绝对差约为 $10^{-7}$，与求和顺序不同引起的 float32 舍入误差相符。
 
 ::: example 四个进程测得了什么
 微型模型的根模块持有它的嵌入，$8{,}192\times64=524{,}288$ 个值，以及最终归一化的 64 个：共 524,352 个，占 622,912 的 84.2%。一个块持有查询的 $64\times64$、键和值各 $32\times64$（两个键值头）、输出的 $64\times64$、SwiGLU 的 $3\times64\times192$，以及两个各含 64 个值的归一化，共 49,280 个。在 ZeRO-1 下，rank 0 的 4,390,912 字节的矩是 4,983,296 的四分之一的 3.52 倍。每个 rank 发送每一趟的 $\tfrac34$：DDP 为 $2\times\tfrac34\times2{,}491{,}648=3{,}737{,}472$ 字节，每个组都重新分片的 FSDP2 为 $\tfrac34\times(4{,}983{,}296+2{,}491{,}648)=5{,}606{,}208$ 字节，恰好是 1.5 倍。默认设置收集 $524{,}352+4\times49{,}280=721{,}472$ 个值。检查点的张量共 $12\times622{,}912+4\times524{,}288+80$ 字节，其中 80 是 20 个各 4 字节的步数计数器。bf16 有 8 个有效位，所以 0.5 到 1 之间的值的舍入误差至多为 $2^{-9}\approx0.002$。
@@ -1048,7 +1080,9 @@ rounds(Rational(1, 2**9), "0.002")
 ```
 :::
 
-在 GPU 节点上，同样的代码路径以完整规模运行：在一个八块 H100 的节点上用 `torchrun` 启动模块 9 的 1B 计划。与 CPU 上的演练相比，有四处变化。模型先在 meta 设备上构建，meta 设备只记录形状，不分配任何内存；然后分片，用 `to_empty` 分配内存，再初始化，这是 TorchTitan 所用的流程。核心代码在模型构造函数中计算的 RoPE 表，要在 `to_empty` 之后重新计算，因为这一步不初始化缓冲区。上面的 RoPE 陷阱在 `rotate` 的一个副本中修复。还有，数据加载器像在模块 7 中那样把 batch 返回到 GPU 上：FSDP2 会把根模块的输入移到设备上，但目标不经过模型，直接与 logits 一起送进损失。有一个设置与计划不同，原因在于动手计算对一个 1B 块的测量。每块 GPU 16 个序列时，22 个块中每个块每词元 99,464 字节，共 71.7 GB，加上 6.6 GB 的 float32 对数概率和 2.14 GB 的状态，共 80.4 GB，超过了模块 9 的 72 GB 上限。因此脚本每块 GPU 运行 8 个序列、8 个微批量，每步仍是 512 个序列，占 41.3 GB；代价是 FSDP 的收集和 reduce-scatter 翻倍，按 ZeRO 的计法每步 60.0 GB，在 NVLink 上占一步的 5.3%。对每个块做激活检查点（`recompute=True`）能放下 16 个序列，代价是多约三分之一的运算。TorchTitan 公布的基准测试给出了一个参照：在一个八块 H100 的节点上（每块 96 GB HBM2e，以 500 W 运行），Llama 3.1 8B 使用 FSDP、选择性激活检查点、本地 batch 2 和全局 batch 16，以每块 GPU 每秒 5,762 个词元的速度训练，用了 82.4 GiB，超过一块 80 GB GPU 的容量；使用 `torch.compile` 时为每秒 6,667 个词元，用了 77.0 GiB。该团队给出的 MFU 为 33% 到 39%，按其自己的说法这是低估，因为他们的 GPU 达不到计算时用作分母的 H100 SXM 峰值。
+下面的 GPU 模板把这套代码扩展到完整规模，在一个八块 H100 的节点上用 `torchrun` 启动模块 9 的 1B 计划。与 CPU 上的演练相比，有四处变化。模型先在 meta 设备上构建，meta 设备只记录形状，不分配任何内存；然后分片，用 `to_empty` 分配内存，再初始化，这是 TorchTitan 所用的流程。核心代码在模型构造函数中计算的 RoPE 表，要在 `to_empty` 之后重新计算，因为这一步不初始化缓冲区。上面的 RoPE 陷阱在 `rotate` 的一个副本中修复。还有，数据加载器像在模块 7 中那样把 batch 返回到 GPU 上：FSDP2 会把根模块的输入移到设备上，但目标不经过模型，直接与 logits 一起送进损失。有一个设置与计划不同，原因在于动手计算对一个 1B 块的测量。把这项 CPU 测量外推到 2,048 个词元、每块 GPU 16 个序列时，22 个块中每个块每词元 99,464 字节，共 71.7 GB，加上 6.6 GB 的 float32 对数概率和 2.14 GB 的状态，共 80.4 GB，超过了模块 9 的 72 GB 上限。因此脚本每块 GPU 运行 8 个序列、8 个微批量，每步仍是 512 个序列，估计占 41.3 GB，尚未计入峰值缓冲区；代价是 FSDP 的收集和 reduce-scatter 翻倍，按 ZeRO 的计法每步 60.0 GB，在 NVLink 上占一步的 5.3%。对每个块做激活检查点（`recompute=True`）可能放得下 16 个序列，代价是多约三分之一的运算。[TorchTitan 公布的基准测试](https://github.com/pytorch/torchtitan/blob/main/docs/benchmarks/llama3_h100_202412_torchtitan.md)给出了一个参照：在一个八块 H100 的节点上（每块 96 GB HBM2e，以 500 W 运行），Llama 3.1 8B 使用 FSDP、选择性激活检查点、本地 batch 2 和全局 batch 16，以每块 GPU 每秒 5,762 个词元的速度训练，用了 82.4 GiB，超过一块 80 GB GPU 的容量；使用 `torch.compile` 时为每秒 6,667 个词元，用了 77.0 GiB。对于 8 或 128 块这样的 GPU、不使用 Float8 的配置，该团队给出的 MFU 为 33% 到 39%，按其自己的说法这是低估，因为他们的 GPU 达不到计算时用作分母的 H100 SXM 峰值。
+
+模板让根模块和最后一个块保持收集状态，所以按此调度估算每步发送 $56N-14(103{,}024{,}640+44{,}044{,}288)$ 字节，约 58.0 GB（练习 6.3）。能否放下要在目标 GPU 上实测峰值内存。使用前请补入上面的两个检查点辅助函数以及注释列出的本次运行所需的值和函数。所有 rank 要选择同一个已完整写出的检查点。
 
 ```check
 eager1_ = 22*99464*16*2048
@@ -1060,6 +1094,7 @@ same(8*8*8, 512)
 rounds((22*99464*8*2048 + 4*50304*8*2048 + 2*N1_)/Float(10**9), "41.3")
 rounds(8*7*N1_/Float(10**9), "60.0")
 rounds(8*7*N1_/Rational(450*10**9)/step1_*100, "5.3")
+rounds(Rational(56*N1_ - 14*(103024640 + 44044288), 10**9), "58.0")
 holds(Rational(824, 10)*2**30 > 80*10**9)
 ```
 
@@ -1096,9 +1131,10 @@ class OnGPU(Loader):                              # the same batches, on this ra
         return tuple(t.cuda(non_blocking=True) for t in super().next_batch())
 
 
+torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
 dist.init_process_group("cpu:gloo,cuda:nccl")    # NCCL for training, gloo for the asynchronous saves
 rank, world = dist.get_rank(), dist.get_world_size()
-torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
+torch.manual_seed(0)
 mesh = init_device_mesh("cuda", (world,))         # two nodes as HSDP: init_device_mesh("cuda", (2, 8))
 cfg = GPTConfig(vocab=50304, context=2048, width=2048, layers=22, heads=32, kv_heads=4, hidden=5632)
 tc = TrainConfig(steps=191_000, batch_size=64, accum=8, lr=PEAK_LR, warmup=2000, bf16=False)   # 8 x 8 x 8 = 512
@@ -1137,7 +1173,7 @@ dist.destroy_process_group()
 :::: exercise Llama 2 7B 的内存 {#ex-6-1} ★
 Llama 2 7B 有 6,738,415,616 个参数。在一个 8 GPU 的节点上，按 ZeRO 的计法，每块 GPU 在 DDP 和 ZeRO 的三个阶段下各持有多少模型状态？按 PyTorch 的计法，ZeRO-1 下又是多少？按本系列的估计，一个 4,096 词元的序列会增加 17.8 GB 的激活值和 logits。哪些布局能放进 80 GB GPU 的 72 GB 之内？FSDP 最少需要几块 GPU 才放得下，DDP 又需要几块？
 ::: solution
-在 DDP 下，每块 GPU 上的状态为 $16N=107.8$ GB。按 ZeRO 的计法，ZeRO-1 每个参数保留 $4+12/8=5.5$ 字节，即 37.1 GB；ZeRO-2 保留 $2+14/8=3.75$ 字节，即 25.3 GB；ZeRO-3 保留 2 字节，即 13.5 GB。按 PyTorch 的计法，ZeRO-1 保留 $8+8/8=9$ 字节，即 60.6 GB。加上序列的 17.8 GB，DDP 需要 125.6 GB，PyTorch 计法的 ZeRO-1 需要 78.4 GB，都放不下；ZeRO 计法的 ZeRO-1 需要 54.8 GB，ZeRO-2 需要 43.0 GB，FSDP 需要 31.2 GB。FSDP 需要 $16N/W+17.8\le72$ GB，所以 $W\ge1.99$：两块 GPU，此时为 71.7 GB。DDP 在多少块 GPU 上都放不下，因为它 107.8 GB 的状态不会随 GPU 的增加而缩小。
+在 DDP 下，每块 GPU 上的状态为 $16N=107.8$ GB。按 ZeRO 的计法，ZeRO-1 每个参数保留 $4+12/8=5.5$ 字节，即 37.1 GB；ZeRO-2 保留 $2+14/8=3.75$ 字节，即 25.3 GB；ZeRO-3 保留 2 字节，即 13.5 GB。按 PyTorch 的计法，ZeRO-1 保留 $8+8/8=9$ 字节，即 60.6 GB。加上序列的 17.8 GB，DDP 需要 125.6 GB，PyTorch 计法的 ZeRO-1 需要 78.4 GB，都放不下；ZeRO 计法的 ZeRO-1 需要 54.8 GB，ZeRO-2 需要 43.0 GB，FSDP 需要 31.2 GB。FSDP 需要 $16N/(W\times10^9)+17.8\le72$（以 GB 计），所以 $W\gtrsim1.99$：两块 GPU，此时为 71.7 GB。DDP 在多少块 GPU 上都放不下，因为它 107.8 GB 的状态不会随 GPU 的增加而缩小。这些总数用未舍入的估计值计算，未计临时缓冲区。两块 GPU 时，剩余空间很容易被这些缓冲区占满。
 ```check
 N7_ = 6738415616
 rounds(16*N7_/Float(10**9), "107.8")
@@ -1165,7 +1201,7 @@ holds(16*N7_ + act7_ > 72*10**9)
 :::: exercise 运行 1B 计划的微批量的四种方式 {#ex-6-2} ★★
 模块 9 的 1B 计划在 8 块 GPU 上使用 bf16 参数的 FSDP，每步 $m=4$ 个微批量，一步 2.50 s，每块 GPU 51.6 GB。把默认情况算作每个组收集两次，对以下各种情况，求每块 GPU 每步发送的字节数、在 450 GB/s 的 NVLink 上所需的时间，以及每块 GPU 的内存：(a) 默认设置；(b) `reduce_dtype=torch.bfloat16`；(c) 对每个块设置 `reshard_after_forward=False`；(d) 前三个微批量关闭梯度同步。在节点之间 50 GB/s 的链路上，默认设置的代价是多少？
 ::: solution
-每个微批量中，每次收集发送 $\tfrac78\times2N$ 字节，reduce-scatter 在 fp32 下发送 $\tfrac78\times4N$ 字节，在 bf16 下发送 $\tfrac78\times2N$ 字节。(a) $4\times7N=28N$，30.0 GB，66.7 ms；内存 51.6 GB。(b) $4\times(3.5N+1.75N)=21N$，22.5 GB，50.0 ms；内存不变，但 8 个 rank 的梯度以 bf16 求和。(c) 每个微批量收集一次：$4\times(1.75N+3.5N)=21N$，22.5 GB，50.0 ms；每块 GPU 在这一步中持有完整的 bf16 权重，多出 $2N=2.14$ GB，共 53.7 GB。(d) 四个微批量各两次收集，加一次 reduce-scatter：$14N+3.5N=17.5N$，18.8 GB，41.7 ms；未分片的 fp32 梯度增加 $4N=4.29$ GB，共 55.8 GB。全部都放得下，而且在 NVLink 上都只占 2.50 s 一步的百分之几。在 50 GB/s 的链路上，默认设置的 30.0 GB 需要 600 ms，占一步的 24%，(d) 需要 375 ms，占 15%：跨节点时，这些选择以及混合分片都很重要。
+每个微批量中，每次收集发送 $\tfrac78\times2N$ 字节，reduce-scatter 在 fp32 下发送 $\tfrac78\times4N$ 字节，在 bf16 下发送 $\tfrac78\times2N$ 字节。(a) $4\times7N=28N$，30.0 GB，66.7 ms；内存 51.6 GB。(b) $4\times(3.5N+1.75N)=21N$，22.5 GB，50.0 ms；内存不变，但 8 个 rank 的梯度以 bf16 求和。(c) 每个微批量收集一次：$4\times(1.75N+3.5N)=21N$，22.5 GB，50.0 ms；每块 GPU 为前向与反向之间保留的完整 bf16 权重预留空间，多出 $2N=2.14$ GB，共 53.7 GB。(d) 四个微批量各两次收集，总共只做一次 reduce-scatter：$14N+3.5N=17.5N$，18.8 GB，41.7 ms；未分片的 fp32 梯度增加 $4N=4.29$ GB，共 55.8 GB。全部都放得下，而且在 NVLink 上都只占 2.50 s 一步的百分之几。在 50 GB/s 的链路上，默认设置的 30.0 GB 需要 600 ms，占一步的 24%，(d) 需要 375 ms，占 15%：跨节点时，这些选择以及混合分片都很重要。
 ```check
 same(4*(2*Rational(7, 8)*2 + Rational(7, 8)*4), 28)
 rounds(28*N1_/Float(450*10**9)*1000, "66.7")
@@ -1190,7 +1226,7 @@ rounds(Rational(35, 2)*N1_/Rational(50*10**9)/step1_*100, "15")
 :::: exercise 根模块省下了什么 {#ex-6-3} ★★★
 FSDP2 让根模块的参数从前向传播到反向传播一直保持收集状态。设 $\rho$ 为根模块在 $N$ 个参数中所占的比例。证明这时一个微批量有 $(3-\rho)N$ 个元素经过 FSDP 的集合通信，因而在每个元素大小相同时，FSDP 发送的是 DDP 的 $(3-\rho)/2$ 倍。用动手计算中的微型模型验证它，并对本系列的 124M 模型（其根模块是绑定的 $50{,}304\times768$ 嵌入和最终归一化）和 1B 模型求值。TorchTitan 还让最后一个块保持收集状态：这给 1B 模型带来怎样的比值？最后，在根模块只收集一次的情况下，重新计算模块 9 中 1B 计划每步的 30.0 GB。
 ::: solution
-保持收集状态的组每个微批量只收集一次，而不是两次，而每个组的梯度仍做一次 reduce-scatter。于是收集搬运 $2(1-\rho)N+\rho N=(2-\rho)N$ 个元素，reduce-scatter 搬运 $N$ 个：共 $(3-\rho)N$。DDP 的 all-reduce 搬运 $2N$，而环形算法对每一趟都发送同样的 $(W-1)/W$，所以比值为 $(3-\rho)/2$。对微型模型，$\rho=524{,}352/622{,}912=0.842$，比值为 1.079，正是动手计算的测量值。对 124M 模型，根模块持有 123,587,328 个参数中的 $38{,}633{,}472+768=38{,}634{,}240$ 个，$\rho=0.313$，比值为 1.344。对 1B 模型，根模块持有 $103{,}022{,}592+2{,}048=103{,}024{,}640$ 个参数，$\rho=0.0961$，比值为 1.452；再加上最后一个块的 44,044,288 个，$\rho=0.137$，比值为 1.431。按字节计，以 bf16 收集、以 fp32 归约时，一个微批量发送 $\tfrac78\bigl(2(2-\rho)+4\bigr)N=\tfrac78(8-2\rho)N$，所以含四个微批量的一步发送 $(28-7\rho)N=28N-7\times103{,}024{,}640$ 字节：29.3 GB，而不是 30.0 GB，少 2.4%。模型越大，嵌入所占的比例越小，FSDP 就越接近 ZeRO 的 1.5。
+保持收集状态的组每个微批量只收集一次，而不是两次，而每个组的梯度仍做一次 reduce-scatter。于是收集搬运 $2(1-\rho)N+\rho N=(2-\rho)N$ 个元素，reduce-scatter 搬运 $N$ 个：共 $(3-\rho)N$。DDP 的 all-reduce 搬运 $2N$，而环形算法对每一趟都发送同样的 $(W-1)/W$，所以比值为 $(3-\rho)/2$。对微型模型，$\rho=524{,}352/622{,}912=0.842$，比值为 1.079，正是动手计算的测量值。对 124M 模型，根模块持有 123,587,328 个参数中的 $38{,}633{,}472+768=38{,}634{,}240$ 个，$\rho=0.313$，比值为 1.344。对 1B 模型，根模块持有 $103{,}022{,}592+2{,}048=103{,}024{,}640$ 个参数，$\rho=0.0961$，比值为 1.452；再加上最后一个块的 44,044,288 个，$\rho=0.137$，比值为 1.431。按字节计，以 bf16 收集、以 fp32 归约时，一个微批量发送 $\tfrac78\bigl(2(2-\rho)+4\bigr)N=\tfrac78(8-2\rho)N$，所以含四个微批量的一步发送 $(28-7\rho)N=28N-7\times103{,}024{,}640$ 字节：29.3 GB，而不是 30.0 GB，少 2.4%。在这几个例子中，模型越大，嵌入所占的比例越小，等精度下的比值就越接近 ZeRO 的 1.5。
 ```check
 rho_ = symbols("rho_", positive=True)
 same(expand(2*(1 - rho_) + rho_ + 1), 3 - rho_)
@@ -1224,9 +1260,9 @@ rounds(Rational(7*R1_, 28*N1_)*100, "2.4")
 - [ ] 它在 rank 0 上多存了一份矩的备份
 - [x] 它把整个参数分配给各个 rank，而绑定的嵌入是一个张量，占了参数的 84%
 - [ ] ZeRO-1 对梯度的分片不均匀
-> FSDP2 则沿第一维拆分每个张量，所以四个 rank 各自恰好持有四分之一：每个参数 4.00 字节。
+> FSDP2 则沿第一维拆分每个张量，本例的行数都能被四整除，所以四个 rank 各自恰好持有四分之一：每个参数 4.00 字节。
 
-? 在 PyTorch 2.16 的 FSDP2 下，参数为 fp32，`MixedPrecisionPolicy` 的 `param_dtype` 为 `torch.bfloat16`，梯度以什么 dtype 做 reduce-scatter？
+? 在 PyTorch 2.16 的 FSDP2 下，参数为 fp32，`MixedPrecisionPolicy` 设为 `param_dtype=torch.bfloat16`，梯度以什么 dtype 做 reduce-scatter？
 - [ ] bf16，即 `param_dtype`
 - [x] fp32：`reduce_dtype=None` 时梯度沿用参数的 dtype，这是自 2.15 起的默认行为
 - [ ] fp16
