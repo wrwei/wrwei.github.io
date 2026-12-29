@@ -1,0 +1,41 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见误区 · 贝叶斯统计</title>
+  <meta name="description" content="结论发生意外变化时，分别追查观测记录、条件分布与决策。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="bayesian-statistics" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">贝叶斯统计</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>贝叶斯模型与条件化<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>共轭先验与后验预测<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>先验设计与敏感性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>可信集与损失下的决策<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>后验预测检验<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>分层模型与部分汇聚<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>后验模拟与诊断<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>预测新批次中的缺陷数<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#inputs"><span class="num">1</span><span class="side-t">拟合之前</span></a><a href="#reports"><span class="num">2</span><span class="side-t">解释不确定性</span></a><a href="#computation"><span class="num">3</span><span class="side-t">模拟之后</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a><a href="bayesian-statistics-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">贝叶斯统计 · 参考</div>
+  <h1 class="module-title">常见误区</h1>
+  <p class="module-lead">结论发生意外变化时，分别追查观测记录、条件分布与决策。</p></div>
+  <div class="content"><span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">1</span><h2>拟合之前</h2></div>
+<p><strong>对筛选报告沿用未筛选的似然。</strong> 在<a href="module_01_ZH.html#selection">正计数报告例子</a>中，先选设置再要求在该设置下计数为正，会引入依赖参数的归一化因子。更新前写出筛选顺序。</p>
+<p><strong>把贝叶斯因子解释为后验概率。</strong> 因子四会将一比三的<a href="module_01_ZH.html#odds">先验赔率</a>变成四比三。对应的后验概率为七分之四。比较时始终使用同一观测空间。</p>
+<p><strong>让方便的先验代替分析单位的选择。</strong> 同一批中的十次检查共享未知概率。分别来自无关批次的十次检查可能有不同的预测分布。计算尾概率之前应指定<a href="module_06_ZH.html#predict">未来抽样单位</a>。</p>
+<p><strong>称先验均匀却不说明坐标。</strong> 从概率变到对数赔率要通过<a href="module_03_ZH.html#scale">雅可比因子</a>改变密度。整个对数赔率轴上的正常数密度不能归一化。即使对全零或全一结果也要检查后验是否存在。</p>
+<p><strong>更新混合分量却保留先验权重。</strong> 若某个计数在两个分量下的意外程度不同，<a href="module_03_ZH.html#mixture">分量后验赔率</a>就会改变。要按各分量的预测概率重新加权。</p>
+<span class="section-anchor" id="reports"></span>
+<div class="section-header"><span class="section-num">2</span><h2>解释不确定性</h2></div>
+<p><strong>只用一个后验均值预测计数。</strong> 一个伯努利产品可用后验均值。共享潜在概率的一组产品有<a href="module_02_ZH.html#spread">正预测协方差</a>。应对计数分布积分，或每次复制只模拟一个共同概率。</p>
+<p><strong>由可信集承诺逐点覆盖率。</strong> 对正规联合模型，可以由后验概率推出<a href="module_04_ZH.html#coverage">重复抽样覆盖率的先验平均值</a>。每个固定参数处的覆盖率是另一种性质。</p>
+<p><strong>没有成本就由尾概率直接决定行动。</strong> <a href="module_08_ZH.html#sensitivity">筛查例子</a>中，预防不完全或价格提高都会改变阈值。应指明每种行动在相关结果下的损失。</p>
+<p><strong>把后验预测尾概率当作校准过的 p 值。</strong> 重复使用记录作拟合和检验，即使模型成立也可能使尾概率向中间集中。请看<a href="module_05_ZH.html#calibration">正态例子</a>，并将探索性检查与新数据上的评价分开。</p>
+<span class="section-anchor" id="computation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>模拟之后</h2></div>
+<p><strong>只保留接受的移动。</strong> <a href="module_07_ZH.html#mh">梅特罗波利斯–黑斯廷斯运行</a>中的重复状态记录了停留时间。删去它们可能改变目标频率，即使只有两个状态也是如此。</p>
+<p><strong>把抽样次数当作独立信息量。</strong> 应为决策所用的<a href="module_07_ZH.html#errors">具体后验平均值</a>计算或估计依赖性。比较分散初值的多次运行，并将数值不确定性与到决策阈值的距离比较。</p>
+<p><strong>一次留出批次后就宣布胜负。</strong> 概率预测和阈值决策可以采用不同评分方式。<a href="module_08_ZH.html#score">严格恰当评分</a>的最优性针对期望。保留每次在结果出现前给出的预测，跨许多批次比较表现。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">贝叶斯统计</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

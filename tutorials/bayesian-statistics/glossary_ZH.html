@@ -1,0 +1,59 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 贝叶斯统计</title>
+  <meta name="description" content="点击术语查看相关计算或推导。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="bayesian-statistics" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">贝叶斯统计</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>贝叶斯模型与条件化<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>共轭先验与后验预测<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>先验设计与敏感性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>可信集与损失下的决策<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>后验预测检验<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>分层模型与部分汇聚<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>后验模拟与诊断<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>预测新批次中的缺陷数<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#learning"><span class="num">1</span><span class="side-t">概率模型</span></a><a href="#decisions"><span class="num">2</span><span class="side-t">报告与决策</span></a><a href="#computing"><span class="num">3</span><span class="side-t">分层与模拟</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a><a href="bayesian-statistics-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">贝叶斯统计 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">点击术语查看相关计算或推导。</p></div>
+  <div class="content"><span class="section-anchor" id="learning"></span>
+<div class="section-header"><span class="section-num">1</span><h2>概率模型</h2></div>
+<ul>
+<li><strong><a href="module_01_ZH.html#joint">先验</a> · Prior</strong>　在给定当前观测之前，未知量的概率分布。</li>
+<li><strong><a href="module_01_ZH.html#joint">先验预测分布</a> · Prior predictive distribution</strong>　将抽样模型对先验取平均后得到的数据分布。</li>
+<li><strong><a href="module_01_ZH.html#conditioning">后验</a> · Posterior</strong>　给定观测数据后未知量的条件概率分布。</li>
+<li><strong><a href="module_01_ZH.html#conditioning">边缘似然</a> · Marginal likelihood</strong>　在实际观测记录处，将数据密度按模型的参数先验积分所得的值。</li>
+<li><strong><a href="module_01_ZH.html#odds">贝叶斯因子</a> · Bayes factor</strong>　两个模型对相同观测数据给出的边缘似然之比。</li>
+<li><strong><a href="module_02_ZH.html#conjugacy">共轭性</a> · Conjugacy</strong>　先验分布族经指定似然更新后仍属于该族的性质。</li>
+<li><strong><a href="module_02_ZH.html#prediction">后验预测分布</a> · Posterior predictive distribution</strong>　给定当前记录后未来观测的条件分布。</li>
+<li><strong><a href="module_02_ZH.html#spread">预测方差</a> · Predictive variance</strong>　未来结果的波动，包含抽样与参数不确定性。</li>
+<li><strong><a href="module_03_ZH.html#scale">雅可比因子</a> · Jacobian factor</strong>　变换密度时使用的逆变换导数行列式的绝对值。</li>
+<li><strong><a href="module_03_ZH.html#improper">非正常先验</a> · Improper prior</strong>　总质量无穷、不能直接给出概率分布的先验测度。</li>
+<li><strong><a href="module_03_ZH.html#derivative">敏感性分析</a> · Sensitivity analysis</strong>　研究建模假设变化如何改变结论。</li>
+</ul>
+<span class="section-anchor" id="decisions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>报告与决策</h2></div>
+<ul>
+<li><strong><a href="module_04_ZH.html#sets">可信集</a> · Credible set</strong>　给定记录后，后验概率至少达到指定水平的参数集合。</li>
+<li><strong><a href="module_04_ZH.html#sets">最高后验密度集</a> · Highest posterior density set</strong>　在指定尺度上取后验密度最高的区域形成的集合。</li>
+<li><strong><a href="module_04_ZH.html#actions">后验期望损失</a> · Posterior expected loss</strong>　按目标量的条件分布平均后，选择某行动的代价。</li>
+<li><strong><a href="module_04_ZH.html#information">样本信息期望价值</a> · Expected value of sample information</strong>　行动前允许额外观测一个样本时，最优损失的预期降低量。</li>
+<li><strong><a href="module_05_ZH.html#replicate">后验预测检验</a> · Posterior predictive check</strong>　将观测特征与拟合模型生成的复制数据中的该特征分布比较。</li>
+<li><strong><a href="module_05_ZH.html#validation">留出样本</a> · Held-out sample</strong>　为评价预测表现而保留、不参与拟合和修改模型的数据。</li>
+</ul>
+<span class="section-anchor" id="computing"></span>
+<div class="section-header"><span class="section-num">3</span><h2>分层与模拟</h2></div>
+<ul>
+<li><strong><a href="module_06_ZH.html#hierarchy">超参数</a> · Hyperparameter</strong>　较低层未知量所属总体分布的参数。</li>
+<li><strong><a href="module_06_ZH.html#hierarchy">可交换性</a> · Exchangeability</strong>　联合概率分布在置换标签后保持不变的性质。</li>
+<li><strong><a href="module_06_ZH.html#shrink">部分汇聚</a> · Partial pooling</strong>　将组内信息与经由总体模型共享的信息结合。</li>
+<li><strong><a href="module_07_ZH.html#independent">蒙特卡洛标准误</a> · Monte Carlo standard error</strong>　给定固定数据，重复模拟时数值估计量的标准差。</li>
+<li><strong><a href="module_07_ZH.html#mh">细致平衡</a> · Detailed balance</strong>　每对状态在平稳分布下的双向概率流量相等。</li>
+<li><strong><a href="module_07_ZH.html#errors">有效样本量</a> · Effective sample size</strong>　针对某个估计平均值的方差所对应的等效独立样本量。</li>
+<li><strong><a href="module_08_ZH.html#score">严格恰当损失</a> · Strictly proper loss</strong>　报告真实分布才能唯一最小化其期望的预测损失。</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">贝叶斯统计</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

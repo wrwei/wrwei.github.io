@@ -1,0 +1,41 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Bayesian Statistics</title>
+  <meta name="description" content="When a conclusion changes unexpectedly, trace the record, the conditional law and the decision separately.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="bayesian-statistics" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Bayesian Statistics</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Bayesian models and conditioning<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Conjugacy and posterior prediction<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Prior design and sensitivity<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Credible sets and decisions under loss<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Posterior predictive checks<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Hierarchical models and partial pooling<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Posterior simulation and diagnostics<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Predicting defects in a new batch<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#inputs"><span class="num">1</span><span class="side-t">Before fitting</span></a><a href="#reports"><span class="num">2</span><span class="side-t">Interpreting uncertainty</span></a><a href="#computation"><span class="num">3</span><span class="side-t">After simulation</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="bayesian-statistics-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Bayesian Statistics · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">When a conclusion changes unexpectedly, trace the record, the conditional law and the decision separately.</p></div>
+  <div class="content"><span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Before fitting</h2></div>
+<p><strong>Using the unselected likelihood for a selected report.</strong> In the <a href="module_01_EN.html#selection">positive-report example</a> choosing a setting first and then requiring a positive count within that setting introduces a parameter-dependent normaliser. Write the order of selection before updating.</p>
+<p><strong>Interpreting a Bayes factor as posterior probability.</strong> A factor of four multiplies <a href="module_01_EN.html#odds">prior odds</a> of one to three into four to three. The resulting posterior probability is four sevenths. Compare on the same observation space throughout.</p>
+<p><strong>Letting a convenient prior choose the unit of analysis.</strong> Ten inspections from the same batch share an unknown probability. Ten inspections on unrelated batches may follow a different predictive law. Specify the <a href="module_06_EN.html#predict">future sampling unit</a> before calculating a tail.</p>
+<p><strong>Calling a prior flat without a coordinate.</strong> Changing from probability to log odds changes the density through the <a href="module_03_EN.html#scale">Jacobian</a>. A constant positive density over the entire log-odds line cannot be normalised. Check posterior existence even at all-zero or all-one outcomes.</p>
+<p><strong>Updating mixture components and keeping their prior weights.</strong> A count that surprises one component more than another changes the <a href="module_03_EN.html#mixture">posterior component odds</a>. Reweight each component by its own predictive probability.</p>
+<span class="section-anchor" id="reports"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Interpreting uncertainty</h2></div>
+<p><strong>Predicting a count from a single posterior mean.</strong> For one Bernoulli item the posterior mean works. A set of items sharing a latent probability has <a href="module_02_EN.html#spread">positive predictive covariance</a>. Integrate the count law or simulate one common probability per replicate.</p>
+<p><strong>Promising pointwise coverage from a credible set.</strong> A <a href="module_04_EN.html#coverage">prior average of repeated-sample coverage</a> follows from posterior probability under a proper joint model. Coverage at every fixed parameter is a separate property.</p>
+<p><strong>Turning a tail probability into an action without costs.</strong> In the <a href="module_08_EN.html#sensitivity">screening example</a>, incomplete prevention or a higher price changes the threshold. Specify losses for every action under each relevant outcome.</p>
+<p><strong>Treating a posterior predictive tail as a calibrated p-value.</strong> Reusing the record for fitting and checking can concentrate tail areas around the middle even under the model. Inspect the <a href="module_05_EN.html#calibration">normal example</a> and separate exploratory checks from evaluation on new data.</p>
+<span class="section-anchor" id="computation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>After simulation</h2></div>
+<p><strong>Keeping only accepted moves.</strong> The repeated states in a <a href="module_07_EN.html#mh">Metropolis–Hastings run</a> encode holding times. Removing them can change the target frequencies, even in a two-state problem.</p>
+<p><strong>Reporting the number of draws as independent information.</strong> Compute or estimate dependence for the <a href="module_07_EN.html#errors">specific posterior average</a> used in the decision. Compare dispersed runs and numerical uncertainty with the distance to the decision threshold.</p>
+<p><strong>Declaring a winner after one held-out batch.</strong> A probability forecast and a thresholded decision can be scored in different ways. A <a href="module_08_EN.html#score">strictly proper score</a> is optimal in expectation. Keep forecasts issued before the outcome and compare performance across many batches.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Bayesian Statistics</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

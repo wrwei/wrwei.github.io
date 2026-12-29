@@ -1,0 +1,37 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 欧氏几何</title>
+  <meta name="description" content="改画一次图，常常就能看见第一幅图中隐藏的假设。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="euclidean-geometry" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">欧氏几何</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>角、平行线与三角形内角和<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>全等与垂直平分线<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>面积与勾股定理<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>相似、比例与间接测量<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>弦、弧与圆周角<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>点的幂与切线长<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>反射与最短路径<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>覆盖三座城镇的最小圆盘<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#drawing"><span class="num">1</span><span class="side-t">一幅看似很有说服力的图</span></a><a href="#quantity"><span class="num">2</span><span class="side-t">量错了对象</span></a><a href="#optimum"><span class="num">3</span><span class="side-t">过早断定最优</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="euclidean-geometry-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">欧氏几何 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">改画一次图，常常就能看见第一幅图中隐藏的假设。</p></div>
+  <div class="content"><span class="section-anchor" id="drawing"></span>
+<div class="section-header"><span class="section-num">1</span><h2>一幅看似很有说服力的图</h2></div>
+<p><strong>两直线看起来平行。</strong> 把其中一条稍稍画歪。<a href="module_01_ZH.html#parallel">第 1 讲</a>中转移角度需要平行的依据，例如顶点处的直线本来就是按平行条件作出的。</p>
+<p><strong>两边和一个角可以确定三角形。</strong> 找到两条已知边的夹角。若已知角在其他位置，<a href="module_02_ZH.html#tests">圆的反例</a>中的射线可能与圆有两个交点。</p>
+<p><strong>垂足必须在边上。</strong> 把顶点移到底边端点外侧的上方。计算<a href="module_03_ZH.html#height">两个面积之差</a>，仍然使用垂直高度。</p>
+<span class="section-anchor" id="quantity"></span>
+<div class="section-header"><span class="section-num">2</span><h2>量错了对象</h2></div>
+<p><strong>边长翻倍，面积也翻倍。</strong> 底和高都翻倍，面积就是原来的四倍。选取<a href="module_04_ZH.html#scale">比例因子</a>之前先写下所求量的单位。</p>
+<p><strong>圆周角总对应劣弧。</strong> 把观察者放在劣弧上，此时角所对的是<a href="module_05_ZH.html#arc">优弧</a>，角为钝角。</p>
+<p><strong>把外段长与弦长相乘。</strong> 两个因子都必须从同一个圆外点量起。外段长为 3、弦长为 9 时，<a href="module_06_ZH.html#power">点的幂</a>为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo stretchy="false">(</mo><mn>3</mn><mo>+</mo><mn>9</mn><mo stretchy="false">)</mo><mo>=</mo><mn>36</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">3(3+9)=36\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">36</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+<span class="section-anchor" id="optimum"></span>
+<div class="section-header"><span class="section-num">3</span><h2>过早断定最优</h2></div>
+<p><strong>下界就是最小值。</strong> 要检验取等号时是否符合限制。<a href="module_07_ZH.html#constraint">一段闭合的河岸区间</a>可能并不包含整条直线上的最佳交点。</p>
+<p><strong>总是选外接圆。</strong> 试一个非常扁的三角形。<a href="module_08_ZH.html#diameter">以最长边为直径的圆盘</a>可能已经覆盖三座城镇。应给出一个可行圆盘的半径，并证明更小的圆盘不可行。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">欧氏几何</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
