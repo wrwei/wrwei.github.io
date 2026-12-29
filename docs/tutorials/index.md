@@ -6,4 +6,6 @@ hide:
 
 # Tutorials
 
-Choose a subject for a guide to its courses, or open a tutorial directly in English or Simplified Chinese.
+[Find a lesson](lessons/index.md) · [查找课程模块](lessons/zh/index.md){ hreflang=zh-CN }
+
+Search across all four subjects, or choose a subject below to see the suggested order of study. Each course is available in English and Simplified Chinese.

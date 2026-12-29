@@ -1,0 +1,25 @@
+{% extends "main.html" %}
+{% block content %}
+  {% set zh = page.meta.lang == 'zh-CN' %}
+  <div lang="{{ page.meta.lang }}">
+    {{ super() }}
+    <template id="rw-lesson-controls">
+      <div class="rw-topic-filter" role="search" aria-label="{{ '筛选课程模块' if zh else 'Filter lessons' }}">
+        <label>{{ '查找课程或主题' if zh else 'Course or topic' }}
+          <input type="search" placeholder="{{ '试试“特征值”或“Python”' if zh else 'Try eigenvalues or Python' }}" autocomplete="off">
+        </label>
+        <label>{{ '学科' if zh else 'Subject' }}
+          <select><option value="">{{ '全部学科' if zh else 'All subjects' }}</option></select>
+        </label>
+        <div class="rw-topic-results">
+          <span role="status" aria-live="polite" aria-atomic="true"></span>
+          <button type="button">{{ '清除筛选' if zh else 'Clear filters' }}</button>
+        </div>
+      </div>
+    </template>
+  </div>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'javascripts/lesson-finder.js' | url }}" defer></script>
+{% endblock %}
