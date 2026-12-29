@@ -79,13 +79,22 @@ nav:
     - tutorials/index.md
     - Mathematics:
       - tutorials/mathematics/index.md
-      - Mathematical Foundations for Computer Science and AI: tutorials/math/index.html
-      - Calculus: tutorials/calculus/index.html
-      - Linear Algebra: tutorials/linear-algebra/index.html
-      - Maths for AI and LLMs: tutorials/ai-maths/index.html
-      - Control Theory: tutorials/control/index.html
-      - Mathematics by topic: tutorials/maths-topics/index.md
       - A path through mathematics: tutorials/mathematics/study-path/index.md
+      - Mathematics by topic: tutorials/maths-topics/index.md
+      - Proof and discrete mathematics:
+        - Mathematical Foundations for Computer Science and AI: tutorials/math/index.html
+        - Mathematical Reasoning and Proof: tutorials/mathematical-proof/index.html
+      - Calculus and analysis:
+        - Calculus: tutorials/calculus/index.html
+        - Real Analysis: tutorials/real-analysis/index.html
+      - Algebra and geometry:
+        - Linear Algebra: tutorials/linear-algebra/index.html
+        - Abstract Algebra: tutorials/abstract-algebra/index.html
+      - Probability and AI:
+        - Probability and Mathematical Statistics: tutorials/probability-statistics/index.html
+        - Maths for AI and LLMs: tutorials/ai-maths/index.html
+      - Applied mathematics:
+        - Control Theory: tutorials/control/index.html
     - Computer Science:
       - tutorials/computer-science/index.md
       - Computer Science Fundamentals: tutorials/cs/index.html

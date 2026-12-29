@@ -2,15 +2,19 @@
 
 [Mathematics](../mathematics/index.md) · [A path through mathematics](../mathematics/study-path/index.md) · [中文版](zh/index.md)
 
-Find a topic across the five mathematics series and related lessons in computer science and AI. Select a module number to open the lesson or jump straight to the relevant section.
+Find a topic across the mathematics series and related lessons in computer science and AI. Select a module number to open the lesson or jump straight to the relevant section.
 
 If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html) or the [algebra refresher](../math/module_00_EN.html) in Mathematical Foundations.
 
 | Mathematics series | Short name |
 |---|---|
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
+| [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
 | [Calculus](../calculus/index.html) | Calculus |
+| [Real Analysis](../real-analysis/index.html) | Real Analysis |
 | [Linear Algebra](../linear-algebra/index.html) | Linear Algebra |
+| [Abstract Algebra](../abstract-algebra/index.html) | Abstract Algebra |
+| [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
 | [Control Theory](../control/index.html) | Control Theory |
 
@@ -28,12 +32,17 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 |---|---|
 | Algebra refresher | Mathematical Foundations [0](../math/module_00_EN.html) |
 | Mathematical language, numbers and functions | Mathematical Foundations [1](../math/module_01_EN.html) · Calculus [1](../calculus/module_01_EN.html) |
-| Logic and quantifiers | Formal Methods [2](../formal-methods/module_02_EN.html), [3](../formal-methods/module_03_EN.html) · Mathematical Foundations [2](../math/module_02_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| Sets, relations and functions | Mathematical Foundations [3](../math/module_03_EN.html) · Formal Methods [4](../formal-methods/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| Proof and induction | Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| Logic and quantifiers | Proof [1](../mathematical-proof/module_01_EN.html) · Formal Methods [2](../formal-methods/module_02_EN.html), [3](../formal-methods/module_03_EN.html) · Mathematical Foundations [2](../math/module_02_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| Sets, relations and functions | Proof [3](../mathematical-proof/module_03_EN.html) · Mathematical Foundations [3](../math/module_03_EN.html) · Formal Methods [4](../formal-methods/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| Direct proof and divisibility | Proof [2](../mathematical-proof/module_02_EN.html) |
+| Contraposition and the converse | Proof [4](../mathematical-proof/module_04_EN.html) |
+| Contradiction and least counterexamples | Proof [5](../mathematical-proof/module_05_EN.html) |
+| Existence and uniqueness | Proof [6](../mathematical-proof/module_06_EN.html) |
+| Proof and induction | Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Counting and finite probability | Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Sequences, sums, recurrences and growth rates | Mathematical Foundations [6](../math/module_06_EN.html) · CS Fundamentals [5](../cs/module_05_EN.html) |
 | Graphs, trees and shortest paths | Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
+| Trees, spanning trees and edge counts | Proof [8](../mathematical-proof/module_08_EN.html) |
 | State machines, reachability and invariants | Formal Methods [13](../formal-methods/module_13_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html#s6) |
 | Dynamic programming and value iteration | CS Fundamentals [8](../cs/module_08_EN.html#s4) · Reinforcement Learning [3](../rl/module_03_EN.html#iteration) |
 | Modular arithmetic and algebraic structures | Mathematical Foundations [8](../math/module_08_EN.html) |
@@ -44,6 +53,12 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 
 | Topic | Where it is taught |
 |---|---|
+| Bounds, completeness and Cauchy sequences | Real Analysis [1](../real-analysis/module_01_EN.html), [2](../real-analysis/module_02_EN.html) |
+| Convergence of series and tail estimates | Real Analysis [3](../real-analysis/module_03_EN.html) |
+| Continuity, compactness and uniform continuity | Real Analysis [4](../real-analysis/module_04_EN.html), [5](../real-analysis/module_05_EN.html) |
+| The mean value theorem | Real Analysis [6](../real-analysis/module_06_EN.html) |
+| Riemann integration and the fundamental theorem | Real Analysis [7](../real-analysis/module_07_EN.html) |
+| Pointwise and uniform convergence | Real Analysis [8](../real-analysis/module_08_EN.html) |
 | Limits and continuity | Calculus [2](../calculus/module_02_EN.html), [3](../calculus/module_03_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html) |
 | Derivatives | Calculus [4](../calculus/module_04_EN.html), [5](../calculus/module_05_EN.html), [6](../calculus/module_06_EN.html), [7](../calculus/module_07_EN.html) · Mathematical Foundations [16](../math/module_16_EN.html) |
 | The shape of a graph and optimisation in one variable | Calculus [8](../calculus/module_08_EN.html) |
@@ -72,20 +87,34 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Gradients through time and graph message passing | Maths for AI [17](../ai-maths/module_17_EN.html) |
 | The geometry of attention and rotary positions | Maths for AI [15](../ai-maths/module_15_EN.html) |
 
+## Abstract algebra
+
+| Topic | Where it is taught |
+|---|---|
+| Groups, symmetries and subgroups | Abstract Algebra [1](../abstract-algebra/module_01_EN.html), [2](../abstract-algebra/module_02_EN.html) |
+| Cosets and Lagrange’s theorem | Abstract Algebra [3](../abstract-algebra/module_03_EN.html) |
+| Homomorphisms and quotient groups | Abstract Algebra [4](../abstract-algebra/module_04_EN.html) |
+| Group actions and counting | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
+| Rings, units, ideals and quotient rings | Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
+| Polynomials and field extensions | Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
+
 ## Probability, statistics and information
 
 | Topic | Where it is taught |
 |---|---|
+| Conditional probability and independence | Probability and Statistics [1](../probability-statistics/module_01_EN.html) |
+| Counts, waiting times and distributions | Probability and Statistics [2](../probability-statistics/module_02_EN.html) |
+| Markov chains, stationary distributions and hitting times | Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
 | Probability and Bayes' rule | Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Random variables, distributions and expectation | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
-| Joint distributions, covariance and conditional expectation | Mathematical Foundations [23](../math/module_23_EN.html#s3) |
-| Limit theorems, concentration and Monte Carlo | Mathematical Foundations [24](../math/module_24_EN.html) |
+| Joint distributions, covariance and conditional expectation | Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
+| Limit theorems, concentration and Monte Carlo | Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
 | Importance sampling and policy updates | Maths for AI [13](../ai-maths/module_13_EN.html#ratio) |
-| Estimation and likelihood | Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
+| Estimation and likelihood | Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
 | Bayesian updating and prediction | Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
-| Confidence intervals, hypothesis tests and experiments | Mathematical Foundations [26](../math/module_26_EN.html) |
+| Confidence intervals, hypothesis tests and experiments | Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
 | Bootstrap and permutation tests | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
-| Regression, residuals and prediction | Mathematical Foundations [26](../math/module_26_EN.html#s5) |
+| Regression, residuals and prediction | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
 | Time series forecasting and evaluation | AI [4](../ai/module_04_EN.html#s8) |
 | Queueing delays and Little's law | AI [10](../ai/module_10_EN.html#s12) · Systems for AI [3](../ai-systems/module_03_EN.html#feeding) |
 | Comparing two models on one test set | Maths for AI [18](../ai-maths/module_18_EN.html) |

@@ -4,8 +4,8 @@
 
 Start writing proofs as soon as you can work with functions and sets. Study calculus and linear
 algebra alongside them. Then try several branches of mathematics before choosing one to explore
-in depth. The links below point to lessons on this site. The suggestions for further study
-extend beyond the five current series.
+in depth. The links below point to lessons on this site. Further study suggestions also
+include subjects beyond this collection.
 
 ## 1. Learn to reason from definitions
 
@@ -14,8 +14,8 @@ extend beyond the five current series.
   where to start.
 - **Mathematical language.** Learn to use [quantifiers](../../math/module_02_EN.html),
   [sets, relations and functions](../../math/module_03_EN.html). Practise negating a statement precisely.
-- **Proof.** Write [direct proofs and proofs by induction](../../math/module_04_EN.html).
-  Try contraposition and contradiction. Find a counterexample when a claim is false.
+- **Proof.** Work through [Mathematical Reasoning and Proof](../../mathematical-proof/index.html).
+  Write direct proofs, practise induction and find counterexamples when a claim is false.
 
 ## 2. Build a broad foundation
 
@@ -26,20 +26,20 @@ extend beyond the five current series.
 - **Discrete mathematics and number theory.** Learn [counting](../../math/module_05_EN.html),
   [recurrences](../../math/module_06_EN.html), [graphs](../../math/module_07_EN.html) and
   [modular arithmetic](../../math/module_08_EN.html). Continue with divisibility, primes and congruences.
-- **Probability and statistics.** Work from [conditional probability](../../math/module_21_EN.html)
-  through random variables, expectation and limit theorems to [statistical inference](../../math/module_25_EN.html).
+- **Probability and statistics.** Work from [conditional probability](../../probability-statistics/module_01_EN.html)
+  through random variables, expectation and limit theorems to [statistical inference](../../probability-statistics/module_06_EN.html).
 - **Applied mathematics.** Model change with [ordinary differential equations](../../calculus/module_13_EN.html).
   Study [optimisation](../../math/module_19_EN.html) and learn how to estimate
   [numerical error](../../math/module_29_EN.html).
 
 ## 3. Move into proof-based courses
 
-For the next step beyond these tutorials, look for full courses in **real analysis** and
-**abstract algebra**. You can study them in parallel.
+You can study these two courses in parallel. For each theorem, try to explain why the
+hypotheses matter and work out which step breaks if one is dropped.
 
-- **Real analysis** builds on calculus. Prove results about completeness, convergence, continuity,
+- [**Real Analysis**](../../real-analysis/index.html) builds on calculus. Prove results about completeness, convergence, continuity,
   differentiation and integration. Investigate when a limit of continuous functions is continuous.
-- **Abstract algebra** builds on linear algebra and modular arithmetic. Study groups, rings, fields,
+- [**Abstract Algebra**](../../abstract-algebra/index.html) builds on linear algebra and modular arithmetic. Study groups, rings, fields,
   homomorphisms and quotients. Find the symmetries of a square and prove that they form a group.
 
 Next, explore **metric spaces and topology** through open sets, compactness and connectedness.
@@ -62,7 +62,8 @@ Pick a question you want to answer. You can follow one of these routes or combin
 Read a proof, reconstruct it in your own words and see what happens if you drop an assumption.
 For example, every finite tree with *n* vertices has *n* − 1 edges. Is every simple undirected
 graph with *n* vertices and *n* − 1 edges a tree? Try drawing a triangle and an isolated vertex.
-What changes if you require the graph to be connected?
+What changes if you require the graph to be connected? Compare your proof with
+[the network project](../../mathematical-proof/module_08_EN.html).
 
 Turn a question like this into a short project. Look for related results, state your conjecture,
 write a proof or find a counterexample, then present your argument to someone who can challenge it.

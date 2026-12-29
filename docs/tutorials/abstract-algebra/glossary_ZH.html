@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 抽象代数</title>
+  <meta name="description" content="查阅定义并通过链接回到相应模块查看用法。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="abstract-algebra" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">抽象代数</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>对称与群<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>子群与生成元<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>陪集与拉格朗日定理<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>同态与商群<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>群作用与计数<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>环、单位与零因子<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>理想与商环<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>多项式与扩域<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#groups"><span class="num">1</span><span class="side-t">结构与映射</span></a><a href="#actions"><span class="num">2</span><span class="side-t">群作用</span></a><a href="#rings"><span class="num">3</span><span class="side-t">环与多项式</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="abstract-algebra-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">抽象代数 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">查阅定义并通过链接回到相应模块查看用法。</p></div>
+  <div class="content"><span class="section-anchor" id="groups"></span>
+<div class="section-header"><span class="section-num">1</span><h2>结构与映射</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_ZH.html#triangle">置换</a></td>
+<td>集合到自身的双射。</td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#axioms">群</a></td>
+<td>具有满足结合律的二元运算、单位元和逆元的集合。阿贝尔群还满足交换律。</td>
+</tr>
+<tr>
+<td><a href="module_02_ZH.html#test">子群</a></td>
+<td>在原运算下构成群的子集。</td>
+</tr>
+<tr>
+<td><a href="module_02_ZH.html#order">生成元</a></td>
+<td>整数次幂遍及整个群的元素。这样的群称为循环群。</td>
+</tr>
+<tr>
+<td><a href="module_02_ZH.html#order">阶</a></td>
+<td>群的阶是群的基数。元素的阶是它生成的循环子群的大小。</td>
+</tr>
+<tr>
+<td><a href="module_03_ZH.html#cosets">左陪集</a></td>
+<td>子群左移得到的集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>H</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">aH\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>它的代表元 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 不一定唯一。</td>
+</tr>
+<tr>
+<td><a href="module_03_ZH.html#cosets">指数</a></td>
+<td>一个子群的不同左陪集的个数。</td>
+</tr>
+<tr>
+<td><a href="module_04_ZH.html#maps">同态</a></td>
+<td>保持所讨论结构的运算的映射。双射的同态称为同构。</td>
+</tr>
+<tr>
+<td><a href="module_04_ZH.html#kernel">核</a></td>
+<td>群同态下映到单位元的所有输入，或环同态下映到零的所有输入。</td>
+</tr>
+<tr>
+<td><a href="module_04_ZH.html#kernel">像与纤维</a></td>
+<td>像由实际达到的输出组成。纤维由具有某个指定输出的所有输入组成。</td>
+</tr>
+<tr>
+<td><a href="module_04_ZH.html#quotient">正规子群</a></td>
+<td>对每个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∈</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">a\in G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 都满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>N</mi><mo>=</mo><mi>N</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">aN=Na</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord mathnormal">a</span></span></span></span> 的子群 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">N\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>它的陪集构成商群 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">G/N\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="actions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>群作用</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_05_ZH.html#actions">作用</a></td>
+<td>给每个群元素指定一个集合上的置换，并保持乘积与单位元的规则。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#actions">轨道</a></td>
+<td>通过群作用从指定对象能到达的全部对象。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#stabiliser">稳定子</a></td>
+<td>固定指定对象的所有动作组成的子群。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#burnside">不动点集</a></td>
+<td>指定动作下保持原样的全部对象。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="rings"></span>
+<div class="section-header"><span class="section-num">3</span><h2>环与多项式</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_06_ZH.html#rings">环</a></td>
+<td>在加法交换群上配备满足结合律与分配律的乘法。本系列的乘法可交换且有单位元。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#units">单位</a></td>
+<td>环中具有乘法逆元的元素，也叫可逆元。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#units">零因子</a></td>
+<td>能与某个非零元素相乘得到零的非零元素。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#domains">整环</a></td>
+<td>满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\ne0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 且无零因子的交换环。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#domains">域</a></td>
+<td>满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\ne0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 且每个非零元素可逆的交换环。</td>
+</tr>
+<tr>
+<td><a href="module_07_ZH.html#ideals">理想</a></td>
+<td>乘以环中任意元素仍留在其中的加法子群。主理想由一个元素的全部倍数组成。</td>
+</tr>
+<tr>
+<td><a href="module_07_ZH.html#quotients">商环</a></td>
+<td>对理想取剩余类，用代表元的运算定义类之间的运算而得到的环。</td>
+</tr>
+<tr>
+<td><a href="module_08_ZH.html#irreducible">不可约多项式</a></td>
+<td>在指定域上不能分解为两个正次数多项式乘积的正次数多项式。</td>
+</tr>
+<tr>
+<td><a href="module_08_ZH.html#extension">扩域</a></td>
+<td>包含原域或其同构副本作为子域的域。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">抽象代数</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

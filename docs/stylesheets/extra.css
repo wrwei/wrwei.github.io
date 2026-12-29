@@ -409,6 +409,44 @@ ul.rw-pub-list li:last-child {
   font-size: .7rem;
 }
 
+.rw-tutorials .rw-branch {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  font-size: inherit;
+}
+
+.rw-tutorials .rw-branch summary {
+  display: list-item;
+  padding: .55rem 0;
+  margin: 0;
+  background: transparent;
+  color: var(--md-default-fg-color);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rw-tutorials .rw-branch summary::marker {
+  color: var(--md-typeset-a-color);
+}
+
+.rw-tutorials .rw-branch summary::before,
+.rw-tutorials .rw-branch summary::after {
+  display: none;
+}
+
+.rw-tutorials .rw-branch summary span {
+  float: right;
+  color: var(--md-default-fg-color--light);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .rw-tutorials .rw-branch ul {
+  margin: 0 0 .35rem .9rem;
+}
+
 /* ---- Visitor counter ---- */
 .rw-visitor-counter {
   text-align: center;

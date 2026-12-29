@@ -1,5 +1,15 @@
 {% extends "main.html" %}
 
+{% macro topic_row(topic) %}
+  {# Series use static HTML. MkDocs guides have a zh/ subdirectory. #}
+  {% set zh = 'index_ZH.html' if topic.file.is_static_page() else 'zh/' %}
+  <li id="{{ topic.title | lower | replace(',', '') | replace(':', '') | replace(' ', '-') }}">
+    <a href="{{ topic.url | url }}">{{ topic.title }}</a>
+    <a href="{{ (topic.url ~ zh) | url }}" lang="zh-CN" hreflang="zh-CN"
+       aria-label="{{ topic.title | e }} 中文版">中文</a>
+  </li>
+{% endmacro %}
+
 {% block content %}
   {{ page.content }}
   {# Use the sidebar's categories and topics so the directory stays in sync with it. #}
@@ -18,13 +28,18 @@
         </h2>
         <ul>
           {% for topic in category.children[1:] %}
-            {# Series use static HTML. MkDocs guides have a zh/ subdirectory. #}
-            {% set zh = 'index_ZH.html' if topic.file.is_static_page() else 'zh/' %}
-            <li id="{{ topic.title | lower | replace(',', '') | replace(':', '') | replace(' ', '-') }}">
-              <a href="{{ topic.url | url }}">{{ topic.title }}</a>
-              <a href="{{ (topic.url ~ zh) | url }}" lang="zh-CN" hreflang="zh-CN"
-                 aria-label="{{ topic.title | e }} 中文版">中文</a>
-            </li>
+            {% if topic.is_section %}
+              <li>
+                <details class="rw-branch">
+                  <summary>{{ topic.title }} <span>{{ topic.children | length }}</span></summary>
+                  <ul>
+                    {% for course in topic.children %}{{ topic_row(course) }}{% endfor %}
+                  </ul>
+                </details>
+              </li>
+            {% else %}
+              {{ topic_row(topic) }}
+            {% endif %}
           {% endfor %}
         </ul>
       </section>

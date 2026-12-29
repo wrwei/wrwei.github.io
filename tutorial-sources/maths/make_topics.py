@@ -4,12 +4,15 @@ check that every linked module and section exists. Run from the repository root 
 import os, sys
 from pathlib import Path
 
-ROOT = sys.argv[1]
 MATHS = {  # key: (folder, English short name, Chinese short name, English full name, Chinese full name)
     "F": ("math", "Mathematical Foundations", "数学基础",
           "Mathematical Foundations for Computer Science and AI", "计算机科学与人工智能的数学基础"),
+    "P": ("mathematical-proof", "Proof", "数学证明", "Mathematical Reasoning and Proof", "数学推理与证明"),
     "C": ("calculus", "Calculus", "微积分", "Calculus", "微积分"),
+    "RA": ("real-analysis", "Real Analysis", "实分析", "Real Analysis", "实分析"),
     "LA": ("linear-algebra", "Linear Algebra", "线性代数", "Linear Algebra", "线性代数"),
+    "AA": ("abstract-algebra", "Abstract Algebra", "抽象代数", "Abstract Algebra", "抽象代数"),
+    "PS": ("probability-statistics", "Probability and Statistics", "概率与统计", "Probability and Mathematical Statistics", "概率论与数理统计"),
     "AIM": ("ai-maths", "Maths for AI", "AI 数学", "Maths for AI and LLMs", "AI 与大语言模型的数学基础"),
     "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
 }
@@ -28,12 +31,17 @@ TABLE = [
     ("Language, logic and discrete mathematics", "数学语言、逻辑与离散数学", [
         ("Algebra refresher", "代数复习", [("F", [0])]),
         ("Mathematical language, numbers and functions", "数学语言、数与函数", [("F", [1]), ("C", [1])]),
-        ("Logic and quantifiers", "逻辑与量词", [("I", [2, 3]), ("F", [2]), ("CS", [4])]),
-        ("Sets, relations and functions", "集合、关系与函数", [("F", [3]), ("I", [4]), ("CS", [4])]),
-        ("Proof and induction", "证明与归纳", [("I", [5, 6, 11]), ("F", [4]), ("CS", [4])]),
+        ("Logic and quantifiers", "逻辑与量词", [("P", [1]), ("I", [2, 3]), ("F", [2]), ("CS", [4])]),
+        ("Sets, relations and functions", "集合、关系与函数", [("P", [3]), ("F", [3]), ("I", [4]), ("CS", [4])]),
+        ("Direct proof and divisibility", "直接证明与整除", [("P", [2])]),
+        ("Contraposition and the converse", "逆否命题与逆命题", [("P", [4])]),
+        ("Contradiction and least counterexamples", "反证法与最小反例", [("P", [5])]),
+        ("Existence and uniqueness", "存在性与唯一性", [("P", [6])]),
+        ("Proof and induction", "证明与归纳", [("P", [7]), ("I", [5, 6, 11]), ("F", [4]), ("CS", [4])]),
         ("Counting and finite probability", "计数与有限概率", [("F", [5]), ("CS", [4])]),
         ("Sequences, sums, recurrences and growth rates", "数列、求和、递推与增长率", [("F", [6]), ("CS", [5])]),
         ("Graphs, trees and shortest paths", "图、树与最短路径", [("F", [7]), ("CS", [7])]),
+        ("Trees, spanning trees and edge counts", "树、生成树与边数", [("P", [8])]),
         ("State machines, reachability and invariants", "状态机、可达性与不变式", [("I", [13]), ("F", [(7, "s6")])]),
         ("Dynamic programming and value iteration", "动态规划与价值迭代", [("CS", [(8, "s4")]), ("RL", [(3, "iteration")])]),
         ("Modular arithmetic and algebraic structures", "模运算与代数结构", [("F", [8])]),
@@ -41,6 +49,12 @@ TABLE = [
         ("Machine-checked proof", "机器检验的证明", [("I", [7, 8, 9, 10, 11, 12, 13, 14])]),
     ]),
     ("Calculus and analysis", "微积分与分析", [
+        ("Bounds, completeness and Cauchy sequences", "上下界、完备性与柯西序列", [("RA", [1, 2])]),
+        ("Convergence of series and tail estimates", "级数收敛与余项估计", [("RA", [3])]),
+        ("Continuity, compactness and uniform continuity", "连续性、紧致性与一致连续性", [("RA", [4, 5])]),
+        ("The mean value theorem", "微分中值定理", [("RA", [6])]),
+        ("Riemann integration and the fundamental theorem", "黎曼积分与微积分基本定理", [("RA", [7])]),
+        ("Pointwise and uniform convergence", "逐点收敛与一致收敛", [("RA", [8])]),
         ("Limits and continuity", "极限与连续", [("C", [2, 3]), ("F", [15])]),
         ("Derivatives", "导数", [("C", [4, 5, 6, 7]), ("F", [16])]),
         ("The shape of a graph and optimisation in one variable", "函数图像与一元优化", [("C", [8])]),
@@ -66,17 +80,28 @@ TABLE = [
         ("Gradients through time and graph message passing", "随时间传播的梯度与图上的消息传递", [("AIM", [17])]),
         ("The geometry of attention and rotary positions", "注意力的几何与旋转位置编码", [("AIM", [15])]),
     ]),
+    ("Abstract algebra", "抽象代数", [
+        ("Groups, symmetries and subgroups", "群、对称与子群", [("AA", [1, 2])]),
+        ("Cosets and Lagrange’s theorem", "陪集与拉格朗日定理", [("AA", [3])]),
+        ("Homomorphisms and quotient groups", "同态与商群", [("AA", [4])]),
+        ("Group actions and counting", "群作用与计数", [("AA", [5])]),
+        ("Rings, units, ideals and quotient rings", "环、单位、理想与商环", [("AA", [6, 7])]),
+        ("Polynomials and field extensions", "多项式与扩域", [("AA", [8])]),
+    ]),
     ("Probability, statistics and information", "概率、统计与信息论", [
+        ("Conditional probability and independence", "条件概率与独立性", [("PS", [1])]),
+        ("Counts, waiting times and distributions", "计数、等待时间与概率分布", [("PS", [2])]),
+        ("Markov chains, stationary distributions and hitting times", "马尔可夫链、平稳分布与首达时间", [("PS", [4])]),
         ("Probability and Bayes' rule", "概率与贝叶斯法则", [("F", [21]), ("AIM", [1]), ("CS", [4])]),
         ("Random variables, distributions and expectation", "随机变量、分布与期望", [("F", [22, 23])]),
-        ("Joint distributions, covariance and conditional expectation", "联合分布、协方差与条件期望", [("F", [(23, "s3")])]),
-        ("Limit theorems, concentration and Monte Carlo", "极限定理、集中不等式与蒙特卡洛方法", [("F", [24])]),
+        ("Joint distributions, covariance and conditional expectation", "联合分布、协方差与条件期望", [("PS", [3]), ("F", [(23, "s3")])]),
+        ("Limit theorems, concentration and Monte Carlo", "极限定理、集中不等式与蒙特卡洛方法", [("PS", [5]), ("F", [24])]),
         ("Importance sampling and policy updates", "重要性采样与策略更新", [("AIM", [(13, "ratio")])]),
-        ("Estimation and likelihood", "估计与似然", [("F", [25]), ("AIM", [2])]),
+        ("Estimation and likelihood", "估计与似然", [("PS", [6]), ("F", [25]), ("AIM", [2])]),
         ("Bayesian updating and prediction", "贝叶斯更新与预测", [("F", [(25, "s5")]), ("RL", [(1, "thompson")])]),
-        ("Confidence intervals, hypothesis tests and experiments", "置信区间、假设检验与实验设计", [("F", [26])]),
+        ("Confidence intervals, hypothesis tests and experiments", "置信区间、假设检验与实验设计", [("PS", [7]), ("F", [26])]),
         ("Bootstrap and permutation tests", "自助法与置换检验", [("F", [(26, "s4")])]),
-        ("Regression, residuals and prediction", "回归、残差与预测", [("F", [(26, "s5")])]),
+        ("Regression, residuals and prediction", "回归、残差与预测", [("PS", [8]), ("F", [(26, "s5")])]),
         ("Time series forecasting and evaluation", "时间序列预测与评估", [("AI", [(4, "s8")])]),
         ("Queueing delays and Little's law", "排队延迟与利特尔定律", [("AI", [(10, "s12")]), ("SYS", [(3, "feeding")])]),
         ("Comparing two models on one test set", "在同一测试集上比较两个模型", [("AIM", [18])]),
@@ -128,7 +153,7 @@ TABLE = [
 ]
 
 missing = []
-def cell(entries, lang):
+def cell(entries, lang, root):
     parts = []
     for key, mods in entries:
         folder, en_short, zh_short = SERIES[key][:3]
@@ -136,7 +161,7 @@ def cell(entries, lang):
         for ref in mods:
             m, section = ref if isinstance(ref, tuple) else (ref, None)
             target = f"{folder}/module_{m:02d}_{'EN' if lang == 'en' else 'ZH'}.html"
-            path = Path(ROOT, target)
+            path = Path(root, target)
             if section:
                 target += f"#{section}"
             if not path.is_file() or (section and f'id="{section}"' not in path.read_text(encoding="utf-8")):
@@ -145,14 +170,14 @@ def cell(entries, lang):
         parts.append(f"{en_short if lang == 'en' else zh_short} {', '.join(links)}")
     return " · ".join(parts)
 
-def page(lang):
+def page(lang, root):
     en = lang == "en"
     up = "../" if en else "../../"
     out = []
     if en:
         out += ["# Mathematics by topic", "",
                 "[Mathematics](../mathematics/index.md) · [A path through mathematics](../mathematics/study-path/index.md) · [中文版](zh/index.md)", "",
-                "Find a topic across the five mathematics series and related lessons in computer science and AI. "
+                "Find a topic across the mathematics series and related lessons in computer science and AI. "
                 "Select a module number to open the lesson or jump straight to the relevant section.", "",
                 "If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html) "
                 "or the [algebra refresher](../math/module_00_EN.html) in Mathematical Foundations.", ""]
@@ -160,7 +185,7 @@ def page(lang):
     else:
         out += ["# 数学主题索引", "",
                 "[数学](../../mathematics/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)", "",
-                "按主题查找五个数学系列以及计算机科学和人工智能课程中的相关内容。点击模块编号即可打开相应课程或直接跳到相关小节。", "",
+                "按主题查找数学系列以及计算机科学和人工智能课程中的相关内容。点击模块编号即可打开相应课程或直接跳到相关小节。", "",
                 "刚开始学大学数学，可以先做数学基础的[入门诊断](../../math/diagnostic_ZH.html)，"
                 "或从[代数复习](../../math/module_00_ZH.html)开始。", ""]
         groups = [("数学系列", MATHS), ("相关系列", RELATED)]
@@ -168,7 +193,7 @@ def page(lang):
         out += [f"| {title} | {'Short name' if en else '简称'} |", "|---|---|"]
         for folder, en_short, zh_short, en_full, zh_full in courses.values():
             idx = f"{folder}/index.html" if en else f"{folder}/index_ZH.html"
-            if not os.path.exists(os.path.join(ROOT, idx)):
+            if not os.path.exists(os.path.join(root, idx)):
                 missing.append(idx)
             out.append(f"| [{en_full if en else zh_full}]({up}{idx}) | {en_short if en else zh_short} |")
         out.append("")
@@ -177,20 +202,23 @@ def page(lang):
                 "| " + ("Topic" if en else "主题") + " | " + ("Where it is taught" if en else "讲授位置") + " |",
                 "|---|---|"]
         for en_t, zh_t, entries in rows:
-            out.append(f"| {en_t if en else zh_t} | {cell(entries, lang)} |")
+            out.append(f"| {en_t if en else zh_t} | {cell(entries, lang, root)} |")
         out.append("")
     return "\n".join(out)
 
-base = os.path.join(ROOT, "maths-topics")
-os.makedirs(os.path.join(base, "zh"), exist_ok=True)
-open(os.path.join(base, "index.md"), "w", encoding="utf-8").write(page("en"))
-open(os.path.join(base, "zh", "index.md"), "w", encoding="utf-8").write(page("zh"))
-for extra in ("mathematics/index.md", "mathematics/study-path/index.md", "mathematics/study-path/zh/index.md",
-              "math/diagnostic_EN.html", "math/diagnostic_ZH.html"):
-    if not os.path.exists(os.path.join(ROOT, extra)):
-        missing.append(extra)
-rows = sum(len(r) for _, _, r in TABLE)
-links = sum(len(m) for _, _, r in TABLE for _, _, e in r for _, m in e)
-print(f"{len(TABLE)} sections, {rows} topics, {links} module links per language; missing targets: {missing or 'none'}")
-if missing:
-    sys.exit(1)
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    en, zh = page("en", root), page("zh", root)
+    for extra in ("mathematics/index.md", "mathematics/study-path/index.md", "mathematics/study-path/zh/index.md",
+                  "math/diagnostic_EN.html", "math/diagnostic_ZH.html"):
+        if not (root / extra).is_file():
+            missing.append(extra)
+    rows = sum(len(r) for _, _, r in TABLE)
+    links = sum(len(m) for _, _, r in TABLE for _, _, e in r for _, m in e)
+    print(f"{len(TABLE)} sections, {rows} topics, {links} module links per language; missing targets: {missing or 'none'}")
+    if missing:
+        sys.exit(1)
+    base = root / "maths-topics"
+    (base / "zh").mkdir(parents=True, exist_ok=True)
+    (base / "index.md").write_text(en, encoding="utf-8")
+    (base / "zh" / "index.md").write_text(zh, encoding="utf-8")

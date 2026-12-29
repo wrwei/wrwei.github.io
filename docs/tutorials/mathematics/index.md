@@ -4,16 +4,18 @@ icon: material/sigma
 
 # Mathematics
 
-Start with the [entry diagnostic](../math/diagnostic_EN.html) or [algebra refresher](../math/module_00_EN.html)
-if you are new to university mathematics. You can study Calculus and Linear Algebra in either order.
-Both lead into Maths for AI and LLMs and Control Theory.
+If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html)
+or [algebra refresher](../math/module_00_EN.html). Begin writing proofs alongside Calculus and
+Linear Algebra. From there, you can take several routes.
 
 - **Plan your studies** with [A path through mathematics](study-path/index.md) or
   [数学学习路线](study-path/zh/index.md), from writing your first proof to choosing a research area.
 - **Find a lesson** in [Mathematics by topic](../maths-topics/index.md) or
   [数学主题索引](../maths-topics/zh/index.md), including examples from computer science and AI.
 
-## Mathematical Foundations for Computer Science and AI
+## Proof and discrete mathematics
+
+### Mathematical Foundations for Computer Science and AI
 
 **32 modules** · [English](../math/index.html) · [中文](../math/index_ZH.html)
 
@@ -22,7 +24,17 @@ statistics and optimisation. Choose the computer science route to build a verifi
 or the AI route to test a learning pipeline. The course includes 90 labs, 420 exercises with solutions
 and optional Python and NumPy primers.
 
-## Calculus
+### Mathematical Reasoning and Proof
+
+**8 modules** · [English](../mathematical-proof/index.html) · [中文](../mathematical-proof/index_ZH.html)
+
+Learn to choose a witness, disprove a universal claim and write direct, indirect and inductive
+proofs. The final project asks when counting tracks tells you whether a rail network is a tree.
+Start here if you want more practice writing arguments before Real Analysis or Abstract Algebra.
+
+## Calculus and analysis
+
+### Calculus
 
 **20 modules** · [English](../calculus/index.html) · [中文](../calculus/index_ZH.html)
 
@@ -30,7 +42,17 @@ Use limits to define derivatives and integrals, solve differential equations and
 with series. The final modules extend these ideas to several variables, multiple integrals and vector
 fields. Interactive diagrams and Python examples let you check your calculations.
 
-## Linear Algebra
+### Real Analysis
+
+**8 modules** · [English](../real-analysis/index.html) · [中文](../real-analysis/index_ZH.html)
+
+After calculus and a first course in proof, investigate what makes the real numbers complete.
+Prove convergence, continuity and integration results, then decide when a sequence of continuous
+functions can have a discontinuous limit.
+
+## Algebra and geometry
+
+### Linear Algebra
 
 **12 modules** · [English](../linear-algebra/index.html) · [中文](../linear-algebra/index_ZH.html)
 
@@ -38,7 +60,25 @@ Solve linear systems, fit data by least squares and use eigenvalues to understan
 The last two modules connect singular value decomposition to data compression and principal component
 analysis. You can start with school algebra and the Pythagorean theorem.
 
-## Maths for AI and LLMs
+### Abstract Algebra
+
+**8 modules** · [English](../abstract-algebra/index.html) · [中文](../abstract-algebra/index_ZH.html)
+
+Compose symmetries of a triangle, count colourings with group actions and build a field from
+polynomials. You will need functions, equivalence relations and some proof experience.
+[Modular arithmetic](../math/module_08_EN.html) provides useful examples of rings.
+
+## Probability and AI
+
+### Probability and Mathematical Statistics
+
+**8 modules** · [English](../probability-statistics/index.html) · [中文](../probability-statistics/index_ZH.html)
+
+Start with conditional probability and follow random processes over time. Calculate how long a
+Markov chain takes to reach a target. Study estimation, confidence intervals and testing, then
+use regression to evaluate predictions. Review counting, derivatives and integrals as needed.
+
+### Maths for AI and LLMs
 
 **20 modules** · [English](../ai-maths/index.html) · [中文](../ai-maths/index_ZH.html)
 
@@ -46,7 +86,9 @@ Calculate the probability of a token sequence, measure prediction errors and fol
 Then explore diffusion, attention, reinforcement learning and the numerical costs of training and
 serving models. Each topic links to applications in the [AI series](../ai/index.html).
 
-## Control Theory
+## Applied mathematics
+
+### Control Theory
 
 **12 modules** · [English](../control/index.html) · [中文](../control/index_ZH.html)
 

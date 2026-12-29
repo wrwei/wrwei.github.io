@@ -2,15 +2,19 @@
 
 [数学](../../mathematics/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)
 
-按主题查找五个数学系列以及计算机科学和人工智能课程中的相关内容。点击模块编号即可打开相应课程或直接跳到相关小节。
+按主题查找数学系列以及计算机科学和人工智能课程中的相关内容。点击模块编号即可打开相应课程或直接跳到相关小节。
 
 刚开始学大学数学，可以先做数学基础的[入门诊断](../../math/diagnostic_ZH.html)，或从[代数复习](../../math/module_00_ZH.html)开始。
 
 | 数学系列 | 简称 |
 |---|---|
 | [计算机科学与人工智能的数学基础](../../math/index_ZH.html) | 数学基础 |
+| [数学推理与证明](../../mathematical-proof/index_ZH.html) | 数学证明 |
 | [微积分](../../calculus/index_ZH.html) | 微积分 |
+| [实分析](../../real-analysis/index_ZH.html) | 实分析 |
 | [线性代数](../../linear-algebra/index_ZH.html) | 线性代数 |
+| [抽象代数](../../abstract-algebra/index_ZH.html) | 抽象代数 |
+| [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
 | [控制理论](../../control/index_ZH.html) | 控制理论 |
 
@@ -28,12 +32,17 @@
 |---|---|
 | 代数复习 | 数学基础 [0](../../math/module_00_ZH.html) |
 | 数学语言、数与函数 | 数学基础 [1](../../math/module_01_ZH.html) · 微积分 [1](../../calculus/module_01_ZH.html) |
-| 逻辑与量词 | 形式化方法 [2](../../formal-methods/module_02_ZH.html), [3](../../formal-methods/module_03_ZH.html) · 数学基础 [2](../../math/module_02_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
-| 集合、关系与函数 | 数学基础 [3](../../math/module_03_ZH.html) · 形式化方法 [4](../../formal-methods/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
-| 证明与归纳 | 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| 逻辑与量词 | 数学证明 [1](../../mathematical-proof/module_01_ZH.html) · 形式化方法 [2](../../formal-methods/module_02_ZH.html), [3](../../formal-methods/module_03_ZH.html) · 数学基础 [2](../../math/module_02_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| 集合、关系与函数 | 数学证明 [3](../../mathematical-proof/module_03_ZH.html) · 数学基础 [3](../../math/module_03_ZH.html) · 形式化方法 [4](../../formal-methods/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| 直接证明与整除 | 数学证明 [2](../../mathematical-proof/module_02_ZH.html) |
+| 逆否命题与逆命题 | 数学证明 [4](../../mathematical-proof/module_04_ZH.html) |
+| 反证法与最小反例 | 数学证明 [5](../../mathematical-proof/module_05_ZH.html) |
+| 存在性与唯一性 | 数学证明 [6](../../mathematical-proof/module_06_ZH.html) |
+| 证明与归纳 | 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 计数与有限概率 | 数学基础 [5](../../math/module_05_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 数列、求和、递推与增长率 | 数学基础 [6](../../math/module_06_ZH.html) · 计算机科学基础 [5](../../cs/module_05_ZH.html) |
 | 图、树与最短路径 | 数学基础 [7](../../math/module_07_ZH.html) · 计算机科学基础 [7](../../cs/module_07_ZH.html) |
+| 树、生成树与边数 | 数学证明 [8](../../mathematical-proof/module_08_ZH.html) |
 | 状态机、可达性与不变式 | 形式化方法 [13](../../formal-methods/module_13_ZH.html) · 数学基础 [7](../../math/module_07_ZH.html#s6) |
 | 动态规划与价值迭代 | 计算机科学基础 [8](../../cs/module_08_ZH.html#s4) · 强化学习 [3](../../rl/module_03_ZH.html#iteration) |
 | 模运算与代数结构 | 数学基础 [8](../../math/module_08_ZH.html) |
@@ -44,6 +53,12 @@
 
 | 主题 | 讲授位置 |
 |---|---|
+| 上下界、完备性与柯西序列 | 实分析 [1](../../real-analysis/module_01_ZH.html), [2](../../real-analysis/module_02_ZH.html) |
+| 级数收敛与余项估计 | 实分析 [3](../../real-analysis/module_03_ZH.html) |
+| 连续性、紧致性与一致连续性 | 实分析 [4](../../real-analysis/module_04_ZH.html), [5](../../real-analysis/module_05_ZH.html) |
+| 微分中值定理 | 实分析 [6](../../real-analysis/module_06_ZH.html) |
+| 黎曼积分与微积分基本定理 | 实分析 [7](../../real-analysis/module_07_ZH.html) |
+| 逐点收敛与一致收敛 | 实分析 [8](../../real-analysis/module_08_ZH.html) |
 | 极限与连续 | 微积分 [2](../../calculus/module_02_ZH.html), [3](../../calculus/module_03_ZH.html) · 数学基础 [15](../../math/module_15_ZH.html) |
 | 导数 | 微积分 [4](../../calculus/module_04_ZH.html), [5](../../calculus/module_05_ZH.html), [6](../../calculus/module_06_ZH.html), [7](../../calculus/module_07_ZH.html) · 数学基础 [16](../../math/module_16_ZH.html) |
 | 函数图像与一元优化 | 微积分 [8](../../calculus/module_08_ZH.html) |
@@ -72,20 +87,34 @@
 | 随时间传播的梯度与图上的消息传递 | AI 数学 [17](../../ai-maths/module_17_ZH.html) |
 | 注意力的几何与旋转位置编码 | AI 数学 [15](../../ai-maths/module_15_ZH.html) |
 
+## 抽象代数
+
+| 主题 | 讲授位置 |
+|---|---|
+| 群、对称与子群 | 抽象代数 [1](../../abstract-algebra/module_01_ZH.html), [2](../../abstract-algebra/module_02_ZH.html) |
+| 陪集与拉格朗日定理 | 抽象代数 [3](../../abstract-algebra/module_03_ZH.html) |
+| 同态与商群 | 抽象代数 [4](../../abstract-algebra/module_04_ZH.html) |
+| 群作用与计数 | 抽象代数 [5](../../abstract-algebra/module_05_ZH.html) |
+| 环、单位、理想与商环 | 抽象代数 [6](../../abstract-algebra/module_06_ZH.html), [7](../../abstract-algebra/module_07_ZH.html) |
+| 多项式与扩域 | 抽象代数 [8](../../abstract-algebra/module_08_ZH.html) |
+
 ## 概率、统计与信息论
 
 | 主题 | 讲授位置 |
 |---|---|
+| 条件概率与独立性 | 概率与统计 [1](../../probability-statistics/module_01_ZH.html) |
+| 计数、等待时间与概率分布 | 概率与统计 [2](../../probability-statistics/module_02_ZH.html) |
+| 马尔可夫链、平稳分布与首达时间 | 概率与统计 [4](../../probability-statistics/module_04_ZH.html) |
 | 概率与贝叶斯法则 | 数学基础 [21](../../math/module_21_ZH.html) · AI 数学 [1](../../ai-maths/module_01_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 随机变量、分布与期望 | 数学基础 [22](../../math/module_22_ZH.html), [23](../../math/module_23_ZH.html) |
-| 联合分布、协方差与条件期望 | 数学基础 [23](../../math/module_23_ZH.html#s3) |
-| 极限定理、集中不等式与蒙特卡洛方法 | 数学基础 [24](../../math/module_24_ZH.html) |
+| 联合分布、协方差与条件期望 | 概率与统计 [3](../../probability-statistics/module_03_ZH.html) · 数学基础 [23](../../math/module_23_ZH.html#s3) |
+| 极限定理、集中不等式与蒙特卡洛方法 | 概率与统计 [5](../../probability-statistics/module_05_ZH.html) · 数学基础 [24](../../math/module_24_ZH.html) |
 | 重要性采样与策略更新 | AI 数学 [13](../../ai-maths/module_13_ZH.html#ratio) |
-| 估计与似然 | 数学基础 [25](../../math/module_25_ZH.html) · AI 数学 [2](../../ai-maths/module_02_ZH.html) |
+| 估计与似然 | 概率与统计 [6](../../probability-statistics/module_06_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html) · AI 数学 [2](../../ai-maths/module_02_ZH.html) |
 | 贝叶斯更新与预测 | 数学基础 [25](../../math/module_25_ZH.html#s5) · 强化学习 [1](../../rl/module_01_ZH.html#thompson) |
-| 置信区间、假设检验与实验设计 | 数学基础 [26](../../math/module_26_ZH.html) |
+| 置信区间、假设检验与实验设计 | 概率与统计 [7](../../probability-statistics/module_07_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html) |
 | 自助法与置换检验 | 数学基础 [26](../../math/module_26_ZH.html#s4) |
-| 回归、残差与预测 | 数学基础 [26](../../math/module_26_ZH.html#s5) |
+| 回归、残差与预测 | 概率与统计 [8](../../probability-statistics/module_08_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html#s5) |
 | 时间序列预测与评估 | AI [4](../../ai/module_04_ZH.html#s8) |
 | 排队延迟与利特尔定律 | AI [10](../../ai/module_10_ZH.html#s12) · AI 系统 [3](../../ai-systems/module_03_ZH.html#feeding) |
 | 在同一测试集上比较两个模型 | AI 数学 [18](../../ai-maths/module_18_ZH.html) |
