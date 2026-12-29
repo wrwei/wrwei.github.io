@@ -1,0 +1,92 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>统计从未借出的相机 · 数据库</title>
+  <meta name="description" content="服务台要给每台相机列出一行，从未借出的也要写上零。逐行追踪连接结果，看看两份看似合理的报表为何不同。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="databases" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数据库</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>借的是哪台相机？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些事实应该放在同一张表里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>统计从未借出的相机<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>何时扫描更便宜？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一条查询的多种连接方法<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两名工作人员与最后一台相机<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重开借用服务台<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#bags"><span class="num">1</span><span class="side-t">追踪重复行</span></a><a href="#filter"><span class="num">2</span><span class="side-t">从 ON 到 WHERE，谁消失了？</span></a><a href="#absence"><span class="num">3</span><span class="side-t">是否存在符合条件的记录？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a><a href="databases-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数据库 · 从查询到执行计划</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>统计从未借出的相机</h1>
+  <p class="module-lead">服务台要给每台相机列出一行，从未借出的也要写上零。逐行追踪连接结果，看看两份看似合理的报表为何不同。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 2 中的键与连接</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>预测连接中各行的重复次数</li><li>按日期筛选时保留未匹配的行</li><li>在汇总和不存在性判断中处理缺失值</li></ul></section>
+  <div class="content"><span class="section-anchor" id="bags"></span>
+<div class="section-header"><span class="section-num">1</span><h2>追踪重复行</h2></div>
+<p>选择保留满足条件的行，投影保留指定列。关系代数中的投影会去重。SQL 通常保留重复项，除非用 <code>DISTINCT</code> 等方式要求去重。统计事件时，这个区别很重要。Ada 两次借走 17 号机，SQL 投影得到两份 Ada 的姓名，借用人却只有一个。</p>
+<p>按编号相等做内连接，每一对匹配行产生一行。某键在左边有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 行，在右边有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 行，每个左行都能匹配 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 个右行，合计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">ab</span></span></span></span> 行。左外连接还会为没有匹配的每个左行生成一行，右侧各列为空。该键共得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a\max(1,b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 行。这里假定连接键非空。</p>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">2</span><h2>从 ON 到 WHERE，谁消失了？</h2></div>
+<p>设备有 17、18、19 三台。17 号在第 5、6 天借出，18 号在第 1 天借出，19 号从未借出。现在统计第 5 天起的借用次数。把日期条件放在 <code>ON</code> 中，用它决定一笔借用能否参与匹配。这样 18 和 19 才都会得到占位行。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较行数与事件数</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+
+db = sqlite3.connect(':memory:')
+db.executescript('''
+CREATE TABLE unit(id INTEGER PRIMARY KEY);
+CREATE TABLE loan(id INTEGER PRIMARY KEY, item INTEGER, day INTEGER);
+INSERT INTO unit VALUES (17),(18),(19);
+INSERT INTO loan VALUES (81,17,5),(82,17,6),(83,18,1);
+''')
+for clause in ['AND l.day &gt;= ?', 'WHERE l.day &gt;= ?']:
+    query = '''SELECT u.id, COUNT(*), COUNT(l.id)
+               FROM unit u LEFT JOIN loan l ON u.id = l.item
+            ''' + clause + ' GROUP BY u.id ORDER BY u.id'
+    print(db.execute(query, (5,)).fetchall())">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+
+db = sqlite3.<span class="py-fn">connect</span>(<span class="py-str">':memory:'</span>)
+db.<span class="py-fn">executescript</span>(<span class="py-str">'''
+CREATE TABLE unit(id INTEGER PRIMARY KEY);
+CREATE TABLE loan(id INTEGER PRIMARY KEY, item INTEGER, day INTEGER);
+INSERT INTO unit VALUES (17),(18),(19);
+INSERT INTO loan VALUES (81,17,5),(82,17,6),(83,18,1);
+'''</span>)
+<span class="py-kw">for</span> clause <span class="py-kw">in</span> [<span class="py-str">'AND l.day &gt;= ?'</span>, <span class="py-str">'WHERE l.day &gt;= ?'</span>]:
+    query = <span class="py-str">'''SELECT u.id, COUNT(*), COUNT(l.id)
+               FROM unit u LEFT JOIN loan l ON u.id = l.item
+            '''</span> + clause + <span class="py-str">' GROUP BY u.id ORDER BY u.id'</span>
+    <span class="py-bi">print</span>(db.<span class="py-fn">execute</span>(query, (<span class="py-num">5</span>,)).<span class="py-fn">fetchall</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[(17, 2, 2), (18, 1, 0), (19, 1, 0)]
+[(17, 2, 2)]</code></pre></div>
+<p><code>GROUP BY</code> 按设备分组。<code>COUNT(*)</code> 把占位行也算进去。真实借用编号非空，所以跳过 NULL 的 <code>COUNT(l.id)</code> 恰好统计真实借用。改用 <code>WHERE</code> 时，18 先匹配到借用，随后这一行被过滤。19 的空值与日期比较得到未知。过滤只保留真，因此两台设备都消失了。</p>
+</div>
+<span class="section-anchor" id="absence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>是否存在符合条件的记录？</h2></div>
+<p>若只关心这段时间没有借出的设备，可用关联条件 <code>WHERE NOT EXISTS (SELECT 1 FROM loan l WHERE l.item=u.id AND l.day&gt;=5)</code>。对每台设备，子查询必须找不到任何匹配行。选出的常量无关紧要。若导入的数据含 NULL，<code>19 NOT IN (17,NULL)</code> 会因与 NULL 比较而得到未知。对于非空设备编号，检查是否存在匹配行可以避开这个陷阱。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">预测中间结果的大小</span></div>
+<p>第一条查询有几行进入分组？算出几次借用？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两条匹配行和两条占位行共四行。非空借用编号对应两次事件。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">一种补救办法</span></div>
+<p>保留 WHERE 的日期判断，再加 <code>OR l.id IS NULL</code>。哪台设备仍然消失？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>18 已经匹配到一个真实编号，根本没有占位行。新加的条件只能救回 19。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">两份独立历史</span></div>
+<p>17 号有两次符合条件的借用和三次维修。两份历史都按设备连接，得到几次借用？如何修复？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>每笔借用与三次维修各匹配一次，按借用编号计数得到六。先分别按设备汇总，再连接，每个小计只出现一次。只有当缺失表示零时才将缺失小计补为零。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>同一键左边三行、右边四行，匹配几对？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">12</button></li><li><button type="button" class="quiz-opt" data-i="1">7</button></li><li><button type="button" class="quiz-opt" data-i="2">4</button></li></ol><div class="quiz-expl" hidden>所有组合都匹配。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>WHERE 保留什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">真和未知</button></li><li><button type="button" class="quiz-opt" data-i="1">所有键非空的行</button></li><li><button type="button" class="quiz-opt" data-i="2">仅保留真</button></li></ol><div class="quiz-expl" hidden>未知无法通过筛选。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>左连接后哪项统计真实事件？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>COUNT(*)</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>COUNT(l.id)</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>COUNT(u.id)</code></button></li></ol><div class="quiz-expl" hidden>两个编号列中，只有借用编号在占位行上为空。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪些事实应该放在同一张表里？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">何时扫描更便宜？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

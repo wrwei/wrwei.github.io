@@ -1,0 +1,139 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which camera did you borrow? · Databases</title>
+  <meta name="description" content="Two cameras have the same model name. A clerk later corrects a borrower’s name. Can the desk reconstruct who borrowed which camera without rewriting the past?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="databases" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Databases</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Which camera did you borrow?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What belongs in the same table?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Counting cameras with no loans<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When is a scan cheaper?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One query, several ways to join<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two clerks, one remaining camera<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — reopen the lending desk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#facts"><span class="num">1</span><span class="side-t">Choose the unit of observation</span></a><a href="#identity"><span class="num">2</span><span class="side-t">What should survive a correction?</span></a><a href="#constraints"><span class="num">3</span><span class="side-t">Ask the database to refuse a row</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a><a href="databases-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Databases · Facts, keys and queries</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Which camera did you borrow?</h1>
+  <p class="module-lead">Two cameras have the same model name. A clerk later corrects a borrower’s name. Can the desk reconstruct who borrowed which camera without rewriting the past?</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Tables and simple queries from Computer Science Fundamentals 12</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>State exactly what one row represents</li><li>Separate candidate keys, references and business rules</li><li>Test which invalid loans a schema rejects</li></ul></section>
+  <div class="content"><span class="section-anchor" id="facts"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Choose the unit of observation</h2></div>
+<p>The media desk owns two cameras with model code M5. Ada checks out unit 17 on Monday and returns it on Tuesday. Ben checks out the same unit on Friday. If we record only M5 and Ada, how can we tell which unit left the desk or when it went out? Before choosing columns, finish the sentence “One row records …”.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>One row</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit</td>
+<td>One physical object with its current model code</td>
+<td>(17, M5)</td>
+</tr>
+<tr>
+<td>Loan</td>
+<td>One checkout event with a borrower and day</td>
+<td>(81, 17, Ada, 1)</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>At most one recorded return of a loan</td>
+<td>(81, 2)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use integer day numbers on a single calendar. A <strong>schema</strong> declares what rows may look like and the constraints on them. An <strong>instance</strong> is the data at a particular time. A relation in the mathematical model is a set of tuples. SQL tables can contain duplicate rows unless constraints rule them out. Row order has no meaning here.</p>
+<span class="section-anchor" id="identity"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What should survive a correction?</h2></div>
+<p>A <strong>candidate key</strong> is a minimal collection of columns whose values identify a row in every legal instance. Minimal means that dropping any column destroys the guarantee. Choose one candidate as the <strong>primary key</strong>. Loan 81 retains that number if the clerk corrects Ada’s name. Even (unit, day) can repeat if a camera goes out twice in one day. A column that happens to be unique in today’s data needs an enduring rule behind it.</p>
+<p>A <strong>foreign key</strong> requires a matching key in the referenced table for a specified reference. Require a non-null unit number as well so that every loan identifies an existing unit. These conditions allow any number of historical loans per unit. A return uses the loan number as both primary key and foreign key. This permits zero or one return for an existing loan.</p>
+<span class="section-anchor" id="constraints"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Ask the database to refuse a row</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Try one valid insertion and five invalid ones</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+
+db = sqlite3.connect(':memory:')
+db.execute('PRAGMA foreign_keys = ON')
+db.executescript('''
+CREATE TABLE unit(id INTEGER PRIMARY KEY, model TEXT NOT NULL);
+CREATE TABLE loan(id INTEGER PRIMARY KEY,
+    item INTEGER NOT NULL REFERENCES unit(id),
+    who TEXT NOT NULL, day INTEGER NOT NULL,
+    CHECK(typeof(day) = 'integer' AND day &gt;= 1));
+INSERT INTO unit VALUES(17, 'M5');
+''')
+for row in [(81,17,'Ada',1), (81,17,'Ben',5),
+            (82,18,'Ben',5), (83,17,'Ben',0),
+            (84,17,'Ben',1.5), (85,17,'Ben','bad')]:
+    try:
+        db.execute('INSERT INTO loan VALUES(?,?,?,?)', row)
+        print(row[0], 'accepted')
+    except sqlite3.IntegrityError:
+        print(row[0], 'rejected')
+assert db.execute('SELECT COUNT(*) FROM loan').fetchone() == (1,)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+
+db = sqlite3.<span class="py-fn">connect</span>(<span class="py-str">':memory:'</span>)
+db.<span class="py-fn">execute</span>(<span class="py-str">'PRAGMA foreign_keys = ON'</span>)
+db.<span class="py-fn">executescript</span>(<span class="py-str">'''
+CREATE TABLE unit(id INTEGER PRIMARY KEY, model TEXT NOT NULL);
+CREATE TABLE loan(id INTEGER PRIMARY KEY,
+    item INTEGER NOT NULL REFERENCES unit(id),
+    who TEXT NOT NULL, day INTEGER NOT NULL,
+    CHECK(typeof(day) = 'integer' AND day &gt;= 1));
+INSERT INTO unit VALUES(17, 'M5');
+'''</span>)
+<span class="py-kw">for</span> row <span class="py-kw">in</span> [(<span class="py-num">81</span>,<span class="py-num">17</span>,<span class="py-str">'Ada'</span>,<span class="py-num">1</span>), (<span class="py-num">81</span>,<span class="py-num">17</span>,<span class="py-str">'Ben'</span>,<span class="py-num">5</span>),
+            (<span class="py-num">82</span>,<span class="py-num">18</span>,<span class="py-str">'Ben'</span>,<span class="py-num">5</span>), (<span class="py-num">83</span>,<span class="py-num">17</span>,<span class="py-str">'Ben'</span>,<span class="py-num">0</span>),
+            (<span class="py-num">84</span>,<span class="py-num">17</span>,<span class="py-str">'Ben'</span>,<span class="py-num">1.5</span>), (<span class="py-num">85</span>,<span class="py-num">17</span>,<span class="py-str">'Ben'</span>,<span class="py-str">'bad'</span>)]:
+    <span class="py-kw">try</span>:
+        db.<span class="py-fn">execute</span>(<span class="py-str">'INSERT INTO loan VALUES(?,?,?,?)'</span>, row)
+        <span class="py-bi">print</span>(row[<span class="py-num">0</span>], <span class="py-str">'accepted'</span>)
+    <span class="py-kw">except</span> sqlite3.IntegrityError:
+        <span class="py-bi">print</span>(row[<span class="py-num">0</span>], <span class="py-str">'rejected'</span>)
+<span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT COUNT(*) FROM loan'</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">1</span>,)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>81 accepted
+81 rejected
+82 rejected
+83 rejected
+84 rejected
+85 rejected</code></pre></div>
+<p>The second attempt repeats a primary key. The third refers to a missing camera. The last three supply invalid days. In an ordinary SQLite table, declaring a column <code>INTEGER</code> still allows some values to be stored as real numbers or text. <code>typeof(day)</code> checks the stored type, and <code>day &gt;= 1</code> rules out zero and negative days. The experiment binds data through placeholders and explicitly enables foreign keys on this connection.</p>
+</div>
+<div class="callout pitfall"><div class="callout-label">Watch out</div>
+<p>Try (82,17,‘Ben’,5) without recording Ada’s return. All the shown checks pass. The rule “one active loan per item” concerns several rows and a missing return. We will enforce that rule in the <a href="module_07_EN.html">project</a>.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One camera, two facts</span></div>
+<p>Write the two Loan rows for the story using IDs 81 and 82. How many Unit rows describe camera 17?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>(81,17,Ada,1) and (82,17,Ben,5) both reference the same single unit row. A new event adds no new physical object.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">An oversized key</span></div>
+<p>If loan numbers are unique, is (loan number, unit) a candidate key?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It identifies a row but is not minimal. Removing the unit leaves the unique loan number. Such a set of identifying columns is called a superkey.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">An impossible history</span></div>
+<p>Add a return for loan 81 on day 0. Would a primary and foreign key on the loan number alone prevent it? Where should a check look?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The reference exists and the number is unused in Return. Compare the proposed day against the referenced loan’s day in the same transaction. Protect later edits of the checkout day too, or an initially valid history could become invalid.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which identifies one checkout across name corrections?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Model code</button></li><li><button type="button" class="quiz-opt" data-i="1">Loan ID</button></li><li><button type="button" class="quiz-opt" data-i="2">Borrower name</button></li></ol><div class="quiz-expl" hidden>A checkout keeps its event ID.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What stops a reference to missing unit 18?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An enforced foreign key</button></li><li><button type="button" class="quiz-opt" data-i="1">A positive day</button></li><li><button type="button" class="quiz-opt" data-i="2">A unique loan ID alone</button></li></ol><div class="quiz-expl" hidden>The reference must match a unit.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which row can still pass after Ada checks out item 17?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">(81,17,Ben,5)</button></li><li><button type="button" class="quiz-opt" data-i="1">(82,18,Ben,5)</button></li><li><button type="button" class="quiz-opt" data-i="2">(82,17,Ben,5)</button></li></ol><div class="quiz-expl" hidden>The shown schema allows another loan for the same unit.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Databases</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">What belongs in the same table?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

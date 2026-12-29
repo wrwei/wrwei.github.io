@@ -1,0 +1,426 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：用两条路径核对编译结果 · 编译原理</title>
+  <meta name="description" content="嵌套条件式中，算术部分可能算对了，跳转却进错了分支。构建编译器和独立的求值器，再寻找能暴露跳转错误的输入。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">编译原理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#target"><span class="num">1</span><span class="side-t">选择目标机与约定</span></a><a href="#patch"><span class="num">2</span><span class="side-t">稍后确定地址</span></a><a href="#argument"><span class="num">3</span><span class="side-t">提交模拟论证</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">编译原理 · 代码生成与检查</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：用两条路径核对编译结果</h1>
+  <p class="module-lead">嵌套条件式中，算术部分可能算对了，跳转却进错了分支。构建编译器和独立的求值器，再寻找能暴露跳转错误的输入。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 模块 1–6 和栈</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把完整源字符串编译成栈指令序列</li><li>用指令下标回填向前跳转的目标</li><li>陈述模拟不变式并测试两条分支</li></ul></section>
+  <div class="content"><span class="section-anchor" id="target"></span>
+<div class="section-header"><span class="section-num">1</span><h2>选择目标机与约定</h2></div>
+<p>沿用模块 1–3 的语言。这里将解析名字后的树直接翻译到栈机，作为测试后续优化的基准。与模块 6 的寄存器机不同，栈机按位置选取操作数。<code>push</code> 和 <code>load</code> 压入一个数。<code>store</code> 弹出一个数写入新槽。算术指令先弹出右操作数，再弹出左操作数，最后压入一个结果。</p>
+<p><code>jz k</code> 弹出条件值，若为零就跳到绝对指令下标 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">k\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>否则执行下一条。<code>jmp k</code> 无条件跳转。下标从零开始，到达代码长度处即结束。一个表达式的编译约定是执行到该段代码之后的下一条指令，栈上恰好多一个值，原先生效的槽保持不变。</p>
+<span class="section-anchor" id="patch"></span>
+<div class="section-header"><span class="section-num">2</span><h2>稍后确定地址</h2></div>
+<div class="box box-example"><div class="box-label">例 7.1<span class="box-title">计算分支目标</span></div>
+<p>对 <code>if 0 then 5 else 8</code>，在 0 生成 <code>push 0</code>，在 1 生成 <code>jz ?</code>。真分支从 2 的 <code>push 5</code> 开始。在 3 预留 <code>jmp ?</code>。此时知道假分支从 4 开始，因此把指令 1 回填为 <code>jz 4</code>。在 4 生成 <code>push 8</code>，再把指令 3 回填为 <code>jmp 5</code>。两条路径抵达位置 5 时都留下一个值。</p>
+</div>
+<p>每次递归调用各自保存两个回填位置。遇到同样需要两个未知目标的内层条件时，这一点很重要。下载文件包含前端，能够独立运行。如果已经打开前三个模块，可以直接跳到 <code>source_value</code>。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较解释执行与编译执行</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+
+word = re.compile(r&quot;[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[()+*=-]|[ \t\r\n]+&quot;)
+keywords = {&quot;let&quot;, &quot;in&quot;, &quot;if&quot;, &quot;then&quot;, &quot;else&quot;}
+
+def scan(text):
+    i = 0
+    while i &lt; len(text):
+        match = word.match(text, i)
+        if not match:
+            raise ValueError(f&quot;unexpected {text[i]!r} at {i}&quot;)
+        s = match.group()
+        if not s.isspace():
+            kind = (&quot;int&quot; if s.isdigit() else s if s in keywords or
+                    s in &quot;()+*=-&quot; else &quot;id&quot;)
+            yield kind, s, i, match.end()
+        i = match.end()">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+
+word = re.<span class="py-fn">compile</span>(<span class="py-str">r&quot;[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[()+*=-]|[ \t\r\n]+&quot;</span>)
+keywords = {<span class="py-str">&quot;let&quot;</span>, <span class="py-str">&quot;in&quot;</span>, <span class="py-str">&quot;if&quot;</span>, <span class="py-str">&quot;then&quot;</span>, <span class="py-str">&quot;else&quot;</span>}
+
+<span class="py-kw">def</span> <span class="py-def">scan</span>(text):
+    i = <span class="py-num">0</span>
+    <span class="py-kw">while</span> i &lt; <span class="py-bi">len</span>(text):
+        <span class="py-kw">match</span> = word.<span class="py-kw">match</span>(text, i)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-kw">match</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">f&quot;unexpected {text[i]!r} at {i}&quot;</span>)
+        s = <span class="py-kw">match</span>.<span class="py-fn">group</span>()
+        <span class="py-kw">if</span> <span class="py-kw">not</span> s.<span class="py-fn">isspace</span>():
+            kind = (<span class="py-str">&quot;int&quot;</span> <span class="py-kw">if</span> s.<span class="py-fn">isdigit</span>() <span class="py-kw">else</span> s <span class="py-kw">if</span> s <span class="py-kw">in</span> keywords <span class="py-kw">or</span>
+                    s <span class="py-kw">in</span> <span class="py-str">&quot;()+*=-&quot;</span> <span class="py-kw">else</span> <span class="py-str">&quot;id&quot;</span>)
+            <span class="py-kw">yield</span> kind, s, i, <span class="py-kw">match</span>.<span class="py-fn">end</span>()
+        i = <span class="py-kw">match</span>.<span class="py-fn">end</span>()</code></pre></div>
+<p>扫描器保留词法单元的区间。取每个词法单元的第二个字段作为下面这个语法分析器的输入。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def parse(tokens):
+    i = 0
+
+    def peek():
+        return tokens[i] if i &lt; len(tokens) else None
+
+    def take(want=None):
+        nonlocal i
+        t = peek()
+        if t is None or (want is not None and t != want):
+            raise SyntaxError(f&quot;expected {want or 'operand'} at token {i}&quot;)
+        i += 1
+        return t
+
+    def name(t):
+        return t.isidentifier() and t not in {&quot;let&quot;,&quot;in&quot;,&quot;if&quot;,&quot;then&quot;,&quot;else&quot;}
+
+    def atom():
+        t = take()
+        if t == &quot;(&quot;:
+            x = expr()
+            take(&quot;)&quot;)
+            return x
+        if t.isdigit():
+            return int(t)
+        if name(t):
+            return t
+        raise SyntaxError(f&quot;invalid atom at token {i-1}&quot;)
+
+    def chain(child, ops):
+        x = child()
+        while peek() in ops:
+            x = (take(), x, child())
+        return x
+
+    def expr():
+        if peek() == &quot;let&quot;:
+            take()
+            x = take()
+            if not name(x):
+                raise SyntaxError(f&quot;expected name at token {i-1}&quot;)
+            take(&quot;=&quot;)
+            rhs = expr()
+            take(&quot;in&quot;)
+            return (&quot;let&quot;, x, rhs, expr())
+        if peek() == &quot;if&quot;:
+            take()
+            c = expr()
+            take(&quot;then&quot;)
+            yes = expr()
+            take(&quot;else&quot;)
+            return (&quot;if&quot;, c, yes, expr())
+        return chain(lambda: chain(atom, {&quot;*&quot;}), {&quot;+&quot;, &quot;-&quot;})
+
+    tree = expr()
+    if peek() is not None:
+        raise SyntaxError(f&quot;trailing input at token {i}&quot;)
+    return tree">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">parse</span>(tokens):
+    i = <span class="py-num">0</span>
+
+    <span class="py-kw">def</span> <span class="py-def">peek</span>():
+        <span class="py-kw">return</span> tokens[i] <span class="py-kw">if</span> i &lt; <span class="py-bi">len</span>(tokens) <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+    <span class="py-kw">def</span> <span class="py-def">take</span>(want=<span class="py-kw">None</span>):
+        <span class="py-kw">nonlocal</span> i
+        t = <span class="py-fn">peek</span>()
+        <span class="py-kw">if</span> t <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> (want <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> t != want):
+            <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;expected {want or 'operand'} at token {i}&quot;</span>)
+        i += <span class="py-num">1</span>
+        <span class="py-kw">return</span> t
+
+    <span class="py-kw">def</span> <span class="py-def">name</span>(t):
+        <span class="py-kw">return</span> t.<span class="py-fn">isidentifier</span>() <span class="py-kw">and</span> t <span class="py-kw">not</span> <span class="py-kw">in</span> {<span class="py-str">&quot;let&quot;</span>,<span class="py-str">&quot;in&quot;</span>,<span class="py-str">&quot;if&quot;</span>,<span class="py-str">&quot;then&quot;</span>,<span class="py-str">&quot;else&quot;</span>}
+
+    <span class="py-kw">def</span> <span class="py-def">atom</span>():
+        t = <span class="py-fn">take</span>()
+        <span class="py-kw">if</span> t == <span class="py-str">&quot;(&quot;</span>:
+            x = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;)&quot;</span>)
+            <span class="py-kw">return</span> x
+        <span class="py-kw">if</span> t.<span class="py-fn">isdigit</span>():
+            <span class="py-kw">return</span> <span class="py-bi">int</span>(t)
+        <span class="py-kw">if</span> <span class="py-fn">name</span>(t):
+            <span class="py-kw">return</span> t
+        <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;invalid atom at token {i-1}&quot;</span>)
+
+    <span class="py-kw">def</span> <span class="py-def">chain</span>(child, ops):
+        x = <span class="py-fn">child</span>()
+        <span class="py-kw">while</span> <span class="py-fn">peek</span>() <span class="py-kw">in</span> ops:
+            x = (<span class="py-fn">take</span>(), x, <span class="py-fn">child</span>())
+        <span class="py-kw">return</span> x
+
+    <span class="py-kw">def</span> <span class="py-def">expr</span>():
+        <span class="py-kw">if</span> <span class="py-fn">peek</span>() == <span class="py-str">&quot;let&quot;</span>:
+            <span class="py-fn">take</span>()
+            x = <span class="py-fn">take</span>()
+            <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">name</span>(x):
+                <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;expected name at token {i-1}&quot;</span>)
+            <span class="py-fn">take</span>(<span class="py-str">&quot;=&quot;</span>)
+            rhs = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;in&quot;</span>)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;let&quot;</span>, x, rhs, <span class="py-fn">expr</span>())
+        <span class="py-kw">if</span> <span class="py-fn">peek</span>() == <span class="py-str">&quot;if&quot;</span>:
+            <span class="py-fn">take</span>()
+            c = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;then&quot;</span>)
+            yes = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;else&quot;</span>)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;if&quot;</span>, c, yes, <span class="py-fn">expr</span>())
+        <span class="py-kw">return</span> <span class="py-fn">chain</span>(<span class="py-kw">lambda</span>: <span class="py-fn">chain</span>(atom, {<span class="py-str">&quot;*&quot;</span>}), {<span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;-&quot;</span>})
+
+    tree = <span class="py-fn">expr</span>()
+    <span class="py-kw">if</span> <span class="py-fn">peek</span>() <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;trailing input at token {i}&quot;</span>)
+    <span class="py-kw">return</span> tree</code></pre></div>
+<p>名字解析在执行前完成。即使条件值已知，只要任一分支含有未绑定的名字，编译就应失败。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import count
+
+def resolve(tree):
+    fresh = count()
+
+    def visit(e, scope):
+        if type(e) is int:
+            return e
+        if isinstance(e, str):
+            if e not in scope:
+                raise NameError(e)
+            return (&quot;get&quot;, scope[e])
+        tag, *parts = e
+        if tag == &quot;let&quot;:
+            x, init, body = parts
+            slot = next(fresh)
+            a = visit(init, scope)
+            b = visit(body, {**scope, x: slot})
+            return (&quot;let&quot;, slot, a, b)
+        return (tag, *(visit(p, scope) for p in parts))
+
+    return visit(tree, {})">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> count
+
+<span class="py-kw">def</span> <span class="py-def">resolve</span>(tree):
+    fresh = <span class="py-fn">count</span>()
+
+    <span class="py-kw">def</span> <span class="py-def">visit</span>(e, scope):
+        <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+            <span class="py-kw">return</span> e
+        <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(e, str):
+            <span class="py-kw">if</span> e <span class="py-kw">not</span> <span class="py-kw">in</span> scope:
+                <span class="py-kw">raise</span> <span class="py-fn">NameError</span>(e)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;get&quot;</span>, scope[e])
+        tag, *parts = e
+        <span class="py-kw">if</span> tag == <span class="py-str">&quot;let&quot;</span>:
+            x, init, body = parts
+            slot = <span class="py-bi">next</span>(fresh)
+            a = <span class="py-fn">visit</span>(init, scope)
+            b = <span class="py-fn">visit</span>(body, {**scope, x: slot})
+            <span class="py-kw">return</span> (<span class="py-str">&quot;let&quot;</span>, slot, a, b)
+        <span class="py-kw">return</span> (tag, *(<span class="py-fn">visit</span>(p, scope) <span class="py-kw">for</span> p <span class="py-kw">in</span> parts))
+
+    <span class="py-kw">return</span> <span class="py-fn">visit</span>(tree, {})</code></pre></div>
+<p>解释器仍在原树上运行，直接按名字查找。因此，槽号分配错误不一定会同时影响两种结果。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def source_value(e, env):
+    if type(e) is int:
+        return e
+    if isinstance(e, str):
+        return env[e]
+    tag, *p = e
+    if tag == &quot;let&quot;:
+        x, rhs, body = p
+        return source_value(body, {**env, x: source_value(rhs, env)})
+    if tag == &quot;if&quot;:
+        return source_value(p[1] if source_value(p[0], env) else p[2], env)
+    a, b = (source_value(child, env) for child in p)
+    return {&quot;+&quot;: a+b, &quot;-&quot;: a-b, &quot;*&quot;: a*b}[tag]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">source_value</span>(e, env):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+        <span class="py-kw">return</span> e
+    <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(e, str):
+        <span class="py-kw">return</span> env[e]
+    tag, *p = e
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;let&quot;</span>:
+        x, rhs, body = p
+        <span class="py-kw">return</span> <span class="py-fn">source_value</span>(body, {**env, x: <span class="py-fn">source_value</span>(rhs, env)})
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;if&quot;</span>:
+        <span class="py-kw">return</span> <span class="py-fn">source_value</span>(p[<span class="py-num">1</span>] <span class="py-kw">if</span> <span class="py-fn">source_value</span>(p[<span class="py-num">0</span>], env) <span class="py-kw">else</span> p[<span class="py-num">2</span>], env)
+    a, b = (<span class="py-fn">source_value</span>(child, env) <span class="py-kw">for</span> child <span class="py-kw">in</span> p)
+    <span class="py-kw">return</span> {<span class="py-str">&quot;+&quot;</span>: a+b, <span class="py-str">&quot;-&quot;</span>: a-b, <span class="py-str">&quot;*&quot;</span>: a*b}[tag]</code></pre></div>
+<p>生成器只接收已完成名字解析的树。在返回指令列表之前，每个预留跳转位置都必须回填。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def generate(tree):
+    code = []
+    def emit(e):
+        if type(e) is int:
+            code.append((&quot;push&quot;, e))
+            return
+        tag, *p = e
+        if tag == &quot;get&quot;:
+            code.append((&quot;load&quot;, p[0]))
+        elif tag == &quot;let&quot;:
+            emit(p[1])
+            code.append((&quot;store&quot;, p[0]))
+            emit(p[2])
+        elif tag == &quot;if&quot;:
+            emit(p[0])
+            zero = len(code)
+            code.append(None)
+            emit(p[1])
+            done = len(code)
+            code.append(None)
+            code[zero] = (&quot;jz&quot;, len(code))
+            emit(p[2])
+            code[done] = (&quot;jmp&quot;, len(code))
+        else:
+            emit(p[0])
+            emit(p[1])
+            code.append((tag, None))
+    emit(tree)
+    return code">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">generate</span>(tree):
+    code = []
+    <span class="py-kw">def</span> <span class="py-def">emit</span>(e):
+        <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+            code.<span class="py-fn">append</span>((<span class="py-str">&quot;push&quot;</span>, e))
+            <span class="py-kw">return</span>
+        tag, *p = e
+        <span class="py-kw">if</span> tag == <span class="py-str">&quot;get&quot;</span>:
+            code.<span class="py-fn">append</span>((<span class="py-str">&quot;load&quot;</span>, p[<span class="py-num">0</span>]))
+        <span class="py-kw">elif</span> tag == <span class="py-str">&quot;let&quot;</span>:
+            <span class="py-fn">emit</span>(p[<span class="py-num">1</span>])
+            code.<span class="py-fn">append</span>((<span class="py-str">&quot;store&quot;</span>, p[<span class="py-num">0</span>]))
+            <span class="py-fn">emit</span>(p[<span class="py-num">2</span>])
+        <span class="py-kw">elif</span> tag == <span class="py-str">&quot;if&quot;</span>:
+            <span class="py-fn">emit</span>(p[<span class="py-num">0</span>])
+            zero = <span class="py-bi">len</span>(code)
+            code.<span class="py-fn">append</span>(<span class="py-kw">None</span>)
+            <span class="py-fn">emit</span>(p[<span class="py-num">1</span>])
+            done = <span class="py-bi">len</span>(code)
+            code.<span class="py-fn">append</span>(<span class="py-kw">None</span>)
+            code[zero] = (<span class="py-str">&quot;jz&quot;</span>, <span class="py-bi">len</span>(code))
+            <span class="py-fn">emit</span>(p[<span class="py-num">2</span>])
+            code[done] = (<span class="py-str">&quot;jmp&quot;</span>, <span class="py-bi">len</span>(code))
+        <span class="py-kw">else</span>:
+            <span class="py-fn">emit</span>(p[<span class="py-num">0</span>])
+            <span class="py-fn">emit</span>(p[<span class="py-num">1</span>])
+            code.<span class="py-fn">append</span>((tag, <span class="py-kw">None</span>))
+    <span class="py-fn">emit</span>(tree)
+    <span class="py-kw">return</span> code</code></pre></div>
+<p>先推进程序计数器，再执行当前指令。无条件跳转利用短路判断避免弹栈。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def machine(code):
+    stack, slots, pc = [], {}, 0
+    while pc &lt; len(code):
+        op, arg = code[pc]
+        pc += 1
+        if op == &quot;push&quot;:
+            stack.append(arg)
+        elif op == &quot;store&quot;:
+            slots[arg] = stack.pop()
+        elif op == &quot;load&quot;:
+            stack.append(slots[arg])
+        elif op in (&quot;jz&quot;, &quot;jmp&quot;):
+            if op == &quot;jmp&quot; or stack.pop() == 0:
+                assert pc &lt;= arg &lt;= len(code)
+                pc = arg
+        else:
+            b, a = stack.pop(), stack.pop()
+            if op == &quot;+&quot;:
+                stack.append(a + b)
+            elif op == &quot;-&quot;:
+                stack.append(a - b)
+            else:
+                assert op == &quot;*&quot;
+                stack.append(a * b)
+    assert len(stack) == 1
+    return stack[0]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">machine</span>(code):
+    stack, slots, pc = [], {}, <span class="py-num">0</span>
+    <span class="py-kw">while</span> pc &lt; <span class="py-bi">len</span>(code):
+        op, arg = code[pc]
+        pc += <span class="py-num">1</span>
+        <span class="py-kw">if</span> op == <span class="py-str">&quot;push&quot;</span>:
+            stack.<span class="py-fn">append</span>(arg)
+        <span class="py-kw">elif</span> op == <span class="py-str">&quot;store&quot;</span>:
+            slots[arg] = stack.<span class="py-fn">pop</span>()
+        <span class="py-kw">elif</span> op == <span class="py-str">&quot;load&quot;</span>:
+            stack.<span class="py-fn">append</span>(slots[arg])
+        <span class="py-kw">elif</span> op <span class="py-kw">in</span> (<span class="py-str">&quot;jz&quot;</span>, <span class="py-str">&quot;jmp&quot;</span>):
+            <span class="py-kw">if</span> op == <span class="py-str">&quot;jmp&quot;</span> <span class="py-kw">or</span> stack.<span class="py-fn">pop</span>() == <span class="py-num">0</span>:
+                <span class="py-kw">assert</span> pc &lt;= arg &lt;= <span class="py-bi">len</span>(code)
+                pc = arg
+        <span class="py-kw">else</span>:
+            b, a = stack.<span class="py-fn">pop</span>(), stack.<span class="py-fn">pop</span>()
+            <span class="py-kw">if</span> op == <span class="py-str">&quot;+&quot;</span>:
+                stack.<span class="py-fn">append</span>(a + b)
+            <span class="py-kw">elif</span> op == <span class="py-str">&quot;-&quot;</span>:
+                stack.<span class="py-fn">append</span>(a - b)
+            <span class="py-kw">else</span>:
+                <span class="py-kw">assert</span> op == <span class="py-str">&quot;*&quot;</span>
+                stack.<span class="py-fn">append</span>(a * b)
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(stack) == <span class="py-num">1</span>
+    <span class="py-kw">return</span> stack[<span class="py-num">0</span>]</code></pre></div>
+<p>对比两条路径最终可观察的结果。源解释器使用原始名字，编译器需要解析后的槽号。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def compare(text):
+    tree = parse([s for _, s, _, _ in scan(text)])
+    code = generate(resolve(tree))
+    actual = machine(code)
+    assert actual == source_value(tree, {})
+    return actual
+
+print(compare(&quot;let x=2+3 in x*(x-1)&quot;))
+print(compare(&quot;let x=7 in (let x=x+1 in x*2)+x&quot;))
+for n in range(4):
+    text = f&quot;let n={n} in 2*(if n then if n-1 then n+4 else 9 else 8)&quot;
+    print(n, compare(text))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">compare</span>(text):
+    tree = <span class="py-fn">parse</span>([s <span class="py-kw">for</span> _, s, _, _ <span class="py-kw">in</span> <span class="py-fn">scan</span>(text)])
+    code = <span class="py-fn">generate</span>(<span class="py-fn">resolve</span>(tree))
+    actual = <span class="py-fn">machine</span>(code)
+    <span class="py-kw">assert</span> actual == <span class="py-fn">source_value</span>(tree, {})
+    <span class="py-kw">return</span> actual
+
+<span class="py-bi">print</span>(<span class="py-fn">compare</span>(<span class="py-str">&quot;let x=2+3 in x*(x-1)&quot;</span>))
+<span class="py-bi">print</span>(<span class="py-fn">compare</span>(<span class="py-str">&quot;let x=7 in (let x=x+1 in x*2)+x&quot;</span>))
+<span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">4</span>):
+    text = <span class="py-str">f&quot;let n={n} in 2*(if n then if n-1 then n+4 else 9 else 8)&quot;</span>
+    <span class="py-bi">print</span>(n, <span class="py-fn">compare</span>(text))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>20
+23
+0 16
+1 18
+2 12
+3 14</code></pre></div>
+<p>最后四个例子应得到 16、18、12 和 14。当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时，外层条件为真，内层条件为假。外层乘法还检查各分支能否保留尚未使用的 2。两种实现共用一个语法分析器，因此这种对比无法查出所有语法分析错误。还要保留模块 2 中独立给定的预期树。</p>
+</div>
+<span class="section-anchor" id="argument"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提交模拟论证</h2></div>
+<p>将约定推广到任意初始栈，要求槽映射在生效声明上与源环境一致。对表达式归纳。字面量或加载操作压入指定值。对于算术结点，先对初始栈用第一个归纳假设，再对含有第一个值的栈用第二个归纳假设。最后一次运算恰好按源程序顺序使用这两个值。</p>
+<p>对于 <code>let</code>，新槽把一致性扩展到主体，外层槽都不变。对于 <code>if</code>，条件留下一个值，<code>jz</code> 将其弹出，选中的分支从原栈开始。回填的目标使两条路径在后续指令处重新汇合。提交这些情形的论证、一个被拒绝的源程序、嵌套分支的指令清单，以及你找到的能暴露故意偏移的跳转错误的最短输入。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">偏移地址</span></div>
+<p>把例子中的 <code>jz 4</code> 改成 <code>jz 5</code>。从空栈开始会怎样？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>条件为零并被弹出。跳转跳过 <code>push 8</code>，因此结束时没有结果，栈长度断言失败。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">计算指令条数</span></div>
+<p><code>let x=2+3 in x*(x-1)</code> 生成几条指令？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两次压栈和一次加法、一次存储、两次加载、一次压入 1、一次减法和一次乘法，共九条。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">静态验证合流点</span></div>
+<p>设计一种无需执行算术运算的栈高度检查。合流点需要满足什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>从高度零开始。沿后继边传播各指令的净变化，每次弹栈前检查输入是否足够。本编译器的表达式约定要求合流点的传入高度相等。出口要求高度为一。高度一致无法发现减法操作数颠倒，因此还要保留值测试。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪条指令消耗条件？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>jmp</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>load</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>jz</code></button></li></ol><div class="quiz-expl" hidden>无论哪个分支都会弹出条件。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>怎样实现嵌套向前跳转？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个全局回填位置</button></li><li><button type="button" class="quiz-opt" data-i="1">每个条件式自己的局部回填位置</button></li><li><button type="button" class="quiz-opt" data-i="2">对指令排序</button></li></ol><div class="quiz-expl" hidden>每个条件式有自己的两个目标。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>两种执行方式可能共同犯什么错？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">共用的语法分析出错</button></li><li><button type="button" class="quiz-opt" data-i="1">只有机器的程序计数器出错</button></li><li><button type="button" class="quiz-opt" data-i="2">只有槽号分配器出错</button></li></ol><div class="quiz-expl" hidden>两者使用同一棵解析后的树。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">选择适合寄存器数量的计算顺序</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

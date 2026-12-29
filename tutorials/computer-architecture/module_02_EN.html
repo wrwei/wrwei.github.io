@@ -1,0 +1,159 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>From an instruction byte to a running loop · Computer Architecture</title>
+  <meta name="description" content="Four bytes of program count down, yet the processor executes eight instructions. Build a machine that can explain every step.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Architecture</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>One adder, two interpretations<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>From an instruction byte to a running loop<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When fewer instructions take longer<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Pipelines, forwarding and lost slots<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Caches and colliding addresses<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Vector lanes and the memory limit<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a matrix scan<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">An interface for many implementations</span></a><a href="#decode"><span class="num">2</span><span class="side-t">Fetch, decode and execute</span></a><a href="#trace"><span class="num">3</span><span class="side-t">Count completed instructions</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Architecture · Bits and instructions</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>From an instruction byte to a running loop</h1>
+  <p class="module-lead">Four bytes of program count down, yet the processor executes eight instructions. Build a machine that can explain every step.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Module 1 and hexadecimal notation</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Specify the visible state of a processor</li><li>Decode fields and follow conditional branches</li><li>Relate a loop invariant to dynamic instruction count</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>An interface for many implementations</h2></div>
+<p>An <strong>instruction set architecture</strong> (ISA) tells software which state it can observe and how each instruction changes it. Two processors can implement one ISA with different circuits and timings. Our teaching ISA has a four-bit program counter PC, an eight-bit accumulator A, sixteen bytes of data, a separate sixteen-byte program and a halted flag. PC names the next instruction. All arithmetic wraps to the destination width.</p>
+<span class="section-anchor" id="decode"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Fetch, decode and execute</h2></div>
+<p>Fetch program[PC] and advance PC by one. Split the byte into two four-bit fields, also called nibbles. The upper four bits select an operation, the lower four supply an operand <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">k\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A multiplexer can select which result enters A. A second choice sends either the incremented counter or the branch target to PC.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>High digit</th>
+<th>Effect after advance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Halt</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Set A to the literal <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add data[<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>] to A</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Subtract one from A</td>
+</tr>
+<tr>
+<td>4</td>
+<td>If A is nonzero set PC to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Store A at data[<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>]</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-example"><div class="box-label">Example 2.1<span class="box-title">Where does the branch go?</span></div>
+<p>At address 2, hexadecimal <code>41</code> first advances PC to 3. If A contains 2 it then writes 1 to PC, returning to the decrement at address 1. With A equal to 0 the advanced value survives and the next fetch reads address 3.</p>
+</div>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Count completed instructions</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Trace the countdown</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def run(code, limit):
+    program = code + [0] * (16 - len(code))
+    data = [0] * 16
+    pc = acc = 0
+    visits = []
+    for _ in range(limit):
+        visits.append(pc)
+        op, k = divmod(program[pc], 16)
+        pc = (pc + 1) % 16
+        if op == 0:
+            return visits, data
+        elif op == 1:
+            acc = k
+        elif op == 2:
+            acc = (acc + data[k]) % 256
+        elif op == 3:
+            acc = (acc - 1) % 256
+        elif op == 4:
+            if acc:
+                pc = k
+        elif op == 5:
+            data[k] = acc
+        else:
+            raise ValueError(op)
+    raise TimeoutError
+
+for count in [1, 3]:
+    trace, _ = run([16+count, 0x30, 0x41, 0], 10)
+    assert len(trace) == 2*count + 2
+    print(trace)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">run</span>(code, limit):
+    program = code + [<span class="py-num">0</span>] * (<span class="py-num">16</span> - <span class="py-bi">len</span>(code))
+    data = [<span class="py-num">0</span>] * <span class="py-num">16</span>
+    pc = acc = <span class="py-num">0</span>
+    visits = []
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(limit):
+        visits.<span class="py-fn">append</span>(pc)
+        op, k = <span class="py-bi">divmod</span>(program[pc], <span class="py-num">16</span>)
+        pc = (pc + <span class="py-num">1</span>) % <span class="py-num">16</span>
+        <span class="py-kw">if</span> op == <span class="py-num">0</span>:
+            <span class="py-kw">return</span> visits, data
+        <span class="py-kw">elif</span> op == <span class="py-num">1</span>:
+            acc = k
+        <span class="py-kw">elif</span> op == <span class="py-num">2</span>:
+            acc = (acc + data[k]) % <span class="py-num">256</span>
+        <span class="py-kw">elif</span> op == <span class="py-num">3</span>:
+            acc = (acc - <span class="py-num">1</span>) % <span class="py-num">256</span>
+        <span class="py-kw">elif</span> op == <span class="py-num">4</span>:
+            <span class="py-kw">if</span> acc:
+                pc = k
+        <span class="py-kw">elif</span> op == <span class="py-num">5</span>:
+            data[k] = acc
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(op)
+    <span class="py-kw">raise</span> TimeoutError
+
+<span class="py-kw">for</span> count <span class="py-kw">in</span> [<span class="py-num">1</span>, <span class="py-num">3</span>]:
+    trace, _ = <span class="py-fn">run</span>([<span class="py-num">16</span>+count, 0x30, 0x41, <span class="py-num">0</span>], <span class="py-num">10</span>)
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(trace) == <span class="py-num">2</span>*count + <span class="py-num">2</span>
+    <span class="py-bi">print</span>(trace)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[0, 1, 2, 3]
+[0, 1, 2, 1, 2, 1, 2, 3]</code></pre></div>
+<p>For starting count <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1\le n\le15\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">15</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> A equals <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">n-j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> after decrement <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> until it reaches zero. Every decrement has one branch, including the last. Initialisation and halt add two instructions. The limit prevents a stuck interpreter from running forever. Reaching it says only that this budget was insufficient.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the operand</span></div>
+<p>What does <code>0x2F</code> do if A is 250 and data[15] is 9?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Opcode 2 reads slot 15. The sum 259 wraps to 3. Adding the address instead would yield 9.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Leave a result behind</span></div>
+<p>Write bytes that store 14 in slot 2, then halt.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p><code>1E 52 00</code> in hexadecimal loads the literal 14, stores the accumulator, then halts. Check the second return value from <code>run</code>.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A zero start</span></div>
+<p>Run the countdown with <code>0x10</code> first. Does it ever halt?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The decrement precedes the test. Zero goes to 255 and then counts down, taking 256 decrements in total. Allow 514 instructions to include the last branch and halt.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which field selects the operation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Lower nibble</button></li><li><button type="button" class="quiz-opt" data-i="1">Current PC</button></li><li><button type="button" class="quiz-opt" data-i="2">Upper nibble</button></li></ol><div class="quiz-expl" hidden>The upper four bits encode the opcode.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>After fetching address 15, what is the sequential PC?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">15</button></li><li><button type="button" class="quiz-opt" data-i="1">0</button></li><li><button type="button" class="quiz-opt" data-i="2">16</button></li></ol><div class="quiz-expl" hidden>The four-bit increment wraps.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What changes with the starting count in this loop?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Branch execution count</button></li><li><button type="button" class="quiz-opt" data-i="1">Program length</button></li><li><button type="button" class="quiz-opt" data-i="2">Register width</button></li></ol><div class="quiz-expl" hidden>The same instructions can execute many times.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">One adder, two interpretations</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">When fewer instructions take longer</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

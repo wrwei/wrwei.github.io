@@ -1,0 +1,104 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>在会丢包的链路上实现可靠交付 · 计算机网络</title>
+  <meta name="description" content="一条回复丢失后，接收方两次收到相同的消息。它能否判断发送方本来就要交付两次相同的内容？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-networks" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算机网络</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的地图<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#model"><span class="num">1</span><span class="side-t">一次只有一条在途消息</span></a><a href="#bit"><span class="num">2</span><span class="side-t">成功后才翻转</span></a><a href="#proof"><span class="num">3</span><span class="side-t">分开论证安全性与进展</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-networks-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算机网络 · 路径与交付</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>在会丢包的链路上实现可靠交付</h1>
+  <p class="module-lead">一条回复丢失后，接收方两次收到相同的消息。它能否判断发送方本来就要交付两次相同的内容？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 与有限状态推理</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>跟踪数据与回复丢失时的停等交换</li><li>用交替位证明重复抑制</li><li>说明进展论证为何需要交付假设</li></ul></section>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>一次只有一条在途消息</h2></div>
+<p>发送方持有应用消息序列。每次发送一条，等待确认（ACK）。超时后重发待确认消息。接收方应按顺序交付原序列，每次出现恰好交付一次。假设端点保留状态，分组可能丢失但不会损坏。每次尝试在固定区间内结束。区间结束时，数据和回复要么已到达，要么已丢失，没有副本延迟到下一次尝试。</p>
+<div class="box box-example"><div class="box-label">例 5.1<span class="box-title">相同字节，不同含义</span></div>
+<p>发送 X，确认丢失，重发的 X 应被忽略。换一种情况，确认到达，应用又要求发送 X。两种情况下接收方看到的都是 X 后跟 X，因此只比较字节无法判断应忽略哪一次。</p>
+</div>
+<span class="section-anchor" id="bit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>成功后才翻转</h2></div>
+<p>发送位和接收方期望位都从 0 开始。每次传输带发送方当前位。匹配则交付载荷并翻转期望位，不匹配则既不交付也不改变期望位。无论哪种情况，都返回标明刚看到的位的确认。只有收到匹配的确认，发送方才前进并翻转自己的位。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">先丢确认，再丢数据</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="messages = ['X', 'X', 'Y']
+sent = expected = 0
+delivered = []
+for outcome in ['ack lost', 'ok', 'data lost', 'ok', 'ok']:
+    bit = sent % 2
+    if outcome != 'data lost':
+        if bit == expected:
+            delivered.append(messages[sent])
+            expected ^= 1
+        if outcome == 'ok':
+            ack = bit
+            if ack == sent % 2:
+                sent += 1
+    assert sent &lt;= len(delivered) &lt;= sent+1
+    assert delivered == messages[:len(delivered)]
+    print(outcome, bit, sent, ''.join(delivered))
+assert delivered == messages and sent == len(messages)">复制</button></div><pre class="pycode-body"><code>messages = [<span class="py-str">'X'</span>, <span class="py-str">'X'</span>, <span class="py-str">'Y'</span>]
+sent = expected = <span class="py-num">0</span>
+delivered = []
+<span class="py-kw">for</span> outcome <span class="py-kw">in</span> [<span class="py-str">'ack lost'</span>, <span class="py-str">'ok'</span>, <span class="py-str">'data lost'</span>, <span class="py-str">'ok'</span>, <span class="py-str">'ok'</span>]:
+    bit = sent % <span class="py-num">2</span>
+    <span class="py-kw">if</span> outcome != <span class="py-str">'data lost'</span>:
+        <span class="py-kw">if</span> bit == expected:
+            delivered.<span class="py-fn">append</span>(messages[sent])
+            expected ^= <span class="py-num">1</span>
+        <span class="py-kw">if</span> outcome == <span class="py-str">'ok'</span>:
+            ack = bit
+            <span class="py-kw">if</span> ack == sent % <span class="py-num">2</span>:
+                sent += <span class="py-num">1</span>
+    <span class="py-kw">assert</span> sent &lt;= <span class="py-bi">len</span>(delivered) &lt;= sent+<span class="py-num">1</span>
+    <span class="py-kw">assert</span> delivered == messages[:<span class="py-bi">len</span>(delivered)]
+    <span class="py-bi">print</span>(outcome, bit, sent, <span class="py-str">''</span>.<span class="py-fn">join</span>(delivered))
+<span class="py-kw">assert</span> delivered == messages <span class="py-kw">and</span> sent == <span class="py-bi">len</span>(messages)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>ack lost 0 0 X
+ok 0 1 X
+data lost 1 1 X
+ok 1 2 XX
+ok 0 3 XXY</code></pre></div>
+<p>变量 <code>sent</code> 统计已获确认的应用消息数。第二次尝试补回了缺失的确认，并未多交付一个 X。第四次尝试使用位 1 交付应用有意发送的第二个 X。</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">3</span><h2>分开论证安全性与进展</h2></div>
+<p>设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 为推动发送方前进的确认数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 为交付数。开始时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>s</mi><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">r=s=0\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>每次尝试结束时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>+</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">s+1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>接收方期望 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">r\bmod2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两者相等时，成功到达的数据恰好交付下一项。接收方领先一项时，当前传输必为重试，位不同。确认到达就恢复相等。数据丢失时两个计数均不变。这些情况证明了不变量并保持已交付前缀。</p>
+<p>要证明进展，假设重试持续进行，且每个待确认项最终都会有一次双向成功的尝试。若无此假设，确认反复丢失可使发送方永远停滞。论证也依赖分组生存期上界。一次完整轮换后，旧的位 0 再次出现，可能被误当成新数据。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">三次回复丢失</span></div>
+<p>只有一条消息，数据每次都到达，只有第四个确认到达。计算数据发送与交付次数。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>发送四次。第一次改变期望位，后三次都是会得到回复的重复分组，因此只有一次交付。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">回复也要抑制吗</span></div>
+<p>为何忽略重复分组且不回复会导致无法完成？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>让第一个确认丢失。接收方现在期望另一位。所有重试都是重复分组，无法给发送方补回确认，即使此后的链路完全可靠也一样。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">打破生存期假设</span></div>
+<p>若首个分组的额外副本能延迟到两次成功交付之后，构造一次错误。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>交付位 0 的 A 和位 1 的 B，二者都得到确认。接收方再次期望 0。让旧 A 在真正的下一条消息 C 之前到达。接收方在 C 的位置交付 A，违反前缀性质。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>缺少确认能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">接收方什么也没收到</button></li><li><button type="button" class="quiz-opt" data-i="1">接收方崩溃</button></li><li><button type="button" class="quiz-opt" data-i="2">发送方未得到确认</button></li></ol><div class="quiz-expl" hidden>任一方向都可能丢包。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>接收方何时改变期望位？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">发送方超时时</button></li><li><button type="button" class="quiz-opt" data-i="1">接受新数据时</button></li><li><button type="button" class="quiz-opt" data-i="2">每次重试时</button></li></ol><div class="quiz-expl" hidden>只有新交付才增加其计数。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>模型中哪种差距不可能出现？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">接收方领先两项</button></li><li><button type="button" class="quiz-opt" data-i="1">接收方领先一项</button></li><li><button type="button" class="quiz-opt" data-i="2">计数相等</button></li></ol><div class="quiz-expl" hidden>一次最多有一条消息等待确认。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">最短路由与不一致的地图</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">窗口、反馈与有效吞吐量</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,118 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Page replacement and working sets · Operating Systems</title>
+  <meta name="description" content="Give a process one extra frame. Can the number of page faults rise? Reproduce a surprising trace, then prove a guarantee for a different policy.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="operating-systems" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Operating Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What a process owns<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Scheduling a single core<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Blocking without losing a wake-up<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>From virtual addresses to physical frames<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Page replacement and working sets<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Files, names and crash recovery<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a scheduler meets a page fault<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#policy"><span class="num">1</span><span class="side-t">Decide who leaves</span></a><a href="#anomaly"><span class="num">2</span><span class="side-t">Trace the oldest page</span></a><a href="#inclusion"><span class="num">3</span><span class="side-t">A proof for every trace</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="operating-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Operating Systems · Coordination and memory</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Page replacement and working sets</h1>
+  <p class="module-lead">Give a process one extra frame. Can the number of page faults rise? Reproduce a surprising trace, then prove a guarantee for a different policy.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Page numbers and residency from Module 4</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Simulate FIFO and least recently used replacement</li><li>Explain a fault anomaly using the order of evictions</li><li>Prove a capacity guarantee by set inclusion</li></ul></section>
+  <div class="content"><span class="section-anchor" id="policy"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Decide who leaves</h2></div>
+<p>A demand-paged process starts with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> empty frames. A reference to a resident page hits. An absent valid page faults, fills a free frame or replaces one page when full. Count every fault once and assume read-only pages, no prefetch and a fixed reference sequence. This model omits fault handling time and the cost of writing modified pages back.</p>
+<p><strong>First in, first out</strong> (FIFO) evicts the longest-resident page. A hit leaves the arrival order unchanged. <strong>Least recently used</strong> (LRU) evicts the least recently referenced resident page. A hit moves that page to the newest position. Maintaining exact recency for every memory access is expensive. A system may approximate it by periodically sampling reference bits.</p>
+<span class="section-anchor" id="anomaly"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Trace the oldest page</h2></div>
+<div class="box box-example"><div class="box-label">Example 5.1<span class="box-title">An extra frame changes the queue</span></div>
+<p>Read 1, 2, 3, 4, 1, 2 under FIFO. With three frames, each faults and the final order is 4, 1, 2. With four, the last two references hit, leaving 1, 2, 3, 4. A request for 5 now evicts 4 in the smaller memory and 1 in the larger one. The next read of 1 hits only in the smaller memory.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare two capacities and two policies</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="pages = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+
+def faults(k, policy):
+    queue = []
+    trace = ''
+    for page in pages:
+        if page in queue:
+            trace += 'H'
+            if policy == 'FIFO':
+                continue
+            queue.remove(page)
+        else:
+            trace += 'F'
+            if len(queue) == k:
+                queue.pop(0)
+        queue.append(page)
+        assert len(set(queue)) == len(queue) &lt;= k
+    return trace, trace.count('F')
+
+for policy in ['FIFO', 'LRU']:
+    for k in [3, 4]:
+        print(policy, k, faults(k, policy))
+assert faults(3, 'FIFO')[1] &lt; faults(4, 'FIFO')[1]">Copy</button></div><pre class="pycode-body"><code>pages = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">5</span>]
+
+<span class="py-kw">def</span> <span class="py-def">faults</span>(k, policy):
+    queue = []
+    trace = <span class="py-str">''</span>
+    <span class="py-kw">for</span> page <span class="py-kw">in</span> pages:
+        <span class="py-kw">if</span> page <span class="py-kw">in</span> queue:
+            trace += <span class="py-str">'H'</span>
+            <span class="py-kw">if</span> policy == <span class="py-str">'FIFO'</span>:
+                <span class="py-kw">continue</span>
+            queue.<span class="py-fn">remove</span>(page)
+        <span class="py-kw">else</span>:
+            trace += <span class="py-str">'F'</span>
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(queue) == k:
+                queue.<span class="py-fn">pop</span>(<span class="py-num">0</span>)
+        queue.<span class="py-fn">append</span>(page)
+        <span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-bi">set</span>(queue)) == <span class="py-bi">len</span>(queue) &lt;= k
+    <span class="py-kw">return</span> trace, trace.<span class="py-fn">count</span>(<span class="py-str">'F'</span>)
+
+<span class="py-kw">for</span> policy <span class="py-kw">in</span> [<span class="py-str">'FIFO'</span>, <span class="py-str">'LRU'</span>]:
+    <span class="py-kw">for</span> k <span class="py-kw">in</span> [<span class="py-num">3</span>, <span class="py-num">4</span>]:
+        <span class="py-bi">print</span>(policy, k, <span class="py-fn">faults</span>(k, policy))
+<span class="py-kw">assert</span> <span class="py-fn">faults</span>(<span class="py-num">3</span>, <span class="py-str">'FIFO'</span>)[<span class="py-num">1</span>] &lt; <span class="py-fn">faults</span>(<span class="py-num">4</span>, <span class="py-str">'FIFO'</span>)[<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>FIFO 3 ('FFFFFFFHHFFH', 9)
+FIFO 4 ('FFFFHHFFFFFF', 10)
+LRU 3 ('FFFFFFFHHFFF', 10)
+LRU 4 ('FFFFHHFHHFFF', 8)</code></pre></div>
+<p>The smaller FIFO queue retains 5 through the final reference. With four frames, the successive faults on 1 through 4 evict 5 before its reuse. The resulting rise from 9 faults to 10 is <strong>Belady’s anomaly</strong>.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="fault-trace"></div><div class="widget-caption">
+<p>Stop at reference 7. What changes when you move from three frames to four under FIFO? Compare LRU on the same prefix, then run the trace to the end.</p>
+</div></div>
+<span class="section-anchor" id="inclusion"></span>
+<div class="section-header"><span class="section-num">3</span><h2>A proof for every trace</h2></div>
+<p>Write all distinct pages seen so far in decreasing order of their last reference times. After any prefix LRU with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> frames contains the first <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> entries, or all if fewer exist. Initially both are empty. A reference moves its page to the front, pushing the old last resident out only on a full miss. That is exactly how updating the list and truncating it works.</p>
+<p>Hence every smaller LRU resident set is included in the larger one. A hit with fewer frames is a hit with more. This <strong>inclusion</strong> result concerns a fixed trace. The working set over a recent window counts the distinct pages referenced there. If it repeatedly exceeds capacity and pages cycle before reuse, repeated faults can dominate execution, a condition called thrashing.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A short window</span></div>
+<p>What is the working set of the last five references?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>They are 1, 2, 3, 4, 5. Five distinct pages appear even though the prefix already used each of them.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">One more frame</span></div>
+<p>How many faults occur with five frames for either policy?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Each of the five distinct pages faults once. No eviction is necessary, so both policies give five.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A loop one page too large</span></div>
+<p>Cycle through pages 1 to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in that order for ten rounds. Count LRU faults with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> frames.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>At capacity <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> every reuse follows <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> distinct other pages, pushing the desired page out. All <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">10(k+1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">10</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> references fault. An extra frame retains the entire loop after the first round, giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> faults.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which policy changes order on a hit to the oldest of several residents?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">FIFO</button></li><li><button type="button" class="quiz-opt" data-i="1">Neither</button></li><li><button type="button" class="quiz-opt" data-i="2">LRU</button></li></ol><div class="quiz-expl" hidden>Recency considers the latest reference.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does inclusion imply for a fixed trace?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Execution time must halve</button></li><li><button type="button" class="quiz-opt" data-i="1">More frames cannot add faults</button></li><li><button type="button" class="quiz-opt" data-i="2">All faults disappear</button></li></ol><div class="quiz-expl" hidden>Existing hits stay hits.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which change is outside this model?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Charging extra for a dirty eviction</button></li><li><button type="button" class="quiz-opt" data-i="1">Changing capacity</button></li><li><button type="button" class="quiz-opt" data-i="2">Switching from FIFO to LRU</button></li></ol><div class="quiz-expl" hidden>The pages here are read-only.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">From virtual addresses to physical frames</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Files, names and crash recovery</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

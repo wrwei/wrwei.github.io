@@ -1,0 +1,102 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>锁、不变式与死锁 · 并发与并行计算</title>
+  <meta name="description" content="两个转账操作向相反方向转移积分。既要保护余额，又要避免两个工作线程永远互相等待。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#transfer"><span class="num">1</span><span class="side-t">谁能看见转了一半的账？</span></a><a href="#wait"><span class="num">2</span><span class="side-t">多把锁可能妨碍进展</span></a><a href="#order"><span class="num">3</span><span class="side-t">排除一整类等待</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 共享状态</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>锁、不变式与死锁</h1>
+  <p class="module-lead">两个转账操作向相反方向转移积分。既要保护余额，又要避免两个工作线程永远互相等待。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的交错执行模型</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>找出维护不变式的临界区</li><li>用两个局部加锁次序构造循环等待</li><li>证明全局加锁次序能保证什么</li></ul></section>
+  <div class="content"><span class="section-anchor" id="transfer"></span>
+<div class="section-header"><span class="section-num">1</span><h2>谁能看见转了一半的账？</h2></div>
+<p>两个账户起初有 7 和 5。要从 A 向 B 转 3，先检查余额，再扣 3，最后加 3。总数从 12 经 9 回到 12。“余额非负且总和为 12”是操作边界上的不变式，受保护的操作内部可以暂时不满足它。</p>
+<p><strong>互斥锁</strong>在同一时刻至多由一个工作线程持有。用一把锁保护整个检查和转账过程。计算总额的读者也必须在两次读取期间一直持有同一把锁。若它在转账前读 A、转账后读 B，即使每次读取都处于安全边界，也可能报告 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">7+8=15\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">15</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>所有退出路径都要释放锁。如果写操作可能失败，释放前应恢复不变式，或使用事务存储。</p>
+<span class="section-anchor" id="wait"></span>
+<div class="section-header"><span class="section-num">2</span><h2>多把锁可能妨碍进展</h2></div>
+<p>如果有数千个账户，每个账户一把锁能让互不涉及相同账户的转账重叠执行。若每个线程先锁转出账户，再锁转入账户，P 可能持有 A 等 B，Q 持有 B 等 A。两者都要拿齐两把锁才会释放。这就是<strong>死锁</strong>。等待图中两个线程各有一条箭头指向对方。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">不阻塞真实进程，枚举加锁过程</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from functools import lru_cache
+
+def stuck(orders):
+    @lru_cache(None)
+    def visit(i, j):
+        if (i, j) == (3, 3):
+            return set()
+        moves = []
+        for k, (n, other) in enumerate([(i,j), (j,i)]):
+            held = orders[1-k][:other] if other &lt; 3 else ''
+            if n == 2 or (n &lt; 2 and orders[k][n] not in held):
+                moves.append((i+1,j) if k == 0 else (i,j+1))
+        if not moves:
+            return {(i,j)}
+        return set().union(*(visit(*m) for m in moves))
+    return sorted(visit(0,0))
+
+print(stuck(('AB','BA')))
+print(stuck(('AB','AB')))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> functools <span class="py-kw">import</span> lru_cache
+
+<span class="py-kw">def</span> <span class="py-def">stuck</span>(orders):
+    @<span class="py-fn">lru_cache</span>(<span class="py-kw">None</span>)
+    <span class="py-kw">def</span> <span class="py-def">visit</span>(i, j):
+        <span class="py-kw">if</span> (i, j) == (<span class="py-num">3</span>, <span class="py-num">3</span>):
+            <span class="py-kw">return</span> <span class="py-bi">set</span>()
+        moves = []
+        <span class="py-kw">for</span> k, (n, other) <span class="py-kw">in</span> <span class="py-bi">enumerate</span>([(i,j), (j,i)]):
+            held = orders[<span class="py-num">1</span>-k][:other] <span class="py-kw">if</span> other &lt; <span class="py-num">3</span> <span class="py-kw">else</span> <span class="py-str">''</span>
+            <span class="py-kw">if</span> n == <span class="py-num">2</span> <span class="py-kw">or</span> (n &lt; <span class="py-num">2</span> <span class="py-kw">and</span> orders[k][n] <span class="py-kw">not</span> <span class="py-kw">in</span> held):
+                moves.<span class="py-fn">append</span>((i+<span class="py-num">1</span>,j) <span class="py-kw">if</span> k == <span class="py-num">0</span> <span class="py-kw">else</span> (i,j+<span class="py-num">1</span>))
+        <span class="py-kw">if</span> <span class="py-kw">not</span> moves:
+            <span class="py-kw">return</span> {(i,j)}
+        <span class="py-kw">return</span> <span class="py-bi">set</span>().<span class="py-fn">union</span>(*(<span class="py-fn">visit</span>(*m) <span class="py-kw">for</span> m <span class="py-kw">in</span> moves))
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(<span class="py-fn">visit</span>(<span class="py-num">0</span>,<span class="py-num">0</span>))
+
+<span class="py-bi">print</span>(<span class="py-fn">stuck</span>((<span class="py-str">'AB'</span>,<span class="py-str">'BA'</span>)))
+<span class="py-bi">print</span>(<span class="py-fn">stuck</span>((<span class="py-str">'AB'</span>,<span class="py-str">'AB'</span>)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[(1, 1)]
+[]</code></pre></div>
+<p>计数 0、1、2 表示已持有的锁数。第 3 步完成转账并释放两把锁。每次移动都增加一个计数，所以探索必定终止。第一次运行中两者可同时到达 1。采用共同次序时只有一方能拿到 A。</p>
+</div>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">3</span><h2>排除一整类等待</h2></div>
+<p>给每把锁一个互异且不变的序号。所需的锁各取一次，按序号递增加锁，即使资金流向相反也如此。若存在工作线程环，每人持有前一人需要的锁，又等待序号更大的锁。沿环将得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>&lt;</mo><mo>⋯</mo><mo>&lt;</mo><msub><mi>r</mi><mn>1</mn></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">r_1&lt;r_2&lt;\cdots&lt;r_1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6891em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6891em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>不可能。这个证明只涵盖遵守该规则的锁等待。线程仍可能因不断被插队而饥饿。持锁等待消息又引入了另一类依赖。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">不可能的总额</span></div>
+<p>转账前读 B，转账后读 A，看到的总额是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>旧值 5 加新值 4 得到 9。没有一个已完成状态具有该总额。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">同一账户出现两次</span></div>
+<p>若转入账户也是 A，且锁不可重入，会发生什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>重复申请可能让线程等待自己。先对所需锁集合去重，再按单账户操作处理。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">找出漏掉的依赖</span></div>
+<p>P 持有 A 并等待 Q 回复，Q 必须拿到 A 才能回复。编号有用吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>没有。一条边是消息依赖。持锁复制请求数据后先释放再等待。重新取得 A 后检查状态是否仍允许计划中的修改。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>余额检查要在哪里进行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">取锁之前</button></li><li><button type="button" class="quiz-opt" data-i="1">释放之后</button></li><li><button type="button" class="quiz-opt" data-i="2">在同一受保护的转账操作内</button></li></ol><div class="quiz-expl" hidden>较早的余额可能过时。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>相反加锁顺序下哪个状态会卡住？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">(0,0)</button></li><li><button type="button" class="quiz-opt" data-i="1">(1,1)</button></li><li><button type="button" class="quiz-opt" data-i="2">(2,0)</button></li></ol><div class="quiz-expl" hidden>各自持有对方下一把锁。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>有序加锁下仍可能出现什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">饥饿</button></li><li><button type="button" class="quiz-opt" data-i="1">仅由严格递增的锁序号形成环</button></li><li><button type="button" class="quiz-opt" data-i="2">同一互斥锁同时有两个持有者</button></li></ol><div class="quiz-expl" hidden>锁顺序没有提供调度公平性保证。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">第二次加一去哪了？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">醒来后再检查</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

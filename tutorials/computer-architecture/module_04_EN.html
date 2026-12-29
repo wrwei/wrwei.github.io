@@ -1,0 +1,105 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pipelines, forwarding and lost slots · Computer Architecture</title>
+  <meta name="description" content="Trace a load, an addition and a branch through five stages. Locate the cycle in which the value arrives too late.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Architecture</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>One adder, two interpretations<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>From an instruction byte to a running loop<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When fewer instructions take longer<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Pipelines, forwarding and lost slots<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Caches and colliding addresses<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Vector lanes and the memory limit<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a matrix scan<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#flow"><span class="num">1</span><span class="side-t">Share the work across stages</span></a><a href="#data"><span class="num">2</span><span class="side-t">Which edge supplies the value?</span></a><a href="#trace"><span class="num">3</span><span class="side-t">Build a timetable</span></a><a href="#control"><span class="num">4</span><span class="side-t">What if the next address is wrong?</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Architecture · Time and locality</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Pipelines, forwarding and lost slots</h1>
+  <p class="module-lead">Trace a load, an addition and a branch through five stages. Locate the cycle in which the value arrives too late.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Modules 2–3 and simple register notation</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate completion rate from latency</li><li>Place bubbles using producer and consumer timing</li><li>Account for wrong-path work</li></ul></section>
+  <div class="content"><span class="section-anchor" id="flow"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Share the work across stages</h2></div>
+<p>Use an in-order processor with a register file. Each instruction visits fetch F, decode and register read D, execute E, memory M and writeback W, one cycle each. Separate instruction and data memories remove conflicts between F and M. Each stage can accept one instruction per cycle. Although a single instruction takes five cycles, once full the pipeline can finish one each cycle. For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> instructions it takes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">N+4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> cycles with no interruptions.</p>
+<p>The slowest stage limits the clock, with extra time for the registers between stages. Equal work split across five stages rarely gives a fivefold gain in elapsed time. Short traces also pay the fill and drain cost.</p>
+<span class="section-anchor" id="data"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Which edge supplies the value?</h2></div>
+<p>Operands are needed at the start of E. An arithmetic result exists at the end of E. <strong>Forwarding</strong> routes it to the next E input without waiting for W. A load computes an address in E, and its data becomes available only at the end of M. Assume forwarding from later stages too and writeback visible to D in the same cycle.</p>
+<div class="box box-example"><div class="box-label">Example 4.1<span class="box-title">An immediate consumer</span></div>
+<p>A load fetched in cycle 1 enters E in cycle 3 and M in cycle 4. Its dependent addition would enter E in cycle 4, one cycle too early. Hold it in D, pause fetch and let a vacant slot, a <strong>bubble</strong>, travel through E. The addition can enter E in cycle 5. An independent operation between the two would use that slot.</p>
+</div>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Build a timetable</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Record the earliest legal execute cycle</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def schedule(program):
+    ready = {}
+    slot = 3
+    starts = []
+    for kind, dest, sources in program:
+        for reg in sources:
+            slot = max(slot, ready.get(reg, 1))
+        starts.append(slot)
+        ready[dest] = slot + (2 if kind == 'load' else 1)
+        slot += 1
+    return starts, starts[-1] + 2
+
+load = ('load', 'r1', ['base'])
+use = ('add', 'r2', ['r1', 'x'])
+other = ('add', 'r3', ['a', 'b'])
+for seq in [[load, use, other], [load, other, use]]:
+    print(schedule(seq))
+assert schedule([other, use])[1] == 6">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">schedule</span>(program):
+    ready = {}
+    slot = <span class="py-num">3</span>
+    starts = []
+    <span class="py-kw">for</span> kind, dest, sources <span class="py-kw">in</span> program:
+        <span class="py-kw">for</span> reg <span class="py-kw">in</span> sources:
+            slot = <span class="py-bi">max</span>(slot, ready.<span class="py-fn">get</span>(reg, <span class="py-num">1</span>))
+        starts.<span class="py-fn">append</span>(slot)
+        ready[dest] = slot + (<span class="py-num">2</span> <span class="py-kw">if</span> kind == <span class="py-str">'load'</span> <span class="py-kw">else</span> <span class="py-num">1</span>)
+        slot += <span class="py-num">1</span>
+    <span class="py-kw">return</span> starts, starts[-<span class="py-num">1</span>] + <span class="py-num">2</span>
+
+load = (<span class="py-str">'load'</span>, <span class="py-str">'r1'</span>, [<span class="py-str">'base'</span>])
+use = (<span class="py-str">'add'</span>, <span class="py-str">'r2'</span>, [<span class="py-str">'r1'</span>, <span class="py-str">'x'</span>])
+other = (<span class="py-str">'add'</span>, <span class="py-str">'r3'</span>, [<span class="py-str">'a'</span>, <span class="py-str">'b'</span>])
+<span class="py-kw">for</span> seq <span class="py-kw">in</span> [[load, use, other], [load, other, use]]:
+    <span class="py-bi">print</span>(<span class="py-fn">schedule</span>(seq))
+<span class="py-kw">assert</span> <span class="py-fn">schedule</span>([other, use])[<span class="py-num">1</span>] == <span class="py-num">6</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>([3, 5, 6], 8)
+([3, 4, 5], 7)</code></pre></div>
+<p>The code assumes nonempty straight-line sequences, one destination per operation and all source operands used in E. Moving an instruction across another also requires checking writes, memory effects and possible exceptions. Here the independent addition touches distinct registers and cannot trap.</p>
+</div>
+<span class="section-anchor" id="control"></span>
+<div class="section-header"><span class="section-num">4</span><h2>What if the next address is wrong?</h2></div>
+<p>Suppose a branch resolves at the end of E and fetch predicts the next sequential address. A taken branch with a different target discards the two younger instructions in D and F. The target enters F next cycle. That costs two slots if neither overlaps another delay. Count these separately from stalls and compare only committed instructions when checking the result.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Fill and drain</span></div>
+<p>How many cycles for 20 independent instructions?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The first finishes in cycle 5 and 19 more follow at unit intervals. The last finishes in cycle 24.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two loads</span></div>
+<p>Load two distinct registers independently, then add them. Which load delays E?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The loads occupy E in cycles 3 and 4. Values are ready in cycles 5 and 6. The addition must wait for the second, moving from 5 to 6.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Count only useful work</span></div>
+<p>A trace commits 100 instructions. It incurs four isolated one-cycle load stalls and six isolated wrong predictions. Compute CPI including filling and draining.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Cycles total <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>120</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">100+4+4+12=120\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">120</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Divide by 100 to obtain 1.2. The discarded operations consume slots but never retire.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does an arithmetic instruction produce at the end of E?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A result</button></li><li><button type="button" class="quiz-opt" data-i="1">A new instruction stream</button></li><li><button type="button" class="quiz-opt" data-i="2">A compulsory bubble</button></li></ol><div class="quiz-expl" hidden>The result can feed the following E stage.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>How many slots does one isolated wrong prediction waste here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Zero</button></li><li><button type="button" class="quiz-opt" data-i="1">Two</button></li><li><button type="button" class="quiz-opt" data-i="2">Five</button></li></ol><div class="quiz-expl" hidden>Two younger instructions have entered the machine.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What improves when a long independent stream fills the pipeline?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Single-instruction stage count</button></li><li><button type="button" class="quiz-opt" data-i="1">Operand precision</button></li><li><button type="button" class="quiz-opt" data-i="2">Throughput</button></li></ol><div class="quiz-expl" hidden>Stage overlap increases completions per cycle.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When fewer instructions take longer</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Caches and colliding addresses</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,254 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：发布排练室预约服务 · 软件工程</title>
+  <meta name="description" content="明天就要排练，社团还没有收到确认，服务刚刚重启。构建可复现的测试，说明重试能否保持原来的决定。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">围绕待测情景设计</span></a><a href="#test"><span class="num">2</span><span class="side-t">在提交点两侧注入故障</span></a><a href="#evidence"><span class="num">3</span><span class="side-t">什么证据足以支持发布？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 交付与可靠性</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：发布排练室预约服务</h1>
+  <p class="module-lead">明天就要排练，社团还没有收到确认，服务刚刚重启。构建可复现的测试，说明重试能否保持原来的决定。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 1–6 与基础 SQL</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把需求关联到存储事实与可执行证据</li><li>在提交前注入故障，在提交后丢弃响应</li><li>给出明确说明局限性的发布建议</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>围绕待测情景设计</h2></div>
+<p>为单间排练室、单日、单个客户端标识空间构建原型。接受非空字符串请求标识，以及能用 SQLite 有符号 64 位整数表示的时段边界。其他输入形式在进入存储模块前拒绝。首次请求的整数边界若不满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>s</mi><mo>&lt;</mo><mi>e</mi><mo>≤</mo><mn>48</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">0\le s&lt;e\le48\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">48</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>则记录 <code>invalid</code> 响应。已出现的标识优先按 R4 判定是重放还是冲突。在测试数据库的整个生命期内都保留回执。</p>
+<p>成功事务同时记录预约与回执。普通拒绝只记录回执。在查找之前显式开启写事务，以免遵守协议的写入方都看到房间空闲并先后插入。另一个写入方可能需要等待或收到存储错误。应把存储错误与真正表示房间被占用的 <code>busy</code> 区分开。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在提交点两侧注入故障</h2></div>
+<div class="box box-example"><div class="box-label">例 7.1<span class="box-title">预测两次重启</span></div>
+<p>插入预约 A 后、写入回执前制造故障。回滚应删除预约。重试 A，提交两条记录，再丢弃响应。重新打开文件后再次重试 A。应返回原来的成功结果且不重复预约。另一条重叠请求 B 应得到 <code>busy</code>。</p>
+</div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在临时目录中进行发布演练</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import closing
+
+def open_room(path):
+    return sqlite3.connect(path, isolation_level=None)
+
+def reserve(db, key, s, e, fail=False):
+    if not isinstance(key, str) or not key or any(
+        type(v) is not int or not -(2**63) &lt;= v &lt; 2**63 for v in (s,e)
+    ):
+        raise ValueError(&quot;bad request shape&quot;)
+    db.execute(&quot;BEGIN IMMEDIATE&quot;)
+    try:
+        row = db.execute(
+            &quot;SELECT s,e,status FROM receipt WHERE id=?&quot;, (key,)
+        ).fetchone()
+        if row is not None:
+            result = row[2] if row[:2] == (s,e) else &quot;conflict&quot;
+        else:
+            if not 0 &lt;= s &lt; e &lt;= 48:
+                result = &quot;invalid&quot;
+            elif db.execute(
+                &quot;SELECT 1 FROM booking WHERE s &lt; ? AND e &gt; ? LIMIT 1&quot;,
+                (e, s)
+            ).fetchone():
+                result = &quot;busy&quot;
+            else:
+                result = &quot;accepted&quot;
+                db.execute(&quot;INSERT INTO booking VALUES(?,?,?)&quot;, (key,s,e))
+                if fail:
+                    raise RuntimeError(&quot;interrupted&quot;)
+            db.execute(&quot;INSERT INTO receipt VALUES(?,?,?,?)&quot;,
+                       (key,s,e,result))
+        db.execute(&quot;COMMIT&quot;)
+        return result
+    except Exception:
+        if db.in_transaction:
+            db.execute(&quot;ROLLBACK&quot;)
+        raise
+
+def report(db):
+    rows = db.execute(&quot;SELECT * FROM booking ORDER BY s&quot;).fetchall()
+    records = db.execute(&quot;SELECT * FROM receipt ORDER BY id&quot;).fetchall()
+    assert all(0 &lt;= s &lt; e &lt;= 48 for _,s,e in rows)
+    assert all(x[2] &lt;= y[1] for x,y in zip(rows,rows[1:]))
+    assert set(rows) == {(k,s,e) for k,s,e,r in records if r == &quot;accepted&quot;}
+    print(rows, len(records))
+
+with TemporaryDirectory() as tmp:
+    path = Path(tmp) / &quot;room.db&quot;
+    with closing(open_room(path)) as db:
+        db.execute(&quot;CREATE TABLE booking(id TEXT PRIMARY KEY,s INT,e INT)&quot;)
+        db.execute(&quot;CREATE TABLE receipt(id TEXT PRIMARY KEY,s INT,e INT,status TEXT)&quot;)
+        try:
+            reserve(db, &quot;A&quot;, 10, 14, fail=True)
+        except RuntimeError as error:
+            print(error)
+        else:
+            raise AssertionError(&quot;fault was not reached&quot;)
+    with closing(open_room(path)) as db:
+        report(db)
+        assert db.execute(&quot;SELECT COUNT(*) FROM receipt&quot;).fetchone() == (0,)
+        reserve(db, &quot;A&quot;, 10, 14)
+    with closing(open_room(path)) as db:
+        report(db)
+        for key,s,e,want in [
+            (&quot;A&quot;,10,14,&quot;accepted&quot;), (&quot;A&quot;,14,16,&quot;conflict&quot;),
+            (&quot;B&quot;,11,12,&quot;busy&quot;), (&quot;C&quot;,14,16,&quot;accepted&quot;),
+            (&quot;D&quot;,15,15,&quot;invalid&quot;), (&quot;B&quot;,11,12,&quot;busy&quot;)
+        ]:
+            got = reserve(db, key, s, e)
+            print(key, got)
+            assert got == want
+        report(db)
+        assert db.execute(&quot;SELECT COUNT(*) FROM receipt&quot;).fetchone() == (4,)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+<span class="py-kw">from</span> contextlib <span class="py-kw">import</span> closing
+
+<span class="py-kw">def</span> <span class="py-def">open_room</span>(path):
+    <span class="py-kw">return</span> sqlite3.<span class="py-fn">connect</span>(path, isolation_level=<span class="py-kw">None</span>)
+
+<span class="py-kw">def</span> <span class="py-def">reserve</span>(db, key, s, e, fail=<span class="py-kw">False</span>):
+    <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(key, str) <span class="py-kw">or</span> <span class="py-kw">not</span> key <span class="py-kw">or</span> <span class="py-bi">any</span>(
+        <span class="py-bi">type</span>(v) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> -(<span class="py-num">2</span>**<span class="py-num">63</span>) &lt;= v &lt; <span class="py-num">2</span>**<span class="py-num">63</span> <span class="py-kw">for</span> v <span class="py-kw">in</span> (s,e)
+    ):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;bad request shape&quot;</span>)
+    db.<span class="py-fn">execute</span>(<span class="py-str">&quot;BEGIN IMMEDIATE&quot;</span>)
+    <span class="py-kw">try</span>:
+        row = db.<span class="py-fn">execute</span>(
+            <span class="py-str">&quot;SELECT s,e,status FROM receipt WHERE id=?&quot;</span>, (key,)
+        ).<span class="py-fn">fetchone</span>()
+        <span class="py-kw">if</span> row <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>:
+            result = row[<span class="py-num">2</span>] <span class="py-kw">if</span> row[:<span class="py-num">2</span>] == (s,e) <span class="py-kw">else</span> <span class="py-str">&quot;conflict&quot;</span>
+        <span class="py-kw">else</span>:
+            <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= s &lt; e &lt;= <span class="py-num">48</span>:
+                result = <span class="py-str">&quot;invalid&quot;</span>
+            <span class="py-kw">elif</span> db.<span class="py-fn">execute</span>(
+                <span class="py-str">&quot;SELECT 1 FROM booking WHERE s &lt; ? AND e &gt; ? LIMIT 1&quot;</span>,
+                (e, s)
+            ).<span class="py-fn">fetchone</span>():
+                result = <span class="py-str">&quot;busy&quot;</span>
+            <span class="py-kw">else</span>:
+                result = <span class="py-str">&quot;accepted&quot;</span>
+                db.<span class="py-fn">execute</span>(<span class="py-str">&quot;INSERT INTO booking VALUES(?,?,?)&quot;</span>, (key,s,e))
+                <span class="py-kw">if</span> fail:
+                    <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">&quot;interrupted&quot;</span>)
+            db.<span class="py-fn">execute</span>(<span class="py-str">&quot;INSERT INTO receipt VALUES(?,?,?,?)&quot;</span>,
+                       (key,s,e,result))
+        db.<span class="py-fn">execute</span>(<span class="py-str">&quot;COMMIT&quot;</span>)
+        <span class="py-kw">return</span> result
+    <span class="py-kw">except</span> Exception:
+        <span class="py-kw">if</span> db.in_transaction:
+            db.<span class="py-fn">execute</span>(<span class="py-str">&quot;ROLLBACK&quot;</span>)
+        <span class="py-kw">raise</span>
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(db):
+    rows = db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT * FROM booking ORDER BY s&quot;</span>).<span class="py-fn">fetchall</span>()
+    records = db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT * FROM receipt ORDER BY id&quot;</span>).<span class="py-fn">fetchall</span>()
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-num">0</span> &lt;= s &lt; e &lt;= <span class="py-num">48</span> <span class="py-kw">for</span> _,s,e <span class="py-kw">in</span> rows)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(x[<span class="py-num">2</span>] &lt;= y[<span class="py-num">1</span>] <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-bi">zip</span>(rows,rows[<span class="py-num">1</span>:]))
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(rows) == {(k,s,e) <span class="py-kw">for</span> k,s,e,r <span class="py-kw">in</span> records <span class="py-kw">if</span> r == <span class="py-str">&quot;accepted&quot;</span>}
+    <span class="py-bi">print</span>(rows, <span class="py-bi">len</span>(records))
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> tmp:
+    path = <span class="py-fn">Path</span>(tmp) / <span class="py-str">&quot;room.db&quot;</span>
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(<span class="py-fn">open_room</span>(path)) <span class="py-kw">as</span> db:
+        db.<span class="py-fn">execute</span>(<span class="py-str">&quot;CREATE TABLE booking(id TEXT PRIMARY KEY,s INT,e INT)&quot;</span>)
+        db.<span class="py-fn">execute</span>(<span class="py-str">&quot;CREATE TABLE receipt(id TEXT PRIMARY KEY,s INT,e INT,status TEXT)&quot;</span>)
+        <span class="py-kw">try</span>:
+            <span class="py-fn">reserve</span>(db, <span class="py-str">&quot;A&quot;</span>, <span class="py-num">10</span>, <span class="py-num">14</span>, fail=<span class="py-kw">True</span>)
+        <span class="py-kw">except</span> RuntimeError <span class="py-kw">as</span> error:
+            <span class="py-bi">print</span>(error)
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;fault was not reached&quot;</span>)
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(<span class="py-fn">open_room</span>(path)) <span class="py-kw">as</span> db:
+        <span class="py-fn">report</span>(db)
+        <span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT COUNT(*) FROM receipt&quot;</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">0</span>,)
+        <span class="py-fn">reserve</span>(db, <span class="py-str">&quot;A&quot;</span>, <span class="py-num">10</span>, <span class="py-num">14</span>)
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(<span class="py-fn">open_room</span>(path)) <span class="py-kw">as</span> db:
+        <span class="py-fn">report</span>(db)
+        <span class="py-kw">for</span> key,s,e,want <span class="py-kw">in</span> [
+            (<span class="py-str">&quot;A&quot;</span>,<span class="py-num">10</span>,<span class="py-num">14</span>,<span class="py-str">&quot;accepted&quot;</span>), (<span class="py-str">&quot;A&quot;</span>,<span class="py-num">14</span>,<span class="py-num">16</span>,<span class="py-str">&quot;conflict&quot;</span>),
+            (<span class="py-str">&quot;B&quot;</span>,<span class="py-num">11</span>,<span class="py-num">12</span>,<span class="py-str">&quot;busy&quot;</span>), (<span class="py-str">&quot;C&quot;</span>,<span class="py-num">14</span>,<span class="py-num">16</span>,<span class="py-str">&quot;accepted&quot;</span>),
+            (<span class="py-str">&quot;D&quot;</span>,<span class="py-num">15</span>,<span class="py-num">15</span>,<span class="py-str">&quot;invalid&quot;</span>), (<span class="py-str">&quot;B&quot;</span>,<span class="py-num">11</span>,<span class="py-num">12</span>,<span class="py-str">&quot;busy&quot;</span>)
+        ]:
+            got = <span class="py-fn">reserve</span>(db, key, s, e)
+            <span class="py-bi">print</span>(key, got)
+            <span class="py-kw">assert</span> got == want
+        <span class="py-fn">report</span>(db)
+        <span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT COUNT(*) FROM receipt&quot;</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">4</span>,)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>interrupted
+[] 0
+[('A', 10, 14)] 1
+A accepted
+A conflict
+B busy
+C accepted
+D invalid
+B busy
+[('A', 10, 14), ('C', 14, 16)] 4</code></pre></div>
+<p>对已存区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[a,b)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>SQL 条件读作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&lt;</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">a&lt;e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">b&gt;s\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这就是模块 3 中证明等价的重叠规则。报告按起点排序。如果每个终点都不大于下一个起点，它也不大于此后任何起点，因此只检查相邻行即可。最后的集合比较双向检查了成功回执与预约的对应关系。</p>
+</div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>什么证据足以支持发布？</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>主张</th>
+<th>演练所得证据</th>
+<th>剩余风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 和 R2</td>
+<td>D 不合法，B 重叠，C 在边界相接</td>
+<td>客户端可能错误转换时钟时间</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>回滚后状态为空，最终有两个已接受区间</td>
+<td>直接写数据库可能绕过服务</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>重开后的重试和参数变更后的冲突</td>
+<td>多个客户端标识空间需要不同的键</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些证据支持受控演示。练习模拟了异常和结果丢失，没有切断电源、施加负载、测量耗时或运行并发客户端。扩大范围前应运行双写入方测试、检查客户端的时间转换、在已提交记录的副本上演练恢复，并设定模块 6 中的监控阈值。提交脚本、测试结果和说明尚未满足条件的决定。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">统计回执</span></div>
+<p>最后哪些请求标识有已存结果？为什么没有为冲突另存一行？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>A 和 C 为 <code>accepted</code>，B 为 <code>busy</code>，D 为 <code>invalid</code>。改变 A 的参数不能覆盖或重复 A 的原回执。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">反推 SQL 条件</span></div>
+<p>若把第一个比较改为 <code>s &lt;= ?</code>，已有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>10</mn><mo separator="true">,</mo><mn>14</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[10,14)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">14</span><span class="mclose">)</span></span></span></span> 时，什么新请求会出错？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>试 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>8</mn><mo separator="true">,</mo><mn>10</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[8,10)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">10</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>已存起点 10 会错误地通过与新终点 10 的比较。另一项比较也成立，于是相邻预约被拒绝。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">设计并发测试</span></div>
+<p>两个标识不同的客户端同时向空房间提交相同的合法预约。设计一项考虑暂时存储竞争的测试。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>用连接同一文件的独立连接和起跑屏障。若遇到暂时锁冲突，沿用原标识在限定次数内重试。若两次都完成，要求一次 <code>accepted</code>、一次 <code>busy</code>、一条预约和两张回执。重试耗尽应记为可用性失败，不能视为安全性测试通过。交换启动顺序重复测试。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项操作模拟响应丢失？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">删除表</button></li><li><button type="button" class="quiz-opt" data-i="1">丢弃已提交事务返回的值</button></li><li><button type="button" class="quiz-opt" data-i="2">回滚未完成事务</button></li></ol><div class="quiz-expl" hidden>已提交的事实仍然存在。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>注入提交前异常后应看到什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">没有 A 的预约或回执</button></li><li><button type="button" class="quiz-opt" data-i="1">只有预约没有回执</button></li><li><button type="button" class="quiz-opt" data-i="2">只有成功回执</button></li></ol><div class="quiz-expl" hidden>回滚消除未提交的写入。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪些结论有证据支持？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有断电都安全。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有请求都达到时限要求。</button></li><li><button type="button" class="quiz-opt" data-i="2">演练中的历史符合预期结果。</button></li></ol><div class="quiz-expl" hidden>这里只观察了列出的历史。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">发布证据与可靠性预算</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

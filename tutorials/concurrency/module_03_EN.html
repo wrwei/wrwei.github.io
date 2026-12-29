@@ -1,0 +1,145 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Wake up and check again · Concurrency and Parallel Computing</title>
+  <meta name="description" content="A queue accepts two jobs and then fills. How can a producer wait without preventing a consumer from making space? Decide what happens when the last job has been sent.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Concurrency and Parallel Computing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where did the second increment go?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Locks, invariants and deadlock<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Wake up and check again<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Did the calls behave like a queue?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A counter that retries<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How much work can overlap?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — pack frames without losing their order<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Schedule and cost reference</a><a href="glossary_EN.html">Concurrency glossary</a><a href="mistakes_EN.html">Common concurrency mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#capacity"><span class="num">1</span><span class="side-t">What can a worker wait for?</span></a><a href="#wake"><span class="num">2</span><span class="side-t">Two sleepers and one job</span></a><a href="#shutdown"><span class="num">3</span><span class="side-t">A complete close protocol</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Schedule and cost reference</a><a href="glossary_EN.html">Concurrency glossary</a><a href="mistakes_EN.html">Common concurrency mistakes</a><a href="concurrency-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Concurrency and Parallel Computing · Coordination and correctness</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Wake up and check again</h1>
+  <p class="module-lead">A queue accepts two jobs and then fills. How can a producer wait without preventing a consumer from making space? Decide what happens when the last job has been sent.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Critical sections and mutexes from Module 2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>State the predicates that allow a put or a take</li><li>Explain why a wait must release its mutex</li><li>Design a bounded queue that lets consumers drain pending jobs after closure</li></ul></section>
+  <div class="content"><span class="section-anchor" id="capacity"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What can a worker wait for?</h2></div>
+<p>A producer inserts numbered frames. A consumer removes the oldest frame. With capacity <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and occupancy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> maintain <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0\le n\le C\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Whenever the consumer falls behind, making a producer wait limits memory growth. This is <strong>backpressure</strong>. A mutex protects the buffer but a producer that spins while holding it prevents the very removal it needs.</p>
+<p>A <strong>condition variable</strong> lets a worker check a predicate under a lock, then atomically start waiting and release that lock. On returning it has reacquired the lock. Changing the state and notifying under that same lock closes the gap in which a notification might otherwise arrive before the waiter joins the wait set. The persistent fact is the predicate. Notifications need not be saved.</p>
+<span class="section-anchor" id="wake"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Two sleepers and one job</h2></div>
+<p>Consumers A and B sleep. The producer adds one job and wakes both. B wins the mutex and removes it. When A reacquires the lock the queue is empty again. Checking only once with <code>if</code> would allow A to remove a nonexistent job. Recheck in a loop, including after a wake-up with no change.</p>
+<span class="section-anchor" id="shutdown"></span>
+<div class="section-header"><span class="section-num">3</span><h2>A complete close protocol</h2></div>
+<p>Closing forbids future puts and wakes everyone. A consumer may still remove a buffered job. Only a closed, empty queue means end of stream. Reserve <code>None</code> for that result.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Run with one producer and one consumer</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import deque
+from threading import Condition, Thread
+
+cv, jobs, received = Condition(), deque(), []
+closed = False
+
+def put(frame):
+    if frame is None:
+        raise ValueError('reserved')
+    with cv:
+        while len(jobs) == 2 and not closed:
+            cv.wait()
+        if closed:
+            raise RuntimeError('closed')
+        jobs.append(frame)
+        cv.notify_all()
+
+def take():
+    with cv:
+        while not jobs and not closed:
+            cv.wait()
+        if not jobs:
+            return None
+        frame = jobs.popleft()
+        cv.notify_all()
+        return frame
+
+def drain():
+    for frame in iter(take, None):
+        received.append(frame)
+
+worker = Thread(target=drain)
+worker.start()
+for number in range(6):
+    put(number)
+with cv:
+    closed = True
+    cv.notify_all()
+worker.join()
+print(received)
+assert received == list(range(6))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+<span class="py-kw">from</span> threading <span class="py-kw">import</span> Condition, Thread
+
+cv, jobs, received = <span class="py-fn">Condition</span>(), <span class="py-fn">deque</span>(), []
+closed = <span class="py-kw">False</span>
+
+<span class="py-kw">def</span> <span class="py-def">put</span>(frame):
+    <span class="py-kw">if</span> frame <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'reserved'</span>)
+    <span class="py-kw">with</span> cv:
+        <span class="py-kw">while</span> <span class="py-bi">len</span>(jobs) == <span class="py-num">2</span> <span class="py-kw">and</span> <span class="py-kw">not</span> closed:
+            cv.<span class="py-fn">wait</span>()
+        <span class="py-kw">if</span> closed:
+            <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">'closed'</span>)
+        jobs.<span class="py-fn">append</span>(frame)
+        cv.<span class="py-fn">notify_all</span>()
+
+<span class="py-kw">def</span> <span class="py-def">take</span>():
+    <span class="py-kw">with</span> cv:
+        <span class="py-kw">while</span> <span class="py-kw">not</span> jobs <span class="py-kw">and</span> <span class="py-kw">not</span> closed:
+            cv.<span class="py-fn">wait</span>()
+        <span class="py-kw">if</span> <span class="py-kw">not</span> jobs:
+            <span class="py-kw">return</span> <span class="py-kw">None</span>
+        frame = jobs.<span class="py-fn">popleft</span>()
+        cv.<span class="py-fn">notify_all</span>()
+        <span class="py-kw">return</span> frame
+
+<span class="py-kw">def</span> <span class="py-def">drain</span>():
+    <span class="py-kw">for</span> frame <span class="py-kw">in</span> <span class="py-bi">iter</span>(take, <span class="py-kw">None</span>):
+        received.<span class="py-fn">append</span>(frame)
+
+worker = <span class="py-fn">Thread</span>(target=drain)
+worker.<span class="py-fn">start</span>()
+<span class="py-kw">for</span> number <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-fn">put</span>(number)
+<span class="py-kw">with</span> cv:
+    closed = <span class="py-kw">True</span>
+    cv.<span class="py-fn">notify_all</span>()
+worker.<span class="py-fn">join</span>()
+<span class="py-bi">print</span>(received)
+<span class="py-kw">assert</span> received == <span class="py-bi">list</span>(<span class="py-bi">range</span>(<span class="py-num">6</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[0, 1, 2, 3, 4, 5]</code></pre></div>
+<p>The producer is the main thread. Check that it exits the protected block before waiting for the worker to finish. With one consumer, processing order agrees with removal order. Multiple consumers could finish processing out of order even with perfectly ordered removals. Progress here assumes each runnable worker gets time.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One place left</span></div>
+<p>For capacity two, a queue contains [4]. Which operations are allowed before closing?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Either put or take can proceed. The lock serialises them. A second consecutive put must wait after the first fills the queue.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Close with work left</span></div>
+<p>Predict three takes immediately after closing [4,5].</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>4, then 5, then <code>None</code>. Testing closed before looking for jobs would discard accepted work.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Wait for the worker inside the lock</span></div>
+<p>Move <code>worker.join()</code> into the close block. Find a failing schedule.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The worker sleeps in <code>take</code>. The main thread sets closed, signals and waits while holding the mutex. The worker must reacquire it to return. Each waits for the other.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What can change before a woken thread runs?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Another consumer can take the job.</button></li><li><button type="button" class="quiz-opt" data-i="1">The thread automatically owns the job.</button></li><li><button type="button" class="quiz-opt" data-i="2">The mutex stops protecting state.</button></li></ol><div class="quiz-expl" hidden>A wake-up grants a chance to recheck.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does the wait release?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every lock in the process</button></li><li><button type="button" class="quiz-opt" data-i="1">The contents of the queue</button></li><li><button type="button" class="quiz-opt" data-i="2">The associated mutex</button></li></ol><div class="quiz-expl" hidden>Other workers can now change the predicate.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which state ends the stream?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Full</button></li><li><button type="button" class="quiz-opt" data-i="1">Closed and empty</button></li><li><button type="button" class="quiz-opt" data-i="2">Open and empty</button></li></ol><div class="quiz-expl" hidden>Closing leaves buffered jobs available.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Locks, invariants and deadlock</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Did the calls behave like a queue?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,115 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>旧客户端仍在运行时更改数据格式 · 软件工程</title>
+  <meta name="description" content="旧日历保存最后一个占用的时段，新服务保存第一个空闲时段。设计一种能暂停、重启与回退的迁移，使所有预约的位置都保持不变。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#preserve"><span class="num">1</span><span class="side-t">决定哪些内容必须保持不变</span></a><a href="#rollout"><span class="num">2</span><span class="side-t">扩展、迁移、收缩</span></a><a href="#restart"><span class="num">3</span><span class="side-t">让重复运行也安全</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 测试与变更</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>旧客户端仍在运行时更改数据格式</h1>
+  <p class="module-lead">旧日历保存最后一个占用的时段，新服务保存第一个空闲时段。设计一种能暂停、重启与回退的迁移，使所有预约的位置都保持不变。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1–3 与字典记录</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分重构和可观察的行为变化</li><li>设计两种格式并存的兼容期</li><li>根据行为不变式检查幂等转换</li></ul></section>
+  <div class="content"><span class="section-anchor" id="preserve"></span>
+<div class="section-header"><span class="section-num">1</span><h2>决定哪些内容必须保持不变</h2></div>
+<p><strong>重构</strong>改变内部结构，同时保持规定的可观察行为。公开格式的变化会被客户端看到，仅靠内部重构无法保证兼容。旧记录保存 <code>start</code> 和包含在预约内的 <code>last</code>。当前领域模型使用 <code>start</code> 和不含在内的 <code>end</code>。转换时保持预约标识和所占时段集合不变。</p>
+<div class="box box-example"><div class="box-label">例 4.1<span class="box-title">先测边界再测中间</span></div>
+<p>旧记录 <code>start=47</code>、<code>last=47</code> 占用一个时段，新的结束边界为 48。若直接把旧值复制到 <code>end</code> 就得到空预约。对任意合法旧记录 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>l</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(s,l)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>等式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>s</mi><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>l</mi><mo stretchy="false">}</mo><mo>=</mo><mo stretchy="false">[</mo><mi>s</mi><mo separator="true">,</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>∩</mo><mi mathvariant="double-struck">Z</mi></mrow><annotation encoding="application/x-tex">\{s,\ldots,l\}=[s,l+1)\cap\mathbb Z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord mathbb">Z</span></span></span></span> 说明为何这样转换。</p>
+</div>
+<span class="section-anchor" id="rollout"></span>
+<div class="section-header"><span class="section-num">2</span><h2>扩展、迁移、收缩</h2></div>
+<p>先让存储同时容纳两个字段，部署能读旧记录的新读取逻辑。新写入统一经过一个适配器，原子地保存两个字段。回填已有记录之前要停用或改造旧写入方，否则它可能修改 <code>last</code> 却留下过期的 <code>end</code>。如果客户端拒绝未知字段，就在边界转换，只向各客户端发送它理解的版本。</p>
+<p>分小批回填并验证不变式。用版本检查或事务避免过期回填数据覆盖并发编辑。所有读取方都改用新字段后，在约定的回退期内仍保留旧表示。确认运行版本与回退版本都不再依赖它后，才能删除。</p>
+<span class="section-anchor" id="restart"></span>
+<div class="section-header"><span class="section-num">3</span><h2>让重复运行也安全</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">回填并验证每个合法的旧区间</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def expand(row):
+    s, last = row[&quot;start&quot;], row[&quot;last&quot;]
+    if type(s) is not int or type(last) is not int or not 0 &lt;= s &lt;= last &lt; 48:
+        raise ValueError(&quot;invalid legacy row&quot;)
+    end = last + 1
+    if &quot;end&quot; in row and (type(row[&quot;end&quot;]) is not int or row[&quot;end&quot;] != end):
+        raise ValueError(&quot;conflicting fields&quot;)
+    return {**row, &quot;end&quot;: end}
+
+checked = 0
+for s in range(48):
+    for last in range(s, 48):
+        record = {&quot;id&quot;: checked, &quot;start&quot;: s, &quot;last&quot;: last}
+        new = expand(record)
+        assert expand(new) == new and new[&quot;id&quot;] == checked
+        assert list(range(s, last+1)) == list(range(new[&quot;start&quot;], new[&quot;end&quot;]))
+        checked += 1
+print(checked, new)
+try:
+    expand({&quot;start&quot;: 8, &quot;last&quot;: 9, &quot;end&quot;: 9})
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError(&quot;disagreement hidden&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">expand</span>(row):
+    s, last = row[<span class="py-str">&quot;start&quot;</span>], row[<span class="py-str">&quot;last&quot;</span>]
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(s) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-bi">type</span>(last) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= s &lt;= last &lt; <span class="py-num">48</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;invalid legacy row&quot;</span>)
+    end = last + <span class="py-num">1</span>
+    <span class="py-kw">if</span> <span class="py-str">&quot;end&quot;</span> <span class="py-kw">in</span> row <span class="py-kw">and</span> (<span class="py-bi">type</span>(row[<span class="py-str">&quot;end&quot;</span>]) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> row[<span class="py-str">&quot;end&quot;</span>] != end):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;conflicting fields&quot;</span>)
+    <span class="py-kw">return</span> {**row, <span class="py-str">&quot;end&quot;</span>: end}
+
+checked = <span class="py-num">0</span>
+<span class="py-kw">for</span> s <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">48</span>):
+    <span class="py-kw">for</span> last <span class="py-kw">in</span> <span class="py-bi">range</span>(s, <span class="py-num">48</span>):
+        record = {<span class="py-str">&quot;id&quot;</span>: checked, <span class="py-str">&quot;start&quot;</span>: s, <span class="py-str">&quot;last&quot;</span>: last}
+        new = <span class="py-fn">expand</span>(record)
+        <span class="py-kw">assert</span> <span class="py-fn">expand</span>(new) == new <span class="py-kw">and</span> new[<span class="py-str">&quot;id&quot;</span>] == checked
+        <span class="py-kw">assert</span> <span class="py-bi">list</span>(<span class="py-bi">range</span>(s, last+<span class="py-num">1</span>)) == <span class="py-bi">list</span>(<span class="py-bi">range</span>(new[<span class="py-str">&quot;start&quot;</span>], new[<span class="py-str">&quot;end&quot;</span>]))
+        checked += <span class="py-num">1</span>
+<span class="py-bi">print</span>(checked, new)
+<span class="py-kw">try</span>:
+    <span class="py-fn">expand</span>({<span class="py-str">&quot;start&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;last&quot;</span>: <span class="py-num">9</span>, <span class="py-str">&quot;end&quot;</span>: <span class="py-num">9</span>})
+<span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+    <span class="py-bi">print</span>(error)
+<span class="py-kw">else</span>:
+    <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;disagreement hidden&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1176 {'id': 1175, 'start': 47, 'last': 47, 'end': 48}
+conflicting fields</code></pre></div>
+<p>对合法记录，转换 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> 满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">f(f(r))=f(r)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>称为<strong>幂等性</strong>。测试覆盖本日长度下的全部合法区间，另加一条冲突记录。它没有验证实际运行的数据库。这个函数用于兼容期，要求旧字段存在。删除旧字段后也要停用这项回填任务。</p>
+</div>
+<p>便于评审的变更应把新读取逻辑、写入切换、回填和删除字段分开。每次变更都要记录前提、证据和回退方案。恢复旧版可执行文件的命令无法重建已删除的数据。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">转换两个端点</span></div>
+<p>旧预约从 0 开始，<code>last=2</code>。求新结束边界和长度。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>占用的时段为 0、1、2。结束边界和长度都是 3。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">检测重复递增</span></div>
+<p>另一实现若已有 <code>end</code> 就给它加一，否则给 <code>last</code> 加一。假设起初结束信息只有 <code>last=10</code>，说明会怎样出错。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一次得到 11，第二次得到 12。重试悄悄增加了一个时段。每次运行都应从稳定的源字段得到结果。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">模拟旧写入方</span></div>
+<p>一条记录有 <code>last=12</code> 和 <code>end=13</code>。旧写入方把 <code>last</code> 改成 15。为何优先读 <code>end</code> 有风险？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>旧读取方认为时段 13 到 15 已占用，新读取方却可能把它们提供给其他社团。应把不一致视为冲突，先依据权威变更记录核对，再允许预约这些时段。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>此次迁移保持什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有字段的拼写</button></li><li><button type="button" class="quiz-opt" data-i="1">字段数量</button></li><li><button type="button" class="quiz-opt" data-i="2">占用的时段集合</button></li></ol><div class="quiz-expl" hidden>同一预约必须占据相同时间。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>何时可移除旧字段？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">运行版本与回退版本都不再需要时</button></li><li><button type="button" class="quiz-opt" data-i="1">转换一行后</button></li><li><button type="button" class="quiz-opt" data-i="2">部署读取方之前</button></li></ol><div class="quiz-expl" hidden>旧代码仍可能需要原表示。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里的幂等性保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">不会有并发编辑</button></li><li><button type="button" class="quiz-opt" data-i="1">重复应用转换不再产生变化</button></li><li><button type="button" class="quiz-opt" data-i="2">所有记录都合法</button></li></ol><div class="quiz-expl" hidden>它描述对已有结果重复应用转换的效果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">用独立的判定依据测试</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">把重试纳入接口约定</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

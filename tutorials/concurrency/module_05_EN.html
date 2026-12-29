@@ -1,0 +1,102 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A counter that retries · Concurrency and Parallel Computing</title>
+  <meta name="description" content="A gate reads zero. Another gate finishes before the first can publish its new value. Use a conditional atomic update to detect the stale calculation and find out who is guaranteed to make progress.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Concurrency and Parallel Computing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where did the second increment go?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Locks, invariants and deadlock<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Wake up and check again<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Did the calls behave like a queue?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>A counter that retries<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How much work can overlap?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — pack frames without losing their order<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Schedule and cost reference</a><a href="glossary_EN.html">Concurrency glossary</a><a href="mistakes_EN.html">Common concurrency mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#attempt"><span class="num">1</span><span class="side-t">Commit only if the value still matches</span></a><a href="#schedule"><span class="num">2</span><span class="side-t">Make the delays explicit</span></a><a href="#progress"><span class="num">3</span><span class="side-t">Who actually finishes?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Schedule and cost reference</a><a href="glossary_EN.html">Concurrency glossary</a><a href="mistakes_EN.html">Common concurrency mistakes</a><a href="concurrency-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Concurrency and Parallel Computing · Coordination and correctness</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>A counter that retries</h1>
+  <p class="module-lead">A gate reads zero. Another gate finishes before the first can publish its new value. Use a conditional atomic update to detect the stale calculation and find out who is guaranteed to make progress.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Atomic steps and linearisation points</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Trace a compare-and-swap loop</li><li>Separate safety from different progress guarantees</li><li>Construct a history that fools an equality test</li></ul></section>
+  <div class="content"><span class="section-anchor" id="attempt"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Commit only if the value still matches</h2></div>
+<p>A strong <strong>compare-and-swap</strong> operation <code>CAS(x, expected, desired)</code> atomically compares the current value of location <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> with the expected value. On equality it stores the desired value and succeeds. Otherwise it leaves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> alone and fails. Assume sequential consistency, atomic reads, an unbounded counter and no operations except increments. The atomic primitive is part of the model. Writing an ordinary comparison and assignment as two statements would split it.</p>
+<p>A worker reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> prepares <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> and tries <code>CAS(x,v,v+1)</code>. Failure discards the proposal and starts a new read. At success the counter held exactly <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> immediately before the update. Choose this instant as the linearisation point. No failed attempt changes the counter, so induction on successful attempts recovers the exact number of increments from an initial zero.</p>
+<span class="section-anchor" id="schedule"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Make the delays explicit</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Simulate the primitive as one scheduled event</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="x = 0
+observed = {}
+committed = []
+for who in 'ABBAAA':
+    if who not in observed:
+        observed[who] = x
+        print(who, 'read', x)
+    else:
+        v = observed.pop(who)
+        if x == v:
+            x = v + 1
+            committed.append(who)
+            print(who, 'commit', x)
+        else:
+            print(who, 'retry', x)
+assert x == 2 and committed == ['B', 'A']">Copy</button></div><pre class="pycode-body"><code>x = <span class="py-num">0</span>
+observed = {}
+committed = []
+<span class="py-kw">for</span> who <span class="py-kw">in</span> <span class="py-str">'ABBAAA'</span>:
+    <span class="py-kw">if</span> who <span class="py-kw">not</span> <span class="py-kw">in</span> observed:
+        observed[who] = x
+        <span class="py-bi">print</span>(who, <span class="py-str">'read'</span>, x)
+    <span class="py-kw">else</span>:
+        v = observed.<span class="py-fn">pop</span>(who)
+        <span class="py-kw">if</span> x == v:
+            x = v + <span class="py-num">1</span>
+            committed.<span class="py-fn">append</span>(who)
+            <span class="py-bi">print</span>(who, <span class="py-str">'commit'</span>, x)
+        <span class="py-kw">else</span>:
+            <span class="py-bi">print</span>(who, <span class="py-str">'retry'</span>, x)
+<span class="py-kw">assert</span> x == <span class="py-num">2</span> <span class="py-kw">and</span> committed == [<span class="py-str">'B'</span>, <span class="py-str">'A'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>A read 0
+B read 0
+B commit 1
+A retry 1
+A read 1
+A commit 2</code></pre></div>
+<p>The simulation has no real threads. Each letter is either a read or one indivisible attempt. A’s first attempt cannot overwrite B. Recomputing the proposal matters. Reusing <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> as the desired value while updating only the expected value could turn a successful retry into a no-op.</p>
+</div>
+<span class="section-anchor" id="progress"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Who actually finishes?</h2></div>
+<p>With finitely many workers, finite local steps and a nonblocking atomic primitive, an infinite sequence of failed attempts requires infinitely many successes by others. Each fresh observation invalidated before its CAS witnesses an intervening update. Thus the loop gives <strong>lock-free</strong> system-wide progress. It need not be <strong>wait-free</strong>, which would require every participating call to finish in finitely many of its own steps regardless of interference. Another gate can always slip in between A’s read and attempt.</p>
+<div class="callout pitfall"><div class="callout-label">Watch out</div>
+<p>Equality says little about history. If resetting is allowed, A can see 0, miss a change to 1 and back to 0, then succeed. This <strong>ABA problem</strong> matters when a proposal depends on the identity or history behind a repeated value. A counter increment alone may still be correct at that instant. Publishing other shared data also needs the ordering guarantees of the chosen language. The single-location argument gives no such guarantee.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the cost</span></div>
+<p>How many reads and CAS attempts occur in the schedule?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>A reads twice and attempts twice, B once each. Six steps buy two completed increments.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">No stale side effects</span></div>
+<p>Why avoid printing a ticket between the read and CAS?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The proposal can fail after printing. Its retry can print a second ticket for one increment. Keep speculative work private and handle external effects separately.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Tag a reset</span></div>
+<p>Use a pair (value, version) compared as a unit. Increment the version on every change. When can equality recover its meaning?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>If the version never repeats during any outstanding attempt, equal pairs exclude intervening changes. A finite counter that wraps during a long pause invalidates the argument.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which step changes the shared counter?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Read</button></li><li><button type="button" class="quiz-opt" data-i="1">Failed CAS</button></li><li><button type="button" class="quiz-opt" data-i="2">Successful CAS</button></li></ol><div class="quiz-expl" hidden>Only a matching comparison writes.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Who can starve in this loop?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every gate despite endless successful commits by them all</button></li><li><button type="button" class="quiz-opt" data-i="1">A repeatedly overtaken gate</button></li><li><button type="button" class="quiz-opt" data-i="2">A lone gate with no interference</button></li></ol><div class="quiz-expl" hidden>Global progress allows individual delays.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which assumption prevents a return to zero here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Unbounded increments only</button></li><li><button type="button" class="quiz-opt" data-i="1">Two workers</button></li><li><button type="button" class="quiz-opt" data-i="2">Atomic reads alone</button></li></ol><div class="quiz-expl" hidden>The sequence strictly increases on each success.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Did the calls behave like a queue?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">How much work can overlap?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

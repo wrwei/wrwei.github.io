@@ -1,0 +1,99 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>进程拥有哪些资源 · 操作系统</title>
+  <meta name="description" content="两个程序都读取描述符 3。有时它们共同推进一个偏移量，有时却从同一字节读起。沿引用关系找出原因。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="operating-systems" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">操作系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>进程拥有哪些资源<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>单核调度<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>阻塞而不丢失唤醒<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从虚拟地址到物理页框<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>页面置换与工作集<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>文件、名称与崩溃恢复<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：当调度器遇到缺页<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#execution"><span class="num">1</span><span class="side-t">保存程序的执行位置</span></a><a href="#states"><span class="num">2</span><span class="side-t">补上等待区间</span></a><a href="#files"><span class="num">3</span><span class="side-t">跟踪进程复制后的描述符</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="operating-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">操作系统 · 进程与调度</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>进程拥有哪些资源</h1>
+  <p class="module-lead">两个程序都读取描述符 3。有时它们共同推进一个偏移量，有时却从同一字节读起。沿引用关系找出原因。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 计算机科学基础模块 10 和 Python 基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分程序文本、进程与线程</li><li>跟踪阻塞式系统调用及其返回</li><li>判断复制进程后哪些文件状态仍然共享</li></ul></section>
+  <div class="content"><span class="section-anchor" id="execution"></span>
+<div class="section-header"><span class="section-num">1</span><h2>保存程序的执行位置</h2></div>
+<p>磁盘上的程序包含指令和初始数据。<strong>进程</strong>为运行中的实例提供地址空间、资源引用以及执行期间至少一个线程。各线程有各自的程序计数器、寄存器和栈。同一进程的线程通常共享地址空间，包括存放这些栈的内存。</p>
+<p>普通应用指令在用户态执行。<strong>系统调用</strong>通过受控入口请求内核服务。处理器把控制权交给内核处理程序，由它检查参数和访问权限。若读取能立即完成，内核可以返回原线程。仅仅进入内核态无需切换线程。</p>
+<span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">2</span><h2>补上等待区间</h2></div>
+<div class="box box-example"><div class="box-label">例 1.1<span class="box-title">等待输入</span></div>
+<p>A 在单核上运行到时刻 2，请求尚未就绪的输入并阻塞。B 从 2 运行到 8。输入在 5 完成，A 转为就绪。调度器可以让 B 继续运行。A 到 8 才再次运行，从调用返回并使用这个字节。六个时间单位中，A 阻塞了三个，又就绪等待了三个。这里忽略切换成本。</p>
+</div>
+<p>切换线程时，内核保存旧的执行上下文并恢复另一个上下文。跨进程切换还可能需要更换当前使用的地址映射。阻塞线程需要先转为就绪才能再次运行。</p>
+<span class="section-anchor" id="files"></span>
+<div class="section-header"><span class="section-num">3</span><h2>跟踪进程复制后的描述符</h2></div>
+<p>考虑一个类 Unix 模型，父进程只有一个线程。文件描述符是进程局部表中的整数下标。表项指向一个带偏移量的<strong>打开文件描述</strong>（open file description）。创建子进程时复制表，保留表内的引用。若另行打开同一个普通文件，就创建独立的打开文件描述。假设读取按顺序成功完成，文件内容不变。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">复制表并共享表项所指对象</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="data = b'ABCD'
+
+def read(table, fd):
+    entry = table[fd]
+    i = entry['offset']
+    chunk = data[i:i+1]
+    entry['offset'] += len(chunk)
+    return chunk
+
+parent = {3: {'offset': 0}}
+child = parent.copy()
+print(read(parent, 3), read(child, 3))
+del parent[3]
+parent[3] = {'offset': 0}
+print(read(parent, 3), read(child, 3))
+assert child[3]['offset'] == 3">复制</button></div><pre class="pycode-body"><code>data = <span class="py-str">b'ABCD'</span>
+
+<span class="py-kw">def</span> <span class="py-def">read</span>(table, fd):
+    entry = table[fd]
+    i = entry[<span class="py-str">'offset'</span>]
+    chunk = data[i:i+<span class="py-num">1</span>]
+    entry[<span class="py-str">'offset'</span>] += <span class="py-bi">len</span>(chunk)
+    <span class="py-kw">return</span> chunk
+
+parent = {<span class="py-num">3</span>: {<span class="py-str">'offset'</span>: <span class="py-num">0</span>}}
+child = parent.<span class="py-fn">copy</span>()
+<span class="py-bi">print</span>(<span class="py-fn">read</span>(parent, <span class="py-num">3</span>), <span class="py-fn">read</span>(child, <span class="py-num">3</span>))
+<span class="py-kw">del</span> parent[<span class="py-num">3</span>]
+parent[<span class="py-num">3</span>] = {<span class="py-str">'offset'</span>: <span class="py-num">0</span>}
+<span class="py-bi">print</span>(<span class="py-fn">read</span>(parent, <span class="py-num">3</span>), <span class="py-fn">read</span>(child, <span class="py-num">3</span>))
+<span class="py-kw">assert</span> child[<span class="py-num">3</span>][<span class="py-str">'offset'</span>] == <span class="py-num">3</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>b'A' b'B'
+b'A' b'C'</code></pre></div>
+<p>第一次读取移动共享偏移量，所以子进程读到 B。父进程随后复用数字 3 并不影响子进程的旧引用。需要独立游标的程序可以使用独立的打开文件描述，或显式指定读取位置。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">在等什么</span></div>
+<p>把示例中的输入完成时刻从 5 改为 7，A 仍在 8 被调度。重新计算两个区间。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 阻塞 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">7-2=5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>就绪等待 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mn>7</mn><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">8-7=1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>仅测得六个单位的总延迟无法区分这两种原因。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">再读一次</span></div>
+<p>脚本执行后，两个进程下一次分别读到什么字节？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>父进程的新描述前进了一次，读到 B。子进程保留偏移量为 3 的原描述，读到 D。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">识别未知的复制方式</span></div>
+<p>两个描述的偏移量都从零开始，或两个表项共享一个这样的描述。文件只含 <code>XX</code> 时，两次单字节读取能否区分二者？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>通过两个表项各读一次，两种模型都会返回两个 X。再从第一个表项读取。共享游标已经到达末尾，返回空结果。独立游标返回第二个 X。整个过程中保持文件不变。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>普通线程切换恢复什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保存的执行上下文</button></li><li><button type="button" class="quiz-opt" data-i="1">一份新源程序</button></li><li><button type="button" class="quiz-opt" data-i="2">空文件表</button></li></ol><div class="quiz-expl" hidden>线程用保存的寄存器状态继续执行。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>示例中输入完成时立刻发生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A 被销毁</button></li><li><button type="button" class="quiz-opt" data-i="1">A 转为就绪</button></li><li><button type="button" class="quiz-opt" data-i="2">B 必须结束</button></li></ol><div class="quiz-expl" hidden>接下来运行谁仍由调度器决定。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>共享游标保存在哪里？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">整数 3 中</button></li><li><button type="button" class="quiz-opt" data-i="1">程序计数器中</button></li><li><button type="button" class="quiz-opt" data-i="2">打开文件描述中</button></li></ol><div class="quiz-expl" hidden>多个表项可以引用该对象。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">操作系统</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">单核调度</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,139 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>两名工作人员与最后一台相机 · 数据库</title>
+  <meta name="description" content="两名工作人员都看到还有一台相机，各自批准一笔借用，最后计数器却是零。什么保证能排除这种结果？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="databases" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数据库</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>借的是哪台相机？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些事实应该放在同一张表里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>统计从未借出的相机<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>何时扫描更便宜？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一条查询的多种连接方法<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>两名工作人员与最后一台相机<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重开借用服务台<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#history"><span class="num">1</span><span class="side-t">事务应保持什么？</span></a><a href="#order"><span class="num">2</span><span class="side-t">能用某个串行次序解释吗？</span></a><a href="#conditional"><span class="num">3</span><span class="side-t">申请更新并检查结果</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a><a href="databases-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数据库 · 事务与恢复</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>两名工作人员与最后一台相机</h1>
+  <p class="module-lead">两名工作人员都看到还有一台相机，各自批准一笔借用，最后计数器却是零。什么保证能排除这种结果？</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 单行读写与有向图基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在交错执行中识别丢失更新</li><li>为简单历史构造优先图</li><li>用原子条件更新并处理失败</li></ul></section>
+  <div class="content"><span class="section-anchor" id="history"></span>
+<div class="section-header"><span class="section-num">1</span><h2>事务应保持什么？</h2></div>
+<p><strong>事务</strong>把若干操作组成一个单元。原子性使已提交的单元整体生效，中止事务的改动不会留下。持久性在系统承诺处理的故障范围内保护已提交结果。隔离性限制并发事务能观察到什么。一致性还要求每个事务从合法状态单独运行时都遵守业务规则。</p>
+<p>设备池初始有一台空闲相机，没有承诺借出。要求库存非负，且空闲库存加批准的借用数始终等于一。工作人员先读库存，若为正就写回读数减一，再批准借用。串行运行时一人成功，另一人看到零。现在考虑简单的单版本模型中的交错执行。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>A</th>
+<th>B</th>
+<th>空闲量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>读 1</td>
+<td></td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td>读 1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>写 0，批准</td>
+<td></td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td>写 0，批准</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">2</span><h2>能用某个串行次序解释吗？</h2></div>
+<p>若不同事务的两个操作访问同一数据项且至少有一个写，则二者<strong>冲突</strong>。对每对冲突操作，从先执行操作所属的事务向后执行操作所属的事务连边。A 读在 B 写之前，B 读又在 A 写之前。这个环排除了能保持冲突次序的串行执行。两次批准本身也与串行结果矛盾。只看最终计数就会漏掉丢失更新。</p>
+<p>对这个读写模型，图无环就有<strong>冲突可串行化性</strong>。选择一个拓扑序。若来自不同事务的相邻操作相对于该序逆序，则交换它们。它们不可能冲突，否则有边强制相反顺序。每次交换消除一个逆序，最终各事务按串行次序成组执行。其他可串行化概念与多版本历史需要相应的判据。</p>
+<span class="section-anchor" id="conditional"></span>
+<div class="section-header"><span class="section-num">3</span><h2>申请更新并检查结果</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">把判断放进更新语句</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+
+db = sqlite3.connect(':memory:')
+db.executescript('''
+CREATE TABLE stock(free INTEGER NOT NULL CHECK(free &gt;= 0));
+INSERT INTO stock VALUES (1);
+CREATE TABLE promise(who TEXT PRIMARY KEY NOT NULL);
+''')
+for name in ['Ada', 'Ben']:
+    with db:
+        count = db.execute(
+            'UPDATE stock SET free=free-1 WHERE free&gt;0').rowcount
+        if count == 1:
+            db.execute('INSERT INTO promise VALUES(?)', (name,))
+    print(name, count)
+free, = db.execute('SELECT free FROM stock').fetchone()
+loans, = db.execute('SELECT COUNT(*) FROM promise').fetchone()
+assert free &gt;= 0 and free + loans == 1
+print(free, loans)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+
+db = sqlite3.<span class="py-fn">connect</span>(<span class="py-str">':memory:'</span>)
+db.<span class="py-fn">executescript</span>(<span class="py-str">'''
+CREATE TABLE stock(free INTEGER NOT NULL CHECK(free &gt;= 0));
+INSERT INTO stock VALUES (1);
+CREATE TABLE promise(who TEXT PRIMARY KEY NOT NULL);
+'''</span>)
+<span class="py-kw">for</span> name <span class="py-kw">in</span> [<span class="py-str">'Ada'</span>, <span class="py-str">'Ben'</span>]:
+    <span class="py-kw">with</span> db:
+        count = db.<span class="py-fn">execute</span>(
+            <span class="py-str">'UPDATE stock SET free=free-1 WHERE free&gt;0'</span>).rowcount
+        <span class="py-kw">if</span> count == <span class="py-num">1</span>:
+            db.<span class="py-fn">execute</span>(<span class="py-str">'INSERT INTO promise VALUES(?)'</span>, (name,))
+    <span class="py-bi">print</span>(name, count)
+free, = db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT free FROM stock'</span>).<span class="py-fn">fetchone</span>()
+loans, = db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT COUNT(*) FROM promise'</span>).<span class="py-fn">fetchone</span>()
+<span class="py-kw">assert</span> free &gt;= <span class="py-num">0</span> <span class="py-kw">and</span> free + loans == <span class="py-num">1</span>
+<span class="py-bi">print</span>(free, loans)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>Ada 1
+Ben 0
+0 1</code></pre></div>
+<p>这里在一个 SQLite 连接上按 Python 的 sqlite3 模块默认事务行为重放操作。示例的库存表恰有一行。带条件更新成功就预留了最后一台。批准记录与更新处于同一事务，插入出错时两者可一起回滚。提交后才能宣布成功。重放检验的是串行约定。真实并发环境还要处理锁冲突或事务中止，能安全重试时要重新读取并执行整个事务。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">数一数承诺</span></div>
+<p>错误历史与不变式相差多少？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>库存为零，已批准两笔，合计超过初始容量一。单独检查两次写入都满足非负要求。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">只有一个方向</span></div>
+<p>列出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>w</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>r</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>w</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">r_A(x),w_A(x),r_B(x),w_B(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> 的边。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>所有冲突对都从 A 指向 B，重复边合并为一条。两次读取不冲突，A 后接 B 已是串行。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">库存分成两行</span></div>
+<p>两个房间各有一台备用相机。A 和 B 都读两行，若总数大于一就各自借出不同的一台。只检查是否写同一行，能保留一台备用机吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>双方都可能读到二，再分别写不同的行，最后一台不剩。这是写偏斜。双方对另一房间的读均在对应写之前。采用可串行化事务并在中止时重试，或通过同一条备用记录协调，可阻止这种历史。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>最初的历史丢失了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一次减一的效果</button></li><li><button type="button" class="quiz-opt" data-i="1">两次批准</button></li><li><button type="button" class="quiz-opt" data-i="2">整张表</button></li></ol><div class="quiz-expl" hidden>两人基于同一旧值算出并写入相同结果。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>在简单模型中哪些操作总可以交换？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">同一项的一读一写</button></li><li><button type="button" class="quiz-opt" data-i="1">同一项的任意两次写</button></li><li><button type="button" class="quiz-opt" data-i="2">两个不同事务读同一项</button></li></ol><div class="quiz-expl" hidden>两次读都不改动数据。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>条件更新影响零行，示例中下一步怎么办？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">批准一笔借用。</button></li><li><button type="button" class="quiz-opt" data-i="1">不增加批准记录。</button></li><li><button type="button" class="quiz-opt" data-i="2">断定系统崩溃。</button></li></ol><div class="quiz-expl" hidden>没有成功预留设备。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">同一条查询的多种连接方法</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：重开借用服务台</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

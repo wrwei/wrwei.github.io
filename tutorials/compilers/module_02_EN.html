@@ -1,0 +1,204 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A parser with a stopping rule · Compilers</title>
+  <meta name="description" content="A parser reading 8 − 3 − 2 must decide where each operand ends. Use one token of lookahead to choose the next operation.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Compilers</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>From characters to tokens<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>A parser with a stopping rule<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Resolve each use to its declaration<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Intermediate code and control flow<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Optimisation under an explicit contract<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Choose an order that fits the registers<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a compiler with two paths to the answer<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#grammar"><span class="num">1</span><span class="side-t">Make the choices local</span></a><a href="#trace"><span class="num">2</span><span class="side-t">Draw the tree by hand</span></a><a href="#consume"><span class="num">3</span><span class="side-t">Give each procedure a contract</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="compilers-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Compilers · Reading a program</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>A parser with a stopping rule</h1>
+  <p class="module-lead">A parser reading 8 − 3 − 2 must decide where each operand ends. Use one token of lookahead to choose the next operation.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Module 1 and recursive calls</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Encode precedence and associativity in a grammar</li><li>Implement recursive descent without left recursion</li><li>Distinguish a valid prefix from a complete program</li></ul></section>
+  <div class="content"><span class="section-anchor" id="grammar"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Make the choices local</h2></div>
+<p>Use these productions. A star <strong>outside</strong> quotes means zero or more repetitions. The quoted star is the multiplication token. The prediction at the beginning of an expression depends on whether the first token is <code>let</code>, <code>if</code> or the start of an arithmetic expression. Only parentheses allow a binding or a conditional directly inside an arithmetic operand.</p>
+<pre class="code"><code class="language-text">expr   = &quot;let&quot; id &quot;=&quot; expr &quot;in&quot; expr | &quot;if&quot; expr &quot;then&quot; expr &quot;else&quot; expr | sum
+sum    = term ((&quot;+&quot; | &quot;-&quot;) term)*
+term   = atom (&quot;*&quot; atom)*
+atom   = int | id | &quot;(&quot; expr &quot;)&quot;
+</code></pre>
+<p>A rule beginning <code>sum = sum &quot;-&quot; term</code> would call itself before consuming input in a direct implementation. The loop in the grammar instead starts with one complete term. Each repetition consumes an operator and a new term. Accumulate the result on the left to implement left association.</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Draw the tree by hand</h2></div>
+<div class="box box-example"><div class="box-label">Example 2.1<span class="box-title">Three operators</span></div>
+<p>In <code>8 - 3 - 2 * 4</code> the first subtraction combines 8 and 3. The next term parser reads all of <code>2 * 4</code>, so the root joins <code>8 - 3</code> and <code>2 * 4</code>. The result is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mn>8</mn><mo>=</mo><mo>−</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">5-8=-3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> If every operator had the same precedence the left fold would instead give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>12</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(5-2)\cdot4=12\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div>
+<span class="section-anchor" id="consume"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Give each procedure a contract</h2></div>
+<p>The parser below takes the <strong>spellings</strong> of already validated tokens. On success each procedure consumes exactly its construct and leaves the first following token unread. <code>chain</code> implements both loops. <code>expr</code> permits a delimiter such as <code>in</code> to remain for the calling procedure. Only <code>parse</code> insists that nothing remains.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Build a tree or report a token position</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def parse(tokens):
+    i = 0
+
+    def peek():
+        return tokens[i] if i &lt; len(tokens) else None
+
+    def take(want=None):
+        nonlocal i
+        t = peek()
+        if t is None or (want is not None and t != want):
+            raise SyntaxError(f&quot;expected {want or 'operand'} at token {i}&quot;)
+        i += 1
+        return t
+
+    def name(t):
+        return t.isidentifier() and t not in {&quot;let&quot;,&quot;in&quot;,&quot;if&quot;,&quot;then&quot;,&quot;else&quot;}
+
+    def atom():
+        t = take()
+        if t == &quot;(&quot;:
+            x = expr()
+            take(&quot;)&quot;)
+            return x
+        if t.isdigit():
+            return int(t)
+        if name(t):
+            return t
+        raise SyntaxError(f&quot;invalid atom at token {i-1}&quot;)
+
+    def chain(child, ops):
+        x = child()
+        while peek() in ops:
+            x = (take(), x, child())
+        return x
+
+    def expr():
+        if peek() == &quot;let&quot;:
+            take()
+            x = take()
+            if not name(x):
+                raise SyntaxError(f&quot;expected name at token {i-1}&quot;)
+            take(&quot;=&quot;)
+            rhs = expr()
+            take(&quot;in&quot;)
+            return (&quot;let&quot;, x, rhs, expr())
+        if peek() == &quot;if&quot;:
+            take()
+            c = expr()
+            take(&quot;then&quot;)
+            yes = expr()
+            take(&quot;else&quot;)
+            return (&quot;if&quot;, c, yes, expr())
+        return chain(lambda: chain(atom, {&quot;*&quot;}), {&quot;+&quot;, &quot;-&quot;})
+
+    tree = expr()
+    if peek() is not None:
+        raise SyntaxError(f&quot;trailing input at token {i}&quot;)
+    return tree
+
+for text in [&quot;8 - 3 - 2 * 4&quot;, &quot;let x = 2 in x * x&quot;, &quot;1 2&quot;, &quot;( 4 + 1&quot;]:
+    try:
+        print(parse(text.split()))
+    except SyntaxError as error:
+        print(error)
+assert parse([&quot;9&quot;, &quot;-&quot;, &quot;2&quot;, &quot;-&quot;, &quot;1&quot;]) == (&quot;-&quot;, (&quot;-&quot;, 9, 2), 1)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">parse</span>(tokens):
+    i = <span class="py-num">0</span>
+
+    <span class="py-kw">def</span> <span class="py-def">peek</span>():
+        <span class="py-kw">return</span> tokens[i] <span class="py-kw">if</span> i &lt; <span class="py-bi">len</span>(tokens) <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+    <span class="py-kw">def</span> <span class="py-def">take</span>(want=<span class="py-kw">None</span>):
+        <span class="py-kw">nonlocal</span> i
+        t = <span class="py-fn">peek</span>()
+        <span class="py-kw">if</span> t <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> (want <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> t != want):
+            <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;expected {want or 'operand'} at token {i}&quot;</span>)
+        i += <span class="py-num">1</span>
+        <span class="py-kw">return</span> t
+
+    <span class="py-kw">def</span> <span class="py-def">name</span>(t):
+        <span class="py-kw">return</span> t.<span class="py-fn">isidentifier</span>() <span class="py-kw">and</span> t <span class="py-kw">not</span> <span class="py-kw">in</span> {<span class="py-str">&quot;let&quot;</span>,<span class="py-str">&quot;in&quot;</span>,<span class="py-str">&quot;if&quot;</span>,<span class="py-str">&quot;then&quot;</span>,<span class="py-str">&quot;else&quot;</span>}
+
+    <span class="py-kw">def</span> <span class="py-def">atom</span>():
+        t = <span class="py-fn">take</span>()
+        <span class="py-kw">if</span> t == <span class="py-str">&quot;(&quot;</span>:
+            x = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;)&quot;</span>)
+            <span class="py-kw">return</span> x
+        <span class="py-kw">if</span> t.<span class="py-fn">isdigit</span>():
+            <span class="py-kw">return</span> <span class="py-bi">int</span>(t)
+        <span class="py-kw">if</span> <span class="py-fn">name</span>(t):
+            <span class="py-kw">return</span> t
+        <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;invalid atom at token {i-1}&quot;</span>)
+
+    <span class="py-kw">def</span> <span class="py-def">chain</span>(child, ops):
+        x = <span class="py-fn">child</span>()
+        <span class="py-kw">while</span> <span class="py-fn">peek</span>() <span class="py-kw">in</span> ops:
+            x = (<span class="py-fn">take</span>(), x, <span class="py-fn">child</span>())
+        <span class="py-kw">return</span> x
+
+    <span class="py-kw">def</span> <span class="py-def">expr</span>():
+        <span class="py-kw">if</span> <span class="py-fn">peek</span>() == <span class="py-str">&quot;let&quot;</span>:
+            <span class="py-fn">take</span>()
+            x = <span class="py-fn">take</span>()
+            <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">name</span>(x):
+                <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;expected name at token {i-1}&quot;</span>)
+            <span class="py-fn">take</span>(<span class="py-str">&quot;=&quot;</span>)
+            rhs = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;in&quot;</span>)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;let&quot;</span>, x, rhs, <span class="py-fn">expr</span>())
+        <span class="py-kw">if</span> <span class="py-fn">peek</span>() == <span class="py-str">&quot;if&quot;</span>:
+            <span class="py-fn">take</span>()
+            c = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;then&quot;</span>)
+            yes = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;else&quot;</span>)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;if&quot;</span>, c, yes, <span class="py-fn">expr</span>())
+        <span class="py-kw">return</span> <span class="py-fn">chain</span>(<span class="py-kw">lambda</span>: <span class="py-fn">chain</span>(atom, {<span class="py-str">&quot;*&quot;</span>}), {<span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;-&quot;</span>})
+
+    tree = <span class="py-fn">expr</span>()
+    <span class="py-kw">if</span> <span class="py-fn">peek</span>() <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;trailing input at token {i}&quot;</span>)
+    <span class="py-kw">return</span> tree
+
+<span class="py-kw">for</span> text <span class="py-kw">in</span> [<span class="py-str">&quot;8 - 3 - 2 * 4&quot;</span>, <span class="py-str">&quot;let x = 2 in x * x&quot;</span>, <span class="py-str">&quot;1 2&quot;</span>, <span class="py-str">&quot;( 4 + 1&quot;</span>]:
+    <span class="py-kw">try</span>:
+        <span class="py-bi">print</span>(<span class="py-fn">parse</span>(text.<span class="py-fn">split</span>()))
+    <span class="py-kw">except</span> SyntaxError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)
+<span class="py-kw">assert</span> <span class="py-fn">parse</span>([<span class="py-str">&quot;9&quot;</span>, <span class="py-str">&quot;-&quot;</span>, <span class="py-str">&quot;2&quot;</span>, <span class="py-str">&quot;-&quot;</span>, <span class="py-str">&quot;1&quot;</span>]) == (<span class="py-str">&quot;-&quot;</span>, (<span class="py-str">&quot;-&quot;</span>, <span class="py-num">9</span>, <span class="py-num">2</span>), <span class="py-num">1</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('-', ('-', 8, 3), ('*', 2, 4))
+('let', 'x', 2, ('*', 'x', 'x'))
+trailing input at token 1
+expected ) at token 4</code></pre></div>
+<p>These fixtures put spaces around every token, so <code>split</code> suffices here. For general input use the scanner from Module 1. Positions start at zero. An error at position four in a four-token input means that the missing token belongs at the end.</p>
+</div>
+<p>For valid flat input each loop consumes at least one token per repetition. Recursion through <code>expr</code> follows an opening token already consumed. This gives linear token-processing work when token operations are constant time. Deep nesting can still exhaust the host call stack.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Which subtraction comes first?</span></div>
+<p>Draw the tree for <code>8 - (3 - 2) * 4</code>.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The root subtracts <code>(&quot;*&quot;, (&quot;-&quot;, 3, 2), 4)</code> from 8. The value is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">8-(3-2)\cdot4=4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Parentheses change the first child of multiplication.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Locate the first failure</span></div>
+<p>What fails on <code>let x = 2 x + 1</code>?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The expression for the initializer stops after 2. Its caller requests <code>in</code> at token 4 and finds <code>x</code>. The addition has not yet been read.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Handle a prefix minus</span></div>
+<p>Extend the grammar to accept <code>-2 * -3</code> with unary minus binding more tightly than multiplication. How can repeated signs terminate?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Insert <code>unary = &quot;-&quot; unary | atom</code> and have the multiplication loop call <code>unary</code>. Consume the sign before recursing. Use a separate unary node, or lower it to subtraction from zero. Each recursive call has one fewer leading sign.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which procedure consumes the closing parenthesis?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The scanner</button></li><li><button type="button" class="quiz-opt" data-i="1">The atom parser that consumed the opening parenthesis</button></li><li><button type="button" class="quiz-opt" data-i="2">The top-level trailing-input check</button></li></ol><div class="quiz-expl" hidden>A matching pair belongs to the same construct.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why does multiplication bind tighter?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A full product is read before a sum combines it.</button></li><li><button type="button" class="quiz-opt" data-i="1">It has a shorter spelling.</button></li><li><button type="button" class="quiz-opt" data-i="2">Numbers are converted to integers first.</button></li></ol><div class="quiz-expl" hidden>The grammar nests products inside sums.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which input needs a trailing-input check?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A single integer</button></li><li><button type="button" class="quiz-opt" data-i="1">An empty file</button></li><li><button type="button" class="quiz-opt" data-i="2">Two adjacent integers</button></li></ol><div class="quiz-expl" hidden>The prefix consisting of one integer can succeed.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">From characters to tokens</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Resolve each use to its declaration</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

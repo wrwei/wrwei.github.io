@@ -1,0 +1,135 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Resolve each use to its declaration · Compilers</title>
+  <meta name="description" content="A variable can have three different meanings on the same line. Give each declaration its own number before generating code.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Compilers</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>From characters to tokens<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>A parser with a stopping rule<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Resolve each use to its declaration<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Intermediate code and control flow<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Optimisation under an explicit contract<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Choose an order that fits the registers<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a compiler with two paths to the answer<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">A name table at each point</span></a><a href="#shadow"><span class="num">2</span><span class="side-t">A binding inside an operand</span></a><a href="#invariant"><span class="num">3</span><span class="side-t">Explain why lookup works</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="compilers-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Compilers · Reading a program</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Resolve each use to its declaration</h1>
+  <p class="module-lead">A variable can have three different meanings on the same line. Give each declaration its own number before generating code.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The syntax trees of Module 2 and lexical scope</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Implement lexical scope with a symbol table</li><li>Explain the visibility of a name in its own initializer</li><li>Separate static rejection from a failure at run time</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A name table at each point</h2></div>
+<p>Parsing verifies the shape of <code>let x = x + 1 in x</code>. Is the first use of <code>x</code> meaningful? Our bindings are <strong>nonrecursive</strong>. A declaration takes effect only in its body. The initializer must use an earlier declaration, if there is one. We reject any unresolved name in a program, even in an unchosen branch.</p>
+<p>Use a <strong>symbol table</strong> mapping each visible name to the identity of its nearest declaration. Give a fresh slot to every declaration. During this pass a slot is a logical identifier. A later allocator can assign several slots to the same physical location if their lifetimes permit it.</p>
+<span class="section-anchor" id="shadow"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A binding inside an operand</h2></div>
+<div class="box box-example"><div class="box-label">Example 3.1<span class="box-title">Follow three uses of x</span></div>
+<p>In <code>let x = 7 in (let x = x + 1 in x * 2) + x</code> give the outer declaration slot 0. The initializer of the inner binding reads slot 0 and gives 8. The inner body reads slot 1 and gives 16. The last use returns to slot 0. The answer is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>+</mo><mn>7</mn><mo>=</mo><mn>23</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">16+7=23\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Leaking the inner binding would give 24.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Keep the incoming table intact</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import count
+
+def resolve(tree):
+    fresh = count()
+
+    def visit(e, scope):
+        if type(e) is int:
+            return e
+        if isinstance(e, str):
+            if e not in scope:
+                raise NameError(e)
+            return (&quot;get&quot;, scope[e])
+        tag, *parts = e
+        if tag == &quot;let&quot;:
+            x, init, body = parts
+            slot = next(fresh)
+            a = visit(init, scope)
+            b = visit(body, {**scope, x: slot})
+            return (&quot;let&quot;, slot, a, b)
+        return (tag, *(visit(p, scope) for p in parts))
+
+    return visit(tree, {})
+
+inner = (&quot;let&quot;, &quot;x&quot;, (&quot;+&quot;, &quot;x&quot;, 1), (&quot;*&quot;, &quot;x&quot;, 2))
+tree = (&quot;let&quot;, &quot;x&quot;, 7, (&quot;+&quot;, inner, &quot;x&quot;))
+bound = resolve(tree)
+print(bound)
+assert bound[3][2] == (&quot;get&quot;, 0)
+try:
+    resolve((&quot;if&quot;, 1, 9, &quot;missing&quot;))
+except NameError as error:
+    print(&quot;unbound&quot;, error)
+else:
+    raise AssertionError(&quot;missed a free name&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> count
+
+<span class="py-kw">def</span> <span class="py-def">resolve</span>(tree):
+    fresh = <span class="py-fn">count</span>()
+
+    <span class="py-kw">def</span> <span class="py-def">visit</span>(e, scope):
+        <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+            <span class="py-kw">return</span> e
+        <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(e, str):
+            <span class="py-kw">if</span> e <span class="py-kw">not</span> <span class="py-kw">in</span> scope:
+                <span class="py-kw">raise</span> <span class="py-fn">NameError</span>(e)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;get&quot;</span>, scope[e])
+        tag, *parts = e
+        <span class="py-kw">if</span> tag == <span class="py-str">&quot;let&quot;</span>:
+            x, init, body = parts
+            slot = <span class="py-bi">next</span>(fresh)
+            a = <span class="py-fn">visit</span>(init, scope)
+            b = <span class="py-fn">visit</span>(body, {**scope, x: slot})
+            <span class="py-kw">return</span> (<span class="py-str">&quot;let&quot;</span>, slot, a, b)
+        <span class="py-kw">return</span> (tag, *(<span class="py-fn">visit</span>(p, scope) <span class="py-kw">for</span> p <span class="py-kw">in</span> parts))
+
+    <span class="py-kw">return</span> <span class="py-fn">visit</span>(tree, {})
+
+inner = (<span class="py-str">&quot;let&quot;</span>, <span class="py-str">&quot;x&quot;</span>, (<span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;x&quot;</span>, <span class="py-num">1</span>), (<span class="py-str">&quot;*&quot;</span>, <span class="py-str">&quot;x&quot;</span>, <span class="py-num">2</span>))
+tree = (<span class="py-str">&quot;let&quot;</span>, <span class="py-str">&quot;x&quot;</span>, <span class="py-num">7</span>, (<span class="py-str">&quot;+&quot;</span>, inner, <span class="py-str">&quot;x&quot;</span>))
+bound = <span class="py-fn">resolve</span>(tree)
+<span class="py-bi">print</span>(bound)
+<span class="py-kw">assert</span> bound[<span class="py-num">3</span>][<span class="py-num">2</span>] == (<span class="py-str">&quot;get&quot;</span>, <span class="py-num">0</span>)
+<span class="py-kw">try</span>:
+    <span class="py-fn">resolve</span>((<span class="py-str">&quot;if&quot;</span>, <span class="py-num">1</span>, <span class="py-num">9</span>, <span class="py-str">&quot;missing&quot;</span>))
+<span class="py-kw">except</span> NameError <span class="py-kw">as</span> error:
+    <span class="py-bi">print</span>(<span class="py-str">&quot;unbound&quot;</span>, error)
+<span class="py-kw">else</span>:
+    <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;missed a free name&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('let', 0, 7, ('+', ('let', 1, ('+', ('get', 0), 1), ('*', ('get', 1), 2)), ('get', 0)))
+unbound missing</code></pre></div>
+<p>The initializer is visited with the old map, even though a fresh slot has already been reserved. The generic last line visits all children, including the two branches of <code>if</code>. We are checking the source here. Execution will choose only one branch.</p>
+</div>
+<span class="section-anchor" id="invariant"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Explain why lookup works</h2></div>
+<p>At entry to <code>visit</code>, the table records exactly the innermost active declaration of each visible name. This holds at the root with the empty table. Ordinary child calls preserve it. A binding visits its initializer under unchanged assumptions, then extends a copy for the body. On return the caller still holds its own copy. Induction on the traversal establishes the property at every lookup.</p>
+<p>Copying a dictionary of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> entries costs work proportional to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> With deeply nested, distinct declarations, copying can cost quadratic time. An alternative is one stack per name. Push the new slot on entry to the body and pop it on exit, including error exits.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Locate the error</span></div>
+<p>Is <code>let n = n in 0</code> valid at the root?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. The initializer uses <code>n</code> before the new binding takes effect. An unused variable in the body cannot rescue the initializer.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Restore the previous name</span></div>
+<p>What value does <code>let a = 4 in (let a = 3 in a) * a</code> produce?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The product uses the inner 3 on the left and the outer 4 on the right, giving 12. A single map modified without restoration would incorrectly give 9.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Account for copies</span></div>
+<p>Nest <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> distinct declarations with literal initializers. How many existing entries are copied in total?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The incoming sizes are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0,1,\ldots,n-1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Each pair of terms equidistant from the ends sums to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">n-1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so the total is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n(n-1)/2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> new entries are additional.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which structure tracks active declarations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The symbol table</button></li><li><button type="button" class="quiz-opt" data-i="1">The input buffer</button></li><li><button type="button" class="quiz-opt" data-i="2">A list of integer results</button></li></ol><div class="quiz-expl" hidden>Each lookup needs the current scope.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>When does the new binding become visible?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">At the start of the file</button></li><li><button type="button" class="quiz-opt" data-i="1">In its initializer</button></li><li><button type="button" class="quiz-opt" data-i="2">In its body</button></li></ol><div class="quiz-expl" hidden>The source language chose nonrecursive bindings.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which branches must be resolved?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only the branch taken</button></li><li><button type="button" class="quiz-opt" data-i="1">Both</button></li><li><button type="button" class="quiz-opt" data-i="2">Neither until execution</button></li></ol><div class="quiz-expl" hidden>A program with any unresolved name fails the static rule.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">A parser with a stopping rule</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Intermediate code and control flow</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

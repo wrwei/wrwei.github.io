@@ -1,0 +1,113 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blocking without losing a wake-up · Operating Systems</title>
+  <meta name="description" content="A producer has put work in a queue. Its only consumer is asleep. Reconstruct a schedule that leaves the work stranded and repair the sleep protocol.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="operating-systems" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Operating Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What a process owns<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Scheduling a single core<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Blocking without losing a wake-up<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>From virtual addresses to physical frames<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Page replacement and working sets<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Files, names and crash recovery<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a scheduler meets a page fault<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#race"><span class="num">1</span><span class="side-t">A legal interleaving</span></a><a href="#model"><span class="num">2</span><span class="side-t">Enumerate the producer’s positions</span></a><a href="#condition"><span class="num">3</span><span class="side-t">Preserve the queue invariant</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="operating-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Operating Systems · Coordination and memory</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Blocking without losing a wake-up</h1>
+  <p class="module-lead">A producer has put work in a queue. Its only consumer is asleep. Reconstruct a schedule that leaves the work stranded and repair the sleep protocol.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Module 1 and Python functions</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish persistent state from a notification</li><li>Identify the gap between testing and sleeping</li><li>Justify a condition-variable loop under a mutex</li></ul></section>
+  <div class="content"><span class="section-anchor" id="race"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A legal interleaving</h2></div>
+<p>The consumer may remove an item only when the shared queue is nonempty. The producer appends an item and sends a notification. Assume sequential consistency and a notification that wakes a current waiter but is discarded if nobody is waiting. An empty queue is a fact about data. A notification is an event that can pass.</p>
+<div class="box box-example"><div class="box-label">Example 3.1<span class="box-title">The missing waiter</span></div>
+<p>C checks the empty queue, releases its lock and is preempted before it registers to sleep. P acquires the lock, adds an item and notifies nobody. C resumes and sleeps based on its earlier observation. Even if both queue accesses were individually protected, C may now sleep forever if no more items arrive.</p>
+</div>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Enumerate the producer’s positions</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Insert one indivisible production step</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def trial(order):
+    full = stale_empty = asleep = False
+    for event in order:
+        if event == 'C':
+            stale_empty = not full
+        elif event == 'W':
+            asleep = stale_empty
+        elif event == 'P':
+            full, asleep = True, False
+    return full and asleep
+
+for schedule in ['PCW', 'CPW', 'CWP']:
+    print(schedule, trial(schedule))
+assert [s for s in ['PCW', 'CWP'] if trial(s)] == []">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(order):
+    full = stale_empty = asleep = <span class="py-kw">False</span>
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> event == <span class="py-str">'C'</span>:
+            stale_empty = <span class="py-kw">not</span> full
+        <span class="py-kw">elif</span> event == <span class="py-str">'W'</span>:
+            asleep = stale_empty
+        <span class="py-kw">elif</span> event == <span class="py-str">'P'</span>:
+            full, asleep = <span class="py-kw">True</span>, <span class="py-kw">False</span>
+    <span class="py-kw">return</span> full <span class="py-kw">and</span> asleep
+
+<span class="py-kw">for</span> schedule <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CPW'</span>, <span class="py-str">'CWP'</span>]:
+    <span class="py-bi">print</span>(schedule, <span class="py-fn">trial</span>(schedule))
+<span class="py-kw">assert</span> [s <span class="py-kw">for</span> s <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CWP'</span>] <span class="py-kw">if</span> <span class="py-fn">trial</span>(s)] == []</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>PCW False
+CPW True
+CWP False</code></pre></div>
+<p>C tests, W acts on the saved test and P produces and wakes. The predicate returned is “work exists and the consumer sleeps”. If P cannot occur between C and W, neither remaining order ends in this state. This enumeration is exhaustive only for these three events.</p>
+</div>
+<span class="section-anchor" id="condition"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Preserve the queue invariant</h2></div>
+<p>Use a mutex, a lock with at most one holder, for every test and change to the queue. A condition variable’s wait operation makes the transition from holding the mutex to waiting and releasing it atomic with respect to producers taking that mutex. A waking thread must reacquire it before returning from the wait. Here is pseudocode for an unbounded buffer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Producer holding mutex</th>
+<th>Consumer holding mutex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>queue.append(item)</code></td>
+<td><code>while empty(queue): wait(cv, mutex)</code></td>
+</tr>
+<tr>
+<td><code>notify_one(cv)</code></td>
+<td><code>item = queue.pop_front()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Unlock after the column’s final step and process the item outside the critical section. Another consumer might remove the only item before a woken thread reacquires the mutex. The loop rechecks the real predicate, also covering spontaneous wake-ups. Mutual exclusion and the loop ensure safe removal. Progress still depends on future production, notification and scheduling.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the schedules</span></div>
+<p>For the three-event model, how many orders preserve C before W, and how many strand work?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>P has three insertion positions in CW. Only the middle one strands work. This says nothing about the probabilities of schedules.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Why release during a wait?</span></div>
+<p>A consumer waits on an empty queue while retaining the only mutex needed by the producer. Can another core fix it?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The producer still needs the held lock to change the predicate. A spare core may run it up to the lock request, but no further. The consumer depends on an event that its lock prevents.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Make a bounded buffer</span></div>
+<p>Capacity is three. Add a condition for producers and state a safety invariant and the notifications needed.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Maintain <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0\le \mathrm{size}\le3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8038em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathrm">size</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> under one mutex. Producers wait in a loop while full. Consumers wait while empty. Each removal notifies a producer waiting for space and each insertion notifies a consumer waiting for data. The guarded single-step changes preserve both bounds.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What remains true after a notification with no waiter, assuming no removal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The queue is empty</button></li><li><button type="button" class="quiz-opt" data-i="1">The item is in the queue</button></li><li><button type="button" class="quiz-opt" data-i="2">A wake-up is stored</button></li></ol><div class="quiz-expl" hidden>The data persists even if the event is lost.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What must be checked after reacquiring the mutex?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The queue predicate</button></li><li><button type="button" class="quiz-opt" data-i="1">Core count</button></li><li><button type="button" class="quiz-opt" data-i="2">How long the producer ran</button></li></ol><div class="quiz-expl" hidden>Another thread can change the state before lock acquisition.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What follows from guarding every removal by nonemptiness under one lock?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No consumer ever waits</button></li><li><button type="button" class="quiz-opt" data-i="1">No removal from an empty queue</button></li><li><button type="button" class="quiz-opt" data-i="2">Every thread runs soon</button></li></ol><div class="quiz-expl" hidden>Safety leaves scheduling open.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Scheduling a single core</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">From virtual addresses to physical frames</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

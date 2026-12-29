@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 操作系统</title>
+  <meta name="description" content="逐个跟踪事件来检验说法。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="operating-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">操作系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>进程拥有哪些资源<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>单核调度<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>阻塞而不丢失唤醒<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从虚拟地址到物理页框<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>页面置换与工作集<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>文件、名称与崩溃恢复<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：当调度器遇到缺页<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#runnable"><span class="num">1</span><span class="side-t">等待与运行</span></a><a href="#identity"><span class="num">2</span><span class="side-t">标识与生命周期</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="operating-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">操作系统 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">逐个跟踪事件来检验说法。</p></div>
+  <div class="content"><span class="section-anchor" id="runnable"></span>
+<div class="section-header"><span class="section-num">1</span><h2>等待与运行</h2></div>
+<p><strong>唤醒就是立即执行。</strong> 缺页项目中线程在 5 唤醒，到 6 才运行。具备条件可以早于实际执行。</p>
+<p><strong>只给检查操作加锁就不会丢失唤醒。</strong> 生产者可能在解锁后、登记睡眠前执行。要使用原子的释放并等待操作。</p>
+<p><strong>相同利用率意味着相同延迟。</strong> 在项目中取延迟三并改动时间片。两种调度都能让每个周期忙碌，但平均等待时间不同。</p>
+<span class="section-anchor" id="identity"></span>
+<div class="section-header"><span class="section-num">2</span><h2>标识与生命周期</h2></div>
+<p><strong>快表未命中就得读盘。</strong> 驻留页可能只需查页表。先检查表项。</p>
+<p><strong>增加页框总不会变差。</strong> FIFO 示例在四个页框时比三个时多缺页一次。包含性论证假设采用 LRU。</p>
+<p><strong>内存更新成功就能经受崩溃。</strong> 应指出故障发生时哪些写入已持久化，以及恢复能信任哪些日志记录。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">操作系统</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

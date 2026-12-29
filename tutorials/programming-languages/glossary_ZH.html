@@ -1,0 +1,124 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 程序设计语言理论</title>
+  <meta name="description" content="结合所描述的对象理解术语。绑定可以出现在语法、环境或类型上下文中。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="programming-languages" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">程序设计语言理论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从记号到语法树<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>名字、作用域与避免捕获的代换<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>小步语义与求值顺序<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>闭包与词法作用域<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>类型判断与类型检查器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>为什么类型正确的闭程序不会卡住<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：添加有序对并保持类型安全<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">求值与类型规则</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#syntax"><span class="num">1</span><span class="side-t">语法与求值</span></a><a href="#safety"><span class="num">2</span><span class="side-t">安全性</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">求值与类型规则</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="programming-languages-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">程序设计语言理论 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">结合所描述的对象理解术语。绑定可以出现在语法、环境或类型上下文中。</p></div>
+  <div class="content"><span class="section-anchor" id="syntax"></span>
+<div class="section-header"><span class="section-num">1</span><h2>语法与求值</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Abstract syntax</td>
+<td>抽象语法</td>
+<td>确定分组后得到的树结构</td>
+</tr>
+<tr>
+<td>Abstraction</td>
+<td>抽象</td>
+<td>含参数和函数体的函数语法</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>应用</td>
+<td>把一个表达式作为实参传给另一个表达式</td>
+</tr>
+<tr>
+<td>Free occurrence</td>
+<td>自由出现</td>
+<td>没有被外围绑定结构绑定的名字出现</td>
+</tr>
+<tr>
+<td>Capture</td>
+<td>捕获</td>
+<td>插入项时某个自由出现变成绑定出现</td>
+</tr>
+<tr>
+<td>Closure</td>
+<td>闭包</td>
+<td>函数体、参数和保存的环境组成的整体</td>
+</tr>
+<tr>
+<td>Lexical scope</td>
+<td>词法作用域</td>
+<td>由源程序的嵌套关系决定名字由谁绑定</td>
+</tr>
+<tr>
+<td>Small step</td>
+<td>小步</td>
+<td>表达式之间的一次迁移</td>
+</tr>
+<tr>
+<td>Big step</td>
+<td>大步</td>
+<td>把表达式和环境与结果联系起来的判断</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="safety"></span>
+<div class="section-header"><span class="section-num">2</span><h2>安全性</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Typing context</td>
+<td>类型上下文</td>
+<td>关于自由名字类型的假设</td>
+</tr>
+<tr>
+<td>Product type</td>
+<td>积类型</td>
+<td>指定两项分量类型的有序对类型</td>
+</tr>
+<tr>
+<td>Canonical forms</td>
+<td>典范形式</td>
+<td>具有指定类型的值可能具有的形式</td>
+</tr>
+<tr>
+<td>Progress</td>
+<td>进展性</td>
+<td>类型正确的闭项是值或能迈步</td>
+</tr>
+<tr>
+<td>Preservation</td>
+<td>保持性</td>
+<td>在定理假设下迈步保持原类型</td>
+</tr>
+<tr>
+<td>Stuck term</td>
+<td>卡住的项</td>
+<td>不是值且不能迈步的项</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">程序设计语言理论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

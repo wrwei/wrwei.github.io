@@ -1,0 +1,143 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>由谁负责维护不变式 · 软件工程</title>
+  <meta name="description" content="网页与自助终端都看到房间空闲。把最终决定和写入封装在两个客户端都必须使用的同一个操作中。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#responsibilities"><span class="num">1</span><span class="side-t">规则放在哪里？</span></a><a href="#race"><span class="num">2</span><span class="side-t">写代码前先跟踪一次交错执行</span></a><a href="#contract"><span class="num">3</span><span class="side-t">替换存储实现</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 需求与设计</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>由谁负责维护不变式</h1>
+  <p class="module-lead">网页与自助终端都看到房间空闲。把最终决定和写入封装在两个客户端都必须使用的同一个操作中。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 与简单 Python 类</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>分离预约策略、存储与展示</li><li>找出必须具备原子性的操作</li><li>编写同时检查响应和状态的契约测试</li></ul></section>
+  <div class="content"><span class="section-anchor" id="responsibilities"></span>
+<div class="section-header"><span class="section-num">1</span><h2>规则放在哪里？</h2></div>
+<p><strong>模块边界</strong>把一起变化的决策放在一起，隐藏调用者不必处理的细节。日历适配器把本地日期和时间转换为时段编号。预约策略决定返回 <code>invalid</code>、<code>busy</code> 还是 <code>accepted</code>。存储模块管理已保存的区间。适配器可以改变显示格式而不改策略。更换存储引擎也应保持相同的可观察结果。</p>
+<p>先写出单间排练室的<strong>不变式</strong>。每个已存区间都满足 R1，任意两个已存区间都不重叠。空房间满足两条约束。从合法状态出发，拒绝请求不会破坏不变式。接受时，只要新区间合法，且与插入时仍存在的每个区间都不相交，就保持不变式。最后这个条件指出了设计可能失效的位置。</p>
+<span class="section-anchor" id="race"></span>
+<div class="section-header"><span class="section-num">2</span><h2>写代码前先跟踪一次交错执行</h2></div>
+<div class="box box-example"><div class="box-label">例 2.1<span class="box-title">两次都检查成功</span></div>
+<p>客户端 A 对空列表检查 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>4</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[4,7)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>B 也对同一空列表检查 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>5</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[5,6)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>A 插入，随后 B 按过期的判断插入。双方都按规定执行了两次调用，最终状态却违反 R2。即使每次单独读取和写入都可靠，也允许这种调度。</p>
+</div>
+<p>公开具有<strong>原子性</strong>约定的 <code>reserve(s,e)</code>。从外部看，并发请求都应像是在调用到返回之间的某一时刻生效。空闲查询仍可用于展示，却不能决定后续写入一定成功。</p>
+<span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">3</span><h2>替换存储实现</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">对空房间应用一组契约测试</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from threading import Lock
+
+def decide(rows, s, e):
+    if type(s) is not int or type(e) is not int or not 0 &lt;= s &lt; e &lt;= 48:
+        return &quot;invalid&quot;
+    if any(max(s, a) &lt; min(e, b) for a, b in rows):
+        return &quot;busy&quot;
+    return &quot;accepted&quot;
+
+class Room:
+    def __init__(self):
+        self._rows = []
+        self._lock = Lock()
+
+    def reserve(self, s, e):
+        with self._lock:
+            status = decide(self._rows, s, e)
+            if status == &quot;accepted&quot;:
+                self._rows.append((s, e))
+            return status
+
+    def snapshot(self):
+        with self._lock:
+            return tuple(sorted(self._rows))
+
+def contract(room):
+    assert room.snapshot() == ()
+    for pair, want in [((10,14),&quot;accepted&quot;), ((14,16),&quot;accepted&quot;),
+                       ((11,12),&quot;busy&quot;), ((3,3),&quot;invalid&quot;)]:
+        before = room.snapshot()
+        got = room.reserve(*pair)
+        after = room.snapshot()
+        expected = before + (pair,) if want == &quot;accepted&quot; else before
+        assert got == want and after == tuple(sorted(expected))
+        print(got, after)
+
+contract(Room())">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> threading <span class="py-kw">import</span> Lock
+
+<span class="py-kw">def</span> <span class="py-def">decide</span>(rows, s, e):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(s) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= s &lt; e &lt;= <span class="py-num">48</span>:
+        <span class="py-kw">return</span> <span class="py-str">&quot;invalid&quot;</span>
+    <span class="py-kw">if</span> <span class="py-bi">any</span>(<span class="py-bi">max</span>(s, a) &lt; <span class="py-bi">min</span>(e, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> rows):
+        <span class="py-kw">return</span> <span class="py-str">&quot;busy&quot;</span>
+    <span class="py-kw">return</span> <span class="py-str">&quot;accepted&quot;</span>
+
+<span class="py-kw">class</span> <span class="py-def">Room</span>:
+    <span class="py-kw">def</span> <span class="py-def">__init__</span>(self):
+        self._rows = []
+        self._lock = <span class="py-fn">Lock</span>()
+
+    <span class="py-kw">def</span> <span class="py-def">reserve</span>(self, s, e):
+        <span class="py-kw">with</span> self._lock:
+            status = <span class="py-fn">decide</span>(self._rows, s, e)
+            <span class="py-kw">if</span> status == <span class="py-str">&quot;accepted&quot;</span>:
+                self._rows.<span class="py-fn">append</span>((s, e))
+            <span class="py-kw">return</span> status
+
+    <span class="py-kw">def</span> <span class="py-def">snapshot</span>(self):
+        <span class="py-kw">with</span> self._lock:
+            <span class="py-kw">return</span> <span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(self._rows))
+
+<span class="py-kw">def</span> <span class="py-def">contract</span>(room):
+    <span class="py-kw">assert</span> room.<span class="py-fn">snapshot</span>() == ()
+    <span class="py-kw">for</span> pair, want <span class="py-kw">in</span> [((<span class="py-num">10</span>,<span class="py-num">14</span>),<span class="py-str">&quot;accepted&quot;</span>), ((<span class="py-num">14</span>,<span class="py-num">16</span>),<span class="py-str">&quot;accepted&quot;</span>),
+                       ((<span class="py-num">11</span>,<span class="py-num">12</span>),<span class="py-str">&quot;busy&quot;</span>), ((<span class="py-num">3</span>,<span class="py-num">3</span>),<span class="py-str">&quot;invalid&quot;</span>)]:
+        before = room.<span class="py-fn">snapshot</span>()
+        got = room.<span class="py-fn">reserve</span>(*pair)
+        after = room.<span class="py-fn">snapshot</span>()
+        expected = before + (pair,) <span class="py-kw">if</span> want == <span class="py-str">&quot;accepted&quot;</span> <span class="py-kw">else</span> before
+        <span class="py-kw">assert</span> got == want <span class="py-kw">and</span> after == <span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(expected))
+        <span class="py-bi">print</span>(got, after)
+
+<span class="py-fn">contract</span>(<span class="py-fn">Room</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>accepted ((10, 14),)
+accepted ((10, 14), (14, 16))
+busy ((10, 14), (14, 16))
+invalid ((10, 14), (14, 16))</code></pre></div>
+<p>快照由不可变的整数对元组组成。调用者无法借此追加未经检查的预约。排序也是读取约定的一部分。测试在每次调用后检查状态，从而验证 R3。数据库实现也可以在全新数据库上运行同一契约测试。</p>
+</div>
+<p>这把锁使同一进程中共享<strong>同一对象</strong>且遵守接口的线程串行访问。每次读取快照也使用这把锁。两个独立进程各用各的锁时没有这项保证。顺序契约测试无法证明线程安全，去掉锁后仍会通过。并发测试与审查受保护区域各有用途。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">隔离展示变化</span></div>
+<p>终端要显示中文，网页要显示英文。哪一部分应把 <code>busy</code> 映射为语句？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>展示适配器知道读者的语言。策略与契约测试应保留稳定的状态码。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">找出不安全的边界</span></div>
+<p>开发者分别给 <code>decide</code> 和 <code>append</code> 加锁。两个重叠请求还能同时成功吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>可以。两次检查都可能在任何一次追加之前分别获得并释放锁。应一起保护完整决策和有条件的插入。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">检查两种串行次序</span></div>
+<p>在空房间上执行例子中的重叠请求 A 和 B。按客户端顺序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>A</mi><mo separator="true">,</mo><mi>B</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(A,B)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>允许哪些响应组合？什么额外观察能约束次序？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>调用时间重叠时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>p</mi><mi>t</mi><mi>e</mi><mi>d</mi><mo separator="true">,</mo><mi>b</mi><mi>u</mi><mi>s</mi><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(accepted,busy)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mord mathnormal">cce</span><span class="mord mathnormal">pt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">d</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.0359em;">sy</span><span class="mclose">)</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mi>u</mi><mi>s</mi><mi>y</mi><mo separator="true">,</mo><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>p</mi><mi>t</mi><mi>e</mi><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(busy,accepted)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.0359em;">sy</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">cce</span><span class="mord mathnormal">pt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span> 都可能出现。若 B 开始调用之前 A 已完成，就只有第一种次序符合实际时间。还应验证快照只包含获胜的区间。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>初始时什么成立？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">空列表对已存预约满足 R1 与 R2。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有请求都合法。</button></li><li><button type="button" class="quiz-opt" data-i="2">下次写入一定成功。</button></li></ol><div class="quiz-expl" hidden>没有不合法或相互重叠的已存区间。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个操作需要共享锁？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">排版网页</button></li><li><button type="button" class="quiz-opt" data-i="1">最终检查与插入的整体</button></li><li><button type="button" class="quiz-opt" data-i="2">把标签翻译成中文</button></li></ol><div class="quiz-expl" hidden>过期的检查无法保证写入合法。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>顺序测试会漏掉什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">错误响应码</button></li><li><button type="button" class="quiz-opt" data-i="1">拒绝后列表发生变化</button></li><li><button type="button" class="quiz-opt" data-i="2">两次检查间的竞态</button></li></ol><div class="quiz-expl" hidden>它的调用在时间上从不重叠。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">把需求变成验收条件</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">用独立的判定依据测试</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

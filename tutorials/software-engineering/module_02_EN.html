@@ -1,0 +1,143 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Design the boundary that owns the invariant · Software Engineering</title>
+  <meta name="description" content="A web page and a kiosk both see a free room. Move the final decision and the write behind one operation that both clients must use.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#responsibilities"><span class="num">1</span><span class="side-t">Where does the rule live?</span></a><a href="#race"><span class="num">2</span><span class="side-t">Trace an interleaving before writing code</span></a><a href="#contract"><span class="num">3</span><span class="side-t">Replace the storage implementation</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Requirements and design</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Design the boundary that owns the invariant</h1>
+  <p class="module-lead">A web page and a kiosk both see a free room. Move the final decision and the write behind one operation that both clients must use.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Module 1 and simple Python classes</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate booking policy from storage and presentation</li><li>Identify the operation that must be atomic</li><li>Write a contract test that checks both responses and state</li></ul></section>
+  <div class="content"><span class="section-anchor" id="responsibilities"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Where does the rule live?</h2></div>
+<p>A <strong>module boundary</strong> groups decisions that change together and hides decisions its callers need not make. A calendar adapter turns a local date and time into slot numbers. The booking policy decides <code>invalid</code>, <code>busy</code> or <code>accepted</code>. A repository owns the stored intervals. The adapter can change its display format without changing the policy. A new storage engine should preserve the same visible results.</p>
+<p>State the <strong>invariant</strong> for one room. Every stored interval satisfies R1 and no two stored intervals overlap. An empty room satisfies both clauses. Given a valid state, refusing a request leaves the invariant true. Accepting preserves it if the new interval is valid and disjoint from every interval still present at insertion. The last phrase tells us where the design can fail.</p>
+<span class="section-anchor" id="race"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Trace an interleaving before writing code</h2></div>
+<div class="box box-example"><div class="box-label">Example 2.1<span class="box-title">Two successful checks</span></div>
+<p>Client A checks <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>4</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[4,7)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">)</span></span></span></span> against an empty list. B checks <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>5</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[5,6)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">)</span></span></span></span> against that same list. A inserts, then B inserts based on its stale decision. Both clients followed the prescribed two calls. The final state violates R2. Reliable individual reads and writes alone permit this schedule.</p>
+</div>
+<p>Expose <code>reserve(s,e)</code> with an <strong>atomic</strong> contract. From the outside, concurrent requests must look as though each took effect at a single point between its call and return. An availability query can remain useful for display. It cannot authorise the later write.</p>
+<span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Replace the storage implementation</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Apply one contract to a fresh room</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from threading import Lock
+
+def decide(rows, s, e):
+    if type(s) is not int or type(e) is not int or not 0 &lt;= s &lt; e &lt;= 48:
+        return &quot;invalid&quot;
+    if any(max(s, a) &lt; min(e, b) for a, b in rows):
+        return &quot;busy&quot;
+    return &quot;accepted&quot;
+
+class Room:
+    def __init__(self):
+        self._rows = []
+        self._lock = Lock()
+
+    def reserve(self, s, e):
+        with self._lock:
+            status = decide(self._rows, s, e)
+            if status == &quot;accepted&quot;:
+                self._rows.append((s, e))
+            return status
+
+    def snapshot(self):
+        with self._lock:
+            return tuple(sorted(self._rows))
+
+def contract(room):
+    assert room.snapshot() == ()
+    for pair, want in [((10,14),&quot;accepted&quot;), ((14,16),&quot;accepted&quot;),
+                       ((11,12),&quot;busy&quot;), ((3,3),&quot;invalid&quot;)]:
+        before = room.snapshot()
+        got = room.reserve(*pair)
+        after = room.snapshot()
+        expected = before + (pair,) if want == &quot;accepted&quot; else before
+        assert got == want and after == tuple(sorted(expected))
+        print(got, after)
+
+contract(Room())">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> threading <span class="py-kw">import</span> Lock
+
+<span class="py-kw">def</span> <span class="py-def">decide</span>(rows, s, e):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(s) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= s &lt; e &lt;= <span class="py-num">48</span>:
+        <span class="py-kw">return</span> <span class="py-str">&quot;invalid&quot;</span>
+    <span class="py-kw">if</span> <span class="py-bi">any</span>(<span class="py-bi">max</span>(s, a) &lt; <span class="py-bi">min</span>(e, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> rows):
+        <span class="py-kw">return</span> <span class="py-str">&quot;busy&quot;</span>
+    <span class="py-kw">return</span> <span class="py-str">&quot;accepted&quot;</span>
+
+<span class="py-kw">class</span> <span class="py-def">Room</span>:
+    <span class="py-kw">def</span> <span class="py-def">__init__</span>(self):
+        self._rows = []
+        self._lock = <span class="py-fn">Lock</span>()
+
+    <span class="py-kw">def</span> <span class="py-def">reserve</span>(self, s, e):
+        <span class="py-kw">with</span> self._lock:
+            status = <span class="py-fn">decide</span>(self._rows, s, e)
+            <span class="py-kw">if</span> status == <span class="py-str">&quot;accepted&quot;</span>:
+                self._rows.<span class="py-fn">append</span>((s, e))
+            <span class="py-kw">return</span> status
+
+    <span class="py-kw">def</span> <span class="py-def">snapshot</span>(self):
+        <span class="py-kw">with</span> self._lock:
+            <span class="py-kw">return</span> <span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(self._rows))
+
+<span class="py-kw">def</span> <span class="py-def">contract</span>(room):
+    <span class="py-kw">assert</span> room.<span class="py-fn">snapshot</span>() == ()
+    <span class="py-kw">for</span> pair, want <span class="py-kw">in</span> [((<span class="py-num">10</span>,<span class="py-num">14</span>),<span class="py-str">&quot;accepted&quot;</span>), ((<span class="py-num">14</span>,<span class="py-num">16</span>),<span class="py-str">&quot;accepted&quot;</span>),
+                       ((<span class="py-num">11</span>,<span class="py-num">12</span>),<span class="py-str">&quot;busy&quot;</span>), ((<span class="py-num">3</span>,<span class="py-num">3</span>),<span class="py-str">&quot;invalid&quot;</span>)]:
+        before = room.<span class="py-fn">snapshot</span>()
+        got = room.<span class="py-fn">reserve</span>(*pair)
+        after = room.<span class="py-fn">snapshot</span>()
+        expected = before + (pair,) <span class="py-kw">if</span> want == <span class="py-str">&quot;accepted&quot;</span> <span class="py-kw">else</span> before
+        <span class="py-kw">assert</span> got == want <span class="py-kw">and</span> after == <span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(expected))
+        <span class="py-bi">print</span>(got, after)
+
+<span class="py-fn">contract</span>(<span class="py-fn">Room</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>accepted ((10, 14),)
+accepted ((10, 14), (14, 16))
+busy ((10, 14), (14, 16))
+invalid ((10, 14), (14, 16))</code></pre></div>
+<p>The snapshot is an immutable tuple of integer pairs. A caller cannot use it to append an unchecked reservation. Sorting is part of this read contract. The test exercises R3 by inspecting state after each call. An implementation backed by a database can run the same contract with a fresh database.</p>
+</div>
+<p>This lock serialises cooperating threads using the <strong>same object</strong> in one process. Every snapshot also uses it. Two independent processes with separate locks do not share this guarantee. The sequential contract test cannot prove thread safety. It would also pass after removing the lock. A concurrency test and a review of the protected region serve different purposes.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Separate a display change</span></div>
+<p>The kiosk needs Chinese messages while the web client displays English. Which part should map <code>busy</code> to a sentence?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The presentation adapter knows the reader’s language. Preserve the stable status code in the policy and contract tests.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Find the unsafe boundary</span></div>
+<p>A developer locks <code>decide</code> and <code>append</code> separately. Can both overlapping requests still succeed?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Yes. Each check can acquire and release the lock before either append runs. Protect the entire decision and conditional insertion together.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Check both serial orders</span></div>
+<p>Run the overlapping requests A and B from the example against one empty room. What pairs of responses are allowed in client order <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>A</mi><mo separator="true">,</mo><mi>B</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>?</mtext></mo></mrow><annotation encoding="application/x-tex">(A,B)\mathclose{\text{?}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">?</span></span></span></span></span></span> What extra observation constrains the order?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Either <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>p</mi><mi>t</mi><mi>e</mi><mi>d</mi><mo separator="true">,</mo><mi>b</mi><mi>u</mi><mi>s</mi><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(accepted,busy)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mord mathnormal">cce</span><span class="mord mathnormal">pt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">d</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.0359em;">sy</span><span class="mclose">)</span></span></span></span> or <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>b</mi><mi>u</mi><mi>s</mi><mi>y</mi><mo separator="true">,</mo><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>p</mi><mi>t</mi><mi>e</mi><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(busy,accepted)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.0359em;">sy</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">cce</span><span class="mord mathnormal">pt</span><span class="mord mathnormal">e</span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span> is possible for overlapping calls. If A completed before B was even invoked, only the first order respects real time. Verify that the snapshot contains only the winning interval.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is initially true?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The empty list satisfies R1 and R2 for stored bookings.</button></li><li><button type="button" class="quiz-opt" data-i="1">Every request is valid.</button></li><li><button type="button" class="quiz-opt" data-i="2">The next write must succeed.</button></li></ol><div class="quiz-expl" hidden>There is no invalid or overlapping stored pair.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which operation needs the shared lock?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Formatting the page</button></li><li><button type="button" class="quiz-opt" data-i="1">The final check and insertion together</button></li><li><button type="button" class="quiz-opt" data-i="2">Converting a label to Chinese</button></li></ol><div class="quiz-expl" hidden>A stale check cannot justify a write.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the sequential test miss?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An invalid response code</button></li><li><button type="button" class="quiz-opt" data-i="1">A changed list after a refusal</button></li><li><button type="button" class="quiz-opt" data-i="2">A race between two checks</button></li></ol><div class="quiz-expl" hidden>Its calls never overlap in time.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Turn a request into acceptance criteria</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Tests with an independent oracle</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

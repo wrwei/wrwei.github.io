@@ -1,0 +1,186 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — reopen the lending desk · Databases</title>
+  <meta name="description" content="A checkout fails between two writes. Reopen the database file and report who has each camera, including the one that has never been borrowed.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="databases" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Databases</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which camera did you borrow?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What belongs in the same table?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Counting cameras with no loans<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When is a scan cheaper?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One query, several ways to join<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two clerks, one remaining camera<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — reopen the lending desk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">Define the observable result</span></a><a href="#replay"><span class="num">2</span><span class="side-t">Audit the failed handover</span></a><a href="#recovery"><span class="num">3</span><span class="side-t">What survived and why?</span></a><a href="#deliver"><span class="num">4</span><span class="side-t">Submit an audit trail</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a><a href="databases-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Databases · Transactions and recovery</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — reopen the lending desk</h1>
+  <p class="module-lead">A checkout fails between two writes. Reopen the database file and report who has each camera, including the one that has never been borrowed.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need The event schema, outer joins and transaction boundaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Encode an invariant about open loans</li><li>Inject a failure between two writes and verify rollback</li><li>Distinguish a reopen test from a crash recovery argument</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Define the observable result</h2></div>
+<p>Implement a desk for two devices. A checkout has a unique number, a unit, a borrower and a start day. Keep history after return. For each unit allow at most one row whose return day is missing. A return on the start day is valid. The desk processes events in chronological order and never edits historical dates. Checking arbitrary backdated intervals for overlap would require a stronger rule.</p>
+<p>Store the optional return day on the loan this time. A <strong>partial unique index</strong> on item covers just rows with <code>back IS NULL</code>. Two active loans for one camera would put the same key in that index twice. A return removes its row from the indexed subset while leaving the row in the table. We also require a receipt entry for each successful checkout issued through our service.</p>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Audit the failed handover</h2></div>
+<p>Predict who has camera 17 each time the program prints a report. Ada borrows it. Ben tries to borrow it while Ada still has it. After Ada returns it, the desk fails to issue Ben’s receipt, so he tries again. Camera 18 stays in the cupboard.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Interrupt the operation after its first write</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def connect(path):
+    db = sqlite3.connect(path, isolation_level=None)
+    db.execute('PRAGMA foreign_keys = ON')
+    return db
+
+def issue(db, number, who, day, fail=False):
+    db.execute('BEGIN')
+    try:
+        db.execute('INSERT INTO loan VALUES(?,17,?,?,NULL)',
+                   (number, who, day))
+        if fail:
+            raise RuntimeError('receipt unavailable')
+        db.execute('INSERT INTO receipt VALUES(?)', (number,))
+        db.execute('COMMIT')
+    except (RuntimeError, sqlite3.IntegrityError):
+        db.execute('ROLLBACK')
+        return False
+    return True
+
+def report(db):
+    return db.execute('''SELECT u.id,l.who FROM unit u
+        LEFT JOIN loan l ON l.item=u.id AND l.back IS NULL
+        ORDER BY u.id''').fetchall()
+
+with TemporaryDirectory() as tmp:
+    path = Path(tmp) / 'desk.db'
+    db = connect(path)
+    db.executescript('''
+    CREATE TABLE unit(id INTEGER PRIMARY KEY);
+    INSERT INTO unit VALUES (17),(18);
+    CREATE TABLE loan(id INTEGER PRIMARY KEY,
+        item INTEGER NOT NULL REFERENCES unit(id),
+        who TEXT NOT NULL, start INTEGER NOT NULL, back INTEGER,
+        CHECK(typeof(start) = 'integer' AND start &gt;= 1),
+        CHECK(back IS NULL OR (typeof(back) = 'integer' AND back &gt;= start)));
+    CREATE UNIQUE INDEX active ON loan(item) WHERE back IS NULL;
+    CREATE TABLE receipt(id INTEGER PRIMARY KEY REFERENCES loan(id));
+    ''')
+    issued = issue(db, 81, 'Ada', 1)
+    assert issued
+    issued = issue(db, 82, 'Ben', 2)
+    assert not issued
+    print(report(db))
+    db.execute('UPDATE loan SET back=3 WHERE id=81 AND back IS NULL')
+    issued = issue(db, 82, 'Ben', 4, True)
+    assert not issued
+    print(report(db))
+    issued = issue(db, 82, 'Ben', 4)
+    assert issued
+    db.close()
+    db = connect(path)
+    print(report(db))
+    assert db.execute('SELECT COUNT(*) FROM loan').fetchone() == (2,)
+    assert db.execute('SELECT COUNT(*) FROM receipt').fetchone() == (2,)
+    db.close()">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+<span class="py-kw">def</span> <span class="py-def">connect</span>(path):
+    db = sqlite3.<span class="py-fn">connect</span>(path, isolation_level=<span class="py-kw">None</span>)
+    db.<span class="py-fn">execute</span>(<span class="py-str">'PRAGMA foreign_keys = ON'</span>)
+    <span class="py-kw">return</span> db
+
+<span class="py-kw">def</span> <span class="py-def">issue</span>(db, number, who, day, fail=<span class="py-kw">False</span>):
+    db.<span class="py-fn">execute</span>(<span class="py-str">'BEGIN'</span>)
+    <span class="py-kw">try</span>:
+        db.<span class="py-fn">execute</span>(<span class="py-str">'INSERT INTO loan VALUES(?,17,?,?,NULL)'</span>,
+                   (number, who, day))
+        <span class="py-kw">if</span> fail:
+            <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">'receipt unavailable'</span>)
+        db.<span class="py-fn">execute</span>(<span class="py-str">'INSERT INTO receipt VALUES(?)'</span>, (number,))
+        db.<span class="py-fn">execute</span>(<span class="py-str">'COMMIT'</span>)
+    <span class="py-kw">except</span> (RuntimeError, sqlite3.IntegrityError):
+        db.<span class="py-fn">execute</span>(<span class="py-str">'ROLLBACK'</span>)
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(db):
+    <span class="py-kw">return</span> db.<span class="py-fn">execute</span>(<span class="py-str">'''SELECT u.id,l.who FROM unit u
+        LEFT JOIN loan l ON l.item=u.id AND l.back IS NULL
+        ORDER BY u.id'''</span>).<span class="py-fn">fetchall</span>()
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> tmp:
+    path = <span class="py-fn">Path</span>(tmp) / <span class="py-str">'desk.db'</span>
+    db = <span class="py-fn">connect</span>(path)
+    db.<span class="py-fn">executescript</span>(<span class="py-str">'''
+    CREATE TABLE unit(id INTEGER PRIMARY KEY);
+    INSERT INTO unit VALUES (17),(18);
+    CREATE TABLE loan(id INTEGER PRIMARY KEY,
+        item INTEGER NOT NULL REFERENCES unit(id),
+        who TEXT NOT NULL, start INTEGER NOT NULL, back INTEGER,
+        CHECK(typeof(start) = 'integer' AND start &gt;= 1),
+        CHECK(back IS NULL OR (typeof(back) = 'integer' AND back &gt;= start)));
+    CREATE UNIQUE INDEX active ON loan(item) WHERE back IS NULL;
+    CREATE TABLE receipt(id INTEGER PRIMARY KEY REFERENCES loan(id));
+    '''</span>)
+    issued = <span class="py-fn">issue</span>(db, <span class="py-num">81</span>, <span class="py-str">'Ada'</span>, <span class="py-num">1</span>)
+    <span class="py-kw">assert</span> issued
+    issued = <span class="py-fn">issue</span>(db, <span class="py-num">82</span>, <span class="py-str">'Ben'</span>, <span class="py-num">2</span>)
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> issued
+    <span class="py-bi">print</span>(<span class="py-fn">report</span>(db))
+    db.<span class="py-fn">execute</span>(<span class="py-str">'UPDATE loan SET back=3 WHERE id=81 AND back IS NULL'</span>)
+    issued = <span class="py-fn">issue</span>(db, <span class="py-num">82</span>, <span class="py-str">'Ben'</span>, <span class="py-num">4</span>, <span class="py-kw">True</span>)
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> issued
+    <span class="py-bi">print</span>(<span class="py-fn">report</span>(db))
+    issued = <span class="py-fn">issue</span>(db, <span class="py-num">82</span>, <span class="py-str">'Ben'</span>, <span class="py-num">4</span>)
+    <span class="py-kw">assert</span> issued
+    db.<span class="py-fn">close</span>()
+    db = <span class="py-fn">connect</span>(path)
+    <span class="py-bi">print</span>(<span class="py-fn">report</span>(db))
+    <span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT COUNT(*) FROM loan'</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">2</span>,)
+    <span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT COUNT(*) FROM receipt'</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">2</span>,)
+    db.<span class="py-fn">close</span>()</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[(17, 'Ada'), (18, None)]
+[(17, None), (18, None)]
+[(17, 'Ben'), (18, None)]</code></pre></div>
+<p>The first refusal protects Ada. The second reverses an insert that had already succeeded. Reusing 82 succeeds because its uncommitted row was removed. The final join keeps both units. The foreign key alone ensures every receipt has a loan. The reverse direction relies on the transaction and on having no other writers bypass it.</p>
+</div>
+<span class="section-anchor" id="recovery"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What survived and why?</h2></div>
+<p>The experiment triggers an exception, rolls back explicitly and closes normally. To reason about sudden power loss, consider a separate simplified <strong>write-ahead log</strong> model. Committed updates may still be absent from data pages. Assume uncommitted data never reaches those pages, the log is durable through each acknowledged commit, and each redo record describes the new value. On restart, replay committed updates in log order from a known checkpoint. A log with “81 returned”, commit, “82 borrowed” and no later commit restores only the return. Overwriting with final values in replay order makes repeating the whole replay safe. Systems that allow uncommitted pages on disk also need a way to undo or hide them.</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Submit an audit trail</h2></div>
+<p>Generalise <code>issue</code> to accept an item. Add a return operation that checks its affected row count. Submit the schema, a table of expected and observed outcomes for duplicate checkout, a return dated before checkout, repeated return and failed receipt, plus an audit query for loans without receipts. State which assertions depend on the service.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Why two rows?</span></div>
+<p>After reopening, why does the history contain two loans when the report contains one name?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Loan 81 remains with back equal to 3. Only 82 satisfies the join condition. Unit 18 gets a placeholder with no name.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A second return</span></div>
+<p>Give a conditional update for return day d and loan n. What happens if it runs twice with valid inputs?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Bind (d,n) to <code>UPDATE loan SET back=? WHERE id=? AND back IS NULL</code>. The first change removes the active entry. The second affects zero rows. Report that separately from an invalid earlier date rejected by CHECK.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Find an audit gap</span></div>
+<p>A different writer inserts a valid loan but no receipt. Give a query that reveals it. Can the earlier count check locate the row?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Use <code>SELECT id FROM loan l WHERE NOT EXISTS (SELECT 1 FROM receipt r WHERE r.id=l.id)</code>. With the given keys and enforced references, a count mismatch signals a gap, but only the query lists which IDs are missing.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which rows enter the unique index?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every historical loan</button></li><li><button type="button" class="quiz-opt" data-i="1">Loans with no return day</button></li><li><button type="button" class="quiz-opt" data-i="2">Only returned loans</button></li></ol><div class="quiz-expl" hidden>The index predicate selects the active subset.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>The receipt fails before commit. Which loan survives this attempt?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only the earlier history</button></li><li><button type="button" class="quiz-opt" data-i="1">An active loan for Ben</button></li><li><button type="button" class="quiz-opt" data-i="2">Both active loans</button></li></ol><div class="quiz-expl" hidden>Rollback reverses this transaction’s insert.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the reopen test demonstrate directly?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every disk failure is recoverable.</button></li><li><button type="button" class="quiz-opt" data-i="1">The engine uses the simplified log algorithm.</button></li><li><button type="button" class="quiz-opt" data-i="2">Committed rows persist across a normal close here.</button></li></ol><div class="quiz-expl" hidden>No actual power failure occurred.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Two clerks, one remaining camera</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

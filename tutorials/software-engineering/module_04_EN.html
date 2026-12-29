@@ -1,0 +1,115 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Change a data format while old clients still run · Software Engineering</title>
+  <meta name="description" content="An older calendar stores the last occupied slot. The new service stores the first free one. Plan a migration that can pause, restart and roll back without shifting any booking.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#preserve"><span class="num">1</span><span class="side-t">Decide what must stay the same</span></a><a href="#rollout"><span class="num">2</span><span class="side-t">Expand, migrate, contract</span></a><a href="#restart"><span class="num">3</span><span class="side-t">Make repeated runs safe</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Testing and change</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Change a data format while old clients still run</h1>
+  <p class="module-lead">An older calendar stores the last occupied slot. The new service stores the first free one. Plan a migration that can pause, restart and roll back without shifting any booking.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Modules 1–3 and dictionary records</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish a refactoring from a visible behaviour change</li><li>Design a compatibility window for two formats</li><li>Check an idempotent conversion against a behavioural invariant</li></ul></section>
+  <div class="content"><span class="section-anchor" id="preserve"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Decide what must stay the same</h2></div>
+<p>A <strong>refactoring</strong> changes internal structure while preserving specified observable behaviour. A public format change is visible to clients, so an internal refactoring alone cannot make it compatible. Here a legacy record stores <code>start</code> and inclusive <code>last</code>. Our current domain model uses <code>start</code> and exclusive <code>end</code>. Keep the booking identity and the set of occupied slots fixed across conversion.</p>
+<div class="box box-example"><div class="box-label">Example 4.1<span class="box-title">Test the edge before the middle</span></div>
+<p>A legacy record with <code>start=47</code> and <code>last=47</code> occupies one slot. The new end is 48. Copying the old value into <code>end</code> would create an empty booking. For every valid legacy record <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>l</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(s,l)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose">)</span></span></span></span> the equality <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>s</mi><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>l</mi><mo stretchy="false">}</mo><mo>=</mo><mo stretchy="false">[</mo><mi>s</mi><mo separator="true">,</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>∩</mo><mi mathvariant="double-struck">Z</mi></mrow><annotation encoding="application/x-tex">\{s,\ldots,l\}=[s,l+1)\cap\mathbb Z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord mathbb">Z</span></span></span></span> explains the conversion.</p>
+</div>
+<span class="section-anchor" id="rollout"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Expand, migrate, contract</h2></div>
+<p>First allow both fields in storage. Deploy readers that understand old records. For new writes, use one adapter that saves both fields atomically. Drain or adapt old writers before filling existing records. Otherwise an older writer could change <code>last</code> while leaving a stale <code>end</code>. If clients reject unknown fields, translate at the boundary and send each client only the version it understands.</p>
+<p>Backfill small batches and verify the invariant. Use a version check or a transaction so a concurrent edit cannot be overwritten by stale backfill data. After all readers use the new field, keep the old representation through the agreed rollback window. Remove it only after confirming that no running or rollback version still requires it.</p>
+<span class="section-anchor" id="restart"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Make repeated runs safe</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Backfill and validate every legal legacy interval</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def expand(row):
+    s, last = row[&quot;start&quot;], row[&quot;last&quot;]
+    if type(s) is not int or type(last) is not int or not 0 &lt;= s &lt;= last &lt; 48:
+        raise ValueError(&quot;invalid legacy row&quot;)
+    end = last + 1
+    if &quot;end&quot; in row and (type(row[&quot;end&quot;]) is not int or row[&quot;end&quot;] != end):
+        raise ValueError(&quot;conflicting fields&quot;)
+    return {**row, &quot;end&quot;: end}
+
+checked = 0
+for s in range(48):
+    for last in range(s, 48):
+        record = {&quot;id&quot;: checked, &quot;start&quot;: s, &quot;last&quot;: last}
+        new = expand(record)
+        assert expand(new) == new and new[&quot;id&quot;] == checked
+        assert list(range(s, last+1)) == list(range(new[&quot;start&quot;], new[&quot;end&quot;]))
+        checked += 1
+print(checked, new)
+try:
+    expand({&quot;start&quot;: 8, &quot;last&quot;: 9, &quot;end&quot;: 9})
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError(&quot;disagreement hidden&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">expand</span>(row):
+    s, last = row[<span class="py-str">&quot;start&quot;</span>], row[<span class="py-str">&quot;last&quot;</span>]
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(s) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-bi">type</span>(last) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= s &lt;= last &lt; <span class="py-num">48</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;invalid legacy row&quot;</span>)
+    end = last + <span class="py-num">1</span>
+    <span class="py-kw">if</span> <span class="py-str">&quot;end&quot;</span> <span class="py-kw">in</span> row <span class="py-kw">and</span> (<span class="py-bi">type</span>(row[<span class="py-str">&quot;end&quot;</span>]) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> row[<span class="py-str">&quot;end&quot;</span>] != end):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;conflicting fields&quot;</span>)
+    <span class="py-kw">return</span> {**row, <span class="py-str">&quot;end&quot;</span>: end}
+
+checked = <span class="py-num">0</span>
+<span class="py-kw">for</span> s <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">48</span>):
+    <span class="py-kw">for</span> last <span class="py-kw">in</span> <span class="py-bi">range</span>(s, <span class="py-num">48</span>):
+        record = {<span class="py-str">&quot;id&quot;</span>: checked, <span class="py-str">&quot;start&quot;</span>: s, <span class="py-str">&quot;last&quot;</span>: last}
+        new = <span class="py-fn">expand</span>(record)
+        <span class="py-kw">assert</span> <span class="py-fn">expand</span>(new) == new <span class="py-kw">and</span> new[<span class="py-str">&quot;id&quot;</span>] == checked
+        <span class="py-kw">assert</span> <span class="py-bi">list</span>(<span class="py-bi">range</span>(s, last+<span class="py-num">1</span>)) == <span class="py-bi">list</span>(<span class="py-bi">range</span>(new[<span class="py-str">&quot;start&quot;</span>], new[<span class="py-str">&quot;end&quot;</span>]))
+        checked += <span class="py-num">1</span>
+<span class="py-bi">print</span>(checked, new)
+<span class="py-kw">try</span>:
+    <span class="py-fn">expand</span>({<span class="py-str">&quot;start&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;last&quot;</span>: <span class="py-num">9</span>, <span class="py-str">&quot;end&quot;</span>: <span class="py-num">9</span>})
+<span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+    <span class="py-bi">print</span>(error)
+<span class="py-kw">else</span>:
+    <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;disagreement hidden&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>1176 {'id': 1175, 'start': 47, 'last': 47, 'end': 48}
+conflicting fields</code></pre></div>
+<p>For valid records the conversion <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> satisfies <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">f(f(r))=f(r)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This is <strong>idempotence</strong>. The test checks all valid intervals for this day size, plus one conflicting record. It makes no claim about a live database. The function expects the old fields during the compatibility window. Once they are removed this particular backfill job must also be retired.</p>
+</div>
+<p>A reviewable change set separates the new reader, the writer switch, backfill and field removal. For each change record the precondition, evidence and reversal plan. A command that restores an older executable cannot recreate deleted data.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Convert the two ends</span></div>
+<p>A legacy booking starts at 0 and has <code>last=2</code>. Give its new end and length.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The occupied slots are 0, 1 and 2. The exclusive end and length are both 3.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Detect repeated increment</span></div>
+<p>An alternative implementation adds one to <code>end</code> if present, otherwise one to <code>last</code>. Explain its failure starting with <code>last=10</code> alone.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The first run produces 11 and the second 12. A retry silently adds a slot. The stable source field must determine the result on every run.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Simulate an old writer</span></div>
+<p>A row has <code>last=12</code> and <code>end=13</code>. An old writer changes <code>last</code> to 15. Why is preferring <code>end</code> dangerous?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A legacy reader considers slots 13 through 15 occupied while the newer reader might offer them to another club. Treat the mismatch as a conflict and reconcile against the authoritative change history before allowing new reservations there.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is preserved across this migration?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The spelling of each field</button></li><li><button type="button" class="quiz-opt" data-i="1">The number of fields</button></li><li><button type="button" class="quiz-opt" data-i="2">The occupied slot set</button></li></ol><div class="quiz-expl" hidden>The same booking must reserve the same time.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>When can the legacy field be removed?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Once active and rollback versions no longer need it</button></li><li><button type="button" class="quiz-opt" data-i="1">After one row is converted</button></li><li><button type="button" class="quiz-opt" data-i="2">Before deploying readers</button></li></ol><div class="quiz-expl" hidden>Old code may still need the original representation.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does idempotence give here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Freedom from concurrent edits</button></li><li><button type="button" class="quiz-opt" data-i="1">No further change on reapplying the conversion</button></li><li><button type="button" class="quiz-opt" data-i="2">Proof that every record is valid</button></li></ol><div class="quiz-expl" hidden>It describes repeated application to the same result.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Tests with an independent oracle</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">A retry is part of the interface</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

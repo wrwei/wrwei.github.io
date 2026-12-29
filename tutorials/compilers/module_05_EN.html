@@ -1,0 +1,126 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Optimisation under an explicit contract · Compilers</title>
+  <meta name="description" content="Two paths produce a result. Decide whether replacing it with 7 is safe, then work backwards to remove computations nobody uses.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Compilers</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>From characters to tokens<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>A parser with a stopping rule<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Resolve each use to its declaration<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Intermediate code and control flow<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Optimisation under an explicit contract<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Choose an order that fits the registers<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a compiler with two paths to the answer<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#constants"><span class="num">1</span><span class="side-t">Prove the value first</span></a><a href="#live"><span class="num">2</span><span class="side-t">Start from an observation</span></a><a href="#boundaries"><span class="num">3</span><span class="side-t">What else could be observed?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="compilers-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Compilers · Intermediate code</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Optimisation under an explicit contract</h1>
+  <p class="module-lead">Two paths produce a result. Decide whether replacing it with 7 is safe, then work backwards to remove computations nobody uses.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Three-address code and branches from Module 4</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Propagate constants through reachable inputs to a join</li><li>Compute live names for straight-line code</li><li>Find a counterexample when a rewrite ignores an effect</li></ul></section>
+  <div class="content"><span class="section-anchor" id="constants"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Prove the value first</h2></div>
+<p><strong>Constant folding</strong> evaluates an operation with known operands during compilation. <strong>Constant propagation</strong> passes a known value to its uses. In <code>t0 = 2 + 3</code>, <code>t1 = t0 - 1</code>, <code>t2 = t0 * t1</code>, first fold the sum to 5. Substitute 5 into the next operations. Folding again gives 4 and then 20. Mathematical integers have the same arithmetic at compile time and at run time in our model.</p>
+<div class="box box-example"><div class="box-label">Example 5.1<span class="box-title">Agreement at a join</span></div>
+<p>In Module 4 the incoming values were <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> and 7. Knowing only that <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> is an integer leaves the result unknown. With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">n=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> the T edge alone is reachable and its value is 7. If a source contract guarantees <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">n\in\{0,6\}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> both edges can be taken, yet each supplies 7. In that case return 14 directly. Check <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> to see why the contract matters.</p>
+</div>
+<span class="section-anchor" id="live"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Start from an observation</h2></div>
+<p>A name is <strong>live</strong> at a point if some path from there uses its current value before replacing it. In one straight-line block with a return, start with the returned name. Scan instructions backwards. If the destination is needed, keep its definition, remove the destination from the needed set and add the operands that are names. If the destination is unused and the operation is pure and total, delete it without adding its operands.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare original and shortened blocks</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from operator import add, sub, mul
+
+ops = {&quot;+&quot;: add, &quot;-&quot;: sub, &quot;*&quot;: mul}
+code = [(&quot;a&quot;, &quot;+&quot;, &quot;n&quot;, 1), (&quot;b&quot;, &quot;*&quot;, &quot;a&quot;, 9),
+        (&quot;c&quot;, &quot;-&quot;, &quot;a&quot;, 3), (&quot;d&quot;, &quot;+&quot;, &quot;b&quot;, 2),
+        (&quot;result&quot;, &quot;*&quot;, &quot;c&quot;, 2)]
+
+def prune(block):
+    needed = {&quot;result&quot;}
+    kept = []
+    for dst, op, x, y in reversed(block):
+        if dst in needed:
+            kept.append((dst, op, x, y))
+            needed.remove(dst)
+            needed.update(v for v in (x, y) if isinstance(v, str))
+    return kept[::-1]
+
+def run(block, n):
+    env = {&quot;n&quot;: n}
+    def get(v):
+        return env[v] if isinstance(v, str) else v
+    for dst, op, x, y in block:
+        env[dst] = ops[op](get(x), get(y))
+    return env[&quot;result&quot;]
+
+short = prune(code)
+print(short)
+for n in range(-20, 21):
+    assert run(short, n) == run(code, n) == 2 * (n - 2)
+print(run(short, 8))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> operator <span class="py-kw">import</span> add, sub, mul
+
+ops = {<span class="py-str">&quot;+&quot;</span>: add, <span class="py-str">&quot;-&quot;</span>: sub, <span class="py-str">&quot;*&quot;</span>: mul}
+code = [(<span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;n&quot;</span>, <span class="py-num">1</span>), (<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;*&quot;</span>, <span class="py-str">&quot;a&quot;</span>, <span class="py-num">9</span>),
+        (<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;-&quot;</span>, <span class="py-str">&quot;a&quot;</span>, <span class="py-num">3</span>), (<span class="py-str">&quot;d&quot;</span>, <span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;b&quot;</span>, <span class="py-num">2</span>),
+        (<span class="py-str">&quot;result&quot;</span>, <span class="py-str">&quot;*&quot;</span>, <span class="py-str">&quot;c&quot;</span>, <span class="py-num">2</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">prune</span>(block):
+    needed = {<span class="py-str">&quot;result&quot;</span>}
+    kept = []
+    <span class="py-kw">for</span> dst, op, x, y <span class="py-kw">in</span> <span class="py-bi">reversed</span>(block):
+        <span class="py-kw">if</span> dst <span class="py-kw">in</span> needed:
+            kept.<span class="py-fn">append</span>((dst, op, x, y))
+            needed.<span class="py-fn">remove</span>(dst)
+            needed.<span class="py-fn">update</span>(v <span class="py-kw">for</span> v <span class="py-kw">in</span> (x, y) <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(v, str))
+    <span class="py-kw">return</span> kept[::-<span class="py-num">1</span>]
+
+<span class="py-kw">def</span> <span class="py-def">run</span>(block, n):
+    env = {<span class="py-str">&quot;n&quot;</span>: n}
+    <span class="py-kw">def</span> <span class="py-def">get</span>(v):
+        <span class="py-kw">return</span> env[v] <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(v, str) <span class="py-kw">else</span> v
+    <span class="py-kw">for</span> dst, op, x, y <span class="py-kw">in</span> block:
+        env[dst] = ops[op](<span class="py-fn">get</span>(x), <span class="py-fn">get</span>(y))
+    <span class="py-kw">return</span> env[<span class="py-str">&quot;result&quot;</span>]
+
+short = <span class="py-fn">prune</span>(code)
+<span class="py-bi">print</span>(short)
+<span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(-<span class="py-num">20</span>, <span class="py-num">21</span>):
+    <span class="py-kw">assert</span> <span class="py-fn">run</span>(short, n) == <span class="py-fn">run</span>(code, n) == <span class="py-num">2</span> * (n - <span class="py-num">2</span>)
+<span class="py-bi">print</span>(<span class="py-fn">run</span>(short, <span class="py-num">8</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[('a', '+', 'n', 1), ('c', '-', 'a', 3), ('result', '*', 'c', 2)]
+12</code></pre></div>
+<p>The scan deletes <code>d</code> first. That removes the only use of <code>b</code>, so <code>b</code> can go too. The retained chain computes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2((n+1)-3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">((</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> for every integer <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The algebra supplies a general argument beyond the 41 tested inputs.</p>
+</div>
+<span class="section-anchor" id="boundaries"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What else could be observed?</h2></div>
+<p>Suppose a new <code>read</code> instruction advances an input stream. Delete an unused first read from a program returning its second read. On stream <code>[8, 3]</code> the result changes from 3 to 8. Similarly, deleting a possibly failing division can remove an observable error. The pass above is limited to valid straight-line input and total integer operations. Branches require combining successor information, and loops can require repeated analysis.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Dead or alive?</span></div>
+<p>Which names are needed immediately before <code>c</code> is defined in the pruned program?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Only <code>a</code>. The definition of <code>c</code> consumes <code>a</code> and the literal 3. The final multiply requires only <code>c</code> and a literal.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A false constant</span></div>
+<p>For the join example, how large is the error from returning 14 on input 1?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The nonzero path returns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1+1)\cdot2=4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The replacement is 10 too high.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Transfer across a branch</span></div>
+<p>A value is needed on one possible successor and unused on the other. Should a conservative liveness analysis take the union or intersection of the successor sets?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Take the union. One possible future use is enough to keep the value. Intersection could erase the only definition available to the first successor. Account for phi uses on the corresponding incoming edges.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is folding?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Computing a known operation early</button></li><li><button type="button" class="quiz-opt" data-i="1">Renaming a variable</button></li><li><button type="button" class="quiz-opt" data-i="2">Choosing a path randomly</button></li></ol><div class="quiz-expl" hidden>Both operands must have the required known values here.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which direction finds unused results here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Alphabetical order</button></li><li><button type="button" class="quiz-opt" data-i="1">Source line length order</button></li><li><button type="button" class="quiz-opt" data-i="2">Backwards from the return</button></li></ol><div class="quiz-expl" hidden>A later use makes an earlier result necessary.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which deletion needs extra justification?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Unused pure addition</button></li><li><button type="button" class="quiz-opt" data-i="1">Unused stream read</button></li><li><button type="button" class="quiz-opt" data-i="2">Unused pure multiplication</button></li></ol><div class="quiz-expl" hidden>The read changes later observations.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Intermediate code and control flow</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Choose an order that fits the registers</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>从字符到词法单元 · 编译原理</title>
+  <meta name="description" content="变量名 letter 以关键字 let 开头。设计一个扫描器，既保留完整的名字，又能准确定位多余字符。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">编译原理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#language"><span class="num">1</span><span class="side-t">先规定程序能表达什么</span></a><a href="#longest"><span class="num">2</span><span class="side-t">下一个字符属于谁？</span></a><a href="#spans"><span class="num">3</span><span class="side-t">不要跳过输入中的缺口</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">编译原理 · 读懂程序</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>从字符到词法单元</h1>
+  <p class="module-lead">变量名 letter 以关键字 let 开头。设计一个扫描器，既保留完整的名字，又能准确定位多余字符。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 Python 中的字符串、循环和列表</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分扫描器、语法分析器与代码生成器的任务</li><li>按最长合法前缀划定词法单元的边界</li><li>在不丢失前面输入的情况下报告词法错误</li></ul></section>
+  <div class="content"><span class="section-anchor" id="language"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先规定程序能表达什么</h2></div>
+<p>我们的小语言有十进制整数、名字、<code>+</code>、<code>-</code>、<code>*</code> 和括号。<code>let x = a in b</code> 先求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 的值，再在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 中把这个值绑定到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span><code>if c then a else b</code> 在条件为非零整数时选择第一分支，为零时选择第二分支。算术采用数学整数。从 <code>let x = 2 + 3 in x * (x - 1)</code> 入手，预期答案为 20。</p>
+<p><strong>编译器</strong>把源程序翻译为目标程序。<strong>扫描器</strong>把字符转换成词法单元，<strong>语法分析器</strong>再把它们组织成树。分析阶段确定名字的含义。后续各趟可以把树变成明确的指令，在给定假设下改进指令，并分配机器资源。每个边界都需要办法识别不合法的输入或错误的翻译。</p>
+<span class="section-anchor" id="longest"></span>
+<div class="section-header"><span class="section-num">2</span><h2>下一个字符属于谁？</h2></div>
+<p>标识符以 ASCII 字母或下划线开头，后续可以是这些字符或十进制数字。数值记号是非空的 ASCII 数字串。减号始终单独成一个词法单元。保留 <code>let</code>、<code>in</code>、<code>if</code>、<code>then</code> 和 <code>else</code>。忽略词法单元之间的空格、制表符、回车和换行。</p>
+<div class="box box-example"><div class="box-label">例 1.1<span class="box-title">前缀不代表完整名字</span></div>
+<p>在 <code>letter-12</code> 的偏移 0 处，<code>let</code> 和 <code>letter</code> 看起来都合理。先读完最长的名字，再查关键字集合。三个左闭右开区间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">[0,6)\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>6</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[6,7)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>7</mn><mo separator="true">,</mo><mn>9</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[7,9)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">9</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>长度之和为九。先取 <code>let</code> 的扫描器会把一个变量拆成两个词法单元。</p>
+</div>
+<span class="section-anchor" id="spans"></span>
+<div class="section-header"><span class="section-num">3</span><h2>不要跳过输入中的缺口</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">要求每次匹配都从当前位置开始</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+
+word = re.compile(r&quot;[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[()+*=-]|[ \t\r\n]+&quot;)
+keywords = {&quot;let&quot;, &quot;in&quot;, &quot;if&quot;, &quot;then&quot;, &quot;else&quot;}
+
+def scan(text):
+    i = 0
+    while i &lt; len(text):
+        match = word.match(text, i)
+        if not match:
+            raise ValueError(f&quot;unexpected {text[i]!r} at {i}&quot;)
+        s = match.group()
+        if not s.isspace():
+            kind = (&quot;int&quot; if s.isdigit() else s if s in keywords or
+                    s in &quot;()+*=-&quot; else &quot;id&quot;)
+            yield kind, s, i, match.end()
+        i = match.end()
+
+for text in [&quot;letter-12&quot;, &quot;let k2 = 03 in k2&quot;, &quot;2 @ 4&quot;]:
+    try:
+        for token in scan(text):
+            print(token)
+            _, spelling, lo, hi = token
+            assert spelling == text[lo:hi]
+    except ValueError as error:
+        print(error)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+
+word = re.<span class="py-fn">compile</span>(<span class="py-str">r&quot;[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[()+*=-]|[ \t\r\n]+&quot;</span>)
+keywords = {<span class="py-str">&quot;let&quot;</span>, <span class="py-str">&quot;in&quot;</span>, <span class="py-str">&quot;if&quot;</span>, <span class="py-str">&quot;then&quot;</span>, <span class="py-str">&quot;else&quot;</span>}
+
+<span class="py-kw">def</span> <span class="py-def">scan</span>(text):
+    i = <span class="py-num">0</span>
+    <span class="py-kw">while</span> i &lt; <span class="py-bi">len</span>(text):
+        <span class="py-kw">match</span> = word.<span class="py-kw">match</span>(text, i)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-kw">match</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">f&quot;unexpected {text[i]!r} at {i}&quot;</span>)
+        s = <span class="py-kw">match</span>.<span class="py-fn">group</span>()
+        <span class="py-kw">if</span> <span class="py-kw">not</span> s.<span class="py-fn">isspace</span>():
+            kind = (<span class="py-str">&quot;int&quot;</span> <span class="py-kw">if</span> s.<span class="py-fn">isdigit</span>() <span class="py-kw">else</span> s <span class="py-kw">if</span> s <span class="py-kw">in</span> keywords <span class="py-kw">or</span>
+                    s <span class="py-kw">in</span> <span class="py-str">&quot;()+*=-&quot;</span> <span class="py-kw">else</span> <span class="py-str">&quot;id&quot;</span>)
+            <span class="py-kw">yield</span> kind, s, i, <span class="py-kw">match</span>.<span class="py-fn">end</span>()
+        i = <span class="py-kw">match</span>.<span class="py-fn">end</span>()
+
+<span class="py-kw">for</span> text <span class="py-kw">in</span> [<span class="py-str">&quot;letter-12&quot;</span>, <span class="py-str">&quot;let k2 = 03 in k2&quot;</span>, <span class="py-str">&quot;2 @ 4&quot;</span>]:
+    <span class="py-kw">try</span>:
+        <span class="py-kw">for</span> token <span class="py-kw">in</span> <span class="py-fn">scan</span>(text):
+            <span class="py-bi">print</span>(token)
+            _, spelling, lo, hi = token
+            <span class="py-kw">assert</span> spelling == text[lo:hi]
+    <span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('id', 'letter', 0, 6)
+('-', '-', 6, 7)
+('int', '12', 7, 9)
+('let', 'let', 0, 3)
+('id', 'k2', 4, 6)
+('=', '=', 7, 8)
+('int', '03', 9, 11)
+('in', 'in', 12, 14)
+('id', 'k2', 15, 17)
+('int', '2', 0, 1)
+unexpected '@' at 2</code></pre></div>
+<p>一个词法单元保存类别、原始拼写及起止偏移。<code>03</code> 的数值是 3，但拼写会保留。生成器先交出 2 对应的词法单元，然后在偏移 2 处报错。若在任意位置搜索下一个匹配，就可能跳过出错的字符。</p>
+</div>
+<p>Python 的正则表达式按顺序尝试分支，选取第一个成功的分支。这里四个分支的首字符集合互不相交，各重复字符类又是贪婪匹配。因此程序对<strong>这套</strong>词汇实现了最长前缀策略。加入 <code>==</code> 时需要重新考虑顺序。每次匹配成功后偏移都增大，因此扫描会终止。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">名字在哪里？</span></div>
+<p>在关键字后有两个空格的 <code>let  a1=8</code> 中求标识符区间。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>关键字占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[0,3)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>空格占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>3</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[3,5)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两个字符的名字占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>5</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[5,7)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">词法错误还是语法错误？</span></div>
+<p>扫描器会拒绝 <code>2x + 4</code> 吗？该语言没有隐式乘法。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>数字串在 <code>x</code> 之前结束。两个词法单元都合法。相邻操作数之间缺少运算符，应由语法分析器拒绝。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">扩展标点符号</span></div>
+<p>如何同时扫描 <code>=</code> 和 <code>==</code>，并将 <code>===</code> 分为两个词法单元？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>先尝试双字符的 <code>==</code>，再尝试单字符分支，并把该拼写明确归类为运算符。第三个字符处只能匹配短形式，因此结果依次为 <code>==</code> 和 <code>=</code>。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div><code>if2</code> 是什么类别？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">关键字</button></li><li><button type="button" class="quiz-opt" data-i="1">标识符</button></li><li><button type="button" class="quiz-opt" data-i="2">整数</button></li></ol><div class="quiz-expl" hidden>读完整个名字后才分类。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>为何保留源代码区间？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">选择整数位宽</button></li><li><button type="button" class="quiz-opt" data-i="1">对表达式求值</button></li><li><button type="button" class="quiz-opt" data-i="2">定位原始拼写</button></li></ol><div class="quiz-expl" hidden>区间记录了文本中的精确位置。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么保证合法文本的扫描会终止？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每次匹配都消耗输入。</button></li><li><button type="button" class="quiz-opt" data-i="1">关键字集合有限。</button></li><li><button type="button" class="quiz-opt" data-i="2">空格不产生词法单元。</button></li></ol><div class="quiz-expl" hidden>未读后缀越来越短。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">编译原理</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">知道何时停下的语法分析器</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

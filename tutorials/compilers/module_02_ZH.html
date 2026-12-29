@@ -1,0 +1,204 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>知道何时停下的语法分析器 · 编译原理</title>
+  <meta name="description" content="分析 8 − 3 − 2 时，必须决定每个操作数到哪里结束。用一个向前看词法单元选择下一步操作。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">编译原理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#grammar"><span class="num">1</span><span class="side-t">让选择只依赖局部信息</span></a><a href="#trace"><span class="num">2</span><span class="side-t">手工画出语法树</span></a><a href="#consume"><span class="num">3</span><span class="side-t">为每个过程规定约定</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">编译原理 · 读懂程序</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>知道何时停下的语法分析器</h1>
+  <p class="module-lead">分析 8 − 3 − 2 时，必须决定每个操作数到哪里结束。用一个向前看词法单元选择下一步操作。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 1 与递归调用</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用文法表达优先级和结合性</li><li>实现不含左递归的递归下降分析</li><li>区分合法前缀和完整程序</li></ul></section>
+  <div class="content"><span class="section-anchor" id="grammar"></span>
+<div class="section-header"><span class="section-num">1</span><h2>让选择只依赖局部信息</h2></div>
+<p>使用下列产生式。引号<strong>外</strong>的星号表示重复零次或多次，引号内的星号是乘法记号。表达式开头的预测取决于第一个词法单元是 <code>let</code>、<code>if</code> 还是算术表达式的开头。若要把绑定或条件表达式直接用作算术操作数，需要加括号。</p>
+<pre class="code"><code class="language-text">expr   = &quot;let&quot; id &quot;=&quot; expr &quot;in&quot; expr | &quot;if&quot; expr &quot;then&quot; expr &quot;else&quot; expr | sum
+sum    = term ((&quot;+&quot; | &quot;-&quot;) term)*
+term   = atom (&quot;*&quot; atom)*
+atom   = int | id | &quot;(&quot; expr &quot;)&quot;
+</code></pre>
+<p>直接实现以 <code>sum = sum &quot;-&quot; term</code> 开头的规则，会在读入任何内容之前就调用自身。上面的循环先读一个完整的项。每次重复都会读入运算符和一个新项。把已有结果放在左边就实现了左结合。</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">2</span><h2>手工画出语法树</h2></div>
+<div class="box box-example"><div class="box-label">例 2.1<span class="box-title">三个运算符</span></div>
+<p>在 <code>8 - 3 - 2 * 4</code> 中，第一次减法合并 8 和 3。下一次项分析读完整个 <code>2 * 4</code>，所以根结点连接 <code>8 - 3</code> 与 <code>2 * 4</code>。结果是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mn>8</mn><mo>=</mo><mo>−</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">5-8=-3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>如果所有运算符优先级相同，按左结合计算就会得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>12</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(5-2)\cdot4=12\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">12</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div>
+<span class="section-anchor" id="consume"></span>
+<div class="section-header"><span class="section-num">3</span><h2>为每个过程规定约定</h2></div>
+<p>下面的分析器接收已通过词法检查的<strong>拼写</strong>序列。每个过程成功时恰好读完自己的构造，把后面的第一个记号留给调用者。<code>chain</code> 实现两个循环。<code>expr</code> 允许留下 <code>in</code> 之类的分隔符供调用者处理。只有 <code>parse</code> 要求输入完全耗尽。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">构造树或报告出错的记号位置</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def parse(tokens):
+    i = 0
+
+    def peek():
+        return tokens[i] if i &lt; len(tokens) else None
+
+    def take(want=None):
+        nonlocal i
+        t = peek()
+        if t is None or (want is not None and t != want):
+            raise SyntaxError(f&quot;expected {want or 'operand'} at token {i}&quot;)
+        i += 1
+        return t
+
+    def name(t):
+        return t.isidentifier() and t not in {&quot;let&quot;,&quot;in&quot;,&quot;if&quot;,&quot;then&quot;,&quot;else&quot;}
+
+    def atom():
+        t = take()
+        if t == &quot;(&quot;:
+            x = expr()
+            take(&quot;)&quot;)
+            return x
+        if t.isdigit():
+            return int(t)
+        if name(t):
+            return t
+        raise SyntaxError(f&quot;invalid atom at token {i-1}&quot;)
+
+    def chain(child, ops):
+        x = child()
+        while peek() in ops:
+            x = (take(), x, child())
+        return x
+
+    def expr():
+        if peek() == &quot;let&quot;:
+            take()
+            x = take()
+            if not name(x):
+                raise SyntaxError(f&quot;expected name at token {i-1}&quot;)
+            take(&quot;=&quot;)
+            rhs = expr()
+            take(&quot;in&quot;)
+            return (&quot;let&quot;, x, rhs, expr())
+        if peek() == &quot;if&quot;:
+            take()
+            c = expr()
+            take(&quot;then&quot;)
+            yes = expr()
+            take(&quot;else&quot;)
+            return (&quot;if&quot;, c, yes, expr())
+        return chain(lambda: chain(atom, {&quot;*&quot;}), {&quot;+&quot;, &quot;-&quot;})
+
+    tree = expr()
+    if peek() is not None:
+        raise SyntaxError(f&quot;trailing input at token {i}&quot;)
+    return tree
+
+for text in [&quot;8 - 3 - 2 * 4&quot;, &quot;let x = 2 in x * x&quot;, &quot;1 2&quot;, &quot;( 4 + 1&quot;]:
+    try:
+        print(parse(text.split()))
+    except SyntaxError as error:
+        print(error)
+assert parse([&quot;9&quot;, &quot;-&quot;, &quot;2&quot;, &quot;-&quot;, &quot;1&quot;]) == (&quot;-&quot;, (&quot;-&quot;, 9, 2), 1)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">parse</span>(tokens):
+    i = <span class="py-num">0</span>
+
+    <span class="py-kw">def</span> <span class="py-def">peek</span>():
+        <span class="py-kw">return</span> tokens[i] <span class="py-kw">if</span> i &lt; <span class="py-bi">len</span>(tokens) <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+    <span class="py-kw">def</span> <span class="py-def">take</span>(want=<span class="py-kw">None</span>):
+        <span class="py-kw">nonlocal</span> i
+        t = <span class="py-fn">peek</span>()
+        <span class="py-kw">if</span> t <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> (want <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> t != want):
+            <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;expected {want or 'operand'} at token {i}&quot;</span>)
+        i += <span class="py-num">1</span>
+        <span class="py-kw">return</span> t
+
+    <span class="py-kw">def</span> <span class="py-def">name</span>(t):
+        <span class="py-kw">return</span> t.<span class="py-fn">isidentifier</span>() <span class="py-kw">and</span> t <span class="py-kw">not</span> <span class="py-kw">in</span> {<span class="py-str">&quot;let&quot;</span>,<span class="py-str">&quot;in&quot;</span>,<span class="py-str">&quot;if&quot;</span>,<span class="py-str">&quot;then&quot;</span>,<span class="py-str">&quot;else&quot;</span>}
+
+    <span class="py-kw">def</span> <span class="py-def">atom</span>():
+        t = <span class="py-fn">take</span>()
+        <span class="py-kw">if</span> t == <span class="py-str">&quot;(&quot;</span>:
+            x = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;)&quot;</span>)
+            <span class="py-kw">return</span> x
+        <span class="py-kw">if</span> t.<span class="py-fn">isdigit</span>():
+            <span class="py-kw">return</span> <span class="py-bi">int</span>(t)
+        <span class="py-kw">if</span> <span class="py-fn">name</span>(t):
+            <span class="py-kw">return</span> t
+        <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;invalid atom at token {i-1}&quot;</span>)
+
+    <span class="py-kw">def</span> <span class="py-def">chain</span>(child, ops):
+        x = <span class="py-fn">child</span>()
+        <span class="py-kw">while</span> <span class="py-fn">peek</span>() <span class="py-kw">in</span> ops:
+            x = (<span class="py-fn">take</span>(), x, <span class="py-fn">child</span>())
+        <span class="py-kw">return</span> x
+
+    <span class="py-kw">def</span> <span class="py-def">expr</span>():
+        <span class="py-kw">if</span> <span class="py-fn">peek</span>() == <span class="py-str">&quot;let&quot;</span>:
+            <span class="py-fn">take</span>()
+            x = <span class="py-fn">take</span>()
+            <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">name</span>(x):
+                <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;expected name at token {i-1}&quot;</span>)
+            <span class="py-fn">take</span>(<span class="py-str">&quot;=&quot;</span>)
+            rhs = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;in&quot;</span>)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;let&quot;</span>, x, rhs, <span class="py-fn">expr</span>())
+        <span class="py-kw">if</span> <span class="py-fn">peek</span>() == <span class="py-str">&quot;if&quot;</span>:
+            <span class="py-fn">take</span>()
+            c = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;then&quot;</span>)
+            yes = <span class="py-fn">expr</span>()
+            <span class="py-fn">take</span>(<span class="py-str">&quot;else&quot;</span>)
+            <span class="py-kw">return</span> (<span class="py-str">&quot;if&quot;</span>, c, yes, <span class="py-fn">expr</span>())
+        <span class="py-kw">return</span> <span class="py-fn">chain</span>(<span class="py-kw">lambda</span>: <span class="py-fn">chain</span>(atom, {<span class="py-str">&quot;*&quot;</span>}), {<span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;-&quot;</span>})
+
+    tree = <span class="py-fn">expr</span>()
+    <span class="py-kw">if</span> <span class="py-fn">peek</span>() <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">SyntaxError</span>(<span class="py-str">f&quot;trailing input at token {i}&quot;</span>)
+    <span class="py-kw">return</span> tree
+
+<span class="py-kw">for</span> text <span class="py-kw">in</span> [<span class="py-str">&quot;8 - 3 - 2 * 4&quot;</span>, <span class="py-str">&quot;let x = 2 in x * x&quot;</span>, <span class="py-str">&quot;1 2&quot;</span>, <span class="py-str">&quot;( 4 + 1&quot;</span>]:
+    <span class="py-kw">try</span>:
+        <span class="py-bi">print</span>(<span class="py-fn">parse</span>(text.<span class="py-fn">split</span>()))
+    <span class="py-kw">except</span> SyntaxError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)
+<span class="py-kw">assert</span> <span class="py-fn">parse</span>([<span class="py-str">&quot;9&quot;</span>, <span class="py-str">&quot;-&quot;</span>, <span class="py-str">&quot;2&quot;</span>, <span class="py-str">&quot;-&quot;</span>, <span class="py-str">&quot;1&quot;</span>]) == (<span class="py-str">&quot;-&quot;</span>, (<span class="py-str">&quot;-&quot;</span>, <span class="py-num">9</span>, <span class="py-num">2</span>), <span class="py-num">1</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('-', ('-', 8, 3), ('*', 2, 4))
+('let', 'x', 2, ('*', 'x', 'x'))
+trailing input at token 1
+expected ) at token 4</code></pre></div>
+<p>这些测试输入刻意在各记号间留了空格，因此可用 <code>split</code>。处理一般输入时应使用模块 1 的扫描器。位置从零开始计数，四个记号的输入若在位置四报错，说明应在末尾补上缺失的记号。</p>
+</div>
+<p>对于合法的扁平输入，每次循环至少读入一个记号。递归调用 <code>expr</code> 之前已经读入引入该结构的记号。若每个记号的处理时间为常数，处理记号的总工作量就是线性的。深层嵌套仍可能耗尽宿主语言的调用栈。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">先做哪次减法？</span></div>
+<p>画出 <code>8 - (3 - 2) * 4</code> 的树。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>根结点从 8 中减去 <code>(&quot;*&quot;, (&quot;-&quot;, 3, 2), 4)</code>。值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">8-(3-2)\cdot4=4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>括号改变了乘法的第一个子结点。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">定位第一处失败</span></div>
+<p>处理 <code>let x = 2 x + 1</code> 时哪里先失败？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>初始化表达式读完 2 就停下。调用者在位置 4 需要 <code>in</code>，看到的却是 <code>x</code>。加法尚未读入。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">处理前缀减号</span></div>
+<p>扩展文法以接受 <code>-2 * -3</code>，让一元负号比乘法结合得更紧。如何保证连续多个负号的处理会终止？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>插入 <code>unary = &quot;-&quot; unary | atom</code>，令乘法循环调用 <code>unary</code>。递归前先读掉负号。可使用独立的一元结点，也可转换为从零中减去操作数。每次递归都少一个前导负号。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>谁负责读右括号？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">扫描器</button></li><li><button type="button" class="quiz-opt" data-i="1">读入左括号的原子分析过程</button></li><li><button type="button" class="quiz-opt" data-i="2">最外层的剩余输入检查</button></li></ol><div class="quiz-expl" hidden>配对的括号属于同一个构造。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>乘法为何优先？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">加法合并前会先读完整个乘积。</button></li><li><button type="button" class="quiz-opt" data-i="1">乘号比较短。</button></li><li><button type="button" class="quiz-opt" data-i="2">数字先转换为整数。</button></li></ol><div class="quiz-expl" hidden>文法把乘积嵌在加法内部。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪个输入需要检查剩余记号？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个整数</button></li><li><button type="button" class="quiz-opt" data-i="1">空文件</button></li><li><button type="button" class="quiz-opt" data-i="2">两个相邻整数</button></li></ol><div class="quiz-expl" hidden>读完第一个整数后前缀可以成功。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">从字符到词法单元</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">把每次名字使用关联到声明</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

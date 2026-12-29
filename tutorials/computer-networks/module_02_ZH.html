@@ -1,0 +1,104 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>前缀与转发决策 · 计算机网络</title>
+  <meta name="description" content="一台路由器有一条覆盖范围广的路由与一条例外路由。判断哪些分组使用例外路由，以及何时能合并两个表项。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-networks" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算机网络</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的地图<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#ranges"><span class="num">1</span><span class="side-t">计算自由位数</span></a><a href="#lookup"><span class="num">2</span><span class="side-t">转发一个分组</span></a><a href="#aggregation"><span class="num">3</span><span class="side-t">省下一行而不扩大覆盖范围</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-networks-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算机网络 · 链路与地址</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>前缀与转发决策</h1>
+  <p class="module-lead">一台路由器有一条覆盖范围广的路由与一条例外路由。判断哪些分组使用例外路由，以及何时能合并两个表项。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 二进制位权和模块 1</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>将 IPv4 前缀转换成对齐的地址区间</li><li>选择最长匹配前缀</li><li>证明路由聚合保持转发决策</li></ul></section>
+  <div class="content"><span class="section-anchor" id="ranges"></span>
+<div class="section-header"><span class="section-num">1</span><h2>计算自由位数</h2></div>
+<p>IPv4 地址有 32 位。点分十进制把它写成连续四组，每组八位。长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 的前缀固定前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 位，剩下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">32-p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">32</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 位自由。规范前缀的起始地址把自由位全部置零。数值区间大小为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mn>32</mn><mo>−</mo><mi>p</mi></mrow></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2^{32-p}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">p</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>起点必须是该大小的整数倍。这里只计算路由覆盖的地址数，不向主机分配地址。</p>
+<div class="box box-example"><div class="box-label">例 2.1<span class="box-title">读最后一个字节</span></div>
+<p>在 <code>192.0.2.0/24</code> 内，末字节范围为 0 到 255。更窄的 <code>192.0.2.128/26</code> 将末字节的前两位固定为二进制 10。六个自由位覆盖 128 至 191。末字节 190 以 10 开头，192 则以 11 开头。</p>
+</div>
+<span class="section-anchor" id="lookup"></span>
+<div class="section-header"><span class="section-num">2</span><h2>转发一个分组</h2></div>
+<p>转发表把前缀映射到出口选择。一个分组可能同时匹配多项。采用<strong>最长前缀匹配</strong>，选择最具体的规则。假设每个前缀至多一项。默认项 <code>0.0.0.0/0</code> 匹配所有目的地址。若没有匹配项，模型返回无路由。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">测试每个边界的两侧</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from ipaddress import IPv4Address, IPv4Network
+
+def choose(address, table):
+    best, result = -1, None
+    for prefix, port in table:
+        net = IPv4Network(prefix)
+        if net.prefixlen &gt; best and IPv4Address(address) in net:
+            best = net.prefixlen
+            result = port
+    return result
+
+table = [('192.0.2.128/26', 'B'), ('0.0.0.0/0', 'D'),
+         ('192.0.2.0/24', 'A')]
+for i in (127, 128, 191, 192):
+    addr = '192.0.2.' + str(i)
+    print(addr, choose(addr, table))
+assert choose('198.51.100.1', table) == 'D'
+assert choose('198.51.100.1', table[:1]) is None">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> ipaddress <span class="py-kw">import</span> IPv4Address, IPv4Network
+
+<span class="py-kw">def</span> <span class="py-def">choose</span>(address, table):
+    best, result = -<span class="py-num">1</span>, <span class="py-kw">None</span>
+    <span class="py-kw">for</span> prefix, port <span class="py-kw">in</span> table:
+        net = <span class="py-fn">IPv4Network</span>(prefix)
+        <span class="py-kw">if</span> net.prefixlen &gt; best <span class="py-kw">and</span> <span class="py-fn">IPv4Address</span>(address) <span class="py-kw">in</span> net:
+            best = net.prefixlen
+            result = port
+    <span class="py-kw">return</span> result
+
+table = [(<span class="py-str">'192.0.2.128/26'</span>, <span class="py-str">'B'</span>), (<span class="py-str">'0.0.0.0/0'</span>, <span class="py-str">'D'</span>),
+         (<span class="py-str">'192.0.2.0/24'</span>, <span class="py-str">'A'</span>)]
+<span class="py-kw">for</span> i <span class="py-kw">in</span> (<span class="py-num">127</span>, <span class="py-num">128</span>, <span class="py-num">191</span>, <span class="py-num">192</span>):
+    addr = <span class="py-str">'192.0.2.'</span> + <span class="py-bi">str</span>(i)
+    <span class="py-bi">print</span>(addr, <span class="py-fn">choose</span>(addr, table))
+<span class="py-kw">assert</span> <span class="py-fn">choose</span>(<span class="py-str">'198.51.100.1'</span>, table) == <span class="py-str">'D'</span>
+<span class="py-kw">assert</span> <span class="py-fn">choose</span>(<span class="py-str">'198.51.100.1'</span>, table[:<span class="py-num">1</span>]) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>192.0.2.127 A
+192.0.2.128 B
+192.0.2.191 B
+192.0.2.192 A</code></pre></div>
+<p>处理任意多行之后，<code>best</code> 都是已遇到的最大匹配长度，若尚无匹配则为 −1。新表项要么改进候选，要么保持原值。这个不变量说明为什么调换这些不同表项的次序不会改变结果。</p>
+</div>
+<span class="section-anchor" id="aggregation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>省下一行而不扩大覆盖范围</h2></div>
+<p>长度相同、出口相同的两个兄弟前缀恰好覆盖其父前缀。例如末字节 128 至 159 和 160 至 191 各包含 32 个地址，合起来正是上面的 /26。若没有不兼容的父前缀表项且保留所有更具体的例外，用父前缀替换二者不会改变所选出口。可以用二进制前缀树查表，沿目的地址各位向下走，记住最后一个带标签的结点。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">更小的例外</span></div>
+<p>一个 /28 覆盖多少地址？末字节从 160 开始时区间是什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四位自由，共 16 个值，从 160 到 175，且 160 可被 16 整除。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">嵌套选择</span></div>
+<p>加入经 C 的 <code>192.0.2.160/28</code>。还有多少地址使用 B？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>该 /28 完全落在 B 的 /26 内且更具体。原来 64 个地址还剩 48 个使用 B。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">相邻却不同</span></div>
+<p>两个 /26 区间 64 至 127 与 128 至 191 能否恰好合成一个 /25？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>该 /24 中的 /25 必须从 0 或 128 开始。两个区间分处该边界两侧，并集虽然大小合适，却没有正确对齐。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>前缀 /0 固定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">固定所有地址位</button></li><li><button type="button" class="quiz-opt" data-i="1">只固定首字节</button></li><li><button type="button" class="quiz-opt" data-i="2">不固定地址位</button></li></ol><div class="quiz-expl" hidden>每个地址都含空前缀。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>原表中该 /24 内末字节 192 使用哪个出口？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">D</button></li><li><button type="button" class="quiz-opt" data-i="1">A</button></li><li><button type="button" class="quiz-opt" data-i="2">B</button></li></ol><div class="quiz-expl" hidden>它恰好在 /26 之外。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里什么条件允许精确聚合？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">动作相同的兄弟前缀</button></li><li><button type="button" class="quiz-opt" data-i="1">任意两个相邻出口</button></li><li><button type="button" class="quiz-opt" data-i="2">任意两个等长前缀</button></li></ol><div class="quiz-expl" hidden>兄弟前缀将一个父区间恰好分割。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">分组、队列与最后一位</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">穿过交换机与路由器</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

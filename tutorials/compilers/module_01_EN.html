@@ -1,0 +1,128 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>From characters to tokens · Compilers</title>
+  <meta name="description" content="A variable called letter starts with the keyword let. Design a scanner that keeps the full name and still finds the exact location of a stray character.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Compilers</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>From characters to tokens<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>A parser with a stopping rule<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Resolve each use to its declaration<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Intermediate code and control flow<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Optimisation under an explicit contract<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Choose an order that fits the registers<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a compiler with two paths to the answer<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#language"><span class="num">1</span><span class="side-t">Decide what a program can say</span></a><a href="#longest"><span class="num">2</span><span class="side-t">Who owns the next character?</span></a><a href="#spans"><span class="num">3</span><span class="side-t">Never jump over a gap</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="compilers-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Compilers · Reading a program</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>From characters to tokens</h1>
+  <p class="module-lead">A variable called letter starts with the keyword let. Design a scanner that keeps the full name and still finds the exact location of a stray character.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Strings, loops and lists in Python</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate the tasks of the scanner, parser and code generator</li><li>Choose token boundaries using the longest valid prefix</li><li>Report a lexical error without losing the preceding input</li></ul></section>
+  <div class="content"><span class="section-anchor" id="language"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Decide what a program can say</h2></div>
+<p>Our small source language has decimal integers, names, <code>+</code>, <code>-</code>, <code>*</code> and parentheses. <code>let x = a in b</code> evaluates <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> and binds its value to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">b\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> <code>if c then a else b</code> takes the first branch for a nonzero integer and the second for zero. Arithmetic uses mathematical integers. Start with <code>let x = 2 + 3 in x * (x - 1)</code>. The intended answer is 20.</p>
+<p>A <strong>compiler</strong> translates a source program into a target program. A <strong>scanner</strong> turns characters into tokens. A <strong>parser</strong> groups tokens into a tree. Analysis attaches meaning to names. Later passes can turn the tree into explicit instructions, improve them under stated assumptions and assign them to machine resources. At each boundary we need a way to recognise bad input or a bad translation.</p>
+<span class="section-anchor" id="longest"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Who owns the next character?</h2></div>
+<p>An identifier starts with an ASCII letter or underscore and continues with any of those or a decimal digit. A numeral is a nonempty string of ASCII digits. A minus sign always forms its own token. Reserve <code>let</code>, <code>in</code>, <code>if</code>, <code>then</code> and <code>else</code>. Ignore spaces, tabs, carriage returns and newlines between tokens.</p>
+<div class="box box-example"><div class="box-label">Example 1.1<span class="box-title">A prefix is not a complete name</span></div>
+<p>At offset zero in <code>letter-12</code>, both <code>let</code> and <code>letter</code> look plausible. Consume the longest name first. Only then check the keyword set. The three half-open spans are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">[0,6)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>6</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[6,7)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>7</mn><mo separator="true">,</mo><mn>9</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">[7,9)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">9</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Their lengths sum to nine. A scanner taking <code>let</code> first would split one variable into two tokens.</p>
+</div>
+<span class="section-anchor" id="spans"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Never jump over a gap</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Pin every match to the current position</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+
+word = re.compile(r&quot;[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[()+*=-]|[ \t\r\n]+&quot;)
+keywords = {&quot;let&quot;, &quot;in&quot;, &quot;if&quot;, &quot;then&quot;, &quot;else&quot;}
+
+def scan(text):
+    i = 0
+    while i &lt; len(text):
+        match = word.match(text, i)
+        if not match:
+            raise ValueError(f&quot;unexpected {text[i]!r} at {i}&quot;)
+        s = match.group()
+        if not s.isspace():
+            kind = (&quot;int&quot; if s.isdigit() else s if s in keywords or
+                    s in &quot;()+*=-&quot; else &quot;id&quot;)
+            yield kind, s, i, match.end()
+        i = match.end()
+
+for text in [&quot;letter-12&quot;, &quot;let k2 = 03 in k2&quot;, &quot;2 @ 4&quot;]:
+    try:
+        for token in scan(text):
+            print(token)
+            _, spelling, lo, hi = token
+            assert spelling == text[lo:hi]
+    except ValueError as error:
+        print(error)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+
+word = re.<span class="py-fn">compile</span>(<span class="py-str">r&quot;[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[()+*=-]|[ \t\r\n]+&quot;</span>)
+keywords = {<span class="py-str">&quot;let&quot;</span>, <span class="py-str">&quot;in&quot;</span>, <span class="py-str">&quot;if&quot;</span>, <span class="py-str">&quot;then&quot;</span>, <span class="py-str">&quot;else&quot;</span>}
+
+<span class="py-kw">def</span> <span class="py-def">scan</span>(text):
+    i = <span class="py-num">0</span>
+    <span class="py-kw">while</span> i &lt; <span class="py-bi">len</span>(text):
+        <span class="py-kw">match</span> = word.<span class="py-kw">match</span>(text, i)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-kw">match</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">f&quot;unexpected {text[i]!r} at {i}&quot;</span>)
+        s = <span class="py-kw">match</span>.<span class="py-fn">group</span>()
+        <span class="py-kw">if</span> <span class="py-kw">not</span> s.<span class="py-fn">isspace</span>():
+            kind = (<span class="py-str">&quot;int&quot;</span> <span class="py-kw">if</span> s.<span class="py-fn">isdigit</span>() <span class="py-kw">else</span> s <span class="py-kw">if</span> s <span class="py-kw">in</span> keywords <span class="py-kw">or</span>
+                    s <span class="py-kw">in</span> <span class="py-str">&quot;()+*=-&quot;</span> <span class="py-kw">else</span> <span class="py-str">&quot;id&quot;</span>)
+            <span class="py-kw">yield</span> kind, s, i, <span class="py-kw">match</span>.<span class="py-fn">end</span>()
+        i = <span class="py-kw">match</span>.<span class="py-fn">end</span>()
+
+<span class="py-kw">for</span> text <span class="py-kw">in</span> [<span class="py-str">&quot;letter-12&quot;</span>, <span class="py-str">&quot;let k2 = 03 in k2&quot;</span>, <span class="py-str">&quot;2 @ 4&quot;</span>]:
+    <span class="py-kw">try</span>:
+        <span class="py-kw">for</span> token <span class="py-kw">in</span> <span class="py-fn">scan</span>(text):
+            <span class="py-bi">print</span>(token)
+            _, spelling, lo, hi = token
+            <span class="py-kw">assert</span> spelling == text[lo:hi]
+    <span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('id', 'letter', 0, 6)
+('-', '-', 6, 7)
+('int', '12', 7, 9)
+('let', 'let', 0, 3)
+('id', 'k2', 4, 6)
+('=', '=', 7, 8)
+('int', '03', 9, 11)
+('in', 'in', 12, 14)
+('id', 'k2', 15, 17)
+('int', '2', 0, 1)
+unexpected '@' at 2</code></pre></div>
+<p>A token stores its kind, original spelling and start and end offsets. The spelling <code>03</code> survives even though its numeric value is 3. The generator yields the token for 2 before reporting the error at offset 2. A search for the next match anywhere could skip the offending character.</p>
+</div>
+<p>Python’s regular expression alternatives try the first successful branch. Here the four branches have disjoint starting characters and each repeated class consumes greedily. Thus the program implements the longest-prefix policy for <strong>this</strong> vocabulary. Adding <code>==</code> would require revisiting the order. Every successful match advances the offset, so scanning terminates.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Where is the name?</span></div>
+<p>Find the identifier span in <code>let  a1=8</code> with two spaces after the keyword.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The keyword occupies <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> and the spaces <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>3</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">[3,5)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The two-character name occupies <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>5</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">[5,7)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Token or syntax error?</span></div>
+<p>Does the scanner reject <code>2x + 4</code>? The language has no implicit multiplication.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The numeral ends before <code>x</code>. Both tokens are valid. The parser must reject adjacent operands without an operator.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Extend the punctuation</span></div>
+<p>How would you scan both <code>=</code> and <code>==</code> while making <code>===</code> two tokens?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Try a two-character match for <code>==</code> before the single-character branch. Classify that spelling explicitly as an operator. At the third character only the shorter match remains, giving <code>==</code> followed by <code>=</code>.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What kind is <code>if2</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A keyword</button></li><li><button type="button" class="quiz-opt" data-i="1">An identifier</button></li><li><button type="button" class="quiz-opt" data-i="2">An integer</button></li></ol><div class="quiz-expl" hidden>Classify only after consuming the full name.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why keep a source span?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To choose integer widths</button></li><li><button type="button" class="quiz-opt" data-i="1">To evaluate an expression</button></li><li><button type="button" class="quiz-opt" data-i="2">To point back to the original spelling</button></li></ol><div class="quiz-expl" hidden>A span records the precise interval of text.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What ensures termination on valid text?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every match consumes input.</button></li><li><button type="button" class="quiz-opt" data-i="1">The keyword set is finite.</button></li><li><button type="button" class="quiz-opt" data-i="2">Spaces have no token.</button></li></ol><div class="quiz-expl" hidden>The unread suffix gets shorter.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Compilers</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">A parser with a stopping rule</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

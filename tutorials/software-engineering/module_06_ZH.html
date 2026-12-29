@@ -1,0 +1,99 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>发布证据与可靠性预算 · 软件工程</title>
+  <meta name="description" content="新版本通过了所有测试，却迟迟没有响应。定义用户可感知的指标，检查一次小范围发布，并决定是否继续。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#change"><span class="num">1</span><span class="side-t">接收流量之前</span></a><a href="#indicator"><span class="num">2</span><span class="side-t">定义合格事件</span></a><a href="#compare"><span class="num">3</span><span class="side-t">分阶段发布</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 交付与可靠性</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>发布证据与可靠性预算</h1>
+  <p class="module-lead">新版本通过了所有测试，却迟迟没有响应。定义用户可感知的指标，检查一次小范围发布，并决定是否继续。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 3–5 与百分数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>选择可观察的服务水平指标与分母</li><li>计算固定窗口内的失败预算</li><li>把发布决定与监控、已验证的恢复路径联系起来</li></ul></section>
+  <div class="content"><span class="section-anchor" id="change"></span>
+<div class="section-header"><span class="section-num">1</span><h2>接收流量之前</h2></div>
+<p>预约服务的一项小改动为每个请求增加回执查找。写变更提案，说明涉及的 R4、预期收益、额外存储访问和回退路径。评审时请同事跟踪响应丢失的历史，检查两个版本能否读取相同的已提交记录。评审者应能从提案和测试中明确指出行为变化。</p>
+<p><strong>持续集成</strong>对拟议改动及其与共享版本的整合运行可重复的检查。对这个服务，从干净的检出目录构建，运行策略测试，启动新数据库，测试迁移并重放响应丢失场景。把结果与实际测试的构建产物关联。发布同一产物可以避免依赖在测试与部署之间悄悄改变。</p>
+<span class="section-anchor" id="indicator"></span>
+<div class="section-header"><span class="section-num">2</span><h2>定义合格事件</h2></div>
+<p>对预期答案已知的合法请求进行受控回放。若在 200 毫秒内收到正确响应，就计为合格，恰好 200 毫秒也算。及时而正确的 <code>busy</code> 也合格。超时、答案错误或响应迟到都算一次不合格事件。每个发出的请求都统计一次。这个指标衡量每次尝试的质量。若衡量完整用户过程，则需按请求标识合并重试。</p>
+<p>对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 个事件，定义<strong>服务水平指标</strong>为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">G/N\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 为合格数。本练习设定固定窗口内的<strong>目标</strong>为 99.5%。<strong>错误预算</strong>最多允许 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌊</mo><mi>N</mi><mi mathvariant="normal">/</mi><mn>200</mn><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor N/200\rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/200</span><span class="mclose">⌋</span></span></span></span> 个不合格事件。对于 1,000 个请求，第六次不合格就会使目标落空。没有观察数据的窗口没有测得的比率。</p>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">3</span><h2>分阶段发布</h2></div>
+<p><strong>金丝雀发布</strong>先让候选版本接收有限比例的流量。这里用相同初始状态的两个独立副本及配对的请求序列演练，让基线和候选版本不会互相争抢房间。工作量和阈值仅用于演示。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">每个请求至多计一次失败</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def report(rows):
+    n = len(rows)
+    if n == 0:
+        return &quot;no observations&quot;
+    good = sum(ms is not None and ms &lt;= 200 and actual == expected
+               for ms, actual, expected in rows)
+    bad = n - good
+    return n, bad, n // 200, 200 * bad &lt;= n
+
+base = [(200, &quot;busy&quot;, &quot;busy&quot;)] * 398 + [(None, None, &quot;busy&quot;)] * 2
+candidate = base.copy()
+candidate[0] = (201, &quot;accepted&quot;, &quot;busy&quot;)
+print(report(base))
+print(report(candidate))
+print(report([]))
+assert report(base)[-1] and not report(candidate)[-1]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">report</span>(rows):
+    n = <span class="py-bi">len</span>(rows)
+    <span class="py-kw">if</span> n == <span class="py-num">0</span>:
+        <span class="py-kw">return</span> <span class="py-str">&quot;no observations&quot;</span>
+    good = <span class="py-bi">sum</span>(ms <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> ms &lt;= <span class="py-num">200</span> <span class="py-kw">and</span> actual == expected
+               <span class="py-kw">for</span> ms, actual, expected <span class="py-kw">in</span> rows)
+    bad = n - good
+    <span class="py-kw">return</span> n, bad, n // <span class="py-num">200</span>, <span class="py-num">200</span> * bad &lt;= n
+
+base = [(<span class="py-num">200</span>, <span class="py-str">&quot;busy&quot;</span>, <span class="py-str">&quot;busy&quot;</span>)] * <span class="py-num">398</span> + [(<span class="py-kw">None</span>, <span class="py-kw">None</span>, <span class="py-str">&quot;busy&quot;</span>)] * <span class="py-num">2</span>
+candidate = base.<span class="py-fn">copy</span>()
+candidate[<span class="py-num">0</span>] = (<span class="py-num">201</span>, <span class="py-str">&quot;accepted&quot;</span>, <span class="py-str">&quot;busy&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-fn">report</span>(base))
+<span class="py-bi">print</span>(<span class="py-fn">report</span>(candidate))
+<span class="py-bi">print</span>(<span class="py-fn">report</span>([]))
+<span class="py-kw">assert</span> <span class="py-fn">report</span>(base)[-<span class="py-num">1</span>] <span class="py-kw">and</span> <span class="py-kw">not</span> <span class="py-fn">report</span>(candidate)[-<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(400, 2, 2, True)
+(400, 3, 2, False)
+no observations</code></pre></div>
+<p>两个窗口都有 400 次尝试，预算都是两次。候选版本有三次不合格，其中新增的一次既迟到又答错。用整数比较可以避免在应用阈值前对百分数四舍五入。即使更大窗口的预算能容纳这次错误，也值得单独调查答错的原因。</p>
+</div>
+<p>暂停扩大范围，保留请求标识与各阶段耗时，再用之前的分层测试复现差异。在生产环境中，通常无法事先知道每个请求的正确答案。应直接测量延迟和错误，另行审计不变式，并使用预期已知的合成探测。一次成功的小规模回放本身不能为明天的流量提供统计保证。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">非整数预算</span></div>
+<p>799 个请求能容忍几次不合格？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>三次。四次至少需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>800</mn></mrow><annotation encoding="application/x-tex">200\cdot4=800</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">800</span></span></span></span> 次尝试。把 3.995 向上取整会允许违反目标。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">合并大小不同的窗口</span></div>
+<p>一组 100 次中有 99 次合格，另一组 900 次全部合格。合并后是否为 99.5%？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不是。先加计数，1,000 次中有 999 次合格，得到 99.9%。直接平均两个百分数会把不同大小的组等权处理。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">两种恢复问题</span></div>
+<p>旧产物能运行，却会忽略回执。按 R4 提交新预约后，重新部署它就足够了吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不够。先前客户端重试时可能得到拒绝，无法重放成功结果。应保留理解回执约定的版本，或在旧实现前保留兼容层。演练恢复时应包含已经提交的状态。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>本练习中哪种拒绝合格？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">任何拒绝</button></li><li><button type="button" class="quiz-opt" data-i="1">240 毫秒的拒绝</button></li><li><button type="button" class="quiz-opt" data-i="2">180 毫秒内符合预期的拒绝</button></li></ol><div class="quiz-expl" hidden>正确性和延迟都重要。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>一次迟到且错误的响应计几次不合格？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一次</button></li><li><button type="button" class="quiz-opt" data-i="1">两次</button></li><li><button type="button" class="quiz-opt" data-i="2">零次</button></li></ol><div class="quiz-expl" hidden>分母按请求计数。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种发布结果能证明未来可靠性？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一次测试通过</button></li><li><button type="button" class="quiz-opt" data-i="1">一次测试通过或小规模回放通过都不能证明</button></li><li><button type="button" class="quiz-opt" data-i="2">一次小规模回放通过</button></li></ol><div class="quiz-expl" hidden>将来的负载可能不同。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">把重试纳入接口约定</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：发布排练室预约服务</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

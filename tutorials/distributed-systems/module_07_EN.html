@@ -1,0 +1,125 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — sell the last ticket while disconnected · Distributed Systems</title>
+  <meta name="description" content="Two ticket desks serve one venue. Both must keep working during a network partition, but together they must never issue more tickets than there are places. Specify which requests a desk may refuse.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Distributed Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Did the service act twice?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which event could have influenced this one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many replicas must answer?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a new leader choose a different seat?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Two bookings must move together<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can replicas merge without a leader?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — sell the last ticket while disconnected<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#failure"><span class="num">1</span><span class="side-t">A convergent mistake</span></a><a href="#rights"><span class="num">2</span><span class="side-t">Turn capacity into local rights</span></a><a href="#replay"><span class="num">3</span><span class="side-t">Replay a busy afternoon</span></a><a href="#submit"><span class="num">4</span><span class="side-t">Deliver an argument and a test</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a><a href="distributed-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Distributed Systems · Commit and convergence</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — sell the last ticket while disconnected</h1>
+  <p class="module-lead">Two ticket desks serve one venue. Both must keep working during a network partition, but together they must never issue more tickets than there are places. Specify which requests a desk may refuse.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need Request identifiers from Module 1 and the counter from Module 6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Construct a convergent history that violates capacity</li><li>Prove a bound using disjoint local rights</li><li>Test duplicate delivery, restart and uneven demand</li></ul></section>
+  <div class="content"><span class="section-anchor" id="failure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A convergent mistake</h2></div>
+<p>Capacity is one. A and B last exchanged counts at zero. They lose contact. Each currently sees a total below one and issues a ticket. On reconnection their <a href="module_06_EN.html#components">grow-only counters</a> merge to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1,1)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> They agree exactly about the two sales. Neither can withdraw the fact that two people were promised entry. A post hoc merge does not enforce a limit on earlier decisions.</p>
+<span class="section-anchor" id="rights"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Turn capacity into local rights</h2></div>
+<p>For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> general-admission places, issue disjoint rights. Give A the first <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> serial numbers and B the remaining <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mi>q</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">K-q\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Each desk consumes its own serial numbers in order. A logical order belongs to one fixed desk, even on retry. Persist its ID and allocated serial in the same local transaction. Within each desk serialise the check and allocation. No cancellation, reassignment or rollback of acknowledged sales is allowed in this version.</p>
+<p>Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span> count distinct successful orders. Initially both are zero. A fresh sale at A requires <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&lt;</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">a&lt;q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> and raises <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> by one. A retry leaves it unchanged. B obeys the analogous rule. Thus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>≤</mo><mi>q</mi><mo>+</mo><mo stretchy="false">(</mo><mi>K</mi><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">a+b\le q+(K-q)=K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> throughout any partition. No assumption about delivery speed appears in the proof. The price is local refusal while the other desk has unused tickets.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="ticket-rights"></div><div class="widget-caption">
+<p>Keep demand at A above its quota. Can a change in the initial split serve every customer? Find a demand pattern for which no split suffices.</p>
+</div></div>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Replay a busy afternoon</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Use the receipt map as the durable local state</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def sell(records, key, numbers):
+    if key in records:
+        return records, records[key]
+    if len(records) == len(numbers):
+        return records, None
+    ticket = numbers[len(records)]
+    return {**records, key:ticket}, ticket
+
+def replay(split, requests):
+    pools = [range(1,split+1), range(split+1,6)]
+    desks, answers = [{}, {}], []
+    for i,key in requests:
+        desks[i], reply = sell(desks[i], key, pools[i])
+        answers.append(reply)
+        desks[i] = desks[i].copy()  # restart from committed records
+    issued = [v for desk in desks for v in desk.values()]
+    assert len(issued) == len(set(issued)) &lt;= 5
+    return answers, len(issued)
+
+events = [(0,'p'), (1,'q'), (0,'r'), (0,'p'), (0,'s')]
+print(replay(2,events))
+for q in range(6):
+    for seq in permutations(events):
+        _, count = replay(q,seq)
+        assert count == min(3,q) + min(1,5-q)
+print('all schedules passed')">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">sell</span>(records, key, numbers):
+    <span class="py-kw">if</span> key <span class="py-kw">in</span> records:
+        <span class="py-kw">return</span> records, records[key]
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(records) == <span class="py-bi">len</span>(numbers):
+        <span class="py-kw">return</span> records, <span class="py-kw">None</span>
+    ticket = numbers[<span class="py-bi">len</span>(records)]
+    <span class="py-kw">return</span> {**records, key:ticket}, ticket
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(split, requests):
+    pools = [<span class="py-bi">range</span>(<span class="py-num">1</span>,split+<span class="py-num">1</span>), <span class="py-bi">range</span>(split+<span class="py-num">1</span>,<span class="py-num">6</span>)]
+    desks, answers = [{}, {}], []
+    <span class="py-kw">for</span> i,key <span class="py-kw">in</span> requests:
+        desks[i], reply = <span class="py-fn">sell</span>(desks[i], key, pools[i])
+        answers.<span class="py-fn">append</span>(reply)
+        desks[i] = desks[i].<span class="py-fn">copy</span>()  <span class="py-com"># restart from committed records</span>
+    issued = [v <span class="py-kw">for</span> desk <span class="py-kw">in</span> desks <span class="py-kw">for</span> v <span class="py-kw">in</span> desk.<span class="py-fn">values</span>()]
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(issued) == <span class="py-bi">len</span>(<span class="py-bi">set</span>(issued)) &lt;= <span class="py-num">5</span>
+    <span class="py-kw">return</span> answers, <span class="py-bi">len</span>(issued)
+
+events = [(<span class="py-num">0</span>,<span class="py-str">'p'</span>), (<span class="py-num">1</span>,<span class="py-str">'q'</span>), (<span class="py-num">0</span>,<span class="py-str">'r'</span>), (<span class="py-num">0</span>,<span class="py-str">'p'</span>), (<span class="py-num">0</span>,<span class="py-str">'s'</span>)]
+<span class="py-bi">print</span>(<span class="py-fn">replay</span>(<span class="py-num">2</span>,events))
+<span class="py-kw">for</span> q <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-kw">for</span> seq <span class="py-kw">in</span> <span class="py-fn">permutations</span>(events):
+        _, count = <span class="py-fn">replay</span>(q,seq)
+        <span class="py-kw">assert</span> count == <span class="py-bi">min</span>(<span class="py-num">3</span>,q) + <span class="py-bi">min</span>(<span class="py-num">1</span>,<span class="py-num">5</span>-q)
+<span class="py-bi">print</span>(<span class="py-str">'all schedules passed'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>([1, 3, 2, 1, None], 3)
+all schedules passed</code></pre></div>
+<p>Desk A issues tickets 1 and 2. Retrying p returns 1 even when the pool is empty because lookup precedes the capacity test. B issues 3. The final request s fails despite two tickets left at B. Reloading a copy models preservation of committed records. It cannot test a storage engine’s crash behaviour.</p>
+</div>
+<span class="section-anchor" id="submit"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Deliver an argument and a test</h2></div>
+<p>Allow the two desks to exchange snapshots of issued ticket numbers. Merge by set union and test duplicate delivery, out-of-order arrival and a lost final snapshot. Report both the global truth from the test harness and each desk’s local estimate. Keep allocation based exclusively on owned rights. Explain why automatically moving a timed-out request to the other desk breaks the one-ticket-per-order promise even if capacity still holds.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Choose a split</span></div>
+<p>For the example, which splits serve all distinct orders?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>A needs at least three and B at least one. With five places, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">q=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> or <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> works.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Cross the partition</span></div>
+<p>Send p to B after losing A’s reply. Which invariant remains true?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The ticket pools remain disjoint and total sales stay bounded. Both desks can issue a ticket for p because B cannot see A’s record. Route each logical order to its original owner or coordinate the decision.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Transfer one unsold ticket</span></div>
+<p>Why is copying a spare ticket to A and later removing it from B unsafe? Sketch a safer handover.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>During the overlap both could sell it. Have B first durably surrender the right, then send a uniquely identified grant to A. A must durably accept that grant at most once, including after consuming it. If the grant is lost, the ticket is temporarily unusable. Retrying the same grant can restore availability.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does convergence guarantee in the one-seat failure?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">At most one ticket sold</button></li><li><button type="button" class="quiz-opt" data-i="1">Agreement about the oversale</button></li><li><button type="button" class="quiz-opt" data-i="2">An automatic refund</button></li></ol><div class="quiz-expl" hidden>Both increments survive the merge.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What prevents two desks issuing the same serial?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Disjoint pools</button></li><li><button type="button" class="quiz-opt" data-i="1">Identical clocks</button></li><li><button type="button" class="quiz-opt" data-i="2">Counting messages</button></li></ol><div class="quiz-expl" hidden>Each number has only one owner.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can happen when A runs out?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A silently uses B’s rights.</button></li><li><button type="button" class="quiz-opt" data-i="1">The global venue must be full.</button></li><li><button type="button" class="quiz-opt" data-i="2">A refuses while B still has places.</button></li></ol><div class="quiz-expl" hidden>The split trades flexibility for a local proof of safety.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can replicas merge without a leader?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

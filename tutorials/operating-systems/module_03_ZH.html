@@ -1,0 +1,113 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>阻塞而不丢失唤醒 · 操作系统</title>
+  <meta name="description" content="生产者已把任务放入队列，唯一的消费者却睡着了。找出使任务无人处理的执行次序，再修复等待协议。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="operating-systems" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">操作系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>进程拥有哪些资源<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>单核调度<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>阻塞而不丢失唤醒<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从虚拟地址到物理页框<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>页面置换与工作集<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>文件、名称与崩溃恢复<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：当调度器遇到缺页<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#race"><span class="num">1</span><span class="side-t">一种合法的交错次序</span></a><a href="#model"><span class="num">2</span><span class="side-t">枚举生产者的位置</span></a><a href="#condition"><span class="num">3</span><span class="side-t">保持队列不变量</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="operating-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">操作系统 · 协调与内存</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>阻塞而不丢失唤醒</h1>
+  <p class="module-lead">生产者已把任务放入队列，唯一的消费者却睡着了。找出使任务无人处理的执行次序，再修复等待协议。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 Python 函数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分持续的状态与一次通知</li><li>定位检查与睡眠之间的空隙</li><li>说明互斥锁保护下为何要循环等待条件变量</li></ul></section>
+  <div class="content"><span class="section-anchor" id="race"></span>
+<div class="section-header"><span class="section-num">1</span><h2>一种合法的交错次序</h2></div>
+<p>只有共享队列非空时消费者才能取出元素。生产者加入一个元素并发送通知。假设顺序一致性，并规定通知只唤醒当前等待者，若无人等待则丢弃。队列为空是数据状态，而通知是转瞬即逝的事件。</p>
+<div class="box box-example"><div class="box-label">例 3.1<span class="box-title">尚未登记的等待者</span></div>
+<p>C 检查空队列，释放锁，在登记睡眠之前被抢占。P 获锁，加入一个元素，发通知时却无人等待。C 恢复运行，依据先前的观察进入睡眠。即使两次访问队列时各自都持有锁，只要不再有新元素到达，C 也可能一直睡下去。</p>
+</div>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">2</span><h2>枚举生产者的位置</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">插入一个不可分割的生产步骤</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def trial(order):
+    full = stale_empty = asleep = False
+    for event in order:
+        if event == 'C':
+            stale_empty = not full
+        elif event == 'W':
+            asleep = stale_empty
+        elif event == 'P':
+            full, asleep = True, False
+    return full and asleep
+
+for schedule in ['PCW', 'CPW', 'CWP']:
+    print(schedule, trial(schedule))
+assert [s for s in ['PCW', 'CWP'] if trial(s)] == []">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(order):
+    full = stale_empty = asleep = <span class="py-kw">False</span>
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> event == <span class="py-str">'C'</span>:
+            stale_empty = <span class="py-kw">not</span> full
+        <span class="py-kw">elif</span> event == <span class="py-str">'W'</span>:
+            asleep = stale_empty
+        <span class="py-kw">elif</span> event == <span class="py-str">'P'</span>:
+            full, asleep = <span class="py-kw">True</span>, <span class="py-kw">False</span>
+    <span class="py-kw">return</span> full <span class="py-kw">and</span> asleep
+
+<span class="py-kw">for</span> schedule <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CPW'</span>, <span class="py-str">'CWP'</span>]:
+    <span class="py-bi">print</span>(schedule, <span class="py-fn">trial</span>(schedule))
+<span class="py-kw">assert</span> [s <span class="py-kw">for</span> s <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CWP'</span>] <span class="py-kw">if</span> <span class="py-fn">trial</span>(s)] == []</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>PCW False
+CPW True
+CWP False</code></pre></div>
+<p>C 检查，W 根据保存的检查结果决定是否睡眠，P 生产并唤醒。返回的谓词是“有任务且消费者睡眠”。若 P 不能在 C 和 W 之间发生，剩下两种次序都不会以此状态结束。这里的穷举只覆盖这三个事件。</p>
+</div>
+<span class="section-anchor" id="condition"></span>
+<div class="section-header"><span class="section-num">3</span><h2>保持队列不变量</h2></div>
+<p>用一把互斥锁保护队列的每次检查与修改，任何时刻至多一个持锁者。相对于需要获取同一把锁的生产者，条件变量的等待操作以原子方式完成从持锁到登记等待并释放锁的转换。被唤醒的线程在等待操作返回前必须重新获锁。下面是无界缓冲区的伪代码。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>持锁的生产者</th>
+<th>持锁的消费者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>queue.append(item)</code></td>
+<td><code>while empty(queue): wait(cv, mutex)</code></td>
+</tr>
+<tr>
+<td><code>notify_one(cv)</code></td>
+<td><code>item = queue.pop_front()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>执行完各列最后一步后解锁，在临界区外处理元素。被唤醒的线程重新获锁之前，另一消费者可能已经拿走唯一的元素。循环会重新检查实际谓词，也能处理虚假唤醒。互斥与循环确保安全取出元素。能否取得进展还依赖后续生产、通知和调度。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算次序数</span></div>
+<p>在三事件模型中，有几种顺序保持 C 在 W 前面？其中几种会使任务无人处理？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>P 在 CW 中有三个插入位置。只有中间位置使任务无人处理。这没有给出各种次序的发生概率。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">等待期间为何释放锁</span></div>
+<p>队列为空时消费者睡眠，却保留了生产者需要的唯一一把锁。再加一个核能解决吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>生产者仍需持有那把锁才能改变谓词。多出的核最多让它执行到请求锁的地方。消费者依赖的事件恰好被自己持有的锁阻止。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">改成有界缓冲区</span></div>
+<p>容量为三。增加生产者等待条件，写出安全不变量和必要的通知。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>在同一互斥锁下保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo>≤</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0\le \mathrm{size}\le3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8038em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathrm">size</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>满时生产者循环等待，空时消费者循环等待。每次移除后通知一个等待空间的生产者，每次插入后通知一个等待数据的消费者。受条件保护的单步修改保持两个界限。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>无人等待时发出通知，若一直没有取走元素，什么仍成立？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">队列为空</button></li><li><button type="button" class="quiz-opt" data-i="1">元素在队列中</button></li><li><button type="button" class="quiz-opt" data-i="2">唤醒已被保存</button></li></ol><div class="quiz-expl" hidden>即使事件丢失，数据仍然保留。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>重新获锁后必须检查什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">队列谓词</button></li><li><button type="button" class="quiz-opt" data-i="1">核数</button></li><li><button type="button" class="quiz-opt" data-i="2">生产者运行时长</button></li></ol><div class="quiz-expl" hidden>获锁前其他线程可能改变状态。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>在同一锁下每次取出前都检查非空，能保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">消费者永不等待</button></li><li><button type="button" class="quiz-opt" data-i="1">不会从空队列取出元素</button></li><li><button type="button" class="quiz-opt" data-i="2">每个线程很快都能运行</button></li></ol><div class="quiz-expl" hidden>安全性没有规定调度顺序。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">单核调度</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">从虚拟地址到物理页框</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Did the calls behave like a queue? · Concurrency and Parallel Computing</title>
+  <meta name="description" content="A later call returns first. Decide whether the history is still correct by looking for a legal sequential explanation that respects real time.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Concurrency and Parallel Computing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where did the second increment go?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Locks, invariants and deadlock<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Wake up and check again<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Did the calls behave like a queue?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A counter that retries<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How much work can overlap?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — pack frames without losing their order<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Schedule and cost reference</a><a href="glossary_EN.html">Concurrency glossary</a><a href="mistakes_EN.html">Common concurrency mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">Specify a sequential object first</span></a><a href="#orders"><span class="num">2</span><span class="side-t">A call overtakes its neighbour</span></a><a href="#point"><span class="num">3</span><span class="side-t">From one history to an implementation</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Schedule and cost reference</a><a href="glossary_EN.html">Concurrency glossary</a><a href="mistakes_EN.html">Common concurrency mistakes</a><a href="concurrency-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Concurrency and Parallel Computing · Coordination and correctness</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Did the calls behave like a queue?</h1>
+  <p class="module-lead">A later call returns first. Decide whether the history is still correct by looking for a legal sequential explanation that respects real time.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need FIFO queues, recursion and permutations</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish overlapping and ordered calls</li><li>Find a linearisation point for a protected queue</li><li>Check short complete histories by enumeration</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Specify a sequential object first</h2></div>
+<p>Use an initially empty FIFO queue. <code>put(v)</code> appends an integer and returns success. <code>poll()</code> removes and returns the first value, or returns <code>None</code> without changing an empty queue. Unlike <a href="module_03_EN.html#shutdown">the blocking take</a>, poll can report an empty open queue. Record every invocation, response and result. Here all calls complete, and event numbers give their exact order.</p>
+<p>A history is <strong>linearizable</strong> if its operations can be arranged into a legal sequential history preserving each result, with A before B whenever A returned before B began. Intuitively each call takes effect at one instant between invocation and response. Overlapping calls have no such real-time edge between them, although their results can still constrain their order.</p>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A call overtakes its neighbour</h2></div>
+<p>Put A inserts 4 during events 1 to 6. Put B inserts 9 during 2 to 3. Poll C runs from 4 to 5. B must precede C. A overlaps both. If C returns 4, order ABC works. If C returns 9, BCA works. Returning empty cannot work because B has finished and nothing else removes a value.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">List all explanations for each return value</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+interval = {'A':(1,6), 'B':(2,3), 'C':(4,5)}
+values = {'A':4, 'B':9}
+
+def explains(order, answer):
+    for i, first in enumerate(order):
+        for later in order[i+1:]:
+            if interval[later][1] &lt; interval[first][0]:
+                return False
+    queue = []
+    for call in order:
+        if call in values:
+            queue.append(values[call])
+        elif (queue.pop(0) if queue else None) != answer:
+            return False
+    return True
+
+for reply in [4, 9, None]:
+    print(reply, [''.join(p) for p in permutations('ABC')
+                  if explains(p, reply)])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+interval = {<span class="py-str">'A'</span>:(<span class="py-num">1</span>,<span class="py-num">6</span>), <span class="py-str">'B'</span>:(<span class="py-num">2</span>,<span class="py-num">3</span>), <span class="py-str">'C'</span>:(<span class="py-num">4</span>,<span class="py-num">5</span>)}
+values = {<span class="py-str">'A'</span>:<span class="py-num">4</span>, <span class="py-str">'B'</span>:<span class="py-num">9</span>}
+
+<span class="py-kw">def</span> <span class="py-def">explains</span>(order, answer):
+    <span class="py-kw">for</span> i, first <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(order):
+        <span class="py-kw">for</span> later <span class="py-kw">in</span> order[i+<span class="py-num">1</span>:]:
+            <span class="py-kw">if</span> interval[later][<span class="py-num">1</span>] &lt; interval[first][<span class="py-num">0</span>]:
+                <span class="py-kw">return</span> <span class="py-kw">False</span>
+    queue = []
+    <span class="py-kw">for</span> call <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> call <span class="py-kw">in</span> values:
+            queue.<span class="py-fn">append</span>(values[call])
+        <span class="py-kw">elif</span> (queue.<span class="py-fn">pop</span>(<span class="py-num">0</span>) <span class="py-kw">if</span> queue <span class="py-kw">else</span> <span class="py-kw">None</span>) != answer:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+<span class="py-kw">for</span> reply <span class="py-kw">in</span> [<span class="py-num">4</span>, <span class="py-num">9</span>, <span class="py-kw">None</span>]:
+    <span class="py-bi">print</span>(reply, [<span class="py-str">''</span>.<span class="py-fn">join</span>(p) <span class="py-kw">for</span> p <span class="py-kw">in</span> <span class="py-fn">permutations</span>(<span class="py-str">'ABC'</span>)
+                  <span class="py-kw">if</span> <span class="py-fn">explains</span>(p, reply)])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>4 ['ABC']
+9 ['BAC', 'BCA']
+None []</code></pre></div>
+<p>The inner test rejects a candidate if a call placed later had already returned before the earlier one started. The replay checks the sequential specification independently. There are six permutations even for three calls. For longer traces prune the search as soon as a required predecessor is absent or a result is impossible.</p>
+</div>
+<span class="section-anchor" id="point"></span>
+<div class="section-header"><span class="section-num">3</span><h2>From one history to an implementation</h2></div>
+<p>In a single-mutex implementation, choose the append, the removal or the empty observation inside the protected section as the <strong>linearisation point</strong>. The mutex orders these points. By induction the protected list after each point equals the sequential queue after that many operations. Each point lies inside its call, so the order respects every non-overlap edge. The proof needs every access to follow this discipline. Progress is a separate question.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Real-time edges</span></div>
+<p>Which edge would disappear if C began before B returned and still ended after B began?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>B before C. The calls would overlap. Other return values might still require B to take effect first.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count the witnesses</span></div>
+<p>How many legal orders give C the value 9? Explain each.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>BAC and BCA both put 9 first. In BAC the 4 is behind it. In BCA the 4 is appended after removal.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">One check, two removals</span></div>
+<p>Two polls overlap on a queue containing only 4. Both return 4 and no other operation runs. Could either order work?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. Whichever poll is first consumes the sole 4. The second must return empty. A shared observation made outside a protected removal can conceal this fault.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What must any witness preserve?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Completion order of overlapping calls</button></li><li><button type="button" class="quiz-opt" data-i="1">Results and non-overlap order</button></li><li><button type="button" class="quiz-opt" data-i="2">Equal durations</button></li></ol><div class="quiz-expl" hidden>The effect can precede a delayed response.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Where can an empty poll take effect?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">At a protected observation of emptiness</button></li><li><button type="button" class="quiz-opt" data-i="1">Before the call begins</button></li><li><button type="button" class="quiz-opt" data-i="2">After the call ends</button></li></ol><div class="quiz-expl" hidden>The observation lies inside its interval.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a successful finite replay establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every future history is correct.</button></li><li><button type="button" class="quiz-opt" data-i="1">No thread can starve.</button></li><li><button type="button" class="quiz-opt" data-i="2">This history has an explanation.</button></li></ol><div class="quiz-expl" hidden>Other schedules need proof or separate analysis.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Wake up and check again</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">A counter that retries</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

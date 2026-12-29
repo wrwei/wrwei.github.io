@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can a new leader choose a different seat? · Distributed Systems</title>
+  <meta name="description" content="A leader stops just after two replicas accept its proposal. The replacement has heard no announcement. Recover the decision without relying on the old leader.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Distributed Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Did the service act twice?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which event could have influenced this one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many replicas must answer?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Can a new leader choose a different seat?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Two bookings must move together<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can replicas merge without a leader?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sell the last ticket while disconnected<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#slot"><span class="num">1</span><span class="side-t">One decision, many attempts</span></a><a href="#rules"><span class="num">2</span><span class="side-t">Remember what a promise excludes</span></a><a href="#handover"><span class="num">3</span><span class="side-t">Recover a silent choice</span></a><a href="#proof"><span class="num">4</span><span class="side-t">Why every later proposal agrees</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a><a href="distributed-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Distributed Systems · Replicas and agreement</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Can a new leader choose a different seat?</h1>
+  <p class="module-lead">A leader stops just after two replicas accept its proposal. The replacement has heard no announcement. Recover the decision without relying on the old leader.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Quorum intersection from Module 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish an acceptance from a chosen value</li><li>Trace one slot of a two-phase consensus protocol</li><li>Explain safety across ballots and identify a progress assumption</li></ul></section>
+  <div class="content"><span class="section-anchor" id="slot"></span>
+<div class="section-header"><span class="section-num">1</span><h2>One decision, many attempts</h2></div>
+<p>For one booking slot agree on one proposed seat. <strong>Agreement</strong> excludes different decisions. <strong>Validity</strong> here requires a proposed value. <strong>Termination</strong> asks that correct participants eventually learn a decision under stated progress assumptions. We study single-decree Paxos with fixed acceptors A, B, C. A majority is two. Every ballot number is globally unique to one proposing attempt. Its proposer may send only one value in that ballot. Messages can be delayed and repeated. Acceptors persist their state before replying.</p>
+<span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Remember what a promise excludes</h2></div>
+<p>An acceptor keeps the highest ballot it has promised and the last pair (ballot, value) it accepted. <strong>Prepare.</strong> For a ballot at least as high as its promise, raise the promise to that ballot and return the last accepted pair if any. After a majority of promises for this ballot, the proposer takes the value with the highest accepted ballot in those replies. If all were empty, it may use its own proposal.</p>
+<p><strong>Accept.</strong> An acceptor accepts a pair if its ballot is at least the promised number, updating both records. Lower ballots are refused. A value is <strong>chosen</strong> once a majority has accepted it in one ballot. The leader need not have heard the acknowledgements. Accepting a value on only one node is insufficient.</p>
+<span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Recover a silent choice</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Replace a leader that proposed seat 17</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="promised = dict.fromkeys('ABC', 0)
+last = dict.fromkeys('ABC')
+
+def prepare(group, ballot, own):
+    replies = []
+    for a in set(group):
+        if ballot &gt;= promised[a]:
+            promised[a] = ballot
+            replies.append(last[a])
+    if len(replies) &lt; 2:
+        raise RuntimeError('no majority')
+    pairs = [r for r in replies if r is not None]
+    return max(pairs)[1] if pairs else own
+
+def accept(a, ballot, value):
+    if ballot &lt; promised[a]:
+        return False
+    promised[a] = ballot
+    last[a] = (ballot, value)
+    return True
+
+v = prepare('AB', 1, 17)
+print([accept(a,1,v) for a in 'AB'])
+w = prepare('BC', 2, 23)
+print(w, accept('C',1,v))
+print([accept(a,2,w) for a in 'BC'])
+assert w == v == 17">Copy</button></div><pre class="pycode-body"><code>promised = dict.<span class="py-fn">fromkeys</span>(<span class="py-str">'ABC'</span>, <span class="py-num">0</span>)
+last = dict.<span class="py-fn">fromkeys</span>(<span class="py-str">'ABC'</span>)
+
+<span class="py-kw">def</span> <span class="py-def">prepare</span>(group, ballot, own):
+    replies = []
+    <span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-bi">set</span>(group):
+        <span class="py-kw">if</span> ballot &gt;= promised[a]:
+            promised[a] = ballot
+            replies.<span class="py-fn">append</span>(last[a])
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(replies) &lt; <span class="py-num">2</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">'no majority'</span>)
+    pairs = [r <span class="py-kw">for</span> r <span class="py-kw">in</span> replies <span class="py-kw">if</span> r <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(pairs)[<span class="py-num">1</span>] <span class="py-kw">if</span> pairs <span class="py-kw">else</span> own
+
+<span class="py-kw">def</span> <span class="py-def">accept</span>(a, ballot, value):
+    <span class="py-kw">if</span> ballot &lt; promised[a]:
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    promised[a] = ballot
+    last[a] = (ballot, value)
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+v = <span class="py-fn">prepare</span>(<span class="py-str">'AB'</span>, <span class="py-num">1</span>, <span class="py-num">17</span>)
+<span class="py-bi">print</span>([<span class="py-fn">accept</span>(a,<span class="py-num">1</span>,v) <span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-str">'AB'</span>])
+w = <span class="py-fn">prepare</span>(<span class="py-str">'BC'</span>, <span class="py-num">2</span>, <span class="py-num">23</span>)
+<span class="py-bi">print</span>(w, <span class="py-fn">accept</span>(<span class="py-str">'C'</span>,<span class="py-num">1</span>,v))
+<span class="py-bi">print</span>([<span class="py-fn">accept</span>(a,<span class="py-num">2</span>,w) <span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-str">'BC'</span>])
+<span class="py-kw">assert</span> w == v == <span class="py-num">17</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[True, True]
+17 False
+[True, True]</code></pre></div>
+<p>Ballot 1 chose 17 at A and B. The second leader prefers 23, but B reports (1,17). C refuses the delayed first ballot after its promise to 2. Both majorities now support the same seat. The simulation uses memory as the persistent state and assumes a proposer calls prepare once per fresh ballot.</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Why every later proposal agrees</h2></div>
+<p>Suppose ballot <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> chose <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Consider the first higher ballot proposing a different value in the accept phase. Its prepare majority intersects the accepting majority for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">b\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The shared acceptor must have accepted <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> before making the higher promise, since afterwards it could not do so. Thus the maximum reported accepted ballot is at least <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> and below the new ballot. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> the value was <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and every intervening accept proposal used <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> by minimality. The rule therefore forces <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> again, a contradiction.</p>
+<p>Competing proposers may repeatedly raise promises before the other can finish. Progress needs conditions such as an eventually stable proposer using high enough ballots, a reachable majority and eventual delivery of retried messages and decision notices. The proof above establishes agreement even while progress stalls.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One acceptance</span></div>
+<p>Only A accepted ballot 1. B and C promise ballot 2 with empty histories. May 23 be proposed?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Yes. Seat 17 was never chosen and the two promises block a later majority for ballot 1.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Competing reports</span></div>
+<p>Replies contain (4,17) and (6,23) in ballot 7. What must the proposer send?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>23 from ballot 6. An individual acceptance of 17 does not show that it was chosen.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Forget a promise</span></div>
+<p>Initially A accepts 17 in ballot 1. B and C then promise 2 with empty histories. B crashes and forgets its promise. Show why this matters.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>B could accept the delayed (1,17), choosing 17 with A. Then B and C could accept (2,23) selected from the earlier empty replies. Two different values would be chosen.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>When is a value chosen here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A leader prefers it.</button></li><li><button type="button" class="quiz-opt" data-i="1">A majority accepts it in the same ballot.</button></li><li><button type="button" class="quiz-opt" data-i="2">One promise arrives.</button></li></ol><div class="quiz-expl" hidden>The decision does not wait for an announcement.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which pair guides a new proposal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Highest accepted ballot in the prepare replies</button></li><li><button type="button" class="quiz-opt" data-i="1">Lowest seat number</button></li><li><button type="button" class="quiz-opt" data-i="2">Most recent arrival at the leader</button></li></ol><div class="quiz-expl" hidden>Network order need not follow ballot order.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can competing proposers prevent?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Majority intersection</button></li><li><button type="button" class="quiz-opt" data-i="1">A stored acceptance having a ballot number</button></li><li><button type="button" class="quiz-opt" data-i="2">Progress</button></li></ol><div class="quiz-expl" hidden>Higher promises can repeatedly interrupt acceptance.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">How many replicas must answer?</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Two bookings must move together</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

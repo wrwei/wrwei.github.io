@@ -1,0 +1,97 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>两项预订必须一起生效 · 分布式系统</title>
+  <meta name="description" content="会议预订同时需要房间与投影仪，分别由不同服务管理。一方已就绪，另一方沉默。谁能安全地决定中止？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">分布式系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>服务执行了两次吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪个事件可能影响了这件事？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>要等几个副本响应？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新领导者能另选座位吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>两项预订必须一起生效<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>副本能否不靠领导者合并？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：断网时卖出最后一张票<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">谁的同意不可缺少？</span></a><a href="#phases"><span class="num">2</span><span class="side-t">投票带来持久义务</span></a><a href="#block"><span class="num">3</span><span class="side-t">并排比较两次执行</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a><a href="distributed-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">分布式系统 · 副本与一致性</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>两项预订必须一起生效</h1>
+  <p class="module-lead">会议预订同时需要房间与投影仪，分别由不同服务管理。一方已就绪，另一方沉默。谁能安全地决定中止？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 本地事务与持久承诺</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分原子提交与共识</li><li>追踪两阶段提交的持久状态</li><li>构造参与者不得不等待的故障</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>谁的同意不可缺少？</h2></div>
+<p>两个独立的资源管理器分别管理房间与投影仪。客户端要求同一事务编号得到一个持久结果，两项预订要么都提交，要么都中止。提交必须获得每位参与者同意。若无故障且全体同意，就希望提交。这种<strong>原子提交</strong>问题对成功的要求比<a href="module_04_ZH.html#slot">模块 4</a>选择任意提议值更严格。</p>
+<span class="section-anchor" id="phases"></span>
+<div class="section-header"><span class="section-num">2</span><h2>投票带来持久义务</h2></div>
+<p>在<strong>两阶段提交</strong>中，协调者确定参与者集合并要求各方准备。无法预留资源的一方投反对票，可以在本地中止。投赞成票前，必须先持久记录足够的信息，保证崩溃后仍能执行任一结果，并阻止资源被冲突使用。赞成票使参与者进入已准备状态，失去单独中止的自由。</p>
+<p>只有全体参与者都投了赞成票，协调者才能决定提交。若在作出决定前收到反对票或等待超时，协调者可以决定中止。协调者在公布决定前必须将唯一的决定写入稳定存储。各参与者将执行结果持久化，释放不再需要的资源，然后发回确认。同一事务的重复消息不能产生额外效果。这里假设只有一个协调者，且它能从稳定存储中恢复。若还要求读者同时看见各处的更新，就需要额外的隔离规则。</p>
+<span class="section-anchor" id="block"></span>
+<div class="section-header"><span class="section-num">3</span><h2>并排比较两次执行</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">让房间服务暂时收不到协调者的决定</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+def history(projector_yes, informed):
+    room = 'prepared'
+    log = 'commit' if projector_yes else 'abort'
+    projector = log
+    if informed:
+        room = log
+    return room, projector, log
+
+possible = {}
+for vote, delivered in product([False,True], repeat=2):
+    room, projector, decision = history(vote, delivered)
+    possible.setdefault(room, set()).add(decision)
+    print(room, projector, decision)
+assert possible['prepared'] == {'abort','commit'}">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">history</span>(projector_yes, informed):
+    room = <span class="py-str">'prepared'</span>
+    log = <span class="py-str">'commit'</span> <span class="py-kw">if</span> projector_yes <span class="py-kw">else</span> <span class="py-str">'abort'</span>
+    projector = log
+    <span class="py-kw">if</span> informed:
+        room = log
+    <span class="py-kw">return</span> room, projector, log
+
+possible = {}
+<span class="py-kw">for</span> vote, delivered <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-kw">False</span>,<span class="py-kw">True</span>], repeat=<span class="py-num">2</span>):
+    room, projector, decision = <span class="py-fn">history</span>(vote, delivered)
+    possible.<span class="py-fn">setdefault</span>(room, <span class="py-bi">set</span>()).<span class="py-fn">add</span>(decision)
+    <span class="py-bi">print</span>(room, projector, decision)
+<span class="py-kw">assert</span> possible[<span class="py-str">'prepared'</span>] == {<span class="py-str">'abort'</span>,<span class="py-str">'commit'</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>prepared abort abort
+abort abort abort
+prepared commit commit
+commit commit commit</code></pre></div>
+<p>两种情形中房间服务都投了赞成票，之后再没收到消息。一种情形中投影仪已提交，另一种中它拒绝了。若房间服务联系不上知道更多信息的节点，单独作出任何一种决定都会在某种情形下破坏一致性。此时必须等待。这种<strong>阻塞</strong>是协议为此付出的进展代价。通信恢复后可查询已记录的结果。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">谁能反对？</span></div>
+<p>投票前投影仪未通过本地可用性检查。它能怎么办？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>投反对票并中止本地操作。没有它的赞成票，协调者无法提交。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">决定之后重启</span></div>
+<p>协调者记录了提交并通知房间，随后重启，尚未通知投影仪。应该发什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>向完成情况不明的参与者重发同一编号的提交决定。崩溃不抹掉已有决定，重发不得再分配一个房间。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">多数表决哪里不对？</span></div>
+<p>增加餐饮服务。房间和餐饮赞成，投影仪反对。能否由多数决定成功？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。多个副本可以共同保存同一日志项的决定，但独立服务控制不同资源。复制协调者也无法让缺失的投影仪变得可用。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>参与者何时不再能自行中止？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅在收到提交后</button></li><li><button type="button" class="quiz-opt" data-i="1">每次超时时</button></li><li><button type="button" class="quiz-opt" data-i="2">持久作出赞成承诺后</button></li></ol><div class="quiz-expl" hidden>协调者可能已依据该票作出决定。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>宣布提交前必须做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">未决定就释放全部预留。</button></li><li><button type="button" class="quiz-opt" data-i="1">持久记录决定。</button></li><li><button type="button" class="quiz-opt" data-i="2">遗忘事务编号。</button></li></ol><div class="quiz-expl" hidden>恢复后必须重现相同结果。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>已准备状态下等待有什么代价？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">其他用户可能无法取得资源。</button></li><li><button type="button" class="quiz-opt" data-i="1">需要第二个决定。</button></li><li><button type="button" class="quiz-opt" data-i="2">投票自动撤销。</button></li></ol><div class="quiz-expl" hidden>参与者必须保留提交的能力。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">新领导者能另选座位吗？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">副本能否不靠领导者合并？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

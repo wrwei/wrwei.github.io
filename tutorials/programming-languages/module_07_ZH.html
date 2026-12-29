@@ -1,0 +1,164 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：添加有序对并保持类型安全 · 程序设计语言理论</title>
+  <meta name="description" content="函数需要同时返回计算结果和计数。给语言增加有序对，再改动一条规则，看看安全性证明保护了什么。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="programming-languages" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">程序设计语言理论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从记号到语法树<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>名字、作用域与避免捕获的代换<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>小步语义与求值顺序<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>闭包与词法作用域<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>类型判断与类型检查器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>为什么类型正确的闭程序不会卡住<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：添加有序对并保持类型安全<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">求值与类型规则</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">两个投影及其约定</span></a><a href="#model"><span class="num">2</span><span class="side-t">分开两次遍历</span></a><a href="#proof"><span class="num">3</span><span class="side-t">提交证明及出错的变体</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">求值与类型规则</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="programming-languages-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">程序设计语言理论 · 类型与安全性</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：添加有序对并保持类型安全</h1>
+  <p class="module-lead">函数需要同时返回计算结果和计数。给语言增加有序对，再改动一条规则，看看安全性证明保护了什么。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 5–6 中的证明与实现</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定积类型、投影及其求值顺序</li><li>构建并测试扩展语言的一个可执行片段</li><li>把进展性和保持性证明扩展到新规则</li></ul></section>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>两个投影及其约定</h2></div>
+<p>加入积类型 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>×</mo><mi>B</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">A\times B\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span>表达式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 和投影 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\ p\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace"> </span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mtext> </mtext><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{snd}\ p\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathrm">snd</span></span><span class="mspace"> </span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>构造子接受任意类型正确的分量，按原顺序得到积类型。投影要求操作数具有积类型。第一投影的结果类型为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">A\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>第二投影为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">B\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>即使只有一种基本类型，也可通过嵌套构造不同类型的字段。</p>
+<p>采用严格求值的有序对。先对第一分量求值，再对第二分量求值。两个值组成的有序对也是值。投影先对操作数求值，得到值后才选择指定字段。因此 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\,(7,1+2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> 先迈一步变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\,(7,3)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>之后才得到 7。</p>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">2</span><h2>分开两次遍历</h2></div>
+<p>参考模型单独处理字面量、加法、配对和投影，便于打印所有中间项。把它整合进完整的类型检查器时，保留模块 5 中处理 λ 抽象的逻辑。为积类型和箭头类型分别加标签，否则一个二元组可能表示两种类型中的任意一种。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">每次迁移后重新检查类型</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def infer(e):
+    if type(e) is int:
+        return &quot;Int&quot;
+    tag, *args = e
+    types = [infer(x) for x in args]
+    if tag == &quot;pair&quot;:
+        return (&quot;product&quot;, *types)
+    if tag == &quot;add&quot; and types == [&quot;Int&quot;, &quot;Int&quot;]:
+        return &quot;Int&quot;
+    if tag in (&quot;fst&quot;, &quot;snd&quot;) and isinstance(types[0], tuple):
+        return types[0][1 if tag == &quot;fst&quot; else 2]
+    raise TypeError(tag)
+
+def value(e):
+    return type(e) is int or (e[0] == &quot;pair&quot; and all(map(value, e[1:])))
+
+def step(e):
+    tag, *args = e
+    for i, child in enumerate(args):
+        if not value(child):
+            args[i] = step(child)
+            return (tag, *args)
+    if tag == &quot;add&quot;:
+        return sum(args)
+    assert tag in (&quot;fst&quot;, &quot;snd&quot;) and args[0][0] == &quot;pair&quot;
+    return args[0][1 if tag == &quot;fst&quot; else 2]
+
+def trace(e):
+    start = infer(e)
+    while not value(e):
+        print(e)
+        e = step(e)
+        assert infer(e) == start
+    print(e)
+    return e
+
+term = (&quot;pair&quot;, 7, (&quot;pair&quot;, (&quot;add&quot;, 1, 2), 9))
+first = trace((&quot;fst&quot;, term))
+second = trace((&quot;snd&quot;, term))
+assert first == 7
+assert second == (&quot;pair&quot;, 3, 9)
+try:
+    infer((&quot;fst&quot;, 4))
+except TypeError as error:
+    print(&quot;rejected&quot;, error)
+else:
+    raise AssertionError(&quot;projection accepted a number&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">infer</span>(e):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+        <span class="py-kw">return</span> <span class="py-str">&quot;Int&quot;</span>
+    tag, *args = e
+    types = [<span class="py-fn">infer</span>(x) <span class="py-kw">for</span> x <span class="py-kw">in</span> args]
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;pair&quot;</span>:
+        <span class="py-kw">return</span> (<span class="py-str">&quot;product&quot;</span>, *types)
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;add&quot;</span> <span class="py-kw">and</span> types == [<span class="py-str">&quot;Int&quot;</span>, <span class="py-str">&quot;Int&quot;</span>]:
+        <span class="py-kw">return</span> <span class="py-str">&quot;Int&quot;</span>
+    <span class="py-kw">if</span> tag <span class="py-kw">in</span> (<span class="py-str">&quot;fst&quot;</span>, <span class="py-str">&quot;snd&quot;</span>) <span class="py-kw">and</span> <span class="py-bi">isinstance</span>(types[<span class="py-num">0</span>], tuple):
+        <span class="py-kw">return</span> types[<span class="py-num">0</span>][<span class="py-num">1</span> <span class="py-kw">if</span> tag == <span class="py-str">&quot;fst&quot;</span> <span class="py-kw">else</span> <span class="py-num">2</span>]
+    <span class="py-kw">raise</span> <span class="py-fn">TypeError</span>(tag)
+
+<span class="py-kw">def</span> <span class="py-def">value</span>(e):
+    <span class="py-kw">return</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int <span class="py-kw">or</span> (e[<span class="py-num">0</span>] == <span class="py-str">&quot;pair&quot;</span> <span class="py-kw">and</span> <span class="py-bi">all</span>(<span class="py-bi">map</span>(value, e[<span class="py-num">1</span>:])))
+
+<span class="py-kw">def</span> <span class="py-def">step</span>(e):
+    tag, *args = e
+    <span class="py-kw">for</span> i, child <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(args):
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">value</span>(child):
+            args[i] = <span class="py-fn">step</span>(child)
+            <span class="py-kw">return</span> (tag, *args)
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;add&quot;</span>:
+        <span class="py-kw">return</span> <span class="py-bi">sum</span>(args)
+    <span class="py-kw">assert</span> tag <span class="py-kw">in</span> (<span class="py-str">&quot;fst&quot;</span>, <span class="py-str">&quot;snd&quot;</span>) <span class="py-kw">and</span> args[<span class="py-num">0</span>][<span class="py-num">0</span>] == <span class="py-str">&quot;pair&quot;</span>
+    <span class="py-kw">return</span> args[<span class="py-num">0</span>][<span class="py-num">1</span> <span class="py-kw">if</span> tag == <span class="py-str">&quot;fst&quot;</span> <span class="py-kw">else</span> <span class="py-num">2</span>]
+
+<span class="py-kw">def</span> <span class="py-def">trace</span>(e):
+    start = <span class="py-fn">infer</span>(e)
+    <span class="py-kw">while</span> <span class="py-kw">not</span> <span class="py-fn">value</span>(e):
+        <span class="py-bi">print</span>(e)
+        e = <span class="py-fn">step</span>(e)
+        <span class="py-kw">assert</span> <span class="py-fn">infer</span>(e) == start
+    <span class="py-bi">print</span>(e)
+    <span class="py-kw">return</span> e
+
+term = (<span class="py-str">&quot;pair&quot;</span>, <span class="py-num">7</span>, (<span class="py-str">&quot;pair&quot;</span>, (<span class="py-str">&quot;add&quot;</span>, <span class="py-num">1</span>, <span class="py-num">2</span>), <span class="py-num">9</span>))
+first = <span class="py-fn">trace</span>((<span class="py-str">&quot;fst&quot;</span>, term))
+second = <span class="py-fn">trace</span>((<span class="py-str">&quot;snd&quot;</span>, term))
+<span class="py-kw">assert</span> first == <span class="py-num">7</span>
+<span class="py-kw">assert</span> second == (<span class="py-str">&quot;pair&quot;</span>, <span class="py-num">3</span>, <span class="py-num">9</span>)
+<span class="py-kw">try</span>:
+    <span class="py-fn">infer</span>((<span class="py-str">&quot;fst&quot;</span>, <span class="py-num">4</span>))
+<span class="py-kw">except</span> TypeError <span class="py-kw">as</span> error:
+    <span class="py-bi">print</span>(<span class="py-str">&quot;rejected&quot;</span>, error)
+<span class="py-kw">else</span>:
+    <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;projection accepted a number&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('fst', ('pair', 7, ('pair', ('add', 1, 2), 9)))
+('fst', ('pair', 7, ('pair', 3, 9)))
+7
+('snd', ('pair', 7, ('pair', ('add', 1, 2), 9)))
+('snd', ('pair', 7, ('pair', 3, 9)))
+('pair', 3, 9)
+rejected fst</code></pre></div>
+<p>片段中的投影检查可以用 <code>isinstance(..., tuple)</code>，因为积类型是其中唯一的复合类型。整合到完整语言后还要检查类型标签。可以用 λ 抽象作为 <code>fst</code> 的实参，做一次有意义的反向测试。</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提交证明及出错的变体</h2></div>
+<p>证明<strong>进展性</strong>时，增加一条典范形式结论，即积类型的值一定是由两个值组成的有序对。有序对可以在第一个尚未求完的分量中迈步，否则它就是值。投影可以在操作数内迈步，或由典范形式结论选取一个字段。证明<strong>保持性</strong>时，子项迈步后重建有序对或投影，类型不变。投影选取字段时，逆向读取积类型的构造规则即可得到投影承诺的类型。</p>
+<p>按分量扩展代换，对每个直接子项各用一次归纳假设。这里没有新绑定结构。提交一条轨迹、一段被拒绝的程序和上述证明情形。最后只交换 <code>step</code> 的两个投影结果，保持 <code>infer</code> 不变。报告保存的类型与新类型第一次不符时的表达式。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">预测结果</span></div>
+<p>求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\,(\mathrm{snd}\,(0,(2,5)))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">snd</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)))</span></span></span></span> 的类型和值。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>内层投影产生类型为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mo>×</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow><annotation encoding="application/x-tex">\mathrm{Int}\times\mathrm{Int}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span></span></span></span> 的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(2,5)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>外层投影返回整数 2。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">暴露交换错误</span></div>
+<p>只检查类型时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\,(2,5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> 为什么可能漏掉错误？给出更好的测试。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两个字段都是整数。改用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>9</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\,(7,(3,9))\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">9</span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>错误实现会迈步到积类型的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>9</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(3,9)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">9</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>而保存的类型为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\mathrm{Int}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一个诱人的捷径</span></div>
+<p>假设扩展语言引入了类型正确却发散的整数表达式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">d\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>严格求值时，能否总把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mtext> </mtext><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{fst}\,(a,b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">fst</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 优化为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo lspace="0em" rspace="0em"><mtext>？</mtext></mo></mrow><annotation encoding="application/x-tex">a\mathclose{\text{？}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">？</span></span></span></span></span></span></p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>7</mn><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">a=7\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">7</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">b=d\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>原式必须先计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 才能选择字段。替换后则返回 7。两项类型相同，终止行为不同。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种有序对是值？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">任意有序对</button></li><li><button type="button" class="quiz-opt" data-i="1">由两个值组成的有序对</button></li><li><button type="button" class="quiz-opt" data-i="2">第一分量为值的有序对</button></li></ol><div class="quiz-expl" hidden>两个字段都采用严格求值。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么保证可以选择积类型值的第一字段？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">打印长度</button></li><li><button type="button" class="quiz-opt" data-i="1">类型的大小</button></li><li><button type="button" class="quiz-opt" data-i="2">典范形式论证</button></li></ol><div class="quiz-expl" hidden>积类型的值具有需要的结构。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>若两个字段类型相同，投影仍可能在哪里出错？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">选错字段</button></li><li><button type="button" class="quiz-opt" data-i="1">有序对中分量类型的个数</button></li><li><button type="button" class="quiz-opt" data-i="2">数字是否为 λ 抽象</button></li></ol><div class="quiz-expl" hidden>两个字段可以类型相同而值不同。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">为什么类型正确的闭程序不会卡住</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

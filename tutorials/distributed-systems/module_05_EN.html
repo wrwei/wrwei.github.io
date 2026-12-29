@@ -1,0 +1,97 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Two bookings must move together · Distributed Systems</title>
+  <meta name="description" content="A conference booking needs a room and a projector managed by different services. One is ready, the other is silent. Who can safely decide to abort?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Distributed Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Did the service act twice?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which event could have influenced this one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many replicas must answer?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a new leader choose a different seat?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Two bookings must move together<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can replicas merge without a leader?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sell the last ticket while disconnected<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">Whose approval is essential?</span></a><a href="#phases"><span class="num">2</span><span class="side-t">Make a vote a durable obligation</span></a><a href="#block"><span class="num">3</span><span class="side-t">Compare two executions side by side</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a><a href="distributed-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Distributed Systems · Replicas and agreement</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Two bookings must move together</h1>
+  <p class="module-lead">A conference booking needs a room and a projector managed by different services. One is ready, the other is silent. Who can safely decide to abort?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Local transactions and persistent promises</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish atomic commit from consensus</li><li>Trace the durable states of two-phase commit</li><li>Construct a failure in which a participant must wait</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Whose approval is essential?</h2></div>
+<p>Two independent resource managers own the room and projector. The client requires one durable outcome for the same transaction ID. Either both reservations commit or both abort. A commit needs every participant’s approval. Under failure-free execution with unanimous approval we want to commit. This <strong>atomic commit</strong> problem has a stricter condition for success than choosing any proposed value in <a href="module_04_EN.html#slot">Module 4</a>.</p>
+<span class="section-anchor" id="phases"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Make a vote a durable obligation</h2></div>
+<p>In <strong>two-phase commit</strong> a coordinator fixes the participants and asks each to prepare. A participant unable to reserve its resource votes no and may abort locally. Before voting yes it must durably record enough information to finish either way after a crash, and prevent conflicting use of the resource. A yes vote enters the prepared state. It gives up the freedom to abort alone.</p>
+<p>Once all participants have voted yes, the coordinator can decide to commit. If it receives a no or times out before deciding, it may abort. The coordinator durably records one decision before announcing it. Each participant makes the outcome durable, releases any resources it no longer needs and acknowledges the decision. Repeated messages for the same transaction must have no additional effect. We assume a single coordinator that can recover from stable storage. Making the updates visible to readers at the same time would require additional isolation rules.</p>
+<span class="section-anchor" id="block"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Compare two executions side by side</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Hide the coordinator’s decision from the room service</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+def history(projector_yes, informed):
+    room = 'prepared'
+    log = 'commit' if projector_yes else 'abort'
+    projector = log
+    if informed:
+        room = log
+    return room, projector, log
+
+possible = {}
+for vote, delivered in product([False,True], repeat=2):
+    room, projector, decision = history(vote, delivered)
+    possible.setdefault(room, set()).add(decision)
+    print(room, projector, decision)
+assert possible['prepared'] == {'abort','commit'}">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">history</span>(projector_yes, informed):
+    room = <span class="py-str">'prepared'</span>
+    log = <span class="py-str">'commit'</span> <span class="py-kw">if</span> projector_yes <span class="py-kw">else</span> <span class="py-str">'abort'</span>
+    projector = log
+    <span class="py-kw">if</span> informed:
+        room = log
+    <span class="py-kw">return</span> room, projector, log
+
+possible = {}
+<span class="py-kw">for</span> vote, delivered <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-kw">False</span>,<span class="py-kw">True</span>], repeat=<span class="py-num">2</span>):
+    room, projector, decision = <span class="py-fn">history</span>(vote, delivered)
+    possible.<span class="py-fn">setdefault</span>(room, <span class="py-bi">set</span>()).<span class="py-fn">add</span>(decision)
+    <span class="py-bi">print</span>(room, projector, decision)
+<span class="py-kw">assert</span> possible[<span class="py-str">'prepared'</span>] == {<span class="py-str">'abort'</span>,<span class="py-str">'commit'</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>prepared abort abort
+abort abort abort
+prepared commit commit
+commit commit commit</code></pre></div>
+<p>Both worlds contain a room service that voted yes but received nothing further. In one the projector committed. In the other it refused. If the room service cannot reach anyone who knows more, either unilateral decision violates agreement in one world. Waiting is necessary here. This <strong>blocking</strong> behaviour is a progress cost of the protocol. With communication restored it can ask for the recorded outcome.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Who can say no?</span></div>
+<p>The projector fails its local availability check before voting. What may it do?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Vote no and abort its local attempt. Without its yes the coordinator cannot commit.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Restart after a decision</span></div>
+<p>The coordinator logged commit, informed the room and restarted before reaching the projector. What should it send?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Resend commit for the same ID to participants whose completion is uncertain. The existing decision survives the crash. Repeating it must not allocate a second room.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">What is wrong with voting by majority?</span></div>
+<p>A third service supplies catering. The room and catering vote yes, the projector votes no. Could a majority decide success?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. Replicas voting on one log entry can preserve a decision, but independent services control different resources. Replicating the coordinator cannot turn the missing projector into an available one.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>When does a participant give up its right to abort alone?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only after receiving commit</button></li><li><button type="button" class="quiz-opt" data-i="1">At every timeout</button></li><li><button type="button" class="quiz-opt" data-i="2">After a durable yes vote</button></li></ol><div class="quiz-expl" hidden>The coordinator may already rely on the vote.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What must precede announcing commit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Release all reservations without a decision.</button></li><li><button type="button" class="quiz-opt" data-i="1">Record the decision durably.</button></li><li><button type="button" class="quiz-opt" data-i="2">Forget the transaction ID.</button></li></ol><div class="quiz-expl" hidden>Recovery must repeat the same outcome.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What is the cost of waiting while prepared?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Other users may be unable to acquire the resource.</button></li><li><button type="button" class="quiz-opt" data-i="1">A second decision is required.</button></li><li><button type="button" class="quiz-opt" data-i="2">The vote is automatically withdrawn.</button></li></ol><div class="quiz-expl" hidden>The participant must remain able to commit.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can a new leader choose a different seat?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Can replicas merge without a leader?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
