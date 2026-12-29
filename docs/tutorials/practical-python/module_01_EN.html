@@ -1,0 +1,269 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Turn a row of text into an observation · Practical Python</title>
+  <meta name="description" content="A night observer typed the letter O in place of zero. Decide what one valid observation looks like, and tell the caller exactly why a row fails.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#record"><span class="num">1</span><span class="side-t">What entered the log?</span></a><a href="#unpack"><span class="num">2</span><span class="side-t">Unpack by position, then use names</span></a><a href="#model"><span class="num">3</span><span class="side-t">What does the type promise?</span></a><a href="#digits"><span class="num">4</span><span class="side-t">Check spelling before conversion</span></a><a href="#parse"><span class="num">5</span><span class="side-t">Make a rejection visible</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Read a real file</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Turn a row of text into an observation</h1>
+  <p class="module-lead">A night observer typed the letter O in place of zero. Decide what one valid observation looks like, and tell the caller exactly why a row fails.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Computer Science Fundamentals Module 3, Python 3.10 or later</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Unpack three fields and preserve the original input</li><li>Define a data class and explain what its annotations guarantee</li><li>Validate the spelling and range of a duration before returning a record</li></ul></section>
+  <div class="content"><span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What entered the log?</h2></div>
+<p>A club collects sky observations. The station 西湖 reports 25 minutes. A second station called “Ridge, West” reports 30. The last entry from 西湖 looks like 20, so someone writes down a total of 75. Look closer at the last field in <code>[&quot;c&quot;, &quot;西湖&quot;, &quot;2O&quot;]</code>. The second character is a capital O. Should a program silently decide what the observer meant?</p>
+<p>Our program, Skylog, rejects that entry. Its first function takes the fields of <strong>one</strong> record. Assume a reader has already separated them, even if a station name contains a comma. <a href="module_02_EN.html">Module 2</a> builds that reader. For now we can test all the rules with lists, without opening a file.</p>
+<p>If loops or functions are unfamiliar, start with <a href="../cs/module_03_EN.html">Computer Science Fundamentals, Module 3</a>. Run the example with Python 3.10 or later. It uses only the standard library.</p>
+<span class="section-anchor" id="unpack"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Unpack by position, then use names</h2></div>
+<p>In <code>identifier, station, raw = fields</code>, Python takes one item for each name, from left to right. Three names require exactly three items. A fourth field could mean that someone forgot to quote a comma. Keeping just the first three would hide the problem. Checking <code>len(fields) != 3</code> first lets us report the same clear error for missing and extra fields.</p>
+<p>For a valid shape, replace the right side with <code>(field.strip() for field in fields)</code>. This generator expression supplies one stripped string at a time as the assignment requests it. The call <code>strip()</code> removes surrounding whitespace and leaves internal spaces alone. The names receive the cleaned values. The original list still holds the original strings.</p>
+<p>Both the identifier and the station are required. In a condition, an empty string counts as false. A station of three spaces therefore becomes <code>&quot;&quot;</code> after trimming, and <code>if not identifier or not station</code> rejects the row even when the identifier is present.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Supplied</th>
+<th>After stripping</th>
+<th>Stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identifier</td>
+<td><code>&quot; b &quot;</code></td>
+<td><code>&quot;b&quot;</code></td>
+<td><code>&quot;b&quot;</code></td>
+</tr>
+<tr>
+<td>Station</td>
+<td><code>&quot; 西湖 &quot;</code></td>
+<td><code>&quot;西湖&quot;</code></td>
+<td><code>&quot;西湖&quot;</code></td>
+</tr>
+<tr>
+<td>Minutes</td>
+<td><code>&quot; 0025 &quot;</code></td>
+<td><code>&quot;0025&quot;</code></td>
+<td><code>25</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>An identifier is a label. If we converted <code>&quot;007&quot;</code> to an integer, we would lose its distinction from <code>&quot;7&quot;</code>. We also preserve case. A duration is a quantity, so we want arithmetic to work. For example, <code>&quot;25&quot; + &quot;5&quot;</code> gives <code>&quot;255&quot;</code>, while <code>25 + 5</code> gives <code>30</code>.</p>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What does the type promise?</h2></div>
+<p>The signature <code>parse_row(fields: list[str]) -&gt; Observation</code> tells a reader that the argument should be a list of strings and a successful call returns one observation. These <a href="https://docs.python.org/3/library/typing.html" target="_blank" rel="noopener">type annotations</a> guide people and tools. Python does not inspect each list element on entry. Our contract assumes the strings a CSV reader supplies.</p>
+<p>The <a href="https://docs.python.org/3/library/dataclasses.html" target="_blank" rel="noopener">data class</a> decorator <code>@dataclass(frozen=True)</code> uses the annotated fields to generate an initialiser, a readable representation and equality by field values for instances of the same class. The frozen setting blocks ordinary field reassignment. Here all three fields have immutable values. In general, freezing a record does not freeze a list stored inside it.</p>
+<p>A caller can still construct <code>Observation(&quot;x&quot;, &quot;Hill&quot;, 0)</code> directly. The last argument is an integer and violates the duration rule. Make <code>parse_row</code> the entry point for incoming text so the program checks the rule before constructing a record.</p>
+<span class="section-anchor" id="digits"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Check spelling before conversion</h2></div>
+<p>We accept decimal digits from <code>0</code> through <code>9</code> only, allowing leading zeros. Python can convert <code>&quot;+1&quot;</code>, <code>&quot;1_0&quot;</code> and <code>&quot;２&quot;</code> to integers. Each spelling violates our format. The <a href="https://docs.python.org/3/library/stdtypes.html#str.isdecimal" target="_blank" rel="noopener">string tests</a> complement one another.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Text</th>
+<th><code>isascii()</code></th>
+<th><code>isdecimal()</code></th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;&quot;</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td>Missing digits</td>
+</tr>
+<tr>
+<td><code>&quot;２&quot;</code></td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+<td>Full-width digit</td>
+</tr>
+<tr>
+<td><code>&quot;2O&quot;</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td>Contains a letter</td>
+</tr>
+<tr>
+<td><code>&quot;000&quot;</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td>Outside the range</td>
+</tr>
+<tr>
+<td><code>&quot;01440&quot;</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td>Accept 1440</td>
+</tr>
+</tbody>
+</table></div>
+<p>Next check the value. Our limit is one day, or 24 × 60 = 1440 minutes, <strong>per observation</strong>. The expression <code>raw.lstrip(&quot;0&quot;) or &quot;0&quot;</code> discards leading zeros and keeps one zero if the string consisted entirely of zeros. After this step any string longer than four digits represents at least 10000. It cannot fit. The <code>or</code> in the range test short-circuits, so a long significant part never reaches <code>int</code>. Four digits still need the comparison because 1441 also has four digits. This bounds the conversion, while the program still has to read and examine the text.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="duration"></div><div class="widget-caption">
+<p>Try a full-width digit under all three policies. Then try a sign, an underscore and a value above 1440. The first two policies check the length after dropping extra leading zeros. The third attempts conversion immediately. All three check the range after a successful conversion.</p>
+</div></div>
+<span class="section-anchor" id="parse"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Make a rejection visible</h2></div>
+<p><code>LogError</code> is our own kind of <code>ValueError</code>. The statement <code>raise</code> interrupts the current call. Inside a <code>try</code> block, a successful call continues to the next statement, while a rejection transfers control to the matching <code>except LogError</code> handler. The test loop catches each rejection separately to let us inspect all the examples. A report for a whole file will need a different policy.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Follow both paths through the parser</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="&quot;&quot;&quot;Validation for a single observation.&quot;&quot;&quot;
+from dataclasses import dataclass
+
+
+class LogError(ValueError):
+    &quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;
+
+
+@dataclass(frozen=True)
+class Observation:
+    identifier: str
+    station: str
+    minutes: int
+
+
+def parse_row(fields: list[str]) -&gt; Observation:
+    if len(fields) != 3:
+        raise LogError(&quot;expected three fields&quot;)
+    identifier, station, raw = (field.strip() for field in fields)
+    if not identifier or not station:
+        raise LogError(&quot;id and station must be non-empty&quot;)
+    if not (raw.isascii() and raw.isdecimal()):
+        raise LogError(&quot;minutes must use digits 0 to 9&quot;)
+
+    # Bound the size of the conversion, including on Python versions with no digit limit.
+    digits = raw.lstrip(&quot;0&quot;) or &quot;0&quot;
+    if len(digits) &gt; 4 or not 1 &lt;= int(digits) &lt;= 1440:
+        raise LogError(&quot;minutes must be between 1 and 1440&quot;)
+    return Observation(identifier, station, int(digits))
+
+
+fields = [&quot; b &quot;, &quot; 西湖 &quot;, &quot; 0025 &quot;]
+item = parse_row(fields)
+print(item)
+print(item.minutes + 5, fields)
+
+for sample in [
+    [&quot;a&quot;, &quot;Ridge, West&quot;, &quot;30&quot;],
+    [&quot;c&quot;, &quot;西湖&quot;, &quot;2O&quot;],
+    [&quot;d&quot;, &quot;Hill&quot;],
+    [&quot; &quot;, &quot;Hill&quot;, &quot;0&quot;],
+    [&quot;e&quot;, &quot;Hill&quot;, &quot;２&quot;],
+    [&quot;f&quot;, &quot;Hill&quot;, &quot;0000&quot;],
+    [&quot;g&quot;, &quot;Hill&quot;, &quot;01440&quot;],
+    [&quot;h&quot;, &quot;Hill&quot;, &quot;1441&quot;],
+]:
+    try:
+        print(parse_row(sample))
+    except LogError as error:
+        print(&quot;rejected:&quot;, error)
+
+assert item == Observation(&quot;b&quot;, &quot;西湖&quot;, 25)
+assert fields == [&quot; b &quot;, &quot; 西湖 &quot;, &quot; 0025 &quot;]
+assert parse_row([&quot;i&quot;, &quot;Hill&quot;, &quot;0&quot; * 5000 + &quot;1&quot;]).minutes == 1">Copy</button></div><pre class="pycode-body"><code><span class="py-str">&quot;&quot;&quot;Validation for a single observation.&quot;&quot;&quot;</span>
+<span class="py-kw">from</span> dataclasses <span class="py-kw">import</span> dataclass
+
+
+<span class="py-kw">class</span> <span class="py-def">LogError</span>(ValueError):
+    <span class="py-str">&quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;</span>
+
+
+@<span class="py-fn">dataclass</span>(frozen=<span class="py-kw">True</span>)
+<span class="py-kw">class</span> <span class="py-def">Observation</span>:
+    identifier: str
+    station: str
+    minutes: int
+
+
+<span class="py-kw">def</span> <span class="py-def">parse_row</span>(fields: list[str]) -&gt; Observation:
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(fields) != <span class="py-num">3</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected three fields&quot;</span>)
+    identifier, station, raw = (field.<span class="py-fn">strip</span>() <span class="py-kw">for</span> field <span class="py-kw">in</span> fields)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> identifier <span class="py-kw">or</span> <span class="py-kw">not</span> station:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;id and station must be non-empty&quot;</span>)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> (raw.<span class="py-fn">isascii</span>() <span class="py-kw">and</span> raw.<span class="py-fn">isdecimal</span>()):
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must use digits 0 to 9&quot;</span>)
+
+    <span class="py-com"># Bound the size of the conversion, including on Python versions with no digit limit.</span>
+    digits = raw.<span class="py-fn">lstrip</span>(<span class="py-str">&quot;0&quot;</span>) <span class="py-kw">or</span> <span class="py-str">&quot;0&quot;</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(digits) &gt; <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">1</span> &lt;= <span class="py-bi">int</span>(digits) &lt;= <span class="py-num">1440</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must be between 1 and 1440&quot;</span>)
+    <span class="py-kw">return</span> <span class="py-fn">Observation</span>(identifier, station, <span class="py-bi">int</span>(digits))
+
+
+fields = [<span class="py-str">&quot; b &quot;</span>, <span class="py-str">&quot; 西湖 &quot;</span>, <span class="py-str">&quot; 0025 &quot;</span>]
+item = <span class="py-fn">parse_row</span>(fields)
+<span class="py-bi">print</span>(item)
+<span class="py-bi">print</span>(item.minutes + <span class="py-num">5</span>, fields)
+
+<span class="py-kw">for</span> sample <span class="py-kw">in</span> [
+    [<span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-str">&quot;30&quot;</span>],
+    [<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-str">&quot;2O&quot;</span>],
+    [<span class="py-str">&quot;d&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>],
+    [<span class="py-str">&quot; &quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;0&quot;</span>],
+    [<span class="py-str">&quot;e&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;２&quot;</span>],
+    [<span class="py-str">&quot;f&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;0000&quot;</span>],
+    [<span class="py-str">&quot;g&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;01440&quot;</span>],
+    [<span class="py-str">&quot;h&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;1441&quot;</span>],
+]:
+    <span class="py-kw">try</span>:
+        <span class="py-bi">print</span>(<span class="py-fn">parse_row</span>(sample))
+    <span class="py-kw">except</span> LogError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;rejected:&quot;</span>, error)
+
+<span class="py-kw">assert</span> item == <span class="py-fn">Observation</span>(<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">25</span>)
+<span class="py-kw">assert</span> fields == [<span class="py-str">&quot; b &quot;</span>, <span class="py-str">&quot; 西湖 &quot;</span>, <span class="py-str">&quot; 0025 &quot;</span>]
+<span class="py-kw">assert</span> <span class="py-fn">parse_row</span>([<span class="py-str">&quot;i&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;0&quot;</span> * <span class="py-num">5000</span> + <span class="py-str">&quot;1&quot;</span>]).minutes == <span class="py-num">1</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>Observation(identifier='b', station='西湖', minutes=25)
+30 [' b ', ' 西湖 ', ' 0025 ']
+Observation(identifier='a', station='Ridge, West', minutes=30)
+rejected: minutes must use digits 0 to 9
+rejected: expected three fields
+rejected: id and station must be non-empty
+rejected: minutes must use digits 0 to 9
+rejected: minutes must be between 1 and 1440
+Observation(identifier='g', station='Hill', minutes=1440)
+rejected: minutes must be between 1 and 1440</code></pre></div>
+<p>The first line shows the generated representation. The expression <code>item.minutes</code> reads the named field, so later calculations need no column numbers. The next line checks the arithmetic and shows that the input is intact. The assertions compare complete records, check the source list and exercise an unusually long prefix of zeros. Run with assertions enabled. The parser uses explicit exceptions for its rules because Python can disable assertions.</p>
+</div>
+<p>The case with a blank identifier and a zero duration fails the <strong>identifier and station</strong> check first. This is a deliberate choice. The caller receives one explanation for this row. Detecting two records with the same identifier, in contrast, takes information about more than one row.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Follow a label through the parser</span></div>
+<p>Predict the three stored values for <code>[&quot; 007 &quot;, &quot; North Hill &quot;, &quot;0009&quot;]</code>. How many spaces remain between the two words?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The result is <code>Observation(&quot;007&quot;, &quot;North Hill&quot;, 9)</code>. The label keeps its zeros, the one internal space survives, and the duration becomes an integer.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Catch two incomplete tests</span></div>
+<p>One developer checks just <code>isdecimal()</code> before conversion and range checking. Another checks only that conversion succeeds and the value is in range. Give one input that fools both and one that fools only the second.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The full-width digit <code>&quot;２&quot;</code> is decimal and converts to 2. Both accept it. The signed spelling <code>&quot;+1&quot;</code> converts to 1 but fails the decimal test. Only the second accepts it. Both values fit, so range checking cannot repair the missing spelling rule.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Defend the boundary</span></div>
+<p>A proposed shortcut rejects every input with more than four characters and accepts every non-empty string of up to four ASCII digits. Give one false rejection and two false acceptances on opposite sides of the valid range.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p><code>&quot;01440&quot;</code> has five characters but denotes the permitted maximum. <code>&quot;0&quot;</code> is below the minimum and <code>&quot;1441&quot;</code> is above the maximum, yet both pass the shortcut. Check spelling, remove redundant zeros, then apply both value bounds.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What preserves the spaces in the caller’s original list?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Freezing the result also freezes the input list.</button></li><li><button type="button" class="quiz-opt" data-i="1">The parser binds cleaned strings to local names.</button></li><li><button type="button" class="quiz-opt" data-i="2">Unpacking removes the spaces and restores them on return.</button></li></ol><div class="quiz-expl" hidden>No step assigns a new string to a slot of the input list.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>A station sends a duration of 1441 minutes. What rejects it?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The integer annotation</button></li><li><button type="button" class="quiz-opt" data-i="1">The four-digit length test</button></li><li><button type="button" class="quiz-opt" data-i="2">The upper bound comparison</button></li></ol><div class="quiz-expl" hidden>The spelling and length are acceptable, but a day has only 1440 minutes.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why test the number of fields before unpacking?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To give the caller a specific error for an unexpected field count</button></li><li><button type="button" class="quiz-opt" data-i="1">To make Python trim each field automatically</button></li><li><button type="button" class="quiz-opt" data-i="2">To tell a numeric identifier from a duration</button></li></ol><div class="quiz-expl" hidden>The assignment requires exactly three values. Checking first lets the parser raise its own error.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Practical Python</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Read a CSV file and locate a bad record</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

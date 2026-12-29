@@ -82,7 +82,7 @@ Test the alternative with [Human Factors Engineering](../../human-factors/index.
 
 ## Find a lesson {#lessons}
 
-Find all 115 modules below. The three courses in [the modelling route](#models) use their own examples and tools. The other twelve each include seven Python labs and end with a project.
+Find all 115 modules below. The three courses in [the modelling route](#models) use their own examples and tools. The other twelve each include seven Python labs and end with a project. If you can write a loop but need practice reading files or testing a command, try [Practical Python](../../practical-python/index.html).
 
 <!-- course links -->
 

@@ -1,0 +1,302 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Count once and sort by station · Practical Python</title>
+  <meta name="description" content="Three records describe two stations. A plausible report gives the right grand total but assigns each station the other station’s minutes. Build a summary that survives changes in input order, then test the rows as well as the totals.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#group"><span class="num">1</span><span class="side-t">What is being counted?</span></a><a href="#comprehensions"><span class="num">2</span><span class="side-t">Choose how much to keep</span></a><a href="#counter"><span class="num">3</span><span class="side-t">Accumulate two quantities together</span></a><a href="#order"><span class="num">4</span><span class="side-t">Make the output order a decision</span></a><a href="#pairing"><span class="num">5</span><span class="side-t">Match station names to their totals</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Process a stream</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Count once and sort by station</h1>
+  <p class="module-lead">Three records describe two stations. A plausible report gives the right grand total but assigns each station the other station’s minutes. Build a summary that survives changes in input order, then test the rows as well as the totals.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Valid observations and one-pass iterators from Module 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Choose between a list comprehension, a dictionary comprehension and a generator expression</li><li>Accumulate counts and minutes in one traversal of an iterable</li><li>Test ordering, missing keys and the limits of strict pairing</li></ul></section>
+  <div class="content"><span class="section-anchor" id="group"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What is being counted?</h2></div>
+<p>The club asks two questions about each station. How many observations were made there? How much observing time did they record? In <code>examples/night.csv</code>, two identifiers share the station <code>西湖</code>. They must contribute separately. The comma in <code>Ridge, West</code> is part of the station name. The CSV reader has already handled the quotes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Identifier</th>
+<th>Station</th>
+<th style="text-align:right">Minutes</th>
+<th style="text-align:right">Running count at that station</th>
+<th style="text-align:right">Running minutes there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b</td>
+<td>西湖</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td>a</td>
+<td>Ridge, West</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>c</td>
+<td>西湖</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose the station name as the <strong>grouping key</strong>. An identifier distinguishes individual records. Using it as the grouping key would produce three rows. Grouping by station gives two. The project’s parser strips surrounding whitespace and keeps the remaining spelling, including case. Changing the spelling rules here would silently merge or split groups.</p>
+<div class="box box-example"><div class="box-label">Example 4.1<span class="box-title">Check a report by hand</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>In report order, <code>Ridge, West</code> has 1 observation lasting 30 minutes and <code>西湖</code> has 2 observations totalling 45 minutes. Their sums give 3 observations and 75 minutes. If someone swapped the station totals, both sums would still pass. Check at least one quantity attached to a particular name as well.</p>
+</div>
+<span class="section-anchor" id="comprehensions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Choose how much to keep</h2></div>
+<p>A <strong>comprehension</strong> describes how to produce a result from an iterable. Read it by finding the loop, then the optional filter, then the expression that produces one result.</p>
+<ul>
+<li><code>[item.minutes for item in night if item.station == &quot;西湖&quot;]</code> builds a list containing 25 and 20. Use a list when the caller needs to index or revisit individual values.</li>
+<li><code>sum(item.minutes for item in night if item.station == &quot;西湖&quot;)</code> feeds values to a running sum. The generator expression avoids building that list. Its leftmost iterable is evaluated when the expression is created. The elements are processed on demand.</li>
+<li><code>{item.station: item.minutes for item in night}</code> keeps one value per key. Each later visit to the same key overwrites the earlier value. Here the final value for <code>西湖</code> is 20.</li>
+</ul>
+<p>A single filtered sum is convenient for one known station. Repeating it for every station revisits the data. If <code>night</code> is a generator, the first complete traversal exhausts it. With a list of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> records and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> stations, the repeated scans cost <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(nk)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">nk</span><span class="mclose">)</span></span></span></span> comparisons. Give each station an entry and update it as the records arrive. See <a href="https://docs.python.org/3.10/reference/expressions.html#displays-for-lists-sets-and-dictionaries" target="_blank" rel="noopener">Python’s comprehension syntax</a>.</p>
+<span class="section-anchor" id="counter"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Accumulate two quantities together</h2></div>
+<p>An ordinary dictionary <code>d</code> raises <code>KeyError</code> on a missing lookup by brackets. The method <code>d.get(name, 0)</code> supplies a default without inserting the missing key. To store a running total, assign the new value back. For a dictionary called <code>totals</code>, that gives <code>totals[name] = totals.get(name, 0) + amount</code>.</p>
+<p>A <a href="https://docs.python.org/3.10/library/collections.html#collections.Counter" target="_blank" rel="noopener">Counter</a> is a dictionary subclass for counts. For a new station, <code>counts[name]</code> reads as zero. The update <code>counts[name] += 1</code> writes back the incremented result. Use a second counter with <code>minutes[name] += item.minutes</code>. Reading a missing key with <code>counts.get(name)</code> still gives the dictionary default <code>None</code>. The zero behaviour belongs to bracket lookup.</p>
+<p>After any prefix of the input, the keys in the two counters agree. For every key, the first counter contains the number of records with that key in the prefix. The second contains their total minutes. This is the loop’s <strong>invariant</strong>. It holds for an empty prefix because both counters start empty. One more observation changes exactly one station in each counter, preserving both descriptions. At normal exhaustion, summing each counter’s values gives the corresponding total for the whole night.</p>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Make the output order a decision</h2></div>
+<p>Dictionaries preserve <a href="https://docs.python.org/3.10/library/stdtypes.html#mapping-types-dict" target="_blank" rel="noopener">insertion order</a>. A different first encounter with a station can therefore change the order of a loop over keys. Skylog chooses <code>sorted(counts)</code>, which gives a new list of station names in ascending order. Python compares strings lexicographically by Unicode code point. In this example <code>R</code> precedes <code>西</code>. This convention is independent of input order. It makes no promise about how a local dictionary would alphabetise the names.</p>
+<p>The list comprehension in <code>skylog/report.py</code> constructs a fresh dictionary for each sorted name. Both the count and the minutes come from lookups with that same key. The two calls to <code>values()</code> in the totals sum the counters independently. No association between their iteration positions is needed.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Give the project function all six orders</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+from itertools import permutations
+
+
+@dataclass(frozen=True)
+class Observation:
+    identifier: str
+    station: str
+    minutes: int
+
+
+def summarise(items: Iterable[Observation]) -&gt; dict:
+    counts = Counter()
+    minutes = Counter()
+    for item in items:
+        counts[item.station] += 1
+        minutes[item.station] += item.minutes
+
+    return {
+        &quot;observations&quot;: sum(counts.values()),
+        &quot;minutes&quot;: sum(minutes.values()),
+        &quot;stations&quot;: [
+            {&quot;station&quot;: name, &quot;observations&quot;: counts[name], &quot;minutes&quot;: minutes[name]}
+            for name in sorted(counts)
+        ],
+    }
+
+
+night = [
+    Observation(&quot;b&quot;, &quot;西湖&quot;, 25),
+    Observation(&quot;a&quot;, &quot;Ridge, West&quot;, 30),
+    Observation(&quot;c&quot;, &quot;西湖&quot;, 20),
+]
+expected = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {
+      &quot;station&quot;: &quot;Ridge, West&quot;,
+      &quot;observations&quot;: 1,
+      &quot;minutes&quot;: 30
+    },
+    {
+      &quot;station&quot;: &quot;西湖&quot;,
+      &quot;observations&quot;: 2,
+      &quot;minutes&quot;: 45
+    }
+  ]
+}
+
+checked = 0
+for order in permutations(night):
+    stream = iter(order)
+    result = summarise(stream)
+    assert result == expected
+    assert next(stream, None) is None
+    checked += 1
+
+print(&quot;orders&quot;, checked)
+print(&quot;totals&quot;, result[&quot;observations&quot;], result[&quot;minutes&quot;])
+for row in result[&quot;stations&quot;]:
+    print(row[&quot;station&quot;], row[&quot;observations&quot;], row[&quot;minutes&quot;])
+print(&quot;empty&quot;, summarise(iter(())))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+<span class="py-kw">from</span> collections.abc <span class="py-kw">import</span> Iterable
+<span class="py-kw">from</span> dataclasses <span class="py-kw">import</span> dataclass
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+
+@<span class="py-fn">dataclass</span>(frozen=<span class="py-kw">True</span>)
+<span class="py-kw">class</span> <span class="py-def">Observation</span>:
+    identifier: str
+    station: str
+    minutes: int
+
+
+<span class="py-kw">def</span> <span class="py-def">summarise</span>(items: Iterable[Observation]) -&gt; dict:
+    counts = <span class="py-fn">Counter</span>()
+    minutes = <span class="py-fn">Counter</span>()
+    <span class="py-kw">for</span> item <span class="py-kw">in</span> items:
+        counts[item.station] += <span class="py-num">1</span>
+        minutes[item.station] += item.minutes
+
+    <span class="py-kw">return</span> {
+        <span class="py-str">&quot;observations&quot;</span>: <span class="py-bi">sum</span>(counts.<span class="py-fn">values</span>()),
+        <span class="py-str">&quot;minutes&quot;</span>: <span class="py-bi">sum</span>(minutes.<span class="py-fn">values</span>()),
+        <span class="py-str">&quot;stations&quot;</span>: [
+            {<span class="py-str">&quot;station&quot;</span>: name, <span class="py-str">&quot;observations&quot;</span>: counts[name], <span class="py-str">&quot;minutes&quot;</span>: minutes[name]}
+            <span class="py-kw">for</span> name <span class="py-kw">in</span> <span class="py-bi">sorted</span>(counts)
+        ],
+    }
+
+
+night = [
+    <span class="py-fn">Observation</span>(<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">25</span>),
+    <span class="py-fn">Observation</span>(<span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-num">30</span>),
+    <span class="py-fn">Observation</span>(<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">20</span>),
+]
+expected = {
+  <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">3</span>,
+  <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">75</span>,
+  <span class="py-str">&quot;stations&quot;</span>: [
+    {
+      <span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;Ridge, West&quot;</span>,
+      <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">1</span>,
+      <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">30</span>
+    },
+    {
+      <span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;西湖&quot;</span>,
+      <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">2</span>,
+      <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">45</span>
+    }
+  ]
+}
+
+checked = <span class="py-num">0</span>
+<span class="py-kw">for</span> order <span class="py-kw">in</span> <span class="py-fn">permutations</span>(night):
+    stream = <span class="py-bi">iter</span>(order)
+    result = <span class="py-fn">summarise</span>(stream)
+    <span class="py-kw">assert</span> result == expected
+    <span class="py-kw">assert</span> <span class="py-bi">next</span>(stream, <span class="py-kw">None</span>) <span class="py-kw">is</span> <span class="py-kw">None</span>
+    checked += <span class="py-num">1</span>
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;orders&quot;</span>, checked)
+<span class="py-bi">print</span>(<span class="py-str">&quot;totals&quot;</span>, result[<span class="py-str">&quot;observations&quot;</span>], result[<span class="py-str">&quot;minutes&quot;</span>])
+<span class="py-kw">for</span> row <span class="py-kw">in</span> result[<span class="py-str">&quot;stations&quot;</span>]:
+    <span class="py-bi">print</span>(row[<span class="py-str">&quot;station&quot;</span>], row[<span class="py-str">&quot;observations&quot;</span>], row[<span class="py-str">&quot;minutes&quot;</span>])
+<span class="py-bi">print</span>(<span class="py-str">&quot;empty&quot;</span>, <span class="py-fn">summarise</span>(<span class="py-bi">iter</span>(())))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>orders 6
+totals 3 75
+Ridge, West 1 30
+西湖 2 45
+empty {'observations': 0, 'minutes': 0, 'stations': []}</code></pre></div>
+<p>The test uses the three already parsed observations. The expected report is written out independently, following <code>examples/expected.json</code>. Each of the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo stretchy="false">!</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3! = 6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">3</span><span class="mclose">!</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> orders gets its own iterator. Passing a one-shot iterator makes a second scan fail to recover the input. Two orders begin with the English station name and four with the Chinese station name. Dictionary equality checks each field by key, and list equality checks the order of station rows too.</p>
+<p>With a header and no observations, the counters are empty. Both sums are zero and the list comprehension produces an empty list. A missing header is rejected earlier by the reader.</p>
+</div>
+<p>For bounded key lengths and ordinary dictionary performance, the updates take <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> expected time, followed by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mi>log</mi><mo>⁡</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(k \log k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> comparisons to sort the station names in the worst case. The two counters, sorted keys and returned station rows occupy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> entries. The reader in Module 3 also retains identifiers. Counting only the reporting function’s memory would miss that cost.</p>
+<span class="section-anchor" id="pairing"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Match station names to their totals</h2></div>
+<p>Consider two steps that look harmless together. Sort the keys to get the desired display order. Then pair them with the dictionary’s values in their original order. The lists are equally long. What happens to the two station totals?</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="station-order"></div><div class="widget-caption">
+<p>Read the records one at a time in order <code>b → a → c</code>. Follow each arrow from a station in insertion order to the report row that receives its minutes. At which step does <code>zip</code> first attach a value to a different name? Keep all three records and set the minutes for <code>a</code> to 45. Why do the numbers now agree even though the names still mismatch? Try <code>a → b → c</code> and compare the arrows.</p>
+</div></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare a wrong total with a wrong pairing</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="rows = [(&quot;西湖&quot;, 25), (&quot;Ridge, West&quot;, 30), (&quot;西湖&quot;, 20)]
+last = {station: amount for station, amount in rows}
+print(&quot;last&quot;, last[&quot;西湖&quot;])
+totals = {}
+for station, amount in rows:
+    totals[station] = totals.get(station, 0) + amount
+print(&quot;sum&quot;, totals[&quot;西湖&quot;])
+
+names = sorted(totals)
+wrong = dict(zip(names, totals.values(), strict=True))
+print(&quot;mispaired&quot;, wrong)
+print(&quot;matched&quot;, {name: totals[name] for name in names})
+
+pairs = zip(names, [30], strict=True)
+print(&quot;first pair&quot;, next(pairs))
+try:
+    next(pairs)
+except ValueError:
+    print(&quot;length mismatch&quot;)">Copy</button></div><pre class="pycode-body"><code>rows = [(<span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">25</span>), (<span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-num">30</span>), (<span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">20</span>)]
+last = {station: amount <span class="py-kw">for</span> station, amount <span class="py-kw">in</span> rows}
+<span class="py-bi">print</span>(<span class="py-str">&quot;last&quot;</span>, last[<span class="py-str">&quot;西湖&quot;</span>])
+totals = {}
+<span class="py-kw">for</span> station, amount <span class="py-kw">in</span> rows:
+    totals[station] = totals.<span class="py-fn">get</span>(station, <span class="py-num">0</span>) + amount
+<span class="py-bi">print</span>(<span class="py-str">&quot;sum&quot;</span>, totals[<span class="py-str">&quot;西湖&quot;</span>])
+
+names = <span class="py-bi">sorted</span>(totals)
+wrong = <span class="py-bi">dict</span>(<span class="py-bi">zip</span>(names, totals.<span class="py-fn">values</span>(), strict=<span class="py-kw">True</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;mispaired&quot;</span>, wrong)
+<span class="py-bi">print</span>(<span class="py-str">&quot;matched&quot;</span>, {name: totals[name] <span class="py-kw">for</span> name <span class="py-kw">in</span> names})
+
+pairs = <span class="py-bi">zip</span>(names, [<span class="py-num">30</span>], strict=<span class="py-kw">True</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;first pair&quot;</span>, <span class="py-bi">next</span>(pairs))
+<span class="py-kw">try</span>:
+    <span class="py-bi">next</span>(pairs)
+<span class="py-kw">except</span> ValueError:
+    <span class="py-bi">print</span>(<span class="py-str">&quot;length mismatch&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>last 20
+sum 45
+mispaired {'Ridge, West': 45, '西湖': 30}
+matched {'Ridge, West': 30, '西湖': 45}
+first pair ('Ridge, West', 30)
+length mismatch</code></pre></div>
+<p>The first dictionary comprehension loses 25 minutes through replacement. The accumulator fixes that. The second error keeps all 75 minutes but gives 45 to the station that recorded 30. The names have changed order while the values have stayed in insertion order. Use a lookup by name, or sort complete pairs from <code>totals.items()</code>.</p>
+<p>By default, <code>zip</code> stops at the shortest input. In Python 3.10 and later, <code>zip(..., strict=True)</code> signals a length mismatch during iteration. The final example delivers the first pair successfully before discovering that the second value is absent. Equal lengths say nothing about whether two positions refer to the same station. See the <a href="https://docs.python.org/3.10/library/functions.html#zip" target="_blank" rel="noopener">built-in function reference</a>.</p>
+</div>
+<p>The report now consists of plain dictionaries, lists, strings and integers. Module 5 will connect the reader to this function and turn the result into JSON. A parsing exception during the traversal prevents the function from returning a report.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Add an observation</span></div>
+<p>Append <code>d,&quot;Ridge, West&quot;,15</code> to the valid night. Give the two counts, station minutes and both grand totals. Does a tie in minutes change the station order?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Both stations now have two records. The first has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>15</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">30+15=45</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span></span></span></span> minutes, the other <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>45</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">25+20=45\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> There are four observations and 90 minutes. The sort uses the names, so the tie has no effect.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two passes on one iterator</span></div>
+<p>Let <code>it</code> yield the three original observations once. A programmer computes <code>sum(1 for item in it)</code> followed by <code>sum(item.minutes for item in it)</code>. Predict both results and suggest a repair that does not store all observations.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The results are 3 and 0. Counting consumes the iterator, and the second sum is over an empty input. Update the record count and minutes inside the same loop. Use separate accumulators for each station if the report needs the breakdown.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Design a test that can fail</span></div>
+<p>A faulty report pairs sorted names with unsorted values. Give the smallest input that can expose the bug. Why might checking only reversed input or only the total miss it?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Use <code>Z</code> with 2 minutes followed by <code>A</code> with 7. Sorted names are paired with 2 and 7 respectively, so the first station receives 2 instead of 7. Reversing the input happens to align insertion and display order, and both versions sum to 9. Check both orders against explicit named values. A single station cannot expose a swap.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation produces the total for a repeated key?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Store the latest minutes under the name</button></li><li><button type="button" class="quiz-opt" data-i="1">Count the distinct station names</button></li><li><button type="button" class="quiz-opt" data-i="2">Add the new minutes to the previous total for that name</button></li></ol><div class="quiz-expl" hidden>Each observation contributes its own duration, even when two observations share a station.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does strict pairing detect during a complete traversal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Unequal lengths</button></li><li><button type="button" class="quiz-opt" data-i="1">A permutation of one column</button></li><li><button type="button" class="quiz-opt" data-i="2">Incorrect station spelling</button></li></ol><div class="quiz-expl" hidden>The check compares when the inputs end. It cannot infer what the elements mean.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why test all six orders with explicit expected station rows?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To show that the reader accepts every possible CSV file</button></li><li><button type="button" class="quiz-opt" data-i="1">To detect both order dependence and incorrect values on this example</button></li><li><button type="button" class="quiz-opt" data-i="2">To prove every future report correct</button></li></ol><div class="quiz-expl" hidden>Permutations vary the encounter order. The independent expected report also catches a consistently wrong result.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Iterators, generators and the last row</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Turn the report into a Python command</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,175 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project · Keep the last good report · Practical Python</title>
+  <meta name="description" content="Two good observations arrive before a malformed one. A volunteer opens yesterday’s report and sees an empty file. Track down the line that destroyed the report, change when the new result becomes visible and test the repair.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">Decide what must survive</span></a><a href="#truncate"><span class="num">2</span><span class="side-t">Identify the first irreversible step</span></a><a href="#stage"><span class="num">3</span><span class="side-t">Give the draft a different name</span></a><a href="#acceptance"><span class="num">4</span><span class="side-t">Run the delivered command</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Build and test a command</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project · Keep the last good report</h1>
+  <p class="module-lead">Two good observations arrive before a malformed one. A volunteer opens yesterday’s report and sees an empty file. Track down the line that destroyed the report, change when the new result becomes visible and test the repair.</p><div class="hero-chips"><span class="chip chip-time">75 min</span><span class="chip chip-needs">You need Modules 1–6, especially lazy validation and command tests</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Explain why a late input error can destroy a previous report</li><li>Stage a complete file and identify the operation that replaces the old one</li><li>Verify a delivered program from a fresh folder using its inputs, outputs and exit status</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Decide what must survive</h2></div>
+<p>The club has a valid report from last night. A new log ends in <code>2O</code>, with a capital letter O where the volunteer meant a zero. The first two records are valid. If the program reads three rows and reports the first two, a plausible total of 55 minutes could pass unnoticed. Reject the entire input. A volunteer can correct it and retry.</p>
+<p>Our contract covers a local project folder with one writer. Treat the input as read-only. On success the requested output file must contain the complete UTF-8 JSON document followed by a newline. On an input error the program must leave an existing report byte for byte intact, or leave the destination absent if there was no report. The diagnostic goes to standard error and the program exits with status 2.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Before</th>
+<th>Required result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Valid, three records</td>
+<td>Previous report</td>
+<td>Complete new report, status 0</td>
+</tr>
+<tr>
+<td>Header only</td>
+<td>Previous report</td>
+<td>Zero observations, zero minutes and an empty station list, status 0</td>
+</tr>
+<tr>
+<td>Malformed last field</td>
+<td>Previous report</td>
+<td>Unchanged previous report, status 2</td>
+</tr>
+<tr>
+<td>Missing file</td>
+<td>No report</td>
+<td>No report, status 2</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="truncate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Identify the first irreversible step</h2></div>
+<p>Consider the tempting order of operations. Open <code>trial.json</code> in mode <code>&quot;w&quot;</code>, call <code>summarise(observations(source))</code>, then write the answer. At which step can yesterday’s data disappear?</p>
+<p>Opening an existing regular file for writing in that mode truncates it immediately. The call to <code>observations(source)</code> creates a generator. The error only appears when <code>summarise</code> asks for the third observation. The context manager closes the file on the way out, but closing cannot recreate the old bytes. Even the shell can make this mistake for you. Redirecting standard output to an existing report with <code>&gt;</code> can truncate it before Python starts.</p>
+<p>First compute the complete document. In <code>skylog/__main__.py</code>, follow the path from <code>summarise</code> to <code>json.dumps</code> and <code>encode</code>. At that point even the last record has passed validation. There is a second problem. A write can still fail after only part of the new document reaches disk. Keep the destination untouched during that write too.</p>
+<span class="section-anchor" id="stage"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Give the draft a different name</h2></div>
+<p>Create a temporary directory inside the destination’s parent directory. The draft and the destination normally share a filesystem there. Write the bytes to the draft, close it and use <code>Path.replace</code> to replace the destination. The temporary directory context removes leftover files on normal exit or when Python unwinds an exception.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Interrupt one attempt, then complete the next</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def save_report(path: Path, data: bytes) -&gt; None:
+    with TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / &quot;report.json&quot;
+        staged.write_bytes(data)
+        staged.replace(path)
+
+
+with TemporaryDirectory() as work:
+    target = Path(work) / &quot;night.json&quot;
+    original = b'{&quot;minutes&quot;: 40}\n'
+    target.write_bytes(original)
+
+    try:
+        with TemporaryDirectory(dir=target.parent) as folder:
+            staged = Path(folder) / &quot;report.json&quot;
+            staged.write_bytes(b'{&quot;minutes&quot;: ')
+            raise OSError(&quot;simulated interruption&quot;)
+    except OSError as error:
+        print(error)
+    print(target.read_bytes() == original)
+    print([item.name for item in target.parent.iterdir()])
+
+    save_report(target, b'{&quot;minutes&quot;: 75}\n')
+    print(target.read_text(encoding=&quot;utf-8&quot;).strip())">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+
+<span class="py-kw">def</span> <span class="py-def">save_report</span>(path: Path, data: bytes) -&gt; <span class="py-kw">None</span>:
+    <span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>(dir=path.parent) <span class="py-kw">as</span> folder:
+        staged = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;report.json&quot;</span>
+        staged.<span class="py-fn">write_bytes</span>(data)
+        staged.<span class="py-fn">replace</span>(path)
+
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> work:
+    target = <span class="py-fn">Path</span>(work) / <span class="py-str">&quot;night.json&quot;</span>
+    original = <span class="py-str">b'{&quot;minutes&quot;: 40}\n'</span>
+    target.<span class="py-fn">write_bytes</span>(original)
+
+    <span class="py-kw">try</span>:
+        <span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>(dir=target.parent) <span class="py-kw">as</span> folder:
+            staged = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;report.json&quot;</span>
+            staged.<span class="py-fn">write_bytes</span>(<span class="py-str">b'{&quot;minutes&quot;: '</span>)
+            <span class="py-kw">raise</span> <span class="py-fn">OSError</span>(<span class="py-str">&quot;simulated interruption&quot;</span>)
+    <span class="py-kw">except</span> OSError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)
+    <span class="py-bi">print</span>(target.<span class="py-fn">read_bytes</span>() == original)
+    <span class="py-bi">print</span>([item.name <span class="py-kw">for</span> item <span class="py-kw">in</span> target.parent.<span class="py-fn">iterdir</span>()])
+
+    <span class="py-fn">save_report</span>(target, <span class="py-str">b'{&quot;minutes&quot;: 75}\n'</span>)
+    <span class="py-bi">print</span>(target.<span class="py-fn">read_text</span>(encoding=<span class="py-str">&quot;utf-8&quot;</span>).<span class="py-fn">strip</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>simulated interruption
+True
+['night.json']
+{&quot;minutes&quot;: 75}</code></pre></div>
+</div>
+<p>The short documents here isolate the file operation. The first attempt fails after a partial write. The old bytes survive and the only remaining name is <code>night.json</code>. The second attempt calls the same save function as the complete command. After the replacement, opening that name yields the new document.</p>
+<p>On a local filesystem supporting atomic replacement, a reader opening the destination sees either the previous file or the replacement. An already open file handle may still refer to the old file. This technique alone gives no guarantee about durability after a power loss, simultaneous writers or the original file’s permissions carrying over. A failure <strong>after</strong> replacement can leave a complete new report even if the caller never sees a success message.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="save-report"></div><div class="widget-caption">
+<p>Compare three ways to save the report. Each run catches input and write errors and exits with status 2 on failure. Start with a bad last record, then switch to an error after a partial write. Which strategies protect yesterday’s report in <strong>both</strong> cases? Repeat with no previous file. The diagram shows the files after each step, assuming the writes shown have reached the file and cleanup succeeds.</p>
+</div></div>
+<p>Checking all the input first prevents a bad row from clearing the report. Only the draft protects the destination during a partial write as well. See the <a href="https://docs.python.org/3.10/library/os.html#os.replace" target="_blank" rel="noopener">replacement operation</a> and the <a href="https://docs.python.org/3.10/library/pathlib.html#pathlib.Path.replace" target="_blank" rel="noopener">path interface</a> for the conditions on the final step.</p>
+<span class="section-anchor" id="acceptance"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Run the delivered command</h2></div>
+<p>Extract <a href="skylog.zip">the complete Skylog project</a> into a fresh folder. Open a terminal in the directory containing <code>skylog</code>, <code>tests</code> and <code>examples</code>. Use Python 3.10 or later. The commands below use <code>python</code> for that interpreter. Use a fresh trial filename if <code>trial.json</code> already exists. Run one line at a time.</p>
+<pre class="code"><code class="language-text">python -m skylog examples/night.csv
+python -m unittest discover -s tests
+python -m skylog examples/night.csv --output trial.json
+python -m skylog examples/bad.csv --output trial.json
+</code></pre>
+<ol>
+<li>Compare the first output with <code>examples/expected.json</code>. Compute the totals independently. Station <code>Ridge, West</code> contributes 30 minutes in one record and <code>西湖</code> contributes 25 and 20 in two. There are three observations and 75 minutes in all.</li>
+<li>Check that the tests pass. Find the test that seeds a previous report with a distinctive byte sequence. Comparing parsed JSON alone would miss a change in line endings. Also open <code>tests/test_save.py</code>. The test temporarily replaces <code>Path.write_bytes</code> with a function that writes four bytes and raises an error. This runs the failure case against the project’s own save function.</li>
+<li>The third command saves the report without printing it. Open <code>trial.json</code> and keep a copy of its contents for comparison.</li>
+<li>The fourth command should fail with <code>skylog: line 4: minutes must use digits 0 to 9</code>. The status is 2. The last field ends in a letter. Reopen the report and check that its bytes still match the previous result.</li>
+</ol>
+<p>If the report changes, inspect the order of the calls in <code>main</code>. If you see a Python traceback, check which exception escaped at the command boundary. If Python cannot find the package, check the working directory before changing the imports.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Empty or missing?</span></div>
+<p>A log containing only the header replaces yesterday’s report. A file of zero bytes leaves yesterday’s report in place. Why do we make that distinction?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The header establishes the expected schema, and zero data records are allowed. An empty file supplies no evidence of the schema. The program treats it as invalid input. A different policy could require at least one record, but it would change the acceptance table and its tests.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Detect a misleading success</span></div>
+<p>A colleague tests the bad input against a report that already contains the totals of the first two rows. The test checks only the final total of 55 minutes. Find two ways a broken implementation could pass it.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The program could save a partial report with those totals. It could also silently accept the input and do nothing. Seed the file with distinct bytes, compare every byte afterwards and check the status and both output streams. Add a successful replacement case so a program that never writes cannot pass.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Make a retry observable</span></div>
+<p>A volunteer closes the terminal after the replacement but before seeing the exit status. Suppose the input is unchanged and nobody else writes the file. What can rerunning the command establish, and what remains unknown?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A successful rerun recreates the same report contents under the same formatting rules. Compare them with the expected document. This cannot tell you whether the first attempt completed, how many times the name was replaced or whether anyone read the previous version. An audit of attempts needs a separate record.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation can erase the old contents before any observation has been read?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Constructing a generator</button></li><li><button type="button" class="quiz-opt" data-i="1">Opening the destination in mode <code>&quot;w&quot;</code></button></li><li><button type="button" class="quiz-opt" data-i="2">Sorting the station names</button></li></ol><div class="quiz-expl" hidden>Truncation can occur as soon as the file is opened.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why put the temporary directory beside the report?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To keep the draft and destination on the same filesystem</button></li><li><button type="button" class="quiz-opt" data-i="1">To sort the observations automatically</button></li><li><button type="button" class="quiz-opt" data-i="2">To guarantee the report survives a power loss</button></li></ol><div class="quiz-expl" hidden>A replacement across filesystems can fail. Durability needs separate consideration.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A write fails before the replacement. Which assertion checks the strongest preservation claim?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The path still exists</button></li><li><button type="button" class="quiz-opt" data-i="1">Its length is unchanged</button></li><li><button type="button" class="quiz-opt" data-i="2">Its bytes are identical to the previously saved bytes</button></li></ol><div class="quiz-expl" hidden>Two different documents can have the same length.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Test the command from another process</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

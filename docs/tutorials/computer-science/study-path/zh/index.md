@@ -14,6 +14,7 @@ template: formal-methods-zh.html
 结果是 `[7, 2, 5]`。每遇到一个新编号，就把它追加到结果列表，并标记为已见。再次遇到时跳过。每一步开始前，结果列表都按顺序记下了已读部分中各编号的首次出现，已见集合恰好由列表中的编号组成。这一性质起初成立，遇到新旧编号时都能保持。
 
 - 刚接触编程，可以从[计算机科学基础](../../../cs/index_ZH.html)入门。如果还不熟悉如何运行脚本，先试试 [Python 入门指南](../../../math/python_primer_ZH.html#setup)。在[模块 3](../../../cs/module_03_ZH.html)中写出循环，用 [Git](../../../git/index_ZH.html) 保存每个能运行的版本。
+- 能从文件中读出这些编号吗？学完模块 3，可以试试 [Python 实践编程](../../../practical-python/index_ZH.html)。把规则改成只要有一个编号重复就拒绝整个文件。[先预览一条记录](../../../practical-python/module_03_ZH.html#pull)，再想想怎样让它在报告里恰好计入一次。
 - 如果每一步都搜索结果列表，试算所有编号互不相同时要比较多少次。复习[算法效率](../../../cs/module_05_ZH.html)和[哈希表](../../../cs/module_06_ZH.html)，想想集合为什么能帮上忙。
 - 如果想证明上述性质在每一步都成立，可以先学[证明与归纳法](../../../cs/module_04_ZH.html)。
 
@@ -90,7 +91,7 @@ template: formal-methods-zh.html
 
 ## 查找课程模块 {#lessons}
 
-以下 17 个条目涵盖 132 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
+以下 18 个条目涵盖 139 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
 
 <!-- course links -->
 
@@ -128,6 +129,19 @@ template: formal-methods-zh.html
 9. [在两个地方工作：拉取、推送、克隆](../../../git/lesson_09_ZH.html)
 10. [拉取请求](../../../git/lesson_10_ZH.html)
 11. [撤销与修正错误](../../../git/lesson_11_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Python 实践编程</summary>
+
+1. [把一行文本转换为观测记录](../../../practical-python/module_01_ZH.html) · 60 分钟
+2. [读取 CSV 文件，定位出错的记录](../../../practical-python/module_02_ZH.html) · 65 分钟
+3. [迭代器、生成器与最后一条记录](../../../practical-python/module_03_ZH.html) · 60 分钟
+4. [单遍汇总，按站名排序](../../../practical-python/module_04_ZH.html) · 60 分钟
+5. [把生成报告的程序做成 Python 命令](../../../practical-python/module_05_ZH.html) · 55 分钟
+6. [从另一个进程测试命令](../../../practical-python/module_06_ZH.html) · 60 分钟
+7. [综合项目 · 保留上一次的有效报告](../../../practical-python/module_07_ZH.html) · 75 分钟
 
 </details>
 

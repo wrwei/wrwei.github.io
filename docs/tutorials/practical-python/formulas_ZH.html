@@ -1,0 +1,132 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Python 速查表 · Python 实践编程</title>
+  <meta name="description" content="跟踪一个值在程序中的变化。每行列出一项操作、它的结果，以及值得测试的边界情形。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="practical-python" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="formulas_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#read"><span class="num">1</span><span class="side-t">从字节到字段</span></a><a href="#stream"><span class="num">2</span><span class="side-t">从记录到汇总结果</span></a><a href="#test"><span class="num">3</span><span class="side-t">从运行命令到收集证据</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 参考</div>
+  <h1 class="module-title">Python 速查表</h1>
+  <p class="module-lead">跟踪一个值在程序中的变化。每行列出一项操作、它的结果，以及值得测试的边界情形。</p></div>
+  <div class="content"><span class="section-anchor" id="read"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从字节到字段</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>结果</th>
+<th>检查要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;)</code></td>
+<td>供 CSV 读取器使用的文本流</td>
+<td>用 <code>with</code> 语句块管理文件的关闭。</td>
+</tr>
+<tr>
+<td><code>csv.reader(source, strict=True)</code></td>
+<td>逐条返回字符串列表的迭代器</td>
+<td>引号内的逗号属于字段内容。字段数要另行检查。</td>
+</tr>
+<tr>
+<td><code>next(rows, None)</code></td>
+<td>下一条记录，耗尽时返回 <code>None</code></td>
+<td>空行产生 <code>[]</code>。第一条记录必须是表头。</td>
+</tr>
+<tr>
+<td><code>rows.line_num</code></td>
+<td>已经读过的源文件行数</td>
+<td>在本例中，成功读取后，该值就是本条记录最后一行的行号。</td>
+</tr>
+<tr>
+<td><code>field.strip()</code></td>
+<td>去掉首尾空白的文本</td>
+<td>保留编号中的零和观测站名内部的空格。</td>
+</tr>
+</tbody>
+</table></div>
+<p>检查时长时，先去掉首尾空白，要求 <code>raw.isascii() and raw.isdecimal()</code> 成立。令 <code>digits = raw.lstrip(&quot;0&quot;) or &quot;0&quot;</code>。若剩下的数字超过四位，在转换之前就拒绝。然后要求 <code>1 &lt;= int(digits) &lt;= 1440</code>。对比<a href="module_01_ZH.html#digits">数字写法检查</a>和<a href="module_02_ZH.html#header">表头检查</a>。</p>
+<span class="section-anchor" id="stream"></span>
+<div class="section-header"><span class="section-num">2</span><h2>从记录到汇总结果</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>何时读取</th>
+<th>保留什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[r.minutes for r in items]</code></td>
+<td>立即遍历</td>
+<td>列表，每条观测记录对应一个值</td>
+</tr>
+<tr>
+<td><code>{r.station for r in items}</code></td>
+<td>立即遍历</td>
+<td>去重后的观测站名集合</td>
+</tr>
+<tr>
+<td><code>(r.minutes for r in items)</code></td>
+<td>立即取得迭代器，按需取出元素</td>
+<td>记录当前位置的生成器</td>
+</tr>
+<tr>
+<td><code>sum(r.minutes for r in items)</code></td>
+<td>立即消费剩余的记录</td>
+<td>成功时得到一个总数</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个表达式都假设从头开始读。若 <code>items</code> 是迭代器，第一次遍历到末尾后，再次遍历就没有元素了。试试<a href="module_03_ZH.html#pull">预览实验</a>。</p>
+<p>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 表示观测记录数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 表示观测站数。每读一条记录，就用 <code>counts[name] += 1</code> 和 <code>minutes[name] += item.minutes</code> 更新两个计数器。成功读完后，各站的观测次数之和为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>各站时长之和等于总分钟数。当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 时，交出最后一条记录的一刻，读取器保留着 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个互不相同的编号。两个计数器各有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 项。当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 时，仅对键排序需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(k\log(k+1))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">))</span></span></span></span> 次比较。</p>
+<p>在样例中，西湖站的累计结果（次数，分钟数）先是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>25</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(1,25)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">25</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>随后变成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>45</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(2,45)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">45</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>另一站贡献了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>30</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1,30)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">30</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>合起来是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>75</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(3,75)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">75</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>即使两个站的统计值互换，这两个总数也可能都对。要<a href="module_04_ZH.html#pairing">按站名逐项核对</a>。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>从运行命令到收集证据</h2></div>
+<p>在解压后的<a href="skylog.zip">项目</a>目录中用 Python 3.10 或更高版本运行以下命令。请确保试验用的文件名 <code>trial.json</code> 尚未被占用。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>检查要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python -m skylog --help</code></td>
+<td>用法和选项，状态码为 0</td>
+</tr>
+<tr>
+<td><code>python -m skylog examples/night.csv</code></td>
+<td>标准输出中有一份 JSON 文档，状态码为 0</td>
+</tr>
+<tr>
+<td><code>python -m skylog examples/night.csv --output trial.json</code></td>
+<td>文件中有新内容，标准输出为空，状态码为 0</td>
+</tr>
+<tr>
+<td><code>python -m skylog examples/bad.csv --output trial.json</code></td>
+<td>标准错误流中有诊断信息，标准输出为空，原文件的字节未变，状态码为 2</td>
+</tr>
+<tr>
+<td><code>python -m unittest discover -s tests -v</code></td>
+<td>实际运行的各项测试的名称和结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>依次查看<a href="module_05_ZH.html#package">包的入口</a>、<a href="module_06_ZH.html#oracle">比较规则</a>和<a href="module_07_ZH.html#stage">文件替换步骤</a>。报告重新排版后，比较 JSON 数据时仍可能判为相等。要测试原文件是否保留，就在失败前后分别用 <code>path.read_bytes()</code> 读取字节并比较。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Python 实践编程</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

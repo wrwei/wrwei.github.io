@@ -11,7 +11,7 @@ It misses all twenty cases the queue exists to catch. The proportion of genuinel
 
 </details>
 
-If you are new to Python, start with [Computer Science Fundamentals](../../cs/index.html). Review [Probability and Mathematical Statistics](../../probability-statistics/index.html) for conditional fractions and [Maths for AI and LLMs](../../ai-maths/index.html) for the calculations behind model fitting. Each route below begins with a question you can check by hand.
+If you are new to Python, start with [Computer Science Fundamentals](../../cs/index.html). For practice reading data files and testing a program, try [Practical Python](../../practical-python/index.html). Review [Probability and Mathematical Statistics](../../probability-statistics/index.html) for conditional fractions and [Maths for AI and LLMs](../../ai-maths/index.html) for the calculations behind model fitting. Each route below begins with a question you can check by hand.
 
 ## 1. Can we trust a prediction? {#learn}
 

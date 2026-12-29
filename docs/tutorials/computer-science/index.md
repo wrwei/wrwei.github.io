@@ -22,6 +22,12 @@ Write your first algorithms in Python. [Trace a search](../cs/module_01_EN.html#
 
 Build a web page, [practise staging](../git/lesson_03_EN.html#areas) and [merge two branches](../git/lesson_05_EN.html#try). Publish with GitHub Pages and collaborate through pull requests. Use the [undo guide](../git/lesson_11_EN.html#which) or [look up an error](../git/troubleshooting_EN.html). Each lesson takes 15 to 45 minutes on Windows, macOS or Linux.
 
+### Practical Python
+
+**7 modules** · [English](../practical-python/index.html) · [中文](../practical-python/index_ZH.html)
+
+Turn an astronomy club’s CSV log into a tested Python command. [Trace the rows a preview consumes](../practical-python/module_03_EN.html#pull), check station totals and [interrupt a file write](../practical-python/module_07_EN.html#stage). The [Skylog project](../practical-python/skylog.zip) includes sample files and a test suite.
+
 ### Object-Oriented Design
 
 **9 modules** · [English](../ood/index.html) · [中文](../ood/index_ZH.html)

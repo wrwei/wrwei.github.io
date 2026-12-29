@@ -86,7 +86,7 @@ template: formal-methods-zh.html
 
 ## 查找课程模块 {#lessons}
 
-下方列出了全部 115 个模块。[建模路线](#models)中的三门课各有专用示例和工具，其余十二门课各含七个 Python 实验，并以项目收尾。
+下方列出了全部 115 个模块。[建模路线](#models)中的三门课各有专用示例和工具，其余十二门课各含七个 Python 实验，并以项目收尾。如果已经会写循环，想练习读取文件或测试命令行工具，可以先学 [Python 实践编程](../../../practical-python/index_ZH.html)。
 
 <!-- course links -->
 

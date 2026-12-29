@@ -1,9 +1,10 @@
 # Computer Science course map
 
-The original catalogue contained Computer Science Fundamentals (14 modules), Git and GitHub (11 lessons), Object-Oriented Design (9 modules), Formal Methods with Isabelle (14 modules) and an applied model verification project. The numbers below refer to [Computer Science Fundamentals](../cs/plan.json). These twelve courses extend that foundation. Each has six lessons and a project in English and Simplified Chinese.
+The original catalogue contained Computer Science Fundamentals (14 modules), Git and GitHub (11 lessons), Object-Oriented Design (9 modules), Formal Methods with Isabelle (14 modules) and an applied model verification project. The numbers below refer to [Computer Science Fundamentals](../cs/plan.json). These thirteen courses extend that foundation. Each has six lessons and a project in English and Simplified Chinese.
 
 | Course | Starting point in the existing catalogue | What students do next |
 | --- | --- | --- |
+| Practical Python | 3, loops and functions | Read real CSV files, handle iterators and verify that a command preserves the previous report on failure. |
 | Data Structures and Algorithms | 5–8, searching, trees and scheduling | Maintain ranks in an AVL tree and combine shortest paths with scheduling across venues. |
 | Formal Languages and Automata | 13 and Computability 1–2 | Convert between machines and expressions, reason about language classes and construct a parser. |
 | Computational Complexity | 5, 13 and Computability | Analyse encodings and certificates, prove reductions and bound the size of a covering test suite. |
@@ -39,7 +40,13 @@ node tutorial-sources/linear-algebra/tools/build.mjs "docs/tutorials/$course" "$
 python -B tutorial-sources/computer-science/lessons.py
 ```
 
-The study guide text above `<!-- course links -->` is hand-written. The lists below it cover all 132 lessons plus three pages of the model verification project. The twelve newer courses supply their titles and estimated times from Markdown. The other lists use the published page titles, so rebuild any changed course first. The [Fundamentals lab index](../../docs/tutorials/cs/index.html#labs) also contains 14 experiments and a download with all 29 scripts. Commit the rendered pages and code downloads alongside their sources.
+For Practical Python, build the separate multi-file project after rendering the seven scripts. It contains the two sample logs, the expected report, command tests and a simulated write failure. Its builder recreates and checks the download from the project sources. Run the same command without `--build` to verify the checked-in download.
+
+```sh
+python -BI tutorial-sources/practical-python/project.py --build
+```
+
+The study guide text above `<!-- course links -->` is hand-written. The lists below it cover all 139 lessons plus three pages of the model verification project. The thirteen newer courses supply their titles and estimated times from Markdown. The other lists use the published page titles, so rebuild any changed course first. The [Fundamentals lab index](../../docs/tutorials/cs/index.html#labs) also contains 14 experiments and a download with all 29 scripts. Commit the rendered pages and code downloads alongside their sources.
 
 ## Check a trusted local build
 
@@ -48,6 +55,7 @@ The checks execute examples extracted from the published ZIPs and local JavaScri
 ```sh
 python -m mkdocs build --strict
 python -B tutorial-sources/computer-science/check.py site
+python -BI tutorial-sources/practical-python/project.py
 node tutorial-sources/computer-science/check_experiments.mjs
 node tutorial-sources/computer-science/check_guides.mjs site
 python -B -c "import sys; sys.path.insert(0, 'tutorial-sources/computer-science'); from lessons import COURSES; print(*COURSES)" | xargs node tutorial-sources/maths/check_courses.mjs site/tutorials

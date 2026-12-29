@@ -1,0 +1,269 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>把一行文本转换为观测记录 · Python 实践编程</title>
+  <meta name="description" content="一名观测者误把零写成了字母 O。先规定什么样的观测记录才算有效，再让程序把不合格的原因明确告诉调用者。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#record"><span class="num">1</span><span class="side-t">日志里究竟写了什么？</span></a><a href="#unpack"><span class="num">2</span><span class="side-t">按位置解包，按名称使用</span></a><a href="#model"><span class="num">3</span><span class="side-t">类型能保证什么？</span></a><a href="#digits"><span class="num">4</span><span class="side-t">先检查写法，再转换</span></a><a href="#parse"><span class="num">5</span><span class="side-t">让调用者知道拒绝的原因</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 读取真实文件</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>把一行文本转换为观测记录</h1>
+  <p class="module-lead">一名观测者误把零写成了字母 O。先规定什么样的观测记录才算有效，再让程序把不合格的原因明确告诉调用者。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 计算机科学基础模块 3，Python 3.10 或更高版本</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>解包三个字段并保留原始输入</li><li>定义数据类，说明它的类型标注能保证什么</li><li>检查时长的写法和取值范围，再返回记录</li></ul></section>
+  <div class="content"><span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">1</span><h2>日志里究竟写了什么？</h2></div>
+<p>一个天文社团汇总各站点的夜空观测记录。西湖站上报 25 分钟，另一个名叫“Ridge, West”的站点上报 30 分钟。西湖站最后一条记录的时长看起来是 20 分钟，于是有人写下了总时长 75 分钟。仔细看 <code>[&quot;c&quot;, &quot;西湖&quot;, &quot;2O&quot;]</code> 的最后一个字段，第二个字符其实是大写字母 O。程序应该擅自猜测观测者的本意吗？</p>
+<p>我们的程序 Skylog 会拒绝这条记录。第一个函数每次处理<strong>一条</strong>记录的各个字段。这里先假设读取器已经把字段分好，即使站点名称里有逗号也能正确分隔。<a href="module_02_ZH.html">模块 2</a>会编写这个读取器。现在只需用列表就能测试全部单条记录的规则，不用打开文件。</p>
+<p>如果对循环或函数还不熟悉，可以先学<a href="../cs/module_03_ZH.html">计算机科学基础模块 3</a>。示例只用标准库，请用 Python 3.10 或更高版本运行。</p>
+<span class="section-anchor" id="unpack"></span>
+<div class="section-header"><span class="section-num">2</span><h2>按位置解包，按名称使用</h2></div>
+<p>执行 <code>identifier, station, raw = fields</code> 时，Python 从左到右依次取出元素，分配给左侧的各个名字。三个名字恰好需要三个元素。若多出第四个字段，可能是有人忘了给含逗号的字段加引号。只取前三项就会掩盖问题。先检查 <code>len(fields) != 3</code>，就能在字段过多或过少时给出同样清晰的提示。</p>
+<p>数量正确后，把等号右边换成 <code>(field.strip() for field in fields)</code>。这是一个生成器表达式。解包时每取一个值，它就提供一个清理过的字符串。<code>strip()</code> 去掉两端的空白，保留内部空格。各个名字得到的是清理后的值，原列表里的字符串仍然保持原样。</p>
+<p>编号和站点都不能为空。空字符串在条件判断中视为假。若站点字段里只有三个空格，清理后就变成 <code>&quot;&quot;</code>。即使编号填写完整，<code>if not identifier or not station</code> 也会拒绝这条记录。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>输入</th>
+<th>去掉两端空白后</th>
+<th>存储值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编号</td>
+<td><code>&quot; b &quot;</code></td>
+<td><code>&quot;b&quot;</code></td>
+<td><code>&quot;b&quot;</code></td>
+</tr>
+<tr>
+<td>站点</td>
+<td><code>&quot; 西湖 &quot;</code></td>
+<td><code>&quot;西湖&quot;</code></td>
+<td><code>&quot;西湖&quot;</code></td>
+</tr>
+<tr>
+<td>分钟数</td>
+<td><code>&quot; 0025 &quot;</code></td>
+<td><code>&quot;0025&quot;</code></td>
+<td><code>25</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>编号是标签。若把 <code>&quot;007&quot;</code> 转成整数，就无法再与 <code>&quot;7&quot;</code> 区分。我们还要保留大小写。时长是数量，需要用来做算术。例如，<code>&quot;25&quot; + &quot;5&quot;</code> 得到 <code>&quot;255&quot;</code>，而 <code>25 + 5</code> 得到 <code>30</code>。</p>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">3</span><h2>类型能保证什么？</h2></div>
+<p>函数签名 <code>parse_row(fields: list[str]) -&gt; Observation</code> 告诉读者，参数应当是字符串列表，调用成功后返回一条观测记录。<a href="https://docs.python.org/3/library/typing.html" target="_blank" rel="noopener">类型标注</a>为人和工具提供信息。调用函数时，Python 不会自动逐一检查列表元素。这里约定输入来自 CSV 读取器，各字段都是字符串。</p>
+<p><a href="https://docs.python.org/3/library/dataclasses.html" target="_blank" rel="noopener">数据类</a>装饰器 <code>@dataclass(frozen=True)</code> 根据标注过的字段生成初始化方法、便于阅读的对象表示，以及同类实例之间逐字段比较是否相等的方法。冻结设置能阻止常规的字段重新赋值。这里三个字段的值本身也都不可变。一般来说，若字段里存的是列表，冻结记录并不会连列表一起冻结。</p>
+<p>调用者仍然能直接构造 <code>Observation(&quot;x&quot;, &quot;Hill&quot;, 0)</code>。最后一个参数确实是整数，却违反了时长规则。让外部文本都经过 <code>parse_row</code>，就能在构造记录之前执行规则检查。</p>
+<span class="section-anchor" id="digits"></span>
+<div class="section-header"><span class="section-num">4</span><h2>先检查写法，再转换</h2></div>
+<p>我们只接受 <code>0</code> 到 <code>9</code> 的十进制数字，允许前导零。Python 可以把 <code>&quot;+1&quot;</code>、<code>&quot;1_0&quot;</code> 和 <code>&quot;２&quot;</code> 转成整数，但这三种写法都不符合日志格式。<a href="https://docs.python.org/3/library/stdtypes.html#str.isdecimal" target="_blank" rel="noopener">字符串判断方法</a>在这里各有用处。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文本</th>
+<th><code>isascii()</code></th>
+<th><code>isdecimal()</code></th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;&quot;</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td>缺少数字</td>
+</tr>
+<tr>
+<td><code>&quot;２&quot;</code></td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+<td>全角数字</td>
+</tr>
+<tr>
+<td><code>&quot;2O&quot;</code></td>
+<td><code>True</code></td>
+<td><code>False</code></td>
+<td>含字母</td>
+</tr>
+<tr>
+<td><code>&quot;000&quot;</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td>数值越界</td>
+</tr>
+<tr>
+<td><code>&quot;01440&quot;</code></td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td>接受，计 1440 分钟</td>
+</tr>
+</tbody>
+</table></div>
+<p>接下来检查数值。<strong>每次观测</strong>最多持续一天，即 24 × 60 = 1440 分钟。表达式 <code>raw.lstrip(&quot;0&quot;) or &quot;0&quot;</code> 去掉前导零，若整串都是零就保留一个零。处理后仍超过四位的数至少是 10000，肯定越界。范围检查中的 <code>or</code> 会短路求值，因此过长的有效数字串根本不会传给 <code>int</code>。恰好四位时还要比较数值，因为 1441 也只有四位。这样能限制整数转换的规模，但程序仍需读入并检查原始文本。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="duration"></div><div class="widget-caption">
+<p>先让三种策略分别处理一个全角数字，再试试正号、下划线和大于 1440 的数值。前两种策略去掉多余的前导零后检查位数，第三种直接尝试转换。三种策略在转换成功后都会检查取值范围。</p>
+</div></div>
+<span class="section-anchor" id="parse"></span>
+<div class="section-header"><span class="section-num">5</span><h2>让调用者知道拒绝的原因</h2></div>
+<p><code>LogError</code> 是我们自己定义的一种 <code>ValueError</code>。<code>raise</code> 会中断当前调用。在 <code>try</code> 语句块中，调用成功就继续执行后面的语句。若记录被拒绝，控制权就转交给匹配的 <code>except LogError</code> 异常处理代码。测试循环分别捕获每次失败，方便观察所有样例。为整个文件生成报告时，还需要另行决定如何处理错误。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">跟踪解析成功和失败的两条路径</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="&quot;&quot;&quot;Validation for a single observation.&quot;&quot;&quot;
+from dataclasses import dataclass
+
+
+class LogError(ValueError):
+    &quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;
+
+
+@dataclass(frozen=True)
+class Observation:
+    identifier: str
+    station: str
+    minutes: int
+
+
+def parse_row(fields: list[str]) -&gt; Observation:
+    if len(fields) != 3:
+        raise LogError(&quot;expected three fields&quot;)
+    identifier, station, raw = (field.strip() for field in fields)
+    if not identifier or not station:
+        raise LogError(&quot;id and station must be non-empty&quot;)
+    if not (raw.isascii() and raw.isdecimal()):
+        raise LogError(&quot;minutes must use digits 0 to 9&quot;)
+
+    # Bound the size of the conversion, including on Python versions with no digit limit.
+    digits = raw.lstrip(&quot;0&quot;) or &quot;0&quot;
+    if len(digits) &gt; 4 or not 1 &lt;= int(digits) &lt;= 1440:
+        raise LogError(&quot;minutes must be between 1 and 1440&quot;)
+    return Observation(identifier, station, int(digits))
+
+
+fields = [&quot; b &quot;, &quot; 西湖 &quot;, &quot; 0025 &quot;]
+item = parse_row(fields)
+print(item)
+print(item.minutes + 5, fields)
+
+for sample in [
+    [&quot;a&quot;, &quot;Ridge, West&quot;, &quot;30&quot;],
+    [&quot;c&quot;, &quot;西湖&quot;, &quot;2O&quot;],
+    [&quot;d&quot;, &quot;Hill&quot;],
+    [&quot; &quot;, &quot;Hill&quot;, &quot;0&quot;],
+    [&quot;e&quot;, &quot;Hill&quot;, &quot;２&quot;],
+    [&quot;f&quot;, &quot;Hill&quot;, &quot;0000&quot;],
+    [&quot;g&quot;, &quot;Hill&quot;, &quot;01440&quot;],
+    [&quot;h&quot;, &quot;Hill&quot;, &quot;1441&quot;],
+]:
+    try:
+        print(parse_row(sample))
+    except LogError as error:
+        print(&quot;rejected:&quot;, error)
+
+assert item == Observation(&quot;b&quot;, &quot;西湖&quot;, 25)
+assert fields == [&quot; b &quot;, &quot; 西湖 &quot;, &quot; 0025 &quot;]
+assert parse_row([&quot;i&quot;, &quot;Hill&quot;, &quot;0&quot; * 5000 + &quot;1&quot;]).minutes == 1">复制</button></div><pre class="pycode-body"><code><span class="py-str">&quot;&quot;&quot;Validation for a single observation.&quot;&quot;&quot;</span>
+<span class="py-kw">from</span> dataclasses <span class="py-kw">import</span> dataclass
+
+
+<span class="py-kw">class</span> <span class="py-def">LogError</span>(ValueError):
+    <span class="py-str">&quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;</span>
+
+
+@<span class="py-fn">dataclass</span>(frozen=<span class="py-kw">True</span>)
+<span class="py-kw">class</span> <span class="py-def">Observation</span>:
+    identifier: str
+    station: str
+    minutes: int
+
+
+<span class="py-kw">def</span> <span class="py-def">parse_row</span>(fields: list[str]) -&gt; Observation:
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(fields) != <span class="py-num">3</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected three fields&quot;</span>)
+    identifier, station, raw = (field.<span class="py-fn">strip</span>() <span class="py-kw">for</span> field <span class="py-kw">in</span> fields)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> identifier <span class="py-kw">or</span> <span class="py-kw">not</span> station:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;id and station must be non-empty&quot;</span>)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> (raw.<span class="py-fn">isascii</span>() <span class="py-kw">and</span> raw.<span class="py-fn">isdecimal</span>()):
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must use digits 0 to 9&quot;</span>)
+
+    <span class="py-com"># Bound the size of the conversion, including on Python versions with no digit limit.</span>
+    digits = raw.<span class="py-fn">lstrip</span>(<span class="py-str">&quot;0&quot;</span>) <span class="py-kw">or</span> <span class="py-str">&quot;0&quot;</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(digits) &gt; <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">1</span> &lt;= <span class="py-bi">int</span>(digits) &lt;= <span class="py-num">1440</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must be between 1 and 1440&quot;</span>)
+    <span class="py-kw">return</span> <span class="py-fn">Observation</span>(identifier, station, <span class="py-bi">int</span>(digits))
+
+
+fields = [<span class="py-str">&quot; b &quot;</span>, <span class="py-str">&quot; 西湖 &quot;</span>, <span class="py-str">&quot; 0025 &quot;</span>]
+item = <span class="py-fn">parse_row</span>(fields)
+<span class="py-bi">print</span>(item)
+<span class="py-bi">print</span>(item.minutes + <span class="py-num">5</span>, fields)
+
+<span class="py-kw">for</span> sample <span class="py-kw">in</span> [
+    [<span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-str">&quot;30&quot;</span>],
+    [<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-str">&quot;2O&quot;</span>],
+    [<span class="py-str">&quot;d&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>],
+    [<span class="py-str">&quot; &quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;0&quot;</span>],
+    [<span class="py-str">&quot;e&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;２&quot;</span>],
+    [<span class="py-str">&quot;f&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;0000&quot;</span>],
+    [<span class="py-str">&quot;g&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;01440&quot;</span>],
+    [<span class="py-str">&quot;h&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;1441&quot;</span>],
+]:
+    <span class="py-kw">try</span>:
+        <span class="py-bi">print</span>(<span class="py-fn">parse_row</span>(sample))
+    <span class="py-kw">except</span> LogError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;rejected:&quot;</span>, error)
+
+<span class="py-kw">assert</span> item == <span class="py-fn">Observation</span>(<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">25</span>)
+<span class="py-kw">assert</span> fields == [<span class="py-str">&quot; b &quot;</span>, <span class="py-str">&quot; 西湖 &quot;</span>, <span class="py-str">&quot; 0025 &quot;</span>]
+<span class="py-kw">assert</span> <span class="py-fn">parse_row</span>([<span class="py-str">&quot;i&quot;</span>, <span class="py-str">&quot;Hill&quot;</span>, <span class="py-str">&quot;0&quot;</span> * <span class="py-num">5000</span> + <span class="py-str">&quot;1&quot;</span>]).minutes == <span class="py-num">1</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>Observation(identifier='b', station='西湖', minutes=25)
+30 [' b ', ' 西湖 ', ' 0025 ']
+Observation(identifier='a', station='Ridge, West', minutes=30)
+rejected: minutes must use digits 0 to 9
+rejected: expected three fields
+rejected: id and station must be non-empty
+rejected: minutes must use digits 0 to 9
+rejected: minutes must be between 1 and 1440
+Observation(identifier='g', station='Hill', minutes=1440)
+rejected: minutes must be between 1 and 1440</code></pre></div>
+<p>第一行显示数据类自动生成的对象表示。用 <code>item.minutes</code> 就能按名称读取字段，后续计算不必再记住列号。第二行既能让我们核对算术结果，也显示了原始输入仍然完好。末尾的断言比较完整记录、检查原列表，并测试前导零特别多的输入。运行示例时请启用断言。由于 Python 可以关闭断言，解析器用显式异常来执行输入规则。</p>
+</div>
+<p>编号为空、时长为零的样例先在<strong>编号和站名</strong>检查处失败。这是有意安排的，调用者会收到这条记录的一个具体错误原因。要判断两条记录是否使用了相同的编号，就必须知道其他记录的信息了。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">跟踪一个标签的变化</span></div>
+<p>预测 <code>[&quot; 007 &quot;, &quot; North Hill &quot;, &quot;0009&quot;]</code> 最终存储的三个值。两个单词之间还剩几个空格？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>结果是 <code>Observation(&quot;007&quot;, &quot;North Hill&quot;, 9)</code>。标签保留前导零，两个单词之间的一个空格也保留下来，时长则转成整数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">找出两种检查的漏洞</span></div>
+<p>一名开发者在转换和检查范围之前只检查 <code>isdecimal()</code>。另一名只检查能否转换成功以及数值是否在范围内。找一种能骗过两人的输入，再找一种只能骗过第二人的输入。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>全角数字 <code>&quot;２&quot;</code> 是十进制数字，可以转换为 2，两人都会接受。带符号的 <code>&quot;+1&quot;</code> 能转换为 1，却通不过十进制数字检查，只有第二人会接受。两个数值都在范围内，所以检查范围弥补不了写法检查的遗漏。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">守住上下界</span></div>
+<p>有人想简化检查，超过四个字符一律拒绝，凡是由一到四位 ASCII 数字组成的字符串都接受。找出一种误拒绝，再分别从合法范围的两侧各找出一种误接收。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>&quot;01440&quot;</code> 有五个字符，表示的却是允许的最大值。<code>&quot;0&quot;</code> 低于下限，<code>&quot;1441&quot;</code> 高于上限，简化版却都接受。应先检查写法，去掉多余的前导零，再检查上下界。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么调用者原列表中的空格还在？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">冻结结果时也冻结了输入列表。</button></li><li><button type="button" class="quiz-opt" data-i="1">解析器把清理后的字符串赋给局部变量。</button></li><li><button type="button" class="quiz-opt" data-i="2">解包先去掉空格，返回时再把空格补回去。</button></li></ol><div class="quiz-expl" hidden>没有任何一步把新字符串写回输入列表的某个位置。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>某站点上报的时长是 1441 分钟。哪一步会拒绝它？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">整数类型标注</button></li><li><button type="button" class="quiz-opt" data-i="1">四位数的长度限制</button></li><li><button type="button" class="quiz-opt" data-i="2">上界比较</button></li></ol><div class="quiz-expl" hidden>写法和长度都合格，但一天只有 1440 分钟。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么要在解包之前检查字段数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">字段数不符时，可以向调用者报告具体错误</button></li><li><button type="button" class="quiz-opt" data-i="1">让 Python 自动去掉各字段两端的空白</button></li><li><button type="button" class="quiz-opt" data-i="2">区分由数字组成的编号与时长</button></li></ol><div class="quiz-expl" hidden>赋值语句恰好需要三个值。先检查，解析器就能抛出自己定义的异常。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Python 实践编程</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">读取 CSV 文件，定位出错的记录</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

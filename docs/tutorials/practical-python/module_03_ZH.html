@@ -1,0 +1,333 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>迭代器、生成器与最后一条记录 · Python 实践编程</title>
+  <meta name="description" content="前两条观测记录都通过了检查，最后一条却有误。这时应该停止生成报告。跟着读取一条记录的请求，看看 Skylog 到底要到什么时候才能确认整个文件合格。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#pull"><span class="num">1</span><span class="side-t">谁在请求下一条记录？</span></a><a href="#yield"><span class="num">2</span><span class="side-t">用 yield 暂停函数</span></a><a href="#lifetime"><span class="num">3</span><span class="side-t">暂停时文件可以保持打开</span></a><a href="#validation"><span class="num">4</span><span class="side-t">在实际读取时捕获错误</span></a><a href="#space"><span class="num">5</span><span class="side-t">内存中还留着什么？</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 处理数据流</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>迭代器、生成器与最后一条记录</h1>
+  <p class="module-lead">前两条观测记录都通过了检查，最后一条却有误。这时应该停止生成报告。跟着读取一条记录的请求，看看 Skylog 到底要到什么时候才能确认整个文件合格。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 解析单条观测记录，用上下文管理器读取 CSV 文件</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>判断生成器何时运行、暂停和结束</li><li>在迭代过程中捕获错误，并在预览后及时关闭文件</li><li>检测重复编号，解释这项检查需要占用多少内存</li></ul></section>
+  <div class="content"><span class="section-anchor" id="pull"></span>
+<div class="section-header"><span class="section-num">1</span><h2>谁在请求下一条记录？</h2></div>
+<p>社团想先预览 <code>examples/night.csv</code> 中的第一条观测记录，再处理整晚的数据。按文件顺序，三条记录的编号依次是 <code>b</code>、<code>a</code> 和 <code>c</code>。如果预览时用掉了第一条记录，随后又把同一个读取器交给汇总函数，报告就会悄悄少算 25 分钟。得到的 50 分钟看上去仍然合情合理。</p>
+<p><strong>可迭代对象</strong>可以通过 <code>iter</code> 提供一个迭代器。<strong>迭代器</strong>记录着当前读到的位置。每次调用 <code>next</code>，就请求一项并向前推进。到达末尾后再请求，就会引发 <code>StopIteration</code>。<code>for</code> 循环先取得一次迭代器，然后反复向它请求下一项，直到迭代器发出结束信号。其他异常通常会继续向调用方传播。</p>
+<p>每次遍历列表都可以取得一个从头开始的新迭代器。对于迭代器 <code>it</code>，则有 <code>iter(it) is it</code>。给它另取一个名字，两个名字指向的仍是同一个读取位置。两个调用方轮流取值，消耗的是同一串数据。</p>
+<div class="box box-example"><div class="box-label">例 3.1<span class="box-title">先预览再汇总</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>设 <code>it = iter([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;])</code>。预览调用 <code>next(it)</code>，得到 <code>&quot;b&quot;</code>。汇总时调用 <code>list(it)</code>，得到 <code>[&quot;a&quot;, &quot;c&quot;]</code>。再次调用 <code>list(it)</code>，结果为 <code>[]</code>。要保留全部三项，可以另开一个读取器做汇总，也可以把预览过的那项一起交给汇总函数。两次打开文件的做法假定期间文件内容没有变化。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="stream-preview"></div><div class="widget-caption">
+<p>先预览两条记录。能否让每条数据记录只读一次，又让报告包含全部 75 分钟？算一算，在开始汇总前需要保留几条记录。</p>
+</div></div>
+<span class="section-anchor" id="yield"></span>
+<div class="section-header"><span class="section-num">2</span><h2>用 yield 暂停函数</h2></div>
+<p>普通函数的函数体中出现 <code>yield</code>，它就成了<strong>生成器函数</strong>。调用它会创建一个生成器迭代器。Python 立即计算调用时传入的实参，但直到第一次请求取值才开始执行函数体。执行到 <code>yield label</code> 时，调用方收到这个值，函数则保留局部变量和循环进度。下一次请求会让函数从这条语句之后继续执行。函数体执行完毕，迭代也就结束了。</p>
+<p>在普通遍历中，<code>yield from</code> 依次交出另一个可迭代对象的各项。下面社团提交两批数据，第二批末尾的编号与之前的重复。请先预测，输出 <code>created</code> 之前，第一批数据是否已经经过检查？详见 <a href="https://docs.python.org/3.10/reference/expressions.html#yield-expressions" target="_blank" rel="noopener">Python 语言参考中的 yield 表达式</a>。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">跟踪两批数据共用一次查重的过程</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def audited(labels):
+    seen = set()
+    for label in labels:
+        print(&quot;checking&quot;, label)
+        if label in seen:
+            raise ValueError(f&quot;duplicate {label}&quot;)
+        seen.add(label)
+        yield label
+
+def batches():
+    yield from [&quot;b&quot;, &quot;a&quot;]
+    yield from [&quot;c&quot;, &quot;b&quot;]
+
+stream = audited(batches())
+print(&quot;created&quot;, iter(stream) is stream)
+print(&quot;first&quot;, next(stream))
+try:
+    for label in stream:
+        print(&quot;accepted&quot;, label)
+except ValueError as error:
+    print(&quot;rejected&quot;, error)
+print(&quot;remaining&quot;, list(stream))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">audited</span>(labels):
+    seen = <span class="py-bi">set</span>()
+    <span class="py-kw">for</span> label <span class="py-kw">in</span> labels:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;checking&quot;</span>, label)
+        <span class="py-kw">if</span> label <span class="py-kw">in</span> seen:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">f&quot;duplicate {label}&quot;</span>)
+        seen.<span class="py-fn">add</span>(label)
+        <span class="py-kw">yield</span> label
+
+<span class="py-kw">def</span> <span class="py-def">batches</span>():
+    <span class="py-kw">yield</span> <span class="py-kw">from</span> [<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;a&quot;</span>]
+    <span class="py-kw">yield</span> <span class="py-kw">from</span> [<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;b&quot;</span>]
+
+stream = <span class="py-fn">audited</span>(<span class="py-fn">batches</span>())
+<span class="py-bi">print</span>(<span class="py-str">&quot;created&quot;</span>, <span class="py-bi">iter</span>(stream) <span class="py-kw">is</span> stream)
+<span class="py-bi">print</span>(<span class="py-str">&quot;first&quot;</span>, <span class="py-bi">next</span>(stream))
+<span class="py-kw">try</span>:
+    <span class="py-kw">for</span> label <span class="py-kw">in</span> stream:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;accepted&quot;</span>, label)
+<span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+    <span class="py-bi">print</span>(<span class="py-str">&quot;rejected&quot;</span>, error)
+<span class="py-bi">print</span>(<span class="py-str">&quot;remaining&quot;</span>, <span class="py-bi">list</span>(stream))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>created True
+checking b
+first b
+checking a
+accepted a
+checking c
+accepted c
+checking b
+rejected duplicate b
+remaining []</code></pre></div>
+<p>预览时，打印语句要先算出实参的值，才能输出整行。这就解释了为什么 <code>checking b</code> 出现在 <code>first b</code> 之前。后面的循环从第二个编号接着读。最后一个 <code>b</code> 还没来得及交给调用方，就触发了异常。异常传出生成器后，再来取值就会发现这个生成器已经耗尽。</p>
+</div>
+<p>函数的组合次序很重要。把两批数据合起来调用一次 <code>audited</code>，两批数据就共用一个集合。如果两批分别调用，便会漏掉这次重复。项目要求每个输入文件内部的编号唯一。如果改成一次导入多个文件，要先决定编号是在各文件内唯一，还是在整个导入范围内唯一，再决定在哪里创建集合。</p>
+<span class="section-anchor" id="lifetime"></span>
+<div class="section-header"><span class="section-num">3</span><h2>暂停时文件可以保持打开</h2></div>
+<p>在 <code>skylog/reader.py</code> 中，<code>with</code> 代码块包住了循环和交出记录的语句。生成器在块内暂停时，文件仍然打开，CSV 读取器下次才能从正确的位置继续。如果在文件上下文中直接返回一个 CSV 读取器，调用方还没开始读，作为数据源的文件就已经关闭了。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>调用方知道了什么</th>
+<th>本例中的文件状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建生成器</td>
+<td>实参已经求值</td>
+<td>尚未打开</td>
+</tr>
+<tr>
+<td>收到一项</td>
+<td>表头和已交出的这部分记录通过了检查</td>
+<td>暂停期间仍打开</td>
+</tr>
+<tr>
+<td>在最后一项之后再次请求</td>
+<td>正常耗尽，确认整个输入通过检查</td>
+<td>已关闭</td>
+</tr>
+<tr>
+<td>校验异常传出</td>
+<td>之前的记录可能已被调用方使用</td>
+<td>离开代码块时关闭</td>
+</tr>
+<tr>
+<td>提前退出循环，仍保留生成器引用</td>
+<td>未读部分还没有经过检查</td>
+<td>可能仍打开</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>break</code> 退出的是调用方的循环，不能保证关掉暂停中的生成器。做预览时，<a href="https://docs.python.org/3.10/library/contextlib.html#contextlib.closing" target="_blank" rel="noopener">contextlib.closing</a> 会在退出上下文时调用对象的 <code>close()</code> 方法。这样生成器就能退出文件上下文，不必继续请求记录。这种写法要求对象提供关闭方法，本例中的生成器满足这个条件。</p>
+<span class="section-anchor" id="validation"></span>
+<div class="section-header"><span class="section-num">4</span><h2>在实际读取时捕获错误</h2></div>
+<p>下面的独立脚本把项目里的 <code>parse_row</code> 和 <code>observations</code> 合在了一起。第一份输入与示例中的整晚记录相同。第二份与 <code>examples/bad.csv</code> 相同，其中 <code>2O</code> 的最后一位是大写字母。第三份额外添加了一条记录，编号去掉首尾空白后是 <code>b</code>。先读代码末尾的调用部分。假如文件一直不存在，哪一步才会报错？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">预览一条记录，再分别处理三个版本的文件</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import csv
+from collections.abc import Iterator
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+class LogError(ValueError):
+    &quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;
+
+
+@dataclass(frozen=True)
+class Observation:
+    identifier: str
+    station: str
+    minutes: int
+
+
+def parse_row(fields: list[str]) -&gt; Observation:
+    if len(fields) != 3:
+        raise LogError(&quot;expected three fields&quot;)
+    identifier, station, raw = (field.strip() for field in fields)
+    if not identifier or not station:
+        raise LogError(&quot;id and station must be non-empty&quot;)
+    if not (raw.isascii() and raw.isdecimal()):
+        raise LogError(&quot;minutes must use digits 0 to 9&quot;)
+
+    # Bound the size of the conversion, including on Python versions with no digit limit.
+    digits = raw.lstrip(&quot;0&quot;) or &quot;0&quot;
+    if len(digits) &gt; 4 or not 1 &lt;= int(digits) &lt;= 1440:
+        raise LogError(&quot;minutes must be between 1 and 1440&quot;)
+    return Observation(identifier, station, int(digits))
+
+
+def observations(path: Path) -&gt; Iterator[Observation]:
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as source:
+        rows = csv.reader(source, strict=True)
+        try:
+            if next(rows, None) != [&quot;id&quot;, &quot;station&quot;, &quot;minutes&quot;]:
+                raise LogError(&quot;expected the header id,station,minutes&quot;)
+            seen = set()
+            for fields in rows:
+                if not fields:  # A blank line. A record such as ,, has three empty fields.
+                    continue
+                item = parse_row(fields)
+                if item.identifier in seen:
+                    raise LogError(f&quot;duplicate id {item.identifier!r}&quot;)
+                seen.add(item.identifier)
+                yield item
+        except (csv.Error, LogError) as error:
+            raise LogError(f&quot;line {rows.line_num}: {error}&quot;) from error
+
+
+night = &quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,20\n&quot;
+bad = &quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,2O\n&quot;
+duplicate = night + &quot; b ,Hill,4\n&quot;
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / &quot;night.csv&quot;
+    pending = observations(path)
+    assert not path.exists()
+    path.write_bytes(night.encode(&quot;utf-8&quot;))
+    with closing(pending) as preview:
+        print(&quot;preview&quot;, next(preview).identifier)
+    print(&quot;after close&quot;, next(pending, None))
+
+    for text in [night, bad, duplicate]:
+        path.write_bytes(text.encode(&quot;utf-8&quot;))
+        accepted = []
+        try:
+            for item in observations(path):
+                accepted.append(item.identifier)
+        except LogError as error:
+            print(accepted, &quot;failed&quot;, error)
+        else:
+            print(accepted, &quot;complete&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> csv
+<span class="py-kw">from</span> collections.abc <span class="py-kw">import</span> Iterator
+<span class="py-kw">from</span> contextlib <span class="py-kw">import</span> closing
+<span class="py-kw">from</span> dataclasses <span class="py-kw">import</span> dataclass
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+
+<span class="py-kw">class</span> <span class="py-def">LogError</span>(ValueError):
+    <span class="py-str">&quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;</span>
+
+
+@<span class="py-fn">dataclass</span>(frozen=<span class="py-kw">True</span>)
+<span class="py-kw">class</span> <span class="py-def">Observation</span>:
+    identifier: str
+    station: str
+    minutes: int
+
+
+<span class="py-kw">def</span> <span class="py-def">parse_row</span>(fields: list[str]) -&gt; Observation:
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(fields) != <span class="py-num">3</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected three fields&quot;</span>)
+    identifier, station, raw = (field.<span class="py-fn">strip</span>() <span class="py-kw">for</span> field <span class="py-kw">in</span> fields)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> identifier <span class="py-kw">or</span> <span class="py-kw">not</span> station:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;id and station must be non-empty&quot;</span>)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> (raw.<span class="py-fn">isascii</span>() <span class="py-kw">and</span> raw.<span class="py-fn">isdecimal</span>()):
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must use digits 0 to 9&quot;</span>)
+
+    <span class="py-com"># Bound the size of the conversion, including on Python versions with no digit limit.</span>
+    digits = raw.<span class="py-fn">lstrip</span>(<span class="py-str">&quot;0&quot;</span>) <span class="py-kw">or</span> <span class="py-str">&quot;0&quot;</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(digits) &gt; <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">1</span> &lt;= <span class="py-bi">int</span>(digits) &lt;= <span class="py-num">1440</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must be between 1 and 1440&quot;</span>)
+    <span class="py-kw">return</span> <span class="py-fn">Observation</span>(identifier, station, <span class="py-bi">int</span>(digits))
+
+
+<span class="py-kw">def</span> <span class="py-def">observations</span>(path: Path) -&gt; Iterator[Observation]:
+    <span class="py-kw">with</span> path.<span class="py-bi">open</span>(encoding=<span class="py-str">&quot;utf-8&quot;</span>, newline=<span class="py-str">&quot;&quot;</span>) <span class="py-kw">as</span> source:
+        rows = csv.<span class="py-fn">reader</span>(source, strict=<span class="py-kw">True</span>)
+        <span class="py-kw">try</span>:
+            <span class="py-kw">if</span> <span class="py-bi">next</span>(rows, <span class="py-kw">None</span>) != [<span class="py-str">&quot;id&quot;</span>, <span class="py-str">&quot;station&quot;</span>, <span class="py-str">&quot;minutes&quot;</span>]:
+                <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected the header id,station,minutes&quot;</span>)
+            seen = <span class="py-bi">set</span>()
+            <span class="py-kw">for</span> fields <span class="py-kw">in</span> rows:
+                <span class="py-kw">if</span> <span class="py-kw">not</span> fields:  <span class="py-com"># A blank line. A record such as ,, has three empty fields.</span>
+                    <span class="py-kw">continue</span>
+                item = <span class="py-fn">parse_row</span>(fields)
+                <span class="py-kw">if</span> item.identifier <span class="py-kw">in</span> seen:
+                    <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">f&quot;duplicate id {item.identifier!r}&quot;</span>)
+                seen.<span class="py-fn">add</span>(item.identifier)
+                <span class="py-kw">yield</span> item
+        <span class="py-kw">except</span> (csv.Error, LogError) <span class="py-kw">as</span> error:
+            <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">f&quot;line {rows.line_num}: {error}&quot;</span>) <span class="py-kw">from</span> error
+
+
+night = <span class="py-str">&quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,20\n&quot;</span>
+bad = <span class="py-str">&quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,2O\n&quot;</span>
+duplicate = night + <span class="py-str">&quot; b ,Hill,4\n&quot;</span>
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> folder:
+    path = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;night.csv&quot;</span>
+    pending = <span class="py-fn">observations</span>(path)
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> path.<span class="py-fn">exists</span>()
+    path.<span class="py-fn">write_bytes</span>(night.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(pending) <span class="py-kw">as</span> preview:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;preview&quot;</span>, <span class="py-bi">next</span>(preview).identifier)
+    <span class="py-bi">print</span>(<span class="py-str">&quot;after close&quot;</span>, <span class="py-bi">next</span>(pending, <span class="py-kw">None</span>))
+
+    <span class="py-kw">for</span> text <span class="py-kw">in</span> [night, bad, duplicate]:
+        path.<span class="py-fn">write_bytes</span>(text.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+        accepted = []
+        <span class="py-kw">try</span>:
+            <span class="py-kw">for</span> item <span class="py-kw">in</span> <span class="py-fn">observations</span>(path):
+                accepted.<span class="py-fn">append</span>(item.identifier)
+        <span class="py-kw">except</span> LogError <span class="py-kw">as</span> error:
+            <span class="py-bi">print</span>(accepted, <span class="py-str">&quot;failed&quot;</span>, error)
+        <span class="py-kw">else</span>:
+            <span class="py-bi">print</span>(accepted, <span class="py-str">&quot;complete&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>preview b
+after close None
+['b', 'a', 'c'] complete
+['b', 'a'] failed line 4: minutes must use digits 0 to 9
+['b', 'a', 'c'] failed line 5: duplicate id 'b'</code></pre></div>
+<p>创建 <code>pending</code> 时，文件还不存在，调用却能成功。第一次调用 <code>next</code> 才会打开文件。假如这时文件仍不存在，这次请求就会引发 <code>FileNotFoundError</code>。预览取出一项后退出，关闭这个读取器。接下来每次完整处理都新建一个生成器。</p>
+<p>诊断用的列表 <code>accepted</code> 记录哪些值已经交给调用方，让我们能看清出错的时机。处理第二份输入时，循环已经收到了前两项，随后第 4 行才报错。处理第三份输入时，原文件中的三项已经全部交出，随后才在第 5 行发现重复。当 <code>try</code> 代码块正常执行完毕时，Python 会执行相应的 <code>else</code> 代码块。这里的循环不会提前退出，所以正常完成意味着文件已经读完。</p>
+</div>
+<p>要把消费数据的过程放进异常处理范围。只围住创建生成器的那次调用，会漏掉推迟到取值时才发生的错误。读取器把 CSV 格式错误和校验错误包装成 <code>LogError</code>，并附上 <code>rows.line_num</code>，即 CSV 读取器已经读过的物理行数。带引号的记录可能跨越多行。项目让文件访问错误和解码错误分别向外传播。文本解码器可能预读后面的数据，所以编码错误有时会在请求出错行之前就出现。</p>
+<span class="section-anchor" id="space"></span>
+<div class="section-header"><span class="section-num">5</span><h2>内存中还留着什么？</h2></div>
+<p>每次即将交出一条有效记录时，<code>seen</code> 包含从开头到当前记录的全部编号。最初集合为空。遇到重复编号就会在交出记录前引发异常。遇到新编号则先把它加入集合，再暂停。这两种处理保证了每次成功交出记录时，集合都符合上述描述。比较采用去掉首尾空白后的编号，并区分大小写。</p>
+<p>如果接受了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 条编号各异的记录，在交出最后一条记录后暂停时，集合中有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 项。若编号长度有界，集合占用的空间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">O(n)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若长度不定，还要计入保留下来的字符数。另外还要考虑当前记录、输入缓冲区和调用方保存的数据。实验中用于诊断的列表也会随记录数增长。单遍汇总可以省去这个列表，读取器仍要记住已经出现的编号。只检查最近几条记录会改变文件的验收规则。</p>
+<p>模块 4 将让调用方边读边累计。在正常耗尽之前，先把这些累计值保存在函数内部。只要后面还有一条出错，社团就不应该收到一份不完整的报告。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">两个名字，一个位置</span></div>
+<p>先执行 <code>it = iter([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;])</code> 和 <code>alias = it</code>。依次计算 <code>next(alias)</code>、<code>list(it)</code> 和 <code>next(alias, None)</code> 的结果。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第一次调用返回 <code>&quot;b&quot;</code>。第二次收集到 <code>[&quot;a&quot;, &quot;c&quot;]</code>，并耗尽两个名字共用的迭代器。最后一次返回给定的默认值 <code>None</code>。默认值只处理迭代器耗尽的情况。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">定位后面才出现的重复编号</span></div>
+<p>第 1 行是表头。编号为 <code>r</code> 的有效记录占第 2 行和第 3 行，因为带引号的观测站名中含有换行符。第 4 行为空行，第 5 行是 <code> r ,Hill,7</code>。读取器交出了几条记录？应该报告什么错误？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>只有第一条记录交给了调用方。空行也计入物理行数，但不会产生观测记录。去掉第二个编号首尾的空白后，重复就暴露了。错误消息为 <code>line 5: duplicate id 'r'</code>。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一次预览，只读一遍</span></div>
+<p>文件不能重新打开。有记录时要先预览第一条，汇总时这条也要算且只算一次。如何处理表头后没有记录、用户取消预览和最后一条记录有误这三种情况？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>在会自动关闭生成器的上下文中，先执行 <code>first = next(stream, None)</code>。有效观测记录不可能是 <code>None</code>，因此可以用这个特殊值识别空数据，此时汇总一个空的可迭代对象即可。否则先显示第一条。用户取消时退出上下文，不发布报告。若继续，就把 <code>itertools.chain((first,), stream)</code> 传给汇总函数。这会把保留的第一条放在未读部分之前。原生成器仍记得第一个编号。只有汇总函数成功返回后才发布报告。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例的读取器何时尝试打开文件？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">定义生成器函数时</button></li><li><button type="button" class="quiz-opt" data-i="1">请求第一项时</button></li><li><button type="button" class="quiz-opt" data-i="2">第一项到达调用方之后</button></li></ol><div class="quiz-expl" hidden>打开文件的操作写在生成器函数体内，位于第一次交出记录之前。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>预览收到一条记录后关闭了生成器。此时能确认什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">表头和第一条交出的记录通过了校验</button></li><li><button type="button" class="quiz-opt" data-i="1">剩余编号全都唯一</button></li><li><button type="button" class="quiz-opt" data-i="2">文件里恰好只有一条记录</button></li></ol><div class="quiz-expl" hidden>关闭生成器可以释放资源，但不会检查其余记录。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>一个文件里有一百万个不同的编号，却只有两个观测站。哪种数据结构需要为每条记录保留一项？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">表头的三个字段名</button></li><li><button type="button" class="quiz-opt" data-i="1">两个观测站的累计值</button></li><li><button type="button" class="quiz-opt" data-i="2">读取器保存编号的集合</button></li></ol><div class="quiz-expl" hidden>要发现文件中任意位置的重复编号，读取器就必须记住最早出现的那些编号。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">读取 CSV 文件，定位出错的记录</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">单遍汇总，按站名排序</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

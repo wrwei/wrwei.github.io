@@ -1,0 +1,220 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>读取 CSV 文件，定位出错的记录 · Python 实践编程</title>
+  <meta name="description" content="一个站点的名称中有逗号，另一个站点的名称占了两行。既要正确读出它们，又要在出错时给修复文件的人提供有用的行号。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#records"><span class="num">1</span><span class="side-t">先看有几个字段，再算分钟数</span></a><a href="#open"><span class="num">2</span><span class="side-t">从路径到打开的文件</span></a><a href="#header"><span class="num">3</span><span class="side-t">检查表头后再跳过空行</span></a><a href="#lines"><span class="num">4</span><span class="side-t">跟踪跨行记录</span></a><a href="#csv-lines"><span class="num">5</span><span class="side-t">五个物理行能读出几条记录？</span></a><a href="#errors"><span class="num">6</span><span class="side-t">判断哪一层能解释错误</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 读取真实文件</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>读取 CSV 文件，定位出错的记录</h1>
+  <p class="module-lead">一个站点的名称中有逗号，另一个站点的名称占了两行。既要正确读出它们，又要在出错时给修复文件的人提供有用的行号。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 1，以及能正常运行的 Python 3.10 或更高版本解释器</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据路径打开 UTF-8 文本，说明文件何时关闭</li><li>预测 CSV 读取器返回的字段和已读取的物理行数</li><li>区分表头、CSV 语法、字段和文件读写错误</li></ul></section>
+  <div class="content"><span class="section-anchor" id="records"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先看有几个字段，再算分钟数</h2></div>
+<p><a href="module_01_ZH.html">模块 1</a>假设每条观测记录都已经是字符串列表。社团发来的 <code>examples/night.csv</code> 采用 CSV（逗号分隔值）格式。第一条记录叫作表头，给出各列的名称。</p>
+<pre class="code"><code class="language-text">id,station,minutes
+b,西湖,25
+a,&quot;Ridge, West&quot;,30
+c,西湖,20
+</code></pre>
+<p>仔细看文件的第三个物理行。这里有三个逗号，却只有<strong>三个字段</strong>。调用 <code>split(&quot;,&quot;)</code> 会得到四段文本，还会把引号留在里面。按照这里使用的 CSV 规则，第一个逗号之后是站点字段，引号里的逗号属于站点名称，最后一个逗号之后是时长。读取器返回 <code>[&quot;a&quot;, &quot;Ridge, West&quot;, &quot;30&quot;]</code>。</p>
+<p>用引号括起字段，还能在字段内保留换行。在这样的字段中，连续两个双引号代表一个双引号字符。例如，<code>x,&quot;Hill &quot;&quot;A&quot;&quot;&quot;,7</code> 中的站点名是 <code>Hill &quot;A&quot;</code>。若解析前就删掉引号，这些信息就会丢失。先由 <a href="https://docs.python.org/3/library/csv.html#csv.reader" target="_blank" rel="noopener">CSV 读取器</a>判断字段边界，再交给单条记录的解析函数去掉各字段两端的空白。</p>
+<span class="section-anchor" id="open"></span>
+<div class="section-header"><span class="section-num">2</span><h2>从路径到打开的文件</h2></div>
+<p><a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.open" target="_blank" rel="noopener"><code>Path</code></a> 描述一个位置。表达式 <code>Path(folder) / &quot;night.csv&quot;</code> 按当前平台的路径规则连接目录和文件名，并不会创建文件。打开文件时，相对路径以进程的当前工作目录为起点。如果文件明明存在，程序却找不到，可以先检查 <code>Path.cwd()</code>。</p>
+<p>示例用 <code>TemporaryDirectory()</code> 创建临时目录。先把已知文本编码成 UTF-8 字节再写入文件，这样每次测试的初始内容都能精确确定。下次写入会覆盖上一次的<strong>测试文件</strong>。请只在临时目录里这样操作。退出外层 <code>with</code> 语句块时，临时目录和里面的文件都会被清理。</p>
+<p>在读取函数内，<code>path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;)</code> 以只读方式打开文本文件。编码参数告诉 Python 怎样把字节解码成包括“西湖”在内的文字。换行参数让 CSV 解析器拿到原来的行尾符号，按 CSV 自己的规则处理。引号内的换行就可能属于字段内容。这里的文件对象充当<strong>上下文管理器</strong>。在语句块内，可以用 <code>as</code> 后面的名字访问打开的文件。离开内层 <code>with</code> 语句块时文件会关闭，因异常而退出时也一样。</p>
+<span class="section-anchor" id="header"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检查表头后再跳过空行</h2></div>
+<p>第一次调用 <code>next(rows, None)</code> 会请求一条<strong>逻辑记录</strong>。如果连一条都没有，就返回提供的默认值 <code>None</code>。把结果直接与 <code>[&quot;id&quot;, &quot;station&quot;, &quot;minutes&quot;]</code> 比较。顺序、大小写和空格都很重要。如果带引号的列名解析后仍是同一个字符串，就可以接受。由于比较的是解析后的字段，<code>id, station,minutes</code> 会失败，因为第二个列名前面多了一个空格。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件内容</th>
+<th>第一次读取的结果</th>
+<th>处理结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零字节</td>
+<td><code>None</code></td>
+<td>缺少表头</td>
+</tr>
+<tr>
+<td>表头前有一个空行</td>
+<td><code>[]</code></td>
+<td>第一条记录不对</td>
+</tr>
+<tr>
+<td>表头后文件立即结束</td>
+<td>三个预期的列名</td>
+<td>文件有效，没有观测记录</td>
+</tr>
+<tr>
+<td>表头后是一个空行</td>
+<td>三个预期的列名</td>
+<td>跳过空记录</td>
+</tr>
+<tr>
+<td>表头后是 <code>,,</code></td>
+<td>三个预期的列名</td>
+<td>三个空字符串会进入字段检查</td>
+</tr>
+</tbody>
+</table></div>
+<p>条件 <code>if not fields</code> 会跳过没有元素的列表。列表 <code>[&quot;&quot;, &quot;&quot;, &quot;&quot;]</code> 中的每个字符串虽然都是空的，列表本身却有三个元素。只含空格的一行也会产生一个字段。若把这两种记录也跳过，就会悄悄丢掉格式有误的数据。<strong>被引号括起来的字段内部</strong>如果有空行，这些空行也属于字段内容。</p>
+<span class="section-anchor" id="lines"></span>
+<div class="section-header"><span class="section-num">4</span><h2>跟踪跨行记录</h2></div>
+<p><a href="https://docs.python.org/3/library/csv.html#csv.csvreader.line_num" target="_blank" rel="noopener">读取器的行数计数器</a>统计从输入源读过的行数。读取文本文件时，每成功读出一条记录，<code>rows.line_num</code> 就是这条记录最后一个物理行的行号。表头和跳过的空行都算在内。只在每次接受一条观测记录后加一的计数器，无法提供这个位置。</p>
+<p>这个诊断版本用列表保存一系列二元组，每个二元组包含行号和原始字段。看 <code>list[tuple[int, list[str]]]</code> 这个类型，最外层的列表依次存放记录。元组中的第一个位置放行号，第二个位置放字符串列表。这个辅助函数只检查文件结构，有意把不合格的字段值也显示出来，便于你判断 <code>parse_row</code> 会怎样处理。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">读取三组文件内容，再诊断三次失败</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+class LogError(ValueError):
+    &quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;
+
+
+def inspect_log(path: Path) -&gt; list[tuple[int, list[str]]]:
+    records = []
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as source:
+        rows = csv.reader(source, strict=True)
+        try:
+            if next(rows, None) != [&quot;id&quot;, &quot;station&quot;, &quot;minutes&quot;]:
+                raise LogError(&quot;expected the header id,station,minutes&quot;)
+            for fields in rows:
+                if not fields:
+                    continue
+                records.append((rows.line_num, fields))
+        except (csv.Error, LogError) as error:
+            raise LogError(f&quot;line {rows.line_num}: {error}&quot;) from error
+    return records
+
+
+header = &quot;id,station,minutes\n&quot;
+night = header + 'b,西湖,25\na,&quot;Ridge, West&quot;,30\nc,西湖,20\n'
+extra = header + '\na,&quot;Ridge,\nWest&quot;,30\n,,\n'
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / &quot;night.csv&quot;
+    for sample in [night, extra, header]:
+        path.write_bytes(sample.encode(&quot;utf-8&quot;))
+        print(inspect_log(path))
+
+    for sample in [&quot;&quot;, &quot;id, station,minutes\n&quot;, header + 'a,&quot;Hill,25\n']:
+        path.write_bytes(sample.encode(&quot;utf-8&quot;))
+        try:
+            inspect_log(path)
+        except LogError as error:
+            location = str(error).split(&quot;:&quot;, 1)[0]
+            print(location, type(error.__cause__).__name__)
+        else:
+            raise AssertionError(&quot;expected rejection&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> csv
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+
+<span class="py-kw">class</span> <span class="py-def">LogError</span>(ValueError):
+    <span class="py-str">&quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">inspect_log</span>(path: Path) -&gt; list[tuple[int, list[str]]]:
+    records = []
+    <span class="py-kw">with</span> path.<span class="py-bi">open</span>(encoding=<span class="py-str">&quot;utf-8&quot;</span>, newline=<span class="py-str">&quot;&quot;</span>) <span class="py-kw">as</span> source:
+        rows = csv.<span class="py-fn">reader</span>(source, strict=<span class="py-kw">True</span>)
+        <span class="py-kw">try</span>:
+            <span class="py-kw">if</span> <span class="py-bi">next</span>(rows, <span class="py-kw">None</span>) != [<span class="py-str">&quot;id&quot;</span>, <span class="py-str">&quot;station&quot;</span>, <span class="py-str">&quot;minutes&quot;</span>]:
+                <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected the header id,station,minutes&quot;</span>)
+            <span class="py-kw">for</span> fields <span class="py-kw">in</span> rows:
+                <span class="py-kw">if</span> <span class="py-kw">not</span> fields:
+                    <span class="py-kw">continue</span>
+                records.<span class="py-fn">append</span>((rows.line_num, fields))
+        <span class="py-kw">except</span> (csv.Error, LogError) <span class="py-kw">as</span> error:
+            <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">f&quot;line {rows.line_num}: {error}&quot;</span>) <span class="py-kw">from</span> error
+    <span class="py-kw">return</span> records
+
+
+header = <span class="py-str">&quot;id,station,minutes\n&quot;</span>
+night = header + <span class="py-str">'b,西湖,25\na,&quot;Ridge, West&quot;,30\nc,西湖,20\n'</span>
+extra = header + <span class="py-str">'\na,&quot;Ridge,\nWest&quot;,30\n,,\n'</span>
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> folder:
+    path = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;night.csv&quot;</span>
+    <span class="py-kw">for</span> sample <span class="py-kw">in</span> [night, extra, header]:
+        path.<span class="py-fn">write_bytes</span>(sample.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+        <span class="py-bi">print</span>(<span class="py-fn">inspect_log</span>(path))
+
+    <span class="py-kw">for</span> sample <span class="py-kw">in</span> [<span class="py-str">&quot;&quot;</span>, <span class="py-str">&quot;id, station,minutes\n&quot;</span>, header + <span class="py-str">'a,&quot;Hill,25\n'</span>]:
+        path.<span class="py-fn">write_bytes</span>(sample.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+        <span class="py-kw">try</span>:
+            <span class="py-fn">inspect_log</span>(path)
+        <span class="py-kw">except</span> LogError <span class="py-kw">as</span> error:
+            location = <span class="py-bi">str</span>(error).<span class="py-fn">split</span>(<span class="py-str">&quot;:&quot;</span>, <span class="py-num">1</span>)[<span class="py-num">0</span>]
+            <span class="py-bi">print</span>(location, <span class="py-bi">type</span>(error.__cause__).__name__)
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;expected rejection&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[(2, ['b', '西湖', '25']), (3, ['a', 'Ridge, West', '30']), (4, ['c', '西湖', '20'])]
+[(4, ['a', 'Ridge,\nWest', '30']), (5, ['', '', ''])]
+[]
+line 0 LogError
+line 1 LogError
+line 2 Error</code></pre></div>
+<p>前三次读取分别展示社团的文件、含跨行名称和空字段的文件，以及只有表头的文件。后三次失败时，程序显示已读行数和原异常的类型。最后一行中的 <code>Error</code> 是 <code>csv.Error</code> 的简短类名。库给出的错误消息措辞可能会变，脚本只打印这两项稳定的信息。</p>
+</div>
+<p>还原第二次读取的过程。第 1 行是表头，第 2 行为空。第 3 行打开的引号到第 4 行才闭合，因此第一个返回的元组以 <code>4</code> 开头。站点名称中显示的 <code>\n</code> 代表一个真正的换行符。第 5 行提供三个空字段。若把它们交给单条记录的解析函数，就会在检查编号和站点是否为空时失败。</p>
+<span class="section-anchor" id="csv-lines"></span>
+<div class="section-header"><span class="section-num">5</span><h2>五个物理行能读出几条记录？</h2></div>
+<p>下图的初始内容是上面的第二个样例。沿着左侧各行的连线，就能看出读取器把哪些行一起读入。统计 <code>csv.reader</code> 给出的记录数时，表头和每个 <code>[]</code> 都要算进去。统计二元组数时，只算 <code>inspect_log</code> 保留的记录。横线表示函数抛出了异常，没有返回列表。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="csv-lines"></div><div class="widget-caption">
+<p>把空行移到引号里面，哪个计数会变？先做预测，再将表头后的空行数调到零，选择<strong>中间留一个空行</strong>。接着试试<strong>缺少右引号</strong>，最后一个物理行还能单独构成一条记录吗？</p>
+</div></div>
+<p>移动空行后，文件仍有五个物理行，返回的列表中仍有两个二元组。由于站点名称里现在有两个连续的换行符，读取器给出的记录从四条变成了三条。如果缺少右引号，读取器读入最后一行时还在寻找站点字段的结尾。</p>
+<span class="section-anchor" id="errors"></span>
+<div class="section-header"><span class="section-num">6</span><h2>判断哪一层能解释错误</h2></div>
+<p>启用 <code>strict=True</code> 后，读取器发现 CSV 语法错误时会抛出 <code>csv.Error</code>。示例中有一个左引号，直到文件结束都没有对应的右引号。即使开启严格解析，读取器仍然允许不同记录的列数不同，也不了解站点和时长的业务规则。在解析单条记录的函数运行之前，读取器还会检查 <a href="https://docs.python.org/3/library/csv.html#csv.field_size_limit" target="_blank" rel="noopener">CSV 字段长度限制</a>。即使数值本身合规，前导零太多也可能超过限制。</p>
+<p><code>examples/bad.csv</code> 的最后一条记录把时长写成了 <code>2O</code>。它符合 CSV 语法，所以诊断函数仍会返回第 4 行的记录。只有 <code>parse_row</code> 中的时长检查才能解释这个错误。在完整读取器中，应该在同一个 <code>try</code> 语句块中跳过空行之后调用这个函数。</p>
+<p>异常处理代码捕获 CSV 错误或 <code>LogError</code>，再抛出一个带行号的新异常。写成 <code>raise ... from error</code> 后，就可以通过 <code>__cause__</code> 找回原异常。这样既能看到位置，也能知道出了什么问题。文件为空时，计数为零，因为还没读到任何一行。文件格式有误时，计数只能告诉你读取器读到了哪里，问题可能早在前面就出现了。</p>
+<p>文件不存在时可能抛出 <code>FileNotFoundError</code>，它属于 <code>OSError</code>。无效的 UTF-8 字节可能导致 <code>UnicodeDecodeError</code>，它属于 <code>UnicodeError</code>。辅助函数让这两类异常继续传给调用者。路径错误需要查看路径，解码器也可能提前读入后面的字节。贸然给这两类错误附上 CSV 行号，可能误导修复文件的人。</p>
+<p><a href="module_03_ZH.html">模块 3</a>将逐条处理读到的观测记录，并检查不同记录的编号是否重复。这里的诊断函数把全部结果都保存在内存中，以便关闭文件后继续查看。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">数一数读取器返回的字段</span></div>
+<p>在正确的表头后面，比较一个空行、单独占一行的 <code>&quot;&quot;</code> 和一行 <code>,,</code>。它们分别产生几个字段？循环会跳过哪一种？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>依次是零个、一个、三个字段。只有第一种得到空列表。第二种得到一个空字符串，字段数不合格。第三种字段数正确，但编号和站点名称为空。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">定位第二条观测记录</span></div>
+<p>第 1 行是表头，下一条记录是 <code>a,Peak,7</code>，随后是一个空行。最后一条记录以 <code>b,&quot;East</code> 开头，在下一行以 <code>Bank&quot;,2O</code> 结束。报告时长错误时应标明哪一行？这条记录从哪一行开始？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第一条观测记录在第 2 行结束。空行算第 3 行。第二条观测记录从第 4 行开始，到第 5 行才结束，因此错误应标明第 5 行。站点名称在引号里跨行完全合法，分钟数字段里的字母 O 却不合法。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">调整处理顺序</span></div>
+<p>一位同伴把每个物理行两端的空白去掉再交给读取器，又在检查表头前先跳过所有空记录。举出两种会因此改变结果的输入，并给出正确的处理顺序。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>文件以空行开头时，先跳过空行会让本应不合格的表头通过检查。带引号的字段跨行时，去掉两端空白会删掉换行，还可能把两个单词连起来。应把文件直接交给读取器，精确检查第一条记录，再跳过后续的空列表，最后清理剩余记录中的各个字段。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>打开文本文件时为什么设置 <code>newline=&quot;&quot;</code>？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">为了跳过每一个空行</button></li><li><button type="button" class="quiz-opt" data-i="1">为了强制每个物理行只放一条记录</button></li><li><button type="button" class="quiz-opt" data-i="2">为了让 CSV 读取器处理行尾符号</button></li></ol><div class="quiz-expl" hidden>被引号括起的字段内部也可能有换行。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪一种输入能通过表头检查，又不产生任何观测记录？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只包含正确表头的文件</button></li><li><button type="button" class="quiz-opt" data-i="1">零字节文件</button></li><li><button type="button" class="quiz-opt" data-i="2">表头前有一个空行的文件</button></li></ol><div class="quiz-expl" hidden>第一条记录必须是表头，之后可以没有数据记录。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>某条记录有四个普通字段，引号使用正确。哪一步会拒绝它？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">UTF-8 解码</button></li><li><button type="button" class="quiz-opt" data-i="1">单条记录解析函数中的字段数检查</button></li><li><button type="button" class="quiz-opt" data-i="2">仅靠严格的 CSV 语法检查</button></li></ol><div class="quiz-expl" hidden>CSV 语法允许字段数变化。观测记录的格式要求恰好有三个字段。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">把一行文本转换为观测记录</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">迭代器、生成器与最后一条记录</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

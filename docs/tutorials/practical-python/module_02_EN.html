@@ -1,0 +1,220 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Read a CSV file and locate a bad record · Practical Python</title>
+  <meta name="description" content="A station name contains a comma. Another name occupies two physical lines. Read both correctly, and give the person repairing the file a useful line number.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#records"><span class="num">1</span><span class="side-t">Count fields before counting minutes</span></a><a href="#open"><span class="num">2</span><span class="side-t">From a path to an open file</span></a><a href="#header"><span class="num">3</span><span class="side-t">Check the header before skipping blanks</span></a><a href="#lines"><span class="num">4</span><span class="side-t">Trace a file that spans lines</span></a><a href="#csv-lines"><span class="num">5</span><span class="side-t">How many records fit in five lines?</span></a><a href="#errors"><span class="num">6</span><span class="side-t">Decide which layer can explain the failure</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Read a real file</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Read a CSV file and locate a bad record</h1>
+  <p class="module-lead">A station name contains a comma. Another name occupies two physical lines. Read both correctly, and give the person repairing the file a useful line number.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Module 1 and a working Python 3.10 or later interpreter</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Open a path as UTF-8 text and explain when the file closes</li><li>Predict the fields and physical line count produced by a CSV reader</li><li>Distinguish header, CSV syntax, field and file errors</li></ul></section>
+  <div class="content"><span class="section-anchor" id="records"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Count fields before counting minutes</h2></div>
+<p><a href="module_01_EN.html">Module 1</a> assumed a list of strings for each observation. The club sends <code>examples/night.csv</code> in CSV (comma-separated values) format. The first record, called the header, names the columns.</p>
+<pre class="code"><code class="language-text">id,station,minutes
+b,西湖,25
+a,&quot;Ridge, West&quot;,30
+c,西湖,20
+</code></pre>
+<p>Read the third physical line aloud. It has three commas but only <strong>three fields</strong>. Calling <code>split(&quot;,&quot;)</code> would produce four fragments and leave quotation marks attached. Under the CSV conventions used here, the first comma starts the station field, the comma inside quotes belongs to the station name, and the last comma starts the duration. The reader returns <code>[&quot;a&quot;, &quot;Ridge, West&quot;, &quot;30&quot;]</code>.</p>
+<p>Quotes also let a field contain a newline. Two quote marks inside a quoted field represent one literal quote. For example, <code>x,&quot;Hill &quot;&quot;A&quot;&quot;&quot;,7</code> describes a station called <code>Hill &quot;A&quot;</code>. Removing quotation marks before parsing would lose information. Let the <a href="https://docs.python.org/3/library/csv.html#csv.reader" target="_blank" rel="noopener">CSV reader</a> identify the boundaries, then let the row parser strip surrounding whitespace.</p>
+<span class="section-anchor" id="open"></span>
+<div class="section-header"><span class="section-num">2</span><h2>From a path to an open file</h2></div>
+<p>A <a href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.open" target="_blank" rel="noopener"><code>Path</code></a> describes a location. The expression <code>Path(folder) / &quot;night.csv&quot;</code> joins a directory and a file name using the platform’s path rules. It does not create a file. A relative path is interpreted against the process’s current working directory when opened. Check <code>Path.cwd()</code> if a file exists but the program cannot find it.</p>
+<p>Our example creates its own folder with <code>TemporaryDirectory()</code>. It encodes known text as UTF-8 and writes those bytes so that each test starts with exactly the intended contents. The next write replaces the previous <strong>test</strong> file. Do this only inside the temporary folder. Leaving the outer <code>with</code> block removes that folder and its contents.</p>
+<p>Inside the reader, <code>path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;)</code> opens a text file for reading. The encoding tells Python how to decode the bytes, including 西湖. The newline setting keeps the line endings available to the CSV parser, which handles its own newline rules. In particular a line ending inside quotes can belong to a field. The file acts as a <strong>context manager</strong>. The name after <code>as</code> gives us the open file inside the block. Leaving the inner <code>with</code> closes it, including when an exception leaves the block.</p>
+<span class="section-anchor" id="header"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check the header before skipping blanks</h2></div>
+<p>The first call to <code>next(rows, None)</code> requests one <strong>logical record</strong>. If none exists it returns the supplied default <code>None</code>. Compare the result directly with <code>[&quot;id&quot;, &quot;station&quot;, &quot;minutes&quot;]</code>. Order, case and spaces matter. A quoted column name that decodes to the same string is fine. We check parsed fields, so <code>id, station,minutes</code> fails because the second name begins with a space.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File contents</th>
+<th>First result</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero bytes</td>
+<td><code>None</code></td>
+<td>Missing header</td>
+</tr>
+<tr>
+<td>A blank line before the header</td>
+<td><code>[]</code></td>
+<td>First record is wrong</td>
+</tr>
+<tr>
+<td>Header followed by end of file</td>
+<td>Three expected names</td>
+<td>Valid, no observations</td>
+</tr>
+<tr>
+<td>Header followed by a blank line</td>
+<td>Three expected names</td>
+<td>Skip the blank record</td>
+</tr>
+<tr>
+<td>Header followed by <code>,,</code></td>
+<td>Three expected names</td>
+<td>Three empty strings reach the field checks</td>
+</tr>
+</tbody>
+</table></div>
+<p>The condition <code>if not fields</code> skips a list with no elements. The list <code>[&quot;&quot;, &quot;&quot;, &quot;&quot;]</code> has three elements, even though each string is empty. A line containing just spaces also produces a field. Skipping either record would silently discard malformed data. Blank physical lines <strong>inside</strong> a quoted field are part of that field.</p>
+<span class="section-anchor" id="lines"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Trace a file that spans lines</h2></div>
+<p>The <a href="https://docs.python.org/3/library/csv.html#csv.csvreader.line_num" target="_blank" rel="noopener">reader’s line counter</a> counts lines consumed from the source. With a text file, <code>rows.line_num</code> after a successful read identifies the last physical line of that record. It includes the header and any skipped blank lines. A counter incremented once per accepted observation cannot supply this location.</p>
+<p>This diagnostic version keeps a list of pairs, each containing a line number and the original fields. In <code>list[tuple[int, list[str]]]</code> the outer list holds successive records. Each tuple has two positions. Use the first for the location and the second for the strings. The helper inspects file structure only. It deliberately shows malformed field values so you can decide what <code>parse_row</code> will do.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Inspect three file contents and diagnose three failures</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+class LogError(ValueError):
+    &quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;
+
+
+def inspect_log(path: Path) -&gt; list[tuple[int, list[str]]]:
+    records = []
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as source:
+        rows = csv.reader(source, strict=True)
+        try:
+            if next(rows, None) != [&quot;id&quot;, &quot;station&quot;, &quot;minutes&quot;]:
+                raise LogError(&quot;expected the header id,station,minutes&quot;)
+            for fields in rows:
+                if not fields:
+                    continue
+                records.append((rows.line_num, fields))
+        except (csv.Error, LogError) as error:
+            raise LogError(f&quot;line {rows.line_num}: {error}&quot;) from error
+    return records
+
+
+header = &quot;id,station,minutes\n&quot;
+night = header + 'b,西湖,25\na,&quot;Ridge, West&quot;,30\nc,西湖,20\n'
+extra = header + '\na,&quot;Ridge,\nWest&quot;,30\n,,\n'
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / &quot;night.csv&quot;
+    for sample in [night, extra, header]:
+        path.write_bytes(sample.encode(&quot;utf-8&quot;))
+        print(inspect_log(path))
+
+    for sample in [&quot;&quot;, &quot;id, station,minutes\n&quot;, header + 'a,&quot;Hill,25\n']:
+        path.write_bytes(sample.encode(&quot;utf-8&quot;))
+        try:
+            inspect_log(path)
+        except LogError as error:
+            location = str(error).split(&quot;:&quot;, 1)[0]
+            print(location, type(error.__cause__).__name__)
+        else:
+            raise AssertionError(&quot;expected rejection&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> csv
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+
+<span class="py-kw">class</span> <span class="py-def">LogError</span>(ValueError):
+    <span class="py-str">&quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;</span>
+
+
+<span class="py-kw">def</span> <span class="py-def">inspect_log</span>(path: Path) -&gt; list[tuple[int, list[str]]]:
+    records = []
+    <span class="py-kw">with</span> path.<span class="py-bi">open</span>(encoding=<span class="py-str">&quot;utf-8&quot;</span>, newline=<span class="py-str">&quot;&quot;</span>) <span class="py-kw">as</span> source:
+        rows = csv.<span class="py-fn">reader</span>(source, strict=<span class="py-kw">True</span>)
+        <span class="py-kw">try</span>:
+            <span class="py-kw">if</span> <span class="py-bi">next</span>(rows, <span class="py-kw">None</span>) != [<span class="py-str">&quot;id&quot;</span>, <span class="py-str">&quot;station&quot;</span>, <span class="py-str">&quot;minutes&quot;</span>]:
+                <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected the header id,station,minutes&quot;</span>)
+            <span class="py-kw">for</span> fields <span class="py-kw">in</span> rows:
+                <span class="py-kw">if</span> <span class="py-kw">not</span> fields:
+                    <span class="py-kw">continue</span>
+                records.<span class="py-fn">append</span>((rows.line_num, fields))
+        <span class="py-kw">except</span> (csv.Error, LogError) <span class="py-kw">as</span> error:
+            <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">f&quot;line {rows.line_num}: {error}&quot;</span>) <span class="py-kw">from</span> error
+    <span class="py-kw">return</span> records
+
+
+header = <span class="py-str">&quot;id,station,minutes\n&quot;</span>
+night = header + <span class="py-str">'b,西湖,25\na,&quot;Ridge, West&quot;,30\nc,西湖,20\n'</span>
+extra = header + <span class="py-str">'\na,&quot;Ridge,\nWest&quot;,30\n,,\n'</span>
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> folder:
+    path = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;night.csv&quot;</span>
+    <span class="py-kw">for</span> sample <span class="py-kw">in</span> [night, extra, header]:
+        path.<span class="py-fn">write_bytes</span>(sample.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+        <span class="py-bi">print</span>(<span class="py-fn">inspect_log</span>(path))
+
+    <span class="py-kw">for</span> sample <span class="py-kw">in</span> [<span class="py-str">&quot;&quot;</span>, <span class="py-str">&quot;id, station,minutes\n&quot;</span>, header + <span class="py-str">'a,&quot;Hill,25\n'</span>]:
+        path.<span class="py-fn">write_bytes</span>(sample.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+        <span class="py-kw">try</span>:
+            <span class="py-fn">inspect_log</span>(path)
+        <span class="py-kw">except</span> LogError <span class="py-kw">as</span> error:
+            location = <span class="py-bi">str</span>(error).<span class="py-fn">split</span>(<span class="py-str">&quot;:&quot;</span>, <span class="py-num">1</span>)[<span class="py-num">0</span>]
+            <span class="py-bi">print</span>(location, <span class="py-bi">type</span>(error.__cause__).__name__)
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;expected rejection&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[(2, ['b', '西湖', '25']), (3, ['a', 'Ridge, West', '30']), (4, ['c', '西湖', '20'])]
+[(4, ['a', 'Ridge,\nWest', '30']), (5, ['', '', ''])]
+[]
+line 0 LogError
+line 1 LogError
+line 2 Error</code></pre></div>
+<p>The successful reads show the club file, a file with a multiline name and empty fields, then a header alone. The three failures show the number of lines consumed and the original exception type. In the final line, <code>Error</code> is the short class name of <code>csv.Error</code>. The script prints these stable facts because a library’s diagnostic wording can vary.</p>
+</div>
+<p>Reconstruct the second result. Line 1 contains the header. Line 2 is blank. The quote opened on line 3 closes on line 4, so the first returned pair starts with <code>4</code>. The printed <code>\n</code> in the station name represents an actual newline. Line 5 supplies the three empty fields. Passing those fields to the row parser would fail the non-empty label test.</p>
+<span class="section-anchor" id="csv-lines"></span>
+<div class="section-header"><span class="section-num">5</span><h2>How many records fit in five lines?</h2></div>
+<p>The diagram starts with the second sample above. Follow the lines on the left to see which ones the reader consumes together. Count every record that <code>csv.reader</code> yields, including the header and each <code>[]</code>. The pair count includes only records kept by <code>inspect_log</code>. A dash means the function raised an exception and returned no list.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="csv-lines"></div><div class="widget-caption">
+<p>Which count will change if you move the blank line inside the quoted name? Make a prediction, then set the number of blank lines after the header to zero and choose <strong>Blank line inside</strong>. Now try <strong>Missing closing quote</strong>. Does the final line still form its own record?</p>
+</div></div>
+<p>Moving the blank line keeps the file at five physical lines and the result at two pairs. The reader yields three records instead of four because the station now contains two consecutive newlines. Without a closing quote, the reader consumes the final line while still looking for the end of the station field.</p>
+<span class="section-anchor" id="errors"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Decide which layer can explain the failure</h2></div>
+<p>The option <code>strict=True</code> asks the reader to raise <code>csv.Error</code> for malformed CSV that it detects. Here an opening quote has no closing quote before end of file. Strict parsing still accepts a different number of columns, and it has no knowledge of station names or durations. The <a href="https://docs.python.org/3/library/csv.html#csv.field_size_limit" target="_blank" rel="noopener">CSV field size limit</a> applies before the row parser runs. Even a valid number with enough leading zeros can exceed that limit.</p>
+<p>In the last row of <code>examples/bad.csv</code> the duration is <code>2O</code>. That is legal CSV, so the inspector would return the row at line 4. Only the duration check in <code>parse_row</code> can explain this particular error. In the full reader that call belongs inside the same <code>try</code> block, after the blank-line check.</p>
+<p>The handler catches a CSV error or a <code>LogError</code> and raises a new error with the line count. Writing <code>raise ... from error</code> preserves the original exception as <code>__cause__</code>. This lets us see both the location and what went wrong. On an empty file the count is zero because no line was read. On malformed input the count tells you how far the reader got. The opening mistake may be earlier.</p>
+<p>A missing file can raise <code>FileNotFoundError</code>, a kind of <code>OSError</code>. Invalid UTF-8 can raise <code>UnicodeDecodeError</code>, a kind of <code>UnicodeError</code>. This helper lets both reach the caller. A path error needs a path, and decoding may read ahead. Attaching the CSV counter to either could mislead the person repairing the input.</p>
+<p><a href="module_03_EN.html">Module 3</a> will process observations as they arrive and check identifiers across records. This inspector holds the entire result in memory so we can examine it after the file closes.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count what the reader returns</span></div>
+<p>After a valid header, compare a blank line, <code>&quot;&quot;</code> on a line of its own, and <code>,,</code>. How many fields does each supply? Which does the loop skip?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>They supply zero, one and three fields. Only the first gives an empty list. The second gives one empty string and fails the field count check. The third has enough fields but fails the label check.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Locate the second observation</span></div>
+<p>A header occupies line 1. The next record is <code>a,Peak,7</code>. A blank line follows. The final record starts with <code>b,&quot;East</code> and continues on the next line with <code>Bank&quot;,2O</code>. What location should accompany the duration error? Where does that record begin?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The first observation ends on line 2. The blank line counts as line 3. The second observation starts on line 4 and closes on line 5, so attach line 5 to the error. The letter O is invalid in the minutes field even though the quoted station spans two lines legally.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Repair the order of operations</span></div>
+<p>A teammate strips each physical line before sending it to the reader, then skips empty records before checking the header. Describe two inputs on which this changes the result. Give a corrected order.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>With a leading blank line, skipping first accepts a header that should have failed. Inside a quoted field spread across lines, stripping removes the newline and can join two words. Pass the file directly to the reader, check the first record exactly, skip later empty lists, then clean the fields of each remaining record.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why open the text file with <code>newline=&quot;&quot;</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To skip every empty line</button></li><li><button type="button" class="quiz-opt" data-i="1">To force one record per physical line</button></li><li><button type="button" class="quiz-opt" data-i="2">To let the CSV reader handle line endings</button></li></ol><div class="quiz-expl" hidden>A newline can occur inside a quoted field.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which input passes the header rule and yields no observations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A file containing only the exact header</button></li><li><button type="button" class="quiz-opt" data-i="1">A zero-byte file</button></li><li><button type="button" class="quiz-opt" data-i="2">A blank line followed by the header</button></li></ol><div class="quiz-expl" hidden>The header must come first. No data record is required after it.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>A row contains four ordinary fields with valid quoting. Which check rejects it?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">UTF-8 decoding</button></li><li><button type="button" class="quiz-opt" data-i="1">The number of fields in the row parser</button></li><li><button type="button" class="quiz-opt" data-i="2">Strict CSV syntax alone</button></li></ol><div class="quiz-expl" hidden>CSV syntax permits a varying field count. Our observation format requires three.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Turn a row of text into an observation</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Iterators, generators and the last row</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

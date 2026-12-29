@@ -10,6 +10,7 @@
 The result is `[7, 2, 5]`. On seeing a new badge, append it to the result and mark it as seen. Skip later appearances. Before each step, the result lists the first appearances in the part already read. The set of seen badges contains exactly the entries in that result. This claim is true at the start and remains true in both cases.
 
 - New to programming? Start with [Computer Science Fundamentals](../../cs/index.html). Try the [Python primer](../../math/python_primer_EN.html#setup) if you need help running a file. Write the loop in [Module 3](../../cs/module_03_EN.html) and save each working version with [Git](../../git/index.html).
+- Can you read those badges from a file? After Module 3, try [Practical Python](../../practical-python/index.html). Change the rule so a repeated identifier invalidates the file. [Preview one record](../../practical-python/module_03_EN.html#pull) and work out how to include it exactly once in the report.
 - If you searched the result list on each step, count the comparisons when every badge differs. Review [efficiency](../../cs/module_05_EN.html) and [hash tables](../../cs/module_06_EN.html) to see why a set helps.
 - To practise justifying the claim about every step, start with [proof and induction](../../cs/module_04_EN.html).
 
@@ -86,7 +87,7 @@ In the [library catalogue](../../cs/module_14_EN.html#experiment), compare a ret
 
 ## Find a lesson {#lessons}
 
-The 17 entries below cover 132 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
+The 18 entries below cover 139 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
 
 <!-- course links -->
 
@@ -124,6 +125,19 @@ The 17 entries below cover 132 lessons and three pages for the applied Isabelle 
 9. [Working from two places: pull, push, clone](../../git/lesson_09_EN.html)
 10. [Pull requests](../../git/lesson_10_EN.html)
 11. [Undo and fix mistakes](../../git/lesson_11_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Practical Python</summary>
+
+1. [Turn a row of text into an observation](../../practical-python/module_01_EN.html) · 60 min
+2. [Read a CSV file and locate a bad record](../../practical-python/module_02_EN.html) · 65 min
+3. [Iterators, generators and the last row](../../practical-python/module_03_EN.html) · 60 min
+4. [Count once and sort by station](../../practical-python/module_04_EN.html) · 60 min
+5. [Turn the report into a Python command](../../practical-python/module_05_EN.html) · 55 min
+6. [Test the command from another process](../../practical-python/module_06_EN.html) · 60 min
+7. [Project · Keep the last good report](../../practical-python/module_07_EN.html) · 75 min
 
 </details>
 

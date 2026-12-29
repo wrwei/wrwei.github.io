@@ -23,6 +23,12 @@ template: formal-methods-zh.html
 
 制作一个网页，[练习暂存](../../git/lesson_03_ZH.html#areas)并[合并两个分支](../../git/lesson_05_ZH.html#try)。通过 GitHub Pages 发布网页，再用拉取请求协作。遇到问题时，可以查看[撤销指南](../../git/lesson_11_ZH.html#which)或[查找错误信息](../../git/troubleshooting_ZH.html)。每课约 15 至 45 分钟，适用于 Windows、macOS 和 Linux。
 
+### Python 实践编程
+
+**7 个模块** · [English](../../practical-python/index.html) · [中文](../../practical-python/index_ZH.html)
+
+用 Python 编写并测试一个命令行工具，处理天文社的 CSV 观测日志。[跟踪预览读走的记录](../../practical-python/module_03_ZH.html#pull)，按站名核对汇总结果，再试着[中断文件写入](../../practical-python/module_07_ZH.html#stage)。[Skylog 项目](../../practical-python/skylog.zip)附带示例文件和测试套件。
+
 ### 面向对象设计
 
 **9 个模块** · [English](../../ood/index.html) · [中文](../../ood/index_ZH.html)

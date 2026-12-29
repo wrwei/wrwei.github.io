@@ -1,0 +1,223 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Test the command from another process · Practical Python</title>
+  <meta name="description" content="A calculation can pass every function test while the command sends an error message into the report. Start a child process and check exactly what the caller receives.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#discovery"><span class="num">1</span><span class="side-t">Run the real command under test</span></a><a href="#oracle"><span class="num">2</span><span class="side-t">Decide what counts as a match</span></a><a href="#process"><span class="num">3</span><span class="side-t">Would the tests notice the wrong stream?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Build and test a command</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Test the command from another process</h1>
+  <p class="module-lead">A calculation can pass every function test while the command sends an error message into the report. Start a child process and check exactly what the caller receives.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Module 5, the Skylog command and its output contract</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Run the project’s acceptance tests and identify their fixtures</li><li>Capture exit status and both output streams for success and rejection</li><li>Expose a specific bug by changing the program while keeping the expectations fixed</li></ul></section>
+  <div class="content"><span class="section-anchor" id="discovery"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Run the real command under test</h2></div>
+<p><a href="skylog.zip">Download Skylog</a>, extract it and open a terminal in the directory containing <code>skylog</code> and <code>tests</code>. Run <code>python -m unittest discover -s tests -v</code>. The <a href="https://docs.python.org/3.10/library/unittest.html#test-discovery" target="_blank" rel="noopener">test discovery command</a> starts in the specified directory. It imports <code>tests/test_cli.py</code> and <code>tests/test_save.py</code> and looks for methods whose names start with <code>test</code> in subclasses of <code>unittest.TestCase</code>. The verbose listing lets you check which tests actually ran. If it reports zero tests, check the directory and filenames before accepting the result.</p>
+<p>In the command tests, open <code>test_stdout_and_row_order</code>. It writes three observations in one order, runs <code>python -m skylog</code> with the input path and checks the result. It then reverses the rows and repeats. Calling <code>summarise</code> directly would help isolate a calculation bug. Running the command also exercises package startup, argument parsing, file handling and output. These are <strong>acceptance tests</strong> for behaviour visible to a caller.</p>
+<p>A <strong>fixture</strong> supplies the conditions for a test. In the command tests, <code>setUp</code> creates a <a href="https://docs.python.org/3.10/library/tempfile.html#tempfile.TemporaryDirectory" target="_blank" rel="noopener">temporary directory</a> for each test method. The call <code>self.addCleanup(folder.cleanup)</code> registers a function to run afterwards, including if an assertion fails. Adding another pair of parentheses would call the cleanup function immediately. Cases inside one method using <code>subTest</code> share the fixture, so the test rewrites its input for each order.</p>
+<div class="box box-example"><div class="box-label">Example 6.1<span class="box-title">A passing status with a broken report</span></div>
+<p>Suppose the child returns 0 but prints <code>Ready</code> before the JSON. The status check passes and the error stream is empty. Decoding the bytes succeeds too. The first unexpected character is R, so the JSON parser rejects the response. The failure points to a problem at the output boundary even when the totals in the dictionary are correct.</p>
+</div>
+<span class="section-anchor" id="oracle"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Decide what counts as a match</h2></div>
+<p>Use the arithmetic from <a href="module_04_EN.html">Module 4</a> to build an independent expected result. The station <code>Ridge, West</code> has one record of 30 minutes. The comma belongs to the quoted name. The two <code>西湖</code> records last 25 and 20 minutes. This gives station totals of 30 and 45, three observations and 75 minutes overall. Sort the station names by code point. Reversing the input changes none of these expectations.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Check</th>
+<th>A defect it catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status</td>
+<td>Compare <code>returncode</code> with the promised integer</td>
+<td>Returning success on a rejected file</td>
+</tr>
+<tr>
+<td>Bytes</td>
+<td>Require a final newline and the literal UTF-8 station name</td>
+<td>Escaping the name despite the output contract</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Decode UTF-8, parse JSON and compare the complete object with a hand-built answer</td>
+<td>Right total but wrong station order or a missing station</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Check the other stream as well</td>
+<td>Extra text corrupting a report or an error with no explanation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Comparing parsed dictionaries allows different indentation and object key order. Comparing the nested list still checks station order. Use separate byte checks for promises that parsing erases. Deriving the expected dictionary with the same reporting function could reproduce its mistake on both sides.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="report-tests"></div><div class="widget-caption">
+<p>Every version returns 0 with an empty error stream. Choose how many checks to run, starting from the top. The second check must parse the document to find the total. The third compares the fields and the ordered station list. The fourth looks for the literal name and a final line feed (LF). Find a defect that only the fourth catches.</p>
+</div></div>
+<span class="section-anchor" id="process"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Would the tests notice the wrong stream?</h2></div>
+<p>This standalone experiment creates a smaller command, <code>probe</code>, in a temporary directory. It reads one station name and returns JSON, or rejects a blank name. The experiment needs no project download. Predict which test will fail if the diagnostic moves to standard output but the status stays at 2.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Change just the diagnostic stream</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+source = r'''
+import json
+from pathlib import Path
+import sys
+
+station = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;).strip()
+if not station:
+    print(&quot;empty station&quot;, file=sys.stderr)
+    raise SystemExit(2)
+text = json.dumps({&quot;station&quot;: station}, ensure_ascii=False) + &quot;\n&quot;
+sys.stdout.buffer.write(text.encode(&quot;utf-8&quot;))
+'''
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        (self.root / &quot;probe.py&quot;).write_text(self.program, encoding=&quot;utf-8&quot;)
+
+    def invoke(self, label):
+        path = self.root / &quot;station name.txt&quot;
+        path.write_text(label, encoding=&quot;utf-8&quot;)
+        return subprocess.run(
+            [sys.executable, &quot;-E&quot;, &quot;-S&quot;, &quot;-B&quot;, &quot;-m&quot;, &quot;probe&quot;, path],
+            cwd=self.root, capture_output=True, timeout=10,
+        )
+
+    def test_station(self):
+        result = self.invoke(&quot; 西湖 \n&quot;)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b&quot;&quot;)
+        self.assertTrue(result.stdout.endswith(b&quot;\n&quot;))
+        self.assertIn(&quot;西湖&quot;.encode(&quot;utf-8&quot;), result.stdout)
+        self.assertEqual(json.loads(result.stdout.decode(&quot;utf-8&quot;)), {&quot;station&quot;: &quot;西湖&quot;})
+
+    def test_blank(self):
+        result = self.invoke(&quot;  \n&quot;)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(result.stdout, b&quot;&quot;)
+        self.assertTrue(result.stderr.strip())
+
+broken = source.replace(&quot;file=sys.stderr&quot;, &quot;file=sys.stdout&quot;)
+for label, program in [(&quot;original&quot;, source), (&quot;changed&quot;, broken)]:
+    CommandTests.program = program
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(CommandTests)
+    result = unittest.TestResult()
+    suite.run(result)
+    print(label, result.testsRun, len(result.failures), len(result.errors))
+    assert result.testsRun == 2 and not result.errors
+    assert len(result.failures) == (0 if label == &quot;original&quot; else 1)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> json
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">import</span> subprocess
+<span class="py-kw">import</span> sys
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+<span class="py-kw">import</span> unittest
+
+source = <span class="py-str">r'''
+import json
+from pathlib import Path
+import sys
+
+station = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;).strip()
+if not station:
+    print(&quot;empty station&quot;, file=sys.stderr)
+    raise SystemExit(2)
+text = json.dumps({&quot;station&quot;: station}, ensure_ascii=False) + &quot;\n&quot;
+sys.stdout.buffer.write(text.encode(&quot;utf-8&quot;))
+'''</span>
+
+<span class="py-kw">class</span> <span class="py-def">CommandTests</span>(unittest.TestCase):
+    <span class="py-kw">def</span> <span class="py-def">setUp</span>(self):
+        folder = <span class="py-fn">TemporaryDirectory</span>()
+        self.<span class="py-fn">addCleanup</span>(folder.cleanup)
+        self.root = <span class="py-fn">Path</span>(folder.name)
+        (self.root / <span class="py-str">&quot;probe.py&quot;</span>).<span class="py-fn">write_text</span>(self.program, encoding=<span class="py-str">&quot;utf-8&quot;</span>)
+
+    <span class="py-kw">def</span> <span class="py-def">invoke</span>(self, label):
+        path = self.root / <span class="py-str">&quot;station name.txt&quot;</span>
+        path.<span class="py-fn">write_text</span>(label, encoding=<span class="py-str">&quot;utf-8&quot;</span>)
+        <span class="py-kw">return</span> subprocess.<span class="py-fn">run</span>(
+            [sys.executable, <span class="py-str">&quot;-E&quot;</span>, <span class="py-str">&quot;-S&quot;</span>, <span class="py-str">&quot;-B&quot;</span>, <span class="py-str">&quot;-m&quot;</span>, <span class="py-str">&quot;probe&quot;</span>, path],
+            cwd=self.root, capture_output=<span class="py-kw">True</span>, timeout=<span class="py-num">10</span>,
+        )
+
+    <span class="py-kw">def</span> <span class="py-def">test_station</span>(self):
+        result = self.<span class="py-fn">invoke</span>(<span class="py-str">&quot; 西湖 \n&quot;</span>)
+        self.<span class="py-fn">assertEqual</span>(result.returncode, <span class="py-num">0</span>, result.stderr)
+        self.<span class="py-fn">assertEqual</span>(result.stderr, <span class="py-str">b&quot;&quot;</span>)
+        self.<span class="py-fn">assertTrue</span>(result.stdout.<span class="py-fn">endswith</span>(<span class="py-str">b&quot;\n&quot;</span>))
+        self.<span class="py-fn">assertIn</span>(<span class="py-str">&quot;西湖&quot;</span>.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>), result.stdout)
+        self.<span class="py-fn">assertEqual</span>(json.<span class="py-fn">loads</span>(result.stdout.<span class="py-fn">decode</span>(<span class="py-str">&quot;utf-8&quot;</span>)), {<span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;西湖&quot;</span>})
+
+    <span class="py-kw">def</span> <span class="py-def">test_blank</span>(self):
+        result = self.<span class="py-fn">invoke</span>(<span class="py-str">&quot;  \n&quot;</span>)
+        self.<span class="py-fn">assertEqual</span>(result.returncode, <span class="py-num">2</span>, result.stderr)
+        self.<span class="py-fn">assertEqual</span>(result.stdout, <span class="py-str">b&quot;&quot;</span>)
+        self.<span class="py-fn">assertTrue</span>(result.stderr.<span class="py-fn">strip</span>())
+
+broken = source.<span class="py-fn">replace</span>(<span class="py-str">&quot;file=sys.stderr&quot;</span>, <span class="py-str">&quot;file=sys.stdout&quot;</span>)
+<span class="py-kw">for</span> label, program <span class="py-kw">in</span> [(<span class="py-str">&quot;original&quot;</span>, source), (<span class="py-str">&quot;changed&quot;</span>, broken)]:
+    CommandTests.program = program
+    suite = unittest.defaultTestLoader.<span class="py-fn">loadTestsFromTestCase</span>(CommandTests)
+    result = unittest.<span class="py-fn">TestResult</span>()
+    suite.<span class="py-fn">run</span>(result)
+    <span class="py-bi">print</span>(label, result.testsRun, <span class="py-bi">len</span>(result.failures), <span class="py-bi">len</span>(result.errors))
+    <span class="py-kw">assert</span> result.testsRun == <span class="py-num">2</span> <span class="py-kw">and</span> <span class="py-kw">not</span> result.errors
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(result.failures) == (<span class="py-num">0</span> <span class="py-kw">if</span> label == <span class="py-str">&quot;original&quot;</span> <span class="py-kw">else</span> <span class="py-num">1</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>original 2 0 0
+changed 2 1 0</code></pre></div>
+<p>Read each row as the version, number of tests run, assertion failures and unexpected errors. The first version passes both tests. In the changed version the blank-input test sees a diagnostic where it expected zero bytes. Checking only the return code would miss the change. The outer experiment expects this one failure. It leaves the downloaded project untouched.</p>
+</div>
+<p>The loader groups the two methods into a suite. Each run records its outcome in <code>unittest.TestResult</code>. A failed <code>assertEqual</code> records a failure. An unexpected exception such as an uncaught JSON decoding error records an error. In <code>self.assertEqual(result.returncode, 0, result.stderr)</code> the third argument is a message to display on failure. A separate assertion checks whether the diagnostic stream is empty. Compare it with <code>b&quot;&quot;</code> because the stream contains bytes. The empty text string <code>&quot;&quot;</code> would fail that comparison.</p>
+<p>The list passed to <a href="https://docs.python.org/3.10/library/subprocess.html#subprocess.run" target="_blank" rel="noopener"><code>subprocess.run</code></a> uses <code>sys.executable</code> to select the running interpreter. The path containing a space stays one argument. With <code>cwd</code> set to the temporary directory, the child can locate the tiny module. Here <code>-E</code> ignores Python environment variables, <code>-S</code> skips the automatic import of <code>site</code> and <code>-B</code> prevents bytecode cache writes. The project tests use the project directory as the working directory and keep their input files in a separate temporary directory.</p>
+<p>With <code>capture_output=True</code> the parent collects the two streams separately as bytes by default. The default <code>check=False</code> lets us examine a deliberate nonzero exit status. A timeout raises <code>TimeoutExpired</code> instead of returning a normal result. Treat that as a test error to investigate. A process that hangs has not demonstrated a correct rejection.</p>
+<p><a href="module_07_EN.html">Module 7</a> adds another observable result. If a good report already exists and the last input row is invalid, read the file again after the failed command and check its bytes.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count cases without double counting</span></div>
+<p>A test method checks three bad durations using <code>subTest</code>. How many times does its <code>setUp</code> run? What must each subcase do?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It runs once for that method. Each subcase must write its own input and restore any other required starting conditions. Separate test methods would receive separate fixtures.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Same object, different bytes</span></div>
+<p>One version changes the indentation of the JSON document. Another escapes the station name so the document contains only ASCII. Which of these changes could a parsed dictionary comparison detect? Which breaks the project contract?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both changes can preserve the parsed dictionary. Indentation is flexible. Escaping the name violates the promise to retain the original non-ASCII characters in the UTF-8 document. Test for their encoded bytes separately.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A test passes for the wrong reason</span></div>
+<p>The rejection test accidentally points to a missing file instead of a duplicate-ID fixture. It sees status 2, empty standard output and a diagnostic. Design a stronger test without requiring a particular error sentence.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Write two valid records with distinct IDs to the same path and first establish success. Rewrite only the second ID to match the first. Verify the input bytes before launching the command again. Now require rejection with the specified streams. The paired cases distinguish an ID collision from a path that was always unreadable.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does a direct test of the reporting function leave unchecked?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The returned dictionary</button></li><li><button type="button" class="quiz-opt" data-i="1">The station totals</button></li><li><button type="button" class="quiz-opt" data-i="2">The process exit status</button></li></ol><div class="quiz-expl" hidden>A direct function call does not exercise the command’s exit path.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>How should the test inspect an expected rejection?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Merge the two output streams.</button></li><li><button type="button" class="quiz-opt" data-i="1">Capture both streams separately and inspect the nonzero status.</button></li><li><button type="button" class="quiz-opt" data-i="2">Accept any process that produces no standard output.</button></li></ol><div class="quiz-expl" hidden>The contract requires a specific status, an empty report stream and a diagnostic.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why run the deliberately changed command?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To check whether the tests detect that particular mistake.</button></li><li><button type="button" class="quiz-opt" data-i="1">To prove that the original command has no defects.</button></li><li><button type="button" class="quiz-opt" data-i="2">To obtain a better expected answer.</button></li></ol><div class="quiz-expl" hidden>The failure shows sensitivity to one change. Other defects can still pass.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Turn the report into a Python command</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project · Keep the last good report</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

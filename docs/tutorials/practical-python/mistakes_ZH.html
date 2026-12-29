@@ -1,0 +1,56 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · Python 实践编程</title>
+  <meta name="description" content="先用项目自带的观测日志试跑，每次只改一处。两份报告都写着 50 分钟，看看各自统计了几次观测，就能判断该从哪里查起。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="practical-python" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#start"><span class="num">1</span><span class="side-t">启动 Skylog</span></a><a href="#input"><span class="num">2</span><span class="side-t">看懂第一条错误消息</span></a><a href="#totals"><span class="num">3</span><span class="side-t">找回少算的分钟数</span></a><a href="#stream"><span class="num">4</span><span class="side-t">预览正常，汇总却失败了</span></a><a href="#tests"><span class="num">5</span><span class="side-t">测试命令</span></a><a href="#save"><span class="num">6</span><span class="side-t">保住昨天的报告</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">先用项目自带的观测日志试跑，每次只改一处。两份报告都写着 50 分钟，看看各自统计了几次观测，就能判断该从哪里查起。</p></div>
+  <div class="content"><span class="section-anchor" id="start"></span>
+<div class="section-header"><span class="section-num">1</span><h2>启动 Skylog</h2></div>
+<p><strong>Python 找不到 Skylog，或者相对导入失败。</strong> 解压<a href="skylog.zip">完整项目</a>。在同时含有 <code>skylog</code>、<code>examples</code> 和 <code>tests</code> 三个子目录的文件夹中打开终端。运行 <code>python -m skylog examples/night.csv</code>，必要时把开头的命令换成本机启动 Python 3.10 或更高版本的命令。<a href="module_05_ZH.html#package">按模块名启动</a>能让 Python 确定相对导入所依据的包。预期结果为 3 次观测，共 75 分钟。</p>
+<p><strong>命令能启动，却找不到 CSV 文件。</strong> 相对路径从<a href="module_02_ZH.html#open">当前工作目录</a>算起。先试项目自带的文件。若能读到，再检查自己文件的名称和所在目录。在终端中，含空格的路径要加引号，例如 <code>python -m skylog &quot;night one.csv&quot;</code>。如果在 Python 里传入参数列表，整个路径应占<a href="module_05_ZH.html#arguments">一个元素</a>。</p>
+<span class="section-anchor" id="input"></span>
+<div class="section-header"><span class="section-num">2</span><h2>看懂第一条错误消息</h2></div>
+<p><strong>程序无法解码文件。</strong> 先确认文件原来的编码，再将副本转成 UTF-8，并对照原件核对站名。直接忽略无效字节可能使两个不同的站名变得完全一样。解码器可能提前读取后面的数据，因而不能靠 <a href="module_02_ZH.html#errors">CSV 已读行数</a>准确定位解码问题。</p>
+<p><strong>表头看起来没错，检查却不通过。</strong> 第一条记录可以写成 <code>id,station,minutes</code>，解析出的列名必须与规定完全一致。看看文件开头有没有空行，逗号后面有没有空格。导出的文件还可能在第一列的名称前带有看不见的<a href="https://docs.python.org/3.10/library/codecs.html#encodings-and-unicode" target="_blank" rel="noopener">字节顺序标记（BOM）</a>，Skylog 会把它当成列名的一部分。试着另存一份不带这个标记的 UTF-8 文件。零字节文件会报 <code>line 0</code>，因为一行也没读到。<a href="module_02_ZH.html#header">只有表头</a>则会生成一份有效的报告，记录的观测次数为零。</p>
+<p><strong>站名含有逗号，整条记录被拆成四个字段。</strong> 在 <code>a,&quot;Ridge, West&quot;,30</code> 中，中间的逗号属于站名。保留引号，让 <code>csv.reader</code> <a href="module_02_ZH.html#records">划分字段</a>。如果用 <code>split(&quot;,&quot;)</code>，即使引号加对了，站名还是会被拆成两段。</p>
+<p><strong>报错的行号比预想的大。</strong> 表头、跳过的空行和引号内的每一行都要计入。若一条记录横跨第 4、5 行，时长错误会标为 <code>line 5</code>。若引号一直没有闭合，<a href="module_02_ZH.html#lines">已读行数</a>可能已经到了文件末尾。往前找一找起始引号。</p>
+<p><strong>分钟数看起来明明是数字。</strong> <code>examples/bad.csv</code> 第 4 行末尾的 <code>2O</code> 用的是大写字母 O。先核对原始观测记录再改正。<a href="module_01_ZH.html#digits">时长规则</a>要求只用 ASCII 数字，每次观测持续 1 至 1440 分钟。因此 <code>01440</code> 合格，<code>000</code> 太小，<code>２</code> 则是全角数字。</p>
+<p><strong>记录来自不同的观测站，编号却被判为重复。</strong> 在同一文件中查找先前用过的编号。读取器会去掉首尾空白，因此 <code>&quot; b &quot;</code> 和 <code>&quot;b&quot;</code> 会重复。大小写和前导零都会保留，所以 <code>&quot;B&quot;</code>、<code>&quot;007&quot;</code> 和 <code>&quot;7&quot;</code> 是三个不同的编号。分配新编号前先核对原始记录。即使站名反复出现，<a href="module_03_ZH.html#space">保存已有编号的集合</a>仍会随着新编号的加入而增长。</p>
+<span class="section-anchor" id="totals"></span>
+<div class="section-header"><span class="section-num">3</span><h2>找回少算的分钟数</h2></div>
+<p><strong>2 次观测，共 50 分钟。</strong> 预览时可能已经从同一个迭代器中取走了第一条 25 分钟的记录，只剩 30 分钟和 20 分钟两条。先保存第一条，汇总时再<a href="module_03_ZH.html#ex-3-3">把它接到未读记录之前</a>。给迭代器另取一个名字，两个名字仍然共用同一个读取位置。</p>
+<p><strong>明明统计了 3 次观测，合计却只有 50 分钟。</strong> 逐站检查总时长。若 <code>西湖</code> 站只记了 20 分钟，最后一次的值可能覆盖了第一次的 25 分钟。使用 <code>Counter</code> 时，用 <code>minutes[name] += item.minutes</code> <a href="module_04_ZH.html#counter">累计两次观测的时长</a>。这个站应该有 45 分钟。</p>
+<p><strong>3 次观测，总时长却为零。</strong> 检查是否用两个循环遍历了同一个迭代器。第一次计数就可能用完所有记录，第二次求和时只剩空序列。请<a href="module_04_ZH.html#ex-4-2">在同一个循环里更新两项合计</a>。用迭代器做测试，因为列表可以反复遍历，容易掩盖这个错误。</p>
+<p><strong>总计 75 分钟，45 分钟却记到了另一个站。</strong> 单独给站名排序可能打乱站名与时长的对应关系。<code>zip(..., strict=True)</code> 在迭代时检查两边是否等长，对调两个值并不会改变长度。请<a href="module_04_ZH.html#pairing">按排好序的站名逐个查值</a>，并核对两行结果。<code>Ridge, West</code> 应排在前面，计 30 分钟，随后是 <code>西湖</code>，计 45 分钟。</p>
+<span class="section-anchor" id="stream"></span>
+<div class="section-header"><span class="section-num">4</span><h2>预览正常，汇总却失败了</h2></div>
+<p><strong>进入循环后才报错。</strong> 调用 <code>observations(path)</code> 会创建一个生成器。调用方请求记录时，读取才开始。把 <code>summarise(items)</code> 也放到处理输入错误的 <a href="module_03_ZH.html#validation"><code>try</code> 语句块</a>中。处理出错的样例时，报错前累计的 55 分钟只是一部分记录的总和，应当舍弃。</p>
+<p><strong>读取器试图使用已经关闭的文件。</strong> 若在打开文件的 <code>with</code> 语句块里直接返回 CSV 读取器，调用方还没开始读，文件就已经关闭了。把循环和 <code>yield</code> 都放在语句块内。若只想预览几条，可用 <a href="module_03_ZH.html#lifetime"><code>contextlib.closing</code></a> 管理生成器。关闭后文件会被释放，剩下的记录仍未经过检查。</p>
+<span class="section-anchor" id="tests"></span>
+<div class="section-header"><span class="section-num">5</span><h2>测试命令</h2></div>
+<p><strong>测试一眨眼就通过了。</strong> 在项目目录运行 <code>python -m unittest discover -s tests -v</code>。在<a href="module_06_ZH.html#discovery">测试名称列表</a>里找找有没有 <code>test_stdout_and_row_order</code>。运行零个测试说明不了什么。另外，<a href="module_06_ZH.html#process">小实验</a>里的 <code>changed 2 1 0</code> 是预期结果。两个测试中有一个发现了诊断消息写错了输出流。</p>
+<p><strong>终端一片空白，或 JSON 解析失败。</strong> 解析前先看<a href="module_05_ZH.html#streams">退出状态和两个输出流</a>。退出状态为 0 且使用了 <code>--output</code> 时，报告在指定文件里。省略这个选项，报告会写到 <code>stdout</code>，多打印一条进度提示就可能使 JSON 无法解析。输入被拒绝时，预期退出状态为 2，诊断信息在 <code>stderr</code> 中。</p>
+<p><strong>删掉查重逻辑后，我写的重复编号测试照样通过。</strong> 输入文件不存在时，退出状态也是 2。先在同一路径写入两条编号不同的记录，确认命令能成功处理。接着<a href="module_06_ZH.html#ex-6-3">只改第二个编号</a>，使它与第一个相同，再检查命令是否拒绝输入。</p>
+<p><strong>字典相同，字节检查却失败了。</strong> 检查末尾的换行符，以及输出是否直接包含 <code>西湖</code> 两个字的 UTF-8 字节。将汉字转义后，解析出的站名可以不变，字节却变了。请设置 <code>ensure_ascii=False</code>，再把结果编码为 UTF-8。按项目中的<a href="module_06_ZH.html#oracle">输出捕获方式</a>，空流的内容是 <code>b&quot;&quot;</code>。它与空字符串 <code>&quot;&quot;</code> 不相等。</p>
+<span class="section-anchor" id="save"></span>
+<div class="section-header"><span class="section-num">6</span><h2>保住昨天的报告</h2></div>
+<p><strong>Skylog 提示输入和输出必须是不同的文件。</strong> 两个路径可以指向同一个文件。输出文件已存在时，命令会用 <a href="https://docs.python.org/3.10/library/pathlib.html#pathlib.Path.samefile" target="_blank" rel="noopener"><code>Path.samefile</code></a> 检查这一点。在已有且可写的文件夹中选一个尚未使用的 JSON 文件名，保留 CSV 作为只读输入。</p>
+<p><strong>输入有误，旧报告却被清空了。</strong> 在命令行使用 <code>&gt;</code> 重定向，可能在 Python 启动之前就清空文件。用 <code>&quot;w&quot;</code> 模式打开文件也会<a href="module_07_ZH.html#truncate">立即清空原有内容</a>。请使用 <code>--output</code>，让 Skylog 先校验全部记录，再单独写一份草稿，关闭草稿后才<a href="module_07_ZH.html#stage">替换目标文件</a>。</p>
+<p><strong>文件还在，内容却好像不对。</strong> 在新目录里做<a href="module_07_ZH.html#acceptance">连续运行两次的测试</a>。先把有效报告保存到新文件 <code>trial.json</code>。在这个目录中启动 Python 交互环境，依次执行 <code>from pathlib import Path</code> 和 <code>before = Path(&quot;trial.json&quot;).read_bytes()</code>。保留这个会话，另开一个终端，用有错误的样例再次运行命令，指定同一个输出路径。检查退出状态是否为 2、标准输出是否为空、标准错误流中是否有诊断消息。回到 Python 交互环境，执行 <code>Path(&quot;trial.json&quot;).read_bytes() == before</code>，应得到 <code>True</code>。若只检查文件还在不在，空文件也能通过。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Python 实践编程</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

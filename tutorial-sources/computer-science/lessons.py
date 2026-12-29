@@ -7,6 +7,7 @@ import re
 SOURCES = Path(__file__).resolve().parent.parent
 PATH = SOURCES.parent / "docs/tutorials/computer-science/study-path"
 COURSES = (
+    "practical-python",
     "software-engineering",
     "data-structures-algorithms",
     "formal-languages",
@@ -77,9 +78,11 @@ def updated(lang, directory=PATH, courses=COURSES):
         raise ValueError(f"Expected {MARKER} in {path}")
     entries = []
     if directory == PATH:
-        for course in ("cs", "git", "ood"):
+        for course in ("cs", "git"):
             entries.extend(existing_links(lang, course))
     for course in courses:
+        if directory == PATH and course == "software-engineering":
+            entries.extend(existing_links(lang, "ood"))
         if directory == PATH and course == "computer-architecture":
             for subject in ("formal-methods", "model-verification"):
                 entries.extend(existing_links(lang, subject))

@@ -1,0 +1,203 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Turn the report into a Python command · Practical Python</title>
+  <meta name="description" content="A person can ignore a progress message above the report. Another program trying to read JSON may reject the entire response. Give both callers a predictable interface.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#package"><span class="num">1</span><span class="side-t">Which file runs first?</span></a><a href="#arguments"><span class="num">2</span><span class="side-t">Follow the arguments</span></a><a href="#streams"><span class="num">3</span><span class="side-t">Read all three results</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Build and test a command</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Turn the report into a Python command</h1>
+  <p class="module-lead">A person can ignore a progress message above the report. Another program trying to read JSON may reject the entire response. Give both callers a predictable interface.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Modules 1–4, paths and functions with return values</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Locate the entry point of a Python package and follow a relative import</li><li>Trace command arguments to paths, functions and exit status</li><li>Send one UTF-8 JSON document to the selected destination</li></ul></section>
+  <div class="content"><span class="section-anchor" id="package"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Which file runs first?</h2></div>
+<p><a href="skylog.zip">Download the Skylog project</a> and extract it. Open a terminal in the directory containing <code>skylog</code>, <code>examples</code> and <code>tests</code>. From there run <code>python -m skylog examples/night.csv</code> with Python 3.10 or later. Use your usual Python launcher if its name differs. You should get three observations totalling 75 minutes.</p>
+<p>A <strong>module</strong> here is a Python source file. A <strong>package</strong> groups modules under a common name. This project uses a regular package. Python normally searches the current directory first when <a href="https://docs.python.org/3.10/using/cmdline.html#cmdoption-m" target="_blank" rel="noopener">running a module</a> this way. Work in the trusted project directory. A local file named <code>json.py</code> could hide the standard library module.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File inside the package</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__.py</code></td>
+<td>Initialise the package. Here it contains only a description.</td>
+</tr>
+<tr>
+<td><code>model.py</code></td>
+<td>Define <code>Observation</code>, <code>LogError</code> and <code>parse_row</code>.</td>
+</tr>
+<tr>
+<td><code>reader.py</code></td>
+<td>Open the CSV and yield validated records with <code>observations</code>.</td>
+</tr>
+<tr>
+<td><code>report.py</code></td>
+<td>Consume the records with <code>summarise</code> and return the report dictionary.</td>
+</tr>
+<tr>
+<td><code>__main__.py</code></td>
+<td>Connect the argument parser, reader, report and output destination.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For this invocation, Python first initialises the package and then runs its <code>__main__.py</code> as the main module. In <code>from .reader import observations</code> the dot means the current package, so the function comes from <code>skylog.reader</code>. Running <code>python skylog/__main__.py</code> directly loses the package context needed by that import. If Python cannot find the package, check the working directory before editing any imports.</p>
+<p>Compare <code>from skylog.report import summarise</code> in a Python session. Importing the report module makes the function available without starting the command. This separation lets a test supply records directly. Keep argument parsing and printing out of the modules that compute the answer. In the entry point, <code>if __name__ == &quot;__main__&quot;:</code> guards the call that starts the command. If you import the entry module by its qualified name <code>skylog.__main__</code>, the definitions are loaded but this guard is false.</p>
+<span class="section-anchor" id="arguments"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Follow the arguments</h2></div>
+<p>Consider <code>python -m skylog examples/night.csv --output &quot;club report.json&quot;</code>. Use a fresh output name for practice as the command can replace that file. The shell groups the quoted name into one argument. The program receives the input path, the option name and the output path. The quotes used for grouping are gone.</p>
+<p>The <a href="https://docs.python.org/3.10/library/argparse.html" target="_blank" rel="noopener"><code>argparse</code> module</a> builds the parser for this command-line interface (CLI). Our parser requires the positional input. The call <code>parser.parse_args(argv)</code> returns an object whose attributes hold the parsed values. The named option <code>--output</code> takes one value when supplied. The conversion <code>type=Path</code> constructs a path without opening or validating a file. Relative paths start at the working directory. Without the option, <code>args.output</code> is <code>None</code>. In the project, <code>main(argv=None)</code> lets the parser take arguments from the command line. Passing a list instead lets us try both routes without launching another process.</p>
+<div class="box box-example"><div class="box-label">Example 5.1<span class="box-title">Where does the request stop?</span></div>
+<p>Try <code>python -m skylog --output</code>. There is no value after the option. The parser reports a usage error and exits with status 2 before the reader runs. Now compare <code>python -m skylog examples/missing.csv</code> in a fresh project. This time the parser succeeds. The attempt to open the missing file fails when the reader starts. The same exit status can therefore have two different explanations. Read the diagnostic before changing the CSV.</p>
+</div>
+<p>The next experiment takes the dictionary from <a href="module_04_EN.html">Module 4</a> as its starting point. To share the result with another program, we serialise it as JSON, a text format. The dictionary becomes an object with string keys and the list becomes an array. The order of the entries within that array matters.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Predict the destination before opening a file</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import argparse
+import json
+from pathlib import Path
+
+def arguments(argv):
+    parser = argparse.ArgumentParser(prog=&quot;skylog&quot;)
+    parser.add_argument(&quot;input&quot;, type=Path)
+    parser.add_argument(&quot;--output&quot;, type=Path)
+    return parser.parse_args(argv)
+
+def encode(report):
+    text = json.dumps(report, ensure_ascii=False, indent=2) + &quot;\n&quot;
+    return text.encode(&quot;utf-8&quot;)
+
+report = {
+    &quot;observations&quot;: 3, &quot;minutes&quot;: 75,
+    &quot;stations&quot;: [
+        {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+        {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45},
+    ],
+}
+data = encode(report)
+assert data.endswith(b&quot;\n&quot;) and &quot;西湖&quot;.encode(&quot;utf-8&quot;) in data
+assert json.loads(data.decode(&quot;utf-8&quot;)) == report
+
+for extra in ([], [&quot;--output&quot;, &quot;club report.json&quot;]):
+    args = arguments([&quot;night.csv&quot;, *extra])
+    destination = args.output.name if args.output is not None else &quot;stdout&quot;
+    print(args.input.name, &quot;-&gt;&quot;, destination)
+    print(&quot;total minutes&quot;, json.loads(data)[&quot;minutes&quot;])
+print(&quot;西湖&quot;, len(&quot;西湖&quot;), len(&quot;西湖&quot;.encode(&quot;utf-8&quot;)))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> argparse
+<span class="py-kw">import</span> json
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+
+<span class="py-kw">def</span> <span class="py-def">arguments</span>(argv):
+    parser = argparse.<span class="py-fn">ArgumentParser</span>(prog=<span class="py-str">&quot;skylog&quot;</span>)
+    parser.<span class="py-fn">add_argument</span>(<span class="py-str">&quot;input&quot;</span>, type=Path)
+    parser.<span class="py-fn">add_argument</span>(<span class="py-str">&quot;--output&quot;</span>, type=Path)
+    <span class="py-kw">return</span> parser.<span class="py-fn">parse_args</span>(argv)
+
+<span class="py-kw">def</span> <span class="py-def">encode</span>(report):
+    text = json.<span class="py-fn">dumps</span>(report, ensure_ascii=<span class="py-kw">False</span>, indent=<span class="py-num">2</span>) + <span class="py-str">&quot;\n&quot;</span>
+    <span class="py-kw">return</span> text.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>)
+
+report = {
+    <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">3</span>, <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">75</span>,
+    <span class="py-str">&quot;stations&quot;</span>: [
+        {<span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">30</span>},
+        {<span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;西湖&quot;</span>, <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">2</span>, <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">45</span>},
+    ],
+}
+data = <span class="py-fn">encode</span>(report)
+<span class="py-kw">assert</span> data.<span class="py-fn">endswith</span>(<span class="py-str">b&quot;\n&quot;</span>) <span class="py-kw">and</span> <span class="py-str">&quot;西湖&quot;</span>.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>) <span class="py-kw">in</span> data
+<span class="py-kw">assert</span> json.<span class="py-fn">loads</span>(data.<span class="py-fn">decode</span>(<span class="py-str">&quot;utf-8&quot;</span>)) == report
+
+<span class="py-kw">for</span> extra <span class="py-kw">in</span> ([], [<span class="py-str">&quot;--output&quot;</span>, <span class="py-str">&quot;club report.json&quot;</span>]):
+    args = <span class="py-fn">arguments</span>([<span class="py-str">&quot;night.csv&quot;</span>, *extra])
+    destination = args.output.name <span class="py-kw">if</span> args.output <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">else</span> <span class="py-str">&quot;stdout&quot;</span>
+    <span class="py-bi">print</span>(args.input.name, <span class="py-str">&quot;-&gt;&quot;</span>, destination)
+    <span class="py-bi">print</span>(<span class="py-str">&quot;total minutes&quot;</span>, json.<span class="py-fn">loads</span>(data)[<span class="py-str">&quot;minutes&quot;</span>])
+<span class="py-bi">print</span>(<span class="py-str">&quot;西湖&quot;</span>, <span class="py-bi">len</span>(<span class="py-str">&quot;西湖&quot;</span>), <span class="py-bi">len</span>(<span class="py-str">&quot;西湖&quot;</span>.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>night.csv -&gt; stdout
+total minutes 75
+night.csv -&gt; club report.json
+total minutes 75
+西湖 2 6</code></pre></div>
+<p>The function <code>encode</code> turns the dictionary into the bytes a caller will receive. The list expansion <code>*extra</code> inserts either zero or two arguments. Passing the filename as a single list element keeps the space. The experiment prints our predictions and opens no files. The real command sends only the report to its destination.</p>
+<p>The last line counts two Unicode code points and six UTF-8 bytes. <a href="https://docs.python.org/3.10/library/json.html#json.dumps" target="_blank" rel="noopener"><code>json.dumps</code></a> returns text. The setting <code>ensure_ascii=False</code> preserves the two characters in the JSON text. Encoding that text produces bytes. The final newline makes successive terminal output easier to read. Decoding and parsing recover the dictionary. That round trip alone would also pass with escaped characters, so we check for the original bytes separately.</p>
+</div>
+<span class="section-anchor" id="streams"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Read all three results</h2></div>
+<p>A caller can inspect the process exit status, standard output (<code>stdout</code>) and standard error (<code>stderr</code>). These are separate channels even when a terminal displays both streams together. Skylog uses the following contract for report requests.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Status</th>
+<th>Standard output</th>
+<th>Standard error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Report to terminal or pipe</td>
+<td>0</td>
+<td>One JSON document with a final newline</td>
+<td>Empty</td>
+</tr>
+<tr>
+<td>Report saved with <code>--output</code></td>
+<td>0</td>
+<td>Empty</td>
+<td>Empty</td>
+</tr>
+<tr>
+<td>Invalid arguments, invalid input or an expected file error</td>
+<td>2</td>
+<td>Empty</td>
+<td>Diagnostic</td>
+</tr>
+</tbody>
+</table></div>
+<p>The help request <code>python -m skylog --help</code> is a separate operation. It displays usage information and exits successfully without reading a log.</p>
+<p>The entry point evaluates <code>summarise(observations(args.input))</code> before writing. In <code>examples/bad.csv</code> the final duration is <code>2O</code> with the letter O. The first two observations contribute 55 minutes, but there is no valid report for the whole file. Iterating in the summariser triggers the error. The command catches <code>LogError</code>, <code>UnicodeError</code> and <code>OSError</code> around the operation and sends an explanation to <code>sys.stderr</code>. Argument syntax errors are handled by the parser itself.</p>
+<p>On success without an output file, <code>sys.stdout.buffer.write(data)</code> sends the encoded bytes to the command’s binary output stream. The final <code>raise SystemExit(main())</code> turns the returned integer into the process status. Calling the function and ignoring its return value could make a rejected file look successful. In <a href="module_06_EN.html">Module 6</a> we inspect these results from a second Python process.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="command"></div><div class="widget-caption">
+<p>Choose a file and an output option. The wrapped lines show one command. Assume a fresh project folder with a writable destination. Try the bad file with a missing option value, then supply the value. The status stays the same. What changed about the diagnosis?</p>
+</div></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the arguments</span></div>
+<p>For an input called <code>night one.csv</code> and an output called <code>night one.json</code>, what list should you pass to <code>arguments</code>?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Use <code>[&quot;night one.csv&quot;, &quot;--output&quot;, &quot;night one.json&quot;]</code>. Each filename occupies one element. The interpreter and module name are already accounted for when the parser runs.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A misleading success</span></div>
+<p>A colleague prints a progress message before the JSON on standard output. The command returns 0. How could this break a caller, and where should the message go?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A caller parsing the whole stream as one document encounters non-JSON text before the opening brace. Suppress the progress message for normal runs. If the interface later adds a verbose mode, specify diagnostics on standard error for that mode and leave the report stream unchanged.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A late exception</span></div>
+<p>A rewrite catches errors only while evaluating <code>items = observations(path)</code>. It calls <code>summarise(items)</code> after the handler. What happens with the bad sample? Propose a repair.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Calling the generator function creates an iterator. Reading starts when the summariser asks for records, so the last row can raise an exception outside the handler. Move consumption into the protected region. Emit the report only once consumption succeeds. Catch the expected errors at the command boundary so unexpected defects remain visible.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which command preserves the package context from the project root?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>python skylog/__main__.py</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>python -m skylog examples/night.csv</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>python skylog/report.py</code></button></li></ol><div class="quiz-expl" hidden>The module launcher locates the package and runs its entry point with relative imports available.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does the path conversion in the parser establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The argument has been converted to a path object.</button></li><li><button type="button" class="quiz-opt" data-i="1">The file contains a valid CSV header.</button></li><li><button type="button" class="quiz-opt" data-i="2">The path is writable.</button></li></ol><div class="quiz-expl" hidden>Constructing a path does not open the file or inspect its contents.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A successful run with an output filename leaves both streams empty. What should a caller inspect next?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The first line of standard error</button></li><li><button type="button" class="quiz-opt" data-i="1">A second JSON copy on standard output</button></li><li><button type="button" class="quiz-opt" data-i="2">The selected file</button></li></ol><div class="quiz-expl" hidden>The option routes the single document to that file.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Count once and sort by station</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Test the command from another process</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

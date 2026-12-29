@@ -15,7 +15,7 @@ template: formal-methods-zh.html
 
 </details>
 
-初学 Python 可从[计算机科学基础](../../../cs/index_ZH.html)开始。条件比例可复习[概率论与数理统计](../../../probability-statistics/index_ZH.html)，模型拟合中的计算可参考 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)。下面每条路线都从一道能手算的问题开始。
+初学 Python 可从[计算机科学基础](../../../cs/index_ZH.html)开始。想练习读取数据文件和测试程序，可以试试 [Python 实践编程](../../../practical-python/index_ZH.html)。条件比例可复习[概率论与数理统计](../../../probability-statistics/index_ZH.html)，模型拟合中的计算可参考 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)。下面每条路线都从一道能手算的问题开始。
 
 ## 1. 预测可信吗？ {#learn}
 

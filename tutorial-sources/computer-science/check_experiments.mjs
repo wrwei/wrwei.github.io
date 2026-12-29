@@ -197,4 +197,112 @@ check('software-engineering','overlap-oracle', ({start,length},alt,lang) => {
   return [common>0, common>0 || touches, [3,4].includes(start)].map(busy => labels[Number(busy)])
 })
 
+check('practical-python','duration', ({raw,policy},alt,lang) => {
+  // These are the accepted samples for each policy after range checking.
+  const strict = ['0025','1440']
+  const loose = [...strict,'２']
+  const inputs = {both:strict,decimal:loose,convert:[...loose,'+1','1_0']}
+  const verdict = values => values.includes(raw) ? (lang==='en'?'Pass':'通过') : (lang==='en'?'Reject':'拒绝')
+  assert.ok(alt.includes(verdict(inputs[policy])))
+  return [verdict(inputs[policy]),verdict(strict)]
+})
+
+check('practical-python','csv-lines', ({gap,station,tail},alt,lang) => {
+  // For these fixtures, each doubled quote changes quote parity twice.
+  // Scan physical lines to find boundaries independently of the diagram.
+  const zh = lang === 'zh'
+  const body = {inline:'a,"Ridge, West",30', wrapped:'a,"Ridge,\nWest",30',
+    inside:'a,"Ridge,\n\nWest",30', open:'a,"Ridge,\nWest,30'}[station]
+  const last = {empty:',,', quoted:'""', blank:'', data:'b,西湖,25'}[tail]
+  const lines = ['id,station,minutes', ...Array(gap).fill(''), ...body.split('\n'), last]
+  let quoted = false, records = 0, pairs = 0, pending = []
+  const groups = []
+  for (const [index,line] of lines.entries()) {
+    pending.push((index+1)+' '+(line || (zh?'（空行）':'(blank)')))
+    for (const char of line) if (char === '"') quoted = !quoted
+    if (quoted) continue
+    records++
+    if (index && line) pairs++
+    let description = zh?'3 个字段':'3 fields'
+    if (!index) description = zh?'表头':'Header'
+    if (!line) description = zh?'跳过 []':'Skip []'
+    if (line === ',,') description = zh?'3 个空字段':'3 empty'
+    if (line === '""') description = zh?'1 个空字段':'1 empty'
+    groups.push(pending.join(' / ')+' → '+description)
+    pending = []
+  }
+  if (quoted) groups.push(pending.join(' / ')+' → csv.Error')
+  assert.equal(alt, groups.join(' · '))
+  return [lines.length, records, quoted?'—':pairs]
+})
+
+check('practical-python','stream-preview', ({preview,mode}) => {
+  const skipped = mode === 'same' ? preview : 0
+  const prefixTotals = [0,25,55,75]
+  return [3-skipped, 75-prefixTotals[skipped], mode === 'fresh' ? 3+preview : 3]
+})
+
+check('practical-python','station-order', ({order,rows,minutes},alt,lang) => {
+  // Sum by record ID and determine the first station directly from the prefix.
+  const ids = order.slice(0,rows)
+  const ridge = ids.includes('a')
+  const lake = ids.includes('b') || ids.includes('c')
+  const westMinutes = ridge ? minutes : 0
+  const lakeMinutes = (ids.includes('b') ? 25 : 0) + (ids.includes('c') ? 20 : 0)
+  const total = westMinutes + lakeMinutes
+  const swapped = ridge && lake && ids[0]!=='a'
+  const positional = swapped ? [lakeMinutes,westMinutes] : [westMinutes,lakeMinutes]
+  const values = ([w,l]) => [ridge && w,lake && l].filter(Boolean)
+  const keyed = [westMinutes,lakeMinutes]
+  const inputs = [...order].map(id=>({a:minutes,b:25,c:20})[id])
+  const labels = [...order].map(id=>id==='a'?'Ridge, West':'西湖')
+  const first = [...new Set(labels.slice(0,rows))]
+  const display = [ridge && 'Ridge, West',lake && '西湖'].filter(Boolean)
+  assert.deepEqual(alt.match(/Ridge, West|西湖/g),[...labels,...first,...display,...display])
+  assert.deepEqual(alt.match(/\d+/g).map(Number),
+    [...inputs,rows,...values(positional),...values(positional),...values(keyed)])
+  assert.ok(alt.includes(lang==='en'?'By key':'按键查找'))
+  return [total,total,swapped?2:0,swapped && westMinutes!==lakeMinutes ? 2 : 0]
+})
+
+check('practical-python','command', ({file,output},alt,lang) => {
+  const empty = lang === 'en' ? 'Empty' : '空'
+  const none = lang === 'en' ? 'None' : '无'
+  const message = lang === 'en' ? 'Message' : '诊断信息'
+  const result = file!=='night' || !['save','none'].includes(output) ?
+    [2,empty,message,none] : output==='save' ? [0,empty,empty,'trial.json'] : [0,'JSON',empty,none]
+  assert.ok(alt.includes('examples/'+file+'.csv'))
+  const done = output==='bare'?0:output==='same' && file!=='missing'?1:
+    file==='missing'?2:file==='bad'?3:5
+  assert.equal((alt.match(/Done|完成/g)||[]).length,done)
+  return result
+})
+
+check('practical-python','report-tests', ({version,depth},alt,lang) => {
+  const badChecks = {normal:[],compact:[],swap:[3],order:[3],escape:[4],line:[4],extra:[2,3]}
+  const failures = badChecks[version].filter(step=>step<=depth).length
+  assert.equal((alt.match(/Skipped|跳过/g)||[]).length,4-depth)
+  assert.equal((alt.match(/Fail|失败/g)||[]).length,failures)
+  return [depth,failures,failures ? (lang==='en'?'Fail':'失败') : (lang==='en'?'Pass':'通过')]
+})
+
+check('practical-python','save-report', ({plan,event,prior},alt,lang) => {
+  const after = {
+    early:{bad:'empty',short:'part',ok:'full'},
+    direct:{bad:prior,short:'part',ok:'full'},
+    stage:{bad:prior,short:prior,ok:'full'}
+  }[plan][event]
+  const names = lang === 'en'
+    ? {old:'Old',none:'Absent',part:'Partial',empty:'Empty',full:'New'}
+    : {old:'旧版',none:'不存在',part:'不完整',empty:'空文件',full:'新版'}
+  const states = alt.split(' · ')
+  assert.ok(states[0].includes(names[prior]))
+  assert.ok(states.at(-1).includes(names[after]))
+  if (event === 'short') {
+    assert.ok(alt.includes(names.part))
+    if (plan === 'stage') assert.ok(states.at(-2).endsWith(names.part))
+  }
+  return [names[after],names.none,event === 'ok' ? 0 : 2]
+})
+
 report()
