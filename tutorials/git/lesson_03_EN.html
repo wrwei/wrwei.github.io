@@ -80,9 +80,12 @@ meant.</p>
 <div class="section-header"><span class="section-num">2</span><h2>Turn the folder into a repository</h2></div>
 <p>So far <code>my-page</code> is an ordinary folder. Ask Git what it thinks of it:</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git status">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">fatal: not a git repository (or any of the parent directories): .git</span></code></pre></div>
-<p>This message looks alarming, but it only means “Git is not looking after this folder”. You will
-see it whenever you run a Git command in the wrong folder, so it is useful to know it.</p>
-<p>To ask Git to look after the folder, type:</p>
+<p>This is the expected message for this new folder. Git found no repository here or in the
+folders above it. If <code>git status</code> shows a branch or lists files instead, pause. You may already
+be inside a repository. Check <a href="troubleshooting_EN.html#starting">which folder Git is using</a>
+before you continue.</p>
+<p>If you saw the message above, use <code>pwd</code> to check that you are in the <code>my-page</code> folder you
+just created. Only then type:</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git init">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git init</span></span><span class="t-out">Initialized empty Git repository in /Users/you/my-page/.git/</span></code></pre></div>
 <p>On Windows, Git writes the same path the Windows way: <code>C:/Users/you/my-page/.git/</code>.</p>
 <p><code>git init</code> (“initialise”) turns the folder into a <strong>repository</strong>: a folder whose history Git
@@ -108,12 +111,15 @@ nothing to commit (create/copy files and use &quot;git add&quot; to track)</span
 set it in Lesson 2; branches come in Lesson 5). “No commits yet” means there are no snapshots so
 far. Git calls a snapshot a <strong>commit</strong>.</p>
 <details class="trouble"><summary>If something went wrong</summary><div class="details-body">
-<p><strong><code>git init</code> says “Reinitialized existing Git repository”.</strong> You ran it twice. That is harmless.</p>
-<p><strong>The path in the <code>git init</code> message is not your <code>my-page</code> folder.</strong> You ran it in another folder,
-and that folder is now a repository. If it was your home folder, undo it. Type <code>pwd</code> and check
-that the answer is your home folder: it ends with your user name, not with <code>my-page</code>. Then type
-<code>rm -rf .git</code>. This removes only the history Git had just started there; your files are not
-touched. Then open <code>my-page</code> in VS Code as shown above.</p>
+<p><strong><code>git init</code> says “Reinitialized existing Git repository”.</strong> A repository was already there.
+If you simply repeated <code>git init</code> in your new <code>my-page</code> folder, you can continue. If this
+surprises you, pause and check the paths as described below. Leave <code>.git</code> alone. It may
+contain earlier work.</p>
+<p><strong>The path in the <code>git init</code> message points outside <code>my-page</code>.</strong> Stop before running <code>git add</code>
+or <code>git commit</code>. Do not delete or move <code>.git</code>. Run <code>pwd</code> to see where you are, then
+<code>git rev-parse --show-toplevel</code> to see which folder Git is managing. If it is your home
+folder or any other unexpected folder, follow the
+<a href="troubleshooting_EN.html#starting">troubleshooting steps</a> before continuing.</p>
 </div></details>
 <span class="section-anchor" id="page"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Write your web page</h2></div>

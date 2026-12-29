@@ -73,8 +73,8 @@ mkdir -p ~/my-page
 <div class="section-header"><span class="section-num">2</span><h2>把文件夹变成仓库</h2></div>
 <p>到目前为止，<code>my-page</code> 只是一个普通的文件夹。问问 Git 它怎么看这个文件夹：</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git status">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">fatal: not a git repository (or any of the parent directories): .git</span></code></pre></div>
-<p>这条消息看起来很吓人，其实它的意思只是“Git 没有在管理这个文件夹”。每当你在错误的文件夹里运行 Git 命令，都会看到它，所以认识它很有用。</p>
-<p>要让 Git 管理这个文件夹，输入：</p>
+<p>对于这个新文件夹，看到这条消息是正常的。Git 在这里和上面各级文件夹中都没有找到仓库。如果 <code>git status</code> 显示了分支名或列出了文件，先停下来。你可能已经在某个仓库里了。请先<a href="troubleshooting_ZH.html#starting">确认 Git 正在管理哪个文件夹</a>。</p>
+<p>如果看到了上面那条消息，就用 <code>pwd</code> 确认自己在刚建好的 <code>my-page</code> 文件夹里，然后再输入：</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git init">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git init</span></span><span class="t-out">Initialized empty Git repository in /Users/you/my-page/.git/</span></code></pre></div>
 <p>在 Windows 上，Git 会按 Windows 的写法显示同一个路径：<code>C:/Users/you/my-page/.git/</code>。</p>
 <p><code>git init</code>（“initialise”，初始化）会把文件夹变成一个<strong>仓库</strong>（repository），也就是 Git 会为它保存历史记录的文件夹。每个项目只需要这样做一次。</p>
@@ -92,8 +92,8 @@ No commits yet
 nothing to commit (create/copy files and use &quot;git add&quot; to track)</span></code></pre></div>
 <p>这次 Git 正常回答了。“On branch main”（在 main 分支上）告诉你项目主线的名字是 main，这是你在第 2 课设置的；分支（branch）会在第 5 课讲到。“No commits yet”（还没有提交）表示到目前为止还没有任何快照。Git 把快照叫作<strong>提交</strong>（commit）。</p>
 <details class="trouble"><summary>如果出了问题</summary><div class="details-body">
-<p><strong><code>git init</code> 显示“Reinitialized existing Git repository”（重新初始化了已有的 Git 仓库）。</strong>你运行了两次，这没有任何害处。</p>
-<p><strong><code>git init</code> 消息里的路径不是你的 <code>my-page</code> 文件夹。</strong>你是在另一个文件夹里运行的，现在那个文件夹变成了仓库。如果那是你的主文件夹，就把这一步撤销。输入 <code>pwd</code>，确认输出的是你的主文件夹：它以你的用户名结尾，而不是以 <code>my-page</code> 结尾。然后输入 <code>rm -rf .git</code>。这只会删除 Git 刚在那里开始记录的历史，你的文件不会受影响。之后按上面的步骤，在 VS Code 中打开 <code>my-page</code>。</p>
+<p><strong><code>git init</code> 显示“Reinitialized existing Git repository”（重新初始化了已有的 Git 仓库）。</strong>这里原本就有仓库。如果你只是在新建的 <code>my-page</code> 文件夹里重复运行了 <code>git init</code>，可以继续。如果你没想到这里会有仓库，先停下来，按下面的方法核对路径。别动 <code>.git</code>，里面可能保存着以前的工作成果。</p>
+<p><strong><code>git init</code> 消息里的路径指向 <code>my-page</code> 以外的位置。</strong>先别运行 <code>git add</code> 或 <code>git commit</code>，也不要删除或移动 <code>.git</code>。运行 <code>pwd</code> 查看自己在哪里，再用 <code>git rev-parse --show-toplevel</code> 查看 Git 正在管理哪个文件夹。如果显示的是主文件夹或其他意料之外的位置，请先按<a href="troubleshooting_ZH.html#starting">问题排查步骤</a>核实情况，再继续。</p>
 </div></details>
 <span class="section-anchor" id="page"></span>
 <div class="section-header"><span class="section-num">3</span><h2>编写你的网页</h2></div>
