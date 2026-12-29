@@ -69,10 +69,13 @@ $ git status
 fatal: not a git repository (or any of the parent directories): .git
 ```
 
-This message looks alarming, but it only means "Git is not looking after this folder". You will
-see it whenever you run a Git command in the wrong folder, so it is useful to know it.
+This is the expected message for this new folder. Git found no repository here or in the
+folders above it. If `git status` shows a branch or lists files instead, pause. You may already
+be inside a repository. Check [which folder Git is using](troubleshooting_EN.html#starting)
+before you continue.
 
-To ask Git to look after the folder, type:
+If you saw the message above, use `pwd` to check that you are in the `my-page` folder you
+just created. Only then type:
 
 ```terminal
 $ git init
@@ -118,13 +121,16 @@ set it in Lesson 2; branches come in Lesson 5). "No commits yet" means there are
 far. Git calls a snapshot a **commit**.
 
 ::: trouble
-**`git init` says "Reinitialized existing Git repository".** You ran it twice. That is harmless.
+**`git init` says "Reinitialized existing Git repository".** A repository was already there.
+If you simply repeated `git init` in your new `my-page` folder, you can continue. If this
+surprises you, pause and check the paths as described below. Leave `.git` alone. It may
+contain earlier work.
 
-**The path in the `git init` message is not your `my-page` folder.** You ran it in another folder,
-and that folder is now a repository. If it was your home folder, undo it. Type `pwd` and check
-that the answer is your home folder: it ends with your user name, not with `my-page`. Then type
-`rm -rf .git`. This removes only the history Git had just started there; your files are not
-touched. Then open `my-page` in VS Code as shown above.
+**The path in the `git init` message points outside `my-page`.** Stop before running `git add`
+or `git commit`. Do not delete or move `.git`. Run `pwd` to see where you are, then
+`git rev-parse --show-toplevel` to see which folder Git is managing. If it is your home
+folder or any other unexpected folder, follow the
+[troubleshooting steps](troubleshooting_EN.html#starting) before continuing.
 :::
 
 ## Write your web page {#page}

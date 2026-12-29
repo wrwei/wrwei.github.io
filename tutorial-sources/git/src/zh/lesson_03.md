@@ -62,9 +62,9 @@ $ git status
 fatal: not a git repository (or any of the parent directories): .git
 ```
 
-这条消息看起来很吓人，其实它的意思只是“Git 没有在管理这个文件夹”。每当你在错误的文件夹里运行 Git 命令，都会看到它，所以认识它很有用。
+对于这个新文件夹，看到这条消息是正常的。Git 在这里和上面各级文件夹中都没有找到仓库。如果 `git status` 显示了分支名或列出了文件，先停下来。你可能已经在某个仓库里了。请先[确认 Git 正在管理哪个文件夹](troubleshooting_ZH.html#starting)。
 
-要让 Git 管理这个文件夹，输入：
+如果看到了上面那条消息，就用 `pwd` 确认自己在刚建好的 `my-page` 文件夹里，然后再输入：
 
 ```terminal
 $ git init
@@ -102,9 +102,9 @@ nothing to commit (create/copy files and use "git add" to track)
 这次 Git 正常回答了。“On branch main”（在 main 分支上）告诉你项目主线的名字是 main，这是你在第 2 课设置的；分支（branch）会在第 5 课讲到。“No commits yet”（还没有提交）表示到目前为止还没有任何快照。Git 把快照叫作**提交**（commit）。
 
 ::: trouble
-**`git init` 显示“Reinitialized existing Git repository”（重新初始化了已有的 Git 仓库）。**你运行了两次，这没有任何害处。
+**`git init` 显示“Reinitialized existing Git repository”（重新初始化了已有的 Git 仓库）。**这里原本就有仓库。如果你只是在新建的 `my-page` 文件夹里重复运行了 `git init`，可以继续。如果你没想到这里会有仓库，先停下来，按下面的方法核对路径。别动 `.git`，里面可能保存着以前的工作成果。
 
-**`git init` 消息里的路径不是你的 `my-page` 文件夹。**你是在另一个文件夹里运行的，现在那个文件夹变成了仓库。如果那是你的主文件夹，就把这一步撤销。输入 `pwd`，确认输出的是你的主文件夹：它以你的用户名结尾，而不是以 `my-page` 结尾。然后输入 `rm -rf .git`。这只会删除 Git 刚在那里开始记录的历史，你的文件不会受影响。之后按上面的步骤，在 VS Code 中打开 `my-page`。
+**`git init` 消息里的路径指向 `my-page` 以外的位置。**先别运行 `git add` 或 `git commit`，也不要删除或移动 `.git`。运行 `pwd` 查看自己在哪里，再用 `git rev-parse --show-toplevel` 查看 Git 正在管理哪个文件夹。如果显示的是主文件夹或其他意料之外的位置，请先按[问题排查步骤](troubleshooting_ZH.html#starting)核实情况，再继续。
 :::
 
 ## 编写你的网页 {#page}

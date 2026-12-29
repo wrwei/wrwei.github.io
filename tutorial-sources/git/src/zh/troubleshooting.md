@@ -77,7 +77,11 @@ fatal: not a git repository (or any of the parent directories): .git
 
 ### 在错误的文件夹里运行了 `git init`
 
-消息 `Initialized empty Git repository in ...`（已在……中初始化空的 Git 仓库）显示的路径不是你的项目文件夹，比如是你的主文件夹。那个文件夹现在变成了一个仓库。把它撤销：输入 `pwd`，确认你就在那个文件夹里（如果是主文件夹，输出的结尾是你的用户名），然后输入 `rm -rf .git`。这只会删除 Git 刚在那里开始记录的历史；你的文件不会受到影响。
+**先别动 `.git`。**如果 `Initialized empty Git repository in ...`（已在……中初始化空的 Git 仓库）后面的路径不对，先别运行 `git add` 或 `git commit`。如果看到 `Reinitialized existing Git repository`（重新初始化了已有的 Git 仓库），说明 [Git 找到了已有的仓库](https://git-scm.com/docs/git-init)。删除 `.git` 可能会抹掉以前的工作成果。
+
+运行 `pwd` 查看当前文件夹，再运行 `git rev-parse --show-toplevel` 查看 [Git 正在管理的顶层文件夹](https://git-scm.com/docs/git-rev-parse)。比较两条完整路径。在 Windows 上，`/c/Users/you` 和 `C:/Users/you` 可能指同一个文件夹。即使你在项目文件夹里，Git 也可能在使用上级文件夹里的仓库，比如主文件夹里的仓库。
+
+在 VS Code 中打开原本要用的项目文件夹，新建一个终端，再检查一次。如果 Git 显示的正是项目文件夹，而且你确认这就是要用的仓库，先用 `git status` 查看状态再继续。如果 Git 提示 `not a git repository`（不是 Git 仓库），只有在这里新建项目时才初始化。如果 Git 显示的是别的文件夹，或者你拿不准，就保持 `.git` 原样，请熟悉 Git 的人和你一起核对路径。清理前，先把仓库和自己的文件一起备份。
 
 ### `Author identity unknown`
 
@@ -85,6 +89,7 @@ fatal: not a git repository (or any of the parent directories): .git
 mkdir -p ~/identity-demo
 @cd ~/identity-demo
 git init -q
+git config user.useConfigOnly true
 printf 'hello\n' > notes.txt
 git add notes.txt
 git config --global --unset user.name
@@ -105,7 +110,7 @@ Run
 to set your account's default identity.
 Omit --global to set the identity only in this repository.
 
-fatal: unable to auto-detect email address (got 'you@laptop.(none)')
+fatal: no email was given and auto-detection is disabled
 ```
 
 <!-- replay:
@@ -113,7 +118,9 @@ git config --global user.name "Your Name"
 git config --global user.email "12345678+your-username@users.noreply.github.com"
 -->
 
-Git 还不知道你的名字和邮箱地址。按第 2 课第 5 步设置好它们，然后再提交一次。
+Git 无法确定作者信息。这个例子设置了 `user.useConfigOnly`，不允许 Git 猜测。使用默认设置时，你也可能看到 `unable to auto-detect email address`（无法自动检测邮箱地址）。这两种情况都表示提交失败。按第 2 课第 5 步设置姓名和 GitHub 的 noreply 地址。运行 `git status` 检查暂存内容，再重新提交。
+
+有些计算机上 Git 能猜出一个地址，**提交会成功**。推送前，在本机用 `git log -1` 检查一下。如果最新一次提交是你本人刚才做的，作者信息有误，而且从未推送或分享过这次提交，先设置好个人信息。用 `git status` 确认没有正在进行的合并，然后运行 `git commit --amend --only --reset-author --no-edit`。这会用一次新提交替换原来的提交，采用更正后的个人信息，并更新作者时间。提交说明和文件内容保持不变。`--only` 让已经暂存的改动留在暂存区，不带入新提交。最后再用 `git log -1` 和 `git status` 核对。
 
 ### `fatal: pathspec '...' did not match any files`
 
@@ -612,16 +619,16 @@ hint: See "git help submodule" for more information.
 hint: Disable this message with "git config set advice.addEmbeddedRepo false"
 ```
 
-你的项目里有一个完整的仓库，通常是因为你克隆时终端还在项目文件夹里（第 9 课）。把它移出暂存区。Git 建议的 `git rm --cached` 在这里会拒绝执行；下面这样才行：
+你可能不小心把仓库克隆到第一个项目里了（第 9 课）。在外层仓库运行 `pwd` 和 `git status` 检查一下。本例中，外层仓库已有提交，内层仓库 `my-page-laptop` 是刚刚暂存的新条目。要取消暂存这个条目并保留所有文件，请运行下面的命令。
 
 ```terminal
 $ git restore --staged my-page-laptop
 ```
 
-然后把这个文件夹移出你的项目，或者删除它：在 VS Code 的文件列表中右键点击它，选择 **Delete**（删除）。
+将整个 `my-page-laptop` 文件夹连同隐藏的 `.git` 目录一起移到项目以外、没有同名文件或文件夹的位置。例如，可以让两个项目文件夹并排放在同一目录下。再分别运行 `git status` 检查。内层仓库中可能还有从未推送过的成果。
 
 <!-- replay:
-rm -rf my-page-laptop
+mv my-page-laptop ../my-page-laptop
 -->
 
 ### `fatal: refusing to merge unrelated histories`

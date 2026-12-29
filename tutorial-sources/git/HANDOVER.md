@@ -37,16 +37,25 @@ on `main`.
 
 ```bash
 cd tutorial-sources/git
-(cd tools && npm install)        # Node 18 or later
+(cd tools && npm ci --ignore-scripts)        # Node 22.12 or later
 ```
 
 Python 3.10 or later and Git are needed for the replay. Chromium (or Chrome) is needed for
-screenshots and the widget test; set `CHROME_PATH` if it is not at `/opt/pw-browsers/chromium`.
+screenshots and the widget test. Set `CHROME_PATH` to its executable. The widget test
+also recognises the standard macOS Google Chrome installation and `/opt/pw-browsers/chromium`.
+
+Replay executes shell commands in the source files. Review them first and only replay
+trusted sources. The practice repositories have their own home and Git configuration.
+Git transports are restricted to local files. The runner refuses to overwrite existing
+`/tmp/gitreplay` and `/tmp/gitreplay-trouble` directories, including those saved with
+`--keep`. The paths are part of the recorded merge messages and affect later commit IDs.
+A custom `REPLAY_TMP` parent is useful for isolated diagnostics, but will change the IDs.
 
 ## The tools
 
 | Command | What it does |
 |---|---|
+| `python3 -I tools/test_replay.py` | Checks sandbox isolation, version handling and the identity correction example with staged work |
 | `python3 -I tools/replay.py` | Runs every command of Lessons 2 to 11 in order, in a sandbox, and the troubleshooting page's examples in another; reports every output that differs from the text |
 | `python3 -I tools/replay.py --update` | The same, and writes the real outputs into `src/en/`, carrying changed commit hashes into the prose of both languages. Run it twice when a command itself contains a hash |
 | `python3 -I tools/git256_audit.py OLD NEW` | Lists output lines whose Git message differs between two Git source trees (see `notes/FACTS.md`) |
@@ -66,7 +75,10 @@ GitHub's "Create a pull request" hint; steps the reader does on GitHub's website
 `<!-- replay: -->` comments using `gh-new-repo`, `gh-web-edit`, `gh-merge-pr` and
 `gh-delete-branch`.
 
-The build machine runs Git 2.43. `tools/git256.py` rewrites the messages that differ in Git 2.56,
+The original build used Git 2.43. The replay also runs with Apple Git 2.50.1.
+The missing-identity example disables guessing inside that one practice repository.
+This prevents a machine's login and hostname from becoming the example author.
+The displayed lesson outputs still target Git 2.56. `tools/git256.py` rewrites the messages that differ in Git 2.56,
 and the replay reproduces 2.56's creation of `origin/HEAD` on fetch. When the build machine has a
 newer Git, re-run the audit, drop the rules that no longer apply, and re-run
 `replay.py --update`.

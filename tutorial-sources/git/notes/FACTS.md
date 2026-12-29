@@ -184,3 +184,16 @@ the Emails page showing the noreply address under **Keep my email addresses priv
 authorise buttons on GitHub's sign-in pages; the commit count above a repository's file list.
 Ubuntu's `sudo` showing a `*` per character comes from the sudo-rs changelog ("`Defaults
 pwfeedback` is now on by default", 0.2.13), checked by the technical review.
+
+## Repository and author checks
+
+- [git init](https://git-scm.com/docs/git-init) and
+  [git rev-parse](https://git-scm.com/docs/git-rev-parse) explain reinitialisation and
+  `--show-toplevel`. Retain the existing repository when a path is unexpected.
+- [git config](https://git-scm.com/docs/git-config)
+  documents Git's ability to infer an identity and how to disable it for the error example.
+- [git commit](https://git-scm.com/docs/git-commit) documents `--amend`, `--only` without
+  paths, `--no-edit` and `--reset-author`. The test stages a second change before correcting
+  an unshared commit and checks that its contents stay out of the replacement.
+- [git restore](https://git-scm.com/docs/git-restore) documents how `--staged` uses HEAD to
+  restore an index entry. The nested-repository example has an existing commit.

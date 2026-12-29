@@ -107,11 +107,22 @@ with `cd`. Only run `git init` if you are starting a new project in this folder.
 
 ### `git init` ran in the wrong folder
 
-The message `Initialized empty Git repository in ...` shows a path that is not your project folder,
-for example your home folder. That folder is now a repository. Undo it: type `pwd` and check that
-you are in that folder (for your home folder, the answer ends with your user name), then type
-`rm -rf .git`. This removes only the history Git had just started there; your files are not
-touched.
+**Leave `.git` in place.** If the path after `Initialized empty Git repository in ...` looks
+wrong, stop before running `git add` or `git commit`. If you saw
+`Reinitialized existing Git repository`, [Git found an existing repository](https://git-scm.com/docs/git-init).
+Deleting `.git` could erase earlier work.
+
+Run `pwd` to see your current folder. Run `git rev-parse --show-toplevel` to see the
+[top folder Git is managing](https://git-scm.com/docs/git-rev-parse). Compare the full paths.
+On Windows, `/c/Users/you` and `C:/Users/you` can name the same folder. Even from inside
+your project, Git might be using a repository in a folder above it, such as your home folder.
+
+Open the intended project in VS Code, start a new terminal and check again. If Git shows the
+project folder itself and you recognise the repository, check `git status` before continuing.
+If Git reports `not a git repository`,
+only initialise the folder if this is a new project. If Git shows a different folder or you
+are unsure, keep `.git` untouched and ask an experienced Git user to check the paths with you.
+Back up the repository and your files together before any cleanup.
 
 ### `Author identity unknown`
 
@@ -119,6 +130,7 @@ touched.
 mkdir -p ~/identity-demo
 @cd ~/identity-demo
 git init -q
+git config user.useConfigOnly true
 printf 'hello\n' > notes.txt
 git add notes.txt
 git config --global --unset user.name
@@ -139,7 +151,7 @@ Run
 to set your account's default identity.
 Omit --global to set the identity only in this repository.
 
-fatal: unable to auto-detect email address (got 'you@laptop.(none)')
+fatal: no email was given and auto-detection is disabled
 ```
 
 <!-- replay:
@@ -147,7 +159,18 @@ git config --global user.name "Your Name"
 git config --global user.email "12345678+your-username@users.noreply.github.com"
 -->
 
-Git does not know your name and email yet. Set them as in Lesson 2, Step 5, then commit again.
+Git could not fill in the author details. This example uses `user.useConfigOnly` to stop Git
+guessing them. With the default settings you might see `unable to auto-detect email address`
+instead. In either case the commit failed. Set your name and GitHub noreply address as in
+Lesson 2, Step 5. Run `git status` to check what is staged, then retry your commit.
+
+On some computers Git can guess an address and **the commit succeeds**. Before pushing,
+check `git log -1` locally. If you just made the latest commit yourself, its author is wrong,
+and you have never pushed or shared it, set your details first. Check with `git status` that
+no merge is in progress. Then run `git commit --amend --only --reset-author --no-edit`.
+This replaces the commit with a new one, using your corrected details and a fresh author date.
+The message and files stay the same. The `--only` option keeps any staged changes out of the
+replacement. Check `git log -1` and `git status` again.
 
 ### `fatal: pathspec '...' did not match any files`
 
@@ -700,19 +723,20 @@ hint: See "git help submodule" for more information.
 hint: Disable this message with "git config set advice.addEmbeddedRepo false"
 ```
 
-There is a whole repository inside your project, usually because you cloned while the terminal
-was still in your project folder (Lesson 9). Take it out of the staging area. Git's suggestion,
-`git rm --cached`, refuses here; this works:
+You may have cloned inside the first project by mistake (Lesson 9). Check `pwd` and
+`git status` in the outer repository. Here it already has commits and the nested repository
+`my-page-laptop` is newly staged. To unstage that entry while keeping all the files, run the following command.
 
 ```terminal
 $ git restore --staged my-page-laptop
 ```
 
-Then move the folder out of your project, or delete it: in VS Code's file list, right-click it and
-choose **Delete**.
+Move the entire `my-page-laptop` folder, including its hidden `.git` directory, to a free
+location outside the project. For example, put the two project folders side by side. Check
+`git status` again in each one. The inner repository may contain work you have never pushed.
 
 <!-- replay:
-rm -rf my-page-laptop
+mv my-page-laptop ../my-page-laptop
 -->
 
 ### `fatal: refusing to merge unrelated histories`

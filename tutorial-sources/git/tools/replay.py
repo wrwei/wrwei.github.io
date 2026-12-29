@@ -58,8 +58,8 @@ class Sandbox:
         # into its merge message, so the path must be the same on every run and every machine
         # for the commit hashes to be. The lessons and the troubleshooting page each have their own.
         self.base = os.path.join(os.environ.get('REPLAY_TMP', '/tmp'), name)
-        shutil.rmtree(self.base, ignore_errors=True)
-        os.makedirs(self.base)
+        # A previous --keep run or someone else's files must survive.
+        os.makedirs(self.base, mode=0o700, exist_ok=False)
         self.keep = keep
         self.home = os.path.join(self.base, 'Users', 'you')
         self.remote = os.path.join(self.base, 'remote')
@@ -100,6 +100,7 @@ class Sandbox:
             'HOME': self.home, 'PATH': self.bin + ':/usr/local/bin:/usr/bin:/bin',
             'TERM': 'xterm-256color', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC',
             'GIT_CONFIG_SYSTEM': self.sysconfig, 'GIT_EDITOR': 'true', 'GIT_TERMINAL_PROMPT': '0',
+            'GIT_ALLOW_PROTOCOL': 'file',  # Fail closed if an example URL escapes the rewrite.
             'GIT_AUTHOR_DATE': t, 'GIT_COMMITTER_DATE': t,
             'REPLAY_REMOTE': self.remote, 'REPLAY_NAME': NAME, 'REPLAY_EMAIL': EMAIL,
             'COLUMNS': '100', 'LINES': '40',
@@ -191,6 +192,9 @@ git -C "$REPLAY_REMOTE/$1.git" update-ref -d "refs/heads/$2"
         if re.match(r'^cd(\s|$)', cmd):
             return self.cd(cmd[2:].strip())
         out = run_pty(cmd, self.cwd, self.env())
+        if cmd in ('ls', 'ls -a'):
+            # macOS uses tabs to separate the names in these single-row listings.
+            out = out.replace('\t', '  ')
         if re.match(r'^git (pull|fetch)( --prune)?\s*$', cmd):
             self.follow_remote_head()
         return self.normalise(out)
@@ -251,6 +255,7 @@ git -C "$REPLAY_REMOTE/$1.git" update-ref -d "refs/heads/$2"
     def normalise(self, text):
         text = text.replace(f'file://{self.remote}/', 'https://github.com/')
         text = text.replace(self.remote + '/', 'https://github.com/')
+        text = text.replace(os.path.realpath(self.home), SHOWN_HOME)
         text = text.replace(self.home, SHOWN_HOME)
         text = text.replace(self.base, '/tmp')
         # Git names the machine when it cannot work out an email address
@@ -369,7 +374,7 @@ def split_terminal(body):
 
 
 SPEED = re.compile(r'\d+(?:\.\d+)? (?:bytes|KiB|MiB|GiB)/s')
-VERSION = re.compile(r'^git version \S+$', re.M)
+VERSION = re.compile(r'^git version \S+(?: \(Apple Git-[^)]+\))?$', re.M)
 
 
 def comparable(s):

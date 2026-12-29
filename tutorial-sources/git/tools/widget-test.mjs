@@ -6,16 +6,19 @@ import path from 'node:path'
 import fs from 'node:fs'
 
 const args = process.argv.slice(2)
-const dir = path.resolve(args.find(a => !a.startsWith('--')) || 'out/git')
+const dir = path.resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--lang') || 'out/git')
 const lang = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : 'en'
 const suffix = lang === 'zh' ? 'ZH' : 'EN'
 fs.mkdirSync('shots', { recursive: true })
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] })
+const chrome = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/opt/pw-browsers/chromium'
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || chrome })
 let failed = 0
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed++ }
 
 async function open(file, widget) {
   const page = await browser.newPage()
+  await page.setRequestInterception(true)
+  page.on('request', request => /^(file|data):/.test(request.url()) ? request.continue() : request.abort())
   await page.setViewport({ width: 1100, height: 900 })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
