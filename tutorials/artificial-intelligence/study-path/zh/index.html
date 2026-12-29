@@ -5269,7 +5269,7 @@
 <summary>从同一时刻比较回报</summary>
 <p>延后回报分别为 3.6 分和 2 分。第一种情况等待占优，第二种立即结束占优。折扣因子为 0.75 时两者相同。现实中的查询可能失败，也可能改变已知信息。要求智能体作下一步选择前，应先明确它能观察到什么。</p>
 </details>
-<p>若动作和效果已经给定，可先学<a href="../../../ai-search/index_ZH.html">搜索与规划</a>，先构造可行序列再优化。在<a href="../../../rl/index_ZH.html">强化学习</a>中学习<a href="../../../rl/module_02_ZH.html">价值函数</a>与<a href="../../../rl/module_11_ZH.html">基于模型的规划</a>。在<a href="../../../agent/index_ZH.html">构建 AI 智能体</a>中跟踪一次<a href="../../../agent/module_06_ZH.html">工具调用</a>直到取得结果，再设计能识别貌似合理的错误回答的<a href="../../../agent/module_14_ZH.html">评估</a>。</p>
+<p>若动作和效果已经给定，可先学<a href="../../../ai-search/index_ZH.html">搜索与规划</a>，先构造可行序列再优化。在<a href="../../../rl/index_ZH.html">强化学习</a>中，先学习<a href="../../../rl/module_02_ZH.html">价值函数</a>，再用它<a href="../../../rl/module_06_ZH.html#frozen">比较两种训练好的策略在动作受噪声影响时的表现</a>，然后尝试<a href="../../../rl/module_11_ZH.html">基于模型的规划</a>。在<a href="../../../agent/index_ZH.html">构建 AI 智能体</a>中跟踪一次<a href="../../../agent/module_06_ZH.html">工具调用</a>直到取得结果，再设计能识别貌似合理的错误回答的<a href="../../../agent/module_14_ZH.html">评估</a>。</p>
 <h2 id="applications">4. 两块拼片什么时候会变成一块？<a class="headerlink" href="#applications" title="Permanent link">&para;</a></h2>
 <p>在一张暗色垫子的照片中，只有两个亮像素，且只在角上相接。作者念出“red red”，语音识别器给出的路径是 <code>R_R</code>，下划线代表空白符。图像程序会找到几个区域？解码器应写下几个词？</p>
 <details class="rw-path-check">

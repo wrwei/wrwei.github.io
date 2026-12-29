@@ -604,7 +604,7 @@
   }
   var ppoRoot=document.querySelector('[data-widget="ppo-clip"]');
   if(ppoRoot){
-    ppoRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'裁剪范围 ε':'Clip range ε')+'<input data-ppo-eps type="number" min="0.05" max="0.5" step="0.05" value="0.2"></label><label>'+(zh?'优势 A':'Advantage A')+'<input data-ppo-adv type="number" min="-2" max="2" step="0.1" value="1"></label><label>'+(zh?'比率 ρ':'Ratio ρ')+'<input data-ppo-rho type="range" min="0" max="2.5" step="0.01" value="1.5"></label><button type="button" data-ppo-reset>'+(zh?'重置':'Reset')+'</button></div><p class="ppo-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 400" role="img" aria-label="'+(zh?'PPO 裁剪目标随比率 ρ 的变化：灰色虚线为未裁剪的 ρA，橙线为裁剪后的目标，浅色带为 1−ε 到 1+ε。':'PPO clipped objective against the ratio ρ: dashed grey is the unclipped ρA, orange the clipped objective, the light band runs from 1−ε to 1+ε.')+'"></svg>';
+    ppoRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'裁剪范围 ε':'Clip range ε')+'<input data-ppo-eps type="number" min="0.05" max="0.5" step="0.05" value="0.2"></label><label>'+(zh?'优势 A':'Advantage A')+'<input data-ppo-adv type="number" min="-2" max="2" step="0.1" value="1"></label><label>'+(zh?'比率 ρ':'Ratio ρ')+'<input data-ppo-rho type="range" min="0" max="2.5" step="0.01" value="1.5"></label><button type="button" data-ppo-reset>'+(zh?'重置':'Reset')+'</button></div><p class="ppo-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 420" role="img" aria-label="'+(zh?'PPO 裁剪目标随比率 ρ 的变化：灰色虚线为未裁剪的 ρA，橙线为裁剪后的目标，浅色带为 1−ε 到 1+ε。':'PPO clipped objective against the ratio ρ: dashed grey is the unclipped ρA, orange the clipped objective, the light band runs from 1−ε to 1+ε.')+'"></svg>';
     function ppoClip(rho,eps){return Math.min(Math.max(rho,1-eps),1+eps);}
     function ppoObjective(rho,A,eps){return Math.min(rho*A,ppoClip(rho,eps)*A);}
     function ppoUpdate(){
@@ -635,9 +635,9 @@
       var curve=[];for(var i=0;i<=250;i++){var r=i/100;curve.push(px(r).toFixed(1)+','+py(ppoObjective(r,A,eps)).toFixed(1));}
       drawing+='<path d="M'+curve.join('L')+'" stroke="#c2410c" stroke-width="3" fill="none"/>';
       drawing+='<circle cx="'+px(rho)+'" cy="'+py(L)+'" r="7" fill="#1a2e4a"/>';
-      drawing+='<text x="'+px(1-eps)+'" y="44" text-anchor="middle" font-size="14">1−ε</text><text x="'+px(1+eps)+'" y="44" text-anchor="middle" font-size="14">1+ε</text>';
+      drawing+='<text x="'+px(1-eps)+'" y="44" text-anchor="end" font-size="14">1−ε</text><text x="'+px(1+eps)+'" y="44" text-anchor="start" font-size="14">1+ε</text>';
       drawing+='<text x="70" y="'+(py(top)+5)+'" text-anchor="end" font-size="14">'+top.toFixed(1)+'</text><text x="70" y="'+(py(0)+5)+'" text-anchor="end" font-size="14">0</text><text x="70" y="'+(py(-top)+5)+'" text-anchor="end" font-size="14">'+(-top).toFixed(1)+'</text>';
-      drawing+='<text x="350" y="396" text-anchor="middle" font-size="15">'+(zh?'比率 ρ = π<tspan baseline-shift="sub" font-size="11">θ</tspan>/π<tspan baseline-shift="sub" font-size="11">old</tspan>；橙线：裁剪目标；虚线：ρA；黑点：当前 ρ':'Ratio ρ = π<tspan baseline-shift="sub" font-size="11">θ</tspan>/π<tspan baseline-shift="sub" font-size="11">old</tspan>; orange: clipped objective; dashed: ρA; black: current ρ')+'</text>';
+      drawing+='<text x="350" y="400" text-anchor="middle" font-size="15">'+(zh?'比率 ρ = π<tspan baseline-shift="sub" font-size="11">θ</tspan>/π<tspan baseline-shift="sub" font-size="11">old</tspan>　橙线为裁剪目标，虚线为 ρA，深色点为当前取值':'Ratio ρ = π<tspan baseline-shift="sub" font-size="11">θ</tspan>/π<tspan baseline-shift="sub" font-size="11">old</tspan>　Orange clipped objective · Dashed ρA · Current point')+'</text>';
       ppoRoot.querySelector('svg').innerHTML=drawing;
     }
     ppoRoot.querySelectorAll('input').forEach(function(e){e.addEventListener('input',ppoUpdate);});
@@ -714,8 +714,8 @@
   }
   var banditRoot=document.querySelector('[data-widget="bandit"]');
   if(banditRoot){
-    var banditArms=[0.2,0.5,0.6],banditSteps=1000,banditSeed=1,banditRuns={},banditColours={epsilon:'#1a2e4a',ucb:'#2563eb',thompson:'#c2410c'},banditNames={epsilon:zh?'ε-贪心':'ε-greedy',ucb:'UCB',thompson:zh?'汤普森采样':'Thompson sampling'};
-    banditRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'方法':'Method')+'<select data-bandit-method><option value="epsilon">'+banditNames.epsilon+'</option><option value="ucb">UCB</option><option value="thompson">'+banditNames.thompson+'</option></select></label><label>ε<input data-bandit-eps type="number" min="0" max="0.5" step="0.05" value="0.1"></label><button type="button" data-bandit-again>'+(zh?'换一个随机种子':'New random seed')+'</button><button type="button" data-bandit-reset>'+(zh?'重置':'Reset')+'</button></div><p class="bandit-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 420" role="img" aria-label="'+(zh?'左：1,000 次拉动中每个臂被拉动的次数；右：每种方法最近一次运行的累计遗憾。':'Left: how often each arm was pulled in 1,000 pulls. Right: the cumulative regret of the latest run of each method.')+'"></svg>';
+    var banditArms=[0.2,0.5,0.6],banditSteps=1000,banditSeed=1,banditColours={epsilon:'#1a2e4a',ucb:'#2563eb',thompson:'#c2410c'},banditNames={epsilon:zh?'ε-贪心':'ε-greedy',ucb:'UCB',thompson:zh?'汤普森采样':'Thompson sampling'};
+    banditRoot.innerHTML='<div class="widget-controls"><label>'+(zh?'柱状图所示方法':'Bar chart method')+'<select data-bandit-method><option value="epsilon">'+banditNames.epsilon+'</option><option value="ucb">UCB</option><option value="thompson">'+banditNames.thompson+'</option></select></label><label>ε<input data-bandit-eps type="number" min="0" max="0.5" step="0.05" value="0.1"></label><button type="button" data-bandit-again>'+(zh?'换一个随机种子':'New random seed')+'</button><button type="button" data-bandit-reset>'+(zh?'重置':'Reset')+'</button></div><p class="bandit-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 420" role="img" aria-label="'+(zh?'左：1,000 次拉动中每个臂被拉动的次数；右：在同一种子下三种方法各自的累积差距。':'Left: how often each arm was pulled in 1,000 pulls. Right: cumulative gaps for all three methods with the same seed.')+'"></svg>';
     var banditMethod=banditRoot.querySelector('[data-bandit-method]'),banditEps=banditRoot.querySelector('[data-bandit-eps]');
     function banditRng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
     function banditNormal(rng){var u=1-rng(),v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
@@ -736,16 +736,24 @@
             var bestDraw=-1;for(i=0;i<k;i++){var draw=banditBeta(1+wins[i],1+counts[i]-wins[i],rng);if(draw>bestDraw){bestDraw=draw;a=i;}}
           }
         }
-        var r=rng()<banditArms[a]?1:0;counts[a]++;wins[a]+=r;values[a]+=(r-values[a])/counts[a];regret+=best-banditArms[a];curve.push(regret);
+        var r=rng()<banditArms[a]?1:0;counts[a]++;wins[a]+=r;values[a]=wins[a]/counts[a];regret+=best-banditArms[a];curve.push(regret);
       }
       return {counts:counts,regret:regret,curve:curve};
     }
     function banditUpdate(){
-      var method=banditMethod.value,eps=Number(banditEps.value),status=banditRoot.querySelector('.bandit-status');
-      if(method==='epsilon'&&(!Number.isFinite(eps)||eps<0||eps>0.5)){banditRoot.dataset.valid='false';status.textContent=zh?'ε 须在 0 到 0.5 之间。':'ε must be from 0 to 0.5.';return;}
-      var run=banditRun(method,eps,banditSeed);banditRuns[method]=run;
+      var method=banditMethod.value,eps=banditEps.valueAsNumber,status=banditRoot.querySelector('.bandit-status');
+      if(!Number.isFinite(eps)||eps<0||eps>0.5){
+        banditRoot.dataset.valid='false';
+        ['method','regret','pulls','seed'].forEach(function(key){delete banditRoot.dataset[key];});
+        status.textContent=zh?'ε 须在 0 到 0.5 之间。':'ε must be from 0 to 0.5.';
+        banditRoot.querySelector('svg').innerHTML='';return;
+      }
+      // Recompute every curve together so the legend never mixes seeds or settings.
+      var banditRuns={};
+      ['epsilon','ucb','thompson'].forEach(function(m){banditRuns[m]=banditRun(m,eps,banditSeed);});
+      var run=banditRuns[method];
       banditRoot.dataset.valid='true';banditRoot.dataset.method=method;banditRoot.dataset.regret=run.regret;banditRoot.dataset.pulls=run.counts.join(',');banditRoot.dataset.seed=banditSeed;
-      status.textContent=banditNames[method]+(method==='epsilon'?' (ε = '+eps+')':'')+(zh?'，种子 ':', seed ')+banditSeed+(zh?'：1,000 次拉动后遗憾为 ':': regret after 1,000 pulls ')+run.regret.toFixed(1)+(zh?'；各臂拉动次数 ':'; pulls per arm ')+run.counts.join(' / ')+'. '+(zh?'（ε-贪心和 UCB 先把每个臂各拉一次。）':'(ε-greedy and UCB first pull each arm once.)');
+      status.textContent=banditNames[method]+(method==='epsilon'?' (ε = '+eps+')':'')+(zh?'，种子 ':', seed ')+banditSeed+(zh?'，1,000 次拉动后的累积差距为 ':', sum of gaps after 1,000 pulls ')+run.regret.toFixed(1)+(zh?'；各臂拉动次数 ':'; pulls per arm ')+run.counts.join(' / ')+'. '+(zh?'（ε-贪心和 UCB 先把每个臂各拉一次。）':'(ε-greedy and UCB first pull each arm once.)');
       var drawing='',barLeft=40,barW=40,barBase=360,barTop=70;
       drawing+='<text x="20" y="40" font-size="15">'+(zh?'拉动次数':'Pulls per arm')+'</text>';
       banditArms.forEach(function(p,i){var h=(barBase-barTop)*run.counts[i]/banditSteps,x=barLeft+i*(barW+20);drawing+='<rect x="'+x+'" y="'+(barBase-h).toFixed(1)+'" width="'+barW+'" height="'+h.toFixed(1)+'" fill="'+banditColours[method]+'"/><text x="'+(x+barW/2)+'" y="'+(barBase-h-6).toFixed(1)+'" text-anchor="middle" font-size="13">'+run.counts[i]+'</text><text x="'+(x+barW/2)+'" y="'+(barBase+20)+'" text-anchor="middle" font-size="13">p = '+p+'</text>';});
@@ -756,30 +764,32 @@
       [0,0.5,1].forEach(function(f){var v=niceTop*f;drawing+='<path d="M'+left+','+py(v)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-8)+'" y="'+(py(v)+5)+'" text-anchor="end" font-size="13">'+v.toFixed(0)+'</text>';});
       var legendY=82;
       ['epsilon','ucb','thompson'].forEach(function(m){var rr=banditRuns[m];if(!rr)return;var pts=[];for(var t=0;t<=banditSteps;t+=10)pts.push(px(t).toFixed(1)+','+py(rr.curve[t]).toFixed(1));drawing+='<path d="M'+pts.join('L')+'" stroke="'+banditColours[m]+'" stroke-width="'+(m===method?3:2)+'" fill="none"/><text x="'+(left+12)+'" y="'+legendY+'" font-size="13" fill="'+banditColours[m]+'">'+banditNames[m]+': '+rr.regret.toFixed(1)+'</text>';legendY+=18;});
-      drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+44)+'" text-anchor="middle" font-size="14">'+(zh?'拉动次数；纵轴：累计遗憾':'Pulls; vertical axis: cumulative regret')+'</text>';
+      drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+44)+'" text-anchor="middle" font-size="14">'+(zh?'拉动次数与累积差距':'Cumulative gap by pull number')+'</text>';
       banditRoot.querySelector('svg').innerHTML=drawing;
     }
     banditMethod.addEventListener('change',banditUpdate);banditEps.addEventListener('input',banditUpdate);
     banditRoot.querySelector('[data-bandit-again]').addEventListener('click',function(){banditSeed++;banditUpdate();});
-    banditRoot.querySelector('[data-bandit-reset]').addEventListener('click',function(){banditSeed=1;banditRuns={};banditMethod.value='epsilon';banditEps.value='0.1';banditUpdate();});
+    banditRoot.querySelector('[data-bandit-reset]').addEventListener('click',function(){banditSeed=1;banditMethod.value='epsilon';banditEps.value='0.1';banditUpdate();});
     banditUpdate();
   }
   var gridRoot=document.querySelector('[data-widget="gridworld"]');
   if(gridRoot){
     var gridSize=4,gridGoal='0,3',gridPit='1,2',gridWall='2,1',gridMoves={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]},gridOrder=['N','E','S','W'],gridSides={N:['W','E'],E:['N','S'],S:['E','W'],W:['S','N']},gridV,gridSweeps,gridChanges;
-    gridRoot.innerHTML='<div class="widget-controls"><label>γ<input data-grid-gamma type="number" min="0.5" max="0.99" step="0.01" value="0.9"></label><label>'+(zh?'滑动概率':'Slip probability')+'<input data-grid-slip type="number" min="0" max="0.4" step="0.05" value="0.1"></label><button type="button" data-grid-sweep>'+(zh?'扫描一次':'Sweep')+'</button><button type="button" data-grid-run>'+(zh?'运行到收敛':'Run to convergence')+'</button><button type="button" data-grid-reset>'+(zh?'重置':'Reset')+'</button></div><p class="grid-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 430" role="img" aria-label="'+(zh?'左：4×4 网格，每格显示当前价值和贪心动作的箭头，右上角是目标，旁边是陷阱，灰色格子是墙。右：每次扫描的最大变化（对数坐标）。':'Left: a 4 × 4 grid; each cell shows its current value and an arrow for the greedy action. The goal is top right, the pit beside it, the grey cell a wall. Right: the largest change at each sweep, on a log scale.')+'"></svg>';
+    gridRoot.innerHTML='<div class="widget-controls"><label>γ<input data-grid-gamma type="number" min="0.5" max="0.99" step="0.01" value="0.9"></label><label>'+(zh?'向每侧打滑的概率':'Slip probability per side')+'<input data-grid-slip type="number" min="0" max="0.4" step="0.05" value="0.1"></label><button type="button" data-grid-sweep>'+(zh?'扫描一次':'Sweep')+'</button><button type="button" data-grid-run>'+(zh?'运行到收敛':'Run to convergence')+'</button><button type="button" data-grid-reset>'+(zh?'重置':'Reset')+'</button></div><p class="grid-status" role="status" aria-live="polite"></p><svg class="widget-plot" viewBox="0 0 680 430" role="img" aria-label="'+(zh?'左：4×4 网格，每格显示当前价值和贪心动作的箭头，右上角是目标，旁边是陷阱，灰色格子是墙。右：每次扫描的最大变化（对数坐标）。':'Left: a 4 × 4 grid; each cell shows its current value and an arrow for the greedy action. The goal is top right, the pit beside it, the grey cell a wall. Right: the largest change at each sweep, on a log scale.')+'"></svg>';
     var gridGamma=gridRoot.querySelector('[data-grid-gamma]'),gridSlip=gridRoot.querySelector('[data-grid-slip]');
     function gridKey(r,c){return r+','+c;}
     function gridCells(){var out=[];for(var r=0;r<gridSize;r++)for(var c=0;c<gridSize;c++)if(gridKey(r,c)!==gridWall)out.push([r,c]);return out;}
     function gridStep(r,c,m){var nr=r+gridMoves[m][0],nc=c+gridMoves[m][1];if(nr<0||nr>=gridSize||nc<0||nc>=gridSize||gridKey(nr,nc)===gridWall)return [r,c];return [nr,nc];}
     function gridQ(r,c,m,v,gamma,slip){var total=0;[[1-2*slip,m],[slip,gridSides[m][0]],[slip,gridSides[m][1]]].forEach(function(o){var n=gridStep(r,c,o[1]),k=gridKey(n[0],n[1]),reward=k===gridGoal?1:k===gridPit?-1:0;total+=o[0]*(reward+gamma*v[k]);});return total;}
     function gridBest(r,c,v,gamma,slip){var best=gridOrder[0],bestQ=gridQ(r,c,best,v,gamma,slip);for(var i=1;i<4;i++){var q=gridQ(r,c,gridOrder[i],v,gamma,slip);if(q>bestQ){bestQ=q;best=gridOrder[i];}}return best;}
-    function gridParams(){var gamma=Number(gridGamma.value),slip=Number(gridSlip.value);return (Number.isFinite(gamma)&&gamma>=0.5&&gamma<=0.99&&Number.isFinite(slip)&&slip>=0&&slip<=0.4)?{gamma:gamma,slip:slip}:null;}
+    function gridParams(){var gamma=gridGamma.valueAsNumber,slip=gridSlip.valueAsNumber;return (Number.isFinite(gamma)&&gamma>=0.5&&gamma<=0.99&&Number.isFinite(slip)&&slip>=0&&slip<=0.4)?{gamma:gamma,slip:slip}:null;}
     function gridReset(){gridV={};gridCells().forEach(function(x){gridV[gridKey(x[0],x[1])]=0;});gridSweeps=0;gridChanges=[];}
     function gridSweep(p){var nv={},change=0;gridCells().forEach(function(x){var k=gridKey(x[0],x[1]);if(k===gridGoal||k===gridPit){nv[k]=0;return;}var best=-Infinity;gridOrder.forEach(function(m){var q=gridQ(x[0],x[1],m,gridV,p.gamma,p.slip);if(q>best)best=q;});nv[k]=best;change=Math.max(change,Math.abs(best-gridV[k]));});gridV=nv;gridSweeps++;gridChanges.push(change);return change;}
     function gridDraw(){
       var p=gridParams(),status=gridRoot.querySelector('.grid-status');
-      if(!p){gridRoot.dataset.valid='false';status.textContent=zh?'γ 须在 0.5 到 0.99 之间，滑动概率须在 0 到 0.4 之间。':'γ must be from 0.5 to 0.99 and the slip probability from 0 to 0.4.';gridRoot.querySelector('svg').innerHTML='';return;}
+      if(!p){gridRoot.dataset.valid='false';
+        ['sweeps','change','corner','besideGoalLeft','besideGoalRight'].forEach(function(key){delete gridRoot.dataset[key];});
+        status.textContent=zh?'γ 须在 0.5 到 0.99 之间，滑动概率须在 0 到 0.4 之间。':'γ must be from 0.5 to 0.99 and the slip probability from 0 to 0.4.';gridRoot.querySelector('svg').innerHTML='';return;}
       var last=gridChanges.length?gridChanges[gridChanges.length-1]:null,converged=last!==null&&last<1e-6;
       gridRoot.dataset.valid='true';gridRoot.dataset.sweeps=gridSweeps;gridRoot.dataset.change=last===null?'':last;gridRoot.dataset.corner=gridV[gridKey(3,0)];gridRoot.dataset.besideGoalRight=gridBest(1,3,gridV,p.gamma,p.slip);gridRoot.dataset.besideGoalLeft=gridBest(0,2,gridV,p.gamma,p.slip);
       status.textContent=(gridSweeps===0?(zh?'尚未扫描：所有价值为 0。箭头只看一步。':'No sweeps yet: every value is 0, so the arrows look one step ahead.'):(converged?(zh?'经过 '+gridSweeps+' 次扫描后收敛：最大变化小于 0.000001。':'Converged after '+gridSweeps+' sweeps: the largest change fell below 0.000001.'):(zh?'第 '+gridSweeps+' 次扫描：最大变化 ':'Sweep '+gridSweeps+': largest change ')+last.toFixed(6)+(zh?'。':'.')))+(zh?'左下角的价值为 ':' The bottom-left value is ')+gridV[gridKey(3,0)].toFixed(3)+(zh?'。':'.');
@@ -835,25 +845,27 @@
       return {returns:returns,path:path,reached:reached,online:last.reduce(function(s,v){return s+v;},0)/last.length};
     }
     function cliffUpdate(){
-      var eps=Number(cliffEps.value),alpha=Number(cliffAlpha.value),status=cliffRoot.querySelector('.cliff-status');
-      if(!Number.isFinite(eps)||eps<0||eps>0.3||!Number.isFinite(alpha)||alpha<0.05||alpha>1){cliffRoot.dataset.valid='false';status.textContent=zh?'ε 须在 0 到 0.3 之间，α 须在 0.05 到 1 之间。':'ε must be from 0 to 0.3 and α from 0.05 to 1.';cliffRoot.querySelector('svg').innerHTML='';return;}
+      var eps=cliffEps.valueAsNumber,alpha=cliffAlpha.valueAsNumber,status=cliffRoot.querySelector('.cliff-status');
+      if(!Number.isFinite(eps)||eps<0||eps>0.3||!Number.isFinite(alpha)||alpha<0.05||alpha>1){cliffRoot.dataset.valid='false';
+        ['sarsaOnline','qOnline','sarsaPath','qPath','seed'].forEach(function(key){delete cliffRoot.dataset[key];});
+        status.textContent=zh?'ε 须在 0 到 0.3 之间，α 须在 0.05 到 1 之间。':'ε must be from 0 to 0.3 and α from 0.05 to 1.';cliffRoot.querySelector('svg').innerHTML='';return;}
       // five runs per method: average the returns, and draw the greedy path of the first run that reaches the goal
-      function cliffAverage(method){var list=[],k,e;for(k=0;k<5;k++)list.push(cliffTrain(method,eps,alpha,5*(cliffSeed-1)+k+1));var returns=[];for(e=0;e<cliffEpisodes;e++){var t=0;for(k=0;k<5;k++)t+=list[k].returns[e];returns.push(t/5);}var found=list.filter(function(x){return x.reached;})[0]||list[0];return {returns:returns,path:found.path,reached:found.reached,online:list.reduce(function(a,x){return a+x.online;},0)/5};}
+      function cliffAverage(method){var list=[],k,e;for(k=0;k<5;k++)list.push(cliffTrain(method,eps,alpha,5*(cliffSeed-1)+k+1));var returns=[];for(e=0;e<cliffEpisodes;e++){var t=0;for(k=0;k<5;k++)t+=list[k].returns[e];returns.push(t/5);}var success=list.filter(function(x){return x.reached;}),found=success[0]||list[0];return {returns:returns,path:found.path,reached:found.reached,successes:success.length,online:list.reduce(function(a,x){return a+x.online;},0)/5};}
       var runs={sarsa:cliffAverage('sarsa'),q:cliffAverage('q')};
       function moves(run){return run.reached?(run.path.length-1):null;}
       cliffRoot.dataset.valid='true';cliffRoot.dataset.sarsaOnline=runs.sarsa.online;cliffRoot.dataset.qOnline=runs.q.online;cliffRoot.dataset.sarsaPath=moves(runs.sarsa);cliffRoot.dataset.qPath=moves(runs.q);cliffRoot.dataset.seed=cliffSeed;
-      function describe(name,run){return name+(zh?'：每回合 ':': ')+run.online.toFixed(1)+(zh?'，贪心路径 ':' per episode, greedy path ')+(run.reached?(run.path.length-1)+(zh?' 步':' moves'):(zh?'未到达目标':'does not reach the goal'));}
-      status.textContent=describe('SARSA',runs.sarsa)+(zh?'；':'; ')+describe(zh?'Q 学习':'Q-learning',runs.q)+(zh?'。回报为探索时最近 100 回合的平均值，取 5 次运行（第 ':'. Returns are earned while exploring, averaged over the last 100 episodes of 5 runs (seed block ')+cliffSeed+(zh?' 组种子）。':').');
+      function describe(name,run){return name+(zh?'：每回合 ':': ')+run.online.toFixed(1)+(zh?'，贪心路径 ':' per episode, greedy path ')+(run.reached?(run.path.length-1)+(zh?' 步':' moves'):(zh?'未到达目标':'does not reach the goal'))+(zh?'（5 次中有 ':' (')+run.successes+(zh?' 次到达目标）':' of 5 reach the goal)');}
+      status.textContent=describe('SARSA',runs.sarsa)+(zh?'；':'; ')+describe(zh?'Q 学习':'Q-learning',runs.q)+(zh?'。每种方法都展示首条到达目标的贪心路径，若均未到达则展示第一条。回报取 5 次运行各自最后 100 个训练回合的平均值（第 ':'. Each path shows the first successful greedy run, or the first run if none succeed. Returns average the last 100 training episodes of 5 runs (seed block ')+cliffSeed+(zh?' 组种子）。':').');
       var drawing='',size=40,ox=180,oy=20;
       for(var r=0;r<cliffRows;r++)for(var c=0;c<cliffCols;c++){var x=ox+c*size,y=oy+r*size,cl=cliffIsCliff(r,c),st=r===cliffRows-1&&c===0,go=r===cliffRows-1&&c===cliffCols-1;drawing+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" fill="'+(cl?'#1a2e4a':'#ffffff')+'" stroke="#e2e8f0"/>';}
       drawing+='<text x="'+(ox+size*cliffCols/2)+'" y="'+(oy+size*cliffRows-14)+'" text-anchor="middle" font-size="13" fill="#ffffff">'+(zh?'悬崖 −100':'cliff −100')+'</text>';
       [['sarsa',-5],['q',5]].forEach(function(item){var run=runs[item[0]],pts=run.path.map(function(p){return (ox+p[1]*size+size/2+item[1]).toFixed(1)+','+(oy+p[0]*size+size/2+item[1]).toFixed(1);});drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[item[0]]+'" stroke-width="3" fill="none" stroke-linejoin="round"/>';});
       drawing+='<text x="'+(ox+5)+'" y="'+(oy+(cliffRows-1)*size+14)+'" font-size="13">S</text><text x="'+(ox+(cliffCols-1)*size+5)+'" y="'+(oy+(cliffRows-1)*size+14)+'" font-size="13">G</text>';
       drawing+='<text x="'+(ox+size*cliffCols+16)+'" y="'+(oy+30)+'" font-size="13" fill="'+cliffColours.sarsa+'">SARSA</text><text x="'+(ox+size*cliffCols+16)+'" y="'+(oy+50)+'" font-size="13" fill="'+cliffColours.q+'">'+(zh?'Q 学习':'Q-learning')+'</text>';
-      var left=70,right=660,top=210,bottom=390,low=-100,px=function(e){return left+(right-left)*e/(cliffEpisodes-1);},py=function(v){return top+(bottom-top)*(Math.min(0,Math.max(low,v)))/low;};
+      var left=70,right=660,top=210,bottom=390,low=-100,px=function(e){return left+(right-left)*e/cliffEpisodes;},py=function(v){return top+(bottom-top)*(Math.min(0,Math.max(low,v)))/low;};
       [0,-25,-50,-75,-100].forEach(function(v){drawing+='<path d="M'+left+','+py(v)+'H'+right+'" stroke="#e2e8f0"/><text x="'+(left-8)+'" y="'+(py(v)+5)+'" text-anchor="end" font-size="12">'+v+'</text>';});
-      [0,100,200,300,400,500].forEach(function(e){var x=px(Math.min(e,cliffEpisodes-1));drawing+='<text x="'+x.toFixed(1)+'" y="'+(bottom+18)+'" text-anchor="middle" font-size="12">'+e+'</text>';});
-      ['sarsa','q'].forEach(function(m){var ret=runs[m].returns,pts=[];for(var e=0;e<cliffEpisodes;e++){var lo=Math.max(0,e-19),s=0;for(var j=lo;j<=e;j++)s+=ret[j];pts.push(px(e).toFixed(1)+','+py(s/(e-lo+1)).toFixed(1));}drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[m]+'" stroke-width="2" fill="none"/>';});
+      [0,100,200,300,400,500].forEach(function(e){var x=px(e);drawing+='<text x="'+x.toFixed(1)+'" y="'+(bottom+18)+'" text-anchor="middle" font-size="12">'+e+'</text>';});
+      ['sarsa','q'].forEach(function(m){var ret=runs[m].returns,pts=[];for(var e=0;e<cliffEpisodes;e++){var lo=Math.max(0,e-19),s=0;for(var j=lo;j<=e;j++)s+=ret[j];pts.push(px(e+1).toFixed(1)+','+py(s/(e-lo+1)).toFixed(1));}drawing+='<path d="M'+pts.join('L')+'" stroke="'+cliffColours[m]+'" stroke-width="2" fill="none"/>';});
       drawing+='<text x="'+((left+right)/2)+'" y="'+(bottom+38)+'" text-anchor="middle" font-size="13">'+(zh?'回合；纵轴：每回合回报（20 回合平均，低于 −100 处截断）':'Episodes; vertical axis: return per episode (20-episode average, cut off below −100)')+'</text>';
       cliffRoot.querySelector('svg').innerHTML=drawing;
     }
