@@ -1272,8 +1272,8 @@ Where to go from here:
   was proved, what is trusted, and what the proofs cost.
 - **[Isabelle for model verification](model-verification/index.html)** is an applied project with a
   small model of a lid, an operation on it, an invariant, and a theorem that a translation
-  between two representations preserves meaning, the same kind of theorem as `compile_correct`. It uses
-  Isabelle2025-2.
+  between two representations preserves meaning, the same kind of theorem as `compile_correct`.
+  Use the same Isabelle2026 installation to [try the exercises](model-verification/exercises/).
 
 Module 1 ended its first theory with three activities: compute with `value`, prove with `lemma`, refute
 with Quickcheck. In this module you used all three on a real piece of software, a compiler, and the

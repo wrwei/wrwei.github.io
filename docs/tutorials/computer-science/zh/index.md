@@ -75,13 +75,13 @@ template: formal-methods-zh.html
 
 **14 个模块** · [English](../../formal-methods/index.html) · [中文](../../formal-methods/index_ZH.html)
 
-从逻辑、集合与归纳法开始，在 Isabelle/HOL 中编写能由机器检查的证明。验证函数式程序，证明状态机的不变式，并构建经过验证的编译器。课程提供 117 道带解答的练习和可下载的 Isabelle 理论文件。
+从逻辑、集合与归纳法开始，在 Isabelle/HOL 中编写能由机器检查的证明。验证函数式程序，证明状态机的不变式，并构建经过验证的编译器。课程提供 117 道带解答的练习。还可以[搜索双语术语表](../../formal-methods/glossary_ZH.html)或[查找 Isabelle 消息](../../formal-methods/troubleshooting_ZH.html)。
 
 ### 用 Isabelle 验证模型
 
 **应用项目** · [English](../../formal-methods/model-verification/index.md) · [中文](../../formal-methods/model-verification/zh/index.md)
 
-为开启角度受限的盖子建模。研究打开操作的守卫条件，证明角度始终在允许范围内，并检查模型转换是否保持原有语义。
+为开启角度受限的盖子建模。试用守卫条件，证明不变式，并检查模型转换是否保持角度约束。完成八道练习后，试试[轨迹实验](../../formal-methods/model-verification/zh/exercises.md#trace-lab)。两次运行的角度读数完全相同，被拒绝的请求却不同。两个下载包都可用 Isabelle2026 检查。
 
 ## 计算机系统
 

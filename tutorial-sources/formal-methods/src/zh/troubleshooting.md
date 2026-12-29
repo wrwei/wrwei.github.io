@@ -1,17 +1,17 @@
 ---
 title: 问题排查
-lead: 初学者最常遇到的 Isabelle 消息，按你当时在做的事情分组，每条都说明它的含义、常见原因和解决办法。在本页中搜索你的消息里的几个词即可（按 Ctrl+F，Mac 上按 Cmd+F）。
+lead: 按 Ctrl+F（Mac 上按 Cmd+F），输入 Isabelle 消息中的几个词来查找相应条目。每一条都结合实例说明原因、解决办法和验证方法。
 ---
 
 ## 先做这几件事 {#first}
 
-1. **把光标放在带红色下划线的那一行上**，在 **Output**（输出）面板中读完整条消息。如果有好几个错误，先修正第一个：后面的错误常常是由它引起的。
-2. **读一读剩下的部分。** 很多消息的结尾就是 Isabelle 没能证明的目标。把它和你预想的比较一下：它通常会指出缺少的事实、错误的断言或者出错的步骤。
-3. **勾选 Output 面板中的 Proof state**（证明状态），这样移动光标时就能看到各处的目标（[第 1.6 节](module_01_ZH.html#tour)）。
-4. **先测试断言。** 对一个错误的陈述，无论你怎么做，证明都会失败；`quickcheck` 和 `nitpick` 几秒钟就能找出很多错误的断言（[第 9.9 节](module_09_ZH.html#strategy)）。
-5. **只有红色的消息才算数。** 失败的证明上方出现以 `theorem` 开头的一行，并不表示证明成功了（[第 1.7.5 节](module_01_ZH.html#first-refute)）。
+1. **从第一个错误查起。** 把光标放在带下划线的命令上，在 **Output**（输出）面板中读完整条消息。修正这一处后，后面的错误可能也会消失。
+2. **读一读剩下的目标。** 把假设和结论与你预想的比较一下。遇到陌生的项，检查拼写和类型。
+3. **勾选 Output 面板中的 Proof state**（证明状态）。在命令之间移动光标，比较前后的变化（[第 1.6 节](module_01_ZH.html#tour)）。
+4. **测试断言。** 一种证明方法失败了，单凭这一点还不能判断陈述的真假。试试 `quickcheck` 和 `nitpick`。检查候选反例是否满足所有假设，却使结论不成立（[第 9.9 节](module_09_ZH.html#strategy)）。
+5. **等检查结束。** 即使错误消息上方出现了以 `theorem` 开头的一行，也要确认最后一条证明命令是否成功。还要留意警告，特别是遗漏情形的警告。`oops` 表示放弃证明，`sorry` 表示暂时接受未证的结论，两者都没有完成证明（[第 1.7.5 节](module_01_ZH.html#first-refute)）。
 
-下面的消息都摘自各个模块，是 Isabelle2026 在那里实际打印出来的。消息中的目标属于模块里的例子；你看到的会是你自己的目标。⌂ 标出一个位置：在 Isabelle/jEdit 中，它是一个链接，指向消息所涉及的那段文本。Isabelle 的消息只有英文，下文在第一次出现时给出中文翻译。如果实在卡住了，Isabelle 社区会在 isabelle-users 邮件列表、Zulip 聊天室和 Stack Overflow 上回答问题。
+下面的例子取自 Isabelle2026 的消息。你看到的目标、变量名和换行位置可能不同。在 Isabelle/jEdit 中，点击 ⌂ 可以跳到消息指向的位置。需要帮助时，可到 [Isabelle 官网](https://isabelle.in.tum.de/)查找社区求助渠道。提问时请附上 Isabelle 版本、导入的理论和一个能复现错误的小例子。
 
 ## 理论与文件 {#theory}
 
@@ -21,7 +21,7 @@ lead: 初学者最常遇到的 Isabelle 消息，按你当时在做的事情分�
 Bad theory name "First" for file "Scratch.thy"⌂
 ```
 
-意思是：对文件“Scratch.thy”来说，理论名“First”不正确。`theory` 后面的名字和文件名不一致。理论 `First` 必须放在文件 `First.thy` 中。按理论名保存文件，或者把 `theory` 后面的名字改成与文件名一致（[第 1.7.1 节](module_01_ZH.html#first-file)）。
+`theory` 后面的名字必须与去掉 `.thy` 扩展名后的文件名一致。把本例中的理论另存为 `First.thy`，或者保留文件名 `Scratch.thy`，把文件开头改成 `theory Scratch`（[第 1.7.1 节](module_01_ZH.html#first-file)）。
 
 ### Bad context for command（命令的上下文不正确） {#bad-context}
 
@@ -29,9 +29,9 @@ Bad theory name "First" for file "Scratch.thy"⌂
 Bad context for command "lemma"⌂
 ```
 
-一条应该位于理论顶层的命令出现时，前一个证明还没有结束。
+Isabelle 在当前上下文中无法执行这条命令。先往回检查前面的证明步骤。
 
-- **apply 脚本没有 `done`。** 下一个 `lemma` 会被拒绝。在最后一个 `apply` 之后加上 `done`，或者用 `oops` 放弃这个证明（[第 7.8.4 节](module_07_ZH.html#errors-forget)）。
+- **`apply` 脚本少了 `done`。** Isabelle 会拒绝下一条 `lemma`。如果已经没有子目标，在最后一个 `apply` 后加上 `done`。如果还有，先完成剩下的子目标，或者用 `oops` 放弃这条证明（[第 7.8.4 节](module_07_ZH.html#errors-forget)）。
 - **带编号的情形名没有加引号。** 在用计算归纳写的 Isar 证明中，`3.IH` 不会被当作一个名字，Isabelle 会报告一条令人困惑的错误，例如 `Bad context for command "qed"`（命令“qed”的上下文不正确）。请写成 `"3.IH"`（[第 11.5.3 节](module_11_ZH.html#f-induct)）。
 
 如果没有结束的证明是理论中的最后一个，被拒绝的就会是 `end`，消息是 [Illegal application of proof command in "prove" mode](#illegal-prove)。
@@ -43,7 +43,7 @@ Outer syntax error⌂: name expected,
 but keyword file⌂ was found
 ```
 
-这条消息说，Isabelle 在需要名字的地方读到了关键字 `file`。有些英文单词是 Isabelle 命令语言的关键字，`file` 就是其中之一。换一个名字，例如 `doc`（[第 3.8 节](module_03_ZH.html#types)）。
+读到 `typedecl file` 时，Isabelle 需要一个类型名，看到的却是命令语言的关键字 `file`。换一个尚未使用的名字，例如 `doc`，同时修改理论中引用该类型的地方（[第 3.8 节](module_03_ZH.html#types)）。
 
 ## 语法与类型 {#syntax}
 
@@ -55,7 +55,7 @@ at "∧ C"
 Failed to parse prop
 ```
 
-引号之间的文本不是一个合乎语法的陈述；`at "∧ C"` 指出 Isabelle 读到哪里停了下来，“Failed to parse prop”的意思是“未能解析 prop”。常见原因是在公式内部写了 ⟹：⟹ 属于 Pure，只能出现在陈述的最外层。在公式内部要写 ⟶（[第 7.1.3 节](module_07_ZH.html#meta-def)）。
+Isabelle 认出了命令，但无法解析引号中的命题（“Failed to parse prop”）。读到 `(A ⟹ B) ∧ C` 中的 `∧ C` 时，解析就停了。`∧` 两边都应是类型为 `bool` 的 HOL 公式，而 Pure 规则 `A ⟹ B` 的类型是 `prop`。要把一个 HOL 蕴涵式与 `C` 合取，应写成 `(A ⟶ B) ∧ C`。写 `A ∧ B ⟹ C` 这样的规则时才用 `⟹`（[第 7.1.3 节](module_07_ZH.html#meta-def)）。
 
 ### Clash of types: incompatible operand type（类型冲突：操作数类型不兼容） {#type-clash}
 
@@ -68,12 +68,12 @@ Operator:  Suc :: nat ⇒ nat
 Operand:   True :: bool
 ```
 
-“Type unification failed”的意思是“类型合一失败”。这里，传给函数（**Operator**，运算符）的参数（**Operand**，操作数）类型不对。“Clash of types”（类型冲突）列出了无法变得相同的两个类型（[第 8.1.4 节](module_08_ZH.html#type-errors)）。
+先看 **Operator**（运算符）一行。这里 `Suc :: nat ⇒ nat` 要求参数是自然数。**Operand**（操作数）一行却显示 `True` 的类型是 `bool`。这两种类型无法合一，所以出现 “Type unification failed”（类型合一失败）（[第 8.1.4 节](module_08_ZH.html#type-errors)）。
 
-- **参数的类型不对**，例如 `Suc True`；或者参数的顺序不对，例如 `owns report alice`（[第 3.8 节](module_03_ZH.html#types)）。用 `term` 查看类型。
+- **参数类型或顺序有误。** 试着用 `Suc 0` 替换 `Suc True`。怀疑两个参数放反了，可以用 `term` 查看函数的类型。在模块 3 中，`term "owns"` 表明第一个参数是用户，应把 `owns report alice` 改为 `owns alice report`（[第 3.8 节](module_03_ZH.html#types)）。
 - **缺少括号。** 函数应用向左结合，所以 `Suc Suc 0` 的意思是 `(Suc Suc) 0`。应写成 `Suc (Suc 0)`（[第 8.2.2 节](module_08_ZH.html#currying)）。
-- **该用 ⊆ 的地方用了 ∈。** `{1} ∈ {1, 2 :: nat}` 问的是一个集合是不是一个数集的元素。应写成 `{1} ⊆ {1, 2}` 或 `1 ∈ {1, 2}`（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
-- **用了教科书上的集合记法。** 在 Isabelle 中 `|` 是 ∨ 的一种输入方式，所以 `{x | x < (5::nat)}` 会让 `nat` 和 `bool` 冲突。应写成带点的 `{x. x < 5}`（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
+- **要问的是元素还是子集？** `{1, 2 :: nat}` 的元素是数，因此 `{1} ∈ {1, 2 :: nat}` 中的类型不匹配。表示包含关系用 `{1} ⊆ {1, 2 :: nat}`，表示元素属于集合用 `1 ∈ {1, 2 :: nat}`（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
+- **用了教科书上的集合记法。** 在 `{x | x < (5::nat)}` 中，Isabelle 把 `|` 读作析取，这就要求 `x` 既是布尔值又是自然数。应写成 `{x. x < (5::nat)}`。若想用 `value` 枚举元素，另见[类型类约束错误](#wellsortedness)（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
 
 ### Clash of types: operator not of function type（类型冲突：运算符不是函数类型） {#not-function}
 
@@ -86,12 +86,12 @@ Operator:  rev [1, 2] :: nat list
 Operand:   [3::??'a] :: ??'a list
 ```
 
-给一个不是函数的东西提供了参数。`_ ⇒ _` 代表“某个函数类型”，`??'a` 代表 Isabelle 还没有确定的类型（[第 8.1.4 节](module_08_ZH.html#type-errors)）。
+Isabelle 需要某个函数类型 `_ ⇒ _`，实际得到的却是列表类型。这里的 `??'a` 表示尚未确定的类型（[第 8.1.4 节](module_08_ZH.html#type-errors)）。
 
-- **参数太多**，例如 `rev [1, 2] [3]`：`rev` 只接受一个列表。
-- **同一个谓词在不同地方的参数个数不同**，例如 `P x ⟶ P x y`。让每个谓词在各处的参数个数都相同（[第 3.8 节](module_03_ZH.html#types)）。
+- **多传了一个参数。** 在 `rev [1, 2::nat] [3]` 中，第一次应用就已经返回了列表。再传入 `[3]`，就等于把列表当成了函数。要把这三个数一起反转，写成 `rev [1, 2, 3::nat]`。
+- **同一谓词的用法前后矛盾。** 在 `P x ⟶ P x y` 中，左边要求 `P x` 是布尔值，右边却把它当作函数作用于 `y`。先确定 `P` 接受哪些参数，再在需要真值的地方把参数补齐（[第 3.8 节](module_03_ZH.html#types)）。
 
-### No type arity（没有类型元数） {#no-type-arity}
+### No type arity（缺少类型类实例） {#no-type-arity}
 
 ```text
 Type unification failed: No type arity light :: numeral
@@ -102,7 +102,7 @@ Operator:  next_light :: light ⇒ light
 Operand:   3::??'a :: ??'a
 ```
 
-类型 `light` 不属于类型类 `numeral`（拥有数字的类型组成的类），所以 `3` 不能表示信号灯状态。arity（元数）是 Isabelle 关于“某个类型属于某个类型类”的记录。传入符合函数参数类型的值，例如 `Red`（[第 8.6.2 节](module_08_ZH.html#classes)）。
+`next_light` 要求参数的类型是 `light`。这个类型不是 `numeral` 类的实例，所以 `3` 不能表示信号灯状态。这里的 “No type arity” 表示缺少说明该类型属于这个类的声明。请使用构造子，例如 `Red`（[第 8.6.2 节](module_08_ZH.html#classes)）。
 
 ### Variable not of sort（变量不满足类型类约束） {#not-of-sort}
 
@@ -115,7 +115,7 @@ Operator:  (≤) :: ??'a ⇒ ??'a ⇒ bool
 Operand:   x :: 'a
 ```
 
-函数对类型变量所表示的类型使用了 `≤`，但这个变量可以代表任何类型，包括不支持 `≤` 的类型。把类型变量限制在相应的类型类中，例如用 `'a::linorder` 指定全序类型（[第 12.2.1 节](module_12_ZH.html#isort-program)）。
+签名中的 `'a` 可以代表任意类型，但 `≤` 要求类型属于 `ord` 类。这个类提供比较操作。排序证明还需要全序的性质，因此在签名中用 `'a::linorder`（[第 12.2.1 节](module_12_ZH.html#isort-program)）。
 
 ### Wellsortedness error（类型类约束错误） {#wellsortedness}
 
@@ -125,11 +125,11 @@ Type 'a not of sort term_of
 Cannot derive subsort relation numeral < term_of
 ```
 
-要求某个类型属于某个类型类，但 Isabelle 无法确认这一点。对 `value "2 + 2"` 来说，Isabelle 对 `2 + 2` 的类型只知道它有数字，而 `value` 需要一个它能打印其值的类型（[第 8.6.2 节](module_08_ZH.html#classes)）。
+在 `value "2 + 2"` 中，Isabelle 只推断出结果类型属于 `numeral` 类。为了显示计算结果，`value` 需要把结果转换回一个项。属于 `numeral` 类并不能保证该类型提供所需的 `term_of` 操作（[第 8.6.2 节](module_08_ZH.html#classes)）。
 
-- **数字缺少类型标注。** 加上类型标注：`value "2 + 3 :: nat"`（[第 1.7.2 节](module_01_ZH.html#first-compute)）。
+- **数字缺少类型标注。** 指明你想用的类型。例如，`value "2 + 2 :: nat"` 返回 `4`（[第 1.7.2 节](module_01_ZH.html#first-compute)）。
 - **在无限论域上用集合描述式求值。** 例如，`{x. x < (5::nat)}` 只包含五个数，但 `value` 按这种写法没有可供枚举的有限范围，因而会报告 `not of sort enum`（不属于可枚举类型类）。请显式给出有限的取值范围，例如 `{x ∈ {0..10::nat}. x < 5}`（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
-- **对在 `nat` 上做量化的定义使用 `export_code`。** 若必须枚举所有自然数，同样无法直接生成可执行代码（[第 8.8 节](module_08_ZH.html#codegen)）。
+- **为含有自然数量词的定义生成代码。** 用 `export_code` 直接翻译以 `nat` 为论域的 `∀n::nat. n < k` 会要求枚举所有自然数。但取 `n = k` 时，不等式就不成立了。可以据此证明一条对所有 `k` 都返回 `False` 的代码等式（[第 8.8 节](module_08_ZH.html#codegen)）。
 
 ### Undefined type name（未定义的类型名） {#undefined-type}
 
@@ -137,7 +137,7 @@ Cannot derive subsort relation numeral < term_of
 Undefined type name: "lights"
 ```
 
-签名中的某个类型名拼错了：这里把 `light` 写成了 `lights`。改正这个名字（[第 8.4.4 节](module_08_ZH.html#names)）。
+检查类型签名和导入的理论。这里把 `light` 拼成了 `lights`。还要确认前面已经声明了 `light`，并且该声明通过了检查（[第 8.4.4 节](module_08_ZH.html#names)）。
 
 ### Error in record input（记录输入错误） {#record-input}
 
@@ -147,7 +147,7 @@ exception TERM raised⌂:
   ??.cars = Amber::<position>
 ```
 
-意思是：记录输入错误，还需要更多字段。用 `=` 时，Isabelle 把 `⦇cars = Amber⦈` 当作一个记录值，而记录值必须列出所有字段。更新要用 `:=`：写成 `start⦇cars := Amber⦈`（[第 13.4.1 节](module_13_ZH.html#records)）。
+用 `=` 时，Isabelle 把 `⦇cars = Amber⦈` 当作一个新记录。过街模型的记录还需要 `peds` 和 `req` 两个字段。如果只想改动 `start` 的一个字段，写成 `start⦇cars := Amber⦈`，其余字段保持原值（[第 13.4.1 节](module_13_ZH.html#records)）。
 
 ### value 原样返回了你的项 {#value-unevaluated}
 
@@ -156,7 +156,7 @@ exception TERM raised⌂:
   :: "'a"
 ```
 
-没有报错，但也没有结果。拼错的名字是一个自由变元，`value` 无法对它求值；答案中的类型变量 `'a` 就是信号。Isabelle/jEdit 用蓝色显示自由变元。改正这个名字（[第 8.1.3 节](module_08_ZH.html#value)）。
+这里的 `lenght` 没有声明，Isabelle 把它当作自由变元，没有可供求值的定义。结果类型 `'a` 提供了线索，但多态本身没有错。用 `term "lenght"` 和 `term "length"` 比较两者的类型，再改正拼写。这个列表的长度是 `2`（[第 8.1.3 节](module_08_ZH.html#value)）。
 
 ### Isabelle 对公式的理解与你不同 {#reading}
 
@@ -166,11 +166,11 @@ goal (1 subgoal):
  1. (A = B ∧ C) = (A = (B ∧ C))
 ```
 
-没有报错：陈述的意思与你想的不一样。把它写成引理，然后读一读目标：Isabelle 显示目标时只保留起作用的括号。
+从目标中可以看出 Isabelle 如何给项分组。试取 `A = False`、`B = True` 和 `C = False`。左边的合取式为假，因为 `C` 为假。右边的 `B ∧ C` 也为假，恰好与 `A` 相等，所以右边的等式为真。
 
-- `=` 比 ∧ 和 ∨ 结合得更紧，而 ⟷ 和 ⟶ 一样结合得很松；Isabelle 把 ⟷ 显示为 `=`。在项之间写 `=`，在公式之间写 ⟷（[第 3.6 节](module_03_ZH.html#equality)）。
-- ¬A ∧ B 是 (¬A) ∧ B；⟶ 和 ⟷ 的优先级相同，混用时请写上括号（[第 2.2.2 节](module_02_ZH.html#priorities)）。
-- 量词的辖域向右延伸得尽可能远：∀x. P x ⟶ Q x 就是 ∀x. (P x ⟶ Q x)（[第 3.2.4 节](module_03_ZH.html#scope)）。
+- **等号还是等价符号？** 对布尔值来说，`=` 和 `⟷` 含义相同，Isabelle 也都显示为 `=`。但两者的优先级不同。`A = B ∧ C` 先结合等号两边的项，`A ⟷ B ∧ C` 则先结合合取式（[第 3.6 节](module_03_ZH.html#equality)）。
+- **否定与蕴涵。** `¬A ∧ B` 表示 `(¬A) ∧ B`。`⟶` 和 `⟷` 的优先级相同，混用时请加上括号（[第 2.2.2 节](module_02_ZH.html#priorities)）。
+- **量词的辖域。** 量词的辖域尽可能向右延伸，因此 `∀x. P x ⟶ Q x` 表示 `∀x. (P x ⟶ Q x)`（[第 3.2.4 节](module_03_ZH.html#scope)）。
 
 ## 定义与终止性 {#definitions}
 
@@ -194,11 +194,13 @@ a:  <=
 Could not find lexicographic termination order.
 ```
 
-`fun` 没能证明递归会终止，因此拒绝了这个定义；开头几行只是宣布这个常量，之后它并没有被定义。从下往上读这条消息：**Calls**（调用）列出递归调用（`~>` 表示“调用”），**Measures**（度量）列出尝试过的度量，**Result matrix**（结果矩阵）对每个调用和每个度量说明它是严格变小（`<`）、不增大（`<=`）、两者都无法证明（`?`），还是已知增大（`F`）。**Unfinished subgoals**（未完成的子目标）是 Isabelle 没能证明的命题（[第 8.7.2 节](module_08_ZH.html#termination-messages)）。
+`fun` 没能证明递归会终止，因此拒绝了这一定义。开头的 `consts` 消息并不表示已经有了可用的定义。**Calls**（调用）中的 `n ~> n` 说明函数用同一个参数调用自己。**Measures**（度量）只列出了 `size`。**Result matrix**（结果矩阵）中的 `<=` 表示大小不会增加，但这里需要严格减小。**Unfinished subgoals**（未完成的子目标）中的 `(a, 1, <)` 正是要证明它严格减小，这个目标化简后成了 `False`。
 
-- **递归确实不会终止**，例如 `bad n = bad n + 1`。这样的等式可以证明 `0 = 1`；请重新考虑这个定义（[第 5.7.1 节](module_05_ZH.html#why-terminate)）。
+更大的矩阵中，每行对应一次递归调用，每列对应一个度量。`<` 表示严格减小，`<=` 表示不增加，`?` 表示两种比较都没能证明，`F` 表示连“不增加”这个条件都化简成了假。单凭搜索失败还不能断定递归不会终止（[第 8.7.2 节](module_08_ZH.html#termination-messages)、[函数定义手册第 4 节](https://isabelle.in.tum.de/doc/functions.pdf)）。
+
+- **等式本身有矛盾。** 如果函数的值是自然数，`bad n = bad n + 1` 就意味着一个数等于自己的后继。这样的函数不存在。请重新检查每次递归调用应当计算什么（[第 5.7.1 节](module_05_ZH.html#why-terminate)）。
 - **缺少基础情形。** `sum_down n = sum_down (n - 1) + n` 在 0 处会永远调用自己，因为在 `nat` 上 `0 - 1 = 0`。用模式 `0` 和 `Suc n` 来写（[第 5.7.3 节](module_05_ZH.html#no-measure)）。
-- **函数会终止，但不是靠某个参数的大小变小**，例如交通灯上的 `wait`。改写函数，使终止性一目了然，例如借助库函数；或者用 `function` 自己证明终止性（[第 8.7.3 节](module_08_ZH.html#termination-help)）。
+- **递归会终止，但自动选取的度量不合适。** 在 `wait` 中，每种灯色的大小都是 0，而到绿灯还需改变灯色的次数却在递减。可以用长度有界的轨迹改写这个函数，或用 `function` 选取合适的度量，自己证明终止性（[第 8.7.3 节](module_08_ZH.html#termination-help)）。
 
 ### Missing patterns in function definition（函数定义中缺少模式） {#missing-patterns}
 
@@ -207,7 +209,7 @@ Missing patterns in function definition:
 top_value Empty = undefined
 ```
 
-这是一条警告：等式没有覆盖每个构造子。Isabelle 用 `undefined` 补全了这个函数，所以函数在那里的值是未指定的，`value` 对它求值时会以 [exception Match raised](#exception-match) 停止。补上缺少的等式，或者返回一个选项值，例如 `None`（[第 8.4.3 节](module_08_ZH.html#patterns)）。`primrec` 遇到缺少的构造子时会给出警告 `No equation for constructor "Empty"`（构造子“Empty”没有等式）。
+这条警告表示模式没有覆盖所有输入。这里 `fun` 用 `top_value Empty = undefined` 补全了定义。在 HOL 中，结果仍然存在，但具体的值没有指定。生成的代码却没有匹配这个输入的分支，求值时可能出现 [exception Match raised](#exception-match)。补上 `Empty` 的情形，或者把结果类型改成选项类型，空栈返回 `None`，栈顶元素是 `x` 时返回 `Some x`（[第 8.4.3 节](module_08_ZH.html#patterns)）。`primrec` 对应的警告是 `No equation for constructor "Empty"`（构造子“Empty”没有等式）。
 
 ### exception Match raised（抛出了 Match 异常） {#exception-match}
 
@@ -215,7 +217,7 @@ top_value Empty = undefined
 exception Match raised⌂
 ```
 
-`value` 遇到了一个未指定的值，没有等式可以用：上面的 `top_value Empty`、`hd []`，或者 `n` 超出列表末尾的 `xs ! n`。这里的 ⌂ 指向生成的程序，而不是你的理论。处理缺少的情形，或者确保 `xs` 不为空并且 `n < length xs`（[第 8.4.3 节](module_08_ZH.html#patterns)、[第 8.5.2 节](module_08_ZH.html#comprehension)）。
+生成的程序找不到与输入匹配的分支。这里 `value` 试图计算一个在 HOL 中没有指定具体值的结果。遇到 `top_value Empty`，要处理空栈的情形。使用 `hd xs` 前要确认 `xs` 非空。使用 `xs ! n` 前要检查 `n < length xs`。下标从 0 开始，`n = length xs` 就已经越界。这里的 ⌂ 指向生成的程序（[第 8.4.3 节](module_08_ZH.html#patterns)、[第 8.5.2 节](module_08_ZH.html#comprehension)）。
 
 ### Equation is redundant（等式是多余的） {#redundant}
 
@@ -225,7 +227,7 @@ is_red2 Red =
 True
 ```
 
-意思是：等式是多余的（已被前面的子句覆盖）。`fun` 使用第一个匹配的等式。一般的等式写在具体的等式前面，就会把后者遮住。把具体的等式写在前面（[第 8.4.3 节](module_08_ZH.html#patterns)）。
+`fun` 使用第一个匹配的等式。`is_red2 l = False` 已经覆盖了 `Red`，写在它后面的 `Red` 分支就永远用不上了。把针对 `Red` 的等式移到前面（[第 8.4.3 节](module_08_ZH.html#patterns)）。
 
 ### Constructor pattern missing（缺少构造子模式） {#constructor-pattern}
 
@@ -235,7 +237,7 @@ Constructor pattern missing in left-hand side at
   False
 ```
 
-意思是：等式左边缺少构造子模式。`primrec` 要求每个构造子一个等式，每个等式的模式都是作用于变量的构造子；单独一个变量不算这样的模式。为每个构造子写一个等式，或者改用 `fun`（[第 8.4.3 节](module_08_ZH.html#patterns)）。
+在按构造子分类的参数位置，`primrec` 要求使用构造子模式，例如 `Red` 或 `Push x xs`。这里不能用单个变量 `l` 匹配全部剩余情形。要覆盖所有情形，可以为每个构造子各写一个等式，或者改用 `fun`，把匹配其余情形的等式写在最后（[第 8.4.3 节](module_08_ZH.html#patterns)）。
 
 ### Variable occurs on right hand side only（变量只出现在右边） {#rhs-only}
 
@@ -248,7 +250,7 @@ Variable "duraton" occurs on right hand side only:
     ls
 ```
 
-右边的某个名字不是常量，因此 Isabelle 将它视为变量，但等式左边没有相应的变量。这通常是拼错的函数名，这里把 `duration` 写成了 `duraton`（[第 8.4.4 节](module_08_ZH.html#names)）。
+右边的 `duraton` 被读成了自由变元，左边的参数无法确定它的值。检查是否遗漏了参数或拼错了常量名。本例中的函数名应为 `duration`（[第 8.4.4 节](module_08_ZH.html#names)）。
 
 ### Bad arguments on lhs（左边的参数不正确） {#bad-lhs}
 
@@ -261,7 +263,7 @@ The error(s) above occurred in definition:
  Red"
 ```
 
-`definition` 不接受模式：它的左边是作用于变量的常量。用 `fst` 和 `snd`、`case` 表达式，或者改用接受模式的 `fun`（[第 8.4.1 节](module_08_ZH.html#definition)）。
+在 `definition` 的等式左边，各个参数必须是互不相同的变元。把 `safe2 (a, b)` 换成 `safe2 p`，在右边用 `fst p` 和 `snd p` 取出两个分量。也可以在右边用 `case` 拆开 `p`，或改用允许模式匹配的 `fun`（[第 8.4.1 节](module_08_ZH.html#definition)）。
 
 ### 归纳定义的 Proof failed（证明失败） {#inductive-mono}
 
@@ -272,7 +274,7 @@ The error(s) above occurred for the goal statement⌂:
 mono (λp x. ∃n. x = Suc n ∧ ¬ p n)
 ```
 
-被定义的谓词以否定的形式出现在它自己某条规则的前提中。规则必须是单调的，这就是目标 `mono (…)` 所说的，而否定的前提破坏了这一点。你屏幕上目标的细节可能有所不同。改写规则，不要对被定义的谓词取否定（[第 11.6.4 节](module_11_ZH.html#versus)）。
+目标 `mono (…)` 要求证明单调性，即给 `p` 增加事实后，规则原先能推出的结论仍然成立。这里做不到。若 `p 0` 为假，根据 `¬ p 0`，结果中应包含 `Suc 0`。把 `0` 加入 `p` 后，这个结论反而消失了。请改写规则。如果每一步都要用到前一个数对应的真值，可以考虑按自然数递归定义（[第 11.6.4 节](module_11_ZH.html#versus)、[Isar 参考手册第 11.1 节](https://isabelle.in.tum.de/doc/isar-ref.pdf)）。
 
 ### No code equations（没有代码等式） {#no-code-equations}
 
@@ -281,7 +283,7 @@ No code equations for ev,
 requested by dependencies
 ```
 
-归纳定义默认不会为谓词生成可执行的代码等式，因此 `value` 和 Quickcheck 无法直接运行这里的 `ev`。改用它的规则来证明关于它的事实，用 Nitpick 搜索反例；如果需要计算，就定义一个递归函数（[第 11.6.4 节](module_11_ZH.html#versus)、[第 13.5.1 节](module_13_ZH.html#fails)）。
+`inductive` 声明提供的是逻辑规则。这里的 `ev` 默认没有可执行的代码等式，因此 `value` 和 Quickcheck 无法直接运行它。证明时可以用 `ev.intros`，搜索反例时可试用 Nitpick。如果需要计算，可以定义一个递归的判定函数，并证明它与 `ev` 等价（[第 11.6.4 节](module_11_ZH.html#versus)、[第 13.5.1 节](module_13_ZH.html#fails)）。
 
 ## 失败的证明 {#proofs}
 
@@ -293,13 +295,13 @@ goal (1 subgoal):
  1. ((A ⟶ B) ⟶ A) ⟶ A
 ```
 
-`by` 后面的方法对目标什么也做不了，消息原样显示了目标。对 `simp` 来说，这表示化简没有使目标发生变化；对 `auto` 来说，表示它无法改变目标；`blast` 和 `linarith` 找不到证明时也会给出这条消息（[第 2.4 节](module_02_ZH.html#classify)、[第 9.2.4 节](module_09_ZH.html#modifiers)、[第 9.5 节](module_09_ZH.html#arith)）。
+初始方法失败了，所以你看到的是原来的目标。这里 `simp` 没能改写皮尔士定律，但在经典逻辑 HOL 中可以用 `by blast` 证明它。`blast`、`linarith` 等方法失败时，可能不会显示任何中间步骤（[第 2.4 节](module_02_ZH.html#classify)、[第 9.2.4 节](module_09_ZH.html#modifiers)、[第 9.5 节](module_09_ZH.html#arith)）。
 
-- **定义没有展开。** `definition` 的等式不是化简规则：写成 `simp add: safe_def`（[第 8.4.1 节](module_08_ZH.html#definition)）。
-- **方法不对路。** 重写不能证明所有的重言式：逻辑问题试 `blast` 或 `auto`，搜索中需要重写时试 `fastforce`，算术问题试 `presburger` 或 `arith`（[第 9.4 节](module_09_ZH.html#classical)、[第 9.5 节](module_09_ZH.html#arith)）。
+- **定义没有展开。** 默认情况下，`definition` 不把定义等式注册为化简规则。试试 `simp add: safe_def`（[第 8.4.1 节](module_08_ZH.html#definition)）。
+- **方法不适合当前目标。** 逻辑问题可以试 `blast` 或 `auto`。搜索中需要重写时，试试 `fastforce`。遇到自然数或整数上的线性算术问题，可以试 `presburger` 或 `arith`（[第 9.4 节](module_09_ZH.html#classical)、[第 9.5 节](module_09_ZH.html#arith)）。
 - **缺少一条引理。** 用 `find_theorems` 找到它，再用 `simp add:` 传进去，或者让 Sledgehammer 去找（[第 9.6 节](module_09_ZH.html#find)、[第 9.8 节](module_09_ZH.html#sledgehammer)）。
 - **数字遇到 `Suc` 模式。** `simp` 不会把 `2` 与 `Suc n` 匹配；加上 `numeral_eq_Suc`（[第 8.6.2 节](module_08_ZH.html#classes)）。
-- **类型没有确定。** 在 `x + 0 = x` 中，`x` 的类型只知道有 `+` 和 `0`，别的一无所知。加上标注：`x + 0 = (x::nat)`（[第 8.6.2 节](module_08_ZH.html#classes)）。
+- **类型过于宽泛。** 在 `x + 0 = x` 中，类型只需提供 `+` 和 `0`，单凭这两个符号推不出零是加法单位元。如果指的是自然数，写成 `x + 0 = (x::nat)`（[第 8.6.2 节](module_08_ZH.html#classes)）。
 - **断言是错的。** 用 `quickcheck` 和 `nitpick` 测试它（[第 9.7 节](module_09_ZH.html#refute)）。
 
 ### Failed to finish proof（未能完成证明） {#finish-proof}
@@ -310,12 +312,12 @@ goal (1 subgoal):
  1. n + n = n * n
 ```
 
-方法取得了一些进展，但没有证明目标；消息显示了剩下的部分。在 `done` 处，消息写作 `Failed to finish proof:`，并列出剩下的子目标（[第 1.7.5 节](module_01_ZH.html#first-refute)、[第 7.8.3 节](module_07_ZH.html#errors-done)）。
+尝试证明后还有子目标没有解决。这里 `simp` 展开了 `double n`，剩下的就是上面的等式。在 `done` 处看到这条消息时，列出的是前面各步 `apply` 没能解决的子目标（[第 1.7.5 节](module_01_ZH.html#first-refute)、[第 7.8.3 节](module_07_ZH.html#errors-done)）。
 
-- **断言是错的**，就像这里：`n + n = n * n` 一般并不成立。修正陈述，或者用 `oops` 放弃它。
+- **断言有误。** 取 `n = 1`，则 `n + n = 2`，而 `n * n = 1`。修正陈述，或把失败的证明换成 `oops`，放弃这条断言。
 - **没有把某个事实传给方法。** 方法不会自动使用所有局部事实（[第 10.3.3 节](module_10_ZH.html#facts-visible)），另见[下面的条目](#not-passed)。
-- **等式的方向反了。** 对化简器来说，`u = v` 和 `v = u` 是不同的项。按定义产生的方向来陈述引理（[第 9.2.3 节](module_09_ZH.html#simp-rules)）。
-- **假设中有 `case` 或 `if`。** 用 `split: option.splits` 或 `split: if_splits` 拆分它（[第 9.3.3 节](module_09_ZH.html#splits)）。
+- **重写方向反了。** 要重写 `u`，规则左边就得能匹配 `u`。检查目标里出现的是等式哪一边。必要时用 `simp flip: name` 传入反向等式（[第 9.2.3 节](module_09_ZH.html#simp-rules)）。
+- **假设中有条件分支。** 若 `case` 处理的是选项类型，试试 `simp split: option.splits`。若是 `if`，试试 `simp split: if_splits`（[第 9.3.3 节](module_09_ZH.html#splits)）。
 - **递归函数作用于一个变量**，例如 `sum_upto n`：当 `n` 的构造子未知时，定义等式无法匹配，试试归纳法（[第 5.4.1 节](module_05_ZH.html#simp-not-enough)）。
 - **`done` 时还剩下子目标。** `done` 自己什么也不证明；补上缺少的步骤。
 
@@ -327,13 +329,13 @@ goal (1 subgoal):
  1. ⋀a xs. sumacc xs 0 = sum_list xs ⟹ sumacc xs a = a + sum_list xs
 ```
 
-基础情形或归纳步骤无法由定义和归纳假设完成。把 ⟹ 左边的归纳假设和结论比较一下：两者的差别指出了需要改动的地方（[第 11.1.2 节](module_11_ZH.html#stuck-isabelle)）。[速查表](cheatsheet_ZH.html#induction)中有一张补救办法的表。
+这里卡在了归纳步骤。比较 `⟹` 左边的归纳假设和右边的结论。归纳假设只涉及 `sumacc xs 0`，结论却需要处理任意 `a` 对应的 `sumacc xs a`（[第 11.1.2 节](module_11_ZH.html#stuck-isabelle)）。[速查表](cheatsheet_ZH.html#induction)列出了常见的解决办法。
 
 - **对错误的变量做了归纳。** 应该对函数拆开的那个参数做归纳（[第 5.5.1 节](module_05_ZH.html#list-induction)）。
-- **缺少一条引理。** 目标中有一个没有等式能重写的项，就需要一条关于它的引理，先证明它，再用 `simp add:` 传入，或在适合自动化简时声明为 `[simp]`（[第 5.5.3 节](module_05_ZH.html#lemmas)、[第 11.3 节](module_11_ZH.html#lemmas)）。
-- **归纳假设固定了一个值，而归纳步骤需要它变化**，例如上面的 `0`。推广它：`induction xs arbitrary: acc`（[第 11.2 节](module_11_ZH.html#generalise)）。
-- **归纳假设为真，但说得太少。** 证明一个更强的结论（[第 5.6 节](module_05_ZH.html#strong)、[第 11.2.3 节](module_11_ZH.html#strengthen)）。
-- **函数有自己独特的递归模式。** 用计算归纳，`rule: f.induct`（[第 11.5 节](module_11_ZH.html#computation)）。
+- **缺少引理。** 有的表达式无法继续重写，可以找一条适用的引理，必要时先自己证明。用 `simp add:` 传入引理。如果这条规则适合日常化简，也可以标为 `[simp]`（[第 5.5.3 节](module_05_ZH.html#lemmas)、[第 11.3 节](module_11_ZH.html#lemmas)）。
+- **初值固定了。** 先把等式两边一起改成 `sumacc xs acc = acc + sum_list xs`。再用 `induction xs arbitrary: acc`，使归纳假设也适用于更新后的累加器。证明后令 `acc` 为 0，就得到原来的结论（[第 11.2 节](module_11_ZH.html#generalise)）。
+- **归纳假设太弱。** 如果需要所有更小情形的结论，可以考虑强归纳法（[第 5.6 节](module_05_ZH.html#strong)）。如果每种情形都需要额外的信息，就加强陈述本身（[第 11.2.3 节](module_11_ZH.html#strengthen)）。
+- **递归调用跳过或合并了某些情形。** 对用 `fun` 定义的递归函数 `f`，可以用它生成的规则 `f.induct` 做计算归纳，让归纳步骤与递归调用相对应（[第 11.5 节](module_11_ZH.html#computation)）。
 
 ### Failed to apply proof method（未能应用证明方法） {#apply-method}
 
@@ -343,14 +345,14 @@ goal (1 subgoal):
  1. A ∧ B ⟶ B ∧ A
 ```
 
-一个 `apply` 步骤对子目标 1 什么也做不了；消息显示的是这一步之前的子目标（[第 7.8.1 节](module_07_ZH.html#errors-apply)）。
+这条 `apply` 命令所用的方法失败了。消息显示的是执行这一步之前的目标。先找出结论的主联结词，再看有哪些可用的假设（[第 7.8.1 节](module_07_ZH.html#errors-apply)）。
 
-- **规则与结论不符。** 对 `rule` 来说，规则的结论必须与子目标结论的主联结词相同：`disjI1` 证明不了合取。用 `thm` 查看这条规则。
-- **还不是假设就想拆开它。** 在 A ∧ B ⟶ B ∧ A 中，这个合取还不是假设：先用 `impI`，再用 `erule conjE`。
-- **指望 `assumption` 看进公式内部。** 它只能合一整个公式；先把假设拆开。
-- **数字遇到 `Suc` 模式。** `rule ev_SS` 不能应用于 `ev 4`。用 `Suc` 写出这个数，或者先用 `numeral_eq_Suc` 化简（[第 11.6.1 节](module_11_ZH.html#ev)）。
+- **规则与目标不符。** 使用 `rule` 时，规则的结论必须能与子目标的结论合一。用 `thm` 查看类型和结构。例如，`disjI1` 的结论是析取式，无法直接证明合取式。
+- **假设还在目标里面。** 对 `A ∧ B ⟶ B ∧ A`，先用 `apply (rule impI)` 把 `A ∧ B` 引为假设，再用 `apply (erule conjE)` 把它拆成 `A` 和 `B` 两个假设。
+- **以为 `assumption` 会拆开公式。** 这个方法尝试把整条假设与结论合一。本例中，先用 `apply (rule conjI)` 拆开 `B ∧ A`，再用两次 `apply assumption`，最后用 `done` 结束证明。
+- **数字与 `Suc` 模式不匹配。** `ev_SS` 的结论不能直接匹配 `ev 4`。用 `by (simp add: ev.intros numeral_eq_Suc)` 把数字改写成构造子形式，再应用规则（[第 11.6.1 节](module_11_ZH.html#ev)）。
 
-### 无法消除的未知量 {#unknowns}
+### 图式变量不能依赖后来才固定的变元 {#unknowns}
 
 ```text
 Failed to apply proof method⌂:
@@ -358,7 +360,9 @@ goal (1 subgoal):
  1. ⋀y x. R x (?y8 y x) ⟹ R (?x4 y) y
 ```
 
-未知量 `?x4 y` 是在 `x` 被固定之前产生的，所以它永远不能变成 `x`。先固定，后猜测：先应用会固定变元的 `allI` 和 `exE`，再应用会产生未知量的 `exI`、`allE` 和 `spec`（[第 7.6.3 节](module_07_ZH.html#quantifiers-order)）。如果目标看不出未知量应该是什么，例如 `?n + ?n = 6`，就自己指定见证：`apply (rule_tac x = 3 in exI)`（[第 7.6.4 节](module_07_ZH.html#quantifiers-inst)）。
+见证 `?x4 y` 可以依赖 `y`。但 `exI` 引入这个见证时，`exE` 还没有固定 `x`。现在要让 `assumption` 成功，合一时就得把见证换成这个局部的 `x`，这会违反作用域限制。回到本例中处理量词的步骤，先用 `exE`，再用 `exI`（[第 7.6.3 节](module_07_ZH.html#quantifiers-order)）。
+
+如果在 `apply (rule exI)` 后看到 `?n + ?n = 6`，把刚才那一步换成 `apply (rule_tac x = 3 in exI)`，显式指定见证（[第 7.6.4 节](module_07_ZH.html#quantifiers-inst)）。
 
 ### Undefined fact（未定义的事实） {#undefined-fact}
 
@@ -366,7 +370,7 @@ goal (1 subgoal):
 Undefined fact: "conjl"⌂
 ```
 
-没有叫这个名字的定理。常见的情况是大写的 I 变成了小写的 l，例如把 `conjI` 写成 `conjl`（[第 7.8.2 节](module_07_ZH.html#errors-name)），或者函数名拼错了，例如 `duraton.simps`（[第 8.4.4 节](module_08_ZH.html#names)）。定义的等式叫 `f_def`，`fun` 的等式叫 `f.simps`。要按名称搜索，给 `find_theorems` 加上条件 `name: s`（[第 9.6 节](module_09_ZH.html#find)）。
+当前上下文中找不到这个名字的事实。检查拼写和导入的理论。比较 `conjl`（末尾是小写 l）和 `conjI`（末尾是大写 I）（[第 7.8.2 节](module_07_ZH.html#errors-name)），或比较 `duraton.simps` 与 `duration.simps`（[第 8.4.4 节](module_08_ZH.html#names)）。用 `definition` 定义函数 `f` 后，定义等式默认叫 `f_def`。用 `fun` 定义后，可查 `f.simps`。用 `find_theorems name: duration` 搜索名字里含有 `duration` 的事实（[第 9.6 节](module_09_ZH.html#find)）。
 
 ### SAT solver found a countermodel（SAT 求解器找到了一个反模型） {#sat-countermodel}
 
@@ -375,7 +379,7 @@ exception THM 0 raised⌂: SAT solver found a countermodel:
 A: true, B: true, C: false
 ```
 
-`sat` 失败了，因为目标不是重言式。第一行是技术性的（抛出了 THM 0 异常）；第二行是一个反例（[第 2.8 节](module_02_ZH.html#sat)）。
+本例的命题公式是 `A ⟶ B ⟶ A ∧ B ∧ C`。代入第二行的赋值，两个前提都为真，但合取式为假，因此得到了反例。如果目标涉及算术或其他谓词，还要检查求解器给原子命题分配的真值能否同时实现（[第 2.8 节](module_02_ZH.html#sat)）。
 
 ### exception THM：infer_instantiate_types（THM 异常：类型实例化推断失败） {#thm-instantiate}
 
@@ -387,7 +391,7 @@ exception THM 0 raised⌂:
   ?P ?a
 ```
 
-规则 `less_induct` 不能用于类型未知的变量。给这个变量加上标注，例如 `0 < (n::nat)`（[第 11.8 节](module_11_ZH.html#complete)）。
+规则 `less_induct` 要求良序。这里推断出的 `'a` 的类型约束不能保证这一点。如果讨论的是自然数，写成 `0 < (n::nat)`。如果使用其他类型，请先检查所用的序是否满足这条归纳规则的要求（[第 11.8 节](module_11_ZH.html#complete)）。
 
 ### 规则归纳留下了毫无意义的目标 {#rule-induction-pattern}
 
@@ -397,7 +401,7 @@ goal (1 subgoal):
  1. m ⟹ d = Closed
 ```
 
-归纳前提中出现了模式（这里是 `lreach (d, m)`）或常量，而规则中的那个位置是变量，于是各个情形失去了意义。把性质写成整个状态的函数，例如 `lreach s ⟹ lift_ok s`（[第 13.3 节](module_13_ZH.html#invariants)），或者借助一个等式用变量代替常量（[第 11.7.2 节](module_11_ZH.html#constants)）。
+在基础情形中，电梯门关闭，电梯静止。目标 `m ⟹ d = Closed` 却还在使用原来的门状态 `d` 和运动标志 `m`。对 `lreach (d, m)` 做归纳时，规则需要的是一个代表整个状态的变元。可把性质写成 `lreach s ⟹ lift_ok s`（[第 13.3 节](module_13_ZH.html#invariants)）。如果起点是 `Done` 这样的常量，可引入变元并保留等式约束，例如 `steps move a s ⟹ a = Done ⟹ s = Done`（[第 11.7.2 节](module_11_ZH.html#constants)）。
 
 ### 规则归纳用错了前提 {#rule-induction-premise}
 
@@ -409,9 +413,9 @@ goal (1 subgoal):
        ⟹ steps r a c
 ```
 
-在本例中，若未指定参数或链接事实，`induction rule: steps.induct` 会对第一个匹配的 `steps` 前提做归纳。把希望归纳的前提放在最前面，或在结构化证明中显式传入该事实（[第 11.7.1 节](module_11_ZH.html#closure)）。
+这里 `induction rule: steps.induct` 选中了第一个匹配的前提。这条规则从路径的开头拆出一步。证明传递性时，应对从 `a` 到 `b` 的路径做归纳，再接上从 `b` 到 `c` 的路径。把陈述写成 `steps r a b ⟹ steps r b c ⟹ steps r a c`，或显式地把第一段路径对应的事实传给归纳方法（[第 11.7.1 节](module_11_ZH.html#closure)）。
 
-### 不变式证明的步骤情形失败 {#invariant-step}
+### 不变式证明的归纳步骤失败 {#invariant-step}
 
 ```text
 Failed to finish proof⌂:
@@ -419,7 +423,9 @@ goal (1 subgoal):
  1. ⟦reach s; e = ToGreen; cars s = Red; ¬ req s; peds s = Walk⟧ ⟹ False
 ```
 
-该目标揭示了一种归纳反例：某个满足性质的状态经过一次迁移后，得到的状态不再满足该性质。若起始状态可达，则设计违反了该性质，可以用 `nitpick` 搜索相应轨迹。若不可达，就用对每个可达状态都成立的事实加强不变式（[第 13.5 节](module_13_ZH.html#strengthen)、[第 13.6 节](module_13_ZH.html#traces)）。
+这个目标要求推出矛盾。先暂时放下 `reach s`。当车辆信号灯为红灯、行人正在通行且没有待处理请求时，`safe s` 成立，`ToGreen` 也可以执行。但执行后的状态违反了安全性。因此，单凭 `safe` 不能证明任意状态经过一次迁移仍然安全。
+
+还要考虑前提 `reach s`。在原模型中，行人通行时一定有待处理的请求。证明更强的不变式 `peds s = Walk ⟶ cars s = Red ∧ req s`，就能排除上述状态（[第 13.5 节](module_13_ZH.html#strengthen)）。在有缺陷的模型中，请求被过早清除了。可以搜索从 `start` 出发的轨迹，再逐步回放以核实可达性。没搜到轨迹不能证明状态不可达（[第 13.6 节](module_13_ZH.html#traces)）。
 
 ## Isar 证明 {#isar}
 
@@ -431,7 +437,7 @@ goal (1 subgoal):
  1. False
 ```
 
-不带方法的 `proof` 会应用目标的标准规则，而像 `False` 或数之间的等式这样的目标，可能没有适用的默认规则。写 `proof -`，它开始证明块但不改变目标；或者指明规则：`proof (rule r)`（[第 10.2.6 节](module_10_ZH.html#shape-start)）。
+未指定方法时，`proof` 会尝试应用一条标准规则。如果没有传入事实，遇到 `False` 或数值等式时可能失败。用 `proof -` 开始证明块可保持目标不变，也可以用 `proof (rule r)` 指定合适的规则。目标为 `False` 时，接下来仍需推出矛盾（[第 10.2.6 节](module_10_ZH.html#shape-start)）。
 
 ### Failed to refine any pending goal（未能解决任何待证目标） {#refine}
 
@@ -439,9 +445,9 @@ goal (1 subgoal):
 Failed to refine any pending goal
 ```
 
-`show` 的断言已经证明了，但在它所在块的假设之下，它解决不了任何待证目标。在 `show` 的证明完成之前，Isabelle/jEdit 就会给出警告“Local statement fails to refine any pending goal”（局部陈述未能解决任何待证目标）（[第 10.8 节](module_10_ZH.html#errors)）。
+`show` 得到的事实离开局部上下文后，必须能解决一个待证目标。检查哪些局部假设会变成这个事实的前提。证明还没写完时，Isabelle/jEdit 就可能给出警告 “Local statement fails to refine any pending goal”（局部陈述未能解决任何待证目标）（[第 10.8 节](module_10_ZH.html#errors)）。
 
-- **断言不是目标。** 把它和证明状态中的目标比较；检查 `?thesis` 和 `?case`。把 `show` 改成 `have`，就能知道断言本身是否正确。
+- **断言与目标不符。** 把陈述与 `?thesis` 或 `?case` 比较。临时把 `show` 换成 `have`，可以单独检查局部证明。即使 `have` 成功，原来的目标也还没有解决。
 - **情形之间少了 `next`：** 第一个情形的假设在第二个情形中仍然有效（[第 10.5.2 节](module_10_ZH.html#cases-datatype)）。
 - **`assume` 的内容不是目标的前提**（[第 10.2.1 节](module_10_ZH.html#shape-blocks)）。
 
@@ -459,7 +465,7 @@ Illegal application of proof command in "prove" mode
 Undefined case: "Empty"⌂
 ```
 
-情形名来自构造子（列表是 `Nil` 和 `Cons`，自然数是 `0` 和 `Suc`）、归纳定义的规则、函数的等式（`1`、`2`、`3`），`less_induct` 则是 `less`。Isabelle/jEdit 显示的证明大纲和 `print_cases` 都会列出正确的名字（[第 10.6.2 节](module_10_ZH.html#induction-names)）。
+情形名取决于所用的规则。在这些例子中，列表用 `Nil` 和 `Cons`，自然数用 `0` 和 `Suc`，`less_induct` 用 `less`。规则归纳可以用规则名，计算归纳常用数字编号。查看 `print_cases` 的输出或 Isabelle/jEdit 给出的证明大纲。本例中，空列表的情形应写成 `case Nil`（[第 10.6.2 节](module_10_ZH.html#induction-names)）。
 
 ### 在归纳中写了 show ?thesis {#thesis-in-induction}
 
@@ -469,7 +475,7 @@ goal (1 subgoal):
  1. mysum (xs @ ys) = mysum xs + mysum ys
 ```
 
-在归纳中，`?thesis` 是针对原来变量的整条引理，而不是当前情形的断言。应写 `show ?case`（[第 10.6.2 节](module_10_ZH.html#induction-names)）。
+本例中，`?thesis` 仍然指针对任意列表的原陈述。写完 `case Nil` 后，需要证明的是空列表的情形。在每个命名的归纳情形中，用 `show ?case` 指明当前情形的目标（[第 10.6.2 节](module_10_ZH.html#induction-names)）。
 
 ### 没有传递事实 {#not-passed}
 
@@ -479,7 +485,7 @@ goal (1 subgoal):
  1. hi < x ⟶ ¬ x < lo ⟶ lo ≤ hi
 ```
 
-证明方法可以使用子目标的前提、当前上下文中为它配置的规则，以及用 `then`、`from`、`with` 或 `using` 传入的事实。它不会自动使用每一个局部事实。这里没有传递引理的假设 `lo ≤ hi`：应写 `using assms`（[第 10.3.3 节](module_10_ZH.html#facts-visible)）。如果剩下的目标就是归纳假设本身，说明没有传递归纳假设：应写 `then show ?case` 或 `using Cons.IH`（[第 10.6.2 节](module_10_ZH.html#induction-names)）。
+证明方法可以使用子目标的前提、上下文中配置的规则，以及用 `then`、`from`、`with` 或 `using` 传入的事实。它们不会自动用上所有局部事实。本例中，用 `using assms by simp` 传入假设 `lo ≤ hi`（[第 10.3.3 节](module_10_ZH.html#facts-visible)）。如果剩下的目标正好是归纳假设，试试 `show ?case using Cons.IH by simp`。紧接着 `Cons` 情形的命令写 `then show ?case by simp`，就会传入当前情形的事实（[第 10.6.2 节](module_10_ZH.html#induction-names)）。
 
 ### 归纳假设对不上 {#ih-not-fit}
 
@@ -501,7 +507,7 @@ goal (1 subgoal):
  1. x ≤ z
 ```
 
-这里的不等式链包含严格不等式，因此 `finally` 得出的是严格不等式，而 `.` 只接受恰好是这个事实的断言。要么断言 `x < z`，要么把 `.` 换成一个能把它减弱的方法，例如 `by simp`（[第 10.4.2 节](module_10_ZH.html#calc-ineq)）。
+这里 `finally` 给出 `x < z`。单个点 `.` 尝试直接用事实解决目标，不能把 `x < z` 弱化为 `x ≤ z`。保留原目标时，写成 `finally show "x ≤ z" by simp`。如果想用 `.` 结束证明，待证目标本身也得与更强的断言相匹配（[第 10.4.2 节](module_10_ZH.html#calc-ineq)）。
 
 ### Vacuous calculation result（空洞的计算结果） {#vacuous}
 
@@ -512,7 +518,7 @@ derived as projection (1) from:
     c ≤ a
 ```
 
-计算推理中的各步接不上。Isabelle 把 a ≥ b 读作 b ≤ a，所以在用 ≥ 写的链中，`…` 代表的是错误的项。从小的一端写到大的一端，只用 `=`、`≤` 和 `<`（[第 10.4.2 节](module_10_ZH.html#calc-ineq)）。
+Isabelle 把 `a ≥ b` 读作 `b ≤ a`，所以省略号 `…` 代表 `a`。下一行的 `… ≥ c` 就成了 `c ≤ a`。两条事实都以 `a` 结尾，无法用传递性把它们接起来。先写 `c ≤ b`，再写 `… ≤ a`，最后推出 `c ≤ a`（[第 10.4.2 节](module_10_ZH.html#calc-ineq)）。
 
 ### obtain 无法证明 {#obtain}
 
@@ -522,7 +528,7 @@ goal (1 subgoal):
  1. (⋀a. admin a ⟹ thesis) ⟹ thesis
 ```
 
-这个目标正是 `obtain` 需要证明的，而它的证明没有得到那个存在性事实。写成 `then obtain`，或者用 `using` 传入这个事实（[第 10.3.4 节](module_10_ZH.html#facts-obtain)）。
+要引入满足 `admin a` 的 `a`，用假设 `∃u. admin u`。若这个事实叫 `ex`，写成 `obtain a where "admin a" using ex by blast`。若上一行刚引入了这个假设，可写成 `then obtain a where "admin a" by blast`。这样就传入了证明上述目标所需的存在性事实（[第 10.3.4 节](module_10_ZH.html#facts-obtain)）。
 
 ### 情形遮住了同名的规则 {#case-hides-rule}
 
@@ -548,7 +554,7 @@ Evaluated terms:
   n * n = 1
 ```
 
-对这些值，断言不成立，所以任何证明都不可能成功。修正陈述，或者用 `oops` 放弃它。默认情况下，Isabelle/jEdit 会对新引理运行 Quickcheck，找到反例时在那一行旁边标上蓝色的 **i**（[第 1.7.5 节](module_01_ZH.html#first-refute)、[第 9.7.1 节](module_09_ZH.html#quickcheck)）。a₁、a₂ 这样的值是某个类型中的不同元素，Quickcheck 对这个类型别无所知。
+把 `n = 1` 代入 `double n = n * n`，等式两边分别是 `2` 和 `1`。请修正陈述，或用 `oops` 放弃这条断言。默认设置下，Auto Quickcheck 找到反例时，可以在新引理旁标出蓝色的 **i**（[第 1.7.5 节](module_01_ZH.html#first-refute)、[第 9.7.1 节](module_09_ZH.html#quickcheck)）。在含有类型变量的例子中，`a₁` 和 `a₂` 这样的标签表示该类型的不同测试值。
 
 ### Quickcheck found no counterexample（Quickcheck 没有找到反例） {#quickcheck-none}
 
@@ -558,7 +564,7 @@ Testing conjecture with Quickcheck-exhaustive...
 Quickcheck found no counterexample.
 ```
 
-这只是证据，不是证明：Quickcheck 只尝试了较小的值（[第 9.7.1 节](module_09_ZH.html#quickcheck)）。如果断言的反例很大，例如一条由五个事件组成的运行，就固定输入的大小（[第 13.6 节](module_13_ZH.html#traces)）。如果断言的变元中有函数，Quickcheck 可能会以“Quickcheck ran out of time”（Quickcheck 超时）停止：用 `quickcheck [size = 3]` 限制搜索范围（[第 14.4.3 节](module_14_ZH.html#testing)）。
+Quickcheck 在测试范围内没有找到反例。把大小上限设为 5，并不能保证测遍所有长度为 5 的列表（[第 9.7.1 节](module_09_ZH.html#quickcheck)）。在有缺陷的过街模型中，把 `safe (run_early es start)` 里的 `es` 换成 `[e1, e2, e3, e4, e5]`。这样 Quickcheck 只需选择各个事件，就能找到长度为 5 的反例轨迹（[第 13.6 节](module_13_ZH.html#traces)）。如果测试涉及函数的断言时出现 “Quickcheck ran out of time”（Quickcheck 超时），试试 `quickcheck [size = 3]`。缩小搜索范围可能漏掉更多情形。超时和没有找到反例都不能证明断言成立（[第 14.4.3 节](module_14_ZH.html#testing)）。
 
 ### Nitpick found a counterexample（Nitpick 找到了一个反例） {#nitpick-found}
 
@@ -572,7 +578,9 @@ Nitpick found a counterexample:
     C = False
 ```
 
-Nitpick 为自由变元找到了使断言为假的值（[第 2.4 节](module_02_ZH.html#classify)）。在更大的回答中，`card 'a = 2` 给出它所用论域的大小，**Skolem constant**（斯科伦常量）下面列出它为约束变元选定的值（[第 3.4 节](module_03_ZH.html#validity)）。标为“potentially spurious”（可能是虚假的）的反例在更大的模型中可能消失：只把它当作提示（[第 9.7.2 节](module_09_ZH.html#nitpick)）。不加选项 `card` 时，Nitpick 会并行地尝试多种大小，它的回答每次运行都可能不同；`[card = 6]` 或 `[card 'a = 2]` 可以固定论域的大小，但不保证每次都找到同一个反例（[第 13.6 节](module_13_ZH.html#traces)）。
+这里的三个布尔值使断言为假（[第 2.4 节](module_02_ZH.html#classify)）。输出中的 `card 'a = 2` 表示搜索时为 `'a` 选取了含有两个元素的论域。**Skolem constant**（斯科伦常量）可显示搜索反例时为量化变元找到的见证（[第 3.4 节](module_03_ZH.html#validity)）。
+
+留意 “potentially spurious”（可能是伪反例）这一警告。有限近似下找到的例子未必能反驳原公式。请对照定义核实给出的值（[第 9.7.2 节](module_09_ZH.html#nitpick)）。选项 `[card 'a = 2]` 针对特定类型，`[card = 6]` 则设置默认搜索范围。过街模型的状态记录仍然有 12 种可能的取值。两个选项都不能保证每次运行得到同一个反例（[第 13.6 节](module_13_ZH.html#traces)、[Nitpick 手册第 5.2 节](https://isabelle.in.tum.de/doc/nitpick.pdf)）。
 
 ### Nitpick found no counterexample（Nitpick 没有找到反例） {#nitpick-none}
 
@@ -582,7 +590,7 @@ Nitpicking formula...
 Nitpick found no counterexample
 ```
 
-Nitpick 搜索了不超过一定大小的论域，什么也没有找到。这不是证明：有些不是有效的公式，它们的反模型全都是无限的（[第 3.4 节](module_03_ZH.html#validity)、[第 3.9 节](module_03_ZH.html#decidability)）。
+Nitpick 在已搜索的有限范围内没有找到反例。扩大搜索范围后可能会找到，也有些无效公式只有无限反模型。例如，从有限集合到自身的每个单射都是满射，而自然数类型 `nat` 上的 `Suc` 是单射，值域却不含 0。要确认公式有效，仍需给出证明（[第 3.4 节](module_03_ZH.html#validity)、[第 3.9 节](module_03_ZH.html#decidability)）。
 
 ### Hint: Maybe you forgot a type constraint?（提示：也许你忘了加类型约束？） {#type-constraint}
 
@@ -590,7 +598,7 @@ Nitpick 搜索了不超过一定大小的论域，什么也没有找到。这不
 Hint: Maybe you forgot a type constraint?
 ```
 
-这是 Nitpick 回答的最后一行，表示反例可能依赖于你没有想到的类型：在 `A - (B - C) = A - B - C` 中，`-` 除了集合之外也适用于其他类型。给一个变元加上标注，例如 `(C :: 'a set)`（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
+在 `A - (B - C) = A - B - C` 中，`-` 是重载的运算符，反例可能针对别的类型。若要讨论集合，给 `C` 加上类型标注 `(C :: 'a set)`，再测试一次。即使限定为集合，这个等式也不成立。取 `A`、`B`、`C` 都为 `{0}`，左边是 `{0}`，右边是 `{}`（[第 4.1.4 节](module_04_ZH.html#sets-isabelle)）。
 
 ### 读懂 Sledgehammer 的回答 {#sledgehammer}
 
@@ -602,7 +610,7 @@ metis found a proof...
 metis: Try this: by (metis mult_le_mono mult_le_mono1) (82 ms)
 ```
 
-每个成功的证明器都会报告“… found a proof...”（找到了一个证明），并在“Try this:”（试试这个）后面给出一个证明，括号中是检查它所用的时间。“Duplicate proof”（重复的证明）表示这个证明已经有别的证明器给出过，“Done”（完成）表示所有证明器都结束了。点击一个简短、快速的建议即可插入它，然后删掉 `sledgehammer` 这一行（[第 9.8 节](module_09_ZH.html#sledgehammer)）。
+证明器用 “found a proof...” 表示找到了候选证明。请找 “Try this:”（试试这个）后面的证明命令。这里的 `82 ms` 是本次检查这条建议所用的时间，每次可能不同。“Duplicate proof”（重复证明）表示这条建议之前已经出现过，“Done”（完成）表示搜索结束。选一条简短的建议替换 `sledgehammer` 这一行，再确认 Isabelle 在你的理论中接受这段证明（[第 9.8 节](module_09_ZH.html#sledgehammer)、[Sledgehammer 手册](https://isabelle.in.tum.de/doc/sledgehammer.pdf)）。
 
 - **没有证明器找到证明。** 目标可能是错的（试试 `quickcheck` 和 `nitpick`），可能需要归纳，或者需要一条库里没有的引理。也可以给证明器更多时间：`sledgehammer [timeout = 120]`。
 - **建议的 `metis` 调用失败，或者运行很长时间。** 换一个建议试试。
@@ -617,7 +625,7 @@ Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?
 
 ### 化简器停不下来 {#simp-loops}
 
-如果证明一直在运行却没有新消息，请检查是否有会造成循环的化简规则，例如互为反向的两条规则。假设 `∀x. f x = g (f (g x))` 也可能引起循环，因为重写后的项仍含有与同一条规则匹配的子项。去掉那条规则；用 `simp flip: name` 在这一次调用中把规则反过来用，用 `simp (no_asm)` 忽略假设（[第 9.3.4 节](module_09_ZH.html#loops)、[第 9.3.2 节](module_09_ZH.html#assumptions)）。
+两条化简规则可能互相抵消。单个假设也可能导致循环。用 `∀x. f x = g (f (g x))` 重写 `f a`，得到 `g (f (g a))`，其中的子项 `f (g a)` 又能匹配同一条规则。试用 `simp del: name` 在本次调用中去掉一条有名字的规则，或用 `simp flip: name` 把它反过来用（[第 9.3.4 节](module_09_ZH.html#loops)）。用 `simp (no_asm)` 检查循环是否由假设引起（[第 9.3.2 节](module_09_ZH.html#assumptions)）。
 
 ### 新引理旁边的蓝色 i {#auto-tools}
 
@@ -625,41 +633,41 @@ Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?
 Auto solve_direct: the current goal can be solved directly with List.rev_rev_ident: rev (rev ?xs) = ?xs
 ```
 
-默认情况下，Isabelle/jEdit 会对新陈述运行 Auto Quickcheck 和 Auto solve_direct。这条消息的意思是：自动 solve_direct 发现当前目标可以直接用 List.rev_rev_ident 解决，也就是说库里已经有这条引理，你可以直接使用库里的定理，而不必再证明一遍。消息“Auto Quickcheck found a counterexample:”（自动 Quickcheck 找到了一个反例）则说明这个陈述是错的（[第 1.7.3 节](module_01_ZH.html#first-prove)、[第 1.7.5 节](module_01_ZH.html#first-refute)）。
+蓝色 **i** 标记的是提示信息，具体含义要看消息内容。在默认设置下，Auto solve_direct 可以指出已有的事实，本例中就是 `List.rev_rev_ident`。可以直接使用它。也可能看到 “Auto Quickcheck found a counterexample:”（自动 Quickcheck 找到了反例）。此时请先核实反例中的取值，再考虑如何证明（[第 1.7.3 节](module_01_ZH.html#first-prove)、[第 1.7.5 节](module_01_ZH.html#first-refute)）。
 
 ## 安装与编辑器 {#install}
 
 ### Windows protected your PC（Windows 已保护你的电脑） {#windows-protected}
 
-Isabelle 没有注册开发者的签名，所以 Windows 一开始会拒绝运行它。在蓝色的“Windows protected your PC”窗口中，先点击 **More info**（更多信息），再点击 **Run anyway**（仍要运行）（[第 1.5 节](module_01_ZH.html#install)）。
+Windows 可能会对没有开发者签名的 Isabelle2026 安装程序发出警告。确认 `Isabelle2026.exe` 来自[官方发布页](https://isabelle.in.tum.de/website-Isabelle2026/installation.html)。点击 **More info**（更多信息）查看警告详情。只有当警告的原因是应用无法识别，且你已核实来源和文件完整性时，才考虑使用界面提供的 **Run anyway**（仍要运行）。如果 Windows 检测到威胁，或受管理的设备阻止了安装，请停止操作并联系管理员（[第 1.5 节](module_01_ZH.html#install)）。
 
 ### macOS：没有 Open Anyway 按钮 {#macos-open-anyway}
 
-只有在你尝试打开过一次该应用之后，**System Settings → Privacy & Security**（系统设置 → 隐私与安全性）中才会出现 **Open Anyway**（仍要打开）按钮。再打开一次 Isabelle2026.app，点击 **Cancel**（取消），然后再去那里找（[第 1.5 节](module_01_ZH.html#install)）。
+如果尝试打开 `Isabelle2026.app` 时提示开发者身份无法验证，先关闭提示框，再到 **System Settings → Privacy & Security**（系统设置 → 隐私与安全性）中查看。只有在核实了下载文件且信任其来源时，才考虑使用 **Open Anyway**（仍要打开）。如果 macOS 提示文件已损坏或含有恶意软件，请停止操作。参见 [Apple 的说明](https://support.apple.com/en-us/102445)和[第 1.5 节](module_01_ZH.html#install)。
 
 ### Linux：Isabelle/jEdit 无法启动 {#linux-desktop}
 
-Isabelle/jEdit 需要一个能运行 Java 图形界面的桌面环境。在桌面会话中用 `Isabelle2026/Isabelle2026` 启动它（[第 1.5 节](module_01_ZH.html#install)）。
+Isabelle/jEdit 需要支持 Java 图形界面的桌面环境。在桌面会话中进入解压所得的 `Isabelle2026` 文件夹的上级目录，运行 `Isabelle2026/Isabelle2026`。使用命令行工具时则运行 `Isabelle2026/bin/isabelle`（[第 1.5 节](module_01_ZH.html#install)）。
 
 ### Isabelle 非常慢，或者内存不足 {#memory}
 
-关闭其他占用内存大的程序。Isabelle 主页说明，小型实验需要 4 GB 内存和 2 个处理器核心，中等规模的应用需要 8 GB 和 4 个核心（[第 1.5 节](module_01_ZH.html#install)）。
+关闭其他占用大量内存的程序。[Isabelle 官网](https://isabelle.in.tum.de/)建议小型实验使用 4 GB 内存和 2 个处理器核心，中等规模的应用使用 8 GB 内存和 4 个核心（[第 1.5 节](module_01_ZH.html#install)）。如果只有某条命令一直没有结束，也要检查是否有[导致循环的化简规则](#simp-loops)。
 
 ### Windows 上的证明器无法运行 {#windows-defender}
 
-Windows Defender 可能会阻止 Isabelle 的外部证明器运行，Sledgehammer 和 `smt` 都要用到这些证明器。请查阅 Isabelle 官方安装页面中关于 **Virus & threat protection**（病毒和威胁防护）的建议，再试一次（[第 1.5 节](module_01_ZH.html#install)、[第 9.8 节](module_09_ZH.html#sledgehammer)）。
+Microsoft Defender 可能阻止 Sledgehammer 或 `smt` 使用的外部证明器。对照 [Windows Security → Protection history](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app)（Windows 安全中心 → 保护历史记录）中的条目，核对出错信息和文件路径。保持防护开启。如果有文件被拦截，先核实安装来源，并在考虑添加任何例外之前咨询管理员（[第 1.5 节](module_01_ZH.html#install)、[第 9.8 节](module_09_ZH.html#sledgehammer)）。
 
 ### 什么都还没有检查 {#prover-ready}
 
-启动之后，Isabelle 先要加载 HOL。等到右侧的 **Theories**（理论）面板显示 **Prover: ready**（证明器：就绪）（[第 1.5 节](module_01_ZH.html#install)）。如果理论导入了 `Main` 之外的库理论，例如 `"HOL-Library.Multiset"`，每次启动 Isabelle/jEdit 时都要加载它，需要一点时间；Theories 面板会显示进度（[第 12.2.1 节](module_12_ZH.html#isort-program)）。
+默认设置下，Isabelle/jEdit 启动时会加载 HOL 会话。请等 **Theories**（理论）面板显示 **Prover: ready**（证明器就绪）。如果命令仍未开始检查，确认已勾选 **Continuous checking**（持续检查），并查看理论文件头部是否有错（[第 1.5 节](module_01_ZH.html#install)）。如果导入的理论不在当前会话映像中，例如本课程默认环境下的 `"HOL-Library.Multiset"`，还要等一段时间。可以在面板中查看进度（[第 12.2.1 节](module_12_ZH.html#isort-program)）。
 
 ### 看不到证明状态 {#proof-state}
 
-点击窗口底部的标签打开 **Output** 面板，并勾选其中的 **Proof state**；这个设置会被记住。然后把光标放在你想查看其状态的那一行的末尾（[第 1.6 节](module_01_ZH.html#tour)、[第 5.4.3 节](module_05_ZH.html#by-induction)）。没有勾选 **Proof state** 时，目标会显示在单独的 **State**（状态）面板中。
+在默认布局的窗口底部打开 **Output** 面板，勾选 **Proof state**。把光标放在还有待证目标的证明命令上。如果内容没有刷新，查看 **Auto update**（自动更新）是否已勾选，或点击 **Update**（更新）（[第 1.6 节](module_01_ZH.html#tour)、[第 5.4.3 节](module_05_ZH.html#by-induction)）。也可以单独打开 **State**（状态）面板，同时查看目标和 **Output** 中的消息（[Isabelle/jEdit 手册第 3.3 节](https://isabelle.in.tum.de/doc/jedit.pdf)）。
 
 ### 符号不被接受 {#symbol}
 
-⟷ 要输入 `<-->`：较短的 `<->` 也是 ↔ 的缩写，jEdit 会先提供 ↔，而 HOL 不接受 ↔。按 <kbd>Tab</kbd> 接受补全；按 <kbd>Return</kbd>（回车）不会接受补全。速查表列出了[所有符号](cheatsheet_ZH.html#symbols)。
+要输入 HOL 的等价符号 `⟷`，请键入 `<-->`。较短的 `<->` 也可能补全为 `↔`，这里不能用它表示 HOL 等价。默认设置下，按 <kbd>Tab</kbd> 接受补全，按 <kbd>Return</kbd>（回车）不会选中候选项。参见[符号速查表](cheatsheet_ZH.html#symbols)。
 
 ### 生成的代码在哪里？ {#theory-exports}
 
@@ -667,4 +675,4 @@ Windows Defender 可能会阻止 Isabelle 的外部证明器运行，Sledgehamme
 See theory exports
 ```
 
-意思是：见理论导出。`export_code` 把代码保存为理论导出，而不是把它打印出来。在 Isabelle/jEdit 中，消息里的 **theory exports**（理论导出） 是一个链接：点击它，File Browser（文件浏览器）就会打开生成的文件，它们位于一个名字以 `isabelle-export:` 开头的文件夹中（[第 8.8 节](module_08_ZH.html#codegen)、[第 12.7 节](module_12_ZH.html#export)）。
+本例中的 `export_code` 命令把生成的文件保存为理论导出。点击 Isabelle/jEdit 消息中的 **theory exports**（理论导出）链接，**File Browser**（文件浏览器）就会打开一个名称以 `isabelle-export:` 开头的虚拟文件夹。在交通灯示例中，到 `export1` 下找 `Traffic.hs`（[第 8.8 节](module_08_ZH.html#codegen)、[第 12.7 节](module_12_ZH.html#export)）。

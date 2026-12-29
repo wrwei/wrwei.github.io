@@ -77,14 +77,14 @@ Turn source text into instructions. Trace names, branches and register use, then
 
 Begin with logic, sets and induction. Learn to write machine-checked proofs in Isabelle/HOL, then
 verify functional programs, prove invariants of state machines and build a verified compiler.
-The series includes 117 exercises with solutions and downloadable Isabelle theories.
+Practise with 117 worked exercises, [search the bilingual glossary](../formal-methods/glossary_EN.html)
+or [look up an Isabelle message](../formal-methods/troubleshooting_EN.html).
 
 ### Isabelle for model verification
 
 **Applied project** · [English](../formal-methods/model-verification/index.md) · [中文](../formal-methods/model-verification/zh/index.md)
 
-Model a lid with a limit on its opening angle. Explore the guard on the opening operation,
-prove that the angle stays within bounds and check that a translation preserves the model's meaning.
+Model a lid with a limit on its opening angle. Test the guard, prove an invariant and check that a translation preserves the angle constraint. After eight exercises, try the [trace lab](../formal-methods/model-verification/exercises.md#trace-lab). Two runs have identical readings but different rejected requests. Both downloads work with Isabelle2026.
 
 ## Computer systems
 

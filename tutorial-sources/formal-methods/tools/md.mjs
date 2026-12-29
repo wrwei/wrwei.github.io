@@ -28,7 +28,7 @@ export const LABELS = {
     note: 'Good to know', tip: 'Tip', pitfall: 'Watch out', keyidea: 'Key idea', analogy: 'Think of it like this',
     definition: 'Definition', example: 'Example', fact: 'Fact', isabelle: 'Check it in Isabelle',
     exercise: 'Exercise', solution: 'Show solution', figure: 'Figure', interactive: 'Try it',
-    trouble: 'If something went wrong', copy: 'Copy', copied: 'Copied', quizReset: 'Try again',
+    trouble: 'If something went wrong', copy: 'Copy', copied: 'Copied', quizReset: 'Try again', answer: 'Show answer', os: 'Operating system',
     terminal: 'Terminal', isaTitle: 'Isabelle', isaFails: 'fails on purpose', isaNorun: 'not checked', output: 'Output',
     varies: 'one run; yours may differ',
     tt: { tautology: 'Tautology: true in every row.', contradiction: 'Contradiction: false in every row.',
@@ -38,7 +38,7 @@ export const LABELS = {
     note: '须知', tip: '提示', pitfall: '注意', keyidea: '要点', analogy: '打个比方',
     definition: '定义', example: '例', fact: '事实', isabelle: '在 Isabelle 中检验',
     exercise: '练习', solution: '查看解答', figure: '图', interactive: '动手试试',
-    trouble: '如果出了问题', copy: '复制', copied: '已复制', quizReset: '重新作答',
+    trouble: '如果出了问题', copy: '复制', copied: '已复制', quizReset: '重新作答', answer: '查看答案', os: '操作系统',
     terminal: '终端', isaTitle: 'Isabelle', isaFails: '故意出错的例子', isaNorun: '未检查', output: '输出',
     varies: '某一次运行的结果，你的可能不同',
     tt: { tautology: '重言式：每一行都为真。', contradiction: '矛盾式：每一行都为假。',
@@ -376,7 +376,9 @@ function renderQuiz(md, body, env) {
   qs.forEach((q, i) => {
     html += `<div class="quiz-q" data-answer="${q.answer}"><div class="quiz-stem"><span class="quiz-n">${i + 1}</span><div>${inl(q.q)}</div></div><ol class="quiz-opts" type="A">`
     q.opts.forEach((o, j) => { html += `<li><button type="button" class="quiz-opt" data-i="${j}">${inl(o)}</button></li>` })
-    html += `</ol><div class="quiz-expl" hidden>${inl(q.expl.join(' '))}</div></div>\n`
+    const explanation = inl(q.expl.join(' '))
+    html += `</ol><div class="quiz-expl" tabindex="-1" hidden>${explanation}</div>`
+    html += `<noscript><details><summary>${env.L.answer}</summary><strong>${String.fromCharCode(65 + q.answer)}</strong> · ${explanation}</details></noscript></div>\n`
   })
   html += `<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">${env.L.quizReset}</button></div></div>\n`
   return html
@@ -391,6 +393,21 @@ export function makeMd({ lang = 'en', figDirs = [] } = {}) {
   md.use(mathPlugin)
   md.core.ruler.before('inline', 'heading_ids', headingIds)
 
+  // Use the English term in both editions, even when the Chinese rows sort under different initials.
+  md.renderer.rules.tr_open = (toks, i, opts, env, self) => {
+    if (env.terms && toks[i + 1]?.type === 'td_open') {
+      const pair = toks[i + 2].content.match(/^\*\*(.+?)\*\*<br>(.+)$/)
+      if (!pair) throw new Error('Missing bilingual glossary term: ' + toks[i + 2].content)
+      const term = pair[lang === 'en' ? 1 : 2]
+      const slug = term.toLowerCase().replace(/α/g, 'alpha').replace(/β/g, 'beta')
+        .replace(/λ/g, 'lambda').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      if (!slug || env.terms.has(slug)) throw new Error('Ambiguous glossary term: ' + term)
+      env.terms.add(slug)
+      toks[i].attrSet('id', 'term-' + slug)
+      toks[i].attrSet('tabindex', '-1')
+    }
+    return self.renderToken(toks, i, opts)
+  }
   md.renderer.rules.table_open = () => '<div class="table-wrap"><table>\n'
   md.renderer.rules.table_close = () => '</table></div>\n'
   const linkOpen = md.renderer.rules.link_open || ((t, i, o, e, s) => s.renderToken(t, i, o))
@@ -494,7 +511,7 @@ function openContainer(md, kind, a, L, env, figDirs) {
       return `<details class="solution"><summary>${L.solution}</summary><div class="details-body">\n`
     case 'tabs':
       env.tabGroup = (env.tabGroup || 0) + 1
-      return `<div class="tabs" data-group="${env.tabGroup}"><div class="tab-buttons" role="tablist"></div>\n`
+      return `<div class="tabs" data-group="${env.tabGroup}"><div class="tab-buttons" role="tablist" aria-label="${L.os}"></div>\n`
     case 'tab': {
       const name = a._flags.join(' ')
       const key = OS_KEYS[name.toLowerCase()] || name.toLowerCase()

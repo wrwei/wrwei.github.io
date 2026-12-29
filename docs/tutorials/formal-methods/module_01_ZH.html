@@ -7,13 +7,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body data-lesson="1" data-lessons="14" data-series="formal-methods">
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">形式化方法</a><span class="sep">/</span><span class="crumb crumb-now">模块 1</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 1 / 共 14 个</button><div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>什么是形式化方法<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="module-menu" aria-expanded="false" aria-label="全部模块 · 模块 1 / 共 14 个"><span class="full-label">模块 1 / 共 14 个</span><span class="short-label">模块</span></button><div class="dropdown-menu" id="module-menu"><a href="index_ZH.html">全部模块</a><a href="module_01_ZH.html" class="active" aria-current="page"><span class="dd-n">1</span>什么是形式化方法<span class="dd-done" data-lesson="1"></span></a>
 <a href="module_02_ZH.html"><span class="dd-n">2</span>命题逻辑<span class="dd-done" data-lesson="2"></span></a>
 <a href="module_03_ZH.html"><span class="dd-n">3</span>谓词逻辑<span class="dd-done" data-lesson="3"></span></a>
 <a href="module_04_ZH.html"><span class="dd-n">4</span>集合、关系与函数<span class="dd-done" data-lesson="4"></span></a>
@@ -28,12 +33,13 @@
 <a href="module_13_ZH.html"><span class="dd-n">13</span>系统建模：状态机与不变式<span class="dd-done" data-lesson="13"></span></a>
 <a href="module_14_ZH.html"><span class="dd-n">14</span>综合项目：验证编译器<span class="dd-done" data-lesson="14"></span></a><div class="dd-sep"></div><a href="cheatsheet_ZH.html"><span class="dd-n">&#9670;</span>速查表</a>
 <a href="troubleshooting_ZH.html"><span class="dd-n">&#9670;</span>问题排查</a>
-<a href="glossary_ZH.html"><span class="dd-n">&#9670;</span>术语表</a></div></div>
+<a href="glossary_ZH.html"><span class="dd-n">&#9670;</span>术语表</a><a href="model-verification/zh/">模型验证项目</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>目录</button>
   <a href="module_01_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#why"><span class="num">1</span><span class="side-t">不能出错的软件</span></a><a href="#formal"><span class="num">2</span><span class="side-t">怎样才算“形式化”</span></a><a href="#landscape"><span class="num">3</span><span class="side-t">形式化方法全景</span></a><a href="#trust"><span class="num">4</span><span class="side-t">证明助手，以及为什么可以信任它们</span></a><a href="#install"><span class="num">5</span><span class="side-t">安装 Isabelle2026</span></a><a href="#tour"><span class="num">6</span><span class="side-t">Isabelle/jEdit 导览</span></a><a href="#first"><span class="num">7</span><span class="side-t">你的第一个理论</span></a><a href="#series"><span class="num">8</span><span class="side-t">本系列的学习方式</span></a><a href="#summary"><span class="num">9</span><span class="side-t">小结</span></a><a href="#exercises"><span class="num">10</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">11</span><span class="side-t">自测题</span></a></nav>
-<div class="sidebar-label">参考</div><div class="side-links"><a href="cheatsheet_ZH.html">速查表</a><a href="troubleshooting_ZH.html">问题排查</a><a href="glossary_ZH.html">术语表</a><a href="formal-methods-theories.zip">理论文件（ZIP）</a></div></aside>
+<aside id="sidebar"><div class="sidebar-label">本页内容</div><nav aria-label="本页内容"><a href="#why"><span class="num">1</span><span class="side-t">不能出错的软件</span></a><a href="#formal"><span class="num">2</span><span class="side-t">怎样才算“形式化”</span></a><a href="#landscape"><span class="num">3</span><span class="side-t">形式化方法全景</span></a><a href="#trust"><span class="num">4</span><span class="side-t">证明助手，以及为什么可以信任它们</span></a><a href="#install"><span class="num">5</span><span class="side-t">安装 Isabelle2026</span></a><a href="#tour"><span class="num">6</span><span class="side-t">Isabelle/jEdit 导览</span></a><a href="#first"><span class="num">7</span><span class="side-t">你的第一个理论</span></a><a href="#series"><span class="num">8</span><span class="side-t">本系列的学习方式</span></a><a href="#summary"><span class="num">9</span><span class="side-t">小结</span></a><a href="#exercises"><span class="num">10</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">11</span><span class="side-t">自测题</span></a></nav>
+<div class="sidebar-label">参考</div><div class="side-links"><a href="cheatsheet_ZH.html">速查表</a><a href="troubleshooting_ZH.html">问题排查</a><a href="glossary_ZH.html">术语表</a><a href="formal-methods-theories.zip">理论文件（ZIP）</a><a href="model-verification/zh/">模型验证项目</a></div></aside>
   <main id="main">
     <div class="module-hero">
       <div class="series">用 Isabelle 学形式化方法 &middot; 第一部分 · 基础</div>
@@ -166,43 +172,44 @@
 <p>Isabelle/HOL 曾用于 seL4 的证明、开普勒猜想证明的一部分（与 HOL Light 一起），以及<strong>形式化证明档案库</strong>（Archive of Formal Proofs）中的数百个项目——这是一个在线的、经过检查的 Isabelle 证明库。你可能还会遇到的其他证明助手有 Rocq（原名 Coq）、Lean、HOL4 和 ACL2。它们的逻辑和风格各不相同，但本系列中的思想同样适用于它们。</p>
 <span class="section-anchor" id="install"></span>
 <div class="section-header"><span class="section-num">5</span><h2>安装 Isabelle2026</h2></div>
-<p>本系列使用 2026 年 10 月发布的 Isabelle2026。安装包内含 Isabelle/jEdit 编辑器、Java、预先构建好的 HOL 逻辑、自动证明器和手册。学习本系列无需另行安装 Java 或 LaTeX。Isabelle 主页建议小型实验使用 4 GB 内存和 2 个处理器核心，中型应用使用 8 GB 内存和 4 个核心。本系列只做小型实验。</p>
-<p>从<a href="https://isabelle.in.tum.de/" target="_blank" rel="noopener">Isabelle 官网</a>下载安装包，选择与自己系统对应的版本，再按下列步骤操作。系统要求及更多排查方法可查阅<a href="https://isabelle.in.tum.de/installation.html" target="_blank" rel="noopener">官方安装说明</a>。</p>
-<div class="tabs" data-group="1"><div class="tab-buttons" role="tablist"></div>
+<p>本系列使用 2026 年 10 月发布的 Isabelle2026。安装包内含 Isabelle/jEdit、Java、预先构建好的 HOL 逻辑、自动证明器和手册。无需另行安装 Java 或 LaTeX。<a href="https://isabelle.in.tum.de/" target="_blank" rel="noopener">Isabelle 官网</a>建议小型实验使用 4 GB 内存和 2 个处理器核心，中型应用使用 8 GB 内存和 4 个核心。这里先从小例子开始。</p>
+<p><strong>打开下载的文件之前</strong>，先核对它是否与官方发布的文件一致。在官网选择适合你所用系统的安装包。<a href="https://isabelle.in.tum.de/website-Isabelle2026/installation.html" target="_blank" rel="noopener">Isabelle2026 官方安装说明</a>列出了支持的系统，并提供了 <strong>distribution files</strong>（发布文件）链接。点击链接，找到文件名完全相同的那一项，查看它的 <strong>SHA256</strong> 值。<a href="https://www.cst.cam.ac.uk/research/hvg/Isabelle/dist/index.html" target="_blank" rel="noopener">剑桥大学镜像站</a>也列出了当前版本的校验值。</p>
+<p>下面每个选项卡的第一步都是在下载文件所在的目录中计算校验值。请对照官方记录，<strong>逐一核对全部 64 个字符</strong>，字母不区分大小写。若有任何差异，请停止操作，重新从官网下载。即使校验值一致，也要确认来源可信，并留意系统的安全警告。如果电脑由单位统一管理，请遵守单位的软件安装规定。</p>
+<div class="tabs" data-group="1"><div class="tab-buttons" role="tablist" aria-label="操作系统"></div>
 <div class="tab-panel" role="tabpanel" data-tab="windows" data-label="Windows">
 <ol>
-<li>下载 <strong>Isabelle2026.exe</strong>（适用于 Windows 10 或 11）并运行它。这是一个自解压文件：选择一个文件夹来解压，例如你的用户主文件夹。</li>
-<li>Isabelle 没有注册开发者的签名，所以 Windows 一开始会拒绝运行它。如果出现一个蓝色窗口，显示“Windows 已保护你的电脑”（Windows protected your PC），先点击<strong>更多信息</strong>（More info），再点击<strong>仍要运行</strong>（Run anyway）。</li>
-<li>安装程序结束后会启动 Isabelle/jEdit，并创建一个桌面快捷方式。以后就用这个快捷方式启动。</li>
+<li>Windows 10 或 11 用户请选择 <strong>Isabelle2026.exe</strong>。打开 PowerShell。如果文件保存在用户主文件夹下的 Downloads 目录，先运行 <code>Set-Location &quot;$HOME\Downloads&quot;</code> 进入该目录。再运行 <code>(Get-FileHash -Algorithm SHA256 -LiteralPath .\Isabelle2026.exe).Hash</code>（参见 <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash" target="_blank" rel="noopener">Microsoft 的文件校验说明</a>）。</li>
+<li>核对文件后再打开。Isabelle2026 安装程序没有开发者签名，系统可能会提示 <strong>Windows protected your PC</strong>（Windows 已保护你的电脑）。点击 <strong>More info</strong>（更多信息）查看详情。只有在警告原因是应用无法识别、你信任已核实的下载来源且界面提供该选项时，才考虑选择 <strong>Run anyway</strong>（仍要运行）。如果 Windows 报告安全威胁或根据管理策略阻止了运行，请停止操作。</li>
+<li>选择自解压文件的解压位置，例如你的用户主文件夹。安装程序会启动 Isabelle/jEdit，并创建桌面快捷方式，以后可以用它启动程序。</li>
 </ol>
 </div>
 <div class="tab-panel" role="tabpanel" data-tab="mac" data-label="macOS">
 <ol>
-<li>下载适合你的 Mac 的版本：Apple 芯片（M1 及以后）选 <strong>macOS (ARM)</strong>，否则选 <strong>macOS (Intel)</strong>。如果浏览器没有自动解压，就先解压，然后把 <strong>Isabelle2026.app</strong>移到<strong>应用程序</strong>（Applications）文件夹。</li>
-<li>Isabelle 没有注册开发者的签名，所以 macOS 一开始会阻止它。打开 Isabelle2026.app，在安全对话框中点击<strong>取消</strong>（Cancel）。</li>
-<li>打开<strong>系统设置 → 隐私与安全性</strong>（System Settings → Privacy &amp; Security）。在靠近底部的地方，有一条消息说 Isabelle2026 已被阻止；点击<strong>仍要打开</strong>（Open Anyway）并确认。之后 Isabelle 就能像其他应用一样启动了。</li>
+<li>使用 Apple 芯片的 Mac 请选择 <strong>macOS (ARM)</strong>，使用 Intel 芯片的 Mac 请选择 <strong>macOS (Intel)</strong>。请校验原始的 <code>.tar.gz</code> 压缩包。如果浏览器自动解压了文件，请关闭下载后自动打开文件的选项，再重新下载。打开终端。如果文件保存在 Downloads 目录，先用 <code>cd ~/Downloads</code> 进入该目录。使用 Apple 芯片时运行 <code>shasum -a 256 Isabelle2026_macos_arm.tar.gz</code>，使用 Intel 芯片时运行 <code>shasum -a 256 Isabelle2026_macos.tar.gz</code>。</li>
+<li>核对文件后再解压，把 <strong>Isabelle2026.app</strong> 移到 <strong>Applications</strong>（应用程序）文件夹并打开。如果 macOS 提示无法验证开发者身份，先关闭提示框。如果提示文件已损坏或含有恶意软件，请停止操作。</li>
+<li>如果提示开发者身份无法验证，而你已经核实文件且信任其来源，可以在 <strong>System Settings → Privacy &amp; Security</strong>（系统设置 → 隐私与安全性）中查找 <strong>Open Anyway</strong>（仍要打开）。确认是刚才核对过的应用后再继续。参见 <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener">Apple 关于安全打开应用的说明</a>。</li>
 </ol>
 </div>
 <div class="tab-panel" role="tabpanel" data-tab="linux" data-label="Linux">
 <ol>
 <li>
-<p>下载 <strong>Isabelle2026_linux.tar.gz</strong>（ARM 电脑则下载 Linux (ARM) 版本），解压到任意位置：</p>
+<p>下载 <strong>Isabelle2026_linux.tar.gz</strong>。使用 ARM 处理器时请选择 <strong>Isabelle2026_linux_arm.tar.gz</strong>。打开终端。如果文件保存在 Downloads 目录，先用 <code>cd ~/Downloads</code> 进入该目录。运行 <code>sha256sum Isabelle2026_linux.tar.gz</code>，核对文件后再解压。使用 ARM 处理器时，请将校验和解压两条命令中的文件名都换成 <code>Isabelle2026_linux_arm.tar.gz</code>。下面的 <code>$</code> 是终端提示符，只需输入它后面的命令。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="tar -xzf Isabelle2026_linux.tar.gz">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">tar -xzf Isabelle2026_linux.tar.gz</span></span></code></pre></div>
 </li>
 <li>
-<p>启动 Isabelle/jEdit：</p>
+<p>在图形桌面环境下，从同一目录启动 Isabelle/jEdit。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="Isabelle2026/Isabelle2026">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">Isabelle2026/Isabelle2026</span></span></code></pre></div>
-<p>你需要一个图形桌面环境。命令行工具在 <code>Isabelle2026/bin/isabelle</code>；本系列用不到它们。</p>
+<p>命令行工具位于 <code>Isabelle2026/bin/isabelle</code>。这里的例子都在编辑器中操作。</p>
 </li>
 </ol>
 </div>
 </div>
-<p>首次启动时，Isabelle/jEdit 会在你的主文件夹中打开一个名为 <code>Scratch.thy</code> 的临时理论文件。等右侧的 <strong>Theories</strong>（理论）面板显示 <strong>Prover: ready</strong>（证明器已就绪），这时 Isabelle 已加载 HOL，可以检查你输入的内容了。</p>
+<p>首次启动时，Isabelle/jEdit 通常会打开主文件夹中名为 <code>Scratch.thy</code> 的临时理论文件。请等右侧的 <strong>Theories</strong>（理论）面板显示 <strong>Prover: ready</strong>（证明器已就绪）。默认的 HOL 会话加载完毕后，就可以编写自己的理论了。</p>
 <details class="trouble"><summary>如果出了问题</summary><div class="details-body">
 <ul>
-<li><strong>Windows 上的 Sledgehammer 或 <code>smt</code> 报告证明器无法运行。</strong> Windows Defender 可能阻止 Isabelle 的外部证明器运行。Isabelle 安装页面建议在 <strong>Virus &amp; threat protection</strong>（病毒和威胁防护）中将整个 Isabelle 文件夹列为排除项。遇到这个问题时，请查阅官方安装建议。本模块的例子用不到 Sledgehammer 和 <code>smt</code>。</li>
-<li><strong>macOS：没有“仍要打开”按钮。</strong> 只有在你尝试打开过一次该应用之后，这个按钮才会出现。再打开一次 Isabelle2026.app，点击“取消”，然后再到“隐私与安全性”里找。</li>
-<li><strong>Isabelle 非常慢，或者因内存不足而停止。</strong> 关闭其他占用内存大的程序。Isabelle 需要上面所说的内存。</li>
+<li><strong>Windows 上的证明器无法启动。</strong> Microsoft Defender 可能会阻止 Sledgehammer 或 <code>smt</code> 使用的外部证明器。到 <a href="https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app" target="_blank" rel="noopener">Windows Security → Protection history</a>（Windows 安全中心 → 保护历史记录）中查找对应文件。请保持防护开启，避免将整个安装目录列为排除项。如果文件被标记为可疑，请向管理员求助。本模块用不到这两种工具。</li>
+<li><strong>macOS 中没有 Open Anyway 按钮。</strong> 先尝试打开核实过的应用，再查看“隐私与安全性”。如果仍然没有这个选项，检查是否出现了其他警告，或向管理员确认设备的管理策略。</li>
+<li><strong>Isabelle 运行很慢或内存不足。</strong> 关闭其他占用大量内存的程序，检查电脑的可用内存。</li>
 </ul>
 </div></details>
 <span class="section-anchor" id="tour"></span>
@@ -548,16 +555,16 @@ Evaluated terms:
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">11</span><h2>自测题</h2></div>
 <div class="quiz" data-n="6">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一个函数已经对照它的规约经过了形式化验证。这能保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这个函数没有任何种类的错误</button></li><li><button type="button" class="quiz-opt" data-i="1">在证明所用的模型中，只要假设成立，该函数就在证明覆盖的情形下满足既定规约</button></li><li><button type="button" class="quiz-opt" data-i="2">它能通过客户将来编写的所有测试</button></li><li><button type="button" class="quiz-opt" data-i="3">规约说的正是客户想要的</button></li></ol><div class="quiz-expl" hidden>保证的范围由已证命题及其假设决定，还以证明检查可靠为前提。规约与模型是否描述了预期的系统，属于确认问题。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>迪杰斯特拉说测试能做什么、不能做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只要测试足够多，就能表明错误不存在</button></li><li><button type="button" class="quiz-opt" data-i="1">它能表明错误存在，但永远不能表明错误不存在</button></li><li><button type="button" class="quiz-opt" data-i="2">它找不到证明会漏掉的错误</button></li><li><button type="button" class="quiz-opt" data-i="3">它是一种形式化方法</button></li></ol><div class="quiz-expl" hidden>这里说的是对选定用例的测试。即使这些用例全部通过，也无法证明程序对未经测试的用例是正确的。正如第 1.1 节所说，某些较小的有限输入集可以穷举测试。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>下面哪项活动属于确认？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">证明一个实现满足它的规约</button></li><li><button type="button" class="quiz-opt" data-i="1">对照安全性质对一个协议进行模型检测</button></li><li><button type="button" class="quiz-opt" data-i="2">和用户一起评审规约，看它是否说出了他们的需要</button></li><li><button type="button" class="quiz-opt" data-i="3">运行内核的推理规则</button></li></ol><div class="quiz-expl" hidden>确认问的是“我们构建的是否是正确的产品？”，所以它对照真正的需要来检查规约。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>当 Isabelle 的证明工具构造普通证明时，哪个组件强制执行推理规则？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">化简器</button></li><li><button type="button" class="quiz-opt" data-i="1">Sledgehammer 以及它调用的自动证明器</button></li><li><button type="button" class="quiz-opt" data-i="2">实现推理规则的内核</button></li><li><button type="button" class="quiz-opt" data-i="3">编辑器</button></li></ol><div class="quiz-expl" hidden>证明工具通过内核操作构造定理。可信度还取决于逻辑、假设和运行时。LCF 架构本身无法保证公理、跳过证明的命题或预言机给出的结果为真。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>为什么 Isabelle 需要 <code>value &quot;2 + 3 :: nat&quot;</code> 中的类型标注？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>value</code> 只适用于自然数</button></li><li><button type="button" class="quiz-opt" data-i="1">这里没有其他上下文能为求值确定具体的数值类型</button></li><li><button type="button" class="quiz-opt" data-i="2">标注能让求值更快</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>nat</code> 会启动化简器</button></li></ol><div class="quiz-expl" hidden>像 <code>2</code> 这样的数字可以属于自然数、整数、实数等多种类型。类型标注指定其中一种。在其他表达式中，上下文可能已经确定了类型。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>Quickcheck 对一条引理报告“found a counterexample: n = 1”。你能得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这条引理是对的，只是 <code>simp</code> 证明不了</button></li><li><button type="button" class="quiz-opt" data-i="1">这条引理在 <code>n = 1</code> 时成立</button></li><li><button type="button" class="quiz-opt" data-i="2">这条引理是错的：当 <code>n = 1</code> 时陈述不成立</button></li><li><button type="button" class="quiz-opt" data-i="3">Isabelle 有错误</button></li></ol><div class="quiz-expl" hidden>反例是使陈述为假的值，所以任何证明都不可能成功。修正陈述，或者用 <code>oops</code> 放弃它。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一个函数已经对照它的规约经过了形式化验证。这能保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这个函数没有任何种类的错误</button></li><li><button type="button" class="quiz-opt" data-i="1">在证明所用的模型中，只要假设成立，该函数就在证明覆盖的情形下满足既定规约</button></li><li><button type="button" class="quiz-opt" data-i="2">它能通过客户将来编写的所有测试</button></li><li><button type="button" class="quiz-opt" data-i="3">规约说的正是客户想要的</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>保证的范围由已证命题及其假设决定，还以证明检查可靠为前提。规约与模型是否描述了预期的系统，属于确认问题。</div><noscript><details><summary>查看答案</summary><strong>B</strong> · 保证的范围由已证命题及其假设决定，还以证明检查可靠为前提。规约与模型是否描述了预期的系统，属于确认问题。</details></noscript></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>迪杰斯特拉说测试能做什么、不能做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只要测试足够多，就能表明错误不存在</button></li><li><button type="button" class="quiz-opt" data-i="1">它能表明错误存在，但永远不能表明错误不存在</button></li><li><button type="button" class="quiz-opt" data-i="2">它找不到证明会漏掉的错误</button></li><li><button type="button" class="quiz-opt" data-i="3">它是一种形式化方法</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>这里说的是对选定用例的测试。即使这些用例全部通过，也无法证明程序对未经测试的用例是正确的。正如第 1.1 节所说，某些较小的有限输入集可以穷举测试。</div><noscript><details><summary>查看答案</summary><strong>B</strong> · 这里说的是对选定用例的测试。即使这些用例全部通过，也无法证明程序对未经测试的用例是正确的。正如第 1.1 节所说，某些较小的有限输入集可以穷举测试。</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>下面哪项活动属于确认？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">证明一个实现满足它的规约</button></li><li><button type="button" class="quiz-opt" data-i="1">对照安全性质对一个协议进行模型检测</button></li><li><button type="button" class="quiz-opt" data-i="2">和用户一起评审规约，看它是否说出了他们的需要</button></li><li><button type="button" class="quiz-opt" data-i="3">运行内核的推理规则</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>确认问的是“我们构建的是否是正确的产品？”，所以它对照真正的需要来检查规约。</div><noscript><details><summary>查看答案</summary><strong>C</strong> · 确认问的是“我们构建的是否是正确的产品？”，所以它对照真正的需要来检查规约。</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>当 Isabelle 的证明工具构造普通证明时，哪个组件强制执行推理规则？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">化简器</button></li><li><button type="button" class="quiz-opt" data-i="1">Sledgehammer 以及它调用的自动证明器</button></li><li><button type="button" class="quiz-opt" data-i="2">实现推理规则的内核</button></li><li><button type="button" class="quiz-opt" data-i="3">编辑器</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>证明工具通过内核操作构造定理。可信度还取决于逻辑、假设和运行时。LCF 架构本身无法保证公理、跳过证明的命题或预言机给出的结果为真。</div><noscript><details><summary>查看答案</summary><strong>C</strong> · 证明工具通过内核操作构造定理。可信度还取决于逻辑、假设和运行时。LCF 架构本身无法保证公理、跳过证明的命题或预言机给出的结果为真。</details></noscript></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>为什么 Isabelle 需要 <code>value &quot;2 + 3 :: nat&quot;</code> 中的类型标注？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>value</code> 只适用于自然数</button></li><li><button type="button" class="quiz-opt" data-i="1">这里没有其他上下文能为求值确定具体的数值类型</button></li><li><button type="button" class="quiz-opt" data-i="2">标注能让求值更快</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>nat</code> 会启动化简器</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>像 <code>2</code> 这样的数字可以属于自然数、整数、实数等多种类型。类型标注指定其中一种。在其他表达式中，上下文可能已经确定了类型。</div><noscript><details><summary>查看答案</summary><strong>B</strong> · 像 <code>2</code> 这样的数字可以属于自然数、整数、实数等多种类型。类型标注指定其中一种。在其他表达式中，上下文可能已经确定了类型。</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>Quickcheck 对一条引理报告“found a counterexample: n = 1”。你能得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这条引理是对的，只是 <code>simp</code> 证明不了</button></li><li><button type="button" class="quiz-opt" data-i="1">这条引理在 <code>n = 1</code> 时成立</button></li><li><button type="button" class="quiz-opt" data-i="2">这条引理是错的：当 <code>n = 1</code> 时陈述不成立</button></li><li><button type="button" class="quiz-opt" data-i="3">Isabelle 有错误</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>反例是使陈述为假的值，所以任何证明都不可能成功。修正陈述，或者用 <code>oops</code> 放弃它。</div><noscript><details><summary>查看答案</summary><strong>C</strong> · 反例是使陈述为假的值，所以任何证明都不可能成功。修正陈述，或者用 <code>oops</code> 放弃它。</details></noscript></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 
 </div>
-<section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section>
+<section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" aria-live="polite" data-label="已完成 {d} / {n} 个模块"></div></section>
 <nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">&larr; 全部模块</span><span class="mnav-title">用 Isabelle 学形式化方法</span></a><a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块 &rarr;</span><span class="mnav-title">模块 2：命题逻辑</span></a></nav>
   </main>
 </div>

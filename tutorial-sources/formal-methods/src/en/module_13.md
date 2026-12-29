@@ -984,8 +984,9 @@ and **TLC** for specifications in Lamport's **TLA+**, the language that Amazon's
   record of state, a guard that admits an operation, a lemma that the operation preserves the state
   invariant, and a proof that a translation between two representations preserves meaning. Its guard
   and update form an event in the sense of Section 13.4, and its lemma is the induction step of an invariant
-  proof (Section 13.3); the translation theorem is of the kind that Module 14 proves for a compiler. The
-  guide was written for Isabelle2025-2.
+  proof (Section 13.3). The translation theorem is of the kind that Module 14 proves for a compiler.
+  The [trace lab](model-verification/exercises/#trace-lab) applies induction to a whole list of requests.
+  The project runs in the same Isabelle2026 installation as this series.
 - **The Archive of Formal Proofs** is a large online library of checked Isabelle developments, among
   them models of protocols, algorithms and systems with their invariants and refinements.
 - **Event-B** and its tool, the Rodin platform, are built around refinement: abstract machines, events

@@ -27,7 +27,7 @@ const shots = path.join(ROOT, 'out', 'shots')
 fs.mkdirSync(shots, { recursive: true })
 
 const tests = fs.existsSync(testDir) ? fs.readdirSync(testDir).filter(f => f.endsWith('.mjs')).sort() : []
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] })
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium', args: ['--disable-background-networking'] })
 let failed = 0, passed = 0
 
 for (const file of tests) {
@@ -36,8 +36,10 @@ for (const file of tests) {
   const mod = await import(pathToFileURL(path.join(testDir, file)).href)
   for (const lang of langs) {
     const html = path.join(site, `${mod.page}_${lang.toUpperCase()}.html`)
-    if (!fs.existsSync(html)) { console.log(`skip ${name} (${lang}): ${path.relative(ROOT, html)} not built`); continue }
+    if (!fs.existsSync(html)) { throw new Error(`${name} (${lang}): ${path.relative(ROOT, html)} not built`) }
     const page = await browser.newPage()
+    await page.setRequestInterception(true)
+    page.on('request', r => r.url().startsWith('file:') || r.url().startsWith('data:') ? r.continue() : r.abort())
     await page.setViewport({ width: 1100, height: 900, deviceScaleFactor: 1 })
     const errors = []
     page.on('pageerror', e => errors.push(e.message))

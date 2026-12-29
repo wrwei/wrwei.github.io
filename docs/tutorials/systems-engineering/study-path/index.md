@@ -65,6 +65,8 @@ The errors can act in opposite directions. The true delay could be as low as 290
 
 Build an evidence record in [Integration, Verification and Validation](../../systems-integration/index.html). Test a shared dependency in [Reliability and Maintainability](../../reliability-engineering/index.html), then try to disprove a proposed safeguard in [System Safety and Assurance](../../system-safety/index.html). The safety exercises concern a fictional puzzle club.
 
+Which decisions could a log of sensor readings hide? In the [Isabelle trace lab](../../formal-methods/model-verification/exercises.md#trace-lab), compare two runs that produce the same angle readings. Decide what else to log, then check what the model’s proof actually guarantees.
+
 ## 5. Who is left without a service? {#people}
 
 Four guides are scheduled for five tours. One is down for a single tour. The groups request 4, 3, 1, 1 and 1 guides. Does 95% equipment availability tell us how many visitors go without?

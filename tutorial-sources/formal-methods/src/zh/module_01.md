@@ -124,44 +124,46 @@ Isabelle/HOL 曾用于 seL4 的证明、开普勒猜想证明的一部分（与 
 
 ## 安装 Isabelle2026 {#install}
 
-本系列使用 2026 年 10 月发布的 Isabelle2026。安装包内含 Isabelle/jEdit 编辑器、Java、预先构建好的 HOL 逻辑、自动证明器和手册。学习本系列无需另行安装 Java 或 LaTeX。Isabelle 主页建议小型实验使用 4 GB 内存和 2 个处理器核心，中型应用使用 8 GB 内存和 4 个核心。本系列只做小型实验。
+本系列使用 2026 年 10 月发布的 Isabelle2026。安装包内含 Isabelle/jEdit、Java、预先构建好的 HOL 逻辑、自动证明器和手册。无需另行安装 Java 或 LaTeX。[Isabelle 官网](https://isabelle.in.tum.de/)建议小型实验使用 4 GB 内存和 2 个处理器核心，中型应用使用 8 GB 内存和 4 个核心。这里先从小例子开始。
 
-从[Isabelle 官网](https://isabelle.in.tum.de/)下载安装包，选择与自己系统对应的版本，再按下列步骤操作。系统要求及更多排查方法可查阅[官方安装说明](https://isabelle.in.tum.de/installation.html)。
+**打开下载的文件之前**，先核对它是否与官方发布的文件一致。在官网选择适合你所用系统的安装包。[Isabelle2026 官方安装说明](https://isabelle.in.tum.de/website-Isabelle2026/installation.html)列出了支持的系统，并提供了 **distribution files**（发布文件）链接。点击链接，找到文件名完全相同的那一项，查看它的 **SHA256** 值。[剑桥大学镜像站](https://www.cst.cam.ac.uk/research/hvg/Isabelle/dist/index.html)也列出了当前版本的校验值。
+
+下面每个选项卡的第一步都是在下载文件所在的目录中计算校验值。请对照官方记录，**逐一核对全部 64 个字符**，字母不区分大小写。若有任何差异，请停止操作，重新从官网下载。即使校验值一致，也要确认来源可信，并留意系统的安全警告。如果电脑由单位统一管理，请遵守单位的软件安装规定。
 
 :::: tabs
 ::: tab Windows
-1. 下载 **Isabelle2026.exe**（适用于 Windows 10 或 11）并运行它。这是一个自解压文件：选择一个文件夹来解压，例如你的用户主文件夹。
-2. Isabelle 没有注册开发者的签名，所以 Windows 一开始会拒绝运行它。如果出现一个蓝色窗口，显示“Windows 已保护你的电脑”（Windows protected your PC），先点击**更多信息**（More info），再点击**仍要运行**（Run anyway）。
-3. 安装程序结束后会启动 Isabelle/jEdit，并创建一个桌面快捷方式。以后就用这个快捷方式启动。
+1. Windows 10 或 11 用户请选择 **Isabelle2026.exe**。打开 PowerShell。如果文件保存在用户主文件夹下的 Downloads 目录，先运行 `Set-Location "$HOME\Downloads"` 进入该目录。再运行 `(Get-FileHash -Algorithm SHA256 -LiteralPath .\Isabelle2026.exe).Hash`（参见 [Microsoft 的文件校验说明](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)）。
+2. 核对文件后再打开。Isabelle2026 安装程序没有开发者签名，系统可能会提示 **Windows protected your PC**（Windows 已保护你的电脑）。点击 **More info**（更多信息）查看详情。只有在警告原因是应用无法识别、你信任已核实的下载来源且界面提供该选项时，才考虑选择 **Run anyway**（仍要运行）。如果 Windows 报告安全威胁或根据管理策略阻止了运行，请停止操作。
+3. 选择自解压文件的解压位置，例如你的用户主文件夹。安装程序会启动 Isabelle/jEdit，并创建桌面快捷方式，以后可以用它启动程序。
 :::
 ::: tab macOS
-1. 下载适合你的 Mac 的版本：Apple 芯片（M1 及以后）选 **macOS (ARM)**，否则选 **macOS (Intel)**。如果浏览器没有自动解压，就先解压，然后把 **Isabelle2026.app**移到**应用程序**（Applications）文件夹。
-2. Isabelle 没有注册开发者的签名，所以 macOS 一开始会阻止它。打开 Isabelle2026.app，在安全对话框中点击**取消**（Cancel）。
-3. 打开**系统设置 → 隐私与安全性**（System Settings → Privacy & Security）。在靠近底部的地方，有一条消息说 Isabelle2026 已被阻止；点击**仍要打开**（Open Anyway）并确认。之后 Isabelle 就能像其他应用一样启动了。
+1. 使用 Apple 芯片的 Mac 请选择 **macOS (ARM)**，使用 Intel 芯片的 Mac 请选择 **macOS (Intel)**。请校验原始的 `.tar.gz` 压缩包。如果浏览器自动解压了文件，请关闭下载后自动打开文件的选项，再重新下载。打开终端。如果文件保存在 Downloads 目录，先用 `cd ~/Downloads` 进入该目录。使用 Apple 芯片时运行 `shasum -a 256 Isabelle2026_macos_arm.tar.gz`，使用 Intel 芯片时运行 `shasum -a 256 Isabelle2026_macos.tar.gz`。
+2. 核对文件后再解压，把 **Isabelle2026.app** 移到 **Applications**（应用程序）文件夹并打开。如果 macOS 提示无法验证开发者身份，先关闭提示框。如果提示文件已损坏或含有恶意软件，请停止操作。
+3. 如果提示开发者身份无法验证，而你已经核实文件且信任其来源，可以在 **System Settings → Privacy & Security**（系统设置 → 隐私与安全性）中查找 **Open Anyway**（仍要打开）。确认是刚才核对过的应用后再继续。参见 [Apple 关于安全打开应用的说明](https://support.apple.com/en-us/102445)。
 :::
 ::: tab Linux
-1. 下载 **Isabelle2026_linux.tar.gz**（ARM 电脑则下载 Linux (ARM) 版本），解压到任意位置：
+1. 下载 **Isabelle2026_linux.tar.gz**。使用 ARM 处理器时请选择 **Isabelle2026_linux_arm.tar.gz**。打开终端。如果文件保存在 Downloads 目录，先用 `cd ~/Downloads` 进入该目录。运行 `sha256sum Isabelle2026_linux.tar.gz`，核对文件后再解压。使用 ARM 处理器时，请将校验和解压两条命令中的文件名都换成 `Isabelle2026_linux_arm.tar.gz`。下面的 `$` 是终端提示符，只需输入它后面的命令。
 
    ```terminal
    $ tar -xzf Isabelle2026_linux.tar.gz
    ```
 
-2. 启动 Isabelle/jEdit：
+2. 在图形桌面环境下，从同一目录启动 Isabelle/jEdit。
 
    ```terminal
    $ Isabelle2026/Isabelle2026
    ```
 
-   你需要一个图形桌面环境。命令行工具在 `Isabelle2026/bin/isabelle`；本系列用不到它们。
+   命令行工具位于 `Isabelle2026/bin/isabelle`。这里的例子都在编辑器中操作。
 :::
 ::::
 
-首次启动时，Isabelle/jEdit 会在你的主文件夹中打开一个名为 `Scratch.thy` 的临时理论文件。等右侧的 **Theories**（理论）面板显示 **Prover: ready**（证明器已就绪），这时 Isabelle 已加载 HOL，可以检查你输入的内容了。
+首次启动时，Isabelle/jEdit 通常会打开主文件夹中名为 `Scratch.thy` 的临时理论文件。请等右侧的 **Theories**（理论）面板显示 **Prover: ready**（证明器已就绪）。默认的 HOL 会话加载完毕后，就可以编写自己的理论了。
 
 ::: trouble
-- **Windows 上的 Sledgehammer 或 `smt` 报告证明器无法运行。** Windows Defender 可能阻止 Isabelle 的外部证明器运行。Isabelle 安装页面建议在 **Virus & threat protection**（病毒和威胁防护）中将整个 Isabelle 文件夹列为排除项。遇到这个问题时，请查阅官方安装建议。本模块的例子用不到 Sledgehammer 和 `smt`。
-- **macOS：没有“仍要打开”按钮。** 只有在你尝试打开过一次该应用之后，这个按钮才会出现。再打开一次 Isabelle2026.app，点击“取消”，然后再到“隐私与安全性”里找。
-- **Isabelle 非常慢，或者因内存不足而停止。** 关闭其他占用内存大的程序。Isabelle 需要上面所说的内存。
+- **Windows 上的证明器无法启动。** Microsoft Defender 可能会阻止 Sledgehammer 或 `smt` 使用的外部证明器。到 [Windows Security → Protection history](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app)（Windows 安全中心 → 保护历史记录）中查找对应文件。请保持防护开启，避免将整个安装目录列为排除项。如果文件被标记为可疑，请向管理员求助。本模块用不到这两种工具。
+- **macOS 中没有 Open Anyway 按钮。** 先尝试打开核实过的应用，再查看“隐私与安全性”。如果仍然没有这个选项，检查是否出现了其他警告，或向管理员确认设备的管理策略。
+- **Isabelle 运行很慢或内存不足。** 关闭其他占用大量内存的程序，检查电脑的可用内存。
 :::
 
 ## Isabelle/jEdit 导览 {#tour}

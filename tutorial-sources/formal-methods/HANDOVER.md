@@ -26,12 +26,32 @@ Edit the model-verification project's Markdown directly under
 | `tools/shot.mjs`, `tools/shot-parts.mjs` | Screenshots of built pages, for checking layout |
 | `out/` | Build output (ignored by Git) |
 
-## Status (17 November 2026)
+## Replay and reference audit (30 December 2026)
+
+Both editions share the proof inputs. A fresh Isabelle2026 replay checked all 14 modules.
+The 889 Isabelle blocks comprise 799 ordinary inputs and solution blocks, 87 deliberate
+failures in separate probes and three display-only templates. Of 507 output blocks, 502
+are compared with captured messages. The five marked `varies` require a result, which
+can differ between runs. The published ZIP built independently as `Formal_Methods`.
+All 28 theory files, the session file, README and licence matched the fresh archive.
+
+The references now include local search over 368 bilingual glossary terms and 62 diagnostics.
+A glossary row has the same fragment in both editions even though the tables sort differently.
+The original project and new optional [trace lab](../isabelle/README.md) are separate
+downloads and both work in Isabelle2026.
+
+From the repository root, run `python3 -BI tutorial-sources/formal-methods/tools/test_isa.py`
+for verifier regression tests. After the strict site build, run
+`node tutorial-sources/formal-methods/tools/page-test.mjs /path/to/site` for the full bilingual
+course. It uses the shared local browser helper and checks four widths, navigation, language
+switching, quiz feedback, worked solutions, search and clipboard handling.
+
+## Earlier review (17 November 2026)
 
 - **English content audit (17 November 2026):** Modules 1–14 have been revised for mathematical scope,
   modelling assumptions and teaching clarity. `notes/reviews/module_01.md` through `module_14.md`
-  record the changes and sources. Isabelle and captured-output blocks are unchanged; Isabelle2026
-  is unavailable on the reviewing Mac, so these revisions have not had a fresh prover run.
+  record the changes and sources. Isabelle and captured-output blocks are unchanged; the
+  fresh prover run is recorded above.
   Modules 6–10 clarify proof-system guarantees, quantifier scope, total functions versus executable
   code, automation limits and Isar fact passing; Figure 9.2 was corrected and regenerated in English.
   Modules 11–14 clarify induction strategies, specification preconditions, amortised queue costs,
@@ -41,9 +61,8 @@ Edit the model-verification project's Markdown directly under
   widget checks passed. Wide proof trees still scroll within the existing containers.
 - **English edition: complete and published** (`docs/tutorials/formal-methods/`, built with `--lang en`).
   Every module was written, reviewed by a second reader (logs in `notes/reviews/`) and checked with
-  Isabelle2026: 14 modules, 889 Isabelle blocks (87 of them failing on purpose), 507 output blocks, all
-  matching; 117 exercises, 84 quiz questions, 44 figures, 5 widgets; the downloadable theories build as one
-  session.
+  Isabelle2026. There are 117 exercises, 84 quiz questions, 44 figures and 5 widgets. The downloadable
+  theories build as one session.
 
 ## Chinese edition (24 November 2026)
 
@@ -59,7 +78,9 @@ The project checker at `tutorial-sources/isabelle/check.py` verifies the excerpt
 ## Requirements
 
 - Isabelle2026 (from isabelle.in.tum.de). `tools/isa.py` looks for it at the path in `ISABELLE_TOOL`
-  (the `bin/isabelle` script) or `--isabelle PATH`.
+  (the `bin/isabelle` script), on the command path or at `--isabelle PATH`. It checks the version
+  before collecting proof logs. A missing log, a failed ordinary session or an unexpected error
+  also stops `--update` and prevents packaging unchecked inputs.
 - Node.js 20 or later, then `npm ci` in `tools/` (markdown-it, KaTeX, puppeteer-core).
 - Python 3.10 or later (standard library only).
 - For screenshots and widget tests: Chromium (set `CHROME_PATH` if it is not at

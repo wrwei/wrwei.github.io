@@ -69,6 +69,8 @@ template: formal-methods-zh.html
 
 在[集成、验证与确认](../../../systems-integration/index_ZH.html)中建立证据记录。到[可靠性与维修性](../../../reliability-engineering/index_ZH.html)中检验共同依赖，再到[系统安全与安全保障](../../../system-safety/index_ZH.html)中尝试反驳一项拟议的防护措施。安全练习采用虚构的拼图社团案例。
 
+只看传感器读数，哪些决策会被遗漏？在 [Isabelle 轨迹实验](../../../formal-methods/model-verification/zh/exercises.md#trace-lab)中，对比两次角度读数完全相同的运行。想想还应记录什么，再核对模型的证明究竟保证了什么。
+
 ## 5. 谁没有得到服务？ {#people}
 
 五个团各安排四台导览器，有一台在其中一个团停用。各团依次需要 4、3、1、1、1 台。设备可用度为 95%，能据此知道有几名访客借不到吗？

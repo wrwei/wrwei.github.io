@@ -32,6 +32,10 @@ export const UI = {
     progress: (d, n) => `${d} of ${n} modules done`, start: 'Start with Module 1', resume: 'Continue with',
     helpLinks: 'Reference', parts: ['Part I · Foundations', 'Part II · Formal proof', 'Part III · Isabelle/HOL in practice', 'Part IV · Verification'],
     modules: 'modules', tagline: 'a tutorial series',
+    toc: 'Contents', skip: 'Skip to content', project: 'Model verification project',
+    lookup: 'Find a term in English or Chinese', message: 'Find an Isabelle message or symptom',
+    termHint: 'Try “invariant”, “不变式” or part of a definition.',
+    hint: 'Try “undefined fact” or a few words from the Output panel.',
   },
   zh: {
     htmlLang: 'zh-CN', series: '用 Isabelle 学形式化方法', crumb: '形式化方法', author: 'Ran Wei',
@@ -43,6 +47,10 @@ export const UI = {
     progress: (d, n) => `已完成 ${d} / ${n} 个模块`, start: '从模块 1 开始', resume: '继续学习',
     helpLinks: '参考', parts: ['第一部分 · 基础', '第二部分 · 形式化证明', '第三部分 · Isabelle/HOL 实践', '第四部分 · 验证'],
     modules: '个模块', tagline: '系列教程',
+    toc: '目录', skip: '跳至正文', project: '模型验证项目',
+    lookup: '查找中英文术语', message: '查找 Isabelle 消息或问题',
+    termHint: '可输入“不变式”、“invariant”或定义中的关键词。',
+    hint: '可输入“undefined fact”或从 Output 面板摘取几个关键词。',
   },
 }
 const REFS = ['cheatsheet', 'troubleshooting', 'glossary']
@@ -70,6 +78,7 @@ function render(lang, srcFile, opts = {}) {
   const figDirs = [path.join(ROOT, 'src', 'figures', lang), path.join(ROOT, 'src', 'figures', 'en')]
   const md = makeMd({ lang, figDirs })
   const env = newEnv(lang)
+  if (srcFile === 'glossary.md') env.terms = new Set()
   env.moduleNo = opts.moduleNo || 0
   env.plainHeadings = !!opts.plainHeadings
   const html = md.render(body, env)
@@ -88,6 +97,10 @@ function head(lang, title, description) {
 <link href="${FONTS}" rel="stylesheet">
 <link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>`
 }
 
@@ -95,23 +108,27 @@ function footer(lang) {
   return `<footer class="site-footer"><p>&copy; Ran Wei &middot; ${UI[lang].footer} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> &middot; Isabelle fonts: BSD-3-Clause</p></footer>`
 }
 
+const projectPath = lang => lang === 'zh' ? 'model-verification/zh/' : 'model-verification/index.html'
+
 function dropdown(lang, list, current) {
   const ui = UI[lang]
-  const items = list.map(l => `<a href="${pageFile(`module_${pad(l.n)}`, lang)}"${current === l.n ? ' class="active"' : ''}><span class="dd-n">${l.n}</span>${escapeHtml(l.meta.title)}<span class="dd-done" data-lesson="${l.n}"></span></a>`).join('\n')
+  const items = list.map(l => `<a href="${pageFile(`module_${pad(l.n)}`, lang)}"${current === l.n ? ' class="active" aria-current="page"' : ''}><span class="dd-n">${l.n}</span>${escapeHtml(l.meta.title)}<span class="dd-done" data-lesson="${l.n}"></span></a>`).join('\n')
   const refs = REFS.filter(r => fs.existsSync(path.join(ROOT, 'src', lang, `${r}.md`)))
-    .map(r => `<a href="${pageFile(r, lang)}"${current === r ? ' class="active"' : ''}><span class="dd-n">&#9670;</span>${ui[r]}</a>`).join('\n')
+    .map(r => `<a href="${pageFile(r, lang)}"${current === r ? ' class="active" aria-current="page"' : ''}><span class="dd-n">&#9670;</span>${ui[r]}</a>`).join('\n')
   const label = typeof current === 'number' ? (lang === 'zh' ? `模块 ${current} / 共 ${list.length} 个` : `${ui.module} ${current} ${ui.of} ${list.length}`) : ui.reference
-  return `<div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">${label}</button><div class="dropdown-menu">${items}<div class="dd-sep"></div>${refs}</div></div>`
+  return `<div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="module-menu" aria-expanded="false" aria-label="${ui.index} · ${label}"><span class="full-label">${label}</span><span class="short-label">${lang === 'zh' ? '模块' : 'Modules'}</span></button><div class="dropdown-menu" id="module-menu"><a href="${pageFile('index', lang)}">${ui.index}</a>${items}<div class="dd-sep"></div>${refs}<a href="${projectPath(lang)}">${ui.project}</a></div></div>`
 }
 
 function topbar(lang, list, current, other) {
   const ui = UI[lang]
   const now = typeof current === 'number' ? moduleLabel(current, lang) : ui[current]
-  return `<div id="progress-bar"></div>
+  return `<a class="skip" href="#main">${ui.skip}</a>
+<div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="${pageFile('index', lang)}" class="crumb">${ui.crumb}</a><span class="sep">/</span><span class="crumb crumb-now">${now}</span>
   ${dropdown(lang, list, current)}
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>${ui.toc}</button>
   ${BILINGUAL ? `<a href="${other}" class="lang-switch" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}">${ui.switchTo}</a>` : ''}
 </header>`
 }
@@ -121,8 +138,8 @@ function sidebar(lang, env) {
   const md = makeMd({ lang })
   const items = env.sections.map(s => `<a href="#${escapeHtml(s.id)}"><span class="num">${s.n}</span><span class="side-t">${md.renderInline(s.title, newEnv(lang))}</span></a>`).join('')
   const refs = REFS.filter(r => fs.existsSync(path.join(ROOT, 'src', lang, `${r}.md`))).map(r => `<a href="${pageFile(r, lang)}">${ui[r]}</a>`).join('')
-  return `<aside id="sidebar"><div class="sidebar-label">${ui.contents}</div><nav>${items}</nav>
-<div class="sidebar-label">${ui.helpLinks}</div><div class="side-links">${refs}<a href="${ZIP}">${ui.downloads}</a></div></aside>`
+  return `<aside id="sidebar"><div class="sidebar-label">${ui.contents}</div><nav aria-label="${ui.contents}">${items}</nav>
+<div class="sidebar-label">${ui.helpLinks}</div><div class="side-links">${refs}<a href="${ZIP}">${ui.downloads}</a><a href="${projectPath(lang)}">${ui.project}</a></div></aside>`
 }
 
 function renderModule(lang, l, list) {
@@ -155,7 +172,7 @@ ${goals}
 <div class="content">
 ${html}
 </div>
-<section class="done-box" data-lesson="${l.n}"><div class="done-q">${ui.doneQ}</div><button type="button" class="done-btn" data-yes="${ui.doneYes}" data-no="${ui.doneBtn}" data-undo="${ui.doneUndo}">${ui.doneBtn}</button><div class="done-progress" data-label="${escapeHtml(ui.progress('{d}', '{n}'))}"></div></section>
+<section class="done-box" data-lesson="${l.n}"><div class="done-q">${ui.doneQ}</div><button type="button" class="done-btn" data-yes="${ui.doneYes}" data-no="${ui.doneBtn}" data-undo="${ui.doneUndo}">${ui.doneBtn}</button><div class="done-progress" aria-live="polite" data-label="${escapeHtml(ui.progress('{d}', '{n}'))}"></div></section>
 ${nav}
   </main>
 </div>
@@ -171,7 +188,13 @@ function renderReference(lang, name, list) {
   const ui = UI[lang]
   const { meta, html, env, md } = render(lang, `${name}.md`)
   const inl = s => md.renderInline(String(s || ''), newEnv(lang))
-  const others = REFS.filter(r => r !== name && fs.existsSync(path.join(ROOT, 'src', lang, `${r}.md`)))
+  const other = REFS[(REFS.indexOf(name) + 1) % REFS.length]
+  const finder = name === 'cheatsheet' ? '' : `<div class="problem-finder" role="search" hidden>
+  <label for="find-problem">${name === 'glossary' ? ui.lookup : ui.message}</label>
+  <input type="search" id="find-problem" autocomplete="off" spellcheck="false" aria-describedby="find-hint" aria-controls="find-results">
+  <div id="find-hint">${name === 'glossary' ? ui.termHint : ui.hint}</div><p role="status"></p><ul id="find-results"></ul>
+  <button type="button" aria-controls="find-results" hidden>${lang === 'zh' ? '显示全部结果' : 'Show all matches'}</button>
+</div>`
   const page = `${head(lang, `${meta.title} — ${ui.series}`, meta.lead)}
 <body class="reference" data-lessons="${list.length}" data-series="formal-methods">
 ${topbar(lang, list, name, pageFile(name, lang === 'en' ? 'zh' : 'en'))}
@@ -183,10 +206,11 @@ ${sidebar(lang, env)}
       <h1 class="module-title">${escapeHtml(meta.title)}</h1>
       <p class="module-lead">${inl(meta.lead)}</p>
     </div>
+${finder}
 <div class="content">
 ${html}
 </div>
-<nav class="module-nav"><a class="mnav prev" href="${pageFile('index', lang)}"><span class="mnav-label">&larr; ${ui.index}</span><span class="mnav-title">${ui.series}</span></a>${others.length ? `<a class="mnav next" href="${pageFile(others[0], lang)}"><span class="mnav-label">${ui.reference} &rarr;</span><span class="mnav-title">${ui[others[0]]}</span></a>` : ''}</nav>
+<nav class="module-nav"><a class="mnav prev" href="${pageFile('index', lang)}"><span class="mnav-label">&larr; ${ui.index}</span><span class="mnav-title">${ui.series}</span></a><a class="mnav next" href="${pageFile(other, lang)}"><span class="mnav-label">${ui.reference} &rarr;</span><span class="mnav-title">${ui[other]}</span></a></nav>
   </main>
 </div>
 ${footer(lang)}
@@ -218,7 +242,9 @@ function renderIndex(lang, list) {
   const total = list.reduce((a, l) => a + Number(l.meta.minutes || 0), 0)
   const page = `${head(lang, `${ui.series} — ${ui.tagline}`, meta.lead)}
 <body class="index-page" data-lessons="${list.length}" data-series="formal-methods">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a>${BILINGUAL ? `<a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}">${ui.switchTo}</a>` : ''}</nav>
+<a class="skip" href="#main">${ui.skip}</a>
+<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a>${BILINGUAL ? `<a class="lang-switch" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}">${ui.switchTo}</a>` : ''}</nav>
+<main id="main">
 <div class="index-hero">
   <h1>${meta.title_html || escapeHtml(ui.series)}</h1>
   <p class="lead">${inl(meta.lead)}</p>
@@ -232,6 +258,7 @@ ${parts}
 <div class="index-body content">
 ${after || ''}
 </div>
+</main>
 ${footer(lang)}
 <script src="assets/tutorial.js" defer></script>
 </body></html>

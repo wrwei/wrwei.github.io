@@ -14,7 +14,7 @@ For each page src/en/module_NN.md:
 3. Maps the messages to the blocks. A normal block must not produce an error; a fails block must.
    The ```output block after an isabelle block must equal what Isabelle printed for the last
    command of that block (with --update, it is rewritten).
-4. Writes the downloadable theories, a ROOT file and a ZIP under out/theories/ (full runs only).
+4. After a successful full run, writes the theories and ROOT under out/theories/ and the ZIP in out/.
 
 Output block options (first line, after ```output):
   (none)   every message of the block's last line that has messages
@@ -39,9 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, 'src', 'en')
 OUT = os.path.join(ROOT, 'out')
-DEFAULT_ISABELLE = os.environ.get('ISABELLE_TOOL') or os.path.join(
-    '/tmp/claude-0/-home-user-wrwei-github-io/7b6368c3-ecc9-5d53-a462-2dab7e36d355/scratchpad',
-    'isabelle', 'Isabelle2026', 'bin', 'isabelle')
+DEFAULT_ISABELLE = os.environ.get('ISABELLE_TOOL') or 'isabelle'
 VERSION = 'Isabelle2026'
 
 FENCE = re.compile(r'^(\s*)(`{3,})(\w+)?(.*)$')
@@ -310,6 +308,35 @@ def block_messages(th_name, start, nlines, msgs, opts):
     return out
 
 
+def resolve_isabelle(tool):
+    path = shutil.which(os.path.expanduser(tool))
+    if not path:
+        raise SystemExit(f'Cannot find {tool}. Set ISABELLE_TOOL or pass --isabelle /path/to/bin/isabelle')
+    path = os.path.realpath(path)
+    result = run([path, 'version'])
+    if result.returncode or result.stdout.strip() != VERSION:
+        raise SystemExit(f'Expected {VERSION} at {path}. Got: {result.stdout.strip()}')
+    return path
+
+
+def missing_sessions(text, expected, names):
+    """Check every theory, including a module's separate solutions in the same session."""
+    seen = set(re.findall(r'^Theory "([^"]+)" \(in ', text, re.M))
+    return {s for s in names if any(f'{s}.{th}' not in seen for th in expected[s])}
+
+
+def check_build(build, names):
+    """Only sessions set up to demonstrate an error may fail."""
+    if build.returncode == 0:
+        return
+    failed = {s for line in re.findall(r'Unfinished session\(s\): (.*)', build.stdout)
+              for s in line.split(', ')}
+    probes = {s for s in names if '_Probe_' in s}
+    if not failed or not failed <= probes:
+        raise SystemExit('Isabelle build failed outside the expected examples:\n' +
+                         '\n'.join(build.stdout.splitlines()[-40:]))
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -319,12 +346,14 @@ def main():
     ap.add_argument('--isabelle', default=DEFAULT_ISABELLE)
     ap.add_argument('--jobs', default='4')
     args = ap.parse_args()
-    if not os.path.exists(args.isabelle):
-        raise SystemExit(f'Isabelle not found at {args.isabelle}; set ISABELLE_TOOL or use --isabelle')
+    args.isabelle = resolve_isabelle(args.isabelle)
     symbols = load_symbols(args.isabelle)
 
     pages = sorted(f for f in os.listdir(SRC) if re.match(r'module_\d\d\.md$', f))
     wanted = {m.zfill(2) for m in args.module}
+    unknown = wanted - {f[7:9] for f in pages}
+    if unknown:
+        ap.error('Unknown module(s): ' + ', '.join(sorted(unknown)))
     plans = []
     for f in pages:
         nn = f[7:9]
@@ -334,8 +363,7 @@ def main():
         if plan['theories'][0]['blocks'] or len(plan['theories']) > 1:
             plans.append(plan)
     if not plans:
-        print('no Isabelle blocks found')
-        return
+        raise SystemExit('no Isabelle blocks found')
 
     # Guard: a user-level Pure or HOL heap (left by `isabelle build -f` or a build of Pure/HOL) hides the
     # prebuilt heaps of the distribution, and every build would then rebuild HOL (minutes, gigabytes).
@@ -356,13 +384,21 @@ def main():
     # directory is written only once the lock is held, so that two runs for the same module cannot
     # replace each other's theory files during a build.
     os.makedirs(OUT, exist_ok=True)
-    lock = open(os.path.join(OUT, '.isa-build.lock'), 'w')
+    with open(os.path.join(OUT, '.isa-build.lock'), 'w') as lock:
+        check_sessions(args, lock, isa_dir, plans, wanted)
+
+
+def check_sessions(args, lock, isa_dir, plans, wanted):
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         print('waiting for another isa.py run to finish its Isabelle build ...', flush=True)
         fcntl.flock(lock, fcntl.LOCK_EX)
     sessions = write_sessions(plans, isa_dir)
+    expected = {s: [] for s in sessions}
+    for plan in plans:
+        for th in plan['theories']:
+            expected[th['session']].append(th['name'])
     # Results must come from this run only: remove the databases and logs of this run's own sessions
     # (Module_NN, Module_NN_Solutions, Module_NN_Probe_K; never Pure or HOL). Otherwise a killed build, or
     # probes renumbered since an earlier run, would let build_log read old messages for other blocks.
@@ -375,46 +411,47 @@ def main():
                           os.path.join(heap_dir, 'log', sess), os.path.join(heap_dir, sess)):
                     if os.path.isfile(f):
                         os.remove(f)
+    FALLBACK.clear()
     clear_sessions(sessions)
     build = run([args.isabelle, 'build', '-d', isa_dir, '-j', args.jobs] + sessions)
+    check_build(build, sessions)
     log = run([args.isabelle, 'build_log', '-U', '-v'] + sessions)
     msgs = parse_log(log.stdout)
     # A failed probe's log is sometimes incomplete: its whole theory section (every message) can be missing,
     # or its error is known only from the "Build errors" copy, wrapped at a narrower margin. Build such probes
     # again, up to six times, and keep a complete result as soon as one comes.
     def incomplete(text, names):
-        # Errors at definitions (fun, primrec, definition …) appear only under "Build errors", even in a complete
-        # log; what is missing in a bad log is the theory section with every other message.
-        return sorted(s for s in names if not re.search(r'^Theory "' + re.escape(s) + r'\.', text, re.M))
+        return missing_sessions(text, expected, names)
     narrow = set(FALLBACK)
     # Any session whose theory section is missing is built again (a finished session too: its database is
     # removed first, so that Isabelle really builds it instead of reporting it up to date). So is a session
     # whose messages show that the build was interrupted (e.g. "exception Interrupt_Breakdown raised").
     def interrupted(m):
-        return {k[0][:-4] for k, v in m.items() for _, body in v if 'Interrupt' in body and 'exception' in body}
-    todo = sorted(set(incomplete(log.stdout, sessions)) | interrupted(msgs))
+        return {k[0][:-4].removesuffix('_Solutions') for k, v in m.items()
+                for _, body in v if 'Interrupt' in body and 'exception' in body}
+    todo = sorted(incomplete(log.stdout, sessions) | interrupted(msgs))
     for _ in range(6):
         if not todo:
             break
         FALLBACK.clear()
         clear_sessions(todo)
-        run([args.isabelle, 'build', '-d', isa_dir, '-j', args.jobs] + todo)
+        retry = run([args.isabelle, 'build', '-d', isa_dir, '-j', args.jobs] + todo)
+        check_build(retry, todo)
         text = run([args.isabelle, 'build_log', '-U', '-v'] + todo).stdout
         again, again_narrow = parse_log(text), set(FALLBACK)
-        still = sorted(set(incomplete(text, todo)) | (interrupted(again) & set(todo)))
+        still = sorted(incomplete(text, todo) | (interrupted(again) & set(todo)))
         for sess in todo:
             if sess in still:
                 continue      # this attempt is no better: keep what we have
-            for key in [k for k in msgs if k[0][:-4] == sess]:
+            for key in [k for k in msgs if k[0][:-4] in expected[sess]]:
                 del msgs[key]
-            msgs.update({k: v for k, v in again.items() if k[0][:-4] == sess})
-            narrow = {k for k in narrow if k[0][:-4] != sess} | {k for k in again_narrow if k[0][:-4] == sess}
+            msgs.update({k: v for k, v in again.items() if k[0][:-4] in expected[sess]})
+            narrow = {k for k in narrow if k[0][:-4] not in expected[sess]} | {k for k in again_narrow if k[0][:-4] in expected[sess]}
         todo = still
     FALLBACK.clear()
     FALLBACK.update(narrow)
     if todo:
-        print('incomplete Isabelle log for ' + ', '.join(todo) + ' after six attempts; its outputs may be partial')
-    lock.close()
+        raise SystemExit('Incomplete Isabelle log after six retries: ' + ', '.join(todo))
     killed = 'Killed' in build.stdout or 'Interrupt' in build.stdout
 
     problems = 0
@@ -469,7 +506,8 @@ def main():
                             changes.setdefault(plan['path'], []).append(
                                 (b['output']['start'], b['output']['end'], b['output']['indent'], want))
                     elif [x.rstrip() for x in have] != [x.rstrip() for x in want]:
-                        problems += 1
+                        if not args.update:
+                            problems += 1
                         print(f'--- {rel}:{b["output"]["start"] + 1}: output differs')
                         for x in have:
                             print('    -' + x)
@@ -479,24 +517,14 @@ def main():
                             (b['output']['start'], b['output']['end'], b['output']['indent'], want))
         # errors in a probe's prefix are reported by the module theory itself
 
-    if build.returncode != 0:
-        unexpected = [s for s in sessions if '_Probe_' not in s]
-        failed = re.findall(r'Unfinished session\(s\): (.*)', build.stdout)
-        failed = [s for line in failed for s in line.split(', ')]
-        bad = [s for s in failed if s in unexpected]
-        if bad:
-            print('sessions that failed: ' + ', '.join(bad))
-            print('\n'.join(build.stdout.split('\n')[-40:]))
-            problems += 1
-
-    if args.update and changes:
+    for plan in plans:
+        path = plan['path']
+        with open(path, encoding='utf-8') as fh:
+            if fh.read() != PAGE_TEXT[path]:
+                raise SystemExit(f'{os.path.relpath(path, ROOT)} changed during the check. Run again.')
+    if args.update and changes and not problems:
         for path, edits in changes.items():
-            with open(path, encoding='utf-8') as fh:
-                text = fh.read()
-            if text != PAGE_TEXT.get(path):
-                problems += 1
-                print(f'{os.path.relpath(path, ROOT)} changed while Isabelle was running: nothing written; run again')
-                continue
+            text = PAGE_TEXT[path]
             lines = text.split('\n')
             for start, end, indent, body in sorted(edits, reverse=True):
                 lines[start + 1:end] = [(indent + x.rstrip()) if x.strip() else "" for x in body]
@@ -504,15 +532,16 @@ def main():
                 fh.write('\n'.join(lines))
             print(f'updated {len(edits)} output block(s) in {os.path.relpath(path, ROOT)}')
 
-    if not wanted:
-        write_downloads(plans, symbols)
+    if not wanted and not problems:
+        write_downloads(plans)
+    probes = sum(t['expect_error'] is not None for p in plans for t in p['theories'])
     print(f'{len(plans)} module(s), {sum(len(t["blocks"]) for p in plans for t in p["theories"] if t["expect_error"] is None)} '
-          f'block(s) checked with {VERSION}; {checked} output block(s); '
+          f'block(s) checked with {VERSION}; {probes} expected error(s); {checked} output block(s); '
           + ('all outputs match' if not problems else f'{problems} problem(s)'))
-    sys.exit(1 if problems and not args.update else 0)
+    sys.exit(1 if problems else 0)
 
 
-def write_downloads(plans, symbols):
+def write_downloads(plans):
     """Reader-facing theories: every module and solutions theory, a ROOT file, a README, a ZIP."""
     d = os.path.join(OUT, 'theories')
     os.makedirs(d, exist_ok=True)
@@ -520,10 +549,12 @@ def write_downloads(plans, symbols):
     for plan in plans:
         for th in plan['theories']:
             if th['expect_error'] is None:
+                names.append(th['name'])
                 with open(os.path.join(d, th['name'] + '.thy'), 'w', encoding='utf-8') as fh:
                     fh.write(th['text'])
         libs.update(needs_library(plan['imports']))
-    have = sorted(f[:-4] for f in os.listdir(d) if f.endswith('.thy'))
+    # A previous build may have left other theories or local notes in this folder.
+    have = sorted(names)
     root = ['session Formal_Methods = HOL +', '  options [document = false]']
     if libs:
         root.append('  sessions ' + ' '.join(f'"{x}"' for x in sorted(libs)))
@@ -537,7 +568,7 @@ def write_downloads(plans, symbols):
                  f'    isabelle build -D .\n')
     with zipfile.ZipFile(os.path.join(OUT, 'formal-methods-theories.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(ROOT, '..', '..', 'LICENSE'), 'formal-methods-theories/LICENSE')
-        for f in sorted(os.listdir(d)):
+        for f in sorted(['ROOT', 'README.txt'] + [n + '.thy' for n in have]):
             z.write(os.path.join(d, f), 'formal-methods-theories/' + f)
 
 

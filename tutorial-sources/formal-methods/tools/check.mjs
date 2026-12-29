@@ -76,6 +76,7 @@ function targets(file, links, lang) {
   const result = links.map(({ href }) => {
     if (lang !== 'en' || /^https?:/.test(href)) return href
     if (href === 'model-verification/index.html') return 'model-verification/zh/'
+    if (href.startsWith('model-verification/')) return href.replace('model-verification/', 'model-verification/zh/')
     return href.replace(/(^|\/)index\.html(?=#|$)/, '$1index_ZH.html')
       .replace(/_EN\.html(?=#|$)/, '_ZH.html')
   })
@@ -160,6 +161,13 @@ for (const f of pages) {
     }
     for (const k of ['figures', 'widgets', 'tabs', 'exercises', 'boxes']) compareSequence(where, k, e[k], z[k])
     if (JSON.stringify(e.quiz) !== JSON.stringify(z.quiz)) err(where, `quiz choices or answers differ: en ${JSON.stringify(e.quiz)} / zh ${JSON.stringify(z.quiz)}`)
+    if (f === 'glossary.md') {
+      const pairs = lang => [...read(lang, f).matchAll(/^\| \*\*(.*?)\*\*<br>(.*?) \|.*? \| (.*?) \|$/gm)]
+        .map(([, a, b, links]) => [lang === 'en' ? a : b, lang === 'en' ? b : a, links.replace(/_EN\.html/g, '_ZH.html')].join('|')).sort()
+      const english = pairs('en')
+      if (!english.length) err(f, 'no glossary terms found')
+      compareSequence(where, 'term, translation and section links', english, pairs('zh'))
+    }
     compareSequence(where, 'link target', targets(f, e.links, 'en'), targets(f, z.links, 'zh'))
   }
 }

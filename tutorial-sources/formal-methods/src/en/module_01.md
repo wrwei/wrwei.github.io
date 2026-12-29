@@ -233,65 +233,80 @@ ACL2. They differ in their logics and styles, but the ideas in this series carry
 
 ## Install Isabelle2026 {#install}
 
-This series uses Isabelle2026, released in October 2026. The application bundle includes the
-Isabelle/jEdit editor, Java, the prebuilt HOL logic, the automatic provers and the manuals. You do not
-need a separate Java installation or a LaTeX installation to follow this series. Isabelle's home page
-asks for 4 GB of memory and 2 processor cores for small experiments, and 8 GB and 4 cores for medium-sized applications; this series stays small.
+This series uses Isabelle2026, released in October 2026. The bundle includes Isabelle/jEdit, Java, the
+prebuilt HOL logic, automatic provers and manuals. You do not need a separate Java or LaTeX installation.
+The [Isabelle home page](https://isabelle.in.tum.de/) lists 4 GB of memory and 2 CPU cores for small
+experiments and 8 GB and 4 cores for medium-sized applications. Start with the small examples here.
 
-Download the bundle for your system from the [Isabelle home page](https://isabelle.in.tum.de/), then
-follow the steps below. The [official installation instructions](https://isabelle.in.tum.de/installation.html)
-give platform requirements and further troubleshooting advice.
+**Before opening the download**, check that the file matches the official release. Choose the bundle for
+your system on the home page. The [Isabelle2026 installation page](https://isabelle.in.tum.de/website-Isabelle2026/installation.html)
+lists supported systems and links to the **distribution files**. Find the exact file name there and
+look for its **SHA256** value. The [Cambridge distribution mirror](https://www.cst.cam.ac.uk/research/hvg/Isabelle/dist/index.html)
+also lists checksums for the current release.
+
+In the first step for your system, calculate the checksum of the downloaded file. Compare
+**all 64 characters** with the published value, ignoring upper and lower case. If the values differ, stop
+and download a fresh copy from the official site. Even with a match, check that you trust the source
+and pay attention to security alerts. On a managed computer, follow your organisation's installation policy.
 
 :::: tabs
 ::: tab Windows
-1. Download **Isabelle2026.exe** (for Windows 10 or 11) and run it. It is a self-extracting archive: choose
-   a folder to unpack into, for example your home folder.
-2. Isabelle is not signed by a registered developer, so Windows rejects it at first. If a blue window
-   says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. The installer starts Isabelle/jEdit when it has finished and creates a desktop shortcut. Use the
-   shortcut from now on.
+1. For Windows 10 or 11, download **Isabelle2026.exe**. Open PowerShell. If you saved the
+   file in Downloads under your home folder, run `Set-Location "$HOME\Downloads"` to go there.
+   Then run `(Get-FileHash -Algorithm SHA256 -LiteralPath .\Isabelle2026.exe).Hash`
+   ([Microsoft's file check instructions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)).
+2. After checking the file, open it. The Isabelle2026 installer is unsigned, so you may see
+   **Windows protected your PC**. Select **More info** to inspect the warning. Only consider
+   **Run anyway** if it is offered, the warning concerns an unrecognised app and you trust the verified
+   download. If Windows reports a threat or a policy block, stop.
+3. Choose a folder for the self-extracting archive, for example your home folder. The installer starts
+   Isabelle/jEdit and creates a desktop shortcut for future use.
 :::
 ::: tab macOS
-1. Download the bundle for your Mac: **macOS (ARM)** for Apple silicon (M1 and later), **macOS (Intel)**
-   otherwise. Unpack it if your browser has not done so, and move **Isabelle2026.app** into the
-   **Applications** folder.
-2. Isabelle is not signed by a registered developer, so macOS blocks it at first. Open Isabelle2026.app
-   and click **Cancel** in the security dialog.
-3. Open **System Settings → Privacy & Security**. Near the bottom, a message says Isabelle2026 was
-   blocked; click **Open Anyway** and confirm. From now on Isabelle starts like any other application.
+1. Download **macOS (ARM)** for Apple silicon or **macOS (Intel)** for an Intel Mac. Check the original
+   `.tar.gz` archive. If your browser unpacked it automatically, download it again with automatic opening
+   disabled. In Terminal, use `cd ~/Downloads` if the file is in Downloads. For Apple silicon run
+   `shasum -a 256 Isabelle2026_macos_arm.tar.gz`. For Intel run `shasum -a 256 Isabelle2026_macos.tar.gz`.
+2. After checking the file, unpack it, move **Isabelle2026.app** to **Applications** and open it.
+   If macOS cannot verify the developer, dismiss the alert. If it reports damage or malware, stop.
+3. For an unidentified developer warning, if you trust the verified download, look for
+   **Open Anyway** under **System Settings → Privacy & Security**. Confirm only for the app you checked.
+   See [Apple's guidance on opening apps](https://support.apple.com/en-us/102445).
 :::
 ::: tab Linux
-1. Download **Isabelle2026_linux.tar.gz** (or the Linux (ARM) bundle on an ARM computer) and unpack it
-   wherever you like:
+1. Download **Isabelle2026_linux.tar.gz** or, on ARM, **Isabelle2026_linux_arm.tar.gz**. In a terminal,
+   use `cd ~/Downloads` if the file is in Downloads. Run `sha256sum Isabelle2026_linux.tar.gz` to check
+   the file before unpacking it. On ARM, use `Isabelle2026_linux_arm.tar.gz` in both commands.
+   The `$` below is the terminal prompt. Type only the part after it.
 
    ```terminal
    $ tar -xzf Isabelle2026_linux.tar.gz
    ```
 
-2. Start Isabelle/jEdit:
+2. From the same directory, start Isabelle/jEdit in a graphical desktop session.
 
    ```terminal
    $ Isabelle2026/Isabelle2026
    ```
 
-   You need a graphical desktop. The command-line tools are in `Isabelle2026/bin/isabelle`; this series
-   does not need them.
+   The command-line tools are in `Isabelle2026/bin/isabelle`. The examples here use the editor.
 :::
 ::::
 
-On the first start Isabelle/jEdit opens a scratch theory called `Scratch.thy` in your home folder.
-Wait until the **Theories** panel on the right says **Prover: ready**: Isabelle has then loaded HOL and is
-ready to check what you type.
+On first launch, Isabelle/jEdit normally opens a scratch theory called `Scratch.thy` in your home folder.
+Wait for **Prover: ready** in the **Theories** panel on the right. With the default HOL session loaded,
+you can start writing your own theory.
 
 ::: trouble
-- **Windows: Sledgehammer or `smt` reports that a prover failed to run.** Windows Defender can block
-  Isabelle's external provers. Isabelle's installation page recommends excluding the whole Isabelle
-  folder in **Virus & threat protection**. Follow the official installation advice if you encounter
-  this problem; neither tool is needed for the examples in this module.
-- **macOS: there is no Open Anyway button.** It appears only after you have tried to open the
-  application once. Open Isabelle2026.app again, click Cancel, and look again in Privacy & Security.
-- **Isabelle is very slow, or stops with an out-of-memory message.** Close other large programs.
-  Isabelle needs the memory stated above.
+- **A Windows prover fails to start.** Microsoft Defender can block an external prover used by
+  Sledgehammer or `smt`. Look for the file in
+  [Windows Security → Protection history](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app).
+  Keep protection enabled. Avoid excluding the whole installation folder. If a file is flagged, ask your
+  administrator for help. This module does not need either tool.
+- **No Open Anyway button on macOS.** Check Privacy & Security after attempting to open the verified app.
+  If the option is unavailable, check for a different warning or a device policy with your administrator.
+- **Isabelle is slow or runs out of memory.** Close other large applications and check the memory
+  available on your machine.
 :::
 
 ## A tour of Isabelle/jEdit {#tour}

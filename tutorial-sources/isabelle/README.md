@@ -1,55 +1,50 @@
-# Isabelle tutorial sources
+# Isabelle model verification project
 
-The model-verification project is part of Formal Methods with Isabelle. Edit
-the guide, exercises and quick reference in
-`docs/tutorials/formal-methods/model-verification/`. The same three files
-under `zh/` are the Simplified Chinese edition. MkDocs builds both editions
-with the site theme.
+Edit the guide, exercises and quick reference under
+`docs/tutorials/formal-methods/model-verification/`. The three corresponding files
+under `zh/` are the Simplified Chinese edition. MkDocs renders both with the site theme.
+The original article URLs under `docs/tutorials/isabelle/` forward queries and fragments.
 
-- `index.md`: introductory guide and guard explorer.
-- `exercises.md`: eight exercises with expandable solutions.
-- `reference.md`: notation, proof methods and troubleshooting.
-- `assets/guard.js` and `guard.css`: scoped browser illustration.
+## Two separate downloads
 
-The checked files and ZIP live at their original download URLs under
-`docs/tutorials/isabelle/`. The three old article URLs forward to the
-project pages and carry over section fragments.
+- [The original project](../../docs/tutorials/isabelle/examples/) contains
+  `Isabelle_Tutorial.thy`, `Exercise_Answers.thy`, `ROOT`, `README.txt` and
+  `proof-status.json`. Its `isabelle-tutorial.zip` adds a copy of the [code licence](../../LICENSE).
+  The answer to Exercise 6 is already in the imported tutorial. The other seven answers are in
+  the solutions theory.
+- [The trace lab](trace-lab/) has its own `ROOT`, `README.txt` and `Lid_Traces.thy`.
+  `trace_lab.py` adds the canonical `Isabelle_Tutorial.thy`, builds the new session in a
+  temporary directory, then packages the inputs, licence and proof record as
+  `docs/tutorials/isabelle/lid-traces.zip`. Keep the two extracted projects in separate folders.
 
-- `examples/Isabelle_Tutorial.thy`: canonical teaching theory.
-- `examples/Exercise_Answers.thy`: complete exercise answers.
-- `examples/ROOT`: the independent `Isabelle_Web_Tutorial` session.
-- `examples/proof-status.json`: proof-check provenance and source hashes.
-- `examples/isabelle-tutorial.zip` contains the five files above and a copy
-  of the repository's [code licence](../../LICENSE) as `LICENSE`.
+On 30 December 2026, the original `Isabelle_Web_Tutorial` session and the new
+`Lid_Trace_Lab` session both built successfully on Isabelle2026. The original project
+still contains the proof record for the unchanged files on Isabelle2025-2.
+Refresh that record and its ZIP only after a successful build of the specified inputs.
+Regenerate the trace lab if the shared theory changes.
 
-The `<!-- checked: Theory.thy -->` markers identify excerpts that must occur in
-the named theory after Isabelle symbol escapes are rendered. Keep the canonical
-source and those excerpts together when making changes.
+## Reproduce the checks
 
-The guard explorer calculates individual integer cases in JavaScript. It does
-not run Isabelle in the browser. Its labels state this; the theory proves the
-general property separately.
+Run these commands from the repository root. Set `ISABELLE_TOOL` to the executable in the
+distribution, or put `isabelle` on the command path. The browser test uses the same
+[local browser helper](../maths/local_browser.mjs) as the other tutorial guides.
 
-## Verify changes
+```sh
+isabelle build -D docs/tutorials/isabelle/examples
+python3 tutorial-sources/isabelle/trace_lab.py
+python3 tutorial-sources/isabelle/check.py
+python3 -m mkdocs build --strict --site-dir /path/to/site
+python3 tutorial-sources/isabelle/check.py --site /path/to/site
+node tutorial-sources/isabelle/browser.mjs /path/to/site
+```
 
-1. Run Isabelle2025-2 on `docs/tutorials/isabelle/examples/`:
+With only `ISABELLE_TOOL` set, replace the first `isabelle` with `"$ISABELLE_TOOL"`.
+Keep each `<!-- checked: Theory.thy -->` excerpt in sync with its source after Isabelle
+symbol conversion. The checker compares the two editions' snippets, inline code, links
+and section IDs. It compares the entire trace lesson's code with the checked declarations.
 
-   ```sh
-   /path/to/isabelle build -D docs/tutorials/isabelle/examples
-   ```
-
-2. Record the successful version and source hashes in `proof-status.json`, and
-   refresh the ZIP with both theories, `ROOT`, the proof record and its README.
-   Do not retain a successful proof record after changing an unchecked theory.
-3. Run `python tutorial-sources/isabelle/check.py` to check code-block parity,
-   proof excerpts in both languages and the shared download.
-4. Run `python -m mkdocs build --strict --site-dir /path/to/built/site`, then the
-   checker again. Check the guard and exercise answers in the browser at desktop
-   and mobile widths.
-
-A typical browser walkthrough: admit target 60; reject target 120 without moving
-the current angle; reject a latched or unsupported lid; reset the controls;
-verify the copyable Isabelle expression and open an exercise answer.
-
-The existing deployment workflow publishes after a push to `main`. Source edits
-and a local preview alone do not update GitHub Pages.
+The guard explorer evaluates individual integer cases in JavaScript. Isabelle proves the
+general statements separately. The browser test tries 196 combinations per language and
+width, including both angle boundaries. It also checks invalid input, the submitted expression,
+reset, the last eight decisions, duplicate readings, expandable solutions, redirects and
+the fallback example with JavaScript disabled.

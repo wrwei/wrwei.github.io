@@ -1024,7 +1024,7 @@ corollary "exec2 (compile2 e) s stk = eval2 e s # stk"
   2014 年）接着讲本模块之后的内容。第一部分是 Isabelle 教程。第二部分定义了带赋值和循环的小型命令式语言 IMP，并在 Isabelle 中研究其语义、编译器、类型系统、霍尔逻辑和程序分析。
 - **[形式化证明档案库](https://www.isa-afp.org)**（Archive of Formal Proofs）收录了数百个经过检查的 Isabelle 项目，其中有经过验证的编译器、算法和数据结构；从中可以看到专家们怎样组织大型证明。
 - **seL4** 和 **CompCert**（模块 1）展示了这些方法在工业规模上的应用。相关论文说明了已经证明的性质、仍须信任的环节以及完成证明的代价。
-- 本系列的应用项目 **[Isabelle 模型验证](model-verification/zh/)**用一个盖子模型讲解操作、不变式和表示之间的转换。项目证明这种转换保持含义，这与 `compile_correct` 属于同一类定理。项目使用 Isabelle2025-2。
+- 本系列的应用项目 **[Isabelle 模型验证](model-verification/zh/)**用一个盖子模型讲解操作、不变式和表示之间的转换。项目证明这种转换保持含义，这与 `compile_correct` 属于同一类定理。可用本系列安装的 Isabelle2026 [完成项目练习](model-verification/zh/exercises/)。
 
 模块 1 的第一个理论以三件事收尾：用 `value` 计算，用 `lemma` 证明，用 Quickcheck 反驳。在本模块中，你把这三件事都用在了一个真正的软件上，也就是一个编译器；而你得到的，是一个关于它将来要编译的每一个程序的定理。
 
