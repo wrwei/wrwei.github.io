@@ -18,7 +18,7 @@ A nowhere vanishing top form $\Omega$ specifies an orientation by declaring a ba
 
 The two stereographic charts of [Module 1](module_01_EN.html#ex-1-3) have a negative transition determinant. Reversing one coordinate in just one of them makes the determinant positive. A sign mismatch in a particular atlas alone is insufficient to prove nonorientability.
 
-For comparison, form an open Möbius band from $\mathbb R\times(-1,1)$ by identifying $(t,s)$ with $(t+1,-s)$ and iterating this relation in both directions. Short strips of width less than one project diffeomorphically onto their images, giving the usual smooth structure. Any orientation would pull back to a continuous orientation on the connected strip and thus have constant sign there. The identification would have to preserve that sign because the projection takes identified points to the same point. Its determinant is $-1$, a contradiction.
+For comparison, form an open Möbius band from $\mathbb R\times(-1,1)$ by identifying $(t,s)$ with $(t+1,-s)$ and iterating this relation in both directions. Give the band the quotient topology. The projection is open since the preimage of the image of an open set is a union of its translates under the identification. Thus images of a countable base form a base. To separate two distinct classes, first compare their $t$ coordinates modulo one. If these differ, use disjoint short intervals modulo one. If they agree, choose representatives with equal $t$ and separate their $s$ values inside a strip of horizontal width less than one. Projection is injective there. These strips give charts by inverting the restricted projection, with transitions locally of the form $(t,s)\mapsto(t+k,(-1)^k s)$ for fixed integer $k$. Any orientation would pull back to a continuous orientation on the connected strip and thus have constant sign there. The identification would have to preserve that sign because the projection takes identified points to the same point. Its determinant is $-1$, a contradiction.
 
 ## One chart, then many {#integral}
 
@@ -54,7 +54,7 @@ Set $\rho_i=b_i\eta(B)/B$ where $B>0$ and zero elsewhere. These functions are sm
 
 ## A global area form on a sphere {#sphere}
 
-Give the unit sphere its outward orientation. Define $\Omega_p(v,w)=p\cdot(v\times w)$. This is smooth and alternating, and it is positive on an orthonormal pair whose cross product points outwards. The inverse south projection
+Give the unit sphere its outward orientation. Define $\Omega_p(v,w)=p\cdot(v\times w)$. This is smooth and alternating, and it is positive on an orthonormal pair whose cross product points outwards. The inverse south projection is
 
 $$
 X(u,v)=\frac{(2u,2v,1-u^2-v^2)}{1+u^2+v^2}.

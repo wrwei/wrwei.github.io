@@ -25,6 +25,8 @@ same(Rational(5,2)*6,5*3)
 ```
 :::
 
+For a change that mixes coordinates, take $z^1=x^1+2x^2$ and $z^2=x^2$. A velocity $(0,1)$ becomes $(2,1)$. The measuring form $dx^1$ gives zero on that velocity. Since $dx^1=dz^1-2\,dz^2$, its new component column is $(1,-2)$ and the reading is still $2-2=0$. Applying the velocity transformation to the covector would give $(1,0)$ and the incorrect reading two.
+
 ## Oriented measurements {#wedge}
 
 A **differential $k$-form** assigns at each point an alternating $k$-linear functional on the tangent space, with smooth coefficients in local charts. Alternating means it vanishes when two arguments coincide. Multilinearity then shows that interchanging two arguments reverses sign, by expanding a repeated argument $v+w$. A zero-form is a smooth function.

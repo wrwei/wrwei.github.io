@@ -81,6 +81,12 @@ for n in (3, 8, 32, 128):
 Each edge contributes $\sin(2\pi m/n)$, so the sum is $n\sin(2\pi m/n)$. For $m=2,n=3$ its sign is wrong. This is a sampling error, even though every edge integral is exact.
 :::
 
+::: widget name=ellipse-alias
+Take $m=2$ and increase $n$ from three to four to five. Predict the sign of the polygon integral before each change. Then set $m=-1$, $n=3$. Can the three sampled positions alone distinguish this motion from the first one? The orange ring marks the starting point and the arrow follows the first nonzero chord. The dashed line in the second plot gives the smooth integral.
+
+At $n=3$ the true angle step $4\pi/3$ gives the same successive samples as $-2\pi/3$. The polygon travels clockwise. At four samples the path goes back and forth on a diameter, so its integral vanishes. At five the step is smaller than $\pi$, giving the correct positive sign. In general replacing $m$ by $m+qn$ for an integer $q$ adds $2\pi qj$ to the angle at sample $j$. All sampled vertices stay unchanged, although the smooth integral changes by $2\pi qn$. To guarantee the correct sign using a known turn bound, choose $n>2\abs m$.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A signed area factor {#ex-2-1} ★

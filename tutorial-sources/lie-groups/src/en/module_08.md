@@ -12,7 +12,15 @@ goals:
 
 ## Rotations and translations together {#group}
 
-A proper rigid motion of three-space has the form $x\mapsto Rx+p$ with $R\in SO(3)$ and $p\in\mathbb R^3$. It preserves distances and orientation. In **homogeneous coordinates** write the point as $(x,1)^\top$, meaning a column of four entries with final coordinate one. Use the matrix
+A proper rigid motion of three-space has the form $x\mapsto Rx+p$ with $R\in SO(3)$ and $p\in\mathbb R^3$. It preserves distances and orientation. To derive the form from these properties, let $f$ preserve distances and set $p=f(0)$ and $g(x)=f(x)-p$. Then $g$ preserves norms and distances. The identity
+
+$$
+2x\cdot y=\|x\|^2+\|y\|^2-\|x-y\|^2
+$$
+
+shows that it also preserves dot products. Thus $g(e_1),g(e_2),g(e_3)$ form an orthonormal basis. Taking dot products with them gives $g(x)=\sum_i x_i g(e_i)=Rx$ with $R$ orthogonal. Preserving orientation selects determinant one.
+
+In **homogeneous coordinates** write the point as $(x,1)^\top$, meaning a column of four entries with final coordinate one. Use the matrix
 
 $$
 g=(R,p)=\begin{pmatrix}R&p\\0&1\end{pmatrix}.

@@ -67,6 +67,27 @@ $$
 
 This is an isomorphism. By the inverse function theorem $\rho$ maps a small open neighbourhood $U$ of $1$ diffeomorphically to an open neighbourhood $V$ of the identity. Shrink $U$ so $U\cap(-U)$ is empty, taking $V=\rho(U)$. Every point in $V$ has exactly one lift in $U$ and its negative in $-U$, exhausting the fibre. Both restrictions are diffeomorphisms. Left translation by a chosen lift transports these two sheets to a neighbourhood of any target rotation. Thus $\rho:SU(2)\to SO(3)$ is a two-sheeted covering.
 
+## One turn or two? {#shrink}
+
+Can we continuously deform a rotation through $k$ full turns about $e_3$ into a stationary rotation, keeping both ends at $I$ throughout? Try the following family. Let $s,t\in[0,1]$, where $s$ controls the deformation and $t$ runs along each path. Put $C=\cos(\pi s/2)$ and $B=\sin(\pi s/2)$. In the four real coordinates $(a,b,c,d)$ use
+
+$$
+\begin{aligned}
+q_s(t)&=(C\cos(k\pi t),B,0,C\sin(k\pi t)),\\
+r_s(t)&=\overline{q_s(0)}\,q_s(t).
+\end{aligned}
+$$
+
+The first path lies on the unit sphere by $C^2+B^2=1$. The second moves its start back to $1$. Watch the rotation $\rho(r_s(t))$. If the scalar part of $r_s(t)$ is $w$, its principal angle is $2\arccos|w|$, since we may choose the quaternion sign so the half-angle lies in $[0,\pi/2]$.
+
+::: widget name=lift-contraction
+The left panel shows the $(a,d)$ projection of $q_s(t)$ and the right shows the principal rotation angle after fixing the start. Try $s=1/2$ with one turn and with two. Which path still ends at the identity?
+:::
+
+At $s=0$ the path $r_0(t)$ gives the original $k$ turns and at $s=1$ it is constant. For $k=2$ we have $q_s(1)=q_s(0)$ at every stage, so both endpoints of $r_s$ equal $1$. The formulas are continuous in both parameters. This gives an explicit contraction of the two-turn loop with the base point fixed.
+
+For $k=1$ the scalar part at the end is $B^2-C^2$, strictly between $-1$ and $1$ for $0<s<1$. At $s=1/2$ the final rotation is a half-turn. This attempt loses the loop condition. [Exercise 3](#ex-6-3) explains why every attempted contraction of a single turn must fail.
+
 ::: compute Follow the sign through two turns
 Rotate about $e_3$ through angle $\theta$. Use the half-angle quaternion $(a,0,0,d)$ and evaluate its action on $e_1$. Compare what repeats after one full turn with what repeats after two.
 ```python

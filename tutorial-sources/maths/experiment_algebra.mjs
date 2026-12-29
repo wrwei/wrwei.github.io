@@ -8,6 +8,8 @@ export function checkAlgebra(load, lang) {
   galois(load, lang)
   differential(load, lang)
   algebraicTopology(load, lang)
+  smooth(load, lang)
+  lie(load, lang)
 }
 
 function abstract(load, lang) {
@@ -240,5 +242,63 @@ function algebraicTopology(load,lang){
     const fill=same?['0','abc','acd','abc + acd'][delta]:'—'
     assert.deepEqual(Array.from(cells({A:String(i),B:String(j),fill:String(m)})),
       [yes,fill,String(rank),String(2-rank)])
+  }
+}
+
+function smooth(load,lang){
+  const flow=load('smooth-manifolds','flow-secant',lang)
+  for(const power of ['0','1','2']) for(const order of ['xy','yx']){
+    for(let x=-2;x<=2;x+=.25) for(let h=.0625;h<=1;h+=.0625){
+      // Apply the four flows literally. All sampled inputs are dyadic.
+      let u=x,y=0
+      for(const dt of [h,-h]) for(const field of order){
+        if(field==='x') u+=dt
+        else y+=dt*u**Number(power)
+      }
+      const k=Number(power), d=k===0?0:k*x**(k-1)
+      const bracket=order==='xy'?d:-d
+      assert.deepEqual(Array.from(flow({x,h,power,order})),
+        [y,y/h**2,bracket,y/h**2-bracket].map(String))
+    }
+  }
+  const rims=load('smooth-manifolds','stokes-rims',lang)
+  for(const form of ['area','angle','both']) for(const orientation of ['up','down']){
+    for(let a=0;a<2;a+=.25){
+      const sign=orientation==='up'?1:-1
+      const outer=sign*({area:4,angle:2,both:6})[form]
+      const surface=sign*(form==='angle'?0:4-a*a)
+      const sum=a?surface:outer
+      assert.deepEqual(Array.from(rims({a,form,orientation})),
+        [outer,a?sum-outer:'—',sum,a||form==='area'?surface:'—'].map(String))
+    }
+  }
+}
+
+function lie(load,lang){
+  const shear=load('lie-groups','split-shears',lang)
+  for(const rule of ['xy','yx','s']) for(let n=1;n<=16;n++) for(let tEnd=.25;tEnd<=1.5;tEnd+=.25){
+    // All three step matrices have determinant one and trace 2+h².
+    // Cayley–Hamilton propagates their first columns by a two-term recurrence.
+    const h=tEnd/n,T=2+h*h
+    let x=1,y=0,u=1+({xy:0,yx:1,s:.5})[rule]*h*h,v=h
+    for(let i=0;i<n;i++) [x,y,u,v]=[u,v,T*u-x,T*v-y]
+    const a=Math.cosh(tEnd),b=Math.sinh(tEnd)
+    const expected=[x,y,a,b,Math.hypot(x-a,y-b)]
+    const values=Array.from(shear({rule,n,tEnd}),Number)
+    for(const [j,val] of values.entries()) assert.ok(Math.abs(val-expected[j])<5.1e-6*expected[j])
+  }
+  const loop=load('lie-groups','lift-contraction',lang)
+  for(const k of ['1','2']) for(let i=0;i<=20;i++) for(let j=0;j<=40;j++){
+    const s=i/20,u=j/40
+    // Obtain the principal angle from the norm of the vector part of the product.
+    const a=s*Math.PI/2,c=Math.cos(a),b=Math.sin(a),r=k*u*Math.PI
+    const vec=Math.hypot(b*c*(1-Math.cos(r)),b*c*Math.sin(r),c*c*Math.sin(r))
+    const expected=2*Math.asin(Math.min(1,vec))*180/Math.PI
+    const end=k==='2'?0:360*Math.min(s,1-s)
+    const [w,theta,final,status]=loop({k,s,u})
+    assert.ok(Math.abs(Number(w)-(1-2*c*c*Math.sin(r/2)**2))<5.1e-6)
+    assert.ok(Math.abs(parseFloat(theta)-expected)<6e-6)
+    assert.ok(Math.abs(parseFloat(final)-end)<6e-6)
+    assert.equal(status,lang==='zh'?(end?'未闭合':'闭合'):(end?'Open':'Closed'))
   }
 }

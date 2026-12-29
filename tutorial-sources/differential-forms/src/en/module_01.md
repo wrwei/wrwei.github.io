@@ -49,7 +49,7 @@ $$
 $$
 On $v,w$ this gives $F\cdot(v\times w)$ for $F=(P,Q,R)$, the flux across the oriented parallelogram. The cyclic order $dz\wedge dx$ matters.
 
-Reversing the orientation reverses the volume form and therefore the star. Changing the metric also changes the star. For example if squared length is $4\,dx^2+dy^2$, the orthonormal covectors are $2dx,dy$ and the positive volume form is $2dx\wedge dy$. Now $\star dx=dy/2$ and $\star dy=-2dx$. Determinants defining the wedge need no choice of length.
+Reversing the orientation reverses the volume form and therefore the star. Changing the metric can also change the star. For example if squared length is $4\,dx^2+dy^2$, the orthonormal covectors are $2dx,dy$ and the positive volume form is $2dx\wedge dy$. Now $\star dx=dy/2$ and $\star dy=-2dx$. In contrast, rescaling **both** coordinate lengths by the same positive factor $c$ leaves the star on one-forms unchanged here. The orthonormal pair $c\,dx,c\,dy$ gives $\star(c\,dx)=c\,dy$. Determinants defining the wedge need no choice of length.
 
 ::: compute Audit the signs in every degree
 Represent each basis wedge by a sorted tuple of indices. Count inversions to find the sign of its star. Test all basis wedges in dimension four.

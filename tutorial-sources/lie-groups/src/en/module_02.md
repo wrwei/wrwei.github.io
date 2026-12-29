@@ -73,6 +73,34 @@ same(((eye(2)+Y)*(eye(2)+X))[1,1],2)
 ```
 :::
 
+## Two orders and a symmetric step {#split}
+
+Keep the two shears $X=E_{12},Y=E_{21}$ above. Starting at $e_1$, the exact motion under $X+Y$ is $(\cosh t,\sinh t)^\top$. Divide the time $T$ into $n$ steps of size $h=T/n$. In a step, applying the $Y$ shear then the $X$ shear means multiplying the column by
+
+$$
+S_h=(I+hX)(I+hY).
+$$
+
+::: widget name=split-shears
+At $T=1$ predict the two endpoints for $n=1$ before switching the order. Try $n=4,8,16$ with each scheme. Which one reduces the endpoint error fastest?
+:::
+
+The one-step answers are $(2,1)$ and $(1,1)$. To see how the order enters, let $A_h=e^{h(X+Y)}$. Using $X^2=Y^2=0$,
+
+$$
+S_h-A_h=\tfrac{h^2}2(XY-YX)+O(h^3).
+$$
+
+Reversing the order negates the quadratic term. The symmetric step $(I+hX/2)(I+hY)(I+hX/2)$ includes both $h^2XY/2$ and $h^2YX/2$, so its error starts at order three.
+
+Why do small step errors suffice? For either approximation $B_h$, telescope the difference
+
+$$
+B_h^n-A_h^n=\sum_{j=0}^{n-1}B_h^{n-1-j}(B_h-A_h)A_h^j.
+$$
+
+For $h\ge0$ each step has norm at most $e^{h(\|X\|+\|Y\|)}$ by the series bound applied to its factors. The factors surrounding each local error therefore contribute at most $e^{T(\|X\|+\|Y\|)}$, independent of $n$. At fixed $T$, summing $n$ terms bounds the global error by $O(1/n)$ for either unsymmetrised order and $O(1/n^2)$ for the symmetric scheme.
+
 ## Determinants from infinitesimal volume {#det}
 
 Let $A(t)=e^{tX}$. It is invertible by the preceding argument. Apply the [determinant differential](module_01_EN.html#special) with direction $A'(t)=A(t)X$. Writing $d(t)=\det A(t)$, we find

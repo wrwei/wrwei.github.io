@@ -78,6 +78,8 @@ Suppose two smooth homomorphisms $F_1,F_2:G\to H$ have the same differential at 
 
 The translates $kU$ for $k\in K$ cover $K$ and are open, so $K$ is open. Every left coset is open by translation, making the complement of $K$ open as well. If $G$ is connected, $K=G$. The homomorphisms then agree on every finite product and hence everywhere. This proves uniqueness when a homomorphism exists. Existence from a proposed linear map is a separate problem.
 
+For instance, the tangent algebra of $SO(2)$ is spanned by the plane rotation generator $J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$. It has zero bracket, so $J\mapsto cJ$ always preserves brackets. If it comes from a smooth homomorphism $SO(2)\to SO(2)$, the identity $e^{2\pi J}=I$ forces $e^{2\pi cJ}=I$, hence $c$ must be an integer. Conversely, for integral $c$ the power map $R\mapsto R^c$ works since planar rotations commute. Here the obstruction is a period, invisible in the bracket.
+
 ::: compute Measure the infinitesimal action
 For $D$ above conjugate $Y=E_{12}+E_{21}$. Its upper and lower off-diagonal entries scale by reciprocal factors. Recover the bracket by a centred difference.
 ```python

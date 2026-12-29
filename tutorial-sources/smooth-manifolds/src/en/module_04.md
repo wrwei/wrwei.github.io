@@ -18,7 +18,7 @@ $$
 (a,b)\longmapsto (T(a),DT_a b).
 $$
 
-The transition and its inverse are smooth. These charts give $TM$ its usual topology and smooth structure. Points over different base points can be separated using the base, and points over one base point can be separated inside one bundle chart. A countable chart cover of $M$ gives a countable chart cover of $TM$. Such a cover exists by choosing, for each basic open set contained in some chart domain, one chart containing it.
+The transition and its inverse are smooth. Declare a subset of $TM$ open if its portion in each bundle chart has open coordinate image. This is a topology because images under a bijection preserve unions and intersections. A set open in a single bundle chart also passes this test in all other charts. Indeed the overlap above $U\cap V$ is open in each coordinate model, and its transition is a homeomorphism. Thus the charts themselves are homeomorphisms and give $TM$ a smooth atlas. Points over different base points can be separated using the base, and points over one base point can be separated inside one bundle chart. A countable chart cover of $M$ gives a countable chart cover of $TM$. Such a cover exists by choosing, for each basic open set contained in some chart domain, one chart containing it.
 
 A **smooth vector field** $X$ chooses $X_p\in T_pM$ smoothly in $p$. Equivalently, in any chart we can write $X=\sum_i X^i\partial_i$ with smooth component functions $X^i$. The bundle transformation above gives the equivalence between charts. On a smooth function $f$ the field produces another function $Xf$ given by $p\mapsto X_p(f)$.
 
@@ -73,6 +73,22 @@ $$
 $$
 
 The discrepancy is exactly $h^2[X,Y]$ in these coordinates. In general the same travel order gives $h^2[X,Y]_p+O(h^3)$ as a coordinate displacement. To see the sign, let the flows act on a test function $f$ by $f\mapsto f\circ\Phi_h$. The expansion is $I+hX+h^2X^2/2+O(h^3)$ by differentiating along integral curves. Evaluating $f$ at the final point gives the product of these operators in written travel order, acting on $f$ from the rightmost factor first. The linear terms cancel and the degree-two part is $XY-YX$. Taking coordinate functions gives the displacement formula.
+
+## Can a zero bracket at one point still leave a gap? {#secant}
+
+Hold $X=\partial_x$ fixed and set $Y=f(x)\partial_y$. The bracket at $x$ is $f'(x)\partial_y$. Try to predict the result of the four moves at $x=0$ for $f(x)=x^2$.
+
+::: widget name=flow-secant
+Halve the time twice, then swap the travel order. Compare the secant and tangent slopes. The plot zooms in on the two sampled positions as $h$ decreases.
+:::
+
+The vertical moves in the first order contribute $h f(x+h)$ and $-h f(x)$. Thus
+
+$$
+\frac{\Delta y}{h^2}=\frac{f(x+h)-f(x)}{h}.
+$$
+
+For the other order the very same contributions occur with opposite signs. For $f(x)=x^2$ the first quotient is $2x+h$. At $x=0$ this gives $\Delta y=h^3$. Halving the time divides the gap by eight even though the bracket vanishes at this point. At $x=-h/2$ the gap is zero because the samples agree, yet the bracket coefficient is $-h$. A single finite displacement can be misleading in either direction.
 
 ::: compute A bracket with a visible remainder
 Change the second field to $Y=x^2\partial_y$. The four moves leave vertical displacement $h((x+h)^2-x^2)$. Divide by $h^2$ and compare with the predicted bracket at $x=2$.

@@ -65,7 +65,7 @@ same((Hm*Fm-Fm*Hm+2*Fm).norm(),0)
 
 The exponential restricts to a smooth map $\mathfrak g\to G$ by embeddedness and the theorem above. Its derivative at zero is the identity from $\mathfrak g$ to $T_IG$. The [inverse function theorem](../smooth-manifolds/module_03_EN.html#inverse) gives neighbourhoods of zero and $I$ on which it is a diffeomorphism. Choosing a basis of $\mathfrak g$ turns the local inverse into a chart.
 
-This conclusion is local. The plane rotation generator has period $2\pi$, while matrices of negative determinant in $GL(n,\mathbb R)$ are missed entirely.
+This conclusion is local. The exponential curve of the unit-speed plane rotation generator has period $2\pi$, while matrices of negative determinant in $GL(n,\mathbb R)$ are missed entirely.
 
 ::: compute Four short moves
 Use the two shear generators $E,F$ above. Since their squares vanish, their exponentials are exactly $I+tE$ and $I+tF$. Compute the group commutator $C(t)=e^{tE}e^{tF}e^{-tE}e^{-tF}$. Inspect $(C(t)-I)/t^2$.

@@ -124,6 +124,12 @@ recover(A)
 The columns give the estimated rotation and vortex strength, the number of failing triangles and the largest edge mismatch. The corrupted diagonal enters its two triangles with opposite signs. Their total still agrees with both boundaries. The two local failures expose the defect.
 :::
 
+::: widget name=loop-fault
+Keep the benchmark field and change one directed edge by $\eta=0.1$. Predict the signs on the two triangles sharing the diagonal. Move the same perturbation to the inner boundary. Why do faces far from that edge now fail? Finally add $\eta$ to the potential at one vertex, with the corresponding changes on all incident edges. Which readings can now distinguish the data sets?
+
+Each face shows the sign of its counterclockwise sum minus $2\widehat\lambda$. The orange arrow gives the positive direction of the changed edge. The diagonal has opposite signs on its two incident faces and changes neither fitted parameter. On the inner loop a positive error raises $C_i$ and lowers $\widehat\lambda$ by $\eta/32$. On each untouched face the residual therefore increases by $\eta/16$. The adjacent face uses that edge in reverse, giving $-15\eta/16$. Changing a vertex potential instead makes all loop changes telescope. Individual edge readings still change, and a tree reconstruction records the new relative potential.
+:::
+
 ## How much error is plausible? {#uncertainty}
 
 If each measured edge has error at most $\varepsilon$, the twelve outer and four inner edges give $\abs{\Delta C_o}\le12\varepsilon$ and $\abs{\Delta C_i}\le4\varepsilon$. Consequently

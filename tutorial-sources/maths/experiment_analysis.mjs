@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  forms(load, lang)
   sobolev(load, lang)
   variations(load, lang)
   computing(load, lang)
@@ -453,5 +454,36 @@ function sobolev(load,lang) {
       close(high,coarse.peak,6)
       close(cost,exact.work-coarse.work,6)
     }
+  }
+}
+
+function forms(load,lang) {
+  const ellipse=load('differential-forms','ellipse-alias',lang)
+  for(const turns of ['-4','-3','-2','-1','1','2','3','4'])for(let n=3;n<=40;n++){
+    const [unique,smooth,polygon,ratio]=ellipse({turns,n})
+    const parameter=2*Math.PI*Number(turns)
+    const nodes=Array.from({length:n},(_,i)=>[2*Math.cos(i*parameter/n),Math.sin(i*parameter/n)])
+    const area=nodes.reduce((s,[x,y],i)=>{
+      const [u,v]=nodes[(i+1)%n]
+      return s+(x*v-y*u)/2
+    },0)
+    let a=Math.abs(Number(turns)),b=n
+    while(b)[a,b]=[b,a%b]
+    assert.equal(+unique,n/a)
+    close(smooth,parameter)
+    close(polygon,area)
+    close(ratio,area/parameter)
+  }
+  const fault=load('differential-forms','loop-fault',lang)
+  for(const kind of ['diagonal','outer','inner','vertex'])for(let shift=-20;shift<=20;shift++){
+    const [outer,inner,lambda,gamma,bad,max]=fault({kind,shift})
+    const eta=shift/20,do_=kind==='outer'?eta:0,di=kind==='inner'?eta:0
+    const boundary=kind==='outer'||kind==='inner'
+    close(outer,75+do_,6)
+    close(inner,11+di,6)
+    close(lambda,2+(do_-di)/32,6)
+    close(gamma,3+(9*di-do_)/8,6)
+    assert.equal(+bad,shift===0||kind==='vertex'?0:boundary?16:2)
+    close(max,Math.abs(eta)*(kind==='vertex'?0:boundary?15/16:1),6)
   }
 }

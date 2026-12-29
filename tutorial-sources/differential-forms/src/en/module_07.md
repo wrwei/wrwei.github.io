@@ -89,7 +89,7 @@ for m in (1, 2, 4, 8):
 1/4 1/192 1/6 1/6 1/2
 1/8 1/1536 1/12 1/12 1/4
 ```
-The average of an affine scalar on a triangle equals its value at the centroid. The last column shows that this value can differ from a measurement at a vertex.
+The average of an affine scalar on a triangle equals its value at the centroid. Indeed, affine maps permuting the vertices preserve unsigned area and permute the barycentric coordinates. Their three averages are equal, and sum to one, so each is $1/3$. Every affine scalar is a linear combination of those coordinates. The last column shows that this value can differ from a measurement at a vertex.
 :::
 
 ## Exercises {#exercises}

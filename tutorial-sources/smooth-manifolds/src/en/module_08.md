@@ -28,9 +28,9 @@ At an edge point the full tangent space has dimension $n$. We use all coordinate
 
 An outward vector $\nu$ has positive first component in our half-space chart. This sign is intrinsic. The first coordinate of a transition vanishes along the edge, so its tangential partials vanish. Its normal derivative is positive since the interior stays on the negative side and the derivative matrix is invertible.
 
-Give $\partial M$ the **outward-first orientation**. A boundary basis $v_2,\ldots,v_n$ is positive precisely when $(\nu,v_2,\ldots,v_n)$ is a positive basis of $T_pM$. Replacing $\nu$ by a positive multiple plus a tangent vector to the boundary preserves this sign.
+Give $\partial M$ the **outward-first orientation**. For $n\ge2$ a boundary basis $v_2,\ldots,v_n$ is positive precisely when $(\nu,v_2,\ldots,v_n)$ is a positive basis of $T_pM$. Replacing $\nu$ by a positive multiple plus a tangent vector to the boundary preserves this sign.
 
-On an interval oriented to the right the right endpoint has sign $+1$ and the left endpoint sign $-1$. On an oriented planar disk with form $dx\wedge dy$, the rightmost point has outward vector $(1,0)$, so the positive boundary tangent points up. The boundary runs counterclockwise. At an inner circle of an annulus the outward vector points towards the hole, reversing the traversal.
+For $n=1$ the boundary is zero-dimensional. Give a boundary point sign $+1$ when the outward vector is positive and $-1$ otherwise. Integration of a compactly supported function on this discrete boundary means summing its values with these signs. On an interval oriented to the right the right endpoint has sign $+1$ and the left endpoint sign $-1$. On an oriented planar disk with form $dx\wedge dy$, the rightmost point has outward vector $(1,0)$, so the positive boundary tangent points up. The boundary runs counterclockwise. At an inner circle of an annulus the outward vector points towards the hole, reversing the traversal.
 
 ## Prove the boundary integral formula {#stokes}
 
@@ -75,8 +75,24 @@ Parametrise the equator by $(\cos t,\sin t,0)$ to obtain $\omega=dt/2$. The boun
 
 The full sphere has empty boundary. The integral of any exact two-form there is zero. But the outward area form $\Omega$ has integral $4\pi$ by [Module 7](module_07_EN.html#sphere). It is closed by dimension and cannot be globally exact.
 
+## A shrinking hole {#annulus}
+
+Compare the same area primitive $\omega=(x\,dy-y\,dx)/2$ with the [angular form](module_06_EN.html#angle) $\alpha=(x\,dy-y\,dx)/r^2$ on the annulus $a\le r\le2$. At $a=0$ take the closed disk.
+
+::: widget name=stokes-rims
+For $\omega+\alpha$, predict which contributions shrink with the inner circle and which stay constant. Move $a$ to zero and compare the individual forms. The entries are multiples of $\pi$.
+:::
+
+On a counterclockwise circle of radius $r>0$, the common numerator pulls back to $r^2\,dt$. Thus the two forms integrate to $\pi r^2$ and $2\pi$. With $dx\wedge dy$ positive and $a>0$ the inner circle runs clockwise, so the sum of the forms gives
+
+$$
+(4\pi+2\pi)-(\pi a^2+2\pi)=\pi(4-a^2).
+$$
+
+At $a=0$ the outer integral is still $6\pi$ and there is no inner boundary. The angular term now fails the smoothness hypothesis at the origin. In fact no smooth extension across it is possible. A smooth one-form has bounded coefficients near zero, so its integral around a shrinking circle tends to zero with the circumference. The angular integral stays at $2\pi$.
+
 ::: compute Check the hole's sign
-Integrating the same one-form along a straight segment from $(x,y)$ to $(u,v)$ gives $(xv-yu)/2$. Approximate an annulus of radii one and two by two regular polygons with opposite boundary directions.
+Integrating $\omega$ along a straight segment from $(x,y)$ to $(u,v)$ gives $(xv-yu)/2$. Approximate an annulus of radii one and two by two regular polygons with opposite boundary directions.
 ```python
 from math import pi, sin, cos
 
