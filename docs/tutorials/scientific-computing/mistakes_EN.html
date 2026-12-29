@@ -1,0 +1,38 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Scientific Computing</title>
+  <meta name="description" content="Find out which comparison actually failed before changing the algorithm.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="scientific-computing" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Scientific Computing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Computational experiments and verification<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Arrays and memory layout<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Sparse matrices and matrix-free operators<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Conjugate gradients and preconditioning<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Parallel reductions and reproducibility<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Monte Carlo and variance reduction<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Automatic differentiation and adjoints<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Project — recovering a heat source<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Scientific computing formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#model"><span class="num">1</span><span class="side-t">Implementing the model</span></a><a href="#performance"><span class="num">2</span><span class="side-t">Assessing performance and accuracy</span></a><a href="#unknowns"><span class="num">3</span><span class="side-t">Estimating unknowns</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Scientific computing formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="scientific-computing-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Scientific Computing · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Find out which comparison actually failed before changing the algorithm.</p></div>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Implementing the model</h2></div>
+<p><strong>Accepting a grid from its residual alone.</strong> A <a href="module_01_EN.html#solve">coarse discretisation</a> can satisfy the grid equations almost exactly. Use a known continuum solution or a refinement study to assess discretisation error.</p>
+<p><strong>Updating an array through an overlapping view.</strong> A <a href="module_02_EN.html#stencil">stencil</a> may read an entry after a neighbouring update has overwritten it. Compare with an out-of-place reference on a nonsymmetric input.</p>
+<p><strong>Dropping the boundary edges.</strong> In the <a href="module_03_EN.html#energy">difference factorisation</a>, a nonzero constant interior vector has positive energy because of the fixed endpoints. If the program returns zero, inspect the first and last rows.</p>
+<span class="section-anchor" id="performance"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Assessing performance and accuracy</h2></div>
+<p><strong>Calling every decrease in iteration count a speedup.</strong> Include <a href="module_04_EN.html#pcg">preconditioner</a> setup and application, data transfers, reductions and the final residual check. Hold the accuracy target fixed.</p>
+<p><strong>Expecting CG to stop after at most the dimension in floating point.</strong> The proof uses <a href="module_04_EN.html#cg">exact conjugacy</a>. Rounding can degrade it. Recompute the residual with the supplied operator before trusting a stopping decision.</p>
+<p><strong>Confusing exact replay with low error.</strong> A <a href="module_05_EN.html#determinism">fixed reduction tree</a> can reproduce the same cancellation on every run. Test it against a reference with independently established accuracy.</p>
+<span class="section-anchor" id="unknowns"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Estimating unknowns</h2></div>
+<p><strong>Counting both members of an antithetic pair as independent.</strong> Form <a href="module_06_EN.html#antithetic">pair averages</a> first. Compute the sample variance of these averages and divide by the number of pairs to estimate the variance of their mean.</p>
+<p><strong>Overwriting reverse sensitivities.</strong> When a node influences two outputs of intermediate operations, <a href="module_07_EN.html#reverse">reverse mode</a> must add both derivative contributions. Check the resulting gradient in several independently chosen directions.</p>
+<p><strong>Choosing the penalty using test results.</strong> The <a href="module_08_EN.html#setup">heat project</a> has separate sensor sets for fitting, selection and final evaluation. Using the test set repeatedly for selection makes it part of the tuning procedure.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Scientific Computing</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

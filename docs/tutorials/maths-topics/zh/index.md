@@ -18,6 +18,7 @@ lang: zh-CN
 | [计算机科学与人工智能的数学基础](../../math/index_ZH.html) | <span data-alias="Mathematical Foundations for Computer Science and AI">数学基础</span> |
 | [数学推理与证明](../../mathematical-proof/index_ZH.html) | <span data-alias="Mathematical Reasoning and Proof">数学证明</span> |
 | [集合论与数理逻辑](../../set-theory-logic/index_ZH.html) | <span data-alias="Set Theory and Mathematical Logic">集合与逻辑</span> |
+| [证明论](../../proof-theory/index_ZH.html) | <span data-alias="Proof Theory">证明论</span> |
 | [可计算性理论](../../computability/index_ZH.html) | <span data-alias="Computability">可计算性</span> |
 | [离散数学与组合数学](../../discrete-mathematics/index_ZH.html) | <span data-alias="Discrete Mathematics and Combinatorics">离散数学</span> |
 | [图论](../../graph-theory/index_ZH.html) | <span data-alias="Graph Theory">图论</span> |
@@ -39,11 +40,13 @@ lang: zh-CN
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | <span data-alias="Probability and Mathematical Statistics">概率与统计</span> |
 | [测度概率论](../../measure-probability/index_ZH.html) | <span data-alias="Measure-Theoretic Probability">测度概率</span> |
 | [随机过程](../../stochastic-processes/index_ZH.html) | <span data-alias="Stochastic Processes">随机过程</span> |
+| [时间序列](../../time-series/index_ZH.html) | <span data-alias="Time Series">时间序列</span> |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | <span data-alias="Maths for AI and LLMs">AI 数学</span> |
 | [数学建模](../../mathematical-modelling/index_ZH.html) | <span data-alias="Mathematical Modelling">数学建模</span> |
 | [微分方程](../../differential-equations/index_ZH.html) | <span data-alias="Differential Equations">微分方程</span> |
 | [偏微分方程](../../partial-differential-equations/index_ZH.html) | <span data-alias="Partial Differential Equations">偏微分方程</span> |
 | [数值分析](../../numerical-analysis/index_ZH.html) | <span data-alias="Numerical Analysis">数值分析</span> |
+| [科学计算](../../scientific-computing/index_ZH.html) | <span data-alias="Scientific Computing">科学计算</span> |
 | [最优化](../../optimisation/index_ZH.html) | <span data-alias="Optimisation">最优化</span> |
 | [动力系统](../../dynamical-systems/index_ZH.html) | <span data-alias="Dynamical Systems">动力系统</span> |
 | [经典力学](../../classical-mechanics/index_ZH.html) | <span data-alias="Classical Mechanics">经典力学</span> |
@@ -108,8 +111,25 @@ lang: zh-CN
 | <span data-alias="Cantor–Bernstein and the continuum">康托尔–伯恩斯坦定理与连续统</span> | 集合与逻辑 [4](../../set-theory-logic/module_04_ZH.html) |
 | <span data-alias="Partial orders, maximality and the axiom of choice">偏序、极大性与选择公理</span> | 集合与逻辑 [5](../../set-theory-logic/module_05_ZH.html) |
 | <span data-alias="First-order structures, terms and truth">一阶结构、项与真值</span> | 集合与逻辑 [6](../../set-theory-logic/module_06_ZH.html) |
-| <span data-alias="Deduction rules and soundness">演绎规则与可靠性</span> | 集合与逻辑 [7](../../set-theory-logic/module_07_ZH.html) |
+| <span data-alias="Deduction rules and soundness">演绎规则与可靠性</span> | 证明论 [1](../../proof-theory/module_01_ZH.html), [3](../../proof-theory/module_03_ZH.html), [7](../../proof-theory/module_07_ZH.html) · 集合与逻辑 [7](../../set-theory-logic/module_07_ZH.html) |
 | <span data-alias="Compactness and infinite graph colouring">紧致性与无限图着色</span> | 集合与逻辑 [8](../../set-theory-logic/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Proof theory" markdown="1">
+
+## 证明论 { #proof-theory }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Proof trees and open assumptions">证明树与未解除的假设</span> | 证明论 [1](../../proof-theory/module_01_ZH.html) |
+| <span data-alias="Substitution and local proof reductions">代换与证明的局部化简</span> | 证明论 [2](../../proof-theory/module_02_ZH.html) |
+| <span data-alias="Sequents and invertible rules">相继式与可逆规则</span> | 证明论 [3](../../proof-theory/module_03_ZH.html) |
+| <span data-alias="Cut-free search and completeness">无切证明搜索与完备性</span> | 证明论 [4](../../proof-theory/module_04_ZH.html) |
+| <span data-alias="Cut, admissibility and proof reconstruction">切规则、可容许性与证明重构</span> | 证明论 [5](../../proof-theory/module_05_ZH.html) |
+| <span data-alias="Intuitionistic deduction and growing information">直觉主义演绎与信息增长</span> | 证明论 [6](../../proof-theory/module_06_ZH.html) |
+| <span data-alias="Quantifiers and fresh parameters">量词与新参数</span> | 证明论 [7](../../proof-theory/module_07_ZH.html) |
+| <span data-alias="Replaying proofs and checking counterexamples">重放证明与核对反例</span> | 证明论 [8](../../proof-theory/module_08_ZH.html) |
 
 </section>
 
@@ -209,7 +229,7 @@ lang: zh-CN
 | <span data-alias="Fixed points and contraction mappings">不动点与压缩映射</span> | 泛函分析 [2](../../functional-analysis/module_02_ZH.html) · 数学基础 [15](../../math/module_15_ZH.html#s6) · 强化学习 [3](../../rl/module_03_ZH.html#contraction) |
 | <span data-alias="Curves, partial derivatives and multiple integrals">曲线、偏导数与重积分</span> | 微积分 [16](../../calculus/module_16_ZH.html), [17](../../calculus/module_17_ZH.html), [18](../../calculus/module_18_ZH.html), [19](../../calculus/module_19_ZH.html) · 数学基础 [18](../../math/module_18_ZH.html) |
 | <span data-alias="Vector calculus">向量微积分</span> | 微积分 [20](../../calculus/module_20_ZH.html) |
-| <span data-alias="Matrix calculus and automatic differentiation">矩阵微积分与自动微分</span> | 数学基础 [18](../../math/module_18_ZH.html) |
+| <span data-alias="Matrix calculus and automatic differentiation">矩阵微积分与自动微分</span> | 科学计算 [7](../../scientific-computing/module_07_ZH.html) · 数学基础 [18](../../math/module_18_ZH.html) |
 
 </section>
 
@@ -426,7 +446,7 @@ lang: zh-CN
 | <span data-alias="Confidence intervals, hypothesis tests and experiments">置信区间、假设检验与实验设计</span> | 概率与统计 [7](../../probability-statistics/module_07_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html) |
 | <span data-alias="Bootstrap and permutation tests">自助法与置换检验</span> | 数学基础 [26](../../math/module_26_ZH.html#s4) |
 | <span data-alias="Regression, residuals and prediction">回归、残差与预测</span> | 概率与统计 [8](../../probability-statistics/module_08_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html#s5) |
-| <span data-alias="Time series forecasting and evaluation">时间序列预测与评估</span> | AI [4](../../ai/module_04_ZH.html#s8) |
+| <span data-alias="Time series forecasting and evaluation">时间序列预测与评估</span> | 时间序列 [4](../../time-series/module_04_ZH.html), [8](../../time-series/module_08_ZH.html) · AI [4](../../ai/module_04_ZH.html#s8) |
 | <span data-alias="Queueing delays and Little&#x27;s law">排队延迟与利特尔定律</span> | AI [10](../../ai/module_10_ZH.html#s12) · AI 系统 [3](../../ai-systems/module_03_ZH.html#feeding) |
 | <span data-alias="Comparing two models on one test set">在同一测试集上比较两个模型</span> | AI 数学 [18](../../ai-maths/module_18_ZH.html) |
 | <span data-alias="Entropy, cross-entropy and KL divergence">熵、交叉熵与 KL 散度</span> | 数学基础 [27](../../math/module_27_ZH.html) · AI 数学 [3](../../ai-maths/module_03_ZH.html) |
@@ -470,6 +490,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Time series" markdown="1">
+
+## 时间序列 { #time-series }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Stationarity and autocovariance">平稳性与自协方差</span> | 时间序列 [1](../../time-series/module_01_ZH.html) |
+| <span data-alias="White noise and moving averages">白噪声与移动平均</span> | 时间序列 [2](../../time-series/module_02_ZH.html) |
+| <span data-alias="Autoregression and ARMA models">自回归与 ARMA 模型</span> | 时间序列 [3](../../time-series/module_03_ZH.html) |
+| <span data-alias="Forecasts and innovations">预测与新息</span> | 时间序列 [4](../../time-series/module_04_ZH.html) |
+| <span data-alias="Estimation and residual checks">估计与残差检验</span> | 时间序列 [5](../../time-series/module_05_ZH.html) |
+| <span data-alias="Spectra and periodicity">频谱与周期性</span> | 时间序列 [6](../../time-series/module_06_ZH.html) |
+| <span data-alias="Trend, seasonality and differencing">趋势、季节性与差分</span> | 时间序列 [7](../../time-series/module_07_ZH.html) |
+| <span data-alias="Evaluating forecasts in time order">按时间顺序评估预测</span> | 时间序列 [8](../../time-series/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Optimisation and numerical computing" markdown="1">
 
 ## 优化与数值计算 { #_23 }
@@ -500,6 +537,23 @@ lang: zh-CN
 | <span data-alias="Finite differences for the heat equation">热方程的有限差分法</span> | 数值分析 [8](../../numerical-analysis/module_08_ZH.html) |
 | <span data-alias="Number formats, quantisation and mixed precision">数值格式、量化与混合精度</span> | AI 数学 [8](../../ai-maths/module_08_ZH.html), [19](../../ai-maths/module_19_ZH.html) |
 | <span data-alias="Counting FLOPs, bytes and time">统计浮点运算、字节与时间</span> | AI 数学 [20](../../ai-maths/module_20_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Scientific computing" markdown="1">
+
+## 科学计算 { #scientific-computing }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Computational experiments and verification">计算实验与验证</span> | 科学计算 [1](../../scientific-computing/module_01_ZH.html) |
+| <span data-alias="Arrays and memory layout">数组与内存布局</span> | 科学计算 [2](../../scientific-computing/module_02_ZH.html) |
+| <span data-alias="Sparse matrices and matrix-free operators">稀疏矩阵与无矩阵算子</span> | 科学计算 [3](../../scientific-computing/module_03_ZH.html) |
+| <span data-alias="Conjugate gradients and preconditioning">共轭梯度与预条件</span> | 科学计算 [4](../../scientific-computing/module_04_ZH.html) |
+| <span data-alias="Parallel reductions and reproducibility">并行归约与可复现性</span> | 科学计算 [5](../../scientific-computing/module_05_ZH.html) |
+| <span data-alias="Monte Carlo and variance reduction">蒙特卡洛方法与方差缩减</span> | 科学计算 [6](../../scientific-computing/module_06_ZH.html) |
+| <span data-alias="Automatic differentiation and adjoints">自动微分与伴随法</span> | 科学计算 [7](../../scientific-computing/module_07_ZH.html) |
+| <span data-alias="An inverse problem for the heat equation">热方程反问题</span> | 科学计算 [8](../../scientific-computing/module_08_ZH.html) |
 
 </section>
 

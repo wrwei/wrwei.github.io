@@ -47,6 +47,12 @@ Start here if you want more practice writing arguments before Real Analysis or A
 When can two infinite sets be paired? Construct bijections, study orders and choice, and learn
 how a proof relates to a model. Use compactness to colour a countably infinite graph.
 
+### Proof Theory
+
+**8 modules** · [English](../proof-theory/index.html) · [中文](../proof-theory/index_ZH.html)
+
+Trace open assumptions, prove completeness for a classical propositional calculus and build a [proof checker](../proof-theory/module_08_EN.html#project). Start with [deduction and soundness](../set-theory-logic/module_07_EN.html#rules).
+
 ### Computability
 
 **8 modules** · [English](../computability/index.html) · [中文](../computability/index_ZH.html)
@@ -210,6 +216,12 @@ Study conditional expectation, prove convergence results for martingales and sum
 
 Follow a system that changes at random. Compute return times and long-run proportions, study continuous-time models and use a queue to decide how much capacity is needed. Start with [Probability and Mathematical Statistics](../probability-statistics/index.html).
 
+### Time Series
+
+**8 modules** · [English](../time-series/index.html) · [中文](../time-series/index_ZH.html)
+
+Learn to describe dependence over time and compare [daily and weekly forecasts](../time-series/module_08_EN.html#experiment) using only observations available when each forecast is made. Review [Probability and Mathematical Statistics](../probability-statistics/index.html) first.
+
 ### Maths for AI and LLMs
 
 **20 modules** · [English](../ai-maths/index.html) · [中文](../ai-maths/index_ZH.html)
@@ -270,6 +282,12 @@ Model the water needed to rinse a dye tank. Fit a rate to observations, test the
 Estimate error in root finding, linear systems, interpolation and quadrature. Then compare time
 steps and study the stability of a heat simulation. Review Calculus and Linear Algebra, followed by
 Differential Equations for the last two modules.
+
+### Scientific Computing
+
+**8 modules** · [English](../scientific-computing/index.html) · [中文](../scientific-computing/index_ZH.html)
+
+Implement a sparse solver, check a gradient by two methods and infer a heat source from noisy measurements. Begin with [Numerical Analysis](../numerical-analysis/index.html) and [Linear Algebra](../linear-algebra/index.html).
 
 ### Optimisation
 

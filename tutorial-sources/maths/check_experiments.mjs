@@ -185,7 +185,26 @@ function computability(lang) {
   }
 }
 
+function proofs(lang) {
+  const fork=load('proof-theory','kripke',lang)
+  const rule=load('proof-theory','refutations',lang)
+  const yes=lang==='en'?'Yes':'是', no=lang==='en'?'No':'否'
+  for (const set of ['-','1','2','12','012']) for (const focus of ['0','1','2']) {
+    const atom=set.includes(focus)
+    const negative=focus==='0'?set==='-':!atom
+    const twice=focus==='0'?set.includes('12'):atom
+    assert.deepEqual(Array.from(fork({set,focus})),[negative,twice,atom||negative,true].map(v=>v?yes:no))
+  }
+  // One refutation when both bits are prescribed. The two-branch rules
+  // each exclude three valuations, sharing exactly one between the premises.
+  for (const op of ['imp','and','or']) for (const side of ['L','R']) {
+    const branches=(side==='L')!==(op==='and')
+    assert.deepEqual(Array.from(rule({op,side}),Number),branches?[3,2,2,1]:[1,1])
+  }
+}
+
 for (const lang of ['en','zh']) {
+  proofs(lang)
   computability(lang)
   graphs(lang)
   precalculus(lang)

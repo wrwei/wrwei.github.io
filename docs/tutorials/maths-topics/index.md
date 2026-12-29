@@ -18,6 +18,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | <span data-alias="计算机科学与人工智能的数学基础">Mathematical Foundations</span> |
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | <span data-alias="数学推理与证明">Proof</span> |
 | [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | <span data-alias="集合论与数理逻辑">Set Theory and Logic</span> |
+| [Proof Theory](../proof-theory/index.html) | <span data-alias="证明论">Proof Theory</span> |
 | [Computability](../computability/index.html) | <span data-alias="可计算性理论">Computability</span> |
 | [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | <span data-alias="离散数学与组合数学">Discrete Maths</span> |
 | [Graph Theory](../graph-theory/index.html) | <span data-alias="图论">Graph Theory</span> |
@@ -39,11 +40,13 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | <span data-alias="概率论与数理统计">Probability and Statistics</span> |
 | [Measure-Theoretic Probability](../measure-probability/index.html) | <span data-alias="测度概率论">Probability Theory</span> |
 | [Stochastic Processes](../stochastic-processes/index.html) | <span data-alias="随机过程">Stochastic Processes</span> |
+| [Time Series](../time-series/index.html) | <span data-alias="时间序列">Time Series</span> |
 | [Maths for AI and LLMs](../ai-maths/index.html) | <span data-alias="AI 与大语言模型的数学基础">Maths for AI</span> |
 | [Mathematical Modelling](../mathematical-modelling/index.html) | <span data-alias="数学建模">Modelling</span> |
 | [Differential Equations](../differential-equations/index.html) | <span data-alias="微分方程">Differential Equations</span> |
 | [Partial Differential Equations](../partial-differential-equations/index.html) | <span data-alias="偏微分方程">PDEs</span> |
 | [Numerical Analysis](../numerical-analysis/index.html) | <span data-alias="数值分析">Numerical Analysis</span> |
+| [Scientific Computing](../scientific-computing/index.html) | <span data-alias="科学计算">Scientific Computing</span> |
 | [Optimisation](../optimisation/index.html) | <span data-alias="最优化">Optimisation</span> |
 | [Dynamical Systems](../dynamical-systems/index.html) | <span data-alias="动力系统">Dynamical Systems</span> |
 | [Classical Mechanics](../classical-mechanics/index.html) | <span data-alias="经典力学">Mechanics</span> |
@@ -108,8 +111,25 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="康托尔–伯恩斯坦定理与连续统">Cantor–Bernstein and the continuum</span> | Set Theory and Logic [4](../set-theory-logic/module_04_EN.html) |
 | <span data-alias="偏序、极大性与选择公理">Partial orders, maximality and the axiom of choice</span> | Set Theory and Logic [5](../set-theory-logic/module_05_EN.html) |
 | <span data-alias="一阶结构、项与真值">First-order structures, terms and truth</span> | Set Theory and Logic [6](../set-theory-logic/module_06_EN.html) |
-| <span data-alias="演绎规则与可靠性">Deduction rules and soundness</span> | Set Theory and Logic [7](../set-theory-logic/module_07_EN.html) |
+| <span data-alias="演绎规则与可靠性">Deduction rules and soundness</span> | Proof Theory [1](../proof-theory/module_01_EN.html), [3](../proof-theory/module_03_EN.html), [7](../proof-theory/module_07_EN.html) · Set Theory and Logic [7](../set-theory-logic/module_07_EN.html) |
 | <span data-alias="紧致性与无限图着色">Compactness and infinite graph colouring</span> | Set Theory and Logic [8](../set-theory-logic/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="证明论" markdown="1">
+
+## Proof theory
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="证明树与未解除的假设">Proof trees and open assumptions</span> | Proof Theory [1](../proof-theory/module_01_EN.html) |
+| <span data-alias="代换与证明的局部化简">Substitution and local proof reductions</span> | Proof Theory [2](../proof-theory/module_02_EN.html) |
+| <span data-alias="相继式与可逆规则">Sequents and invertible rules</span> | Proof Theory [3](../proof-theory/module_03_EN.html) |
+| <span data-alias="无切证明搜索与完备性">Cut-free search and completeness</span> | Proof Theory [4](../proof-theory/module_04_EN.html) |
+| <span data-alias="切规则、可容许性与证明重构">Cut, admissibility and proof reconstruction</span> | Proof Theory [5](../proof-theory/module_05_EN.html) |
+| <span data-alias="直觉主义演绎与信息增长">Intuitionistic deduction and growing information</span> | Proof Theory [6](../proof-theory/module_06_EN.html) |
+| <span data-alias="量词与新参数">Quantifiers and fresh parameters</span> | Proof Theory [7](../proof-theory/module_07_EN.html) |
+| <span data-alias="重放证明与核对反例">Replaying proofs and checking counterexamples</span> | Proof Theory [8](../proof-theory/module_08_EN.html) |
 
 </section>
 
@@ -209,7 +229,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="不动点与压缩映射">Fixed points and contraction mappings</span> | Functional Analysis [2](../functional-analysis/module_02_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
 | <span data-alias="曲线、偏导数与重积分">Curves, partial derivatives and multiple integrals</span> | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
 | <span data-alias="向量微积分">Vector calculus</span> | Calculus [20](../calculus/module_20_EN.html) |
-| <span data-alias="矩阵微积分与自动微分">Matrix calculus and automatic differentiation</span> | Mathematical Foundations [18](../math/module_18_EN.html) |
+| <span data-alias="矩阵微积分与自动微分">Matrix calculus and automatic differentiation</span> | Scientific Computing [7](../scientific-computing/module_07_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
 
 </section>
 
@@ -426,7 +446,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="置信区间、假设检验与实验设计">Confidence intervals, hypothesis tests and experiments</span> | Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
 | <span data-alias="自助法与置换检验">Bootstrap and permutation tests</span> | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
 | <span data-alias="回归、残差与预测">Regression, residuals and prediction</span> | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
-| <span data-alias="时间序列预测与评估">Time series forecasting and evaluation</span> | AI [4](../ai/module_04_EN.html#s8) |
+| <span data-alias="时间序列预测与评估">Time series forecasting and evaluation</span> | Time Series [4](../time-series/module_04_EN.html), [8](../time-series/module_08_EN.html) · AI [4](../ai/module_04_EN.html#s8) |
 | <span data-alias="排队延迟与利特尔定律">Queueing delays and Little&#x27;s law</span> | AI [10](../ai/module_10_EN.html#s12) · Systems for AI [3](../ai-systems/module_03_EN.html#feeding) |
 | <span data-alias="在同一测试集上比较两个模型">Comparing two models on one test set</span> | Maths for AI [18](../ai-maths/module_18_EN.html) |
 | <span data-alias="熵、交叉熵与 KL 散度">Entropy, cross-entropy and KL divergence</span> | Mathematical Foundations [27](../math/module_27_EN.html) · Maths for AI [3](../ai-maths/module_03_EN.html) |
@@ -470,6 +490,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="时间序列" markdown="1">
+
+## Time series
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="平稳性与自协方差">Stationarity and autocovariance</span> | Time Series [1](../time-series/module_01_EN.html) |
+| <span data-alias="白噪声与移动平均">White noise and moving averages</span> | Time Series [2](../time-series/module_02_EN.html) |
+| <span data-alias="自回归与 ARMA 模型">Autoregression and ARMA models</span> | Time Series [3](../time-series/module_03_EN.html) |
+| <span data-alias="预测与新息">Forecasts and innovations</span> | Time Series [4](../time-series/module_04_EN.html) |
+| <span data-alias="估计与残差检验">Estimation and residual checks</span> | Time Series [5](../time-series/module_05_EN.html) |
+| <span data-alias="频谱与周期性">Spectra and periodicity</span> | Time Series [6](../time-series/module_06_EN.html) |
+| <span data-alias="趋势、季节性与差分">Trend, seasonality and differencing</span> | Time Series [7](../time-series/module_07_EN.html) |
+| <span data-alias="按时间顺序评估预测">Evaluating forecasts in time order</span> | Time Series [8](../time-series/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="优化与数值计算" markdown="1">
 
 ## Optimisation and numerical computing
@@ -500,6 +537,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="热方程的有限差分法">Finite differences for the heat equation</span> | Numerical Analysis [8](../numerical-analysis/module_08_EN.html) |
 | <span data-alias="数值格式、量化与混合精度">Number formats, quantisation and mixed precision</span> | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
 | <span data-alias="统计浮点运算、字节与时间">Counting FLOPs, bytes and time</span> | Maths for AI [20](../ai-maths/module_20_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="科学计算" markdown="1">
+
+## Scientific computing
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="计算实验与验证">Computational experiments and verification</span> | Scientific Computing [1](../scientific-computing/module_01_EN.html) |
+| <span data-alias="数组与内存布局">Arrays and memory layout</span> | Scientific Computing [2](../scientific-computing/module_02_EN.html) |
+| <span data-alias="稀疏矩阵与无矩阵算子">Sparse matrices and matrix-free operators</span> | Scientific Computing [3](../scientific-computing/module_03_EN.html) |
+| <span data-alias="共轭梯度与预条件">Conjugate gradients and preconditioning</span> | Scientific Computing [4](../scientific-computing/module_04_EN.html) |
+| <span data-alias="并行归约与可复现性">Parallel reductions and reproducibility</span> | Scientific Computing [5](../scientific-computing/module_05_EN.html) |
+| <span data-alias="蒙特卡洛方法与方差缩减">Monte Carlo and variance reduction</span> | Scientific Computing [6](../scientific-computing/module_06_EN.html) |
+| <span data-alias="自动微分与伴随法">Automatic differentiation and adjoints</span> | Scientific Computing [7](../scientific-computing/module_07_EN.html) |
+| <span data-alias="热方程反问题">An inverse problem for the heat equation</span> | Scientific Computing [8](../scientific-computing/module_08_EN.html) |
 
 </section>
 

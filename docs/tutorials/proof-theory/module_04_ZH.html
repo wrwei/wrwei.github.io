@@ -1,0 +1,168 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>无切证明搜索与完备性 · 证明论</title>
+  <meta name="description" content="对任意有限经典命题相继式，构造证明，或给出说明其失败原因的布尔赋值。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="proof-theory" data-lessons="8" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">证明论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>证明树与未解除的假设<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>代换与证明的局部化简<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>相继式与可逆规则<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>无切证明搜索与完备性<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>切规则、可容许性与证明重构<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>直觉主义演绎与信息增长<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>量词与新参数<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>项目——能给出反例的证明检查器<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规则表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#search"><span class="num">1</span><span class="side-t">搜索的两种成功结果</span></a><a href="#measure"><span class="num">2</span><span class="side-t">为什么会终止？</span></a><a href="#diagnosis"><span class="num">3</span><span class="side-t">提取一个反例赋值</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规则表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="proof-theory-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">证明论 · 经典逻辑的证明搜索</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>无切证明搜索与完备性</h1>
+  <p class="module-lead">对任意有限经典命题相继式，构造证明，或给出说明其失败原因的布尔赋值。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 第 3 课中的相继式规则与反驳集合</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>找到沿每个搜索分支严格递减的量</li><li>由未闭合的原子叶子构造根节点的反驳</li><li>证明指定命题演算的可靠性与完备性</li></ul></section>
+  <div class="content"><span class="section-anchor" id="search"></span>
+<div class="section-header"><span class="section-num">1</span><h2>搜索的两种成功结果</h2></div>
+<p>严格使用第 3 课的<a href="module_03_ZH.html#rules">初始相继式与逆向步骤</a>，包括删除右侧的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">⊥</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\bot\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">⊥</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>把这个系统记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">G\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 中的推导是<strong>无切的</strong>，用不到第 5 课将研究的切规则所引进的额外中间引理。</p>
+<ol>
+<li>遇到初始相继式就立即闭合，并记录闭合理由。</li>
+<li>否则任选一个复合公式的出现，或右侧的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">⊥</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\bot\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">⊥</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>逆向应用对应规则并递归搜索前提。若每个前提都有证明，就接起来形成目标的证明。若某个前提有反驳，就立即返回该赋值。</li>
+<li>若上述两步都不适用，则所有公式均为原子，且没有原子同时在两边出现。恰将左边的原子赋为真，其余原子全赋为假。这就反驳了叶子，即使两边都为空也成立。</li>
+</ol>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">2</span><h2>为什么会终止？</h2></div>
+<p>原子权重为零，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">⊥</mi></mrow><annotation encoding="application/x-tex">\bot</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">⊥</span></span></span></span> 权重为一。对每个二元联结词 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∘</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\circ\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∘</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∘</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\circ B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∘</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> 的权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>w</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>+</mo><mi>w</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1+w(A)+w(B)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>相继式权重是两侧所有公式出现的权重之和，重复的也计入。计数前先展开否定的简写。</p>
+<p>逆向一步在<strong>每个</strong>子节点中都保持背景不变。所选的出现至多换成两个直接组成部分，若是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">⊥</mi></mrow><annotation encoding="application/x-tex">\bot</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">⊥</span></span></span></span> 就删去。于是每个子节点的权重至少比父节点小一。初始权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 时，每条路径至多有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 条边，每个节点至多有两个子节点。整棵树至多有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{d+1}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9324em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个节点。若把两个子节点的权重加在一起，背景可能被复制，反而看不出这一论证。</p>
+<div class="box box-theorem"><div class="box-label">定理 4.1<span class="box-title">G 的可靠性与完备性</span></div>
+<p>有限经典命题相继式在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 中可推导，当且仅当它在所有布尔赋值下有效。</p>
+</div>
+<div class="proof"><div class="proof-label">证明</div>
+<p>对推导归纳证明可靠性。初始相继式的反驳集合为空。每一步都是对空集取并，因而保持有效性。删除右侧 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">⊥</mi></mrow><annotation encoding="application/x-tex">\bot</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">⊥</span></span></span></span> 完全保持反驳集合。</p>
+<p>为证明完备性，运行上述终止的搜索。对权重归纳可得，搜索返回推导或反驳。两种终止情形已在算法中说明。在内部节点，由并集恒等式，任一子节点的反驳也反驳父节点。若所有子节点都返回推导，就能用相应规则组装出父节点的推导。有效根节点不可能有反驳，所以搜索必然返回推导。</p>
+<span class="qed" aria-label="end of proof">&#8718;</span></div>
+<span class="section-anchor" id="diagnosis"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提取一个反例赋值</h2></div>
+<p>考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mo stretchy="false">(</mo><mi>P</mi><mo>→</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>→</mo><mo stretchy="false">(</mo><mi>Q</mi><mo>→</mo><mi>P</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\Rightarrow(P\to Q)\to(Q\to P)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>依次处理右蕴含得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>→</mo><mi>Q</mi><mo separator="true">,</mo><mi>Q</mi><mo>⇒</mo><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P\to Q,Q\Rightarrow P\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>左蕴含规则给出两个前提 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>⇒</mo><mi>P</mi><mo separator="true">,</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">Q\Rightarrow P,P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo separator="true">,</mo><mi>Q</mi><mo>⇒</mo><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">Q,Q\Rightarrow P\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两者都允许 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 真而 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 假。这个赋值使原公式前件为真而后件为假。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">遇到第一个开放分支就停下</span></div>
+<p>原子是除 <code>#</code> 外的字符串，<code>#</code> 表示假。一个元组记录联结词及两个参数，一对元组记录相继式的左右两侧。搜索返回反驳中为真的原子集合，若所有分支都闭合则返回 <code>None</code>。最后的项目还会保留完整证明。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def split(goal):
+    left, right = goal
+    if '#' in left or set(left) &amp; set(right):
+        return 'closed', []
+    for side, formulas in enumerate(goal):
+        for i, f in enumerate(formulas):
+            if isinstance(f, str) and f != '#':
+                continue
+            rest = formulas[:i] + formulas[i+1:]
+            L, R = (rest, right) if side == 0 else (left, rest)
+
+            def child(ls=(), rs=()):
+                return L + ls, R + rs
+
+            if f == '#':
+                return 'bot-R', [child()]
+            op, a, b = f
+            tag = op + ('L' if side == 0 else 'R')
+            if op == '&amp;':
+                parts = [child((a,b))] if side == 0 else [
+                    child(rs=(a,)), child(rs=(b,))]
+            elif op == '|':
+                parts = [child((a,)), child((b,))] if side == 0 else [
+                    child(rs=(a,b))]
+            else:
+                assert op == '&gt;'
+                parts = [child(rs=(a,)), child((b,))] if side == 0 else [
+                    child((a,), (b,))]
+            return tag, parts
+    return 'open', []
+
+def refute(goal):
+    tag, children = split(goal)
+    if tag == 'open':
+        return set(goal[0])
+    for child in children:
+        result = refute(child)
+        if result is not None:
+            return result
+    return None
+
+pq, qp = ('&gt;', 'P', 'Q'), ('&gt;', 'Q', 'P')
+for f in [('&gt;', pq, qp), ('&gt;', pq, pq), ('|','P','Q')]:
+    model = refute(((), (f,)))
+    print('valid' if model is None else sorted(model))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">split</span>(goal):
+    left, right = goal
+    <span class="py-kw">if</span> <span class="py-str">'#'</span> <span class="py-kw">in</span> left <span class="py-kw">or</span> <span class="py-bi">set</span>(left) &amp; <span class="py-bi">set</span>(right):
+        <span class="py-kw">return</span> <span class="py-str">'closed'</span>, []
+    <span class="py-kw">for</span> side, formulas <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(goal):
+        <span class="py-kw">for</span> i, f <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(formulas):
+            <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(f, str) <span class="py-kw">and</span> f != <span class="py-str">'#'</span>:
+                <span class="py-kw">continue</span>
+            rest = formulas[:i] + formulas[i+<span class="py-num">1</span>:]
+            L, R = (rest, right) <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> (left, rest)
+
+            <span class="py-kw">def</span> <span class="py-def">child</span>(ls=(), rs=()):
+                <span class="py-kw">return</span> L + ls, R + rs
+
+            <span class="py-kw">if</span> f == <span class="py-str">'#'</span>:
+                <span class="py-kw">return</span> <span class="py-str">'bot-R'</span>, [<span class="py-fn">child</span>()]
+            op, a, b = f
+            tag = op + (<span class="py-str">'L'</span> <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-str">'R'</span>)
+            <span class="py-kw">if</span> op == <span class="py-str">'&amp;'</span>:
+                parts = [<span class="py-fn">child</span>((a,b))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>(rs=(a,)), <span class="py-fn">child</span>(rs=(b,))]
+            <span class="py-kw">elif</span> op == <span class="py-str">'|'</span>:
+                parts = [<span class="py-fn">child</span>((a,)), <span class="py-fn">child</span>((b,))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>(rs=(a,b))]
+            <span class="py-kw">else</span>:
+                <span class="py-kw">assert</span> op == <span class="py-str">'&gt;'</span>
+                parts = [<span class="py-fn">child</span>(rs=(a,)), <span class="py-fn">child</span>((b,))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>((a,), (b,))]
+            <span class="py-kw">return</span> tag, parts
+    <span class="py-kw">return</span> <span class="py-str">'open'</span>, []
+
+<span class="py-kw">def</span> <span class="py-def">refute</span>(goal):
+    tag, children = <span class="py-fn">split</span>(goal)
+    <span class="py-kw">if</span> tag == <span class="py-str">'open'</span>:
+        <span class="py-kw">return</span> <span class="py-bi">set</span>(goal[<span class="py-num">0</span>])
+    <span class="py-kw">for</span> child <span class="py-kw">in</span> children:
+        result = <span class="py-fn">refute</span>(child)
+        <span class="py-kw">if</span> result <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>:
+            <span class="py-kw">return</span> result
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+pq, qp = (<span class="py-str">'&gt;'</span>, <span class="py-str">'P'</span>, <span class="py-str">'Q'</span>), (<span class="py-str">'&gt;'</span>, <span class="py-str">'Q'</span>, <span class="py-str">'P'</span>)
+<span class="py-kw">for</span> f <span class="py-kw">in</span> [(<span class="py-str">'&gt;'</span>, pq, qp), (<span class="py-str">'&gt;'</span>, pq, pq), (<span class="py-str">'|'</span>,<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>)]:
+    model = <span class="py-fn">refute</span>(((), (f,)))
+    <span class="py-bi">print</span>(<span class="py-str">'valid'</span> <span class="py-kw">if</span> model <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> <span class="py-bi">sorted</span>(model))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['Q']
+valid
+[]</code></pre></div>
+<p>空集是合法的赋值，因此代码显式检验是否为 <code>None</code>。如果直接检查返回值的真假，就会漏掉所有原子都为假的反例。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算路径长度</span></div>
+<p>正文中失败的蕴含公式权重和一般节点上界各是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>公式有三个蕴含号，没有假常元。权重为 3，一般上界为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">2^4-1=15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> 个节点。初始相继式可能使搜索提前很多结束。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">左侧无原子的叶子</span></div>
+<p>什么赋值反驳 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mi>P</mi><mo separator="true">,</mo><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>？</mtext></mo></mrow><annotation encoding="application/x-tex">\Rightarrow P,Q\mathclose{\text{？}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">？</span></span></span></span></span></span>为什么不需要非空的真原子集合？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>将所有原子赋为假。左边条件自动满足，右边两个公式都为假，因此真原子集合为空就能见证失败。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">子公式限制</span></div>
+<p>证明 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 推导中出现的每个公式都是最终相继式某个公式的子公式。约定公式本身也是它的子公式。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>沿着从最终相继式到叶子的方向，对到根的距离归纳。每次逆向一步时，公式或保留、或删除、或分解为直接子公式。不会引入无关的新公式。由子公式关系的传递性完成归纳。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么假常元的权重为一？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它有两个子节点。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有原子权重都是一。</button></li><li><button type="button" class="quiz-opt" data-i="2">右侧删除它时要使度量减少。</button></li></ol><div class="quiz-expl" hidden>权重衡量逆向工作，包括这次删除。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>一个子节点有反驳，为何可以停下？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有子节点必然都无效。</button></li><li><button type="button" class="quiz-opt" data-i="1">它的赋值也反驳目标。</button></li><li><button type="button" class="quiz-opt" data-i="2">目标必然是初始相继式。</button></li></ol><div class="quiz-expl" hidden>子节点反驳集合包含于父节点反驳集合。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项是完备性？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每个有效相继式都有推导。</button></li><li><button type="button" class="quiz-opt" data-i="1">每个可推导的相继式都有效。</button></li><li><button type="button" class="quiz-opt" data-i="2">每个公式都真。</button></li></ol><div class="quiz-expl" hidden>可靠性给出反方向的蕴含。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">相继式与可逆规则</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">切规则、可容许性与证明重构</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
