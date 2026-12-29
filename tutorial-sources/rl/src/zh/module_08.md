@@ -3,10 +3,10 @@ title: 深度 Q 网络
 part: 3
 minutes: 85
 needs: 模块 6 和 7；神经网络与反向传播
-lead: 用神经网络学习 Q 值，并用回放和目标网络让训练保持稳定。
+lead: 用神经网络学习 Q 值，考察回放和目标网络如何帮助稳定训练。
 goals:
   - 写出 DQN 的损失，并解释经验回放和目标网络
-  - 解释双 DQN 如何减少模块 6 中的高估
+  - 解释双 DQN 可以怎样减轻模块 6 中的高估
   - 训练一个小型 Q 网络，并把它的价值与精确值比较
 ---
 
@@ -16,28 +16,32 @@ goals:
 $$
 y=r+\gamma\max_{a'}Q(s',a';\theta^-),
 $$
-如果 $s'$ 是终止状态，则 $y=r$。损失是平方误差 $\big(y-Q(s,a;\theta)\big)^2$ 在一个小批量上的平均。和模块 7 一样，求导时把目标当作固定的：这个更新是半梯度更新。许多实现使用 **Huber 损失**，它对小误差是二次的，对大误差是线性的，这样少数几个大误差就无法主导一次更新。目标中的权重 $\theta^-$ 将在下文解释。
+若 $s'$ 是终止状态，则 $y=r$。实验中对小批量内的 $\tfrac12\big(y-Q(s,a;\theta)\big)^2$ 求平均。因子 $1/2$ 抵消求导产生的 2，所以在取平均前，损失对所选动作输出的导数为 $Q(s,a;\theta)-y$。和模块 7 一样，求导时固定目标。若目标来自单独冻结的 $\theta^-$，这就是普通的回归梯度。若用当前权重重新计算目标，却仍忽略目标的导数，得到的就是半梯度。
 
-DQN 把[模块 7](module_07_ZH.html#divergence) 中致命三要素的三个部分全都结合在一起：函数近似器、自举和异策略数据。2015 年，两个技巧让它足够稳定，能从像素中学会几十个 Atari 游戏。
+另一种选择是 **Huber 损失**。误差小时，损失是二次函数。误差大时，损失随误差绝对值线性增长。损失对残差的导数有界，但若网络输出对权重很敏感，一个样本仍可能产生很大的权重梯度。
+
+DQN 具备[致命三要素](module_07_ZH.html#divergence)。它使用函数近似、自举和异策略数据。[2015 年的 DQN 研究](https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf) 使用下面两种机制，训练智能体从像素中学习玩 Atari 游戏。两者都不能保证稳定性。
 
 ## 经验回放与目标网络 {#stability}
 
-**经验回放**（experience replay）把每个转移存入一个缓冲区，并在从中随机抽取的小批量上训练。同一个回合中相邻的步强烈相关，而梯度下降在更接近独立的样本上表现更好；回放打破了这种相关性。回放还把每个转移重复使用许多次，这在经验代价高昂时很重要。被回放的转移是由较旧的、探索更多的策略收集的，所以这些数据是异策略的；Q 学习的目标适用于这样的数据（[模块 6](module_06_ZH.html#updates)）。
+**经验回放**（experience replay）把转移存入缓冲区，再随机抽取小批量。相邻两步往往很相似。跨回合抽样可以减弱这种相关性，也能让一个转移参与多次更新。不过，抽到的样本仍可能来自同一条轨迹，也有转移可能一次都没被抽到。缓冲区可以混合不同行为策略收集的数据。只要环境对每个状态–动作对的响应分布不变，[单步 Q 学习目标](module_06_ZH.html#updates) 就能使用这些转移。回放无法提供缺失动作的结果。
 
-**目标网络**（target network）是正在训练的网络的一个副本，权重为 $\theta^-$；正在训练的网络称为**在线网络**（online network）。$\theta^-$ 每隔 $C$ 步才从 $\theta$ 刷新一次。没有目标网络时，目标随每次更新而移动，因为提高 $Q(s,a;\theta)$ 往往也会提高相邻状态中的 $Q(s',a';\theta)$，网络就在追逐自己的预测。有了目标网络，在两次刷新之间，网络面对的是一个固定的回归问题。这样，每次刷新就像价值迭代的一次扫描（练习 8.3），但在函数近似下，这种扫描只是近似的，不一定收敛：在模块 7 的两状态例子中，每次刷新都把权重乘以 $2\gamma$。
+**目标网络**（target network）是正在训练的**在线网络**（online network）的副本。每隔 $C$ 步，把 $\theta$ 复制到 $\theta^-$。两次复制之间，即使缓冲区发生变化，标准 DQN 对某个给定转移的目标仍然固定。没有这种延迟时，改变一个预测就可能通过共享权重立即改变下一次更新的目标。
 
-探索采用 ε-贪心，在训练的前一段时间里，ε 从 1 降到一个较小的值。
+若用表格表示价值，且每次复制前都精确拟合各个目标的期望，每次刷新就实现了价值迭代的一次扫描（[练习 8.3](#ex-8-3)）。用部分数据拟合网络时，即使回归拟合得完全准确，也未必收敛。在[两状态例子](module_07_ZH.html#divergence)中，只回放第一个转移，把目标权重固定为 $w^-$。回归目标为 $2\gamma w^-$。精确拟合得到 $w=2\gamma w^-$，所以每次刷新都把权重乘以 $2\gamma$。取 $\gamma=0.9$ 时，这个因子就是 1.8。
+
+下面采用常见的 ε-贪心探索方案，在训练前期把 ε 从 1 降至一个较小的正数。
 
 ## 双 DQN {#double}
 
-DQN 的目标对带噪声的估计取最大值，所以它继承了[模块 6](module_06_ZH.html#bias) 中的最大化偏差，而自举又会把这些高估向后复制。**双 DQN**（double DQN）用 DQN 已有的两个网络来实现双 Q 学习的思想。在线网络选择下一个动作，目标网络评估它的价值：
+对带噪声的下一状态动作价值估计取最大值，可能导致[模块 6 中的向上偏差](module_06_ZH.html#bias)。自举又会把高估传回先前的状态。**双 DQN**（double DQN）利用 DQN 已有的两个网络，把选择和评估分开。若下一状态尚未终止，在线网络选择下一动作，目标网络评估它的价值。
 $$
 y=r+\gamma\,Q\big(s',\arg\max_{a'}Q(s',a';\theta);\ \theta^-\big).
 $$
-这样，一个仅仅因为在线网络的噪声才显得最好的动作，会由另一个网络来评估价值，而这个网络的噪声有一部分不同，因为 $\theta^-$ 是 $\theta$ 的一个较旧的副本。
+到达终止状态时，两种方法都取 $y=r$。在两次刷新之间，若在线网络改变选择，即使给定同一个转移，双 DQN 的目标也可能变化。刚复制完时两个网络一致，两种方法的目标相同。之后两个网络的误差仍可能相关。[Van Hasselt、Guez 和 Silver](https://arxiv.org/abs/1509.06461) 展示了分开这两种角色如何减轻高估。
 
 ::: example 三个目标，两种求法
-取 $\gamma=0.9$，考虑三个转移。第一个得到 $-1$，到达的状态中在线网络给出 $(2,5,3)$，目标网络给出 $(4,1,3)$。DQN 的目标为 $-1+0.9\times4=2.6$。双 DQN 让在线网络选出第二个动作，再用目标网络评估它的价值：$-1+0.9\times1=-0.1$。第二个转移以奖励 0 结束回合，所以两个目标都是 0。第三个得到 1，到达的状态中在线网络给出 $(1,1.5)$，目标网络给出 $(1.2,1.4)$。两种方法都选第二个动作，两个目标都是 $1+0.9\times1.4=2.26$。只有当两个网络对最好的下一个动作看法不一致时，双 DQN 才会降低目标。
+取 $\gamma=0.9$，考虑三个转移。第一个得到 $-1$，到达的状态中在线网络给出 $(2,5,3)$，目标网络给出 $(4,1,3)$。DQN 的目标为 $-1+0.9\times4=2.6$。双 DQN 让在线网络选出第二个动作，再用目标网络评估它的价值：$-1+0.9\times1=-0.1$。第二个转移以奖励 0 结束回合，所以两个目标都是 0。第三个得到 1，到达的状态中在线网络给出 $(1,1.5)$，目标网络给出 $(1.2,1.4)$。两种方法都选第二个动作，两个目标都是 $1+0.9\times1.4=2.26$。固定这两个网络并取 $\gamma>0$，当且仅当所选动作在目标网络中的价值低于最大值时，双 DQN 的目标才严格更低。若所选动作与最大值并列，目标就相同。
 ```check
 g = Rational(9, 10)
 online1, target1 = [2, 5, 3], [4, 1, 3]
@@ -46,11 +50,31 @@ same(-1 + g*target1[online1.index(max(online1))], -Rational(1, 10))
 online3, target3 = [1, Rational(3, 2)], [Rational(6, 5), Rational(7, 5)]
 same(1 + g*max(target3), 1 + g*target3[online3.index(max(online3))])
 same(1 + g*Rational(7, 5), Rational(226, 100))
+same(0 + g*0*max(target1), 0)
+tie = [4, 4, 1]
+same(max(tie), tie[online1.index(max(online1))])
+q, y = symbols("q y")
+same(((q-y)**2/2).diff(q), q-y)
+same(2*g, Rational(9,5))
+```
+:::
+
+::: example 折扣价值与回合奖励总和
+在一个 5 × 5 的网格中，智能体从左下角出发，目标在右上角。每步代价为 1，试图越界时留在原地。到达目标时任务终止。采集数据时，走完 50 步也会停止这个回合。这个[时间上限](https://proceedings.mlr.press/v80/pardo18a.html) 只截断采样。因此，除非恰好到达目标，否则仍从最后到达的格子自举。
+
+取 $\gamma=0.95$，最短路线需要 8 步。在起点向北和向东的最优动作价值都是 $v^* = -(1-0.95^8)/(1-0.95)\approx-6.73$。向南和向西都会浪费一步，价值为 $-1+0.95v^*\approx-7.40$。代入 $v^*$ 时要保留完整精度，最后再四舍五入。画学习曲线时，统计到达目标或截断采样前**未经折扣**的奖励总和。按这个口径，最短路线得 −8。
+```check
+discount = Rational(19,20)
+v_start = -sum(discount**i for i in range(8))
+same(v_start, -(1-discount**8)/(1-discount))
+rounds(v_start, "-6.73")
+rounds(-1+discount*v_start, "-7.40")
+same(-1+discount*v_start, -sum(discount**i for i in range(9)))
 ```
 :::
 
 ::: compute 小网格上的 Q 网络
-一个 5 × 5 的网格，起点在左下角，目标在右上角。每次移动的代价为 1，撞向边缘会让智能体留在原地，回合在到达目标时或 50 次移动之后结束。50 次移动的上限不是终止状态，所以在那里目标值仍然要自举。网络有 25 个输入（每个格子一个）、32 个 ReLU 单元和 4 个输出，用 NumPy 训练 300 个回合；回放缓冲区容纳 2,000 个转移，每个小批量 32 个转移，目标网络每 100 步刷新一次。取 $\gamma=0.95$，最好的路线需要 8 次移动，所以起点的最优价值为 $-(1-0.95^8)/(1-0.95)\approx-6.73$，而撞向边缘的一次移动价值为 $-1+0.95\times(-6.73)\approx-7.40$。
+用 NumPy 训练标准 DQN，共 300 个回合。网络采用 25 维独热输入，隐藏层有 32 个 ReLU 单元，输出层有 4 个单元。每步向容量为 2,000 的缓冲区加入一个转移。存满 32 条后，每步从中无放回地随机抽取 32 条组成小批量。每与环境交互 100 步刷新一次目标网络。对照实验改成每步复制，两次实验都使用回放。
 ```python
 import random
 import numpy as np
@@ -90,7 +114,7 @@ class QNetwork:
         H, Q = self.forward(X)
         rows = np.arange(len(actions))
         grad_Q = np.zeros_like(Q)
-        grad_Q[rows, actions] = (Q[rows, actions] - targets) / len(actions)
+        grad_Q[rows, actions] = (Q[rows, actions] - targets) / len(actions)  # half squared error
         grad_H = grad_Q @ self.W2 * (H > 0)                  # backpropagate through the ReLU
         self.W2 -= lr * grad_Q.T @ H
         self.b2 -= lr * grad_Q.sum(axis=0)
@@ -102,6 +126,7 @@ def train(sync_every):
     rng = random.Random(10)
     online, target = QNetwork(rng), QNetwork(rng)
     target.copy_from(online)
+    assert not np.shares_memory(target.W1, online.W1)
     buffer, steps_done, returns = [], 0, []
     for episode in range(300):
         epsilon = max(0.05, 1.0 - episode / 150)
@@ -121,6 +146,7 @@ def train(sync_every):
                 not_done = np.array([0.0 if t[4] else 1.0 for t in batch])
                 q_next = target.forward(X_next)[1].max(axis=1)
                 y = np.array([t[2] for t in batch]) + GAMMA * q_next * not_done
+                assert np.all(y[not_done == 0] == -1.0)    # no continuation at the goal
                 online.train_step(X, np.array([t[1] for t in batch]), y, lr=0.05)
             if steps_done % sync_every == 0:
                 target.copy_from(online)
@@ -130,25 +156,39 @@ def train(sync_every):
     return online, [round(sum(returns[i:i + 50]) / 50, 1) for i in range(0, 300, 50)]
 
 
+def greedy_length(network):
+    s = START
+    for moves in range(1, MAX_STEPS + 1):
+        a = int(np.argmax(network.forward(encode(s)[None])[1][0]))
+        s, _, done = step(s, a)
+        if done:
+            return moves
+    return None
+
+
+assert step(START, 2) == (START, -1.0, False)
+assert step((0, 3), 1) == (GOAL, -1.0, True)
 online, curve = train(sync_every=100)
-print("average return per 50 episodes:", curve)
+print("mean undiscounted total per 50-episode block:", curve)
 q = online.forward(encode(START)[None])[1][0]
 print("Q at the start (north, east, south, west):", [round(float(v), 2) for v in q])
-_, curve = train(sync_every=1)                              # the targets move with every update
-print("the same without a target network:", curve)
+immediate, curve = train(sync_every=1)                      # copy after every step
+print("same measure with a copy every step:", curve)
+print("greedy moves to goal (100, 1):", greedy_length(online), greedy_length(immediate))
 ```
 ```output
-average return per 50 episodes: [-34.8, -16.3, -9.6, -8.2, -8.5, -8.5]
+mean undiscounted total per 50-episode block: [-34.8, -16.3, -9.6, -8.2, -8.5, -8.5]
 Q at the start (north, east, south, west): [-6.67, -6.68, -7.29, -7.24]
-the same without a target network: [-35.2, -15.3, -9.5, -8.2, -8.4, -8.5]
+same measure with a copy every step: [-35.2, -15.3, -9.5, -8.2, -8.4, -8.5]
+greedy moves to goal (100, 1): 8 8
 ```
 :::
 
-回报逐步升向最好的可能值 $-8$，但一直略低于它，因为 ε 保持在 0.05。网络在起点给出的价值接近精确值：向北和向东都在最短路线上，接近 $-6.73$；两个撞向边缘的移动接近 $-7.40$。每一步之后都刷新目标网络，相当于没有目标网络，在这么小的问题上也学得一样好。经验回放和目标网络要在大问题上才显出用处，在那里网络要在许多状态之间泛化，价值在训练中也会变化很大。
+两条曲线都接近 −8。ε = 0.05 时，探索仍可能浪费步数。使用 100 步延迟训练的网络把向北、向东的价值估为接近最优值 −6.73，把两个越界动作的价值估为接近 −7.40。每步都复制就消除了延迟，本次运行的奖励总和与前者相近。关闭探索后，两个训练好的网络都用 8 步到达目标。如果在 50 步内没有到达，程序会打印 `None`。仅凭一个随机种子无法证明两者等效。两次实验都使用了回放，也无法据此判断去掉回放的影响。
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 2](../ai/module_02_ZH.html) 构建小型神经网络，并用反向传播训练它们；它的实验使用 PyTorch，可以用 PyTorch 改写这个例子，以处理更大的问题。本系列的[模块 6](module_06_ZH.html#bias) 展示了双 DQN 所减少的最大化偏差。
+[AI 系列模块 2](../ai/module_02_ZH.html) 构建小型神经网络，并用反向传播训练它们；它的实验使用 PyTorch，可以用 PyTorch 改写这个例子，以处理更大的问题。本系列的[模块 6](module_06_ZH.html#bias) 展示了双 DQN 试图减轻的最大化偏差。
 
 ## 练习 {#exercises}
 
@@ -165,9 +205,9 @@ same(2 + Rational(1, 2)*target[online.index(max(online))], 4)
 ::::
 
 :::: exercise 一个转移被回放多少次 {#ex-8-2} ★★
-缓冲区保存最近的 2,000 个转移，每一步在随机抽取的 32 个转移上训练。一个转移在离开缓冲区之前平均被使用多少次？它从未被使用的概率有多大？
+假设缓冲区已经存满，始终保留最近 2,000 个转移，每步加入一个新转移。每次加入后，等概率地无放回抽取 32 条，不同步之间独立抽样。训练持续到该新转移被移出缓冲区为止。它平均会被使用多少次？一次都没被使用的概率是多少？
 ::: solution
-一个转移在缓冲区中停留 2,000 步，每一步被抽中的概率为 $32/2000$。平均而言，它被使用 $2000\times32/2000=32$ 次。它从未被使用的概率为 $(1-32/2000)^{2000}\approx e^{-32}\approx10^{-14}$。
+一个转移有 2,000 次被抽取的机会，每次入选概率为 $32/2000$。期望使用次数为 $2000\times32/2000=32$。一次也没被抽到的概率为 $(1-32/2000)^{2000}\approx 9.78\times10^{-15}$。缓冲区尚未存满或训练快结束时加入的转移，使用次数的期望可能不同。
 ```check
 same(2000*Rational(32, 2000), 32)
 p_never = (1 - Rational(32, 2000))**2000
@@ -196,20 +236,20 @@ same(solve(Eq(th, 1 + Rational(9, 10)*th), th), [10])
 
 ```quiz
 ? 为什么 DQN 在从回放缓冲区中抽取的转移上训练？
-- [x] 为了打破相邻步之间的相关性，并把每个转移重复使用许多次
+- [x] 为了减弱相邻训练样本的相关性，并重复利用经验
 - [ ] 为了让策略成为同策略的
 - [ ] 因为网络无法一次处理一个转移
 > 来自许多回合的随机小批量更接近独立样本。
 
-? 在两次刷新之间，目标网络保持什么不变？
+? 在标准 DQN 中，两次刷新之间目标网络保持什么不变？
 - [ ] 用于探索的策略
 - [x] 用来计算目标的权重
 - [ ] 学习率
-> 没有它，每次更新都会移动它试图达到的目标。
+> 目标网络的权重保持不变，因此在两次复制之间，同一个转移的标准 DQN 目标也保持不变。
 
 ? 双 DQN 如何构造它的目标？
 - [ ] 它对在线网络和目标网络求平均
 - [x] 在线网络选择下一个动作，目标网络评估它的价值
 - [ ] 它使用两个回放缓冲区
-> 把选择与评估分开，可以减少最大化偏差。
+> 把选择与评估分开，可以减轻最大化偏差。
 ```

@@ -74,9 +74,7 @@ Help a travelling shadow show get its projector on stage. Compare routes, derive
 
 **12 modules** · [English](../rl/index.html) · [中文](../rl/index_ZH.html)
 
-Learn how an agent improves its decisions from rewards. Work from bandits and Markov decision
-processes through Q-learning, policy gradients and planning, then connect these ideas to language
-model post-training. Try the interactive gridworld and run the NumPy examples.
+Is the shortest route still best when the agent explores? Compare [SARSA and Q-learning on a cliff](../rl/module_06_EN.html#cliff), try [PPO clipping](../rl/module_10_EN.html#trust) and test a policy trained on demonstrations. The [twelve Python labs](../rl/rl-code.zip) run locally with NumPy.
 
 ### AI Agents
 

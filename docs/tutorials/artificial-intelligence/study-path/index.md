@@ -54,7 +54,7 @@ The delayed return is 3.6 or 2 respectively. Waiting wins in the first case and 
 
 </details>
 
-If actions and their effects are given, start with [Search and Planning](../../ai-search/index.html) and try to construct a valid sequence before optimising it. Use [Reinforcement Learning](../../rl/index.html) for [value functions](../../rl/module_02_EN.html) and [planning with a model](../../rl/module_11_EN.html). In [AI Agents](../../agent/index.html), trace a [tool call](../../agent/module_06_EN.html) through to its result, then design an [evaluation](../../agent/module_14_EN.html) that can detect a plausible but incorrect answer.
+If actions and their effects are given, start with [Search and Planning](../../ai-search/index.html) and try to construct a valid sequence before optimising it. In [Reinforcement Learning](../../rl/index.html), use [value functions](../../rl/module_02_EN.html) to [compare two trained policies under action noise](../../rl/module_06_EN.html#frozen). Then try [planning with a model](../../rl/module_11_EN.html). In [AI Agents](../../agent/index.html), trace a [tool call](../../agent/module_06_EN.html) through to its result, then design an [evaluation](../../agent/module_14_EN.html) that can detect a plausible but incorrect answer.
 
 ## 4. When do two tiles become one? {#applications}
 

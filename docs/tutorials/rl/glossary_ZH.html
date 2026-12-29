@@ -21,40 +21,54 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Multi-armed bandit</td>
 <td>多臂老虎机</td>
-<td>在若干动作（即臂）之间反复做选择，奖励只取决于所选的动作。</td>
+<td>本课中指在多个臂之间反复选择。每次拉动都从所选臂的分布中重新抽取奖励。</td>
 </tr>
 <tr>
+<td>Action value</td>
 <td>动作价值</td>
-<td>一个动作的期望奖励 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">q(a)\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>在 MDP 中是期望回报 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">q_\pi(s,a)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+<td>臂的期望奖励为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">q(a)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>在 MDP 中，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q_\pi(s,a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> 是在状态 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 执行动作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">a\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span>随后遵循 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span></span> 时的期望回报。</td>
 </tr>
 <tr>
+<td>Exploration</td>
 <td>探索</td>
 <td>为了更多地了解一个动作而选择它。</td>
 </tr>
 <tr>
+<td>Exploitation</td>
 <td>利用</td>
 <td>选择当前看起来最好的动作。</td>
 </tr>
 <tr>
+<td>Regret</td>
 <td>遗憾</td>
-<td>与总是选择最好的动作相比所损失的奖励。</td>
+<td>本课中指与始终选择均值最高的臂相比，期望总奖励少了多少。</td>
 </tr>
 <tr>
+<td>Sample pseudo-regret</td>
+<td>样本伪遗憾</td>
+<td>将每次实际选择的臂的均值与最优均值之间的差距累加。在这里，其期望等于期望遗憾。</td>
+</tr>
+<tr>
+<td>ε-greedy</td>
 <td>ε-贪心</td>
-<td>以概率 ε 选择一个随机动作，否则选择贪心的动作。</td>
+<td>以概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> 在所有动作中均匀抽取，包括贪心动作。其余时候选择贪心动作。</td>
 </tr>
 <tr>
 <td>UCB</td>
-<td>选择估计值加上加成项后最大的动作，加成项随着动作被尝试而缩小。</td>
+<td>UCB</td>
+<td>选择置信上界最大的臂。在 UCB1 中，固定当前轮次时，拉动次数越多，探索奖励项越小。</td>
 </tr>
 <tr>
+<td>Thompson sampling</td>
 <td>汤普森采样</td>
 <td>从每个动作的后验中抽取一个值，选择抽到的值最大的动作。</td>
 </tr>
@@ -65,78 +79,101 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Markov decision process (MDP)</td>
 <td>马尔可夫决策过程（MDP）</td>
 <td>由状态、动作、奖励和动态特性 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo separator="true">,</mo><mi>r</mi><mo>∣</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(s&#x27;,r\mid s,a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> 组成，其中下一步只取决于当前的状态和动作。</td>
 </tr>
 <tr>
+<td>Markov property</td>
 <td>马尔可夫性质</td>
-<td>当前的状态和动作包含了关于接下来会发生什么的全部信息。</td>
+<td>给定当前状态和动作，过去的历史不再提供有关下一状态和奖励联合分布的额外信息。</td>
 </tr>
 <tr>
+<td>Finite MDP</td>
 <td>有限 MDP</td>
-<td>状态、动作和奖励都只有有限多个的 MDP。</td>
+<td>状态和动作的数量均有限的 MDP。本课的表格示例还使用有限的奖励集合。</td>
 </tr>
 <tr>
+<td>Terminal state</td>
 <td>终止状态</td>
-<td>结束一个回合的状态；它的价值为 0。</td>
+<td>进入该状态时回合终止。最后一次转移可以产生奖励，到达之后的回报为零。</td>
 </tr>
 <tr>
+<td>Truncation</td>
+<td>截断</td>
+<td>外部采集限制使记录片段结束，原任务仍可继续。自举时使用实际后继状态。</td>
+</tr>
+<tr>
+<td>Policy</td>
 <td>策略</td>
 <td>在每个状态中选择每个动作的概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\pi(a\mid s)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
 </tr>
 <tr>
+<td>Deterministic policy</td>
 <td>确定性策略</td>
 <td>在每个状态中只选择一个动作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\pi(s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> 的策略。</td>
 </tr>
 <tr>
+<td>Episode</td>
 <td>回合</td>
 <td>一个任务从开始到终止状态的一次运行。</td>
 </tr>
 <tr>
+<td>Return</td>
 <td>回报</td>
 <td>未来奖励的折扣和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">G_t\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
 </tr>
 <tr>
+<td>Discount</td>
 <td>折扣</td>
-<td>因子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 步之后的奖励以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>γ</mi><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">\gamma^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span> 为权重。</td>
+<td>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">G_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中，奖励 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">r_{t+k+1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span> 的权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>γ</mi><mi>k</mi></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma^k\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>首个奖励的权重为 1。</td>
 </tr>
 <tr>
+<td>State value</td>
 <td>状态价值</td>
 <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">v_\pi(s)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>即遵循 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span></span> 时从状态 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 出发的期望回报。</td>
 </tr>
 <tr>
+<td>Bellman equation</td>
 <td>贝尔曼方程</td>
-<td>把一个状态的价值写成期望即时奖励加上下一个状态的折扣价值。</td>
+<td>给定策略时，状态价值等于即时奖励与下一状态折扣价值之和的期望，需对动作和转移结果一并求平均。</td>
 </tr>
 <tr>
+<td>Greedy policy</td>
 <td>贪心策略</td>
 <td>在每个状态中选择一个动作价值最大的动作的策略。</td>
 </tr>
 <tr>
+<td>Policy evaluation</td>
 <td>策略评估</td>
 <td>对一个固定的策略计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>π</mi></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">v_\pi\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>方法是求解贝尔曼方程或对它进行迭代。</td>
 </tr>
 <tr>
+<td>Sweep</td>
 <td>扫描</td>
-<td>对每个状态的价值各更新一次，每个新值都由扫描之前的价值算出。</td>
+<td>对每个状态各更新一次。同步扫描中的所有更新都读取旧表。</td>
 </tr>
 <tr>
+<td>Policy iteration</td>
 <td>策略迭代</td>
-<td>交替进行策略评估和贪心改进，直到策略不再变化。</td>
+<td>交替进行精确的策略评估和贪心改进。若多个动作并列最优且原动作在其中，保留原动作，以免在同样好的选择间循环。</td>
 </tr>
 <tr>
+<td>Value iteration</td>
 <td>价值迭代</td>
 <td>对所有状态反复进行贝尔曼最优更新的扫描。</td>
 </tr>
 <tr>
+<td>Contraction</td>
 <td>压缩映射</td>
-<td>把任意距离至少按一个小于 1 的固定因子缩小的映射。</td>
+<td>存在一个固定的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>c</mi><mo>&lt;</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">0\le c&lt;1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>使任意两点经映射后的距离至多是原距离的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 倍。</td>
 </tr>
 </tbody>
 </table></div>
@@ -145,82 +182,106 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Monte Carlo method</td>
 <td>蒙特卡洛方法</td>
 <td>通过对采样得到的完整回合的回报求平均来估计价值。</td>
 </tr>
 <tr>
+<td>First-visit and every-visit</td>
 <td>首次访问与每次访问</td>
 <td>在每个回合中只对第一次访问某个状态之后的回报求平均，或者对每一次访问之后的回报求平均。</td>
 </tr>
 <tr>
+<td>Behaviour policy</td>
 <td>行为策略</td>
 <td>生成数据的策略。</td>
 </tr>
 <tr>
+<td>Target policy</td>
 <td>目标策略</td>
 <td>被评估或被改进的策略。</td>
 </tr>
 <tr>
+<td>On-policy and off-policy</td>
 <td>同策略与异策略</td>
 <td>学习的是生成数据的那个策略，或者是另一个策略。</td>
 </tr>
 <tr>
+<td>Coverage</td>
 <td>覆盖</td>
-<td>行为策略给目标策略可能采取的每个动作都赋予正的概率。</td>
+<td>在目标策略可达的每个状态，目标策略可能选择的每个动作在行为策略下都有正概率。</td>
 </tr>
 <tr>
+<td>Importance sampling</td>
 <td>重要性采样</td>
-<td>按回合在目标策略下与在行为策略下的概率之比，对回报重新加权。</td>
+<td>估计状态价值时，将从该状态到回合结束各步的目标策略动作概率与行为策略动作概率之比连乘，用所得权重调整采样回报。</td>
 </tr>
 <tr>
+<td>Temporal-difference learning</td>
 <td>时序差分学习</td>
-<td>把一个估计朝着由下一个奖励和下一个估计构成的目标更新。</td>
+<td>利用不同时刻预测之间的差异来学习。TD(0) 的目标是下一次奖励加上下一状态估计值的折扣值。</td>
 </tr>
 <tr>
+<td>TD error</td>
 <td>TD 误差</td>
 <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\delta_t\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0379em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>即一步目标与当前估计之差。</td>
 </tr>
 <tr>
+<td>Bootstrapping</td>
 <td>自举</td>
 <td>用其他估计来更新一个估计。</td>
 </tr>
 <tr>
+<td>n-step return</td>
 <td>n 步回报</td>
-<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个实际奖励，再加上所到达状态的折扣估计。</td>
+<td>累加至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个经过折扣的奖励。若任务仍在继续，再加上这些步骤结束时的价值估计，权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>γ</mi><mi>n</mi></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma^n\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
 </tr>
 <tr>
+<td>λ-return</td>
 <td>λ-回报</td>
-<td>所有 n 步回报按几何级数加权的平均。</td>
+<td>按几何权重混合不同步数的回报。有限回合结束时，把剩余权重全部分给完整回报。</td>
 </tr>
 <tr>
+<td>Eligibility trace</td>
 <td>资格迹</td>
 <td>对最近访问过的状态的一种衰减记录，它让 TD(λ) 能够一步一步地更新。</td>
 </tr>
 <tr>
 <td>SARSA</td>
+<td>SARSA</td>
 <td>从接下来采取的动作自举的同策略时序差分控制。</td>
 </tr>
 <tr>
+<td>Q-learning</td>
 <td>Q 学习</td>
-<td>从最好的下一个动作自举的异策略时序差分控制。</td>
+<td>以估计的下一状态动作价值的最大值自举的异策略时序差分控制方法。</td>
 </tr>
 <tr>
+<td>Expected SARSA</td>
 <td>期望 SARSA</td>
 <td>从下一个动作价值在策略下的平均值自举的时序差分控制。</td>
 </tr>
 <tr>
-<td>最大化偏差</td>
-<td>对带噪声的估计取最大值时产生的向上偏差。</td>
+<td>GLIE</td>
+<td>无限探索且极限贪心</td>
+<td>每个状态动作对都被访问无穷多次，策略在极限下对其动作价值估计采取贪心选择。</td>
 </tr>
 <tr>
+<td>Maximisation bias</td>
+<td>最大化偏差</td>
+<td>对含噪声的无偏估计取最大值，可能会高估真实值中的最大值。</td>
+</tr>
+<tr>
+<td>Double Q-learning</td>
 <td>双 Q 学习</td>
-<td>使用两张表的 Q 学习：一张表选择下一个动作，另一张表评估它的价值。</td>
+<td>用一张表选择下一动作，用另一张表为其估值，随机交换两张表的角色。</td>
 </tr>
 </tbody>
 </table></div>
@@ -229,84 +290,104 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Function approximation</td>
 <td>函数近似</td>
 <td>用参数化函数代替表格来表示价值或策略。</td>
 </tr>
 <tr>
+<td>Feature vector</td>
 <td>特征向量</td>
 <td>向线性近似器描述一个状态的一组数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">x(s)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
 </tr>
 <tr>
+<td>State aggregation</td>
 <td>状态聚合</td>
 <td>把状态分成若干组、每组共享一个价值的特征。</td>
 </tr>
 <tr>
+<td>Semi-gradient</td>
 <td>半梯度</td>
 <td>对估计求导、但把自举得到的目标当作固定的更新。</td>
 </tr>
 <tr>
+<td>TD fixed point</td>
 <td>TD 不动点</td>
 <td>半梯度 TD 平均而言不再变化时的权重。</td>
 </tr>
 <tr>
+<td>Deadly triad</td>
 <td>致命三要素</td>
 <td>函数近似、自举和异策略更新，三者同时存在时可能发散。</td>
 </tr>
 <tr>
+<td>Deep Q-network (DQN)</td>
 <td>深度 Q 网络（DQN）</td>
 <td>用神经网络实现的 Q 学习，借助经验回放和目标网络训练。</td>
 </tr>
 <tr>
+<td>Experience replay</td>
 <td>经验回放</td>
 <td>把转移存储起来，并在从中随机抽取的小批量上训练。</td>
 </tr>
 <tr>
+<td>Online network</td>
 <td>在线网络</td>
-<td>正在训练的 Q 网络，与目标网络相对。</td>
+<td>拟合 Q 值目标时，由优化器更新其参数的网络。</td>
 </tr>
 <tr>
+<td>Target network</td>
 <td>目标网络</td>
 <td>Q 网络的一个副本，只偶尔刷新，用来计算目标。</td>
 </tr>
 <tr>
+<td>Huber loss</td>
 <td>Huber 损失</td>
 <td>对小误差是二次的、对大误差是线性的损失。</td>
 </tr>
 <tr>
+<td>Double DQN</td>
 <td>双 DQN</td>
 <td>一种 DQN，它的目标让在线网络选择下一个动作，让目标网络评估这个动作的价值。</td>
 </tr>
 <tr>
+<td>Policy-gradient method</td>
 <td>策略梯度方法</td>
 <td>沿期望回报的梯度调整参数化策略的方法。</td>
 </tr>
 <tr>
+<td>Reward-to-go</td>
 <td>后续回报</td>
 <td>从第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 步开始的回报 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">G_t\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
 </tr>
 <tr>
+<td>Baseline</td>
 <td>基线</td>
-<td>从回报中减去的一个状态的函数，用来降低梯度的方差，而不改变梯度的期望。</td>
+<td>在策略梯度更新中，视为常数并从回报中减去的一个只依赖状态的量。它保持策略梯度的期望不变，并可能降低方差。</td>
 </tr>
 <tr>
+<td>Advantage</td>
 <td>优势</td>
 <td>一个动作比策略在该状态下的平均表现好多少，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>v</mi><mi>π</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">q_\pi(s,a)-v_\pi(s)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
 </tr>
 <tr>
 <td>REINFORCE</td>
-<td>蒙特卡洛策略梯度方法，使用整个回合的回报。</td>
+<td>REINFORCE</td>
+<td>一种蒙特卡洛策略梯度方法。这里用从该步起的采样回报为动作加权，也可以先减去基线。</td>
 </tr>
 <tr>
+<td>Actor–critic</td>
 <td>演员–评论家</td>
 <td>用一个学习得到的价值函数（评论家）给出的优势来训练的策略（演员）。</td>
 </tr>
 <tr>
+<td>Generalised advantage estimation (GAE)</td>
 <td>广义优势估计（GAE）</td>
 <td>用作优势估计的 TD 误差的几何加权和。</td>
 </tr>
@@ -317,118 +398,151 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Importance ratio</td>
 <td>重要性比率</td>
 <td>一个动作在新策略下的概率除以它在收集数据的策略下的概率。</td>
 </tr>
 <tr>
+<td>Surrogate objective</td>
 <td>替代目标</td>
-<td>用比率加权的优势，它在旧策略处的梯度就是策略梯度。</td>
+<td>用旧策略样本近似衡量策略改进。若支持集相同、优势精确且固定、状态与时间权重一致，则在旧策略处其梯度与策略梯度相同。</td>
 </tr>
 <tr>
+<td>Trust region</td>
 <td>信赖域</td>
 <td>对一次更新可以把策略移动多远的限制，用相对旧策略的 KL 散度来衡量。</td>
 </tr>
 <tr>
 <td>TRPO</td>
-<td>信赖域策略优化：在平均 KL 散度受限的条件下最大化替代目标。</td>
+<td>TRPO</td>
+<td>信赖域策略优化。在平均 KL 散度约束下优化局部替代目标。</td>
 </tr>
 <tr>
+<td>Fisher information matrix</td>
 <td>费希尔信息矩阵</td>
-<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\nabla\ln\pi_\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 与自身外积的期望；即 KL 散度在旧策略附近的曲率。</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\nabla\ln\pi_\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 与自身外积的期望。在正则条件下，它描述 KL 散度的局部曲率。</td>
 </tr>
 <tr>
+<td>Natural gradient</td>
 <td>自然梯度</td>
-<td>用 KL 散度衡量步子大小时的最陡上升方向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>g</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">F^{-1}g\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+<td>若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 正定且梯度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 非零，方向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>g</mi></mrow><annotation encoding="application/x-tex">F^{-1}g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 就是局部费希尔度量下的最陡上升方向。</td>
 </tr>
 <tr>
 <td>PPO</td>
-<td>近端策略优化：在裁剪过的替代目标上进行多轮小批量梯度步。</td>
+<td>PPO</td>
+<td>近端策略优化。裁剪版本重复利用同一批数据优化替代目标。对每个非零优势，该目标在一侧有平坦区。</td>
 </tr>
 <tr>
+<td>Clip range</td>
 <td>裁剪范围</td>
-<td>PPO 中的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo lspace="0em" rspace="0em"><mtext>：</mtext></mo></mrow><annotation encoding="application/x-tex">\epsilon\mathclose{\text{：}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">：</span></span></span></span></span></span>比率越过它之后，再移动也得不到更多好处。</td>
+<td>以 1 为中心的 PPO 裁剪区间的半宽 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\epsilon\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>优势为正时目标在区间上方变平，为负时在区间下方变平。</td>
 </tr>
 <tr>
+<td>Clip fraction</td>
 <td>裁剪比例</td>
-<td>在一次更新的各轮中，比率落在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1-\epsilon,1+\epsilon]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϵ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">]</span></span></span></span> 以外的样本所占的比例。</td>
+<td>比率超出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1-\epsilon,1+\epsilon]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϵ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">]</span></span></span></span> 的样本比例。其中有些样本的目标斜率仍然非零。</td>
 </tr>
 <tr>
+<td>Approximate KL</td>
 <td>近似 KL</td>
-<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>ln</mi><mo>⁡</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\rho-1-\ln\rho</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ρ</span></span></span></span> 在一批数据上的平均值，是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mi mathvariant="normal">∣</mi><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">D_{\rm KL}(\pi_{\rm old}|\pi_\theta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">KL</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 的一个估计。</td>
+<td>对于支持集相同的固定策略，在旧策略样本上对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>ln</mi><mo>⁡</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\rho-1-\ln\rho</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ρ</span></span></span></span> 求平均，可估计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo mathvariant="normal">∥</mo><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">D_{\rm KL}(\pi_{\rm old}\mathrel{\Vert}\pi_\theta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">KL</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">old</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mord">∥</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 的均值。</td>
 </tr>
 <tr>
+<td>Explained variance</td>
 <td>解释方差</td>
-<td>回报的方差中能由评论家的价值解释的比例。</td>
+<td>用 1 减去残差方差与回报方差之比。它可以为负，无法反映固定偏移，回报恒定时无定义。</td>
 </tr>
 <tr>
+<td>Model</td>
 <td>模型</td>
 <td>根据一个状态和一个动作，对下一个状态和奖励的预测。</td>
 </tr>
 <tr>
+<td>Planning</td>
 <td>规划</td>
 <td>用来自模型的模拟经验改进价值或策略。</td>
 </tr>
 <tr>
 <td>Dyna-Q</td>
+<td>Dyna-Q</td>
 <td>在从学到的模型中调取的转移上增加规划更新的 Q 学习。</td>
 </tr>
 <tr>
+<td>Monte Carlo tree search (MCTS)</td>
 <td>蒙特卡洛树搜索（MCTS）</td>
-<td>通过反复进行由选择、扩展、推演和回传组成的模拟，生长出一棵局面树的搜索。</td>
+<td>通过选择走法、扩展节点、评估叶节点和回传价值来构建搜索树。可以用模拟对局或网络评估叶节点。</td>
 </tr>
 <tr>
 <td>UCT</td>
-<td>用于在搜索树中选择子节点的 UCB 规则。</td>
+<td>UCT</td>
+<td>在树的每个决策点使用置信上界。在对抗游戏中要明确各个分数代表哪一方的收益。</td>
 </tr>
 <tr>
+<td>Rollout</td>
 <td>推演</td>
 <td>从一个局面出发继续下到对局结束（通常是随机地下），以估计这个局面的价值。</td>
 </tr>
 <tr>
 <td>PUCT</td>
+<td>PUCT</td>
 <td>AlphaZero 的选择规则，它按网络对各种走法的先验给探索加权。</td>
 </tr>
 <tr>
+<td>Self-play</td>
 <td>自我对弈</td>
 <td>用与自己对弈的对局来训练一个玩游戏的智能体。</td>
 </tr>
 <tr>
+<td>Behaviour cloning</td>
 <td>行为克隆</td>
 <td>从示范中对专家的动作做监督学习。</td>
 </tr>
 <tr>
+<td>Compounding errors</td>
 <td>误差累积</td>
-<td>一旦一个错误把克隆出的策略带到专家从未展示过的状态，它的错误就随之不断增多。</td>
+<td>一次错误可能把学习者带到不熟悉的状态，使其更容易继续犯错。</td>
 </tr>
 <tr>
 <td>DAgger</td>
-<td>数据集聚合：用专家的动作标注学习者访问的状态，把它们加入数据，然后重新训练。</td>
+<td>DAgger</td>
+<td>数据集聚合。请专家标注学习者访问的状态，将其加入训练集，再重新训练。</td>
 </tr>
 <tr>
+<td>Offline reinforcement learning</td>
 <td>离线强化学习</td>
 <td>从一个固定的数据集中学习策略，不获取新的经验。</td>
 </tr>
 <tr>
+<td>Distribution shift</td>
+<td>分布偏移</td>
+<td>部署时遇到的状态或动作的分布可能与训练数据中的分布不同。</td>
+</tr>
+<tr>
+<td>Credit assignment</td>
 <td>信用分配</td>
-<td>判断较早的哪些动作应当为一个延迟的奖励记功。</td>
+<td>估计先前采取的各个动作对后来观察到的结果有多大贡献。</td>
 </tr>
 <tr>
+<td>Reward shaping</td>
 <td>奖励塑形</td>
-<td>添加中间奖励，让学习更容易。</td>
+<td>改变奖励信号来引导学习。有些改动也会改变最优策略。</td>
 </tr>
 <tr>
+<td>Potential-based shaping</td>
 <td>基于势函数的塑形</td>
-<td>附加奖励 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>；</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma\Phi(s&#x27;)-\Phi(s)\mathclose{\text{；}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">；</span></span></span></span></span></span>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi></mrow><annotation encoding="application/x-tex">\Phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Φ</span></span></span></span> 在终止状态为 0 时，它们不改变最好的策略。</td>
+<td>使用与任务相同的折扣因子，额外加上 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma\Phi(s&#x27;)-\Phi(s)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>回合式任务中令终止状态的势为零，或在持续任务中要求势有界且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&lt;</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\gamma&lt;1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>就能保持最优策略集合不变。</td>
 </tr>
 <tr>
+<td>Reward hacking</td>
 <td>奖励投机</td>
-<td>通过利用一个学习得到的或检查器给出的奖励中的错误，来最大化这个奖励。</td>
+<td>智能体利用奖励信号的缺陷获得高分，却没有实现预期目标。</td>
 </tr>
 </tbody>
 </table></div>

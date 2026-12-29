@@ -58,7 +58,7 @@ template: formal-methods-zh.html
 
 </details>
 
-若动作和效果已经给定，可先学[搜索与规划](../../../ai-search/index_ZH.html)，先构造可行序列再优化。在[强化学习](../../../rl/index_ZH.html)中学习[价值函数](../../../rl/module_02_ZH.html)与[基于模型的规划](../../../rl/module_11_ZH.html)。在[构建 AI 智能体](../../../agent/index_ZH.html)中跟踪一次[工具调用](../../../agent/module_06_ZH.html)直到取得结果，再设计能识别貌似合理的错误回答的[评估](../../../agent/module_14_ZH.html)。
+若动作和效果已经给定，可先学[搜索与规划](../../../ai-search/index_ZH.html)，先构造可行序列再优化。在[强化学习](../../../rl/index_ZH.html)中，先学习[价值函数](../../../rl/module_02_ZH.html)，再用它[比较两种训练好的策略在动作受噪声影响时的表现](../../../rl/module_06_ZH.html#frozen)，然后尝试[基于模型的规划](../../../rl/module_11_ZH.html)。在[构建 AI 智能体](../../../agent/index_ZH.html)中跟踪一次[工具调用](../../../agent/module_06_ZH.html)直到取得结果，再设计能识别貌似合理的错误回答的[评估](../../../agent/module_14_ZH.html)。
 
 ## 4. 两块拼片什么时候会变成一块？ {#applications}
 

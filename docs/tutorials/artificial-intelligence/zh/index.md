@@ -73,7 +73,7 @@ template: formal-methods-zh.html
 
 **12 个模块** · [English](../../rl/index.html) · [中文](../../rl/index_ZH.html)
 
-研究智能体如何利用奖励改进决策。从多臂老虎机和马尔可夫决策过程出发，学习 Q 学习、策略梯度和规划，并联系语言模型后训练。可以尝试交互式网格世界并运行 NumPy 示例。
+智能体还在探索时，最短路线仍然最优吗？在[悬崖漫步中比较 SARSA 和 Q 学习](../../rl/module_06_ZH.html#cliff)，试试 [PPO 裁剪](../../rl/module_10_ZH.html#trust)，再检验从示范中学到的策略。[十二个 Python 实验](../../rl/rl-code.zip)都能用 NumPy 在本地运行。
 
 ### 构建 AI 智能体
 

@@ -6,7 +6,7 @@ needs: Module 5; gradient descent
 lead: Replace the table of values with a parameterised function, and see when bootstrapping makes learning go wrong.
 goals:
   - Apply semi-gradient TD(0) with linear features
-  - Explain why the semi-gradient is not the gradient of a fixed loss, and what TD converges to
+  - Explain why the mean TD update need not be a gradient, and identify its fixed point
   - Work through a two-state example where off-policy TD diverges, and name the deadly triad
 ---
 
@@ -16,13 +16,33 @@ A table needs one entry per state, and most problems have far too many states fo
 
 The simplest choice is linear: describe each state by a **feature vector** $x(s)$ and set $\hat v(s,w)=w^{\mathsf T}x(s)$. In **state aggregation**, the states are split into groups and $x(s)$ is the indicator of the group of $s$, so each weight is the value shared by one group.
 
-To learn $w$, follow the gradient of the squared error, as in [Maths for AI and LLMs, Module 5](../ai-maths/module_05_EN.html#gradient), with a target in place of the unknown true value. **Gradient Monte Carlo** uses the return: $w\leftarrow w+\alpha\big(G_t-\hat v(s_t,w)\big)\nabla\hat v(s_t,w)$. **Semi-gradient TD(0)** uses the TD target:
+To fit a target $y$, take a step down the gradient of $\tfrac12(y-\hat v(s_t,w))^2$ with $y$ held fixed, as in [Maths for AI and LLMs, Module 5](../ai-maths/module_05_EN.html#gradient). **Gradient Monte Carlo** uses the sampled return, giving $w\leftarrow w+\alpha\big(G_t-\hat v(s_t,w)\big)\nabla\hat v(s_t,w)$. **Semi-gradient TD(0)** uses the TD target.
 $$
 w\leftarrow w+\alpha\,\delta_t\,\nabla\hat v(s_t,w),\qquad\delta_t=r_{t+1}+\gamma\hat v(s_{t+1},w)-\hat v(s_t,w),
 $$
 and for linear features $\nabla\hat v(s,w)=x(s)$.
 
-It is called a semi-gradient because the target $r_{t+1}+\gamma\hat v(s_{t+1},w)$ also depends on $w$, and the update ignores that dependence: it treats the target as fixed. Nor is its average the gradient of any other loss $L$. If it were, the effect of $w_j$ on the update of $w_i$ would equal the effect of $w_i$ on the update of $w_j$, since both would be $\partial^2L/\partial w_i\partial w_j$. But with one weight per state, for example, the update of a state depends on the weight of the state that follows it, and not the reverse. Gradient Monte Carlo is a true gradient method, and with a small enough step size it approaches the best fit the features allow, weighted by how often each state is visited. Semi-gradient TD with linear features, learning from the policy it follows, also converges, with step sizes that shrink as in [Module 6](module_06_EN.html#updates), but to a different point: the **TD fixed point**, where the expected update $\mathbb E[\delta_t\,x(s_t)]$ is zero (Tsitsiklis and Van Roy 1997). For discounted tasks, the mean squared error there is at most $1/(1-\gamma)$ times the best possible. TD usually learns faster; Monte Carlo usually ends closer.
+It is called a semi-gradient because the target $r_{t+1}+\gamma\hat v(s_{t+1},w)$ can also depend on $w$, and the update ignores that dependence. For a terminal successor set the continuation value to zero.
+
+::: example Can the average update be a gradient?
+Take a chain from state 1 to state 2 to termination, with zero rewards, separate values $w_1,w_2$ and $\gamma=0.9$. Give each transition half the weight. At fixed weights the mean TD direction is $F=((0.9w_2-w_1)/2,-w_2/2)$. Its cross derivatives are $\partial F_1/\partial w_2=0.45$ and $\partial F_2/\partial w_1=0$. A gradient field would have equal mixed derivatives, so there is no such loss in this example.
+```check
+w1,w2 = symbols('w1 w2')
+f1,f2 = (Rational(9,10)*w2-w1)/2, -w2/2
+same(f1.diff(w2),Rational(45,100))
+same(f2.diff(w1),0)
+```
+:::
+
+For a fixed policy, gradient Monte Carlo aims at the least-squares fit to $v_\pi$, weighting each state by its frequency of visits. Semi-gradient TD seeks the **TD fixed point**, where $\mathbb E[\delta_t\,x(s_t)]=0$. They can coincide, for example when the linear features represent $v_\pi$ exactly.
+
+One setting for the [linear TD convergence result of Tsitsiklis and Van Roy](https://www.mit.edu/~jnt/Papers/J063-97-bvr-td.pdf) is a finite, irreducible, aperiodic chain under the policy being evaluated, with bounded rewards, linearly independent feature columns and $0\le\gamma<1$. Use one predetermined, nonincreasing sequence of positive step sizes for all weights satisfying the [two sum conditions](module_06_EN.html#updates). TD(0) then converges to the fixed point. In the stationary distribution the mean squared value error there is at most $1/(1-\gamma)$ times the least possible with these features. This bound does not compare learning speeds.
+
+To see why the weighting matters, write $\|f\|^2$ for the stationary mean of $f(s)^2$. Let $\Pi$ be least-squares projection onto the feature space in this norm and $T$ the Bellman update for this policy. At the TD fixed point $u$, the zero mean update says $u=\Pi Tu$. Projection cannot increase distances. Averaging over successors cannot increase this norm either, because the square of a mean is at most the mean square and current and next states have the same distribution. Together with $Tv_\pi=v_\pi$, this gives $\|u-\Pi v_\pi\|\le\gamma\|u-v_\pi\|$. By orthogonality,
+$
+\|u-v_\pi\|^2=\|u-\Pi v_\pi\|^2+\|\Pi v_\pi-v_\pi\|^2.
+$
+Moving the first term's bound to the left gives the sharper factor $1/(1-\gamma^2)\le1/(1-\gamma)$.
 
 ::: example One semi-gradient update
 Features $x(s)=(1,2)$ and $x(s')=(0,1)$, weights $w=(0.5,0)$, reward $r=1$, $\gamma=0.9$ and $\alpha=0.1$. Then $\hat v(s)=0.5$ and $\hat v(s')=0$, so $\delta=1+0-0.5=0.5$ and $w$ becomes $(0.5,0)+0.1\times0.5\times(1,2)=(0.55,0.1)$.
@@ -36,7 +56,9 @@ same(w + Rational(1, 10)*delta*xs, Matrix([Rational(55, 100), Rational(1, 10)]))
 :::
 
 ::: compute A random walk over 100 states
-A walk starts in the middle of 100 states and jumps 1 to 10 states left or right, each with equal probability, until it leaves the row: leaving on the left earns −1 and on the right +1, with $\gamma=1$. The true values come from solving the Bellman equation as a linear system. Ten groups of ten states share one weight each. Train gradient Monte Carlo and semi-gradient TD(0) for 5,000 episodes and compare each group's learned value with the average true value of its states.
+Number the 100 states from 0 to 99 and start at 50. Each of the 20 jumps of length 1 to 10 left or right has equal probability. Exiting left earns −1 and exiting right +1, with $\gamma=1$. Solve the Bellman equation $Av=b$ for the true values, where $A=I-P$, $P$ contains the probabilities of transitions within the row and $b$ is the vector of expected immediate rewards. Ten consecutive groups of ten states share one weight each. Train each method for 5,000 episodes. The table shows the unweighted group means and the two fitted values. The errors give all 100 states equal weight.
+
+We can also solve for the weights at which each method's expected update is zero for this episodic walk. Let $d$ count expected visits per episode, including the initial visit. Every visit either starts the episode or follows a transition, so $d=e_{50}+P^{\mathsf T}d$. Here $e_{50}$ puts one visit at state 50. Write $D=\operatorname{diag}(d)$ and let $X$ contain the feature rows. For Monte Carlo the mean update vanishes at $X^{\mathsf T}D(v-Xw)=0$. For TD replace the return by the expected one-step target, giving $X^{\mathsf T}D(b-AXw)=0$. The last two numbers use these solutions.
 ```python
 import random
 import numpy as np
@@ -56,6 +78,7 @@ for s in range(N):
         else:
             A[s, n] -= 1 / len(JUMPS)
 true = np.linalg.solve(A, b)
+assert np.allclose(A @ true, b) and np.allclose(true, -true[::-1])
 
 
 def episode(rng):
@@ -97,6 +120,19 @@ for g in range(GROUPS):
 for name, w in (("MC", mc), ("TD", td)):
     error = np.sqrt(np.mean([(w[group(s)] - true[s]) ** 2 for s in range(N)]))
     print(f"{name}: root-mean-square error over the 100 states {error:.3f}")
+
+start = np.zeros(N)
+start[N // 2] = 1
+visits = np.linalg.solve(A.T, start)
+X = np.eye(GROUPS)[[group(s) for s in range(N)]]
+Z = X.T * visits                              # X transpose times D
+fit_mc = np.linalg.solve(Z @ X, Z @ true)
+fit_td = np.linalg.solve(Z @ A @ X, Z @ b)
+assert np.allclose(Z @ (true - X @ fit_mc), 0)
+assert np.allclose(Z @ (b - A @ X @ fit_td), 0)
+for name, w in (("MC", fit_mc), ("TD", fit_td)):
+    error = np.sqrt(np.mean((X @ w - true) ** 2))
+    print(f"{name}: error at zero mean update {error:.4f}")
 ```
 ```output
 states    true    MC      TD
@@ -112,27 +148,40 @@ states    true    MC      TD
 90-99    0.84    0.81    0.69
 MC: root-mean-square error over the 100 states 0.080
 TD: root-mean-square error over the 100 states 0.130
+MC: error at zero mean update 0.0535
+TD: error at zero mean update 0.1208
 ```
 :::
 
-Gradient Monte Carlo ends close to the group averages. Semi-gradient TD's values are flatter, too small in size at both ends, and its error is larger: its targets are built from the same coarse group values, so the coarseness feeds back into what it learns.
+This run gives errors of 0.080 for Monte Carlo and 0.130 for TD. It uses different trajectories and constant step sizes, so it cannot identify a general winner. The last two lines remove sampling noise from the comparison. With these coarse groups, even at zero mean update TD has a larger uniform error. The Monte Carlo solution averages the true values using visit counts, which can differ from the equal weights in the printed table.
 
 ## When TD diverges {#divergence}
 
-Semi-gradient TD is safe on-policy with linear features, but it can fail. Take two states whose features are the numbers 1 and 2, so that with one weight their estimates are $w$ and $2w$. The first state always moves to the second with reward 0, and both true values are 0. Suppose the updates come only from that transition. This can happen off-policy: if, in the second state, the behaviour policy takes only actions that the target policy never would, those steps have importance ratio 0 ([Module 4](module_04_EN.html#off-policy)) and change nothing. The TD error is $0+\gamma\cdot2w-w=(2\gamma-1)w$, and the update is
+Take two states with scalar features 1 and 2, sharing a single weight. Their estimates are $w$ and $2w$. Rewards are always zero. State 1 always leads to state 2. In state 2 the target policy stays there forever. For $0\le\gamma<1$ both true values are zero.
+
+First replay only the transition from state 1. This deliberately excludes all updates from state 2. The TD error is $0+\gamma\cdot2w-w=(2\gamma-1)w$. The update is
 $$
 w\leftarrow w+\alpha(2\gamma-1)w=\big(1+\alpha(2\gamma-1)\big)\,w .
 $$
-When $\gamma>1/2$ the factor exceeds 1 and, from any nonzero start, $w$ grows without bound, however small $\alpha$ is. Raising $w$ to reduce the error at the first state raises the target even more, because the second state shares the same weight with twice the feature.
+When $\gamma>1/2$, the magnitude of every nonzero initial weight grows without bound for any fixed $\alpha>0$. Increasing a positive $w$ towards the target raises that target even faster because the next state shares the weight with twice the feature.
 
-The cause is the combination known as the **deadly triad**: function approximation, bootstrapping and off-policy updates. With linear features, any two are safe; all three together can diverge. Tables avoid the first, Monte Carlo avoids the second, and on-policy sampling avoids the third, by updating each state as often as the policy visits it (Exercise 7.3).
+The **deadly triad** combines function approximation, bootstrapping and off-policy updates. It creates a risk of divergence. The selective replay above leaves out one state entirely. Can this problem persist when the behaviour policy covers every target action?
 
 ::: example How fast it grows
-With $\alpha=0.1$ and $\gamma=0.9$, each update multiplies $w$ by $1+0.1\times0.8=1.08$. After 100 updates, $w$ is about 2,200 times its starting value.
+With $\alpha=0.1$ and $\gamma=0.9$, each replay from state 1 multiplies $w$ by $1+0.1\times0.8=1.08$. After 100 such updates, $w$ is about 2,200 times its starting value.
+
+Now let the behaviour policy in state 2 independently choose to stay with probability $1/5$ and return to state 1 otherwise. Weight each TD update by the [target-to-behaviour action probability ratio](module_04_EN.html#off-policy) at its current state. State 1 still gives factor 1.08. Returning from state 2 has ratio 0 and leaves the weight alone. Staying has ratio 5, error $(2\gamma-2)w$ and feature 2, so its factor is $1+0.1\times5\times(-0.2)\times2=0.8$.
+
+In the long run there are four returns per stay, and each return leads to another update from state 1. Thus the log growth per stay tends almost surely to $\log(1.08^4\times0.8)>0$. The magnitude still diverges for a nonzero start. Correcting the action probabilities leaves the state visitation frequencies unchanged.
 ```check
 factor = 1 + Rational(1, 10)*(2*Rational(9, 10) - 1)
 same(factor, Rational(108, 100))
 rounds(factor**100, "2199.8")
+p = Rational(1,5)
+stay = 1 + Rational(1,10)*(1/p)*(2*Rational(9,10)-2)*2
+same(stay, Rational(4,5))
+same((1-p)/p, 4)
+holds(factor**4 * stay > 1)
 ```
 :::
 
@@ -157,9 +206,9 @@ same(w + Rational(1, 2)*delta*xs, Matrix([Rational(3, 10), Rational(2, 5), Ratio
 ::::
 
 :::: exercise The growth factor {#ex-7-2} ★★
-In the two-state example, find the factor by which each update multiplies $w$ when $\alpha=0.5$ and $\gamma=0.6$. For which $\gamma$ does $w$ shrink instead?
+For the repeated updates from state 1 alone, find the multiplier when $\alpha=0.5$ and $\gamma=0.6$. With that step size, for which $\gamma$ does the magnitude of a nonzero weight shrink instead?
 ::: solution
-$1+0.5\times(1.2-1)=1.1$, so $w$ grows by 10% per update. The factor is below 1 exactly when $2\gamma-1<0$, that is $\gamma<1/2$.
+$1+0.5\times(1.2-1)=1.1$, a 10% increase in magnitude. The factor is $0.5+\gamma$, positive throughout the discount range. It is below 1 exactly when $0\le\gamma<1/2$.
 ```check
 same(1 + Rational(1, 2)*(2*Rational(3, 5) - 1), Rational(11, 10))
 g = symbols('g', positive=True)
@@ -169,14 +218,17 @@ same(solve(Eq(2*g - 1, 0), g), [Rational(1, 2)])
 ::::
 
 :::: exercise On-policy updates restore stability {#ex-7-3} ★★★
-Complete the example: the second state now ends the episode with reward 0, and every episode visits both states once, so each episode makes one update from each. Show that over an episode $w$ is multiplied by about $1+\alpha(2\gamma-5)$ for small $\alpha$, which is below 1 for every $\gamma\le1$.
+Change the example so state 2 ends the episode with reward 0. Every episode visits both states once and makes one update from each, in order. Find the exact multiplier over one episode. Show why its first-order approximation is $1+\alpha(2\gamma-5)$ and why the exact update shrinks a nonzero weight for $0<\alpha<1/4$ and $0\le\gamma\le1$.
 ::: solution
-From the first state the update adds $\alpha(2\gamma-1)w\times1$, as before. From the second, the TD error is $0+0-2w$ and the gradient is 2, so the update adds $\alpha(-2w)\times2=-4\alpha w$. Together, to first order in $\alpha$, $w$ changes by $\alpha(2\gamma-1-4)w=\alpha(2\gamma-5)w$. Since $2\gamma-5\le-3$, the factor is below 1 and $w$ shrinks towards the true value 0. The second state's own updates pull the shared weight down harder than the first state's push it up.
+The first step gives $w'=(1+\alpha(2\gamma-1))w$. The second uses the new weight, so the error is $-2w'$ and the increment is $-4\alpha w'$. The multiplier is $(1-4\alpha)(1+\alpha(2\gamma-1))$. Dropping the quadratic term gives $1+\alpha(2\gamma-5)$. Both factors are positive in the stated range and their product is at most $(1-4\alpha)(1+\alpha)=1-3\alpha-4\alpha^2<1$.
 ```check
 g, alpha, w = symbols('g alpha w')
-change = alpha*(2*g - 1)*w*1 + alpha*(0 + 0 - 2*w)*2
-same(simplify(change - alpha*(2*g - 5)*w), 0)
-holds(1 + Rational(1, 10)*(2*1 - 5) < 1)
+first = w + alpha*(2*g - 1)*w
+second = first + alpha*(-2*first)*2
+multiplier = (1 - 4*alpha)*(1 + alpha*(2*g - 1))
+same(expand(second), expand(w*multiplier))
+same(multiplier.diff(alpha).subs(alpha,0), 2*g - 5)
+same(expand(multiplier.subs(g,1)), 1-3*alpha-4*alpha**2)
 ```
 :::
 ::::
@@ -194,11 +246,11 @@ holds(1 + Rational(1, 10)*(2*1 - 5) < 1)
 - [ ] Exploration, discounting and large step sizes
 - [x] Function approximation, bootstrapping and off-policy updates
 - [ ] Tables, Monte Carlo and on-policy updates
-> With linear features, any two are safe; all three together can make the weights diverge.
+> The off-policy example diverges even though both true values are representable at zero weight.
 
-? With state aggregation, which method ends closer to the true values in the random walk?
+? Which method has the smaller uniform error in this run of the aggregated random walk?
 - [x] Gradient Monte Carlo
 - [ ] Semi-gradient TD(0)
 - [ ] Both end at the same values
-> Monte Carlo targets are real returns; TD's targets are built from the same coarse estimates.
+> The errors are 0.080 for gradient Monte Carlo and 0.130 for semi-gradient TD.
 ```
