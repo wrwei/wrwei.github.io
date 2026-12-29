@@ -1,0 +1,90 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What is a genuinely new request? · Evaluating Machine Learning Models</title>
+  <meta name="description" content="A perfect test score disappears when we try unseen works. Decide when repeated titles are legitimate and when they leak the answer.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Evaluating Machine Learning Models</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which error did the library pay for?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>What is a genuinely new request?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who goes to the front of the queue?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many referrals can the desk accept?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Does a score of 0.75 mean three in four?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many errors never reach the desk?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the library switch on referrals?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#target"><span class="num">1</span><span class="side-t">Specify the next batch</span></a><a href="#lookup"><span class="num">2</span><span class="side-t">Build a memorising baseline</span></a><a href="#freeze"><span class="num">3</span><span class="side-t">Record three separate roles</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a><a href="model-evaluation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Evaluating Machine Learning Models · Define the decision and protect the test</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>What is a genuinely new request?</h1>
+  <p class="module-lead">A perfect test score disappears when we try unseen works. Decide when repeated titles are legitimate and when they leak the answer.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The audit table in Module 1 and Python sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Match the split to the deployment question</li><li>Keep related examples together when measuring transfer</li><li>Separate learning, selection and final assessment</li></ul></section>
+  <div class="content"><span class="section-anchor" id="target"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Specify the next batch</h2></div>
+<p>Two branches share a catalogue. The first wants to predict the next week of requests, including popular titles seen yesterday. The second wants to add a collection of new works. For the first branch, train only on data available before the forecast date, then test on a later week. For the second, also keep every edition of a test work out of both training and validation. When choosing between models, reserve separate works for validation too. A random row split can answer a different question from either of these.</p>
+<p>A <strong>feature</strong> is information the model uses to predict. A <strong>label</strong> is the outcome used to score it. An updated catalogue entry may already contain the result of yesterday’s investigation. Reconstruct the features as they were when each prediction would have been made. A time split cannot fix a feature that contains future information.</p>
+<span class="section-anchor" id="lookup"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Build a memorising baseline</h2></div>
+<p>Assume each work’s status is constant over this short example. The letters identify works. A one means missing. A lookup rule remembers the last observed label and guesses present for an unseen work.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Score a repeat week and a new collection</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="week1 = [('A',1),('B',0),('C',1),('D',0)]
+week2 = [('B',0),('A',1),('D',0),('C',1)]
+new = [('E',1),('F',0),('G',1),('H',0)]
+
+def evaluate(train, test):
+    seen = dict(train)
+    shared = set(seen) &amp; {key for key,_ in test}
+    correct = sum(seen.get(key,0) == y for key,y in test)
+    return sorted(shared), correct, len(test)
+
+print(evaluate(week1,week2))
+print(evaluate(week1,new))
+assert not evaluate(week1,new)[0]">Copy</button></div><pre class="pycode-body"><code>week1 = [(<span class="py-str">'A'</span>,<span class="py-num">1</span>),(<span class="py-str">'B'</span>,<span class="py-num">0</span>),(<span class="py-str">'C'</span>,<span class="py-num">1</span>),(<span class="py-str">'D'</span>,<span class="py-num">0</span>)]
+week2 = [(<span class="py-str">'B'</span>,<span class="py-num">0</span>),(<span class="py-str">'A'</span>,<span class="py-num">1</span>),(<span class="py-str">'D'</span>,<span class="py-num">0</span>),(<span class="py-str">'C'</span>,<span class="py-num">1</span>)]
+new = [(<span class="py-str">'E'</span>,<span class="py-num">1</span>),(<span class="py-str">'F'</span>,<span class="py-num">0</span>),(<span class="py-str">'G'</span>,<span class="py-num">1</span>),(<span class="py-str">'H'</span>,<span class="py-num">0</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">evaluate</span>(train, test):
+    seen = <span class="py-bi">dict</span>(train)
+    shared = <span class="py-bi">set</span>(seen) &amp; {key <span class="py-kw">for</span> key,_ <span class="py-kw">in</span> test}
+    correct = <span class="py-bi">sum</span>(seen.<span class="py-fn">get</span>(key,<span class="py-num">0</span>) == y <span class="py-kw">for</span> key,y <span class="py-kw">in</span> test)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(shared), correct, <span class="py-bi">len</span>(test)
+
+<span class="py-bi">print</span>(<span class="py-fn">evaluate</span>(week1,week2))
+<span class="py-bi">print</span>(<span class="py-fn">evaluate</span>(week1,new))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">evaluate</span>(week1,new)[<span class="py-num">0</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(['A', 'B', 'C', 'D'], 4, 4)
+([], 2, 4)</code></pre></div>
+<p>The rule gets four of four repeated works and two of four new ones right. Both batches have the same class balance. The change in overlap is enough to explain the result here. In real collections the content may differ too.</p>
+</div>
+<span class="section-anchor" id="freeze"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Record three separate roles</h2></div>
+<p>Use training data to fit the rule and its preprocessing, validation data to choose among rules or thresholds, and untouched test data to assess the choice. If a test error inspires a new feature, keep it as a regression case. Reserve new examples for the next independent evaluation. Write down group identifiers and cut-off dates with each score.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One more edition</span></div>
+<p>A fifth item in the new batch is another edition of A with label one. What score does the rule now get?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Three of five, but the batch now contains a previously seen work. Report it separately.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Fit a transform</span></div>
+<p>The team computes an average title length over the full year to centre a feature used for a July forecast. What changes?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Estimate the mean on training titles available by the forecast date. Apply that same fixed value to the later titles. The full-year calculation includes future data even without using labels.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Unseen at which level?</span></div>
+<p>The goal changes to titles from new publishers. Is separating works enough?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Two works can share a publisher. Hold out publishers and inspect co-publications for links across the split. Decide in advance how to treat such links.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which batch tests recognition of unseen works?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The repeat week</button></li><li><button type="button" class="quiz-opt" data-i="1">The training records</button></li><li><button type="button" class="quiz-opt" data-i="2">The new collection</button></li></ol><div class="quiz-expl" hidden>The work identifiers are disjoint.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which data should guide threshold selection?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The final held-out test</button></li><li><button type="button" class="quiz-opt" data-i="1">Validation</button></li><li><button type="button" class="quiz-opt" data-i="2">The next deployment incident</button></li></ol><div class="quiz-expl" hidden>The final assessment must be separate from selection.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>When is overlap with yesterday appropriate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The target includes repeat requests.</button></li><li><button type="button" class="quiz-opt" data-i="1">The goal is unseen works only.</button></li><li><button type="button" class="quiz-opt" data-i="2">The model scores higher with overlap.</button></li></ol><div class="quiz-expl" hidden>Define the target before seeing the scores.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which error did the library pay for?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Who goes to the front of the queue?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

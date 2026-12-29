@@ -1,0 +1,34 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>表格学习中的常见错误 · 表格数据的监督学习</title>
+  <meta name="description" content="预测意外变化时，先复现一行记录，再考虑重新训练。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">表格数据的监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测分钟数还是标记长任务？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪项旧任务最像新任务？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>寻找有效的第一次划分<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>树长到多大应该停止？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>少一项任务会有多大影响？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>明天的文件能改变今天的邻居吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——发布印刷耗时估计器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#data"><span class="num">1</span><span class="side-t">审查数据表</span></a><a href="#model"><span class="num">2</span><span class="side-t">审查预测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a><a href="tabular-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">表格数据的监督学习 · 参考</div>
+  <h1 class="module-title">表格学习中的常见错误</h1>
+  <p class="module-lead">预测意外变化时，先复现一行记录，再考虑重新训练。</p></div>
+  <div class="content"><span class="section-anchor" id="data"></span>
+<div class="section-header"><span class="section-num">1</span><h2>审查数据表</h2></div>
+<p><strong>导出表每次更新进度就多一行。</strong> 长任务可能主导看似等权的均值。按任务编号重建<a href="module_01_ZH.html#row">提交快照</a>并核对结果。</p>
+<p><strong>所有缺失大小都改成零。</strong> 这样凭空造出了极小文件。可在后续任务上比较中位数填补以及加入缺失标记的方案。若没有观测到任何文件大小，应明确后备办法。</p>
+<p><strong>标签已隐藏，所以先拟合极差再划分。</strong> 重做<a href="module_06_ZH.html#leak">大文件实验</a>。即使隐藏所有目标值，另一周的最大值也能改变预测。</p>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">2</span><h2>审查预测</h2></div>
+<p><strong>子节点越小划分越好。</strong> 计算两个子节点的误差平方和。单独分离的样本贡献为零，但另一组仍可能差异很大。要把总和与父节点比较。</p>
+<p><strong>排序后哪里都能切。</strong> 检查相邻特征值是否不同，否则预测规则无法复现训练分组。</p>
+<p><strong>每棵树都能独立检验。</strong> 对给定训练任务，列出没抽中它的抽样。<a href="module_05_ZH.html#aggregate">三次抽样</a>中没有模型能对 A 做袋外预测。即使合格的树也可能共享许多其他记录。</p>
+<p><strong>获胜评分就是最终估计。</strong> 选择用过验证结果。应重新拟合锁定的流程并报告新测试。若因测试不理想而重新调参，就不能再把同一批记录当成独立证据。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">表格数据的监督学习</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

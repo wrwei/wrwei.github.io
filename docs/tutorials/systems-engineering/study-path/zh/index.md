@@ -15,7 +15,7 @@ template: formal-methods-zh.html
 
 </details>
 
-## 服务该承诺什么？ {#needs}
+## 1. 服务该承诺什么？ {#needs}
 
 100 次试验中有 97 次在两秒内响应。三次响应错误地引导学生去空柜位。拟定的时限达标率为 95%。这些证据足以支持开放服务吗？
 
@@ -28,7 +28,7 @@ template: formal-methods-zh.html
 
 用[系统思维与生命周期](../../../systems-thinking/index_ZH.html)勾勒服务，借助[需求工程](../../../requirements-engineering/index_ZH.html)规定观察内容，再用[系统架构与接口](../../../systems-architecture/index_ZH.html)分配响应预算。准备一张时间图和一个必须判为失败的例子。
 
-## 模型能告诉你什么？ {#models}
+## 2. 模型能告诉你什么？ {#models}
 
 图中每条需求都连到一项测试。有项测试检查柜门指示灯，关联的需求却涉及麦克风。模型查询会漏掉什么？
 
@@ -41,7 +41,7 @@ template: formal-methods-zh.html
 
 从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在 [SysML v2](../../../sysml/index_ZH.html) 中建立[需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html)与[验证用例](../../../sysml/SysMLv2_Module9_Verification_ZH.html)模型。自动化[模型检查](../../../mde/module_05_ZH.html)可继续学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。
 
-## 应该资助哪项改进？ {#choice}
+## 3. 应该资助哪项改进？ {#choice}
 
 增设服务台花 80 分，可以少耽误四节课。改进检查花 50 分，可以少耽误三节课。只能选一项。假设每节耽误的课代价相同，何时服务台更划算？
 
@@ -54,7 +54,7 @@ template: formal-methods-zh.html
 
 先学[工程决策与方案权衡](../../../decision-analysis/index_ZH.html)，在[建模与仿真](../../../systems-simulation/index_ZH.html)中建立排队模型，再到[技术规划、风险与变更](../../../engineering-management/index_ZH.html)中协调人员时间。数学基础可参考[最优化](../../../optimisation/index_ZH.html)和[数学建模](../../../mathematical-modelling/index_ZH.html)。
 
-## 什么证据足以支持验收？ {#evidence}
+## 4. 什么证据足以支持验收？ {#evidence}
 
 字幕板的延迟上限是 300 毫秒，测量得到 296 毫秒。两个时间戳与真实时刻的偏差分别可能达到正负 3 毫秒。这次测试能给出定论吗？
 
@@ -67,7 +67,7 @@ template: formal-methods-zh.html
 
 在[集成、验证与确认](../../../systems-integration/index_ZH.html)中建立证据记录。到[可靠性与维修性](../../../reliability-engineering/index_ZH.html)中检验共同依赖，再到[系统安全与安全保障](../../../system-safety/index_ZH.html)中尝试反驳一项拟议的防护措施。安全练习采用虚构的拼图社团案例。
 
-## 谁没有得到服务？ {#people}
+## 5. 谁没有得到服务？ {#people}
 
 五个团各安排四台导览器，有一台在其中一个团停用。各团依次需要 4、3、1、1、1 台。设备可用度为 95%，能据此知道有几名访客借不到吗？
 

@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>稠密的簇在哪里结束？ · 无监督学习</title>
+  <meta name="description" content="一条罕见长行程远离两个热门里程段。调节半径，观察簇怎样消失、扩大或合并。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">无监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样的骑行算相似？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>七次行程的两个中心<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>分层组织复现清单<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>稠密的簇在哪里结束？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>投影后保留了什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>没有标签，怎样检验分组？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——挑选两次待复现的行程<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#core"><span class="num">1</span><span class="side-t">数一数半径内的观测</span></a><a href="#trace"><span class="num">2</span><span class="side-t">追踪一公里半径内的近邻</span></a><a href="#sampling"><span class="num">3</span><span class="side-t">核查抽样过程</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a><a href="unsupervised-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">无监督学习 · 邻域与投影</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>稠密的簇在哪里结束？</h1>
+  <p class="module-lead">一条罕见长行程远离两个热门里程段。调节半径，观察簇怎样消失、扩大或合并。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 距离、集合与图上的路径</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分核心点、边界点与噪声点</li><li>只让符合条件的近邻传递连接</li><li>用变化的样本检验密度规则</li></ul></section>
+  <div class="content"><span class="section-anchor" id="core"></span>
+<div class="section-header"><span class="section-num">1</span><h2>数一数半径内的观测</h2></div>
+<p>单车站希望识别反复出现的测试条件，并单列需要复查的行程。DBSCAN 使用半径 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> 和最小点数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>闭邻域 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mi>j</mi><mo>:</mo><mi>d</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>≤</mo><mi>ε</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">N_i=\{j:d(x_i,x_j)\le\varepsilon\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ε</span><span class="mclose">}</span></span></span></span> 包含观测自身。邻域至少有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 行的点是<strong>核心点</strong>。将距离不超过半径的核心点连边，求出连通分量。每个分量构成一个簇的核心。</p>
+<p>非核心点若在某个核心点的半径内，就作为<strong>边界点</strong>归入相应簇。边界点不能继续延伸连接链。若两个分量都可以接纳它，归属可能取决于处理顺序。剩下的点在这组参数下属于<strong>噪声</strong>，仍要保留记录以备复查。</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">2</span><h2>追踪一公里半径内的近邻</h2></div>
+<p>取里程 1、2、3、6、7、8、16 公里，设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varepsilon=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 公里、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">m=3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>邻域点数依次为 2、3、2、2、3、2、1。只有 2 和 7 是核心点，彼此无法连通，各自接纳两个近邻。把半径增至 3 后，3 和 6 成为相邻的核心点，两个里程段连成一簇。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">按记录顺序扩展连通分量</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def groups(xs, radius, minimum):
+    near = [{j for j, y in enumerate(xs) if abs(x-y) &lt;= radius} for x in xs]
+    core = {i for i, row in enumerate(near) if len(row) &gt;= minimum}
+    unseen = core.copy()
+    labels = [-1]*len(xs)
+    count = 0
+    while unseen:
+        queue = [min(unseen)]
+        unseen.remove(queue[0])
+        for i in queue:
+            for j in sorted(near[i]):
+                if labels[j] == -1:
+                    labels[j] = count
+                if j in unseen:
+                    unseen.remove(j)
+                    queue.append(j)
+        count += 1
+    return sorted(core), labels
+
+xs = [1, 2, 3, 6, 7, 8, 16]
+for radius in (1, 2, 3):
+    print(radius, groups(xs, radius, 3))
+assert groups(xs, 1, 3)[1] == [0, 0, 0, 1, 1, 1, -1]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">groups</span>(xs, radius, minimum):
+    near = [{j <span class="py-kw">for</span> j, y <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(xs) <span class="py-kw">if</span> <span class="py-bi">abs</span>(x-y) &lt;= radius} <span class="py-kw">for</span> x <span class="py-kw">in</span> xs]
+    core = {i <span class="py-kw">for</span> i, row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(near) <span class="py-kw">if</span> <span class="py-bi">len</span>(row) &gt;= minimum}
+    unseen = core.<span class="py-fn">copy</span>()
+    labels = [-<span class="py-num">1</span>]*<span class="py-bi">len</span>(xs)
+    count = <span class="py-num">0</span>
+    <span class="py-kw">while</span> unseen:
+        queue = [<span class="py-bi">min</span>(unseen)]
+        unseen.<span class="py-fn">remove</span>(queue[<span class="py-num">0</span>])
+        <span class="py-kw">for</span> i <span class="py-kw">in</span> queue:
+            <span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">sorted</span>(near[i]):
+                <span class="py-kw">if</span> labels[j] == -<span class="py-num">1</span>:
+                    labels[j] = count
+                <span class="py-kw">if</span> j <span class="py-kw">in</span> unseen:
+                    unseen.<span class="py-fn">remove</span>(j)
+                    queue.<span class="py-fn">append</span>(j)
+        count += <span class="py-num">1</span>
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(core), labels
+
+xs = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">6</span>, <span class="py-num">7</span>, <span class="py-num">8</span>, <span class="py-num">16</span>]
+<span class="py-kw">for</span> radius <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>):
+    <span class="py-bi">print</span>(radius, <span class="py-fn">groups</span>(xs, radius, <span class="py-num">3</span>))
+<span class="py-kw">assert</span> <span class="py-fn">groups</span>(xs, <span class="py-num">1</span>, <span class="py-num">3</span>)[<span class="py-num">1</span>] == [<span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">1</span>, <span class="py-num">1</span>, -<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1 ([1, 4], [0, 0, 0, 1, 1, 1, -1])
+2 ([0, 1, 2, 3, 4, 5], [0, 0, 0, 1, 1, 1, -1])
+3 ([0, 1, 2, 3, 4, 5], [0, 0, 0, 0, 0, 0, -1])</code></pre></div>
+<p>搜索使用行索引，因此里程相同的多条记录会分别计数。共享边界点归最早接触它的分量。逐对搜索适合这样的小规模核查，存储全部邻域最多需要与样本量平方成正比的空间。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="ride-density"></div><div class="widget-caption">
+<p>每根柱子表示一个邻域的点数，横线表示最小点数。把最小点数设为 3，依次尝试半径 1、2、3。然后设半径为 2，将最后一次行程从 16 调到 10。哪次行程从噪声变成了边界点，却没有成为核心点？</p>
+</div></div>
+<span class="section-anchor" id="sampling"></span>
+<div class="section-header"><span class="section-num">3</span><h2>核查抽样过程</h2></div>
+<p>重复上传会制造虚假的高密度。要区分里程相同的不同借车记录和重复导入的同一笔记录。比较时应采用等长的观测窗口。若繁忙路线和冷门路线需要不同的半径，统一阈值可能让前者过度合并，或把后者丢掉。报告分簇时也要列出覆盖率。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">提高点数要求</span></div>
+<p>原始七次行程在半径 1、最小点数 4 时还剩哪些簇？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>最大邻域只有三个点。没有核心点就没有边界点，七条记录都属于噪声。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">移动最后一条记录</span></div>
+<p>将最后一次行程设为 10，最小点数取 3。它成为核心点的最小整数半径是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>半径为 2 时只有 8 和 10 入围。半径为 3 时，7 也进入邻域。故所需半径为 3。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">共享的边界点</span></div>
+<p>对 1、2、2、3、5、7、8、8、9 取半径 2、最小点数 4。点 5 能把两侧连通吗？指出归属不确定的点。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>点 5 的邻域只有 3、5、7。点 3 和 7 各自的邻域含自身共五个点。它们相隔 4，没有核心点跨越这个空档。点 5 可作为边界点加入任一侧，却无法合并这两个分量。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种点可以继续传递连接？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">任何已归组的点</button></li><li><button type="button" class="quiz-opt" data-i="1">核心点</button></li><li><button type="button" class="quiz-opt" data-i="2">边界点附近的所有点</button></li></ol><div class="quiz-expl" hidden>扩展时使用核心点的邻域。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>最小点数固定时，扩大半径可能怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">让噪声点成为核心点</button></li><li><button type="button" class="quiz-opt" data-i="1">移除核心点自身的记录</button></li><li><button type="button" class="quiz-opt" data-i="2">减少每个邻域的点数</button></li></ol><div class="quiz-expl" hidden>较大的闭球包含较小的闭球。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>长行程被标为噪声。可得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这趟骑行没有发生</button></li><li><button type="button" class="quiz-opt" data-i="1">需要换轮胎</button></li><li><button type="button" class="quiz-opt" data-i="2">在当前参数下它不在任何核心点的邻域内</button></li></ol><div class="quiz-expl" hidden>密度衡量特定表示下的局部支持程度。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">分层组织复现清单</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">投影后保留了什么？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

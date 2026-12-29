@@ -1,0 +1,95 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>多少错误从未到过柜台？ · 机器学习模型评估</title>
+  <meta name="description" content="工作人员只能抽查十分之一的自动查询。根据抽样设计估计漏报数，并分析抽查中没有发现错误的一天。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器学习模型评估</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>图书馆为哪种错误付出了代价？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>什么才算新请求？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>谁排在队首？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>柜台能接多少份转介？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>0.75 的分数意味着四次中有三次吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>多少错误从未到过柜台？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：图书馆该启用自动转介吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">固定总体</span></a><a href="#ratio"><span class="num">2</span><span class="side-t">恢复正确的权重</span></a><a href="#zero"><span class="num">3</span><span class="side-t">理解零错误记录</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a><a href="model-evaluation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器学习模型评估 · 评估不确定性与部署</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>多少错误从未到过柜台？</h1>
+  <p class="module-lead">工作人员只能抽查十分之一的自动查询。根据抽样设计估计漏报数，并分析抽查中没有发现错误的一天。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 1 中缺失的标签与组合数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在抽样比例不等时估计总量</li><li>区分计数估计与比率估计</li><li>计算在有限批次中漏掉全部错误的概率</li></ul></section>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>固定总体</h2></div>
+<p>新一批中图书馆把 100 份请求转人工，900 份送自动查询。检查全部 100 份转介，发现 60 份确实缺书。在看到其余标签之前，从自动查询中均匀无放回抽取 90 份不同请求，发现两次缺书。每份自动查询的入样概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90</mn><mi mathvariant="normal">/</mi><mn>900</mn><mo>=</mo><mn>0.1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">90/900=0.1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">90/900</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每份转介的入样概率为一。</p>
+<p>若漏报被抽中，给它十的权重，否则贡献为零。每次实际漏报的期望贡献是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo stretchy="false">(</mo><mn>10</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.1(10)=1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.1</span><span class="mopen">(</span><span class="mord">10</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>将所有漏报的贡献相加，就得到这批固定请求漏报总数的无偏估计。本例估计为二十。图方便抽前九十份则没有这样的依据。</p>
+<span class="section-anchor" id="ratio"></span>
+<div class="section-header"><span class="section-num">2</span><h2>恢复正确的权重</h2></div>
+<p>拿 60 除以 62，分子计入了全部命中，分母里的漏报却只计了样本。用总量估计得到召回率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>60</mn><mo>+</mo><mn>20</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.75</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">60/(60+20)=0.75\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">60/</span><span class="mopen">(</span><span class="mord">60</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.75</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>应注明这只是估计。分母估计无偏一般不能保证其倒数也无偏。本例全部转介都已检查，因此这批的精确率是确切已知的。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">估计召回率并研究可能出现的零错误抽查</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from math import comb
+from fractions import Fraction
+
+N, n = 900, 90
+missed = Fraction(2*N,n)
+print(missed, 60/(60+missed))
+
+def zero(m):
+    return Fraction(comb(N-m,n),comb(N,n))
+
+for m in (0,10,20,27,28):
+    print(m,round(float(zero(m)),4))
+print(max(m for m in range(N+1) if zero(m) &gt;= Fraction(1,20)))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> comb
+<span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+N, n = <span class="py-num">900</span>, <span class="py-num">90</span>
+missed = <span class="py-fn">Fraction</span>(<span class="py-num">2</span>*N,n)
+<span class="py-bi">print</span>(missed, <span class="py-num">60</span>/(<span class="py-num">60</span>+missed))
+
+<span class="py-kw">def</span> <span class="py-def">zero</span>(m):
+    <span class="py-kw">return</span> <span class="py-fn">Fraction</span>(<span class="py-fn">comb</span>(N-m,n),<span class="py-fn">comb</span>(N,n))
+
+<span class="py-kw">for</span> m <span class="py-kw">in</span> (<span class="py-num">0</span>,<span class="py-num">10</span>,<span class="py-num">20</span>,<span class="py-num">27</span>,<span class="py-num">28</span>):
+    <span class="py-bi">print</span>(m,<span class="py-bi">round</span>(<span class="py-bi">float</span>(<span class="py-fn">zero</span>(m)),<span class="py-num">4</span>))
+<span class="py-bi">print</span>(<span class="py-bi">max</span>(m <span class="py-kw">for</span> m <span class="py-kw">in</span> <span class="py-bi">range</span>(N+<span class="py-num">1</span>) <span class="py-kw">if</span> <span class="py-fn">zero</span>(m) &gt;= <span class="py-fn">Fraction</span>(<span class="py-num">1</span>,<span class="py-num">20</span>)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>20 3/4
+0 1.0
+10 0.3467
+20 0.1187
+27 0.0556
+28 0.0499
+27</code></pre></div>
+<p>第二项计算换了一个问题。若总体有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 次漏报，抽查时有多大概率<strong>一次都没发现</strong>？所有样本等可能。总共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>900</mn><mn>90</mn></mfrac><mo fence="true">)</mo></mrow><annotation encoding="application/x-tex">\binom{900}{90}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">90</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">900</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span> 种样本，其中恰好 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mrow><mn>900</mn><mo>−</mo><mi>m</mi></mrow><mn>90</mn></mfrac><mo fence="true">)</mo></mrow><annotation encoding="application/x-tex">\binom{900-m}{90}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">90</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">900</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span> 种只包含正确的自动查询。</p>
+</div>
+<span class="section-anchor" id="zero"></span>
+<div class="section-header"><span class="section-num">3</span><h2>理解零错误记录</h2></div>
+<p>假设明天的两类请求数量和抽样方案相同，却没有抽到漏报。若实际漏报至少 28 次，这一结果出现的概率低于 5%。事先规定的检验可在该水平下拒绝这些数量。这是在数量固定时对抽样的陈述，无法给出明天未知错误数的概率分布。零次的计算也不能套在今天抽到两次的样本上。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">已知的精确率</span></div>
+<p>转人工请求的精确率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mi mathvariant="normal">/</mi><mn>100</mn><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">60/100=0.6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">60/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>该组全部检查，无须加权。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">样本翻倍</span></div>
+<p>若均匀抽取 180 份自动查询，发现四次漏报呢？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>入样概率为 0.2。每次抽到的漏报代表五次，估计仍为二十。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">跳过最忙的一小时</span></div>
+<p>脚本只抽上午的请求。不增加假设，能用逆概率权重恢复全天总量吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。下午的请求入样概率为零。应在两个时段抽样，或明确把结论限定在上午。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪组要用十的权重？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">抽到的自动查询</button></li><li><button type="button" class="quiz-opt" data-i="1">全部转介</button></li><li><button type="button" class="quiz-opt" data-i="2">仅正确转介的书目</button></li></ol><div class="quiz-expl" hidden>抽样比例的倒数为十。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>零次计算中的分母统计什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅包含错误的样本</button></li><li><button type="button" class="quiz-opt" data-i="1">全部有放回抽样序列</button></li><li><button type="button" class="quiz-opt" data-i="2">所有大小为 90 的可能样本</button></li></ol><div class="quiz-expl" hidden>样本是无序子集。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为何估计的召回率有不确定性？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">转介总数是抽样得到的。</button></li><li><button type="button" class="quiz-opt" data-i="1">只观察了部分自动查询的结果。</button></li><li><button type="button" class="quiz-opt" data-i="2">样本量未知。</button></li></ol><div class="quiz-expl" hidden>漏报数来自样本估计。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">0.75 的分数意味着四次中有三次吗？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：图书馆该启用自动转介吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

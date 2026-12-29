@@ -1,0 +1,99 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A hierarchy of replay sets · Unsupervised Learning</title>
+  <meta name="description" content="The bench may have two slots or three. Build a tree that can be cut at either level and see how a short chain hides a large gap between endpoints.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Unsupervised Learning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a similar ride?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two centres for seven journeys<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>A hierarchy of replay sets<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does a dense group end?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What survives a projection?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can we trust a grouping without labels?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — choose two journeys to replay<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#link"><span class="num">1</span><span class="side-t">What does a merge mean?</span></a><a href="#cut"><span class="num">2</span><span class="side-t">Cut at four</span></a><a href="#exercises"><span class="num">3</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">4</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a><a href="unsupervised-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Unsupervised Learning · From records to groups</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>A hierarchy of replay sets</h1>
+  <p class="module-lead">The bench may have two slots or three. Build a tree that can be cut at either level and see how a short chain hides a large gap between endpoints.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Pairwise distances and the minimum of a list</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Construct an agglomerative tree</li><li>Compare three linkage rules</li><li>Translate a cut height into a workshop constraint</li></ul></section>
+  <div class="content"><span class="section-anchor" id="link"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What does a merge mean?</h2></div>
+<p>Order four recorded distances as 1, 3, 6 and 10 km. Begin with each ride alone. <strong>Agglomerative clustering</strong> merges the two groups with smallest linkage and repeats until one remains. Draw each join at its linkage value. This tree is the dendrogram. Read the join height on its numeric axis. The horizontal ordering of the leaves can change when branches are flipped.</p>
+<p>For two disjoint groups list every cross-group distance once. <strong>Single linkage</strong> takes the minimum, <strong>complete linkage</strong> the maximum and <strong>average linkage</strong> the arithmetic mean of this list. After joining 1 with 3 at height 2, their distances to 6 are 5 and 3. The three rules return 3, 5 and 4. The distance from 6 to 10 is 4. The average rule now has a tie, so record how it is broken.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Record each join</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+from statistics import mean
+
+def tree(link):
+    parts = [(1,), (3,), (6,), (10,)]
+    while len(parts) &gt; 1:
+        h, a, b = min((link([abs(x-y) for x in a for y in b]), a, b)
+                      for a, b in combinations(parts, 2))
+        yield h, a, b
+        parts.remove(a)
+        parts.remove(b)
+        parts.append(tuple(sorted(a+b)))
+        parts.sort()
+
+for link in (min, max, mean):
+    joins = list(tree(link))
+    print(link.__name__, joins)
+    assert [h for h, a, b in joins] == sorted(h for h, a, b in joins)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+<span class="py-kw">def</span> <span class="py-def">tree</span>(link):
+    parts = [(<span class="py-num">1</span>,), (<span class="py-num">3</span>,), (<span class="py-num">6</span>,), (<span class="py-num">10</span>,)]
+    <span class="py-kw">while</span> <span class="py-bi">len</span>(parts) &gt; <span class="py-num">1</span>:
+        h, a, b = <span class="py-bi">min</span>((<span class="py-fn">link</span>([<span class="py-bi">abs</span>(x-y) <span class="py-kw">for</span> x <span class="py-kw">in</span> a <span class="py-kw">for</span> y <span class="py-kw">in</span> b]), a, b)
+                      <span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-fn">combinations</span>(parts, <span class="py-num">2</span>))
+        <span class="py-kw">yield</span> h, a, b
+        parts.<span class="py-fn">remove</span>(a)
+        parts.<span class="py-fn">remove</span>(b)
+        parts.<span class="py-fn">append</span>(<span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(a+b)))
+        parts.<span class="py-fn">sort</span>()
+
+<span class="py-kw">for</span> link <span class="py-kw">in</span> (min, max, mean):
+    joins = <span class="py-bi">list</span>(<span class="py-fn">tree</span>(link))
+    <span class="py-bi">print</span>(link.__name__, joins)
+    <span class="py-kw">assert</span> [h <span class="py-kw">for</span> h, a, b <span class="py-kw">in</span> joins] == <span class="py-bi">sorted</span>(h <span class="py-kw">for</span> h, a, b <span class="py-kw">in</span> joins)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>min [(2, (1,), (3,)), (3, (1, 3), (6,)), (4, (1, 3, 6), (10,))]
+max [(2, (1,), (3,)), (4, (6,), (10,)), (9, (1, 3), (6, 10))]
+mean [(2, (1,), (3,)), (4, (1, 3), (6,)), (6.666666666666667, (1, 3, 6), (10,))]</code></pre></div>
+<p>The shortest remaining cross-pair joins 6 to the first group under single linkage. Complete linkage next joins 6 with 10, leaving a final height of 9. With a tie the program compares the ordered tuples of members. Unique distances here serve as identifiers. For repeated readings keep a separate row ID.</p>
+</div>
+<span class="section-anchor" id="cut"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Cut at four</h2></div>
+<p>Keep every join of height <strong>at most</strong> 4. Single linkage retains a chain of gaps 2, 3 and 4, producing one group of diameter 9. Complete linkage leaves pairs with diameters 2 and 4. It can enforce a maximum within-group separation of 4 because both child diameters and every cross distance must satisfy the limit. Apply this argument at each retained join.</p>
+<p>Cutting for a fixed number of slots instead means stopping after the required number of merges. Equal heights can prevent any single numeric cut from producing that count. Greedy merges are permanent. Audit early pairs before treating the tree as a catalogue of journey types.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One more merge</span></div>
+<p>How many groups survive a height of 3 under the two extreme rules?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Single linkage retains heights 2 and 3, so two groups survive. Complete linkage retains only height 2 and leaves three.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Average the right quantities</span></div>
+<p>If average linkage pairs 6 with 10 immediately after merging 1 and 3, what is the last height? Compare the other tie choice.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The four cross distances 5, 9, 3 and 7 average 6. If 6 joins the left pair first, the last distances are 9, 7 and 4, averaging <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">20/3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20/3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A tie can affect later heights.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Can the greedy cut waste slots?</span></div>
+<p>Try complete linkage on 1, 4, 6, 9 with diameter limit 3. Find a feasible cover using fewer groups than the cut.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The nearest pair 4 and 6 merges first. Adding either endpoint gives diameter 5, so three groups remain. Pairing 1 with 4 and 6 with 9 uses two groups of diameter 3. A bound on spread does not minimise the slot count.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What sets a complete-link join height?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Largest cross distance</button></li><li><button type="button" class="quiz-opt" data-i="1">Closest pair of centres</button></li><li><button type="button" class="quiz-opt" data-i="2">Number of leaves</button></li></ol><div class="quiz-expl" hidden>Every pair across the two children enters the maximum.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>One long chain survives a low cut. Which rule readily allows this?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Maximum diameter</button></li><li><button type="button" class="quiz-opt" data-i="1">Equal group sizes</button></li><li><button type="button" class="quiz-opt" data-i="2">Single linkage</button></li></ol><div class="quiz-expl" hidden>Each link only needs one sufficiently short connection.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Two plots exchange the left and right children at one join. What must remain unchanged?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Leftmost leaf</button></li><li><button type="button" class="quiz-opt" data-i="1">The members below that join</button></li><li><button type="button" class="quiz-opt" data-i="2">Left-to-right labels</button></li></ol><div class="quiz-expl" hidden>The same subtrees meet at the same height.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Two centres for seven journeys</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Where does a dense group end?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

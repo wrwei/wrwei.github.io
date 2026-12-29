@@ -948,7 +948,7 @@ for label, loss_fn in cases.items():
 
 ## 本站相关内容 {#elsewhere}
 
-[预训练实战，模块 12](../pretrain/module_12_ZH.html#recipe) 发现了带 z-loss 的 eager 损失持有的 $22V$，并编译损失，使 $b=64$ 能放进一块 H100；[它的模块 9](../pretrain/module_09_ZH.html#layout) 围绕它规划内存，[它的模块 3](../pretrain/module_03_ZH.html#memory) 发现在激活检查点（activation checkpointing）留下的东西中，对数概率占了大头，[它的模块 4](../pretrain/module_04_ZH.html#run) 设置 z-loss 并监视 $\log Z$。[基础模型与预训练，模块 12](../llm/module_12_ZH.html#spikes) 解释 z-loss 为什么存在，[AI 系列模块 8](../ai/module_08_ZH.html#s8) 统计训练步内存中的 logits。[AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion) 论证融合的道理，[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#mixed) 解释下溢和损失缩放，练习 6.2 需要它们。在本系列中，模块 2 编写了 kernel 第一遍所复用的在线 softmax；模块 3 阅读寄存器和溢出；模块 5 把 kernel 包装在 `torch.autograd.Function` 中并用 gradcheck 测试；模块 9 在 GPU 上测量 kernel；模块 10 注册 kernel，使 `torch.compile` 能追踪穿过它；模块 11 解释解释器的 bf16 缺陷；模块 12 把这个损失放进 124M 模型。
+[预训练实战，模块 12](../pretrain/module_12_ZH.html#recipe) 发现了带 z-loss 的 eager 损失持有的 $22V$，并编译损失，使 $b=64$ 能放进一块 H100；[它的模块 9](../pretrain/module_09_ZH.html#memory-layout) 围绕它规划内存，[它的模块 3](../pretrain/module_03_ZH.html#memory) 发现在激活检查点（activation checkpointing）留下的东西中，对数概率占了大头，[它的模块 4](../pretrain/module_04_ZH.html#run) 设置 z-loss 并监视 $\log Z$。[基础模型与预训练，模块 12](../llm/module_12_ZH.html#spikes) 解释 z-loss 为什么存在，[AI 系列模块 8](../ai/module_08_ZH.html#s8) 统计训练步内存中的 logits。[AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion) 论证融合的道理，[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#mixed) 解释下溢和损失缩放，练习 6.2 需要它们。在本系列中，模块 2 编写了 kernel 第一遍所复用的在线 softmax；模块 3 阅读寄存器和溢出；模块 5 把 kernel 包装在 `torch.autograd.Function` 中并用 gradcheck 测试；模块 9 在 GPU 上测量 kernel；模块 10 注册 kernel，使 `torch.compile` 能追踪穿过它；模块 11 解释解释器的 bf16 缺陷；模块 12 把这个损失放进 124M 模型。
 
 ## 练习 {#exercises}
 

@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>无监督学习术语表 · 无监督学习</title>
+  <meta name="description" content="描述行程记录、分组和试点证据时使用的术语。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">无监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样的骑行算相似？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>七次行程的两个中心<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>分层组织复现清单<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>稠密的簇在哪里结束？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>投影后保留了什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>没有标签，怎样检验分组？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——挑选两次待复现的行程<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#group"><span class="num">1</span><span class="side-t">数据与分组</span></a><a href="#evidence"><span class="num">2</span><span class="side-t">投影与证据</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a><a href="unsupervised-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">无监督学习 · 参考</div>
+  <h1 class="module-title">无监督学习术语表</h1>
+  <p class="module-lead">描述行程记录、分组和试点证据时使用的术语。</p></div>
+  <div class="content"><span class="section-anchor" id="group"></span>
+<div class="section-header"><span class="section-num">1</span><h2>数据与分组</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation</td>
+<td>观测</td>
+<td>一个抽样单位，例如一笔借车记录</td>
+</tr>
+<tr>
+<td>Feature</td>
+<td>特征</td>
+<td>测量得到或推导出的属性</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>尺度</td>
+<td>定义特征一个单位所用的量值</td>
+</tr>
+<tr>
+<td>Centroid</td>
+<td>质心</td>
+<td>组内向量的算术平均值</td>
+</tr>
+<tr>
+<td>Inertia</td>
+<td>簇内离差平方和</td>
+<td>各点到所属簇质心的距离平方和</td>
+</tr>
+<tr>
+<td>Linkage</td>
+<td>链接准则</td>
+<td>计算簇间距离的规则</td>
+</tr>
+<tr>
+<td>Dendrogram</td>
+<td>树状图</td>
+<td>标有合并高度的树</td>
+</tr>
+<tr>
+<td>Diameter</td>
+<td>直径</td>
+<td>组内最大两两距离</td>
+</tr>
+<tr>
+<td>Core point</td>
+<td>核心点</td>
+<td>邻域点数达到阈值的观测</td>
+</tr>
+<tr>
+<td>Border point</td>
+<td>边界点</td>
+<td>位于核心点邻域内的非核心观测</td>
+</tr>
+<tr>
+<td>Noise point</td>
+<td>噪声点</td>
+<td>不属于任何核心点邻域的观测</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>投影与证据</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Centring</td>
+<td>中心化</td>
+<td>减去估计的列均值</td>
+</tr>
+<tr>
+<td>Principal axis</td>
+<td>主轴</td>
+<td>协方差矩阵的单位特征向量</td>
+</tr>
+<tr>
+<td>Score</td>
+<td>主成分得分</td>
+<td>在所拟合方向上的坐标</td>
+</tr>
+<tr>
+<td>Residual</td>
+<td>残差</td>
+<td>原向量与重构向量之差</td>
+</tr>
+<tr>
+<td>Silhouette</td>
+<td>轮廓系数</td>
+<td>簇内距离与到备选簇距离的相对差异</td>
+</tr>
+<tr>
+<td>Co-membership</td>
+<td>同簇关系</td>
+<td>两条不同记录归入同一簇</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>稳定性</td>
+<td>在指定扰动下保持结果的程度</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>覆盖率</td>
+<td>符合评价条件的行程中满足指定容差的比例</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">无监督学习</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

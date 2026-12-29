@@ -486,11 +486,11 @@ book1.apply_discount(<span class="nb">10</span>)    <span class="cm"># 只对 bo
 
 
 <span class="cm"># 创建一个用户对象</span>
-customer1 <span class="op">=</span> <span class="fn">Customer</span>(<span class="st">"C001"</span>, <span class="st">"陈晨晨"</span>, <span class="st">"<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f89b909d969b909d96b89d80999588949dd69b9795">[email&#160;protected]</a>"</span>)
+customer1 <span class="op">=</span> <span class="fn">Customer</span>(<span class="st">"C001"</span>, <span class="st">"陈晨晨"</span>, <span class="st">"chen@example.org"</span>)
 <span class="nb">print</span>(customer1.get_name())  <span class="cm"># "陈晨晨"</span>
 
-customer1.update_email(<span class="st">"<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e88b808d86c68b808d86a8868d9f8c8785898186c68b8785">[email&#160;protected]</a>"</span>)
-<span class="nb">print</span>(customer1.email)       <span class="cm"># "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e08388858ece8388858ea08e8597848f8d81898ece838f8d">[email&#160;protected]</a>"</span></pre>
+customer1.update_email(<span class="st">"chen.updated@example.org"</span>)
+<span class="nb">print</span>(customer1.email)       <span class="cm"># "chen.updated@example.org"</span></pre>
       </div>
     </section>
 
@@ -690,7 +690,7 @@ bookA.apply_discount(<span class="nb">20</span>)
   </main>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script>
 const bar = document.getElementById('progress-bar');
 window.addEventListener('scroll', () => {
   const h = document.documentElement;

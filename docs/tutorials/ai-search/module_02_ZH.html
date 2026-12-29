@@ -1,0 +1,177 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>步数最少还是时间最短？ · 搜索与规划</title>
+  <meta name="description" content="巡演来到一座有单向通道的剧场。长坡道直达舞台，走三条短通道却能快五分钟。追踪两种搜索次序为何给出不同答案。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">搜索与规划</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>小车必须记住什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>步数最少还是时间最短？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>A* 搜索何时必须重访房间<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>通过放宽任务条件构造启发式函数<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用前提条件与效果规划<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>为两种观测结果分别规划<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：让皮影戏准时开演<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#map"><span class="num">1</span><span class="side-t">更换场地与目标</span></a><a href="#orders"><span class="num">2</span><span class="side-t">在同一张图上运行两种次序</span></a><a href="#proof"><span class="num">3</span><span class="side-t">为何要等到取出时？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a><a href="ai-search-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">搜索与规划 · 从任务到搜索问题</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>步数最少还是时间最短？</h1>
+  <p class="module-lead">巡演来到一座有单向通道的剧场。长坡道直达舞台，走三条短通道却能快五分钟。追踪两种搜索次序为何给出不同答案。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 1 的状态与节点之分、队列与元组</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据目标选择候选节点的处理次序</li><li>记录每个状态的已知最低路径代价</li><li>说明非负代价下停止规则的依据</li></ul></section>
+  <div class="content"><span class="section-anchor" id="map"></span>
+<div class="section-header"><span class="section-num">1</span><h2>更换场地与目标</h2></div>
+<p>此后课程都使用这张新地图。新增拱门 A，可在此装片。暂设放映机已经准备好，唯一目标是从 S 到达 G。列出的通道均为单向，通行时间固定，以分钟计。小车不能同时走两条通道。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>起点</th>
+<th>终点</th>
+<th>分钟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td>G</td>
+<td>11</td>
+</tr>
+<tr>
+<td>S</td>
+<td>A</td>
+<td>4</td>
+</tr>
+<tr>
+<td>S</td>
+<td>B</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>A</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>G</td>
+<td>10</td>
+</tr>
+<tr>
+<td>A</td>
+<td>G</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>搜索边界</strong>保存已生成、等待处理的节点。广度优先搜索每次取最早加入的条目，因此深度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 的节点会在深度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 的任何节点之前取出。这样得到移动次数最少的方案，直达通道在这一标准下胜出。若比较总用时，则要看边代价之和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">g\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>发现通往已知房间的另一条路线时，已知最低代价可能降低。</p>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在同一张图上运行两种次序</h2></div>
+<p>一致代价搜索每次取出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 最小的节点。生成成本更低的到达路径时，更新代价并向堆加入新条目。旧条目可以留在堆中，取出时若与已知最低值不符就丢弃。以下路径字符串用单个字母代表房间。</p>
+<p><strong>展开</strong>一个节点就是生成它的合法后继。展开 S 后，广度优先搜索把三个子节点都看作一步可达。一致代价搜索直接比较 11、4 和 1。不妨在纸上分两栏，左栏列搜索边界，右栏记录各房间的最低到达代价。房间可以在搜索边界中出现两次，但表中只保留一个当前最低代价。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较返回路径与用时</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import deque
+from heapq import heappop, heappush
+from math import inf
+
+roads = {'S': [('G',11), ('A',4), ('B',1)],
+         'B': [('A',1), ('G',10)], 'A': [('G',4)], 'G': []}
+
+def breadth():
+    queue, seen = deque([('S',0)]), {'S'}
+    while queue:
+        path, g = queue.popleft()
+        if path[-1] == 'G':
+            return path, g
+        for dest, cost in roads[path[-1]]:
+            if dest not in seen:
+                seen.add(dest)
+                queue.append((path+dest, g+cost))
+
+def cheapest():
+    heap, best = [(0,'S')], {'S':0}
+    while heap:
+        g, path = heappop(heap)
+        room = path[-1]
+        if g != best[room]:
+            continue
+        if room == 'G':
+            return path, g
+        for dest, cost in roads[room]:
+            if g+cost &lt; best.get(dest, inf):
+                best[dest] = g+cost
+                heappush(heap, (g+cost, path+dest))
+
+print(breadth())
+print(cheapest())
+assert cheapest() == ('SBAG',6)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+<span class="py-kw">from</span> heapq <span class="py-kw">import</span> heappop, heappush
+<span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+roads = {<span class="py-str">'S'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">11</span>), (<span class="py-str">'A'</span>,<span class="py-num">4</span>), (<span class="py-str">'B'</span>,<span class="py-num">1</span>)],
+         <span class="py-str">'B'</span>: [(<span class="py-str">'A'</span>,<span class="py-num">1</span>), (<span class="py-str">'G'</span>,<span class="py-num">10</span>)], <span class="py-str">'A'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">4</span>)], <span class="py-str">'G'</span>: []}
+
+<span class="py-kw">def</span> <span class="py-def">breadth</span>():
+    queue, seen = <span class="py-fn">deque</span>([(<span class="py-str">'S'</span>,<span class="py-num">0</span>)]), {<span class="py-str">'S'</span>}
+    <span class="py-kw">while</span> queue:
+        path, g = queue.<span class="py-fn">popleft</span>()
+        <span class="py-kw">if</span> path[-<span class="py-num">1</span>] == <span class="py-str">'G'</span>:
+            <span class="py-kw">return</span> path, g
+        <span class="py-kw">for</span> dest, cost <span class="py-kw">in</span> roads[path[-<span class="py-num">1</span>]]:
+            <span class="py-kw">if</span> dest <span class="py-kw">not</span> <span class="py-kw">in</span> seen:
+                seen.<span class="py-fn">add</span>(dest)
+                queue.<span class="py-fn">append</span>((path+dest, g+cost))
+
+<span class="py-kw">def</span> <span class="py-def">cheapest</span>():
+    heap, best = [(<span class="py-num">0</span>,<span class="py-str">'S'</span>)], {<span class="py-str">'S'</span>:<span class="py-num">0</span>}
+    <span class="py-kw">while</span> heap:
+        g, path = <span class="py-fn">heappop</span>(heap)
+        room = path[-<span class="py-num">1</span>]
+        <span class="py-kw">if</span> g != best[room]:
+            <span class="py-kw">continue</span>
+        <span class="py-kw">if</span> room == <span class="py-str">'G'</span>:
+            <span class="py-kw">return</span> path, g
+        <span class="py-kw">for</span> dest, cost <span class="py-kw">in</span> roads[room]:
+            <span class="py-kw">if</span> g+cost &lt; best.<span class="py-fn">get</span>(dest, inf):
+                best[dest] = g+cost
+                <span class="py-fn">heappush</span>(heap, (g+cost, path+dest))
+
+<span class="py-bi">print</span>(<span class="py-fn">breadth</span>())
+<span class="py-bi">print</span>(<span class="py-fn">cheapest</span>())
+<span class="py-kw">assert</span> <span class="py-fn">cheapest</span>() == (<span class="py-str">'SBAG'</span>,<span class="py-num">6</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('SG', 11)
+('SBAG', 6)</code></pre></div>
+<p>展开 S 后，G 的代价为 11，A 为 4，B 为 1。展开 B 将 A 改进到 2。新的 A 给出代价为 6 的 G。在取出代价为 6 的 G 之前，代价为 4 的过期 A 条目会被丢弃。若在生成时就把房间永久标记，两次改进都会被阻止。</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">3</span><h2>为何要等到取出时？</h2></div>
+<p>假设第一个取出的目标还有更便宜的替代路径。选取一条最优路径，找到其中第一个尚未以最小代价展开的状态。若有前驱，前驱已给出一条代价最小的前缀。由于剩余边代价非负，搜索边界中必有该状态的一个节点，代价至多为这条最优路径的总成本。它理应先于目标被取出，产生矛盾，故最优性成立。搜索为何能结束？沿环返回时，环的代价至少为零，无法改进在环起点记录的代价。因此能严格改进而入队的都是不重复经过状态的简单路径。有限图中这样的路径只有有限条。</p>
+<p>堆的具体操作可参阅<a href="../data-structures-algorithms/module_04_ZH.html">优先队列与最短路径</a>。在规划中，图常常是从更大的状态描述出发，按合法动作逐步生成的。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">追踪首次改进</span></div>
+<p>展开 S 和 B 后，到达 A 的已知最小代价是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>S–B–A 花费 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1+1=2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>取代了直达的四分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">发现即停</span></div>
+<p>若一生成目标就返回，本例会浪费多少时间？重排 S 的邻居能修好吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>即使 G 排在邻居列表最后，第一次展开时也会生成代价为 11 的 G。此时尚未展开其他节点。立即返回会浪费 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">11-6=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> 分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">看似可行的捷径</span></div>
+<p>去掉直达 S–G，把 A–G 的代价改成 9。此时 S–B–G 和 S–B–A–G 都花 11。广度优先搜索一定能返回最低代价路径吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>不能。若 A 排在 B 前，A 先通过 S–A–G 发现 G，代价为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>13</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4+9=13\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">13</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>经过 B 的两条边只需 11，但广度优先搜索的已见集合将其排除。深度相同未必代价相同。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种优先级计算已用时间？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">深度</button></li><li><button type="button" class="quiz-opt" data-i="1">累计路径代价</button></li><li><button type="button" class="quiz-opt" data-i="2">最后一条边的时长</button></li></ol><div class="quiz-expl" hidden>每条通道都要计时。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么四分钟的 A 条目过期了？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">同一状态现在只需两分钟即可到达。</button></li><li><button type="button" class="quiz-opt" data-i="1">A 不是目标。</button></li><li><button type="button" class="quiz-opt" data-i="2">小车已经见过 G。</button></li></ol><div class="quiz-expl" hidden>条目应与自身状态的已知最低代价比较。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>在有限图中，哪条规则能避免零代价环反复入队？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保留所有等代价路径。</button></li><li><button type="button" class="quiz-opt" data-i="1">一生成目标就停止。</button></li><li><button type="button" class="quiz-opt" data-i="2">只有状态代价严格降低才入队。</button></li></ol><div class="quiz-expl" hidden>沿此环走一圈无法降低已存代价。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">小车必须记住什么？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">A* 搜索何时必须重访房间</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

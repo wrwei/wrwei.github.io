@@ -1,0 +1,212 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — release a print-time estimator · Supervised Learning for Tabular Data</title>
+  <meta name="description" content="The club will display an estimate beside new submissions. Stage a chronological rehearsal, lock a model choice and test the exact rule that would go live.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Supervised Learning for Tabular Data</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Minutes or a long-job flag?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which old job resembles a new one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Find a useful first split<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When should the tree stop growing?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>How much does one missing job matter?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can tomorrow's file change today's neighbour?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — release a print-time estimator<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Agree the release rule first</span></a><a href="#run"><span class="num">2</span><span class="side-t">Keep selection and testing apart</span></a><a href="#report"><span class="num">3</span><span class="side-t">Audit the trial recommendation</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a><a href="tabular-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Supervised Learning for Tabular Data · Validation and a working predictor</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — release a print-time estimator</h1>
+  <p class="module-lead">The club will display an estimate beside new submissions. Stage a chronological rehearsal, lock a model choice and test the exact rule that would go live.</p><div class="hero-chips"><span class="chip chip-time">90 min</span><span class="chip chip-needs">You need Fitted transformations, stumps and independent validation</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Compare three complete learning procedures on shared rows</li><li>Refit the chosen procedure and audit individual test predictions</li><li>Specify limits, fallback and evidence for a trial</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree the release rule first</h2></div>
+<p>Estimate minutes from print start to completion at submission. Use the six records with E’s missing size from Module 6, four later validation jobs and four still later test jobs. Assume distinct designs and an unchanged printer. These batches are separate from the depth exercise. Sheet counts are required positive integers. File sizes in kB can be missing. In this exercise the club sends jobs outside one to six sheets for manual quotation.</p>
+<p>Before looking at test outcomes, rank a constant mean, a sheet-count stump and one scaled neighbour by validation sum of squared errors. Break ties in that order. Refit the winner and the constant baseline on the ten development rows. Offer a limited trial only if test loss beats that baseline strictly and no absolute test error exceeds two minutes. These illustrative conditions authorise collecting more evidence for this printer alone.</p>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Keep selection and testing apart</h2></div>
+<p>Read the code down to the winner and predict which model will struggle with the new three-sheet job. Each fitted function carries the state it needs. The nearest-neighbour tie rule chooses the earlier row. Stump costs use exact fractions, which also avoid comparing rounded quotes at the release boundary.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Run a frozen rehearsal</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+from statistics import median
+
+train = [(1,400,6), (2,100,8), (3,1000,7),
+         (4,450,15), (5,None,14), (6,800,16)]
+valid = [(2,120,8), (3,400,7), (4,None,14), (5,300,15)]
+
+def avg(rows):
+    return F(sum(y for s,b,y in rows),len(rows))
+
+def score(model, rows):
+    return sum((model(s,b)-y)**2 for s,b,y in rows)
+
+def fit(kind, rows):
+    m = avg(rows)
+    best = lambda s,b: m
+    if kind == 'mean':
+        return best
+    sheets = sorted({s for s,b,y in rows})
+    if kind == 'stump':
+        cost = score(best, rows)
+        for a,c in zip(sheets,sheets[1:]):
+            t = F(a+c,2)
+            l = avg([r for r in rows if r[0] &lt;= t])
+            h = avg([r for r in rows if r[0] &gt; t])
+            def candidate(s,b,t=t,l=l,h=h):
+                return l if s &lt;= t else h
+            loss = score(candidate, rows)
+            if loss &lt; cost:
+                best, cost = candidate, loss
+        return best
+    assert kind == 'nearest'
+    sizes = [b for s,b,y in rows if b is not None]
+    if not sizes:
+        raise ValueError('no observed file sizes')
+    fill = F(median(sizes))
+    spans = (max(sheets)-min(sheets), max(sizes)-min(sizes))
+    def point(s,b):
+        return s, fill if b is None else b
+    def predict(s,b):
+        def distance(row):
+            return sum((F(u-v)/r)**2 for u,v,r in zip(
+                point(s,b), point(*row[:2]), spans) if r)
+        return min(rows, key=distance)[2]
+    return predict
+
+choices = ['mean','stump','nearest']
+losses = [score(fit(k,train),valid) for k in choices]
+winner = choices[losses.index(min(losses))]
+print('validation', list(map(str,losses)), winner)
+dev = train + valid
+model, base = fit(winner,dev), fit('mean',dev)
+
+test = [(1,140,7), (2,None,8), (4,600,15), (6,910,16)]
+errors = []
+for s,b,y in test:
+    quote = model(s,b)
+    errors.append(abs(quote-y))
+    print(s, float(quote), y, float(errors[-1]))
+loss, reference = score(model,test), score(base,test)
+print('test', str(loss), str(reference))
+print('trial', loss &lt; reference and max(errors) &lt;= 2)
+assert winner == 'stump' and loss == F(54,25)
+
+def estimate(s,b):
+    if type(s) is not int or not 1 &lt;= s &lt;= 6:
+        return 'manual'
+    return model(s,b)
+
+assert estimate(7,None) == 'manual'
+assert estimate(4,None) == F(74,5)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> median
+
+train = [(<span class="py-num">1</span>,<span class="py-num">400</span>,<span class="py-num">6</span>), (<span class="py-num">2</span>,<span class="py-num">100</span>,<span class="py-num">8</span>), (<span class="py-num">3</span>,<span class="py-num">1000</span>,<span class="py-num">7</span>),
+         (<span class="py-num">4</span>,<span class="py-num">450</span>,<span class="py-num">15</span>), (<span class="py-num">5</span>,<span class="py-kw">None</span>,<span class="py-num">14</span>), (<span class="py-num">6</span>,<span class="py-num">800</span>,<span class="py-num">16</span>)]
+valid = [(<span class="py-num">2</span>,<span class="py-num">120</span>,<span class="py-num">8</span>), (<span class="py-num">3</span>,<span class="py-num">400</span>,<span class="py-num">7</span>), (<span class="py-num">4</span>,<span class="py-kw">None</span>,<span class="py-num">14</span>), (<span class="py-num">5</span>,<span class="py-num">300</span>,<span class="py-num">15</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">avg</span>(rows):
+    <span class="py-kw">return</span> <span class="py-fn">F</span>(<span class="py-bi">sum</span>(y <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows),<span class="py-bi">len</span>(rows))
+
+<span class="py-kw">def</span> <span class="py-def">score</span>(model, rows):
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>((<span class="py-fn">model</span>(s,b)-y)**<span class="py-num">2</span> <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows)
+
+<span class="py-kw">def</span> <span class="py-def">fit</span>(kind, rows):
+    m = <span class="py-fn">avg</span>(rows)
+    best = <span class="py-kw">lambda</span> s,b: m
+    <span class="py-kw">if</span> kind == <span class="py-str">'mean'</span>:
+        <span class="py-kw">return</span> best
+    sheets = <span class="py-bi">sorted</span>({s <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows})
+    <span class="py-kw">if</span> kind == <span class="py-str">'stump'</span>:
+        cost = <span class="py-fn">score</span>(best, rows)
+        <span class="py-kw">for</span> a,c <span class="py-kw">in</span> <span class="py-bi">zip</span>(sheets,sheets[<span class="py-num">1</span>:]):
+            t = <span class="py-fn">F</span>(a+c,<span class="py-num">2</span>)
+            l = <span class="py-fn">avg</span>([r <span class="py-kw">for</span> r <span class="py-kw">in</span> rows <span class="py-kw">if</span> r[<span class="py-num">0</span>] &lt;= t])
+            h = <span class="py-fn">avg</span>([r <span class="py-kw">for</span> r <span class="py-kw">in</span> rows <span class="py-kw">if</span> r[<span class="py-num">0</span>] &gt; t])
+            <span class="py-kw">def</span> <span class="py-def">candidate</span>(s,b,t=t,l=l,h=h):
+                <span class="py-kw">return</span> l <span class="py-kw">if</span> s &lt;= t <span class="py-kw">else</span> h
+            loss = <span class="py-fn">score</span>(candidate, rows)
+            <span class="py-kw">if</span> loss &lt; cost:
+                best, cost = candidate, loss
+        <span class="py-kw">return</span> best
+    <span class="py-kw">assert</span> kind == <span class="py-str">'nearest'</span>
+    sizes = [b <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-kw">if</span> <span class="py-kw">not</span> sizes:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'no observed file sizes'</span>)
+    fill = <span class="py-fn">F</span>(<span class="py-fn">median</span>(sizes))
+    spans = (<span class="py-bi">max</span>(sheets)-<span class="py-bi">min</span>(sheets), <span class="py-bi">max</span>(sizes)-<span class="py-bi">min</span>(sizes))
+    <span class="py-kw">def</span> <span class="py-def">point</span>(s,b):
+        <span class="py-kw">return</span> s, fill <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> b
+    <span class="py-kw">def</span> <span class="py-def">predict</span>(s,b):
+        <span class="py-kw">def</span> <span class="py-def">distance</span>(row):
+            <span class="py-kw">return</span> <span class="py-bi">sum</span>((<span class="py-fn">F</span>(u-v)/r)**<span class="py-num">2</span> <span class="py-kw">for</span> u,v,r <span class="py-kw">in</span> <span class="py-bi">zip</span>(
+                <span class="py-fn">point</span>(s,b), <span class="py-fn">point</span>(*row[:<span class="py-num">2</span>]), spans) <span class="py-kw">if</span> r)
+        <span class="py-kw">return</span> <span class="py-bi">min</span>(rows, key=distance)[<span class="py-num">2</span>]
+    <span class="py-kw">return</span> predict
+
+choices = [<span class="py-str">'mean'</span>,<span class="py-str">'stump'</span>,<span class="py-str">'nearest'</span>]
+losses = [<span class="py-fn">score</span>(<span class="py-fn">fit</span>(k,train),valid) <span class="py-kw">for</span> k <span class="py-kw">in</span> choices]
+winner = choices[losses.<span class="py-fn">index</span>(<span class="py-bi">min</span>(losses))]
+<span class="py-bi">print</span>(<span class="py-str">'validation'</span>, <span class="py-bi">list</span>(<span class="py-bi">map</span>(str,losses)), winner)
+dev = train + valid
+model, base = <span class="py-fn">fit</span>(winner,dev), <span class="py-fn">fit</span>(<span class="py-str">'mean'</span>,dev)
+
+test = [(<span class="py-num">1</span>,<span class="py-num">140</span>,<span class="py-num">7</span>), (<span class="py-num">2</span>,<span class="py-kw">None</span>,<span class="py-num">8</span>), (<span class="py-num">4</span>,<span class="py-num">600</span>,<span class="py-num">15</span>), (<span class="py-num">6</span>,<span class="py-num">910</span>,<span class="py-num">16</span>)]
+errors = []
+<span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> test:
+    quote = <span class="py-fn">model</span>(s,b)
+    errors.<span class="py-fn">append</span>(<span class="py-bi">abs</span>(quote-y))
+    <span class="py-bi">print</span>(s, <span class="py-bi">float</span>(quote), y, <span class="py-bi">float</span>(errors[-<span class="py-num">1</span>]))
+loss, reference = <span class="py-fn">score</span>(model,test), <span class="py-fn">score</span>(base,test)
+<span class="py-bi">print</span>(<span class="py-str">'test'</span>, <span class="py-bi">str</span>(loss), <span class="py-bi">str</span>(reference))
+<span class="py-bi">print</span>(<span class="py-str">'trial'</span>, loss &lt; reference <span class="py-kw">and</span> <span class="py-bi">max</span>(errors) &lt;= <span class="py-num">2</span>)
+<span class="py-kw">assert</span> winner == <span class="py-str">'stump'</span> <span class="py-kw">and</span> loss == <span class="py-fn">F</span>(<span class="py-num">54</span>,<span class="py-num">25</span>)
+
+<span class="py-kw">def</span> <span class="py-def">estimate</span>(s,b):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(s) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">1</span> &lt;= s &lt;= <span class="py-num">6</span>:
+        <span class="py-kw">return</span> <span class="py-str">'manual'</span>
+    <span class="py-kw">return</span> <span class="py-fn">model</span>(s,b)
+
+<span class="py-kw">assert</span> <span class="py-fn">estimate</span>(<span class="py-num">7</span>,<span class="py-kw">None</span>) == <span class="py-str">'manual'</span>
+<span class="py-kw">assert</span> <span class="py-fn">estimate</span>(<span class="py-num">4</span>,<span class="py-kw">None</span>) == <span class="py-fn">F</span>(<span class="py-num">74</span>,<span class="py-num">5</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>validation ['50', '2', '66'] stump
+1 7.2 7 0.2
+2 7.2 8 0.8
+4 14.8 15 0.2
+6 14.8 16 1.2
+test 54/25 66
+trial True</code></pre></div>
+<p>The validation stump makes two one-minute errors. The nearest neighbour of the new three-sheet job is D. Predicting 15 instead of 7 accounts for 64 of the neighbour model’s 66 squared minutes. Refitting keeps the split at 3.5 and changes the small-job mean to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mi mathvariant="normal">/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">36/5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">36/5</span></span></span></span> and the large-job mean to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>74</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">74/5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">74/5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Default arguments in <code>candidate</code> preserve each threshold and both means as the loop continues. Without them a saved function could silently use the last candidate.</p>
+</div>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Audit the trial recommendation</h2></div>
+<p>Test loss is 2.16 squared minutes against 66. The largest absolute error is 1.2 minutes. Both conditions pass. The four cases include no three-sheet or five-sheet jobs. Keep the outcome provisional. Log the submitted features, fitted version, quote and eventual duration. Return to manual estimates after a printer change until new evidence is available.</p>
+<p>Submit a data dictionary with availability times, a diagram of the three batches, a fitted rule and a per-job error table. Test the wrapper at both endpoints, just outside them and with a missing sheet count. Add a new hypothetical test case that breaks just one condition. Explain why changing the rule after reading that case would require fresh evidence. Include a plan to compare errors on missing-size and complete jobs during the trial.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Recover the small-job quote</span></div>
+<p>Which durations enter the final left leaf?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The original 6, 8 and 7 join validation values 8 and 7. Divide 36 by five to obtain 7.2 minutes.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">One more job</span></div>
+<p>Append a five-sheet job taking 18 minutes to the frozen test as a sensitivity check. Which condition fails?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The quote is 14.8, missing by 3.2. Loss rises to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.16</mn><mo>+</mo><msup><mn>3.2</mn><mn>2</mn></msup><mo>=</mo><mn>12.4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2.16+3.2^2=12.4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2.16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">3.</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12.4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The baseline rises to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>66</mn><mo>+</mo><msup><mn>7</mn><mn>2</mn></msup><mo>=</mo><mn>115</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">66+7^2=115\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">66</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">7</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">115</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Relative performance still passes but the individual error limit fails. Preserve the original report separately.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Hide a repeated design</span></div>
+<p>Two test files turn out to be minor revisions of training designs. The intended trial is for unseen designs. Repair the experiment.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Create a design-family key from provenance before scoring. At each date check whether a family was already observed. Evaluate new families separately on later submissions and keep revisions in a separate report. If earlier validation mixed the two tasks, repeat selection under the new rule and reserve a fresh test period. Deleting just the largest errors would select on outcomes.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>When may the validation rows join fitting here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Before comparing candidates</button></li><li><button type="button" class="quiz-opt" data-i="1">After locking the model choice</button></li><li><button type="button" class="quiz-opt" data-i="2">Only after reading test outcomes</button></li></ol><div class="quiz-expl" hidden>The final comparison uses a separate batch.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What should a seven-sheet query receive?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Manual quotation</button></li><li><button type="button" class="quiz-opt" data-i="1">An automatic 14.8 minutes</button></li><li><button type="button" class="quiz-opt" data-i="2">The longest test duration</button></li></ol><div class="quiz-expl" hidden>The operating rule restricts the supported range.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does passing the gate support?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Promising every future error is small</button></li><li><button type="button" class="quiz-opt" data-i="1">Launching on any printer</button></li><li><button type="button" class="quiz-opt" data-i="2">A limited trial with logging</button></li></ol><div class="quiz-expl" hidden>Four observations leave many workloads untested.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can tomorrow's file change today's neighbour?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,171 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>通过放宽任务条件构造启发式函数 · 搜索与规划</title>
+  <meta name="description" content="小车六分钟能到舞台，还得上弦、装片并启动放映。哪些下界可以放心相加？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">搜索与规划</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>小车必须记住什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>步数最少还是时间最短？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>A* 搜索何时必须重访房间<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>通过放宽任务条件构造启发式函数<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用前提条件与效果规划<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>为两种观测结果分别规划<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：让皮影戏准时开演<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#relax"><span class="num">1</span><span class="side-t">两个更简单的问题</span></a><a href="#partition"><span class="num">2</span><span class="side-t">核查代价分配</span></a><a href="#maximum"><span class="num">3</span><span class="side-t">如果代价重叠</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a><a href="ai-search-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">搜索与规划 · 启发式函数与下界</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>通过放宽任务条件构造启发式函数</h1>
+  <p class="module-lead">小车六分钟能到舞台，还得上弦、装片并启动放映。哪些下界可以放心相加？</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 可采纳性、一致性与剧场单向地图</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>通过求解简单问题为复杂问题确定下界</li><li>通过检查投影后的动作证明一致性</li><li>避免重复计算同一动作的代价</li></ul></section>
+  <div class="content"><span class="section-anchor" id="relax"></span>
+<div class="section-header"><span class="section-num">1</span><h2>两个更简单的问题</h2></div>
+<p>回到<a href="module_02_ZH.html#map">剧场地图</a>。小车从 S 出发，发条未上紧，片盘为空。在 B 上弦需两分钟，在 A 装入位置已知的幻灯片需一分钟。在 G 启动放映需两分钟，且两项准备都已完成。准备效果会保留。一次只能做一个动作。</p>
+<p><strong>松弛</strong>通过去掉限制或降低代价，使原问题的每个解都能对应到一个代价不更高的松弛问题解。松弛问题的最优代价就是下界。可以把当前任务投影到两种较小的描述上。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>投影</th>
+<th>保留</th>
+<th>免费或忽略</th>
+<th>在 S 的下界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行程</td>
+<td>前往 G 的有向移动</td>
+<td>全部放映机操作</td>
+<td>6</td>
+</tr>
+<tr>
+<td>作业</td>
+<td>未完成的准备与启动</td>
+<td>移动和房间限制</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>行程部分从距离为零的 G 开始，逆向处理房间。在 B 比较直达 G 与经 A 前往 G 的代价，取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo stretchy="false">)</mo><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\min(10,1+4)=5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若发条和装片标志分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo separator="true">,</mo><mi>l</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">w,l\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>取值属于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\{0,1\}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>则放映开始前剩余作业在松弛问题中的代价为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>l</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2(1-w)+(1-l)+2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+<span class="section-anchor" id="partition"></span>
+<div class="section-header"><span class="section-num">2</span><h2>核查代价分配</h2></div>
+<p>对任一实际完成方案，两个下界分别约束互不重叠的代价部分，因此相加仍可采纳。更一般地，把实际代价为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 的每一步分给各投影非负份额 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c_i\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mo>≤</mo><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\sum_i c_i\le c\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若投影后的各步都满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>≤</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">h_i(x)\le c_i+h_i(y)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>将不等式相加即可证明总和具有一致性。这里移动不会完成准备，准备也不会移动小车，因而能这样分配。</p>
+<p>投影中的精确距离为什么满足相应不等式？从投影状态出发，先执行投影后的动作，再从后继走代价最小的后续路径。最优方案不可能比这条路线更贵。若某个实际步骤不改变投影状态，就可以在该投影中省略它。比如在行程投影中，B–A 花费一分钟，距离从五降到四。在 B 上弦时距离仍为五，分给行程的代价为零。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用准确完成代价核对下界</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from functools import cache
+from itertools import product
+from math import inf
+
+roads = {'S': [('G',11), ('A',4), ('B',1)],
+         'B': [('A',1), ('G',10)], 'A': [('G',4)], 'G': []}
+travel = {'G':0}
+for x in 'ABS':
+    travel[x] = min(c + travel[y] for y,c in roads[x])
+
+def bound(state):
+    if state is None:
+        return 0
+    room, wound, loaded = state
+    return travel[room] + 2*(1-wound) + (1-loaded) + 2
+
+def steps(state):
+    room, w, l = state
+    for dest,c in roads[room]:
+        yield c, (dest,w,l)
+    if room == 'B' and not w:
+        yield 2, ('B',1,l)
+    if room == 'A' and not l:
+        yield 1, ('A',w,1)
+    if room == 'G' and w and l:
+        yield 2, None
+
+@cache
+def exact(state):
+    if state is None:
+        return 0
+    return min((c+exact(y) for c,y in steps(state)), default=inf)
+
+for x in product('SBAG', [0,1], [0,1]):
+    assert bound(x) &lt;= exact(x)
+    assert all(bound(x) &lt;= c+bound(y) for c,y in steps(x))
+print(travel)
+for x in [('S',0,0), ('B',1,0), ('A',0,1), ('G',1,1)]:
+    print(x, bound(x), exact(x))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> functools <span class="py-kw">import</span> cache
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+<span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+roads = {<span class="py-str">'S'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">11</span>), (<span class="py-str">'A'</span>,<span class="py-num">4</span>), (<span class="py-str">'B'</span>,<span class="py-num">1</span>)],
+         <span class="py-str">'B'</span>: [(<span class="py-str">'A'</span>,<span class="py-num">1</span>), (<span class="py-str">'G'</span>,<span class="py-num">10</span>)], <span class="py-str">'A'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">4</span>)], <span class="py-str">'G'</span>: []}
+travel = {<span class="py-str">'G'</span>:<span class="py-num">0</span>}
+<span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-str">'ABS'</span>:
+    travel[x] = <span class="py-bi">min</span>(c + travel[y] <span class="py-kw">for</span> y,c <span class="py-kw">in</span> roads[x])
+
+<span class="py-kw">def</span> <span class="py-def">bound</span>(state):
+    <span class="py-kw">if</span> state <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">return</span> <span class="py-num">0</span>
+    room, wound, loaded = state
+    <span class="py-kw">return</span> travel[room] + <span class="py-num">2</span>*(<span class="py-num">1</span>-wound) + (<span class="py-num">1</span>-loaded) + <span class="py-num">2</span>
+
+<span class="py-kw">def</span> <span class="py-def">steps</span>(state):
+    room, w, l = state
+    <span class="py-kw">for</span> dest,c <span class="py-kw">in</span> roads[room]:
+        <span class="py-kw">yield</span> c, (dest,w,l)
+    <span class="py-kw">if</span> room == <span class="py-str">'B'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> w:
+        <span class="py-kw">yield</span> <span class="py-num">2</span>, (<span class="py-str">'B'</span>,<span class="py-num">1</span>,l)
+    <span class="py-kw">if</span> room == <span class="py-str">'A'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> l:
+        <span class="py-kw">yield</span> <span class="py-num">1</span>, (<span class="py-str">'A'</span>,w,<span class="py-num">1</span>)
+    <span class="py-kw">if</span> room == <span class="py-str">'G'</span> <span class="py-kw">and</span> w <span class="py-kw">and</span> l:
+        <span class="py-kw">yield</span> <span class="py-num">2</span>, <span class="py-kw">None</span>
+
+@cache
+<span class="py-kw">def</span> <span class="py-def">exact</span>(state):
+    <span class="py-kw">if</span> state <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">return</span> <span class="py-num">0</span>
+    <span class="py-kw">return</span> <span class="py-bi">min</span>((c+<span class="py-fn">exact</span>(y) <span class="py-kw">for</span> c,y <span class="py-kw">in</span> <span class="py-fn">steps</span>(state)), default=inf)
+
+<span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'SBAG'</span>, [<span class="py-num">0</span>,<span class="py-num">1</span>], [<span class="py-num">0</span>,<span class="py-num">1</span>]):
+    <span class="py-kw">assert</span> <span class="py-fn">bound</span>(x) &lt;= <span class="py-fn">exact</span>(x)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-fn">bound</span>(x) &lt;= c+<span class="py-fn">bound</span>(y) <span class="py-kw">for</span> c,y <span class="py-kw">in</span> <span class="py-fn">steps</span>(x))
+<span class="py-bi">print</span>(travel)
+<span class="py-kw">for</span> x <span class="py-kw">in</span> [(<span class="py-str">'S'</span>,<span class="py-num">0</span>,<span class="py-num">0</span>), (<span class="py-str">'B'</span>,<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-str">'A'</span>,<span class="py-num">0</span>,<span class="py-num">1</span>), (<span class="py-str">'G'</span>,<span class="py-num">1</span>,<span class="py-num">1</span>)]:
+    <span class="py-bi">print</span>(x, <span class="py-fn">bound</span>(x), <span class="py-fn">exact</span>(x))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>{'G': 0, 'A': 4, 'B': 5, 'S': 6}
+('S', 0, 0) 11 11
+('B', 1, 0) 8 8
+('A', 0, 1) 8 inf
+('G', 1, 1) 2 2</code></pre></div>
+<p>这里 <code>None</code> 表示已经开演。地图无环，每次非移动动作又都能完成一项新工作，因此精确递归会终止。程序检查了开演前全部十六种组合，包括从 S 无法到达的状态。初始下界 11 可以达到。在 A 发条还没上紧时，即使已没有合法路线返回 B，下界仍然有限。松弛可能掩盖死路。</p>
+</div>
+<span class="section-anchor" id="maximum"></span>
+<div class="section-header"><span class="section-num">3</span><h2>如果代价重叠</h2></div>
+<p>若两个估计都计入到达 G 的代价，即使各自可采纳，相加也可能超过共用路线的实际成本。取最大值总是可采纳。若两者都一致，最大值也一致，因为每个函数在后继状态的估计都不超过该处的最大值。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">准备了一半</span></div>
+<p>小车在 B，发条已上紧，片盘为空。求相加后的下界。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>行程至少五分钟，装片和启动共三分钟。合计八分钟，在 B–A–G 路上依次完成这些操作即可达到。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">重复计费</span></div>
+<p>若在 S 已完成两项准备，一个估计只算行程，另一个算行程加启动。怎样组合才可采纳？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两者分别为 6 和 8。相加得到 14，重复计算行程，超过实际的 8。取最大值得 8。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">合并动作</span></div>
+<p>新机构可在 B–A 途中上弦，总共只需两分钟。找出旧下界失效的例子并修正分配。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>在 B 且两项均未准备时，旧估计为 10。合并动作、装片、移动和启动只需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2+1+4+2=9\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">9</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>合并动作给行程和上弦各分配一分钟。所有状态中未完成上弦的作业估计都降为一。这也适用于原来的两分钟上弦动作。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么放宽地点限制能得到下界？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有松弛方案都变为合法方案。</button></li><li><button type="button" class="quiz-opt" data-i="1">每个真实方案都仍可表示且代价不增加。</button></li><li><button type="button" class="quiz-opt" data-i="2">所有松弛方案代价相同。</button></li></ol><div class="quiz-expl" hidden>松弛问题的最优代价不会超过投影后的真实方案代价。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>组合两个可采纳的下界时，哪项操作总是安全？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">取最大值</button></li><li><button type="button" class="quiz-opt" data-i="1">相加</button></li><li><button type="button" class="quiz-opt" data-i="2">较小者的两倍</button></li></ol><div class="quiz-expl" hidden>两个下界各自都不超过最优代价。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>输出中状态 <code>('A', 0, 1)</code> 的下界为 8，精确代价却为无穷大。下界掩盖了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有昂贵的解</button></li><li><button type="button" class="quiz-opt" data-i="1">必然一致的和</button></li><li><button type="button" class="quiz-opt" data-i="2">真实目标不可达</button></li></ol><div class="quiz-expl" hidden>忽略地点限制后，即使离开 B 也能上弦。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">A* 搜索何时必须重访房间</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">用前提条件与效果规划</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

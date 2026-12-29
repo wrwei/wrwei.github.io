@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Where does a dense group end? · Unsupervised Learning</title>
+  <meta name="description" content="A rare long journey sits apart from two popular bands. Change a radius and watch a group disappear, expand or join another.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Unsupervised Learning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a similar ride?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two centres for seven journeys<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A hierarchy of replay sets<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Where does a dense group end?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What survives a projection?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can we trust a grouping without labels?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — choose two journeys to replay<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#core"><span class="num">1</span><span class="side-t">Count observations inside a radius</span></a><a href="#trace"><span class="num">2</span><span class="side-t">Trace a neighbourhood with a one-kilometre radius</span></a><a href="#sampling"><span class="num">3</span><span class="side-t">Check the sampling process</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a><a href="unsupervised-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Unsupervised Learning · Neighbourhoods and projections</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Where does a dense group end?</h1>
+  <p class="module-lead">A rare long journey sits apart from two popular bands. Change a radius and watch a group disappear, expand or join another.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need Distances, sets and graph paths</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Identify core, border and noise points</li><li>Connect only eligible neighbours</li><li>Test a density rule against a changing sample</li></ul></section>
+  <div class="content"><span class="section-anchor" id="core"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Count observations inside a radius</h2></div>
+<p>The library wants recurring test conditions and a separate review list. DBSCAN uses a radius <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> and a minimum count <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The closed neighbourhood <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mi>j</mi><mo>:</mo><mi>d</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>≤</mo><mi>ε</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">N_i=\{j:d(x_i,x_j)\le\varepsilon\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ε</span><span class="mclose">}</span></span></span></span> includes the observation itself. A <strong>core</strong> point has at least <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> rows in its neighbourhood. Draw edges between core points within the radius and take connected components. Each component is the core of one cluster.</p>
+<p>Attach a non-core point within the radius of a core as a <strong>border</strong> point. It cannot extend the chain. If two components could claim it, the assignment may depend on processing order. Everything else is <strong>noise</strong> under these settings. Keep its record for inspection.</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Trace a neighbourhood with a one-kilometre radius</h2></div>
+<p>For 1, 2, 3, 6, 7, 8 and 16 km, set <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varepsilon=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> km and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">m=3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Counts are 2, 3, 2, 2, 3, 2 and 1. Only 2 and 7 are core. They cannot reach one another and each takes its two neighbours. Increasing the radius to 3 makes 3 and 6 adjacent cores, joining the two bands.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Expand components in record order</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def groups(xs, radius, minimum):
+    near = [{j for j, y in enumerate(xs) if abs(x-y) &lt;= radius} for x in xs]
+    core = {i for i, row in enumerate(near) if len(row) &gt;= minimum}
+    unseen = core.copy()
+    labels = [-1]*len(xs)
+    count = 0
+    while unseen:
+        queue = [min(unseen)]
+        unseen.remove(queue[0])
+        for i in queue:
+            for j in sorted(near[i]):
+                if labels[j] == -1:
+                    labels[j] = count
+                if j in unseen:
+                    unseen.remove(j)
+                    queue.append(j)
+        count += 1
+    return sorted(core), labels
+
+xs = [1, 2, 3, 6, 7, 8, 16]
+for radius in (1, 2, 3):
+    print(radius, groups(xs, radius, 3))
+assert groups(xs, 1, 3)[1] == [0, 0, 0, 1, 1, 1, -1]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">groups</span>(xs, radius, minimum):
+    near = [{j <span class="py-kw">for</span> j, y <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(xs) <span class="py-kw">if</span> <span class="py-bi">abs</span>(x-y) &lt;= radius} <span class="py-kw">for</span> x <span class="py-kw">in</span> xs]
+    core = {i <span class="py-kw">for</span> i, row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(near) <span class="py-kw">if</span> <span class="py-bi">len</span>(row) &gt;= minimum}
+    unseen = core.<span class="py-fn">copy</span>()
+    labels = [-<span class="py-num">1</span>]*<span class="py-bi">len</span>(xs)
+    count = <span class="py-num">0</span>
+    <span class="py-kw">while</span> unseen:
+        queue = [<span class="py-bi">min</span>(unseen)]
+        unseen.<span class="py-fn">remove</span>(queue[<span class="py-num">0</span>])
+        <span class="py-kw">for</span> i <span class="py-kw">in</span> queue:
+            <span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">sorted</span>(near[i]):
+                <span class="py-kw">if</span> labels[j] == -<span class="py-num">1</span>:
+                    labels[j] = count
+                <span class="py-kw">if</span> j <span class="py-kw">in</span> unseen:
+                    unseen.<span class="py-fn">remove</span>(j)
+                    queue.<span class="py-fn">append</span>(j)
+        count += <span class="py-num">1</span>
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(core), labels
+
+xs = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">6</span>, <span class="py-num">7</span>, <span class="py-num">8</span>, <span class="py-num">16</span>]
+<span class="py-kw">for</span> radius <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>):
+    <span class="py-bi">print</span>(radius, <span class="py-fn">groups</span>(xs, radius, <span class="py-num">3</span>))
+<span class="py-kw">assert</span> <span class="py-fn">groups</span>(xs, <span class="py-num">1</span>, <span class="py-num">3</span>)[<span class="py-num">1</span>] == [<span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">1</span>, <span class="py-num">1</span>, -<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>1 ([1, 4], [0, 0, 0, 1, 1, 1, -1])
+2 ([0, 1, 2, 3, 4, 5], [0, 0, 0, 1, 1, 1, -1])
+3 ([0, 1, 2, 3, 4, 5], [0, 0, 0, 0, 0, 0, -1])</code></pre></div>
+<p>The search tracks row indices so repeated distances count separately. The first component reaching a shared border keeps it. The all-pairs search is suitable for this small audit. Storing every neighbour set can require quadratic space.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="ride-density"></div><div class="widget-caption">
+<p>Each bar shows a neighbourhood count, with a horizontal line at the minimum. Try radii 1, 2 and 3 with the minimum at 3. Then set the radius to 2 and move the last ride from 16 to 10. Which ride changes from noise to border without becoming core?</p>
+</div></div>
+<span class="section-anchor" id="sampling"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check the sampling process</h2></div>
+<p>A duplicated upload can create artificial density. Distinguish different loans of equal length from repeated imports of one loan. Compare equal observation windows. When a busy route and a sparse route need different radii, one global threshold can join the first too readily or discard the second. Publish coverage along with the clusters.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Raise the count</span></div>
+<p>What survives at radius 1 and minimum 4 for the original seven rides?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The largest neighbourhood has three members. Without a core there can be no border, so all seven count as noise.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Move the last ride</span></div>
+<p>Set the final ride to 10 and the minimum to 3. At what smallest integer radius does this ride become core?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At radius 2 only 8 and 10 qualify. At radius 3 the ride of 7 also enters the neighbourhood. The required radius is 3.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A shared border</span></div>
+<p>Use 1, 2, 2, 3, 5, 7, 8, 8, 9 with radius 2 and minimum 4. Does 5 join the two sides? Identify the ambiguous assignment.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The neighbourhood of 5 contains only 3, 5 and 7. Both 3 and 7 have five neighbours including themselves. Their gap is 4 and no core crosses it. Point 5 can be assigned to either side as a border. It cannot join the components.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which point can propagate a connection?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Any attached point</button></li><li><button type="button" class="quiz-opt" data-i="1">A core point</button></li><li><button type="button" class="quiz-opt" data-i="2">Every point near a border</button></li></ol><div class="quiz-expl" hidden>Expansion uses the neighbourhoods of core points.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>At fixed minimum, what can widening the radius do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Turn noise into a core point</button></li><li><button type="button" class="quiz-opt" data-i="1">Remove a core point’s own record</button></li><li><button type="button" class="quiz-opt" data-i="2">Reduce every neighbourhood count</button></li></ol><div class="quiz-expl" hidden>A larger closed ball contains the smaller one.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>The long ride was labelled noise. What conclusion follows?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It was never ridden</button></li><li><button type="button" class="quiz-opt" data-i="1">The tyre needs replacing</button></li><li><button type="button" class="quiz-opt" data-i="2">It is outside core neighbourhoods at these settings</button></li></ol><div class="quiz-expl" hidden>Density measures local support under a particular representation.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">A hierarchy of replay sets</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">What survives a projection?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

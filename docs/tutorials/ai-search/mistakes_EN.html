@@ -1,0 +1,34 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes in search and planning · Search and Planning</title>
+  <meta name="description" content="Reproduce the smallest trace that exhibits the fault before changing the search algorithm.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Search and Planning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What must the cart remember?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Fewest moves or shortest time?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When A* must revisit a room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build a heuristic by relaxing the task<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Plan with preconditions and effects<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Plan for both answers to a question<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — open the shadow show on time<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#search"><span class="num">1</span><span class="side-t">A good route disappears</span></a><a href="#plans"><span class="num">2</span><span class="side-t">A plan looks better on paper</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a><a href="ai-search-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Search and Planning · Reference</div>
+  <h1 class="module-title">Common mistakes in search and planning</h1>
+  <p class="module-lead">Reproduce the smallest trace that exhibits the fault before changing the search algorithm.</p></div>
+  <div class="content"><span class="section-anchor" id="search"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A good route disappears</h2></div>
+<p><strong>Winding makes no difference.</strong> Compare the state keys immediately before and after winding at <a href="module_01_EN.html#histories">the bench</a>. A key containing only the room removes the very action the goal requires.</p>
+<p><strong>The first solution takes eleven minutes just to travel.</strong> Check whether the search counts edges or stops as soon as a goal is generated. On the <a href="module_02_EN.html#orders">hall map</a> the best goal cost improves from eleven to six while the goal waits.</p>
+<p><em><em>The estimate never overstates the time but A</em> returns eight.</em>* Inspect <a href="module_03_EN.html#reopen">B–A</a>. A drop of five in an estimate over a one-minute edge breaks consistency. Reopen A when a cheaper prefix arrives. Also check the stopping rule if a goal was generated early.</p>
+<p><strong>Two good estimates add up to an impossible bound.</strong> Mark the operations charged by each estimate. If both charge travel, try their <a href="module_04_EN.html#maximum">maximum</a> or show how every step’s cost is split between the estimates.</p>
+<span class="section-anchor" id="plans"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A plan looks better on paper</h2></div>
+<p><strong>The cart can wind at a room it has left.</strong> Check the deletion of the previous location. A <a href="module_05_EN.html#forward">delete relaxation</a> may help estimate costs but can retain contradictory locations. Replay each proposed action with all deletions enabled.</p>
+<p><strong>Two separate worlds both admit quick solutions.</strong> Lay the two traces side by side. If the plans first disagree before any <a href="module_06_EN.html#order">distinguishing observation</a>, the operator lacks the information to choose between them.</p>
+<p><strong>Both tests finish on time, so the plan must be optimal.</strong> Check that every possible outcome has a continuation and that the clock includes starting the projector. Then derive a <a href="module_07_EN.html#bound">lower bound</a> applying to all policies, including those that skip the scan.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Search and Planning</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

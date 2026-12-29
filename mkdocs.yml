@@ -192,13 +192,22 @@ nav:
         - Systems of Systems and Resilience: tutorials/systems-of-systems/index.html
     - Artificial Intelligence:
       - tutorials/artificial-intelligence/index.md
-      - "AI: From Machine Learning to Large Language Models": tutorials/ai/index.html
-      - Reinforcement Learning: tutorials/rl/index.html
-      - Foundation Models and Pre-training: tutorials/llm/index.html
-      - Pretraining in Practice: tutorials/pretrain/index.html
-      - Systems for AI: tutorials/ai-systems/index.html
-      - GPU Kernels with Triton: tutorials/triton/index.html
-      - AI Agents: tutorials/agent/index.html
+      - A path through artificial intelligence: tutorials/artificial-intelligence/study-path/index.md
+      - Machine learning foundations:
+        - "AI: From Machine Learning to Large Language Models": tutorials/ai/index.html
+        - Supervised Learning for Tabular Data: tutorials/tabular-learning/index.html
+        - Unsupervised Learning: tutorials/unsupervised-learning/index.html
+        - Evaluating Machine Learning Models: tutorials/model-evaluation/index.html
+      - Decision-making and agents:
+        - Search and Planning: tutorials/ai-search/index.html
+        - Reinforcement Learning: tutorials/rl/index.html
+        - AI Agents: tutorials/agent/index.html
+      - Language models and training:
+        - Foundation Models and Pre-training: tutorials/llm/index.html
+        - Pretraining in Practice: tutorials/pretrain/index.html
+      - Systems and performance:
+        - Systems for AI: tutorials/ai-systems/index.html
+        - GPU Kernels with Triton: tutorials/triton/index.html
   - More:
     - Mentors: mentors.md
     - Friends & Collaborators: friends.md

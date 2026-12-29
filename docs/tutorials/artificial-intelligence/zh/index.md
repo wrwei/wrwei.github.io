@@ -1,0 +1,84 @@
+---
+icon: material/brain
+template: formal-methods-zh.html
+---
+
+# 人工智能
+
+[English](../index.md){ hreflang=en } · [人工智能学习路线](../study-path/zh/index.md)
+
+第一次训练模型，可以从机器学习基础开始。想判断预测是否可信、做决策、训练语言模型或加速计算，可以先试做学习路线中的问题。需要补充数学基础时，可参考[AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html)。
+
+## 机器学习基础
+
+### 从机器学习到大语言模型
+
+**10 个模块** · [English](../../ai/index.html) · [中文](../../ai/index_ZH.html)
+
+从线性预测器到神经网络和 Transformer，学习训练和评估模型。通过推导、CPU 实验、交互演示、论文导读与习题详解，探索预训练、后训练和推理服务。每个模块建议预留 10 至 15 小时。
+
+### 表格数据的监督学习
+
+**7 个模块** · [English](../../tabular-learning/index.html) · [中文](../../tabular-learning/index_ZH.html)
+
+预测印制原型卡片所需的时间。从基线出发，比较近邻方法与决策树，检验组合多个预测器能否带来改进。
+
+### 无监督学习
+
+**7 个模块** · [English](../../unsupervised-learning/index.html) · [中文](../../unsupervised-learning/index_ZH.html)
+
+没有现成标签，怎样比较货运自行车的行程？探索单位、距离和数据表示方式怎样改变聚类结果以及可以得出的结论。
+
+### 机器学习模型评估
+
+**7 个模块** · [English](../../model-evaluation/index.html) · [中文](../../model-evaluation/index_ZH.html)
+
+决定哪些图书请求需要转给工作人员。检查信息泄漏，给请求排序，评估预测概率，抽查漏报，并为两家分馆的决策提供依据。
+
+## 决策与智能体
+
+### 搜索与规划
+
+**7 个模块** · [English](../../ai-search/index.html) · [中文](../../ai-search/index_ZH.html)
+
+帮巡演的皮影戏班把放映机送上舞台。比较路线，推导代价下界，在不知道幻灯片位置的情况下制定仍可执行的计划。
+
+### 强化学习
+
+**12 个模块** · [English](../../rl/index.html) · [中文](../../rl/index_ZH.html)
+
+研究智能体如何利用奖励改进决策。从多臂老虎机和马尔可夫决策过程出发，学习 Q 学习、策略梯度和规划，并联系语言模型后训练。可以尝试交互式网格世界并运行 NumPy 示例。
+
+### 构建 AI 智能体
+
+**15 个模块** · [English](../../agent/index.html) · [中文](../../agent/index_ZH.html)
+
+构建能调用工具、检索信息、跟踪先前工作的智能体。学习如何通过 MCP 连接服务、协调多个智能体、评估行为并部署应用。
+
+## 语言模型与训练
+
+### 基础模型与预训练
+
+**20 个模块** · [English](../../llm/index.html) · [中文](../../llm/index_ZH.html)
+
+从词元化和数据筛选，到训练、评估与适配，跟踪语言模型的全过程。使用熵已知的合成语言衡量模型学到了多少。后续模块探讨现代解码器、长上下文与训练成本。
+
+### 预训练实战
+
+**12 个模块** · [English](../../pretrain/index.html) · [中文](../../pretrain/index_ZH.html)
+
+用 PyTorch 构建能断点续训并在多台设备间分配工作的训练器。用 CPU 进程测试并行训练策略，再规划和评估一项用八张 GPU 训练 1.24 亿参数模型的任务。
+
+## 系统与性能
+
+### AI 系统
+
+**8 个模块** · [English](../../ai-systems/index.html) · [中文](../../ai-systems/index_ZH.html)
+
+追踪一个训练步如何经过 Python 工作进程、队列、GPU 核函数与设备间通信。用交互示例研究竞态条件、内存访问和集合通信。
+
+### 用 Triton 编写 GPU kernel
+
+**12 个模块** · [English](../../triton/index.html) · [中文](../../triton/index_ZH.html)
+
+编写用于矩阵乘法、softmax、归一化和 FlashAttention 的核函数。与 PyTorch 的结果对照，研究编译器输出并测量性能。最后把核函数集成到一次训练中。

@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>表格学习术语表 · 表格数据的监督学习</title>
+  <meta name="description" content="结合印刷日志上的操作理解每个术语。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">表格数据的监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测分钟数还是标记长任务？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪项旧任务最像新任务？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>寻找有效的第一次划分<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>树长到多大应该停止？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>少一项任务会有多大影响？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>明天的文件能改变今天的邻居吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——发布印刷耗时估计器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#rows"><span class="num">1</span><span class="side-t">数据行与规则</span></a><a href="#fit"><span class="num">2</span><span class="side-t">拟合与检查</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a><a href="tabular-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">表格数据的监督学习 · 参考</div>
+  <h1 class="module-title">表格学习术语表</h1>
+  <p class="module-lead">结合印刷日志上的操作理解每个术语。</p></div>
+  <div class="content"><span class="section-anchor" id="rows"></span>
+<div class="section-header"><span class="section-num">1</span><h2>数据行与规则</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feature</td>
+<td>特征</td>
+<td>作出预测时可以获得的输入</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>目标变量</td>
+<td>要为任务预测的结果</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>回归</td>
+<td>预测耗时等数值量</td>
+</tr>
+<tr>
+<td>Classification</td>
+<td>分类</td>
+<td>预测长短等类别</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>基准</td>
+<td>用于比较候选方案的参考规则</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>损失</td>
+<td>对预测与结果差异施加的惩罚</td>
+</tr>
+<tr>
+<td>Neighbour</td>
+<td>近邻</td>
+<td>在选定距离下靠近查询的已存样本</td>
+</tr>
+<tr>
+<td>Imputation</td>
+<td>缺失值填补</td>
+<td>为缺失字段提供替代值</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>拟合与检查</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision stump</td>
+<td>决策树桩</td>
+<td>只有一次划分的树</td>
+</tr>
+<tr>
+<td>Leaf</td>
+<td>叶节点</td>
+<td>给出预测的终端节点</td>
+</tr>
+<tr>
+<td>Split gain</td>
+<td>划分收益</td>
+<td>分出子节点后所选代价的减少量</td>
+</tr>
+<tr>
+<td>Overfitting</td>
+<td>过拟合</td>
+<td>学到样本细节而损害对新样本的预测</td>
+</tr>
+<tr>
+<td>Bootstrap sample</td>
+<td>自助样本</td>
+<td>从原表有放回抽取的记录</td>
+</tr>
+<tr>
+<td>Bagging</td>
+<td>装袋法</td>
+<td>合并在不同自助样本上拟合的预测器</td>
+</tr>
+<tr>
+<td>Out-of-bag prediction</td>
+<td>袋外预测</td>
+<td>由未抽中指定训练行的模型给出的估计</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>流水线</td>
+<td>一起拟合的有序变换和预测规则</td>
+</tr>
+<tr>
+<td>Leakage</td>
+<td>信息泄漏</td>
+<td>使用预定预测流程不允许获取的信息</td>
+</tr>
+<tr>
+<td>Validation set</td>
+<td>验证集</td>
+<td>用来选择流程的独立样本集</td>
+</tr>
+<tr>
+<td>Test set</td>
+<td>测试集</td>
+<td>为检验已锁定选择而保留的样本集</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">表格数据的监督学习</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

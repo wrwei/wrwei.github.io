@@ -1,0 +1,188 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — choose two journeys to replay · Unsupervised Learning</title>
+  <meta name="description" content="The workshop can replay exactly two recorded journeys. Choose them before opening the next batch, then decide whether to start a wider trial.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Unsupervised Learning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a similar ride?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two centres for seven journeys<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A hierarchy of replay sets<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does a dense group end?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What survives a projection?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can we trust a grouping without labels?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — choose two journeys to replay<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Write the decision rule first</span></a><a href="#fit"><span class="num">2</span><span class="side-t">Lock the pair</span></a><a href="#audit"><span class="num">3</span><span class="side-t">Open a later batch</span></a><a href="#memo"><span class="num">4</span><span class="side-t">Hand over the evidence</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a><a href="unsupervised-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Unsupervised Learning · From evidence to a trial</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — choose two journeys to replay</h1>
+  <p class="module-lead">The workshop can replay exactly two recorded journeys. Choose them before opening the next batch, then decide whether to start a wider trial.</p><div class="hero-chips"><span class="chip chip-time">70 min</span><span class="chip chip-needs">You need Scaled distances, grouping and evaluation on new data</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Turn a coverage requirement into an optimisation problem</li><li>Search all pairs without using future records</li><li>Report sensitivity and a defensible trial decision</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Write the decision rule first</h2></div>
+<p>Deliver a one-page note to the workshop. Choose <strong>two different recorded loans</strong> from the reference period. Minimise the largest distance from any reference loan to its nearer replay. Break ties by alphabetical pair order. Duration is measured in ten-minute units, distance in kilometres. A later ride counts as covered within a radius of 2, including the boundary. The team requires all four later rides to be covered before expanding. This small trial cannot establish coverage for the wider population.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Loan</th>
+<th>Minutes</th>
+<th>Kilometres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>20</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>10</td>
+<td>2</td>
+</tr>
+<tr>
+<td>D</td>
+<td>50</td>
+<td>5</td>
+</tr>
+<tr>
+<td>E</td>
+<td>40</td>
+<td>5</td>
+</tr>
+<tr>
+<td>F</td>
+<td>50</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Lock the pair</h2></div>
+<p>This discrete two-centre problem has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\binom62=15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> possible pairs. Enumerate them. For each candidate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> calculate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>i</mi></msub><msub><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>p</mi><mo>∈</mo><mi>P</mi></mrow></msub><mi>d</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>p</mi></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">R(P)=\max_i\min_{p\in P}d(x_i,x_p)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mop">max</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">min</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.1389em;">P</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A and D each cover two other reference rides at distance 1 and themselves at zero. No radius below 1 works because distinct rides are at least one unit apart. This proves the optimal radius before running any code.</p>
+<p>Write down the selected IDs, scales, tie rule and radius. A mean-based fit could supply fictional journeys. Optimising average distance could sacrifice one rare ride. Minimising the worst distance from a reference ride to its nearest recorded representative directly captures the workshop’s request.</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Open a later batch</h2></div>
+<p>G, H, I and J arrive in that order. Keep the chosen pair fixed. Assign each to the nearest replay, retaining the distance and any exact tie. Repeat the audit with five and twenty minutes per time unit as stress tests. Only the predeclared ten-minute scale determines this trial’s verdict.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Select, freeze and audit</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+from math import dist
+
+reference = dict(A=(10,1), B=(20,1), C=(10,2), D=(50,5), E=(40,5), F=(50,4))
+
+def nearest(row, pair, scale):
+    def point(x):
+        return x[0]/scale, x[1]
+    ranked = sorted((dist(point(row), point(reference[k])), k) for k in pair)
+    best = ranked[0][0]
+    return best, ''.join(k for d,k in ranked if d == best)
+
+def radius(pair):
+    return max(nearest(row, pair, 10)[0] for row in reference.values())
+
+r, pair = min((radius(p), p) for p in combinations(sorted(reference), 2))
+print(pair, r)
+assert pair == ('A', 'D') and r == 1
+
+later = dict(G=(20,4), H=(20,2), I=(40,4), J=(10,3))
+for scale in (10, 5, 20):
+    audit = {k: nearest(row, pair, scale) for k, row in later.items()}
+    count = sum(d &lt;= 2 for d, ids in audit.values())
+    print(scale, count, [(k, ids, round(d, 3)) for k, (d, ids) in audit.items()])
+    if scale == 10:
+        assert count == 3 and audit['G'][1] == 'AD'">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+<span class="py-kw">from</span> math <span class="py-kw">import</span> dist
+
+reference = <span class="py-bi">dict</span>(A=(<span class="py-num">10</span>,<span class="py-num">1</span>), B=(<span class="py-num">20</span>,<span class="py-num">1</span>), C=(<span class="py-num">10</span>,<span class="py-num">2</span>), D=(<span class="py-num">50</span>,<span class="py-num">5</span>), E=(<span class="py-num">40</span>,<span class="py-num">5</span>), F=(<span class="py-num">50</span>,<span class="py-num">4</span>))
+
+<span class="py-kw">def</span> <span class="py-def">nearest</span>(row, pair, scale):
+    <span class="py-kw">def</span> <span class="py-def">point</span>(x):
+        <span class="py-kw">return</span> x[<span class="py-num">0</span>]/scale, x[<span class="py-num">1</span>]
+    ranked = <span class="py-bi">sorted</span>((<span class="py-fn">dist</span>(<span class="py-fn">point</span>(row), <span class="py-fn">point</span>(reference[k])), k) <span class="py-kw">for</span> k <span class="py-kw">in</span> pair)
+    best = ranked[<span class="py-num">0</span>][<span class="py-num">0</span>]
+    <span class="py-kw">return</span> best, <span class="py-str">''</span>.<span class="py-fn">join</span>(k <span class="py-kw">for</span> d,k <span class="py-kw">in</span> ranked <span class="py-kw">if</span> d == best)
+
+<span class="py-kw">def</span> <span class="py-def">radius</span>(pair):
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(<span class="py-fn">nearest</span>(row, pair, <span class="py-num">10</span>)[<span class="py-num">0</span>] <span class="py-kw">for</span> row <span class="py-kw">in</span> reference.<span class="py-fn">values</span>())
+
+r, pair = <span class="py-bi">min</span>((<span class="py-fn">radius</span>(p), p) <span class="py-kw">for</span> p <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-bi">sorted</span>(reference), <span class="py-num">2</span>))
+<span class="py-bi">print</span>(pair, r)
+<span class="py-kw">assert</span> pair == (<span class="py-str">'A'</span>, <span class="py-str">'D'</span>) <span class="py-kw">and</span> r == <span class="py-num">1</span>
+
+later = <span class="py-bi">dict</span>(G=(<span class="py-num">20</span>,<span class="py-num">4</span>), H=(<span class="py-num">20</span>,<span class="py-num">2</span>), I=(<span class="py-num">40</span>,<span class="py-num">4</span>), J=(<span class="py-num">10</span>,<span class="py-num">3</span>))
+<span class="py-kw">for</span> scale <span class="py-kw">in</span> (<span class="py-num">10</span>, <span class="py-num">5</span>, <span class="py-num">20</span>):
+    audit = {k: <span class="py-fn">nearest</span>(row, pair, scale) <span class="py-kw">for</span> k, row <span class="py-kw">in</span> later.<span class="py-fn">items</span>()}
+    count = <span class="py-bi">sum</span>(d &lt;= <span class="py-num">2</span> <span class="py-kw">for</span> d, ids <span class="py-kw">in</span> audit.<span class="py-fn">values</span>())
+    <span class="py-bi">print</span>(scale, count, [(k, ids, <span class="py-bi">round</span>(d, <span class="py-num">3</span>)) <span class="py-kw">for</span> k, (d, ids) <span class="py-kw">in</span> audit.<span class="py-fn">items</span>()])
+    <span class="py-kw">if</span> scale == <span class="py-num">10</span>:
+        <span class="py-kw">assert</span> count == <span class="py-num">3</span> <span class="py-kw">and</span> audit[<span class="py-str">'G'</span>][<span class="py-num">1</span>] == <span class="py-str">'AD'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('A', 'D') 1.0
+10 3 [('G', 'AD', 3.162), ('H', 'A', 1.414), ('I', 'D', 1.414), ('J', 'A', 2.0)]
+5 1 [('G', 'A', 3.606), ('H', 'A', 2.236), ('I', 'D', 2.236), ('J', 'A', 2.0)]
+20 4 [('G', 'D', 1.803), ('H', 'A', 1.118), ('I', 'D', 1.118), ('J', 'A', 2.0)]</code></pre></div>
+<p>G takes 20 minutes over 4 km. It is equally far from both replays at the declared scale, with squared gaps <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1+9=9+1=10\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> H and I are each <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;">2</span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span> from their replay, and J is exactly 2 away. The count is three out of four, so defer expansion. At twenty minutes per unit G would pass. Choosing that setting after seeing the misses would turn the audit into tuning.</p>
+</div>
+<span class="section-anchor" id="memo"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Hand over the evidence</h2></div>
+<p>Include the reference table, selected IDs, worst reference distance, four audit distances and decision in the note. Add one limitation and one follow-up. A useful follow-up is to request another independent collection window containing fast, longer rides. Ask whether matching time and distance actually matches bench load. Until that is checked, describe the result as feature coverage. Store the original audit as development evidence if G informs the next design.</p>
+<p>A concise decision paragraph could read as follows.</p>
+<blockquote>
+<p>Keep the trial at its present size. A and D cover the reference rides within one unit. At the agreed scale, three of four later rides pass. G lies 3.162 units from both replays. Doubling the time unit would raise coverage to four, while halving it would leave only J covered. Retain the original scale until the workshop checks the trade-off on the stand.</p>
+</blockquote>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A strict tolerance</span></div>
+<p>How does replacing “at most 2” with “below 2” change the original verdict and coverage?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>J no longer passes. Only H and I remain, giving 50% instead of 75%. Expansion is still deferred.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Find G’s threshold</span></div>
+<p>For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">u\ge10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> minutes per unit, find the smallest <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> at which the fixed pair covers G.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>A differs by 3 km, already too much. D differs by 30 minutes and 1 km. Solve <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>30</mn><mi mathvariant="normal">/</mi><mi>u</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">(30/u)^2+1\le4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">30/</span><span class="mord mathnormal">u</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> to get <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>10</mn><msqrt><mn>3</mn></msqrt><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">u\ge10\sqrt3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord">10</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;">3</span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The threshold measures sensitivity. The team still needs a practical reason to change the scale.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Would more old slots help?</span></div>
+<p>At the declared scale can any number of replays chosen from the six reference records cover G? Propose a new test if the answer is negative.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The squared distances in alphabetical order are 10, 9, 5, 10, 5 and 9. Even the nearest exceeds the squared tolerance 4. Request new candidate rides near G and reselect under an agreed slot budget. Use a later untouched batch for evaluation.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which constraint forces real replays?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The scale of ten minutes</button></li><li><button type="button" class="quiz-opt" data-i="1">Select centres from recorded IDs</button></li><li><button type="button" class="quiz-opt" data-i="2">A Euclidean distance</button></li></ol><div class="quiz-expl" hidden>The candidate set contains only recorded loans.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why keep G in the denominator?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It is nearest to A alone</button></li><li><button type="button" class="quiz-opt" data-i="1">Ties always pass</button></li><li><button type="button" class="quiz-opt" data-i="2">The trial evaluates every later ride, including ties</button></li></ol><div class="quiz-expl" hidden>An ambiguous nearest ID does not erase a measured distance.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which statement belongs in the note?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Three of four later rides met the fixed tolerance</button></li><li><button type="button" class="quiz-opt" data-i="1">All future loads are covered</button></li><li><button type="button" class="quiz-opt" data-i="2">The workshop has exactly two natural ride types</button></li></ol><div class="quiz-expl" hidden>The result describes this batch under a specific metric.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can we trust a grouping without labels?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

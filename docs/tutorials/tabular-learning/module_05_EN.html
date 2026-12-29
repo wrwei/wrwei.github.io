@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How much does one missing job matter? · Supervised Learning for Tabular Data</title>
+  <meta name="description" content="Remove the only four-sheet example and a nearby prediction jumps across a split. Average several refitted trees and inspect the disagreement that remains.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Supervised Learning for Tabular Data</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Minutes or a long-job flag?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which old job resembles a new one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Find a useful first split<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When should the tree stop growing?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>How much does one missing job matter?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can tomorrow's file change today's neighbour?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a print-time estimator<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#draw"><span class="num">1</span><span class="side-t">Learn from perturbed tables</span></a><a href="#aggregate"><span class="num">2</span><span class="side-t">Average after fitting</span></a><a href="#agreement"><span class="num">3</span><span class="side-t">When averaging helps</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a><a href="tabular-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Supervised Learning for Tabular Data · Trees and ensembles</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>How much does one missing job matter?</h1>
+  <p class="module-lead">Remove the only four-sheet example and a nearby prediction jumps across a split. Average several refitted trees and inspect the disagreement that remains.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Decision stumps, fractions and sampling with replacement</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish resampling rows from perturbing predictions</li><li>Combine regression predictions and class votes</li><li>Identify which models can give an out-of-bag prediction</li></ul></section>
+  <div class="content"><span class="section-anchor" id="draw"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Learn from perturbed tables</h2></div>
+<p>In <strong>bagging</strong>, fit separate predictors to bootstrap samples and aggregate their outputs. For a sample of six jobs draw six times independently with replacement, each original row equally likely on every draw. Duplicates act as repeated weight. Keep features and target together. Sampling columns independently would create fictitious jobs.</p>
+<p>The first recorded draw is A, B, B, D, E, F. C is absent and the first three durations average <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>22</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">22/3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">22/3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The gap between two and four sheets now has midpoint 3. Asking about four sheets still leads right. In the second draw D is absent and the gap runs from three to five. At the new midpoint 4, equality leads left.</p>
+<span class="section-anchor" id="aggregate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Average after fitting</h2></div>
+<p>Replay three possible draws, written in sorted order for inspection. They illustrate the calculation. To run a larger experiment, replace each string with six independent choices from the job IDs and record the draws. Include a constant fallback when all sampled sheet counts coincide.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Refit a stump for each draw</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+
+jobs = dict(zip('ABCDEF', enumerate([6,8,7,15,14,16], 1)))
+
+def centre(group):
+    return F(sum(group), len(group))
+
+def fit(ids):
+    rows = [jobs[i] for i in ids]
+    xs = sorted({x for x,y in rows})
+    ys = [y for x,y in rows]
+    m = centre(ys)
+    best = sum((y-m)**2 for y in ys)
+    model = (None, m, m)
+    for a,b in zip(xs,xs[1:]):
+        t = F(a+b,2)
+        u = centre([y for x,y in rows if x &lt;= t])
+        v = centre([y for x,y in rows if x &gt; t])
+        cost = sum((y-(u if x &lt;= t else v))**2 for x,y in rows)
+        if cost &lt; best:
+            best, model = cost, (t,u,v)
+    return model
+
+draws = ['ABBDEF', 'AABCEF', 'AABDDF']
+votes, omitted = [], []
+for ids in draws:
+    t,u,v = fit(ids)
+    y = u if t is None or 4 &lt;= t else v
+    print(ids, str(t), str(y))
+    votes.append(y)
+    if 'D' not in ids:
+        omitted.append(y)
+out_of_bag = centre(omitted) if omitted else None
+print('bag', str(centre(votes)), 'out of bag', str(out_of_bag))
+assert fit('AAAAAA') == (None, 6, 6)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+
+jobs = <span class="py-bi">dict</span>(<span class="py-bi">zip</span>(<span class="py-str">'ABCDEF'</span>, <span class="py-bi">enumerate</span>([<span class="py-num">6</span>,<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">15</span>,<span class="py-num">14</span>,<span class="py-num">16</span>], <span class="py-num">1</span>)))
+
+<span class="py-kw">def</span> <span class="py-def">centre</span>(group):
+    <span class="py-kw">return</span> <span class="py-fn">F</span>(<span class="py-bi">sum</span>(group), <span class="py-bi">len</span>(group))
+
+<span class="py-kw">def</span> <span class="py-def">fit</span>(ids):
+    rows = [jobs[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> ids]
+    xs = <span class="py-bi">sorted</span>({x <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows})
+    ys = [y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows]
+    m = <span class="py-fn">centre</span>(ys)
+    best = <span class="py-bi">sum</span>((y-m)**<span class="py-num">2</span> <span class="py-kw">for</span> y <span class="py-kw">in</span> ys)
+    model = (<span class="py-kw">None</span>, m, m)
+    <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-bi">zip</span>(xs,xs[<span class="py-num">1</span>:]):
+        t = <span class="py-fn">F</span>(a+b,<span class="py-num">2</span>)
+        u = <span class="py-fn">centre</span>([y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows <span class="py-kw">if</span> x &lt;= t])
+        v = <span class="py-fn">centre</span>([y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows <span class="py-kw">if</span> x &gt; t])
+        cost = <span class="py-bi">sum</span>((y-(u <span class="py-kw">if</span> x &lt;= t <span class="py-kw">else</span> v))**<span class="py-num">2</span> <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+        <span class="py-kw">if</span> cost &lt; best:
+            best, model = cost, (t,u,v)
+    <span class="py-kw">return</span> model
+
+draws = [<span class="py-str">'ABBDEF'</span>, <span class="py-str">'AABCEF'</span>, <span class="py-str">'AABDDF'</span>]
+votes, omitted = [], []
+<span class="py-kw">for</span> ids <span class="py-kw">in</span> draws:
+    t,u,v = <span class="py-fn">fit</span>(ids)
+    y = u <span class="py-kw">if</span> t <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> <span class="py-num">4</span> &lt;= t <span class="py-kw">else</span> v
+    <span class="py-bi">print</span>(ids, <span class="py-bi">str</span>(t), <span class="py-bi">str</span>(y))
+    votes.<span class="py-fn">append</span>(y)
+    <span class="py-kw">if</span> <span class="py-str">'D'</span> <span class="py-kw">not</span> <span class="py-kw">in</span> ids:
+        omitted.<span class="py-fn">append</span>(y)
+out_of_bag = <span class="py-fn">centre</span>(omitted) <span class="py-kw">if</span> omitted <span class="py-kw">else</span> <span class="py-kw">None</span>
+<span class="py-bi">print</span>(<span class="py-str">'bag'</span>, <span class="py-bi">str</span>(<span class="py-fn">centre</span>(votes)), <span class="py-str">'out of bag'</span>, <span class="py-bi">str</span>(out_of_bag))
+<span class="py-kw">assert</span> <span class="py-fn">fit</span>(<span class="py-str">'AAAAAA'</span>) == (<span class="py-kw">None</span>, <span class="py-num">6</span>, <span class="py-num">6</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>ABBDEF 3 15
+AABCEF 4 27/4
+AABDDF 3 46/3
+bag 445/36 out of bag 27/4</code></pre></div>
+<p>For a new four-sheet job the average is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>15</mn><mo>+</mo><mn>27</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>+</mo><mn>46</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>445</mn><mi mathvariant="normal">/</mi><mn>36</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(15+27/4+46/3)/3=445/36\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">27/4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">46/3</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">445/36</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 12.36 minutes. For a check on training job D itself, use only fits whose draw omitted D. This <strong>out-of-bag</strong> estimate uses a single model here. Some rows, including A, have no such prediction. If every draw contains D, the program reports <code>None</code> for D as well. Exclude unavailable predictions from the error calculation. Report coverage before summarising errors.</p>
+</div>
+<span class="section-anchor" id="agreement"></span>
+<div class="section-header"><span class="section-num">3</span><h2>When averaging helps</h2></div>
+<p>Write the mean prediction as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Applying the squared error identity to the predictions gives average individual loss against a common truth <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> equal to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(m-y)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> plus the mean squared deviation around <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Diversity creates a saving relative to the average individual loss. A shared bias remains. The ensemble can still lose to its best member. For class predictions specify whether to combine hard votes or average scores before deciding.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Predict D without D</span></div>
+<p>What is the absolute error of the out-of-bag estimate for D?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only the second draw qualifies. The left mean is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">27/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">27/4</span></span></span></span> and D actually took 15. The absolute error is 8.25 minutes.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Missing a row</span></div>
+<p>Find the chance a specified job is absent from one random draw of six and the expected number of distinct jobs.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Each pick misses it with probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">5/6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Independence gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><msup><mo stretchy="false">)</mo><mn>6</mn></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(5/6)^6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5/6</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Sum the six inclusion probabilities to obtain <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><msup><mo stretchy="false">)</mo><mn>6</mn></msup><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">6(1-(5/6)^6)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5/6</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 3.99. The inclusion indicators need not be independent.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Two kinds of vote</span></div>
+<p>Three classifiers score long jobs at 0.51, 0.51 and 0.03 for the same query. Use a cutoff of 0.5. Can the aggregation order reverse the decision?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Thresholding first yields two positive votes and one negative. The mean score is 0.35, giving a negative decision. The first rule discards the strength of each score. Compare both rules on validation data before choosing.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What stays together on each draw?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All jobs of one class</button></li><li><button type="button" class="quiz-opt" data-i="1">A job’s features and target</button></li><li><button type="button" class="quiz-opt" data-i="2">All six job IDs</button></li></ol><div class="quiz-expl" hidden>Resample complete rows.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What if every draw contains A?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No out-of-bag estimate for A</button></li><li><button type="button" class="quiz-opt" data-i="1">A has zero error</button></li><li><button type="button" class="quiz-opt" data-i="2">Every tree is identical</button></li></ol><div class="quiz-expl" hidden>Every fitted tree has seen A.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What persists if every tree overpredicts by two minutes?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Errors cancel</button></li><li><button type="button" class="quiz-opt" data-i="1">The mean doubles the error</button></li><li><button type="button" class="quiz-opt" data-i="2">The mean also overpredicts by two</button></li></ol><div class="quiz-expl" hidden>Averaging preserves a common offset.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When should the tree stop growing?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Can tomorrow's file change today's neighbour?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How evaluation goes wrong · Evaluating Machine Learning Models</title>
+  <meta name="description" content="For each claim, try to construct another model or data collection process that would produce the same number.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Evaluating Machine Learning Models</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which error did the library pay for?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What is a genuinely new request?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who goes to the front of the queue?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many referrals can the desk accept?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Does a score of 0.75 mean three in four?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many errors never reach the desk?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the library switch on referrals?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#score"><span class="num">1</span><span class="side-t">A single score looks impressive</span></a><a href="#order"><span class="num">2</span><span class="side-t">The score looks like a probability</span></a><a href="#test"><span class="num">3</span><span class="side-t">The test set keeps improving</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a><a href="model-evaluation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Evaluating Machine Learning Models · Reference</div>
+  <h1 class="module-title">How evaluation goes wrong</h1>
+  <p class="module-lead">For each claim, try to construct another model or data collection process that would produce the same number.</p></div>
+  <div class="content"><span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A single score looks impressive</h2></div>
+<p>An always-negative rule reaches 98% accuracy when only 2% of requests concern missing titles. Reconstruct the four counts. Check recall for the group that needs action and verify that the number of referrals fits the desk.</p>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The score looks like a probability</h2></div>
+<p>A strictly increasing transformation keeps the ranking and changes the numerical scale. Compare predicted probabilities with observed frequencies before using them to estimate costs. Keep the threshold tied to the precise model version.</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>The test set keeps improving</h2></div>
+<p>Each change suggested by test failures uses information from the evaluation. Keep those cases as regression tests. Freeze the new model and its preprocessing before gathering fresh evidence. Record which requests can receive labels and how the audit sample was selected.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Evaluating Machine Learning Models</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

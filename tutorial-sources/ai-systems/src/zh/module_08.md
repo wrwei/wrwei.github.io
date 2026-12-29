@@ -179,7 +179,7 @@ rounds(c76 + ar32 - min(Rational(8, 10)*ar32/2, Rational(2, 3)*c76/16), "10.2")
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 8](../ai/module_08_ZH.html#s8) 推导了这里使用的内存核算，它关于[数据并行](../ai/module_08_ZH.html#s9)和[张量并行与流水线并行](../ai/module_08_ZH.html#s10)的两节推导了这里估算的通信模式。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#flops) 解释了简便公式 $6ND$。在预训练实战中，[模块 6](../pretrain/module_06_ZH.html#fsdp) 统计 FSDP2 在每种设置下 all-gather 和 reduce-scatter 多少数据，[模块 7](../pretrain/module_07_ZH.html#layout) 把张量、上下文、流水线和数据并行组合成 Llama 3 405B 的布局，并统计每个维度每步发送多少数据，[模块 9](../pretrain/module_09_ZH.html#layout) 为一次 124M 和一次 1B 的运行规划每块 GPU 的内存和并行布局。
+[AI 系列模块 8](../ai/module_08_ZH.html#s8) 推导了这里使用的内存核算，它关于[数据并行](../ai/module_08_ZH.html#s9)和[张量并行与流水线并行](../ai/module_08_ZH.html#s10)的两节推导了这里估算的通信模式。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#flops) 解释了简便公式 $6ND$。在预训练实战中，[模块 6](../pretrain/module_06_ZH.html#fsdp) 统计 FSDP2 在每种设置下 all-gather 和 reduce-scatter 多少数据，[模块 7](../pretrain/module_07_ZH.html#parallel-layout) 把张量、上下文、流水线和数据并行组合成 Llama 3 405B 的布局，并统计每个维度每步发送多少数据，[模块 9](../pretrain/module_09_ZH.html#memory-layout) 为一次 124M 和一次 1B 的运行规划每块 GPU 的内存和并行布局。
 
 ## 练习 {#exercises}
 

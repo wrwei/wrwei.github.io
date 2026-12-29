@@ -1,0 +1,140 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When should the tree stop growing? · Supervised Learning for Tabular Data</title>
+  <meta name="description" content="A larger tree reproduces every observed duration. A second batch exposes which details were worth learning.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Supervised Learning for Tabular Data</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Minutes or a long-job flag?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which old job resembles a new one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Find a useful first split<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>When should the tree stop growing?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>How much does one missing job matter?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can tomorrow's file change today's neighbour?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a print-time estimator<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#repeat"><span class="num">1</span><span class="side-t">Repeat the question locally</span></a><a href="#compare"><span class="num">2</span><span class="side-t">Predict a second batch</span></a><a href="#interpret"><span class="num">3</span><span class="side-t">What would change the choice?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a><a href="tabular-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Supervised Learning for Tabular Data · Trees and ensembles</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>When should the tree stop growing?</h1>
+  <p class="module-lead">A larger tree reproduces every observed duration. A second batch exposes which details were worth learning.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Stump gains, recursion and tuples</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Build a tree by recursive partitioning</li><li>Distinguish a depth limit from a minimum leaf size</li><li>Recognise overfitting on a separate batch</li></ul></section>
+  <div class="content"><span class="section-anchor" id="repeat"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Repeat the question locally</h2></div>
+<p>The first cut at 3.5 leaves the small jobs with durations 6, 8 and 7. Their shared prediction of 7 makes two squared minutes of error. Cutting after the first job yields predictions 6 and 7.5 and leaves only 0.5 squared minutes. Cutting after the second leaves two. Choose the first and consider splitting its children. This <strong>greedy</strong> search considers immediate improvements at the current node. It can miss a better sequence of later questions.</p>
+<p>Count depth by edges from the root. Depth zero allows one prediction. Depth one allows at most two leaves. A minimum leaf size of two rules out any split of three jobs, even with plenty of depth remaining. Stop also when no eligible split strictly reduces the cost.</p>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Predict a second batch</h2></div>
+<p>Fit on the original jobs sorted by sheets. A separate validation batch has one new file at each count. Its durations are 7, 7, 7, 15, 15 and 15. These deliberately simple values let us isolate the cost of following variation within each group. We use only sheets.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Grow, route and compare four limits</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import mean
+
+def loss(rows):
+    m = mean(y for x,y in rows)
+    return sum((y-m)**2 for x,y in rows)
+
+def grow(rows, depth, minimum=1):
+    best, cut = loss(rows), None
+    if depth:
+        for i in range(minimum, len(rows)-minimum+1):
+            if rows[i-1][0] == rows[i][0]:
+                continue
+            cost = loss(rows[:i]) + loss(rows[i:])
+            if cost &lt; best:
+                best, cut = cost, i
+    if cut is None:
+        return mean(y for x,y in rows)
+    t = (rows[cut-1][0] + rows[cut][0])/2
+    return (t, grow(rows[:cut], depth-1, minimum),
+            grow(rows[cut:], depth-1, minimum))
+
+def predict(node, x):
+    while isinstance(node, tuple):
+        t, left, right = node
+        node = left if x &lt;= t else right
+    return node
+
+train = list(enumerate([6,8,7,15,14,16], 1))
+valid = list(enumerate([7,7,7,15,15,15], 1))
+for d in range(4):
+    tree = grow(train, d)
+    print(d, tree)
+    print([sum((predict(tree,x)-y)**2 for x,y in batch)
+           for batch in (train, valid)])
+assert grow(train, 3, 2) == grow(train, 1)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+<span class="py-kw">def</span> <span class="py-def">loss</span>(rows):
+    m = <span class="py-fn">mean</span>(y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>((y-m)**<span class="py-num">2</span> <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+
+<span class="py-kw">def</span> <span class="py-def">grow</span>(rows, depth, minimum=<span class="py-num">1</span>):
+    best, cut = <span class="py-fn">loss</span>(rows), <span class="py-kw">None</span>
+    <span class="py-kw">if</span> depth:
+        <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(minimum, <span class="py-bi">len</span>(rows)-minimum+<span class="py-num">1</span>):
+            <span class="py-kw">if</span> rows[i-<span class="py-num">1</span>][<span class="py-num">0</span>] == rows[i][<span class="py-num">0</span>]:
+                <span class="py-kw">continue</span>
+            cost = <span class="py-fn">loss</span>(rows[:i]) + <span class="py-fn">loss</span>(rows[i:])
+            <span class="py-kw">if</span> cost &lt; best:
+                best, cut = cost, i
+    <span class="py-kw">if</span> cut <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">return</span> <span class="py-fn">mean</span>(y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+    t = (rows[cut-<span class="py-num">1</span>][<span class="py-num">0</span>] + rows[cut][<span class="py-num">0</span>])/<span class="py-num">2</span>
+    <span class="py-kw">return</span> (t, <span class="py-fn">grow</span>(rows[:cut], depth-<span class="py-num">1</span>, minimum),
+            <span class="py-fn">grow</span>(rows[cut:], depth-<span class="py-num">1</span>, minimum))
+
+<span class="py-kw">def</span> <span class="py-def">predict</span>(node, x):
+    <span class="py-kw">while</span> <span class="py-bi">isinstance</span>(node, tuple):
+        t, left, right = node
+        node = left <span class="py-kw">if</span> x &lt;= t <span class="py-kw">else</span> right
+    <span class="py-kw">return</span> node
+
+train = <span class="py-bi">list</span>(<span class="py-bi">enumerate</span>([<span class="py-num">6</span>,<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">15</span>,<span class="py-num">14</span>,<span class="py-num">16</span>], <span class="py-num">1</span>))
+valid = <span class="py-bi">list</span>(<span class="py-bi">enumerate</span>([<span class="py-num">7</span>,<span class="py-num">7</span>,<span class="py-num">7</span>,<span class="py-num">15</span>,<span class="py-num">15</span>,<span class="py-num">15</span>], <span class="py-num">1</span>))
+<span class="py-kw">for</span> d <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">4</span>):
+    tree = <span class="py-fn">grow</span>(train, d)
+    <span class="py-bi">print</span>(d, tree)
+    <span class="py-bi">print</span>([<span class="py-bi">sum</span>((<span class="py-fn">predict</span>(tree,x)-y)**<span class="py-num">2</span> <span class="py-kw">for</span> x,y <span class="py-kw">in</span> batch)
+           <span class="py-kw">for</span> batch <span class="py-kw">in</span> (train, valid)])
+<span class="py-kw">assert</span> <span class="py-fn">grow</span>(train, <span class="py-num">3</span>, <span class="py-num">2</span>) == <span class="py-fn">grow</span>(train, <span class="py-num">1</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 11
+[100, 96]
+1 (3.5, 7, 15)
+[4, 0]
+2 (3.5, (1.5, 6, 7.5), (5.5, 14.5, 16))
+[1.0, 3.0]
+3 (3.5, (1.5, 6, (2.5, 8, 7)), (5.5, (4.5, 15, 14), 16))
+[0, 4]</code></pre></div>
+<p>Each tuple holds threshold, left child and right child. Leaves are numbers. The two costs on each line are training then validation sums. Depth three memorises all six training values. Depth one wins validation. The two batches have equal sizes, so comparing sums gives the same ranking as comparing means.</p>
+</div>
+<span class="section-anchor" id="interpret"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What would change the choice?</h2></div>
+<p>The gap between improving training loss and worsening validation loss is evidence of <strong>overfitting</strong> here. If repeated runs instead tracked the first batch exactly, the deepest candidate would win. Record how the second batch was collected. Once used for selection it cannot provide a fresh test of the selected depth. Keep a later batch untouched.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Trace a branch</span></div>
+<p>Predict two sheets at depth two.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Go left at 3.5 and right at 1.5. The remaining durations are 8 and 7, so return 7.5.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Reconstruct validation loss</span></div>
+<p>Why does depth two incur three squared minutes on validation?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The predictions are 6, 7.5, 7.5, 14.5, 14.5 and 16. Two errors have magnitude one and four have magnitude one half.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A greedy blind spot</span></div>
+<p>Two binary design features take all four combinations once. Duration is 12 when they differ and 8 otherwise. Explain why strict improvement stops a two-feature tree too soon.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The root predicts 10. Either first question leaves one 8 and one 12 per child, preserving the total squared error of 16. A second question about the other feature would separate every pair and reduce it to zero. Allowing a zero-gain step can help here but creates more opportunities to fit noise.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which setting forces a constant tree?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Minimum leaf size one</button></li><li><button type="button" class="quiz-opt" data-i="1">Depth zero</button></li><li><button type="button" class="quiz-opt" data-i="2">Six distinct inputs</button></li></ol><div class="quiz-expl" hidden>Even the first question requires an edge to each child.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why skip equal adjacent sheet counts?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">They imply identical jobs</button></li><li><button type="button" class="quiz-opt" data-i="1">They cause recursion to fail</button></li><li><button type="button" class="quiz-opt" data-i="2">A threshold cannot separate them</button></li></ol><div class="quiz-expl" hidden>A training partition must be reproducible at prediction time.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What should guide depth here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Error on the validation batch</button></li><li><button type="button" class="quiz-opt" data-i="1">Lowest training error alone</button></li><li><button type="button" class="quiz-opt" data-i="2">Number of printed digits</button></li></ol><div class="quiz-expl" hidden>Keep the later test separate from this choice.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Find a useful first split</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">How much does one missing job matter?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

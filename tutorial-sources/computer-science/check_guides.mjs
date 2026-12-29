@@ -1,12 +1,17 @@
 // Check guide links and expand each study problem and lesson list on desktop and mobile.
 import assert from 'node:assert/strict'
 import path from 'node:path'
+import fs from 'node:fs'
 import {launch, localTab, origin} from '../maths/local_browser.mjs'
 
 const site = path.resolve(process.argv[2] || 'site')
 const category = process.argv[3] || 'computer-science'
-const courseCount = {'computer-science':17, 'systems-engineering':15}[category]
-assert.ok(courseCount, 'Unknown guide: ' + category)
+const allListed = category === 'artificial-intelligence'
+const branches = allListed ? 4 : 5
+const problems = branches + 1
+let courseCount = {'computer-science':17, 'systems-engineering':15}[category]
+assert.ok(courseCount || allListed, 'Unknown guide: ' + category)
+let lessons
 const browser = await launch()
 const errors = []
 try {
@@ -22,8 +27,17 @@ try {
         return links.map(link => link.pathname)
       }))
     })
-    assert.equal(menu.length, 5)
-    const courses = menu.flat(2)
+    assert.equal(menu.length, branches)
+    const groups = menu.flat()
+    const courses = groups.flat()
+    assert.ok(groups.length && groups.every(pair => pair.length === 2))
+    courseCount ??= groups.length
+    const sizes = allListed ? groups.map(([url]) => {
+      const folder = path.join(site,url.replace(/index\.html$/, ''))
+      return fs.readdirSync(folder).filter(file => /^module_\d+_EN\.html$/.test(file)).length
+    }) : Array(12).fill(7)
+    assert.ok(sizes.every(size => size > 0))
+    lessons = sizes.reduce((a,b) => a+b, 0)
     assert.equal(new Set(courses).size, 2 * courseCount)
     let english
     for (const lang of ['en','zh']) {
@@ -33,30 +47,30 @@ try {
       const targets = await tab.$$eval('article a', links => links.map(a => a.pathname))
       for (const url of courses) assert(targets.includes(url), url)
       await tab.goto(home + 'study-path/' + suffix, {waitUntil:'load'})
-      const links = await tab.evaluate(async () => {
+      const links = await tab.evaluate(async (problemCount, counts) => {
         await document.fonts.ready
         const main = document.querySelector('article')
         const problems = main.querySelectorAll('details')
-        if (problems.length !== 18) throw new Error('Missing diagnostic, routes or lesson lists')
+        if (problems.length !== problemCount + counts.length) throw new Error('Missing diagnostic, routes or lesson lists')
         const lists = []
         for (const [i, box] of [...problems].entries()) {
           const summary = box.querySelector('summary')
-          const body = box.querySelector(i < 6 ? 'p' : 'ol')
+          const body = box.querySelector(i < problemCount ? 'p' : 'ol')
           if (!body || body.checkVisibility()) throw new Error('Expected a hidden answer or list')
           summary.click()
           if (!body.checkVisibility() || document.documentElement.scrollWidth > innerWidth + 1)
             throw new Error('Layout error in ' + summary.textContent)
-          if (i >= 6) {
+          if (i >= problemCount) {
             const entries = [...body.querySelectorAll('li a')].map(a => a.pathname)
-            if (entries.length !== 7) throw new Error('Incomplete list for ' + summary.textContent)
+            if (entries.length !== counts[i-problemCount]) throw new Error('Incomplete list for ' + summary.textContent)
             lists.push(...entries)
           }
           summary.click()
           if (box.open) throw new Error('Cannot collapse ' + summary.textContent)
         }
         return lists
-      })
-      assert.equal(new Set(links).size, 84)
+      }, problems, sizes)
+      assert.equal(new Set(links).size, lessons)
       if (lang === 'en') english = links
       else assert.deepEqual(links, english.map(link => link.replace('_EN.html', '_ZH.html')))
     }
@@ -65,4 +79,4 @@ try {
   await browser.close()
 }
 assert.deepEqual(errors, [])
-console.log('Checked ' + courseCount + ' catalogue entries, 6 problems and 84 lesson links in both languages at two widths')
+console.log('Checked ' + courseCount + ' catalogue entries, ' + problems + ' problems and ' + lessons + ' lesson links in both languages at two widths')

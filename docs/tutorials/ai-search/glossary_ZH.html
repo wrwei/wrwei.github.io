@@ -1,0 +1,139 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>搜索与规划术语表 · 搜索与规划</title>
+  <meta name="description" content="用中英对照术语描述搜索轨迹或标注计划。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">搜索与规划</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>小车必须记住什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>步数最少还是时间最短？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>A* 搜索何时必须重访房间<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>通过放宽任务条件构造启发式函数<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用前提条件与效果规划<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>为两种观测结果分别规划<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：让皮影戏准时开演<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#search"><span class="num">1</span><span class="side-t">在剧场中搜索</span></a><a href="#plans"><span class="num">2</span><span class="side-t">规划演出</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a><a href="ai-search-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">搜索与规划 · 参考</div>
+  <h1 class="module-title">搜索与规划术语表</h1>
+  <p class="module-lead">用中英对照术语描述搜索轨迹或标注计划。</p></div>
+  <div class="content"><span class="section-anchor" id="search"></span>
+<div class="section-header"><span class="section-num">1</span><h2>在剧场中搜索</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State</td>
+<td>状态</td>
+<td>足以确定任务后续可能性的信息</td>
+</tr>
+<tr>
+<td>Search node</td>
+<td>搜索节点</td>
+<td>经特定路径到达的状态及该路径的代价等记录</td>
+</tr>
+<tr>
+<td>Frontier</td>
+<td>搜索边界</td>
+<td>已经生成但仍待处理的条目</td>
+</tr>
+<tr>
+<td>Expansion</td>
+<td>展开</td>
+<td>生成选中节点的后继</td>
+</tr>
+<tr>
+<td>Reopening</td>
+<td>重新开放</td>
+<td>找到更低代价路径时将已展开的状态重新放入搜索边界</td>
+</tr>
+<tr>
+<td>Heuristic</td>
+<td>启发式函数</td>
+<td>对到达目标所需剩余代价的估计</td>
+</tr>
+<tr>
+<td>Admissibility</td>
+<td>可采纳性</td>
+<td>从不高估最低剩余代价</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>一致性</td>
+<td>沿一条边前进时估计值的降幅不超过该边代价</td>
+</tr>
+<tr>
+<td>Relaxation</td>
+<td>松弛</td>
+<td>保留所有真实解且不增加对应代价的较简单任务</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="plans"></span>
+<div class="section-header"><span class="section-num">2</span><h2>规划演出</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precondition</td>
+<td>前提条件</td>
+<td>执行动作前必须成立的事实</td>
+</tr>
+<tr>
+<td>Effect</td>
+<td>效果</td>
+<td>动作执行时按规则产生的事实变化</td>
+</tr>
+<tr>
+<td>Invariant</td>
+<td>不变式</td>
+<td>初始成立且每个可执行动作都保持的条件</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>目标回归</td>
+<td>从所需结果反推前一状态必须满足的事实</td>
+</tr>
+<tr>
+<td>Belief state</td>
+<td>信念状态</td>
+<td>本课指仍与观测相容的可能世界集合</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td>观测</td>
+<td>智能体实际收到的信息，如颜色报告</td>
+</tr>
+<tr>
+<td>Contingent plan</td>
+<td>条件计划</td>
+<td>按可能观测分支的动作安排</td>
+</tr>
+<tr>
+<td>Strong plan</td>
+<td>强计划</td>
+<td>对每种允许的结果都能保证在有限步内到达目标的计划</td>
+</tr>
+<tr>
+<td>Plan validation</td>
+<td>计划检验</td>
+<td>依据原始规则检查可执行性及目标是否满足</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">搜索与规划</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

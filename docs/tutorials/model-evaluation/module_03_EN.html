@@ -1,0 +1,129 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who goes to the front of the queue? · Evaluating Machine Learning Models</title>
+  <meta name="description" content="A new model ranks requests by suspicion. Two requests have the same score and there is one slot left. Evaluate the ordering before deciding how to break the tie.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Evaluating Machine Learning Models</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which error did the library pay for?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What is a genuinely new request?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Who goes to the front of the queue?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many referrals can the desk accept?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Does a score of 0.75 mean three in four?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many errors never reach the desk?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the library switch on referrals?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scores"><span class="num">1</span><span class="side-t">Start with six labelled cases</span></a><a href="#area"><span class="num">2</span><span class="side-t">Count the pairs</span></a><a href="#top"><span class="num">3</span><span class="side-t">What happens in the first three slots?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a><a href="model-evaluation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Evaluating Machine Learning Models · Compare scores and decisions</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Who goes to the front of the queue?</h1>
+  <p class="module-lead">A new model ranks requests by suspicion. Two requests have the same score and there is one slot left. Evaluate the ordering before deciding how to break the tie.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The audit definitions in Module 1 and ordered pairs</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Build a receiver operating characteristic curve from a score table</li><li>Count concordant and tied pairs to find the area</li><li>Distinguish ranking quality from performance in the first few slots</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scores"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with six labelled cases</h2></div>
+<p>On a small validation batch the model gives a higher score when a title seems more likely to be missing. Scores here are points on a scale. No probability interpretation has been claimed. The plus cases truly are missing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Request</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Score</td>
+<td>9</td>
+<td>8</td>
+<td>7</td>
+<td>7</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>+</td>
+<td>−</td>
+<td>+</td>
+<td>−</td>
+<td>+</td>
+<td>−</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each threshold, refer everyone scoring at least that much. The <strong>ROC curve</strong> plots false positive rate among negatives horizontally and true positive rate among positives vertically. At eight, one of three negatives and one of three positives are referred. At seven both counts jump to two. A pure threshold cannot select C without D.</p>
+<span class="section-anchor" id="area"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Count the pairs</h2></div>
+<p>Choose a positive and a negative independently and uniformly from their respective groups. Award one point if the positive ranks higher, half for a tie and none otherwise. The average equals the area under the ROC curve, <strong>AUC</strong>, when successive points are joined by straight lines.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare pair counting with a trapezoid sum</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+pos, neg = [9,7,4], [8,7,2]
+wins2 = sum(2*(p&gt;n)+(p==n) for p in pos for n in neg)
+area = Fraction(0)
+x = y = 0
+for cut in sorted(set(pos+neg),reverse=True):
+    u = Fraction(sum(n&gt;=cut for n in neg),len(neg))
+    v = Fraction(sum(p&gt;=cut for p in pos),len(pos))
+    area += (u-x)*(v+y)/2
+    x,y = u,v
+    print(cut,x,y)
+print(area)
+assert area == Fraction(wins2,2*len(pos)*len(neg))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+pos, neg = [<span class="py-num">9</span>,<span class="py-num">7</span>,<span class="py-num">4</span>], [<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">2</span>]
+wins2 = <span class="py-bi">sum</span>(<span class="py-num">2</span>*(p&gt;n)+(p==n) <span class="py-kw">for</span> p <span class="py-kw">in</span> pos <span class="py-kw">for</span> n <span class="py-kw">in</span> neg)
+area = <span class="py-fn">Fraction</span>(<span class="py-num">0</span>)
+x = y = <span class="py-num">0</span>
+<span class="py-kw">for</span> cut <span class="py-kw">in</span> <span class="py-bi">sorted</span>(<span class="py-bi">set</span>(pos+neg),reverse=<span class="py-kw">True</span>):
+    u = <span class="py-fn">Fraction</span>(<span class="py-bi">sum</span>(n&gt;=cut <span class="py-kw">for</span> n <span class="py-kw">in</span> neg),<span class="py-bi">len</span>(neg))
+    v = <span class="py-fn">Fraction</span>(<span class="py-bi">sum</span>(p&gt;=cut <span class="py-kw">for</span> p <span class="py-kw">in</span> pos),<span class="py-bi">len</span>(pos))
+    area += (u-x)*(v+y)/<span class="py-num">2</span>
+    x,y = u,v
+    <span class="py-bi">print</span>(cut,x,y)
+<span class="py-bi">print</span>(area)
+<span class="py-kw">assert</span> area == <span class="py-fn">Fraction</span>(wins2,<span class="py-num">2</span>*<span class="py-bi">len</span>(pos)*<span class="py-bi">len</span>(neg))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>9 0 1/3
+8 1/3 1/3
+7 2/3 2/3
+4 2/3 1
+2 1 1
+11/18</code></pre></div>
+<p>Each new negative adds a horizontal width of one third. The height counts the fraction of positives already above that negative. Averaging the starting and ending heights gives the tied positives half credit. The three positives earn 3, 1.5 and 1 points out of nine possible wins in total.</p>
+</div>
+<span class="section-anchor" id="top"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What happens in the first three slots?</h2></div>
+<p>For three slots take A and B and choose uniformly between C and D. Expected hits are 1.5. A single shift will see either one or two. Use a declared tie rule that staff can reproduce. If the desk always has three slots, also report the number found in those slots. AUC averages over pairs far below the cut as well.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">An exact share</span></div>
+<p>What fraction of the nine pairs are ties?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only C and D tie, so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/9\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/9</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Swap the leaders</span></div>
+<p>What if A and B exchange scores?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>One winning pair becomes a loss. AUC falls by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">1/9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/9</span></span></span></span> to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The first two slots still give one hit.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Change the scale</span></div>
+<p>Give a transformation that preserves the area but changes who qualifies at threshold eight.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Double every score. Order and ties stay fixed, but E now reaches eight. To preserve the original referrals double the threshold too.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does the ROC horizontal axis measure?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">False positive rate</button></li><li><button type="button" class="quiz-opt" data-i="1">Recall</button></li><li><button type="button" class="quiz-opt" data-i="2">Precision</button></li></ol><div class="quiz-expl" hidden>Its denominator counts negatives.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What happens to a tied pair in this area calculation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Always a full point</button></li><li><button type="button" class="quiz-opt" data-i="1">Omit it from the denominator</button></li><li><button type="button" class="quiz-opt" data-i="2">Half a point</button></li></ol><div class="quiz-expl" hidden>Linear interpolation gives half credit.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the top-three result also need?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A probability interpretation of each score</button></li><li><button type="button" class="quiz-opt" data-i="1">A tie rule</button></li><li><button type="button" class="quiz-opt" data-i="2">A test set containing only positives</button></li></ol><div class="quiz-expl" hidden>The third and fourth positions share a score.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What is a genuinely new request?</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">How many referrals can the desk accept?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

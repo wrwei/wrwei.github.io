@@ -1,0 +1,105 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which error did the library pay for? · Evaluating Machine Learning Models</title>
+  <meta name="description" content="Two systems both get 98% of requests right. One sends nothing to the librarian. The other fills a review queue and saves an hour of work. Reconstruct their decisions.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Evaluating Machine Learning Models</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Which error did the library pay for?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What is a genuinely new request?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who goes to the front of the queue?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many referrals can the desk accept?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Does a score of 0.75 mean three in four?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many errors never reach the desk?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the library switch on referrals?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#decision"><span class="num">1</span><span class="side-t">Name the action first</span></a><a href="#denominators"><span class="num">2</span><span class="side-t">Three questions about one table</span></a><a href="#bias"><span class="num">3</span><span class="side-t">Who gets a label?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a><a href="model-evaluation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Evaluating Machine Learning Models · Define the decision and protect the test</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Which error did the library pay for?</h1>
+  <p class="module-lead">Two systems both get 98% of requests right. One sends nothing to the librarian. The other fills a review queue and saves an hour of work. Reconstruct their decisions.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Fractions, counting and Python lists</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Define one observation and a positive class</li><li>Recover precision and recall from counts</li><li>Translate errors into a cost under stated assumptions</li></ul></section>
+  <div class="content"><span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Name the action first</h2></div>
+<p>A library accepts requests for titles. Some titles are missing from its catalogue. A model flags requests that may need a manual search. Everything else goes to automatic lookup. A <strong>positive</strong> means a missing title. A positive prediction means a referral. Label the rows by what was true at request time. Label the columns by what the service decided.</p>
+<p>In a synthetic audit, staff independently check all 1,000 requests against the catalogue snapshot. Keep repeat visits as separate requests because each creates work. The table describes system B. System A never refers a request.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Actual state</th>
+<th>Refer</th>
+<th>Automatic lookup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing</td>
+<td>15 true positives</td>
+<td>5 false negatives</td>
+</tr>
+<tr>
+<td>Present</td>
+<td>15 false positives</td>
+<td>965 true negatives</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="denominators"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Three questions about one table</h2></div>
+<p><strong>Recall</strong> asks what fraction of requests for missing titles were referred, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi mathvariant="normal">/</mi><mn>20</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">15/20\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/20</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> <strong>Precision</strong> asks what fraction of referrals were useful, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi mathvariant="normal">/</mi><mn>30</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">15/30\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/30</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> <strong>Accuracy</strong> asks what fraction of decisions were correct, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>980</mn><mi mathvariant="normal">/</mi><mn>1000</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">980/1000\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">980/1000</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> When no request is referred, precision for the batch is undefined. Report the empty queue explicitly.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compute both policies from the same population</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def audit(hits, false):
+    misses = 20 - hits
+    correct = hits + 980 - false
+    routed = hits + false
+    precision = hits/routed if routed else None
+    return correct/1000, precision, hits/20, false+5*misses
+
+print(audit(0,0))
+print(audit(15,15))
+assert audit(0,0)[-1] - audit(15,15)[-1] == 60">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">audit</span>(hits, false):
+    misses = <span class="py-num">20</span> - hits
+    correct = hits + <span class="py-num">980</span> - false
+    routed = hits + false
+    precision = hits/routed <span class="py-kw">if</span> routed <span class="py-kw">else</span> <span class="py-kw">None</span>
+    <span class="py-kw">return</span> correct/<span class="py-num">1000</span>, precision, hits/<span class="py-num">20</span>, false+<span class="py-num">5</span>*misses
+
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>(<span class="py-num">0</span>,<span class="py-num">0</span>))
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>(<span class="py-num">15</span>,<span class="py-num">15</span>))
+<span class="py-kw">assert</span> <span class="py-fn">audit</span>(<span class="py-num">0</span>,<span class="py-num">0</span>)[-<span class="py-num">1</span>] - <span class="py-fn">audit</span>(<span class="py-num">15</span>,<span class="py-num">15</span>)[-<span class="py-num">1</span>] == <span class="py-num">60</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(0.98, None, 0.0, 100)
+(0.98, 0.5, 0.75, 40)</code></pre></div>
+<p>Charge one extra minute for an unnecessary referral and five for each missed title. Assume correct decisions have zero extra cost relative to the ordinary work of fulfilling the request. The cost is 100 minutes on A and 40 on B. If every referral consumes scarce desk time, also check capacity. B needs thirty review slots even though only fifteen referrals are mistakes.</p>
+</div>
+<span class="section-anchor" id="bias"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Who gets a label?</h2></div>
+<p>If staff only record outcomes for referrals, they see the first column. Reclassifying 45 automatic lookups as misses changes the hidden count from five to fifty while leaving every referral unchanged. Precision is still observable for that queue, but recall cannot be reconstructed without further evidence. Plan a sample of automatic lookups as well.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Rebuild the negative row</span></div>
+<p>How many requests for present titles go to automatic lookup on B?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>There are 980 present cases. Subtract the fifteen false positives to get 965.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Use the other denominator</span></div>
+<p>Is the false positive rate 50%?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Half of referrals are wrong. Among present titles the false positive rate is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi mathvariant="normal">/</mi><mn>980</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">15/980\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/980</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 1.53%.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Find the switching cost</span></div>
+<p>If an unnecessary referral costs one minute and a miss costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> minutes, when is B cheaper?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Compare <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>+</mo><mn>5</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">15+5c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mord mathnormal">c</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">20c\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> B saves time for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>&gt;</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">c&gt;1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The two have equal cost at one.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What defines a positive here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The reader returned twice.</button></li><li><button type="button" class="quiz-opt" data-i="1">The title is missing.</button></li><li><button type="button" class="quiz-opt" data-i="2">The desk is busy.</button></li></ol><div class="quiz-expl" hidden>The decision predicts a catalogue condition.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which denominator gives B’s precision?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">30</button></li><li><button type="button" class="quiz-opt" data-i="1">20</button></li><li><button type="button" class="quiz-opt" data-i="2">1000</button></li></ol><div class="quiz-expl" hidden>Condition on referral.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can a complete referral log alone reveal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Misses in automatic lookup</button></li><li><button type="button" class="quiz-opt" data-i="1">Recall on all requests</button></li><li><button type="button" class="quiz-opt" data-i="2">Precision for a nonempty queue</button></li></ol><div class="quiz-expl" hidden>The automatic outcomes are missing from the log.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Evaluating Machine Learning Models</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">What is a genuinely new request?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

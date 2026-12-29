@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can tomorrow's file change today's neighbour? · Supervised Learning for Tabular Data</title>
+  <meta name="description" content="An export loses one file size. Tomorrow a large file arrives. Fit a complete transformation and expose a leak that uses no future labels.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Supervised Learning for Tabular Data</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Minutes or a long-job flag?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which old job resembles a new one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Find a useful first split<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When should the tree stop growing?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>How much does one missing job matter?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Can tomorrow's file change today's neighbour?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a print-time estimator<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">Learn the transformation once</span></a><a href="#leak"><span class="num">2</span><span class="side-t">A future row changes the ruler</span></a><a href="#folds"><span class="num">3</span><span class="side-t">Make the comparison reproducible</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a><a href="tabular-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Supervised Learning for Tabular Data · Validation and a working predictor</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Can tomorrow's file change today's neighbour?</h1>
+  <p class="module-lead">An export loses one file size. Tomorrow a large file arrives. Fit a complete transformation and expose a leak that uses no future labels.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Range scaling, nearest neighbours and medians</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate fitted state from transformation</li><li>Handle missing numerical features consistently</li><li>Rebuild the entire predictor inside each validation split</li></ul></section>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Learn the transformation once</h2></div>
+<p>Suppose job E’s file size is lost in this copy of the six records. Keep its five sheets and 14 minutes. Fit a simple imputer on the observed training sizes 100, 400, 450, 800 and 1000. The median 450 replaces missing sizes in training and on later queries. Then fit the two ranges on the completed training rows. Here the median lies inside the observed range, so imputation preserves its endpoints.</p>
+<p>Call the imputer, scaling and learner together a <strong>pipeline</strong>. Store the fill value, ranges and training rows for the neighbour model. A query with no reported file size is processed with the same fill value. Missingness could reflect a different submission tool. Compare errors separately for those jobs before trusting a common rule.</p>
+<span class="section-anchor" id="leak"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A future row changes the ruler</h2></div>
+<p>We quote one job at a time and promise to freeze the model for a week. The first query is three sheets and 400 kB. A later file is four sheets and 10,000 kB. For diagnosis only, let that future file influence the preprocessing while keeping every training target fixed.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare two fits on exactly the same query</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import median
+from fractions import Fraction as F
+
+jobs = [(1,400,6), (2,100,8), (3,1000,7),
+        (4,450,15), (5,None,14), (6,800,16)]
+
+def fit_transform_parameters(features):
+    observed = [b for s,b in features if b is not None]
+    if not observed:
+        raise ValueError('no observed file sizes')
+    sheets = [s for s,b in features]
+    return (median(observed), max(sheets)-min(sheets),
+            max(observed)-min(observed))
+
+def fit(rows):
+    rows = tuple(rows)
+    params = fit_transform_parameters([(s,b) for s,b,y in rows])
+    return rows, params
+
+def nearest(state, query):
+    rows, (fill, width, size) = state
+    def transform(s,b):
+        return (s, fill if b is None else b)
+    def dist(row):
+        return sum((F(x-y)/r)**2 for x,y,r in zip(
+            transform(*row[:2]), transform(*query), (width,size)) if r)
+    return min(enumerate(rows), key=lambda entry: (dist(entry[1]), entry[0]))
+
+clean = fit(jobs)
+features = [(s,b) for s,b,y in jobs]
+leaked = (clean[0], fit_transform_parameters(features + [(4,10000)]))
+for state in (clean, leaked):
+    pos, row = nearest(state, (3,400))
+    print(state[1], 'job', 'ABCDEF'[pos], 'prediction', row[2])
+assert nearest(clean, (5,None))[0] == 4
+assert nearest(fit(jobs[:3]), (3,400))[1] == jobs[1]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> median
+<span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+
+jobs = [(<span class="py-num">1</span>,<span class="py-num">400</span>,<span class="py-num">6</span>), (<span class="py-num">2</span>,<span class="py-num">100</span>,<span class="py-num">8</span>), (<span class="py-num">3</span>,<span class="py-num">1000</span>,<span class="py-num">7</span>),
+        (<span class="py-num">4</span>,<span class="py-num">450</span>,<span class="py-num">15</span>), (<span class="py-num">5</span>,<span class="py-kw">None</span>,<span class="py-num">14</span>), (<span class="py-num">6</span>,<span class="py-num">800</span>,<span class="py-num">16</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">fit_transform_parameters</span>(features):
+    observed = [b <span class="py-kw">for</span> s,b <span class="py-kw">in</span> features <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-kw">if</span> <span class="py-kw">not</span> observed:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'no observed file sizes'</span>)
+    sheets = [s <span class="py-kw">for</span> s,b <span class="py-kw">in</span> features]
+    <span class="py-kw">return</span> (<span class="py-fn">median</span>(observed), <span class="py-bi">max</span>(sheets)-<span class="py-bi">min</span>(sheets),
+            <span class="py-bi">max</span>(observed)-<span class="py-bi">min</span>(observed))
+
+<span class="py-kw">def</span> <span class="py-def">fit</span>(rows):
+    rows = <span class="py-bi">tuple</span>(rows)
+    params = <span class="py-fn">fit_transform_parameters</span>([(s,b) <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows])
+    <span class="py-kw">return</span> rows, params
+
+<span class="py-kw">def</span> <span class="py-def">nearest</span>(state, query):
+    rows, (fill, width, size) = state
+    <span class="py-kw">def</span> <span class="py-def">transform</span>(s,b):
+        <span class="py-kw">return</span> (s, fill <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> b)
+    <span class="py-kw">def</span> <span class="py-def">dist</span>(row):
+        <span class="py-kw">return</span> <span class="py-bi">sum</span>((<span class="py-fn">F</span>(x-y)/r)**<span class="py-num">2</span> <span class="py-kw">for</span> x,y,r <span class="py-kw">in</span> <span class="py-bi">zip</span>(
+            <span class="py-fn">transform</span>(*row[:<span class="py-num">2</span>]), <span class="py-fn">transform</span>(*query), (width,size)) <span class="py-kw">if</span> r)
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(<span class="py-bi">enumerate</span>(rows), key=<span class="py-kw">lambda</span> entry: (<span class="py-fn">dist</span>(entry[<span class="py-num">1</span>]), entry[<span class="py-num">0</span>]))
+
+clean = <span class="py-fn">fit</span>(jobs)
+features = [(s,b) <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> jobs]
+leaked = (clean[<span class="py-num">0</span>], <span class="py-fn">fit_transform_parameters</span>(features + [(<span class="py-num">4</span>,<span class="py-num">10000</span>)]))
+<span class="py-kw">for</span> state <span class="py-kw">in</span> (clean, leaked):
+    pos, row = <span class="py-fn">nearest</span>(state, (<span class="py-num">3</span>,<span class="py-num">400</span>))
+    <span class="py-bi">print</span>(state[<span class="py-num">1</span>], <span class="py-str">'job'</span>, <span class="py-str">'ABCDEF'</span>[pos], <span class="py-str">'prediction'</span>, row[<span class="py-num">2</span>])
+<span class="py-kw">assert</span> <span class="py-fn">nearest</span>(clean, (<span class="py-num">5</span>,<span class="py-kw">None</span>))[<span class="py-num">0</span>] == <span class="py-num">4</span>
+<span class="py-kw">assert</span> <span class="py-fn">nearest</span>(<span class="py-fn">fit</span>(jobs[:<span class="py-num">3</span>]), (<span class="py-num">3</span>,<span class="py-num">400</span>))[<span class="py-num">1</span>] == jobs[<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(450, 5, 900) job D prediction 15
+(625.0, 5, 9900) job C prediction 7</code></pre></div>
+<p>Each fitted state stores the eligible neighbours and the preprocessing parameters. The deliberate leak changes only those parameters. The clean geometry selects D. Extending the size range from 900 to 9,900 moves C’s squared distance down to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>600</mn><mi mathvariant="normal">/</mi><mn>9900</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(600/9900)^2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">600/9900</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> below D’s sheet term <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>25</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/25\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/25</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> C wins even though the later job was never itself a neighbour. The median changed too, but neither C nor D needs filling. The direction of a score change cannot tell us whether the procedure was valid.</p>
+</div>
+<span class="section-anchor" id="folds"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Make the comparison reproducible</h2></div>
+<p>In a rolling rehearsal first train on week one and validate on week two. Next, train through week two and validate on week three. In the third round include week three in training and predict week four. Recompute the median, both ranges and the stored neighbours at each origin. In the final assertion, fitting on A, B and C alone gives B as the nearest neighbour. D cannot enter that search. Compare candidate neighbourhood sizes on the same validation jobs. When the choice is locked, refit on all available development rows. Keep the final test week out of every fit. For dependent jobs and split design continue with <a href="../model-evaluation/index.html">model evaluation</a>.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A missing size</span></div>
+<p>Explain the assertion for a five-sheet query with no size.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The query and E both become <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo separator="true">,</mo><mn>450</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(5,450)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">450</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Their distance is zero. E is the fifth row, at zero-based position four.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Quantify the leak</span></div>
+<p>What is the new fill value when the large file enters the fit? What would happen if all training sizes were missing?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The six observed values have middle pair 450 and 800, so the fill becomes 625. With none observed the lab stops. One alternative is to fit a sheet-only rule for that fold and document the fallback in advance.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A new template</span></div>
+<p>The club adds a template name. Explain a problem with coding three names as 1, 2 and 3 in this distance. Design a policy for unseen names.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Those codes place two names twice as far apart as an adjacent pair without evidence. Fit a vocabulary on training names, map unseen ones to a reserved category and use one binary column per category. Give every column in this one-hot block a fixed scale of one, including the reserved column. Its training range is zero, so applying the numerical scaling rule would discard it. With all columns retained, any two distinct categories differ in two coordinates and contribute two to the squared distance before weighting. Choose the weight of this block on validation jobs. Monitor unknowns because the encoding merges them.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which quantities belong to the fitted state?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Training median and ranges</button></li><li><button type="button" class="quiz-opt" data-i="1">Next week’s largest file</button></li><li><button type="button" class="quiz-opt" data-i="2">Test outcomes</button></li></ol><div class="quiz-expl" hidden>The frozen predictor must be usable before those later jobs arrive.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why did C move closer?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Its duration changed</button></li><li><button type="button" class="quiz-opt" data-i="1">The size denominator increased</button></li><li><button type="button" class="quiz-opt" data-i="2">Its sheets changed</button></li></ol><div class="quiz-expl" hidden>A larger denominator shrinks the scaled difference.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What should happen when the training window expands?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Scale on the final test week</button></li><li><button type="button" class="quiz-opt" data-i="1">Reuse all future ranges</button></li><li><button type="button" class="quiz-opt" data-i="2">Refit preprocessing on the expanded training window</button></li></ol><div class="quiz-expl" hidden>The model may now learn from the additional historical jobs.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">How much does one missing job matter?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — release a print-time estimator</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

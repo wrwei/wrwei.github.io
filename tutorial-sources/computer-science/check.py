@@ -36,7 +36,7 @@ def lesson_signature(text, lang, name):
     return details
 
 
-def check(site, category="computer-science", courses=COURSES, existing=()):
+def check(site, category="computer-science", courses=COURSES, existing=(), *, guide_source=None):
     root = site.resolve()
     base = root / "tutorials"
     subject = base / category
@@ -60,7 +60,10 @@ def check(site, category="computer-science", courses=COURSES, existing=()):
     guide = [destinations(catalogue), destinations(subject / "zh/index.html")]
     paths = {}
     for lang, folder in (("en", ""), ("zh", "zh")):
-        source, text = updated(lang, SOURCES.parent / "docs/tutorials" / category / "study-path", courses)
+        if guide_source is None:
+            source, text = updated(lang, SOURCES.parent / "docs/tutorials" / category / "study-path", courses)
+        else:
+            source, text = guide_source(lang)
         if source.read_text(encoding="utf-8") != text:
             issues.append(f"Refresh lesson links in {source}")
         paths[lang] = destinations(subject / "study-path" / folder / "index.html")

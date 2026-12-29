@@ -1,0 +1,129 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>谁排在队首？ · 机器学习模型评估</title>
+  <meta name="description" content="新模型按可疑程度给请求排序。两个请求同分，只剩一个名额。先评价排序，再决定如何打破平局。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器学习模型评估</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>图书馆为哪种错误付出了代价？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>什么才算新请求？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>谁排在队首？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>柜台能接多少份转介？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>0.75 的分数意味着四次中有三次吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少错误从未到过柜台？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：图书馆该启用自动转介吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scores"><span class="num">1</span><span class="side-t">从六个带标签的案例开始</span></a><a href="#area"><span class="num">2</span><span class="side-t">逐对计数</span></a><a href="#top"><span class="num">3</span><span class="side-t">前三个名额会怎样？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a><a href="model-evaluation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器学习模型评估 · 比较评分与决策</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>谁排在队首？</h1>
+  <p class="module-lead">新模型按可疑程度给请求排序。两个请求同分，只剩一个名额。先评价排序，再决定如何打破平局。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的核查定义与有序对</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>由评分表构造受试者工作特征曲线</li><li>根据顺序正确与同分的样本对计算曲线下面积</li><li>区分排序质量与前几个名额的表现</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scores"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从六个带标签的案例开始</h2></div>
+<p>在一小批验证数据中，模型认为越可能缺书，就给越高的分数。这里的分数只是量表上的点数，尚未赋予概率含义。正例确实缺书。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>请求</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分数</td>
+<td>9</td>
+<td>8</td>
+<td>7</td>
+<td>7</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>类别</td>
+<td>+</td>
+<td>−</td>
+<td>+</td>
+<td>−</td>
+<td>+</td>
+<td>−</td>
+</tr>
+</tbody>
+</table></div>
+<p>对每个阈值，将分数达到或超过它的请求转人工。<strong>ROC 曲线</strong>的横轴为负类中的假正例率，纵轴为正类中的真正例率。阈值为八时，三个负例和三个正例各转人工一个。降至七时，两者都变成两个。单靠阈值无法只选 C 而不选 D。</p>
+<span class="section-anchor" id="area"></span>
+<div class="section-header"><span class="section-num">2</span><h2>逐对计数</h2></div>
+<p>从正负两组中分别独立均匀抽取一个样本。若正例分数较高就得一分，同分得半分，否则零分。把相邻点以直线连接时，平均得分等于 ROC 曲线下面积，即 <strong>AUC</strong>。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较样本对计数与梯形求和</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+pos, neg = [9,7,4], [8,7,2]
+wins2 = sum(2*(p&gt;n)+(p==n) for p in pos for n in neg)
+area = Fraction(0)
+x = y = 0
+for cut in sorted(set(pos+neg),reverse=True):
+    u = Fraction(sum(n&gt;=cut for n in neg),len(neg))
+    v = Fraction(sum(p&gt;=cut for p in pos),len(pos))
+    area += (u-x)*(v+y)/2
+    x,y = u,v
+    print(cut,x,y)
+print(area)
+assert area == Fraction(wins2,2*len(pos)*len(neg))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+pos, neg = [<span class="py-num">9</span>,<span class="py-num">7</span>,<span class="py-num">4</span>], [<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">2</span>]
+wins2 = <span class="py-bi">sum</span>(<span class="py-num">2</span>*(p&gt;n)+(p==n) <span class="py-kw">for</span> p <span class="py-kw">in</span> pos <span class="py-kw">for</span> n <span class="py-kw">in</span> neg)
+area = <span class="py-fn">Fraction</span>(<span class="py-num">0</span>)
+x = y = <span class="py-num">0</span>
+<span class="py-kw">for</span> cut <span class="py-kw">in</span> <span class="py-bi">sorted</span>(<span class="py-bi">set</span>(pos+neg),reverse=<span class="py-kw">True</span>):
+    u = <span class="py-fn">Fraction</span>(<span class="py-bi">sum</span>(n&gt;=cut <span class="py-kw">for</span> n <span class="py-kw">in</span> neg),<span class="py-bi">len</span>(neg))
+    v = <span class="py-fn">Fraction</span>(<span class="py-bi">sum</span>(p&gt;=cut <span class="py-kw">for</span> p <span class="py-kw">in</span> pos),<span class="py-bi">len</span>(pos))
+    area += (u-x)*(v+y)/<span class="py-num">2</span>
+    x,y = u,v
+    <span class="py-bi">print</span>(cut,x,y)
+<span class="py-bi">print</span>(area)
+<span class="py-kw">assert</span> area == <span class="py-fn">Fraction</span>(wins2,<span class="py-num">2</span>*<span class="py-bi">len</span>(pos)*<span class="py-bi">len</span>(neg))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>9 0 1/3
+8 1/3 1/3
+7 2/3 2/3
+4 2/3 1
+2 1 1
+11/18</code></pre></div>
+<p>每新增一个负例，横向增加三分之一。高度表示已经排在这个负例前面的正例比例。取起止高度的平均值，就给同分正例计了一半的分。三个正例依次得到 3、1.5 和 1 分，总共最多可得九分。</p>
+</div>
+<span class="section-anchor" id="top"></span>
+<div class="section-header"><span class="section-num">3</span><h2>前三个名额会怎样？</h2></div>
+<p>若有三个名额，取 A 和 B，再从 C、D 中等概率选一个。期望命中数为 1.5。实际一班只能命中一个或两个。应事先规定工作人员可复现的同分规则。若柜台总有三个名额，也要报告这三个名额的命中数。AUC 还会平均计入远低于截点的样本对。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">精确比例</span></div>
+<p>九对中同分的占多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>只有 C、D 同分，占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/9\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/9</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">对调前两名</span></div>
+<p>A 与 B 交换分数会怎样？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>原本正例得分更高的一对，现在变成负例得分更高。AUC 降低 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1/9\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/9</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>前两个名额仍命中一个。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">改变量表</span></div>
+<p>给出保持面积不变却改变阈值八下入选名单的变换。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>所有分数加倍，顺序与同分关系不变，但 E 现在也达到八。要保留原名单，还需将阈值加倍。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>ROC 的横轴衡量什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">假正例率</button></li><li><button type="button" class="quiz-opt" data-i="1">召回率</button></li><li><button type="button" class="quiz-opt" data-i="2">精确率</button></li></ol><div class="quiz-expl" hidden>分母为负例总数。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>本例面积计算中同分的一对如何计分？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">总是一分</button></li><li><button type="button" class="quiz-opt" data-i="1">从分母中删除</button></li><li><button type="button" class="quiz-opt" data-i="2">半分</button></li></ol><div class="quiz-expl" hidden>线性插值对应半分。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>前三名结果还需要什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">各分数的概率解释</button></li><li><button type="button" class="quiz-opt" data-i="1">同分规则</button></li><li><button type="button" class="quiz-opt" data-i="2">只含正例的测试集</button></li></ol><div class="quiz-expl" hidden>第三和第四名同分。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">什么才算新请求？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">柜台能接多少份转介？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

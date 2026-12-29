@@ -1,0 +1,32 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>评估中的常见错误 · 机器学习模型评估</title>
+  <meta name="description" content="面对每条结论，尝试构造另一种能得到同一数值的模型或数据收集过程。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器学习模型评估</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>图书馆为哪种错误付出了代价？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>什么才算新请求？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>谁排在队首？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>柜台能接多少份转介？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>0.75 的分数意味着四次中有三次吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少错误从未到过柜台？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：图书馆该启用自动转介吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#score"><span class="num">1</span><span class="side-t">单项得分很漂亮</span></a><a href="#order"><span class="num">2</span><span class="side-t">分数看起来像概率</span></a><a href="#test"><span class="num">3</span><span class="side-t">测试集上的表现不断变好</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a><a href="model-evaluation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器学习模型评估 · 参考</div>
+  <h1 class="module-title">评估中的常见错误</h1>
+  <p class="module-lead">面对每条结论，尝试构造另一种能得到同一数值的模型或数据收集过程。</p></div>
+  <div class="content"><span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">1</span><h2>单项得分很漂亮</h2></div>
+<p>如果缺书请求只占 2%，始终预测为负的规则也有 98% 的准确率。还原四个计数，核查需要处理的那组请求的召回率，并确认转介量不超过柜台容量。</p>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">2</span><h2>分数看起来像概率</h2></div>
+<p>严格递增变换保留排序，却会改变数值刻度。用预测概率估计代价前要与观测频率比较，并将阈值与具体模型版本绑定。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>测试集上的表现不断变好</h2></div>
+<p>根据测试失败所作的每次修改都会利用评估信息。把这些案例保留作回归测试。在收集新证据前固定新模型及预处理步骤。记录哪些请求能取得标签，以及如何抽取核查样本。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">机器学习模型评估</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

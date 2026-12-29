@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Plan with preconditions and effects · Search and Planning</title>
+  <meta name="description" content="The operator inserts a preview before leaving the arch. The preview succeeds. At the stage the projector cannot start. Find the earlier action that broke the plan.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Search and Planning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What must the cart remember?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Fewest moves or shortest time?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When A* must revisit a room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build a heuristic by relaxing the task<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Plan with preconditions and effects<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Plan for both answers to a question<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — open the shadow show on time<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#facts"><span class="num">1</span><span class="side-t">Name the facts that can change</span></a><a href="#forward"><span class="num">2</span><span class="side-t">Generate successors from the rules</span></a><a href="#regress"><span class="num">3</span><span class="side-t">Regress a goal through an action</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a><a href="ai-search-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Search and Planning · Actions, observations and executable plans</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Plan with preconditions and effects</h1>
+  <p class="module-lead">The operator inserts a preview before leaving the arch. The preview succeeds. At the stage the projector cannot start. Find the earlier action that broke the plan.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Sets and the preparation tasks from Module 4</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Encode actions with explicit preconditions and effects</li><li>Search the implicit graph of fact sets</li><li>Reason backwards from an unmet goal</li></ul></section>
+  <div class="content"><span class="section-anchor" id="facts"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Name the facts that can change</h2></div>
+<p>Use a finite vocabulary of Boolean facts. A state <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> contains exactly the true ones. For example the initial set contains <code>atS</code>, <code>slack</code>, <code>empty</code> and <code>idle</code>. Exactly one location should be true. Exactly one of <code>wound</code> and <code>slack</code> should be true. These are <strong>invariants</strong> that our action descriptions must preserve. A set by itself would happily contain two locations.</p>
+<p>Write each action as preconditions <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">P\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> additions <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">A\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> deletions <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> and a cost, with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∩</mo><mi>D</mi><mo>=</mo><mi mathvariant="normal">∅</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">A\cap D=\varnothing\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6633em;vertical-align:-0.0817em;"></span><span class="mord amsrm">∅</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Apply it only when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⊆</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P\subseteq s\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Facts absent from the effects persist. The next state is</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mo stretchy="false">(</mo><mi>s</mi><mo>∖</mo><mi>D</mi><mo stretchy="false">)</mo><mo>∪</mo><mi>A</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">s&#x27;=(s\setminus D)\cup A.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span></span></span></span></span></div>
+<p>Add a one-minute preview at A. It requires the slide and a wound spring, consumes the winding and leaves the slide in place. The only winding bench is behind the cart at B. Becoming ready for a preview and remaining ready to start are different achievements.</p>
+<span class="section-anchor" id="forward"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Generate successors from the rules</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Search for a show, then require a preview as well</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from heapq import heappush, heappop
+from itertools import count
+from math import inf
+
+actions = {}
+def add(name, needs, makes, loses, cost):
+    pre = set(needs.split()) | {'idle'}
+    plus, minus = set(makes.split()), set(loses.split())
+    assert not plus &amp; minus
+    actions[name] = (pre, plus, minus, cost)
+
+for move,cost in [('SG',11), ('SA',4), ('SB',1),
+                  ('BA',1), ('BG',10), ('AG',4)]:
+    add(move, 'at'+move[0], 'at'+move[1], 'at'+move[0], cost)
+add('wind', 'atB slack', 'wound', 'slack', 2)
+add('load', 'atA empty', 'loaded', 'empty', 1)
+add('preview', 'atA loaded wound', 'previewed slack', 'wound', 1)
+add('start', 'atG loaded wound', 'live', 'idle', 2)
+
+def plan(goal, ignore_deletes=False):
+    initial = frozenset('atS idle slack empty'.split())
+    serial = count()
+    heap = [(0, next(serial), initial, [])]
+    best = {initial:0}
+    while heap:
+        g, _, state, prefix = heappop(heap)
+        if g != best[state]:
+            continue
+        if goal &lt;= state:
+            return g, prefix
+        for name,(pre,plus,minus,cost) in actions.items():
+            if not pre &lt;= state:
+                continue
+            child = (state if ignore_deletes else state-minus) | plus
+            if g+cost &lt; best.get(child, inf):
+                best[child] = g+cost
+                heappush(heap, (g+cost, next(serial), child, prefix+[name]))
+    return None
+
+print(plan({'live'}))
+both = {'live', 'previewed'}
+print(plan(both))
+print(plan(both, ignore_deletes=True))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> heapq <span class="py-kw">import</span> heappush, heappop
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> count
+<span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+actions = {}
+<span class="py-kw">def</span> <span class="py-def">add</span>(name, needs, makes, loses, cost):
+    pre = <span class="py-bi">set</span>(needs.<span class="py-fn">split</span>()) | {<span class="py-str">'idle'</span>}
+    plus, minus = <span class="py-bi">set</span>(makes.<span class="py-fn">split</span>()), <span class="py-bi">set</span>(loses.<span class="py-fn">split</span>())
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> plus &amp; minus
+    actions[name] = (pre, plus, minus, cost)
+
+<span class="py-kw">for</span> move,cost <span class="py-kw">in</span> [(<span class="py-str">'SG'</span>,<span class="py-num">11</span>), (<span class="py-str">'SA'</span>,<span class="py-num">4</span>), (<span class="py-str">'SB'</span>,<span class="py-num">1</span>),
+                  (<span class="py-str">'BA'</span>,<span class="py-num">1</span>), (<span class="py-str">'BG'</span>,<span class="py-num">10</span>), (<span class="py-str">'AG'</span>,<span class="py-num">4</span>)]:
+    <span class="py-fn">add</span>(move, <span class="py-str">'at'</span>+move[<span class="py-num">0</span>], <span class="py-str">'at'</span>+move[<span class="py-num">1</span>], <span class="py-str">'at'</span>+move[<span class="py-num">0</span>], cost)
+<span class="py-fn">add</span>(<span class="py-str">'wind'</span>, <span class="py-str">'atB slack'</span>, <span class="py-str">'wound'</span>, <span class="py-str">'slack'</span>, <span class="py-num">2</span>)
+<span class="py-fn">add</span>(<span class="py-str">'load'</span>, <span class="py-str">'atA empty'</span>, <span class="py-str">'loaded'</span>, <span class="py-str">'empty'</span>, <span class="py-num">1</span>)
+<span class="py-fn">add</span>(<span class="py-str">'preview'</span>, <span class="py-str">'atA loaded wound'</span>, <span class="py-str">'previewed slack'</span>, <span class="py-str">'wound'</span>, <span class="py-num">1</span>)
+<span class="py-fn">add</span>(<span class="py-str">'start'</span>, <span class="py-str">'atG loaded wound'</span>, <span class="py-str">'live'</span>, <span class="py-str">'idle'</span>, <span class="py-num">2</span>)
+
+<span class="py-kw">def</span> <span class="py-def">plan</span>(goal, ignore_deletes=<span class="py-kw">False</span>):
+    initial = <span class="py-fn">frozenset</span>(<span class="py-str">'atS idle slack empty'</span>.<span class="py-fn">split</span>())
+    serial = <span class="py-fn">count</span>()
+    heap = [(<span class="py-num">0</span>, <span class="py-bi">next</span>(serial), initial, [])]
+    best = {initial:<span class="py-num">0</span>}
+    <span class="py-kw">while</span> heap:
+        g, _, state, prefix = <span class="py-fn">heappop</span>(heap)
+        <span class="py-kw">if</span> g != best[state]:
+            <span class="py-kw">continue</span>
+        <span class="py-kw">if</span> goal &lt;= state:
+            <span class="py-kw">return</span> g, prefix
+        <span class="py-kw">for</span> name,(pre,plus,minus,cost) <span class="py-kw">in</span> actions.<span class="py-fn">items</span>():
+            <span class="py-kw">if</span> <span class="py-kw">not</span> pre &lt;= state:
+                <span class="py-kw">continue</span>
+            child = (state <span class="py-kw">if</span> ignore_deletes <span class="py-kw">else</span> state-minus) | plus
+            <span class="py-kw">if</span> g+cost &lt; best.<span class="py-fn">get</span>(child, inf):
+                best[child] = g+cost
+                <span class="py-fn">heappush</span>(heap, (g+cost, <span class="py-bi">next</span>(serial), child, prefix+[name]))
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+<span class="py-bi">print</span>(<span class="py-fn">plan</span>({<span class="py-str">'live'</span>}))
+both = {<span class="py-str">'live'</span>, <span class="py-str">'previewed'</span>}
+<span class="py-bi">print</span>(<span class="py-fn">plan</span>(both))
+<span class="py-bi">print</span>(<span class="py-fn">plan</span>(both, ignore_deletes=<span class="py-kw">True</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(11, ['SB', 'wind', 'BA', 'load', 'AG', 'start'])
+None
+(12, ['SB', 'BA', 'load', 'wind', 'preview', 'AG', 'start'])</code></pre></div>
+<p>The serial number breaks equal-cost ties. For the ordinary goal the plan attains the <a href="module_04_EN.html#partition">eleven-minute bound</a>. The joint goal is impossible under the real rules. Ignoring deletes creates a relaxed problem in which old locations and winding persist. Read the last plan as a candidate and replay it on paper. Which precondition first fails?</p>
+</div>
+<p>Ignoring deletions preserves every real solution in this model. Begin with the same facts. At each step the relaxed set contains all the real facts, so every positive precondition of the real action is still met. Both add the same facts and only the real action removes any. This proves inclusion by induction. If an action instead required a fact to be absent, keeping extra facts could block it and the argument would fail.</p>
+<span class="section-anchor" id="regress"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Regress a goal through an action</h2></div>
+<p>To achieve a set of required facts <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> immediately after an action, reject that action if <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>∩</mo><mi>Q</mi><mo mathvariant="normal">≠</mo><mi mathvariant="normal">∅</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">D\cap Q\ne\varnothing\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6633em;vertical-align:-0.0817em;"></span><span class="mord amsrm">∅</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Otherwise its predecessor must satisfy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∪</mo><mo stretchy="false">(</mo><mi>Q</mi><mo>∖</mo><mi>A</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P\cup(Q\setminus A)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The preconditions enable the action. Every goal fact the action does not supply must already hold. This backward step is called <strong>regression</strong>.</p>
+<p>Regress <code>live</code> through <code>start</code> and then <code>AG</code>. At A we need <code>idle</code>, <code>atA</code>, <code>loaded</code> and <code>wound</code>. A preview immediately before departure deletes the last of these, and no action at A can restore it. A planner working backwards can reject this suffix without generating every earlier journey.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Update a state</span></div>
+<p>At A the true facts are <code>atA idle loaded wound</code>. Which facts does preview leave true?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Remove <code>wound</code>, add <code>previewed</code> and <code>slack</code> and retain <code>atA idle loaded</code>. The projector has the slide but lacks winding.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Find the conflicting pair</span></div>
+<p>Replay the printed relaxed plan. Where is it first blocked? Move the winding step just before leaving B and try again.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The printed plan tries to <code>wind</code> at A because the relaxed move retained <code>atB</code>. After moving that step earlier, the real preview deletes <code>wound</code>. Travel to G still works, but <code>start</code> is blocked. Repairing the first conflict exposes the second.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Equip the arch</span></div>
+<p>An extra winding station at A takes three minutes and has the same spring effects as the bench. Find and justify a cheapest plan achieving both goals.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Travel via B costs six. Wind at B, load and preview at A, wind again at A and start at G. The total is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">6+2+1+1+3+2=15\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Any solution needs at least six minutes of travel and two windings. The first costs at least two, and after preview the only reachable station costs three. The other three operations are all necessary.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why remove the old location when moving?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To lower the step cost</button></li><li><button type="button" class="quiz-opt" data-i="1">To preserve a single current location</button></li><li><button type="button" class="quiz-opt" data-i="2">To prevent all future visits</button></li></ol><div class="quiz-expl" hidden>Otherwise an action at the departed room might remain enabled.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What makes a relaxed solution risky to execute directly?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It may use facts the real actions delete.</button></li><li><button type="button" class="quiz-opt" data-i="1">It necessarily costs more than a legal solution.</button></li><li><button type="button" class="quiz-opt" data-i="2">Its goal always contains extra facts.</button></li></ol><div class="quiz-expl" hidden>Dropping deletes can create impossible combinations.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>If the action deletes no required fact, which answer gives the complete regressed goal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only the action’s additions</button></li><li><button type="button" class="quiz-opt" data-i="1">Every fact the action deletes</button></li><li><button type="button" class="quiz-opt" data-i="2">Preconditions and required facts the action leaves to its predecessor</button></li></ol><div class="quiz-expl" hidden>An action must be enabled and its effects must suffice together with retained facts.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Build a heuristic by relaxing the task</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Plan for both answers to a question</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

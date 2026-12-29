@@ -1,0 +1,95 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>柜台能接多少份转介？ · 机器学习模型评估</title>
+  <meta name="description" content="柜台有三个空位。取前三名需要同分规则，现有软件却只支持按分数设阈值。选择一条柜台能够执行的规则。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器学习模型评估</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>图书馆为哪种错误付出了代价？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>什么才算新请求？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>谁排在队首？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>柜台能接多少份转介？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>0.75 的分数意味着四次中有三次吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少错误从未到过柜台？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：图书馆该启用自动转介吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#candidates"><span class="num">1</span><span class="side-t">枚举可能的队列</span></a><a href="#choose"><span class="num">2</span><span class="side-t">按错误计算代价，按全部转介预留名额</span></a><a href="#probability"><span class="num">3</span><span class="side-t">用概率作决策</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a><a href="model-evaluation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器学习模型评估 · 比较评分与决策</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>柜台能接多少份转介？</h1>
+  <p class="module-lead">柜台有三个空位。取前三名需要同分规则，现有软件却只支持按分数设阈值。选择一条柜台能够执行的规则。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 3 的六份验证请求</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分固定阈值和固定复核数量</li><li>在可行决策中最小化损失</li><li>为校准过的概率推导代价阈值</li></ul></section>
+  <div class="content"><span class="section-anchor" id="candidates"></span>
+<div class="section-header"><span class="section-num">1</span><h2>枚举可能的队列</h2></div>
+<p>沿用<a href="module_03_ZH.html">模块 3</a>的六份请求。分数不低于阈值的都选。阈值十在这批中一个也选不中。降到九选中 A，降到八增加 B，再降到七会同时增加 C、D。其余阈值要么产生相同队列，要么再加入 E 或同时包含 E、F。为每种不同队列列出一个代表阈值。</p>
+<p>每次漏报代价为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每次不必要的复核代价为一。损失为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mtext> </mtext><mi>F</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c\,FN+FP\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">FN</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 是漏报数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">FP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 是误报数。每次转人工都占名额。比较损失前先排除超限队列。损失相同时选占用名额少的方案。</p>
+<span class="section-anchor" id="choose"></span>
+<div class="section-header"><span class="section-num">2</span><h2>按错误计算代价，按全部转介预留名额</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在三种限额下比较阈值</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="cases = [(9,1),(8,0),(7,1),(7,0),(4,1),(2,0)]
+def choose(limit, c):
+    plans = []
+    for t in [10,9,8,7,4,2]:
+        batch = [y for v,y in cases if v &gt;= t]
+        hits = sum(batch)
+        cost = c*(3-hits) + len(batch)-hits
+        if len(batch) &lt;= limit:
+            plans.append((cost,len(batch),t))
+    return min(plans)
+
+for k in [3,4,5]:
+    print(k, choose(k,5))
+assert choose(0,5) == (15,0,10)">复制</button></div><pre class="pycode-body"><code>cases = [(<span class="py-num">9</span>,<span class="py-num">1</span>),(<span class="py-num">8</span>,<span class="py-num">0</span>),(<span class="py-num">7</span>,<span class="py-num">1</span>),(<span class="py-num">7</span>,<span class="py-num">0</span>),(<span class="py-num">4</span>,<span class="py-num">1</span>),(<span class="py-num">2</span>,<span class="py-num">0</span>)]
+<span class="py-kw">def</span> <span class="py-def">choose</span>(limit, c):
+    plans = []
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> [<span class="py-num">10</span>,<span class="py-num">9</span>,<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">4</span>,<span class="py-num">2</span>]:
+        batch = [y <span class="py-kw">for</span> v,y <span class="py-kw">in</span> cases <span class="py-kw">if</span> v &gt;= t]
+        hits = <span class="py-bi">sum</span>(batch)
+        cost = c*(<span class="py-num">3</span>-hits) + <span class="py-bi">len</span>(batch)-hits
+        <span class="py-kw">if</span> <span class="py-bi">len</span>(batch) &lt;= limit:
+            plans.<span class="py-fn">append</span>((cost,<span class="py-bi">len</span>(batch),t))
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(plans)
+
+<span class="py-kw">for</span> k <span class="py-kw">in</span> [<span class="py-num">3</span>,<span class="py-num">4</span>,<span class="py-num">5</span>]:
+    <span class="py-bi">print</span>(k, <span class="py-fn">choose</span>(k,<span class="py-num">5</span>))
+<span class="py-kw">assert</span> <span class="py-fn">choose</span>(<span class="py-num">0</span>,<span class="py-num">5</span>) == (<span class="py-num">15</span>,<span class="py-num">0</span>,<span class="py-num">10</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>3 (10, 1, 9)
+4 (7, 4, 7)
+5 (2, 5, 4)</code></pre></div>
+<p>元组依次报告代价、占用名额和阈值。三个名额时，只选 A 的代价为十。加上 B 又占一个名额，代价升为十一。第四个名额让同分的两项都能进入，最优代价降到七。有五个名额时就只剩两次误报。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="queue-cut"></div><div class="widget-caption">
+<p>先把漏报代价固定为五，改变名额数。再将代价设为二。现在有四个名额时哪些阈值的损失相同？</p>
+</div></div>
+<span class="section-anchor" id="probability"></span>
+<div class="section-header"><span class="section-num">3</span><h2>用概率作决策</h2></div>
+<p>另设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 是给定一份请求后实际缺书的条件概率。转人工的期望损失为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1-p\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>自动查询为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">cp\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">c</span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>没有容量限制时，在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p&gt;1/(1+c)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mclose">)</span></span></span></span> 时转人工，等号处任选。七分不一定表示概率为 0.7。<a href="module_05_ZH.html">模块 5</a>检验概率声明。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">处理平局</span></div>
+<p>漏报代价为二，有四个名额，比较阈值九与七。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两者代价都为四。阈值九只占一个名额，另一方案占四个，据此选九。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">预测代价较低的动作</span></div>
+<p>无上限时，若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">p=0.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span> 且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c=5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>该怎么做？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>转人工。期望损失分别是转人工 0.8，自动查询为一。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">意外的长队</span></div>
+<p>选九能保证明天最多复核三份吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。可能有四份都得九分。应明确超量处理规则，并在新一批请求上评估完整策略。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪个阈值选中四个案例？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">8</button></li><li><button type="button" class="quiz-opt" data-i="1">7</button></li><li><button type="button" class="quiz-opt" data-i="2">4</button></li></ol><div class="quiz-expl" hidden>两项七分都入选。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪些项目占用名额？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有转介</button></li><li><button type="button" class="quiz-opt" data-i="1">仅假正例</button></li><li><button type="button" class="quiz-opt" data-i="2">仅漏报</button></li></ol><div class="quiz-expl" hidden>每次转介都会进入队列。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>调参后应在哪里评估该选择？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只用选规则时的转介</button></li><li><button type="button" class="quiz-opt" data-i="1">只看训练错误</button></li><li><button type="button" class="quiz-opt" data-i="2">在未使用的测试数据上</button></li></ol><div class="quiz-expl" hidden>复用选择时的数据可能高估表现。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">谁排在队首？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">0.75 的分数意味着四次中有三次吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

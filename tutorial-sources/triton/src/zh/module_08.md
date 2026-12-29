@@ -82,7 +82,7 @@ same(sum(dS_), 0)
 :::
 
 ::: example 保存 P 的代价
-124M 模型有 $h=12$ 个头，上下文长度 $T=1{,}024$。以 bf16 保存时，$P$ 每个词元每层占 $2hT=24{,}576$ 字节；log-sum-exp 占 $4h=48$ 字节，只有前者的 $T/2=512$ 分之一。预训练实战算出，这个模型的一个块为每个词元每层保留 24,576 字节，一个 1,024 个词元的序列经过 12 层共 0.302 GB（[它的模块 9](../pretrain/module_09_ZH.html#layout)）：保存 $P$ 会让这个数翻倍。在 $T=8{,}192$ 时，同样的头需要 $12\times12\times8{,}192^2\times2$ 字节，每个序列 19.3 GB。搬运的字节更糟。预训练实战为每块 H100 计划的规模是 64 个序列的微批量，对这样一个微批量的一层，$P$ 为 $64\times12\times1{,}024^2\times2$ 字节，恰好 1.5 GiB；在前向传播中写出它、再读回来，以 3.35 TB/s 计需 961.6 µs，是本课整个反向传播在屋顶线（roofline）上所需的 395.3 µs 的 2.4 倍（第二节）。重计算它的代价是一个 51.6 GFLOP 的乘积，以 989 TFLOP/s 计需 52.2 µs。Dao 等（2022）在 A100 上针对 GPT-2 medium 测量了这笔交换：1,024 个词元，16 个宽 64 的头，batch 为 64，与 124M 模型相近。他们的前向和反向传播做了 75.2 GFLOP，标准实现为 66.6，多 13%；但与内存之间往返搬运的只有 4.4 GB，标准实现为 40.3 GB，约为九分之一；耗时 7.3 ms，标准实现为 41.7 ms。
+124M 模型有 $h=12$ 个头，上下文长度 $T=1{,}024$。以 bf16 保存时，$P$ 每个词元每层占 $2hT=24{,}576$ 字节；log-sum-exp 占 $4h=48$ 字节，只有前者的 $T/2=512$ 分之一。预训练实战算出，这个模型的一个块为每个词元每层保留 24,576 字节，一个 1,024 个词元的序列经过 12 层共 0.302 GB（[它的模块 9](../pretrain/module_09_ZH.html#memory-layout)）：保存 $P$ 会让这个数翻倍。在 $T=8{,}192$ 时，同样的头需要 $12\times12\times8{,}192^2\times2$ 字节，每个序列 19.3 GB。搬运的字节更糟。预训练实战为每块 H100 计划的规模是 64 个序列的微批量，对这样一个微批量的一层，$P$ 为 $64\times12\times1{,}024^2\times2$ 字节，恰好 1.5 GiB；在前向传播中写出它、再读回来，以 3.35 TB/s 计需 961.6 µs，是本课整个反向传播在屋顶线（roofline）上所需的 395.3 µs 的 2.4 倍（第二节）。重计算它的代价是一个 51.6 GFLOP 的乘积，以 989 TFLOP/s 计需 52.2 µs。Dao 等（2022）在 A100 上针对 GPT-2 medium 测量了这笔交换：1,024 个词元，16 个宽 64 的头，batch 为 64，与 124M 模型相近。他们的前向和反向传播做了 75.2 GFLOP，标准实现为 66.6，多 13%；但与内存之间往返搬运的只有 4.4 GB，标准实现为 40.3 GB，约为九分之一；耗时 7.3 ms，标准实现为 41.7 ms。
 ```check
 h_, T_ = 12, 1024
 same(2*h_*T_, 24576)
@@ -1208,7 +1208,7 @@ for label, fn in (("this lesson's kernels", lambda: flash_attention(q, k, v, Tru
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash) 计算 FlashAttention 在内存流量上节省了什么，[它的模块 4](../ai-systems/module_04_ZH.html#occupancy) 计算占用率。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 在 MFU 中计入注意力的浮点运算次数，包括 FlashAttention-2 为反向传播所取的 2.5 倍，并[把融合注意力放进训练步](../pretrain/module_03_ZH.html#kernels)；[它的模块 9](../pretrain/module_09_ZH.html#layout) 计算 124M 模型的一个块为反向传播保留了什么。[基础模型与预训练，模块 19](../llm/module_19_ZH.html#packing) 把文档打包进行中，并权衡支持文档掩码的证据；[它的模块 17](../llm/module_17_ZH.html#positions) 介绍 RoPE 和[分组查询注意力](../llm/module_17_ZH.html#mlp-attention)，[练习 17.1](../llm/module_17_ZH.html#ex-17-1) 计算 Mistral 窗口的规模。[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#rope) 证明 RoPE 的偏移性质，[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导在线 softmax。在本系列中，模块 3 读取寄存器、溢出和占用率；模块 5 解释为什么原子操作使 GPU 的结果不确定；模块 7 编写前向传播；模块 9 在 GPU 上为这些 kernel 计时；模块 10 把它们注册到 PyTorch；模块 12 把它们放进 124M 模型。
+[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash) 计算 FlashAttention 在内存流量上节省了什么，[它的模块 4](../ai-systems/module_04_ZH.html#occupancy) 计算占用率。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 在 MFU 中计入注意力的浮点运算次数，包括 FlashAttention-2 为反向传播所取的 2.5 倍，并[把融合注意力放进训练步](../pretrain/module_03_ZH.html#kernels)；[它的模块 9](../pretrain/module_09_ZH.html#memory-layout) 计算 124M 模型的一个块为反向传播保留了什么。[基础模型与预训练，模块 19](../llm/module_19_ZH.html#packing) 把文档打包进行中，并权衡支持文档掩码的证据；[它的模块 17](../llm/module_17_ZH.html#positions) 介绍 RoPE 和[分组查询注意力](../llm/module_17_ZH.html#mlp-attention)，[练习 17.1](../llm/module_17_ZH.html#ex-17-1) 计算 Mistral 窗口的规模。[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#rope) 证明 RoPE 的偏移性质，[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导在线 softmax。在本系列中，模块 3 读取寄存器、溢出和占用率；模块 5 解释为什么原子操作使 GPU 的结果不确定；模块 7 编写前向传播；模块 9 在 GPU 上为这些 kernel 计时；模块 10 把它们注册到 PyTorch；模块 12 把它们放进 124M 模型。
 
 ## 练习 {#exercises}
 

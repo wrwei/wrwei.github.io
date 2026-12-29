@@ -1,0 +1,167 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — open the shadow show on time · Search and Planning</title>
+  <meta name="description" content="The curtain rises in thirteen minutes. Give the operator a plan that works with either slide placement, replay every branch and defend the promised time.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Search and Planning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What must the cart remember?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Fewest moves or shortest time?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When A* must revisit a room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build a heuristic by relaxing the task<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Plan with preconditions and effects<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Plan for both answers to a question<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — open the shadow show on time<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">Commission a plan</span></a><a href="#replay"><span class="num">2</span><span class="side-t">Keep hidden information out of the plan</span></a><a href="#bound"><span class="num">3</span><span class="side-t">Certify the time and name the limits</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a><a href="ai-search-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Search and Planning · Actions, observations and executable plans</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — open the shadow show on time</h1>
+  <p class="module-lead">The curtain rises in thirteen minutes. Give the operator a plan that works with either slide placement, replay every branch and defend the promised time.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need The hall map, action effects and observation branches from Modules 2, 5 and 6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Specify a time limit and the information available at each choice</li><li>Validate a policy with a separate interpreter for primitive actions</li><li>Prove a worst-case bound and challenge its assumptions</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Commission a plan</h2></div>
+<p>At minute zero the cart is at S with a slack spring, an empty tray and an idle projector. The show must be live by the <strong>end of minute 13</strong>, including the two minutes to start. Operations cannot overlap. Take the directed travel times from the <a href="module_02_EN.html#map">hall map</a>. Winding takes two minutes at B. Loading is possible only at A, using the <a href="module_06_EN.html#belief">two drawers, accurate scan and automatic feeder</a>. The only hidden fact is which drawer holds the slide, red or blue. No preview is required.</p>
+<p>Before running the code, submit a common prefix, a continuation for each possible report and a table of completion times. Write down an alternative with no scan. Then try to prove that no other policy can promise an earlier finish. A successful replay demonstrates feasibility for the modelled cases. A lower bound must cover every competing policy.</p>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Keep hidden information out of the plan</h2></div>
+<p>The interpreter knows the true colour so it can simulate a jam. The plan only sees a signal. Our plan format allows one optional scan as the last step of the prefix. Without it the only branch key the interpreter can select is <code>none</code>. A second accurate scan would supply no new information. A preview would consume the only winding with no way back to the bench, so we leave it out. These restrictions retain an optimal policy for this task.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Replay a proposed policy and three alternatives</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="travel = {'SG':11, 'SA':4, 'SB':1, 'BA':1, 'BG':10, 'AG':4}
+loading = {'red':1, 'blue':2, 'feeder':4}
+
+def replay(plan, colour, deadline=13):
+    prefix, branches = plan
+    room, signal = 'S', 'none'
+    wound = loaded = live = False
+    t = 0
+    for phase in range(2):
+        steps = prefix if phase == 0 else branches.get(signal)
+        if steps is None:
+            return 'missing branch', t
+        for i,a in enumerate(steps):
+            if live:
+                return 'after start', t
+            if a in travel and room == a[0]:
+                room = a[1]
+                t += travel[a]
+            elif a == 'wind' and room == 'B' and not wound:
+                wound = True
+                t += 2
+            elif (a == 'scan' and room == 'A' and not loaded
+                  and phase == 0 and i == len(steps)-1):
+                signal = colour
+                t += 1
+            elif a in loading and room == 'A' and not loaded:
+                t += loading[a]
+                if a != 'feeder' and a != colour:
+                    return 'jam', t
+                loaded = True
+            elif a == 'start' and room == 'G' and wound and loaded:
+                live = True
+                t += 2
+            else:
+                return 'blocked '+a, t
+    if not live:
+        return 'unfinished', t
+    return ('on time' if t &lt;= deadline else 'late'), t
+
+outbound = ('SB','wind','BA')
+finish = ('AG','start')
+answers = {c:(c,)+finish for c in ('red','blue')}
+scan = (outbound+('scan',), answers)
+feed = (outbound, {'none':('feeder',)+finish})
+guess = (outbound, {'none':('red',)+finish})
+partial = (scan[0], {'red':answers['red']})
+for p in (scan, feed, guess, partial):
+    print([replay(p,c) for c in ('red','blue')])
+assert replay((('SB','BA','scan'),answers),'blue') == ('blocked start',9)
+assert replay(scan,'blue',12) == ('late',13)">Copy</button></div><pre class="pycode-body"><code>travel = {<span class="py-str">'SG'</span>:<span class="py-num">11</span>, <span class="py-str">'SA'</span>:<span class="py-num">4</span>, <span class="py-str">'SB'</span>:<span class="py-num">1</span>, <span class="py-str">'BA'</span>:<span class="py-num">1</span>, <span class="py-str">'BG'</span>:<span class="py-num">10</span>, <span class="py-str">'AG'</span>:<span class="py-num">4</span>}
+loading = {<span class="py-str">'red'</span>:<span class="py-num">1</span>, <span class="py-str">'blue'</span>:<span class="py-num">2</span>, <span class="py-str">'feeder'</span>:<span class="py-num">4</span>}
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(plan, colour, deadline=<span class="py-num">13</span>):
+    prefix, branches = plan
+    room, signal = <span class="py-str">'S'</span>, <span class="py-str">'none'</span>
+    wound = loaded = live = <span class="py-kw">False</span>
+    t = <span class="py-num">0</span>
+    <span class="py-kw">for</span> phase <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
+        steps = prefix <span class="py-kw">if</span> phase == <span class="py-num">0</span> <span class="py-kw">else</span> branches.<span class="py-fn">get</span>(signal)
+        <span class="py-kw">if</span> steps <span class="py-kw">is</span> <span class="py-kw">None</span>:
+            <span class="py-kw">return</span> <span class="py-str">'missing branch'</span>, t
+        <span class="py-kw">for</span> i,a <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(steps):
+            <span class="py-kw">if</span> live:
+                <span class="py-kw">return</span> <span class="py-str">'after start'</span>, t
+            <span class="py-kw">if</span> a <span class="py-kw">in</span> travel <span class="py-kw">and</span> room == a[<span class="py-num">0</span>]:
+                room = a[<span class="py-num">1</span>]
+                t += travel[a]
+            <span class="py-kw">elif</span> a == <span class="py-str">'wind'</span> <span class="py-kw">and</span> room == <span class="py-str">'B'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> wound:
+                wound = <span class="py-kw">True</span>
+                t += <span class="py-num">2</span>
+            <span class="py-kw">elif</span> (a == <span class="py-str">'scan'</span> <span class="py-kw">and</span> room == <span class="py-str">'A'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> loaded
+                  <span class="py-kw">and</span> phase == <span class="py-num">0</span> <span class="py-kw">and</span> i == <span class="py-bi">len</span>(steps)-<span class="py-num">1</span>):
+                signal = colour
+                t += <span class="py-num">1</span>
+            <span class="py-kw">elif</span> a <span class="py-kw">in</span> loading <span class="py-kw">and</span> room == <span class="py-str">'A'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> loaded:
+                t += loading[a]
+                <span class="py-kw">if</span> a != <span class="py-str">'feeder'</span> <span class="py-kw">and</span> a != colour:
+                    <span class="py-kw">return</span> <span class="py-str">'jam'</span>, t
+                loaded = <span class="py-kw">True</span>
+            <span class="py-kw">elif</span> a == <span class="py-str">'start'</span> <span class="py-kw">and</span> room == <span class="py-str">'G'</span> <span class="py-kw">and</span> wound <span class="py-kw">and</span> loaded:
+                live = <span class="py-kw">True</span>
+                t += <span class="py-num">2</span>
+            <span class="py-kw">else</span>:
+                <span class="py-kw">return</span> <span class="py-str">'blocked '</span>+a, t
+    <span class="py-kw">if</span> <span class="py-kw">not</span> live:
+        <span class="py-kw">return</span> <span class="py-str">'unfinished'</span>, t
+    <span class="py-kw">return</span> (<span class="py-str">'on time'</span> <span class="py-kw">if</span> t &lt;= deadline <span class="py-kw">else</span> <span class="py-str">'late'</span>), t
+
+outbound = (<span class="py-str">'SB'</span>,<span class="py-str">'wind'</span>,<span class="py-str">'BA'</span>)
+finish = (<span class="py-str">'AG'</span>,<span class="py-str">'start'</span>)
+answers = {c:(c,)+finish <span class="py-kw">for</span> c <span class="py-kw">in</span> (<span class="py-str">'red'</span>,<span class="py-str">'blue'</span>)}
+scan = (outbound+(<span class="py-str">'scan'</span>,), answers)
+feed = (outbound, {<span class="py-str">'none'</span>:(<span class="py-str">'feeder'</span>,)+finish})
+guess = (outbound, {<span class="py-str">'none'</span>:(<span class="py-str">'red'</span>,)+finish})
+partial = (scan[<span class="py-num">0</span>], {<span class="py-str">'red'</span>:answers[<span class="py-str">'red'</span>]})
+<span class="py-kw">for</span> p <span class="py-kw">in</span> (scan, feed, guess, partial):
+    <span class="py-bi">print</span>([<span class="py-fn">replay</span>(p,c) <span class="py-kw">for</span> c <span class="py-kw">in</span> (<span class="py-str">'red'</span>,<span class="py-str">'blue'</span>)])
+<span class="py-kw">assert</span> <span class="py-fn">replay</span>(((<span class="py-str">'SB'</span>,<span class="py-str">'BA'</span>,<span class="py-str">'scan'</span>),answers),<span class="py-str">'blue'</span>) == (<span class="py-str">'blocked start'</span>,<span class="py-num">9</span>)
+<span class="py-kw">assert</span> <span class="py-fn">replay</span>(scan,<span class="py-str">'blue'</span>,<span class="py-num">12</span>) == (<span class="py-str">'late'</span>,<span class="py-num">13</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[('on time', 12), ('on time', 13)]
+[('late', 14), ('late', 14)]
+[('on time', 11), ('jam', 5)]
+[('on time', 12), ('missing branch', 5)]</code></pre></div>
+<p>Each line gives red then blue. The first two policies complete the physical task in both worlds, but only the first meets the deadline in both. The last two pass a red-only test. In blue, one jams after opening a drawer, the other runs out of instructions immediately after the scan. The assertions deliberately omit winding and tighten the deadline in separate trials.</p>
+</div>
+<span class="section-anchor" id="bound"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Certify the time and name the limits</h2></div>
+<p>Every start needs winding and loading. The directed map forces B before A and A before G. The only successful route therefore spends <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">1+1+4=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> minutes travelling, plus two winding and two starting. Those ten minutes are unavoidable in each world. At A a fixed drawer choice can jam. The feeder costs four. Paying one for the scan still leaves at least two minutes of loading in the blue world. Thus a guarantee below <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">10+\min(4,1+2)=13</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">13</span></span></span></span> is impossible, and the replay attains the bound.</p>
+<p>Deliver the policy, a trace with the clock after every operation, the lower-bound argument and one failing test. State which assumptions the guarantee uses. For instance, a scan that sometimes returns no colour changes the possible observations and requires new branches. Merely running the same two tests again cannot establish the new guarantee.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Trace the slower branch</span></div>
+<p>Record the clock after each step of the scan policy in blue. When is the colour first available?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Reach B at 1, wind by 3, reach A at 4, obtain blue at 5, load by 7, reach G at 11 and go live at 13. No decision before minute 5 may depend on blue.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A shortcut in a test harness</span></div>
+<p>A colleague deletes the scan and selects <code>answers[colour]</code> directly. The two tests finish at minutes 11 and 12. Why is this invalid and how does the interpreter expose it?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The harness leaks the hidden colour. Up to A the observable histories are identical. Pass <code>(outbound, answers)</code> to the interpreter. Without scanning, it looks for <code>none</code> at minute 4 and finds no branch. Replacing that branch with one fixed drawer fails in the other world.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">An unreadable label</span></div>
+<p>A scan can also report unknown in either world, even on every repeat. What is the best guaranteed finish? Give a failing trace for the original plan and a lower bound for the revision.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>An unknown report at minute 5 has no continuation. After any number of unknown reports both placements remain possible. A finite guaranteed policy must eventually use the feeder along that history, or use it immediately. The ten compulsory minutes plus four imply a bound of 14. Feeding immediately at A attains it. Scanning once before falling back would take 15 in the worst case.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which single observation permits different drawer actions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Arriving at A at minute 4</button></li><li><button type="button" class="quiz-opt" data-i="1">Receiving a colour from the accurate scanner</button></li><li><button type="button" class="quiz-opt" data-i="2">Seeing that the tray is empty</button></li></ol><div class="quiz-expl" hidden>Only the report separates the two possible histories here.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does a successful replay in both worlds establish at most?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">That the policy is cheapest</button></li><li><button type="button" class="quiz-opt" data-i="1">That the scanner cannot misread a real label</button></li><li><button type="button" class="quiz-opt" data-i="2">That the policy meets the tested conditions under the given model</button></li></ol><div class="quiz-expl" hidden>Optimality needs a separate argument. Unmodelled outcomes need further tests.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why can the ten compulsory minutes be added to the loading bound?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The operations are disjoint, sequential and required in both worlds.</button></li><li><button type="button" class="quiz-opt" data-i="1">Each operation individually has a finite duration.</button></li><li><button type="button" class="quiz-opt" data-i="2">The longest loading branch always uses the feeder.</button></li></ol><div class="quiz-expl" hidden>The route, winding and start costs are paid regardless of which loading branch occurs.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Plan for both answers to a question</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

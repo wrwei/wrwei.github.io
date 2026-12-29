@@ -1,0 +1,90 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>什么才算新请求？ · 机器学习模型评估</title>
+  <meta name="description" content="一换成未见过的作品，测试满分就消失了。判断重复书名何时合理，何时会泄露答案。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器学习模型评估</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>图书馆为哪种错误付出了代价？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>什么才算新请求？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>谁排在队首？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>柜台能接多少份转介？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>0.75 的分数意味着四次中有三次吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少错误从未到过柜台？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：图书馆该启用自动转介吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#target"><span class="num">1</span><span class="side-t">明确下一批请求</span></a><a href="#lookup"><span class="num">2</span><span class="side-t">建立记忆型基线</span></a><a href="#freeze"><span class="num">3</span><span class="side-t">记录三种不同用途</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a><a href="model-evaluation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器学习模型评估 · 定义决策与保护测试集</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>什么才算新请求？</h1>
+  <p class="module-lead">一换成未见过的作品，测试满分就消失了。判断重复书名何时合理，何时会泄露答案。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的核查表与 Python 集合</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>让划分方法对应部署问题</li><li>衡量迁移表现时让相关样本归在一起</li><li>区分学习、选择和最终评估</li></ul></section>
+  <div class="content"><span class="section-anchor" id="target"></span>
+<div class="section-header"><span class="section-num">1</span><h2>明确下一批请求</h2></div>
+<p>两家分馆共用一份目录。第一家要预测下一周的请求，包括昨天见过的热门书。第二家要引入一批新作品。对第一家，只用预测日之前可获得的数据训练，再用后来的一周测试。对第二家，还要从训练集和验证集中排除测试作品的所有版本。选模型时，同样要为验证集留出独立的作品。逐行随机划分可能回答了与这两个问题都不同的问题。</p>
+<p><strong>特征</strong>是模型用于预测的信息，<strong>标签</strong>是评分所用的结果。更新后的目录记录可能已包含昨天调查的结果。要按作出预测时的状态还原每次预测的特征。若特征本身含有未来信息，只按时间划分也无法补救。</p>
+<span class="section-anchor" id="lookup"></span>
+<div class="section-header"><span class="section-num">2</span><h2>建立记忆型基线</h2></div>
+<p>在这个短例子中假设每部作品的状态保持不变。字母标识作品，1 表示缺书。查表规则记住最后一次观察的标签，对未见过的作品猜测有书。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">给重复周与新书集分别评分</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="week1 = [('A',1),('B',0),('C',1),('D',0)]
+week2 = [('B',0),('A',1),('D',0),('C',1)]
+new = [('E',1),('F',0),('G',1),('H',0)]
+
+def evaluate(train, test):
+    seen = dict(train)
+    shared = set(seen) &amp; {key for key,_ in test}
+    correct = sum(seen.get(key,0) == y for key,y in test)
+    return sorted(shared), correct, len(test)
+
+print(evaluate(week1,week2))
+print(evaluate(week1,new))
+assert not evaluate(week1,new)[0]">复制</button></div><pre class="pycode-body"><code>week1 = [(<span class="py-str">'A'</span>,<span class="py-num">1</span>),(<span class="py-str">'B'</span>,<span class="py-num">0</span>),(<span class="py-str">'C'</span>,<span class="py-num">1</span>),(<span class="py-str">'D'</span>,<span class="py-num">0</span>)]
+week2 = [(<span class="py-str">'B'</span>,<span class="py-num">0</span>),(<span class="py-str">'A'</span>,<span class="py-num">1</span>),(<span class="py-str">'D'</span>,<span class="py-num">0</span>),(<span class="py-str">'C'</span>,<span class="py-num">1</span>)]
+new = [(<span class="py-str">'E'</span>,<span class="py-num">1</span>),(<span class="py-str">'F'</span>,<span class="py-num">0</span>),(<span class="py-str">'G'</span>,<span class="py-num">1</span>),(<span class="py-str">'H'</span>,<span class="py-num">0</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">evaluate</span>(train, test):
+    seen = <span class="py-bi">dict</span>(train)
+    shared = <span class="py-bi">set</span>(seen) &amp; {key <span class="py-kw">for</span> key,_ <span class="py-kw">in</span> test}
+    correct = <span class="py-bi">sum</span>(seen.<span class="py-fn">get</span>(key,<span class="py-num">0</span>) == y <span class="py-kw">for</span> key,y <span class="py-kw">in</span> test)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(shared), correct, <span class="py-bi">len</span>(test)
+
+<span class="py-bi">print</span>(<span class="py-fn">evaluate</span>(week1,week2))
+<span class="py-bi">print</span>(<span class="py-fn">evaluate</span>(week1,new))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">evaluate</span>(week1,new)[<span class="py-num">0</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(['A', 'B', 'C', 'D'], 4, 4)
+([], 2, 4)</code></pre></div>
+<p>查表规则对四部重复作品全对，对四部新作只答对两部。两批的类别比例相同。本例只靠重叠情况就能解释差异，现实中不同书集的内容也可能不同。</p>
+</div>
+<span class="section-anchor" id="freeze"></span>
+<div class="section-header"><span class="section-num">3</span><h2>记录三种不同用途</h2></div>
+<p>用训练集拟合规则和预处理步骤，用验证集选择规则或阈值，最后用未动过的测试集评估选择。若一次测试错误启发了新特征，可将其保留为回归测试用例。下次独立评估需预留新样本。每个分数都要附上分组标识和截止日期。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">再加一个版本</span></div>
+<p>新一批又来了一条记录，是 A 的另一版本，标签为一。现在得分多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>五条答对三条，但这一批已含见过的作品，应将它单独报告。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">拟合变换</span></div>
+<p>团队用全年平均书名长度对七月预测的特征做中心化。应如何修改？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>用预测日期前可获得的训练书名估计均值，并将该固定值应用到后续书名。即使没用标签，全年计算仍引入未来数据。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">哪一级没有见过？</span></div>
+<p>目标改为新出版社的书。按作品分开就够吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两部作品可能来自同一出版社。应按出版社留出，并检查联合出版是否跨集。提前规定这些关联的处理方式。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪批数据测试未见作品？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">重复周</button></li><li><button type="button" class="quiz-opt" data-i="1">训练记录</button></li><li><button type="button" class="quiz-opt" data-i="2">新书集</button></li></ol><div class="quiz-expl" hidden>作品标识集合没有交集。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪组数据应用于选择阈值？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最终留出的测试集</button></li><li><button type="button" class="quiz-opt" data-i="1">验证集</button></li><li><button type="button" class="quiz-opt" data-i="2">下一次部署事故</button></li></ol><div class="quiz-expl" hidden>最终评估应与选择过程分开。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>何时允许和昨天有重叠？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">预测目标包括重复请求。</button></li><li><button type="button" class="quiz-opt" data-i="1">只研究新作品。</button></li><li><button type="button" class="quiz-opt" data-i="2">重叠使模型分数更高。</button></li></ol><div class="quiz-expl" hidden>评分前先定义目标。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">图书馆为哪种错误付出了代价？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">谁排在队首？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
