@@ -1,536 +1,648 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 Module 5: Requirements &amp; Constraints</title>
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 Module 5: Requirements and constraints</title>
+<meta name="description" content="Separate obligations from assumptions. Trace a constraint to its subject and test what happens at and just beyond a boundary.">
+<link rel="alternate" hreflang="zh-CN" href="SysMLv2_Module5_Requirements_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">SysML v2 Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 5</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 5 of 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_EN.html">1 &mdash; Foundations</a>
-      <a href="SysMLv2_Module2_CoreLanguage_EN.html">2 &mdash; Core Language Concepts</a>
-      <a href="SysMLv2_Module3_StructureModelling_EN.html">3 &mdash; Structure Modelling</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_EN.html">4 &mdash; Behaviour Modelling</a>
-      <a href="SysMLv2_Module5_Requirements_EN.html" class="active">5 &mdash; Requirements &amp; Constraints</a>
-      <a href="SysMLv2_Module6_Cases_EN.html">6 &mdash; Cases</a>
-      <a href="SysMLv2_Module7_Analysis_EN.html">7 &mdash; Analysis &amp; Trade Studies</a>
-      <a href="SysMLv2_Module8_Variability_EN.html">8 &mdash; Variability &amp; Configuration</a>
-      <a href="SysMLv2_Module9_Verification_EN.html">9 &mdash; Verification &amp; Validation</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module5_Requirements_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">&#20013;&#25991;</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>Module 5 / 9</summary>
+    <nav aria-label="All modules">
+      <a href="SysMLv2_Module1_Foundations_EN.html"><span>01</span> Foundations</a>
+      <a href="SysMLv2_Module2_CoreLanguage_EN.html"><span>02</span> Core language concepts</a>
+      <a href="SysMLv2_Module3_StructureModelling_EN.html"><span>03</span> Structure modelling</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_EN.html"><span>04</span> Behaviour modelling</a>
+      <a href="SysMLv2_Module5_Requirements_EN.html" aria-current="page"><span>05</span> Requirements and constraints</a>
+      <a href="SysMLv2_Module6_Cases_EN.html"><span>06</span> Use, analysis and verification cases</a>
+      <a href="SysMLv2_Module7_Analysis_EN.html"><span>07</span> Analysis and trade studies</a>
+      <a href="SysMLv2_Module8_Variability_EN.html"><span>08</span> Variability and configuration</a>
+      <a href="SysMLv2_Module9_Verification_EN.html"><span>09</span> Verification and validation</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="SysMLv2_Module5_Requirements_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">Contents</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML Bridge</a><a href="#s1"><span class="num">1</span>Requirement Definitions</a><a href="#s2"><span class="num">2</span>Requirement Usages &amp; Hierarchy</a><a href="#s3"><span class="num">3</span>Satisfy &amp; Flow-Down</a><a href="#s4"><span class="num">4</span>Constraints &amp; Expressions</a><a href="#s5"><span class="num">5</span>Assumptions &amp; Required Constraints</a><a href="#s6"><span class="num">6</span>Complete Worked Example</a><a href="#s7"><span class="num">7</span>Module Summary</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 5: <em>Requirements &amp; Constraints</em></h1>
-      <p class="module-lead">How to capture what the system must do and what limits it must respect &#8212; requirement definitions, satisfaction relationships, constraint expressions, and how every requirement keyword maps to a KerML Constraint layer construct underneath.</p>
-    </div>
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML: Requirement &amp; Constraint Concepts</h2></div>
-<p>SysML v2 requirements and constraints are built on KerML&#8217;s <strong>Constraint</strong> infrastructure &#8212; the part of the language that expresses boolean conditions that must hold. Every requirement keyword in this module is a SysML L2 specialisation of a KerML L1 construct from the Core and Constraint layers.</p>
-<table><thead><tr><th>SysML v2 concept (L2)</th><th>Underlying KerML construct (L1)</th><th>What SysML adds</th></tr></thead><tbody>
-<tr><td><code>requirement def</code></td><td><code>ConstraintDefinition</code> (specialises <code>Definition</code>)</td><td>Adds <code>text</code>, <code>doc</code>, <code>subject</code>, and requirement-specific semantics atop a boolean constraint</td></tr>
-<tr><td><code>requirement</code> (usage)</td><td><code>ConstraintUsage</code> (a <code>Feature</code> typed by a <code>ConstraintDefinition</code>)</td><td>A usage of a requirement in a specific context; can be nested to form hierarchies</td></tr>
-<tr><td><code>subject</code></td><td><code>Feature</code> on the <code>ConstraintDefinition</code></td><td>Identifies the element under test; binds the requirement to a design element</td></tr>
-<tr><td><code>satisfy</code></td><td><code>SatisfyRequirementUsage</code> (specialises <code>RequirementUsage</code> and <code>AssertConstraintUsage</code>)</td><td>Asserts that a design element satisfies a requirement; traced for verification</td></tr>
-<tr><td><code>constraint def</code></td><td><code>ConstraintDefinition</code></td><td>A named boolean expression that can be reused; base type for requirement def</td></tr>
-<tr><td><code>constraint</code> (usage)</td><td><code>ConstraintUsage</code></td><td>An instance of a constraint in a specific context; evaluates to true or false</td></tr>
-<tr><td><code>assume constraint</code></td><td><code>ConstraintUsage</code> with <code>isAssumption = true</code></td><td>A condition assumed to hold; not verified but relied upon by required constraints</td></tr>
-<tr><td><code>require constraint</code></td><td><code>ConstraintUsage</code> with <code>isRequired = true</code></td><td>A condition that must be guaranteed given the assumptions hold</td></tr>
-<tr><td><code>doc</code></td><td><code>Documentation</code> (an <code>AnnotatingElement</code>)</td><td>Free-text documentation attached to any element; used for requirement prose</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 0 &#8212; Module 5 SysML v2 (L2) concepts mapped to KerML (L1) origins</caption></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p>In KerML, constraints are boolean-valued expressions that can be evaluated or asserted. SysML v2 builds its entire requirements framework on top of this: a <code>requirement def</code> is essentially a <code>constraint def</code> enriched with stakeholder-facing metadata such as <code>text</code>, <code>doc</code>, and a <code>subject</code> binding. This means every requirement is, at its core, a formal boolean condition &#8212; even if it also carries informal prose.</p></div>
-
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>Requirement Definitions</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>requirement def</code> &#8594; <code>ConstraintDefinition</code> (Core layer)</p>
-<p>A <strong>requirement definition</strong> declares a reusable requirement template. It names the requirement, optionally attaches documentation text, and can include formal constraint expressions. This is the definition side of the familiar definition/usage pattern from earlier modules.</p>
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>A requirement definition is like a clause template in a legal contract: it states a condition that must hold, written once and then referenced (used) in specific contexts. The <code>doc</code> string is the human-readable prose; the <code>require constraint</code> is the machine-checkable condition.</p></div>
-
-<h3>Basic requirement with doc string</h3>
-<p>The simplest form attaches a <code>doc</code> string to a named requirement definition. This captures the traditional &#8220;shall&#8221; statement from systems engineering:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> MaxSpeedReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall not exceed a maximum speed of 250 km/h</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">         under normal operating conditions. */</td></tr>
-<tr><td class="ln">4</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Structured requirements with attributes</h3>
-<p>Requirements can carry typed attributes, just like part definitions. The <code>attribute</code> keyword inside a requirement definition declares parameters that are bound when the requirement is used:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> SpeedLimitReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall not exceed the specified speed limit. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> maxSpeed : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { vehicle.currentSpeed &lt;= maxSpeed }</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">TIP</div><p>Always declare a <code>subject</code> on your requirement definitions. This explicitly identifies which design element the requirement applies to, making satisfaction relationships unambiguous and enabling tooling to auto-trace requirements to design.</p></div>
-
-<h3>Requirement identifiers</h3>
-<p>Requirements can be given short identifiers for traceability. SysML v2 uses the <em>short name</em> syntax (angle-bracket notation) for this purpose:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> &lt;<span class="st">&#x27;REQ-BRK-001&#x27;</span>&gt; BrakingDistanceReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall achieve full stop within 40 metres</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">         <span class="kw">from</span> <span class="nu">100</span> km/h on a dry surface. */</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">attribute</span> surfaceCondition : SurfaceType;</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>Requirement Usages &amp; Hierarchy</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>requirement</code> (usage) &#8594; <code>ConstraintUsage</code> (a Feature typed by <code>ConstraintDefinition</code>)</p>
-<p>A <strong>requirement usage</strong> instantiates a requirement definition in a specific context. Like the definition/usage split for parts and actions, the definition is the reusable template and the usage binds it to concrete values and design elements.</p>
-
-<h3>Simple requirement usage</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">package</span> VehicleRequirements {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">requirement</span> maxSpeedReq : SpeedLimitReq {</td></tr>
-<tr><td class="ln">3</td><td class="lc">        <span class="kw">subject</span> vehicle : SportsCar;</td></tr>
-<tr><td class="ln">4</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> maxSpeed = <span class="nu">250</span> [km/h];</td></tr>
-<tr><td class="ln">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Nesting requirements into hierarchies</h3>
-<p>Requirements can be nested to form decomposition hierarchies. A parent requirement contains child requirements, expressing that all children must hold for the parent to be satisfied:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> VehicleSafetyReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall meet all safety requirements. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">requirement</span> brakingReq : BrakingDistanceReq {</td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Braking sub-requirement. */</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln">8</td><td class="lc"></td></tr>
-<tr><td class="ln">9</td><td class="lc">    <span class="kw">requirement</span> stabilityReq : StabilityControlReq {</td></tr>
-<tr><td class="ln">10</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Stability control sub-requirement. */</span></td></tr>
-<tr><td class="ln">11</td><td class="lc">    }</td></tr>
-<tr><td class="ln">12</td><td class="lc"></td></tr>
-<tr><td class="ln">13</td><td class="lc">    <span class="kw">requirement</span> airbagReq : AirbagDeploymentReq {</td></tr>
-<tr><td class="ln">14</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Airbag deployment sub-requirement. */</span></td></tr>
-<tr><td class="ln">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln">16</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Nesting requirements is <em>containment</em>, not specialisation. A child requirement is a feature of its parent, meaning the parent is satisfied only when all its children are. This mirrors how composite parts work in structure modelling: the whole contains the parts.</p></div>
-
-<h3>Subject binding across the hierarchy</h3>
-<p>When a parent requirement declares a <code>subject</code>, child requirements inherit that binding unless they override it. This ensures all sub-requirements apply to the same design element:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> PowertrainReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">subject</span> powertrain : Powertrain;</td></tr>
-<tr><td class="ln">3</td><td class="lc"></td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">requirement</span> torqueReq {</td></tr>
-<tr><td class="ln">5</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Peak torque shall exceed 400 Nm. */</span></td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> { powertrain.peakTorque &gt;= <span class="nu">400</span> [N*m] }</td></tr>
-<tr><td class="ln">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln">8</td><td class="lc"></td></tr>
-<tr><td class="ln">9</td><td class="lc">    <span class="kw">requirement</span> efficiencyReq {</td></tr>
-<tr><td class="ln">10</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Overall efficiency shall be at least 92%. */</span></td></tr>
-<tr><td class="ln">11</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> { powertrain.efficiency &gt;= <span class="nu">0.92</span> }</td></tr>
-<tr><td class="ln">12</td><td class="lc">    }</td></tr>
-<tr><td class="ln">13</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>Satisfy &amp; Requirement Flow-Down</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>satisfy</code> &#8594; <code>SatisfyRequirementUsage</code> (specialises <code>RequirementUsage</code> and <code>AssertConstraintUsage</code>)</p>
-<p>The <strong>satisfy</strong> relationship (written <code>assert satisfy</code>) asserts that a design element meets a requirement. This is the primary traceability link between the requirements domain and the design domain. Requirement flow-down (deriving subsystem requirements from system requirements) is achieved using <strong>specialization</strong> (<code>specializes</code>), not a separate <code>derive</code> keyword.</p>
-
-<h3>Satisfy: linking requirements to design</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> BrakingSystem;</td></tr>
-<tr><td class="ln">2</td><td class="lc"></td></tr>
-<tr><td class="ln">3</td><td class="lc"><span class="kw">part</span> vehicle : Vehicle {</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">part</span> brakes : BrakingSystem;</td></tr>
-<tr><td class="ln">5</td><td class="lc"></td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="cm">// Assert that the braking system satisfies the braking requirement</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> brakingReq by brakes;</td></tr>
-<tr><td class="ln">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of <code>satisfy</code> as signing off on a checklist item. The requirement is the checklist item (&#8220;braking distance shall be under 40 m&#8221;) and the design element (brakes) is what delivers that capability. The <code>satisfy</code> link is your signature confirming the match.</p></div>
-
-<h3>Multiple satisfaction</h3>
-<p>A single design element can satisfy multiple requirements, and a single requirement can be satisfied by multiple elements working together:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">part</span> vehicle : Vehicle {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">part</span> brakes   : BrakingSystem;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">part</span> esc      : ElectronicStabilityControl;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">part</span> airbags  : AirbagSystem;</td></tr>
-<tr><td class="ln">5</td><td class="lc"></td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> brakingReq   by brakes;</td></tr>
-<tr><td class="ln">7</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> stabilityReq by esc;</td></tr>
-<tr><td class="ln">8</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> airbagReq    by airbags;</td></tr>
-<tr><td class="ln">9</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Requirement flow-down using specialization</h3>
-<p>Requirement flow-down (deriving subsystem requirements from system requirements) is achieved using <code>specializes</code>. The child requirement inherits all constraints from the parent and can add further constraints or tighten existing ones:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> SystemSafetyReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The system shall prevent unintended acceleration. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">}</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> ThrottleSafetyReq <span class="kw">specializes</span> SystemSafetyReq {</td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The throttle controller shall return to idle</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">         within <span class="nu">200</span> ms of brake pedal activation. */</td></tr>
-<tr><td class="ln">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p><code>assert satisfy</code> and <code>specializes</code> serve different purposes. <code>assert satisfy</code> links a requirement to a <em>design element</em> that fulfils it. <code>specializes</code> between requirements captures requirement flow-down: the child requirement refines and inherits constraints from the parent requirement. Confusing the two will break your traceability chain.</p></div>
-
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>Constraints &amp; Expressions</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>constraint def</code> &#8594; <code>ConstraintDefinition</code>; &nbsp;<code>constraint</code> &#8594; <code>ConstraintUsage</code></p>
-<p>A <strong>constraint</strong> is a boolean expression that evaluates to true or false. Constraints are the formal backbone of requirements: while <code>doc</code> strings capture the human-readable intent, constraints capture the machine-checkable condition. Every <code>requirement def</code> is itself a specialised <code>constraint def</code>.</p>
-
-<h3>Defining constraints</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">constraint</span> <span class="kw">def</span> TemperatureRange {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">attribute</span> temp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> minTemp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">attribute</span> maxTemp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    temp &gt;= minTemp <span class="kw">and</span> temp &lt;= maxTemp</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Using constraints on parts</h3>
-<p>Constraints can be applied to structural elements to assert invariants that must hold throughout the system&#8217;s lifetime:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">attribute</span> operatingTemp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> coolantTemp   : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">constraint</span> tempLimit : TemperatureRange {</td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> temp    = operatingTemp;</td></tr>
-<tr><td class="ln">7</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> minTemp = <span class="nu">343.15</span> [K];  <span class="cm">// 70 &#176;C</span></td></tr>
-<tr><td class="ln">8</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> maxTemp = <span class="nu">393.15</span> [K];  <span class="cm">// 120 &#176;C</span></td></tr>
-<tr><td class="ln">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln">10</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Constraint expressions with operators</h3>
-<p>SysML v2 supports a rich expression language for constraints, including arithmetic, comparison, and logical operators:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">constraint</span> <span class="kw">def</span> PowerBudget {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">attribute</span> totalPower     : ISQ::PowerValue;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> maxPower       : ISQ::PowerValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">attribute</span> safetyMargin   : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    totalPower &lt;= maxPower * (<span class="nu">1.0</span> - safetyMargin)</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-<tr><td class="ln">7</td><td class="lc"></td></tr>
-<tr><td class="ln">8</td><td class="lc"><span class="kw">constraint</span> <span class="kw">def</span> MassBalance {</td></tr>
-<tr><td class="ln">9</td><td class="lc">    <span class="kw">attribute</span> dryMass    : ISQ::MassValue;</td></tr>
-<tr><td class="ln">10</td><td class="lc">    <span class="kw">attribute</span> fuelMass   : ISQ::MassValue;</td></tr>
-<tr><td class="ln">11</td><td class="lc">    <span class="kw">attribute</span> payloadMass: ISQ::MassValue;</td></tr>
-<tr><td class="ln">12</td><td class="lc">    <span class="kw">attribute</span> maxTakeoff : ISQ::MassValue;</td></tr>
-<tr><td class="ln">13</td><td class="lc">    dryMass + fuelMass + payloadMass &lt;= maxTakeoff</td></tr>
-<tr><td class="ln">14</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Constraint expressions are evaluated within the KerML expression framework. They support the standard arithmetic operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>), comparison operators (<code>&lt;</code>, <code>&lt;=</code>, <code>></code>, <code>>=</code>, <code>==</code>), and logical operators (<code>and</code>, <code>or</code>, <code>not</code>, <code>implies</code>). Expressions can reference any feature reachable by dot notation from the constraint&#8217;s scope.</p></div>
-
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>Assumptions &amp; Required Constraints</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>assume constraint</code> &#8594; <code>ConstraintUsage</code> with <code>isAssumption = true</code>; &nbsp;<code>require constraint</code> &#8594; <code>ConstraintUsage</code> with <code>isRequired = true</code></p>
-<p>SysML v2 distinguishes between two kinds of constraints within a requirement: <strong>assumptions</strong> (conditions taken for granted) and <strong>required constraints</strong> (conditions that must be guaranteed). This separation mirrors the contract programming paradigm: if the assumptions hold, then the required constraints must be satisfied.</p>
-
-<h3>Assume vs. require</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> BrakingPerformanceReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40 m from 100 km/h. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">assume</span> <span class="kw">constraint</span> dryRoad {</td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Surface friction coefficient is at least 0.7. */</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">        vehicle.surface.frictionCoeff &gt;= <span class="nu">0.7</span></td></tr>
-<tr><td class="ln">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln">9</td><td class="lc"></td></tr>
-<tr><td class="ln">10</td><td class="lc">    <span class="kw">assume</span> <span class="kw">constraint</span> normalLoad {</td></tr>
-<tr><td class="ln">11</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle mass does not exceed gross vehicle weight. */</span></td></tr>
-<tr><td class="ln">12</td><td class="lc">        vehicle.totalMass &lt;= vehicle.grossVehicleWeight</td></tr>
-<tr><td class="ln">13</td><td class="lc">    }</td></tr>
-<tr><td class="ln">14</td><td class="lc"></td></tr>
-<tr><td class="ln">15</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> stopDistance {</td></tr>
-<tr><td class="ln">16</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Stopping distance from 100 km/h shall not exceed 40 m. */</span></td></tr>
-<tr><td class="ln">17</td><td class="lc">        vehicle.stoppingDistance(<span class="nu">100</span> [km/h]) &lt;= <span class="nu">40</span> [m]</td></tr>
-<tr><td class="ln">18</td><td class="lc">    }</td></tr>
-<tr><td class="ln">19</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of a warranty contract. The <code>assume constraint</code> lists the conditions under which the warranty applies (&#8220;normal use, dry roads, within weight limits&#8221;). The <code>require constraint</code> is what the manufacturer guarantees if those conditions hold (&#8220;braking distance under 40 m&#8221;). If you violate the assumptions, the guarantee is void.</p></div>
-
-<h3>Preconditions and postconditions on actions</h3>
-<p><code>assume</code> and <code>require constraint</code> are requirement body items &#8212; they cannot appear directly inside an <code>action def</code>. To express preconditions and postconditions on an action, write a requirement whose <strong>subject</strong> is that action:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> EmergencyBrakeContract {</td></tr>
-
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">subject</span> brake : EmergencyBrake;</td></tr>
-
-<tr><td class="ln">3</td><td class="lc"></td></tr>
-
-<tr><td class="ln">4</td><td class="lc">    <span class="cm">// Precondition: vehicle must be moving</span></td></tr>
-
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">assume</span> <span class="kw">constraint</span> {</td></tr>
-
-<tr><td class="ln">6</td><td class="lc">        brake.vehicle.speed &gt; <span class="nu">0</span> [km/h]</td></tr>
-
-<tr><td class="ln">7</td><td class="lc">    }</td></tr>
-
-<tr><td class="ln">8</td><td class="lc"></td></tr>
-
-<tr><td class="ln">9</td><td class="lc">    <span class="cm">// Postcondition: vehicle must be stopped</span></td></tr>
-
-<tr><td class="ln">10</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-
-<tr><td class="ln">11</td><td class="lc">        brake.vehicle.speed == <span class="nu">0</span> [km/h]</td></tr>
-
-<tr><td class="ln">12</td><td class="lc">    }</td></tr>
-
-<tr><td class="ln">13</td><td class="lc">}</td></tr>
-
-<tr><td class="ln">14</td><td class="lc"></td></tr>
-
-<tr><td class="ln">15</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EmergencyBrake {</td></tr>
-
-<tr><td class="ln">16</td><td class="lc">    <span class="kw">in</span> <span class="kw">part</span> vehicle : Vehicle;</td></tr>
-
-<tr><td class="ln">17</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>An <code>assume constraint</code> is <em>not verified</em> by the system &#8212; it is a declaration that the environment or context is expected to provide this condition. If you need the system to <em>guarantee</em> a condition, use <code>require constraint</code>. Misclassifying a required constraint as an assumption creates a gap in your verification coverage.</p></div>
-
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>Complete Worked Example</h2></div>
-<p>The following model integrates all five sections: a vehicle braking system with requirement definitions, hierarchical decomposition, satisfaction links, formal constraints, and assumption/guarantee separation.</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">package</span> VehicleBrakingRequirements {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln">5</td><td class="lc"></td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="cm">// ── Structure (from earlier modules) ────────────────────</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln">8</td><td class="lc">        <span class="kw">attribute</span> totalMass : ISQ::MassValue;</td></tr>
-<tr><td class="ln">9</td><td class="lc">        <span class="kw">attribute</span> speed     : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln">10</td><td class="lc">    }</td></tr>
-<tr><td class="ln">11</td><td class="lc"></td></tr>
-<tr><td class="ln">12</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakingSystem {</td></tr>
-<tr><td class="ln">13</td><td class="lc">        <span class="kw">attribute</span> brakingForce    : ISQ::ForceValue;</td></tr>
-<tr><td class="ln">14</td><td class="lc">        <span class="kw">attribute</span> responseTime    : ISQ::TimeValue;</td></tr>
-<tr><td class="ln">15</td><td class="lc">        <span class="kw">attribute</span> thermalCapacity : ISQ::EnergyValue;</td></tr>
-<tr><td class="ln">16</td><td class="lc">    }</td></tr>
-<tr><td class="ln">17</td><td class="lc"></td></tr>
-<tr><td class="ln">18</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> ABSController;</td></tr>
-<tr><td class="ln">19</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakeActuator;</td></tr>
-<tr><td class="ln">20</td><td class="lc"></td></tr>
-<tr><td class="ln">21</td><td class="lc">    <span class="cm">// ── Constraints (reusable boolean expressions) ──────────</span></td></tr>
-<tr><td class="ln">22</td><td class="lc">    <span class="kw">constraint</span> <span class="kw">def</span> MaxStoppingDistance {</td></tr>
-<tr><td class="ln">23</td><td class="lc">        <span class="kw">attribute</span> distance : ISQ::LengthValue;</td></tr>
-<tr><td class="ln">24</td><td class="lc">        <span class="kw">attribute</span> limit    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln">25</td><td class="lc">        distance &lt;= limit</td></tr>
-<tr><td class="ln">26</td><td class="lc">    }</td></tr>
-<tr><td class="ln">27</td><td class="lc"></td></tr>
-<tr><td class="ln">28</td><td class="lc">    <span class="kw">constraint</span> <span class="kw">def</span> ResponseTimeLimit {</td></tr>
-<tr><td class="ln">29</td><td class="lc">        <span class="kw">attribute</span> actual : ISQ::TimeValue;</td></tr>
-<tr><td class="ln">30</td><td class="lc">        <span class="kw">attribute</span> limit  : ISQ::TimeValue;</td></tr>
-<tr><td class="ln">31</td><td class="lc">        actual &lt;= limit</td></tr>
-<tr><td class="ln">32</td><td class="lc">    }</td></tr>
-<tr><td class="ln">33</td><td class="lc"></td></tr>
-<tr><td class="ln">34</td><td class="lc">    <span class="cm">// ── Requirement definitions ─────────────────────────────</span></td></tr>
-<tr><td class="ln">35</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> &lt;<span class="st">&#x27;REQ-BRK-000&#x27;</span>&gt; BrakingSafetyReq {</td></tr>
-<tr><td class="ln">36</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* The braking system shall ensure safe deceleration</span></td></tr>
-<tr><td class="ln">37</td><td class="lc">             under <span class="kw">all</span> normal operating conditions. */</td></tr>
-<tr><td class="ln">38</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">39</td><td class="lc"></td></tr>
-<tr><td class="ln">40</td><td class="lc">        <span class="cm">// ── Child: stopping distance ──</span></td></tr>
-<tr><td class="ln">41</td><td class="lc">        <span class="kw">requirement</span> &lt;<span class="st">&#x27;REQ-BRK-001&#x27;</span>&gt; stopDistReq {</td></tr>
-<tr><td class="ln">42</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Full stop within 40 m from 100 km/h. */</span></td></tr>
-<tr><td class="ln">43</td><td class="lc"></td></tr>
-<tr><td class="ln">44</td><td class="lc">            <span class="kw">assume</span> <span class="kw">constraint</span> drySurface {</td></tr>
-<tr><td class="ln">45</td><td class="lc">                vehicle.surface.frictionCoeff &gt;= <span class="nu">0.7</span></td></tr>
-<tr><td class="ln">46</td><td class="lc">            }</td></tr>
-<tr><td class="ln">47</td><td class="lc"></td></tr>
-<tr><td class="ln">48</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> : MaxStoppingDistance {</td></tr>
-<tr><td class="ln">49</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> distance = vehicle.stoppingDistance;</td></tr>
-<tr><td class="ln">50</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> limit    = <span class="nu">40</span> [m];</td></tr>
-<tr><td class="ln">51</td><td class="lc">            }</td></tr>
-<tr><td class="ln">52</td><td class="lc">        }</td></tr>
-<tr><td class="ln">53</td><td class="lc"></td></tr>
-<tr><td class="ln">54</td><td class="lc">        <span class="cm">// ── Child: response time ──</span></td></tr>
-<tr><td class="ln">55</td><td class="lc">        <span class="kw">requirement</span> &lt;<span class="st">&#x27;REQ-BRK-002&#x27;</span>&gt; responseTimeReq {</td></tr>
-<tr><td class="ln">56</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Brake actuation shall begin within 150 ms</span></td></tr>
-<tr><td class="ln">57</td><td class="lc">                 of pedal input. */</td></tr>
-<tr><td class="ln">58</td><td class="lc"></td></tr>
-<tr><td class="ln">59</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> : ResponseTimeLimit {</td></tr>
-<tr><td class="ln">60</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> actual = vehicle.brakes.responseTime;</td></tr>
-<tr><td class="ln">61</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> limit  = <span class="nu">0.15</span> [s];</td></tr>
-<tr><td class="ln">62</td><td class="lc">            }</td></tr>
-<tr><td class="ln">63</td><td class="lc">        }</td></tr>
-<tr><td class="ln">64</td><td class="lc"></td></tr>
-<tr><td class="ln">65</td><td class="lc">        <span class="cm">// ── Child: thermal endurance ──</span></td></tr>
-<tr><td class="ln">66</td><td class="lc">        <span class="kw">requirement</span> &lt;<span class="st">&#x27;REQ-BRK-003&#x27;</span>&gt; thermalReq {</td></tr>
-<tr><td class="ln">67</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Brakes shall sustain 10 consecutive emergency stops</span></td></tr>
-<tr><td class="ln">68</td><td class="lc">                 without fade below <span class="nu">80</span>% effectiveness. */</td></tr>
-<tr><td class="ln">69</td><td class="lc"></td></tr>
-<tr><td class="ln">70</td><td class="lc">            <span class="kw">assume</span> <span class="kw">constraint</span> normalAmbient {</td></tr>
-<tr><td class="ln">71</td><td class="lc">                vehicle.ambientTemp &gt;= <span class="nu">253.15</span> [K] <span class="kw">and</span>  <span class="cm">// -20 &#176;C</span></td></tr>
-<tr><td class="ln">72</td><td class="lc">                vehicle.ambientTemp &lt;= <span class="nu">318.15</span> [K]  <span class="cm">// 45 &#176;C</span></td></tr>
-<tr><td class="ln">73</td><td class="lc">            }</td></tr>
-<tr><td class="ln">74</td><td class="lc"></td></tr>
-<tr><td class="ln">75</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln">76</td><td class="lc">                vehicle.brakes.fadeAfterRepeatedStops(<span class="nu">10</span>) &gt;= <span class="nu">0.80</span></td></tr>
-<tr><td class="ln">77</td><td class="lc">            }</td></tr>
-<tr><td class="ln">78</td><td class="lc">        }</td></tr>
-<tr><td class="ln">79</td><td class="lc">    }</td></tr>
-<tr><td class="ln">80</td><td class="lc"></td></tr>
-<tr><td class="ln">81</td><td class="lc">    <span class="cm">// ── Specialised requirement: ABS-specific ──────────────</span></td></tr>
-<tr><td class="ln">82</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> &lt;<span class="st">&#x27;REQ-ABS-001&#x27;</span>&gt; ABSActivationReq <span class="kw">specializes</span> BrakingSafetyReq {</td></tr>
-<tr><td class="ln">83</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* ABS shall modulate brake pressure at 15 Hz minimum</span></td></tr>
-<tr><td class="ln">84</td><td class="lc">             when wheel slip exceeds <span class="nu">10</span>%. */</td></tr>
-<tr><td class="ln">85</td><td class="lc">        <span class="kw">subject</span> abs : ABSController;</td></tr>
-<tr><td class="ln">86</td><td class="lc">        <span class="cm">// flow-down via specializes (declared above)</span></td></tr>
-<tr><td class="ln">87</td><td class="lc"></td></tr>
-<tr><td class="ln">88</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln">89</td><td class="lc">            abs.modulationFrequency &gt;= <span class="nu">15</span> [Hz]</td></tr>
-<tr><td class="ln">90</td><td class="lc">        }</td></tr>
-<tr><td class="ln">91</td><td class="lc">    }</td></tr>
-<tr><td class="ln">92</td><td class="lc"></td></tr>
-<tr><td class="ln">93</td><td class="lc">    <span class="cm">// ── Satisfaction: linking design to requirements ────────</span></td></tr>
-<tr><td class="ln">94</td><td class="lc">    <span class="kw">part</span> testVehicle : Vehicle {</td></tr>
-<tr><td class="ln">95</td><td class="lc">        <span class="kw">part</span> brakes     : BrakingSystem;</td></tr>
-<tr><td class="ln">96</td><td class="lc">        <span class="kw">part</span> absCtrl    : ABSController;</td></tr>
-<tr><td class="ln">97</td><td class="lc">        <span class="kw">part</span> actuators  : BrakeActuator;</td></tr>
-<tr><td class="ln">98</td><td class="lc"></td></tr>
-<tr><td class="ln">99</td><td class="lc">        <span class="kw">assert</span> <span class="kw">satisfy</span> <span class="kw">requirement</span> : BrakingSafetyReq by brakes;</td></tr>
-<tr><td class="ln">100</td><td class="lc">        <span class="kw">assert</span> <span class="kw">satisfy</span> <span class="kw">requirement</span> : ABSActivationReq by absCtrl;</td></tr>
-<tr><td class="ln">101</td><td class="lc">    }</td></tr>
-<tr><td class="ln">102</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>This model demonstrates: <strong>requirement def</strong> with <code>doc</code> strings and identifiers, <strong>hierarchical requirement decomposition</strong> (parent BrakingSafetyReq containing three child requirements), <strong>assume</strong> and <strong>require constraint</strong> separation, <strong>reusable constraint definitions</strong> (MaxStoppingDistance, ResponseTimeLimit), <strong>specializes</strong> for requirement flow-down (ABSActivationReq specializes BrakingSafetyReq), and <strong>assert satisfy</strong> links connecting requirements to design elements.</p>
-
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>Module Summary</h2></div>
-<table><thead><tr><th>SysML v2 concept</th><th>KerML origin</th><th>Key rule</th></tr></thead><tbody>
-<tr><td><code>requirement def</code></td><td><code>ConstraintDefinition</code></td><td>A reusable requirement template with doc, subject, and formal constraints</td></tr>
-<tr><td><code>requirement</code> (usage)</td><td><code>ConstraintUsage</code></td><td>Instantiates a requirement def in a specific context; can be nested for hierarchy</td></tr>
-<tr><td><code>subject</code></td><td>Feature on <code>ConstraintDefinition</code></td><td>Identifies the design element the requirement applies to</td></tr>
-<tr><td><code>doc</code></td><td><code>Documentation</code></td><td>Human-readable prose attached to any model element</td></tr>
-<tr><td><code>satisfy</code></td><td><code>SatisfyRequirementUsage</code></td><td>Links a design element to the requirement it fulfils; primary traceability link</td></tr>
-<tr><td><code>specializes</code> (between requirements)</td><td><code>Subclassification</code></td><td>Requirement flow-down: child requirement inherits and tightens parent constraints</td></tr>
-<tr><td><code>constraint def</code></td><td><code>ConstraintDefinition</code></td><td>A named boolean expression; base type for requirement def</td></tr>
-<tr><td><code>constraint</code> (usage)</td><td><code>ConstraintUsage</code></td><td>An instance of a constraint applied to a specific element; evaluates to true/false</td></tr>
-<tr><td><code>assume constraint</code></td><td><code>ConstraintUsage</code> (isAssumption)</td><td>A condition taken for granted; not verified but relied upon</td></tr>
-<tr><td><code>require constraint</code></td><td><code>ConstraintUsage</code> (isRequired)</td><td>A condition that must be guaranteed given the assumptions hold</td></tr>
-<tr><td>Requirement hierarchy</td><td>Composite Features</td><td>Nesting requirements means the parent is satisfied only when all children are</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table &#8212; Module 5 concepts and their KerML origins</caption></table>
-<div class="next-box"><div class="next-label">Up Next</div><p>Module 6 &#8212; Cases &#8212; Use case definitions, objective requirements, and how to structure analysis and verification cases around your requirements.</p></div>
-  </main>
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From KerML predicates to SysML requirements</a>
+    <a href="#s1"><span class="num">1</span>Requirement definitions</a>
+    <a href="#s2"><span class="num">2</span>Requirement usages and hierarchy</a>
+    <a href="#s3"><span class="num">3</span>Satisfaction, specialisation and requirement derivation</a>
+    <a href="#s4"><span class="num">4</span>Constraints and expressions</a>
+    <a href="#s5"><span class="num">5</span>Assumptions and required constraints</a>
+    <a href="#s6"><span class="num">6</span>Worked example · A simulated braking report</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · Module 5</div>
+  <h1 class="module-title">Requirements and constraints</h1>
+  <p class="module-lead">Separate obligations from assumptions. Trace a constraint to its subject and test what happens at and just beyond a boundary.</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module2_CoreLanguage_EN.html">Background · Core language concepts</a>
+    <a href="index.html#examples">How to check a model</a>
+    <a href="examples_EN.html#m5">Example index</a>
+    <a href="sysml-code.zip" download>Download models</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From KerML predicates to SysML requirements</a>
+    <a href="#s1"><span class="num">1</span>Requirement definitions</a>
+    <a href="#s2"><span class="num">2</span>Requirement usages and hierarchy</a>
+    <a href="#s3"><span class="num">3</span>Satisfaction, specialisation and requirement derivation</a>
+    <a href="#s4"><span class="num">4</span>Constraints and expressions</a>
+    <a href="#s5"><span class="num">5</span>Assumptions and required constraints</a>
+    <a href="#s6"><span class="num">6</span>Worked example · A simulated braking report</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header">
+  <span class="section-num">★</span>
+  <h2>From KerML predicates to SysML requirements</h2>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<p>A simulation record says the vehicle stopped in 39 m. Does it meet a limit of 40 m? The comparison is easy. Deciding whether the limit applies requires more information. Was this a dry run starting at 100 km/h? Which run does the requirement concern? Does the model claim that a particular run meets the requirement?</p>
+<p>KerML provides predicates and Boolean expressions. In SysML, a <code>ConstraintDefinition</code> is both an occurrence definition and a KerML predicate. A <code>RequirementDefinition</code> specialises it. The requirement adds a subject and separates assumptions from obligations. See <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=82">KerML 7.4.8.4–7.4.8.5</a>, <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=157">SysML 7.20.1</a> and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=389">SysML 8.3.21.8</a>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="What each construct contributes">
+<table>
+<caption class="caption">What each construct contributes</caption>
+<thead><tr><th scope="col">SysML notation</th><th scope="col">Question to ask</th><th scope="col">Meaning here</th></tr></thead><tbody>
+<tr><td><code>constraint def</code></td><td>What rule can we reuse?</td><td>Is a distance at or below a limit?</td></tr>
+<tr><td><code>constraint</code></td><td>Which values are compared?</td><td>The recorded distance and the specified limit.</td></tr>
+<tr><td><code>requirement def</code></td><td>When must the rule hold?</td><td>For a specified subject under the stated assumptions.</td></tr>
+<tr><td><code>requirement</code></td><td>Which application of the rule?</td><td>One usage in a particular specification.</td></tr>
+<tr><td><code>satisfy</code></td><td>What claim does the model make?</td><td>The designated feature satisfies the requirement.</td></tr>
+</tbody></table>
+</div>
+<div class="callout note"><div class="callout-label">Scope of the examples</div><p>The vehicle, records and thresholds are fictitious. Each listing stands alone with the standard libraries. Numerical results below are hand checks of the stated data. A parser or model validator alone cannot establish vehicle performance.</p></div>
+
+<span class="section-anchor" id="s1"></span>
+<div class="section-header">
+  <span class="section-num">1</span>
+  <h2>Requirement definitions</h2>
+</div>
+<h3>Start with a readable statement</h3>
+<p>A <code>requirement def</code> gives a reusable rule a name. Its <code>doc</code> comment records the informal requirement. Here the simulated vehicle’s top speed must be at most 250 km/h. A reader can identify the limit, but the number inside the comment does not participate in a comparison. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 7.21.2</a> distinguishes documentation from the formal condition.</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">05-EN-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedStatement {
+    requirement def MaxSpeedReq {
+        doc /* The simulated vehicle shall have a top speed
+               of at most 250 km/h. */
+    }
+}</code></pre>
+</figure>
+<h3>Give the rule a subject and a typed limit</h3>
+<p>Declare <code>subject</code> before any other parameters. It is an input. Without a more specific declaration or inheritance, the standard library supplies a subject called <code>subj</code> of type <code>Anything</code>. Choosing <code>Vehicle</code> makes <code>vehicle.topSpeed</code> available. The undirected attribute <code>maxSpeed</code> holds the configurable limit. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=166">SysML 7.21.2</a>.</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">05-EN-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedRule {
+    part def Vehicle {
+        attribute topSpeed : ISQ::SpeedValue;
+    }
+    requirement def MaxSpeedReq {
+        subject vehicle : Vehicle[1];
+        attribute maxSpeed : ISQ::SpeedValue;
+        require constraint { vehicle.topSpeed &lt;= maxSpeed }
+    }
+}</code></pre>
+</figure>
+<p>The comparison <code>&lt;=</code> includes equality. Both operands are speed quantities. This rule constrains the modelled top speed. Comparing a single instantaneous speed with the limit would answer a different question.</p>
+<h3>Identify the requirement and its operating conditions</h3>
+<p>A requirement’s short name also serves as its ID. In <code>&lt;'REQ-BRK-001'&gt;</code>, the quotes allow hyphens. The longer name <code>BrakingDistanceReq</code> describes the rule. The subject now represents one simulation record, so the surface, initial speed and stopping distance refer to the same run. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=49">SysML 7.2.2</a> and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 7.21.2</a>.</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">05-EN-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package StopRule {
+    private import SI::*;
+    private import ScalarValues::Boolean;
+
+    part def Run {
+        attribute dry : Boolean;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+    }
+    requirement def &lt;'REQ-BRK-001'&gt; BrakingDistanceReq {
+        doc /* In a dry run from 100 km/h, the simulated vehicle
+               shall stop within 40 m. */
+        subject run : Run[1];
+        assume constraint { run.dry and run.initialSpeed == 100[km/h] }
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+}</code></pre>
+</figure>
+<p>Read <code>assume constraint</code> as the condition for applying the rule. Under that condition, <code>require constraint</code> demands a stop within 40 m. The comparison <code>==</code> tests exact equality with the simulated input of 100 km/h. If a study accepts a band of starting speeds, specify that band explicitly.</p>
+
+<span class="section-anchor" id="s2"></span>
+<div class="section-header">
+  <span class="section-num">2</span>
+  <h2>Requirement usages and hierarchy</h2>
+</div>
+<h3>Configure one definition twice</h3>
+<p>The colon in <code>sportTarget : MaxSpeedReq</code> identifies the definition used. The symbol <code>:&gt;&gt;</code> redefines the inherited attribute, while <code>=</code> binds its value in this usage. The original definition remains reusable. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML 7.6.3</a> and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">SysML 7.13.4</a>.</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">05-EN-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedTargets {
+    private import SI::*;
+
+    part def Vehicle {
+        attribute topSpeed : ISQ::SpeedValue;
+    }
+    requirement def MaxSpeedReq {
+        subject vehicle : Vehicle[1];
+        attribute maxSpeed : ISQ::SpeedValue;
+        require constraint { vehicle.topSpeed &lt;= maxSpeed }
+    }
+    requirement sportTarget : MaxSpeedReq[1] {
+        attribute :&gt;&gt; maxSpeed = 250[km/h];
+    }
+    requirement touringTarget : MaxSpeedReq[1] {
+        attribute :&gt;&gt; maxSpeed = 180[km/h];
+    }
+}</code></pre>
+</figure>
+<p>For a top speed of 200 km/h, the 250 km/h limit holds and the 180 km/h limit is exceeded. The model has configured two targets. It has yet to designate a vehicle for either one.</p>
+<h3>Check several properties of the same subject</h3>
+<p>A composite requirement usage inside another requirement contributes a required constraint. By default, a child with no explicit subject declaration shares the parent’s subject. The two checks below therefore concern one run. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=167">SysML 7.21.2</a>.</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">05-EN-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package RunChecks {
+    private import SI::*;
+
+    part def Run {
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute responseTime : ISQ::DurationValue;
+    }
+    requirement def RunTargets {
+        subject run : Run[1];
+        requirement distanceCheck {
+            require constraint { run.stoppingDistance &lt;= 40[m] }
+        }
+        requirement timeCheck {
+            require constraint { run.responseTime &lt;= 0.15[s] }
+        }
+    }
+    requirement baseline : RunTargets[1];
+}</code></pre>
+</figure>
+<p>A 39 m stop with a response time of 0.16 s meets the distance limit and misses the time limit. With no assumptions to restrict applicability, the parent fails. Combining the distance from one run with the response time from another would change the evidence.</p>
+<h3>Change the subject explicitly for a component</h3>
+<p>A vehicle contains a powertrain. The inner requirement expects a powertrain, so bind its subject to <code>vehicle.drive</code>. The model then tests torque and efficiency on that specific component.</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">05-EN-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package DriveChecks {
+    private import SI::*;
+    private import ScalarValues::Real;
+
+    part def Powertrain {
+        attribute torque : ISQ::TorqueValue;
+        attribute efficiency : Real;
+    }
+    part def Vehicle {
+        part drive : Powertrain[1];
+    }
+    requirement def DriveTargets {
+        subject unitUnderTest : Powertrain[1];
+        require constraint { unitUnderTest.torque &gt;= 400[N*m] }
+        require constraint { unitUnderTest.efficiency &gt;= 0.92 }
+    }
+    requirement def VehicleTargets {
+        subject vehicle : Vehicle[1];
+        requirement propulsion : DriveTargets {
+            subject unitUnderTest = vehicle.drive;
+        }
+    }
+}</code></pre>
+</figure>
+<p>At exactly 400 N·m and 92% efficiency both comparisons hold. The efficiency is stored as a fraction, so 92% is written as 0.92. A strict “greater than” rule would exclude equality.</p>
+
+<span class="section-anchor" id="s3"></span>
+<div class="section-header">
+  <span class="section-num">3</span>
+  <h2>Satisfaction, specialisation and requirement derivation</h2>
+</div>
+<h3>Assert satisfaction by a specific feature</h3>
+<p>In <code>satisfy sportTarget by candidate</code>, <code>sportTarget</code> names a requirement usage. The feature after <code>by</code> supplies the value of the subject for the satisfaction claim. A vehicle is compatible with the declared subject type. One of its components need not be. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=168">SysML 7.21.4</a>.</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">05-EN-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedClaim {
+    private import SI::*;
+
+    part def Vehicle {
+        attribute topSpeed : ISQ::SpeedValue;
+    }
+    requirement def MaxSpeedReq {
+        subject vehicle : Vehicle[1];
+        require constraint { vehicle.topSpeed &lt;= 250[km/h] }
+    }
+    part candidate : Vehicle[1] {
+        attribute :&gt;&gt; topSpeed = 245[km/h];
+    }
+    requirement sportTarget : MaxSpeedReq[1];
+    satisfy sportTarget by candidate;
+}</code></pre>
+</figure>
+<p>The model asserts satisfaction. Substitution supports that assertion because 245 km/h ≤ 250 km/h. Changing the data to 255 km/h would contradict it. Checking names and types alone could still succeed. Evidence for a real design would also have to justify the value attributed to the vehicle.</p>
+<h3>Keep separate claims traceable</h3>
+<p>The same feature can satisfy several requirements. Each line gives a separate claim. To assert a requirement on the whole run, select the whole run after <code>by</code>.</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">05-EN-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package JointClaim {
+    private import SI::*;
+
+    part def Run {
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute responseTime : ISQ::DurationValue;
+    }
+    part sample : Run[1] {
+        attribute :&gt;&gt; stoppingDistance = 39[m];
+        attribute :&gt;&gt; responseTime = 0.14[s];
+    }
+    requirement distanceTarget[1] {
+        subject run : Run[1];
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+    requirement timeTarget[1] {
+        subject run : Run[1];
+        require constraint { run.responseTime &lt;= 0.15[s] }
+    }
+    satisfy distanceTarget by sample;
+    satisfy timeTarget by sample;
+}</code></pre>
+</figure>
+<p>The distance is 1 m below its limit and the response time is 0.01 s below its limit. Changing only the response time can invalidate the second claim while leaving the first intact.</p>
+<h3>Distinguish a stricter rule from a derived condition</h3>
+<p>A definition declared with <code>specializes</code> inherits the general definition’s features. A tighter stopping limit on the same kind of run can use this mechanism. To trace a consequence for just one segment of the run, we instead need a rule about a segment and a reason that it follows. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML 7.6.2</a> and the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=578">Requirement Derivation Domain Library, 9.6</a>.</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">05-EN-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package TighterLimit {
+    private import SI::*;
+    private import RequirementDerivation::*;
+
+    part def Segment {
+        attribute distance : ISQ::LengthValue;
+        assert constraint { distance &gt;= 0[m] }
+    }
+    part def Run {
+        part approach : Segment[1];
+        part braking : Segment[1];
+        attribute stoppingDistance : ISQ::LengthValue =
+            approach.distance + braking.distance;
+    }
+    requirement def StandardStop {
+        subject run : Run[1];
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+    requirement def ShortStop specializes StandardStop {
+        require constraint { run.stoppingDistance &lt;= 38[m] }
+    }
+    requirement def SegmentBound {
+        subject segment : Segment[1];
+        require constraint { segment.distance &lt;= 40[m] }
+    }
+
+    part sample : Run[1] {
+        part :&gt;&gt; approach {
+            attribute :&gt;&gt; distance = 2[m];
+        }
+        part :&gt;&gt; braking {
+            attribute :&gt;&gt; distance = 37[m];
+        }
+    }
+    requirement totalBound : StandardStop[1] {
+        subject :&gt;&gt; run = sample;
+    }
+    requirement brakingBound : SegmentBound[1] {
+        subject :&gt;&gt; segment = sample.braking;
+    }
+    #derivation connection {
+        end #original ::&gt; totalBound;
+        end #derive ::&gt; brakingBound;
+    }
+}</code></pre>
+</figure>
+<p>Here <code>StandardStop</code> accepts 2 m + 37 m = 39 m. Its specialisation <code>ShortStop</code> inherits the 40 m check and adds a 38 m check, so it would reject the same run. The stricter limit is an additional design decision.</p>
+<p>The library metadata <code>#derivation</code> marks a different relationship. If the sum of two nonnegative distances is at most 40 m, the braking segment alone must be at most 40 m. That implication runs from <code>#original</code> to <code>#derive</code>. The converse fails. Segments of 5 m and 37 m meet the segment bound on braking but total 42 m. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=579">SysML 9.6.2.2.1</a> and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=580">9.6.3</a>.</p>
+
+<span class="section-anchor" id="s4"></span>
+<div class="section-header">
+  <span class="section-num">4</span>
+  <h2>Constraints and expressions</h2>
+</div>
+<h3>Build a reusable predicate</h3>
+<p>A <code>constraint def</code> has a Boolean result. Here each <code>in</code> parameter takes one temperature. The final expression gives the result directly, with no trailing semicolon. The two comparisons joined by <code>and</code> include both endpoints. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=159">SysML 7.20.2</a>.</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">05-EN-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package TemperatureRule {
+    constraint def TemperatureRange {
+        in actual : ISQ::ThermodynamicTemperatureValue[1];
+        in lower : ISQ::ThermodynamicTemperatureValue[1];
+        in upper : ISQ::ThermodynamicTemperatureValue[1];
+        lower &lt;= actual and actual &lt;= upper
+    }
+}</code></pre>
+</figure>
+<p>The type <code>ISQ::ThermodynamicTemperatureValue</code> specifies the kind of quantity. A unit such as <code>K</code> gives a scale to a number. The next example imports the unit names from <code>SI</code>. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=608">SysML 9.8, Quantities and Units</a>.</p>
+<h3>Evaluate a condition or assert that it holds</h3>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">05-EN-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package TemperatureChecks {
+    private import SI::*;
+
+    constraint def TemperatureRange {
+        in actual : ISQ::ThermodynamicTemperatureValue[1];
+        in lower : ISQ::ThermodynamicTemperatureValue[1];
+        in upper : ISQ::ThermodynamicTemperatureValue[1];
+        lower &lt;= actual and actual &lt;= upper
+    }
+    constraint warmup {
+        TemperatureRange(333.15[K], 343.15[K], 393.15[K])
+    }
+    assert constraint operating {
+        TemperatureRange(363.15[K], 343.15[K], 393.15[K])
+    }
+}</code></pre>
+</figure>
+<p>The permitted interval is 343.15–393.15 K. The ordinary constraint <code>warmup</code> yields false at 333.15 K. This is a useful observation during warm-up. The <code>assert constraint</code> named <code>operating</code> requires its expression to hold, and 363.15 K is inside the interval. Replacing the first <code>constraint</code> usage with an assertion would make the model inconsistent with the cold sample. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=160">SysML 7.20.3</a>.</p>
+<h3>Check units and the domain of each input</h3>
+<p>In the power rule, reserve is a fraction of capacity. Negative power and fractions outside the closed interval from 0 to 1 are rejected. In the mass rule, assume the supplied component masses are already nonnegative and that empty mass excludes fuel and payload.</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">05-EN-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package PowerBudget {
+    private import SI::*;
+    private import ScalarValues::Real;
+
+    constraint def WithinBudget {
+        in demand : ISQ::PowerValue[1];
+        in capacity : ISQ::PowerValue[1];
+        in reserveFraction : Real[1];
+        capacity &gt;= 0[W] and demand &gt;= 0[W] and
+        reserveFraction &gt;= 0 and reserveFraction &lt;= 1 and
+        demand &lt;= (1 - reserveFraction) * capacity
+    }
+    assert constraint nominal { WithinBudget(90[W], 100[W], 0.10) }
+
+    constraint def WithinMassLimit {
+        in emptyMass : ISQ::MassValue[1];
+        in fuelMass : ISQ::MassValue[1];
+        in payloadMass : ISQ::MassValue[1];
+        in limit : ISQ::MassValue[1];
+        emptyMass + fuelMass + payloadMass &lt;= limit
+    }
+    assert constraint loaded {
+        WithinMassLimit(1200[kg], 40[kg], 250[kg], 1500[kg])
+    }
+}</code></pre>
+</figure>
+<p>Reserving 10% of 100 W leaves 90 W available, so a demand of 90 W is exactly on the boundary. The mass sum is 1200 kg + 40 kg + 250 kg = 1490 kg. Compared with 1500 kg, this leaves 10 kg of headroom. Each comparison uses quantities of the same kind.</p>
+
+<span class="section-anchor" id="s5"></span>
+<div class="section-header">
+  <span class="section-num">5</span>
+  <h2>Assumptions and required constraints</h2>
+</div>
+<p>Let A mean “all assumptions hold” and R mean “all required constraints hold”. The requirement is the implication A ⇒ R. It is false precisely when A is true and R is false. With no assumptions, A is true. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 7.21.2</a>.</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">05-EN-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package OperatingEnvelope {
+    private import SI::*;
+    private import ScalarValues::Real;
+
+    part def Run {
+        attribute friction : Real;
+        attribute grossMass : ISQ::MassValue;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+    }
+    requirement def StopTarget {
+        subject run : Run[1];
+        assume constraint { run.friction &gt;= 0.7 }
+        assume constraint { run.grossMass &lt;= 1800[kg] }
+        assume constraint { run.initialSpeed == 100[km/h] }
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+}</code></pre>
+</figure>
+<p>Hold gross mass at 1800 kg and initial speed at 100 km/h. Vary the friction coefficient and stopping distance while keeping both measurements in the same record.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Implication and coverage in three runs">
+<table>
+<caption class="caption">Implication and coverage in three runs</caption>
+<thead><tr><th scope="col">Friction</th><th scope="col">Distance</th><th scope="col">A</th><th scope="col">R</th><th scope="col">A ⇒ R</th><th scope="col">Interpretation</th></tr></thead><tbody>
+<tr><td>0.7</td><td>40 m</td><td>True</td><td>True</td><td>True</td><td>In scope, meets the limit.</td></tr>
+<tr><td>0.8</td><td>41 m</td><td>True</td><td>False</td><td>False</td><td>In scope, counterexample.</td></tr>
+<tr><td>0.6</td><td>41 m</td><td>False</td><td>False</td><td>True</td><td>Outside the specified conditions.</td></tr>
+</tbody></table>
+</div>
+<div class="callout pitfall"><div class="callout-label">Check coverage separately</div><p>The last implication is true because its premise is false. The run supplies no evidence for performance under the specified conditions. Missing friction data would be a separate problem. Without that input, we cannot decide whether this run is in scope.</p></div>
+<h3>Give “before” and “after” distinct values</h3>
+<p>An assumption and an obligation do not create a time sequence. To express a simple contract for an action, give the initial and final speeds separate roles. The subject here is one occurrence of <code>SimulateStop</code>.</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">05-EN-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package StopContract {
+    private import SI::*;
+
+    action def SimulateStop {
+        in initialSpeed : ISQ::SpeedValue[1];
+        out finalSpeed : ISQ::SpeedValue[1];
+    }
+    requirement def StopOutcome {
+        subject trial : SimulateStop[1];
+        assume constraint { trial.initialSpeed &gt; 0[km/h] }
+        require constraint { trial.finalSpeed == 0[km/h] }
+    }
+}</code></pre>
+</figure>
+<p>An input of 50 km/h and output of 0 km/h meet the contract. Testing one unchanged speed for both positivity and equality to zero would make the obligation impossible whenever the premise held. This contract constrains the endpoints only. It gives no bound on the time between them.</p>
+
+<span class="section-anchor" id="s6"></span>
+<div class="section-header">
+  <span class="section-num">6</span>
+  <h2>Worked example · A simulated braking report</h2>
+</div>
+<p>A report covers a series of ten simulated stops. Each starts at the same speed, on the same surface and at the same ambient temperature. In this example <code>stoppingDistance</code> and <code>responseTime</code> record the largest values in the series. Response time runs from the simulated request to the first simulated response. <code>retainedFractionAfterTenStops</code> is the effectiveness score after the tenth stop divided by a positive baseline score.</p>
+<p>We want all three checks to apply under the same conditions. Place the assumptions on the parent and the individual limits in its composite subrequirements. The sample supplies summary data. Calculating these summaries from individual records is outside this model.</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">05-EN-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package BrakingExample {
+    private import SI::*;
+    private import ScalarValues::*;
+
+    part def Run {
+        attribute dry : Boolean;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute responseTime : ISQ::DurationValue;
+        attribute ambient : ISQ::ThermodynamicTemperatureValue;
+        attribute retainedFractionAfterTenStops : Real;
+    }
+
+    constraint def WithinDistance {
+        in actual : ISQ::LengthValue[1];
+        in limit : ISQ::LengthValue[1];
+        actual &lt;= limit
+    }
+    constraint def WithinResponse {
+        in actual : ISQ::DurationValue[1];
+        in limit : ISQ::DurationValue[1];
+        actual &lt;= limit
+    }
+
+    requirement def &lt;'REQ-BRK-000'&gt; BrakingTargets {
+        subject run : Run[1];
+        assume constraint { run.dry and run.initialSpeed == 100[km/h] }
+        assume constraint {
+            run.ambient &gt;= 253.15[K] and run.ambient &lt;= 318.15[K]
+        }
+
+        requirement &lt;'REQ-BRK-001'&gt; distanceCheck {
+            require constraint { WithinDistance(run.stoppingDistance, 40[m]) }
+        }
+        requirement &lt;'REQ-BRK-002'&gt; responseCheck {
+            require constraint { WithinResponse(run.responseTime, 0.15[s]) }
+        }
+        requirement &lt;'REQ-BRK-003'&gt; retentionCheck {
+            require constraint { run.retainedFractionAfterTenStops &gt;= 0.80 }
+        }
+    }
+
+    part sample : Run[1] {
+        attribute :&gt;&gt; dry = true;
+        attribute :&gt;&gt; initialSpeed = 100[km/h];
+        attribute :&gt;&gt; stoppingDistance = 39[m];
+        attribute :&gt;&gt; responseTime = 0.14[s];
+        attribute :&gt;&gt; ambient = 293.15[K];
+        attribute :&gt;&gt; retainedFractionAfterTenStops = 0.82;
+    }
+    requirement baseline : BrakingTargets[1];
+    satisfy baseline by sample;
+}</code></pre>
+</figure>
+<h3>Trace the assertion back to the data</h3>
+<p>Follow <code>satisfy baseline by sample</code> to the parent’s subject. The surface is dry, the initial speed is 100 km/h and the ambient temperature satisfies 253.15 K ≤ 293.15 K ≤ 318.15 K. Both parent assumptions hold, so each child matters.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Hand check of the three subrequirements">
+<table>
+<caption class="caption">Hand check of the three subrequirements</caption>
+<thead><tr><th scope="col">ID</th><th scope="col">Comparison</th><th scope="col">Margin</th></tr></thead><tbody>
+<tr><td><code>REQ-BRK-001</code></td><td>39 m ≤ 40 m</td><td>1 m below the limit</td></tr>
+<tr><td><code>REQ-BRK-002</code></td><td>0.14 s ≤ 0.15 s</td><td>10 ms below the 150 ms limit</td></tr>
+<tr><td><code>REQ-BRK-003</code></td><td>0.82 ≥ 0.80</td><td>2 percentage points above the minimum</td></tr>
+</tbody></table>
+</div>
+<p>The stated values support the assertion. If the retained fraction drops to 0.79, the third child fails and so does the parent. A different change, setting the ambient temperature to 320 K, would make the parent’s premise false. That would leave a coverage gap for the entire group. If only the retention check depends on temperature, move that assumption into that child.</p>
+
+<span class="section-anchor" id="s7"></span>
+<div class="section-header">
+  <span class="section-num">7</span>
+  <h2>Module summary</h2>
+</div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Review a requirement from statement to evidence">
+<table>
+<caption class="caption">Review a requirement from statement to evidence</caption>
+<thead><tr><th scope="col">Construct</th><th scope="col">Review question</th></tr></thead><tbody>
+<tr><td><code>doc</code> and <code>subject</code></td><td>Does the subject have the properties mentioned in the statement?</td></tr>
+<tr><td><code>constraint def</code> and <code>constraint</code></td><td>Are the input quantities, units and inclusive or exclusive boundaries clear?</td></tr>
+<tr><td><code>assume constraint</code> and <code>require constraint</code></td><td>Which runs exercise the obligation? Which would refute it?</td></tr>
+<tr><td>Nested <code>requirement</code></td><td>Do the children refer to the intended subjects and share the right assumptions?</td></tr>
+<tr><td><code>specializes</code> and <code>#derivation</code></td><td>Are we defining a more specific rule or tracing a consequence between usages?</td></tr>
+<tr><td><code>assert constraint</code> and <code>satisfy</code></td><td>What evidence supports each assertion?</td></tr>
+</tbody></table>
+</div>
+<p>The braking report illustrates the last question. A value within the limit is useful only when we can connect it to the intended subject and conditions. A verification case can make the evidence and the decision rule explicit. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=173">SysML 7.24.1</a>.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Locker model · Practice 5</div>
+<h2 id="case-title">What counts as a timely direction?</h2>
+<p>In the <a href="../mbse/case_EN.html#rules">locker case</a>, R-TIME requires at least 95 timely directions in a batch of 100 attempts. Start the clock at card registration. Stop at the first readable READY or REFER message. The limit is 2,000 ms inclusive. Missing directions count as late. The model takes counts supplied by the test team.</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">05-EN-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package TimingTarget {
+    private import ScalarValues::*;
+
+    part def TrialBatch {
+        attribute attempts : Integer;
+        attribute timely : Integer;
+    }
+    requirement def PromptDirection {
+        subject batch : TrialBatch;
+        assume constraint { batch.attempts == 100 }
+        assume constraint {
+            batch.timely &gt;= 0 and batch.timely &lt;= batch.attempts
+        }
+        require constraint { batch.timely &gt;= 95 }
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="deadline" hidden>
+<p>Of 99 attempts, 94 were early, two were late and three had no message. Vary the last response time.</p>
+<label><span>Remaining delay in ms <b></b></span><input type="range" name="delay" min="1998" max="2002" step="1" value="2000"></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">Reset experiment</button>
+<small>This exercise checks the rule above. It leaves the SysML file unchanged.</small>
+</form>
+<div class="problem">
+  <p><b>5.1</b>One batch has 94 responses before the limit, one exactly at the limit, two after it and three missing. What should the two fields contain?</p>
+  <details><summary>Worked answer</summary>
+    <p>Set <code>attempts</code> to 100 and <code>timely</code> to 95. The record meets the target exactly. Dropping the three missing responses would change the population to 97 and invalidate the batch assumption.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>5.2</b>A file reports 99 attempts, all timely. Which expression is true? Can you accept the batch?</p>
+  <details><summary>Worked answer</summary>
+    <p>The required inequality holds numerically, but the first assumption fails. Mark the record outside the agreed scope. Reconcile it against the registration log before evaluating a batch of 100.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>5.3</b>Every response was timely but six students were sent to the wrong bay. What is missing from the model?</p>
+  <details><summary>Worked answer</summary>
+    <p>The count tracks delay only. For a joint claim, record the assigned and displayed bay for each applicable booking, specify what constitutes a correct referral and count attempts satisfying both tests. Two independent totals lose the overlap.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>Which record meets both assumptions but violates the obligation?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 99 attempts, 99 timely</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 100 attempts, 94 timely</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 100 attempts, 101 timely</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>B.</b> Only the middle record describes a complete batch with a possible count. It falls one short of the threshold.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="SysMLv2_Module4_BehaviourModelling_EN.html">← Behaviour modelling</a>
+  <a rel="next" href="SysMLv2_Module6_Cases_EN.html">Use, analysis and verification cases →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

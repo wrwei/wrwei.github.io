@@ -1,575 +1,823 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SysML v2 模块 7：分析与权衡</title>
+<meta name="description" content="用计算比较备选方案，核对单位、决策规则和可能改变首选设计的假设。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module7_Analysis_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 7</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 7 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html" class="active">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module7_Analysis_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 7 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html" aria-current="page"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module7_Analysis_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">目录</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML 桥接</a><a href="#s1"><span class="num">1</span>分析用例详解</a><a href="#s2"><span class="num">2</span>目标函数</a><a href="#s3"><span class="num">3</span>计算定义</a><a href="#s4"><span class="num">4</span>权衡研究模式</a><a href="#s5"><span class="num">5</span>评估与结果</a><a href="#s6"><span class="num">6</span>完整示例</a><a href="#s7"><span class="num">7</span>模块总结</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 7：<em>分析与权衡</em></h1>
-      <p class="module-lead">如何组织定量分析、定义目标函数与计算，并运用权衡研究模式比较设计备选方案 &#8212; 全部都在 SysML v2 的形式化分析框架之内完成。</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从计算到分析用例</a>
+    <a href="#s1"><span class="num">1</span>分析用例的组成</a>
+    <a href="#s2"><span class="num">2</span>目标与度量</a>
+    <a href="#s3"><span class="num">3</span>计算定义与用法</a>
+    <a href="#s4"><span class="num">4</span>建立权衡研究模型</a>
+    <a href="#s5"><span class="num">5</span>结果与敏感性分析</a>
+    <a href="#s6"><span class="num">6</span>完整的传感器权衡研究</a>
+    <a href="#s7"><span class="num">7</span>本模块小结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 7</div>
+  <h1 class="module-title">分析与权衡</h1>
+  <p class="module-lead">用计算比较备选方案，核对单位、决策规则和可能改变首选设计的假设。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module6_Cases_ZH.html">预备知识 · 用例、分析案例与验证案例</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m7">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从计算到分析用例</a>
+    <a href="#s1"><span class="num">1</span>分析用例的组成</a>
+    <a href="#s2"><span class="num">2</span>目标与度量</a>
+    <a href="#s3"><span class="num">3</span>计算定义与用法</a>
+    <a href="#s4"><span class="num">4</span>建立权衡研究模型</a>
+    <a href="#s5"><span class="num">5</span>结果与敏感性分析</a>
+    <a href="#s6"><span class="num">6</span>完整的传感器权衡研究</a>
+    <a href="#s7"><span class="num">7</span>本模块小结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>从计算到分析用例</h2></div>
+<p>试验台本周只能安排一次传感器测试。三个候选方案中，团队应该先测哪一个？我们先从车辆质量这个简单问题入手，再逐步建立选型模型。每一步都要分清<strong>计算什么量</strong>、<strong>检验什么条件</strong>和<strong>据此做什么决定</strong>。</p>
+<p>在 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=475">SysML 2.0</a> 中，计算定义既是动作定义，也是 KerML 函数。SysML 的 <code>CaseDefinition</code> 是 <code>CalculationDefinition</code> 的特化，<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=403">分析用例定义</a>则是前者的进一步特化。因此，分析用例既有结果参数，也有分析对象和目标。下文每个示例都是一个可以配合标准库独立加载的包。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 0 &mdash; 从定义到决策</caption>
+<thead><tr><th scope="col">记法</th><th scope="col">模型元素</th><th scope="col">所回答的问题</th></tr></thead>
+<tbody>
+<tr><td><code>calc def</code></td><td><code>CalculationDefinition</code>，也是 KerML 的 <code>Function</code></td><td>结果与输入有何关系？</td></tr>
+<tr><td><code>calc</code></td><td><code>CalculationUsage</code>，也是 KerML 的 <code>Expression</code></td><td>在什么上下文中使用这项计算？</td></tr>
+<tr><td><code>analysis def</code></td><td><code>AnalysisCaseDefinition</code></td><td>哪项分析可以重复使用？</td></tr>
+<tr><td><code>analysis</code></td><td><code>AnalysisCaseUsage</code></td><td>这次分析针对什么具体情形？</td></tr>
+<tr><td><code>subject</code></td><td>由 <code>SubjectMembership</code> 标识的输入参数</td><td>分析对象是什么？</td></tr>
+<tr><td><code>return</code></td><td>由 <code>ReturnParameterMembership</code> 标识的结果参数</td><td>分析产生什么结果？</td></tr>
+<tr><td><code>objective</code></td><td><code>RequirementUsage</code>，通过 <code>ObjectiveMembership</code> 归属于用例</td><td>结果要满足什么需求？</td></tr>
+<tr><td><code>require constraint</code></td><td>由 <code>RequirementConstraintMembership</code> 指定为必须满足的约束</td><td>假设成立时，哪些条件必须成立？</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">如何理解本模块的结果</div><p>本模块的数值由示例输入推算得出。语言校验检查语法和建模规则。要复现数值结果，可手算或使用分析工具求值。按照规范，<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=378">计算用法</a>不属于模型级求值范围。对于更复杂的研究，<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=170">分析用例</a>可以给出方程，再交由外部求解器求解。</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>分析用例的组成</h2></div>
+<h3>区分分析对象与分析结果</h3>
+<p>假设我们要报告一辆车的总质量，并检查它是否超过上限。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=169">分析对象</a>是用例的第一个输入参数，应在其他所有参数之前声明。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">分析目标</a>本身是一条需求，这条需求的对象绑定到分析结果。本例分析的是车辆，目标检验的则是质量。</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">07-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleMassStudy {
+    private import ISQ::*;
+    private import SI::*;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 0 &#8212; KerML Bridge
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML：分析概念</h2></div>
-<p>SysML v2 的分析建模建立在 KerML 的<strong>函数（Function）</strong>与<strong>用例（Case）</strong>抽象之上。本模块中的每个分析关键字，都映射到一个为其提供形式化语义的 KerML 构造。</p>
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构造（L1）</th><th>SysML 增加了什么</th></tr></thead><tbody>
-<tr><td><code>calc def</code></td><td><code>Function</code>（一种返回值的 Behavior）</td><td>具名、可复用的数学表达式，带类型化参数与返回类型</td></tr>
-<tr><td><code>calc</code>（使用）</td><td>由 <code>Function</code> 定型的 <code>Expression</code></td><td>在具体上下文中对函数求值，把实参绑定到参数上</td></tr>
-<tr><td><code>analysis def</code></td><td><code>CaseDefinition</code>（特化自 <code>CalculationDefinition</code>）</td><td>用主题、目标与返回值组织一次完整的分析</td></tr>
-<tr><td><code>analysis</code>（使用）</td><td><code>CaseUsage</code></td><td>把该分析施加到某个具体设计上下文的一个实例</td></tr>
-<tr><td><code>objective</code></td><td>作用域限定在该用例内的 <code>RequirementUsage</code></td><td>定义该分析必须满足或评估的成功判据</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code>（一个参数）</td><td>标识正在被分析的是哪个系统元素</td></tr>
-<tr><td><code>return</code></td><td><code>ReturnParameterMembership</code></td><td>该分析或计算得到的结果值</td></tr>
-<tr><td><code>require constraint</code></td><td><code>RequirementConstraintMembership</code></td><td>为达成目标而必须成立的布尔约束</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 &#8212; 模块 7 的 SysML v2（L2）分析概念到 KerML（L1）起源的映射</caption></table>
-<div class="callout note"><div class="callout-label">说明</div><p>在 KerML 中，<code>Function</code> 是一种会计算并返回值的 <code>Behavior</code> &#8212; 它在 <code>Behavior</code> 基础上特化出一个 <code>result</code> 参数。<code>CaseDefinition</code> 又进一步特化自 <code>CalculationDefinition</code>（后者本身特化自 <code>Function</code>），并补充了<strong>主题</strong>与<strong>目标</strong>这两个结构化概念。也就是说，在 KerML 层面上，每个分析用例都是一个返回值的函数。</p></div>
+    part def Vehicle {
+        attribute totalMass : MassValue;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 1 &#8212; Analysis Case Deep Dive
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>分析用例详解</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>analysis def</code> &#8594; <code>CaseDefinition</code>（特化自 <code>CalculationDefinition</code>）</p>
-<p><strong>分析用例</strong>是 SysML v2 为各类定量评估提供的结构化容器。它把<strong>主题</strong>（被分析的元素）、<strong>目标</strong>（成功判据）和<strong>返回</strong>值（计算结果）打包成一个可复用的定义。与一堆松散的约束不同，分析用例是一等模型元素，可以被实例化、被特化，也可以追溯到需求。</p>
-<div class="callout analogy"><div class="callout-label">类比</div><p>可以把它想成一份实验报告：写明测的是什么（主题）、什么算成功（目标）、实验步骤（主体），并记录结果（返回值）。分析用例就是它在建模中的对应物 &#8212; 一个自洽、可重复的实验定义。</p></div>
+    analysis def MassAnalysis {
+        subject vehicle : Vehicle;
+        return reportedMass : MassValue[1] = vehicle.totalMass;
+        objective massLimit {
+            require constraint { reportedMass &lt;= 2000[kg] }
+        }
+    }
+}</code></pre>
+</figure>
+<p>定义直接读取 <code>vehicle.totalMass</code>，未对各部件的质量求和。报告值为 2000 kg 时恰好满足上限。若为 2001 kg，分析照样返回质量值，但目标未达到。能否得到数值和是否达到目标是两件事。</p>
+<h3>绑定具体的分析对象</h3>
+<p>只要换热器符合声明的类型，就可以复用这项热分析。本例假定所有散热功率都对应相同的试验条件。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">07-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package RadiatorStudy {
+    private import ISQ::*;
+    private import SI::*;
 
-<h3>基本结构</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> MassAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;        <span class="cm">// what we are analysing</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> massObjective {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Total mass shall not exceed 2000 kg */</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> { vehicle.totalMass &lt;= <span class="nu">2000</span> [kg] }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">return</span> totalMass : ISQ::MassValue = vehicle.totalMass;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def HeatExchanger {
+        attribute heatRemoval : PowerValue;
+    }
 
-<h3>主题与范围</h3>
-<p><code>subject</code> 关键字声明被研究的元素。在 KerML 层面它是一个带方向的 <code>in</code> 参数 &#8212; 分析用例从它被使用的上下文中接收主题。主题可以是任意零件、连接或条目定义：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> ThermalAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> heatExchanger : HeatExchanger;  <span class="cm">// scoped to one component</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="cm">// ... objective, calculations, return</span></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="cm">// Instantiation: apply analysis to a specific design element</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">analysis</span> thermalCheck : ThermalAnalysis {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">subject</span> heatExchanger = mainRadiator;   <span class="cm">// binds to a specific part</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
+    analysis def ThermalAnalysis {
+        subject exchanger : HeatExchanger;
+        return duty : PowerValue[1] = exchanger.heatRemoval;
+        objective coolingTarget {
+            require constraint { duty &gt;= 4000[W] }
+        }
+    }
 
-<h3>返回值</h3>
-<p>每个分析用例都可以声明一个 <code>return</code> 参数 &#8212; 即分析计算得到的输出。由于 <code>CaseDefinition</code> 特化自 <code>CalculationDefinition</code>（后者又特化自 <code>Function</code>），每个分析用例本质上都是一个返回值的函数：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> PowerBudgetAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sys : ElectricalSystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">require</span> <span class="kw">constraint</span> { sys.totalDraw &lt;= sys.capacity } }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> margin : ISQ::PowerValue = sys.capacity - sys.totalDraw;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">说明</div><p>返回值不只是文档 &#8212; 它是一个带类型的 Feature，可以被下游引用。其他分析用例、需求或权衡研究都可以读取某个已完成分析用例的返回值，用于进一步决策。</p></div>
+    part mainRadiator[1] : HeatExchanger {
+        :&gt;&gt; heatRemoval = 4200[W];
+    }
+    analysis thermalCheck[1] : ThermalAnalysis {
+        subject exchanger = mainRadiator;
+    }
+}</code></pre>
+</figure>
+<p>用法 <code>thermalCheck</code> 把分析对象绑定到 <code>mainRadiator</code>。沿绑定关系推算，<code>thermalCheck.duty</code> 为 4200 W，比 4000 W 的下限高 200 W。这里检查的是给定的额定值。若要确定新设计的额定值，还需进行热仿真或测量。</p>
+<h3>在后续模型中使用结果</h3>
+<p>电力预算若报告带正负号的余量，就能说明距离限值还有多远。这里用正数表示供电能力有富余，供电能力与耗电功率取自同一工况。</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">07-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package PowerBudget {
+    private import ISQ::*;
+    private import SI::*;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 2 &#8212; Objective Functions
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>目标函数</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>objective</code> &#8594; 作用域限定在 <code>CaseDefinition</code> 内的 <code>RequirementUsage</code></p>
-<p><strong>目标</strong>是分析用例的核心 &#8212; 它陈述分析要成功必须满足什么。在 KerML 层面，目标是该用例拥有的一个 <code>RequirementUsage</code>，因此它具备需求的全套机制：约束、文档与可追溯性。</p>
+    part def ElectricalSystem {
+        attribute capacity : PowerValue;
+        attribute totalDraw : PowerValue;
+    }
 
-<h3>简单的约束型目标</h3>
-<p>最常见的写法是用 <code>require constraint</code> 给出一个布尔条件：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> VibrationAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> structure : AircraftWing;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> vibrationLimit {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* First natural frequency must exceed 25 Hz */</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">            structure.firstNaturalFrequency &gt;= <span class="nu">25</span> [Hz]</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">return</span> fn1 : ISQ::FrequencyValue = structure.firstNaturalFrequency;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">}</td></tr>
-</table></code></pre>
+    analysis def PowerBudgetAnalysis {
+        subject systemUnderTest : ElectricalSystem;
+        return margin : PowerValue[1]
+            = systemUnderTest.capacity - systemUnderTest.totalDraw;
+        objective adequateSupply {
+            require constraint { margin &gt;= 0[W] }
+        }
+    }
 
-<h3>复合目标</h3>
-<p>目标中可以包含多个 <code>require constraint</code> 块。只有全部约束同时成立，目标才算被满足：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">objective</span> performanceGoals {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The sensor must meet all three criteria */</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sensor.range &gt;= <span class="nu">200</span> [m] }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sensor.accuracy &lt;= <span class="nu">0.05</span> [m] }</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sensor.updateRate &gt;= <span class="nu">20</span> [Hz] }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part rig[1] : ElectricalSystem {
+        :&gt;&gt; capacity = 180[W];
+        :&gt;&gt; totalDraw = 155[W];
+    }
+    analysis budget[1] : PowerBudgetAnalysis {
+        subject systemUnderTest = rig;
+    }
+    attribute sparePower[1] : PowerValue = budget.margin;
+}</code></pre>
+</figure>
+<p><code>sparePower</code> 绑定到 <code>budget.margin</code>。可供功率为 180 W，耗电功率为 155 W 时，余量为 25 W。在另一个场景中，把耗电功率绑定到 190 W，余量就变为 −10 W，表示该工况下还缺 10 W 的供电能力。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 1 &mdash; 三种负载场景下的功率余量</caption>
+<thead><tr><th scope="col">耗电功率</th><th scope="col">余量</th><th scope="col">余量是否达到目标？</th></tr></thead>
+<tbody>
+<tr><td>155 W</td><td>25 W</td><td>达到，仍有富余</td></tr>
+<tr><td>180 W</td><td>0 W</td><td>达到，恰好处在边界上</td></tr>
+<tr><td>190 W</td><td>−10 W</td><td>未达到，供电能力不足</td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>目标与度量</h2></div>
+<h3>选择正确的边界条件</h3>
+<p>假设研究要求机翼在指定安装条件下的一阶固有频率<strong>高于</strong> 25 Hz。这个限值仅作示例。“高于”排除了相等的情形。检查模型时，先代入这个边界值。</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">07-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package FrequencyScreen {
+    private import ISQ::*;
+    private import SI::*;
 
-<h3>效能度量</h3>
-<p>在权衡研究中，目标常常会定义<strong>效能度量</strong>（MOE） &#8212; 用来把各备选方案放在同一尺度上比较的量化指标。它们通常是被目标引用的计算：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">objective</span> sensorEffectiveness {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* Maximise the composite effectiveness score */</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        computeEffectiveness(sensor) &gt;= <span class="nu">0.7</span>  <span class="cm">// minimum threshold</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">提示</div><p>目标应保持声明式 &#8212; 只陈述<em>什么</em>必须成立，而不写<em>如何</em>计算。把计算步骤交给 <code>calc def</code>（见第 3 节）。这种分离让目标保持可读，也让同一个计算能在多个分析用例中复用。</p></div>
+    part def Wing {
+        attribute firstNaturalFrequency : FrequencyValue;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 3 &#8212; Calculation Definitions
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>计算定义</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>calc def</code> &#8594; <code>Function</code>（一种返回值的 <code>Behavior</code>）</p>
-<p><strong>计算定义</strong>（<code>calc def</code>）定义一个可复用的数学关系。它是 SysML v2 用来表达公式、单位换算、评分函数以及任何可计算表达式的机制。在 KerML 层面，<code>calc def</code> 映射到 <code>Function</code>，即在 <code>Behavior</code> 上特化出 <code>result</code> 参数的构造。</p>
+    analysis def VibrationAnalysis {
+        subject wing : Wing;
+        return firstMode : FrequencyValue[1] = wing.firstNaturalFrequency;
+        objective frequencyLimit {
+            require constraint { firstMode &gt; 25[Hz] }
+        }
+    }
+}</code></pre>
+</figure>
+<p>结果为 25 Hz 时不满足 <code>firstMode &gt; 25[Hz]</code>，为 25.1 Hz 时则满足。若要求改为“至少 25 Hz”，应使用 <code>&gt;=</code>。这里的比较假定输入是精确值。试验方案还应说明如何在判定中考虑测量不确定度。</p>
+<h3>组合必须满足的条件</h3>
+<p>传感器试验可以返回一份包含多个字段的报告。下例的目标要求三个条件全部满足。根据 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 第 7.21.2 节</a>，若所有假设约束都成立，就必须满足全部要求。若某个假设不成立，应先记录试验条件超出了适用范围，此时不能只凭逻辑蕴含式成立就认定设计达标。本例在目标中没有另设假设约束。</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">07-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorRequirements {
+    private import ISQ::*;
+    private import SI::*;
 
-<h3>基本的计算定义</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> KineticEnergy {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> mass     : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span> velocity : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> energy : ISQ::EnergyValue = <span class="nu">0.5</span> * mass * velocity ** <span class="nu">2</span>;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
+    attribute def TestReport {
+        attribute detectionRange : LengthValue;
+        attribute rangeError : LengthValue;
+        attribute updateRate : FrequencyValue;
+    }
 
-<h3>使用计算</h3>
-<p><code>calc</code> 使用把实参绑定到已声明的参数上，从而在具体上下文中对 <code>calc def</code> 求值：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Projectile {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> mass : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> speed : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> ke : ISQ::EnergyValue = KineticEnergy(mass, speed);</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def Sensor {
+        attribute report : TestReport;
+    }
 
-<h3>带 ISQ 单位的计算</h3>
-<p>SysML v2 集成了<strong>国际量制</strong>（ISQ）库，提供基于 SI 的单位类型。计算会自然地把单位带入表达式，从而支持量纲一致性检查：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> ThermalResistance {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> thickness    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span> conductivity : ISQ::ThermalConductivityValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">in</span> area         : ISQ::AreaValue;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">return</span> resistance : ISQ::ThermalResistanceValue</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        = thickness / (conductivity * area);</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">}</td></tr>
-</table></code></pre>
+    analysis def PerformanceCheck {
+        subject sensor : Sensor;
+        return measured : TestReport[1] = sensor.report;
+        objective performanceGoals {
+            require constraint { measured.detectionRange &gt;= 200[m] }
+            require constraint {
+                measured.rangeError &gt;= 0[m] and measured.rangeError &lt;= 0.05[m]
+            }
+            require constraint { measured.updateRate &gt;= 20[Hz] }
+        }
+    }
+}</code></pre>
+</figure>
+<p>这里用 <code>rangeError</code> 表示非负的平均绝对测距误差。若报告给出探测距离 210 m、误差 0.04 m、更新频率 20 Hz，就满足目标。只把误差增至 0.06 m，报告便不再满足目标。即使探测距离还有富余，误差超限仍会导致试验未通过。</p>
+<h3>度量效能</h3>
+<p>在另一项实验中，用观测检出率作为<strong>效能度量</strong>（MOE）。每次试验呈现一个目标，至多计一次检出。计算用检出次数除以试验总次数，目标则检查这个比例是否达到约定的下限。</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">07-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package DetectionStudy {
+    private import ScalarValues::*;
 
+    part def Trial {
+        attribute hits : Natural;
+        attribute attempts : Positive;
+        assert constraint { hits &lt;= attempts and attempts &lt;= 1000 }
+    }
+
+    calc def HitFraction {
+        in trial : Trial[1];
+        return fraction : Real[1] = 1.0 * trial.hits / trial.attempts;
+    }
+
+    analysis def DetectionAnalysis {
+        subject sample : Trial;
+        return hitRate : Real[1] = HitFraction(sample);
+        objective minimumRate {
+            require constraint { hitRate &gt;= 0.70 }
+        }
+    }
+}</code></pre>
+</figure>
+<p>示例将试验次数限定为 1 至 1000 次。20 次中检出 14 次，观测检出率为 0.70，恰好达到门槛。凡是达到或超过 0.70 的比例都能满足这个条件。在多个设计中寻找得分最高的方案是另一个目标。仅凭检出率，既看不出误报率，也无法判断这组试验对未来表现的估计有多精确。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 2 &mdash; 三类问题与判定方式</caption>
+<thead><tr><th scope="col">问题</th><th scope="col">评估方式</th><th scope="col">结果说明什么</th></tr></thead>
+<tbody>
+<tr><td>一个结果是否达到限值？</td><td>与门槛比较</td><td>该候选方案是否通过</td></tr>
+<tr><td>所有必要条件是否都满足？</td><td>逐条检查适用的需求</td><td>设计是否有资格入选</td></tr>
+<tr><td>合格设计中优先选哪个？</td><td>比较评价函数的值</td><td>按当前偏好哪个合格设计得分最高</td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>计算定义与用法</h2></div>
+<h3>编写结果表达式</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=156">计算定义</a>可以声明输入参数，并且始终有一个结果参数。若未显式声明结果参数，就会从上层定义继承。计算小车的<a href="https://www.grc.nasa.gov/www/k-12/BGA/Mike/energy_act.htm">经典平动动能</a>时，用小车的质量和它相对试验台的速率。这里忽略车轮的转动动能。</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">07-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package EnergyFormula {
+    private import ISQ::*;
+
+    calc def KineticEnergy {
+        in mass : MassValue[1];
+        in speed : SpeedValue[1];
+        return energy : EnergyValue[1];
+        0.5 * mass * speed ** 2
+    }
+}</code></pre>
+</figure>
+<p><code>return</code> 声明给出结果的名称和类型。最后一个表达式给出结果值，末尾不加分号。另一种写法是在结果声明中直接用 <code>=</code> 绑定表达式，声明末尾加分号。同一个结果<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=157">选用其中一种写法</a>即可。</p>
+<h3>直接调用与具名用法</h3>
+<p>小车模型以两种方式使用同一个定义。<code>KineticEnergy(mass, speed)</code> 在值表达式中调用计算。具名的 <code>calc</code> 用法则允许我们分别引用它的各个参数。</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">07-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package CartTest {
+    private import ISQ::*;
+    private import SI::*;
+
+    calc def KineticEnergy {
+        in mass : MassValue[1];
+        in speed : SpeedValue[1];
+        return energy : EnergyValue[1];
+        0.5 * mass * speed ** 2
+    }
+
+    part def Cart {
+        attribute mass : MassValue;
+        attribute speed : SpeedValue;
+        attribute energy : EnergyValue = KineticEnergy(mass, speed);
+    }
+    part cart[1] : Cart {
+        :&gt;&gt; mass = 2[kg];
+        :&gt;&gt; speed = 3[m/s];
+    }
+
+    calc checkEnergy[1] : KineticEnergy {
+        in mass = cart.mass;
+        in speed = cart.speed;
+        return energy;
+    }
+    attribute computedEnergy[1] : EnergyValue = checkEnergy.energy;
+}</code></pre>
+</figure>
+<p><code>cart.energy</code> 和 <code>checkEnergy.energy</code> 的预期结果都是 0.5 × 2 × 3² = 9 J。核对单位也能得到相同结论，因为 kg·(m/s)² 等于 J。若只把速率加倍，动能就变为原来的四倍，即 36 J。</p>
+<h3>在计算中保留单位</h3>
+<p>对于<a href="https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node118.html">平壁稳态导热</a>，热阻等于厚度除以导热系数与面积的乘积。这里假设热量只沿一个方向传递，导热系数恒定，接触热阻可忽略。</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">07-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package WallConduction {
+    private import ISQ::*;
+    private import SI::*;
+
+    calc def ThermalResistance {
+        in thickness : LengthValue[1];
+        in conductivity : ThermalConductivityValue[1];
+        in area : AreaValue[1];
+        assert constraint { thickness &gt; 0[m] }
+        assert constraint { conductivity &gt; 0[W/(m*K)] }
+        assert constraint { area &gt; 0[m^2] }
+        return resistance : ThermalResistanceValue[1]
+            = thickness / (conductivity * area);
+    }
+
+    attribute wallResistance[1] : ThermalResistanceValue
+        = ThermalResistance(0.08[m], 0.04[W/(m*K)], 2[m^2]);
+}</code></pre>
+</figure>
+<p>断言要求各输入为正。按照<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=658">标量量值的运算规则</a>，热阻为 0.08 m / (0.04 W/(m·K) × 2 m²) = 1 K/W。分母的单位为 W·m/K，长度除以它后得到 K/W。面积加倍，热阻就减半。</p>
 <h3>组合计算</h3>
-<p>计算定义可以调用其他计算，用简单而经过检验的部件搭建出复杂表达式：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> WeightedScore {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> rawScore : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span> weight   : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = rawScore * weight;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> CompositeScore {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">in</span> scores  : <span class="ty">Real</span>[*];   <span class="cm">// array of raw scores</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">in</span> weights : <span class="ty">Real</span>[*];   <span class="cm">// corresponding weights</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = sum(WeightedScore(scores, weights));</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p><code>calc def</code> <em>不是</em>命令式函数。它是一个声明式的数学关系 &#8212; 表达式定义的是结果<em>等于</em>什么，而不是求值的步骤序列。SysML v2 工具可以按分析场景选择及早求值、惰性求值或符号求值。</p></div>
+<p>计算两项指标的综合得分时，先将每个指标值与对应的权重相乘，再把各项贡献相加。逐项调用可以直接看出配对关系。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">07-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package TwoCriteria {
+    private import ScalarValues::Real;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 4 &#8212; Trade Study Pattern
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>权衡研究模式</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">综合运用：<code>analysis def</code>、<code>calc def</code>、<code>objective</code> 与变体点</p>
-<p><strong>权衡研究</strong>用一组共同的评估准则比较多个设计备选方案，并选出最优者。SysML v2 用分析用例、计算定义和变体点为此提供了结构化模式。该模式分四步：定义备选方案、定义评估准则、为每个方案打分、选出优胜者。</p>
+    calc def WeightedScore {
+        in value : Real[1];
+        in weight : Real[1];
+        return : Real[1] = value * weight;
+    }
 
-<h3>第 1 步：定义备选方案</h3>
-<p>每个备选方案都建模为主题类型的一个独立使用或变体：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Sensor {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> range       : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> accuracy    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> updateRate  : ISQ::FrequencyValue;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> unitCost    : <span class="ty">Real</span>;   <span class="cm">// in USD</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">attribute</span> mass        : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">attribute</span> powerDraw   : ISQ::PowerValue;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">part</span> radarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">250</span> [m];</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.10</span> [m];</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">15</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">1200</span>;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.8</span> [kg];</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">12</span> [W];</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc"><span class="kw">part</span> lidarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">150</span> [m];</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.02</span> [m];</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">10</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">4500</span>;</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">1.2</span> [kg];</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">18</span> [W];</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc"><span class="kw">part</span> cameraSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">100</span> [m];</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.15</span> [m];</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">30</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">350</span>;</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.3</span> [kg];</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">5</span> [W];</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">}</td></tr>
-</table></code></pre>
+    calc def CompositeScore {
+        in firstScore : Real[1];
+        in secondScore : Real[1];
+        return total : Real[1] =
+            WeightedScore(firstScore, 0.60) +
+            WeightedScore(secondScore, 0.40);
+    }
 
-<h3>第 2 步：定义评估准则</h3>
-<p>每条准则都是一个 <code>calc def</code>，把原始属性归一化到 0&#8211;1 区间，从而让不同物理量之间也能公平比较：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> NormaliseRange {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> range : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = range / <span class="nu">300</span> [m];   <span class="cm">// max expected range</span></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> NormaliseAccuracy {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">in</span> accuracy : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (accuracy / <span class="nu">0.20</span> [m]);  <span class="cm">// lower is better</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> NormaliseCost {</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">in</span> cost : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (cost / <span class="nu">5000</span>);  <span class="cm">// lower cost is better</span></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">}</td></tr>
-</table></code></pre>
+    attribute exampleScore[1] : Real = CompositeScore(0.90, 0.50);
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">核对配对关系</div><p>计算结果为 0.60 × 0.90 + 0.40 × 0.50 = 0.74。接收两个标量的函数不会自动将两个集合逐项配对。使用集合时应明确对应关系。例如，等长的<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">有序集合</a>可以按索引配对。若不同指标的分数可能相同，还需允许保留重复值。</p></div>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>建立权衡研究模型</h2></div>
+<p>回到开头的车载感知试验。团队要比较三种虚构的传感器方案，每种都包含估计距离所需的处理功能。团队决定按加权得分排序，只有最高分达到 0.50 时，才推荐该方案优先测试。若最高分并列，就交由团队复核。这项决策只涉及测试顺序，示例数据无法证明车辆适合上路。</p>
+<h3>1. 用统一口径描述候选方案</h3>
+<p>假设所有方案都采用相同的目标、环境与测量规程。探测距离指在该规程下能够检出目标的最大距离。误差指对同一组目标测得的平均绝对测距误差，这些目标都在三种传感器的工作范围内。误差越小越好。价格按同一采购数量和日期计算。</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">07-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorCandidates {
+    private import ISQ::*;
+    private import SI::*;
+    private import ScalarValues::Real;
 
-<h3>第 3 步：建立评分模型</h3>
-<p>一个综合评分计算为每条归一化准则赋予权重：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> SensorScore {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> =</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="nu">0.30</span> * NormaliseRange(sensor.range) +</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="nu">0.25</span> * NormaliseAccuracy(sensor.accuracy) +</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="nu">0.20</span> * NormaliseCost(sensor.unitCost) +</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="nu">0.15</span> * (sensor.updateRate / <span class="nu">30</span> [Hz]) +</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="nu">0.10</span> * (<span class="nu">1.0</span> - sensor.mass / <span class="nu">2.0</span> [kg]);</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">说明</div><p>这些权重（0.30、0.25、0.20、0.15、0.10）反映利益相关方的优先级，总和必须为 1.0。调整权重即可做敏感性分析 &#8212; 观察优先级变化时各方案排名如何移动。</p></div>
+    part def Sensor {
+        attribute detectionRange : LengthValue;
+        attribute rangeError : LengthValue;
+        attribute unitCostUSD : Real;
+        attribute updateRate : FrequencyValue;
+        attribute mass : MassValue;
+        attribute powerDraw : PowerValue;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 5 &#8212; Evaluation &amp; Results
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>评估与结果</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">综合运用：<code>analysis</code> 使用、结果比较与决策记录</p>
-<p>备选方案与评分模型就位后，最后一步是评估每个方案、比较得分并记录决策。做法是为每个方案实例化一次分析用例。</p>
+    part radarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 250[m];
+        :&gt;&gt; rangeError = 0.10[m];
+        :&gt;&gt; unitCostUSD = 1200;
+        :&gt;&gt; updateRate = 15[Hz];
+        :&gt;&gt; mass = 0.8[kg];
+        :&gt;&gt; powerDraw = 12[W];
+    }
+    part lidarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 150[m];
+        :&gt;&gt; rangeError = 0.02[m];
+        :&gt;&gt; unitCostUSD = 4500;
+        :&gt;&gt; updateRate = 10[Hz];
+        :&gt;&gt; mass = 1.2[kg];
+        :&gt;&gt; powerDraw = 18[W];
+    }
+    part cameraSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 100[m];
+        :&gt;&gt; rangeError = 0.15[m];
+        :&gt;&gt; unitCostUSD = 350;
+        :&gt;&gt; updateRate = 30[Hz];
+        :&gt;&gt; mass = 0.3[kg];
+        :&gt;&gt; powerDraw = 5[W];
+    }
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 3 &mdash; 传感器选型的示例输入数据</caption>
+<thead><tr><th scope="col">候选方案</th><th scope="col">探测距离（m）</th><th scope="col">误差（m）</th><th scope="col">单价（USD）</th><th scope="col">更新频率（Hz）</th><th scope="col">质量（kg）</th><th scope="col">功耗（W）</th></tr></thead>
+<tbody>
+<tr><td>雷达</td><td>250</td><td>0.10</td><td>1200</td><td>15</td><td>0.8</td><td>12</td></tr>
+<tr><td>激光雷达</td><td>150</td><td>0.02</td><td>4500</td><td>10</td><td>1.2</td><td>18</td></tr>
+<tr><td>摄像头</td><td>100</td><td>0.15</td><td>350</td><td>30</td><td>0.3</td><td>5</td></tr>
+</tbody></table></div>
+<p>按约定，<code>unitCostUSD</code> 中的数值以美元计价，模型不会自动换汇。<code>powerDraw</code> 供评审时查看，本次评分未给功耗分配权重。若功耗预算是硬性条件，就应在排序前先筛选合格方案。</p>
+<div class="callout pitfall"><div class="callout-label">分清两种决策场景</div><p>第 2 节的三个硬性条件属于另一项试验。若将它们用于本次选型，<strong>三个方案都不合格</strong>。雷达的误差和更新频率不达标，激光雷达的探测距离和更新频率不达标，摄像头的探测距离和误差不达标。加权总分不能免除这些条件。</p></div>
+<h3>2. 将测量值换算成偏好得分</h3>
+<p>团队在查看排名前先约定五个参考值。对每个指标，输入一个有限的非负测量值 <code>x</code> 和一个有限的正参考值 <code>scale</code>，两者使用相同的单位。<code>Benefit</code> 线性上升到 1 后保持不变，<code>Burden</code> 则线性下降到 0 后保持不变。断言约束输入的正负，输入为有限值则是额外假设。评分前还需约定如何处理无效或缺失的数据。</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">07-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package Normalisation {
+    private import ScalarValues::Real;
 
-<h3>评估每个备选方案</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">require</span> <span class="kw">constraint</span> { SensorScore(sensor) &gt;= <span class="nu">0.5</span> } }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> score : <span class="ty">Real</span> = SensorScore(sensor);</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Instantiate for each alternative</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">analysis</span> radarEval  : SensorTradeStudy { <span class="kw">subject</span> sensor = radarSensor; }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"><span class="kw">analysis</span> lidarEval  : SensorTradeStudy { <span class="kw">subject</span> sensor = lidarSensor; }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">analysis</span> cameraEval : SensorTradeStudy { <span class="kw">subject</span> sensor = cameraSensor; }</td></tr>
-</table></code></pre>
+    calc def Benefit {
+        in x : Real[1];
+        in scale : Real[1];
+        assert constraint { x &gt;= 0 and scale &gt; 0 }
+        return : Real[1] = if x &gt;= scale ? 1.0 else x / scale;
+    }
 
-<h3>比较结果</h3>
-<p>各项得分可以列成决策矩阵。按第 4 节定义的评分模型，计算结果如下：</p>
-<table><thead><tr><th>备选方案</th><th>探测距离（0.30）</th><th>精度（0.25）</th><th>成本（0.20）</th><th>刷新率（0.15）</th><th>质量（0.10）</th><th>总分</th></tr></thead><tbody>
-<tr><td>毫米波雷达</td><td>0.250</td><td>0.125</td><td>0.152</td><td>0.075</td><td>0.060</td><td><strong>0.662</strong></td></tr>
-<tr><td>激光雷达</td><td>0.150</td><td>0.225</td><td>0.020</td><td>0.050</td><td>0.040</td><td><strong>0.485</strong></td></tr>
-<tr><td>摄像头</td><td>0.100</td><td>0.063</td><td>0.186</td><td>0.150</td><td>0.085</td><td><strong>0.584</strong></td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 5 &#8212; 传感器权衡研究决策矩阵</caption></table>
-<p>在这组权重下，<strong>毫米波雷达</strong>得分最高（0.662），其次是摄像头（0.584）和激光雷达（0.485）。激光雷达未达到目标中设定的 0.5 最低门槛。</p>
+    calc def Burden {
+        in x : Real[1];
+        in scale : Real[1];
+        return : Real[1] = 1.0 - Benefit(x, scale);
+    }
 
-<h3>记录决策</h3>
-<p>分析用例的返回值与目标满足情况会成为模型的永久记录。这样的可追溯性让日后的评审者能够理解某个设计选择<em>为什么</em>被作出，以及它建立在<em>哪些假设</em>（权重、归一化函数）之上：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Decision record: select radar as primary perception sensor</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> autonomousVehicle : Vehicle {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> primarySensor : Sensor = radarSensor;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// Justified by: radarEval.score = 0.662 (highest)</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// Rationale: best balance of range, cost, and mass</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">提示</div><p>通过调整权重来做敏感性分析。如果权重的小幅变动就使排名大幅改变，说明该决策比较脆弱，可能需要补充准则或数据来加强。SysML v2 让这件事很容易：用不同权重组合新建若干分析用例使用，再比较各自的返回值。</p></div>
+    attribute rangeScore[1] : Real = Benefit(250, 300);
+    attribute errorScore[1] : Real = Burden(0.10, 0.20);
+    attribute costScore[1] : Real = Burden(1200, 5000);
+    attribute rateScore[1] : Real = Benefit(15, 30);
+    attribute massScore[1] : Real = Burden(0.8, 2.0);
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 4 &mdash; 参考值与基准权重</caption>
+<thead><tr><th scope="col">指标</th><th scope="col">偏好方向</th><th scope="col">参考值</th><th scope="col">权重</th></tr></thead>
+<tbody>
+<tr><td>探测距离</td><td>越远越好</td><td>300 m</td><td>0.30</td></tr>
+<tr><td>测距误差</td><td>越小越好</td><td>0.20 m</td><td>0.25</td></tr>
+<tr><td>单价</td><td>越低越好</td><td>5000 USD</td><td>0.20</td></tr>
+<tr><td>更新频率</td><td>越高越好</td><td>30 Hz</td><td>0.15</td></tr>
+<tr><td>质量</td><td>越小越好</td><td>2.0 kg</td><td>0.10</td></tr>
+</tbody></table></div>
+<p>以雷达为例，探测距离得分为 250 / 300 = 5/6，误差得分为 1 − 0.10 / 0.20 = 0.50，成本得分为 1 − 1200 / 5000 = 0.76。更新频率和质量分别得 0.50 和 0.60。即使更新频率达到 60 Hz，得分也与 30 Hz 相同。设置上限体现了团队的判断，即对这项试验而言，更快的更新不再带来额外收益。</p>
+<h3>3. 计算各项加权贡献</h3>
+<p>加权求和允许一项指标的优势抵消另一项的不足。只有团队接受这种取舍时，所得总分才有意义。权重反映每项指标从最差改善到最好有多重要。还要检查是否重复计分。如果成本已包括电费，另给功耗打分就可能对同一笔节省重复加分。</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">07-ZH-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package WeightedComparison {
+    private import ScalarValues::Real;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 6 &#8212; Complete Worked Example
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>完整示例</h2></div>
-<p>下面的模型把本模块的全部概念整合成一次完整的传感器选型权衡研究，面向自动驾驶车辆的感知系统。它定义了备选方案、计算、带目标的分析用例，并对各方案进行评估。</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> SensorTradeStudyPackage {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// ── Sensor definition ────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Sensor {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">attribute</span> range       : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">attribute</span> accuracy    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">attribute</span> updateRate  : ISQ::FrequencyValue;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">attribute</span> unitCost    : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">attribute</span> mass        : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">attribute</span> powerDraw   : ISQ::PowerValue;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="cm">// ── Alternatives ─────────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">part</span> radarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">250</span> [m];</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.10</span> [m];</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">15</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">1200</span>;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.8</span> [kg];</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">12</span> [W];</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">    <span class="kw">part</span> lidarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">150</span> [m];</td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.02</span> [m];</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">10</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">4500</span>;</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">1.2</span> [kg];</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">18</span> [W];</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">    <span class="kw">part</span> cameraSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">100</span> [m];</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.15</span> [m];</td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">30</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">350</span>;</td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.3</span> [kg];</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">5</span> [W];</td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">43</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">44</td><td class="lc">    <span class="cm">// ── Normalisation calculations ────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">45</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormRange {</td></tr>
-<tr><td class="ln" select="none">46</td><td class="lc">        <span class="kw">in</span> r : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">47</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = r / <span class="nu">300</span> [m];</td></tr>
-<tr><td class="ln" select="none">48</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">49</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">50</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormAccuracy {</td></tr>
-<tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">in</span> a : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">52</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (a / <span class="nu">0.20</span> [m]);</td></tr>
-<tr><td class="ln" select="none">53</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">54</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">55</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormCost {</td></tr>
-<tr><td class="ln" select="none">56</td><td class="lc">        <span class="kw">in</span> c : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">57</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (c / <span class="nu">5000</span>);</td></tr>
-<tr><td class="ln" select="none">58</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">59</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">60</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormRate {</td></tr>
-<tr><td class="ln" select="none">61</td><td class="lc">        <span class="kw">in</span> f : ISQ::FrequencyValue;</td></tr>
-<tr><td class="ln" select="none">62</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = f / <span class="nu">30</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">63</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">64</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">65</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormMass {</td></tr>
-<tr><td class="ln" select="none">66</td><td class="lc">        <span class="kw">in</span> m : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">67</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (m / <span class="nu">2.0</span> [kg]);</td></tr>
-<tr><td class="ln" select="none">68</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">69</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">70</td><td class="lc">    <span class="cm">// ── Composite scoring calculation ────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">71</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> SensorScore {</td></tr>
-<tr><td class="ln" select="none">72</td><td class="lc">        <span class="kw">in</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> =</td></tr>
-<tr><td class="ln" select="none">74</td><td class="lc">            <span class="nu">0.30</span> * NormRange(sensor.range) +</td></tr>
-<tr><td class="ln" select="none">75</td><td class="lc">            <span class="nu">0.25</span> * NormAccuracy(sensor.accuracy) +</td></tr>
-<tr><td class="ln" select="none">76</td><td class="lc">            <span class="nu">0.20</span> * NormCost(sensor.unitCost) +</td></tr>
-<tr><td class="ln" select="none">77</td><td class="lc">            <span class="nu">0.15</span> * NormRate(sensor.updateRate) +</td></tr>
-<tr><td class="ln" select="none">78</td><td class="lc">            <span class="nu">0.10</span> * NormMass(sensor.mass);</td></tr>
-<tr><td class="ln" select="none">79</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">80</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">81</td><td class="lc">    <span class="cm">// ── Analysis case definition ─────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">82</td><td class="lc">    <span class="kw">analysis</span> <span class="kw">def</span> SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">83</td><td class="lc">        <span class="kw">subject</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">84</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">85</td><td class="lc">        <span class="kw">objective</span> suitability {</td></tr>
-<tr><td class="ln" select="none">86</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Sensor must achieve a minimum composite score */</span></td></tr>
-<tr><td class="ln" select="none">87</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> { SensorScore(sensor) &gt;= <span class="nu">0.5</span> }</td></tr>
-<tr><td class="ln" select="none">88</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">89</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">90</td><td class="lc">        <span class="kw">return</span> score : <span class="ty">Real</span> = SensorScore(sensor);</td></tr>
-<tr><td class="ln" select="none">91</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">92</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">93</td><td class="lc">    <span class="cm">// ── Evaluate each alternative ─────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">94</td><td class="lc">    <span class="kw">analysis</span> radarEval : SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">95</td><td class="lc">        <span class="kw">subject</span> sensor = radarSensor;   <span class="cm">// score = 0.662</span></td></tr>
-<tr><td class="ln" select="none">96</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">97</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">98</td><td class="lc">    <span class="kw">analysis</span> lidarEval : SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">99</td><td class="lc">        <span class="kw">subject</span> sensor = lidarSensor;   <span class="cm">// score = 0.485 (fails objective)</span></td></tr>
-<tr><td class="ln" select="none">100</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">101</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">102</td><td class="lc">    <span class="kw">analysis</span> cameraEval : SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">103</td><td class="lc">        <span class="kw">subject</span> sensor = cameraSensor;  <span class="cm">// score = 0.584</span></td></tr>
-<tr><td class="ln" select="none">104</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">105</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">106</td><td class="lc">    <span class="cm">// ── Decision: apply best alternative ──────────────────────</span></td></tr>
-<tr><td class="ln" select="none">107</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> AutonomousVehicle {</td></tr>
-<tr><td class="ln" select="none">108</td><td class="lc">        <span class="kw">part</span> perceptionSuite {</td></tr>
-<tr><td class="ln" select="none">109</td><td class="lc">            <span class="cm">// Selected: radar (highest score, meets objective)</span></td></tr>
-<tr><td class="ln" select="none">110</td><td class="lc">            <span class="kw">part</span> primarySensor : Sensor = radarSensor;</td></tr>
-<tr><td class="ln" select="none">111</td><td class="lc">            <span class="cm">// Complementary: camera (second highest, low cost)</span></td></tr>
-<tr><td class="ln" select="none">112</td><td class="lc">            <span class="kw">part</span> secondarySensor : Sensor = cameraSensor;</td></tr>
-<tr><td class="ln" select="none">113</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">114</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">115</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>该模型演示了：用 <strong>calc def</strong> 编写归一化与评分函数、带主题和目标的 <strong>analysis def</strong>、用 <strong>require constraint</strong> 设定最低门槛、为每个备选方案实例化分析用例，以及把最终设计决策追溯回权衡研究结果。</p>
-<div class="callout tip"><div class="callout-label">提示</div><p>在真实项目中，你还应为这次权衡研究补充敏感性分析（调整权重）、追加约束（功耗预算、集成复杂度），并链接到验证用例，以确认所选传感器满足模块 5 中的系统级需求。</p></div>
+    calc def Combine {
+        in rangeScore : Real[1];
+        in errorScore : Real[1];
+        in costScore : Real[1];
+        in rateScore : Real[1];
+        in massScore : Real[1];
+        in rangeWeight : Real[1];
+        assert constraint { rangeWeight &gt;= 0 and rangeWeight &lt;= 0.45 }
+        return score : Real[1] =
+            rangeWeight * rangeScore +
+            0.25 * errorScore +
+            0.20 * costScore +
+            (0.45 - rangeWeight) * rateScore +
+            0.10 * massScore;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 7 &#8212; Module Summary
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 起源</th><th>关键规则</th></tr></thead><tbody>
-<tr><td><code>calc def</code></td><td><code>Function</code>（特化自 <code>Behavior</code>）</td><td>声明式的数学关系，带类型化参数与返回值</td></tr>
-<tr><td><code>calc</code>（使用）</td><td>由 <code>Function</code> 定型的 <code>Expression</code></td><td>在上下文中对 calc def 求值；把实参绑定到参数</td></tr>
-<tr><td><code>analysis def</code></td><td><code>CaseDefinition</code></td><td>带主题、目标与返回值的结构化容器</td></tr>
-<tr><td><code>analysis</code>（使用）</td><td><code>CaseUsage</code></td><td>施加于某个具体设计元素的分析实例</td></tr>
-<tr><td><code>objective</code></td><td><code>RequirementUsage</code></td><td>作用域限定在该分析用例内的成功判据；承载约束</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code></td><td>标识被分析的元素；充当输入参数</td></tr>
-<tr><td><code>return</code></td><td><code>ReturnParameterMembership</code></td><td>计算得到的结果值；可被下游元素引用</td></tr>
-<tr><td><code>require constraint</code></td><td><code>RequirementConstraintMembership</code></td><td>为满足目标而必须成立的布尔条件</td></tr>
-<tr><td>权衡研究模式</td><td>以上构造的组合</td><td>定义备选方案、归一化准则、加权评分、比较、决策</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &#8212; 模块 7 的概念及其 KerML 起源</caption></table>
-<div class="next-box"><div class="next-label">下一模块</div><p>模块 8 &#8212; 变体与配置 &#8212; 变体点、变体配置，以及如何在 SysML v2 中为产品线可变性建模。</p></div>
-  </main>
+    attribute radarScore[1] : Real =
+        Combine(250.0 / 300, 0.50, 0.76, 0.50, 0.60, 0.30);
+}</code></pre>
+</figure>
+<p>在 <code>Combine</code> 中，探测距离和更新频率合计占 0.45。将 <code>rangeWeight</code> 设为 0.30，更新频率就占 0.15。五个权重均非负且总和为 1，因此介于 0 和 1 之间的各项得分加权后仍处于这个区间。所有权重同时乘以同一个正数不会改变排名，但固定门槛也要按比例调整。</p>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>结果与敏感性分析</h2></div>
+<h3>逐项检查候选方案</h3>
+<p>下一个包从归一化后的数值开始。<code>Combine</code> 的前五个实参依次对应表 4 的五项指标得分，最后一个实参是探测距离的权重。每个 <code>ScoreScreen</code> 用法都把得分作为分析对象，返回一个布尔值，目标要求该值为真。这样即可判断得分是否达到门槛。</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">07-ZH-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package CandidateScreening {
+    private import ScalarValues::*;
+
+    calc def Combine {
+        in rangeScore : Real[1];
+        in errorScore : Real[1];
+        in costScore : Real[1];
+        in rateScore : Real[1];
+        in massScore : Real[1];
+        in rangeWeight : Real[1];
+        assert constraint { rangeWeight &gt;= 0 and rangeWeight &lt;= 0.45 }
+        return score : Real[1] =
+            rangeWeight * rangeScore +
+            0.25 * errorScore +
+            0.20 * costScore +
+            (0.45 - rangeWeight) * rateScore +
+            0.10 * massScore;
+    }
+
+    analysis def ScoreScreen {
+        subject rating : Real[1];
+        return cleared : Boolean[1] = rating &gt;= 0.50;
+        objective meetsMinimum {
+            require constraint { cleared }
+        }
+    }
+
+    analysis radarEval[1] : ScoreScreen {
+        subject rating = Combine(250.0 / 300, 0.50, 0.76, 0.50, 0.60, 0.30);
+    }
+    analysis lidarEval[1] : ScoreScreen {
+        subject rating = Combine(0.50, 0.90, 0.10, 10.0 / 30, 0.40, 0.30);
+    }
+    analysis cameraEval[1] : ScoreScreen {
+        subject rating = Combine(100.0 / 300, 0.25, 0.93, 1.00, 0.85, 0.30);
+    }
+}</code></pre>
+</figure>
+<p>下表中间各列给出<strong>加权贡献</strong>，即每项得分只乘一次对应权重。例如，摄像头的误差项贡献为 0.25 × (1 − 0.15 / 0.20) = 0.0625。求总分时应使用未经舍入的数值。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 5 &mdash; 基准权重下各项的预期贡献</caption>
+<thead><tr><th scope="col">候选方案</th><th scope="col">探测距离</th><th scope="col">误差</th><th scope="col">成本</th><th scope="col">更新频率</th><th scope="col">质量</th><th scope="col">总分</th><th scope="col">达到 0.50？</th></tr></thead>
+<tbody>
+<tr><td>雷达</td><td>0.2500</td><td>0.1250</td><td>0.1520</td><td>0.0750</td><td>0.0600</td><td><strong>0.6620</strong></td><td>是</td></tr>
+<tr><td>激光雷达</td><td>0.1500</td><td>0.2250</td><td>0.0200</td><td>0.0500</td><td>0.0400</td><td><strong>0.4850</strong></td><td>否</td></tr>
+<tr><td>摄像头</td><td>0.1000</td><td>0.0625</td><td>0.1860</td><td>0.1500</td><td>0.0850</td><td><strong>0.5835</strong></td><td>是</td></tr>
+</tbody></table></div>
+<p>雷达领先摄像头 0.0785。摄像头在成本、更新频率和质量上占优，雷达在探测距离和误差上的优势足以抵消这些差距并取得领先。激光雷达的误差最小，但总分距门槛还差 0.0150。两个方案达到了门槛，只有一个排名第一。</p>
+<h3>记录建议</h3>
+<p>下面的记录保存基准方案下的建议。断言只检查所记录的得分是否达到记录中的门槛。要复核排名，还需查看输入数据、评分规则和其他候选方案的结果。</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">07-ZH-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorStudyRecord {
+    private import ScalarValues::*;
+
+    enum def Option { enum RADAR; enum LIDAR; enum CAMERA; }
+
+    part def DecisionRecord {
+        attribute revision : String;
+        attribute rangeWeight : Real;
+        attribute cutoff : Real;
+        attribute choice : Option;
+        attribute chosenScore : Real;
+        assert constraint { chosenScore &gt;= cutoff }
+    }
+
+    part baseline[1] : DecisionRecord {
+        :&gt;&gt; revision = "Bench-A";
+        :&gt;&gt; rangeWeight = 0.30;
+        :&gt;&gt; cutoff = 0.50;
+        :&gt;&gt; choice = Option::RADAR;
+        :&gt;&gt; chosenScore = 0.6620;
+    }
+}</code></pre>
+</figure>
+<p>应将决策记录与对应版本的输入数据、计算定义和评估证据一起保存。这里的版本标签仅作示例。声明模型元素不会自动保存执行历史。<a href="https://www.nasa.gov/reference/system-engineering-handbook-appendix/">NASA《系统工程手册》</a>介绍了权衡研究记录应包含哪些信息。</p>
+<h3>找出排名反转的临界权重</h3>
+<p>将总权重中的 0.15 从探测距离转给更新频率，其余权重和所有输入数据保持不变。这样的调整有利于更新更快的摄像头。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 6 &mdash; 探测距离与更新频率权重的敏感性分析</caption>
+<thead><tr><th scope="col">探测距离权重</th><th scope="col">更新频率权重</th><th scope="col">雷达</th><th scope="col">激光雷达</th><th scope="col">摄像头</th><th scope="col">建议</th></tr></thead>
+<tbody>
+<tr><td>0.30</td><td>0.15</td><td>0.6620</td><td>0.4850</td><td>0.5835</td><td>雷达</td></tr>
+<tr><td>0.15</td><td>0.30</td><td>0.6120</td><td>0.4600</td><td>0.6835</td><td>摄像头</td></tr>
+</tbody></table></div>
+<p>要精确定位并列点，设转移的权重为 <var>d</var>。在探测距离上，雷达的归一化得分领先 5/6 − 1/3 = 1/2。在更新频率上，雷达落后 1 − 1/2 = 1/2。权重转移后，雷达在探测距离上的领先优势减少 <var>d</var>/2，在更新频率上的劣势扩大 <var>d</var>/2。因此新的领先幅度为 0.0785 − <var>d</var>。</p>
+<p>转移 0.0785 时出现并列，此时探测距离权重为 0.2215，更新频率权重为 0.2285。两个领先方案的得分均约为 0.635833。若评估工具使用舍入后的数值，应记录比较容差。真正并列时应由团队明确裁决。</p>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>完整的传感器权衡研究</h2></div>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">SysML 权衡分析模式</a>使用 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=570">TradeStudies 库</a>。这里的分析对象是<strong>三种传感器组成的集合</strong>。评价函数返回单个候选方案的得分，权衡研究本身则返回<strong>入选的传感器</strong>。另一项分析负责检查入选方案的得分是否达到门槛。</p>
+<p>先看 <code>SensorScore</code>。它用 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=659">ConvertQuantity</a> 把各个量换算到指定单位，再通过 <code>num</code> 取出数值。例如，质量为 800 g 时，应按 0.8 kg 计分。若直接把原数值 800 与参考值 2 kg 比较，就会误把这一项评为零分。</p>
+<p>在 <code>comparison</code> 中，<code>:&gt;&gt;</code> 表示 <code>redefines</code>。模型为库中的权衡研究提供了一个具体的 <code>evaluationFunction</code>，它接收一个候选方案并返回一个实数得分。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=173">返回参数声明</a>将 <code>selectedAlternative</code> 限定为一个传感器。库提供选择机制，<code>MaximizeObjective</code> 指定选取得分最高的方案。</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">07-ZH-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorTradeStudyPackage {
+    private import ISQ::*;
+    private import SI::*;
+    private import ScalarValues::*;
+    private import QuantityCalculations::ConvertQuantity;
+    private import TradeStudies::*;
+
+    part def Sensor {
+        attribute detectionRange : LengthValue;
+        attribute rangeError : LengthValue;
+        attribute unitCostUSD : Real;
+        attribute updateRate : FrequencyValue;
+        attribute mass : MassValue;
+        attribute powerDraw : PowerValue;
+    }
+
+    part radarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 250[m];
+        :&gt;&gt; rangeError = 0.10[m];
+        :&gt;&gt; unitCostUSD = 1200;
+        :&gt;&gt; updateRate = 15[Hz];
+        :&gt;&gt; mass = 0.8[kg];
+        :&gt;&gt; powerDraw = 12[W];
+    }
+    part lidarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 150[m];
+        :&gt;&gt; rangeError = 0.02[m];
+        :&gt;&gt; unitCostUSD = 4500;
+        :&gt;&gt; updateRate = 10[Hz];
+        :&gt;&gt; mass = 1.2[kg];
+        :&gt;&gt; powerDraw = 18[W];
+    }
+    part cameraSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 100[m];
+        :&gt;&gt; rangeError = 0.15[m];
+        :&gt;&gt; unitCostUSD = 350;
+        :&gt;&gt; updateRate = 30[Hz];
+        :&gt;&gt; mass = 0.3[kg];
+        :&gt;&gt; powerDraw = 5[W];
+    }
+
+    calc def Benefit {
+        in x : Real[1];
+        in scale : Real[1];
+        assert constraint { x &gt;= 0 and scale &gt; 0 }
+        return : Real[1] = if x &gt;= scale ? 1.0 else x / scale;
+    }
+
+    calc def Burden {
+        in x : Real[1];
+        in scale : Real[1];
+        return : Real[1] = 1.0 - Benefit(x, scale);
+    }
+
+    calc def Combine {
+        in rangeScore : Real[1];
+        in errorScore : Real[1];
+        in costScore : Real[1];
+        in rateScore : Real[1];
+        in massScore : Real[1];
+        in rangeWeight : Real[1];
+        assert constraint { rangeWeight &gt;= 0 and rangeWeight &lt;= 0.45 }
+        return score : Real[1] =
+            rangeWeight * rangeScore +
+            0.25 * errorScore +
+            0.20 * costScore +
+            (0.45 - rangeWeight) * rateScore +
+            0.10 * massScore;
+    }
+
+    calc def SensorScore {
+        in sensor : Sensor[1];
+        in rangeWeight : Real[1];
+        attribute reach : LengthValue
+            = ConvertQuantity(sensor.detectionRange, m);
+        attribute error : LengthValue
+            = ConvertQuantity(sensor.rangeError, m);
+        attribute rate : FrequencyValue
+            = ConvertQuantity(sensor.updateRate, Hz);
+        attribute mass : MassValue
+            = ConvertQuantity(sensor.mass, kg);
+        return score : Real[1] = Combine(
+            Benefit(reach.num, 300),
+            Burden(error.num, 0.20),
+            Burden(sensor.unitCostUSD, 5000),
+            Benefit(rate.num, 30),
+            Burden(mass.num, 2.0),
+            rangeWeight
+        );
+    }
+
+    analysis def ScoreScreen {
+        subject rating : Real[1];
+        return cleared : Boolean[1] = rating &gt;= 0.50;
+        objective meetsMinimum {
+            require constraint { cleared }
+        }
+    }
+
+    attribute priority[1] : Real = 0.30;
+    attribute radarScore[1] : Real = SensorScore(radarSensor, priority);
+    attribute lidarScore[1] : Real = SensorScore(lidarSensor, priority);
+    attribute cameraScore[1] : Real = SensorScore(cameraSensor, priority);
+
+    analysis comparison[1] : TradeStudy {
+        subject : Sensor[1..*] = (radarSensor, lidarSensor, cameraSensor);
+        objective : MaximizeObjective;
+        calc :&gt;&gt; evaluationFunction {
+            in part candidate[1] : Sensor :&gt;&gt; alternative;
+            return :&gt;&gt; result : Real = SensorScore(candidate, priority);
+        }
+        return part :&gt;&gt; selectedAlternative : Sensor[1];
+    }
+
+    attribute bestScore[1] : Real
+        = SensorScore(comparison.selectedAlternative, priority);
+
+    analysis checkSelection[1] : ScoreScreen {
+        subject rating = bestScore;
+    }
+}</code></pre>
+</figure>
+<h3>对照决策矩阵检查模型</h3>
+<p>当 <code>priority = 0.30</code> 时，<code>radarScore</code>、<code>lidarScore</code> 和 <code>cameraScore</code> 的预期值依次为 0.6620、0.4850 和 0.5835。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=569">最大化目标</a>应选中 <code>radarSensor</code>。预期 <code>bestScore</code> 为 0.6620，<code>checkSelection.cleared</code> 为 <code>true</code>。</p>
+<p>若在包的副本中将 <code>priority</code> 的绑定改为 0.15，重新计算就会得到表 6 的第二行。若有多个方案并列第一，库中的选择操作可以选出其中一个。团队仍需另行执行并列复核规则。确认唯一推荐方案前，还应比较三个分数。</p>
+<div class="callout tip"><div class="callout-label">何时可以最后检查门槛？</div><p>本例用同一总分排序和判定是否达标。若最高分低于 0.50，所有方案都会落选。另加功耗上限后，判断逻辑就变了。例如，若上限为 10 W，只有摄像头符合功耗要求。若淘汰基准排名第一的雷达后就停止评估，便会漏掉这个选项。</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>本模块小结</h2></div>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">表 7 &mdash; 采纳权衡研究结果前要核对的问题</caption>
+<thead><tr><th scope="col">检查项</th><th scope="col">本例中的做法</th></tr></thead>
+<tbody>
+<tr><td>分析对象是什么？</td><td><code>ScoreScreen</code> 分析一个得分，<code>TradeStudy</code> 分析一组传感器。</td></tr>
+<tr><td>分析返回什么？</td><td>门槛检查返回布尔值，方案比较返回入选方案。</td></tr>
+<tr><td>哪些条件必须满足？</td><td>将独立的硬性条件与可以互相补偿的偏好分开。</td></tr>
+<tr><td>单位是否一致？</td><td>先换算单位，再提取数值。</td></tr>
+<tr><td>什么变化会影响建议？</td><td>两项权重之间转移 0.0785 就会出现并列。</td></tr>
+<tr><td>保留哪些证据？</td><td>记录假设、输入版本、权重、得分、门槛和选择理由。</td></tr>
+</tbody></table></div>
+<p>按基准权重，应先测试雷达。若把足够的权重从探测距离转给更新频率，即便输入数据相同，建议也会变成先测试摄像头。无论采纳哪项建议，后续仍需开展实物试验，并对照车辆的实际需求进行验证。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 7</div>
+<h2 id="case-title">哪份服务合同成本更低？</h2>
+<p>方案 A 每年固定收取 1,200 个计价单位，每次到访另收 2 个单位。方案 B 固定收取 1,800 个单位，每次另收 1 个单位。用同一年度到访量进行比较。假设到访量为非负整数，两种服务质量相同，不考虑折扣和容量限制。</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">07-ZH-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package CabinetCost {
+    private import ScalarValues::*;
+
+    calc def AnnualCost {
+        in fixedCost : Integer[1];
+        in costPerVisit : Integer[1];
+        in visits : Integer[1];
+        return total : Integer[1] = fixedCost + costPerVisit * visits;
+    }
+
+    attribute visitsPerYear : Integer[1] = 600;
+    attribute planA : Integer[1] = AnnualCost(1200, 2, visitsPerYear);
+    attribute planB : Integer[1] = AnnualCost(1800, 1, visitsPerYear);
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="cost" hidden>
+<p>改变到访量，比较年成本。最后一问可为 B 增加第一年的安装费。</p>
+<label><span>一年内的到访次数 <b></b></span><input type="range" name="visits" min="0" max="1200" step="1" value="600"></label><label><span>B 的安装费 <b></b></span><input type="range" name="fee" min="0" max="300" step="1" value="0"></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>7.1</b>求成本相等时的到访量。此时模型预测的两项成本各是多少？</p>
+  <details><summary>参考解答</summary>
+    <p>令 1,200 + 2v 等于 1,800 + v。两边先减去 v，再减去 1,200。到访量 v = 600 次时，两种合同的年成本均为 2,400 个计价单位。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; 授权协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>7.2</b>估计到访量为 620 次，不确定范围为 ±50 次。在整个区间内 B 都更便宜吗？</p>
+  <details><summary>参考解答</summary>
+    <p>A 减 B 的差额为 v − 600。570 次时 A 节省 30 个单位，670 次时 B 节省 70 个单位。区间跨过了成本交点，仅凭点估计无法证明在整个范围内都能节省成本。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>7.3</b>若只有 B 额外收取一次性的 240 个单位安装费，第一年在何种到访量下成本相等？第二年呢？</p>
+  <details><summary>参考解答</summary>
+    <p>B 第一年固定成本为 2,040，交点移到 840 次。若第二年不再收取安装费，年度条款不变，交点就回到 600 次。建议中应写明比较的时间范围。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>不计安装费，到访 601 次时可以推出什么？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. A 少花一个单位。</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. B 少花一个单位。</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 成本相等。</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>B.</b> 成本相等后，每增加一次到访，A 多付两个单位，B 多付一个。因此多一次到访时，两者相差一个单位。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module6_Cases_ZH.html">← 用例、分析案例与验证案例</a>
+  <a rel="next" href="SysMLv2_Module8_Variability_ZH.html">变体与配置 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>

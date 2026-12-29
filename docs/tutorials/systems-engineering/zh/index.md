@@ -41,7 +41,7 @@ template: formal-methods-zh.html
 
 **9 个模块** · [English](../../sysml/index.html) · [中文](../../sysml/index_ZH.html)
 
-描述系统组成、各部分如何交互以及必须满足哪些需求。使用 SysML v2 建模行为、分析配置并规划验证。
+按主题或标识符[查找 SysML 模型](../../sysml/examples_ZH.html)。核对[端口方向](../../sysml/SysMLv2_Module3_StructureModelling_ZH.html#practice)，重放动作序列，判断通过的测试结果是否适用于受评版本。
 
 ### 基于 Eclipse Epsilon 的模型驱动工程
 

@@ -1,589 +1,697 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SysML v2 模块 9：验证与确认</title>
+<meta name="description" content="从验证目标追溯到需求，判断测试能为设计及其预期用途提供哪些证据。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module9_Verification_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 9</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 9 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html" class="active">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module9_Verification_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 9 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html" aria-current="page"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module9_Verification_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">目录</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML 桥接</a><a href="#s1"><span class="num">1</span>验证用例详解</a><a href="#s2"><span class="num">2</span>测试目标与主题</a><a href="#s3"><span class="num">3</span>与需求的关联</a><a href="#s4"><span class="num">4</span>验证方法</a><a href="#s5"><span class="num">5</span>V 模型集成</a><a href="#s6"><span class="num">6</span>完整示例</a><a href="#s7"><span class="num">7</span>模块总结</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 9：<em>验证与确认</em></h1>
-      <p class="module-lead">如何定义验证用例、把它们绑定到需求与被测系统、为验证方法建模，并把 V&amp;V 工作流融入 V 模型的系统工程生命周期。</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 行为到验证证据</a>
+    <a href="#s1"><span class="num">1</span>定义与组合验证用例</a>
+    <a href="#s2"><span class="num">2</span>验证目标与验证对象</a>
+    <a href="#s3"><span class="num">3</span>追踪设计断言与验证用例</a>
+    <a href="#s4"><span class="num">4</span>获取验证证据的四种方法</a>
+    <a href="#s5"><span class="num">5</span>借助 V 模型规划验证和确认</a>
+    <a href="#s6"><span class="num">6</span>制动回放记录的综合评审示例</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 9</div>
+  <h1 class="module-title">验证与确认</h1>
+  <p class="module-lead">从验证目标追溯到需求，判断测试能为设计及其预期用途提供哪些证据。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module6_Cases_ZH.html">预备知识 · 用例、分析案例与验证案例</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m9">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 行为到验证证据</a>
+    <a href="#s1"><span class="num">1</span>定义与组合验证用例</a>
+    <a href="#s2"><span class="num">2</span>验证目标与验证对象</a>
+    <a href="#s3"><span class="num">3</span>追踪设计断言与验证用例</a>
+    <a href="#s4"><span class="num">4</span>获取验证证据的四种方法</a>
+    <a href="#s5"><span class="num">5</span>借助 V 模型规划验证和确认</a>
+    <a href="#s6"><span class="num">6</span>制动回放记录的综合评审示例</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>从 KerML 行为到验证证据</h2></div>
+<p>警示灯严格按照规格要求亮起，操作人员能看懂它的含义吗？这两个问题需要不同的证据。<strong>验证</strong>检查产品是否符合规定的需求。<strong>确认</strong>考察产品在预期使用环境中能否满足利益相关方的需要。可对照阅读 NASA 关于<a href="https://www.nasa.gov/reference/5-3-product-verification/">产品验证</a>和<a href="https://www.nasa.gov/reference/5-4-product-validation/">产品确认</a>的说明。</p>
+<p>SysML 利用了 KerML 的行为和表达式语义。在 SysML 中，案例定义属于计算定义。验证用例是案例的一种特化，返回验证结论，内部可以包含动作和计算。详见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=169">SysML `7.22</a> 和 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=176">`7.24.2</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">通过问题理解验证模型</caption>
+<thead><tr><th scope="col">问题</th><th scope="col">记法</th><th scope="col">含义</th></tr></thead><tbody>
+<tr><td>可以复用什么？</td><td><code>verification def</code></td><td>SysML 验证用例定义规定可复用的检查方法。</td></tr>
+<tr><td>用在哪里？</td><td><code>verification</code></td><td>通过用例的具体用法，可以把它绑定到某个配置。</td></tr>
+<tr><td>检查什么对象？</td><td><code>subject</code></td><td>第一个参数指出验证对象。</td></tr>
+<tr><td>要满足什么？</td><td><code>objective</code> 和 <code>verify</code></td><td>目标是一个需求用法，指出待验证的需求。</td></tr>
+<tr><td>结论如何？</td><td><code>return verdict</code></td><td>类型为 <code>VerdictKind</code> 的结果给出一次执行的结论。</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">说明</div><p>各段代码都是使用标准库的独立包。读数、回放数据和限值均为虚构，验证结论由人工推演。模型校验器可以检查声明和引用，这一步不涉及执行试验、采集测量值或认证产品。</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>定义与组合验证用例</h2></div>
+<h3>检查一个校准点</h3>
+<p>模拟温度传感器在参考温度为 85 °C 时取得一次读数。允许的绝对误差不超过 0.5 K。按 <a href="https://www.nist.gov/pml/owm/si-units-temperature">NIST 的温度换算关系</a>，85 + 273.15 = 358.15 K，因此合格区间为 357.65 K 至 358.65 K，含两端。</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">09-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorCheck {
+    private import VerificationCases::*;
+    private import SI::K;
 
-<!-- ═══════════ Section 0 ═══════════ -->
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML：V&amp;V 概念</h2></div>
-<p>SysML v2 的验证与确认建模建立在 KerML 的<strong>用例（Case）</strong>与<strong>需求（Requirement）</strong>机制之上。在 KerML 层面，<code>verification def</code> 是特化的 <code>CaseDefinition</code>，因而继承了拥有目标、主题以及结构化动作主体的能力。<code>verify requirement</code> 关系映射到 <code>RequirementVerification</code> 依赖，工具可以自动对其进行追溯。</p>
+    part def Sensor {
+        attribute readingAt85 : ISQ::ThermodynamicTemperatureValue;
+    }
+    requirement pointAccuracy {
+        subject sensor : Sensor;
+        require constraint {
+            sensor.readingAt85 &gt;= 357.65[K] and
+            sensor.readingAt85 &lt;= 358.65[K]
+        }
+    }
+    verification def CheckAt85 {
+        subject sut : Sensor;
+        objective { verify pointAccuracy; }
+        return verdict : VerdictKind = PassIf(pointAccuracy(sensor = sut));
+    }
+    part sample : Sensor[1] {
+        attribute redefines readingAt85 = 358.55[K];
+    }
+    verification trial : CheckAt85[1] {
+        subject sut = sample;
+    }
+}</code></pre>
+</figure>
+<p>从 <code>sample</code> 追踪到 <code>trial</code>。验证对象 <code>sut</code> 绑定到该样件。目标指明了 <code>pointAccuracy</code>，返回表达式对同一个传感器求这条需求的真值。读数 358.55 K 比参考温度高 0.40 K，因此 <code>PassIf</code> 返回 <code>pass</code>。</p>
+<p>此规则把记录值当作精确值。读数为 358.65 K 时刚好通过，358.66 K 时则不通过。一个校准点无法证明整个量程内的准确度。实际校准还需要规定参考标准、评估测量不确定度，并明确接近限值时如何判定。参见 <a href="https://www.bipm.org/documents/20126/2071204/JCGM_106_2012_E.pdf#page=29">JCGM 106 `8.3</a>。</p>
+<h3>组合两项检查</h3>
+<p>第二项检查要求响应时间不超过 0.2 s。父用例把同一个传感器交给两个子用例。每个子用例的多重性为 <code>[1]</code>，表示各执行一次。与模块 4 一样，先后关系和数据绑定各有作用。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">09-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorSuite {
+    private import VerificationCases::*;
+    private import SI::K;
+    private import SI::s;
 
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构造（L1）</th><th>SysML 增加了什么</th></tr></thead><tbody>
-<tr><td><code>verification def</code></td><td><code>VerificationCaseDefinition</code>（特化自 <code>CaseDefinition</code>）</td><td>具名、可复用的测试用例类型，带目标、主题与动作主体</td></tr>
-<tr><td><code>verification</code>（使用）</td><td><code>VerificationCaseUsage</code>（由 <code>VerificationCaseDefinition</code> 定型的 Feature）</td><td>验证用例的一个实例，绑定到某个具体系统元素</td></tr>
-<tr><td><code>objective</code></td><td>含有 <code>RequirementUsage</code> 的 <code>ObjectiveMembership</code></td><td>陈述该验证用例的目标；内部使用 <code>verify requirement</code></td></tr>
-<tr><td><code>verify requirement</code></td><td><code>RequirementVerification</code>（一种 <code>Dependency</code>）</td><td>声明所在用例验证某条特定需求</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code>（一个带方向的 Feature）</td><td>把验证用例绑定到被测系统元素</td></tr>
-<tr><td><code>return verdict</code></td><td><code>ResultExpressionMembership</code></td><td>在用例主体执行完毕后求值为通过、失败或不确定</td></tr>
-<tr><td><code>require constraint</code></td><td><code>RequirementConstraintMembership</code></td><td>在需求或目标内部嵌入一个布尔约束</td></tr>
-<tr><td><code>assert satisfy requirement</code></td><td><code>SatisfyRequirementUsage</code></td><td>声明某个设计元素满足（而非验证）某条需求</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 &mdash; 模块 9 的 SysML v2（L2）概念到 KerML（L1）起源的映射</caption></table>
+    part def Sensor {
+        attribute response : ISQ::DurationValue;
+        attribute readingAt85 : ISQ::ThermodynamicTemperatureValue;
+    }
+    requirement pointAccuracy {
+        subject sensor : Sensor;
+        require constraint {
+            sensor.readingAt85 &gt;= 357.65[K] and
+            sensor.readingAt85 &lt;= 358.65[K]
+        }
+    }
+    verification def CheckAt85 {
+        subject sut : Sensor;
+        objective { verify pointAccuracy; }
+        return verdict : VerdictKind = PassIf(pointAccuracy(sensor = sut));
+    }
+    requirement promptResponse {
+        subject sensor : Sensor;
+        require constraint { sensor.response &gt;= 0[s] and sensor.response &lt;= 0.2[s] }
+    }
+    verification def CheckResponse {
+        subject sut : Sensor;
+        objective { verify promptResponse; }
+        return verdict : VerdictKind = PassIf(promptResponse(sensor = sut));
+    }
+    verification def BothChecks {
+        subject unit : Sensor;
+        objective {
+            verify pointAccuracy;
+            verify promptResponse;
+        }
+        verification accuracy : CheckAt85[1] { subject sut = unit; }
+        verification timing : CheckResponse[1] { subject sut = unit; }
+        first accuracy then timing;
+        return verdict : VerdictKind =
+            PassIf(accuracy.verdict == VerdictKind::pass and
+                   timing.verdict == VerdictKind::pass);
+    }
+}</code></pre>
+</figure>
+<p><code>first accuracy then timing</code> 规定子用例的执行次序。<code>return</code> 后面的表达式给出判定规则。沿用上例读数，若响应时间为 0.21 s，则准确度检查通过，时间检查未通过，综合结论为 <code>fail</code>。</p>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>这里两个子用例都使用 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=534"><code>PassIf</code></a>，只会把布尔值映射为两种结论。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=535"><code>VerdictKind</code> 枚举</a>还包括 <code>inconclusive</code> 和 <code>error</code>。只要有子用例可能返回其中之一，复用汇总规则前就要重新检查其适用性。</p></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>验证目标与验证对象</h2></div>
+<h3>一个对象，两项需求</h3>
+<p>回放工作站保存着模拟制动记录。我们想用距离和响应时间的限值筛查一条记录。两项需求针对同一个 <code>Replay</code>，不应把踏板之类的单个部件作为这两项需求的验证对象。</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">09-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReplayObjectives {
+    private import VerificationCases::*;
+    private import SI::s;
+    private import SI::m;
 
-<div class="callout note"><div class="callout-label">说明</div><p>KerML 的 <code>CaseDefinition</code> 本身特化自 <code>CalculationDefinition</code>，后者又特化自 <code>ActionDefinition</code>。这意味着每个验证用例本质上都是一个<em>动作</em>，可以排序、循环，也可以与其他动作组合 &#8212; 与模块 4 所学完全一致。<code>objective</code> 则为这段本来普通的动作序列附加了一个需求形态的目标。</p></div>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+        attribute latency : ISQ::DurationValue;
+    }
+    requirement distanceLimit {
+        subject record : Replay;
+        require constraint { record.distance &gt;= 0[m] and record.distance &lt;= 40[m] }
+    }
+    requirement latencyLimit {
+        subject record : Replay;
+        require constraint { record.latency &gt;= 0[s] and record.latency &lt;= 0.15[s] }
+    }
+    verification def CheckReplay {
+        subject sut : Replay;
+        objective {
+            verify distanceLimit;
+            verify latencyLimit;
+        }
+        return verdict : VerdictKind =
+            PassIf(distanceLimit(record = sut) and latencyLimit(record = sut));
+    }
+}</code></pre>
+</figure>
+<p>目标的适用对象绑定到验证用例的验证对象。默认情况下，每项待验证需求也以它为适用对象。每个 <code>verify</code> 条目都是必须满足的子需求。这里用于计算结论的表达式显式检查了两个条件。绑定规则见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=176">SysML `7.24.2</a>。</p>
+<h3>把用例绑定到一条记录</h3>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">09-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReplayBinding {
+    private import VerificationCases::*;
+    private import SI::s;
+    private import SI::m;
 
-<!-- ═══════════ Section 1 ═══════════ -->
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>验证用例详解</h2></div>
-<p><strong>验证用例定义</strong>是一个可复用的测试模板。它声明被测的是什么（<code>subject</code>）、测试要证明什么（<code>objective</code>），以及测试执行哪些步骤（动作主体）。判定结论（verdict）就是该用例的返回值。</p>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+        attribute latency : ISQ::DurationValue;
+    }
+    requirement distanceLimit {
+        subject record : Replay;
+        require constraint { record.distance &gt;= 0[m] and record.distance &lt;= 40[m] }
+    }
+    requirement latencyLimit {
+        subject record : Replay;
+        require constraint { record.latency &gt;= 0[s] and record.latency &lt;= 0.15[s] }
+    }
+    verification def CheckReplay {
+        subject sut : Replay;
+        objective {
+            verify distanceLimit;
+            verify latencyLimit;
+        }
+        return verdict : VerdictKind =
+            PassIf(distanceLimit(record = sut) and latencyLimit(record = sut));
+    }
+    part station[1] {
+        part runA : Replay {
+            attribute redefines distance = 39.5[m];
+            attribute redefines latency = 0.16[s];
+        }
+    }
+    verification trial : CheckReplay[1] {
+        subject sut = station.runA;
+    }
+}</code></pre>
+</figure>
+<p>路径 <code>station.runA</code> 指出了交给 <code>trial</code> 的记录。距离为 39.5 m，在 40 m 以内。响应时间为 0.16 s，比 0.15 s 多出 0.01 s，即 10 ms。因此用例返回 <code>fail</code>。若直接绑定工作站本身，传入对象的类型就不匹配。</p>
+<div class="callout note"><div class="callout-label">说明</div><p>这里检查的是预先选定场景中的记录。模块 5 的距离示例还要根据初速度和路面条件判断需求是否适用。本包没有这两项输入。即使满足同样的数值上限，也不足以证明前例中的需求得到满足。</p></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>追踪设计断言与验证用例</h2></div>
+<p>先看一个需求定义及其一个命名用法。设计断言与验证目标可以引用同一个需求用法。当同一需求定义用于不同限值或不同对象时，尤其要分清它们引用的究竟是哪一个用法。</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">09-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package DesignClaim {
+    private import SI::m;
+    private import VerificationCases::*;
 
-<h3>基本结构</h3>
-<p>每个验证用例都遵循三段式：主题、目标与主体。</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> CheckTemperatureRange {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : TemperatureSensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : SensorAccuracyReq;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">action</span> stimulate : ApplyTemperature {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">in</span>  temperature = <span class="nu">358.15</span>[K];  <span class="cm">// 85 &#176;C</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">action</span> measure : ReadSensorOutput {</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">in</span>  sensor = sut;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">out</span> reading : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">first</span> stimulate <span class="kw">then</span> measure;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">if</span> measure.reading &gt;= <span class="nu">84.5</span> <span class="kw">and</span> measure.reading &lt;= <span class="nu">85.5</span></td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">            ? VerdictKind::pass</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">            <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p class="caption">一个验证用例：给传感器施加激励、读取其输出，并返回通过 / 失败的判定结论。</p>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+    }
+    requirement def DistanceLimit {
+        subject record : Replay;
+        require constraint { record.distance &gt;= 0[m] and record.distance &lt;= 40[m] }
+    }
+    requirement shortStop : DistanceLimit;
+    part candidate : Replay[1];
+    satisfy shortStop by candidate;
 
-<h3>组合验证用例</h3>
-<p>由于验证用例本身就是动作，你可以用模块 4 中相同的顺序与并发机制来组合它们。父验证用例可以把子用例作为子动作调用：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> FullSensorSuite {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : TemperatureSensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">verification</span> rangeCheck  : CheckTemperatureRange  { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">verification</span> driftCheck  : CheckSensorDrift       { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">verification</span> latencyTest : CheckResponseLatency   { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">first</span> rangeCheck; <span class="kw">then</span> driftCheck; <span class="kw">then</span> latencyTest;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
+    verification def CheckDistance {
+        subject sut : Replay;
+        objective { verify shortStop; }
+        return verdict : VerdictKind = PassIf(shortStop(record = sut));
+    }
+    verification review : CheckDistance[1] { subject sut = candidate; }
+}</code></pre>
+</figure>
+<p><code>satisfy shortStop by candidate</code> 断言指定的候选对象满足这项需求。断言限制了哪些情况与模型一致，却不能提供独立的测量值。完整写法以 <code>satisfy requirement</code> 开头。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=168">SysML `7.21.4</a>。</p>
+<p><code>verify shortStop</code> 在用例目标中标明待验证的需求。工具可以沿着 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=407"><code>RequirementVerificationMembership</code></a> 追踪这一关系。写成 <code>verify requirement : DistanceLimit</code> 则会引入以该定义为类型的需求验证用法，仅凭这句无法指明已有的命名用法 <code>shortStop</code>。</p>
+<h3>填写一行追溯矩阵</h3>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">尚未收集证据时已经掌握的信息</caption>
+<thead><tr><th scope="col">需求用法</th><th scope="col">候选对象与计划用例</th><th scope="col">证据状态</th></tr></thead><tbody>
+<tr><td><code>shortStop</code></td><td><code>candidate</code> 与 <code>review</code></td><td>尚无独立观测到的距离或已记录的验证结论。</td></tr>
+</tbody></table></div>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>覆盖情况查询可以找出未关联用例的需求。方法是否合适、用例是否执行、证据是否支持断言，还需要另行核实。若独立报告给出的距离是 41 m，就与该断言矛盾，接受断言前必须查明原因。</p></div>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>获取验证证据的四种方法</h2></div>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=537"><code>VerificationCases</code> 库</a>定义了 <code>VerificationMethod</code> 元数据，其 <code>kind</code> 属性可取一个或多个 <code>VerificationMethodKind</code> 枚举值。下面四个示例各用一种方法。注解表明计划采用的方法，用例内部的声明则描述模型如何处理证据。</p>
+<h3>测试模拟输入并读取输出</h3>
+<p>假设试验程序已经给虚拟踏板施加了规定的输入序列，并记录了峰值力。下面的用例读取这条记录，生成激励和运行仿真的工作由外部程序完成。</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">09-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package PedalTest {
+    private import VerificationCases::*;
+    private import SI::N;
 
-<div class="callout tip"><div class="callout-label">提示</div><p>让单个验证用例聚焦于一条需求，或一小组相关需求；再用组合用例来编排完整的测试活动。这与硬件测试规程和软件测试套件中的良好实践是一致的。</p></div>
+    part def VirtualPedal {
+        attribute recordedPeak : ISQ::ForceValue;
+    }
+    requirement forceLimit {
+        subject pedal : VirtualPedal;
+        in measured : ISQ::ForceValue;
+        require constraint {
+            measured == pedal.recordedPeak and
+            measured &gt;= 0[N] and measured &lt;= 500[N]
+        }
+    }
+    verification def CheckPeak {
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        subject sut : VirtualPedal;
+        objective {
+            verify forceLimit {
+                subject pedal = sut;
+                in :&gt;&gt; measured = readPeak.peak;
+            }
+        }
+        action readPeak[1] {
+            in part sourcePedal : VirtualPedal = sut;
+            out peak : ISQ::ForceValue = sourcePedal.recordedPeak;
+        }
+        return verdict : VerdictKind =
+            PassIf(forceLimit(pedal = sut, measured = readPeak.peak));
+    }
+}</code></pre>
+</figure>
+<p><code>readPeak</code> 为附加参数 <code>measured</code> 提供数值。该值既要与记录中的峰值一致，又要落在 0 N 到 500 N 之间，含两端。即使踏板行程看起来正常，501 N 的峰值仍然不合格。读数取自同一条记录，所以相等性检查只能核对数据传递。</p>
+<h3>分析预测温度</h3>
+<p>沿用模块 7 的计算方法。这个简化估算把温升加到固定的环境温度上。约定参与计算的数值都以开尔文计。单用 <code>Real</code> 不会检查单位。</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">09-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package ThermalAnalysis {
+    private import VerificationCases::*;
+    private import ScalarValues::Real;
 
-<!-- ═══════════ Section 2 ═══════════ -->
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>测试目标与主题</h2></div>
-<p><code>objective</code> 与 <code>subject</code> 是每个验证用例的两根结构支柱。二者共同回答：<em>我们在测什么？</em>（主题）以及<em>我们必须证明什么？</em>（目标）。</p>
+    part def Enclosure {
+        attribute riseK : Real;
+    }
+    calc def PredictedPeakK {
+        in riseK : Real;
+        return peakK : Real = 328.15 + riseK;
+    }
+    requirement thermalLimit {
+        subject box : Enclosure;
+        require constraint { PredictedPeakK(box.riseK) &lt;= 358.15 }
+    }
+    verification def CheckPrediction {
+        @VerificationMethod { kind = VerificationMethodKind::analyze; }
+        subject sut : Enclosure;
+        objective { verify thermalLimit; }
+        return verdict : VerdictKind = PassIf(thermalLimit(box = sut));
+    }
+}</code></pre>
+</figure>
+<p>环境温度为 328.15 K，假设温升为 25 K，预测结果就是 353.15 K，距离 358.15 K 的上限还有 5 K。该结论针对预测值。评审人员仍需了解温升的估算依据，判断这一模型是否适用于该机箱。</p>
+<h3>检查标签</h3>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">09-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package PanelInspection {
+    private import VerificationCases::*;
+    private import ScalarValues::*;
 
-<h3>objective 块</h3>
-<p><code>objective</code> 是嵌套在验证用例内部的一个需求使用。它可以包含一条或多条 <code>verify requirement</code> 引用以及额外的约束。目标为工具提供了对测试意图的机器可读声明：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> BrakeResponseTest {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeStoppingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeResponseTimeReq;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Both requirements must pass simultaneously */</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def Panel {
+        attribute hasLabel : Boolean;
+        attribute labelLanguage : String;
+    }
+    requirement englishLabel {
+        subject panel : Panel;
+        require constraint { panel.hasLabel and panel.labelLanguage == "EN" }
+    }
+    verification def InspectLabel {
+        @VerificationMethod { kind = VerificationMethodKind::inspect; }
+        subject sut : Panel;
+        objective { verify englishLabel; }
+        return verdict : VerdictKind = PassIf(englishLabel(panel = sut));
+    }
+}</code></pre>
+</figure>
+<p>检查人员记录有无标签及标签的语言代码。没有标签时，语言代码填空字符串。带英文标签的面板可通过这两项检查。若要判断是否易读、文字是否正确，还需另订准则。</p>
+<h3>演示警示信息的显示</h3>
+<p>观察员观看一次按脚本进行的回放，按要求应出现警示信息。观察后确定警示没有出现，与根本没有观察结果，是两种不同情况。下面的规则使用了标准库中的全部四种结论。</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">09-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package AlertDemonstration {
+    private import VerificationCases::*;
+    private import ScalarValues::Boolean;
 
-<h3>主题绑定</h3>
-<p><code>subject</code> 关键字声明被测系统（SUT）。它是一个带方向的特征 &#8212; 一个指向被验证元素的 <code>in</code> 参数。当验证用例被实例化时，主题就被绑定到某个具体的零件使用上：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> vehicle : Vehicle {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> brakes : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"><span class="cm">// Instantiate a verification case, binding subject to a real part</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">verification</span> brakeTest : BrakeResponseTest {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">subject</span> = vehicle.brakes;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def Replay {
+        attribute ranOK : Boolean;
+        attribute observed : Boolean;
+        attribute alertVisible : Boolean;
+    }
+    requirement showAlert {
+        subject record : Replay;
+        require constraint { record.alertVisible }
+    }
+    verification def AlertDemo {
+        @VerificationMethod { kind = VerificationMethodKind::demo; }
+        subject sut : Replay;
+        objective { verify showAlert; }
+        return verdict : VerdictKind =
+            if not sut.ranOK ? VerdictKind::error
+            else if not sut.observed ? VerdictKind::inconclusive
+            else PassIf(showAlert(record = sut));
+    }
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">演示用例的判定顺序</caption>
+<thead><tr><th scope="col">首个满足的条件</th><th scope="col">结论</th><th scope="col">本例中的含义</th></tr></thead><tbody>
+<tr><td><code>ranOK</code> 为假</td><td><code>error</code></td><td>演示过程出错。</td></tr>
+<tr><td><code>observed</code> 为假</td><td><code>inconclusive</code></td><td>回放完成，但没有可用的观察记录。</td></tr>
+<tr><td><code>alertVisible</code> 为真</td><td><code>pass</code></td><td>观察员看到了警示信息。</td></tr>
+<tr><td>其余情况</td><td><code>fail</code></td><td>观察员确认警示信息没有出现。</td></tr>
+</tbody></table></div>
+<div class="callout tip"><div class="callout-label">提示</div><p>这种定长记录即使缺少观察结果，<code>alertVisible</code> 也仍有布尔值。前两个分支保证这个占位值不会左右结论。标注验证方法时，应使用 <code>VerificationMethodKind::demo</code> 这样的枚举值。</p></div>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>借助 V 模型规划验证和确认</h2></div>
+<p>这里用 V 模型辅助规划。左侧识别用户需要、系统需求和各部件的职责，并在每个层级商定取证方法。右侧审查部件、集成后的组合体以及系统在具体使用场景中的证据。设计演进时，团队可以反复回到任一侧。</p>
+<h3>让每项检查对应合适的对象</h3>
+<p>回放工作站包含一个显示屏。部件级检查关注显示屏是否有标签，系统级检查关注指定回放中能否看到警示信息。仅凭显示屏有标签，无法断定集成后的工作站能显示警示信息。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">09-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReviewLevels {
+    private import VerificationCases::*;
+    private import ScalarValues::Boolean;
 
-<div class="callout note"><div class="callout-label">说明</div><p>验证用例中的 <code>subject</code> 与 <code>requirement def</code>（模块 5）中的是同一个概念。这种对应是有意为之的：需求陈述某个主题必须满足什么，而验证用例检验同一个主题是否真的做到了。工具会自动追溯这一绑定关系。</p></div>
+    part def Display {
+        attribute labelPresent : Boolean;
+    }
+    part def ReplayStation {
+        part screen : Display;
+        attribute alertVisible : Boolean;
+    }
+    requirement labelledScreen {
+        subject panel : Display;
+        require constraint { panel.labelPresent }
+    }
+    requirement visibleAlert {
+        subject station : ReplayStation;
+        require constraint { station.alertVisible }
+    }
+    verification def CheckScreen {
+        subject sut : Display;
+        objective { verify labelledScreen; }
+        return verdict : VerdictKind = PassIf(labelledScreen(panel = sut));
+    }
+    verification def CheckStation {
+        subject sut : ReplayStation;
+        objective { verify visibleAlert; }
+        return verdict : VerdictKind = PassIf(visibleAlert(station = sut));
+    }
+    part prototype : ReplayStation[1];
+    verification unitCheck : CheckScreen[1] { subject sut = prototype.screen; }
+    verification systemCheck : CheckStation[1] { subject sut = prototype; }
+}</code></pre>
+</figure>
+<p>对比 <code>prototype.screen</code> 和 <code>prototype</code>。部件需求和系统需求的适用对象不同，判定条件也不同。若把一个建模为另一个的子类型，就会误以为两者是同一项要求的一般形式和具体形式。做集成评审时，还应沿接口追踪警示事件如何传到显示屏。</p>
+<h3>回到操作人员的任务</h3>
+<p>假设操作人员需要辨认回放中哪个事件值得关注。与预期用户商定有代表性的任务和验收准则，观察他们能否在没有提示的情况下找对事件，并记录误解之处。即使图标清晰可见，若含义模糊，也可能出现系统检查已通过、用户却选错事件的情况。</p>
+<div class="callout note"><div class="callout-label">说明</div><p>这项研究可提供确认证据。上面的包只对两项验证检查建模。可信的确认记录应说明参与用户、使用情境、判定准则、观察结果和结论。在需求仍在制定时，就可以据此调整需求。</p></div>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>制动回放记录的综合评审示例</h2></div>
+<p>下面用一条模拟记录作为一组验证用例的共同对象。记录包含受控回放得到的距离、同一时钟上的两个毫秒时间戳、从场景文件抄录的力限值，以及警示演示的观察结果。模型接收这些输入，不涉及实车操作。</p>
+<p>阅读 <code>Campaign</code> 时留意三点。每个子用例都绑定到 <code>runRecord</code>。每条先后关系都明确指定源和目标。返回表达式规定不同结果的优先顺序。结论的可选值由标准定义，优先顺序是本例自行约定的。</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">09-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package BrakingReplayReview {
+    private import VerificationCases::*;
+    private import ScalarValues::*;
+    private import SI::m;
+    private import SI::N;
 
-<!-- ═══════════ Section 3 ═══════════ -->
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>与需求的关联</h2></div>
-<p><code>verify requirement</code> 关系是 SysML v2 中 V&amp;V 可追溯性的主干。它在验证用例与一条或多条需求之间建立形式化、可被工具遍历的链接。</p>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+        attribute requestMs : Integer;
+        attribute responseMs : Integer;
+        attribute declaredLimit : ISQ::ForceValue;
+        attribute ranOK : Boolean;
+        attribute observed : Boolean;
+        attribute alertVisible : Boolean;
+    }
 
-<h3>verify 与 satisfy 的区别</h3>
-<p>SysML v2 区分设计元素与需求之间的两种关系：</p>
-<ul>
-  <li><strong><code>assert satisfy requirement</code></strong> &mdash; 声明某个设计元素（零件、动作或约束）在构造上即满足某条需求。这是设计期的断言。</li>
-  <li><strong><code>verify requirement</code></strong> &mdash; 声明某个验证用例通过测试、分析或检查来证实该需求是否被满足。这是 V&amp;V 期的断言。</li>
-</ul>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> StoppingDistance {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40m from 100 km/h */</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        vehicle.stoppingDistance &lt;= <span class="nu">40</span>[m]</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"><span class="cm">// Design satisfies the requirement</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> BrakingSubsystem {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> <span class="kw">requirement</span> : StoppingDistance;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc"><span class="cm">// Verification case verifies the requirement</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> BrakeStopTest {</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">subject</span> sut : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : StoppingDistance;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">}</td></tr>
-</table></code></pre>
+    requirement shortStop {
+        subject record : Replay;
+        require constraint {
+            record.distance &gt;= 0[m] and record.distance &lt;= 40[m]
+        }
+    }
+    requirement promptResponse {
+        subject record : Replay;
+        require constraint {
+            record.responseMs &gt;= record.requestMs and
+            record.responseMs - record.requestMs &lt;= 150
+        }
+    }
+    requirement correctLimit {
+        subject record : Replay;
+        require constraint { record.declaredLimit == 500[N] }
+    }
+    requirement showAlert {
+        subject record : Replay;
+        require constraint { record.alertVisible }
+    }
 
-<h3>可追溯性矩阵</h3>
-<p>由于 <code>verify requirement</code> 是一等模型元素（而非注释或标签），工具可以自动生成<strong>需求可追溯性矩阵</strong>（RTM）。每条需求都关联到零个或多个验证用例，每个验证用例也都声明自己覆盖了哪些需求。覆盖缺口 &#8212; 即没有任何验证用例的需求 &#8212; 可以通过模型查询检测出来。</p>
+    verification def DistanceTest {
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        subject sut : Replay;
+        objective { verify shortStop; }
+        return verdict : VerdictKind = PassIf(shortStop(record = sut));
+    }
+    verification def TimingAnalysis {
+        @VerificationMethod { kind = VerificationMethodKind::analyze; }
+        subject sut : Replay;
+        objective { verify promptResponse; }
+        return verdict : VerdictKind = PassIf(promptResponse(record = sut));
+    }
+    verification def LimitInspection {
+        @VerificationMethod { kind = VerificationMethodKind::inspect; }
+        subject sut : Replay;
+        objective { verify correctLimit; }
+        return verdict : VerdictKind = PassIf(correctLimit(record = sut));
+    }
+    verification def AlertDemo {
+        @VerificationMethod { kind = VerificationMethodKind::demo; }
+        subject sut : Replay;
+        objective { verify showAlert; }
+        return verdict : VerdictKind =
+            if not sut.ranOK ? VerdictKind::error
+            else if not sut.observed ? VerdictKind::inconclusive
+            else PassIf(showAlert(record = sut));
+    }
 
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p>不要混淆 <code>satisfy</code> 与 <code>verify</code>。设计元素<em>满足</em>需求，测试用例<em>验证</em>需求。混用两者会破坏可追溯性矩阵，并让自动生成的覆盖率报告产生误导。</p></div>
+    verification def Campaign {
+        subject runRecord : Replay;
+        objective {
+            verify shortStop;
+            verify promptResponse;
+            verify correctLimit;
+            verify showAlert;
+        }
+        verification limits : LimitInspection[1] { subject sut = runRecord; }
+        verification timing : TimingAnalysis[1] { subject sut = runRecord; }
+        verification distance : DistanceTest[1] { subject sut = runRecord; }
+        verification alert : AlertDemo[1] { subject sut = runRecord; }
+        first limits then timing;
+        first timing then distance;
+        first distance then alert;
 
-<!-- ═══════════ Section 4 ═══════════ -->
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>验证方法</h2></div>
-<p>系统工程传统上认可四种验证方法：<strong>测试</strong>、<strong>分析</strong>、<strong>检查</strong>与<strong>演示</strong>（TAID）。SysML v2 并未为每种方法规定专门的关键字，但语言本身为这四种方法都提供了自然的建模模式。</p>
+        return verdict : VerdictKind =
+            if alert.verdict == VerdictKind::error ? VerdictKind::error
+            else if limits.verdict == VerdictKind::fail or
+                    timing.verdict == VerdictKind::fail or
+                    distance.verdict == VerdictKind::fail
+                ? VerdictKind::fail
+            else alert.verdict;
+    }
 
-<h3>测试</h3>
-<p>测试是用受控输入驱动被测系统并测量其输出。这是最常见的验证用例模式 &#8212; 本模块中的示例大多属于测试用例：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> PedalForceTest {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : BrakePedal;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : MaxPedalForceReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> applyForce : ApplyPedalForce { <span class="kw">in</span> force = <span class="nu">500</span>[N]; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">action</span> readDisplacement : MeasureDisplacement { <span class="kw">out</span> travel : <span class="ty">Real</span>; }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">first</span> applyForce <span class="kw">then</span> readDisplacement;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">if</span> readDisplacement.travel &gt;= <span class="nu">10</span>[mm]</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part example : Replay[1] {
+        attribute redefines distance = 39.5[m];
+        attribute redefines requestMs = 1200;
+        attribute redefines responseMs = 1360;
+        attribute redefines declaredLimit = 500[N];
+        attribute redefines ranOK = true;
+        attribute redefines observed = true;
+        attribute redefines alertVisible = true;
+    }
+    verification review : Campaign[1] { subject runRecord = example; }
+}</code></pre>
+</figure>
+<h3>逐步检查给定记录</h3>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">记录 <code>example</code> 的预期结果</caption>
+<thead><tr><th scope="col">按执行顺序列出的检查</th><th scope="col">证据与计算</th><th scope="col">结论</th></tr></thead><tbody>
+<tr><td><code>limits</code></td><td>声明的限值是 500 N，符合场景规定。</td><td><code>pass</code></td></tr>
+<tr><td><code>timing</code></td><td>1360 − 1200 = 160 ms，比 150 ms 的上限多 10 ms。</td><td><code>fail</code></td></tr>
+<tr><td><code>distance</code></td><td>39.5 m 介于 0 m 与 40 m 之间。</td><td><code>pass</code></td></tr>
+<tr><td><code>alert</code></td><td>演示成功运行，观察记录表明警示信息可见。</td><td><code>pass</code></td></tr>
+</tbody></table></div>
+<p>综合结论是<strong><code>fail</code></strong>。时间检查失败后仍会继续执行，因此可以保留其他结果。在本例中，只有警示演示用例可能返回 <code>error</code>，这一结论优先级最高。否则，前三项中只要有一项明确失败，综合结论就是失败。若这三项全部通过，就直接返回警示演示的结论。</p>
+<p>要单独考察边界，只把 <code>responseMs</code> 改为 1350。时间差变为 150 ms，时间检查通过，整组验证也通过。在此基础上再把 <code>observed</code> 设为假，综合结论就变为 <code>inconclusive</code>。报告每次结果时都要保留对应的记录版本。</p>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>检查用例只能确认场景文件中写入的数值，无法说明实际峰值力是多少。同样，一次回放中警示可见，也不足以证明在所有阈值条件下行为都正确，或操作人员理解了警示的含义。</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">从需求追踪到证据</caption>
+<thead><tr><th scope="col">评审问题</th><th scope="col">模型元素</th><th scope="col">核查要点</th></tr></thead><tbody>
+<tr><td>验证哪项需求？</td><td><code>objective</code> 与 <code>verify</code></td><td>明确具体需求用法、适用条件和版本。</td></tr>
+<tr><td>针对哪个配置？</td><td><code>subject</code></td><td>从用例定义到具体用法和记录，追踪对象的绑定关系。</td></tr>
+<tr><td>设计断言是什么？</td><td><code>satisfy</code></td><td>找出断言并索取独立证据。</td></tr>
+<tr><td>采用何种方法？</td><td><code>VerificationMethod</code></td><td>根据所需证据选择测试、分析、检查或演示。</td></tr>
+<tr><td>结论如何？</td><td><code>VerdictKind</code></td><td>核查判定规则、边界值和缺失的观察结果。</td></tr>
+<tr><td>产品能否满足需要？</td><td>确认证据</td><td>邀请有代表性的用户在预期情境中评估目标任务。</td></tr>
+</tbody></table></div>
+<p>一份有用的验证报告应让其他评审人能根据明确的需求、配置、程序和证据复核结论。确认报告还应解释观察结果与用户最初需要之间的关系。</p>
+<p>接下来可以做<a href="../mbse/MBSE_Module12_Future_ZH.html#lab">证据评审</a>，或学习<a href="../mde/module_05_ZH.html">用 Epsilon 检查模型</a>。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 9</div>
+<h2 id="case-title">能否认可这项时延声明？</h2>
+<p>回到 <a href="SysMLv2_Module5_Requirements_ZH.html#practice">R-TIME</a>。对一个完整批次，按 100 次中至少 95 次及时显示指引的门槛进行比较。本次评审把不符合计数假设的记录判为无法确定。计数的来源还须单独核查。</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">09-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package TimingEvidence {
+    private import ScalarValues::*;
+    private import VerificationCases::*;
 
-<h3>分析</h3>
-<p>分析依靠计算或仿真而非物理试验。在 SysML v2 中，可以把（模块 7 中的）<code>analysis</code> 嵌入验证用例来建模：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> ThermalAnalysisVerification {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : ElectronicEnclosure;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : MaxOperatingTempReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> runAnalysis : ThermalAnalysisCase {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">in</span>  ambientTemp = <span class="nu">328.15</span>[K];  <span class="cm">// 55 &#176;C</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">out</span> peakTemp : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">if</span> runAnalysis.peakTemp &lt;= <span class="nu">358.15</span>[K]  <span class="cm">// 85 &#176;C</span></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>检查</h3>
-<p>检查是通过审视设计制品本身来验证需求 &#8212; 例如查阅图纸、核对零件编号或确认标识。在 SysML v2 中，检查类用例通常没有激励动作，而是直接查询属性：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> LabelInspection {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : ControlPanel;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : LabellingStandardReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">if</span> sut.hasLabel <span class="kw">and</span> sut.labelLanguage == <span class="st">&quot;EN&quot;</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>演示</h3>
-<p>演示是在真实条件下操作系统并观察其行为来完成验证。此类验证用例的主体串联的是贴近实际的场景动作，而非孤立的激励—响应对：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> EmergencyStopDemo {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : EmergencyStopReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> driveAtSpeed  : DriveVehicle { <span class="kw">in</span> speed = <span class="nu">60</span>[km/h]; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">action</span> triggerEStop  : ActivateEmergencyBrake;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">action</span> observeResult : RecordStopBehaviour {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">out</span> stoppedSafely : <span class="ty">Boolean</span>;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">first</span> driveAtSpeed; <span class="kw">then</span> triggerEStop; <span class="kw">then</span> observeResult;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">if</span> observeResult.stoppedSafely</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>你可以用元数据（模块 8）为每个验证用例标注其方法类型 &#8212; 例如 <code>@VerificationMethod { kind = "test"; }</code>。这样工具就能按方法类别筛选并汇报验证覆盖情况。</p></div>
-
-<table><thead><tr><th>方法</th><th>SysML v2 模式</th><th>适用场景</th></tr></thead><tbody>
-<tr><td>测试</td><td>激励动作 &#8594; 测量动作 &#8594; 比较得出判定</td><td>性能、功能行为、环境极限</td></tr>
-<tr><td>分析</td><td>嵌入 <code>analysis</code> &#8594; 将结果与门槛比较</td><td>热学、结构、时序计算；设计早期阶段</td></tr>
-<tr><td>检查</td><td>直接查询被测系统属性 &#8594; 与规格比对</td><td>标识、零件编号、材料声明</td></tr>
-<tr><td>演示</td><td>贴近实际的场景动作 &#8594; 观察结果</td><td>运行场景、易用性、安全性演示</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &mdash; SysML v2 中的 TAID 验证方法</caption></table>
-
-<!-- ═══════════ Section 5 ═══════════ -->
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>V 模型集成</h2></div>
-<p><strong>V 模型</strong>是系统工程生命周期的标准形态。左侧把利益相关方需要逐级分解为需求与设计，右侧则自下而上地集成并验证。SysML v2 的验证构造正好对应 V 的右半边。</p>
-
-<h3>左侧：从需求到设计</h3>
-<p>本系列的模块 1&#8211;7 覆盖了 V 的左侧：</p>
-<ul>
-  <li><strong>利益相关方需要</strong> &#8594; 带 <code>require constraint</code> 的 <code>requirement def</code>（模块 5）</li>
-  <li><strong>系统需求</strong> &#8594; 带 <code>subject</code> 绑定的分解后需求</li>
-  <li><strong>架构</strong> &#8594; <code>part def</code>、<code>port def</code>、<code>connection def</code>（模块 3）</li>
-  <li><strong>详细设计</strong> &#8594; <code>action def</code>、<code>state def</code>、<code>analysis def</code>（模块 4、7）</li>
-</ul>
-<p>每一层都通过 <code>assert satisfy requirement</code> 关系与特化层次连接到它的上一层。</p>
-
-<h3>右侧：从验证到确认</h3>
-<p>右侧与左侧互为镜像。每一个分解层级，都有一个与之对应的验证层级：</p>
-<ul>
-  <li><strong>单元验证</strong> &#8594; 针对单个零件属性或动作的验证用例</li>
-  <li><strong>集成验证</strong> &#8594; 针对端口已连接、装配完成的子系统的验证用例</li>
-  <li><strong>系统验证</strong> &#8594; 针对顶层系统需求的验证用例</li>
-  <li><strong>确认</strong> &#8594; 目标面向利益相关方的验证用例（系统是否解决了最初的问题？）</li>
-</ul>
-
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VModelTraceability {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// Left side: requirements hierarchy</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> StakeholderNeed {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle shall be safe to operate */</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> SystemReq <span class="kw">:&gt;</span> StakeholderNeed {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Braking system shall stop within 40m from 100 km/h */</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> SubsystemReq <span class="kw">:&gt;</span> SystemReq {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Brake caliper shall apply &gt;= 15kN clamping force */</span></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">subject</span> caliper : BrakeCaliper;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="cm">// Right side: verification hierarchy</span></td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> UnitTest_Caliper {</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">subject</span> sut : BrakeCaliper;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : SubsystemReq; }</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> SystemTest_Braking {</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : SystemReq; }</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> Validation_Safety {</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">        <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : StakeholderNeed; }</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p class="caption">需求层次（V 的左侧）与验证层次（V 的右侧）互相映照，且每一层都保持可追溯。</p>
-
-<div class="callout analogy"><div class="callout-label">类比</div><p>可以把 V 模型想成写一本书：左侧在写各个章节（需求与设计），右侧在逐章校对（验证）。而确认则是读者最后的整体评价 &#8212; 这本书讲出作者想讲的故事了吗？</p></div>
-
-<!-- ═══════════ Section 6 ═══════════ -->
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>完整示例</h2></div>
-<p>本例为一套汽车制动系统建模了完整的验证活动。它引用了模块 5 的需求、模块 3 的结构零件与模块 4 的行为动作，演示了全部核心 V&amp;V 模式：验证用例定义、主题绑定、目标声明、判定结论求值、多种验证方法，以及 V 模型下的可追溯性。</p>
-
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> BrakingVerification {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> VerificationCases::*;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="cm">// ── Requirements (from Module 5) ────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> StoppingDistanceReq {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40 m from 100 km/h</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">              on dry pavement (friction coefficient &gt;= <span class="nu">0.7</span>). */</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">            vehicle.stoppingDistance &lt;= <span class="nu">40</span>[m]</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> BrakeResponseTimeReq {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Brake actuation shall begin within 150 ms</span></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">              of pedal input exceeding <span class="nu">50</span> N. */</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">subject</span> brakes : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">            brakes.responseTime &lt;= <span class="nu">0.15</span>[s]</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> PedalForceReq {</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Maximum pedal force shall not exceed 500 N. */</span></td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">subject</span> pedal : BrakePedal;</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">            pedal.maxForce &lt;= <span class="nu">500</span>[N]</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> ABSActivationReq {</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* ABS shall activate when wheel slip exceeds 15%. */</span></td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">subject</span> abs : ABSController;</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">            abs.activationThreshold == <span class="nu">0.15</span></td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">    <span class="cm">// ── Verification case 1: Stopping distance (Test) ───────</span></td></tr>
-<tr><td class="ln" select="none">43</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> StoppingDistanceTest {</td></tr>
-<tr><td class="ln" select="none">44</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">45</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">46</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">47</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : StoppingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">48</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">49</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">50</td><td class="lc">        <span class="kw">action</span> accelerate : AccelerateToSpeed {</td></tr>
-<tr><td class="ln" select="none">51</td><td class="lc">            <span class="kw">in</span> targetSpeed = <span class="nu">100</span>[km/h];</td></tr>
-<tr><td class="ln" select="none">52</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">53</td><td class="lc">        <span class="kw">action</span> applyBrakes : FullBrakeApplication;</td></tr>
-<tr><td class="ln" select="none">54</td><td class="lc">        <span class="kw">action</span> measureDist : MeasureStoppingDistance {</td></tr>
-<tr><td class="ln" select="none">55</td><td class="lc">            <span class="kw">out</span> distance : LengthValue;</td></tr>
-<tr><td class="ln" select="none">56</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">57</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">58</td><td class="lc">        <span class="kw">first</span> accelerate; <span class="kw">then</span> applyBrakes; <span class="kw">then</span> measureDist;</td></tr>
-<tr><td class="ln" select="none">59</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">60</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">61</td><td class="lc">            <span class="kw">if</span> measureDist.distance &lt;= <span class="nu">40</span>[m]</td></tr>
-<tr><td class="ln" select="none">62</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">63</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">64</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">65</td><td class="lc">    <span class="cm">// ── Verification case 2: Response time (Analysis) ───────</span></td></tr>
-<tr><td class="ln" select="none">66</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> ResponseTimeAnalysis {</td></tr>
-<tr><td class="ln" select="none">67</td><td class="lc">        <span class="kw">subject</span> sut : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">68</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">69</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">70</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeResponseTimeReq;</td></tr>
-<tr><td class="ln" select="none">71</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">72</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">action</span> simulate : HydraulicResponseSimulation {</td></tr>
-<tr><td class="ln" select="none">74</td><td class="lc">            <span class="kw">in</span>  pedalForce = <span class="nu">80</span>[N];</td></tr>
-<tr><td class="ln" select="none">75</td><td class="lc">            <span class="kw">out</span> latency : TimeValue;</td></tr>
-<tr><td class="ln" select="none">76</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">77</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">78</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">79</td><td class="lc">            <span class="kw">if</span> simulate.latency &lt;= <span class="nu">0.15</span>[s]</td></tr>
-<tr><td class="ln" select="none">80</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">81</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">82</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">83</td><td class="lc">    <span class="cm">// ── Verification case 3: Pedal force (Inspection) ───────</span></td></tr>
-<tr><td class="ln" select="none">84</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> PedalForceInspection {</td></tr>
-<tr><td class="ln" select="none">85</td><td class="lc">        <span class="kw">subject</span> sut : BrakePedal;</td></tr>
-<tr><td class="ln" select="none">86</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">87</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">88</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : PedalForceReq;</td></tr>
-<tr><td class="ln" select="none">89</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">90</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">91</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">92</td><td class="lc">            <span class="kw">if</span> sut.ratedMaxForce &lt;= <span class="nu">500</span>[N]</td></tr>
-<tr><td class="ln" select="none">93</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">94</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">95</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">96</td><td class="lc">    <span class="cm">// ── Verification case 4: ABS activation (Demonstration) ─</span></td></tr>
-<tr><td class="ln" select="none">97</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> ABSActivationDemo {</td></tr>
-<tr><td class="ln" select="none">98</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">99</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">100</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">101</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : ABSActivationReq;</td></tr>
-<tr><td class="ln" select="none">102</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">103</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">104</td><td class="lc">        <span class="kw">action</span> driveOnWetSurface : DriveVehicle {</td></tr>
-<tr><td class="ln" select="none">105</td><td class="lc">            <span class="kw">in</span> speed = <span class="nu">80</span>[km/h];</td></tr>
-<tr><td class="ln" select="none">106</td><td class="lc">            <span class="kw">in</span> surfaceFriction = <span class="nu">0.4</span>;</td></tr>
-<tr><td class="ln" select="none">107</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">108</td><td class="lc">        <span class="kw">action</span> hardBrake : FullBrakeApplication;</td></tr>
-<tr><td class="ln" select="none">109</td><td class="lc">        <span class="kw">action</span> checkABS : ObserveABSBehaviour {</td></tr>
-<tr><td class="ln" select="none">110</td><td class="lc">            <span class="kw">out</span> absActivated : <span class="ty">Boolean</span>;</td></tr>
-<tr><td class="ln" select="none">111</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">112</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">113</td><td class="lc">        <span class="kw">first</span> driveOnWetSurface; <span class="kw">then</span> hardBrake; <span class="kw">then</span> checkABS;</td></tr>
-<tr><td class="ln" select="none">114</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">115</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">116</td><td class="lc">            <span class="kw">if</span> checkABS.absActivated</td></tr>
-<tr><td class="ln" select="none">117</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">118</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">119</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">120</td><td class="lc">    <span class="cm">// ── Composite test campaign ──────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">121</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> BrakingSystemCampaign {</td></tr>
-<tr><td class="ln" select="none">122</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">123</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">124</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">125</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : StoppingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">126</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeResponseTimeReq;</td></tr>
-<tr><td class="ln" select="none">127</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : PedalForceReq;</td></tr>
-<tr><td class="ln" select="none">128</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : ABSActivationReq;</td></tr>
-<tr><td class="ln" select="none">129</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">130</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">131</td><td class="lc">        <span class="kw">verification</span> test1 : StoppingDistanceTest  { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">132</td><td class="lc">        <span class="kw">verification</span> test2 : ResponseTimeAnalysis   { <span class="kw">subject</span> = sut.brakes; }</td></tr>
-<tr><td class="ln" select="none">133</td><td class="lc">        <span class="kw">verification</span> test3 : PedalForceInspection   { <span class="kw">subject</span> = sut.brakes.pedal; }</td></tr>
-<tr><td class="ln" select="none">134</td><td class="lc">        <span class="kw">verification</span> test4 : ABSActivationDemo      { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">135</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">136</td><td class="lc">        <span class="cm">// Run inspection first, then analysis, then physical tests</span></td></tr>
-<tr><td class="ln" select="none">137</td><td class="lc">        <span class="kw">first</span> test3; <span class="kw">then</span> test2; <span class="kw">then</span> test1; <span class="kw">then</span> test4;</td></tr>
-<tr><td class="ln" select="none">138</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">139</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>该模型演示了：带主题与目标的 <strong>verification def</strong>、<strong>verify requirement</strong> 可追溯性、全部四种 <strong>TAID 验证方法</strong>（测试、分析、检查、演示）、带通过 / 失败逻辑的<strong>判定结论求值</strong>，以及把各个验证用例串联起来的<strong>组合测试活动</strong>。</p>
-
-<!-- ═══════════ Section 7 ═══════════ -->
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 起源</th><th>关键规则</th></tr></thead><tbody>
-<tr><td><code>verification def</code></td><td><code>VerificationCaseDefinition</code></td><td>带主题、目标与动作主体的可复用测试用例类型</td></tr>
-<tr><td><code>verification</code></td><td><code>VerificationCaseUsage</code></td><td>绑定到某个具体被测系统的验证用例实例</td></tr>
-<tr><td><code>objective</code></td><td><code>ObjectiveMembership</code></td><td>声明该用例的目标；内含 <code>verify requirement</code> 引用</td></tr>
-<tr><td><code>verify requirement</code></td><td><code>RequirementVerification</code></td><td>把验证用例连到它所证实的需求</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code></td><td>绑定被测系统；与 <code>requirement def</code> 中是同一概念</td></tr>
-<tr><td><code>return verdict</code></td><td><code>ResultExpressionMembership</code></td><td>在用例主体结束后求值为通过、失败或不确定</td></tr>
-<tr><td><code>assert satisfy requirement</code></td><td><code>SatisfyRequirementUsage</code></td><td>设计期断言：某个零件在构造上即满足需求</td></tr>
-<tr><td>TAID 四法</td><td>动作组合模式</td><td>测试、分析、检查、演示 &#8212; 均用标准动作建模</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &mdash; 模块 9 的概念及其 KerML 起源</caption></table>
-
-<div class="next-box">
-  <div class="next-label">系列完结</div>
-  <p>你已完成 SysML v2 教程系列的全部九个模块。接下来可以研读 OMG 的 SysML v2 规范与试点实现，进一步深化实践。</p>
+    part def TrialBatch {
+        attribute attempts : Integer;
+        attribute timely : Integer;
+    }
+    requirement def PromptDirection {
+        subject batch : TrialBatch;
+        assume constraint { batch.attempts == 100 }
+        assume constraint {
+            batch.timely &gt;= 0 and batch.timely &lt;= batch.attempts
+        }
+        require constraint { batch.timely &gt;= 95 }
+    }
+    verification def CheckBatch {
+        subject observed : TrialBatch;
+        objective {
+            verify requirement prompt : PromptDirection {
+                subject :&gt;&gt; batch = observed;
+            }
+        }
+        return verdict : VerdictKind =
+            if observed.attempts != 100 or observed.timely &lt; 0
+                or observed.timely &gt; observed.attempts
+            ? VerdictKind::inconclusive
+            else if observed.timely &gt;= 95
+            ? VerdictKind::pass
+            else VerdictKind::fail;
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="evidence" hidden>
+<p>评审 B 版。对比仅根据数字作出的判定和关于证据能否使用的决定。</p>
+<label><span>记录的尝试次数 <b></b></span><input type="range" name="attempts" min="98" max="102" step="1" value="100"></label><label><span>报告为及时的次数 <b></b></span><input type="range" name="timely" min="90" max="102" step="1" value="95"></label><label>B 版评审所用计数的来源<select name="build"><option>B</option><option>A</option></select></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>9.1</b>预测 (100, 95)、(100, 94)、(99, 99) 和 (100, 101) 四组数据的判定结果。每组第一个数为尝试次数。</p>
+  <details><summary>参考解答</summary>
+    <p>第一组刚好通过，第二组未通过。按所选规则，后两组都无法确定。第三组不满一批，第四组的及时次数超过了记录的尝试次数。</p>
+  </details>
 </div>
-  </main>
+<div class="problem">
+  <p><b>9.2</b>A 版在 100 次尝试中有 97 次及时响应。B 版更改了事件队列。若团队提供的是旧计数，判定表达式能发现吗？</p>
+  <details><summary>参考解答</summary>
+    <p>按这组数字会判定通过。输入类型缺少版本标识。应要求运行记录可追溯到受测配置，保留 A 版证据，并索取适用于 B 版的结果。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; 授权协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>9.3</b>所有时延检查都通过了。教师仍关心什么确认问题？如何调查？</p>
+  <details><summary>参考解答</summary>
+    <p>学生小组能否在上课时开始录制清晰音频？在正常上课条件下，观察有代表性的小组领取、连接和使用设备。记录录音是否成功以及延误情况，包括转人工处理的情况。时延测试早在这些活动之前就停止计时了。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="A" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>事件记录器丢弃了所有超时的尝试。相信报告之前，最需要哪项证据？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 与独立的全部登记清单进行核对</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 用同一份过滤后的日志再画一张图</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 存在验证链接</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>A.</b> 独立的总体记录能揭示遗漏的尝试。改变呈现方式或添加模型链接都无法恢复缺失的观测。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module8_Variability_ZH.html">← 变体与配置</a>
+  <a rel="next" href="index_ZH.html">课程概览 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.search {margin:1.5rem 0 .75rem; color:var(--navy)}
+.search label {font-weight:600}
+.field {display:flex; gap:.5rem; margin:.4rem 0}
+.field input, .field button {border:1px solid #8b9cb4; border-radius:.4rem; padding:.5rem .8rem; font:inherit; color:inherit; background:white}
+.field input {flex:1; min-width:0}
+.field button {cursor:pointer; background:#e9f3fe; white-space:nowrap}
+:focus-visible {outline:3px solid #0369a1; outline-offset:2px}
+:where(.series-main) [hidden] {display:none}
+#guide ol {list-style:none; padding:0; display:grid; gap:.55rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+#guide li a {display:block; height:100%; background:#fff; padding:.65rem 1rem; border-radius:.45rem; border:1px solid var(--border); font-size:.93rem; text-decoration:none; overflow-wrap:anywhere}
+#guide li a:hover {background:#eff6ff; border-color:#1d4ed8}
+#guide li b {font-size:.86rem; color:#516581; padding-right:.55rem}
+#guide li code {display:block; margin-top:.2rem; font-size:.88rem; color:#075b51; font-family:"DM Mono",monospace}
+#terms {margin-top:2rem; border-top:1px solid var(--border)}
+#terms dt {color:var(--navy); font-weight:600}
+#terms dd {margin:.25rem 0 1rem; max-width:74ch}
+#guide h2 a {text-decoration:none}
+#guide h2 a:hover {text-decoration:underline}

@@ -1,0 +1,27 @@
+/* Landing pages for the modelling courses. */
+html {scroll-padding-top:1rem}
+.series-hero {padding-block:clamp(2rem,5vw,3.75rem) 1.8rem}
+.series-hero h1 {max-inline-size:22ch; text-wrap:balance; line-height:1.12}
+.series-hero p, #guide p {max-inline-size:76ch}
+.start {display:flex; flex-wrap:wrap; align-items:center; gap:.85rem 1.25rem; margin-top:1.5rem}
+.start a:first-child {color:white; background:#1d4ed8; border-radius:.5rem; padding:.6rem 1rem; text-decoration:none; font-weight:600}
+#guide {color:var(--slate)}
+#guide h2 {font-size:1.25rem; margin:1.6rem 0 .6rem; color:var(--navy)}
+#guide p {margin:.75rem 0}
+:is(#guide, .start) a {text-underline-offset:.17em}
+.experiments {list-style:none; display:flex; flex-wrap:wrap; gap:.55rem 1.35rem; padding:0; margin:.85rem 0 1.1rem}
+.experiments span {font:500 .85rem 'DM Mono', monospace; color:#075985}
+.series-card {padding:1.3rem}
+.series-card h3 {margin:.35rem 0}
+.series-card:focus-visible {outline-offset:2px}
+.series-card p {font-size:1rem}
+.series-number {font-weight:600}
+@media (max-width:540px) {
+  .series-nav {gap:.35rem .85rem}
+  .series-nav .series-brand {display:none}
+  .experiments {display:grid; gap:.6rem}
+  .start {align-items:start; flex-direction:column}
+}
+.series-hero h1 span {display:inline-block}
+:lang(zh-CN) .series-hero h1 {font-size:clamp(1.7rem,6vw,3.25rem)}
+:lang(zh-CN) .series-hero h1 span {font-size:.86em}

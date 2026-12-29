@@ -1,0 +1,40 @@
+SysML v2 · Model files / 模型文件
+
+Use one listing at a time. The archive contains independent models for reading
+and editing. Loading the entire folder as a project can cause name collisions.
+Names give the module, language and example number in the order shown online.
+The final example in each module is the locker exercise.
+
+一次只打开一个示例。压缩包中的模型彼此独立，可供阅读和修改。把整个目录作为同一个
+项目加载可能导致名称冲突。文件名依次标明模块、语言和网页中的示例序号。各模块的
+最后一个示例都是套件柜练习。
+
+1. In a fresh SysML v2 project with the standard libraries, open 01-EN-01.sysml.
+2. Change the type after "part motor :" from Motor to Motro. Look for a name error.
+3. Undo that edit. Change Motor[4] to Motor[3]. How many motors now serve two
+   drones? Why can a checker accept this even if the intended answer is eight?
+4. Six motors fit the edited model. The original design still needs eight.
+   Restore the file before the next exercise.
+
+1. 新建加载了标准库的 SysML v2 项目，打开 01-ZH-01.sysml。
+2. 把“part motor :”后面的类型从 Motor 改为 Motro，查看名称解析错误。
+3. 撤销上一步。把 Motor[4] 改为 Motor[3]。两架无人机现在共用几台电机？
+   为什么即使设计意图是八台，检查器仍有可能接受修改后的模型？
+4. 修改后的模型需要六台电机，原设计仍要求八台。继续练习前先恢复原文件。
+
+The files were parsed and statically validated individually with the SysML v2
+Pilot in jupyter-sysml-kernel 0.64.0 and its bundled libraries. Some examples
+need the quantities and units library. No tools or libraries are bundled here.
+Static validation does not execute behaviours, predict performance or test the
+physical system. Keep observations and calculations separate from tool reports.
+
+各文件均用 jupyter-sysml-kernel 0.64.0 中的 SysML v2 试点实现及其配套模型库分别
+解析并进行静态检查。部分示例需要量与单位库。本压缩包不包含工具或模型库。静态
+检查不会执行行为、预测性能或测试实物系统。应将观测与计算结果和工具报告分开记录。
+
+Course / 教程
+https://wrwei.github.io/tutorials/sysml/index.html
+https://wrwei.github.io/tutorials/sysml/index_ZH.html
+
+Original code by Ran Wei. See LICENSE for MIT + NO CLAUDE (MITNC-1.0).
+原创代码作者为 Ran Wei。代码许可条款见 LICENSE。

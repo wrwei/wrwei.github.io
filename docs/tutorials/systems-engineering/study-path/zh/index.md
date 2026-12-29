@@ -39,7 +39,7 @@ template: formal-methods-zh.html
 
 </details>
 
-从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在[套件柜案例](../../../mbse/case_ZH.html#rules)中，追查错误链接和过期结果对 [B 版评审](../../../mbse/MBSE_Module12_Future_ZH.html#lab)的影响。在 [SysML v2](../../../sysml/index_ZH.html) 中建立[需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html)与[验证用例](../../../sysml/SysMLv2_Module9_Verification_ZH.html)模型。自动化[模型检查](../../../mde/module_05_ZH.html)可继续学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。
+从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在[套件柜案例](../../../mbse/case_ZH.html#rules)中，追查错误链接和过期结果对 [B 版评审](../../../mbse/MBSE_Module12_Future_ZH.html#lab)的影响。在 [SysML v2](../../../sysml/index_ZH.html) 中，从套件柜的[时延需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html#practice)追溯到[验证案例](../../../sysml/SysMLv2_Module9_Verification_ZH.html#practice)。其他示例可通过[模型索引](../../../sysml/examples_ZH.html)查找。自动化[模型检查](../../../mde/module_05_ZH.html)可继续学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。
 
 ## 3. 应该资助哪项改进？ {#choice}
 
@@ -151,7 +151,7 @@ template: formal-methods-zh.html
 3. [结构建模](../../../sysml/SysMLv2_Module3_StructureModelling_ZH.html)
 4. [行为建模](../../../sysml/SysMLv2_Module4_BehaviourModelling_ZH.html)
 5. [需求与约束](../../../sysml/SysMLv2_Module5_Requirements_ZH.html)
-6. [用例](../../../sysml/SysMLv2_Module6_Cases_ZH.html)
+6. [用例、分析案例与验证案例](../../../sysml/SysMLv2_Module6_Cases_ZH.html)
 7. [分析与权衡](../../../sysml/SysMLv2_Module7_Analysis_ZH.html)
 8. [变体与配置](../../../sysml/SysMLv2_Module8_Variability_ZH.html)
 9. [验证与确认](../../../sysml/SysMLv2_Module9_Verification_ZH.html)

@@ -1,536 +1,648 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SysML v2 模块 5：需求与约束</title>
+<meta name="description" content="区分义务与假设。追溯约束所针对的主体，检查边界点和刚刚越界时的结果。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module5_Requirements_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 5</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 5 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html" class="active">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module5_Requirements_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 5 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html" aria-current="page"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module5_Requirements_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">目录</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML 桥接</a><a href="#s1"><span class="num">1</span>需求定义</a><a href="#s2"><span class="num">2</span>需求使用与层次</a><a href="#s3"><span class="num">3</span>满足与需求流转</a><a href="#s4"><span class="num">4</span>约束与表达式</a><a href="#s5"><span class="num">5</span>假设与要求约束</a><a href="#s6"><span class="num">6</span>完整示例</a><a href="#s7"><span class="num">7</span>模块总结</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 5：<em>需求与约束</em></h1>
-      <p class="module-lead">如何刻画系统必须做到什么、又必须遵守哪些限制 &#8212; 需求定义、满足关系、约束表达式，以及每个需求关键字在底层如何映射到 KerML 约束层的构造。</p>
-    </div>
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML：需求与约束概念</h2></div>
-<p>SysML v2 的需求与约束建立在 KerML 的<strong>约束（Constraint）</strong>机制之上 &#8212; 这部分语言专门用来表达必须成立的布尔条件。本模块中的每个需求关键字，都是对 KerML 核心层与约束层某个 L1 构造的 SysML L2 特化。</p>
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构造（L1）</th><th>SysML 增加了什么</th></tr></thead><tbody>
-<tr><td><code>requirement def</code></td><td><code>ConstraintDefinition</code>（特化自 <code>Definition</code>)</td><td>在布尔约束之上增加 <code>text</code>、<code>doc</code>、<code>subject</code> 以及需求特有的语义</td></tr>
-<tr><td><code>requirement</code>（使用）</td><td><code>ConstraintUsage</code>（由 <code>ConstraintDefinition</code> 定型的 <code>Feature</code>）</td><td>需求在特定上下文中的一次使用；可嵌套以形成层次结构</td></tr>
-<tr><td><code>subject</code></td><td><code>ConstraintDefinition</code> 上的 <code>Feature</code></td><td>标识被考察的元素；把需求绑定到某个设计元素上</td></tr>
-<tr><td><code>satisfy</code></td><td><code>SatisfyRequirementUsage</code>（特化自 <code>RequirementUsage</code> 与 <code>AssertConstraintUsage</code>）</td><td>断言某个设计元素满足某条需求；用于验证追溯</td></tr>
-<tr><td><code>constraint def</code></td><td><code>ConstraintDefinition</code></td><td>可复用的具名布尔表达式；requirement def 的基类型</td></tr>
-<tr><td><code>constraint</code>（使用）</td><td><code>ConstraintUsage</code></td><td>约束在特定上下文中的一个实例；求值结果为真或假</td></tr>
-<tr><td><code>assume constraint</code></td><td>带 <code>isAssumption = true</code> 的 <code>ConstraintUsage</code></td><td>被假定成立的条件；系统不予验证，但要求约束依赖于它</td></tr>
-<tr><td><code>require constraint</code></td><td>带 <code>isRequired = true</code> 的 <code>ConstraintUsage</code></td><td>在假设成立的前提下必须被保证的条件</td></tr>
-<tr><td><code>doc</code></td><td><code>Documentation</code>（一种 <code>AnnotatingElement</code>）</td><td>可附加到任意元素上的自由文本文档；用于书写需求正文</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 &#8212; 模块 5 的 SysML v2（L2）概念到 KerML（L1）起源的映射</caption></table>
-<div class="callout note"><div class="callout-label">说明</div><p>在 KerML 中，约束是可求值、可断言的布尔表达式。SysML v2 的整套需求框架都构建在此之上：<code>requirement def</code> 本质上就是一个 <code>constraint def</code>，只是额外附加了面向利益相关方的元数据，例如 <code>text</code>、<code>doc</code> 以及 <code>subject</code> 绑定。也就是说，每条需求在内核上都是一个形式化的布尔条件 &#8212; 即使它同时还带有自然语言描述。</p></div>
-
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>需求定义</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>requirement def</code> &#8594; <code>ConstraintDefinition</code>（核心层）</p>
-<p><strong>需求定义</strong>声明一个可复用的需求模板。它为需求命名，可以附加文档文本，也可以包含形式化的约束表达式。这正是前几个模块中「定义 / 使用」模式里的定义一侧。</p>
-<div class="callout analogy"><div class="callout-label">类比</div><p>需求定义就像合同里的条款模板：它陈述一个必须成立的条件，只写一次，然后在具体场景中被引用（使用）。<code>doc</code> 字符串是给人看的说明文字，<code>require constraint</code> 则是机器可校验的条件。</p></div>
-
-<h3>带 doc 字符串的基本需求</h3>
-<p>最简单的写法是给一个具名需求定义附上 <code>doc</code> 字符串，用来承载系统工程中传统的「应当（shall）」式陈述：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> MaxSpeedReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall not exceed a maximum speed of 250 km/h</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">         under normal operating conditions. */</td></tr>
-<tr><td class="ln">4</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>带属性的结构化需求</h3>
-<p>需求可以像零件定义一样携带带类型的属性。需求定义体内的 <code>attribute</code> 关键字声明的是参数，它们在需求被使用时才被绑定：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> SpeedLimitReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall not exceed the specified speed limit. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> maxSpeed : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { vehicle.currentSpeed &lt;= maxSpeed }</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">提示</div><p>请始终为需求定义声明 <code>subject</code>。它明确指出该需求作用于哪个设计元素，使满足关系不产生歧义，也让工具能够自动建立需求到设计的追溯。</p></div>
-
-<h3>需求标识符</h3>
-<p>需求可以带一个简短标识符以便追溯。SysML v2 为此提供了<em>短名</em>语法（尖括号写法）：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> &lt;<span class="st">&#x27;REQ-BRK-001&#x27;</span>&gt; BrakingDistanceReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall achieve full stop within 40 metres</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">         <span class="kw">from</span> <span class="nu">100</span> km/h on a dry surface. */</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">attribute</span> surfaceCondition : SurfaceType;</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>需求使用与层次</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>requirement</code>（使用）&#8594; <code>ConstraintUsage</code>（由 <code>ConstraintDefinition</code> 定型的 Feature）</p>
-<p><strong>需求使用</strong>是需求定义在具体上下文中的实例化。与零件、动作的「定义 / 使用」划分一样：定义是可复用的模板，使用则把它绑定到具体的取值和设计元素上。</p>
-
-<h3>简单的需求使用</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">package</span> VehicleRequirements {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">requirement</span> maxSpeedReq : SpeedLimitReq {</td></tr>
-<tr><td class="ln">3</td><td class="lc">        <span class="kw">subject</span> vehicle : SportsCar;</td></tr>
-<tr><td class="ln">4</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> maxSpeed = <span class="nu">250</span> [km/h];</td></tr>
-<tr><td class="ln">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>把需求嵌套成层次结构</h3>
-<p>需求可以嵌套，形成分解层次。父需求包含子需求，表示只有当全部子需求都成立时，父需求才被满足：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> VehicleSafetyReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall meet all safety requirements. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">requirement</span> brakingReq : BrakingDistanceReq {</td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Braking sub-requirement. */</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln">8</td><td class="lc"></td></tr>
-<tr><td class="ln">9</td><td class="lc">    <span class="kw">requirement</span> stabilityReq : StabilityControlReq {</td></tr>
-<tr><td class="ln">10</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Stability control sub-requirement. */</span></td></tr>
-<tr><td class="ln">11</td><td class="lc">    }</td></tr>
-<tr><td class="ln">12</td><td class="lc"></td></tr>
-<tr><td class="ln">13</td><td class="lc">    <span class="kw">requirement</span> airbagReq : AirbagDeploymentReq {</td></tr>
-<tr><td class="ln">14</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Airbag deployment sub-requirement. */</span></td></tr>
-<tr><td class="ln">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln">16</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">说明</div><p>需求嵌套表达的是<em>包含</em>，不是特化。子需求是父需求的一个特征，因此只有全部子需求成立时父需求才成立。这与结构建模中组合零件的机制一致：整体包含部件。</p></div>
-
-<h3>在层次结构中传递 subject 绑定</h3>
-<p>当父需求声明了 <code>subject</code>，子需求会继承这个绑定，除非自己覆盖它。这保证所有子需求都作用在同一个设计元素上：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> PowertrainReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">subject</span> powertrain : Powertrain;</td></tr>
-<tr><td class="ln">3</td><td class="lc"></td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">requirement</span> torqueReq {</td></tr>
-<tr><td class="ln">5</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Peak torque shall exceed 400 Nm. */</span></td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> { powertrain.peakTorque &gt;= <span class="nu">400</span> [N*m] }</td></tr>
-<tr><td class="ln">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln">8</td><td class="lc"></td></tr>
-<tr><td class="ln">9</td><td class="lc">    <span class="kw">requirement</span> efficiencyReq {</td></tr>
-<tr><td class="ln">10</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Overall efficiency shall be at least 92%. */</span></td></tr>
-<tr><td class="ln">11</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> { powertrain.efficiency &gt;= <span class="nu">0.92</span> }</td></tr>
-<tr><td class="ln">12</td><td class="lc">    }</td></tr>
-<tr><td class="ln">13</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>满足与需求流转</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>satisfy</code> &#8594; <code>SatisfyRequirementUsage</code>（特化自 <code>RequirementUsage</code> 与 <code>AssertConstraintUsage</code>）</p>
-<p><strong>满足（satisfy）</strong>关系（写作 <code>assert satisfy</code>）断言某个设计元素达成了某条需求。它是需求域与设计域之间最主要的追溯链路。需求流转（由系统需求导出子系统需求）则通过<strong>特化</strong>（<code>specializes</code>）实现，SysML v2 没有单独的 <code>derive</code> 关键字。</p>
-
-<h3>satisfy：把需求连到设计上</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> BrakingSystem;</td></tr>
-<tr><td class="ln">2</td><td class="lc"></td></tr>
-<tr><td class="ln">3</td><td class="lc"><span class="kw">part</span> vehicle : Vehicle {</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">part</span> brakes : BrakingSystem;</td></tr>
-<tr><td class="ln">5</td><td class="lc"></td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="cm">// Assert that the braking system satisfies the braking requirement</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> brakingReq by brakes;</td></tr>
-<tr><td class="ln">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout analogy"><div class="callout-label">类比</div><p>可以把 <code>satisfy</code> 想成在检查清单上签字确认。需求是清单条目（「制动距离应小于 40 米」），设计元素（制动系统）是真正提供该能力的东西，而 <code>satisfy</code> 链接就是你确认两者对得上的那个签名。</p></div>
-
-<h3>多重满足</h3>
-<p>一个设计元素可以满足多条需求，一条需求也可以由多个元素协同满足：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">part</span> vehicle : Vehicle {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">part</span> brakes   : BrakingSystem;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">part</span> esc      : ElectronicStabilityControl;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">part</span> airbags  : AirbagSystem;</td></tr>
-<tr><td class="ln">5</td><td class="lc"></td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> brakingReq   by brakes;</td></tr>
-<tr><td class="ln">7</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> stabilityReq by esc;</td></tr>
-<tr><td class="ln">8</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> airbagReq    by airbags;</td></tr>
-<tr><td class="ln">9</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>用特化实现需求流转</h3>
-<p>需求流转（由系统需求导出子系统需求）使用 <code>specializes</code> 实现。子需求继承父需求的全部约束，并可以追加新约束或收紧已有约束：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> SystemSafetyReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The system shall prevent unintended acceleration. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">}</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> ThrottleSafetyReq <span class="kw">specializes</span> SystemSafetyReq {</td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The throttle controller shall return to idle</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">         within <span class="nu">200</span> ms of brake pedal activation. */</td></tr>
-<tr><td class="ln">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p><code>assert satisfy</code> 与 <code>specializes</code> 用途不同。<code>assert satisfy</code> 把需求连到实现它的<em>设计元素</em>上；需求之间的 <code>specializes</code> 表达的是需求流转 &#8212; 子需求细化并继承父需求的约束。混用两者会破坏整条追溯链。</p></div>
-
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>约束与表达式</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>constraint def</code> &#8594; <code>ConstraintDefinition</code>；&nbsp;<code>constraint</code> &#8594; <code>ConstraintUsage</code></p>
-<p><strong>约束</strong>是一个求值为真或假的布尔表达式。约束是需求的形式化骨架：<code>doc</code> 字符串承载人可读的意图，约束则承载机器可校验的条件。每个 <code>requirement def</code> 本身就是一个特化的 <code>constraint def</code>。</p>
-
-<h3>定义约束</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">constraint</span> <span class="kw">def</span> TemperatureRange {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">attribute</span> temp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> minTemp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">attribute</span> maxTemp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    temp &gt;= minTemp <span class="kw">and</span> temp &lt;= maxTemp</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>在零件上使用约束</h3>
-<p>约束可以施加在结构元素上，用来断言在系统整个生命周期内都必须成立的不变式：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">attribute</span> operatingTemp : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> coolantTemp   : ISQ::TemperatureValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">constraint</span> tempLimit : TemperatureRange {</td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> temp    = operatingTemp;</td></tr>
-<tr><td class="ln">7</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> minTemp = <span class="nu">343.15</span> [K];  <span class="cm">// 70 &#176;C</span></td></tr>
-<tr><td class="ln">8</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> maxTemp = <span class="nu">393.15</span> [K];  <span class="cm">// 120 &#176;C</span></td></tr>
-<tr><td class="ln">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln">10</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>带运算符的约束表达式</h3>
-<p>SysML v2 为约束提供了丰富的表达式语言，包含算术、比较和逻辑运算符：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">constraint</span> <span class="kw">def</span> PowerBudget {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">attribute</span> totalPower     : ISQ::PowerValue;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">attribute</span> maxPower       : ISQ::PowerValue;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">attribute</span> safetyMargin   : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln">5</td><td class="lc">    totalPower &lt;= maxPower * (<span class="nu">1.0</span> - safetyMargin)</td></tr>
-<tr><td class="ln">6</td><td class="lc">}</td></tr>
-<tr><td class="ln">7</td><td class="lc"></td></tr>
-<tr><td class="ln">8</td><td class="lc"><span class="kw">constraint</span> <span class="kw">def</span> MassBalance {</td></tr>
-<tr><td class="ln">9</td><td class="lc">    <span class="kw">attribute</span> dryMass    : ISQ::MassValue;</td></tr>
-<tr><td class="ln">10</td><td class="lc">    <span class="kw">attribute</span> fuelMass   : ISQ::MassValue;</td></tr>
-<tr><td class="ln">11</td><td class="lc">    <span class="kw">attribute</span> payloadMass: ISQ::MassValue;</td></tr>
-<tr><td class="ln">12</td><td class="lc">    <span class="kw">attribute</span> maxTakeoff : ISQ::MassValue;</td></tr>
-<tr><td class="ln">13</td><td class="lc">    dryMass + fuelMass + payloadMass &lt;= maxTakeoff</td></tr>
-<tr><td class="ln">14</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">说明</div><p>约束表达式在 KerML 表达式框架内求值，支持标准算术运算符（<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>）、比较运算符（<code>&lt;</code>、<code>&lt;=</code>、<code>></code>、<code>>=</code>、<code>==</code>）以及逻辑运算符（<code>and</code>、<code>or</code>、<code>not</code>、<code>implies</code>）。表达式可以引用从约束所在作用域出发、经点号可达的任意特征。</p></div>
-
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>假设与要求约束</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>assume constraint</code> &#8594; <code>isAssumption = true</code> 的 <code>ConstraintUsage</code>；&nbsp;<code>require constraint</code> &#8594; <code>isRequired = true</code> 的 <code>ConstraintUsage</code></p>
-<p>SysML v2 把需求内部的约束分成两类：<strong>假设</strong>（被视为理所当然成立的条件）与<strong>要求约束</strong>（必须被保证的条件）。这种区分对应契约式编程的思路：只要假设成立，要求约束就必须被满足。</p>
-
-<h3>assume 与 require 的区别</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> BrakingPerformanceReq {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40 m from 100 km/h. */</span></td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">4</td><td class="lc"></td></tr>
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">assume</span> <span class="kw">constraint</span> dryRoad {</td></tr>
-<tr><td class="ln">6</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Surface friction coefficient is at least 0.7. */</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">        vehicle.surface.frictionCoeff &gt;= <span class="nu">0.7</span></td></tr>
-<tr><td class="ln">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln">9</td><td class="lc"></td></tr>
-<tr><td class="ln">10</td><td class="lc">    <span class="kw">assume</span> <span class="kw">constraint</span> normalLoad {</td></tr>
-<tr><td class="ln">11</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle mass does not exceed gross vehicle weight. */</span></td></tr>
-<tr><td class="ln">12</td><td class="lc">        vehicle.totalMass &lt;= vehicle.grossVehicleWeight</td></tr>
-<tr><td class="ln">13</td><td class="lc">    }</td></tr>
-<tr><td class="ln">14</td><td class="lc"></td></tr>
-<tr><td class="ln">15</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> stopDistance {</td></tr>
-<tr><td class="ln">16</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Stopping distance from 100 km/h shall not exceed 40 m. */</span></td></tr>
-<tr><td class="ln">17</td><td class="lc">        vehicle.stoppingDistance(<span class="nu">100</span> [km/h]) &lt;= <span class="nu">40</span> [m]</td></tr>
-<tr><td class="ln">18</td><td class="lc">    }</td></tr>
-<tr><td class="ln">19</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout analogy"><div class="callout-label">类比</div><p>可以类比一份保修合同。<code>assume constraint</code> 列出保修生效的前提（「正常使用、干燥路面、不超载」）；<code>require constraint</code> 则是在这些前提成立时厂商所作的保证（「制动距离小于 40 米」）。一旦违反了假设，保证即告失效。</p></div>
-
-<h3>动作的前置条件与后置条件</h3>
-<p><code>assume</code> 和 <code>require constraint</code> 是需求体内的条目 &#8212; 它们不能直接写在 <code>action def</code> 里。要为动作表达前置条件与后置条件，应当写一个以该动作为 <strong>subject</strong> 的需求：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> EmergencyBrakeContract {</td></tr>
-
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">subject</span> brake : EmergencyBrake;</td></tr>
-
-<tr><td class="ln">3</td><td class="lc"></td></tr>
-
-<tr><td class="ln">4</td><td class="lc">    <span class="cm">// Precondition: vehicle must be moving</span></td></tr>
-
-<tr><td class="ln">5</td><td class="lc">    <span class="kw">assume</span> <span class="kw">constraint</span> {</td></tr>
-
-<tr><td class="ln">6</td><td class="lc">        brake.vehicle.speed &gt; <span class="nu">0</span> [km/h]</td></tr>
-
-<tr><td class="ln">7</td><td class="lc">    }</td></tr>
-
-<tr><td class="ln">8</td><td class="lc"></td></tr>
-
-<tr><td class="ln">9</td><td class="lc">    <span class="cm">// Postcondition: vehicle must be stopped</span></td></tr>
-
-<tr><td class="ln">10</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-
-<tr><td class="ln">11</td><td class="lc">        brake.vehicle.speed == <span class="nu">0</span> [km/h]</td></tr>
-
-<tr><td class="ln">12</td><td class="lc">    }</td></tr>
-
-<tr><td class="ln">13</td><td class="lc">}</td></tr>
-
-<tr><td class="ln">14</td><td class="lc"></td></tr>
-
-<tr><td class="ln">15</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EmergencyBrake {</td></tr>
-
-<tr><td class="ln">16</td><td class="lc">    <span class="kw">in</span> <span class="kw">part</span> vehicle : Vehicle;</td></tr>
-
-<tr><td class="ln">17</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p><code>assume constraint</code> <em>不会</em>被系统验证 &#8212; 它只是声明「环境或上下文应当提供这个条件」。如果你需要系统<em>保证</em>某个条件，请使用 <code>require constraint</code>。把要求约束误写成假设，会在验证覆盖上留下缺口。</p></div>
-
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>完整示例</h2></div>
-<p>下面的模型综合了前五节的全部内容：一个车辆制动系统，包含需求定义、层次分解、满足关系、形式化约束，以及假设与保证的分离。</p>
-<pre class="lined"><code><table>
-<tr><td class="ln">1</td><td class="lc"><span class="kw">package</span> VehicleBrakingRequirements {</td></tr>
-<tr><td class="ln">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln">5</td><td class="lc"></td></tr>
-<tr><td class="ln">6</td><td class="lc">    <span class="cm">// ── Structure (from earlier modules) ────────────────────</span></td></tr>
-<tr><td class="ln">7</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln">8</td><td class="lc">        <span class="kw">attribute</span> totalMass : ISQ::MassValue;</td></tr>
-<tr><td class="ln">9</td><td class="lc">        <span class="kw">attribute</span> speed     : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln">10</td><td class="lc">    }</td></tr>
-<tr><td class="ln">11</td><td class="lc"></td></tr>
-<tr><td class="ln">12</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakingSystem {</td></tr>
-<tr><td class="ln">13</td><td class="lc">        <span class="kw">attribute</span> brakingForce    : ISQ::ForceValue;</td></tr>
-<tr><td class="ln">14</td><td class="lc">        <span class="kw">attribute</span> responseTime    : ISQ::TimeValue;</td></tr>
-<tr><td class="ln">15</td><td class="lc">        <span class="kw">attribute</span> thermalCapacity : ISQ::EnergyValue;</td></tr>
-<tr><td class="ln">16</td><td class="lc">    }</td></tr>
-<tr><td class="ln">17</td><td class="lc"></td></tr>
-<tr><td class="ln">18</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> ABSController;</td></tr>
-<tr><td class="ln">19</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakeActuator;</td></tr>
-<tr><td class="ln">20</td><td class="lc"></td></tr>
-<tr><td class="ln">21</td><td class="lc">    <span class="cm">// ── Constraints (reusable boolean expressions) ──────────</span></td></tr>
-<tr><td class="ln">22</td><td class="lc">    <span class="kw">constraint</span> <span class="kw">def</span> MaxStoppingDistance {</td></tr>
-<tr><td class="ln">23</td><td class="lc">        <span class="kw">attribute</span> distance : ISQ::LengthValue;</td></tr>
-<tr><td class="ln">24</td><td class="lc">        <span class="kw">attribute</span> limit    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln">25</td><td class="lc">        distance &lt;= limit</td></tr>
-<tr><td class="ln">26</td><td class="lc">    }</td></tr>
-<tr><td class="ln">27</td><td class="lc"></td></tr>
-<tr><td class="ln">28</td><td class="lc">    <span class="kw">constraint</span> <span class="kw">def</span> ResponseTimeLimit {</td></tr>
-<tr><td class="ln">29</td><td class="lc">        <span class="kw">attribute</span> actual : ISQ::TimeValue;</td></tr>
-<tr><td class="ln">30</td><td class="lc">        <span class="kw">attribute</span> limit  : ISQ::TimeValue;</td></tr>
-<tr><td class="ln">31</td><td class="lc">        actual &lt;= limit</td></tr>
-<tr><td class="ln">32</td><td class="lc">    }</td></tr>
-<tr><td class="ln">33</td><td class="lc"></td></tr>
-<tr><td class="ln">34</td><td class="lc">    <span class="cm">// ── Requirement definitions ─────────────────────────────</span></td></tr>
-<tr><td class="ln">35</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> &lt;<span class="st">&#x27;REQ-BRK-000&#x27;</span>&gt; BrakingSafetyReq {</td></tr>
-<tr><td class="ln">36</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* The braking system shall ensure safe deceleration</span></td></tr>
-<tr><td class="ln">37</td><td class="lc">             under <span class="kw">all</span> normal operating conditions. */</td></tr>
-<tr><td class="ln">38</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln">39</td><td class="lc"></td></tr>
-<tr><td class="ln">40</td><td class="lc">        <span class="cm">// ── Child: stopping distance ──</span></td></tr>
-<tr><td class="ln">41</td><td class="lc">        <span class="kw">requirement</span> &lt;<span class="st">&#x27;REQ-BRK-001&#x27;</span>&gt; stopDistReq {</td></tr>
-<tr><td class="ln">42</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Full stop within 40 m from 100 km/h. */</span></td></tr>
-<tr><td class="ln">43</td><td class="lc"></td></tr>
-<tr><td class="ln">44</td><td class="lc">            <span class="kw">assume</span> <span class="kw">constraint</span> drySurface {</td></tr>
-<tr><td class="ln">45</td><td class="lc">                vehicle.surface.frictionCoeff &gt;= <span class="nu">0.7</span></td></tr>
-<tr><td class="ln">46</td><td class="lc">            }</td></tr>
-<tr><td class="ln">47</td><td class="lc"></td></tr>
-<tr><td class="ln">48</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> : MaxStoppingDistance {</td></tr>
-<tr><td class="ln">49</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> distance = vehicle.stoppingDistance;</td></tr>
-<tr><td class="ln">50</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> limit    = <span class="nu">40</span> [m];</td></tr>
-<tr><td class="ln">51</td><td class="lc">            }</td></tr>
-<tr><td class="ln">52</td><td class="lc">        }</td></tr>
-<tr><td class="ln">53</td><td class="lc"></td></tr>
-<tr><td class="ln">54</td><td class="lc">        <span class="cm">// ── Child: response time ──</span></td></tr>
-<tr><td class="ln">55</td><td class="lc">        <span class="kw">requirement</span> &lt;<span class="st">&#x27;REQ-BRK-002&#x27;</span>&gt; responseTimeReq {</td></tr>
-<tr><td class="ln">56</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Brake actuation shall begin within 150 ms</span></td></tr>
-<tr><td class="ln">57</td><td class="lc">                 of pedal input. */</td></tr>
-<tr><td class="ln">58</td><td class="lc"></td></tr>
-<tr><td class="ln">59</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> : ResponseTimeLimit {</td></tr>
-<tr><td class="ln">60</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> actual = vehicle.brakes.responseTime;</td></tr>
-<tr><td class="ln">61</td><td class="lc">                <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> limit  = <span class="nu">0.15</span> [s];</td></tr>
-<tr><td class="ln">62</td><td class="lc">            }</td></tr>
-<tr><td class="ln">63</td><td class="lc">        }</td></tr>
-<tr><td class="ln">64</td><td class="lc"></td></tr>
-<tr><td class="ln">65</td><td class="lc">        <span class="cm">// ── Child: thermal endurance ──</span></td></tr>
-<tr><td class="ln">66</td><td class="lc">        <span class="kw">requirement</span> &lt;<span class="st">&#x27;REQ-BRK-003&#x27;</span>&gt; thermalReq {</td></tr>
-<tr><td class="ln">67</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Brakes shall sustain 10 consecutive emergency stops</span></td></tr>
-<tr><td class="ln">68</td><td class="lc">                 without fade below <span class="nu">80</span>% effectiveness. */</td></tr>
-<tr><td class="ln">69</td><td class="lc"></td></tr>
-<tr><td class="ln">70</td><td class="lc">            <span class="kw">assume</span> <span class="kw">constraint</span> normalAmbient {</td></tr>
-<tr><td class="ln">71</td><td class="lc">                vehicle.ambientTemp &gt;= <span class="nu">253.15</span> [K] <span class="kw">and</span>  <span class="cm">// -20 &#176;C</span></td></tr>
-<tr><td class="ln">72</td><td class="lc">                vehicle.ambientTemp &lt;= <span class="nu">318.15</span> [K]  <span class="cm">// 45 &#176;C</span></td></tr>
-<tr><td class="ln">73</td><td class="lc">            }</td></tr>
-<tr><td class="ln">74</td><td class="lc"></td></tr>
-<tr><td class="ln">75</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln">76</td><td class="lc">                vehicle.brakes.fadeAfterRepeatedStops(<span class="nu">10</span>) &gt;= <span class="nu">0.80</span></td></tr>
-<tr><td class="ln">77</td><td class="lc">            }</td></tr>
-<tr><td class="ln">78</td><td class="lc">        }</td></tr>
-<tr><td class="ln">79</td><td class="lc">    }</td></tr>
-<tr><td class="ln">80</td><td class="lc"></td></tr>
-<tr><td class="ln">81</td><td class="lc">    <span class="cm">// ── Specialised requirement: ABS-specific ──────────────</span></td></tr>
-<tr><td class="ln">82</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> &lt;<span class="st">&#x27;REQ-ABS-001&#x27;</span>&gt; ABSActivationReq <span class="kw">specializes</span> BrakingSafetyReq {</td></tr>
-<tr><td class="ln">83</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* ABS shall modulate brake pressure at 15 Hz minimum</span></td></tr>
-<tr><td class="ln">84</td><td class="lc">             when wheel slip exceeds <span class="nu">10</span>%. */</td></tr>
-<tr><td class="ln">85</td><td class="lc">        <span class="kw">subject</span> abs : ABSController;</td></tr>
-<tr><td class="ln">86</td><td class="lc">        <span class="cm">// flow-down via specializes (declared above)</span></td></tr>
-<tr><td class="ln">87</td><td class="lc"></td></tr>
-<tr><td class="ln">88</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln">89</td><td class="lc">            abs.modulationFrequency &gt;= <span class="nu">15</span> [Hz]</td></tr>
-<tr><td class="ln">90</td><td class="lc">        }</td></tr>
-<tr><td class="ln">91</td><td class="lc">    }</td></tr>
-<tr><td class="ln">92</td><td class="lc"></td></tr>
-<tr><td class="ln">93</td><td class="lc">    <span class="cm">// ── Satisfaction: linking design to requirements ────────</span></td></tr>
-<tr><td class="ln">94</td><td class="lc">    <span class="kw">part</span> testVehicle : Vehicle {</td></tr>
-<tr><td class="ln">95</td><td class="lc">        <span class="kw">part</span> brakes     : BrakingSystem;</td></tr>
-<tr><td class="ln">96</td><td class="lc">        <span class="kw">part</span> absCtrl    : ABSController;</td></tr>
-<tr><td class="ln">97</td><td class="lc">        <span class="kw">part</span> actuators  : BrakeActuator;</td></tr>
-<tr><td class="ln">98</td><td class="lc"></td></tr>
-<tr><td class="ln">99</td><td class="lc">        <span class="kw">assert</span> <span class="kw">satisfy</span> <span class="kw">requirement</span> : BrakingSafetyReq by brakes;</td></tr>
-<tr><td class="ln">100</td><td class="lc">        <span class="kw">assert</span> <span class="kw">satisfy</span> <span class="kw">requirement</span> : ABSActivationReq by absCtrl;</td></tr>
-<tr><td class="ln">101</td><td class="lc">    }</td></tr>
-<tr><td class="ln">102</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>该模型演示了：带 <code>doc</code> 字符串与标识符的 <strong>requirement def</strong>、<strong>需求的层次分解</strong>（父需求 BrakingSafetyReq 下含三条子需求）、<strong>assume</strong> 与 <strong>require constraint</strong> 的分离、<strong>可复用的约束定义</strong>（MaxStoppingDistance、ResponseTimeLimit）、用 <strong>specializes</strong> 实现需求流转（ABSActivationReq 特化 BrakingSafetyReq），以及把需求连到设计元素的 <strong>assert satisfy</strong> 链接。</p>
-
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 起源</th><th>关键规则</th></tr></thead><tbody>
-<tr><td><code>requirement def</code></td><td><code>ConstraintDefinition</code></td><td>可复用的需求模板，带 doc、subject 与形式化约束</td></tr>
-<tr><td><code>requirement</code>（使用）</td><td><code>ConstraintUsage</code></td><td>在具体上下文中实例化 requirement def；可嵌套形成层次</td></tr>
-<tr><td><code>subject</code></td><td><code>ConstraintDefinition</code> 上的 Feature</td><td>标识该需求所作用的设计元素</td></tr>
-<tr><td><code>doc</code></td><td><code>Documentation</code></td><td>可附加到任意模型元素上的人可读文字</td></tr>
-<tr><td><code>satisfy</code></td><td><code>SatisfyRequirementUsage</code></td><td>把设计元素连到它所实现的需求；最主要的追溯链路</td></tr>
-<tr><td><code>specializes</code>（需求之间）</td><td><code>Subclassification</code></td><td>需求流转：子需求继承并收紧父需求的约束</td></tr>
-<tr><td><code>constraint def</code></td><td><code>ConstraintDefinition</code></td><td>具名布尔表达式；requirement def 的基类型</td></tr>
-<tr><td><code>constraint</code>（使用）</td><td><code>ConstraintUsage</code></td><td>施加于特定元素的约束实例；求值为真 / 假</td></tr>
-<tr><td><code>assume constraint</code></td><td><code>ConstraintUsage</code>（isAssumption）</td><td>被视为理所当然的条件；不验证，但被依赖</td></tr>
-<tr><td><code>require constraint</code></td><td><code>ConstraintUsage</code>（isRequired）</td><td>在假设成立的前提下必须被保证的条件</td></tr>
-<tr><td>需求层次</td><td>组合特征（Composite Features）</td><td>需求嵌套意味着：只有全部子需求成立，父需求才成立</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &#8212; 模块 5 的概念及其 KerML 起源</caption></table>
-<div class="next-box"><div class="next-label">下一模块</div><p>模块 6 &#8212; 用例 &#8212; 用例定义、目标需求，以及如何围绕需求组织分析用例与验证用例。</p></div>
-  </main>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 谓词到 SysML 需求</a>
+    <a href="#s1"><span class="num">1</span>需求定义</a>
+    <a href="#s2"><span class="num">2</span>需求使用与层次</a>
+    <a href="#s3"><span class="num">3</span>需求满足、特化与派生</a>
+    <a href="#s4"><span class="num">4</span>约束与表达式</a>
+    <a href="#s5"><span class="num">5</span>假设与必须满足的约束</a>
+    <a href="#s6"><span class="num">6</span>完整示例 · 制动仿真报告</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 5</div>
+  <h1 class="module-title">需求与约束</h1>
+  <p class="module-lead">区分义务与假设。追溯约束所针对的主体，检查边界点和刚刚越界时的结果。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module2_CoreLanguage_ZH.html">预备知识 · 核心语言概念</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m5">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 谓词到 SysML 需求</a>
+    <a href="#s1"><span class="num">1</span>需求定义</a>
+    <a href="#s2"><span class="num">2</span>需求使用与层次</a>
+    <a href="#s3"><span class="num">3</span>需求满足、特化与派生</a>
+    <a href="#s4"><span class="num">4</span>约束与表达式</a>
+    <a href="#s5"><span class="num">5</span>假设与必须满足的约束</a>
+    <a href="#s6"><span class="num">6</span>完整示例 · 制动仿真报告</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header">
+  <span class="section-num">★</span>
+  <h2>从 KerML 谓词到 SysML 需求</h2>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; 授权协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<p>仿真记录显示，车辆的制动距离为 39 m。是否满足 40 m 的距离上限？比较大小很容易，判断这条上限是否适用却需要更多信息。路面是否干燥？初速度是否为 100 km/h？需求针对哪次仿真？模型是否断言某次仿真满足这项需求？</p>
+<p>KerML 提供谓词和布尔表达式。SysML 中的 <code>ConstraintDefinition</code> 既是发生体定义，也是 KerML 谓词。<code>RequirementDefinition</code> 是它的特化。需求引入了适用对象，并将假设和必须满足的条件分开。参见 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=82">KerML 第 7.4.8.4–7.4.8.5 节</a>、<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=157">SysML 第 7.20.1 节</a>和 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=389">SysML 第 8.3.21.8 节</a>。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="各构造的作用">
+<table>
+<caption class="caption">各构造的作用</caption>
+<thead><tr><th scope="col">SysML 记法</th><th scope="col">要问的问题</th><th scope="col">在本例中的含义</th></tr></thead><tbody>
+<tr><td><code>constraint def</code></td><td>可以复用什么规则？</td><td>距离是否小于或等于上限？</td></tr>
+<tr><td><code>constraint</code></td><td>比较哪两个值？</td><td>记录的距离和规定的上限。</td></tr>
+<tr><td><code>requirement def</code></td><td>何时必须满足规则？</td><td>对指定的对象，在假设成立时。</td></tr>
+<tr><td><code>requirement</code></td><td>在哪个场合应用？</td><td>某份规格说明中的一项需求使用。</td></tr>
+<tr><td><code>satisfy</code></td><td>模型作出了什么断言？</td><td>指定的特征满足这项需求。</td></tr>
+</tbody></table>
+</div>
+<div class="callout note"><div class="callout-label">示例范围</div><p>车辆、记录和阈值均为虚构。每段代码都可以配合标准库单独阅读和检查。下文的数值结果由给定数据手算得出。仅靠解析器或模型校验器无法证明车辆的实际性能。</p></div>
+
+<span class="section-anchor" id="s1"></span>
+<div class="section-header">
+  <span class="section-num">1</span>
+  <h2>需求定义</h2>
+</div>
+<h3>先写清楚需求</h3>
+<p>用 <code>requirement def</code> 给可复用的规则命名，用 <code>doc</code> 文档注释记录非形式化需求。这里规定仿真车辆的最高车速不得超过 250 km/h。读者看得懂上限，注释中的数字却不会参与比较。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 第 7.21.2 节</a>区分了需求文档和形式化条件。</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">05-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedStatement {
+    requirement def MaxSpeedReq {
+        doc /* The simulated vehicle shall have a top speed
+               of at most 250 km/h. */
+    }
+}</code></pre>
+</figure>
+<h3>指定需求对象和上限的类型</h3>
+<p><code>subject</code> 是输入参数，须排在其他参数之前。若没有声明或继承更具体的对象参数，标准库提供的默认参数名为 <code>subj</code>，类型为 <code>Anything</code>。指定 <code>Vehicle</code> 后，表达式可以引用 <code>vehicle.topSpeed</code>。没有方向标记的属性 <code>maxSpeed</code> 保存可配置的上限。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=166">SysML 第 7.21.2 节</a>。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">05-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedRule {
+    part def Vehicle {
+        attribute topSpeed : ISQ::SpeedValue;
+    }
+    requirement def MaxSpeedReq {
+        subject vehicle : Vehicle[1];
+        attribute maxSpeed : ISQ::SpeedValue;
+        require constraint { vehicle.topSpeed &lt;= maxSpeed }
+    }
+}</code></pre>
+</figure>
+<p>比较符 <code>&lt;=</code> 包含相等的情形，两边的量都是速度。这条规则约束模型中的最高车速。若换成某一时刻的车速，比较所回答的问题就变了。</p>
+<h3>标识需求并界定适用条件</h3>
+<p>需求的短名也用作需求标识符。在 <code>&lt;'REQ-BRK-001'&gt;</code> 中，加引号就能在名称中使用连字符。长名 <code>BrakingDistanceReq</code> 描述规则的内容。这里的需求对象是一条仿真记录，因此路面条件、初速度和制动距离都来自同一次仿真。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=49">SysML 第 7.2.2 节</a>和 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 第 7.21.2 节</a>。</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">05-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package StopRule {
+    private import SI::*;
+    private import ScalarValues::Boolean;
+
+    part def Run {
+        attribute dry : Boolean;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+    }
+    requirement def &lt;'REQ-BRK-001'&gt; BrakingDistanceReq {
+        doc /* In a dry run from 100 km/h, the simulated vehicle
+               shall stop within 40 m. */
+        subject run : Run[1];
+        assume constraint { run.dry and run.initialSpeed == 100[km/h] }
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+}</code></pre>
+</figure>
+<p><code>assume constraint</code> 给出规则的适用条件。条件成立时，<code>require constraint</code> 要求制动距离不超过 40 m。<code>==</code> 检查仿真输入是否恰好等于 100 km/h。若研究允许初速度在某个区间内变化，就应明确写出区间。</p>
+
+<span class="section-anchor" id="s2"></span>
+<div class="section-header">
+  <span class="section-num">2</span>
+  <h2>需求使用与层次</h2>
+</div>
+<h3>同一定义，两个上限</h3>
+<p><code>sportTarget : MaxSpeedReq</code> 中的冒号指明所用的定义。<code>:&gt;&gt;</code> 重定义继承的属性，<code>=</code> 在本次使用中绑定属性值。原定义仍可复用。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML 第 7.6.3 节</a>和 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">SysML 第 7.13.4 节</a>。</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">05-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedTargets {
+    private import SI::*;
+
+    part def Vehicle {
+        attribute topSpeed : ISQ::SpeedValue;
+    }
+    requirement def MaxSpeedReq {
+        subject vehicle : Vehicle[1];
+        attribute maxSpeed : ISQ::SpeedValue;
+        require constraint { vehicle.topSpeed &lt;= maxSpeed }
+    }
+    requirement sportTarget : MaxSpeedReq[1] {
+        attribute :&gt;&gt; maxSpeed = 250[km/h];
+    }
+    requirement touringTarget : MaxSpeedReq[1] {
+        attribute :&gt;&gt; maxSpeed = 180[km/h];
+    }
+}</code></pre>
+</figure>
+<p>若最高车速为 200 km/h，则满足 250 km/h 的上限，却超过了 180 km/h 的上限。模型已配置两项目标，尚未为其中任何一项指定具体车辆。</p>
+<h3>检查同一对象的多项属性</h3>
+<p>嵌套在需求内部的组合型需求使用，会自动成为父需求必须满足的约束。子需求没有显式声明对象时，默认与父需求共用同一对象。所以下面两项检查针对同一次仿真。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=167">SysML 第 7.21.2 节</a>。</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">05-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package RunChecks {
+    private import SI::*;
+
+    part def Run {
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute responseTime : ISQ::DurationValue;
+    }
+    requirement def RunTargets {
+        subject run : Run[1];
+        requirement distanceCheck {
+            require constraint { run.stoppingDistance &lt;= 40[m] }
+        }
+        requirement timeCheck {
+            require constraint { run.responseTime &lt;= 0.15[s] }
+        }
+    }
+    requirement baseline : RunTargets[1];
+}</code></pre>
+</figure>
+<p>若制动距离为 39 m，响应时间为 0.16 s，则距离达标而时间超限。这里没有假设限制适用范围，因此父需求不满足。把一次仿真的距离和另一次的响应时间拼在一起，证据就变了。</p>
+<h3>检查部件时显式切换对象</h3>
+<p>车辆包含动力总成。内层需求以动力总成为对象，因此将其对象参数绑定到 <code>vehicle.drive</code>。这样，转矩和效率都针对这一具体部件检查。</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">05-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package DriveChecks {
+    private import SI::*;
+    private import ScalarValues::Real;
+
+    part def Powertrain {
+        attribute torque : ISQ::TorqueValue;
+        attribute efficiency : Real;
+    }
+    part def Vehicle {
+        part drive : Powertrain[1];
+    }
+    requirement def DriveTargets {
+        subject unitUnderTest : Powertrain[1];
+        require constraint { unitUnderTest.torque &gt;= 400[N*m] }
+        require constraint { unitUnderTest.efficiency &gt;= 0.92 }
+    }
+    requirement def VehicleTargets {
+        subject vehicle : Vehicle[1];
+        requirement propulsion : DriveTargets {
+            subject unitUnderTest = vehicle.drive;
+        }
+    }
+}</code></pre>
+</figure>
+<p>转矩恰好为 400 N·m、效率恰好为 92% 时，两项比较都成立。效率以比例表示，因此 92% 写作 0.92。若要求严格大于阈值，等于阈值的情形就不再合格。</p>
+
+<span class="section-anchor" id="s3"></span>
+<div class="section-header">
+  <span class="section-num">3</span>
+  <h2>需求满足、特化与派生</h2>
+</div>
+<h3>断言具体特征满足需求</h3>
+<p>在 <code>satisfy sportTarget by candidate</code> 中，<code>sportTarget</code> 指向一项需求使用。<code>by</code> 后的特征为这条满足断言提供对象参数的值。这里的车辆符合声明的对象类型，车内的某个部件则未必符合。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=168">SysML 第 7.21.4 节</a>。</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">05-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package SpeedClaim {
+    private import SI::*;
+
+    part def Vehicle {
+        attribute topSpeed : ISQ::SpeedValue;
+    }
+    requirement def MaxSpeedReq {
+        subject vehicle : Vehicle[1];
+        require constraint { vehicle.topSpeed &lt;= 250[km/h] }
+    }
+    part candidate : Vehicle[1] {
+        attribute :&gt;&gt; topSpeed = 245[km/h];
+    }
+    requirement sportTarget : MaxSpeedReq[1];
+    satisfy sportTarget by candidate;
+}</code></pre>
+</figure>
+<p>模型断言该需求已满足。代入数据，245 km/h ≤ 250 km/h，与断言一致。若把数据改为 255 km/h，断言就会与数据矛盾，但名称和类型检查仍有可能通过。对真实设计，还需要证据说明车辆属性值的来源和依据。</p>
+<h3>分别追踪多项断言</h3>
+<p>同一特征可以满足多项需求。每条语句分别作出一项断言。若需求针对整次仿真，<code>by</code> 后就应指定代表整次仿真的特征。</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">05-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package JointClaim {
+    private import SI::*;
+
+    part def Run {
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute responseTime : ISQ::DurationValue;
+    }
+    part sample : Run[1] {
+        attribute :&gt;&gt; stoppingDistance = 39[m];
+        attribute :&gt;&gt; responseTime = 0.14[s];
+    }
+    requirement distanceTarget[1] {
+        subject run : Run[1];
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+    requirement timeTarget[1] {
+        subject run : Run[1];
+        require constraint { run.responseTime &lt;= 0.15[s] }
+    }
+    satisfy distanceTarget by sample;
+    satisfy timeTarget by sample;
+}</code></pre>
+</figure>
+<p>距离比上限少 1 m，响应时间比上限短 0.01 s。单独改变响应时间，可能使第二项断言失效，同时保留第一项。</p>
+<h3>区分收紧规则和派生条件</h3>
+<p>用 <code>specializes</code> 声明的特化定义会继承一般定义的特征。对同类仿真收紧制动距离上限，可以使用这种机制。若要追踪整段距离上限对其中一段的影响，则需为该段单独建模，并说明推导依据。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML 第 7.6.2 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=578">第 9.6 节的需求派生领域库</a>。</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">05-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package TighterLimit {
+    private import SI::*;
+    private import RequirementDerivation::*;
+
+    part def Segment {
+        attribute distance : ISQ::LengthValue;
+        assert constraint { distance &gt;= 0[m] }
+    }
+    part def Run {
+        part approach : Segment[1];
+        part braking : Segment[1];
+        attribute stoppingDistance : ISQ::LengthValue =
+            approach.distance + braking.distance;
+    }
+    requirement def StandardStop {
+        subject run : Run[1];
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+    requirement def ShortStop specializes StandardStop {
+        require constraint { run.stoppingDistance &lt;= 38[m] }
+    }
+    requirement def SegmentBound {
+        subject segment : Segment[1];
+        require constraint { segment.distance &lt;= 40[m] }
+    }
+
+    part sample : Run[1] {
+        part :&gt;&gt; approach {
+            attribute :&gt;&gt; distance = 2[m];
+        }
+        part :&gt;&gt; braking {
+            attribute :&gt;&gt; distance = 37[m];
+        }
+    }
+    requirement totalBound : StandardStop[1] {
+        subject :&gt;&gt; run = sample;
+    }
+    requirement brakingBound : SegmentBound[1] {
+        subject :&gt;&gt; segment = sample.braking;
+    }
+    #derivation connection {
+        end #original ::&gt; totalBound;
+        end #derive ::&gt; brakingBound;
+    }
+}</code></pre>
+</figure>
+<p>在本例中，2 m + 37 m = 39 m，符合 <code>StandardStop</code>。它的特化 <code>ShortStop</code> 保留 40 m 的检查，又增加了 38 m 的检查，因此同一次仿真不符合这项更严格的需求。收紧上限是一项额外的设计决策。</p>
+<p>领域库元数据 <code>#derivation</code> 标记另一种关系。两个非负距离之和不超过 40 m，就能推出其中的制动段也不超过 40 m。这个蕴含关系从 <code>#original</code> 指向 <code>#derive</code>。反过来并不成立。例如两段分别为 5 m 和 37 m 时，制动段未超限，总距离却达到 42 m。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=579">SysML 第 9.6.2.2.1 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=580">第 9.6.3 节</a>。</p>
+
+<span class="section-anchor" id="s4"></span>
+<div class="section-header">
+  <span class="section-num">4</span>
+  <h2>约束与表达式</h2>
+</div>
+<h3>构造可复用的谓词</h3>
+<p><code>constraint def</code> 的结果为布尔值。这里每个 <code>in</code> 参数都接收一个温度值。最后一个表达式直接给出结果，末尾不加分号。用 <code>and</code> 连接的两项比较都允许取到端点。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=159">SysML 第 7.20.2 节</a>。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">05-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package TemperatureRule {
+    constraint def TemperatureRange {
+        in actual : ISQ::ThermodynamicTemperatureValue[1];
+        in lower : ISQ::ThermodynamicTemperatureValue[1];
+        in upper : ISQ::ThermodynamicTemperatureValue[1];
+        lower &lt;= actual and actual &lt;= upper
+    }
+}</code></pre>
+</figure>
+<p>类型 <code>ISQ::ThermodynamicTemperatureValue</code> 指明量的种类，<code>K</code> 等单位则说明数值用什么尺度表示。下例从 <code>SI</code> 导入单位名。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=608">SysML 第 9.8 节，量与单位</a>。</p>
+<h3>求条件的值，或断言条件成立</h3>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">05-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package TemperatureChecks {
+    private import SI::*;
+
+    constraint def TemperatureRange {
+        in actual : ISQ::ThermodynamicTemperatureValue[1];
+        in lower : ISQ::ThermodynamicTemperatureValue[1];
+        in upper : ISQ::ThermodynamicTemperatureValue[1];
+        lower &lt;= actual and actual &lt;= upper
+    }
+    constraint warmup {
+        TemperatureRange(333.15[K], 343.15[K], 393.15[K])
+    }
+    assert constraint operating {
+        TemperatureRange(363.15[K], 343.15[K], 393.15[K])
+    }
+}</code></pre>
+</figure>
+<p>允许区间为 343.15–393.15 K。普通约束 <code>warmup</code> 在 333.15 K 时为假，这条信息可用于判断预热进度。<code>assert constraint</code> 声明的 <code>operating</code> 则要求表达式成立，363.15 K 确实落在区间内。若把第一个 <code>constraint</code> 使用改为断言，模型就会与低温样本矛盾。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=160">SysML 第 7.20.3 节</a>。</p>
+<h3>检查单位和输入的取值范围</h3>
+<p>功率规则中的预留量按总容量的比例表示。功率为负，或预留比例不在 0 到 1 的闭区间内，检查就不通过。质量规则则假定各项质量已知非负，且空载质量不含燃料和载荷。</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">05-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package PowerBudget {
+    private import SI::*;
+    private import ScalarValues::Real;
+
+    constraint def WithinBudget {
+        in demand : ISQ::PowerValue[1];
+        in capacity : ISQ::PowerValue[1];
+        in reserveFraction : Real[1];
+        capacity &gt;= 0[W] and demand &gt;= 0[W] and
+        reserveFraction &gt;= 0 and reserveFraction &lt;= 1 and
+        demand &lt;= (1 - reserveFraction) * capacity
+    }
+    assert constraint nominal { WithinBudget(90[W], 100[W], 0.10) }
+
+    constraint def WithinMassLimit {
+        in emptyMass : ISQ::MassValue[1];
+        in fuelMass : ISQ::MassValue[1];
+        in payloadMass : ISQ::MassValue[1];
+        in limit : ISQ::MassValue[1];
+        emptyMass + fuelMass + payloadMass &lt;= limit
+    }
+    assert constraint loaded {
+        WithinMassLimit(1200[kg], 40[kg], 250[kg], 1500[kg])
+    }
+}</code></pre>
+</figure>
+<p>100 W 预留 10% 后还可用 90 W，需求功率为 90 W 时正好达到上限。质量之和为 1200 kg + 40 kg + 250 kg = 1490 kg，与 1500 kg 的上限相比还剩 10 kg 余量。每次比较都在同类量之间进行。</p>
+
+<span class="section-anchor" id="s5"></span>
+<div class="section-header">
+  <span class="section-num">5</span>
+  <h2>假设与必须满足的约束</h2>
+</div>
+<p>用 A 表示“所有假设均成立”，用 R 表示“所有必须满足的约束均成立”。需求表达的是蕴含式 A ⇒ R。只有 A 为真而 R 为假时，需求才为假。若没有假设，A 为真。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 第 7.21.2 节</a>。</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">05-ZH-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package OperatingEnvelope {
+    private import SI::*;
+    private import ScalarValues::Real;
+
+    part def Run {
+        attribute friction : Real;
+        attribute grossMass : ISQ::MassValue;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+    }
+    requirement def StopTarget {
+        subject run : Run[1];
+        assume constraint { run.friction &gt;= 0.7 }
+        assume constraint { run.grossMass &lt;= 1800[kg] }
+        assume constraint { run.initialSpeed == 100[km/h] }
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+}</code></pre>
+</figure>
+<p>将总质量固定为 1800 kg，初速度固定为 100 km/h。改变摩擦系数和制动距离，每次都取自同一条记录。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="三次仿真中的蕴含关系与覆盖情况">
+<table>
+<caption class="caption">三次仿真中的蕴含关系与覆盖情况</caption>
+<thead><tr><th scope="col">摩擦系数</th><th scope="col">距离</th><th scope="col">A</th><th scope="col">R</th><th scope="col">A ⇒ R</th><th scope="col">解释</th></tr></thead><tbody>
+<tr><td>0.7</td><td>40 m</td><td>真</td><td>真</td><td>真</td><td>适用，满足上限。</td></tr>
+<tr><td>0.8</td><td>41 m</td><td>真</td><td>假</td><td>假</td><td>适用，构成反例。</td></tr>
+<tr><td>0.6</td><td>41 m</td><td>假</td><td>假</td><td>真</td><td>不在规定条件内。</td></tr>
+</tbody></table>
+</div>
+<div class="callout pitfall"><div class="callout-label">另行检查覆盖情况</div><p>最后一行的蕴含式因前件为假而成立。这次仿真无法说明规定条件下的表现。若摩擦系数数据缺失，则是另一种问题。缺少这项输入，就无法判断该次仿真是否在适用范围内。</p></div>
+<h3>分别表示动作前后的值</h3>
+<p>假设和必须满足的条件本身没有规定时间先后。要表达一个简单的动作契约，可以让初速度和末速度分别承担输入和输出的角色。这里的需求对象是 <code>SimulateStop</code> 的一次执行。</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">05-ZH-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package StopContract {
+    private import SI::*;
+
+    action def SimulateStop {
+        in initialSpeed : ISQ::SpeedValue[1];
+        out finalSpeed : ISQ::SpeedValue[1];
+    }
+    requirement def StopOutcome {
+        subject trial : SimulateStop[1];
+        assume constraint { trial.initialSpeed &gt; 0[km/h] }
+        require constraint { trial.finalSpeed == 0[km/h] }
+    }
+}</code></pre>
+</figure>
+<p>输入为 50 km/h、输出为 0 km/h 时，契约成立。若前后检查同一个未变化的速度值，前件一旦成立，就不可能同时要求该值等于零。这个契约只约束两个端点，没有规定其间的时长。</p>
+
+<span class="section-anchor" id="s6"></span>
+<div class="section-header">
+  <span class="section-num">6</span>
+  <h2>完整示例 · 制动仿真报告</h2>
+</div>
+<p>一份报告汇总十次制动仿真。每次的初速度、路面条件和环境温度都相同。本例中的 <code>stoppingDistance</code> 和 <code>responseTime</code> 分别记录十次仿真中的最大值。响应时间从发出模拟请求算到出现首次模拟响应。<code>retainedFractionAfterTenStops</code> 表示第十次制动后的效能评分与初始评分的比值，初始评分须为正。</p>
+<p>三项检查采用同一组适用条件，因此把假设写在父需求中，把各项上限或下限写在组合型子需求中。样本直接提供汇总数据。从原始记录计算这些统计量的过程不在此模型内。</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">05-ZH-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package BrakingExample {
+    private import SI::*;
+    private import ScalarValues::*;
+
+    part def Run {
+        attribute dry : Boolean;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute responseTime : ISQ::DurationValue;
+        attribute ambient : ISQ::ThermodynamicTemperatureValue;
+        attribute retainedFractionAfterTenStops : Real;
+    }
+
+    constraint def WithinDistance {
+        in actual : ISQ::LengthValue[1];
+        in limit : ISQ::LengthValue[1];
+        actual &lt;= limit
+    }
+    constraint def WithinResponse {
+        in actual : ISQ::DurationValue[1];
+        in limit : ISQ::DurationValue[1];
+        actual &lt;= limit
+    }
+
+    requirement def &lt;'REQ-BRK-000'&gt; BrakingTargets {
+        subject run : Run[1];
+        assume constraint { run.dry and run.initialSpeed == 100[km/h] }
+        assume constraint {
+            run.ambient &gt;= 253.15[K] and run.ambient &lt;= 318.15[K]
+        }
+
+        requirement &lt;'REQ-BRK-001'&gt; distanceCheck {
+            require constraint { WithinDistance(run.stoppingDistance, 40[m]) }
+        }
+        requirement &lt;'REQ-BRK-002'&gt; responseCheck {
+            require constraint { WithinResponse(run.responseTime, 0.15[s]) }
+        }
+        requirement &lt;'REQ-BRK-003'&gt; retentionCheck {
+            require constraint { run.retainedFractionAfterTenStops &gt;= 0.80 }
+        }
+    }
+
+    part sample : Run[1] {
+        attribute :&gt;&gt; dry = true;
+        attribute :&gt;&gt; initialSpeed = 100[km/h];
+        attribute :&gt;&gt; stoppingDistance = 39[m];
+        attribute :&gt;&gt; responseTime = 0.14[s];
+        attribute :&gt;&gt; ambient = 293.15[K];
+        attribute :&gt;&gt; retainedFractionAfterTenStops = 0.82;
+    }
+    requirement baseline : BrakingTargets[1];
+    satisfy baseline by sample;
+}</code></pre>
+</figure>
+<h3>从断言追溯到数据</h3>
+<p>沿着 <code>satisfy baseline by sample</code> 找到父需求的对象。路面干燥，初速度为 100 km/h，环境温度满足 253.15 K ≤ 293.15 K ≤ 318.15 K。父需求的两个假设都成立，因此每条子需求都要检查。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="逐项手算三条子需求">
+<table>
+<caption class="caption">逐项手算三条子需求</caption>
+<thead><tr><th scope="col">标识符</th><th scope="col">比较</th><th scope="col">余量</th></tr></thead><tbody>
+<tr><td><code>REQ-BRK-001</code></td><td>39 m ≤ 40 m</td><td>比上限短 1 m</td></tr>
+<tr><td><code>REQ-BRK-002</code></td><td>0.14 s ≤ 0.15 s</td><td>比 150 ms 的上限短 10 ms</td></tr>
+<tr><td><code>REQ-BRK-003</code></td><td>0.82 ≥ 0.80</td><td>比下限高 2 个百分点</td></tr>
+</tbody></table>
+</div>
+<p>给定数值支持这条断言。若保留比例降至 0.79，第三条子需求和父需求均不满足。若改动的是环境温度，将其设为 320 K，父需求的前件就会为假，整组检查因而失去覆盖。若只有效能保持率这一项受温度条件限制，就应把该假设移入对应的子需求。</p>
+
+<span class="section-anchor" id="s7"></span>
+<div class="section-header">
+  <span class="section-num">7</span>
+  <h2>模块总结</h2>
+</div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="从需求陈述到证据的审查要点">
+<table>
+<caption class="caption">从需求陈述到证据的审查要点</caption>
+<thead><tr><th scope="col">构造</th><th scope="col">审查问题</th></tr></thead><tbody>
+<tr><td><code>doc</code> 和 <code>subject</code></td><td>需求对象是否具备陈述中提到的属性？</td></tr>
+<tr><td><code>constraint def</code> 和 <code>constraint</code></td><td>输入量、单位以及边界是否包含端点都清楚吗？</td></tr>
+<tr><td><code>assume constraint</code> 和 <code>require constraint</code></td><td>哪些仿真覆盖了必须满足的条件？哪些会构成反例？</td></tr>
+<tr><td>嵌套的 <code>requirement</code></td><td>各子需求是否指向预期对象？共享的假设是否合适？</td></tr>
+<tr><td><code>specializes</code> 和 <code>#derivation</code></td><td>是在定义更具体的规则，还是在追踪两项需求使用之间的推导关系？</td></tr>
+<tr><td><code>assert constraint</code> 和 <code>satisfy</code></td><td>每条断言有什么证据支持？</td></tr>
+</tbody></table>
+</div>
+<p>制动报告说明了最后一个问题。只有把达标的数值与预期对象和适用条件对应起来，数值才有意义。验证用例可以明确给出证据和判定规则。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=173">SysML 第 7.24.1 节</a>。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 5</div>
+<h2 id="case-title">怎样判定指引是否及时？</h2>
+<p>在<a href="../mbse/case_ZH.html#rules">套件柜案例</a>中，R-TIME 要求每批 100 次尝试中至少 95 次及时显示指引。从登记刷卡的时刻开始计时，到首条可读的 READY 或 REFER 消息出现时停止。上限为 2,000 毫秒，等于上限仍算及时。没有指引按超时计。模型接收测试团队提供的计数。</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">05-ZH-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package TimingTarget {
+    private import ScalarValues::*;
+
+    part def TrialBatch {
+        attribute attempts : Integer;
+        attribute timely : Integer;
+    }
+    requirement def PromptDirection {
+        subject batch : TrialBatch;
+        assume constraint { batch.attempts == 100 }
+        assume constraint {
+            batch.timely &gt;= 0 and batch.timely &lt;= batch.attempts
+        }
+        require constraint { batch.timely &gt;= 95 }
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="deadline" hidden>
+<p>前 99 次中有 94 次提前响应，2 次超时，3 次没有消息。请调整最后一次响应的时间。</p>
+<label><span>最后一次的时延（毫秒） <b></b></span><input type="range" name="delay" min="1998" max="2002" step="1" value="2000"></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>5.1</b>一批试验中，94 次在时限前响应，1 次恰好达到时限，2 次超时，3 次没有响应。两个字段各应填什么？</p>
+  <details><summary>参考解答</summary>
+    <p><code>attempts</code> 填 100，<code>timely</code> 填 95。这份记录恰好达标。若删掉三次没有响应的尝试，样本就只剩 97 次，违反整批试验的假设。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>5.2</b>文件中记录了 99 次尝试，全部及时。哪个表达式成立？能否据此验收这批试验？</p>
+  <details><summary>参考解答</summary>
+    <p>要求中的不等式在数值上成立，但第一项假设不成立。应将记录标为超出约定范围，先对照刷卡登记日志核查，再评估完整的 100 次试验。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>5.3</b>每次响应都很及时，但有六名学生被引向了错误的柜位。模型漏掉了什么？</p>
+  <details><summary>参考解答</summary>
+    <p>目前只统计了时延。若提出联合要求，就要逐次记录相应预约的指定柜位与显示柜位，规定何种转人工处理才正确，并统计同时满足两项检查的尝试。两个单独的总数无法反映重叠情况。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>哪条记录满足两项假设，却没有达到要求？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 99 次尝试，99 次及时</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 100 次尝试，94 次及时</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 100 次尝试，101 次及时</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>B.</b> 只有第二条记录既满 100 次，及时次数也在合理范围内。它比门槛少一次。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module4_BehaviourModelling_ZH.html">← 行为建模</a>
+  <a rel="next" href="SysMLv2_Module6_Cases_ZH.html">用例、分析案例与验证案例 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>

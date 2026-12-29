@@ -35,7 +35,7 @@ A query for missing links reports none. Replace the microphone with an empty cas
 
 </details>
 
-Start with the [life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html) in [Model-Based Systems Engineering](../../mbse/index.html). In the [locker case](../../mbse/case_EN.html#rules), follow an incorrect link and a stale result through the [build B review](../../mbse/MBSE_Module12_Future_EN.html#lab). Model the [requirements](../../sysml/SysMLv2_Module5_Requirements_EN.html) and [verification cases](../../sysml/SysMLv2_Module9_Verification_EN.html) in [SysML v2](../../sysml/index.html). For automated [model checks](../../mde/module_05_EN.html), follow [Model-Driven Engineering with Eclipse Epsilon](../../mde/index.html).
+Start with the [life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html) in [Model-Based Systems Engineering](../../mbse/index.html). In the [locker case](../../mbse/case_EN.html#rules), follow an incorrect link and a stale result through the [build B review](../../mbse/MBSE_Module12_Future_EN.html#lab). In [SysML v2](../../sysml/index.html), trace the locker’s [timing requirement](../../sysml/SysMLv2_Module5_Requirements_EN.html#practice) into a [verification case](../../sysml/SysMLv2_Module9_Verification_EN.html#practice). Use the [model index](../../sysml/examples_EN.html) to find other examples. For automated [model checks](../../mde/module_05_EN.html), follow [Model-Driven Engineering with Eclipse Epsilon](../../mde/index.html).
 
 ## 3. Which change should we fund? {#choice}
 
@@ -143,14 +143,14 @@ Find all 115 modules below. The three courses in [the modelling route](#models) 
 <summary>SysML v2</summary>
 
 1. [Foundations](../../sysml/SysMLv2_Module1_Foundations_EN.html)
-2. [Core Language Concepts](../../sysml/SysMLv2_Module2_CoreLanguage_EN.html)
-3. [Structure Modelling](../../sysml/SysMLv2_Module3_StructureModelling_EN.html)
-4. [Behaviour Modelling](../../sysml/SysMLv2_Module4_BehaviourModelling_EN.html)
-5. [Requirements & Constraints](../../sysml/SysMLv2_Module5_Requirements_EN.html)
-6. [Cases](../../sysml/SysMLv2_Module6_Cases_EN.html)
-7. [Analysis & Trade Studies](../../sysml/SysMLv2_Module7_Analysis_EN.html)
-8. [Variability & Configuration](../../sysml/SysMLv2_Module8_Variability_EN.html)
-9. [Verification & Validation](../../sysml/SysMLv2_Module9_Verification_EN.html)
+2. [Core language concepts](../../sysml/SysMLv2_Module2_CoreLanguage_EN.html)
+3. [Structure modelling](../../sysml/SysMLv2_Module3_StructureModelling_EN.html)
+4. [Behaviour modelling](../../sysml/SysMLv2_Module4_BehaviourModelling_EN.html)
+5. [Requirements and constraints](../../sysml/SysMLv2_Module5_Requirements_EN.html)
+6. [Use, analysis and verification cases](../../sysml/SysMLv2_Module6_Cases_EN.html)
+7. [Analysis and trade studies](../../sysml/SysMLv2_Module7_Analysis_EN.html)
+8. [Variability and configuration](../../sysml/SysMLv2_Module8_Variability_EN.html)
+9. [Verification and validation](../../sysml/SysMLv2_Module9_Verification_EN.html)
 
 </details>
 

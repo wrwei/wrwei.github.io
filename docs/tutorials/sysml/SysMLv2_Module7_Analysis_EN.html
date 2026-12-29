@@ -1,575 +1,823 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 Module 7: Analysis &amp; Trade Studies</title>
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 Module 7: Analysis and trade studies</title>
+<meta name="description" content="Use calculations to compare alternatives. Check the units, the decision rule and the assumptions that could change the preferred design.">
+<link rel="alternate" hreflang="zh-CN" href="SysMLv2_Module7_Analysis_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">SysML v2 Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 7</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 7 of 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_EN.html">1 &mdash; Foundations</a>
-      <a href="SysMLv2_Module2_CoreLanguage_EN.html">2 &mdash; Core Language Concepts</a>
-      <a href="SysMLv2_Module3_StructureModelling_EN.html">3 &mdash; Structure Modelling</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_EN.html">4 &mdash; Behaviour Modelling</a>
-      <a href="SysMLv2_Module5_Requirements_EN.html">5 &mdash; Requirements &amp; Constraints</a>
-      <a href="SysMLv2_Module6_Cases_EN.html">6 &mdash; Cases</a>
-      <a href="SysMLv2_Module7_Analysis_EN.html" class="active">7 &mdash; Analysis &amp; Trade Studies</a>
-      <a href="SysMLv2_Module8_Variability_EN.html">8 &mdash; Variability &amp; Configuration</a>
-      <a href="SysMLv2_Module9_Verification_EN.html">9 &mdash; Verification &amp; Validation</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module7_Analysis_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>Module 7 / 9</summary>
+    <nav aria-label="All modules">
+      <a href="SysMLv2_Module1_Foundations_EN.html"><span>01</span> Foundations</a>
+      <a href="SysMLv2_Module2_CoreLanguage_EN.html"><span>02</span> Core language concepts</a>
+      <a href="SysMLv2_Module3_StructureModelling_EN.html"><span>03</span> Structure modelling</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_EN.html"><span>04</span> Behaviour modelling</a>
+      <a href="SysMLv2_Module5_Requirements_EN.html"><span>05</span> Requirements and constraints</a>
+      <a href="SysMLv2_Module6_Cases_EN.html"><span>06</span> Use, analysis and verification cases</a>
+      <a href="SysMLv2_Module7_Analysis_EN.html" aria-current="page"><span>07</span> Analysis and trade studies</a>
+      <a href="SysMLv2_Module8_Variability_EN.html"><span>08</span> Variability and configuration</a>
+      <a href="SysMLv2_Module9_Verification_EN.html"><span>09</span> Verification and validation</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="SysMLv2_Module7_Analysis_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">Contents</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML Bridge</a><a href="#s1"><span class="num">1</span>Analysis Case Deep Dive</a><a href="#s2"><span class="num">2</span>Objective Functions</a><a href="#s3"><span class="num">3</span>Calculation Definitions</a><a href="#s4"><span class="num">4</span>Trade Study Pattern</a><a href="#s5"><span class="num">5</span>Evaluation &amp; Results</a><a href="#s6"><span class="num">6</span>Complete Worked Example</a><a href="#s7"><span class="num">7</span>Module Summary</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 7: <em>Analysis &amp; Trade Studies</em></h1>
-      <p class="module-lead">How to structure quantitative analyses, define objective functions and calculations, and apply the trade study pattern to compare design alternatives &#8212; all within SysML v2&#8217;s formal analysis framework.</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From calculations to analysis cases</a>
+    <a href="#s1"><span class="num">1</span>Anatomy of an analysis case</a>
+    <a href="#s2"><span class="num">2</span>Objectives and measures</a>
+    <a href="#s3"><span class="num">3</span>Calculation definitions and usages</a>
+    <a href="#s4"><span class="num">4</span>Building a trade study</a>
+    <a href="#s5"><span class="num">5</span>Results and sensitivity</a>
+    <a href="#s6"><span class="num">6</span>A complete sensor trade study</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · Module 7</div>
+  <h1 class="module-title">Analysis and trade studies</h1>
+  <p class="module-lead">Use calculations to compare alternatives. Check the units, the decision rule and the assumptions that could change the preferred design.</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module6_Cases_EN.html">Background · Use, analysis and verification cases</a>
+    <a href="index.html#examples">How to check a model</a>
+    <a href="examples_EN.html#m7">Example index</a>
+    <a href="sysml-code.zip" download>Download models</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From calculations to analysis cases</a>
+    <a href="#s1"><span class="num">1</span>Anatomy of an analysis case</a>
+    <a href="#s2"><span class="num">2</span>Objectives and measures</a>
+    <a href="#s3"><span class="num">3</span>Calculation definitions and usages</a>
+    <a href="#s4"><span class="num">4</span>Building a trade study</a>
+    <a href="#s5"><span class="num">5</span>Results and sensitivity</a>
+    <a href="#s6"><span class="num">6</span>A complete sensor trade study</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>From calculations to analysis cases</h2></div>
+<p>A team has one sensor test slot this week. Which of three candidates should go on the bench? To learn how to model this decision, we will start with a simpler question about the mass of a vehicle. At each stage, distinguish the <strong>quantity we compute</strong>, the <strong>condition we test</strong> and the <strong>decision we make</strong>.</p>
+<p>In <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=475">SysML 2.0</a>, a calculation definition is both an action definition and a KerML function. A SysML <code>CaseDefinition</code> specialises <code>CalculationDefinition</code>. An <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=403">analysis case definition</a> specialises the case further. This gives an analysis a result parameter as well as a subject and an objective. Each example below is an independent package that uses the standard libraries.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 0 &mdash; Reading the model from definition to decision</caption>
+<thead><tr><th scope="col">Notation</th><th scope="col">Model element</th><th scope="col">Question it answers</th></tr></thead>
+<tbody>
+<tr><td><code>calc def</code></td><td><code>CalculationDefinition</code>, a KerML <code>Function</code></td><td>How is the result related to the inputs?</td></tr>
+<tr><td><code>calc</code></td><td><code>CalculationUsage</code>, a KerML <code>Expression</code></td><td>Where is this calculation used?</td></tr>
+<tr><td><code>analysis def</code></td><td><code>AnalysisCaseDefinition</code></td><td>What analysis can we repeat?</td></tr>
+<tr><td><code>analysis</code></td><td><code>AnalysisCaseUsage</code></td><td>What is the context for this analysis?</td></tr>
+<tr><td><code>subject</code></td><td>Input parameter identified by <code>SubjectMembership</code></td><td>What are we analysing?</td></tr>
+<tr><td><code>return</code></td><td>Result parameter identified by <code>ReturnParameterMembership</code></td><td>What does the analysis produce?</td></tr>
+<tr><td><code>objective</code></td><td><code>RequirementUsage</code> owned through <code>ObjectiveMembership</code></td><td>Which requirement applies to the result?</td></tr>
+<tr><td><code>require constraint</code></td><td>Constraint marked as required by <code>RequirementConstraintMembership</code></td><td>What must hold when the assumptions hold?</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">READING THE RESULTS</div><p>The numbers in this lesson are worked results from the stated inputs. Language validation checks syntax and model rules. To reproduce the numbers, evaluate the expressions by hand or with an analysis tool. The standard excludes a <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=378">calculation usage</a> from model-level evaluation. For more involved studies, an <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=170">analysis case</a> can specify equations for an external solver.</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Anatomy of an analysis case</h2></div>
+<h3>Separating the subject from the result</h3>
+<p>Suppose we need to report the total mass of a vehicle and check it against a limit. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=169">case subject</a> is the first input parameter. Declare it before all other parameters. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">analysis objective</a> is a requirement whose own subject is bound to the analysis result. Here the case studies a vehicle, while its objective tests a mass.</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">07-EN-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleMassStudy {
+    private import ISQ::*;
+    private import SI::*;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 0 &#8212; KerML Bridge
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML: Analysis Concepts</h2></div>
-<p>SysML v2 analysis modelling is built on KerML&#8217;s <strong>Function</strong> and <strong>Case</strong> abstractions. Every analysis keyword in this module maps to a KerML construct that provides its formal semantics.</p>
-<table><thead><tr><th>SysML v2 concept (L2)</th><th>Underlying KerML construct (L1)</th><th>What SysML adds</th></tr></thead><tbody>
-<tr><td><code>calc def</code></td><td><code>Function</code> (a Behavior that returns a value)</td><td>Named, reusable mathematical expression with typed parameters and a return type</td></tr>
-<tr><td><code>calc</code> (usage)</td><td><code>Expression</code> typed by a <code>Function</code></td><td>Evaluates the function in a specific context, binding arguments to parameters</td></tr>
-<tr><td><code>analysis def</code></td><td><code>CaseDefinition</code> (specialises <code>CalculationDefinition</code>)</td><td>Structures a complete analysis with subject, objective, and return values</td></tr>
-<tr><td><code>analysis</code> (usage)</td><td><code>CaseUsage</code></td><td>An instance of the analysis applied to a specific design context</td></tr>
-<tr><td><code>objective</code></td><td><code>RequirementUsage</code> (scoped to the case)</td><td>Defines the success criterion the analysis must satisfy or evaluate</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code> (a parameter)</td><td>Identifies which system element is being analysed</td></tr>
-<tr><td><code>return</code></td><td><code>ReturnParameterMembership</code></td><td>The computed result value of the analysis or calculation</td></tr>
-<tr><td><code>require constraint</code></td><td><code>RequirementConstraintMembership</code></td><td>A Boolean constraint that must hold for the objective to be met</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 0 &#8212; Module 7 SysML v2 (L2) concepts mapped to KerML (L1) origins</caption></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p>In KerML, a <code>Function</code> is a <code>Behavior</code> that computes and returns a value &#8212; it specialises <code>Behavior</code> with a <code>result</code> parameter. <code>CaseDefinition</code> further specialises <code>CalculationDefinition</code> (which itself specialises <code>Function</code>) to add the structured notions of <strong>subject</strong> and <strong>objective</strong>. This means every analysis case is, at the KerML level, a function that returns a value.</p></div>
+    part def Vehicle {
+        attribute totalMass : MassValue;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 1 &#8212; Analysis Case Deep Dive
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>Analysis Case Deep Dive</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>analysis def</code> &#8594; <code>CaseDefinition</code> (specialises <code>CalculationDefinition</code>)</p>
-<p>An <strong>analysis case</strong> is SysML v2&#8217;s structured container for any quantitative evaluation. It packages a <strong>subject</strong> (the element under analysis), an <strong>objective</strong> (the success criterion), and a <strong>return</strong> value (the computed result) into a single, reusable definition. Unlike a loose collection of constraints, an analysis case is a first-class model element that can be instantiated, specialised, and traced to requirements.</p>
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of a laboratory experiment report. It states what is being tested (subject), what constitutes success (objective), describes the procedure (body), and records the result (return value). An analysis case is the modelling equivalent &#8212; a self-contained, repeatable experiment definition.</p></div>
+    analysis def MassAnalysis {
+        subject vehicle : Vehicle;
+        return reportedMass : MassValue[1] = vehicle.totalMass;
+        objective massLimit {
+            require constraint { reportedMass &lt;= 2000[kg] }
+        }
+    }
+}</code></pre>
+</figure>
+<p>The definition takes <code>vehicle.totalMass</code> as given. It does not sum component masses. If the reported mass is 2000 kg, the inclusive limit is met. At 2001 kg the result is still a mass, and the objective fails. Returning a number and meeting a target are separate outcomes.</p>
+<h3>Binding a particular subject</h3>
+<p>A reusable thermal analysis can apply to any heat exchanger of the declared type. For this example, assume all heat removal values refer to the same test conditions.</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">07-EN-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package RadiatorStudy {
+    private import ISQ::*;
+    private import SI::*;
 
-<h3>Basic structure</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> MassAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;        <span class="cm">// what we are analysing</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> massObjective {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Total mass shall not exceed 2000 kg */</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> { vehicle.totalMass &lt;= <span class="nu">2000</span> [kg] }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">return</span> totalMass : ISQ::MassValue = vehicle.totalMass;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def HeatExchanger {
+        attribute heatRemoval : PowerValue;
+    }
 
-<h3>Subject and scope</h3>
-<p>The <code>subject</code> keyword declares the element under study. It is a directed <code>in</code> parameter at the KerML level &#8212; the analysis case receives the subject from the context in which it is used. The subject can be any part, connection, or item definition:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> ThermalAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> heatExchanger : HeatExchanger;  <span class="cm">// scoped to one component</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="cm">// ... objective, calculations, return</span></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="cm">// Instantiation: apply analysis to a specific design element</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">analysis</span> thermalCheck : ThermalAnalysis {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">subject</span> heatExchanger = mainRadiator;   <span class="cm">// binds to a specific part</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
+    analysis def ThermalAnalysis {
+        subject exchanger : HeatExchanger;
+        return duty : PowerValue[1] = exchanger.heatRemoval;
+        objective coolingTarget {
+            require constraint { duty &gt;= 4000[W] }
+        }
+    }
 
-<h3>Return values</h3>
-<p>Every analysis case can declare a <code>return</code> parameter &#8212; the computed output of the analysis. Because <code>CaseDefinition</code> specialises <code>CalculationDefinition</code> (which specialises <code>Function</code>), every analysis case is inherently a function that returns a value:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> PowerBudgetAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sys : ElectricalSystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">require</span> <span class="kw">constraint</span> { sys.totalDraw &lt;= sys.capacity } }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> margin : ISQ::PowerValue = sys.capacity - sys.totalDraw;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>The return value is not just documentation &#8212; it is a typed Feature that can be referenced downstream. Other analysis cases, requirements, or trade studies can read the return value of a completed analysis case to make further decisions.</p></div>
+    part mainRadiator[1] : HeatExchanger {
+        :&gt;&gt; heatRemoval = 4200[W];
+    }
+    analysis thermalCheck[1] : ThermalAnalysis {
+        subject exchanger = mainRadiator;
+    }
+}</code></pre>
+</figure>
+<p>The usage <code>thermalCheck</code> binds its subject to <code>mainRadiator</code>. Follow the binding to predict <code>thermalCheck.duty</code>. It is 4200 W, which exceeds the 4000 W minimum by 200 W. This checks the supplied rating. A thermal simulation or measurement would be needed to establish that rating for a new design.</p>
+<h3>Reusing an analysis result</h3>
+<p>A power budget is more informative when it reports a signed margin. Define positive margin as spare capacity, with capacity and draw measured at the same operating point.</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">07-EN-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package PowerBudget {
+    private import ISQ::*;
+    private import SI::*;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 2 &#8212; Objective Functions
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>Objective Functions</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>objective</code> &#8594; <code>RequirementUsage</code> scoped to a <code>CaseDefinition</code></p>
-<p>The <strong>objective</strong> is the core of an analysis case &#8212; it states what must be true for the analysis to succeed. At the KerML level, an objective is a <code>RequirementUsage</code> owned by the case, which means it carries all the machinery of requirements: constraints, documentation, and traceability.</p>
+    part def ElectricalSystem {
+        attribute capacity : PowerValue;
+        attribute totalDraw : PowerValue;
+    }
 
-<h3>Simple constraint objectives</h3>
-<p>The most common form uses <code>require constraint</code> to specify a Boolean condition:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> VibrationAnalysis {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> structure : AircraftWing;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> vibrationLimit {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* First natural frequency must exceed 25 Hz */</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">            structure.firstNaturalFrequency &gt;= <span class="nu">25</span> [Hz]</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">return</span> fn1 : ISQ::FrequencyValue = structure.firstNaturalFrequency;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">}</td></tr>
-</table></code></pre>
+    analysis def PowerBudgetAnalysis {
+        subject systemUnderTest : ElectricalSystem;
+        return margin : PowerValue[1]
+            = systemUnderTest.capacity - systemUnderTest.totalDraw;
+        objective adequateSupply {
+            require constraint { margin &gt;= 0[W] }
+        }
+    }
 
-<h3>Compound objectives</h3>
-<p>Objectives can contain multiple <code>require constraint</code> blocks. All constraints must hold simultaneously for the objective to be satisfied:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">objective</span> performanceGoals {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The sensor must meet all three criteria */</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sensor.range &gt;= <span class="nu">200</span> [m] }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sensor.accuracy &lt;= <span class="nu">0.05</span> [m] }</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sensor.updateRate &gt;= <span class="nu">20</span> [Hz] }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part rig[1] : ElectricalSystem {
+        :&gt;&gt; capacity = 180[W];
+        :&gt;&gt; totalDraw = 155[W];
+    }
+    analysis budget[1] : PowerBudgetAnalysis {
+        subject systemUnderTest = rig;
+    }
+    attribute sparePower[1] : PowerValue = budget.margin;
+}</code></pre>
+</figure>
+<p><code>sparePower</code> is bound to <code>budget.margin</code>. With 180 W available and 155 W drawn, the margin is 25 W. In a second scenario with the draw bound to 190 W, the margin becomes −10 W. This indicates that another 10 W of capacity is needed at that operating point.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 1 &mdash; Power margins for three load scenarios</caption>
+<thead><tr><th scope="col">Draw</th><th scope="col">Margin</th><th scope="col">Does the margin meet the objective?</th></tr></thead>
+<tbody>
+<tr><td>155 W</td><td>25 W</td><td>Yes, with capacity to spare</td></tr>
+<tr><td>180 W</td><td>0 W</td><td>Yes, exactly at the limit</td></tr>
+<tr><td>190 W</td><td>−10 W</td><td>No, there is a shortfall</td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Objectives and measures</h2></div>
+<h3>Choosing the correct boundary</h3>
+<p>Suppose a study requires a wing’s first natural frequency to <strong>exceed</strong> 25 Hz under a specified mounting condition. This limit is illustrative. The word “exceed” excludes equality. Use the boundary value as the first check of the model.</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">07-EN-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package FrequencyScreen {
+    private import ISQ::*;
+    private import SI::*;
 
-<h3>Measures of effectiveness</h3>
-<p>For trade studies, objectives often define <strong>measures of effectiveness</strong> (MOEs) &#8212; quantitative metrics that allow alternatives to be compared on a common scale. These are typically calculations referenced by the objective:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">objective</span> sensorEffectiveness {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* Maximise the composite effectiveness score */</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        computeEffectiveness(sensor) &gt;= <span class="nu">0.7</span>  <span class="cm">// minimum threshold</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">TIP</div><p>Keep objectives declarative &#8212; state <em>what</em> must hold, not <em>how</em> to compute it. Delegate the computational steps to <code>calc def</code> definitions (Section 3). This separation keeps the objective readable and allows the same calculation to be reused across multiple analysis cases.</p></div>
+    part def Wing {
+        attribute firstNaturalFrequency : FrequencyValue;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 3 &#8212; Calculation Definitions
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>Calculation Definitions</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>calc def</code> &#8594; <code>Function</code> (a <code>Behavior</code> that returns a value)</p>
-<p>A <strong>calculation definition</strong> (<code>calc def</code>) defines a reusable mathematical relationship. It is the SysML v2 mechanism for expressing formulas, unit conversions, scoring functions, and any computable expression. At the KerML level, <code>calc def</code> maps to <code>Function</code>, which specialises <code>Behavior</code> with a <code>result</code> parameter.</p>
+    analysis def VibrationAnalysis {
+        subject wing : Wing;
+        return firstMode : FrequencyValue[1] = wing.firstNaturalFrequency;
+        objective frequencyLimit {
+            require constraint { firstMode &gt; 25[Hz] }
+        }
+    }
+}</code></pre>
+</figure>
+<p>A result of 25 Hz fails <code>firstMode &gt; 25[Hz]</code>. A result of 25.1 Hz passes. If the requirement instead says “at least 25 Hz”, use <code>&gt;=</code>. These comparisons assume exact inputs. A test plan should also specify how measurement uncertainty affects the decision.</p>
+<h3>Combining mandatory conditions</h3>
+<p>A sensor test can return one report with several fields. The objective requires all three conditions below. Under <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=165">SysML 7.21.2</a>, the required constraints apply when all assumed constraints hold. If an assumption fails, first record that the test conditions were outside scope. The implication alone is then no evidence that the design met the target. This example states no additional assumptions inside the objective.</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">07-EN-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorRequirements {
+    private import ISQ::*;
+    private import SI::*;
 
-<h3>Basic calculation definition</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> KineticEnergy {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> mass     : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span> velocity : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> energy : ISQ::EnergyValue = <span class="nu">0.5</span> * mass * velocity ** <span class="nu">2</span>;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
+    attribute def TestReport {
+        attribute detectionRange : LengthValue;
+        attribute rangeError : LengthValue;
+        attribute updateRate : FrequencyValue;
+    }
 
-<h3>Using calculations</h3>
-<p>A <code>calc</code> usage evaluates a <code>calc def</code> in a specific context by binding arguments to the declared parameters:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Projectile {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> mass : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> speed : ISQ::SpeedValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> ke : ISQ::EnergyValue = KineticEnergy(mass, speed);</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def Sensor {
+        attribute report : TestReport;
+    }
 
-<h3>Calculations with ISQ units</h3>
-<p>SysML v2 integrates with the <strong>International System of Quantities</strong> (ISQ) library, providing SI-based unit types. Calculations naturally carry units through expressions, enabling dimensional consistency checking:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> ThermalResistance {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> thickness    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span> conductivity : ISQ::ThermalConductivityValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">in</span> area         : ISQ::AreaValue;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">return</span> resistance : ISQ::ThermalResistanceValue</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        = thickness / (conductivity * area);</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">}</td></tr>
-</table></code></pre>
+    analysis def PerformanceCheck {
+        subject sensor : Sensor;
+        return measured : TestReport[1] = sensor.report;
+        objective performanceGoals {
+            require constraint { measured.detectionRange &gt;= 200[m] }
+            require constraint {
+                measured.rangeError &gt;= 0[m] and measured.rangeError &lt;= 0.05[m]
+            }
+            require constraint { measured.updateRate &gt;= 20[Hz] }
+        }
+    }
+}</code></pre>
+</figure>
+<p>Take <code>rangeError</code> to mean the nonnegative mean absolute ranging error. A report of 210 m range, 0.04 m error and 20 Hz update rate meets the objective. Changing only the error to 0.06 m makes the report fail. Extra range cannot compensate for violating a mandatory error limit.</p>
+<h3>Measuring effectiveness</h3>
+<p>In a separate experiment, use the observed hit fraction as a <strong>measure of effectiveness</strong> (MOE). Each attempt presents one target and can yield at most one hit. A calculation divides the number of hits by the number of attempts. The objective checks whether the fraction reaches the agreed minimum.</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">07-EN-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package DetectionStudy {
+    private import ScalarValues::*;
 
+    part def Trial {
+        attribute hits : Natural;
+        attribute attempts : Positive;
+        assert constraint { hits &lt;= attempts and attempts &lt;= 1000 }
+    }
+
+    calc def HitFraction {
+        in trial : Trial[1];
+        return fraction : Real[1] = 1.0 * trial.hits / trial.attempts;
+    }
+
+    analysis def DetectionAnalysis {
+        subject sample : Trial;
+        return hitRate : Real[1] = HitFraction(sample);
+        objective minimumRate {
+            require constraint { hitRate &gt;= 0.70 }
+        }
+    }
+}</code></pre>
+</figure>
+<p>The example limits the number of attempts to 1 through 1000. With 20 attempts and 14 hits, the observed fraction is 0.70, exactly on the threshold. This condition accepts any fraction at or above 0.70. Maximising a score across designs is a different objective. The fraction alone tells us neither the false alarm rate nor how precisely these trials estimate future performance.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 2 &mdash; Three questions for three decisions</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Evaluation</th><th scope="col">What the result tells us</th></tr></thead>
+<tbody>
+<tr><td>Does one result meet a limit?</td><td>Compare with a threshold</td><td>Whether this candidate passes</td></tr>
+<tr><td>Are all essential conditions met?</td><td>Check every applicable requirement</td><td>Whether the design is eligible</td></tr>
+<tr><td>Which eligible design is preferred?</td><td>Compare values of an evaluation function</td><td>Which eligible design scores best under the chosen preferences</td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Calculation definitions and usages</h2></div>
+<h3>Writing a result expression</h3>
+<p>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=156">calculation definition</a> can declare input parameters and always has a result parameter, inherited if necessary. For the <a href="https://www.grc.nasa.gov/www/k-12/BGA/Mike/energy_act.htm">classical translational kinetic energy</a> of a cart, use its mass and the magnitude of its velocity relative to the test bench. This model ignores wheel rotation.</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">07-EN-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package EnergyFormula {
+    private import ISQ::*;
+
+    calc def KineticEnergy {
+        in mass : MassValue[1];
+        in speed : SpeedValue[1];
+        return energy : EnergyValue[1];
+        0.5 * mass * speed ** 2
+    }
+}</code></pre>
+</figure>
+<p>The <code>return</code> declaration names and types the result. The final expression gives its value and has no trailing semicolon. Another form binds the expression with <code>=</code> directly in the result declaration and ends that declaration with a semicolon. Use <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=157">one form per result</a>.</p>
+<h3>Calling a calculation and naming a usage</h3>
+<p>The cart model uses the same definition in two ways. <code>KineticEnergy(mass, speed)</code> invokes the calculation inside a value expression. The named <code>calc</code> usage lets us refer to its parameters individually.</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">07-EN-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package CartTest {
+    private import ISQ::*;
+    private import SI::*;
+
+    calc def KineticEnergy {
+        in mass : MassValue[1];
+        in speed : SpeedValue[1];
+        return energy : EnergyValue[1];
+        0.5 * mass * speed ** 2
+    }
+
+    part def Cart {
+        attribute mass : MassValue;
+        attribute speed : SpeedValue;
+        attribute energy : EnergyValue = KineticEnergy(mass, speed);
+    }
+    part cart[1] : Cart {
+        :&gt;&gt; mass = 2[kg];
+        :&gt;&gt; speed = 3[m/s];
+    }
+
+    calc checkEnergy[1] : KineticEnergy {
+        in mass = cart.mass;
+        in speed = cart.speed;
+        return energy;
+    }
+    attribute computedEnergy[1] : EnergyValue = checkEnergy.energy;
+}</code></pre>
+</figure>
+<p>Both <code>cart.energy</code> and <code>checkEnergy.energy</code> should give 0.5 × 2 × 3² = 9 J. The units agree because kg·(m/s)² equals J. Doubling only the speed would quadruple the energy to 36 J.</p>
+<h3>Carrying units through a calculation</h3>
+<p>For <a href="https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node118.html">steady conduction through a plane slab</a>, thermal resistance equals thickness divided by the product of thermal conductivity and area. Assume heat flows in one dimension, conductivity is constant and contact resistances are negligible.</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">07-EN-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package WallConduction {
+    private import ISQ::*;
+    private import SI::*;
+
+    calc def ThermalResistance {
+        in thickness : LengthValue[1];
+        in conductivity : ThermalConductivityValue[1];
+        in area : AreaValue[1];
+        assert constraint { thickness &gt; 0[m] }
+        assert constraint { conductivity &gt; 0[W/(m*K)] }
+        assert constraint { area &gt; 0[m^2] }
+        return resistance : ThermalResistanceValue[1]
+            = thickness / (conductivity * area);
+    }
+
+    attribute wallResistance[1] : ThermalResistanceValue
+        = ThermalResistance(0.08[m], 0.04[W/(m*K)], 2[m^2]);
+}</code></pre>
+</figure>
+<p>The assertions restrict the inputs to positive values. Using the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=658">scalar quantity operations</a>, we obtain 0.08 m / (0.04 W/(m·K) × 2 m²) = 1 K/W. The denominator has units of W·m/K. Dividing a length by it leaves K/W. Doubling the area halves the resistance.</p>
 <h3>Composing calculations</h3>
-<p>Calculation definitions can call other calculations, building complex expressions from simple, tested components:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> WeightedScore {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> rawScore : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span> weight   : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = rawScore * weight;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> CompositeScore {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">in</span> scores  : <span class="ty">Real</span>[*];   <span class="cm">// array of raw scores</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">in</span> weights : <span class="ty">Real</span>[*];   <span class="cm">// corresponding weights</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = sum(WeightedScore(scores, weights));</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>A <code>calc def</code> is <em>not</em> an imperative function. It is a declarative mathematical relationship &#8212; the expression defines what the result <em>equals</em>, not a sequence of steps to compute it. SysML v2 tools may evaluate it eagerly, lazily, or symbolically depending on the analysis context.</p></div>
+<p>For a two-criterion score, pair each value with its own weight before adding the contributions. Explicit calls make those pairings visible.</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">07-EN-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package TwoCriteria {
+    private import ScalarValues::Real;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 4 &#8212; Trade Study Pattern
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>Trade Study Pattern</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">Combines: <code>analysis def</code>, <code>calc def</code>, <code>objective</code>, and variation points</p>
-<p>A <strong>trade study</strong> compares multiple design alternatives against a common set of evaluation criteria and selects the best option. SysML v2 provides a structured pattern for this using analysis cases, calculation definitions, and variation points. The pattern has four steps: define alternatives, define evaluation criteria, score each alternative, and select the winner.</p>
+    calc def WeightedScore {
+        in value : Real[1];
+        in weight : Real[1];
+        return : Real[1] = value * weight;
+    }
 
-<h3>Step 1: Define alternatives</h3>
-<p>Each alternative is modelled as a separate usage or variant of the subject type:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Sensor {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> range       : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> accuracy    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> updateRate  : ISQ::FrequencyValue;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> unitCost    : <span class="ty">Real</span>;   <span class="cm">// in USD</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">attribute</span> mass        : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">attribute</span> powerDraw   : ISQ::PowerValue;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">part</span> radarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">250</span> [m];</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.10</span> [m];</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">15</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">1200</span>;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.8</span> [kg];</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">12</span> [W];</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc"><span class="kw">part</span> lidarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">150</span> [m];</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.02</span> [m];</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">10</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">4500</span>;</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">1.2</span> [kg];</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">18</span> [W];</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc"><span class="kw">part</span> cameraSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">100</span> [m];</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.15</span> [m];</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">30</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">350</span>;</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.3</span> [kg];</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">    <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">5</span> [W];</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">}</td></tr>
-</table></code></pre>
+    calc def CompositeScore {
+        in firstScore : Real[1];
+        in secondScore : Real[1];
+        return total : Real[1] =
+            WeightedScore(firstScore, 0.60) +
+            WeightedScore(secondScore, 0.40);
+    }
 
-<h3>Step 2: Define evaluation criteria</h3>
-<p>Each criterion is a <code>calc def</code> that normalises a raw attribute to a 0&#8211;1 scale. This enables fair comparison across different physical quantities:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> NormaliseRange {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> range : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = range / <span class="nu">300</span> [m];   <span class="cm">// max expected range</span></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> NormaliseAccuracy {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">in</span> accuracy : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (accuracy / <span class="nu">0.20</span> [m]);  <span class="cm">// lower is better</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> NormaliseCost {</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">in</span> cost : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (cost / <span class="nu">5000</span>);  <span class="cm">// lower cost is better</span></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">}</td></tr>
-</table></code></pre>
+    attribute exampleScore[1] : Real = CompositeScore(0.90, 0.50);
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">CHECK THE PAIRING</div><p>The result is 0.60 × 0.90 + 0.40 × 0.50 = 0.74. A function with two scalar inputs does not automatically pair two collections element by element. With collections, make the correspondence explicit. For example, <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">ordered collections</a> of equal length can be paired by index. Preserve duplicate scores if the same value may occur twice.</p></div>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Building a trade study</h2></div>
+<p>The team is comparing three fictional sensors for a vehicle perception test. Each candidate includes the processing needed to estimate distance. It will rank them by a weighted score and recommend the leader for testing only if the score reaches 0.50. A tie at the top calls for review. This is a decision about what to test first. The data provide no evidence of roadworthiness.</p>
+<h3>1. Describe the alternatives on a common basis</h3>
+<p>Assume the same target, environment and measurement protocol for every candidate. Range is the maximum detection distance under that protocol. Error is the mean absolute ranging error on a common set of targets within all three sensors’ working ranges. Smaller error is better. The prices represent the same purchase quantity and date.</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">07-EN-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorCandidates {
+    private import ISQ::*;
+    private import SI::*;
+    private import ScalarValues::Real;
 
-<h3>Step 3: Build a scoring model</h3>
-<p>A composite scoring calculation applies weights to each normalised criterion:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">calc</span> <span class="kw">def</span> SensorScore {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">return</span> : <span class="ty">Real</span> =</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="nu">0.30</span> * NormaliseRange(sensor.range) +</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="nu">0.25</span> * NormaliseAccuracy(sensor.accuracy) +</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="nu">0.20</span> * NormaliseCost(sensor.unitCost) +</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="nu">0.15</span> * (sensor.updateRate / <span class="nu">30</span> [Hz]) +</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="nu">0.10</span> * (<span class="nu">1.0</span> - sensor.mass / <span class="nu">2.0</span> [kg]);</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>The weights (0.30, 0.25, 0.20, 0.15, 0.10) reflect stakeholder priorities and must sum to 1.0. Changing these weights allows sensitivity analysis &#8212; examining how the ranking of alternatives shifts when priorities change.</p></div>
+    part def Sensor {
+        attribute detectionRange : LengthValue;
+        attribute rangeError : LengthValue;
+        attribute unitCostUSD : Real;
+        attribute updateRate : FrequencyValue;
+        attribute mass : MassValue;
+        attribute powerDraw : PowerValue;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 5 &#8212; Evaluation &amp; Results
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>Evaluation &amp; Results</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">Combines: <code>analysis</code> usages, result comparison, and decision documentation</p>
-<p>With alternatives defined and the scoring model in place, the final step is to evaluate each alternative, compare scores, and document the decision. This is done by instantiating the analysis case for each alternative.</p>
+    part radarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 250[m];
+        :&gt;&gt; rangeError = 0.10[m];
+        :&gt;&gt; unitCostUSD = 1200;
+        :&gt;&gt; updateRate = 15[Hz];
+        :&gt;&gt; mass = 0.8[kg];
+        :&gt;&gt; powerDraw = 12[W];
+    }
+    part lidarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 150[m];
+        :&gt;&gt; rangeError = 0.02[m];
+        :&gt;&gt; unitCostUSD = 4500;
+        :&gt;&gt; updateRate = 10[Hz];
+        :&gt;&gt; mass = 1.2[kg];
+        :&gt;&gt; powerDraw = 18[W];
+    }
+    part cameraSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 100[m];
+        :&gt;&gt; rangeError = 0.15[m];
+        :&gt;&gt; unitCostUSD = 350;
+        :&gt;&gt; updateRate = 30[Hz];
+        :&gt;&gt; mass = 0.3[kg];
+        :&gt;&gt; powerDraw = 5[W];
+    }
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 3 &mdash; Illustrative input data for the bench study</caption>
+<thead><tr><th scope="col">Candidate</th><th scope="col">Range (m)</th><th scope="col">Error (m)</th><th scope="col">Cost (USD)</th><th scope="col">Rate (Hz)</th><th scope="col">Mass (kg)</th><th scope="col">Power (W)</th></tr></thead>
+<tbody>
+<tr><td>Radar</td><td>250</td><td>0.10</td><td>1200</td><td>15</td><td>0.8</td><td>12</td></tr>
+<tr><td>LiDAR</td><td>150</td><td>0.02</td><td>4500</td><td>10</td><td>1.2</td><td>18</td></tr>
+<tr><td>Camera</td><td>100</td><td>0.15</td><td>350</td><td>30</td><td>0.3</td><td>5</td></tr>
+</tbody></table></div>
+<p>The cost field <code>unitCostUSD</code> holds a number in US dollars by convention. No currency conversion is implied. We report <code>powerDraw</code> for reviewers and give it no weight in this particular decision. A mandatory power budget would require checking eligibility before ranking.</p>
+<div class="callout pitfall"><div class="callout-label">KEEP THE SCENARIOS SEPARATE</div><p>The three mandatory conditions in Section 2 belong to a separate test. Applying them here would leave <strong>no eligible candidate</strong>. Radar misses the error and rate limits. LiDAR misses the range and rate limits. The camera misses the range and error limits. A weighted total cannot waive those conditions.</p></div>
+<h3>2. Convert measurements to preference scores</h3>
+<p>Before looking at rankings, the team agrees on five reference values. For each criterion use a finite, nonnegative measurement <code>x</code> and a finite positive <code>scale</code> in the same unit. <code>Benefit</code> rises linearly to 1, then stays there. <code>Burden</code> decreases to 0 and stays there. The assertion constrains the signs of the inputs. Finiteness is a separate assumption. Decide how to handle invalid or missing data before scoring.</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">07-EN-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package Normalisation {
+    private import ScalarValues::Real;
 
-<h3>Evaluating each alternative</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">require</span> <span class="kw">constraint</span> { SensorScore(sensor) &gt;= <span class="nu">0.5</span> } }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">return</span> score : <span class="ty">Real</span> = SensorScore(sensor);</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Instantiate for each alternative</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">analysis</span> radarEval  : SensorTradeStudy { <span class="kw">subject</span> sensor = radarSensor; }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"><span class="kw">analysis</span> lidarEval  : SensorTradeStudy { <span class="kw">subject</span> sensor = lidarSensor; }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">analysis</span> cameraEval : SensorTradeStudy { <span class="kw">subject</span> sensor = cameraSensor; }</td></tr>
-</table></code></pre>
+    calc def Benefit {
+        in x : Real[1];
+        in scale : Real[1];
+        assert constraint { x &gt;= 0 and scale &gt; 0 }
+        return : Real[1] = if x &gt;= scale ? 1.0 else x / scale;
+    }
 
-<h3>Comparing results</h3>
-<p>The scores can be laid out in a decision matrix. Based on the scoring model defined in Section 4, the computed results are:</p>
-<table><thead><tr><th>Alternative</th><th>Range (0.30)</th><th>Accuracy (0.25)</th><th>Cost (0.20)</th><th>Update Rate (0.15)</th><th>Mass (0.10)</th><th>Total Score</th></tr></thead><tbody>
-<tr><td>Radar</td><td>0.250</td><td>0.125</td><td>0.152</td><td>0.075</td><td>0.060</td><td><strong>0.662</strong></td></tr>
-<tr><td>LiDAR</td><td>0.150</td><td>0.225</td><td>0.020</td><td>0.050</td><td>0.040</td><td><strong>0.485</strong></td></tr>
-<tr><td>Camera</td><td>0.100</td><td>0.063</td><td>0.186</td><td>0.150</td><td>0.085</td><td><strong>0.584</strong></td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 5 &#8212; Sensor trade study decision matrix</caption></table>
-<p>With these weights, <strong>Radar</strong> scores highest (0.662), followed by Camera (0.584) and LiDAR (0.485). The LiDAR fails the minimum threshold of 0.5 set in the objective.</p>
+    calc def Burden {
+        in x : Real[1];
+        in scale : Real[1];
+        return : Real[1] = 1.0 - Benefit(x, scale);
+    }
 
-<h3>Documenting the decision</h3>
-<p>The analysis case return values and objective satisfaction results become part of the model&#8217;s permanent record. This traceability allows future reviewers to understand <em>why</em> a design choice was made and <em>what assumptions</em> (weights, normalisation functions) underpinned it:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Decision record: select radar as primary perception sensor</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> autonomousVehicle : Vehicle {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> primarySensor : Sensor = radarSensor;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// Justified by: radarEval.score = 0.662 (highest)</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// Rationale: best balance of range, cost, and mass</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">TIP</div><p>Run sensitivity analyses by varying the weights. If the ranking changes significantly with small weight adjustments, the decision is fragile and may need additional criteria or data to strengthen. SysML v2 makes this easy: create new analysis case usages with different weight sets and compare the return values.</p></div>
+    attribute rangeScore[1] : Real = Benefit(250, 300);
+    attribute errorScore[1] : Real = Burden(0.10, 0.20);
+    attribute costScore[1] : Real = Burden(1200, 5000);
+    attribute rateScore[1] : Real = Benefit(15, 30);
+    attribute massScore[1] : Real = Burden(0.8, 2.0);
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 4 &mdash; Reference values and baseline weights</caption>
+<thead><tr><th scope="col">Criterion</th><th scope="col">Preferred direction</th><th scope="col">Reference value</th><th scope="col">Weight</th></tr></thead>
+<tbody>
+<tr><td>Range</td><td>Longer</td><td>300 m</td><td>0.30</td></tr>
+<tr><td>Error</td><td>Smaller</td><td>0.20 m</td><td>0.25</td></tr>
+<tr><td>Unit cost</td><td>Lower</td><td>5000 USD</td><td>0.20</td></tr>
+<tr><td>Update rate</td><td>Higher</td><td>30 Hz</td><td>0.15</td></tr>
+<tr><td>Mass</td><td>Lower</td><td>2.0 kg</td><td>0.10</td></tr>
+</tbody></table></div>
+<p>For radar, the range score is 250 / 300 = 5/6. The error score is 1 − 0.10 / 0.20 = 0.50, and the cost score is 1 − 1200 / 5000 = 0.76. The rate and mass scores are 0.50 and 0.60. An update rate of 60 Hz would score the same as 30 Hz. Capping the value expresses the team’s view that faster updates bring no extra benefit for this test.</p>
+<h3>3. Weight the contributions</h3>
+<p>The weighted sum allows better performance on one criterion to offset poorer performance on another. Its usefulness depends on that trade being acceptable. The weights express how much it matters to move from the worst to the best point on each scale. Check for double counting. If cost already includes an energy charge, adding a separate power score could reward the same saving twice.</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">07-EN-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package WeightedComparison {
+    private import ScalarValues::Real;
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 6 &#8212; Complete Worked Example
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>Complete Worked Example</h2></div>
-<p>The following model integrates all concepts from this module into a complete sensor selection trade study for an autonomous vehicle perception system. It defines alternatives, calculations, an analysis case with objective, and evaluates the alternatives.</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> SensorTradeStudyPackage {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// ── Sensor definition ────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Sensor {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">attribute</span> range       : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">attribute</span> accuracy    : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">attribute</span> updateRate  : ISQ::FrequencyValue;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">attribute</span> unitCost    : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">attribute</span> mass        : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">attribute</span> powerDraw   : ISQ::PowerValue;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="cm">// ── Alternatives ─────────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">part</span> radarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">250</span> [m];</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.10</span> [m];</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">15</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">1200</span>;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.8</span> [kg];</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">12</span> [W];</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">    <span class="kw">part</span> lidarSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">150</span> [m];</td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.02</span> [m];</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">10</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">4500</span>;</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">1.2</span> [kg];</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">18</span> [W];</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">    <span class="kw">part</span> cameraSensor : Sensor {</td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> range      = <span class="nu">100</span> [m];</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> accuracy   = <span class="nu">0.15</span> [m];</td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> updateRate = <span class="nu">30</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> unitCost   = <span class="nu">350</span>;</td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> mass       = <span class="nu">0.3</span> [kg];</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc">        <span class="kw">attribute</span> <span class="op">:&gt;&gt;</span> powerDraw  = <span class="nu">5</span> [W];</td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">43</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">44</td><td class="lc">    <span class="cm">// ── Normalisation calculations ────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">45</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormRange {</td></tr>
-<tr><td class="ln" select="none">46</td><td class="lc">        <span class="kw">in</span> r : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">47</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = r / <span class="nu">300</span> [m];</td></tr>
-<tr><td class="ln" select="none">48</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">49</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">50</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormAccuracy {</td></tr>
-<tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">in</span> a : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">52</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (a / <span class="nu">0.20</span> [m]);</td></tr>
-<tr><td class="ln" select="none">53</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">54</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">55</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormCost {</td></tr>
-<tr><td class="ln" select="none">56</td><td class="lc">        <span class="kw">in</span> c : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">57</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (c / <span class="nu">5000</span>);</td></tr>
-<tr><td class="ln" select="none">58</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">59</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">60</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormRate {</td></tr>
-<tr><td class="ln" select="none">61</td><td class="lc">        <span class="kw">in</span> f : ISQ::FrequencyValue;</td></tr>
-<tr><td class="ln" select="none">62</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = f / <span class="nu">30</span> [Hz];</td></tr>
-<tr><td class="ln" select="none">63</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">64</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">65</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> NormMass {</td></tr>
-<tr><td class="ln" select="none">66</td><td class="lc">        <span class="kw">in</span> m : ISQ::MassValue;</td></tr>
-<tr><td class="ln" select="none">67</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> = <span class="nu">1.0</span> - (m / <span class="nu">2.0</span> [kg]);</td></tr>
-<tr><td class="ln" select="none">68</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">69</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">70</td><td class="lc">    <span class="cm">// ── Composite scoring calculation ────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">71</td><td class="lc">    <span class="kw">calc</span> <span class="kw">def</span> SensorScore {</td></tr>
-<tr><td class="ln" select="none">72</td><td class="lc">        <span class="kw">in</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">return</span> : <span class="ty">Real</span> =</td></tr>
-<tr><td class="ln" select="none">74</td><td class="lc">            <span class="nu">0.30</span> * NormRange(sensor.range) +</td></tr>
-<tr><td class="ln" select="none">75</td><td class="lc">            <span class="nu">0.25</span> * NormAccuracy(sensor.accuracy) +</td></tr>
-<tr><td class="ln" select="none">76</td><td class="lc">            <span class="nu">0.20</span> * NormCost(sensor.unitCost) +</td></tr>
-<tr><td class="ln" select="none">77</td><td class="lc">            <span class="nu">0.15</span> * NormRate(sensor.updateRate) +</td></tr>
-<tr><td class="ln" select="none">78</td><td class="lc">            <span class="nu">0.10</span> * NormMass(sensor.mass);</td></tr>
-<tr><td class="ln" select="none">79</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">80</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">81</td><td class="lc">    <span class="cm">// ── Analysis case definition ─────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">82</td><td class="lc">    <span class="kw">analysis</span> <span class="kw">def</span> SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">83</td><td class="lc">        <span class="kw">subject</span> sensor : Sensor;</td></tr>
-<tr><td class="ln" select="none">84</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">85</td><td class="lc">        <span class="kw">objective</span> suitability {</td></tr>
-<tr><td class="ln" select="none">86</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Sensor must achieve a minimum composite score */</span></td></tr>
-<tr><td class="ln" select="none">87</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> { SensorScore(sensor) &gt;= <span class="nu">0.5</span> }</td></tr>
-<tr><td class="ln" select="none">88</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">89</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">90</td><td class="lc">        <span class="kw">return</span> score : <span class="ty">Real</span> = SensorScore(sensor);</td></tr>
-<tr><td class="ln" select="none">91</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">92</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">93</td><td class="lc">    <span class="cm">// ── Evaluate each alternative ─────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">94</td><td class="lc">    <span class="kw">analysis</span> radarEval : SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">95</td><td class="lc">        <span class="kw">subject</span> sensor = radarSensor;   <span class="cm">// score = 0.662</span></td></tr>
-<tr><td class="ln" select="none">96</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">97</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">98</td><td class="lc">    <span class="kw">analysis</span> lidarEval : SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">99</td><td class="lc">        <span class="kw">subject</span> sensor = lidarSensor;   <span class="cm">// score = 0.485 (fails objective)</span></td></tr>
-<tr><td class="ln" select="none">100</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">101</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">102</td><td class="lc">    <span class="kw">analysis</span> cameraEval : SensorTradeStudy {</td></tr>
-<tr><td class="ln" select="none">103</td><td class="lc">        <span class="kw">subject</span> sensor = cameraSensor;  <span class="cm">// score = 0.584</span></td></tr>
-<tr><td class="ln" select="none">104</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">105</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">106</td><td class="lc">    <span class="cm">// ── Decision: apply best alternative ──────────────────────</span></td></tr>
-<tr><td class="ln" select="none">107</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> AutonomousVehicle {</td></tr>
-<tr><td class="ln" select="none">108</td><td class="lc">        <span class="kw">part</span> perceptionSuite {</td></tr>
-<tr><td class="ln" select="none">109</td><td class="lc">            <span class="cm">// Selected: radar (highest score, meets objective)</span></td></tr>
-<tr><td class="ln" select="none">110</td><td class="lc">            <span class="kw">part</span> primarySensor : Sensor = radarSensor;</td></tr>
-<tr><td class="ln" select="none">111</td><td class="lc">            <span class="cm">// Complementary: camera (second highest, low cost)</span></td></tr>
-<tr><td class="ln" select="none">112</td><td class="lc">            <span class="kw">part</span> secondarySensor : Sensor = cameraSensor;</td></tr>
-<tr><td class="ln" select="none">113</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">114</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">115</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>This model demonstrates: <strong>calc def</strong> for normalisation and scoring functions, <strong>analysis def</strong> with subject and objective, <strong>require constraint</strong> for minimum threshold, instantiation of the analysis case for each alternative, and the final design decision traced back to the trade study results.</p>
-<div class="callout tip"><div class="callout-label">TIP</div><p>In a real project, you would complement this trade study with sensitivity analysis (varying weights), additional constraints (power budget, integration complexity), and links to verification cases that confirm the selected sensor meets system-level requirements from Module 5.</p></div>
+    calc def Combine {
+        in rangeScore : Real[1];
+        in errorScore : Real[1];
+        in costScore : Real[1];
+        in rateScore : Real[1];
+        in massScore : Real[1];
+        in rangeWeight : Real[1];
+        assert constraint { rangeWeight &gt;= 0 and rangeWeight &lt;= 0.45 }
+        return score : Real[1] =
+            rangeWeight * rangeScore +
+            0.25 * errorScore +
+            0.20 * costScore +
+            (0.45 - rangeWeight) * rateScore +
+            0.10 * massScore;
+    }
 
-<!-- ════════════════════════════════════════════════════════════
-     SECTION 7 &#8212; Module Summary
-     ════════════════════════════════════════════════════════════ -->
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>Module Summary</h2></div>
-<table><thead><tr><th>SysML v2 concept</th><th>KerML origin</th><th>Key rule</th></tr></thead><tbody>
-<tr><td><code>calc def</code></td><td><code>Function</code> (specialises <code>Behavior</code>)</td><td>Declarative mathematical relationship with typed parameters and a return value</td></tr>
-<tr><td><code>calc</code> (usage)</td><td><code>Expression</code> typed by <code>Function</code></td><td>Evaluates a calc def in context; binds arguments to parameters</td></tr>
-<tr><td><code>analysis def</code></td><td><code>CaseDefinition</code></td><td>Structured container with subject, objective, and return value</td></tr>
-<tr><td><code>analysis</code> (usage)</td><td><code>CaseUsage</code></td><td>Instance of an analysis applied to a specific design element</td></tr>
-<tr><td><code>objective</code></td><td><code>RequirementUsage</code></td><td>Success criterion scoped to the analysis case; carries constraints</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code></td><td>Identifies which element is under analysis; acts as an input parameter</td></tr>
-<tr><td><code>return</code></td><td><code>ReturnParameterMembership</code></td><td>The computed result value; can be referenced by downstream elements</td></tr>
-<tr><td><code>require constraint</code></td><td><code>RequirementConstraintMembership</code></td><td>Boolean condition that must hold for the objective to be satisfied</td></tr>
-<tr><td>Trade study pattern</td><td>Composition of above</td><td>Define alternatives, normalise criteria, score with weights, compare, decide</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table &#8212; Module 7 concepts and their KerML origins</caption></table>
-<div class="next-box"><div class="next-label">Up Next</div><p>Module 8 &#8212; Variability &amp; Configuration &#8212; Variation points, variant configurations, and how to model product-line variability within SysML v2.</p></div>
-  </main>
+    attribute radarScore[1] : Real =
+        Combine(250.0 / 300, 0.50, 0.76, 0.50, 0.60, 0.30);
+}</code></pre>
+</figure>
+<p>In <code>Combine</code> the range and update weights share 0.45. Setting <code>rangeWeight</code> to 0.30 leaves 0.15 for updates. The five weights are nonnegative and sum to 1, so scores between 0 and 1 stay on that scale after weighting. Multiplying every weight by the same positive factor preserves the ranking, but a fixed cutoff would also need rescaling.</p>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Results and sensitivity</h2></div>
+<h3>Screening each candidate</h3>
+<p>The next package starts with the normalised values. The first five arguments to <code>Combine</code> are the criterion scores in the order of Table 4. The last argument is the range weight. Each <code>ScoreScreen</code> usage takes a rating as its subject, returns a Boolean and requires that result to be true. It answers whether a score reaches the minimum.</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">07-EN-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package CandidateScreening {
+    private import ScalarValues::*;
+
+    calc def Combine {
+        in rangeScore : Real[1];
+        in errorScore : Real[1];
+        in costScore : Real[1];
+        in rateScore : Real[1];
+        in massScore : Real[1];
+        in rangeWeight : Real[1];
+        assert constraint { rangeWeight &gt;= 0 and rangeWeight &lt;= 0.45 }
+        return score : Real[1] =
+            rangeWeight * rangeScore +
+            0.25 * errorScore +
+            0.20 * costScore +
+            (0.45 - rangeWeight) * rateScore +
+            0.10 * massScore;
+    }
+
+    analysis def ScoreScreen {
+        subject rating : Real[1];
+        return cleared : Boolean[1] = rating &gt;= 0.50;
+        objective meetsMinimum {
+            require constraint { cleared }
+        }
+    }
+
+    analysis radarEval[1] : ScoreScreen {
+        subject rating = Combine(250.0 / 300, 0.50, 0.76, 0.50, 0.60, 0.30);
+    }
+    analysis lidarEval[1] : ScoreScreen {
+        subject rating = Combine(0.50, 0.90, 0.10, 10.0 / 30, 0.40, 0.30);
+    }
+    analysis cameraEval[1] : ScoreScreen {
+        subject rating = Combine(100.0 / 300, 0.25, 0.93, 1.00, 0.85, 0.30);
+    }
+}</code></pre>
+</figure>
+<p>The middle columns below contain <strong>weighted contributions</strong>. Multiply the criterion score by its weight exactly once. For example, the camera’s error contributes 0.25 × (1 − 0.15 / 0.20) = 0.0625. Keep the unrounded values until the total has been calculated.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 5 &mdash; Expected contributions under the baseline weights</caption>
+<thead><tr><th scope="col">Candidate</th><th scope="col">Range</th><th scope="col">Error</th><th scope="col">Cost</th><th scope="col">Rate</th><th scope="col">Mass</th><th scope="col">Total</th><th scope="col">At least 0.50?</th></tr></thead>
+<tbody>
+<tr><td>Radar</td><td>0.2500</td><td>0.1250</td><td>0.1520</td><td>0.0750</td><td>0.0600</td><td><strong>0.6620</strong></td><td>Yes</td></tr>
+<tr><td>LiDAR</td><td>0.1500</td><td>0.2250</td><td>0.0200</td><td>0.0500</td><td>0.0400</td><td><strong>0.4850</strong></td><td>No</td></tr>
+<tr><td>Camera</td><td>0.1000</td><td>0.0625</td><td>0.1860</td><td>0.1500</td><td>0.0850</td><td><strong>0.5835</strong></td><td>Yes</td></tr>
+</tbody></table></div>
+<p>Radar leads the camera by 0.0785. The camera gains on cost, update rate and mass. Radar’s advantage on range and error more than offsets those gains. LiDAR has the smallest error but falls 0.0150 short of the cutoff. Two candidates clear the threshold, and only one leads.</p>
+<h3>Recording a recommendation</h3>
+<p>The following record captures the baseline recommendation. Its assertion checks only that the recorded score reaches the cutoff. To audit the ranking, a reviewer still needs the inputs, scoring rules and results for the other candidates.</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">07-EN-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorStudyRecord {
+    private import ScalarValues::*;
+
+    enum def Option { enum RADAR; enum LIDAR; enum CAMERA; }
+
+    part def DecisionRecord {
+        attribute revision : String;
+        attribute rangeWeight : Real;
+        attribute cutoff : Real;
+        attribute choice : Option;
+        attribute chosenScore : Real;
+        assert constraint { chosenScore &gt;= cutoff }
+    }
+
+    part baseline[1] : DecisionRecord {
+        :&gt;&gt; revision = "Bench-A";
+        :&gt;&gt; rangeWeight = 0.30;
+        :&gt;&gt; cutoff = 0.50;
+        :&gt;&gt; choice = Option::RADAR;
+        :&gt;&gt; chosenScore = 0.6620;
+    }
+}</code></pre>
+</figure>
+<p>Keep the record with a version of the input data, calculation definitions and evidence from the evaluation. The revision label here is illustrative. A model declaration does not automatically retain an execution history. The <a href="https://www.nasa.gov/reference/system-engineering-handbook-appendix/">NASA Systems Engineering Handbook</a> describes what to include in a trade study record.</p>
+<h3>Finding the weight that reverses the ranking</h3>
+<p>Transfer 0.15 of the total weight from range to update rate, keeping all other weights and all input data fixed. The change favours the faster camera.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 6 &mdash; Sensitivity to range and update weights</caption>
+<thead><tr><th scope="col">Range weight</th><th scope="col">Rate weight</th><th scope="col">Radar</th><th scope="col">LiDAR</th><th scope="col">Camera</th><th scope="col">Recommendation</th></tr></thead>
+<tbody>
+<tr><td>0.30</td><td>0.15</td><td>0.6620</td><td>0.4850</td><td>0.5835</td><td>Radar</td></tr>
+<tr><td>0.15</td><td>0.30</td><td>0.6120</td><td>0.4600</td><td>0.6835</td><td>Camera</td></tr>
+</tbody></table></div>
+<p>To locate the tie exactly, let <var>d</var> be the weight transferred. Radar leads on range by 5/6 − 1/3 = 1/2 of a score unit. It trails on update rate by 1 − 1/2 = 1/2. Each transfer reduces its lead by <var>d</var>/2 on range and <var>d</var>/2 on rate. The new lead is therefore 0.0785 − <var>d</var>.</p>
+<p>The tie occurs at a transfer of 0.0785, giving weights of 0.2215 for range and 0.2285 for updates. Both leading scores are about 0.635833. An evaluator using rounded numbers needs a documented tolerance. The team has to review a genuine tie.</p>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>A complete sensor trade study</h2></div>
+<p>This <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">SysML trade-off pattern</a> uses the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=570">TradeStudies library</a>. Here the subject is the <strong>collection of three sensors</strong>. The evaluation function returns a score for one candidate. The study itself returns a <strong>selected sensor</strong>. A separate analysis tests the selected sensor’s score against the minimum.</p>
+<p>Read <code>SensorScore</code> first. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=659">ConvertQuantity</a> expresses each quantity in the chosen unit before <code>num</code> extracts its numerical value. A mass given as 800 g must enter the scoring rule as 0.8 kg. Using the raw number 800 with a reference value of 2 kg would wrongly give the mass a score of zero.</p>
+<p>In <code>comparison</code>, read <code>:&gt;&gt;</code> as <code>redefines</code>. The model supplies a concrete <code>evaluationFunction</code> for the library study. It takes one candidate and returns a real score. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=173">return declaration</a> narrows <code>selectedAlternative</code> to one sensor. The library supplies the selection rule, and <code>MaximizeObjective</code> specifies that the highest score wins.</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">07-EN-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorTradeStudyPackage {
+    private import ISQ::*;
+    private import SI::*;
+    private import ScalarValues::*;
+    private import QuantityCalculations::ConvertQuantity;
+    private import TradeStudies::*;
+
+    part def Sensor {
+        attribute detectionRange : LengthValue;
+        attribute rangeError : LengthValue;
+        attribute unitCostUSD : Real;
+        attribute updateRate : FrequencyValue;
+        attribute mass : MassValue;
+        attribute powerDraw : PowerValue;
+    }
+
+    part radarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 250[m];
+        :&gt;&gt; rangeError = 0.10[m];
+        :&gt;&gt; unitCostUSD = 1200;
+        :&gt;&gt; updateRate = 15[Hz];
+        :&gt;&gt; mass = 0.8[kg];
+        :&gt;&gt; powerDraw = 12[W];
+    }
+    part lidarSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 150[m];
+        :&gt;&gt; rangeError = 0.02[m];
+        :&gt;&gt; unitCostUSD = 4500;
+        :&gt;&gt; updateRate = 10[Hz];
+        :&gt;&gt; mass = 1.2[kg];
+        :&gt;&gt; powerDraw = 18[W];
+    }
+    part cameraSensor[1] : Sensor {
+        :&gt;&gt; detectionRange = 100[m];
+        :&gt;&gt; rangeError = 0.15[m];
+        :&gt;&gt; unitCostUSD = 350;
+        :&gt;&gt; updateRate = 30[Hz];
+        :&gt;&gt; mass = 0.3[kg];
+        :&gt;&gt; powerDraw = 5[W];
+    }
+
+    calc def Benefit {
+        in x : Real[1];
+        in scale : Real[1];
+        assert constraint { x &gt;= 0 and scale &gt; 0 }
+        return : Real[1] = if x &gt;= scale ? 1.0 else x / scale;
+    }
+
+    calc def Burden {
+        in x : Real[1];
+        in scale : Real[1];
+        return : Real[1] = 1.0 - Benefit(x, scale);
+    }
+
+    calc def Combine {
+        in rangeScore : Real[1];
+        in errorScore : Real[1];
+        in costScore : Real[1];
+        in rateScore : Real[1];
+        in massScore : Real[1];
+        in rangeWeight : Real[1];
+        assert constraint { rangeWeight &gt;= 0 and rangeWeight &lt;= 0.45 }
+        return score : Real[1] =
+            rangeWeight * rangeScore +
+            0.25 * errorScore +
+            0.20 * costScore +
+            (0.45 - rangeWeight) * rateScore +
+            0.10 * massScore;
+    }
+
+    calc def SensorScore {
+        in sensor : Sensor[1];
+        in rangeWeight : Real[1];
+        attribute reach : LengthValue
+            = ConvertQuantity(sensor.detectionRange, m);
+        attribute error : LengthValue
+            = ConvertQuantity(sensor.rangeError, m);
+        attribute rate : FrequencyValue
+            = ConvertQuantity(sensor.updateRate, Hz);
+        attribute mass : MassValue
+            = ConvertQuantity(sensor.mass, kg);
+        return score : Real[1] = Combine(
+            Benefit(reach.num, 300),
+            Burden(error.num, 0.20),
+            Burden(sensor.unitCostUSD, 5000),
+            Benefit(rate.num, 30),
+            Burden(mass.num, 2.0),
+            rangeWeight
+        );
+    }
+
+    analysis def ScoreScreen {
+        subject rating : Real[1];
+        return cleared : Boolean[1] = rating &gt;= 0.50;
+        objective meetsMinimum {
+            require constraint { cleared }
+        }
+    }
+
+    attribute priority[1] : Real = 0.30;
+    attribute radarScore[1] : Real = SensorScore(radarSensor, priority);
+    attribute lidarScore[1] : Real = SensorScore(lidarSensor, priority);
+    attribute cameraScore[1] : Real = SensorScore(cameraSensor, priority);
+
+    analysis comparison[1] : TradeStudy {
+        subject : Sensor[1..*] = (radarSensor, lidarSensor, cameraSensor);
+        objective : MaximizeObjective;
+        calc :&gt;&gt; evaluationFunction {
+            in part candidate[1] : Sensor :&gt;&gt; alternative;
+            return :&gt;&gt; result : Real = SensorScore(candidate, priority);
+        }
+        return part :&gt;&gt; selectedAlternative : Sensor[1];
+    }
+
+    attribute bestScore[1] : Real
+        = SensorScore(comparison.selectedAlternative, priority);
+
+    analysis checkSelection[1] : ScoreScreen {
+        subject rating = bestScore;
+    }
+}</code></pre>
+</figure>
+<h3>Checking the model against the decision matrix</h3>
+<p>At <code>priority = 0.30</code> the expected <code>radarScore</code>, <code>lidarScore</code> and <code>cameraScore</code> are 0.6620, 0.4850 and 0.5835. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=569">maximisation objective</a> should select <code>radarSensor</code>. The expected <code>bestScore</code> is 0.6620 and <code>checkSelection.cleared</code> is <code>true</code>.</p>
+<p>In a copy of the package, changing the binding of <code>priority</code> to 0.15 reproduces the second row of Table 6 by calculation. When several sensors tie for first, the library can select one of them. The team’s review policy still needs a separate check. Compare the three scores before accepting a unique recommendation.</p>
+<div class="callout tip"><div class="callout-label">WHEN CAN WE CHECK THE CUTOFF LAST?</div><p>Here the cutoff applies to the very score we maximise. If the maximum is below 0.50, every candidate fails. A separate power limit changes the logic. For example, with a 10 W limit only the camera is eligible. Rejecting the baseline winner, radar, and stopping would miss that option.</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Module summary</h2></div>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 7 &mdash; Questions to ask before accepting a trade study</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">In this study</th></tr></thead>
+<tbody>
+<tr><td>What is the subject?</td><td>One score for <code>ScoreScreen</code>, a collection of sensors for <code>TradeStudy</code>.</td></tr>
+<tr><td>What does the analysis return?</td><td>A Boolean for the screen, the selected alternative for the comparison.</td></tr>
+<tr><td>Which conditions are mandatory?</td><td>Keep independent constraints separate from compensating preferences.</td></tr>
+<tr><td>Are units consistent?</td><td>Convert quantities before extracting numerical values.</td></tr>
+<tr><td>What could change the recommendation?</td><td>A transfer of 0.0785 between two weights reaches a tie.</td></tr>
+<tr><td>What evidence is retained?</td><td>Record the assumptions, input revision, weights, scores, cutoff and reason for selection.</td></tr>
+</tbody></table></div>
+<p>Under the baseline weights, test radar first. Shifting enough weight from range to update rate changes the recommendation to the camera, even with the same input data. Either recommendation still requires physical testing and verification against the vehicle’s actual requirements.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Locker model · Practice 7</div>
+<h2 id="case-title">Which service contract costs less?</h2>
+<p>Plan A costs 1,200 credits per year plus 2 per visit. Plan B costs 1,800 plus 1 per visit. Compare the same annual volume for both plans. Assume non-negative integer visit counts and equal service quality, with no discounts or capacity limits.</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">07-EN-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package CabinetCost {
+    private import ScalarValues::*;
+
+    calc def AnnualCost {
+        in fixedCost : Integer[1];
+        in costPerVisit : Integer[1];
+        in visits : Integer[1];
+        return total : Integer[1] = fixedCost + costPerVisit * visits;
+    }
+
+    attribute visitsPerYear : Integer[1] = 600;
+    attribute planA : Integer[1] = AnnualCost(1200, 2, visitsPerYear);
+    attribute planB : Integer[1] = AnnualCost(1800, 1, visitsPerYear);
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="cost" hidden>
+<p>Compare the annual totals at different volumes. Add an optional first-year fee to B for the last question.</p>
+<label><span>Visits in one year <b></b></span><input type="range" name="visits" min="0" max="1200" step="1" value="600"></label><label><span>Setup fee for B <b></b></span><input type="range" name="fee" min="0" max="300" step="1" value="0"></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">Reset experiment</button>
+<small>This exercise checks the rule above. It leaves the SysML file unchanged.</small>
+</form>
+<div class="problem">
+  <p><b>7.1</b>Find the break-even volume. What does the model predict for the two costs at that point?</p>
+  <details><summary>Worked answer</summary>
+    <p>Set 1,200 + 2v equal to 1,800 + v. Subtract v and then 1,200 from both sides. At v = 600 visits both contracts cost 2,400 credits per year.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>7.2</b>An estimate of 620 visits has an uncertainty of ±50. Does B cost less throughout that interval?</p>
+  <details><summary>Worked answer</summary>
+    <p>The difference A minus B is v − 600. At 570 visits A saves 30. At 670 visits B saves 70. The interval straddles the crossover. The point estimate alone cannot establish a saving across this range.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>7.3</b>Suppose only B charges a one-off setup fee of 240 credits. When do the first-year costs tie? What happens in year two?</p>
+  <details><summary>Worked answer</summary>
+    <p>B’s first-year fixed cost is 2,040, so the crossover moves to 840 visits. With no further setup fee and unchanged annual terms it returns to 600 in year two. Record the time horizon with the recommendation.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>Without setup fees, what follows from 601 visits?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. A costs one credit less.</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. B costs one credit less.</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. The costs are equal.</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>B.</b> After the tie each extra visit adds two credits to A and one to B. The difference is one credit after one extra visit.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="SysMLv2_Module6_Cases_EN.html">← Use, analysis and verification cases</a>
+  <a rel="next" href="SysMLv2_Module8_Variability_EN.html">Variability and configuration →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

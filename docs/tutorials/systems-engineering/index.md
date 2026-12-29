@@ -40,7 +40,7 @@ Compare OOSEM, MagicGrid and IBM Harmony. Use the [locker case file](../mbse/cas
 
 **9 modules** · [English](../sysml/index.html) · [中文](../sysml/index_ZH.html)
 
-Describe the parts of a system, how they interact and which requirements they must satisfy. Use SysML v2 to model behaviour, analyse configurations and plan verification.
+[Find a SysML model](../sysml/examples_EN.html) by topic or identifier. Check a [port direction](../sysml/SysMLv2_Module3_StructureModelling_EN.html#practice), replay a sequence of actions and decide whether a passing result applies to the build under review.
 
 ### Model-Driven Engineering with Eclipse Epsilon
 

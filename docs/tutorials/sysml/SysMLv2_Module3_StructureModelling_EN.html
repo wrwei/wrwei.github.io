@@ -1,235 +1,807 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 Module 3: Structure Modelling</title>
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 Module 3: Structure modelling</title>
+<meta name="description" content="Model parts, attributes, ports and connections. Follow a command from a flight controller to the motor assembly that should receive it.">
+<link rel="alternate" hreflang="zh-CN" href="SysMLv2_Module3_StructureModelling_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">SysML v2 Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 3</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 3 of 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_EN.html">1 &mdash; Foundations</a>
-      <a href="SysMLv2_Module2_CoreLanguage_EN.html">2 &mdash; Core Language Concepts</a>
-      <a href="SysMLv2_Module3_StructureModelling_EN.html" class="active">3 &mdash; Structure Modelling</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_EN.html">4 &mdash; Behaviour Modelling</a>
-      <a href="SysMLv2_Module5_Requirements_EN.html">5 &mdash; Requirements &amp; Constraints</a>
-      <a href="SysMLv2_Module6_Cases_EN.html">6 &mdash; Cases</a>
-      <a href="SysMLv2_Module7_Analysis_EN.html">7 &mdash; Analysis &amp; Trade Studies</a>
-      <a href="SysMLv2_Module8_Variability_EN.html">8 &mdash; Variability &amp; Configuration</a>
-      <a href="SysMLv2_Module9_Verification_EN.html">9 &mdash; Verification &amp; Validation</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module3_StructureModelling_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>Module 3 / 9</summary>
+    <nav aria-label="All modules">
+      <a href="SysMLv2_Module1_Foundations_EN.html"><span>01</span> Foundations</a>
+      <a href="SysMLv2_Module2_CoreLanguage_EN.html"><span>02</span> Core language concepts</a>
+      <a href="SysMLv2_Module3_StructureModelling_EN.html" aria-current="page"><span>03</span> Structure modelling</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_EN.html"><span>04</span> Behaviour modelling</a>
+      <a href="SysMLv2_Module5_Requirements_EN.html"><span>05</span> Requirements and constraints</a>
+      <a href="SysMLv2_Module6_Cases_EN.html"><span>06</span> Use, analysis and verification cases</a>
+      <a href="SysMLv2_Module7_Analysis_EN.html"><span>07</span> Analysis and trade studies</a>
+      <a href="SysMLv2_Module8_Variability_EN.html"><span>08</span> Variability and configuration</a>
+      <a href="SysMLv2_Module9_Verification_EN.html"><span>09</span> Verification and validation</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="SysMLv2_Module3_StructureModelling_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">Contents</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML Bridge</a><a href="#s1"><span class="num">1</span>Parts &amp; Decomposition</a><a href="#s2"><span class="num">2</span>Attributes &amp; Value Types</a><a href="#s3"><span class="num">3</span>Items &#8212; Flowing Things</a><a href="#s4"><span class="num">4</span>Ports &amp; Connections</a><a href="#s5"><span class="num">5</span>Decomposition Patterns</a><a href="#s6"><span class="num">6</span>Complete Worked Example</a><a href="#s7"><span class="num">7</span>Module Summary</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 3: <em>Structure Modelling</em></h1>
-      <p class="module-lead">How to describe what a system is made of &#8212; and how every structural keyword maps to a precise KerML construct underneath.</p>
-    </div><span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML: Structure Modelling Concepts</h2></div>
-<p>Every structural keyword in this module is a SysML L2 application of a KerML L1 construct. The table below shows the mapping for every concept covered here.</p>
-<table><thead><tr><th>SysML v2 concept (L2)</th><th>Underlying KerML construct (L1)</th><th>What SysML adds</th></tr></thead><tbody><tr><td><code>part def</code></td><td><code>Class</code> (a Classifier)</td><td>Keyword implies composite containment as default; instances have identity and persist over time</td></tr><tr><td><code>part</code> (usage)</td><td>Composite <code>Feature</code> typed by a <code>Class</code></td><td><code>isComposite = true</code>; default multiplicity [1..1]</td></tr><tr><td><code>ref part</code></td><td>Non-composite <code>Feature</code> typed by a <code>Class</code></td><td><code>isComposite = false</code>; the referenced object exists independently</td></tr><tr><td><code>attribute def</code></td><td><code>DataType</code> (a Classifier)</td><td>Instances have no identity &#8212; pure values. Can carry invariants and unit constraints</td></tr><tr><td><code>attribute</code> (usage)</td><td><code>Feature</code> typed by a <code>DataType</code></td><td>Value-typed child; same lifetime as parent</td></tr><tr><td><code>enum def</code></td><td><code>DataType</code> with <code>EnumerationLiteral</code> members</td><td>Closed set of named values; each literal has no identity</td></tr><tr><td><code>item def</code></td><td><code>Class</code> (same as <code>part def</code> at KerML level)</td><td>Convention only: signals a flowing participant, not a persistent structure</td></tr><tr><td><code>port def</code></td><td>Directed <code>Feature</code> on a Type boundary</td><td>Marks interaction point; <code>~T</code> conjugation reverses all directions</td></tr><tr><td><code>connect</code></td><td><code>Connector</code> (a Feature)</td><td>Links Feature instances; SysML provides named and anonymous forms</td></tr><tr><td><code>interface def</code></td><td><code>Association</code> with <code>end</code> Features</td><td>Adds typed flow declarations to a named connection template</td></tr><tr><td><code>specializes</code> (on <code>part def</code>)</td><td><code>Subclassification</code> Relationship</td><td>Subtype inherits all features of supertype</td></tr><tr><td><code>subsets</code> (on <code>part</code>)</td><td><code>Subsetting</code> Relationship</td><td>Values of sub-feature are drawn from the pool of parent feature</td></tr><tr><td><code>redefines</code></td><td><code>Redefinition</code> Relationship</td><td>Replaces inherited feature, narrowing type, multiplicity, or value</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 0 &#8212; Module 3 SysML v2 (L2) concepts mapped to KerML (L1) origins</caption></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p>The key distinction between <code>part def</code> and <code>item def</code> is <em>convention</em>, not KerML semantics. Both map to <code>Class</code>. SysML uses <code>item def</code> to signal that something flows (a signal, fluid, data packet) rather than persisting as structure. Tooling may use this convention to validate flow connections.</p></div><span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>Parts &amp; Decomposition</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>part def</code> &#8594; <code>Class</code>; &nbsp;<code>part</code> &#8594; composite Feature; &nbsp;<code>ref part</code> &#8594; non-composite Feature</p>
-<p>In SysML v2, <strong>structural modelling</strong> answers: <em>what is this system made of, and how do those pieces relate?</em> The primary vehicle is the <code>part</code>.</p>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Think of a car. It has an engine, four wheels, a chassis, a fuel tank. The engine itself has cylinders, a crankshaft, a fuel injector. SysML v2 lets you describe exactly this kind of nested "made of" structure down to whatever level of detail you need.</p></div>
-<h3>Definitions vs usages</h3>
-<ul>
-  <li><code>part def</code> &#8212; declares a <strong>reusable type</strong>. KerML: a <code>Class</code> whose instances persist over time and have identity.</li>
-  <li><code>part</code> &#8212; a <strong>usage</strong> of that type in context. KerML: a composite <code>Feature</code> typed by that <code>Class</code>, <code>isComposite = true</code>.</li>
-</ul>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> displacement : <span class="ty">Real</span>;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> cylinders    : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Car {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> engine  : Engine;    <span class="cm">// one composite Engine child</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">part</span> wheel   : Wheel[<span class="nu">4</span>];  <span class="cm">// four composite Wheel children</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">part</span> chassis : Chassis;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Composite vs reference: <code>part</code> vs <code>ref part</code></h3>
-<p>Both are Features typed by a Class. The difference is the KerML <code>isComposite</code> flag:</p>
-<ul>
-  <li><code>part</code> &#8212; <code>isComposite = true</code>. Parent exclusively owns child. Created and destroyed with parent.</li>
-  <li><code>ref part</code> &#8212; <code>isComposite = false</code>. Child exists independently; parent holds a reference. The same <code>Person</code> can drive multiple cars; destroying the car does not destroy the driver.</li>
-  <li><code>attribute</code> &#8212; a child typed by <code>DataType</code> (Section 2). No identity, no separate existence &#8212; just data inside the instance.</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Composite is like the engine welded into the car: it lives and dies with the car. Reference is like the driver: they step out, they still exist.</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Fleet {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span>    car    : Car[<span class="nu">1</span>..*];  <span class="cm">// isComposite=true: owned by fleet</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> driver : Person;       <span class="cm">// isComposite=false: exists independently</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> name : <span class="ty">String</span>;        <span class="cm">// DataType child: gone when Fleet is deleted</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Deleting the Fleet also deletes its Cars (composite ownership)</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="cm">// and its name value (DataType, no separate object). Drivers are unaffected.</span></td></tr></table></code></pre>
-<table><thead><tr><th>Keyword</th><th>KerML property</th><th>Lifetime</th><th>Use when&#8230;</th></tr></thead><tbody><tr><td><code>part</code></td><td><code>isComposite = true</code></td><td>Same as parent</td><td>Child is physically part of parent</td></tr><tr><td><code>ref part</code></td><td><code>isComposite = false</code></td><td>Independent of parent</td><td>Child is shared or exists on its own</td></tr><tr><td><code>attribute</code></td><td>Typed by <code>DataType</code></td><td>Same as parent</td><td>Storing a number, string, or quantity</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 1 &#8212; Structural ownership in SysML v2</caption></table>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; PITFALL</div><p><strong>Every <code>part</code> usage defaults to multiplicity <code>[1..1]</code></strong> &#8212; exactly one. Forgetting to write <code>[0..1]</code> for optional parts or <code>[1..*]</code> for collections is the most common structural modelling mistake.</p></div><span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>Attributes &amp; Value Types</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>attribute def</code> &#8594; <code>DataType</code>; &nbsp;<code>attribute</code> &#8594; Feature typed by <code>DataType</code>; &nbsp;<code>enum def</code> &#8594; DataType with EnumerationLiterals</p>
-<p>Attributes store data values that characterise a part. In KerML, they are Features typed by <code>DataType</code> &#8212; a Classifier whose instances carry no identity. A value like <code>3.7</code> or <code>"Generic"</code> is not an object; it is a quantity or label belonging to the owning instance.</p>
-<h3>Scalar value types &#8212; the primitive DataTypes</h3>
-<p>SysML v2 provides four primitive scalar types in the <code>ScalarValues</code> standard library:</p>
-<table><thead><tr><th>Type</th><th>What it represents</th><th>Typical uses</th><th>Example literal</th></tr></thead><tbody><tr><td><code>Real</code></td><td>64-bit IEEE 754 float. Full range of physical quantities when no unit system is attached.</td><td>Dimensionless ratios, raw sensor readings, coefficients</td><td><code>3.14</code>, <code>-0.5</code>, <code>1.0e6</code></td></tr><tr><td><code>Integer</code></td><td>Whole number, exact arithmetic.</td><td>Counts, indices, protocol versions, CAN IDs</td><td><code>4</code>, <code>-1</code>, <code>255</code></td></tr><tr><td><code>String</code></td><td>Sequence of Unicode characters.</td><td>Labels, identifiers, descriptions, vendor names</td><td><code>"GPS"</code>, <code>"BoschMotorsport"</code></td></tr><tr><td><code>Boolean</code></td><td>Exactly <code>true</code> or <code>false</code>.</td><td>Flags, enable/disable switches, validity indicators</td><td><code>true</code>, <code>false</code></td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 2 &#8212; SysML v2 scalar primitive types (ScalarValues library)</caption></table>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">2</td><td class="lc"></td></tr><tr><td class="ln" select="none">3</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Sensor {</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> sampleRate   : <span class="ty">Real</span>;     <span class="cm">// dimensionless; prefer ISQ::FrequencyValue in practice</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> label        : <span class="ty">String</span>;   <span class="cm">// human-readable name</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">attribute</span> channelCount : <span class="ty">Integer</span>;  <span class="cm">// must be a whole number</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">attribute</span> enabled      : <span class="ty">Boolean</span>;  <span class="cm">// is this sensor active?</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Use <code>Real</code> only for dimensionless quantities. For physical measurements that carry a unit, use ISQ types &#8212; see below. This lets tools verify unit compatibility at model validation time.</p></div>
-<h3>ISQ quantity types &#8212; physics-aware value types</h3>
-<p>The ISQ (International System of Quantities) library defines typed values for every physical quantity. Each ISQ type is a <code>DataType</code> carrying dimensional metadata: the model knows that <code>MassValue</code> is not the same as <code>LengthValue</code>, and that <code>3.7[V]</code> cannot be assigned to a <code>MassValue</code> attribute. Values are written as <code>number[unit]</code>:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">private</span> <span class="kw">import</span> ISQ::*;   <span class="cm">// quantity types: MassValue, LengthValue, etc.</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">private</span> <span class="kw">import</span> SI::*;    <span class="cm">// SI units: kg, m, s, A, K, and derived units</span></td></tr></table></code></pre>
-<table><thead><tr><th>ISQ type</th><th>Physical quantity</th><th>SI unit</th><th>Example assignment</th></tr></thead><tbody><tr><td><code>MassValue</code></td><td>Mass</td><td>kg</td><td><code>= 1.2[kg]</code></td></tr><tr><td><code>LengthValue</code></td><td>Length / distance</td><td>m</td><td><code>= 0.35[m]</code></td></tr><tr><td><code>TimeValue</code></td><td>Duration</td><td>s</td><td><code>= 2.5[s]</code></td></tr><tr><td><code>ElectricPotentialValue</code></td><td>Voltage</td><td>V</td><td><code>= 3.7[V]</code></td></tr><tr><td><code>ElectricCurrentValue</code></td><td>Current</td><td>A</td><td><code>= 15[A]</code></td></tr><tr><td><code>EnergyValue</code></td><td>Energy / work</td><td>J (or W&#183;h)</td><td><code>= 44.4[W*h]</code></td></tr><tr><td><code>PowerValue</code></td><td>Power</td><td>W</td><td><code>= 250[W]</code></td></tr><tr><td><code>FrequencyValue</code></td><td>Frequency</td><td>Hz</td><td><code>= 400[Hz]</code></td></tr><tr><td><code>PressureValue</code></td><td>Pressure</td><td>Pa</td><td><code>= 101325[Pa]</code></td></tr><tr><td><code>TemperatureValue</code></td><td>Thermodynamic temperature</td><td>K (or &#176;C)</td><td><code>= 298[K]</code></td></tr><tr><td><code>SpeedValue</code></td><td>Speed / velocity</td><td>m/s</td><td><code>= 340[m/s]</code></td></tr><tr><td><code>AccelerationValue</code></td><td>Acceleration</td><td>m/s&#178;</td><td><code>= 9.81[m/s^2]</code></td></tr><tr><td><code>ForceValue</code></td><td>Force</td><td>N</td><td><code>= 500[N]</code></td></tr><tr><td><code>VolumeValue</code></td><td>Volume</td><td>m&#179; (or L)</td><td><code>= 0.05[L]</code></td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 3 &#8212; Commonly used ISQ quantity types</caption></table>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> DroneModel {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Battery {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">attribute</span> nominalVoltage : ISQ::ElectricPotentialValue = <span class="nu">22.2</span>[V];</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">attribute</span> capacity       : ISQ::EnergyValue;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">attribute</span> peakCurrent    : ISQ::ElectricCurrentValue;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">attribute</span> mass           : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Motor {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">attribute</span> kv          : <span class="ty">Real</span>;                      <span class="cm">// dimensionless: RPM/V</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">attribute</span> maxCurrent  : ISQ::ElectricCurrentValue;</td></tr><tr><td class="ln" select="none">15</td><td class="lc">        <span class="kw">attribute</span> stallTorque : ISQ::TorqueValue;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">17</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; PITFALL</div><p>Do not mix ISQ types and raw <code>Real</code> for the same physical quantity. If <code>Battery.voltage</code> is <code>ISQ::ElectricPotentialValue</code>, any constraint or binding must also use a compatible-unit value. Assigning a bare <code>Real</code> to an ISQ attribute is a type error.</p></div>
-<h3>Defining your own value types with <code>attribute def</code></h3>
-<p><code>attribute def</code> creates a new named <code>DataType</code> &#8212; a reusable structured value type. Use it when a concept has multiple fields or appears across many parts:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">attribute</span> <span class="kw">def</span> GeoCoordinate {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> latitude  : <span class="ty">Real</span>;              <span class="cm">// degrees, -90 to +90</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> longitude : <span class="ty">Real</span>;              <span class="cm">// degrees, -180 to +180</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> altitude  : ISQ::LengthValue;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">attribute</span> <span class="kw">def</span> BatteryHealth {</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">attribute</span> stateOfCharge      : <span class="ty">Real</span>;     <span class="cm">// 0.0 to 1.0</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">attribute</span> cycleCount         : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">attribute</span> temperature        : ISQ::TemperatureValue;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">attribute</span> internalResistance : ISQ::ResistanceValue;</td></tr><tr><td class="ln" select="none">13</td><td class="lc">}</td></tr><tr><td class="ln" select="none">14</td><td class="lc"></td></tr><tr><td class="ln" select="none">15</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> UAV {</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">attribute</span> homePosition : GeoCoordinate;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">attribute</span> batteryState : BatteryHealth;</td></tr><tr><td class="ln" select="none">18</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p><code>attribute def</code> is a <em>DataType</em> in KerML &#8212; not a <code>Class</code>. Instances have no identity: two <code>GeoCoordinate</code> values with the same fields are considered equal. There is no concept of "this specific coordinate object." If you need identity (so two objects with the same values can still be distinguished), use <code>part def</code> instead.</p></div>
-<h3>Enumerations with <code>enum def</code></h3>
-<p>When an attribute can only take one of a fixed set of named values, use an enumeration. In KerML, each literal is an <code>EnumerationLiteral</code>; the enumeration itself is a <code>DataType</code>:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">enum</span> <span class="kw">def</span> FlightMode {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">enum</span> MANUAL;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">enum</span> STABILISED;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">enum</span> AUTO;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">enum</span> RETURN_TO_HOME;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">enum</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc"><span class="kw">enum</span> <span class="kw">def</span> HealthStatus {</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">enum</span> OK;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">enum</span> DEGRADED;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">enum</span> FAILED;</td></tr><tr><td class="ln" select="none">13</td><td class="lc">}</td></tr><tr><td class="ln" select="none">14</td><td class="lc"></td></tr><tr><td class="ln" select="none">15</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> FlightController {</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">attribute</span> currentMode  : FlightMode   := FlightMode::STABILISED;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">attribute</span> systemHealth : HealthStatus := HealthStatus::OK;</td></tr><tr><td class="ln" select="none">18</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout tip"><div class="callout-label">💡 enum vs attribute</div><p>Use <code>enum def</code> when the set of valid values is closed and known at model time (flight modes, operational states). Use <code>Real</code> or <code>Integer</code> for measurements with no fixed vocabulary. Avoid <code>String</code> for enumerated concepts &#8212; it has no closed-world semantics and cannot be validated by tooling.</p></div>
-<h3>Four kinds of value assignment</h3>
-<table><thead><tr><th>Syntax</th><th>Name</th><th>Question it answers</th><th>Can it be overridden?</th></tr></thead><tbody><tr><td><code>= expr</code></td><td>Bound value</td><td>What is this value <em>always</em>?</td><td>No &#8212; permanent invariant</td></tr><tr><td><code>:= expr</code></td><td>Initial value</td><td>What does this value <em>start at</em>?</td><td>Yes &#8212; can change during instance lifetime</td></tr><tr><td><code>default = expr</code></td><td>Default bound</td><td>What is the value <em>unless</em> a specialisation changes it?</td><td>Yes &#8212; subtype can redefine</td></tr><tr><td><code>default := expr</code></td><td>Default initial</td><td>What does it start at <em>unless</em> specialisation changes it?</td><td>Yes &#8212; subtype can redefine</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 4 &#8212; Four kinds of value assignment</caption></table>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>A car dashboard. A <em>bound</em> value is like the number of wheels being permanently 4 &#8212; a structural invariant. An <em>initial</em> value is like the fuel level starting at full &#8212; it changes during use. A <em>default bound</em> is like a standard tyre pressure all models share unless a sports variant overrides it. A <em>default initial</em> is like the factory seat position &#8212; each driver can change it.</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Motor {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> cylinders  : <span class="ty">Integer</span> = <span class="nu">4</span>;              <span class="cm">// bound: always 4, never changes</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> currentRPM : <span class="ty">Real</span>    := <span class="nu">0</span>;             <span class="cm">// initial: starts at 0, changes at runtime</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> idleRPM    : <span class="ty">Real</span>    <span class="kw">default</span> = <span class="nu">800</span>;    <span class="cm">// default bound: 800 unless subtype overrides</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> vendor     : <span class="ty">String</span>  <span class="kw">default</span> := <span class="st">&quot;Generic&quot;</span>; <span class="cm">// default initial: overridable start</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> RacingMotor <span class="kw">specializes</span> Motor {</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">attribute</span> idleRPM : <span class="ty">Real</span> <span class="kw">redefines</span> idleRPM = <span class="nu">1200</span>;  <span class="cm">// overrides the default bound</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; PITFALL</div><p><code>=</code> is a <strong>permanent invariant</strong>, not a starting point. Writing <code>attribute rpm : Real = 0</code> means RPM can never deviate from zero during the entire instance lifetime. Use <code>:=</code> when you mean starts at this value but will change during operation.</p></div><span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>Items &#8212; Things That Flow</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>item def</code> &#8594; <code>Class</code> (same as <code>part def</code> at KerML level; distinction is SysML convention)</p>
-<p>An <strong>item</strong> is something that flows <em>between</em> parts &#8212; signals, data packets, fluids, physical materials, energy. Like <code>part def</code>, <code>item def</code> maps to a KerML <code>Class</code>: instances have identity and can carry attributes. The distinction from <code>part def</code> is purely convention &#8212; items are flow participants, not persistent structural components.</p>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Parts are the pipes and pumps; items are what flows through them. A fuel line (part) carries fuel (item). A network cable (part) carries data packets (item). An axle (part) transfers torque (item).</p></div>
-<h3>Defining items</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">item</span> <span class="kw">def</span> ElectricalPower {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> voltage : ISQ::ElectricPotentialValue;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> current : ISQ::ElectricCurrentValue;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">item</span> <span class="kw">def</span> DataPacket {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">attribute</span> payload  : <span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">attribute</span> checksum : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">attribute</span> priority : <span class="ty">Integer</span> <span class="kw">default</span> = <span class="nu">0</span>;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">}</td></tr><tr><td class="ln" select="none">12</td><td class="lc"></td></tr><tr><td class="ln" select="none">13</td><td class="lc"><span class="kw">item</span> <span class="kw">def</span> Fuel {</td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">attribute</span> volumeFlow : ISQ::VolumeFlowRateValue;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Items in ports and flows</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">port</span> <span class="kw">def</span> PowerPort {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> power : ElectricalPower;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">}</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> DriveSystem {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">part</span> battery : Battery { <span class="kw">port</span> powerOut : PowerPort; }</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> motor   : Motor   { <span class="kw">port</span> powerIn  : ~PowerPort; }</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">flow</span> of ElectricalPower</td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">from</span> battery.powerOut.power</td></tr><tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">to</span>   motor.powerIn.power;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">}</td></tr></table></code></pre>
-<table><thead><tr><th>Concept</th><th>Keyword</th><th>KerML origin</th><th>Purpose</th></tr></thead><tbody><tr><td>Item definition</td><td><code>item def</code></td><td><code>Class</code></td><td>Template describing what a flowing thing is</td></tr><tr><td>Item usage</td><td><code>item</code></td><td>Composite Feature typed by <code>Class</code></td><td>A specific flowing participant in context</td></tr><tr><td>Port feature</td><td><code>out item</code> / <code>in item</code></td><td>Directed Feature</td><td>Declares what a port sends or receives and in which direction</td></tr><tr><td>Flow statement</td><td><code>flow of X from &#8230; to &#8230;</code></td><td><code>ItemFlow</code></td><td>Explicitly connects two item endpoints</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 5 &#8212; Item-related constructs and their KerML origins</caption></table><span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>Ports &amp; Connections</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>port def</code> &#8594; directed Feature on Type boundary; &nbsp;<code>connect</code> &#8594; <code>Connector</code>; &nbsp;<code>interface def</code> &#8594; <code>Association</code> with end Features</p>
-<p><strong>Ports</strong> are defined interaction points of a part. In KerML, a port is a directed Feature owned by a Type, sitting on its boundary. <strong>Connections</strong> link port Features together via KerML <code>Connector</code> instances.</p>
-<h3>Port definitions</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">port</span> <span class="kw">def</span> ElectricalPort {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> power   : ElectricalPower;   <span class="cm">// sends power</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> control : ControlSignal;     <span class="cm">// receives control</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="cm">// Conjugate ~ElectricalPort reverses all directions:</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// in item power, out item control</span></td></tr></table></code></pre>
-<h3>Ports on parts</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> PowerSupply {  <span class="kw">port</span> output : ElectricalPort;  }   <span class="cm">// supplier side</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Controller  {  <span class="kw">port</span> input  : ~ElectricalPort; }   <span class="cm">// consumer side (conjugated)</span></td></tr></table></code></pre>
-<h3>Connecting ports</h3>
-<p>The <code>connect</code> statement creates a KerML <code>Connector</code> between two Feature instances:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> System {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> psu        : PowerSupply;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> controller : Controller;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">connect</span> psu.output <span class="kw">to</span> controller.input;              <span class="cm">// anonymous Connector</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">connection</span> powerLink : ElectricalInterface           <span class="cm">// named, typed Connector</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">connect</span> psu.output <span class="kw">to</span> controller.input;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Interface definitions</h3>
-<p><code>interface def</code> maps to a KerML <code>Association</code> &#8212; a Classifier whose instances are connections, with named <code>end</code> Features identifying each participant:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">interface</span> <span class="kw">def</span> PowerInterface {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">end</span> <span class="kw">port</span> supplier : ElectricalPort;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">end</span> <span class="kw">port</span> consumer : ~ElectricalPort;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">flow</span> of ElectricalPower <span class="kw">from</span> supplier.power <span class="kw">to</span> consumer.power;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> System {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">part</span> psu : PowerSupply;  <span class="kw">part</span> controller : Controller;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">interface</span> : PowerInterface</td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">connect</span> supplier <span class="op">::&gt;</span> psu.output</td></tr><tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">to</span>      consumer <span class="op">::&gt;</span> controller.input;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout tip"><div class="callout-label">💡 When to use each</div><p>Use bare <code>connect</code> for simple point-to-point wiring. Use <code>interface def</code> when you want to document the protocol, include flow declarations, or reuse the pattern across multiple subsystems.</p></div><span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>Decomposition Patterns</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: Direct &#8594; composite Features; Subsetting &#8594; <code>Subsetting</code> Relationship; Specialisation &#8594; <code>Subclassification</code>; Redefinition &#8594; <code>Redefinition</code></p>
-<p>Four standard patterns for breaking a system into parts, each mapping to a different set of KerML relationships.</p>
-<h3>Pattern 1 &#8212; Direct decomposition</h3>
-<p>A definition directly lists its sub-parts as composite Features:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> AircraftSystem {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> airframe    : Airframe;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> propulsion  : PropulsionSystem;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> avionics    : Avionics;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">part</span> fuelSystem  : FuelSystem;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Pattern 2 &#8212; Abstract pool with subsetting</h3>
-<p>Declare an abstract pool feature, then introduce named individuals using <code>subsets</code> (KerML <code>Subsetting</code> Relationship). The <code>abstract</code> keyword forces the pool to be fully covered:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> PropulsionSystem {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">abstract</span> <span class="kw">part</span> engine : Engine[<span class="nu">1</span>..<span class="nu">4</span>];          <span class="cm">// pool - must be fully named</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> leftEngine  : TurboFan <span class="kw">subsets</span> engine;   <span class="cm">// KerML Subsetting Relationship</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> rightEngine : TurboFan <span class="kw">subsets</span> engine;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Pattern 3 &#8212; Specialisation with redefinition</h3>
-<p>Specialise using <code>specializes</code> (KerML <code>Subclassification</code>), then narrow inherited features using <code>redefines</code> (KerML <code>Redefinition</code>):</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> powertrain : Powertrain;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> range : ISQ::LengthValue;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> ElectricVehicle <span class="kw">specializes</span> Vehicle {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> powertrain : ElectricPowertrain <span class="kw">redefines</span> powertrain;  <span class="cm">// narrows type</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">attribute</span> range : ISQ::LengthValue <span class="kw">redefines</span> range = <span class="nu">500</span>[km];  <span class="cm">// fixes value</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr><tr><td class="ln" select="none">10</td><td class="lc"></td></tr><tr><td class="ln" select="none">11</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> HybridVehicle <span class="kw">specializes</span> Vehicle {</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">part</span> powertrain : HybridPowertrain <span class="kw">redefines</span> powertrain;</td></tr><tr><td class="ln" select="none">13</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Pattern 4 &#8212; Multiplicity-driven decomposition</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> SolarArray {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> panel    : SolarPanel[<span class="nu">1</span>..*];   <span class="cm">// at least one panel</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> string   : PanelString[<span class="nu">2</span>..<span class="nu">8</span>];  <span class="cm">// 2 to 8 strings</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> inverter : Inverter;           <span class="cm">// exactly one inverter</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr></table></code></pre>
-<table><thead><tr><th>Pattern</th><th>KerML mechanism</th><th>When to use</th><th>Key syntax</th></tr></thead><tbody><tr><td>Direct</td><td>Composite Features</td><td>Simple flat structure</td><td><code>part x : T;</code></td></tr><tr><td>Abstract pool + subsets</td><td><code>Subsetting</code> Relationship</td><td>Named individuals from a pool</td><td><code>abstract part pool : T[n];</code><br><code>part x : T subsets pool;</code></td></tr><tr><td>Specialise + redefine</td><td><code>Subclassification</code> + <code>Redefinition</code></td><td>Generic-to-specific refinement</td><td><code>part def Sub specializes Super {</code><br><code>&nbsp;part x : NarrowT redefines x;}</code></td></tr><tr><td>Multiplicity-driven</td><td>KerML Multiplicity Feature</td><td>Variable-count components</td><td><code>part x : T[1..*];</code></td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 6 &#8212; Decomposition patterns and their KerML origins</caption></table><span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>Complete Worked Example</h2></div>
-<p>A UAV system putting all module concepts together. The <code>devUAV</code> usage at the end applies the <code>:&gt;&gt;</code> shorthand for concise overrides &#8212; both shorthand and explicit <code>redefines</code> are valid.</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> UAVSystem {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*; <span class="kw">private</span> <span class="kw">import</span> SI::*; <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">enum</span> <span class="kw">def</span> FlightMode { <span class="kw">enum</span> MANUAL; <span class="kw">enum</span> STABILISED; <span class="kw">enum</span> AUTO; <span class="kw">enum</span> RTH; }</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// Items (KerML Class, convention: flowing)</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">item</span> <span class="kw">def</span> ElectricalPower {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">attribute</span> voltage : ISQ::ElectricPotentialValue;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">attribute</span> current : ISQ::ElectricCurrentValue; }</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">item</span> <span class="kw">def</span> ControlCommand {</td></tr><tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">attribute</span> channel : <span class="ty">Integer</span>; <span class="kw">attribute</span> pwmValue : <span class="ty">Integer</span>; }</td></tr><tr><td class="ln" select="none">12</td><td class="lc"></td></tr><tr><td class="ln" select="none">13</td><td class="lc">    <span class="cm">// Ports (KerML directed Features)</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">port</span> <span class="kw">def</span> PowerPort { <span class="kw">out</span> <span class="kw">item</span> pwr : ElectricalPower; }</td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">port</span> <span class="kw">def</span> MotorPort { <span class="kw">in</span> <span class="kw">item</span> cmd : ControlCommand; <span class="kw">in</span> <span class="kw">item</span> pwr : ElectricalPower; }</td></tr><tr><td class="ln" select="none">16</td><td class="lc"></td></tr><tr><td class="ln" select="none">17</td><td class="lc">    <span class="cm">// Parts (KerML Class)</span></td></tr><tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Battery {</td></tr><tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">attribute</span> capacity       : ISQ::EnergyValue;</td></tr><tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">attribute</span> nominalVoltage : ISQ::ElectricPotentialValue = <span class="nu">22.2</span>[V];</td></tr><tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">attribute</span> health         : <span class="ty">Real</span> <span class="kw">default</span> := <span class="nu">1.0</span>;</td></tr><tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">port</span> powerOut : PowerPort; }</td></tr><tr><td class="ln" select="none">23</td><td class="lc"></td></tr><tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> FlightController {</td></tr><tr><td class="ln" select="none">25</td><td class="lc">        <span class="kw">attribute</span> loopRate : ISQ::FrequencyValue = <span class="nu">400</span>[Hz];</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        <span class="kw">attribute</span> mode     : FlightMode := FlightMode::STABILISED;</td></tr><tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">port</span> powerIn  : ~PowerPort;</td></tr><tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">abstract</span> <span class="kw">port</span> motorCmd : MotorPort[<span class="nu">4</span>];</td></tr><tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">port</span> cmdFL : MotorPort <span class="kw">subsets</span> motorCmd;</td></tr><tr><td class="ln" select="none">30</td><td class="lc">        <span class="kw">port</span> cmdFR : MotorPort <span class="kw">subsets</span> motorCmd;</td></tr><tr><td class="ln" select="none">31</td><td class="lc">        <span class="kw">port</span> cmdRL : MotorPort <span class="kw">subsets</span> motorCmd;</td></tr><tr><td class="ln" select="none">32</td><td class="lc">        <span class="kw">port</span> cmdRR : MotorPort <span class="kw">subsets</span> motorCmd; }</td></tr><tr><td class="ln" select="none">33</td><td class="lc"></td></tr><tr><td class="ln" select="none">34</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Motor {</td></tr><tr><td class="ln" select="none">35</td><td class="lc">        <span class="kw">attribute</span> kv         : <span class="ty">Real</span>;</td></tr><tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">attribute</span> maxCurrent : ISQ::ElectricCurrentValue;</td></tr><tr><td class="ln" select="none">37</td><td class="lc">        <span class="kw">port</span> ctrl : MotorPort; }</td></tr><tr><td class="ln" select="none">38</td><td class="lc"></td></tr><tr><td class="ln" select="none">39</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> MotorAssembly { <span class="kw">part</span> motor : Motor; <span class="kw">part</span> prop : Propeller; }</td></tr><tr><td class="ln" select="none">40</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Propeller {</td></tr><tr><td class="ln" select="none">41</td><td class="lc">        <span class="kw">attribute</span> diameter : ISQ::LengthValue; <span class="kw">attribute</span> pitch : ISQ::LengthValue; }</td></tr><tr><td class="ln" select="none">42</td><td class="lc"></td></tr><tr><td class="ln" select="none">43</td><td class="lc">    <span class="cm">// UAV: abstract pool + direct decomposition</span></td></tr><tr><td class="ln" select="none">44</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> UAV {</td></tr><tr><td class="ln" select="none">45</td><td class="lc">        <span class="kw">attribute</span> mass       : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">46</td><td class="lc">        <span class="kw">attribute</span> maxPayload : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">47</td><td class="lc">        <span class="kw">part</span> battery : Battery; <span class="kw">part</span> fc : FlightController;</td></tr><tr><td class="ln" select="none">48</td><td class="lc">        <span class="kw">abstract</span> <span class="kw">part</span> motorAsm : MotorAssembly[<span class="nu">4</span>];</td></tr><tr><td class="ln" select="none">49</td><td class="lc">        <span class="kw">part</span> frontLeft  : MotorAssembly <span class="kw">subsets</span> motorAsm;  <span class="cm">// explicit subsets</span></td></tr><tr><td class="ln" select="none">50</td><td class="lc">        <span class="kw">part</span> frontRight : MotorAssembly <span class="kw">subsets</span> motorAsm;</td></tr><tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">part</span> rearLeft   : MotorAssembly <span class="kw">subsets</span> motorAsm;</td></tr><tr><td class="ln" select="none">52</td><td class="lc">        <span class="kw">part</span> rearRight  : MotorAssembly <span class="kw">subsets</span> motorAsm;</td></tr><tr><td class="ln" select="none">53</td><td class="lc">        <span class="kw">connect</span> battery.powerOut    <span class="kw">to</span> fc.powerIn;</td></tr><tr><td class="ln" select="none">54</td><td class="lc">        <span class="kw">connect</span> fc.cmdFL <span class="kw">to</span> frontLeft.motor.ctrl;</td></tr><tr><td class="ln" select="none">55</td><td class="lc">        <span class="kw">connect</span> fc.cmdFR <span class="kw">to</span> frontRight.motor.ctrl;</td></tr><tr><td class="ln" select="none">56</td><td class="lc">        <span class="kw">connect</span> fc.cmdRL <span class="kw">to</span> rearLeft.motor.ctrl;</td></tr><tr><td class="ln" select="none">57</td><td class="lc">        <span class="kw">connect</span> fc.cmdRR <span class="kw">to</span> rearRight.motor.ctrl; }</td></tr><tr><td class="ln" select="none">58</td><td class="lc"></td></tr><tr><td class="ln" select="none">59</td><td class="lc">    <span class="cm">// Usage-level override (shorthand :&gt;&gt; used here)</span></td></tr><tr><td class="ln" select="none">60</td><td class="lc">    <span class="kw">part</span> devUAV : UAV {</td></tr><tr><td class="ln" select="none">61</td><td class="lc">        <span class="op">:&gt;&gt;</span> mass = <span class="nu">1.2</span>[kg]; <span class="op">:&gt;&gt;</span> maxPayload = <span class="nu">0.5</span>[kg];</td></tr><tr><td class="ln" select="none">62</td><td class="lc">        <span class="kw">part</span> <span class="op">:&gt;&gt;</span> battery { <span class="op">:&gt;&gt;</span> capacity = <span class="nu">44.4</span>[W*h]; }</td></tr><tr><td class="ln" select="none">63</td><td class="lc">        <span class="kw">part</span> <span class="op">:&gt;&gt;</span> fc      { <span class="op">:&gt;&gt;</span> loopRate  = <span class="nu">500</span>[Hz];  } }</td></tr><tr><td class="ln" select="none">64</td><td class="lc">}</td></tr></table></code></pre>
-<p>Demonstrates: <strong>enum def</strong>, <strong>ISQ attributes</strong>, <strong>item def</strong> (Class, flow convention), <strong>port def</strong> (directed Features), <strong>composite decomposition</strong>, <strong>abstract pool with explicit <code>subsets</code></strong>, <strong>connect</strong> (Connector), and <strong>usage-level override via shorthand</strong>.</p><span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>Module Summary</h2></div>
-<table><thead><tr><th>SysML v2 concept</th><th>KerML origin</th><th>Key rule</th></tr></thead><tbody><tr><td><code>part def</code></td><td><code>Class</code></td><td>Instances have identity and persist over time</td></tr><tr><td><code>part</code></td><td>Composite Feature (<code>isComposite=true</code>)</td><td>Created and destroyed with parent; default [1..1]</td></tr><tr><td><code>ref part</code></td><td>Non-composite Feature (<code>isComposite=false</code>)</td><td>Child exists independently; parent holds reference</td></tr><tr><td><code>attribute def</code></td><td><code>DataType</code></td><td>No identity &#8212; two equal values are indistinguishable</td></tr><tr><td><code>attribute</code></td><td>Feature typed by <code>DataType</code></td><td>Same lifetime as parent; use ISQ types for physical quantities</td></tr><tr><td><code>enum def</code></td><td><code>DataType</code> with EnumerationLiterals</td><td>For closed sets of named values</td></tr><tr><td><code>item def</code></td><td><code>Class</code> (flow convention)</td><td>Same as <code>part def</code> at KerML level; signals a flowing participant</td></tr><tr><td><code>port def</code></td><td>Directed Feature on Type boundary</td><td><code>~T</code> conjugation reverses all directions</td></tr><tr><td><code>connect</code></td><td><code>Connector</code></td><td>Links Feature instances; use <code>interface def</code> for typed connections</td></tr><tr><td><code>subsets</code></td><td><code>Subsetting</code> Relationship</td><td>Adds named individual from a pool; original pool remains</td></tr><tr><td><code>specializes</code></td><td><code>Subclassification</code></td><td>Subtype inherits all features; use with <code>redefines</code> to narrow</td></tr><tr><td><code>redefines</code></td><td><code>Redefinition</code></td><td>Replaces inherited feature; can narrow type, multiplicity, or value</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 7 &#8212; Module 3 concepts and their KerML origins</caption></table>
-<a href="SysMLv2_Module4_BehaviourModelling_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 4 &#8212; Behaviour Modelling — Actions, action flows, state machines, and how to describe what a system does over time.</p></div></a>
-  </main>
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>Structure in KerML and SysML</a>
+    <a href="#s1"><span class="num">1</span>Parts and decomposition</a>
+    <a href="#s2"><span class="num">2</span>Attributes and value types</a>
+    <a href="#s3"><span class="num">3</span>Items and flows</a>
+    <a href="#s4"><span class="num">4</span>Ports and connections</a>
+    <a href="#s5"><span class="num">5</span>Decomposition patterns</a>
+    <a href="#s6"><span class="num">6</span>A four-motor UAV</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · Module 3</div>
+  <h1 class="module-title">Structure modelling</h1>
+  <p class="module-lead">Model parts, attributes, ports and connections. Follow a command from a flight controller to the motor assembly that should receive it.</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module2_CoreLanguage_EN.html">Background · Core language concepts</a>
+    <a href="index.html#examples">How to check a model</a>
+    <a href="examples_EN.html#m3">Example index</a>
+    <a href="sysml-code.zip" download>Download models</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>Structure in KerML and SysML</a>
+    <a href="#s1"><span class="num">1</span>Parts and decomposition</a>
+    <a href="#s2"><span class="num">2</span>Attributes and value types</a>
+    <a href="#s3"><span class="num">3</span>Items and flows</a>
+    <a href="#s4"><span class="num">4</span>Ports and connections</a>
+    <a href="#s5"><span class="num">5</span>Decomposition patterns</a>
+    <a href="#s6"><span class="num">6</span>A four-motor UAV</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>Structure in KerML and SysML</h2></div>
+<p>A vehicle design calls for four wheels. Which declaration describes the kind of wheel, which one fixes the count, and where would we say that a particular wheel belongs at the front left? Keep those three questions separate as you read the examples.</p>
+<p>SysML builds on KerML. A <strong>definition</strong> classifies things. A <strong>usage</strong> describes a feature in context, such as the wheels of each vehicle. The table relates the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=439">SysML structural elements</a> used here to their KerML foundations. Read the first column as notation, the second as the underlying metamodel concept. Each code block is a separate package that you can load on its own with the standard libraries.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 0 &mdash; How to read a structural declaration</caption>
+<thead><tr><th scope="col">SysML notation</th><th scope="col">KerML basis</th><th scope="col">What it describes</th></tr></thead>
+<tbody>
+<tr><td><code>part def</code>, <code>item def</code></td><td><code>Structure</code></td><td>Classes of identifiable objects. A part definition is a kind of item definition.</td></tr>
+<tr><td><code>part</code>, <code>ref part</code></td><td><code>Feature</code></td><td>A role that can be composite or referential. <code>ref</code> makes the reference explicit.</td></tr>
+<tr><td><code>attribute def</code>, <code>enum def</code></td><td><code>DataType</code></td><td>A type of value. An enumeration is a specialised attribute definition.</td></tr>
+<tr><td><code>attribute</code></td><td><code>Feature</code></td><td>A referential feature whose values are data.</td></tr>
+<tr><td><code>port def</code>, <code>port</code></td><td><code>Structure</code>, <code>Feature</code></td><td>A type of interaction point and a use of that type.</td></tr>
+<tr><td><code>connect</code></td><td><code>Connector</code></td><td>A connection usage relating features.</td></tr>
+<tr><td><code>interface def</code></td><td><code>AssociationStructure</code></td><td>A connection definition whose ends are ports.</td></tr>
+<tr><td><code>flow</code></td><td><code>Flow</code></td><td>A transfer with a source and a target.</td></tr>
+<tr><td><code>specializes</code> on a definition</td><td><code>Subclassification</code></td><td>A more specific kind of thing.</td></tr>
+<tr><td><code>subsets</code></td><td><code>Subsetting</code></td><td>A role whose values are drawn from another role.</td></tr>
+<tr><td><code>redefines</code></td><td><code>Redefinition</code></td><td>A more specific feature in place of an inherited one.</td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Parts and decomposition</h2></div>
+<h3>Definitions and usages</h3>
+<p>Start with a car that has an engine, four wheels and a chassis. We only need the cylinder count, so we give the engine an attribute and leave individual cylinders out of the model.</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">03-EN-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package CarStructure {
+    private import ScalarValues::Positive;
+
+    part def Wheel;
+    part def Chassis;
+    part def Engine {
+        attribute cylinders : Positive;
+    }
+
+    part def Car {
+        part engine : Engine;
+        part wheel[4] : Wheel;
+        part chassis : Chassis;
+    }
+}</code></pre>
+</figure>
+<p><code>part def Wheel;</code> defines a reusable type with no features declared in its body. Inside <code>Car</code>, <code>part wheel[4] : Wheel;</code> declares one feature named <code>wheel</code> with four distinct values per car. The values are unordered by default. The declaration leaves the wheel positions open. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">SysML 7.6.3</a> specifies multiplicity, uniqueness and ordering.</p>
+<p>Here <code>engine</code> has no explicit count, so each car has one engine. Its cylinder count can be read along the feature chain <code>engine.cylinders</code>. The type <code>Positive</code> comes from the standard library. The private import makes the name available in this package without re-exporting it.</p>
+<h3>Composition and references</h3>
+<p>A fleet has one or more dispatch slots. Each slot can list a car and a driver. Disbanding the fleet ends its slots, while the cars and drivers can be assigned elsewhere. Model the slots as parts of the fleet and use <code>ref part</code> for the cars and drivers.</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">03-EN-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package FleetRegister {
+    private import ScalarValues::String;
+
+    part def Car;
+    part def Person;
+    part def VehicleSlot {
+        ref part car[0..1] : Car;
+        ref part driver[0..1] : Person;
+    }
+
+    part def Fleet {
+        part slot[1..*] : VehicleSlot;
+        attribute name : String;
+    }
+}</code></pre>
+</figure>
+<p>For this nested <code>part</code> declaration, <code>isComposite = true</code>. The two <code>ref part</code> declarations have <code>isComposite = false</code>. Composition constrains which whole a part can belong to and when it can continue to exist.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 1 &mdash; Roles in the fleet schedule</caption>
+<thead><tr><th scope="col">Declaration</th><th scope="col">Relationship</th><th scope="col">Consequence</th></tr></thead>
+<tbody>
+<tr><td><code>part slot[1..*]</code></td><td>Composite</td><td>Each fleet has at least one slot. A slot cannot be a composite part of two fleets at the same time.</td></tr>
+<tr><td><code>ref part car[0..1]</code></td><td>Referential</td><td>The slot can be vacant. The car can outlive the slot.</td></tr>
+<tr><td><code>attribute name : String</code></td><td>Referential</td><td>The name is a data value. Several fleets can have the same name.</td></tr>
+</tbody></table></div>
+<p>The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">composition rule</a> applies to the parts still held when the whole ceases to exist. Think back to the car. A replacement wheel can join it long after assembly, and a wheel replaced before scrapping can outlive the car. A reference also allows sharing. A rule against assigning one car to overlapping dispatch slots would require times and a separate constraint.</p>
+<div class="callout pitfall"><div class="callout-label">CHECK THE DEFAULT</div><p>When no count is written, attributes, items (including ordinary parts, excluding connections) and ports default to <code>[1..1]</code> under two conditions. A definition or usage must own the feature, and the feature must have no explicit subsetting or redefinition. Elsewhere, check inherited and special rules. In the absence of any tighter constraint, the general multiplicity is <code>[0..*]</code>. Write <code>[1]</code> explicitly when a singleton matters, especially on a subset or a package-level usage.</p></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Attributes and value types</h2></div>
+<p>An attribute describes a characteristic, such as the gain of a sensor. Attribute usages are always referential. A sensor can acquire a new gain over time, but the number <code>1.25</code> itself never changes. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=78">SysML 7.7.2</a> and <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=66">KerML 7.4.2</a> explain this distinction.</p>
+<h3>Choosing a scalar type</h3>
+<p>These are four common types in <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=395">the ScalarValues library</a>. Its numeric hierarchy also includes <code>Rational</code>, <code>Natural</code> and <code>Positive</code>. KerML includes positive and negative infinity in both <code>Real</code> and <code>Integer</code>. It sets no machine word size for them. A numerical tool may use finite precision. Specify implementation limits separately when they matter.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 2 &mdash; Scalar types in the sensor example</caption>
+<thead><tr><th scope="col">Type</th><th scope="col">Meaning</th><th scope="col">Example</th><th scope="col">Design choice</th></tr></thead>
+<tbody>
+<tr><td><code>Real</code></td><td>Extended real number</td><td><code>1.25</code></td><td>A dimensionless gain</td></tr>
+<tr><td><code>Integer</code></td><td>Extended integer</td><td><code>4</code></td><td>A count fixed here at a positive value</td></tr>
+<tr><td><code>String</code></td><td>Character string</td><td><code>"IMU"</code></td><td>A label</td></tr>
+<tr><td><code>Boolean</code></td><td>Truth value</td><td><code>true</code>, <code>false</code></td><td>Whether the sensor is enabled</td></tr>
+</tbody></table></div>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">03-EN-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorSettings {
+    private import ScalarValues::*;
+
+    part def Sensor {
+        attribute gain : Real := 1.25;
+        attribute label : String = "IMU";
+        attribute channelCount : Integer = 4;
+        attribute enabled : Boolean := true;
+    }
+}</code></pre>
+</figure>
+<h3>Physical quantities and units</h3>
+<p>For a sampling frequency, <code>400</code> alone leaves the unit open. In <code>400[Hz]</code> the bracketed expression gives a measurement unit. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=608">Quantities and Units library</a> supplies quantity types through <code>ISQ</code> (International System of Quantities) and units through <code>SI</code> (International System of Units). A type identifies what is measured. A unit sets the scale used to express the measurement.</p>
+<p>Read the following bench settings as independent examples. In particular, the rated power is a separate specification. It need not equal the product of the example voltage and current.</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">03-EN-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package QuantityExamples {
+    private import ISQ::*;
+    private import SI::*;
+
+    part def TestBench {
+        attribute mass : MassValue = 1.2[kg];
+        attribute span : LengthValue = 0.35[m];
+        attribute runTime : DurationValue = 2.5[s];
+        attribute voltage : ElectricPotentialDifferenceValue = 3.7[V];
+        attribute current : ElectricCurrentValue = 15[A];
+        attribute capacity : EnergyValue = 44.4[W*h];
+        attribute ratedPower : PowerValue = 250[W];
+        attribute sampleRate : FrequencyValue = 400[Hz];
+        attribute pressure : PressureValue = 101325[Pa];
+        attribute temperature : ThermodynamicTemperatureValue = 298[K];
+        attribute speed : SpeedValue = 340[m/s];
+        attribute acceleration : AccelerationValue = 9.81[m/s^2];
+        attribute thrust : ForceValue = 500[N];
+        attribute volume : VolumeValue = 0.05[L];
+    }
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 3 &mdash; Reading the quantity expressions and checking scales</caption>
+<thead><tr><th scope="col">Quantity type</th><th scope="col">Example</th><th scope="col">Interpretation</th></tr></thead>
+<tbody>
+<tr><td><code>MassValue</code></td><td><code>1.2[kg]</code></td><td>Mass</td></tr>
+<tr><td><code>LengthValue</code></td><td><code>0.35[m]</code></td><td>Span of 35 cm</td></tr>
+<tr><td><code>DurationValue</code></td><td><code>2.5[s]</code></td><td>Elapsed time of 2500 ms</td></tr>
+<tr><td><code>ElectricPotentialDifferenceValue</code></td><td><code>3.7[V]</code></td><td>Voltage between two points</td></tr>
+<tr><td><code>ElectricCurrentValue</code></td><td><code>15[A]</code></td><td>Current</td></tr>
+<tr><td><code>EnergyValue</code></td><td><code>44.4[W*h]</code></td><td>Energy in watt-hours</td></tr>
+<tr><td><code>PowerValue</code></td><td><code>250[W]</code></td><td>Rated power of 0.25 kW</td></tr>
+<tr><td><code>FrequencyValue</code></td><td><code>400[Hz]</code></td><td>One sample every 2.5 ms for uniform sampling</td></tr>
+<tr><td><code>PressureValue</code></td><td><code>101325[Pa]</code></td><td>Pressure of 101.325 kPa</td></tr>
+<tr><td><code>ThermodynamicTemperatureValue</code></td><td><code>298[K]</code></td><td>Thermodynamic temperature</td></tr>
+<tr><td><code>SpeedValue</code></td><td><code>340[m/s]</code></td><td>Speed of 1224 km/h</td></tr>
+<tr><td><code>AccelerationValue</code></td><td><code>9.81[m/s^2]</code></td><td>Acceleration magnitude</td></tr>
+<tr><td><code>ForceValue</code></td><td><code>500[N]</code></td><td>Thrust magnitude</td></tr>
+<tr><td><code>VolumeValue</code></td><td><code>0.05[L]</code></td><td>Volume of 50 mL</td></tr>
+</tbody></table></div>
+<p>Apply these types to a battery and a motor. We use <code>capacity</code> for stored energy in this design. A charge rating in ampere-hours describes a different quantity.</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">03-EN-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package DroneModel {
+    private import ISQ::*;
+    private import SI::*;
+
+    part def Battery {
+        attribute nominalVoltage : ElectricPotentialDifferenceValue
+            = 22.2[V];
+        attribute capacity : EnergyValue;
+        attribute peakCurrent : ElectricCurrentValue;
+        attribute mass : MassValue;
+    }
+
+    part def Motor {
+        attribute ratedPower : PowerValue;
+        attribute maxCurrent : ElectricCurrentValue;
+        attribute stallTorque : TorqueValue;
+    }
+}</code></pre>
+</figure>
+<div class="callout tip"><div class="callout-label">CHECK THE DIMENSIONS</div><p>A voltage needs a compatible quantity such as <code>22.2[V]</code>. A bare <code>22.2</code> omits the unit and <code>22.2[kg]</code> describes a mass. Check the intended quantity as well as the spelling of the unit. Check which of these errors your modelling tool can detect.</p></div>
+<h3>Structured values</h3>
+<p>Use <code>attribute def</code> when several fields belong together. A position groups two angles and a length. A battery health record groups measurements and a count. The assertion on the unmanned aerial vehicle (<code>UAV</code>) bounds the state of charge between zero and one, inclusive.</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">03-EN-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleData {
+    private import ScalarValues::*;
+    private import ISQ::*;
+
+    attribute def GeoCoordinate {
+        attribute latitude : AngularMeasureValue;
+        attribute longitude : AngularMeasureValue;
+        attribute altitude : LengthValue;
+    }
+
+    attribute def BatteryHealth {
+        attribute stateOfCharge : Real;
+        attribute cycleCount : Natural;
+        attribute temperature : ThermodynamicTemperatureValue;
+        attribute internalResistance : ResistanceValue;
+    }
+
+    part def UAV {
+        attribute homePosition : GeoCoordinate;
+        attribute batteryState : BatteryHealth;
+        assert constraint {
+            batteryState.stateOfCharge &gt;= 0 and
+            batteryState.stateOfCharge &lt;= 1
+        }
+    }
+}</code></pre>
+</figure>
+<p>Two <code>GeoCoordinate</code> values with identical fields are indistinguishable here. Two aircraft at that position can still be distinct. Before comparing positions from different sources, agree on the coordinate system and the altitude reference.</p>
+<h3>Enumerations</h3>
+<p>An <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=80">enumeration definition</a> is a specialised attribute definition. Its declared members are enumeration usages that specify the allowed values. Here <code>FlightMode::GROUND</code> names one of those values. The qualification <code>::</code> selects a member of a namespace. Compare this with the dot in <code>batteryState.stateOfCharge</code>, which follows a feature chain.</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">03-EN-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package ControllerModes {
+    enum def FlightMode {
+        enum GROUND;
+        enum TAKEOFF;
+        enum CRUISE;
+        enum LANDING;
+        enum EMERGENCY;
+    }
+
+    enum def HealthStatus {
+        enum OK;
+        enum DEGRADED;
+        enum FAILED;
+    }
+
+    part def FlightController {
+        attribute mode : FlightMode := FlightMode::GROUND;
+        attribute systemHealth : HealthStatus := HealthStatus::OK;
+    }
+}</code></pre>
+</figure>
+<p>The enumeration lists possible modes. It says nothing about which transitions are permitted, or what triggers them. Those decisions belong in a behaviour model.</p>
+<h3>Bindings, initial values and defaults</h3>
+<p>Ask two questions about a <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">feature value</a>. Does the expression constrain the feature throughout the occurrence or only at the start? Does the declaration impose the value or provide a fallback when no explicit value is supplied?</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 4 &mdash; Two decisions give four forms</caption>
+<thead><tr><th scope="col">Form</th><th scope="col">Effect</th><th scope="col">In the example below</th></tr></thead>
+<tbody>
+<tr><td><code>= expr</code></td><td>Fixed binding</td><td><code>channelCount</code> must equal <code>4</code>.</td></tr>
+<tr><td><code>:= expr</code></td><td>Fixed initial value</td><td><code>frameCount</code> starts at <code>0</code> and can change later.</td></tr>
+<tr><td><code>default = expr</code></td><td>Default binding</td><td><code>loopRate</code> defaults to <code>400[Hz]</code>.</td></tr>
+<tr><td><code>default := expr</code></td><td>Default initial value</td><td><code>enabled</code> starts at <code>false</code> unless specified otherwise.</td></tr>
+</tbody></table></div>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">03-EN-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package FeatureValues {
+    private import ScalarValues::*;
+    private import ISQ::FrequencyValue;
+    private import SI::Hz;
+
+    part def FlightController {
+        attribute channelCount : Positive = 4;
+        attribute frameCount : Natural := 0;
+        attribute loopRate : FrequencyValue default = 400[Hz];
+        attribute enabled : Boolean default := false;
+        attribute indicatorOn : Boolean = enabled;
+    }
+
+    part def BenchController specializes FlightController {
+        attribute redefines loopRate = 500[Hz];
+        attribute redefines enabled := true;
+    }
+}</code></pre>
+</figure>
+<div class="callout note"><div class="callout-label">FOLLOW THE EXPRESSION</div><p>The bench controller starts enabled and uses <code>500[Hz]</code>. Its indicator starts on. If <code>enabled</code> later changes to <code>false</code>, the binding <code>indicatorOn = enabled</code> requires the indicator to turn off as well. A binding to a varying expression can vary with it. An initial value alone schedules no later change. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=86">SysML 7.9.2</a>.</p></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Items and flows</h2></div>
+<p>Imagine tracking a motor from a supplier to a workshop. The shipment carries the motor as an item. Once installed, the motor plays a part in an assembly. The same object can play both roles. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=88">SysML 7.10</a> describes items as identifiable objects, and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=90">SysML 7.11</a> makes a part definition a kind of item definition. An item need never move.</p>
+<h3>Defining and referring to items</h3>
+<p>The test rig can refer to at most one fuel sample and to any number of packets from its instruments. The volume characterises the sample. The payload string characterises a packet. Two different packets may carry the same string.</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">03-EN-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package TransferredItems {
+    private import ScalarValues::*;
+    private import ISQ::*;
+
+    item def FuelSample {
+        attribute volume : VolumeValue;
+    }
+
+    item def DataPacket {
+        attribute payload : String;
+        attribute priority : Integer default = 0;
+    }
+
+    part def TestRig {
+        ref item sample[0..1] : FuelSample;
+        ref item packet[0..*] : DataPacket;
+    }
+}</code></pre>
+</figure>
+<h3>Tracing a transfer</h3>
+<p>Follow a packet from a sensor to a monitor. In this independent example we keep only the payload field on the packet. The sensor exposes an output through <code>tx</code> and the monitor has a matching input through <code>rx</code>. The tilde reverses the direction of <code>packet</code> at the receiving end.</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">03-EN-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package PacketTransfer {
+    private import ScalarValues::String;
+
+    item def DataPacket {
+        attribute payload : String;
+    }
+
+    port def PacketPort {
+        out item packet[0..*] : DataPacket;
+    }
+
+    part def Sensor { port tx : PacketPort; }
+    part def Monitor { port rx : ~PacketPort; }
+
+    part def TestRig {
+        part sensor : Sensor;
+        part monitor : Monitor;
+        interface packetLink[1] connect sensor.tx to monitor.rx;
+        flow of DataPacket
+            from sensor.tx.packet
+            to monitor.rx.packet;
+    }
+}</code></pre>
+</figure>
+<p>The interface connects the two ports. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=112">streaming flow</a> identifies the payload and the features that supply and receive it. Read <code>sensor.tx.packet</code> from left to right as a path through the sensor and its port to the output feature. A flow can also transfer an attribute value or a part. No packet rate, delay or delivery guarantee has been specified.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 5 &mdash; The packet example, one declaration at a time</caption>
+<thead><tr><th scope="col">Notation</th><th scope="col">Question answered</th><th scope="col">Answer here</th></tr></thead>
+<tbody>
+<tr><td><code>item def</code></td><td>What can be transferred?</td><td>A <code>DataPacket</code> carrying a string.</td></tr>
+<tr><td><code>out item</code></td><td>Which feature supplies the packet?</td><td><code>sensor.tx.packet</code></td></tr>
+<tr><td><code>interface</code></td><td>Which ports interact?</td><td><code>sensor.tx</code> and <code>monitor.rx</code></td></tr>
+<tr><td><code>flow</code></td><td>Where does the payload arrive?</td><td><code>monitor.rx.packet</code></td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Ports and connections</h2></div>
+<h3>Defining a port</h3>
+<p>Now the sensor sends status reports and receives commands. Both directions share one interaction point. The <code>port def</code> declares its type. The keywords <code>out</code> and <code>in</code> apply to individual features inside that definition.</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">03-EN-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package TelemetryContract {
+    item def StatusReport;
+    item def ControlCommand;
+
+    port def TelemetryPort {
+        out item status[0..*] : StatusReport;
+        in item cmd[0..*] : ControlCommand;
+    }
+}</code></pre>
+</figure>
+<h3>Using the port on each participant</h3>
+<p>The controller uses the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=95">conjugated port definition</a> <code>~TelemetryPort</code>. It has the same feature names. Its <code>status</code> is an input and <code>cmd</code> is an output. In general, conjugation exchanges <code>in</code> and <code>out</code> while leaving <code>inout</code> unchanged.</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">03-EN-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package TelemetryParticipants {
+    item def StatusReport;
+    item def ControlCommand;
+
+    port def TelemetryPort {
+        out item status[0..*] : StatusReport;
+        in item cmd[0..*] : ControlCommand;
+    }
+
+    part def Sensor { port telemetry : TelemetryPort; }
+    part def Controller { port telemetry : ~TelemetryPort; }
+}</code></pre>
+</figure>
+<h3>Connecting the participants</h3>
+<p>The two bench definitions below show alternative ways to declare a <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=103">connection</a>. The first leaves the connection anonymous. The second gives it a name and requires one link per bench. Putting both declarations in the same bench would declare two features.</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">03-EN-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package ConnectionExamples {
+    item def StatusReport;
+    item def ControlCommand;
+
+    port def TelemetryPort {
+        out item status[0..*] : StatusReport;
+        in item cmd[0..*] : ControlCommand;
+    }
+
+    part def Sensor { port telemetry : TelemetryPort; }
+    part def Controller { port telemetry : ~TelemetryPort; }
+
+    part def SimpleBench {
+        part sensor : Sensor;
+        part controller : Controller;
+        connect sensor.telemetry to controller.telemetry;
+    }
+
+    part def NamedBench {
+        part sensor : Sensor;
+        part controller : Controller;
+        connection link[1]
+            connect sensor.telemetry to controller.telemetry;
+    }
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">CONNECTION OR INTERFACE?</div><p>A plain <code>connect</code> records a structural relationship. Transfers via ports require an <code>interface</code>. For example, a send action can target the opposite port of a binary interface. A general connection alone does not provide that targeting rule. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=109">SysML 7.14.2</a>.</p></div>
+<h3>Defining a reusable interface</h3>
+<p>Define <code>TelemetryLink</code> once with two port ends. Use the shorthand for <code>references</code>, written <code>::&gt;</code>, to say which port fills each end in the test rig. The two flows run in opposite directions.</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">03-EN-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package TelemetryInterfaces {
+    item def StatusReport;
+    item def ControlCommand;
+
+    port def TelemetryPort {
+        out item status[0..*] : StatusReport;
+        in item cmd[0..*] : ControlCommand;
+    }
+
+    part def Sensor { port telemetry : TelemetryPort; }
+    part def Controller { port telemetry : ~TelemetryPort; }
+
+    interface def TelemetryLink {
+        end port device : TelemetryPort;
+        end port host : ~TelemetryPort;
+
+        flow of StatusReport from device.status to host.status;
+        flow of ControlCommand from host.cmd to device.cmd;
+    }
+
+    part def TestRig {
+        part sensor : Sensor;
+        part controller : Controller;
+        interface link[1] : TelemetryLink
+            connect device ::&gt; sensor.telemetry
+            to host ::&gt; controller.telemetry;
+    }
+}</code></pre>
+</figure>
+<p>To check a command, start at <code>host.cmd</code>. The host uses the conjugate, so this feature is an output. Its target <code>device.cmd</code> is an input of the same item type. For a status report, start at <code>device.status</code> and follow the other flow. Matching the port names alone would miss a reversed direction.</p>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Decomposition patterns</h2></div>
+<p>Choose the pattern according to the question the model must answer. The same design may use several patterns at different levels.</p>
+<h3>1. List the constituent parts</h3>
+<p>If a review only needs the major subsystems, a direct list is enough. These declarations give each aircraft one of each subsystem. You can expand the propulsion system later.</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">03-EN-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package AircraftStructure {
+    part def Airframe;
+    part def PropulsionSystem;
+    part def Avionics;
+    part def FuelSystem;
+
+    part def AircraftSystem {
+        part airframe : Airframe;
+        part propulsion : PropulsionSystem;
+        part avionics : Avionics;
+        part fuelSystem : FuelSystem;
+    }
+}</code></pre>
+</figure>
+<h3>2. Give members of a collection named roles</h3>
+<p>The propulsion system has two engines. Maintenance records must distinguish left from right. One feature gives the total count. Two further features each select one engine from that collection.</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">03-EN-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package TwinEngineLayout {
+    part def Engine;
+    part def Turbofan specializes Engine;
+
+    part def PropulsionSystem {
+        abstract part engine[2] : Engine;
+        part leftEngine[1] : Turbofan subsets engine;
+        part rightEngine[1] : Turbofan subsets engine;
+        assert constraint { leftEngine !== rightEngine }
+    }
+}</code></pre>
+</figure>
+<p><code>subsets</code> keeps <code>engine</code> available and limits the values of each side to members of that collection. The explicit <code>[1]</code> makes each role a singleton. The <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=123">identity test</a> <code>!==</code> requires different engines on the two sides. Together these constraints account for exactly two engines.</p>
+<div class="callout note"><div class="callout-label">COVERAGE AND DISTINCTNESS</div><p>By <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">the rule for abstract usages</a>, every value of an <code>abstract</code> usage must occur in a concrete usage specialising it directly or indirectly. That rule allows overlap and other specialisations. The two names alone do not make the subsets disjoint. The assertion expresses that extra requirement even if more subsets are added later.</p></div>
+<h3>3. Specialise a type and redefine a feature</h3>
+<p>A vehicle design calls for a powertrain. An electric vehicle needs a more specific kind in that same role. Use <code>specializes</code> between definitions and <code>redefines</code> on the inherited feature. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=64">SysML 7.6.1</a> explains how redefinition differs from ordinary subsetting.</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">03-EN-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleVariants {
+    private import ISQ::LengthValue;
+    private import SI::km;
+
+    part def Powertrain;
+    part def ElectricPowertrain specializes Powertrain;
+    part def HybridPowertrain specializes Powertrain;
+
+    part def Vehicle {
+        part powertrain : Powertrain;
+        attribute ratedRange : LengthValue;
+    }
+
+    part def ElectricVehicle specializes Vehicle {
+        part powertrain : ElectricPowertrain redefines Vehicle::powertrain;
+        attribute redefines ratedRange = 500[km];
+    }
+
+    part def HybridVehicle specializes Vehicle {
+        part powertrain : HybridPowertrain redefines Vehicle::powertrain;
+    }
+}</code></pre>
+</figure>
+<p>An <code>ElectricVehicle</code> still has one powertrain. In this example its rated range is fixed at <code>500[km]</code>. The general <code>Vehicle</code> definition leaves the range open, so this binding does not conflict with an inherited value. The hybrid design leaves that value open too.</p>
+<h3>4. Combine multiplicities at several levels</h3>
+<p>An array contains several strings, and each string contains its own panels. Nest the panel declaration inside the string definition so the count applies separately to every string.</p>
+<figure class="listing" id="example-18">
+<figcaption><a href="#example-18">03-EN-18.sysml</a></figcaption>
+<pre tabindex="0"><code>package ArrayStructure {
+    part def SolarPanel;
+    part def Inverter;
+
+    part def PanelString {
+        part panel[6..10] : SolarPanel;
+    }
+
+    part def SolarArray {
+        part panelString[2..8] : PanelString;
+        part inverter : Inverter;
+    }
+}</code></pre>
+</figure>
+<p>At one instant the array has at least 2 × 6 = 12 panels and at most 8 × 10 = 80. Different strings may contain different counts. Three strings with 6, 8 and 10 panels give 24 panels. The parts are composite, so the same panel cannot simultaneously count towards two different strings.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 6 &mdash; Choosing a decomposition pattern</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Pattern</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>What belongs to the whole?</td><td>Direct composition</td><td><code>AircraftSystem</code> contains <code>airframe</code></td></tr>
+<tr><td>Which member plays a particular role?</td><td>Subsetting</td><td><code>engine</code> includes <code>leftEngine</code></td></tr>
+<tr><td>What changes for one type?</td><td>Specialisation and redefinition</td><td><code>ElectricVehicle</code> narrows <code>powertrain</code></td></tr>
+<tr><td>How many at each level?</td><td>Nested multiplicities</td><td><code>panelString[2..8]</code> and <code>panel[6..10]</code></td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>A four-motor UAV</h2></div>
+<p>A team is reviewing the structure of a four-motor unmanned aerial vehicle (UAV) on a test bench. It wants to check how each controller output reaches a motor and how a development configuration differs from the base design. All quantities here are illustrative.</p>
+<p>Read the package in two passes. First find <code>UAV</code> and its four named assemblies. Then follow <code>fl</code> from <code>fc.cmdFL</code> to <code>frontLeft.motor.ctrl</code> and look up <code>CommandLink</code>. Each end has one channel number. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">binding</a> requires the numbers to agree. The flow carries the command.</p>
+<figure class="listing" id="example-19">
+<figcaption><a href="#example-19">03-EN-19.sysml</a></figcaption>
+<pre tabindex="0"><code>package UAVSystem {
+    private import ISQ::*;
+    private import SI::*;
+    private import ScalarValues::*;
+
+    enum def FlightMode {
+        enum GROUND;
+        enum TAKEOFF;
+        enum CRUISE;
+        enum LANDING;
+        enum EMERGENCY;
+    }
+
+    item def ControlCommand {
+        attribute demand : Real;
+        assert constraint { demand &gt;= 0 and demand &lt;= 1 }
+    }
+
+    port def CommandPort {
+        attribute channel : Positive;
+        out item cmd[0..*] : ControlCommand;
+    }
+
+    interface def CommandLink {
+        end port sender : CommandPort;
+        end port receiver : ~CommandPort;
+        bind sender.channel = receiver.channel;
+        flow of ControlCommand from sender.cmd to receiver.cmd;
+    }
+
+    port def PowerPort {
+        out attribute voltage : ElectricPotentialDifferenceValue;
+    }
+
+    part def Battery {
+        attribute capacity : EnergyValue;
+        attribute nominalVoltage : ElectricPotentialDifferenceValue
+            = 22.2[V];
+        attribute health : Real default := 1.0;
+        assert constraint { health &gt;= 0 and health &lt;= 1 }
+        port powerOut : PowerPort;
+        bind powerOut.voltage = nominalVoltage;
+    }
+
+    part def FlightController {
+        attribute loopRate : FrequencyValue default = 400[Hz];
+        attribute mode : FlightMode := FlightMode::GROUND;
+        port powerIn : ~PowerPort;
+        abstract port motorCmd[4] : CommandPort;
+        port cmdFL[1] : CommandPort subsets motorCmd { :&gt;&gt; channel = 1; }
+        port cmdFR[1] : CommandPort subsets motorCmd { :&gt;&gt; channel = 2; }
+        port cmdRL[1] : CommandPort subsets motorCmd { :&gt;&gt; channel = 3; }
+        port cmdRR[1] : CommandPort subsets motorCmd { :&gt;&gt; channel = 4; }
+    }
+
+    part def Motor {
+        attribute maxCurrent : ElectricCurrentValue;
+        port ctrl : ~CommandPort;
+    }
+
+    part def Propeller {
+        attribute diameter : LengthValue;
+        attribute pitch : LengthValue;
+    }
+
+    part def MotorAssembly {
+        part motor : Motor;
+        part prop : Propeller;
+    }
+
+    part def UAV {
+        attribute mass : MassValue;
+        attribute maxPayload : MassValue;
+        part battery : Battery;
+        part fc : FlightController;
+        abstract part motorAsm[4] : MotorAssembly;
+        part frontLeft[1] : MotorAssembly subsets motorAsm;
+        part frontRight[1] : MotorAssembly subsets motorAsm;
+        part rearLeft[1] : MotorAssembly subsets motorAsm;
+        part rearRight[1] : MotorAssembly subsets motorAsm;
+
+        interface supply[1] connect battery.powerOut to fc.powerIn;
+        bind battery.powerOut.voltage = fc.powerIn.voltage;
+        interface fl[1] : CommandLink
+            connect fc.cmdFL to frontLeft.motor.ctrl;
+        interface fr[1] : CommandLink
+            connect fc.cmdFR to frontRight.motor.ctrl;
+        interface rl[1] : CommandLink
+            connect fc.cmdRL to rearLeft.motor.ctrl;
+        interface rr[1] : CommandLink
+            connect fc.cmdRR to rearRight.motor.ctrl;
+    }
+
+    part devUAV[1] : UAV {
+        :&gt;&gt; mass = 1.2[kg];
+        :&gt;&gt; maxPayload = 0.5[kg];
+        part :&gt;&gt; battery { :&gt;&gt; capacity = 44.4[W*h]; }
+        part :&gt;&gt; fc { :&gt;&gt; loopRate = 500[Hz]; }
+    }
+}</code></pre>
+</figure>
+<h3>Tracing the four channels</h3>
+<p>The controller has four command outputs with fixed channel numbers 1 to 4. The four interfaces use the end order declared by <code>CommandLink</code>, with the sender first. The motor uses <code>~CommandPort</code>, making <code>cmd</code> an input. Its undirected <code>channel</code> keeps the same meaning at both ends. Each command carries a dimensionless <code>demand</code> between 0 and 1 inclusive.</p>
+<p>Suppose the first two links reached the same motor. Its single control port would need <code>channel</code> to equal both 1 and 2. That is impossible. The same argument applies to any pair. Each assembly has one motor, so the four named assemblies must be distinct and together fill <code>motorAsm[4]</code>. This is a consequence of the constraints. A syntax check alone does not establish it.</p>
+<h3>Checking the development configuration</h3>
+<p>The package-level usage <code>devUAV[1]</code> requires one vehicle in each <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=63">context where it applies</a>. Declaring the usage does not create a physical vehicle. The shorthand <code>:&gt;&gt;</code> means <code>redefines</code>. The controller permits a different loop rate because <code>400[Hz]</code> is a default binding. A fixed binding to <code>400[Hz]</code> would conflict with the new value of <code>500[Hz]</code>.</p>
+<p>For periodic operation, the nominal period is the reciprocal of frequency. Its value changes from 1 / (400 Hz) = 2.5 ms to 1 / (500 Hz) = 2 ms. The period shortens by 20%. To check whether the controller can finish each cycle on time, we also need evidence about execution times.</p>
+<p>Taking <code>mass</code> to exclude payload, the mass at the stated payload limit would be 1.2 + 0.5 = 1.7 kg. The battery rating is 44.4 W·h, equivalent to 44.4 × 3600 = 159840 J. The model binds the controller supply to the nominal 22.2 V. It omits motor power wiring, electrical losses and load profiles, so these figures cannot predict endurance.</p>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Module summary</h2></div>
+<p>Return to the four wheels. <code>Wheel</code> gives the type and <code>wheel[4]</code> fixes the count. Within the car definition, <code>part frontLeft[1] : Wheel subsets wheel;</code> selects the front-left wheel. If all four positions are named, also check that they refer to four different wheels. That last check is the same one we made for the motor assemblies.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption class="caption">Table 7 &mdash; Reviewing a structural model</caption>
+<thead><tr><th scope="col">Look for</th><th scope="col">Check</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Type and role</td><td>Which definition describes this usage?</td><td><code>part engine : Engine;</code></td></tr>
+<tr><td>Lifetime</td><td>Which objects can outlive the whole?</td><td><code>ref part car[0..1] : Car;</code></td></tr>
+<tr><td>Data</td><td>Does each physical quantity have the right kind and unit?</td><td><code>FrequencyValue</code> with <code>500[Hz]</code></td></tr>
+<tr><td>Time</td><td>Is this an initial value, a binding or a default of either kind?</td><td><code>default := false</code></td></tr>
+<tr><td>Transfer</td><td>Do the source and target have complementary directions?</td><td><code>CommandPort</code> and <code>~CommandPort</code></td></tr>
+<tr><td>Counts</td><td>Do the named subsets cover the intended members without overlap?</td><td><code>leftEngine !== rightEngine</code></td></tr>
+<tr><td>Refinement</td><td>Does a more specific declaration respect inherited constraints?</td><td><code>loopRate</code> uses <code>default =</code></td></tr>
+</tbody></table></div>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Locker model · Practice 3</div>
+<h2 id="case-title">Can a scan travel in the intended direction?</h2>
+<p>The reader sends a scan to the controller. The controller returns a direction for the display. Read each port from the perspective of its owner. In this exercise both ports use the same two item types. Only their orientation varies.</p>
+<figure class="listing" id="example-20">
+<figcaption><a href="#example-20">03-EN-20.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReaderLink {
+    item def Scan;
+    item def Direction;
+    port def ReaderPort {
+        out item scan : Scan;
+        in item response : Direction;
+    }
+    part def Reader { port link : ReaderPort; }
+    part def Controller { port link : ~ReaderPort; }
+
+    part def Cabinet {
+        part reader : Reader;
+        part controller : Controller;
+        connect reader.link to controller.link;
+        flow of Scan from reader.link.scan to controller.link.scan;
+        flow of Direction from controller.link.response to reader.link.response;
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="ports" hidden>
+<p>Choose a type at each end. The table checks the directions needed for the two named flows.</p>
+<label>Reader port type<select name="reader"><option value="normal">ReaderPort</option><option value="reverse">~ReaderPort</option></select></label><label>Controller port type<select name="controller"><option value="normal">ReaderPort</option><option value="reverse" selected>~ReaderPort</option></select></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">Reset experiment</button>
+<small>This exercise checks the rule above. It leaves the SysML file unchanged.</small>
+</form>
+<div class="problem">
+  <p><b>3.1</b>Find the source and target of the return flow. Why can the controller send a value declared as an input in <code>ReaderPort</code>?</p>
+  <details><summary>Worked answer</summary>
+    <p>The return path runs from <code>controller.link.response</code> to <code>reader.link.response</code>. The controller uses <code>~ReaderPort</code>, the conjugated type. It reverses the direction of each directed feature. Its response is an output.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>3.2</b>What happens if both ports are conjugated? What if the reader alone is conjugated?</p>
+  <details><summary>Worked answer</summary>
+    <p>With two conjugated ends both expect to receive a scan. Neither supplies it. Conjugating the reader alone gives complementary directions but reverses the intended business roles. The model needs the reader to send the scan.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>3.3</b>Would a correctly directed link rule out a stale response from a previous booking? Suggest a test.</p>
+  <details><summary>Worked answer</summary>
+    <p>The declarations omit correlation and expiry. Register two bookings and deliver the first response after the second scan. Record booking identifiers at both ends and check that the second display never presents the first booking’s direction. The design must first expose an identifier or an equivalent association.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>What is the direction of <code>scan</code> on the controller in the listed model?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. Output</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. Input</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. Undirected</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>B.</b> The reader’s <code>out item</code> appears as an input on the conjugated port. The flow statement names the controller end as its target.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="SysMLv2_Module2_CoreLanguage_EN.html">← Core language concepts</a>
+  <a rel="next" href="SysMLv2_Module4_BehaviourModelling_EN.html">Behaviour modelling →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

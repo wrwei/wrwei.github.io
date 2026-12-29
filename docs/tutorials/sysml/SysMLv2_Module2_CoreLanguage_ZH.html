@@ -1,316 +1,685 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SysML v2 模块 2：核心语言概念</title>
+<meta name="description" content="跨包解析名称，沿着特化关系追踪类型，检查更具体的多重性是否遵守继承来的约束。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module2_CoreLanguage_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 2</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 2 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html" class="active">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module2_CoreLanguage_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 2 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html" aria-current="page"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module2_CoreLanguage_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">目录</div>
-    <nav><a href="#s0"><span class="num">★</span>KerML → SysML 对应关系</a><a href="#s1"><span class="num">1</span>命名空间</a><a href="#s2"><span class="num">2</span>包</a><a href="#s3"><span class="num">3</span>导入与可见性</a><a href="#s4"><span class="num">4</span>特化链</a><a href="#s5"><span class="num">5</span>多重性</a><a href="#s6"><span class="num">6</span>特征模型</a><a href="#s7"><span class="num">7</span>完整示例</a><a href="#s8"><span class="num">8</span>本模块总结</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 2：<em>核心语言概念</em></h1>
-    <p class="module-lead">命名空间、包、导入/可见性、特化、多重性和完整的特征模型——你在每个 SysML v2 模型中都会用到的六种核心语言机制。每一种都是 KerML L1 概念在 SysML L2 层的实现。</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 到 SysML</a>
+    <a href="#s1"><span class="num">1</span>命名空间与名称</a>
+    <a href="#s2"><span class="num">2</span>包与模型库</a>
+    <a href="#s3"><span class="num">3</span>导入与可见性</a>
+    <a href="#s4"><span class="num">4</span>特化与共轭</a>
+    <a href="#s5"><span class="num">5</span>多重性与集合</a>
+    <a href="#s6"><span class="num">6</span>特征、取值与路径</a>
+    <a href="#s7"><span class="num">7</span>用三个子包组织车辆模型</a>
+    <a href="#s8"><span class="num">8</span>本模块小结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 2</div>
+  <h1 class="module-title">核心语言概念</h1>
+  <p class="module-lead">跨包解析名称，沿着特化关系追踪类型，检查更具体的多重性是否遵守继承来的约束。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module1_Foundations_ZH.html">预备知识 · 基础</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m2">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 到 SysML</a>
+    <a href="#s1"><span class="num">1</span>命名空间与名称</a>
+    <a href="#s2"><span class="num">2</span>包与模型库</a>
+    <a href="#s3"><span class="num">3</span>导入与可见性</a>
+    <a href="#s4"><span class="num">4</span>特化与共轭</a>
+    <a href="#s5"><span class="num">5</span>多重性与集合</a>
+    <a href="#s6"><span class="num">6</span>特征、取值与路径</a>
+    <a href="#s7"><span class="num">7</span>用三个子包组织车辆模型</a>
+    <a href="#s8"><span class="num">8</span>本模块小结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s0"></span>
 <div class="section-header">
   <span class="section-num">★</span>
-  <h2>KerML → SysML：第一层如何变成第二层</h2>
+  <h2>从 KerML 到 SysML</h2>
 </div>
+<p>假设两款车使用同一种发动机。建模时，在哪里描述发动机类型，在哪里说明发动机在每款车中承担的角色？SysML 声明 <code>part def Engine;</code> 引入一个可以复用的类型，暂不说明细节。在车辆的定义中写 <code>part engine : Engine;</code>，就为发动机这个角色声明了一个用法。</p>
+<p><a href="https://www.omg.org/spec/KerML/1.0/PDF#page=58">KerML 1.0</a> 提供通用的建模概念。分类器描述一类事物，特征把适用范围内的每个实例与相应的取值联系起来。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=63">SysML 2.0 第 1 部分第 7.6 节</a>在此基础上引入面向具体工程用途的定义与用法。定义是一种分类器，用法是一种特征。两种语言都区分大小写，因此 <code>Engine</code> 与 <code>engine</code> 是两个不同的名字。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="如何解读模型">
+<table>
+<caption class="caption">如何解读模型</caption>
+<thead><tr><th scope="col">SysML 写法</th><th scope="col">KerML 概念</th><th scope="col">读模型时要问的问题</th></tr></thead><tbody>
+<tr><td><code>package</code></td><td><code>Package</code> 是一种 <code>Namespace</code></td><td>哪些元素应组织在一起？</td></tr>
+<tr><td><code>part def</code> 与 <code>part</code></td><td><code>Structure</code> 与 <code>Feature</code></td><td>哪类组件可以承担这一角色？</td></tr>
+<tr><td><code>attribute def</code> 与 <code>attribute</code></td><td><code>DataType</code> 与 <code>Feature</code></td><td>可以用什么值描述这一属性？</td></tr>
+<tr><td><code>action def</code> 与 <code>action</code></td><td><code>Behavior</code> 与 <code>Feature</code></td><td>在这一情境下可以发生什么？</td></tr>
+<tr><td><code>port def</code> 与 <code>port</code></td><td><code>Structure</code> 与 <code>Feature</code></td><td>其他组件可以从哪里与这个组件交互？</td></tr>
+</tbody></table>
+</div>
+<p>表中列出的是底层 KerML 概念。尽管部件定义和端口定义都以 <code>Structure</code> 为基础，SysML 仍区分两者，分别规定了使用规则。例如，端口定义还会提供一个共轭形式，第 4 节会用到它。</p>
+<div class="callout note"><div class="callout-label">如何试用示例</div><p>请在加载了标准库的环境中，将每段代码作为独立的 <code>.sysml</code> 模型打开。不同例子有时会给同名元素不同的定义。把所有例子放到同一项目中，名称解析的结果可能改变。</p></div>
 
-<p>模块一介绍了 KerML 作为语义基础（L1）以及建立在其上的 SysML v2 语言层（L2）。这在实践中意味着什么？<strong>每一个 SysML v2 关键字都是某个 KerML 概念的受约束、命名化的应用。</strong>下表展示了本模块涉及的每个 SysML 特性背后对应的 KerML 构件。</p>
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构件（L1）</th><th>SysML 额外添加了什么</th></tr></thead><tbody><tr><td><code>package</code></td><td><code>Namespace</code>（非 Type 的特化）</td><td>约定它只持有定义；没有实例语义</td></tr><tr><td><code>part def</code> / <code>part</code></td><td><code>Class</code>（一种 Classifier）</td><td>关键字 <em>part</em> 意味着复合所有权和默认多重性 [1..1]</td></tr><tr><td><code>attribute def</code> / <code>attribute</code></td><td><code>DataType</code>（一种 Classifier）</td><td>关键字 <em>attribute</em> 意味着值类型语义</td></tr><tr><td><code>action def</code> / <code>action</code></td><td><code>Behavior</code>（一种 Classifier）</td><td>关键字 <em>action</em> 意味着随时间发生的语义</td></tr><tr><td><code>port def</code> / <code>port</code></td><td><code>PortDefinition</code>（特化自 <code>StructureDefinition</code>）/ 由 <code>PortDefinition</code> 类型化的有向复合 <code>Feature</code></td><td>关键字 <em>port</em> 意味着边界交互点；共轭（~）反转所有方向</td></tr><tr><td><code>specializes</code></td><td><code>Subclassification</code>（一种 Relationship）</td><td>相同语义；SysML 将其限制在定义级别使用</td></tr><tr><td><code>subsets</code></td><td><code>Subsetting</code>（一种 Relationship）</td><td>相同语义；SysML 将其限制在用法级别的特征</td></tr><tr><td><code>redefines</code></td><td><code>Redefinition</code>（一种 Relationship）</td><td>相同语义；SysML 将其限制在用法级别的特征</td></tr><tr><td><code>import</code></td><td><code>Import</code>（一种 Namespace 成员关系）</td><td>SysML 增加了 public/private 可见性和递归（<code>::**</code>）变体</td></tr><tr><td>多重性 <code>[m..n]</code></td><td>类型化元素上的 <code>Multiplicity</code> Feature</td><td>SysML 对 part/attribute/port 强制默认 [1..1]；KerML 默认是 [0..*]</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 — SysML v2（L2）关键字与其 KerML（L1）来源的对照</caption></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p>你不需要<em>写</em> KerML——你写的是 SysML v2。但了解每个关键字的 KerML 来源，能解释<em>为什么</em>规则是这样的。当某件事让你困惑时，答案总是在 KerML 这一层找到。</p></div>
-<p>有了这张对照图，本模块接下来深入介绍每个 SysML v2 概念，并注明哪些行为继承自 KerML、哪些是 SysML 自己添加的约束。</p><span class="section-anchor" id="s1"></span>
+<span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
-  <h2>命名空间 — 每个模型元素的骨架</h2>
+  <h2>命名空间与名称</h2>
 </div>
+<p><strong>命名空间</strong>为查找元素提供上下文。成员关系把命名空间和成员联系起来。包内直接声明的定义归包所有，二者之间是拥有型成员关系。别名可以给同一个定义另起名字，导入则让别处也能使用它。这两种操作都不会复制定义。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=55">SysML 第 7.5.1 节</a>。</p>
+<p><a href="https://www.omg.org/spec/KerML/1.0/PDF#page=168">KerML 中每个 <code>Type</code> 都是 <code>Namespace</code></a>。因此，车辆定义可以有自己的成员，<code>engine</code> 这样的用法也可以。判断时要看声明引入了什么元素。即使一个空定义只用 <code>;</code> 结尾，没有花括号，它仍然是命名空间。</p>
+<h3>解读限定名</h3>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">02-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package Vehicles {
+    package Powertrain {
+        part def Engine;
+    }
+}
+package Design {
+    part def Vehicle {
+        part engine : Vehicles::Powertrain::Engine;
+    }
+}</code></pre>
+</figure>
+<p>先找到 <code>Vehicles</code>，再在其中查找 <code>Powertrain</code>，最后找到 <code>Engine</code>。完整的限定名 <code>Vehicles::Powertrain::Engine</code> 指向一个定义。这里把它写在 <code>:</code> 之后，用来指定 <code>engine</code> 这个用法的类型。单独写一个名称不能构成完整的声明。</p>
+<h3>名称、短名和嵌套包</h3>
+<p>在 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=47">KerML 第 7.2.5.2 节</a>中，<code>namespace</code> 用来声明一般的命名空间。在 SysML 源文件中，可以用 <code>package</code> 将声明分组。文件最外层的根命名空间是隐式的。下面的例子还演示了<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=49">名称和短名的写法</a>。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">02-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package Outer {
+    package Inner {
+        part def &lt;CB&gt; 'Ordinary Cargo Bay';
+    }
+    part def Freighter {
+        part bay : Inner::CB;
+    }
+}</code></pre>
+</figure>
+<p>同一个定义有短名 <code>&lt;CB&gt;</code> 和不受限名称 <code>'Ordinary Cargo Bay'</code>。单引号允许名称中出现空格。在 <code>Outer</code> 内，<code>Inner::CB</code> 与 <code>Inner::'Ordinary Cargo Bay'</code> 都指向该定义。尖括号在声明中标记短名，引用时省去。工具还会单独管理元素标识符，将它与这些名称区分开来。</p>
+<div class="callout tip"><div class="callout-label">局部导入</div><p>如果只有一个定义需要某个名称，可以把导入写在该定义内部。这里 <code>Reindeer</code> 可以直接使用 <code>Color</code>。<code>Herd</code> 中与它同级的其他定义需要自行引入这一类型，也可使用限定名 <code>Datatypes::Color</code>。限定名可以消除歧义，但不能绕过可见性规则。</p></div>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">02-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package Datatypes {
+    enum def Color { red; brown; }
+}
+package Herd {
+    part def Reindeer {
+        private import Datatypes::Color;
+        attribute noseColor : Color;
+    }
+}</code></pre>
+</figure>
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>Namespace</code>（根层，§8.3.2.4.5）</p>
-<p><strong>命名空间（Namespace）</strong>是一种可以包含其他元素的 Element，这些被包含的元素叫做它的<em>成员</em>。这是 KerML 中最基本的结构概念。文本表示法中每一对花括号 <code>{ }</code> 都划定了一个命名空间边界。SysML v2 原封不动地继承了这个概念——这就是为什么 <code>part def</code>、<code>action def</code>，甚至各个特征体都充当命名空间。</p>
-<div class="callout tip"><div class="callout-label">💡 关键洞察</div><p>在 SysML v2 中，<strong>每一个 Type 也是一个 Namespace</strong>。每一个 <code>part def</code>、<code>action def</code>、<code>port def</code>，甚至每一个特征体，都充当一个命名空间。在 SysML v1 中，只有 Package 和 Model 是命名空间——在 v2 中，这个概念无处不在。</p></div>
-<h3>名称解析与限定名</h3>
-<p>元素可以携带两个标识符：一个<strong>声明名</strong>（普通标识符或单引号括起来的非限制名，如 <code>'Ordinary Cargo Bay'</code>）和一个用尖括号括起来的<strong>短名</strong>（如 <code>&lt;CB&gt;</code>）。限定名使用 <code>::</code> 作为分隔符：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc">Vehicles::Powertrain::Engine</td></tr></table></code></pre>
-<p>当一个简单（非限定）名在当前作用域链中没有歧义时，可以直接使用。当存在冲突或元素不在作用域内时，需要使用限定名。</p>
-<h3>KerML 裸命名空间的文本写法</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">namespace</span> Outer {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">namespace</span> Inner {</td></tr><tr><td class="ln" select="none">3</td><td class="lc">        <span class="cm">// 这里的元素：Outer::Inner::elementName</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ 初学者常见错误</div><p>认为只有 Package 是命名空间——因为每个 Type 都是 Namespace，所以在定义内部使用导入是合法且有用的。这种技术可以避免把只与一个定义相关的名称污染外层包：</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Reindeer {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> Datatypes::Color;   <span class="cm">// 仅限 Reindeer 的命名空间</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> noseColor : Color;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre><span class="section-anchor" id="s2"></span>
+<span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
-  <h2>包 — 没有语义的分组</h2>
+  <h2>包与模型库</h2>
 </div>
+<p><a href="https://www.omg.org/spec/KerML/1.0/PDF#page=97">包</a>把元素组织在一起，并为名称提供作用域。把 <code>Powertrain</code> 嵌入 <code>VehicleModel</code>，只说明 <code>Powertrain</code> 是它的成员。不能据此断定车辆包含动力总成，也不能把这两个包当成类型。要找部件之间的关系，应看 <code>Vehicle</code> 内对 <code>engine</code> 的声明。</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">02-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleModel {
+    private import ISQ::MassValue;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<em>不</em>特化 <code>Type</code> 的 <code>Namespace</code></p>
-<p><strong>包（Package）</strong>是一种命名空间，但与 <code>part def</code> 或 <code>action def</code> 不同，它在 KerML 中<em>不</em>特化 <code>Type</code>。这一事实解释了一切：Type 对建模领域的实例进行分类；Package 根本没有实例语义——它只用来组织模型的元素。</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VehicleModel {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">attribute</span> mass : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">part</span> engine : Engine;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Engine;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">package</span> Powertrain {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Transmission;</td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Drivetrain;</td></tr><tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">16</td><td class="lc">}</td></tr></table></code></pre>
-<h3>库包</h3>
-<p>可复用的模型库使用 <code>library package</code> 形式。标准库使用 <code>standard library package</code>：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc">library <span class="kw">package</span> CommonParts {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Fastener;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Seal;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ 初学者常见错误</div><p>一个包必须位于单个文件中——没有跨多个源文件重新打开或扩展包的机制（与 C# 的 partial class 不同）。请提前规划包的粒度。</p></div><span class="section-anchor" id="s3"></span>
+    package Powertrain {
+        part def Engine;
+        part def Transmission;
+    }
+
+    part def Vehicle {
+        attribute mass : MassValue;
+        part engine : Powertrain::Engine;
+    }
+
+    part prototype : Vehicle[1];
+}</code></pre>
+</figure>
+<p><code>VehicleModel</code> 中既有嵌套包和部件定义，也有用法 <code>prototype</code>。类型 <code>MassValue</code> 通过 <code>ISQ</code> 包导入。<code>mass</code> 的声明规定了量的类型，尚未给出具体质量。第 7 节将给出以千克表示的质量。</p>
+<h3>复用包中的定义</h3>
+<p><code>library package</code> 标明这是供复用的模型库。其他包可以照常导入其中的成员。<code>standard library package</code> 则只应用于公认的标准模型库，参见 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=98">KerML 第 7.4.14 节</a>。</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">02-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>library package CommonParts {
+    part def Fastener;
+    part def Seal;
+}
+package Assemblies {
+    private import CommonParts::*;
+    part def Cover {
+        part seal : Seal;
+        part screws : Fastener[4];
+    }
+}</code></pre>
+</figure>
+<div class="callout note"><div class="callout-label">查找定义</div><p>在 <code>Cover</code> 中，<code>Seal</code> 指向 <code>CommonParts::Seal</code>。如果跨文件查找失败，先检查工具加载了哪些模型根。一个项目可以包含多个<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=62">根命名空间</a>。在第二个文件中重复写同一个包名，不能保证工具会合并这些声明。</p></div>
+
+<span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>导入与可见性</h2>
 </div>
+<p>在 KerML 中，<a href="https://www.omg.org/spec/KerML/1.0/PDF#page=150"><code>Import</code> 是一种关系</a>，用于从别处选取成员关系。<code>Membership</code> 是另一种关系。导入不会改变元素的归属。SysML 沿用这一区分，也支持递归导入。先弄清一个名称指向什么，再决定还有谁可以通过当前命名空间使用它。</p>
+<h3>在两处检查可见性</h3>
+<p>在包内写 <code>part def Engine;</code> 这样的声明时，成员关系默认公开。对于导入，<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=199">SysML 文本语法</a>要求在 <code>import</code> 前明确写出可见性关键字。抽象语法中导入的默认可见性为私有，即使想采用这个默认值，源代码中也要写出关键字。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="接收方命名空间中的可见性">
+<table>
+<caption class="caption">接收方命名空间中的可见性</caption>
+<thead><tr><th scope="col">关键字</th><th scope="col">对声明或导入的名称有何影响</th></tr></thead><tbody>
+<tr><td><code>public</code></td><td>只要命名空间本身可见，外部就可以通过它访问该名称。</td></tr>
+<tr><td><code>private</code></td><td>当前作用域和内层作用域可以使用，不向外部公开。</td></tr>
+<tr><td><code>protected</code></td><td>在定义或用法中，其特化也能看到该名称。在普通包中，效果与私有相同。</td></tr>
+</tbody></table>
+</div>
+<p>在 SysML 文件的隐式根命名空间中，导入必须是私有的。在包内，以下示例用 <code>private import</code> 引入本地依赖，只有要对外重新公开某个名称时才用 <code>public import</code>。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=61">SysML 第 7.5.3 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=63">第 7.5.5 节</a>。</p>
+<h3>单个名称、通配符与递归导入</h3>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">02-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package Sensors {
+    part def Accelerometer;
+    package Optical {
+        part def Camera;
+    }
+}
+package Named {
+    private import Sensors::Accelerometer;
+    part sensor : Accelerometer[1];
+}
+package Visible {
+    private import Sensors::*;
+    alias Accel for Accelerometer;
+    part camera : Optical::Camera[1];
+}
+package Nested {
+    private import Sensors::*::**;
+    part camera : Camera[1];
+    part sensor : Visible::Accel[1];
+}</code></pre>
+</figure>
+<p>分别看三个使用传感器定义的包。<code>Named</code> 选取一项成员关系。<code>Visible</code> 用 <code>Sensors::*</code> 导入 <code>Optical</code> 等可见成员。引用相机类型时仍需保留 <code>Optical::Camera</code> 中的前缀。公开别名 <code>Accel</code> 给已有的加速度计定义起了另一个名字。</p>
+<p><code>Nested</code> 用 <code>Sensors::*::**</code> 递归导入该包拥有的可见子命名空间中的成员，因此可以直接使用 <code>Camera</code>。它还通过别名使用 <code>Visible::Accel</code>。若改用 <code>Sensors::**</code>，导入的内容还会包括 <code>Sensors</code> 本身。本例中这个顶层名称原本就可见。递归不会顺着所有导入的名称一路进入其他库。可对照<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=60">规范中的递归导入示例</a>。</p>
+<h3>使用方能看到什么</h3>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">02-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package Sensors {
+    part def Accelerometer;
+}
+package InternalUtils {
+    part def Fixture;
+}
+package HighLevel {
+    public import Sensors::*;
+    private import InternalUtils::*;
+    private part jig : Fixture[1];
+}
+package Client {
+    private import HighLevel::*;
+    part sensor : Accelerometer[1];
+}</code></pre>
+</figure>
+<div class="callout tip"><div class="callout-label">沿名称追溯</div><p><code>Client</code> 可以直接使用 <code>Accelerometer</code>，因为 <code>HighLevel</code> 公开导入了这一名称。使用方不能靠这次通配符导入直接使用 <code>Fixture</code> 或 <code>jig</code>。使用方仍能通过原限定名 <code>InternalUtils::Fixture</code> 引用夹具定义。私有导入只限制通过这个包访问的路径。</p></div>
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>Import</code>（一种 <code>Membership</code> 关系）；每个 <code>Membership</code> 上的 <code>VisibilityKind</code></p>
-<p>在 KerML 中，<code>Import</code> 是一种 <code>Membership</code> 关系，它将元素从一个命名空间引入到另一个命名空间中。SysML v2 原封不动地继承这一机制，并添加了两个约束：一个控制重新导出的<em>可见性</em>注解（<code>public</code> 或 <code>private</code>），以及一个递归形式（<code>::**</code>）。命名空间中的每个元素也有自己的 <code>VisibilityKind</code>——两者是正交的。</p>
-<p>SysML v2 的导入系统因此控制三个正交维度：<em>导入哪些</em>元素、<em>如何</em>导入，以及<em>是否</em>重新导出。</p>
-<h3>可见性种类</h3>
-<p>每个成员关系都携带一个 <code>VisibilityKind</code>：</p>
-<table><thead><tr><th>关键字</th><th>作用域</th></tr></thead><tbody><tr><td><code>public</code>（默认）</td><td>在命名空间外部可见</td></tr><tr><td><code>private</code></td><td>仅在所属命名空间内部可见</td></tr></tbody></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p><strong>默认可见性是 <code>public</code></strong>——除非你明确声明，否则你声明的一切都是可见的。最佳实践：对实现细节声明 <code>private</code>。</p></div>
-<h3>两种导入机制</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// MembershipImport — 单个命名元素</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">import</span> Sensors::Accelerometer;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc"><span class="cm">// NamespaceImport — 一次导入所有公开成员</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc"><span class="kw">import</span> Sensors::*;</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// 私有导入 — 名称不会重新导出</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">private</span> <span class="kw">import</span> InternalUtils::*;</td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc"><span class="cm">// 递归导入 — 包含所有嵌套命名空间</span></td></tr><tr><td class="ln" select="none">11</td><td class="lc"><span class="kw">import</span> VehicleModel::**;</td></tr><tr><td class="ln" select="none">12</td><td class="lc"></td></tr><tr><td class="ln" select="none">13</td><td class="lc"><span class="cm">// 别名 — 创建一个替代名称</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc"><span class="kw">alias</span> Accel <span class="kw">for</span> Sensors::Accelerometer;</td></tr></table></code></pre>
-<h3>公有 vs 私有导入 — 控制重新导出</h3>
-<p>导入关系本身的可见性控制着当<em>此</em>命名空间被其他命名空间导入时，被导入的名称是否会重新导出：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> HighLevel {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">public</span> <span class="kw">import</span> Sensors::*;         <span class="cm">// 名称会被重新导出</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> InternalUtils::*;  <span class="cm">// 名称留在这里</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ 常见陷阱</div><p>由于成员和导入可见性都默认为 <code>public</code>，通配符导入链可能会将名称传播到远超预期的范围。<strong>始终使用 <code>private import</code>，除非你明确想要重新导出。</strong></p></div><span class="section-anchor" id="s4"></span>
+<span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
-  <h2>特化链</h2>
+  <h2>特化与共轭</h2>
 </div>
+<p>柴油发动机是发动机的一种。设计某款车型时，可以把原本不限种类的发动机角色限定为只能使用柴油发动机。第一句话描述定义之间的关系，第二句话在特定情境中限制了用法。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=64">SysML 第 7.6.1 节</a>通过 KerML 的特化概念把两者联系起来。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="SysML 声明中的四种特化关系">
+<table>
+<caption class="caption">SysML 声明中的四种特化关系</caption>
+<thead><tr><th scope="col">关系</th><th scope="col">关键字</th><th scope="col">符号</th><th scope="col">含义</th></tr></thead><tbody>
+<tr><td>子分类</td><td><code>specializes</code></td><td><code>:&gt;</code></td><td>特化定义的每个实例也属于更一般的定义。</td></tr>
+<tr><td>特征定型</td><td><code>defined by</code></td><td><code>:</code></td><td>定义限定了哪些值可以作为该用法的取值。</td></tr>
+<tr><td>子集化</td><td><code>subsets</code></td><td><code>:&gt;</code></td><td>针对同一实例，较具体的用法只能从较一般的用法中取值。</td></tr>
+<tr><td>重定义</td><td><code>redefines</code></td><td><code>:&gt;&gt;</code></td><td>这是一种特殊的子集化。在当前情境中，它替代本应继承的特征，并保留原有约束。</td></tr>
+</tbody></table>
+</div>
+<div class="callout note"><div class="callout-label">辨认语法</div><p><code>:&gt;</code> 在定义声明中表示子分类，在用法声明中表示子集化。为用法指定类型时，写 <code>defined by</code> 或 <code>:</code>，参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML 规范</a>。<code>typed by</code> 则是 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=60">KerML 特征声明</a>的写法。</p></div>
+<h3>同一支队伍中的子集</h3>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">02-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package Teams {
+    part def Reindeer;
+    part def ReindeerTeam {
+        ref part reindeer : Reindeer[9];
+        ref part rudolph : Reindeer[1] subsets reindeer;
+        ref part dasher : Reindeer[1] subsets reindeer;
+        assert constraint { rudolph !== dasher }
+    }
+}</code></pre>
+</figure>
+<p>每支队伍关联九只不同的驯鹿。两个标有 <code>[1]</code> 的角色各从九只中选一只。单给角色起不同的名字，仍可能选中同一只驯鹿。断言用 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=84"><code>!==</code></a> 要求两者身份不同。因此这两个角色占九个名额中的两个，队里还有另外七只驯鹿。</p>
+<h3>细化继承来的发动机角色</h3>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">02-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleTypes {
+    private import ScalarValues::String;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>Subclassification</code>、<code>Subsetting</code>、<code>Redefinition</code>（Relationship 的子类型）</p>
-<p>SysML v2 将 UML 的泛化、子集和重定义统一在一个概念下：<strong>特化（Specialisation）</strong>。这三种关系都存在于 KerML 层——SysML 只是通过关键字 <code>specializes</code>、<code>subsets</code> 和 <code>redefines</code> 将它们暴露出来，并限制了它们的使用范围：<code>specializes</code> 适用于定义之间，而 <code>subsets</code> 和 <code>redefines</code> 适用于用法之间。由于 KerML 将分类器和特征都视为 Type，特化可以在整个模型中统一应用。</p>
-<h3>四种特化关系</h3>
-<table><thead><tr><th>关系</th><th>适用对象</th><th>关键字</th><th>简写</th><th>语义效果</th></tr></thead><tbody><tr><td>子分类</td><td>定义 ↔ 定义</td><td><code>specializes</code></td><td><code>:&gt;</code></td><td>子类型继承所有特征</td></tr><tr><td>子集</td><td>用法 ↔ 用法</td><td><code>subsets</code></td><td><code>:&gt;</code></td><td>值构成子集</td></tr><tr><td>重定义</td><td>用法 ↔ 用法</td><td><code>redefines</code></td><td><code>:&gt;&gt;</code></td><td>替换继承的特征</td></tr><tr><td>特征类型化</td><td>用法 → 定义</td><td><code>typed by</code></td><td><code>:</code></td><td>指定类型</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 1 — 特化关系及其简写</caption></table>
-<div class="callout tip"><div class="callout-label">💡 上下文相关操作符</div><p><code>:&gt;</code> 在定义之间表示<em>子分类</em>，在用法之间表示<em>子集</em>。定义/用法的区别决定了含义。</p></div>
-<h3>子集示例</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> ReindeerTeam {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">abstract</span> <span class="kw">part</span> reindeer : Reindeer[<span class="nu">9</span>];             <span class="cm">// 共9只驯鹿</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> rudolph : Reindeer <span class="kw">subsets</span> reindeer;          <span class="cm">// rudolph 是其中之一</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> dasher  : Reindeer <span class="kw">subsets</span> reindeer;          <span class="cm">// dasher 是另一只</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr></table></code></pre>
-<h3>重定义示例</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> eng         : Engine;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> vendor : <span class="ty">ScalarValues</span>::<span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> DieselVehicle <span class="kw">specializes</span> Vehicle {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> eng         : DieselEngine <span class="kw">redefines</span> eng;                     <span class="cm">// 缩窄类型</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">attribute</span> vendor : <span class="ty">ScalarValues</span>::<span class="ty">String</span> <span class="kw">redefines</span> vendor</td></tr><tr><td class="ln" select="none">9</td><td class="lc">                       = <span class="st">&quot;BoschMotorsport&quot;</span>;                               <span class="cm">// 绑定值</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<h3>共轭 — 镜像端口</h3>
-<p>共轭创建一个类型的镜像，其中所有特征方向都被反转：<code>in</code> ↔ <code>out</code>，<code>inout</code> 保持不变。<code>~</code> 前缀表示共轭形式——主要用于端口兼容性：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">port</span> <span class="kw">def</span> FuelPort {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> fuelSupply : Fuel;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> fuelReturn : Fuel;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> FuelTank { <span class="kw">port</span> tankPort    :  FuelPort; }  <span class="cm">// 发送燃油</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine   { <span class="kw">port</span> engFuelPort : ~FuelPort; }  <span class="cm">// 接收燃油</span></td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ 常见陷阱</div><p><strong>混淆 <code>subsets</code> 和 <code>redefines</code></strong>。将 <code>subsets</code>（子集）用在你想要 <code>redefines</code>（重定义）的地方，会创建一个<em>额外的</em>特征而不是替换继承的特征——模型最终同时拥有原始特征和新特征。<code>redefines</code> 是替换；<code>subsets</code> 是并列添加。</p></div><span class="section-anchor" id="s5"></span>
+    part def Engine;
+    part def DieselEngine specializes Engine;
+
+    part def Vehicle {
+        part eng defined by Engine;
+        attribute vendor : String;
+    }
+    part def DieselVehicle :&gt; Vehicle {
+        part eng : DieselEngine redefines eng;
+        attribute vendor : String :&gt;&gt; vendor = "North Works";
+    }
+}</code></pre>
+</figure>
+<p><code>DieselVehicle</code> 继承 <code>Vehicle</code> 的结构。将 <code>eng</code> 的类型收紧为 <code>DieselEngine</code> 是合法的，因为柴油发动机本来就属于 <code>Engine</code>。另加一个独立的发动机角色就成了另一种设计。供应商声明使用简写 <code>:&gt;&gt;</code>，将其值绑定为一个字符串。这些细化都没有改动一般的车辆定义。</p>
+<div class="callout pitfall"><div class="callout-label">核对继承的限制</div><p>若原有范围是一到四个值，重定义可以把它收紧为恰好两个，却不能放宽到五个。子集可以只取九个成员中的一个，原分组仍保留全部九个成员。参见 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=62">KerML 第 7.3.4.5 节</a>。</p></div>
+<h3>共轭端口</h3>
+<p>共轭让我们从相反的一侧解读端口。普通端口定义会隐式声明一个嵌套的共轭端口定义。指定端口类型时可以用 <code>~FuelPort</code> 引用它。共轭交换 <code>in</code> 与 <code>out</code>，保留 <code>inout</code>，无方向的特征仍然无方向。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=95">SysML 第 7.12.3 节</a>。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">02-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package FuelPorts {
+    item def Fuel;
+    port def FuelPort {
+        out item fuelSupply : Fuel;
+        in item fuelReturn : Fuel;
+    }
+    part def FuelTank {
+        port tankPort : FuelPort;
+    }
+    part def Engine {
+        port enginePort : ~FuelPort;
+    }
+}</code></pre>
+</figure>
+<p>在油箱一侧，<code>fuelSupply</code> 是输出，<code>fuelReturn</code> 是输入。在发动机一侧，方向正好相反。这些声明描述了两端。是否连接它们、如何表示端点之间的流，还需要另行建模。</p>
+
+<span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
-  <h2>多重性</h2>
+  <h2>多重性与集合</h2>
 </div>
+<p>“四个轮子”是指整个模型中只有四个，还是指每辆车有四个？答案取决于多重性写在哪里。在 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=53">KerML 第 7.3.2.2 节</a>中，<code>Multiplicity</code> 本身是一种特征，规定允许的数量。分类器的多重性约束它所分类的实例数。对于普通的非端点特征，要针对拥有该特征的每个实例分别计算取值数量。</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">02-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package Fleet {
+    private import ScalarValues::String;
+    private import ScalarValues::Natural;
+    part def Engine;
+    part def Wheel;
+    part def Person;
+    part def Sensor;
+    part def Trailer;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>Multiplicity</code>（一种 Feature——类型化元素将 Multiplicity Feature 作为拥有的子元素携带）</p>
-<p>在 KerML 中，<strong>多重性本身就是一个 Feature</strong>——它不是 UML 风格的注解，而是由类型化元素拥有的一等模型元素。这允许模型级的<em>参数化多重性</em>，并且多重性参与与其他所有 Feature 相同的机制（继承、重定义、约束）。SysML v2 直接继承这一点，并在 KerML 的开放式 <code>[0..*]</code> 上额外施加了特定领域的默认値。</p>
-<h3>语法和常见形式</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> engine     : Engine;        <span class="cm">// 默认 [1..1]</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> wheels     : Wheel[<span class="nu">4</span>];      <span class="cm">// 恰好4个</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> passengers : Person[<span class="nu">0</span>..<span class="nu">5</span>];  <span class="cm">// 0到5个</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> tags  : <span class="ty">String</span>[*];     <span class="cm">// 零个或多个（= [0..*]）</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">part</span> sensors    : Sensor[<span class="nu">1</span>..*];  <span class="cm">// 一个或多个</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> trailer: Trailer[<span class="nu">0</span>..<span class="nu">1</span>]; <span class="cm">// 可选引用</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">}</td></tr></table></code></pre>
-<h3>默认多重性 — 关键细节</h3>
-<table><thead><tr><th>上下文</th><th>默认多重性</th></tr></thead><tbody><tr><td>KerML <code>feature</code>（未指定）</td><td><code>[0..*]</code> — 无约束</td></tr><tr><td>SysML <code>part</code> 用法</td><td><strong><code>[1..1]</code></strong> — 恰好一个</td></tr><tr><td>SysML <code>attribute</code> 用法</td><td><strong><code>[1..1]</code></strong> — 恰好一个</td></tr><tr><td>SysML <code>port</code> 用法</td><td><strong><code>[1..1]</code></strong> — 恰好一个</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 2 — KerML 层与 SysML 层的默认多重性</caption></table>
-<h3>有序、唯一与集合类型</h3>
-<table><thead><tr><th>关键字</th><th>集合类型</th></tr></thead><tbody><tr><td>（默认）</td><td>集合 — 无序，唯一</td></tr><tr><td><code>ordered</code></td><td>有序集合 — 有序，唯一</td></tr><tr><td><code>nonunique</code></td><td>包 — 无序，允许重复</td></tr><tr><td><code>ordered nonunique</code></td><td>序列 — 有序，允许重复</td></tr></tbody></table>
-<div class="callout pitfall"><div class="callout-label">⚠️ 初学者常见错误</div><p><strong>特征</strong>上的多重性约束的是每个被特征化实例的值数量（例如，每辆 Vehicle 有4个 Wheel）。<strong>分类器</strong>上的多重性约束的是整个宇宙中该类型的总体数量。这是非常不同的概念——实践中特征级含义占绝大多数。</p></div>
-<div class="callout note"><div class="callout-label">NOTE</div><p>在 KerML 中，集合类型（<code>ordered</code>、<code>nonunique</code>）被编码为 <code>Multiplicity</code> Feature 本身的属性。SysML 将这些标志作为关键字修饰符继承下来。默认（无关键字）是集合：无序且唯一——与数学集合论一致。</p></div>
+    part def Vehicle {
+        part engine : Engine;
+        part wheels : Wheel[4];
+        attribute seatCount : Natural = 5;
+        ref part passengers : Person[0..seatCount];
+        attribute tags : String[*];
+        part sensors : Sensor[1..*];
+        ref part trailer : Trailer[0..1];
+    }
+    part fleet : Vehicle;
+}</code></pre>
+</figure>
+<p>对每辆车，<code>wheels</code> 恰好有四个值。<code>passengers</code> 的上界引用 <code>seatCount</code>，本例的实际范围是 <code>[0..5]</code>。每辆车可以不带挂车 <code>trailer</code>，也可以带一辆。<code>tags</code> 使用 <code>[*]</code>，即 <code>[0..*]</code> 的简写。<code>sensors</code> 至少要有一个值。上界 <code>*</code> 表示没有规定有限的最大值。</p>
+<h3>省略多重性时，何时默认为一？</h3>
+<p>根据 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">SysML 第 7.6.3 节</a>的一般规则，下面三个条件同时满足时，隐含的多重性为 <code>[1..1]</code>。条件不全时，先查是否存在继承来的约束或该构造的专门规则。没有更严格的限制时才按 <code>[0..*]</code> 理解。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="在车辆示例中应用规则">
+<table>
+<caption class="caption">在车辆示例中应用规则</caption>
+<thead><tr><th scope="col">条件</th><th scope="col">如何检查</th></tr></thead><tbody>
+<tr><td>用法种类</td><td>属性、项（包括部件，但不包括连接）或端口。<code>engine</code> 和 <code>fleet</code> 都是部件。</td></tr>
+<tr><td>所属元素</td><td>定义或另一个用法。<code>engine</code> 属于定义，而 <code>fleet</code> 属于包。</td></tr>
+<tr><td>特化关系</td><td>用法自身没有显式声明子集化或重定义。本例两个角色都符合这个条件。</td></tr>
+</tbody></table>
+</div>
+<p>因此，每辆车恰有一个 <code>engine</code>。包内直接声明的 <code>fleet</code> 没有限定车辆数必须为一。若需要恰好一辆，就在该处写 <code>[1]</code>。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=100">连接的端点</a>另有专门规则，要求恰有一个值。</p>
+<h3>两次读数可以相等吗？</h3>
+<p>顺序性和唯一性是<a href="https://www.omg.org/spec/KerML/1.0/PDF#page=59">特征</a>自身的性质。下表假设该特征没有其他约束。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="顺序与重复">
+<table>
+<caption class="caption">顺序与重复</caption>
+<thead><tr><th scope="col">修饰符</th><th scope="col">集合特性</th></tr></thead><tbody>
+<tr><td>无</td><td>集合。无序，值不重复。</td></tr>
+<tr><td><code>ordered</code></td><td>有序集合。位置有意义，值不重复。</td></tr>
+<tr><td><code>nonunique</code></td><td>多重集。重复次数有意义，顺序无关紧要。</td></tr>
+<tr><td><code>ordered nonunique</code></td><td>序列。位置和重复次数都有意义。</td></tr>
+</tbody></table>
+</div>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">02-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package Readings {
+    private import ScalarValues::*;
+    part def DataCollector {
+        attribute readings : Real[*] ordered nonunique;
+        attribute deviceIds : String[1..*];
+    }
+}</code></pre>
+</figure>
+<div class="callout tip"><div class="callout-label">保留重复采样</div><p>对 <code>readings</code>，序列 5.0、5.0、7.0 有三个位置，第二个值是 5.0。同一个采集器的 <code>deviceIds</code> 则不能重复列出同一标识符。这条唯一性规则并不限制其他采集器使用哪些标识符。</p></div>
+
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
-  <h2>特征模型</h2>
+  <h2>特征、取值与路径</h2>
 </div>
+<p>按 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=58">KerML 的特征模型</a>，读一条声明时可以考虑关系的两端。对于车辆定义中的 <code>engine</code>，从一辆具体的车出发，问它的发动机是什么。车辆提供上下文，发动机是取值。特征本身也是类型，可以有嵌套特征，例如发动机上的端口。</p>
+<h3>方向取决于观察位置</h3>
+<p>对于拥有某个特征的实例，<code>in</code> 表示输入，<code>out</code> 表示输出，<code>inout</code> 则允许双向传递。先确定参照的实例，再判断方向。读端口定义时，从拥有端口的一侧看。读动作定义时，考虑该动作的一次执行。</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">02-ZH-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package MotorInterface {
+    private import ScalarValues::Real;
+    item def SpeedCommand;
+    item def SpeedReport;
+    item def DiagnosticRecord;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>Feature</code>（一种 Type——核心层）</p>
-<p><strong>Feature 是一个 Type</strong>，它对事物之间的关系进行分类。由于 Feature 是 Type，它们可以拥有子特征、被特化、携带多重性，并参与每种 Type 关系。这种统一——UML 中没有的——是 KerML 中最重要的架构决策。在 SysML v2 中，每个用法关键字（<code>part</code>、<code>attribute</code>、<code>action</code>、<code>port</code>）在底层都产生一个 KerML Feature；关键字只是在原始 KerML Feature 之上添加了特定领域的约束。</p>
+    port def ControllerPort {
+        out item command : SpeedCommand;
+        in item report : SpeedReport;
+        inout item logEntry : DiagnosticRecord;
+    }
+    part def Controller {
+        port control : ControllerPort;
+    }
+    part def Motor {
+        port control : ~ControllerPort;
+    }
 
-<h3>特征方向：<code>in</code>、<code>out</code>、<code>inout</code></h3>
-<p>方向声明了数据或控制信号相对于拥有它的元素<em>流向哪一侧</em>。它只对参与交互边界的特征有意义——端口内的流动项、动作的参数，或函数的输入和输出。</p>
-<ul>
-  <li><code>in</code> — 值从外部被<em>提供给</em>此元素。可以理解为输入插口。</li>
-  <li><code>out</code> — 值由此元素<em>产生</em>并向外发送。可以理解为输出插口。</li>
-  <li><code>inout</code> — 值双向流动；该特征既能接收也能产生值（例如读写数据总线）。</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>想象墙上的电源插座。从建筑的角度看，墙壁<em>供应</em>电力——这是 <code>out</code>。从电器的角度看，它<em>接收</em>电力——这是 <code>in</code>。同一条物理连接，从一侧看是 <code>out</code>，从另一侧看是 <code>in</code>。这正是共轭（<code>~</code>）所捕捉的概念：它创建一个镜像端口类型，其中每个方向都被反转。</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">port</span> <span class="kw">def</span> PowerPort {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> voltage : ElectricalPower;  <span class="cm">// 此端口向外供应电力</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> load    : LoadSignal;       <span class="cm">// 此端口接收负载信号</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="cm">// ~PowerPort 是共轭——反转所有方向：</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">//   in  item voltage : ElectricalPower  （现在接收电力）</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="cm">//   out item load    : LoadSignal       （现在发送负载信号）</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> MotorControl {</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">in</span>  rpm     : <span class="ty">Real</span>;   <span class="cm">// 输入：控制器期望的转速</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">in</span>  voltage : <span class="ty">Real</span>;   <span class="cm">// 输入：供电电压</span></td></tr><tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">out</span> torque  : <span class="ty">Real</span>;   <span class="cm">// 输出：产生的扭矩</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>有方向的特征自动是引用性的——不需要添加 <code>ref</code>。<strong>端口本身没有方向</strong>：不要写 <code>in port p</code>。方向属于端口定义<em>内部</em>的特征，而不是端口本身。</p></div>
+    action def CompareSpeed {
+        in targetRPM : Real[1];
+        in actualRPM : Real[1];
+        out errorRPM : Real[1] = targetRPM - actualRPM;
+    }
+}</code></pre>
+</figure>
+<p>控制器发出命令并接收报告。在电机一侧，共轭端口将收发角色对调。<code>logEntry</code> 仍然可以双向传递。另一个例子是接收数值输入的动作。若 <code>targetRPM</code> 为 1200，<code>actualRPM</code> 为 1175，则 <code>errorRPM</code> 为 25。这里用名称中的 RPM 表示每分钟转数，仅凭 <code>Real</code> 类型无法检查单位。</p>
+<div class="callout note"><div class="callout-label">方向与连接</div><p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">有方向的用法具有引用语义</a>，即使没有写 <code>ref</code> 也是如此。为端口成员声明方向，只是描述可能发生的交换。控制器与电机之间的连接、从报告到动作的传值，都还需要建模。</p></div>
+<h3>组合与引用</h3>
+<p>模型中谁拥有声明，与所描述的事物之间是什么关系，是两个不同的问题。这里 <code>Hospital</code> 拥有三条特征声明，各特征与取值的关系却不同。</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">02-ZH-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package Facilities {
+    private import ScalarValues::String;
+    part def Ward;
+    part def Doctor;
+    part def Hospital {
+        part ward : Ward[1..*];
+        ref part doctor : Doctor[*];
+        attribute name : String;
+    }
+}</code></pre>
+</figure>
+<p>嵌套的 <code>part</code> 表示病区是医院的组成部分。在这一关系存续期间，同一病区不能同时是另一家医院的组合部件。如果医院不复存在，届时仍作为它的组成部分的病区也随之消失。这条规则没有要求二者同时创建，也不适用于早已脱离这一角色的病区。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">SysML 第 7.6.3 节</a>。</p>
+<p><code>ref part</code> 引用医生，不施加上述生命周期约束。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=78"><code>attribute</code> 用法</a>始终具有引用语义，这里的取值是字符串。两家医院即使同名，也可能是不同的医院。</p>
+<h3>绑定、初始化与默认值</h3>
+<p>这里要分别考虑两个问题。表达式在系统变化时仍然约束取值，还是只给出初始值？重定义时能否改用另一个表达式？<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">SysML 第 7.13.4 节</a>区分了四种组合。初始值作用于发生体的起始快照，例如本例中发动机刚开始存在时的状态。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="解读声明中的特征值">
+<table>
+<caption class="caption">解读声明中的特征值</caption>
+<thead><tr><th scope="col">写法</th><th scope="col">何时生效</th><th scope="col">重定义时能否覆盖</th></tr></thead><tbody>
+<tr><td><code>= expr</code></td><td>固定绑定。取值必须与表达式的结果一致。</td><td>不能。</td></tr>
+<tr><td><code>:= expr</code></td><td>固定初值。仅指定起始时的取值。</td><td>不能。之后能否改变是另一个问题。</td></tr>
+<tr><td><code>default = expr</code></td><td>没有另行给值时，采用此默认绑定。</td><td>能。</td></tr>
+<tr><td><code>default := expr</code></td><td>没有另行给值时，采用此默认初值。</td><td>能。</td></tr>
+</tbody></table>
+</div>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">02-ZH-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package EngineSettings {
+    private import ScalarValues::*;
 
-<h3>复合 vs 引用：<code>part</code> vs <code>ref part</code></h3>
-<p>这个区别控制所有权和生命周期。它回答的问题是：<em>这个元素的存在是因为它的父级存在，还是它独立于父级而存在？</em></p>
-<ul>
-  <li><code>part</code> — <strong>复合</strong>：父级独占子级。子级随父级创建，随父级销毁。汽车物理上包含它的发动机——你不能把发动机拆下来还说它仍然有意义地是"这辆车的发动机"。</li>
-  <li><code>ref part</code> — <strong>引用</strong>：子级独立存在；父级只是持有对它的引用。同一个 <code>Person</code> 可以同时是多辆车的司机。销毁汽车不会销毁司机。</li>
-  <li><code>attribute</code> — 始终是引用性的，但专门用于<em>值类型</em>数据（数字、字符串、量）。值没有身份——"这个特定的 3.7 伏"没有意义。</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>复合就像焊接在汽车里的发动机：它与汽车共生共死。引用就像坐在车里的司机：他们下车后仍然独立存在。</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Hospital {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span>    ward   : Ward[<span class="nu">1</span>..*];    <span class="cm">// 复合：病房只存在于这家医院内</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> doctor: Doctor[<span class="nu">0</span>..*];  <span class="cm">// 引用：医生在这里工作，但独立存在</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> name : <span class="ty">String</span>;        <span class="cm">// 值：只是数据，没有独立存在</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// 后果：删除 Hospital 也会删除它的 Ward。</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="cm">// Doctor 不受影响——它们独立存在。</span></td></tr></table></code></pre>
+    part def Engine {
+        attribute cylinders : Integer = 4;
+        attribute rpm : Real := 0.0;
+        attribute idleRPM : Real default = 800.0;
+        attribute warmupSeconds : Real default := 30.0;
+        derived attribute turnsPerSecond : Real = rpm / 60.0;
+    }
 
-<h3>四种值赋值方式</h3>
-<p>SysML v2 对<em>如何</em>赋值做了精确区分，将永久约束与初始起始值区分开来，将可继承的默认值与固定值区分开来。每种形式回答的问题：</p>
-<table><thead><tr><th>语法</th><th>名称</th><th>回答的问题</th><th>能否被覆盖？</th></tr></thead><tbody><tr><td><code>= expr</code></td><td>绑定值</td><td>这个值<em>始终</em>是什么？</td><td>不能——永久不变量，不可改变</td></tr><tr><td><code>:= expr</code></td><td>初始值</td><td>这个值<em>从</em>什么开始？</td><td>能——实例生命周期内可以改变</td></tr><tr><td><code>default = expr</code></td><td>默认绑定</td><td>除非特化覆盖，值<em>默认</em>是什么？</td><td>能——重定义的子类型可以覆盖</td></tr><tr><td><code>default := expr</code></td><td>默认初始</td><td>除非特化覆盖，值<em>默认从</em>什么开始？</td><td>能——重定义的子类型可以覆盖</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 3 — SysML v2 中的四种值赋值方式</caption></table>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>想想汽车仪表盘。<em>绑定值</em>就像车轮数量永远是 4——永不改变的结构事实。<em>初始值</em>就像出厂时油量从满格开始——使用过程中会变化。<em>默认绑定</em>就像所有车型共用的标准胎压——除非运动车型覆盖它。<em>默认初始</em>就像座椅位置的出厂设置——每个司机都可以更改。</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> cylinders  : <span class="ty">Integer</span> = <span class="nu">4</span>;            <span class="cm">// 绑定：始终为4，不可改变</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> rpm        : <span class="ty">Real</span>    := <span class="nu">0</span>;           <span class="cm">// 初始：从0开始，运行时会变化</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> idleRPM    : <span class="ty">Real</span>    <span class="kw">default</span> = <span class="nu">800</span>;  <span class="cm">// 默认绑定：800，子类型可覆盖</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> warmupTime : <span class="ty">Real</span>    <span class="kw">default</span> := <span class="nu">30</span>;  <span class="cm">// 默认初始：从30秒开始，可覆盖</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> RacingEngine <span class="kw">specializes</span> Engine {</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">attribute</span> idleRPM : <span class="ty">Real</span> <span class="kw">redefines</span> idleRPM = <span class="nu">1200</span>;  <span class="cm">// 覆盖默认绑定</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ 常见陷阱</div><p><code>=</code> 是<strong>永久不变量</strong>，不是起始点。写 <code>attribute rpm : Real = 0</code> 意味着转速在实例整个生命周期内都不能偏离零。当你的意思是"从这个值开始，但运行过程中会变化"时，请使用 <code>:=</code>。</p></div>
+    part def RacingEngine specializes Engine {
+        attribute :&gt;&gt; idleRPM = 1200.0;
+        attribute :&gt;&gt; warmupSeconds := 45.0;
+    }
+}</code></pre>
+</figure>
+<p><code>RacingEngine</code> 有四个气缸，起始转速为零。重定义将怠速设定值从每分钟 800 转改为每分钟 1200 转，将预热时长的初始设定从 30 秒改为 45 秒。这里在 <code>:&gt;&gt;</code> 前省略新名称，沿用被重定义特征的<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">有效名称</a>。仅设定怠速不会让发动机自行加速。</p>
+<div class="callout pitfall"><div class="callout-label">固定绑定也可以得到变化的数值</div><p>如果 <code>rpm</code> 后来达到 1200，<code>turnsPerSecond</code> 就必须等于 1200 ÷ 60 = 20，而起初它是零。与表达式的绑定始终成立。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=119">固定初值</a>则允许之后改变取值，但不允许子类型替换初始化表达式。</p></div>
+<h3>沿特征路径查找取值</h3>
+<p><code>ISQ::ElectricPotentialDifferenceValue</code> 这样的限定名在命名空间中定位元素。<code>sys.battery.voltage</code> 这样的路径则从某个具体系统出发，找到它的电池，再取得该电池的电压。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=75">特征链</a>保留了中间步骤。两块类型相同的电池可能有不同的电压读数。</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">02-ZH-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package Paths {
+    private import SI::V;
 
-<h3>特征链 — 点表示法路径</h3>
-<p>特征链让你使用点表示法<em>穿越</em>嵌套特征的路径。它构建一个派生特征，其值是沿整条链导航的结果——链中的每一步产生一组值，这组值成为下一步的输入域。</p>
-<p>你在三种主要情况下使用特征链：</p>
-<ul>
-  <li><strong>定义派生特征</strong> — 使用点表示法（如 <code>department.employee</code>）声明一个特征的值通过遍历其他特征的路径来得到。注意：SysML v2 中没有 <code>chains</code> 关键字；特征链纯粹通过点表示法来表达。</li>
-  <li><strong>编写流语句</strong> — 精确指定流连接到哪个嵌套的流动项端点，因为仅写端口名称不够具体。</li>
-  <li><strong>在约束和需求中访问嵌套属性</strong>，即需要深入到子部件内部的情况。</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>"我的堂兄弟"不是一个直接关系——你必须沿路径走：我的父母，然后他们的兄弟姐妹，然后他们的孩子。特征链正是把这种多跳路径命名为一个单一可达的特征。</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// ── 使用点表示法定义派生特征 ────────────────────────────────</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Company {</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> department : Department[<span class="nu">1</span>..*];</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// allEmployees 导航路径：Company -&gt; Department -&gt; Employee</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">derived</span> <span class="kw">ref</span> <span class="kw">part</span> allEmployees : Employee[*] = department.employee;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Department {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">part</span> employee : Employee[<span class="nu">1</span>..*];</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr><tr><td class="ln" select="none">10</td><td class="lc"></td></tr><tr><td class="ln" select="none">11</td><td class="lc"><span class="cm">// ── 流语句中的点表示法 ──────────────────────────────────────</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc"><span class="cm">// 流不能只说&quot;从 tank 到 engine&quot;——必须命名</span></td></tr><tr><td class="ln" select="none">13</td><td class="lc"><span class="cm">// 嵌套在每个端口内的具体流动项端点。</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> DriveSystem {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">part</span> tank   : FuelTank { <span class="kw">port</span> fuelOut : FuelPort;  }</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">part</span> engine : Engine   { <span class="kw">port</span> fuelIn  : ~FuelPort; }</td></tr><tr><td class="ln" select="none">17</td><td class="lc"></td></tr><tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">flow</span> of Fuel <span class="kw">from</span> tank.fuelOut.fuelSupply   <span class="cm">// tank -&gt; 端口 fuelOut -&gt; 流动项 fuelSupply</span></td></tr><tr><td class="ln" select="none">19</td><td class="lc">                 <span class="kw">to</span> engine.fuelIn.fuelSupply;   <span class="cm">// engine -&gt; 端口 fuelIn -&gt; 流动项 fuelSupply</span></td></tr><tr><td class="ln" select="none">20</td><td class="lc">}</td></tr><tr><td class="ln" select="none">21</td><td class="lc"></td></tr><tr><td class="ln" select="none">22</td><td class="lc"><span class="cm">// ── 约束中访问嵌套属性 ──────────────────────────────────────</span></td></tr><tr><td class="ln" select="none">23</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> PowerBudget {</td></tr><tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">subject</span> sys : ElectricalSystem;</td></tr><tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        sys.battery.voltage &gt;= <span class="nu">12</span>[V]  <span class="cm">// sys -&gt; battery（部件）-&gt; voltage（属性）</span></td></tr><tr><td class="ln" select="none">27</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">28</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>SysML v2 中的点表示法有精确的 KerML 语义：<code>a.b.c</code> 的每一段都缩窄了前一段产生的值的集合。链式特征是模型中一个真实的 Feature，其多重性由链派生而来——它不只是语法糖。</p></div><span class="section-anchor" id="s7"></span>
+    part def Employee;
+    part def Department {
+        ref part employee : Employee[1..*];
+    }
+    part def Company {
+        part department : Department[1..*];
+        derived ref part allEmployees : Employee[*]
+            = department.employee;
+    }
+
+    item def Fuel;
+    port def FuelPort { out item fuelSupply : Fuel; }
+    part def FuelTank { port fuelOut : FuelPort; }
+    part def Engine { port fuelIn : ~FuelPort; }
+    part def DriveSystem {
+        part tank : FuelTank;
+        part engine : Engine;
+        flow of Fuel from tank.fuelOut.fuelSupply
+                     to engine.fuelIn.fuelSupply;
+    }
+
+    part def Battery {
+        attribute voltage : ISQ::ElectricPotentialDifferenceValue;
+    }
+    part def ElectricalSystem { part battery : Battery; }
+    requirement def MinimumVoltage {
+        subject sys : ElectricalSystem[1];
+        require constraint { sys.battery.voltage &gt;= 12[V] }
+    }
+}</code></pre>
+</figure>
+<p><strong>派生值。</strong> 读取 <code>department.employee</code> 时，从全部部门出发，逐个查找部门中的员工。如果两个部门分别有两人和三人且没有重叠，结果中就有五个人。沿路径查找可能得到更多值。顺序和重复值的处理取决于<a href="https://www.omg.org/spec/KerML/1.0/PDF#page=64">特征链的规则</a>。</p>
+<p><strong>流。</strong> 在<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=116">流式传输</a>中，<code>tank.fuelOut</code> 确定源端口，末尾的 <code>fuelSupply</code> 确定该端口的输出。共轭让发动机端口上对应的特征成为输入。本例通过端口传输。若部件本身有适合的输入或输出特征，也可以直接以部件作为流的端点。</p>
+<p><strong>约束。</strong> 示例阈值是 12 V。用 <code>&gt;=</code> 比较时，12 V 和 13 V 都符合条件，11 V 则不符合。需求定义规定了约束对象应满足的条件，并未给出实际电池的测量结果。</p>
+
+<span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
-  <h2>完整示例 — 多包系统</h2>
+  <h2>用三个子包组织车辆模型</h2>
 </div>
+<p>换用涡轮增压发动机后，车辆质量还能满足上限要求吗？依次看三个子包。<code>Definitions</code> 提供可复用的类型，<code>Configurations</code> 描述一种设计选择，<code>Requirements</code> 规定车辆须满足的条件。本例将 <a href="https://sensmetry.com/wp-content/uploads/2025/10/SysML-Textual-Notation-Cheatsheet.pdf#page=1">Sensmetry 的 Beta 4 速查表</a>中的跑车和质量上限示例扩展为独立模型。最后一条语句的规范依据是 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=168">SysML 2.0 第 7.21.4 节</a>。</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">02-ZH-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleSystem {
+    private import ISQ::MassValue;
+    private import SI::kg;
 
-<p>以下示例改编自官方 Sensmetry SysML v2 速查表，在一个完整的模型中演示了本模块的大多数概念：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VehicleSystem {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">package</span> Definitions {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">            <span class="kw">attribute</span> mass : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">            <span class="kw">part</span> engine  : Engine;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">            <span class="kw">part</span> fuelTank: FuelTank;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">            <span class="kw">port</span> fuelPort: FuelPort;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">            <span class="kw">attribute</span> power : ISQ::PowerValue;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">            <span class="kw">port</span> engineFuelPort : ~FuelPort;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">18</td><td class="lc"></td></tr><tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">port</span> <span class="kw">def</span> FuelPort {</td></tr><tr><td class="ln" select="none">20</td><td class="lc">            <span class="kw">out</span> <span class="kw">item</span> fuelSupply : Fuel;</td></tr><tr><td class="ln" select="none">21</td><td class="lc">            <span class="kw">in</span>  <span class="kw">item</span> fuelReturn : Fuel;</td></tr><tr><td class="ln" select="none">22</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">23</td><td class="lc"></td></tr><tr><td class="ln" select="none">24</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> SportsCar <span class="kw">specializes</span> Vehicle {</td></tr><tr><td class="ln" select="none">25</td><td class="lc">            <span class="kw">part</span> engine : TurboEngine <span class="kw">redefines</span> engine;</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">27</td><td class="lc"></td></tr><tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> TurboEngine <span class="kw">specializes</span> Engine {</td></tr><tr><td class="ln" select="none">29</td><td class="lc">            <span class="kw">attribute</span> boostPressure : ISQ::PressureValue;</td></tr><tr><td class="ln" select="none">30</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">31</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">32</td><td class="lc"></td></tr><tr><td class="ln" select="none">33</td><td class="lc">    <span class="kw">package</span> Instances {</td></tr><tr><td class="ln" select="none">34</td><td class="lc">        <span class="kw">private</span> <span class="kw">import</span> Definitions::*;</td></tr><tr><td class="ln" select="none">35</td><td class="lc"></td></tr><tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">part</span> myCar : SportsCar {</td></tr><tr><td class="ln" select="none">37</td><td class="lc">            <span class="kw">attribute</span> mass : ISQ::MassValue <span class="kw">redefines</span> mass = <span class="nu">1400</span>[kg];</td></tr><tr><td class="ln" select="none">38</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">39</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">40</td><td class="lc"></td></tr><tr><td class="ln" select="none">41</td><td class="lc">    <span class="kw">package</span> Requirements {</td></tr><tr><td class="ln" select="none">42</td><td class="lc">        <span class="kw">private</span> <span class="kw">import</span> Definitions::*;</td></tr><tr><td class="ln" select="none">43</td><td class="lc">        <span class="kw">private</span> <span class="kw">import</span> Instances::*;</td></tr><tr><td class="ln" select="none">44</td><td class="lc"></td></tr><tr><td class="ln" select="none">45</td><td class="lc">        <span class="kw">requirement</span> <span class="kw">def</span> MassLimit {</td></tr><tr><td class="ln" select="none">46</td><td class="lc">            <span class="kw">subject</span> vehicle : Vehicle;</td></tr><tr><td class="ln" select="none">47</td><td class="lc">            <span class="kw">attribute</span> massLimit : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">48</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> { vehicle.mass &lt;= massLimit }</td></tr><tr><td class="ln" select="none">49</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">50</td><td class="lc"></td></tr><tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">requirement</span> vehicleMassReq : MassLimit {</td></tr><tr><td class="ln" select="none">52</td><td class="lc">            <span class="kw">subject</span> vehicle = myCar;</td></tr><tr><td class="ln" select="none">53</td><td class="lc">            <span class="kw">attribute</span> massLimit : ISQ::MassValue <span class="kw">redefines</span> massLimit = <span class="nu">1800</span>[kg];</td></tr><tr><td class="ln" select="none">54</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">55</td><td class="lc"></td></tr><tr><td class="ln" select="none">56</td><td class="lc">        <span class="kw">assert</span> <span class="kw">satisfy</span> vehicleMassReq by myCar;</td></tr><tr><td class="ln" select="none">57</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">58</td><td class="lc">}</td></tr></table></code></pre>
-<p>此模型演示了：包和嵌套、私有通配符导入、子分类（<code>specializes</code>）、重定义（<code>redefines</code>）、带有方向特征的端口定义、共轭（<code>~</code>）、特征链、约束、需求，以及定义/用法模式。</p><span class="section-anchor" id="s8"></span>
+    package Definitions {
+        item def Fuel;
+        port def FuelPort {
+            out item fuelSupply : Fuel;
+            in item fuelReturn : Fuel;
+        }
+        part def FuelTank { port feed : FuelPort; }
+        part def Engine { port feed : ~FuelPort; }
+        part def TurboEngine specializes Engine;
+
+        part def Vehicle {
+            attribute mass : MassValue;
+            part engine : Engine;
+            part tank : FuelTank;
+            connect tank.feed to engine.feed;
+        }
+        part def SportsCar specializes Vehicle {
+            part engine : TurboEngine redefines engine;
+        }
+    }
+
+    package Configurations {
+        private import Definitions::*;
+        part myCar : SportsCar[1] {
+            attribute :&gt;&gt; mass = 1400[kg];
+        }
+    }
+
+    package Requirements {
+        private import Definitions::Vehicle;
+        private import Configurations::myCar;
+
+        requirement def MassLimit {
+            subject vehicle : Vehicle[1];
+            attribute massLimit : MassValue;
+            require constraint { vehicle.mass &lt;= massLimit }
+        }
+        requirement vehicleMassReq : MassLimit[1] {
+            attribute :&gt;&gt; massLimit = 1800[kg];
+        }
+        satisfy vehicleMassReq by myCar;
+    }
+}</code></pre>
+</figure>
+<h3>复核结果</h3>
+<p><strong>结构。</strong> <code>SportsCar</code> 重定义发动机角色，要求使用 <code>TurboEngine</code>。继承来的连接仍需要兼容的 <code>feed</code> 端口。涡轮增压发动机从 <code>Engine</code> 继承了该端口。这里的连接指明了端口，前面的流示例则还指明了传输的项。</p>
+<p><strong>需求。</strong> <code>MassLimit</code> 声明受约束的对象是一辆车。需求用法给出 1800 kg 的上限。<code>by myCar</code> 将这条满足性断言的约束对象绑定到所选配置。在此之前先让约束对象保持未绑定的状态。如果先把它绑定到一个固定值，在这里再次绑定，就会试图覆盖已有的固定绑定。</p>
+<p><strong>计算。</strong> 模型给出的质量为 1400 kg，余量为 1800 − 1400 = 400 kg。质量恰为 1800 kg 时，比较式中的 <code>&lt;=</code> 允许取等号，因此仍符合要求。若把质量改为 1801 kg，就会超出断言所允许的上限 1 kg。</p>
+<div class="callout note"><div class="callout-label">校验工具检查了什么</div><p>我们用 SysML v2 Pilot 0.64.0 分别试验了两个版本，用 <code>1800[kg]</code> 和 <code>1801[kg]</code> 替换 <code>1400[kg]</code>。两个版本都通过了解析和结构校验，只有第一个满足不等式。因此还要单独检验约束是否成立。</p></div>
+<div class="callout pitfall"><div class="callout-label">模型尚未回答的问题</div><p>这个模型直接给出了总质量，没有用方程把发动机质量与整车质量联系起来。换部件不会自动更新总质量。接受变更前，需要重新估算或测量质量。还要记录该数值的来源以及对应的设计版本。</p></div>
+
+<span class="section-anchor" id="s8"></span>
 <div class="section-header">
   <span class="section-num">8</span>
-  <h2>本模块总结</h2>
+  <h2>本模块小结</h2>
 </div>
-
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 来源</th><th>关键规则</th></tr></thead><tbody><tr><td><code>package</code></td><td><code>Namespace</code>（不特化 <code>Type</code>）</td><td>无实例语义；仅用于组织模型</td></tr><tr><td><code>import</code></td><td><code>Import</code>（一种 <code>Membership</code> 关系）</td><td>默认是公开的；除非有意重新导出，否则使用 <code>private import</code></td></tr><tr><td>可见性（<code>public</code>/<code>private</code>）</td><td>每个 <code>Membership</code> 上的 <code>VisibilityKind</code></td><td>独立作用于成员和导入</td></tr><tr><td><code>specializes</code></td><td><code>Subclassification</code> 关系</td><td>仅用于定义之间；子类型继承所有特征</td></tr><tr><td><code>subsets</code></td><td><code>Subsetting</code> 关系</td><td>用于用法之间；在继承特征旁并列添加命名子集</td></tr><tr><td><code>redefines</code></td><td><code>Redefinition</code> 关系</td><td>用于用法之间；完全替换继承的特征</td></tr><tr><td>共轭（<code>~T</code>）</td><td>KerML <code>Conjugation</code> 关系</td><td>反转类型内 Feature 上的所有方向</td></tr><tr><td>多重性 <code>[m..n]</code></td><td><code>Multiplicity</code> Feature（拥有的子元素）</td><td>KerML 默认：[0..*]；SysML part/attribute/port：[1..1]</td></tr><tr><td><code>ordered</code> / <code>nonunique</code></td><td><code>Multiplicity</code> Feature 上的属性</td><td>编码集合/包/序列/有序集合类型</td></tr><tr><td>特征方向（<code>in</code>/<code>out</code>/<code>inout</code>）</td><td><code>Feature</code> 上的方向属性</td><td>仅在交互边界（端口、动作）处有意义</td></tr><tr><td>特征链（点表示法）</td><td><code>FeatureChaining</code> 关系</td><td>多跳点表示法路径（如 <code>a.b.c</code>）构建具有从链派生多重性的派生 Feature</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &#8212; 模块二概念与其 KerML 来源</caption></table>
-
-<a href="SysMLv2_Module3_StructureModelling_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一讲</div><p>模块三 — 结构建模 — 部件、属性、项和分解：使用 SysML v2 构建完整的结构模型。</p></div></a>
-
-  </main>
+<p>阅读新模型时，可以挑一条声明，沿下面的问题逐项追查，排除不同的误解。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="车辆示例复核表">
+<table>
+<caption class="caption">车辆示例复核表</caption>
+<thead><tr><th scope="col">问题</th><th scope="col">检查要点</th></tr></thead><tbody>
+<tr><td>名称指向哪里？</td><td><code>::</code> 定位命名空间中的成员。逐一检查成员及沿途导入的可见性。</td></tr>
+<tr><td>谁可以承担这个角色？</td><td><code>:</code> 限定类型。<code>:&gt;</code> 用于特化定义或选取子集。<code>:&gt;&gt;</code> 在当前情境下细化继承来的角色。</td></tr>
+<tr><td>允许多少个值？</td><td>查看声明的上下界、所属元素和特化关系。分别检查顺序性与唯一性。</td></tr>
+<tr><td>哪一端发出项？</td><td>分别查看两端有方向的特征，考虑 <code>~</code> 共轭的影响。</td></tr>
+<tr><td>什么可以改变？</td><td>区分 <code>=</code> 与 <code>:=</code>，再看声明中是否有 <code>default</code>。</td></tr>
+<tr><td>结论的依据是什么？</td><td>沿 <code>vehicle.mass</code> 追溯到声明的数值、计算或测量结果，再核对单位和边界情况。</td></tr>
+</tbody></table>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 2</div>
+<h2 id="case-title">产品目录能保证容量吗？</h2>
+<p>供应商提供每柜二到八个柜位的产品。学院订购三个四柜位型号的柜体。利用下面两个包，区分产品目录给出的选择与实际订单。保持目录不变，试着调整特化型号的范围。</p>
+<figure class="listing" id="example-18">
+<figcaption><a href="#example-18">02-ZH-18.sysml</a></figcaption>
+<pre tabindex="0"><code>package CabinetCatalogue {
+    part def Bay;
+    part def Cabinet {
+        part bay : Bay[2..8];
+    }
+    part def SmallCabinet :&gt; Cabinet {
+        part redefines bay : Bay[4];
+    }
 }
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+package NorthWing {
+    private import CabinetCatalogue::SmallCabinet;
+    part def Site {
+        part cabinet : SmallCabinet[3];
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="range" hidden>
+<p>检查提议的每个数量是否都在继承的区间 [2..8] 内，以及三个这样的柜体能否保证提供十二个柜位。</p>
+<label><span>提议的每柜最少柜位数 <b></b></span><input type="range" name="lower" min="1" max="9" step="1" value="4"></label><label><span>提议的每柜最多柜位数 <b></b></span><input type="range" name="upper" min="1" max="9" step="1" value="4"></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>2.1</b>如何判断站点使用的是哪个 <code>SmallCabinet</code>？如果删去导入语句，应怎样写类型名？</p>
+  <details><summary>参考解答</summary>
+    <p><code>NorthWing</code> 的私有导入让该成员的名称在本地可见。可以写成 <code>CabinetCatalogue::SmallCabinet</code> 来显式引用。这条导入语句并没有让目录中其他名称都能直接使用。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>2.2</b>同事提议改成 <code>[1..4]</code>。他认为可选数量较少，因此比 <code>[2..8]</code> 更窄。请给出反例。</p>
+  <details><summary>参考解答</summary>
+    <p>一个柜位属于提议的范围，却在上级定义的范围之外。继承来的下界仍然有效。若声称细化后的型号允许一个柜位，就违背了这一约束。应检查整个区间的包含关系，包括两个端点。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>2.3</b>订单要求每种获准建造的配置都至少提供十二个柜位。<code>[3..5]</code> 够吗？给出一个既满足要求、又允许多种尺寸的范围。</p>
+  <details><summary>参考解答</summary>
+    <p>三个柜体各有三个柜位时总共只有九个。<code>[4..5]</code> 可行，因为最小总数也是 3 × 4 = 12。上界五仍在目录范围内。计算这些界限时，无需假设各柜选择相同的规格。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>以下哪个提议既符合基础目录，又能保证三个柜体至少提供十五个柜位？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. <code>[4..6]</code></span></label>
+<label><input type="radio" name="answer" value="B"><span>B. <code>[5..9]</code></span></label>
+<label><input type="radio" name="answer" value="C"><span>C. <code>[5..8]</code></span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>C.</b> 下界至少为五，上界至多为八。第一种可能只得到十二个柜位，第二种提出每柜可有九个柜位，超出目录范围。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module1_Foundations_ZH.html">← 基础</a>
+  <a rel="next" href="SysMLv2_Module3_StructureModelling_ZH.html">结构建模 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>
