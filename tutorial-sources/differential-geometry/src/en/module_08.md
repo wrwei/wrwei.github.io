@@ -36,7 +36,7 @@ $$
 ::: proof
 Call the three vertex vectors a basis. Each point on the sphere has three coordinates in this basis. The planes of the great circles occur where one coordinate vanishes. Disregard these boundaries, which have zero area. The sign pattern $(+,+,+)$ describes the interior of our triangle.
 
-At each vertex take the lune containing the triangle between its two incident great circles. At the first vertex the second and third coordinates are positive, while the first can have either sign. The other two lunes work cyclically. Their summed areas count the triangle three times and each region with exactly two positive coordinates once.
+At each vertex take the lune containing the triangle between its two incident great circles. In the interior of the lune at the first vertex the second and third coordinates are positive, while the first can have either sign. The other two lunes work cyclically. Their summed areas count the triangle three times and each region with exactly two positive coordinates once.
 
 The four regions with at least two positives have total area $2\pi R^2$ because the antipodal map pairs them with the other four. The sum of the three lune areas counts exactly two extra copies of the triangle. Thus
 
@@ -62,7 +62,7 @@ $$
 
 Here $T$ is the triangle and $K=1/R^2$. For an octant all three angles are $\pi/2$. The excess is $\pi/2$, matching the [direct transport](module_07_EN.html#ex-7-3). Our proofs establish this relation for these spherical triangles and, in Module 7, for circular caps on the unit sphere.
 
-A smooth local isometry to a plane would preserve the metric and hence the [transport equations](module_07_EN.html#intrinsic). In the plane every parallel arrow is constant. Any open patch of the sphere contains a small geodesic triangle of positive area and nonzero return angle. This contradiction rules out even a local flattening that preserves all tangent lengths.
+A smooth local isometry to a plane would preserve the metric and hence the [transport equations](module_07_EN.html#intrinsic). In the plane every parallel arrow is constant. Any open patch contains a spherical cap of angular radius strictly less than $\pi/2$. Its interior contains three points with independent position vectors and their whole triangle. Indeed for a unit cap axis $n$ and angular radius $\delta$, the inequality $n\cdot p>\|p\|\cos\delta$ persists under positive combinations by the triangle inequality. The resulting triangle has positive area smaller than a hemisphere, so its return angle is nonzero modulo $2\pi$. This contradiction rules out even a local flattening that preserves all tangent lengths.
 
 ## Project — triangulate the whole sphere {#project}
 
@@ -112,7 +112,7 @@ print("total / pi", f"{total/pi:.6f}")
 1.000000
 total / pi 4.000000
 ```
-Clamp the computed cosine to the interval $[-1,1]$ to absorb small rounding errors. Explain the equal areas by symmetry. Then replace the first vertex by $(2,1,1)$. The origin stays inside because this vector cancels a positive combination of the others. Predict the total before rerunning.
+Clamp the computed cosine to the interval $[-1,1]$ to absorb small rounding errors. Explain the equal areas by symmetry. Then replace the first vertex by $(2,1,1)$. The origin stays inside because the new vector plus the second vector plus $3/2$ times each of the last two gives zero. Normalising only changes the positive weights. Predict the total before rerunning.
 :::
 
 ## Exercises {#exercises}

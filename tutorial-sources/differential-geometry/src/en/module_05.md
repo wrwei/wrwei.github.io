@@ -53,6 +53,22 @@ Define **Gaussian curvature** $K=k_1k_2=\det b/\det g$ and **mean curvature** $H
 - On the outward cylinder the normal is radial in the horizontal plane. Its derivative is zero along the axis direction and $1/R$ times the velocity along the circle. The principal curvatures are $0,-1/R$, so $K=0$.
 - At the origin of $z=x^2-y^2$, the graph metric is the identity and the upward normal is vertical. The matrix $b$ is the Hessian with diagonal $2,-2$. Thus $K=-4,H=0$. In the two diagonal directions $k_n=0$.
 
+## Cut the surface in a chosen direction {#section}
+
+For the graph $z=(ax^2+by^2)/2$, the tangent plane at the origin is horizontal. The coordinate axes are principal directions with curvatures $a,b$ for the upward normal. Take a vertical plane through the direction $(\cos\theta,\sin\theta,0)$. Substituting $x=r\cos\theta$, $y=r\sin\theta$ gives its **normal section**
+
+$$
+z=\tfrac12(a\cos^2\theta+b\sin^2\theta)r^2.
+$$
+
+The parameter $r$ measures horizontal displacement. Speed at zero is one, so the second derivative of this height at zero gives the upward normal curvature. Any acceleration caused by changing speed is tangent and drops out of the normal component.
+
+::: widget name=normal-section
+With $a=2,b=-2$, predict where the section will be straight. Vary the angle, then flip the normal while keeping the surface fixed. Which of the three curvature readings change? Finally make $a=b$ and try to change the curvature by rotating the section.
+:::
+
+For the initial saddle $a=2,b=-2$, the upward curvature is $2\cos(2\theta)$, so the section is straight at $45^\circ$ and $135^\circ$. At $30^\circ$ it is $1$. Flipping the normal changes this to $-1$ while $K=-4$ and $H=0$ remain unchanged. Try $a=2,b=1$ to see a nonzero mean curvature reverse sign. When $a=b$ every direction gives the same reading.
+
 ::: compute A saddle in a skew grid
 Use $x=u+v,y=v$ on the saddle. At the origin the coordinate vector $(a,b)$ has physical components $(a+b,b)$. Compare the raw quadratic form with the normalised curvature.
 ```python

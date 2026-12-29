@@ -33,7 +33,7 @@ same(trigsimp(normal.dot(normal)),1)
 
 ## 曲面内的速度 {#tangent}
 
-经过 $p=X(u_0,v_0)$ 的曲面上光滑曲线，在局部可写成 $\gamma(t)=X(u(t),v(t))$。由链式法则，经过 $p$ 时的速度为
+曲面 $S$ 上经过 $p=X(u_0,v_0)$ 的光滑曲线，在局部可写成 $\gamma(t)=X(u(t),v(t))$。由链式法则，经过 $p$ 时的速度为
 
 $$
 \dot\gamma=X_u\dot u+X_v\dot v.

@@ -81,6 +81,7 @@ for a, b in product([1, -1], repeat=2):
 (-1, -1) ['1', 'uv']
 ```
 Independence implies the fixed elements of the whole field are precisely the rational combinations of the displayed survivors for each map. Module 6 will attach a field to a whole subgroup.
+:::
 
 ## Exercises {#exercises}
 

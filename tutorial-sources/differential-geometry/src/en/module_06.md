@@ -62,7 +62,7 @@ It traces a **great circle**, the intersection with a plane through the centre.
 For two points $p,q$ on the sphere the shortest length among piecewise smooth paths is $R\alpha$, where $\alpha=\arccos(p\cdot q/R^2)$ lies in $[0,\pi]$.
 :::
 ::: proof
-A shorter great-circle arc attains this value, with a semicircle for antipodes and a constant path for identical points. To bound every competing path $\eta$ starting at $p$, write $f=p\cdot\eta/R^2$. Since $\eta'\perp\eta$, only $p-f\eta$ contributes to $f'$. Its norm is $R\sqrt{1-f^2}$, so
+For $0<\alpha<\pi$ take $w=(q-p\cos\alpha)/(R\sin\alpha)$. The dot product formula for $\alpha$ makes $w$ a unit vector perpendicular to $p$. The great-circle solution reaches $q$ at $s=R\alpha$. For antipodes any unit tangent gives a semicircle, and for identical points use a constant path. To bound every competing path $\eta$ starting at $p$, write $f=p\cdot\eta/R^2$. Since $\eta'\perp\eta$, only $p-f\eta$ contributes to $f'$. Its norm is $R\sqrt{1-f^2}$, so
 
 $$
 |f'|\le\sqrt{1-f^2}\,\|\eta'\|/R.

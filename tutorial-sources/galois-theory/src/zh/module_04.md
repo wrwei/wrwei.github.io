@@ -27,7 +27,7 @@ $$
 :::
 
 ::: proof
-延拓必须保持系数和运算，所以只能定义 $\tau(p(\alpha))=(\sigma p)(\beta)$。每个元素都能写成这样的多项式。若 $p(\alpha)=q(\alpha)$，则 $p-q$ 是 $m$ 的倍式。对系数逐一应用 $\sigma$ 保持多项式乘法，所以 $\sigma p-\sigma q$ 是 $\sigma m$ 的倍式，在 $\beta$ 处取零。故定义良好。
+延拓在系数上的作用与原映射一致，且必须保持加法和乘法，所以只能定义 $\tau(p(\alpha))=(\sigma p)(\beta)$。每个元素都能写成这样的多项式。若 $p(\alpha)=q(\alpha)$，则 $p-q$ 是 $m$ 的倍式。对系数逐一应用 $\sigma$ 保持多项式乘法，所以 $\sigma p-\sigma q$ 是 $\sigma m$ 的倍式，在 $\beta$ 处取零。故定义良好。
 
 先作系数映射再求值保持和、积与一。考察常数多项式可知此映射延拓了 $\sigma$。因此确实得到了所需的嵌入，而取值已经被确定，故它唯一。
 :::
@@ -79,6 +79,12 @@ for sign in [1, -1]:
 ```
 若 $\sqrt2$ 被送到 $-\sqrt2$，关系式 $t^2-\sqrt2$ 变为 $t^2+\sqrt2$。其根恰为输出中的两个非实选择。
 :::
+
+::: widget name=fourth-root-branches
+先选 $\sqrt2$ 的像，再给 $\theta$ 提议一个像。预测哪些配对保持 $\theta^2=\sqrt2$，其中又有几对给出原实数域的自同构。树上每条连线对应一种合法延拓。
+:::
+
+例如，将 $\sqrt2$ 送到 $-\sqrt2$ 却固定 $\theta$，会让 $\theta^2$ 得到两个不同的像。改把 $\theta$ 送到 $i\theta$ 就能满足等式，因为 $(i\theta)^2=-\sqrt2$。这个延拓是嵌入，但其像包含非实数。只有正号分支上的两种选择将 $\mathbb Q(\theta)$ 映到自身且满射，因为 $\theta$ 与 $-\theta$ 生成同一个域。
 
 ## 练习 {#exercises}
 

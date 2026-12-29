@@ -33,7 +33,7 @@ same(trigsimp(normal.dot(normal)),1)
 
 ## Velocities in the surface {#tangent}
 
-A smooth curve through $p=X(u_0,v_0)$ can locally be written $\gamma(t)=X(u(t),v(t))$. By the chain rule its velocity through $p$ is
+A smooth curve on $S$ through $p=X(u_0,v_0)$ can locally be written $\gamma(t)=X(u(t),v(t))$. By the chain rule its velocity through $p$ is
 
 $$
 \dot\gamma=X_u\dot u+X_v\dot v.

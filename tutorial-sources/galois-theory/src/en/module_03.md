@@ -36,7 +36,7 @@ same(expand((t-1)*(t-omega)*(t-omega**2)),t**3-1)
 
 ## Repeated roots {#separable}
 
-A polynomial is **separable** if all its complex roots are distinct, meaning each appears with multiplicity one. An algebraic element is separable if its minimal polynomial is. The two statements concern different objects. The polynomial $(t-2)^2$ has a repeated root, but $2$ itself is separable over $\mathbb Q$ because its minimal polynomial is $t-2$.
+A nonzero polynomial is **separable** if all its complex roots are distinct, meaning each appears with multiplicity one. An algebraic element is separable if its minimal polynomial is. The two statements concern different objects. The polynomial $(t-2)^2$ has a repeated root, but $2$ itself is separable over $\mathbb Q$ because its minimal polynomial is $t-2$.
 
 Define the formal derivative of $\sum_j a_jt^j$ by $\sum_{j\ge1}ja_jt^{j-1}$. The product rule follows by checking monomials, then distributing over sums. If $p=(t-b)q$ over $\mathbb C$, then $p'=q+(t-b)q'$. At $b$ this gives $p'(b)=q(b)$. Thus a root $b$ of $p$ is repeated exactly when $p'(b)=0$.
 

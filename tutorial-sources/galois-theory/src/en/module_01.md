@@ -119,7 +119,7 @@ Over $\mathbb Q$ it is $t^2-2$ since $\sqrt2$ is irrational. Over the larger fie
 - [ ] The polynomial with the largest degree found so far
 > Monicity removes scalar ambiguity and the division argument proves uniqueness.
 
-? For which degree does absence of roots alone prove irreducibility over a field?
+? For which of these degrees does absence of roots in the base field guarantee irreducibility?
 - [x] Three
 - [ ] Four
 - [ ] Six

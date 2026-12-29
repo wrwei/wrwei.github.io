@@ -5,6 +5,8 @@ export function checkAlgebra(load, lang) {
   geometry(load, lang)
   complex(load, lang)
   logic(load, lang)
+  galois(load, lang)
+  differential(load, lang)
 }
 
 function abstract(load, lang) {
@@ -145,5 +147,68 @@ function logic(load, lang) {
     assert.deepEqual(Array.from(quantify(row)),[
       truth(!missing.length),truth(common),asList(witnesses),asList(missing)])
     assert.ok(!common||!missing.length)
+  }
+}
+
+function galois(load,lang){
+  const branches=load('galois-theory','fourth-root-branches',lang)
+  const yes=b=>lang==='zh'?(b?'是':'否'):(b?'Yes':'No')
+  for(const sign of ['+','-']){
+    const pairs=[[1,0],[0,1],[-1,0],[0,-1]]
+    for(const [i,[x,y]] of pairs.entries()){
+      // Square the complex multiplier directly.
+      const square=x*x-y*y
+      const valid=square===(sign==='+'?1:-1)
+      const actual=Array.from(branches({sign,image:String(i)}))
+      assert.deepEqual(actual,[sign==='+'?'θ, −θ':'iθ, −iθ',square>0?'√2':'−√2',
+        yes(valid),valid?yes(y===0):'—'])
+    }
+  }
+  const lattice=load('galois-theory','cubic-subfields',lang)
+  const fields=['ℚ','ℚ(ω)','ℚ(r₀)','ℚ(r₁)','ℚ(r₂)','L']
+  const subgroups=['S₃','⟨ρ⟩','H₀','H₁','H₂','{1}']
+  const degree=[1,2,3,3,3,6]
+  // Distinct intermediate fields are mutually incomparable by degree or distinctness.
+  const below=(a,b)=>a===0||a===b||b===5
+  for(const a of fields.keys()) for(const b of fields.keys()) for(const action of ['meet','join']){
+    const A=String(a),B=String(b)
+    const le=action==='meet'?below:((i,j)=>below(j,i))
+    const possible=fields.map((_,i)=>i).filter(i=>le(i,a)&&le(i,b))
+    const out=possible.find(i=>possible.every(j=>le(j,i)))
+    assert.deepEqual(Array.from(lattice({A,B,action})),
+      [fields[out],subgroups[out],String(degree[out]),String(6/degree[out])])
+  }
+}
+
+function differential(load,lang){
+  const slice=load('differential-geometry','normal-section',lang)
+  for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++) for(let angle=0;angle<=180;angle+=5){
+    for(const normal of ['up','down']){
+      const sign=normal==='up'?1:-1
+      const [k,H,K]=Array.from(slice({a,b,angle,normal}),Number)
+      const expected=sign*((a+b)+(a-b)*Math.cos(angle*Math.PI/90))/2
+      assert.ok(Math.abs(k-expected)<5.1e-6)
+      assert.ok(H===sign*(a+b)/2 && K===a*b)
+      assert.ok(k>=Math.min(sign*a,sign*b)&&k<=Math.max(sign*a,sign*b))
+    }
+  }
+  const transport=load('differential-geometry','latitude-transport',lang)
+  for(let u=15;u<=165;u+=15) for(const way of ['east','west']){
+    // Advance in 15-degree steps using a rotation of the local south/east components.
+    const r=Math.PI/180, dir=way==='east'?1:-1
+    const step=-dir*15*r*Math.sin((90-u)*r)
+    let s=1,e=0
+    for(let distance=0;distance<=360;distance+=15){
+      const [turn,wrapped,full,area]=Array.from(transport({u,way,distance}),x=>parseFloat(x))
+      assert.ok(Math.hypot(Math.cos(turn*r)-s,Math.sin(turn*r)-e)<1e-6)
+      assert.ok(wrapped>=0&&wrapped<360)
+      assert.ok(Math.hypot(Math.cos(wrapped*r)-s,Math.sin(wrapped*r)-e)<1e-6)
+      assert.ok(Math.abs(area-dir*720*Math.sin(u*r/2)**2)<5.1e-5)
+      assert.ok(Math.abs(area-full-dir*360)<1e-6)
+      assert.ok(Math.abs(turn-full*distance/360)<1.1e-4)
+      const nextS=s*Math.cos(step)-e*Math.sin(step)
+      e=s*Math.sin(step)+e*Math.cos(step)
+      s=nextS
+    }
   }
 }

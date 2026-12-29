@@ -43,4 +43,4 @@ In the cubic splitting field, the subgroup fixing a single root is a transpositi
 
 ### Stopping at a degree test
 
-A degree divisible by three rules out a straightedge and compass construction from zero and one. A degree of four passes this test. For a positive construction, exhibit the [tower of square roots](module_08_EN.html#sufficient) and explain how each geometric operation is carried out.
+A degree divisible by three rules out a straightedge and compass construction from zero and one. A degree of four passes this test, but the [quartic $t^4-4t+2$](module_08_EN.html#quartic) has a real root that is still impossible to construct. For a positive construction, exhibit the [tower of square roots](module_08_EN.html#sufficient) and explain how each geometric operation is carried out.

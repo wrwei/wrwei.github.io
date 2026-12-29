@@ -63,6 +63,12 @@ The unique subgroup of order three is normal because conjugation preserves subgr
 
 Restriction of $\rho$ gives an isomorphism $\mathbb Q(r_j)\to\mathbb Q(r_{j+1})$ between different fields. Within any one of them only $r_j$ is present among the three roots, since containing two would give their ratio $\omega$ or $\omega^2$ and generate the splitting field. Hence an automorphism of that cubic field must fix $r_j$ and is the identity.
 
+::: widget name=cubic-subfields
+Choose two fields $A,B$. Predict their intersection and their compositum $AB$, the smallest field containing both. Each node shows a field and its pointwise fixing subgroup. Read inclusions upwards for fields and downwards for groups. The top and bottom fields are allowed.
+:::
+
+For $A=\mathbb Q(r_0)$ and $B=\mathbb Q(r_1)$ the two transposition subgroups intersect in the identity, so the compositum $AB$ is $L$. Indeed, fixing $AB$ pointwise is equivalent to fixing both $A$ and $B$ pointwise. The two transpositions together generate $S_3$ because their product has order three and the generated subgroup has order divisible by both two and three. Thus $A\cap B=\mathbb Q$ by [the intersection rule](module_06_EN.html#ex-6-3). Notice that the two degree-three fields generate an extension of degree six. Multiplying their individual degrees over $\mathbb Q$ would give nine. Over $A$ the remaining step has degree two.
+
 ::: compute Enumerate all subgroups directly
 Encode each permutation by its image list. In a finite permutation group, a subset containing the identity and closed under multiplication also contains inverses, because the powers of each member eventually return to the identity.
 ```python

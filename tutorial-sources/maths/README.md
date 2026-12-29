@@ -19,7 +19,7 @@ node tutorial-sources/maths/check_topics.mjs site
 node tutorial-sources/maths/check_courses.mjs site/tutorials
 ```
 
-* `check_tables.py` checks pipe-delimited tables in both editions. Within a formula in a table use `\lVert x\rVert` for a norm and `\mid` for a conditioning bar. Markdown can split a formula at a pipe or consume an escape before KaTeX sees it.
+* `check_tables.py` checks pipe-delimited tables, fenced code and the nesting of lesson blocks in both editions. Within a formula in a table use `\lVert x\rVert` for a norm and `\mid` for a conditioning bar. Markdown can split a formula at a pipe or consume an escape before KaTeX sees it.
 * `make_topics.py` resolves module and section references against the published HTML. Add course names to `MATHS` and lesson references to `TABLE`, then regenerate both indexes.
 * `check_site.py` compares the catalogue headings with the rendered menu, follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
 * `check_examples.py` runs each shared course's standard-library-only Python scripts from the ZIP in a temporary directory and compares their output to the English and Chinese pages. Courses with numerical dependencies use their own checkers below.

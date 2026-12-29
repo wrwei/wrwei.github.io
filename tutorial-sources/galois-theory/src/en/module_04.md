@@ -12,7 +12,7 @@ goals:
 
 ## The image of a generator {#embeddings}
 
-A **field embedding** $\sigma:K\to\mathbb C$ preserves addition, multiplication and $1$. It is automatically injective. A nonzero element sent to zero would give $1=\sigma(aa^{-1})=0$. Applying this to differences rules out collisions. Every embedding fixes $\mathbb Q$, since it preserves sums of ones, negatives and quotients. For a specified base $F\subseteq K$, an **$F$-embedding** fixes each element of $F$.
+A **field embedding** $\sigma:K\to\mathbb C$ preserves addition, multiplication and $1$. It is automatically injective. A nonzero element $a$ sent to zero would give $1=\sigma(aa^{-1})=0$. Applying this to differences rules out collisions. Every embedding fixes $\mathbb Q$, since it preserves sums of ones, negatives and quotients. For a specified base $F\subseteq K$, an **$F$-embedding** fixes each element of $F$.
 
 Suppose $\alpha$ has minimal polynomial $m$ over $K$. Apply $\sigma$ to its coefficients to obtain $\sigma m\in\sigma(K)[t]$. An extension $\tau:K(\alpha)\to\mathbb C$ with $\tau|_K=\sigma$ must satisfy
 
@@ -79,6 +79,12 @@ for sign in [1, -1]:
 ```
 When $\sqrt2$ goes to $-\sqrt2$, the relation $t^2-\sqrt2$ changes to $t^2+\sqrt2$. Its roots are precisely the two nonreal choices in the output.
 :::
+
+::: widget name=fourth-root-branches
+Choose the image of $\sqrt2$, then propose an image for $\theta$. Predict which pairs preserve $\theta^2=\sqrt2$ and how many valid pairs give automorphisms of the original real field. Each line in the tree represents a valid extension.
+:::
+
+For example, sending $\sqrt2$ to $-\sqrt2$ while fixing $\theta$ would give two different images for $\theta^2$. Moving $\theta$ to $i\theta$ repairs the equation, since $(i\theta)^2=-\sqrt2$. This extension is an embedding whose image contains a nonreal number. Only the two choices on the positive branch map $\mathbb Q(\theta)$ onto itself, as both $\theta$ and $-\theta$ generate that same field.
 
 ## Exercises {#exercises}
 

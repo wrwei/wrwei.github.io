@@ -18,7 +18,7 @@ $$
 N=\frac{T'}{\kappa},\qquad B=T\times N.
 $$
 
-The unit tangent $T$, **principal normal** $N$ and **binormal** $B$ form the right-handed Frenet frame. The **osculating plane** through the point is spanned by $T,N$. The second-order approximation
+The unit tangent $T$, **principal normal** $N$ and **binormal** $B$ form the right-handed Frenet frame. The **osculating plane** through the point is spanned by $T,N$. The second-order approximation is
 
 $$
 \gamma(s+h)=\gamma(s)+hT+\tfrac12h^2\kappa N+o(h^2).

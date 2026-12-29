@@ -16,7 +16,7 @@ Begin with $O=(0,0)$ and $U=(1,0)$. A straightedge has no markings. It draws a l
 
 The line $OU$ is our number line. A real number $x$ is **constructible** when we can obtain $(x,0)$. The perpendicular axis, perpendicular bisectors and parallels are available. For example two circles with centres at the ends of a segment and radius its length meet in two points equidistant from the ends. Their joining line bisects the segment at right angles.
 
-To erect a perpendicular at a point on a line, mark equal distances either side and use their perpendicular bisector. For a point off the line, draw a circle about it meeting the line twice and bisect that chord perpendicularly. A second perpendicular gives a parallel. These steps allow us to transfer coordinates to and from the axes.
+To erect a perpendicular at a point on a line, mark equal distances either side and use their perpendicular bisector. For a point off the line, draw a circle about it meeting the line twice and bisect that chord perpendicularly. To ensure two intersections, double the distance to a known point of the line for the radius. This exceeds the perpendicular distance, and doubling uses only transfer of a length along its own line. A second perpendicular gives a parallel. These steps allow us to transfer coordinates to and from the axes.
 
 ## From intersections to a tower {#necessary}
 
@@ -99,6 +99,32 @@ for x in [-1, 1]:
 ```
 The three radicands illustrate an identity proved algebraically. The two root tests exhaust all candidates only because of the divisibility argument.
 :::
+
+## A degree-four obstruction {#quartic}
+
+Can a real number have degree four and still fail the construction test? Let $a$ be a real root of $f(t)=t^4-4t+2$ between zero and one. Such a root exists by the change of sign. We will show that its splitting field must contain a degree-three element.
+
+::: example An irreducible quartic whose roots produce a cubic
+Group the four complex roots into any two pairs. Since their total sum is zero, the pair sums are $u$ and $-u$. With pair products $v,w$ we have
+$$
+f(t)=(t^2-ut+v)(t^2+ut+w).
+$$
+Comparing coefficients gives $v+w=u^2$, $u(v-w)=-4$ and $vw=2$. Hence $z=v+w$ satisfies
+$$
+16=u^2(v-w)^2=z(z^2-8).
+$$
+
+The cubic $h(z)=z^3-8z-16$ has no rational root. A rational root of this monic integer polynomial must be an integer, but at the five residues $0,1,2,3,4$ modulo five its values reduce to $4,2,1,2,1$. Thus $h$ is irreducible. This also excludes any factorisation of $f$ into rational quadratics, since their monic versions would give rational $v,w$ and hence rational $z$. The only possible rational roots of $f$ are $\pm1,\pm2$, and none works. Therefore $f$ is irreducible and $a$ has degree four.
+```check
+same([(i**3-8*i-16)%5 for i in range(5)],[4,2,1,2,1])
+same([i**4-4*i+2 for i in [-2,-1,1,2]],[26,7,-1,10])
+same(expand((v+w)*((v+w)**2-4*v*w)),expand((v+w)*(v-w)**2))
+```
+:::
+
+Now suppose $a$ lay in a tower of real square-root adjunctions with top field $K$. Each conjugate of $a$ is reached by an embedding of $\mathbb Q(a)$ that extends to $K$ by [Module 4](module_04_EN.html#count). Each image of this tower inside $\mathbb C$ still consists of square-root adjunctions, possibly nonreal. Adjoin the generators from all four image towers successively, keeping the order within each tower. Every step still has degree one or two because the square of the next generator is already present.
+
+The resulting field has degree a power of two and contains all roots of $f$. It therefore contains $z$, whose degree three would have to divide that power of two. This contradiction proves that $a$ cannot be constructed. The degree test alone is genuinely insufficient.
 
 ## Exercises {#exercises}
 

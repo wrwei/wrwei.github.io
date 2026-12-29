@@ -74,7 +74,7 @@ For an intermediate field $K$, the extension $L/K$ remains normal by Module 4, a
 Conversely, for $E=L^H$ we have $H\subseteq G_E$ and $|G_E|=[L:E]=|H|$. These finite groups therefore coincide. Inclusion reversal was proved earlier. The second degree formula follows by dividing $[L:F]=|G|$ by $[L:K]=|H|$.
 :::
 
-::: example The field fixed by two simultaneous sign changes
+::: example The field fixed by changing both signs together
 In Module 5 take $H=\{1,st\}$. A rational combination $a+bu+cv+duv$ is fixed when $b=c=0$, since $st$ changes the signs of $u,v$ but preserves $uv$. Thus the fixed field is $\mathbb Q(\sqrt6)$. It has degree two over $\mathbb Q$, matching the subgroup index $4/2$.
 ```check
 same([i for i,v in enumerate([1,-1,-1,1]) if v==1],[0,3])
@@ -119,6 +119,7 @@ for size in range(1, 5):
 4 1 ['1']
 ```
 Every element here is its own inverse, so the identity and closure tests suffice. Compare the second column, the predicted degree over the base, with the number of fixed basis elements. For a general action a fixed vector can be a combination of moved basis vectors. Here every map is diagonal in the same basis.
+:::
 
 ## Exercises {#exercises}
 

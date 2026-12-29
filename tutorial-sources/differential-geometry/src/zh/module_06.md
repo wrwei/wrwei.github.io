@@ -62,7 +62,7 @@ $$
 对球面上的两点 $p,q$，分段光滑道路中的最短长度为 $R\alpha$，其中 $\alpha=\arccos(p\cdot q/R^2)$ 落在 $[0,\pi]$ 内。
 :::
 ::: proof
-较短的大圆弧达到此长度，对跖点用半圆，重合点用常值道路。为给从 $p$ 出发的任意候选道路 $\eta$ 建立下界，记 $f=p\cdot\eta/R^2$。因为 $\eta'\perp\eta$，只有 $p-f\eta$ 对 $f'$ 有贡献。它的模长为 $R\sqrt{1-f^2}$，于是
+当 $0<\alpha<\pi$ 时，取 $w=(q-p\cos\alpha)/(R\sin\alpha)$。由 $\alpha$ 的点积公式知 $w$ 是垂直于 $p$ 的单位向量。上述大圆解在 $s=R\alpha$ 时到达 $q$。对跖点可用任意单位切向量给出半圆，相同点则取常值道路。为给从 $p$ 出发的任意候选道路 $\eta$ 建立下界，记 $f=p\cdot\eta/R^2$。因为 $\eta'\perp\eta$，只有 $p-f\eta$ 对 $f'$ 有贡献。它的模长为 $R\sqrt{1-f^2}$，于是
 
 $$
 |f'|\le\sqrt{1-f^2}\,\|\eta'\|/R.

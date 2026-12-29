@@ -1,4 +1,4 @@
-"""Find misplaced pipes before Markdown silently discards table cells.
+"""Check table widths and balanced lesson blocks before rendering Markdown.
 
 Run from the repository root with python3 -B tutorial-sources/maths/check_tables.py
 or supply one or more Markdown files or course source directories.
@@ -10,20 +10,44 @@ import sys
 from make_topics import MATHS
 
 
-def rows(lines):
-    """Yield groups of pipe-delimited rows, skipping fenced examples."""
-    table = []
+def markup(lines, path, problems):
+    """Check container nesting outside fenced examples and yield text lines."""
+    containers = []
     fence = None
     for number, raw in enumerate(lines, 1):
         line = raw.strip()
         if fence:
             if fence.fullmatch(line):
                 fence = None
+            yield number, ""
             continue
         marker = re.match(r"^(\x60{3,}|~{3,})", line)
         if marker:
             run = marker[1]
             fence = re.compile(re.escape(run[0]) + "{%d,}" % len(run))
+            fence_start = number
+        block = re.fullmatch(r"(:{3,})(?:\s+(\w+).*)?", line)
+        if block:
+            delimiter, name = block.groups()
+            if name:
+                if containers and len(containers[-1][0]) <= len(delimiter):
+                    problems.append(f"{path}:{number} {name} inside unclosed {containers[-1][1]} block")
+                containers.append((delimiter, name, number))
+            elif not containers or containers[-1][0] != delimiter:
+                problems.append(f"{path}:{number} unexpected {delimiter}")
+            else:
+                containers.pop()
+        yield number, line
+    if fence:
+        problems.append(f"{path}:{fence_start} unclosed code fence")
+    for _, name, start in containers:
+        problems.append(f"{path}:{start} unclosed {name} block")
+
+
+def rows(lines):
+    """Yield groups of pipe-delimited rows."""
+    table = []
+    for number, line in lines:
         if line.startswith("|") and line.endswith("|"):
             # A pipe escaped in Markdown (including an inline formula) is
             # part of the cell. An escaped backslash does not escape a pipe.
@@ -40,7 +64,8 @@ def check(files):
     problems = []
     count = 0
     for path in files:
-        for group in rows(path.read_text(encoding="utf-8").splitlines()):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for group in rows(markup(lines, path, problems)):
             if len(group) < 2 or not all(re.fullmatch(r"\s*:?-+:?\s*", x) for x in group[1][1]):
                 continue
             count += 1
