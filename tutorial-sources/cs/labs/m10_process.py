@@ -1,6 +1,7 @@
 """Observe an isolated child process and scoped file cleanup."""
 import json, os, subprocess, sys, tempfile
 from pathlib import Path
+
 child = subprocess.run([sys.executable, "-c", "import os,json; print(json.dumps({'pid':os.getpid(),'answer':6*7}))"],
                        check=True, capture_output=True, text=True, timeout=10)
 data = json.loads(child.stdout)

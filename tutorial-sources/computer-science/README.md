@@ -39,7 +39,7 @@ node tutorial-sources/linear-algebra/tools/build.mjs "docs/tutorials/$course" "$
 python -B tutorial-sources/computer-science/lessons.py
 ```
 
-The study guide text above `<!-- course links -->` is hand-written. The lists below it come from the lesson titles and time estimates. Commit the rendered pages and code downloads alongside their sources.
+The study guide text above `<!-- course links -->` is hand-written. The lists below it cover all 132 lessons plus three pages of the model verification project. The twelve newer courses supply their titles and estimated times from Markdown. The other lists use the published page titles, so rebuild any changed course first. The [Fundamentals lab index](../../docs/tutorials/cs/index.html#labs) also contains 14 experiments and a download with all 29 scripts. Commit the rendered pages and code downloads alongside their sources.
 
 ## Check a trusted local build
 

@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+from zipfile import ZipFile, ZipInfo
 
 SOURCE = Path(__file__).resolve().parent
 DEST = SOURCE.parents[1] / "docs" / "tutorials" / "cs"
@@ -27,21 +28,21 @@ CHECKS = [
     (("Why is the empty catalogue compatible with the invariant argument?", "为什么空目录也符合不变式推理？"),
      ("There are no earlier matches and no entries left to inspect. Every entry is a nonmatch because there are no entries, so -1 is correct.", "没有更早的匹配，也没有待检查项目。因为根本没有项目，所以不存在匹配，返回 -1 正确。")),
     (("Can a titles-only abstraction answer who wrote each book? Why?", "只包含书名的抽象能回答每本书的作者吗？为什么？"),
-     ("Not in general. Author information was not retained. Add it to the representation or obtain it from another source.", "一般不能，因为没有保留作者信息。需要扩展表示，或从其他来源获取。")),
+     ("Not in general. Author information was not retained. Add it to the representation or obtain it from another source.", "一般不能，因为没有保留作者信息。可以在目录中加入作者信息，或从其他来源获取。")),
 ]
 
 EXERCISES = [
-    (1, 8, ("Specify a counting problem", "规定一个计数问题"),
+    (1, 8, ("Specify a counting problem", "给计数问题写规约"),
      ("Write a contract for counting occurrences of a target title, including an empty list and duplicates.", "为统计目标书名出现次数写出约定，涵盖空列表与重复书名。"),
      ("Input: a finite, unchanged list of strings and a target string. Output: the number of entries exactly equal to the target, a nonnegative integer. Empty input returns 0. Duplicates each contribute one. The list is not modified.", "输入为有限且不变的字符串列表与目标字符串。输出是与目标完全相等的项目数，为非负整数。空列表返回 0，每次重复出现都贡献一次，列表不被修改。")),
     (1, 8, ("Trace a duplicate", "跟踪重复值"),
      ("Search [A, B, A] for A under our first-match contract. List inspected indices and the returned result. How would a last-match contract differ?", "按照第一个匹配约定，在 [A, B, A] 中搜索 A。列出检查的索引和结果。最后一个匹配的约定有何不同？"),
-     ("Inspect only 0 and return 0. A last-match search must examine the remaining entries; a full forward scan updating the result at each match would return 2 after three comparisons.", "只检查 0 并返回 0。寻找最后一个匹配必须检查剩余项目；每次匹配都更新结果的完整正向扫描会比较三次并返回 2。")),
+     ("Inspect only 0 and return 0. A forward scan can update the result at each match and return 2 after three comparisons. A scan from the right finds the last match in just one comparison here.", "只检查 0 并返回 0。正向扫描时，每次匹配都更新结果，比较三次后返回 2。也可以从右向左查找最后一个匹配，本例只需比较一次。")),
     (2, 10, ("Repair an early return", "修复过早返回"),
      ("A search returns -1 immediately after the first nonmatch. Give a failing input and explain the repair, including empty input.", "搜索在第一个不匹配后立即返回 -1。给出失败输入，并解释修复方法，涵盖空输入。"),
      ("[A, B] with target B fails: A is unequal, but B was never examined. Move the absent return after the loop so it runs only when all entries have been checked. This also returns -1 for an empty list instead of falling through to None.", "输入 [A, B]、目标 B 会失败：A 不匹配，但 B 尚未检查。把表示不存在的返回移到循环之后，仅在全部检查后执行，也使空列表返回 -1，而不是运行到函数末尾返回 None。")),
     (2, 10, ("Count exact work", "精确统计工作量"),
-     ("A list has 12 entries. How many comparisons find a first match at index 7? How many establish absence? What if the list is empty?", "列表有 12 项。第一个匹配在索引 7 时比较几次？确认不存在时几次？空列表呢？"),
+     ("Our linear search runs on 12 entries. How many comparisons find a first match at index 7? How many establish absence? What if the list is empty?", "用本例的线性搜索检查 12 项。第一个匹配在索引 7 时比较几次？确认不存在时几次？空列表呢？"),
      ("Index 7 requires 8 comparisons (indices 0–7). Absence requires 12. An empty list requires 0. These count equality checks, not all machine instructions.", "索引 7 需要 8 次比较（索引 0–7）；不存在需要 12 次；空列表需要 0 次。这是相等性检查次数，不是全部机器指令数。")),
     (3, 12, ("Explain the invariant", "解释不变式"),
      ("Give the initialisation, preservation and exit arguments for: before inspecting i, no earlier index contains the target.", "对于“检查 i 前，更早位置都不包含目标”，给出初始化、保持与退出时的推理。"),
@@ -50,9 +51,9 @@ EXERCISES = [
      ("You replace the catalogue by its entry count alone. Which queries can it answer: how many entries, where is Dune, or which title is first?", "把目录替换为一个项目数量。它能回答哪些问题：有多少项、Dune 在哪里、第一本的书名是什么？"),
      ("Only the number of entries. Many different catalogues have the same count, so the count cannot recover either title identity or order. An abstraction is appropriate relative to the question being asked.", "只能回答项目数。多个不同目录可能有相同数量，因此数量无法还原书名或顺序。抽象是否合适取决于要回答的问题。")),
     (3, 15, ("Change the matching rule", "改变匹配规则"),
-     ("Specify and implement a first-match search for ASCII titles ignoring letter case. Which checks should change?", "规定并实现一个忽略大小写的 ASCII 书名搜索，返回第一个匹配。哪些检查需要改变？"),
+     ("Specify and implement a first-match search for ASCII titles ignoring letter case. Which checks should change?", "为忽略大小写的 ASCII 书名搜索写出规约并实现它，返回第一个匹配。哪些检查需要改变？"),
      ("Require ASCII strings and compare item.lower() == target.lower() inside the same loop; keep the absent return after the loop. Now [Dune] with target dune returns 0. Empty, absent and duplicate tests remain necessary. The existing exact-match contract has changed; text matching beyond ASCII needs more careful rules.", "要求字符串为 ASCII，在原循环中比较 item.lower() == target.lower()，不存在的返回仍放在循环之后。现在 [Dune] 查询 dune 返回 0；仍需检查空列表、缺失目标与重复值。原来的精确匹配约定已经改变；非 ASCII 文本匹配需要更谨慎的规则。")),
-    (2, 12, ("Locate a fault", "定位故障"),
+    (2, 10, ("Locate a fault", "定位故障"),
      ("Classify these faults: the requested matching rule is wrong; pseudocode skips index 0; return -1 is indented inside the loop; the script file cannot be opened.", "分类这些故障：要求的匹配规则不对；伪代码跳过索引 0；return -1 缩进在循环内；脚本文件无法打开。"),
      ("Respectively: specification, algorithm, implementation and environment. Check the contract with its user, repair the procedure, repair the code's control flow, or check the command and file path. A fault can involve multiple layers, but this distinction guides the first investigation.", "分别属于规约、算法、实现和环境。相应地，应核实用户要求、修复过程、修复代码控制流，或检查命令与文件路径。故障可能涉及多层，但这一分类有助于确定首先调查哪里。")),
 ]
@@ -67,21 +68,21 @@ QUIZ = [
     (("Where is the first Dune in [Dune, Foundation, Dune]?", "[Dune, Foundation, Dune] 中第一个 Dune 的索引是多少？"),
      [("1", "1"), ("2", "2"), ("0", "0")], 2,
      ("Positions start at zero, and the algorithm stops at the first match.", "索引从零开始，算法在第一个匹配处停止。")),
-    (("How many equality comparisons establish absence in 9 entries?", "9 个项目中确认目标不存在需要多少次相等性比较？"),
+    (("How many title comparisons does our linear search make when a title is absent from a list of 9 entries?", "目录有 9 项，目标书名不存在。本例的线性搜索需要比较几次书名？"),
      [("1", "1"), ("9", "9"), ("10", "10")], 1,
      ("All nine entries must be compared. The final return is not a title comparison.", "九个项目都必须比较。最后的返回不属于书名比较。")),
     (("Which fact ensures this search terminates?", "哪个事实保证本例搜索终止？"),
      [("The list is finite and each nonmatch advances a position.", "列表有限，每次不匹配都向前推进一个位置。"), ("The CPU is fast.", "CPU 速度快。"), ("The target must exist.", "目标一定存在。")], 0,
-     ("Remaining work decreases to zero; the target may be absent.", "剩余工作量递减到零；目标可以不存在。")),
+     ("Each nonmatch reduces the number of entries left to inspect. A match ends the search immediately.", "每次不匹配都会减少待查项数。一旦匹配，搜索立即结束。")),
     (("What does passing five tests establish?", "通过五个测试说明什么？"),
      [("Correctness for every input.", "对所有输入都正确。"), ("Constant elapsed time.", "实际耗时固定。"), ("Correct results on those five cases.", "这五个案例的结果正确。")], 2,
      ("Tests provide evidence about cases; the invariant argument covers valid inputs generally.", "测试为具体案例提供证据；不变式推理覆盖一般有效输入。")),
     (("Why check a returned -1 before indexing a Python list?", "为什么用搜索结果索引 Python 列表前要检查 -1？"),
      [("Python always rejects -1.", "Python 总会拒绝 -1。"), ("-1 can access the last entry instead of representing absence.", "-1 可以访问最后一项，而不是表示不存在。"), ("The list is sorted.", "列表已排序。")], 1,
      ("Our sentinel convention and Python's indexing rule have different meanings.", "本例的哨兵约定与 Python 索引规则含义不同。")),
-    (("What must an ordered-list abstraction retain?", "有序列表抽象必须保留什么？"),
+    (("What must a list retain for our first-match search?", "为了找出第一个匹配项，列表必须保留什么？"),
      [("Meaningful order and accessible items.", "有意义的顺序和可访问的项目。"), ("The CPU model number.", "CPU 型号。"), ("The physical shelf colour.", "实体书架的颜色。")], 0,
-     ("First-match search needs order and item equality, not those physical details.", "第一个匹配搜索需要顺序和项目比较，不需要这些物理细节。")),
+     ("We must know which titles match and which comes first.", "我们需要知道哪些书名匹配，以及哪个匹配项排在最前面。")),
 ]
 
 
@@ -110,17 +111,59 @@ def footer(lang):
     return '<footer class="site-footer">' + choose(("Created by", "作者"), lang) + ' Ran Wei · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>'
 
 
-def index(lang):
+def archive_labs():
+    """Package exactly the scripts on the site and the trace generator, deterministically."""
+    scripts = sorted((DEST / "labs").glob("*.py"))
+    assert len(scripts) == 29
+    files = {f"labs/{file.name}": file for file in scripts}
+    files["labs/walkthroughs.py"] = SOURCE / "labs/walkthroughs.py"
+    files["LABS.txt"] = SOURCE / "LABS.txt"
+    files["LICENSE"] = SOURCE.parents[1] / "LICENSE"
+    with ZipFile(DEST / "cs-labs.zip", "w") as archive:
+        for name, file in files.items():
+            info = ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            data = file.read_bytes()
+            archive.writestr(info, data if name == "LICENSE" else data.replace(b"\r\n", b"\n"))
+
+
+def lab_index(lang, lessons):
+    from experiments import TOPICS
+    suffix = "ZH" if lang else "EN"
+    demos = {
+        1: ("Linear search", "线性搜索"),
+        2: ("Interpret one byte", "解释一个字节"),
+        9: ("Step through the teaching CPU", "单步运行教学 CPU"),
+        **{n: topic[0] for n, topic in TOPICS.items()},
+    }
+    groups = []
+    for module in PLAN["modules"]:
+        n = module["number"]
+        file = f"module_{n:02}_{suffix}.html"
+        titles = [("Trace a search", "跟踪搜索"), ("Check a contract", "检查契约"), ("Count comparisons", "统计比较次数")] if n == 1 else [lab["title"] for lab in lessons[n]["labs"]]
+        links = [("experiment", demos[n][lang])]
+        links += [(f"lab{i}", title[lang]) for i, title in enumerate(titles, 1)]
+        items = "".join(f'<li><a href="{file}#{anchor}">{escape(label)}</a></li>' for anchor, label in links)
+        groups.append(f'<details><summary>{n:02} · {escape(module["title"][lang])}</summary><ul>{items}</ul></details>')
+    return f'''<div class="index-body" id="lab-list"><h2 id="labs">{choose(("Labs and experiments", "实验与交互演示"), lang)}</h2>
+<p>{choose(("Open a module for its browser experiment followed by its Python labs. The archive includes the 29 scripts, the extra trace generator and bilingual instructions.", "每个模块先列出浏览器交互演示，再列出 Python 实验。压缩包内含 29 个实验脚本、额外的轨迹生成程序和双语说明。"), lang)}</p>
+<p><a href="cs-labs.zip" download>{choose(("Download all labs (ZIP)", "下载全部实验（ZIP）"), lang)}</a></p>
+{"".join(groups)}</div>'''
+
+
+def index(lang, lessons):
     zh = bool(lang)
     filename = "index_ZH.html" if zh else "index.html"
     other = "index.html" if zh else "index_ZH.html"
     suffix = "ZH" if zh else "EN"
     title = choose(("Computer Science Fundamentals", "计算机科学基础"), lang)
-    lead = choose(("From a first algorithm to the systems that run it: a beginner-friendly path through programming, mathematics, data structures, architecture, operating systems, networks and databases.", "从第一个算法到运行它的系统：面向初学者，学习程序设计、数学、数据结构、体系结构、操作系统、网络与数据库。"), lang)
-    how = choose(("Each module combines concepts and worked examples, a timed study plan, runnable Python labs, exercises with solutions and a self-check quiz. Selected interactive demonstrations make execution visible. Progress is saved in your browser and shared between language editions on the same browser and site.", "每个模块包含概念与示例、学习时间安排、可运行的 Python 实验、带解答的练习和自测。部分交互演示展示执行过程。进度保存在当前浏览器中，同一浏览器与站点中的两种语言共享进度。"), lang)
-    prereq = choose(("No programming experience or university mathematics is assumed. We introduce the notation as needed. You need a browser, a text editor and Python 3.11 or later; Module 01 uses no third-party packages.", "无需编程经验或大学数学基础。必要的记法会随内容介绍。需要浏览器、文本编辑器与 Python 3.11 或更新版本；模块 01 不需要第三方包。"), lang)
-    project = choose(("A small library catalogue connects the series: represent books, search and sort records, choose data structures, store data in SQLite and expose it through a local server. Other examples teach topics where the catalogue is a poor fit.", "一个小型图书目录贯穿课程：表示图书、搜索与排序、选择数据结构、用 SQLite 保存数据，并通过本地服务器提供访问。不适合目录项目的主题会使用其他例子。"), lang)
-    availability = choose(("All 14 modules are available in English and Chinese, including the persistent catalogue capstone. Each module has a five-hour core study plan; allow 5–7 hours including extensions and extra practice. Follow the sequence or use the prerequisite links in each lesson.", "全部 14 个模块已提供中英文版本，包含持久目录综合项目。每模块有五小时核心计划，包含拓展和额外练习可安排 5–7 小时。可依次学习或按各课先修链接选择。"), lang)
+    lead = choose(("Find a book on a shelf. Then follow the same search through a program, a processor and a database. By the final project you can explain what happens when two requests arrive for the last copy.", "从书架上找一本书开始，看看一次查询如何经过程序、处理器和数据库。到综合项目时，你将能解释两次请求都想借走最后一本书时会发生什么。"), lang)
+    how = choose(("Start at Module 01 or follow the prerequisite links in each lesson. Predict the next step of the browser experiment, check it, then change one input in the Python lab. The four study sessions in each module share their progress across both editions in this browser.", "从模块 01 开始，或按每课的先修链接选择起点。先预测浏览器演示的下一步，核对结果，再到 Python 实验中改动一项输入。每个模块有四个学习时段，当前浏览器中的中英文版本共享进度。"), lang)
+    prereq = choose(('No programming or university mathematics is assumed. Use a text editor and Python 3.11 or later. All 29 labs use the standard library. The <a href="../math/python_primer_EN.html#setup">Python primer</a> walks you through running a file.', '无需编程经验或大学数学基础。请准备文本编辑器和 Python 3.11 或更高版本。29 个实验均只用标准库。<a href="../math/python_primer_ZH.html#setup">Python 入门指南</a>会带你运行第一个文件。'), lang)
+    project = choose(('Begin with a <a href="module_01_EN.html#experiment">search trace</a>. Build a <a href="module_03_EN.html#lab1">command-line catalogue</a>, see how a <a href="module_12_EN.html#experiment">failed loan rolls back</a> and check what happens when a <a href="module_14_EN.html#experiment">reply goes missing</a>. The final project runs a local catalogue with persistent storage.', '先<a href="module_01_ZH.html#experiment">跟踪一次搜索</a>，再编写<a href="module_03_ZH.html#lab1">命令行图书目录</a>，观察<a href="module_12_ZH.html#experiment">借阅失败时的回滚</a>，并检查<a href="module_14_ZH.html#experiment">响应丢失后重试</a>的结果。最后将运行一个能持久保存数据的本地图书目录服务。'), lang)
+    availability = choose(("Allow five hours per module for the core activities, or five to seven with extensions and extra practice.", "每个模块的核心内容约需五小时，加上拓展和额外练习可安排五至七小时。"), lang)
+    path = "../computer-science/study-path/" + ("zh/" if zh else "")
     cards = []
     for module in PLAN["modules"]:
         available = module["status"] == "available"
@@ -137,14 +180,14 @@ def index(lang):
 <a class="skip-link" href="#main">{choose(("Skip to content", "跳到正文"), lang)}</a>
 <nav class="site-nav" aria-label="{choose(("Course navigation", "课程导航"), lang)}"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><span class="nav-crumb">{choose(("CS Series", "计算机科学系列"), lang)}</span><a class="lang-switch" href="{other}" hreflang="{'en' if zh else 'zh-CN'}">{'English' if zh else '中文'}</a></nav>
 <main id="main" style="max-width:none;padding:0">
-<div class="index-hero"><h1>{choose(("Computer Science <em>Fundamentals</em>", "计算机科学<em>基础</em>"), lang)}</h1><p class="lead">{lead}</p><div class="hero-tags"><span class="tag tag-module">{choose(("Beginner-friendly", "面向初学者"), lang)}</span><span class="tag tag-theme">{choose(("14 modules · 70 core hours", "14 个模块 · 70 核心小时"), lang)}</span><span class="tag tag-time">EN / 中文</span></div></div>
-<div class="index-body"><h2>{choose(("How the series works", "课程结构"), lang)}</h2><p>{how}</p><h2>{choose(("Before you start", "开始之前"), lang)}</h2><p>{prereq}</p><h2>{choose(("One project, many perspectives", "一个项目，多种视角"), lang)}</h2><p>{project}</p><h2 id="modules">{choose(("The modules", "课程模块"), lang)}</h2><p>{availability}</p></div>
-<div class="index-grid">{''.join(cards)}</div></main>{footer(lang)}</body></html>'''
+<div class="index-hero"><h1>{choose(("Computer Science <em>Fundamentals</em>", "计算机科学<em>基础</em>"), lang)}</h1><p class="lead">{lead}</p><div class="hero-tags"><span class="tag tag-module">{choose(("Beginner-friendly", "面向初学者"), lang)}</span><span class="tag tag-theme">{choose(("14 modules · 70 core hours", "14 个模块 · 核心内容 70 小时"), lang)}</span><span class="tag tag-time">EN / 中文</span></div></div>
+<div class="index-body"><nav class="cs-path" aria-label="{choose(("Study options", "学习选项"), lang)}"><a href="#modules">{choose(("All modules", "全部模块"), lang)}</a><a href="#labs">{choose(("Find a lab", "查找实验"), lang)}</a><a href="cs-labs.zip" download>{choose(("Download labs (ZIP)", "下载实验（ZIP）"), lang)}</a><a href="{path}#lessons">{choose(("Computer Science study path", "计算机科学学习路径"), lang)}</a></nav><h2 id="study">{choose(("How the series works", "课程结构"), lang)}</h2><p>{how}</p><h2>{choose(("Before you start", "开始之前"), lang)}</h2><p>{prereq}</p><h2>{choose(("One project, many perspectives", "一个项目，多种视角"), lang)}</h2><p>{project}</p><h2 id="modules">{choose(("The modules", "课程模块"), lang)}</h2><p>{availability}</p></div>
+<div class="index-grid">{''.join(cards)}</div>{lab_index(lang, lessons)}</main>{footer(lang)}<script src="../ai/assets/tutorial.js" defer></script></body></html>'''
     (DEST / filename).write_text(page, encoding="utf-8")
 
 
 def widget(lang):
-    return f'''<div class="widget" id="search-trace"><h3>{choose(("Interactive: step through linear search", "交互演示：逐步执行线性搜索"), lang)}</h3>
+    return f'''<span class="trace-anchor" id="experiment"></span><div class="widget" id="search-trace"><h3>{choose(("Step through linear search", "逐步执行线性搜索"), lang)}</h3>
 <div class="trace-controls"><label>{choose(("Target", "目标"), lang)}<select><option>Dune</option><option>Foundation</option><option selected>The Hobbit</option><option>Solaris</option></select></label>
 <label><span>{choose(("Catalogue", "目录"), lang)}</span><span><input type="checkbox"> {choose(("Use an empty list", "使用空列表"), lang)}</span></label>
 <button type="button" data-action="step">{choose(("Next step", "下一步"), lang)}</button><button type="button" data-action="reset">{choose(("Reset", "重置"), lang)}</button></div>
@@ -157,7 +200,7 @@ def exercise_html(lang):
     for number, (stars, minutes, title, question, solution) in enumerate(EXERCISES, 1):
         answer = escape(solution[lang])
         if number == 7:
-            code = 'def find_first_ascii_ignore_case(items, target):\n    for index, item in enumerate(items):\n        if item.lower() == target.lower():\n            return index\n    return -1\n\nassert find_first_ascii_ignore_case(["Dune"], "dune") == 0\nassert find_first_ascii_ignore_case([], "dune") == -1'
+            code = (SOURCE / "exercise_07.py").read_text(encoding="utf-8").rstrip()
             answer += '</p><pre><code class="language-python">' + escape(code) + '</code></pre><p>'
         result.append(f'''<div class="exercise" id="e{number}"><div class="exercise-head"><span class="exercise-n">{choose(("Exercise", "练习"), lang)} {number} — {title[lang]}</span><span class="stars">{'★' * stars}</span><span class="exercise-time">{minutes} {choose(("min", "分钟"), lang)}</span></div><p>{escape(question[lang])}</p></div>{details(answer, lang)}''')
     return "\n".join(result)
@@ -167,7 +210,7 @@ def quiz_html(lang):
     questions, answers = [], []
     for number, (stem, options, answer, explanation) in enumerate(QUIZ, 1):
         buttons = ''.join(f'<li><button class="quiz-opt" type="button" data-i="{i}">{escape(option[lang])}</button></li>' for i, option in enumerate(options))
-        questions.append(f'<div class="quiz-q" data-answer="{answer}"><div class="quiz-stem"><span class="quiz-n">{number}</span><p>{stem[lang]}</p></div><ol class="quiz-opts">{buttons}</ol><div class="quiz-expl" hidden>{explanation[lang]}</div></div>')
+        questions.append(f'<div class="quiz-q" data-answer="{answer}"><div class="quiz-stem"><span class="quiz-n">{number}</span><p>{stem[lang]}</p></div><ol class="quiz-opts" type="A">{buttons}</ol><div class="quiz-expl" hidden>{explanation[lang]}</div></div>')
         answers.append(f'<li>{"ABC"[answer]} — {explanation[lang]}</li>')
     return '<div class="quiz">' + ''.join(questions) + f'<div class="quiz-bar"><span class="quiz-score" role="status" aria-live="polite"></span><button class="quiz-reset" type="button">{choose(("Reset quiz", "重置自测"), lang)}</button></div></div><details><summary>{choose(("Answer key", "答案表"), lang)}</summary><div class="details-body"><ol>{"".join(answers)}</ol></div></details>'
 
@@ -194,7 +237,7 @@ def module(lang, labs):
     other = "EN" if lang else "ZH"
     overview = "index_ZH.html" if lang else "index.html"
     title = choose(("Module 01: What is computation?", "模块 01：什么是计算？"), lang)
-    lead = choose(("Turn a question into a contract, trace a search, explain why it works and count its work. Then locate that small computation within a running computer.", "把问题变成约定，跟踪搜索，解释为什么正确，并统计工作量；再把这次小计算放入计算机的运行层次中。"), lang)
+    lead = choose(("Turn a question into a contract, trace a search, explain why it works and count its work. Then locate that small computation within a running computer.", "明确搜索要求，跟踪程序的执行过程，解释结果为何正确并统计比较次数。再看看计算机各层如何配合完成这项任务。"), lang)
     content = (SOURCE / f"module_01_{suffix}.html").read_text(encoding="utf-8")
     for number, (question, answer) in enumerate(CHECKS, 1):
         check = f'<div class="check"><div class="check-label">{choose(("Check your understanding", "检查理解"), lang)}</div><p>{question[lang]}</p></div>' + details(answer[lang], lang, "answer")
@@ -225,12 +268,12 @@ def module(lang, labs):
     page = head(title + " — " + choose(("Computer Science Fundamentals", "计算机科学基础"), lang), lead, lang) + f'''<body data-module="1">
 <a class="skip-link" href="#main">{choose(("Skip to content", "跳到正文"), lang)}</a><div id="progress-bar"></div>
 <header id="topbar"><a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span><a href="{overview}" class="crumb">{choose(("CS Series", "计算机科学系列"), lang)}</a><span class="sep">/</span><span class="crumb crumb-now">{choose(("Module 01", "模块 01"), lang)}</span>
-<div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-expanded="false" aria-controls="module-menu">{choose(("Module 1 of 14", "模块 1 / 14"), lang)}</button><div class="dropdown-menu" id="module-menu">{menu}</div></div><a class="lang-switch" href="module_01_{other}.html" hreflang="{'en' if lang else 'zh-CN'}">{'English' if lang else '中文'}</a></header>
+<div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-expanded="false" aria-controls="module-menu">{choose(("Module 01", "模块 01"), lang)}</button><div class="dropdown-menu" id="module-menu">{menu}</div></div><button type="button" id="contents-toggle" aria-controls="sidebar" aria-expanded="false">{choose(("Contents", "目录"), lang)}</button><a class="lang-switch" href="module_01_{other}.html" hreflang="{'en' if lang else 'zh-CN'}">{'English' if lang else '中文'}</a></header>
 <div id="layout"><aside id="sidebar"><div class="side-progress"><div class="side-progress-label">{choose(("Progress", "进度"), lang)}: <span class="side-progress-n">0</span>/4 {choose(("sessions done", "个时段已完成"), lang)}</div><div class="side-progress-bar"><span></span></div></div><div class="sidebar-label">{choose(("Contents", "目录"), lang)}</div><nav aria-label="{choose(("Contents", "目录"), lang)}">{toc}</nav></aside>
 <main id="main"><div class="module-hero"><div class="series">{choose(("Computer Science Fundamentals", "计算机科学基础"), lang)} — Ran Wei</div><h1 class="module-title">{title}</h1><p class="module-lead">{lead}</p><div class="hero-chips"><span class="chip chip-time">{choose(("≈ 5 hours", "约 5 小时"), lang)}</span><span class="chip">{choose(("4 sessions", "4 个时段"), lang)}</span><span class="chip">{choose(("3 labs", "3 个实验"), lang)}</span><span class="chip">{choose(("8 exercises", "8 道练习"), lang)}</span><span class="chip">{choose(("8 quiz questions", "8 道自测题"), lang)}</span></div></div>
-<section class="glance"><div class="glance-col"><h2 class="glance-h">{choose(("By the end you can", "完成后你能够"), lang)}</h2><ul class="outcomes">{''.join('<li>' + x + '</li>' for x in outcomes)}</ul></div><div class="glance-col"><h2 class="glance-h">{choose(("Before you start", "开始之前"), lang)}</h2><p>{before}</p></div></section>
-<details class="mobile-toc"><summary>{choose(("Contents", "目录"), lang)}</summary><nav aria-label="{choose(("Mobile contents", "移动端目录"), lang)}">{mobile_toc}</nav></details>
-{study_plan(lang)}<div class="content">{content}</div><div class="module-nav"><a href="{overview}">{choose(("← Course overview and roadmap", "← 课程概览与路线"), lang)}</a><a href="module_02_{suffix}.html">{choose(("Next module →", "下一模块 →"), lang)}</a></div>{footer(lang)}</main></div>
+<section class="glance"><div class="glance-col"><h2 class="glance-h">{choose(("By the end you can", "完成后你能够"), lang)}</h2><ul class="outcomes">{''.join('<li>' + x + '</li>' for x in outcomes)}</ul></div><div class="glance-col"><h2 class="glance-h">{choose(("Before you start", "开始之前"), lang)}</h2><p>{before}</p><p class="course-back"><a href="../math/python_primer_{suffix}.html#setup">{choose(("Set up Python and run a file", "准备 Python 环境并运行脚本"), lang)}</a></p></div></section>
+<noscript><details class="mobile-toc"><summary>{choose(("Contents", "目录"), lang)}</summary><nav aria-label="{choose(("Mobile contents", "移动端目录"), lang)}">{mobile_toc}</nav></details></noscript>
+{study_plan(lang)}<div class="content">{content}</div><p class="course-back"><a href="{overview}#labs">{choose(("Find a lab or experiment", "查找实验或交互演示"), lang)}</a></p><div class="module-nav"><a href="{overview}">{choose(("← Course overview and roadmap", "← 课程概览与路线"), lang)}</a><a href="module_02_{suffix}.html">{choose(("Next module →", "下一模块 →"), lang)}</a></div>{footer(lang)}</main></div>
 <script src="../ai/assets/tutorial.js" defer></script><script src="assets/widgets.js" defer></script></body></html>'''
     (DEST / f"module_01_{suffix}.html").write_text(page, encoding="utf-8")
 
@@ -243,10 +286,14 @@ def main():
         labs.append((path.name, path.read_text(encoding="utf-8"), output))
         shutil.copyfile(path, DEST / "labs" / path.name)
     assert len(labs) == 3
-    from series import build_remaining
-    count = build_remaining(SOURCE, DEST, PLAN, head, footer)
+    from series import build_remaining, load_lessons
+    lessons = load_lessons(SOURCE)
+    traces = json.loads(subprocess.check_output(
+        [sys.executable, "-B", str(SOURCE / "labs/walkthroughs.py")], timeout=30))
+    count = build_remaining(SOURCE, DEST, PLAN, head, footer, traces, lessons)
+    archive_labs()
     for lang in (0, 1):
-        index(lang)
+        index(lang, lessons)
         module(lang, labs)
     print(f"Built 2 overview pages and 28 lesson pages; executed and copied {count + 3} labs.")
 

@@ -38,3 +38,48 @@
     reset.addEventListener('click', start); start();
   }
 })();
+
+// The extra experiments reveal rows from actual Python runs. Without JavaScript
+// all rows, headings and explanations remain available for reading and print.
+(function () {
+  'use strict';
+  const trace = document.querySelector('.run-trace');
+  if (!trace) return;
+  const zh = document.documentElement.lang.startsWith('zh');
+  const choices = trace.querySelector('select');
+  const panels = [...trace.querySelectorAll('.run-case')];
+  const status = trace.querySelector('.run-status');
+  const next = trace.querySelector('[data-action=next]');
+  const all = trace.querySelector('[data-action=all]');
+  const restart = trace.querySelector('[data-action=start]');
+  let count;
+  function render(step) {
+    const panel = panels[choices.selectedIndex];
+    const rows = [...panel.querySelectorAll('tbody tr')];
+    count = Math.min(step, rows.length);
+    panels.forEach(item => { item.hidden = item !== panel; });
+    rows.forEach((row, i) => {
+      row.hidden = i >= count;
+      row.classList.toggle('current', i === count - 1);
+    });
+    const done = count === rows.length;
+    panel.querySelector('.run-note').hidden = !done;
+    next.disabled = all.disabled = done;
+    restart.disabled = count === 0;
+    const labels = [...panel.querySelectorAll('th')].map(h => h.textContent);
+    const values = count ? [...rows[count - 1].cells].map((cell, i) =>
+      labels[i] + ' ' + cell.textContent).join(' · ') : '';
+    status.textContent = (zh ? '步骤 ' : 'Step ') + count + ' / ' + rows.length;
+    if (done) status.textContent += zh ? ' · 完成' : ' · Complete';
+    const detail = document.createElement('span');
+    detail.className = 'spoken';
+    detail.textContent = values + (done ? ' ' + panel.querySelector('.run-note').textContent : '');
+    status.appendChild(detail);
+  }
+  choices.addEventListener('change', () => render(0));
+  next.addEventListener('click', () => render(count + 1));
+  all.addEventListener('click', () => render(Infinity));
+  restart.addEventListener('click', () => render(0));
+  render(0);
+  trace.querySelector('.trace-controls').hidden = false;
+})();

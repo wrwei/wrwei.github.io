@@ -6,11 +6,11 @@ import {launch, localTab, origin} from '../maths/local_browser.mjs'
 
 const site = path.resolve(process.argv[2] || 'site')
 const category = process.argv[3] || 'computer-science'
-const allListed = ['artificial-intelligence','systems-engineering'].includes(category)
+const known = ['artificial-intelligence','systems-engineering','computer-science'].includes(category)
 const branches = category === 'artificial-intelligence' ? 6 : 5
 const problems = branches + 1
 let courseCount = {'computer-science':17, 'systems-engineering':15}[category]
-assert.ok(courseCount || allListed, 'Unknown guide: ' + category)
+assert.ok(known, 'Unknown guide: ' + category)
 let lessons
 const browser = await launch()
 const errors = []
@@ -32,10 +32,12 @@ try {
     const courses = groups.flat()
     assert.ok(groups.length && groups.every(pair => pair.length === 2))
     courseCount ??= groups.length
-    const sizes = allListed ? groups.map(([url]) => {
+    const sizes = groups.map(([url]) => {
       const folder = path.join(site,url.replace(/index\.html$/, ''))
-      return fs.readdirSync(folder).filter(file => /^(?:module_\d+|(?:MBSE|SysMLv2)_Module\d+_\w+)_EN\.html$/.test(file)).length
-    }) : Array(12).fill(7)
+      if (url.includes('/model-verification/')) return 3
+      return fs.readdirSync(folder).filter(file => file === 'OOD_Module1_Objects_Classes.html' ||
+        /^(?:(?:module|lesson)_\d+|(?:MBSE|SysMLv2|OOD)_Module\d+_\w+)_EN\.html$/.test(file)).length
+    })
     assert.ok(sizes.every(size => size > 0))
     lessons = sizes.reduce((a,b) => a+b, 0)
     assert.equal(new Set(courses).size, 2 * courseCount)
@@ -72,7 +74,10 @@ try {
       }, problems, sizes)
       assert.equal(new Set(links).size, lessons)
       if (lang === 'en') english = links
-      else assert.deepEqual(links, english.map(link => link.replace('_EN.html', '_ZH.html')))
+      else assert.deepEqual(links, english.map(link => link
+        .replace('/model-verification/', '/model-verification/zh/')
+        .replace('OOD_Module1_Objects_Classes.html', 'OOD_Module1_Objects_Classes_ZH.html')
+        .replace('_EN.html', '_ZH.html')))
     }
   }
 } finally {

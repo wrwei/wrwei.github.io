@@ -1,0 +1,42 @@
+Computer Science Fundamentals · 计算机科学基础
+https://wrwei.github.io/tutorials/cs/
+https://wrwei.github.io/tutorials/cs/index_ZH.html
+
+Extract the archive. Open a terminal beside this file and use Python 3.11
+or later with its standard library. No extra packages are needed. Try
+the module commands below one at a time. Use python3 or py -3 if needed.
+Leave assertions enabled. The labs are numbered by module, with lab1_trace,
+lab2_contract and lab3_cost belonging to Module 1. Compare your results
+with the output on the corresponding lesson page.
+
+解压后在本文件所在目录打开终端。使用 Python 3.11 或更高版本，保留断言。
+实验只用标准库，无需安装额外的包。逐条尝试下列命令，必要时把 python
+替换为 python3 或 py -3。脚本按模块编号，lab1_trace、lab2_contract 和
+lab3_cost 属于模块 1。请将运行结果与相应课程页面的输出对照。
+
+python labs/lab1_trace.py
+python labs/lab2_contract.py
+python labs/lab3_cost.py
+python labs/m05_search.py
+python labs/m14_capstone.py
+
+Modules 11 and 14 open a temporary loopback listener for the network
+exercises. The capstone command above performs a finite self-test on
+temporary data. For the optional persistent local service, follow Module 14.
+Use only synthetic data.
+
+模块 11 和 14 的网络实验会在本机回环地址上临时监听。上面的综合项目命令
+使用临时数据运行自测，结束后自动退出。如需选做本地持久化服务实验，请按
+模块 14 的说明操作。请只使用模拟数据。
+
+The extra walkthroughs.py script reproduces all three input cases in the
+step tables for Modules 3–8 and 10–14. Pass one of those module numbers
+or omit the number to print all cases. Keep m14_capstone.py in the same
+folder. The trace for Module 14 calls its application code directly.
+
+额外的 walkthroughs.py 脚本可重现模块 3–8 和 10–14 的逐步演示，每个模块
+有三种输入。传入上述模块编号之一，或省略编号以输出全部情形。请将
+m14_capstone.py 保留在同一目录。模块 14 的轨迹直接调用其中的应用代码。
+
+python labs/walkthroughs.py 5
+python labs/walkthroughs.py 14

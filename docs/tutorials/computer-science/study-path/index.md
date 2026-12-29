@@ -9,7 +9,7 @@
 
 The result is `[7, 2, 5]`. On seeing a new badge, append it to the result and mark it as seen. Skip later appearances. Before each step, the result lists the first appearances in the part already read. The set of seen badges contains exactly the entries in that result. This claim is true at the start and remains true in both cases.
 
-- New to programming? Start with [Computer Science Fundamentals](../../cs/index.html). Write the loop in [Module 3](../../cs/module_03_EN.html) and save each working version with [Git](../../git/index.html).
+- New to programming? Start with [Computer Science Fundamentals](../../cs/index.html). Try the [Python primer](../../math/python_primer_EN.html#setup) if you need help running a file. Write the loop in [Module 3](../../cs/module_03_EN.html) and save each working version with [Git](../../git/index.html).
 - If you searched the result list on each step, count the comparisons when every badge differs. Review [efficiency](../../cs/module_05_EN.html) and [hash tables](../../cs/module_06_EN.html) to see why a set helps.
 - To practise justifying the claim about every step, start with [proof and induction](../../cs/module_04_EN.html).
 
@@ -69,7 +69,7 @@ Both workers read 0 before either writes. Each computes 1 and stores 1. A lock a
 
 </details>
 
-Review [binary representation](../../cs/module_02_EN.html), [instructions](../../cs/module_09_EN.html) and [processes](../../cs/module_10_EN.html). Follow an instruction through [Computer Architecture](../../computer-architecture/index.html), simulate a scheduler in [Operating Systems](../../operating-systems/index.html), then use [Concurrency and Parallel Computing](../../concurrency/index.html) to filter frames in parallel and preserve their order.
+[Replay three schedules](../../cs/module_10_EN.html#experiment) and trace the two saved values. Review [binary representation](../../cs/module_02_EN.html), [instructions](../../cs/module_09_EN.html) and [processes](../../cs/module_10_EN.html). Follow an instruction through [Computer Architecture](../../computer-architecture/index.html), simulate a scheduler in [Operating Systems](../../operating-systems/index.html), then use [Concurrency and Parallel Computing](../../concurrency/index.html) to filter frames in parallel and preserve their order.
 
 ## What happens when a reply goes missing?
 
@@ -82,13 +82,65 @@ The first request might never have arrived, or the sale might have committed and
 
 </details>
 
-Follow a request through [networks](../../cs/module_11_EN.html) and [databases](../../cs/module_12_EN.html). In [Computer Networks](../../computer-networks/index.html) reconstruct a page load. In [Databases](../../databases/index.html) interrupt a checkout. Bring the two ideas together in [Distributed Systems](../../distributed-systems/index.html) by designing two ticket desks that can keep selling while disconnected.
+In the [library catalogue](../../cs/module_14_EN.html#experiment), compare a retry with a second loan. Follow a request through [networks](../../cs/module_11_EN.html) and [databases](../../cs/module_12_EN.html). In [Computer Networks](../../computer-networks/index.html) reconstruct a page load. In [Databases](../../databases/index.html) interrupt a checkout. Bring the two ideas together in [Distributed Systems](../../distributed-systems/index.html) by designing two ticket desks that can keep selling while disconnected.
 
 ## Find a lesson {#lessons}
 
-Open a course to see its seven modules and estimated study times. Try running the example with a changed input before comparing your answers with the worked solutions.
+The 17 entries below cover 132 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
 
 <!-- course links -->
+
+<details class="rw-path-check" markdown="1">
+<summary>Computer Science Fundamentals</summary>
+
+1. [What is computation?](../../cs/module_01_EN.html)
+2. [Representing information](../../cs/module_02_EN.html)
+3. [Programming foundations](../../cs/module_03_EN.html)
+4. [Mathematical foundations](../../cs/module_04_EN.html)
+5. [Algorithms and efficiency](../../cs/module_05_EN.html)
+6. [Core data structures](../../cs/module_06_EN.html)
+7. [Recursion, trees and graphs](../../cs/module_07_EN.html)
+8. [Algorithm design](../../cs/module_08_EN.html)
+9. [Computer architecture](../../cs/module_09_EN.html)
+10. [Operating systems](../../cs/module_10_EN.html)
+11. [Networks and the web](../../cs/module_11_EN.html)
+12. [Databases](../../cs/module_12_EN.html)
+13. [Languages and limits of computation](../../cs/module_13_EN.html)
+14. [Software, security and integration](../../cs/module_14_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Git and GitHub, Step by Step</summary>
+
+1. [What are Git and GitHub?](../../git/lesson_01_EN.html)
+2. [Install and set up](../../git/lesson_02_EN.html)
+3. [Your first repository](../../git/lesson_03_EN.html)
+4. [Saving changes and looking back](../../git/lesson_04_EN.html)
+5. [Branches: try ideas safely](../../git/lesson_05_EN.html)
+6. [Merge conflicts, calmly](../../git/lesson_06_EN.html)
+7. [Put your project on GitHub](../../git/lesson_07_EN.html)
+8. [Publish your page with GitHub Pages](../../git/lesson_08_EN.html)
+9. [Working from two places: pull, push, clone](../../git/lesson_09_EN.html)
+10. [Pull requests](../../git/lesson_10_EN.html)
+11. [Undo and fix mistakes](../../git/lesson_11_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Object-Oriented Design</summary>
+
+1. [Objects & Classes](../../ood/OOD_Module1_Objects_Classes.html)
+2. [Encapsulation](../../ood/OOD_Module2_Encapsulation_EN.html)
+3. [Inheritance & Hierarchies](../../ood/OOD_Module3_Inheritance_EN.html)
+4. [Polymorphism](../../ood/OOD_Module4_Polymorphism_EN.html)
+5. [Composition & Aggregation](../../ood/OOD_Module5_Composition_EN.html)
+6. [Interfaces & Contracts](../../ood/OOD_Module6_Interfaces_EN.html)
+7. [Design Patterns](../../ood/OOD_Module7_Patterns_EN.html)
+8. [OOD in Practice](../../ood/OOD_Module8_Practice_EN.html)
+9. [SOLID Principles](../../ood/OOD_Module9_SOLID_EN.html)
+
+</details>
 
 <details class="rw-path-check" markdown="1">
 <summary>Software Engineering</summary>
@@ -165,6 +217,35 @@ Open a course to see its seven modules and estimated study times. Try running th
 5. [Optimisation under an explicit contract](../../compilers/module_05_EN.html) · 60 min
 6. [Choose an order that fits the registers](../../compilers/module_06_EN.html) · 65 min
 7. [Project — a compiler with two paths to the answer](../../compilers/module_07_EN.html) · 90 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Formal Methods with Isabelle</summary>
+
+1. [Formal methods, what and why](../../formal-methods/module_01_EN.html)
+2. [Propositional logic](../../formal-methods/module_02_EN.html)
+3. [Predicate logic](../../formal-methods/module_03_EN.html)
+4. [Sets, relations and functions](../../formal-methods/module_04_EN.html)
+5. [Induction and recursion](../../formal-methods/module_05_EN.html)
+6. [What is a proof? Natural deduction](../../formal-methods/module_06_EN.html)
+7. [Natural deduction in Isabelle](../../formal-methods/module_07_EN.html)
+8. [Functional programming in HOL](../../formal-methods/module_08_EN.html)
+9. [Proof automation](../../formal-methods/module_09_EN.html)
+10. [Structured proofs in Isar](../../formal-methods/module_10_EN.html)
+11. [Induction in depth](../../formal-methods/module_11_EN.html)
+12. [Verifying functional programs](../../formal-methods/module_12_EN.html)
+13. [Modelling systems: state machines and invariants](../../formal-methods/module_13_EN.html)
+14. [Capstone: a verified compiler](../../formal-methods/module_14_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Isabelle for model verification</summary>
+
+1. [Isabelle for model verification](../../formal-methods/model-verification/index.md)
+2. [Isabelle exercises](../../formal-methods/model-verification/exercises.md)
+3. [Isabelle quick reference](../../formal-methods/model-verification/reference.md)
 
 </details>
 

@@ -11,8 +11,8 @@ python tutorial-sources/cs/build.py
 
 The builder executes all 29 labs, captures their actual output and embeds it in
 both language editions. It writes only CS overview pages, lesson pages and
-downloadable copies of the labs. Edit sources rather than generated HTML.
-Module 01 uses its original HTML source fragments; Modules 02–14 use bilingual
+downloadable copies of the labs, including the complete archive. Edit sources rather than generated HTML.
+Module 01 uses its original HTML source fragments and `exercise_07.py`. Modules 02–14 use bilingual
 structured content in `lessons/`, rendered by `series.py`. `lesson_data.py`
 provides small authoring helpers. `plan.json` controls the titles and course map.
 
@@ -21,6 +21,14 @@ study plan, eight worked exercises, learning checks, guided reading and a quiz.
 Module 01 has three labs/eight quiz questions; each remaining module has two
 labs/six quiz questions. The series totals 29 labs, 112 exercises and 86 quiz
 questions. Practice times are estimates; extensions may take longer.
+
+The [lab index](../../docs/tutorials/cs/index.html#labs) connects each experiment to the
+lab scripts. Modules 1, 2 and 9 have dedicated controls. For the other eleven modules,
+edit the bilingual prompts and discussions in `experiments.py` and the matching Python
+generators in `labs/walkthroughs.py`. The builder records three cases per module.
+With scripts disabled all results remain readable. The browser reveals the rows one step
+at a time. Run `python tutorial-sources/cs/labs/walkthroughs.py 7` to reproduce one module.
+The final trace calls the capstone application on temporary data without a web server.
 
 The course reuses `docs/tutorials/ai/assets/style.css` and `tutorial.js` to match
 the established tutorial design and behaviour. CS-specific CSS and the search
@@ -38,8 +46,11 @@ AI tools' `puppeteer-core` installation and Chrome or Edge; alternatively set
 checks both languages at several widths and saves screenshots in the system
 temporary directory. It does not change your normal browser profile.
 
-Run `python tutorial-sources/cs/validate.py` for links, bilingual parity, build
-reproducibility, captured outputs and independent algorithm/capstone checks.
+Run `python tutorial-sources/cs/validate.py` on a trusted local build to verify links,
+bilingual parity, build reproducibility, captured outputs, the extracted ZIP, the case-insensitive
+search exercise and the algorithm and capstone checks. This executes the local examples.
+The networking labs use temporary loopback ports. A source change affecting the rendered
+titles should also be reflected in the [Computer Science lesson lists](../computer-science/README.md).
 
 The capstone (`labs/m14_capstone.py`) defaults to a finite integration suite.
 For an ongoing local server, generate a random credential and use persistent mode:

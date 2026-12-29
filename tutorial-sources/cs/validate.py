@@ -1,6 +1,8 @@
 """Independent checks of links, bilingual structure, labs and algorithm contracts."""
 import contextlib
 import hashlib
+import json
+from zipfile import ZipFile
 from html.parser import HTMLParser
 from itertools import combinations, combinations_with_replacement, permutations, product
 import io
@@ -92,6 +94,68 @@ def structural_checks():
     assert "@import" in css
     print("PASS: 30 pages, local links/fragments, EN/ZH parity, 112 exercises, 86 quizzes, 56 unique session keys and 29 captured lab outputs")
 
+def first_search_checks():
+    first = load_lab("lab2_contract.py")["find_first"]
+    measured = load_lab("lab3_cost.py")["search_with_cost"]
+    for size in range(6):
+        for entries in product(("Dune", "dune", "中"), repeat=size):
+            for target in ("Dune", "dune", "中", ""):
+                original = list(entries)
+                expected = entries.index(target) if target in entries else -1
+                cost = size if expected < 0 else expected + 1
+                assert first(original, target) == expected and original == list(entries)
+                assert measured(original, target) == (expected, cost) and original == list(entries)
+    page = Page()
+    page.feed((DEST / "module_01_EN.html").read_text(encoding="utf-8"))
+    assert len(page.code) == 4
+    extension = SOURCE / "exercise_07.py"
+    assert page.code[-1] == extension.read_text(encoding="utf-8").rstrip()
+    namespace = runpy.run_path(str(extension))
+    assert namespace["find_first_ascii_ignore_case"](["A", "B", "b"], "b") == 1
+    print("PASS: first match, exact costs and unchanged inputs on 1,456 cases, plus the ASCII extension")
+
+
+def trace_checks():
+    with ZipFile(DEST / "cs-labs.zip") as archive, tempfile.TemporaryDirectory() as tmp:
+        scripts = sorted((DEST / "labs").glob("*.py"))
+        assert len(scripts) == 29
+        for script in scripts + [SOURCE / "labs/walkthroughs.py"]:
+            assert archive.read("labs/" + script.name).decode() == script.read_text(encoding="utf-8")
+        assert archive.read("LICENSE") == (ROOT / "LICENSE").read_bytes()
+        archive.extractall(tmp)
+        traces = json.loads(subprocess.check_output(
+            [sys.executable, "-B", "labs/walkthroughs.py"], cwd=tmp, timeout=30))
+    assert len(traces) == 11 and all(len(t) == 3 for t in traces.values())
+    ends = {int(k): [rows[-1] for rows in cases] for k, cases in traces.items()}
+    assert [r[1] for r in ends[3]] == ["[['A', 'B'], ['C']]", "[['A', 'B']]", "[['A']]"]
+    assert [r[1:] for r in ends[4]] == [[6, 36, "1/6"], [1, 6, "1/6"], [2, 11, "2/11"]]
+    binary = load_lab("m05_search.py")["binary_search"]
+    for steps, target in zip(traces["5"], (2, 3, 5)):
+        index, probes = binary([1, 2, 2, 4], target)
+        assert len(steps) == probes + 1 and steps[-1][-1] == f"return {index}"
+    assert [r[1] for r in ends[6]] == [3, 0, 0]
+    assert all(r[2].startswith("ab=4 · ba=2") for r in ends[6])
+    assert [r[-1] for r in ends[7]] == ["A → B → D", "A → C → D", "None"]
+    coins = load_lab("m08_dynamic.py")["min_coins"]
+    for steps, choices in zip(traces["8"], ([1, 3, 4], [2, 4], [3, 4])):
+        for amount, greedy, result in steps:
+            assert result == coins(choices, amount)
+            if greedy != "—":
+                assert sum(greedy) == amount and len(greedy) >= len(result)
+    assert [r[-1] for r in ends[10]] == [1, 2, 1]
+    assert [r[1:] for r in ends[11]] == [["b'Dune'", 0], ["b'Dune'", 0], ["b'Du'", 2]]
+    assert [r[1:] for r in ends[12]] == [["COMMIT", 0, 2], ["0 rows", 0, 2], ["ROLLBACK", 1, 1]]
+    for rows in traces["12"]:
+        assert all(copies + loans == 2 for _, _, copies, loans in rows)
+    accepts = load_lab("m13_automaton.py")["accepts"]
+    for rows in traces["13"]:
+        for prefix, state, ones in rows:
+            assert accepts(prefix.replace("ε", "")) == (state == 0)
+            assert prefix.count("1") == ones
+    assert [r[1:] for r in ends[14]] == [[200, 1], [201, 0], [409, 1]]
+    print("PASS: extracted lab archive, 33 step tables and comparison with lab functions")
+
+
 def algorithm_checks():
     binary = load_lab("m05_search.py")["binary_search"]
     sort = load_lab("m05_sort.py")["insertion_sort"]
@@ -161,6 +225,8 @@ def reproducibility():
 
 if __name__ == "__main__":
     structural_checks()
+    first_search_checks()
+    trace_checks()
     algorithm_checks()
     capstone_checks()
     reproducibility()

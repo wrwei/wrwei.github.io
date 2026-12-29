@@ -14,9 +14,7 @@ New to programming? Start with Computer Science Fundamentals and use Git to keep
 
 **14 modules** · [English](../cs/index.html) · [中文](../cs/index_ZH.html)
 
-Write your first algorithms in Python and follow them through data structures, computer architecture,
-operating systems, networks and databases. The course includes 29 labs and 112 exercises with worked
-solutions. The final project builds a catalogue that saves its data between runs.
+Write your first algorithms in Python. [Trace a search](../cs/module_01_EN.html#experiment), follow the data through a computer and [retry a loan after a lost reply](../cs/module_14_EN.html#experiment). The course includes [14 browser experiments and 29 labs](../cs/index.html#labs), 112 exercises with worked solutions and a persistent library catalogue. [Download the labs](../cs/cs-labs.zip).
 
 ### Git and GitHub, Step by Step
 

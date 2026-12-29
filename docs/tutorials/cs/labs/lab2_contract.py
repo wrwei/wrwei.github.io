@@ -22,4 +22,4 @@ for items, target, expected in cases:
     assert actual == expected, (items, target, expected, actual)
     print(f"{items!r}, {target!r} -> {actual}")
 
-print("5 cases passed")
+print(f"{len(cases)} cases passed")

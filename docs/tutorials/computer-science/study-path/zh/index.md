@@ -13,7 +13,7 @@ template: formal-methods-zh.html
 
 结果是 `[7, 2, 5]`。每遇到一个新编号，就把它追加到结果列表，并标记为已见。再次遇到时跳过。每一步开始前，结果列表都按顺序记下了已读部分中各编号的首次出现，已见集合恰好由列表中的编号组成。这一性质起初成立，遇到新旧编号时都能保持。
 
-- 刚接触编程，可以从[计算机科学基础](../../../cs/index_ZH.html)入门。在[模块 3](../../../cs/module_03_ZH.html)中写出循环，用 [Git](../../../git/index_ZH.html) 保存每个能运行的版本。
+- 刚接触编程，可以从[计算机科学基础](../../../cs/index_ZH.html)入门。如果还不熟悉如何运行脚本，先试试 [Python 入门指南](../../../math/python_primer_ZH.html#setup)。在[模块 3](../../../cs/module_03_ZH.html)中写出循环，用 [Git](../../../git/index_ZH.html) 保存每个能运行的版本。
 - 如果每一步都搜索结果列表，试算所有编号互不相同时要比较多少次。复习[算法效率](../../../cs/module_05_ZH.html)和[哈希表](../../../cs/module_06_ZH.html)，想想集合为什么能帮上忙。
 - 如果想证明上述性质在每一步都成立，可以先学[证明与归纳法](../../../cs/module_04_ZH.html)。
 
@@ -73,7 +73,7 @@ template: formal-methods-zh.html
 
 </details>
 
-复习[二进制表示](../../../cs/module_02_ZH.html)、[指令](../../../cs/module_09_ZH.html)和[进程](../../../cs/module_10_ZH.html)。在[计算机体系结构](../../../computer-architecture/index_ZH.html)中跟踪一条指令的执行，在[操作系统](../../../operating-systems/index_ZH.html)中模拟调度器，再通过[并发与并行计算](../../../concurrency/index_ZH.html)学习如何并行筛选视频帧并保持原有顺序。
+[重放三种调度顺序](../../../cs/module_10_ZH.html#experiment)，跟踪两个线程各自保存的读数。复习[二进制表示](../../../cs/module_02_ZH.html)、[指令](../../../cs/module_09_ZH.html)和[进程](../../../cs/module_10_ZH.html)。在[计算机体系结构](../../../computer-architecture/index_ZH.html)中跟踪一条指令的执行，在[操作系统](../../../operating-systems/index_ZH.html)中模拟调度器，再通过[并发与并行计算](../../../concurrency/index_ZH.html)学习如何并行筛选视频帧并保持原有顺序。
 
 ## 应答丢失后怎么办？
 
@@ -86,13 +86,65 @@ template: formal-methods-zh.html
 
 </details>
 
-跟随一次请求复习[网络](../../../cs/module_11_ZH.html)和[数据库基础](../../../cs/module_12_ZH.html)。在[计算机网络](../../../computer-networks/index_ZH.html)中还原网页加载过程，在[数据库](../../../databases/index_ZH.html)中打断一次借出操作。最后在[分布式系统](../../../distributed-systems/index_ZH.html)中结合两方面的知识，设计两个断网后仍能售票的站点。
+在[图书目录](../../../cs/module_14_ZH.html#experiment)中比较重试与再次借阅。跟随一次请求复习[网络](../../../cs/module_11_ZH.html)和[数据库基础](../../../cs/module_12_ZH.html)。在[计算机网络](../../../computer-networks/index_ZH.html)中还原网页加载过程，在[数据库](../../../databases/index_ZH.html)中打断一次借出操作。最后在[分布式系统](../../../distributed-systems/index_ZH.html)中结合两方面的知识，设计两个断网后仍能售票的站点。
 
 ## 查找课程模块 {#lessons}
 
-展开每门课程可查看七个模块及预计学习时间。先改动输入，重新运行示例，再将自己的答案与解题过程对照。
+以下 17 个条目涵盖 132 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
 
 <!-- course links -->
+
+<details class="rw-path-check" markdown="1">
+<summary>计算机科学基础</summary>
+
+1. [什么是计算？](../../../cs/module_01_ZH.html)
+2. [信息表示](../../../cs/module_02_ZH.html)
+3. [程序设计基础](../../../cs/module_03_ZH.html)
+4. [数学基础](../../../cs/module_04_ZH.html)
+5. [算法与效率](../../../cs/module_05_ZH.html)
+6. [核心数据结构](../../../cs/module_06_ZH.html)
+7. [递归、树与图](../../../cs/module_07_ZH.html)
+8. [算法设计](../../../cs/module_08_ZH.html)
+9. [计算机体系结构](../../../cs/module_09_ZH.html)
+10. [操作系统](../../../cs/module_10_ZH.html)
+11. [网络与 Web](../../../cs/module_11_ZH.html)
+12. [数据库](../../../cs/module_12_ZH.html)
+13. [语言与计算的边界](../../../cs/module_13_ZH.html)
+14. [软件、安全与综合实践](../../../cs/module_14_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>一步一步学 Git 与 GitHub</summary>
+
+1. [Git 和 GitHub 是什么？](../../../git/lesson_01_ZH.html)
+2. [安装与设置](../../../git/lesson_02_ZH.html)
+3. [你的第一个仓库](../../../git/lesson_03_ZH.html)
+4. [保存改动，回顾历史](../../../git/lesson_04_ZH.html)
+5. [分支：放心尝试新想法](../../../git/lesson_05_ZH.html)
+6. [从容应对合并冲突](../../../git/lesson_06_ZH.html)
+7. [把项目放到 GitHub 上](../../../git/lesson_07_ZH.html)
+8. [用 GitHub Pages 发布网页](../../../git/lesson_08_ZH.html)
+9. [在两个地方工作：拉取、推送、克隆](../../../git/lesson_09_ZH.html)
+10. [拉取请求](../../../git/lesson_10_ZH.html)
+11. [撤销与修正错误](../../../git/lesson_11_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>面向对象设计</summary>
+
+1. [对象与类](../../../ood/OOD_Module1_Objects_Classes_ZH.html)
+2. [封装](../../../ood/OOD_Module2_Encapsulation_ZH.html)
+3. [继承与层次结构](../../../ood/OOD_Module3_Inheritance_ZH.html)
+4. [多态](../../../ood/OOD_Module4_Polymorphism_ZH.html)
+5. [组合与聚合](../../../ood/OOD_Module5_Composition_ZH.html)
+6. [接口与契约](../../../ood/OOD_Module6_Interfaces_ZH.html)
+7. [设计模式](../../../ood/OOD_Module7_Patterns_ZH.html)
+8. [OOD实践](../../../ood/OOD_Module8_Practice_ZH.html)
+9. [SOLID 原则](../../../ood/OOD_Module9_SOLID_ZH.html)
+
+</details>
 
 <details class="rw-path-check" markdown="1">
 <summary>软件工程</summary>
@@ -169,6 +221,35 @@ template: formal-methods-zh.html
 5. [在明确的约定下优化](../../../compilers/module_05_ZH.html) · 60 分钟
 6. [选择适合寄存器数量的计算顺序](../../../compilers/module_06_ZH.html) · 65 分钟
 7. [项目：用两条路径核对编译结果](../../../compilers/module_07_ZH.html) · 90 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>用 Isabelle 学形式化方法</summary>
+
+1. [什么是形式化方法](../../../formal-methods/module_01_ZH.html)
+2. [命题逻辑](../../../formal-methods/module_02_ZH.html)
+3. [谓词逻辑](../../../formal-methods/module_03_ZH.html)
+4. [集合、关系与函数](../../../formal-methods/module_04_ZH.html)
+5. [归纳与递归](../../../formal-methods/module_05_ZH.html)
+6. [什么是证明？自然演绎](../../../formal-methods/module_06_ZH.html)
+7. [在 Isabelle 中使用自然演绎](../../../formal-methods/module_07_ZH.html)
+8. [HOL 中的函数式编程](../../../formal-methods/module_08_ZH.html)
+9. [证明自动化](../../../formal-methods/module_09_ZH.html)
+10. [用 Isar 编写结构化证明](../../../formal-methods/module_10_ZH.html)
+11. [深入学习归纳法](../../../formal-methods/module_11_ZH.html)
+12. [验证函数式程序](../../../formal-methods/module_12_ZH.html)
+13. [系统建模：状态机与不变式](../../../formal-methods/module_13_ZH.html)
+14. [综合项目：验证编译器](../../../formal-methods/module_14_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>用 Isabelle 验证模型</summary>
+
+1. [Isabelle 模型验证](../../../formal-methods/model-verification/zh/index.md)
+2. [Isabelle 模型验证练习](../../../formal-methods/model-verification/zh/exercises.md)
+3. [Isabelle 模型验证速查表](../../../formal-methods/model-verification/zh/reference.md)
 
 </details>
 

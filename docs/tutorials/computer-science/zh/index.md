@@ -15,7 +15,7 @@ template: formal-methods-zh.html
 
 **14 个模块** · [English](../../cs/index.html) · [中文](../../cs/index_ZH.html)
 
-从用 Python 编写第一个算法开始，逐步学习数据结构、计算机体系结构、操作系统、网络和数据库。课程包含 29 个实验和 112 道带解答的练习。最后的项目是编写一个能在退出后保留数据的目录管理程序。
+用 Python 编写第一个算法，[跟踪一次搜索](../../cs/module_01_ZH.html#experiment)，观察数据如何在计算机中流动，再尝试[在响应丢失后重新发送借阅请求](../../cs/module_14_ZH.html#experiment)。课程包含 [14 个浏览器演示和 29 个实验](../../cs/index_ZH.html#labs)、112 道带解答的练习和一个能持久保存数据的图书目录项目。[下载全部实验](../../cs/cs-labs.zip)。
 
 ### 一步一步学 Git 与 GitHub
 

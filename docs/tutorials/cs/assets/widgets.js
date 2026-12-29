@@ -1,12 +1,6 @@
 /* A finite, deterministic linear search, shared by the EN and ZH pages. */
 (function () {
   'use strict';
-  var dropdown = document.getElementById('moduleDropdown');
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && dropdown) {
-      dropdown.querySelector('.badge').setAttribute('aria-expanded', 'false');
-    }
-  });
   var root = document.getElementById('search-trace');
   if (!root) return;
   var zh = document.documentElement.lang.indexOf('zh') === 0;
@@ -49,6 +43,10 @@
       } else {
         status.textContent = zh ? '索引 ' + position + ' 不匹配。比较次数：' + count + '。继续检查下一项。' : 'Index ' + position + ' does not match. Comparisons: ' + count + '. Continue to the next item.';
         position += 1;
+        if (position === data.length) {
+          status.textContent = zh ? '最后一项也不匹配。比较次数为 ' + count + '。下一步检查列表是否已耗尽。' :
+            'The last item differs too. Comparisons so far: ' + count + '. Next check for the end of the list.';
+        }
       }
     }
     next.disabled = finished;

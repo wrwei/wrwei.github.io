@@ -26,3 +26,32 @@
 @media(max-width:360px){.index-grid{grid-template-columns:1fr}.module-dropdown .dropdown-menu{min-width:250px}#topbar{gap:.3rem}.lang-switch{margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 @media print{.trace-controls,.mobile-toc,.skip-link{display:none!important}details:not([open])>.details-body{display:block!important}.quiz-expl[hidden]{display:block}}
+
+/* The same controls work with and without the course sidebar. */
+.trace-anchor,.index-body h2[id],.exercise{scroll-margin-top:80px}
+.trace-anchor{display:block}
+.widget{margin:1.25rem 0;border:1px solid var(--border);border-radius:12px;background:var(--white);overflow-wrap:anywhere}
+.widget [hidden]{display:none}
+.trace-controls label{min-width:0}
+.trace-controls button,.trace-controls select{min-height:2.5rem;max-width:100%}
+.run-trace select{font-size:1rem}
+.trace-controls button:enabled:hover,.trace-controls button:focus-visible{background:var(--sky-pale)}
+.run-status{font-size:.88rem;font-weight:600;color:var(--blue)}
+.spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.run-trace table{width:100%;margin:.8rem 0}
+.run-trace caption{text-align:left;font-weight:600;color:var(--navy);padding:.35rem 0}
+.run-trace tbody td{font-family:var(--font-mono);font-size:.9rem;font-variant-numeric:tabular-nums}
+.run-trace tr.current td{background:var(--sky-light);color:var(--navy);font-weight:600}
+.run-trace .run-note{padding:.75rem 1rem;border-left:3px solid var(--blue);background:var(--sky-pale)}
+.run-trace .run-source{font-size:.85rem;color:var(--slate);margin-bottom:0}
+.run-source code{white-space:normal}
+.cs-path{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;font-weight:600;margin-bottom:2rem}
+#lab-list summary{font-size:.95rem}
+#lab-list li{margin-bottom:.4rem}
+#lab-list{padding-bottom:3rem}
+.content,.index-body,#main .course-back{overflow-wrap:anywhere}
+.course-back,.prereqs{margin-top:.85rem}
+.glance ul.prereqs{padding-left:.3rem;margin-bottom:0}
+.glance ul.prereqs li{font-size:.9rem;margin-bottom:.15rem}
+@media(max-width:480px){.run-trace th,.run-trace tbody td{font-size:.81rem;padding:.45rem .32rem}.widget{padding:.8rem}.run-trace .trace-controls{gap:.5rem}}
+@media print{.run-trace .run-case[hidden],.run-trace .run-note[hidden]{display:block}.run-trace tr[hidden]{display:table-row}.run-status,.trace-controls{display:none!important}}
