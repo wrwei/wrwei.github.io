@@ -1,0 +1,261 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——能给出反例的证明检查器 · 证明论</title>
+  <meta name="description" content="有人声称一条命题规则有效。请对方给出可重放的证明或可计算的赋值，再故意删去部分证据。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="proof-theory" data-lessons="8" data-lesson="8">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">证明论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 8 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>证明树与未解除的假设<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>代换与证明的局部化简<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>相继式与可逆规则<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>无切证明搜索与完备性<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>切规则、可容许性与证明重构<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>直觉主义演绎与信息增长<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>量词与新参数<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html" class="active"><span class="dd-n">8</span>项目——能给出反例的证明检查器<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规则表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_08_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">关于开关的两个命题</span></a><a href="#contract"><span class="num">2</span><span class="side-t">检查器需要信任什么？</span></a><a href="#project"><span class="num">3</span><span class="side-t">构造并检验检查器</span></a><a href="#report"><span class="num">4</span><span class="side-t">提交内容</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规则表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="proof-theory-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">证明论 · 构造性推理与量词推理</div>
+  <h1 class="module-title"><span class="title-n">模块 8</span>项目——能给出反例的证明检查器</h1>
+  <p class="module-lead">有人声称一条命题规则有效。请对方给出可重放的证明或可计算的赋值，再故意删去部分证据。</p><div class="hero-chips"><span class="chip chip-time">100 分钟</span><span class="chip chip-needs">开始之前 第 3 至 5 课、布尔真值表、递归与 Python 元组</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定肯定与否定结论各自所需的证据</li><li>实现一个小型证明检查器并论证其正确性</li><li>用受损的证明和独立真值表测试检查器</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>关于开关的两个命题</h2></div>
+<p>设备在模式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 或模式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 下测试。两条蕴含分别说明在相应模式下通过测试足以表明设备就绪 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">R\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>审查者问，只保留一条蕴含够不够？把两个问题写成相继式。</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo>∨</mo><mi>Q</mi><mo separator="true">,</mo><mtext> </mtext><mi>P</mi><mo>→</mo><mi>R</mi><mo separator="true">,</mo><mtext> </mtext><mi>Q</mi><mo>→</mo><mi>R</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>⇒</mo><mi>R</mi><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo>∨</mo><mi>Q</mi><mo separator="true">,</mo><mtext> </mtext><mi>P</mi><mo>→</mo><mi>R</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>⇒</mo><mi>R</mi><mi mathvariant="normal">.</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+P\lor Q,\ P\to R,\ Q\to R&amp;\Rightarrow R,\\
+P\lor Q,\ P\to R&amp;\Rightarrow R.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord">.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></div>
+<p>这里 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo separator="true">,</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P,Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span></span></span></span> 分别表示相应模式的测试通过。允许多种模式都通过。第一项是一种分类证明。第二项在只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 成立且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 为假时失败。我们希望用同一个工具给出两种答案的依据。</p>
+<span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">2</span><h2>检查器需要信任什么？</h2></div>
+<p>输入是给定的良构命题相继式，公式表示沿用<a href="module_04_ZH.html#diagnosis">第 4 课</a>。成功证明的证据是一棵有限树。每个节点存储规则名和一个按顺序排列的子树元组。为了缩小证据，分解主公式时统一使用固定的选取策略。根据<strong>请求证明的目标</strong>重新计算子目标，不允许节点自行指定它声称证明的子目标。</p>
+<p>失败的断言需要另一种证据。给出为真的原子名字集合，用布尔递归计算原公式，其余原子均看作假。只有原前提全真而原结论全假时，才接受这份证据。此项检查无须知道搜索过程。</p>
+<div class="box box-theorem"><div class="box-label">定理 8.1<span class="box-title">为什么重放有效</span></div>
+<p>设规则表精确实现了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">G\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>证据是一棵有限树。若重放接受了证明证据，则所请求的相继式有效。</p>
+</div>
+<div class="proof"><div class="proof-label">证明</div>
+<p>对证据归纳。叶子只有使用初始规则才能通过。开放叶子虽然也有零个孩子，检查器仍拒绝它。在内部节点，规则与孩子数必须和重新计算的步骤完全吻合。归纳假设给出所有所需前提按规定顺序的推导，故记录的规则能推出所请求的相继式。由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> 的可靠性得有效性。</p>
+<span class="qed" aria-label="end of proof">&#8718;</span></div>
+<p>这一结论针对这种格式的证据。数学上有效的其他规则顺序可能无法通过重放。第 4 课的完备性证明说明，对每个有效相继式，我们的固定策略都足以产生证据。</p>
+<span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">3</span><h2>构造并检验检查器</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">删除最后一个分支</span></div>
+<p>脚本包含规则表，可以独立运行。生成器返回证明树或集合。重放函数调用规则表，却不调用生成器。另一个真值计算函数检查反例，并测试在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo separator="true">,</mo><mi>Q</mi><mo separator="true">,</mo><mi mathvariant="normal">⊥</mi></mrow><annotation encoding="application/x-tex">P,Q,\bot</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">⊥</span></span></span></span> 上使用至多两个二元联结词构成的全部公式。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+def split(goal):
+    left, right = goal
+    if '#' in left or set(left) &amp; set(right):
+        return 'closed', []
+    for side, formulas in enumerate(goal):
+        for i, f in enumerate(formulas):
+            if isinstance(f, str) and f != '#':
+                continue
+            rest = formulas[:i] + formulas[i+1:]
+            L, R = (rest, right) if side == 0 else (left, rest)
+
+            def child(ls=(), rs=()):
+                return L + ls, R + rs
+
+            if f == '#':
+                return 'bot-R', [child()]
+            op, a, b = f
+            tag = op + ('L' if side == 0 else 'R')
+            if op == '&amp;':
+                parts = [child((a,b))] if side == 0 else [
+                    child(rs=(a,)), child(rs=(b,))]
+            elif op == '|':
+                parts = [child((a,)), child((b,))] if side == 0 else [
+                    child(rs=(a,b))]
+            else:
+                assert op == '&gt;'
+                parts = [child(rs=(a,)), child((b,))] if side == 0 else [
+                    child((a,), (b,))]
+            return tag, parts
+    return 'open', []
+
+def generate(goal):
+    tag, subgoals = split(goal)
+    if tag == 'open':
+        return set(goal[0])
+    children = []
+    for sub in subgoals:
+        cert = generate(sub)
+        if isinstance(cert, set):
+            return cert
+        children.append(cert)
+    return tag, tuple(children)
+
+def replay(goal, tree):
+    if not isinstance(tree, tuple) or len(tree) != 2:
+        return False
+    tag, subgoals = split(goal)
+    name, parts = tree
+    if tag == 'open' or tag != name or not isinstance(parts, tuple):
+        return False
+    return len(parts) == len(subgoals) and all(
+        replay(sub, part) for sub, part in zip(subgoals, parts))
+
+def holds(f, model):
+    if isinstance(f, str):
+        return f != '#' and f in model
+    op, a, b = f
+    x, y = holds(a,model), holds(b,model)
+    return {'&amp;': x and y, '|': x or y, '&gt;': not x or y}[op]
+
+def refutes(goal, model):
+    L, R = goal
+    return all(holds(a,model) for a in L) and not any(holds(b,model) for b in R)
+
+premises = (('|','P','Q'), ('&gt;','P','R'), ('&gt;','Q','R'))
+one, two = (premises, ('R',)), (premises[:-1], ('R',))
+proof, model = generate(one), generate(two)
+damaged = proof[0], proof[1][:-1]
+print('proof', replay(one, proof), 'damaged', replay(one, damaged))
+print('counterexample', sorted(model), refutes(two, model))
+assert not replay(((),('P',)), ('closed', ()))
+
+levels = [['P','Q','#']]
+models = [set(), {'P'}, {'Q'}, {'P','Q'}]
+for n in [1, 2]:
+    levels.append([(op,a,b) for j in range(n)
+                   for op,a,b in product('&amp;|&gt;', levels[j], levels[n-1-j])])
+for level in levels:
+    for f in level:
+        goal = (), (f,)
+        certificate = generate(goal)
+        failed = any(refutes(goal,m) for m in models)
+        assert isinstance(certificate,set) == failed
+        if failed:
+            assert refutes(goal,certificate)
+        else:
+            assert replay(goal,certificate)
+print('tested', sum(map(len,levels)))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">split</span>(goal):
+    left, right = goal
+    <span class="py-kw">if</span> <span class="py-str">'#'</span> <span class="py-kw">in</span> left <span class="py-kw">or</span> <span class="py-bi">set</span>(left) &amp; <span class="py-bi">set</span>(right):
+        <span class="py-kw">return</span> <span class="py-str">'closed'</span>, []
+    <span class="py-kw">for</span> side, formulas <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(goal):
+        <span class="py-kw">for</span> i, f <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(formulas):
+            <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(f, str) <span class="py-kw">and</span> f != <span class="py-str">'#'</span>:
+                <span class="py-kw">continue</span>
+            rest = formulas[:i] + formulas[i+<span class="py-num">1</span>:]
+            L, R = (rest, right) <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> (left, rest)
+
+            <span class="py-kw">def</span> <span class="py-def">child</span>(ls=(), rs=()):
+                <span class="py-kw">return</span> L + ls, R + rs
+
+            <span class="py-kw">if</span> f == <span class="py-str">'#'</span>:
+                <span class="py-kw">return</span> <span class="py-str">'bot-R'</span>, [<span class="py-fn">child</span>()]
+            op, a, b = f
+            tag = op + (<span class="py-str">'L'</span> <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-str">'R'</span>)
+            <span class="py-kw">if</span> op == <span class="py-str">'&amp;'</span>:
+                parts = [<span class="py-fn">child</span>((a,b))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>(rs=(a,)), <span class="py-fn">child</span>(rs=(b,))]
+            <span class="py-kw">elif</span> op == <span class="py-str">'|'</span>:
+                parts = [<span class="py-fn">child</span>((a,)), <span class="py-fn">child</span>((b,))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>(rs=(a,b))]
+            <span class="py-kw">else</span>:
+                <span class="py-kw">assert</span> op == <span class="py-str">'&gt;'</span>
+                parts = [<span class="py-fn">child</span>(rs=(a,)), <span class="py-fn">child</span>((b,))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>((a,), (b,))]
+            <span class="py-kw">return</span> tag, parts
+    <span class="py-kw">return</span> <span class="py-str">'open'</span>, []
+
+<span class="py-kw">def</span> <span class="py-def">generate</span>(goal):
+    tag, subgoals = <span class="py-fn">split</span>(goal)
+    <span class="py-kw">if</span> tag == <span class="py-str">'open'</span>:
+        <span class="py-kw">return</span> <span class="py-bi">set</span>(goal[<span class="py-num">0</span>])
+    children = []
+    <span class="py-kw">for</span> sub <span class="py-kw">in</span> subgoals:
+        cert = <span class="py-fn">generate</span>(sub)
+        <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(cert, set):
+            <span class="py-kw">return</span> cert
+        children.<span class="py-fn">append</span>(cert)
+    <span class="py-kw">return</span> tag, <span class="py-bi">tuple</span>(children)
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(goal, tree):
+    <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(tree, tuple) <span class="py-kw">or</span> <span class="py-bi">len</span>(tree) != <span class="py-num">2</span>:
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    tag, subgoals = <span class="py-fn">split</span>(goal)
+    name, parts = tree
+    <span class="py-kw">if</span> tag == <span class="py-str">'open'</span> <span class="py-kw">or</span> tag != name <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(parts, tuple):
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-bi">len</span>(parts) == <span class="py-bi">len</span>(subgoals) <span class="py-kw">and</span> <span class="py-bi">all</span>(
+        <span class="py-fn">replay</span>(sub, part) <span class="py-kw">for</span> sub, part <span class="py-kw">in</span> <span class="py-bi">zip</span>(subgoals, parts))
+
+<span class="py-kw">def</span> <span class="py-def">holds</span>(f, model):
+    <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(f, str):
+        <span class="py-kw">return</span> f != <span class="py-str">'#'</span> <span class="py-kw">and</span> f <span class="py-kw">in</span> model
+    op, a, b = f
+    x, y = <span class="py-fn">holds</span>(a,model), <span class="py-fn">holds</span>(b,model)
+    <span class="py-kw">return</span> {<span class="py-str">'&amp;'</span>: x <span class="py-kw">and</span> y, <span class="py-str">'|'</span>: x <span class="py-kw">or</span> y, <span class="py-str">'&gt;'</span>: <span class="py-kw">not</span> x <span class="py-kw">or</span> y}[op]
+
+<span class="py-kw">def</span> <span class="py-def">refutes</span>(goal, model):
+    L, R = goal
+    <span class="py-kw">return</span> <span class="py-bi">all</span>(<span class="py-fn">holds</span>(a,model) <span class="py-kw">for</span> a <span class="py-kw">in</span> L) <span class="py-kw">and</span> <span class="py-kw">not</span> <span class="py-bi">any</span>(<span class="py-fn">holds</span>(b,model) <span class="py-kw">for</span> b <span class="py-kw">in</span> R)
+
+premises = ((<span class="py-str">'|'</span>,<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>), (<span class="py-str">'&gt;'</span>,<span class="py-str">'P'</span>,<span class="py-str">'R'</span>), (<span class="py-str">'&gt;'</span>,<span class="py-str">'Q'</span>,<span class="py-str">'R'</span>))
+one, two = (premises, (<span class="py-str">'R'</span>,)), (premises[:-<span class="py-num">1</span>], (<span class="py-str">'R'</span>,))
+proof, model = <span class="py-fn">generate</span>(one), <span class="py-fn">generate</span>(two)
+damaged = proof[<span class="py-num">0</span>], proof[<span class="py-num">1</span>][:-<span class="py-num">1</span>]
+<span class="py-bi">print</span>(<span class="py-str">'proof'</span>, <span class="py-fn">replay</span>(one, proof), <span class="py-str">'damaged'</span>, <span class="py-fn">replay</span>(one, damaged))
+<span class="py-bi">print</span>(<span class="py-str">'counterexample'</span>, <span class="py-bi">sorted</span>(model), <span class="py-fn">refutes</span>(two, model))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">replay</span>(((),(<span class="py-str">'P'</span>,)), (<span class="py-str">'closed'</span>, ()))
+
+levels = [[<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>,<span class="py-str">'#'</span>]]
+models = [<span class="py-bi">set</span>(), {<span class="py-str">'P'</span>}, {<span class="py-str">'Q'</span>}, {<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>}]
+<span class="py-kw">for</span> n <span class="py-kw">in</span> [<span class="py-num">1</span>, <span class="py-num">2</span>]:
+    levels.<span class="py-fn">append</span>([(op,a,b) <span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">range</span>(n)
+                   <span class="py-kw">for</span> op,a,b <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'&amp;|&gt;'</span>, levels[j], levels[n-<span class="py-num">1</span>-j])])
+<span class="py-kw">for</span> level <span class="py-kw">in</span> levels:
+    <span class="py-kw">for</span> f <span class="py-kw">in</span> level:
+        goal = (), (f,)
+        certificate = <span class="py-fn">generate</span>(goal)
+        failed = <span class="py-bi">any</span>(<span class="py-fn">refutes</span>(goal,m) <span class="py-kw">for</span> m <span class="py-kw">in</span> models)
+        <span class="py-kw">assert</span> <span class="py-bi">isinstance</span>(certificate,set) == failed
+        <span class="py-kw">if</span> failed:
+            <span class="py-kw">assert</span> <span class="py-fn">refutes</span>(goal,certificate)
+        <span class="py-kw">else</span>:
+            <span class="py-kw">assert</span> <span class="py-fn">replay</span>(goal,certificate)
+<span class="py-bi">print</span>(<span class="py-str">'tested'</span>, <span class="py-bi">sum</span>(<span class="py-bi">map</span>(len,levels)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>proof True damaged False
+counterexample ['Q'] True
+tested 516</code></pre></div>
+</div>
+<p>第一个证明以分支规则开头。即使留下的每一棵子树都正确，删除末尾分支也必须导致检查失败。特别是，如果只检查 <code>zip</code> 配出的各对而不检查长度，就会悄悄跳过缺失的分支。对于第二个答案，把给出的真值代入原相继式即可验证。</p>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">4</span><h2>提交内容</h2></div>
+<p>给出第一项的手写推导和第二项的真值赋值。附上一份被拒绝证据的检查轨迹。增加测试，分别换掉规则名、多加一个孩子、将开放叶子谎报为闭合叶子。最后列出生成与检查共用的函数，解释错误的规则表怎样可能同时骗过两者，并说明独立布尔测试在有限测试域上证明了什么。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-8-1"><div class="ex-label"><span class="ex-num">练习 8.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算公式个数</span></div>
+<p>有多少个恰含两个二元联结词的测试公式？打印的总数是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>有两种有序树形，两个联结词各有三种选择，三个叶子各有三种选择。得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><msup><mn>3</mn><mn>2</mn></msup><mo>⋅</mo><msup><mn>3</mn><mn>3</mn></msup><mo>=</mo><mn>486</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2\cdot3^2\cdot3^3=486\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">486</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>再加三个单叶公式和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>3</mn></msup><mo>=</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">3^3=27</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">27</span></span></span></span> 个单联结词公式，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>516</mn></mrow><annotation encoding="application/x-tex">516</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">516</span></span></span></span> 个。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-2"><div class="ex-label"><span class="ex-num">练习 8.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">缺失的分支</span></div>
+<p>举一个无效相继式，使得若分支规则只检查第一个孩子就可能误判为成功。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi><mo>∧</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow P\land Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 分解为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P\Rightarrow Q\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>第一个孩子闭合，因此删除第二个可能骗过接受不完整孩子列表的检查器。令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 真而 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 假即可核实失败。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-3"><div class="ex-label"><span class="ex-num">练习 8.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">共同的错误</span></div>
+<p>假设规则表把右边的合取当成右边的析取处理。给出测试族中能暴露错误的公式。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>→</mo><mo stretchy="false">(</mo><mi>P</mi><mo>∧</mo><mi>Q</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P\to(P\land Q)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Q</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>错误步骤把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi><mo>∧</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow P\land Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 变成可以闭合的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi><mo separator="true">,</mo><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P\Rightarrow P,Q\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>共用规则表的检查器可能通过这个证明，而在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 真且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 假时真值表与报告结果矛盾。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>检查器从目标重新计算什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有可能证明树的列表。</button></li><li><button type="button" class="quiz-opt" data-i="1">规则和所需子目标。</button></li><li><button type="button" class="quiz-opt" data-i="2">只有原子名字的数量。</button></li></ol><div class="quiz-expl" hidden>必须核实每个孩子所要证明的具体内容。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么开放叶子被拒绝？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">没有初始规则支持它。</button></li><li><button type="button" class="quiz-opt" data-i="1">它含有太多联结词。</button></li><li><button type="button" class="quiz-opt" data-i="2">每个叶子都必须至少有一个孩子。</button></li></ol><div class="quiz-expl" hidden>没有孩子本身不足以说明它是初始相继式。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>这个有限族测试通过说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实现对所有可能输入都正确。</button></li><li><button type="button" class="quiz-opt" data-i="1">重放与规则表相互独立。</button></li><li><button type="button" class="quiz-opt" data-i="2">计算结果在该族上与布尔求值一致。</button></li></ol><div class="quiz-expl" hidden>无条件的正确性断言还需要覆盖任意公式的论证。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="8"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">量词与新参数</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

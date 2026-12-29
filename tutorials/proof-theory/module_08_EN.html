@@ -1,0 +1,261 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — a proof checker with counterexamples · Proof Theory</title>
+  <meta name="description" content="A colleague claims a propositional rule is valid. Ask for a proof you can replay or an assignment you can evaluate, then deliberately remove part of the evidence.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="proof-theory" data-lessons="8" data-lesson="8">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Proof Theory</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 8 of 8</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Proof trees and open assumptions<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Substitution and local proof reductions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Sequents and invertible rules<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Cut-free search and completeness<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Cut, admissibility and proof reconstruction<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Intuitionistic deduction and growing information<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Quantifiers and fresh parameters<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html" class="active"><span class="dd-n">8</span>Project — a proof checker with counterexamples<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Rule sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_08_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Two claims about a switch</span></a><a href="#contract"><span class="num">2</span><span class="side-t">What must a checker trust?</span></a><a href="#project"><span class="num">3</span><span class="side-t">Build and challenge the checker</span></a><a href="#report"><span class="num">4</span><span class="side-t">What to submit</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Rule sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="proof-theory-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Proof Theory · Constructive and quantified reasoning</div>
+  <h1 class="module-title"><span class="title-n">Module 8</span>Project — a proof checker with counterexamples</h1>
+  <p class="module-lead">A colleague claims a propositional rule is valid. Ask for a proof you can replay or an assignment you can evaluate, then deliberately remove part of the evidence.</p><div class="hero-chips"><span class="chip chip-time">100 min</span><span class="chip chip-needs">You need Modules 3–5, Boolean truth tables, recursion and Python tuples</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Specify certificates for successful and failed claims</li><li>Implement and justify a small proof checker</li><li>Test the checker with damaged proofs and an independent truth table</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Two claims about a switch</h2></div>
+<p>A device is tested in mode <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> or mode <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">Q\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Two implications state that passing the test in either mode suffices to establish readiness <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">R\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A reviewer asks whether one implication alone would do. Formalise the two sequents as</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo>∨</mo><mi>Q</mi><mo separator="true">,</mo><mtext> </mtext><mi>P</mi><mo>→</mo><mi>R</mi><mo separator="true">,</mo><mtext> </mtext><mi>Q</mi><mo>→</mo><mi>R</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>⇒</mo><mi>R</mi><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo>∨</mo><mi>Q</mi><mo separator="true">,</mo><mtext> </mtext><mi>P</mi><mo>→</mo><mi>R</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>⇒</mo><mi>R</mi><mi mathvariant="normal">.</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+P\lor Q,\ P\to R,\ Q\to R&amp;\Rightarrow R,\\
+P\lor Q,\ P\to R&amp;\Rightarrow R.
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord">.</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></div>
+<p>Here <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo separator="true">,</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P,Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span></span></span></span> mean that a test passed in the indicated mode. More than one mode can pass. The first claim is a form of proof by cases. The second fails if only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> holds and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> is false. We want the same tool to justify both answers.</p>
+<span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What must a checker trust?</h2></div>
+<p>Take a well-formed propositional sequent as given. Use the formula representation of <a href="module_04_EN.html#diagnosis">Module 4</a>. For a successful proof the certificate is a finite tree. Each node stores its rule name followed by an ordered tuple of child trees. To keep certificates small, use the same fixed choice of principal occurrence at every step. Recompute the subgoals from the <strong>requested goal</strong>. No node gets to choose which subgoal it claims to prove.</p>
+<p>A failed claim has a different certificate. Give the set of true atom names. Evaluate the original formulas by Boolean recursion, treating all other atoms as false. Accept this evidence only if every original premise holds and every original conclusion fails. This check needs no record of the search.</p>
+<div class="box box-theorem"><div class="box-label">Theorem 8.1<span class="box-title">Why replay works</span></div>
+<p>Assume the rule table implements <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> exactly and the certificate is a finite tree. If replay accepts a proof certificate, the requested sequent is valid.</p>
+</div>
+<div class="proof"><div class="proof-label">Proof</div>
+<p>Induct on the certificate. A leaf can pass only by the initial rule. The checker rejects an open leaf even though it too has zero children. At an internal node the rule and the exact number of children must match the recomputed step. The induction hypothesis gives derivations of all required premises in the required order, so the recorded rule gives a derivation of the requested sequent. Soundness of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> gives validity.</p>
+<span class="qed" aria-label="end of proof">&#8718;</span></div>
+<p>The claim concerns certificates in this format. A different, mathematically valid order of rule applications may fail replay. The completeness proof in Module 4 shows that our fixed strategy suffices to generate a certificate for every valid sequent.</p>
+<span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Build and challenge the checker</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Remove the last branch</span></div>
+<p>The script includes the rule table so that it can run on its own. The generator returns a proof tree or a set. The replay function calls the rule table but never calls the generator. A separate truth evaluator checks counterexamples and tests all formulas with up to two binary connectives over <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo separator="true">,</mo><mi>Q</mi><mo separator="true">,</mo><mi mathvariant="normal">⊥</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P,Q,\bot\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">⊥</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+def split(goal):
+    left, right = goal
+    if '#' in left or set(left) &amp; set(right):
+        return 'closed', []
+    for side, formulas in enumerate(goal):
+        for i, f in enumerate(formulas):
+            if isinstance(f, str) and f != '#':
+                continue
+            rest = formulas[:i] + formulas[i+1:]
+            L, R = (rest, right) if side == 0 else (left, rest)
+
+            def child(ls=(), rs=()):
+                return L + ls, R + rs
+
+            if f == '#':
+                return 'bot-R', [child()]
+            op, a, b = f
+            tag = op + ('L' if side == 0 else 'R')
+            if op == '&amp;':
+                parts = [child((a,b))] if side == 0 else [
+                    child(rs=(a,)), child(rs=(b,))]
+            elif op == '|':
+                parts = [child((a,)), child((b,))] if side == 0 else [
+                    child(rs=(a,b))]
+            else:
+                assert op == '&gt;'
+                parts = [child(rs=(a,)), child((b,))] if side == 0 else [
+                    child((a,), (b,))]
+            return tag, parts
+    return 'open', []
+
+def generate(goal):
+    tag, subgoals = split(goal)
+    if tag == 'open':
+        return set(goal[0])
+    children = []
+    for sub in subgoals:
+        cert = generate(sub)
+        if isinstance(cert, set):
+            return cert
+        children.append(cert)
+    return tag, tuple(children)
+
+def replay(goal, tree):
+    if not isinstance(tree, tuple) or len(tree) != 2:
+        return False
+    tag, subgoals = split(goal)
+    name, parts = tree
+    if tag == 'open' or tag != name or not isinstance(parts, tuple):
+        return False
+    return len(parts) == len(subgoals) and all(
+        replay(sub, part) for sub, part in zip(subgoals, parts))
+
+def holds(f, model):
+    if isinstance(f, str):
+        return f != '#' and f in model
+    op, a, b = f
+    x, y = holds(a,model), holds(b,model)
+    return {'&amp;': x and y, '|': x or y, '&gt;': not x or y}[op]
+
+def refutes(goal, model):
+    L, R = goal
+    return all(holds(a,model) for a in L) and not any(holds(b,model) for b in R)
+
+premises = (('|','P','Q'), ('&gt;','P','R'), ('&gt;','Q','R'))
+one, two = (premises, ('R',)), (premises[:-1], ('R',))
+proof, model = generate(one), generate(two)
+damaged = proof[0], proof[1][:-1]
+print('proof', replay(one, proof), 'damaged', replay(one, damaged))
+print('counterexample', sorted(model), refutes(two, model))
+assert not replay(((),('P',)), ('closed', ()))
+
+levels = [['P','Q','#']]
+models = [set(), {'P'}, {'Q'}, {'P','Q'}]
+for n in [1, 2]:
+    levels.append([(op,a,b) for j in range(n)
+                   for op,a,b in product('&amp;|&gt;', levels[j], levels[n-1-j])])
+for level in levels:
+    for f in level:
+        goal = (), (f,)
+        certificate = generate(goal)
+        failed = any(refutes(goal,m) for m in models)
+        assert isinstance(certificate,set) == failed
+        if failed:
+            assert refutes(goal,certificate)
+        else:
+            assert replay(goal,certificate)
+print('tested', sum(map(len,levels)))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">split</span>(goal):
+    left, right = goal
+    <span class="py-kw">if</span> <span class="py-str">'#'</span> <span class="py-kw">in</span> left <span class="py-kw">or</span> <span class="py-bi">set</span>(left) &amp; <span class="py-bi">set</span>(right):
+        <span class="py-kw">return</span> <span class="py-str">'closed'</span>, []
+    <span class="py-kw">for</span> side, formulas <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(goal):
+        <span class="py-kw">for</span> i, f <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(formulas):
+            <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(f, str) <span class="py-kw">and</span> f != <span class="py-str">'#'</span>:
+                <span class="py-kw">continue</span>
+            rest = formulas[:i] + formulas[i+<span class="py-num">1</span>:]
+            L, R = (rest, right) <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> (left, rest)
+
+            <span class="py-kw">def</span> <span class="py-def">child</span>(ls=(), rs=()):
+                <span class="py-kw">return</span> L + ls, R + rs
+
+            <span class="py-kw">if</span> f == <span class="py-str">'#'</span>:
+                <span class="py-kw">return</span> <span class="py-str">'bot-R'</span>, [<span class="py-fn">child</span>()]
+            op, a, b = f
+            tag = op + (<span class="py-str">'L'</span> <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-str">'R'</span>)
+            <span class="py-kw">if</span> op == <span class="py-str">'&amp;'</span>:
+                parts = [<span class="py-fn">child</span>((a,b))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>(rs=(a,)), <span class="py-fn">child</span>(rs=(b,))]
+            <span class="py-kw">elif</span> op == <span class="py-str">'|'</span>:
+                parts = [<span class="py-fn">child</span>((a,)), <span class="py-fn">child</span>((b,))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>(rs=(a,b))]
+            <span class="py-kw">else</span>:
+                <span class="py-kw">assert</span> op == <span class="py-str">'&gt;'</span>
+                parts = [<span class="py-fn">child</span>(rs=(a,)), <span class="py-fn">child</span>((b,))] <span class="py-kw">if</span> side == <span class="py-num">0</span> <span class="py-kw">else</span> [
+                    <span class="py-fn">child</span>((a,), (b,))]
+            <span class="py-kw">return</span> tag, parts
+    <span class="py-kw">return</span> <span class="py-str">'open'</span>, []
+
+<span class="py-kw">def</span> <span class="py-def">generate</span>(goal):
+    tag, subgoals = <span class="py-fn">split</span>(goal)
+    <span class="py-kw">if</span> tag == <span class="py-str">'open'</span>:
+        <span class="py-kw">return</span> <span class="py-bi">set</span>(goal[<span class="py-num">0</span>])
+    children = []
+    <span class="py-kw">for</span> sub <span class="py-kw">in</span> subgoals:
+        cert = <span class="py-fn">generate</span>(sub)
+        <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(cert, set):
+            <span class="py-kw">return</span> cert
+        children.<span class="py-fn">append</span>(cert)
+    <span class="py-kw">return</span> tag, <span class="py-bi">tuple</span>(children)
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(goal, tree):
+    <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(tree, tuple) <span class="py-kw">or</span> <span class="py-bi">len</span>(tree) != <span class="py-num">2</span>:
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    tag, subgoals = <span class="py-fn">split</span>(goal)
+    name, parts = tree
+    <span class="py-kw">if</span> tag == <span class="py-str">'open'</span> <span class="py-kw">or</span> tag != name <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(parts, tuple):
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-bi">len</span>(parts) == <span class="py-bi">len</span>(subgoals) <span class="py-kw">and</span> <span class="py-bi">all</span>(
+        <span class="py-fn">replay</span>(sub, part) <span class="py-kw">for</span> sub, part <span class="py-kw">in</span> <span class="py-bi">zip</span>(subgoals, parts))
+
+<span class="py-kw">def</span> <span class="py-def">holds</span>(f, model):
+    <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(f, str):
+        <span class="py-kw">return</span> f != <span class="py-str">'#'</span> <span class="py-kw">and</span> f <span class="py-kw">in</span> model
+    op, a, b = f
+    x, y = <span class="py-fn">holds</span>(a,model), <span class="py-fn">holds</span>(b,model)
+    <span class="py-kw">return</span> {<span class="py-str">'&amp;'</span>: x <span class="py-kw">and</span> y, <span class="py-str">'|'</span>: x <span class="py-kw">or</span> y, <span class="py-str">'&gt;'</span>: <span class="py-kw">not</span> x <span class="py-kw">or</span> y}[op]
+
+<span class="py-kw">def</span> <span class="py-def">refutes</span>(goal, model):
+    L, R = goal
+    <span class="py-kw">return</span> <span class="py-bi">all</span>(<span class="py-fn">holds</span>(a,model) <span class="py-kw">for</span> a <span class="py-kw">in</span> L) <span class="py-kw">and</span> <span class="py-kw">not</span> <span class="py-bi">any</span>(<span class="py-fn">holds</span>(b,model) <span class="py-kw">for</span> b <span class="py-kw">in</span> R)
+
+premises = ((<span class="py-str">'|'</span>,<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>), (<span class="py-str">'&gt;'</span>,<span class="py-str">'P'</span>,<span class="py-str">'R'</span>), (<span class="py-str">'&gt;'</span>,<span class="py-str">'Q'</span>,<span class="py-str">'R'</span>))
+one, two = (premises, (<span class="py-str">'R'</span>,)), (premises[:-<span class="py-num">1</span>], (<span class="py-str">'R'</span>,))
+proof, model = <span class="py-fn">generate</span>(one), <span class="py-fn">generate</span>(two)
+damaged = proof[<span class="py-num">0</span>], proof[<span class="py-num">1</span>][:-<span class="py-num">1</span>]
+<span class="py-bi">print</span>(<span class="py-str">'proof'</span>, <span class="py-fn">replay</span>(one, proof), <span class="py-str">'damaged'</span>, <span class="py-fn">replay</span>(one, damaged))
+<span class="py-bi">print</span>(<span class="py-str">'counterexample'</span>, <span class="py-bi">sorted</span>(model), <span class="py-fn">refutes</span>(two, model))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">replay</span>(((),(<span class="py-str">'P'</span>,)), (<span class="py-str">'closed'</span>, ()))
+
+levels = [[<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>,<span class="py-str">'#'</span>]]
+models = [<span class="py-bi">set</span>(), {<span class="py-str">'P'</span>}, {<span class="py-str">'Q'</span>}, {<span class="py-str">'P'</span>,<span class="py-str">'Q'</span>}]
+<span class="py-kw">for</span> n <span class="py-kw">in</span> [<span class="py-num">1</span>, <span class="py-num">2</span>]:
+    levels.<span class="py-fn">append</span>([(op,a,b) <span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">range</span>(n)
+                   <span class="py-kw">for</span> op,a,b <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'&amp;|&gt;'</span>, levels[j], levels[n-<span class="py-num">1</span>-j])])
+<span class="py-kw">for</span> level <span class="py-kw">in</span> levels:
+    <span class="py-kw">for</span> f <span class="py-kw">in</span> level:
+        goal = (), (f,)
+        certificate = <span class="py-fn">generate</span>(goal)
+        failed = <span class="py-bi">any</span>(<span class="py-fn">refutes</span>(goal,m) <span class="py-kw">for</span> m <span class="py-kw">in</span> models)
+        <span class="py-kw">assert</span> <span class="py-bi">isinstance</span>(certificate,set) == failed
+        <span class="py-kw">if</span> failed:
+            <span class="py-kw">assert</span> <span class="py-fn">refutes</span>(goal,certificate)
+        <span class="py-kw">else</span>:
+            <span class="py-kw">assert</span> <span class="py-fn">replay</span>(goal,certificate)
+<span class="py-bi">print</span>(<span class="py-str">'tested'</span>, <span class="py-bi">sum</span>(<span class="py-bi">map</span>(len,levels)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>proof True damaged False
+counterexample ['Q'] True
+tested 516</code></pre></div>
+</div>
+<p>The first proof starts with a branching rule. Removing the last branch must fail even if every remaining subtree is correct. In particular, checking only pairs produced by <code>zip</code> would silently skip a missing branch without the length test. The second answer can be verified simply by substituting the reported truth values into the original sequent.</p>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">4</span><h2>What to submit</h2></div>
+<p>Give a hand derivation of the first claim and a truth assignment for the second. Include a trace of one rejected certificate. Add tests that replace a rule name, add an extra child and falsely identify an open leaf as a closed one. Finally write down which functions are shared between generation and checking. Explain how a faulty rule table could fool both, and what the independent Boolean tests establish for their finite test domain.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-8-1"><div class="ex-label"><span class="ex-num">Exercise 8.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the formulas</span></div>
+<p>How many formulas with exactly two binary connectives occur in the test? What total is printed?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>There are two ordered tree shapes, three choices for each of two connectives and three choices for each of three leaves. This gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><msup><mn>3</mn><mn>2</mn></msup><mo>⋅</mo><msup><mn>3</mn><mn>3</mn></msup><mo>=</mo><mn>486</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2\cdot3^2\cdot3^3=486\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">486</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Including three leaves and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>3</mn></msup><mo>=</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">3^3=27</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">27</span></span></span></span> one-connective formulas gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>516</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">516\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">516</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-2"><div class="ex-label"><span class="ex-num">Exercise 8.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The missing branch</span></div>
+<p>Give an invalid sequent for which checking only the first child of a branching rule could falsely succeed.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi><mo>∧</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow P\land Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> branches into <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P\Rightarrow Q\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The first child closes, so deleting the second could fool a checker that accepts incomplete lists of children. Assign <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> true and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> false to verify the failure.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-3"><div class="ex-label"><span class="ex-num">Exercise 8.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Shared mistakes</span></div>
+<p>Suppose the rule table treats a right-hand conjunction as if it were a right-hand disjunction. Give a formula in the tested family that exposes the error.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Take <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>→</mo><mo stretchy="false">(</mo><mi>P</mi><mo>∧</mo><mi>Q</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P\to(P\land Q)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Q</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The faulty step turns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi><mo>∧</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P\Rightarrow P\land Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> into <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⇒</mo><mi>P</mi><mo separator="true">,</mo><mi>Q</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">P\Rightarrow P,Q\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which closes. The shared checker could accept the proof. The truth table at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> true and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> false contradicts the reported result.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does the checker recompute from the goal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A list of all possible proof trees.</button></li><li><button type="button" class="quiz-opt" data-i="1">The rule and the required subgoals.</button></li><li><button type="button" class="quiz-opt" data-i="2">Only the number of atom names.</button></li></ol><div class="quiz-expl" hidden>It must verify the exact obligations attached to each child.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why is an open leaf rejected?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">There is no initial rule justifying it.</button></li><li><button type="button" class="quiz-opt" data-i="1">It contains too many connectives.</button></li><li><button type="button" class="quiz-opt" data-i="2">Every leaf must have at least one child.</button></li></ol><div class="quiz-expl" hidden>Absence of children alone does not establish an initial sequent.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does successful testing of this finite family establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The implementation works on every possible input.</button></li><li><button type="button" class="quiz-opt" data-i="1">The rule table is independent of replay.</button></li><li><button type="button" class="quiz-opt" data-i="2">The computed results agree with Boolean evaluation on that family.</button></li></ol><div class="quiz-expl" hidden>An unrestricted correctness claim needs an argument covering arbitrary formulas.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="8"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Quantifiers and fresh parameters</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Time Series</title>
+  <meta name="description" content="Follow a reading from its observation time through a fitted model to an evaluated forecast.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="time-series" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Time Series</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Stationarity and autocovariance<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>White noise and moving averages<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Autoregression and ARMA models<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Forecasts and innovations<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Estimation and residual checks<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Spectra and periodicity<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Trend, seasonality and differencing<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Evaluating forecasts in time order<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#observations"><span class="num">1</span><span class="side-t">Observations and dependence</span></a><a href="#models"><span class="num">2</span><span class="side-t">Linear models</span></a><a href="#frequencies"><span class="num">3</span><span class="side-t">Frequencies and changes</span></a><a href="#evaluation"><span class="num">4</span><span class="side-t">Evaluation</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="time-series-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Time Series · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Follow a reading from its observation time through a fitted model to an evaluated forecast.</p></div>
+  <div class="content"><span class="section-anchor" id="observations"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Observations and dependence</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#order">Lag</a> · 滞后.</strong> Separation between observation times, measured in units of the sampling interval.</li>
+<li><strong><a href="module_01_EN.html#stationary">Weak stationarity</a> · 弱平稳.</strong> Finite second moments, a constant mean and covariance determined by lag alone.</li>
+<li><strong><a href="module_01_EN.html#stationary">Strict stationarity</a> · 严平稳.</strong> All finite joint distributions are unchanged by shifting every observation time equally.</li>
+<li><strong><a href="module_01_EN.html#stationary">Autocovariance</a> · 自协方差.</strong> Covariance between a process and a lagged version of itself.</li>
+<li><strong><a href="module_01_EN.html#estimate">Sample ACF</a> · 样本自相关函数.</strong> Sample autocovariances divided by the lag-zero estimate, provided it is positive.</li>
+<li><strong><a href="module_01_EN.html#average">Long-run variance</a> · 长期方差.</strong> Under absolute summability, the sum of all autocovariances and the limiting variance of the mean multiplied by sample size.</li>
+<li><strong><a href="module_02_EN.html#noise">White noise</a> · 白噪声.</strong> Zero-mean, constant-variance observations with no correlation at distinct times. Independence is a further assumption.</li>
+</ul>
+<span class="section-anchor" id="models"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Linear models</h2></div>
+<ul>
+<li><strong><a href="module_02_EN.html#filter">Moving average model</a> · 移动平均模型.</strong> Finite linear combination of the current and previous shocks, possibly with a nonzero mean added.</li>
+<li><strong><a href="module_02_EN.html#invert">Invertibility</a> · 可逆性.</strong> A stable linear filter recovers shocks from current and earlier observations.</li>
+<li><strong><a href="module_03_EN.html#first">Autoregression</a> · 自回归.</strong> A model using previous values of the same series, a new shock and possibly a constant.</li>
+<li><strong><a href="module_03_EN.html#first">Causality</a> · 因果性.</strong> Here the present value is a filter of current and earlier shocks. This use of the term concerns time ordering of the representation.</li>
+<li><strong><a href="module_03_EN.html#polynomials">Backshift operator</a> · 后移算子.</strong> An operator replacing each observation by the preceding one.</li>
+<li><strong><a href="module_03_EN.html#covariance">Impulse response</a> · 脉冲响应.</strong> Contribution of one unit shock to each subsequent value with other shocks fixed.</li>
+<li><strong><a href="module_04_EN.html#innovations">Innovation</a> · 新息.</strong> The part of a new observation left after subtracting its best one-step linear prediction from available history.</li>
+<li><strong><a href="module_05_EN.html#likelihood">Conditional likelihood</a> · 条件似然.</strong> Here the product of one-step densities conditional on the first observed value through the chain rule.</li>
+<li><strong><a href="module_05_EN.html#calibration">Parametric bootstrap</a> · 参数自助法.</strong> Simulating from a fitted model and repeating the estimation procedure to approximate a sampling distribution.</li>
+</ul>
+<span class="section-anchor" id="frequencies"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Frequencies and changes</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#spectrum">Spectral density</a> · 谱密度.</strong> A frequency allocation of variance, integrated over the full frequency range to recover the marginal variance.</li>
+<li><strong><a href="module_06_EN.html#periodogram">Periodogram</a> · 周期图.</strong> Scaled squared magnitude of the Fourier transform of a finite record.</li>
+<li><strong><a href="module_06_EN.html#lines">Spectral leakage</a> · 频谱泄漏.</strong> A finite observation window spreads a component across several Fourier bins.</li>
+<li><strong><a href="module_07_EN.html#difference">Differencing</a> · 差分.</strong> Subtracting a lagged observation to account for changes in level, also modifying the dependence of the residual noise.</li>
+<li><strong><a href="module_07_EN.html#seasonal">Seasonal random walk</a> · 季节随机游走.</strong> A model in which each calendar position accumulates its own successive shocks.</li>
+</ul>
+<span class="section-anchor" id="evaluation"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Evaluation</h2></div>
+<ul>
+<li><strong><a href="module_08_EN.html#origins">Forecast origin</a> · 预测起点.</strong> The last time at which information can enter a particular forecast.</li>
+<li><strong><a href="module_08_EN.html#origins">Forecast horizon</a> · 预测步长.</strong> The number of sampling intervals from the origin to the target.</li>
+<li><strong><a href="module_08_EN.html#methods">Seasonal naive forecast</a> · 季节朴素预测.</strong> The last observed value in the target’s seasonal position.</li>
+<li><strong><a href="module_08_EN.html#origins">Expanding window</a> · 扩展窗口.</strong> Using all observations from a fixed first date to each successive origin.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Time Series</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
