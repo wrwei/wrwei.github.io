@@ -125,17 +125,19 @@
     var links = side ? Array.prototype.slice.call(side.querySelectorAll('nav a')) : []
     var anchors = Array.prototype.slice.call(document.querySelectorAll('#plan, .section-anchor, .index-body h2[id]'))
     var last = ''
-    if (dd && side && toggle) {
+    // Mathematical Foundations and CS use an inline contents list on small screens.
+    // Their module menus still need the same click and keyboard handlers.
+    if (dd && side) {
       var btn = dd.querySelector('.badge')
       var mobile = window.matchMedia('(max-width: 900px)')
       function show(panel) {
         dd.classList.toggle('open', panel === dd)
         side.classList.toggle('open', panel === side)
         btn.setAttribute('aria-expanded', String(panel === dd))
-        toggle.setAttribute('aria-expanded', String(panel === side))
+        if (toggle) toggle.setAttribute('aria-expanded', String(panel === side))
       }
       btn.addEventListener('click', function () { show(dd.classList.contains('open') ? null : dd) })
-      toggle.addEventListener('click', function () {
+      if (toggle) toggle.addEventListener('click', function () {
         show(side.classList.contains('open') ? null : side)
         if (side.classList.contains('open')) {
           var link = side.querySelector('a.active') || links[0]
@@ -144,14 +146,14 @@
       })
       mobile.addEventListener('change', function () { show(null) })
       document.addEventListener('click', function (e) {
-        if (toggle.contains(e.target) || btn.contains(e.target)) return
-        if (side.contains(e.target) && !e.target.closest('a')) return
+        if (btn.contains(e.target) || (toggle && toggle.contains(e.target))) return
+        if (toggle && side.contains(e.target) && !e.target.closest('a')) return
         show(null)
       })
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return
         if (dd.classList.contains('open')) btn.focus()
-        if (side.classList.contains('open')) toggle.focus()
+        if (toggle && side.classList.contains('open')) toggle.focus()
         show(null)
       })
     }

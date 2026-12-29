@@ -13,6 +13,7 @@ python3 -B tutorial-sources/artificial-intelligence/courses.py --update
 mkdocs build --strict
 python3 -B tutorial-sources/ai/tools/package_labs.py site/tutorials/ai/ai-labs.zip --check
 node tutorial-sources/ai/tools/check-browser.mjs site/tutorials
+node tutorial-sources/ai/tools/check-navigation.mjs site/tutorials
 python3 -B tutorial-sources/check_code_archives.py
 python3 -B tutorial-sources/check_tutorial_links.py site
 ```
