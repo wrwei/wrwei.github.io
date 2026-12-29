@@ -519,7 +519,7 @@ ul.rw-pub-list li:last-child {
   margin-bottom: .75rem;
 }
 
-.rw-topics .rw-topic-filter:not([hidden]) {
+.rw-topic-filter:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: .5rem 1rem;
@@ -603,12 +603,108 @@ ul.rw-pub-list li:last-child {
 }
 
 @media (max-width: 640px) {
-  .rw-topics .rw-topic-filter:not([hidden]) {
+  .rw-topic-filter:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
   }
   .rw-topic-filter :is(input, select) {
     font-size: 16px;
   }
+}
+
+/* ---- Lesson finder ---- */
+.md-typeset .rw-lessons details {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .3rem;
+  padding: 0;
+  margin: .45rem 0;
+  font-size: .78rem;
+  box-shadow: none;
+}
+
+.md-typeset .rw-lessons summary {
+  display: list-item;
+  margin: 0;
+  padding: .55rem .8rem;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.md-typeset .rw-lessons summary::before,
+.md-typeset .rw-lessons summary::after {
+  display: none;
+}
+
+.md-typeset .rw-lessons summary::marker {
+  color: var(--md-typeset-a-color);
+}
+
+.md-typeset .rw-lessons summary:focus-visible {
+  outline: 2px solid var(--md-typeset-a-color);
+  outline-offset: 2px;
+}
+
+.rw-lessons summary span {
+  margin-inline-start: .4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-lessons :is(summary, a) span {
+  font-size: .72rem;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .rw-lessons ul {
+  list-style: none;
+  margin: 0;
+}
+
+.md-typeset .rw-lessons ul li {
+  margin: 0;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.rw-lessons li a {
+  display: block;
+  color: color-mix(in srgb, var(--md-typeset-a-color) 60%, var(--md-default-fg-color));
+  overflow-wrap: anywhere;
+  padding: .5rem .8rem;
+  text-wrap: pretty;
+}
+
+.rw-lessons li a span {
+  display: inline-block;
+  min-width: 4.1rem;
+  margin-inline-end: .3rem;
+}
+
+.rw-lessons li a:has(span) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.rw-lessons li small {
+  display: block;
+  grid-column: 2;
+  font-size: .7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.rw-lessons:lang(zh) li a span {
+  min-width: 3rem;
+}
+
+.rw-lessons li a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.rw-lessons [hidden] {
+  display: none !important;
 }
 
 /* ---- Visitor counter ---- */
