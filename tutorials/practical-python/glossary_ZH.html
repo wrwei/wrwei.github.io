@@ -1,0 +1,254 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · Python 实践编程</title>
+  <meta name="description" content="从 CSV 字段到保存好的报告，按观测记录的处理步骤查阅相关 Python 术语。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="practical-python" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#records"><span class="num">1</span><span class="side-t">读取与验证记录</span></a><a href="#iteration"><span class="num">2</span><span class="side-t">迭代与分组</span></a><a href="#command"><span class="num">3</span><span class="side-t">运行命令</span></a><a href="#delivery"><span class="num">4</span><span class="side-t">测试与保存报告</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">从 CSV 字段到保存好的报告，按观测记录的处理步骤查阅相关 Python 术语。</p></div>
+  <div class="content"><span class="section-anchor" id="records"></span>
+<div class="section-header"><span class="section-num">1</span><h2>读取与验证记录</h2></div>
+<p>先看<a href="module_01_ZH.html#parse">单条观测记录</a>，再看<a href="module_02_ZH.html#lines">跨行的 CSV 记录</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV record</td>
+<td>CSV 记录</td>
+<td>由若干字段组成的一个逻辑行。<code>a,&quot;Ridge, West&quot;,30</code> 中引号内的逗号属于站名。</td>
+</tr>
+<tr>
+<td>Physical line</td>
+<td>物理行</td>
+<td>源文件中的一行。带引号的字段可以跨行，因此 <code>rows.line_num</code> 可能大于已读记录数。</td>
+</tr>
+<tr>
+<td>Unpacking</td>
+<td>解包</td>
+<td>按位置把元素赋给各个名称。<code>identifier, station, raw = fields</code> 要求恰好有三个值。</td>
+</tr>
+<tr>
+<td>Type annotation</td>
+<td>类型标注</td>
+<td>说明期望的类型，例如 <code>minutes: int</code>。Python 不会在赋值时自动检查这项标注。</td>
+</tr>
+<tr>
+<td>Data class</td>
+<td>数据类</td>
+<td>用具名字段组织数据的类。这里 <code>@dataclass(frozen=True)</code> 生成初始化和相等性比较方法，并阻止常规的字段重新赋值。</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>验证</td>
+<td>检查输入是否符合规则。<code>&quot;001&quot;</code> 和 <code>&quot;+1&quot;</code> 都能转换成整数 1，但 Skylog 只接受前一种写法。</td>
+</tr>
+<tr>
+<td>Exception</td>
+<td>异常</td>
+<td>打断正常执行流程的信号。引发 <code>LogError</code> 后，若有匹配的异常处理代码，控制权就会转交给它。</td>
+</tr>
+<tr>
+<td>Context manager</td>
+<td>上下文管理器</td>
+<td>管理 <code>with</code> 代码块进入和退出过程的对象。这样使用文件时，即使因异常退出，文件也会关闭。</td>
+</tr>
+<tr>
+<td>UTF-8</td>
+<td>UTF-8 编码</td>
+<td>一种把 Unicode 文本编码成字节的方式。<code>&quot;西湖&quot;</code> 中的两个汉字共占六个字节。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="iteration"></span>
+<div class="section-header"><span class="section-num">2</span><h2>迭代与分组</h2></div>
+<p>跟踪<a href="module_03_ZH.html#pull">谁在索取下一项</a>，再看<a href="module_04_ZH.html#counter">哪些累计值会改变</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Iterable</td>
+<td>可迭代对象</td>
+<td>能提供迭代器的对象。对列表每调用一次 <code>iter</code>，就得到一个可以从头遍历的新迭代器。</td>
+</tr>
+<tr>
+<td>Iterator</td>
+<td>迭代器</td>
+<td>记住当前位置的对象。调用 <code>next</code> 可取出下一项。两个名称若指向同一个迭代器，就共用这个位置。</td>
+</tr>
+<tr>
+<td>Exhaustion</td>
+<td>迭代器耗尽</td>
+<td>迭代器已到末尾，此后每次调用 <code>next(it)</code> 都会引发 <code>StopIteration</code>。</td>
+</tr>
+<tr>
+<td>Generator function</td>
+<td>生成器函数</td>
+<td>用 <code>yield</code> 逐项产出值的函数。调用它会创建一个迭代器，索取第一项时才开始执行函数体。</td>
+</tr>
+<tr>
+<td>Generator expression</td>
+<td>生成器表达式</td>
+<td>按需逐项产生值的表达式，例如 <code>(x.minutes for x in items)</code>，无需先把所有值放进列表。</td>
+</tr>
+<tr>
+<td>Comprehension</td>
+<td>推导式</td>
+<td>用循环和可选的筛选条件构造列表、集合或字典的简洁写法。<code>[x.minutes for x in items]</code> 构造一个列表。</td>
+</tr>
+<tr>
+<td>Grouping key</td>
+<td>分组键</td>
+<td>决定哪些记录一起汇总的值。Skylog 按观测站分组，编号不同的记录也可以计入同一站的总数。</td>
+</tr>
+<tr>
+<td>Counter</td>
+<td>计数器</td>
+<td>用于计数的字典子类。键不存在时，<code>counts[name]</code> 得到零，而 <code>counts.get(name)</code> 得到 <code>None</code>。</td>
+</tr>
+<tr>
+<td>Loop invariant</td>
+<td>循环不变式</td>
+<td>进入循环前和每次迭代后都成立的命题。每个站的累计值恰好涵盖目前已经处理的该站记录。</td>
+</tr>
+<tr>
+<td>Strict zip</td>
+<td>严格配对</td>
+<td><code>zip(a, b, strict=True)</code> 按位置配对，在迭代时发现长度不同就引发 <code>ValueError</code>。它无法发现标签被对调。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="command"></span>
+<div class="section-header"><span class="section-num">3</span><h2>运行命令</h2></div>
+<p>从<a href="module_05_ZH.html#package">包的入口</a>出发，查看<a href="module_05_ZH.html#streams">调用方能观察到的三个结果</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>模块</td>
+<td>可以导入并拥有独立命名空间的 Python 代码单元。Skylog 中的 <code>report.py</code> 定义了模块 <code>skylog.report</code>。</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>包</td>
+<td>可以包含子模块的模块。Skylog 用含有 <code>__init__.py</code> 的目录组成一个常规包。</td>
+</tr>
+<tr>
+<td>Relative import</td>
+<td>相对导入</td>
+<td>以所在包为起点查找模块的导入方式。在 Skylog 中，<code>from .reader import observations</code> 从 <code>skylog.reader</code> 导入这个名称。</td>
+</tr>
+<tr>
+<td>Entry point</td>
+<td>入口</td>
+<td>命令开始执行主要逻辑的位置。<code>python -m skylog</code> 会在包初始化后运行 <code>skylog/__main__.py</code>。</td>
+</tr>
+<tr>
+<td>JSON serialisation</td>
+<td>JSON 序列化</td>
+<td>用 <code>json.dumps</code> 把报告数据转换为 JSON 文本。再对文本编码，就能得到待写入的字节。</td>
+</tr>
+<tr>
+<td>Standard output</td>
+<td>标准输出</td>
+<td>传送正常结果的流，简称 <code>stdout</code>。除非用 <code>--output</code> 指定文件，Skylog 会把报告写到这里。</td>
+</tr>
+<tr>
+<td>Standard error</td>
+<td>标准错误</td>
+<td>单独传送诊断信息的流，简称 <code>stderr</code>。调用方能读到错误说明，又不会让说明混入 JSON。</td>
+</tr>
+<tr>
+<td>Exit status</td>
+<td>退出状态码</td>
+<td>进程结束时返回给调用方的整数。Skylog 用 0 表示成功，用 2 表示输入被拒绝。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="delivery"></span>
+<div class="section-header"><span class="section-num">4</span><h2>测试与保存报告</h2></div>
+<p>对照<a href="module_06_ZH.html#oracle">测试检查的内容</a>和<a href="module_07_ZH.html#stage">写入失败后仍能保留的内容</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acceptance test</td>
+<td>验收测试</td>
+<td>检查程序的行为是否符合约定的测试。Skylog 的一项测试把输入记录倒序排列，预期报告仍然相同。</td>
+</tr>
+<tr>
+<td>Test fixture</td>
+<td>测试夹具</td>
+<td>为测试准备的初始条件，例如新建的目录和一份内容已知的报告文件。</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>断言</td>
+<td>测试中需要检查的命题。两个值不相等时，<code>self.assertEqual(actual, expected)</code> 会使测试失败。</td>
+</tr>
+<tr>
+<td>Child process</td>
+<td>子进程</td>
+<td>由另一个进程启动的进程。测试用 <code>subprocess.run</code> 启动 Skylog，收集退出状态和两个输出流的内容。</td>
+</tr>
+<tr>
+<td>Truncation</td>
+<td>截断</td>
+<td>缩短文件长度。用 <code>&quot;w&quot;</code> 模式打开已有的普通文件会立即将其清空，即使还没写入任何内容。</td>
+</tr>
+<tr>
+<td>Staging file</td>
+<td>暂存文件</td>
+<td>用来写入新报告的临时文件。Skylog 先关闭这个文件，再用它替换原报告。</td>
+</tr>
+<tr>
+<td>Atomic replacement</td>
+<td>原子替换</td>
+<td>一次完成的文件替换。在支持这种操作的文件系统上，读者打开报告路径时看到的是旧文件或完整的新文件。</td>
+</tr>
+<tr>
+<td>Durability</td>
+<td>持久性</td>
+<td>已保存的数据在断电等故障后仍然保留的性质。单靠原子替换无法保证持久性。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Python 实践编程</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

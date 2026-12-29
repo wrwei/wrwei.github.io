@@ -1,0 +1,302 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>单遍汇总，按站名排序 · Python 实践编程</title>
+  <meta name="description" content="三条记录来自两个观测站。一份看似合理的报告算对了总时长，却把两个站的分钟数对调了。怎样让汇总结果不受输入次序的影响？除了核对总数，还要逐站检查。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#group"><span class="num">1</span><span class="side-t">统计的是什么？</span></a><a href="#comprehensions"><span class="num">2</span><span class="side-t">要保留多少数据？</span></a><a href="#counter"><span class="num">3</span><span class="side-t">在同一个循环里累计两个量</span></a><a href="#order"><span class="num">4</span><span class="side-t">明确决定输出顺序</span></a><a href="#pairing"><span class="num">5</span><span class="side-t">将站名与相应的总数配对</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 处理数据流</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>单遍汇总，按站名排序</h1>
+  <p class="module-lead">三条记录来自两个观测站。一份看似合理的报告算对了总时长，却把两个站的分钟数对调了。怎样让汇总结果不受输入次序的影响？除了核对总数，还要逐站检查。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 3 中通过校验的观测记录和只能遍历一遍的迭代器</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据所需的结果选择列表推导式、字典推导式或生成器表达式</li><li>只遍历一次输入，同时累计观测次数和分钟数</li><li>测试排序、缺失的键以及严格配对所能发现的问题</li></ul></section>
+  <div class="content"><span class="section-anchor" id="group"></span>
+<div class="section-header"><span class="section-num">1</span><h2>统计的是什么？</h2></div>
+<p>社团想知道每个观测站的两个数字。这个站一共观测了几次？这些观测总共用了多长时间？在 <code>examples/night.csv</code> 中，有两条编号不同的记录都来自 <code>西湖</code>，两次观测都要计入。<code>Ridge, West</code> 里的逗号是站名的一部分。CSV 读取器已经处理了引号。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>观测站</th>
+<th style="text-align:right">分钟数</th>
+<th style="text-align:right">该站累计次数</th>
+<th style="text-align:right">该站累计分钟数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b</td>
+<td>西湖</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td>a</td>
+<td>Ridge, West</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>c</td>
+<td>西湖</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+<p>选择站名作为<strong>分组键</strong>。编号区分的是单条记录。如果用编号分组，就会得到三行结果。按站名分组则得到两行。项目中的解析函数会去掉首尾空白，保留其余拼写，包括字母的大小写。如果在这里另用一套规则改写站名，某些组就会在不知不觉中被合并或拆开。</p>
+<div class="box box-example"><div class="box-label">例 4.1<span class="box-title">手工核对报告</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>按报告中的顺序，<code>Ridge, West</code> 观测了 1 次，用时 30 分钟；<code>西湖</code> 观测了 2 次，共用时 45 分钟。各自求和得到 3 次观测、75 分钟。如果有人把两站的总时长对调，两项合计仍能通过检查。因此，至少还要核对一项与具体站名对应的数值。</p>
+</div>
+<span class="section-anchor" id="comprehensions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>要保留多少数据？</h2></div>
+<p><strong>推导式</strong>描述了怎样从一个可迭代对象得到结果。阅读时可以先找循环，再看有没有筛选条件，最后看每次用什么表达式产生结果。</p>
+<ul>
+<li><code>[item.minutes for item in night if item.station == &quot;西湖&quot;]</code> 构造一个含有 25 和 20 的列表。需要按下标取值或多次查看各项时，可以选列表。</li>
+<li><code>sum(item.minutes for item in night if item.station == &quot;西湖&quot;)</code> 逐个交出数值供求和使用。生成器表达式省去了中间列表。创建表达式时会先求出最左侧循环所用的可迭代对象，各项则按需处理。</li>
+<li><code>{item.station: item.minutes for item in night}</code> 只为每个键保留一个值。同一个键再次出现时，新值会覆盖旧值。本例中，<code>西湖</code> 对应的值最终是 20。</li>
+</ul>
+<p>如果只关心一个已知的站，筛选后求和很方便。要是每个站都这样算，就得反复读数据。如果 <code>night</code> 是生成器，第一次完整遍历就会耗尽它。如果有一个包含 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 条记录的列表和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个站，反复扫描需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(nk)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">nk</span><span class="mclose">)</span></span></span></span> 次比较。可以给每个站留一个条目，每读到一条记录就更新相应的条目。详见 <a href="https://docs.python.org/3.10/reference/expressions.html#displays-for-lists-sets-and-dictionaries" target="_blank" rel="noopener">Python 语言参考中的推导式语法</a>。</p>
+<span class="section-anchor" id="counter"></span>
+<div class="section-header"><span class="section-num">3</span><h2>在同一个循环里累计两个量</h2></div>
+<p>对普通字典 <code>d</code>，如果用方括号查找不存在的键，就会引发 <code>KeyError</code>。方法 <code>d.get(name, 0)</code> 可以提供默认值，且不会把缺失的键插入字典。要保存累计结果，还得把新值写回去。对于名为 <code>totals</code> 的字典，可以写成 <code>totals[name] = totals.get(name, 0) + amount</code>。</p>
+<p><a href="https://docs.python.org/3.10/library/collections.html#collections.Counter" target="_blank" rel="noopener">Counter</a> 是专门用于计数的字典子类。遇到新站名时，<code>counts[name]</code> 读到的是零。执行 <code>counts[name] += 1</code> 就会把加一后的结果存回去。第二个计数器用 <code>minutes[name] += item.minutes</code> 累计分钟数。如果改用 <code>counts.get(name)</code> 读取不存在的键，得到的仍是字典的默认值 <code>None</code>。返回零是方括号查找的行为。</p>
+<p>无论读完开头的多少条记录，两个计数器的键都相同。对每个键，第一个计数器存放已读部分中该站的观测次数，第二个存放这些观测的总分钟数。这就是<strong>循环不变式</strong>。开始时两个计数器都为空，符合描述。每多读一条记录，两个计数器中都只更新同一个站的条目，因此描述仍然成立。正常耗尽输入后，分别对两个计数器的值求和，就得到整晚的两项合计。</p>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">4</span><h2>明确决定输出顺序</h2></div>
+<p>字典保留<a href="https://docs.python.org/3.10/library/stdtypes.html#mapping-types-dict" target="_blank" rel="noopener">插入顺序</a>。如果各站第一次出现的次序改变，遍历键时的顺序也可能改变。Skylog 采用 <code>sorted(counts)</code>，得到一个按站名升序排列的新列表。Python 按 Unicode 码点逐个比较字符串。本例中 <code>R</code> 排在 <code>西</code> 之前。这个约定不受输入次序影响，也不保证与当地词典的排序方式一致。</p>
+<p><code>skylog/report.py</code> 中的列表推导式按排好序的站名逐一创建新字典。次数和分钟数都用同一个站名查找。计算合计时，两次调用 <code>values()</code> 分别取出两个计数器的值求和，不需要让两边的元素按位置一一对应。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用全部六种次序测试项目中的汇总函数</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+from itertools import permutations
+
+
+@dataclass(frozen=True)
+class Observation:
+    identifier: str
+    station: str
+    minutes: int
+
+
+def summarise(items: Iterable[Observation]) -&gt; dict:
+    counts = Counter()
+    minutes = Counter()
+    for item in items:
+        counts[item.station] += 1
+        minutes[item.station] += item.minutes
+
+    return {
+        &quot;observations&quot;: sum(counts.values()),
+        &quot;minutes&quot;: sum(minutes.values()),
+        &quot;stations&quot;: [
+            {&quot;station&quot;: name, &quot;observations&quot;: counts[name], &quot;minutes&quot;: minutes[name]}
+            for name in sorted(counts)
+        ],
+    }
+
+
+night = [
+    Observation(&quot;b&quot;, &quot;西湖&quot;, 25),
+    Observation(&quot;a&quot;, &quot;Ridge, West&quot;, 30),
+    Observation(&quot;c&quot;, &quot;西湖&quot;, 20),
+]
+expected = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {
+      &quot;station&quot;: &quot;Ridge, West&quot;,
+      &quot;observations&quot;: 1,
+      &quot;minutes&quot;: 30
+    },
+    {
+      &quot;station&quot;: &quot;西湖&quot;,
+      &quot;observations&quot;: 2,
+      &quot;minutes&quot;: 45
+    }
+  ]
+}
+
+checked = 0
+for order in permutations(night):
+    stream = iter(order)
+    result = summarise(stream)
+    assert result == expected
+    assert next(stream, None) is None
+    checked += 1
+
+print(&quot;orders&quot;, checked)
+print(&quot;totals&quot;, result[&quot;observations&quot;], result[&quot;minutes&quot;])
+for row in result[&quot;stations&quot;]:
+    print(row[&quot;station&quot;], row[&quot;observations&quot;], row[&quot;minutes&quot;])
+print(&quot;empty&quot;, summarise(iter(())))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+<span class="py-kw">from</span> collections.abc <span class="py-kw">import</span> Iterable
+<span class="py-kw">from</span> dataclasses <span class="py-kw">import</span> dataclass
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+
+@<span class="py-fn">dataclass</span>(frozen=<span class="py-kw">True</span>)
+<span class="py-kw">class</span> <span class="py-def">Observation</span>:
+    identifier: str
+    station: str
+    minutes: int
+
+
+<span class="py-kw">def</span> <span class="py-def">summarise</span>(items: Iterable[Observation]) -&gt; dict:
+    counts = <span class="py-fn">Counter</span>()
+    minutes = <span class="py-fn">Counter</span>()
+    <span class="py-kw">for</span> item <span class="py-kw">in</span> items:
+        counts[item.station] += <span class="py-num">1</span>
+        minutes[item.station] += item.minutes
+
+    <span class="py-kw">return</span> {
+        <span class="py-str">&quot;observations&quot;</span>: <span class="py-bi">sum</span>(counts.<span class="py-fn">values</span>()),
+        <span class="py-str">&quot;minutes&quot;</span>: <span class="py-bi">sum</span>(minutes.<span class="py-fn">values</span>()),
+        <span class="py-str">&quot;stations&quot;</span>: [
+            {<span class="py-str">&quot;station&quot;</span>: name, <span class="py-str">&quot;observations&quot;</span>: counts[name], <span class="py-str">&quot;minutes&quot;</span>: minutes[name]}
+            <span class="py-kw">for</span> name <span class="py-kw">in</span> <span class="py-bi">sorted</span>(counts)
+        ],
+    }
+
+
+night = [
+    <span class="py-fn">Observation</span>(<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">25</span>),
+    <span class="py-fn">Observation</span>(<span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-num">30</span>),
+    <span class="py-fn">Observation</span>(<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">20</span>),
+]
+expected = {
+  <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">3</span>,
+  <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">75</span>,
+  <span class="py-str">&quot;stations&quot;</span>: [
+    {
+      <span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;Ridge, West&quot;</span>,
+      <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">1</span>,
+      <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">30</span>
+    },
+    {
+      <span class="py-str">&quot;station&quot;</span>: <span class="py-str">&quot;西湖&quot;</span>,
+      <span class="py-str">&quot;observations&quot;</span>: <span class="py-num">2</span>,
+      <span class="py-str">&quot;minutes&quot;</span>: <span class="py-num">45</span>
+    }
+  ]
+}
+
+checked = <span class="py-num">0</span>
+<span class="py-kw">for</span> order <span class="py-kw">in</span> <span class="py-fn">permutations</span>(night):
+    stream = <span class="py-bi">iter</span>(order)
+    result = <span class="py-fn">summarise</span>(stream)
+    <span class="py-kw">assert</span> result == expected
+    <span class="py-kw">assert</span> <span class="py-bi">next</span>(stream, <span class="py-kw">None</span>) <span class="py-kw">is</span> <span class="py-kw">None</span>
+    checked += <span class="py-num">1</span>
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;orders&quot;</span>, checked)
+<span class="py-bi">print</span>(<span class="py-str">&quot;totals&quot;</span>, result[<span class="py-str">&quot;observations&quot;</span>], result[<span class="py-str">&quot;minutes&quot;</span>])
+<span class="py-kw">for</span> row <span class="py-kw">in</span> result[<span class="py-str">&quot;stations&quot;</span>]:
+    <span class="py-bi">print</span>(row[<span class="py-str">&quot;station&quot;</span>], row[<span class="py-str">&quot;observations&quot;</span>], row[<span class="py-str">&quot;minutes&quot;</span>])
+<span class="py-bi">print</span>(<span class="py-str">&quot;empty&quot;</span>, <span class="py-fn">summarise</span>(<span class="py-bi">iter</span>(())))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>orders 6
+totals 3 75
+Ridge, West 1 30
+西湖 2 45
+empty {'observations': 0, 'minutes': 0, 'stations': []}</code></pre></div>
+<p>测试从三条已经解析好的观测记录开始，按照 <code>examples/expected.json</code> 单独写出预期报告。共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo stretchy="false">!</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3! = 6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">3</span><span class="mclose">!</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 种次序，每种都使用一个新迭代器。传入只能读一遍的迭代器，第二次扫描就取不到原始数据了。其中两种次序先遇到英文站名，另外四种先遇到中文站名。字典相等比较逐键检查各字段，列表相等比较还会检查各站所在行的顺序。</p>
+<p>只有表头而没有观测记录时，两个计数器都为空。两项总数都是零，列表推导式生成空列表。缺少表头的情况则在更早的读取阶段就被拒绝。</p>
+</div>
+<p>若键长有界，按字典操作的通常性能估算，累计更新的预期时间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">O(n)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>随后排序站名在最坏情况下需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mi>log</mi><mo>⁡</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(k \log k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> 次比较。两个计数器、排好序的键和返回的各站记录共占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> 个条目的空间。模块 3 的读取器还保留着编号，只计算汇总函数的内存会漏掉这一部分。</p>
+<span class="section-anchor" id="pairing"></span>
+<div class="section-header"><span class="section-num">5</span><h2>将站名与相应的总数配对</h2></div>
+<p>设想连续做两件看似合理的事。先把键排成想要的显示顺序，再把这些键与字典中按原来顺序取出的值配对。两边的长度相等。两个站的总时长会发生什么变化？</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="station-order"></div><div class="widget-caption">
+<p>按 <code>b → a → c</code> 的顺序逐条读入记录。左侧按首次出现的顺序列出各站，沿箭头看每个站的累计分钟数传给了报告中的哪一行。读到第几条时，<code>zip</code> 首次把分钟数配给了另一个站？保留全部三条记录，把 <code>a</code> 的分钟数调到 45。为什么现在数值都对了，站名却仍然配错了？再试试 <code>a → b → c</code>，比较箭头的走向。</p>
+</div></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较覆盖旧值与配错站名这两种错误</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="rows = [(&quot;西湖&quot;, 25), (&quot;Ridge, West&quot;, 30), (&quot;西湖&quot;, 20)]
+last = {station: amount for station, amount in rows}
+print(&quot;last&quot;, last[&quot;西湖&quot;])
+totals = {}
+for station, amount in rows:
+    totals[station] = totals.get(station, 0) + amount
+print(&quot;sum&quot;, totals[&quot;西湖&quot;])
+
+names = sorted(totals)
+wrong = dict(zip(names, totals.values(), strict=True))
+print(&quot;mispaired&quot;, wrong)
+print(&quot;matched&quot;, {name: totals[name] for name in names})
+
+pairs = zip(names, [30], strict=True)
+print(&quot;first pair&quot;, next(pairs))
+try:
+    next(pairs)
+except ValueError:
+    print(&quot;length mismatch&quot;)">复制</button></div><pre class="pycode-body"><code>rows = [(<span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">25</span>), (<span class="py-str">&quot;Ridge, West&quot;</span>, <span class="py-num">30</span>), (<span class="py-str">&quot;西湖&quot;</span>, <span class="py-num">20</span>)]
+last = {station: amount <span class="py-kw">for</span> station, amount <span class="py-kw">in</span> rows}
+<span class="py-bi">print</span>(<span class="py-str">&quot;last&quot;</span>, last[<span class="py-str">&quot;西湖&quot;</span>])
+totals = {}
+<span class="py-kw">for</span> station, amount <span class="py-kw">in</span> rows:
+    totals[station] = totals.<span class="py-fn">get</span>(station, <span class="py-num">0</span>) + amount
+<span class="py-bi">print</span>(<span class="py-str">&quot;sum&quot;</span>, totals[<span class="py-str">&quot;西湖&quot;</span>])
+
+names = <span class="py-bi">sorted</span>(totals)
+wrong = <span class="py-bi">dict</span>(<span class="py-bi">zip</span>(names, totals.<span class="py-fn">values</span>(), strict=<span class="py-kw">True</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;mispaired&quot;</span>, wrong)
+<span class="py-bi">print</span>(<span class="py-str">&quot;matched&quot;</span>, {name: totals[name] <span class="py-kw">for</span> name <span class="py-kw">in</span> names})
+
+pairs = <span class="py-bi">zip</span>(names, [<span class="py-num">30</span>], strict=<span class="py-kw">True</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;first pair&quot;</span>, <span class="py-bi">next</span>(pairs))
+<span class="py-kw">try</span>:
+    <span class="py-bi">next</span>(pairs)
+<span class="py-kw">except</span> ValueError:
+    <span class="py-bi">print</span>(<span class="py-str">&quot;length mismatch&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>last 20
+sum 45
+mispaired {'Ridge, West': 45, '西湖': 30}
+matched {'Ridge, West': 30, '西湖': 45}
+first pair ('Ridge, West', 30)
+length mismatch</code></pre></div>
+<p>第一个字典推导式因为覆盖旧值而丢掉了 25 分钟。改用累加就能修复。第二个错误保留了全部 75 分钟，却给只观测了 30 分钟的站记了 45 分钟。站名的顺序变了，值却仍按插入顺序排列。可以根据站名查值，或者取出 <code>totals.items()</code> 中完整的键值对一起排序。</p>
+<p>默认情况下，<code>zip</code> 遇到最短的输入结束就停止。从 Python 3.10 开始，<code>zip(..., strict=True)</code> 可以在迭代时报告长度不一致。最后一个例子成功交出了第一对，接下来才发现第二个值缺失。即使两边等长，也无法保证相同位置的数据来自同一个站。参见<a href="https://docs.python.org/3.10/library/functions.html#zip" target="_blank" rel="noopener">内置函数参考</a>。</p>
+</div>
+<p>现在的报告只含普通字典、列表、字符串和整数。模块 5 将把读取器与汇总函数连接起来，把结果转换为 JSON。如果遍历时发生解析异常，汇总函数就不会返回报告。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">增加一条观测记录</span></div>
+<p>在有效文件末尾添加 <code>d,&quot;Ridge, West&quot;,15</code>。写出两个站各自的次数、分钟数以及两项总数。分钟数相等会改变站名顺序吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个站现在各有两条记录。第一个站共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>15</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">30+15=45</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span></span></span></span> 分钟，另一个站共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">25+20=45</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span></span></span></span> 分钟。合计四次观测、90 分钟。排序依据是站名，所以分钟数相等并无影响。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">一个迭代器，遍历两次</span></div>
+<p>设 <code>it</code> 依次交出原来的三条观测记录，只能遍历一次。有人先计算 <code>sum(1 for item in it)</code>，再计算 <code>sum(item.minutes for item in it)</code>。预测两个结果，并给出不必存下全部记录的改法。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>结果为 3 和 0。计数耗尽了迭代器，第二次面对的是空输入，求和结果为零。应在同一个循环内更新记录数和分钟数。如果报告要分站列出结果，就为每个站分别累计。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">设计能查出错误的测试</span></div>
+<p>某个有缺陷的报告程序把排好序的站名与未排序的值配对。给出能暴露错误的最小输入。为什么只检查倒序输入或只检查总数都可能漏掉这个错误？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>先给 <code>Z</code> 站记 2 分钟，再给 <code>A</code> 站记 7 分钟。排序后的站名分别配上 2 和 7，排在首位的站本应得到 7 分钟，却得到了 2 分钟。反转输入后，插入顺序恰好与显示顺序相同，两种输入的总数也都是 9。应在两种顺序下分别按站名核对明确的预期值。只有一个站时不可能暴露对调问题。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>对于重复出现的键，哪种操作能得到正确的总时长？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">在站名下保存最新一条记录的分钟数</button></li><li><button type="button" class="quiz-opt" data-i="1">统计不同站名的数量</button></li><li><button type="button" class="quiz-opt" data-i="2">在该站已累计的时长上加上这次的分钟数</button></li></ol><div class="quiz-expl" hidden>同一个站可以有多次观测，每次的时长都要计入。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>完整遍历时，严格配对能检测出什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">长度不相等</button></li><li><button type="button" class="quiz-opt" data-i="1">某一列的次序被打乱</button></li><li><button type="button" class="quiz-opt" data-i="2">站名拼写错误</button></li></ol><div class="quiz-expl" hidden>它检查两边是否同时结束，无法推断各个元素的含义。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么要用明确的逐站预期值检查全部六种次序？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">说明读取器可以接受所有可能的 CSV 文件</button></li><li><button type="button" class="quiz-opt" data-i="1">在这个例子中同时检测结果是否依赖输入次序，以及具体数值是否正确</button></li><li><button type="button" class="quiz-opt" data-i="2">证明以后所有的报告都正确</button></li></ol><div class="quiz-expl" hidden>排列改变了各站出现的先后顺序。单独给出的预期报告还能查出每次都以相同方式出错的结果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">迭代器、生成器与最后一条记录</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">把生成报告的程序做成 Python 命令</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

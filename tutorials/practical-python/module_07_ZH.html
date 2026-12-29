@@ -1,0 +1,175 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>综合项目 · 保留上一次的有效报告 · Python 实践编程</title>
+  <meta name="description" content="新日志的前两条观测记录都有效，第三条却有格式错误。志愿者打开昨天的报告，发现文件已经空了。找出清空报告的那一行，改变新结果对读者可见的时机，再测试修改是否奏效。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Python 实践编程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把一行文本转换为观测记录<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>读取 CSV 文件，定位出错的记录<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>迭代器、生成器与最后一条记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>单遍汇总，按站名排序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把生成报告的程序做成 Python 命令<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>从另一个进程测试命令<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>综合项目 · 保留上一次的有效报告<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">明确哪些内容必须保留</span></a><a href="#truncate"><span class="num">2</span><span class="side-t">找出第一个不可逆的步骤</span></a><a href="#stage"><span class="num">3</span><span class="side-t">给草稿另取一个名字</span></a><a href="#acceptance"><span class="num">4</span><span class="side-t">运行交付的命令</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Python 速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="practical-python-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Python 实践编程 · 构建并测试命令行工具</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>综合项目 · 保留上一次的有效报告</h1>
+  <p class="module-lead">新日志的前两条观测记录都有效，第三条却有格式错误。志愿者打开昨天的报告，发现文件已经空了。找出清空报告的那一行，改变新结果对读者可见的时机，再测试修改是否奏效。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6，尤其是惰性验证和命令行测试</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>解释为什么读到文件末尾才发现的错误也可能毁掉原有报告</li><li>先写临时文件，并指出哪一步才会替换原文件</li><li>在新目录中通过输入、输出和退出状态验收交付的程序</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>明确哪些内容必须保留</h2></div>
+<p>天文社手里有一份昨晚的有效报告。新日志最后一项写成了 <code>2O</code>，志愿者误把数字零写成了大写字母 O。前两条记录都有效。如果程序读了三条记录，却只汇总前两条，得到的 55 分钟看起来完全可信，错误可能一直没人发现。我们的规定是拒绝整份输入，让志愿者改正后重新提交。</p>
+<p>这里假设项目目录在本地，只有一个写入者。输入文件只读。成功时，指定的输出文件必须包含完整的 UTF-8 编码的 JSON 文档，末尾有一个换行符。输入有错时，已有报告的每个字节都应保持不变。如果原来没有报告，就不应创建报告。程序将诊断信息写到标准错误流，以状态码 2 退出。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>原先的状态</th>
+<th>要求的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三条有效记录</td>
+<td>有旧报告</td>
+<td>生成完整的新报告，状态码为 0</td>
+</tr>
+<tr>
+<td>只有表头</td>
+<td>有旧报告</td>
+<td>观测次数和总分钟数均为零，观测站列表为空，状态码为 0</td>
+</tr>
+<tr>
+<td>最后一个字段格式错误</td>
+<td>有旧报告</td>
+<td>旧报告不变，状态码为 2</td>
+</tr>
+<tr>
+<td>输入文件不存在</td>
+<td>无报告</td>
+<td>仍无报告，状态码为 2</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="truncate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>找出第一个不可逆的步骤</h2></div>
+<p>很容易写出这样一段程序。先用 <code>&quot;w&quot;</code> 模式打开 <code>trial.json</code>，再调用 <code>summarise(observations(source))</code>，最后写入结果。昨天的数据最早可能在哪一步消失？</p>
+<p>用这种模式打开已有的普通文件时，文件会立即被清空。调用 <code>observations(source)</code> 只是创建生成器。直到 <code>summarise</code> 索取第三条观测记录时，错误才会出现。上下文管理器会在退出时关闭文件，却无法恢复原来的字节。命令行解释器也可能让你犯同样的错误。用 <code>&gt;</code> 把标准输出重定向到已有报告时，文件可能在 Python 启动之前就被清空。</p>
+<p>先算出完整的文档。打开 <code>skylog/__main__.py</code>，从 <code>summarise</code> 一直读到 <code>json.dumps</code> 和 <code>encode</code>。执行到这里时，最后一条记录也已经通过验证。还有一个问题。程序可能只把新文档的一部分写入磁盘就遇到了错误。写入期间也应保持目标文件不变。</p>
+<span class="section-anchor" id="stage"></span>
+<div class="section-header"><span class="section-num">3</span><h2>给草稿另取一个名字</h2></div>
+<p>在目标文件的父目录中创建一个临时目录。这样草稿和目标通常位于同一个文件系统中。将字节写入草稿，关闭文件，再用 <code>Path.replace</code> 替换目标文件。正常离开临时目录的上下文，或因异常而退出时，上下文管理器都会清理留下的文件。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">中断第一次写入，再完成第二次</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def save_report(path: Path, data: bytes) -&gt; None:
+    with TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / &quot;report.json&quot;
+        staged.write_bytes(data)
+        staged.replace(path)
+
+
+with TemporaryDirectory() as work:
+    target = Path(work) / &quot;night.json&quot;
+    original = b'{&quot;minutes&quot;: 40}\n'
+    target.write_bytes(original)
+
+    try:
+        with TemporaryDirectory(dir=target.parent) as folder:
+            staged = Path(folder) / &quot;report.json&quot;
+            staged.write_bytes(b'{&quot;minutes&quot;: ')
+            raise OSError(&quot;simulated interruption&quot;)
+    except OSError as error:
+        print(error)
+    print(target.read_bytes() == original)
+    print([item.name for item in target.parent.iterdir()])
+
+    save_report(target, b'{&quot;minutes&quot;: 75}\n')
+    print(target.read_text(encoding=&quot;utf-8&quot;).strip())">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+
+<span class="py-kw">def</span> <span class="py-def">save_report</span>(path: Path, data: bytes) -&gt; <span class="py-kw">None</span>:
+    <span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>(dir=path.parent) <span class="py-kw">as</span> folder:
+        staged = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;report.json&quot;</span>
+        staged.<span class="py-fn">write_bytes</span>(data)
+        staged.<span class="py-fn">replace</span>(path)
+
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> work:
+    target = <span class="py-fn">Path</span>(work) / <span class="py-str">&quot;night.json&quot;</span>
+    original = <span class="py-str">b'{&quot;minutes&quot;: 40}\n'</span>
+    target.<span class="py-fn">write_bytes</span>(original)
+
+    <span class="py-kw">try</span>:
+        <span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>(dir=target.parent) <span class="py-kw">as</span> folder:
+            staged = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;report.json&quot;</span>
+            staged.<span class="py-fn">write_bytes</span>(<span class="py-str">b'{&quot;minutes&quot;: '</span>)
+            <span class="py-kw">raise</span> <span class="py-fn">OSError</span>(<span class="py-str">&quot;simulated interruption&quot;</span>)
+    <span class="py-kw">except</span> OSError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)
+    <span class="py-bi">print</span>(target.<span class="py-fn">read_bytes</span>() == original)
+    <span class="py-bi">print</span>([item.name <span class="py-kw">for</span> item <span class="py-kw">in</span> target.parent.<span class="py-fn">iterdir</span>()])
+
+    <span class="py-fn">save_report</span>(target, <span class="py-str">b'{&quot;minutes&quot;: 75}\n'</span>)
+    <span class="py-bi">print</span>(target.<span class="py-fn">read_text</span>(encoding=<span class="py-str">&quot;utf-8&quot;</span>).<span class="py-fn">strip</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>simulated interruption
+True
+['night.json']
+{&quot;minutes&quot;: 75}</code></pre></div>
+</div>
+<p>这里用简短的文档单独考察文件操作。第一次尝试只写了一部分就失败了。旧内容保持不变，目录里只剩下 <code>night.json</code>。第二次尝试调用了与完整命令相同的保存函数。替换完成后，再打开这个文件名，读到的就是新文档。</p>
+<p>在支持原子替换的本地文件系统中，读者打开目标文件时，要么看到旧文件，要么看到替换后的文件。先前已经打开的文件句柄仍可能指向旧文件。仅靠这种方法无法保证断电后的数据持久性，无法协调多个写入者，也无法保证新文件沿用原文件的权限。如果在替换<strong>之后</strong>才出错，即使调用者没有收到成功消息，磁盘上也可能已有完整的新报告。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="save-report"></div><div class="widget-caption">
+<p>比较三种保存报告的办法。这里假设三种程序都会捕获输入和写入错误，失败时以状态码 2 退出。先试试最后一条记录有误，再试试只写了一部分就出错。哪些办法在<strong>两种情形下</strong>都能保住昨天的报告？把初始条件改成原来没有文件，再试一次。图中列出每一步之后的文件状态，假设所示内容已经写入文件，清理操作也能成功。</p>
+</div></div>
+<p>先验证全部输入，可以防止错误记录导致报告被清空。只有先写草稿的办法还能在写入中途出错时保护目标文件。最后一步的适用条件见<a href="https://docs.python.org/3.10/library/os.html#os.replace" target="_blank" rel="noopener">文件替换操作</a>和<a href="https://docs.python.org/3.10/library/pathlib.html#pathlib.Path.replace" target="_blank" rel="noopener">路径接口</a>。</p>
+<span class="section-anchor" id="acceptance"></span>
+<div class="section-header"><span class="section-num">4</span><h2>运行交付的命令</h2></div>
+<p>将<a href="skylog.zip">完整的 Skylog 项目</a>解压到新目录，在含有 <code>skylog</code>、<code>tests</code> 和 <code>examples</code> 的目录下打开终端。请使用 Python 3.10 或更高版本。以下命令用 <code>python</code> 表示该解释器。如果 <code>trial.json</code> 已存在，请换一个没用过的试验文件名。逐行执行以下命令。</p>
+<pre class="code"><code class="language-text">python -m skylog examples/night.csv
+python -m unittest discover -s tests
+python -m skylog examples/night.csv --output trial.json
+python -m skylog examples/bad.csv --output trial.json
+</code></pre>
+<ol>
+<li>将第一次输出与 <code>examples/expected.json</code> 比较。另行计算总数。观测站 <code>Ridge, West</code> 有一条记录，时长为 30 分钟。<code>西湖</code> 有两条，时长分别为 25 分钟和 20 分钟。共观测三次，合计 75 分钟。</li>
+<li>检查测试是否通过。找出那个先在旧报告中写入一段易于辨认的字节序列的测试。如果只比较解析后的 JSON，就可能漏掉换行符的变化。再打开 <code>tests/test_save.py</code>。测试会暂时把 <code>Path.write_bytes</code> 替换成一个写入四个字节就抛出异常的函数，这样就能直接检验项目中的保存函数在写入失败时的行为。</li>
+<li>第三条命令保存报告，屏幕上不会打印报告内容。打开 <code>trial.json</code>，保留一份内容以便比较。</li>
+<li>第四条命令应当失败，给出 <code>skylog: line 4: minutes must use digits 0 to 9</code>。退出状态码为 2。最后一个字段以字母结尾。重新打开报告，检查它与前一次的结果是否逐字节相同。</li>
+</ol>
+<p>如果报告变了，请检查 <code>main</code> 中各个调用的顺序。如果看到了 Python 的异常回溯，请检查命令行入口漏掉了哪种异常。如果 Python 找不到包，先检查当前工作目录，再考虑是否需要修改导入语句。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">文件为空还是缺少记录？</span></div>
+<p>只有表头的日志会替换昨天的报告，零字节文件却会让昨天的报告保留下来。为什么要区分两者？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>表头说明文件采用了预期的数据结构，而数据记录可以为零条。空文件连表头也没有，因此程序将其视为无效输入。也可以规定至少要有一条记录，但那样就需要修改验收表和相关测试。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">识别误导性的成功</span></div>
+<p>同伴用有错误的输入做测试。原有报告中的总数恰好等于前两条记录的合计。测试只检查最后的总数是否为 55 分钟。举出两种程序出错却仍能通过测试的情况。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>程序可能只保存了前两条记录的汇总，也可能悄悄接受输入却什么都没做。先写入一段易于区分的字节，运行后逐字节对比，同时检查退出状态和两个输出流。还要增加一个成功替换报告的用例，以免从不写入文件的程序通过测试。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">重新运行能说明什么？</span></div>
+<p>替换已经完成，但志愿者还没看到退出状态就关闭了终端。假设输入不变，也没有其他人写入该文件。重新运行命令能确认什么？还有什么无法得知？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>重新运行成功后，在相同的格式规则下可以得到内容相同的报告，再与预期文档比较。仅凭这个结果无法得知第一次尝试是否完成、文件名指向的文件被替换了几次，或是否有人读过旧版本。要审计每次尝试，需要另外保留记录。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪一步可能在读取第一条观测记录之前就清空旧内容？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">创建生成器</button></li><li><button type="button" class="quiz-opt" data-i="1">用 <code>&quot;w&quot;</code> 模式打开目标文件</button></li><li><button type="button" class="quiz-opt" data-i="2">对观测站名称排序</button></li></ol><div class="quiz-expl" hidden>打开文件时就可能将它清空。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么把临时目录建在报告所在的目录中？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">让草稿和目标位于同一个文件系统中</button></li><li><button type="button" class="quiz-opt" data-i="1">让程序自动对观测记录排序</button></li><li><button type="button" class="quiz-opt" data-i="2">保证断电后报告仍然存在</button></li></ol><div class="quiz-expl" hidden>跨文件系统的替换可能失败。持久性需要另行考虑。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>写入在替换之前失败了。下列哪项断言最能说明旧报告得到了保留？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">文件路径仍然存在</button></li><li><button type="button" class="quiz-opt" data-i="1">文件长度不变</button></li><li><button type="button" class="quiz-opt" data-i="2">文件内容与事先保存的内容逐字节相同</button></li></ol><div class="quiz-expl" hidden>两份内容不同的文档可能具有相同的长度。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">从另一个进程测试命令</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

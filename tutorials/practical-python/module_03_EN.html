@@ -1,0 +1,333 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Iterators, generators and the last row · Practical Python</title>
+  <meta name="description" content="The first two observations pass every check. A mistake in the last one should still stop the report. Follow a request for a single record through Skylog and see exactly when the reader can promise success.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="practical-python" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Practical Python</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a row of text into an observation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Read a CSV file and locate a bad record<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Iterators, generators and the last row<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Count once and sort by station<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Turn the report into a Python command<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Test the command from another process<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project · Keep the last good report<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#pull"><span class="num">1</span><span class="side-t">Who asks for the next record?</span></a><a href="#yield"><span class="num">2</span><span class="side-t">Pause a function at yield</span></a><a href="#lifetime"><span class="num">3</span><span class="side-t">A file can stay open across a pause</span></a><a href="#validation"><span class="num">4</span><span class="side-t">Catch errors where work happens</span></a><a href="#space"><span class="num">5</span><span class="side-t">What remains in memory?</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Python quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="practical-python-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Practical Python · Process a stream</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Iterators, generators and the last row</h1>
+  <p class="module-lead">The first two observations pass every check. A mistake in the last one should still stop the report. Follow a request for a single record through Skylog and see exactly when the reader can promise success.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Parsing one observation and reading CSV files with a context manager</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Predict when a generator runs, suspends and finishes</li><li>Catch errors during iteration and release a file after a short preview</li><li>Detect repeated identifiers and account for the memory that takes</li></ul></section>
+  <div class="content"><span class="section-anchor" id="pull"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Who asks for the next record?</h2></div>
+<p>The club wants to preview the first observation in <code>examples/night.csv</code> before processing the night. The identifiers in file order are <code>b</code>, <code>a</code> and <code>c</code>. If previewing advances the same reader you later give to the report, the report silently loses 25 minutes. You will get a plausible total of 50.</p>
+<p>An <strong>iterable</strong> can supply an iterator through <code>iter</code>. An <strong>iterator</strong> is a cursor with a current position. A call to <code>next</code> asks for one item and advances that position. At the end it raises <code>StopIteration</code>. A <code>for</code> loop obtains the iterator once, then keeps asking for items until the iterator signals that it is finished. Other exceptions normally propagate to the caller.</p>
+<p>A list can supply a new iterator from the start each time. For an iterator <code>it</code>, however, <code>iter(it) is it</code>. Giving it another name shares the position. The two callers take turns consuming one sequence.</p>
+<div class="box box-example"><div class="box-label">Example 3.1<span class="box-title">A preview and a report</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>Suppose <code>it = iter([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;])</code>. The preview calls <code>next(it)</code> and gets <code>&quot;b&quot;</code>. The report calls <code>list(it)</code> and gets <code>[&quot;a&quot;, &quot;c&quot;]</code>. A second call to <code>list(it)</code> gives <code>[]</code>. To keep all three, open a fresh reader for the report or arrange for the previewed item to be processed too. Opening a file twice assumes its contents stay unchanged between reads.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="stream-preview"></div><div class="widget-caption">
+<p>Preview two rows. Can you recover all 75 minutes while reading each data row only once? Count how many records you have to keep until the report starts.</p>
+</div></div>
+<span class="section-anchor" id="yield"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Pause a function at yield</h2></div>
+<p>A function containing <code>yield</code> in its own body is a <strong>generator function</strong>. Calling it constructs a generator iterator. Python evaluates the call arguments immediately, but execution of the function body waits for the first request. At <code>yield label</code> the consumer gets the value and the function keeps its locals and place in the loop. The next request resumes immediately after that statement. Reaching the end finishes the iterator.</p>
+<p>For an ordinary traversal, <code>yield from</code> asks another iterable for its elements in turn. Here a club submits two batches. The second ends with a repeated identifier. Predict whether the first batch is checked before the word <code>created</code> appears. See the <a href="https://docs.python.org/3.10/reference/expressions.html#yield-expressions" target="_blank" rel="noopener">Python reference on yield expressions</a>.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Trace two batches through one duplicate check</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def audited(labels):
+    seen = set()
+    for label in labels:
+        print(&quot;checking&quot;, label)
+        if label in seen:
+            raise ValueError(f&quot;duplicate {label}&quot;)
+        seen.add(label)
+        yield label
+
+def batches():
+    yield from [&quot;b&quot;, &quot;a&quot;]
+    yield from [&quot;c&quot;, &quot;b&quot;]
+
+stream = audited(batches())
+print(&quot;created&quot;, iter(stream) is stream)
+print(&quot;first&quot;, next(stream))
+try:
+    for label in stream:
+        print(&quot;accepted&quot;, label)
+except ValueError as error:
+    print(&quot;rejected&quot;, error)
+print(&quot;remaining&quot;, list(stream))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">audited</span>(labels):
+    seen = <span class="py-bi">set</span>()
+    <span class="py-kw">for</span> label <span class="py-kw">in</span> labels:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;checking&quot;</span>, label)
+        <span class="py-kw">if</span> label <span class="py-kw">in</span> seen:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">f&quot;duplicate {label}&quot;</span>)
+        seen.<span class="py-fn">add</span>(label)
+        <span class="py-kw">yield</span> label
+
+<span class="py-kw">def</span> <span class="py-def">batches</span>():
+    <span class="py-kw">yield</span> <span class="py-kw">from</span> [<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;a&quot;</span>]
+    <span class="py-kw">yield</span> <span class="py-kw">from</span> [<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;b&quot;</span>]
+
+stream = <span class="py-fn">audited</span>(<span class="py-fn">batches</span>())
+<span class="py-bi">print</span>(<span class="py-str">&quot;created&quot;</span>, <span class="py-bi">iter</span>(stream) <span class="py-kw">is</span> stream)
+<span class="py-bi">print</span>(<span class="py-str">&quot;first&quot;</span>, <span class="py-bi">next</span>(stream))
+<span class="py-kw">try</span>:
+    <span class="py-kw">for</span> label <span class="py-kw">in</span> stream:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;accepted&quot;</span>, label)
+<span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+    <span class="py-bi">print</span>(<span class="py-str">&quot;rejected&quot;</span>, error)
+<span class="py-bi">print</span>(<span class="py-str">&quot;remaining&quot;</span>, <span class="py-bi">list</span>(stream))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>created True
+checking b
+first b
+checking a
+accepted a
+checking c
+accepted c
+checking b
+rejected duplicate b
+remaining []</code></pre></div>
+<p>The expression inside the first preview print has to finish before the print can run. That explains why <code>checking b</code> precedes <code>first b</code>. The subsequent loop resumes at the second identifier. The final <code>b</code> triggers an exception before it can be yielded. Once that exception has escaped the generator, further requests find it exhausted.</p>
+</div>
+<p>The order of the functions matters. Calling <code>audited</code> once around both batches gives them one shared set. Calling it separately for each batch would miss this duplicate. The project checks uniqueness within each input file. For a multi-file import, decide whether identifiers are local to a file or unique across the entire import before choosing where to put the set.</p>
+<span class="section-anchor" id="lifetime"></span>
+<div class="section-header"><span class="section-num">3</span><h2>A file can stay open across a pause</h2></div>
+<p>In <code>skylog/reader.py</code>, the <code>with</code> block encloses the loop and the yield statement. When the generator suspends inside that block, the file stays open. The CSV reader can therefore continue from the right place. Returning a bare CSV reader from inside a file context would close its source before the caller could read it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What the caller knows</th>
+<th>File in this reader</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Construct the generator</td>
+<td>The arguments were evaluated</td>
+<td>Still unopened</td>
+</tr>
+<tr>
+<td>Receive one item</td>
+<td>The header and this prefix passed</td>
+<td>Open while suspended</td>
+</tr>
+<tr>
+<td>Ask again after the final item</td>
+<td>Normal exhaustion confirms the whole input passed</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>A validation error escapes</td>
+<td>Earlier items may already have been consumed</td>
+<td>Closed on leaving the block</td>
+</tr>
+<tr>
+<td>Stop a loop early with a live reference</td>
+<td>Unread input remains unchecked</td>
+<td>May still be open</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>break</code> exits the consumer’s loop. It does not promise to close a suspended generator. For a preview, <a href="https://docs.python.org/3.10/library/contextlib.html#contextlib.closing" target="_blank" rel="noopener">contextlib.closing</a> calls its <code>close()</code> method on exit. This lets the generator unwind the file context without requesting any more records. This pattern requires an object with a close method, which the generator here provides.</p>
+<span class="section-anchor" id="validation"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Catch errors where work happens</h2></div>
+<p>The next lab combines the project’s <code>parse_row</code> and <code>observations</code> functions in one standalone script. The first input matches the supplied night. The second matches <code>examples/bad.csv</code>, where <code>2O</code> ends in a capital letter. The third adds a record whose identifier becomes <code>b</code> after whitespace is stripped. Read the driver at the bottom first. Which operation would fail if the file were still missing?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Preview, exhaust and reject three versions of the night</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import csv
+from collections.abc import Iterator
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+class LogError(ValueError):
+    &quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;
+
+
+@dataclass(frozen=True)
+class Observation:
+    identifier: str
+    station: str
+    minutes: int
+
+
+def parse_row(fields: list[str]) -&gt; Observation:
+    if len(fields) != 3:
+        raise LogError(&quot;expected three fields&quot;)
+    identifier, station, raw = (field.strip() for field in fields)
+    if not identifier or not station:
+        raise LogError(&quot;id and station must be non-empty&quot;)
+    if not (raw.isascii() and raw.isdecimal()):
+        raise LogError(&quot;minutes must use digits 0 to 9&quot;)
+
+    # Bound the size of the conversion, including on Python versions with no digit limit.
+    digits = raw.lstrip(&quot;0&quot;) or &quot;0&quot;
+    if len(digits) &gt; 4 or not 1 &lt;= int(digits) &lt;= 1440:
+        raise LogError(&quot;minutes must be between 1 and 1440&quot;)
+    return Observation(identifier, station, int(digits))
+
+
+def observations(path: Path) -&gt; Iterator[Observation]:
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as source:
+        rows = csv.reader(source, strict=True)
+        try:
+            if next(rows, None) != [&quot;id&quot;, &quot;station&quot;, &quot;minutes&quot;]:
+                raise LogError(&quot;expected the header id,station,minutes&quot;)
+            seen = set()
+            for fields in rows:
+                if not fields:  # A blank line. A record such as ,, has three empty fields.
+                    continue
+                item = parse_row(fields)
+                if item.identifier in seen:
+                    raise LogError(f&quot;duplicate id {item.identifier!r}&quot;)
+                seen.add(item.identifier)
+                yield item
+        except (csv.Error, LogError) as error:
+            raise LogError(f&quot;line {rows.line_num}: {error}&quot;) from error
+
+
+night = &quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,20\n&quot;
+bad = &quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,2O\n&quot;
+duplicate = night + &quot; b ,Hill,4\n&quot;
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / &quot;night.csv&quot;
+    pending = observations(path)
+    assert not path.exists()
+    path.write_bytes(night.encode(&quot;utf-8&quot;))
+    with closing(pending) as preview:
+        print(&quot;preview&quot;, next(preview).identifier)
+    print(&quot;after close&quot;, next(pending, None))
+
+    for text in [night, bad, duplicate]:
+        path.write_bytes(text.encode(&quot;utf-8&quot;))
+        accepted = []
+        try:
+            for item in observations(path):
+                accepted.append(item.identifier)
+        except LogError as error:
+            print(accepted, &quot;failed&quot;, error)
+        else:
+            print(accepted, &quot;complete&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> csv
+<span class="py-kw">from</span> collections.abc <span class="py-kw">import</span> Iterator
+<span class="py-kw">from</span> contextlib <span class="py-kw">import</span> closing
+<span class="py-kw">from</span> dataclasses <span class="py-kw">import</span> dataclass
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+
+
+<span class="py-kw">class</span> <span class="py-def">LogError</span>(ValueError):
+    <span class="py-str">&quot;&quot;&quot;A problem with a log's format or contents.&quot;&quot;&quot;</span>
+
+
+@<span class="py-fn">dataclass</span>(frozen=<span class="py-kw">True</span>)
+<span class="py-kw">class</span> <span class="py-def">Observation</span>:
+    identifier: str
+    station: str
+    minutes: int
+
+
+<span class="py-kw">def</span> <span class="py-def">parse_row</span>(fields: list[str]) -&gt; Observation:
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(fields) != <span class="py-num">3</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected three fields&quot;</span>)
+    identifier, station, raw = (field.<span class="py-fn">strip</span>() <span class="py-kw">for</span> field <span class="py-kw">in</span> fields)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> identifier <span class="py-kw">or</span> <span class="py-kw">not</span> station:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;id and station must be non-empty&quot;</span>)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> (raw.<span class="py-fn">isascii</span>() <span class="py-kw">and</span> raw.<span class="py-fn">isdecimal</span>()):
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must use digits 0 to 9&quot;</span>)
+
+    <span class="py-com"># Bound the size of the conversion, including on Python versions with no digit limit.</span>
+    digits = raw.<span class="py-fn">lstrip</span>(<span class="py-str">&quot;0&quot;</span>) <span class="py-kw">or</span> <span class="py-str">&quot;0&quot;</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(digits) &gt; <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">1</span> &lt;= <span class="py-bi">int</span>(digits) &lt;= <span class="py-num">1440</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;minutes must be between 1 and 1440&quot;</span>)
+    <span class="py-kw">return</span> <span class="py-fn">Observation</span>(identifier, station, <span class="py-bi">int</span>(digits))
+
+
+<span class="py-kw">def</span> <span class="py-def">observations</span>(path: Path) -&gt; Iterator[Observation]:
+    <span class="py-kw">with</span> path.<span class="py-bi">open</span>(encoding=<span class="py-str">&quot;utf-8&quot;</span>, newline=<span class="py-str">&quot;&quot;</span>) <span class="py-kw">as</span> source:
+        rows = csv.<span class="py-fn">reader</span>(source, strict=<span class="py-kw">True</span>)
+        <span class="py-kw">try</span>:
+            <span class="py-kw">if</span> <span class="py-bi">next</span>(rows, <span class="py-kw">None</span>) != [<span class="py-str">&quot;id&quot;</span>, <span class="py-str">&quot;station&quot;</span>, <span class="py-str">&quot;minutes&quot;</span>]:
+                <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">&quot;expected the header id,station,minutes&quot;</span>)
+            seen = <span class="py-bi">set</span>()
+            <span class="py-kw">for</span> fields <span class="py-kw">in</span> rows:
+                <span class="py-kw">if</span> <span class="py-kw">not</span> fields:  <span class="py-com"># A blank line. A record such as ,, has three empty fields.</span>
+                    <span class="py-kw">continue</span>
+                item = <span class="py-fn">parse_row</span>(fields)
+                <span class="py-kw">if</span> item.identifier <span class="py-kw">in</span> seen:
+                    <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">f&quot;duplicate id {item.identifier!r}&quot;</span>)
+                seen.<span class="py-fn">add</span>(item.identifier)
+                <span class="py-kw">yield</span> item
+        <span class="py-kw">except</span> (csv.Error, LogError) <span class="py-kw">as</span> error:
+            <span class="py-kw">raise</span> <span class="py-fn">LogError</span>(<span class="py-str">f&quot;line {rows.line_num}: {error}&quot;</span>) <span class="py-kw">from</span> error
+
+
+night = <span class="py-str">&quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,20\n&quot;</span>
+bad = <span class="py-str">&quot;id,station,minutes\nb,西湖,25\na,\&quot;Ridge, West\&quot;,30\nc,西湖,2O\n&quot;</span>
+duplicate = night + <span class="py-str">&quot; b ,Hill,4\n&quot;</span>
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> folder:
+    path = <span class="py-fn">Path</span>(folder) / <span class="py-str">&quot;night.csv&quot;</span>
+    pending = <span class="py-fn">observations</span>(path)
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> path.<span class="py-fn">exists</span>()
+    path.<span class="py-fn">write_bytes</span>(night.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(pending) <span class="py-kw">as</span> preview:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;preview&quot;</span>, <span class="py-bi">next</span>(preview).identifier)
+    <span class="py-bi">print</span>(<span class="py-str">&quot;after close&quot;</span>, <span class="py-bi">next</span>(pending, <span class="py-kw">None</span>))
+
+    <span class="py-kw">for</span> text <span class="py-kw">in</span> [night, bad, duplicate]:
+        path.<span class="py-fn">write_bytes</span>(text.<span class="py-fn">encode</span>(<span class="py-str">&quot;utf-8&quot;</span>))
+        accepted = []
+        <span class="py-kw">try</span>:
+            <span class="py-kw">for</span> item <span class="py-kw">in</span> <span class="py-fn">observations</span>(path):
+                accepted.<span class="py-fn">append</span>(item.identifier)
+        <span class="py-kw">except</span> LogError <span class="py-kw">as</span> error:
+            <span class="py-bi">print</span>(accepted, <span class="py-str">&quot;failed&quot;</span>, error)
+        <span class="py-kw">else</span>:
+            <span class="py-bi">print</span>(accepted, <span class="py-str">&quot;complete&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>preview b
+after close None
+['b', 'a', 'c'] complete
+['b', 'a'] failed line 4: minutes must use digits 0 to 9
+['b', 'a', 'c'] failed line 5: duplicate id 'b'</code></pre></div>
+<p>The call that creates <code>pending</code> succeeds even before the file exists. The first <code>next</code> opens it. Were it still absent, that request would raise <code>FileNotFoundError</code>. The preview exits after one item and closes its reader. Each full run then uses a fresh generator.</p>
+<p>The diagnostic list <code>accepted</code> records which values were delivered. It exists to make the timing visible. In the second run, both earlier values reached the loop before the error on line 4. In the third, the entire original night arrived before the duplicate on line 5. When the <code>try</code> block completes normally, Python runs the associated <code>else</code> block. This loop has no early exit, so that completion means the file has been consumed.</p>
+</div>
+<p>Wrap consumption in the error handler. A handler around the generator call alone misses deferred failures. The reader wraps CSV format and validation errors as <code>LogError</code> with <code>rows.line_num</code>, the number of physical lines consumed by the CSV reader. A quoted record may span several lines. The project lets file and decoding errors propagate separately. Text decoding can read ahead, so an encoding fault can surface earlier than the request for its apparent row.</p>
+<span class="section-anchor" id="space"></span>
+<div class="section-header"><span class="section-num">5</span><h2>What remains in memory?</h2></div>
+<p>At each yield, <code>seen</code> contains exactly the identifiers of the earlier records and the one now being delivered. Start with the empty set. A repeated identifier raises before delivery. A new one is added before the pause. These two cases preserve the rule at every successful yield. The comparison uses the stripped spelling and remains case-sensitive.</p>
+<p>For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> accepted rows with distinct identifiers, the set contains <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> entries while suspended after the last yield. With bounded identifier lengths, its storage grows as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">O(n)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> With variable lengths, also count the characters retained. Add the current record, input buffers and whatever the consumer saves. The lab’s diagnostic list adds another growing collection. A one-pass report can avoid that list, but the reader still has to remember the identifiers. A check limited to recent rows would change which files are accepted.</p>
+<p>In Module 4 the consumer will build totals as rows arrive. Keep those totals private until normal exhaustion. If a later record fails, no partial report should reach the club.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two names, one position</span></div>
+<p>Start with <code>it = iter([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;])</code> and <code>alias = it</code>. Evaluate <code>next(alias)</code>, <code>list(it)</code> and <code>next(alias, None)</code> in that order.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The first call returns <code>&quot;b&quot;</code>. The second collects <code>[&quot;a&quot;, &quot;c&quot;]</code> and exhausts the shared iterator. The last call returns the supplied default <code>None</code>. The default handles exhaustion only.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Locate a late duplicate</span></div>
+<p>The header is on line 1. A valid record with identifier <code>r</code> spans lines 2 and 3 because its quoted station contains a newline. Line 4 is blank. Line 5 contains <code> r ,Hill,7</code>. How many records are delivered, and what should the diagnostic say?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only the first record is delivered. The blank line contributes to the physical line count but yields no observation. Trimming the second identifier exposes the repetition. The diagnostic is <code>line 5: duplicate id 'r'</code>.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">One preview, one pass</span></div>
+<p>Reopening the file is forbidden. The preview must show the first record if present, and the report must count it once. How would you handle an empty body, a cancelled preview and a bad last row?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Inside a closing context, request <code>first = next(stream, None)</code>. No valid observation is <code>None</code>, so the sentinel identifies an empty body. In that case summarise an empty iterable. Otherwise show the first item. On cancellation leave the context without publishing. To continue, pass <code>itertools.chain((first,), stream)</code> to the report. This prefixes one saved item to the unread remainder. The original generator still remembers the first identifier. Publish only after the report returns successfully.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>When does this reader attempt to open its file?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">When the generator function is defined</button></li><li><button type="button" class="quiz-opt" data-i="1">When the first item is requested</button></li><li><button type="button" class="quiz-opt" data-i="2">After the first item reaches the caller</button></li></ol><div class="quiz-expl" hidden>The open operation is in the generator body before the first yield.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>A preview receives one record and closes the generator. What has been established?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The header and first delivered record passed validation</button></li><li><button type="button" class="quiz-opt" data-i="1">All remaining identifiers are unique</button></li><li><button type="button" class="quiz-opt" data-i="2">The file contains exactly one record</button></li></ol><div class="quiz-expl" hidden>Closing releases the resource without checking the rest.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A file has a million distinct identifiers but only two stations. Which structure needs one entry for each record?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The three field names in the header</button></li><li><button type="button" class="quiz-opt" data-i="1">The two station totals</button></li><li><button type="button" class="quiz-opt" data-i="2">The reader’s set of identifiers</button></li></ol><div class="quiz-expl" hidden>Rejecting a repeat anywhere in the file requires the reader to remember even the earliest identifiers.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Read a CSV file and locate a bad record</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Count once and sort by station</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
