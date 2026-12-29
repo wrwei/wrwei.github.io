@@ -265,6 +265,8 @@ parallelism = ParallelismConfig(
 training = TrainingConfig(num_tokens_per_microbatch_per_dp_rank=8192)   # x 16 micro-batches x 128 = 16.8M tokens
 ```
 
+运行前请先核对系统环境。使用 macOS 时，按[下方的启动说明](#mac-launch)修改下载脚本。
+
 ::: compute 一个模型的四种拆分，对照单个进程检查
 第一个代码块是本项目的数据代码，第二个是它的模型、训练和启动代码，都原样复制自 `core.py`。第三个是本课的代码。它构建一个四个块、不绑定嵌入的模型，在一个进程中用 AdamW 训练六步，作为参照。然后在使用 gloo 后端、以 fork 方式创建的子进程中：(1) 在两个 rank 上按第一节的三种计划做张量并行，用 `CommBytes`（一个同时累加字节数的 `CommDebugMode`）统计一次前向和反向传播中的每一次集合通信，并用本项目的 `train` 在 Megatron 计划和序列并行计划下训练；(2) 在两个 rank 上用 `ScheduleGPipe`、`Schedule1F1B` 和 `ScheduleInterleaved1F1B` 做流水线并行，最后一种在每个 rank 上放两个各含一个块的阶段，统计每次发送的字节数，其中 `Stage`（`test_core.py` 中有一个两阶段的版本）和 `clip_pipeline` 是新加的；(3) 气泡：由 GPipe 和 1F1B 的模拟时间线以及 PyTorch 自己的交错动作列表得出，并与公式对照；(4) 在四个 rank 组成的 $2\times2$ 网格上同时使用 FSDP 和带序列并行的张量并行。每种拆分给出的损失都必须与参照相差不超过 $10^{-4}$。在检查器中子进程无法打印，所以工作函数返回结果，由父进程打印。它不打印任何计时，在本机上约需 25 秒。
 ```python
@@ -1192,6 +1194,66 @@ loader = OnGPU(data.train, tc.batch_size, cfg.context, seed=1, rank=mesh["dp"].g
 with loss_parallel():
     train(model, make_optimizer(model, tc), loader, tc, log_every=10, print_log=dist.get_rank() == 0)
 ```
+
+## 在 macOS 上启动本模块的实验 {#mac-launch}
+
+本模块的 CPU 实验让多个进程在本机通信。下载的 `module_07.py` 采用 `fork`，先在父进程中准备数据，再由子进程继承状态。在 macOS 上，即使单进程的损失值已经打印出来，子进程仍可能卡住或崩溃。[Python 的多进程指南](https://docs.python.org/zh-cn/3/library/multiprocessing.html#contexts-and-start-methods)解释了为什么 macOS 默认使用 `spawn`。在支持 `fork` 的 Linux 环境中，可以继续使用下载脚本中的启动器。
+
+要在 Mac 上复现实验，请解压代码包，在同一目录复制一份 `module_07.py`，命名为 `module_07_mac.py`。使用 Python 3.12、PyTorch 2.16.0、NumPy 和 tokenizers 0.23.3。在副本中作两处修改。
+
+1. 用下方的两个顶层函数替换原来的整个 `launch` 函数。`spawn` 启动的解释器需要能按名称找到工作函数，不能直接使用原来的嵌套函数。`lo0` 是本例使用的 macOS 回环接口。
+2. 保留文件顶层的 `data = prepare_data()` 及其后的配置语句。在它们后面、顶层的 `torch.manual_seed(0)` 之前添加一行 `if __name__ == "__main__":`。从这条随机种子语句到文件结尾全部缩进四个空格。这样各子进程会各自准备相同的数据，但不会递归启动整套实验。
+
+```python norun
+def run_rank(rank, world_size, fn, args, queue):
+    try:
+        torch.set_num_threads(1)
+        dist.init_process_group(
+            "gloo", rank=rank, world_size=world_size,
+            timeout=datetime.timedelta(seconds=60))
+        try:
+            result = to_numpy(fn(rank, world_size, *args))
+        finally:
+            dist.destroy_process_group()
+        queue.put((rank, result, None))
+    except Exception:
+        queue.put((rank, None, traceback.format_exc()))
+
+
+def launch(fn, world_size, *args, port=None):
+    os.environ.update(MASTER_ADDR="127.0.0.1",
+                      MASTER_PORT=str(port or free_port()),
+                      GLOO_SOCKET_IFNAME="lo0",
+                      TOKENIZERS_PARALLELISM="false")
+    ctx = mp.get_context("spawn")
+    queue = ctx.Queue()
+    workers = []
+    results = [None] * world_size
+    try:
+        for rank in range(world_size):
+            process = ctx.Process(target=run_rank,
+                                  args=(rank, world_size, fn, args, queue))
+            process.start()
+            workers.append(process)
+        for _ in workers:
+            rank, value, error = queue.get(timeout=120)
+            if error:
+                raise RuntimeError(f"rank {rank} failed:\n{error}")
+            results[rank] = value
+        for process in workers:
+            process.join(timeout=30)
+            if process.exitcode != 0:
+                raise RuntimeError("worker did not exit cleanly")
+        return results
+    finally:
+        for process in workers:
+            if process.is_alive():
+                process.terminate()
+            process.join()
+        queue.close()
+```
+
+在解压目录中执行 `python module_07_mac.py`，以完整脚本运行。先检查上方的单进程参考损失，再检查张量并行、流水线并行和二维网格的逐步比较是否都为 `True`。重新准备数据会增加启动时间，不能用这次运行的总耗时衡量 GPU 加速比。这个改动仅针对模块 7。
 
 ## 本站相关内容 {#elsewhere}
 

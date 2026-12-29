@@ -265,6 +265,8 @@ parallelism = ParallelismConfig(
 training = TrainingConfig(num_tokens_per_microbatch_per_dp_rank=8192)   # x 16 micro-batches x 128 = 16.8M tokens
 ```
 
+Check your platform before running the example. On macOS follow the [launch instructions below](#mac-launch) to adapt the downloaded script.
+
 ::: compute Four splits of one model, checked against one process
 The first block is the project's data code and the second its model, training and launch code, both copied from `core.py` unchanged. The third is this lesson's. It builds a model of four blocks with untied embeddings and trains it for six AdamW steps in one process, the reference. Then, in forked processes with the gloo backend: (1) tensor parallelism on two ranks under the three plans of the first section, counting every collective of one forward and backward pass with `CommBytes`, a `CommDebugMode` that also adds up bytes, and training under the Megatron and sequence-parallel plans with the project's `train`; (2) pipeline parallelism on two ranks with `ScheduleGPipe`, `Schedule1F1B` and `ScheduleInterleaved1F1B`, the last with two stages of one block on each rank, counting the bytes of every send, with `Stage` (`test_core.py` has a two-stage version) and `clip_pipeline` new; (3) the bubble, from simulated timelines of GPipe and 1F1B and from PyTorch's own interleaved action list, against the formulas; and (4) FSDP and sequence-parallel tensor parallelism together on a $2\times2$ mesh of four ranks. Every split must give the reference's losses to within $10^{-4}$. Children cannot print in the checker, so the workers return their results and the parent prints. It prints no timings and takes about 25 seconds here.
 ```python
@@ -1192,6 +1194,66 @@ loader = OnGPU(data.train, tc.batch_size, cfg.context, seed=1, rank=mesh["dp"].g
 with loss_parallel():
     train(model, make_optimizer(model, tc), loader, tc, log_every=10, print_log=dist.get_rank() == 0)
 ```
+
+## Running this experiment on macOS {#mac-launch}
+
+The CPU experiment uses several processes on one machine. In the downloaded `module_07.py`, `fork` lets child processes inherit the state of a parent that has already prepared the data. On macOS a child can hang or crash even after you see the single-process loss. The [Python multiprocessing guide](https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods) explains why macOS defaults to `spawn`. On Linux with `fork` support you can keep the original launcher.
+
+On a Mac, unzip the code bundle and make a copy of `module_07.py` called `module_07_mac.py` in the same directory. Use Python 3.12, PyTorch 2.16.0, NumPy and tokenizers 0.23.3. Make two changes to the copy.
+
+1. Replace the entire `launch` function with the two top-level functions below. A fresh interpreter must be able to find its worker by name, so the original nested function will not work with `spawn`. The local loopback interface used here is `lo0` on macOS.
+2. Keep `data = prepare_data()` and the following configuration at module scope. Just before the top-level `torch.manual_seed(0)` that follows them, insert `if __name__ == "__main__":` on its own line. Indent everything from that seed call to the end of the script by four spaces. Each child now prepares the same input data without starting the whole experiment again.
+
+```python norun
+def run_rank(rank, world_size, fn, args, queue):
+    try:
+        torch.set_num_threads(1)
+        dist.init_process_group(
+            "gloo", rank=rank, world_size=world_size,
+            timeout=datetime.timedelta(seconds=60))
+        try:
+            result = to_numpy(fn(rank, world_size, *args))
+        finally:
+            dist.destroy_process_group()
+        queue.put((rank, result, None))
+    except Exception:
+        queue.put((rank, None, traceback.format_exc()))
+
+
+def launch(fn, world_size, *args, port=None):
+    os.environ.update(MASTER_ADDR="127.0.0.1",
+                      MASTER_PORT=str(port or free_port()),
+                      GLOO_SOCKET_IFNAME="lo0",
+                      TOKENIZERS_PARALLELISM="false")
+    ctx = mp.get_context("spawn")
+    queue = ctx.Queue()
+    workers = []
+    results = [None] * world_size
+    try:
+        for rank in range(world_size):
+            process = ctx.Process(target=run_rank,
+                                  args=(rank, world_size, fn, args, queue))
+            process.start()
+            workers.append(process)
+        for _ in workers:
+            rank, value, error = queue.get(timeout=120)
+            if error:
+                raise RuntimeError(f"rank {rank} failed:\n{error}")
+            results[rank] = value
+        for process in workers:
+            process.join(timeout=30)
+            if process.exitcode != 0:
+                raise RuntimeError("worker did not exit cleanly")
+        return results
+    finally:
+        for process in workers:
+            if process.is_alive():
+                process.terminate()
+            process.join()
+        queue.close()
+```
+
+Run `python module_07_mac.py` as a complete script from the extracted directory. Check the single-process reference loss above, then look for `True` in every step comparison for tensor parallelism, pipeline parallelism and the two-dimensional mesh. Rebuilding data adds startup time, so elapsed time here cannot measure GPU speedup. This adaptation is specific to Module 7.
 
 ## Elsewhere on this site {#elsewhere}
 
