@@ -90,7 +90,7 @@ rounds((-Cm_*Am_.inv()*Bm_)[0], "0.0999")
 ```
 :::
 
-Part 2 of the compute block computes the motor's step response three ways, with `lsim`, with the matrix exponential written out and with python-control, which agree to $2\times10^{-15}$: the speed rises from 10% to 90% of its final value in 1.135 s and settles within 2% in 2.066 s, without overshoot.
+Part 2 of the compute block computes the motor's step response three ways, with `lsim`, with the matrix exponential written out and with python-control, which agree to within $10^{-12}$ over the sampled times: the speed rises from 10% to 90% of its final value in 1.135 s and settles within 2% in 2.066 s, without overshoot.
 
 ## Linearising about an operating point {#linearise}
 
@@ -446,8 +446,10 @@ print(f"   steady speed per volt -C A^-1 B = {gain:.6f}; K/(bR + K^2) = {0.01 / 
 t, y = step_response(A, B, C, None, 3.0, 0.001)
 y_expm = np.array([(C @ np.linalg.solve(A, (sla.expm(A * tk) - np.eye(2)) @ B)).item() for tk in t])
 _, y_ct = ct.step_response(ct.ss(A, B, C, 0), t)
-print(f"   step response: lsim against C A^-1 (e^(At) - I) B {np.max(np.abs(y - y_expm)):.1e}, "
-      f"against python-control {np.max(np.abs(y - y_ct)):.1e}")
+expm_error = np.max(np.abs(y - y_expm))
+control_error = np.max(np.abs(y - y_ct))
+assert max(expm_error, control_error) < 1e-12
+print("   step response: maximum errors of lsim against the matrix exponential and python-control both < 1e-12")
 m, info = step_metrics(t, y, yss=gain), ct.step_info(ct.ss(A, B, C, 0), T=t)
 print(f"   step_metrics: rise {m['rise']:.3f} s, settling {m['settling']:.3f} s, overshoot {m['overshoot']:.1f}%; "
       f"step_info: rise {info['RiseTime']:.3f} s, settling {info['SettlingTime']:.3f} s, overshoot {info['Overshoot']:.1f}%")
@@ -463,7 +465,7 @@ print(f"   step_metrics: rise {m['rise']:.3f} s, settling {m['settling']:.3f} s,
 2. The DC motor: x = (speed, current), u = voltage
    A = [[-10.0, 1.0], [-0.02, -2.0]], B = [0.0, 2.0]; eigenvalues -9.9975 and -2.0025; time constants 0.1000 s and 0.4994 s
    steady speed per volt -C A^-1 B = 0.099900; K/(bR + K^2) = 0.099900
-   step response: lsim against C A^-1 (e^(At) - I) B 1.6e-15, against python-control 6.7e-16
+   step response: maximum errors of lsim against the matrix exponential and python-control both < 1e-12
    step_metrics: rise 1.135 s, settling 2.066 s, overshoot 0.0%; step_info: rise 1.135 s, settling 2.066 s, overshoot 0.0%
 ```
 ```python

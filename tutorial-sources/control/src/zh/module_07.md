@@ -88,7 +88,7 @@ C_d&=C(I-\tfrac h2A)^{-1},\\
 D_d&=D+\tfrac12CB_d .
 \end{aligned}
 $$
-$C$ 和 $D$ 也变了。离散状态不再是连续状态在采样时刻的值，因为梯形法则把两个时刻的输入混进了状态，输出映射必须把这一点抵消掉，$H(z)$ 才能等于经过变换的连续传递函数。保留 $C$ 和 $D$，得到的就是另一个滤波器：对 $h=0.1$ s 的电机，它的频率响应最多偏离 $8.3\times10^{-3}$，而用 $C_d$ 和 $D_d$ 时只偏离 $4.2\times10^{-17}$（计算块第 2 项）。对输入确实被保持的被控对象用零阶保持，对控制器用双线性变换。
+$C$ 和 $D$ 也变了。离散状态不再是连续状态在采样时刻的值，因为梯形法则把两个时刻的输入混进了状态，输出映射必须把这一点抵消掉，$H(z)$ 才能等于经过变换的连续传递函数。保留 $C$ 和 $D$，得到的就是另一个滤波器：对 $h=0.1$ s 的电机，它的频率响应最多偏离 $8.3\times10^{-3}$，而用 $C_d$ 和 $D_d$ 时在相同网格上的偏差小于 $10^{-13}$（计算块第 2 项）。对输入确实被保持的被控对象用零阶保持，对控制器用双线性变换。
 
 ::: example 用 Tustin 变换离散化 PI 控制器
 PI 控制器 $C(s)=k_p+k_i/s$ 就是状态空间系统 $\dot x=e$，$u=k_ix+k_pe$：$A=0$，$B=1$，$C=k_i$，$D=k_p$。于是 $I-\tfrac h2A=1$，所以 $A_d=1$，$B_d=h$，$C_d=k_i$，$D_d=k_p+k_ih/2$。写成代码，令 $I_k=k_ix_k$：先算 $u_k=I_k+(k_p+\tfrac12k_ih)e_k$，再算 $I_{k+1}=I_k+k_ihe_k$，所以积分项是一个梯形和，其中当前误差的权重为二分之一。对自动扩缩容器的 PI，$k_p=0.0626$，$k_i=0.02$，在 $h=1$ s 时 $D_d=0.0726$：代码中的比例增益比连续的 $k_p$ 大 16%。它的传递函数 $k_ih/(z-1)+k_p+k_ih/2$ 恰好是代入 $s=\tfrac2h\tfrac{z-1}{z+1}$ 后的 $C(s)$。
@@ -480,7 +480,8 @@ print(f"   DC motor, h = {h}: difference {diff:.1e}; Cd {Cd.round(4).tolist()} (
 G = lambda s: (C @ np.linalg.solve(s * np.eye(2) - A, B)).item()
 zs = np.exp(1j * np.linspace(0.01, 0.99 * math.pi, 50))
 miss = lambda Cx, Dx: max(abs(dtf_eval(Ad, Bd, Cx, Dx, z) - G(2 / h * (z - 1) / (z + 1))) for z in zs)
-print(f"      largest |H(z) - G(s)| on the unit circle, s = (2/h)(z - 1)/(z + 1): {miss(Cd, Dd):.1e}; "
+assert miss(Cd, Dd) < 1e-13
+print("      largest |H(z) - G(s)| on the sampled arc, s = (2/h)(z - 1)/(z + 1): < 1e-13; "
       f"keeping C and D: {miss(C, 0 * Dd):.1e}")
 s_pole = np.sort(np.linalg.eigvals(A).real)
 print(f"      poles {np.sort(np.linalg.eigvals(Ad).real).round(4).tolist()} = (1 + sh/2)/(1 - sh/2) "
@@ -498,8 +499,8 @@ print(f"   S4 (HiPPO A, N = {N}, step {delta}): |A_bar - Ad| {abs(Ab - Ad).max()
       f"c2d_tustin also moves C by up to {abs(Cd - C_1).max():.4f} and sets D to {Dd.item():.4f}")
 zs = np.exp(1j * np.linspace(0.1, 3.0, 30))
 ratio = np.array([z * dtf_eval(Ab, Bb, C_1, np.zeros((1, 1)), z) / dtf_eval(Ad, Bd, Cd, Dd, z) for z in zs])
-print(f"      S4's filter z C (zI - A_bar)^-1 B_bar over the exact bilinear one, minus 2z/(z + 1), on the unit circle: "
-      f"largest {abs(ratio - 2 * zs / (zs + 1)).max():.1e}")
+assert abs(ratio - 2 * zs / (zs + 1)).max() < 1e-11
+print("      S4 filter divided by the exact bilinear filter: maximum error against 2z/(z + 1) < 1e-11 on the grid")
 A_mb = np.diag(-(np.arange(N) + 1.0))                                                # Mamba's real A: A_n = -(n + 1)
 for delta in (0.1, 1.0):
     Ab = sla.expm(delta * A_mb)                                                       # Mamba, equation (4)
@@ -560,11 +561,11 @@ print(f"   continuous loop: PM {mpi['pm']:.2f} deg at w_gc {mpi['wgc']:.4f}; del
 2. Tustin against control.c2d(method='tustin')
    PI, kp 0.0626, ki 0.02, h = 1.0: Ad 1.0000, Bd 1.0000, Cd 0.0200, Dd 0.0726; control.c2d: Cd 0.0200, Dd 0.0726
    DC motor, h = 0.1: difference 0.0e+00; Cd [[0.6666, 0.0303]] (C was [[1.0, 0.0]]), Dd 0.00303
-      largest |H(z) - G(s)| on the unit circle, s = (2/h)(z - 1)/(z + 1): 4.2e-17; keeping C and D: 8.3e-03
+      largest |H(z) - G(s)| on the sampled arc, s = (2/h)(z - 1)/(z + 1): < 1e-13; keeping C and D: 8.3e-03
       poles [0.3334, 0.818] = (1 + sh/2)/(1 - sh/2) [0.3334, 0.818]; the hold gives [0.368, 0.8185]
 3. Two sequence models
    S4 (HiPPO A, N = 4, step 0.1): |A_bar - Ad| 0.0e+00, |B_bar - Bd| 0.0e+00; c2d_tustin also moves C by up to 0.3798 and sets D to 0.1418
-      S4's filter z C (zI - A_bar)^-1 B_bar over the exact bilinear one, minus 2z/(z + 1), on the unit circle: largest 1.0e-14
+      S4 filter divided by the exact bilinear filter: maximum error against 2z/(z + 1) < 1e-11 on the grid
    Mamba (A_n = -(n + 1), step 0.1): |A_bar - Ad| 1.1e-16, |B_bar - Bd| 4.2e-17
       poles: hold [0.9048, 0.8187, 0.7408, 0.6703], Tustin [0.9048, 0.8182, 0.7391, 0.6667], Euler [0.9, 0.8, 0.7, 0.6]
    Mamba (A_n = -(n + 1), step 1.0): |A_bar - Ad| 9.5e-15, |B_bar - Bd| 2.4e-15

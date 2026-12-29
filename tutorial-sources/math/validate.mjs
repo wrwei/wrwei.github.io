@@ -55,6 +55,7 @@ for(const number of report.published){
   for(const lab of meta.labs||[])assert.equal(fs.readFileSync(path.join(ROOT,`labs/module_${pad(number)}`,lab.file),'utf8'),fs.readFileSync(path.join(DOCS,`tutorials/math/labs/module_${pad(number)}`,lab.file),'utf8'),'Download equals executed source');
 }
 const executablePath=process.env.MATH_BROWSER_PATH||[
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/chromium','/usr/bin/google-chrome'
@@ -97,7 +98,10 @@ try{
       let relative=decodeURIComponent(parsed.pathname.slice(1));
       if(relative.endsWith('/'))relative+='index.html';
       let target=path.join(SITE,relative);
-      if(!fs.existsSync(target)&&SITE===DOCS&&relative.endsWith('/index.html'))target=path.join(DOCS,relative.slice(0,-11)+'.md');
+      if(!fs.existsSync(target)&&SITE===DOCS&&relative.endsWith('/index.html')){
+        const index=target.replace(/\.html$/,'.md');
+        target=fs.existsSync(index)?index:path.join(DOCS,relative.slice(0,-11)+'.md');
+      }
       assert(fs.existsSync(target),`${record.file}: local target ${relative}`);
       if(parsed.hash&&path.extname(target)==='.html'){
         const targetHtml=fs.readFileSync(target,'utf8');
@@ -371,6 +375,8 @@ try{
         assert.equal(await page.$eval(widget,e=>e.dataset.certificate),'violated');
         await page.$eval('[data-limit-delta]',e=>{e.value='';e.dispatchEvent(new Event('input'));});
         assert.equal(await page.$eval(widget,e=>e.dataset.valid),'false');
+        // Keep the reset button clear of the sticky header after keyboard focus moves.
+        await page.$eval('[data-limit-reset]', e=>e.scrollIntoView({block:'center',behavior:'instant'}));
         await page.click('[data-limit-reset]');
         assert.equal(await page.$eval(widget,e=>e.dataset.certificate),'certified');
       }

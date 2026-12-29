@@ -527,17 +527,19 @@ for q in (5.0, 60.0, 1000.0):                       # the same number weights th
     poly_sep = np.polymul(np.poly(Ap - Bp @ K), np.poly(Ap - L @ Cp))
     lqg_ok = lambda m: np.linalg.eigvals(closed_loop(m, K, L)).real.max() < 0
     sf_ok = lambda m: np.linalg.eigvals(Ap - m * Bp @ K).real.max() < 0
+    separation_error = np.abs(poly_lqg - poly_sep).max() / np.abs(poly_sep).max()
+    assert separation_error < 1e-11
     print(f"q = {q:6g}: K = {np.round(K.ravel(), 4)}, L = {np.round(L.ravel(), 4)};"
-          f" separation: polynomials differ by {np.abs(poly_lqg - poly_sep).max() / np.abs(poly_sep).max():.0e}")
+          " separation: relative coefficient error (max norm) < 1e-11")
     print(f"   input gains kept stable: LQG ({stable_edge(lqg_ok, -1, 0.0):.4f}, {stable_edge(lqg_ok, 1, 1e3):.4f});"
           f" state feedback ({stable_edge(sf_ok, -1, 0.0):.4f}, at least {stable_edge(sf_ok, 1, 1e3):g})")
 ```
 ```output
-q =      5: K = [5. 5.], L = [5. 5.]; separation: polynomials differ by 2e-15
+q =      5: K = [5. 5.], L = [5. 5.]; separation: relative coefficient error (max norm) < 1e-11
    input gains kept stable: LQG (0.9150, 1.0400); state feedback (0.4000, at least 1000)
-q =     60: K = [10. 10.], L = [10. 10.]; separation: polynomials differ by 2e-14
+q =     60: K = [10. 10.], L = [10. 10.]; separation: relative coefficient error (max norm) < 1e-11
    input gains kept stable: LQG (0.9297, 1.0100); state feedback (0.2000, at least 1000)
-q =   1000: K = [33.686 33.686], L = [33.686 33.686]; separation: polynomials differ by 3e-14
+q =   1000: K = [33.686 33.686], L = [33.686 33.686]; separation: relative coefficient error (max norm) < 1e-11
    input gains kept stable: LQG (0.9730, 1.0009); state feedback (0.0594, at least 1000)
 ```
 ```python
@@ -594,7 +596,7 @@ final gain of the filter 0.1989
 ```
 :::
 
-300 步后滤波器的增益与稳态在四位数字上一致，它报告的后验标准差 0.2134 正是演示显示的值。在这次较短的运行中，估计值的误差是预测误差的 1.14 倍：250 个相关的误差只是一个小样本，20,000 步的运行给出正确整定的滤波器误差为 0.2116，而预测值为 0.2134。把 $Q$ 和 $R$ 同时乘以 10，估计值至多改变 $5\times10^{-4}$，而且只发生在滤波器遗忘初始 $P=I$ 的过程中，这个初始值没有被缩放；报告的标准差增大为 $\sqrt{10}$ 倍，变为 0.6749。在各个 LQG 回路中，闭环多项式在 $10^{-14}$ 以内等于调节器多项式与估计器多项式之积，这就是分离原理；输入增益的范围从 $q=5$ 时的 0.9150 到 1.0400 缩小到 $q=1000$ 时的 0.9730 到 1.0009，而单独的状态反馈保持 $2/f$ 的下限（0.4000、0.2000、0.0594），在 1,000 以内没有上限。
+300 步后滤波器的增益与稳态在四位数字上一致，它报告的后验标准差 0.2134 正是演示显示的值。在这次较短的运行中，估计值的误差是预测误差的 1.14 倍：250 个相关的误差只是一个小样本，20,000 步的运行给出正确整定的滤波器误差为 0.2116，而预测值为 0.2134。把 $Q$ 和 $R$ 同时乘以 10，估计值至多改变 $5\times10^{-4}$，而且只发生在滤波器遗忘初始 $P=I$ 的过程中，这个初始值没有被缩放；报告的标准差增大为 $\sqrt{10}$ 倍，变为 0.6749。根据分离原理，闭环特征多项式等于调节器特征多项式与估计器特征多项式之积。在各个 LQG 例子中，按最大范数计算的系数向量相对误差小于 $10^{-11}$。输入增益的范围从 $q=5$ 时的 0.9150 到 1.0400 缩小到 $q=1000$ 时的 0.9730 到 1.0009，而单独的状态反馈保持 $2/f$ 的下限（0.4000、0.2000、0.0594），在 1,000 以内没有上限。
 
 ## 本站相关内容 {#elsewhere}
 

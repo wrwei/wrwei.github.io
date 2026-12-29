@@ -58,7 +58,9 @@ $$
 $$
 The second line says that $|L|=1$ at $\omega_c$. Put the zero a factor 4 below crossover, $T_i=4/\omega_c$, which costs $\arctan\frac14=14.04°$ (Exercise 12.3 shows why 4 is a good choice), and ask for a phase margin of 45°. Then $\omega_c\tau=90°-45°-14.04°=30.96°$, so $\omega_c=0.013344$ rad/s, $k_p=0.0012945$ replicas per request of queue error, $k_i=k_p/T_i=4.3184\times10^{-6}$ per request-second, and $T_i=299.8$ s.
 
-Each idea twice: `loops.margins`, which handles the delay $e^{-s\tau}$ exactly, finds 45.00° for the continuous loop, and python-control's `stability_margins` finds 45.00° for the exact sampled loop of 41 samples, as does evaluating $L$ on the unit circle by hand; the gain margins are 2.811 and 2.815. The slowest closed-loop pole of the sampled loop has modulus 0.99519, a time constant of $-1/\ln0.99519=207$ s. That is what the delay allows. Module 4's PI ($k_p=0.0626$, $k_i=0.02$), designed with no delay, diverges here. Simulated as Modules 4 and 7 do, with the integral updated before the output, its largest closed-loop pole has modulus 0.6115 without delay, as there, and 1.085 with this service's 41 samples. It could tolerate 1.6 s of delay (Exercise 12.2); the service has 40.5 s.
+The sampled-loop computation uses an explicit frequency grid from $10^{-4}$ to $\pi$ rad/s. The lower limit avoids the pole at zero and the upper limit is the Nyquist frequency for one-second samples. Doubling the number of intervals checks the resolution of the crossings found on this grid. A finite grid can still miss a narrow feature, so we also check the closed-loop poles.
+
+For comparison, `loops.margins`, which handles the delay $e^{-s\tau}$ exactly, finds 45.00° for the continuous loop, and python-control's `stability_margins` finds 45.00° for the exact sampled loop of 41 samples, as does evaluating $L$ on the unit circle by hand; the gain margins are 2.811 and 2.815. The slowest closed-loop pole of the sampled loop has modulus 0.99519, a time constant of $-1/\ln0.99519=207$ s. That is what the delay allows. Module 4's PI ($k_p=0.0626$, $k_i=0.02$), designed with no delay, diverges here. Simulated as Modules 4 and 7 do, with the integral updated before the output, its largest closed-loop pole has modulus 0.6115 without delay, as there, and 1.085 with this service's 41 samples. It could tolerate 1.6 s of delay (Exercise 12.2); the service has 40.5 s.
 
 A slow loop must accumulate a large error before it acts. When the arrivals step up by $\Delta\lambda$, the integral term must end up supplying $\Delta\lambda/\mu$ more replicas, and it gains $k_i$ for every request-second of queue error, so the queue error must integrate to $\Delta\lambda/(\mu k_i)$: for the step from 60 to 90 requests per second, 694,694 request-seconds. In the simulation the PI alone integrates 740,428 over the 800 s after the step: more, because the integral overshoots to drain the backlog, and with whole replicas the PI's output must pass 9.5 before a tenth replica starts, so the run ends with the queue still above its target. The arrivals are measured, though, and their rate can be used directly. A **feedforward** term adds $\hat\lambda/\mu$, the replicas that just keep up with the estimated rate, to the PI's output; the integral then has almost nothing to learn. Feedforward does not pass through the loop, so it changes none of the margins just computed.
 
@@ -467,7 +469,17 @@ def sampled_loop(kp, ki, delay=best + svc.metric_delay - 1, integral_first=False
 
 
 num, den = sampled_loop(KP, KI)
-gm, pm, sm, wpc, wgc, wms = ct.stability_margins(ct.tf(num, den, dt=1), method="frd")
+# Fix a strictly increasing grid. At zero the loop has an integrator pole.
+def sampled_margins(num, den, points=5001):
+    omega = np.geomspace(1e-4, np.pi, points)  # one-second samples, Nyquist = pi rad/s
+    response = ct.frd(ct.tf(num, den, dt=1), omega)
+    return ct.stability_margins(response, method="frd")
+
+
+gm, pm, sm, wpc, wgc, wms = sampled_margins(num, den)
+# Check sensitivity to grid resolution for this loop.
+np.testing.assert_allclose([gm, pm, wgc], np.array(sampled_margins(num, den, 10001))[[0, 1, 4]],
+                           rtol=1e-6, atol=1e-9)
 w = np.linspace(1e-4, 0.05, 50001)
 z = np.exp(1j * w)
 Lw = MU * (KP + KI / (z - 1)) * z ** -40 / (z - 1)
@@ -475,7 +487,7 @@ k = np.argmin(np.abs(np.abs(Lw) - 1))
 print(f"   sampled loop (python-control): phase margin {pm:.2f} deg at {wgc:.5f} rad/s, gain margin {gm:.3f};"
       f" by hand on the unit circle {180 + np.degrees(np.angle(Lw[k])):.2f} deg")
 print(f"   largest closed-loop |pole| of the sampled loop: {np.abs(np.roots(np.polyadd(den, num))).max():.5f}")
-pm_first = ct.stability_margins(ct.tf(*sampled_loop(KP, KI, integral_first=True), dt=1), method="frd")[1]
+pm_first = sampled_margins(*sampled_loop(KP, KI, integral_first=True))[1]
 print(f"   the same gains with the integral updated before the output: phase margin {pm_first:.2f} deg")
 KP4 = 2 * 0.7 * math.sqrt(MU * 0.02) / MU                       # Module 4: 2 zeta wn / mu, zeta = 0.7
 pole4 = [np.abs(np.roots(np.polyadd(d4, n4))).max()

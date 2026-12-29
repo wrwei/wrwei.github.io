@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 default_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(default_root.parent / "calculus" / "tools"))
@@ -52,13 +52,21 @@ except SystemExit as result:
         archive = output / calc.ZIP
         with ZipFile(archive) as source:
             files = {Path(name).name: source.read(name) for name in source.namelist()}
+        # These scripts are distributed separately from the site. Carry the
+        # repository's permission notice with the original example programs.
+        licence = default_root.parents[1] / "LICENSE"
+        if licence.is_file():
+            files["LICENSE"] = licence.read_bytes()
         temporary = archive.with_suffix(".tmp")
-        with ZipFile(temporary, "w", ZIP_DEFLATED) as target:
-            for name, content in files.items():
+        with ZipFile(temporary, "w") as target:
+            for name, content in sorted(files.items()):
                 if name == "README.txt":
                     content = example_readme(course)
-                else:
+                elif name.endswith(".py"):
                     content = content.replace(b'"""Calculus,', f'"""{course[args.lang]["title"]},'.encode(), 1)
-                target.writestr(f"{archive_name}/{name}", content)
+                # Avoid recording the build time in otherwise identical downloads.
+                entry = ZipInfo(f"{archive_name}/{name}")
+                entry.external_attr = 0o100644 << 16
+                target.writestr(entry, content, compress_type=ZIP_DEFLATED)
         temporary.replace(archive)
     raise

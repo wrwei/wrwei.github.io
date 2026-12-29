@@ -126,7 +126,7 @@ $$
 &=-(Q+K^\top RK),
 \end{aligned}
 $$
-so along the closed loop $\dot V=-(x^\top Qx+u^\top Ru)$: $V$ falls at exactly the rate the cost accrues, and integrating gives $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$. In discrete time, $V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$. $P$ is positive definite when every motion of the state eventually shows up in $x^\top Qx$, which holds for the CartPole: from the position and the angle, the velocities follow. With zero weights on the velocities the rate of decrease is zero at some states, but no trajectory other than rest can stay at them, so $V$ still falls to zero. The compute block checks all of this: $P$'s smallest eigenvalue is 0.0164, the equation above holds to $10^{-13}$, and from the tilted pole $V(x_0)=0.063146$ while the cost integrated over 10 s is 0.063147.
+so along the closed loop $\dot V=-(x^\top Qx+u^\top Ru)$: $V$ falls at exactly the rate the cost accrues, and integrating gives $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$. In discrete time, $V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$. $P$ is positive definite when every motion of the state eventually shows up in $x^\top Qx$, which holds for the CartPole: from the position and the angle, the velocities follow. With zero weights on the velocities the rate of decrease is zero at some states, but no trajectory other than rest can stay at them, so $V$ still falls to zero. The compute block checks all of this: $P$'s smallest eigenvalue is 0.0164, the largest absolute entry of the residual is below $10^{-10}$, and from the tilted pole $V(x_0)=0.063146$ while the cost integrated over 10 s is 0.063147.
 
 The best-known guarantee is robustness. Break the loop at the plant input: cut the wire that carries $u$ into the cart, and follow a signal injected there through the plant and back through the gain. That loop is $L(s)=K\Phi(s)B$ with $\Phi(s)=(sI-A)^{-1}$; the minus sign of $u=-Kx$ is the loop's negative feedback. For continuous-time LQR with one input, multiply the CARE, written as $(-sI-A^\top)P+P(sI-A)=Q-PBR^{-1}B^\top P$, by $B^\top\Phi(-s)^\top$ on the left and $\Phi(s)B$ on the right, use $B^\top P=RK$, add $R$ to both sides and set $s=j\omega$. What comes out is the **return difference equality** of Kalman's "When is a linear control system optimal?" (Kalman, 1964):
 $$
@@ -390,15 +390,17 @@ for sweeps in range(1, 100000):
         break
     P = P_next
 Kdc, Pdc, _ = ct.dlqr(Ad, Bd, Q, R)
-print("discrete, h = 0.02 s: K =", np.round(Kd, 3), " |eigenvalues| <", round(np.abs(Ed).max(), 4))
+print("discrete, h = 0.02 s: K =", np.round(Kd, 3), " max |eigenvalue| =", round(np.abs(Ed).max(), 4))
+assert np.abs(Kdc - Kd).max() < 1e-11
 print(f"  value iteration: {sweeps} sweeps, differs from SciPy by {np.abs(gains[0] - Kd).max():.1e};"
-      f" python-control by {np.abs(Kdc - Kd).max():.1e}")
+      " python-control differs from SciPy by < 1e-11")
 K, Pc, Ec = lqr(A, B, Q, R)                           # SciPy's CARE solver
 Kc, Pcc, _ = ct.lqr(A, B, Q, R)
 residual = A.T @ Pc + Pc @ A - Pc @ B @ np.linalg.solve(R, B.T @ Pc) + Q
 print("continuous: K =", np.round(K, 3))
 print("  eigenvalues", np.round(np.sort_complex(Ec), 3))
-print(f"  CARE residual {np.abs(residual).max():.1e}; python-control differs by {np.abs(Kc - K).max():.1e}")
+assert np.abs(residual).max() < 1e-10 and np.abs(Kc - K).max() < 1e-11
+print("  max absolute CARE residual < 1e-10; gain difference from python-control < 1e-11")
 for hs in (0.02, 0.002, 0.0002):                    # the sampled design tends to the continuous one
     Kh = dlqr(*c2d_zoh(A, B, hs), Q, R)[0]
     print(f"  discrete with h = {hs}: largest relative difference from K {np.abs(Kh - K).max() / np.abs(K).max():.1e}")
@@ -407,11 +409,11 @@ for hs in (0.02, 0.002, 0.0002):                    # the sampled design tends t
 N = 0: p = 1.000000   N = 1: p = 1.500000   N = 2: p = 1.600000
 N = 3: p = 1.615385   N = 4: p = 1.617647   N = 5: p = 1.617978
 golden ratio 1.618034
-discrete, h = 0.02 s: K = [[ -3.603  -6.433 -67.06  -13.545]]  |eigenvalues| < 0.9868
-  value iteration: 891 sweeps, differs from SciPy by 1.2e-09; python-control by 1.4e-14
+discrete, h = 0.02 s: K = [[ -3.603  -6.433 -67.06  -13.545]]  max |eigenvalue| = 0.9868
+  value iteration: 891 sweeps, differs from SciPy by 1.2e-09; python-control differs from SciPy by < 1e-11
 continuous: K = [[ -4.167  -7.396 -75.115 -14.874]]
   eigenvalues [-6.613-5.291j -6.613+5.291j -0.663-0.628j -0.663+0.628j]
-  CARE residual 1.1e-13; python-control differs by 0.0e+00
+  max absolute CARE residual < 1e-10; gain difference from python-control < 1e-11
   discrete with h = 0.02: largest relative difference from K 1.1e-01
   discrete with h = 0.002: largest relative difference from K 1.1e-02
   discrete with h = 0.0002: largest relative difference from K 1.1e-03
@@ -441,7 +443,8 @@ V = np.einsum("ki,ij,kj->k", traj, P1, traj)
 stage = np.einsum("ki,ij,kj->k", traj, Q, traj) + (u1 ** 2)[:, 0] * R[0, 0]
 Acl = A - B @ K
 lyap = Acl.T @ P1 + P1 @ Acl + Q + K.T @ R @ K
-print(f"P > 0: smallest eigenvalue {np.linalg.eigvalsh(P1).min():.4f}; Lyapunov residual {np.abs(lyap).max():.1e}")
+assert np.abs(lyap).max() < 1e-10
+print(f"P > 0: smallest eigenvalue {np.linalg.eigvalsh(P1).min():.4f}; max absolute Lyapunov residual < 1e-10")
 print(f"V(x0) = {V[0]:.6f}; cost over 10 s by the trapezoid rule {np.trapezoid(stage, t):.6f}; V(x(10)) = {V[-1]:.1e}")
 print("V never increases along the trajectory:", bool(np.all(np.diff(V) <= 1e-12)))
 ```
@@ -450,7 +453,7 @@ print("V never increases along the trajectory:", bool(np.all(np.diff(V) <= 1e-12
   0.1    19.18 N    0.107 m       0.71 s            -0.671
   1.0     7.51 N    0.156 m       1.22 s            -0.663
  10.0     3.83 N    0.262 m       1.85 s            -0.599
-P > 0: smallest eigenvalue 0.0164; Lyapunov residual 1.1e-13
+P > 0: smallest eigenvalue 0.0164; max absolute Lyapunov residual < 1e-10
 V(x0) = 0.063146; cost over 10 s by the trapezoid rule 0.063147; V(x(10)) = 4.3e-08
 V never increases along the trajectory: True
 ```
@@ -600,7 +603,7 @@ random search from K = (0.1, 0.5), (J - J*)/J* = 0.557:
 ```
 :::
 
-Value iteration reaches SciPy's answer, slowly: the sampled CartPole's slowest closed-loop eigenvalue has modulus 0.9868, and the error of a sweep shrinks by about its square, so 891 sweeps leave the gain $1.2\times10^{-9}$ from the QZ solution, which python-control matches to $10^{-14}$; the continuous gains agree exactly, because both libraries call the same SciPy function. The sampled design differs from the continuous one by 11% at Gymnasium's 0.02 s and by a tenth as much each time the step shrinks tenfold. The margins agree three ways (`loops.margins` on the frequency response, python-control, and the eigenvalues with a perturbed input), and the table shows why a phase margin is not enough: a cheaper input ($\rho=0.1$) keeps the phase margin above 60° but crosses over at 24.47 rad/s, so 45.8 ms of delay is enough to destabilise it.
+Value iteration reaches SciPy's answer, slowly: the sampled CartPole's slowest closed-loop eigenvalue has modulus 0.9868, and the error of a sweep shrinks by about its square, so 891 sweeps leave the gain $1.2\times10^{-9}$ from the QZ solution, which python-control matches to within $10^{-11}$. Both continuous-time gain calculations use the same SciPy solver and also agree within $10^{-11}$. The sampled design differs from the continuous one by 11% at Gymnasium's 0.02 s and by a tenth as much each time the step shrinks tenfold. The margins agree three ways (`loops.margins` on the frequency response, python-control, and the eigenvalues with a perturbed input), and the table shows why a phase margin is not enough: a cheaper input ($\rho=0.1$) keeps the phase margin above 60° but crosses over at 24.47 rad/s, so 45.8 ms of delay is enough to destabilise it.
 
 ## Elsewhere on this site {#elsewhere}
 

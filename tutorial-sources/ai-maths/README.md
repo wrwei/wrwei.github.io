@@ -1,6 +1,10 @@
 # Maths for AI and LLMs
 
-Eight lessons in English and simplified Chinese follow the maths from token probabilities through training and numerical inference. Each lesson includes three worked exercises, three self-check questions and a Python example. Interactive demonstrations cover Bayes' rule, KL divergence and quadratic gradient descent.
+Twenty lessons in English and Simplified Chinese follow the maths from token
+probabilities through optimisation, generative models, attention, evaluation
+and the cost of inference. Each lesson includes worked exercises, a self-check
+quiz and a Python example. Interactive demonstrations cover Bayes' rule, KL
+divergence and quadratic gradient descent.
 
 With the Calculus Python and Node dependencies installed, run these commands from this directory.
 

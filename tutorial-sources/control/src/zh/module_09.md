@@ -126,7 +126,7 @@ $$
 &=-(Q+K^\top RK),
 \end{aligned}
 $$
-所以沿闭环有 $\dot V=-(x^\top Qx+u^\top Ru)$：$V$ 恰好以代价累积的速率减小，积分得 $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$。在离散时间中，$V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$。当状态的每个运动最终都会在 $x^\top Qx$ 中体现出来时，$P$ 正定；CartPole 满足这一点：由位置和角度就能得到速度。速度的权重为零时，减小的速率在某些状态处为零，但除了静止之外，没有轨迹能停留在这些状态上，所以 $V$ 仍然减小到零。计算块检验了所有这些：$P$ 的最小特征值为 0.0164，上面的等式在 $10^{-13}$ 以内成立，从倾斜的摆杆出发，$V(x_0)=0.063146$，而 10 s 内积分得到的代价为 0.063147。
+所以沿闭环有 $\dot V=-(x^\top Qx+u^\top Ru)$：$V$ 恰好以代价累积的速率减小，积分得 $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$。在离散时间中，$V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$。当状态的每个运动最终都会在 $x^\top Qx$ 中体现出来时，$P$ 正定；CartPole 满足这一点：由位置和角度就能得到速度。速度的权重为零时，减小的速率在某些状态处为零，但除了静止之外，没有轨迹能停留在这些状态上，所以 $V$ 仍然减小到零。计算块检验了所有这些：$P$ 的最小特征值为 0.0164，上式残差矩阵的各元素绝对值都小于 $10^{-10}$，从倾斜的摆杆出发，$V(x_0)=0.063146$，而 10 s 内积分得到的代价为 0.063147。
 
 最著名的保证是鲁棒性。在被控对象的输入端断开回路：剪断把 $u$ 送入小车的那根线，跟随从那里注入的信号经过被控对象，再经过增益回来。这个回路是 $L(s)=K\Phi(s)B$，其中 $\Phi(s)=(sI-A)^{-1}$；$u=-Kx$ 中的负号就是回路的负反馈。对单输入的连续时间 LQR，把 CARE 写成 $(-sI-A^\top)P+P(sI-A)=Q-PBR^{-1}B^\top P$，左乘 $B^\top\Phi(-s)^\top$，右乘 $\Phi(s)B$，利用 $B^\top P=RK$，两边加上 $R$，再令 $s=j\omega$。得到的就是 Kalman 的论文“When is a linear control system optimal?”（Kalman，1964）中的**回差等式**（return difference equality）：
 $$
@@ -390,15 +390,17 @@ for sweeps in range(1, 100000):
         break
     P = P_next
 Kdc, Pdc, _ = ct.dlqr(Ad, Bd, Q, R)
-print("discrete, h = 0.02 s: K =", np.round(Kd, 3), " |eigenvalues| <", round(np.abs(Ed).max(), 4))
+print("discrete, h = 0.02 s: K =", np.round(Kd, 3), " max |eigenvalue| =", round(np.abs(Ed).max(), 4))
+assert np.abs(Kdc - Kd).max() < 1e-11
 print(f"  value iteration: {sweeps} sweeps, differs from SciPy by {np.abs(gains[0] - Kd).max():.1e};"
-      f" python-control by {np.abs(Kdc - Kd).max():.1e}")
+      " python-control differs from SciPy by < 1e-11")
 K, Pc, Ec = lqr(A, B, Q, R)                           # SciPy's CARE solver
 Kc, Pcc, _ = ct.lqr(A, B, Q, R)
 residual = A.T @ Pc + Pc @ A - Pc @ B @ np.linalg.solve(R, B.T @ Pc) + Q
 print("continuous: K =", np.round(K, 3))
 print("  eigenvalues", np.round(np.sort_complex(Ec), 3))
-print(f"  CARE residual {np.abs(residual).max():.1e}; python-control differs by {np.abs(Kc - K).max():.1e}")
+assert np.abs(residual).max() < 1e-10 and np.abs(Kc - K).max() < 1e-11
+print("  max absolute CARE residual < 1e-10; gain difference from python-control < 1e-11")
 for hs in (0.02, 0.002, 0.0002):                    # the sampled design tends to the continuous one
     Kh = dlqr(*c2d_zoh(A, B, hs), Q, R)[0]
     print(f"  discrete with h = {hs}: largest relative difference from K {np.abs(Kh - K).max() / np.abs(K).max():.1e}")
@@ -407,11 +409,11 @@ for hs in (0.02, 0.002, 0.0002):                    # the sampled design tends t
 N = 0: p = 1.000000   N = 1: p = 1.500000   N = 2: p = 1.600000
 N = 3: p = 1.615385   N = 4: p = 1.617647   N = 5: p = 1.617978
 golden ratio 1.618034
-discrete, h = 0.02 s: K = [[ -3.603  -6.433 -67.06  -13.545]]  |eigenvalues| < 0.9868
-  value iteration: 891 sweeps, differs from SciPy by 1.2e-09; python-control by 1.4e-14
+discrete, h = 0.02 s: K = [[ -3.603  -6.433 -67.06  -13.545]]  max |eigenvalue| = 0.9868
+  value iteration: 891 sweeps, differs from SciPy by 1.2e-09; python-control differs from SciPy by < 1e-11
 continuous: K = [[ -4.167  -7.396 -75.115 -14.874]]
   eigenvalues [-6.613-5.291j -6.613+5.291j -0.663-0.628j -0.663+0.628j]
-  CARE residual 1.1e-13; python-control differs by 0.0e+00
+  max absolute CARE residual < 1e-10; gain difference from python-control < 1e-11
   discrete with h = 0.02: largest relative difference from K 1.1e-01
   discrete with h = 0.002: largest relative difference from K 1.1e-02
   discrete with h = 0.0002: largest relative difference from K 1.1e-03
@@ -441,7 +443,8 @@ V = np.einsum("ki,ij,kj->k", traj, P1, traj)
 stage = np.einsum("ki,ij,kj->k", traj, Q, traj) + (u1 ** 2)[:, 0] * R[0, 0]
 Acl = A - B @ K
 lyap = Acl.T @ P1 + P1 @ Acl + Q + K.T @ R @ K
-print(f"P > 0: smallest eigenvalue {np.linalg.eigvalsh(P1).min():.4f}; Lyapunov residual {np.abs(lyap).max():.1e}")
+assert np.abs(lyap).max() < 1e-10
+print(f"P > 0: smallest eigenvalue {np.linalg.eigvalsh(P1).min():.4f}; max absolute Lyapunov residual < 1e-10")
 print(f"V(x0) = {V[0]:.6f}; cost over 10 s by the trapezoid rule {np.trapezoid(stage, t):.6f}; V(x(10)) = {V[-1]:.1e}")
 print("V never increases along the trajectory:", bool(np.all(np.diff(V) <= 1e-12)))
 ```
@@ -450,7 +453,7 @@ print("V never increases along the trajectory:", bool(np.all(np.diff(V) <= 1e-12
   0.1    19.18 N    0.107 m       0.71 s            -0.671
   1.0     7.51 N    0.156 m       1.22 s            -0.663
  10.0     3.83 N    0.262 m       1.85 s            -0.599
-P > 0: smallest eigenvalue 0.0164; Lyapunov residual 1.1e-13
+P > 0: smallest eigenvalue 0.0164; max absolute Lyapunov residual < 1e-10
 V(x0) = 0.063146; cost over 10 s by the trapezoid rule 0.063147; V(x(10)) = 4.3e-08
 V never increases along the trajectory: True
 ```
@@ -600,7 +603,7 @@ random search from K = (0.1, 0.5), (J - J*)/J* = 0.557:
 ```
 :::
 
-价值迭代能到达 SciPy 的答案，只是很慢：采样 CartPole 最慢的闭环特征值的模为 0.9868，每次扫描的误差大约缩小为原来的这个模的平方，所以 891 次扫描后，增益与 QZ 解相差 $1.2\times10^{-9}$，而 python-control 与 QZ 解的差距在 $10^{-14}$ 以内；连续时间的增益完全一致，因为两个库调用的是同一个 SciPy 函数。在 Gymnasium 的 0.02 s 下，采样设计与连续设计相差 11%，步长每缩小为十分之一，这个差距也缩小为十分之一。裕度用三种方法求得的结果一致（对频率响应用 `loops.margins`、python-control，以及扰动输入后的特征值），而表格说明了为什么只看相位裕度不够：更便宜的输入（$\rho=0.1$）使相位裕度保持在 60° 以上，但在 24.47 rad/s 处穿越，所以 45.8 ms 的时滞就足以使它失稳。
+价值迭代能到达 SciPy 的答案，只是很慢：采样 CartPole 最慢的闭环特征值的模为 0.9868，每次扫描的误差大约缩小为原来的这个模的平方，所以 891 次扫描后，增益与 QZ 解相差 $1.2\times10^{-9}$，而 python-control 与 QZ 解的差距在 $10^{-11}$ 以内。两种连续时间增益计算都使用相同的 SciPy 求解器，差距也在 $10^{-11}$ 以内。在 Gymnasium 的 0.02 s 下，采样设计与连续设计相差 11%，步长每缩小为十分之一，这个差距也缩小为十分之一。裕度用三种方法求得的结果一致（对频率响应用 `loops.margins`、python-control，以及扰动输入后的特征值），而表格说明了为什么只看相位裕度不够：更便宜的输入（$\rho=0.1$）使相位裕度保持在 60° 以上，但在 24.47 rad/s 处穿越，所以 45.8 ms 的时滞就足以使它失稳。
 
 ## 本站相关内容 {#elsewhere}
 

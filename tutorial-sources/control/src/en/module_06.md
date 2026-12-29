@@ -158,7 +158,7 @@ same(limit(s*k_/(s + 1), s, oo), k_)
 ```
 
 ::: example The waterbed, measured
-Take $K/(s+1)^3$ for $K=1$, 2 and 4. At zero frequency $|S|=1/(1+K)$: 1/2, 1/3 and 1/5. $|S|=1$ where $|1+L|=1$, that is where $|L|^2+2\operatorname{Re}L=0$, which for these loops happens at $\omega^2=(2+K)/6$: at 0.7071, 0.8165 and 1 rad/s. Below that frequency feedback helps, and the area under $\ln|S|$ is −0.3035, −0.5737 and −1.0455. Above it the area is the same with the opposite sign: the sums the compute block prints are rounding errors, of order $10^{-13}$. Meanwhile the peak $M_s$ climbs from $9/7=1.286$ through $5/3=1.667$ to 3. Better rejection at low frequency was paid for with a higher peak, nearer the crossover.
+Take $K/(s+1)^3$ for $K=1$, 2 and 4. At zero frequency $|S|=1/(1+K)$: 1/2, 1/3 and 1/5. $|S|=1$ where $|1+L|=1$, that is where $|L|^2+2\operatorname{Re}L=0$, which for these loops happens at $\omega^2=(2+K)/6$: at 0.7071, 0.8165 and 1 rad/s. Below that frequency feedback helps, and the area under $\ln|S|$ is −0.3035, −0.5737 and −1.0455. The positive area above that frequency cancels the negative area below it. The code checks that the absolute residual from numerical integration is below $10^{-10}$. Meanwhile the peak $M_s$ climbs from $9/7=1.286$ through $5/3=1.667$ to 3. Better rejection at low frequency was paid for with a higher peak, nearer the crossover.
 ```check
 xx_ = symbols('xx_', positive=True)
 Kk_ = symbols('Kk_', positive=True)
@@ -430,8 +430,9 @@ print(f"   2/(s-1): python-control's margin {tuple(round(float(v), 4) for v in c
 print("3. Bode's sensitivity integral: the area of ln|S| below 1 equals the area above")
 for K in (1.0, 2.0, 4.0):
     w1, below, above, total = sensitivity_integral([K], lags)
+    assert abs(total) < 1e-10
     print(f"   K = {K:3.1f}: |S| = 1 at {w1:.4f} rad/s; |S(0)| = {1 / (1 + K):.4f}; area below {below:.4f}, above {above:+.4f}, "
-          f"sum {total:+.1e}; Ms {sensitivity_peak([K], lags)[0]:.4f}")
+          f"|sum| < 1e-10; Ms {sensitivity_peak([K], lags)[0]:.4f}")
 total1 = sint.quad(lambda x: -math.log(abs(1 + freqresp([2.0], [1.0, 1.0], x))), 0, np.inf, limit=400)[0]
 print(f"   relative degree 1, 2/(s+1): integral {total1:.4f} (-pi k/2 = {-math.pi:.4f})")
 
@@ -496,9 +497,9 @@ print(f"   the sampled loop e[k+1] = (1 - mu kp h) e[k]: stable for kp < 2/(mu h
    2/(s+1)^3: S(0) = 0.3333, T(0) = 0.6667, largest |T| 1.0000 at 1.0000 rad/s
    2/(s-1): python-control's margin (0.5, 60.0, 0.0, 1.7321); |S(jw)| between 1.000000 and 1.000000
 3. Bode's sensitivity integral: the area of ln|S| below 1 equals the area above
-   K = 1.0: |S| = 1 at 0.7071 rad/s; |S(0)| = 0.5000; area below -0.3035, above +0.3035, sum +5.0e-14; Ms 1.2857
-   K = 2.0: |S| = 1 at 0.8165 rad/s; |S(0)| = 0.3333; area below -0.5737, above +0.5737, sum -1.0e-13; Ms 1.6667
-   K = 4.0: |S| = 1 at 1.0000 rad/s; |S(0)| = 0.2000; area below -1.0455, above +1.0455, sum +3.9e-14; Ms 3.0000
+   K = 1.0: |S| = 1 at 0.7071 rad/s; |S(0)| = 0.5000; area below -0.3035, above +0.3035, |sum| < 1e-10; Ms 1.2857
+   K = 2.0: |S| = 1 at 0.8165 rad/s; |S(0)| = 0.3333; area below -0.5737, above +0.5737, |sum| < 1e-10; Ms 1.6667
+   K = 4.0: |S| = 1 at 1.0000 rad/s; |S(0)| = 0.2000; area below -1.0455, above +1.0455, |sum| < 1e-10; Ms 3.0000
    relative degree 1, 2/(s+1): integral -3.1416 (-pi k/2 = -3.1416)
 4. Time delay: L = k e^(-s tau)/s with tau = 1 s
    k     pm = 90 - k tau (deg)  loops.margins     pade(6) + margin  rightmost pole (Lambert W)   max |1 - y|, 100-120 s

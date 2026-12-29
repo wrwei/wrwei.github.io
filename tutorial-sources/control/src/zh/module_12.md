@@ -58,7 +58,9 @@ $$
 $$
 第二行表示在 $\omega_c$ 处 $|L|=1$。把零点放在穿越频率以下 4 倍处，即 $T_i=4/\omega_c$，代价为 $\arctan\frac14=14.04°$（练习 12.3 说明为什么 4 是个好选择），并要求 45° 的相位裕度。于是 $\omega_c\tau=90°-45°-14.04°=30.96°$，所以 $\omega_c=0.013344$ rad/s，$k_p=0.0012945$（每个请求的队列误差对应的副本数），$k_i=k_p/T_i=4.3184\times10^{-6}$（每请求·秒），$T_i=299.8$ s。
 
-每个结论都用两种方法得出：精确处理时滞 $e^{-s\tau}$ 的 `loops.margins` 对连续回路求得 45.00°；python-control 的 `stability_margins` 对含 41 个采样时滞的精确采样回路求得 45.00°，在单位圆上手工计算 $L$ 也得到同样结果；增益裕度分别为 2.811 和 2.815。采样回路最慢的闭环极点的模为 0.99519，对应的时间常数为 $-1/\ln0.99519=207$ s。这就是时滞所允许的速度。模块 4 的 PI（$k_p=0.0626$，$k_i=0.02$）是在没有时滞的情况下设计的，在这里会发散。像模块 4 和 7 那样仿真，即在计算输出之前更新积分，它最大的闭环极点的模在没有时滞时为 0.6115，与那里相同；在这个服务的 41 个采样时滞下为 1.085。它只能容忍 1.6 s 的时滞（练习 12.2），而这个服务有 40.5 s。
+采样回路的计算使用从 $10^{-4}$ 到 $\pi$ rad/s 的显式频率网格。下限避开零频率处的极点，上限为采样周期一秒时的奈奎斯特频率。把区间数加倍可以检验网格分辨率对已找到的穿越点的影响。有限网格仍可能漏掉很窄的特征，因此还要检查闭环极点。
+
+作为对照，精确处理时滞 $e^{-s\tau}$ 的 `loops.margins` 对连续回路求得 45.00°；python-control 的 `stability_margins` 对含 41 个采样时滞的精确采样回路求得 45.00°，在单位圆上手工计算 $L$ 也得到同样结果；增益裕度分别为 2.811 和 2.815。采样回路最慢的闭环极点的模为 0.99519，对应的时间常数为 $-1/\ln0.99519=207$ s。这就是时滞所允许的速度。模块 4 的 PI（$k_p=0.0626$，$k_i=0.02$）是在没有时滞的情况下设计的，在这里会发散。像模块 4 和 7 那样仿真，即在计算输出之前更新积分，它最大的闭环极点的模在没有时滞时为 0.6115，与那里相同；在这个服务的 41 个采样时滞下为 1.085。它只能容忍 1.6 s 的时滞（练习 12.2），而这个服务有 40.5 s。
 
 慢回路必须积累很大的误差才会行动。到达率阶跃增加 $\Delta\lambda$ 时，积分项最终必须多提供 $\Delta\lambda/\mu$ 个副本，而每一请求·秒的队列误差只让它增加 $k_i$，所以队列误差的积分必须达到 $\Delta\lambda/(\mu k_i)$：对从每秒 60 个请求到每秒 90 个请求的阶跃，这是 694,694 请求·秒。在仿真中，单独的 PI 在阶跃后的 800 s 内积分了 740,428：更多，因为积分要超调才能排空积压，而且副本是整数，PI 的输出必须超过 9.5，第十个副本才会启动，所以运行结束时队列仍高于目标。不过，到达流量是测得的，它的速率可以直接利用。**前馈**（feedforward）项把 $\hat\lambda/\mu$，即刚好跟上估计到达率所需的副本数，加到 PI 的输出上；这样积分几乎没有什么要学的了。前馈不经过回路，所以它不改变刚才算出的任何裕度。
 
@@ -467,7 +469,17 @@ def sampled_loop(kp, ki, delay=best + svc.metric_delay - 1, integral_first=False
 
 
 num, den = sampled_loop(KP, KI)
-gm, pm, sm, wpc, wgc, wms = ct.stability_margins(ct.tf(num, den, dt=1), method="frd")
+# Fix a strictly increasing grid. At zero the loop has an integrator pole.
+def sampled_margins(num, den, points=5001):
+    omega = np.geomspace(1e-4, np.pi, points)  # one-second samples, Nyquist = pi rad/s
+    response = ct.frd(ct.tf(num, den, dt=1), omega)
+    return ct.stability_margins(response, method="frd")
+
+
+gm, pm, sm, wpc, wgc, wms = sampled_margins(num, den)
+# Check sensitivity to grid resolution for this loop.
+np.testing.assert_allclose([gm, pm, wgc], np.array(sampled_margins(num, den, 10001))[[0, 1, 4]],
+                           rtol=1e-6, atol=1e-9)
 w = np.linspace(1e-4, 0.05, 50001)
 z = np.exp(1j * w)
 Lw = MU * (KP + KI / (z - 1)) * z ** -40 / (z - 1)
@@ -475,7 +487,7 @@ k = np.argmin(np.abs(np.abs(Lw) - 1))
 print(f"   sampled loop (python-control): phase margin {pm:.2f} deg at {wgc:.5f} rad/s, gain margin {gm:.3f};"
       f" by hand on the unit circle {180 + np.degrees(np.angle(Lw[k])):.2f} deg")
 print(f"   largest closed-loop |pole| of the sampled loop: {np.abs(np.roots(np.polyadd(den, num))).max():.5f}")
-pm_first = ct.stability_margins(ct.tf(*sampled_loop(KP, KI, integral_first=True), dt=1), method="frd")[1]
+pm_first = sampled_margins(*sampled_loop(KP, KI, integral_first=True))[1]
 print(f"   the same gains with the integral updated before the output: phase margin {pm_first:.2f} deg")
 KP4 = 2 * 0.7 * math.sqrt(MU * 0.02) / MU                       # Module 4: 2 zeta wn / mu, zeta = 0.7
 pole4 = [np.abs(np.roots(np.polyadd(d4, n4))).max()

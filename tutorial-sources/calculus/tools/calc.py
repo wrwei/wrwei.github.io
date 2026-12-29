@@ -114,7 +114,9 @@ def copy_data(directory):
 
 
 def worker(job, timeout):
-    env = {k: v for k, v in os.environ.items() if k in ('PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'SYSTEMROOT')}
+    env = {k: v for k, v in os.environ.items() if k in (
+        'PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'SYSTEMROOT',
+        'MPLCONFIGDIR', 'MPL_IGNORE_SYSTEM_FONTS')}
     env.update(PYTHONHASHSEED='0', PYTHONIOENCODING='utf-8', MPLBACKEND='Agg', PYTHONDONTWRITEBYTECODE='1')
     run_dir = os.path.join(OUT, 'run')
     os.makedirs(run_dir, exist_ok=True)
@@ -419,7 +421,8 @@ def export_code(pages):
             written.append(name)
     data_files = copy_data(code_dir)
     def run(name):
-        env = {k: v for k, v in os.environ.items() if k in ('PATH', 'HOME', 'LANG', 'TMPDIR')}
+        env = {k: v for k, v in os.environ.items() if k in (
+            'PATH', 'HOME', 'LANG', 'TMPDIR', 'MPLCONFIGDIR', 'MPL_IGNORE_SYSTEM_FONTS')}
         env.update(MPLBACKEND='Agg', PYTHONHASHSEED='0')
         try:
             r = subprocess.run([PY, '-s', name], cwd=code_dir, capture_output=True, text=True, timeout=600, env=env)

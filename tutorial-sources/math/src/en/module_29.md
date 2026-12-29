@@ -196,7 +196,9 @@ Diagnose design sensitivity with singular values and consider stated regularisat
 
 ### Lab A · rounding, reduction, and rationalisation {#lab1}
 
-Use the pinned NumPy preparation. Predict each format's loss of a unit at its large-spacing boundary. Compare sequential sum, fsum and a Decimal reference for the actual binary inputs. Explain the rationalised expression; do not call display rounding a mathematical repair.
+Predict what happens when the gap between adjacent numbers first reaches 2 in each format. Then try the terms $10^{16},1,-10^{16}$ in binary64. At $10^{16}$ the gap is 2. The first addition lands midway between two representable numbers, and ties-to-even rounds it back to $10^{16}$. Subtracting $10^{16}$ now gives zero.
+
+Use an explicit loop to force left-to-right addition. Python's built-in `sum` can use a more accurate algorithm, so it may give 1 instead. Compare the loop with `math.fsum` and a Decimal reference for the stored inputs. Finally, explain why rationalising the square-root difference changes the calculation even at the same display precision.
 
 {{LAB:lab1}}
 

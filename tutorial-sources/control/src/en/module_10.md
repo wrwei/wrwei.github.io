@@ -527,17 +527,19 @@ for q in (5.0, 60.0, 1000.0):                       # the same number weights th
     poly_sep = np.polymul(np.poly(Ap - Bp @ K), np.poly(Ap - L @ Cp))
     lqg_ok = lambda m: np.linalg.eigvals(closed_loop(m, K, L)).real.max() < 0
     sf_ok = lambda m: np.linalg.eigvals(Ap - m * Bp @ K).real.max() < 0
+    separation_error = np.abs(poly_lqg - poly_sep).max() / np.abs(poly_sep).max()
+    assert separation_error < 1e-11
     print(f"q = {q:6g}: K = {np.round(K.ravel(), 4)}, L = {np.round(L.ravel(), 4)};"
-          f" separation: polynomials differ by {np.abs(poly_lqg - poly_sep).max() / np.abs(poly_sep).max():.0e}")
+          " separation: relative coefficient error (max norm) < 1e-11")
     print(f"   input gains kept stable: LQG ({stable_edge(lqg_ok, -1, 0.0):.4f}, {stable_edge(lqg_ok, 1, 1e3):.4f});"
           f" state feedback ({stable_edge(sf_ok, -1, 0.0):.4f}, at least {stable_edge(sf_ok, 1, 1e3):g})")
 ```
 ```output
-q =      5: K = [5. 5.], L = [5. 5.]; separation: polynomials differ by 2e-15
+q =      5: K = [5. 5.], L = [5. 5.]; separation: relative coefficient error (max norm) < 1e-11
    input gains kept stable: LQG (0.9150, 1.0400); state feedback (0.4000, at least 1000)
-q =     60: K = [10. 10.], L = [10. 10.]; separation: polynomials differ by 2e-14
+q =     60: K = [10. 10.], L = [10. 10.]; separation: relative coefficient error (max norm) < 1e-11
    input gains kept stable: LQG (0.9297, 1.0100); state feedback (0.2000, at least 1000)
-q =   1000: K = [33.686 33.686], L = [33.686 33.686]; separation: polynomials differ by 3e-14
+q =   1000: K = [33.686 33.686], L = [33.686 33.686]; separation: relative coefficient error (max norm) < 1e-11
    input gains kept stable: LQG (0.9730, 1.0009); state feedback (0.0594, at least 1000)
 ```
 ```python
@@ -594,7 +596,7 @@ final gain of the filter 0.1989
 ```
 :::
 
-The filter's gain after 300 steps matches the steady state to four digits and the posterior standard deviation it reports, 0.2134, is the one the widget shows. On this short run the estimate's error is 1.14 times the predicted one: 250 correlated errors are a small sample, and the 20,000-step run puts the correctly tuned filter's error at 0.2116 against 0.2134. Scaling $Q$ and $R$ by 10 together changed the estimate by at most $5\times10^{-4}$, and only while the filter was forgetting its starting $P=I$, which was not scaled; the reported standard deviation grew by $\sqrt{10}$ to 0.6749. In the LQG loops the closed-loop polynomial is the product of the regulator's and the estimator's to $10^{-14}$, the separation principle, and the range of input gains shrinks from 0.9150 to 1.0400 at $q=5$ down to 0.9730 to 1.0009 at $q=1000$, while state feedback alone keeps a lower limit of $2/f$ (0.4000, 0.2000, 0.0594) and no upper one up to 1,000.
+The filter's gain after 300 steps matches the steady state to four digits and the posterior standard deviation it reports, 0.2134, is the one the widget shows. On this short run the estimate's error is 1.14 times the predicted one: 250 correlated errors are a small sample, and the 20,000-step run puts the correctly tuned filter's error at 0.2116 against 0.2134. Scaling $Q$ and $R$ by 10 together changed the estimate by at most $5\times10^{-4}$, and only while the filter was forgetting its starting $P=I$, which was not scaled; the reported standard deviation grew by $\sqrt{10}$ to 0.6749. The separation principle predicts that the closed-loop characteristic polynomial factors into the regulator and estimator polynomials. The relative error in the coefficient vector, measured in the maximum norm, is below $10^{-11}$ in each LQG example. The range of input gains shrinks from 0.9150 to 1.0400 at $q=5$ down to 0.9730 to 1.0009 at $q=1000$, while state feedback alone keeps a lower limit of $2/f$ (0.4000, 0.2000, 0.0594) and no upper one up to 1,000.
 
 ## Elsewhere on this site {#elsewhere}
 
