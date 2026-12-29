@@ -28,3 +28,6 @@ Tutorial prose, illustrations, photographs, publications and other non-code mate
 this code licence. Existing notices, including [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 where indicated, continue to apply. Third-party software, fonts and other assets retain their
 respective licences.
+
+Run `python tutorial-sources/check_code_archives.py` to verify that each published tutorial
+code archive carries the same licence as the repository.
