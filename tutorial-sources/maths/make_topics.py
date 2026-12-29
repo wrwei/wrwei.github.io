@@ -1,7 +1,9 @@
 """Generate docs/tutorials/maths-topics/index.md (English) and zh/index.md (Chinese) from one table, and
 check that every linked module and section exists. Run from the repository root after adding a series or module:
     python3 tutorial-sources/maths/make_topics.py docs/tutorials"""
+from html import escape
 import os, sys
+import re
 from pathlib import Path
 
 MATHS = {  # key: (folder, English short name, Chinese short name, English full name, Chinese full name)
@@ -10,6 +12,7 @@ MATHS = {  # key: (folder, English short name, Chinese short name, English full 
           "Mathematical Foundations for Computer Science and AI", "计算机科学与人工智能的数学基础"),
     "P": ("mathematical-proof", "Proof", "数学证明", "Mathematical Reasoning and Proof", "数学推理与证明"),
     "ST": ("set-theory-logic", "Set Theory and Logic", "集合与逻辑", "Set Theory and Mathematical Logic", "集合论与数理逻辑"),
+    "COMP": ("computability", "Computability", "可计算性", "Computability", "可计算性理论"),
     "DM": ("discrete-mathematics", "Discrete Maths", "离散数学", "Discrete Mathematics and Combinatorics", "离散数学与组合数学"),
     "GR": ("graph-theory", "Graph Theory", "图论", "Graph Theory", "图论"),
     "NT": ("number-theory", "Number Theory", "初等数论", "Number Theory", "初等数论"),
@@ -26,6 +29,7 @@ MATHS = {  # key: (folder, English short name, Chinese short name, English full 
     "DG": ("differential-geometry", "Differential Geometry", "微分几何", "Differential Geometry", "微分几何"),
     "AT": ("algebraic-topology", "Algebraic Topology", "代数拓扑", "Algebraic Topology", "代数拓扑"),
     "SM": ("smooth-manifolds", "Manifolds", "光滑流形", "Smooth Manifolds", "光滑流形"),
+    "LIE": ("lie-groups", "Lie Groups", "李群", "Matrix Lie Groups", "矩阵李群"),
     "PS": ("probability-statistics", "Probability and Statistics", "概率与统计", "Probability and Mathematical Statistics", "概率论与数理统计"),
     "MP": ("measure-probability", "Probability Theory", "测度概率", "Measure-Theoretic Probability", "测度概率论"),
     "SP": ("stochastic-processes", "Stochastic Processes", "随机过程", "Stochastic Processes", "随机过程"),
@@ -75,12 +79,22 @@ TABLE = [
     ("Set theory and mathematical logic", "集合论与数理逻辑", [
         ("Families of sets, products and power sets", "集合族、笛卡尔积与幂集", [("ST", [1])]),
         ("Equivalence relations and cardinality", "等价关系与基数", [("ST", [2])]),
-        ("Countability and diagonal arguments", "可数性与对角论证", [("ST", [3])]),
+        ("Countability and diagonal arguments", "可数性与对角论证", [("COMP", [6]), ("ST", [3])]),
         ("Cantor–Bernstein and the continuum", "康托尔–伯恩斯坦定理与连续统", [("ST", [4])]),
         ("Partial orders, maximality and the axiom of choice", "偏序、极大性与选择公理", [("ST", [5])]),
         ("First-order structures, terms and truth", "一阶结构、项与真值", [("ST", [6])]),
         ("Deduction rules and soundness", "演绎规则与可靠性", [("ST", [7])]),
         ("Compactness and infinite graph colouring", "紧致性与无限图着色", [("ST", [8])]),
+    ]),
+    ("Computability", "可计算性理论", [
+        ("Finite automata and what a state remembers", "有限自动机与状态记录的信息", [("COMP", [1])]),
+        ("Memory bounds and equivalence of automata", "记忆下界与自动机的等价性", [("COMP", [2])]),
+        ("Turing machines and termination", "图灵机与终止性", [("COMP", [3])]),
+        ("Recognisers, deciders and fair search", "识别器、判定器与公平搜索", [("COMP", [4])]),
+        ("Machine descriptions and universal simulation", "机器描述与通用模拟", [("COMP", [5])]),
+        ("Diagonal arguments and the halting problem", "对角论证与停机问题", [("COMP", [6])]),
+        ("Mapping reductions and Rice’s theorem", "映射归约与赖斯定理", [("COMP", [7])]),
+        ("Repeated configurations and finite observation windows", "重复格局与有限观察窗口", [("COMP", [8])]),
     ]),
     ("Discrete mathematics and combinatorics", "离散数学与组合数学", [
         ("Counting and finite probability", "计数与有限概率", [("F", [5]), ("CS", [4])]),
@@ -90,7 +104,7 @@ TABLE = [
         ("State machines, reachability and invariants", "状态机、可达性与不变式", [("I", [13]), ("F", [(7, "s6")])]),
         ("Dynamic programming and value iteration", "动态规划与价值迭代", [("CS", [(8, "s4")]), ("RL", [(3, "iteration")])]),
         ("Modular arithmetic and algebraic structures", "模运算与代数结构", [("NT", [5]), ("F", [8])]),
-        ("Computability and formal languages", "可计算性与形式语言", [("CS", [13])]),
+        ("Computability and formal languages", "可计算性与形式语言", [("COMP", [1, 2, 3]), ("CS", [13])]),
         ("Machine-checked proof", "机器检验的证明", [("I", [7, 8, 9, 10, 11, 12, 13, 14])]),
         ("Bijections and double counting", "双射与双计数", [("DM", [1])]),
         ("Inclusion–exclusion and the pigeonhole principle", "容斥原理与抽屉原理", [("DM", [2, 3])]),
@@ -237,6 +251,16 @@ TABLE = [
         ("Orientation and integration", "定向与积分", [("SM", [7])]),
         ("Stokes’ theorem on manifolds", "流形上的斯托克斯定理", [("SM", [8])]),
     ]),
+    ("Matrix Lie groups", "矩阵李群", [
+        ("Matrix groups as manifolds", "作为流形的矩阵群", [("LIE", [1])]),
+        ("The matrix exponential", "矩阵指数", [("LIE", [2])]),
+        ("The Lie algebra at the identity", "单位元处的李代数", [("LIE", [3])]),
+        ("Homomorphisms and the adjoint action", "同态与伴随作用", [("LIE", [4])]),
+        ("Rotations in three dimensions", "三维旋转", [("LIE", [5])]),
+        ("Unit quaternions and the double cover", "单位四元数与二重覆叠", [("LIE", [6])]),
+        ("Orbits and stabilisers", "轨道与稳定子", [("LIE", [7])]),
+        ("Rigid motions and screw axes", "刚体运动与螺旋轴", [("LIE", [8])]),
+    ]),
     ("Probability, statistics and information", "概率、统计与信息论", [
         ("Conditional probability and independence", "条件概率与独立性", [("PS", [1])]),
         ("Counts, waiting times and distributions", "计数、等待时间与概率分布", [("PS", [2])]),
@@ -382,6 +406,17 @@ TABLE = [
     ]),
 ]
 
+# Markdown used positional anchors for Chinese headings. Keep those published
+# fragment identifiers stable when another section is inserted ahead of them.
+OLD_ZH_IDS = {title: f"_{i}" for i, title in enumerate((
+    "微积分预备知识", "数学语言、逻辑与证明", "集合论与数理逻辑", "离散数学与组合数学",
+    "图论", "初等数论", "微积分与分析", "复分析", "测度论", "泛函分析", "傅里叶分析",
+    "线性代数", "抽象代数", "域扩张与伽罗瓦理论", "几何与拓扑", "微分几何", "代数拓扑",
+    "光滑流形", "概率、统计与信息论", "测度概率论", "随机过程", "优化与数值计算",
+    "机器学习中的数学", "数学建模", "微分方程", "偏微分方程", "动力系统", "经典力学",
+    "动态系统与控制", "综合项目",
+), start=2)}
+
 missing = []
 def cell(entries, lang, root):
     parts = []
@@ -403,37 +438,45 @@ def cell(entries, lang, root):
 def page(lang, root):
     en = lang == "en"
     up = "../" if en else "../../"
-    out = []
+    out = ["---", "template: maths-topics.html", f"lang: {'en' if en else 'zh-CN'}", "---", ""]
     if en:
         out += ["# Mathematics by topic", "",
-                "[Mathematics](../mathematics/index.md) · [A path through mathematics](../mathematics/study-path/index.md) · [中文版](zh/index.md)", "",
-                "Find a topic across the mathematics series and related lessons in computer science and AI. "
-                "Select a module number to open the lesson or jump straight to the relevant section.", "",
-                "If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html) "
-                "or the [algebra refresher](../math/module_00_EN.html) in Mathematical Foundations.", ""]
+                "[Mathematics](../mathematics/index.md) · [Study path](../mathematics/study-path/index.md) · [中文版](zh/index.md)", "",
+                "Select a module number to open the lesson. If you’re unsure where to start, "
+                "try the [entry diagnostic](../math/diagnostic_EN.html) or [algebra refresher](../math/module_00_EN.html).", ""]
         groups = [("Mathematics series", MATHS), ("Related series", RELATED)]
     else:
         out += ["# 数学主题索引", "",
                 "[数学](../../mathematics/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)", "",
-                "按主题查找数学系列以及计算机科学和人工智能课程中的相关内容。点击模块编号即可打开相应课程或直接跳到相关小节。", "",
-                "刚开始学大学数学，可以先做数学基础的[入门诊断](../../math/diagnostic_ZH.html)，"
+                "点击模块编号即可打开相应课程。不知道从哪里开始时，可以先做[入门诊断](../../math/diagnostic_ZH.html)，"
                 "或从[代数复习](../../math/module_00_ZH.html)开始。", ""]
         groups = [("数学系列", MATHS), ("相关系列", RELATED)]
+    key = "Course list and short names" if en else "课程列表与简称"
+    out += ['<details class="rw-topic-key" markdown="1">', f'<summary>{key}</summary>', '']
     for title, courses in groups:
         out += [f"| {title} | {'Short name' if en else '简称'} |", "|---|---|"]
         for folder, en_short, zh_short, en_full, zh_full in courses.values():
             idx = f"{folder}/index.html" if en else f"{folder}/index_ZH.html"
             if not os.path.exists(os.path.join(root, idx)):
                 missing.append(idx)
-            out.append(f"| [{en_full if en else zh_full}]({up}{idx}) | {en_short if en else zh_short} |")
+            alias = zh_full if en else en_full
+            out.append(f'| [{en_full if en else zh_full}]({up}{idx}) | '
+                       f'<span data-alias="{escape(alias)}">{en_short if en else zh_short}</span> |')
         out.append("")
+    out += ["</details>", "", '<div class="rw-topic-filter" hidden></div>', ""]
     for en_sec, zh_sec, rows in TABLE:
-        out += [f"## {en_sec if en else zh_sec}", "",
+        alias = zh_sec if en else en_sec
+        slug = re.sub(r"[^a-z0-9]+", "-", en_sec.lower()).strip("-")
+        heading = en_sec if en else f"{zh_sec} {{ #{OLD_ZH_IDS.get(zh_sec, slug)} }}"
+        out += [f'<section class="rw-topic-group" data-alias="{escape(alias)}" markdown="1">', "",
+                f"## {heading}", "",
                 "| " + ("Topic" if en else "主题") + " | " + ("Where it is taught" if en else "讲授位置") + " |",
                 "|---|---|"]
         for en_t, zh_t, entries in rows:
-            out.append(f"| {en_t if en else zh_t} | {cell(entries, lang, root)} |")
-        out.append("")
+            other, title = (zh_t, en_t) if en else (en_t, zh_t)
+            out.append(f'| <span data-alias="{escape(other)}">{escape(title)}</span> | '
+                       f'{cell(entries, lang, root)} |')
+        out.extend(["", "</section>", ""])
     return "\n".join(out)
 
 if __name__ == "__main__":

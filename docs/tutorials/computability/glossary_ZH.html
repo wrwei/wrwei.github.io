@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 可计算性理论</title>
+  <meta name="description" content="借助例子区分机器的运行行为与它接受的输入集合。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computability" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">可计算性理论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>有限自动机与状态记录的信息<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>记忆下界与自动机的等价性<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>图灵机与终止性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>识别器、判定器与公平搜索<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>机器描述与通用模拟<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>对角论证与停机问题<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>映射归约与赖斯定理<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>项目——能解释结论的模拟器<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#words"><span class="num">1</span><span class="side-t">字与记忆</span></a><a href="#problems"><span class="num">2</span><span class="side-t">关于机器的问题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computability-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">可计算性理论 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">借助例子区分机器的运行行为与它接受的输入集合。</p></div>
+  <div class="content"><span class="section-anchor" id="words"></span>
+<div class="section-header"><span class="section-num">1</span><h2>字与记忆</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alphabet</td>
+<td>字母表</td>
+<td>有限非空的符号集合</td>
+</tr>
+<tr>
+<td>Empty word</td>
+<td>空字</td>
+<td>唯一的零长度序列</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>语言</td>
+<td>有限字的集合</td>
+</tr>
+<tr>
+<td>Regular language</td>
+<td>正则语言</td>
+<td>有限自动机接受的语言</td>
+</tr>
+<tr>
+<td>Distinguishing suffix</td>
+<td>区分后缀</td>
+<td>使成员关系答案不同的共同后缀</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>格局</td>
+<td>计算的完整即时情况，包括存储内容和头位置</td>
+</tr>
+<tr>
+<td>Invariant</td>
+<td>不变量</td>
+<td>初始成立且由指定步骤保持的断言</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="problems"></span>
+<div class="section-header"><span class="section-num">2</span><h2>关于机器的问题</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recogniser</td>
+<td>识别器</td>
+<td>恰好接受成员，对其他输入可以永远运行</td>
+</tr>
+<tr>
+<td>Decider</td>
+<td>判定器</td>
+<td>总会停机的识别器</td>
+</tr>
+<tr>
+<td>Dovetailing</td>
+<td>交错模拟</td>
+<td>让每个仍活跃的计算持续有机会推进的安排</td>
+</tr>
+<tr>
+<td>Universal machine</td>
+<td>通用机</td>
+<td>解释任意合法机器编码和相应输入的机器</td>
+</tr>
+<tr>
+<td>Mapping reduction</td>
+<td>映射归约</td>
+<td>保持肯定和否定答案的全定义可计算翻译</td>
+</tr>
+<tr>
+<td>Extensional property</td>
+<td>外延性质</td>
+<td>换成识别同一语言的另一台机器仍保持不变的性质</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>证据</td>
+<td>可供核查某项结论的有限数据</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">可计算性理论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

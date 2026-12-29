@@ -3,43 +3,18 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import {createRequire} from 'node:module'
-
-const require = createRequire(new URL('../calculus/tools/package.json', import.meta.url))
-const puppeteer = require('puppeteer-core')
+import {launch, localTab, origin} from './local_browser.mjs'
 
 const [directory = 'docs/tutorials', ...chosen] = process.argv.slice(2)
 const root = path.resolve(directory)
 const courses = chosen.length ? chosen : fs.readdirSync(root).filter(id =>
   fs.existsSync(path.join(root, id, 'assets/linear-algebra.css')))
 assert(courses.length, 'No courses found')
-const executablePath = process.env.CHROME_PATH || [
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/chromium', '/usr/bin/google-chrome',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-].find(fs.existsSync)
-assert(executablePath, 'Set CHROME_PATH to your Chromium executable')
-const browser = await puppeteer.launch({executablePath, args: ['--disable-background-networking']})
-const origin = 'http://courses.test'
+const browser = await launch()
 const errors = []
 let pageChecks = 0, answers = 0, adjustments = 0
 try {
-  const tab = await browser.newPage()
-  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css',
-    '.svg':'image/svg+xml', '.woff2':'font/woff2', '.png':'image/png'}
-  await tab.setRequestInterception(true)
-  tab.on('pageerror', error => errors.push([tab.url(), String(error)]))
-  tab.on('request', request => {
-    const url = new URL(request.url())
-    if (url.origin !== origin) return request.abort()
-    const file = path.resolve(root, '.' + decodeURIComponent(url.pathname))
-    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-      errors.push([tab.url(), 'missing asset', url.pathname])
-      return request.respond({status:404})
-    }
-    return request.respond({status:200, contentType:types[path.extname(file)] || 'application/octet-stream',
-                            body:fs.readFileSync(file)})
-  })
+  const tab = await localTab(browser, root, errors)
   for (const course of courses) {
     assert(/^[a-z0-9-]+$/.test(course), course)
     const pages = fs.readdirSync(path.join(root,course)).filter(name=>name.endsWith('.html')).sort()

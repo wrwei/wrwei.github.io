@@ -6,7 +6,7 @@ Run these commands from the repository root. GitHub Pages deploys the files unde
 
 ## Check the catalogue
 
-Use a Python 3.12 environment with the root `requirements.txt` installed for MkDocs. Run the last three commands only on a trusted local build. They run the Python downloads and load each course in Chromium. The browser check needs the Node packages described below.
+Use a Python 3.12 environment with the root `requirements.txt` installed for MkDocs. Run the last four commands only on a trusted local build. They run the Python downloads and load the pages in Chromium. The browser checks need the Node packages described below.
 
 ```sh
 python -B tutorial-sources/maths/check_tables.py
@@ -15,6 +15,7 @@ python -m mkdocs build --strict
 python -B tutorial-sources/maths/check_site.py site
 python -B tutorial-sources/maths/check_examples.py site/tutorials
 node tutorial-sources/maths/check_experiments.mjs
+node tutorial-sources/maths/check_topics.mjs site
 node tutorial-sources/maths/check_courses.mjs site/tutorials
 ```
 
@@ -24,6 +25,7 @@ node tutorial-sources/maths/check_courses.mjs site/tutorials
 * `check_examples.py` runs each shared course's standard-library-only Python scripts from the ZIP in a temporary directory and compares their output to the English and Chinese pages. Courses with numerical dependencies use their own checkers below.
 
 * `check_experiments.mjs` independently checks the results of the interactive examples at different settings and in both languages.
+* `check_topics.mjs` checks that both editions of the topic index find English and Chinese keywords. It tests each course filter, direct section links and clearing the search. Keep the published Chinese fragment identifiers in `OLD_ZH_IDS` stable when adding sections.
 * `check_courses.mjs` checks mobile and desktop layouts, quiz feedback, resets, the language switch and shared progress for courses built with the Linear Algebra tools. Set `CHROME_PATH` if needed. To limit the run, append course folder names after `site/tutorials`.
 
 A successful run tests the files and the calculations encoded in the examples. Review theorem hypotheses, counterexamples, numerical tolerances, alternative quiz answers and translated claims separately. When editing examples, decide whether the calculation demonstrates a general identity, checks a particular case or illustrates a sampling claim. Make that distinction clear to readers.

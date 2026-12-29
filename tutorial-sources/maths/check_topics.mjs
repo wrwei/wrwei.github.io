@@ -1,0 +1,76 @@
+// Run after mkdocs build. Pass the site directory, not the tutorials subdirectory.
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import {launch, localTab, origin} from './local_browser.mjs'
+
+const site = path.resolve(process.argv[2] || 'site')
+const browser = await launch()
+const errors = []
+try {
+  const tab = await localTab(browser, site, errors)
+  let baseline
+  for (const width of [390,1360]) {
+    await tab.setViewport({width, height:900})
+    for (const lang of ['en','zh']) {
+      const url = origin + '/tutorials/maths-topics/' + (lang==='zh'?'zh/':'')
+      await tab.goto(url, {waitUntil:'load'})
+      const result = await tab.evaluate(async () => {
+        await document.fonts.ready
+        const root = document.querySelector('.rw-topics')
+        const panel = root.querySelector('.rw-topic-filter')
+        const input = panel.querySelector('input')
+        const select = panel.querySelector('select')
+        const rows = [...root.querySelectorAll('.rw-topic-group tbody tr')]
+        const links = [...root.querySelectorAll('.rw-topic-group tbody a')]
+        function check(ok, note) { if (!ok) throw new Error(note) }
+        function layout() {
+          check(document.documentElement.scrollWidth <= innerWidth+1, 'horizontal overflow')
+        }
+        function find(text, path='') {
+          select.value = path
+          select.dispatchEvent(new Event('change'))
+          input.value = text
+          input.dispatchEvent(new Event('input'))
+          return rows.filter(r => !r.hidden)
+        }
+        check(panel.offsetHeight && rows.length && links.length, 'missing index')
+        check(links.every(link => link.getAttribute('aria-label')?.includes(link.textContent)), 'link label')
+        layout()
+        root.querySelector('summary').click()
+        layout()
+        root.querySelector('summary').click()
+        for (const option of [...select.options].slice(1)) {
+          const found = find('', option.value)
+          const expected = rows.filter(row => [...row.querySelectorAll('a')].some(link =>
+            new URL('.', link.href).pathname===option.value))
+          check(found.length && found.length===expected.length && found.every(row=>expected.includes(row)), option.text)
+        }
+        for (const term of ['computability', '可计算性理论', 'TURING', '图灵机']) {
+          const hits = find(term, '/tutorials/computability/')
+          check(hits.some(row=>row.querySelector('a[href*="computability/module_03"]')), term)
+          check(hits.some(row=>row.offsetHeight), 'matching section hidden')
+        }
+        const hits = find('central limit')
+        check(hits.some(row=>row.querySelector('a[href*="measure-probability/module_07"]')), 'multi-word search')
+        check(!find('zzz无人匹配').length, 'empty search')
+        check(!rows.some(row => row.offsetHeight), 'nonempty display')
+        check(panel.querySelector('[role=status]').textContent.trim(), 'missing announcement')
+        panel.querySelector('button').click()
+        check(rows.every(row=>row.offsetHeight) && document.activeElement===input, 'reset')
+        const first = root.querySelector('.rw-topic-group h2')
+        find('quaternion')
+        check(!first.offsetHeight, 'original section is still visible')
+        document.querySelector('.md-nav a[href="#'+first.id+'"]').click()
+        check(first.offsetHeight && !input.value, 'hidden fragment destination')
+        layout()
+        return [rows.length,links.length,select.options.length-1]
+      })
+      console.log(lang, width, result[0], 'topics,', result[1], 'module links,', result[2], 'course choices')
+      baseline ??= result
+      assert.deepEqual(result, baseline)
+    }
+  }
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

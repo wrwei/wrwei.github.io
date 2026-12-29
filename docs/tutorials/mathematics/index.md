@@ -47,6 +47,12 @@ Start here if you want more practice writing arguments before Real Analysis or A
 When can two infinite sets be paired? Construct bijections, study orders and choice, and learn
 how a proof relates to a model. Use compactness to colour a countably infinite graph.
 
+### Computability
+
+**8 modules** · [English](../computability/index.html) · [中文](../computability/index_ZH.html)
+
+Compare the memory needed by finite automata and tape machines. [Trace a computation](../computability/module_03_EN.html#proof), prove undecidability and build a simulator that explains its verdict. Start with [Mathematical Reasoning and Proof](../mathematical-proof/index.html).
+
 ## Discrete mathematics and number theory
 
 ### Discrete Mathematics and Combinatorics
@@ -175,6 +181,12 @@ Study the loops on a circle and a torus, then compute the homology of triangulat
 **8 modules** · [English](../smooth-manifolds/index.html) · [中文](../smooth-manifolds/index_ZH.html)
 
 Follow a velocity between coordinate charts, integrate differential forms and prove Stokes’ theorem. Review [Differential Geometry](../differential-geometry/index.html) and [changes of variables](../calculus/module_19_EN.html#change-of-variables) first.
+
+### Matrix Lie Groups
+
+**8 modules** · [English](../lie-groups/index.html) · [中文](../lie-groups/index_ZH.html)
+
+Describe rotations by matrices and unit quaternions, then recover a screw axis from a rigid motion. Review [group actions](../abstract-algebra/module_05_EN.html#actions) and [Smooth Manifolds](../smooth-manifolds/index.html).
 
 ## Probability, statistics and AI
 

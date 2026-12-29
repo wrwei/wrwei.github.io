@@ -1,0 +1,23 @@
+{% extends "main.html" %}
+{% block content %}
+  {% set zh = page.meta.lang == 'zh-CN' %}
+  <div class="rw-topics" lang="{{ page.meta.lang }}">
+    {{ super() }}
+    <template id="rw-topic-controls">
+      <label>{{ '查找主题' if zh else 'Find a topic' }}
+        <input type="search" placeholder="{{ '输入中文或英文关键词' if zh else 'Search in English or Chinese' }}">
+      </label>
+      <label>{{ '课程' if zh else 'Course' }}
+        <select><option value="">{{ '全部课程' if zh else 'All courses' }}</option></select>
+      </label>
+      <div class="rw-topic-results">
+        <span role="status" aria-live="polite" aria-atomic="true"></span>
+        <button type="button">{{ '清除筛选' if zh else 'Clear filters' }}</button>
+      </div>
+    </template>
+  </div>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'javascripts/maths-topics.js' | url }}" defer></script>
+{% endblock %}

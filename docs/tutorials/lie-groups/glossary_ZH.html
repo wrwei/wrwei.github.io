@@ -1,0 +1,149 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 矩阵李群</title>
+  <meta name="description" content="借助记号判断一个量是群元素、生成元，还是在另一个空间上的作用。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lie-groups" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">矩阵李群</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>作为流形的矩阵群<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>矩阵指数<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>单位元处的李代数<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>同态与伴随作用<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>三维旋转<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>单位四元数与二重覆叠<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>轨道与稳定子<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>刚体运动与螺旋轴<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#groups"><span class="num">1</span><span class="side-t">群与生成元</span></a><a href="#motion"><span class="num">2</span><span class="side-t">作用与运动</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="lie-groups-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">矩阵李群 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">借助记号判断一个量是群元素、生成元，还是在另一个空间上的作用。</p></div>
+  <div class="content"><span class="section-anchor" id="groups"></span>
+<div class="section-header"><span class="section-num">1</span><h2>群与生成元</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lie group</td>
+<td>李群</td>
+<td>乘法与求逆都光滑的群流形。</td>
+</tr>
+<tr>
+<td>General linear group</td>
+<td>一般线性群</td>
+<td>所给域上固定大小的全体可逆方阵。</td>
+</tr>
+<tr>
+<td>Special linear group</td>
+<td>特殊线性群</td>
+<td>行列式为一的矩阵群。</td>
+</tr>
+<tr>
+<td>Orthogonal group</td>
+<td>正交群</td>
+<td>保持欧氏点积的实方阵群。</td>
+</tr>
+<tr>
+<td>Special orthogonal group</td>
+<td>特殊正交群</td>
+<td>保持定向的正交矩阵群。</td>
+</tr>
+<tr>
+<td>Lie algebra</td>
+<td>李代数</td>
+<td>这里指配备矩阵交换子的单位元处切空间。</td>
+</tr>
+<tr>
+<td>One-parameter subgroup</td>
+<td>单参数子群</td>
+<td>从实数加法群出发的光滑同态。</td>
+</tr>
+<tr>
+<td>Generator</td>
+<td>生成元</td>
+<td>单参数子群的初速度。</td>
+</tr>
+<tr>
+<td>Exponential map</td>
+<td>指数映射</td>
+<td>将生成元映到相应单参数子群在时刻一的取值。</td>
+</tr>
+<tr>
+<td>Left-invariant field</td>
+<td>左不变向量场</td>
+<td>每个左平移都将其推前到自身的向量场。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="motion"></span>
+<div class="section-header"><span class="section-num">2</span><h2>作用与运动</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lie bracket</td>
+<td>李括号</td>
+<td>对矩阵采用差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi><mo>−</mo><mi>Y</mi><mi>X</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">XY-YX\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Adjoint action</td>
+<td>伴随作用</td>
+<td>群共轭在单位元处的微分，作用于生成元。</td>
+</tr>
+<tr>
+<td>Hat map</td>
+<td>帽映射</td>
+<td>将向量对应到由它从左叉乘的矩阵。</td>
+</tr>
+<tr>
+<td>Unit quaternion</td>
+<td>单位四元数</td>
+<td>范数为一、通过共轭表示旋转的四元数。</td>
+</tr>
+<tr>
+<td>Double cover</td>
+<td>二重覆叠</td>
+<td>在每个足够小的邻域上有两层的覆叠。</td>
+</tr>
+<tr>
+<td>Orbit</td>
+<td>轨道</td>
+<td>群作用下选定点的所有像。</td>
+</tr>
+<tr>
+<td>Stabiliser</td>
+<td>稳定子</td>
+<td>固定选定点的子群。</td>
+</tr>
+<tr>
+<td>Twist</td>
+<td>运动旋量</td>
+<td>无穷小刚体运动的角速度与平移速度参数。</td>
+</tr>
+<tr>
+<td>Screw axis</td>
+<td>螺旋轴</td>
+<td>速度平行于非零角速度的点组成的直线。</td>
+</tr>
+<tr>
+<td>Pitch</td>
+<td>螺距参数</td>
+<td>本课程中指每弧度的带符号轴向位移。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">矩阵李群</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Computability</title>
+  <meta name="description" content="Use the examples to distinguish what a machine does from the set of inputs it accepts.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computability" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computability</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Finite automata and what a state remembers<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Memory bounds and equivalence of automata<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Turing machines and termination<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Recognisers, deciders and fair search<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Machine descriptions and universal simulation<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Diagonal arguments and the halting problem<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Mapping reductions and Rice’s theorem<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Project — a simulator that explains its verdict<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#words"><span class="num">1</span><span class="side-t">Words and memory</span></a><a href="#problems"><span class="num">2</span><span class="side-t">Problems about machines</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computability-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computability · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Use the examples to distinguish what a machine does from the set of inputs it accepts.</p></div>
+  <div class="content"><span class="section-anchor" id="words"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Words and memory</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alphabet</td>
+<td>字母表</td>
+<td>Finite nonempty set of symbols</td>
+</tr>
+<tr>
+<td>Empty word</td>
+<td>空字</td>
+<td>Unique sequence of length zero</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>语言</td>
+<td>Set of finite words</td>
+</tr>
+<tr>
+<td>Regular language</td>
+<td>正则语言</td>
+<td>Language accepted by a finite automaton</td>
+</tr>
+<tr>
+<td>Distinguishing suffix</td>
+<td>区分后缀</td>
+<td>Common continuation giving different membership answers</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>格局</td>
+<td>Complete instantaneous state of a computation, including memory and head position</td>
+</tr>
+<tr>
+<td>Invariant</td>
+<td>不变量</td>
+<td>Claim true initially and preserved by the specified steps</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="problems"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Problems about machines</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recogniser</td>
+<td>识别器</td>
+<td>Accepts exactly the members, possibly running forever on other inputs</td>
+</tr>
+<tr>
+<td>Decider</td>
+<td>判定器</td>
+<td>Recogniser that always halts</td>
+</tr>
+<tr>
+<td>Dovetailing</td>
+<td>交错模拟</td>
+<td>Schedule giving each active computation continued opportunities to progress</td>
+</tr>
+<tr>
+<td>Universal machine</td>
+<td>通用机</td>
+<td>Interpreter of arbitrary valid encoded machines and their inputs</td>
+</tr>
+<tr>
+<td>Mapping reduction</td>
+<td>映射归约</td>
+<td>Total computable translation preserving yes and no answers</td>
+</tr>
+<tr>
+<td>Extensional property</td>
+<td>外延性质</td>
+<td>Property unchanged by replacing a recogniser with another for the same language</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>证据</td>
+<td>Finite data that allow a claimed result to be verified</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Computability</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

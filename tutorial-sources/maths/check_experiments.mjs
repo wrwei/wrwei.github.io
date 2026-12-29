@@ -145,7 +145,48 @@ function graphs(lang) {
   }
 }
 
+function computability(lang) {
+  const tape=load('computability','pairing-tape',lang)
+  const watch=load('computability','watch-tape',lang)
+  // Compare final decisions with the language definition, including ε.
+  for (let n=0;n<=6;n++) for (let i=0;i<2**n;i++) {
+    const word=n===0?'':i.toString(2).padStart(n,'0')
+    const k=n/2
+    const accept=Number.isInteger(k) && word==='0'.repeat(k)+'1'.repeat(k)
+    const [steps,result,head,next]=tape({word,step:37})
+    assert.equal(result,accept?'A':'R')
+    assert.equal(next,'—')
+    if (accept) {
+      assert.equal(+steps,3*k*k+3*k+1)
+      assert.equal(+head,n)
+    }
+    let last
+    for (let step=0;step<=+steps;step++) {
+      const [i,q,h,action]=tape({word,step})
+      assert.equal(+i,step)
+      assert.ok(+h>=-1 && +h<=n)
+      if (last) {
+        assert.equal(last[0],q)
+        assert.equal(+h,last[1])
+      }
+      const [state,,direction]=action.split(', ')
+      last=[state,+h+(direction==='R'?1:direction==='L'?-1:0)]
+    }
+  }
+  const [accept,exit,repeat]=lang==='en'?['Accept','Exit','Repeat']:['接受','越界','重复']
+  for (let b=1;b<=7;b++) {
+    function verify(mode,expected) {
+      assert.deepEqual(Array.from(watch({mode,b})),expected.map(String))
+    }
+    verify('bounce',b===1?[exit,1,1,1]:[repeat,2,0,0])
+    verify('mark',[accept,2,'A',0])
+    verify('delay',b<4?[exit,b,b,b]:[accept,4,'A',3])
+    verify('drift',[exit,b,0,b])
+  }
+}
+
 for (const lang of ['en','zh']) {
+  computability(lang)
   graphs(lang)
   precalculus(lang)
   rinses(lang)

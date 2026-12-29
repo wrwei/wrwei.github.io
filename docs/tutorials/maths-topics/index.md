@@ -1,468 +1,634 @@
+---
+template: maths-topics.html
+lang: en
+---
+
 # Mathematics by topic
 
-[Mathematics](../mathematics/index.md) · [A path through mathematics](../mathematics/study-path/index.md) · [中文版](zh/index.md)
+[Mathematics](../mathematics/index.md) · [Study path](../mathematics/study-path/index.md) · [中文版](zh/index.md)
 
-Find a topic across the mathematics series and related lessons in computer science and AI. Select a module number to open the lesson or jump straight to the relevant section.
+Select a module number to open the lesson. If you’re unsure where to start, try the [entry diagnostic](../math/diagnostic_EN.html) or [algebra refresher](../math/module_00_EN.html).
 
-If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html) or the [algebra refresher](../math/module_00_EN.html) in Mathematical Foundations.
+<details class="rw-topic-key" markdown="1">
+<summary>Course list and short names</summary>
 
 | Mathematics series | Short name |
 |---|---|
-| [Precalculus](../precalculus/index.html) | Precalculus |
-| [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
-| [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
-| [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | Set Theory and Logic |
-| [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | Discrete Maths |
-| [Graph Theory](../graph-theory/index.html) | Graph Theory |
-| [Number Theory](../number-theory/index.html) | Number Theory |
-| [Calculus](../calculus/index.html) | Calculus |
-| [Real Analysis](../real-analysis/index.html) | Real Analysis |
-| [Complex Analysis](../complex-analysis/index.html) | Complex Analysis |
-| [Measure Theory](../measure-theory/index.html) | Measure Theory |
-| [Functional Analysis](../functional-analysis/index.html) | Functional Analysis |
-| [Fourier Analysis](../fourier-analysis/index.html) | Fourier Analysis |
-| [Linear Algebra](../linear-algebra/index.html) | Linear Algebra |
-| [Abstract Algebra](../abstract-algebra/index.html) | Abstract Algebra |
-| [Field Extensions and Galois Theory](../galois-theory/index.html) | Galois Theory |
-| [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
-| [Differential Geometry](../differential-geometry/index.html) | Differential Geometry |
-| [Algebraic Topology](../algebraic-topology/index.html) | Algebraic Topology |
-| [Smooth Manifolds](../smooth-manifolds/index.html) | Manifolds |
-| [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
-| [Measure-Theoretic Probability](../measure-probability/index.html) | Probability Theory |
-| [Stochastic Processes](../stochastic-processes/index.html) | Stochastic Processes |
-| [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
-| [Mathematical Modelling](../mathematical-modelling/index.html) | Modelling |
-| [Differential Equations](../differential-equations/index.html) | Differential Equations |
-| [Partial Differential Equations](../partial-differential-equations/index.html) | PDEs |
-| [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
-| [Optimisation](../optimisation/index.html) | Optimisation |
-| [Dynamical Systems](../dynamical-systems/index.html) | Dynamical Systems |
-| [Classical Mechanics](../classical-mechanics/index.html) | Mechanics |
-| [Control Theory](../control/index.html) | Control Theory |
+| [Precalculus](../precalculus/index.html) | <span data-alias="微积分预备知识">Precalculus</span> |
+| [Mathematical Foundations for Computer Science and AI](../math/index.html) | <span data-alias="计算机科学与人工智能的数学基础">Mathematical Foundations</span> |
+| [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | <span data-alias="数学推理与证明">Proof</span> |
+| [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | <span data-alias="集合论与数理逻辑">Set Theory and Logic</span> |
+| [Computability](../computability/index.html) | <span data-alias="可计算性理论">Computability</span> |
+| [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | <span data-alias="离散数学与组合数学">Discrete Maths</span> |
+| [Graph Theory](../graph-theory/index.html) | <span data-alias="图论">Graph Theory</span> |
+| [Number Theory](../number-theory/index.html) | <span data-alias="初等数论">Number Theory</span> |
+| [Calculus](../calculus/index.html) | <span data-alias="微积分">Calculus</span> |
+| [Real Analysis](../real-analysis/index.html) | <span data-alias="实分析">Real Analysis</span> |
+| [Complex Analysis](../complex-analysis/index.html) | <span data-alias="复分析">Complex Analysis</span> |
+| [Measure Theory](../measure-theory/index.html) | <span data-alias="测度论">Measure Theory</span> |
+| [Functional Analysis](../functional-analysis/index.html) | <span data-alias="泛函分析">Functional Analysis</span> |
+| [Fourier Analysis](../fourier-analysis/index.html) | <span data-alias="傅里叶分析">Fourier Analysis</span> |
+| [Linear Algebra](../linear-algebra/index.html) | <span data-alias="线性代数">Linear Algebra</span> |
+| [Abstract Algebra](../abstract-algebra/index.html) | <span data-alias="抽象代数">Abstract Algebra</span> |
+| [Field Extensions and Galois Theory](../galois-theory/index.html) | <span data-alias="域扩张与伽罗瓦理论">Galois Theory</span> |
+| [Geometry and Topology](../geometry-topology/index.html) | <span data-alias="几何与拓扑">Geometry and Topology</span> |
+| [Differential Geometry](../differential-geometry/index.html) | <span data-alias="微分几何">Differential Geometry</span> |
+| [Algebraic Topology](../algebraic-topology/index.html) | <span data-alias="代数拓扑">Algebraic Topology</span> |
+| [Smooth Manifolds](../smooth-manifolds/index.html) | <span data-alias="光滑流形">Manifolds</span> |
+| [Matrix Lie Groups](../lie-groups/index.html) | <span data-alias="矩阵李群">Lie Groups</span> |
+| [Probability and Mathematical Statistics](../probability-statistics/index.html) | <span data-alias="概率论与数理统计">Probability and Statistics</span> |
+| [Measure-Theoretic Probability](../measure-probability/index.html) | <span data-alias="测度概率论">Probability Theory</span> |
+| [Stochastic Processes](../stochastic-processes/index.html) | <span data-alias="随机过程">Stochastic Processes</span> |
+| [Maths for AI and LLMs](../ai-maths/index.html) | <span data-alias="AI 与大语言模型的数学基础">Maths for AI</span> |
+| [Mathematical Modelling](../mathematical-modelling/index.html) | <span data-alias="数学建模">Modelling</span> |
+| [Differential Equations](../differential-equations/index.html) | <span data-alias="微分方程">Differential Equations</span> |
+| [Partial Differential Equations](../partial-differential-equations/index.html) | <span data-alias="偏微分方程">PDEs</span> |
+| [Numerical Analysis](../numerical-analysis/index.html) | <span data-alias="数值分析">Numerical Analysis</span> |
+| [Optimisation](../optimisation/index.html) | <span data-alias="最优化">Optimisation</span> |
+| [Dynamical Systems](../dynamical-systems/index.html) | <span data-alias="动力系统">Dynamical Systems</span> |
+| [Classical Mechanics](../classical-mechanics/index.html) | <span data-alias="经典力学">Mechanics</span> |
+| [Control Theory](../control/index.html) | <span data-alias="控制理论">Control Theory</span> |
 
 | Related series | Short name |
 |---|---|
-| [Formal Methods with Isabelle](../formal-methods/index.html) | Formal Methods |
-| [Computer Science Fundamentals](../cs/index.html) | CS Fundamentals |
-| [Reinforcement Learning](../rl/index.html) | Reinforcement Learning |
-| [From Machine Learning to Large Language Models](../ai/index.html) | AI |
-| [Systems for AI](../ai-systems/index.html) | Systems for AI |
+| [Formal Methods with Isabelle](../formal-methods/index.html) | <span data-alias="用 Isabelle 学形式化方法">Formal Methods</span> |
+| [Computer Science Fundamentals](../cs/index.html) | <span data-alias="计算机科学基础">CS Fundamentals</span> |
+| [Reinforcement Learning](../rl/index.html) | <span data-alias="强化学习">Reinforcement Learning</span> |
+| [From Machine Learning to Large Language Models](../ai/index.html) | <span data-alias="从机器学习到大语言模型">AI</span> |
+| [Systems for AI](../ai-systems/index.html) | <span data-alias="AI 系统">Systems for AI</span> |
+
+</details>
+
+<div class="rw-topic-filter" hidden></div>
+
+<section class="rw-topic-group" data-alias="微积分预备知识" markdown="1">
 
 ## Precalculus
 
 | Topic | Where it is taught |
 |---|---|
-| Equations, inequalities and missing solutions | Precalculus [1](../precalculus/module_01_EN.html) |
-| Quadratics, polynomials and their roots | Precalculus [2](../precalculus/module_02_EN.html) |
-| Functions, inverses and graph transformations | Precalculus [3](../precalculus/module_03_EN.html) |
-| Coordinate geometry, lines and circles | Precalculus [4](../precalculus/module_04_EN.html) |
-| Angles and the unit circle | Precalculus [5](../precalculus/module_05_EN.html) |
-| Angle addition and sinusoidal motion | Precalculus [6](../precalculus/module_06_EN.html) |
-| Exponential growth and logarithms | Precalculus [7](../precalculus/module_07_EN.html) |
-| Geometric sequences and finite geometric sums | Precalculus [8](../precalculus/module_08_EN.html) |
+| <span data-alias="方程、不等式与遗漏的解">Equations, inequalities and missing solutions</span> | Precalculus [1](../precalculus/module_01_EN.html) |
+| <span data-alias="二次函数、多项式与根">Quadratics, polynomials and their roots</span> | Precalculus [2](../precalculus/module_02_EN.html) |
+| <span data-alias="函数、反函数与图像变换">Functions, inverses and graph transformations</span> | Precalculus [3](../precalculus/module_03_EN.html) |
+| <span data-alias="解析几何、直线与圆">Coordinate geometry, lines and circles</span> | Precalculus [4](../precalculus/module_04_EN.html) |
+| <span data-alias="角与单位圆">Angles and the unit circle</span> | Precalculus [5](../precalculus/module_05_EN.html) |
+| <span data-alias="和角公式与正弦型运动">Angle addition and sinusoidal motion</span> | Precalculus [6](../precalculus/module_06_EN.html) |
+| <span data-alias="指数增长与对数">Exponential growth and logarithms</span> | Precalculus [7](../precalculus/module_07_EN.html) |
+| <span data-alias="等比数列与有限求和">Geometric sequences and finite geometric sums</span> | Precalculus [8](../precalculus/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="数学语言、逻辑与证明" markdown="1">
 
 ## Language, logic and proof
 
 | Topic | Where it is taught |
 |---|---|
-| Algebra refresher | Mathematical Foundations [0](../math/module_00_EN.html) |
-| Mathematical language, numbers and functions | Mathematical Foundations [1](../math/module_01_EN.html) · Calculus [1](../calculus/module_01_EN.html) |
-| Logic and quantifiers | Proof [1](../mathematical-proof/module_01_EN.html) · Formal Methods [2](../formal-methods/module_02_EN.html), [3](../formal-methods/module_03_EN.html) · Mathematical Foundations [2](../math/module_02_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| Sets, relations and functions | Proof [3](../mathematical-proof/module_03_EN.html) · Mathematical Foundations [3](../math/module_03_EN.html) · Formal Methods [4](../formal-methods/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| Direct proof and divisibility | Proof [2](../mathematical-proof/module_02_EN.html) |
-| Contraposition and the converse | Proof [4](../mathematical-proof/module_04_EN.html) |
-| Contradiction and least counterexamples | Proof [5](../mathematical-proof/module_05_EN.html) |
-| Existence and uniqueness | Proof [6](../mathematical-proof/module_06_EN.html) |
-| Proof and induction | Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="代数复习">Algebra refresher</span> | Mathematical Foundations [0](../math/module_00_EN.html) |
+| <span data-alias="数学语言、数与函数">Mathematical language, numbers and functions</span> | Mathematical Foundations [1](../math/module_01_EN.html) · Calculus [1](../calculus/module_01_EN.html) |
+| <span data-alias="逻辑与量词">Logic and quantifiers</span> | Proof [1](../mathematical-proof/module_01_EN.html) · Formal Methods [2](../formal-methods/module_02_EN.html), [3](../formal-methods/module_03_EN.html) · Mathematical Foundations [2](../math/module_02_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="集合、关系与函数">Sets, relations and functions</span> | Proof [3](../mathematical-proof/module_03_EN.html) · Mathematical Foundations [3](../math/module_03_EN.html) · Formal Methods [4](../formal-methods/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="直接证明与整除">Direct proof and divisibility</span> | Proof [2](../mathematical-proof/module_02_EN.html) |
+| <span data-alias="逆否命题与逆命题">Contraposition and the converse</span> | Proof [4](../mathematical-proof/module_04_EN.html) |
+| <span data-alias="反证法与最小反例">Contradiction and least counterexamples</span> | Proof [5](../mathematical-proof/module_05_EN.html) |
+| <span data-alias="存在性与唯一性">Existence and uniqueness</span> | Proof [6](../mathematical-proof/module_06_EN.html) |
+| <span data-alias="证明与归纳">Proof and induction</span> | Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="集合论与数理逻辑" markdown="1">
 
 ## Set theory and mathematical logic
 
 | Topic | Where it is taught |
 |---|---|
-| Families of sets, products and power sets | Set Theory and Logic [1](../set-theory-logic/module_01_EN.html) |
-| Equivalence relations and cardinality | Set Theory and Logic [2](../set-theory-logic/module_02_EN.html) |
-| Countability and diagonal arguments | Set Theory and Logic [3](../set-theory-logic/module_03_EN.html) |
-| Cantor–Bernstein and the continuum | Set Theory and Logic [4](../set-theory-logic/module_04_EN.html) |
-| Partial orders, maximality and the axiom of choice | Set Theory and Logic [5](../set-theory-logic/module_05_EN.html) |
-| First-order structures, terms and truth | Set Theory and Logic [6](../set-theory-logic/module_06_EN.html) |
-| Deduction rules and soundness | Set Theory and Logic [7](../set-theory-logic/module_07_EN.html) |
-| Compactness and infinite graph colouring | Set Theory and Logic [8](../set-theory-logic/module_08_EN.html) |
+| <span data-alias="集合族、笛卡尔积与幂集">Families of sets, products and power sets</span> | Set Theory and Logic [1](../set-theory-logic/module_01_EN.html) |
+| <span data-alias="等价关系与基数">Equivalence relations and cardinality</span> | Set Theory and Logic [2](../set-theory-logic/module_02_EN.html) |
+| <span data-alias="可数性与对角论证">Countability and diagonal arguments</span> | Computability [6](../computability/module_06_EN.html) · Set Theory and Logic [3](../set-theory-logic/module_03_EN.html) |
+| <span data-alias="康托尔–伯恩斯坦定理与连续统">Cantor–Bernstein and the continuum</span> | Set Theory and Logic [4](../set-theory-logic/module_04_EN.html) |
+| <span data-alias="偏序、极大性与选择公理">Partial orders, maximality and the axiom of choice</span> | Set Theory and Logic [5](../set-theory-logic/module_05_EN.html) |
+| <span data-alias="一阶结构、项与真值">First-order structures, terms and truth</span> | Set Theory and Logic [6](../set-theory-logic/module_06_EN.html) |
+| <span data-alias="演绎规则与可靠性">Deduction rules and soundness</span> | Set Theory and Logic [7](../set-theory-logic/module_07_EN.html) |
+| <span data-alias="紧致性与无限图着色">Compactness and infinite graph colouring</span> | Set Theory and Logic [8](../set-theory-logic/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="可计算性理论" markdown="1">
+
+## Computability
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="有限自动机与状态记录的信息">Finite automata and what a state remembers</span> | Computability [1](../computability/module_01_EN.html) |
+| <span data-alias="记忆下界与自动机的等价性">Memory bounds and equivalence of automata</span> | Computability [2](../computability/module_02_EN.html) |
+| <span data-alias="图灵机与终止性">Turing machines and termination</span> | Computability [3](../computability/module_03_EN.html) |
+| <span data-alias="识别器、判定器与公平搜索">Recognisers, deciders and fair search</span> | Computability [4](../computability/module_04_EN.html) |
+| <span data-alias="机器描述与通用模拟">Machine descriptions and universal simulation</span> | Computability [5](../computability/module_05_EN.html) |
+| <span data-alias="对角论证与停机问题">Diagonal arguments and the halting problem</span> | Computability [6](../computability/module_06_EN.html) |
+| <span data-alias="映射归约与赖斯定理">Mapping reductions and Rice’s theorem</span> | Computability [7](../computability/module_07_EN.html) |
+| <span data-alias="重复格局与有限观察窗口">Repeated configurations and finite observation windows</span> | Computability [8](../computability/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="离散数学与组合数学" markdown="1">
 
 ## Discrete mathematics and combinatorics
 
 | Topic | Where it is taught |
 |---|---|
-| Counting and finite probability | Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| Sequences, sums, recurrences and growth rates | Mathematical Foundations [6](../math/module_06_EN.html) · CS Fundamentals [5](../cs/module_05_EN.html) |
-| Graphs, trees and shortest paths | Graph Theory [1](../graph-theory/module_01_EN.html), [2](../graph-theory/module_02_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
-| Trees, spanning trees and edge counts | Graph Theory [2](../graph-theory/module_02_EN.html), [7](../graph-theory/module_07_EN.html) · Proof [8](../mathematical-proof/module_08_EN.html) |
-| State machines, reachability and invariants | Formal Methods [13](../formal-methods/module_13_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html#s6) |
-| Dynamic programming and value iteration | CS Fundamentals [8](../cs/module_08_EN.html#s4) · Reinforcement Learning [3](../rl/module_03_EN.html#iteration) |
-| Modular arithmetic and algebraic structures | Number Theory [5](../number-theory/module_05_EN.html) · Mathematical Foundations [8](../math/module_08_EN.html) |
-| Computability and formal languages | CS Fundamentals [13](../cs/module_13_EN.html) |
-| Machine-checked proof | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
-| Bijections and double counting | Discrete Maths [1](../discrete-mathematics/module_01_EN.html) |
-| Inclusion–exclusion and the pigeonhole principle | Discrete Maths [2](../discrete-mathematics/module_02_EN.html), [3](../discrete-mathematics/module_03_EN.html) |
-| Recurrences and generating functions | Discrete Maths [4](../discrete-mathematics/module_04_EN.html), [5](../discrete-mathematics/module_05_EN.html) |
-| Degrees and Euler tours | Discrete Maths [6](../discrete-mathematics/module_06_EN.html) |
-| Matchings and Hall's theorem | Discrete Maths [7](../discrete-mathematics/module_07_EN.html) |
-| Maximum flows and minimum cuts | Discrete Maths [8](../discrete-mathematics/module_08_EN.html) |
+| <span data-alias="计数与有限概率">Counting and finite probability</span> | Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="数列、求和、递推与增长率">Sequences, sums, recurrences and growth rates</span> | Mathematical Foundations [6](../math/module_06_EN.html) · CS Fundamentals [5](../cs/module_05_EN.html) |
+| <span data-alias="图、树与最短路径">Graphs, trees and shortest paths</span> | Graph Theory [1](../graph-theory/module_01_EN.html), [2](../graph-theory/module_02_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
+| <span data-alias="树、生成树与边数">Trees, spanning trees and edge counts</span> | Graph Theory [2](../graph-theory/module_02_EN.html), [7](../graph-theory/module_07_EN.html) · Proof [8](../mathematical-proof/module_08_EN.html) |
+| <span data-alias="状态机、可达性与不变式">State machines, reachability and invariants</span> | Formal Methods [13](../formal-methods/module_13_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html#s6) |
+| <span data-alias="动态规划与价值迭代">Dynamic programming and value iteration</span> | CS Fundamentals [8](../cs/module_08_EN.html#s4) · Reinforcement Learning [3](../rl/module_03_EN.html#iteration) |
+| <span data-alias="模运算与代数结构">Modular arithmetic and algebraic structures</span> | Number Theory [5](../number-theory/module_05_EN.html) · Mathematical Foundations [8](../math/module_08_EN.html) |
+| <span data-alias="可计算性与形式语言">Computability and formal languages</span> | Computability [1](../computability/module_01_EN.html), [2](../computability/module_02_EN.html), [3](../computability/module_03_EN.html) · CS Fundamentals [13](../cs/module_13_EN.html) |
+| <span data-alias="机器检验的证明">Machine-checked proof</span> | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
+| <span data-alias="双射与双计数">Bijections and double counting</span> | Discrete Maths [1](../discrete-mathematics/module_01_EN.html) |
+| <span data-alias="容斥原理与抽屉原理">Inclusion–exclusion and the pigeonhole principle</span> | Discrete Maths [2](../discrete-mathematics/module_02_EN.html), [3](../discrete-mathematics/module_03_EN.html) |
+| <span data-alias="递推关系与生成函数">Recurrences and generating functions</span> | Discrete Maths [4](../discrete-mathematics/module_04_EN.html), [5](../discrete-mathematics/module_05_EN.html) |
+| <span data-alias="度数与欧拉回路">Degrees and Euler tours</span> | Discrete Maths [6](../discrete-mathematics/module_06_EN.html) |
+| <span data-alias="匹配与霍尔定理">Matchings and Hall&#x27;s theorem</span> | Discrete Maths [7](../discrete-mathematics/module_07_EN.html) |
+| <span data-alias="最大流与最小割">Maximum flows and minimum cuts</span> | Discrete Maths [8](../discrete-mathematics/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="图论" markdown="1">
 
 ## Graph theory
 
 | Topic | Where it is taught |
 |---|---|
-| Distance layers and odd cycles | Graph Theory [1](../graph-theory/module_01_EN.html) |
-| Diameter and the centre of a tree | Graph Theory [2](../graph-theory/module_02_EN.html) |
-| Cycle and cut spaces | Graph Theory [3](../graph-theory/module_03_EN.html) |
-| Disjoint paths and bottlenecks | Graph Theory [4](../graph-theory/module_04_EN.html) |
-| Plane drawings and Euler’s formula | Graph Theory [5](../graph-theory/module_05_EN.html) |
-| Greedy colouring and the five-colour theorem | Graph Theory [6](../graph-theory/module_06_EN.html) |
-| Counting spanning trees with a determinant | Graph Theory [7](../graph-theory/module_07_EN.html) |
-| A shortest closed inspection walk | Graph Theory [8](../graph-theory/module_08_EN.html) |
+| <span data-alias="距离分层与奇圈">Distance layers and odd cycles</span> | Graph Theory [1](../graph-theory/module_01_EN.html) |
+| <span data-alias="树的直径与中心">Diameter and the centre of a tree</span> | Graph Theory [2](../graph-theory/module_02_EN.html) |
+| <span data-alias="圈空间与割空间">Cycle and cut spaces</span> | Graph Theory [3](../graph-theory/module_03_EN.html) |
+| <span data-alias="不交路与瓶颈">Disjoint paths and bottlenecks</span> | Graph Theory [4](../graph-theory/module_04_EN.html) |
+| <span data-alias="平面嵌入与欧拉公式">Plane drawings and Euler’s formula</span> | Graph Theory [5](../graph-theory/module_05_EN.html) |
+| <span data-alias="贪心着色与五色定理">Greedy colouring and the five-colour theorem</span> | Graph Theory [6](../graph-theory/module_06_EN.html) |
+| <span data-alias="用行列式计算生成树数目">Counting spanning trees with a determinant</span> | Graph Theory [7](../graph-theory/module_07_EN.html) |
+| <span data-alias="最短闭合巡检路线">A shortest closed inspection walk</span> | Graph Theory [8](../graph-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="初等数论" markdown="1">
 
 ## Number theory
 
 | Topic | Where it is taught |
 |---|---|
-| Euclidean division and Bézout's identity | Number Theory [1](../number-theory/module_01_EN.html) |
-| Prime decomposition, gcd and lcm | Number Theory [2](../number-theory/module_02_EN.html), [3](../number-theory/module_03_EN.html) |
-| Linear Diophantine equations and the coin problem | Number Theory [4](../number-theory/module_04_EN.html) |
-| Congruences and the Chinese remainder theorem | Number Theory [5](../number-theory/module_05_EN.html) |
-| Divisor sums and perfect numbers | Number Theory [6](../number-theory/module_06_EN.html) |
-| Rational approximation and continued fractions | Number Theory [7](../number-theory/module_07_EN.html) |
-| Pythagorean triples | Number Theory [8](../number-theory/module_08_EN.html) |
+| <span data-alias="带余除法与裴蜀等式">Euclidean division and Bézout&#x27;s identity</span> | Number Theory [1](../number-theory/module_01_EN.html) |
+| <span data-alias="素因数分解、最大公因数与最小公倍数">Prime decomposition, gcd and lcm</span> | Number Theory [2](../number-theory/module_02_EN.html), [3](../number-theory/module_03_EN.html) |
+| <span data-alias="线性丢番图方程与硬币问题">Linear Diophantine equations and the coin problem</span> | Number Theory [4](../number-theory/module_04_EN.html) |
+| <span data-alias="同余与中国剩余定理">Congruences and the Chinese remainder theorem</span> | Number Theory [5](../number-theory/module_05_EN.html) |
+| <span data-alias="约数和与完全数">Divisor sums and perfect numbers</span> | Number Theory [6](../number-theory/module_06_EN.html) |
+| <span data-alias="有理逼近与连分数">Rational approximation and continued fractions</span> | Number Theory [7](../number-theory/module_07_EN.html) |
+| <span data-alias="勾股数组">Pythagorean triples</span> | Number Theory [8](../number-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="微积分与分析" markdown="1">
 
 ## Calculus and analysis
 
 | Topic | Where it is taught |
 |---|---|
-| Bounds, completeness and Cauchy sequences | Real Analysis [1](../real-analysis/module_01_EN.html), [2](../real-analysis/module_02_EN.html) |
-| Convergence of series and tail estimates | Real Analysis [3](../real-analysis/module_03_EN.html) |
-| Continuity, compactness and uniform continuity | Real Analysis [4](../real-analysis/module_04_EN.html), [5](../real-analysis/module_05_EN.html) |
-| The mean value theorem | Real Analysis [6](../real-analysis/module_06_EN.html) |
-| Riemann integration and the fundamental theorem | Real Analysis [7](../real-analysis/module_07_EN.html) |
-| Pointwise and uniform convergence | Real Analysis [8](../real-analysis/module_08_EN.html) |
-| Limits and continuity | Calculus [2](../calculus/module_02_EN.html), [3](../calculus/module_03_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html) |
-| Derivatives | Calculus [4](../calculus/module_04_EN.html), [5](../calculus/module_05_EN.html), [6](../calculus/module_06_EN.html), [7](../calculus/module_07_EN.html) · Mathematical Foundations [16](../math/module_16_EN.html) |
-| The shape of a graph and optimisation in one variable | Calculus [8](../calculus/module_08_EN.html) |
-| Integrals | Calculus [9](../calculus/module_09_EN.html), [10](../calculus/module_10_EN.html), [11](../calculus/module_11_EN.html), [12](../calculus/module_12_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html) |
-| Ordinary differential equations | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html), [3](../differential-equations/module_03_EN.html) · Calculus [13](../calculus/module_13_EN.html) · Control Theory [2](../control/module_02_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
-| Sequences, series and Taylor series | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html), [16](../math/module_16_EN.html) |
-| Complex numbers and Euler's formula | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) · Calculus [15](../calculus/module_15_EN.html#euler) · Control Theory [3](../control/module_03_EN.html#complex) |
-| Fixed points and contraction mappings | Functional Analysis [2](../functional-analysis/module_02_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
-| Curves, partial derivatives and multiple integrals | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
-| Vector calculus | Calculus [20](../calculus/module_20_EN.html) |
-| Matrix calculus and automatic differentiation | Mathematical Foundations [18](../math/module_18_EN.html) |
+| <span data-alias="上下界、完备性与柯西序列">Bounds, completeness and Cauchy sequences</span> | Real Analysis [1](../real-analysis/module_01_EN.html), [2](../real-analysis/module_02_EN.html) |
+| <span data-alias="级数收敛与余项估计">Convergence of series and tail estimates</span> | Real Analysis [3](../real-analysis/module_03_EN.html) |
+| <span data-alias="连续性、紧致性与一致连续性">Continuity, compactness and uniform continuity</span> | Real Analysis [4](../real-analysis/module_04_EN.html), [5](../real-analysis/module_05_EN.html) |
+| <span data-alias="微分中值定理">The mean value theorem</span> | Real Analysis [6](../real-analysis/module_06_EN.html) |
+| <span data-alias="黎曼积分与微积分基本定理">Riemann integration and the fundamental theorem</span> | Real Analysis [7](../real-analysis/module_07_EN.html) |
+| <span data-alias="逐点收敛与一致收敛">Pointwise and uniform convergence</span> | Real Analysis [8](../real-analysis/module_08_EN.html) |
+| <span data-alias="极限与连续">Limits and continuity</span> | Calculus [2](../calculus/module_02_EN.html), [3](../calculus/module_03_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html) |
+| <span data-alias="导数">Derivatives</span> | Calculus [4](../calculus/module_04_EN.html), [5](../calculus/module_05_EN.html), [6](../calculus/module_06_EN.html), [7](../calculus/module_07_EN.html) · Mathematical Foundations [16](../math/module_16_EN.html) |
+| <span data-alias="函数图像与一元优化">The shape of a graph and optimisation in one variable</span> | Calculus [8](../calculus/module_08_EN.html) |
+| <span data-alias="积分">Integrals</span> | Calculus [9](../calculus/module_09_EN.html), [10](../calculus/module_10_EN.html), [11](../calculus/module_11_EN.html), [12](../calculus/module_12_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html) |
+| <span data-alias="常微分方程">Ordinary differential equations</span> | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html), [3](../differential-equations/module_03_EN.html) · Calculus [13](../calculus/module_13_EN.html) · Control Theory [2](../control/module_02_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
+| <span data-alias="数列、级数与泰勒级数">Sequences, series and Taylor series</span> | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html), [16](../math/module_16_EN.html) |
+| <span data-alias="复数与欧拉公式">Complex numbers and Euler&#x27;s formula</span> | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) · Calculus [15](../calculus/module_15_EN.html#euler) · Control Theory [3](../control/module_03_EN.html#complex) |
+| <span data-alias="不动点与压缩映射">Fixed points and contraction mappings</span> | Functional Analysis [2](../functional-analysis/module_02_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
+| <span data-alias="曲线、偏导数与重积分">Curves, partial derivatives and multiple integrals</span> | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
+| <span data-alias="向量微积分">Vector calculus</span> | Calculus [20](../calculus/module_20_EN.html) |
+| <span data-alias="矩阵微积分与自动微分">Matrix calculus and automatic differentiation</span> | Mathematical Foundations [18](../math/module_18_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="复分析" markdown="1">
 
 ## Complex analysis
 
 | Topic | Where it is taught |
 |---|---|
-| Complex geometry, exponentials and logarithm branches | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) |
-| Complex differentiation and the Cauchy–Riemann equations | Complex Analysis [3](../complex-analysis/module_03_EN.html) |
-| Contour integrals and Cauchy’s integral formula | Complex Analysis [4](../complex-analysis/module_04_EN.html), [5](../complex-analysis/module_05_EN.html) |
-| Taylor and Laurent series | Complex Analysis [6](../complex-analysis/module_06_EN.html) |
-| Isolated singularities and the residue theorem | Complex Analysis [7](../complex-analysis/module_07_EN.html), [8](../complex-analysis/module_08_EN.html) |
+| <span data-alias="复数几何、指数函数与对数分支">Complex geometry, exponentials and logarithm branches</span> | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) |
+| <span data-alias="复微分与柯西–黎曼方程">Complex differentiation and the Cauchy–Riemann equations</span> | Complex Analysis [3](../complex-analysis/module_03_EN.html) |
+| <span data-alias="围道积分与柯西积分公式">Contour integrals and Cauchy’s integral formula</span> | Complex Analysis [4](../complex-analysis/module_04_EN.html), [5](../complex-analysis/module_05_EN.html) |
+| <span data-alias="泰勒级数与洛朗级数">Taylor and Laurent series</span> | Complex Analysis [6](../complex-analysis/module_06_EN.html) |
+| <span data-alias="孤立奇点与留数定理">Isolated singularities and the residue theorem</span> | Complex Analysis [7](../complex-analysis/module_07_EN.html), [8](../complex-analysis/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="测度论" markdown="1">
 
 ## Measure theory
 
 | Topic | Where it is taught |
 |---|---|
-| Sigma-algebras and measures | Measure Theory [1](../measure-theory/module_01_EN.html), [2](../measure-theory/module_02_EN.html) |
-| Outer measure and Lebesgue measure | Measure Theory [3](../measure-theory/module_03_EN.html) |
-| Measurable functions and almost everywhere | Measure Theory [4](../measure-theory/module_04_EN.html) |
-| Lebesgue integrals, monotone and dominated convergence | Measure Theory [5](../measure-theory/module_05_EN.html), [6](../measure-theory/module_06_EN.html) |
-| Product measures and iterated integrals | Measure Theory [7](../measure-theory/module_07_EN.html) |
-| Densities and changes of measure | Measure Theory [8](../measure-theory/module_08_EN.html) |
+| <span data-alias="σ 代数与测度">Sigma-algebras and measures</span> | Measure Theory [1](../measure-theory/module_01_EN.html), [2](../measure-theory/module_02_EN.html) |
+| <span data-alias="外测度与勒贝格测度">Outer measure and Lebesgue measure</span> | Measure Theory [3](../measure-theory/module_03_EN.html) |
+| <span data-alias="可测函数与几乎处处">Measurable functions and almost everywhere</span> | Measure Theory [4](../measure-theory/module_04_EN.html) |
+| <span data-alias="勒贝格积分、单调收敛与控制收敛">Lebesgue integrals, monotone and dominated convergence</span> | Measure Theory [5](../measure-theory/module_05_EN.html), [6](../measure-theory/module_06_EN.html) |
+| <span data-alias="乘积测度与累次积分">Product measures and iterated integrals</span> | Measure Theory [7](../measure-theory/module_07_EN.html) |
+| <span data-alias="密度与测度变换">Densities and changes of measure</span> | Measure Theory [8](../measure-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="泛函分析" markdown="1">
 
 ## Functional analysis
 
 | Topic | Where it is taught |
 |---|---|
-| Normed spaces, completeness and fixed points | Functional Analysis [1](../functional-analysis/module_01_EN.html), [2](../functional-analysis/module_02_EN.html) |
-| Bounded operators, linear functionals and Hahn–Banach | Functional Analysis [3](../functional-analysis/module_03_EN.html), [4](../functional-analysis/module_04_EN.html) |
-| Hilbert spaces, projection and representation | Functional Analysis [5](../functional-analysis/module_05_EN.html), [6](../functional-analysis/module_06_EN.html) |
-| Uniform boundedness and open mapping | Functional Analysis [7](../functional-analysis/module_07_EN.html) |
-| Compact operators and finite-rank approximation | Functional Analysis [8](../functional-analysis/module_08_EN.html) |
+| <span data-alias="赋范空间、完备性与不动点">Normed spaces, completeness and fixed points</span> | Functional Analysis [1](../functional-analysis/module_01_EN.html), [2](../functional-analysis/module_02_EN.html) |
+| <span data-alias="有界算子、线性泛函与哈恩–巴拿赫定理">Bounded operators, linear functionals and Hahn–Banach</span> | Functional Analysis [3](../functional-analysis/module_03_EN.html), [4](../functional-analysis/module_04_EN.html) |
+| <span data-alias="希尔伯特空间、投影与表示">Hilbert spaces, projection and representation</span> | Functional Analysis [5](../functional-analysis/module_05_EN.html), [6](../functional-analysis/module_06_EN.html) |
+| <span data-alias="一致有界原理与开映射定理">Uniform boundedness and open mapping</span> | Functional Analysis [7](../functional-analysis/module_07_EN.html) |
+| <span data-alias="紧算子与有限秩逼近">Compact operators and finite-rank approximation</span> | Functional Analysis [8](../functional-analysis/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="傅里叶分析" markdown="1">
 
 ## Fourier analysis
 
 | Topic | Where it is taught |
 |---|---|
-| Trigonometric polynomials and Fourier coefficients | Fourier Analysis [1](../fourier-analysis/module_01_EN.html) |
-| Partial sums and the Dirichlet kernel | Fourier Analysis [2](../fourier-analysis/module_02_EN.html) |
-| Pointwise convergence and Fejér means | Fourier Analysis [3](../fourier-analysis/module_03_EN.html) |
-| Mean-square convergence and Parseval’s identity | Fourier Analysis [4](../fourier-analysis/module_04_EN.html) |
-| The Fourier transform on the line | Fourier Analysis [5](../fourier-analysis/module_05_EN.html) |
-| Convolution and Fourier inversion | Fourier Analysis [6](../fourier-analysis/module_06_EN.html) |
-| Sampling and the discrete Fourier transform | Fourier Analysis [7](../fourier-analysis/module_07_EN.html) |
-| Heat flow on a ring | Fourier Analysis [8](../fourier-analysis/module_08_EN.html) |
+| <span data-alias="三角多项式与傅里叶系数">Trigonometric polynomials and Fourier coefficients</span> | Fourier Analysis [1](../fourier-analysis/module_01_EN.html) |
+| <span data-alias="部分和与狄利克雷核">Partial sums and the Dirichlet kernel</span> | Fourier Analysis [2](../fourier-analysis/module_02_EN.html) |
+| <span data-alias="逐点收敛与费耶尔平均">Pointwise convergence and Fejér means</span> | Fourier Analysis [3](../fourier-analysis/module_03_EN.html) |
+| <span data-alias="均方收敛与帕塞瓦尔恒等式">Mean-square convergence and Parseval’s identity</span> | Fourier Analysis [4](../fourier-analysis/module_04_EN.html) |
+| <span data-alias="实线上的傅里叶变换">The Fourier transform on the line</span> | Fourier Analysis [5](../fourier-analysis/module_05_EN.html) |
+| <span data-alias="卷积与傅里叶反演">Convolution and Fourier inversion</span> | Fourier Analysis [6](../fourier-analysis/module_06_EN.html) |
+| <span data-alias="采样与离散傅里叶变换">Sampling and the discrete Fourier transform</span> | Fourier Analysis [7](../fourier-analysis/module_07_EN.html) |
+| <span data-alias="圆环上的热传导">Heat flow on a ring</span> | Fourier Analysis [8](../fourier-analysis/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="线性代数" markdown="1">
 
 ## Linear algebra
 
 | Topic | Where it is taught |
 |---|---|
-| Vectors and dot products | Linear Algebra [1](../linear-algebra/module_01_EN.html) · Mathematical Foundations [9](../math/module_09_EN.html) |
-| Linear systems and matrices | Linear Algebra [2](../linear-algebra/module_02_EN.html), [3](../linear-algebra/module_03_EN.html) · Mathematical Foundations [10](../math/module_10_EN.html) |
-| Subspaces, bases and rank | Linear Algebra [4](../linear-algebra/module_04_EN.html), [5](../linear-algebra/module_05_EN.html) · Mathematical Foundations [11](../math/module_11_EN.html) |
-| Determinants, inverses and LU | Linear Algebra [6](../linear-algebra/module_06_EN.html) |
-| Orthogonality, QR and least squares | Linear Algebra [7](../linear-algebra/module_07_EN.html), [8](../linear-algebra/module_08_EN.html) · Mathematical Foundations [12](../math/module_12_EN.html) |
-| Eigenvalues and quadratic forms | Linear Algebra [9](../linear-algebra/module_09_EN.html), [10](../linear-algebra/module_10_EN.html) · Mathematical Foundations [13](../math/module_13_EN.html) |
-| Singular values, pseudoinverses and low-rank approximation | Linear Algebra [11](../linear-algebra/module_11_EN.html), [12](../linear-algebra/module_12_EN.html) · Mathematical Foundations [14](../math/module_14_EN.html) |
-| Principal component analysis (PCA) | Linear Algebra [12](../linear-algebra/module_12_EN.html#pca) · Mathematical Foundations [14](../math/module_14_EN.html#s5), [23](../math/module_23_EN.html#s6) |
-| Matrix powers, spectral radius and stability | Mathematical Foundations [13](../math/module_13_EN.html#s5) · Maths for AI [17](../ai-maths/module_17_EN.html#products) |
-| Gradients through time and graph message passing | Maths for AI [17](../ai-maths/module_17_EN.html) |
-| The geometry of attention and rotary positions | Maths for AI [15](../ai-maths/module_15_EN.html) |
+| <span data-alias="向量与点积">Vectors and dot products</span> | Linear Algebra [1](../linear-algebra/module_01_EN.html) · Mathematical Foundations [9](../math/module_09_EN.html) |
+| <span data-alias="线性方程组与矩阵">Linear systems and matrices</span> | Linear Algebra [2](../linear-algebra/module_02_EN.html), [3](../linear-algebra/module_03_EN.html) · Mathematical Foundations [10](../math/module_10_EN.html) |
+| <span data-alias="子空间、基与秩">Subspaces, bases and rank</span> | Linear Algebra [4](../linear-algebra/module_04_EN.html), [5](../linear-algebra/module_05_EN.html) · Mathematical Foundations [11](../math/module_11_EN.html) |
+| <span data-alias="行列式、逆矩阵与 LU 分解">Determinants, inverses and LU</span> | Linear Algebra [6](../linear-algebra/module_06_EN.html) |
+| <span data-alias="正交性、QR 分解与最小二乘">Orthogonality, QR and least squares</span> | Linear Algebra [7](../linear-algebra/module_07_EN.html), [8](../linear-algebra/module_08_EN.html) · Mathematical Foundations [12](../math/module_12_EN.html) |
+| <span data-alias="特征值与二次型">Eigenvalues and quadratic forms</span> | Linear Algebra [9](../linear-algebra/module_09_EN.html), [10](../linear-algebra/module_10_EN.html) · Mathematical Foundations [13](../math/module_13_EN.html) |
+| <span data-alias="奇异值、伪逆与低秩近似">Singular values, pseudoinverses and low-rank approximation</span> | Linear Algebra [11](../linear-algebra/module_11_EN.html), [12](../linear-algebra/module_12_EN.html) · Mathematical Foundations [14](../math/module_14_EN.html) |
+| <span data-alias="主成分分析（PCA）">Principal component analysis (PCA)</span> | Linear Algebra [12](../linear-algebra/module_12_EN.html#pca) · Mathematical Foundations [14](../math/module_14_EN.html#s5), [23](../math/module_23_EN.html#s6) |
+| <span data-alias="矩阵幂、谱半径与稳定性">Matrix powers, spectral radius and stability</span> | Mathematical Foundations [13](../math/module_13_EN.html#s5) · Maths for AI [17](../ai-maths/module_17_EN.html#products) |
+| <span data-alias="随时间传播的梯度与图上的消息传递">Gradients through time and graph message passing</span> | Maths for AI [17](../ai-maths/module_17_EN.html) |
+| <span data-alias="注意力的几何与旋转位置编码">The geometry of attention and rotary positions</span> | Maths for AI [15](../ai-maths/module_15_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="抽象代数" markdown="1">
 
 ## Abstract algebra
 
 | Topic | Where it is taught |
 |---|---|
-| Groups, symmetries and subgroups | Abstract Algebra [1](../abstract-algebra/module_01_EN.html), [2](../abstract-algebra/module_02_EN.html) |
-| Cosets and Lagrange’s theorem | Abstract Algebra [3](../abstract-algebra/module_03_EN.html) |
-| Homomorphisms and quotient groups | Abstract Algebra [4](../abstract-algebra/module_04_EN.html) |
-| Group actions and counting | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
-| Rings, units, ideals and quotient rings | Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
-| Polynomials and field extensions | Galois Theory [1](../galois-theory/module_01_EN.html) · Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
+| <span data-alias="群、对称与子群">Groups, symmetries and subgroups</span> | Abstract Algebra [1](../abstract-algebra/module_01_EN.html), [2](../abstract-algebra/module_02_EN.html) |
+| <span data-alias="陪集与拉格朗日定理">Cosets and Lagrange’s theorem</span> | Abstract Algebra [3](../abstract-algebra/module_03_EN.html) |
+| <span data-alias="同态与商群">Homomorphisms and quotient groups</span> | Abstract Algebra [4](../abstract-algebra/module_04_EN.html) |
+| <span data-alias="群作用与计数">Group actions and counting</span> | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
+| <span data-alias="环、单位、理想与商环">Rings, units, ideals and quotient rings</span> | Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
+| <span data-alias="多项式与扩域">Polynomials and field extensions</span> | Galois Theory [1](../galois-theory/module_01_EN.html) · Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="域扩张与伽罗瓦理论" markdown="1">
 
 ## Field extensions and Galois theory
 
 | Topic | Where it is taught |
 |---|---|
-| Adjoining a root to a field | Galois Theory [1](../galois-theory/module_01_EN.html) |
-| Extension degrees and towers of fields | Galois Theory [2](../galois-theory/module_02_EN.html) |
-| Splitting fields and separability | Galois Theory [3](../galois-theory/module_03_EN.html) |
-| Embeddings and conjugates | Galois Theory [4](../galois-theory/module_04_EN.html) |
-| Galois groups as permutation groups | Galois Theory [5](../galois-theory/module_05_EN.html) |
-| The Galois correspondence | Galois Theory [6](../galois-theory/module_06_EN.html) |
-| Every subfield of a cubic splitting field | Galois Theory [7](../galois-theory/module_07_EN.html) |
-| Straightedge and compass constructions | Galois Theory [8](../galois-theory/module_08_EN.html) |
+| <span data-alias="向域中添加一个根">Adjoining a root to a field</span> | Galois Theory [1](../galois-theory/module_01_EN.html) |
+| <span data-alias="扩张次数与域塔">Extension degrees and towers of fields</span> | Galois Theory [2](../galois-theory/module_02_EN.html) |
+| <span data-alias="分裂域与可分性">Splitting fields and separability</span> | Galois Theory [3](../galois-theory/module_03_EN.html) |
+| <span data-alias="嵌入与共轭根">Embeddings and conjugates</span> | Galois Theory [4](../galois-theory/module_04_EN.html) |
+| <span data-alias="作为置换群的伽罗瓦群">Galois groups as permutation groups</span> | Galois Theory [5](../galois-theory/module_05_EN.html) |
+| <span data-alias="伽罗瓦对应">The Galois correspondence</span> | Galois Theory [6](../galois-theory/module_06_EN.html) |
+| <span data-alias="三次多项式分裂域的所有中间域">Every subfield of a cubic splitting field</span> | Galois Theory [7](../galois-theory/module_07_EN.html) |
+| <span data-alias="尺规作图">Straightedge and compass constructions</span> | Galois Theory [8](../galois-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="几何与拓扑" markdown="1">
 
 ## Geometry and topology
 
 | Topic | Where it is taught |
 |---|---|
-| Euclidean motions, curves and curvature | Differential Geometry [1](../differential-geometry/module_01_EN.html), [2](../differential-geometry/module_02_EN.html) · Geometry and Topology [1](../geometry-topology/module_01_EN.html), [2](../geometry-topology/module_02_EN.html) |
-| Metric spaces and topologies | Geometry and Topology [3](../geometry-topology/module_03_EN.html), [4](../geometry-topology/module_04_EN.html) |
-| Continuity and homeomorphisms | Geometry and Topology [5](../geometry-topology/module_05_EN.html) |
-| Compactness and connectedness | Geometry and Topology [6](../geometry-topology/module_06_EN.html), [7](../geometry-topology/module_07_EN.html) |
-| Surfaces and the Euler characteristic | Algebraic Topology [6](../algebraic-topology/module_06_EN.html), [8](../algebraic-topology/module_08_EN.html) · Geometry and Topology [8](../geometry-topology/module_08_EN.html) |
+| <span data-alias="欧氏运动、曲线与曲率">Euclidean motions, curves and curvature</span> | Differential Geometry [1](../differential-geometry/module_01_EN.html), [2](../differential-geometry/module_02_EN.html) · Geometry and Topology [1](../geometry-topology/module_01_EN.html), [2](../geometry-topology/module_02_EN.html) |
+| <span data-alias="度量空间与拓扑">Metric spaces and topologies</span> | Geometry and Topology [3](../geometry-topology/module_03_EN.html), [4](../geometry-topology/module_04_EN.html) |
+| <span data-alias="连续性与同胚">Continuity and homeomorphisms</span> | Geometry and Topology [5](../geometry-topology/module_05_EN.html) |
+| <span data-alias="紧致性与连通性">Compactness and connectedness</span> | Geometry and Topology [6](../geometry-topology/module_06_EN.html), [7](../geometry-topology/module_07_EN.html) |
+| <span data-alias="曲面与欧拉示性数">Surfaces and the Euler characteristic</span> | Algebraic Topology [6](../algebraic-topology/module_06_EN.html), [8](../algebraic-topology/module_08_EN.html) · Geometry and Topology [8](../geometry-topology/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="微分几何" markdown="1">
 
 ## Differential geometry
 
 | Topic | Where it is taught |
 |---|---|
-| Arc length and plane curvature | Differential Geometry [1](../differential-geometry/module_01_EN.html) |
-| Frames along space curves | Differential Geometry [2](../differential-geometry/module_02_EN.html) |
-| Surface patches and tangent planes | Differential Geometry [3](../differential-geometry/module_03_EN.html) |
-| The first fundamental form | Differential Geometry [4](../differential-geometry/module_04_EN.html) |
-| Normal and principal curvatures | Differential Geometry [5](../differential-geometry/module_05_EN.html) |
-| Geodesics on surfaces | Differential Geometry [6](../differential-geometry/module_06_EN.html) |
-| Parallel transport | Differential Geometry [7](../differential-geometry/module_07_EN.html) |
-| Curvature and area on the sphere | Differential Geometry [8](../differential-geometry/module_08_EN.html) |
+| <span data-alias="弧长与平面曲率">Arc length and plane curvature</span> | Differential Geometry [1](../differential-geometry/module_01_EN.html) |
+| <span data-alias="空间曲线的标架">Frames along space curves</span> | Differential Geometry [2](../differential-geometry/module_02_EN.html) |
+| <span data-alias="曲面参数片与切平面">Surface patches and tangent planes</span> | Differential Geometry [3](../differential-geometry/module_03_EN.html) |
+| <span data-alias="第一基本形式">The first fundamental form</span> | Differential Geometry [4](../differential-geometry/module_04_EN.html) |
+| <span data-alias="法曲率与主曲率">Normal and principal curvatures</span> | Differential Geometry [5](../differential-geometry/module_05_EN.html) |
+| <span data-alias="曲面上的测地线">Geodesics on surfaces</span> | Differential Geometry [6](../differential-geometry/module_06_EN.html) |
+| <span data-alias="平行移动">Parallel transport</span> | Differential Geometry [7](../differential-geometry/module_07_EN.html) |
+| <span data-alias="球面上的曲率与面积">Curvature and area on the sphere</span> | Differential Geometry [8](../differential-geometry/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="代数拓扑" markdown="1">
 
 ## Algebraic topology
 
 | Topic | Where it is taught |
 |---|---|
-| Homotopies and deformation retracts | Algebraic Topology [1](../algebraic-topology/module_01_EN.html) |
-| The fundamental group | Algebraic Topology [2](../algebraic-topology/module_02_EN.html) |
-| Winding around a circle | Algebraic Topology [3](../algebraic-topology/module_03_EN.html) |
-| Covering spaces and lifting | Algebraic Topology [4](../algebraic-topology/module_04_EN.html) |
-| The torus and its loops | Algebraic Topology [5](../algebraic-topology/module_05_EN.html) |
-| Simplicial complexes and chains | Algebraic Topology [6](../algebraic-topology/module_06_EN.html) |
-| Homology over the two-element field | Algebraic Topology [7](../algebraic-topology/module_07_EN.html) |
-| Triangulated surfaces and Euler characteristic | Algebraic Topology [8](../algebraic-topology/module_08_EN.html) |
+| <span data-alias="同伦与形变收缩">Homotopies and deformation retracts</span> | Algebraic Topology [1](../algebraic-topology/module_01_EN.html) |
+| <span data-alias="基本群">The fundamental group</span> | Algebraic Topology [2](../algebraic-topology/module_02_EN.html) |
+| <span data-alias="绕圆的圈数">Winding around a circle</span> | Algebraic Topology [3](../algebraic-topology/module_03_EN.html) |
+| <span data-alias="覆叠空间与提升">Covering spaces and lifting</span> | Algebraic Topology [4](../algebraic-topology/module_04_EN.html) |
+| <span data-alias="环面与环路">The torus and its loops</span> | Algebraic Topology [5](../algebraic-topology/module_05_EN.html) |
+| <span data-alias="单纯复形与链">Simplicial complexes and chains</span> | Algebraic Topology [6](../algebraic-topology/module_06_EN.html) |
+| <span data-alias="二元域上的同调">Homology over the two-element field</span> | Algebraic Topology [7](../algebraic-topology/module_07_EN.html) |
+| <span data-alias="曲面的三角剖分与欧拉示性数">Triangulated surfaces and Euler characteristic</span> | Algebraic Topology [8](../algebraic-topology/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="光滑流形" markdown="1">
 
 ## Smooth manifolds
 
 | Topic | Where it is taught |
 |---|---|
-| Charts and smooth atlases | Manifolds [1](../smooth-manifolds/module_01_EN.html) |
-| Smooth maps and tangent vectors | Manifolds [2](../smooth-manifolds/module_02_EN.html) |
-| Submanifolds and regular values | Manifolds [3](../smooth-manifolds/module_03_EN.html) |
-| Vector fields, flows and brackets | Manifolds [4](../smooth-manifolds/module_04_EN.html) |
-| Covectors and differential forms | Manifolds [5](../smooth-manifolds/module_05_EN.html) |
-| Exterior differentiation | Manifolds [6](../smooth-manifolds/module_06_EN.html) |
-| Orientation and integration | Manifolds [7](../smooth-manifolds/module_07_EN.html) |
-| Stokes’ theorem on manifolds | Manifolds [8](../smooth-manifolds/module_08_EN.html) |
+| <span data-alias="坐标卡与光滑图册">Charts and smooth atlases</span> | Manifolds [1](../smooth-manifolds/module_01_EN.html) |
+| <span data-alias="光滑映射与切向量">Smooth maps and tangent vectors</span> | Manifolds [2](../smooth-manifolds/module_02_EN.html) |
+| <span data-alias="子流形与正则值">Submanifolds and regular values</span> | Manifolds [3](../smooth-manifolds/module_03_EN.html) |
+| <span data-alias="向量场、流与李括号">Vector fields, flows and brackets</span> | Manifolds [4](../smooth-manifolds/module_04_EN.html) |
+| <span data-alias="余切向量与微分形式">Covectors and differential forms</span> | Manifolds [5](../smooth-manifolds/module_05_EN.html) |
+| <span data-alias="外微分">Exterior differentiation</span> | Manifolds [6](../smooth-manifolds/module_06_EN.html) |
+| <span data-alias="定向与积分">Orientation and integration</span> | Manifolds [7](../smooth-manifolds/module_07_EN.html) |
+| <span data-alias="流形上的斯托克斯定理">Stokes’ theorem on manifolds</span> | Manifolds [8](../smooth-manifolds/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="矩阵李群" markdown="1">
+
+## Matrix Lie groups
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="作为流形的矩阵群">Matrix groups as manifolds</span> | Lie Groups [1](../lie-groups/module_01_EN.html) |
+| <span data-alias="矩阵指数">The matrix exponential</span> | Lie Groups [2](../lie-groups/module_02_EN.html) |
+| <span data-alias="单位元处的李代数">The Lie algebra at the identity</span> | Lie Groups [3](../lie-groups/module_03_EN.html) |
+| <span data-alias="同态与伴随作用">Homomorphisms and the adjoint action</span> | Lie Groups [4](../lie-groups/module_04_EN.html) |
+| <span data-alias="三维旋转">Rotations in three dimensions</span> | Lie Groups [5](../lie-groups/module_05_EN.html) |
+| <span data-alias="单位四元数与二重覆叠">Unit quaternions and the double cover</span> | Lie Groups [6](../lie-groups/module_06_EN.html) |
+| <span data-alias="轨道与稳定子">Orbits and stabilisers</span> | Lie Groups [7](../lie-groups/module_07_EN.html) |
+| <span data-alias="刚体运动与螺旋轴">Rigid motions and screw axes</span> | Lie Groups [8](../lie-groups/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="概率、统计与信息论" markdown="1">
 
 ## Probability, statistics and information
 
 | Topic | Where it is taught |
 |---|---|
-| Conditional probability and independence | Probability and Statistics [1](../probability-statistics/module_01_EN.html) |
-| Counts, waiting times and distributions | Probability and Statistics [2](../probability-statistics/module_02_EN.html) |
-| Markov chains, stationary distributions and hitting times | Stochastic Processes [1](../stochastic-processes/module_01_EN.html), [2](../stochastic-processes/module_02_EN.html), [3](../stochastic-processes/module_03_EN.html) · Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
-| Probability and Bayes' rule | Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| Random variables, distributions and expectation | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
-| Joint distributions, covariance and conditional expectation | Probability Theory [4](../measure-probability/module_04_EN.html) · Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
-| Limit theorems, concentration and Monte Carlo | Probability Theory [6](../measure-probability/module_06_EN.html), [7](../measure-probability/module_07_EN.html) · Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
-| Importance sampling and policy updates | Maths for AI [13](../ai-maths/module_13_EN.html#ratio) |
-| Estimation and likelihood | Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
-| Bayesian updating and prediction | Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
-| Confidence intervals, hypothesis tests and experiments | Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
-| Bootstrap and permutation tests | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
-| Regression, residuals and prediction | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
-| Time series forecasting and evaluation | AI [4](../ai/module_04_EN.html#s8) |
-| Queueing delays and Little's law | AI [10](../ai/module_10_EN.html#s12) · Systems for AI [3](../ai-systems/module_03_EN.html#feeding) |
-| Comparing two models on one test set | Maths for AI [18](../ai-maths/module_18_EN.html) |
-| Entropy, cross-entropy and KL divergence | Mathematical Foundations [27](../math/module_27_EN.html) · Maths for AI [3](../ai-maths/module_03_EN.html) |
-| Mutual information and the data processing inequality | Mathematical Foundations [27](../math/module_27_EN.html#s5) |
-| Perplexity and sampling | Maths for AI [4](../ai-maths/module_04_EN.html) |
-| Contrastive learning and InfoNCE | Maths for AI [11](../ai-maths/module_11_EN.html) |
+| <span data-alias="条件概率与独立性">Conditional probability and independence</span> | Probability and Statistics [1](../probability-statistics/module_01_EN.html) |
+| <span data-alias="计数、等待时间与概率分布">Counts, waiting times and distributions</span> | Probability and Statistics [2](../probability-statistics/module_02_EN.html) |
+| <span data-alias="马尔可夫链、平稳分布与首达时间">Markov chains, stationary distributions and hitting times</span> | Stochastic Processes [1](../stochastic-processes/module_01_EN.html), [2](../stochastic-processes/module_02_EN.html), [3](../stochastic-processes/module_03_EN.html) · Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
+| <span data-alias="概率与贝叶斯法则">Probability and Bayes&#x27; rule</span> | Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="随机变量、分布与期望">Random variables, distributions and expectation</span> | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
+| <span data-alias="联合分布、协方差与条件期望">Joint distributions, covariance and conditional expectation</span> | Probability Theory [4](../measure-probability/module_04_EN.html) · Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
+| <span data-alias="极限定理、集中不等式与蒙特卡洛方法">Limit theorems, concentration and Monte Carlo</span> | Probability Theory [6](../measure-probability/module_06_EN.html), [7](../measure-probability/module_07_EN.html) · Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
+| <span data-alias="重要性采样与策略更新">Importance sampling and policy updates</span> | Maths for AI [13](../ai-maths/module_13_EN.html#ratio) |
+| <span data-alias="估计与似然">Estimation and likelihood</span> | Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
+| <span data-alias="贝叶斯更新与预测">Bayesian updating and prediction</span> | Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
+| <span data-alias="置信区间、假设检验与实验设计">Confidence intervals, hypothesis tests and experiments</span> | Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
+| <span data-alias="自助法与置换检验">Bootstrap and permutation tests</span> | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
+| <span data-alias="回归、残差与预测">Regression, residuals and prediction</span> | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
+| <span data-alias="时间序列预测与评估">Time series forecasting and evaluation</span> | AI [4](../ai/module_04_EN.html#s8) |
+| <span data-alias="排队延迟与利特尔定律">Queueing delays and Little&#x27;s law</span> | AI [10](../ai/module_10_EN.html#s12) · Systems for AI [3](../ai-systems/module_03_EN.html#feeding) |
+| <span data-alias="在同一测试集上比较两个模型">Comparing two models on one test set</span> | Maths for AI [18](../ai-maths/module_18_EN.html) |
+| <span data-alias="熵、交叉熵与 KL 散度">Entropy, cross-entropy and KL divergence</span> | Mathematical Foundations [27](../math/module_27_EN.html) · Maths for AI [3](../ai-maths/module_03_EN.html) |
+| <span data-alias="互信息与数据处理不等式">Mutual information and the data processing inequality</span> | Mathematical Foundations [27](../math/module_27_EN.html#s5) |
+| <span data-alias="困惑度与采样">Perplexity and sampling</span> | Maths for AI [4](../ai-maths/module_04_EN.html) |
+| <span data-alias="对比学习与 InfoNCE">Contrastive learning and InfoNCE</span> | Maths for AI [11](../ai-maths/module_11_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="测度概率论" markdown="1">
 
 ## Measure-theoretic probability
 
 | Topic | Where it is taught |
 |---|---|
-| Probability spaces and distributions | Probability Theory [1](../measure-probability/module_01_EN.html) |
-| Independence and tail events | Probability Theory [2](../measure-probability/module_02_EN.html) |
-| Modes of convergence and uniform integrability | Probability Theory [3](../measure-probability/module_03_EN.html) |
-| Conditional expectation | Probability Theory [4](../measure-probability/module_04_EN.html) |
-| Martingale convergence | Probability Theory [5](../measure-probability/module_05_EN.html) |
-| Independent sums and strong laws | Probability Theory [6](../measure-probability/module_06_EN.html) |
-| Characteristic functions and the central limit theorem | Probability Theory [7](../measure-probability/module_07_EN.html) |
-| Changing probability measures | Probability Theory [8](../measure-probability/module_08_EN.html) |
+| <span data-alias="概率空间与分布">Probability spaces and distributions</span> | Probability Theory [1](../measure-probability/module_01_EN.html) |
+| <span data-alias="独立性与尾事件">Independence and tail events</span> | Probability Theory [2](../measure-probability/module_02_EN.html) |
+| <span data-alias="收敛方式与一致可积性">Modes of convergence and uniform integrability</span> | Probability Theory [3](../measure-probability/module_03_EN.html) |
+| <span data-alias="条件期望">Conditional expectation</span> | Probability Theory [4](../measure-probability/module_04_EN.html) |
+| <span data-alias="鞅收敛">Martingale convergence</span> | Probability Theory [5](../measure-probability/module_05_EN.html) |
+| <span data-alias="独立和与强大数定律">Independent sums and strong laws</span> | Probability Theory [6](../measure-probability/module_06_EN.html) |
+| <span data-alias="特征函数与中心极限定理">Characteristic functions and the central limit theorem</span> | Probability Theory [7](../measure-probability/module_07_EN.html) |
+| <span data-alias="概率测度变换">Changing probability measures</span> | Probability Theory [8](../measure-probability/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="随机过程" markdown="1">
 
 ## Stochastic processes
 
 | Topic | Where it is taught |
 |---|---|
-| Markov chains and path probabilities | Stochastic Processes [1](../stochastic-processes/module_01_EN.html) |
-| Hitting times and returns | Stochastic Processes [2](../stochastic-processes/module_02_EN.html) |
-| Invariant laws and convergence | Stochastic Processes [3](../stochastic-processes/module_03_EN.html) |
-| Poisson processes and waiting times | Stochastic Processes [4](../stochastic-processes/module_04_EN.html) |
-| Continuous-time chains and generators | Stochastic Processes [5](../stochastic-processes/module_05_EN.html) |
-| Martingales and stopping times | Probability Theory [5](../measure-probability/module_05_EN.html) · Stochastic Processes [6](../stochastic-processes/module_06_EN.html) |
-| Brownian motion and first passage | Stochastic Processes [7](../stochastic-processes/module_07_EN.html) |
-| Capacity planning for a queue | Stochastic Processes [8](../stochastic-processes/module_08_EN.html) |
+| <span data-alias="马尔可夫链与路径概率">Markov chains and path probabilities</span> | Stochastic Processes [1](../stochastic-processes/module_01_EN.html) |
+| <span data-alias="初达时间与首返时间">Hitting times and returns</span> | Stochastic Processes [2](../stochastic-processes/module_02_EN.html) |
+| <span data-alias="不变分布与收敛">Invariant laws and convergence</span> | Stochastic Processes [3](../stochastic-processes/module_03_EN.html) |
+| <span data-alias="泊松过程与等待时间">Poisson processes and waiting times</span> | Stochastic Processes [4](../stochastic-processes/module_04_EN.html) |
+| <span data-alias="连续时间马尔可夫链与生成元">Continuous-time chains and generators</span> | Stochastic Processes [5](../stochastic-processes/module_05_EN.html) |
+| <span data-alias="鞅与停时">Martingales and stopping times</span> | Probability Theory [5](../measure-probability/module_05_EN.html) · Stochastic Processes [6](../stochastic-processes/module_06_EN.html) |
+| <span data-alias="布朗运动与首次穿越">Brownian motion and first passage</span> | Stochastic Processes [7](../stochastic-processes/module_07_EN.html) |
+| <span data-alias="排队系统的容量规划">Capacity planning for a queue</span> | Stochastic Processes [8](../stochastic-processes/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="优化与数值计算" markdown="1">
 
 ## Optimisation and numerical computing
 
 | Topic | Where it is taught |
 |---|---|
-| Projections and separating hyperplanes | Optimisation [1](../optimisation/module_01_EN.html) |
-| Subgradients and weighted medians | Optimisation [2](../optimisation/module_02_EN.html) |
-| Linear programming and the simplex method | Optimisation [3](../optimisation/module_03_EN.html) |
-| Equality constraints and reduced curvature | Optimisation [4](../optimisation/module_04_EN.html) |
-| Inequality constraints and marginal values | Optimisation [5](../optimisation/module_05_EN.html) |
-| Convex conjugates and the smooth maximum | Optimisation [6](../optimisation/module_06_EN.html) |
-| Proximal gradient and sparse fitting | Optimisation [7](../optimisation/module_07_EN.html) |
-| Transport costs and dual potentials | Optimisation [8](../optimisation/module_08_EN.html) |
-| Convexity and gradient methods | Mathematical Foundations [19](../math/module_19_EN.html) · Maths for AI [5](../ai-maths/module_05_EN.html) |
-| Optimisation in several variables | Calculus [18](../calculus/module_18_EN.html) |
-| Constraints, Lagrange multipliers and duality | Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
-| KKT conditions and quadratic programming | Optimisation [5](../optimisation/module_05_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
-| Stochastic optimisation, Adam and regularisation | Mathematical Foundations [28](../math/module_28_EN.html) · Maths for AI [6](../ai-maths/module_06_EN.html) |
-| Newton's method for finding roots | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) · Calculus [7](../calculus/module_07_EN.html#newton) |
-| Numerical differentiation and integration | Numerical Analysis [6](../numerical-analysis/module_06_EN.html) · Calculus [4](../calculus/module_04_EN.html#numerical), [11](../calculus/module_11_EN.html#numerical) · Mathematical Foundations [16](../math/module_16_EN.html#s6), [17](../math/module_17_EN.html#s5) |
-| Euler and Runge–Kutta methods | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) · Calculus [13](../calculus/module_13_EN.html#euler) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
-| Floating point, conditioning and stability | Numerical Analysis [1](../numerical-analysis/module_01_EN.html), [2](../numerical-analysis/module_02_EN.html) · Mathematical Foundations [29](../math/module_29_EN.html) · Maths for AI [7](../ai-maths/module_07_EN.html) · Linear Algebra [8](../linear-algebra/module_08_EN.html) |
-| Bisection and root-finding safeguards | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) |
-| Pivoting, residuals and linear system error | Numerical Analysis [4](../numerical-analysis/module_04_EN.html) |
-| Polynomial interpolation and Chebyshev nodes | Numerical Analysis [5](../numerical-analysis/module_05_EN.html) |
-| Time stepping and stiffness | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) |
-| Finite differences for the heat equation | Numerical Analysis [8](../numerical-analysis/module_08_EN.html) |
-| Number formats, quantisation and mixed precision | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
-| Counting FLOPs, bytes and time | Maths for AI [20](../ai-maths/module_20_EN.html) |
+| <span data-alias="投影与分离超平面">Projections and separating hyperplanes</span> | Optimisation [1](../optimisation/module_01_EN.html) |
+| <span data-alias="次梯度与加权中位数">Subgradients and weighted medians</span> | Optimisation [2](../optimisation/module_02_EN.html) |
+| <span data-alias="线性规划与单纯形法">Linear programming and the simplex method</span> | Optimisation [3](../optimisation/module_03_EN.html) |
+| <span data-alias="等式约束与约化曲率">Equality constraints and reduced curvature</span> | Optimisation [4](../optimisation/module_04_EN.html) |
+| <span data-alias="不等式约束与边际价值">Inequality constraints and marginal values</span> | Optimisation [5](../optimisation/module_05_EN.html) |
+| <span data-alias="凸共轭与光滑最大值">Convex conjugates and the smooth maximum</span> | Optimisation [6](../optimisation/module_06_EN.html) |
+| <span data-alias="近端梯度法与稀疏拟合">Proximal gradient and sparse fitting</span> | Optimisation [7](../optimisation/module_07_EN.html) |
+| <span data-alias="运输成本与对偶势">Transport costs and dual potentials</span> | Optimisation [8](../optimisation/module_08_EN.html) |
+| <span data-alias="凸性与梯度方法">Convexity and gradient methods</span> | Mathematical Foundations [19](../math/module_19_EN.html) · Maths for AI [5](../ai-maths/module_05_EN.html) |
+| <span data-alias="多元优化">Optimisation in several variables</span> | Calculus [18](../calculus/module_18_EN.html) |
+| <span data-alias="约束、拉格朗日乘子与对偶">Constraints, Lagrange multipliers and duality</span> | Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
+| <span data-alias="KKT 条件与二次规划">KKT conditions and quadratic programming</span> | Optimisation [5](../optimisation/module_05_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
+| <span data-alias="随机优化、Adam 与正则化">Stochastic optimisation, Adam and regularisation</span> | Mathematical Foundations [28](../math/module_28_EN.html) · Maths for AI [6](../ai-maths/module_06_EN.html) |
+| <span data-alias="用牛顿法求根">Newton&#x27;s method for finding roots</span> | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) · Calculus [7](../calculus/module_07_EN.html#newton) |
+| <span data-alias="数值微分与数值积分">Numerical differentiation and integration</span> | Numerical Analysis [6](../numerical-analysis/module_06_EN.html) · Calculus [4](../calculus/module_04_EN.html#numerical), [11](../calculus/module_11_EN.html#numerical) · Mathematical Foundations [16](../math/module_16_EN.html#s6), [17](../math/module_17_EN.html#s5) |
+| <span data-alias="欧拉法与龙格–库塔法">Euler and Runge–Kutta methods</span> | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) · Calculus [13](../calculus/module_13_EN.html#euler) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
+| <span data-alias="浮点数、条件数与数值稳定性">Floating point, conditioning and stability</span> | Numerical Analysis [1](../numerical-analysis/module_01_EN.html), [2](../numerical-analysis/module_02_EN.html) · Mathematical Foundations [29](../math/module_29_EN.html) · Maths for AI [7](../ai-maths/module_07_EN.html) · Linear Algebra [8](../linear-algebra/module_08_EN.html) |
+| <span data-alias="二分法与求根的保障措施">Bisection and root-finding safeguards</span> | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) |
+| <span data-alias="选主元、残差与线性方程组误差">Pivoting, residuals and linear system error</span> | Numerical Analysis [4](../numerical-analysis/module_04_EN.html) |
+| <span data-alias="多项式插值与切比雪夫节点">Polynomial interpolation and Chebyshev nodes</span> | Numerical Analysis [5](../numerical-analysis/module_05_EN.html) |
+| <span data-alias="时间推进与刚性">Time stepping and stiffness</span> | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) |
+| <span data-alias="热方程的有限差分法">Finite differences for the heat equation</span> | Numerical Analysis [8](../numerical-analysis/module_08_EN.html) |
+| <span data-alias="数值格式、量化与混合精度">Number formats, quantisation and mixed precision</span> | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
+| <span data-alias="统计浮点运算、字节与时间">Counting FLOPs, bytes and time</span> | Maths for AI [20](../ai-maths/module_20_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="机器学习中的数学" markdown="1">
 
 ## Mathematics of machine learning
 
 | Topic | Where it is taught |
 |---|---|
-| Generalisation, kernels and learning theory | Mathematical Foundations [30](../math/module_30_EN.html) |
-| The ELBO and the reparameterisation trick | Maths for AI [9](../ai-maths/module_09_EN.html) |
-| Noise, scores and diffusion | Maths for AI [10](../ai-maths/module_10_EN.html) |
-| Convolution and Fourier transforms | Maths for AI [16](../ai-maths/module_16_EN.html) · Control Theory [5](../control/module_05_EN.html#bandwidth) |
-| Markov decision processes and Bellman equations | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
-| Policy gradients | Maths for AI [12](../ai-maths/module_12_EN.html) · Reinforcement Learning [9](../rl/module_09_EN.html) |
-| PPO, estimating KL and preference optimisation | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
+| <span data-alias="泛化、核方法与学习理论">Generalisation, kernels and learning theory</span> | Mathematical Foundations [30](../math/module_30_EN.html) |
+| <span data-alias="ELBO 与重参数化技巧">The ELBO and the reparameterisation trick</span> | Maths for AI [9](../ai-maths/module_09_EN.html) |
+| <span data-alias="噪声、得分与扩散">Noise, scores and diffusion</span> | Maths for AI [10](../ai-maths/module_10_EN.html) |
+| <span data-alias="卷积与傅里叶变换">Convolution and Fourier transforms</span> | Maths for AI [16](../ai-maths/module_16_EN.html) · Control Theory [5](../control/module_05_EN.html#bandwidth) |
+| <span data-alias="马尔可夫决策过程与贝尔曼方程">Markov decision processes and Bellman equations</span> | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
+| <span data-alias="策略梯度">Policy gradients</span> | Maths for AI [12](../ai-maths/module_12_EN.html) · Reinforcement Learning [9](../rl/module_09_EN.html) |
+| <span data-alias="PPO、KL 估计与偏好优化">PPO, estimating KL and preference optimisation</span> | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="数学建模" markdown="1">
 
 ## Mathematical modelling
 
 | Topic | Where it is taught |
 |---|---|
-| Quantities, units and dimensional analysis | Modelling [1](../mathematical-modelling/module_01_EN.html) |
-| Mass balance and the mixing assumption | Modelling [2](../mathematical-modelling/module_02_EN.html) |
-| Batch processes and the continuous limit | Modelling [3](../mathematical-modelling/module_03_EN.html) |
-| Least squares on the log scale | Modelling [4](../mathematical-modelling/module_04_EN.html) |
-| Identifiability and better experiments | Modelling [5](../mathematical-modelling/module_05_EN.html) |
-| Testing predictions on later observations | Modelling [6](../mathematical-modelling/module_06_EN.html) |
-| Sensitivity and worst-case bounds | Modelling [7](../mathematical-modelling/module_07_EN.html) |
-| Optimising a rinse plan under two constraints | Modelling [8](../mathematical-modelling/module_08_EN.html) |
+| <span data-alias="变量、单位与量纲分析">Quantities, units and dimensional analysis</span> | Modelling [1](../mathematical-modelling/module_01_EN.html) |
+| <span data-alias="质量守恒与混合假设">Mass balance and the mixing assumption</span> | Modelling [2](../mathematical-modelling/module_02_EN.html) |
+| <span data-alias="分批过程与连续极限">Batch processes and the continuous limit</span> | Modelling [3](../mathematical-modelling/module_03_EN.html) |
+| <span data-alias="对数尺度上的最小二乘法">Least squares on the log scale</span> | Modelling [4](../mathematical-modelling/module_04_EN.html) |
+| <span data-alias="可辨识性与实验设计">Identifiability and better experiments</span> | Modelling [5](../mathematical-modelling/module_05_EN.html) |
+| <span data-alias="用后续观测检验预测">Testing predictions on later observations</span> | Modelling [6](../mathematical-modelling/module_06_EN.html) |
+| <span data-alias="灵敏度与最坏情形界">Sensitivity and worst-case bounds</span> | Modelling [7](../mathematical-modelling/module_07_EN.html) |
+| <span data-alias="两个约束下冲洗方案的优化">Optimising a rinse plan under two constraints</span> | Modelling [8](../mathematical-modelling/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="微分方程" markdown="1">
 
 ## Differential equations
 
 | Topic | Where it is taught |
 |---|---|
-| Initial values, uniqueness and forcing | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html) |
-| Oscillations and resonance | Differential Equations [3](../differential-equations/module_03_EN.html) |
-| Linear systems, phase lines and bifurcations | Dynamical Systems [3](../dynamical-systems/module_03_EN.html), [4](../dynamical-systems/module_04_EN.html), [6](../dynamical-systems/module_06_EN.html) · Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
-| Boundary values and eigenfunctions | Differential Equations [6](../differential-equations/module_06_EN.html) |
-| Fourier series and the heat equation | PDEs [5](../partial-differential-equations/module_05_EN.html) · Differential Equations [7](../differential-equations/module_07_EN.html) |
-| Transport and the wave equation | PDEs [1](../partial-differential-equations/module_01_EN.html), [3](../partial-differential-equations/module_03_EN.html) · Differential Equations [8](../differential-equations/module_08_EN.html) |
+| <span data-alias="初值、唯一性与外力">Initial values, uniqueness and forcing</span> | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html) |
+| <span data-alias="振动与共振">Oscillations and resonance</span> | Differential Equations [3](../differential-equations/module_03_EN.html) |
+| <span data-alias="线性系统、相线与分岔">Linear systems, phase lines and bifurcations</span> | Dynamical Systems [3](../dynamical-systems/module_03_EN.html), [4](../dynamical-systems/module_04_EN.html), [6](../dynamical-systems/module_06_EN.html) · Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
+| <span data-alias="边值与特征函数">Boundary values and eigenfunctions</span> | Differential Equations [6](../differential-equations/module_06_EN.html) |
+| <span data-alias="傅里叶级数与热方程">Fourier series and the heat equation</span> | PDEs [5](../partial-differential-equations/module_05_EN.html) · Differential Equations [7](../differential-equations/module_07_EN.html) |
+| <span data-alias="输运与波动方程">Transport and the wave equation</span> | PDEs [1](../partial-differential-equations/module_01_EN.html), [3](../partial-differential-equations/module_03_EN.html) · Differential Equations [8](../differential-equations/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="偏微分方程" markdown="1">
 
 ## Partial differential equations
 
 | Topic | Where it is taught |
 |---|---|
-| Equations, data and characteristics | PDEs [1](../partial-differential-equations/module_01_EN.html) |
-| Conservation laws and shocks | PDEs [2](../partial-differential-equations/module_02_EN.html) |
-| Waves on the line | PDEs [3](../partial-differential-equations/module_03_EN.html) |
-| Boundary conditions and normal modes | PDEs [4](../partial-differential-equations/module_04_EN.html) |
-| Diffusion on an interval | PDEs [5](../partial-differential-equations/module_05_EN.html) |
-| Harmonic functions and the Dirichlet problem | PDEs [6](../partial-differential-equations/module_06_EN.html) |
-| Weak solutions of Poisson’s equation | PDEs [7](../partial-differential-equations/module_07_EN.html) |
-| Finite differences and stability | PDEs [8](../partial-differential-equations/module_08_EN.html) |
+| <span data-alias="方程、数据与特征线">Equations, data and characteristics</span> | PDEs [1](../partial-differential-equations/module_01_EN.html) |
+| <span data-alias="守恒律与激波">Conservation laws and shocks</span> | PDEs [2](../partial-differential-equations/module_02_EN.html) |
+| <span data-alias="实线上的波">Waves on the line</span> | PDEs [3](../partial-differential-equations/module_03_EN.html) |
+| <span data-alias="边界条件与简正模态">Boundary conditions and normal modes</span> | PDEs [4](../partial-differential-equations/module_04_EN.html) |
+| <span data-alias="区间上的扩散">Diffusion on an interval</span> | PDEs [5](../partial-differential-equations/module_05_EN.html) |
+| <span data-alias="调和函数与狄利克雷问题">Harmonic functions and the Dirichlet problem</span> | PDEs [6](../partial-differential-equations/module_06_EN.html) |
+| <span data-alias="泊松方程的弱解">Weak solutions of Poisson’s equation</span> | PDEs [7](../partial-differential-equations/module_07_EN.html) |
+| <span data-alias="有限差分与稳定性">Finite differences and stability</span> | PDEs [8](../partial-differential-equations/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="动力系统" markdown="1">
 
 ## Dynamical systems
 
 | Topic | Where it is taught |
 |---|---|
-| Iteration and orbits | Dynamical Systems [1](../dynamical-systems/module_01_EN.html) |
-| Fixed points and cycles | Dynamical Systems [2](../dynamical-systems/module_02_EN.html) |
-| Flows and phase lines | Dynamical Systems [3](../dynamical-systems/module_03_EN.html) |
-| Linear systems and phase portraits | Dynamical Systems [4](../dynamical-systems/module_04_EN.html) |
-| Nonlinear stability and Lyapunov functions | Dynamical Systems [5](../dynamical-systems/module_05_EN.html) |
-| Bifurcations | Dynamical Systems [6](../dynamical-systems/module_06_EN.html) |
-| Periodic motion and return maps | Dynamical Systems [7](../dynamical-systems/module_07_EN.html) |
-| Symbolic dynamics and chaos | Dynamical Systems [8](../dynamical-systems/module_08_EN.html) |
+| <span data-alias="迭代与轨道">Iteration and orbits</span> | Dynamical Systems [1](../dynamical-systems/module_01_EN.html) |
+| <span data-alias="不动点与周期轨道">Fixed points and cycles</span> | Dynamical Systems [2](../dynamical-systems/module_02_EN.html) |
+| <span data-alias="流与相线">Flows and phase lines</span> | Dynamical Systems [3](../dynamical-systems/module_03_EN.html) |
+| <span data-alias="线性系统与相图">Linear systems and phase portraits</span> | Dynamical Systems [4](../dynamical-systems/module_04_EN.html) |
+| <span data-alias="非线性稳定性与李雅普诺夫函数">Nonlinear stability and Lyapunov functions</span> | Dynamical Systems [5](../dynamical-systems/module_05_EN.html) |
+| <span data-alias="分岔">Bifurcations</span> | Dynamical Systems [6](../dynamical-systems/module_06_EN.html) |
+| <span data-alias="周期运动与回归映射">Periodic motion and return maps</span> | Dynamical Systems [7](../dynamical-systems/module_07_EN.html) |
+| <span data-alias="符号动力系统与混沌">Symbolic dynamics and chaos</span> | Dynamical Systems [8](../dynamical-systems/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="经典力学" markdown="1">
 
 ## Classical mechanics
 
 | Topic | Where it is taught |
 |---|---|
-| Motion and Newton’s laws | Mechanics [1](../classical-mechanics/module_01_EN.html) |
-| Work and potential energy | Mechanics [2](../classical-mechanics/module_02_EN.html) |
-| Momentum and collisions | Mechanics [3](../classical-mechanics/module_03_EN.html) |
-| Central forces and Kepler orbits | Mechanics [4](../classical-mechanics/module_04_EN.html) |
-| Constraints and Lagrange’s equations | Mechanics [5](../classical-mechanics/module_05_EN.html) |
-| Rigid rotation and inertia | Mechanics [6](../classical-mechanics/module_06_EN.html) |
-| Hamiltonian dynamics | Mechanics [7](../classical-mechanics/module_07_EN.html) |
-| Conservation and errors in a computed orbit | Mechanics [8](../classical-mechanics/module_08_EN.html) |
+| <span data-alias="运动与牛顿定律">Motion and Newton’s laws</span> | Mechanics [1](../classical-mechanics/module_01_EN.html) |
+| <span data-alias="功与势能">Work and potential energy</span> | Mechanics [2](../classical-mechanics/module_02_EN.html) |
+| <span data-alias="动量与碰撞">Momentum and collisions</span> | Mechanics [3](../classical-mechanics/module_03_EN.html) |
+| <span data-alias="中心力与开普勒轨道">Central forces and Kepler orbits</span> | Mechanics [4](../classical-mechanics/module_04_EN.html) |
+| <span data-alias="约束与拉格朗日方程">Constraints and Lagrange’s equations</span> | Mechanics [5](../classical-mechanics/module_05_EN.html) |
+| <span data-alias="刚体转动与转动惯量">Rigid rotation and inertia</span> | Mechanics [6](../classical-mechanics/module_06_EN.html) |
+| <span data-alias="哈密顿动力学">Hamiltonian dynamics</span> | Mechanics [7](../classical-mechanics/module_07_EN.html) |
+| <span data-alias="轨道计算中的守恒量与误差">Conservation and errors in a computed orbit</span> | Mechanics [8](../classical-mechanics/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="动态系统与控制" markdown="1">
 
 ## Dynamics and control
 
 | Topic | Where it is taught |
 |---|---|
-| Feedback, open and closed loops | Control Theory [1](../control/module_01_EN.html) |
-| State-space models and linearisation | Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) · Control Theory [2](../control/module_02_EN.html) |
-| Transfer functions, poles and the Laplace transform | Control Theory [3](../control/module_03_EN.html) |
-| PID control | Control Theory [4](../control/module_04_EN.html) |
-| Frequency response and Bode plots | Control Theory [5](../control/module_05_EN.html) |
-| Stability margins, the Nyquist criterion and time delay | Control Theory [6](../control/module_06_EN.html) |
-| Sampling and digital control | Control Theory [7](../control/module_07_EN.html) |
-| Controllability, observability and pole placement | Control Theory [8](../control/module_08_EN.html) |
-| Optimal control with the linear quadratic regulator | Control Theory [9](../control/module_09_EN.html) |
-| State estimation with the Kalman filter | Control Theory [10](../control/module_10_EN.html) |
-| Model predictive control | Control Theory [11](../control/module_11_EN.html) |
-| System identification and an autoscaler | Control Theory [12](../control/module_12_EN.html) |
+| <span data-alias="反馈、开环与闭环">Feedback, open and closed loops</span> | Control Theory [1](../control/module_01_EN.html) |
+| <span data-alias="状态空间模型与线性化">State-space models and linearisation</span> | Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) · Control Theory [2](../control/module_02_EN.html) |
+| <span data-alias="传递函数、极点与拉普拉斯变换">Transfer functions, poles and the Laplace transform</span> | Control Theory [3](../control/module_03_EN.html) |
+| <span data-alias="PID 控制">PID control</span> | Control Theory [4](../control/module_04_EN.html) |
+| <span data-alias="频率响应与伯德图">Frequency response and Bode plots</span> | Control Theory [5](../control/module_05_EN.html) |
+| <span data-alias="稳定裕度、奈奎斯特判据与时滞">Stability margins, the Nyquist criterion and time delay</span> | Control Theory [6](../control/module_06_EN.html) |
+| <span data-alias="采样与数字控制">Sampling and digital control</span> | Control Theory [7](../control/module_07_EN.html) |
+| <span data-alias="可控性、可观测性与极点配置">Controllability, observability and pole placement</span> | Control Theory [8](../control/module_08_EN.html) |
+| <span data-alias="线性二次型调节器与最优控制">Optimal control with the linear quadratic regulator</span> | Control Theory [9](../control/module_09_EN.html) |
+| <span data-alias="用卡尔曼滤波器估计状态">State estimation with the Kalman filter</span> | Control Theory [10](../control/module_10_EN.html) |
+| <span data-alias="模型预测控制">Model predictive control</span> | Control Theory [11](../control/module_11_EN.html) |
+| <span data-alias="系统辨识与自动扩缩容器">System identification and an autoscaler</span> | Control Theory [12](../control/module_12_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="综合项目" markdown="1">
 
 ## Capstones
 
 | Topic | Where it is taught |
 |---|---|
-| A verified dependency planner (CS route) and a checked learning pipeline (AI route) | Mathematical Foundations [31](../math/module_31_EN.html), [32](../math/module_32_EN.html) |
+| <span data-alias="可验证的依赖规划器（CS 路线）与带数学检查的学习流程（AI 路线）">A verified dependency planner (CS route) and a checked learning pipeline (AI route)</span> | Mathematical Foundations [31](../math/module_31_EN.html), [32](../math/module_32_EN.html) |
+
+</section>
