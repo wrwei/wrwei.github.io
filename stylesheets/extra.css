@@ -353,6 +353,9 @@ ul.rw-pub-list li:last-child {
 }
 
 .rw-tutorials h2 {
+  display: flex;
+  align-items: stretch;
+  background: var(--md-code-bg-color);
   font-size: 1rem;
   font-weight: 600;
   margin: 0;
@@ -364,16 +367,25 @@ ul.rw-pub-list li:last-child {
   gap: .5rem;
   padding: .85rem;
   color: var(--md-default-fg-color);
-  background: var(--md-code-bg-color);
+}
+
+.rw-tutorials h2 a:first-child {
+  flex: 1;
+  min-width: 0;
+  padding-right: .4rem;
+}
+
+.rw-tutorials h2 a[lang] {
+  flex-shrink: 0;
+  padding-left: .4rem;
+  color: color-mix(in srgb, var(--md-typeset-a-color) 55%, var(--md-default-fg-color));
+  font-size: .75rem;
+  font-weight: 500;
 }
 
 .rw-tutorials .md-icon {
   display: flex;
   color: var(--md-typeset-a-color);
-}
-
-.rw-tutorials .md-icon:last-child {
-  margin-left: auto;
 }
 
 .md-typeset .rw-tutorials ul {
