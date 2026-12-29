@@ -18,13 +18,13 @@
   <p class="module-lead">用最小的例子揭示预期策略与当前实现之间的差异。</p></div>
   <div class="content"><span class="section-anchor" id="design"></span>
 <div class="section-header"><span class="section-num">1</span><h2>策略与状态</h2></div>
-<p><strong>把两端都算在内。</strong> 请求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>47</mn><mo separator="true">,</mo><mn>48</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[47,48)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">47</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">48</span><span class="mclose">)</span></span></span></span> 只占一个时段，把 48 也算在内就会延长计划日。参见 <a href="module_01_ZH.html#decision">R1</a>。</p>
-<p><strong>信任之前的空闲结果。</strong> 第二个调用者可能在写入前占用房间。应在<a href="module_02_ZH.html#race">原子操作</a>内部再次检查。</p>
+<p><strong>把两端都算在内。</strong> 请求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>47</mn><mo separator="true">,</mo><mn>48</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[47,48)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">47</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">48</span><span class="mclose">)</span></span></span></span> 只占一个时段，把 48 也算在内就超出了当天的范围。参见 <a href="module_01_ZH.html#decision">R1</a>。</p>
+<p><strong>依据先前的空闲查询直接写入。</strong> 第二个调用者可能在写入前占用房间。应在<a href="module_02_ZH.html#race">原子操作</a>内部再次检查。</p>
 <p><strong>用生产代码的比较式作为预期答案。</strong> 同一个不等号错误可能影响两份代码。请用<a href="module_03_ZH.html#enumerate">明确列出的占用时段</a>核对。</p>
 <span class="section-anchor" id="delivery"></span>
 <div class="section-header"><span class="section-num">2</span><h2>迁移与发布</h2></div>
-<p><strong>用排他结束边界反复计算自身。</strong> 重复迁移会不断延长预约。应使用原有的包含式终点，并检测不一致。</p>
-<p><strong>超时后发出新的标识。</strong> 新标识代表新尝试。若要找回尚不确定的决定，请沿用<a href="module_05_ZH.html#receipt">保存的标识与参数</a>。</p>
+<p><strong>对已经不含在预约内的结束边界再加一。</strong> 这样每重复迁移一次，预约就会延长一个时段。应始终根据最后一个占用时段 <code>last</code> 计算 <code>end</code>，发现不一致就报错。</p>
+<p><strong>超时后换用新标识。</strong> 新标识代表新尝试。若要确认上次请求的处理结果，请沿用<a href="module_05_ZH.html#receipt">保存的标识与参数</a>。</p>
 <p><strong>只统计收到的响应。</strong> 丢弃难以处理的请求可能让服务看似表现很好。应以发出的请求作为分母，按<a href="module_06_ZH.html#indicator">发布演练</a>的约定计入超时。</p>
 </div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">软件工程</span></a>
   </nav></main></div>

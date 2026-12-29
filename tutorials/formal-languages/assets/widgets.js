@@ -109,11 +109,11 @@ experiment('bracket-depth', {
     }
     const bad=levels.findIndex(v=>v<0), first=levels.findIndex((v,i)=>i>0&&v===0)
     const verdict=bad>=0?t('Rejected at step '+bad+'. A later return cannot undo the negative prefix.',
-      '第 '+bad+' 步已经拒绝。即使后来回到零，也无法消除负前缀。'):
-      n<word.length?t('Keep reading. A later prefix may still go negative.','继续读取，后续仍可能出现负前缀。'):
-      levels[n]===0?t('Balanced. The first return locates the partner of the opening bracket.','括号平衡。首次归零找到了首个左括号的配对位置。'):
+      '第 '+bad+' 步的前缀深度为负，因此拒绝该输入。此后即使回到零也无法改变结果。'):
+      n<word.length?t('Keep reading. Check that every prefix has nonnegative depth and the final depth is zero.','继续读取，检查所有前缀的深度是否非负，最终深度是否为零。'):
+      levels[n]===0?t('Balanced. The first return locates the partner of the opening bracket.','括号平衡。深度首次归零的位置就是与开头左括号配对的右括号。'):
       t('Rejected. Some opening brackets remain unmatched.','拒绝。仍有左括号未配对。')
-    return {art,height:231,alt:t('Depths ','深度序列 ')+levels.join(', ')+'. '+verdict,
+    return {art,height:231,alt:t('Depths ','深度序列 ')+levels.join(t(', ','，'))+t('. ','。')+verdict,
       results:[[t('Depth','深度'),levels[n],blue],[t('Lowest','最低深度'),Math.min(...levels),bad<0?teal:orange],
         [t('First return','首次归零'),first<0?'—':first,ink]],summary:verdict}
   }

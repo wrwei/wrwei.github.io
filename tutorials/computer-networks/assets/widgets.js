@@ -113,9 +113,9 @@ experiment('flight-limit', {
     const alt=t('Transmission starts in ms: ','开始发送的时刻（毫秒）为 ')+starts.join(', ')+t('.','。')
     const full=t('The link stays busy once sending begins.','开始发送后，链路一直繁忙。')
     const idle=t('After the first burst, the sender waits '+(delay-window)+' ms.','首轮发送完毕后，发送方等待 '+(delay-window)+' 毫秒。')
-    return {height:106,art,alt,summary:(window>=delay?full:idle)+' '+t('Shown for 24 ms. The rate below is the long-run average.',
-      '图中显示前 24 毫秒。下列速率为长期平均值。'),results:[
-      [t('Full-rate window','满速窗口'),delay,ink],[t('Average rate','平均速率'),rate.toFixed(2)+' Mb/s',teal],
+    return {height:106,art,alt,summary:(window>=delay?full:idle)+' '+t('The plot covers 24 ms. The rate shown is the long-run average.',
+      '图中显示前 24 毫秒。所示平均速率为长期平均值。'),results:[
+      [t('Full-rate minimum (packets)','最小满速窗口（分组）'),delay,ink],[t('Average rate','平均速率'),rate.toFixed(2)+' Mb/s',teal],
       [t('First 24 ms','前 24 毫秒'),starts.length+t(' packets',' 个分组'),blue]]}
   }
 })

@@ -18,17 +18,17 @@
   <p class="module-lead">Appending a block changes its contents, the allocation map and the file length. What happens when power fails after just one of those writes?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Module 1, arrays and Python dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Resolve a path through directory entries and file metadata</li><li>State a consistency condition for block allocation</li><li>Prove recovery correct at each durable write boundary</li></ul></section>
   <div class="content"><span class="section-anchor" id="name"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Follow the name to a block</h2></div>
-<p>In a Unix-style file system, a directory maps each name to a file identifier. For <code>/lab/run</code>, look up <code>lab</code> in the root directory and <code>run</code> in that directory. A file record, often called an <strong>inode</strong>, stores length and a way to find the file’s blocks. One simple representation uses an array of direct block numbers. For block size 512, offset 600 uses array entry 1 and byte 88 there, provided the file extends that far.</p>
+<p>In a Unix-style file system, a directory maps each name to a file identifier. For <code>/lab/run</code>, look up <code>lab</code> in the root directory and <code>run</code> in that directory. A file record, often called an <strong>inode</strong>, stores length and a way to find the file’s blocks. One simple representation uses an array of direct block numbers. Number blocks and bytes from zero. For 512-byte blocks, file offset 600 uses array index 1 and byte offset 88 in that block, provided the file extends that far.</p>
 <p>Two hard links may name the same inode. Removing one name leaves the other usable. Even after removing the last name, an already open description may keep the file accessible. Follow references separately from strings.</p>
 <span class="section-anchor" id="update"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Three writes, one change</h2></div>
-<p>Take a tiny disk with one empty file and free block 7. To append one full block of known data, initialise block 7, mark 7 allocated in a bitmap (one occupancy bit per block) and publish a new inode containing length 512 and pointer 7. Each visible file block should be allocated and initialised. Under an additional no-leak condition, every allocated data block must belong to the file.</p>
+<p>Take a tiny disk with one empty file and free block 7. To append one full block of known data, initialise block 7, mark 7 allocated in a bitmap (one occupancy bit per block) and update the file’s inode to length 512 with a pointer to block 7. Each visible file block should be allocated and initialised. Under an additional no-leak condition, every allocated data block must belong to the file.</p>
 <div class="box box-example"><div class="box-label">Example 6.1<span class="box-title">Ordering alone can leave a leak</span></div>
-<p>Write data then bitmap then inode. A crash before the last write leaves an allocated block with no owner. Reversing the last two writes risks exposing a block that the allocator can hand out again. We want recovery to select either the old state or the complete new one.</p>
+<p>Write data then bitmap then inode. A crash after the bitmap is durable but before the inode update leaves an allocated block with no owner. Reversing the last two writes risks exposing a block that the allocator can hand out again. We want recovery to select either the old state or the complete new one.</p>
 </div>
 <span class="section-anchor" id="log"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Keep enough information to finish</h2></div>
-<p>Use a fresh <strong>redo log</strong> slot for one transaction. Write the three replacement values there. Force them to durable storage before a commit marker can become durable. Wait for the marker to persist before copying values home. Clear it only after all home writes are durable. Assume each record and marker write is atomic, barriers enforce this order, and there is no concurrent transaction or slot reuse.</p>
+<p>Use a fresh <strong>redo log</strong> slot for one transaction. Write the three replacement values there. Force them to durable storage before a commit marker can become durable. Wait for the marker to persist before copying values home. Clear it only after all home writes are durable. Assume atomic writes of records, markers and home values. Barriers enforce this order. No concurrent transaction or slot reuse is allowed in this model.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Crash after every prefix of the durable writes</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="old = dict(block=None, used=False, inode=(0, None))
 new = dict(block='data', used=True, inode=(512, 7))
@@ -42,9 +42,14 @@ for stop in range(len(writes)+1):
     for area, key, value in writes[:stop]:
         disk[area][key] = value
     if disk['marker'].get('commit'):
-        for _ in range(2):
-            disk['home'].update(disk['log'])
-    assert disk['home'] == (old if stop &lt; 4 else new)
+        redo = list(disk['log'].items())
+        for cut in range(len(redo)+1):
+            partial = disk['home'].copy()
+            partial.update(redo[:cut])
+            partial.update(redo)
+            assert partial == new
+        disk['home'].update(redo)
+    assert disk['home'] == (old if stop &lt;= len(new) else new)
     print(stop, disk['home']['inode'])">Copy</button></div><pre class="pycode-body"><code>old = <span class="py-bi">dict</span>(block=<span class="py-kw">None</span>, used=<span class="py-kw">False</span>, inode=(<span class="py-num">0</span>, <span class="py-kw">None</span>))
 new = <span class="py-bi">dict</span>(block=<span class="py-str">'data'</span>, used=<span class="py-kw">True</span>, inode=(<span class="py-num">512</span>, <span class="py-num">7</span>))
 writes = [(<span class="py-str">'log'</span>, k, v) <span class="py-kw">for</span> k, v <span class="py-kw">in</span> new.<span class="py-fn">items</span>()]
@@ -57,9 +62,14 @@ writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'<
     <span class="py-kw">for</span> area, key, value <span class="py-kw">in</span> writes[:stop]:
         disk[area][key] = value
     <span class="py-kw">if</span> disk[<span class="py-str">'marker'</span>].<span class="py-fn">get</span>(<span class="py-str">'commit'</span>):
-        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
-            disk[<span class="py-str">'home'</span>].<span class="py-fn">update</span>(disk[<span class="py-str">'log'</span>])
-    <span class="py-kw">assert</span> disk[<span class="py-str">'home'</span>] == (old <span class="py-kw">if</span> stop &lt; <span class="py-num">4</span> <span class="py-kw">else</span> new)
+        redo = <span class="py-bi">list</span>(disk[<span class="py-str">'log'</span>].<span class="py-fn">items</span>())
+        <span class="py-kw">for</span> cut <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(redo)+<span class="py-num">1</span>):
+            partial = disk[<span class="py-str">'home'</span>].<span class="py-fn">copy</span>()
+            partial.<span class="py-fn">update</span>(redo[:cut])
+            partial.<span class="py-fn">update</span>(redo)
+            <span class="py-kw">assert</span> partial == new
+        disk[<span class="py-str">'home'</span>].<span class="py-fn">update</span>(redo)
+    <span class="py-kw">assert</span> disk[<span class="py-str">'home'</span>] == (old <span class="py-kw">if</span> stop &lt;= <span class="py-bi">len</span>(new) <span class="py-kw">else</span> new)
     <span class="py-bi">print</span>(stop, disk[<span class="py-str">'home'</span>][<span class="py-str">'inode'</span>])</code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 (0, None)
 1 (0, None)
@@ -70,7 +80,7 @@ writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'<
 6 (512, 7)
 7 (512, 7)
 8 (512, 7)</code></pre></div>
-<p>Before commit, home is untouched. With the marker present, all three log values exist. Replaying assignments twice has the same effect as once, so even a crash during replay permits a fresh retry. After clearing, home is complete. A real implementation must also handle log reuse, partial media writes and errors outside these assumptions.</p>
+<p>Before commit, home is untouched. With the marker present, all three log values exist. Each <code>cut</code> models a second crash after some number of replay writes. The marker remains durable, so recovery can restart from the beginning. Repeating any of these assignments has the same effect as applying it once. After clearing, home is complete. A real implementation must also handle log reuse, partial media writes and errors outside these assumptions.</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>

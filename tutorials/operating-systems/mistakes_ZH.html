@@ -18,9 +18,9 @@
   <p class="module-lead">逐个跟踪事件来检验说法。</p></div>
   <div class="content"><span class="section-anchor" id="runnable"></span>
 <div class="section-header"><span class="section-num">1</span><h2>等待与运行</h2></div>
-<p><strong>唤醒就是立即执行。</strong> 缺页项目中线程在 5 唤醒，到 6 才运行。具备条件可以早于实际执行。</p>
-<p><strong>只给检查操作加锁就不会丢失唤醒。</strong> 生产者可能在解锁后、登记睡眠前执行。要使用原子的释放并等待操作。</p>
-<p><strong>相同利用率意味着相同延迟。</strong> 在项目中取延迟三并改动时间片。两种调度都能让每个周期忙碌，但平均等待时间不同。</p>
+<p><strong>唤醒就是立即执行。</strong> 在项目中，若时间片为 2，缺页延迟为 3，A 在时刻 5 被唤醒，到时刻 6 才运行。线程可以先就绪，再等待调度。</p>
+<p><strong>只给检查操作加锁就不会丢失唤醒。</strong> 在消费者释放锁后、登记等待前，生产者就可能发出通知。消费者应以原子方式登记等待并释放锁。</p>
+<p><strong>相同利用率意味着相同延迟。</strong> 在项目中，将缺页延迟固定为 3，比较时间片为 2 和 5 时的结果。两种调度都能让每个周期忙碌，但平均等待时间不同。</p>
 <span class="section-anchor" id="identity"></span>
 <div class="section-header"><span class="section-num">2</span><h2>标识与生命周期</h2></div>
 <p><strong>快表未命中就得读盘。</strong> 驻留页可能只需查页表。先检查表项。</p>

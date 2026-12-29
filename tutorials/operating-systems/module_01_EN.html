@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>What a process owns · Operating Systems</title>
-  <meta name="description" content="Two programs both read descriptor 3. Sometimes their reads advance a shared offset, sometimes they start at the same byte. Follow the references to find out why.">
+  <meta name="description" content="Two processes both read from file descriptor 3. Sometimes their reads advance a shared offset, sometimes they start at the same byte. Follow the references to find out why.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,11 +15,11 @@
   <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="operating-systems-code.zip">Python examples (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Operating Systems · Processes and scheduling</div>
   <h1 class="module-title"><span class="title-n">Module 1</span>What a process owns</h1>
-  <p class="module-lead">Two programs both read descriptor 3. Sometimes their reads advance a shared offset, sometimes they start at the same byte. Follow the references to find out why.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Computer Science Fundamentals, Module 10 and basic Python</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate program text, a process and a thread</li><li>Trace a blocking system call and its return</li><li>Identify which file state is shared across a process copy</li></ul></section>
+  <p class="module-lead">Two processes both read from file descriptor 3. Sometimes their reads advance a shared offset, sometimes they start at the same byte. Follow the references to find out why.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Computer Science Fundamentals, Module 10 and basic Python</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate program text, a process and a thread</li><li>Trace a blocking system call and its return</li><li>Identify which file state is shared across a process copy</li></ul></section>
   <div class="content"><span class="section-anchor" id="execution"></span>
 <div class="section-header"><span class="section-num">1</span><h2>A saved place in a program</h2></div>
-<p>A program on disk contains instructions and initial data. A <strong>process</strong> supplies a running instance with an address space, resource references and at least one thread while executing. Each thread has its own program counter, registers and stack. Threads in the same process normally share the address space, including the memory containing those stacks.</p>
-<p>An ordinary instruction executes in user mode. A <strong>system call</strong> requests a kernel service through a controlled entry. The processor transfers control to a kernel handler, which checks arguments and access rights. If a read can finish immediately, the kernel can return to the same thread. Entering kernel mode alone does not require a switch of threads.</p>
+<p>A program on disk contains instructions and initial data. A <strong>process</strong> is an instance of a program with its own address space and references to resources. It executes through one or more threads. Each thread has its own program counter, registers and stack. Threads in the same process normally share the address space, including the memory containing those stacks.</p>
+<p>Application code normally executes in user mode. A <strong>system call</strong> requests a kernel service through a controlled entry. The processor transfers control to a kernel handler, which checks arguments and access rights. If a read can finish immediately, the kernel can return to the same thread. Entering kernel mode alone does not require a switch of threads.</p>
 <span class="section-anchor" id="states"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Draw the missing interval</h2></div>
 <div class="box box-example"><div class="box-label">Example 1.1<span class="box-title">Waiting for input</span></div>
@@ -28,8 +28,8 @@
 <p>To switch threads the kernel saves the old execution context and restores another. Switching between processes can also require changing the active address translation. A blocked thread must first become ready before it can run again.</p>
 <span class="section-anchor" id="files"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Follow a descriptor through a fork</h2></div>
-<p>Consider a Unix-style model with a single-threaded parent. A file descriptor is a small integer indexing a process-local table. Its entry refers to an <strong>open file description</strong> with an offset. A fork copies the table and preserves its references. Separately opening the same regular file creates a fresh description. Assume serial, successful reads from a fixed file.</p>
-<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Copy a table but share its entries</span></div>
+<p>Consider a Unix-style model with a single-threaded parent. A file descriptor is a small integer indexing a process-local table. Its entry refers to an <strong>open file description</strong> with an offset. A <code>fork</code> copies the table and preserves its references. Separately opening the same regular file creates a fresh description. Assume serial, successful reads from a fixed file.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Copy a descriptor table and share its open file description</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="data = b'ABCD'
 
 def read(table, fd):
@@ -45,7 +45,7 @@ print(read(parent, 3), read(child, 3))
 del parent[3]
 parent[3] = {'offset': 0}
 print(read(parent, 3), read(child, 3))
-assert child[3]['offset'] == 3">Copy</button></div><pre class="pycode-body"><code>data = <span class="py-str">b'ABCD'</span>
+assert child[3]['offset'] == 3 and parent[3]['offset'] == 1">Copy</button></div><pre class="pycode-body"><code>data = <span class="py-str">b'ABCD'</span>
 
 <span class="py-kw">def</span> <span class="py-def">read</span>(table, fd):
     entry = table[fd]
@@ -60,10 +60,10 @@ child = parent.<span class="py-fn">copy</span>()
 <span class="py-kw">del</span> parent[<span class="py-num">3</span>]
 parent[<span class="py-num">3</span>] = {<span class="py-str">'offset'</span>: <span class="py-num">0</span>}
 <span class="py-bi">print</span>(<span class="py-fn">read</span>(parent, <span class="py-num">3</span>), <span class="py-fn">read</span>(child, <span class="py-num">3</span>))
-<span class="py-kw">assert</span> child[<span class="py-num">3</span>][<span class="py-str">'offset'</span>] == <span class="py-num">3</span></code></pre></div>
+<span class="py-kw">assert</span> child[<span class="py-num">3</span>][<span class="py-str">'offset'</span>] == <span class="py-num">3</span> <span class="py-kw">and</span> parent[<span class="py-num">3</span>][<span class="py-str">'offset'</span>] == <span class="py-num">1</span></code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>b'A' b'B'
 b'A' b'C'</code></pre></div>
-<p>The child reads B because the first read moved the shared offset. Reusing the number 3 in the parent then leaves the child’s old reference intact. An application needing independent cursors must arrange independent descriptions or use explicit-position reads.</p>
+<p>The child reads B because the first read moved the shared offset. The parent then closes descriptor 3 and reopens the file, reusing the number 3 for a new description. The child still refers to the old description. An application needing independent cursors must arrange independent descriptions or use explicit-position reads.</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
@@ -80,7 +80,7 @@ b'A' b'C'</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Identify an unknown copy</span></div>
-<p>Two descriptions start at zero or two entries share one such description. Can two one-byte reads distinguish these cases on a file containing only <code>XX</code>?</p>
+<p>Two descriptors refer either to separate open file descriptions or to a shared one. All offsets start at zero. The file contains only <code>XX</code>. Can one single-byte read through each descriptor distinguish the two cases? If not, how many more reads suffice?</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p>Read once through each entry. Both models give X twice. Read again through the first. The shared cursor has reached the end and returns an empty result. An independent cursor returns the second X. Keep the file unchanged throughout.</p>
 </div></details>

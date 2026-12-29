@@ -103,7 +103,7 @@ experiment('cache-pairs', {
       else if(row.length===Number(ways))row.shift()
       row.push(block)
       const x=4+step*(i+.5), colour=k>=0?teal:orange
-      art+=label(x,39,a)+rect(x-step/2+1,47,step-2,26,colour,3)+label(x,65,k>=0?'H':'M','middle','white')
+      art+=label(x,39,a)+rect(x-step/2+1,47,step-2,26,colour,3)+label(x,64,k>=0?'H':'M','middle','white')
     }
     art+=label(5,102,t('Final block numbers by set','各组最终块号'),'start',ink)
     for(let i=0;i<n;i++){
@@ -113,8 +113,8 @@ experiment('cache-pairs', {
     }
     const alt=t('Addresses 1 and '+addr+' give '+hits+' hits and '+(8-hits)+' misses.',
       '地址 1 与 '+addr+' 共命中 '+hits+' 次，未命中 '+(8-hits)+' 次。')
-    return {art,height:172,alt,summary:alt+' '+t('H = hit, M = miss. Each set runs from oldest to newest, starting empty.',
-      'H 表示命中，M 表示未命中。每组初始为空，块按从旧到新排列。'),results:[
+    return {art,height:172,alt,summary:alt+' '+t('H = hit, M = miss. Sets start empty. Blocks run from least to most recently used.',
+      'H 表示命中，M 表示未命中。各组初始为空，组内按上次访问的时间从早到晚排列。'),results:[
       [t('Hits','命中'),hits,teal],[t('Misses','未命中'),8-hits,orange],[t('Sets','组数'),n,blue]]}
   }
 })
@@ -123,7 +123,7 @@ experiment('cache-pairs', {
 experiment('phase-budget', {
   title: t('Time left after an upgrade', '改进后的耗时'),
   controls: [
-    { key:'p', text:t('Share of old time','原耗时占比'), min:0, max:100, step:5, initial:60, format:n=>n+'%' },
+    { key:'p', text:t('Phase share before upgrade','该阶段占原总耗时的比例'), min:0, max:100, step:5, initial:60, format:n=>n+'%' },
     { key:'s', text:t('Local speedup','局部加速比'), min:1, max:20, initial:6, format:n=>n+'×' }
   ],
   draw({p,s},w) {
@@ -138,7 +138,7 @@ experiment('phase-budget', {
       rect(w/2,134,10,10,teal)+label(w/2+16,143,t('Chosen phase','选中阶段'),'start',teal)
     const speed = (100/next).toFixed(2)+'×'
     const alt = t('From 100 ms to '+next.toFixed(2)+' ms, a speedup of '+speed+'.',
-                  '从 100 毫秒降至 '+next.toFixed(2)+' 毫秒，加速比为 '+speed+'。')
+                  '原耗时 100 毫秒，改进后耗时 '+next.toFixed(2)+' 毫秒，加速比为 '+speed+'。')
     return {art,height:160,alt,summary:alt+' '+t('The blue segment keeps its original duration.','蓝色部分的耗时不变。'),
       results:[[t('Fixed','不变部分'),fixed+' ms',blue],[t('Chosen phase','选中阶段'),improved.toFixed(2)+' ms',teal],[t('Overall','整体加速比'),speed,ink]]}
   }

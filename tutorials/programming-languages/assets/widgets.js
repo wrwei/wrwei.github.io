@@ -114,11 +114,13 @@ experiment('demand-cost', {
       art += line(x,214,x,220,muted)+label(x,235,String(tick),tick===0?'start':'middle')
     }
     const alt = names.map((name,i)=>name+' '+totals[i]).join(', ')
-    const summary = t('Each block is one evaluation. The argument costs '+cost+' additions each time. ',
+    const summary = t('Each block is one evaluation. The argument costs '+cost+
+      (cost===1?' addition each time. ':' additions each time. '),
       '每一段表示一次求值。实参每次求值需要做 '+cost+' 次加法。') +
       (uses===0 ? t('Only the eager strategy does work.', '只有严格求值会做这些计算。') :
        uses===1 ? t('All three evaluate once.', '三种策略都求值一次。') :
-       t('By need reuses a result '+(uses-1)+' more times.', '按需调用会把结果再复用 '+(uses-1)+' 次。'))
+       t('Call by need reuses the result '+(uses-1)+(uses===2?' more time.':' more times.'),
+         '按需调用会复用已保存的结果 '+(uses-1)+' 次。'))
     return {height:248,art,alt,results:names.map((name,i)=>[name,String(totals[i]),colours[i]]),summary}
   }
 })

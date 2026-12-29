@@ -36,9 +36,10 @@
             full, asleep = True, False
     return full and asleep
 
-for schedule in ['PCW', 'CPW', 'CWP']:
+orders = ['PCW', 'CPW', 'CWP']
+for schedule in orders:
     print(schedule, trial(schedule))
-assert [s for s in ['PCW', 'CWP'] if trial(s)] == []">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(order):
+assert [s for s in orders if trial(s)] == ['CPW']">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(order):
     full = stale_empty = asleep = <span class="py-kw">False</span>
     <span class="py-kw">for</span> event <span class="py-kw">in</span> order:
         <span class="py-kw">if</span> event == <span class="py-str">'C'</span>:
@@ -49,13 +50,14 @@ assert [s for s in ['PCW', 'CWP'] if trial(s)] == []">复制</button></div><pre 
             full, asleep = <span class="py-kw">True</span>, <span class="py-kw">False</span>
     <span class="py-kw">return</span> full <span class="py-kw">and</span> asleep
 
-<span class="py-kw">for</span> schedule <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CPW'</span>, <span class="py-str">'CWP'</span>]:
+orders = [<span class="py-str">'PCW'</span>, <span class="py-str">'CPW'</span>, <span class="py-str">'CWP'</span>]
+<span class="py-kw">for</span> schedule <span class="py-kw">in</span> orders:
     <span class="py-bi">print</span>(schedule, <span class="py-fn">trial</span>(schedule))
-<span class="py-kw">assert</span> [s <span class="py-kw">for</span> s <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CWP'</span>] <span class="py-kw">if</span> <span class="py-fn">trial</span>(s)] == []</code></pre></div>
+<span class="py-kw">assert</span> [s <span class="py-kw">for</span> s <span class="py-kw">in</span> orders <span class="py-kw">if</span> <span class="py-fn">trial</span>(s)] == [<span class="py-str">'CPW'</span>]</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>PCW False
 CPW True
 CWP False</code></pre></div>
-<p>C 检查，W 根据保存的检查结果决定是否睡眠，P 生产并唤醒。返回的谓词是“有任务且消费者睡眠”。若 P 不能在 C 和 W 之间发生，剩下两种次序都不会以此状态结束。这里的穷举只覆盖这三个事件。</p>
+<p>C 检查队列，W 根据保存的检查结果决定是否睡眠，P 加入一个元素，若有人等待则将其唤醒。模型在取出元素前结束。返回的谓词是“有任务且消费者睡眠”。若 P 不能在 C 和 W 之间发生，剩下两种次序都不会以此状态结束。这里的穷举只覆盖这三个事件。</p>
 </div>
 <span class="section-anchor" id="condition"></span>
 <div class="section-header"><span class="section-num">3</span><h2>保持队列不变量</h2></div>
@@ -78,7 +80,7 @@ CWP False</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>执行完各列最后一步后解锁，在临界区外处理元素。被唤醒的线程重新获锁之前，另一消费者可能已经拿走唯一的元素。循环会重新检查实际谓词，也能处理虚假唤醒。互斥与循环确保安全取出元素。能否取得进展还依赖后续生产、通知和调度。</p>
+<p>执行完各列最后一步后解锁，在临界区外处理元素。被唤醒的线程重新获锁之前，另一个消费者可能已经拿走唯一的元素。循环会重新检查实际谓词，也能处理虚假唤醒。互斥与循环确保安全取出元素。能否取得进展还依赖后续生产、通知和调度。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算次序数</span></div>
@@ -96,13 +98,13 @@ CWP False</code></pre></div>
 <div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">改成有界缓冲区</span></div>
 <p>容量为三。增加生产者等待条件，写出安全不变量和必要的通知。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>在同一互斥锁下保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo>≤</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0\le \mathrm{size}\le3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8038em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathrm">size</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>满时生产者循环等待，空时消费者循环等待。每次移除后通知一个等待空间的生产者，每次插入后通知一个等待数据的消费者。受条件保护的单步修改保持两个界限。</p>
+<p>在同一互斥锁下保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo>≤</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0\le \mathrm{size}\le3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8038em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathrm">size</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>分别为“有空位”和“有数据”设置条件变量。队满时生产者循环等待，队空时消费者循环等待。每次移除后通知一个等待空间的生产者，每次插入后通知一个等待数据的消费者。受条件保护的单步修改保持两个界限。</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>无人等待时发出通知，若一直没有取走元素，什么仍成立？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">队列为空</button></li><li><button type="button" class="quiz-opt" data-i="1">元素在队列中</button></li><li><button type="button" class="quiz-opt" data-i="2">唤醒已被保存</button></li></ol><div class="quiz-expl" hidden>即使事件丢失，数据仍然保留。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>生产者加入元素并发出通知，恰好无人等待。若之后没有取走元素，什么仍成立？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">队列为空</button></li><li><button type="button" class="quiz-opt" data-i="1">元素在队列中</button></li><li><button type="button" class="quiz-opt" data-i="2">唤醒已被保存</button></li></ol><div class="quiz-expl" hidden>即使事件丢失，数据仍然保留。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>重新获锁后必须检查什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">队列谓词</button></li><li><button type="button" class="quiz-opt" data-i="1">核数</button></li><li><button type="button" class="quiz-opt" data-i="2">生产者运行时长</button></li></ol><div class="quiz-expl" hidden>获锁前其他线程可能改变状态。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>在同一锁下每次取出前都检查非空，能保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">消费者永不等待</button></li><li><button type="button" class="quiz-opt" data-i="1">不会从空队列取出元素</button></li><li><button type="button" class="quiz-opt" data-i="2">每个线程很快都能运行</button></li></ol><div class="quiz-expl" hidden>安全性没有规定调度顺序。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

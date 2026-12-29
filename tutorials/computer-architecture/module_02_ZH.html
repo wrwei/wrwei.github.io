@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>从指令字节到循环执行 · 计算机体系结构</title>
-  <meta name="description" content="四字节的倒计时程序为什么会执行八条指令？动手构造一台能解释每一步的机器。">
+  <meta name="description" content="用四字节的程序从 3 倒数到 0，为什么会执行八条指令？动手构造一台能解释每一步的机器。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">计算机体系结构 · 位与指令</div>
   <h1 class="module-title"><span class="title-n">模块 2</span>从指令字节到循环执行</h1>
-  <p class="module-lead">四字节的倒计时程序为什么会执行八条指令？动手构造一台能解释每一步的机器。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 模块 1 和十六进制记法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定处理器的可见状态</li><li>解码字段并跟踪条件分支</li><li>用循环不变量推导动态指令数</li></ul></section>
+  <p class="module-lead">用四字节的程序从 3 倒数到 0，为什么会执行八条指令？动手构造一台能解释每一步的机器。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 模块 1 和十六进制记法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定处理器的可见状态</li><li>解码字段并跟踪条件分支</li><li>用循环不变量推导动态指令数</li></ul></section>
   <div class="content"><span class="section-anchor" id="contract"></span>
 <div class="section-header"><span class="section-num">1</span><h2>多种实现共用的接口</h2></div>
 <p><strong>指令集体系结构</strong>（ISA）规定软件能观察哪些状态，以及每条指令如何改变状态。两款处理器可以用不同电路和时序实现同一 ISA。教学机有四位程序计数器 PC、八位累加器 A、十六字节数据区、独立的十六字节程序区和停机标志。PC 指向下一条指令。所有算术都按目标位宽回绕。</p>
@@ -25,8 +25,8 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>高位数字</th>
-<th>递增之后的操作</th>
+<th>高四位</th>
+<th>PC 加一之后的操作</th>
 </tr>
 </thead>
 <tbody>
@@ -56,6 +56,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>停机和减一指令忽略低四位。操作码 6 至 15 无效。解释器启动时把 PC、A 和数据区清零，并用零填充程序区中未使用的字节。</p>
 <div class="box box-example"><div class="box-label">例 2.1<span class="box-title">分支跳到哪里？</span></div>
 <p>在地址 2 取出十六进制 <code>41</code>，先将 PC 推进到 3。若 A 的值为 2，再把 1 写入 PC，回到地址 1 的减一指令。若 A 为 0，保留递增后的值，下一次从地址 3 取指。</p>
 </div>
@@ -63,7 +64,9 @@
 <div class="section-header"><span class="section-num">3</span><h2>统计执行过的指令</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">跟踪倒计时</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def run(code, limit):
-    program = code + [0] * (16 - len(code))
+    if len(code) &gt; 16 or any(not isinstance(b, int) or not 0 &lt;= b &lt; 256 for b in code):
+        raise ValueError(&quot;Expected at most 16 unsigned bytes&quot;)
+    program = list(code) + [0] * (16 - len(code))
     data = [0] * 16
     pc = acc = 0
     visits = []
@@ -90,9 +93,13 @@
 
 for count in [1, 3]:
     trace, _ = run([16+count, 0x30, 0x41, 0], 10)
-    assert len(trace) == 2*count + 2
-    print(trace)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">run</span>(code, limit):
-    program = code + [<span class="py-num">0</span>] * (<span class="py-num">16</span> - <span class="py-bi">len</span>(code))
+    assert trace == [0] + [1, 2]*count + [3]
+    print(trace)
+assert run([0x1E, 0x52, 0], 3)[1][2] == 14
+assert len(run([0x10, 0x30, 0x41, 0], 514)[0]) == 514">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">run</span>(code, limit):
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(code) &gt; <span class="py-num">16</span> <span class="py-kw">or</span> <span class="py-bi">any</span>(<span class="py-kw">not</span> <span class="py-bi">isinstance</span>(b, int) <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= b &lt; <span class="py-num">256</span> <span class="py-kw">for</span> b <span class="py-kw">in</span> code):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;Expected at most 16 unsigned bytes&quot;</span>)
+    program = <span class="py-bi">list</span>(code) + [<span class="py-num">0</span>] * (<span class="py-num">16</span> - <span class="py-bi">len</span>(code))
     data = [<span class="py-num">0</span>] * <span class="py-num">16</span>
     pc = acc = <span class="py-num">0</span>
     visits = []
@@ -119,11 +126,13 @@ for count in [1, 3]:
 
 <span class="py-kw">for</span> count <span class="py-kw">in</span> [<span class="py-num">1</span>, <span class="py-num">3</span>]:
     trace, _ = <span class="py-fn">run</span>([<span class="py-num">16</span>+count, 0x30, 0x41, <span class="py-num">0</span>], <span class="py-num">10</span>)
-    <span class="py-kw">assert</span> <span class="py-bi">len</span>(trace) == <span class="py-num">2</span>*count + <span class="py-num">2</span>
-    <span class="py-bi">print</span>(trace)</code></pre></div>
+    <span class="py-kw">assert</span> trace == [<span class="py-num">0</span>] + [<span class="py-num">1</span>, <span class="py-num">2</span>]*count + [<span class="py-num">3</span>]
+    <span class="py-bi">print</span>(trace)
+<span class="py-kw">assert</span> <span class="py-fn">run</span>([0x1E, 0x52, <span class="py-num">0</span>], <span class="py-num">3</span>)[<span class="py-num">1</span>][<span class="py-num">2</span>] == <span class="py-num">14</span>
+<span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-fn">run</span>([0x10, 0x30, 0x41, <span class="py-num">0</span>], <span class="py-num">514</span>)[<span class="py-num">0</span>]) == <span class="py-num">514</span></code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[0, 1, 2, 3]
 [0, 1, 2, 1, 2, 1, 2, 3]</code></pre></div>
-<p>初值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">1\le n\le15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> 时，直到变成零为止，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 次减一后 A 等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>j</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">n-j\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>每次减一都配一条分支，包括最后一次。初始化与停机再加两条。步数限制防止解释器一直运行，达到上限只说明预算不够。</p>
+<p>初值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">1\le n\le15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> 时，直到变成零为止，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 次减一后 A 等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>j</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">n-j\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>每次减一都配一条分支，包括最后一次。算上初始化与停机，共执行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2n+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 条指令。若最后一条允许执行的指令恰好是停机指令，程序仍能正常结束。超时只说明用完预算仍未停机，无法据此断定程序进入了无限循环。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -136,13 +145,13 @@ for count in [1, 3]:
 <div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">留下结果</span></div>
 <p>写出把 14 存入第 2 号字节后停机的指令序列。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>十六进制 <code>1E 52 00</code> 装入立即数 14，保存累加器，再停机。检查 <code>run</code> 的第二个返回值。</p>
+<p>十六进制指令序列 <code>1E 52 00</code> 先把 14 装入 A，再把 A 的值存入数据区第 2 号字节，最后停机。检查 <code>run</code> 的第二个返回值。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">从零开始</span></div>
 <p>把倒计时的首条指令改为 <code>0x10</code>。它会停机吗？</p>
 <details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
-<p>先减一再判断。零变成 255，接着递减，共减 256 次。预算设为 514 条才能包含最后的分支和停机。</p>
+<p>先减一再判断。零变成 255，接着递减，共减 256 次。预算至少要有 514 条指令，才能包含最后的分支和停机。</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

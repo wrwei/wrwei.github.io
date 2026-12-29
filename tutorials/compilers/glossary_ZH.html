@@ -10,7 +10,7 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">编译原理</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为每处变量引用找到对应的声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#source"><span class="num">1</span><span class="side-t">读取源程序</span></a><a href="#target"><span class="num">2</span><span class="side-t">选择指令</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">编译原理 · 参考</div>
@@ -35,12 +35,12 @@
 <tr>
 <td>Span</td>
 <td>源代码区间</td>
-<td>源片段的起点和不含在内的终点</td>
+<td>源代码片段的起止偏移量，含起点、不含终点</td>
 </tr>
 <tr>
 <td>Lookahead</td>
 <td>向前看</td>
-<td>选择产生式前查看的记号</td>
+<td>选择产生式前预先查看后续词法单元</td>
 </tr>
 <tr>
 <td>Precedence</td>
@@ -88,12 +88,12 @@
 <tr>
 <td>Basic block</td>
 <td>基本块</td>
-<td>以控制转移结尾的直线代码</td>
+<td>只能从首条指令进入、从末尾离开的顺序指令序列</td>
 </tr>
 <tr>
 <td>Dominance</td>
 <td>支配关系</td>
-<td>从入口到一个块的每条路径都经过指定块</td>
+<td>若从入口到 B 的每条路径都经过 A，则 A 支配 B</td>
 </tr>
 <tr>
 <td>Phi instruction</td>
@@ -113,7 +113,7 @@
 <tr>
 <td>Backpatching</td>
 <td>回填</td>
-<td>确定目标后再填入预留的跳转位置</td>
+<td>确定跳转目标后，将其填入预留的指令位置</td>
 </tr>
 </tbody>
 </table></div>

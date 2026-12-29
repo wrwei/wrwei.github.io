@@ -23,7 +23,7 @@
 <p><strong>Reusing the production comparison as the expected answer.</strong> Changing one inequality can break both copies. Compare with <a href="module_03_EN.html#enumerate">explicit occupied slots</a>.</p>
 <span class="section-anchor" id="delivery"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Migration and release</h2></div>
-<p><strong>Recomputing an exclusive end from itself.</strong> Repeated migrations add time to a booking. Use the original inclusive end and detect disagreements.</p>
+<p><strong>Adding one to an already exclusive end.</strong> Each repeat migration would extend the booking by a slot. Always derive <code>end</code> from <code>last</code> and flag any disagreement.</p>
 <p><strong>Issuing a new ID after a timeout.</strong> A new ID describes a fresh attempt. To recover an uncertain decision, retry with the <a href="module_05_EN.html#receipt">saved ID and parameters</a>.</p>
 <p><strong>Counting only received replies.</strong> A service that drops difficult requests could appear excellent. Start the denominator from requests issued and include timeouts as defined in <a href="module_06_EN.html#indicator">the release rehearsal</a>.</p>
 </div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Software Engineering</span></a>

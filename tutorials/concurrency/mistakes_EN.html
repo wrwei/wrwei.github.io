@@ -19,7 +19,7 @@
   <div class="content"><span class="section-anchor" id="state"></span>
 <div class="section-header"><span class="section-num">1</span><h2>A check can expire</h2></div>
 <p><strong>The field is atomic, so the update is safe.</strong> In <a href="module_01_EN.html#trace">ABAB</a>, separate atomic reads and writes lose a visit. Protect the entire operation or use an atomic compare-and-swap and retry on failure.</p>
-<p><strong>Notification reserves the item.</strong> Wake two consumers for one item. The second must recheck after reacquiring the lock. Store the fact in the queue.</p>
+<p><strong>Notification reserves the item.</strong> Wake two consumers for one item. Each must recheck the queue after reacquiring the lock. The first might already have taken the item by the time the second runs.</p>
 <p><strong>Both locks have ranks, so waiting is safe.</strong> Waiting for a reply while holding a lock needed for the reply can deadlock without a second mutex. Include message dependencies in the <a href="module_02_EN.html#order">wait graph</a>.</p>
 <span class="section-anchor" id="work"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Timing can mislead</h2></div>

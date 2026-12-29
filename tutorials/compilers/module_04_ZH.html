@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>中间代码与控制流 · 编译原理</title>
-  <meta name="description" content="相同的结果位置可能接收不同分支的值。显式表示路径，后续分析才能判断某次使用对应哪一个定义。">
+  <meta name="description" content="条件表达式的值可能来自任一分支。显式表示路径，后续分析才能判断某次使用对应哪一个定义。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -10,12 +10,12 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">编译原理</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为每处变量引用找到对应的声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#lower"><span class="num">1</span><span class="side-t">给每个中间结果命名</span></a><a href="#blocks"><span class="num">2</span><span class="side-t">执行可以走向哪里？</span></a><a href="#path"><span class="num">3</span><span class="side-t">沿路径检查定义</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">编译原理 · 中间代码</div>
   <h1 class="module-title"><span class="title-n">模块 4</span>中间代码与控制流</h1>
-  <p class="module-lead">相同的结果位置可能接收不同分支的值。显式表示路径，后续分析才能判断某次使用对应哪一个定义。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 3 中解析后的名字与有向图</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把表达式树转换为三地址指令</li><li>把程序划分为基本块并连接各出口</li><li>根据前驱边选择传入的值</li></ul></section>
+  <p class="module-lead">条件表达式的值可能来自任一分支。显式表示路径，后续分析才能判断某次使用对应哪一个定义。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 3 中解析后的名字与有向图</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把表达式树转换为三地址指令</li><li>把程序划分为基本块并连接各出口</li><li>根据前驱边选择传入的值</li></ul></section>
   <div class="content"><span class="section-anchor" id="lower"></span>
 <div class="section-header"><span class="section-num">1</span><h2>给每个中间结果命名</h2></div>
 <p><strong>中间表示</strong>（IR）是各翻译阶段之间使用的语言。处理算术树时，先为左子树生成指令，再为右子树生成指令。两者各返回一个操作数，可以是立即数，也可以是临时名字。再发出一条指令，将二元运算的结果赋给新名字。包括目标在内，这条指令最多涉及三个地址。</p>
@@ -56,7 +56,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>在<strong>静态单赋值</strong>形式（SSA）中，每个结果名只由一条指令定义。J 中的 <strong>φ 指令</strong>选择实际到达边对应的操作数，无需比较两个值。如果把它当作普通函数，把两个实参都求值，就会试图读取来自未执行基本块的名字。</p>
+<p>在<strong>静态单赋值</strong>形式（SSA）中，每个结果名只由一条指令定义。J 中的 <strong>φ 指令</strong>选择控制流实际经过的那条入边所对应的操作数，无需比较两个值。如果把它当作普通函数，把两个实参都求值，就会试图读取来自未执行基本块的名字。</p>
 <span class="section-anchor" id="path"></span>
 <div class="section-header"><span class="section-num">3</span><h2>沿路径检查定义</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">记录产生实参的基本块</span></div>
@@ -98,7 +98,7 @@ for n in (0, 6, -1):
 -1 ['E', 'T', 'J'] a 0 0</code></pre></div>
 <p>输入 0 和 6 都返回 14，但提供 7 的边不同。输入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span> 时，判断对象是 <code>n</code>，所以走 T，即使分支结果为零。边能告诉我们实际执行的是哪个定义。</p>
 </div>
-<p>如果从入口到某个基本块的每条路径都经过另一个块，就说后者<strong>支配</strong>前者。对于可达 SSA 块中的普通使用，定义必须支配使用，若在同一块中还必须排在使用之前。φ 的操作数视为在各自的传入边上使用。因此 T 可以在 T 到 J 的边上提供 <code>a</code>，即使 T 并不支配 J。</p>
+<p>若从入口到基本块 B 的每条路径都经过基本块 A，就说 A <strong>支配</strong> B。每个块都支配自身。在可达的 SSA 基本块中，对于普通的变量引用，定义所在的块必须支配引用所在的块。若二者在同一块内，定义还必须排在引用之前。φ 的操作数视为在各自的入边上使用。因此，尽管 T 不支配 J，T 仍可以在通向 J 的边上提供 <code>a</code>。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">跟踪负数输入</span></div>
@@ -110,7 +110,7 @@ for n in (0, 6, -1):
 <div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">能绕过合流吗？</span></div>
 <p>在 J 中能否总是返回 <code>a * 2</code>？给出失败输入并解释。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n=0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>路径为 E、F、J。没有执行 <code>a</code> 的定义。即使某个寄存器碰巧残留了 7，这也是一次没有定义到达的使用。</p>
+<p>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n=0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>路径为 E、F、J。没有执行 <code>a</code> 的定义。即使某个寄存器碰巧残留了 7，也没有任何定义沿这条路径到达 <code>a</code> 的引用处。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">生成机器码前消去 φ</span></div>
@@ -123,10 +123,10 @@ for n in (0, 6, -1):
 <div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么决定 φ 操作数的选择？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">传入边</button></li><li><button type="button" class="quiz-opt" data-i="1">较大的值</button></li><li><button type="button" class="quiz-opt" data-i="2">字母顺序更早的名字</button></li></ol><div class="quiz-expl" hidden>选择取决于控制流。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>除 J 自身外，哪个块支配 J？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T</button></li><li><button type="button" class="quiz-opt" data-i="1">F</button></li><li><button type="button" class="quiz-opt" data-i="2">E</button></li></ol><div class="quiz-expl" hidden>每条路径都从 E 开始，两条分支都可能被跳过。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>除 J 自身外，哪个块支配 J？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T</button></li><li><button type="button" class="quiz-opt" data-i="1">F</button></li><li><button type="button" class="quiz-opt" data-i="2">E</button></li></ol><div class="quiz-expl" hidden>每条路径都从 E 开始。经过 T 的路径会跳过 F，经过 F 的路径会跳过 T。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>静态单赋值限制什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">基本块执行次数</button></li><li><button type="button" class="quiz-opt" data-i="1">每个名字对应的定义指令条数</button></li><li><button type="button" class="quiz-opt" data-i="2">路径数量</button></li></ol><div class="quiz-expl" hidden>循环可能多次执行同一条定义指令。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
-</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">把每次名字使用关联到声明</span></a>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">为每处变量引用找到对应的声明</span></a>
   <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">在明确的约定下优化</span></a></nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
   <script src="assets/tutorial.js" defer></script>

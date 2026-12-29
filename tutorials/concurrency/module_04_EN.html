@@ -18,7 +18,7 @@
   <p class="module-lead">A later call returns first. Decide whether the history is still correct by looking for a legal sequential explanation that respects real time.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need FIFO queues, recursion and permutations</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish overlapping and ordered calls</li><li>Find a linearisation point for a protected queue</li><li>Check short complete histories by enumeration</li></ul></section>
   <div class="content"><span class="section-anchor" id="contract"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Specify a sequential object first</h2></div>
-<p>Use an initially empty FIFO queue. <code>put(v)</code> appends an integer and returns success. <code>poll()</code> removes and returns the first value, or returns <code>None</code> without changing an empty queue. Unlike <a href="module_03_EN.html#shutdown">the blocking take</a>, poll can report an empty open queue. Record every invocation, response and result. Here all calls complete, and event numbers give their exact order.</p>
+<p>Use an initially empty FIFO queue. <code>put(v)</code> appends an integer and returns success. <code>poll()</code> removes and returns the first value, or returns <code>None</code> without changing an empty queue. Unlike <a href="module_03_EN.html#shutdown">the blocking take</a>, poll can report an empty open queue. Record every invocation, response and result. Here all calls complete, each thread makes at most one call at a time, and event numbers give the exact order of invocations and responses.</p>
 <p>A history is <strong>linearizable</strong> if its operations can be arranged into a legal sequential history preserving each result, with A before B whenever A returned before B began. Intuitively each call takes effect at one instant between invocation and response. Overlapping calls have no such real-time edge between them, although their results can still constrain their order.</p>
 <span class="section-anchor" id="orders"></span>
 <div class="section-header"><span class="section-num">2</span><h2>A call overtakes its neighbour</h2></div>
@@ -78,7 +78,7 @@ None []</code></pre></div>
 <div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Real-time edges</span></div>
 <p>Which edge would disappear if C began before B returned and still ended after B began?</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p>B before C. The calls would overlap. Other return values might still require B to take effect first.</p>
+<p>B before C. The calls would overlap. If C returns 9, B must still take effect before C because only B inserts 9.</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count the witnesses</span></div>
@@ -90,7 +90,7 @@ None []</code></pre></div>
 <div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">One check, two removals</span></div>
 <p>Two polls overlap on a queue containing only 4. Both return 4 and no other operation runs. Could either order work?</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p>No. Whichever poll is first consumes the sole 4. The second must return empty. A shared observation made outside a protected removal can conceal this fault.</p>
+<p>No. Whichever poll is first consumes the sole 4. The second must return empty. A faulty implementation might read the front value outside the lock and return that stale value even after another caller removes it.</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

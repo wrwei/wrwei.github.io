@@ -18,13 +18,13 @@
   <p class="module-lead">跟踪取数、加法与分支经过五级流水线的过程。找出数据来不及送达的那个周期。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 至 3 和简单的寄存器记法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分完成速率与延迟</li><li>根据生产者与使用者的时序插入气泡</li><li>计算错误路径上的开销</li></ul></section>
   <div class="content"><span class="section-anchor" id="flow"></span>
 <div class="section-header"><span class="section-num">1</span><h2>把工作分到各级</h2></div>
-<p>考虑带寄存器组的顺序执行处理器。每条指令经过取指 F、译码与读寄存器 D、执行 E、访存 M、写回 W，每级一个周期。指令存储器与数据存储器分开，避免 F 和 M 争用。每级每周期可以接收一条指令。单条指令需要五个周期，但流水线装满后每周期可以完成一条。无中断和停顿时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 条指令共需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">N+4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 个周期。</p>
+<p>本节改用带寄存器组的顺序执行处理器，取代前面的累加器机器。每条指令经过取指 F、译码与读寄存器 D、执行 E、访存 M、写回 W，每级一个周期。指令存储器与数据存储器分开，避免 F 和 M 争用。每级每周期可以接收一条指令。单条指令需要五个周期，但流水线填满后每周期可以完成一条。无中断和停顿时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 条指令共需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">N+4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 个周期。</p>
 <p>最慢一级限制时钟频率，级间寄存器也需要时间。即使工作均分为五级，实际耗时也很少能缩短到原来的五分之一。短序列还要分担装入和排空的成本。</p>
 <span class="section-anchor" id="data"></span>
 <div class="section-header"><span class="section-num">2</span><h2>哪个边沿才能提供数据</h2></div>
 <p>E 开始时就要用操作数，算术结果在 E 结束时产生。<strong>旁路转发</strong>把结果送到下一次 E 的输入，无需等到 W。取数指令在 E 计算地址，直到 M 结束时数据才可用。假设后续级也能转发，且写回结果在同周期对 D 可见。</p>
 <div class="box box-example"><div class="box-label">例 4.1<span class="box-title">紧跟的使用者</span></div>
-<p>第 1 周期取出的取数指令在第 3 周期进入 E，第 4 周期进入 M。紧跟着且依赖它的加法本应在第 4 周期进入 E，早了一个周期。把加法留在 D，暂停取指，让一个空位即<strong>气泡</strong>经过 E。加法在第 5 周期才能进入 E。若中间安排一条独立操作，就能利用这个空位。</p>
+<p>在第 1 周期取指的加载指令在第 3 周期进入 E，第 4 周期进入 M。紧跟着且依赖它的加法本应在第 4 周期进入 E，早了一个周期。把加法留在 D，暂停取指，让一个空位即<strong>气泡</strong>经过 E。加法在第 5 周期才能进入 E。若中间安排一条独立操作，就能利用这个空位。</p>
 </div>
 <span class="section-anchor" id="trace"></span>
 <div class="section-header"><span class="section-num">3</span><h2>编排时序</h2></div>
@@ -46,7 +46,8 @@ use = ('add', 'r2', ['r1', 'x'])
 other = ('add', 'r3', ['a', 'b'])
 for seq in [[load, use, other], [load, other, use]]:
     print(schedule(seq))
-assert schedule([other, use])[1] == 6">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">schedule</span>(program):
+assert schedule([load, use]) == ([3, 5], 7)
+assert schedule([use, ('add', 'r4', ['r2', 'x'])]) == ([3, 4], 6)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">schedule</span>(program):
     ready = {}
     slot = <span class="py-num">3</span>
     starts = []
@@ -63,14 +64,15 @@ use = (<span class="py-str">'add'</span>, <span class="py-str">'r2'</span>, [<sp
 other = (<span class="py-str">'add'</span>, <span class="py-str">'r3'</span>, [<span class="py-str">'a'</span>, <span class="py-str">'b'</span>])
 <span class="py-kw">for</span> seq <span class="py-kw">in</span> [[load, use, other], [load, other, use]]:
     <span class="py-bi">print</span>(<span class="py-fn">schedule</span>(seq))
-<span class="py-kw">assert</span> <span class="py-fn">schedule</span>([other, use])[<span class="py-num">1</span>] == <span class="py-num">6</span></code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">schedule</span>([load, use]) == ([<span class="py-num">3</span>, <span class="py-num">5</span>], <span class="py-num">7</span>)
+<span class="py-kw">assert</span> <span class="py-fn">schedule</span>([use, (<span class="py-str">'add'</span>, <span class="py-str">'r4'</span>, [<span class="py-str">'r2'</span>, <span class="py-str">'x'</span>])]) == ([<span class="py-num">3</span>, <span class="py-num">4</span>], <span class="py-num">6</span>)</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>([3, 5, 6], 8)
 ([3, 4, 5], 7)</code></pre></div>
 <p>代码假设顺序指令序列非空，每条操作有一个目标寄存器，所有源操作数都在 E 使用。移动指令还要检查写入、访存副作用和可能的异常。这里独立的加法使用不同寄存器且不会触发异常。</p>
 </div>
 <span class="section-anchor" id="control"></span>
 <div class="section-header"><span class="section-num">4</span><h2>下一条地址错了怎么办</h2></div>
-<p>假设分支在 E 结束时确定，而取指预测按顺序执行。若跳转目标不同，就丢弃 D 和 F 中两条较新的指令，下一周期从目标取指。若不与其他延迟重叠，损失两个位置。将它与停顿分别统计，核对结果时只比较已提交的指令。</p>
+<p>假设处理器在 E 结束时确定分支去向，取指时总是预测顺序执行。举例来说，一条分支指令在第 6 周期进入 E，实际跳转目标与预测不同。处理器丢弃 D 和 F 中在它之后取出的两条指令，第 7 周期从目标地址重新取指。若没有其他延迟，目标指令在第 9 周期进入 E，因此 E 在第 7、8 周期各空一拍。把这两个空拍与停顿分别统计，核对结果时只比较已提交的指令。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
 <div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">装入和排空</span></div>
@@ -95,7 +97,7 @@ other = (<span class="py-str">'add'</span>, <span class="py-str">'r3'</span>, [<
 <div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>算术指令在 E 结束时产生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">运算结果</button></li><li><button type="button" class="quiz-opt" data-i="1">新的指令流</button></li><li><button type="button" class="quiz-opt" data-i="2">必然出现的气泡</button></li></ol><div class="quiz-expl" hidden>结果可以送往紧接的 E 级。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>在这里，一次独立的错误预测浪费几个位置？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">零个</button></li><li><button type="button" class="quiz-opt" data-i="1">两个</button></li><li><button type="button" class="quiz-opt" data-i="2">五个</button></li></ol><div class="quiz-expl" hidden>两条更晚的指令已经进入流水线。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>在这里，一次独立的预测错误会造成几个空拍？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">零个</button></li><li><button type="button" class="quiz-opt" data-i="1">两个</button></li><li><button type="button" class="quiz-opt" data-i="2">五个</button></li></ol><div class="quiz-expl" hidden>两条更晚的指令已经进入流水线。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>长串独立指令装满流水线后改善了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">单条指令经过的级数</button></li><li><button type="button" class="quiz-opt" data-i="1">操作数精度</button></li><li><button type="button" class="quiz-opt" data-i="2">吞吐率</button></li></ol><div class="quiz-expl" hidden>各级重叠提高了每周期完成的指令数。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">指令更少，为什么反而更慢</span></a>

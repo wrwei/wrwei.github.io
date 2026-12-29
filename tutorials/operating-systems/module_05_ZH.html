@@ -15,10 +15,10 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="operating-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">操作系统 · 协调与内存</div>
   <h1 class="module-title"><span class="title-n">模块 5</span>页面置换与工作集</h1>
-  <p class="module-lead">给进程多一个页框，缺页次数反而可能增加吗？先复现一条出人意料的轨迹，再证明另一策略的保证。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 4 的页号与驻留概念</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>模拟先进先出与最近最少使用置换</li><li>根据逐出次序解释缺页异常</li><li>利用集合包含关系证明容量保证</li></ul></section>
+  <p class="module-lead">给进程多一个页框，缺页次数反而可能增加吗？先复现一条出人意料的轨迹，再证明另一策略的保证。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 4 的页号与驻留概念</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>模拟先进先出与最近最少使用置换</li><li>根据逐出次序解释为何页框增加后缺页次数反而上升</li><li>利用集合包含关系证明容量保证</li></ul></section>
   <div class="content"><span class="section-anchor" id="policy"></span>
 <div class="section-header"><span class="section-num">1</span><h2>决定逐出谁</h2></div>
-<p>按需分页的进程开始时有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 个空页框。访问驻留页时命中，合法页面不在内存时产生缺页，填入空页框或在已满时替换一页。每次缺页计一次，假设页面只读、无预取、访问序列固定。此模型省略缺页处理时间以及写回修改页的成本。</p>
+<p>按需分页的进程开始时有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 个空页框。访问驻留页时命中。访问合法但未驻留的页时发生缺页，系统把该页装入空闲页框。若没有空闲页框，就先逐出一个驻留页。每次缺页计一次，假设页面只读、无预取、访问序列固定。此模型省略缺页处理时间以及写回修改页的成本。</p>
 <p><strong>先进先出</strong>（FIFO）逐出驻留时间最长的页，命中不改变到达次序。<strong>最近最少使用</strong>（LRU）逐出驻留页中最久没有被访问的页，命中会把它移到最新位置。为每次访存维护精确次序代价高，系统可以定期采样访问位来近似。</p>
 <span class="section-anchor" id="anomaly"></span>
 <div class="section-header"><span class="section-num">2</span><h2>跟踪最老的页</h2></div>
@@ -29,6 +29,8 @@
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="pages = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 
 def faults(k, policy):
+    if not isinstance(k, int) or k &lt; 1 or policy not in (&quot;FIFO&quot;, &quot;LRU&quot;):
+        raise ValueError(&quot;Use a positive frame count and FIFO or LRU&quot;)
     queue = []
     trace = ''
     for page in pages:
@@ -48,9 +50,12 @@ def faults(k, policy):
 for policy in ['FIFO', 'LRU']:
     for k in [3, 4]:
         print(policy, k, faults(k, policy))
-assert faults(3, 'FIFO')[1] &lt; faults(4, 'FIFO')[1]">复制</button></div><pre class="pycode-body"><code>pages = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">5</span>]
+assert faults(3, 'FIFO')[1] &lt; faults(4, 'FIFO')[1]
+assert all(faults(k, 'LRU')[1] &gt;= faults(k+1, 'LRU')[1] for k in range(1, 5))">复制</button></div><pre class="pycode-body"><code>pages = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">5</span>]
 
 <span class="py-kw">def</span> <span class="py-def">faults</span>(k, policy):
+    <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(k, int) <span class="py-kw">or</span> k &lt; <span class="py-num">1</span> <span class="py-kw">or</span> policy <span class="py-kw">not</span> <span class="py-kw">in</span> (<span class="py-str">&quot;FIFO&quot;</span>, <span class="py-str">&quot;LRU&quot;</span>):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;Use a positive frame count and FIFO or LRU&quot;</span>)
     queue = []
     trace = <span class="py-str">''</span>
     <span class="py-kw">for</span> page <span class="py-kw">in</span> pages:
@@ -70,7 +75,8 @@ assert faults(3, 'FIFO')[1] &lt; faults(4, 'FIFO')[1]">复制</button></div><pre
 <span class="py-kw">for</span> policy <span class="py-kw">in</span> [<span class="py-str">'FIFO'</span>, <span class="py-str">'LRU'</span>]:
     <span class="py-kw">for</span> k <span class="py-kw">in</span> [<span class="py-num">3</span>, <span class="py-num">4</span>]:
         <span class="py-bi">print</span>(policy, k, <span class="py-fn">faults</span>(k, policy))
-<span class="py-kw">assert</span> <span class="py-fn">faults</span>(<span class="py-num">3</span>, <span class="py-str">'FIFO'</span>)[<span class="py-num">1</span>] &lt; <span class="py-fn">faults</span>(<span class="py-num">4</span>, <span class="py-str">'FIFO'</span>)[<span class="py-num">1</span>]</code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">faults</span>(<span class="py-num">3</span>, <span class="py-str">'FIFO'</span>)[<span class="py-num">1</span>] &lt; <span class="py-fn">faults</span>(<span class="py-num">4</span>, <span class="py-str">'FIFO'</span>)[<span class="py-num">1</span>]
+<span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-fn">faults</span>(k, <span class="py-str">'LRU'</span>)[<span class="py-num">1</span>] &gt;= <span class="py-fn">faults</span>(k+<span class="py-num">1</span>, <span class="py-str">'LRU'</span>)[<span class="py-num">1</span>] <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">5</span>))</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>FIFO 3 ('FFFFFFFHHFFH', 9)
 FIFO 4 ('FFFFHHFFFFFF', 10)
 LRU 3 ('FFFFFFFHHFFF', 10)
@@ -82,8 +88,8 @@ LRU 4 ('FFFFHHFHHFFF', 8)</code></pre></div>
 </div></div>
 <span class="section-anchor" id="inclusion"></span>
 <div class="section-header"><span class="section-num">3</span><h2>对所有轨迹的证明</h2></div>
-<p>把至今见过的不同页面按最后访问时间从新到旧排列。任意前缀之后，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个页框的 LRU 保留前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 项，不足则全保留。初始均为空。一次访问把该页移到最前面，只有内存已满且未命中时才挤出原来的最后一页。这恰好等于先更新列表再截取前缀。</p>
-<p>因此较小 LRU 驻留集总包含在较大的驻留集内。少页框时命中，多页框时也命中。这个<strong>包含性</strong>结论针对固定轨迹。最近一个窗口的工作集由窗口内访问过的不同页面组成。若工作集反复超过容量，页面在重用前便被替换，频繁缺页就可能主导运行，称为抖动。</p>
+<p>为便于证明，将图中的次序反过来。把至今见过的不同页面按最后访问时间从新到旧排列。任意前缀之后，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个页框的 LRU 保留前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 项，不足则全保留。初始均为空。一次访问把该页移到最前面，只有内存已满且未命中时才挤出原来的最后一页。这恰好等于先更新列表再截取前缀。</p>
+<p>因此较小 LRU 驻留集总包含在较大的驻留集内。少页框时命中，多页框时也命中。这个<strong>包含性</strong>结论针对固定轨迹。<strong>工作集</strong>是最近一个时间窗口或访问窗口内访问过的不同页面的集合。若工作集大小经常超过容量，页面在重用前便被逐出，系统就可能把大部分时间花在处理缺页上，这种现象称为抖动。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">短窗口</span></div>
@@ -107,7 +113,7 @@ LRU 4 ('FFFFHHFHHFFF', 8)</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>命中多个驻留页中最老的一页时，哪种策略改变次序？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">FIFO</button></li><li><button type="button" class="quiz-opt" data-i="1">都不改变</button></li><li><button type="button" class="quiz-opt" data-i="2">LRU</button></li></ol><div class="quiz-expl" hidden>最近使用次序会考虑最新访问。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>有多个驻留页时，若访问命中队首页面，哪种策略会改变队列次序？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">FIFO</button></li><li><button type="button" class="quiz-opt" data-i="1">都不改变</button></li><li><button type="button" class="quiz-opt" data-i="2">LRU</button></li></ol><div class="quiz-expl" hidden>最近使用次序会考虑最新访问。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>对固定轨迹，包含性意味着什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">运行时间必然减半</button></li><li><button type="button" class="quiz-opt" data-i="1">增加页框不会增加缺页数</button></li><li><button type="button" class="quiz-opt" data-i="2">所有缺页都消失</button></li></ol><div class="quiz-expl" hidden>原有命中仍然命中。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项改动超出本模型？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">为逐出脏页额外计费</button></li><li><button type="button" class="quiz-opt" data-i="1">改变容量</button></li><li><button type="button" class="quiz-opt" data-i="2">从 FIFO 换成 LRU</button></li></ol><div class="quiz-expl" hidden>这里的页面只读。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
