@@ -53,7 +53,7 @@ CalcWidgets.register('slope-field', function (root, api) {
 
   var plotBox = h('div', { class: 'sf-plot' })
   var key = h('div', { class: 'sf-key' },
-    t('Grey: the direction field. Blue: the solution through the start point, computed accurately (RK4 with small steps). Orange: Euler’s method, one dot per step, up to the end time T (dashed). Click the plot to move the start point.',
+    t('Grey: the direction field. Blue: a numerical approximation to the solution through the start point (RK4 with small steps). Orange: Euler’s method, one dot per step, up to the end time T (dashed). Click the plot to move the start point.',
       '灰色：方向场。蓝色：过起点的解，用小步长的四阶龙格–库塔法（RK4）近似计算。橙色：欧拉法，每一步一个点，直到终止时刻 T（虚线）。点击图像可以移动起点。'))
   var out = api.readout()
   out.classList.add('sf-readout')
@@ -169,14 +169,14 @@ CalcWidgets.register('slope-field', function (root, api) {
         ? t('Euler’s method: ' + yn + ' cannot be computed, because F is not defined at one of the steps', '欧拉法：无法计算 ' + yn + '，因为 F 在某一步的点上没有定义')
         : t('Euler’s method: ' + yn + ' is too large to compute', '欧拉法：' + yn + ' 太大，无法计算')))
     if (!isFinite(r.yA)) {
-      out.appendChild(line('sf-warn', t('The solution through the start point blows up, or leaves the region where F is defined, before T: there is no value y(' + T + ') to compare with.',
+      out.appendChild(line('sf-warn', t('The numerical calculation failed. This can happen if the solution blows up or leaves the domain of F before T. No reference value is available for y(' + T + ').',
         '数值解超出计算范围。解可能在 T 之前趋于无穷或离开 F 的定义域，无法估计 y(' + T + ') 的参考值。')))
       return
     }
-    out.appendChild(line('sf-big', t('accurate value: ', '参考值：') + 'y(' + T + ') ≈ ' + fmt(r.yA)))
+    out.appendChild(line('sf-big', t('reference value: ', '参考值：') + 'y(' + T + ') ≈ ' + fmt(r.yA)))
     if (isFinite(r.yE)) {
       var err = r.yA - r.yE
-      out.appendChild(line(null, t('error = accurate − Euler ≈ ', '误差 = 参考值 − 欧拉值 ≈ ') + fmt(err, 5) + '    ' + t('error ÷ h ≈ ', '误差 ÷ h ≈ ') + fmt(err / r.h, 5)))
+      out.appendChild(line(null, t('error = reference − Euler ≈ ', '误差 = 参考值 − 欧拉值 ≈ ') + fmt(err, 5) + '    ' + t('error ÷ h ≈ ', '误差 ÷ h ≈ ') + fmt(err / r.h, 5)))
     }
   }
   function update() {

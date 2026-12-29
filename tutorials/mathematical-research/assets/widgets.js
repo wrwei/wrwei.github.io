@@ -139,9 +139,9 @@ experiment('balanced-arms',{
     for (const [i,p] of track.entries()) art+=dot(...p,i===extra?5:2.5,i===extra?orange:blue)
     art+=label(track[extra][0],track[extra][1]-10,d,'middle',orange,13)
     const note=t('Arm lengths are ','各臂长度为 ')+lengths.join(', ')+t('. ', '。')+
-      (r<2?t('The next vertex extends one of the two longest arms, increasing the diameter by one.',
+      (r<2?t('Extending a shortest arm by one vertex increases the sum of the two largest arm lengths by one.',
         '把下一个顶点接到一条最短的臂上，最长的两条臂的长度之和就会增加 1。'):
-        t('Two arms already have the longer length. The next vertex can extend a shorter arm without increasing the diameter.',
+        t('At least two arms already have the longer length. The next vertex can extend a shorter arm without increasing the diameter.',
           '已有至少两条臂达到最大长度。下一个顶点可以延长较短的臂而不增大直径。'))
     return {height:lower+27,art,summary:note,alt:t('A tree with one hub. Blue marks a longest path. ',
       '一棵有一个中心连接点的树，蓝色标出一条最长路径。')+note+t(' Diameter ','直径 ')+d+t(' at ','，顶点数 ')+n+t(' vertices.','。'),

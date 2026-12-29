@@ -127,7 +127,7 @@ experiment('seats',{
         t('Every row has a yes, yet no column has three.','每行都有“是”，却没有一列全是“是”。')
     if (matching) note+=t(' One assignment with distinct seats is ',' 一种互不重复的分配是 ')+
       matching.map((v,i)=>names[i]+' → '+v).join(', ')+t('.','。')
-    else if (!empty.length) note+=t(' There is no way to seat all three in different seats.',' 无法让三人坐在互不相同的可接受座位上。')
+    else if (!empty.length) note+=t(' There is no way to give all three distinct seats they each accept.',' 无法让三人坐在互不相同的可接受座位上。')
     const alt=lists.map((row,i)=>names[i]+' → '+(row.join(', ')||t('none','无'))).join('. ')
     return {height:204,art,alt:alt+'. '+note,summary:note,results:[
       [t('Each has a choice','人人有座可选'),empty.length?no:yes,empty.length?orange:blue],
@@ -178,7 +178,7 @@ experiment('seats',{
       art+=line(2,246,25,246,teal,3)+label(32,250,t('Kept edge','保留的边'),'start',ink)
       art+=line(w/2,246,w/2+23,246,orange,3,'6 4')+label(w/2+30,250,t('Extra edge','多余的边'),'start',ink)
       const unreachable=Array.from('BCD').filter(v=>groups[v]!==groups.A)
-      let note=tree?t('All stations are connected without a cycle.','所有车站都连通，且没有圈。'):
+      let note=tree?t('All stations are connected without a cycle.','所有车站都连通，且没有环。'):
         unreachable.length?t('From A you cannot reach ','从 A 出发无法到达 ')+unreachable.join(', ')+t('.','。'):
           t('All stations are connected.','所有车站都连通。')
       if (extra.length) note+=t(' Removing ',' 删去 ')+extra.join(', ')+
@@ -186,7 +186,7 @@ experiment('seats',{
       const yn=ok=>ok?t('Yes','是'):t('No','否')
       return {height:266,art,summary:note,alt:t('Tracks ','轨道 ')+(edges.join(', ')||t('none','无'))+'. '+note,
         results:[[t('Edges','边数'),edges.length,ink],[t('Components','连通分量'),components,blue],
-          [t('Contains a cycle','有圈'),yn(extra.length),extra.length?orange:teal],
+          [t('Contains a cycle','有环'),yn(extra.length),extra.length?orange:teal],
           [t('Tree','是树'),yn(tree),tree?teal:ink]]}
     }
   })

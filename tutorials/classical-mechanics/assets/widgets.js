@@ -147,7 +147,7 @@ experiment('rolling-limit', {
     {key:'body',text:t('Inertia κ','惯量系数 κ'),initial:'1',options:[
       ['0.4',t('Solid sphere · 2/5','实心球 · 2/5')],
       ['0.5',t('Disk · 1/2','圆盘 · 1/2')],
-      ['0.625',t('Shell · 5/8','圆筒 · 5/8')],
+      ['0.625',t('Thick shell · 5/8','厚壁圆筒 · 5/8')],
       ['1',t('Hoop · 1','圆环 · 1')]]},
     {key:'slope',text:t('Incline α','倾角 α'),min:5,max:60,initial:30,format:v=>v+'°'},
     {key:'grip',text:t('Static coefficient μₛ','静摩擦系数 μₛ'),min:0,max:100,step:5,initial:25,format:v=>(v/100).toFixed(2)}

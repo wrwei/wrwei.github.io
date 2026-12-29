@@ -184,7 +184,7 @@ experiment('watch-tape',{
         verdict=t('Repeat','重复')
         accent=violet
         why=t('Steps '+seen.get(key)+' and '+i+' agree in every cell, head position and state. This segment repeats forever.',
-          '第 '+seen.get(key)+' 步和第 '+i+' 步的所有格子、头位置与状态都相同。这一段将永远重复。')
+          '第 '+seen.get(key)+' 步和第 '+i+' 步的所有格子内容、读写头位置与状态都相同。这一段将永远重复。')
         break
       }
       seen.set(key,i)
@@ -221,7 +221,7 @@ experiment('watch-tape',{
     art+=label(w/2+8,legend,t('Window edge','窗口边界'),'start')
     const spoken=history.map(({q,h,tape},i)=>i+' / '+q+' / '+h+' / '+tape.join(' ')).join('. ')
     return {height:legend+12,art,summary:why,
-      alt:t('Step, state, head position, tape contents. ','步数、状态、头位置、纸带内容。')+spoken+'. '+why,
+      alt:t('Step, state, head position, tape contents. ','步数、状态、读写头位置、纸带内容。')+spoken+'. '+why,
       results:[[t('Verdict','观察结果'),verdict,accent],[t('Transitions','转移次数'),history.length-1,ink],
       [t('Last state','最后状态'),q,ink],[t('Head position','读写头的位置'),h,ink]]}
   }

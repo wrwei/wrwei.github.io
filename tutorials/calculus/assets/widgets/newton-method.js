@@ -287,9 +287,9 @@ CalcWidgets.register('newton-method', function (root, api) {
     var fx = fn.f(state.x0)
     state.it.push({ x: state.x0, fx: fx })
     state.ref = reference(fn, state.x0, fn.xr)
-    if (!isFinite(fx)) stop(t('f is not defined at x₀ = ' + minus(state.x0) + ': choose another starting point.',
-      'f 在 x₀ = ' + minus(state.x0) + ' 处无定义：请换一个初始点。'), 'bad')
-    else if (fx === 0) stop(t('f(x₀) = 0: x₀ is already a root.', 'f(x₀) = 0：x₀ 本身就是根。'), 'good')
+    if (!isFinite(fx)) stop(t('No finite value for f at x₀ = ' + minus(state.x0) + ': choose another starting point.',
+      'f 在 x₀ = ' + minus(state.x0) + ' 处算不出有限值，请换一个初始点。'), 'bad')
+    else if (fx === 0) stop(t('f(x₀) = 0 in double precision. Check the result if you need an exact root.', '在双精度下 f(x₀) = 0。若需要精确根，请核实结果。'), 'good')
     render()
   }
 
@@ -304,12 +304,12 @@ CalcWidgets.register('newton-method', function (root, api) {
     }
     if (isFinite(d) && Math.abs(cur.fx / d) > 1e12) {
       stop(t('f′(' + N + ') gives a Newton step longer than 10¹² units. Choose another x₀.',
-        'f′(' + N + ') 几乎为 0：切线几乎是水平的，它与 x 轴的交点在 10¹² 个单位以外。请换一个 x₀。'), 'bad')
+        'f′(' + N + ') 给出的牛顿迭代步长超过 10¹² 个单位。请换一个 x₀。'), 'bad')
       render(); return
     }
     if (!isFinite(d)) {
       stop(t('f′(' + N + ') could not be computed. Check the domain and differentiability of f at this point.',
-        '无法计算 f′(' + N + ')（f 在该点不可导，或在两侧没有定义）：方法无法继续。'), 'bad')
+        '无法计算 f′(' + N + ')。请检查 f 的定义域和它在该点的可导性。'), 'bad')
       render(); return
     }
     var nx = fn.step ? fn.step(cur.x) : cur.x - cur.fx / d
@@ -318,33 +318,33 @@ CalcWidgets.register('newton-method', function (root, api) {
     if (!isFinite(nx)) { stop(t('The next point is not a finite number: the method cannot continue.', '下一个点不是有限数：方法无法继续。'), 'bad'); render(); return }
     if (!isFinite(fnx)) {
       stop(t(N1 + ' = ' + fmtX(nx) + ' gives no finite value for f. The point may be outside the domain, or the calculation may have overflowed.',
-        N1 + ' = ' + fmtX(nx) + ' 不在 f 的定义域内，f(' + N1 + ') 无定义：牛顿法离开了定义域，无法继续。'), 'bad')
+        N1 + ' = ' + fmtX(nx) + ' 处算不出 f 的有限值。迭代点可能离开了定义域，也可能是计算溢出。'), 'bad')
       render(); return
     }
     if (fnx === 0) {
       stop(t('f(' + N1 + ') = 0 in double precision: ' + N1 + ' is a numerical root. Check the result if you need an exact root.',
-        '在双精度下 f(' + N1 + ') = 0：' + N1 + ' 就是根，再迭代也不会改变。'), 'good')
+        '在双精度下 f(' + N1 + ') = 0：' + N1 + ' 是数值根。若需要精确根，请核实结果。'), 'good')
       render(); return
     }
     if (nx === cur.x) {
       stop(t(N1 + ' = ' + N + ' in double precision. The iterates appear to have converged. Check that |f(xₙ)| is small.',
-        '在双精度下 ' + N1 + ' = ' + N + '：方法已经收敛，再迭代也不会改变。'), 'good')
+        '在双精度下 ' + N1 + ' = ' + N + '。迭代似乎已经收敛，请检查 |f(xₙ)| 是否足够小。'), 'good')
       render(); return
     }
     if (Math.abs(nx - cur.x) <= 2 * ulp(cur.x)) {
       stop(t(N1 + ' and ' + N + ' differ by at most two units in the last place. The iterates appear to have converged in double precision. Check that |f(xₙ)| is small.',
-        N1 + ' 与 ' + N + ' 只在最后一位二进制数字上不同：在双精度允许的范围内，方法已经收敛。'), 'good')
+        N1 + ' 与 ' + N + ' 相差不超过两个末位单位。在双精度下迭代似乎已经收敛，请检查 |f(xₙ)| 是否足够小。'), 'good')
       render(); return
     }
     for (var k = 0; k < n; k++) {
       if (it[k].x === nx) {
         stop(t(N1 + ' = x' + sub(k) + ': the computed iterates repeat. Further steps at this precision will follow the same cycle.',
-          N1 + ' = x' + sub(k) + '：迭代值重复出现，牛顿法会永远在这个循环里打转，到不了根。'), 'bad')
+          N1 + ' = x' + sub(k) + '。计算出的迭代值重复出现。在当前精度下继续迭代，会重复同一个循环。'), 'bad')
         render(); return
       }
     }
     if (Math.abs(nx) > 1e6) {
-      stop(t('|' + N1 + '| is larger than a million. The widget stops here. Try another starting point.', '|' + N1 + '| 已超过一百万：迭代值跑离了根。'), 'bad')
+      stop(t('|' + N1 + '| is larger than a million. The widget stops here. Try another starting point.', '|' + N1 + '| 已超过一百万，演示到此停止。请换一个起点。'), 'bad')
       render(); return
     }
     if (n + 1 >= MAX_STEPS) { stop(t('Stopped after ' + MAX_STEPS + ' steps. Press Reset to start again.', '已迭代 ' + MAX_STEPS + ' 步，停止。按“复位”重新开始。')); render(); return }
@@ -354,7 +354,7 @@ CalcWidgets.register('newton-method', function (root, api) {
       var s1 = Math.abs(it[m].x - it[m - 1].x), s2 = Math.abs(it[m - 1].x - it[m - 2].x), s3 = Math.abs(it[m - 2].x - it[m - 3].x)
       if (s1 > s2 && s2 > s3 && Math.abs(it[m].fx) > Math.abs(it[m - 1].fx) && Math.abs(it[m - 1].fx) > Math.abs(it[m - 2].fx)) {
         say(t('The last three steps have grown in length and |f(xₙ)| is increasing. The iterates may be running away from a root.',
-          '每一步都比前一步长，|f(xₙ)| 也不断增大：迭代值正在跑离根。'), 'bad')
+          '最近三步的步长依次增大，|f(xₙ)| 也在增大。迭代值可能正在跑离根。'), 'bad')
         render(); return
       }
     }
