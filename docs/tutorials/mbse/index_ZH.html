@@ -1,117 +1,106 @@
-<!-- Created by Ran Wei · Licensed under CC BY 4.0 -->
-<!doctype html>
+<!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>基于模型的系统工程（MBSE） · 中文教程</title>
-  <meta name="description" content="从系统工程生命周期出发，理解建模语言、方法和工具各自的作用。十二个模块介绍 OOSEM、MagicGrid 和 IBM Harmony，并通过行业案例说明如何在团队中实践 MBSE。">
-  <link rel="alternate" hreflang="en" href="index.html">
-  <link rel="stylesheet" href="../series-landing.css">
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基于模型的系统工程（MBSE） · Ran Wei</title>
+<meta name="description" content="套件柜亮起绿灯。教师就能确信每位学生都有可用的麦克风吗？通过十二个模块，从需求一路追溯到测试结果，判断证据能支持哪些结论。">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="../series-landing.css">
+<link rel="stylesheet" href="overview.css">
 </head>
 <body>
-  <nav class="series-nav" aria-label="教程导航">
-    <a class="series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
-    <a class="series-catalogue" href="../">全部教程</a>
-    <a class="series-language" href="index.html" hreflang="en" lang="en">English</a>
-  </nav>
-  <main class="series-main">
-    <header class="series-hero">
-      <h1>基于模型的系统工程（MBSE）</h1>
-      <p>从系统工程生命周期出发，理解建模语言、方法和工具各自的作用。十二个模块介绍 OOSEM、MagicGrid 和 IBM Harmony，并通过行业案例说明如何在团队中实践 MBSE。</p>
-    </header>
-    <section class="series-modules" aria-labelledby="modules">
-      <h2 id="modules">课程目录</h2>
-      <ol class="series-grid" role="list">
-        <li>
-          <a class="series-card" href="MBSE_Module1_WhatIsMBSE_ZH.html">
-            <span class="series-number">模块 01</span>
-            <h3>什么是 MBSE？</h3>
-            <p>了解从以文档为中心转向以模型为中心的工程方法，以及模型如何支撑协作。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module2_SELifecycle_ZH.html">
-            <span class="series-number">模块 02</span>
-            <h3>系统工程生命周期</h3>
-            <p>认识 V 模型、生命周期阶段和 MBSE 支持的技术过程。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module3_PillarLanguage_ZH.html">
-            <span class="series-number">模块 03</span>
-            <h3>建模语言</h3>
-            <p>了解 SysML、UML 和领域专用语言如何表达系统及其关系。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module4_PillarMethod_ZH.html">
-            <span class="series-number">模块 04</span>
-            <h3>建模方法</h3>
-            <p>用视点和视图处理不同工程关注点，比较常见建模方法。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module5_PillarTool_ZH.html">
-            <span class="series-number">模块 05</span>
-            <h3>建模工具</h3>
-            <p>识别建模工具的主要类别，根据团队流程与模型需求选择工具。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module6_OOSEM_ZH.html">
-            <span class="series-number">模块 06</span>
-            <h3>OOSEM</h3>
-            <p>沿着利益相关方需求、逻辑架构和物理架构，学习面向对象的系统工程方法。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module7_MagicGrid_ZH.html">
-            <span class="series-number">模块 07</span>
-            <h3>MagicGrid</h3>
-            <p>按抽象层级和关注点组织模型，理解网格中各类模型的用途。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module8_Harmony_ZH.html">
-            <span class="series-number">模块 08</span>
-            <h3>IBM Harmony</h3>
-            <p>了解如何用用例驱动架构设计，并通过行为模型细化系统。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module9_AerospaceDef_ZH.html">
-            <span class="series-number">模块 09</span>
-            <h3>航空航天与国防</h3>
-            <p>了解行业如何用 MBSE 管理复杂系统的需求、标准与认证证据。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module10_Automotive_ZH.html">
-            <span class="series-number">模块 10</span>
-            <h3>汽车与工业 4.0</h3>
-            <p>认识 ISO 26262、AUTOSAR 和智能制造场景中的 MBSE 实践。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module11_Practice_ZH.html">
-            <span class="series-number">模块 11</span>
-            <h3>构建 MBSE 实践</h3>
-            <p>规划组织内的试点、推广和培训，衡量实施成效。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="MBSE_Module12_Future_ZH.html">
-            <span class="series-number">模块 12</span>
-            <h3>MBSE 的未来</h3>
-            <p>了解数字主线、AI 辅助建模和 SysML v2 生态的发展方向。</p>
-          </a>
-        </li>
-      </ol>
-    </section>
-  </main>
-  <footer class="series-footer">
-    <span lang="en">Ran Wei</span> · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可
-  </footer>
+<nav class="series-nav" aria-label="教程导航">
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a class="series-catalogue" href="../">全部教程</a>
+  <a class="series-catalogue" href="../systems-engineering/zh/">系统工程</a>
+  <a class="series-language" lang="en" hreflang="en" href="index.html">English</a>
+</nav>
+<main class="series-main">
+<header class="series-hero">
+<h1>基于模型的系统工程<span>（MBSE）</span></h1>
+<p>套件柜亮起绿灯。教师就能确信每位学生都有可用的麦克风吗？通过十二个模块，从需求一路追溯到测试结果，判断证据能支持哪些结论。</p>
+<div class="start"><a href="MBSE_Module1_WhatIsMBSE_ZH.html">从模块 1 开始</a><a href="#modules">浏览课程目录</a><a href="../systems-engineering/study-path/zh/#models">系统工程学习路线</a></div>
+</header>
+<section id="guide">
+<h2>学习建议</h2>
+<p>无需安装建模工具即可开始。如果还分不清利益相关方的需要和系统需求，可以先练习<a href="../requirements-engineering/module_03_ZH.html">写一条可测试的义务</a>。模块 1–5 介绍生命周期、语言、方法和工具。模块 6–8 比较 OOSEM、MagicGrid 和 IBM Harmony。模块 9–12 探讨设计评审和团队实践中的模型应用。</p>
+<p>每个模块结尾都有三道附解答的练习和一道自测题。套件柜练习中，<strong>READY</strong> 指明分配的柜位并允许领取，<strong>REFER</strong> 引导学生前往有人值守的服务台。数据和验收规则均为教学假设。</p>
+<p>练习时可随时查阅<a href="case_ZH.html">套件柜案例资料与双语术语表</a>。试着改动事件日志中的一条记录，追溯它对决定的影响。</p>
+<h2 id="experiments">动手实验</h2>
+<ol class="experiments"><li><a href="MBSE_Module2_SELifecycle_ZH.html#lab"><span>02</span> 统计同时达标的次数</a></li><li><a href="MBSE_Module6_OOSEM_ZH.html#lab"><span>06</span> 分配时间预算</a></li><li><a href="MBSE_Module8_Harmony_ZH.html#lab"><span>08</span> 重放迟到的回复</a></li><li><a href="MBSE_Module11_Practice_ZH.html#lab"><span>11</span> 重新加权试点数据</a></li><li><a href="MBSE_Module12_Future_ZH.html#lab"><span>12</span> 评审 B 版</a></li></ol>
+<p>请下载<a href="mbse-code.zip" download>模型、Python 检查程序与测试</a>，完成<a href="MBSE_Module5_PillarTool_ZH.html#practice">模块 5</a> 和<a href="MBSE_Module12_Future_ZH.html#practice">最终评审</a>中的离线练习。解压后进入相应目录，用 Python 3.10 或更高版本运行 <code>python audit.py --zh</code>。五个浏览器实验均无需安装软件。</p>
+</section>
+<section class="series-modules" aria-labelledby="modules">
+<h2 id="modules">课程目录</h2>
+<ol class="series-grid" role="list">
+  <li><a class="series-card" href="MBSE_Module1_WhatIsMBSE_ZH.html">
+    <span class="series-number">模块 01</span>
+    <h3>什么是 MBSE？</h3>
+    <p>从预约录音套件到课堂开课，找出一条在看板上显示已覆盖、却缺少相关证据的需求。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module2_SELifecycle_ZH.html">
+    <span class="series-number">模块 02</span>
+    <h3>系统工程生命周期</h3>
+    <p>区分验证与确认。借助 V 模型确定要观测什么、由谁评价，以及何时需要复查结果。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module3_PillarLanguage_ZH.html">
+    <span class="series-number">模块 03</span>
+    <h3>建模语言</h3>
+    <p>选择评审所需的元素和关系类型。弄清图的含义从何而来，以及转换表达方式时可能丢失什么。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module4_PillarMethod_ZH.html">
+    <span class="series-number">模块 04</span>
+    <h3>建模方法</h3>
+    <p>根据利益相关方的问题制定明确的筛选规则，生成视图。比较服务台管理员与测试工程师各自需要的视图。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module5_PillarTool_ZH.html">
+    <span class="series-number">模块 05</span>
+    <h3>建模工具</h3>
+    <p>通过一个小型导入导出任务测试工具。确定交换后必须保留哪些标识、关系与观测记录。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module6_OOSEM_ZH.html">
+    <span class="series-number">模块 06</span>
+    <h3>OOSEM</h3>
+    <p>从利益相关方的需要出发，确定逻辑职责，提出两种物理设计。检查分配方式如何影响响应时间预算。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module7_MagicGrid_ZH.html">
+    <span class="series-number">模块 07</span>
+    <h3>MagicGrid</h3>
+    <p>按关注点和详细程度组织问题，找出即使填满表格也可能漏掉的一条关系。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module8_Harmony_ZH.html">
+    <span class="series-number">模块 08</span>
+    <h3>IBM Harmony</h3>
+    <p>从用例推导行为模型，逐步演练异常情形，并确定由哪个组件负责响应。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module9_AerospaceDef_ZH.html">
+    <span class="series-number">模块 09</span>
+    <h3>航空航天与国防</h3>
+    <p>跟踪一项主张如何受配置变更影响，检查正式评审中支撑模型结论的证据。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module10_Automotive_ZH.html">
+    <span class="series-number">模块 10</span>
+    <h3>汽车系统与工业 4.0</h3>
+    <p>检查系统模型、实现数据和制造记录之间的接口。找出导入成功后仍可能存在的单位错误。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module11_Practice_ZH.html">
+    <span class="series-number">模块 11</span>
+    <h3>建立 MBSE 实践</h3>
+    <p>设计一项有基线、对照和决策规则的小型试点，检查工作构成如何扭曲表面上的收益。</p>
+  </a></li>
+  <li><a class="series-card" href="MBSE_Module12_Future_ZH.html">
+    <span class="series-number">模块 12</span>
+    <h3>MBSE 的未来</h3>
+    <p>沿数字主线审查一次变更，再检验自动生成的建议。最后评审套件柜新版本的证据。</p>
+  </a></li>
+</ol>
+</section>
+</main>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>

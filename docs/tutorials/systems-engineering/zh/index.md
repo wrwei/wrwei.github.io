@@ -35,7 +35,7 @@ template: formal-methods-zh.html
 
 **12 个模块** · [English](../../mbse/index.html) · [中文](../../mbse/index_ZH.html)
 
-跟踪系统的生命周期，了解建模语言、方法与工具如何配合。通过航空航天和汽车工程实例比较 OOSEM、MagicGrid 和 IBM Harmony。
+比较 OOSEM、MagicGrid 和 IBM Harmony。利用[套件柜案例资料](../../mbse/case_ZH.html)从一条需求追溯到测试，[重放迟到的回复](../../mbse/MBSE_Module8_Harmony_ZH.html#lab)，判断设计变更后原有证据是否仍然适用。
 
 ### SysML v2
 

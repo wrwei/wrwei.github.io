@@ -35,7 +35,7 @@ A query for missing links reports none. Replace the microphone with an empty cas
 
 </details>
 
-Start with the [life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html) in [Model-Based Systems Engineering](../../mbse/index.html). Model the [requirements](../../sysml/SysMLv2_Module5_Requirements_EN.html) and [verification cases](../../sysml/SysMLv2_Module9_Verification_EN.html) in [SysML v2](../../sysml/index.html). For automated [model checks](../../mde/module_05_EN.html), follow [Model-Driven Engineering with Eclipse Epsilon](../../mde/index.html).
+Start with the [life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html) in [Model-Based Systems Engineering](../../mbse/index.html). In the [locker case](../../mbse/case_EN.html#rules), follow an incorrect link and a stale result through the [build B review](../../mbse/MBSE_Module12_Future_EN.html#lab). Model the [requirements](../../sysml/SysMLv2_Module5_Requirements_EN.html) and [verification cases](../../sysml/SysMLv2_Module9_Verification_EN.html) in [SysML v2](../../sysml/index.html). For automated [model checks](../../mde/module_05_EN.html), follow [Model-Driven Engineering with Eclipse Epsilon](../../mde/index.html).
 
 ## 3. Which change should we fund? {#choice}
 
@@ -78,7 +78,7 @@ Test the alternative with [Human Factors Engineering](../../human-factors/index.
 
 ## Find a lesson {#lessons}
 
-Each of the following courses ends with a project. Use the course index to download the seven Python labs. The three series in [the modelling route](#models) have their own lesson lists.
+Find all 115 modules below. The three courses in [the modelling route](#models) use their own examples and tools. The other twelve each include seven Python labs and end with a project.
 
 <!-- course links -->
 
@@ -118,6 +118,55 @@ Each of the following courses ends with a project. Use the course index to downl
 5. [Can a lightly used link still miss its budget?](../../systems-architecture/module_05_EN.html) · 55 min
 6. [What survives a shared failure?](../../systems-architecture/module_06_EN.html) · 55 min
 7. [Project — defend a six-kiosk design](../../systems-architecture/module_07_EN.html) · 85 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Model-Based Systems Engineering</summary>
+
+1. [What is MBSE?](../../mbse/MBSE_Module1_WhatIsMBSE_EN.html)
+2. [The systems engineering life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html)
+3. [Modelling languages](../../mbse/MBSE_Module3_PillarLanguage_EN.html)
+4. [Modelling methods](../../mbse/MBSE_Module4_PillarMethod_EN.html)
+5. [Modelling tools](../../mbse/MBSE_Module5_PillarTool_EN.html)
+6. [OOSEM](../../mbse/MBSE_Module6_OOSEM_EN.html)
+7. [MagicGrid](../../mbse/MBSE_Module7_MagicGrid_EN.html)
+8. [IBM Harmony](../../mbse/MBSE_Module8_Harmony_EN.html)
+9. [Aerospace and defence](../../mbse/MBSE_Module9_AerospaceDef_EN.html)
+10. [Automotive systems and Industry 4.0](../../mbse/MBSE_Module10_Automotive_EN.html)
+11. [Building an MBSE practice](../../mbse/MBSE_Module11_Practice_EN.html)
+12. [The future of MBSE](../../mbse/MBSE_Module12_Future_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>SysML v2</summary>
+
+1. [Foundations](../../sysml/SysMLv2_Module1_Foundations_EN.html)
+2. [Core Language Concepts](../../sysml/SysMLv2_Module2_CoreLanguage_EN.html)
+3. [Structure Modelling](../../sysml/SysMLv2_Module3_StructureModelling_EN.html)
+4. [Behaviour Modelling](../../sysml/SysMLv2_Module4_BehaviourModelling_EN.html)
+5. [Requirements & Constraints](../../sysml/SysMLv2_Module5_Requirements_EN.html)
+6. [Cases](../../sysml/SysMLv2_Module6_Cases_EN.html)
+7. [Analysis & Trade Studies](../../sysml/SysMLv2_Module7_Analysis_EN.html)
+8. [Variability & Configuration](../../sysml/SysMLv2_Module8_Variability_EN.html)
+9. [Verification & Validation](../../sysml/SysMLv2_Module9_Verification_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Model-Driven Engineering with Eclipse Epsilon</summary>
+
+1. [What is model-driven engineering?](../../mde/module_01_EN.html)
+2. [Metamodelling](../../mde/module_02_EN.html)
+3. [Building and viewing models](../../mde/module_03_EN.html)
+4. [Querying models](../../mde/module_04_EN.html)
+5. [Validating models](../../mde/module_05_EN.html)
+6. [Generating code and text](../../mde/module_06_EN.html)
+7. [Model-to-model transformation](../../mde/module_07_EN.html)
+8. [MDE meets LLMs](../../mde/module_08_EN.html)
+9. [From Playground to real projects](../../mde/module_09_EN.html)
+10. [Capstone: MiniJDL](../../mde/module_10_EN.html)
 
 </details>
 

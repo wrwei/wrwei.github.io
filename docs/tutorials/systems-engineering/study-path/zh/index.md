@@ -39,7 +39,7 @@ template: formal-methods-zh.html
 
 </details>
 
-从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在 [SysML v2](../../../sysml/index_ZH.html) 中建立[需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html)与[验证用例](../../../sysml/SysMLv2_Module9_Verification_ZH.html)模型。自动化[模型检查](../../../mde/module_05_ZH.html)可继续学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。
+从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在[套件柜案例](../../../mbse/case_ZH.html#rules)中，追查错误链接和过期结果对 [B 版评审](../../../mbse/MBSE_Module12_Future_ZH.html#lab)的影响。在 [SysML v2](../../../sysml/index_ZH.html) 中建立[需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html)与[验证用例](../../../sysml/SysMLv2_Module9_Verification_ZH.html)模型。自动化[模型检查](../../../mde/module_05_ZH.html)可继续学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。
 
 ## 3. 应该资助哪项改进？ {#choice}
 
@@ -82,7 +82,7 @@ template: formal-methods-zh.html
 
 ## 查找课程模块 {#lessons}
 
-下列每门课均以项目收尾，可从各课首页下载七个 Python 实验。[建模路线](#models)中的三个系列各有自己的模块目录。
+下方列出了全部 115 个模块。[建模路线](#models)中的三门课各有专用示例和工具，其余十二门课各含七个 Python 实验，并以项目收尾。
 
 <!-- course links -->
 
@@ -122,6 +122,55 @@ template: formal-methods-zh.html
 5. [链路负载很低也会超预算吗？](../../../systems-architecture/module_05_ZH.html) · 55 分钟
 6. [共用要素故障后还能提供什么？](../../../systems-architecture/module_06_ZH.html) · 55 分钟
 7. [项目实战——评审六台终端的设计](../../../systems-architecture/module_07_ZH.html) · 85 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>基于模型的系统工程</summary>
+
+1. [什么是 MBSE？](../../../mbse/MBSE_Module1_WhatIsMBSE_ZH.html)
+2. [系统工程生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)
+3. [建模语言](../../../mbse/MBSE_Module3_PillarLanguage_ZH.html)
+4. [建模方法](../../../mbse/MBSE_Module4_PillarMethod_ZH.html)
+5. [建模工具](../../../mbse/MBSE_Module5_PillarTool_ZH.html)
+6. [OOSEM](../../../mbse/MBSE_Module6_OOSEM_ZH.html)
+7. [MagicGrid](../../../mbse/MBSE_Module7_MagicGrid_ZH.html)
+8. [IBM Harmony](../../../mbse/MBSE_Module8_Harmony_ZH.html)
+9. [航空航天与国防](../../../mbse/MBSE_Module9_AerospaceDef_ZH.html)
+10. [汽车系统与工业 4.0](../../../mbse/MBSE_Module10_Automotive_ZH.html)
+11. [建立 MBSE 实践](../../../mbse/MBSE_Module11_Practice_ZH.html)
+12. [MBSE 的未来](../../../mbse/MBSE_Module12_Future_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>SysML v2</summary>
+
+1. [基础](../../../sysml/SysMLv2_Module1_Foundations_ZH.html)
+2. [核心语言概念](../../../sysml/SysMLv2_Module2_CoreLanguage_ZH.html)
+3. [结构建模](../../../sysml/SysMLv2_Module3_StructureModelling_ZH.html)
+4. [行为建模](../../../sysml/SysMLv2_Module4_BehaviourModelling_ZH.html)
+5. [需求与约束](../../../sysml/SysMLv2_Module5_Requirements_ZH.html)
+6. [用例](../../../sysml/SysMLv2_Module6_Cases_ZH.html)
+7. [分析与权衡](../../../sysml/SysMLv2_Module7_Analysis_ZH.html)
+8. [变体与配置](../../../sysml/SysMLv2_Module8_Variability_ZH.html)
+9. [验证与确认](../../../sysml/SysMLv2_Module9_Verification_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>基于 Eclipse Epsilon 的模型驱动工程</summary>
+
+1. [什么是模型驱动工程？](../../../mde/module_01_ZH.html)
+2. [元建模](../../../mde/module_02_ZH.html)
+3. [构建与查看模型](../../../mde/module_03_ZH.html)
+4. [查询模型](../../../mde/module_04_ZH.html)
+5. [验证模型](../../../mde/module_05_ZH.html)
+6. [生成代码与文本](../../../mde/module_06_ZH.html)
+7. [模型到模型转换](../../../mde/module_07_ZH.html)
+8. [模型驱动工程与大语言模型](../../../mde/module_08_ZH.html)
+9. [从 Playground 到真实项目](../../../mde/module_09_ZH.html)
+10. [综合项目：MiniJDL](../../../mde/module_10_ZH.html)
 
 </details>
 

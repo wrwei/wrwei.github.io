@@ -6,8 +6,8 @@ import {launch, localTab, origin} from '../maths/local_browser.mjs'
 
 const site = path.resolve(process.argv[2] || 'site')
 const category = process.argv[3] || 'computer-science'
-const allListed = category === 'artificial-intelligence'
-const branches = allListed ? 6 : 5
+const allListed = ['artificial-intelligence','systems-engineering'].includes(category)
+const branches = category === 'artificial-intelligence' ? 6 : 5
 const problems = branches + 1
 let courseCount = {'computer-science':17, 'systems-engineering':15}[category]
 assert.ok(courseCount || allListed, 'Unknown guide: ' + category)
@@ -34,7 +34,7 @@ try {
     courseCount ??= groups.length
     const sizes = allListed ? groups.map(([url]) => {
       const folder = path.join(site,url.replace(/index\.html$/, ''))
-      return fs.readdirSync(folder).filter(file => /^module_\d+_EN\.html$/.test(file)).length
+      return fs.readdirSync(folder).filter(file => /^(?:module_\d+|(?:MBSE|SysMLv2)_Module\d+_\w+)_EN\.html$/.test(file)).length
     }) : Array(12).fill(7)
     assert.ok(sizes.every(size => size > 0))
     lessons = sizes.reduce((a,b) => a+b, 0)

@@ -1,0 +1,94 @@
+<!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · Recording kit locker</title>
+<meta name="description" content="A shared case file for the twelve MBSE modules. Use the rules and sample records to decide where the evidence stops.">
+<link rel="alternate" hreflang="zh-CN" href="case_ZH.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="../series-landing.css">
+<link rel="stylesheet" href="overview.css">
+</head>
+<body>
+<nav class="series-nav" aria-label="Tutorial navigation"><a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a><a class="series-catalogue" href="index.html">MBSE course</a><a class="series-language" lang="zh-CN" hreflang="zh-CN" href="case_ZH.html">简体中文</a></nav>
+<main class="series-main case-file">
+<header class="series-hero">
+<h1>Recording kit locker</h1>
+<p>A shared case file for the twelve MBSE modules. Use the rules and sample records to decide where the evidence stops.</p>
+<div class="start"><a href="#rules">Review rules</a><a href="#trace">Event log</a><a href="#audit">Python lab</a><a href="#terms">Glossary</a></div>
+</header>
+<section id="guide">
+<h2 id="scope">What are we reviewing?</h2>
+<p>A lecturer wants each student group to record clear sound at the start of class. A student with a valid booking presents a card at a staffed site. The kiosk shows <strong>READY</strong> with the assigned bay or <strong>REFER</strong> with directions to the staffed desk. The clerk can resolve a referral. The locker, booking service and desk are inside the boundary of this exercise. The class itself is outside it.</p>
+<p>The three local rules below screen the service for a pilot. This example uses a 100-attempt trial. The <a href="../requirements-engineering/module_03_EN.html#obligations">requirements course</a> explores a different draft with 20-attempt batches. Keep each rule with its own population and acceptance threshold.</p>
+<h2 id="rules">From an obligation to a test</h2>
+<div class="records">
+<article><h3><code>R-TIME</code> · Prompt directions</h3>
+<p>In a batch of 100 registered attempts, at least 95 must show a complete direction within 2,000 ms. Start at card registration and stop at the first readable READY or REFER. Include exactly 2,000 ms as timely. Count a missing message as late.</p>
+<p><code>T-CLOCK</code> uses one clock and pairs timestamps by attempt ID. In the teaching record for B, 97 of 100 are timely. For a separate claim that a direction must also be correct, <a href="MBSE_Module2_SELifecycle_EN.html#practice">join the two observations</a>.</p></article>
+<article><h3><code>R-KIT</code> · The assigned microphone</h3>
+<p>At each READY, the assigned bay must contain the microphone on the booking. <code>T-KIT</code> compares the observed serial with the expected one at that instant. In the B fixture, booking 18 expects M42 in bay 4. A witness records M42. <code>T-LAMP</code> records green.</p>
+<p>Both tests passed their own checks. Only one observed the property that matters here. Try the <a href="MBSE_Module1_WhatIsMBSE_EN.html#practice">empty-case counterexample</a>. A single passing fixture cannot establish the rule for every future collection.</p></article>
+<article><h3><code>R-HOLD</code> · Supervised recovery</h3>
+<p>From entry into review until supervised resolution, the system must issue no automatic release command for that booking. <code>T-HOLD</code> observes the command interface during the interval. The original file contains a pass on A. Build B changes the queue for approval and timeout events.</p>
+<p>Replay the same inputs on B and retain the A record. For this exercise a clock expiry and the delivery of an approval are distinct ordered events. <a href="MBSE_Module8_Harmony_EN.html#lab">Compare two possible handlers</a>.</p></article>
+</div>
+<h2 id="trace">Check the rules against an event log</h2>
+<p>Take booking 23 on a bench test of B. The events below are in milliseconds on one clock. This is a proposed follow-up trial, separate from the original download.</p>
+<ol class="events">
+<li><code>0</code> The reader registers the card.</li>
+<li><code>1,800</code> The controller times out and enters Review.</li>
+<li><code>1,930</code> The display shows REFER in full.</li>
+<li><code>2,040</code> Approval arrives for the same booking.</li>
+<li><code>2,045</code> A monitor captures an automatic release command.</li>
+<li><code>8,000</code> The clerk resolves the booking.</li>
+</ol>
+<details><summary>Which rules can this one trace settle?</summary>
+<p>The direction was timely for this attempt. If it opens a new batch, at least 94 of the remaining 99 attempts must be timely to meet the target. No READY appeared, so the contents rule was never exercised. The command at 2,045 ms falls strictly inside review, so this build violates <code>R-HOLD</code>. If the monitor had lost data, the absence of a recorded command would be inconclusive.</p></details>
+<h2 id="audit">Check the model yourself</h2>
+<p>In the <a href="mbse-code.zip" download>download</a>, open <code>model.json</code>. Each requirement points to a test through <code>checkedBy</code>. Each test declares a property in <code>observes</code>. A run supplies a test ID, build and verdict. The short file holds selected summaries. The logs, trial plans and procedures would travel with a real review package.</p>
+<p>Use Python 3.10 or later in the extracted folder. Switch the report language with <code>--zh</code>.</p>
+<pre><code>python audit.py
+python audit.py --zh
+python test_audit.py</code></pre>
+<p>Start with the unchanged export. For each of the three requirements ask, in order, whether the test exists, its declared observation matches the requirement, and a matching test passed on B. Expect 3/3, 2/3 and 1/3 respectively. The first failing check explains why a row drops out.</p>
+<p>In a copy, change the link for <code>R-KIT</code> to <code>T-KIT</code>. Add the new B result for <code>T-HOLD</code> from booking 23. Compare your results with the <a href="MBSE_Module12_Future_EN.html#lab">browser experiment</a>. Explain why a tool that reads labels alone cannot detect a misleading label.</p>
+<h2 id="terms">Bilingual glossary</h2>
+<dl class="terms">
+<dt>Stakeholder need · 利益相关方需要</dt>
+<dd>An outcome valued by someone affected by the service, such as being able to record sound when class starts.</dd>
+<dt>System requirement · 系统需求</dt>
+<dd>An agreed obligation on the system, with conditions and an observable criterion.</dd>
+<dt>System boundary · 系统边界</dt>
+<dd>Where we separate the system being studied from its environment. Here the desk is inside and the classroom is outside.</dd>
+<dt>Model element · 模型元素</dt>
+<dd>An identifiable item in the model, such as a requirement or a test. Two views can show the same element.</dd>
+<dt>Viewpoint · 视点</dt>
+<dd>Conventions for addressing a set of concerns, such as which fields and selection rules to use in the clerk’s report.</dd>
+<dt>View · 视图</dt>
+<dd>A representation prepared under a viewpoint. The list of unresolved bookings for the east desk at a given time is one view.</dd>
+<dt>Allocation · 分配</dt>
+<dd>An assignment of responsibility or resources, such as giving the controller the job of guarding release.</dd>
+<dt>Guard · 守卫条件</dt>
+<dd>A condition that must hold for a transition to be taken. An approval can trigger automatic release only while waiting.</dd>
+<dt>Traceability · 可追溯性</dt>
+<dd>The ability to follow relationships, for example from a service need through requirements to supporting observations.</dd>
+<dt>Baseline · 基线</dt>
+<dd>An agreed reference configuration for comparison and change control. Keep the original record when evaluating a candidate.</dd>
+<dt>Verification · 验证</dt>
+<dd>Use evidence to determine whether specified requirements are met. Inspecting commands during review can test the hold rule.</dd>
+<dt>Validation · 确认</dt>
+<dd>Assess whether the service meets the intended use in context. Observe students trying to record a lesson with the collected kits.</dd>
+<dt>Digital thread · 数字主线</dt>
+<dd>Links across the life cycle that let a reviewer follow an engineering decision through its versions, tests and results.</dd>
+</dl>
+</section>
+<p><a href="index.html#modules">Return to the course</a></p>
+</main>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

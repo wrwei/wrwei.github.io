@@ -2,159 +2,101 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE 模块 7：MagicGrid</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · 模块 7 · MagicGrid</title>
+<meta name="description" content="按关注点和详细程度组织问题，找出即使填满表格也可能漏掉的一条关系。">
+<link rel="alternate" hreflang="en" href="MBSE_Module7_MagicGrid_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:260px;padding:.4rem;z-index:200;max-height:70vh;overflow-y:auto}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq{font-size:.85rem;color:var(--muted);font-weight:500}
-.prereq a{color:var(--blue);text-decoration:none}
-.prereq a:hover{text-decoration:underline}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">MBSE 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 7</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 7 / 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_ZH.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_ZH.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_ZH.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_ZH.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_ZH.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_ZH.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_ZH.html" class="active">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_ZH.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_ZH.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_ZH.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_ZH.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_ZH.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module7_MagicGrid_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>模块 7 / 12</summary>
+    <nav aria-label="全部模块">
+      <a href="MBSE_Module1_WhatIsMBSE_ZH.html"><span>01</span> 什么是 MBSE？</a>
+      <a href="MBSE_Module2_SELifecycle_ZH.html"><span>02</span> 系统工程生命周期</a>
+      <a href="MBSE_Module3_PillarLanguage_ZH.html"><span>03</span> 建模语言</a>
+      <a href="MBSE_Module4_PillarMethod_ZH.html"><span>04</span> 建模方法</a>
+      <a href="MBSE_Module5_PillarTool_ZH.html"><span>05</span> 建模工具</a>
+      <a href="MBSE_Module6_OOSEM_ZH.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_ZH.html" aria-current="page"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_ZH.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_ZH.html"><span>09</span> 航空航天与国防</a>
+      <a href="MBSE_Module10_Automotive_ZH.html"><span>10</span> 汽车系统与工业 4.0</a>
+      <a href="MBSE_Module11_Practice_ZH.html"><span>11</span> 建立 MBSE 实践</a>
+      <a href="MBSE_Module12_Future_ZH.html"><span>12</span> MBSE 的未来</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="MBSE_Module7_MagicGrid_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">目录</div>
-    <nav><a href="#s1"><span class="num">1</span>MagicGrid 起源</a><a href="#s2"><span class="num">2</span>网格结构</a><a href="#s3"><span class="num">3</span>问题域（黑盒）</a><a href="#s4"><span class="num">4</span>解决方案域（白盒）</a><a href="#s5"><span class="num">5</span>实现域</a><a href="#s6"><span class="num">6</span>MagicGrid 与 OOSEM</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE 系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 7：<em>MagicGrid</em></h1>
-      <p class="module-lead">一种通过抽象层次和关注点来组织 MBSE 模型的结构化矩阵方法 &mdash; 以电动汽车充电站为贯穿示例。</p>
-      <p class="prereq">前置条件：<a href="MBSE_Module6_OOSEM_ZH.html">MBSE 模块 6 &mdash; OOSEM</a></p>
-    </div>
-
-<!-- ─── 第 1 节 ─── -->
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>MagicGrid 起源</a>
+    <a href="#s2"><span class="num">2</span>网格结构</a>
+    <a href="#s3"><span class="num">3</span>问题域（黑盒与白盒）</a>
+    <a href="#s4"><span class="num">4</span>解决方案域</a>
+    <a href="#s5"><span class="num">5</span>实现域</a>
+    <a href="#s6"><span class="num">6</span>MagicGrid 与 OOSEM</a>
+    <a href="#practice"><span class="num">7</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">8</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · 模块 7</div>
+  <h1 class="module-title">MagicGrid</h1>
+  <p class="module-lead">按关注点和详细程度组织问题，找出即使填满表格也可能漏掉的一条关系。</p>
+  <div class="routes">
+    <a class="prereq" href="MBSE_Module4_PillarMethod_ZH.html">预备知识 · 建模方法</a>
+    <a class="case-link" href="case_ZH.html">案例资料</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>MagicGrid 起源</a>
+    <a href="#s2"><span class="num">2</span>网格结构</a>
+    <a href="#s3"><span class="num">3</span>问题域（黑盒与白盒）</a>
+    <a href="#s4"><span class="num">4</span>解决方案域</a>
+    <a href="#s5"><span class="num">5</span>实现域</a>
+    <a href="#s6"><span class="num">6</span>MagicGrid 与 OOSEM</a>
+    <a href="#practice"><span class="num">7</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">8</span>自测</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
   <h2>MagicGrid 起源</h2>
 </div>
 
-<p>MagicGrid 由 <strong>No Magic</strong>（现属 <strong>达索系统 Dassault Syst&egrave;mes</strong>）开发，是一种实用且具有规范性的 MBSE 方法学。与停留在抽象原则层面的学术框架不同，MagicGrid 从一开始就以<em>直接可用</em>为设计目标 &mdash; 为填充 MBSE 模型提供清晰的、逐步执行的操作指南。</p>
+<p><strong>MagicGrid</strong> 围绕工程师在不同细化层次上需要回答的问题来组织系统建模工作。这一方法源于 No Magic 及其合作伙伴的研究与实践。<a href="https://www.3ds.com/newsroom/press-releases/no-magic-acquisition-completed-dassault-systemes-strengthens-foothold-systems-engineering-facilitate-new-connected-experiences">达索系统于 2018 年收购了 No Magic</a>。</p>
 
-<p>该方法学源于多年来使用 Cameo Systems Modeler 的咨询实践经验，最初由 No Magic 在 <em>MBSE Grid-Based Approach</em> 技术论文中公开发表。它要回答的核心问题非常直接：<strong>"我已经打开了建模工具 &mdash; 应该先建什么模型？每张图放在哪里？"</strong></p>
+<p>Morkevicius 等人在 <a href="https://epubl.ktu.edu/object/elaba:31768092/31768092.pdf">2017 年关于 MBSE Grid 的论文</a>中描述了较早的网格。本课采用后来<a href="https://www.3ds.com/assets/invest/2025-01/edu-se-mbse-ebook-final-web.pdf#page=24">达索系统 MagicGrid 示例图 1</a>中的布局。不同资料对工作的划分有所差异，比较模型前请先核对所用版本。</p>
 
 <h3>设计理念</h3>
-<p>MagicGrid 基于两个组织原则：</p>
+<p>在网格中定位一项建模工作，可以先问两个问题。</p>
 <ul>
-  <li><strong>抽象层次</strong> &mdash; 将系统<em>必须做什么</em>（问题域）与<em>如何做</em>（解决方案域）以及<em>用什么实现</em>（实现域）分离。</li>
-  <li><strong>关注点列</strong> &mdash; 将需求、结构、行为和参数化分析分开，使系统的每个方面都有专属区域。</li>
+  <li><strong>属于哪个域、哪个层次？</strong>我们是在分析问题，在某个分解层次设计解决方案，还是在规定实现必须满足的条件？</li>
+  <li><strong>关注什么？</strong>要考察的是需求、结构、行为，还是参数？</li>
 </ul>
-<p>行（抽象层次）与列（关注点）的交叉单元格精确告诉你应创建哪些 SysML 图和模型元素。这使得 MagicGrid 对 MBSE 新手团队非常友好。</p>
+<p>一个单元格对应一项建模任务及其要揭示的信息。同一元素可以出现在多个视图中。例如，支付终端在结构视图中是一个部件，也可以参与解释延迟原因的交互。</p>
 
-<div class="callout note"><div class="callout-label">说明</div><p>尽管 MagicGrid 是配合 Cameo Systems Modeler 开发的，但其底层概念是<strong>工具无关</strong>的。网格结构、抽象层次和关注点列可以在任何支持 SysML 的工具中使用 &mdash; 包括 Eclipse Papyrus 等开源选项或新兴的 SysML v2 工具生态。</p></div>
+<div class="callout note"><div class="callout-label">说明</div><p>下面的例子使用块、内部块图等 SysML v1 术语。换用其他工具或语言版本时，先核对剖面、视图、关系和校验规则有没有对应的表达方式。看起来相似的模板只能作为起点。</p></div>
 
 <!-- ─── 第 2 节 ─── -->
 <span class="section-anchor" id="s2"></span>
@@ -163,110 +105,112 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>网格结构</h2>
 </div>
 
-<p>MagicGrid 的核心是一个 <strong>3 &times; 4 矩阵</strong>。行代表抽象层次，列代表工程关注点。你创建的每个模型元素在该网格中都有明确的"地址"。</p>
+<p>本课采用的框架有<strong>三个域</strong>和<strong>四列</strong>。一个域可以占多行。尤其要注意，问题域同时包含黑盒与白盒分析，解决方案域则可以沿系统层级反复展开。</p>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>把 MagicGrid 想象成一张<strong>电子表格</strong>：行是"缩放级别"（你看到多少细节），列是"视角"（你在看哪种细节）。就像你不会在同一个电子表格列中混合收入数据和人员编制一样，你不会在同一个网格单元中混合结构图和行为图。</p></div>
+<div class="callout analogy"><div class="callout-label">类比</div><p>同一个车站既出现在城市地图上，也出现在街道地图上。两幅地图回答的问题不同，但所指的车站相同。模型的多个视图同样可以引用同一个底层元素。</p></div>
 
-<h3>行 &mdash; 抽象层次</h3>
+<h3>域与层次</h3>
 <ul>
-  <li><strong>问题域（黑盒）</strong> &mdash; 系统是一个不透明的盒子；我们定义外部交互，不暴露内部结构。</li>
-  <li><strong>解决方案域（白盒）</strong> &mdash; 打开盒子，描述逻辑内部架构。</li>
-  <li><strong>实现域</strong> &mdash; 将逻辑架构映射到物理组件、硬件、软件和服务。</li>
+  <li><strong>问题域</strong> &mdash; 先描述系统及其所处的环境，再分析满足相关需要所涉及的功能和概念子系统。</li>
+  <li><strong>解决方案域</strong> &mdash; 在系统、子系统和组件等层次上细化需求，提出具体架构。</li>
+  <li><strong>实现域</strong> &mdash; 为负责实现组件的团队规定约束和验收判据。</li>
 </ul>
 
 <h3>列 &mdash; 工程关注点</h3>
 <ul>
-  <li><strong>需求</strong> &mdash; 系统必须做什么或满足什么。</li>
-  <li><strong>结构</strong> &mdash; 系统由什么组成（部件、连接、接口）。</li>
+  <li><strong>需求</strong> &mdash; 利益相关方的需要，以及围绕拟议方案推导出的需求。</li>
+  <li><strong>结构</strong> &mdash; 当前层次下的系统上下文、部件、连接和接口。</li>
   <li><strong>行为</strong> &mdash; 系统如何随时间运行（活动、状态、交互）。</li>
-  <li><strong>参数化</strong> &mdash; 定量约束、方程和效能度量。</li>
+  <li><strong>参数</strong> &mdash; 效能度量、性能预算和定量关系。</li>
 </ul>
 
-<h3>3 &times; 4 网格一览</h3>
-<div class="table-wrap">
+<h3>网格的使用示意</h3>
+<div class="table-wrap" tabindex="0">
 <table>
-<thead><tr><th></th><th>需求</th><th>结构</th><th>行为</th><th>参数化</th></tr></thead>
+<thead><tr><th>域与层次</th><th>需求</th><th>结构</th><th>行为</th><th>参数</th></tr></thead>
 <tbody>
-<tr><td><strong>问题域<br>（黑盒）</strong></td><td>利益相关方需求、系统级需求</td><td>系统上下文图、外部参与者</td><td>用例、高层活动图</td><td>效能度量（MoE）、关键性能参数</td></tr>
-<tr><td><strong>解决方案域<br>（白盒）</strong></td><td>子系统需求、派生需求</td><td>逻辑架构、内部块图</td><td>状态机、详细活动图、序列图</td><td>约束块、权衡方程</td></tr>
-<tr><td><strong>实现域</strong></td><td>接口需求、组件规格</td><td>物理架构、已分配组件</td><td>实现层交互、部署序列</td><td>验证约束、测试参数</td></tr>
+<tr><td><strong>问题域 · 黑盒</strong></td><td>利益相关方的需要</td><td>系统与外部环境</td><td>用户目标与用例</td><td>效能度量</td></tr>
+<tr><td><strong>问题域 · 白盒</strong></td><td>复核同一组需要</td><td>概念子系统</td><td>功能分析</td><td>概念子系统的度量指标</td></tr>
+<tr><td><strong>解决方案域 · 系统</strong></td><td>系统需求</td><td>选定的系统架构</td><td>系统交互与状态</td><td>系统级预算</td></tr>
+<tr><td><strong>解决方案域 · 子系统或组件</strong></td><td>分配或推导的需求</td><td>部件与接口</td><td>部件之间的协作</td><td>各部件的预算</td></tr>
+<tr><td><strong>实现域</strong></td><td>实现需求</td><td colspan="3">将需求与相应专业的设计及测试证据关联起来。本例不为这三列另设固定的交付物。</td></tr>
 </tbody>
 </table>
 </div>
-<p class="caption">表 1 &mdash; MagicGrid 3 &times; 4 矩阵及各单元示例工件</p>
+<p class="caption">表 1 &mdash; 网格教学简表。为便于阅读，解决方案域的下层合并展示。</p>
 
-<p>通常<strong>自上而下</strong>（从问题域到实现域）遍历网格，每行内部大致<strong>从左到右</strong>推进，但跨单元的迭代是预期且鼓励的。</p>
+<p>建模顺序取决于问题之间的依赖关系。用例可能揭示遗漏的参与者，功能分析可能提示如何划分概念子系统，后续的组件预算也可能促使团队重新审视系统需求。在单元格之间切换时，要能看清这些联系。</p>
 
 <!-- ─── 第 3 节 ─── -->
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>问题域（黑盒）</h2>
+  <h2>问题域（黑盒与白盒）</h2>
 </div>
 
-<p>在问题域这一行中，系统被视为一个<strong>不透明的盒子</strong>。我们定义它<em>必须做什么</em>，而不决定<em>如何做</em>。这迫使工程团队在跳到解决方案之前充分理解问题。</p>
+<p>先从<strong>黑盒视角</strong>出发，明确用户期望的结果，以及哪些信息或物质跨越系统边界。随后从<strong>问题域的白盒视角</strong>分析哪些功能必须协作，暂缓选择执行这些功能的设备。</p>
 
 <h3>贯穿示例：电动汽车充电站</h3>
-<p>在本模块中，我们以一个<strong>电动汽车充电站</strong>作为贯穿示例。该系统为电动汽车充电、处理支付、与电网通信，并向站点所有者提供状态信息。</p>
+<p>本例虚构的<strong>电动汽车充电站</strong>有一个直流充电端口。它管理充电会话、请求支付授权并上报状态。车辆、支付网关、供电设施和远程管理系统均在边界之外。以下数值均为本例的假设。</p>
 
 <h3>利益相关方</h3>
-<p>问题域的第一步是识别谁与系统交互、谁对系统有利益关切：</p>
+<p>要区分关心系统运行结果的利益相关方与直接同充电站交互的参与者。</p>
 <ul>
   <li><strong>电动汽车驾驶员</strong> &mdash; 主要用户，为车辆充电并支付费用。</li>
-  <li><strong>电网运营商</strong> &mdash; 电力供应方，供电并需要负载管理数据。</li>
-  <li><strong>充电站所有者</strong> &mdash; 拥有和运营充电基础设施的商业实体，关注正常运行时间、收入和维护。</li>
+  <li><strong>电网运营商</strong> &mdash; 希望站点用电需求不超出约定的上限。本例由远程管理系统向充电站传达运行功率上限。</li>
+  <li><strong>充电站所有者</strong> &mdash; 关心可用性、收入和维护需求。本例中，所有者通过外部管理系统查看信息。</li>
 </ul>
 
 <h3>用例</h3>
-<p>用例捕获系统的外部可见功能：</p>
+<p>从充电站边界考察三个可观察的目标。</p>
 <ul>
-  <li><strong>为车辆充电</strong> &mdash; 主要功能；驾驶员插入充电枪，充电站输送电能。</li>
-  <li><strong>监控状态</strong> &mdash; 站点所有者（或自动化系统）检查实时状态 &mdash; 可用性、故障状态、已输送电量。</li>
-  <li><strong>处理支付</strong> &mdash; 系统处理非接触式支付、授权和交易记录。</li>
+  <li><strong>为车辆充电</strong> &mdash; 驾驶员发起会话，车辆与充电站协商充电条件，充电站报告已输送的电量。</li>
+  <li><strong>监控状态</strong> &mdash; 充电站向远程管理系统报告可用状态、故障和已交付电量，供站点所有者查看。</li>
+  <li><strong>支付授权</strong> &mdash; 驾驶员出示支付凭证，收到批准或拒绝的结果。最终结算不在本用例的范围内。</li>
 </ul>
 
 <h3>系统上下文</h3>
-<p>此层级的系统上下文图将电动汽车充电站显示为一个单独的块，周围是参与者（电动汽车驾驶员、电网运营商、站点所有者）和外部系统（支付网关、电网、云监控平台）。所有接口都是外部的 &mdash; 我们尚未展示站内结构。</p>
+<p>用一个块表示充电站。画出电能从供电设施经充电站流向车辆的路径。再区分几类信息流，包括车辆的功率请求、驾驶员的支付凭证、网关的授权决定，以及充电站与远程管理系统之间的状态和功率上限信息。</p>
 
 <h3>效能度量</h3>
-<p>问题域中的参数化捕获高层性能目标：</p>
+<p>效能度量（MoE）反映利益相关方关心的结果，配套的工程指标则有助于分析原因。本例中，驾驶员关心交付电量和等待时间，站点所有者关注服务可用性，并通过修复时间等指标分析可用性受到哪些因素的影响。</p>
 <ul>
-  <li>充电功率：50&ndash;350 kW（直流快充）</li>
-  <li>支付处理时间：&lt; 3 秒</li>
-  <li>系统可用性：&ge; 99.5%</li>
-  <li>平均修复时间：&le; 4 小时</li>
+  <li><strong>交付电量。</strong> 一辆兼容的车辆能否在 30 分钟内收到 25 kWh 电能？这要求端口平均输出功率达到 25 kWh / 0.5 h = 50 kW。需要检查这段时间内车辆能接受的功率和站点的限值。仅凭充电站的峰值功率无法判定。</li>
+  <li><strong>驾驶员等待时间。</strong> 在约定的正常场景中，从出示有效凭证到显示授权结果，用时应小于 3 s，包括访问外部网关的往返时间。</li>
+  <li><strong>可用性。</strong> 在计划连续运行的 30 天内，充电站具备服务能力的时间占比应至少为 99.5%。计入所有停机，允许的停机总时长为 0.005 × 720 h = 3.6 h。正在为车辆充电时，虽然端口被占用，站点仍属于正常运行。</li>
+  <li><strong>平均修复时间。</strong> 对已完成的维修，统计从开始维修到恢复服务的平均时长，目标为不超过 4 h。一次持续 4 h 的维修可以满足这一目标，却使可用性不达标。</li>
 </ul>
 
-<div class="callout tip"><div class="callout-label">提示</div><p>在此阶段要抵制跳入内部设计的冲动。黑盒纪律确保每一条需求都可追溯到真正的利益相关方需求 &mdash; 而非某个假定的技术方案。如果你发现自己在讨论具体的硬件或软件选择，说明已经过早进入了解决方案域。</p></div>
+<div class="callout tip"><div class="callout-label">提示</div><p><strong>再从内部分析问题。</strong> 把支付授权分解为采集请求、取得授权决定和显示结果。按职责划分出输入、授权和反馈三个概念子系统，跟踪各自占用的等待时间。这就是问题域的白盒分析。</p></div>
 
 <!-- ─── 第 4 节 ─── -->
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
-  <h2>解决方案域（白盒）</h2>
+  <h2>解决方案域</h2>
 </div>
 
-<p>在定义了系统<em>必须做什么</em>之后，我们现在打开盒子，描述它<em>如何</em>实现这些目标。解决方案域引入<strong>逻辑架构</strong> &mdash; 子系统、内部接口、状态机和详细行为。</p>
+<p>在解决方案域，我们把分析结果转化为系统需求和架构。按需求 <strong>PAY-1</strong>，对于正常测试集中的每个用例，从驾驶员出示有效凭证到充电站显示网关的授权决定，用时应小于 3 s。网关模拟器采用与服务方商定的响应时间预算。无应答和应答超时须另行测试。</p>
 
-<h3>逻辑分解</h3>
-<p>对于我们的电动汽车充电站，逻辑子系统包括：</p>
+<h3>候选系统架构</h3>
+<p>本方案将职责分配给四个子系统。一个子系统可以承担多个概念角色。</p>
 <ul>
-  <li><strong>充电控制器</strong> &mdash; 管理充电协议（CCS、CHAdeMO 或交流 Type 2），控制功率输出，处理安全联锁。</li>
-  <li><strong>支付处理器</strong> &mdash; 处理 NFC 读卡、在线授权和交易记录。</li>
-  <li><strong>能源管理</strong> &mdash; 与电网运营商通信以进行负载均衡，监控功率消耗，实施智能充电调度。</li>
-  <li><strong>用户界面</strong> &mdash; 引导驾驶员完成充电过程的显示屏和物理控件 &mdash; 插枪说明、充电进度和收据。</li>
+  <li><strong>充电控制器</strong> &mdash; 协调会话、处理车辆请求，并在允许的运行条件下控制电能输送。</li>
+  <li><strong>支付处理器</strong> &mdash; 采集凭证，请求授权，并将应答与当前会话对应起来。</li>
+  <li><strong>能源管理</strong> &mdash; 跟踪站点限制和实测功率，向控制器提供允许的功率上限。</li>
+  <li><strong>用户界面</strong> &mdash; 显示操作提示、授权结果、充电进度和最终交付电量。</li>
 </ul>
 
 <h3>内部结构</h3>
-<p>此层级的内部块图展示四个子系统如何连接。充电控制器与能源管理交换功率指令；支付处理器向充电控制器发送授权状态（仅在确认付款后才开始充电）；用户界面与其他所有子系统通信以显示状态。</p>
+<p>在 SysML v1 内部块图上，将支付处理器分别连接到用户界面和充电控制器。在两条路径上都明确会话标识符和授权决定。将能源管理与控制器相连以传递功率上限，再由控制器向显示端发送会话状态。支付网关仍在系统边界之外。</p>
 
 <h3>行为建模</h3>
-<p>状态机描述充电会话的生命周期：<em>空闲 &rarr; 认证中 &rarr; 充电中 &rarr; 已完成 &rarr; 空闲</em>，任何状态都可以因故障转换到<em>故障</em>状态。活动图详细描述每个状态转换内的操作序列。</p>
+<p>一条简化的状态路径是<em>空闲 &rarr; 授权中 &rarr; 就绪 &rarr; 充电中 &rarr; 已完成 &rarr; 空闲</em>。当前会话获批后才可进入就绪态。开始充电还需车辆准备就绪、运行条件允许供电。遭拒或超时就结束本次请求，不启动充电。过期请求的迟到批准不得启动其他会话。实际采用这一设计前，还需单独建模故障处理。</p>
 
 <h3>约束块</h3>
-<p>解决方案层级的参数化约束表达工程权衡。例如，一个约束块可以关联充电功率、电缆温度和会话时长，以确保永远不超过热极限。</p>
+<p>为顺序执行的支付流程定义约束块。把以秒为单位的各段时长绑定到对应属性。使用统一时钟时，<code>wait = capture + decision + display</code>。读卡器把凭证标识符传给本地客户端时，采集结束。客户端收到网关应答时，授权决定阶段结束。结果可见时，显示阶段结束。三段用时分别最多为 0.5 s、2.0 s 和 0.4 s，均计入排队时间。合计 2.9 s，距 PAY-1 的上限还剩 0.1 s。如果时段重叠，就要修改这个模型。</p>
 
-<div class="callout note"><div class="callout-label">说明</div><p>解决方案域中的每个元素都应<strong>追溯回</strong>问题域的需求。充电控制器的存在是因为有"为车辆充电"用例。支付处理器的存在是因为有"处理支付"用例。如果某个解决方案域元素没有指向问题域的可追溯性，就需要质疑它是否必要。</p></div>
+<div class="callout note"><div class="callout-label">说明</div><p>把驾驶员等待时间这一指标关联到 PAY-1，再关联到相关子系统及其时间预算。若包括网关在内的授权决定环节只能保证在 2.5 s 内完成，三段预算合计就达到 3.4 s，超出了时限。这并不意味着每笔交易都会超时。要声称满足需求，还须重新评估假设或设计。</p></div>
 
 <!-- ─── 第 5 节 ─── -->
 <span class="section-anchor" id="s5"></span>
@@ -275,29 +219,29 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>实现域</h2>
 </div>
 
-<p>实现行在逻辑架构与现实世界之间架起桥梁。在这里，逻辑子系统被<strong>分配</strong>给物理组件，接口规格变得具体。</p>
+<p>在上文引用的网格中，实现域突出的是<strong>实现需求</strong>。电子、软件和制造等详细设计可以由相应的专业团队维护。将这些设计及其证据关联到系统模型中的组件规格。</p>
 
-<h3>从逻辑到物理</h3>
-<p>电动汽车充电站从解决方案域子系统到实现域组件的分配：</p>
+<h3>一种可能的实现</h3>
+<p>以下分配展示一个候选设计。这些选择由本例的设计者作出，并非网格本身的规定。</p>
 <ul>
-  <li><strong>充电控制器</strong> &rarr; 专用<strong>嵌入式 ECU</strong>（例如基于 ARM Cortex 的工业控制器），运行实现 CCS/CHAdeMO 协议栈的实时固件。</li>
-  <li><strong>支付处理器</strong> &rarr; <strong>NFC 读卡器</strong>（站点物理硬件）与<strong>云支付服务</strong>（远程软件）的组合，通过 4G/5G 连接。</li>
-  <li><strong>能源管理</strong> &rarr; 站点的<strong>智能电表</strong>和<strong>电力电子模块</strong>，通过 OCPP（开放充电点协议）与<strong>云端能源管理平台</strong>通信。</li>
-  <li><strong>用户界面</strong> &rarr; 加固型<strong>触摸屏显示器</strong>、LED 状态指示灯，以及可选的<strong>手机 App</strong> 配套应用。</li>
+  <li><strong>充电控制器</strong> &rarr; 嵌入式控制器固件及其与功率变换模块之间的控制接口。</li>
+  <li><strong>支付处理器</strong> &rarr; 非接触式读卡器，以及调用外部支付网关的本地客户端。</li>
+  <li><strong>能源管理</strong> &rarr; 计量硬件与本地软件服务。该服务结合实测值和充电站管理系统发来的限值进行处理。</li>
+  <li><strong>用户界面</strong> &rarr; 显示屏及站内控制器上的显示任务。</li>
 </ul>
 
 <h3>接口规格</h3>
-<p>在实现层级，接口变成具体的协议和物理连接器：</p>
+<p>为每条连接规定接口约定。区分充电站对外的管理接口与站内控制消息。</p>
 <ul>
-  <li>充电控制器 &harr; 能源管理：CAN 总线（物理层）、OCPP 2.0.1（应用层）</li>
-  <li>支付处理器 &harr; 云服务：基于 4G 的 HTTPS/TLS、ISO 8583 报文格式</li>
-  <li>用户界面 &harr; 充电控制器：内部以太网、MQTT 状态更新</li>
+  <li><strong>充电站 &harr; 充电站管理系统。</strong> 本例选用<a href="https://openchargealliance.org/certificationocpp/certification-ocpp-2-0-1/">开放充电点协议（OCPP）2.0.1</a> 及其智能充电功能集来传递远程充电限值。应核对两端是否都支持。OCPP 并不规定站内控制模块之间的总线。</li>
+  <li><strong>支付客户端 &harr; 网关。</strong> 规定请求标识符、可能的应答、超时时限和重复应答处理方式。将网络延迟计入获取授权决定的时间预算。</li>
+  <li><strong>能源管理 &harr; 充电控制器。</strong> 定义站内限值消息的单位、有效期以及缺失或过期数据的处理方式。</li>
 </ul>
 
 <h3>验证约束</h3>
-<p>此层级的参数化约束直接映射到测试规程。例如："NFC 读卡器应在 500 毫秒内完成非接触式交易"是分配给支付处理器硬件的可测试约束。</p>
+<p>测试读卡器时，从出示有效测试凭证开始计时，到本地客户端收到凭证标识符为止。这一段必须符合 0.5 s 的预算。假设一次测试的三个时段分别用时 0.45 s、1.95 s 和 0.25 s，各段均在预算内，合计 2.65 s，满足 PAY-1。若恰好在 3.00 s 显示结果，即使读卡器测试通过，也未满足严格小于 3 s 的要求。</p>
 
-<div class="callout tip"><div class="callout-label">提示</div><p>实现域是 MagicGrid 连接采购和制造的地方。此行中的每个物理组件都应可向上追溯到逻辑子系统（解决方案域），最终追溯到利益相关方需求（问题域）。这种端到端的可追溯性是 MBSE 最大的优势之一 &mdash; 而 MagicGrid 的网格结构使其一目了然。</p></div>
+<div class="callout tip"><div class="callout-label">提示</div><p>记录结果时，一并保存测试凭证配置、网关应答条件、时钟来源、软件构建版本和测量不确定度。若不确定度范围跨越限值，先按约定的验收规则判定或改进测量，再决定能否报告通过。</p></div>
 
 <!-- ─── 第 6 节 ─── -->
 <span class="section-anchor" id="s6"></span>
@@ -306,46 +250,66 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>MagicGrid 与 OOSEM</h2>
 </div>
 
-<p>模块 6 介绍了 OOSEM（面向对象的系统工程方法）。OOSEM 和 MagicGrid 都是广泛使用的 MBSE 框架，但它们在理念、组织方式和侧重点上有所不同。下表从六个维度进行比较。</p>
+<p>将本课的 MagicGrid 应用与<a href="MBSE_Module6_OOSEM_ZH.html#s2">模块 6</a> 的 OOSEM 示例比较。两者都从利益相关方的关切出发，分析系统内部职责，但组织工作的切入点有所不同。</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table>
 <thead><tr><th>维度</th><th>MagicGrid</th><th>OOSEM</th></tr></thead>
 <tbody>
-<tr><td><strong>起源</strong></td><td>No Magic / 达索系统 &mdash; 源于工具厂商咨询实践</td><td>INCOSE / 洛克希德·马丁 &mdash; 源于系统工程实践</td></tr>
-<tr><td><strong>过程风格</strong></td><td>基于网格，规范性强："填充每个单元格"</td><td>面向过程，迭代式："遵循生命周期步骤"</td></tr>
-<tr><td><strong>模型组织</strong></td><td>高度结构化 &mdash; 3&times;4 矩阵精确定义每个工件的位置</td><td>灵活 &mdash; 围绕过程阶段组织（利益相关方需求分析、需求分析、逻辑架构等）</td></tr>
-<tr><td><strong>语言依赖</strong></td><td>为 SysML 设计，但原则上工具无关</td><td>语言无关；常与 SysML v1 和 v2 配合使用</td></tr>
-<tr><td><strong>最适用于</strong></td><td>需要清晰、可重复操作指南的团队；MBSE 新手组织</td><td>需要灵活性的资深系统工程团队；利益相关方关系复杂的项目</td></tr>
-<tr><td><strong>复杂度</strong></td><td>学习曲线较低 &mdash; 网格提供即时结构</td><td>学习曲线较高 &mdash; 需要更强的过程纪律，但适应性更强</td></tr>
+<tr><td><strong>起源</strong></td><td>No Magic 及其合作伙伴，后由达索系统发展</td><td>Software Productivity Consortium 与洛克希德·马丁，后由 INCOSE 工作组发展</td></tr>
+<tr><td><strong>组织工作的切入点</strong></td><td>这个视图针对哪个域、层次和关注点？</td><td>这个模型支持哪项工程活动和决策？</td></tr>
+<tr><td><strong>分解</strong></td><td>问题分析中的概念子系统，解决方案中的各设计层级</td><td>将逻辑职责映射到候选物理架构</td></tr>
+<tr><td><strong>本课采用的表示法</strong></td><td>SysML v1 视图与约束</td><td>可用 SysML 表达的逻辑交互与分配关系</td></tr>
+<tr><td><strong>评审重点</strong></td><td>检查视图、层级和度量之间的一致性</td><td>结合利益相关方的需要检查备选方案、分配和证据</td></tr>
+<tr><td><strong>示例决策</strong></td><td>支付方案能否满足驾驶员的等待时间预算？</td><td>报警方案能否在时限内完成任务，且隐私影响可以接受？</td></tr>
 </tbody>
 </table>
 </div>
 <p class="caption">表 2 &mdash; MagicGrid 与 OOSEM 对比</p>
 
-<p>在实践中，两种框架<strong>并非互斥</strong>。许多组织采用 MagicGrid 的模型组织方式（3&times;4 网格），同时在每个单元格内遵循 OOSEM 的过程步骤。关键是选择最适合团队成熟度和项目情境的方法 &mdash; 或两者的组合。</p>
-
-<a href="MBSE_Module8_Harmony_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一节</div><p>模块 8 &mdash; IBM Harmony &mdash; 一种以用例驱动、以架构为中心且强调行为的方法。</p></div></a>
-  </main>
+<p>可以用 MagicGrid 的视图记录两个候选支付设计，再用 OOSEM 的权衡分析比较响应时间和成本。只保留一份 PAY-1 定义，两个方案都关联到它。网格便于评审人员查找证据，权衡分析则记录选择某一方案的理由。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">录音套件柜 · 练习 7</div>
+<h2 id="case-title">同一段延迟的三种描述</h2>
+<p>学生希望及时获得指引。团队在设计练习中规定，每次有效尝试都要在刷卡登记后 2,000 毫秒内显示 READY 或 REFER。屏幕工程师为渲染分配了 200 毫秒。设备报告显示一次渲染耗时 180 毫秒。</p>
+<div class="problem">
+  <p><b>7.1</b>分别写出黑盒层面的关注点、逻辑职责以及解决方案中的一项决策。</p>
+  <details><summary>参考解答</summary>
+    <p>在系统边界上，学生关注从刷卡登记到指引可读之间的延迟。服务作出决定后呈现指引是一项逻辑职责。将职责交给特定终端的显示屏并分配 200 毫秒则属于设计决策。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>7.2</b>需求、行为和结构视图中都有条目。评审人员应沿哪些关系检查？</p>
+  <details><summary>参考解答</summary>
+    <p>从计时需求追溯到起止事件。找出两者之间的活动及各自的责任组件。核对每条相关路径的预算，把完整场景关联到测试。不同单元格里的条目可能描述的是不同场景。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>7.3</b>180 毫秒的测量能说明什么？构造一次保留该测量值却未能端到端达标的运行。</p>
+  <details><summary>参考解答</summary>
+    <p>这次渲染比分配上限少 20 毫秒。假设同一串行路径上的前序活动共用 1,900 毫秒，总耗时就是 2,080 毫秒，超出目标 80 毫秒。仅凭组件结果无法判定系统达标。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>哪一项观测直接对应黑盒计时要求？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 显示处理器的时钟频率</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 已填写的单元格数量</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 完整试验中从刷卡登记到指引可见的时间间隔</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>C.</b> 该时间间隔采用了约定的起止点。时钟频率是实现细节，条目数描述的是模型文档。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="MBSE_Module6_OOSEM_ZH.html">← OOSEM</a>
+  <a rel="next" href="MBSE_Module8_Harmony_ZH.html">IBM Harmony →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>

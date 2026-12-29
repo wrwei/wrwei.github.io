@@ -34,7 +34,7 @@ Six kiosks share a booking service. Decide where the release decision belongs, w
 
 **12 modules** · [English](../mbse/index.html) · [中文](../mbse/index_ZH.html)
 
-Follow a system through its life cycle and see how modelling languages, methods and tools fit together. Compare OOSEM, MagicGrid and IBM Harmony using examples from aerospace and automotive engineering.
+Compare OOSEM, MagicGrid and IBM Harmony. Use the [locker case file](../mbse/case_EN.html) to trace a requirement to a test, [replay a late reply](../mbse/MBSE_Module8_Harmony_EN.html#lab) and decide whether the evidence still applies after a design change.
 
 ### SysML v2
 

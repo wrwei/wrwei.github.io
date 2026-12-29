@@ -1,0 +1,20 @@
+{
+  "build": "B",
+  "requirements": [
+    {"id": "R-TIME", "property": "direction-delay", "checkedBy": "T-CLOCK"},
+    {"id": "R-KIT", "property": "kit-contents", "checkedBy": "T-LAMP"},
+    {"id": "R-HOLD", "property": "release-during-review", "checkedBy": "T-HOLD"}
+  ],
+  "tests": [
+    {"id": "T-CLOCK", "observes": "direction-delay"},
+    {"id": "T-LAMP", "observes": "lamp-colour"},
+    {"id": "T-KIT", "observes": "kit-contents"},
+    {"id": "T-HOLD", "observes": "release-during-review"}
+  ],
+  "runs": [
+    {"test": "T-CLOCK", "build": "B", "verdict": "PASS"},
+    {"test": "T-LAMP", "build": "B", "verdict": "PASS"},
+    {"test": "T-KIT", "build": "B", "verdict": "PASS"},
+    {"test": "T-HOLD", "build": "A", "verdict": "PASS"}
+  ]
+}
