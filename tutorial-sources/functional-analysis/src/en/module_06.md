@@ -6,7 +6,7 @@ needs: Modules 4 and 5
 lead: Find the closest point in a closed subspace and use the resulting geometry to represent every bounded linear measurement by a vector.
 goals:
   - Construct the nearest vector in a closed subspace
-  - Prove the Riesz representation theorem for real Hilbert spaces
+  - Prove the Riesz representation theorem and distinguish weak and norm convergence in Hilbert space
   - Define adjoints and derive the normal equations for a best fit
 ---
 
@@ -52,6 +52,37 @@ x-\frac{F(x)}{F(z)}z\in M.
 $$
 Taking its inner product with $z$ gives $F(x)=\langle x,y\rangle$ with $y=F(z)z/\norm z^2$. Two representing vectors would have difference orthogonal to every vector, including itself. Cauchy–Schwarz yields $\norm F\le\norm y$, and for $y\ne0$ equality follows by testing $y/\norm y$.
 :::
+
+## What can converge when the vectors stay apart? {#weak}
+
+A sequence $x_n$ **converges weakly** to $x$, written $x_n\rightharpoonup x$, if $F(x_n)\to F(x)$ for every $F\in H^*$. By Riesz representation this means $\langle x_n,y\rangle\to\langle x,y\rangle$ for every fixed $y\in H$. Norm convergence implies weak convergence by Cauchy–Schwarz.
+
+Consider the coordinate vectors $e_n$ in $\ell^2$ again. For fixed $y$, $\langle e_n,y\rangle=y_n\to0$ since $\sum_j y_j^2<\infty$. Thus $e_n\rightharpoonup0$ while $\norm{e_n}=1$. The test vector $y=e_n$ detecting that unit length changes with $n$. Conversely, testing **only** individual coordinates can miss a failure of weak convergence. Each coordinate of $n e_n$ eventually vanishes, yet $y=(1/j)_{j\ge1}\in\ell^2$ gives $\langle n e_n,y\rangle=1$ for all $n$.
+
+::: theorem A weakly convergent subsequence
+Every bounded sequence in a Hilbert space has a weakly convergent subsequence.
+:::
+
+::: proof
+Suppose $\norm{x_n}\le B$. Apply Gram–Schmidt to $x_1,x_2,\ldots$, skipping zero residuals. The resulting orthonormal vectors $u_j$ span a dense subspace of $M=\overline{\operatorname{span}}\{x_n:n\ge1\}$. If there are only finitely many $u_j$, compactness of closed balls in finite dimensions gives a norm-convergent subsequence.
+
+Otherwise select a subsequence along which the first coefficient converges, then a subsequence of that one for the second coefficient, and continue. Each scalar sequence is bounded by $B$. The diagonal sequence $z_k$ consisting of the $k$th term of the $k$th subsequence satisfies $\langle z_k,u_j\rangle\to a_j$ for every fixed $j$. For each finite $m$, Bessel gives
+$$
+\sum_{j=1}^m a_j^2=\lim_{k\to\infty}\sum_{j=1}^m\langle z_k,u_j\rangle^2\le B^2.
+$$
+Thus the series $x=\sum_j a_j u_j$ has Cauchy partial sums by Pythagoras, so it converges in $M$ with $\norm x\le B$. For arbitrary $y\in H$ approximate $P_My$ by a finite combination $v$ of the $u_j$. Since $z_k-x\in M$,
+$$
+\abs{\langle z_k-x,y\rangle}
+\le\abs{\langle z_k-x,v\rangle}+2B\norm{P_My-v}.
+$$
+First make the second term arbitrarily small by choosing $v$, then let $k$ grow to make the first term small by coefficient convergence. This proves $z_k\rightharpoonup x$.
+:::
+
+Why is this useful in minimisation? If $x_n\rightharpoonup x$, expanding the square gives
+$$
+\norm{x_n}^2=\norm x^2+2\langle x_n-x,x\rangle+\norm{x_n-x}^2.
+$$
+The middle term tends to zero and the last is nonnegative. Thus $\norm x^2\le\liminf_n\norm{x_n}^2$. This **weak lower semicontinuity** keeps the squared norm from increasing at the limit. To turn a minimising sequence into a minimiser one must also check that the constraints survive weak convergence.
 
 ## Adjoints and the normal equations {#adjoint}
 
@@ -112,6 +143,13 @@ Since $\langle Sx,y\rangle=\sum_{j\ge1}x_jy_{j+1}$, we have $S^*y=(y_2,y_3,\ldot
 In $\ell^2$ let $M=c_{00}$. Show that $x=(1,1/2,1/3,\ldots)$ has distance zero to $M$ but no closest point in it.
 ::: solution nocheck
 The reciprocal squares are summable. Truncating $x$ gives members of $M$ with squared errors $\sum_{j>n}1/j^2\to0$. A closest point would therefore have distance zero and be $x$ itself, which has infinite support. The subspace fails closedness.
+:::
+::::
+
+:::: exercise Recover norm convergence {#ex-6-4} ★★
+Suppose $x_n\rightharpoonup x$ in a Hilbert space. Show that $x_n$ converges to $x$ in norm if and only if $\norm{x_n}\to\norm x$. Explain why a convergent sequence of lengths alone is insufficient.
+::: solution nocheck
+One direction follows from $\abs{\norm{x_n}-\norm x}\le\norm{x_n-x}$. Conversely, the identity $\norm{x_n-x}^2=\norm{x_n}^2-2\langle x_n,x\rangle+\norm x^2$ has limit zero under the two hypotheses. The coordinate vectors $e_n$ in $\ell^2$ all have length one but converge weakly to zero, whose length is zero. The lengths must converge to the correct value.
 :::
 ::::
 

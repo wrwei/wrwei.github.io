@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 export function checkAlgebra(load, lang) {
   abstract(load, lang)
+  geometry(load, lang)
 }
 
 function abstract(load, lang) {
@@ -36,6 +37,35 @@ function abstract(load, lang) {
       assert.equal(terms.length,+count)
       for (const x of terms) assert.ok(x<12&&(a*x-b)%12===0)
       assert.equal(kind,(lang==='en'?['Zero','Unit','Zero divisor']:['零','单位','零因子'])[!a?0:d===1?1:2])
+    }
+  }
+}
+
+function geometry(load, lang) {
+  const matrix=load('geometry-topology','plane-isometry',lang)
+  const vals=Array.from({length:9},(_,i)=>i/2-2)
+  for (const a of vals) for (const b of vals) for (const c of vals) for (const d of vals) {
+    const [det,u,v,dot,verdict]=matrix({a,b,c,d})
+    // Compare the three lengths of the marker triangle directly.
+    const side=(x,y)=>x*x+y*y
+    const lengths=[side(a,c),side(b,d),side(a-b,c-d)]
+    const rigid=lengths.every((l,i)=>l===[1,1,2][i])
+    assert.equal(verdict,lang==='en'?(rigid?'Yes':'No'):(rigid?'是':'否'))
+    assert.equal(+u,lengths[0])
+    assert.equal(+v,lengths[1])
+    assert.ok(+dot===(lengths[0]+lengths[1]-lengths[2])/2)
+    assert.ok(+det===a*d-b*c)
+  }
+
+  const balls=load('geometry-topology','metric-balls',lang)
+  for (let x=-12;x<=12;x++) for (let y=-12;y<=12;y++) {
+    const lengths=[Math.abs(x)+Math.abs(y),Math.sqrt(x*x+y*y),Math.max(Math.abs(x),Math.abs(y))]
+    for (const mode of ['open','closed']) {
+      const results=balls({x,y,mode})
+      for (const [i,d] of lengths.entries()) {
+        const inside=d<10||(mode==='closed'&&d===10)
+        assert.equal(results[i],lang==='en'?(inside?'In':'Out'):(inside?'属于':'不属于'))
+      }
     }
   }
 }

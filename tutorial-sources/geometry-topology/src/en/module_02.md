@@ -20,7 +20,7 @@ $$
 s(t)=\int_a^t\|\gamma'(u)\|\,du.
 $$
 
-To see why, join successive positions by chords. On a short interval $[u,u+h]$, the displacement is the integral of velocity. If the velocity differs from $\gamma'(u)$ by at most $\varepsilon$ there, the chord length differs from $h\|\gamma'(u)\|$ by at most $h\varepsilon$, by the triangle inequality. Continuity on the closed bounded interval makes such a step size possible uniformly, a fact proved in Module 6. The errors therefore total at most $(b-a)\varepsilon$, while the speed sums converge to the integral.
+To see why, join successive positions by chords. On a short interval $[u,u+h]$, the displacement is the integral of velocity. If the velocity differs from $\gamma'(u)$ by at most $\varepsilon$ there, the chord length differs from $h\|\gamma'(u)\|$ by at most $h\varepsilon$, by the triangle inequality. Continuity on the closed bounded interval makes such a step size possible uniformly, a fact proved in Module 6. The errors therefore total at most $(b-a)\varepsilon$, while the speed sums converge to the integral. This limit also equals the supremum of the lengths of all inscribed polygonal paths. Every fixed subdivision gives a lower bound on the integral, since the norm of the velocity integral on each subinterval is at most the integral of the speed. The fine subdivisions approach this bound as closely as desired.
 
 ::: theorem Changing clocks
 If $\phi:[c,d]\to[a,b]$ is a continuously differentiable increasing bijection, then $\gamma\circ\phi$ has the same length as $\gamma$.

@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  functional(load, lang)
   measure(load, lang)
   sequences(load, lang)
 }
@@ -98,5 +99,46 @@ function measure(load, lang) {
       assert.equal(+byRow,0)
       assert.equal(+byColumn,decay==='flat'?1:0)
     }
+  }
+}
+
+function functional(load, lang) {
+  const extension=load('functional-analysis','extension-ball',lang)
+  for(const ball of ['sum','round','max']) for(let a=-20;a<=20;a++) {
+    const [norm,x,y,verdict]=extension({ball,a}), alpha=a/10
+    // Optimise over the vertices of the two polygons, or the normal direction.
+    const angle=Math.atan(alpha)
+    const points=ball==='round'?[[Math.cos(angle),Math.sin(angle)]]:
+      ball==='sum'?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,1],[1,-1],[-1,1],[-1,-1]]
+    const expected=Math.max(...points.map(([u,v])=>u+alpha*v))
+    close(norm,expected)
+    const unit=ball==='round'?Math.hypot(+x,+y):
+      ball==='sum'?Math.abs(x)+Math.abs(y):Math.max(Math.abs(x),Math.abs(y))
+    close(unit,1,4)
+    close(+x+alpha*y,expected,4)
+    const same=expected===1
+    assert.equal(verdict,lang==='en'?(same?'Preserved':'Increased'):(same?'保范':'范数增大'))
+  }
+
+  const inverse=load('functional-analysis','inverse-cutoff',lang)
+  for(const d of ['1','5','10']) for(let r=1;r<=24;r++) for(let n=1;n<=24;n++) {
+    const [actual,tail,noise,bound]=inverse({n,r,d})
+    // Reconstruct noisy vectors and re-run with the impulse moved to the
+    // worst possible position, independently of the two error components.
+    function error(location,signal) {
+      let square=0
+      for(let j=1;j<=24;j++) {
+        const x=signal && j<=8 ? 1/j : 0
+        const y=x/j+(j===location?d/100:0)
+        const z=j<=n ? j*y : 0
+        square+=(z-x)**2
+      }
+      return Math.sqrt(square)
+    }
+    close(actual,error(r,true))
+    close(tail,error(0,true))
+    close(noise,error(r,false))
+    close(bound,error(n,true))
+    assert.ok(+actual<=+bound)
   }
 }

@@ -60,6 +60,10 @@ $$
 The larger coordinate difference squared is at most $a^2+b^2$, which is at most $(a+b)^2$. Each summand of $a+b$ is at most their maximum. If any one distance to a proposed limit is eventually below $\varepsilon/2$, every one is then below $\varepsilon$. This proves the assertion with the same limit point.
 :::
 
+::: widget name=metric-balls
+The diamond is the taxicab ball, the circle the Euclidean ball and the square the maximum ball. Keep the point at $(0.6,0.8)$ and switch between open and closed balls. Why does exactly one answer change? Predict the answers at $(1,0)$ and at $(0.5,0.5)$. The drawing uses dashed boundaries for the open balls.
+:::
+
 ::: compute Draw integer points in open balls
 Each filled position is strictly closer than three units to the origin. Predict the centre row before you run the code.
 ```python

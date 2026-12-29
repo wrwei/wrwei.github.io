@@ -30,6 +30,8 @@ Some cover member contains $p$, hence contains the relative ball of some radius 
 
 ## Why a maximum exists {#extrema}
 
+When a subset is covered by open sets of its ambient space, we can intersect them with the subset to get an equivalent relative cover. Conversely each relative open set comes from an ambient one. We may use either kind when testing compactness.
+
 A continuous image of a compact space is compact. Given an open cover of $f(X)$, take the preimages under $f:X\to f(X)$ to obtain an open cover of $X$. Finitely many preimages suffice. Their corresponding original sets then cover every value.
 
 Let $f:X\to\R$ be continuous on nonempty compact $X$. The cover $(-n,n)$ for $n=1,2,\ldots$ of the image has a finite subcover, so the image is bounded. Write $M=\sup f(X)$. If $M$ were missing, the sets $(-\infty,M-1/n)$ would cover the image. A finite selection with largest index $N$ would make $M-1/N$ an upper bound smaller than the least upper bound. Thus the maximum is attained. Apply this argument to $-f$ for the minimum.

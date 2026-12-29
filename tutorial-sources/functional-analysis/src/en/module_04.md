@@ -68,9 +68,15 @@ for a in (Fraction(k, 2) for k in range(-3, 4)):
 In the first norm every $\alpha\in[-1,1]$ preserves the norm. In the second only $\alpha=0$ does.
 :::
 
+::: widget name=extension-ball
+Hold $\alpha=0.7$ fixed and change the unit ball. The dashed line $F=1$ always passes through $(1,0)$. Does this line touch the ball only at its boundary, or does it enter the interior? The solid line marks the largest attainable level. Move $\alpha$ through $1$ with the sum norm selected and watch which point attains the maximum.
+
+For the Euclidean ball, Cauchy–Schwarz gives $F(x,y)\le\sqrt{1+\alpha^2}$, attained in the direction $(1,\alpha)$. Thus the Euclidean norm also permits just one norm-preserving extension.
+:::
+
 ## Separate a point from a subspace {#separation}
 
-Let $M$ be closed and $z\notin M$. The distance $d=\inf_{m\in M}\norm{z-m}$ is positive. Otherwise a sequence in $M$ would converge to $z$. On $M+\R z$ set $f(m+tz)=td$. For $t\ne0$,
+Let $M$ be a closed linear subspace of $X$ and $z\notin M$. The distance $d=\inf_{m\in M}\norm{z-m}$ is positive. Otherwise a sequence in $M$ would converge to $z$. On $M+\R z$ set $f(m+tz)=td$. For $t\ne0$,
 
 $$
 \norm{m+tz}=\abs t\norm{z+m/t}\ge\abs t d=\abs{f(m+tz)}.

@@ -51,6 +51,8 @@ holds(Interval(0,2).intersect(Interval.open(-1,1))==seg)
 
 A **topology** $\mathcal T$ on $X$ is a family of subsets containing $\varnothing,X$ and closed under arbitrary unions and finite intersections. We call its members open. The proof above shows every metric gives a topology. The three distances of Module 3 yield the same topology, since a ball of radius $r$ for any one contains a ball of radius $r/2$ for either other metric about the same point.
 
+For any topological space the same subspace rule defines a topology on $Y\subseteq X$. Intersections with $Y$ commute with unions and nonempty finite intersections. The empty set and $Y$ itself come from $\varnothing$ and $X$. In this generality a point lies in $\overline A$ exactly when every open neighbourhood meets $A$. Indeed a point outside the closure has an open neighbourhood disjoint from $A$, and the union of all such neighbourhoods is the largest open set disjoint from $A$. Its complement is the smallest closed set containing $A$.
+
 ::: compute Enumerate topologies on two points
 Label the points a and b. The only optional open sets are their singletons. For a finite family checking pairwise unions and intersections suffices once the empty and full sets are present.
 ```python

@@ -15,6 +15,8 @@ lead: 从各个术语回到定义或具体应用。
 
 **[张成空间稠密](module_05_ZH.html#bessel)**指每个向量都能用指定向量的有限线性组合任意逼近。
 
+**[弱收敛](module_06_ZH.html#weak)**指空间上的每个有界线性泛函作用在该序列上所得的数列都收敛到泛函在极限向量 $x$ 处的值。
+
 ## 映射 {#maps}
 
 **[压缩映射](module_02_ZH.html#contraction)**满足对固定的 $0<q<1$，所有点对都有 $\norm{Tx-Ty}\le q\norm{x-y}$。

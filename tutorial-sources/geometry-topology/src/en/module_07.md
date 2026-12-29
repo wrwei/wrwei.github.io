@@ -2,7 +2,7 @@
 title: Connectedness and paths
 part: 3
 minutes: 65
-needs: Suprema, continuous functions and Modules 4–5
+needs: Suprema, continuous functions and Modules 4–6
 lead: Remove one point from a circle and you can still walk between any two remaining points. Removing an interior point from an interval has a different effect. Use this difference to rule out a homeomorphism.
 goals:
   - Construct a separation using relatively open sets
@@ -45,6 +45,12 @@ removed=Interval(0,1)-FiniteSet(Rational(1,2))
 holds(removed==Union(Interval.Ropen(0,Rational(1,2)),Interval.Lopen(Rational(1,2),1)))
 ```
 :::
+
+## Connected without a joining path {#sine}
+
+For a concrete failure of the converse, take the graph $G=\{(x,\sin(1/x)):0<x\le1\}$ and add the vertical segment $L=\{0\}\times[-1,1]$. The graph is a continuous image of $(0,1]$, so it is connected. Every point $(0,y)$ of $L$ is a limit of points on the graph. Choose $\theta$ with $\sin\theta=y$ and take $x_n=1/(\theta+2\pi n)$ for sufficiently large $n$. A separation of $G\cup L$ would put $G$ on one side and a nonempty relatively open set on the other. Every such open set meets $G$, a contradiction.
+
+Suppose a path $(x(t),y(t))$ goes from $L$ to $G$. The last time $t_0$ with $x(t_0)=0$ exists since these times form a nonempty closed subset of $[0,1]$, hence a compact set. On any $[t_0,t_1]$ with $t_1>t_0$, the first coordinate attains every value between zero and $x(t_1)>0$. Among these values are arbitrarily small positive numbers with $\sin(1/x)=1$ and others with $\sin(1/x)=-1$. Thus $y(t)$ takes both values arbitrarily close to $t_0$, contradicting continuity. This space is connected but has no path from the segment to the graph.
 
 ::: compute Cut two finite networks
 Use edges to represent the allowed short paths. Remove vertex 2 from a chain and a loop, then count reachable groups by exploring neighbours.

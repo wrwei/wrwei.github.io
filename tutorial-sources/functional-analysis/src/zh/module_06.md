@@ -6,7 +6,7 @@ needs: 模块 4、5
 lead: 在闭子空间中寻找最近点，再利用所得几何结构把每个有界线性测量表示为一个向量。
 goals:
   - 构造闭子空间中的最近向量
-  - 证明实希尔伯特空间上的里斯表示定理
+  - 证明里斯表示定理，区分希尔伯特空间中的弱收敛与范数收敛
   - 定义伴随算子并推导最佳拟合的正规方程
 ---
 
@@ -52,6 +52,37 @@ x-\frac{F(x)}{F(z)}z\in M.
 $$
 把它与 $z$ 作内积，得到 $F(x)=\langle x,y\rangle$，其中 $y=F(z)z/\norm z^2$。若有两个表示向量，其差将与每个向量正交，包括它自己。由柯西–施瓦茨不等式得 $\norm F\le\norm y$，当 $y\ne0$ 时，用 $y/\norm y$ 检验就得到等号。
 :::
+
+## 向量彼此离得很远，还能谈收敛吗？ {#weak}
+
+若对每个 $F\in H^*$ 都有 $F(x_n)\to F(x)$，就说 $x_n$ **弱收敛**于 $x$，记为 $x_n\rightharpoonup x$。根据里斯表示定理，这等价于对每个固定的 $y\in H$ 都有 $\langle x_n,y\rangle\to\langle x,y\rangle$。由柯西–施瓦茨不等式，范数收敛蕴含弱收敛。
+
+再看 $\ell^2$ 中的坐标向量 $e_n$。固定 $y$ 后，由 $\sum_j y_j^2<\infty$ 可知 $\langle e_n,y\rangle=y_n\to0$。于是 $e_n\rightharpoonup0$，尽管 $\norm{e_n}=1$。能测出单位长度的测试向量 $y=e_n$ 随 $n$ 改变。反过来，**只**检验各个坐标也会漏掉问题。$n e_n$ 的每个坐标最终都变成零，但同一个向量 $y=(1/j)_{j\ge1}\in\ell^2$ 对所有 $n$ 都给出 $\langle n e_n,y\rangle=1$。
+
+::: theorem 弱收敛子列
+希尔伯特空间中的每个有界序列都有弱收敛子列。
+:::
+
+::: proof
+设 $\norm{x_n}\le B$。按顺序对 $x_1,x_2,\ldots$ 作格拉姆–施密特正交化，遇到零残差就跳过。所得标准正交向量 $u_j$ 的张成空间在 $M=\overline{\operatorname{span}}\{x_n:n\ge1\}$ 中稠密。若只得到有限多个 $u_j$，由有限维空间中闭球的紧性已可得范数收敛子列。
+
+否则先取使第一个系数收敛的子列，再从中取使第二个系数收敛的子列，如此继续。每个系数列都以 $B$ 为界。取第 $k$ 个子列的第 $k$ 项组成对角序列 $z_k$，对每个固定的 $j$ 都有 $\langle z_k,u_j\rangle\to a_j$。对任意有限的 $m$，贝塞尔不等式给出
+$$
+\sum_{j=1}^m a_j^2=\lim_{k\to\infty}\sum_{j=1}^m\langle z_k,u_j\rangle^2\le B^2.
+$$
+由勾股定理，级数 $x=\sum_j a_j u_j$ 的部分和构成柯西列，因而在 $M$ 中收敛且 $\norm x\le B$。任取 $y\in H$，用 $u_j$ 的有限线性组合 $v$ 逼近 $P_My$。由于 $z_k-x\in M$，
+$$
+\abs{\langle z_k-x,y\rangle}
+\le\abs{\langle z_k-x,v\rangle}+2B\norm{P_My-v}.
+$$
+先选取 $v$ 使第二项任意小，再由系数收敛取足够大的 $k$ 使第一项也足够小。这就证明了 $z_k\rightharpoonup x$。
+:::
+
+这对求最小值有什么用？若 $x_n\rightharpoonup x$，展开平方可得
+$$
+\norm{x_n}^2=\norm x^2+2\langle x_n-x,x\rangle+\norm{x_n-x}^2.
+$$
+中间项趋于零，最后一项非负，于是 $\norm x^2\le\liminf_n\norm{x_n}^2$。这种**弱下半连续性**保证取弱极限时范数平方不会向上跳跃。若要由极小化序列得到极小元，还需检验约束能否在取弱极限时保持。
 
 ## 伴随算子与正规方程 {#adjoint}
 
@@ -112,6 +143,13 @@ same((v-4*e).dot(e),0)
 在 $\ell^2$ 中令 $M=c_{00}$。证明 $x=(1,1/2,1/3,\ldots)$ 到 $M$ 的距离为零，但其中没有最近点。
 ::: solution nocheck
 平方倒数级数收敛。截断 $x$ 得到 $M$ 中的向量，误差平方为 $\sum_{j>n}1/j^2\to0$。若存在最近点，其距离必为零，只能是 $x$ 本身，但 $x$ 有无穷多个非零坐标。这个子空间不闭。
+:::
+::::
+
+:::: exercise 何时恢复范数收敛？ {#ex-6-4} ★★
+设希尔伯特空间中 $x_n\rightharpoonup x$。证明 $x_n$ 依范数收敛于 $x$ 当且仅当 $\norm{x_n}\to\norm x$。为什么仅知道长度数列收敛还不够？
+::: solution nocheck
+一个方向由 $\abs{\norm{x_n}-\norm x}\le\norm{x_n-x}$ 得到。反过来，由两个假设可知 $\norm{x_n-x}^2=\norm{x_n}^2-2\langle x_n,x\rangle+\norm x^2$ 的极限为零。$\ell^2$ 的坐标向量 $e_n$ 长度恒为一，却弱收敛于零向量，而零向量长度为零。可见长度还要收敛到正确的值。
 :::
 ::::
 

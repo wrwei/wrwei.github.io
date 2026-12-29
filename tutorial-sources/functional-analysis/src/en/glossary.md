@@ -15,6 +15,8 @@ lead: Follow each term to its definition or a worked application.
 
 **[Dense span](module_05_EN.html#bessel)**. Every vector can be approximated arbitrarily closely by finite linear combinations of the specified vectors.
 
+**[Weak convergence](module_06_EN.html#weak)**. A sequence converges weakly to $x$ if every bounded linear functional on the space sends it to a scalar sequence converging to the functional’s value at $x$.
+
 ## Maps {#maps}
 
 **[Contraction](module_02_EN.html#contraction)**. A map whose output distances satisfy $\norm{Tx-Ty}\le q\norm{x-y}$ for a fixed $0<q<1$.

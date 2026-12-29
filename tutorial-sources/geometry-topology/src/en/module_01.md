@@ -62,8 +62,8 @@ same(A*Matrix([4,2])+Matrix([3,1]),Matrix([1,5]))
 ```
 :::
 
-::: widget name=matrices
-Set the rows to $(0,-1)$ and $(1,0)$ to see the rotation alone. Now use $(1,1)$ and $(0,1)$ for a shear. Both have determinant one. Which edge changes length?
+::: widget name=plane-isometry
+The dashed curve is the unit circle and the blue curve is its image. Start with the shear $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ and check the two column lengths and their dot product. Change the rows to $(0,-1)$ and $(1,0)$ for a quarter turn. Both matrices have determinant one. Which one also preserves the lengths of all three sides of the marker triangle? Negate the second column of the rotation to see a reflection.
 :::
 
 ::: compute Compare squared distances

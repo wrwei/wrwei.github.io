@@ -40,7 +40,7 @@ Splitting one edge by a new vertex increases $V$ and $E$ by one. Cutting a disk 
 
 ::: example The boundary of a cube
 Take the cube $[-1,1]^3$. Each ray from the origin meets its boundary and the unit sphere once. The map $p\mapsto p/\|p\|_2$ on the cube boundary and the inverse $u\mapsto u/\|u\|_\infty$ on the sphere are continuous. Here $\|u\|_\infty$ is the largest absolute coordinate. Thus the cube boundary and sphere are homeomorphic. Its eight vertices, twelve edges and six faces give $\chi(S^2)=8-12+6=2$. Cutting each face along a diagonal gives $8-18+12=2$.
-In two dimensions the same radial formulas identify a square outline with a circle. An isometry cannot do this, since it takes a straight side to a segment, and a circle contains no nontrivial segment.
+In two dimensions the same radial formulas identify a square outline with a circle. An isometry for the inherited Euclidean distances cannot do this. The midpoint of a side has distance half the side length from each endpoint. In the plane these distances force its image to be the midpoint of the chord joining the endpoint images, by equality in the triangle inequality. The midpoint of a nontrivial chord lies strictly inside the circle.
 ```check
 same(8-12+6,2)
 same(8-18+12,2)
@@ -101,7 +101,7 @@ same(12-30+20,2)
 :::: exercise Double a polygon {#ex-8-3} ★★★
 Glue two copies of a regular $m$-gon, $m\ge3$, along corresponding boundary points. Compute $\chi$ and justify directly that the result is a sphere.
 ::: solution
-There are $m$ boundary vertices, $m$ boundary edges and two faces, so $\chi=m-m+2=2$. For a direct argument, map each polygon to the closed unit disk by scaling each ray from the centre by the reciprocal of its distance to the boundary along that ray. This positive distance varies continuously with direction and is bounded away from zero. Send the two disks to the two hemispheres using the positive and negative square roots for $z$. The maps agree on the boundary and give a continuous bijection after gluing. Compactness of the glued space, a continuous image of two compact polygons taken together, and the metric on the sphere make this a homeomorphism.
+There are $m$ boundary vertices, $m$ boundary edges and two faces, so $\chi=m-m+2=2$. For a direct argument, map each polygon to the closed unit disk by scaling each ray from the centre by the reciprocal of its distance to the boundary along that ray. To verify continuity, centre the polygon at zero, write $\rho>0$ for the perpendicular distance to its sides and let $n_j$ be the outward unit normals. Its inequalities are $n_j\cdot p\le\rho$. Along a unit direction $u$ the boundary distance is $\rho/\max_j(n_j\cdot u)$. The maximum is positive by boundedness and continuous as a finite maximum. The distance is at least $\rho$, so the scaled map is continuous at the centre as well. Send the two disks to the two hemispheres using the positive and negative square roots for $z$. The maps agree on the boundary and give a continuous bijection after gluing. Compactness of the glued space, a continuous image of two compact polygons taken together, and the metric on the sphere make this a homeomorphism.
 ```check
 same(m-m+2,2)
 ```

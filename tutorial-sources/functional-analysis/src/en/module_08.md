@@ -70,10 +70,15 @@ $$
 \norm{R_ny-x}_2\le\norm{x-P_nx}_2+n\delta.
 $$
 
-The first term decreases as we retain more entries. The second increases. To select a cutoff one needs information about the tail of plausible inputs as well as the noise size.
+As the cutoff rises, the tail cannot grow and the noise bound cannot shrink. Knowledge of plausible tails matters as much as the noise level. We can sharpen this estimate. The error from discarded coordinates lies after index $n$, while the retained noise lies in the first $n$ coordinates. Pythagoras gives
+$$
+\norm{R_ny-x}_2^2=\norm{x-P_nx}_2^2+\norm{R_n\eta}_2^2
+\le\norm{x-P_nx}_2^2+n^2\delta^2.
+$$
+The last inequality is sharp for noise $\eta=\delta e_n$. A fixed noise vector may have very little energy in that direction.
 
 ::: compute Recover a short signal from noisy data
-Use a finite simulation with a signal supported in coordinates $1$ through $4$ and a noise impulse of size $1/100$ at coordinate $50$. Compare the actual error to the upper bound for several cutoffs.
+Use a finite simulation with a signal supported in coordinates $1$ through $4$ and a noise impulse of size $1/100$ at coordinate $50$. Compare the actual error to the first, additive upper bound for several cutoffs.
 ```python
 from math import sqrt
 
@@ -95,6 +100,12 @@ for n in (2, 4, 20, 50):
 50 0.5000 0.5000
 ```
 Recovering every measured coordinate exactly in the forward model can make the reconstruction worse. The small impulse becomes an error of $50/100$ in the last component.
+:::
+
+::: widget name=inverse-cutoff
+Now take $x_j=1/j$ through $j=8$, then zero, with one noise impulse $\eta=\delta e_r$. The dots show the actual error for each cutoff and the ring marks the selected one. Compare these errors with the signal tail and the sharper Pythagorean bound.
+
+Start with $r=10$ and raise $n$ from $8$ to $10$. Why is there no cost at $9$? Next try $r=6$ and compare $n=5$ and $n=6$ at several noise levels. Retaining the sixth coordinate replaces the squared error $1/36$ there with $36\delta^2$. Thus the extra coordinate helps exactly when $\delta<1/36$.
 :::
 
 ## Exercises {#exercises}
