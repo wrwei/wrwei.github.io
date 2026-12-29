@@ -21,7 +21,7 @@ template: formal-methods-zh.html
 
 **11 课** · [English](../../git/index.html) · [中文](../../git/index_ZH.html)
 
-跟踪修改、使用分支、通过 GitHub Pages 发布网页，再用拉取请求协作。最后一课练习如何从误操作中恢复。每课约 15 至 45 分钟，提供 Windows、macOS 和 Linux 的操作步骤。
+制作一个网页，[练习暂存](../../git/lesson_03_ZH.html#areas)并[合并两个分支](../../git/lesson_05_ZH.html#try)。通过 GitHub Pages 发布网页，再用拉取请求协作。遇到问题时，可以查看[撤销指南](../../git/lesson_11_ZH.html#which)或[查找错误信息](../../git/troubleshooting_ZH.html)。每课约 15 至 45 分钟，适用于 Windows、macOS 和 Linux。
 
 ### 面向对象设计
 

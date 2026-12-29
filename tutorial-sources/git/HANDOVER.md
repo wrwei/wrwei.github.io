@@ -17,6 +17,13 @@ which had been published at the same paths (`docs/tutorials/git/`, `tutorial-sou
 site owner's request. That series' pages and sources remain in Git history: see commit `cf0482f`
 on `main`.
 
+The December review covered both editions of all eleven lessons and both references.
+The troubleshooting page has 55 linked entries and a local search. Keep each entry's
+`###` ID stable in both languages. Its commands illustrate different situations, so the
+renderer omits Copy on this page. Use `nocopy` for sample hashes and account-specific values
+in lessons. The menu, language links, keyboard controls, quizzes and four screen widths
+are covered by the browser checks below.
+
 ## Where things are
 
 | Path | What it is |
@@ -61,7 +68,8 @@ A custom `REPLAY_TMP` parent is useful for isolated diagnostics, but will change
 | `python3 -I tools/git256_audit.py OLD NEW` | Lists output lines whose Git message differs between two Git source trees (see `notes/FACTS.md`) |
 | `node tools/check.mjs` | Checks the sources: Chinese pages against English ones, links, figures, front matter |
 | `node tools/build.mjs [--out DIR]` | Builds the pages (default `out/git/`) |
-| `node tools/widget-test.mjs out/git [--lang zh]` | Clicks through both demos and checks what they print |
+| `node tools/widget-test.mjs out/git [--lang zh]` | Run once per language for both demos, focus and branch diagram layout |
+| `node tools/page-test.mjs out/git` | Tests all 28 pages in Chrome with a local server and a mock clipboard |
 | `node tools/shot.mjs PAGE --out shots/NAME` | Screenshots a page or an SVG, and reports page errors |
 | `node tools/shot-parts.mjs DIR PAGE "text" ...` | Screenshots the parts of built pages that contain the given texts, to check changes by eye |
 | `python3 -I src/figures/_gen/figs.py` | Redraws the figures (figure 4.1 takes its hashes from Lesson 4's replayed output) |
@@ -101,8 +109,11 @@ newer Git, re-run the audit, drop the rules that no longer apply, and re-run
 node tools/build.mjs --out ../../docs/tutorials/git
 ```
 
-The card on `docs/tutorials/index.md` links to `git/index.html`. Then, from the repository root,
-`mkdocs build` must pass. Pushing to `main` publishes the site.
+The [Computer Science guide](../../docs/tutorials/computer-science/index.md) links to both
+editions. After a title change, regenerate the lesson lists with
+`python -B tutorial-sources/computer-science/lessons.py` from the repository root.
+Run a strict MkDocs build, then `python -B tutorial-sources/check_tutorial_links.py site`.
+Pushing to `main` publishes the site.
 
 ## Keeping it current
 

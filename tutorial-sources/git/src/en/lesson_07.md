@@ -1,6 +1,6 @@
 ---
 title: Put your project on GitHub
-lead: Create an empty repository on GitHub, connect your project to it, sign in, and push your commits, so your work is safe online.
+lead: Create an empty repository on GitHub, connect your local project, sign in and push the history of your main branch.
 minutes: 40
 needs: Lessons 2 to 6 (a GitHub account, and the `my-page` repository)
 goals:
@@ -12,71 +12,85 @@ goals:
 
 ## Your computer and GitHub {#idea}
 
-Until now your repository has lived only on your computer. If your laptop breaks, the history
-goes with it. In this lesson you put a copy on GitHub.
+So far your repository has lived only on your computer. If you lose the computer, you
+could lose that history too. In this lesson you put the history of `main` on GitHub.
 
-A copy of your repository somewhere else is called a **remote**. Your computer and GitHub each
-hold the whole history, and you keep them in step with two commands:
+A **remote** is another repository that you can exchange commits with. Here it will be a
+new repository on GitHub. It starts empty. Two commands help keep the two copies in step.
 
-- **`git push`** sends your new commits to GitHub.
-- **`git pull`** brings new commits from GitHub to your computer (Lesson 9).
+- **`git push`** sends commits to GitHub and asks it to update a branch.
+- **`git pull`** gets changes from GitHub and integrates them into your current branch (Lesson 9).
 
 ::: figure id=fig-07-1
-Your repository and its copy on GitHub. On your computer, the remote is known by a short name,
-`origin`. `git push` sends the commits GitHub does not have yet. `origin/main` is your computer's
-note of where `main` is on GitHub.
+`origin` is your short name for the remote. `main` is your local branch. `origin/main` is your
+computer's record of where GitHub's `main` pointed at the last update.
 :::
 
 ## Create an empty repository on GitHub {#create}
 
+Start in the VS Code terminal inside `my-page`. Check `git status`. You should be on `main`
+with a clean working folder. If you use Git 2.29 or later, `git rev-parse --show-object-format`
+shows the format of the commit IDs in this repository. Expect `sha1` with the defaults from
+Lesson 3. You will use this when [creating the repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository).
+
 ::: where github
-1. Go to [github.com](https://github.com/) and sign in. In the upper-right corner, click **+**,
-   then **New repository**.
-2. **Owner** is already you. As the **Repository name**, type `my-page`.
-3. Leave the description empty, or write one, for example "My first web page".
-4. Choose **Public**. Lesson 8 needs it: free accounts can only publish web pages from public
-   repositories.
-5. Leave the options below as they are: **Add README** set to **Off**, no `.gitignore`, no
-   licence. Your project already has a history. With any of these, GitHub would start a separate
-   one, and refuse your first push.
-6. Click **Create repository**.
+1. Sign in at [github.com](https://github.com/). In the upper-right corner, click **+**, then
+   **New repository**.
+2. Check that **Owner** is your personal account. Enter `my-page` as the **Repository name**.
+3. Leave the description empty, or write one, for example “My first web page”.
+4. Choose **Public** for this practice project. On GitHub Free, Lesson 8 needs a public repository.
+   Anyone will be able to see what you push.
+5. Skip templates and any options to generate files. Set **Add README** to **Off** and leave out
+   the `.gitignore` and licence. Adding any of these files would start a separate history.
+6. If offered a hash algorithm, choose the format of your local repository. The default here
+   is **SHA-1**. The two formats must match and you cannot change this setting afterwards.
+7. Click **Create repository**.
 :::
 
 ::: figure id=fig-07-2
-What to fill in on GitHub's "Create a new repository" page (a simplified sketch; the real page has
-a few more options). Name it `my-page`, make it public, leave the README off, and create it.
+This simplified sketch of “Create a new repository” highlights the choices for `my-page`.
+Check the owner, choose public visibility and leave the repository empty. The actual form may
+have more options.
 :::
 
 <!-- replay:
 gh-new-repo your-username/my-page
 -->
 
-GitHub shows a page with "Quick setup" at the top, and your new repository's address. Make sure
-**HTTPS** is selected, and copy the address with the copy icon to its right. It looks like
-`https://github.com/your-username/my-page.git`. Below it, GitHub lists some commands for people
-who have done this before. You do not need them: this lesson takes you through the ones you need,
-one at a time. Keep the page open.
+Look for “Quick setup” on the new repository page. Select **HTTPS**. The address should
+look like `https://github.com/your-username/my-page.git` with your own username. Keep the page
+open. You already have a local repository, so skip the commands GitHub suggests.
 
 ::: pitfall
-**Public means public.** Anyone can see everything you push to a public repository, including its
-whole history. Never put passwords, keys or private documents in it.
+**Review the history before your first public push.** Anyone can read old versions, messages,
+names and email addresses. Deleting a file later leaves earlier copies in the history.
+Review `git log -m -p main` locally. It shows the edits, including changes made in merges.
+A merge may appear twice, once per parent. If the log fills the screen, press <kbd>Space</kbd>
+to page through it and <kbd>q</kbd> to leave. If any commit contains a password, private key or
+private document, stop before pushing. If it has already been shared, see
+[how to respond](troubleshooting_EN.html#sensitive).
+
+Also run `git log --format="%h %ae %ce" main`. Keep the output private.
+Each line shows a short hash, the author's email address and the committer's email address. For your own practice commits,
+expect your GitHub noreply address from Lesson 2 in both columns. If either shows an address
+you want to keep private, [fix the history before pushing](troubleshooting_EN.html#email-private).
 :::
 
 ## Connect your repository to GitHub {#remote}
 
-Open `my-page` in VS Code (**File** > **Open Recent**) and open a terminal. Tell your repository
-about its new remote: type `git remote add origin ` (with a space at the end), paste the address
-you copied (with the keys from Lesson 2: <kbd>Ctrl</kbd>+<kbd>V</kbd>,
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on Linux, <kbd>Cmd</kbd>+<kbd>V</kbd> on a Mac), and
-press <kbd>Enter</kbd>. The box has no **Copy** button, because the address must contain your own
-username:
+On the Quick setup page, click the copy icon beside the HTTPS address.
+Return to the terminal in `my-page`. If you closed the project, use **File** > **Open Recent**
+and open a new terminal. Type `git remote add origin`, add a space, paste your address and
+press <kbd>Enter</kbd>. To paste, use <kbd>Ctrl</kbd>+<kbd>V</kbd> on Windows,
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on Linux or <kbd>Cmd</kbd>+<kbd>V</kbd> on a Mac.
+This box has no **Copy** button because the address must contain your username.
 
 ```terminal nocopy
 $ git remote add origin https://github.com/your-username/my-page.git
 ```
 
-`git remote add` gives the address a short name. `origin` is the name everyone uses for "the main
-copy on GitHub". Check it:
+`git remote add` saves the address locally under the name `origin`. That name is a
+convention. You have not sent anything yet. Check the saved address.
 
 ```terminal
 $ git remote -v
@@ -84,50 +98,60 @@ origin	https://github.com/your-username/my-page.git (fetch)
 origin	https://github.com/your-username/my-page.git (push)
 ```
 
-The same address is used to get commits (`fetch`) and to send them (`push`).
+Here Git uses the same address for getting commits (`fetch`) and sending them (`push`).
+Check both lines for your username and `my-page` before continuing.
 
 ::: trouble
-**`error: remote origin already exists`.** You have already added it. Check the address with
-`git remote -v`. If it is wrong, fix it with
-`git remote set-url origin https://github.com/your-username/my-page.git`, with your own address.
+**`error: remote origin already exists`.** Look at `git remote -v` first. If both addresses
+are right, carry on. If you mistyped the address for this exercise, run
+`git remote set-url origin https://github.com/your-username/my-page.git` with your actual
+address, then check again. If you see an unfamiliar project, stop and check the folder you
+opened before changing any settings.
 :::
 
 ## Send your commits: git push {#push}
 
-The first time you push, Git has to check that you are allowed to write to this repository, so it
-asks you to sign in to GitHub. Read your system's tab first, then type the command. While you
-sign in, the terminal waits; that is normal.
+The name and email you set in Lesson 2 identify your commits. GitHub separately checks
+which account is pushing and whether it can write to this repository. If Git already has
+[working credentials](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git),
+the push may finish without a prompt. Otherwise the terminal waits while you sign in.
+
+Read your system's tab before running the command. Wording varies. Only approve a request
+you started. Check that the sign-in page is on `github.com`, review the account, application
+and requested permissions, and complete any two-factor check.
 
 :::: tabs
 ::: tab Windows
-A window from **Git Credential Manager** opens, called "Connect to GitHub". Click **Sign in with
-your browser**. GitHub opens in your browser: sign in if asked, and click the green button to
-authorise Git Credential Manager. When the browser says you are signed in, go back to VS Code.
-Git remembers the sign-in, so you only do this once.
+With **Git Credential Manager** you may see “Connect to GitHub”. Choose **Sign in with
+your browser**. Sign in on GitHub if asked and review the request to authorise Git Credential
+Manager. Return to VS Code when the browser confirms the sign-in. Git Credential Manager
+normally remembers it.
 
-If nothing seems to happen, the window may be hidden behind VS Code: look for it on the taskbar.
-If VS Code says instead "The extension 'GitHub' wants to sign in using GitHub", click **Allow** and
-continue as on a Mac.
+If the window is hidden, look on the taskbar. VS Code may say “The extension 'GitHub'
+wants to sign in using GitHub.” In that case, click **Allow** and follow the macOS instructions.
 :::
 ::: tab macOS
-VS Code shows a message: "The extension 'GitHub' wants to sign in using GitHub." Click **Allow**.
-Your browser opens GitHub: sign in if asked, and click the green button to authorise Visual Studio
-Code. If the browser asks whether to open VS Code, say yes. macOS keeps the sign-in in its
-keychain, so you only do this once.
+VS Code may say “The extension 'GitHub' wants to sign in using GitHub.” Click **Allow**.
+Sign in on GitHub in the browser if asked, then review the request to authorise Visual Studio
+Code. If the browser asks to return to VS Code, allow it.
 
-If no message appears and the push finishes, you were already signed in.
+If you already use a separate Git credential manager, you may see its sign-in window instead.
 :::
 ::: tab Linux
-VS Code shows a message: "The extension 'GitHub' wants to sign in using GitHub." Click **Allow**.
-Your browser opens GitHub: sign in if asked, and click the green button to authorise Visual Studio
-Code. If the browser asks whether to open VS Code, say yes. VS Code remembers the sign-in.
+VS Code may say “The extension 'GitHub' wants to sign in using GitHub.” Click **Allow**.
+Sign in on GitHub in the browser if asked, then review the request to authorise Visual Studio
+Code. If the browser asks to return to VS Code, allow it.
 
-If VS Code warns that "An OS keyring couldn't be identified", click **Use weaker encryption**. If
-no message appears and the push finishes, you were already signed in.
+If you see “An OS keyring couldn't be identified”, pause before saving credentials.
+Avoid **Use weaker encryption**. Unlock your desktop keyring or follow
+[VS Code's keyring instructions](https://code.visualstudio.com/docs/configure/settings-sync)
+to configure it. Restart VS Code and try again.
 :::
 ::::
 
-Now type this command. It means "send my `main` branch to `origin`":
+Now send `main` to `origin`. This includes earlier commits merged into `main`, even a
+version you decided to leave out in Lesson 6. It leaves uncommitted edits and work unique to other
+branches on your computer.
 
 ```terminal
 $ git push -u origin main
@@ -143,79 +167,87 @@ To https://github.com/your-username/my-page.git
 branch 'main' set up to track 'origin/main'.
 ```
 
-When you are signed in, the push finishes with the answer above. What it means:
+Look for the last lines of a successful push.
 
-- The first lines count and pack up your commits ("objects" are the pieces Git stores) and send
-  them. Your numbers will differ.
-- `To https://github.com/...` is where they went.
-- `* [new branch] main -> main`: GitHub now has a `main` branch too.
-- `branch 'main' set up to track 'origin/main'`: this is what `-u` did. `origin/main` is your
-  computer's note of where `main` is on GitHub; Git updates it whenever it talks to GitHub.
-  "Track" means that your `main` is now paired with it, so a plain `git push` (and, later,
-  `git pull`) knows where to go.
+- Git counts, packs and sends **objects**. In our example there are 10 commits, 10 distinct
+  file versions (8 HTML and 2 CSS) and 9 distinct folder snapshots. That makes 29 objects.
+  Why only 9 folder snapshots? The final merge in Lesson 6 reused the exact files from `new-heading`.
+  Your numbers may differ.
+- `To https://github.com/...` shows the destination.
+- `* [new branch] main -> main` means this push created a branch named `main` on GitHub.
+- `branch 'main' set up to track 'origin/main'` confirms that `-u` set an **upstream**.
+  This pairs your `main` with `origin/main`. In this project, while on `main`, you can now
+  use `git push` or `git pull` without typing the remote or branch name.
+
+A successful push like this updates the local record `origin/main`. So does getting changes
+from `origin` for `main` with a fetch or pull. Simply running `git status` does **not**
+contact GitHub.
 
 ::: trouble
-**A box at the top of VS Code, or the terminal, asks for a username or password.** The browser
-sign-in did not happen, perhaps because you clicked **Cancel**. Press <kbd>Esc</kbd> (in the
-terminal, <kbd>Ctrl</kbd>+<kbd>C</kbd>), run `git push -u origin main` again and click **Allow**.
-If the terminal asks again, close it (bin icon), open a new one with **Terminal** > **New
-Terminal**, and push again. Never type your GitHub password there: GitHub refuses it with
-`Support for password authentication was removed`. If you are not using VS Code's terminal, see
-"Signing in from another terminal" below.
+**A box at the top of VS Code, or the terminal, asks for a username or password.** Never type
+your GitHub account password at a Git prompt. GitHub no longer accepts it for Git over HTTPS.
+Cancel the prompt with <kbd>Esc</kbd> in VS Code or <kbd>Ctrl</kbd>+<kbd>C</kbd> in the
+terminal. Open **Terminal** > **New Terminal** and try `git push -u origin main` again.
+If the browser still does not open, see “Signing in from another terminal” below.
 
-**`Repository not found`.** The address is wrong (does it say `your-username` instead of your own
-username?), or the repository does not exist. Compare `git remote -v` with the address on GitHub,
-and fix it with `git remote set-url` (see above).
+**`Repository not found`.** Check that your account can open the repository in the browser.
+Compare `git remote -v` with its HTTPS address. If it still says `your-username`, correct the
+address with `git remote set-url` as above. This message can also mean your account lacks access.
 
-**`Permission to your-username/my-page.git denied to ...`, or `The requested URL returned error:
-403`.** Git signed in as another GitHub account, the one named after "denied to". Remove the saved
-sign-in: on Windows, in **Credential Manager** (search for it in the Start menu), under **Windows
-Credentials**, remove the entry for `git:https://github.com`; on macOS, in the **Keychain Access**
-app, delete the entry for `github.com`; in VS Code, click the **Accounts** icon at the bottom of
-the bar on the left and sign out. Then push again and sign in as yourself.
+**`Permission to your-username/my-page.git denied to ...` or `The requested URL returned error: 403`.**
+Check the repository address and [write access](troubleshooting_EN.html#denied). Look at the
+account after “denied to”, if present. A 403 alone does not identify the cause. If you see the
+wrong account, [check which tool signed you in](troubleshooting_EN.html#password) before
+changing anything. For a VS Code login, use **Accounts** to sign out of that account. For a
+saved Git login on Windows, **Credential Manager** > **Windows Credentials** lets you remove
+just the incorrect GitHub entry. Other projects may use the same login. Then retry with
+the account that owns this project.
 
-**`error: src refspec main does not match any`.** You have no branch called `main`. Run
-`git branch`: if your branch is called `master`, rename it with `git branch -M main` and push
-again.
+**`error: src refspec main does not match any`.** Git could not find a local `main` to send.
+In `my-page`, run `git status` and `git branch`. If there are no commits, check that you opened
+the right project and completed Lesson 3. If your current branch is `master`, it has the
+expected history and there is no `main`, rename it with `git branch -m main` and retry.
 
-**`! [rejected] main -> main (fetch first)`.** The repository on GitHub is not empty, for example
-because **Add README** was on. Run `git pull origin main --allow-unrelated-histories`, close the
-message tab that opens, then `git push -u origin main` again. Your project now has GitHub's
-`README.md`: in "Add a README" below, replace its content with the one shown.
+**`! [rejected] main -> main (fetch first)`.** Check the address and inspect `main` on GitHub.
+If it contains only the README you accidentally created there for this exercise, the two
+repositories have separate starting points. Follow the
+[unrelated histories example](troubleshooting_EN.html#unrelated) to review and join them
+safely. Then edit the existing README below. Your output will differ. If you find other work,
+stop and [check why the push was rejected](troubleshooting_EN.html#sync). Do not force the push.
 
-**`GH007: Your push would publish a private email address`.** Your commits use your real email
-address, and your GitHub settings protect it. Set the private address (Lesson 2, Step 5). Then see
-which commits carry your real address: `git log --format="%h %ae"`. If only the newest one does,
-run `git commit --amend --reset-author --no-edit` and push again. If older ones do too, amending
-the newest is not enough: GitHub checks only the newest commit, so the push would go through and
-publish your address in the older ones. Rewriting old commits is an advanced job. If you are happy
-for that address to be public in those commits, untick **Block command line pushes that expose my
-email** in GitHub's email settings, push, and tick it again.
+**`GH007: Your push would publish a private email address`.** Keep the protection on.
+[GitHub's check](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address)
+looks at the author email of the most recent commit. Older commits and committer addresses
+can still expose your email. Correct your settings as in Lesson 2, Step 5, then
+[review and repair the affected commits](troubleshooting_EN.html#email-private).
+Changing the settings alone leaves existing commits untouched.
 :::
 
 ## See your project on GitHub {#look}
 
 ::: where github
-Reload your repository's page, `https://github.com/your-username/my-page`. You see:
+Reload `https://github.com/your-username/my-page` with your own username. Check that
+`main` is selected above the files.
 
-- the list of your files, `index.html` and `style.css`;
-- above the list, your latest commit's message and the number of commits. Click the number to see
-  your whole history, as in `git log`;
-- click `index.html` to read it on GitHub.
+- Look for `index.html` and `style.css` in the file list.
+- Above the files, look for the latest commit and the link to the commit history. Open it and
+  find the two changes to the heading from Lesson 6, just as in `git log`.
+- Return to the file list. Click `index.html` to read the HTML code. Lesson 8 turns it into
+  a website.
 
-GitHub also suggests **Add a README**. Do not click it: you will add one from your computer in the
+GitHub may suggest **Add a README**. Do not click it: you will add one from your computer in the
 next step.
 :::
 
-Everything you committed on your computer is now on GitHub too, history and all.
+The heading on the page comes from one version. The history you just pushed includes both.
 
 ## Add a README {#readme}
 
-A **README** is a file that explains a project. GitHub shows it below the file list, on the
-repository's front page. Its name is usually `README.md`; the `.md` means it is written in
-**Markdown**, plain text with a few symbols for formatting: `#` makes a heading.
+A **README** explains the project. GitHub displays it below the file list. The usual name is
+`README.md`. The `.md` stands for **Markdown**, plain text with simple formatting. For instance,
+a `#` followed by a space at the start of a line makes a heading.
 
-Create `README.md` in VS Code, next to `index.html`:
+Create `README.md` in VS Code next to `index.html`. Save the file, then stage and commit it.
 
 ```file README.md
 # My page
@@ -242,8 +274,10 @@ Your branch is ahead of 'origin/main' by 1 commit.
 nothing to commit, working tree clean
 ```
 
-"Ahead of 'origin/main' by 1 commit": as far as your computer knows, GitHub does not have one of
-your commits yet. Push it. Because of the `-u` earlier, plain `git push` is enough:
+Why can you be “ahead of 'origin/main' by 1 commit” and still have a clean working folder?
+You committed every edit. Your `main` moved to `315e479`, but `origin/main` still points at
+`10984c7` in this example. The difference is one **commit**, regardless of how many files it
+changed. With the upstream set, a plain `git push` sends that commit.
 
 ```terminal
 $ git push
@@ -262,33 +296,39 @@ Your branch is up to date with 'origin/main'.
 nothing to commit, working tree clean
 ```
 
-`10984c7..315e479 main -> main` says GitHub's `main` moved from your old newest commit to the new
-one. "Up to date with 'origin/main'": as far as your computer knows, GitHub has the same commits
-as you. Reload the page on GitHub: your README appears below the files.
+`10984c7..315e479 main -> main` shows GitHub's `main` moving to the README commit.
+“up to date with 'origin/main'” means your local `main` and `origin/main` now point at the
+same commit. Look at `Writing objects`. This push sent just 3 new objects, the README file
+contents, the updated folder snapshot and the commit. Reload the repository page and check
+that your README appears below the files.
 
-VS Code's status bar, at the bottom of the window, shows the same thing with arrows and numbers.
-In this series, push and pull in the terminal, not with VS Code's **Sync Changes** button, so that
-what you see matches the lessons.
+VS Code's status bar can also show incoming and outgoing commit counts. Use the terminal
+for this series. VS Code's [**Sync Changes**](https://code.visualstudio.com/docs/sourcecontrol/repos-remotes)
+first pulls, then pushes if the pull succeeds. Here we only want to push.
 
 ::: keyidea
-**Commit often, push when you finish.** A commit is saved on your computer only. It is backed up,
-and visible to others, only once you push it.
+**Commit locally, then push what you want to share.** Look for the commit on GitHub to
+confirm it arrived. Uncommitted files and edits need their own backup.
 :::
 
 ## Signing in from another terminal {#gh}
 
-If you type commands in a terminal outside VS Code, VS Code cannot sign you in. The simplest
-answer is to use VS Code's terminal, as in the rest of this series. You may not need this section
-at all:
+If you have been using VS Code's terminal and the push worked, skip this section. Outside
+VS Code, Git may use a different sign-in method.
 
-- On Windows, Git Credential Manager signs you in from every terminal.
-- On a Mac, the sign-in you made in VS Code's terminal is kept in the keychain, so it works in the
-  Terminal app too.
+- Git Credential Manager, if configured for the same Git installation, usually works in either
+  terminal.
+- Signing in to VS Code alone does not guarantee that Git in another terminal can use those
+  credentials, even on a Mac.
 
-Otherwise, mostly on Linux, install **GitHub CLI** as described at
-[github.com/cli/cli](https://github.com/cli/cli#installation). (On a Mac, `brew install gh` works
-only if you have Homebrew; if the terminal says `command not found: brew`, use the macOS installer
-from that page instead.) Then run:
+For a browser sign-in from another terminal, install **GitHub CLI** following the instructions
+for your system at [github.com/cli/cli](https://github.com/cli/cli#installation).
+On a Mac, `brew install gh` works if you have Homebrew. If you see `command not found: brew`,
+choose another macOS installation method from that page.
+
+Before signing in, make sure your system's credential store is working.
+[GitHub CLI](https://cli.github.com/manual/gh_auth_login) can save a token in a plain text file
+if the store is unavailable. Use a computer and account you control. Then run the command below.
 
 ```terminal norun
 $ gh auth login
@@ -303,51 +343,55 @@ Press Enter to open https://github.com/login/device in your browser...
 ✓ Logged in as your-username
 ```
 
-Choose the answers shown, using the arrow keys and <kbd>Enter</kbd>. gh may print a few more lines
-than these; what matters is the last one, `✓ Logged in as your-username`. When your browser
-opens, type the eight-character code shown in your terminal, then click **Continue** and the green
-button to authorise GitHub CLI. Typing the code is easier than copying it: in a terminal,
-<kbd>Ctrl</kbd>+<kbd>C</kbd> cancels the command. After that, Git uses this sign-in for every
-push.
+Use the arrow keys and <kbd>Enter</kbd> for the choices shown. Select **HTTPS** and answer
+**Yes** to authenticate Git. At `https://github.com/login/device`, type only the code from
+the command **you just ran**, never the example or a code sent to you. Keep it private.
+Click **Continue**, check the account and permissions, then authorise GitHub CLI.
+
+Return to the terminal. The prompts vary, but look for `✓ Logged in as your-username` with
+your own username. If you came here because a push failed, retry the push in `my-page`.
+Logging in alone sends no commits.
 
 ## What you learned {#summary}
 
-- A **remote** is another copy of your repository. `origin` is the usual name for the one on
-  GitHub.
-- Create the GitHub repository **empty** when you already have a project.
-- `git remote add origin URL` connects the two, once. `git push -u origin main` sends `main` the
-  first time; after that, `git push` is enough.
-- `git status` says whether you are **ahead of** GitHub (you have commits to push) or **up to
-  date**.
-- GitHub needs a sign-in through the browser, not your password, the first time you push.
+- A **remote** is another repository you exchange commits with. Here you named it `origin`.
+- Start with an **empty** GitHub repository for this project. Check the files and history before
+  making them public.
+- `git remote add origin URL` records the address locally. Use `git push -u origin main` the first
+  time. Once tracking is set, on `main` you can use `git push`.
+- `git status` compares `main` with the local record `origin/main`. It can report that you are
+  **ahead**, **behind**, **up to date**, or that both sides have new commits.
+- Use browser sign-in if prompted. Never enter a GitHub account password at a Git prompt.
 
 | Command | What it does |
 |---|---|
+| `git log -m -p main` | Reviews changes on `main`, including merges |
+| `git log --format="%h %ae %ce" main` | Lists short hashes and both email addresses locally |
 | `git remote add origin URL` | Connects your repository to a remote called `origin` |
 | `git remote -v` | Shows your remotes and their addresses |
 | `git push -u origin main` | Sends `main` to GitHub and remembers where it goes |
-| `git push` | Sends your new commits to GitHub |
+| `git push` | Here, sends new commits on the current branch to GitHub |
 
 ## Check yourself {#quiz}
 
 ```quiz
 ? What is `origin`?
 - [ ] A special branch
-- [x] The short name of your remote, the copy of your repository on GitHub
+- [x] The name you gave the remote on GitHub
 - [ ] The first commit in a repository
 > `origin` is only a nickname for an address, set by `git remote add`. It is the usual name, not a rule.
 
 ? Why should the new GitHub repository be created without a README here?
 - [ ] READMEs are not allowed in public repositories
-- [x] Your project already has a history; a README made on GitHub would start a different one, and your first push would be rejected
+- [x] A README created there would start a separate history on `main`, blocking this first push
 - [ ] A README makes the repository private
-> When you start a project on GitHub, adding a README is fine. When you upload an existing project, start with an empty repository.
+> Git will not replace an unrelated commit on GitHub's `main` with your local history during a normal push. You can add the README after the first push.
 
-? `git status` says "Your branch is ahead of 'origin/main' by 2 commits". What does it mean?
+? `git status` says “Your branch is ahead of 'origin/main' by 2 commits”. What does it mean?
 - [ ] GitHub has two commits you do not have
-- [x] You have two commits that are not on GitHub yet; `git push` sends them
+- [x] Your local branch has two commits missing from the history recorded by `origin/main`
 - [ ] Two of your files are not saved
-> "Ahead" means you have commits GitHub does not have. The opposite, "behind", means GitHub has commits you do not have yet; `git pull` (Lesson 9) brings them.
+> `git status` compares two local records. A teammate might have pushed since your last update. Lesson 9 shows how to get those changes.
 
 ? You committed a change but did not push. Is it on GitHub?
 - [ ] Yes, commits go to GitHub automatically

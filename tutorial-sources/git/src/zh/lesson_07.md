@@ -1,6 +1,6 @@
 ---
 title: 把项目放到 GitHub 上
-lead: 在 GitHub 上创建一个空仓库，把你的项目连接上去，登录，再推送你的提交，让你的工作安全地保存在网上。
+lead: 在 GitHub 上创建一个空仓库，连接本地项目，登录后推送主分支的提交历史。
 minutes: 40
 needs: 第 2 至 6 课（一个 GitHub 账号，以及 `my-page` 仓库）
 goals:
@@ -12,51 +12,56 @@ goals:
 
 ## 你的电脑和 GitHub {#idea}
 
-到目前为止，你的仓库（repository）只存在于你的电脑上。万一笔记本电脑坏了，历史记录也会跟着没了。在这一课里，你要把一份副本放到 GitHub 上。
+到目前为止，你的仓库（repository）只保存在本机。如果电脑丢了，提交（commit）历史也可能跟着丢失。这一课，你要把 `main` 的提交历史放到 GitHub 上。
 
-放在别处的仓库副本叫作**远程仓库**（remote）。你的电脑和 GitHub 各自保存着完整的历史记录，你用两个命令（command）让它们保持同步：
+能和本地仓库交换提交的另一个仓库叫作**远程仓库**（remote）。这里我们用的是 GitHub 上新建的空仓库。你会用两个命令（command）让两边的内容保持同步。
 
-- **`git push`** 把你的新提交（commit）发送到 GitHub。
-- **`git pull`** 把 GitHub 上的新提交带到你的电脑上（第 9 课）。
+- **`git push`** 把提交推送（push）到 GitHub，并请求更新一个分支（branch）。
+- **`git pull`** 从 GitHub 拉取（pull）改动，并将它们并入当前分支（第 9 课）。
 
 ::: figure id=fig-07-1
-你的仓库和它在 GitHub 上的副本。在你的电脑上，这个远程仓库有一个简短的名字：`origin`。`git push` 会发送 GitHub 还没有的提交。`origin/main` 是你的电脑对 GitHub 上 `main` 所在位置的记录。
+`origin` 是你为远程仓库取的简称。`main` 是本地分支。`origin/main` 是保存在本机的一条记录，表示上次更新时 GitHub 上的 `main` 指向哪个提交。
 :::
 
 ## 在 GitHub 上创建一个空仓库 {#create}
 
+先在 VS Code 中打开 `my-page`，在终端（terminal）运行 `git status`，确认当前分支是 `main`，工作文件夹（working folder）干净。如果用的是 Git 2.29 或更新的版本，可以用 `git rev-parse --show-object-format` 查看这个仓库的提交编号格式。按第 3 课的默认设置，应该看到 `sha1`。[创建仓库](https://docs.github.com/zh/repositories/creating-and-managing-repositories/creating-a-new-repository)时要用到这个信息。
+
 ::: where github
 1. 打开 [github.com](https://github.com/) 并登录（sign in）。在右上角点击 **+**，然后点击 **New repository**（新建仓库）。
-2. **Owner**（所有者）已经是你了。在 **Repository name**（仓库名称）中输入 `my-page`。
+2. 确认 **Owner**（所有者）是你的个人账号。在 **Repository name**（仓库名称）中输入 `my-page`。
 3. 描述可以留空，也可以写一句，例如“我的第一个网页”。
-4. 选择 **Public**（公开）。第 8 课需要这样设置：免费账号只能从公开仓库发布网页。
-5. 下面的选项保持原样：**Add README**（添加 README）设为 **Off**（关闭），不添加 `.gitignore`，也不添加许可证。你的项目已经有了历史记录。只要选了其中任何一项，GitHub 就会另外开始一段历史记录，并拒绝你的第一次推送（push）。
-6. 点击 **Create repository**（创建仓库）。
+4. 这个练习项目选择 **Public**（公开）。使用 GitHub Free 时，第 8 课需要公开仓库。任何人都能看到你推送的内容。
+5. 不使用模板，也不让 GitHub 生成文件。把 **Add README**（添加 README）设为 **Off**（关闭），不添加 `.gitignore` 或许可证。添加其中任何一个文件都会另起一段历史。
+6. 如果页面让你选择哈希算法，选择与本地仓库相同的格式。这里默认是 **SHA-1**。两边的格式必须一致，创建后无法更改。
+7. 点击 **Create repository**（创建仓库）。
 :::
 
 ::: figure id=fig-07-2
-在 GitHub 的“Create a new repository”（创建新仓库）页面上要填写的内容（简化示意图，真实的页面上还有几个其他选项）。把它命名为 `my-page`，设为公开，README 保持关闭，然后创建。
+这张“Create a new repository”（创建新仓库）页面的简图标出了创建 `my-page` 时的几个选项。核对所有者，选择公开，保持仓库为空。实际页面上可能还有其他选项。
 :::
 
 <!-- replay:
 gh-new-repo your-username/my-page
 -->
 
-GitHub 会显示一个顶部写着“Quick setup”（快速设置）的页面，上面有你的新仓库的地址。确认选中的是 **HTTPS**，然后点击地址右边的复制图标，复制这个地址。它看起来像 `https://github.com/your-username/my-page.git`。在它下面，GitHub 列出了一些命令，那是给以前做过这件事的人准备的。你用不着它们：这一课会带你一条一条地完成你需要的命令。先不要关闭这个页面。
+在新仓库页面找到“Quick setup”（快速设置），选中 **HTTPS**。显示的地址应该类似 `https://github.com/your-username/my-page.git`，其中的用户名是你自己的。先不要关闭这个页面。你在本机已经有一个仓库了，跳过 GitHub 在地址下方建议的命令。
 
 ::: pitfall
-**公开就是公开。**任何人都能看到你推送到公开仓库的所有内容，包括它的全部历史记录。千万不要把密码、密钥或私人文件放进去。
+**第一次公开推送前，先检查历史。**任何人都能看到旧版文件、提交信息、姓名和邮箱地址。即使后来删除了文件，历史里仍有早先的副本。在本机运行 `git log -m -p main` 查看改动，包括合并时所做的修改。同一个合并提交可能出现两次，分别与两个父提交对照。如果日志占满屏幕，按 <kbd>Space</kbd>（空格键）翻页，按 <kbd>q</kbd> 退出。若有任何一次提交中含有密码、私钥或私人文件，先不要推送。如果已经分享过这些内容，请参阅[敏感数据处理方法](troubleshooting_ZH.html#sensitive)。
+
+还要在本机运行 `git log --format="%h %ae %ce" main`。输出只供你自己查看。每行依次列出简短的哈希值（hash）、作者邮箱和提交者邮箱。对于练习中你自己做的提交，两列邮箱都应该是第 2 课设置的 GitHub 私密地址（noreply 地址）。只要有一列出现不想公开的地址，就要[先更正历史再推送](troubleshooting_ZH.html#email-private)。
 :::
 
 ## 把你的仓库连接到 GitHub {#remote}
 
-在 VS Code 中用 **File**（文件）> **Open Recent**（打开最近的文件）打开 `my-page`，然后打开一个终端（terminal）。把新的远程仓库告诉你的仓库：输入 `git remote add origin `（末尾有一个空格），粘贴你复制的地址（用第 2 课学过的快捷键：Windows 上是 <kbd>Ctrl</kbd>+<kbd>V</kbd>，Linux 上是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>，Mac 上是 <kbd>Cmd</kbd>+<kbd>V</kbd>），然后按 <kbd>Enter</kbd>。下面这个框没有**复制**按钮，因为地址里必须是你自己的用户名：
+在 Quick setup 页面上，点击 HTTPS 地址旁边的复制图标。回到 `my-page` 的终端。如果你已经关闭了项目，用 **File**（文件）> **Open Recent**（打开最近的文件）重新打开它，再打开新终端。输入 `git remote add origin`，加一个空格，粘贴刚才复制的地址，然后按 <kbd>Enter</kbd>。粘贴时，Windows 上按 <kbd>Ctrl</kbd>+<kbd>V</kbd>，Linux 上按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>，Mac 上按 <kbd>Cmd</kbd>+<kbd>V</kbd>。下面的框没有**复制**按钮，因为地址里必须是你自己的用户名。
 
 ```terminal nocopy
 $ git remote add origin https://github.com/your-username/my-page.git
 ```
 
-`git remote add` 给这个地址起了一个简短的名字。`origin` 是大家通用的名字，指的是“GitHub 上的那份主副本”。检查一下：
+`git remote add` 把地址保存在本机，给它起了个惯用的名字 `origin`。这时还没有发送任何内容。检查一下保存的地址。
 
 ```terminal
 $ git remote -v
@@ -64,35 +69,37 @@ origin	https://github.com/your-username/my-page.git (fetch)
 origin	https://github.com/your-username/my-page.git (push)
 ```
 
-获取提交（`fetch`）和推送提交（`push`）用的是同一个地址。
+这里，获取（`fetch`）和推送（`push`）提交用的是同一个地址。继续操作前，确认两行里都是你自己的用户名和 `my-page`。
 
 ::: trouble
-**`error: remote origin already exists`**（错误：远程仓库 origin 已经存在）。你已经添加过它了。用 `git remote -v` 检查地址。如果地址不对，就用 `git remote set-url origin https://github.com/your-username/my-page.git` 改正，其中的地址要换成你自己的。
+**`error: remote origin already exists`**（名为 origin 的远程仓库已经存在）。先运行 `git remote -v`。如果两行地址都对，继续即可。如果是这次练习的地址输错了，就用 `git remote set-url origin https://github.com/your-username/my-page.git` 改正，其中的地址要换成你自己的，然后再核对一次。如果看到陌生的项目，先停下来确认打开的文件夹是否正确，暂时不要改设置。
 :::
 
 ## 发送你的提交：git push {#push}
 
-第一次推送时，Git 需要确认你有权限写入这个仓库，所以会要求你登录 GitHub。先阅读你所用系统的标签页，然后再输入命令。你登录的时候，终端会一直等着，这是正常的。
+第 2 课设置的姓名和邮箱用来标明提交者的身份。推送时，GitHub 还要单独确认是哪个账号在操作、这个账号能否写入该仓库。如果 Git 已经有[有效的登录凭据](https://docs.github.com/zh/get-started/git-basics/caching-your-github-credentials-in-git)（credential），推送可能直接完成。否则终端会等你登录。
+
+运行命令前先读你所用系统的标签页。提示文字可能略有不同。只批准自己发起的登录请求。确认登录页面位于 `github.com`，核对 GitHub 账号、应用名称和申请的权限。如果需要双重身份验证，请按提示完成。
 
 :::: tabs
 ::: tab Windows
-会打开一个 **Git Credential Manager** 的窗口，标题是“Connect to GitHub”（连接到 GitHub）。点击 **Sign in with your browser**（使用浏览器登录）。浏览器会打开 GitHub：如果要求登录，就登录，然后点击绿色按钮，授权（authorise）Git Credential Manager。浏览器显示你已经登录后，回到 VS Code。Git 会记住这次登录，所以你只需要做一次。
+使用 **Git Credential Manager** 时，可能会看到“Connect to GitHub”（连接到 GitHub）窗口。点击 **Sign in with your browser**（使用浏览器登录）。如果 GitHub 要求登录，就按提示登录，核对后再授权（authorise）Git Credential Manager。浏览器确认登录成功后，回到 VS Code。Git Credential Manager 通常会记住这次登录。
 
-如果好像什么都没发生，这个窗口可能被 VS Code 挡住了：在任务栏上找找它。如果 VS Code 显示的是“The extension 'GitHub' wants to sign in using GitHub”（扩展“GitHub”想要使用 GitHub 登录），就点击 **Allow**（允许），然后像在 Mac 上一样继续操作。
+如果窗口被挡住了，在任务栏上找一找。如果 VS Code 提示“The extension 'GitHub' wants to sign in using GitHub.”（扩展“GitHub”想要使用 GitHub 登录。），点击 **Allow**（允许），再按 macOS 标签页的说明继续。
 :::
 ::: tab macOS
-VS Code 会显示一条消息：“The extension 'GitHub' wants to sign in using GitHub.”（扩展“GitHub”想要使用 GitHub 登录。）点击 **Allow**（允许）。浏览器会打开 GitHub：如果要求登录，就登录，然后点击绿色按钮，授权（authorise）Visual Studio Code。如果浏览器询问是否打开 VS Code，就同意。macOS 会把这次登录保存在钥匙串（keychain）里，所以你只需要做一次。
+VS Code 可能会提示“The extension 'GitHub' wants to sign in using GitHub.”（扩展“GitHub”想要使用 GitHub 登录。）点击 **Allow**（允许）。如果浏览器里的 GitHub 要求登录，就按提示登录，核对后再授权（authorise）Visual Studio Code。如果浏览器询问是否返回 VS Code，选择允许。
 
-如果没有出现任何消息，而推送已经完成，那说明你之前已经登录过了。
+如果你已经在使用单独的 Git 凭据管理工具，也可能看到那个工具的登录窗口。
 :::
 ::: tab Linux
-VS Code 会显示一条消息：“The extension 'GitHub' wants to sign in using GitHub.”（扩展“GitHub”想要使用 GitHub 登录。）点击 **Allow**（允许）。浏览器会打开 GitHub：如果要求登录，就登录，然后点击绿色按钮，授权（authorise）Visual Studio Code。如果浏览器询问是否打开 VS Code，就同意。VS Code 会记住这次登录。
+VS Code 可能会提示“The extension 'GitHub' wants to sign in using GitHub.”（扩展“GitHub”想要使用 GitHub 登录。）点击 **Allow**（允许）。如果浏览器里的 GitHub 要求登录，就按提示登录，核对后再授权（authorise）Visual Studio Code。如果浏览器询问是否返回 VS Code，选择允许。
 
-如果 VS Code 警告“An OS keyring couldn't be identified”（无法识别操作系统的密钥环），就点击 **Use weaker encryption**（使用较弱的加密）。如果没有出现任何消息，而推送已经完成，那说明你之前已经登录过了。
+如果出现“An OS keyring couldn't be identified”（无法识别操作系统的密钥环），先别保存凭据。请勿选择 **Use weaker encryption**（使用较弱的加密）。解锁桌面环境的密钥环，或按 [VS Code 密钥环设置说明](https://code.visualstudio.com/docs/configure/settings-sync)进行配置。重新启动 VS Code 后再试。
 :::
 ::::
 
-现在输入这个命令。它的意思是“把我的 `main` 分支（branch）发送到 `origin`”：
+现在把 `main` 推送到 `origin`。这会包括已并入 `main` 的旧提交，连第 6 课解决冲突时没选用的版本也在历史里。未提交的改动和其他分支独有的提交仍留在本机。
 
 ```terminal
 $ git push -u origin main
@@ -108,46 +115,48 @@ To https://github.com/your-username/my-page.git
 branch 'main' set up to track 'origin/main'.
 ```
 
-登录之后，推送就会完成，并显示上面这段输出。它的意思是：
+推送成功后，重点看输出的最后几行。
 
-- 前几行在清点、打包你的提交（“objects”是 Git 存储的一块块数据），然后把它们发送出去。你看到的数字会不一样。
-- `To https://github.com/...` 表示它们被发送到了哪里。
-- `* [new branch] main -> main`：GitHub 现在也有了一个 `main` 分支。
-- `branch 'main' set up to track 'origin/main'`（分支 'main' 已设置为跟踪 'origin/main'）：这是 `-u` 的作用。`origin/main` 是你的电脑对 GitHub 上 `main` 所在位置的记录；Git 每次和 GitHub 通信时都会更新它。这里的“跟踪”（track）是指，你的 `main` 现在和它配成了一对，所以直接运行 `git push`（以及以后的 `git pull`）时，Git 就知道该去哪里。
+- Git 清点、打包并发送**对象**（objects）。示例中有 10 次提交、10 个不同的文件版本（8 个 HTML 版本和 2 个 CSS 版本），还有 9 份不同的文件夹快照（snapshot），合计 29 个对象。为什么只有 9 份文件夹快照？因为第 6 课最后一次合并得到的文件与 `new-heading` 中的完全相同，所以直接沿用了那份快照。你看到的数字可能不同。
+- `To https://github.com/...` 表示发送的目的地。
+- `* [new branch] main -> main` 表示这次推送在 GitHub 上创建了名为 `main` 的分支。
+- `branch 'main' set up to track 'origin/main'`（分支 main 已设置为跟踪 origin/main）说明 `-u` 设置好了**上游分支**（upstream）。它把你的 `main` 和 `origin/main` 配成一对。按本课的设置，在 `main` 上直接运行 `git push` 或 `git pull` 就可以了，无须再输入远程仓库名和分支名。
+
+像这样推送成功后，Git 会更新本机的 `origin/main` 记录。从 `origin` 获取或拉取 `main` 上的改动时，也会更新这条记录。单独运行 `git status` **不会**联系 GitHub。
 
 ::: trouble
-**VS Code 顶部出现一个输入框，或者终端里出现提示，要你输入用户名或密码。**浏览器登录没有完成，可能是因为你点了 **Cancel**（取消）。按 <kbd>Esc</kbd>（在终端里按 <kbd>Ctrl</kbd>+<kbd>C</kbd>），再运行一次 `git push -u origin main`，然后点击 **Allow**。如果终端又来询问，就把它关掉（点垃圾桶图标），用 **Terminal**（终端）> **New Terminal**（新建终端）打开一个新终端，再推送一次。千万不要在那里输入你的 GitHub 密码：GitHub 会拒绝它，并显示 `Support for password authentication was removed`（已移除对密码认证的支持）。如果你用的不是 VS Code 的终端，请看下面的“从其他终端登录”一节。
+**VS Code 顶部的输入框或终端要求输入用户名或密码。**不要在 Git 的提示符（prompt）下输入 GitHub 账号密码。通过 HTTPS 使用 Git 时，GitHub 已不再接受账号密码。在 VS Code 的输入框中按 <kbd>Esc</kbd>，或在终端按 <kbd>Ctrl</kbd>+<kbd>C</kbd>，取消输入。用 **Terminal**（终端）> **New Terminal**（新建终端）打开新终端，再试一次 `git push -u origin main`。如果浏览器仍然没有打开，请看下文的“从其他终端登录”。
 
-**`Repository not found`**（找不到仓库）。地址错了（里面写的是不是 `your-username`，而不是你自己的用户名？），或者这个仓库不存在。把 `git remote -v` 显示的地址和 GitHub 上的地址对比一下，然后用 `git remote set-url` 改正（见上文）。
+**`Repository not found`**（找不到仓库）。先确认你登录的账号能在浏览器里打开这个仓库，再把 `git remote -v` 的输出和仓库的 HTTPS 地址对照。如果里面还写着 `your-username`，按上文用 `git remote set-url` 改正。账号无权访问仓库时，也可能出现这条消息。
 
-**`Permission to your-username/my-page.git denied to ...`**（拒绝了 ... 对 your-username/my-page.git 的访问权限），或者 **`The requested URL returned error: 403`**（请求的 URL 返回了错误 403）。Git 用另一个 GitHub 账号登录了，也就是“denied to”后面写的那个账号。删除保存的登录信息：在 Windows 上，在开始菜单中搜索并打开 **Credential Manager**（凭据管理器），在 **Windows Credentials**（Windows 凭据）下删除 `git:https://github.com` 这一项；在 macOS 上，打开 **Keychain Access**（钥匙串访问）应用，删除 `github.com` 这一项；在 VS Code 中，点击左侧竖栏底部的 **Accounts**（账户）图标，然后退出登录。之后再推送一次，用你自己的账号登录。
+**`Permission to your-username/my-page.git denied to ...`**（拒绝该账号访问仓库）或 **`The requested URL returned error: 403`**（请求的 URL 返回错误 403）。检查仓库地址和[写入权限](troubleshooting_ZH.html#denied)。如果有“denied to”，核对后面列出的账号。仅凭 403 无法断定原因。若账号不对，先[确认是哪个工具处理了登录](troubleshooting_ZH.html#password)，再做修改。如果是 VS Code，点击 **Accounts**（账户）退出那个账号。如果是 Windows 上保存的 Git 登录凭据，打开 **Credential Manager**（凭据管理器）> **Windows Credentials**（Windows 凭据），只删除账号错误的那条 GitHub 记录。其他项目可能共用这条记录。然后用拥有这个项目的账号重试。
 
-**`error: src refspec main does not match any`**（错误：源引用 main 没有匹配到任何内容）。你没有叫 `main` 的分支。运行 `git branch`：如果你的分支叫 `master`，就用 `git branch -M main` 给它改名，然后再推送一次。
+**`error: src refspec main does not match any`**（找不到匹配的源引用 main）。Git 没找到可推送的本地 `main` 分支。在 `my-page` 里运行 `git status` 和 `git branch`。如果没有提交，检查打开的项目是否正确，第 3 课是否已经完成。如果当前分支叫 `master`，历史记录也符合预期，并且没有 `main`，就用 `git branch -m main` 改名后重试。
 
-**`! [rejected] main -> main (fetch first)`**（被拒绝：请先获取）。GitHub 上的仓库不是空的，比如因为当时 **Add README** 是打开的。运行 `git pull origin main --allow-unrelated-histories`，关闭随后打开的提交信息标签页，然后再运行一次 `git push -u origin main`。现在你的项目里有了 GitHub 生成的 `README.md`：到下面的“添加 README”一节时，把它的内容替换成那里给出的内容。
+**`! [rejected] main -> main (fetch first)`**（推送被拒绝，请先获取）。检查仓库地址，在 GitHub 上查看 `main`。如果上面只有这次练习时误加的 README，两个仓库的历史就各有一个起点。请按[合并无关历史的示例](troubleshooting_ZH.html#unrelated)先核对再合并。到下文添加 README 时，直接编辑已有的文件，输出会和示例有所不同。如果 GitHub 上还有别的内容，请先停下来，[查明推送被拒绝的原因](troubleshooting_ZH.html#sync)。不要强制推送。
 
-**`GH007: Your push would publish a private email address`**（你的推送会公开一个设为不公开的邮箱地址）。你的提交里用的是你的真实邮箱地址，而你的 GitHub 设置会保护这个地址。先设置私密地址（第 2 课第 5 步）。然后查看哪些提交带有你的真实地址：`git log --format="%h %ae"`。如果只有最新的那个提交带有它，就运行 `git commit --amend --reset-author --no-edit`，然后再推送一次。如果更早的提交也带有它，只修改上一次提交（amend）是不够的：GitHub 只检查最新的提交，所以推送会成功，而你的地址会随着那些更早的提交被公开。改写旧的提交属于高级操作。如果你不介意这个地址在那些提交里公开，就在 GitHub 的邮箱设置中取消勾选 **Block command line pushes that expose my email**（阻止会暴露我的邮箱地址的命令行推送），推送，然后再把它勾选上。
+**`GH007: Your push would publish a private email address`**（推送会公开已设为私密的邮箱地址）。请保留这项保护。[GitHub 的检查](https://docs.github.com/zh/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address)只看最新一次提交的作者邮箱。更早的提交和提交者邮箱仍可能暴露你的地址。按第 2 课第 5 步更正设置，再[检查并修正受影响的提交](troubleshooting_ZH.html#email-private)。只改设置不会改变已有的提交。
 :::
 
 ## 在 GitHub 上查看你的项目 {#look}
 
 ::: where github
-刷新你的仓库页面 `https://github.com/your-username/my-page`。你会看到：
+刷新仓库页面 `https://github.com/your-username/my-page`，其中的用户名换成你自己的。确认文件列表上方选中的是 `main`。
 
-- 你的文件列表：`index.html` 和 `style.css`；
-- 列表上方是你最近一次提交的提交信息，以及提交的数量。点击这个数字，就能像 `git log` 那样看到你的全部历史记录；
-- 点击 `index.html`，就能在 GitHub 上阅读它。
+- 文件列表中应该有 `index.html` 和 `style.css`。
+- 在列表上方找到最近的提交和查看提交历史的链接。点开链接，像查看 `git log` 一样找出第 6 课分别修改标题的那两次提交。
+- 回到文件列表，点击 `index.html` 阅读 HTML 代码。第 8 课再把它发布成网站。
 
-GitHub 还会建议你 **Add a README**（添加 README）。不要点它：下一步你会从自己的电脑上添加一个。
+GitHub 可能还会建议你 **Add a README**（添加 README）。不要点它：下一步你会从自己的电脑上添加一个。
 :::
 
-你在电脑上提交的所有内容，现在也都在 GitHub 上了，连同全部历史记录。
+网页上的标题采用了其中一个版本。你刚刚推送的历史则包含这两个版本。
 
 ## 添加 README {#readme}
 
-**README** 是一个介绍项目的文件。GitHub 会把它显示在仓库首页的文件列表下方。它的文件名通常是 `README.md`；`.md` 表示它是用 **Markdown** 写的，也就是带有少量格式符号的纯文本：`#` 表示标题。
+**README** 用来介绍项目。GitHub 会把它显示在仓库首页的文件列表下方。文件名通常是 `README.md`。扩展名 `.md` 表示 **Markdown**，一种用简单符号设置格式的纯文本。例如，在行首写一个 `#`，后面加一个空格，就能把这一行设为标题。
 
-在 VS Code 中创建 `README.md`，和 `index.html` 放在一起：
+在 VS Code 中创建 `README.md`，和 `index.html` 放在同一个文件夹里。保存文件，暂存后提交。
 
 ```file README.md
 # My page
@@ -174,7 +183,7 @@ Your branch is ahead of 'origin/main' by 1 commit.
 nothing to commit, working tree clean
 ```
 
-“ahead of 'origin/main' by 1 commit”（比 'origin/main' 领先 1 个提交）：就你的电脑所知，GitHub 上还缺你的一个提交。把它推送上去。因为之前用过 `-u`，现在直接运行 `git push` 就够了：
+为什么工作区干净，同时又显示“ahead of 'origin/main' by 1 commit”（比 origin/main 领先 1 个提交）？因为改动都已经提交了。示例中，`main` 移到了 `315e479`，而 `origin/main` 仍指向 `10984c7`。无论改了多少个文件，两者相差的都是**一次提交**。上游分支已经设置好，直接运行 `git push` 就能推送这次提交。
 
 ```terminal
 $ git push
@@ -193,22 +202,24 @@ Your branch is up to date with 'origin/main'.
 nothing to commit, working tree clean
 ```
 
-`10984c7..315e479 main -> main` 表示 GitHub 上的 `main` 从你原来最新的那个提交移到了新的提交。“up to date with 'origin/main'”（与 'origin/main' 一致）：就你的电脑所知，GitHub 上的提交和你的一样。刷新 GitHub 上的页面：你的 README 出现在文件列表下方。
+`10984c7..315e479 main -> main` 表示 GitHub 上的 `main` 移到了添加 README 的那次提交。“up to date with 'origin/main'”（与 origin/main 一致）表示本地 `main` 和 `origin/main` 现在指向同一个提交。再看 `Writing objects`（正在写入对象）。这次只发送了 3 个新对象，分别是 README 的内容、更新后的文件夹快照和这次提交。刷新仓库页面，检查文件列表下方是否出现了 README。
 
-VS Code 窗口底部的状态栏也会用箭头和数字显示同样的信息。在本系列中，请在终端里推送和拉取（pull），不要用 VS Code 的 **Sync Changes**（同步更改）按钮，这样你看到的内容才会和课程一致。
+VS Code 的状态栏也可以显示待拉取和待推送的提交数。本系列请用终端操作。VS Code 的 [**Sync Changes**](https://code.visualstudio.com/docs/sourcecontrol/repos-remotes)（同步更改）按钮会先拉取，成功后再推送。这里我们只想推送。
 
 ::: keyidea
-**经常提交，完成时推送。**提交只保存在你的电脑上。只有推送之后，它才有了备份，别人也才能看到它。
+**先在本机提交，再推送要分享的内容。**在 GitHub 上找到那次提交，就能确认它已送达。还没提交的文件和改动需要另外备份。
 :::
 
 ## 从其他终端登录 {#gh}
 
-如果你在 VS Code 之外的终端里输入命令，VS Code 就没法帮你登录。最简单的办法是使用 VS Code 的终端，就像本系列的其他部分那样。你可能根本用不到这一节：
+如果你一直用 VS Code 的终端，而且推送成功了，可以跳过这一节。在 VS Code 之外的终端中，Git 可能使用不同的登录方式。
 
-- 在 Windows 上，无论用哪个终端，Git Credential Manager 都能帮你登录。
-- 在 Mac 上，你在 VS Code 终端里完成的登录保存在钥匙串里，所以在“终端”（Terminal）应用中也能用。
+- 如果两个终端用的是同一套 Git，都配置了 Git Credential Manager，通常就能在两个终端里用它登录。
+- 即使在 Mac 上，单独登录了 VS Code，也不能保证其他终端里的 Git 能用上这份凭据。
 
-否则（多半是在 Linux 上），请按照 [github.com/cli/cli](https://github.com/cli/cli#installation) 上的说明安装 **GitHub CLI**。（在 Mac 上，只有安装了 Homebrew，`brew install gh` 才能用；如果终端显示 `command not found: brew`（找不到命令：brew），就改用那个页面上的 macOS 安装程序。）然后运行：
+想在其他终端中通过浏览器登录，可以按 [github.com/cli/cli](https://github.com/cli/cli#installation) 中适用于你系统的说明安装 **GitHub CLI**。在 Mac 上，安装了 Homebrew 才能运行 `brew install gh`。如果看到 `command not found: brew`（找不到命令 brew），就在这个页面选另一种 macOS 安装方式。
+
+请使用自己掌控的电脑和账号，登录前确认系统能正常安全地保存凭据。如果系统的凭据存储服务不可用，[GitHub CLI](https://cli.github.com/manual/gh_auth_login) 可能把访问令牌（token）保存为明文文件。确认后运行下面的命令。
 
 ```terminal norun
 $ gh auth login
@@ -223,43 +234,47 @@ Press Enter to open https://github.com/login/device in your browser...
 ✓ Logged in as your-username
 ```
 
-用方向键和 <kbd>Enter</kbd> 选择上面显示的答案。gh 打印的内容可能会比这里多几行；重要的是最后一行 `✓ Logged in as your-username`（已作为 your-username 登录）。浏览器打开后，输入终端里显示的 8 个字符的代码，然后点击 **Continue**（继续），再点击绿色按钮授权 GitHub CLI。手动输入代码比复制更省事：在终端里，<kbd>Ctrl</kbd>+<kbd>C</kbd> 会取消命令。之后，Git 每次推送都会使用这次登录。
+用方向键和 <kbd>Enter</kbd> 选择示例中的选项。选择 **HTTPS**，为 Git 配置身份验证时选 **Yes**（是）。在 `https://github.com/login/device` 输入**你自己刚刚运行的命令**显示的一次性代码，不要输入示例中的代码或别人发给你的代码，也不要把代码发给别人。点击 **Continue**（继续），核对账号和权限后，授权 GitHub CLI。
+
+回到终端。不同版本的提示可能略有差异，请找一下 `✓ Logged in as your-username`（已登录为 your-username），确认显示的是你自己的用户名。如果你是因为推送失败才来到这里，回到 `my-page` 重试推送。单独登录不会发送任何提交。
 
 ## 小结 {#summary}
 
-- **远程仓库**是你的仓库的另一份副本。`origin` 是 GitHub 上那份副本的常用名字。
-- 如果你已经有了一个项目，就把 GitHub 上的仓库创建成**空的**。
-- `git remote add origin URL` 把两者连接起来，只需要做一次。第一次用 `git push -u origin main` 发送 `main`；之后，用 `git push` 就够了。
-- `git status` 会告诉你，你是**领先于** GitHub（有提交要推送），还是和它**一致**。
-- 第一次推送时，GitHub 需要你通过浏览器登录，而不是输入你的密码。
+- **远程仓库**是和本地仓库交换提交的另一个仓库。本例中你给它取名为 `origin`。
+- 这个项目要从一个**空的** GitHub 仓库开始。公开前先检查文件和历史。
+- `git remote add origin URL` 把地址保存在本机。第一次用 `git push -u origin main`。设置好跟踪关系后，在这个项目的 `main` 上运行 `git push` 即可。
+- `git status` 比较的是 `main` 和本机的 `origin/main` 记录。可能的结果有**领先**、**落后**、**一致**，或双方各有新的提交。
+- 需要登录时，按提示通过浏览器登录。不要在 Git 的提示符下输入 GitHub 账号密码。
 
 | 命令 | 作用 |
 |---|---|
+| `git log -m -p main` | 查看 `main` 的改动，包括合并时的修改 |
+| `git log --format="%h %ae %ce" main` | 在本机列出简短的哈希值和两列邮箱地址 |
 | `git remote add origin URL` | 把你的仓库连接到一个名为 `origin` 的远程仓库 |
 | `git remote -v` | 显示你的远程仓库及其地址 |
 | `git push -u origin main` | 把 `main` 发送到 GitHub，并记住它要发往哪里 |
-| `git push` | 把你的新提交发送到 GitHub |
+| `git push` | 在本例中，把当前分支上的新提交推送到 GitHub |
 
 ## 自测题 {#quiz}
 
 ```quiz
 ? `origin` 是什么？
 - [ ] 一个特殊的分支
-- [x] 你的远程仓库的简短名字，也就是你的仓库在 GitHub 上的那份副本
+- [x] 你为 GitHub 上的远程仓库取的简称
 - [ ] 仓库里的第一个提交
 > `origin` 只是一个地址的昵称，由 `git remote add` 设置。它只是惯用的名字，不是规定。
 
 ? 在这里，为什么新的 GitHub 仓库要在不带 README 的情况下创建？
 - [ ] 公开仓库里不允许有 README
-- [x] 你的项目已经有了历史记录；在 GitHub 上创建的 README 会开始另一段历史，你的第一次推送就会被拒绝
+- [x] 在那里添加 README 会在 `main` 上另起一段历史，导致第一次推送被拒绝
 - [ ] README 会让仓库变成私有的
-> 如果你是在 GitHub 上新建一个项目，添加 README 没有问题。如果你要上传一个已有的项目，就从一个空仓库开始。
+> 正常推送时，Git 不会用本地历史覆盖 GitHub 的 `main` 上与它无关的提交。第一次推送完成后就可以添加 README。
 
-? `git status` 显示“Your branch is ahead of 'origin/main' by 2 commits”。这是什么意思？
+? `git status` 显示“Your branch is ahead of 'origin/main' by 2 commits”（当前分支比 origin/main 领先 2 个提交）。这是什么意思？
 - [ ] GitHub 上有两个你没有的提交
-- [x] 你有两个提交还不在 GitHub 上；`git push` 会把它们发送过去
+- [x] 你的本地分支比 `origin/main` 记录的历史多两个提交
 - [ ] 你有两个文件没有保存
-> “ahead”（领先）表示你有 GitHub 没有的提交。反过来，“behind”（落后）表示 GitHub 上有你还没有的提交；`git pull`（第 9 课）会把它们带过来。
+> `git status` 比较的是本机的两条记录。上次更新记录后，队友也许又推送了改动。第 9 课会介绍怎样取回这些改动。
 
 ? 你提交了一个修改，但没有推送。它在 GitHub 上吗？
 - [ ] 在，提交会自动发送到 GitHub

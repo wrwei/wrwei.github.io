@@ -1,6 +1,6 @@
 ---
 title: 问题排查
-lead: 新手最常遇到的报错和提示信息，按你当时在做的事情分组，每一条都说明它是什么意思、怎样解决。在本页搜索你看到的消息中的几个词就能找到它（按 Ctrl+F，Mac 上按 Cmd+F）。
+lead: 查找 Git 的报错或症状。先确认当前状态，再选择保留工作成果的处理办法。
 ---
 
 <!-- replay:
@@ -13,56 +13,58 @@ git config --global pull.rebase false
 
 ## 先做这几件事 {#first}
 
-1. **把整条消息读完。**Git 常常会明确告诉你该怎么做，写在以 `hint:` 开头的行里，或者写在括号里。
-2. **运行 `git status`。**它会告诉你现在在哪里、哪些东西有改动、Git 正在等你做什么。
-3. **用 `pwd` 检查所在的文件夹。**很多问题都是因为在错误的文件夹里运行了命令。
-4. **别慌。**你提交过的工作几乎总能找回来（第 11 课）。在弄清楚出了什么问题之前，不要使用你不理解的命令，尤其是带有 `--force` 或 `--hard` 的命令。
+1. **读完整条消息。**以 `hint:` 开头的行常会提示下一步该做什么。
+2. **运行 `git status`。**查看当前分支、已暂存的文件和未完成的操作。
+3. **用 `pwd` 检查所在的文件夹。**修改文件前先确认路径。
+4. **备份需要保留的成果。**[第 11 课](lesson_11_ZH.html)介绍如何在本机记录还在时找回提交。Git 可能没有保存你尚未存盘的编辑或未跟踪的文件。遇到不熟悉的 `--force` 或 `--hard` 选项，先停下来。
 
-下面的终端框显示的是 Git 2.56 对所示命令的输出；GitHub 的消息则按 GitHub 显示的原样引用。你电脑上的哈希值、路径和名称会有所不同，较旧版本的 Git 对个别行的措辞也可能不一样。如果你的电脑设置为中文，Git 可能会用中文显示部分消息，而本页写的是英文原文。这时，在命令前面加上 `LANG=C` 再运行一次（例如 `LANG=C git status`），就能看到英文的消息，再在本页搜索其中的几个词即可。
+终端框展示的是**不同问题的示例**。只看与你情况相符的那一条，按顺序执行所有命令可能会改动你的项目。消息以英文显示，尽量采用 Git 2.56 的措辞。名称、哈希值和细节可能不同。在 Git Bash、macOS 或 Linux 的终端里，`LC_ALL=C git status` 可以让这一次的状态报告用英文显示。不要为了看英文提示而重复运行会修改文件的命令。
 
 ## 在终端中 {#terminal}
 
-### `git: command not found`，或 "'git' is not recognized"
+### `git: command not found`，或 "'git' is not recognized" {#git-not-found}
 
-终端找不到 Git。把 VS Code 完全关闭，再重新打开：终端只有在启动时，才会发现新安装的程序。在 Windows 上，检查终端是不是 Git Bash（提示符里显示 `MINGW64`；第 2 课第 4 步）。如果还是不行，就重新安装 Git。在中文版 Windows 上，这条消息会以中文显示，例如 `无法将“git”项识别为 cmdlet、函数、脚本文件或可运行程序的名称` 或 `'git' 不是内部或外部命令，也不是可运行的程序`。
+完全退出 VS Code 后重新打开，启动新终端。原来的终端可能还在使用安装 Git 之前的搜索路径。在 Windows 上，从终端菜单选择 **Git Bash**（第 2 课第 4 步）。在 VS Code 内外的终端分别运行 `git --version`。如果只有外面的终端能找到 Git，检查终端配置和 PATH。如果都找不到，回到[第 2 课](lesson_02_ZH.html)检查安装。中文版 Windows 的提示可能是“无法将 ‘git’ 项识别为 cmdlet、函数、脚本文件或可运行程序的名称”。
 
 ### 你的 Git 版本低于 2.28 {#old-git}
 
-`git --version` 显示的版本号低于 2.28。旧版本会忽略 `init.defaultBranch` 设置，所以你的分支会叫 `master` 而不是 `main`，有些消息也和课程里的不一样。请更新 Git：
+运行 `git --version`。本系列用到的 `init.defaultBranch` 设置需要 Git 2.28 或更高版本。较旧的版本可能会把新仓库的初始分支命名为 `master`。请按操作系统选择更新方式。
 
-- **Windows：**重新下载并安装最新版的 Git for Windows（第 2 课第 3 步）。
-- **macOS：**Apple 的 Git 是随命令行工具（Command Line Tools）一起提供的。如果它们有更新，就在 **System Settings**（系统设置）> **General**（通用）> **Software Update**（软件更新）中安装。如果你的 Mac 太旧，没法通过这种方式得到较新的 Git，就从 [git-scm.com/install/mac](https://git-scm.com/install/mac) 安装 Git。
-- **Linux：**在 Ubuntu 上，Git 维护者提供的软件源里有最新版本：先运行 `sudo add-apt-repository ppa:git-core/ppa`，然后运行 `sudo apt update` 和 `sudo apt install git`。
+- **Windows** 按第 2 课第 3 步的方法更新 Git for Windows。
+- **macOS** 在 **System Settings**（系统设置）> **General**（通用）> **Software Update**（软件更新）中检查命令行工具（Command Line Tools）的更新。其他安装方法见 [Git 的 macOS 安装指南](https://git-scm.com/install/mac)。
+- **Linux** 先用发行版自带的软件包管理器。[Git 的 Linux 安装指南](https://git-scm.com/install/linux)按发行版列出了可选方法。
 
-如果你已经建好了 `my-page`，而它的分支叫 `master`，就在 `my-page` 里用 `git branch -M main` 给它改名。
+新开一个终端核对版本。更新 Git 后，已有分支的名字不会改变。在新建且还没分享过的 `my-page` 项目里，如果 `git status` 显示你正处于 `master` 分支，用 `git branch -m main` 将它改名。如果 `main` 已存在，先停下来用 `git branch -v` 查看。强制改名可能会覆盖另一个分支。
 
-### 最下面一行显示 `:` 或 `(END)`，终端不理会你输入的命令
+### 最下面一行显示 `:` 或 `(END)`，终端不理会你输入的命令 {#pager}
 
 输出比屏幕还长，所以 Git 一屏一屏地显示它。按 <kbd>Space</kbd> 查看更多，或者按 <kbd>q</kbd> 退出。
 
-### 一个奇怪的界面，左边一列都是 `~`
+### 一个奇怪的界面，左边一列都是 `~` {#vim}
 
-Git 打开了文本编辑器 Vim，通常是要你为一次提交或合并写提交信息，因为你没有设置别的编辑器。要接受这条提交信息并继续，先按 <kbd>Esc</kbd>，再输入 `:wq`，然后按 <kbd>Enter</kbd>。（改为输入 `:q!` 并不能取消合并、拉取或还原：Git 会照样用准备好的提交信息继续下去。要停止合并，按 <kbd>Esc</kbd>，输入 `:cq`，按 <kbd>Enter</kbd>，然后运行 `git merge --abort`。）之后，把 VS Code 设为 Git 的编辑器：`git config --global core.editor "code --wait"`（第 2 课第 6 步）。
+Git 打开了 Vim。若说明正合你意，按 <kbd>Esc</kbd>，输入 `:wq`，再按 <kbd>Enter</kbd> 保存并继续。新提交要先按 <kbd>i</kbd> 输入说明。空说明通常会让这次提交取消。
 
-### 顶部显示 `GNU nano` 的界面
+如需让 Vim 以报错状态退出，按 <kbd>Esc</kbd>，输入 `:cq`，再按 <kbd>Enter</kbd>。检查 `git status`，[合并](#switch-merge)可能仍在进行。`:q!` 会丢弃你在 Vim 里对说明的修改，但 Git 仍可能采用预填的说明。以后想用 VS Code 编辑说明，请看第 2 课第 6 步。
 
-Git 打开了文本编辑器 nano：有些 Linux 系统在没有设置其他编辑器时会使用它。按 <kbd>Ctrl</kbd>+<kbd>X</kbd> 接受这条提交信息并继续。然后按上一条的方法，把 VS Code 设为 Git 的编辑器。
+### 顶部显示 `GNU nano` 的界面 {#nano}
 
-### "hint: Waiting for your editor to close the file..."
+Git 打开了 nano。核对预填的说明，或在注释上方的空行输入说明。按 <kbd>Ctrl</kbd>+<kbd>X</kbd>。若 nano 询问是否保存修改，按 <kbd>Y</kbd>，再按 <kbd>Enter</kbd> 保留原文件名。检查 `git status`。第 2 课第 6 步介绍了如何选用 VS Code。
 
-Git 在 VS Code 中打开了一条提交信息（一个名为 `COMMIT_EDITMSG` 或 `MERGE_MSG` 的标签页），正在等你。检查这条提交信息，然后关闭这个标签页。标签页一关闭，Git 就会继续。
+### "hint: Waiting for your editor to close the file..." {#waiting}
 
-### `error: there was a problem with the editor 'code --wait'`，或 `code: command not found`
+如果按本教程设置了编辑器，请在 VS Code 中找到 `COMMIT_EDITMSG` 或 `MERGE_MSG` 标签页。检查说明，需要时补上，保存并关闭这个标签页。Git 会等你关闭它。
 
-终端无法启动 VS Code。在 macOS 上，打开 VS Code，按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>，然后选择 **Shell Command: Install 'code' command in PATH**（Shell 命令：在 PATH 中安装“code”命令）。在 Windows 上，把 VS Code 完全关闭，再重新打开；如果还是不行，就重新安装 VS Code，并勾选 **Add to PATH**（添加到 PATH）。在 Linux 上，用 VS Code 的 `.deb` 或 `.rpm` 文件重新安装它。如果这是在合并过程中发生的，那么合并还没有完成：等 `code` 可以用了，运行 `git commit`，然后关闭随之打开的标签页。
+### `error: there was a problem with the editor 'code --wait'`，或 `code: command not found` {#code-path}
 
-### 终端卡住了，或显示 `>` 提示符（Mac 上是 `dquote>`）
+在新终端里试一下 `code --version`。在 macOS 上，打开 VS Code，按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>，搜索 **Shell Command**（Shell 命令），选择将 `code` 安装到 PATH 的命令。这里只需要 `code`。重启终端。在 Windows 上检查安装程序的 **Add to PATH**（添加到 PATH）选项。在 Linux 上检查当前安装方式提供的启动命令。[VS Code 命令行指南](https://code.visualstudio.com/docs/configure/command-line)涵盖各个平台。如果编辑器在合并期间启动失败，修复后运行 `git status`。只有在合并仍未结束、所有冲突都已解决并暂存时，才提交。
 
-有命令还在运行，或者你输入了开头的引号 `"`，却没有输入结尾的引号。按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 取消，然后重新输入命令。
+### 终端卡住了，或显示 `>` 提示符（Mac 上是 `dquote>`） {#prompt}
+
+出现续行提示符通常是因为命令还没写完，例如少了右引号。按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 取消这行未完成的输入，然后重新输入。如果命令已经在运行，先查看输出和 `git status`，再决定是否重试。
 
 ## 开始一个项目 {#starting}
 
-### `fatal: not a git repository`
+### `fatal: not a git repository` {#outside}
 
 <!-- replay:
 @cd ~
@@ -73,9 +75,9 @@ $ git status
 fatal: not a git repository (or any of the parent directories): .git
 ```
 
-终端所在的文件夹不是仓库。用 `pwd` 查看你在哪里，然后打开你的项目文件夹：在 VS Code 中选择 **File**（文件）> **Open Folder...**（打开文件夹），再新建一个终端；或者用 `cd` 进入它。只有当你要在这个文件夹里开始一个新项目时，才运行 `git init`。
+Git 在此文件夹及其上级目录中没有找到仓库。用 `pwd` 查看路径，再通过 VS Code 的 **File**（文件）> **Open Folder...**（打开文件夹）打开项目并新建终端，或用 `cd` 切换目录。只有确实要在目标文件夹里开始新项目时才运行 `git init`。
 
-### 在错误的文件夹里运行了 `git init`
+### 在错误的文件夹里运行了 `git init` {#wrong-folder}
 
 **先别动 `.git`。**如果 `Initialized empty Git repository in ...`（已在……中初始化空的 Git 仓库）后面的路径不对，先别运行 `git add` 或 `git commit`。如果看到 `Reinitialized existing Git repository`（重新初始化了已有的 Git 仓库），说明 [Git 找到了已有的仓库](https://git-scm.com/docs/git-init)。删除 `.git` 可能会抹掉以前的工作成果。
 
@@ -83,7 +85,7 @@ fatal: not a git repository (or any of the parent directories): .git
 
 在 VS Code 中打开原本要用的项目文件夹，新建一个终端，再检查一次。如果 Git 显示的正是项目文件夹，而且你确认这就是要用的仓库，先用 `git status` 查看状态再继续。如果 Git 提示 `not a git repository`（不是 Git 仓库），只有在这里新建项目时才初始化。如果 Git 显示的是别的文件夹，或者你拿不准，就保持 `.git` 原样，请熟悉 Git 的人和你一起核对路径。清理前，先把仓库和自己的文件一起备份。
 
-### `Author identity unknown`
+### `Author identity unknown` {#identity}
 
 <!-- replay:
 mkdir -p ~/identity-demo
@@ -122,16 +124,16 @@ Git 无法确定作者信息。这个例子设置了 `user.useConfigOnly`，不�
 
 有些计算机上 Git 能猜出一个地址，**提交会成功**。推送前，在本机用 `git log -1` 检查一下。如果最新一次提交是你本人刚才做的，作者信息有误，而且从未推送或分享过这次提交，先设置好个人信息。用 `git status` 确认没有正在进行的合并，然后运行 `git commit --amend --only --reset-author --no-edit`。这会用一次新提交替换原来的提交，采用更正后的个人信息，并更新作者时间。提交说明和文件内容保持不变。`--only` 让已经暂存的改动留在暂存区，不带入新提交。最后再用 `git log -1` 和 `git status` 核对。
 
-### `fatal: pathspec '...' did not match any files`
+### `fatal: pathspec '...' did not match any files` {#pathspec}
 
 ```terminal
 $ git add indx.html
 fatal: pathspec 'indx.html' did not match any files
 ```
 
-这个文件夹里没有这个名字的文件。用 `ls` 检查拼写。如果列表里没有这个文件，那它就在别的文件夹里，或者名字不一样：看看 VS Code 里它的标签页上显示的名字。
+传给 `git add` 的路径在这里没有匹配项。用 `pwd` 和 `ls -a` 核对所在位置、拼写、大小写、隐藏文件和扩展名。在 VS Code 里保存文件。路径含空格时要加引号，例如 `git add "my notes.txt"`。
 
-### "nothing added to commit but untracked files present"
+### "nothing added to commit but untracked files present" {#untracked}
 
 <!-- replay:
 git commit -q -m "Add notes"
@@ -148,13 +150,13 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-你没有先添加就提交了，所以暂存区是空的。运行 `git add` 并带上文件名（或者运行 `git add .`），然后再提交。
+暂存区没有改动，所以提交失败了。先用 `git status` 检查，只添加想提交的文件，例如 `git add ideas.txt`。提交前用 `git diff --staged` 核对内容。
 
-### "nothing to commit, working tree clean"
+### "nothing to commit, working tree clean" {#clean}
 
-这不是错误：没有新的内容需要保存。如果你以为有改动，请检查文件是否已经保存（如果开启了 Auto Save，也就是自动保存，VS Code 会替你保存），以及你是否在正确的文件夹里。
+Git 没有发现待提交的改动。如果你以为有，请检查文件是否已保存在这个仓库中。对于新文件，`git check-ignore -v FILE` 可以显示生效的忽略规则。即使工作区干净，也可能还有提交没有推送。
 
-### `warning: in the working copy of '...', LF will be replaced by CRLF`
+### `warning: in the working copy of '...', LF will be replaced by CRLF` {#crlf}
 
 <!-- replay:
 git config --global core.autocrlf true
@@ -171,9 +173,9 @@ git config --global --unset core.autocrlf
 git reset -q list.txt
 -->
 
-Windows 和其他系统在文本文件里标记行尾的方式不同，Git for Windows 会在两者之间转换。这条警告只是告诉你这一点。它没有害处：继续就好。
+本例将 `core.autocrlf` 设为 `true`。Git 预计下次把这个文本文件写入工作文件夹时会使用 CRLF 行尾。对于示例清单，运行 `git diff --staged` 核对文本，无误即可继续。团队项目要查看 `.gitattributes` 中的[行尾规则](https://git-scm.com/docs/gitattributes)，尤其是每一行都显示有改动时。
 
-### "Aborting commit due to empty commit message."
+### "Aborting commit due to empty commit message." {#empty-message}
 
 <!-- replay:
 git add ideas.txt
@@ -186,7 +188,7 @@ Aborting commit due to empty commit message.
 
 你输入了不带 `-m` 的 `git commit`，又没写提交信息就关闭了 `COMMIT_EDITMSG` 标签页，所以 Git 没有进行这次提交。什么都没有丢：你的改动仍然是已暂存的。带上提交信息再提交一次：`git commit -m "MESSAGE"`。
 
-### "You are in 'detached HEAD' state"
+### "You are in 'detached HEAD' state" {#detached}
 
 <!-- replay:
 git add ideas.txt
@@ -218,7 +220,7 @@ Turn off this advice by setting config variable advice.detachedHead to false
 HEAD is now at dc1dabf Add notes
 ```
 
-你回到的是一个旧提交本身，而不是一个分支。用来四处看看没问题，但在这里做的新提交不属于任何分支。要回去，就切换到你的分支：
+这里 `HEAD` 直接指向一次提交。如果想保留在这里做的新工作，先用一个没用过的分支名运行 `git switch -c rescue`。检查 `git status`，把要保留的修改提交到这个新分支。如果只是查看、没有新工作，就直接切回原分支。本例中的原分支是 `main`。
 
 ```terminal
 $ git switch main
@@ -226,16 +228,16 @@ Previous HEAD position was dc1dabf Add notes
 Switched to branch 'main'
 ```
 
-### `.DS_Store` 出现在 `git status` 中（Mac）
+### `.DS_Store` 出现在 `git status` 中（Mac） {#finder}
 
-macOS 会在你用 Finder（访达）打开过的文件夹里留下名为 `.DS_Store` 的隐藏文件。让 Git 在所有项目中都忽略它们，只需设置一次：
+Finder（访达）会创建这些隐藏文件。下面的命令在常用的个人[忽略文件](https://git-scm.com/docs/gitignore)中添加一条规则。如果设置过 `core.excludesFile` 或 `XDG_CONFIG_HOME`，请把规则加到实际使用的忽略文件中。
 
 ```terminal norun
 $ mkdir -p ~/.config/git
 $ echo .DS_Store >> ~/.config/git/ignore
 ```
 
-如果你已经提交过一个，还要运行 `git rm --cached .DS_Store` 并提交：这样 Git 就不再跟踪它，而文件本身仍然留在原处。
+忽略规则对未跟踪的文件生效。若 `git ls-files -- .DS_Store` 列出了当前目录中的这个文件，执行 `git rm --cached .DS_Store` 可暂存从仓库移除该文件的改动，同时保留本地文件。提交前检查暂存的改动。
 
 ## 分支与合并 {#branches}
 
@@ -253,7 +255,7 @@ git switch -q main
 printf 'Version 1, edited\n' > page.txt
 -->
 
-### `Your local changes to the following files would be overwritten by checkout`
+### `Your local changes to the following files would be overwritten by checkout` {#overwrite}
 
 ```terminal
 $ git switch idea
@@ -263,13 +265,13 @@ Please commit your changes or stash them before you switch branches.
 Aborting
 ```
 
-你修改了一个文件但没有提交，而另一个分支里有这个文件的不同版本。先提交你的改动（如果你不想要它，就用 `git restore` 恢复这个文件），然后再切换。（Git 还提到了 *stash*，即“贮藏”，一种把改动暂时放到一边的方法。本系列用不到它：要么提交，要么 `git restore`。）
+切换会覆盖你做的改动。用 `git status`、`git diff` 和 `git diff --staged` 检查。先在当前分支上提交，或新建分支保存这些工作，再切换。只有确定要丢弃 `page.txt` 中**未暂存**的修改时，才用 `git restore page.txt` 把文件恢复为暂存区的版本。Git 可能没有保留被丢弃的内容。
 
 <!-- replay:
 git restore page.txt
 -->
 
-### `fatal: a branch named '...' already exists`
+### `fatal: a branch named '...' already exists` {#exists}
 
 ```terminal
 $ git switch -c idea
@@ -278,7 +280,7 @@ fatal: a branch named 'idea' already exists
 
 这个分支已经存在了。去掉 `-c` 切换过去就行：`git switch idea`。
 
-### `error: the branch '...' is not fully merged`
+### `error: the branch '...' is not fully merged` {#unmerged}
 
 ```terminal
 $ git branch -d idea
@@ -287,17 +289,17 @@ hint: If you are sure you want to delete it, run 'git branch -D idea'
 hint: Disable this message with "git config set advice.forceDeleteBranch false"
 ```
 
-这个分支上有当前分支里没有的提交，删除它会丢掉这些提交。如果你想要它的工作，先把它合并进来。如果你确实想丢弃这些工作，就用 `git branch -D`（大写的 D）。
+先保留分支。[Git 会检查](https://git-scm.com/docs/git-branch)该分支的最新提交是否已包含在它的上游分支中。没有上游分支时，检查的是 `HEAD`。本例中 `idea` 没有上游分支，你在 `main` 上。用 `git log --oneline main..idea` 查看从 `idea` 能找到而 `main` 中没有的提交，读完再决定是否合并。`git branch -D` 会跳过这项检查。
 
-### `git switch` 在 "Switched to branch" 前面输出了 `M` 和一个文件名
+### `git switch` 在 "Switched to branch" 前面输出了 `M` 和一个文件名 {#modified}
 
-你改过那个文件但没有提交，所以这个改动跟着你来到了另一个分支。切换回去，然后在它所属的分支上 `git add` 并 `git commit` 这个文件。
+Git 在切换分支时保留了尚未提交的改动。用 `git status` 检查当前分支和暂存区。想好改动应该提交到哪个分支，必要时切换过去，提交前再核对暂存内容。
 
-### `CONFLICT (content): Merge conflict in ...`
+### `CONFLICT (content): Merge conflict in ...` {#conflict}
 
-两个分支修改了相同的行。这很正常；第 6 课会一步一步地教你解决。简单来说：打开文件，在 `<<<<<<<` 和 `>>>>>>>` 标记之间保留你想要的内容，并删掉这些标记，然后 `git add` 这个文件，再 `git commit`。
+双方对有重叠的文本做了修改。跟着[第 6 课](lesson_06_ZH.html)操作。读完两个版本，写好最终内容，去掉全部标记（`<<<<<<<`、`=======`、`>>>>>>>`，以及可能出现的标明共同基础版本的 `|||||||` 行）。保存并测试结果，逐个暂存已解决的文件。检查 `git status`，最后用 `git commit` 完成这次合并。
 
-### `fatal: cannot switch branch while merging`
+### `fatal: cannot switch branch while merging` {#switch-merge}
 
 <!-- replay:
 printf 'Version 1, edited on main\n' > page.txt
@@ -311,15 +313,15 @@ fatal: cannot switch branch while merging
 Consider "git merge --quit" or "git worktree add".
 ```
 
-一次有冲突的合并仍在进行中，在它完成之前，Git 不会切换分支。解决冲突，`git add` 这个文件，然后 `git commit`（第 6 课）；或者用 `git merge --abort` 取消这次合并。不要使用 Git 建议的 `git merge --quit`：它会把合并了一半的内容留在你的文件里。（如果你在 `git add` 之后又运行了 `git merge`，Git 会显示 `fatal: You have not concluded your merge (MERGE_HEAD exists)`，意思是你还没有完成合并：用 `git commit` 完成它。）
+运行 `git status`。切换分支前先处理已开始的[合并](#conflict)。所有冲突都解决并暂存后，用 `git commit` 完成合并。如果开始合并前工作区干净，现在想取消，可以用 `git merge --abort`。先备份还没提交的工作，[取消合并](https://git-scm.com/docs/git-merge)未必能恢复先前的编辑。`git merge --quit` 会把暂存区和工作文件留在当前状态。
 
 <!-- replay:
 git merge --abort
 -->
 
-### 浏览器里的页面显示 `<<<<<<< HEAD`
+### 浏览器里的页面显示 `<<<<<<< HEAD` {#markers}
 
-冲突标记还留在文件里。删掉它们，然后 `git add` 这个文件。如果合并仍在进行中，`git commit` 会完成它。如果你已经提交了这次合并，就把修正保存为一个新提交：`git commit -m "Remove conflict markers"`。
+文件中还有冲突标记。按步骤[解决冲突](#conflict)，在浏览器中检查页面后再暂存修正。如果已经提交过合并，就另做一次修正提交，例如 `git commit -m "Remove conflict markers"`。
 
 ## 使用 GitHub {#github}
 
@@ -330,7 +332,7 @@ mkdir -p ~/my-page
 git init -q
 -->
 
-### `error: src refspec main does not match any`
+### `error: src refspec main does not match any` {#src-refspec}
 
 <!-- replay:
 git remote add origin https://github.com/your-username/my-page.git
@@ -342,18 +344,18 @@ error: src refspec main does not match any
 error: failed to push some refs to 'https://github.com/your-username/my-page.git'
 ```
 
-没有叫 `main` 的分支可以发送。要么仓库还没有任何提交（先提交一次），要么你的分支叫别的名字：`git branch` 会显示它。如果它叫 `master`，就用 `git branch -M main` 改名，然后再推送。
+Git 在本地找不到能从 `main` 推送的提交。用 `git status` 检查是否还没有首次提交，再用 `git branch` 查看分支名。如果刚刚在 `master` 上建好练习仓库，请先按[分支改名步骤](#old-git)操作，再推送。
 
-### `error: remote origin already exists`
+### `error: remote origin already exists` {#origin-exists}
 
 ```terminal
 $ git remote add origin https://github.com/your-username/my-page.git
 error: remote origin already exists.
 ```
 
-你已经把这个仓库连接到一个叫 `origin` 的远程仓库了。用 `git remote -v` 查看它的地址。如果地址不对，就用 `git remote set-url origin https://github.com/your-username/my-page.git` 修改它，并换成你自己的地址。
+`origin` 这个名字已被占用。在本机运行 `git remote -v` 查看获取和推送地址。如果两个地址都对，就跳过添加步骤。如果这个练习仓库的地址填错了，用 `git remote set-url origin https://github.com/your-username/my-page.git` 修改，记得换成你自己的网址。推送前再核对两行地址。不要分享含有凭据的输出。
 
-### `remote: Repository not found`
+### `remote: Repository not found` {#not-found}
 
 ```terminal norun
 $ git push -u origin main
@@ -363,21 +365,21 @@ fatal: repository 'https://github.com/your-username/my-pgae.git/' not found
 
 GitHub 上那个地址没有仓库，或者你登录的账号看不到它。把 `git remote -v` 显示的地址和仓库 GitHub 页面上的地址比较一下（注意拼写错误，比如这里的 `my-pgae`；或者本该是你自己用户名的地方写成了 `your-username`），然后用 `git remote set-url origin` 修正（见上一条）。
 
-### 有个框要你输入 `Username for 'https://github.com'`，或提示 "Support for password authentication was removed"
+### 有个框要你输入 `Username for 'https://github.com'`，或提示 "Support for password authentication was removed" {#password}
 
-GitHub 不接受用你的账号密码来使用 Git，而通过浏览器登录这一步又没有发生，可能是因为你点了 **Cancel**（取消）。按 <kbd>Esc</kbd>（如果是在终端里，就按 <kbd>Ctrl</kbd>+<kbd>C</kbd>），再推送一次，然后通过浏览器登录（第 7 课）：在 Windows 上，这一步由 Git Credential Manager 完成；在 VS Code 的终端里，由 VS Code 完成。在其他终端里，请使用 GitHub CLI（`gh auth login`，第 7 课）。千万不要在那个框里输入你的 GitHub 密码。
+通过 HTTPS 使用 Git 时，GitHub 已不接受账号密码。先取消提示，用 `git remote -v` 核对地址，再按[第 7 课](lesson_07_ZH.html)操作。根据配置，Git Credential Manager、VS Code 或 GitHub CLI 都可能打开浏览器让你登录。使用 `gh auth login` 时，选择 HTTPS，并允许 GitHub CLI 为 Git 完成身份验证。[GitHub 的登录指南](https://docs.github.com/zh/get-started/git-basics/caching-your-github-credentials-in-git)介绍了几种可选方式。
 
-如果保存了错误的登录信息，就把它删掉：在 Windows 上，在开始菜单中搜索并打开 **Credential Manager**（凭据管理器），在 **Windows Credentials**（Windows 凭据）下删除 `git:https://github.com` 这一项；在 macOS 上，在 **Keychain Access**（钥匙串访问）应用中删除 `github.com` 这一项。
+如果 Git 使用了错误的账号，先弄清登录信息由哪个工具保存。用 GitHub CLI 时，在本机运行 `gh auth status`，必要时用 `gh auth switch` 切换账号。如果用的是凭据管理器，只更新相关 GitHub 账号的条目。其他项目可能也在使用同一份登录信息。
 
-### `fatal: Authentication failed for 'https://github.com/...'`
+### `fatal: Authentication failed for 'https://github.com/...'` {#auth-failed}
 
-登录被取消了，或者保存了错误的登录信息。再推送一次，并允许登录。如果这样还不行，就按上一条的方法删除保存的登录信息，然后再推送一次。
+检查远程仓库地址、网络连接和[当前登录的账号](#password)。完成由你发起的浏览器授权或双重身份验证。如果已成功登录但推送仍被拒绝，请检查[写入权限](#denied)。
 
-### `Permission to ... denied to ...`，或 `The requested URL returned error: 403`
+### `Permission to ... denied to ...`，或 `The requested URL returned error: 403` {#denied}
 
-你没有权限写入那个仓库。要么它属于别人，你需要复刻它（第 10 课），或者请它的所有者把你添加为协作者；要么 Git 登录的是你的另一个 GitHub 账号，也就是“denied to”后面的那个。如果是后一种情况，就按上面的方法删除保存的登录信息；在 VS Code 中，还要点击左侧栏底部的 **Accounts**（账户）图标并退出登录。然后再推送一次，用你自己的账号登录。
+核对所有者、项目、分支和账号。“denied to”后面的名字是一条有用的线索。没有写入权限时，请联系所有者，或在允许的情况下使用复刻（第 10 课）。即使有写入权限，组织或分支规则也可能要求额外授权或通过拉取请求提交改动。重试前读清服务器给出的具体提示。
 
-### "warning: You appear to have cloned an empty repository"
+### "warning: You appear to have cloned an empty repository" {#empty-clone}
 
 <!-- replay:
 gh-new-repo your-username/empty-project
@@ -392,16 +394,16 @@ warning: You appear to have cloned an empty repository.
 
 这不是问题：GitHub 上的仓库还没有任何提交。你可以在新文件夹里开始工作，你的第一次推送会让它有内容。
 
-### `fatal: destination path '...' already exists`
+### `fatal: destination path '...' already exists` {#destination}
 
 ```terminal
 $ git clone https://github.com/your-username/empty-project.git
 fatal: destination path 'empty-project' already exists and is not an empty directory.
 ```
 
-这里已经有一个同名的文件夹了。换个名字克隆（`git clone ADDRESS another-name`），或者先进入别的文件夹。
+已经存在同名文件或非空文件夹。新建副本前，先检查那里是否已有可用的克隆。如果确实需要另一份副本，在第一个项目以外选一个未被占用的名字（`git clone ADDRESS another-name`）。
 
-### `! [rejected] main -> main (fetch first)`
+### `! [rejected] main -> main (fetch first)` {#sync}
 
 <!-- replay:
 @cd ~/my-page
@@ -426,9 +428,11 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ```
 
-GitHub 上有你没有的提交。运行 `git pull`（如果有冲突，就解决它），然后 `git push`。第 9 课解释了其中的原因。
+远程仓库中有本地还不知道的工作。先检查 `git status` 和 `git remote -v`。确认当前分支是要操作的 `main`，保存本地改动，运行 `git fetch origin`。用 `git log --oneline --graph --all -10` 查看历史。获取会更新本地对远程仓库的记录，不会把远程内容合并到工作文件中。
 
-### `! [rejected] main -> main (non-fast-forward)`
+如果两边只是在共同的历史上各自增加了普通提交，可按[第 9 课](lesson_09_ZH.html)的思路，用 `git pull --no-rebase origin main` 合并。核对结果，如有[冲突](#conflict)先解决，再推送。这个分支第一次成功推送时用 `git push -u origin main`。如果遇到[无关历史](#unrelated)或[改写过已推送的提交](#rewritten)，先看相应条目。
+
+### `! [rejected] main -> main (non-fast-forward)` {#non-fast-forward}
 
 ```terminal
 $ git fetch
@@ -449,9 +453,9 @@ hint: use 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ```
 
-这和“fetch first”（先获取）是同一种情况，只是出现在你的电脑已经下载了 GitHub 上的新提交之后（这里用的是 `git fetch`，它只下载、不合并）。解决办法一样：先 `git pull`，再 `git push`。如果你修改了上一次提交或做了重置，而那个提交已经在 GitHub 上（第 11 课），也会出现这种情况。解决办法还是一样；不要强制推送。
+按你提出的推送方式，远程分支当前的最新提交将不再属于新历史。本例中 `git fetch` 已经下载了那次提交。先检查[两边的历史](#sync)。如果修改或重置过已推送的提交，请在合并前先看[恢复步骤](#rewritten)。不要强制推送。
 
-### "Your branch and 'origin/main' have diverged"
+### "Your branch and 'origin/main' have diverged" {#diverged}
 
 ```terminal
 $ git status
@@ -463,9 +467,9 @@ and have 1 and 1 different commits each, respectively.
 nothing to commit, working tree clean
 ```
 
-你和 GitHub 各有一个对方没有的提交。`git pull` 会把它们合并；然后再 `git push`。
+两边各有至少一次对方没有的提交。数量是根据本地最后记录的 `origin/main` 得出的。先[获取并检查双方的历史](#sync)，再决定怎样合并。
 
-### `fatal: Need to specify how to reconcile divergent branches`
+### `fatal: Need to specify how to reconcile divergent branches` {#reconcile}
 
 <!-- replay:
 git config --global --unset pull.rebase
@@ -492,7 +496,9 @@ fatal: Need to specify how to reconcile divergent branches.
 git config --global pull.rebase false
 -->
 
-Git 想知道 `git pull` 应该怎样把你的工作和 GitHub 上的工作结合起来。选择合并，也就是本系列使用的方式，设置一次，所有项目都适用：
+示例所用的 Git 版本会要求你选择策略。较新的版本在[只允许快进更新](https://git-scm.com/docs/git-pull)时可能提示 `Not possible to fast-forward`（无法快进）。两条分支各有新提交时，单靠快进无法把它们合起来。
+
+如果是普通的历史分叉，上游分支正确，工作区也干净，可以用 `git pull --no-rebase` 只为这一次指定合并。下面演示的是第 2 课的默认设置。`--global` 还会影响你的其他仓库。如果已经有自己的工作习惯或团队规范，请跳过这项设置。
 
 ```terminal
 $ git config --global pull.rebase false
@@ -503,7 +509,7 @@ Merge made by the 'ort' strategy.
  create mode 100644 README.md
 ```
 
-### "Your branch is behind 'origin/main'"
+### "Your branch is behind 'origin/main'" {#behind}
 
 <!-- replay:
 git push -q 2>/dev/null
@@ -520,9 +526,9 @@ Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
 nothing to commit, working tree clean
 ```
 
-GitHub 上有一个你没有的提交，而你这边没有新的内容。`git pull` 会把它取回来。
+本地最后记录的 `origin/main` 包含 `main` 中没有的提交。如果你正处于跟踪 `origin/main` 的 `main` 分支，工作区也干净，`git pull --ff-only` 可以快进更新。如果双方后来已经分叉，这条命令会停下来。
 
-### `error: Your local changes to the following files would be overwritten by merge`
+### `error: Your local changes to the following files would be overwritten by merge` {#overwrite-merge}
 
 <!-- replay:
 printf '# My page, edited here\n' > README.md
@@ -537,23 +543,23 @@ Please commit your changes or stash them before you merge.
 Aborting
 ```
 
-你修改了一个文件但没有提交，而你要拉取的提交也修改了它。先提交你的改动，然后再拉取一次（如果 Git 报告有冲突，就解决它）。如果你不想要自己的改动，就用 `git restore` 恢复这个文件，然后拉取。（本系列不需要用到 Git 的 *stash*。）
+拉取的改动与本地编辑有重叠。用 `git status`、`git diff` 和 `git diff --staged` 检查。重试前，把要保留的工作提交或另行备份。关于 `git restore` 的作用，参见[切换分支时遇到的同类问题](#overwrite)。
 
 <!-- replay:
 git restore README.md
 git pull -q
 -->
 
-### `Everything up-to-date`
+### `Everything up-to-date` {#up-to-date}
 
 ```terminal
 $ git push
 Everything up-to-date
 ```
 
-这不是错误：GitHub 已经有你所有的提交，所以没有东西要发送。如果你以为有东西要发送，那说明你还没有提交它：运行 `git status` 看看。
+这次推送选中的引用无须更新。其他分支仍可能有只在本地的提交。用 `git remote -v`、`git branch -vv` 和 `git status` 检查。推送发送的是提交，只保存或暂存文件并不会发布文件内容。
 
-### `fatal: The current branch ... has no upstream branch`
+### `fatal: The current branch ... has no upstream branch` {#upstream}
 
 <!-- replay:
 git switch -q -c new-idea
@@ -570,9 +576,9 @@ To have this happen automatically for branches without a tracking
 upstream, see 'push.autoSetupRemote' in 'git help config'.
 ```
 
-这个分支还不在 GitHub 上，所以不带参数的 `git push` 不知道要把它发送到哪里。第一次发送时加上 `-u`：`git push -u origin new-idea`，把其中的分支名换成你自己的（第 10 课）。Git 自己建议的 `--set-upstream` 意思相同。
+当前分支没有配置上游分支。GitHub 上可能已经有同名分支。运行 `git fetch origin`，再用 `git branch -avv` 检查。要首次发布新分支，用 `git push -u origin new-idea`，把示例分支名换成自己的（第 10 课）。`-u` 是 `--set-upstream` 的缩写。
 
-### "There is no tracking information for the current branch"
+### "There is no tracking information for the current branch" {#tracking}
 
 ```terminal
 $ git pull
@@ -587,14 +593,14 @@ If you wish to set tracking information for this branch you can do so with:
     git branch --set-upstream-to=origin/<branch> new-idea
 ```
 
-你在一个还不在 GitHub 上的分支上运行了 `git pull`，所以 Git 不知道该拉取什么。先用 `-u` 推送这个分支（见上一条），或者切换到 `main`，在那里拉取。
+直接运行 `git pull` 时，Git 需要知道该合入哪个分支。如果两边的分支都已存在，先获取并核对它们。例如，当前在 `main` 上时，`git branch --set-upstream-to=origin/main` 会建立跟踪关系，不会改动工作文件。拉取前用 `git branch -vv` 核对。要发布新分支，参见[上游分支示例](#upstream)。
 
 <!-- replay:
 git switch -q main
 git branch -q -d new-idea
 -->
 
-### `warning: adding embedded git repository`
+### `warning: adding embedded git repository` {#embedded}
 
 <!-- replay:
 git clone -q https://github.com/your-username/my-page.git my-page-laptop
@@ -631,7 +637,7 @@ $ git restore --staged my-page-laptop
 mv my-page-laptop ../my-page-laptop
 -->
 
-### `fatal: refusing to merge unrelated histories`
+### `fatal: refusing to merge unrelated histories` {#unrelated}
 
 <!-- replay:
 gh-new-repo your-username/new-site readme
@@ -644,7 +650,7 @@ git commit -q -m "Add the first page"
 git remote add origin https://github.com/your-username/new-site.git
 -->
 
-你在创建 GitHub 仓库时打开了 **Add README**（添加 README），然后把一个已有的项目推送了上去。推送被拒绝（“fetch first”），拉取也失败了：
+常见原因之一是在连接本地已有的仓库之前，先在 GitHub 上创建了 README。本例中首次推送被拒绝，接着拉取时发现两边的历史各有独立的起点。
 
 ```terminal
 $ git pull origin main
@@ -658,7 +664,7 @@ From https://github.com/your-username/new-site
 fatal: refusing to merge unrelated histories
 ```
 
-两段历史没有共同的提交：一段从 GitHub 上的 README 开始，另一段从你的电脑上开始。告诉 Git 你确实要把它们合在一起，然后推送。（如果 Git 报告 `README.md` 有冲突，那是因为你的项目里也有一个 README：按第 6 课的方法解决冲突，`git add` 这个文件并 `git commit`，然后推送。）
+先检查 `git remote -v`、`git status` 和 `git log --oneline --graph --all`。地址不对时，[改正地址](#origin-exists)，保留两段独立的历史。下面的例子假定你认识这两段历史，确实需要把它们放到同一个项目里，当前在工作区干净的 `main` 上，且已按第 2 课配置合并。先在本地备份。逐条运行命令，检查合并结果，解决可能出现的[冲突](#conflict)，推送前核对哪些内容将会公开。
 
 ```terminal
 $ git pull origin main --allow-unrelated-histories
@@ -681,54 +687,63 @@ To https://github.com/your-username/new-site.git
 branch 'main' set up to track 'origin/main'.
 ```
 
-（拉取时会打开一个 `MERGE_MSG` 标签页，把它关掉即可。）下次创建仓库时，让它保持为空。
+如果打开了 `MERGE_MSG` 标签页，检查说明，保存并关闭。下次本地已有提交历史时，请在远程创建空仓库。
 
-### `GH007: Your push would publish a private email address`
+### `GH007: Your push would publish a private email address` {#email-private}
 
-你的提交里含有你的真实邮箱地址，而你在 GitHub 上的邮箱设置会保护这个地址不被公开。按第 2 课第 5 步，改用 GitHub 给你的私密地址。然后查看哪些提交带有你的真实地址：`git log --format="%h %ae"`。如果只有最新的那个提交带有它，就运行 `git commit --amend --reset-author --no-edit`，然后再推送一次。如果更早的提交也带有它，只修改最新的那个提交是不够的：GitHub 只检查最新的提交，所以推送会成功，而你的地址会随着那些更早的提交被公开。改写旧的提交属于高级操作。如果你不介意这个地址在那些提交里公开，就在 GitHub 的 **Settings**（设置）> **Emails**（电子邮件）中取消勾选 **Block command line pushes that expose my email**（阻止会暴露我的邮箱地址的命令行推送），推送，然后再把它勾选上。（重新勾选并不会隐藏你已经推送的提交里的地址。）
+请保留[推送保护](https://docs.github.com/zh/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address)。GitHub 检查的是最新提交的作者邮箱。即使推送通过，旧提交中的地址或提交者邮箱仍可能公开。
 
-### 我推送了密码或私密文件
+1. 按[第 2 课](lesson_02_ZH.html#identity)设置 GitHub 的 noreply 地址。这只影响以后的提交。
+2. 在本机用 `git log --format="%h %ae %ce"` 核对两种地址。每行依次给出提交的短哈希值、作者邮箱和提交者邮箱。检查准备推送的历史，不要公开这份输出。
+3. 如果**只有你本人最新且尚未分享的提交**需要更正，请按[更正作者信息的步骤](#identity)操作。推送前再次检查日志。
+4. 如果还有其他提交需要处理，先暂停推送。只改最新提交会让其他记录原样保留。请人帮你核对历史，考虑改写历史前先做好私下备份。
 
-马上到这个密码或密钥所属的网站上更改它。在新的提交中删除这个文件，或者还原那个提交，都不能把它从历史中去掉，而任何人都能读到公开仓库的历史。把它从历史中删除属于高级操作；GitHub 的文档在“Removing sensitive data from a repository”（从仓库中删除敏感数据）一文中有说明。
+### 我推送了密码或私密文件 {#sensitive}
+
+立即在对应的服务上撤销或更换泄露的密码、令牌或密钥。如果涉及私密数据，请通知相关负责人。另做一次提交删除文件或还原改动，历史中依然会保留早期副本。复刻和克隆中也可能有副本。请参阅 [GitHub 的敏感数据处理指南](https://docs.github.com/zh/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)，并与协作者协调后续清理。
 
 ## 拉取请求 {#pull-requests}
 
-### 没有出现带 **Compare & pull request**（比较并创建拉取请求）按钮的黄色横幅
+### 没有出现带 **Compare & pull request**（比较并创建拉取请求）按钮的黄色横幅 {#no-banner}
 
-点击 **Pull requests**（拉取请求）标签页，然后点击 **New pull request**（新建拉取请求），并把你的分支选为 *compare*（对比分支）。
+确认已经推送新分支。打开 **Pull requests**（拉取请求）> **New pull request**（新建拉取请求）。将目标分支（这里是 `main`）选为 **base**（基准分支），将自己的分支选为 **compare**（对比分支）。查看差异并核对目标仓库，使用复刻时尤其要注意。
 
-### 合并按钮是灰色的，并提示有冲突
+### 合并按钮是灰色的，并提示有冲突 {#pr-conflict}
 
-在你创建分支之后，`main` 的相同几行也有了改动，通常是在 GitHub 上改的。在你的电脑上，先取得 GitHub 上最新的 `main`：`git switch main`，然后 `git pull`。接着切换到你的分支（`git switch BRANCH`），运行 `git merge main`，按第 6 课的方法解决冲突（`git add`、`git commit`），然后 `git push`。拉取请求会随之更新，然后你就可以合并了。
+本例假定拉取请求是你在同一个练习仓库里发起的。先确保工作区干净，运行 `git fetch origin`，切换到**自己的工作分支**，再运行 `git merge origin/main`。如有冲突，按步骤[解决冲突](#conflict)。检查并测试结果。推送工作分支即可更新拉取请求。合并前可能还需通过检查或审查。如果用了复刻，先确认哪个远程仓库包含目标分支，它未必是 `origin`。
 
 ## GitHub Pages {#pages}
 
-### "404: There isn't a GitHub Pages site here"
+### "404: There isn't a GitHub Pages site here" {#site-404}
 
-第一次发布可能最多需要十分钟。如果页面没有出现，请在 **Settings** > **Pages** 中检查来源是不是 **Deploy from a branch**（从分支部署），并且选择了 `main` 和 `/ (root)`；还要检查你的仓库最顶层有没有一个名字恰好是 `index.html` 的文件。如果是免费账号，仓库必须是公开的（见下一条）。
+打开 **Settings**（设置）> **Pages** 中显示的网址。本项目的路径通常包含 `/my-page/`。确认已选 **Deploy from a branch**（从分支部署）、`main` 和 `/ (root)`。该位置应有已提交的 `index.html`，拼写和大小写都要一致。到 **Actions**（操作）检查部署是否成功。[发布可能需要最多十分钟](https://docs.github.com/zh/pages/getting-started-with-github-pages/creating-a-github-pages-site)。
 
-### Settings 里没有 Pages 选项，或者 Pages 设置要求你升级
+### Settings 里没有 Pages 选项，或者 Pages 设置要求你升级 {#site-settings}
 
-这个仓库是私有的。在免费账号上，Pages 需要公开仓库。把它设为公开：在 **Settings** 的 **General**（常规）页面上，向下滚动到“Danger Zone”（危险区域），点击 **Change visibility**（更改可见性），然后按照确认提示一步步操作，把仓库设为公开。（这个部分虽然叫“Danger Zone”，但对这个项目来说，这个更改是安全的。）
+先核对[权限和套餐](https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。配置发布来源需要管理员或维护者权限，组织策略也可能限制 Pages。GitHub Free 要求仓库公开。把私有仓库改为公开可能暴露全部历史。请保留私密项目的原有权限。练习时另建公开仓库，只放示例文件和你愿意分享的信息。即使套餐支持私有仓库，也应按网页会公开来准备内容。
 
-### 页面出来了，但没有颜色或图片
+### 页面出来了，但没有颜色或图片 {#assets}
 
-浏览器找不到页面要用的某个文件。网上的文件名区分大小写：在那里，`Style.css` 和 `style.css` 是两个不同的文件，即使它们在你的电脑上是同一个。修改 HTML 里的文件名，让它们和 GitHub 列出的文件名完全一致。（在 Windows 和 macOS 上，Git 察觉不到只改变大小写的重命名，所以给文件改名没有用。）
+对照 GitHub 上的文件核对路径和大小写。在本项目网站中，如果样式文件与 `index.html` 在同一目录，`href="style.css"` 会指向 `/my-page/` 下的文件。写成 `href="/style.css"` 时，开头的斜杠会让路径从域名根目录算起。本地文件系统可能把 `Style.css` 和 `style.css` 当作同一个文件，发布后网站会区分它们。
 
-### 我的修改没有出现在网站上
+### 我的修改没有出现在网站上 {#stale}
 
-运行 `git status`：如果你的分支领先于 `origin/main`，就推送。如果你已经推送了，等一两分钟，然后让浏览器强制加载最新的副本：在 Windows 和 Linux 上按 <kbd>Ctrl</kbd>+<kbd>F5</kbd>；在 Mac 上按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>（在 Safari 中按 <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd>）。仓库的 **Actions**（操作）标签页会显示发布是否已经完成。
+在发布分支上查看 `git status` 和 `git log -1`。确认 GitHub 上也有同一次提交。如果找不到，先检查分支和准备公开的内容，再推送。在 **Actions** 中找到该提交对应的部署记录。部署成功后，从 **Pages** 打开已发布的网站，在新的浏览器标签页中重新加载。
 
 ## 撤销 {#undo}
 
-### 我修改或重置了一个已经推送的提交，现在推送被拒绝了
+### 我修改或重置了一个已经推送的提交，现在推送被拒绝了 {#rewritten}
 
-不要使用 `git push --force`，尽管很多网站都这样建议：它会用你的历史替换 GitHub 上的历史，可能会删除那里的提交。先拉取（`git pull`），按第 6 课的方法解决冲突（如果有的话），然后推送。你的历史里会多一个合并提交，而且什么都不会丢失。
+重置后，本地分支可能**落后于** GitHub 上的分支。修改上一次提交后，两边则可能有**不同的历史**。直接拉取可能带回你本想撤销的内容，强制推送则可能让其他人的工作从共享分支上消失。
 
-### `git revert` 因冲突停了下来
+1. 备份文件，包括未提交的改动。运行 `git status`，再用 `git branch rescue-local` 给当前提交留一个本地分支名，要选没用过的名字。这只标记提交。
+2. 检查 `git remote -v`，运行 `git fetch origin`，再用 `git log --oneline --graph --all` 查看历史。本例还可以用 `git diff origin/main HEAD` 比较两边的内容。重置也可能把改动留在工作区或暂存区，请用 `git diff` 和 `git diff --staged` 检查。
+3. 若要修正已发布的文件，先确保工作区干净。用新分支名运行 `git switch -c correction origin/main`，从共享分支的最新提交开始。只重新应用需要的改动，测试并提交，再发起[拉取请求](lesson_10_ZH.html)。若原提交暴露了敏感数据，请[先处理泄露](#sensitive)。
 
-后来的提交修改了相同的行。按第 6 课的方法解决冲突，然后 `git add` 这些文件，再运行 `git revert --continue`。或者用 `git revert --abort` 放弃。
+### `git revert` 因冲突停了下来 {#revert-conflict}
 
-### `error: commit ... is a merge but no -m option was given.`
+Git 没能自动应用反向改动。按[第 6 课](lesson_06_ZH.html)的方法解决相关文件的冲突，保存后逐个暂存已解决的文件，再运行 `git revert --continue`。如果要取消这次还原，运行 `git revert --abort`。
 
-你试图还原一个合并提交，比如一个已经合并的拉取请求。请使用 `git revert -m 1 HASH`：它会撤销这次合并给当初所在的分支带来的改动。
+### `error: commit ... is a merge but no -m option was given.` {#merge-parent}
+
+合并提交有多个父提交。把 `HASH` 换成合并提交的哈希值，用 `git show --no-patch --pretty=raw HASH` 查看。从 1 开始数 `parent` 行。如果要保留的是第一个父提交所代表的历史，`git revert -m 1 HASH` 会创建一次新提交，撤销合并相对于该父提交引入的改动。请在工作区干净的独立分支上测试。原来的合并仍在历史中，以后再次合并同一分支时，被还原的改动可能不会重新引入。操作前请与团队[确认影响](https://git-scm.com/docs/git-revert)。

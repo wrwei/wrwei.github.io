@@ -68,6 +68,15 @@ async function open(file, widget) {
   const sel = async (i, value) => w.page.evaluate((root, i, value) => {
     const s = document.querySelectorAll(root + ' select')[i]; s.value = value; s.dispatchEvent(new Event('change'))
   }, w.root, i, value)
+  const labelsFit = () => w.page.evaluate(root => {
+    const svg = document.querySelector(root + ' .gw-graph svg')
+    const { width, height } = svg.viewBox.baseVal
+    return [...svg.querySelectorAll('text, rect, circle')].every(el => {
+      const box = el.getBBox()
+      return box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height
+    })
+  }, w.root)
+  check(await labelsFit(), 'initial HEAD label fits')
   await w.nth(0)  // commit on main -> c2
   await w.nth(1)  // new branch "idea" and switch
   check((await w.term()).includes("Switched to a new branch 'idea'"), 'new branch switches to it')
@@ -91,6 +100,23 @@ async function open(file, widget) {
   check((await w.term()).includes("Switched to a new branch 'idea-2'"), 'second branch gets the next suggested name')
   const el = await w.page.$(w.root)
   await el.screenshot({ path: `shots/widget-branch-graph-${lang}.png` })
+  check(await labelsFit(), 'merge branch labels fit')
+  await w.page.setViewport({ width: 320, height: 720 })
+  await w.nth(4)
+  for (const name of ['HEAD', 'two words', '-option', 'bad..name', 'a/b']) {
+    await w.page.$eval(w.root + ' input', (el, text) => { el.value = text }, name)
+    await w.nth(1)
+  }
+  check(await w.page.$$eval(w.root + ' select:first-of-type option', rows => rows.length === 1), 'invalid demo names leave main alone')
+  for (const name of ['constructor', '修复页面', 'idea-3']) {
+    await w.page.$eval(w.root + ' input', (el, text) => { el.value = text }, name)
+    await w.nth(1)
+    check((await w.term()).includes("Switched to a new branch '" + name + "'"), 'accepted name ' + name)
+  }
+  check(await labelsFit(), 'four branches can share the first commit')
+  await w.page.focus(w.root + ' button')
+  await w.page.keyboard.press('Enter')
+  check(await w.page.evaluate(root => document.activeElement === document.querySelector(root + ' button'), w.root), 'retains keyboard focus after drawing')
   check(!w.errors.length, 'branch-graph: no page errors ' + w.errors.join('; '))
   await w.page.close()
 }

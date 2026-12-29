@@ -20,9 +20,7 @@ Write your first algorithms in Python. [Trace a search](../cs/module_01_EN.html#
 
 **11 lessons** · [English](../git/index.html) · [中文](../git/index_ZH.html)
 
-Track changes, work on branches, publish a web page with GitHub Pages and collaborate through pull
-requests. The last lesson shows how to recover from mistakes. The lessons take 15 to 45 minutes
-each, with instructions for Windows, macOS and Linux.
+Build a web page, [practise staging](../git/lesson_03_EN.html#areas) and [merge two branches](../git/lesson_05_EN.html#try). Publish with GitHub Pages and collaborate through pull requests. Use the [undo guide](../git/lesson_11_EN.html#which) or [look up an error](../git/troubleshooting_EN.html). Each lesson takes 15 to 45 minutes on Windows, macOS or Linux.
 
 ### Object-Oriented Design
 

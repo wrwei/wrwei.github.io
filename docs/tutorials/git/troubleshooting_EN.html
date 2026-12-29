@@ -1,17 +1,22 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Troubleshooting — Git and GitHub, Step by Step</title>
-<meta name="description" content="The messages beginners meet most often, grouped by what you were doing, each with what it means and how to fix it. Search this page for a few words of your message (Ctrl+F, or Cmd+F on a Mac).">
+<meta name="description" content="Look up an error or a symptom. Check the state of your project before choosing a fix that keeps your work.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../ai/assets/favicon.svg">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body class="reference" data-lessons="11">
-<div id="progress-bar"></div>
+<a href="#main" class="skip">Skip to content</a><div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">Git & GitHub</a><span class="sep">/</span><span class="crumb crumb-now">Troubleshooting</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Reference</button><div class="dropdown-menu"><a href="lesson_01_EN.html"><span class="dd-n">1</span>What are Git and GitHub?<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="lesson-menu" aria-expanded="false" aria-label="Lessons · Reference"><span class="full-label">Reference</span><span class="short-label">Lessons</span></button><div class="dropdown-menu" id="lesson-menu"><a href="index.html">All lessons</a><a href="lesson_01_EN.html"><span class="dd-n">1</span>What are Git and GitHub?<span class="dd-done" data-lesson="1"></span></a>
 <a href="lesson_02_EN.html"><span class="dd-n">2</span>Install and set up<span class="dd-done" data-lesson="2"></span></a>
 <a href="lesson_03_EN.html"><span class="dd-n">3</span>Your first repository<span class="dd-done" data-lesson="3"></span></a>
 <a href="lesson_04_EN.html"><span class="dd-n">4</span>Saving changes and looking back<span class="dd-done" data-lesson="4"></span></a>
@@ -22,18 +27,25 @@
 <a href="lesson_09_EN.html"><span class="dd-n">9</span>Working from two places: pull, push, clone<span class="dd-done" data-lesson="9"></span></a>
 <a href="lesson_10_EN.html"><span class="dd-n">10</span>Pull requests<span class="dd-done" data-lesson="10"></span></a>
 <a href="lesson_11_EN.html"><span class="dd-n">11</span>Undo and fix mistakes<span class="dd-done" data-lesson="11"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html"><span class="dd-n">&#9670;</span>Cheat sheet</a>
-<a href="troubleshooting_EN.html" class="active"><span class="dd-n">&#9670;</span>Troubleshooting</a></div></div>
+<a href="troubleshooting_EN.html" class="active" aria-current="page"><span class="dd-n">&#9670;</span>Troubleshooting</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>Contents</button>
   <a href="troubleshooting_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#first"><span class="num">1</span><span class="side-t">Before anything else</span></a><a href="#terminal"><span class="num">2</span><span class="side-t">In the terminal</span></a><a href="#starting"><span class="num">3</span><span class="side-t">Starting a project</span></a><a href="#branches"><span class="num">4</span><span class="side-t">Branches and merging</span></a><a href="#github"><span class="num">5</span><span class="side-t">Working with GitHub</span></a><a href="#pull-requests"><span class="num">6</span><span class="side-t">Pull requests</span></a><a href="#pages"><span class="num">7</span><span class="side-t">GitHub Pages</span></a><a href="#undo"><span class="num">8</span><span class="side-t">Undoing</span></a></nav>
+<aside id="sidebar"><div class="sidebar-label">On this page</div><nav aria-label="On this page"><a href="#first"><span class="num">1</span><span class="side-t">Before anything else</span></a><a href="#terminal"><span class="num">2</span><span class="side-t">In the terminal</span></a><a href="#starting"><span class="num">3</span><span class="side-t">Starting a project</span></a><a href="#branches"><span class="num">4</span><span class="side-t">Branches and merging</span></a><a href="#github"><span class="num">5</span><span class="side-t">Working with GitHub</span></a><a href="#pull-requests"><span class="num">6</span><span class="side-t">Pull requests</span></a><a href="#pages"><span class="num">7</span><span class="side-t">GitHub Pages</span></a><a href="#undo"><span class="num">8</span><span class="side-t">Undoing</span></a></nav>
 <div class="sidebar-label">Stuck?</div><div class="side-links"><a href="troubleshooting_EN.html">Troubleshooting</a><a href="cheatsheet_EN.html">Cheat sheet</a></div></aside>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">Git and GitHub, Step by Step &middot; Reference</div>
       <h1 class="module-title">Troubleshooting</h1>
-      <p class="module-lead">The messages beginners meet most often, grouped by what you were doing, each with what it means and how to fix it. Search this page for a few words of your message (Ctrl+F, or Cmd+F on a Mac).</p>
+      <p class="module-lead">Look up an error or a symptom. Check the state of your project before choosing a fix that keeps your work.</p>
     </div>
+<div class="problem-finder" role="search" hidden>
+  <label for="find-problem">Find a Git problem</label>
+  <input type="search" id="find-problem" autocomplete="off" spellcheck="false" aria-describedby="find-hint" aria-controls="find-results">
+  <div id="find-hint">Try a few words from the message, such as “fetch first”. Search stays in this page.</div><p role="status"></p><ul id="find-results"></ul>
+  <button type="button" aria-controls="find-results" hidden>Show all matches</button>
+</div>
 <div class="content">
 <!-- replay:
 git config --global user.name "Your Name"
@@ -45,75 +57,82 @@ git config --global pull.rebase false
 <span class="section-anchor" id="first"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Before anything else</h2></div>
 <ol>
-<li><strong>Read the whole message.</strong> Git often says exactly what to do, in lines starting with <code>hint:</code>
-or in brackets.</li>
-<li><strong>Run <code>git status</code>.</strong> It says where you are, what has changed, and what Git is waiting for.</li>
-<li><strong>Check the folder with <code>pwd</code>.</strong> Many problems come from running a command in the wrong folder.</li>
-<li><strong>Do not panic.</strong> Work you have committed can almost always be recovered (Lesson 11). Avoid
-commands you do not understand, especially anything with <code>--force</code> or <code>--hard</code>, until you know
-what went wrong.</li>
+<li><strong>Read the whole message.</strong> A line starting with <code>hint:</code> often explains the next step.</li>
+<li><strong>Run <code>git status</code>.</strong> Check the branch, staged files and any unfinished operation.</li>
+<li><strong>Check the folder with <code>pwd</code>.</strong> Verify the path before changing files.</li>
+<li><strong>Keep a copy of work you need.</strong> <a href="lesson_11_EN.html">Lesson 11</a> shows how to find a
+missing commit while it is still recorded locally. Unsaved edits and untracked files may
+have no copy in Git. Stop before trying an unfamiliar <code>--force</code> or <code>--hard</code> option.</li>
 </ol>
-<p>The terminal boxes below show what Git 2.56 prints for the commands shown; messages from GitHub are
-quoted as GitHub shows them. Hashes, paths and names will differ on your computer, and an older
-Git may word a few lines differently.</p>
+<p>The terminal boxes are <strong>examples of different problems</strong>. Read the one that matches your
+situation. Running every command in order could change your project. Messages are shown in
+English using Git 2.56 wording where practical. Names, hashes and details vary. In Git Bash
+or a macOS or Linux shell, <code>LC_ALL=C git status</code> requests just that status report in English.
+Avoid repeating a command that changes files just to get its message in English.</p>
 <span class="section-anchor" id="terminal"></span>
 <div class="section-header"><span class="section-num">2</span><h2>In the terminal</h2></div>
-<h3><code>git: command not found</code>, or “‘git’ is not recognized”</h3>
-<p>The terminal cannot find Git. Close VS Code completely and open it again: a terminal only learns
-about newly installed programs when it starts. On Windows, check that the terminal is Git Bash (the
-prompt says <code>MINGW64</code>; Lesson 2, Step 4). If it still fails, install Git again.</p>
+<h3 id="git-not-found"><code>git: command not found</code>, or “‘git’ is not recognized”</h3>
+<p>Quit VS Code and start a new terminal. The old one might still have the search path from
+before Git was installed. On Windows, select <strong>Git Bash</strong> in the terminal menu (Lesson 2,
+Step 4). Check <code>git --version</code> both in VS Code and in a separate terminal. If it works only
+outside the editor, check the terminal profile and PATH. If neither can find Git, revisit
+the installation in <a href="lesson_02_EN.html">Lesson 2</a>.</p>
 <h3 id="old-git">Your Git is older than 2.28</h3>
-<p><code>git --version</code> shows a number lower than 2.28. Older versions ignore the <code>init.defaultBranch</code>
-setting, so your branch is called <code>master</code> instead of <code>main</code>, and some messages differ from the
-lessons. Update Git:</p>
+<p>Run <code>git --version</code>. The lessons need Git 2.28 or later to recognise <code>init.defaultBranch</code>.
+Earlier versions may start new repositories on <code>master</code>. Choose the update for your system.</p>
 <ul>
-<li><strong>Windows:</strong> download and install the latest Git for Windows again (Lesson 2, Step 3).</li>
-<li><strong>macOS:</strong> Apple’s Git comes with the command line tools. Install any update for them in
-<strong>System Settings</strong> &gt; <strong>General</strong> &gt; <strong>Software Update</strong>. If your Mac is too old to get a newer
-Git that way, install Git from <a href="https://git-scm.com/install/mac" target="_blank" rel="noopener">git-scm.com/install/mac</a>.</li>
-<li><strong>Linux:</strong> on Ubuntu, the Git maintainers’ package archive has the newest version:
-<code>sudo add-apt-repository ppa:git-core/ppa</code>, then <code>sudo apt update</code> and <code>sudo apt install git</code>.</li>
+<li><strong>Windows</strong> — Update Git for Windows as in Lesson 2, Step 3.</li>
+<li><strong>macOS</strong> — Check <strong>System Settings</strong> &gt; <strong>General</strong> &gt; <strong>Software Update</strong> for updates
+to the Command Line Tools. See <a href="https://git-scm.com/install/mac" target="_blank" rel="noopener">Git for macOS</a> for alternatives.</li>
+<li><strong>Linux</strong> — Start with your distribution’s package manager.
+<a href="https://git-scm.com/install/linux" target="_blank" rel="noopener">Git’s Linux installation guide</a> lists options by distribution.</li>
 </ul>
-<p>If you already made <code>my-page</code> and its branch is called <code>master</code>, rename it there with
-<code>git branch -M main</code>.</p>
-<h3>The bottom line shows <code>:</code> or <code>(END)</code>, and the terminal ignores your commands</h3>
+<p>Check the version in a new terminal. Updating Git leaves existing branch names alone.
+If <code>git status</code> in your new, unshared <code>my-page</code> project shows you are on <code>master</code>,
+<code>git branch -m main</code> renames that branch. If <code>main</code> already exists, stop and inspect
+<code>git branch -v</code>. A forced rename could replace another branch.</p>
+<h3 id="pager">The bottom line shows <code>:</code> or <code>(END)</code>, and the terminal ignores your commands</h3>
 <p>The output was longer than the screen, so Git showed it one screenful at a time. Press
 <kbd>Space</kbd> to see more, or <kbd>q</kbd> to quit.</p>
-<h3>A strange screen with <code>~</code> down the left side</h3>
-<p>Git opened the text editor Vim, usually to ask for a commit or merge message, because no other
-editor is set. To accept the message and continue, press <kbd>Esc</kbd> first, then type <code>:wq</code> and
-press <kbd>Enter</kbd>. (Typing <code>:q!</code> instead does not cancel a merge, a pull or a revert: Git
-goes ahead with the ready-made message. To stop a merge, press <kbd>Esc</kbd>, type <code>:cq</code>, press
-<kbd>Enter</kbd>, then run <code>git merge --abort</code>.) Then set VS Code as Git’s editor:
-<code>git config --global core.editor &quot;code --wait&quot;</code> (Lesson 2, Step 6).</p>
-<h3>A screen with <code>GNU nano</code> at the top</h3>
-<p>Git opened the text editor nano, which some Linux systems use when no other editor is set. Press
-<kbd>Ctrl</kbd>+<kbd>X</kbd> to accept the message and continue. Then set VS Code as Git’s editor,
-as in the entry above.</p>
-<h3>“hint: Waiting for your editor to close the file...”</h3>
-<p>Git opened a message in VS Code (a tab called <code>COMMIT_EDITMSG</code> or <code>MERGE_MSG</code>) and is waiting.
-Check the message, then close the tab. Git continues when the tab closes.</p>
-<h3><code>error: there was a problem with the editor 'code --wait'</code>, or <code>code: command not found</code></h3>
-<p>The terminal cannot start VS Code. On macOS, open VS Code, press
-<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> and choose <strong>Shell Command: Install ‘code’ command in
-PATH</strong>. On Windows, close VS Code completely and open it again; if it still fails, install VS Code
-again with <strong>Add to PATH</strong> ticked. On Linux, install VS Code again from its <code>.deb</code> or <code>.rpm</code> file.
-If this happened during a merge, the merge is not finished: once <code>code</code> works, run <code>git commit</code>
-and close the tab that opens.</p>
-<h3>The terminal is stuck, or shows a <code>&gt;</code> prompt (<code>dquote&gt;</code> on a Mac)</h3>
-<p>A command is still running, or you typed an opening quote <code>&quot;</code> without a closing one. Press
-<kbd>Ctrl</kbd>+<kbd>C</kbd> to cancel, then type the command again.</p>
+<h3 id="vim">A strange screen with <code>~</code> down the left side</h3>
+<p>Git opened Vim. If the message already says what you want, press <kbd>Esc</kbd>, type <code>:wq</code>
+and press <kbd>Enter</kbd> to save and continue. For a new commit, press <kbd>i</kbd>
+and write a message first. An empty message normally cancels the commit.</p>
+<p>To leave Vim with an error, press <kbd>Esc</kbd>, type <code>:cq</code> and press <kbd>Enter</kbd>.
+Check <code>git status</code>. A <a href="#switch-merge">merge</a> may still be in progress. With <code>:q!</code> Vim
+discards edits to the message, but Git can still use a pre-filled message. Lesson 2,
+Step 6 shows how to choose VS Code for future messages.</p>
+<h3 id="nano">A screen with <code>GNU nano</code> at the top</h3>
+<p>Git opened nano. Check the proposed message or type one on a blank line above the
+comments. Press <kbd>Ctrl</kbd>+<kbd>X</kbd>. If nano asks to save your edits, press
+<kbd>Y</kbd> and then <kbd>Enter</kbd> to keep the file name. Check <code>git status</code>.
+Lesson 2, Step 6 shows how to select VS Code.</p>
+<h3 id="waiting">“hint: Waiting for your editor to close the file...”</h3>
+<p>With the course settings, look for a VS Code tab called <code>COMMIT_EDITMSG</code> or <code>MERGE_MSG</code>.
+Review the message, add one if necessary, save and close that tab. Git waits for it to close.</p>
+<h3 id="code-path"><code>error: there was a problem with the editor 'code --wait'</code>, or <code>code: command not found</code></h3>
+<p>Try <code>code --version</code> in a new terminal. On macOS, open VS Code, press
+<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, search for <strong>Shell Command</strong> and select the
+command that installs <code>code</code> in PATH. You only need <code>code</code>. Restart your terminal.
+On Windows, check the installer’s <strong>Add to PATH</strong> option. On Linux, check the launcher
+for your installation. <a href="https://code.visualstudio.com/docs/configure/command-line" target="_blank" rel="noopener">VS Code’s command line guide</a>
+covers each platform. If the editor failed during a merge, run <code>git status</code> after the fix.
+Commit only if the merge is still open and you have resolved and staged every conflict.</p>
+<h3 id="prompt">The terminal is stuck, or shows a <code>&gt;</code> prompt (<code>dquote&gt;</code> on a Mac)</h3>
+<p>A continuation prompt usually means the shell is waiting for more text, perhaps a closing
+quote. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to cancel that incomplete line and retype it.
+If a command was already running, check its output and <code>git status</code> before trying again.</p>
 <span class="section-anchor" id="starting"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Starting a project</h2></div>
-<h3><code>fatal: not a git repository</code></h3>
+<h3 id="outside"><code>fatal: not a git repository</code></h3>
 <!-- replay:
 @cd ~
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git status">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">fatal: not a git repository (or any of the parent directories): .git</span></code></pre></div>
-<p>The terminal is in a folder that is not a repository. Check where you are with <code>pwd</code>, then open
-your project folder (in VS Code: <strong>File</strong> &gt; <strong>Open Folder...</strong>, then a new terminal), or move to it
-with <code>cd</code>. Only run <code>git init</code> if you are starting a new project in this folder.</p>
-<h3><code>git init</code> ran in the wrong folder</h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">fatal: not a git repository (or any of the parent directories): .git</span></code></pre></div>
+<p>Git found no repository in this folder or its parents. Check <code>pwd</code>, then open the project
+in VS Code with <strong>File</strong> &gt; <strong>Open Folder...</strong> and start a fresh terminal, or use <code>cd</code>.
+Run <code>git init</code> only when starting a new project in the intended folder.</p>
+<h3 id="wrong-folder"><code>git init</code> ran in the wrong folder</h3>
 <p><strong>Leave <code>.git</code> in place.</strong> If the path after <code>Initialized empty Git repository in ...</code> looks
 wrong, stop before running <code>git add</code> or <code>git commit</code>. If you saw
 <code>Reinitialized existing Git repository</code>, <a href="https://git-scm.com/docs/git-init" target="_blank" rel="noopener">Git found an existing repository</a>.
@@ -128,7 +147,7 @@ If Git reports <code>not a git repository</code>,
 only initialise the folder if this is a new project. If Git shows a different folder or you
 are unsure, keep <code>.git</code> untouched and ask an experienced Git user to check the paths with you.
 Back up the repository and your files together before any cleanup.</p>
-<h3><code>Author identity unknown</code></h3>
+<h3 id="identity"><code>Author identity unknown</code></h3>
 <!-- replay:
 mkdir -p ~/identity-demo
 @cd ~/identity-demo
@@ -139,7 +158,7 @@ git add notes.txt
 git config --global --unset user.name
 git config --global --unset user.email
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git commit -m &quot;Add notes&quot;">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add notes&quot;</span></span><span class="t-out">Author identity unknown
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add notes&quot;</span></span><span class="t-out">Author identity unknown
 
 *** Please tell me who you are.
 
@@ -167,53 +186,57 @@ no merge is in progress. Then run <code>git commit --amend --only --reset-author
 This replaces the commit with a new one, using your corrected details and a fresh author date.
 The message and files stay the same. The <code>--only</code> option keeps any staged changes out of the
 replacement. Check <code>git log -1</code> and <code>git status</code> again.</p>
-<h3><code>fatal: pathspec '...' did not match any files</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git add indx.html">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add indx.html</span></span><span class="t-out">fatal: pathspec 'indx.html' did not match any files</span></code></pre></div>
-<p>No file of that name is in this folder. Check the spelling with <code>ls</code>. If the file is not listed,
-it is in another folder, or has another name: look at the name on its tab in VS Code.</p>
-<h3>“nothing added to commit but untracked files present”</h3>
+<h3 id="pathspec"><code>fatal: pathspec '...' did not match any files</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add indx.html</span></span><span class="t-out">fatal: pathspec 'indx.html' did not match any files</span></code></pre></div>
+<p>The path you gave <code>git add</code> matched nothing here. Check <code>pwd</code> and <code>ls -a</code> for spelling,
+case, hidden files and extensions. Save the file in VS Code. Put quotes around a path
+containing spaces, as in <code>git add &quot;my notes.txt&quot;</code>.</p>
+<h3 id="untracked">“nothing added to commit but untracked files present”</h3>
 <!-- replay:
 git commit -q -m "Add notes"
 printf 'More notes\n' > ideas.txt
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git commit -m &quot;Add ideas&quot;">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add ideas&quot;</span></span><span class="t-out">On branch main
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add ideas&quot;</span></span><span class="t-out">On branch main
 Untracked files:
   (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
 <span class="t-bad">	ideas.txt</span>
 
 nothing added to commit but untracked files present (use &quot;git add&quot; to track)</span></code></pre></div>
-<p>You committed without adding first, so the staging area was empty. Run <code>git add</code> with the file’s
-name (or <code>git add .</code>), then commit.</p>
-<h3>“nothing to commit, working tree clean”</h3>
-<p>Not an error: there is nothing new to save. If you expected changes, check that you saved the
-file (with Auto Save on, VS Code does it for you) and that you are in the right folder.</p>
-<h3><code>warning: in the working copy of '...', LF will be replaced by CRLF</code></h3>
+<p>The commit failed because nothing was staged. Check <code>git status</code>. Add just the intended
+file, for example <code>git add ideas.txt</code>. Review <code>git diff --staged</code> before committing.</p>
+<h3 id="clean">“nothing to commit, working tree clean”</h3>
+<p>Git sees no pending change to commit. If you expected one, check that the file is saved
+in this repository. For a new file, <code>git check-ignore -v FILE</code> can show the rule hiding it.
+The working tree can be clean while you still have commits to push.</p>
+<h3 id="crlf"><code>warning: in the working copy of '...', LF will be replaced by CRLF</code></h3>
 <!-- replay:
 git config --global core.autocrlf true
 printf 'Line one\nLine two\n' > list.txt
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git add list.txt">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add list.txt</span></span><span class="t-out">warning: in the working copy of 'list.txt', LF will be replaced by CRLF the next time Git touches it</span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add list.txt</span></span><span class="t-out">warning: in the working copy of 'list.txt', LF will be replaced by CRLF the next time Git touches it</span></code></pre></div>
 <!-- replay:
 git config --global --unset core.autocrlf
 git reset -q list.txt
 -->
-<p>Windows and the other systems end lines in text files differently, and Git for Windows converts
-between them. This warning only tells you so. It is harmless: carry on.</p>
-<h3>“Aborting commit due to empty commit message.”</h3>
+<p>This example sets <code>core.autocrlf</code> to <code>true</code>. Git expects to use CRLF line endings
+the next time it writes this text file into the working folder. For the sample list,
+check <code>git diff --staged</code> and continue if the text is correct. On a team project check
+the <a href="https://git-scm.com/docs/gitattributes" target="_blank" rel="noopener">line-ending rules</a> in <code>.gitattributes</code>,
+especially if every line appears to have changed.</p>
+<h3 id="empty-message">“Aborting commit due to empty commit message.”</h3>
 <!-- replay:
 git add ideas.txt
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git commit">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit</span></span><span class="t-out">Aborting commit due to empty commit message.</span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit</span></span><span class="t-out">Aborting commit due to empty commit message.</span></code></pre></div>
 <p>You typed <code>git commit</code> without <code>-m</code>, and closed the <code>COMMIT_EDITMSG</code> tab without writing a
 message, so Git did not make the commit. Nothing is lost: your changes are still staged. Commit
 again with a message: <code>git commit -m &quot;MESSAGE&quot;</code>.</p>
-<h3>“You are in ‘detached HEAD’ state”</h3>
+<h3 id="detached">“You are in ‘detached HEAD’ state”</h3>
 <!-- replay:
 git add ideas.txt
 git commit -q -m "Add ideas"
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git log --oneline
-git checkout dc1dabf">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline</span></span><span class="t-out"><span class="t-hash">c7d8c31</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">)</span> Add ideas
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline</span></span><span class="t-out"><span class="t-hash">c7d8c31</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">)</span> Add ideas
 <span class="t-hash">dc1dabf</span> Add notes</span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git checkout dc1dabf</span></span><span class="t-out">Note: switching to 'dc1dabf'.
 
 You are in 'detached HEAD' state. You can look around, make experimental
@@ -232,17 +255,20 @@ Or undo this operation with:
 Turn off this advice by setting config variable advice.detachedHead to false
 
 HEAD is now at dc1dabf Add notes</span></code></pre></div>
-<p>You went back to an old commit itself, instead of to a branch. That is fine for looking around,
-but new commits made here belong to no branch. To get back, switch to your branch:</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch main</span></span><span class="t-out">Previous HEAD position was dc1dabf Add notes
+<p>Here <code>HEAD</code> points directly at a commit. To keep new work you made here, first run
+<code>git switch -c rescue</code> with an unused branch name. Check <code>git status</code> and commit the
+edits you want to keep on that branch. If you only looked around and have nothing new,
+switch straight back to your original branch, <code>main</code> in this example.</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch main</span></span><span class="t-out">Previous HEAD position was dc1dabf Add notes
 Switched to branch 'main'</span></code></pre></div>
-<h3><code>.DS_Store</code> appears in <code>git status</code> (Mac)</h3>
-<p>macOS leaves hidden files called <code>.DS_Store</code> in folders you open in Finder. Tell Git to ignore
-them in every project, once:</p>
-<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="mkdir -p ~/.config/git
-echo .DS_Store &gt;&gt; ~/.config/git/ignore">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">mkdir -p ~/.config/git</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">echo .DS_Store &gt;&gt; ~/.config/git/ignore</span></span></code></pre></div>
-<p>If you already committed one, also run <code>git rm --cached .DS_Store</code> and commit: Git then stops
-tracking it, and your file stays where it is.</p>
+<h3 id="finder"><code>.DS_Store</code> appears in <code>git status</code> (Mac)</h3>
+<p>Finder creates these hidden files. The commands below add a rule to the usual personal
+<a href="https://git-scm.com/docs/gitignore" target="_blank" rel="noopener">ignore file</a>. If you have customised <code>core.excludesFile</code>
+or <code>XDG_CONFIG_HOME</code>, add the same rule to your configured ignore file instead.</p>
+<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">mkdir -p ~/.config/git</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">echo .DS_Store &gt;&gt; ~/.config/git/ignore</span></span></code></pre></div>
+<p>Ignore rules affect untracked files. If <code>git ls-files -- .DS_Store</code> lists the file in
+this directory, <code>git rm --cached .DS_Store</code> stages its removal from the repository while
+leaving the local file in place. Review the staged change before committing.</p>
 <span class="section-anchor" id="branches"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Branches and merging</h2></div>
 <!-- replay:
@@ -258,55 +284,60 @@ git commit -q -am "Try version 2"
 git switch -q main
 printf 'Version 1, edited\n' > page.txt
 -->
-<h3><code>Your local changes to the following files would be overwritten by checkout</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch idea">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">error: Your local changes to the following files would be overwritten by checkout:
+<h3 id="overwrite"><code>Your local changes to the following files would be overwritten by checkout</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">error: Your local changes to the following files would be overwritten by checkout:
 	page.txt
 Please commit your changes or stash them before you switch branches.
 Aborting</span></code></pre></div>
-<p>You changed a file and did not commit it, and the other branch has a different version of it.
-Commit your change first (or, if you do not want it, <code>git restore</code> the file), then switch. (Git
-also mentions <em>stash</em>, a way to put changes aside. This series does not need it: commit, or
-<code>git restore</code>.)</p>
+<p>Switching would overwrite work. Run <code>git status</code>, <code>git diff</code> and <code>git diff --staged</code>.
+Save your work on the current branch before switching, or create a branch for it first.
+Only if you mean to discard the <strong>unstaged</strong> edits to <code>page.txt</code>, <code>git restore page.txt</code>
+replaces the file with its staged version. Git may have no record of what you discarded.</p>
 <!-- replay:
 git restore page.txt
 -->
-<h3><code>fatal: a branch named '...' already exists</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch -c idea">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch -c idea</span></span><span class="t-out">fatal: a branch named 'idea' already exists</span></code></pre></div>
+<h3 id="exists"><code>fatal: a branch named '...' already exists</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch -c idea</span></span><span class="t-out">fatal: a branch named 'idea' already exists</span></code></pre></div>
 <p>The branch exists already. Switch to it without <code>-c</code>: <code>git switch idea</code>.</p>
-<h3><code>error: the branch '...' is not fully merged</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git branch -d idea">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch -d idea</span></span><span class="t-out">error: the branch 'idea' is not fully merged
+<h3 id="unmerged"><code>error: the branch '...' is not fully merged</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch -d idea</span></span><span class="t-out">error: the branch 'idea' is not fully merged
 <span class="t-hint">hint: If you are sure you want to delete it, run 'git branch -D idea'</span>
 <span class="t-hint">hint: Disable this message with &quot;git config set advice.forceDeleteBranch false&quot;</span></span></code></pre></div>
-<p>The branch has commits that are not in your current branch, so deleting it would lose them. Merge
-it first if you want its work. If you really want to throw the work away, use <code>git branch -D</code>
-(capital D).</p>
-<h3><code>git switch</code> printed <code>M</code> and a file name before “Switched to branch”</h3>
-<p>You had changed that file and not committed it, so the change came with you to the other branch.
-Switch back, then <code>git add</code> and <code>git commit</code> the file on the branch where it belongs.</p>
-<h3><code>CONFLICT (content): Merge conflict in ...</code></h3>
-<p>Both branches changed the same lines. This is normal; Lesson 6 shows how to resolve it, step by
-step. In short: open the file, keep what you want between the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> markers and
-delete the markers, then <code>git add</code> the file and <code>git commit</code>.</p>
-<h3><code>fatal: cannot switch branch while merging</code></h3>
+<p>Keep the branch for now. <a href="https://git-scm.com/docs/git-branch" target="_blank" rel="noopener">Git checks</a> whether its
+tip is included in its upstream branch, or in <code>HEAD</code> if it has no upstream. In this example
+<code>idea</code> has no upstream and you are on <code>main</code>. Run <code>git log --oneline main..idea</code> to see
+commits reachable from <code>idea</code> but absent from <code>main</code>. Review them before deciding whether
+to merge. <code>git branch -D</code> would bypass this check.</p>
+<h3 id="modified"><code>git switch</code> printed <code>M</code> and a file name before “Switched to branch”</h3>
+<p>Git could carry the uncommitted change across the switch. Run <code>git status</code> to check the
+current branch and staging area. Decide which branch should receive the change, then
+switch there if necessary and review the staged content before committing.</p>
+<h3 id="conflict"><code>CONFLICT (content): Merge conflict in ...</code></h3>
+<p>Both sides edited overlapping text. Follow <a href="lesson_06_EN.html">Lesson 6</a>. Read both
+versions, write the final text and remove the entire set of markers (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>,
+<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> and any <code>|||||||</code> line showing the base). Save, test the result and stage each
+resolved file. Check <code>git status</code>, then <code>git commit</code> to finish this merge.</p>
+<h3 id="switch-merge"><code>fatal: cannot switch branch while merging</code></h3>
 <!-- replay:
 printf 'Version 1, edited on main\n' > page.txt
 git commit -q -am "Edit the page on main"
 git merge -q idea >/dev/null 2>&1 || true
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch idea">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">fatal: cannot switch branch while merging
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">fatal: cannot switch branch while merging
 Consider &quot;git merge --quit&quot; or &quot;git worktree add&quot;.</span></code></pre></div>
-<p>A merge with a conflict is still in progress, and Git will not switch branches until it is
-finished. Resolve the conflict, <code>git add</code> the file and <code>git commit</code> (Lesson 6), or cancel the merge
-with <code>git merge --abort</code>. Do not use <code>git merge --quit</code>, which Git suggests: it leaves the
-half-finished merge in your files. (If you run <code>git merge</code> again after <code>git add</code>, Git says
-<code>fatal: You have not concluded your merge (MERGE_HEAD exists)</code>: finish with <code>git commit</code>.)</p>
+<p>Run <code>git status</code>. Finish the <a href="#conflict">merge</a> you started before switching branches.
+Once every conflict is resolved and staged, use <code>git commit</code> to complete the merge.
+If you started with a clean working tree and want to cancel, use <code>git merge --abort</code>.
+Back up any uncommitted work first. <a href="https://git-scm.com/docs/git-merge" target="_blank" rel="noopener">Aborting</a>
+cannot always reconstruct earlier edits. <code>git merge --quit</code> leaves the index and working
+files in their current state.</p>
 <!-- replay:
 git merge --abort
 -->
-<h3>The page shows <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> in the browser</h3>
-<p>The conflict markers are still in the file. Remove them, then <code>git add</code> the file. If the merge is
-still in progress, <code>git commit</code> finishes it. If you already committed the merge, save the fix as a
-new commit: <code>git commit -m &quot;Remove conflict markers&quot;</code>.</p>
+<h3 id="markers">The page shows <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> in the browser</h3>
+<p>The file still contains conflict markers. <a href="#conflict">Resolve the conflict</a> and check the
+page in a browser before staging the fix. If you already committed the merge, make a new
+commit for the correction, for example <code>git commit -m &quot;Remove conflict markers&quot;</code>.</p>
 <span class="section-anchor" id="github"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Working with GitHub</h2></div>
 <!-- replay:
@@ -315,59 +346,64 @@ mkdir -p ~/my-page
 @cd ~/my-page
 git init -q
 -->
-<h3><code>error: src refspec main does not match any</code></h3>
+<h3 id="src-refspec"><code>error: src refspec main does not match any</code></h3>
 <!-- replay:
 git remote add origin https://github.com/your-username/my-page.git
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git push -u origin main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">error: src refspec main does not match any
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">error: src refspec main does not match any
 error: failed to push some refs to 'https://github.com/your-username/my-page.git'</span></code></pre></div>
-<p>There is no branch called <code>main</code> to send. Either the repository has no commits yet (make one
-first), or your branch has another name: <code>git branch</code> shows it. If it is <code>master</code>, rename it with
-<code>git branch -M main</code>, then push again.</p>
-<h3><code>error: remote origin already exists</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git remote add origin https://github.com/your-username/my-page.git">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git remote add origin https://github.com/your-username/my-page.git</span></span><span class="t-out">error: remote origin already exists.</span></code></pre></div>
-<p>You have connected this repository to a remote called <code>origin</code> already. See its address with
-<code>git remote -v</code>. If the address is wrong, change it with
-<code>git remote set-url origin https://github.com/your-username/my-page.git</code>, with your own address.</p>
-<h3><code>remote: Repository not found</code></h3>
-<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git push -u origin main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">remote: Repository not found.
+<p>Git cannot find a local <code>main</code> commit to send. Check <code>git status</code> for a first commit
+still to make. Use <code>git branch</code> to check names. If you just started a course repository
+on <code>master</code>, follow the <a href="#old-git">branch rename steps</a> before pushing.</p>
+<h3 id="origin-exists"><code>error: remote origin already exists</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git remote add origin https://github.com/your-username/my-page.git</span></span><span class="t-out">error: remote origin already exists.</span></code></pre></div>
+<p>The name <code>origin</code> is already in use. Check the fetch and push addresses locally with
+<code>git remote -v</code>. If both are correct, skip the add step. If you entered the wrong address
+for this practice repository, use <code>git remote set-url origin https://github.com/your-username/my-page.git</code>,
+substituting your own URL. Recheck both lines before pushing. Avoid sharing output that
+contains credentials.</p>
+<h3 id="not-found"><code>remote: Repository not found</code></h3>
+<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">remote: Repository not found.
 fatal: repository 'https://github.com/your-username/my-pgae.git/' not found</span></code></pre></div>
 <p>GitHub has no repository at that address, or you are signed in as someone who cannot see it.
 Compare <code>git remote -v</code> with the address on the repository’s GitHub page (look for typos, like
 <code>my-pgae</code> here, or <code>your-username</code> where your own username should be), and fix it with
 <code>git remote set-url origin</code> (see the entry above).</p>
-<h3>A box asks for <code>Username for 'https://github.com'</code>, or “Support for password authentication was removed”</h3>
-<p>GitHub does not accept your account password for Git, and the browser sign-in did not happen,
-perhaps because you clicked <strong>Cancel</strong>. Press <kbd>Esc</kbd> (in the terminal,
-<kbd>Ctrl</kbd>+<kbd>C</kbd>), push again, and sign in through the browser (Lesson 7): on Windows,
-Git Credential Manager does this; in VS Code’s terminal, VS Code does it. In another terminal, use
-GitHub CLI (<code>gh auth login</code>, Lesson 7). Never type your GitHub password there.</p>
-<p>If a wrong sign-in was saved, remove it: on Windows, open <strong>Credential Manager</strong> (search for it in
-the Start menu), and under <strong>Windows Credentials</strong> delete the entry for <code>git:https://github.com</code>;
-on macOS, delete the <code>github.com</code> entry in the <strong>Keychain Access</strong> app.</p>
-<h3><code>fatal: Authentication failed for 'https://github.com/...'</code></h3>
-<p>The sign-in was cancelled, or a wrong one is saved. Push again and allow the sign-in. If that does
-not help, remove the saved sign-in as in the entry above, then push again.</p>
-<h3><code>Permission to ... denied to ...</code>, or <code>The requested URL returned error: 403</code></h3>
-<p>You cannot write to that repository. Either it belongs to someone else, and you need to fork it
-(Lesson 10) or ask its owner to add you as a collaborator; or Git signed in as another of your
-GitHub accounts, the one named after “denied to”. In that case, remove the saved sign-in as above
-(in VS Code, also click the <strong>Accounts</strong> icon at the bottom of the bar on the left and sign out),
-then push again and sign in as yourself.</p>
-<h3>“warning: You appear to have cloned an empty repository”</h3>
+<h3 id="password">A box asks for <code>Username for 'https://github.com'</code>, or “Support for password authentication was removed”</h3>
+<p>GitHub no longer accepts account passwords for Git over HTTPS. Cancel the prompt.
+Check the address with <code>git remote -v</code> and follow <a href="lesson_07_EN.html">Lesson 7</a>. Depending
+on your setup, Git Credential Manager, VS Code or GitHub CLI can open a browser for sign-in.
+With <code>gh auth login</code>, choose HTTPS and allow GitHub CLI to authenticate Git.
+<a href="https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git" target="_blank" rel="noopener">GitHub’s sign-in guide</a>
+explains the alternatives.</p>
+<p>If Git uses the wrong account, check which tool saved the sign-in. For GitHub CLI use
+<code>gh auth status</code> locally and switch accounts with <code>gh auth switch</code> if needed. For a
+credential manager, update only the entry for the affected GitHub account. Other projects
+may use the same sign-in.</p>
+<h3 id="auth-failed"><code>fatal: Authentication failed for 'https://github.com/...'</code></h3>
+<p>Check the remote URL, your network connection and <a href="#password">which account is signed in</a>.
+Complete any browser authorisation or two-factor check you initiated. If sign-in succeeds
+but a push is refused, check <a href="#denied">write access</a>.</p>
+<h3 id="denied"><code>Permission to ... denied to ...</code>, or <code>The requested URL returned error: 403</code></h3>
+<p>Check the owner, project, branch and account. The name after “denied to” is a useful clue.
+If you lack write access, ask the owner or use a fork if permitted (Lesson 10). Even with
+access, the organisation or branch may require extra authorisation or a pull request.
+Read the specific server message before retrying.</p>
+<h3 id="empty-clone">“warning: You appear to have cloned an empty repository”</h3>
 <!-- replay:
 gh-new-repo your-username/empty-project
 @cd ~
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git clone https://github.com/your-username/empty-project.git">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">Cloning into 'empty-project'...
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">Cloning into 'empty-project'...
 warning: You appear to have cloned an empty repository.</span></code></pre></div>
 <p>Not a problem: the repository on GitHub has no commits yet. You can start working in the new
 folder, and your first push fills it.</p>
-<h3><code>fatal: destination path '...' already exists</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git clone https://github.com/your-username/empty-project.git">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">fatal: destination path 'empty-project' already exists and is not an empty directory.</span></code></pre></div>
-<p>A folder with that name is already here. Clone into a new name
-(<code>git clone ADDRESS another-name</code>), or move to another folder first.</p>
-<h3><code>! [rejected] main -&gt; main (fetch first)</code></h3>
+<h3 id="destination"><code>fatal: destination path '...' already exists</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">fatal: destination path 'empty-project' already exists and is not an empty directory.</span></code></pre></div>
+<p>A file or a nonempty folder already uses that name. Check whether you have a working
+clone there before creating another. If you need a separate copy, choose an unused name
+(<code>git clone ADDRESS another-name</code>) outside the first project.</p>
+<h3 id="sync"><code>! [rejected] main -&gt; main (fetch first)</code></h3>
 <!-- replay:
 @cd ~/my-page
 printf '<h1>Hello</h1>\n' > index.html
@@ -378,7 +414,7 @@ printf '# My page\n' | gh-web-edit your-username/my-page main README.md "Create 
 printf '<h1>Hello!</h1>\n' > index.html
 git commit -q -am "Make the greeting friendlier"
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git push">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">To https://github.com/your-username/my-page.git
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">To https://github.com/your-username/my-page.git
 <span class="t-bad"> ! [rejected]        main -&gt; main (fetch first)</span>
 error: failed to push some refs to 'https://github.com/your-username/my-page.git'
 <span class="t-hint">hint: Updates were rejected because the remote contains work that you do not</span>
@@ -386,11 +422,17 @@ error: failed to push some refs to 'https://github.com/your-username/my-page.git
 <span class="t-hint">hint: the same ref. If you want to integrate the remote changes, use</span>
 <span class="t-hint">hint: 'git pull' before pushing again.</span>
 <span class="t-hint">hint: See the 'Note about fast-forwards' in 'git push --help' for details.</span></span></code></pre></div>
-<p>GitHub has commits that you do not have. Run <code>git pull</code> (resolve a conflict if there is one), then
-<code>git push</code>. Lesson 9 explains why.</p>
-<h3><code>! [rejected] main -&gt; main (non-fast-forward)</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git fetch
-git push">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git fetch</span></span><span class="t-out">remote: Enumerating objects: 4, done.
+<p>The remote has work your local repository does not know about yet. First check <code>git status</code>
+and <code>git remote -v</code>. On the intended <code>main</code> branch, save local changes and run <code>git fetch origin</code>.
+Inspect <code>git log --oneline --graph --all -10</code>. Fetch updates your view of the remote
+without merging it into your files.</p>
+<p>If both sides have ordinary new commits on a shared history, <a href="lesson_09_EN.html">Lesson 9</a>
+shows how to combine them with <code>git pull --no-rebase origin main</code>. Review the result,
+resolve any <a href="#conflict">conflicts</a>, then push. For the first successful push of this branch
+use <code>git push -u origin main</code>. If you see <a href="#unrelated">unrelated histories</a> or
+<a href="#rewritten">rewrote a published commit</a>, check those cases first.</p>
+<h3 id="non-fast-forward"><code>! [rejected] main -&gt; main (non-fast-forward)</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git fetch</span></span><span class="t-out">remote: Enumerating objects: 4, done.
 remote: Counting objects: 100% (4/4), done.
 remote: Compressing objects: 100% (2/2), done.
 remote: Total 3 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)
@@ -403,23 +445,23 @@ error: failed to push some refs to 'https://github.com/your-username/my-page.git
 <span class="t-hint">hint: its remote counterpart. If you want to integrate the remote changes,</span>
 <span class="t-hint">hint: use 'git pull' before pushing again.</span>
 <span class="t-hint">hint: See the 'Note about fast-forwards' in 'git push --help' for details.</span></span></code></pre></div>
-<p>The same situation as “fetch first”, seen after your computer has already downloaded GitHub’s new
-commits (here with <code>git fetch</code>, which downloads without merging). The fix is the same: <code>git pull</code>,
-then <code>git push</code>. It also happens after you amended or reset a commit that was already on GitHub
-(Lesson 11). The fix is the same again; do not force the push.</p>
-<h3>“Your branch and ‘origin/main’ have diverged”</h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git status">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
+<p>The remote tip would no longer be part of the history you proposed to send. Here <code>git fetch</code>
+has already downloaded that tip. Inspect the <a href="#sync">two histories</a>. If you amended or
+reset published work, follow <a href="#rewritten">the recovery steps</a> before merging. Avoid a force push.</p>
+<h3 id="diverged">“Your branch and ‘origin/main’ have diverged”</h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
 Your branch and 'origin/main' have diverged,
 and have 1 and 1 different commits each, respectively.
   (use &quot;git pull&quot; if you want to integrate the remote branch with yours)
 
 nothing to commit, working tree clean</span></code></pre></div>
-<p>You and GitHub each have a commit the other does not. <code>git pull</code> merges them; then <code>git push</code>.</p>
-<h3><code>fatal: Need to specify how to reconcile divergent branches</code></h3>
+<p>Each side has at least one commit the other lacks. The counts refer to your last local
+view of <code>origin/main</code>. <a href="#sync">Fetch and inspect both sides</a> before choosing how to combine them.</p>
+<h3 id="reconcile"><code>fatal: Need to specify how to reconcile divergent branches</code></h3>
 <!-- replay:
 git config --global --unset pull.rebase
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git pull">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out"><span class="t-hint">hint: You have divergent branches and need to specify how to reconcile them.</span>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out"><span class="t-hint">hint: You have divergent branches and need to specify how to reconcile them.</span>
 <span class="t-hint">hint: You can do so by running one of the following commands sometime before</span>
 <span class="t-hint">hint: your next pull:</span>
 <span class="t-hint">hint:</span>
@@ -435,61 +477,69 @@ fatal: Need to specify how to reconcile divergent branches.</span></code></pre><
 <!-- replay:
 git config --global pull.rebase false
 -->
-<p>Git wants to know how <code>git pull</code> should combine your work with GitHub’s. Choose merging, the way
-this series uses, once for all your projects:</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git config --global pull.rebase false
-git pull">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git config --global pull.rebase false</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Merge made by the 'ort' strategy.
+<p>This message comes from a Git version that asks you to choose a strategy. Newer versions
+can instead report <code>Not possible to fast-forward</code> when <a href="https://git-scm.com/docs/git-pull" target="_blank" rel="noopener">only fast-forward updates</a>
+are allowed. A fast-forward cannot combine two lines of new commits.</p>
+<p>For an ordinary divergence with the correct upstream and a clean working tree, use
+<code>git pull --no-rebase</code> to request a merge once. The example below shows the Lesson 2
+default. <code>--global</code> affects your other repositories too. Skip that setting if you already
+have a preferred workflow or a team policy.</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git config --global pull.rebase false</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Merge made by the 'ort' strategy.
  README.md | 1 +
  1 file changed, 1 insertion(+)
  create mode 100644 README.md</span></code></pre></div>
-<h3>“Your branch is behind ‘origin/main’”</h3>
+<h3 id="behind">“Your branch is behind ‘origin/main’”</h3>
 <!-- replay:
 git push -q 2>/dev/null
 printf '# My page\n\nA small web page.\n' | gh-web-edit your-username/my-page main README.md "Update README.md"
 git fetch -q
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git status">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
 Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
   (use &quot;git pull&quot; to update your local branch)
 
 nothing to commit, working tree clean</span></code></pre></div>
-<p>GitHub has a commit you do not have, and you have nothing new. <code>git pull</code> brings it in.</p>
-<h3><code>error: Your local changes to the following files would be overwritten by merge</code></h3>
+<p>The last known <code>origin/main</code> includes commits that your <code>main</code> lacks. If you are on
+<code>main</code>, it tracks <code>origin/main</code> and your working tree is clean, <code>git pull --ff-only</code>
+updates it or stops if the branches have since diverged.</p>
+<h3 id="overwrite-merge"><code>error: Your local changes to the following files would be overwritten by merge</code></h3>
 <!-- replay:
 printf '# My page, edited here\n' > README.md
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git pull">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Updating fbaafdb..78b093e
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Updating fbaafdb..78b093e
 error: Your local changes to the following files would be overwritten by merge:
 	README.md
 Please commit your changes or stash them before you merge.
 Aborting</span></code></pre></div>
-<p>You changed a file without committing it, and the commits you are pulling change it too. Commit
-your change first, then pull again (and resolve the conflict if Git reports one). If you do not
-want your change, <code>git restore</code> the file and pull. (Git’s <em>stash</em> is not needed in this series.)</p>
+<p>The incoming changes overlap local edits. Inspect <code>git status</code>, <code>git diff</code> and
+<code>git diff --staged</code>. Save work you want to keep in a commit or a separate backup before
+retrying. See <a href="#overwrite">the same problem when switching</a> for the effect of <code>git restore</code>.</p>
 <!-- replay:
 git restore README.md
 git pull -q
 -->
-<h3><code>Everything up-to-date</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git push">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">Everything up-to-date</span></code></pre></div>
-<p>Not an error: GitHub already has all your commits, so there is nothing to send. If you expected to
-send something, you have not committed it yet: run <code>git status</code>.</p>
-<h3><code>fatal: The current branch ... has no upstream branch</code></h3>
+<h3 id="up-to-date"><code>Everything up-to-date</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">Everything up-to-date</span></code></pre></div>
+<p>The references selected for this push needed no update. Other branches may still have
+local commits. Check <code>git remote -v</code>, <code>git branch -vv</code> and <code>git status</code>. A push sends
+commits, so saving a file or staging it alone will not publish its contents.</p>
+<h3 id="upstream"><code>fatal: The current branch ... has no upstream branch</code></h3>
 <!-- replay:
 git switch -q -c new-idea
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git push">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">fatal: The current branch new-idea has no upstream branch.
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">fatal: The current branch new-idea has no upstream branch.
 To push the current branch and set the remote as upstream, use
 
     git push --set-upstream origin new-idea
 
 To have this happen automatically for branches without a tracking
 upstream, see 'push.autoSetupRemote' in 'git help config'.</span></code></pre></div>
-<p>The branch is not on GitHub yet, so a plain <code>git push</code> does not know where to send it. Send it the
-first time with <code>-u</code>: <code>git push -u origin new-idea</code>, with your branch’s name (Lesson 10). Git’s own
-suggestion, <code>--set-upstream</code>, means the same.</p>
-<h3>“There is no tracking information for the current branch”</h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git pull">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">There is no tracking information for the current branch.
+<p>No upstream is configured for this branch. A branch with the same name might already
+exist on GitHub. Run <code>git fetch origin</code> and check <code>git branch -avv</code>. To publish your new
+branch for the first time, use <code>git push -u origin new-idea</code> with your own branch name
+(Lesson 10). The <code>-u</code> is short for <code>--set-upstream</code>.</p>
+<h3 id="tracking">“There is no tracking information for the current branch”</h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">There is no tracking information for the current branch.
 Please specify which branch you want to merge with.
 See git-pull(1) for details.
 
@@ -498,17 +548,19 @@ See git-pull(1) for details.
 If you wish to set tracking information for this branch you can do so with:
 
     git branch --set-upstream-to=origin/&lt;branch&gt; new-idea</span></code></pre></div>
-<p>You ran <code>git pull</code> on a branch that is not on GitHub, so Git does not know what to pull. Push the
-branch first with <code>-u</code> (see the entry above), or switch to <code>main</code> and pull there.</p>
+<p>A plain <code>git pull</code> needs to know which branch to integrate. For an existing pair, first
+fetch and verify both branches. For example, while on <code>main</code>, <code>git branch --set-upstream-to=origin/main</code>
+sets the pairing without changing your files. Check it with <code>git branch -vv</code> before pulling.
+To publish a new branch, see <a href="#upstream">the upstream example</a>.</p>
 <!-- replay:
 git switch -q main
 git branch -q -d new-idea
 -->
-<h3><code>warning: adding embedded git repository</code></h3>
+<h3 id="embedded"><code>warning: adding embedded git repository</code></h3>
 <!-- replay:
 git clone -q https://github.com/your-username/my-page.git my-page-laptop
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git add .">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add .</span></span><span class="t-out">warning: adding embedded git repository: my-page-laptop
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add .</span></span><span class="t-out">warning: adding embedded git repository: my-page-laptop
 <span class="t-hint">hint: You've added another git repository inside your current repository.</span>
 <span class="t-hint">hint: Clones of the outer repository will not contain the contents of</span>
 <span class="t-hint">hint: the embedded repository and will not know how to obtain it.</span>
@@ -526,14 +578,14 @@ git clone -q https://github.com/your-username/my-page.git my-page-laptop
 <p>You may have cloned inside the first project by mistake (Lesson 9). Check <code>pwd</code> and
 <code>git status</code> in the outer repository. Here it already has commits and the nested repository
 <code>my-page-laptop</code> is newly staged. To unstage that entry while keeping all the files, run the following command.</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git restore --staged my-page-laptop">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git restore --staged my-page-laptop</span></span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git restore --staged my-page-laptop</span></span></code></pre></div>
 <p>Move the entire <code>my-page-laptop</code> folder, including its hidden <code>.git</code> directory, to a free
 location outside the project. For example, put the two project folders side by side. Check
 <code>git status</code> again in each one. The inner repository may contain work you have never pushed.</p>
 <!-- replay:
 mv my-page-laptop ../my-page-laptop
 -->
-<h3><code>fatal: refusing to merge unrelated histories</code></h3>
+<h3 id="unrelated"><code>fatal: refusing to merge unrelated histories</code></h3>
 <!-- replay:
 gh-new-repo your-username/new-site readme
 mkdir -p ~/new-site
@@ -544,9 +596,10 @@ git add index.html
 git commit -q -m "Add the first page"
 git remote add origin https://github.com/your-username/new-site.git
 -->
-<p>You created the GitHub repository with <strong>Add README</strong> on, and then pushed an existing project to
-it. The push is rejected (“fetch first”), and pulling fails:</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git pull origin main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main</span></span><span class="t-out">remote: Enumerating objects: 3, done.
+<p>One common cause is creating a README on GitHub before connecting an existing local
+repository. In this example the first push is rejected. Pulling then reveals two independent
+starting points.</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main</span></span><span class="t-out">remote: Enumerating objects: 3, done.
 remote: Counting objects: 100% (3/3), done.
 remote: Total 3 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)
 Unpacking objects: 100% (3/3), 235 bytes | 235.00 KiB/s, done.
@@ -554,12 +607,13 @@ From https://github.com/your-username/new-site
  * branch            main       -&gt; FETCH_HEAD
  * [new branch]      main       -&gt; origin/main
 fatal: refusing to merge unrelated histories</span></code></pre></div>
-<p>The two histories have no commit in common: one started on GitHub with the README, the other on
-your computer. Tell Git that joining them is what you want, then push. (If Git reports a conflict
-in <code>README.md</code>, because your project had one too, resolve it as in Lesson 6, <code>git add</code> it and
-<code>git commit</code>, then push.)</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git pull origin main --allow-unrelated-histories
-git push -u origin main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main --allow-unrelated-histories</span></span><span class="t-out">From https://github.com/your-username/new-site
+<p>Check <code>git remote -v</code>, <code>git status</code> and <code>git log --oneline --graph --all</code> first. If the
+address is wrong, <a href="#origin-exists">fix it</a> and leave the histories separate. The example
+below assumes you recognise both histories, want both in this project, started on a clean
+<code>main</code> and configured merging as in Lesson 2. Make a local backup first. Run the commands
+one at a time. Inspect the merge, resolve any <a href="#conflict">conflicts</a> and check what would
+become public before pushing.</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main --allow-unrelated-histories</span></span><span class="t-out">From https://github.com/your-username/new-site
  * branch            main       -&gt; FETCH_HEAD
 Merge made by the 'ort' strategy.
  README.md | 1 +
@@ -574,68 +628,96 @@ remote: Resolving deltas: 100% (1/1), done.
 To https://github.com/your-username/new-site.git
    5d7f481..4531b4c  main -&gt; main
 branch 'main' set up to track 'origin/main'.</span></code></pre></div>
-<p>(Close the <code>MERGE_MSG</code> tab that opens during the pull.) Next time, create the repository empty.</p>
-<h3><code>GH007: Your push would publish a private email address</code></h3>
-<p>Your commits contain your real email address, and your GitHub email settings protect it. Set your
-private GitHub address as in Lesson 2, Step 5. Then see which commits carry your real address:
-<code>git log --format=&quot;%h %ae&quot;</code>. If only the newest one does, run
-<code>git commit --amend --reset-author --no-edit</code> and push again. If older ones do too, amending the
-newest is not enough: GitHub checks only the newest commit, so the push would go through and
-publish your address in the older ones. Rewriting old commits is an advanced job. If you are happy
-for that address to be public in those commits, untick <strong>Block command line pushes that expose my
-email</strong> in GitHub’s <strong>Settings</strong> &gt; <strong>Emails</strong>, push, and tick it again. (Ticking it again does not
-hide the address in commits you have already pushed.)</p>
-<h3>I pushed a password or a private file</h3>
-<p>Change the password, or the key, at once, on the site it belongs to. Deleting the file in a new
-commit, or reverting the commit, does not remove it from the history, and anyone can read the
-history of a public repository. Removing it from the history is an advanced job; GitHub’s
-documentation explains it under “Removing sensitive data from a repository”.</p>
+<p>If a <code>MERGE_MSG</code> tab opens, review the message, save and close it. Next time, create
+an empty remote repository when you already have local history.</p>
+<h3 id="email-private"><code>GH007: Your push would publish a private email address</code></h3>
+<p>Keep the <a href="https://docs.github.com/en/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address" target="_blank" rel="noopener">push protection</a>
+enabled. GitHub checks the author address on the latest commit. An accepted push can still
+expose addresses in older commits or in the committer field.</p>
+<ol>
+<li>Set your GitHub noreply address as in <a href="lesson_02_EN.html#identity">Lesson 2</a>. This
+changes future commits only.</li>
+<li>Check both addresses locally with <code>git log --format=&quot;%h %ae %ce&quot;</code>. For each commit
+the columns are the short ID, author email and committer email. Check the history
+you intend to send. Keep this output private.</li>
+<li>If <strong>only your latest, unshared commit</strong> needs correction, follow the
+<a href="#identity">author correction steps</a>. Check the log again before pushing.</li>
+<li>If more commits need attention, pause the push. Changing only the newest commit
+leaves the others intact. Get help reviewing the history and preserve a private
+backup before considering a rewrite.</li>
+</ol>
+<h3 id="sensitive">I pushed a password or a private file</h3>
+<p>Revoke or rotate the exposed password, token or key immediately at the issuing service.
+For private data, notify the people responsible for it. Removing a file in a later commit
+or reverting the change leaves earlier copies in the history. Forks and clones may still
+contain them. Follow <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" target="_blank" rel="noopener">GitHub’s guidance on sensitive data</a>
+and coordinate any further cleanup with collaborators.</p>
 <span class="section-anchor" id="pull-requests"></span>
 <div class="section-header"><span class="section-num">6</span><h2>Pull requests</h2></div>
-<h3>There is no yellow banner with <strong>Compare &amp; pull request</strong></h3>
-<p>Click the <strong>Pull requests</strong> tab, then <strong>New pull request</strong>, and choose your branch as the
-<em>compare</em> branch.</p>
-<h3>The merge button is grey and says there are conflicts</h3>
-<p><code>main</code> changed in the same lines since you made your branch, usually on GitHub. On your computer,
-first get GitHub’s newest <code>main</code>: <code>git switch main</code>, then <code>git pull</code>. Then switch to your branch
-(<code>git switch BRANCH</code>), run <code>git merge main</code>, resolve the conflict as in Lesson 6 (<code>git add</code>,
-<code>git commit</code>), and <code>git push</code>. The pull request updates, and you can merge.</p>
+<h3 id="no-banner">There is no yellow banner with <strong>Compare &amp; pull request</strong></h3>
+<p>Check that you pushed the new branch. Open <strong>Pull requests</strong> &gt; <strong>New pull request</strong>.
+Select the destination (here <code>main</code>) as <strong>base</strong> and your branch as <strong>compare</strong>. Read the
+diff and check the destination repository, especially if you are using a fork.</p>
+<h3 id="pr-conflict">The merge button is grey and says there are conflicts</h3>
+<p>For your own pull request within the course repository, start with a clean working
+tree. Run <code>git fetch origin</code>, switch to <strong>your topic branch</strong> and run <code>git merge origin/main</code>.
+If Git reports conflicts, <a href="#conflict">resolve them</a>. Review and test the result.
+Push your topic branch to update the pull request. Checks or reviews may still be required.
+For a fork, first identify the remote that holds the target branch. It may differ from <code>origin</code>.</p>
 <span class="section-anchor" id="pages"></span>
 <div class="section-header"><span class="section-num">7</span><h2>GitHub Pages</h2></div>
-<h3>“404: There isn’t a GitHub Pages site here”</h3>
-<p>The first publication can take up to ten minutes. If the page does not appear, check in
-<strong>Settings</strong> &gt; <strong>Pages</strong> that the source is <strong>Deploy from a branch</strong>, with <code>main</code> and <code>/ (root)</code>,
-and that your repository has a file called exactly <code>index.html</code> at its top level. On a free
-account, the repository must be public (see the next entry).</p>
-<h3>Settings has no Pages option, or the Pages settings ask you to upgrade</h3>
-<p>The repository is private. On a free account, Pages needs a public repository. Make it public: in
-<strong>Settings</strong>, on the <strong>General</strong> page, scroll down to “Danger Zone”, click <strong>Change visibility</strong>,
-and follow the confirmations to make the repository public. (The section is called “Danger Zone”,
-but for this project the change is safe.)</p>
-<h3>The page appears, but without its colours or pictures</h3>
-<p>The browser cannot find a file the page asks for. File names on the web are case-sensitive:
-<code>Style.css</code> and <code>style.css</code> are different files there, even if they are the same on your computer.
-Change the names in your HTML so that they match the files’ names exactly as GitHub lists them. (On
-Windows and macOS, Git does not notice a rename that only changes upper and lower case, so renaming
-the file does not help.)</p>
-<h3>My change does not appear on the site</h3>
-<p>Run <code>git status</code>: if your branch is ahead of <code>origin/main</code>, push. If you pushed, wait a minute or
-two, then force your browser to load a fresh copy: <kbd>Ctrl</kbd>+<kbd>F5</kbd> on Windows and
-Linux; on a Mac, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (in Safari,
-<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd>). The <strong>Actions</strong> tab of your repository shows
-whether the publication has finished.</p>
+<h3 id="site-404">“404: There isn’t a GitHub Pages site here”</h3>
+<p>Open the address shown in <strong>Settings</strong> &gt; <strong>Pages</strong>. For this project the path normally
+includes <code>/my-page/</code>. Check <strong>Deploy from a branch</strong>, <code>main</code> and <code>/ (root)</code>. The committed
+<code>index.html</code> must be at that location with exactly that spelling. Check <strong>Actions</strong> for
+a successful deployment. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">Publishing can take up to ten minutes</a>.</p>
+<h3 id="site-settings">Settings has no Pages option, or the Pages settings ask you to upgrade</h3>
+<p>Check your <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">permissions and plan</a>.
+Configuring the source requires admin or maintainer permissions. Organisation policy
+may also restrict Pages. GitHub Free requires a public repository. Making a private
+repository public can expose its entire history. Keep private work private. For practice,
+use a separate public project containing only sample files and details you are happy to share.
+Treat the published page as public even if your plan supports a private repository.</p>
+<h3 id="assets">The page appears, but without its colours or pictures</h3>
+<p>Check the paths and capitalisation against the files on GitHub. On this project site,
+<code>href=&quot;style.css&quot;</code> next to <code>index.html</code> resolves under <code>/my-page/</code>. A leading slash in
+<code>href=&quot;/style.css&quot;</code> points to the domain root instead. A local file system may treat
+<code>Style.css</code> and <code>style.css</code> alike while the published site treats them as different files.</p>
+<h3 id="stale">My change does not appear on the site</h3>
+<p>Check <code>git status</code> and <code>git log -1</code> on the publishing branch. Confirm that the same commit
+appears on GitHub. If it is missing, check the branch and what you intend to publish before
+pushing. In <strong>Actions</strong>, look for the deployment for that commit. After it succeeds, open
+the live site from <strong>Pages</strong> and reload it in a fresh browser tab.</p>
 <span class="section-anchor" id="undo"></span>
 <div class="section-header"><span class="section-num">8</span><h2>Undoing</h2></div>
-<h3>I amended or reset a commit that was already pushed, and now my push is rejected</h3>
-<p>Do not use <code>git push --force</code>, which many websites suggest: it replaces GitHub’s history with
-yours and can delete commits there. Pull (<code>git pull</code>), resolve any conflict as in Lesson 6, and
-push. Your history will have a merge commit, and nothing is lost.</p>
-<h3><code>git revert</code> stopped with a conflict</h3>
-<p>Later commits changed the same lines. Resolve it as in Lesson 6, then <code>git add</code> the files and run
-<code>git revert --continue</code>. Or give up with <code>git revert --abort</code>.</p>
-<h3><code>error: commit ... is a merge but no -m option was given.</code></h3>
-<p>You tried to revert a merge commit, such as a merged pull request. Use <code>git revert -m 1 HASH</code>: it
-undoes what the merge brought into the branch it was made on.</p>
+<h3 id="rewritten">I amended or reset a commit that was already pushed, and now my push is rejected</h3>
+<p>A reset may have moved your branch <strong>behind</strong> GitHub, or an amend may have given it
+a <strong>different</strong> history. Pulling can bring back work you intended to undo. A force push
+can remove other people’s work from the shared branch.</p>
+<ol>
+<li>Back up your files, including any uncommitted changes. Run <code>git status</code>, then create
+a local name for the current commit with <code>git branch rescue-local</code>, using an unused
+name. This names the commit only.</li>
+<li>Check <code>git remote -v</code>, run <code>git fetch origin</code> and inspect <code>git log --oneline --graph --all</code>.
+Compare <code>git diff origin/main HEAD</code> for this example. A reset might leave edits in the
+working tree or staging area too. Check <code>git diff</code> and <code>git diff --staged</code>.</li>
+<li>To correct published files, start with a clean working tree. Create a branch from the
+shared tip with <code>git switch -c correction origin/main</code> using a fresh branch name. Reapply
+only the changes you want, test and commit. Use a <a href="lesson_10_EN.html">pull request</a>.
+If the original commit exposed sensitive data, <a href="#sensitive">handle the exposure first</a>.</li>
+</ol>
+<h3 id="revert-conflict"><code>git revert</code> stopped with a conflict</h3>
+<p>Git could not apply the inverse change cleanly. Resolve the affected files as in
+<a href="lesson_06_EN.html">Lesson 6</a>, save them, stage each resolved file and run
+<code>git revert --continue</code>. To cancel the revert, use <code>git revert --abort</code>.</p>
+<h3 id="merge-parent"><code>error: commit ... is a merge but no -m option was given.</code></h3>
+<p>A merge has multiple parents. Replace <code>HASH</code> with the merge ID and inspect
+<code>git show --no-patch --pretty=raw HASH</code>. Count the <code>parent</code> lines from 1. If the first
+parent is the history you want to keep, <code>git revert -m 1 HASH</code> creates a new commit
+reversing the merge’s changes relative to that parent. Test it on a separate branch with
+a clean working tree. This keeps the original merge in history, so merging the same branch
+again may leave the reverted changes out. <a href="https://git-scm.com/docs/git-revert" target="_blank" rel="noopener">Check the implications</a>
+with your team before proceeding.</p>
 
 </div>
 <nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">&larr; All lessons</span><span class="mnav-title">Git and GitHub, Step by Step</span></a><a class="mnav next" href="cheatsheet_EN.html"><span class="mnav-label">Reference &rarr;</span><span class="mnav-title">Cheat sheet</span></a></nav>

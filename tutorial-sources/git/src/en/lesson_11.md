@@ -1,63 +1,79 @@
 ---
 title: Undo and fix mistakes
-lead: The commands that get you out of trouble, as recipes. Try each one on your project, so you know what to do when it happens for real.
+lead: Choose an undo command by checking where the change lives. Practise unstaging, correcting a local commit and reversing a published change without losing the work you want to keep.
 minutes: 40
 needs: Lesson 10 (`my-page` on GitHub, up to date)
 goals:
   - Take a file out of the staging area with `git restore --staged`
-  - Keep files out of Git with `.gitignore`
-  - Fix your last commit with `git commit --amend`, before you push
-  - Undo your last commit but keep the work, with `git reset --soft`
-  - Undo a commit that is already on GitHub, with `git revert`
-  - Find "lost" commits with `git reflog`
+  - Keep untracked files out of routine adds with `.gitignore`
+  - Fix your last unshared commit with `git commit --amend`
+  - Move back one commit and keep your work with `git reset --soft`
+  - Undo a published change with `git revert`
+  - Look for a missing commit with `git reflog`
 ---
 
 ## Two rules first {#rules}
 
-Git almost never loses work that you have committed. Most "disasters" can be undone. Two rules
-keep it that way:
+A line in your editor, a staged change and a published commit need different kinds of undo.
+Before choosing a command, find out which version you want to keep.
 
 ::: keyidea
-1. **Commit before you try anything risky.** What is committed can be recovered; changes that were
-   never committed cannot.
-2. **Only rewrite commits that you have not pushed.** `--amend` and `reset` change your history.
-   That is fine on your computer, but if GitHub already has those commits, use `git revert`
-   instead.
+1. **Protect your work first.** Save open files. Use `git status`, `git diff` and
+   `git diff --staged` to check the branch, unstaged edits and staged changes. Copy valuable
+   work outside the repository before an operation that could overwrite it. Commit work you
+   intend to keep in the project. Keep private material out of commits.
+2. **Rewrite only your own unshared commits.** Amending a commit replaces it. A reset can
+   move your branch back. If you have pushed or shared a commit, use a new corrective
+   commit or a revert to undo its effect.
 :::
 
-Open `my-page` in VS Code with a terminal. Each recipe below is headed by the situation it is
-for.
+Open the original `my-page` in VS Code with a terminal. Start on `main` with a clean working
+tree, up to date after Lesson 10. The next two sections are for reference. **Start the
+hands-on exercise at [the notes file](#unstage)** and follow the steps in order.
 
 ## "I want to throw away my changes to a file" {#restore}
 
-You met this in Lesson 4: `git restore FILE` throws away the changes to a file that you have not
-staged, and puts it back as it was in your last commit. If you have already staged the changes
-with `git add`, run `git restore --staged FILE` first (see "I added a file I did not mean to",
-below). The same command also brings back a file you deleted by mistake. There is nothing to try
-now: you did this in Lesson 4.
+Read this example without running it now. [`git restore FILE`](https://git-scm.com/docs/git-restore)
+replaces a tracked file in your working folder with its **staged version**. If you have not
+staged any changes to that file, this is usually the version in your last commit.
 
-```terminal norun
+```terminal norun nocopy
 $ git restore index.html
 ```
 
-Remember that the changes you throw away cannot be recovered.
+Suppose you staged a new heading and then edited a paragraph in the same file. The command
+above keeps the staged heading but discards the later paragraph edit. Check `git diff` before
+deciding. Git may have no copy of an unstaged edit once you discard it.
+
+If you deleted a tracked file by mistake and have not staged the deletion, this command brings
+the file back. If the deletion is already staged, first use `git restore --staged FILE` to
+restore the entry from `HEAD` to the staging area. Then use `git restore FILE` to restore the
+working file. Substitute the actual path for `FILE`.
 
 ## "I want a file as it was in an older commit" {#old-version}
 
-Find the commit in `git log --oneline`, then give its hash to `git restore --source`. For example,
-to get `index.html` as it was in your very first commit (use a hash from **your own** list):
+This is also a reference example. Start with a clean copy of the file. Find the older commit
+in `git log --oneline` and inspect it with `git show HASH`. To preview the whole file without
+changing anything, use [`git show HASH:index.html`](https://git-scm.com/docs/gitrevisions).
+Replace `HASH` with the commit's hash. If the path is missing from the source commit, stop.
+Restoring a tracked path from a commit that lacks it can remove the file.
 
-```terminal norun
+To get `index.html` from your first commit, you would replace `c50e3a0` below with a hash
+from **your own** history.
+
+```terminal norun nocopy
 $ git restore --source c50e3a0 index.html
 ```
 
-Your file now looks as it did then. Nothing else has changed: if you want to keep the old
-version, `git add` and `git commit` it as a new change; if not, `git restore index.html` takes you
-back to your last commit. You do not need to try it now.
+This replaces the working file. The staging area and branch stay where they were.
+Review `git diff`. To keep the old version, stage and commit it as a new change. To abandon
+the experiment **before staging**, `git restore index.html` would put back the version
+from the staging area, discarding any further edits to that file too.
 
 ## "I added a file I did not mean to" {#unstage}
 
-Suppose you keep private notes in the project folder. Create a file `notes.txt`:
+Start here. Use just the harmless example text below to stand in for personal notes.
+In `my-page`, create and save `notes.txt` beside `index.html`.
 
 ```file notes.txt
 Ideas for my page:
@@ -65,7 +81,8 @@ Ideas for my page:
 - try a different font
 ```
 
-Out of habit, you add everything:
+Check that these notes are the only new work in the folder. Now deliberately stage them
+along with everything else in the current folder.
 
 ```terminal
 $ git add .
@@ -78,8 +95,9 @@ Changes to be committed:
 	new file:   notes.txt
 ```
 
-The notes are about to go into a commit, and then to GitHub, where anyone can read them. The hint
-says how to take a file back out of the staging area:
+Look under "Changes to be committed". A normal commit would now include the notes.
+If you then pushed that commit to your public repository, other people could read them.
+Use the hint to take the notes out of the staging area.
 
 ```terminal
 $ git restore --staged notes.txt
@@ -94,22 +112,32 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-`notes.txt` is untracked again. `--staged` only changes the staging area; your file is untouched.
-To take everything out of the staging area at once, use `git restore --staged .`.
+`notes.txt` is untracked again. `--staged` resets the **staging entry** to match `HEAD`.
+The last commit has no `notes.txt`, so Git removes the entry and leaves the working file
+untouched. For a tracked file, the same command keeps your working edits and unstages them.
+
+From the repository root, `git restore --staged .` unstages everything under that root.
+This clears any selection of individual edits you had staged. Here you only needed the one file.
+
+In a real project, compare `git diff --staged` and `git diff` **before** unstaging.
+If you staged a paragraph and then deleted it in the editor, the only copy of that
+paragraph might be in the staging area. For example, `git show :index.html` displays the
+staged page. Save a separate copy of anything you need before clearing the staging entry.
 
 ## "Git should never track this file" {#ignore}
 
-`notes.txt` is safe for now, but the next `git add .` would add it again. To tell Git to ignore a
-file for good, list it in a file called `.gitignore` (with a dot at the start). Create it in
-`my-page`, next to `index.html`, the way you created `README.md`:
+Another `git add .` would pick up the notes again. Put an [ignore rule](https://git-scm.com/docs/gitignore)
+in a file named `.gitignore`, including the leading dot. Create and save it in `my-page`,
+next to `index.html`. If it already exists, preserve its contents and append the rule.
 
 ```file .gitignore
 # My private notes
 notes.txt
 ```
 
-Lines starting with `#` are comments. Every other line is the name of a file, or a pattern, to
-ignore.
+The line starting with `#` is a comment. The pattern `notes.txt` matches that name in
+this folder and its subfolders. To match only the file at the root, a root-level
+`.gitignore` could use `/notes.txt` instead.
 
 ```terminal
 $ git status
@@ -123,8 +151,9 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-`notes.txt` has disappeared from the list: Git ignores it now, and VS Code shows it greyed out.
-`.gitignore` itself is a normal file that belongs in the project, so commit it:
+`notes.txt` still exists on disk, but it no longer appears in the normal status listing.
+VS Code may show it in grey. The rule itself is useful to anyone using this project,
+so commit `.gitignore`.
 
 ```terminal
 $ git add .gitignore
@@ -135,19 +164,25 @@ $ git commit -m "Ignore my private notes"
 ```
 
 ::: tip
-`.gitignore` takes patterns too: `*.log` ignores every file ending in `.log`, and `drafts/`
-ignores a whole folder.
+`*.log` ignores untracked names ending in `.log`. The trailing slash in `drafts/` limits
+that pattern to directories named `drafts`. To see which rule matches your example, use
+[`git check-ignore -v notes.txt`](https://git-scm.com/docs/git-check-ignore). Look for the file name, line number and matching pattern.
 :::
 
 ::: pitfall
-`.gitignore` only works for files Git does not track yet. A file you have already committed stays
-tracked until you run `git rm --cached FILE` and commit. And anything you have pushed stays in the
-history on GitHub: if a password got there, change it.
+**Ignoring a file does not protect its contents.** Git continues to track files already
+in the staging area. If a **new** file was staged by mistake, unstage it first, as above.
+If a **committed** file should become local only, back it up and coordinate with anyone
+using it. Add an ignore rule and use [`git rm --cached FILE`](https://git-scm.com/docs/git-rm)
+to stage its removal from the project while keeping your local copy. Stage the ignore
+rule, check the staged diff and commit both changes. Other people's copies may be removed
+when they pull. Earlier commits still contain the file.
 :::
 
 ## "My last commit has a mistake, and I have not pushed it" {#amend}
 
-You add one more hobby, and some space between the list items. Change both files:
+Add `Reading` to the hobbies in `index.html`. Keep the username you entered in Lesson 10.
+Then add space between the list items in `style.css`. Save both files.
 
 ```file index.html
 <!DOCTYPE html>
@@ -193,7 +228,8 @@ li {
 }
 ```
 
-Then you commit in a hurry: only one file, and a typo in the message.
+Make two mistakes on purpose. Stage only the page and keep the typo `redaing` in the
+commit message.
 
 ```terminal
 $ git add index.html
@@ -202,8 +238,9 @@ $ git commit -m "Add redaing to my hobbies"
  1 file changed, 1 insertion(+)
 ```
 
-Two mistakes: "redaing", and `style.css` was left out. Because you have **not pushed** this commit,
-you can fix it. Add the forgotten file, then use `--amend` with the right message:
+Look at `git status`. The edit to `style.css` should still be unstaged. You have not
+shared this commit, so you can replace it. Stage the missing file, then amend the last
+commit with the corrected message.
 
 ```terminal
 $ git add style.css
@@ -213,8 +250,10 @@ $ git commit --amend -m "Add reading to my hobbies"
  2 files changed, 5 insertions(+)
 ```
 
-`--amend` replaces your last commit with a new one, made from what it had plus what is staged now,
-and with the new message. `Date:` shows that it keeps the time of the original commit. Check:
+[`--amend`](https://git-scm.com/docs/git-commit) uses the current staged snapshot to replace
+the tip of your branch. Here it includes both the new hobby and the spacing rule.
+`Date:` shows the original author date, which this amend keeps. The time of the
+new commit can differ. Check the result.
 
 ```terminal
 $ git log --oneline -2
@@ -222,20 +261,29 @@ cab53b1 (HEAD -> main) Add reading to my hobbies
 5841c42 Ignore my private notes
 ```
 
-The commit with the typo is gone from your history. Notice that the hash changed: it is a new
-commit.
+The new commit `cab53b1` sits directly above `5841c42`, the ignore rule. The old
+`b0c7144` with the typo is no longer on this line of history. Its replacement has a
+different hash because the message and snapshot changed.
 
 ::: tip
-To add a forgotten file without changing the message, use `git commit --amend --no-edit`.
+If you only forgot a file, stage it, inspect `git diff --staged` and use
+`git commit --amend --no-edit` to keep the message. All staged changes go into that
+replacement. To correct **only the message** while leaving unrelated staged work out,
+use `git commit --amend --only -m "MESSAGE"` with your own message and no file names.
+Use either form only on an unshared last commit.
 :::
 
 ## "I want to undo my last commit, but keep the work" {#reset}
 
-Sometimes you want the commit gone, but not the changes: to change them more, or to commit them
-differently. As long as you have not pushed, `git reset --soft` takes the last commit back and
-leaves its changes staged. `--soft` means "keep the changes", and `HEAD~1` means "one commit
-before `HEAD`". The `~` is a tilde: on some keyboards you press it and then <kbd>Space</kbd>. If
-you cannot find it, use the **Copy** button.
+Suppose you want to reorganise your last local commit. Check `git log --oneline -2`
+and `git status` first. For this exercise the last commit should be the unshared reading
+change and the working tree should be clean. If you already pushed that change, skip
+the reset and go to [the revert section](#revert).
+
+`HEAD~1` names the first parent of `HEAD`, here the commit that added `.gitignore`.
+[`git reset --soft`](https://git-scm.com/docs/git-reset) moves your current branch to the
+specified commit, leaving the staging area and working files untouched. On some keyboards,
+type `~` followed by <kbd>Space</kbd> to enter the tilde.
 
 ```terminal
 $ git reset --soft HEAD~1
@@ -250,10 +298,13 @@ Changes to be committed:
 	modified:   style.css
 ```
 
-The commit "Add reading to my hobbies" is undone, but its changes are waiting in the staging area,
-so nothing is lost. ("Ahead by 1 commit" is the `.gitignore` commit, which you have not pushed
-yet.) Commit them again. Here you commit them unchanged, to see that nothing was lost; in real
-life you would change something first, or commit the files separately.
+Before the reset, both the staging area and the last commit contained the reading change.
+Now `main` points back to the ignore rule. The staging area still contains both edited
+files, so Git shows them as staged changes relative to the new `HEAD`. "Your branch is
+ahead of 'origin/main' by 1 commit" refers to the ignore rule, which has not been pushed yet.
+
+Inspect `git diff --staged`. You should see the reading line and the spacing rule.
+Commit them together again to confirm you kept the work.
 
 ```terminal
 $ git commit -m "Add reading to my hobbies"
@@ -261,7 +312,9 @@ $ git commit -m "Add reading to my hobbies"
  2 files changed, 5 insertions(+)
 ```
 
-And push both commits:
+The example hash changed again. A commit also includes metadata such as timestamps.
+Check that the commit contains only the intended files, then push both local commits,
+the ignore rule and the new hobby.
 
 ```terminal
 $ git push
@@ -277,19 +330,22 @@ To https://github.com/your-username/my-page.git
 ```
 
 ::: pitfall
-You may read about `git reset --hard`. It undoes the commit *and* deletes its changes from your
-files, together with any work you have not committed. That work cannot be recovered. Do not use it
-until you are sure you understand it.
+**Avoid `git reset --hard` in this exercise.** It replaces the staging area and tracked files
+with the target snapshot. It can destroy uncommitted edits and can even overwrite untracked
+files that occupy paths it needs. Even finding an older commit cannot recreate edits that
+existed only in your working folder.
 :::
 
 ## "I want to undo a commit that is already on GitHub" {#revert}
 
-The reading hobby is online now, and you change your mind about it. The commit is on GitHub, so
-**do not** amend or reset it: GitHub would then have commits your computer does not, and your next
-push would be rejected. Instead, make a new commit that undoes it, with `git revert` and the
-commit's hash. `HEAD` works too, because it is the latest commit. As with a merge, VS Code opens a
-tab with a ready-made message, `Revert "Add reading to my hobbies"`: close it to accept, then click
-back in the terminal.
+The reading change is now on GitHub. Suppose you want to undo the **whole** commit.
+Check `git status` for a clean working tree and read `git show HEAD`. In this example the
+latest commit added both `Reading` and the spacing rule. To remove only the hobby, you
+would edit the page and make a normal new commit instead.
+
+For the exercise, reverse both changes with [`git revert HEAD`](https://git-scm.com/docs/git-revert).
+If a VS Code tab opens with the message `Revert "Add reading to my hobbies"`, close the tab
+to accept it and return to the terminal.
 
 ```terminal
 $ git revert HEAD
@@ -297,8 +353,9 @@ $ git revert HEAD
  2 files changed, 5 deletions(-)
 ```
 
-The reading line and the list spacing are gone from your files. Your history now has both
-commits, the change and its undoing, which is honest and safe:
+Check that both edits are gone and `.gitignore` remains. The first entry in the log below
+is the new commit that reverses the change. The second is the original one, still on
+GitHub. Check the log before running the push shown underneath it.
 
 ```terminal
 $ git log --oneline -3
@@ -317,20 +374,23 @@ To https://github.com/your-username/my-page.git
    dc4f482..3189807  main -> main
 ```
 
-You can revert any commit, not only the last one: use its hash from `git log --oneline`. A merge
-commit, such as a merged pull request, is the exception: to undo what a merge brought in, use
-`git revert -m 1 HASH`.
+To reverse an older ordinary commit, inspect it and substitute its hash in `git revert HASH`.
+Later changes can cause a conflict. A merge commit needs an extra decision about which
+parent to keep as the basis for comparison. See [the merge instructions](troubleshooting_EN.html#merge-parent)
+before trying that on a separate branch.
 
 ::: pitfall
-**A revert does not hide anything.** The old commit stays in the history, and anyone can read the
-history of a public repository. If you pushed a password or a key, change it at once, on the site
-it belongs to. Removing it from the history is an advanced job.
+**A revert leaves the original history readable.** If you pushed a password, token or key,
+revoke or rotate it immediately at the issuing service. For other private material, alert
+the people responsible for it. Follow the [sensitive data steps](troubleshooting_EN.html#sensitive).
+A later deletion cannot recall copies other people already have.
 :::
 
 ## "I think I lost a commit" {#reflog}
 
-You amended a commit and reset one. Where did the old versions go? Nowhere yet. Git keeps a diary
-of every place `HEAD` has been, called the **reflog**:
+You amended one commit and reset another. In this local repository, Git normally records
+recent movements of `HEAD` in a **reflog**. This includes branch switches as well as commits.
+Look in the same copy in which the change happened.
 
 ```terminal
 $ git reflog -7
@@ -343,94 +403,111 @@ b0c7144 HEAD@{4}: commit: Add redaing to my hobbies
 32cd9ea HEAD@{6}: pull: Fast-forward
 ```
 
-Read it from the bottom up: the pull at the end of Lesson 10, then the story of this lesson.
-`HEAD@{0}` is where `HEAD` is now, `HEAD@{1}` where it was one step before, and so on. Even the
-commit with the typo, `b0c7144`, is still there. To bring back any of these commits, put a branch
-on it, with a hash from **your own** reflog:
+Read from the bottom up. You can see the pull from Lesson 10, the ignore rule, the typo,
+the amend, the reset, the new commit and the revert. `HEAD@{0}` is the newest record,
+`HEAD@{1}` is the previous one. Those numbers change as you work.
 
-```terminal norun
+Look for `Add redaing to my hobbies`. Inspect the candidate with `git show HASH`, replacing
+`HASH` with **your own** hash. To keep a commit you need, give it a new branch name.
+The example below is optional. Use an unused branch name and your own hash.
+If you followed the exercise, the typo commit contains the hobby but lacks the spacing
+change. That makes it easy to check whether you found the right version.
+
+```terminal norun nocopy
 $ git branch rescue b0c7144
 ```
 
-Now `rescue` points at that commit, and you can switch to it and look at it. You do not need to do
-this now. If you try it, delete the branch afterwards with `git branch -D rescue` (a capital D,
-because its commit is not merged). Git keeps such "lost" commits for at least 30 days, so rescue
-them soon.
+`git branch` creates the name without switching branches or changing files. Use
+`git show rescue` to inspect the saved commit, substituting your branch name if different.
+Keep the branch until you have recovered
+and verified everything you need. The reflog itself stays in this local copy. Cloning
+the repository again will not bring it back.
+
+[Git's reflog documentation](https://git-scm.com/docs/git-reflog) describes default expiry
+thresholds of 90 days for entries in general and 30 days for entries unreachable from the
+current tip. Settings and manual cleanup can change this. **There is no guaranteed recovery
+period.** Look promptly and give a useful commit a branch name while it is still available.
 
 ## Which undo do I need? {#which}
 
 ::: figure id=fig-11-1
-Which undo to use. Start from what you want to undo: changes in a file, a file in the staging
-area, your last commit (before or after pushing), or a commit you cannot find.
+The first route discards only **unstaged** edits to a tracked file. The second keeps the
+working file but resets its staging entry. For a commit, treat any form of sharing like
+publishing on GitHub. The last route looks for a recent commit in this local copy.
 :::
 
-| Situation | Command | Safe after pushing? |
+| Situation | Command | What to check |
 |---|---|---|
-| Throw away changes to a file that are not staged | `git restore FILE` | Not about commits; the changes are lost |
-| Get a file as it was in an older commit | `git restore --source HASH FILE` | Yes: you commit the result as a new change |
-| Take a file out of the staging area | `git restore --staged FILE` | Yes, it changes nothing in the history |
-| Never track a file (not yet committed) | add it to `.gitignore` | Yes |
-| Fix the last commit's message or files | `git commit --amend` | **No**: only before pushing |
-| Undo the last commit, keep the changes | `git reset --soft HEAD~1` | **No**: only before pushing |
-| Undo a commit that is on GitHub | `git revert HASH` | **Yes**: this is the way |
-| Find a commit that seems lost | `git reflog` | Yes |
+| Discard unstaged edits to a tracked file | `git restore FILE` | Overwrites the working file from the staging area |
+| Take a file from an older commit | `git restore --source HASH FILE` | Back up edits and check that the file existed there |
+| Unstage a file | `git restore --staged FILE` | Keeps the working file |
+| Skip an untracked file in routine adds | Put a pattern in `.gitignore` | Unstage a newly added file first |
+| Fix the last commit's message or files | `git commit --amend` | Only before sharing. Inspect what is staged |
+| Move back one commit, keeping the files | `git reset --soft HEAD~1` | Only before sharing. Check the first parent |
+| Reverse a shared ordinary commit | `git revert HASH` | Start clean and inspect the entire change |
+| Find a recent local commit | `git reflog` | Use the copy where you made the change |
 
 ::: trouble
-**I amended or reset a commit that was already pushed, and now my push is rejected.** Do not use
-`git push --force`, which many websites suggest: it replaces GitHub's history with yours and can
-delete commits there. Pull (`git pull`), resolve any conflict as in Lesson 6, and push. Your
-history will have a merge commit, and nothing is lost.
+**I used `--amend` or `reset` on a published commit, and now the push fails.** Stop before pulling
+or force-pushing. A pull might bring back a change you intended to undo. A forced update
+could remove other people's work from the shared branch. Back up edited files, inspect
+`git status` and protect the current commit with a fresh local branch name. Follow the
+[recovery steps for rewritten history](troubleshooting_EN.html#rewritten) to compare
+the two histories and prepare a correction on top of the shared version.
 
-**`git revert` stopped with a conflict.** Later commits changed the same lines. Resolve it as in
-Lesson 6, then `git add` the files and `git revert --continue`. Or give up with
-`git revert --abort`.
+**`git revert` stopped with a conflict.** Check `git status`. Resolve the files as in
+[Lesson 6](lesson_06_EN.html), save and stage each resolved file, then run
+`git revert --continue`. To cancel an in-progress revert, use `git revert --abort`.
 
-**`error: commit ... is a merge but no -m option was given.`** You tried to revert a merge commit.
-Use `git revert -m 1 HASH`: it undoes what the merge brought into the branch it was made on.
+**`error: commit ... is a merge but no -m option was given.`** Inspect the merge's
+parents first. Only if parent 1 is the line of work you want to keep does
+`git revert -m 1 HASH` reverse the merge relative to the right parent. The original
+merge stays in history, so merging the same branch again may not restore those changes.
+Check [which parent to use](troubleshooting_EN.html#merge-parent) before proceeding.
 :::
 
 ## What you learned {#summary}
 
-- Commit before anything risky; what is committed can be found again.
-- Rewrite history (`--amend`, `reset`) only for commits you have not pushed. After pushing, use
-  `git revert`.
-- `git restore --staged FILE` unstages; `.gitignore` keeps files you have not committed out of Git.
-- `git restore --source HASH FILE` brings back an older version of a file.
-- `git reflog` lists everywhere `HEAD` has been, so "lost" commits can be found.
+- Check the working folder, staging area and branch before deciding what to undo.
+- `git restore FILE` replaces the working file from the staging area. `git restore --staged FILE`
+  changes the staging area and keeps the working file.
+- Ignore rules help prevent accidental adds. They cannot remove a file from earlier commits.
+- Amend and reset only unshared commits. Reverse a shared change with a new commit.
+- Use the local reflog promptly to find a misplaced commit, then give it a branch name.
 
 | Command | What it does |
 |---|---|
-| `git restore --staged FILE` | Takes a file out of the staging area |
-| `git restore --source HASH FILE` | Brings back a file as it was in commit `HASH` |
-| `git commit --amend -m "..."` | Replaces the last commit, with what is staged and a new message |
-| `git reset --soft HEAD~1` | Undoes the last commit and keeps its changes staged |
-| `git revert HASH` | Makes a new commit that undoes commit `HASH` |
-| `git reflog` | Lists every commit `HEAD` has pointed at |
+| `git restore --staged FILE` | Restores the staging entry from `HEAD` |
+| `git restore --source HASH FILE` | Replaces a working file using the chosen commit |
+| `git commit --amend -m "MESSAGE"` | Replaces the last commit using the staged snapshot and new message |
+| `git reset --soft HEAD~1` | Moves the branch to the first parent without changing staged or working files |
+| `git revert HASH` | Records an inverse change in a new commit |
+| `git reflog` | Shows recent local movements of `HEAD` |
 
 ## Check yourself {#quiz}
 
 ```quiz
-? You committed with a typo in the message and have not pushed. What is the simplest fix?
+? You made a typo in your last commit message. The commit is unshared and you have staged nothing else. What is the simplest fix?
 - [x] `git commit --amend -m "the right message"`
 - [ ] `git revert HEAD`
-- [ ] Delete the `.git` folder and start again
-> `--amend` replaces the last commit. It is safe because GitHub has not seen the old one.
+- [ ] Edit a file and save it
+> An amend replaces the branch tip. Since there are no other staged changes, the project snapshot stays the same.
 
-? A commit with a mistake is already on GitHub. How do you undo it?
+? You want to undo the whole effect of an ordinary commit already on GitHub. What preserves the shared history?
 - [ ] `git reset --soft HEAD~1`, then push
-- [x] `git revert` with the commit's hash, then push
-- [ ] `git commit --amend`, then push
-> `revert` adds a new commit that undoes the old one, so the history GitHub has stays intact.
+- [x] Use `git revert` with the commit's hash, check the result and push
+- [ ] Use `git commit --amend`, then push
+> A revert records a new commit. The original change and its reversal remain visible.
 
-? You ran `git add .` and staged a file with passwords in it. You have not committed. What do you do?
-- [x] `git restore --staged` the file, and add it to `.gitignore`
-- [ ] Commit, then revert
-- [ ] Nothing, Git never uploads such files
-> Unstaging keeps it out of the commit; `.gitignore` keeps it out of every future `git add .`.
+? In a repository with existing commits, `git add .` staged a new local notes file by mistake. How do you keep the file while leaving it out of routine commits?
+- [x] Use `git restore --staged` on that file and add a matching rule to `.gitignore`
+- [ ] Commit the file, then revert
+- [ ] Do nothing because Git recognises private notes
+> Unstaging keeps the new file out of this commit. The rule makes later routine adds skip it while it is untracked.
 
-? Where can you find a commit that you replaced with `--amend`?
+? Where would you look first for a local commit you just replaced with `--amend`?
 - [ ] Nowhere, it is deleted at once
-- [ ] On GitHub
-- [x] In `git reflog`
-> The reflog lists the commits `HEAD` has pointed at recently. Git keeps lost commits there for at least 30 days.
+- [ ] In a fresh clone from GitHub
+- [x] In `git reflog` in the original local copy
+> Recent local movements of `HEAD` often show the previous hash. Entries expire and this log is not shared by a push.
 ```

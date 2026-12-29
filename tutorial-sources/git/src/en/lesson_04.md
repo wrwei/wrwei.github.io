@@ -5,9 +5,9 @@ minutes: 40
 needs: Lesson 3 (the `my-page` repository with one commit)
 goals:
   - See what you changed with `git diff`
-  - Save more commits, including a new file, with `git add .`
+  - Stage related changes with `git add .` and save them in one commit
   - List your history in short form and look inside one commit
-  - Throw away a change you have not committed, with `git restore`
+  - Check the source of `git restore` before discarding an unwanted, unstaged edit
   - Write commit messages that help you later
 ---
 
@@ -22,7 +22,9 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-"Working tree clean": nothing has changed since your last commit. Good.
+Here “working tree clean” means Git has no changes to report. Check that you are in `my-page`
+on `main`. If you see work of your own, pause and keep it safe before following the example.
+Use `git log --oneline` to check for the first commit, “Add my first web page”.
 
 ::: tip
 VS Code remembers the folders you opened. **File** > **Open Recent** gets you back to `my-page`
@@ -31,15 +33,14 @@ quickly next time.
 
 ## Change your page {#edit}
 
-Add a line about yourself to `index.html`. The box below shows the whole file, with the line to
-add highlighted. Use this text if you want your outputs to match this lesson exactly.
+Add one sentence to `index.html`. The example shows the whole file and highlights the new line.
+Keep the sample text so you can compare your changes with the output below.
 
-The safest way to change a file, here and in every lesson: click **Copy** on the box, click in
-`index.html` in VS Code, press <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>Cmd</kbd>+<kbd>A</kbd> on a
-Mac) to select everything, and paste over it with <kbd>Ctrl</kbd>+<kbd>V</kbd>
-(<kbd>Cmd</kbd>+<kbd>V</kbd>). The file then matches the box exactly. If you type the line
-instead, remember that VS Code adds the closing `</p>` as soon as you type `<p>`: type only the
-sentence after it.
+If you followed Lesson 3 exactly and have no other edits to keep, click **Copy**, then click in
+`index.html` in VS Code. Press <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd>
+(<kbd>Cmd</kbd>+<kbd>A</kbd> and <kbd>Cmd</kbd>+<kbd>V</kbd> on a Mac). If you have customised
+the page, insert only the highlighted line. When you type `<p>`, VS Code may
+supply the closing `</p>` automatically. Save the file before checking it in Git.
 
 ```file index.html
 <!DOCTYPE html>
@@ -69,12 +70,14 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-Git knows `index.html` is **modified**: it is different from the last commit. The change is "not
-staged": it is in your working folder, but not yet in the staging area.
+Git reports `index.html` as **modified** under “Changes not staged for commit”. The copy saved
+in your working folder differs from the version in the staging area. Here the staged version
+still matches the last commit.
 
 ## See exactly what changed: git diff {#diff}
 
-`git status` says *which* files changed. `git diff` shows *how*:
+`git status` lists the files. For a tracked file, `git diff` compares the version in the staging
+area with the one on disk. What line do you expect to see added?
 
 ```terminal
 $ git diff
@@ -91,40 +94,47 @@ index 800ba6d..7baeae6 100644
  </html>
 ```
 
-It looks technical, but you only need three things:
+Read the output in three parts.
 
 ::: figure id=fig-04-2
-How to read `git diff`. The header names the file. Lines starting with `+` were added, lines
-starting with `-` were removed, and lines starting with a space did not change: Git shows a few
-of them so you can see where the change is.
+A `git diff` has a header and a block of file contents. Inside the block, `+` marks an added line,
+`-` a removed line and a space a line that stayed the same. Git includes these unchanged lines to
+show where the edit belongs.
 :::
 
-- The first four lines say which file this is. Ignore the numbers on the `index` line.
-- `@@ -7,5 +7,6 @@` says where in the file: around line 7.
-- Then the lines themselves: `+` added, `-` removed, a space for lines that stayed the same.
+- The header names the file. `---` and `+++` label the two versions. The short codes on the
+  `index` line identify file contents, not the commits you will look up later.
+- `@@ -7,5 +7,6 @@` gives the ranges of the displayed block. The old version starts at line 7
+  and shows 5 lines. The new one starts at line 7 and shows 6.
+- Three unchanged lines follow. Then `+` marks the new paragraph at line 10 in the new file.
+  The two closing lines are unchanged. Count them to check the ranges.
 
-In your terminal, added lines are green and removed lines are red.
+Colours can vary. Look at the first character of each content line. If you replace a sentence,
+you will usually see the old line with `-` and the replacement with `+`.
 
 ::: tip
-VS Code shows the same thing in pictures. Click the **Source Control** icon in the bar on the left
-(it looks like a branching line), then click `index.html` under "Changes". VS Code shows the old and
-new versions side by side. To get back to your files, click the top icon of the same bar (two
-sheets of paper).
+To [review the change in VS Code](https://code.visualstudio.com/docs/sourcecontrol/overview), choose **Source Control** in the bar on the left,
+then `index.html` under **Changes**. The editor can show the two versions side by side or
+inline. Return to the file list by choosing **Explorer**.
 :::
 
 ::: trouble
-**`git diff` prints nothing.** Either the change is not saved yet (a dot on the file's tab in
-VS Code means unsaved: press <kbd>Ctrl</kbd>+<kbd>S</kbd>, or <kbd>Cmd</kbd>+<kbd>S</kbd> on a
-Mac), or you already ran `git add`: `git diff` only shows changes that are not staged. To see
-staged changes, use `git diff --staged`.
+**`git diff` prints nothing.** Save the editor tab with <kbd>Ctrl</kbd>+<kbd>S</kbd>
+(<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac). Check `git status`. An untracked file is normally
+absent from a plain diff. If you already ran `git add`, use `git diff --staged` to compare the
+last commit with the prepared snapshot. It is possible to have both staged and unstaged edits
+to one file. [Git’s diff guide](https://git-scm.com/docs/git-diff) describes both comparisons.
 
-**I see a `:` or `(END)` at the bottom and cannot type.** The output was longer than the screen.
-Press <kbd>q</kbd>.
+**The bottom line shows `:` or `(END)`.** Git may be showing the output in a page viewer. Press
+<kbd>q</kbd> to return to the prompt.
 :::
 
 ## Save the change {#commit}
 
-The same two steps as before:
+Type these commands one at a time. The **Copy** button copies both.
+After the first, try `git diff` and then `git diff --staged`.
+If the sentence was your only edit, the first comparison is empty and the second shows the
+added sentence. Check that it is the only staged change before running the commit command.
 
 ```terminal
 $ git add index.html
@@ -133,12 +143,12 @@ $ git commit -m "Add a sentence about me"
  1 file changed, 1 insertion(+)
 ```
 
-Two commits now. Each one is a snapshot you can come back to.
+You now have two commits. If you review the first snapshot, it still contains the original page.
 
 ## Add a second file {#css}
 
-Give your page some colour. Create a new file called `style.css`, the same way you created
-`index.html` (**New File...** in the Explorer), and paste this text into it:
+Create `style.css` beside `index.html` using **New File...** in the **Explorer**. The CSS file
+will set the colours, font and width of the page. Paste the following text and save it.
 
 ```file style.css
 body {
@@ -155,8 +165,8 @@ h1 {
 }
 ```
 
-Then tell the page to use it: add the highlighted line to `index.html` (copy the box, select
-everything in the file, paste).
+Now open `index.html` and add the highlighted line inside `<head>`. Its `href="style.css"` tells the
+browser where to find the style sheet. Save both files.
 
 ```file index.html
 <!DOCTYPE html>
@@ -174,9 +184,11 @@ everything in the file, paste).
 </html>
 ```
 
-If your page is open in the browser, reload it (<kbd>F5</kbd>, or <kbd>Cmd</kbd>+<kbd>R</kbd> on a
-Mac): the background turns cream, the font changes, the heading turns blue, and the text sits in a
-column in the middle of the window.
+Reload the browser tab (<kbd>F5</kbd>, or <kbd>Cmd</kbd>+<kbd>R</kbd> on a Mac). Expect a cream
+background, a blue heading and a column of text that stays near the middle on a wide screen.
+If nothing changes, check the filenames, their case and the link in the saved HTML.
+
+Before you run the next command, predict which file Git already knows about.
 
 ```terminal
 $ git status
@@ -193,8 +205,19 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-One file is modified and one is new. Both belong in the same snapshot, because together they
-make one change: "add colours". You could add them one by one, or all at once:
+`index.html` is modified. `style.css` is new and untracked. Together they make one change.
+Without the CSS file the link would point to a missing file. Without the link the page would
+not use the new styles.
+
+**Check the scope before adding files.** The dot in `git add .` means the current folder. This
+command also covers its subfolders, including new files, edits and deletions. Git normally skips
+ignored untracked files. A hidden file can still be added. See [Git’s rules for adding files](https://git-scm.com/docs/git-add).
+
+Use `pwd` to confirm that you are in `my-page`. Check `git status --untracked-files=all` to see
+individual files inside new folders. Review both files, including the new CSS file that plain
+`git diff` omits. If there are other files such as `.DS_Store`, stage just the two intended
+files with `git add index.html style.css` and then check `git status`. Run the example below
+only when every change in the folder belongs in this commit.
 
 ```terminal
 $ git add .
@@ -206,8 +229,11 @@ Changes to be committed:
 	new file:   style.css
 ```
 
-The `.` means "this folder", so `git add .` adds every change in the folder. It is quick, but
-always run `git status` first, to be sure you are adding only what you mean to.
+Read the entire “Changes to be committed” list, even if you added files by name. Earlier
+staged changes would still be included. Only `index.html` and `style.css` should be listed
+here. Review `git diff --staged`. Expect one link in the HTML and 12 lines of CSS, including
+the blank line. That accounts for all 13 insertions in the next result. Stop if you see any
+private information or unrelated changes.
 
 ```terminal
 $ git commit -m "Add colours with a style sheet"
@@ -227,19 +253,21 @@ f952430 (HEAD -> main) Add colours with a style sheet
 c50e3a0 Add my first web page
 ```
 
-Newest first. Each line starts with the commit's short hash, then its message. You can picture
-your history as a chain:
+In this history the newest commit comes first. Each line starts with a short hash. You may
+also see labels such as `(HEAD -> main)`. After that comes the subject, the first line of
+each message here. Your hash values will usually be different.
 
 ::: figure id=fig-04-1
-Your history is a chain of commits. Each commit is a full snapshot of the project, with a hash
-and a message, and points back to the one before it. `main` is a label on the newest commit, and
-`HEAD` marks the commit you are working on.
+These three commits form a chain. Each refers to a snapshot. The second points back to the
+first and the third to the second. The first has no parent. Here `main` points to the third
+commit and `HEAD` tells us that we are on `main`.
 :::
 
-To look inside one commit, give `git show` its hash. Use a hash from **your own** list, not the one
-printed here:
+Find “Add a sentence about me” in **your own** list. Type `git show` followed by a space and
+the short hash on that line. Replace `358630b` in the example. Copying the whole command
+from this page would use the example’s hash.
 
-```terminal
+```terminal nocopy
 $ git show 358630b
 commit 358630b7b7a64b3326a6d4c22d224a02ffaaf8a9
 Author: Your Name <12345678+your-username@users.noreply.github.com>
@@ -260,27 +288,30 @@ index 800ba6d..7baeae6 100644
  </html>
 ```
 
-`git show` prints the commit's details and then its diff: exactly what that snapshot changed.
+For this single-parent commit, `git show` displays the commit details and a diff against its
+parent. The new paragraph appears. The style sheet does not, because it came in the next
+commit. Reading the diff leaves your current files alone.
 
 ::: tip
-You do not have to type the whole hash. The first seven characters are enough, and even four
-usually work.
+Use enough of the hash to identify one object in your repository. The length you need can
+change as the project grows. Copy the abbreviation from `git log --oneline`, or use the full
+hash from `git log` if the short form is ambiguous.
 :::
 
 ::: trouble
 **`fatal: ambiguous argument '358630b': unknown revision or path not in the working tree`.**
-You typed the hash from this page. Your hashes are different: copy one from your own
-`git log --oneline`.
+Git cannot resolve that name here. Check the folder with `pwd`. Then run `git log --oneline`
+and use the hash next to your own commit message.
 
-**The output stops, with `:` at the bottom.** It is longer than the terminal panel. Press
-<kbd>Space</kbd> to see the rest, and <kbd>q</kbd> to get your prompt back. To make the panel
-taller, drag its top edge up.
+**The output pauses with `:` at the bottom.** Use <kbd>Space</kbd> for the next screen and
+<kbd>q</kbd> to return to the prompt. To make the panel taller, drag its top edge up.
 :::
 
 ## Throw away a change you do not want: git restore {#restore}
 
-Everyone makes a mess sometimes. Make one on purpose: in `index.html`, change the heading and
-delete the line about yourself, so the file looks like this.
+Try this only with the practice file. First check that `git status` reports a clean working tree
+and your last commit contains the page you want to keep. In `index.html`, change the heading
+and delete the sentence about yourself. Save the file as shown. Leave these edits unstaged.
 
 ```file index.html
 <!DOCTYPE html>
@@ -308,8 +339,15 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-Look at the second hint: `git restore` throws away the changes you have not added with
-`git add`. Nothing is staged here, so the file goes back to how it was in your last commit.
+**Check what you would lose first.** Run `git diff -- index.html` and look for the changed
+heading and deleted paragraph. Then run `git diff --staged -- index.html`. It should print
+nothing here. If the results differ or you see anything you want to keep, stop.
+Save a separate copy outside the project before deciding what to discard.
+
+By default, [git restore](https://git-scm.com/docs/git-restore) copies the version from the
+staging area into the working file. In this example that version matches the last commit.
+The next command replaces **all** unstaged edits in this file. Run it only if you are happy to
+lose the practice edits.
 
 ```terminal
 $ git restore index.html
@@ -318,70 +356,76 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-Look at `index.html` in VS Code: the heading and your sentence are back.
+Look at `index.html` in VS Code. The original heading and your sentence are back. The commit
+history has not changed.
 
 ::: pitfall
-`git restore` throws those changes away for good. Git cannot bring them back, because they were
-never in a commit. Use it only when you are sure.
+If you had staged a new heading and then edited it again, `git restore index.html` would put
+the staged heading back. Git may have no copy of the later edit. In our exercise the status is clean because we had left nothing
+staged and had made no other edits.
 :::
 
 ## Write messages your future self will thank you for {#messages}
 
-In a few months, your commit messages are all you will remember about each change. Good messages:
+Imagine looking for the change that fixed a missing style sheet. Which subject line would
+help you find it in a list of commits?
 
-- **say what the commit does**, as an instruction: "Add a sentence about me", "Fix the broken
-  link", "Change the heading colour";
-- **are short**, about 50 characters or fewer, so they fit on one line in `git log --oneline`;
-- **describe one change.** If you need "and" to describe it, it may be two commits.
+- **Say what the commit does.** Start with a verb, as in “Fix the link to the style sheet”.
+- **Keep the first line short.** Around 50 characters is [Git’s writing guideline](https://git-scm.com/docs/git-commit),
+  not a limit. Give more detail below a blank line if needed.
+- **Group changes by purpose.** The CSS file and its HTML link belong together. A separate
+  spelling fix could have its own commit.
 
 | Not so helpful | Helpful |
 |---|---|
 | `update` | `Add a list of hobbies` |
 | `stuff` | `Fix the spelling of "photography"` |
-| `changes to index and css and README` | Three commits, one for each change |
+| `changes to index and css` | `Add colours with a style sheet` |
 
 ## What you learned {#summary}
 
-- `git diff` shows what changed and is not yet staged: `+` added, `-` removed.
-- `git add .` stages every change in the folder. Check `git status` first.
-- `git log --oneline` lists your history, one commit per line; `git show HASH` shows one commit.
-- `git restore FILE` throws away changes to a file that you have not staged. They cannot be
-  recovered.
-- A good message says what the commit does, briefly.
+- `git diff` shows unstaged changes to tracked files. `git diff --staged` shows what you are
+  about to commit.
+- `git add .` can stage changes throughout the current folder and its subfolders. Check
+  `git status` before and after adding.
+- `git log --oneline` gives a short history. Use your own hash in `git show HASH`.
+- `git restore FILE` replaces the working file with the staged version. Check what you will
+  lose first.
+- A good message explains the purpose of the change.
 
 | Command | What it does |
 |---|---|
-| `git diff` | Shows changes that are not staged |
-| `git diff --staged` | Shows changes that are staged |
-| `git add .` | Stages every change in the current folder |
-| `git log --oneline` | Lists commits, one per line |
-| `git show HASH` | Shows one commit and its changes |
-| `git restore FILE` | Discards changes to a file that are not staged |
+| `git diff` | Compares the staging area with the working files Git tracks |
+| `git diff --staged` | Compares the last commit with the staging area |
+| `git add .` | Stages new, modified and deleted files from here down, skipping ignored new files |
+| `git log --oneline` | Lists commits with a short hash and subject |
+| `git show HASH` | Shows a commit and its changes |
+| `git restore FILE` | Replaces the working file with the version in the staging area |
 
 ## Check yourself {#quiz}
 
 ```quiz
-? In `git diff`, what does a line starting with `+` mean?
+? In `git diff`, look just below the `@@` header. What does `+` at the start of a content line mean?
 - [ ] A line that is important
 - [x] A line that was added
 - [ ] A line that will be deleted when you commit
-> `+` marks an added line and `-` a removed one. Lines with a space in front did not change.
+> Inside that block, `+` marks an addition and `-` a removal. The `+++` and `---` lines in the file header identify versions of the file.
 
-? You ran `git add index.html`, then `git diff`, and nothing was printed. Why?
-- [x] `git diff` shows only changes that are not staged, and you have staged them
+? You edit only `index.html`, save it and run `git add index.html`. Without further edits, why is `git diff` empty?
+- [x] `git diff` compares the working file with the staged version. They now match.
 - [ ] `git add` saved the commit already
 - [ ] The change was lost
-> The change is safe in the staging area. `git diff --staged` shows it.
+> `git diff --staged` still shows the change compared with the previous commit. No new commit has been made yet.
 
 ? You want to look at what a commit from yesterday changed. Which command?
 - [ ] `git status`
 - [ ] `git diff`
 - [x] `git show` followed by the commit's hash
-> `git log --oneline` gives you the hash; `git show HASH` shows that commit's changes.
+> Find the commit’s own hash in `git log --oneline`. Substitute it for `HASH` in `git show HASH` to inspect the change without editing your files.
 
-? Which is the better commit message?
+? You fixed a broken link to the style sheet and made no other changes. Which message describes the commit best?
 - [ ] `fixed stuff`
 - [x] `Fix the link to the style sheet`
 - [ ] `Changed index.html, style.css and README.md and fixed the title`
-> It says what the commit does, in a few words. The third one describes several changes, which are better as separate commits.
+> The second tells you what was fixed. The first is vague and the third reports work you did not do.
 ```

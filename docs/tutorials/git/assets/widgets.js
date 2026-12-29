@@ -8,19 +8,19 @@
   'use strict'
   var zh = (document.documentElement.lang || '').indexOf('zh') === 0
   var T = zh ? {
-    edit: '编辑 index.html', start: '重新开始', working: '工作文件夹', staging: '暂存区', repo: '仓库',
-    empty: '（空）', noCommits: '（还没有提交）', version: '版本',
+    edit: '编辑 index.html', start: '重新开始', working: '工作文件夹', staging: '暂存区中的待提交改动', repo: '仓库',
+    empty: '（没有待提交的改动）', noCommits: '（还没有提交）', version: '版本',
     commitN: function (n) { return '提交 ' + n }, edited: function (v) { return '你编辑了 index.html（现在是第 ' + v + ' 版）。' },
     commit: '提交', newBranch: '新建分支并切换', switchTo: '切换', mergeInto: '合并到当前分支', branchName: '分支名',
-    badName: '分支名不能为空，也不能有空格。', exists: function (b) { return '已经有一个叫 ' + b + ' 的分支。' },
+    badName: '演示中请用字母、数字、下划线和连字符，以字母或数字开头，最多 24 个字符。请换一个名字，HEAD 是保留名称。', exists: function (b) { return '已经有一个叫 ' + b + ' 的分支。' },
     full: '这个演示最多显示 14 个提交。点“重新开始”再试一次。', onBranch: function (b) { return '当前分支：' + b },
     numbered: '在这个演示里，提交用编号（c1、c2……）代替哈希值。',
   } : {
-    edit: 'Edit index.html', start: 'Start again', working: 'Working folder', staging: 'Staging area', repo: 'Repository',
-    empty: '(empty)', noCommits: '(no commits yet)', version: 'version',
+    edit: 'Edit index.html', start: 'Start again', working: 'Working folder', staging: 'Staged changes', repo: 'Repository',
+    empty: '(no changes staged)', noCommits: '(no commits yet)', version: 'version',
     commitN: function (n) { return 'Commit ' + n }, edited: function (v) { return 'You edited index.html (it is now version ' + v + ').' },
     commit: 'Commit', newBranch: 'New branch and switch', switchTo: 'Switch', mergeInto: 'Merge into current branch', branchName: 'branch name',
-    badName: 'A branch name cannot be empty or contain spaces.', exists: function (b) { return 'There is already a branch called ' + b + '.' },
+    badName: 'In this demo use up to 24 letters, digits, underscores or hyphens. Start with a letter or digit. HEAD is reserved.', exists: function (b) { return 'There is already a branch called ' + b + '.' },
     full: 'This demo shows up to 14 commits. Click "Start again" to try more.', onBranch: function (b) { return 'On branch ' + b },
     numbered: 'In this demo, commits are numbered (c1, c2, ...) instead of having hashes.',
   }
@@ -37,7 +37,14 @@
   }
   function button(label, cls, onClick) {
     var b = el('button', { type: 'button', class: 'gw-btn' + (cls ? ' ' + cls : ''), text: label })
-    b.addEventListener('click', onClick)
+    b.addEventListener('click', function () {
+      // Redrawing replaces the controls. Keep the keyboard on the same action.
+      var parent = b.closest('.widget')
+      var i = Array.from(parent.querySelectorAll('.gw-btn')).indexOf(b)
+      var focused = b === document.activeElement
+      onClick()
+      if (focused) parent.querySelectorAll('.gw-btn')[i].focus({ preventScroll: true })
+    })
     return b
   }
 
@@ -133,7 +140,7 @@
     var s
     var MAX = 14
     function reset() {
-      s = { commits: [{ id: 'c1', parents: [], lane: 0 }], branches: { main: 'c1' }, lanes: { main: 0 }, head: 'main', log: [T.numbered] }
+      s = { commits: [{ id: 'c1', parents: [], lane: 0 }], branches: Object.assign(Object.create(null), { main: 'c1' }), lanes: Object.assign(Object.create(null), { main: 0 }), head: 'main', log: [T.numbered] }
       draw()
     }
     function byId(id) { for (var i = 0; i < s.commits.length; i++) if (s.commits[i].id === id) return s.commits[i] }
@@ -156,8 +163,8 @@
       say(['$ git commit -m "' + T.commitN(n) + '"', '[' + s.head + ' ' + id + '] ' + T.commitN(n)])
     }
     function branch(name) {
-      name = (name || '').trim()
-      if (!name || /\s/.test(name)) return say([T.badName])
+      // A beginner-friendly subset, not the full git-check-ref-format grammar.
+      if (name === 'HEAD' || !/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,23}$/u.test(name)) return say([T.badName])
       if (s.branches[name]) return say(['$ git switch -c ' + name, "fatal: a branch named '" + name + "' already exists"])
       var used = {}
       for (var b in s.lanes) used[s.lanes[b]] = true
@@ -192,12 +199,44 @@
       return e
     }
     function graph() {
-      var maxLane = 0
-      for (var b in s.lanes) maxLane = Math.max(maxLane, s.lanes[b])
-      var X = function (c) { return 34 + (Number(c.id.slice(1)) - 1) * 58 }
-      var Y = function (c) { return 70 + c.lane * 64 }
-      var w = Math.max(560, 34 + s.commits.length * 58 + 60), h = 70 + maxLane * 64 + (maxLane ? 76 : 40)
-      var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, class: 'gw-svg', role: 'img' })
+      // Reserve the widest label in each column and the tallest stack on each lane.
+      // Several branches can share a commit, including the first or last one.
+      var columns = {}, lanes = {}, labels = [], current = s.branches[s.head]
+      s.commits.forEach(function (c) {
+        columns[c.id] = { half: 23, count: 0 }
+        lanes[c.lane] = { rows: 0 }
+      })
+      Object.keys(s.branches).sort(function (a, b) { return s.lanes[a] - s.lanes[b] }).forEach(function (b) {
+        var c = byId(s.branches[b]), col = columns[c.id], lane = lanes[c.lane]
+        var label = (b === s.head ? 'HEAD -> ' : '') + b
+        // Allow a full-width cell for CJK and other non-ASCII characters.
+        var width = 18
+        Array.from(label).forEach(function (ch) { width += ch.charCodeAt(0) < 128 ? 8 : 14 })
+        col.half = Math.max(col.half, width / 2)
+        labels.push({ commit: c, row: col.count++, text: label, width: width, head: b === s.head })
+        lane.rows = Math.max(lane.rows, col.count)
+      })
+      var w = 6, h = 10
+      s.commits.forEach(function (c) {
+        var col = columns[c.id]
+        col.x = w + col.half + 6
+        w = col.x + col.half + 6
+      })
+      // A branch only needs its own lane once it has a commit there.
+      Object.keys(lanes).forEach(function (key) {
+        var lane = lanes[key], stack = lane.rows * 24
+        lane.y = h + (key === '0' ? 24 + stack : 32)
+        h = lane.y + (key === '0' ? 36 : 24 + stack)
+      })
+      w += 6
+      h += 10
+      var X = function (c) { return columns[c.id].x }
+      var Y = function (c) { return lanes[c.lane].y }
+      var summary = labels.map(function (item) { return item.text + ' → ' + item.commit.id }).join(', ')
+      var svg = svgEl('svg', {
+        viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, class: 'gw-svg',
+        style: 'min-width:100%', role: 'img', 'aria-label': summary,
+      })
       s.commits.forEach(function (c) {
         c.parents.forEach(function (pid) {
           var p = byId(pid)
@@ -206,7 +245,6 @@
           svg.appendChild(svgEl('path', { d: d, stroke: '#475569', 'stroke-width': 2.2, fill: 'none' }))
         })
       })
-      var current = s.branches[s.head]
       s.commits.forEach(function (c) {
         var isHead = c.id === current
         svg.appendChild(svgEl('circle', { cx: X(c), cy: Y(c), r: 11, fill: isHead ? '#DCFCE7' : '#FFFFFF', stroke: isHead ? '#15803D' : '#1A2E4A', 'stroke-width': 2.5 }))
@@ -214,21 +252,21 @@
         t.textContent = c.id
         svg.appendChild(t)
       })
-      // branch labels above their commits, stacked when several point at the same one
-      var stack = {}
-      Object.keys(s.branches).sort(function (a, b) { return a === 'main' ? -1 : b === 'main' ? 1 : s.lanes[a] - s.lanes[b] }).forEach(function (b) {
-        var c = byId(s.branches[b])
-        var k = stack[c.id] = (stack[c.id] || 0) + 1
-        var label = (b === s.head ? 'HEAD -> ' : '') + b
-        var wid = label.length * 7.2 + 14
-        // labels sit above commits on the main line and below commits on the other lines, away from the edges
-        var y = c.lane === 0 ? Y(c) - 20 - k * 22 : Y(c) + 14 + k * 22
-        svg.appendChild(svgEl('rect', { x: X(c) - wid / 2, y: y - 9, width: wid, height: 19, rx: 9.5, fill: b === s.head ? '#DBEAFE' : '#DCFCE7', stroke: b === s.head ? '#2563EB' : '#15803D', 'stroke-width': 1.3 }))
-        var t = svgEl('text', { x: X(c), y: y + 4.5, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: b === s.head ? '#2563EB' : '#15803D', 'font-family': "'DM Mono', monospace" })
-        t.textContent = label
+      labels.forEach(function (item) {
+        var c = item.commit, wid = item.width
+        var y = Y(c) + (c.lane === 0 ? -1 : 1) * (34 + item.row * 24)
+        var colour = item.head ? '#2563EB' : '#15803D'
+        svg.appendChild(svgEl('rect', { x: X(c) - wid / 2, y: y - 9, width: wid, height: 19, rx: 9.5, fill: item.head ? '#DBEAFE' : '#DCFCE7', stroke: colour, 'stroke-width': 1.3 }))
+        var t = svgEl('text', { x: X(c), y: y + 4.5, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: colour, 'font-family': "'DM Mono', monospace" })
+        t.textContent = item.text
         svg.appendChild(t)
       })
-      return el('div', { class: 'gw-graph' }, [svg])
+      var frame = el('div', { class: 'gw-graph' }, [svg])
+      root.appendChild(frame)
+      if (w > frame.clientWidth) {
+        frame.setAttribute('tabindex', '0')
+        frame.scrollLeft = columns[current].x - frame.clientWidth / 2
+      }
     }
     function draw() {
       root.innerHTML = ''
@@ -245,13 +283,13 @@
       if (!mg.options.length) { mg.disabled = true; mergeBtn.disabled = true }
       root.appendChild(el('div', { class: 'gw-controls' }, [
         button(T.commit, '', commit),
-        el('span', { class: 'gw-group' }, [input, button(T.newBranch, 'secondary', function () { branch(input.value) })]),
-        el('span', { class: 'gw-group' }, [sw, button(T.switchTo, 'secondary', function () { switchTo(sw.value) })]),
-        el('span', { class: 'gw-group' }, [mg, mergeBtn]),
+        el('span', { class: 'gw-group', style: 'max-width:100%;flex-wrap:wrap' }, [input, button(T.newBranch, 'secondary', function () { branch(input.value) })]),
+        el('span', { class: 'gw-group', style: 'max-width:100%;flex-wrap:wrap' }, [sw, button(T.switchTo, 'secondary', function () { switchTo(sw.value) })]),
+        el('span', { class: 'gw-group', style: 'max-width:100%;flex-wrap:wrap' }, [mg, mergeBtn]),
         button(T.start, 'ghost', reset),
       ]))
       root.appendChild(el('div', { class: 'gw-status', text: T.onBranch(s.head) }))
-      root.appendChild(graph())
+      graph()
       root.appendChild(terminal(s.log))
     }
     reset()
@@ -264,7 +302,7 @@
       for (var i = 0; i < nodes.length; i++) {
         var fn = WIDGETS[nodes[i].getAttribute('data-widget')]
         if (fn && !nodes[i].getAttribute('data-mounted')) {
-          try { fn(nodes[i]); nodes[i].setAttribute('data-mounted', '1') } catch (e) { nodes[i].textContent = 'This demo could not start: ' + e.message }
+          try { fn(nodes[i]); nodes[i].setAttribute('data-mounted', '1') } catch (e) { nodes[i].textContent = (zh ? '无法启动演示。' : 'The demo could not start. ') + e.message }
         }
       }
     },

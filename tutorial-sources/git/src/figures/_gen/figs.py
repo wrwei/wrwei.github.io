@@ -198,8 +198,8 @@ def fig_03_1(L):
 
 def fig_04_1(L):
     commits = list(reversed(lesson_hashes('lesson_04.md', 'git log --oneline')))  # oldest first
-    T = {'en': dict(title='A chain of commits', old='older', new='newer', snap='Each commit is a full snapshot of the project, and points back to the one before.'),
-         'zh': dict(title='一串提交', old='较早', new='较新', snap='每个提交都是整个项目的完整快照，并指向它的前一个提交。')}[L]
+    T = {'en': dict(title='A chain of commits', old='older', new='newer', snap='The first commit has no parent. Each later commit in this chain points to the previous one.'),
+         'zh': dict(title='一串提交', old='较早', new='较新', snap='第一个提交没有父提交。在这条链中，后面的每个提交都指向前一个提交。')}[L]
     s = SVG(760, 270, T['title'])
     xs = [30, 275, 520]
     for i, ((h, m), x) in enumerate(zip(commits, xs)):
@@ -236,14 +236,20 @@ def fig_04_2(L):
     # The diff the reader has just made in Lesson 4, read from the lesson, so the two always agree.
     rows = lesson_output('lesson_04.md', 'git diff')
     at = next(i for i, r in enumerate(rows) if r.startswith('@@'))
-    line = re.match(r'@@ -(\d+)', rows[at]).group(1)
+    # The + range starts the displayed block in the new file, including context.
+    start = int(re.match(r'@@ -\d+(?:,\d+)? \+(\d+)', rows[at]).group(1))
     added = [i for i, r in enumerate(rows) if r.startswith('+') and i > at]
-    T = {'en': dict(title='How to read git diff', file='which file', where=f'where: around line {line}', ctx='unchanged lines, to show where',
-                    add='an added line (+, green)', after='unchanged', rem='A removed line would start with − and be red.'),
-         'zh': dict(title='如何阅读 git diff', file='哪个文件', where=f'位置：大约第 {line} 行', ctx='未改动的行，用来定位',
-                    add='添加的行（+，绿色）', after='未改动', rem='删除的行以 − 开头，显示为红色。')}[L]
+    T = {'en': dict(title='How to read git diff', file='which file', where=f'block starts at line {start}', ctx='unchanged lines, to show where',
+                    add='added at line {} (+, green)', after='unchanged', rem='A removed line would start with − and be red.'),
+         'zh': dict(title='如何阅读 git diff', file='哪个文件', where=f'所示片段从第 {start} 行开始', ctx='未改动的行，用来定位',
+                    add='新增的第 {} 行（+，绿色）', after='未改动', rem='删除的行以 − 开头，显示为红色。')}[L]
     notes = [(0, at - 1, T['file']), (at, at, T['where']), (at + 1, added[0] - 1, T['ctx'])]
-    notes += [(i, i, T['add']) for i in added]
+    line = start
+    for i, row in enumerate(rows[at + 1:], at + 1):
+        if row.startswith('+'):
+            notes.append((i, i, T['add'].format(line)))
+        if row.startswith((' ', '+')):
+            line += 1
     if added[-1] + 1 < len(rows):
         notes.append((added[-1] + 1, len(rows) - 1, T['after']))
     h = 52 + len(rows) * 26 + 40
@@ -254,7 +260,7 @@ def fig_04_2(L):
         s.text(36, 52 + i * 26, r, size=12.5, mono=True, fill=col, weight=600 if i < at else 400, extra=' xml:space="preserve"')
     for a, b, note in notes:
         y1, y2 = 52 + a * 26 - 13, 52 + b * 26 + 5
-        col = C['green'] if note == T['add'] else C['slate']
+        col = C['green'] if a in added else C['slate']
         s.path(f'M480 {y1} h8 v{y2 - y1} h-8', stroke=col, sw=1.6)
         s.text(498, (y1 + y2) / 2 + 4.5, note, size=13, fill=col, weight=600 if col != C['slate'] else 400)
     s.text(20, h - 16, T['rem'], size=12.5, fill=C['red'])
@@ -585,13 +591,13 @@ def fig_10_1(L):
 
 def fig_11_1(L):
     T = {'en': dict(title='Which undo to use', root='What do you want to undo?',
-                    a=['Changes to a file,', 'not committed'], b=['A file in the', 'staging area'], c=['My last commit'], d=['A commit I', 'cannot find'],
-                    q=['Is it on GitHub', 'already?'], no='no', yes='yes', amend='fix it', reset='undo it, keep the changes',
-                    lost='the changes are lost', revert='a new commit undoes it', before='only before you push', unstage='the file stays as it is'),
+                    a=['Unstaged edits to', 'a tracked file'], b=['A staged change'], c=['My last commit'], d=['A commit I', 'cannot find'],
+                    q=['Already', 'shared?'], no='no', yes='yes', amend='fix it', reset='undo it, keep the changes',
+                    lost='the changes are lost', revert='a new commit undoes it', before='only for unshared work', unstage='the file stays as it is'),
          'zh': dict(title='该用哪种撤销', root='你想撤销什么？',
-                    a=['文件里尚未提交的改动'], b=['暂存区里的文件'], c=['最近一次提交'], d=['找不到的提交'],
-                    q=['它已经在', 'GitHub 上了吗？'], no='否', yes='是', amend='修正它', reset='撤销它，保留改动',
-                    lost='改动会丢失', revert='用新提交撤销它', before='只能在推送之前使用', unstage='文件内容不变')}[L]
+                    a=['已跟踪文件中', '未暂存的改动'], b=['已暂存的改动'], c=['最近一次提交'], d=['找不到的提交'],
+                    q=['已经', '共享了吗？'], no='否', yes='是', amend='修正它', reset='撤销它，保留改动',
+                    lost='改动会丢失', revert='用新提交撤销它', before='仅用于尚未共享的工作', unstage='文件内容不变')}[L]
     s = SVG(760, 430, T['title'])
     s.rect(260, 14, 240, 44, fill=C['navy'], stroke=C['navy'], r=12)
     s.text(380, 42, T['root'], size=14, weight=700, fill=C['white'], anchor='middle')

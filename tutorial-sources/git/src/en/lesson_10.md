@@ -1,58 +1,63 @@
 ---
 title: Pull requests
-lead: Propose a change on a branch, review it on GitHub, merge it there, and tidy up. Then see how the same steps let you work with other people.
+lead: Propose a change on a branch, review it on GitHub, merge it there and bring the result back to your computer. Then see how to use the same steps with other people.
 minutes: 40
 needs: Lesson 9 (`my-page` on GitHub, and the pull and push routine)
 goals:
-  - Understand what a pull request is for
+  - Explain what a pull request is for
   - Push a branch to GitHub and open a pull request
   - Review the changes and merge the pull request on GitHub
-  - Bring the merge back to your computer and delete the branch
-  - Invite a collaborator, and know how to contribute to someone else's project
+  - Bring the merge back to your computer and remove the finished branch
+  - Know when to invite a collaborator and how to propose a change from a fork
 ---
 
 ## What is a pull request? {#what}
 
-So far you have merged branches on your computer, by yourself. When people work together, they
-want to see a change *before* it goes into `main`: to check it, comment on it, and agree. GitHub's
-tool for this is the **pull request**: a page that says "please merge my branch into `main`",
-shows exactly what would change, and has a place to discuss it. When everyone is happy, a click
-merges it. The name means "please pull my branch into yours". It is not the `git pull` command:
-you create a pull request on GitHub's website.
+In Lesson 5 you merged branches on your computer. Imagine someone else is about to change
+your published page. Would you like to see which lines they propose to add and ask questions
+before the change reaches `main`?
 
-Pull requests are how almost every team on GitHub works, and how you suggest changes to someone
-else's project. Using them for your own project is good practice too, so you will do that now.
+A **pull request** (PR) on GitHub asks to merge one branch into another. It has a page where
+you can read the proposed changes, discuss them and follow any revisions. Someone with the
+right permissions can merge it once the repository's requirements are met.
+
+The similar names can be confusing. Opening a pull request **proposes** a change on GitHub.
+Running `git pull` **updates** your current branch on your computer. You will do both in this
+lesson, using your own practice repository.
 
 ::: figure id=fig-10-1
-The pull request flow. Make a branch and commit to it, push the branch to GitHub, open a pull
-request, review it, merge it on GitHub, then pull `main` and delete the branch on your computer.
+Make and push a branch, open a pull request and review it. After merging on GitHub, update
+your local `main` and check that it contains the work before deleting the local branch.
 :::
 
 ## Make a branch with a change {#branch}
 
-Open `my-page` in VS Code with a terminal, and check that you are in `my-page`, not in
-`my-page-laptop`:
+Open the original `my-page` folder in VS Code. Check the terminal's location, especially if
+you still have `my-page-laptop` from Lesson 9.
 
 ```terminal
 $ pwd
 /Users/you/my-page
 ```
 
-Then start with the daily routine from Lesson 9: get the latest work first.
+Use `git status` to check that you are on `main` with a clean working tree. Then pull before
+you branch, so your proposal starts from the latest shared version.
 
 ```terminal
 $ git pull
 Already up to date.
 ```
 
-Now a branch for a new section of your page:
+Create and switch to a branch for a new contact section.
 
 ```terminal
 $ git switch -c add-contact
 Switched to a new branch 'add-contact'
 ```
 
-Add the two highlighted lines at the end of the page, before `</body>`:
+In `index.html`, add the two highlighted lines just before `</body>`. Replace `your-username`
+with your GitHub username and save. The repository and site are public. Use only information
+you want to share.
 
 ```file index.html
 <!DOCTYPE html>
@@ -78,6 +83,9 @@ Add the two highlighted lines at the end of the page, before `</body>`:
 </html>
 ```
 
+Open the saved file in your browser. Check that **Contact** appears below your hobbies.
+Use `git diff` to check the two additions, then commit them.
+
 ```terminal
 $ git add index.html
 $ git commit -m "Add a contact section"
@@ -87,9 +95,10 @@ $ git commit -m "Add a contact section"
 
 ## Push the branch {#push}
 
-Send the branch to GitHub. GitHub has no `add-contact` yet, so a plain `git push` would not know
-where to send it. As with `main` in Lesson 7, use `-u` the first time: `-u origin add-contact`
-creates the branch on GitHub and pairs the two.
+The new local branch has no upstream yet. With the settings in this course, a plain
+`git push` may stop and ask where to send it. Use `git push -u origin add-contact` to
+create the branch on GitHub and set `origin/add-contact` as its upstream. This leaves
+`main` unchanged.
 
 ```terminal
 $ git push -u origin add-contact
@@ -109,62 +118,78 @@ To https://github.com/your-username/my-page.git
 branch 'add-contact' set up to track 'origin/add-contact'.
 ```
 
-The lines starting with `remote:` come from GitHub itself. It noticed a new branch and suggests a
-pull request, with a link. You can <kbd>Ctrl</kbd>+click the link (<kbd>Cmd</kbd>+click on a Mac)
-to open it, or go to the repository page as below.
+Look for `[new branch]` and the line confirming which branch you now track. The lines
+starting with `remote:` come from GitHub. If you see a link for creating a pull request,
+you can <kbd>Ctrl</kbd>+click it (<kbd>Cmd</kbd>+click on a Mac) to open the comparison.
+You can also start from the repository page.
 
 ::: trouble
-**`fatal: The current branch add-contact has no upstream branch`.** You typed `git push` on its
-own. Run `git push -u origin add-contact`. (Git's own suggestion, `--set-upstream`, means the
-same as `-u`.)
+**`fatal: The current branch add-contact has no upstream branch`.** Check `git status`.
+If you are on your new `add-contact` branch, run `git push -u origin add-contact`.
+Git's suggestion, `--set-upstream`, means the same as `-u`.
 :::
 
 ## Open the pull request {#open}
 
 ::: where github
-1. Go to your repository's page. A yellow banner says that `add-contact` had recent pushes. Click
-   **Compare & pull request**.
-2. The page shows *base* `main` and *compare* `add-contact`: you ask to merge `add-contact` into
-   `main`. Below it are the commit and the changes.
-3. The title box shows your commit message, "Add a contact section"; if it does not, type it. In
-   the description box, write a sentence about the change, for example: "Adds a short contact
-   section at the end of the page."
-4. Click **Create pull request**.
+1. On the repository page, look for a banner about recent pushes to `add-contact`. Click
+   **Compare & pull request**. If the banner is missing, choose **Pull requests** >
+   **New pull request**.
+2. Check the direction. **base** should be `main`, the destination. **compare** should be
+   `add-contact`, the branch with your change. The proposed change should add the contact
+   section to `index.html`. If it removes the section or includes unexpected work, stop
+   and check the two branches. If you see just the comparison, click **Create pull request**
+   to [open the form](https://docs.github.com/en/pull-requests/get-started/pull-request-quickstart).
+3. Use `Add a contact section` as the title. In the description, explain what you changed
+   and how you checked it. For example, "Adds my GitHub username below the hobbies. I
+   opened the page locally and checked the new section."
+4. Click **Create pull request**. Leave the request ready for review.
 :::
 
-Your pull request has a number, **#1**, and its own page with tabs. Three of them matter here:
+GitHub gives the pull request a number. The example uses **#1**, but yours may differ.
+On the [pull request page](https://docs.github.com/en/pull-requests/get-started/about-pull-requests),
+find these tabs.
 
-- **Conversation**: the description, comments, and the merge button at the bottom.
-- **Commits**: the commits on the branch.
-- **Files changed**: the diff, with added lines in green, as in `git diff`.
-
-(**Checks** shows automatic tests; your project has none.)
+- **Conversation** contains the description, comments, activity and merge controls.
+- **Commits** lists commits in the proposal.
+- **Checks** shows any automated checks that ran. This project sets up no tests for the PR.
+- **Files changed** shows the proposed changes. Look for the added lines marked `+`.
 
 ## Review it {#review}
 
 ::: where github
-Click **Files changed** and read the change. This is what a reviewer does. On your own project
-there is nobody else to review it, so a careful read is enough.
+Open **Files changed**. Check that only `index.html` changed, the heading and paragraph
+are inside the page body, and the username is correct. Check for private details too.
 
-(Optional) To comment on a line, hover over it and click the blue comment icon that appears,
-write your comment, and click **Comment** (in some views, **Add single comment**). **Start a
-review** is for collecting several comments before sending them.
+To [leave a comment](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/commenting-on-a-pull-request),
+hover over a changed line and click the blue comment icon. Type your comment and click
+**Comment**. To collect several comments, use **Start a review** and submit the review
+when it is ready. Commenting is optional.
 :::
 
-The point of a review is to catch mistakes before they reach `main`, and on your project
-`main` is your live web page. A second look is cheap; fixing a broken page is not.
+You can inspect your own changes, but [authors cannot approve their own pull requests](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request).
+You can merge your own practice PR if the repository allows it. If another person's approval
+is required, ask a reviewer and wait for it.
 
 ::: tip
-If the review finds a problem, you do not need a new pull request. Fix it on your computer, on
-the same branch, commit, and `git push`. The pull request updates itself with the new commit.
+Found a typo? Stay on `add-contact`, edit and save the file, stage it, commit and run
+`git push`. The open pull request follows that branch. Recheck **Files changed** after
+pushing. There is no need to open a second request.
 :::
 
 ## Merge it on GitHub {#merge}
 
 ::: where github
-1. Go back to the **Conversation** tab and scroll to the bottom.
-2. Click **Merge pull request**, then **Confirm merge**. The pull request is now "Merged".
-3. Click **Delete branch**. The branch has done its job; the commits stay in `main`.
+1. Return to **Conversation** and scroll to the merge controls. Check that the destination
+   is still `main` and that the PR is ready to merge.
+2. Look for **Merge pull request**. If another method is selected, open the drop-down
+   and choose **Create a merge commit**. If unavailable, read about other methods below
+   before proceeding. For this exercise, click **Merge pull request**.
+   Check the message and, if shown, the [author email](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request).
+   Use your GitHub noreply address. Click **Confirm merge** and wait for the status **Merged**.
+3. Once merged, click **Delete branch** for `add-contact` if offered. If GitHub already deleted
+   it automatically, skip this step. This removes the branch on GitHub. Your local branch
+   still exists.
 :::
 
 <!-- replay:
@@ -172,14 +197,24 @@ gh-merge-pr your-username/my-page 1 add-contact "Add a contact section"
 gh-delete-branch your-username/my-page add-contact
 -->
 
-GitHub merged `add-contact` into `main` with a merge commit, like the second merge in Lesson 5.
-GitHub always makes one, so that the history records the pull request, even when, as here,
-`git merge` on your computer would only have moved the label forward. Because `main` changed,
-GitHub Pages republishes your site: in a minute or two the contact section is online.
+With this [merge method](https://docs.github.com/en/pull-requests/reference/pull-request-merges),
+GitHub makes a merge commit with two parents, even though a local `git merge` could have
+fast-forwarded in this example. One parent is the previous `main` and the other is the
+tip of `add-contact`.
+
+Other repositories may offer **Squash and merge**, which combines the changes into a single
+commit, or **Rebase and merge**, which reapplies commits on the destination branch. If a
+merge commit is unavailable, respect the repository's rules. Your history and branch
+cleanup may differ. Keep your local branch if you cannot verify the result.
+
+Because [Lesson 8](lesson_08_EN.html) set GitHub Pages to publish from `main`, merging
+starts a new deployment. [Publication may take up to 10 minutes](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
+Check the published page for the new section.
 
 ## Bring the merge home and tidy up {#tidy}
 
-The merge happened on GitHub, so your computer does not have it yet. Switch to `main` and pull:
+The merge happened on GitHub. Check that your work on `add-contact` is committed and
+pushed. Switch to the branch that received the change and pull.
 
 ```terminal
 $ git switch main
@@ -198,20 +233,32 @@ Fast-forward
  1 file changed, 2 insertions(+)
 ```
 
-("Up to date with 'origin/main'" was the old note again, as in Lesson 9.) Your `main` had not
-moved, so it only has to move forward to GitHub's merge commit: that is why Git says
-"Fast-forward". Now delete the branch on your computer too:
+As in Lesson 9, "up to date with 'origin/main'" can reflect an old local record. If VS Code
+already fetched the merge, you may instead see that `main` is behind. Your local `main`
+can move straight to the new merge commit. That is why `Fast-forward` here is consistent
+with a merge commit on GitHub.
+
+Before deleting the local branch, check the contact section in your local `index.html`. Run
+`git branch --merged main` and look for `add-contact` in the list. That means the tip
+of your branch is in `main`'s history. If it is absent, keep the branch and inspect the
+merge method and any later commits. **Skip the deletion if you are unsure.**
+
+Why check separately? [`git branch -d`](https://git-scm.com/docs/git-branch) normally checks
+whether the branch was merged into its upstream when that upstream is available. Here that
+could be `origin/add-contact`. A successful deletion alone would not prove that the work
+reached `main`. If Git refuses the deletion, [check the reason](troubleshooting_EN.html#unmerged)
+while you still have the local branch.
 
 ```terminal
 $ git branch -d add-contact
 Deleted branch add-contact (was 904037b).
 ```
 
-Your computer still has a note of the branch on GitHub, `origin/add-contact`. `git fetch` is the
-first half of `git pull`: it downloads news from GitHub and updates your notes, such as
-`origin/main`, but does not change your files or your branches. `--prune` (as a gardener prunes
-dead branches) also removes notes of branches that were deleted on GitHub. This is only tidying:
-nothing breaks if you forget it.
+If you deleted the branch on GitHub, your computer may still have the local record
+`origin/add-contact`. In this setup, `git fetch --prune` updates the remote-tracking branches
+and removes records of branches that have disappeared from `origin`. Your working files and
+local branches stay as they are. If the record has already been removed, there may be
+nothing to print.
 
 ```terminal
 $ git fetch --prune
@@ -219,7 +266,8 @@ From https://github.com/your-username/my-page
  - [deleted]         (none)     -> origin/add-contact
 ```
 
-The history shows the merge GitHub made:
+Look for the contact commit in the graph. After this merge it remains in `main`'s
+history even when both `add-contact` and `origin/add-contact` have gone.
 
 ```terminal
 $ git log --oneline --graph -3
@@ -231,104 +279,122 @@ $ git log --oneline --graph -3
 |\
 ```
 
-That is the whole pull request routine: **branch, commit, push, open, review, merge, pull,
-delete.**
+Find `32cd9ea`, the merge commit in this example. The two lines below it lead to
+`904037b`, your contact commit, and `22893c9`, the previous tip of `main`. Compare the
+messages on your screen, since the hashes and pull request number may differ.
 
 ::: trouble
-**There is no yellow banner.** Click the **Pull requests** tab, then **New pull request**, and
-choose `add-contact` as the *compare* branch.
+**There is no banner.** Under **Pull requests** > **New pull request**, choose `main` as
+**base** and `add-contact` as **compare**. If you see no change, check that you pushed
+the commit to the right repository and branch.
 
-**The merge button is grey and says there are conflicts.** `main` changed in the same lines since
-you made the branch, usually on GitHub. On your computer, first get GitHub's newest `main`:
-`git switch main`, then `git pull`. Then `git switch add-contact` and `git merge main`, resolve the
-conflict as in Lesson 6 (`git add`, `git commit`), and `git push`. The pull request updates, and
-you can merge.
+**GitHub reports conflicts.** First check `git status` and finish any outstanding work.
+For this [practice PR](troubleshooting_EN.html#pr-conflict), start with a clean working
+tree. Run `git fetch origin` to update your local view of GitHub. Run `git switch add-contact`,
+then `git merge origin/main` to bring in the destination branch's latest changes.
+If Git stops with conflicts, resolve each one as in
+[Lesson 6](lesson_06_EN.html), stage the resolved files and finish the merge with `git commit`.
+Check the result on `add-contact`, push and review the updated PR. If GitHub is waiting
+for checks or approvals, address those requirements separately.
 :::
 
 ## Working with other people {#others}
 
-Everything you have done works the same when other people join in.
+The next two situations are optional. You can finish this lesson without inviting anyone
+or sending a proposal to another project.
 
 ### Invite a collaborator to your repository
 
+A **collaborator** on a personal repository gets write access, subject to the repository's
+rules. Only invite someone you trust with that access.
+
 ::: where github
-1. On your repository's page, click **Settings**.
-2. In the sidebar, under "Access", click **Collaborators**, then **Add people**. GitHub may first
-   ask you to confirm your password: that is a normal safety check.
-3. Type the person's GitHub username, choose them, and click the button to add them.
+1. On your personal repository's page, click **Settings**.
+2. Under **Access** in the sidebar, click **Collaborators**, then **Add people**.
+   GitHub may ask you to confirm your identity.
+3. Search for the person's GitHub username. Check the account carefully before choosing
+   **Add NAME to REPOSITORY**, where GitHub shows the actual names.
 :::
 
-They get an email invitation. Once they accept, they can push to your repository. A good way to
-work together: each of you works on your own branches, pushes them, and opens pull requests; the
-other reviews and merges. Everyone pulls `main` before starting new work.
+After the person accepts the [email invitation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository),
+you can each work on a separate branch and review one another's pull requests. Start each
+new branch from an up-to-date `main`.
 
 ### Suggest a change to someone else's project
 
-You cannot push to someone else's project unless they make you a collaborator. Instead, you make
-your own copy of it on GitHub, called a **fork**, and send your change from there:
+If you have read access but cannot push to the original project, check its contribution
+instructions first. When the project accepts changes from **forks**, you can propose a
+change from a related repository under your own account.
 
-1. On the project's GitHub page, click **Fork** in the top-right corner, then **Create fork**.
-   GitHub makes a copy under your account.
-2. Clone **your fork**, from your home folder (`cd ..` out of `my-page` first). To get its
-   address, open the fork's page, whose name starts with your username, click the green **Code**
-   button and copy the address. Then make a branch, commit, and push it to your fork.
-3. Go to the original project's page. GitHub shows a yellow banner for your branch there too:
-   click **Compare & pull request**, describe your change and create the pull request.
-4. The project's owners review it. They may ask for changes (you push more commits to your branch)
-   and, if they like it, merge it.
+1. On the project page, click **Fork** near the top right. Choose your account as the
+   owner and click **Create fork**.
+2. Open your fork's page. Check the owner, then use **Code** > **HTTPS** to copy its address.
+   From a folder outside `my-page`, clone your fork as in Lesson 9. Open that new folder,
+   create a branch, make and commit the change and push the branch to your fork.
+3. Go to the **original** project. Use **Compare & pull request** or **Pull requests** >
+   **New pull request**. Choose **compare across forks** if needed. Check the
+   [source and destination](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork).
+   The **base repository** and **base** branch belong to the original project. The
+   **head fork** is your fork, and **compare** is your working branch there.
+4. Review the diff, describe your change and submit the PR only when it is ready.
+   The maintainers may ask for changes, merge it or close it. Push any revisions to the
+   same branch in your fork.
 
-That is how millions of people contribute to open-source projects. To practise,
-[github.com/firstcontributions/first-contributions](https://github.com/firstcontributions/first-contributions)
-is a project made for exactly this.
+To explore a practice project, read the instructions at
+[github.com/firstcontributions/first-contributions](https://github.com/firstcontributions/first-contributions).
+Before Lesson 11, return to the original `my-page` folder and `main`.
 
 ::: trouble
-**`Permission to OWNER/PROJECT.git denied to your-username`, or `The requested URL returned error:
-403`.** You cloned the original project, not your fork. The address that `git remote -v` shows must
-contain your username. Clone your fork, and make your change there.
+**`Permission to OWNER/PROJECT.git denied to your-username`** or
+**`The requested URL returned error: 403`**. Check the push address in `git remote -v`
+and which account is signed in. In the fork exercise the destination should be **your fork**.
+Keep the folder with your commits. If you cloned the original project by mistake, check
+your fork's HTTPS address, correct `origin` with `git remote set-url origin URL` in that
+clone and verify `git remote -v` again. If the address is right, check
+[permissions and sign-in](troubleshooting_EN.html#denied).
 :::
 
 ## What you learned {#summary}
 
-- A **pull request** asks to merge a branch, shows the changes, and is the place to review and
-  discuss them.
-- The routine: **branch, commit, push the branch, open the pull request, review, merge on GitHub,
-  then pull `main` and delete the branch.**
-- More commits pushed to the branch update an open pull request.
-- `git fetch --prune` removes notes of branches deleted on GitHub.
-- **Collaborators** can push to your repository; anyone else can **fork** it and send a pull
-  request.
+- A **pull request** proposes merging a source branch into a destination branch.
+- Check the direction, read the changes and meet the project's review requirements.
+- More commits pushed to the same source branch update an open pull request.
+- After merging, update `main` locally and verify the result before removing branch names.
+- A **collaborator** can push where permitted. A **fork** lets you propose changes from
+  your own repository.
 
 | Command | What it does |
 |---|---|
-| `git push -u origin BRANCH` | Sends a new branch to GitHub |
-| `git switch main` then `git pull` | Brings a merged pull request to your computer |
-| `git branch -d BRANCH` | Deletes the finished branch on your computer |
-| `git fetch --prune` | Gets news from GitHub and drops notes of deleted branches |
+| `git push -u origin BRANCH` | Pushes the branch and sets its upstream |
+| `git switch main` then `git pull` | Brings the changes merged on GitHub into your local `main` |
+| `git branch --merged main` | Lists local branches whose tips are in `main`'s history |
+| `git branch -d BRANCH` | Deletes a local branch after Git's merge check |
+| `git fetch --prune` | Updates remote-tracking branches and removes stale records |
 
 ## Check yourself {#quiz}
 
 ```quiz
-? What does a pull request ask for?
-- [ ] To download a repository
-- [x] To merge one branch into another, after the changes have been seen and discussed
-- [ ] To pull the latest commits from GitHub
-> Despite the name, a pull request is a request to *merge*. `git pull` is a different thing.
+? With `main` as base and `add-contact` as compare, what does this pull request propose?
+- [ ] Download the repository
+- [x] Merge `add-contact` into `main`
+- [ ] Merge `main` into `add-contact`
+> The base receives the changes. The compare branch supplies them. Opening the request gives you a chance to review the changes before merging.
 
 ? A reviewer finds a typo in your open pull request. What do you do?
-- [ ] Close it and open a new one
-- [x] Fix it on the same branch, commit and push; the pull request updates itself
-- [ ] Ask the reviewer to fix it after merging
-> A pull request follows its branch. New commits on the branch appear in it.
+- [ ] Close the request and open a new one
+- [x] Fix it on the same source branch, commit and push
+- [ ] Edit an unrelated branch
+> The request follows its source branch, so the reviewer can see your new commit in the same place.
 
-? After merging a pull request on GitHub, why do you run `git pull` on `main` on your computer?
-- [x] The merge commit was made on GitHub, so your computer does not have it yet
+? Why run `git pull` on your local `main` after merging on GitHub?
+- [x] To bring the changes from GitHub's `main` into your local `main`
 - [ ] To delete the branch on GitHub
 - [ ] To undo the merge
-> Anything that happens on GitHub reaches your branch only when you pull.
+> Even if a fetch has updated `origin/main`, your local `main` still needs to incorporate the change.
 
-? You want to suggest a change to a project you cannot push to. What is the first step?
-- [ ] Clone it and push to it
-- [x] Fork it on GitHub
-- [ ] Ask the owner for their password
-> A fork is your own copy on GitHub. You push your branch there and open a pull request to the original.
+? A project accepts contributions from forks. You cannot push to it directly. Where do you publish your branch?
+- [ ] In the original project's repository
+- [x] In your fork on GitHub
+- [ ] In a comment on the project page
+> Push to your fork, then propose merging your branch into the original project with a pull request.
 ```

@@ -1,12 +1,12 @@
 ---
 title: "Branches: try ideas safely"
-lead: Try a new look for your page on a branch, switch between versions in a second, then bring the change into your main line.
+lead: Try a new look for your page on a branch, switch between versions, then bring the change into your main line.
 minutes: 40
 needs: Lesson 4 (the `my-page` repository with three commits)
 goals:
   - Understand what a branch is, and what `HEAD` means
   - Create a branch and switch between branches
-  - Bring a branch's work into `main` with `git merge`
+  - Use `git merge` to bring a branch's work into `main`
   - Recognise a fast-forward merge and a merge commit
   - Delete a branch you have finished with
 ---
@@ -19,17 +19,22 @@ work on a **branch**: a separate line of work where you can try anything, while 
 was.
 
 ::: figure id=fig-05-1
-A branch is a label that points at a commit. `main` points at your newest commit. A new branch,
-`dark-theme`, starts at the same commit. New commits move the label of the branch you are on, and
-`HEAD` shows which branch that is.
+A branch is a label pointing to a commit. At first, `main` and the new branch `dark-theme`
+point to the same commit. After you commit on the new branch, only its label moves.
+`HEAD` shows which branch you are on.
 :::
 
-A branch is not a copy of your files. It is only a label on a commit, so making one is instant,
-and it costs nothing. You can have as many as you like.
+Creating a branch just adds a name for an existing commit. The branches share the files and
+history up to that point, so creating one is quick even in a large project. You keep using the
+same working folder. **Commit your changes before switching** so they belong to the branch where
+you made them.
 
 ## See your branches {#list}
 
-Open `my-page` in VS Code and open a terminal, as before. Then:
+Open `my-page` in VS Code and open a terminal, as before. Save any open files before
+you run `git status`. Git can only see edits saved on disk. You should be on `main` with
+“nothing to commit, working tree clean”. If it lists changes you meant to keep from Lesson 4,
+finish that commit before continuing. Now list the local branches.
 
 ```terminal
 $ git branch
@@ -50,8 +55,8 @@ $ git switch -c dark-theme
 Switched to a new branch 'dark-theme'
 ```
 
-`git switch` moves you to another branch; `-c` ("create") makes it first. Branch names cannot have
-spaces, so use hyphens.
+`git switch` switches branches. The `-c` option (“create”) creates the branch first.
+Branch names cannot contain spaces. Use a hyphen `-` between words.
 
 ```terminal
 $ git branch
@@ -63,8 +68,8 @@ You are now on `dark-theme`. Nothing else has changed yet: both branches point a
 
 ## Try the dark theme {#dark}
 
-Change three colours in `style.css`, the highlighted lines (copy the box and paste it over the
-whole file, as in Lesson 4):
+Change the three highlighted colour values in `style.css`. As in Lesson 4, you can copy
+the whole box and replace the contents of the file.
 
 ```file style.css
 body {
@@ -81,8 +86,8 @@ h1 {
 }
 ```
 
-Reload the page in your browser (if it is not open, open it as in Lesson 3): it is dark. Commit
-the change, on this branch:
+Save `style.css` and reload the page in your browser. If you closed the page, open the local
+`index.html` as in Lesson 3. You should see the dark background. Commit the change on this branch.
 
 ```terminal
 $ git add style.css
@@ -91,27 +96,29 @@ $ git commit -m "Try a dark theme"
  1 file changed, 3 insertions(+), 3 deletions(-)
 ```
 
-The first part of the answer, `[dark-theme ...]`, confirms which branch the commit went to.
+The prefix `[dark-theme ...]` confirms which branch moved. Your commit will have a different
+hash from `85f8f42` here. Follow the branch names and messages in the examples.
 
 ## Switch back and forth {#switch}
 
-Now the interesting part. Switch back to `main`:
+Switch back to `main`. What colour do you expect the page to be?
 
 ```terminal
 $ git switch main
 Switched to branch 'main'
 ```
 
-Look at `style.css` in VS Code, and reload the page in the browser: the light colours are back.
-Git changed your files to match the branch you switched to. Switch again:
+Look at `style.css` in VS Code, then reload the page. The original light colours are back.
+Now switch again.
 
 ```terminal
 $ git switch dark-theme
 Switched to branch 'dark-theme'
 ```
 
-Dark again. Your work on each branch is safe in its commits, and `git switch` brings back
-whichever version you ask for.
+Reload the page once more. The dark theme is back. With a clean working folder, switching
+updates the tracked files to the versions saved on the branch you chose. Uncommitted changes
+may come along or stop the switch if Git would overwrite them.
 
 To see both branches in your history, ask `git log` for all branches:
 
@@ -123,19 +130,23 @@ f952430 (main) Add colours with a style sheet
 c50e3a0 Add my first web page
 ```
 
-The labels in brackets show where each branch points. `HEAD -> dark-theme` means "you are here,
-on `dark-theme`".
+The labels in brackets show where each branch points. `HEAD -> dark-theme` means you are on
+`dark-theme`. Look one line below it. `main` still points at the commit that added the colours.
+If the log fills the terminal and you see `(END)`, press <kbd>q</kbd> to get back to the prompt.
 
 ::: keyidea
-**`HEAD` means "where you are now".** It points at the branch you are on, and that branch points
-at a commit. When you commit, the branch you are on moves forward to the new commit, and `HEAD`
-moves with it.
+**`HEAD` means “where you are now”.** In these examples it points to the current branch, and
+the branch points to a commit. When you commit, that branch moves forward. `HEAD` keeps pointing
+to the same branch until you switch. If you see “detached HEAD” instead, follow
+[these steps](troubleshooting_EN.html#detached) before continuing.
 :::
 
 ::: trouble
-**`error: Your local changes to the following files would be overwritten by checkout`.** You changed
-a file and did not commit, and switching would overwrite your change. Commit it first (or, if you
-do not want it, throw it away with `git restore`), then switch.
+**`error: Your local changes to the following files would be overwritten by checkout`.** The switch
+stopped. Run `git status` and check which branch you are on. If you want the edits on this branch,
+save, stage and commit them here before switching. For unwanted edits, remember that
+`git restore style.css` discards **unstaged** edits to that file, keeping the version in the
+staging area. Check `git diff style.css` before discarding anything.
 
 **`fatal: a branch named 'dark-theme' already exists`.** You already made it. Switch to it without
 `-c`: `git switch dark-theme`.
@@ -161,8 +172,9 @@ Fast-forward
 
 `git merge dark-theme` means "bring the work of `dark-theme` into the branch I am on".
 
-"Fast-forward" is the simplest kind of merge. Nothing had happened on `main` since `dark-theme`
-began, so Git only had to move the `main` label forward to the branch's newest commit.
+Look at `Updating f952430..85f8f42`. The old `main` commit is already in the history of
+`dark-theme`, so Git can move `main` straight to `85f8f42` and update the files. This is a
+**fast-forward**. There is no extra commit.
 
 ```terminal
 $ git log --oneline
@@ -186,22 +198,28 @@ Deleted branch dark-theme (was 85f8f42).
 Only the label goes. The commit "Try a dark theme" is part of `main` now, and stays.
 
 ::: trouble
-**`error: the branch '...' is not fully merged`.** Git refuses to delete a branch whose commits are
-not in your current branch, so you do not lose work by accident. Merge it first. If you really
-want to throw that work away, `git branch -D` (capital D) deletes it anyway.
+**`error: the branch '...' is not fully merged`.** Here `-d` checks that the commits are already
+in your current branch. Check `git branch` and `git log --oneline --graph --all`. If you want
+this work in `main`, switch to `main` and merge it first. Avoid `-D` here. It bypasses the check
+and can leave your work without a branch name.
+
+Later, a branch may have an **upstream**, a branch it is set to track (Lesson 7). If it exists,
+[`git branch -d`](https://git-scm.com/docs/git-branch) checks the upstream instead, so deletion
+alone does not prove that the work reached `main`.
 :::
 
 ## When both lines have moved on: a merge commit {#merge-commit}
 
-A fast-forward is only possible when nothing happened on `main` in the meantime. Often something
-did. Try it: make a branch for a list of hobbies.
+What if each branch has commits the other one lacks? Moving `main` straight to the other
+branch would leave out the commits unique to `main`, so a fast-forward is impossible.
+Try this with a new branch for a list of hobbies.
 
 ```terminal
 $ git switch -c add-hobbies
 Switched to a new branch 'add-hobbies'
 ```
 
-Add the highlighted lines to `index.html`:
+Add the highlighted lines to `index.html`, save, then commit.
 
 ```file index.html
 <!DOCTYPE html>
@@ -239,8 +257,8 @@ $ git switch main
 Switched to branch 'main'
 ```
 
-The hobbies have disappeared from `index.html`: they only exist on `add-hobbies`. Change the
-title, the highlighted line:
+The list has disappeared from `index.html`. It is still in the commit on `add-hobbies`.
+On `main`, change the highlighted `<title>` line, save, then commit.
 
 ```file index.html
 <!DOCTYPE html>
@@ -278,14 +296,15 @@ $ git log --oneline --graph --all
 * c50e3a0 Add my first web page
 ```
 
-Read it from the bottom up: four shared commits, then the line splits in two.
+Read it from the bottom up. Four shared commits lead to `85f8f42`, then the line splits.
+One branch changes the title, the other adds hobbies. The `*` symbols in this graph mark
+commits. Here it is `HEAD -> main` that tells you which branch you are on.
 
-Now merge. This merge needs one thing from you, so read this before you type the command. Git
-opens a tab called `MERGE_MSG` in VS Code with the message for the merge commit,
-`Merge branch 'add-hobbies'`, and the terminal waits with "hint: Waiting for your editor to close
-the file...". The message is fine as it is: **close the tab** (click the × on it). Git then
-finishes the merge, the waiting line disappears, and the terminal shows what is below. Click back
-in the terminal before you type the next command.
+Read this before entering the merge command. With the editor from Lesson 2, Git normally opens
+a `MERGE_MSG` tab in VS Code with the message `Merge branch 'add-hobbies'`. The terminal may say
+“hint: Waiting for your editor to close the file...”. **Close that tab** with the × to accept
+the message. Click back in the terminal. If the merge already finished and no tab opened, go on
+to the log.
 
 ```terminal
 $ git merge add-hobbies
@@ -295,10 +314,10 @@ Merge made by the 'ort' strategy.
  1 file changed, 5 insertions(+)
 ```
 
-"Auto-merging index.html" means that Git combined the two versions of the file. This time Git
-could not just move a label forward, so it made a new commit, a **merge commit**,
-that joins the two lines. "ort" is the name of the method Git uses to combine them; you can
-ignore it.
+“Auto-merging index.html” shows Git trying to combine the edits. “Merge made” confirms that
+it worked. Git compared both versions with the shared starting point. Since the changes were
+far apart, it combined them automatically and recorded a **merge commit**. `ort` is the merge
+strategy shown here. Older versions of Git may say `recursive`.
 
 ```terminal
 $ git log --oneline --graph
@@ -313,13 +332,13 @@ $ git log --oneline --graph
 * c50e3a0 Add my first web page
 ```
 
-`index.html` now has the new title *and* the hobbies. Git combined the two changes because they
-were in different parts of the file.
+Follow the two lines down from `618e8f4`. They lead to its **parents**, the two commits it
+joins, `15e66cc` and `b8140ac`. Open `index.html` to check that both the new title and the
+hobbies are there.
 
 ::: figure id=fig-05-2
-Two kinds of merge. Left: nothing happened on `main`, so the merge only moves the `main` label
-forward (a fast-forward). Right: both branches have new commits, so Git makes a merge commit with
-two parents.
+On the left, `main` is behind the other branch. A fast-forward moves `main` to the same
+commit. On the right, each branch has a commit the other lacks. A merge commit joins them.
 :::
 
 Delete the finished branch:
@@ -333,53 +352,60 @@ Deleted branch add-hobbies (was b8140ac).
 **The terminal says "Waiting for your editor to close the file..." and nothing happens.** Git is
 waiting for you to close the `MERGE_MSG` tab in VS Code. Find the tab and close it.
 
-**`error: there was a problem with the editor 'code --wait'`.** Git could not start VS Code,
-because the terminal cannot find VS Code's `code` command. On a Mac, do Lesson 2, Step 2, item 3;
-on Windows and Linux, close VS Code completely and open it again. The merge is not finished yet:
-once `code` works, type `git commit` and close the tab that opens.
+**`error: there was a problem with the editor 'code --wait'`.** Git could not use VS Code.
+One possible cause is a missing `code` command. On a Mac, do Lesson 2, Step 2, item 3.
+On Windows and Linux, close VS Code completely and open it again.
+Once `code` works, run `git status`. If Git says you are still merging and all conflicts are
+fixed, type `git commit` and close the tab that opens.
 
 **The terminal filled with a strange screen with `~` down the left side.** Git opened the editor
-Vim, because no editor is set (the `core.editor` setting from Lesson 2 is missing). Press
+Vim, possibly because the `core.editor` setting from Lesson 2 is missing. Press
 <kbd>Esc</kbd>, type `:wq` and press <kbd>Enter</kbd> to accept the message and finish the merge.
 Then set the editor: `git config --global core.editor "code --wait"`.
 
-**The terminal shows `GNU nano` at the top.** The same on Linux, with the editor nano. Press
-<kbd>Ctrl</kbd>+<kbd>X</kbd> to accept the message and finish the merge. Then set the editor as
-above.
+**The terminal shows `GNU nano` at the top.** Git opened the nano editor. If you have not
+changed the message, press <kbd>Ctrl</kbd>+<kbd>X</kbd> to accept it and finish the merge.
+Then set the editor as above.
 :::
 
 ## Try it: branches in pictures {#try}
 
-Branches are easier to understand when you can see them. Use the buttons below as you like; each
-one shows the command it stands for. Some ideas:
+The demo starts with `main` at `c1`. It models the history only, so nothing here changes
+your project. The demo accepts short names such as `idea-2`. Real Git accepts a
+[wider range of branch names](https://git-scm.com/docs/git-check-ref-format).
+Try these steps in order.
 
-- Click **Commit** twice on `main`. Then make a new branch, commit twice on it, switch back to
-  `main`, and merge the branch: a fast-forward.
-- Now commit on `main` *and* on a branch, then merge: a merge commit.
-- Try to merge a branch that is already merged.
+1. Click **Commit** twice on `main`. Leave the name `idea` and click **New branch and switch**.
+   Commit twice more. Select `main` and click **Switch**, then **Merge into current branch**
+   with `idea` selected. Both labels reach `c5` by fast-forward.
+2. Commit once on `main`. Switch to the existing `idea` and commit once there. Switch back to
+   `main` and merge `idea` again. Look for `c8`, with two parents.
+3. Merge `idea` once more. “Already up to date.” means `main` already contains all of `idea`.
+   The labels can point at different commits even when there is nothing left to merge.
 
 ::: widget name=branch-graph
-A model of a repository's history. The green circle is the commit you are on; `HEAD ->` marks your
-current branch.
+This model shows a repository's history. The green circle marks the current commit.
+`HEAD ->` marks your current branch.
 :::
 
 ## What you learned {#summary}
 
-- A **branch** is a label on a commit. `main` is your main line; others are for trying things.
-- `HEAD` means "where you are now". The branch you are on moves when you commit.
-- `git switch` changes your files to match the branch you switch to.
-- `git merge BRANCH` brings a branch's work into the branch you are on: by **fast-forward** if
-  nothing else changed, otherwise with a **merge commit**.
-- `git branch -d` deletes a label. The commits stay.
+- A **branch** is a movable label on a commit. In these examples `HEAD` points at the current branch.
+- Committing moves that branch. Switching changes which branch is current and updates tracked files.
+- `git merge BRANCH` brings work into the current branch. With the default settings, Git
+  **fast-forwards** when the current commit is in the other branch's history and the other branch
+  is ahead. If each side has its own commits, a **merge commit** joins them.
+- If all the work is already included, Git has nothing to merge.
+- `git branch -d` removes a branch name. The commits you merged into `main` stay in its history.
 
 | Command | What it does |
 |---|---|
-| `git branch` | Lists branches; `*` marks the one you are on |
+| `git branch` | Lists local branches. `*` marks the one you are on |
 | `git switch -c NAME` | Creates a branch and switches to it |
 | `git switch NAME` | Switches to an existing branch |
 | `git merge NAME` | Brings branch `NAME` into the current branch |
 | `git branch -d NAME` | Deletes a branch that has been merged |
-| `git log --oneline --graph --all` | Draws the history of all branches |
+| `git log --oneline --graph --all` | Draws the history, including all branches |
 
 ## Check yourself {#quiz}
 
@@ -388,23 +414,23 @@ current branch.
 - [ ] A full copy of all your files in another folder
 - [x] A label that points at a commit and moves forward when you commit on it
 - [ ] A backup on GitHub
-> That is why branches are instant and free to make.
+> Two names can point to one commit. Creating the second name does not copy the files or create a new commit.
 
-? You are on `main` and run `git merge dark-theme`. What happens?
+? Just before the first merge, you are on `main`. What does `git merge dark-theme` do?
 - [ ] `main`'s work is copied into `dark-theme`
 - [x] The work of `dark-theme` is brought into `main`
 - [ ] The two branches are swapped
 > You merge *into* the branch you are on. Switch to `main` first, then merge the other branch.
 
-? When does Git make a merge commit instead of a fast-forward?
+? With the default settings, when does merging two branches require a merge commit?
 - [ ] Always
 - [ ] When the branch has more than one commit
-- [x] When both branches have new commits since they split
-> If only the other branch moved on, Git just moves your branch's label forward. If both moved on, it needs a new commit that joins them.
+- [x] When each branch has commits missing from the other
+> If the incoming branch is simply ahead, Git can fast-forward by one commit or by many. When the histories have split, a merge commit records both parents.
 
 ? After `git branch -d dark-theme`, what happens to the commit "Try a dark theme"?
 - [x] It stays, because it is part of `main`
 - [ ] It is deleted
 - [ ] It moves to a new branch
-> Deleting a branch removes only the label. Git refuses `-d` if the branch's commits are not in the branch you are on, so you cannot lose them by accident.
+> After this fast-forward, both names point to the same commit. Removing `dark-theme` leaves `main` pointing to it.
 ```

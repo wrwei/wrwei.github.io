@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-lead: The messages beginners meet most often, grouped by what you were doing, each with what it means and how to fix it. Search this page for a few words of your message (Ctrl+F, or Cmd+F on a Mac).
+lead: Look up an error or a symptom. Check the state of your project before choosing a fix that keeps your work.
 ---
 
 <!-- replay:
@@ -13,84 +13,92 @@ git config --global pull.rebase false
 
 ## Before anything else {#first}
 
-1. **Read the whole message.** Git often says exactly what to do, in lines starting with `hint:`
-   or in brackets.
-2. **Run `git status`.** It says where you are, what has changed, and what Git is waiting for.
-3. **Check the folder with `pwd`.** Many problems come from running a command in the wrong folder.
-4. **Do not panic.** Work you have committed can almost always be recovered (Lesson 11). Avoid
-   commands you do not understand, especially anything with `--force` or `--hard`, until you know
-   what went wrong.
+1. **Read the whole message.** A line starting with `hint:` often explains the next step.
+2. **Run `git status`.** Check the branch, staged files and any unfinished operation.
+3. **Check the folder with `pwd`.** Verify the path before changing files.
+4. **Keep a copy of work you need.** [Lesson 11](lesson_11_EN.html) shows how to find a
+   missing commit while it is still recorded locally. Unsaved edits and untracked files may
+   have no copy in Git. Stop before trying an unfamiliar `--force` or `--hard` option.
 
-The terminal boxes below show what Git 2.56 prints for the commands shown; messages from GitHub are
-quoted as GitHub shows them. Hashes, paths and names will differ on your computer, and an older
-Git may word a few lines differently.
+The terminal boxes are **examples of different problems**. Read the one that matches your
+situation. Running every command in order could change your project. Messages are shown in
+English using Git 2.56 wording where practical. Names, hashes and details vary. In Git Bash
+or a macOS or Linux shell, `LC_ALL=C git status` requests just that status report in English.
+Avoid repeating a command that changes files just to get its message in English.
 
 ## In the terminal {#terminal}
 
-### `git: command not found`, or "'git' is not recognized"
+### `git: command not found`, or "'git' is not recognized" {#git-not-found}
 
-The terminal cannot find Git. Close VS Code completely and open it again: a terminal only learns
-about newly installed programs when it starts. On Windows, check that the terminal is Git Bash (the
-prompt says `MINGW64`; Lesson 2, Step 4). If it still fails, install Git again.
+Quit VS Code and start a new terminal. The old one might still have the search path from
+before Git was installed. On Windows, select **Git Bash** in the terminal menu (Lesson 2,
+Step 4). Check `git --version` both in VS Code and in a separate terminal. If it works only
+outside the editor, check the terminal profile and PATH. If neither can find Git, revisit
+the installation in [Lesson 2](lesson_02_EN.html).
 
 ### Your Git is older than 2.28 {#old-git}
 
-`git --version` shows a number lower than 2.28. Older versions ignore the `init.defaultBranch`
-setting, so your branch is called `master` instead of `main`, and some messages differ from the
-lessons. Update Git:
+Run `git --version`. The lessons need Git 2.28 or later to recognise `init.defaultBranch`.
+Earlier versions may start new repositories on `master`. Choose the update for your system.
 
-- **Windows:** download and install the latest Git for Windows again (Lesson 2, Step 3).
-- **macOS:** Apple's Git comes with the command line tools. Install any update for them in
-  **System Settings** > **General** > **Software Update**. If your Mac is too old to get a newer
-  Git that way, install Git from [git-scm.com/install/mac](https://git-scm.com/install/mac).
-- **Linux:** on Ubuntu, the Git maintainers' package archive has the newest version:
-  `sudo add-apt-repository ppa:git-core/ppa`, then `sudo apt update` and `sudo apt install git`.
+- **Windows** — Update Git for Windows as in Lesson 2, Step 3.
+- **macOS** — Check **System Settings** > **General** > **Software Update** for updates
+  to the Command Line Tools. See [Git for macOS](https://git-scm.com/install/mac) for alternatives.
+- **Linux** — Start with your distribution’s package manager.
+  [Git’s Linux installation guide](https://git-scm.com/install/linux) lists options by distribution.
 
-If you already made `my-page` and its branch is called `master`, rename it there with
-`git branch -M main`.
+Check the version in a new terminal. Updating Git leaves existing branch names alone.
+If `git status` in your new, unshared `my-page` project shows you are on `master`,
+`git branch -m main` renames that branch. If `main` already exists, stop and inspect
+`git branch -v`. A forced rename could replace another branch.
 
-### The bottom line shows `:` or `(END)`, and the terminal ignores your commands
+### The bottom line shows `:` or `(END)`, and the terminal ignores your commands {#pager}
 
 The output was longer than the screen, so Git showed it one screenful at a time. Press
 <kbd>Space</kbd> to see more, or <kbd>q</kbd> to quit.
 
-### A strange screen with `~` down the left side
+### A strange screen with `~` down the left side {#vim}
 
-Git opened the text editor Vim, usually to ask for a commit or merge message, because no other
-editor is set. To accept the message and continue, press <kbd>Esc</kbd> first, then type `:wq` and
-press <kbd>Enter</kbd>. (Typing `:q!` instead does not cancel a merge, a pull or a revert: Git
-goes ahead with the ready-made message. To stop a merge, press <kbd>Esc</kbd>, type `:cq`, press
-<kbd>Enter</kbd>, then run `git merge --abort`.) Then set VS Code as Git's editor:
-`git config --global core.editor "code --wait"` (Lesson 2, Step 6).
+Git opened Vim. If the message already says what you want, press <kbd>Esc</kbd>, type `:wq`
+and press <kbd>Enter</kbd> to save and continue. For a new commit, press <kbd>i</kbd>
+and write a message first. An empty message normally cancels the commit.
 
-### A screen with `GNU nano` at the top
+To leave Vim with an error, press <kbd>Esc</kbd>, type `:cq` and press <kbd>Enter</kbd>.
+Check `git status`. A [merge](#switch-merge) may still be in progress. With `:q!` Vim
+discards edits to the message, but Git can still use a pre-filled message. Lesson 2,
+Step 6 shows how to choose VS Code for future messages.
 
-Git opened the text editor nano, which some Linux systems use when no other editor is set. Press
-<kbd>Ctrl</kbd>+<kbd>X</kbd> to accept the message and continue. Then set VS Code as Git's editor,
-as in the entry above.
+### A screen with `GNU nano` at the top {#nano}
 
-### "hint: Waiting for your editor to close the file..."
+Git opened nano. Check the proposed message or type one on a blank line above the
+comments. Press <kbd>Ctrl</kbd>+<kbd>X</kbd>. If nano asks to save your edits, press
+<kbd>Y</kbd> and then <kbd>Enter</kbd> to keep the file name. Check `git status`.
+Lesson 2, Step 6 shows how to select VS Code.
 
-Git opened a message in VS Code (a tab called `COMMIT_EDITMSG` or `MERGE_MSG`) and is waiting.
-Check the message, then close the tab. Git continues when the tab closes.
+### "hint: Waiting for your editor to close the file..." {#waiting}
 
-### `error: there was a problem with the editor 'code --wait'`, or `code: command not found`
+With the course settings, look for a VS Code tab called `COMMIT_EDITMSG` or `MERGE_MSG`.
+Review the message, add one if necessary, save and close that tab. Git waits for it to close.
 
-The terminal cannot start VS Code. On macOS, open VS Code, press
-<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> and choose **Shell Command: Install 'code' command in
-PATH**. On Windows, close VS Code completely and open it again; if it still fails, install VS Code
-again with **Add to PATH** ticked. On Linux, install VS Code again from its `.deb` or `.rpm` file.
-If this happened during a merge, the merge is not finished: once `code` works, run `git commit`
-and close the tab that opens.
+### `error: there was a problem with the editor 'code --wait'`, or `code: command not found` {#code-path}
 
-### The terminal is stuck, or shows a `>` prompt (`dquote>` on a Mac)
+Try `code --version` in a new terminal. On macOS, open VS Code, press
+<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, search for **Shell Command** and select the
+command that installs `code` in PATH. You only need `code`. Restart your terminal.
+On Windows, check the installer’s **Add to PATH** option. On Linux, check the launcher
+for your installation. [VS Code’s command line guide](https://code.visualstudio.com/docs/configure/command-line)
+covers each platform. If the editor failed during a merge, run `git status` after the fix.
+Commit only if the merge is still open and you have resolved and staged every conflict.
 
-A command is still running, or you typed an opening quote `"` without a closing one. Press
-<kbd>Ctrl</kbd>+<kbd>C</kbd> to cancel, then type the command again.
+### The terminal is stuck, or shows a `>` prompt (`dquote>` on a Mac) {#prompt}
+
+A continuation prompt usually means the shell is waiting for more text, perhaps a closing
+quote. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to cancel that incomplete line and retype it.
+If a command was already running, check its output and `git status` before trying again.
 
 ## Starting a project {#starting}
 
-### `fatal: not a git repository`
+### `fatal: not a git repository` {#outside}
 
 <!-- replay:
 @cd ~
@@ -101,11 +109,11 @@ $ git status
 fatal: not a git repository (or any of the parent directories): .git
 ```
 
-The terminal is in a folder that is not a repository. Check where you are with `pwd`, then open
-your project folder (in VS Code: **File** > **Open Folder...**, then a new terminal), or move to it
-with `cd`. Only run `git init` if you are starting a new project in this folder.
+Git found no repository in this folder or its parents. Check `pwd`, then open the project
+in VS Code with **File** > **Open Folder...** and start a fresh terminal, or use `cd`.
+Run `git init` only when starting a new project in the intended folder.
 
-### `git init` ran in the wrong folder
+### `git init` ran in the wrong folder {#wrong-folder}
 
 **Leave `.git` in place.** If the path after `Initialized empty Git repository in ...` looks
 wrong, stop before running `git add` or `git commit`. If you saw
@@ -124,7 +132,7 @@ only initialise the folder if this is a new project. If Git shows a different fo
 are unsure, keep `.git` untouched and ask an experienced Git user to check the paths with you.
 Back up the repository and your files together before any cleanup.
 
-### `Author identity unknown`
+### `Author identity unknown` {#identity}
 
 <!-- replay:
 mkdir -p ~/identity-demo
@@ -172,17 +180,18 @@ This replaces the commit with a new one, using your corrected details and a fres
 The message and files stay the same. The `--only` option keeps any staged changes out of the
 replacement. Check `git log -1` and `git status` again.
 
-### `fatal: pathspec '...' did not match any files`
+### `fatal: pathspec '...' did not match any files` {#pathspec}
 
 ```terminal
 $ git add indx.html
 fatal: pathspec 'indx.html' did not match any files
 ```
 
-No file of that name is in this folder. Check the spelling with `ls`. If the file is not listed,
-it is in another folder, or has another name: look at the name on its tab in VS Code.
+The path you gave `git add` matched nothing here. Check `pwd` and `ls -a` for spelling,
+case, hidden files and extensions. Save the file in VS Code. Put quotes around a path
+containing spaces, as in `git add "my notes.txt"`.
 
-### "nothing added to commit but untracked files present"
+### "nothing added to commit but untracked files present" {#untracked}
 
 <!-- replay:
 git commit -q -m "Add notes"
@@ -199,15 +208,16 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-You committed without adding first, so the staging area was empty. Run `git add` with the file's
-name (or `git add .`), then commit.
+The commit failed because nothing was staged. Check `git status`. Add just the intended
+file, for example `git add ideas.txt`. Review `git diff --staged` before committing.
 
-### "nothing to commit, working tree clean"
+### "nothing to commit, working tree clean" {#clean}
 
-Not an error: there is nothing new to save. If you expected changes, check that you saved the
-file (with Auto Save on, VS Code does it for you) and that you are in the right folder.
+Git sees no pending change to commit. If you expected one, check that the file is saved
+in this repository. For a new file, `git check-ignore -v FILE` can show the rule hiding it.
+The working tree can be clean while you still have commits to push.
 
-### `warning: in the working copy of '...', LF will be replaced by CRLF`
+### `warning: in the working copy of '...', LF will be replaced by CRLF` {#crlf}
 
 <!-- replay:
 git config --global core.autocrlf true
@@ -224,10 +234,13 @@ git config --global --unset core.autocrlf
 git reset -q list.txt
 -->
 
-Windows and the other systems end lines in text files differently, and Git for Windows converts
-between them. This warning only tells you so. It is harmless: carry on.
+This example sets `core.autocrlf` to `true`. Git expects to use CRLF line endings
+the next time it writes this text file into the working folder. For the sample list,
+check `git diff --staged` and continue if the text is correct. On a team project check
+the [line-ending rules](https://git-scm.com/docs/gitattributes) in `.gitattributes`,
+especially if every line appears to have changed.
 
-### "Aborting commit due to empty commit message."
+### "Aborting commit due to empty commit message." {#empty-message}
 
 <!-- replay:
 git add ideas.txt
@@ -242,7 +255,7 @@ You typed `git commit` without `-m`, and closed the `COMMIT_EDITMSG` tab without
 message, so Git did not make the commit. Nothing is lost: your changes are still staged. Commit
 again with a message: `git commit -m "MESSAGE"`.
 
-### "You are in 'detached HEAD' state"
+### "You are in 'detached HEAD' state" {#detached}
 
 <!-- replay:
 git add ideas.txt
@@ -274,8 +287,10 @@ Turn off this advice by setting config variable advice.detachedHead to false
 HEAD is now at dc1dabf Add notes
 ```
 
-You went back to an old commit itself, instead of to a branch. That is fine for looking around,
-but new commits made here belong to no branch. To get back, switch to your branch:
+Here `HEAD` points directly at a commit. To keep new work you made here, first run
+`git switch -c rescue` with an unused branch name. Check `git status` and commit the
+edits you want to keep on that branch. If you only looked around and have nothing new,
+switch straight back to your original branch, `main` in this example.
 
 ```terminal
 $ git switch main
@@ -283,18 +298,20 @@ Previous HEAD position was dc1dabf Add notes
 Switched to branch 'main'
 ```
 
-### `.DS_Store` appears in `git status` (Mac)
+### `.DS_Store` appears in `git status` (Mac) {#finder}
 
-macOS leaves hidden files called `.DS_Store` in folders you open in Finder. Tell Git to ignore
-them in every project, once:
+Finder creates these hidden files. The commands below add a rule to the usual personal
+[ignore file](https://git-scm.com/docs/gitignore). If you have customised `core.excludesFile`
+or `XDG_CONFIG_HOME`, add the same rule to your configured ignore file instead.
 
 ```terminal norun
 $ mkdir -p ~/.config/git
 $ echo .DS_Store >> ~/.config/git/ignore
 ```
 
-If you already committed one, also run `git rm --cached .DS_Store` and commit: Git then stops
-tracking it, and your file stays where it is.
+Ignore rules affect untracked files. If `git ls-files -- .DS_Store` lists the file in
+this directory, `git rm --cached .DS_Store` stages its removal from the repository while
+leaving the local file in place. Review the staged change before committing.
 
 ## Branches and merging {#branches}
 
@@ -312,7 +329,7 @@ git switch -q main
 printf 'Version 1, edited\n' > page.txt
 -->
 
-### `Your local changes to the following files would be overwritten by checkout`
+### `Your local changes to the following files would be overwritten by checkout` {#overwrite}
 
 ```terminal
 $ git switch idea
@@ -322,16 +339,16 @@ Please commit your changes or stash them before you switch branches.
 Aborting
 ```
 
-You changed a file and did not commit it, and the other branch has a different version of it.
-Commit your change first (or, if you do not want it, `git restore` the file), then switch. (Git
-also mentions *stash*, a way to put changes aside. This series does not need it: commit, or
-`git restore`.)
+Switching would overwrite work. Run `git status`, `git diff` and `git diff --staged`.
+Save your work on the current branch before switching, or create a branch for it first.
+Only if you mean to discard the **unstaged** edits to `page.txt`, `git restore page.txt`
+replaces the file with its staged version. Git may have no record of what you discarded.
 
 <!-- replay:
 git restore page.txt
 -->
 
-### `fatal: a branch named '...' already exists`
+### `fatal: a branch named '...' already exists` {#exists}
 
 ```terminal
 $ git switch -c idea
@@ -340,7 +357,7 @@ fatal: a branch named 'idea' already exists
 
 The branch exists already. Switch to it without `-c`: `git switch idea`.
 
-### `error: the branch '...' is not fully merged`
+### `error: the branch '...' is not fully merged` {#unmerged}
 
 ```terminal
 $ git branch -d idea
@@ -349,22 +366,26 @@ hint: If you are sure you want to delete it, run 'git branch -D idea'
 hint: Disable this message with "git config set advice.forceDeleteBranch false"
 ```
 
-The branch has commits that are not in your current branch, so deleting it would lose them. Merge
-it first if you want its work. If you really want to throw the work away, use `git branch -D`
-(capital D).
+Keep the branch for now. [Git checks](https://git-scm.com/docs/git-branch) whether its
+tip is included in its upstream branch, or in `HEAD` if it has no upstream. In this example
+`idea` has no upstream and you are on `main`. Run `git log --oneline main..idea` to see
+commits reachable from `idea` but absent from `main`. Review them before deciding whether
+to merge. `git branch -D` would bypass this check.
 
-### `git switch` printed `M` and a file name before "Switched to branch"
+### `git switch` printed `M` and a file name before "Switched to branch" {#modified}
 
-You had changed that file and not committed it, so the change came with you to the other branch.
-Switch back, then `git add` and `git commit` the file on the branch where it belongs.
+Git could carry the uncommitted change across the switch. Run `git status` to check the
+current branch and staging area. Decide which branch should receive the change, then
+switch there if necessary and review the staged content before committing.
 
-### `CONFLICT (content): Merge conflict in ...`
+### `CONFLICT (content): Merge conflict in ...` {#conflict}
 
-Both branches changed the same lines. This is normal; Lesson 6 shows how to resolve it, step by
-step. In short: open the file, keep what you want between the `<<<<<<<` and `>>>>>>>` markers and
-delete the markers, then `git add` the file and `git commit`.
+Both sides edited overlapping text. Follow [Lesson 6](lesson_06_EN.html). Read both
+versions, write the final text and remove the entire set of markers (`<<<<<<<`, `=======`,
+`>>>>>>>` and any `|||||||` line showing the base). Save, test the result and stage each
+resolved file. Check `git status`, then `git commit` to finish this merge.
 
-### `fatal: cannot switch branch while merging`
+### `fatal: cannot switch branch while merging` {#switch-merge}
 
 <!-- replay:
 printf 'Version 1, edited on main\n' > page.txt
@@ -378,21 +399,22 @@ fatal: cannot switch branch while merging
 Consider "git merge --quit" or "git worktree add".
 ```
 
-A merge with a conflict is still in progress, and Git will not switch branches until it is
-finished. Resolve the conflict, `git add` the file and `git commit` (Lesson 6), or cancel the merge
-with `git merge --abort`. Do not use `git merge --quit`, which Git suggests: it leaves the
-half-finished merge in your files. (If you run `git merge` again after `git add`, Git says
-`fatal: You have not concluded your merge (MERGE_HEAD exists)`: finish with `git commit`.)
+Run `git status`. Finish the [merge](#conflict) you started before switching branches.
+Once every conflict is resolved and staged, use `git commit` to complete the merge.
+If you started with a clean working tree and want to cancel, use `git merge --abort`.
+Back up any uncommitted work first. [Aborting](https://git-scm.com/docs/git-merge)
+cannot always reconstruct earlier edits. `git merge --quit` leaves the index and working
+files in their current state.
 
 <!-- replay:
 git merge --abort
 -->
 
-### The page shows `<<<<<<< HEAD` in the browser
+### The page shows `<<<<<<< HEAD` in the browser {#markers}
 
-The conflict markers are still in the file. Remove them, then `git add` the file. If the merge is
-still in progress, `git commit` finishes it. If you already committed the merge, save the fix as a
-new commit: `git commit -m "Remove conflict markers"`.
+The file still contains conflict markers. [Resolve the conflict](#conflict) and check the
+page in a browser before staging the fix. If you already committed the merge, make a new
+commit for the correction, for example `git commit -m "Remove conflict markers"`.
 
 ## Working with GitHub {#github}
 
@@ -403,7 +425,7 @@ mkdir -p ~/my-page
 git init -q
 -->
 
-### `error: src refspec main does not match any`
+### `error: src refspec main does not match any` {#src-refspec}
 
 <!-- replay:
 git remote add origin https://github.com/your-username/my-page.git
@@ -415,22 +437,24 @@ error: src refspec main does not match any
 error: failed to push some refs to 'https://github.com/your-username/my-page.git'
 ```
 
-There is no branch called `main` to send. Either the repository has no commits yet (make one
-first), or your branch has another name: `git branch` shows it. If it is `master`, rename it with
-`git branch -M main`, then push again.
+Git cannot find a local `main` commit to send. Check `git status` for a first commit
+still to make. Use `git branch` to check names. If you just started a course repository
+on `master`, follow the [branch rename steps](#old-git) before pushing.
 
-### `error: remote origin already exists`
+### `error: remote origin already exists` {#origin-exists}
 
 ```terminal
 $ git remote add origin https://github.com/your-username/my-page.git
 error: remote origin already exists.
 ```
 
-You have connected this repository to a remote called `origin` already. See its address with
-`git remote -v`. If the address is wrong, change it with
-`git remote set-url origin https://github.com/your-username/my-page.git`, with your own address.
+The name `origin` is already in use. Check the fetch and push addresses locally with
+`git remote -v`. If both are correct, skip the add step. If you entered the wrong address
+for this practice repository, use `git remote set-url origin https://github.com/your-username/my-page.git`,
+substituting your own URL. Recheck both lines before pushing. Avoid sharing output that
+contains credentials.
 
-### `remote: Repository not found`
+### `remote: Repository not found` {#not-found}
 
 ```terminal norun
 $ git push -u origin main
@@ -443,32 +467,34 @@ Compare `git remote -v` with the address on the repository's GitHub page (look f
 `my-pgae` here, or `your-username` where your own username should be), and fix it with
 `git remote set-url origin` (see the entry above).
 
-### A box asks for `Username for 'https://github.com'`, or "Support for password authentication was removed"
+### A box asks for `Username for 'https://github.com'`, or "Support for password authentication was removed" {#password}
 
-GitHub does not accept your account password for Git, and the browser sign-in did not happen,
-perhaps because you clicked **Cancel**. Press <kbd>Esc</kbd> (in the terminal,
-<kbd>Ctrl</kbd>+<kbd>C</kbd>), push again, and sign in through the browser (Lesson 7): on Windows,
-Git Credential Manager does this; in VS Code's terminal, VS Code does it. In another terminal, use
-GitHub CLI (`gh auth login`, Lesson 7). Never type your GitHub password there.
+GitHub no longer accepts account passwords for Git over HTTPS. Cancel the prompt.
+Check the address with `git remote -v` and follow [Lesson 7](lesson_07_EN.html). Depending
+on your setup, Git Credential Manager, VS Code or GitHub CLI can open a browser for sign-in.
+With `gh auth login`, choose HTTPS and allow GitHub CLI to authenticate Git.
+[GitHub’s sign-in guide](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git)
+explains the alternatives.
 
-If a wrong sign-in was saved, remove it: on Windows, open **Credential Manager** (search for it in
-the Start menu), and under **Windows Credentials** delete the entry for `git:https://github.com`;
-on macOS, delete the `github.com` entry in the **Keychain Access** app.
+If Git uses the wrong account, check which tool saved the sign-in. For GitHub CLI use
+`gh auth status` locally and switch accounts with `gh auth switch` if needed. For a
+credential manager, update only the entry for the affected GitHub account. Other projects
+may use the same sign-in.
 
-### `fatal: Authentication failed for 'https://github.com/...'`
+### `fatal: Authentication failed for 'https://github.com/...'` {#auth-failed}
 
-The sign-in was cancelled, or a wrong one is saved. Push again and allow the sign-in. If that does
-not help, remove the saved sign-in as in the entry above, then push again.
+Check the remote URL, your network connection and [which account is signed in](#password).
+Complete any browser authorisation or two-factor check you initiated. If sign-in succeeds
+but a push is refused, check [write access](#denied).
 
-### `Permission to ... denied to ...`, or `The requested URL returned error: 403`
+### `Permission to ... denied to ...`, or `The requested URL returned error: 403` {#denied}
 
-You cannot write to that repository. Either it belongs to someone else, and you need to fork it
-(Lesson 10) or ask its owner to add you as a collaborator; or Git signed in as another of your
-GitHub accounts, the one named after "denied to". In that case, remove the saved sign-in as above
-(in VS Code, also click the **Accounts** icon at the bottom of the bar on the left and sign out),
-then push again and sign in as yourself.
+Check the owner, project, branch and account. The name after “denied to” is a useful clue.
+If you lack write access, ask the owner or use a fork if permitted (Lesson 10). Even with
+access, the organisation or branch may require extra authorisation or a pull request.
+Read the specific server message before retrying.
 
-### "warning: You appear to have cloned an empty repository"
+### "warning: You appear to have cloned an empty repository" {#empty-clone}
 
 <!-- replay:
 gh-new-repo your-username/empty-project
@@ -484,17 +510,18 @@ warning: You appear to have cloned an empty repository.
 Not a problem: the repository on GitHub has no commits yet. You can start working in the new
 folder, and your first push fills it.
 
-### `fatal: destination path '...' already exists`
+### `fatal: destination path '...' already exists` {#destination}
 
 ```terminal
 $ git clone https://github.com/your-username/empty-project.git
 fatal: destination path 'empty-project' already exists and is not an empty directory.
 ```
 
-A folder with that name is already here. Clone into a new name
-(`git clone ADDRESS another-name`), or move to another folder first.
+A file or a nonempty folder already uses that name. Check whether you have a working
+clone there before creating another. If you need a separate copy, choose an unused name
+(`git clone ADDRESS another-name`) outside the first project.
 
-### `! [rejected] main -> main (fetch first)`
+### `! [rejected] main -> main (fetch first)` {#sync}
 
 <!-- replay:
 @cd ~/my-page
@@ -519,10 +546,18 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ```
 
-GitHub has commits that you do not have. Run `git pull` (resolve a conflict if there is one), then
-`git push`. Lesson 9 explains why.
+The remote has work your local repository does not know about yet. First check `git status`
+and `git remote -v`. On the intended `main` branch, save local changes and run `git fetch origin`.
+Inspect `git log --oneline --graph --all -10`. Fetch updates your view of the remote
+without merging it into your files.
 
-### `! [rejected] main -> main (non-fast-forward)`
+If both sides have ordinary new commits on a shared history, [Lesson 9](lesson_09_EN.html)
+shows how to combine them with `git pull --no-rebase origin main`. Review the result,
+resolve any [conflicts](#conflict), then push. For the first successful push of this branch
+use `git push -u origin main`. If you see [unrelated histories](#unrelated) or
+[rewrote a published commit](#rewritten), check those cases first.
+
+### `! [rejected] main -> main (non-fast-forward)` {#non-fast-forward}
 
 ```terminal
 $ git fetch
@@ -543,12 +578,11 @@ hint: use 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ```
 
-The same situation as "fetch first", seen after your computer has already downloaded GitHub's new
-commits (here with `git fetch`, which downloads without merging). The fix is the same: `git pull`,
-then `git push`. It also happens after you amended or reset a commit that was already on GitHub
-(Lesson 11). The fix is the same again; do not force the push.
+The remote tip would no longer be part of the history you proposed to send. Here `git fetch`
+has already downloaded that tip. Inspect the [two histories](#sync). If you amended or
+reset published work, follow [the recovery steps](#rewritten) before merging. Avoid a force push.
 
-### "Your branch and 'origin/main' have diverged"
+### "Your branch and 'origin/main' have diverged" {#diverged}
 
 ```terminal
 $ git status
@@ -560,9 +594,10 @@ and have 1 and 1 different commits each, respectively.
 nothing to commit, working tree clean
 ```
 
-You and GitHub each have a commit the other does not. `git pull` merges them; then `git push`.
+Each side has at least one commit the other lacks. The counts refer to your last local
+view of `origin/main`. [Fetch and inspect both sides](#sync) before choosing how to combine them.
 
-### `fatal: Need to specify how to reconcile divergent branches`
+### `fatal: Need to specify how to reconcile divergent branches` {#reconcile}
 
 <!-- replay:
 git config --global --unset pull.rebase
@@ -589,8 +624,14 @@ fatal: Need to specify how to reconcile divergent branches.
 git config --global pull.rebase false
 -->
 
-Git wants to know how `git pull` should combine your work with GitHub's. Choose merging, the way
-this series uses, once for all your projects:
+This message comes from a Git version that asks you to choose a strategy. Newer versions
+can instead report `Not possible to fast-forward` when [only fast-forward updates](https://git-scm.com/docs/git-pull)
+are allowed. A fast-forward cannot combine two lines of new commits.
+
+For an ordinary divergence with the correct upstream and a clean working tree, use
+`git pull --no-rebase` to request a merge once. The example below shows the Lesson 2
+default. `--global` affects your other repositories too. Skip that setting if you already
+have a preferred workflow or a team policy.
 
 ```terminal
 $ git config --global pull.rebase false
@@ -601,7 +642,7 @@ Merge made by the 'ort' strategy.
  create mode 100644 README.md
 ```
 
-### "Your branch is behind 'origin/main'"
+### "Your branch is behind 'origin/main'" {#behind}
 
 <!-- replay:
 git push -q 2>/dev/null
@@ -618,9 +659,11 @@ Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
 nothing to commit, working tree clean
 ```
 
-GitHub has a commit you do not have, and you have nothing new. `git pull` brings it in.
+The last known `origin/main` includes commits that your `main` lacks. If you are on
+`main`, it tracks `origin/main` and your working tree is clean, `git pull --ff-only`
+updates it or stops if the branches have since diverged.
 
-### `error: Your local changes to the following files would be overwritten by merge`
+### `error: Your local changes to the following files would be overwritten by merge` {#overwrite-merge}
 
 <!-- replay:
 printf '# My page, edited here\n' > README.md
@@ -635,26 +678,27 @@ Please commit your changes or stash them before you merge.
 Aborting
 ```
 
-You changed a file without committing it, and the commits you are pulling change it too. Commit
-your change first, then pull again (and resolve the conflict if Git reports one). If you do not
-want your change, `git restore` the file and pull. (Git's *stash* is not needed in this series.)
+The incoming changes overlap local edits. Inspect `git status`, `git diff` and
+`git diff --staged`. Save work you want to keep in a commit or a separate backup before
+retrying. See [the same problem when switching](#overwrite) for the effect of `git restore`.
 
 <!-- replay:
 git restore README.md
 git pull -q
 -->
 
-### `Everything up-to-date`
+### `Everything up-to-date` {#up-to-date}
 
 ```terminal
 $ git push
 Everything up-to-date
 ```
 
-Not an error: GitHub already has all your commits, so there is nothing to send. If you expected to
-send something, you have not committed it yet: run `git status`.
+The references selected for this push needed no update. Other branches may still have
+local commits. Check `git remote -v`, `git branch -vv` and `git status`. A push sends
+commits, so saving a file or staging it alone will not publish its contents.
 
-### `fatal: The current branch ... has no upstream branch`
+### `fatal: The current branch ... has no upstream branch` {#upstream}
 
 <!-- replay:
 git switch -q -c new-idea
@@ -671,11 +715,12 @@ To have this happen automatically for branches without a tracking
 upstream, see 'push.autoSetupRemote' in 'git help config'.
 ```
 
-The branch is not on GitHub yet, so a plain `git push` does not know where to send it. Send it the
-first time with `-u`: `git push -u origin new-idea`, with your branch's name (Lesson 10). Git's own
-suggestion, `--set-upstream`, means the same.
+No upstream is configured for this branch. A branch with the same name might already
+exist on GitHub. Run `git fetch origin` and check `git branch -avv`. To publish your new
+branch for the first time, use `git push -u origin new-idea` with your own branch name
+(Lesson 10). The `-u` is short for `--set-upstream`.
 
-### "There is no tracking information for the current branch"
+### "There is no tracking information for the current branch" {#tracking}
 
 ```terminal
 $ git pull
@@ -690,15 +735,17 @@ If you wish to set tracking information for this branch you can do so with:
     git branch --set-upstream-to=origin/<branch> new-idea
 ```
 
-You ran `git pull` on a branch that is not on GitHub, so Git does not know what to pull. Push the
-branch first with `-u` (see the entry above), or switch to `main` and pull there.
+A plain `git pull` needs to know which branch to integrate. For an existing pair, first
+fetch and verify both branches. For example, while on `main`, `git branch --set-upstream-to=origin/main`
+sets the pairing without changing your files. Check it with `git branch -vv` before pulling.
+To publish a new branch, see [the upstream example](#upstream).
 
 <!-- replay:
 git switch -q main
 git branch -q -d new-idea
 -->
 
-### `warning: adding embedded git repository`
+### `warning: adding embedded git repository` {#embedded}
 
 <!-- replay:
 git clone -q https://github.com/your-username/my-page.git my-page-laptop
@@ -739,7 +786,7 @@ location outside the project. For example, put the two project folders side by s
 mv my-page-laptop ../my-page-laptop
 -->
 
-### `fatal: refusing to merge unrelated histories`
+### `fatal: refusing to merge unrelated histories` {#unrelated}
 
 <!-- replay:
 gh-new-repo your-username/new-site readme
@@ -752,8 +799,9 @@ git commit -q -m "Add the first page"
 git remote add origin https://github.com/your-username/new-site.git
 -->
 
-You created the GitHub repository with **Add README** on, and then pushed an existing project to
-it. The push is rejected ("fetch first"), and pulling fails:
+One common cause is creating a README on GitHub before connecting an existing local
+repository. In this example the first push is rejected. Pulling then reveals two independent
+starting points.
 
 ```terminal
 $ git pull origin main
@@ -767,10 +815,12 @@ From https://github.com/your-username/new-site
 fatal: refusing to merge unrelated histories
 ```
 
-The two histories have no commit in common: one started on GitHub with the README, the other on
-your computer. Tell Git that joining them is what you want, then push. (If Git reports a conflict
-in `README.md`, because your project had one too, resolve it as in Lesson 6, `git add` it and
-`git commit`, then push.)
+Check `git remote -v`, `git status` and `git log --oneline --graph --all` first. If the
+address is wrong, [fix it](#origin-exists) and leave the histories separate. The example
+below assumes you recognise both histories, want both in this project, started on a clean
+`main` and configured merging as in Lesson 2. Make a local backup first. Run the commands
+one at a time. Inspect the merge, resolve any [conflicts](#conflict) and check what would
+become public before pushing.
 
 ```terminal
 $ git pull origin main --allow-unrelated-histories
@@ -793,87 +843,113 @@ To https://github.com/your-username/new-site.git
 branch 'main' set up to track 'origin/main'.
 ```
 
-(Close the `MERGE_MSG` tab that opens during the pull.) Next time, create the repository empty.
+If a `MERGE_MSG` tab opens, review the message, save and close it. Next time, create
+an empty remote repository when you already have local history.
 
-### `GH007: Your push would publish a private email address`
+### `GH007: Your push would publish a private email address` {#email-private}
 
-Your commits contain your real email address, and your GitHub email settings protect it. Set your
-private GitHub address as in Lesson 2, Step 5. Then see which commits carry your real address:
-`git log --format="%h %ae"`. If only the newest one does, run
-`git commit --amend --reset-author --no-edit` and push again. If older ones do too, amending the
-newest is not enough: GitHub checks only the newest commit, so the push would go through and
-publish your address in the older ones. Rewriting old commits is an advanced job. If you are happy
-for that address to be public in those commits, untick **Block command line pushes that expose my
-email** in GitHub's **Settings** > **Emails**, push, and tick it again. (Ticking it again does not
-hide the address in commits you have already pushed.)
+Keep the [push protection](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address)
+enabled. GitHub checks the author address on the latest commit. An accepted push can still
+expose addresses in older commits or in the committer field.
 
-### I pushed a password or a private file
+1. Set your GitHub noreply address as in [Lesson 2](lesson_02_EN.html#identity). This
+   changes future commits only.
+2. Check both addresses locally with `git log --format="%h %ae %ce"`. For each commit
+   the columns are the short ID, author email and committer email. Check the history
+   you intend to send. Keep this output private.
+3. If **only your latest, unshared commit** needs correction, follow the
+   [author correction steps](#identity). Check the log again before pushing.
+4. If more commits need attention, pause the push. Changing only the newest commit
+   leaves the others intact. Get help reviewing the history and preserve a private
+   backup before considering a rewrite.
 
-Change the password, or the key, at once, on the site it belongs to. Deleting the file in a new
-commit, or reverting the commit, does not remove it from the history, and anyone can read the
-history of a public repository. Removing it from the history is an advanced job; GitHub's
-documentation explains it under "Removing sensitive data from a repository".
+### I pushed a password or a private file {#sensitive}
+
+Revoke or rotate the exposed password, token or key immediately at the issuing service.
+For private data, notify the people responsible for it. Removing a file in a later commit
+or reverting the change leaves earlier copies in the history. Forks and clones may still
+contain them. Follow [GitHub’s guidance on sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+and coordinate any further cleanup with collaborators.
 
 ## Pull requests {#pull-requests}
 
-### There is no yellow banner with **Compare & pull request**
+### There is no yellow banner with **Compare & pull request** {#no-banner}
 
-Click the **Pull requests** tab, then **New pull request**, and choose your branch as the
-*compare* branch.
+Check that you pushed the new branch. Open **Pull requests** > **New pull request**.
+Select the destination (here `main`) as **base** and your branch as **compare**. Read the
+diff and check the destination repository, especially if you are using a fork.
 
-### The merge button is grey and says there are conflicts
+### The merge button is grey and says there are conflicts {#pr-conflict}
 
-`main` changed in the same lines since you made your branch, usually on GitHub. On your computer,
-first get GitHub's newest `main`: `git switch main`, then `git pull`. Then switch to your branch
-(`git switch BRANCH`), run `git merge main`, resolve the conflict as in Lesson 6 (`git add`,
-`git commit`), and `git push`. The pull request updates, and you can merge.
+For your own pull request within the course repository, start with a clean working
+tree. Run `git fetch origin`, switch to **your topic branch** and run `git merge origin/main`.
+If Git reports conflicts, [resolve them](#conflict). Review and test the result.
+Push your topic branch to update the pull request. Checks or reviews may still be required.
+For a fork, first identify the remote that holds the target branch. It may differ from `origin`.
 
 ## GitHub Pages {#pages}
 
-### "404: There isn't a GitHub Pages site here"
+### "404: There isn't a GitHub Pages site here" {#site-404}
 
-The first publication can take up to ten minutes. If the page does not appear, check in
-**Settings** > **Pages** that the source is **Deploy from a branch**, with `main` and `/ (root)`,
-and that your repository has a file called exactly `index.html` at its top level. On a free
-account, the repository must be public (see the next entry).
+Open the address shown in **Settings** > **Pages**. For this project the path normally
+includes `/my-page/`. Check **Deploy from a branch**, `main` and `/ (root)`. The committed
+`index.html` must be at that location with exactly that spelling. Check **Actions** for
+a successful deployment. [Publishing can take up to ten minutes](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
 
-### Settings has no Pages option, or the Pages settings ask you to upgrade
+### Settings has no Pages option, or the Pages settings ask you to upgrade {#site-settings}
 
-The repository is private. On a free account, Pages needs a public repository. Make it public: in
-**Settings**, on the **General** page, scroll down to "Danger Zone", click **Change visibility**,
-and follow the confirmations to make the repository public. (The section is called "Danger Zone",
-but for this project the change is safe.)
+Check your [permissions and plan](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+Configuring the source requires admin or maintainer permissions. Organisation policy
+may also restrict Pages. GitHub Free requires a public repository. Making a private
+repository public can expose its entire history. Keep private work private. For practice,
+use a separate public project containing only sample files and details you are happy to share.
+Treat the published page as public even if your plan supports a private repository.
 
-### The page appears, but without its colours or pictures
+### The page appears, but without its colours or pictures {#assets}
 
-The browser cannot find a file the page asks for. File names on the web are case-sensitive:
-`Style.css` and `style.css` are different files there, even if they are the same on your computer.
-Change the names in your HTML so that they match the files' names exactly as GitHub lists them. (On
-Windows and macOS, Git does not notice a rename that only changes upper and lower case, so renaming
-the file does not help.)
+Check the paths and capitalisation against the files on GitHub. On this project site,
+`href="style.css"` next to `index.html` resolves under `/my-page/`. A leading slash in
+`href="/style.css"` points to the domain root instead. A local file system may treat
+`Style.css` and `style.css` alike while the published site treats them as different files.
 
-### My change does not appear on the site
+### My change does not appear on the site {#stale}
 
-Run `git status`: if your branch is ahead of `origin/main`, push. If you pushed, wait a minute or
-two, then force your browser to load a fresh copy: <kbd>Ctrl</kbd>+<kbd>F5</kbd> on Windows and
-Linux; on a Mac, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (in Safari,
-<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd>). The **Actions** tab of your repository shows
-whether the publication has finished.
+Check `git status` and `git log -1` on the publishing branch. Confirm that the same commit
+appears on GitHub. If it is missing, check the branch and what you intend to publish before
+pushing. In **Actions**, look for the deployment for that commit. After it succeeds, open
+the live site from **Pages** and reload it in a fresh browser tab.
 
 ## Undoing {#undo}
 
-### I amended or reset a commit that was already pushed, and now my push is rejected
+### I amended or reset a commit that was already pushed, and now my push is rejected {#rewritten}
 
-Do not use `git push --force`, which many websites suggest: it replaces GitHub's history with
-yours and can delete commits there. Pull (`git pull`), resolve any conflict as in Lesson 6, and
-push. Your history will have a merge commit, and nothing is lost.
+A reset may have moved your branch **behind** GitHub, or an amend may have given it
+a **different** history. Pulling can bring back work you intended to undo. A force push
+can remove other people’s work from the shared branch.
 
-### `git revert` stopped with a conflict
+1. Back up your files, including any uncommitted changes. Run `git status`, then create
+   a local name for the current commit with `git branch rescue-local`, using an unused
+   name. This names the commit only.
+2. Check `git remote -v`, run `git fetch origin` and inspect `git log --oneline --graph --all`.
+   Compare `git diff origin/main HEAD` for this example. A reset might leave edits in the
+   working tree or staging area too. Check `git diff` and `git diff --staged`.
+3. To correct published files, start with a clean working tree. Create a branch from the
+   shared tip with `git switch -c correction origin/main` using a fresh branch name. Reapply
+   only the changes you want, test and commit. Use a [pull request](lesson_10_EN.html).
+   If the original commit exposed sensitive data, [handle the exposure first](#sensitive).
 
-Later commits changed the same lines. Resolve it as in Lesson 6, then `git add` the files and run
-`git revert --continue`. Or give up with `git revert --abort`.
+### `git revert` stopped with a conflict {#revert-conflict}
 
-### `error: commit ... is a merge but no -m option was given.`
+Git could not apply the inverse change cleanly. Resolve the affected files as in
+[Lesson 6](lesson_06_EN.html), save them, stage each resolved file and run
+`git revert --continue`. To cancel the revert, use `git revert --abort`.
 
-You tried to revert a merge commit, such as a merged pull request. Use `git revert -m 1 HASH`: it
-undoes what the merge brought into the branch it was made on.
+### `error: commit ... is a merge but no -m option was given.` {#merge-parent}
+
+A merge has multiple parents. Replace `HASH` with the merge ID and inspect
+`git show --no-patch --pretty=raw HASH`. Count the `parent` lines from 1. If the first
+parent is the history you want to keep, `git revert -m 1 HASH` creates a new commit
+reversing the merge’s changes relative to that parent. Test it on a separate branch with
+a clean working tree. This keeps the original merge in history, so merging the same branch
+again may leave the reverted changes out. [Check the implications](https://git-scm.com/docs/git-revert)
+with your team before proceeding.

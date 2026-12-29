@@ -24,7 +24,8 @@ export const UI = {
     prev: 'Previous', next: 'Next', index: 'All lessons', switchTo: '中文', footer: 'Licensed under',
     doneQ: 'Finished this lesson?', doneBtn: 'Mark as done', doneYes: 'Done', doneUndo: 'Mark as not done',
     progress: (d, n) => `${d} of ${n} lessons done`, start: 'Start with Lesson 1', resume: 'Continue with',
-    helpLinks: 'Stuck?', allLessons: 'Lessons',
+    helpLinks: 'Stuck?', allLessons: 'Lessons', toc: 'Contents', skip: 'Skip to content',
+    search: 'Find a Git problem', hint: 'Try a few words from the message, such as “fetch first”. Search stays in this page.',
   },
   zh: {
     htmlLang: 'zh-CN', series: '一步一步学 Git 与 GitHub', crumb: 'Git 与 GitHub', author: 'Ran Wei',
@@ -33,7 +34,8 @@ export const UI = {
     prev: '上一课', next: '下一课', index: '全部课程', switchTo: 'English', footer: '许可协议',
     doneQ: '学完这一课了吗？', doneBtn: '标记为已完成', doneYes: '已完成', doneUndo: '标记为未完成',
     progress: (d, n) => `已完成 ${d} / ${n} 课`, start: '从第 1 课开始', resume: '继续学习',
-    helpLinks: '遇到困难？', allLessons: '课程',
+    helpLinks: '遇到困难？', allLessons: '课程', toc: '目录', skip: '跳到正文',
+    search: '查找 Git 问题', hint: '输入提示中的几个词，例如“fetch first”，也可以输入“推送”。搜索只在本页进行。',
   },
 }
 const lessonLabel = (n, lang) => lang === 'zh' ? `第 ${n} 课` : `Lesson ${n}`
@@ -66,6 +68,7 @@ function render(lang, srcFile, opts = {}) {
   const md = makeMd({ lang, figDirs, fileStates: STATES[srcFile] || [] })
   const env = newEnv(lang)
   env.lessonNo = opts.lessonNo || 0
+  env.transcriptOnly = srcFile === 'troubleshooting.md'
   env.plainHeadings = !!opts.plainHeadings
   const html = md.render(body, env)
   for (const e of env.errors) problems.push(`${lang}/${srcFile}: ${e}`)
@@ -81,6 +84,11 @@ function head(lang, title, description) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="${FONTS}" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../ai/assets/favicon.svg">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>`
 }
 
@@ -90,20 +98,21 @@ function footer(lang) {
 
 function dropdown(lang, list, current) {
   const ui = UI[lang]
-  const items = list.map(l => `<a href="${pageFile(`lesson_${pad(l.n)}`, lang)}"${current === l.n ? ' class="active"' : ''}><span class="dd-n">${l.n}</span>${escapeHtml(l.meta.title)}<span class="dd-done" data-lesson="${l.n}"></span></a>`).join('\n')
-  const refs = ['cheatsheet', 'troubleshooting'].map(r => `<a href="${pageFile(r, lang)}"${current === r ? ' class="active"' : ''}><span class="dd-n">&#9670;</span>${ui[r]}</a>`).join('\n')
+  const items = list.map(l => `<a href="${pageFile(`lesson_${pad(l.n)}`, lang)}"${current === l.n ? ' class="active" aria-current="page"' : ''}><span class="dd-n">${l.n}</span>${escapeHtml(l.meta.title)}<span class="dd-done" data-lesson="${l.n}"></span></a>`).join('\n')
+  const refs = ['cheatsheet', 'troubleshooting'].map(r => `<a href="${pageFile(r, lang)}"${current === r ? ' class="active" aria-current="page"' : ''}><span class="dd-n">&#9670;</span>${ui[r]}</a>`).join('\n')
   const label = typeof current === 'number' ? (lang === 'zh' ? `第 ${current} 课 / 共 ${list.length} 课` : `${ui.lesson} ${current} ${ui.of} ${list.length}`) : ui.reference
-  return `<div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">${label}</button><div class="dropdown-menu">${items}<div class="dd-sep"></div>${refs}</div></div>`
+  return `<div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="lesson-menu" aria-expanded="false" aria-label="${ui.allLessons} · ${label}"><span class="full-label">${label}</span><span class="short-label">${ui.allLessons}</span></button><div class="dropdown-menu" id="lesson-menu"><a href="${pageFile('index', lang)}">${ui.index}</a>${items}<div class="dd-sep"></div>${refs}</div></div>`
 }
 
 function topbar(lang, list, current, other) {
   const ui = UI[lang]
   const now = typeof current === 'number' ? lessonLabel(current, lang) : ui[current]
-  return `<div id="progress-bar"></div>
+  return `<a href="#main" class="skip">${ui.skip}</a><div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="${pageFile('index', lang)}" class="crumb">${ui.crumb}</a><span class="sep">/</span><span class="crumb crumb-now">${now}</span>
   ${dropdown(lang, list, current)}
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>${ui.toc}</button>
   <a href="${other}" class="lang-switch" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}">${ui.switchTo}</a>
 </header>`
 }
@@ -112,7 +121,7 @@ function sidebar(lang, env) {
   const ui = UI[lang]
   const md = makeMd({ lang })
   const items = env.sections.map(s => `<a href="#${escapeHtml(s.id)}"><span class="num">${s.n}</span><span class="side-t">${md.renderInline(s.title, newEnv(lang))}</span></a>`).join('')
-  return `<aside id="sidebar"><div class="sidebar-label">${ui.contents}</div><nav>${items}</nav>
+  return `<aside id="sidebar"><div class="sidebar-label">${ui.contents}</div><nav aria-label="${ui.contents}">${items}</nav>
 <div class="sidebar-label">${ui.helpLinks}</div><div class="side-links"><a href="${pageFile('troubleshooting', lang)}">${ui.troubleshooting}</a><a href="${pageFile('cheatsheet', lang)}">${ui.cheatsheet}</a></div></aside>`
 }
 
@@ -134,7 +143,7 @@ function renderLesson(lang, l, list) {
 ${topbar(lang, list, l.n, pageFile(`lesson_${pad(l.n)}`, lang === 'en' ? 'zh' : 'en'))}
 <div id="layout">
 ${sidebar(lang, env)}
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">${ui.series}</div>
       <h1 class="module-title"><span class="title-n">${lessonLabel(l.n, lang)}</span>${escapeHtml(meta.title)}</h1>
@@ -145,7 +154,7 @@ ${goals}
 <div class="content">
 ${html}
 </div>
-<section class="done-box" data-lesson="${l.n}"><div class="done-q">${ui.doneQ}</div><button type="button" class="done-btn" data-yes="${ui.doneYes}" data-no="${ui.doneBtn}" data-undo="${ui.doneUndo}">${ui.doneBtn}</button><div class="done-progress" data-label-en="${escapeHtml(UI.en.progress('{d}', '{n}'))}" data-label="${escapeHtml(ui.progress('{d}', '{n}'))}"></div></section>
+<section class="done-box" data-lesson="${l.n}"><div class="done-q">${ui.doneQ}</div><button type="button" class="done-btn" data-yes="${ui.doneYes}" data-no="${ui.doneBtn}" data-undo="${ui.doneUndo}">${ui.doneBtn}</button><div class="done-progress" role="status" data-label-en="${escapeHtml(UI.en.progress('{d}', '{n}'))}" data-label="${escapeHtml(ui.progress('{d}', '{n}'))}"></div></section>
 ${nav}
   </main>
 </div>
@@ -161,18 +170,25 @@ ${footer(lang)}
 function renderReference(lang, name, list) {
   const ui = UI[lang]
   const { meta, html, env, md } = render(lang, `${name}.md`)
+  const finder = name === 'troubleshooting' ? `<div class="problem-finder" role="search" hidden>
+  <label for="find-problem">${ui.search}</label>
+  <input type="search" id="find-problem" autocomplete="off" spellcheck="false" aria-describedby="find-hint" aria-controls="find-results">
+  <div id="find-hint">${ui.hint}</div><p role="status"></p><ul id="find-results"></ul>
+  <button type="button" aria-controls="find-results" hidden>${lang === 'zh' ? '显示全部结果' : 'Show all matches'}</button>
+</div>` : ''
   const inl = s => md.renderInline(String(s || ''), newEnv(lang))
   const page = `${head(lang, `${meta.title} — ${ui.series}`, meta.lead)}
 <body class="reference" data-lessons="${list.length}">
 ${topbar(lang, list, name, pageFile(name, lang === 'en' ? 'zh' : 'en'))}
 <div id="layout">
 ${sidebar(lang, env)}
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">${ui.series} &middot; ${ui.reference}</div>
       <h1 class="module-title">${escapeHtml(meta.title)}</h1>
       <p class="module-lead">${inl(meta.lead)}</p>
     </div>
+${finder}
 <div class="content">
 ${html}
 </div>
@@ -198,7 +214,9 @@ function renderIndex(lang, list) {
   const total = list.reduce((a, l) => a + Number(l.meta.minutes || 0), 0)
   const page = `${head(lang, `${ui.series} — ${lang === 'zh' ? '入门教程' : 'a beginner\'s tutorial'}`, meta.lead)}
 <body class="index-page" data-lessons="${list.length}">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a><a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}">${ui.switchTo}</a></nav>
+<a href="#main" class="skip">${ui.skip}</a>
+<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a><a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}">${ui.switchTo}</a></nav>
+<main id="main" tabindex="-1">
 <div class="index-hero">
   <h1>${meta.title_html || escapeHtml(ui.series)}</h1>
   <p class="lead">${inl(meta.lead)}</p>
@@ -212,6 +230,7 @@ ${cards}
 <div class="index-body content">
 ${after || ''}
 </div>
+</main>
 ${footer(lang)}
 <script src="assets/tutorial.js" defer></script>
 </body></html>

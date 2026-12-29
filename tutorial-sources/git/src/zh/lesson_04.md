@@ -5,9 +5,9 @@ minutes: 40
 needs: 第 3 课（已有一个提交的 `my-page` 仓库）
 goals:
   - 用 `git diff` 查看你改了什么
-  - 用 `git add .` 保存更多提交，包括一个新文件
+  - 用 `git add .` 暂存相关改动，再把它们保存到同一次提交中
   - 用简短的形式列出历史记录，并查看某一个提交的内容
-  - 用 `git restore` 丢弃还没有提交的改动
+  - 先弄清 `git restore` 会从哪里恢复文件，再丢弃不需要的未暂存修改
   - 写出日后对你有帮助的提交信息
 ---
 
@@ -21,7 +21,7 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-“Working tree clean”（工作区干净）：自上次提交（commit）以来，什么都没有改动。很好。
+在这里，“working tree clean”（工作区干净）表示 Git 没有要报告的改动。确认你在 `my-page` 中，当前分支是 `main`。如果看到了自己的其他改动，请先停下来，妥善保存这些工作，再跟着示例操作。用 `git log --oneline` 检查是否有第一个提交（commit）“Add my first web page”（添加我的第一个网页）。
 
 ::: tip
 VS Code 会记住你打开过的文件夹。下次用 **File** > **Open Recent**（打开最近的文件）就能很快回到 `my-page`。
@@ -29,9 +29,9 @@ VS Code 会记住你打开过的文件夹。下次用 **File** > **Open Recent**
 
 ## 修改你的网页 {#edit}
 
-在 `index.html` 里加一行关于你自己的话。下面的方框显示了整个文件，要添加的那一行已经高亮。如果你想让自己的输出和本课完全一致，就用这段文字。
+在 `index.html` 中加一句自我介绍。示例给出了整个文件，要加的那一行已经高亮。先保留示例文字，方便对照下面的输出。
 
-修改文件最稳妥的办法如下，本课和以后每一课都适用：点击方框上的**复制**按钮，在 VS Code 里点一下 `index.html`，按 <kbd>Ctrl</kbd>+<kbd>A</kbd>（Mac 上按 <kbd>Cmd</kbd>+<kbd>A</kbd>）选中全部内容，再按 <kbd>Ctrl</kbd>+<kbd>V</kbd>（<kbd>Cmd</kbd>+<kbd>V</kbd>）粘贴覆盖。这样文件就和方框里的完全一样了。如果你改为自己输入这一行，要记住：你一输入 `<p>`，VS Code 就会自动补上结束标签 `</p>`，所以只需接着输入后面那句话。
+如果完全按照第 3 课操作，而且没有其他要保留的修改，可以点击**复制**，再在 VS Code 的 `index.html` 中点一下。按 <kbd>Ctrl</kbd>+<kbd>A</kbd> 全选，再按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴（Mac 上分别按 <kbd>Cmd</kbd>+<kbd>A</kbd> 和 <kbd>Cmd</kbd>+<kbd>V</kbd>）。如果已经给网页加了自己的内容，就只插入高亮的那一行。输入 `<p>` 时，VS Code 可能自动补上 `</p>`。用 Git 检查前先保存文件。
 
 ```file index.html
 <!DOCTYPE html>
@@ -61,11 +61,11 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-Git 知道 `index.html` 处于**已修改**（modified）状态：它和上一次提交时不一样了。这个改动“not staged”（未暂存）：它在你的工作文件夹（working folder）里，但还不在暂存区（staging area）里。
+Git 在“Changes not staged for commit”（尚未暂存的改动）下面把 `index.html` 列为**已修改**（modified）。工作文件夹（working folder）里保存的版本和暂存区（staging area）里的版本不同。此时暂存区里的版本仍与上一次提交相同。
 
 ## 准确查看改了什么：git diff {#diff}
 
-`git status` 告诉你*哪些*文件改了，`git diff` 则告诉你*怎么*改的：
+`git status` 列出文件名。对于已跟踪（tracked）的文件，`git diff` 把暂存区里的版本和磁盘上的版本作比较。你预计会看到新增了哪一行？
 
 ```terminal
 $ git diff
@@ -82,31 +82,31 @@ index 800ba6d..7baeae6 100644
  </html>
 ```
 
-看起来很专业，但你只需要看懂三点：
+把输出分成三部分来读。
 
 ::: figure id=fig-04-2
-怎样阅读 `git diff`。开头几行写明是哪个文件。以 `+` 开头的行是添加的，以 `-` 开头的行是删除的，以空格开头的行没有改动：Git 会显示其中几行，好让你看出改动在哪里。
+`git diff` 先显示文件头信息，再显示一段文件内容。在内容部分，`+` 表示新增行，`-` 表示删除行，空格表示未改动的行。Git 显示这些未改动的行，是为了让你看出修改的位置。
 :::
 
-- 前四行说明这是哪个文件。`index` 那一行上的数字不用管。
-- `@@ -7,5 +7,6 @@` 说明改动在文件里的位置：大约第 7 行。
-- 接下来是各行内容本身：`+` 表示添加，`-` 表示删除，空格表示这一行没有变化。
+- 文件头说明比较的是哪个文件。`---` 和 `+++` 分别标明前后两个版本。`index` 那一行的短代码标识文件内容，和稍后要查找的提交标识不同。
+- `@@ -7,5 +7,6 @@` 给出这段内容的范围。旧版本从第 7 行起显示 5 行，新版本也从第 7 行起显示 6 行。
+- 接着有三行没变。然后 `+` 标出新文件第 10 行新增的段落。最后两行结束标签也没变。数一数这些行，就能核对上面给出的范围。
 
-在你的终端里，添加的行是绿色的，删除的行是红色的。
+颜色可能不同，请看每行内容的第一个字符。替换一个句子时，通常会看到旧行前有 `-`，新行前有 `+`。
 
 ::: tip
-VS Code 也能用图形的方式显示同样的内容。点击左侧栏里的 **Source Control**（源代码管理）图标（样子像一条分叉的线），然后点击“Changes”（更改）下面的 `index.html`。VS Code 会把新旧两个版本并排显示出来。要回到你的文件，点击同一栏最上面的图标（两张纸）。
+如果想[在 VS Code 里直观地检查改动](https://code.visualstudio.com/docs/sourcecontrol/overview)，点击左侧栏中的 **Source Control**（源代码管理），再点击 **Changes**（更改）下面的 `index.html`。编辑器可以并排显示两个版本，也可以在同一栏中显示差异。点击 **Explorer**（资源管理器）即可回到文件列表。
 :::
 
 ::: trouble
-**`git diff` 什么也没输出。**要么是改动还没保存（VS Code 里文件标签上有个圆点，就表示还没保存：按 <kbd>Ctrl</kbd>+<kbd>S</kbd>，Mac 上按 <kbd>Cmd</kbd>+<kbd>S</kbd>），要么是你已经运行过 `git add`：`git diff` 只显示还没暂存的改动。要查看已暂存的改动，请用 `git diff --staged`。
+**`git diff` 没有输出。**按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 保存文件（Mac 上按 <kbd>Cmd</kbd>+<kbd>S</kbd>），再检查 `git status`。未跟踪（untracked）的文件通常不会出现在普通的差异输出中。如果已经运行了 `git add`，就用 `git diff --staged` 比较上一次提交与准备好的快照。同一个文件里可以同时有已暂存和未暂存的改动。[Git 的差异比较说明](https://git-scm.com/docs/git-diff)介绍了这两种比较。
 
-**底部出现了 `:` 或 `(END)`，我没法输入。**输出比屏幕还长。按 <kbd>q</kbd>。
+**底部显示 `:` 或 `(END)`。**Git 可能正在分页显示输出。按 <kbd>q</kbd> 回到提示符（prompt）。
 :::
 
 ## 保存这个改动 {#commit}
 
-和之前一样，分两步：
+下面两条命令请逐条输入，**复制**按钮会把两条一起复制下来。执行第一条后，试试 `git diff`，再试试 `git diff --staged`。如果只改了这一句，第一次比较没有输出，第二次会显示新增的句子。确认暂存的只有这一项改动，再运行提交命令。
 
 ```terminal
 $ git add index.html
@@ -115,11 +115,11 @@ $ git commit -m "Add a sentence about me"
  1 file changed, 1 insertion(+)
 ```
 
-现在有两个提交了。每一个都是一个快照（snapshot），你随时可以回到那里。
+现在有两个提交了。回看第一张快照（snapshot），里面仍是原来的网页。
 
 ## 添加第二个文件 {#css}
 
-给你的网页加点颜色。新建一个叫 `style.css` 的文件，方法和创建 `index.html` 时一样：在 Explorer（资源管理器）中点击 **New File...**（新建文件）。然后把下面这段文字粘贴进去：
+在 **Explorer** 中点击 **New File...**（新建文件），新建 `style.css`，把它放在 `index.html` 旁边。这个 CSS 文件用来设置网页的颜色、字体和宽度。粘贴以下内容并保存。
 
 ```file style.css
 body {
@@ -136,7 +136,7 @@ h1 {
 }
 ```
 
-接着让网页用上它：把高亮的那一行加到 `index.html` 里（复制方框里的内容，在文件中全选，再粘贴）。
+现在把高亮的那一行加到 `index.html` 的 `<head>` 中。`href="style.css"` 告诉浏览器到哪里找样式表。两个文件都要保存。
 
 ```file index.html
 <!DOCTYPE html>
@@ -154,7 +154,9 @@ h1 {
 </html>
 ```
 
-如果你的网页正在浏览器里打开着，刷新一下（按 <kbd>F5</kbd>，Mac 上按 <kbd>Cmd</kbd>+<kbd>R</kbd>）：背景变成奶油色，字体变了，标题变成蓝色，文字排成一栏，位于窗口正中。
+刷新浏览器标签页（按 <kbd>F5</kbd>，Mac 上按 <kbd>Cmd</kbd>+<kbd>R</kbd>）。背景应该变为奶油色，标题变为蓝色，宽屏上能看到正文在中间排成一栏。若没有变化，检查文件名、大小写和已保存的 HTML 中的链接。
+
+运行下一条命令前，先猜猜 Git 已经跟踪的是哪个文件。
 
 ```terminal
 $ git status
@@ -171,7 +173,11 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-一个文件被修改了，另一个是新文件。它们应该放进同一个快照，因为它们合起来是一个改动：“添加颜色”。你可以一个一个地添加，也可以一次全部添加：
+`index.html` 已经修改，`style.css` 是未跟踪的新文件。两者合在一起才是一次完整的改动。缺了 CSS 文件，链接就指向不存在的文件。缺了链接，网页又用不上新样式。
+
+**添加前先核对范围。**`git add .` 中的点代表当前文件夹。这条命令也会处理子文件夹里的改动，包括新增文件、修改和删除。Git 默认会跳过被忽略的未跟踪文件，但隐藏文件仍可能被添加。参见 [Git 添加文件的规则](https://git-scm.com/docs/git-add)。
+
+用 `pwd` 确认自己在 `my-page` 中。用 `git status --untracked-files=all` 列出新文件夹里的各个文件。查看两个文件的内容，包括普通 `git diff` 不会显示的新 CSS 文件。若还有 `.DS_Store` 等其他文件，可以用 `git add index.html style.css` 只暂存需要的两个文件，再用 `git status` 检查。只有当文件夹中的所有改动都应该进入本次提交时，才照下面的示例操作。
 
 ```terminal
 $ git add .
@@ -183,7 +189,7 @@ Changes to be committed:
 	new file:   style.css
 ```
 
-`.` 表示“这个文件夹”，所以 `git add .` 会添加这个文件夹里的所有改动。这样很快，但一定要先运行 `git status`，确保你添加的只是你想添加的东西。
+即使用文件名添加，也要看完“Changes to be committed”（要提交的改动）下面的整个清单，因为以前暂存的改动仍会被一起提交。这里应该只列出 `index.html` 和 `style.css`。用 `git diff --staged` 核对，HTML 中多了一行链接，CSS 连空行在内一共 12 行。两者合计正是下一个结果中的 13 行新增内容。若看到私人信息或无关改动，请先停下来。
 
 ```terminal
 $ git commit -m "Add colours with a style sheet"
@@ -203,15 +209,15 @@ f952430 (HEAD -> main) Add colours with a style sheet
 c50e3a0 Add my first web page
 ```
 
-最新的在最前面。每一行开头是提交的短哈希值（short hash），后面是它的提交信息。你可以把历史记录想象成一条链：
+在这段历史里，最新的提交排在最前面。每行开头是短哈希值（short hash），后面可能有 `(HEAD -> main)` 这样的标记，再接着是提交信息的标题，在这里就是每条提交信息的第一行。你的哈希值通常和示例不同。
 
 ::: figure id=fig-04-1
-你的历史记录是一条由提交组成的链。每个提交都是整个项目的完整快照，带有一个哈希值和一条提交信息，并指回它的前一个提交。`main` 是贴在最新提交上的标签，`HEAD` 标出你当前所在的提交。
+这三个提交连成一条链，每个提交都指向一张快照。第二个提交指回第一个，第三个指回第二个。第一个提交没有父提交。这里 `main` 指向第三个提交，`HEAD` 表示我们当前在 `main` 分支上。
 :::
 
-要查看某一个提交的内容，就把它的哈希值交给 `git show`。请使用**你自己**列表里的哈希值，不要用这里显示的那个：
+在**你自己的**列表中找到“Add a sentence about me”（添加一句自我介绍）。输入 `git show`，加一个空格，再输入那一行的短哈希值，用它替换示例中的 `358630b`。如果从本页复制整条命令，用到的就是示例里的哈希值。
 
-```terminal
+```terminal nocopy
 $ git show 358630b
 commit 358630b7b7a64b3326a6d4c22d224a02ffaaf8a9
 Author: Your Name <12345678+your-username@users.noreply.github.com>
@@ -232,21 +238,21 @@ index 800ba6d..7baeae6 100644
  </html>
 ```
 
-`git show` 先打印这个提交的详细信息，再打印它的差异（diff），也就是那个快照究竟改了什么。
+这里查看的提交只有一个父提交。`git show` 显示提交详情，以及相对于父提交的差异（diff）。可以看到新增的段落，却看不到样式表，因为样式表是在下一次提交中才加入的。查看差异不会改动当前文件。
 
 ::: tip
-你不必输入完整的哈希值。前七个字符就够了，通常连四个字符也行。
+用哈希值的前几位就可以，前提是这些字符能在仓库中唯一确定一个对象。随着项目变大，需要的位数可能增加。可以从 `git log --oneline` 复制缩写。如果缩写有歧义，就用 `git log` 中的完整哈希值。
 :::
 
 ::: trouble
-**`fatal: ambiguous argument '358630b': unknown revision or path not in the working tree`（有歧义的参数 `358630b`：未知的版本，或者不在工作区中的路径）。**你输入的是本页上的哈希值。你的哈希值和这里的不一样：从你自己的 `git log --oneline` 输出里复制一个。
+**`fatal: ambiguous argument '358630b': unknown revision or path not in the working tree`（参数不明确，找不到对应的版本或工作区路径）。**Git 在这里无法识别这个名称。用 `pwd` 确认所在的文件夹，再用 `git log --oneline` 找出自己那条提交信息旁边的哈希值。
 
-**输出停住了，底部出现一个 `:`。**这是因为输出比终端面板还长。按 <kbd>Space</kbd> 查看剩下的内容，按 <kbd>q</kbd> 回到提示符（prompt）。想让面板高一些，就把它的上边缘往上拖。
+**输出暂停，底部显示 `:`。**按 <kbd>Space</kbd> 查看下一屏，按 <kbd>q</kbd> 回到提示符。要增大面板高度，可以向上拖动它的上边缘。
 :::
 
 ## 丢弃不想要的改动：git restore {#restore}
 
-谁都有搞砸的时候。现在故意搞砸一次：在 `index.html` 里改掉标题，再删掉介绍你自己的那一行，让文件变成下面这样。
+只用练习文件做这个实验。先用 `git status` 确认工作区干净，并确认最后一次提交中有你要保留的网页版本。然后在 `index.html` 中修改标题，删掉介绍自己的那句话，按下面的样子保存文件。不要暂存这些改动。
 
 ```file index.html
 <!DOCTYPE html>
@@ -274,7 +280,9 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-看第二条提示：`git restore` 会丢弃你还没有用 `git add` 添加的改动。这里没有任何已暂存的内容，所以文件会回到你上一次提交时的样子。
+**先检查会丢掉什么。**运行 `git diff -- index.html`，应该能看到改过的标题和删掉的段落。再运行 `git diff --staged -- index.html`，这里应该没有输出。如果结果与预期不符，或有任何想保留的内容，请先停下来。在项目外另存一份副本，再决定要丢弃什么。
+
+默认情况下，[git restore](https://git-scm.com/docs/git-restore) 把暂存区里的版本复制到工作文件中。本例中，这个版本与上次提交相同。下一条命令会覆盖这个文件中**所有**未暂存的修改。只有确认愿意放弃练习中的修改时，才运行它。
 
 ```terminal
 $ git restore index.html
@@ -283,67 +291,67 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-看看 VS Code 里的 `index.html`：标题和你写的那句话都回来了。
+看看 VS Code 里的 `index.html`。原来的标题和自我介绍都回来了。提交历史没有改变。
 
 ::: pitfall
-`git restore` 会永久丢弃这些改动。Git 没法把它们找回来，因为它们从来没有进入过任何提交。只有在你确定的时候才用它。
+假如你已经暂存了新标题，之后又改了一次，`git restore index.html` 恢复的就是已暂存的新标题。Git 可能没有保留后来那次修改。这里恢复后工作区干净，是因为本例中没有已暂存的改动，也没有其他修改。
 :::
 
 ## 写出将来的你会感谢的提交信息 {#messages}
 
-过上几个月，关于每一次改动，你还能记得的就只有提交信息了。好的提交信息：
+假设你在一长串提交里找当初修复样式表未加载问题的那次修改。什么样的标题能帮你找到它？
 
-- **说清这个提交做了什么**，写成一条指令：“Add a sentence about me”（添加一句关于我的话）、“Fix the broken link”（修复失效的链接）、“Change the heading colour”（修改标题颜色）；
-- **简短**，大约 50 个字符以内，这样在 `git log --oneline` 里能放进一行；
-- **只描述一个改动。**如果描述它时需要用到“and”（和），它可能应该是两个提交。
+- **说清这次提交做了什么。**可以从动词写起，例如“Fix the link to the style sheet”（修复指向样式表的链接）。
+- **首行写短一些。**[Git 的写作建议](https://git-scm.com/docs/git-commit)是 50 个字符左右，这只是建议。如需补充细节，可以空一行再写。
+- **按目的组织改动。**CSS 文件和引用它的 HTML 链接应该一起提交。另一个无关的拼写修正可以单独提交。
 
 | 不太有用 | 有用 |
 |---|---|
 | `update`（更新） | `Add a list of hobbies`（添加爱好列表） |
 | `stuff`（一些东西） | `Fix the spelling of "photography"`（修正“photography”的拼写） |
-| `changes to index and css and README`（对 index、css 和 README 的改动） | 三个提交，每个改动一个 |
+| `changes to index and css`（修改了网页和样式表） | `Add colours with a style sheet`（用样式表设置颜色） |
 
 ## 小结 {#summary}
 
-- `git diff` 显示已经改动但还没暂存的内容：`+` 表示添加，`-` 表示删除。
-- `git add .` 暂存文件夹里的所有改动。先检查一下 `git status`。
-- `git log --oneline` 列出你的历史记录，每个提交一行；`git show HASH` 显示某一个提交。
-- `git restore FILE` 丢弃某个文件里还没暂存的改动。这些改动无法恢复。
-- 好的提交信息会简短地说明这个提交做了什么。
+- `git diff` 显示已跟踪文件中尚未暂存的改动，`git diff --staged` 显示准备提交的改动。
+- `git add .` 可以暂存当前文件夹及其子文件夹里的改动。添加前后都要检查 `git status`。
+- `git log --oneline` 简要显示历史。在 `git show HASH` 中换上你自己的哈希值。
+- `git restore FILE` 用暂存区中的版本覆盖工作文件。操作前先确认会丢掉什么。
+- 好的提交信息会说明这次修改的目的。
 
 | 命令 | 作用 |
 |---|---|
-| `git diff` | 显示未暂存的改动 |
-| `git diff --staged` | 显示已暂存的改动 |
-| `git add .` | 暂存当前文件夹里的所有改动 |
-| `git log --oneline` | 列出提交，每个一行 |
+| `git diff` | 比较暂存区和 Git 跟踪的工作文件 |
+| `git diff --staged` | 比较上一次提交和暂存区 |
+| `git add .` | 暂存当前目录及子目录中的新增、修改和删除，跳过被忽略的新文件 |
+| `git log --oneline` | 列出提交的短哈希值和标题 |
 | `git show HASH` | 显示一个提交及其改动 |
-| `git restore FILE` | 丢弃某个文件中未暂存的改动 |
+| `git restore FILE` | 用暂存区中的版本覆盖工作文件 |
 
 ## 自测题 {#quiz}
 
 ```quiz
-? 在 `git diff` 中，以 `+` 开头的行表示什么？
+? 在 `git diff` 输出中，`@@` 标记下面的文件内容里，行首的 `+` 表示什么？
 - [ ] 很重要的一行
 - [x] 新添加的一行
 - [ ] 提交时会被删除的一行
-> `+` 标出添加的行，`-` 标出删除的行。前面是空格的行没有改动。
+> 在这段内容中，`+` 表示添加，`-` 表示删除。文件头里的 `+++` 和 `---` 则用来标明文件的两个版本。
 
-? 你运行了 `git add index.html`，接着运行 `git diff`，结果什么都没输出。为什么？
-- [x] `git diff` 只显示未暂存的改动，而你已经把改动暂存了
+? 你只修改了 `index.html`，保存后运行 `git add index.html`。如果之后没再修改，为什么 `git diff` 没有输出？
+- [x] `git diff` 比较工作文件和暂存区里的版本。两者现在相同。
 - [ ] `git add` 已经保存了提交
 - [ ] 改动丢失了
-> 改动安全地放在暂存区里。`git diff --staged` 可以显示它。
+> `git diff --staged` 仍会显示相对于上次提交的改动。此时还没有创建新提交。
 
 ? 你想看看昨天的某个提交改了什么。该用哪个命令？
 - [ ] `git status`
 - [ ] `git diff`
 - [x] `git show`，后面加上这个提交的哈希值
-> `git log --oneline` 能告诉你哈希值；`git show HASH` 显示那个提交的改动。
+> 从 `git log --oneline` 中找出这次提交的哈希值。把 `HASH` 换成这个值，再运行 `git show HASH`，就可以查看改动，不会修改文件。
 
-? 哪一条提交信息更好？
+? 你只修复了指向样式表的失效链接，没有其他改动。哪条提交信息最准确？
 - [ ] `fixed stuff`（修了些东西）
 - [x] `Fix the link to the style sheet`（修复指向样式表的链接）
 - [ ] `Changed index.html, style.css and README.md and fixed the title`（修改了 index.html、style.css 和 README.md，并修正了标题）
-> 它用几个词说清了这个提交做了什么。第三条描述了好几个改动，这些改动最好分成几个单独的提交。
+> 第二条说明了修复的内容。第一条太笼统，第三条还写进了你没有做的事。
 ```

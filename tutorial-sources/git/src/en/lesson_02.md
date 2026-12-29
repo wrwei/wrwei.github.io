@@ -1,10 +1,10 @@
 ---
 title: Install and set up
-lead: Make a GitHub account, install VS Code and Git, open a terminal, and tell Git who you are. You do this once on each computer.
+lead: Create or reuse a GitHub account. Install VS Code and Git, open a terminal and choose the name and email people will see on your work.
 minutes: 45
-needs: A computer with Windows 10 or 11, macOS or Linux, and an internet connection
+needs: An internet connection and a supported Windows, macOS or Linux computer
 goals:
-  - Create a free GitHub account
+  - Set up a free GitHub account or check an existing one
   - Install VS Code and Git
   - Open a terminal inside VS Code and type your first command
   - Tell Git your name and email, and set three useful defaults
@@ -12,7 +12,9 @@ goals:
 
 ## What you will install {#what}
 
-You need three things. All of them are free.
+We use three free tools. The local Git commands work offline once installed. For this series,
+we also use a GitHub account to choose a public commit address before we save any history.
+If you already have an account, use the same one on each computer.
 
 | What | What it is | Why you need it |
 |---|---|---|
@@ -20,40 +22,42 @@ You need three things. All of them are free.
 | **VS Code** | A text editor made by Microsoft | To write your files, and to type commands in its built-in terminal |
 | **Git** | A program that runs on your computer | To take the snapshots of your work |
 
-If you use a computer at work or at a university, you may need permission to install programs.
-Ask your IT team if an installer refuses to run.
+Check the [VS Code system requirements](https://code.visualstudio.com/docs/supporting/requirements)
+before downloading. At work or university, check the rules for installing software and using
+personal accounts. Use a computer and a login where you can safely change your own settings.
 
 ::: note
-VS Code is not part of Git. You could use any editor and any terminal. We use VS Code because it
-puts the editor and the terminal in one window, which makes every lesson easier to follow.
+Git also works with other editors. We use VS Code because it puts the editor and the terminal
+in one window. The steps below use the desktop app.
 :::
 
 ## Step 1: Create a GitHub account {#account}
 
+If you already have an account, sign in and confirm your username. Otherwise follow these steps.
+
 ::: where browser
-1. Go to [github.com/signup](https://github.com/signup).
-2. Type your email address, a password and a **username**, and follow the prompts. GitHub asks
-   you to verify your email address: follow the instructions in the email it sends you.
+1. Open [GitHub](https://github.com/) and choose **Sign up**.
+2. Follow the prompts to create a personal account. If you sign up by email, enter your email,
+   a password and a **username**. Follow GitHub’s email verification instructions.
 3. If GitHub asks you to choose a plan, choose **Free**.
 :::
 
-Choose your username with care. It becomes part of your web addresses: your profile will be at
-`github.com/your-username`, and in Lesson 8 your web page will be at
-`your-username.github.io/my-page/`. Short, lower-case names that you would be happy to show an
-employer work best.
+Your username is public. It appears in your profile address `github.com/your-username` and,
+in Lesson 8, in `your-username.github.io/my-page/`. Choose a name you are happy to share.
+Keep private details such as your birth date out of it.
 
 ::: keyidea
-In this series, **`your-username`** stands for your GitHub username. Wherever you see it, type
-your own username instead.
+In web addresses and commands, **`your-username`** stands for your GitHub username. Replace it
+with your own. In Step 5 you will copy a complete email address supplied by GitHub.
 :::
 
 ::: trouble
 **I did not get GitHub's email.** Look in your spam folder. If it is not there, ask GitHub to send
 it again, or try another email address.
 
-**"This email can't be used" or "We couldn't create your account".** GitHub suggests trying another
-browser, turning off browser extensions, or waiting a while and trying again. For "This email
-can't be used", also try another email address.
+**“This email can't be used” or “We couldn't create your account”.** Check that the address is
+one you can verify and that you have not already used it for an account. Try another browser
+or follow [GitHub’s sign-up help](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github).
 :::
 
 ## Step 2: Install VS Code {#vscode}
@@ -62,45 +66,52 @@ can't be used", also try another email address.
 ::: tab Windows
 1. Go to [code.visualstudio.com](https://code.visualstudio.com/) and click the download button
    for Windows.
-2. Open the file you downloaded and click through the installer. On the page **Select Additional
-   Tasks**, leave **Add to PATH (requires shell restart)** ticked. It is ticked already.
+2. Open the downloaded installer. If the **Select Additional Tasks** page appears, leave
+   **Add to PATH (requires shell restart)** ticked. This lets a new terminal find the `code`
+   command you will use later.
 3. When the installer finishes, open VS Code.
 :::
 ::: tab macOS
 1. Go to [code.visualstudio.com](https://code.visualstudio.com/) and click the download button
    for macOS.
-2. In Finder, open **Downloads**. If you see a `.zip` file there, double-click it to unpack it.
-   Drag **Visual Studio Code** onto **Applications** in the Finder sidebar, then open it from
-   **Applications**. If macOS asks whether you are sure you want to open it, click **Open**.
-3. **Do not skip this step:** Git uses it to open VS Code when it needs a message from you. Press
-   <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>: a search box opens at the top of the window.
-   Type `shell command` and choose **Shell Command: Install 'code' command in PATH**. If VS Code
-   says it will prompt for administrator privileges, click **OK** and type your Mac's password.
+2. In Finder, open **Downloads** and double-click the downloaded `.dmg` file. Drag
+   **Visual Studio Code** to **Applications**. If you received a `.zip` instead, unpack it first,
+   then drag the app there. Open it from **Applications**.
+3. Make the `code` command available to Git. Press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
+   and type `shell command`. Choose **Shell Command: Install 'code' and optionally 'copilot' commands in PATH**.
+   If asked about installing Copilot CLI, choose **No** to install just `code`. Some versions
+   label the command **Shell Command: Install 'code' command in PATH**. Restart any open terminals.
+   See [VS Code’s macOS instructions](https://code.visualstudio.com/docs/setup/mac).
 :::
 ::: tab Linux
 1. Go to [code.visualstudio.com](https://code.visualstudio.com/) and download the `.deb` file
    (Ubuntu, Debian) or the `.rpm` file (Fedora).
-2. Open the file to install it with your software centre. If that does not work, install it from
-   a terminal instead: open one (on Ubuntu, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>),
-   then type these two commands, without the `$`, pressing <kbd>Enter</kbd> after each. The first
-   goes to the folder the file was downloaded to; the second installs it, for example on Ubuntu:
+2. Open the downloaded file in your software centre and install it. If that fails on Fedora,
+   follow the [VS Code Linux instructions](https://code.visualstudio.com/docs/setup/linux).
+   The commands below are for Ubuntu or Debian only. In your file manager, first check that
+   the download folder holds exactly one file matching `code_*.deb` and that it is the package
+   you just downloaded. The `*` matches any sequence of characters. If several match, use the
+   exact filename instead. Open a terminal (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> on Ubuntu)
+   and type the first command without the `$`. Press <kbd>Enter</kbd>. Run the second only if
+   the first successfully opened the download folder.
 
    ```terminal norun
    $ cd ~/Downloads
    $ sudo apt install ./code_*.deb
    ```
 
-   Type your password when asked, as described in Step 3.
+   If your system uses another folder name, substitute it in the first command. For example, on
+   a Chinese-language system you might use `cd ~/下载`. Enter your password when prompted, as
+   described in Step 3.
 3. Open VS Code from your applications menu.
 :::
 ::::
 
 ::: where vscode
-1. VS Code opens with a **Welcome** tab. Close it (click the × on the tab), and any panel on the
-   right: you will not need them.
-2. Turn on **Auto Save**: open the **File** menu and click **Auto Save**, so that a tick appears
-   next to it. From now on VS Code saves your files as you type. Without it, Git cannot see
-   changes you have not saved, which confuses everyone at first.
+1. If the **Welcome** tab opens, close it with the × on the tab.
+2. Open the **File** menu. If **Auto Save** has no tick beside it, click it once. With the
+   usual settings, VS Code now saves a named file after a short pause in typing. Git sees
+   the version saved on disk. Auto Save alone does not take a Git snapshot.
 :::
 
 ::: tip
@@ -112,19 +123,19 @@ If a file's tab ever shows a dot (●) instead of an ×, the file is not saved. 
 
 :::: tabs
 ::: tab Windows
-1. Go to [git-scm.com/install/windows](https://git-scm.com/install/windows) and click
-   **Click here to download** the latest version of Git for Windows.
-2. Open the file you downloaded. If Windows asks whether you want to allow this app to make
-   changes to your device, click **Yes**. The installer has many pages. Click **Next** on all of
-   them, except these two:
+1. Go to [git-scm.com/install/windows](https://git-scm.com/install/windows). Choose
+   **Click here to download** for x64, or **Git for Windows/ARM64 Setup** for Windows on Arm.
+2. Open the installer you just downloaded. If Windows asks for permission to install Git,
+   check that you recognise the installer before choosing **Yes**. Use **Next** to accept the
+   defaults, with the following choices if those pages appear.
    - On **Choosing the default editor used by Git**, open the drop-down list and choose **Use
      Visual Studio Code as Git's default editor**.
    - On **Adjusting the name of the initial branch in new repositories**, choose **Override the
-     default branch name for new repositories**. The box below it already says `main`. Leave it.
+     default branch name for new repositories** and check that the box says `main`.
 3. Click **Install**, then **Finish**.
 
-Git for Windows also installs **Git Bash**, a terminal that understands the same commands as the
-terminals on macOS and Linux. We use it in the next step.
+Git for Windows also installs **Git Bash**. It lets you use the same shell commands as the
+macOS and Linux examples in this series.
 :::
 ::: tab macOS
 macOS can install Git for you, as part of Apple's "command line developer tools".
@@ -140,8 +151,8 @@ macOS can install Git for you, as part of Apple's "command line developer tools"
 3. A window asks whether you want to install the tools. Click **Install**, agree to the licence,
    and wait until it says the software was installed. It can take 10 minutes or more.
 
-If the terminal says the command line tools are already installed, you already have Git. That is
-good news, even if the message contains the word `error`.
+If the message says the tools are already installed, go to Step 4 to check Git. For any other
+error, see [Git’s macOS installation page](https://git-scm.com/install/mac).
 :::
 ::: tab Linux
 Open a terminal: on Ubuntu, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>; on other systems,
@@ -159,34 +170,37 @@ On Fedora:
 $ sudo dnf install git
 ```
 
-Type your password when asked. Nothing appears while you type it, or a `*` for each character;
-that is normal. If apt asks `Do you want to continue? [Y/n]`, press <kbd>Enter</kbd>. If dnf asks
-`Is this ok [y/N]`, type `y` and press <kbd>Enter</kbd>: there, <kbd>Enter</kbd> alone means no.
+Check the package list before confirming. Type your password if asked. It is normal for no
+characters to appear, or for each one to appear as a `*`. For `Do you want to continue? [Y/n]`,
+press <kbd>Enter</kbd>. For `Is this ok [y/N]`, type `y` and press <kbd>Enter</kbd>. The capital
+letter shows which answer you get by pressing <kbd>Enter</kbd> alone.
 :::
 ::::
 
 ## Step 4: Open a terminal in VS Code {#terminal}
 
-A **terminal** is a window where you give the computer instructions by typing them, instead of
-clicking. Each instruction is called a **command**. You type it and press <kbd>Enter</kbd>
-(<kbd>Return</kbd> on a Mac), and the computer answers with some text.
+A **terminal** is a window where you give the computer instructions by typing them. Each
+instruction is a **command**. Press <kbd>Enter</kbd> (<kbd>Return</kbd> on a Mac) to run it.
+Some commands print an answer. Others simply finish and let you type the next command.
 
 ::: where vscode
-1. If VS Code was open while you installed Git, close it and open it again, so that it finds Git.
-2. Open the **Terminal** menu and click **New Terminal**. A panel opens at the bottom of the
-   window, with a blinking cursor.
+1. If VS Code was open during installation, quit it completely and reopen it. On a Mac, use
+   <kbd>Cmd</kbd>+<kbd>Q</kbd> to quit. If VS Code reopened an unfamiliar project, choose
+   **File** > **New Window** to work in an empty window.
+2. Choose **Terminal** > **New Terminal**. A panel with a cursor usually opens at the bottom.
 :::
 
 :::: tabs
 ::: tab Windows
-On Windows, VS Code opens PowerShell by default. Switch it to Git Bash, so that every command in
-this series works exactly as shown:
+On Windows the default is usually PowerShell. Choose Git Bash for this series so you can use
+the folder and file commands shown in later lessons.
 
 1. Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, type `default profile` and choose
    **Terminal: Select Default Profile**.
 2. Choose **Git Bash**.
-3. Close the terminal you have: click the bin icon at the top right of the terminal panel. Then
-   open a new one with **Terminal** > **New Terminal**.
+3. The new default applies to new terminals. Choose **Terminal** > **New Terminal**. Check
+   that the new terminal’s profile is **Git Bash**. If it is missing, quit and restart VS Code
+   after installing Git for Windows, then repeat these steps.
 
 The new terminal shows something like this, with your own name and computer:
 
@@ -202,7 +216,7 @@ The terminal shows something like this, with your own name and computer:
 you@MacBook ~ %
 ```
 
-macOS uses `%` at the end where the other systems use `$`. It means the same thing.
+The usual macOS prompt ends in `%`. Treat it like the `$` in the examples.
 :::
 ::: tab Linux
 The terminal shows something like this, with your own name and computer:
@@ -213,81 +227,97 @@ you@laptop:~$
 :::
 ::::
 
-The text before the cursor is called the **prompt**. It tells you that the terminal is ready for a
-command. In this series, every command is shown after a `$`, which stands for the prompt.
+The text before the cursor is the **prompt**. A fresh prompt usually means the terminal is ready
+for a command. In the lessons we use `$` to represent the prompt.
 
-Try your first command. Click in the terminal panel, type `git --version` (only what comes after
-the `$`), and press <kbd>Enter</kbd>:
+In VS Code’s terminal, type `git --version` and press <kbd>Enter</kbd>. Leave out the `$`.
 
 ```terminal
 $ git --version
 git version 2.56.0
 ```
 
-The line below the command is what the computer answers. Your version number may be different,
-and that is fine: anything from 2.28 upwards works for this series. Windows adds `.windows` and a
-number to the version, and macOS adds `(Apple Git-...)`. If yours is older than 2.28, update Git
-before you go on (see the [troubleshooting page](troubleshooting_EN.html#old-git)).
+The example shows one Git version. For this series use [Git 2.28](https://github.blog/open-source/git/highlights-from-git-2-28/) or later so you can set the
+initial branch name in Step 6. Git for Windows often adds `.windows` and a number. Apple’s
+version may add `(Apple Git-...)`. If yours is older than 2.28, see the
+[troubleshooting page](troubleshooting_EN.html#old-git) before continuing.
+
+Also try `code --version`. You should see a VS Code version number and a few more lines. If
+the command cannot be found, revisit Step 2 and open a fresh terminal. This check matters
+because Git will use `code` to open an editor later.
 
 ::: tip
-You can copy a command with the **Copy** button on each box and paste it into the terminal. On
-Windows, paste into VS Code's terminal with <kbd>Ctrl</kbd>+<kbd>V</kbd>; on Linux, with
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>; on a Mac, with <kbd>Cmd</kbd>+<kbd>V</kbd>. Typing
-the commands yourself helps you remember them, though.
+Where a **Copy** button appears, it copies the commands without the prompt. Read them before
+pasting, especially if there is more than one. In VS Code’s terminal use <kbd>Ctrl</kbd>+<kbd>V</kbd>
+on Windows, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on Linux and <kbd>Cmd</kbd>+<kbd>V</kbd>
+on a Mac. Typing a command yourself can help you remember it.
 :::
 
 ::: trouble
-**`git: command not found`, or "The term 'git' is not recognized".** The terminal does not know
-about Git yet. Close VS Code completely and open it again. On Windows, check that the terminal is
-Git Bash (it says `MINGW64` in the prompt). If it still does not work, install Git again (Step 3).
+**`git: command not found`, or “The term 'git' is not recognized”.** The terminal cannot
+find Git. Quit VS Code completely and reopen it. On Windows check that the new terminal
+uses **Git Bash**. If the problem continues, check the installation in Step 3.
 
-**Nothing happens when I press Enter, or I see a `>` prompt (`dquote>` on a Mac).** You may have
-typed an opening quote `"` without a closing one. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> (also
-<kbd>Ctrl</kbd> on a Mac) to cancel, and type the command again.
+**I see a `>` prompt or `dquote>`.** The terminal may be waiting for a closing quote `"`.
+For an unfinished command, press <kbd>Ctrl</kbd>+<kbd>C</kbd> (also <kbd>Ctrl</kbd> on a Mac)
+to cancel the line. Type it again with both quotes.
 :::
 
 ## Step 5: Tell Git who you are {#identity}
 
-Every snapshot Git takes records who made it, with a name and an email address. Tell Git yours.
+When you save a snapshot in Git, the record is called a **commit**. It includes a name and an
+email address. Choose a name you are comfortable publishing. It can be a nickname and can differ
+from your GitHub username. These details identify your work. They do not sign you in.
 
-Your projects on GitHub will be public, and so will the email address inside every snapshot.
-GitHub gives you a private address to use instead, so your real address stays private:
+The practice project will be public. Anyone reading its history can see the name and address in
+each commit. Use GitHub’s `noreply` address to keep your personal email out of new commits. You
+need to set this up in **two places**, on GitHub for edits through the website and in Git for
+commits from your computer. Changing either setting leaves earlier commits unchanged. See
+[GitHub’s guide to commit email addresses](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
 
 ::: where github
 1. Click your profile picture in the upper-right corner, then **Settings**.
-2. In the sidebar, under "Access", click **Emails**.
-3. Make sure **Keep my email addresses private** is ticked (tick it if it is not). The text under
-   it shows your private address. It looks like
-   `12345678+your-username@users.noreply.github.com`, with your own number and username. Select
-   it and copy it.
+2. In the sidebar, under **Access**, click **Emails**.
+3. Tick **Keep my email addresses private**. Copy the exact `noreply` address shown there.
+   For a new account it looks like `12345678+your-username@users.noreply.github.com`. Older
+   accounts may have a different format. Do not guess the number or change the address.
+4. For an extra check, you can also tick **Block command line pushes that expose my email**.
+   Still check the address on your computer before making your first commit.
 :::
 
-Now type these two commands yourself, with your own name and the address you copied. This box has
-no **Copy** button, because the commands must contain your details, not the examples. Keep the
-quotes. To put in the address, type the start of the command, up to and including the first `"`,
-paste the address (with the keys from the tip in Step 4), then type the closing `"` and press
-<kbd>Enter</kbd>.
+**Check before changing an existing setup.** `--global` sets defaults for your own user account
+on this computer. Other projects under that account may use them too. If you already use Git,
+read your current values with `git config --global user.name` and `git config --global user.email`.
+An unset value usually produces no output. To keep your current identity defaults, skip the next
+two commands here. Lesson 3 shows how to set the identity in the practice project alone.
+
+For a new setup, type the two commands below with your own name and the exact address you
+copied. There is no **Copy** button on this box. Keep the straight double quotes. For the
+second command, type up to and including the opening `"`, paste the address, type the closing
+`"` and press <kbd>Enter</kbd>.
 
 ```terminal nocopy
 $ git config --global user.name "Your Name"
 $ git config --global user.email "12345678+your-username@users.noreply.github.com"
 ```
 
-Neither command prints anything. In the terminal, no news is good news: a command that worked
-often says nothing at all.
+These commands usually print nothing on success. You will check the values in Step 7.
 
-`git config` changes Git's settings. `--global` means "for every project on this computer", so you
-only do this once.
+Git looks for [settings](https://git-scm.com/docs/git-config) at several levels. A setting in
+one repository can override your global default in that repository. For example, a project
+at work may use a different author address.
 
 ::: tip
-Made a typo? Type the command again with the right value. The new value replaces the old one. To
-change part of a command before you press <kbd>Enter</kbd>, move the cursor with the
-<kbd>←</kbd> and <kbd>→</kbd> keys: clicking does not move it.
+Made a typo? Before pressing <kbd>Enter</kbd>, use the <kbd>←</kbd> and <kbd>→</kbd> keys to
+edit the command. If you have already run it, type the same command with the correct value,
+then check the result before committing.
 :::
 
 ## Step 6: Three useful defaults {#defaults}
 
-Three more settings save you trouble later. Type them exactly as shown:
+The lessons use these three defaults. They also apply to other projects under this user account
+unless overridden. If you already use Git, check the list in Step 7 first and take note of any
+existing values before deciding which to change.
 
 ```terminal
 $ git config --global init.defaultBranch main
@@ -297,30 +327,34 @@ $ git config --global pull.rebase false
 
 What they do:
 
-- **`init.defaultBranch main`** names the main line of every new project `main`. That is the
-  name GitHub uses, and the name the rest of this series uses.
-- **`core.editor "code --wait"`** tells Git to use VS Code when it needs you to write or check a
-  message. You will see this in Lesson 5.
-- **`pull.rebase false`** chooses the simplest way for `git pull` to combine your work with work
-  from GitHub. You will meet `git pull` in Lesson 9.
+- **`init.defaultBranch main`** asks `git init` to use `main` for the first branch in a new
+  repository. Existing branches keep their names. A project on GitHub may use a different name.
+- **`core.editor "code --wait"`** opens VS Code when Git needs a message. The `--wait` option
+  [keeps Git waiting](https://code.visualstudio.com/docs/configure/command-line) until you close the file’s tab. You will see this in Lesson 5.
+- **`pull.rebase false`** selects the merge method for `git pull`. If both sides have new work,
+  this lets Git combine it without replaying your commits. Other settings, such as
+  `pull.ff only`, can still prevent that merge. Lesson 9 explains the steps.
 
 ::: note
-**On a Mac, one more setting.** macOS leaves hidden files called `.DS_Store` in folders you open
-in Finder. They do not belong in your projects, so tell Git to ignore them in every project. Type
-these two commands; they print nothing:
+**On a Mac, one optional setting.** Finder can create hidden `.DS_Store` files. To keep new ones
+out of Git’s list of files to add, you can use the default personal ignore file. If you already
+have a custom ignore file, keep using it. Otherwise, run these two commands once.
 
 ```terminal norun
 $ mkdir -p ~/.config/git
 $ echo .DS_Store >> ~/.config/git/ignore
 ```
 
-The first makes a folder for Git's settings; the second writes `.DS_Store` into Git's list of
-files to ignore everywhere. Windows and Linux do not need this.
+The first makes the settings folder if needed. The second appends a line to the default
+[ignore file](https://git-scm.com/docs/gitignore). A custom `core.excludesFile` or
+`XDG_CONFIG_HOME` can change that location. These rules do not affect tracked files or change
+earlier commits.
 :::
 
 ## Step 7: Check your settings {#check}
 
-Ask Git to list your settings:
+List your user account’s global Git settings. Read them on your own screen. The output can
+include private information, so avoid posting it or sharing a screenshot.
 
 ```terminal
 $ git config --global --list
@@ -331,9 +365,13 @@ core.editor=code --wait
 pull.rebase=false
 ```
 
-You should see your own name and email, and the three defaults. Check that the first two lines
-show *your* name and address. If they say `Your Name` or `your-username`, type the Step 5
-commands again with your own details. Git shows `defaultbranch` in lower case; that is normal.
+Find `user.name` and `user.email` by name. The order can vary. If you set them in Step 5,
+check your chosen name and compare the full `noreply` address with the one shown on GitHub. If you see the sample
+values `Your Name` or `your-username`, repeat Step 5 with your own details. If you kept your
+work identity, leave it in place and use the project settings in Lesson 3.
+
+Look for the three defaults from Step 6. Git may show `defaultbranch` in lower case. If the
+list fills the terminal and you see `(END)`, press `q` to return to the prompt.
 
 ::: note
 If your computer's language is not English, Git may print some of its messages in your language.
@@ -341,49 +379,50 @@ They mean the same as the English ones shown in this series.
 :::
 
 ::: trouble
-**I see more lines than these.** Lines you did not type (for example `filter.lfs...` or
-`credential...`) come from programs you installed earlier. They are fine.
+**I see extra lines.** Earlier setup or other programs can add settings such as `filter.lfs...`
+or `credential...`. Leave unfamiliar entries in place. If the same setting appears twice with
+different values, check which value your project uses before committing.
 
 **`fatal: unable to read config file '.../.gitconfig': No such file or directory`, or a line is
-missing.** Some or all of your settings were not saved. Type the missing commands again from
-Step 5 or Step 6.
+missing.** You may have no global file yet. Check which settings you intended to make globally.
+Repeat just those commands from Steps 5 and 6 and check the list again.
 :::
 
 ## What you learned {#summary}
 
-- **GitHub** is a website; **Git** is a program on your computer; **VS Code** is the editor and
-  terminal we use for both.
+- **GitHub** hosts projects online. **Git** runs on your computer. **VS Code** gives you an
+  editor and a terminal in the same window.
 - A **terminal** takes typed **commands**. The **prompt** shows it is ready. In this series `$`
   stands for the prompt: do not type it.
-- VS Code's **Auto Save** saves your files as you type.
-- `git config --global` sets Git's settings once for your whole computer.
-- Your commits will carry your name and your private GitHub email address.
+- **Auto Save** saves edits to disk. A Git snapshot takes another step.
+- `git config --global` sets defaults for your user account. A project can override them.
+- Check your public name and `noreply` address before making a commit.
 
 | Command | What it does |
 |---|---|
 | `git --version` | Shows which version of Git is installed |
-| `git config --global user.name "..."` | Sets the name recorded in your snapshots |
-| `git config --global user.email "..."` | Sets the email recorded in your snapshots |
-| `git config --global --list` | Lists your settings |
+| `git config --global user.name "..."` | Sets your default name for future commits |
+| `git config --global user.email "..."` | Sets your default email for future commits |
+| `git config --global --list` | Lists your global settings |
 
 ## Check yourself {#quiz}
 
 ```quiz
 ? What does the `$` at the start of a command in this series mean?
 - [ ] It is part of the command and must be typed
-- [x] It stands for the prompt; you type only what comes after it
+- [x] It represents the prompt. Type only the text after it.
 - [ ] It means the command needs administrator rights
 > The `$` stands for your terminal's prompt. Type the text after it, then press Enter.
 
-? You ran `git config --global user.email "..."` and nothing was printed. What happened?
+? After `git config --global user.email "..."`, the prompt returns with no message. What does that usually mean?
 - [ ] The command failed silently
-- [x] It worked; many commands print nothing when they succeed
+- [x] This is normal on success. Read back the setting to check it.
 - [ ] Git is waiting for you to press Enter again
-> In the terminal, no news is usually good news. Check with `git config --global --list` if you want to be sure.
+> Check `git config --global user.email`. A command can succeed even if you mistyped the address.
 
 ? Why use the `...@users.noreply.github.com` address instead of your own email?
 - [ ] GitHub refuses other addresses
 - [ ] Git only accepts GitHub addresses
-- [x] Your snapshots in public projects show the address, and this one keeps your real address private
-> Anyone can read the email address inside a public project's history. The noreply address still links your snapshots to your GitHub account.
+- [x] Public commits show an address. Using the GitHub address keeps your personal email out of that field.
+> GitHub can associate the commit with your account using its `noreply` address. A later setting change cannot remove a personal email from earlier commits.
 ```

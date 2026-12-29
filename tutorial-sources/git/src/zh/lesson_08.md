@@ -1,6 +1,6 @@
 ---
 title: 用 GitHub Pages 发布网页
-lead: 开启 GitHub Pages，你的网页就上线了，还有属于你自己的地址。之后，推送一次就能更新它。
+lead: 用 GitHub Pages 为网页生成公开网址，再通过推送更新网页。
 minutes: 15
 needs: 第 7 课（`my-page` 已经放在 GitHub 上，并且是公开仓库）
 goals:
@@ -11,48 +11,50 @@ goals:
 
 ## GitHub Pages 是做什么的 {#what}
 
-**GitHub Pages** 会把你某个仓库（repository）里的文件放到网上，变成一个网站，而且是免费的。你的 `my-page` 仓库已经具备了所需的一切：顶层有一个 `index.html`，也就是浏览器最先显示的页面。
+**GitHub Pages** 可以把仓库（repository）里的文件发布成静态网站。在本例中，GitHub 提供 HTML 和 CSS 文件，由访客的浏览器显示网页。你的 `my-page` 是公开仓库，使用 GitHub Free 就能发布。
 
-你的网页将位于下面这个地址，其中的用户名是你自己的：
+在 `https://github.com/your-username/my-page` 可以看到仓库里的文件列表。**项目网站**另有一个网址。使用默认域名时，把下面的 `your-username` 换成你的 GitHub 用户名。
 
 `https://your-username.github.io/my-page/`
 
-有两个条件：在免费的 GitHub 账号上，仓库必须是**公开的**（你的仓库在第 7 课已经设为公开）；并且 `index.html` 必须位于你所发布的文件夹（folder）的顶层，在这里就是 `main` 分支（branch）的顶层。
+开启 Pages 前，先在 GitHub 上查看 `main` 分支（branch）。顶层应该同时有 `index.html` 和 `style.css`。我们要从这个文件夹（folder）发布网站。有人访问上面的网址时，Pages 会提供 `index.html`。请确认准备发布的每个文件都适合公开。
 
 ## 开启 GitHub Pages {#enable}
 
 ::: where github
-1. 打开你的仓库 `https://github.com/your-username/my-page`。
-2. 在仓库名称下方，点击 **Settings**（设置）标签页，它带有一个齿轮图标。如果看不到它，就点击标签页末尾的 **...** 菜单，然后点击 **Settings**。
-3. 在左侧边栏的“Code, planning, and automation”（代码、规划与自动化）部分中，点击 **Pages**（页面）。
-4. 在“Build and deployment”（构建与部署）下的“Source”（来源）中，选择 **Deploy from a branch**（从分支部署）。
-5. 在“Branch”（分支）下，第一个菜单选择 **main**，第二个菜单选择 **/ (root)**（根目录）。点击 **Save**（保存）。
+1. 打开仓库 `https://github.com/your-username/my-page`，其中的用户名换成你自己的。
+2. 在仓库名称下方，点击 **Settings**（设置）。如果看不到这个标签页，打开标签栏末尾的菜单，选择 **Settings**。
+3. 在侧边栏的“Code, planning, and automation”（代码、规划与自动化）下，点击 **Pages**（页面）。
+4. 在“Build and deployment”（构建与部署）下找到 **Source**（来源），选择 **Deploy from a branch**（从分支部署）。
+5. 在 **Branch**（分支）下，第一个菜单选择 **main**，第二个菜单选择 **/ (root)**（根目录）。点击 **Save**（保存）。
 :::
 
 ::: figure id=fig-08-1
-Pages 设置（简化示意图）：在“Build and deployment”下，来源是“Deploy from a branch”，分支是 `main`，文件夹是 `/ (root)`。然后点击 Save。
+在 Pages 设置中选择 **Deploy from a branch**，再选 `main` 和 `/ (root)`。简图中标出了 **Save** 按钮的位置。
 :::
 
-`/ (root)` 的意思是“分支的顶层”，也就是你的 `index.html` 所在的位置。
+这里的 `/ (root)` 表示 `main` 分支的顶层。GitHub 把选定的分支和文件夹合称为[发布源](https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。如果选 `/docs`，Pages 就会去名为 `docs` 的文件夹里找网页，而这个项目的文件都放在顶层。
 
 ## 稍等片刻，然后访问你的网站 {#visit}
 
-GitHub 现在开始构建你的网站。通常需要一两分钟；GitHub 说最长可能需要 10 分钟。
+GitHub 现在开始构建并部署网站，让访客能够访问生成的网页。这个过程需要一些时间。按 [GitHub 的说明](https://docs.github.com/zh/pages/getting-started-with-github-pages/creating-a-github-pages-site)，推送后可能要等 10 分钟才能看到改动。
 
 ::: where github
-1. 刷新 Pages 设置页面。网站准备好后，页面上会显示你的网站地址，以及一个 **Visit site**（访问网站）按钮。
-2. 点击 **Visit site**。你的网页打开了：深色主题、标题和你的爱好都在，而且是在互联网上。
+1. 刷新 Pages 设置页面。网站就绪后，找到网址和 **Visit site**（访问网站）按钮。
+2. 点击 **Visit site**。检查网页是否有“Welcome to my page!”这个标题、深色背景和爱好列表。再看看浏览器的地址栏。使用默认设置时，网址以 `.github.io/my-page/` 结尾。
 :::
 
-把这个地址发给朋友吧：任何人都能打开它。
+即使没有 GitHub 账号，访客也能打开这个网址。以 `file:` 开头的本地地址只指向打开它的那台电脑上的文件。分享时记得用发布后的网站地址。
 
 ::: tip
-想看 GitHub 发布网站的过程，可以打开仓库的 **Actions**（操作）标签页。每次发布都会在那里显示为一次工作流运行（workflow run），完成后会出现一个绿色的对勾。
+打开仓库的 **Actions**（操作）标签页可以查看进度。即使从分支发布，Pages 也会自动执行一系列步骤，称为**工作流**（workflow）。找到对应这次提交（commit）的 Pages 工作流运行记录。绿色对勾表示成功。如果运行失败，点开记录，查看第一个出错的步骤。
 :::
 
 ## 修改网页，再次发布 {#update}
 
-从现在起，每次推送（push）到 `main` 都会更新网站。试一试：修改 `index.html` 中的第一段，也就是高亮显示的那一行。
+向 `main` 推送（push）新提交后，GitHub 会自动尝试发布更新。只在其他分支上提交，网站会保持原样，等改动进入 `main` 后才会更新。
+
+在 VS Code 里确认你在 `my-page` 的 `main` 分支上。修改 `index.html` 中高亮的那一段，保存后依次暂存、提交并推送。
 
 ```file index.html
 <!DOCTYPE html>
@@ -92,51 +94,53 @@ To https://github.com/your-username/my-page.git
    315e479..a478f84  main -> main
 ```
 
-等一分钟，然后在浏览器中刷新你的网站。新句子出现了。
+示例中的 `315e479..a478f84  main -> main` 表示 GitHub 已经收到新提交。发布过程中，网站仍有可能显示旧版。等 Pages 工作流运行成功后，刷新已发布的网页，看看第一段里是否多了“published with GitHub Pages”。
 
 ::: tip
-浏览器会保存它显示过的页面的副本。如果你看不到自己的修改，就强制重新加载一份新的：在 Windows 和 Linux 上按 <kbd>Ctrl</kbd>+<kbd>F5</kbd>；在 Mac 上按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>（在 Safari 中按 <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd>）。
+浏览器会缓存网页，也就是在本地保留一个副本。在 Chrome 或 Edge 里，可以跳过缓存重新加载。Windows 和 Linux 上按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>，Mac 上按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>。在 Safari 里，可以按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> 新建无痕浏览窗口，再打开网站的公开网址。
 :::
 
 ::: trouble
-**出现 404 页面：“There isn't a GitHub Pages site here.”**（这里没有 GitHub Pages 网站。）等几分钟：第一次发布花的时间最长。如果一直是这样，就在 Pages 设置中检查来源是不是 `main` 和 `/ (root)`，以及你的文件名是不是正好叫 `index.html`，并且位于仓库的顶层。
+**出现 404 页面，例如“There isn't a GitHub Pages site here.”**（这里没有 GitHub Pages 网站。）检查 **Visit site** 中的网址是否包含 `/my-page/`，在 **Actions** 中查看最近一次 Pages 运行记录。核对发布源是否为 `main` 和 `/ (root)`，再检查 GitHub 上的文件名是否正好是 `index.html`。如果一直没有开始发布，确认你用来推送的是仓库所有者的账号，而且这个 GitHub 账号已经验证过邮箱。
 
-**页面出来了，但没有颜色。**浏览器找不到 `style.css`。在网上，文件名是区分大小写的：`Style.css` 和 `style.css` 是两个不同的文件。修改 `<link>` 那一行，让它和 GitHub 列出的文件名完全一致。（在 Windows 和 macOS 上，Git 察觉不到从 `Style.css` 到 `style.css` 的改名，所以给文件改名是没有用的。）
+**网页打开了，却没有颜色。**在 GitHub 上打开 `index.html`，检查 `<link>` 那一行。写成 `href="style.css"` 时，浏览器会在网页所在目录查找 `/my-page/style.css`。如果开头多一个斜杠，写成 `href="/style.css"`，浏览器就会去项目目录之外的 `/style.css` 查找。文件名要和 GitHub 上显示的完全一致。即使你的电脑不区分大小写，Pages 也会把 `Style.css` 和 `style.css` 当成两个名字。改正链接后，保存、提交并推送。
 
-**Settings 里没有 Pages 选项，或者 Pages 设置要求你升级。**这个仓库是私有的。在免费账号上，Pages 需要公开仓库。把它设为公开：在 **Settings** 的 **General**（常规）页面上，向下滚动到“Danger Zone”（危险区域），点击 **Change visibility**（更改可见性），然后按照确认提示一步步操作，把仓库设为公开。（这个部分虽然叫“Danger Zone”，但对这个项目来说，这个更改是安全的。）
+**找不到 Pages，或页面要求升级。**检查仓库归谁所有、你有什么权限，以及仓库是否公开。设置发布源需要管理员或维护者权限。使用 GitHub Free 时，仓库必须公开。仓库一旦公开，历史和 Actions 日志也会对外可见。
 
-**我的修改没有出现。**运行 `git status`。如果它说你的分支领先于（ahead of）`origin/main`，就说明你还没有推送。如果已经推送了，就等一分钟，然后强制重新加载页面（见上面的提示）。
+只有当这是你自己的练习仓库，并且你已经确认所有内容都适合公开时，才更改可见性。打开 **Settings** > **General**（常规）。在“Danger Zone”（危险区域）下点击 **Change visibility**（更改可见性），选择 **Public**（公开）。读清楚[更改可见性的影响](https://docs.github.com/zh/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)后再确认。如果拿不准，就保持仓库私有。
+
+**看不到我的修改。**先在 GitHub 上查看 `main` 中的 `index.html`。如果没有新句子，在本机项目中运行 `git status`，核对当前分支，看看是否还有改动需要暂存、提交或推送。如果 GitHub 上已有新句子，就查看对应提交的 Pages 运行记录，等部署成功后再刷新已发布的网页。
 :::
 
 ## 小结 {#summary}
 
-- **GitHub Pages** 把一个仓库的文件发布成网站，地址是 `https://your-username.github.io/REPOSITORY/`。
-- 只需开启一次：**Settings** > **Pages** > **Deploy from a branch** > `main`、`/ (root)` > **Save**。
-- 之后，每次推送到 `main` 都会更新网站，通常在一两分钟内完成（GitHub 说最长可能需要 10 分钟）。
-- 网上的文件名区分大小写。
+- 使用默认域名时，**GitHub Pages** 为这类项目提供的网址是 `https://your-username.github.io/REPOSITORY/`。
+- 打开 **Settings** > **Pages**，选择 **Deploy from a branch**，再选 `main` 和 `/ (root)`，点击 **Save**。
+- 推送改动到 `main` 会触发发布。到 **Actions** 查看结果。
+- 文件名和路径要完全匹配，包括字母的大小写。
 
 | 命令 | 作用 |
 |---|---|
-| `git add FILE`、`git commit -m "..."`、`git push` | 合在一起：把一处修改发布到你的网站 |
+| `git add FILE`、`git commit -m "..."`、`git push` | 在 `main` 上提交改动，推送到 GitHub 以触发发布 |
 
 ## 自测题 {#quiz}
 
 ```quiz
-? 你的仓库是 `my-page`，你的用户名是 `alex`。你的网站在哪里？
+? 你的仓库是 `my-page`，你的用户名是 `alex`。项目网站的默认网址是什么？
 - [ ] `https://github.com/alex/my-page`
 - [x] `https://alex.github.io/my-page/`
 - [ ] `https://my-page.github.io/alex/`
 > 第一个地址是 GitHub 上的仓库。网站的地址是你的用户名加上 `.github.io`，后面再跟仓库名称。
 
-? 你修改了 `index.html` 并且提交（commit）了，但网站没有变化。最可能的原因是什么？
-- [ ] GitHub Pages 一天只更新一次
+? 你修改了 `index.html` 并在 `main` 上提交，但在 GitHub 的 `main` 上找不到该提交。下列哪种情况可以解释这个现象？
+- [ ] GitHub Pages 每天只更新一次
 - [x] 你还没有推送这个提交
 - [ ] 你必须先关闭 Pages，再重新开启
-> Pages 发布的是 GitHub 上的内容。你电脑上的提交，在推送之前不会出现在 GitHub 上。
+> 检查 `git status` 和 `git push` 的输出。Pages 用 GitHub 上的版本构建网站。即使已经成功推送，构建也需要时间。
 
-? 浏览器打开你的网站地址时，最先显示的是哪个文件？
+? 这个项目的网站首页由哪个文件提供？
 - [x] `index.html`
 - [ ] `README.md`
 - [ ] `style.css`
-> `index.html` 是入口页面。如果没有它，Pages 会退而使用 `README.md`，而这不是你在这里想要的。
+> `index.html` 位于本项目发布源的顶层，里面有指向 `style.css` 的链接。其他项目也可以用 `index.md` 或 `README.md` 作为入口文件。
 ```

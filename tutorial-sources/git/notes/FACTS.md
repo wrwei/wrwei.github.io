@@ -1,8 +1,8 @@
 # Facts the series relies on, and where each was checked
 
-Checked on 6 November 2026. The websites themselves (docs.github.com, cli.github.com,
+Originally checked on 6 November 2026. The websites themselves (docs.github.com, cli.github.com,
 git-scm.com, code.visualstudio.com) were not reachable from the build environment, so each fact
-was read from the source the website is built from. Re-check before a major revision.
+was read from the source the website is built from. See the December review below for updates.
 
 ## GitHub's website (source: `github/docs` repository, `content/` and `data/reusables/`, commit 4df2385, 6 Nov 2026)
 
@@ -14,7 +14,7 @@ Rendered for github.com Free/Pro/Team users with a small resolver of the docs' L
 | "If you're importing an existing repository to GitHub, don't choose any of these options, as you may introduce a merge conflict" | creating-a-new-repository |
 | Edit a file: in the file view, upper right, the pencil icon; **Preview**; **Commit changes...**; "Commit message" field; choose to commit to the current branch or a new branch; **Commit changes** or **Propose changes** | repositories/working-with-files/managing-files/editing-files |
 | Pull request: in the yellow banner, **Compare & pull request**; *base* and *compare* dropdowns; title and description; **Create pull request** (the docs also write "Create Pull Request"); tabs include **Files changed** | pull-requests/how-tos/create-pull-requests/creating-a-pull-request |
-| Merge: under the repository name, **Pull requests**; at the bottom, **Merge pull request** (or the dropdown: **Create a merge commit**, **Squash and merge**, **Rebase and merge**); **Confirm merge**; optionally delete the branch (**Delete branch**). Pull requests use `--no-ff`. | pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request |
+| Merge: under the repository name, **Pull requests**; at the bottom, **Merge pull request** (or the dropdown: **Create a merge commit**, **Squash and merge**, **Rebase and merge**); **Confirm merge**; optionally delete the branch (**Delete branch**). The merge-commit method uses `--no-ff`. Squash and rebase produce different histories. | pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request |
 | Collaborators: **Settings**, in the "Access" section of the sidebar **Collaborators**, **Add people**, pick the person, **Add NAME to REPOSITORY**; they get an email invitation | repositories/.../inviting-collaborators-to-a-personal-repository |
 | Pages: on GitHub Free the repository must be public; **Settings**, "Code, planning, and automation" section, **Pages**; "Build and deployment", "Source", **Deploy from a branch**; branch dropdown, folder dropdown (`/ (root)` or `/docs`); **Save**; entry file `index.html`, `index.md` or `README.md`; "It can take up to 10 minutes for changes to your site to publish"; **Visit site**; project sites live at `https://<user>.github.io/<repository>/`; the site is deployed by a GitHub Actions workflow run | pages/getting-started-with-github-pages/creating-a-github-pages-site, configuring-a-publishing-source-for-your-github-pages-site |
 | Email: profile picture, **Settings**, "Access" section, **Emails**; **Keep my email addresses private**; **Block command line pushes that expose my email**; noreply address `ID+USERNAME@users.noreply.github.com` for accounts created after 18 July 2017. Whether either box is on by default for new accounts is not stated, so the series does not say. | account-and-profile/how-tos/email-preferences/*, account-and-profile/reference/email-addresses-reference |
@@ -61,9 +61,8 @@ GitHub's own apt/dnf repositories (`docs/install_linux.md`).
 
 ## Git (source: `git/git` tags v2.43.0 and v2.56.0; `git/git-scm.com` branch `gh-pages`)
 
-- Current release 2.56.0 (28 September 2026); Git for Windows 2.56.0.windows.4. Git 3.0 is not
-  released, so `git init` still names the first branch `master` unless `init.defaultBranch` is
-  set.
+- Transcript baseline from the November review: Git 2.56.0 and Git for Windows 2.56.0.windows.4.
+  Lesson 2 sets `init.defaultBranch` explicitly for this course.
 - Download pages: `https://git-scm.com/install/windows` ("Click here to download the latest
   (2.56.0) x64 version of Git for Windows"), `/install/mac` (Homebrew, MacPorts or Xcode Command
   Line Tools: `xcode-select --install`), `/install/linux` (`apt-get install git`,
@@ -111,14 +110,12 @@ checked as follows before the lessons used it.
   says `No commits yet` (wt-status.c, `commit_template`, set in builtin/commit.c); the Lesson 3
   widget prints this.
 - `git restore FILE` restores from the index, not from `HEAD` (Documentation/git-restore.adoc).
-- Reflog: `gc.reflogExpire` 90 days, `gc.reflogExpireUnreachable` 30 days
-  (Documentation/config/gc.adoc). v2.56.0's `reflog.h` `REFLOG_EXPIRE_OPTIONS_INIT` sets 30 days for
-  all entries and 90 for unreachable ones, the other way round. Either way "at least 30 days" holds,
-  which is what Lesson 11 says.
-- Git reads `~/.config/git/ignore` when `core.excludesFile` is not set (Documentation/gitignore.adoc);
-  Lesson 2 uses it for `.DS_Store` on a Mac.
+- [Reflog expiry](https://git-scm.com/docs/git-reflog) defaults are 90 days in general and
+  30 days for unreachable entries. Configuration and manual cleanup can shorten retention.
+  Lesson 11 gives no guaranteed recovery window.
+- Git normally reads `~/.config/git/ignore` unless `core.excludesFile` or `XDG_CONFIG_HOME` redirects it.
 - `git rm --cached` refuses to unstage a newly added embedded repository without `-f`;
-  `git restore --staged` works (checked with 2.43). The troubleshooting page says so.
+  `git restore --staged` works when the outer repository has a commit (checked in the replay).
 - `git revert` on a merge commit: `error: commit %s is a merge but no -m option was given.`
   (sequencer.c).
 - `fatal: The current branch %s has no upstream branch.` (builtin/push.c),
@@ -197,3 +194,24 @@ pwfeedback` is now on by default", 0.2.13), checked by the technical review.
   an unshared commit and checks that its contents stay out of the replacement.
 - [git restore](https://git-scm.com/docs/git-restore) documents how `--staged` uses HEAD to
   restore an index entry. The nested-repository example has an existing commit.
+
+## December 2026 review
+
+The original sources above record the November transcript baseline. The following
+documentation informed the bilingual updates. GitHub website operations are simulated
+with local repositories in the replay.
+
+- [Git pull](https://git-scm.com/docs/git-pull) describes fast-forward-only behaviour
+  without a configured integration method. The examples specify the merge choice.
+- [Git branch](https://git-scm.com/docs/git-branch) distinguishes the upstream from HEAD
+  for safe deletion. [Git merge](https://git-scm.com/docs/git-merge) describes the limits
+  of aborting a merge. [Git revert](https://git-scm.com/docs/git-revert) explains the
+  parent number and later merge behaviour.
+- [VS Code command line](https://code.visualstudio.com/docs/configure/command-line)
+  covers both the PATH setup and the optional Copilot CLI on macOS.
+- GitHub documents [account creation](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github),
+  [Git sign-in](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git),
+  [the scope of the email check](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address),
+  [merge choices](https://docs.github.com/en/pull-requests/reference/pull-request-merges)
+  and [the publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+  A private repository can publish a publicly readable site.

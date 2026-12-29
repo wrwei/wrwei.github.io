@@ -36,14 +36,14 @@ Rules that follow from that:
 
 ## 2. Tools the series uses, and why
 
-- **Git** (current release 2.56; anything from 2.28 works, because `init.defaultBranch` is needed).
+- **Git** with support for `init.defaultBranch` (2.28 or later). Examples use 2.56 message wording.
 - **VS Code** as the editor and, through its built-in terminal, as the terminal on every system.
   It removes three beginner problems: it opens the terminal in the project folder, it shows files
   and their changes side by side, and in its terminal Git can sign in to GitHub through the
   browser (`git.terminalAuthentication`, on by default), so macOS and Linux need no extra sign-in
   tool. It also shows clickable buttons to resolve merge conflicts.
-- **Git Bash** on Windows, chosen as VS Code's default terminal, so every command and every output
-  is the same on all three systems.
+- **Git Bash** as the terminal on Windows. The command examples share shell syntax across
+  all three systems. Output varies with version, locale and settings.
 - **HTTPS remotes**, not SSH: they work behind firewalls and proxies, and need no keys.
 - **Sign-in:** on Windows, Git Credential Manager (installed with Git for Windows) opens a browser
   sign-in on the first push. On macOS and Linux, VS Code's terminal does the same. GitHub CLI

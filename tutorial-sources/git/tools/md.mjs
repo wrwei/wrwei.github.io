@@ -26,7 +26,7 @@ export const LABELS = {
     trouble: 'If something went wrong', copy: 'Copy', copied: 'Copied',
     where: { github: 'On GitHub', vscode: 'In VS Code', browser: 'In your browser' },
     terminal: 'Terminal', changed: 'highlighted: the lines to add or change', conflict: 'as Git left it',
-    quizReset: 'Try again',
+    quizReset: 'Try again', os: 'Operating system',
   },
   zh: {
     note: '须知', tip: '提示', pitfall: '注意', keyidea: '要点', analogy: '打个比方',
@@ -34,7 +34,7 @@ export const LABELS = {
     trouble: '如果出了问题', copy: '复制', copied: '已复制',
     where: { github: '在 GitHub 上', vscode: '在 VS Code 中', browser: '在浏览器中' },
     terminal: '终端', changed: '高亮：需要添加或修改的行', conflict: 'Git 留下的样子',
-    quizReset: '重新作答',
+    quizReset: '重新作答', os: '操作系统',
   },
 }
 
@@ -242,7 +242,9 @@ function renderQuiz(md, body, env) {
   qs.forEach((q, i) => {
     html += `<div class="quiz-q" data-answer="${q.answer}"><div class="quiz-stem"><span class="quiz-n">${i + 1}</span><div>${inl(q.q)}</div></div><ol class="quiz-opts" type="A">`
     q.opts.forEach((o, j) => { html += `<li><button type="button" class="quiz-opt" data-i="${j}">${inl(o)}</button></li>` })
-    html += `</ol><div class="quiz-expl" hidden>${inl(q.expl.join(' '))}</div></div>\n`
+    const explanation = inl(q.expl.join(' '))
+    html += `</ol><div class="quiz-expl" tabindex="-1" hidden>${explanation}</div>`
+    html += `<noscript><details><summary>${env.L.answer}</summary><strong>${String.fromCharCode(65 + q.answer)}</strong> · ${explanation}</details></noscript></div>\n`
   })
   html += `<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">${env.L.quizReset}</button></div></div>\n`
   return html
@@ -291,7 +293,11 @@ export function makeMd({ lang = 'en', figDirs = [], fileStates = [] } = {}) {
     const info = (t.info || '').trim()
     const kind = info.split(/\s+/)[0] || ''
     if (kind === 'quiz') return renderQuiz(md, t.content, env)
-    if (kind === 'terminal') { env.counts.terminal++; return renderTerminal(t.content, info, L) }
+    if (kind === 'terminal') {
+      env.counts.terminal++
+      // The reference shows failing commands in unrelated repositories.
+      return renderTerminal(t.content, env.transcriptOnly ? info + ' nocopy' : info, L)
+    }
     if (kind === 'file') {
       env.counts.file++
       const a = parseAttrs(info)
@@ -362,7 +368,7 @@ function openContainer(md, kind, a, L, env, figDirs) {
       return `<details class="trouble"><summary>${L.trouble}</summary><div class="details-body">\n`
     case 'tabs':
       env.tabGroup = (env.tabGroup || 0) + 1
-      return `<div class="tabs" data-group="${env.tabGroup}"><div class="tab-buttons" role="tablist"></div>\n`
+      return `<div class="tabs" data-group="${env.tabGroup}"><div class="tab-buttons" role="tablist" aria-label="${L.os}"></div>\n`
     case 'tab': {
       env.inTab = true
       const name = a._flags.join(' ')

@@ -1,34 +1,32 @@
 ---
 title: "在两个地方工作：拉取、推送、克隆"
-lead: 把 GitHub 上的修改带到你的电脑上，处理被 GitHub 拒绝的推送，再用 git clone 给你的项目做第二份副本。
+lead: 在 GitHub 上编辑 README，把改动取回本地，再处理一次被拒绝的推送。最后，试着用另一份项目副本工作。
 minutes: 40
 needs: 第 7 课和第 8 课（`my-page` 已经放在 GitHub 上）
 goals:
-  - 用 `git pull` 把 GitHub 上的新提交带到你的电脑上
-  - 理解 GitHub 为什么有时会拒绝推送，并解决这个问题
-  - 用 `git clone` 得到任意一个仓库的副本
-  - 遵循日常流程：拉取、工作、提交、推送
+  - 用 `git pull` 把 GitHub 上的提交整合到当前分支
+  - 解释推送为什么会被拒绝，并把两边的改动合到一起
+  - 用 `git clone` 在本地创建一份独立的仓库副本
+  - 掌握与他人共享改动的日常流程
 ---
 
 ## 为什么要拉取？ {#why}
 
-在第 7 课中，你用 `git push` 把提交（commit）发送到了 GitHub。不过，GitHub 上的提交也可能不是从你的电脑来的：
+在第 7 课中，你用 `git push` 把提交（commit）推送（push）到了 GitHub。即使你没有动过这台电脑上的文件，GitHub 上的分支（branch）也可能发生变化。你可能在网站上编辑了文件，从另一台电脑推送了提交，或者和别人共用一个分支，对方推送了自己的工作成果。
 
-- 你在 GitHub 网站上编辑了一个文件；
-- 你在另一台电脑上工作，并从那里推送（push）；
-- 和你一起工作的人推送了他们的成果。
+只用一台电脑也能试一试。在 VS Code 中打开 `my-page`，先运行 `git status` 检查。你应该在 `main` 上，工作区干净，也没有等待推送的提交。如果还有没做完的工作，请先保存并检查，再继续本课。
 
-用 `git pull` 拉取（pull），就能把这些提交带到你的电脑上。第一种情况你会亲手试一试，一个人扮演两个角色，从中也能看懂另外两种情况是怎么回事。
+第 7 课中的 `git push -u origin main` 把本地的 `main` 和远程仓库（remote）`origin` 上的 `main` 配成了一对。本地分支跟踪的那个分支叫做**上游分支**（upstream）。这样，在本地 `main` 上用 `git pull` 拉取（pull）时，Git 就知道该到哪里查找改动了。
 
 ## 在 GitHub 上做的修改 {#web-edit}
 
-GitHub 允许你直接在浏览器里编辑文件。用这个功能给你的 README 加一行：
+用 [GitHub 的文件编辑器](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files)给 README 添加一个链接。
 
 ::: where github
-1. 在你的仓库（repository）页面上，点击文件列表中的 `README.md`。
-2. 在文件的右上角，点击铅笔图标来编辑它。
-3. 在末尾加一个空行，然后加上下面这一行，其中的用户名换成你自己的：`See it live: https://your-username.github.io/my-page/`
-4. 点击 **Commit changes...**（提交更改）。会打开一个框，里面已经填好了一条提交信息“Update README.md”（更新 README.md）。不用改它。选择直接提交到 `main` 分支（branch），而不是提交到新分支，然后点击 **Commit changes**。
+1. 在 `my-page` 的仓库（repository）页面上，确认选中的分支是 `main`。点击文件列表中的 `README.md`。
+2. 在文件视图的右上角，点击铅笔图标。
+3. 在文件末尾加一个空行，再加上 `See it live: https://your-username.github.io/my-page/`。把 `your-username` 换成你的 GitHub 用户名。
+4. 点击 **Commit changes...**（提交更改）。用 `Update README.md`（更新 README.md）作为提交信息。在这个练习仓库里，选择直接提交到 `main`，再点击 **Commit changes**（提交更改）。确认 GitHub 上已经显示了新加的那一行。
 :::
 
 <!-- replay:
@@ -41,7 +39,7 @@ See it live: https://your-username.github.io/my-page/
 EOF
 -->
 
-你刚刚在 GitHub 上做了一次提交。你的电脑上还没有它：在 VS Code 中看看 `README.md`，新加的那一行并不在。现在问问 Git：
+回到 VS Code，看看 `README.md`。本地文件里还没有新加的那一行。Git 知道这次修改吗？
 
 ```terminal
 $ git status
@@ -51,9 +49,9 @@ Your branch is up to date with 'origin/main'.
 nothing to commit, working tree clean
 ```
 
-“Up to date”（一致）？其实不然。`git status` 是拿你的分支和 `origin/main` 比较，而 `origin/main` 是你的电脑对 GitHub 上 `main` 所在位置的**记录**。这份记录只有在 Git 和 GitHub 通信时才会刷新，而自从你上次推送以来，Git 还没有和 GitHub 通信过。所以 `git status` 还无从知道这个新提交。（如果你看到的已经是“Your branch is behind 'origin/main' by 1 commit”，也就是你的分支落后 'origin/main' 1 个提交，那说明 VS Code 已经在后台替你和 GitHub 通信过了。这没关系：继续运行 `git pull` 就行。）
+“Your branch is up to date with 'origin/main'”（你的分支与 'origin/main' 一致）表示你的 `main` 和 `origin/main` 一致。后者叫作**远程跟踪分支**（remote-tracking branch），是 Git 在本地记下的 `origin` 上 `main` 的位置。你在网页上修改文件后，这份记录还没有刷新，所以两者依然一致。`git status` 只比较本地的记录，不会去询问 GitHub。
 
-`git pull` 会和 GitHub 通信，更新这份记录，并把新提交带进你的分支：
+如果已经看到“Your branch is behind 'origin/main' by 1 commit”（你的分支落后于 'origin/main' 1 个提交），可能是 VS Code 已在后台**获取**（fetch）了这个提交。获取操作会更新 `origin/main`，本地的 `main` 和正在编辑的文件则保持原样。无论是哪种情况，接下来都运行 `git pull`。
 
 ```terminal
 $ git pull
@@ -70,20 +68,21 @@ Fast-forward
  1 file changed, 2 insertions(+)
 ```
 
-前几行是 Git 在下载这个提交。`a478f84..0399de7 main -> origin/main` 表示那份记录被更新了。接着是 `Fast-forward`（快进）：你的 `main` 向前移到新提交上，就像第 5 课里的合并（merge）那样。在 VS Code 中看看 `README.md`：新的那一行出现了。
+这次拉取分两步完成。
+
+1. **获取。**Git 下载所需的新数据。含有 `main -> origin/main` 的一行表示本地记录从 `a478f84` 移到了 `0399de7`。如果之前已获取过这个提交，你可能只看到第二步的输出。你的哈希值（hash）和传输细节会有所不同。
+2. **整合改动。**自从两个分支上一次指向同一个提交以来，本地的 `main` 没有新增提交。Git 只需把 `main` 向前移到那个新提交，这就是第 5 课讲过的 `Fast-forward`（快进）。再到 VS Code 里看看 `README.md`。新增的空行和链接正好对应输出中插入的 2 行。
 
 ::: keyidea
-**`git status` 只知道 Git 上一次和 GitHub 通信时看到的情况。**要确保你拥有全部内容，就拉取一次。
+**`git status` 检查的是本地信息。**要刷新远程仓库在本地的记录，可以用 `git fetch`。如果还想把上游分支的改动整合到当前分支，就用 `git pull`。
 :::
 
 ## 两边都有修改时 {#diverged}
 
-接下来这种情况，每个人第一次碰到时都会吃一惊。在 GitHub 上再做一处修改，同时在你的电脑上做另一处不同的修改，中间**不要**拉取。
-
-先在 GitHub 上操作：
+现在，在 GitHub 上再做一处修改，在自己的电脑上做另一处修改。这次刻意在两次修改之间**跳过拉取**这一步。
 
 ::: where github
-像上面那样，在 GitHub 上再次编辑 `README.md`。在末尾加一个空行，然后加上 `Made while learning Git.` 这一行，并直接提交到 `main`。
+在 GitHub 上再次编辑 `README.md`。在末尾加一个空行，再加上 `Made while learning Git.`。仍然用 `Update README.md` 作为提交信息，直接提交到 `main`。
 :::
 
 <!-- replay:
@@ -98,7 +97,7 @@ Made while learning Git.
 EOF
 -->
 
-然后在你的电脑上，不要拉取，直接给 `index.html` 加一项爱好：
+在自己的电脑上，把 `Cooking` 加到 `index.html` 的爱好列表中，保存文件。
 
 ```file index.html
 <!DOCTYPE html>
@@ -122,6 +121,8 @@ EOF
 </html>
 ```
 
+先暂存网页文件，提交，再尝试推送。这次推送按预期会失败。
+
 ```terminal
 $ git add index.html
 $ git commit -m "Add cooking to my hobbies"
@@ -138,13 +139,15 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ```
 
-GitHub 拒绝了这次推送。这不是你的工作出了错，也没有丢失任何东西。GitHub 上有一个你没有的提交（对 README 的修改），你这边也有一个 GitHub 没有的提交（添加 Cooking 的那个）。如果 GitHub 接受了你的推送，它那边的提交就会被丢掉，所以它拒绝了；以 `hint:` 开头的提示也告诉了你该怎么做：先拉取。
+重点看 `[rejected]`（已拒绝）。两次提交都还在。GitHub 的 `main` 上有对 README 的修改，本地的 `main` 上有新增爱好的修改。这两个提交中，任何一个都不是在另一个的基础上做的，这就叫分支出现了**分叉**（diverged）。
+
+普通推送要把远程分支向前移动，前提是要推送的历史里已经包含该远程分支当前指向的提交。如果直接把远程分支移到新增爱好的提交，README 的改动就会从该分支的历史里消失。为了保护这次改动，Git 阻止了推送。若后台已经获取了修改 README 的提交，提示可能是 `(non-fast-forward)`（无法快进），而不是 `(fetch first)`（请先获取）。在本练习中，这两种提示的原因相同。
 
 ::: figure id=fig-09-2
-推送为什么会被拒绝。在双方上一次一致之后，两边各自增加了一个提交。`git pull` 把 GitHub 上的提交带到你的电脑上，并把两者合并；这样就没有什么会被丢掉了，`git push` 也就被接受了。
+网页上的改动 W 和本地改动 L 有共同的起点。拉取产生合并提交（merge commit）M 后，M 的历史中既有 W，也有 L。接下来推送时，GitHub 上的分支就能从 W 前进到 M。
 :::
 
-现在拉取。两边都有新提交，所以 Git 会像第 5 课那样创建一个合并提交（merge commit），并在 VS Code 中打开一个 `MERGE_MSG` 标签页，里面的信息是“Merge branch 'main' of https://github.com/your-username/my-page”（合并 https://github.com/your-username/my-page 的 'main' 分支）。关闭这个标签页，拉取就会完成，并显示：
+运行 `git pull`。按第 2 课的合并（merge）设置，Git 可以自动合并这两处改动。VS Code 可能会打开 `MERGE_MSG` 标签页，里面的提交信息类似“Merge branch 'main' of https://github.com/your-username/my-page”（合并 https://github.com/your-username/my-page 的 'main' 分支）。关闭这个标签页接受提交信息，再回到终端（terminal）。如果 Git 已自行完成，直接继续即可。
 
 ```terminal
 $ git pull
@@ -160,7 +163,7 @@ Merge made by the 'ort' strategy.
  1 file changed, 2 insertions(+)
 ```
 
-这两处修改在不同的文件里，所以 Git 自己就把它们合并了，并像第 5 课那样创建了一个合并提交。点击回到终端（terminal），然后推送：
+网页上改的是 `README.md`，本地改的是 `index.html`。Git 能保留两处改动，无需你来取舍。摘要里只提到了 `README.md`，因为本地分支已经有了新增爱好的改动。检查这两个文件，再把合并后的历史推送上去。
 
 ```terminal
 $ git push
@@ -175,7 +178,7 @@ To https://github.com/your-username/my-page.git
    1b84697..22893c9  main -> main
 ```
 
-推送被接受了。下面的图展示了刚才发生的事情：
+下面这张图可以从下往上读。
 
 ```terminal
 $ git log --oneline --graph -4
@@ -187,25 +190,25 @@ $ git log --oneline --graph -4
 * 0399de7 Update README.md
 ```
 
-`origin/HEAD` 标出的是 GitHub 首先显示的分支，这里是 `main`。你可以不用管它。（旧版本的 Git 在这里不会显示它。）
+两条线都从 `0399de7` 出发。左边经过 `2a80ae8`（新增爱好），右边经过 `1b84697`（修改 README），最后在合并提交 `22893c9` 处汇合。现在 `main` 和 `origin/main` 都指向这里。如果还看到 `origin/HEAD`，它是本地对远程仓库默认分支的记录。这里它指向 `origin/main`。这条记录也可能不存在，或者还没更新。
 
 ::: tip
-如果两边改的是同样的几行，`git pull` 就会因为合并冲突（merge conflict）而停下来。第 6 课已经教过你该怎么做：改好文件，运行 `git add`、`git commit`，然后 `git push`。
+如果两边把同几行改成了不同的内容，Git 可能会因为合并冲突（merge conflict）而停下。按[第 6 课的步骤](lesson_06_ZH.html)操作。先看 `git status`，逐一解决冲突，用 `git add FILE` 暂存每个解决了冲突的文件，再用 `git commit` 完成合并。检查结果后再运行 `git push`。
 :::
 
 ::: trouble
-**`Your local changes to the following files would be overwritten by merge`**（你对下列文件的本地修改会被合并覆盖）。你有还没提交的修改，而拉取会覆盖它们。先提交它们，然后再拉取。
+**`Your local changes to the following files would be overwritten by merge`**（合并会覆盖你对下列文件的本地修改）。先停下来，查看 `git status`、`git diff` 和 `git diff --staged`。拿不准的内容另外备份。只提交你确实希望保留在项目里的改动，等工作区干净了再拉取。
 
-**`fatal: Need to specify how to reconcile divergent branches`**（致命错误：需要指定如何协调分叉的分支）。缺少第 2 课中的 `pull.rebase` 设置。运行 `git config --global pull.rebase false`，然后再拉取一次。
+**`fatal: Need to specify how to reconcile divergent branches`**（需要指定如何处理分叉的分支）或 **`Not possible to fast-forward`**（无法快进）。你的[拉取设置](https://git-scm.com/docs/git-pull)可能与本课不同。仅靠快进无法合并两条分叉的历史。如果你在这个练习仓库的 `main` 上，工作区干净，且没有正在进行的合并，可以用 `git pull --no-rebase` 指定本次拉取采用合并方式。如果练习仓库设置为只允许快进，而你想明确允许本次拉取创建合并提交，可以改用 `git pull --no-rebase --ff`。检查结果后再推送。参与共享项目时要遵循团队约定。另见[如何处理分叉的分支](troubleshooting_ZH.html#reconcile)。
 :::
 
 ## 第二份副本：git clone {#clone}
 
-要把 GitHub 上的仓库放到一台电脑上（比如一台新的笔记本电脑），或者要得到别人的项目，你就要**克隆**（clone）它。克隆会下载整个仓库，包括它的完整历史记录，并为你设置好 `origin`。
+要在另一台电脑上开始工作，可以**克隆**（clone）一个你有权读取的仓库。普通的[克隆操作](https://git-scm.com/docs/git-clone)会下载仓库中已经发布的分支历史，设置好 `origin`，再为默认分支创建并切换到对应的本地分支。只存在于第一台电脑上的文件和提交不会被复制过来。GitHub 上的议题和拉取请求讨论也会留在网站上。
 
-要找到任何一个仓库的地址，就在 GitHub 上打开它的页面，点击绿色的 **Code**（代码）按钮，确认选中的是 **HTTPS**，然后复制地址。
+在仓库页面上点击 **Code**（代码），再点击 **HTTPS** 下方地址旁的复制图标。
 
-用你自己的项目来试一试，假装你在第二台电脑上。首先往上走一层文件夹（folder），离开 `my-page`，这样副本就不会跑到它里面去：
+用自己的项目模拟在第二台电脑上工作。先往上走一层，离开 `my-page`，让新副本和原文件夹（folder）并排放置。
 
 ```terminal
 $ cd ..
@@ -213,9 +216,9 @@ $ pwd
 /Users/you
 ```
 
-`cd`（“change directory”，切换目录）会把终端移到另一个文件夹，`..` 的意思是“上一层文件夹”。显示的结果应该是你的主文件夹（home folder），而不是 `my-page`；在 Windows 上是 `/c/Users/you`，在 Linux 上是 `/home/you`。
+`cd` 表示切换目录（change directory），`..` 表示上一级文件夹。现在 `pwd` 应该显示存放 `my-page` 的文件夹。按第 3 课的步骤，它就是你的主文件夹（home folder）。示例显示的是 macOS 上的路径（path）。在 Windows 的 Git Bash 中通常是 `/c/Users/you`，在 Linux 上通常是 `/home/you`。如果仍在 `my-page` 里面，先别继续。
 
-现在开始克隆，把新副本命名为 `my-page-laptop`。输入地址时要换成你自己的用户名：这个框没有**复制**按钮，因为里面写的是 `your-username`。
+把新副本命名为 `my-page-laptop`。下一条命令（command）要用你自己的仓库地址。这个框里有 `your-username`，所以没有**复制**按钮。
 
 ```terminal nocopy
 $ git clone https://github.com/your-username/my-page.git my-page-laptop
@@ -228,7 +231,7 @@ Receiving objects: 100% (46/46), 5.05 KiB | 5.05 MiB/s, done.
 Resolving deltas: 100% (15/15), done.
 ```
 
-看看里面有什么。`cd my-page-laptop` 会把终端移到这个副本里。移动的只是终端：VS Code 左边的文件列表显示的仍然是 `my-page`，而你的提示符（prompt）现在以 `my-page-laptop` 结尾，你的命令（command）就是在那里运行的。
+进入新副本。切换终端所在的文件夹后，VS Code 左边的文件列表仍然显示原来的 `my-page`。如果不确定命令会影响哪个副本，随时可以用 `pwd` 查看。
 
 ```terminal
 $ cd my-page-laptop
@@ -243,9 +246,11 @@ origin	https://github.com/your-username/my-page.git (fetch)
 origin	https://github.com/your-username/my-page.git (push)
 ```
 
-所有东西都在：文件（列出的顺序可能不一样）、全部历史记录，还有已经连接好的 `origin`。如果是在真正的第二台电脑上，你会在 VS Code 中打开这个文件夹，然后照常工作：拉取、修改、提交、推送。
+三个文件应该都在，列出顺序可能不同。把最上面的提交与刚才图中的提交比较一下。两个副本最初指向同一个最新提交，新副本的 `origin` 也已经指向你的 GitHub 仓库。每个副本都有自己的本地分支和暂存区（staging area）。修改其中一个副本，另一个不会自动更新。要共享改动，先在一个副本中提交并推送，再在另一个副本中拉取。
 
-你已经不需要这个副本了。回到你的项目：
+如果真的换了一台电脑，还要在那台电脑上完成[第 2 课的设置](lesson_02_ZH.html)，再用 VS Code 打开克隆得到的文件夹。读取公开仓库不需要写权限，但推送时必须使用有相应权限的账户。需要登录（sign in）时，请按[第 7 课](lesson_07_ZH.html)的步骤操作。
+
+回到原项目，为第 10 课做准备。
 
 ```terminal
 $ cd ../my-page
@@ -253,66 +258,67 @@ $ pwd
 /Users/you/my-page
 ```
 
-你随时都可以删除 `my-page-laptop` 文件夹：它只是一份副本。要删除它，就在文件资源管理器（File Explorer）、访达（Finder）或“文件”（Files）中打开你的主文件夹，把 `my-page-laptop`（不是 `my-page`！）移到回收站或废纸篓。
+你可以保留 `my-page-laptop`。以后若想移除它，先检查有没有需要保留的文件，包括被忽略的文件，以及尚未共享的本地提交。确认它只是多余的副本后，再把这个副本移到回收站或废纸篓。
 
 ::: trouble
-**`fatal: destination path 'my-page-laptop' already exists`**（致命错误：目标路径 'my-page-laptop' 已经存在）。那里已经有一个同名的文件夹了。换一个名字，或者先删除旧文件夹。
+**`fatal: destination path 'my-page-laptop' already exists and is not an empty directory.`**（目标路径 'my-page-laptop' 已经存在，而且不是空目录。）Git 需要一个新文件夹或空文件夹。保留原有内容，另选一个没用过的名字，并在 `git clone` 和随后的 `cd` 中都使用新名字。
 
-**副本跑到了 `my-page` 里面。**你克隆之前没有先运行 `cd ..`。删除这个副本：在 VS Code 的文件列表中，右键点击 `my-page-laptop`，选择 **Delete**（删除）。然后先回到上一层文件夹，再克隆一次。
+**副本跑到了 `my-page` 里面。**先不要在外层项目里运行 `git add .`。在外层项目中用 `pwd` 和 `git status` 检查位置和状态。如果已经暂存了内层文件夹，请先按[嵌套仓库的排查步骤](troubleshooting_ZH.html#embedded)处理。如果还没有暂存，先确认目标位置没有同名文件夹，再用文件管理器把内层文件夹连同隐藏的 `.git` 文件夹整体移到与原项目并列的位置。
 :::
 
 ## 日常流程 {#routine}
 
-有了这一课学到的内容，和 GitHub 一起工作就可以归结为一套简短的流程：
+以下流程适用于已经与 GitHub 上的对应分支配对的本地分支。
 
 ::: figure id=fig-09-1
-日常流程。开始时先拉取，拿到最新的提交。工作时分小步提交。结束时推送，让提交得到备份，别人也能看到它们。
+先确认工作区干净，再拉取。每次完成一小步就暂存并提交，最后推送想要共享的提交。只保存在这台电脑上的内容，请另外备份。
 :::
 
-1. **开始：`git pull`。**拿到上次以来发生的所有变化。
-2. **工作。**编辑文件，然后 `git add` 和 `git commit`，想做多少次都可以。
-3. **结束：`git push`。**把你的提交发送到 GitHub。
+1. **开始工作。**用 `pwd` 和 `git status` 检查所在文件夹和分支。准备好后运行 `git pull`。
+2. **修改文件。**编辑并保存，查看 `git diff`，用 `git add FILE` 暂存选定的文件，运行 `git commit` 前再用 `git diff --staged` 检查一次。
+3. **结束工作。**运行 `git push` 并确认推送成功。推送只会带上所推分支历史中已经提交的工作。
 
-如果你总是在开始前先拉取，推送被拒绝的情况就会很少见。
+你工作时，别人仍然可以推送。如果推送被拒绝，先[查明原因](troubleshooting_ZH.html#sync)。在本课双方各有一个新提交的例子里，拉取并检查合并结果后就可以再推送了。
 
 ## 小结 {#summary}
 
-- `git pull` 把 GitHub 上的新提交带过来，并把它们合并到你的分支。
-- `git status` 只知道 Git 上一次和 GitHub 通信时看到的情况。
-- 当 GitHub 上有你没有的提交时，它会**拒绝推送**。先 `git pull`，再 `git push`。
-- `git clone URL` 会制作一个仓库的完整副本，包括历史记录和 `origin`。
-- `cd FOLDER` 移动终端；`cd ..` 往上走一层文件夹。
+- `git status` 会把本地分支与本地记下的上游分支位置进行比较。
+- `git pull` 先执行获取。按本系列的设置，有新内容时，它接着会快进或合并。
+- 如果两边各自有了新提交，先合并并检查结果，再推送。
+- `git clone URL` 会创建独立的本地仓库，并设置好 `origin`。
+- `cd FOLDER` 改变终端当前所在的文件夹，`cd ..` 则返回上一级。
 
 | 命令 | 作用 |
 |---|---|
-| `git pull` | 把 GitHub 上的新提交带进你的分支 |
-| `git clone URL [FOLDER]` | 把 GitHub 上的仓库复制到一个新文件夹 |
-| `cd FOLDER`、`cd ..` | 把终端移到某个文件夹，或往上走一层 |
+| `git fetch` | 更新本地对远程仓库各分支的记录 |
+| `git pull` | 获取改动并将它们合并到当前分支 |
+| `git clone URL [FOLDER]` | 克隆仓库。目标文件夹名可选，输入命令时不要带上方括号 |
+| `cd FOLDER`、`cd ..` | 切换终端所在的文件夹，或返回上一级 |
 
 ## 自测题 {#quiz}
 
 ```quiz
-? 你在 GitHub 上编辑了一个文件。在你的电脑上，`git status` 显示“Your branch is up to date with 'origin/main'”。为什么？
-- [ ] 在 GitHub 上的编辑失败了
-- [x] 自从你上次推送以来，Git 还没有和 GitHub 通信过，所以 `git status` 用来比较的那份记录 `origin/main` 已经过时了
-- [ ] `git status` 问过 GitHub 了，而 GitHub 上没有新东西
-> `git status` 从来不会去问 GitHub。只有在 Git 和 GitHub 通信时，例如运行 `git pull` 时，`origin/main` 才会更新。
+? 你在 GitHub 的 `main` 上提交了对 README 的修改。本地运行 `git status` 时，为什么仍显示 `main` 和 `origin/main` 一致？
+- [ ] 网页上的修改一定失败了
+- [x] 网页上的修改完成后，本地记录 `origin/main` 还没刷新
+- [ ] `git status` 询问了 GitHub，发现没有新提交
+> 比较时用的是本地记录。获取操作可以刷新这份记录，而本地文件仍保持原样。
 
-? GitHub 拒绝了你的推送，并显示“(fetch first)”（请先获取）。你该怎么做？
-- [ ] 删除 GitHub 上的仓库，然后再推送一次
-- [x] 先 `git pull`，再 `git push`
-- [ ] 一直 `git push`，直到成功为止
-> GitHub 上有你没有的提交。把它们拉取下来，和你的提交合并，然后再推送。
+? 和本课一样，工作区干净，本地 `main` 与 GitHub 的 `main` 各有一个新提交。推送时看到 `(fetch first)`，该怎么办？
+- [ ] 再暂存一次文件
+- [x] 运行 `git pull`，完成合并并检查结果，再运行 `git push`
+- [ ] 不断重复 `git push`
+> 合并后，要推送的历史里就有了双方的提交。重复原来的推送操作无法把它们合并起来。
 
-? `git clone` 会给你什么？
+? 本课中普通的 `git clone` 操作会给你什么？
 - [ ] 只有文件的最新版本
-- [ ] 文件和历史记录，但你必须自己设置 `origin`
-- [x] 文件、全部历史记录，以及已经设置好的 `origin`
-> 克隆得到的是一个完整的仓库，可以直接拉取和推送。
+- [ ] 文件和历史记录，但需要自己设置 `origin`
+- [x] 一个本地仓库，包含已发布的历史记录、工作文件夹和已经设置好的 `origin`
+> 克隆得到的仓库可以获取更新。能够克隆项目，并不自动意味着你有权向它推送。
 
-? 坐下来开始做一个共享的项目时，最好的习惯是什么？
+? 你在共享分支上，工作区干净。准备开始下一项修改时，应该先做什么？
 - [x] 先拉取
 - [ ] 先推送
-- [ ] 重新克隆一次
-> 先拉取，你就能拿到所有人最新的成果，这样你的提交会建立在它们之上，推送也不会被拒绝。
+- [ ] 重新克隆项目
+> 先拉取能让你在已经共享的工作基础上继续修改。你工作期间，别人依然可能推送新提交。
 ```

@@ -4,7 +4,8 @@
 // For each page that exists in Chinese, checks that it matches the English in everything that is
 // not prose: front-matter fields, section ids in order, terminal blocks, file blocks, replay
 // comments, figures and widgets in order, OS tabs, quiz answers, and the number of trouble boxes.
-// Also checks links between the series' pages, and that every figure is drawn. Exits 1 on errors.
+// Also compare inline code and destinations, allowing localised reference URLs.
+// Check same-page and cross-lesson anchors as well as the existence of figures. Exits 1 on errors.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,8 +27,12 @@ function read(lang, f) {
 // The parts of a page that must not change in translation.
 function skeleton(src) {
   const { meta, body } = frontMatter(src)
+  // In this dialect terminal, file and quiz fences are checked separately. Include
+  // the metadata, list items and table cells when comparing inline code.
+  const prose = src.replace(/<!--[\s\S]*?-->|```[\s\S]*?```/g, '')
+  const literals = [...prose.matchAll(/`([^`\n]+)`/g)].map(m => m[1]).sort()
   const lines = body.split('\n')
-  const out = { meta, sections: [], blocks: [], replays: [], figures: [], widgets: [], tabs: [], quiz: [], trouble: 0, links: [] }
+  const out = { meta, literals, sections: [], blocks: [], replays: [], figures: [], widgets: [], tabs: [], quiz: [], trouble: 0, links: [] }
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i]
     let m
@@ -71,14 +76,32 @@ function skeleton(src) {
   return out
 }
 
+function destinations(s) {
+  return s.links.map(({href}) => href.replace(/_ZH\.html/, '_EN.html')
+    .replace('docs.github.com/zh/', 'docs.github.com/en/')
+    .replace('git-scm.com/book/zh/', 'git-scm.com/book/en/')
+    .replace(/\/zh_HANS-CN$/, '').replace('/study-path/zh/', '/study-path/')).sort()
+}
+
 const pages = fs.readdirSync(path.join(ROOT, 'src', 'en')).filter(f => f.endsWith('.md')).sort()
-const builtNames = new Set(pages.map(f => f.replace(/\.md$/, '')))
+const targets = new Map()
+let literals = 0, references = 0
+for (const f of pages) {
+  for (const lang of ['en', 'zh']) {
+    const src = read(lang, f)
+    if (!src) continue
+    const name = f === 'index.md' && lang === 'en' ? 'index.html' : f.slice(0, -3) + '_' + lang.toUpperCase() + '.html'
+    const ids = skeleton(src).sections
+    if (new Set(ids).size !== ids.length) err(lang + '/' + f, 'duplicate anchor')
+    targets.set(name, new Set(ids))
+  }
+}
 for (const f of pages) {
   const langs = only ? [only] : ['en', 'zh']
   const sk = {}
   for (const lang of langs) {
     const src = read(lang, f)
-    if (src == null) { if (lang === 'zh') warn(`zh/${f}`, 'not translated yet'); continue }
+    if (src == null) { err(`${lang}/${f}`, 'missing source'); continue }
     sk[lang] = skeleton(src)
     const s = sk[lang]
     // figures drawn?
@@ -88,13 +111,14 @@ for (const f of pages) {
     }
     // links between the series' pages go to pages that exist, in the same language
     for (const { line, href } of s.links) {
-      const m = href.match(/^([\w-]+?)(?:_(EN|ZH))?\.html(#[\w-]+)?$/)
-      if (!m || /^https?:/.test(href)) continue
-      const [, name, suffix] = m
-      if (name === 'index') continue
-      if (!builtNames.has(name)) { err(`${lang}/${f}:${line}`, `link to ${href}: no such page`); continue }
-      if (suffix && suffix !== lang.toUpperCase()) err(`${lang}/${f}:${line}`, `link to ${href} points to the other language`)
+      const [name, id] = href.split('#')
+      if (!/^(?:[\w-]+\.html)?$/.test(name)) continue
+      if (name && !targets.has(name)) { err(`${lang}/${f}:${line}`, `missing page ${name}`); continue }
+      if (name && name.endsWith('_ZH.html') !== (lang === 'zh')) err(`${lang}/${f}:${line}`, `wrong language ${href}`)
+      const ids = name ? targets.get(name) : new Set(s.sections)
+      if (id && !ids.has(id)) err(`${lang}/${f}:${line}`, `missing anchor ${href}`)
     }
+
     if (f.startsWith('lesson_')) {
       for (const k of ['title', 'lead', 'minutes', 'needs']) if (!s.meta[k]) err(`${lang}/${f}`, `front matter has no ${k}`)
       if (!Array.isArray(s.meta.goals) || !s.meta.goals.length) err(`${lang}/${f}`, 'front matter has no goals')
@@ -104,6 +128,10 @@ for (const f of pages) {
   }
   if (sk.en && sk.zh) {
     const e = sk.en, z = sk.zh, where = `zh/${f}`
+    literals += e.literals.length
+    references += e.links.length
+    if (JSON.stringify(e.literals) !== JSON.stringify(z.literals)) err(where, 'inline code differs from English')
+    if (JSON.stringify(destinations(e)) !== JSON.stringify(destinations(z))) err(where, 'link targets differ from English')
     if (f.startsWith('lesson_')) {
       if (String(e.meta.minutes) !== String(z.meta.minutes)) err(where, `minutes ${z.meta.minutes} (English: ${e.meta.minutes})`)
       if ((e.meta.goals || []).length !== (z.meta.goals || []).length) err(where, `${(z.meta.goals || []).length} goals (English: ${(e.meta.goals || []).length})`)
@@ -127,5 +155,6 @@ for (const f of pages) {
 }
 for (const w of warnings) console.log('warning: ' + w)
 for (const e of errors) console.log('error:   ' + e)
+if (!only) console.log(`${literals} inline code spans and ${references} link targets compared per language`)
 console.log(`${pages.length} pages checked: ${errors.length} error(s), ${warnings.length} warning(s)`)
 process.exit(errors.length ? 1 : 0)

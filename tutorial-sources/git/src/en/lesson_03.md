@@ -2,7 +2,7 @@
 title: Your first repository
 lead: Make a folder for your project, turn it into a Git repository, write a small web page and save your first snapshot of it.
 minutes: 40
-needs: Lesson 2 (Git and VS Code installed, your name and email set)
+needs: Lesson 2 (Git and VS Code installed, your public name and GitHub noreply address ready)
 goals:
   - Open a project folder in VS Code and find your way in the terminal
   - Turn the folder into a Git repository with `git init`
@@ -13,20 +13,25 @@ goals:
 
 ## Make a folder for your project {#folder}
 
-Your project is a small personal web page. It lives in a folder called `my-page`.
+Your project is a small personal web page. Give it a new folder called `my-page`. If a folder
+with that name already exists, check its contents. Leave an unrelated project alone. You can
+create an empty `my-page` folder in a different location and use that path throughout the lessons.
 
 ::: where vscode
 1. Open the **File** menu and click **Open Folder...**.
-2. In the window that appears, go to your home folder, the folder with your user name:
+2. In the window that appears, go to your home folder. This is where your computer normally
+   keeps your personal files.
    - Windows: click in the address bar at the top of the window, type `%USERPROFILE%` and press
      <kbd>Enter</kbd>.
    - macOS: press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>.
    - Linux: click **Home** in the list on the left.
-3. Make a new folder there called `my-page`: click **New folder** (on a Mac, **New Folder**; on
-   Linux, the folder icon with a plus sign), type `my-page` and confirm.
+3. Choose **New folder** (on a Mac, **New Folder**), type `my-page` and confirm. On Linux, look
+   for a folder icon with a plus sign. You can also create the folder in your file manager.
 4. Select `my-page` and click **Open** (on Windows, **Select Folder**).
-5. VS Code asks: "Do you trust the authors of the files in this folder?" You are the author, so
-   click **Yes, I trust the authors**.
+5. VS Code may ask “Do you trust the authors of the files in this folder?” For the empty
+   folder you created, click **Yes, I trust the authors**. Leave any option to trust the whole
+   parent folder unticked. If you see unfamiliar files, check what you opened before
+   [trusting the folder](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
 6. Open a terminal: **Terminal** > **New Terminal**.
 :::
 
@@ -35,16 +40,17 @@ mkdir -p ~/my-page
 @cd ~/my-page
 -->
 
-The terminal opens inside your project folder. To check where you are, type `pwd` ("print
-working directory"):
+A new terminal normally starts in the project folder. Check with `pwd`, short for “print working
+directory”.
 
 ```terminal
 $ pwd
 /Users/you/my-page
 ```
 
-The answer is the path to your folder. It starts with your home folder, so yours looks a little
-different: on Windows it looks like `/c/Users/you/my-page`, on Linux like `/home/you/my-page`.
+The answer is the path to your folder. In Git Bash on Windows it might look like
+`/c/Users/you/my-page`, and on Linux like `/home/you/my-page`. If it points elsewhere, check
+the folder you opened and choose **Terminal** > **New Terminal** again.
 
 Now type `ls` ("list") to see what is in the folder:
 
@@ -52,12 +58,12 @@ Now type `ls` ("list") to see what is in the folder:
 $ ls
 ```
 
-Nothing is printed, because the folder is empty. That will change soon.
+There is no output in this example. By default `ls` skips names starting with a dot, so hidden
+files may still be present.
 
 ::: tip
-`pwd` and `ls` are the two commands to type whenever you are not sure where you are. Most
-mistakes in the terminal happen because a command ran in a different folder from the one you
-meant.
+Before creating files, run `pwd` to check the path and `ls` to recognise the contents. If you
+expected an empty folder and see someone else’s files, stop and open the correct folder.
 :::
 
 ## Turn the folder into a repository {#init}
@@ -82,7 +88,8 @@ $ git init
 Initialized empty Git repository in /Users/you/my-page/.git/
 ```
 
-On Windows, Git writes the same path the Windows way: `C:/Users/you/my-page/.git/`.
+Git for Windows may display the same location as `C:/Users/you/my-page/.git/`. The final `.git`
+is inside the folder you chose.
 
 `git init` ("initialise") turns the folder into a **repository**: a folder whose history Git
 keeps. You only do this once per project.
@@ -95,14 +102,13 @@ $ ls -a
 .  ..  .git
 ```
 
-(`.` means "this folder" and `..` means "the folder above it". Ignore them. In Git Bash on
-Windows, folder names end in `/`: `./  ../  .git/`.) You never need to
-open or change anything inside `.git`. VS Code hides it from its file list so you cannot delete it
-by accident.
+`.` means “this folder” and `..` means “the folder above it”. Some terminals mark folder names
+with `/`, giving `./  ../  .git/`. VS Code usually hides `.git` from its Explorer. Let Git look
+after what is inside it.
 
 ::: pitfall
-Deleting the `.git` folder deletes your whole history. Your files stay, but Git forgets every
-snapshot.
+Keep `.git` in place, even if you started in the wrong folder. It can hold the only copy of
+your local history. Copying just the visible files leaves those snapshots behind.
 :::
 
 Ask Git again:
@@ -116,14 +122,18 @@ No commits yet
 nothing to commit (create/copy files and use "git add" to track)
 ```
 
-This time Git answers properly. "On branch main" is the name of your project's main line (you
-set it in Lesson 2; branches come in Lesson 5). "No commits yet" means there are no snapshots so
-far. Git calls a snapshot a **commit**.
+“On branch main” tells you the name of the current line of work, `main`. Lesson 5 explains
+branches. “No commits yet” means this repository has no saved snapshot on that branch yet.
+Git calls the record of a snapshot a **commit**.
+
+If your new practice repository says `master` instead, see the
+[branch name instructions](troubleshooting_EN.html#old-git). The setting from Lesson 2
+affects newly created repositories. Changing it later leaves existing branches alone.
 
 ::: trouble
 **`git init` says "Reinitialized existing Git repository".** A repository was already there.
-If you simply repeated `git init` in your new `my-page` folder, you can continue. If this
-surprises you, pause and check the paths as described below. Leave `.git` alone. It may
+If this is your new `my-page` folder and you simply repeated `git init`, you can continue. If
+this surprises you, pause and check the paths as described below. Leave `.git` alone. It may
 contain earlier work.
 
 **The path in the `git init` message points outside `my-page`.** Stop before running `git add`
@@ -135,21 +145,22 @@ folder or any other unexpected folder, follow the
 
 ## Write your web page {#page}
 
-A web page is a text file whose name ends in `.html`.
+Our web page is a plain text file called `index.html`. A browser reads its HTML and displays a
+heading and a paragraph. For now you will view it on your own computer.
 
 ::: where vscode
 1. In the file list on the left (the **Explorer**), hover over the `MY-PAGE` heading and click the
-   **New File...** icon (a page with a plus sign). If you do not see the file list, click the top
-   icon (two sheets of paper) in the narrow bar on the far left.
-2. Type the name `index.html` and press <kbd>Enter</kbd>. The file opens in the editor.
-3. Click **Copy** on the box below, click in the empty file in VS Code, and paste with
-   <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>Cmd</kbd>+<kbd>V</kbd> on a Mac). With Auto Save on
-   (Lesson 2), VS Code saves it for you.
+   **New File...** icon (a page with a plus sign). To show the file list, press
+   <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on a Mac).
+2. Type `index.html` in lower case and press <kbd>Enter</kbd>. The file opens in the editor.
+3. Click **Copy** on the file box below. Click in the empty file and paste with
+   <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>Cmd</kbd>+<kbd>V</kbd> on a Mac). Press
+   <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) to save immediately.
 :::
 
 ::: tip
-Paste file contents rather than type them. As you type HTML, VS Code adds closing tags such as
-`</p>` for you, so typing a whole line yourself leaves an extra one.
+Pasting the whole example helps keep the file in step with later lessons. If you type HTML,
+VS Code may add closing tags such as `</p>` automatically. Check for duplicates.
 :::
 
 ```file index.html
@@ -166,12 +177,13 @@ Paste file contents rather than type them. As you type HTML, VS Code adds closin
 </html>
 ```
 
-You do not need to know HTML for this series. The lines that matter are `<h1>`, a heading, and
-`<p>`, a paragraph.
+You do not need to know HTML. The `<h1>` line creates the heading and the `<p>` line creates a
+paragraph. Keep the sample text for now so you can compare your output with later lessons.
 
-Want to see it as a web page? In the Explorer, right-click `index.html` and choose **Reveal in File
-Explorer** (Windows), **Reveal in Finder** (macOS) or **Open Containing Folder** (Linux). Then
-double-click `index.html`: it opens in your web browser.
+To preview the file, right-click `index.html` in the Explorer. Choose **Reveal in File Explorer**
+(Windows), **Reveal in Finder** (macOS) or **Open Containing Folder** (Linux). Double-click
+`index.html`. If it opens in an editor, open the file from your browser instead. You should
+see “Hello, I'm learning Git!” and one paragraph. The page is still local.
 
 ## Ask Git what it sees {#status}
 
@@ -191,14 +203,15 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-Git has noticed the new file, but it is **untracked**: Git sees it and is not looking after it
-yet. Notice that Git tells you what to do next, in brackets. `git status` often does that; when in
-doubt, run it and read the hints.
+Git lists `index.html` under “Untracked files”. An **untracked** file exists in the folder,
+but Git has no version of it prepared for the next snapshot. Notice the hint in brackets. When
+in doubt, run `git status` and read both the headings and the filenames.
 
 ::: trouble
-**On a Mac, `git status` also lists `.DS_Store`.** It is a hidden file that Finder made. Type the
-two commands of "On a Mac, one more setting" in [Lesson 2, Step 6](lesson_02_EN.html#defaults),
-then run `git status` again: `.DS_Store` is no longer listed.
+**On a Mac, `git status` also lists `.DS_Store`.** Finder can create this hidden file. Leave it
+out of the snapshot. See [Lesson 2, Step 6](lesson_02_EN.html#defaults) for the optional
+ignore setting. Run `git status` again to check. If you leave it untracked, it may still appear after you commit.
+The next command adds only `index.html`.
 :::
 
 ## Choose what goes into the snapshot: git add {#add}
@@ -209,7 +222,7 @@ Saving a snapshot takes two steps. First you choose what goes into it:
 $ git add index.html
 ```
 
-No output means it worked. Ask Git again:
+A successful `git add` is usually silent. Check what it did.
 
 ```terminal
 $ git status
@@ -222,25 +235,46 @@ Changes to be committed:
 	new file:   index.html
 ```
 
-`index.html` has moved to "Changes to be committed". Git calls this place the **staging area**:
-the things you have chosen for your next snapshot.
+`index.html` now appears under “Changes to be committed”. Git has prepared the version you
+saved on disk at the time you ran `git add`. The **staging area** (also called the index)
+describes the next snapshot. Editing a file again leaves its staged version as it was until you
+add the file again. See [how Git adds file contents](https://git-scm.com/docs/git-add).
 
 ::: analogy
-Think of a group photo. `git add` asks people to step into the picture. `git commit` takes the
-photo. Anyone who has not stepped in is not in the photo, even if they are in the room.
+Think of assembling a photo album. `git add` places a particular print on a page. Editing the
+original picture later does not change the print. `git commit` saves the album as assembled.
 :::
 
-Why two steps? Because you often change several files but want to save them as separate,
-meaningful snapshots, a few at a time. For now, you will always add, then commit.
+Suppose you fix a title in one file and start an unfinished draft in another. Add only the
+file with the title fix. In the next commit, files Git already tracks keep their
+previously committed versions unless you have staged changes to them. The new draft can wait.
 
 ::: trouble
-**`fatal: pathspec 'index.html' did not match any files`.** Git cannot find a file with that name
-here. Check the spelling with `ls`. If `ls` does not show `index.html`, the file was saved in
-another folder or under another name: look at the file's name in VS Code's tab and in the
-Explorer.
+**`fatal: pathspec 'index.html' did not match any files`.** Check the folder with `pwd` and the
+spelling with `ls`. Compare with the name in the Explorer, including capitals and any extra
+extension such as `.txt`. Save the file in the right folder, then try again.
+
+**A warning mentions `LF` and `CRLF`.** Those are two ways to mark the end of a line. Check
+`git status` to see whether the file was staged and read the
+[explanation of the warning](troubleshooting_EN.html#crlf).
 :::
 
 ## Take the snapshot: git commit {#commit}
+
+Before your first commit, check that “Changes to be committed” contains only `index.html`.
+Then check the name and address Git will record.
+
+- If you kept a different global identity in Lesson 2, set this project’s identity here.
+  Inside `my-page`, type `git config user.name "Your Name"` with your chosen public name,
+  then `git config user.email "YOUR_NOREPLY_ADDRESS"` with the exact address from
+  [Lesson 2, Step 5](lesson_02_EN.html#identity). Replace both placeholders. Leaving out
+  `--global` makes these settings local to this repository.
+- Run `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` in this folder. The first
+  shows who wrote the work and the second who records the commit. Here both should show your
+  chosen name and `noreply` address, followed by time information. If either looks wrong, stop
+  and correct it before committing. See [Git’s identity checks](https://git-scm.com/docs/git-var).
+
+Once the staged file and both identities look right, save the snapshot.
 
 ```terminal
 $ git commit -m "Add my first web page"
@@ -249,17 +283,19 @@ $ git commit -m "Add my first web page"
  create mode 100644 index.html
 ```
 
-`git commit` takes the snapshot; `-m` ("message") gives it a short description. Every commit
-needs a message. Write it as an instruction that says what the commit does, like "Add my first
-web page".
+`git commit` saves the snapshot locally. The `-m` option supplies the message. Use a short
+instruction such as “Add my first web page”. It helps someone scanning the history see the
+purpose of this change. Nothing has been sent to GitHub.
 
 What the answer means:
 
-- `main` is the branch the commit was added to. `root-commit` means it is the very first one.
-- `c50e3a0` is the commit's **hash**, its unique name. Yours will be different: it is calculated
-  from the content, your name and the exact time.
-- `1 file changed, 11 insertions(+)`: one file, eleven new lines.
-- `create mode 100644 index.html`: a new file. You can ignore the number.
+- `main` is the current branch. `root-commit` means this commit has no earlier commit as a
+  parent. It starts this history.
+- `c50e3a0` is a short form of this commit’s **hash**, an identifier Git calculates from the
+  commit record. That record includes the snapshot it points to, the message, author and
+  committer details, timestamps and any parent identifiers. Expect your own hash to differ.
+- `1 file changed, 11 insertions(+)` means one new file containing eleven lines here.
+- `create mode 100644 index.html` means Git recorded a new regular file without the executable bit.
 
 Check the status once more:
 
@@ -269,19 +305,25 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-"Working tree clean" means that your files are exactly as in your last snapshot. This is the
-calm state to aim for at the end of each piece of work. ("Working tree", and in some hints
-"working directory", is Git's name for your working folder: the files you see and edit.)
+The **working folder** is what Git calls the “working tree”. Here “working tree
+clean” means `git status` reports no staged changes, no unstaged changes to tracked files and
+no untracked files to show. Ignored files may still exist. An edit you have not saved in the
+editor is also invisible to Git. A clean status tells you nothing about whether you have sent
+your commits to GitHub.
 
 ::: trouble
-**`Author identity unknown` and "Please tell me who you are".** Git does not know your name and
-email yet. Do Step 5 of Lesson 2, then run the `git commit` command again.
+**`Author identity unknown` and “Please tell me who you are”.** Git could not determine the
+details it needed. Check the name and email as described above, then run `git status`. If the
+correct file is still staged, retry the `git commit` command above. If the commit succeeded with the wrong address,
+keep it local and see [how to correct the author](troubleshooting_EN.html#identity).
 
-**I typed `git commit` without `-m`, and a tab called `COMMIT_EDITMSG` opened in VS Code.** Git is
-asking you for the message. Type it on the first line, save the file, and close the tab. The
-commit is made when the tab closes. To give up, close the tab without typing anything.
+**I ran `git commit` without `-m` and VS Code opened `COMMIT_EDITMSG`.** Type your message on
+the first line, save and close that tab. Check the terminal for the result. With the default
+settings in this lesson, closing it with an empty message cancels the commit.
 
-**`nothing added to commit`.** You skipped `git add`. Run `git add index.html`, then commit.
+**`nothing added to commit`.** Git has no staged change to save. Check `git status`. If
+`index.html` is the new file you meant to include, run `git add index.html`, check the status
+again and then commit.
 :::
 
 ## Read your history: git log {#log}
@@ -295,17 +337,19 @@ Date:   Wed Nov 4 10:11:00 2026 +0000
     Add my first web page
 ```
 
-`git log` lists your commits, newest first. Each one shows:
+By default `git log` starts from your current commit and shows the history leading up to it.
+Here you have just one entry.
 
-- `commit` and the full hash. Git usually shows only the first seven characters, as in
-  `c50e3a0`.
-- `(HEAD -> main)`: this is the commit you are on now, at the tip of `main`. Lesson 5 explains it.
-- `Author` and `Date`: who made the commit and when.
-- The message, indented.
+- `commit` introduces the full hash. The shorter `c50e3a0` in the earlier output is its prefix.
+  Git can show more characters if two identifiers start with the same prefix.
+- `(HEAD -> main)` points out the current tip of `main`. Lesson 5 explains the labels.
+- `Author` and `Date` show the recorded author and author date. Check your own details here
+  privately, especially the email address.
+- The indented line is your message.
 
 ::: tip
-When the history is longer than your screen, `git log` shows one screenful at a time and waits.
-Press <kbd>Space</kbd> to see more, and <kbd>q</kbd> to quit and get your prompt back.
+If `git log` opens a page viewer, press <kbd>Space</kbd> to read more and <kbd>q</kbd> to
+quit. If the terminal prompt is already back, there is no viewer to close.
 :::
 
 ## The three places your work can be {#areas}
@@ -313,32 +357,35 @@ Press <kbd>Space</kbd> to see more, and <kbd>q</kbd> to quit and get your prompt
 You have now met the three places Git thinks about:
 
 ::: figure id=fig-03-1
-The three areas. You edit files in your **working folder**. `git add` copies changes into the
-**staging area**, where you collect what goes into the next snapshot. `git commit` saves
-everything in the staging area as a new commit in the **repository**, inside the `.git` folder.
+You edit and save files in the **working folder**. `git add` updates the version of a file in
+the **staging area**. `git commit` records the prepared snapshot in the **repository**. The
+working file stays where it is throughout.
 :::
 
 | Place | What it holds | How things get there |
 |---|---|---|
-| Working folder | Your files, as you see them in VS Code | You edit them |
-| Staging area | The changes chosen for the next commit | `git add` |
-| Repository | Every commit you made | `git commit` |
+| Working folder | Files as saved on disk | Edit and save |
+| Staging area | The version of the project prepared for the next commit | Update it with `git add` |
+| Repository | Recorded snapshots and their history | Save with `git commit` |
 
-`git status` tells you what is in each place right now. Try it below: click the buttons in any
-order, and watch where `index.html` is and what `git status` says.
+The staging area normally still describes the snapshot just committed. What becomes empty
+is the list of **changes** waiting to be committed. [Git status](https://git-scm.com/docs/git-status)
+compares the prepared snapshot with the last commit and checks for further edits on disk.
+The model below shows only pending changes in its middle column.
 
 ::: widget name=three-areas
-A small model of your repository with one file. Try **Edit index.html**, then **git commit**
-without **git add** first; then edit the file again *after* adding it. The `git status` text is
-exactly what Git prints in each situation.
+This demo uses one file and leaves your real project alone. First try **git commit** before
+adding anything. Then click **git add index.html**, **Edit index.html** and **git commit** in
+that order. Which version was committed? The first commit records version 1. Version 2 is
+still in the working folder. Look for `Changes not staged for commit` in the status.
 :::
 
 ## What you learned {#summary}
 
 - `git init` turns a folder into a repository, once per project. The history lives in `.git`.
-- Saving a snapshot takes two steps: `git add` chooses, `git commit -m "..."` saves.
+- `git add` prepares the version you chose. `git commit -m "..."` saves the prepared snapshot.
 - `git status` shows what Git sees and hints at what to do next. Run it often.
-- `git log` lists your commits, newest first.
+- `git log` follows the history from your current commit.
 
 | Command | What it does |
 |---|---|
@@ -346,34 +393,34 @@ exactly what Git prints in each situation.
 | `ls`, `ls -a` | Lists the files in the folder (`-a`: hidden ones too) |
 | `git init` | Turns the current folder into a repository |
 | `git status` | Shows what has changed and what is staged |
-| `git add FILE` | Puts a file's changes into the staging area |
-| `git commit -m "MESSAGE"` | Saves the staged changes as a commit |
-| `git log` | Lists the commits (press <kbd>q</kbd> to quit) |
+| `git add FILE` | Stages the version saved on disk now |
+| `git commit -m "MESSAGE"` | Records the prepared snapshot with a message |
+| `git log` | Shows the current history (press <kbd>q</kbd> to exit a page viewer) |
 
 ## Check yourself {#quiz}
 
 ```quiz
-? You see `fatal: not a git repository`. What is the most likely reason?
+? Before the first `git init` in your new folder, why does `git status` say `fatal: not a git repository`?
 - [ ] Git is not installed
-- [x] The terminal is in a folder that is not a repository
+- [x] Git found no repository here or in the parent folders it checked
 - [ ] The repository is broken
-> It almost always means the terminal is in the wrong folder. Check with `pwd`, then open your project folder.
+> This is expected for a new project outside any repository. For an existing project, first use `pwd` to make sure you opened the right folder.
 
-? You created `about.html` and committed straight away with `git commit -m "Add about page"`. Git says "nothing added to commit". Why?
+? Starting from a clean state, you create only `about.html` and immediately try `git commit -m "Add about page"`. Why does Git say “nothing added to commit”?
 - [ ] The message was too short
-- [x] You did not `git add about.html` first, so nothing was in the staging area
+- [x] You had no staged changes and had not run `git add about.html`
 - [ ] New files must be committed with `git init`
-> A commit saves what is in the staging area. Add the file first, then commit.
+> The new file is untracked. Stage it, check the list and then commit.
 
-? What does "working tree clean" mean?
+? What does “working tree clean” mean after this first commit?
 - [ ] The `.git` folder is empty
 - [ ] Every file has been deleted
-- [x] Your files are exactly as they were in the last commit
-> Nothing has changed since your last snapshot, and nothing is waiting in the staging area.
+- [x] Git reports no pending changes in the project
+> There are no staged changes, no changes to tracked files and no untracked files shown. An ignored file could still exist.
 
 ? Why is your commit hash different from the one in this lesson?
 - [ ] Your Git is a different version
-- [x] The hash is calculated from the content, the author and the exact time, so every commit gets its own
+- [x] The author details and timestamps are part of the commit record, and yours will usually differ
 - [ ] You made a mistake
-> Hashes are unique names. Two people making "the same" commit at different times get different hashes.
+> The hash depends on the whole record. A different timestamp can change it even if the files contain identical text.
 ```

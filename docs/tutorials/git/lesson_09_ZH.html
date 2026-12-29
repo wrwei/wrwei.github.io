@@ -1,17 +1,22 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>第 9 课：在两个地方工作：拉取、推送、克隆 — 一步一步学 Git 与 GitHub</title>
-<meta name="description" content="把 GitHub 上的修改带到你的电脑上，处理被 GitHub 拒绝的推送，再用 git clone 给你的项目做第二份副本。">
+<meta name="description" content="在 GitHub 上编辑 README，把改动取回本地，再处理一次被拒绝的推送。最后，试着用另一份项目副本工作。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../ai/assets/favicon.svg">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body data-lesson="9" data-lessons="11">
-<div id="progress-bar"></div>
+<a href="#main" class="skip">跳到正文</a><div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">Git 与 GitHub</a><span class="sep">/</span><span class="crumb crumb-now">第 9 课</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">第 9 课 / 共 11 课</button><div class="dropdown-menu"><a href="lesson_01_ZH.html"><span class="dd-n">1</span>Git 和 GitHub 是什么？<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="lesson-menu" aria-expanded="false" aria-label="课程 · 第 9 课 / 共 11 课"><span class="full-label">第 9 课 / 共 11 课</span><span class="short-label">课程</span></button><div class="dropdown-menu" id="lesson-menu"><a href="index_ZH.html">全部课程</a><a href="lesson_01_ZH.html"><span class="dd-n">1</span>Git 和 GitHub 是什么？<span class="dd-done" data-lesson="1"></span></a>
 <a href="lesson_02_ZH.html"><span class="dd-n">2</span>安装与设置<span class="dd-done" data-lesson="2"></span></a>
 <a href="lesson_03_ZH.html"><span class="dd-n">3</span>你的第一个仓库<span class="dd-done" data-lesson="3"></span></a>
 <a href="lesson_04_ZH.html"><span class="dd-n">4</span>保存改动，回顾历史<span class="dd-done" data-lesson="4"></span></a>
@@ -19,42 +24,39 @@
 <a href="lesson_06_ZH.html"><span class="dd-n">6</span>从容应对合并冲突<span class="dd-done" data-lesson="6"></span></a>
 <a href="lesson_07_ZH.html"><span class="dd-n">7</span>把项目放到 GitHub 上<span class="dd-done" data-lesson="7"></span></a>
 <a href="lesson_08_ZH.html"><span class="dd-n">8</span>用 GitHub Pages 发布网页<span class="dd-done" data-lesson="8"></span></a>
-<a href="lesson_09_ZH.html" class="active"><span class="dd-n">9</span>在两个地方工作：拉取、推送、克隆<span class="dd-done" data-lesson="9"></span></a>
+<a href="lesson_09_ZH.html" class="active" aria-current="page"><span class="dd-n">9</span>在两个地方工作：拉取、推送、克隆<span class="dd-done" data-lesson="9"></span></a>
 <a href="lesson_10_ZH.html"><span class="dd-n">10</span>拉取请求<span class="dd-done" data-lesson="10"></span></a>
 <a href="lesson_11_ZH.html"><span class="dd-n">11</span>撤销与修正错误<span class="dd-done" data-lesson="11"></span></a><div class="dd-sep"></div><a href="cheatsheet_ZH.html"><span class="dd-n">&#9670;</span>速查表</a>
 <a href="troubleshooting_ZH.html"><span class="dd-n">&#9670;</span>问题排查</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>目录</button>
   <a href="lesson_09_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#why"><span class="num">1</span><span class="side-t">为什么要拉取？</span></a><a href="#web-edit"><span class="num">2</span><span class="side-t">在 GitHub 上做的修改</span></a><a href="#diverged"><span class="num">3</span><span class="side-t">两边都有修改时</span></a><a href="#clone"><span class="num">4</span><span class="side-t">第二份副本：git clone</span></a><a href="#routine"><span class="num">5</span><span class="side-t">日常流程</span></a><a href="#summary"><span class="num">6</span><span class="side-t">小结</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测题</span></a></nav>
+<aside id="sidebar"><div class="sidebar-label">本页内容</div><nav aria-label="本页内容"><a href="#why"><span class="num">1</span><span class="side-t">为什么要拉取？</span></a><a href="#web-edit"><span class="num">2</span><span class="side-t">在 GitHub 上做的修改</span></a><a href="#diverged"><span class="num">3</span><span class="side-t">两边都有修改时</span></a><a href="#clone"><span class="num">4</span><span class="side-t">第二份副本：git clone</span></a><a href="#routine"><span class="num">5</span><span class="side-t">日常流程</span></a><a href="#summary"><span class="num">6</span><span class="side-t">小结</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测题</span></a></nav>
 <div class="sidebar-label">遇到困难？</div><div class="side-links"><a href="troubleshooting_ZH.html">问题排查</a><a href="cheatsheet_ZH.html">速查表</a></div></aside>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">一步一步学 Git 与 GitHub</div>
       <h1 class="module-title"><span class="title-n">第 9 课</span>在两个地方工作：拉取、推送、克隆</h1>
-      <p class="module-lead">把 GitHub 上的修改带到你的电脑上，处理被 GitHub 拒绝的推送，再用 git clone 给你的项目做第二份副本。</p>
+      <p class="module-lead">在 GitHub 上编辑 README，把改动取回本地，再处理一次被拒绝的推送。最后，试着用另一份项目副本工作。</p>
       <div class="hero-chips"><span class="chip chip-time">&#9201; 40 分钟</span><span class="chip chip-needs">开始之前：第 7 课和第 8 课（<code>my-page</code> 已经放在 GitHub 上）</span></div>
     </div>
-<section class="goals"><h3 class="goals-h">在本课中，你将</h3><ul><li>用 <code>git pull</code> 把 GitHub 上的新提交带到你的电脑上</li><li>理解 GitHub 为什么有时会拒绝推送，并解决这个问题</li><li>用 <code>git clone</code> 得到任意一个仓库的副本</li><li>遵循日常流程：拉取、工作、提交、推送</li></ul></section>
+<section class="goals"><h3 class="goals-h">在本课中，你将</h3><ul><li>用 <code>git pull</code> 把 GitHub 上的提交整合到当前分支</li><li>解释推送为什么会被拒绝，并把两边的改动合到一起</li><li>用 <code>git clone</code> 在本地创建一份独立的仓库副本</li><li>掌握与他人共享改动的日常流程</li></ul></section>
 <div class="content">
 <span class="section-anchor" id="why"></span>
 <div class="section-header"><span class="section-num">1</span><h2>为什么要拉取？</h2></div>
-<p>在第 7 课中，你用 <code>git push</code> 把提交（commit）发送到了 GitHub。不过，GitHub 上的提交也可能不是从你的电脑来的：</p>
-<ul>
-<li>你在 GitHub 网站上编辑了一个文件；</li>
-<li>你在另一台电脑上工作，并从那里推送（push）；</li>
-<li>和你一起工作的人推送了他们的成果。</li>
-</ul>
-<p>用 <code>git pull</code> 拉取（pull），就能把这些提交带到你的电脑上。第一种情况你会亲手试一试，一个人扮演两个角色，从中也能看懂另外两种情况是怎么回事。</p>
+<p>在第 7 课中，你用 <code>git push</code> 把提交（commit）推送（push）到了 GitHub。即使你没有动过这台电脑上的文件，GitHub 上的分支（branch）也可能发生变化。你可能在网站上编辑了文件，从另一台电脑推送了提交，或者和别人共用一个分支，对方推送了自己的工作成果。</p>
+<p>只用一台电脑也能试一试。在 VS Code 中打开 <code>my-page</code>，先运行 <code>git status</code> 检查。你应该在 <code>main</code> 上，工作区干净，也没有等待推送的提交。如果还有没做完的工作，请先保存并检查，再继续本课。</p>
+<p>第 7 课中的 <code>git push -u origin main</code> 把本地的 <code>main</code> 和远程仓库（remote）<code>origin</code> 上的 <code>main</code> 配成了一对。本地分支跟踪的那个分支叫做<strong>上游分支</strong>（upstream）。这样，在本地 <code>main</code> 上用 <code>git pull</code> 拉取（pull）时，Git 就知道该到哪里查找改动了。</p>
 <span class="section-anchor" id="web-edit"></span>
 <div class="section-header"><span class="section-num">2</span><h2>在 GitHub 上做的修改</h2></div>
-<p>GitHub 允许你直接在浏览器里编辑文件。用这个功能给你的 README 加一行：</p>
+<p>用 <a href="https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files" target="_blank" rel="noopener">GitHub 的文件编辑器</a>给 README 添加一个链接。</p>
 <div class="where where-github"><div class="where-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>在 GitHub 上</span></div>
 <ol>
-<li>在你的仓库（repository）页面上，点击文件列表中的 <code>README.md</code>。</li>
-<li>在文件的右上角，点击铅笔图标来编辑它。</li>
-<li>在末尾加一个空行，然后加上下面这一行，其中的用户名换成你自己的：<code>See it live: https://your-username.github.io/my-page/</code></li>
-<li>点击 <strong>Commit changes...</strong>（提交更改）。会打开一个框，里面已经填好了一条提交信息“Update README.md”（更新 README.md）。不用改它。选择直接提交到 <code>main</code> 分支（branch），而不是提交到新分支，然后点击 <strong>Commit changes</strong>。</li>
+<li>在 <code>my-page</code> 的仓库（repository）页面上，确认选中的分支是 <code>main</code>。点击文件列表中的 <code>README.md</code>。</li>
+<li>在文件视图的右上角，点击铅笔图标。</li>
+<li>在文件末尾加一个空行，再加上 <code>See it live: https://your-username.github.io/my-page/</code>。把 <code>your-username</code> 换成你的 GitHub 用户名。</li>
+<li>点击 <strong>Commit changes...</strong>（提交更改）。用 <code>Update README.md</code>（更新 README.md）作为提交信息。在这个练习仓库里，选择直接提交到 <code>main</code>，再点击 <strong>Commit changes</strong>（提交更改）。确认 GitHub 上已经显示了新加的那一行。</li>
 </ol>
 </div>
 <!-- replay:
@@ -66,13 +68,13 @@ My first project with Git and GitHub: a small personal web page.
 See it live: https://your-username.github.io/my-page/
 EOF
 -->
-<p>你刚刚在 GitHub 上做了一次提交。你的电脑上还没有它：在 VS Code 中看看 <code>README.md</code>，新加的那一行并不在。现在问问 Git：</p>
+<p>回到 VS Code，看看 <code>README.md</code>。本地文件里还没有新加的那一行。Git 知道这次修改吗？</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git status">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
 Your branch is up to date with 'origin/main'.
 
 nothing to commit, working tree clean</span></code></pre></div>
-<p>“Up to date”（一致）？其实不然。<code>git status</code> 是拿你的分支和 <code>origin/main</code> 比较，而 <code>origin/main</code> 是你的电脑对 GitHub 上 <code>main</code> 所在位置的<strong>记录</strong>。这份记录只有在 Git 和 GitHub 通信时才会刷新，而自从你上次推送以来，Git 还没有和 GitHub 通信过。所以 <code>git status</code> 还无从知道这个新提交。（如果你看到的已经是“Your branch is behind ‘origin/main’ by 1 commit”，也就是你的分支落后 ‘origin/main’ 1 个提交，那说明 VS Code 已经在后台替你和 GitHub 通信过了。这没关系：继续运行 <code>git pull</code> 就行。）</p>
-<p><code>git pull</code> 会和 GitHub 通信，更新这份记录，并把新提交带进你的分支：</p>
+<p>“Your branch is up to date with ‘origin/main’”（你的分支与 ‘origin/main’ 一致）表示你的 <code>main</code> 和 <code>origin/main</code> 一致。后者叫作<strong>远程跟踪分支</strong>（remote-tracking branch），是 Git 在本地记下的 <code>origin</code> 上 <code>main</code> 的位置。你在网页上修改文件后，这份记录还没有刷新，所以两者依然一致。<code>git status</code> 只比较本地的记录，不会去询问 GitHub。</p>
+<p>如果已经看到“Your branch is behind ‘origin/main’ by 1 commit”（你的分支落后于 ‘origin/main’ 1 个提交），可能是 VS Code 已在后台<strong>获取</strong>（fetch）了这个提交。获取操作会更新 <code>origin/main</code>，本地的 <code>main</code> 和正在编辑的文件则保持原样。无论是哪种情况，接下来都运行 <code>git pull</code>。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">remote: Enumerating objects: 5, done.
 remote: Counting objects: 100% (5/5), done.
 remote: Compressing objects: 100% (3/3), done.
@@ -84,16 +86,19 @@ Updating a478f84..0399de7
 Fast-forward
  README.md | 2 ++
  1 file changed, 2 insertions(+)</span></code></pre></div>
-<p>前几行是 Git 在下载这个提交。<code>a478f84..0399de7 main -&gt; origin/main</code> 表示那份记录被更新了。接着是 <code>Fast-forward</code>（快进）：你的 <code>main</code> 向前移到新提交上，就像第 5 课里的合并（merge）那样。在 VS Code 中看看 <code>README.md</code>：新的那一行出现了。</p>
+<p>这次拉取分两步完成。</p>
+<ol>
+<li><strong>获取。</strong>Git 下载所需的新数据。含有 <code>main -&gt; origin/main</code> 的一行表示本地记录从 <code>a478f84</code> 移到了 <code>0399de7</code>。如果之前已获取过这个提交，你可能只看到第二步的输出。你的哈希值（hash）和传输细节会有所不同。</li>
+<li><strong>整合改动。</strong>自从两个分支上一次指向同一个提交以来，本地的 <code>main</code> 没有新增提交。Git 只需把 <code>main</code> 向前移到那个新提交，这就是第 5 课讲过的 <code>Fast-forward</code>（快进）。再到 VS Code 里看看 <code>README.md</code>。新增的空行和链接正好对应输出中插入的 2 行。</li>
+</ol>
 <div class="callout keyidea"><div class="callout-label">要点</div>
-<p><strong><code>git status</code> 只知道 Git 上一次和 GitHub 通信时看到的情况。</strong>要确保你拥有全部内容，就拉取一次。</p>
+<p><strong><code>git status</code> 检查的是本地信息。</strong>要刷新远程仓库在本地的记录，可以用 <code>git fetch</code>。如果还想把上游分支的改动整合到当前分支，就用 <code>git pull</code>。</p>
 </div>
 <span class="section-anchor" id="diverged"></span>
 <div class="section-header"><span class="section-num">3</span><h2>两边都有修改时</h2></div>
-<p>接下来这种情况，每个人第一次碰到时都会吃一惊。在 GitHub 上再做一处修改，同时在你的电脑上做另一处不同的修改，中间<strong>不要</strong>拉取。</p>
-<p>先在 GitHub 上操作：</p>
+<p>现在，在 GitHub 上再做一处修改，在自己的电脑上做另一处修改。这次刻意在两次修改之间<strong>跳过拉取</strong>这一步。</p>
 <div class="where where-github"><div class="where-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>在 GitHub 上</span></div>
-<p>像上面那样，在 GitHub 上再次编辑 <code>README.md</code>。在末尾加一个空行，然后加上 <code>Made while learning Git.</code> 这一行，并直接提交到 <code>main</code>。</p>
+<p>在 GitHub 上再次编辑 <code>README.md</code>。在末尾加一个空行，再加上 <code>Made while learning Git.</code>。仍然用 <code>Update README.md</code> 作为提交信息，直接提交到 <code>main</code>。</p>
 </div>
 <!-- replay:
 gh-web-edit your-username/my-page main README.md "Update README.md" <<'EOF'
@@ -106,7 +111,7 @@ See it live: https://your-username.github.io/my-page/
 Made while learning Git.
 EOF
 -->
-<p>然后在你的电脑上，不要拉取，直接给 <code>index.html</code> 加一项爱好：</p>
+<p>在自己的电脑上，把 <code>Cooking</code> 加到 <code>index.html</code> 的爱好列表中，保存文件。</p>
 <div class="file"><div class="file-bar"><span class="file-name">index.html</span><span class="file-note">高亮：需要添加或修改的行</span><button type="button" class="copy-btn" data-copy="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -126,6 +131,7 @@ EOF
   &lt;/ul&gt;
 &lt;/body&gt;
 &lt;/html&gt;">复制</button></div><pre class="file-body"><code class="language-xml"><span class="ln"><span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span></span><span class="ln"><span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span>&gt;</span></span><span class="ln"><span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;utf-8&quot;</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>About me<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;style.css&quot;</span>&gt;</span></span><span class="ln"><span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span></span><span class="ln"><span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>Welcome to my page!<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>This is my first web page, published with GitHub Pages.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>I like walking, photography and good coffee.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>My hobbies<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span></span><span class="ln">    <span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span>Walking<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span></span><span class="ln">    <span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span>Photography<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span></span><span class="ln hl">    <span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span>Cooking<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span></span><span class="ln">  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span></span><span class="ln"><span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span></span><span class="ln"><span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></span></code></pre></div>
+<p>先暂存网页文件，提交，再尝试推送。这次推送按预期会失败。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git add index.html
 git commit -m &quot;Add cooking to my hobbies&quot;
 git push">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add index.html</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add cooking to my hobbies&quot;</span></span><span class="t-out">[main 2a80ae8] Add cooking to my hobbies
@@ -137,11 +143,12 @@ error: failed to push some refs to 'https://github.com/your-username/my-page.git
 <span class="t-hint">hint: the same ref. If you want to integrate the remote changes, use</span>
 <span class="t-hint">hint: 'git pull' before pushing again.</span>
 <span class="t-hint">hint: See the 'Note about fast-forwards' in 'git push --help' for details.</span></span></code></pre></div>
-<p>GitHub 拒绝了这次推送。这不是你的工作出了错，也没有丢失任何东西。GitHub 上有一个你没有的提交（对 README 的修改），你这边也有一个 GitHub 没有的提交（添加 Cooking 的那个）。如果 GitHub 接受了你的推送，它那边的提交就会被丢掉，所以它拒绝了；以 <code>hint:</code> 开头的提示也告诉了你该怎么做：先拉取。</p>
+<p>重点看 <code>[rejected]</code>（已拒绝）。两次提交都还在。GitHub 的 <code>main</code> 上有对 README 的修改，本地的 <code>main</code> 上有新增爱好的修改。这两个提交中，任何一个都不是在另一个的基础上做的，这就叫分支出现了<strong>分叉</strong>（diverged）。</p>
+<p>普通推送要把远程分支向前移动，前提是要推送的历史里已经包含该远程分支当前指向的提交。如果直接把远程分支移到新增爱好的提交，README 的改动就会从该分支的历史里消失。为了保护这次改动，Git 阻止了推送。若后台已经获取了修改 README 的提交，提示可能是 <code>(non-fast-forward)</code>（无法快进），而不是 <code>(fetch first)</code>（请先获取）。在本练习中，这两种提示的原因相同。</p>
 <figure class="fig" id="fig-09-2"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" width="780" height="330" role="img"><title>推送为什么被拒绝，以及 pull 如何解决</title><defs><marker id="fig-09-2__ah-DC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#DC2626"/></marker></defs><rect x="14" y="14" width="240" height="266" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><text x="30" y="40" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#1A2E4A" text-anchor="start">1  两边都有了新提交</text><rect x="270" y="14" width="240" height="266" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><text x="286" y="40" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#1A2E4A" text-anchor="start">2  git pull 合并</text><rect x="526" y="14" width="240" height="266" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><text x="542" y="40" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#1A2E4A" text-anchor="start">3  git push 被接受</text><text x="30" y="74" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#94A3B8" text-anchor="start">GitHub</text><line x1="61" y1="100" x2="99" y2="100" stroke="#475569" stroke-width="2"/><line x1="121" y1="100" x2="159" y2="100" stroke="#475569" stroke-width="2"/><circle cx="50" cy="100" r="11" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/><text x="50" y="104.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="110" cy="100" r="11" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/><text x="110" y="104.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="170" cy="100" r="11" fill="#FFFBEB" stroke="#4338CA" stroke-width="2.5"/><text x="170" y="104.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">W</text><text x="30" y="174" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#94A3B8" text-anchor="start">你的电脑</text><line x1="61" y1="200" x2="99" y2="200" stroke="#475569" stroke-width="2"/><line x1="121" y1="200" x2="159" y2="200" stroke="#475569" stroke-width="2"/><circle cx="50" cy="200" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><text x="50" y="204.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="110" cy="200" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><text x="110" y="204.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="170" cy="200" r="11" fill="#DCFCE7" stroke="#1A2E4A" stroke-width="2.5"/><text x="170" y="204.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">L</text><line x1="200" y1="194" x2="200" y2="116" stroke="#DC2626" stroke-width="2.4" marker-end="url(#fig-09-2__ah-DC2626)"/><text x="208" y="160" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="20" font-weight="700" fill="#DC2626" text-anchor="start">✗</text><text x="134" y="246" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="600" fill="#DC2626" text-anchor="middle">被拒绝：GitHub 会丢失 W</text><text x="286" y="74" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#94A3B8" text-anchor="start">你的电脑</text><line x1="306" y1="160" x2="366" y2="160" stroke="#475569" stroke-width="2"/><line x1="366" y1="160" x2="426" y2="120" stroke="#475569" stroke-width="2"/><line x1="366" y1="160" x2="426" y2="200" stroke="#475569" stroke-width="2"/><line x1="426" y1="120" x2="486" y2="160" stroke="#475569" stroke-width="2"/><line x1="426" y1="200" x2="486" y2="160" stroke="#475569" stroke-width="2"/><circle cx="306" cy="160" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><text x="306" y="164.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="366" cy="160" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><text x="366" y="164.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="426" cy="120" r="11" fill="#FFFBEB" stroke="#1A2E4A" stroke-width="2.5"/><text x="426" y="124.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">W</text><circle cx="426" cy="200" r="11" fill="#DCFCE7" stroke="#1A2E4A" stroke-width="2.5"/><text x="426" y="204.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">L</text><circle cx="486" cy="160" r="11" fill="#DBEAFE" stroke="#1A2E4A" stroke-width="2.5"/><text x="486" y="164.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">M</text><text x="542" y="74" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#94A3B8" text-anchor="start">GitHub</text><line x1="562" y1="160" x2="622" y2="160" stroke="#475569" stroke-width="2"/><line x1="622" y1="160" x2="682" y2="120" stroke="#475569" stroke-width="2"/><line x1="622" y1="160" x2="682" y2="200" stroke="#475569" stroke-width="2"/><line x1="682" y1="120" x2="742" y2="160" stroke="#475569" stroke-width="2"/><line x1="682" y1="200" x2="742" y2="160" stroke="#475569" stroke-width="2"/><circle cx="562" cy="160" r="11" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/><text x="562" y="164.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="622" cy="160" r="11" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/><text x="622" y="164.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle"></text><circle cx="682" cy="120" r="11" fill="#FFFBEB" stroke="#4338CA" stroke-width="2.5"/><text x="682" y="124.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">W</text><circle cx="682" cy="200" r="11" fill="#DCFCE7" stroke="#4338CA" stroke-width="2.5"/><text x="682" y="204.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">L</text><circle cx="742" cy="160" r="11" fill="#DBEAFE" stroke="#4338CA" stroke-width="2.5"/><text x="742" y="164.5" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="10.5" font-weight="700" fill="#1A2E4A" text-anchor="middle">M</text><text x="646" y="246" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="20" font-weight="700" fill="#15803D" text-anchor="middle">✓</text><text x="20" y="304" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">W = 在 GitHub 上对 README 的修改</text><text x="20" y="322" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">L = 你的新提交</text></svg>
-</div><figcaption><span class="fig-num">图 9.1</span> <p>推送为什么会被拒绝。在双方上一次一致之后，两边各自增加了一个提交。<code>git pull</code> 把 GitHub 上的提交带到你的电脑上，并把两者合并；这样就没有什么会被丢掉了，<code>git push</code> 也就被接受了。</p>
+</div><figcaption><span class="fig-num">图 9.1</span> <p>网页上的改动 W 和本地改动 L 有共同的起点。拉取产生合并提交（merge commit）M 后，M 的历史中既有 W，也有 L。接下来推送时，GitHub 上的分支就能从 W 前进到 M。</p>
 </figcaption></figure>
-<p>现在拉取。两边都有新提交，所以 Git 会像第 5 课那样创建一个合并提交（merge commit），并在 VS Code 中打开一个 <code>MERGE_MSG</code> 标签页，里面的信息是“Merge branch ‘main’ of https://github.com/your-username/my-page”（合并 https://github.com/your-username/my-page 的 ‘main’ 分支）。关闭这个标签页，拉取就会完成，并显示：</p>
+<p>运行 <code>git pull</code>。按第 2 课的合并（merge）设置，Git 可以自动合并这两处改动。VS Code 可能会打开 <code>MERGE_MSG</code> 标签页，里面的提交信息类似“Merge branch ‘main’ of https://github.com/your-username/my-page”（合并 https://github.com/your-username/my-page 的 ‘main’ 分支）。关闭这个标签页接受提交信息，再回到终端（terminal）。如果 Git 已自行完成，直接继续即可。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">remote: Enumerating objects: 5, done.
 remote: Counting objects: 100% (5/5), done.
 remote: Compressing objects: 100% (2/2), done.
@@ -152,7 +159,7 @@ From https://github.com/your-username/my-page
 Merge made by the 'ort' strategy.
  README.md | 2 ++
  1 file changed, 2 insertions(+)</span></code></pre></div>
-<p>这两处修改在不同的文件里，所以 Git 自己就把它们合并了，并像第 5 课那样创建了一个合并提交。点击回到终端（terminal），然后推送：</p>
+<p>网页上改的是 <code>README.md</code>，本地改的是 <code>index.html</code>。Git 能保留两处改动，无需你来取舍。摘要里只提到了 <code>README.md</code>，因为本地分支已经有了新增爱好的改动。检查这两个文件，再把合并后的历史推送上去。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git push">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">Enumerating objects: 9, done.
 Counting objects: 100% (8/8), done.
 Delta compression using up to 8 threads
@@ -162,30 +169,30 @@ Total 5 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
 remote: Resolving deltas: 100% (1/1), completed with 1 local object.
 To https://github.com/your-username/my-page.git
    1b84697..22893c9  main -&gt; main</span></code></pre></div>
-<p>推送被接受了。下面的图展示了刚才发生的事情：</p>
+<p>下面这张图可以从下往上读。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git log --oneline --graph -4">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline --graph -4</span></span><span class="t-out">*   <span class="t-hash">22893c9</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">, </span><span class="t-remote">origin/main</span><span class="t-hash">, </span><span class="t-remote">origin/HEAD</span><span class="t-hash">)</span> Merge branch 'main' of https://github.com/your-username/my-page
 |\
 | * <span class="t-hash">1b84697</span> Update README.md
 * | <span class="t-hash">2a80ae8</span> Add cooking to my hobbies
 |/
 * <span class="t-hash">0399de7</span> Update README.md</span></code></pre></div>
-<p><code>origin/HEAD</code> 标出的是 GitHub 首先显示的分支，这里是 <code>main</code>。你可以不用管它。（旧版本的 Git 在这里不会显示它。）</p>
+<p>两条线都从 <code>0399de7</code> 出发。左边经过 <code>2a80ae8</code>（新增爱好），右边经过 <code>1b84697</code>（修改 README），最后在合并提交 <code>22893c9</code> 处汇合。现在 <code>main</code> 和 <code>origin/main</code> 都指向这里。如果还看到 <code>origin/HEAD</code>，它是本地对远程仓库默认分支的记录。这里它指向 <code>origin/main</code>。这条记录也可能不存在，或者还没更新。</p>
 <div class="callout tip"><div class="callout-label">提示</div>
-<p>如果两边改的是同样的几行，<code>git pull</code> 就会因为合并冲突（merge conflict）而停下来。第 6 课已经教过你该怎么做：改好文件，运行 <code>git add</code>、<code>git commit</code>，然后 <code>git push</code>。</p>
+<p>如果两边把同几行改成了不同的内容，Git 可能会因为合并冲突（merge conflict）而停下。按<a href="lesson_06_ZH.html">第 6 课的步骤</a>操作。先看 <code>git status</code>，逐一解决冲突，用 <code>git add FILE</code> 暂存每个解决了冲突的文件，再用 <code>git commit</code> 完成合并。检查结果后再运行 <code>git push</code>。</p>
 </div>
 <details class="trouble"><summary>如果出了问题</summary><div class="details-body">
-<p><strong><code>Your local changes to the following files would be overwritten by merge</code></strong>（你对下列文件的本地修改会被合并覆盖）。你有还没提交的修改，而拉取会覆盖它们。先提交它们，然后再拉取。</p>
-<p><strong><code>fatal: Need to specify how to reconcile divergent branches</code></strong>（致命错误：需要指定如何协调分叉的分支）。缺少第 2 课中的 <code>pull.rebase</code> 设置。运行 <code>git config --global pull.rebase false</code>，然后再拉取一次。</p>
+<p><strong><code>Your local changes to the following files would be overwritten by merge</code></strong>（合并会覆盖你对下列文件的本地修改）。先停下来，查看 <code>git status</code>、<code>git diff</code> 和 <code>git diff --staged</code>。拿不准的内容另外备份。只提交你确实希望保留在项目里的改动，等工作区干净了再拉取。</p>
+<p><strong><code>fatal: Need to specify how to reconcile divergent branches</code></strong>（需要指定如何处理分叉的分支）或 <strong><code>Not possible to fast-forward</code></strong>（无法快进）。你的<a href="https://git-scm.com/docs/git-pull" target="_blank" rel="noopener">拉取设置</a>可能与本课不同。仅靠快进无法合并两条分叉的历史。如果你在这个练习仓库的 <code>main</code> 上，工作区干净，且没有正在进行的合并，可以用 <code>git pull --no-rebase</code> 指定本次拉取采用合并方式。如果练习仓库设置为只允许快进，而你想明确允许本次拉取创建合并提交，可以改用 <code>git pull --no-rebase --ff</code>。检查结果后再推送。参与共享项目时要遵循团队约定。另见<a href="troubleshooting_ZH.html#reconcile">如何处理分叉的分支</a>。</p>
 </div></details>
 <span class="section-anchor" id="clone"></span>
 <div class="section-header"><span class="section-num">4</span><h2>第二份副本：git clone</h2></div>
-<p>要把 GitHub 上的仓库放到一台电脑上（比如一台新的笔记本电脑），或者要得到别人的项目，你就要<strong>克隆</strong>（clone）它。克隆会下载整个仓库，包括它的完整历史记录，并为你设置好 <code>origin</code>。</p>
-<p>要找到任何一个仓库的地址，就在 GitHub 上打开它的页面，点击绿色的 <strong>Code</strong>（代码）按钮，确认选中的是 <strong>HTTPS</strong>，然后复制地址。</p>
-<p>用你自己的项目来试一试，假装你在第二台电脑上。首先往上走一层文件夹（folder），离开 <code>my-page</code>，这样副本就不会跑到它里面去：</p>
+<p>要在另一台电脑上开始工作，可以<strong>克隆</strong>（clone）一个你有权读取的仓库。普通的<a href="https://git-scm.com/docs/git-clone" target="_blank" rel="noopener">克隆操作</a>会下载仓库中已经发布的分支历史，设置好 <code>origin</code>，再为默认分支创建并切换到对应的本地分支。只存在于第一台电脑上的文件和提交不会被复制过来。GitHub 上的议题和拉取请求讨论也会留在网站上。</p>
+<p>在仓库页面上点击 <strong>Code</strong>（代码），再点击 <strong>HTTPS</strong> 下方地址旁的复制图标。</p>
+<p>用自己的项目模拟在第二台电脑上工作。先往上走一层，离开 <code>my-page</code>，让新副本和原文件夹（folder）并排放置。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="cd ..
 pwd">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">cd ..</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">pwd</span></span><span class="t-out">/Users/you</span></code></pre></div>
-<p><code>cd</code>（“change directory”，切换目录）会把终端移到另一个文件夹，<code>..</code> 的意思是“上一层文件夹”。显示的结果应该是你的主文件夹（home folder），而不是 <code>my-page</code>；在 Windows 上是 <code>/c/Users/you</code>，在 Linux 上是 <code>/home/you</code>。</p>
-<p>现在开始克隆，把新副本命名为 <code>my-page-laptop</code>。输入地址时要换成你自己的用户名：这个框没有<strong>复制</strong>按钮，因为里面写的是 <code>your-username</code>。</p>
+<p><code>cd</code> 表示切换目录（change directory），<code>..</code> 表示上一级文件夹。现在 <code>pwd</code> 应该显示存放 <code>my-page</code> 的文件夹。按第 3 课的步骤，它就是你的主文件夹（home folder）。示例显示的是 macOS 上的路径（path）。在 Windows 的 Git Bash 中通常是 <code>/c/Users/you</code>，在 Linux 上通常是 <code>/home/you</code>。如果仍在 <code>my-page</code> 里面，先别继续。</p>
+<p>把新副本命名为 <code>my-page-laptop</code>。下一条命令（command）要用你自己的仓库地址。这个框里有 <code>your-username</code>，所以没有<strong>复制</strong>按钮。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/my-page.git my-page-laptop</span></span><span class="t-out">Cloning into 'my-page-laptop'...
 remote: Enumerating objects: 46, done.
 remote: Counting objects: 100% (46/46), done.
@@ -193,7 +200,7 @@ remote: Compressing objects: 100% (32/32), done.
 remote: Total 46 (delta 15), reused 43 (delta 12), pack-reused 0 (from 0)
 Receiving objects: 100% (46/46), 5.05 KiB | 5.05 MiB/s, done.
 Resolving deltas: 100% (15/15), done.</span></code></pre></div>
-<p>看看里面有什么。<code>cd my-page-laptop</code> 会把终端移到这个副本里。移动的只是终端：VS Code 左边的文件列表显示的仍然是 <code>my-page</code>，而你的提示符（prompt）现在以 <code>my-page-laptop</code> 结尾，你的命令（command）就是在那里运行的。</p>
+<p>进入新副本。切换终端所在的文件夹后，VS Code 左边的文件列表仍然显示原来的 <code>my-page</code>。如果不确定命令会影响哪个副本，随时可以用 <code>pwd</code> 查看。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="cd my-page-laptop
 ls
 git log --oneline -3
@@ -201,35 +208,36 @@ git remote -v">复制</button></div><pre class="term-body"><code><span class="t-
 <span class="t-hash">2a80ae8</span> Add cooking to my hobbies
 <span class="t-hash">1b84697</span> Update README.md</span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git remote -v</span></span><span class="t-out">origin	https://github.com/your-username/my-page.git (fetch)
 origin	https://github.com/your-username/my-page.git (push)</span></code></pre></div>
-<p>所有东西都在：文件（列出的顺序可能不一样）、全部历史记录，还有已经连接好的 <code>origin</code>。如果是在真正的第二台电脑上，你会在 VS Code 中打开这个文件夹，然后照常工作：拉取、修改、提交、推送。</p>
-<p>你已经不需要这个副本了。回到你的项目：</p>
+<p>三个文件应该都在，列出顺序可能不同。把最上面的提交与刚才图中的提交比较一下。两个副本最初指向同一个最新提交，新副本的 <code>origin</code> 也已经指向你的 GitHub 仓库。每个副本都有自己的本地分支和暂存区（staging area）。修改其中一个副本，另一个不会自动更新。要共享改动，先在一个副本中提交并推送，再在另一个副本中拉取。</p>
+<p>如果真的换了一台电脑，还要在那台电脑上完成<a href="lesson_02_ZH.html">第 2 课的设置</a>，再用 VS Code 打开克隆得到的文件夹。读取公开仓库不需要写权限，但推送时必须使用有相应权限的账户。需要登录（sign in）时，请按<a href="lesson_07_ZH.html">第 7 课</a>的步骤操作。</p>
+<p>回到原项目，为第 10 课做准备。</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="cd ../my-page
 pwd">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">cd ../my-page</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">pwd</span></span><span class="t-out">/Users/you/my-page</span></code></pre></div>
-<p>你随时都可以删除 <code>my-page-laptop</code> 文件夹：它只是一份副本。要删除它，就在文件资源管理器（File Explorer）、访达（Finder）或“文件”（Files）中打开你的主文件夹，把 <code>my-page-laptop</code>（不是 <code>my-page</code>！）移到回收站或废纸篓。</p>
+<p>你可以保留 <code>my-page-laptop</code>。以后若想移除它，先检查有没有需要保留的文件，包括被忽略的文件，以及尚未共享的本地提交。确认它只是多余的副本后，再把这个副本移到回收站或废纸篓。</p>
 <details class="trouble"><summary>如果出了问题</summary><div class="details-body">
-<p><strong><code>fatal: destination path 'my-page-laptop' already exists</code></strong>（致命错误：目标路径 ‘my-page-laptop’ 已经存在）。那里已经有一个同名的文件夹了。换一个名字，或者先删除旧文件夹。</p>
-<p><strong>副本跑到了 <code>my-page</code> 里面。</strong>你克隆之前没有先运行 <code>cd ..</code>。删除这个副本：在 VS Code 的文件列表中，右键点击 <code>my-page-laptop</code>，选择 <strong>Delete</strong>（删除）。然后先回到上一层文件夹，再克隆一次。</p>
+<p><strong><code>fatal: destination path 'my-page-laptop' already exists and is not an empty directory.</code></strong>（目标路径 ‘my-page-laptop’ 已经存在，而且不是空目录。）Git 需要一个新文件夹或空文件夹。保留原有内容，另选一个没用过的名字，并在 <code>git clone</code> 和随后的 <code>cd</code> 中都使用新名字。</p>
+<p><strong>副本跑到了 <code>my-page</code> 里面。</strong>先不要在外层项目里运行 <code>git add .</code>。在外层项目中用 <code>pwd</code> 和 <code>git status</code> 检查位置和状态。如果已经暂存了内层文件夹，请先按<a href="troubleshooting_ZH.html#embedded">嵌套仓库的排查步骤</a>处理。如果还没有暂存，先确认目标位置没有同名文件夹，再用文件管理器把内层文件夹连同隐藏的 <code>.git</code> 文件夹整体移到与原项目并列的位置。</p>
 </div></details>
 <span class="section-anchor" id="routine"></span>
 <div class="section-header"><span class="section-num">5</span><h2>日常流程</h2></div>
-<p>有了这一课学到的内容，和 GitHub 一起工作就可以归结为一套简短的流程：</p>
+<p>以下流程适用于已经与 GitHub 上的对应分支配对的本地分支。</p>
 <figure class="fig" id="fig-09-1"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img"><title>日常流程</title><defs><marker id="fig-09-1__ah-15803D" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#15803D"/></marker><marker id="fig-09-1__ah-2563EB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2563EB"/></marker><marker id="fig-09-1__ah-475569" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs><rect x="20" y="60" width="165" height="86" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cx="42" cy="60" r="12" fill="#2563EB" stroke="#2563EB" stroke-width="1"/><text x="42" y="64.5" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="102" y="98" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#2563EB" text-anchor="middle">git pull</text><text x="102" y="124" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">开始：获取最新内容</text><line x1="187" y1="103" x2="203" y2="103" stroke="#475569" stroke-width="2.2" marker-end="url(#fig-09-1__ah-475569)"/><rect x="205" y="60" width="165" height="86" rx="14" fill="#FFFFFF" stroke="#475569" stroke-width="2"/><circle cx="227" cy="60" r="12" fill="#475569" stroke="#475569" stroke-width="1"/><text x="227" y="64.5" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text><text x="287" y="98" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="13" font-weight="700" fill="#475569" text-anchor="middle">编辑</text><text x="287" y="124" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">修改你的文件</text><line x1="372" y1="103" x2="388" y2="103" stroke="#475569" stroke-width="2.2" marker-end="url(#fig-09-1__ah-475569)"/><rect x="390" y="60" width="165" height="86" rx="14" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/><circle cx="412" cy="60" r="12" fill="#15803D" stroke="#15803D" stroke-width="1"/><text x="412" y="64.5" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text><text x="472" y="98" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="700" fill="#15803D" text-anchor="middle">git add + git commit</text><text x="472" y="124" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">分小步保存</text><line x1="557" y1="103" x2="573" y2="103" stroke="#475569" stroke-width="2.2" marker-end="url(#fig-09-1__ah-475569)"/><rect x="575" y="60" width="165" height="86" rx="14" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/><circle cx="597" cy="60" r="12" fill="#15803D" stroke="#15803D" stroke-width="1"/><text x="597" y="64.5" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text><text x="657" y="98" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#15803D" text-anchor="middle">git push</text><text x="657" y="124" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">结束：备份并分享</text><path d="M472 146 C 472 190, 288 190, 288 150" stroke="#15803D" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#fig-09-1__ah-15803D)"/><text x="380" y="196" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#15803D" text-anchor="middle" font-style="italic">重复</text><path d="M657 146 C 657 238, 102 238, 102 150" stroke="#2563EB" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#fig-09-1__ah-2563EB)"/><text x="380" y="236" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#2563EB" text-anchor="middle" font-style="italic">下一次</text></svg>
-</div><figcaption><span class="fig-num">图 9.2</span> <p>日常流程。开始时先拉取，拿到最新的提交。工作时分小步提交。结束时推送，让提交得到备份，别人也能看到它们。</p>
+</div><figcaption><span class="fig-num">图 9.2</span> <p>先确认工作区干净，再拉取。每次完成一小步就暂存并提交，最后推送想要共享的提交。只保存在这台电脑上的内容，请另外备份。</p>
 </figcaption></figure>
 <ol>
-<li><strong>开始：<code>git pull</code>。</strong>拿到上次以来发生的所有变化。</li>
-<li><strong>工作。</strong>编辑文件，然后 <code>git add</code> 和 <code>git commit</code>，想做多少次都可以。</li>
-<li><strong>结束：<code>git push</code>。</strong>把你的提交发送到 GitHub。</li>
+<li><strong>开始工作。</strong>用 <code>pwd</code> 和 <code>git status</code> 检查所在文件夹和分支。准备好后运行 <code>git pull</code>。</li>
+<li><strong>修改文件。</strong>编辑并保存，查看 <code>git diff</code>，用 <code>git add FILE</code> 暂存选定的文件，运行 <code>git commit</code> 前再用 <code>git diff --staged</code> 检查一次。</li>
+<li><strong>结束工作。</strong>运行 <code>git push</code> 并确认推送成功。推送只会带上所推分支历史中已经提交的工作。</li>
 </ol>
-<p>如果你总是在开始前先拉取，推送被拒绝的情况就会很少见。</p>
+<p>你工作时，别人仍然可以推送。如果推送被拒绝，先<a href="troubleshooting_ZH.html#sync">查明原因</a>。在本课双方各有一个新提交的例子里，拉取并检查合并结果后就可以再推送了。</p>
 <span class="section-anchor" id="summary"></span>
 <div class="section-header"><span class="section-num">6</span><h2>小结</h2></div>
 <ul>
-<li><code>git pull</code> 把 GitHub 上的新提交带过来，并把它们合并到你的分支。</li>
-<li><code>git status</code> 只知道 Git 上一次和 GitHub 通信时看到的情况。</li>
-<li>当 GitHub 上有你没有的提交时，它会<strong>拒绝推送</strong>。先 <code>git pull</code>，再 <code>git push</code>。</li>
-<li><code>git clone URL</code> 会制作一个仓库的完整副本，包括历史记录和 <code>origin</code>。</li>
-<li><code>cd FOLDER</code> 移动终端；<code>cd ..</code> 往上走一层文件夹。</li>
+<li><code>git status</code> 会把本地分支与本地记下的上游分支位置进行比较。</li>
+<li><code>git pull</code> 先执行获取。按本系列的设置，有新内容时，它接着会快进或合并。</li>
+<li>如果两边各自有了新提交，先合并并检查结果，再推送。</li>
+<li><code>git clone URL</code> 会创建独立的本地仓库，并设置好 <code>origin</code>。</li>
+<li><code>cd FOLDER</code> 改变终端当前所在的文件夹，<code>cd ..</code> 则返回上一级。</li>
 </ul>
 <div class="table-wrap"><table>
 <thead>
@@ -240,30 +248,34 @@ pwd">复制</button></div><pre class="term-body"><code><span class="t-line"><spa
 </thead>
 <tbody>
 <tr>
+<td><code>git fetch</code></td>
+<td>更新本地对远程仓库各分支的记录</td>
+</tr>
+<tr>
 <td><code>git pull</code></td>
-<td>把 GitHub 上的新提交带进你的分支</td>
+<td>获取改动并将它们合并到当前分支</td>
 </tr>
 <tr>
 <td><code>git clone URL [FOLDER]</code></td>
-<td>把 GitHub 上的仓库复制到一个新文件夹</td>
+<td>克隆仓库。目标文件夹名可选，输入命令时不要带上方括号</td>
 </tr>
 <tr>
 <td><code>cd FOLDER</code>、<code>cd ..</code></td>
-<td>把终端移到某个文件夹，或往上走一层</td>
+<td>切换终端所在的文件夹，或返回上一级</td>
 </tr>
 </tbody>
 </table></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">7</span><h2>自测题</h2></div>
 <div class="quiz" data-n="4">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>你在 GitHub 上编辑了一个文件。在你的电脑上，<code>git status</code> 显示“Your branch is up to date with ‘origin/main’”。为什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">在 GitHub 上的编辑失败了</button></li><li><button type="button" class="quiz-opt" data-i="1">自从你上次推送以来，Git 还没有和 GitHub 通信过，所以 <code>git status</code> 用来比较的那份记录 <code>origin/main</code> 已经过时了</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>git status</code> 问过 GitHub 了，而 GitHub 上没有新东西</button></li></ol><div class="quiz-expl" hidden><code>git status</code> 从来不会去问 GitHub。只有在 Git 和 GitHub 通信时，例如运行 <code>git pull</code> 时，<code>origin/main</code> 才会更新。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>GitHub 拒绝了你的推送，并显示“(fetch first)”（请先获取）。你该怎么做？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">删除 GitHub 上的仓库，然后再推送一次</button></li><li><button type="button" class="quiz-opt" data-i="1">先 <code>git pull</code>，再 <code>git push</code></button></li><li><button type="button" class="quiz-opt" data-i="2">一直 <code>git push</code>，直到成功为止</button></li></ol><div class="quiz-expl" hidden>GitHub 上有你没有的提交。把它们拉取下来，和你的提交合并，然后再推送。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div><code>git clone</code> 会给你什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有文件的最新版本</button></li><li><button type="button" class="quiz-opt" data-i="1">文件和历史记录，但你必须自己设置 <code>origin</code></button></li><li><button type="button" class="quiz-opt" data-i="2">文件、全部历史记录，以及已经设置好的 <code>origin</code></button></li></ol><div class="quiz-expl" hidden>克隆得到的是一个完整的仓库，可以直接拉取和推送。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>坐下来开始做一个共享的项目时，最好的习惯是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">先拉取</button></li><li><button type="button" class="quiz-opt" data-i="1">先推送</button></li><li><button type="button" class="quiz-opt" data-i="2">重新克隆一次</button></li></ol><div class="quiz-expl" hidden>先拉取，你就能拿到所有人最新的成果，这样你的提交会建立在它们之上，推送也不会被拒绝。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>你在 GitHub 的 <code>main</code> 上提交了对 README 的修改。本地运行 <code>git status</code> 时，为什么仍显示 <code>main</code> 和 <code>origin/main</code> 一致？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">网页上的修改一定失败了</button></li><li><button type="button" class="quiz-opt" data-i="1">网页上的修改完成后，本地记录 <code>origin/main</code> 还没刷新</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>git status</code> 询问了 GitHub，发现没有新提交</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>比较时用的是本地记录。获取操作可以刷新这份记录，而本地文件仍保持原样。</div><noscript><details><summary>查看答案</summary><strong>B</strong> · 比较时用的是本地记录。获取操作可以刷新这份记录，而本地文件仍保持原样。</details></noscript></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>和本课一样，工作区干净，本地 <code>main</code> 与 GitHub 的 <code>main</code> 各有一个新提交。推送时看到 <code>(fetch first)</code>，该怎么办？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">再暂存一次文件</button></li><li><button type="button" class="quiz-opt" data-i="1">运行 <code>git pull</code>，完成合并并检查结果，再运行 <code>git push</code></button></li><li><button type="button" class="quiz-opt" data-i="2">不断重复 <code>git push</code></button></li></ol><div class="quiz-expl" tabindex="-1" hidden>合并后，要推送的历史里就有了双方的提交。重复原来的推送操作无法把它们合并起来。</div><noscript><details><summary>查看答案</summary><strong>B</strong> · 合并后，要推送的历史里就有了双方的提交。重复原来的推送操作无法把它们合并起来。</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>本课中普通的 <code>git clone</code> 操作会给你什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有文件的最新版本</button></li><li><button type="button" class="quiz-opt" data-i="1">文件和历史记录，但需要自己设置 <code>origin</code></button></li><li><button type="button" class="quiz-opt" data-i="2">一个本地仓库，包含已发布的历史记录、工作文件夹和已经设置好的 <code>origin</code></button></li></ol><div class="quiz-expl" tabindex="-1" hidden>克隆得到的仓库可以获取更新。能够克隆项目，并不自动意味着你有权向它推送。</div><noscript><details><summary>查看答案</summary><strong>C</strong> · 克隆得到的仓库可以获取更新。能够克隆项目，并不自动意味着你有权向它推送。</details></noscript></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>你在共享分支上，工作区干净。准备开始下一项修改时，应该先做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">先拉取</button></li><li><button type="button" class="quiz-opt" data-i="1">先推送</button></li><li><button type="button" class="quiz-opt" data-i="2">重新克隆项目</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>先拉取能让你在已经共享的工作基础上继续修改。你工作期间，别人依然可能推送新提交。</div><noscript><details><summary>查看答案</summary><strong>A</strong> · 先拉取能让你在已经共享的工作基础上继续修改。你工作期间，别人依然可能推送新提交。</details></noscript></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 
 </div>
-<section class="done-box" data-lesson="9"><div class="done-q">学完这一课了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label-en="{d} of {n} lessons done" data-label="已完成 {d} / {n} 课"></div></section>
+<section class="done-box" data-lesson="9"><div class="done-q">学完这一课了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" role="status" data-label-en="{d} of {n} lessons done" data-label="已完成 {d} / {n} 课"></div></section>
 <nav class="module-nav"><a class="mnav prev" href="lesson_08_ZH.html"><span class="mnav-label">&larr; 上一课</span><span class="mnav-title">第 8 课：用 GitHub Pages 发布网页</span></a><a class="mnav next" href="lesson_10_ZH.html"><span class="mnav-label">下一课 &rarr;</span><span class="mnav-title">第 10 课：拉取请求</span></a></nav>
   </main>
 </div>
